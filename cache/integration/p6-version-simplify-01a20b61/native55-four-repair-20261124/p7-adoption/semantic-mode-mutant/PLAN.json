@@ -1,0 +1,13 @@
+{
+  "status": "CACHE_ONLY_UNAPPLIED_UNRUN_NO_MUTATION_CREDIT",
+  "base": "b915742b55ee520225fac79697bbd39e7bc05317",
+  "path": "scripts/linux_si9_root_control.py",
+  "before_sha256": "b5d08f5ece9842f2f72d81b4b98644ed771d97712d1ad021139949ff759e1ee8",
+  "mutant_sha256": "123edfb873b953992fddf0e12e3a036a5a7620f96a4f11ac4c3e61b092aae328",
+  "patch_sha256": "3f76818bf03f65a1990a9dc2341f72af94d2fd42f348c7aea774f617070ebcf1",
+  "change": "Only the newly required IMAGE installer library row's actual courier mode0644 ->0555; existing source/payloads/tests unchanged",
+  "causal_oracle": "tests/unit/scaffold/test_linux_si9_root_control.py::test_role_library_rows_are_exactly_the_image_library_files_with_their_copy_modes",
+  "independent_expected_value": "Actual existing Dockerfile COPY mode0644; comparison must expose the courier's wrong0555 before accepting layout",
+  "platform": "Linux x86 DIAG only, through the official clean detached locked workflow; no native mutation",
+  "execution_owner": "P7 only after Root coordination and exact-source healthy evidence; no job/branch/frozen resource created here"
+}

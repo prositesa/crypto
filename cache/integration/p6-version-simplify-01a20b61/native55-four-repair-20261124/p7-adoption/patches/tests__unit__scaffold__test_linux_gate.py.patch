@@ -1,0 +1,31 @@
+--- a/tests/unit/scaffold/test_linux_gate.py
++++ b/tests/unit/scaffold/test_linux_gate.py
+@@ -1359,7 +1359,9 @@
+     assert observed_results(observed, {})["skip_ids"] == {"A": {ROUTER_ONLY: [LATENCY]}, "B": {}}
+ 
+ 
+-def test_only_the_approved_tests_carry_the_router_only_mark_built_from_the_one_marker() -> None:
++def test_only_the_approved_tests_carry_the_router_only_mark_built_from_the_one_marker(
++    pytestconfig: pytest.Config,
++) -> None:
+     """The source side of the allowset: outside the gate's own tests, only test_si5c_system.py
+     uses the router-only names, its ROUTER_ONLY is the skip of ``on_router_target`` with the one
+     approved reason, and it marks exactly ``ROUTER_ONLY_TESTS``."""
+@@ -1370,6 +1372,17 @@
+     for path in sorted((PROJECT_ROOT / "tests").rglob("*.py")):
+         relative = path.relative_to(PROJECT_ROOT).as_posix()
+         text = path.read_text(encoding="utf-8")
++        if relative == "tests/support/autostart_boot_trial.py":
++            # Explicit native boot assertions, not a collected module or an approved skip.
++            assert not any(path.match(pattern) for pattern in pytestconfig.getini("python_files"))
++            assert not any(name in text for name in names[:2])
++            assert not any(
++                isinstance(node, ast.Call)
++                and ast.unparse(node.func)
++                in {"pytest.skip", "pytest.mark.skip", "pytest.mark.skipif"}
++                for node in ast.walk(ast.parse(text))
++            )
++            continue
+         if relative.startswith("tests/unit/scaffold/") or not any(n in text for n in names):
+             continue
+         users.add(relative)

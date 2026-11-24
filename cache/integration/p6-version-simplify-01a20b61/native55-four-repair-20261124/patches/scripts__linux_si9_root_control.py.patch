@@ -1,0 +1,11 @@
+--- a/scripts/linux_si9_root_control.py
++++ b/scripts/linux_si9_root_control.py
+@@ -133,6 +133,8 @@
+     # library): the installed-role courier lays out every IMAGE library file (Q-B11).
+     "trader_release.py": 0o644,
+     "release_manifest.py": 0o644,
++    # Current IMAGE Root CLI installer, with its actual Dockerfile COPY mode.
++    "brain_cli_install.py": 0o644,
+ }
+ ROLE_REQUIRED_SOURCE = frozenset(
+     {

@@ -6,10 +6,10 @@
  "target": "x86",
  "source": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-portal-01a20b61",
  "frozen": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\PRE-P6PORTAL-0963-B",
- "status": "LEG_RUNNING",
- "leg_launched": "POSSIBLE_UNTIL_RECEIPT",
+ "status": "RED",
+ "leg_launched": true,
  "owner_pid": 65724,
- "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\PRE-P6PORTAL-0963-B\\source.json",
+ "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\PRE-P6PORTAL-0963-B.json",
  "before": {
   "utc": "2026-11-24T07:39:05Z",
   "head": "09636819fb1562508aa48fabac139c1ea60eb23c",
@@ -25,5 +25,16 @@
   "tests/hardening/h3/test_tripwire_mutations.py"
  ],
  "scope_platform": "x86",
- "x86_only_mutation_policy": []
+ "x86_only_mutation_policy": [],
+ "gate_exit": 1,
+ "after": {
+  "utc": "2026-11-24T07:46:17Z",
+  "head": "09636819fb1562508aa48fabac139c1ea60eb23c",
+  "tree": "3da524196d15c191492b8fad5bb46432fd8dec77",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2578,
+  "tracked_index_sha256": "22cbd6a3b8d0c9ba5aae3a1091812a4777d13a31694fc26742431be17590b749"
+ },
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
 }

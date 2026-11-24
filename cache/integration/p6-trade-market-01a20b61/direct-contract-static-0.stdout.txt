@@ -1,0 +1,71 @@
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> tests\unit\binance_market\test_parse_stream_rejections.py:9:1
+   |
+ 7 |   """
+ 8 |
+ 9 | / import json
+10 | | import random
+11 | | from decimal import Decimal
+12 | | from typing import Any
+13 | |
+14 | | import pytest
+15 | |
+16 | | from tests.unit.binance_market.support import (
+17 | |     bare,
+18 | |     data_object,
+19 | |     dump,
+20 | |     edited,
+21 | |     envelope,
+22 | |     load_samples,
+23 | |     text_of,
+24 | |     with_stream,
+25 | |     without,
+26 | | )
+27 | | from trader.adapters.binance import parse_stream
+28 | | from trader.adapters.binance.parse_stream import (
+29 | |     MAX_DECIMAL_CHARS,
+30 | |     MAX_REJECTED_FRACTION,
+31 | |     REASON_AMBIGUOUS,
+32 | |     REASON_ARRAY_SHAPE,
+33 | |     REASON_BAD_DATA,
+34 | |     REASON_BAD_REPLY_ITEM,
+35 | |     REASON_BAD_STREAM,
+36 | |     REASON_MISMATCH_EVENT,
+37 | |     REASON_MISMATCH_SYMBOL,
+38 | |     REASON_NO_ENVELOPE,
+39 | |     REASON_NOT_JSON,
+40 | |     REASON_NOT_OBJECT,
+41 | |     REASON_NOT_TEXT,
+42 | |     REASON_TOO_MANY_REJECTED,
+43 | |     REASON_UNRECOGNISED,
+44 | |     UNREADABLE_ERROR_CODE,
+45 | |     BinanceStreamDecoder,
+46 | | )
+47 | | from trader_domain.market_models import MAX_SAMPLE_CHARS, MAX_SAMPLES, SessionType
+48 | | from trader_domain.market_ports import (
+49 | |     BookTopEvent,
+50 | |     ControlReply,
+51 | |     ControlReplyKind,
+52 | |     DecodedFrame,
+53 | |     DepthEvent,
+54 | |     KlineEvent,
+55 | |     MalformedFrame,
+56 | |     MarkPriceEvents,
+57 | |     SessionEvent,
+58 | |     UnknownEvent,
+59 | | )
+60 | |
+61 | | from trader_domain.trade_display import AggregateTradeEvent, Ticker24hEvents
+   | |____________________________________________________________________________^
+62 |
+63 |   DECODER = BinanceStreamDecoder()
+   |
+help: Organize imports
+   |
+59 | )
+   -
+60 | from trader_domain.trade_display import AggregateTradeEvent, Ticker24hEvents
+   |
+
+Found 1 error.
+[*] 1 fixable with the `--fix` option.

@@ -1,0 +1,53 @@
+"""Static verification of reused P7 candidates plus the one same-consumer literal."""
+
+import hashlib
+import json
+import os
+from pathlib import Path
+import subprocess
+
+
+CANON = Path("C:/Users/NSDAA/CRYPTO")
+REPO = CANON / ".claude/worktrees/p6-version-01a20b61"
+ROOT = CANON / ".cache/integration/p6-version-simplify-01a20b61/native55-four-repair-20261124/p7-adoption"
+manifest = json.loads((ROOT / "preparation.json").read_text(encoding="utf-8"))
+OUT = ROOT / "static-first"
+OUT.mkdir(exist_ok=False)
+reports = []
+for index, path in enumerate(manifest["rows"]):
+    content = (ROOT / "candidate" / path).read_bytes()
+    if hashlib.sha256(content).hexdigest() != manifest["rows"][path]["candidate_sha256"]:
+        raise RuntimeError("Prepared input changed")
+    for operation in ("check", "format"):
+        argv = [str(CANON / ".venv/Scripts/ruff.exe"), operation, "--no-cache", "--stdin-filename", path, "-"]
+        if operation == "format":
+            argv.insert(2, "--check")
+        run = subprocess.run(argv, cwd=REPO, input=content, capture_output=True, timeout=60)
+        name = f"ruff-{index}-{operation}"
+        (OUT / (name + ".stdout.txt")).write_bytes(run.stdout)
+        (OUT / (name + ".stderr.txt")).write_bytes(run.stderr)
+        reports.append({"name": name, "path": path, "exit": run.returncode})
+argv = [str(CANON / ".venv/Scripts/mypy.exe"), "--strict", "--no-incremental"]
+for path in manifest["rows"]:
+    argv += ["--shadow-file", path, str(ROOT / "candidate" / path)]
+argv += list(manifest["rows"])
+env = dict(os.environ)
+env["MYPY_CACHE_DIR"] = str(OUT / "mypy-cache")
+run = subprocess.run(argv, cwd=REPO, env=env, capture_output=True, timeout=300)
+(OUT / "mypy.stdout.txt").write_bytes(run.stdout)
+(OUT / "mypy.stderr.txt").write_bytes(run.stderr)
+reports.append({"name": "mypy", "exit": run.returncode})
+proof = {"status": "STATIC_ONLY_NO_PRODUCT_TESTS_OR_ADOPTION", "reports": reports, "manifest_sha256": hashlib.sha256((ROOT / "preparation.json").read_bytes()).hexdigest(), "windows_product_tests_run": False, "p7_original_packet_unchanged": True}
+(OUT / "results.json").write_bytes((json.dumps(proof, indent=2) + "\n").encode())
+print(json.dumps(proof))
+if any(row["exit"] for row in reports):
+    for row in reports:
+        if row["exit"]:
+            for suffix in ("stdout", "stderr"):
+                path = OUT / (row["name"] + "." + suffix + ".txt")
+                print(path.name + "\n" + path.read_text(encoding="utf-8", errors="replace")[-7000:])
+    raise RuntimeError("Static failure preserved; no source write/readiness")
+manifest["status"] = "REUSED_P7_FIVE_FILE_CACHE_STATIC_GREEN_ADOPTION_UNRUN"
+manifest["static_results_sha256"] = hashlib.sha256((OUT / "results.json").read_bytes()).hexdigest()
+(ROOT / "READY.json").write_bytes((json.dumps(manifest, indent=2) + "\n").encode())
+print(json.dumps({"ready_sha256": hashlib.sha256((ROOT / "READY.json").read_bytes()).hexdigest()}))

@@ -1,0 +1,12 @@
+diff --git a/tests/unit/scaffold/test_linux_si9_root_control.py b/tests/unit/scaffold/test_linux_si9_root_control.py
+index 8e7202d3b64251d668a6851ab65df34abb44d9ff..c644622b063f741e5cd47912d39f8e3f63ae1e5c 100644
+--- a/tests/unit/scaffold/test_linux_si9_root_control.py
++++ b/tests/unit/scaffold/test_linux_si9_root_control.py
+@@ -851,6 +851,7 @@
+         )
+     assert modes == control.ROLE_LIBRARY_MODES
+     assert {"safebox_state.py", "adv12_keyowner.py", "adv12_pins.py"} <= set(modes)
++    assert modes["brain_cli_install.py"] == 0o644  # P7 installer is a required IMAGE library.
+     assert {"deploy/router/" + name for name in modes} <= control.ROLE_REQUIRED_SOURCE
+ 
+ 

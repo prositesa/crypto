@@ -1,0 +1,161 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/binance_market/test_parse_stream.py tests/unit/binance_market/test_parse_stream_rejections.py tests/unit/binance_market/test_stream_names.py tests/unit/binance_market/test_trade_display_gap.py tests/unit/binance_market/test_trade_display_rest.py tests/unit/domain/test_market_ports.py tests/unit/marketdata/test_trade_display.py tests/unit/marketdata/test_trade_display_owner.py
+.........................................F.............................. [ 12%]
+........................................................................ [ 24%]
+........................................................................ [ 36%]
+........................................................................ [ 48%]
+.....FF..F.............................................................. [ 61%]
+...................................................F.................F.. [ 73%]
+........................................................................ [ 85%]
+.................................................F........F.....FF...... [ 97%]
+............                                                             [100%]
+=================================== FAILURES ===================================
+___________ test_every_sample_frame_decodes_to_the_kind_its_id_says ____________
+tests/unit/binance_market/test_parse_stream.py:486: in test_every_sample_frame_decodes_to_the_kind_its_id_says
+    assert type(decode(sample_id)) is expected_type(sample_id), sample_id
+E   AssertionError: unknown_agg_trade_usdm
+E   assert <class 'trader_domain.trade_display.AggregateTradeEvent'> is <class 'trader_domain.market_ports.UnknownEvent'>
+E    +  where <class 'trader_domain.trade_display.AggregateTradeEvent'> = type(AggregateTradeEvent(stream='btcusdt@aggTrade', trade=AggregateTrade(symbol='BTCUSDT', event_ms=1791619556152, trade_ms=1791619556001, aggregate_id=3481017397, price=Decimal('82784.30'), quantity=Decimal('0.001'), first_trade_id=8161757026, last_trade_id=8161757026, buyer_maker=False, normal_quantity=Decimal('0.001'), venue_tag=1)))
+E    +    where AggregateTradeEvent(stream='btcusdt@aggTrade', trade=AggregateTrade(symbol='BTCUSDT', event_ms=1791619556152, trade_ms=1791619556001, aggregate_id=3481017397, price=Decimal('82784.30'), quantity=Decimal('0.001'), first_trade_id=8161757026, last_trade_id=8161757026, buyer_maker=False, normal_quantity=Decimal('0.001'), venue_tag=1)) = decode('unknown_agg_trade_usdm')
+E    +  and   <class 'trader_domain.market_ports.UnknownEvent'> = expected_type('unknown_agg_trade_usdm')
+_ test_random_edits_of_real_frames_always_give_a_decoded_frame_and_never_raise _
+tests/unit/binance_market/test_parse_stream_rejections.py:1031: in test_random_edits_of_real_frames_always_give_a_decoded_frame_and_never_raise
+    assert isinstance(result, ALL_KINDS)
+E   AssertionError: assert False
+E    +  where False = isinstance(AggregateTradeEvent(stream='btcusd_perp@aggTrade', trade=AggregateTrade(symbol='BTCUSD_PERP', event_ms=179119798786, trade_ms=1791619798718, aggregate_id=499757412, price=Decimal('82724.1'), quantity=Decimal('293'), first_trade_id=1158188482, last_trade_id=1158188486, buyer_maker=True, normal_quantity=None, venue_tag=2)), (<class 'trader_domain.market_ports.BookTopEvent'>, <class 'trader_domain.market_ports.ControlReply'>, <class 'trader_domain.market_ports.DepthEvent'>, <class 'trader_domain.market_ports.KlineEvent'>, <class 'trader_domain.market_ports.MalformedFrame'>, <class 'trader_domain.market_ports.MarkPriceEvents'>, <class 'trader_domain.market_ports.SessionEvent'>, <class 'trader_domain.market_ports.UnknownEvent'>))
+_ test_random_replacement_of_one_value_of_a_real_frame_never_raises_and_rarely_succeeds _
+tests/unit/binance_market/test_parse_stream_rejections.py:1048: in test_random_replacement_of_one_value_of_a_real_frame_never_raises_and_rarely_succeeds
+    assert isinstance(result, ALL_KINDS)
+E   AssertionError: assert False
+E    +  where False = isinstance(AggregateTradeEvent(stream='btcusd_perp@aggTrade', trade=AggregateTrade(symbol='BTCUSD_PERP', event_ms=1791619798786, trade_ms=1791619798718, aggregate_id=499757412, price=Decimal('82724.1'), quantity=Decimal('293'), first_trade_id=0, last_trade_id=1158188486, buyer_maker=True, normal_quantity=None, venue_tag=2)), (<class 'trader_domain.market_ports.BookTopEvent'>, <class 'trader_domain.market_ports.ControlReply'>, <class 'trader_domain.market_ports.DepthEvent'>, <class 'trader_domain.market_ports.KlineEvent'>, <class 'trader_domain.market_ports.MalformedFrame'>, <class 'trader_domain.market_ports.MarkPriceEvents'>, <class 'trader_domain.market_ports.SessionEvent'>, <class 'trader_domain.market_ports.UnknownEvent'>))
+__________ test_the_public_surface_builds_and_answers_and_never_sends __________
+tests/unit/binance_market/test_stream_names.py:108: in test_the_public_surface_builds_and_answers_and_never_sends
+    assert public == {
+E   AssertionError: assert {'plan_frames', 'build_aggregate_trade', 'build_kline', 'build_trading_session', 'build_all_tickers', 'kind_of', 'build_book_ticker', 'build_mark_price', 'build_all_mark_prices', 'build_all_book_tickers', 'route_for', 'build_depth', 'canary_for'} == {'plan_frames', 'build_trading_session', 'kind_of', 'build_book_ticker', 'build_mark_price', 'build_all_mark_prices', 'build_kline', 'build_all_book_tickers', 'route_for', 'build_depth', 'canary_for'}
+E     
+E     Extra items in the left set:
+E     'build_aggregate_trade'
+E     'build_all_tickers'
+E     
+E     Full diff:
+E       {
+E     +     'build_aggregate_trade',
+E           'build_all_book_tickers',
+E           'build_all_mark_prices',
+E     +     'build_all_tickers',
+E           'build_book_ticker',
+E           'build_depth',
+E           'build_kline',
+E           'build_mark_price',
+E           'build_trading_session',
+E           'canary_for',
+E           'kind_of',
+E           'plan_frames',
+E           'route_for',
+E       }
+________ test_kind_of_is_exact_and_everything_else_is_none[!ticker@arr] ________
+tests/unit/binance_market/test_stream_names.py:391: in test_kind_of_is_exact_and_everything_else_is_none
+    assert kind_of(name) is None
+E   AssertionError: assert <StreamKind.ALL_TICKERS: 'ALL_TICKERS'> is None
+E    +  where <StreamKind.ALL_TICKERS: 'ALL_TICKERS'> = kind_of('!ticker@arr')
+_____ test_per_symbol_kinds_are_the_kinds_whose_name_starts_with_a_symbol ______
+tests/unit/binance_market/test_stream_names.py:395: in test_per_symbol_kinds_are_the_kinds_whose_name_starts_with_a_symbol
+    assert (
+E   AssertionError: assert frozenset({<StreamKind.MARK_PRICE: 'MARK_PRICE'>, <StreamKind.KLINE: 'KLINE'>, <StreamKind.BOOK_TICKER: 'BOOK_TICKER'>, <StreamKind.DEPTH: 'DEPTH'>}) == frozenset({<StreamKind.DEPTH: 'DEPTH'>, <StreamKind.BOOK_TICKER: 'BOOK_TICKER'>, <StreamKind.MARK_PRICE: 'MARK_PRICE'>, <StreamKind.KLINE: 'KLINE'>, <StreamKind.AGGREGATE_TRADE: 'AGGREGATE_TRADE'>})
+E     
+E     Extra items in the right set:
+E     <StreamKind.AGGREGATE_TRADE: 'AGGREGATE_TRADE'>
+E     
+E     Full diff:
+E       frozenset({
+E     -     <StreamKind.AGGREGATE_TRADE: 'AGGREGATE_TRADE'>,
+E           <StreamKind.BOOK_TICKER: 'BOOK_TICKER'>,
+E           <StreamKind.DEPTH: 'DEPTH'>,
+E           <StreamKind.KLINE: 'KLINE'>,
+E           <StreamKind.MARK_PRICE: 'MARK_PRICE'>,
+E       })
+______ test_the_decoded_frame_type_is_the_closed_union_of_eight_variants _______
+tests/unit/domain/test_market_ports.py:363: in test_the_decoded_frame_type_is_the_closed_union_of_eight_variants
+    assert {member.__name__ for member in members} == {
+E   AssertionError: assert {'SessionEvent', 'UnknownEvent', 'BookTopEvent', 'KlineEvent', 'DepthEvent', 'MalformedFrame', 'Ticker24hEvents', 'AggregateTradeEvent', 'ControlReply', 'MarkPriceEvents'} == {'SessionEvent', 'UnknownEvent', 'BookTopEvent', 'KlineEvent', 'DepthEvent', 'MalformedFrame', 'ControlReply', 'MarkPriceEvents'}
+E     
+E     Extra items in the left set:
+E     'Ticker24hEvents'
+E     'AggregateTradeEvent'
+E     
+E     Full diff:
+E       {
+E     +     'AggregateTradeEvent',
+E           'BookTopEvent',
+E           'ControlReply',
+E           'DepthEvent',
+E           'KlineEvent',
+E           'MalformedFrame',
+E           'MarkPriceEvents',
+E           'SessionEvent',
+E     +     'Ticker24hEvents',
+E           'UnknownEvent',
+E       }
+_ test_every_protocol_has_exactly_the_planned_methods_and_no_write_verb[StreamCatalog] _
+tests/unit/domain/test_market_ports.py:468: in test_every_protocol_has_exactly_the_planned_methods_and_no_write_verb
+    assert names == SURFACES[protocol]
+E   AssertionError: assert {'plan_frames', 'build_aggregate_trade', 'build_kline', 'build_trading_session', 'build_all_tickers', 'build_book_ticker', 'build_mark_price', 'build_all_mark_prices', 'build_all_book_tickers', 'route_for', 'build_depth', 'canary_for'} == {'plan_frames', 'build_trading_session', 'build_book_ticker', 'build_mark_price', 'build_all_mark_prices', 'build_kline', 'build_all_book_tickers', 'route_for', 'build_depth', 'canary_for'}
+E     
+E     Extra items in the left set:
+E     'build_aggregate_trade'
+E     'build_all_tickers'
+E     
+E     Full diff:
+E       {
+E     +     'build_aggregate_trade',
+E           'build_all_book_tickers',
+E           'build_all_mark_prices',
+E     +     'build_all_tickers',
+E           'build_book_ticker',
+E           'build_depth',
+E           'build_kline',
+E           'build_mark_price',
+E           'build_trading_session',
+E           'canary_for',
+E           'plan_frames',
+E           'route_for',
+E       }
+____ test_the_ports_module_has_no_default_value_in_a_signature_and_no_float ____
+tests/unit/domain/test_market_ports.py:539: in test_the_ports_module_has_no_default_value_in_a_signature_and_no_float
+    assert len(protocols) == 8
+E   assert 9 == 8
+E    +  where 9 = len([ClassDef(name='MarketRest', bases=[Name(id='Protocol', ctx=Load())], keywords=[], body=[Expr(value=Constant(value="The seven public REST reads of market data, for both hosts (``fapi`` and ``dapi``).\n\n    Every method raises ``MarketRestError`` on failure and never returns a partial answer. One\n    shared weight pool of 2400 per minute pays for all of them (lane DATA); the cost of each call\n    is the client's business. Nothing here sends anything but a public GET.\n    ", kind=None)), ..., AsyncFunctionDef(name='fetch_server_time', args=arguments(posonlyargs=[], args=[arg(...)], vararg=None, kwonlyargs=[], kw_defaults=[], kwarg=None, defaults=[]), body=[Expr(value=Constant(...)), Expr(value=Constant(...))], decorator_list=[], returns=Name(id='int', ctx=Load(...)), type_comment=None, type_params=[])], decorator_list=[], type_params=[]), ClassDef(name='StreamCatalog', bases=[Name(id='Protocol', ctx=Load())], keywords=[], body=[Expr(value=Constant(value="Stream names by construction, the route of each kind, the canary of each connection.\n\n    A name that is built here is lower case ASCII for the letters of the symbol's ASCII part\n    (non-ASCII letters are kept), has no ``@250ms``, ``@3s`` or ``kline_1s`` form (those are\n    acknowledged and silent, LIVE) and carries no path. A kind that has no route on a host, or a\n    plan that cannot be sent, raises ``ValueError``.\n    ", kind=None)), ..., FunctionDef(name='plan_frames', args=arguments(posonlyargs=[], args=[arg(...), arg(...)], vararg=None, kwonlyargs=[], kw_defaults=[], kwarg=None, defaults=[]), body=[Expr(value=Constant(...)), Expr(value=Constant(...))], decorator_list=[], returns=Subscript(value=Name(...), slice=Tuple(...), ctx=Load(...)), type_comment=None, type_params=[])], decorator_list=[], type_params=[]), ClassDef(name='StreamDecoder', bases=[Name(id='Protocol', ctx=Load())], keywords=[], body=[Expr(value=Constant(value='Pure: the text of one frame to one ``DecodedFrame``. It never raises on bad input.', kind=None)), FunctionDef(name='decode', args=arguments(posonlyargs=[], args=[arg(...), arg(...)], vararg=None, kwonlyargs=[], kw_defaults=[], kwarg=None, defaults=[]), body=[Expr(value=Constant(...)), Expr(value=Constant(...))], decorator_list=[], returns=Name(id='DecodedFrame', ctx=Load(...)), type_comment=None, type_params=[])], decorator_list=[], type_params=[]), ClassDef(name='ListingSource', bases=[Name(id='Protocol', ctx=Load())], keywords=[], body=[Expr(value=Constant(value="The current listing of each host and what the hub knows of one symbol's contract.", kind=None)), ..., FunctionDef(name='fetched_mono_ns', args=arguments(posonlyargs=[], args=[arg(...), arg(...)], vararg=None, kwonlyargs=[], kw_defaults=[], kwarg=None, defaults=[]), body=[Expr(value=Constant(...)), Expr(value=Constant(...))], decorator_list=[], returns=BinOp(left=Name(...), op=BitOr(...), right=Constant(...)), type_comment=None, type_params=[])], decorator_list=[], type_params=[]), ClassDef(name='Waiter', bases=[Name(id='Protocol', ctx=Load())], keywords=[], body=[Expr(value=Constant(value='Waits for a point in monotonic time. The only way logic waits (never ``asyncio.sleep``).\n\n    A test implementation advances a ``ManualClock``; the real one sleeps in the event loop.\n    Timers are quantised to about 15.6 ms on Windows.\n\n    ``wait_until`` ALWAYS yields to the event loop at least once, even for a deadline that has\n    passed. The hub loops are "work; await wait_until(start + period)": when one pass overruns its\n    period the deadline is already in the past, and an implementation that returned without a turn\n    of the loop would livelock every other task (chunk B concurrency review F5). The production\n    waiter does it and a test pins it (``tests/unit/ctl/test_market_real_wiring.py``); a test\n    double may count its calls only if its callers are driven by something that yields.\n    ', kind=None)), AsyncFunctionDef(name='wait_until', args=arguments(posonlyargs=[], args=[arg(...), arg(...)], vararg=None, kwonlyargs=[], kw_defaults=[], kwarg=None, defaults=[]), body=[Expr(value=Constant(...)), Expr(value=Constant(...))], decorator_list=[], returns=Constant(value=None, kind=None), type_comment=None, type_params=[])], decorator_list=[], type_params=[]), ClassDef(name='RateLimitSink', bases=[Name(id='Protocol', ctx=Load())], keywords=[], body=[Expr(value=Constant(value='Where a stream handshake refusal is reported, so the shared REST budget learns of it.\n\n    An IP ban applies to every host and every lane, so a 418 on a stream handshake must stop the\n    REST client too (BX-RL-03). ``record_throttle`` returns the wait in seconds that was applied.\n    ', kind=None)), ..., FunctionDef(name='ban', args=arguments(posonlyargs=[], args=[arg(...), arg(...)], vararg=None, kwonlyargs=[], kw_defaults=[], kwarg=None, defaults=[]), body=[Expr(value=Constant(...)), Expr(value=Constant(...))], decorator_list=[], returns=Constant(value=None, kind=None), type_comment=None, type_params=[])], decorator_list=[], type_params=[]), ClassDef(name='MarketEventSink', bases=[Name(id='Protocol', ctx=Load())], keywords=[], body=[Expr(value=Constant(value='Where a recordable model goes when something stores market data (not in Phase 3, D24).\n\n    The argument is the flat canonical record of ``to_record()`` (its ``kind`` key names it). The\n    default is ``NullSink``.\n    ', kind=None)), FunctionDef(name='record', args=arguments(posonlyargs=[], args=[arg(...), arg(...)], vararg=None, kwonlyargs=[], kw_defaults=[], kwarg=None, defaults=[]), body=[Expr(value=Constant(...)), Expr(value=Constant(...))], decorator_list=[], returns=Constant(value=None, kind=None), type_comment=None, type_params=[])], decorator_list=[], type_params=[]), ClassDef(name='MarketView', bases=[Name(id='Protocol', ctx=Load())], keywords=[], body=[Expr(value=Constant(value="What a consumer of market data reads from the hub: snapshots, lists, books and verdicts.\n\n    Reads are synchronous, cheap and never block; every returned value is immutable (a snapshot is\n    replaced as a whole, never edited). The verdicts are the data-quality model's (market_quality):\n    the gate they carry is an ENTRY gate only and no exit, protective order or reconciliation path\n    reads it.\n    ", kind=None)), ..., FunctionDef(name='global_verdict', args=arguments(posonlyargs=[], args=[arg(...)], vararg=None, kwonlyargs=[], kw_defaults=[], kwarg=None, defaults=[]), body=[Expr(value=Constant(...)), Expr(value=Constant(...))], decorator_list=[], returns=Name(id='GlobalVerdict', ctx=Load(...)), type_comment=None, type_params=[])], decorator_list=[], type_params=[]), ClassDef(name='QuoteStatistics24hRest', bases=[Name(id='Protocol', ctx=Load())], keywords=[], body=[Expr(value=Constant(value='Optional selected USD-M read; the original seven-method MarketRest is unchanged.', kind=None)), AsyncFunctionDef(name='fetch_usdm_quote_statistics_24h_observed', args=arguments(posonlyargs=[], args=[arg(...)], vararg=None, kwonlyargs=[arg(...)], kw_defaults=[None], kwarg=None, defaults=[]), body=[Expr(value=Constant(...))], decorator_list=[], returns=Name(id='QuoteStatistics24hObservation', ctx=Load(...)), type_comment=None, type_params=[])], decorator_list=[], type_params=[])])
+_____________ test_the_ports_module_imports_only_l0_and_does_no_io _____________
+tests/unit/domain/test_market_ports.py:553: in test_the_ports_module_imports_only_l0_and_does_no_io
+    assert {name for name in imported if name.startswith("trader_domain")} <= {
+E   AssertionError: assert {'trader_domain.stream_seam', 'trader_domain.order_book', 'trader_domain.contract_family', 'trader_domain.market_quality', 'trader_domain.trade_display', 'trader_domain.market_models'} <= {'trader_domain.contract_family', 'trader_domain.stream_seam', 'trader_domain.market_quality', 'trader_domain.order_book', 'trader_domain.market_models'}
+E     
+E     Extra items in the left set:
+E     'trader_domain.trade_display'
+=========================== short test summary info ============================
+FAILED tests/unit/binance_market/test_parse_stream.py::test_every_sample_frame_decodes_to_the_kind_its_id_says
+FAILED tests/unit/binance_market/test_parse_stream_rejections.py::test_random_edits_of_real_frames_always_give_a_decoded_frame_and_never_raise
+FAILED tests/unit/binance_market/test_parse_stream_rejections.py::test_random_replacement_of_one_value_of_a_real_frame_never_raises_and_rarely_succeeds
+FAILED tests/unit/binance_market/test_stream_names.py::test_the_public_surface_builds_and_answers_and_never_sends
+FAILED tests/unit/binance_market/test_stream_names.py::test_kind_of_is_exact_and_everything_else_is_none[!ticker@arr]
+FAILED tests/unit/binance_market/test_stream_names.py::test_per_symbol_kinds_are_the_kinds_whose_name_starts_with_a_symbol
+FAILED tests/unit/domain/test_market_ports.py::test_the_decoded_frame_type_is_the_closed_union_of_eight_variants
+FAILED tests/unit/domain/test_market_ports.py::test_every_protocol_has_exactly_the_planned_methods_and_no_write_verb[StreamCatalog]
+FAILED tests/unit/domain/test_market_ports.py::test_the_ports_module_has_no_default_value_in_a_signature_and_no_float
+FAILED tests/unit/domain/test_market_ports.py::test_the_ports_module_imports_only_l0_and_does_no_io
+10 failed, 578 passed in 3.07s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-24T07:42:37.126080+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 154732, "steps": {"snapshot": {"exit": 0, "seconds": 79.4, "tail": "{\"files\": 2664, \"directories\": 205, \"skipped\": 0}", "files": 2664, "directories": 205, "skipped": 0}, "install": {"exit": 0, "seconds": 1.8, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 5.2, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 10, "passed": 578}, "deselected": 0, "failures": [{"id": "tests/unit/binance_market/test_parse_stream.py::test_every_sample_frame_decodes_to_the_kind_its_id_says", "kind": "failed", "fingerprint": "539469b43558d17abe0b9e5639d53341d207bfbe3e79567c9b7c236b1ac88542", "lines": ["E   AssertionError: unknown_agg_trade_usdm", "E   assert <class 'trader_domain.trade_display.AggregateTradeEvent'> is <class 'trader_domain.market_ports.UnknownEvent'>", "E    +  where <class 'trader_domain.trade_display.AggregateTradeEvent'> = type(AggregateTradeEvent(stream='btcusdt@aggTrade', trade=AggregateTrade(symbol='BTCUSDT', event_ms=1791619556152, trade_ms=1791619556001, aggregate_id=3481017397, price=Decimal('82784.30'), quantity=Decimal('0.001'), first_trade_id=8161757026, last_trade_id=8161757026, buyer_maker=False, normal_quantity=Decimal('0.001'), ve", "E    +    where AggregateTradeEvent(stream='btcusdt@aggTrade', trade=AggregateTrade(symbol='BTCUSDT', event_ms=1791619556152, trade_ms=1791619556001, aggregate_id=3481017397, price=Decimal('82784.30'), quantity=Decimal('0.001'), first_trade_id=8161757026, last_trade_id=8161757026, buyer_maker=False, normal_quantity=Decimal('0.001'), venue_tag=1)) = decode('unknown_agg_trade_usdm')", "E    +  and   <class 'trader_domain.market_ports.UnknownEvent'> = expected_type('unknown_agg_trade_usdm')"]}, {"id": "tests/unit/binance_market/test_parse_stream_rejections.py::test_random_edits_of_real_frames_always_give_a_decoded_frame_and_never_raise", "kind": "failed", "fingerprint": "a6f0849e0432ffe0ba457abea8c73144c78824fc91145c95213234b57128117b", "lines": ["E   AssertionError: assert False", "E    +  where False = isinstance(AggregateTradeEvent(stream='btcusd_perp@aggTrade', trade=AggregateTrade(symbol='BTCUSD_PERP', event_ms=179119798786, trade_ms=1791619798718, aggregate_id=499757412, price=Decimal('82724.1'), quantity=Decimal('293'), first_trade_id=1158188482, last_trade_id=1158188486, buyer_maker=True, normal_quantity=None, venue_tag=2)), (<class 'trader_domain.market_ports.BookTop"]}, {"id": "tests/unit/binance_market/test_parse_stream_rejections.py::test_random_replacement_of_one_value_of_a_real_frame_never_raises_and_rarely_succeeds", "kind": "failed", "fingerprint": "3abeb3ba5664ffd5d12677a1a4acd326034ca99adef2addd3d46bb03f1562482", "lines": ["E   AssertionError: assert False", "E    +  where False = isinstance(AggregateTradeEvent(stream='btcusd_perp@aggTrade', trade=AggregateTrade(symbol='BTCUSD_PERP', event_ms=1791619798786, trade_ms=1791619798718, aggregate_id=499757412, price=Decimal('82724.1'), quantity=Decimal('293'), first_trade_id=0, last_trade_id=1158188486, buyer_maker=True, normal_quantity=None, venue_tag=2)), (<class 'trader_domain.market_ports.BookTopEvent'>,"]}, {"id": "tests/unit/binance_market/test_stream_names.py::test_the_public_surface_builds_and_answers_and_never_sends", "kind": "failed", "fingerprint": "4ae100da2d0ab54ee03dd97b1a632472ec6c79aefe16ed767e15b89848abd627", "lines": ["E   AssertionError: assert {'plan_frames', 'build_aggregate_trade', 'build_kline', 'build_trading_session', 'build_all_tickers', 'kind_of', 'build_book_ticker', 'build_mark_price', 'build_all_mark_prices', 'build_all_book_tickers', 'route_for', 'build_depth', 'canary_for'} == {'plan_frames', 'build_trading_session', 'kind_of', 'build_book_ticker', 'build_mark_price', 'build_all_mark_prices', 'buil", "E", "E     Extra items in the left set:", "E     'build_aggregate_trade'", "E     'build_all_tickers'", "E", "E     Full diff:", "E       {", "E     +     'build_aggregate_trade',", "E           'build_all_book_tickers',", "E           'build_all_mark_prices',", "E     +     'build_all_tickers',", "E           'build_book_ticker',", "E           'build_depth',", "E           'build_kline',", "E           'build_mark_price',", "E           'build_trading_session',", "E           'canary_for',", "E           'kind_of',", "E           'plan_frames',", "E           'route_for',", "E       }"]}, {"id": "tests/unit/binance_market/test_stream_names.py::test_kind_of_is_exact_and_everything_else_is_none[!ticker@arr]", "kind": "failed", "fingerprint": "149277e788e6748e935d644a3256fd86a3dc9bb6b5b545f455a9771164e862aa", "lines": ["E   AssertionError: assert <StreamKind.ALL_TICKERS: 'ALL_TICKERS'> is None", "E    +  where <StreamKind.ALL_TICKERS: 'ALL_TICKERS'> = kind_of('!ticker@arr')"]}, {"id": "tests/unit/binance_market/test_stream_names.py::test_per_symbol_kinds_are_the_kinds_whose_name_starts_with_a_symbol", "kind": "failed", "fingerprint": "bebb4650668e29359aa41337e3d0d8d2eca75648c05f94e2665a404a15fae8c3", "lines": ["E   AssertionError: assert frozenset({<StreamKind.MARK_PRICE: 'MARK_PRICE'>, <StreamKind.KLINE: 'KLINE'>, <StreamKind.BOOK_TICKER: 'BOOK_TICKER'>, <StreamKind.DEPTH: 'DEPTH'>}) == frozenset({<StreamKind.DEPTH: 'DEPTH'>, <StreamKind.BOOK_TICKER: 'BOOK_TICKER'>, <StreamKind.MARK_PRICE: 'MARK_PRICE'>, <StreamKind.KLINE: 'KLINE'>, <StreamKind.AGGREGATE_TRADE: 'AGGREGATE_TRADE'>})", "E", "E     Extra items in the right set:", "E     <StreamKind.AGGREGATE_TRADE: 'AGGREGATE_TRADE'>", "E", "E     Full diff:", "E       frozenset({", "E     -     <StreamKind.AGGREGATE_TRADE: 'AGGREGATE_TRADE'>,", "E           <StreamKind.BOOK_TICKER: 'BOOK_TICKER'>,", "E           <StreamKind.DEPTH: 'DEPTH'>,", "E           <StreamKind.KLINE: 'KLINE'>,", "E           <StreamKind.MARK_PRICE: 'MARK_PRICE'>,", "E       })"]}, {"id": "tests/unit/domain/test_market_ports.py::test_the_decoded_frame_type_is_the_closed_union_of_eight_variants", "kind": "failed", "fingerprint": "ff3f665db56f4b04217294aa97d50d6bff77272487e01a884c2e5d6ed14cbddb", "lines": ["E   AssertionError: assert {'SessionEvent', 'UnknownEvent', 'BookTopEvent', 'KlineEvent', 'DepthEvent', 'MalformedFrame', 'Ticker24hEvents', 'AggregateTradeEvent', 'ControlReply', 'MarkPriceEvents'} == {'SessionEvent', 'UnknownEvent', 'BookTopEvent', 'KlineEvent', 'DepthEvent', 'MalformedFrame', 'ControlReply', 'MarkPriceEvents'}", "E", "E     Extra items in the left set:", "E     'Ticker24hEvents'", "E     'AggregateTradeEvent'", "E", "E     Full diff:", "E       {", "E     +     'AggregateTradeEvent',", "E           'BookTopEvent',", "E           'ControlReply',", "E           'DepthEvent',", "E           'KlineEvent',", "E           'MalformedFrame',", "E           'MarkPriceEvents',", "E           'SessionEvent',", "E     +     'Ticker24hEvents',", "E           'UnknownEvent',", "E       }"]}, {"id": "tests/unit/domain/test_market_ports.py::test_every_protocol_has_exactly_the_planned_methods_and_no_write_verb[StreamCatalog]", "kind": "failed", "fingerprint": "4909b6502bbd3e21c03319ba64fc26e38ef4ce10c2a558614cc8cb60fd3ee01b", "lines": ["E   AssertionError: assert {'plan_frames', 'build_aggregate_trade', 'build_kline', 'build_trading_session', 'build_all_tickers', 'build_book_ticker', 'build_mark_price', 'build_all_mark_prices', 'build_all_book_tickers', 'route_for', 'build_depth', 'canary_for'} == {'plan_frames', 'build_trading_session', 'build_book_ticker', 'build_mark_price', 'build_all_mark_prices', 'build_kline', 'build_all_b", "E", "E     Extra items in the left set:", "E     'build_aggregate_trade'", "E     'build_all_tickers'", "E", "E     Full diff:", "E       {", "E     +     'build_aggregate_trade',", "E           'build_all_book_tickers',", "E           'build_all_mark_prices',", "E     +     'build_all_tickers',", "E           'build_book_ticker',", "E           'build_depth',", "E           'build_kline',", "E           'build_mark_price',", "E           'build_trading_session',", "E           'canary_for',", "E           'plan_frames',", "E           'route_for',", "E       }"]}, {"id": "tests/unit/domain/test_market_ports.py::test_the_ports_module_has_no_default_value_in_a_signature_and_no_float", "kind": "failed", "fingerprint": "f461512e09fbfde934decff45c1b16252db2b46d430a9c1a31a17dff6449fac1", "lines": ["E   assert 9 == 8", "E    +  where 9 = len([ClassDef(name='MarketRest', bases=[Name(id='Protocol', ctx=Load())], keywords=[], body=[Expr(value=Constant(value=\"The seven public REST reads of market data, for both hosts (``fapi`` and ``dapi``).\\n\\n    Every method raises ``MarketRestError`` on failure and never returns a partial answer. One\\n    shared weight pool of 2400 per minute pays for all of them (lane DATA); the"]}, {"id": "tests/unit/domain/test_market_ports.py::test_the_ports_module_imports_only_l0_and_does_no_io", "kind": "failed", "fingerprint": "1df10e7da019cdbd4bbec2bbf342820264fb058b275a41248c1a6f5c5cb54cb1", "lines": ["E   AssertionError: assert {'trader_domain.stream_seam', 'trader_domain.order_book', 'trader_domain.contract_family', 'trader_domain.market_quality', 'trader_domain.trade_display', 'trader_domain.market_models'} <= {'trader_domain.contract_family', 'trader_domain.stream_seam', 'trader_domain.market_quality', 'trader_domain.order_book', 'trader_domain.market_models'}", "E", "E     Extra items in the left set:", "E     'trader_domain.trade_display'"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/binance_market/test_parse_stream.py::test_every_sample_frame_decodes_to_the_kind_its_id_says
+  - failed: tests/unit/binance_market/test_parse_stream_rejections.py::test_random_edits_of_real_frames_always_give_a_decoded_frame_and_never_raise
+  - failed: tests/unit/binance_market/test_parse_stream_rejections.py::test_random_replacement_of_one_value_of_a_real_frame_never_raises_and_rarely_succeeds
+  - failed: tests/unit/binance_market/test_stream_names.py::test_the_public_surface_builds_and_answers_and_never_sends
+  - failed: tests/unit/binance_market/test_stream_names.py::test_kind_of_is_exact_and_everything_else_is_none[!ticker@arr]
+  - failed: tests/unit/binance_market/test_stream_names.py::test_per_symbol_kinds_are_the_kinds_whose_name_starts_with_a_symbol
+  - failed: tests/unit/domain/test_market_ports.py::test_the_decoded_frame_type_is_the_closed_union_of_eight_variants
+  - failed: tests/unit/domain/test_market_ports.py::test_every_protocol_has_exactly_the_planned_methods_and_no_write_verb[StreamCatalog]
+  - failed: tests/unit/domain/test_market_ports.py::test_the_ports_module_has_no_default_value_in_a_signature_and_no_float
+  - failed: tests/unit/domain/test_market_ports.py::test_the_ports_module_imports_only_l0_and_does_no_io
+RED DIAG-P6-TRADE-DIRECT-B: pytest-B: 11 finding(s)

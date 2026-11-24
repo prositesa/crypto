@@ -1,0 +1,50 @@
+{
+  "status": "CACHE_PREPARATION_ONLY_STATIC_PENDING",
+  "claim_head": "5186fb1c2cd41263ee914e0a17bd2435bfbba4a3",
+  "product_source": "9ada5008ac5024f96bc3654c92333e44ee00a881",
+  "existing_red_results": {
+    "A": "dd9ebfff3d40f708deacb853e12aa36e819ff75d74a91c0a3a074b83f7e08fe5",
+    "B": "9d3c27842e3842fab57e0ff92b04ccab1a8c28179ca3437f602564f189f87393"
+  },
+  "rows": {
+    "scripts/linux_si9_root_control.py": {
+      "before_sha256": "4f5f2418cf4d0f9117a7218def3612bd30dbc76b596bb26cf947b41e261d4bce",
+      "candidate_sha256": "2b2cfb37d27730dd6c920e1c08f8913946c8d4dae781f937cec9ff74ef8c1beb",
+      "patch_sha256": "49f78567452b7d6aa5877e9e0e8938feb8227d746f3f81f05d867d0290245b7d",
+      "repair": "Genuine missing IMAGE library: add its existing brain_cli_install.py0644 row. ROLE_REQUIRED_SOURCE derives this exact actual library name; no function/other DATA/code/ABI change."
+    },
+    "tests/unit/scaffold/test_linux_si9_root_control.py": {
+      "before_sha256": "704fb24491b27f218ab1b0e987517453d0f36f0747293f9b037af8029dbdba4a",
+      "candidate_sha256": "d60e3021625e1bed2ec1d54bece0e29002f62f82c6e963f533d439c07bd9636b",
+      "patch_sha256": "e893e4b8af99fa9a7d2ffd061935d2f951f680181099564a0e584441e72b01b8",
+      "repair": "Independent full required-source literal moves with actual new IMAGE library. Existing Dockerfile-derived exact-mode oracle remains unchanged and is the causal baseline that caught the omission."
+    },
+    "tests/unit/scaffold/test_linux_gate_precondition.py": {
+      "before_sha256": "dcbb3d9ecddeb9a2a6d2ad190df3e123748245311ce76bee3133e5214da8acef",
+      "candidate_sha256": "7cfab587de60343f4d06d5c3358c4d3fb534334c51e0e859dfae4f5def941b70",
+      "patch_sha256": "aac928ef077e08d7da5ca32cc0fbbfa18a3cc0df8fbd9b976f915231d5d6a8d4",
+      "repair": "Move only the independent router_main segment pin to already independently reviewed9ada closed CLI dispatch; the existing S1 and S2/S3 order/guard assertions remain intact."
+    },
+    "tests/unit/scaffold/test_linux_gate_retire.py": {
+      "before_sha256": "59c12ba249bd2149ac91e0659a514458b1de000da221d9f9b19d25f2174f09c4",
+      "candidate_sha256": "a766a9b724b6590e87cdcc4afd002bd346457f1225981d81802ea253c4f7c9d2",
+      "patch_sha256": "b1f565015c719b489d15bdbaafa7314b02d7bd6359e2f266b008969925b6850a",
+      "repair": "Move exactly3 independent source segment literals to already reviewed9ada CLI additions. Cleanup program, namespace, existing role branches, actual ownership and other pins remain unchanged."
+    },
+    "tests/unit/scaffold/test_linux_gate.py": {
+      "before_sha256": "7cd6d56c4460fed740e5d634386e75fc46c5e2f33135af3f8179fd7055a3ee22",
+      "candidate_sha256": "2868a4e1289b6061797d1855a0fa98e8a2d3a723f837dacf2914214106e9cf3c",
+      "patch_sha256": "5b244b407dcbedfaf10564eb98575c2a22bb6d4e1b28201d46cf8ce30a52ac87",
+      "repair": "Classify actual policy AST, not substring presence. Ignore only the exact direct native equality assertion that cannot construct a skip; all marker imports/names/attributes and other environment-marker reads still count, even inside other asserts/skip calls. No helper path waiver or skip-set expansion. Eleven literal independent AST cases cover true policies, direct/conditional skips, nested assert skip, native observation and docs."
+    }
+  },
+  "reviewed9ada_segment_pins": {
+    "router_main": "13c08299da87c448a4ddf65b4971ef3fec6262d563db6759e475476b656c01e6",
+    "_RootRoleFence": "9dd0c611e88f7fe46c2cf2d5e576e4b57dcdee704813339a15cbb35eec06ecba",
+    "_router_role_run": "1e0c8d35d76ecacdf9c478edf9c07bf09b1a11d1ae38b938edf23bf1b181bb1e",
+    "router_role_inner_main": "316027fa59b12f4df81ab342f3228a0dd4a623c64ad35d4546c51fc91daeb01d"
+  },
+  "linux_gate_source_sha256_held": "dc65c384220d559ad4057d69df9f1ec208ec25026d0994bb396cddf86489de97",
+  "guards": "Existing3 role declarations, all actual OS/caps/peer/parent/courier function code and SOURCE11 image pins held; only actual missing library DATA row, AST static scanner and exact approved pin literals move",
+  "windows_product_tests_run": false
+}

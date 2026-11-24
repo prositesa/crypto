@@ -1,0 +1,25 @@
+--- a/tests/unit/scaffold/test_linux_gate_retire.py
++++ b/tests/unit/scaffold/test_linux_gate_retire.py
+@@ -100,11 +100,11 @@
+     # public Git objects (_public_source_metadata/_release_public_pack; role cases all_public)
+     # through _role_courier_inputs; metadata recheck before upload; after = the same OIDs'
+     # bytes. A case outside _ROOT_ROLE_CASES (release) refuses at the S2 site before mkrun.
+-    "_router_role_run": "1b78661324dbe59a2c3090fe5335bf1adddff364caf85651429538d14dcc2feb",
++    "_router_role_run": "1e0c8d35d76ecacdf9c478edf9c07bf09b1a11d1ae38b938edf23bf1b181bb1e",
+     # router_role_inner_main (PR201, was 03040af7): admits RELEASE_NATIVE_CASE, dispatches
+     # through _root_role_case; a case outside _ROOT_ROLE_CASES refuses at the S3 site before
+     # the fence (no reviewed declaration); the PLR0915 noqa is gone (shorter body).
+-    "router_role_inner_main": "2bf0c9b31005e679282c8d2dbd5679cd7d13e27b49750ec089178f7dd4d406da",
++    "router_role_inner_main": "316027fa59b12f4df81ab342f3228a0dd4a623c64ad35d4546c51fc91daeb01d",
+     "_root_role_remove_marker": "1370e5960b0d28910470892bc98ab0e0e3eeac914c699557fb714b86f66f9f1d",
+     "_root_role_uncertain": "702f1612c2c9da8ac52f5264e2f04bdf38cf820275eec000e2220c8647d6dc94",
+     "_root_role_release": "00e66b452619b202c33fc754ea885b9b07404958c32c0a39215eb9082f5ee09e",
+@@ -117,7 +117,7 @@
+     "_root_role_inner_retire": "a6f586049ff51b5351de6a74541020c1608cc29ebe4930280f3d9789f0b32f13",
+     # _RootRoleFence (PR201, was 88d1272e): retire() gains release=False; release=True adds
+     # _release_prefix_absence(self.run) before the final verify; nothing else changed.
+-    "_RootRoleFence": "82af629f2d1a1c02ccc11646f2e9f88348a7f4bdda2355bd83994b0dfec1bbbc",
++    "_RootRoleFence": "9dd0c611e88f7fe46c2cf2d5e576e4b57dcdee704813339a15cbb35eec06ecba",
+     "_RootRoleScope": "f56d5f3bc9eb98a0e96077c3ce7162db5a62fe0ff3d8918b4b896e0e758c04b1",
+     "RouterLock": "27858bb76e4cf0bd87f02fd4c4cea4e3f4f22b99f117c602c5c4f19f70fc01c9",
+     "ROUTER_SIDE": "63673f02f7d5e5754c404c722981c6fd610ab67c1c9d2e9c3fd264ae220fe3cc",

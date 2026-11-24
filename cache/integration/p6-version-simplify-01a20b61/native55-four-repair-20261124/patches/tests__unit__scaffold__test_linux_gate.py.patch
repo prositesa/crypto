@@ -1,0 +1,97 @@
+--- a/tests/unit/scaffold/test_linux_gate.py
++++ b/tests/unit/scaffold/test_linux_gate.py
+@@ -1359,21 +1359,88 @@
+     assert observed_results(observed, {})["skip_ids"] == {"A": {ROUTER_ONLY: [LATENCY]}, "B": {}}
+ 
+ 
++def _native_target_observation(node: ast.AST) -> bool:
++    """A direct native assertion observes the marker; it constructs no pytest skip."""
++    match node:
++        case ast.Compare(
++            left=ast.Call(
++                func=ast.Attribute(
++                    value=ast.Attribute(value=ast.Name(id="os"), attr="environ"), attr="get"
++                ),
++                args=[ast.Constant(value=marker)],
++                keywords=[],
++            ),
++            ops=[ast.Eq()],
++            comparators=[ast.Constant(value="trader-test")],
++        ):
++            return marker == gate.ROUTER_TARGET_VARIABLE
++        case _:
++            return False
++
++
++def _uses_router_only_policy(tree: ast.Module) -> bool:
++    observations = {
++        id(child)
++        for node in ast.walk(tree)
++        if isinstance(node, ast.Assert) and _native_target_observation(node.test)
++        for child in ast.walk(node.test)
++    }
++    names = {"ROUTER_ONLY", "on_router_target"}
++    for node in ast.walk(tree):
++        if isinstance(node, ast.Name) and node.id in names:
++            return True
++        if isinstance(node, ast.Attribute) and node.attr in names:
++            return True
++        if isinstance(node, ast.ImportFrom) and any(alias.name in names for alias in node.names):
++            return True
++        if (
++            isinstance(node, ast.Constant)
++            and node.value == gate.ROUTER_TARGET_VARIABLE
++            and id(node) not in observations
++        ):
++            return True
++    return False
++
++
++@pytest.mark.parametrize(
++    ("code", "expected"),
++    [
++        ("assert os.environ.get('LINUX_GATE_TARGET') == 'trader-test'", False),
++        ("assert os.environ.get('OTHER_MARKER') == 'trader-test'", False),
++        ("assert on_router_target(os.environ)", True),
++        ("assert pytest.mark.skipif(os.environ.get('LINUX_GATE_TARGET') != 'trader-test')", True),
++        ("assert os.environ.get('LINUX_GATE_TARGET') == 'trader-test' and pytest.skip('x')", True),
++        ("policy = pytest.mark.skipif(os.environ.get('LINUX_GATE_TARGET') != 'trader-test')", True),
++        ("if os.environ.get('LINUX_GATE_TARGET') != 'trader-test':\n    pytest.skip('x')", True),
++        ("ROUTER_ONLY = pytest.mark.skipif(not on_router_target(os.environ), reason='x')", True),
++        ("@ROUTER_ONLY\ndef test_native():\n    pass", True),
++        ("from scripts.linux_gate import on_router_target", True),
++        ('"""Documentation mentions ROUTER_ONLY and on_router_target only."""', False),
++    ],
++)
++def test_router_only_policy_classifies_actual_ast_without_a_helper_path_waiver(
++    code: str, expected: bool
++) -> None:
++    assert _uses_router_only_policy(ast.parse(code)) is expected
++
++
+ def test_only_the_approved_tests_carry_the_router_only_mark_built_from_the_one_marker() -> None:
+-    """The source side of the allowset: outside the gate's own tests, only test_si5c_system.py
+-    uses the router-only names, its ROUTER_ONLY is the skip of ``on_router_target`` with the one
+-    approved reason, and it marks exactly ``ROUTER_ONLY_TESTS``."""
++    """Only the approved test constructs or consumes the router-only skip policy.
++
++    Native marker assertions alone grant no skip. Every actual policy reference and every
++    other marker read is still classified; no support path or skip allowset is exempted.
++    """
+     users: set[str] = set()
+     marked: set[str] = set()
+     built: list[str] = []
+-    names = ("ROUTER_ONLY", "on_router_target", gate.ROUTER_TARGET_VARIABLE)
+     for path in sorted((PROJECT_ROOT / "tests").rglob("*.py")):
+         relative = path.relative_to(PROJECT_ROOT).as_posix()
+         text = path.read_text(encoding="utf-8")
+-        if relative.startswith("tests/unit/scaffold/") or not any(n in text for n in names):
++        tree = ast.parse(text)
++        if relative.startswith("tests/unit/scaffold/") or not _uses_router_only_policy(tree):
+             continue
+         users.add(relative)
+-        for node in ast.walk(ast.parse(text)):
++        for node in ast.walk(tree):
+             if isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef) and any(
+                 ast.unparse(decorator) == "ROUTER_ONLY" for decorator in node.decorator_list
+             ):

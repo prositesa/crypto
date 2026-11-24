@@ -1,0 +1,126 @@
+{
+  "format": "p7.native55-measured-repair-package.v1",
+  "status": "CACHE_CANDIDATE_READY_NOT_APPLIED_OR_TESTED",
+  "source": "9ada5008ac5024f96bc3654c92333e44ee00a881",
+  "immutable_source_checkout": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p7-native55-source-9ada-20261124",
+  "ownership": "P6 retains actual source/review integration; this package only in P7 native55-execution cache",
+  "measured_baseline": {
+    "label": "P6-NATIVE55-9ADA-A",
+    "status": "TERMINAL_RED",
+    "failed": 4,
+    "passed": 1167,
+    "registered_native_only_skip": 1,
+    "pytest_seconds": 40.06,
+    "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+    "archive_sha256": "dd9ebfff3d40f708deacb853e12aa36e819ff75d74a91c0a3a074b83f7e08fe5",
+    "owned_frozen_removed": true,
+    "findings": 5
+  },
+  "changes": [
+    {
+      "failure": "router-only source user scanner",
+      "repair": "Distinguish exactly tests/support/autostart_boot_trial.py; assert outside actual pytest discovery patterns and contains no router-only names or direct pytest skip calls. Original complete scanner, exact user/marked/skip constructor guards remain."
+    },
+    {
+      "failure": "precondition router_main stale literal",
+      "repair": "One source SHA literal to exact9ada; all other4 rows retained. Full inverse proves old literal lineage99fe floor \u21922bef selections/floors \u21929ada CLI dispatch."
+    },
+    {
+      "failure": "retire source literal cohort",
+      "repair": "Three exact source SHA literals; other20 rows unchanged. Approved CLI case/fence/dispatch source deltas invert to2bef; original cleanup controls untouched."
+    },
+    {
+      "failure": "actual IMAGE library DATA table missing CLI installer",
+      "repair": "One brain_cli_install.py0644 row; preserves all16 existing rows and all108 top-level control functions/classes. Derived required source now covers the original IMAGE library. Existing Dockerfile equality remains; explicit required installer mode regression assertion added."
+    }
+  ],
+  "full_index_patch": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\native55-execution\\repair-9ada\\native55-9ada-measured-repair.full-index.patch",
+  "full_index_patch_sha256": "79b54ea3132d3c474f9d682d328bc10d360f298b41ed1e46bbb2a21a62e3eb68",
+  "files": [
+    {
+      "path": "tests/unit/scaffold/test_linux_gate.py",
+      "base_sha256": "7cd6d56c4460fed740e5d634386e75fc46c5e2f33135af3f8179fd7055a3ee22",
+      "candidate_sha256": "ce6ba2e9fe7620a28a3c6b7c30b428b515fc8a62b78866244b8b0f9bcf85c979",
+      "base_blob": "fd106aebd4b07e0249660206dfd95e1ec36f274b",
+      "candidate_blob": "ac25929a5cd1c0aabfd45e66264ce057f3ba88eb",
+      "mode": "100644",
+      "base_file": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\native55-execution\\repair-9ada\\base\\tests\\unit\\scaffold\\test_linux_gate.py",
+      "candidate_file": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\native55-execution\\repair-9ada\\candidate\\tests\\unit\\scaffold\\test_linux_gate.py",
+      "individual_full_index_patch": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\native55-execution\\repair-9ada\\patches\\tests__unit__scaffold__test_linux_gate.py.patch",
+      "new_ast_parse": true
+    },
+    {
+      "path": "tests/unit/scaffold/test_linux_gate_precondition.py",
+      "base_sha256": "dcbb3d9ecddeb9a2a6d2ad190df3e123748245311ce76bee3133e5214da8acef",
+      "candidate_sha256": "a4fa0cff350521963e6b0a4f2dbb0356b916b9b3d20b80a98bc838d7e6cf2697",
+      "base_blob": "85a4c73a47849f84db48098338fe94dbfc4f1fb7",
+      "candidate_blob": "0ed4fcee1b07abf2ef57fc396b46d3b8c42be409",
+      "mode": "100644",
+      "base_file": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\native55-execution\\repair-9ada\\base\\tests\\unit\\scaffold\\test_linux_gate_precondition.py",
+      "candidate_file": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\native55-execution\\repair-9ada\\candidate\\tests\\unit\\scaffold\\test_linux_gate_precondition.py",
+      "individual_full_index_patch": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\native55-execution\\repair-9ada\\patches\\tests__unit__scaffold__test_linux_gate_precondition.py.patch",
+      "new_ast_parse": true
+    },
+    {
+      "path": "tests/unit/scaffold/test_linux_gate_retire.py",
+      "base_sha256": "59c12ba249bd2149ac91e0659a514458b1de000da221d9f9b19d25f2174f09c4",
+      "candidate_sha256": "d97903825c56d98def9f1fbcd8d1918a9be23f32bbcf7a4c06626e5b8268dad1",
+      "base_blob": "493a1bb84d8c202537bee668caa0a5c0d87c89fc",
+      "candidate_blob": "a070f352939185f243c4f4630b91626c41ded662",
+      "mode": "100644",
+      "base_file": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\native55-execution\\repair-9ada\\base\\tests\\unit\\scaffold\\test_linux_gate_retire.py",
+      "candidate_file": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\native55-execution\\repair-9ada\\candidate\\tests\\unit\\scaffold\\test_linux_gate_retire.py",
+      "individual_full_index_patch": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\native55-execution\\repair-9ada\\patches\\tests__unit__scaffold__test_linux_gate_retire.py.patch",
+      "new_ast_parse": true
+    },
+    {
+      "path": "scripts/linux_si9_root_control.py",
+      "base_sha256": "4f5f2418cf4d0f9117a7218def3612bd30dbc76b596bb26cf947b41e261d4bce",
+      "candidate_sha256": "b5d08f5ece9842f2f72d81b4b98644ed771d97712d1ad021139949ff759e1ee8",
+      "base_blob": "159d8139442330b2763e2e777aba62bdaea87a39",
+      "candidate_blob": "15738d5d985604bd478580e90076fe75bc1c9031",
+      "mode": "100644",
+      "base_file": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\native55-execution\\repair-9ada\\base\\scripts\\linux_si9_root_control.py",
+      "candidate_file": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\native55-execution\\repair-9ada\\candidate\\scripts\\linux_si9_root_control.py",
+      "individual_full_index_patch": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\native55-execution\\repair-9ada\\patches\\scripts__linux_si9_root_control.py.patch",
+      "new_ast_parse": true
+    },
+    {
+      "path": "tests/unit/scaffold/test_linux_si9_root_control.py",
+      "base_sha256": "704fb24491b27f218ab1b0e987517453d0f36f0747293f9b037af8029dbdba4a",
+      "candidate_sha256": "e9244bc65035fd30eea712e9407ed255d2b62e75081c509c74047806071b0b2c",
+      "base_blob": "8e7202d3b64251d668a6851ab65df34abb44d9ff",
+      "candidate_blob": "c644622b063f741e5cd47912d39f8e3f63ae1e5c",
+      "mode": "100644",
+      "base_file": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\native55-execution\\repair-9ada\\base\\tests\\unit\\scaffold\\test_linux_si9_root_control.py",
+      "candidate_file": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\native55-execution\\repair-9ada\\candidate\\tests\\unit\\scaffold\\test_linux_si9_root_control.py",
+      "individual_full_index_patch": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\native55-execution\\repair-9ada\\patches\\tests__unit__scaffold__test_linux_si9_root_control.py.patch",
+      "new_ast_parse": true
+    }
+  ],
+  "proofs": [
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\native55-execution\\repair-9ada\\router-scan\\proof.json",
+      "sha256": "a45f842f0dfc31c1b71582693919cb79f5d784c76ac70314787fc351e13900a7"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\native55-execution\\repair-9ada\\pin-literals\\proof.json",
+      "sha256": "e7f01e5a585920433693c884e8d4944168d9223c9469172e6058aa44ed445ad2"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\native55-execution\\repair-9ada\\library-table\\proof.json",
+      "sha256": "328b870e7a638221270aaa9ca09fb63fff7a345244aec68be47235d7fdcf9926"
+    }
+  ],
+  "operations": {
+    "actual_source_edits": false,
+    "actual_worktree_edits": false,
+    "commits": 0,
+    "product_imports": 0,
+    "product_tests": 0,
+    "native_jobs": 0,
+    "helper_reruns": 0
+  },
+  "static_validation": "All five candidate files AST-parse; exact byte-inverse and observed static table/scanner/source hash comparisons recorded. These facts are not runtime GREEN or a new source-review round.",
+  "next_action": "P6 owner adopts bounded five-path patch on exact matching source through existing ownership/review integration; Root runs official Linux checks. Preserve original9ada B/A evidence and native driver; change driver HEAD/evidence bindings only after repaired source qualifies. Native remains unlaunched."
+}

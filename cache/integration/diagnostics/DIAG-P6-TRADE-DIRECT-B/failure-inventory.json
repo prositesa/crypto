@@ -1,0 +1,175 @@
+{
+  "head": "3f8714b57da92bee093f9e628c3707cc20afa30e",
+  "diagnostic_only": true,
+  "outcomes": {
+    "failed": 10,
+    "passed": 578
+  },
+  "failures": [
+    {
+      "id": "tests/unit/binance_market/test_parse_stream.py::test_every_sample_frame_decodes_to_the_kind_its_id_says",
+      "kind": "failed",
+      "fingerprint": "539469b43558d17abe0b9e5639d53341d207bfbe3e79567c9b7c236b1ac88542",
+      "lines": [
+        "E   AssertionError: unknown_agg_trade_usdm",
+        "E   assert <class 'trader_domain.trade_display.AggregateTradeEvent'> is <class 'trader_domain.market_ports.UnknownEvent'>",
+        "E    +  where <class 'trader_domain.trade_display.AggregateTradeEvent'> = type(AggregateTradeEvent(stream='btcusdt@aggTrade', trade=AggregateTrade(symbol='BTCUSDT', event_ms=1791619556152, trade_ms=1791619556001, aggregate_id=3481017397, price=Decimal('82784.30'), quantity=Decimal('0.001'), first_trade_id=8161757026, last_trade_id=8161757026, buyer_maker=False, normal_quantity=Decimal('0.001'), ve",
+        "E    +    where AggregateTradeEvent(stream='btcusdt@aggTrade', trade=AggregateTrade(symbol='BTCUSDT', event_ms=1791619556152, trade_ms=1791619556001, aggregate_id=3481017397, price=Decimal('82784.30'), quantity=Decimal('0.001'), first_trade_id=8161757026, last_trade_id=8161757026, buyer_maker=False, normal_quantity=Decimal('0.001'), venue_tag=1)) = decode('unknown_agg_trade_usdm')",
+        "E    +  and   <class 'trader_domain.market_ports.UnknownEvent'> = expected_type('unknown_agg_trade_usdm')"
+      ]
+    },
+    {
+      "id": "tests/unit/binance_market/test_parse_stream_rejections.py::test_random_edits_of_real_frames_always_give_a_decoded_frame_and_never_raise",
+      "kind": "failed",
+      "fingerprint": "a6f0849e0432ffe0ba457abea8c73144c78824fc91145c95213234b57128117b",
+      "lines": [
+        "E   AssertionError: assert False",
+        "E    +  where False = isinstance(AggregateTradeEvent(stream='btcusd_perp@aggTrade', trade=AggregateTrade(symbol='BTCUSD_PERP', event_ms=179119798786, trade_ms=1791619798718, aggregate_id=499757412, price=Decimal('82724.1'), quantity=Decimal('293'), first_trade_id=1158188482, last_trade_id=1158188486, buyer_maker=True, normal_quantity=None, venue_tag=2)), (<class 'trader_domain.market_ports.BookTop"
+      ]
+    },
+    {
+      "id": "tests/unit/binance_market/test_parse_stream_rejections.py::test_random_replacement_of_one_value_of_a_real_frame_never_raises_and_rarely_succeeds",
+      "kind": "failed",
+      "fingerprint": "3abeb3ba5664ffd5d12677a1a4acd326034ca99adef2addd3d46bb03f1562482",
+      "lines": [
+        "E   AssertionError: assert False",
+        "E    +  where False = isinstance(AggregateTradeEvent(stream='btcusd_perp@aggTrade', trade=AggregateTrade(symbol='BTCUSD_PERP', event_ms=1791619798786, trade_ms=1791619798718, aggregate_id=499757412, price=Decimal('82724.1'), quantity=Decimal('293'), first_trade_id=0, last_trade_id=1158188486, buyer_maker=True, normal_quantity=None, venue_tag=2)), (<class 'trader_domain.market_ports.BookTopEvent'>,"
+      ]
+    },
+    {
+      "id": "tests/unit/binance_market/test_stream_names.py::test_the_public_surface_builds_and_answers_and_never_sends",
+      "kind": "failed",
+      "fingerprint": "4ae100da2d0ab54ee03dd97b1a632472ec6c79aefe16ed767e15b89848abd627",
+      "lines": [
+        "E   AssertionError: assert {'plan_frames', 'build_aggregate_trade', 'build_kline', 'build_trading_session', 'build_all_tickers', 'kind_of', 'build_book_ticker', 'build_mark_price', 'build_all_mark_prices', 'build_all_book_tickers', 'route_for', 'build_depth', 'canary_for'} == {'plan_frames', 'build_trading_session', 'kind_of', 'build_book_ticker', 'build_mark_price', 'build_all_mark_prices', 'buil",
+        "E",
+        "E     Extra items in the left set:",
+        "E     'build_aggregate_trade'",
+        "E     'build_all_tickers'",
+        "E",
+        "E     Full diff:",
+        "E       {",
+        "E     +     'build_aggregate_trade',",
+        "E           'build_all_book_tickers',",
+        "E           'build_all_mark_prices',",
+        "E     +     'build_all_tickers',",
+        "E           'build_book_ticker',",
+        "E           'build_depth',",
+        "E           'build_kline',",
+        "E           'build_mark_price',",
+        "E           'build_trading_session',",
+        "E           'canary_for',",
+        "E           'kind_of',",
+        "E           'plan_frames',",
+        "E           'route_for',",
+        "E       }"
+      ]
+    },
+    {
+      "id": "tests/unit/binance_market/test_stream_names.py::test_kind_of_is_exact_and_everything_else_is_none[!ticker@arr]",
+      "kind": "failed",
+      "fingerprint": "149277e788e6748e935d644a3256fd86a3dc9bb6b5b545f455a9771164e862aa",
+      "lines": [
+        "E   AssertionError: assert <StreamKind.ALL_TICKERS: 'ALL_TICKERS'> is None",
+        "E    +  where <StreamKind.ALL_TICKERS: 'ALL_TICKERS'> = kind_of('!ticker@arr')"
+      ]
+    },
+    {
+      "id": "tests/unit/binance_market/test_stream_names.py::test_per_symbol_kinds_are_the_kinds_whose_name_starts_with_a_symbol",
+      "kind": "failed",
+      "fingerprint": "bebb4650668e29359aa41337e3d0d8d2eca75648c05f94e2665a404a15fae8c3",
+      "lines": [
+        "E   AssertionError: assert frozenset({<StreamKind.MARK_PRICE: 'MARK_PRICE'>, <StreamKind.KLINE: 'KLINE'>, <StreamKind.BOOK_TICKER: 'BOOK_TICKER'>, <StreamKind.DEPTH: 'DEPTH'>}) == frozenset({<StreamKind.DEPTH: 'DEPTH'>, <StreamKind.BOOK_TICKER: 'BOOK_TICKER'>, <StreamKind.MARK_PRICE: 'MARK_PRICE'>, <StreamKind.KLINE: 'KLINE'>, <StreamKind.AGGREGATE_TRADE: 'AGGREGATE_TRADE'>})",
+        "E",
+        "E     Extra items in the right set:",
+        "E     <StreamKind.AGGREGATE_TRADE: 'AGGREGATE_TRADE'>",
+        "E",
+        "E     Full diff:",
+        "E       frozenset({",
+        "E     -     <StreamKind.AGGREGATE_TRADE: 'AGGREGATE_TRADE'>,",
+        "E           <StreamKind.BOOK_TICKER: 'BOOK_TICKER'>,",
+        "E           <StreamKind.DEPTH: 'DEPTH'>,",
+        "E           <StreamKind.KLINE: 'KLINE'>,",
+        "E           <StreamKind.MARK_PRICE: 'MARK_PRICE'>,",
+        "E       })"
+      ]
+    },
+    {
+      "id": "tests/unit/domain/test_market_ports.py::test_the_decoded_frame_type_is_the_closed_union_of_eight_variants",
+      "kind": "failed",
+      "fingerprint": "ff3f665db56f4b04217294aa97d50d6bff77272487e01a884c2e5d6ed14cbddb",
+      "lines": [
+        "E   AssertionError: assert {'SessionEvent', 'UnknownEvent', 'BookTopEvent', 'KlineEvent', 'DepthEvent', 'MalformedFrame', 'Ticker24hEvents', 'AggregateTradeEvent', 'ControlReply', 'MarkPriceEvents'} == {'SessionEvent', 'UnknownEvent', 'BookTopEvent', 'KlineEvent', 'DepthEvent', 'MalformedFrame', 'ControlReply', 'MarkPriceEvents'}",
+        "E",
+        "E     Extra items in the left set:",
+        "E     'Ticker24hEvents'",
+        "E     'AggregateTradeEvent'",
+        "E",
+        "E     Full diff:",
+        "E       {",
+        "E     +     'AggregateTradeEvent',",
+        "E           'BookTopEvent',",
+        "E           'ControlReply',",
+        "E           'DepthEvent',",
+        "E           'KlineEvent',",
+        "E           'MalformedFrame',",
+        "E           'MarkPriceEvents',",
+        "E           'SessionEvent',",
+        "E     +     'Ticker24hEvents',",
+        "E           'UnknownEvent',",
+        "E       }"
+      ]
+    },
+    {
+      "id": "tests/unit/domain/test_market_ports.py::test_every_protocol_has_exactly_the_planned_methods_and_no_write_verb[StreamCatalog]",
+      "kind": "failed",
+      "fingerprint": "4909b6502bbd3e21c03319ba64fc26e38ef4ce10c2a558614cc8cb60fd3ee01b",
+      "lines": [
+        "E   AssertionError: assert {'plan_frames', 'build_aggregate_trade', 'build_kline', 'build_trading_session', 'build_all_tickers', 'build_book_ticker', 'build_mark_price', 'build_all_mark_prices', 'build_all_book_tickers', 'route_for', 'build_depth', 'canary_for'} == {'plan_frames', 'build_trading_session', 'build_book_ticker', 'build_mark_price', 'build_all_mark_prices', 'build_kline', 'build_all_b",
+        "E",
+        "E     Extra items in the left set:",
+        "E     'build_aggregate_trade'",
+        "E     'build_all_tickers'",
+        "E",
+        "E     Full diff:",
+        "E       {",
+        "E     +     'build_aggregate_trade',",
+        "E           'build_all_book_tickers',",
+        "E           'build_all_mark_prices',",
+        "E     +     'build_all_tickers',",
+        "E           'build_book_ticker',",
+        "E           'build_depth',",
+        "E           'build_kline',",
+        "E           'build_mark_price',",
+        "E           'build_trading_session',",
+        "E           'canary_for',",
+        "E           'plan_frames',",
+        "E           'route_for',",
+        "E       }"
+      ]
+    },
+    {
+      "id": "tests/unit/domain/test_market_ports.py::test_the_ports_module_has_no_default_value_in_a_signature_and_no_float",
+      "kind": "failed",
+      "fingerprint": "f461512e09fbfde934decff45c1b16252db2b46d430a9c1a31a17dff6449fac1",
+      "lines": [
+        "E   assert 9 == 8",
+        "E    +  where 9 = len([ClassDef(name='MarketRest', bases=[Name(id='Protocol', ctx=Load())], keywords=[], body=[Expr(value=Constant(value=\"The seven public REST reads of market data, for both hosts (``fapi`` and ``dapi``).\\n\\n    Every method raises ``MarketRestError`` on failure and never returns a partial answer. One\\n    shared weight pool of 2400 per minute pays for all of them (lane DATA); the"
+      ]
+    },
+    {
+      "id": "tests/unit/domain/test_market_ports.py::test_the_ports_module_imports_only_l0_and_does_no_io",
+      "kind": "failed",
+      "fingerprint": "1df10e7da019cdbd4bbec2bbf342820264fb058b275a41248c1a6f5c5cb54cb1",
+      "lines": [
+        "E   AssertionError: assert {'trader_domain.stream_seam', 'trader_domain.order_book', 'trader_domain.contract_family', 'trader_domain.market_quality', 'trader_domain.trade_display', 'trader_domain.market_models'} <= {'trader_domain.contract_family', 'trader_domain.stream_seam', 'trader_domain.market_quality', 'trader_domain.order_book', 'trader_domain.market_models'}",
+        "E",
+        "E     Extra items in the left set:",
+        "E     'trader_domain.trade_display'"
+      ]
+    }
+  ],
+  "runner_findings": 11,
+  "real_failed_cases": 10,
+  "source_fix_not_inferred": true
+}

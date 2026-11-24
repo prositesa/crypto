@@ -1,0 +1,44 @@
+{
+  "measured_run": "DIAG-P6-TRADE-DIRECT-B",
+  "before_outcomes": {
+    "failed": 10,
+    "passed": 578
+  },
+  "before_archive_sha256": "7cb06074a2030fe3acc2776f7ffa1e3bb6cc2a72d681a514d29dacfda9438a9d",
+  "product_source_changed": false,
+  "whole_functions_retired": [],
+  "renamed_control": {
+    "before": "test_the_decoded_frame_type_is_the_closed_union_of_eight_variants",
+    "after": "test_the_decoded_frame_type_is_the_closed_union_of_supported_variants",
+    "same_closed_union_control_preserved": true
+  },
+  "reclassified_parameter": {
+    "before": "!ticker@arr expectedNone",
+    "after": "supported positive existing exact-kind table; negative replaced by !ticker@arr@1s",
+    "reason": "Only newly admitted exact stream form; unsupported interval remains refused"
+  },
+  "existing_base_protocol": "QuoteStatistics24hRest already present in6b source (static AST fact, no baseline runtime inferred)",
+  "changes": [
+    {
+      "path": "tests/unit/binance_market/test_parse_stream.py",
+      "before_sha256": "432019cf73cf565b6c7b64d27e60f840dedca9cbebad3349b3d29516ddb16dfc",
+      "after_sha256": "5ad1d4b2ad010c0a42316a5c46215a19eede35e9f9c7564d52a7eb9d2b169f5a"
+    },
+    {
+      "path": "tests/unit/binance_market/test_parse_stream_rejections.py",
+      "before_sha256": "bb6e535636838f3843cf5ee1f4e50ee867ab656884268292aaa9e4858ca1496a",
+      "after_sha256": "c8d276dc66d90d007c03316a61f7b6cd2fc491684f5eed147d13da585b7084d9"
+    },
+    {
+      "path": "tests/unit/binance_market/test_stream_names.py",
+      "before_sha256": "281bf523d9f394ed982316001c8887366ba865ede39f8ba674feb4b342e2be59",
+      "after_sha256": "7a26d41ec5f20623e4b73ee1791e3eefb346503b7ef9e15292f55485cf6df255"
+    },
+    {
+      "path": "tests/unit/domain/test_market_ports.py",
+      "before_sha256": "dfa4f8da83038da1b68a74af8630b145cf0d34902897079757e1e4d2345f5d9a",
+      "after_sha256": "c54ff1287dd09f4ed9b00b1d311e878bb95b89569c1e480748cf65747d4fee96"
+    }
+  ],
+  "static": "Ruff/format4 + strictMypy4 GREEN"
+}

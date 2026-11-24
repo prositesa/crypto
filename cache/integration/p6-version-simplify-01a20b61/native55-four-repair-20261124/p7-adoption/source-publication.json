@@ -1,0 +1,31 @@
+{
+  "status": "COMMITTED_CLEAN_PUSHED_STATIC_GREEN_SOURCE_REVIEW_AND_CHANGED_INPUT_LINUX_PENDING",
+  "source_head": "b915742b55ee520225fac79697bbd39e7bc05317",
+  "branch": "claude/p6-version",
+  "claim_head": "5186fb1c2cd41263ee914e0a17bd2435bfbba4a3",
+  "prior_source": "9ada5008ac5024f96bc3654c92333e44ee00a881",
+  "p7_repair_patch_sha256": "79b54ea3132d3c474f9d682d328bc10d360f298b41ed1e46bbb2a21a62e3eb68",
+  "p7_exact_files": 4,
+  "fifth_file_extension": "One required-source independent literal for deploy/router/brain_cli_install.py",
+  "source_sha256": {
+    "tests/unit/scaffold/test_linux_gate.py": "ce6ba2e9fe7620a28a3c6b7c30b428b515fc8a62b78866244b8b0f9bcf85c979",
+    "tests/unit/scaffold/test_linux_gate_precondition.py": "a4fa0cff350521963e6b0a4f2dbb0356b916b9b3d20b80a98bc838d7e6cf2697",
+    "tests/unit/scaffold/test_linux_gate_retire.py": "d97903825c56d98def9f1fbcd8d1918a9be23f32bbcf7a4c06626e5b8268dad1",
+    "scripts/linux_si9_root_control.py": "b5d08f5ece9842f2f72d81b4b98644ed771d97712d1ad021139949ff759e1ee8",
+    "tests/unit/scaffold/test_linux_si9_root_control.py": "66f6b6d42d79c00e6f1ef511b9b100b817381019fdaa39981a0a73ee75fb79b1"
+  },
+  "static": "Ruff/format5 and strictMypy5 GREEN; no product imports/tests on Windows",
+  "ready_sha256": "6d414d839eeb10e81eff3b7ae4abc610937bc78cf4096dfe69f90dd81c9b7f63",
+  "adoption_proof_sha256": "216e3c830d38753694b6f15345097f0c5f58a163b4901f2a6124aa30d795fc08",
+  "execution_owner": "P7 owns official changed-input qualification; P6 owns actual source and same integrated review",
+  "base_for_changed_scope": "9ada5008ac5024f96bc3654c92333e44ee00a881",
+  "qualification": "Official qualify.py full pre-gate/tool-selected B and required A; no manual selection or duplicate original9ada jobs",
+  "native": "NONE launched; only after exact required x86GREEN and official queue. P6 future native explicitly test; P7 shared component native explicitly its own test2; global max2/no borrowing/no RouterOS acts.",
+  "semantic_mode_mutant_plan_sha256": "c9e99da037211c89631df2b9a392b02e3bfb08b4977d7b9d0d5f05be555ee15f",
+  "prior_original_red_evidence": {
+    "A": "dd9ebfff3d40f708deacb853e12aa36e819ff75d74a91c0a3a074b83f7e08fe5",
+    "B": "9d3c27842e3842fab57e0ff92b04ccab1a8c28179ca3437f602564f189f87393"
+  },
+  "acceptance_limits": "No current native55/runtime/actual Root release.cli-install/default listener/phase/release/deploy acceptance; all prior duties remain OPEN",
+  "our_jobs_launched": 0
+}

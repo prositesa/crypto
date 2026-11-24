@@ -1,0 +1,18 @@
+--- a/tests/unit/scaffold/test_linux_si9_root_control.py
++++ b/tests/unit/scaffold/test_linux_si9_root_control.py
+@@ -851,6 +851,7 @@
+         )
+     assert modes == control.ROLE_LIBRARY_MODES
+     assert {"safebox_state.py", "adv12_keyowner.py", "adv12_pins.py"} <= set(modes)
++    assert modes["brain_cli_install.py"] == 0o644  # P7 installer is a required IMAGE library.
+     assert {"deploy/router/" + name for name in modes} <= control.ROLE_REQUIRED_SOURCE
+ 
+ 
+@@ -2188,6 +2189,7 @@
+                 "deploy/router/adv12_pins.py",
+                 "deploy/router/brain_account_homes.py",
+                 "deploy/router/brain_account_operations.py",
++                "deploy/router/brain_cli_install.py",
+                 "deploy/router/brain_clock_probe.py",
+                 "deploy/router/brain_release.py",
+                 "deploy/router/brain_root_policy.py",

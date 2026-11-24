@@ -51,7 +51,12 @@ normal uid1000 pytest qualification does not supply privileged native55 evidence
   `requirements-dev.lock` SHA256
   `33182bebdb2df06c289e6d806a95e1340d0b76b96901b54ff1b6f7ae449cfa46`.
   They were retrieved from official PyPI using isolated pip and required hashes;
-  no payload was installed or executed. Closed runner placement remains P6's work.
+  no payload was installed or executed. The same five bytes are now also staged
+  at the current helper's fixed `continuation-20261117/native-control/wheels/`
+  input path, after confirming it was absent. Exclusive copies preserve all
+  originals; `native55-fixed-wheel-placement.json` SHA256
+  `d3c50cdc4b62f6d88422e8c777fe637585cb43dc5d9e4da1a62047767c1c7bb3`
+  records exact hashes and owned placement. Courier adoption stays with P5/P6.
 - `native55-source-refresh.json` compares all11 cached proposal inputs with
   candidate5473. Eight are unchanged; only the installer, intake producer and
   installer test file hashes changed. Its SHA256 is

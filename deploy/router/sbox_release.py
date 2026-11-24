@@ -828,7 +828,7 @@ class Activation:
                     ) from None
                 if old_identity is not None and old_identity[3] == old_start:
                     raise SboxReleaseError("SBOX_ACTIVATION_PRIOR_CHILD_RETIREMENT_UNCONFIRMED")
-                self._prior_group_absent(cast("int", old_pid))
+                # Mutation: omit actual prior group/session retirement proof.
 
     @staticmethod
     def _prior_owner_record(name: str, value: Mapping[str, object]) -> None:

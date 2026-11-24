@@ -61,3 +61,31 @@ The OpenMausBot OMB-P6-01 semantic mutant `ff96806d4d20e321c770f956de665dcbd2a3a
 The explicit user decision SIGNIN-AT-P7-P8-ACCEPTANCE-20261113 defers real provider sign-ins, captures, real-account canaries and L0/L1 probes to the Phase7/8 acceptance session. AI-HEALTH-PRODUCER-20261121 preserves healthy-brain risk gating and does not revoke that timing. Phase6 must deliver and qualify the account-free mechanisms now; real-account duties stay named deferred obligations, never passing evidence or an early sign-in request.
 
 Actual current VERSION source still reports missing schema exports. The retained reviewed Core20/startupjoin3 proposal is adapted, without old own-code fences, in `.cache/integration/p6-schema-export-01a20b61/READY.json`. It preserves original Root-only `release.schemas` and actual current Core/market SchemaFacts. P5-specific adoption must preserve the actual retained bootstrap worker and `_AdminLifetime`; its bounded owner release is requested on main. Cache statics are not adopted source, runtime/native/default acceptance or a passing release.
+
+
+## Verified-journal read comparison (Source7)
+
+The seven brain consumers in reviewed production `15021c0db7fd05561770e19679078a1fb6eb31d5` use the actual already-verified journal snapshot. Durable open/append byte codecs, real owner liveness, cross-record references, debit/budgets, currentness and per-row aborts remain. Integrated source review is CLOSED0 as recorded by Root. Source tree `d879ed9bb15a644f3d000ec547b7c5c566936bc6` is identical on production15021, measured0fc and corrected-test c4e88a3f0a3bd029b1b2725388613bdc55d39c7c. Original98632/a8 and baselinebb4 share tree `65e11a7f53cfb0a51644b435862889c993f9e096`. The baseline qualifying B13100/A3428 above is reused only for those unchanged baseline inputs; changed-source qualification remains pending.
+
+The before/after benchmark is byte-identical:77 lines/3394 bytes, git blob `d1dda11d31990e197bd8cad17e29c0971bfc92e0`, SHA256 `9fd231a43fc76f1f171e4b90a9cd8753b7ba014fc82f9fd10b0cfd2cb5583771`. Its97 durable records produce32 returned rows. A ManualClock creates deterministic journal input; real host `perf_counter_ns` measures the profiled read window (`CanaryHistory(journal)`, snapshot, producer entries), with real UTC boundary observations. Raw disk creation/open/append is outside that timed read window.
+
+| Profile observation | Before bb4adfbe7765c45dc8886e8fddde454de57471ff | After0fcde7da53877ebf3e1c6fe6887de5bc62c896e0 |
+| --- | --- | --- |
+| brain_records line/read_entry/verify_chain calls |388/194/1|0/0/0|
+| x86 real elapsed |87,890,153ns|1,917,500ns|
+| native test2 real elapsed |426,161,683ns|4,567,621ns|
+| native router load before/after |.55/.90/.93 ->.58/.90/.93|1.18/.84/.81 ->1.18/.84/.81|
+
+These single cProfile observations show removed duplicate read work:97.82% less profiled elapsed on x86 and98.93% on test2. They do not establish production latency, a statistical benchmark, or a load-isolated router speed claim. No native job remains.
+
+All original ZIP members were CRC/byte verified and immutable benchmark/source identities reconciled in `.cache/integration/p6-journal-read-01a20b61/journal-metrics-reconciliation.json` (SHA256 `7485e7a7d4c14cd285cbb32a51a09250076bf79476f4432f92562c7d5f6d0524`). Canonical archives under `.cache/integration/run-logs/p6-journal-read-01a20b61/`:
+
+| Run | Archive SHA256 |
+| --- | --- |
+| DIAG-P6-JOURNAL-LOAD-B |`385ce86c35b6bdcab5f4638aa0c14ba8f7f98f0d234152df02fc0248fe382a1a`|
+| DIAG-P6-JOURNAL-NEW-B |`782088e51d170fa8baf956d8508fda2f79fd0b5c17ec4275ed974071d08bda0c`|
+| DIAG-P6-JOURNAL-NATIVE0-B |`09a5eb1a7de2bd035a2fc5e9b9f3d5da2dac5dce5a3b322a847edd41a1be3819`|
+| DIAG-P6-JOURNAL-NATIVE1-B |`05bf28afeb23525d16a7b852f96740ebfd70fe762b0e6b13c65fc015e639c109`|
+| DIAG-P6-ABORT-C4-B |`d68cb8069e2d1239a3a06c0af6367df2faf4cdba877746b4aadb0b0f83828228`|
+
+The first0fc functional diagnostic remains151PASS/2RED because the genuine abort observer still watched the removed duplicate decoder. Test-only c4 observes the real verified-row frontier and passes both ValueError/RuntimeRefusedError controls, requiring the same exception object, at most one observed row and an unchanged durable journal. No genuine control was retired. All five owned freezes/native artifacts were archived and cleaned by their recorded owners. The genuine per-row-abort mutant and exact changed-source full pre-gate/B/I/O-A remain open; these measurements give no whole-phase/default/native acceptance.

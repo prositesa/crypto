@@ -603,8 +603,8 @@ class VenueCore:
         """The current synthetic boundary, distinguishing a proven absent root from unknown.
 
         The numeric calculation is the same one used by the price-only facade. An exhausted
-        tier search alone is not NONE: only a supported, nonflat, fully observed position with
-        a consistent entry tier and no positive candidate has that meaning.
+        tier search alone is not NONE: only a supported, nonflat, fully observed and fully
+        collateralized position with a consistent entry tier and no positive candidate has it.
         """
         if not self.quantity or self.entry_price is None:
             return None, None
@@ -635,7 +635,12 @@ class VenueCore:
                 if tier.floor <= size < tier.cap:
                     return LiquidationStatus.PRICE, price
             supported_none = (self.inverse and sign < 0) or (not self.inverse and sign > 0)
-            if no_positive_root and supported_none and self.frame is not None:
+            if (
+                no_positive_root
+                and supported_none
+                and self.frame is not None
+                and self.collateral >= self.margin_value(self.quantity, self.entry_price)
+            ):
                 entry_size = (
                     self.notional(self.quantity, self.entry_price)
                     if self.profile.brackets.basis is BracketBasis.NOTIONAL

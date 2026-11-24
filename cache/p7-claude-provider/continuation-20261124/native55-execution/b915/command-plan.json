@@ -1,10 +1,10 @@
 {
   "format": "p7.native55-command-plan.v1",
-  "status": "PREPARED_BLOCKED_UNTIL_EXACT_B915_REVIEW_AND_X86_GREEN",
+  "status": "PREPARED_REVIEW_CLOSED_0_WAITING_EXACT_B915_B_GREEN_AND_ROOT_LOCKS",
   "head": "b915742b55ee520225fac79697bbd39e7bc05317",
   "source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p7-native55-source-b915-20261124",
   "driver": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\native55-execution\\b915\\run_native55.py",
-  "driver_sha256": "82a127c372cea8dbeb12f055853f3951b6418e9c7a723e933c0531b398053728",
+  "driver_sha256": "d3f5f3f3cba9d1fb32e4cda732a6221fd14ae543bfe7983fca87fa8ba02aa6ef",
   "syntax_check": "AST_PARSE_ONLY_PASS_NO_IMPORT_OR_EXECUTION",
   "native_jobs_launched": 0,
   "product_tests_or_probes_on_windows": 0,
@@ -33,8 +33,6 @@
     "DIAG-P7-NATIVE55-B915-TEST2-20261124",
     "--x86-b-result",
     "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\P7-NATIVE55-B915-B-20261124\\result.json",
-    "--x86-a-result",
-    "C:/Users/NSDAA/CRYPTO/.cache/integration/qualifications/P7-NATIVE55-B915-A-20261124/result.json",
     "--execute"
   ],
   "A_handling": "Omit --x86-a-result only when the byte-verified B archive official full pre-gate selects no A. If required, supply exact same-head/base GREEN A with official scope and verified archive.",
@@ -107,7 +105,7 @@
     "freeze_payload_copy": "NONE; existing courier reads fixed canonical cache, verifies five wheel constants, builds owned source+payload binding and transports it officially.",
     "on_refusal": "preserve exact receipt/logs/locks; no fallback/download/cache-path rewrite/install"
   },
-  "source_review": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-version-simplify-01a20b61\\native55-four-repair-20261124\\independent-review.json",
+  "source_review": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-version-simplify-01a20b61\\native55-four-repair-20261124\\p7-adoption\\independent-review.json",
   "acceptance_limits": [
     "Source review already closed0 and reused; this is implementation glue only.",
     "Native root-control result is component-only/diagnostic. It does not qualify B, accept production release/tree pin/default activation/account or close phase.",
@@ -127,10 +125,11 @@
   "review_binding": {
     "required_status": "SOURCE_CLOSED_0",
     "required_head": "b915742b55ee520225fac79697bbd39e7bc05317",
-    "expected_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-version-simplify-01a20b61\\native55-four-repair-20261124\\independent-review.json",
-    "observed_file_exists": false,
-    "observed_exact_closed_review": false,
-    "blocked_until_exact_closed_review": true,
+    "expected_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-version-simplify-01a20b61\\native55-four-repair-20261124\\p7-adoption\\independent-review.json",
+    "observed_file_exists": true,
+    "observed_exact_closed_review": true,
+    "review_sha256": "b616ea5e1a6e10a58e746d9c171a89dfac4c1b828dd3213052672eb26c274510",
+    "blocked_until_exact_closed_review": false,
     "old_9ada_review_accepted": false
   },
   "x86_bindings": {
@@ -138,11 +137,12 @@
     "B_label": "P7-NATIVE55-B915-B-20261124",
     "A_label": "P7-NATIVE55-B915-A-20261124",
     "required_head": "b915742b55ee520225fac79697bbd39e7bc05317",
-    "require_status": "GREEN",
+    "require_status": "B GREEN; A GREEN only if official pre-gate actually requires nonempty A scope",
     "require_exit": 0,
     "require_identity": "PROVEN_CLEAN_AND_UNCHANGED",
     "archive_byte_verified": true,
-    "owned_frozen_removed": true
+    "owned_frozen_removed": true,
+    "A_status": "NOT_REQUIRED_BY_OFFICIAL_FULL_PREGATE_NO_A_LAUNCHED"
   },
   "binding_only_adaptation": {
     "prior_driver_sha256": "2c0f2a6d1a12552f37c7892b5a4c959168c486b092ce29aefa7d74fa8f713e61",
@@ -151,5 +151,20 @@
     "kept_original_9ada_artifacts_unchanged": true,
     "unchanged": "official runner command, targettest2, diagnostic/component-only semantics, freeze/ident/receipt/observer/archive/cleanup, fixed canonical wheel cache and refusal preservation",
     "notes": "New BASE and exact x86 label checks are binding guards only. No source review, native/test job or driver execution performed."
+  },
+  "source_review_sha256": "b616ea5e1a6e10a58e746d9c171a89dfac4c1b828dd3213052672eb26c274510",
+  "x86_A_observation": {
+    "label": "P7-NATIVE55-B915-A-20261124",
+    "status": "NOT_REQUIRED",
+    "head": "b915742b55ee520225fac79697bbd39e7bc05317",
+    "required": [],
+    "leg_launched": false,
+    "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+    "worktree_removed": true,
+    "result": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\P7-NATIVE55-B915-A-20261124\\result.json",
+    "result_sha256": "adbcc7ef5df5dd61eebbc5a7133f73a689af1912fcbcf5e0c1123d779cff02a9",
+    "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\P7-NATIVE55-B915-A-20261124.zip",
+    "archive_sha256": "e942f38fb733469e0283b2b4eb3b1e936d69199ea297e8a23e0584d60317849f",
+    "acceptance": "Official full pre-gate selects no A; this is neither A PASS nor a launched test. Driver derives A_required from byte-verified B archive and does not demand A when empty."
   }
 }

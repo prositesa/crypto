@@ -1,0 +1,59 @@
+{
+  "head": "e0ce52a4b9d2f83c0e3f04f853b7b63eeacb02b1",
+  "status": "OPEN1_SOURCE_REVIEW_ONLY",
+  "findings": [
+    {
+      "id": "PM-TEST-OWN-01",
+      "priority": "P2",
+      "status": "PARTIAL_REPAIR; EARLY_UNADMITTED_DETACHED_SUPERVISOR_WINDOW_OPEN",
+      "file": "tests/unit/scaffold/test_public_market_startup.py",
+      "line": 285,
+      "related_lines": [37,48,175,277,287,311,316,331,336,339,343,345],
+      "scenario": "The new native FD handoff binds supervisor/worker custody only when the Python-peer INTERPRETER executes and sends its datagram. A real supervisor can already have detached through setsid while still before that first worker handshake. If run_owned fails or is cancelled in that interval, its helper correctly cleans only the original SID. Workers.start.stop has no handle for the unadmitted supervisor, and fixture.close can stop the reader/close its socket before the delayed admission arrives. When the interpreter later runs, its ownership send/ACK fails or times out and it exits, but the unowned supervisor itself was never signaled and keeps retrying. Outer container cleanup eventually retires it, but the fixture's promised cleanup does not. This is ordinary scheduling plus request cancellation, not replaced own code or fabricated ownership data.",
+      "requested_change": "Ensure every transferred supervisor that can outlive the request is bound to actual custody before the request owner can retire, or account for pending transfers before terminating the admission owner. Add a real control holding an already-detached supervisor before its first ownership datagram, cancel/refuse the request, finish fixture close, then release the held process and prove no supervisor/worker survives. Keep native handles, unrelated-session protection and original/cleanup error preservation.",
+      "control_gap": "The new partial-handoff test waits workers.ready(live), which proves FD custody already arrived. The late rejected-interpreter control leaves the reader alive and sends after setting stopping. Neither exercises delayed first admission after reader/fixture retirement."
+    }
+  ],
+  "reviewer": "/root/p5_integrated_review",
+  "delegated_by": "Root Codex 01a20925",
+  "review_kind": "final continued integrated delta source review on immutable qualification source",
+  "source": "C:/Users/NSDAA/CRYPTO/.cache/integration/qualification-sources/public-release-e0ce52a4",
+  "review_base": "db4d48172adea5fafade6759c9444dd6ffac853c",
+  "open_findings": 1,
+  "reviewed_hashes": {
+    "tests/support/owned_subprocess.py": "b22cffa1efec92dd70eae93eee12f03e736f2363abe8f9e55dbc11e15a842c6c",
+    "tests/unit/scaffold/test_owned_subprocess.py": "8c5aea1dd6937029a4e24d332626072277116b3bce337227ad5faf962be043df",
+    "tests/unit/scaffold/test_public_market_startup.py": "cc2633feebb721d4de167739eadd185ae47588d9f92ecc5ec4c7a2138444e2aa"
+  },
+  "scope": [
+    "Entire changed owned-process helper/test/startup fixture code delta, including native SCM_RIGHTS admission, cleanup, signals and UTF8",
+    "Changed dedicated-native-target instruction/precedence context",
+    "Unchanged product business source and eight-file cache transport/receipt guard reviews reused"
+  ],
+  "positive_dispositions": [
+    "The originally demonstrated partial-handoff-after-ready case is fixed: native supervisor/worker pidfds are retained before ACK and real worker exec, start catches request errors and invokes fixture stop, and combined cleanup errors preserve the original exception through BaseExceptionGroup.",
+    "Received descriptors have close-on-exec, unretained ancillary handles close in finally, retained handles remain until reader retirement/final stop. Late accepted/rejected workers already visible to the reader receive concrete process signals rather than PID pattern searches.",
+    "The executable peer signal callback now changes only a lock-free boolean, while signal.set_wakeup_fd and a nonblocking pipe prevent the condition-check/select lost-wakeup race. The actual two nested TERM control holds the prior Event condition and proves the notification no longer reenters that lock.",
+    "run_owned explicitly UTF8-encodes POSIX argv/env/cwd without changing the parent locale or flags, preserves original argv in results/errors, and decodes captures as UTF8. Actual Arabic argument/path/environment and fixture reader encoding controls were inspected.",
+    "Kernel SID/pidfd ownership, unreaped leader reservation, bounded relative timers, TERM/KILL cleanup and permission-refusal propagation remain intact. No new own-code defining-origin or donor fence was introduced."
+  ],
+  "carried_review": {
+    "product_business": "public-market-final-review-e7b1.json CLOSED0 business scope; git diff db4..e0ce -- scripts deploy is empty",
+    "transport": "public-market-final-review-db4d-transport.json closes PM-DEPLOY-01 for current cached transport",
+    "verified_unchanged_inputs": {
+      "inventory_sha256": "2f1619213f68929562259cf6fda644d6844b9cea289bf75f596a72e30d219120",
+      "inventory_bytes": 2666,
+      "seed_sha256": "112ec8c62d2436410a4711fe983d6c9ae66fcbd7a488473cb2f226265009f2c5",
+      "seed_bytes": 632517,
+      "receipt_guard_sha256": "9296784d850577a652ededa87fe38c54bdfa7da8c6989330372b777eece26a2c",
+      "pending_manifest_sha256": "3b4dab7c4f626bb9cfd4c4b7df5f6d378eb794499511fd29ce9caf8a8a775d46"
+    }
+  },
+  "rules_context": "Current dedicated targets are P5=test3, P6=test, P7=test2, maximum two native jobs until measured parallel capacity evidence. Reviewer performed no runtime or target operation.",
+  "limits": [
+    "SOURCE REVIEW ONLY. No product imports, tests, gate replay, provider requests, Docker/router or deployment by reviewer; no extra agents used.",
+    "Only immutable frozen e0ce files were read. Exact source head was clean at inspection; no source/docs/git mutation. Only this delegated review JSON was written under Root's existing review directory.",
+    "Root's focused LegA5/static/fault-stack evidence is separate and was not promoted to whole qualification. Original failures remain preserved.",
+    "Full exact-head shared x86/native A/B, final merge/release/official deployment remain Root-owned and pending. This artifact cannot serve as CLOSED0 release approval."
+  ]
+}

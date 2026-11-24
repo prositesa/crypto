@@ -1,0 +1,98 @@
+{
+  "format": "phase6.independent-source-review.v1",
+  "reviewer": "Codex /root/p6_integrated_review",
+  "recorded_at_utc": "2026-11-24 07:58:31 UTC",
+  "same_integrated_review": true,
+  "status": "SOURCE_CLOSED_0",
+  "findings": [],
+  "scope": {
+    "claim_head": "5186fb1c2cd41263ee914e0a17bd2435bfbba4a3",
+    "reviewed_head": "b915742b55ee520225fac79697bbd39e7bc05317",
+    "prior_reviewed_source": "9ada5008ac5024f96bc3654c92333e44ee00a881",
+    "prior_review_artifact": "../../native55-adoption-20261124/independent-review.json",
+    "prior_review_sha256": "fe720d0a993ce783f6f2dd7d5b3f184dae83e9c8f03d0f8838b7c20f3140d073",
+    "paths": [
+      {
+        "path": "scripts/linux_si9_root_control.py",
+        "blob": "15738d5d985604bd478580e90076fe75bc1c9031",
+        "sha256": "b5d08f5ece9842f2f72d81b4b98644ed771d97712d1ad021139949ff759e1ee8"
+      },
+      {
+        "path": "tests/unit/scaffold/test_linux_gate.py",
+        "blob": "ac25929a5cd1c0aabfd45e66264ce057f3ba88eb",
+        "sha256": "ce6ba2e9fe7620a28a3c6b7c30b428b515fc8a62b78866244b8b0f9bcf85c979"
+      },
+      {
+        "path": "tests/unit/scaffold/test_linux_gate_precondition.py",
+        "blob": "0ed4fcee1b07abf2ef57fc396b46d3b8c42be409",
+        "sha256": "a4fa0cff350521963e6b0a4f2dbb0356b916b9b3d20b80a98bc838d7e6cf2697"
+      },
+      {
+        "path": "tests/unit/scaffold/test_linux_gate_retire.py",
+        "blob": "a070f352939185f243c4f4630b91626c41ded662",
+        "sha256": "d97903825c56d98def9f1fbcd8d1918a9be23f32bbcf7a4c06626e5b8268dad1"
+      },
+      {
+        "path": "tests/unit/scaffold/test_linux_si9_root_control.py",
+        "blob": "0b835e9a42367ad7638baacffdea5a740bef6a01",
+        "sha256": "66f6b6d42d79c00e6f1ef511b9b100b817381019fdaa39981a0a73ee75fb79b1"
+      }
+    ]
+  },
+  "packet": {
+    "patch_sha256": "79b54ea3132d3c474f9d682d328bc10d360f298b41ed1e46bbb2a21a62e3eb68",
+    "manifest_sha256": "465676f751099093b17cbc3e9b554e484deaae1c89a9fe80e998eda2c22ff99a",
+    "both_independently_verified": true,
+    "exact_supplied_files": 4,
+    "fifth_file_difference": "Only the independent expected ROLE_REQUIRED_SOURCE filename deploy/router/brain_cli_install.py was added to the supplied test file."
+  },
+  "evidence": [
+    {
+      "area": "Required actual IMAGE library",
+      "result": "CLOSED0",
+      "detail": "Only new non-test source line is ROLE_LIBRARY_MODES['brain_cli_install.py']=0o644. It matches the actual Dockerfile COPY --chmod=0644 into /usr/local/lib/trader-vps. All16 prior rows and all108 module-level function/class ASTs are held. Removing this row restores exact before bytes; no lifecycle, external validation, ownership, deadline or cleanup function changed."
+    },
+    {
+      "area": "Prior source review reuse",
+      "result": "CLOSED0",
+      "detail": "linux_gate.py remains SHA dc65c384220d559ad4057d69df9f1ec208ec25026d0994bb396cddf86489de97, byte-identical to reviewed9ada. Its original closed CLI dispatch/courier/preconditions/pins/cleanup review is reused for unchanged functions."
+    },
+    {
+      "area": "Four source-segment pin movements",
+      "result": "CLOSED0",
+      "detail": "Independent AST-selected source-segment SHA calculation matches the four new literal pins for router_main, _router_role_run, router_role_inner_main and _RootRoleFence. These name the already-reviewed9ada changes; other checked segments and runtime source stay unchanged."
+    },
+    {
+      "area": "Uncollected support helper",
+      "result": "CLOSED0",
+      "detail": "The exact autostart_boot_trial.py exception requires current pytest discovery patterns to exclude its filename, forbids ROUTER_ONLY/on_router_target text and direct AST pytest skip/skipif calls. Real native target/hostname/UID assertions remain in that unchanged helper. Existing users/marked/constructor equality and ROUTER_ONLY_TESTS allowset are unchanged; this adds no approved skip or collected-test waiver."
+    },
+    {
+      "area": "Static evidence",
+      "result": "Read only",
+      "detail": "static-first/results.json reports Ruff/format5 and strict Mypy5 exit0 with unchanged P7 packet. No product imports/tests were run by this reviewer. Actual changed-input Linux/native work is owned by P7 after handoff; its results are not inferred here."
+    }
+  ],
+  "router": {
+    "current_mapping": {
+      "P5": "test3",
+      "P6": "test",
+      "P7": "test2"
+    },
+    "source": "Canonical C:/Users/NSDAA/CRYPTO/AGENTS.md rule6 and current HANDOFF P7 ACK ROUTER-PHASE-DEDICATED-TARGETS-20261124 read during this review.",
+    "supersession": "This final mapping supersedes the concurrently published initial1713333 mapping and any stale target field in earlier review artifacts. Earlier artifacts remain immutable source-review history and do not authorize dispatch.",
+    "native_jobs_by_reviewer": 0
+  },
+  "operations": {
+    "source_edits": false,
+    "product_tests_run": false,
+    "router_operations": false,
+    "artifact_only": true
+  },
+  "limits": [
+    "Native/default/phase/release/deploy acceptance remains OPEN.",
+    "This is the same integrated source review, not a second reviewer or a runtime acceptance.",
+    "Initial sync refused shared LOCK_HELD; no lock or ownership was bypassed."
+  ]
+}
+

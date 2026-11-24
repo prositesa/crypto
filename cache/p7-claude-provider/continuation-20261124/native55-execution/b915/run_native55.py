@@ -27,7 +27,7 @@ X86_B_LABEL = "P7-NATIVE55-B915-B-20261124"
 X86_A_LABEL = "P7-NATIVE55-B915-A-20261124"
 SOURCE = CANON / ".cache/integration/p7-native55-source-b915-20261124"
 QUALIFY = CANON / "_wf/claude-85437152/qualify.py"
-REVIEW = CANON / ".cache/integration/p6-version-simplify-01a20b61/native55-four-repair-20261124/independent-review.json"
+REVIEW = CANON / ".cache/integration/p6-version-simplify-01a20b61/native55-four-repair-20261124/p7-adoption/independent-review.json"
 WHEELS = CANON / ".cache/p7-claude-provider/continuation-20261117/native-control/wheels"
 REASON = "Actual aarch64 Root UID, native installer physical ownership/cancellation and protected courier; component diagnostic only."
 

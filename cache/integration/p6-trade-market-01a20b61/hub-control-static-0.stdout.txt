@@ -1,0 +1,58 @@
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\marketdata\test_trade_display_owner.py:329:13
+    |
+327 |             page = rig.hub.trade_universe()
+328 |             assert set(rest.seed_venues) == {ContractVenue.USD_M, ContractVenue.COIN_M}
+329 |             assert page.rows and all(row.ticker24h is not None for row in page.rows)
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+330 |             assert any("!ticker@arr" in peer.subscriptions for peer in rig.peers(FSTREAM_MARKET))
+331 |             feed = rig.hub.subscribe_events(
+    |
+help: Break down assertion into multiple parts
+    |
+328 |             assert set(rest.seed_venues) == {ContractVenue.USD_M, ContractVenue.COIN_M}
+    -             assert page.rows and all(row.ticker24h is not None for row in page.rows)
+329 +             assert page.rows
+330 +             assert all(row.ticker24h is not None for row in page.rows)
+331 |             assert any("!ticker@arr" in peer.subscriptions for peer in rig.peers(FSTREAM_MARKET))
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\marketdata\test_trade_display_owner.py:392:17
+    |
+390 |                 await rig.driver.advance(1_000_000)
+391 |                 detail = rig.hub.trade_detail(symbol)
+392 |                 assert detail is not None and detail.recent_trades[-1].trade.aggregate_id == 50
+    |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+393 |                 assert rig.hub.watched == watched
+394 |             finally:
+    |
+help: Break down assertion into multiple parts
+    |
+391 |                 detail = rig.hub.trade_detail(symbol)
+    -                 assert detail is not None and detail.recent_trades[-1].trade.aggregate_id == 50
+392 +                 assert detail is not None
+393 +                 assert detail.recent_trades[-1].trade.aggregate_id == 50
+394 |                 assert rig.hub.watched == watched
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\marketdata\test_trade_display_owner.py:398:13
+    |
+396 |                 feed.close()
+397 |             detail = rig.hub.trade_detail(symbol)
+398 |             assert detail is not None and detail.recent_trades == ()
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+399 |             assert rig.hub.watched == watched
+    |
+help: Break down assertion into multiple parts
+    |
+397 |             detail = rig.hub.trade_detail(symbol)
+    -             assert detail is not None and detail.recent_trades == ()
+398 +             assert detail is not None
+399 +             assert detail.recent_trades == ()
+400 |             assert rig.hub.watched == watched
+    |
+
+Found 3 errors.
+[*] 3 fixable with the `--fix` option.

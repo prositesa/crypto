@@ -1,0 +1,48 @@
+{
+ "label": "QUAL-PUBLIC-RELEASE-X86-B",
+ "head": "e0ce52a4b9d2f83c0e3f04f853b7b63eeacb02b1",
+ "base": "c84cf24ac8766e7c8b123b5e10aac08493abeff8",
+ "leg": "B",
+ "target": "x86",
+ "source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualification-sources\\public-release-e0ce52a4",
+ "frozen": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\QUAL-PUBLIC-RELEASE-X86-B",
+ "status": "GREEN",
+ "leg_launched": true,
+ "owner_pid": 363072,
+ "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\QUAL-PUBLIC-RELEASE-X86-B.json",
+ "before": {
+  "utc": "2026-11-24T07:45:55Z",
+  "head": "e0ce52a4b9d2f83c0e3f04f853b7b63eeacb02b1",
+  "tree": "b43f0d23d16045924626ad6cfc230ab8d3cdc8c9",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2518,
+  "tracked_index_sha256": "f1041d811ba145a599c11b9b832822f2128b8929b8002024eb8bcc9b976a9c73"
+ },
+ "pregate_exit": 0,
+ "required": [
+  "tests/architecture",
+  "tests/hardening/h3/test_tripwire_mutations.py",
+  "tests/unit/scaffold/test_owned_subprocess.py",
+  "tests/unit/scaffold/test_public_deribit_recorder.py",
+  "tests/unit/scaffold/test_public_market_history.py",
+  "tests/unit/scaffold/test_public_market_reconcile.py",
+  "tests/unit/scaffold/test_public_market_reconcile_loop.py",
+  "tests/unit/scaffold/test_public_market_recorder.py",
+  "tests/unit/scaffold/test_public_market_recorder_recovery.py",
+  "tests/unit/scaffold/test_public_market_startup.py"
+ ],
+ "scope_platform": "x86",
+ "x86_only_mutation_policy": [],
+ "gate_exit": 0,
+ "after": {
+  "utc": "2026-11-24T07:58:03Z",
+  "head": "e0ce52a4b9d2f83c0e3f04f853b7b63eeacb02b1",
+  "tree": "b43f0d23d16045924626ad6cfc230ab8d3cdc8c9",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2518,
+  "tracked_index_sha256": "f1041d811ba145a599c11b9b832822f2128b8929b8002024eb8bcc9b976a9c73"
+ },
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

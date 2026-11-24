@@ -1,0 +1,56 @@
+{
+  "format": "phase6.independent-source-review.v1",
+  "reviewer": "Codex /root/p6_integrated_review",
+  "recorded_at_utc": "2026-11-24 07:58:31 UTC",
+  "same_integrated_review": true,
+  "status": "SOURCE_CLOSED_0",
+  "findings": [],
+  "scope": {
+    "base_head": "09636819fb1562508aa48fabac139c1ea60eb23c",
+    "reviewed_head": "5284c8f038ff469b2bb88ed15a385cbc4ca0495d",
+    "path": "src/trader_dash/server.py",
+    "base_blob": "b1079962b4768947c46790c1c0ebd184414fbec8",
+    "head_blob": "03a2f486a8292b75684ad55da91c8630991c9ed3",
+    "base_sha256": "1eae7a13d639d7f01bf33d17be5c9829b05090915dde05dee7957a85bc7fe7cd",
+    "head_sha256": "6ad31fcbc12e730f9cc1359df636e5afa8502080e868d7e4f5d0d8f6bf4c6cfb",
+    "line": 207
+  },
+  "evidence": [
+    {
+      "area": "Exact source change",
+      "result": "CLOSED0",
+      "detail": "The sole production delta changes read_text encoding ascii→utf-8 for fixed /proc/sys/net/ipv4/ip_local_port_range in read_settings. Replacing that exact literal restores every before byte. The kernel's ASCII numeric port-range data is read identically; int parsing, two-value unpacking and ephemeral-port exclusion are unchanged."
+    },
+    {
+      "area": "Real listener boundaries",
+      "result": "CLOSED0",
+      "detail": "TLS certificate/key protected FD ownership, TLS version/options, portal UID, host/client policy, bootstrap parser/path bounds, configured Core endpoint and actual listener composition are byte-held. Core src/trader/sys/service/server.py is also byte-held and receives no new approval from this narrow delta."
+    },
+    {
+      "area": "Direct context lineage",
+      "result": "Read only",
+      "detail": "The accompanying test-only tripwire updates match previously reviewed five-callsite/Trade details forwarding and generic _wait[T] source contexts, with retained negative contexts. They do not change product TLS/FD/parser/policy behavior. Runtime/static results are not independently executed or certified here."
+    }
+  ],
+  "router": {
+    "current_mapping": {
+      "P5": "test3",
+      "P6": "test",
+      "P7": "test2"
+    },
+    "source": "Canonical C:/Users/NSDAA/CRYPTO/AGENTS.md rule6 and current HANDOFF P7 ACK ROUTER-PHASE-DEDICATED-TARGETS-20261124 read during this review.",
+    "supersession": "This final mapping supersedes the concurrently published initial1713333 mapping and any stale target field in earlier review artifacts. Earlier artifacts remain immutable source-review history and do not authorize dispatch.",
+    "native_jobs_by_reviewer": 0
+  },
+  "operations": {
+    "source_edits": false,
+    "product_tests_run": false,
+    "native_jobs": 0,
+    "artifact_only": true
+  },
+  "limits": [
+    "Source review only; required current-context runtime/qualification/native/default/phase acceptance remains separate.",
+    "No whole Portal or Core service acceptance is granted by an encoding-only source review."
+  ]
+}
+

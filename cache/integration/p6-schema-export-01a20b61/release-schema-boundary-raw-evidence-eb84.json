@@ -1,0 +1,76 @@
+{
+  "format": "phase6.schema-read-boundary-raw-evidence.v1",
+  "reviewer": "Codex /root/p6_integrated_review",
+  "recorded_at_utc": "2026-11-24 07:58:31 UTC",
+  "status": "ORIGINAL_DIAGNOSTIC_RED_RAW_EVIDENCE_VERIFIED",
+  "supplements": {
+    "path": "release-schema-boundary-review-eb84.json",
+    "sha256": "483809fbfd106cf7b578e918b4b711cf02191f0d609ce6220d54b7b8eb1c4e4e",
+    "prior_record_unchanged": true,
+    "note": "This sidecar adds raw evidence read after the initial contract report. It does not pretend those raw paths had been read earlier."
+  },
+  "run": {
+    "label": "DIAG-P6-SCHEMA-EB84-B",
+    "head": "eb84a7e03ad94b91bde6a96f8fd16fd2ee231694",
+    "classification": "DIAGNOSTIC_NOT_QUALIFYING",
+    "terminal": true,
+    "exit": 1,
+    "passed": 67,
+    "failed": 2,
+    "summary_findings": 3
+  },
+  "archive": {
+    "path": "C:/Users/NSDAA/CRYPTO/.cache/integration/run-logs/p6-schema-join-01a20b61/DIAG-P6-SCHEMA-EB84-B.zip",
+    "sha256": "49be111ab5647ce3bb9008cf1b6b80922dc046ed87ff4ef081feccb2d0ec68c7",
+    "independent_sha256_verified": true,
+    "all_member_crc_verified": true,
+    "members": [
+      {
+        "path": "linux-gate/run-0001/summary.json",
+        "sha256": "26dd408021a3061a1dfc25960f5bf3d3567638b2c69bfe8577a84088c1048263"
+      },
+      {
+        "path": "linux-gate/run-0001/pytest-B.log",
+        "sha256": "b4cc517d2c57dbd3cbf9076b5181576e70408f28be717eac2c86319346cdcd99"
+      }
+    ]
+  },
+  "outer_records": [
+    {
+      "path": "C:/Users/NSDAA/CRYPTO/.cache/integration/diagnostics/DIAG-P6-SCHEMA-EB84-B/diagnostic.json",
+      "sha256": "f5c25ee8e94c8ecd6884971939ed5603c9dcbab306c35d02bfc2be6c7a7371d3"
+    },
+    {
+      "path": "C:/Users/NSDAA/CRYPTO/.cache/integration/diagnostics/DIAG-P6-SCHEMA-EB84-B/diagnostic.process.json",
+      "sha256": "dcadc91c2fef337f1b5f836f8dd10e2074996f9527ec47b3e70595d86c9cee74"
+    }
+  ],
+  "first_failures": [
+    {
+      "test": "test_release_schema_integrity_failure_reaches_its_own_observer[tamper]",
+      "source_path": "tests/unit/service/test_admin_reads.py",
+      "line": 759,
+      "observed": "Assertion `await adapter.read(_schema_command()) is None` failed because the actual returned value was a ReadResult containing valid core.db and market.db six-field schema rows."
+    },
+    {
+      "test": "test_cancelled_release_schema_observer_reports_the_exact_delayed_integrity_failure_once",
+      "source_path": "tests/unit/service/test_admin_reads.py",
+      "line": 817,
+      "observed": "The same asserted None failed after retained physical completion; the actual value was again the valid metadata ReadResult. No AuditIntegrityError was produced by the order-data mutation."
+    }
+  ],
+  "conclusion": "The raw results directly confirm the boundary mismatch in the prior report. They provide no passing runtime/financial-audit/phase claim.",
+  "cleanup": {
+    "by_reviewer": false,
+    "certified_by_this_sidecar": false,
+    "parent_handoff_note": "Parent reported an owned cleanup refusal caused by lock-reason format and retained lock. This reviewer did not alter any lock, frozen worktree, archive or ownership record."
+  },
+  "operations": {
+    "product_tests_run": false,
+    "source_edits": false,
+    "native_jobs": 0,
+    "zip_extraction_to_filesystem": false,
+    "artifact_only": true
+  }
+}
+

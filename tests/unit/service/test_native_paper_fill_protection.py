@@ -18,11 +18,14 @@ from trader.adapters.paper.venue import PaperVenue
 from trader.execution import protection as protection_module
 from trader.execution.guard import Guard
 from trader.risk.memory_store import InvalidCommit
+from trader.risk.native_paper import prepare_native_paper_system
 from trader.store.repos import paper as paper_repository_module
 from trader.store.repos.events import read_events
+from trader.store.repos.paper_risk import PaperRiskRepository
 from trader.store.writer_thread import WriterThread
 from trader.sys.service import paper_protection_records as records_module
 from trader.sys.service import paper_protection_source as source_module
+from trader.sys.service.paper_runtime import NativePaperRuntime
 from trader.sys.service.retained_job import RetainedJob
 from trader_domain import exec_plan as plan_module
 from trader_domain.canonical_json import loads_strict
@@ -37,10 +40,20 @@ if TYPE_CHECKING:
     from collections.abc import Callable, Iterable, Iterator
 
     from tests.unit.service.test_native_paper_initial_state import InitialInputs
+    from trader.risk.native_paper import (
+        NativePaperMachineSnapshot,
+        NativePaperWork,
+        PaperSystemCalculation,
+        _NativePaperSystemInput,
+    )
+    from trader.risk.paper_config import NativePaperConfigurationWork
     from trader.store.connection import ReaderConnection, WriterConnection
     from trader.store.repos.events import OutboxEvent
     from trader.store.repos.paper_protection import PaperProtectionOrigin
-    from trader_domain.paper_ports import PaperEngineRecord
+    from trader.store.repos.paper_risk import PaperRiskEvent
+    from trader_domain.paper_financial import PaperFinancialCut
+    from trader_domain.paper_ports import PaperEngineRecord, PaperSaved
+    from trader_domain.risk_inputs import NativePaperSourceV2
     from trader_domain.venue_models import VenuePosition, VenueScope
 
 initial_inputs = delivery.initial_inputs
@@ -225,6 +238,10 @@ def _new_cost_aggregates() -> dict[str, Any]:
                 "writer_operation",
                 "repository_sync",
                 "repository_sync.read_events",
+                "repository_consume",
+                "journal_capture_source",
+                "journal_publish_pending",
+                "prepare_native_paper_system",
             )
         },
     }
@@ -288,7 +305,11 @@ def _partial_budget_snapshot(
     for job in row["_budget_jobs"][:4]:
         calls = job["calls"].copy()
         association = None
-        if reason in {"first_place_functional_watchdog", "original_place_exception"}:
+        if reason in {
+            "first_place_functional_watchdog",
+            "original_place_exception",
+            "initial_settings_exception",
+        }:
             work = job.get("_work")
             captured = None if work is None else getattr(work, "_capture", None)
             system = None if captured is None else getattr(captured, "system", None)
@@ -323,11 +344,15 @@ def _partial_budget_snapshot(
     native = None if target is None else target._native
     return {
         "reason": reason,
+        "diagnostic_role": row["diagnostic_role"],
         "completeness": "PARTIAL_NOT_ATOMIC",
         "unobserved": "UNKNOWN",
         "pre_place_hang": "UNKNOWN_NO_WATCHDOG_BEFORE_FIRST_PLACE",
-        "watchdog_delay_ms": FUNCTIONAL_JOURNAL_WAIT_MS,
-        "place_phase": row["observation_phase"],
+        "watchdog_delay_ms": None
+        if row["kind"] == "initial_settings"
+        else FUNCTIONAL_JOURNAL_WAIT_MS,
+        "place_phase": row["observation_phase"] if row["kind"] == "place" else None,
+        "observation_phase": row["observation_phase"],
         "first_fill_ns": row["first_fill_ns"],
         "deadline_ns": row["deadline_ns"],
         "event_overflow": event_overflow,
@@ -378,6 +403,11 @@ def protection_cause(  # noqa: C901, PLR0915 -- One bounded temporary install/te
     retained_run = RetainedJob._run
     writer_call = WriterThread.call
     repository_sync = paper_repository_module.PaperRepository._sync
+    repository_consume = paper_repository_module.PaperRepository._consume
+    journal_capture_source = PaperRiskRepository.capture_source
+    journal_publish_pending = PaperRiskRepository.publish_pending
+    prepare_system = prepare_native_paper_system
+    runtime_observe = NativePaperRuntime._observe
     # paper.py binds this exact defining function; patch only its local callsite alias.
     repository_read_events = read_events
     cost_scope = threading.local()
@@ -389,6 +419,12 @@ def protection_cause(  # noqa: C901, PLR0915 -- One bounded temporary install/te
     budget_repository: paper_repository_module.PaperRepository | None = None
     watchdog: asyncio.TimerHandle | None = None
     exception_snapshot_emitted = False
+    initial_exception_snapshot_emitted = False
+    initial_row: dict[str, Any] | None = None
+    initial_runtime: NativePaperRuntime | None = None
+    initial_key: Any = None
+    initial_tx1_seen = initial_tx2_seen = False
+    job_slots_used = job_overflow_total = 0
     overflow = 0
 
     def append(row: dict[str, Any]) -> None:
@@ -400,6 +436,8 @@ def protection_cause(  # noqa: C901, PLR0915 -- One bounded temporary install/te
 
     def emit_budget_snapshot(row: dict[str, Any], reason: str) -> None:
         snapshot = _partial_budget_snapshot(row, overflow, reason)
+        snapshot["total_job_slots_used"] = job_slots_used
+        snapshot["total_job_overflow"] = job_overflow_total
         with capfd.disabled():
             print(  # noqa: T201 -- One small partial snapshot must survive outer cleanup hangs.
                 "FILL-PROTECTION-BUDGET-PARTIAL " + json.dumps(snapshot, sort_keys=True),
@@ -432,6 +470,79 @@ def protection_cause(  # noqa: C901, PLR0915 -- One bounded temporary install/te
         if cause == "invalid_request_or_market_state":
             append({"kind": "original_venue_refusal", "original_exception": sys.exception()})
         return answer(venue, cause, snapshot, code=code)
+
+    async def observed_observe(
+        runtime: NativePaperRuntime,
+        operation: Callable[[], object],
+        *,
+        wait_ms: int,
+        work: NativePaperWork | NativePaperConfigurationWork | None = None,
+    ) -> object:
+        nonlocal initial_row, initial_runtime, initial_key, initial_tx1_seen, initial_tx2_seen
+        nonlocal initial_exception_snapshot_emitted
+        nonlocal budget_target, budget_place, budget_thread, budget_writer, budget_repository
+        captured = getattr(getattr(work, "_capture", None), "system", None)
+        if captured is None or captured.record.key.purpose is not DispatchPurpose.SETTING_LEVERAGE:
+            return await runtime_observe(runtime, operation, wait_ms=wait_ms, work=work)
+        phase = captured.phase.value
+        if phase not in {"TX1", "TX2"}:
+            return await runtime_observe(runtime, operation, wait_ms=wait_ms, work=work)
+        if initial_runtime is None:
+            initial_runtime, initial_key = runtime, captured.record.key
+        if (
+            runtime is not initial_runtime
+            or captured.record.key != initial_key
+            or (phase == "TX1" and initial_tx1_seen)
+            or (phase == "TX2" and initial_tx2_seen)
+        ):
+            return await runtime_observe(runtime, operation, wait_ms=wait_ms, work=work)
+        if phase == "TX1":
+            initial_tx1_seen = True
+        else:
+            initial_tx2_seen = True
+        if initial_row is None:
+            initial_row = {
+                "kind": "initial_settings",
+                "diagnostic_role": "INITIAL_SETTINGS",
+                "deadline_ns": captured.deadline_ns,
+                "first_fill_ns": None,
+                "_budget_jobs": [],
+                "_budget_current": None,
+                "_budget_target": runtime._job,
+                "budget_job_overflow": 0,
+                "phase_deadlines_ns": {},
+            }
+            append(initial_row)
+        row = initial_row
+        row["observation_phase"] = phase + "_entered"
+        row["phase_deadlines_ns"][phase] = captured.deadline_ns
+        previous_budget = (
+            budget_target,
+            budget_place,
+            budget_thread,
+            budget_writer,
+            budget_repository,
+        )
+        budget_target, budget_place, budget_thread = runtime._job, row, threading.get_ident()
+        budget_writer, budget_repository = runtime._writer, runtime._paper
+        try:
+            result = await runtime_observe(runtime, operation, wait_ms=wait_ms, work=work)
+        except BaseException as error:
+            row["observation_phase"] = phase + "_raised"
+            row["original_exception"] = error
+            row["original_exception_type"] = type(error).__name__
+            row["budget_at_error"] = _failure_budget_facts(error, runtime._job)
+            if not initial_exception_snapshot_emitted:
+                initial_exception_snapshot_emitted = True
+                emit_budget_snapshot(row, "initial_settings_exception")
+            raise
+        else:
+            row["observation_phase"] = phase + "_returned"
+            return result
+        finally:
+            budget_target, budget_place, budget_thread, budget_writer, budget_repository = (
+                previous_budget
+            )
 
     def observed_retained_run[T](
         job: RetainedJob[T], operation: Callable[[], T], deadline_ns: int
@@ -536,7 +647,90 @@ def protection_cause(  # noqa: C901, PLR0915 -- One bounded temporary install/te
         finally:
             _finish_cost(current, "repository_sync.read_events", started, failed=failed)
 
+    def observed_consume(
+        repository: paper_repository_module.PaperRepository, writer: WriterConnection
+    ) -> None:
+        context = getattr(cost_scope, "current", None)
+        if context is None or repository is not context[2] or writer is not context[1]._writer:
+            return repository_consume(repository, writer)
+        current = context[0]
+        started = _begin_cost(current, "repository_consume")
+        failed = True
+        try:
+            repository_consume(repository, writer)
+            failed = False
+        finally:
+            _finish_cost(current, "repository_consume", started, failed=failed)
+
+    def observed_capture_source(
+        journal: PaperRiskRepository, writer: WriterConnection, cut: PaperFinancialCut
+    ) -> NativePaperSourceV2:
+        context = getattr(cost_scope, "current", None)
+        if context is None or journal is not context[2]._risk or writer is not context[1]._writer:
+            return journal_capture_source(journal, writer, cut)
+        current = context[0]
+        started = _begin_cost(current, "journal_capture_source")
+        failed = True
+        try:
+            result = journal_capture_source(journal, writer, cut)
+            failed = False
+            return result
+        finally:
+            _finish_cost(current, "journal_capture_source", started, failed=failed)
+
+    def observed_publish_pending(  # noqa: PLR0913 -- Forward the unchanged original journal signature, including every optional field.
+        journal: PaperRiskRepository,
+        writer: WriterConnection,
+        value: PaperRiskEvent,
+        cut: PaperFinancialCut,
+        *,
+        economic_saved: PaperSaved | None = None,
+        observed_saved: PaperSaved | None = None,
+        query_served: PaperSaved | None = None,
+        read_check: Callable[[], None] | None = None,
+    ) -> str:
+        context = getattr(cost_scope, "current", None)
+        current: dict[str, Any] | None = None
+        if context is not None and journal is context[2]._risk and writer is context[1]._writer:
+            current = context[0]
+        started = None if current is None else _begin_cost(current, "journal_publish_pending")
+        failed = True
+        try:
+            result = journal_publish_pending(
+                journal,
+                writer,
+                value,
+                cut,
+                economic_saved=economic_saved,
+                observed_saved=observed_saved,
+                query_served=query_served,
+                read_check=read_check,
+            )
+            failed = False
+            return result
+        finally:
+            if current is not None and started is not None:
+                _finish_cost(current, "journal_publish_pending", started, failed=failed)
+
+    def observed_prepare_system(
+        captured: _NativePaperSystemInput, machine: NativePaperMachineSnapshot, *, parent: str
+    ) -> PaperSystemCalculation:
+        context = getattr(cost_scope, "current", None)
+        current: dict[str, Any] | None = None
+        if context is not None and threading.get_ident() == context[1]._owner:
+            current = context[0]
+        started = None if current is None else _begin_cost(current, "prepare_native_paper_system")
+        failed = True
+        try:
+            result = prepare_system(captured, machine, parent=parent)
+            failed = False
+            return result
+        finally:
+            if current is not None and started is not None:
+                _finish_cost(current, "prepare_native_paper_system", started, failed=failed)
+
     def observed_seconds(job: Any, deadline_ns: int) -> float:
+        nonlocal job_slots_used, job_overflow_total
         place_row = budget_place
         loop_thread = budget_thread
         if job is not budget_target or place_row is None:
@@ -550,8 +744,9 @@ def protection_cause(  # noqa: C901, PLR0915 -- One bounded temporary install/te
         )
         if role == "start":
             jobs = place_row["_budget_jobs"]
-            if len(jobs) == 4:
+            if job_slots_used == 4:
                 place_row["budget_job_overflow"] += 1
+                job_overflow_total += 1
                 place_row["_budget_current"] = None
             else:
                 caller = sys._getframe(1)
@@ -565,6 +760,7 @@ def protection_cause(  # noqa: C901, PLR0915 -- One bounded temporary install/te
                     "performance": _new_cost_aggregates(),
                 }
                 jobs.append(current)
+                job_slots_used += 1
                 place_row["_budget_current"] = current
         current = place_row["_budget_current"]
         if current is not None:
@@ -592,6 +788,7 @@ def protection_cause(  # noqa: C901, PLR0915 -- One bounded temporary install/te
         nonlocal budget_writer, budget_repository
         row: dict[str, Any] = {
             "kind": "place",
+            "diagnostic_role": "PROTECTION",
             "observation_phase": "entered",
             "deadline_ns": cover.deadline_mono_ns,
             "first_fill_ns": cover.trade.first_fill_mono_ns,
@@ -731,6 +928,13 @@ def protection_cause(  # noqa: C901, PLR0915 -- One bounded temporary install/te
     monkeypatch.setattr(WriterThread, "call", observed_writer_call)
     monkeypatch.setattr(paper_repository_module.PaperRepository, "_sync", observed_sync)
     monkeypatch.setattr(paper_repository_module, "read_events", observed_read_events)
+    monkeypatch.setattr(NativePaperRuntime, "_observe", observed_observe)
+    monkeypatch.setattr(paper_repository_module.PaperRepository, "_consume", observed_consume)
+    monkeypatch.setattr(PaperRiskRepository, "capture_source", observed_capture_source)
+    monkeypatch.setattr(PaperRiskRepository, "publish_pending", observed_publish_pending)
+    monkeypatch.setattr(
+        paper_repository_module, "prepare_native_paper_system", observed_prepare_system
+    )
     try:
         yield rows
     finally:
@@ -744,12 +948,13 @@ def protection_cause(  # noqa: C901, PLR0915 -- One bounded temporary install/te
         error = row.pop("original_exception", None)
         if error is not None:
             row["exception"] = _error(error)
-        if row["kind"] == "place":
+        if row["kind"] in {"place", "initial_settings"}:
             row["retained_budget_jobs"] = _retained_budget_report(row.pop("_budget_jobs"))
             row.pop("_budget_current")
             row.pop("_budget_target")
-            row["status"] = row["status"].value
-            row["alarms"] = [code.value for code in row["alarms"]]
+            if row["kind"] == "place":
+                row["status"] = row["status"].value
+                row["alarms"] = [code.value for code in row["alarms"]]
         elif row["kind"] == "plan":
             context, result = row.pop("context"), row.pop("result")
             row.update(
@@ -805,7 +1010,15 @@ def protection_cause(  # noqa: C901, PLR0915 -- One bounded temporary install/te
     with capfd.disabled():
         print(  # noqa: T201 -- Buffered original results/flags, decomposed only after the real horizon.
             "FILL-PROTECTION-FIRST-CAUSE "
-            + json.dumps({"events": report, "overflow": overflow}, sort_keys=True)
+            + json.dumps(
+                {
+                    "events": report,
+                    "overflow": overflow,
+                    "total_job_slots_used": job_slots_used,
+                    "total_job_overflow": job_overflow_total,
+                },
+                sort_keys=True,
+            )
         )
 
 

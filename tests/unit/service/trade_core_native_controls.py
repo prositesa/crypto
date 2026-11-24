@@ -569,9 +569,11 @@ async def two_feed_loss_counts_and_contiguous_sequence(
     tmp_path: Path, *, native: bool = False
 ) -> None:
     inputs = DisplayInputs()
-    async with running(tmp_path, inputs, native=native) as actual:
-        reader, writer = await _stream(actual)
-        try:
+    writer: asyncio.StreamWriter | None = None
+    primary: BaseException | None = None
+    try:
+        async with running(tmp_path, inputs, native=native) as actual:
+            reader, writer = await _stream(actual)
             # No await while producing: both real bounded feeds overflow independently.
             for _index in range(263):
                 inputs.broker.publish(
@@ -592,9 +594,27 @@ async def two_feed_loss_counts_and_contiguous_sequence(
                 (item.dropped, item.conflated, item.rejected) == (18, 0, 0) for item in updates
             )
             assert all(item.as_of_mono_ns == 20 for item in updates)
-        finally:
-            await _close(writer)
-            await _join_clients(actual)
+        # running() has canceled/joined its actual owner and checked all borrowers/feeds.
+        # The client stays open until that retirement, so queued output cannot reset it.
+    except BaseException as error:
+        primary = error
+        raise
+    finally:
+        if writer is not None:
+            try:
+                await _close(writer)
+            except BaseException as close_error:
+                if primary is None:
+                    raise
+                previous = primary.__cause__
+                primary.__cause__ = (
+                    close_error
+                    if previous is None
+                    else BaseExceptionGroup(
+                        "Trade loss scenario and client retirement causes", [previous, close_error]
+                    )
+                )
+                primary.add_note("Trade loss client cleanup also failed: " + repr(close_error))
 
 
 async def selected_listing_change_is_not_duplicated(

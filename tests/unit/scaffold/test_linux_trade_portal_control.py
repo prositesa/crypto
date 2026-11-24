@@ -373,10 +373,17 @@ def control() -> ModuleType:
     return linux_trade_portal_control
 
 
-def _retire_test_fds(rows: list[int]) -> None:
-    for fd in rows:
+def _identity(fd: int) -> tuple[int, int]:
+    info = os.fstat(fd)
+    return info.st_dev, info.st_ino
+
+
+def _retire_test_fds(rows: list[int], identities: dict[int, tuple[int, int]]) -> None:
+    # Test cleanup is also custody-bound: never close a slot reused for a foreign FD.
+    for fd in dict.fromkeys(rows):
         try:
-            os.close(fd)
+            if _identity(fd) == identities[fd]:
+                os.close(fd)
         except OSError as error:
             if error.errno != errno.EBADF:
                 raise
@@ -421,6 +428,7 @@ def test_launch_acquisition_refusal_retires_all_actual_pipes(
     reader, writer = os.pipe()
     before = _fds()
     held: list[int] = []
+    identities = {fd: _identity(fd) for fd in (reader, writer)}
     pipe = os.pipe2
     primary = OSError(errno.EMFILE, "declared acquisition refusal")
     calls = 0
@@ -432,6 +440,7 @@ def test_launch_acquisition_refusal_retires_all_actual_pipes(
             raise primary
         result = pipe(flags)
         held.extend(result)
+        identities.update({fd: _identity(fd) for fd in result})
         return result
 
     def refuse() -> int:
@@ -446,7 +455,7 @@ def test_launch_acquisition_refusal_retires_all_actual_pipes(
         assert refused.value is primary
         assert _fds() == before
     finally:
-        _retire_test_fds([*held, reader, writer])
+        _retire_test_fds([*held, reader, writer], identities)
 
 
 def test_second_control_socketpair_refusal_retires_first_actual_pair(
@@ -484,6 +493,7 @@ def test_captured_parent_close_eio_retains_capture_primary_and_actual_fd_closes(
 ) -> None:
     before = _fds()
     parent = os.open(tmp_path, data.DIR_FLAGS)
+    identities = {parent: _identity(parent)}
     primary = ValueError("declared capture failure")
     close = os.close
 
@@ -504,7 +514,7 @@ def test_captured_parent_close_eio_retains_capture_primary_and_actual_fd_closes(
         assert _fds() == before
         assert primary.__cause__ is not None
     finally:
-        _retire_test_fds([parent])
+        _retire_test_fds([parent], identities)
 
 
 @pytest.mark.parametrize("where", ["reader", "pidfd"])
@@ -523,6 +533,7 @@ def test_launch_close_failure_keeps_primary_and_retires_other_actual_descriptors
     before = _fds()
     held: list[int] = []
     pidfds: list[int] = []
+    identities = {fd: _identity(fd) for fd in (source, other)}
     pipe, pidfd_open, close = os.pipe2, os.pidfd_open, os.close
     primary = ValueError("declared readiness failure")
     failed = False
@@ -530,11 +541,13 @@ def test_launch_close_failure_keeps_primary_and_retires_other_actual_descriptors
     def pipes(flags: int) -> tuple[int, int]:
         result = pipe(flags)
         held.extend(result)
+        identities.update({fd: _identity(fd) for fd in result})
         return result
 
     def pidfd(pid: int, flags: int) -> int:
         result = pidfd_open(pid, flags)
         pidfds.append(result)
+        identities[result] = _identity(result)
         return result
 
     def closes(fd: int) -> None:
@@ -560,7 +573,7 @@ def test_launch_close_failure_keeps_primary_and_retires_other_actual_descriptors
         assert _fds() == before
         assert primary.__cause__ is not None
     finally:
-        _retire_test_fds([*held, *pidfds, source, other])
+        _retire_test_fds([*held, *pidfds, source, other], identities)
         if process.stdin is not None:
             process.stdin.close()
         try:
@@ -571,9 +584,13 @@ def test_launch_close_failure_keeps_primary_and_retires_other_actual_descriptors
                 process.wait(timeout=FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
 
 
-@pytest.mark.parametrize("retained", [0, 1, 4])
-def test_partial_prefix_retirement_preserves_primary_and_restores_actual_owned_directory(
-    control: ModuleType, data: ModuleType, tmp_path: Path, retained: int
+def _partial_retirement_case(
+    control: ModuleType,
+    data: ModuleType,
+    tmp_path: Path,
+    retained: int,
+    *,
+    close_failure: bool = False,
 ) -> None:
     from scripts import linux_si9_root_control as original  # noqa: PLC0415 -- Actual original timer primitive, no Root impersonation.
 
@@ -584,6 +601,7 @@ def test_partial_prefix_retirement_preserves_primary_and_restores_actual_owned_d
     window_fd = os.open(target, data.DIR_FLAGS)
     os.fchmod(window_fd, 0o755)
     held = [os.open(tmp_path, data.DIR_FLAGS) for _ in range(3 + retained)]
+    identities = {fd: _identity(fd) for fd in (window_fd, *held)}
     primary = ValueError("declared partial acquisition failure")
     restored: list[bool] = []
 
@@ -609,41 +627,57 @@ def test_partial_prefix_retirement_preserves_primary_and_restores_actual_owned_d
 
     prefixes = [SimpleNamespace(created=False, close=lambda fd=fd: os.close(fd)) for fd in held[3:]]
 
+    close = os.close
+
+    def closes(fd: int) -> None:
+        close(fd)
+        if fd == held[0]:
+            raise OSError(errno.EIO, "declared retirement close outcome")
+
     def fail_body() -> None:
-        try:
-            raise primary
-        finally:
-            control._retire_graph(
-                SimpleNamespace(_timer=original._timer),
-                data,
-                signals=None,
-                owner=None,
-                window=Window(),
-                prefixes=prefixes,
-                children=[],
-                sockets=[],
-                parents={"ordinary": held[0]},
-                payload=held[1],
-                directory=held[2],
-                primary=sys.exception(),
-            )
+        with pytest.MonkeyPatch.context() as patch:
+            if close_failure:
+                patch.setattr(control.os, "close", closes)
+            try:
+                raise primary
+            finally:
+                control._retire_graph(
+                    SimpleNamespace(_timer=original._timer),
+                    data,
+                    signals=None,
+                    owner=None,
+                    window=Window(),
+                    prefixes=prefixes,
+                    children=[],
+                    sockets=[],
+                    parents={"ordinary": held[0]},
+                    payload=held[1],
+                    directory=held[2],
+                    primary=sys.exception(),
+                )
 
     try:
         with pytest.raises((ValueError, OSError)) as refused:
             fail_body()
         assert refused.value is primary
         fresh = target.stat()
-        assert (fresh.st_dev, fresh.st_ino, fresh.st_uid, fresh.st_gid, fresh.st_mode) == (
+        assert (fresh.st_dev, fresh.st_ino, fresh.st_uid, fresh.st_gid) == (
             captured.st_dev,
             captured.st_ino,
             captured.st_uid,
             captured.st_gid,
-            captured.st_mode,
         )
-        assert restored == [True]
+        if close_failure:
+            assert restored == []
+            assert stat.S_IMODE(fresh.st_mode) == 0o755
+            assert "TRADE_PORTAL_RETIREMENT_UNCONFIRMED" in primary.__notes__
+            assert isinstance(primary.__cause__, BaseExceptionGroup)
+        else:
+            assert restored == [True]
+            assert fresh.st_mode == captured.st_mode
         assert _fds() == before
     finally:
-        _retire_test_fds([window_fd, *held])
+        _retire_test_fds([window_fd, *held], identities)
         target.chmod(stat.S_IMODE(captured.st_mode))
 
 
@@ -662,3 +696,46 @@ def test_healthy_two_control_socketpairs_keep_channels_distinct_and_all_descript
         for peer in peers:
             peer.close()
     assert _fds() == before
+
+
+def test_successful_capture_is_not_published_if_parent_retirement_is_unknown(
+    data: ModuleType, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    before = _fds()
+    parent = os.open(tmp_path, data.DIR_FLAGS)
+    captured = os.open(tmp_path, data.DIR_FLAGS)
+    identities = {fd: _identity(fd) for fd in (parent, captured)}
+    retired: list[bool] = []
+    close = os.close
+
+    def close_capture() -> None:
+        close(captured)
+        retired.append(True)
+
+    def closes(fd: int) -> None:
+        close(fd)
+        if fd == parent:
+            raise OSError(errno.EIO, "declared parent close outcome")
+
+    try:
+        with monkeypatch.context() as patch:
+            patch.setattr(data.os, "close", closes)
+            with pytest.raises(BaseExceptionGroup, match="data descriptor retirement"):
+                data._capture_parent(parent, lambda: SimpleNamespace(close=close_capture))
+        assert retired == [True]
+        assert _fds() == before
+    finally:
+        _retire_test_fds([parent, captured], identities)
+
+
+@pytest.mark.parametrize("retained", [0, 1, 4])
+def test_partial_prefix_retirement_preserves_primary_and_restores_actual_owned_directory(
+    control: ModuleType, data: ModuleType, tmp_path: Path, retained: int
+) -> None:
+    _partial_retirement_case(control, data, tmp_path, retained)
+
+
+def test_partial_retirement_unknown_close_keeps_primary_all_fd_attempts_and_window_debt(
+    control: ModuleType, data: ModuleType, tmp_path: Path
+) -> None:
+    _partial_retirement_case(control, data, tmp_path, 1, close_failure=True)

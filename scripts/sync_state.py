@@ -52,12 +52,14 @@ Exit codes: 0 completed (conflicts and skips are reported, not failures), 1 a st
 
 import argparse
 import contextlib
+import ctypes
 import dataclasses
 import errno
 import fnmatch
 import hashlib
 import html
 import json
+import math
 import os
 import platform
 import re
@@ -103,6 +105,8 @@ NAME_MAX_BYTES: Final = 255
 LOCK_WAIT_S: Final = 60.0
 HOOK_LOCK_WAIT_S: Final = 20.0
 LOCK_POLL_S: Final = 1.0
+# An elapsed lock budget can overrun only by one in-flight liveness probe, plus local I/O.
+LOCK_PROBE_TIMEOUT_S: Final = 5.0
 # A lock file that stays unreadable for this many polls was left by a crash during its creation.
 CORRUPT_LOCK_POLLS: Final = 3
 # Takeovers of a stale (or vanishing) lock per acquisition, so two takers cannot loop forever.
@@ -741,11 +745,11 @@ def commit_message(subject: str, trailers: Sequence[str]) -> bytes:
 
 
 # --- the lock -------------------------------------------------------------------------------------
-def pid_alive(ctx: Context, pid: int, image: str = "") -> bool:
+def pid_alive(ctx: Context, pid: int, image: str = "", *, timeout: float = QUICK_TIMEOUT_S) -> bool:
     """True when process ``pid`` exists (running ``image``, on Windows, when one is given); an
     unanswerable question counts as alive (fail safe)."""
     if ctx.windows:
-        done = ctx.runner(["tasklist", "/FI", f"PID eq {pid}", "/NH"], env=ctx.env)
+        done = ctx.runner(["tasklist", "/FI", f"PID eq {pid}", "/NH"], env=ctx.env, timeout=timeout)
         if not done.ok:
             return True
         text = done.text()
@@ -778,7 +782,9 @@ def process_start(pid: int) -> str:
     return f"{boot}:{fields[PROC_START_INDEX]}"
 
 
-def holder_alive(ctx: Context, holder: Mapping[str, object]) -> bool:
+def holder_alive(
+    ctx: Context, holder: Mapping[str, object], *, timeout: float = QUICK_TIMEOUT_S
+) -> bool:
     """True while the process that wrote the lock still runs.
 
     A lock is never nested, so one that names this very process is left over from an earlier
@@ -791,7 +797,9 @@ def holder_alive(ctx: Context, holder: Mapping[str, object]) -> bool:
     if pid == os.getpid():
         return False
     image = holder.get("image")
-    if not pid_alive(ctx, pid, image if isinstance(image, str) and ctx.windows else ""):
+    if not pid_alive(
+        ctx, pid, image if isinstance(image, str) and ctx.windows else "", timeout=timeout
+    ):
         return False
     start = holder.get("start")
     if ctx.windows or not isinstance(start, str) or not start:
@@ -843,7 +851,19 @@ def _take_over(path: Path, holder: dict[str, object] | None, token: str) -> None
 
 
 def acquire_lock(ctx: Context, wait_s: float) -> str:
-    """Take the clone's lock (O_CREAT|O_EXCL); a stale lock is taken over. Returns the token."""
+    """Take the original exclusive lock, waiting an elapsed polling budget, not a poll count.
+
+    A positive budget can overrun by one bounded liveness probe and local I/O/scheduling.
+    Zero still performs the immediate attempt and bounded original stale-lock checks, without
+    waiting for a live holder. This is neither a hard deadline nor a FIFO reservation.
+    """
+    if (
+        isinstance(wait_s, bool)
+        or not math.isfinite(wait_s)
+        or wait_s < 0
+        or wait_s > threading.TIMEOUT_MAX
+    ):
+        raise UsageError("lock wait must be finite and nonnegative within threading.TIMEOUT_MAX")
     ctx.state_dir.mkdir(parents=True, exist_ok=True)
     path = ctx.state_dir / LOCK_FILE
     token = os.urandom(SHORT_SHA).hex()
@@ -855,29 +875,45 @@ def acquire_lock(ctx: Context, wait_s: float) -> str:
         "image": Path(sys.executable).name,
     }
     payload = json.dumps(me).encode()
-    waiter = threading.Event()
-    waits = int(wait_s / LOCK_POLL_S)
+    spent = threading.Event()
+    timer = threading.Timer(wait_s, spent.set) if wait_s > 0 else None
+    timer_started = False
     unreadable = 0
     retries = 0
-    while True:
-        if _create_lock(path, payload):
-            return token
-        try:
-            holder = _lock_holder(path)
-        except FileNotFoundError:
-            holder = {}
-        unreadable = unreadable + 1 if holder is None else 0
-        stale = holder == {} or unreadable >= CORRUPT_LOCK_POLLS
-        stale = stale or (holder is not None and not holder_alive(ctx, holder))
-        if stale and retries < LOCK_RETRIES:
-            retries += 1
-            if holder != {}:  # {}: the lock vanished by itself; just try to create it again
-                _take_over(path, holder, token)
-            continue
-        if waits <= 0:
-            break
-        waits -= 1
-        waiter.wait(LOCK_POLL_S)
+    try:
+        if timer is not None:
+            timer.daemon = True
+            timer.start()
+            timer_started = True
+        while not spent.is_set():
+            if _create_lock(path, payload):
+                return token
+            try:
+                holder = _lock_holder(path)
+            except FileNotFoundError:
+                holder = {}
+            unreadable = unreadable + 1 if holder is None else 0
+            stale = holder == {} or unreadable >= CORRUPT_LOCK_POLLS
+            stale = stale or (
+                not spent.is_set()
+                and holder is not None
+                and not holder_alive(ctx, holder, timeout=LOCK_PROBE_TIMEOUT_S)
+            )
+            if spent.is_set():
+                break
+            if stale and retries < LOCK_RETRIES:
+                retries += 1
+                if holder != {}:  # {}: the lock vanished by itself; just try to create it again
+                    _take_over(path, holder, token)
+                continue
+            if wait_s == 0:
+                break
+            spent.wait(LOCK_POLL_S)
+    finally:
+        if timer is not None:
+            timer.cancel()
+            if timer_started:
+                timer.join()
     raise LockBusyError(f"the sync lock is held ({path})")
 
 
@@ -919,6 +955,36 @@ def io_path(path: Path, *, windows: bool) -> Path:
     if windows and len(text) >= LONG_PATH_CHARS and not text.startswith("\\\\"):
         return Path("\\\\?\\" + text)
     return path
+
+
+def process_cwd(path: Path, *, windows: bool) -> Path:
+    """Use an existing same-directory short name for Windows' bounded process cwd.
+
+    Extended paths work for file IO, but CreateProcess still rejects a deep cwd.
+    No alias is created and no filesystem or Windows setting is changed. A volume
+    without a usable short name is refused before launching the process.
+    """
+    if not windows or len(str(path)) < LONG_PATH_CHARS:
+        return path
+    if sys.platform == "win32":
+        original = io_path(path, windows=True)
+        query = ctypes.WinDLL("kernel32", use_last_error=True).GetShortPathNameW
+        query.argtypes = [ctypes.c_wchar_p, ctypes.c_wchar_p, ctypes.c_uint32]
+        query.restype = ctypes.c_uint32
+        buffer = ctypes.create_unicode_buffer(32768)
+        count = query(str(original), buffer, len(buffer))
+        if not 0 < count < len(buffer):
+            raise SyncError("Windows process directory has no usable short name")
+        text = buffer.value
+        text = (
+            "\\\\" + text[8:] if text.startswith("\\\\?\\UNC\\") else text.removeprefix("\\\\?\\")
+        )
+        short = Path(text)
+        if len(text) >= LONG_PATH_CHARS or not short.is_absolute() or not short.samefile(original):
+            raise SyncError("Windows process directory short name is unusable or changed")
+        return short
+    else:  # noqa: RET505 -- Keep native platform branches explicit for both type-check targets.
+        raise SyncError("Windows process directory query requires Windows")
 
 
 def state_name(name: str) -> str:
@@ -3115,9 +3181,53 @@ def manifest_file(ctx: Context) -> Path:
     return ctx.repo / ".cache" / ROUTER_DIR / "manifest.json"
 
 
-def load_manifest(ctx: Context) -> Manifest | None:
+def selected_manifest_file(ctx: Context, selected: str | None) -> Path:
+    """An explicit deploy JSON inside the canonical checkout's router cache only.
+
+    Unsafe spellings are rejected before filesystem inspection. The selection
+    belongs to one deploy invocation; it never replaces the default manifest.
+    """
+    if selected is None:
+        return manifest_file(ctx)
+    if type(selected) is not str:
+        raise ManifestError("deploy manifest must be a JSON path under .cache/sync-router")
+    raw = selected.replace("\\", "/")
+    prefix = f"{ctx.repo.as_posix().rstrip('/')}/.cache/{ROUTER_DIR}/"
+    compare, expected = (
+        (raw.casefold(), prefix.casefold()) if ctx.case_insensitive else (raw, prefix)
+    )
+    if compare.startswith(expected):
+        relative = raw[len(prefix) :]
+    elif raw.startswith(f".cache/{ROUTER_DIR}/"):
+        relative = raw.removeprefix(f".cache/{ROUTER_DIR}/")
+    else:
+        raise ManifestError("deploy manifest must be a JSON path under .cache/sync-router")
+    parts = relative.split("/")
+    if (
+        not relative.endswith(".json")
+        or any(part in {"", ".", ".."} for part in parts)
+        or windows_name_problem(relative)
+    ):
+        raise ManifestError("deploy manifest must be a JSON path under .cache/sync-router")
+    folder = ctx.repo / ".cache" / ROUTER_DIR
+    try:
+        component = ctx.repo
+        for name in (".cache", ROUTER_DIR, *parts):
+            component = component / name
+            if component.is_symlink() or component.is_junction():
+                raise ManifestError("deploy manifest must stay inside canonical .cache/sync-router")
+        anchor = ctx.repo.resolve() / ".cache" / ROUTER_DIR
+        path = folder.joinpath(*parts).resolve()
+        if folder.resolve() != anchor or not path.is_relative_to(anchor):
+            raise ManifestError("deploy manifest must stay inside canonical .cache/sync-router")
+    except OSError as exc:
+        raise ManifestError("deploy manifest path could not be verified") from exc
+    return path
+
+
+def load_manifest(ctx: Context, selected: str | None = None) -> Manifest | None:
     """The manifest, or None when the file does not exist; an invalid file raises ManifestError."""
-    path = manifest_file(ctx)
+    path = selected_manifest_file(ctx, selected)
     if not path.is_file():
         return None
     try:
@@ -3233,7 +3343,8 @@ def router_inventory(ctx: Context, manifest: Manifest, *, write: bool) -> Router
     drift = sum(
         1
         for entry in manifest.entries
-        if local_sha256(src_path(ctx.repo, entry.src)) != files.get(entry.dst)
+        if local_sha256(io_path(src_path(ctx.repo, entry.src), windows=ctx.windows))
+        != files.get(entry.dst)
     )
     partial = "" if done.ok else f", partial (exit {done.code})"
     return RouterStatus(reachable=True, detail=f"{len(files)} files{partial}", drift=drift)
@@ -3276,7 +3387,7 @@ def run_tests(ctx: Context, entries: Sequence[Entry]) -> dict[TestSpec, str]:
     specs = [entry.test for entry in entries if entry.test is not None]
     for spec in dict.fromkeys(specs):
         argv = [sys.executable if item == PYTHON_PLACEHOLDER else item for item in spec.argv]
-        cwd = src_path(ctx.repo, spec.cwd)
+        cwd = process_cwd(src_path(ctx.repo, spec.cwd), windows=ctx.windows)
         done = ctx.runner(argv, cwd=cwd, env=ctx.env, timeout=TEST_TIMEOUT_S)
         if not done.ok:
             failed[spec] = f"test failed: {done.detail()}"
@@ -3292,7 +3403,7 @@ def deploy_plan(ctx: Context, manifest: Manifest, only: Sequence[str]) -> Deploy
     ]
     local: dict[str, str] = {}
     for entry in wanted:
-        digest = local_sha256(src_path(ctx.repo, entry.src))
+        digest = local_sha256(io_path(src_path(ctx.repo, entry.src), windows=ctx.windows))
         if digest is None:
             plan.refused.append(f"{entry.name}: src {entry.src} cannot be read")
         else:
@@ -3324,12 +3435,12 @@ def rollback_command(entry: Entry) -> str:
 
 def deploy_entry(ctx: Context, manifest: Manifest, entry: Entry) -> tuple[bool, str]:
     """Copy, install, check (``after``, with rollback on failure), restart; ok and a line."""
-    source = src_path(ctx.repo, entry.src)
+    source = io_path(src_path(ctx.repo, entry.src), windows=ctx.windows)
     copy = ctx.runner(
         scp_argv(
             manifest, ctx.home, source.name, entry.dst + ".sync-new", openssh_tool(ctx, "scp")
         ),
-        cwd=source.parent,
+        cwd=process_cwd(source.parent, windows=ctx.windows),
         env=ctx.env,
         timeout=SSH_TIMEOUT_S,
     )
@@ -3368,13 +3479,16 @@ class DeployOptions:
     yes: bool = False
     dry_run: bool = False
     only: tuple[str, ...] = ()
+    manifest: str | None = None
 
 
 def deploy(ctx: Context, options: DeployOptions, confirm: Confirm) -> tuple[int, list[str]]:
     """The deploy command (inside the lock): plan, confirm, deploy each entry, then sync."""
-    manifest = load_manifest(ctx)
+    manifest = load_manifest(ctx, options.manifest)
     if manifest is None:
-        return EXIT_FAILED, [f"deploy: no manifest at {manifest_file(ctx)}"]
+        return EXIT_FAILED, [
+            f"deploy: no manifest at {selected_manifest_file(ctx, options.manifest)}"
+        ]
     plan = deploy_plan(ctx, manifest, options.only)
     lines = [f"refused: {reason}" for reason in plan.refused]
     lines += [
@@ -3707,6 +3821,9 @@ def build_parser() -> argparse.ArgumentParser:
     deploy_parser.add_argument("--yes", action="store_true")
     deploy_parser.add_argument("--dry-run", action="store_true")
     deploy_parser.add_argument("--only", nargs="+", default=[], metavar="NAME")
+    deploy_parser.add_argument(
+        "--manifest", help="deploy JSON under the canonical repository's .cache/sync-router"
+    )
     router = commands.add_parser("router", parents=[common], help="router commands")
     router.add_argument("action", choices=["inventory"])
     watch_parser = commands.add_parser("watch", parents=[common], help="sync in a loop")
@@ -3757,7 +3874,11 @@ def locked_command(ctx: Context, args: argparse.Namespace, host: Host) -> tuple[
     if args.command == "status":
         return EXIT_OK, status_lines(ctx)
     if args.command == "deploy":
-        return deploy(ctx, DeployOptions(args.yes, args.dry_run, tuple(args.only)), host.confirm)
+        return deploy(
+            ctx,
+            DeployOptions(args.yes, args.dry_run, tuple(args.only), args.manifest),
+            host.confirm,
+        )
     if args.command == "router":
         router = router_step(ctx, write=True)
         line = Report(ctx.machine, router=router).router_line()

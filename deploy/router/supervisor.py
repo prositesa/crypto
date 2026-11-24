@@ -71,6 +71,13 @@ PORTAL_UID: Final = 1002
 DEPLOY_UID: Final = 1003
 KEY_FD: Final = 3
 HELPER_READY_FD: Final = 4
+SBOX_METADATA_FDS: Final = (4, 5, 6)
+"""SI9 ordinary sbox start (supplement 1c5aa56b C3): read-only Root metadata slots INIT_INTENT,
+pins.json and INIT_BASIS beside the sole key FD3; never a key, never with a readiness pipe."""
+PRIVATE_READ_FD: Final = 7
+"""SI9 ADV-12 private read (ROOT_SI9_KEY_OWNER_ABI_ACK Q3): one caller-held O_RDONLY regular
+file without any write permission bit, kept ALONE on slot 7 of a fixed IMAGE child (the bench
+DERIVE); never beside the key FD3, a readiness pipe or the metadata slots 4/5/6."""
 HELPER_READY_MARKER: Final = b"brain-helper-ready-v1\n"
 _HELPER_ENDPOINT: Final = Path("/run/brain/helper.sock")
 _HELPER_CLEANUP_MAX_MS: Final = 300_000
@@ -123,6 +130,8 @@ _UIDS: Final = {
     "sshd": 0,
     "core": CORE_UID,
     "sbox": 1010,
+    "sbgk": 1011,
+    "bench": 1210,
     "portal": PORTAL_UID,
     "brain-helper": 0,
     "attestd": ATTESTD_UID,
@@ -249,7 +258,7 @@ class ServiceSpec:
     nproc: int = 512
     listener_fd: int | None = None
 
-    def __post_init__(self) -> None:
+    def __post_init__(self) -> None:  # noqa: C901 -- One closed declaration table; each service keeps its fixed refusal.
         if self.name not in _UIDS or not self.argv or not Path(self.argv[0]).is_absolute():
             raise SupervisorError("service declaration refused")
         if not self.cwd.is_absolute() or any(
@@ -264,6 +273,10 @@ class ServiceSpec:
             raise SupervisorError("service groups refused")
         if self.name == "sbox" and self.supplementary_groups:
             raise SupervisorError("sbox groups refused")
+        if self.name == "sbgk" and self.supplementary_groups:
+            raise SupervisorError("sbgk groups refused")
+        if self.name == "bench" and self.supplementary_groups:
+            raise SupervisorError("bench groups refused")
         if self.name == "sshd" and self.supplementary_groups:
             raise SupervisorError("sshd groups refused")
         if self.name == "brain-helper" and self.supplementary_groups:
@@ -280,7 +293,7 @@ class ServiceSpec:
     def environment(self) -> dict[str, str]:
         if self.name in _RUNNER_UIDS:
             home = "/home/brn/" + self.name.partition("@")[2].removesuffix("_cli")
-        elif self.name in {"sshd", "brain-helper", "sbox"}:
+        elif self.name in {"sshd", "brain-helper", "sbox", "sbgk", "bench"}:
             home = "/"
         else:
             home = f"/home/{self.name}"
@@ -883,10 +896,24 @@ class InstallationOwner(Protocol):
 
 
 def _child_exec(
-    argv: tuple[str, ...], cwd: Path, env: Mapping[str, str], fds: tuple[int, ...]
+    argv: tuple[str, ...],
+    cwd: Path,
+    env: Mapping[str, str],
+    fds: tuple[int, ...],
+    metadata: tuple[int, ...] = (),
+    private: int = -1,
 ) -> None:
     incoming, outgoing, null = fds[:3]
     readiness = fds[3] if len(fds) == _CHILD_READY_COUNT else -1
+    kept = (
+        frozenset(SBOX_METADATA_FDS)
+        if metadata
+        else frozenset({HELPER_READY_FD})
+        if readiness >= 0
+        else frozenset({PRIVATE_READ_FD})
+        if private >= 0
+        else frozenset()
+    )
     try:
         os.setsid()
         os.umask(0o077)
@@ -902,12 +929,17 @@ def _child_exec(
                 os.close(KEY_FD)
         if readiness >= 0:
             os.dup2(readiness, HELPER_READY_FD, inheritable=True)
+        elif metadata:
+            for held, slot in zip(metadata, SBOX_METADATA_FDS, strict=True):
+                os.dup2(held, slot, inheritable=True)
         else:
             with suppress(OSError):
                 os.close(HELPER_READY_FD)
+        if private >= 0:
+            os.dup2(private, PRIVATE_READ_FD, inheritable=True)
         for entry in Path("/proc/self/fd").iterdir():
             descriptor = int(entry.name)
-            if descriptor > KEY_FD and not (readiness >= 0 and descriptor == HELPER_READY_FD):
+            if descriptor > KEY_FD and descriptor not in kept:
                 with suppress(OSError):
                     os.close(descriptor)
         os.execve(argv[0], argv, env)  # noqa: S606 -- Explicit trusted IMAGE declaration.
@@ -1709,7 +1741,46 @@ def _rollback_spawn(pid: int | None, group: _HelperGroup | None) -> None:
     os.waitpid(pid, 0)
 
 
-def _fork_exec(
+_WRITE_BITS: Final = stat.S_IWUSR | stat.S_IWGRP | stat.S_IWOTH
+
+
+def _private_read(
+    private_read: int | None,
+    incoming: int | None,
+    ready_fd: int | None,
+    metadata: tuple[int, ...],
+) -> None:
+    """Slot 7 (ACK Q3): one held O_RDONLY regular file without write bits, alone, else refuse.
+
+    Checked before any pipe or fork. Never with the key FD3, a readiness pipe or the metadata
+    slots 4/5/6; a writable, write-opened, O_PATH, directory or other non-regular descriptor
+    is refused. The descriptor stays the caller's; the child gets only its own slot-7 copy.
+    """
+    if private_read is None:
+        return
+    if (
+        type(private_read) is not int
+        or private_read < 0
+        or incoming is not None
+        or ready_fd is not None
+        or metadata
+    ):
+        raise SupervisorError("private read descriptor refused")
+    try:
+        info = os.fstat(private_read)
+        flags = fcntl.fcntl(private_read, fcntl.F_GETFL)
+    except OSError:
+        raise SupervisorError("private read descriptor refused") from None
+    if (
+        not stat.S_ISREG(info.st_mode)
+        or info.st_mode & _WRITE_BITS
+        or flags & os.O_ACCMODE != os.O_RDONLY
+        or flags & os.O_PATH
+    ):
+        raise SupervisorError("private read descriptor refused")
+
+
+def _fork_exec(  # noqa: C901, PLR0912, PLR0913 -- One fork owner; the sbox metadata slots and the private read slot are its only additions.
     argv: tuple[str, ...],
     cwd: Path,
     env: Mapping[str, str],
@@ -1718,10 +1789,19 @@ def _fork_exec(
     ready_fd: int | None = None,
     track_pidfd: bool = False,
     helper_group: _HelperGroup | None = None,
+    metadata: tuple[int, ...] = (),
+    private_read: int | None = None,
 ) -> Child:
     """Mechanics only; Supervisor.start selects the privileged production command."""
     if ready_fd is not None and (type(ready_fd) is not int or ready_fd != HELPER_READY_FD):
         raise SupervisorError("helper readiness descriptor refused")
+    if metadata and (
+        ready_fd is not None
+        or type(metadata) is not tuple
+        or len(metadata) != len(SBOX_METADATA_FDS)
+    ):
+        raise SupervisorError("sbox metadata descriptors refused")
+    _private_read(private_read, incoming, ready_fd, metadata)
     reader, writer = os.pipe2(os.O_CLOEXEC)
     opened = [reader, writer]
     ready_reader: int | None = None
@@ -1742,10 +1822,21 @@ def _fork_exec(
             safe.append(duplicate)
             if duplicate >= 0:
                 opened.append(duplicate)
+        held: list[int] = []
+        for descriptor in metadata:
+            duplicate = fcntl.fcntl(descriptor, fcntl.F_DUPFD_CLOEXEC, _SAFE_FD)
+            held.append(duplicate)
+            opened.append(duplicate)
+        private = (
+            -1
+            if private_read is None
+            else fcntl.fcntl(private_read, fcntl.F_DUPFD_CLOEXEC, _SAFE_FD)
+        )
+        opened.extend(() if private < 0 else (private,))
         _require_helper_waiter(helper_group)
         pid = os.fork()
         if pid == 0:
-            _child_exec(argv, cwd, env, tuple(safe))
+            _child_exec(argv, cwd, env, tuple(safe), tuple(held), private)
             os._exit(_CHILD_FAILURE)
         _record_helper_birth(helper_group, pid)
         os.set_blocking(reader, False)
@@ -2695,6 +2786,285 @@ class Supervisor:
         self._installation_retry_at = now
         self._installation_held = False
         self._source_migration: _SourceMigration | None = None
+        self._release_enabled = False
+        self._release_run: _ReleaseRun | None = None
+        self._release_result: dict[str, object] | None = None
+
+    def bind_release_channel(self) -> None:
+        """IMAGE binds one closed L10 purpose before this original listener starts."""
+        if (
+            os.getresuid() != (0, 0, 0)
+            or self.control is not None
+            or self._release_enabled
+            or set(self.services) - {"sshd", "core", "portal"}
+            or any(row.child is not None for row in self.services.values())
+        ):
+            raise SupervisorError("release binding stage refused")
+        self.run_dir.check()
+        self._release_enabled = True
+
+    def _release_request(self, fields: dict[str, object], now: int) -> dict[str, object]:
+        key = _release_key(fields)
+        if (
+            not self._release_enabled
+            or self.stopping_at is not None
+            or (self._source_migration is not None and self._source_migration.latched)
+        ):
+            raise SupervisorError("release channel unavailable")
+        self.run_dir.check()
+        current = self._release_run
+        if current is not None:
+            if current.key != key:
+                raise SupervisorError("release slot busy")
+            return _release_answer(key, "PENDING", "OWNED_CHILD_PENDING", None)
+        prior = self._release_result
+        if prior is not None and prior["request_id"] == key[0]:
+            if tuple(prior.get(name) for name in _release_identity_names(key[1])) != key:
+                raise SupervisorError("release request collision")
+            return prior.copy()
+        if fields["verb"] == "release.poll":
+            raise SupervisorError("release operation unknown")
+        run = _ReleaseRun(key, now, _HelperGroup())
+        self._release_run = run  # Birth/rollback debt is retained even if fork setup refuses.
+        try:
+            run.child = _fork_exec(
+                (
+                    "/usr/local/bin/python3",
+                    "-I",
+                    "-B",
+                    "/usr/local/lib/trader-vps/supervisor_image.py",
+                    "--release-job",
+                    key[1],
+                    key[2],
+                    key[3],
+                    key[0],
+                ),
+                Path("/"),
+                _ENV | {"HOME": "/"},
+                None,
+                track_pidfd=True,
+                helper_group=run.group,
+            )
+        except BaseException:
+            run.failed = True
+            if run.group.pid is None:
+                self._release_run = None
+            raise
+        return _release_answer(key, "PENDING", "OWNED_CHILD_PENDING", None)
+
+    def _release_tick(self, now: int) -> None:  # noqa: C901, PLR0912, PLR0915 -- One native child/group/pipe/reap lifecycle.
+        run = self._release_run
+        if run is not None and run.reaped:
+            self._release_retire(run)
+            return
+        if run is None:
+            return
+        if now < run.previous:
+            run.failed = True
+        run.previous = now
+        if self.stopping_at is not None or now - run.started >= _RELEASE_SECONDS * NS:
+            run.failed = True
+        child = run.child
+        if child is not None and not run.eof:
+            for _ in range(4):
+                try:
+                    part = os.read(child.log_fd, READ_BYTES)
+                except BlockingIOError:
+                    break
+                if not part:
+                    run.eof = True
+                    break
+                if len(run.pending) + len(part) > _RELEASE_OUTPUT:
+                    run.failed = True
+                elif not run.failed:
+                    run.pending.extend(part)
+        group = run.group
+        if group.pid is None:
+            raise SupervisorError("release child ownership lost")
+        if not group.bound and not group.terminal:
+            # The original child may not have entered setsid yet; never signal a foreign group.
+            with suppress(SupervisorError):
+                group.bind()
+        if not run.failed and run.key[1] == "selfcheck" and run.executable_fd < 0:
+            _release_exec_probe(run)
+        if run.failed:
+            group.kill()
+        if not group.observe_terminal():
+            return
+        group.kill()  # Held leader anchors the exact original group until the census/reap ends.
+        children = group.capture()
+        for pid, (descriptor, _record) in tuple(group.members.items()):
+            with suppress(ProcessLookupError):
+                signal.pidfd_send_signal(descriptor, signal.SIGKILL)
+            observed = os.waitid(os.P_PIDFD, descriptor, os.WEXITED | os.WNOHANG | os.WNOWAIT)
+            if observed is not None:
+                os.waitpid(pid, 0)
+                group.consumed(pid)
+        remaining = group.capture()
+        if group.members or any(
+            pid != group.pid and record[1:3] == (group.pid, group.pid)
+            for pid, record in remaining.items()
+        ):
+            return
+        del children
+        # UID is native /proc metadata of our held, unreaped exact birth, never frame DATA.
+        view = _ProcCensus()
+        view_primary: BaseException | None = None
+        try:
+            birth, uids = _source_process(view, group.pid)
+        except BaseException as failure:
+            view_primary = failure
+            raise
+        finally:
+            descriptor = view.fd
+            try:
+                view.close()
+            except BaseException as failure:  # noqa: BLE001 -- Preserve the primary through independent owned cleanup.
+                run.failed = True
+                run.retirement_unknown["terminal proc view"] = descriptor
+                run.retirement_errors.append(("terminal proc view", failure))
+                if view_primary is None:
+                    view_primary = failure
+                elif view_primary is not failure:
+                    view_primary.add_note("release secondary cleanup failure: terminal proc view")
+                vars(view_primary)["release_cleanup_errors"] = tuple(run.retirement_errors)
+                run.retirement_primary = view_primary
+                raise view_primary from None
+        if birth[0] != os.getpid() or birth[3] != group.start:
+            run.failed = True
+        pid = group.pid
+        _, wait_status = os.waitpid(pid, 0)
+        # Native reap permanently retires numeric authority BEFORE fallible IO cleanup.
+        run.reaped, run.wait_status, run.uids = True, wait_status, uids
+        try:
+            group.consumed(pid)
+        except BaseException as failure:  # noqa: BLE001 -- Preserve the primary through independent owned cleanup.
+            run.failed = True
+            run.retirement_primary = failure
+            run.retirement_errors.append(("leader consumed", failure))
+        finally:
+            group.pid, group.bound = None, False
+        self._release_retire(run)
+
+    def _release_retire(self, run: _ReleaseRun) -> None:  # noqa: C901, PLR0912, PLR0915 -- Finite original source and owned resource lifecycle.
+        if not run.reaped or self._release_run is not run:
+            raise SupervisorError("release retirement stage refused")
+        if run.retirement_started:
+            # Unknown close debt is never retried against a possibly reused numeric FD.
+            if run.retirement_primary is not None:
+                raise run.retirement_primary
+            raise SupervisorError("release cleanup unconfirmed")
+        run.retirement_started = True
+        primary = run.retirement_primary
+
+        def failed(phase: str, failure: BaseException) -> None:
+            nonlocal primary
+            run.failed = True
+            run.retirement_errors.append((phase, failure))
+            if primary is None:
+                primary = failure
+            vars(primary).setdefault("release_cleanup_primary_phase", phase)
+            if primary is not failure:
+                primary.add_note("release secondary cleanup failure: " + phase)
+                previous = vars(primary).get("release_cleanup_errors", ())
+                if type(previous) is not tuple:
+                    previous = ()
+                vars(primary)["release_cleanup_errors"] = (*previous, (phase, failure))
+            run.retirement_primary = primary
+
+        descriptor = run.group.pidfd
+        run.retirement_unknown["group pidfd"] = -1 if descriptor is None else descriptor
+        try:
+            run.group.close()
+        except BaseException as failure:  # noqa: BLE001 -- Preserve the primary through independent owned cleanup.
+            failed("group pidfd", failure)
+        else:
+            del run.retirement_unknown["group pidfd"]
+        child = run.child
+        if child is None:
+            run.failed = True
+        else:
+            if child.log_fd >= 0 and not run.eof:
+                try:
+                    for _ in range(4):
+                        part = os.read(child.log_fd, READ_BYTES)
+                        if not part:
+                            run.eof = True
+                            break
+                        if len(run.pending) + len(part) <= _RELEASE_OUTPUT:
+                            run.pending.extend(part)
+                        else:
+                            run.failed = True
+                except BaseException as failure:  # noqa: BLE001 -- Preserve the primary through independent owned cleanup.
+                    failed("log drain", failure)
+            descriptor, child.log_fd = child.log_fd, -1
+            if descriptor >= 0:
+                run.retirement_unknown["log fd"] = descriptor
+                try:
+                    os.close(descriptor)
+                except BaseException as failure:  # noqa: BLE001 -- Preserve the primary through independent owned cleanup.
+                    failed("log fd", failure)
+                else:
+                    del run.retirement_unknown["log fd"]
+            for name in ("ready_fd", "pid_fd"):
+                descriptor = getattr(child, name)
+                setattr(child, name, None)
+                if descriptor is not None:
+                    run.retirement_unknown[name] = descriptor
+                    try:
+                        os.close(descriptor)
+                    except BaseException as failure:  # noqa: BLE001 -- Preserve the primary through independent owned cleanup.
+                        failed(name, failure)
+                    else:
+                        del run.retirement_unknown[name]
+        descriptor, run.executable_fd = run.executable_fd, -1
+        if descriptor >= 0:
+            try:
+                if _release_file_identity(os.fstat(descriptor)) != run.executable_identity:
+                    run.failed = True
+            except BaseException as failure:  # noqa: BLE001 -- Preserve the primary through independent owned cleanup.
+                failed("executable identity", failure)
+            run.retirement_unknown["executable fd"] = descriptor
+            try:
+                os.close(descriptor)
+            except BaseException as failure:  # noqa: BLE001 -- Preserve the primary through independent owned cleanup.
+                failed("executable fd", failure)
+            else:
+                del run.retirement_unknown["executable fd"]
+        if primary is not None:
+            raise primary
+        if run.uids is None or run.wait_status is None:
+            missing = SupervisorError("release native result unavailable")
+            failed("native result", missing)
+            raise missing
+        try:
+            result = _release_finish(run, run.uids, os.waitstatus_to_exitcode(run.wait_status))
+        except BaseException as failure:
+            failed("result construction", failure)
+            raise
+        self._release_result = result
+        self._release_run = None
+
+    def _abort_release(self) -> None:
+        run = self._release_run
+        if run is None:
+            return
+        run.failed = True
+        began = self.clock.mono_ns()
+        deadline = began + APPLICATION_GRACE * NS
+        if self.stopping_at is not None:
+            deadline = min(deadline, self.stopping_at + APPLICATION_GRACE * NS)
+        while self._release_owned():
+            now = self.clock.mono_ns()
+            self._release_tick(now)
+            if not self._release_owned():
+                return
+            if now < began or now >= deadline:
+                raise SupervisorError("release cleanup unconfirmed")
+            select.select([], [], [], min(1, (deadline - now) / NS))
+
+    def _release_owned(self) -> bool:
+        return self._release_run is not None
 
     def bind_sbox_source(self, directory: SafeDirectory, preparation: ServiceSpec | None) -> None:
         """Actual IMAGE binds private custody before any service is started/listened.
@@ -3356,6 +3726,7 @@ class Supervisor:
                 all(row.child is None for row in applications)
                 and self._installation_run is None
                 and self._helper_group is None
+                and self._release_run is None
             )
             or now - self.stopping_at >= APPLICATION_GRACE * NS
         ):
@@ -3407,7 +3778,9 @@ class Supervisor:
         if self._installation_run is not None:
             known.add(self._installation_run.child.pid)
             known.update(self._installation_run.descendants)
-        for pid in sorted(known - {excluded} - migration_leaders):
+        release = self._release_run
+        release_pids = set() if release is None else {release.group.pid, *release.group.members}
+        for pid in sorted(known - {excluded} - migration_leaders - release_pids):
             try:
                 observed = os.waitid(os.P_PID, pid, os.WEXITED | os.WNOHANG | os.WNOWAIT)
                 if observed is not None:
@@ -3454,6 +3827,16 @@ class Supervisor:
         self._helper_group = None
 
     def _reap(self, now: int) -> None:
+        release = self._release_run
+        if release is not None and not release.reaped:
+            self._release_tick(now)
+            current_release = self._release_run
+            if current_release is not None and not current_release.reaped:
+                migration = self._source_migration
+                if migration is not None and migration.groups:
+                    migration.reap(now)
+                self._reap_known_children(now, set(_native_children()))
+                return
         migration = self._source_migration
         if migration is not None and migration.groups:
             migration.reap(now)
@@ -3670,6 +4053,8 @@ class Supervisor:
                     and fields["verb"] in _SOURCE_VERBS
                 ):
                     response = self._source_request(connection, fields["verb"], now)
+                elif type(fields.get("verb")) is str and fields["verb"] in _RELEASE_VERBS:
+                    response = self._release_request(fields, now)
                 elif fields == {"verb": "status"}:
                     response = self.status(now)
                 elif fields.keys() == {"verb", "service"} and fields["verb"] == "restart":
@@ -3842,39 +4227,97 @@ class Supervisor:
                 ) from None
             raise
 
-    def _abort(self) -> None:
-        self._installation_invalidate(self.clock.mono_ns())
+    def _abort(self) -> None:  # noqa: C901, PLR0912, PLR0915 -- Independent original owners retain first failure and held anchors.
+        primary: BaseException | None = None
+
+        def failed(phase: str, failure: BaseException) -> None:
+            nonlocal primary
+            if primary is None:
+                primary = failure
+            vars(primary).setdefault("release_cleanup_primary_phase", phase)
+            if primary is not failure:
+                primary.add_note("supervisor secondary cleanup failure: " + phase)
+                previous = vars(primary).get("release_cleanup_errors", ())
+                if type(previous) is not tuple:
+                    previous = ()
+                vars(primary)["release_cleanup_errors"] = (*previous, (phase, failure))
+
+        try:
+            self._abort_release()
+        except BaseException as failure:  # noqa: BLE001 -- Preserve first cause while independent original owners still retire.
+            failed("release", failure)
+        try:
+            self._installation_invalidate(self.clock.mono_ns())
+        except BaseException as failure:  # noqa: BLE001 -- Preserve first cause while independent original owners still retire.
+            failed("installation invalidate", failure)
         if self._helper_barrier is not None:
-            self._helper_barrier.close()
-            self._helper_barrier = None
-        self._abort_helper_group()
-        self._abort_source_before_generic()
-        while _descendants(os.getpid()):
-            _signal_descendants(signal.SIGKILL)
             try:
-                pid, status = os.waitpid(-1, 0)
-                operation = self._installation_run
-                if operation is not None:
-                    if pid == operation.child.pid:
-                        operation.wait_status = status
-                    descriptor = operation.descendants.pop(pid, None)
-                    if descriptor is not None:
-                        os.close(descriptor)
-            except ChildProcessError:
-                break
-        for row in self.services.values():
-            self._close_log(row)
-            if row.child is not None:
-                _close_child_channels(row.child)
-            row.child = None
-            row.state = State.STOPPED
-        operation = self._installation_run
-        if operation is not None:
-            if operation.wait_status is None or operation.descendants:
-                raise SupervisorError("installation cleanup unconfirmed")
-            os.close(operation.child.log_fd)
-            _close_child_channels(operation.child)
-            self._installation_run = None
+                self._helper_barrier.close()
+            except BaseException as failure:  # noqa: BLE001 -- Preserve the original owner and unconfirmed cleanup debt.
+                failed("helper barrier", failure)
+            else:
+                self._helper_barrier = None
+        try:
+            self._abort_helper_group()
+        except BaseException as failure:  # noqa: BLE001 -- Preserve first cause while independent original owners still retire.
+            failed("helper group", failure)
+        try:
+            self._abort_source_before_generic()
+        except BaseException as failure:  # noqa: BLE001 -- Preserve first cause while independent original owners still retire.
+            failed("source migration", failure)
+        release = self._release_run
+        anchored = (
+            (release is not None and not release.reaped)
+            or self._helper_group is not None
+            or (self._source_migration is not None and not self._source_migration.can_close())
+        )
+        reaped = False
+        try:
+            if anchored:
+                # Known original children progress without giving held anchors to waitpid(-1).
+                _signal_descendants(signal.SIGKILL)
+                self._reap_known_children(self.clock.mono_ns(), set(_native_children()))
+                raise SupervisorError("owned cleanup anchor retained")  # noqa: TRY301 -- Retain the original cleanup boundary and primary.
+            while _descendants(os.getpid()):
+                _signal_descendants(signal.SIGKILL)
+                try:
+                    pid, status = os.waitpid(-1, 0)
+                    operation = self._installation_run
+                    if operation is not None:
+                        if pid == operation.child.pid:
+                            operation.wait_status = status
+                        descriptor = operation.descendants.pop(pid, None)
+                        if descriptor is not None:
+                            os.close(descriptor)
+                except ChildProcessError:
+                    break
+            reaped = True
+        except BaseException as failure:  # noqa: BLE001 -- Unconfirmed process retirement never clears the original child owner.
+            failed("original child reap", failure)
+        if reaped:
+            for row in self.services.values():
+                try:
+                    # Retain the original owner state if either IO operation refuses.
+                    self._close_log(row)
+                    if row.child is not None:
+                        _close_child_channels(row.child)
+                    row.child = None
+                    row.state = State.STOPPED
+                except BaseException as failure:  # noqa: BLE001 -- Another original service owner is independent and still gets its attempt.
+                    failed("application IO", failure)
+            operation = self._installation_run
+            if operation is not None:
+                try:
+                    # Original installation owner/cleanup body and refusal remain unchanged.
+                    if operation.wait_status is None or operation.descendants:
+                        raise SupervisorError("installation cleanup unconfirmed")  # noqa: TRY301 -- Preserve original installation refusal before clearing ownership.
+                    os.close(operation.child.log_fd)
+                    _close_child_channels(operation.child)
+                    self._installation_run = None
+                except BaseException as failure:  # noqa: BLE001 -- Preserve original owner/debt and the first failure.
+                    failed("installation IO", failure)
+        if primary is not None:
+            raise primary
 
     def _state_owner(self) -> int:
         if self._maintenance:
@@ -3906,7 +4349,7 @@ class Supervisor:
         elif isinstance(data, _SourceRun) and self._source_migration is not None:
             self._source_migration.drain()
 
-    def serve(self) -> None:
+    def serve(self) -> None:  # noqa: PLR0912, C901 -- Finite original source and owned resource lifecycle.
         """Run after hardened intake; only return once managed children are reaped."""
         harden_root()
         self._require_directory_custody()
@@ -3921,6 +4364,20 @@ class Supervisor:
         previous = {}
         for number in (signal.SIGTERM, signal.SIGINT, signal.SIGQUIT):
             previous[number] = signal.signal(number, self._on_signal)
+        primary: BaseException | None = None
+
+        def failed(phase: str, failure: BaseException) -> None:
+            nonlocal primary
+            if primary is None:
+                primary = failure
+            vars(primary).setdefault("release_cleanup_primary_phase", phase)
+            if primary is not failure:
+                primary.add_note("supervisor secondary cleanup failure: " + phase)
+                previous = vars(primary).get("release_cleanup_errors", ())
+                if type(previous) is not tuple:
+                    previous = ()
+                vars(primary)["release_cleanup_errors"] = (*previous, (phase, failure))
+
         try:
             while True:
                 self.tick()
@@ -3931,27 +4388,63 @@ class Supervisor:
                     and not _descendants(os.getpid())
                 ):
                     self._reap(self.clock.mono_ns())
-                    if self._installation_run is None and self._helper_group is None:
+                    if (
+                        self._installation_run is None
+                        and not self._owns_helper_group()
+                        and not self._release_owned()
+                    ):
                         return
                 for key, _ in self.selector.select(timeout=1):
                     self._dispatch_event(key.data)
+        except BaseException as failure:  # noqa: BLE001 -- Preserve the primary through independent owned cleanup.
+            primary = failure
         finally:
             try:
                 if (
                     any(row.child is not None for row in self.services.values())
                     or self._installation_run is not None
                     or self._helper_group is not None
+                    or self._release_run is not None
                 ):
                     self._abort()
-            finally:
-                for number, handler in previous.items():
+            except BaseException as failure:  # noqa: BLE001 -- Preserve the primary through independent owned cleanup.
+                failed("abort", failure)
+            for number, handler in previous.items():
+                try:
                     signal.signal(number, handler)
+                except BaseException as failure:  # noqa: BLE001 -- Preserve the primary through independent owned cleanup.
+                    failed("signal restore", failure)
+            try:
                 self._close_finished_resources()
+            except BaseException as failure:  # noqa: BLE001 -- Preserve the primary through independent owned cleanup.
+                failed("finished resources", failure)
+            if primary is not None:
+                raise primary
 
     def _close_finished_resources(self) -> None:
-        if self._helper_group is None:
-            self.logs.close()
-            self.keys.close()
+        release = self._release_run
+        if self._helper_group is None and (release is None or release.reaped):
+            primary: BaseException | None = None
+            try:
+                self.logs.close()
+            except BaseException as failure:  # noqa: BLE001 -- Preserve the primary through independent owned cleanup.
+                primary = failure
+            try:
+                self.keys.close()
+            except BaseException as failure:  # noqa: BLE001 -- Preserve the primary through independent owned cleanup.
+                if primary is None:
+                    primary = failure
+                elif primary is not failure:
+                    primary.add_note("supervisor secondary cleanup failure: key payload")
+                    previous_errors = vars(primary).get("release_cleanup_errors", ())
+                    if type(previous_errors) is not tuple:
+                        previous_errors = ()
+                    vars(primary)["release_cleanup_errors"] = (
+                        *previous_errors,
+                        ("key payload", failure),
+                    )
+            if primary is not None:
+                raise primary
 
     def _on_signal(self, number: int, frame: object) -> None:
         del number, frame
@@ -3959,6 +4452,8 @@ class Supervisor:
 
     def close(self) -> None:
         """Close descriptors only after orderly stop or abort has reaped children."""
+        if self._release_run is not None:
+            raise SupervisorError("release cleanup unconfirmed")
         if (
             any(row.child is not None for row in self.services.values())
             or self._installation_run is not None
@@ -4084,6 +4579,81 @@ def sbox_mount_observation() -> bool:
         view.close()
 
 
+_WORKSHOP_MOUNTS: Final = (b"/data/si", b"/data/si-out")
+_WORKSHOP_DATA: Final = (b"data",)
+
+
+def _mount_components(path: bytes) -> tuple[bytes, ...]:
+    """The components of one decoded absolute mountinfo path (``/`` is none), never a prefix."""
+    if path == b"/":
+        return ()
+    parts = path.split(b"/")
+    if len(parts) < 2 or parts[0] or any(part in {b"", b".", b".."} for part in parts[1:]):  # noqa: PLR2004 -- "/" plus at least one component.
+        raise SupervisorError("workshop mount path refused")
+    return tuple(parts[1:])
+
+
+def _mount_within(outer: tuple[bytes, ...], inner: tuple[bytes, ...]) -> bool:
+    """``inner`` is ``outer`` itself or lies below it, by whole components."""
+    return inner[: len(outer)] == outer
+
+
+def workshop_mount_observation() -> bool:
+    """ROLE=workshop: exactly one rw /data/si and one rw /data/si-out, SEPARATE, nothing else.
+
+    Actual guarded procfs census and literal paths only (ROOT_BENCH_LEAF_ACK Q-B9, tightened by
+    ROOT_BENCH_REVIEW_ACK c00d7001 decision2), never a caller flag or a filesystem scan. No
+    other mount may lie at or below /data: /data itself (a foreign private source mounted
+    there, or a mount stacked over the leaves that hides them), the known foreign private paths
+    (/data/sb, /data/state, /data/vault), a nested alias under /data/si or /data/si-out, or any
+    other one. Provenance is the kernel's mount IDs, never line order: exactly one visible
+    container root mount (decoded mount point ``/``), and each leaf's parent mount ID (field 2)
+    is exactly that root's mount ID (field 1). Separate: when both are one filesystem
+    (mountinfo field 3, major:minor), neither root (field 4, decoded, compared by whole
+    components in EITHER direction) may equal or contain the other, else bench.key (root 0400
+    under /data/si) would show through the si-out transport that trader-sbox and later
+    trader-vps mount, or si-out would lie inside the private mount. Sibling roots on one device
+    stay valid. Refused, never repaired.
+    """
+    if os.geteuid() != 0:
+        raise SupervisorError("workshop mount observer root required")
+    view = _ProcCensus()
+    try:
+        found: dict[bytes, list[list[bytes]]] = {name: [] for name in _WORKSHOP_MOUNTS}
+        roots: list[list[bytes]] = []
+        foreign = False
+        for line in view.mounts.splitlines():
+            fields = line.split()
+            if len(fields) < _PROC_MOUNT_FIELDS:
+                continue
+            path = _proc_mount_path(fields[4])
+            if path in found:
+                found[path].append(fields)
+                continue
+            components = _mount_components(path)
+            if not components:
+                roots.append(fields)  # a container root mount (stacked roots are all listed)
+            elif _mount_within(_WORKSHOP_DATA, components):
+                foreign = True  # /data itself or below it: foreign, stacked or a nested alias
+        view.check()
+        if foreign or len(roots) != 1 or any(len(rows) != 1 for rows in found.values()):
+            return False
+        si, si_out = (found[name][0] for name in _WORKSHOP_MOUNTS)
+        if si[1] != roots[0][0] or si_out[1] != roots[0][0]:
+            return False  # each leaf sits directly on the one container root mount (mount IDs)
+        if si[2] == si_out[2]:  # one filesystem: the two roots must be disjoint
+            si_root = _mount_components(_proc_mount_path(si[3]))
+            out_root = _mount_components(_proc_mount_path(si_out[3]))
+            if _mount_within(si_root, out_root) or _mount_within(out_root, si_root):
+                return False
+        return all(
+            b"rw" in found[name][0][5].split(b",") and not os.statvfs(name).f_flag & os.ST_RDONLY
+            for name in _WORKSHOP_MOUNTS
+        )
+    finally:
+        view.close()
+
+
 def _sbox_now(previous: int) -> int:
     current = NativeClock.mono_ns()
     if current < previous:
@@ -4135,8 +4705,41 @@ class _SboxStop:
         return self.requested
 
 
-def run_sbox_bootstrap(keys: KeyPayload) -> int:  # noqa: C901, PLR0912, PLR0915 -- One native child/group/key owner with explicit cleanup paths.
-    """Actual IMAGE-only child owner; no Core runtime, slot or initialization authority."""
+_SBOX_METADATA_MODE: Final = 0o400
+
+
+def _sbox_metadata(metadata: tuple[int, ...] | None) -> tuple[int, ...]:
+    """Root-held read-only regular files for slots 4/5/6, or none (the no-binding start)."""
+    if metadata is None:
+        return ()
+    if (
+        type(metadata) is not tuple
+        or len(metadata) != len(SBOX_METADATA_FDS)
+        or len(set(metadata)) != len(metadata)
+        or any(type(fd) is not int or fd <= KEY_FD for fd in metadata)
+    ):
+        raise SupervisorError("sbox metadata descriptors refused")
+    for descriptor in metadata:
+        info = os.fstat(descriptor)
+        if (
+            not stat.S_ISREG(info.st_mode)
+            or (info.st_uid, info.st_gid, info.st_nlink) != (0, 0, 1)
+            or stat.S_IMODE(info.st_mode) != _SBOX_METADATA_MODE
+            or fcntl.fcntl(descriptor, fcntl.F_GETFL) & os.O_ACCMODE != os.O_RDONLY
+        ):
+            raise SupervisorError("sbox metadata descriptors refused")
+    return metadata
+
+
+def run_sbox_bootstrap(  # noqa: C901, PLR0912, PLR0915 -- One native child/group/key owner with explicit cleanup paths.
+    keys: KeyPayload, metadata: tuple[int, ...] | None = None
+) -> int:
+    """Actual IMAGE-only child owner; no Core runtime, slot or initialization authority.
+
+    ``metadata`` (SI9 C3): the caller-owned Root-held INIT_INTENT, pins.json and INIT_BASIS
+    read-only descriptors handed to the uid1010 child as 4/5/6 beside the sole key FD3. They
+    stay the caller's; the child only proves an existing binding with them, never READY.
+    """
     if os.geteuid() != 0:
         raise SupervisorError("sbox supervisor root required")
     spec = ServiceSpec(
@@ -4155,6 +4758,7 @@ def run_sbox_bootstrap(keys: KeyPayload) -> int:  # noqa: C901, PLR0912, PLR0915
         stopping.requested = True
 
     try:
+        held = _sbox_metadata(metadata)  # Before any signal, key pipe or child.
         for signum in (signal.SIGTERM, signal.SIGINT, signal.SIGHUP):
             previous[signum] = signal.signal(signum, stop)
         if stopping.is_requested():
@@ -4164,7 +4768,12 @@ def run_sbox_bootstrap(keys: KeyPayload) -> int:  # noqa: C901, PLR0912, PLR0915
             if stopping.is_requested():
                 return EXIT_CONFIG
             child = _fork_exec(
-                spec.command(), spec.cwd, spec.environment(), incoming, helper_group=group
+                spec.command(),
+                spec.cwd,
+                spec.environment(),
+                incoming,
+                helper_group=group,
+                metadata=held,
             )
         finally:
             os.close(incoming)
@@ -4205,6 +4814,364 @@ def take_root_key(descriptor: int = KEY_FD) -> KeyPayload:
     """Future PID 1 integration calls this before any other key handling."""
     harden_root()
     return KeyPayload.take_fifo(descriptor)
+
+
+# L10 closed native release transport. None of these frames supplies a UID, argv or path.
+_RELEASE_VERBS: Final = frozenset(
+    {"release.observe", "release.selfcheck", "release.cli-install", "release.poll"}
+)
+_RELEASE_SECONDS: Final = 120
+_RELEASE_OUTPUT: Final = 65536
+_RELEASE_CHECK_LINES: Final = 2
+_RELEASE_MAX_EXIT: Final = 255
+_RELEASE_CLI_REFUSED_EXIT: Final = 78
+_RELEASE_ID_FIELDS: Final = 9
+_RELEASE_NAME: Final = re.compile(r"(?:stage-[0-9a-f]{32}|[0-9][A-Za-z0-9.!+_]{0,99})")
+
+
+@dataclass(slots=True)
+class _ReleaseRun:
+    key: tuple[str, str, str, str]
+    started: int
+    group: _HelperGroup
+    child: Child | None = None
+    pending: bytearray = field(default_factory=bytearray)
+    eof: bool = False
+    failed: bool = False
+    previous: int = 0
+    executable_fd: int = -1
+    executable_identity: tuple[int, ...] | None = None
+    reaped: bool = False
+    wait_status: int | None = None
+    uids: tuple[int, ...] | None = None
+    retirement_started: bool = False
+    retirement_primary: BaseException | None = None
+    retirement_errors: list[tuple[str, BaseException]] = field(default_factory=list)
+    retirement_unknown: dict[str, int] = field(default_factory=dict)
+
+    def __post_init__(self) -> None:
+        self.previous = self.started
+
+
+def _release_identity_names(operation: object) -> tuple[str, str, str, str]:
+    return (
+        ("request_id", "operation", "provider", "version")
+        if operation == "cli-install"
+        else ("request_id", "operation", "candidate", "bundle_sha256")
+    )
+
+
+def _release_key(fields: dict[str, object]) -> tuple[str, str, str, str]:
+    names = _release_identity_names(fields.get("operation"))
+    if set(fields) != {"verb", *names}:
+        raise SupervisorError("release frame refused")
+    verb, request_id, operation, name, digest = (fields[key] for key in ("verb", *names))
+    if (
+        type(verb) is not str
+        or verb not in _RELEASE_VERBS
+        or type(operation) is not str
+        or operation not in {"observe", "selfcheck", "cli-install"}
+        or (verb != "release.poll" and verb != "release." + operation)
+        or type(request_id) is not str
+        or re.fullmatch(r"[0-9a-f]{32}", request_id) is None
+        or type(name) is not str
+        or type(digest) is not str
+    ):
+        raise SupervisorError("release frame refused")
+    if operation == "cli-install":
+        if name != "claude_cli" or re.fullmatch(r"[0-9][A-Za-z0-9.!+_]{0,99}", digest) is None:
+            raise SupervisorError("release CLI frame refused")
+    elif _RELEASE_NAME.fullmatch(name) is None or re.fullmatch(r"[0-9a-f]{64}", digest) is None:
+        raise SupervisorError("release frame refused")
+    return request_id, operation, name, digest
+
+
+def _release_answer(
+    key: tuple[str, str, str, str], state: str, reason: str, observation: object
+) -> dict[str, object]:
+    return dict(zip(_release_identity_names(key[1]), key, strict=True)) | {
+        "format": "trader.native-release.v1",
+        "state": state,
+        "reason": reason,
+        "observation": observation,
+    }
+
+
+def _release_observed_answer(
+    key: tuple[str, str, str, str], observed: dict[str, object]
+) -> dict[str, object]:
+    """Project only the closed payload already read from the actual UID0 observation child."""
+    refused = _release_answer(key, "REFUSED", "NATIVE_OBSERVATION_UNCONFIRMED", None)
+    if set(observed) != {
+        "bundle_sha256",
+        "image",
+        "target",
+        "python_sha256",
+        "live_authorized",
+        "schemas",
+        "reason",
+    }:
+        return refused
+    if observed["bundle_sha256"] != key[3]:
+        return refused
+    if observed["schemas"] is None:
+        if type(observed["reason"]) is not str or observed["reason"] not in {
+            "SCHEMA_EXPORTS_UNAVAILABLE",
+            "ROOT_OBSERVATION_UNAVAILABLE",
+        }:
+            return refused
+        return _release_answer(key, "HOLD", observed["reason"], observed)
+    schemas = observed["schemas"]
+    if (
+        type(schemas) is not dict
+        or set(schemas) != {"core.db", "market.db"}
+        or any(
+            type(version) is not int or not 1 <= version <= 2**31 - 1
+            for version in schemas.values()
+        )
+        or type(observed["live_authorized"]) is not bool
+        or observed["reason"] != "NATIVE_FACTS_OBSERVED"
+    ):
+        return refused
+    return _release_answer(key, "PASS", "NATIVE_FACTS_OBSERVED", observed)
+
+
+def _release_cli_answer(
+    key: tuple[str, str, str, str], observed: dict[str, object], exit_code: int
+) -> dict[str, object]:
+    """Only original Root child/reap proof calls this closed CLI metadata projection."""
+    refused = _release_answer(key, "REFUSED", "NATIVE_CLI_INSTALL_UNCONFIRMED", None)
+    if observed.get("provider") != key[2] or observed.get("version") != key[3]:
+        return refused
+    if observed.get("status") == "CLI_INSTALL_REFUSED":
+        reason = observed.get("reason")
+        if (
+            exit_code != _RELEASE_CLI_REFUSED_EXIT
+            or set(observed) != {"provider", "version", "status", "reason", "cleanup_debt"}
+            or type(reason) is not str
+            or re.fullmatch(r"[A-Z][A-Z0-9_]{0,63}", reason) is None
+            or type(observed["cleanup_debt"]) is not bool
+        ):
+            return refused
+        return _release_answer(key, "REFUSED", reason, observed)
+    if (
+        exit_code != 0
+        or set(observed)
+        != {
+            "status",
+            "provider",
+            "version",
+            "target_root",
+            "tar_sha256",
+            "installed_tree_format",
+            "installed_tree_sha256",
+            "installed_tree_measured",
+            "activated",
+            "executed",
+        }
+        or type(observed["status"]) is not str
+        or observed["status"] not in {"CLI_TREE_INSTALLED", "CLI_TREE_ALREADY_INSTALLED"}
+        or observed["target_root"] != "/data/bin/" + key[2] + "/" + key[3]
+        or observed["installed_tree_format"] != "brain.cli.tree.v1"
+        or observed["installed_tree_measured"] is not True
+        or observed["activated"] is not False
+        or observed["executed"] is not False
+        or any(
+            type(digest) is not str or re.fullmatch(r"[0-9a-f]{64}", digest) is None
+            for digest in (observed["tar_sha256"], observed["installed_tree_sha256"])
+        )
+    ):
+        return refused
+    return _release_answer(key, "PASS", str(observed["status"]), observed)
+
+
+def _release_finish(run: _ReleaseRun, uids: tuple[int, ...], exit_code: int) -> dict[str, object]:  # noqa: PLR0911 -- Closed mutually exclusive native result variants.
+    refused = _release_answer(
+        run.key,
+        "REFUSED",
+        "NATIVE_CLI_INSTALL_UNCONFIRMED"
+        if run.key[1] == "cli-install"
+        else "NATIVE_OBSERVATION_UNCONFIRMED",
+        None,
+    )
+    if os.getresuid() != (0, 0, 0) or run.failed or not run.eof or exit_code < 0:
+        return refused
+    lines = bytes(run.pending).splitlines()
+    try:
+        if run.key[1] == "cli-install":
+            if uids != (0, 0, 0, 0) or len(lines) != 1:
+                return refused
+            return _release_cli_answer(run.key, _object(lines[0]), exit_code)
+        if run.key[1] == "observe":
+            if uids != (0, 0, 0, 0) or exit_code != 0 or len(lines) != 1:
+                return refused
+            observed = _object(lines[0])
+            return _release_observed_answer(run.key, observed)
+        if (
+            uids != (CORE_UID,) * 4
+            or len(lines) != _RELEASE_CHECK_LINES
+            or exit_code > _RELEASE_MAX_EXIT
+        ):
+            return refused
+        if run.executable_identity is None:
+            return _release_answer(run.key, "REFUSED", "NATIVE_EXECUTABLE_UNOBSERVED", None)
+        prepared, checked = _object(lines[0]), _object(lines[1])
+        argv = _release_selfcheck_argv(run.key[2])
+        if (
+            set(prepared)
+            != {"event", "bundle_sha256", "argv_sha256", "executable_sha256", "executable_identity"}
+            or prepared["event"] != "root.selfcheck.prepared"
+            or prepared["bundle_sha256"] != run.key[3]
+            or prepared["executable_identity"] != list(run.executable_identity)
+            or prepared["argv_sha256"] != _release_argv_hash(argv)
+            or type(prepared["executable_sha256"]) is not str
+            or re.fullmatch(r"[0-9a-f]{64}", prepared["executable_sha256"]) is None
+            or set(checked) != {"event", "state"}
+            or checked["event"] != "selfcheck"
+            or checked["state"] not in {"PASS", "REFUSED"}
+            or (checked["state"] == "PASS") != (exit_code == 0)
+        ):
+            return refused
+        observation = {
+            "observer_uid": os.geteuid(),
+            "uid": uids[0],
+            "bundle_sha256": run.key[3],
+            "argv_sha256": prepared["argv_sha256"],
+            "executable_sha256": prepared["executable_sha256"],
+            "state": checked["state"],
+            "exit_code": exit_code,
+        }
+        return _release_answer(run.key, checked["state"], "KEYLESS_L8_METADATA_ONLY", observation)
+    except (ValueError, TypeError):
+        return refused
+
+
+def _release_selfcheck_argv(name: str) -> tuple[str, ...]:
+    if type(name) is not str or _RELEASE_NAME.fullmatch(name) is None:
+        raise SupervisorError("release candidate refused")
+    return (
+        "/data/releases/" + name + "/venv/bin/python",
+        "-I",
+        "-B",
+        "-m",
+        "trader.sys.service.selfcheck",
+        "--bootstrap",
+        "/etc/trader/bootstrap.toml",
+    )
+
+
+def _release_argv_hash(argv: tuple[str, ...]) -> str:
+    # Same original trader_release.argv_hash grammar, no shell or caller argv.
+    import hashlib  # noqa: PLC0415 -- Stdlib-only fixed tuple digest.
+
+    return hashlib.sha256(json.dumps(argv, separators=(",", ":")).encode("ascii")).hexdigest()
+
+
+def _release_file_identity(info: os.stat_result) -> tuple[int, ...]:
+    return (
+        info.st_dev,
+        info.st_ino,
+        info.st_mode,
+        info.st_uid,
+        info.st_gid,
+        info.st_nlink,
+        info.st_size,
+        info.st_mtime_ns,
+        info.st_ctime_ns,
+    )
+
+
+def _release_exec_probe(run: _ReleaseRun) -> None:  # noqa: PLR0911, PLR0912, C901, PLR0915 -- Closed native transition/unknown/refusal paths never invent a witness.
+    """Known owned PID only: bind the physically executed file before the native waiter reaps."""
+    if os.getresuid() != (0, 0, 0) or run.group.pid is None or b"\n" not in run.pending:
+        return
+    try:
+        prepared = _object(bytes(run.pending).split(b"\n", 1)[0])
+    except (ValueError, SupervisorError):
+        run.failed = True
+        return
+    identity = prepared.get("executable_identity")
+    if (
+        set(prepared)
+        != {"event", "bundle_sha256", "argv_sha256", "executable_sha256", "executable_identity"}
+        or prepared["event"] != "root.selfcheck.prepared"
+        or prepared["bundle_sha256"] != run.key[3]
+        or prepared["argv_sha256"] != _release_argv_hash(_release_selfcheck_argv(run.key[2]))
+        or type(identity) is not list
+        or len(identity) != _RELEASE_ID_FIELDS
+        or any(type(value) is not int or value < 0 for value in identity)
+    ):
+        run.failed = True
+        return
+    view = _ProcCensus()
+    descriptor = -1
+    primary: BaseException | None = None
+    try:
+        before, uids = _source_process(view, run.group.pid)
+        if uids != (CORE_UID,) * 4:
+            return  # Trusted Root helper/setpriv has not completed the physical transition yet.
+        if before[0] != os.getpid() or before[3] != run.group.start:
+            run.failed = True
+            return
+        # This is the fixed kernel magic link for OUR exact retained child, no caller proc path.
+        descriptor = os.open(
+            str(run.group.pid) + "/exe",
+            os.O_RDONLY | os.O_NONBLOCK | os.O_CLOEXEC,
+            dir_fd=view.fd,
+        )
+        actual = _release_file_identity(os.fstat(descriptor))
+        after, uids = _source_process(view, run.group.pid)
+        if after != before or uids != (CORE_UID,) * 4:
+            run.failed = True
+            return
+        if actual != tuple(identity):
+            return  # Original setpriv/prlimit may still be completing the fixed exec chain.
+        view.check()
+        run.executable_identity = actual
+        run.executable_fd, descriptor = descriptor, -1
+    except OSError as failure:
+        primary = failure
+        return  # A process too fast to observe never becomes a fabricated executable witness.
+    except BaseException as failure:
+        primary = failure
+        raise
+    finally:
+        cleanup_failed = False
+        if descriptor >= 0:
+            run.retirement_unknown["probe executable fd"] = descriptor
+            try:
+                os.close(descriptor)
+            except BaseException as failure:  # noqa: BLE001 -- Preserve the primary through independent owned cleanup.
+                cleanup_failed = True
+                run.retirement_errors.append(("probe executable fd", failure))
+                if primary is None:
+                    primary = failure
+                elif primary is not failure:
+                    primary.add_note("release secondary cleanup failure: probe executable fd")
+            else:
+                del run.retirement_unknown["probe executable fd"]
+        run.retirement_unknown["probe proc view"] = view.fd
+        try:
+            view.close()
+        except BaseException as failure:  # noqa: BLE001 -- Preserve the primary through independent owned cleanup.
+            cleanup_failed = True
+            run.retirement_errors.append(("probe proc view", failure))
+            if primary is None:
+                primary = failure
+            elif primary is not failure:
+                primary.add_note("release secondary cleanup failure: probe proc view")
+        else:
+            del run.retirement_unknown["probe proc view"]
+        if cleanup_failed:
+            run.failed = True
+            if primary is None:
+                primary = SupervisorError("release probe cleanup unconfirmed")
+            previous_errors = vars(primary).get("release_cleanup_errors", ())
+            if type(previous_errors) is not tuple:
+                previous_errors = ()
+            vars(primary)["release_cleanup_errors"] = previous_errors + tuple(run.retirement_errors)
+            run.retirement_primary = primary
+            raise primary
 
 
 if __name__ == "__main__":

@@ -350,7 +350,7 @@ def _operation_reference(
 
 def _current_status_reference(row: dict[str, object], provider: str, model: str) -> str:
     """Independent DATA grammar; existing AccountHomes supplies all native custody."""
-    if model or row["purpose"] != "STARTUP":
+    if model or row["purpose"] not in ("STARTUP", "VERIFIED_VERSION"):
         raise AccountError("ACCOUNT_CURRENT_STATUS_FIELDS_REFUSED")
     generation = row["context_generation"]
     if type(generation) is not int or not 1 <= generation <= _MAX_INTEGER:

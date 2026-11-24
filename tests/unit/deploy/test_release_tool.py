@@ -596,3 +596,174 @@ def test_empty_stage_recovery_never_masks_other_unqualified_release_directories(
     held = (root.path / name).lstat()
     assert (held.st_dev, held.st_ino) == identity
     assert commands.calls == []
+
+
+def _native_response_data() -> tuple[dict[str, object], tuple[str, str, str, str]]:
+    key = ("a" * 32, "observe", "stage-" + "b" * 32, "c" * 64)
+    document: dict[str, object] = dict(
+        zip(("request_id", "operation", "candidate", "bundle_sha256"), key, strict=True)
+    )
+    document.update(
+        {
+            "format": "trader.native-release.v1",
+            "state": "HOLD",
+            "reason": "SCHEMA_EXPORTS_UNAVAILABLE",
+            "observation": None,
+        }
+    )
+    return document, key
+
+
+def test_native_release_wire_preserves_correlated_hold_without_fabricating_facts() -> None:
+    document, key = _native_response_data()
+    payload = json.dumps(document, separators=(",", ":")).encode("ascii")
+    answer = release._native_reply(payload, key)
+    assert answer == document
+    assert answer["state"] == "HOLD"
+    assert answer["observation"] is None
+
+
+@pytest.mark.parametrize(
+    ("field", "value"),
+    [
+        ("format", "foreign.v1"),
+        ("request_id", "d" * 32),
+        ("operation", "selfcheck"),
+        ("candidate", "1.0.0"),
+        ("bundle_sha256", "d" * 64),
+        ("state", True),
+        ("state", "READY"),
+        ("reason", "lowercase"),
+        ("reason", "SCHEMA_EXPORTS_UNAVAILABLE\n"),
+        ("reason", "X" * 65),
+    ],
+)
+def test_native_release_reply_rejects_wrong_owner_operation_or_binding_data(
+    field: str, value: object
+) -> None:
+    document, key = _native_response_data()
+    healthy = json.dumps(document, separators=(",", ":")).encode("ascii")
+    assert release._native_reply(healthy, key)["state"] == "HOLD"
+    altered = json.dumps({**document, field: value}, separators=(",", ":")).encode("ascii")
+    with pytest.raises(release.ReleaseError, match="NATIVE_REPLY_BINDING_REFUSED"):
+        release._native_reply(altered, key)
+    assert release._native_reply(healthy, key)["state"] == "HOLD"
+
+
+@pytest.mark.parametrize(
+    "field",
+    [
+        "format",
+        "request_id",
+        "operation",
+        "candidate",
+        "bundle_sha256",
+        "state",
+        "reason",
+        "observation",
+    ],
+)
+def test_native_release_reply_requires_every_field_and_no_extra_authority(field: str) -> None:
+    document, key = _native_response_data()
+    missing = dict(document)
+    del missing[field]
+    with pytest.raises(release.ReleaseError, match="NATIVE_REPLY_BINDING_REFUSED"):
+        release._native_reply(json.dumps(missing).encode("ascii"), key)
+    with pytest.raises(release.ReleaseError, match="NATIVE_REPLY_BINDING_REFUSED"):
+        release._native_reply(json.dumps({**document, "uid": 0}).encode("ascii"), key)
+    assert release._native_reply(json.dumps(document).encode("ascii"), key)["state"] == "HOLD"
+
+
+@pytest.mark.parametrize("shape", ["duplicate", "array", "null"])
+def test_native_release_reply_rejects_ambiguous_json_before_decoding_observation(
+    shape: str,
+) -> None:
+    document, key = _native_response_data()
+    healthy = json.dumps(document, separators=(",", ":")).encode("ascii")
+    assert release._native_reply(healthy, key)["state"] == "HOLD"
+    if shape == "duplicate":
+        altered = healthy.replace(b'"state":"HOLD"', b'"state":"HOLD","state":"PASS"', 1)
+    elif shape == "array":
+        altered = b"[]"
+    else:
+        altered = b"null"
+    with pytest.raises(release.ReleaseError):
+        release._native_reply(altered, key)
+    assert release._native_reply(healthy, key)["observation"] is None
+
+
+def test_native_ports_refuse_actual_unit_artifact_directory_as_a_native_release_root(
+    root: release.Directory,
+) -> None:
+    assert root.path != release.RELEASES
+    with pytest.raises(release.ReleaseError, match="NATIVE_ROOT_BINDING_REFUSED"):
+        release.NativeReleasePorts(root)
+
+
+class _NonNativeUnavailableFacts(UnitFacts):
+    def __init__(self, reason: str | None) -> None:
+        super().__init__()
+        self.reason = reason
+
+    def observe(self, bundle_sha256: str) -> object:
+        if self.reason is None:
+            return None
+        return release.NativeFactsUnavailable(bundle_sha256, self.reason)
+
+
+@pytest.mark.parametrize(
+    "reason", [None, "SCHEMA_EXPORTS_UNAVAILABLE", "ROOT_OBSERVATION_UNAVAILABLE"]
+)
+def test_generic_fact_port_keeps_original_none_and_foreign_native_token_refusal(
+    root: release.Directory, reason: str | None
+) -> None:
+    commands = UnitCommands()
+    receiver = release.Receiver(root, commands, _NonNativeUnavailableFacts(reason), UnitBroker())
+    before = root.names()
+    with pytest.raises(release.ReleaseError, match="FACT_TYPES_REFUSED"):
+        receiver._facts("c" * 64)
+    assert commands.calls == []
+    assert root.names() == before
+
+
+@pytest.mark.parametrize("reason", ["SCHEMA_EXPORTS_UNAVAILABLE", "ROOT_OBSERVATION_UNAVAILABLE"])
+def test_native_unavailable_token_is_only_bound_missing_information_without_platform_facts(
+    reason: str,
+) -> None:
+    token = release.NativeFactsUnavailable("c" * 64, reason)
+    assert token.bundle_sha256 == "c" * 64
+    assert token.reason == reason
+    assert not hasattr(token, "observer_uid")
+    assert not hasattr(token, "image")
+    assert not hasattr(token, "target")
+    assert not hasattr(token, "schemas")
+    assert not hasattr(token, "live_authorized")
+    assert not hasattr(token, "python_sha256")
+
+
+@pytest.mark.parametrize(
+    ("field", "value"),
+    [
+        ("bundle_sha256", "c" * 63),
+        ("bundle_sha256", "C" * 64),
+        ("bundle_sha256", ["c" * 64]),
+        ("bundle_sha256", True),
+        ("reason", "PASS"),
+        ("reason", "SCHEMA_EXPORTS_UNAVAILABLE\n"),
+        ("reason", None),
+        ("reason", ["SCHEMA_EXPORTS_UNAVAILABLE"]),
+        ("reason", True),
+    ],
+)
+def test_native_unavailable_token_refuses_hash_coercion_or_foreign_reason(
+    field: str, value: object
+) -> None:
+    healthy = release.NativeFactsUnavailable("c" * 64, "SCHEMA_EXPORTS_UNAVAILABLE")
+    with pytest.raises(release.ReleaseError):
+        replace(healthy, **{field: cast("str", value)})
+    assert healthy.bundle_sha256 == "c" * 64
+    assert healthy.reason == "SCHEMA_EXPORTS_UNAVAILABLE"
+
+
+def test_release_tool_pins_its_subject_constants() -> None:
+    assert Path("/data/releases") == release.RELEASES

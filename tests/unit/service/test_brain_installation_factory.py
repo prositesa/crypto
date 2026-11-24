@@ -11,12 +11,14 @@ from __future__ import annotations
 import asyncio
 import os
 from dataclasses import replace
-from typing import TYPE_CHECKING
+from hashlib import sha256
+from typing import TYPE_CHECKING, cast
 
 import pytest
 
 from tests.unit.brain.short_paths import tmp_path as tmp_path  # noqa: PLC0414 -- Explicit scoped pytest fixture re-export.
 from tests.unit.config.support import row
+from tests.unit.service import test_brain_installation as projection_data
 from tests.unit.service.test_app import settings_at
 from tests.unit.service.test_brain_account_context import files as files  # noqa: PLC0414 -- Complete actual-files DATA fixture closure.
 from tests.unit.service.test_brain_account_status import (
@@ -28,22 +30,30 @@ from trader.agent.brain.runtime import BrainRuntime, RuntimeRefusedError
 from trader.config.brain_keys import MODEL_KEYS
 from trader.config.settings import build_settings
 from trader.sys.service import brain
+from trader.sys.service import brain_installation as reader
 from trader.sys.service import brain_status_listener as listener_data
 from trader.sys.service import brain_status_rpc as rpc_data
 from trader.sys.service.brain_admin import BrainAdmin, SettingsFile
-from trader.sys.service.brain_installation import InstallationSnapshot, InstallationUnavailableError
+from trader.sys.service.brain_installation import InstallationUnavailableError
 from trader.sys.service.brain_packs import PackStore
 from trader_domain import brain_adminwire as aw
 from trader_domain.brain_catalog import UID_OF, ProviderId
-from trader_domain.brain_records import AdminVerb, BrainAdminRecord, DayAnchorRecord
+from trader_domain.brain_records import (
+    AdminVerb,
+    BrainAdminRecord,
+    DayAnchorRecord,
+    InstallationObservationRecordV1,
+)
 from trader_domain.brain_specs import SPECS, ProviderSpec
 from trader_domain.brain_wire import LinkFrame, RunnerHello
+from trader_domain.canonical_json import canonical_bytes
 from trader_domain.clock import ManualClock
 
 if TYPE_CHECKING:
     from collections.abc import Mapping
     from pathlib import Path
 
+    from trader.agent.brain.runtime import Session
     from trader.config.settings import Settings
     from trader_domain.clock import Clock
 
@@ -84,6 +94,67 @@ def _settings(tmp_path: Path, patch: pytest.MonkeyPatch) -> Settings:
     )
 
 
+def _reader_leaves(
+    directory: Path, patch: pytest.MonkeyPatch, *, boot_id: str, time_namespace: str
+) -> None:
+    """Only the native IO leaves of the original installation reader are DATA."""
+    directory.mkdir(exist_ok=True)
+    mount = directory / "mountinfo-DATA"
+    mount.write_text("1 2 0:3 / /run/trader-brain-installed ro - tmpfs none ro\n", encoding="utf-8")
+    patch.setattr(reader, "MOUNTINFO", mount)
+    patch.setattr(reader, "_boot_id", lambda: boot_id)
+    patch.setattr(reader, "_time_namespace", lambda: time_namespace)
+
+
+def projection_leaves(
+    clock: Clock,
+    patch: pytest.MonkeyPatch,
+    directory: Path,
+    *,
+    tree: str = _OBSERVED_TREE,
+    boot_id: str = projection_data._BOOT,
+    time_namespace: str = projection_data._TIME,
+) -> list[bytes]:
+    """PR196: brain.installed_snapshot stays the factory-census original. The original reader
+    runs (RO mount check, codec, freshness, double read); its projection leaf answers one
+    closed _P row published at each read on the owner's own Clock, the stable live-owner DATA
+    the replaced snapshot fake supplied. No protected-file, mount or CLI authority."""
+    reads: list[bytes] = []
+
+    def projection() -> bytes:
+        value = projection_data._projection()
+        now = clock.monotonic_ns()
+        rows = [
+            observation
+            for observation in cast("list[dict[str, object]]", value["observations"])
+            if observation["provider_id"] == _P.value
+        ]
+        for observation in rows:
+            observation.update(tree_pin_sha256=tree, tree_sha256=tree, measured_mono_ns=now)
+        value.update(
+            boot_id=boot_id, time_namespace=time_namespace, published_mono_ns=now, observations=rows
+        )
+        raw = canonical_bytes(value) + b"\n"
+        reads.append(raw)
+        return raw
+
+    _reader_leaves(directory, patch, boot_id=boot_id, time_namespace=time_namespace)
+    patch.setattr(reader, "_protected_projection", projection)
+    return reads
+
+
+def refusing_leaves(directory: Path, patch: pytest.MonkeyPatch, error: Exception) -> None:
+    """The original reader reaches its projection leaf, which raises the typed refusal."""
+
+    def refused() -> bytes:
+        raise error
+
+    _reader_leaves(
+        directory, patch, boot_id=projection_data._BOOT, time_namespace=projection_data._TIME
+    )
+    patch.setattr(reader, "_protected_projection", refused)
+
+
 def _hello(provider: ProviderId = _P, tree: str = _OBSERVED_TREE) -> RunnerHello:
     return RunnerHello(
         provider_id=provider,
@@ -103,6 +174,46 @@ def _status(service: brain.BrainService) -> aw.AdminStateV2:
     return result
 
 
+def _assert_factory_locks(service: brain.BrainService, settings: Settings, clock: Clock) -> None:
+    directory = settings.bootstrap.data_path() / "brain"
+    with pytest.raises(BlockingIOError):
+        PackStore(directory / "packs")
+    with pytest.raises(JournalBrokenError):
+        BrainJournal.open(directory / "journal", clock, state_digest=provider_state_digest)
+    with pytest.raises(BlockingIOError):
+        SettingsFile(directory, service.runtime.journal, settings)
+
+
+def _assert_retired_factory_observation(journal: BrainJournal, source: bytes) -> None:
+    entries = journal.replay()
+    assert tuple(type(entry.record) for entry in entries) == (
+        DayAnchorRecord,
+        InstallationObservationRecordV1,
+        InstallationObservationRecordV1,
+    )
+    anchor, accepted, retired = entries
+    assert accepted.record == InstallationObservationRecordV1(
+        at_utc_ns=_UTC,
+        provider_id=_P,
+        stage="ACCEPTED",
+        source_json=source.decode("utf-8"),
+        source_sha256=sha256(source).hexdigest(),
+        previous_accepted_record_hash=None,
+        accepted_record_hash=None,
+    )
+    assert retired.record == InstallationObservationRecordV1(
+        at_utc_ns=_UTC,
+        provider_id=_P,
+        stage="RETIRED",
+        source_json=None,
+        source_sha256=None,
+        previous_accepted_record_hash=None,
+        accepted_record_hash=accepted.record_hash,
+    )
+    assert accepted.prev_hash == anchor.record_hash
+    assert retired.prev_hash == accepted.record_hash
+
+
 @pytest.mark.usefixtures("account_context_files")
 def test_factory_uses_owned_clock_ceiling_and_only_observed_hello_with_real_owners(
     tmp_path: Path,
@@ -117,22 +228,16 @@ def test_factory_uses_owned_clock_ceiling_and_only_observed_hello_with_real_owne
         assert not (settings.bootstrap.data_path() / "brain").exists()
         return {_P: replace(SPECS[_P], tree_sha256=_OBSERVED_TREE)}
 
-    def observed_snapshot(owner_clock: Clock, *, max_age_ms: int) -> InstallationSnapshot:
-        # Stable unit DATA for the live owner, not a protected-file custody receipt.
-        assert (owner_clock, max_age_ms) == (clock, 300_000)
-        return InstallationSnapshot(
-            b"factory-live-snapshot-DATA-v1",
-            {_P: replace(SPECS[_P], tree_sha256=_OBSERVED_TREE)},
-        )
-
     monkeypatch.setattr(brain, "installed_specs", observed)
-    monkeypatch.setattr(brain, "installed_snapshot", observed_snapshot)
+    reads = projection_leaves(clock, monkeypatch, tmp_path / "installation-leaves")
     service = brain.production_brain(settings, clock, log)
     directory = settings.bootstrap.data_path() / "brain"
+    session: Session | None = None
     try:
         assert len(calls) == 1
         assert calls[0][0] is clock
         assert calls[0][1] == 300_000
+        assert reads  # The live owner sampled the original reader.
         assert type(service.runtime) is BrainRuntime
         assert type(service.runtime.journal) is BrainJournal
         assert service.runtime.clock is clock
@@ -150,14 +255,12 @@ def test_factory_uses_owned_clock_ceiling_and_only_observed_hello_with_real_owne
         with pytest.raises(RuntimeRefusedError, match="INSTALLATION_UNAVAILABLE"):
             service.runtime.attach(UID_OF[missing] + 30, _hello(missing), NoSendChannel())
         assert service.runtime.forecast_routes() == ()
-        with pytest.raises(BlockingIOError):
-            PackStore(directory / "packs")
-        with pytest.raises(JournalBrokenError):
-            BrainJournal.open(directory / "journal", clock, state_digest=provider_state_digest)
-        with pytest.raises(BlockingIOError):
-            SettingsFile(directory, service.runtime.journal, settings)
+        _assert_factory_locks(service, settings, clock)
         assert not log.events
     finally:
+        if session is not None:
+            service.runtime.detach(session)
+            assert service.runtime._sessions.get(_P) is not session
         asyncio.run(service.close())
     assert service.runtime.available is False
     with PackStore(directory / "packs") as packs:
@@ -165,7 +268,9 @@ def test_factory_uses_owned_clock_ceiling_and_only_observed_hello_with_real_owne
     with BrainJournal.open(
         directory / "journal", clock, state_digest=provider_state_digest
     ) as journal:
-        assert journal.replay() == ()
+        assert reads
+        assert len(set(reads)) == 1
+        _assert_retired_factory_observation(journal, reads[0])
         files = SettingsFile(directory, journal, settings)
         files.close()
 
@@ -195,7 +300,9 @@ def test_typed_projection_refusal_keeps_catalog_models_and_unverified_administra
         raise InstallationUnavailableError(code)
 
     monkeypatch.setattr(brain, "installed_specs", refused)
-    monkeypatch.setattr(brain, "installed_snapshot", refused)
+    refusing_leaves(
+        tmp_path / "installation-leaves", monkeypatch, InstallationUnavailableError(code)
+    )
     service = brain.production_brain(settings, clock, log)
     try:
         status = _status(service)
@@ -243,7 +350,11 @@ def test_unobserved_compiled_desired_trees_are_cleared_instead_of_becoming_insta
         raise InstallationUnavailableError("BRAIN_INSTALLATION_UNAVAILABLE")
 
     monkeypatch.setattr(brain, "installed_specs", absent)
-    monkeypatch.setattr(brain, "installed_snapshot", absent)
+    refusing_leaves(
+        tmp_path / "installation-leaves",
+        monkeypatch,
+        InstallationUnavailableError("BRAIN_INSTALLATION_UNAVAILABLE"),
+    )
     service = brain.production_brain(settings, ManualClock(_UTC), Log())
     try:
         assert _status(service).dispatch_capability == "UNVERIFIED"
@@ -272,7 +383,11 @@ def test_unavailable_projection_keeps_live_admin_model_edit_without_provider_rea
         raise InstallationUnavailableError("BRAIN_INSTALLATION_UNAVAILABLE")
 
     monkeypatch.setattr(brain, "installed_specs", absent)
-    monkeypatch.setattr(brain, "installed_snapshot", absent)
+    refusing_leaves(
+        tmp_path / "installation-leaves",
+        monkeypatch,
+        InstallationUnavailableError("BRAIN_INSTALLATION_UNAVAILABLE"),
+    )
 
     async def run() -> None:
         service = brain.production_brain(settings, ManualClock(_UTC), Log())
@@ -357,3 +472,7 @@ def test_native_owner_refusal_precedes_installation_reader_and_any_journal_creat
     with pytest.raises(RuntimeRefusedError, match="NATIVE_BRAINRUN_GROUP_REQUIRED"):
         brain.production_brain(settings, ManualClock(_UTC), Log())
     assert not (settings.bootstrap.data_path() / "brain").exists()
+
+
+def test_brain_installation_factory_pins_its_subject_constants() -> None:
+    assert ProviderId.CLAUDE_CLI.value == "claude_cli"

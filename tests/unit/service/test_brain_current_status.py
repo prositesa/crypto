@@ -52,9 +52,16 @@ from trader.sys.service.brain_status_listener import BrainStatusListener
 from trader.sys.service.brain_status_query import StatusCurrentQuery
 from trader.sys.service.server import BrainServer
 from trader_domain import brain_adminwire as aw
+from trader_domain.brain_catalog import UID_OF, ProviderId, VendorPlan
 from trader_domain.brain_ids import current_status_operation_id_of
-from trader_domain.brain_records import AdminVerb, AiCallRecord, AiDispatchRecord, BrainAdminRecord
-from trader_domain.brain_specs import CODEX_SPEC, SPECS, ProviderSpec, StatusParser
+from trader_domain.brain_records import (
+    AdminVerb,
+    AiCallRecord,
+    AiDispatchRecord,
+    BrainAdminRecord,
+    InstallationObservationRecordV1,
+)
+from trader_domain.brain_specs import AGY_SPEC, CODEX_SPEC, SPECS, ProviderSpec, StatusParser
 from trader_domain.brain_wire import (
     AccountOperationReportV1,
     AccountOperationRequestV1,
@@ -88,7 +95,15 @@ if TYPE_CHECKING:
 class InstallationData:
     """Retain original guarded-reader codec; only its native IO leaves are DATA."""
 
-    def __init__(self, path: Path, clock: ManualClock, patch: pytest.MonkeyPatch) -> None:
+    def __init__(
+        self,
+        path: Path,
+        clock: ManualClock,
+        patch: pytest.MonkeyPatch,
+        *,
+        spec_data: ProviderSpec | None = None,
+        initial_release_data: dict[str, object] | None = None,
+    ) -> None:
         self.path, self.clock = path, clock
         self.value = _projection()
         kernel = status_data._IdentityData().measure()
@@ -99,6 +114,22 @@ class InstallationData:
             if r["provider_id"] == P.value
         )
         row.update(tree_sha256=TREE, tree_pin_sha256=TREE)
+        if spec_data is not None:
+            assert spec_data == replace(AGY_SPEC, tree_sha256=TREE)
+            row.update(
+                provider_id=spec_data.provider.value,
+                runner_uid=UID_OF[spec_data.provider] + 30,
+                cli_uid=UID_OF[spec_data.provider],
+                cli_version=spec_data.version_pin,
+            )
+        if initial_release_data is not None:
+            assert type(initial_release_data) is dict
+            assert (
+                initial_release_data.keys()
+                == cast("dict[str, object]", self.value["release"]).keys()
+            )
+            self.value["release"] = dict(initial_release_data)
+            row.update(initial_release_data)
         self.value["observations"] = [row]
         self.refresh()
         mount = path.with_suffix(".mountinfo")
@@ -141,7 +172,7 @@ class StartupData:
 
     @property
     def path(self) -> Path:
-        return self.root / "status" / f"{P.value}.json"
+        return self.root / "status" / f"{self.session.provider_id.value}.json"
 
     async def check(self) -> AccountStatusCheckV2:
         self.owner.notify_startup(self.session)
@@ -156,7 +187,7 @@ class StartupData:
             "operation_version": 2,
             "operation_id": check.operation_id,
             "context_sha256": check.context_sha256,
-            "provider_id": P,
+            "provider_id": self.session.provider_id,
             "account_id": self.account,
             "installed": True,
             "cli_version": self.session.hello.cli_version,
@@ -171,7 +202,12 @@ class StartupData:
 
 
 def _enable_startup_provider(
-    admin: BrainAdmin, runtime: BrainRuntime, files: SettingsFile, *, activated: bool
+    admin: BrainAdmin,
+    runtime: BrainRuntime,
+    files: SettingsFile,
+    *,
+    activated: bool,
+    provider: ProviderId = P,
 ) -> None:
     enabled = admin.handle(
         aw.AdminWriteV2(
@@ -179,7 +215,7 @@ def _enable_startup_provider(
             request_id="startup-HUMAN-enable-DATA",
             verb=AdminVerb.PROVIDER_ENABLE,
             device_id="synthetic-human-device",
-            provider_id=P,
+            provider_id=provider,
             if_settings_sha256=files.current_digest,
             changes=(),
         )
@@ -192,8 +228,56 @@ def _enable_startup_provider(
         # controls measure joint absent prerequisites, not activation alone.
         assert type(enabled) is aw.AdminRefusedV2
         assert enabled.code == "TERMS_RECORD_REQUIRED"
-        assert P not in runtime.settings.enabled
-        assert AccountBook.of(runtime.journal).current(P, runtime.clock.now_utc_ns()) is None
+        assert provider not in runtime.settings.enabled
+        assert AccountBook.of(runtime.journal).current(provider, runtime.clock.now_utc_ns()) is None
+
+
+def _startup_account_data(
+    admin: BrainAdmin, files: SettingsFile, provider: ProviderId, *, activated: bool
+) -> str:
+    add = action(AdminVerb.ACCOUNT_ADD)
+    if provider is ProviderId.AGY_CLI:
+        # Original compiled unsupported profile, with genuine HUMAN prerequisites.
+        roles = admin.handle(
+            aw.AdminWriteV2(
+                v=2,
+                request_id="startup-AGY-role-DATA",
+                verb=AdminVerb.ROLES_SET,
+                device_id="synthetic-human-device",
+                provider_id=provider,
+                if_settings_sha256=files.current_digest,
+                changes=(
+                    aw.SettingChangeV2(
+                        key="provider.agy_cli.models.forecaster", value="gemini-3-pro"
+                    ),
+                ),
+            )
+        )
+        assert type(roles) is aw.AdminStateV2
+        assert roles.state == "APPLIED"
+        add = add.model_copy(update={"provider_id": provider, "plan": VendorPlan.GEMINI_AI_PRO})
+    account = applied(admin.handle(add)).account_id
+    assert account is not None
+    if activated:
+        activate = action(AdminVerb.ACCOUNT_ACTIVATE, account=account)
+        if provider is not P:
+            activate = activate.model_copy(update={"provider_id": provider})
+        applied(admin.handle(activate))
+    return account
+
+
+async def _native_history_data(
+    runtime: BrainRuntime,
+    server: BrainServer,
+    contexts: AccountContextPublisher,
+) -> brain._InstallationOwner:
+    native_owner = brain._bind_installation_owner(runtime, server, Log())
+    operations = operation_source.AccountOperationOwner(runtime, contexts)
+    runtime.bind_account_operation_retirement(operations)
+    operations.recover()
+    restored = await native_owner.refresh()
+    assert restored  # Native mechanics with ordinary UID/reader DATA, not role approval.
+    return native_owner
 
 
 @asynccontextmanager
@@ -205,19 +289,25 @@ async def startup_data(
     activated: bool = True,
     cleanup_debt: bool = False,
     spec_data: ProviderSpec | None = None,
+    initial_release_data: dict[str, object] | None = None,
 ) -> AsyncIterator[StartupData]:
     clock = ManualClock(old.AT_NS, NS_PER_S)
     journal_dir, settings_dir = tmp_path / "startup-journal", tmp_path / "startup-settings"
     journal_dir.mkdir(mode=0o700)
     settings_dir.mkdir(mode=0o700)
     base = _base(model_set=True)
+    spec = replace(CODEX_SPEC, tree_sha256=TREE) if spec_data is None else spec_data
+    provider = spec.provider
     policy, models = snapshot(base)
     with BrainJournal.open(journal_dir, clock, state_digest=provider_state_digest) as journal:
         runtime = BrainRuntime(
             journal,
             clock,
             policy,
-            {P: replace(CODEX_SPEC, tree_sha256=TREE) if spec_data is None else spec_data},
+            {
+                **{provider: replace(spec, tree_sha256=None) for provider, spec in SPECS.items()},
+                provider: spec,
+            },
             models,
             prompt_guard=looks_like_secret,
             charter_hash=None,
@@ -227,29 +317,35 @@ async def startup_data(
         runtime.bind_status_contexts(contexts)
         files = SettingsFile(settings_dir, journal, base)
         admin = BrainAdmin(base, runtime, files, contexts=contexts)
-        account = applied(admin.handle(action(AdminVerb.ACCOUNT_ADD))).account_id
-        assert account is not None
-        if activated:
-            applied(admin.handle(action(AdminVerb.ACCOUNT_ACTIVATE, account=account)))
-        _enable_startup_provider(admin, runtime, files, activated=activated)
+        account = _startup_account_data(admin, files, provider, activated=activated)
+        _enable_startup_provider(admin, runtime, files, activated=activated, provider=provider)
         invocation = CoreInvocationProducer(journal, clock, publisher=contexts)
         runtime.bind_invocations(invocation)
         listener = BrainStatusListener(runtime, contexts, timeout_ms=1000)
         producer = listener.producer
         server = BrainServer(runtime, path=tmp_path / "brain.sock", socket_gid=0)
-        owner = brain._bind_current_status(server, files, contexts, listener)
+        installation = InstallationData(
+            tmp_path / "startup-installation-DATA.json",
+            clock,
+            patch,
+            spec_data=spec_data,
+            initial_release_data=initial_release_data,
+        )
+        native_owner = await _native_history_data(runtime, server, contexts)
+        history = native_owner._history
+        assert history is not None
+        owner = brain._bind_current_status(server, files, contexts, listener, history)
         channel = Channel(journal)
         session = runtime.attach(
-            1133,
+            UID_OF[provider] + 30,
             RunnerHello(
-                provider_id=P,
-                cli_version=CODEX_SPEC.version_pin,
+                provider_id=provider,
+                cli_version=spec.version_pin,
                 tree_sha256=TREE,
                 start_nonce="0123456789abcdef0123456789abcdef",
             ),
             channel,
         )
-        installation = InstallationData(tmp_path / "startup-installation-DATA.json", clock, patch)
         await runtime.start()
         owner.start()
         try:
@@ -272,6 +368,9 @@ async def startup_data(
             )
         finally:
             owner.begin_close()
+            native_owner.begin_close()
+            # This rig never starts native owner tasks or a BrainServer listener;
+            # direct Runtime Channel DATA is not physical retirement/cohort proof.
             try:
                 if cleanup_debt:
                     with pytest.raises(
@@ -365,7 +464,7 @@ def test_changed_approved_release_refuses_completed_receipt_even_with_same_hello
             check = await value.check()
             value.runtime.account_current_status(value.session, value.report(check))
             value.installation.change_release()
-            with pytest.raises(RuntimeRefusedError, match="SIGNED_IN_CONTEXT_REQUIRED"):
+            with pytest.raises(RuntimeRefusedError, match=r"^INSTALLATION_UNAVAILABLE$"):
                 value.runtime._completed_status(value.session, value.account)
             assert value.channel.sent.empty()
             assert not value.path.exists()
@@ -1107,19 +1206,25 @@ def _factory_retained_permit(service: brain.BrainService, root: Path) -> bytes:
     assert enabled.state == "APPLIED"
     channel = Channel(service.runtime.journal)
     session = service.runtime.attach(1131, factory_data._hello(), channel)
-    seed = owner.producer.prepare_startup(session)
-    owner.producer.revalidate_seed(seed)
-    # Retain the real publication-before-admission crash window: no task, send,
-    # report, cleanup ACK or launch is fabricated. Normal runtime maps stay empty.
-    intent = owner.contexts.publish_current_status(
-        session, seed.operation, seed.installation_sha256
-    )
-    path = root / "status" / f"{factory_data._P.value}.json"
-    raw = path.read_bytes()
-    assert hashlib.sha256(raw).hexdigest() == intent.context_sha256
-    assert not service.runtime._current_status_pending
-    assert not service.runtime._current_status_exchanges
-    assert channel.sent.empty()
+    try:
+        seed = owner.producer.prepare_startup(session)
+        owner.producer.revalidate_seed(seed)
+        # Retain the real publication-before-admission crash window: no task, send,
+        # report, cleanup ACK or launch is fabricated. Normal runtime maps stay empty.
+        intent = owner.contexts.publish_current_status(
+            session, seed.operation, seed.installation_sha256
+        )
+        path = root / "status" / f"{factory_data._P.value}.json"
+        raw = path.read_bytes()
+        assert hashlib.sha256(raw).hexdigest() == intent.context_sha256
+        assert not service.runtime._current_status_pending
+        assert not service.runtime._current_status_exchanges
+        assert channel.sent.empty()
+    finally:
+        # Direct Channel DATA is never a native BrainServer registry connection.
+        service.runtime.detach(session)
+    assert path.read_bytes() == raw
+    assert not service.runtime._sessions
     return raw
 
 
@@ -1144,7 +1249,45 @@ def test_actual_factory_restart_recovers_retained_current_permit_without_restori
         try:
             # Actual factory invocation, not a direct recover_statuses unit call.
             assert not path.exists()
-            assert second.runtime.journal.replay() == entries
+            replayed = second.runtime.journal.replay()
+            assert replayed[: len(entries)] == entries
+            original_facts = tuple(
+                entry for entry in entries if type(entry.record) is InstallationObservationRecordV1
+            )
+            assert len(original_facts) == 1
+            original = original_facts[0]
+            assert type(original.record) is InstallationObservationRecordV1
+            assert original.record.stage == "ACCEPTED"
+            assert tuple(
+                entry
+                for entry in replayed
+                if type(entry.record) is not InstallationObservationRecordV1
+            ) == tuple(
+                entry
+                for entry in entries
+                if type(entry.record) is not InstallationObservationRecordV1
+            )
+            assert tuple(entry.record for entry in replayed) == (
+                *(entry.record for entry in entries),
+                InstallationObservationRecordV1(
+                    at_utc_ns=clock.now_utc_ns(),
+                    provider_id=factory_data._P,
+                    stage="RETIRED",
+                    source_json=None,
+                    source_sha256=None,
+                    previous_accepted_record_hash=None,
+                    accepted_record_hash=original.record_hash,
+                ),
+                InstallationObservationRecordV1(
+                    at_utc_ns=clock.now_utc_ns(),
+                    provider_id=factory_data._P,
+                    stage="ACCEPTED",
+                    source_json=original.record.source_json,
+                    source_sha256=original.record.source_sha256,
+                    previous_accepted_record_hash=original.record_hash,
+                    accepted_record_hash=None,
+                ),
+            )
             assert not second.runtime._status_completed
             assert not second.runtime._current_status_pending
             assert not second.runtime._current_status_exchanges
@@ -1586,20 +1729,27 @@ def _complete_genuine_no_start(
     return AccountOperationReportV1(account_operation_version=1, action="RESULT", result=result)
 
 
+def _account_business_factory_data(
+    tmp_path: Path, root: Path, patch: pytest.MonkeyPatch
+) -> tuple[brain.BrainService, ManualClock]:
+    settings = factory_data._settings(tmp_path, patch)
+    clock = ManualClock(old.AT_NS, NS_PER_S)
+    data = _factory_installation_data(tmp_path, clock, patch)
+    _operation_policy_for_factory(data, patch)
+    category = root / "operations"
+    category.mkdir(mode=0o755)
+    category.chmod(0o755)
+    return brain.production_brain(settings, clock, Log()), clock
+
+
 def test_genuine_account_business_holds_unpaid_startup_until_clean_terminal_runner_notification(
     tmp_path: Path,
     owned_status_files: Path,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     async def run() -> None:
-        settings = factory_data._settings(tmp_path, monkeypatch)
-        clock = ManualClock(old.AT_NS, NS_PER_S)
-        data = _factory_installation_data(tmp_path, clock, monkeypatch)
-        _operation_policy_for_factory(data, monkeypatch)
-        category = owned_status_files / "operations"
-        category.mkdir(mode=0o755)
-        category.chmod(0o755)
-        service = brain.production_brain(settings, clock, Log())
+        service, clock = _account_business_factory_data(tmp_path, owned_status_files, monkeypatch)
+        session = None
         try:
             current, spare = _factory_human_accounts(service)
             admin, status = service.admin, service._current_status_owner
@@ -1667,7 +1817,11 @@ def test_genuine_account_business_holds_unpaid_startup_until_clean_terminal_runn
             )
             assert not service.runtime._canaries
         finally:
-            await service.close()
+            try:
+                if session is not None:
+                    service.runtime.detach(session)
+            finally:
+                await service.close()
 
     asyncio.run(run())
 
@@ -1679,12 +1833,15 @@ def test_unknown_account_owner_proof_failure_is_never_converted_to_business_hold
 ) -> None:
     async def run() -> None:
         async with startup_data(tmp_path, owned_status_files, monkeypatch) as value:
-            operation = operation_source.AccountOperationOwner(value.runtime, value.contexts)
-            value.runtime.bind_account_operation_retirement(operation)
+            unrecovered = operation_source.AccountOperationOwner(value.runtime, value.contexts)
             with pytest.raises(AccountOperationHeldError):
-                operation.check_provider_idle(P)  # Actual unrecovered constructor state.
-            assert value.runtime.current_status_idle(value.session) is False
-            operation.recover()
+                unrecovered.check_provider_idle(P)  # Separate actual unbound constructor state.
+            operation = value.runtime._account_operation_retirement
+            assert type(operation) is operation_source.AccountOperationOwner
+            assert operation is not unrecovered
+            # Native baseline preparation already recovered the sole bound owner.
+            # Genuine pending-business idleFalse is measured by the adjacent lifecycle control.
+            assert value.runtime.current_status_idle(value.session) is True
             with monkeypatch.context() as changed:
                 changed.setattr(operation.budgets, "_clock", object())
                 with pytest.raises(RuntimeRefusedError) as raised:
@@ -1713,14 +1870,17 @@ def test_installed_human_active_but_unsupported_status_capability_never_reserves
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     async def run() -> None:
-        unsupported = replace(
-            CODEX_SPEC, tree_sha256=TREE, status_argv=None, status_parser=StatusParser.NONE
-        )
+        unsupported = replace(AGY_SPEC, tree_sha256=TREE)
+        assert unsupported.status_argv is None
+        assert unsupported.status_parser is StatusParser.NONE
         async with startup_data(
             tmp_path, owned_status_files, monkeypatch, spec_data=unsupported
         ) as value:
             before = value.journal.replay()
-            active = AccountBook.of(value.journal).current(P, value.clock.now_utc_ns())
+            assert value.session.provider_id is ProviderId.AGY_CLI
+            active = AccountBook.of(value.journal).current(
+                value.session.provider_id, value.clock.now_utc_ns()
+            )
             assert active is not None
             assert active.generation >= 1
             value.owner.notify_startup(value.session)
@@ -1744,9 +1904,8 @@ def test_unknown_original_account_report_observer_failure_propagates_without_wak
 ) -> None:
     async def run() -> None:
         async with startup_data(tmp_path, owned_status_files, monkeypatch) as value:
-            operation = operation_source.AccountOperationOwner(value.runtime, value.contexts)
-            operation.recover()
-            value.runtime.bind_account_operation_retirement(operation)
+            operation = value.runtime._account_operation_retirement
+            assert type(operation) is operation_source.AccountOperationOwner
             check = await value.check()  # Actual original pump reached its native wait.
             assert not value.runtime._wake.is_set()
             fields = result_data()

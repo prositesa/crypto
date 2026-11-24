@@ -28,6 +28,7 @@ from pydantic import (
 
 from trader_domain.brain_catalog import ProviderId, VendorPlan
 from trader_domain.brain_ids import MAX_INT64, AccountId, Sha256Hex, SignInSessionId
+from trader_domain.brain_portal_view import BrainPortalView, PortalRead
 from trader_domain.brain_records import AdminVerb, DeviceId, SwitchReason
 from trader_domain.brain_wire import PasteCode
 from trader_domain.canonical_json import CanonicalJsonError, canonical_bytes, loads_strict
@@ -319,10 +320,82 @@ class AdminActionStateV2(_Wire):
         return self
 
 
+class AdminPortalReadV2(_Wire):
+    """Private display selection DATA; the actual IPC listener authenticates the caller."""
+
+    v: Literal[2]
+    request_id: _RequestId
+    verb: Literal["brain.status"]
+    projection: Literal["private-portal/v1"]
+    query: PortalRead = Field(repr=False)
+
+
+class AdminPortalStateV2(_Wire):
+    """One original query echo and its coherent private display, never general SSE."""
+
+    v: Literal[2]
+    request_id: _RequestId
+    verb: Literal["brain.reply"]
+    projection: Literal["private-portal/v1"]
+    query: PortalRead = Field(repr=False)
+    view: BrainPortalView = Field(repr=False)
+
+    @model_validator(mode="after")
+    def exact_scope(self) -> Self:
+        query, view = self.query, self.view
+        ids = tuple(row.account_id for row in view.accounts)
+        if (
+            view.provider_id is not query.provider_id
+            or ids != tuple(sorted(ids))
+            or len(ids) > query.page_size
+            or (
+                query.expected_journal_tip is not None
+                and view.journal_tip != query.expected_journal_tip
+            )
+            or (
+                query.expected_settings_generation is not None
+                and view.settings.generation != query.expected_settings_generation
+            )
+            or (
+                query.account_id is not None
+                and (ids != (query.account_id,) or view.next_after_account_id is not None)
+            )
+            or (
+                query.after_account_id is not None
+                and any(row <= query.after_account_id for row in ids)
+            )
+            or (view.next_after_account_id is not None and len(ids) != query.page_size)
+            or (query.session_id is None and view.signin is not None)
+            or (
+                query.session_id is not None
+                and (
+                    view.signin is None
+                    or view.signin.session_id != query.session_id
+                    or view.signin.account_id != query.account_id
+                )
+            )
+        ):
+            raise ValueError("PRIVATE_PROJECTION_SCOPE_REFUSED")
+        return self
+
+
 AdminRequest = (
-    AdminRead | AdminWrite | AdminReadV2 | AdminWriteV2 | AdminActionV2 | AdminSignInCodeV2
+    AdminRead
+    | AdminWrite
+    | AdminReadV2
+    | AdminWriteV2
+    | AdminActionV2
+    | AdminSignInCodeV2
+    | AdminPortalReadV2
 )
-AdminReply = AdminState | AdminRefused | AdminStateV2 | AdminRefusedV2 | AdminActionStateV2
+AdminReply = (
+    AdminState
+    | AdminRefused
+    | AdminStateV2
+    | AdminRefusedV2
+    | AdminActionStateV2
+    | AdminPortalStateV2
+)
 _REQUEST: Final[TypeAdapter[AdminRequest]] = TypeAdapter(AdminRequest)
 _REPLY: Final[TypeAdapter[AdminReply]] = TypeAdapter(AdminReply)
 
@@ -346,6 +419,16 @@ def _pack(value: _Wire) -> bytes:
     return len(payload).to_bytes(FRAME_HEADER_BYTES, "big") + payload
 
 
+def _private_pack(value: _Wire) -> bytes:
+    # Only the new family contains JSON dates; legacy _pack remains byte-exact.
+    if type(value) not in (AdminPortalReadV2, AdminPortalStateV2):
+        return _pack(value)
+    payload = canonical_bytes(value.model_dump(mode="json", warnings="error"))
+    if not 0 < len(payload) <= MAX_FRAME_BYTES:
+        raise WireError("frame size refused")
+    return len(payload).to_bytes(FRAME_HEADER_BYTES, "big") + payload
+
+
 def _encode[T: _Wire](
     value: T, adapter: TypeAdapter[T], native_types: tuple[type[_Wire], ...]
 ) -> bytes:
@@ -353,7 +436,7 @@ def _encode[T: _Wire](
         if type(value) not in native_types:
             raise WireError("native message required")
         fresh = {name: getattr(value, name) for name in type(value).model_fields}
-        return _pack(adapter.validate_python(fresh, strict=True))
+        return _private_pack(adapter.validate_python(fresh, strict=True))
     except (CanonicalJsonError, ValidationError, ValueError, TypeError, AttributeError):
         raise WireError("invalid message") from None
 
@@ -367,7 +450,7 @@ def _decode[T: _Wire](frame: bytes, adapter: TypeAdapter[T]) -> T:
         if canonical_bytes(loads_strict(payload)) != payload:
             raise WireError("noncanonical frame")
         value = adapter.validate_json(payload, strict=True)
-        if _pack(value) != frame:
+        if _private_pack(value) != frame:
             raise WireError("noncanonical fields")
     except (CanonicalJsonError, ValidationError, ValueError, TypeError):
         raise WireError("invalid message") from None
@@ -378,7 +461,15 @@ def encode_request(value: AdminRequest) -> bytes:
     return _encode(
         value,
         _REQUEST,
-        (AdminRead, AdminWrite, AdminReadV2, AdminWriteV2, AdminActionV2, AdminSignInCodeV2),
+        (
+            AdminRead,
+            AdminWrite,
+            AdminReadV2,
+            AdminWriteV2,
+            AdminActionV2,
+            AdminSignInCodeV2,
+            AdminPortalReadV2,
+        ),
     )
 
 
@@ -390,7 +481,14 @@ def encode_reply(value: AdminReply) -> bytes:
     return _encode(
         value,
         _REPLY,
-        (AdminState, AdminRefused, AdminStateV2, AdminRefusedV2, AdminActionStateV2),
+        (
+            AdminState,
+            AdminRefused,
+            AdminStateV2,
+            AdminRefusedV2,
+            AdminActionStateV2,
+            AdminPortalStateV2,
+        ),
     )
 
 

@@ -75,6 +75,7 @@ SOURCE_FILES: Final = (
     "deploy/router/bootstrap.example.toml",
     "deploy/router/brain_spawn_helper.py",
     "deploy/router/brain_root_policy.py",
+    "deploy/router/brain_cli_install.py",
     "deploy/router/brain_release.py",
     "deploy/router/brain_account_homes.py",
     "deploy/router/brain_account_operations.py",
@@ -83,7 +84,11 @@ SOURCE_FILES: Final = (
     "deploy/router/brain_startup.py",
     "deploy/router/brain_startup_coordinator.py",
     "deploy/router/release_manifest.py",
+    "deploy/router/trader_release.py",
     "deploy/router/safebox_state.py",
+    "deploy/router/sbox_health.py",
+    "deploy/router/adv12_keyowner.py",
+    "deploy/router/adv12_pins.py",
 )
 BAKED_FILES: Final = {
     "/usr/local/sbin/trader-vps-entrypoint": "deploy/router/entrypoint.sh",
@@ -97,6 +102,7 @@ BAKED_FILES: Final = {
     "/etc/trader/bootstrap.toml": "deploy/router/bootstrap.example.toml",
     "/usr/local/lib/trader-vps/brain_spawn_helper.py": "deploy/router/brain_spawn_helper.py",
     "/usr/local/lib/trader-vps/brain_root_policy.py": "deploy/router/brain_root_policy.py",
+    "/usr/local/lib/trader-vps/brain_cli_install.py": "deploy/router/brain_cli_install.py",
     "/usr/local/lib/trader-vps/brain_release.py": "deploy/router/brain_release.py",
     "/usr/local/lib/trader-vps/brain_account_homes.py": "deploy/router/brain_account_homes.py",
     "/usr/local/lib/trader-vps/brain_account_operations.py": (
@@ -109,8 +115,23 @@ BAKED_FILES: Final = {
         "deploy/router/brain_startup_coordinator.py"
     ),
     "/usr/local/sbin/trader-brain": "deploy/router/wrappers.sh",
-    "/usr/local/sbin/trader-release": "deploy/router/supervisor_image.py",
+    "/usr/local/sbin/trader-safebox": "deploy/router/wrappers.sh",
+    "/usr/local/sbin/trader-release": "deploy/router/trader_release.py",
+    "/usr/local/lib/trader-vps/trader_release.py": "deploy/router/trader_release.py",
+    "/usr/local/lib/trader-vps/release_manifest.py": "deploy/router/release_manifest.py",
+    "/usr/local/lib/python3.14/site-packages/deploy/router/trader_release.py": (
+        "deploy/router/trader_release.py"
+    ),
+    "/usr/local/lib/python3.14/site-packages/deploy/router/release_manifest.py": (
+        "deploy/router/release_manifest.py"
+    ),
+    # The generated context manifest itself (Dockerfile COPY into /opt/trader); its digest is
+    # measured from the complete context and is never written back into that manifest.
+    "/opt/trader/context-manifest.json": "deploy/router/context-manifest.json",
     "/usr/local/lib/trader-vps/safebox_state.py": "deploy/router/safebox_state.py",
+    "/usr/local/bin/trader-sbox-health": "deploy/router/sbox_health.py",
+    "/usr/local/lib/trader-vps/adv12_keyowner.py": "deploy/router/adv12_keyowner.py",
+    "/usr/local/lib/trader-vps/adv12_pins.py": "deploy/router/adv12_pins.py",
 }
 RUN_LABEL: Final = "crypto.image-controls.run"
 OWNER_LABEL: Final = "crypto.image-controls.source"

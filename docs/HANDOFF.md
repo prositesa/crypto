@@ -1,5 +1,15 @@
 # HANDOFF: current work
 
+## Bounded helper lease: P6 Trade page capacity (2026-11-24)
+
+- Owner: Codex `/root/p6_canary_delivery`, session `01a20b61`, Windows development machine NSDAA; product measurements only official Linux x86 qualifier.
+- Branch/worktree: `codex/p6-trade-page-capacity-01a20b61`, `C:/Users/NSDAA/CRYPTO/.claude/worktrees/p6-page-capacity-01a20b61`; exact product baseline `c46a6450e619cc48512f174d34df0f4f75681e34`, DTOv2 SHA256 `0e7f7d056e0959d9f0e7c9ca38a58e29c72520fa00ddbbb18321e8112e2654f5`.
+- Exclusive new test path: `tests/unit/service/test_trade_wire_page_capacity.py`; coordination/evidence in this isolated HANDOFF and canonical `.cache/integration/p6-trade-page-capacity-01a20b61`. No existing active peer source path or held P5 source edit.
+- Mandate: measure actual FULL healthy64-row UM/CM TradeUniversePage frame against unchanged256KiB cap before proposing any bounded fitting-prefix adapter. Preserve same captured revision/as-of/rows and all old codec negatives. Root owns future Core server adapter, STATUS owns active health_wire.
+- Runtime: Root reserved one shared x86 Docker DIAG slot; no launch before clean frozen test source and dispatcher notice. No Windows product tests, native/provider/prod calls, phase/default acceptance or cap increase.
+- Coordination: initial normal sync returned `LOCK_HELD`; refusal preserved, no lock override. Existing Phase6 mandate/ownership/history remain in force below.
+
+
 ## Now — Root Codex01a20925 / win-naji (2026-11-24)
 
 - **P5-FULL-CLOSURE-SOLE-CODEX-20261123:** all FOUR workstreams owned: full Phase5, WaveB, SPEEDUP13, AUTOSTART. No Claude dependency. P5 carrier claude/p5-path-merge, exact source recorded per run; actual Linux path still RED, full acceptance/all18 exits OPEN. Furthest native proof remains8-pass start/order TX1/TX2/restart/recovery on6c383c937c; no phase closure inferred.

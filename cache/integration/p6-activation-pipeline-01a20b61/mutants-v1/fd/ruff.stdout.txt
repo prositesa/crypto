@@ -1,0 +1,38 @@
+unused-noqa: [*] Unused `noqa` directive (unused: `BLE001`)
+   --> deploy\router\sbox_release.py:136:41
+    |
+134 | …     try:
+135 | …         os.close(descriptor)
+136 | …     except BaseException as error:  # noqa: BLE001 -- Cancellation and independent native cleanup debt must not skip the other owne…
+    |                                       ^^^^^^^^^^^^^^
+137 | …         if primary is not None:
+138 | …             raise
+    |
+help: Remove unused `noqa` directive
+    |
+135 |             os.close(descriptor)
+    -         except BaseException as error:  # noqa: BLE001 -- Cancellation and independent native cleanup debt must not skip the other owned FDs.
+136 +         except BaseException as error:
+137 |             if primary is not None:
+    |
+
+superfluous-else-raise: [*] Unnecessary `elif` after `raise` statement
+   --> deploy\router\sbox_release.py:139:13
+    |
+137 |             if primary is not None:
+138 |                 raise
+139 |             elif failure is None:
+    |             ^^^^
+140 |                 failure = error
+141 |             else:
+    |
+help: Remove unnecessary `elif`
+    |
+138 |                 raise
+    -             elif failure is None:
+139 +             if failure is None:
+140 |                 failure = error
+    |
+
+Found 2 errors.
+[*] 2 fixable with the `--fix` option.

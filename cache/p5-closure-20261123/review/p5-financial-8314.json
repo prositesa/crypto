@@ -1,0 +1,76 @@
+{
+  "format": 1,
+  "reviewer": "Root independent helper p5_financial_review",
+  "head": "a540a4c58431b026561967f1bc2b042348bbdaab",
+  "base": "51e369e5f6da25544026febd063f760ae6e16540",
+  "status": "CLOSED0_SOURCE_REVIEW_ONLY",
+  "production_source_findings": [],
+  "findings": [],
+  "scope": [
+    "src/trader/sys/service/paper_execution.py",
+    "src/trader/sys/service/paper_financial_source.py",
+    "tests/unit/service/test_native_paper_market_refresh.py",
+    "tests/unit/service/test_native_paper_order_records.py",
+    "tests/unit/service/test_native_paper_primary_effect_receiver.py"
+  ],
+  "reviewed_contracts": [
+    "memory_store.py: EvaluationRequest/RecheckRequest184, DecisionReceipt313, _Root449, _recheck_key702, _request, _prior_receipt729, _supersession743, _decision_parts1687 and _decision_candidate",
+    "risk_reservations.py: ReservationSpec95/_validate_spec339 requires original.dispatched=False; ReservationItem154 phase/_retained622 derives EXPIRED conflict-free tombstone retained units 0; ledger uniqueness/constructors; reserve803, expire and revoke",
+    "risk_inputs.py: ReservationView1081 complete paying fields; InstrumentKey includes venue and symbol",
+    "paper_risk.py: _native_setting_outcome439 actual accepted/readback/audit; _setting_dispatch_outcome requires prior SENT and verified native setting origin before OUTCOME",
+    "paper_financial.py: _validate_inputs binds exact intent/context key sets; original MARKET publisher keeps contexts/intents and installs current ledger through existing FULL mechanism",
+    "paper_financial_source.py: existing _market_pending_current, _market_current, _run_market admission/venue lock/deadline/FULL/barrier/retirement and _prepare_market_commit",
+    "risk_intent.py: TradeIntent new-entry leg0 validation, IntentKey and trade_intent_id formula; tests/unit/risk/support.py make_intent and input_support.py make_reservation"
+  ],
+  "production_review_conclusions": [
+    "The new SETTINGS route admits only nonempty confirmed LEVERAGE/OUTCOME history with no PRIMARY orders; legacy FLAT and PRIMARY refusals remain intact and use the same retained original MARKET publisher.",
+    "The strict reservation-continuity fast path is unchanged. Only SETTINGS can consume the conservative one-change/one-addition fallback, with every other original item unchanged and all prior ids retained.",
+    "The fallback retains full scope/book/intent/instrument/trade/direction/quantity/entry/stop/asset/native-margin equality; distinct replacement id is enforced by map shape. An old unbound RESERVED item becomes an early EXPIRED tombstone before its original validity, with no events/conflicts; the new item is unbound RESERVED.",
+    "Existing captured Root receipt DATA ties old approval to one direct successor RecheckRequest by the original _recheck_key, prior final hash, identical original intent/content, new approval reservation id, complete current ledger including revision, and matching final-record/revocation time. No new query/replay/witness/signature or approval verification is added.",
+    "Natural expiry, absent/mismatched successor, multi-hop transitions between the cut and current ledger, unrelated ledger changes, changed paying fields and dispatched/consumed/conflicted histories remain refused by the combined conditions and existing validated producer contracts.",
+    "All original current-publication, exposure, pool, funding-at-read, actual owner/task/runtime/configuration/admission/lock/deadline and durable FULL/cleanup checks remain; the observer does not reserve/revoke, alter approval validity, or emit exchange writes. No own-code/DATA counterfeit fence or donor test is added."
+  ],
+  "evidence_reused_not_rerun": [
+    "Root-approved DESIGN-v3-one-committed-recheck.md SHA256 b6f9edd90b8eb760f4998e5f992da22eb0d015ab76a381944f831bb66c5200ba",
+    "Original cut observation SHA256 351a92359872b3aaefb838509c8dbad543660231c73c4832322ce35d5dc72267",
+    "Original8314 diagnostic archive2c1beb7a7a68593a0040c6bd77e6456d3eae6f946eda15ca52f90734558e0750 is RED, exact clean unchanged source, not qualifying. Fixture failure and later retained-entry governing-input refusal remain explicit."
+  ],
+  "runtime_or_phase_qualification": false,
+  "remaining": [
+    "Genuine original consumer still has the later retained-entry governing-input refusal; this source review does not close actual execution, native, recovery or whole-phase acceptance.",
+    "Integrate with the current Root carrier and preserve independent changes, then qualify the exact final source through the shared workflow. The separately proposed bounded observer and future RiskEngine changes are outside this review."
+  ],
+  "reviewer_test_runs": 0,
+  "product_edits": 0,
+  "sync_start": "LOCK_HELD; original lock preserved",
+  "production_source_head": "8314f819f6d345410ec5fb4486ff50b064c17451",
+  "resolved_findings": [
+    {
+      "id": "F1",
+      "priority": "P2",
+      "path": "tests/unit/service/test_native_paper_market_refresh.py",
+      "line": 893,
+      "title": "Construct a valid distinct intent only for the different-intent case",
+      "detail": "The eager variations dictionary constructs make_intent(leg=1) for every non-no-replacement case. ENTER_LONG opening a new trade requires leg 0 (risk_intent.py757-758), so the fixture fails before the financial predicate. The owner's first uncommitted correction changed entry_price, but entry_price is excluded from IntentKey/trade_intent_id; it cannot satisfy the distinct-id assertion. Use a valid identity-key difference while preserving the ENTER constructor contract, and evaluate it only for that case.",
+      "state": "CLOSED_ON_EXACT_COMMITTED_FIX",
+      "reviewed_fix": "Exact committed correction evaluates the different-intent variation lazily, uses strategy_version_id brk_vol@v1.3#9f3a1c22 (an actual IntentKey field), preserves the new-entry leg0 contract, and compares the derived id to original.original.intent_id on the actual ReservationSpec. All remaining constructor fields and pure financial cases stay unchanged. The previous invalid leg and uncommitted price-only attempt remain retained in this finding history.",
+      "reported_to_owner_and_coordinator": true,
+      "resolved_head": "a540a4c58431b026561967f1bc2b042348bbdaab",
+      "intermediate_working_file_sha256": "4f89133b5d9b8c2a04b70317839f51772eefee414b98aa616d1871ce2a92dee4",
+      "resolved_file_sha256": "4f89133b5d9b8c2a04b70317839f51772eefee414b98aa616d1871ce2a92dee4"
+    }
+  ],
+  "extension": {
+    "previous_review_sha256": "e59bd4ba00c36058fa1f813a2773f1d62808eb2161c47ff693dc65079ada6c45",
+    "changed_paths": [
+      "docs/HANDOFF.md",
+      "docs/spec/mistakes-ledger.md",
+      "tests/unit/service/test_native_paper_market_refresh.py"
+    ],
+    "all_production_bytes_unchanged": true,
+    "test_file_sha256": "4f89133b5d9b8c2a04b70317839f51772eefee414b98aa616d1871ce2a92dee4",
+    "immutable_git_objects_only": true,
+    "uncommitted_observer_not_reviewed": true
+  },
+  "sync_extension_start": "Pending normal attempt; preserve lock/refusals"
+}

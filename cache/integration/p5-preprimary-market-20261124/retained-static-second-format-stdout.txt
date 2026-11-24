@@ -1,0 +1,14 @@
+--- tests/unit/service/test_native_paper_market_refresh.py
++++ tests/unit/service/test_native_paper_market_refresh.py
+@@ -803,9 +803,7 @@
+         "limit_hash": (known.answer.verdict.limit_set_hash, limits.content_hash),
+         "policy_hash": (
+             known.answer.verdict.policy_hash,
+-            decision_policy_hash(
+-                then_policy, risk_engine._bound_scope(read.packet, read.snapshot)
+-            ),
++            decision_policy_hash(then_policy, risk_engine._bound_scope(read.packet, read.snapshot)),
+         ),
+         "gate_codes": (then_policy.gate_codes, policy.gate_codes),
+         "working": (then.pre_state.working, state.working),
+

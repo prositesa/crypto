@@ -1,0 +1,107 @@
+[
+  {
+    "old": "if self.root_control == \"core-trade\" and (self.leg != \"B\" or self.target != \"test\"):",
+    "new": "if self.root_control in {\"core-trade\", \"core-trade-portal\"} and (self.leg != \"B\" or self.target != \"test\"):",
+    "matches": 1
+  },
+  {
+    "old": "        \"core-trade\",\n",
+    "new": "        \"core-trade\",\n        \"core-trade-portal\",\n",
+    "matches": 7
+  },
+  {
+    "old": "\n        core_trade: bool = False,\n",
+    "new": "\n        core_trade: bool = False,\n        trade_portal: bool = False,\n",
+    "matches": 1
+  },
+  {
+    "old": "        if core_trade:\n            if scope.directory is None:",
+    "new": "        if trade_portal:\n            if scope.directory is None:\n                raise InfraError(\"Trade Portal scope retired\")\n            _trade_portal_control_module().prove_removed(scope.directory)\n        if core_trade:\n            if scope.directory is None:",
+    "matches": 1
+  },
+  {
+    "old": "            if cli or core_trade\n",
+    "new": "            if cli or core_trade or trade_portal\n",
+    "matches": 1
+  },
+  {
+    "old": "\n    core_trade: bool = False,\n",
+    "new": "\n    core_trade: bool = False,\n    trade_portal: bool = False,\n",
+    "matches": 1
+  },
+  {
+    "old": "    if core_trade:\n        try:\n            artifacts = _core_trade_control_module().fresh_artifacts(source, cache)",
+    "new": "    if trade_portal:\n        try:\n            artifacts = _trade_portal_control_module().fresh_artifacts(source, cache)\n        except (RuntimeError, ValueError, KeyError, TypeError) as error:\n            raise InfraError(\"closed native Trade Portal source or wheel payload refused\") from error\n    elif core_trade:\n        try:\n            artifacts = _core_trade_control_module().fresh_artifacts(source, cache)",
+    "matches": 1
+  },
+  {
+    "old": "        \"format\": \"linux-gate.core-trade-payload.v1\"\n",
+    "new": "        \"format\": \"linux-gate.core-trade-portal-payload.v1\"\n        if trade_portal\n        else \"linux-gate.core-trade-payload.v1\"\n",
+    "matches": 1
+  },
+  {
+    "old": "    return (\n        _role_prepare_courier(staging, pack, _root_role_cache(), core_trade=True)",
+    "new": "    return (\n        _role_prepare_courier(staging, pack, _root_role_cache(), trade_portal=True)\n        if job.root_control == \"core-trade-portal\"\n        else _role_prepare_courier(staging, pack, _root_role_cache(), core_trade=True)",
+    "matches": 1
+  },
+  {
+    "old": "    if case == \"core-trade\":\n",
+    "new": "    if case == \"core-trade-portal\":\n        report = cast(\"dict[str, Any]\", _trade_portal_control_module().run())\n        fence.retire(scope, trade_portal=True)\n        return report\n    if case == \"core-trade\":\n",
+    "matches": 1
+  },
+  {
+    "old": "        if job.root_control == \"core-trade\":\n",
+    "new": "        if job.root_control == \"core-trade-portal\":\n            pins[\"linux_trade_portal_control.py\"] = hashlib.sha256(\n                (ROOT / \"scripts/linux_trade_portal_control.py\").read_bytes()\n            ).hexdigest()\n        if job.root_control == \"core-trade\":\n",
+    "matches": 1
+  },
+  {
+    "old": "    findings = (\n        _core_trade_control_module().findings(",
+    "new": "    findings = (\n        _trade_portal_control_module().findings(\n            result or {},\n            counts[\"role_inputs\"],\n            {name: hashlib.sha256((ROOT / \"scripts\" / name).read_bytes()).hexdigest()\n             for name in (\"linux_gate.py\", \"linux_si9_root_control.py\", \"linux_trade_portal_control.py\")},\n        )\n        if job.root_control == \"core-trade-portal\"\n        else _core_trade_control_module().findings(",
+    "matches": 1
+  },
+  {
+    "old": "                \"NATIVE_CORE_TRADE_COMPONENT_ONLY\"\n",
+    "new": "                \"NATIVE_TRADE_PORTAL_CONTROL_ONLY\"\n                if job.root_control == \"core-trade-portal\"\n                else \"NATIVE_CORE_TRADE_COMPONENT_ONLY\"\n",
+    "matches": 1
+  },
+  {
+    "old": "def _core_trade_control_module() -> Any:",
+    "new": "def _trade_portal_control_module() -> Any:  # noqa: ANN401 -- Protected fixed workflow helper.\n    \"\"\"One finite three-role test case; no caller module/path/command API.\"\"\"\n    path = ROOT / \"scripts/linux_trade_portal_control.py\"\n    name = \"_closed_trade_portal_control\"\n    spec = importlib.util.spec_from_file_location(name, path)\n    if spec is None or spec.loader is None:\n        raise InfraError(\"native Trade Portal helper unavailable\")\n    module = importlib.util.module_from_spec(spec)\n    sys.modules[name] = module\n    spec.loader.exec_module(module)\n    return module\n\n\ndef _core_trade_control_module() -> Any:",
+    "matches": 1
+  },
+  {
+    "old": "    ignored: bytes\n\n\n",
+    "new": "    ignored: bytes\n    omit_bootstrap: bool = False\n\n\n",
+    "matches": 1
+  },
+  {
+    "old": "def _public_source_metadata(*, all_public: bool = False) -> _PublicSource:",
+    "new": "def _public_source_metadata(*, all_public: bool = False, omit_bootstrap: bool = False) -> _PublicSource:",
+    "matches": 1
+  },
+  {
+    "old": "    public = _public_metadata_filter(rows, ignored, denied_oids=_PUBLIC_DENIED_OIDS)\n    if not public or (all_public and public != rows):",
+    "new": "    excluded = frozenset(oid for name, _mode, oid in rows\n                         if omit_bootstrap and fnmatch.fnmatchcase(name.rsplit(\"/\", 1)[-1].lower(), \"bootstrap*.toml\"))\n    public = _public_metadata_filter(rows, ignored, denied_oids=_PUBLIC_DENIED_OIDS | excluded)\n    admissible = tuple(row for row in rows if row[2] not in excluded)\n    if not public or (all_public and public != admissible):",
+    "matches": 1
+  },
+  {
+    "old": "return _PublicSource(head, tree, rows, public, index, ignored)",
+    "new": "return _PublicSource(head, tree, rows, public, index, ignored, omit_bootstrap)",
+    "matches": 1
+  },
+  {
+    "old": "_public_source_metadata() != sealed",
+    "new": "_public_source_metadata(omit_bootstrap=sealed.omit_bootstrap) != sealed",
+    "matches": 5
+  },
+  {
+    "old": "    sealed = _public_source_metadata(all_public=all_public)\n",
+    "new": "    sealed = _public_source_metadata(all_public=all_public, omit_bootstrap=job.root_control == \"core-trade-portal\")\n",
+    "matches": 1
+  },
+  {
+    "old": "_public_source_metadata(all_public=not release)",
+    "new": "_public_source_metadata(all_public=not release, omit_bootstrap=job.root_control == \"core-trade-portal\")",
+    "matches": 2
+  }
+]

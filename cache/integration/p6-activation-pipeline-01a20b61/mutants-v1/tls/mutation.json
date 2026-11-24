@@ -1,0 +1,19 @@
+{
+  "kind": "tls",
+  "base": "3a1850653ae8427754d727727fb45229eefcfbbb",
+  "claim_head": "e3eaee296388b751309d3f3f411151c6acb432dc",
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-mut-act-tls-01a20b61",
+  "branch": "codex/mut-p6-act-tls-01a20b61-never-merge",
+  "subject": "deploy/router/sbox_tls_control.py",
+  "original_sha256": "b97b3c954a763d554b3c53a9b090f8152e5fcc3d3e3eed9a51b03626f88b2bd6",
+  "mutant_sha256": "f46585aebd356a1844d472e848eefcd7734609370299ccbcdfdda6a5c8b9e1c7",
+  "changed_files": [
+    "deploy/router/sbox_tls_control.py"
+  ],
+  "selectors": [
+    "tests/unit/deploy/test_sbox_tls_control.py::test_data_tls_peer_authentication_cannot_spend_the_descriptor_send_budget"
+  ],
+  "never_merge": true,
+  "runtime": "UNRUN",
+  "grade": "GENUINE_SAFETY_MUTANT_X86_ONLY"
+}

@@ -1,0 +1,108 @@
+{
+  "format": "p6.native-graph-direct-controls.cache.v1",
+  "recorded_utc": "2026-11-24T12:50:01.119892+00:00",
+  "scope": "CACHE only; no tracked source/test writes, no commits, no product imports/tests/runtime/native/SSH",
+  "runtime_status": "UNRUN",
+  "native_status": "UNRUN",
+  "phase_accepted": false,
+  "direct_test_sha256": "ee66ba1b425dd16b0ae5af9cc42b5ecffb97b89d131d170d94ab19a8a22cbe3b",
+  "input_pins_before": {
+    "direct_test": "ee66ba1b425dd16b0ae5af9cc42b5ecffb97b89d131d170d94ab19a8a22cbe3b",
+    "owner_fixture": "51bd0fc1e0dc7838e43b9b164aaf09ffe9331f6a5ab4c7800f956c27e1c87eae",
+    "wire": "e1e637118a993e153da90ea40ecf55b79ee7a96c4936026cc1564f395d7d94a7",
+    "dto": "0e7f7d056e0959d9f0e7c9ca38a58e29c72520fa00ddbbb18321e8112e2654f5",
+    "functional_wait": "504cf0f16d05a226ad214ed830d2ee1439030100145ed4c1ceb69f074e9dc418"
+  },
+  "input_pins_after": {
+    "direct_test": "ee66ba1b425dd16b0ae5af9cc42b5ecffb97b89d131d170d94ab19a8a22cbe3b",
+    "owner_fixture": "51bd0fc1e0dc7838e43b9b164aaf09ffe9331f6a5ab4c7800f956c27e1c87eae",
+    "wire": "e1e637118a993e153da90ea40ecf55b79ee7a96c4936026cc1564f395d7d94a7",
+    "dto": "0e7f7d056e0959d9f0e7c9ca38a58e29c72520fa00ddbbb18321e8112e2654f5",
+    "functional_wait": "504cf0f16d05a226ad214ed830d2ee1439030100145ed4c1ceb69f074e9dc418"
+  },
+  "input_stable": true,
+  "ruff": {
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+      "check",
+      "--stdin-filename",
+      "tests/unit/service/test_trade_portal_native_controls.py",
+      "--output-format",
+      "concise",
+      "-"
+    ],
+    "exit": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  },
+  "mypy": {
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/mypy.exe",
+      "--strict",
+      "--follow-imports=silent",
+      "--explicit-package-bases",
+      "--cache-dir",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-trade-portal-native-01a20b61\\v1\\helper-tests\\mypy-cache",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-trade-portal-native-01a20b61\\v1\\source\\tests\\unit\\service\\test_trade_portal_native_controls.py"
+    ],
+    "MYPYPATH": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-trade-portal-native-01a20b61\\v1\\source;C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-phase-join-01a20b61;C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-phase-join-01a20b61\\src",
+    "exit": 0,
+    "stdout": "Success: no issues found in 1 source file\r\n",
+    "stderr": ""
+  },
+  "test_function_count": 10,
+  "static_parameter_cases": 23,
+  "selectors": [
+    {
+      "selector": "tests/unit/service/test_trade_portal_native_controls.py::test_coalesced_native_control_frames_remain_separate_and_refusal_does_not_write",
+      "static_parameter_cases": 1
+    },
+    {
+      "selector": "tests/unit/service/test_trade_portal_native_controls.py::test_unbounded_control_length_is_refused_before_body_or_eof",
+      "static_parameter_cases": 2
+    },
+    {
+      "selector": "tests/unit/service/test_trade_portal_native_controls.py::test_control_eof_reports_actual_partial_header_or_body",
+      "static_parameter_cases": 2
+    },
+    {
+      "selector": "tests/unit/service/test_trade_portal_native_controls.py::test_actual_control_peer_cannot_donate_duplicate_or_nonfinite_document",
+      "static_parameter_cases": 5
+    },
+    {
+      "selector": "tests/unit/service/test_trade_portal_native_controls.py::test_cancelled_partial_read_is_joined_before_exact_owned_socket_is_closed",
+      "static_parameter_cases": 1
+    },
+    {
+      "selector": "tests/unit/service/test_trade_portal_native_controls.py::test_fragmented_sse_and_two_real_ticker_records_preserve_counted_loss",
+      "static_parameter_cases": 1
+    },
+    {
+      "selector": "tests/unit/service/test_trade_portal_native_controls.py::test_incomplete_sse_record_cannot_be_reported_as_clean_eof",
+      "static_parameter_cases": 4
+    },
+    {
+      "selector": "tests/unit/service/test_trade_portal_native_controls.py::test_duplicate_or_missing_sse_wire_sequence_is_not_hidden_by_two_present_symbols",
+      "static_parameter_cases": 2
+    },
+    {
+      "selector": "tests/unit/service/test_trade_portal_native_controls.py::test_decreasing_actual_loss_counters_refuse_even_with_contiguous_wire_sequences",
+      "static_parameter_cases": 1
+    },
+    {
+      "selector": "tests/unit/service/test_trade_portal_native_controls.py::test_compact_ticker_counters_require_native_nonnegative_integer_fields",
+      "static_parameter_cases": 4
+    }
+  ],
+  "method": "Socketpairs own actual stream FDs; peer supplies raw framed bytes; SSE Response AsyncByteStream reads actual socket bytes in seven-byte fragments. Typed MarketUpdate/Ticker DTO constructors supply positive compact envelopes; one external envelope field is changed for each negative.",
+  "first_static_attempts": {
+    "ruff": "3 initial issues: broad raises2 and function line length; corrected, no rule relaxation",
+    "mypy": "initial constructor aggregate_global((),20) corrected after reading actual four-argument signature. Owner optional-receipt mismatch separately notified. Original tool outputs remain in session; no reconstructed raw file claim."
+  },
+  "causal_obligations": [
+    "Run new23 controls only through official clean locked Linux DIAG after tracked adoption. No Windows execution.",
+    "An EOF-refusal removal mutant must make incomplete-SSE4 negative controls fail while complete fragmented positive survives.",
+    "A sequence gap-acceptance mutant must be caught by second_sequence=3; no owner-code/DATA donor tests.",
+    "Linux results still needed; this record is static development evidence only."
+  ]
+}

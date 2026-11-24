@@ -1,0 +1,7 @@
+from pathlib import Path
+import hashlib,json,subprocess
+canon=Path('C:/Users/NSDAA/CRYPTO');root=Path('C:/Users/NSDAA/.codex/worktrees/d4ff/CRYPTO/.cache/p5-preprimary-market-20261124');out=canon/'.cache/integration/p5-preprimary-market-20261124';path='tests/unit/service/test_native_paper_market_refresh.py';data=(root/path).read_bytes();rows=[]
+for mode,extra in [('format',['--check','--diff']),('check',['--output-format','concise'])]:
+    argv=[str(canon/'.venv/Scripts/ruff.exe'),mode,*extra,'--no-cache','--stdin-filename',path,'-'];r=subprocess.run(argv,cwd=root,input=data,capture_output=True);(out/f'retained-static-third-{mode}-stdout.txt').write_bytes(r.stdout);(out/f'retained-static-third-{mode}-stderr.txt').write_bytes(r.stderr);rows.append({'command':argv,'path':path,'sha256':hashlib.sha256(data).hexdigest(),'exit':r.returncode});print(mode,r.returncode,r.stdout.decode('utf-8'),r.stderr.decode('utf-8'))
+argv=[str(canon/'.venv/Scripts/python.exe'),'-I','-X','utf8','-m','mypy','--strict','--cache-dir',str(canon/'.cache/integration/pregate-cache/p5-retained-three-term-third'),path];r=subprocess.run(argv,cwd=root,capture_output=True);(out/'retained-mypy-third-stdout.txt').write_bytes(r.stdout);(out/'retained-mypy-third-stderr.txt').write_bytes(r.stderr);rows.append({'command':argv,'exit':r.returncode});(out/'retained-static-third.json').write_text(json.dumps(rows,indent=2)+'\n',encoding='utf-8');print(r.stdout.decode('utf-8'),r.stderr.decode('utf-8'));raise SystemExit(any(row['exit'] for row in rows))
+

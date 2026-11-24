@@ -1,0 +1,23 @@
+{
+  "kind": "fd",
+  "base": "3a1850653ae8427754d727727fb45229eefcfbbb",
+  "claim_head": "ea5816c2fc3e2d23882a0c173f96ebb6121664de",
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-mut-act-fd-01a20b61",
+  "branch": "codex/mut-p6-act-fd-01a20b61-never-merge",
+  "subject": "deploy/router/sbox_release.py",
+  "original_sha256": "32ade35405494e774052adb244e78be40c08db176b180250b0aaa9dfc4735c78",
+  "mutant_sha256": "880d97a97596cb1c0d3eaeda06b2c0fa0d7bae379911609c5a59eb135fa3ca4d",
+  "changed_files": [
+    "deploy/router/sbox_release.py"
+  ],
+  "selectors": [
+    "tests/unit/deploy/test_sbox_release.py::test_data_eligibility_metadata_cleanup_preserves_primary_and_all_real_fds",
+    "tests/unit/deploy/test_sbox_release.py::test_data_export_cleanup_preserves_primary_and_attempts_all_real_fds",
+    "tests/unit/deploy/test_sbox_release.py::test_data_connected_peer_never_sends_after_absolute_deadline_or_cancel[connect-plain-normal]"
+  ],
+  "never_merge": true,
+  "runtime": "UNRUN",
+  "grade": "GENUINE_SAFETY_MUTANT_X86_ONLY",
+  "style_correction": "Remove now-unused BLE001 and unnecessary elif after intentional raise; originalstaticrefusal/logs retained.",
+  "mutant_head": "e242ffb0b1aa2bb136a37dfa4d4a9747e98ab532"
+}

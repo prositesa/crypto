@@ -1,0 +1,83 @@
+{
+  "format": "p7.risk-config.static-graph.v1",
+  "base": "d72a8f297b1639d0d4831e1684824c49d9ff7349",
+  "at_utc": "2026-11-24T12:26:22.035507+00:00",
+  "analysis": "AST only over immutable tracked source; all imports incl TYPE_CHECKING; no imports/test/linter execution",
+  "before_forbidden_risk_edges": [
+    {
+      "path": "src/trader/risk/paper_config.py",
+      "line": 100,
+      "source": "trader.risk",
+      "target": "trader.config",
+      "import": "from trader.config.settings import Settings"
+    },
+    {
+      "path": "src/trader/risk/paper_prepared.py",
+      "line": 23,
+      "source": "trader.risk",
+      "target": "trader.config",
+      "import": "from trader.config.keys import PHASE_5_JOURNAL_KEYS"
+    },
+    {
+      "path": "src/trader/risk/paper_prepared.py",
+      "line": 50,
+      "source": "trader.risk",
+      "target": "trader.config",
+      "import": "from trader.config.registry import Key"
+    }
+  ],
+  "after_forbidden_risk_edges": [],
+  "before_config_composition_edges": [
+    {
+      "path": "src/trader/config/native_runtime.py",
+      "line": 17,
+      "source": "trader.config",
+      "target": "trader.risk",
+      "import": "from trader.risk.durable_repository import DurableRiskRepository"
+    },
+    {
+      "path": "src/trader/config/native_runtime.py",
+      "line": 18,
+      "source": "trader.config",
+      "target": "trader.store",
+      "import": "from trader.store.repos.configuration import (\n    ConfigurationUnavailableError,\n    NativeConfigurationRepository,\n)"
+    },
+    {
+      "path": "src/trader/config/native_runtime.py",
+      "line": 22,
+      "source": "trader.config",
+      "target": "trader.store",
+      "import": "from trader.store.runtime import ExecutionStoreRuntime"
+    },
+    {
+      "path": "src/trader/config/native_runtime.py",
+      "line": 27,
+      "source": "trader.config",
+      "target": "trader.risk",
+      "import": "from trader.risk.memory_store import _Root"
+    }
+  ],
+  "after_config_composition_edges": [],
+  "before_core_package_SCC": [
+    [
+      "trader.config",
+      "trader.risk",
+      "trader.store"
+    ]
+  ],
+  "after_core_package_SCC": [],
+  "expected_risk_config_coupling_removed": true,
+  "qualification": false,
+  "candidate_source_sha256": {
+    "tests/unit/service/test_runtime_config.py": "7dde976f27d4eb5a8e7b348e5b83efe1eaecc1ff4354cda848ab9c38a3a7dcfd",
+    "src/trader/admin/native_configuration.py": "a2f4f59cbe689b71bbfc604b26bd7213581b4f8584927540ccd5b03c17bca276",
+    "src/trader/risk/paper_config.py": "18fcc400e7b78331ca9d2112d9e81082c2dc5643893d665c815b614e365e29a5",
+    "src/trader/risk/paper_prepared.py": "28b897edd4fa7e2c922786ddd105139c894e20c3e657a1bf807d4fc66b7ca41f",
+    "src/trader/sys/service/execution_bootstrap.py": "a2dfab4633cdc6f171419e11a763731ac0e0f5a5299a19caefe3d510257c49cc",
+    "src/trader/sys/service/paper_runtime.py": "c06465be90094ee6c22136c485fc59d72befcd8b6cd5be1368c720e8d50104cd",
+    "src/trader/sys/service/runtime_config.py": "8716ae57010d004de263a15ffbfb9f0e1d2bcec8437b14e37ca463eca2f623c1",
+    "src/trader/admin/ctl/market_source.py": "29dd08d8529293a5317da882c2cba365e2ed852fdd6e734fa2e56f62fa4b7c72"
+  },
+  "rebind": "Final annotation-only readonly port change has no addedCore import; finalcandidateCore imports rescanned below, before/afterpackageSCC result reused.",
+  "final_risk_cross_core_edges": []
+}

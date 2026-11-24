@@ -1,0 +1,20 @@
+{
+  "kind": "census",
+  "base": "3a1850653ae8427754d727727fb45229eefcfbbb",
+  "claim_head": "4317485fee0fa3ad2235d91cee4ad9628632eb9c",
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-mut-act-census-01a20b61",
+  "branch": "codex/mut-p6-act-census-01a20b61-never-merge",
+  "subject": "deploy/router/sbox_release.py",
+  "original_sha256": "32ade35405494e774052adb244e78be40c08db176b180250b0aaa9dfc4735c78",
+  "mutant_sha256": "0cee6d68e09816937651fbd280f3af6e604aadb94142647612708ccf455528ed",
+  "changed_files": [
+    "deploy/router/sbox_release.py"
+  ],
+  "selectors": [
+    "tests/unit/deploy/test_sbox_release.py::test_data_remaining_group_session_or_unknown_proc_view_cannot_be_ignored",
+    "tests/unit/deploy/test_sbox_release.py::test_data_prior_leader_absence_needs_an_empty_complete_group_and_session_view"
+  ],
+  "never_merge": true,
+  "runtime": "UNRUN",
+  "grade": "GENUINE_SAFETY_MUTANT_X86_ONLY"
+}

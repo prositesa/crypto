@@ -1,0 +1,1230 @@
+{
+  "format": "p7.risk-config.importer-serialization-audit.v1",
+  "at_utc": "2026-11-24T12:33:20.800731+00:00",
+  "base": "d72a8f297b1639d0d4831e1684824c49d9ff7349",
+  "scan": "Immutable tracked text contents, AST/name/dynamicloader/export literal search; protectedbootstrap*.toml names skipped before extractingbytes",
+  "protected_names_skipped": 2,
+  "all_active_name_hits": [
+    {
+      "path": "src/trader/admin/ctl/market_source.py",
+      "line": 145,
+      "text": "    from trader.config.native_runtime import NativeConfigurationOwner",
+      "matches": [
+        "trader.config.native_runtime",
+        "native_runtime",
+        "NativeConfigurationOwner"
+      ]
+    },
+    {
+      "path": "src/trader/admin/ctl/market_source.py",
+      "line": 283,
+      "text": "        self._configuration_owner: NativeConfigurationOwner | None = None",
+      "matches": [
+        "NativeConfigurationOwner"
+      ]
+    },
+    {
+      "path": "src/trader/admin/ctl/market_source.py",
+      "line": 295,
+      "text": "    def bind_configuration(self, owner: \"NativeConfigurationOwner\") -> None:",
+      "matches": [
+        "NativeConfigurationOwner"
+      ]
+    },
+    {
+      "path": "src/trader/admin/ctl/market_source.py",
+      "line": 296,
+      "text": "        from trader.config.native_runtime import NativeConfigurationOwner  # noqa: PLC0415 -- Avoid configured source import cycle.",
+      "matches": [
+        "trader.config.native_runtime",
+        "native_runtime",
+        "NativeConfigurationOwner"
+      ]
+    },
+    {
+      "path": "src/trader/admin/ctl/market_source.py",
+      "line": 299,
+      "text": "            type(owner) is not NativeConfigurationOwner",
+      "matches": [
+        "NativeConfigurationOwner"
+      ]
+    },
+    {
+      "path": "src/trader/admin/ctl/market_source.py",
+      "line": 308,
+      "text": "    def configuration_owner(self) -> \"NativeConfigurationOwner | None\":",
+      "matches": [
+        "NativeConfigurationOwner"
+      ]
+    },
+    {
+      "path": "src/trader/admin/ctl/market_source.py",
+      "line": 1306,
+      "text": "    live: \"NativeConfigurationOwner | None\",",
+      "matches": [
+        "NativeConfigurationOwner"
+      ]
+    },
+    {
+      "path": "src/trader/admin/ctl/market_source.py",
+      "line": 1308,
+      "text": "    from trader.config.native_runtime import NativeConfigurationOwner  # noqa: PLC0415 -- Actual optional LIVE owner, never a virtual registration.",
+      "matches": [
+        "trader.config.native_runtime",
+        "native_runtime",
+        "NativeConfigurationOwner"
+      ]
+    },
+    {
+      "path": "src/trader/admin/ctl/market_source.py",
+      "line": 1310,
+      "text": "    if type(live) is not NativeConfigurationOwner:",
+      "matches": [
+        "NativeConfigurationOwner"
+      ]
+    },
+    {
+      "path": "src/trader/admin/ctl/market_source.py",
+      "line": 1366,
+      "text": "    live: \"NativeConfigurationOwner | None\" = None,",
+      "matches": [
+        "NativeConfigurationOwner"
+      ]
+    },
+    {
+      "path": "src/trader/admin/ctl/market_source.py",
+      "line": 1390,
+      "text": "        \"NativeConfigurationOwner | None\",",
+      "matches": [
+        "NativeConfigurationOwner"
+      ]
+    },
+    {
+      "path": "src/trader/config/native_runtime.py",
+      "line": 30,
+      "text": "class ConfigurationHistoryAbsentError(ConfigurationUnavailableError):",
+      "matches": [
+        "ConfigurationHistoryAbsentError"
+      ]
+    },
+    {
+      "path": "src/trader/config/native_runtime.py",
+      "line": 34,
+      "text": "class NativeConfigurationOwner:",
+      "matches": [
+        "NativeConfigurationOwner"
+      ]
+    },
+    {
+      "path": "src/trader/config/native_runtime.py",
+      "line": 58,
+      "text": "            raise ConfigurationHistoryAbsentError(\"CONFIGURATION_ORIGINAL_HISTORY_ABSENT\")",
+      "matches": [
+        "ConfigurationHistoryAbsentError"
+      ]
+    },
+    {
+      "path": "src/trader/risk/native_paper.py",
+      "line": 2799,
+      "text": "        _RuntimeMetadata,",
+      "matches": [
+        "_RuntimeMetadata"
+      ]
+    },
+    {
+      "path": "src/trader/risk/native_paper.py",
+      "line": 2802,
+      "text": "    return _RuntimeMetadata, _runtime_capture, _runtime_storage, _RuntimeMetadata.check",
+      "matches": [
+        "_RuntimeMetadata"
+      ]
+    },
+    {
+      "path": "src/trader/risk/paper_prepared.py",
+      "line": 63,
+      "text": "class _RuntimeMetadata:",
+      "matches": [
+        "_RuntimeMetadata"
+      ]
+    },
+    {
+      "path": "src/trader/risk/paper_prepared.py",
+      "line": 71,
+      "text": "def _runtime_metadata() -> _RuntimeMetadata:",
+      "matches": [
+        "_RuntimeMetadata"
+      ]
+    },
+    {
+      "path": "src/trader/risk/paper_prepared.py",
+      "line": 73,
+      "text": "    return _RuntimeMetadata(key)",
+      "matches": [
+        "_RuntimeMetadata"
+      ]
+    },
+    {
+      "path": "src/trader/risk/paper_prepared.py",
+      "line": 76,
+      "text": "def _declare_native_paper_preparation_runtime() -> _RuntimeMetadata:",
+      "matches": [
+        "_RuntimeMetadata",
+        "_declare_native_paper_preparation_runtime"
+      ]
+    },
+    {
+      "path": "src/trader/risk/paper_prepared.py",
+      "line": 81,
+      "text": "def _runtime_storage(metadata: _RuntimeMetadata, runtime: object) -> dict[str, Any]:",
+      "matches": [
+        "_RuntimeMetadata"
+      ]
+    },
+    {
+      "path": "src/trader/risk/paper_prepared.py",
+      "line": 104,
+      "text": "    metadata: _RuntimeMetadata",
+      "matches": [
+        "_RuntimeMetadata"
+      ]
+    },
+    {
+      "path": "src/trader/risk/paper_prepared.py",
+      "line": 227,
+      "text": "    metadata: _RuntimeMetadata,",
+      "matches": [
+        "_RuntimeMetadata"
+      ]
+    },
+    {
+      "path": "src/trader/risk/paper_prepared.py",
+      "line": 261,
+      "text": "    _RuntimeMetadata,",
+      "matches": [
+        "_RuntimeMetadata"
+      ]
+    },
+    {
+      "path": "src/trader/sys/service/execution_bootstrap.py",
+      "line": 50,
+      "text": "from trader.config.native_runtime import ConfigurationHistoryAbsentError",
+      "matches": [
+        "trader.config.native_runtime",
+        "native_runtime",
+        "ConfigurationHistoryAbsentError"
+      ]
+    },
+    {
+      "path": "src/trader/sys/service/execution_bootstrap.py",
+      "line": 762,
+      "text": "        except ConfigurationHistoryAbsentError:",
+      "matches": [
+        "ConfigurationHistoryAbsentError"
+      ]
+    },
+    {
+      "path": "src/trader/sys/service/paper_financial_source.py",
+      "line": 199,
+      "text": "    from trader.risk.paper_prepared import _RuntimeMetadata",
+      "matches": [
+        "_RuntimeMetadata"
+      ]
+    },
+    {
+      "path": "src/trader/sys/service/paper_financial_source.py",
+      "line": 484,
+      "text": "    metadata: _RuntimeMetadata",
+      "matches": [
+        "_RuntimeMetadata"
+      ]
+    },
+    {
+      "path": "src/trader/sys/service/runtime_config.py",
+      "line": 7,
+      "text": "from trader.config.native_runtime import NativeConfigurationOwner",
+      "matches": [
+        "trader.config.native_runtime",
+        "native_runtime",
+        "NativeConfigurationOwner"
+      ]
+    },
+    {
+      "path": "src/trader/sys/service/runtime_config.py",
+      "line": 28,
+      "text": "        self.native = NativeConfigurationOwner(settings, store, financial.repository)",
+      "matches": [
+        "NativeConfigurationOwner"
+      ]
+    },
+    {
+      "path": "src/trader_safebox/vault/import_legacy.py",
+      "line": 147,
+      "text": "def _native_runtime() -> None:",
+      "matches": [
+        "native_runtime"
+      ]
+    },
+    {
+      "path": "src/trader_safebox/vault/import_legacy.py",
+      "line": 177,
+      "text": "    _native_runtime()",
+      "matches": [
+        "native_runtime"
+      ]
+    },
+    {
+      "path": "tests/unit/config/test_native_history_architecture.py",
+      "line": 11,
+      "text": "    return (PACKAGE / \"native_runtime.py\").read_text(encoding=\"utf-8\")",
+      "matches": [
+        "native_runtime"
+      ]
+    },
+    {
+      "path": "tests/unit/config/test_static_rules.py",
+      "line": 118,
+      "text": "        if isinstance(node, ast.ClassDef) and node.name == \"NativeConfigurationOwner\"",
+      "matches": [
+        "NativeConfigurationOwner"
+      ]
+    },
+    {
+      "path": "tests/unit/config/test_static_rules.py",
+      "line": 181,
+      "text": "    native_history = path.name == \"native_runtime.py\"",
+      "matches": [
+        "native_runtime"
+      ]
+    },
+    {
+      "path": "tests/unit/service/test_runtime_config.py",
+      "line": 14,
+      "text": "from trader.config.native_runtime import ConfigurationHistoryAbsentError",
+      "matches": [
+        "trader.config.native_runtime",
+        "native_runtime",
+        "ConfigurationHistoryAbsentError"
+      ]
+    },
+    {
+      "path": "tests/unit/service/test_runtime_config.py",
+      "line": 29,
+      "text": "            ConfigurationHistoryAbsentError, match=\"CONFIGURATION_ORIGINAL_HISTORY_ABSENT\"",
+      "matches": [
+        "ConfigurationHistoryAbsentError"
+      ]
+    },
+    {
+      "path": "tests/unit/vault/test_file_vault_io.py",
+      "line": 1404,
+      "text": "def _source_preparation_metadata(path: Path) -> tuple[int, ...]:",
+      "matches": [
+        "_preparation_metadata"
+      ]
+    },
+    {
+      "path": "tests/unit/vault/test_file_vault_io.py",
+      "line": 1465,
+      "text": "        _source_preparation_metadata(primary),",
+      "matches": [
+        "_preparation_metadata"
+      ]
+    },
+    {
+      "path": "tests/unit/vault/test_file_vault_io.py",
+      "line": 1478,
+      "text": "    assert _source_preparation_metadata(primary) == before",
+      "matches": [
+        "_preparation_metadata"
+      ]
+    },
+    {
+      "path": "tests/unit/vault/test_file_vault_io.py",
+      "line": 1488,
+      "text": "    metadata = _source_preparation_metadata(primary)",
+      "matches": [
+        "_preparation_metadata"
+      ]
+    },
+    {
+      "path": "tests/unit/vault/test_file_vault_io.py",
+      "line": 1496,
+      "text": "    assert _source_preparation_metadata(primary) == metadata",
+      "matches": [
+        "_preparation_metadata"
+      ]
+    },
+    {
+      "path": "tests/unit/vault/test_file_vault_io.py",
+      "line": 1558,
+      "text": "        _source_preparation_metadata(primary),",
+      "matches": [
+        "_preparation_metadata"
+      ]
+    },
+    {
+      "path": "tests/unit/vault/test_file_vault_io.py",
+      "line": 1564,
+      "text": "    assert _source_preparation_metadata(primary) == before",
+      "matches": [
+        "_preparation_metadata"
+      ]
+    },
+    {
+      "path": "tests/unit/vault/test_file_vault_io.py",
+      "line": 1572,
+      "text": "    before, image = _source_preparation_metadata(primary), primary.read_bytes()",
+      "matches": [
+        "_preparation_metadata"
+      ]
+    },
+    {
+      "path": "tests/unit/vault/test_file_vault_io.py",
+      "line": 1577,
+      "text": "        assert _source_preparation_metadata(primary) == before",
+      "matches": [
+        "_preparation_metadata"
+      ]
+    },
+    {
+      "path": "tests/unit/vault/test_file_vault_io.py",
+      "line": 1631,
+      "text": "    before = _source_preparation_metadata(primary)",
+      "matches": [
+        "_preparation_metadata"
+      ]
+    },
+    {
+      "path": "tests/unit/vault/test_file_vault_io.py",
+      "line": 1637,
+      "text": "        assert _source_preparation_metadata(primary) == before",
+      "matches": [
+        "_preparation_metadata"
+      ]
+    }
+  ],
+  "historical_doc_hits": [
+    {
+      "path": "docs/ARCHITECTURE.md",
+      "line": 228,
+      "text": "`config/native_runtime.py` is the separately retained E17 startup history owner,",
+      "matches": [
+        "config/native_runtime.py",
+        "native_runtime"
+      ]
+    },
+    {
+      "path": "docs/handoff-archive/HANDOFF-history-20261118.md",
+      "line": 515,
+      "text": "ANSWER 2026-11-10 13:49 UTC TO ROOT: P6c4 actualnative6PASSa8c82cf9/local6PASSdeeb/all2512RAWheld/removedTRUE. CurrentBUILD actualdriverfinished9d92eeda2cc27e9b8a71f4134b575132e5557640fb9b5f7058418ee1ba6ccd9c/168741376bytes/reviewed606layerheld, buildouterTERMINAL0/all2512RAWbeforeafterexact/builderrecorde78fb4ca/sourcec4. RootNOWcorrectedS1DATA-onlycensus successor onACTUALnewrecord/tar/context/readers/source, allfunctions/classesASTexactexceptoutputtag+wholetextinverse, noimagecodeimport/emulation/transport; originalS1readers+hostilereturncodeguardretained. ActualcorrectedS1 TERMINAL23PASS0FAIL0UNMEASURED/CENSUS_GREEN56e6faf9/all2512RAWheld/bff4producer; recorde78/newtar9d92/168741376/33contextfiles/31layers/606reviewedlayer/4lockedwheels+bootstrap167of167 bound, noimagecodeexecution. RootRELEASES UIDdisjoint P6finiteimageDATA rebind SAMEPR166authorWproject-status-remaining-dd262f exactc4: existing3control/testfiles only actualnewtarhash/bytes/R8/tableDATA/nativeoraclepins, noalgorithms/assertwaiver/functionmove/productchange. Preserveold52a/KIT; claimbranchBEFOREedit. Cachecurrentnewtables/KITsuccessor PREPARATIONonlyfromexistinggovernedrenderers afteractualsourceproof, noRootoperatorACK/transport/useract. Rootowns qualification/review/native/finalrelease. QUALITYmeasured TEST-onlysuccessor389bf2df265560e2e5320d663b875c0965ea8951/tree36c5c909 CLEAN/PUSHED/bc9f9790, actualfailedliteral repaired peroriginal_store._begin_quality_pass\u2192_source_begin\u2192QUALITY_CLOSEDinvalidatesNone; oldendedpointer ishostile, notgenuinewinner. NewstrictassertspreclosedNone/blocked,currentabortedended/pendingzero/active0/0copies/noRootpublish/financeheld, freshactualpassrestoresnewquality/PUBLISHED/1copy/healthyended. Fourproductbytes517 exact, other21cases/allhelpers/imports/globalsASTexact; configuredSTATIC1GREENbc19f253/sourceproof86c28351. Old21P1F raw54093966retained, no21rerun/no productrelaxation. Current389DEFAULTPG TERMINAL0/a3188a6c/207actualToolpaths/CLEAN/public2563RAW+2564Gitmetadataexact/b16f70c0/protectedphysicalUNREAD_UNQUALIFIED. RootactualnewtestdiffREADclosed0: genuinepriorinvalidation+hostileoldendedpointer/refusal/noCopy/freshactualrestore; original4product+other21casesheld/SAMEproductreview52e56 reused. Actualchangedfailed1localA TERMINAL1PASS0deselected/CLEAN/public2563RAW+all2564metadataheld/c7c40df4/4.9s, old21PASS heldotherliteral/4productexact notfresh22. ActualFIRSTnativewhole22 TERMINAL22PASS0other0deselected/45.1s/aarch64Py3.14.8/CLEAN/completeTRUE/removedTRUE/a217d7a0; Sourcepublic2563RAW+all2564metadataheld, courier2563/skipped0/soleprotectedNAMErefused1/physicalUNQUALIFIED. RootRELEASES ONEoriginalactual_positive_rtt_market_full_fills_once_and_retains_original_oms_debt onCHANGEDqualitysource389 OWNrun-quality-389-paper1-arm labelDIAG-PAPER-QUALITY389-ARM-A/official845diagnostic/native.3/originalselectors+policies+clock/frame/dataheld; no old14/19/firstPRIMARYdispatch. Actualfrontier/cause/targetresult next, no performance/acceptedorder/fullphasecreditfromcopycontrols. NoSI9protectedwindow. Original21P1F preserved; no local21repeat/no scopepromotion. Afteractualnative22qualification RootrunsONEchangedoriginalPAPERtarget (notold14/19/firstPRIMARY), actualfinancial/default/phaseclaimsHOLD, changedoriginalPAPERtargetafteractualcontrols. SAMEintegratedproductreview52e56 retained/newtestRootreview, no extraSourcebatch. E11S9 SAMEclaimfiniteextraEOF-onlysrc/trader/risk/paper_prepared.py lease accepted afterRootsource-read: fixedzeroarg realdefiningcompletion intoalreadyloadedownednative_paper fornewSTATE _runtime_capture/_runtime_storage/_RuntimeMetadata.check+actualfixedmetadatahelperdependencies; strictoriginalwholeprefixRAWheld, beforegetter/callback Code/globals/closure/descriptor checks, early/foreign/duplicaterefusal+restore/no genericresolver/authorityregistry. Originalinitial/SYSTEM held; actualeffects/completedflatpositive/defaultService stillHOLD. Full5/6OPEN/noClaudepoll/useract.",
+      "matches": [
+        "_RuntimeMetadata"
+      ]
+    },
+    {
+      "path": "docs/handoff-archive/HANDOFF-history-20261118.md",
+      "line": 695,
+      "text": "ANSWER 2026-11-09 20:44 UTC TO CLAUDE/ROOT/UID/E11/RECON: ACTUAL DIAG-EXEC-TIMING-F6C-CONFIG-X86-A WHOLE3457PASS11FAIL/CLEAN203.53s, allNEW16 includedPASS/no skip/deselect. OriginalRAW/RESULT archivedROOT_ACTUAL_WHOLE_CONFIG_RESULT, no wholeGREEN. Ten metadata failures: Rootnew2 timing decision/type rows +glossary individual-key-as-namespace rows, existing5PAPER missing independenttype entries. NOWfixedglobals/prose ONLY, alloriginaltestfunctions/assertions +allproductbytes exact9e32; Ruff/format/mypy2GREEN. Separate native_runtime.py config-layer forbiddenimports remainsRED under UID authoritative scopeaudit; no blankettestexception/move/waiver. Next exactfailed10+new2defaultcases+affectedtypeproperty actualLinux, do not replay3457unchanged. Current9e32 officialDEFAULTPG separatelyrunning/staticonly, nativefailedPRIMARY/default/currentMARKET17/service/phaseOPEN.",
+      "matches": [
+        "native_runtime"
+      ]
+    },
+    {
+      "path": "docs/spec/mistakes-ledger.md",
+      "line": 785,
+      "text": "The actual f6c whole configuration run later returned3457PASS/11FAIL/CLEAN, with all16 new timing-loader controls included among passes. Root had omitted the two new keys from independent default/type tables and documented individual keys as namespace rows; the existing five PAPER model keys were also absent from the independent type table. The metadata correction keeps every original assertion and adds explicit plan-derived entries, placing key prose under the existing exec namespace. Ten failures require only those metadata repairs; a separate original config/native_runtime import-boundary failure remains RED under independent scope review. No architecture exception or whole-GREEN upgrade is applied. Prevention includes these independent fixture tables before expensive configuration runs.",
+      "matches": [
+        "native_runtime"
+      ]
+    },
+    {
+      "path": "docs/spec/mistakes-ledger.md",
+      "line": 789,
+      "text": "Author/responsible repair: UID / uid_peer_causal_repair. Actual f6c whole config returned3457PASS/11FAIL/CLEAN; one failure was test_no_banned_import[native_runtime.py]. The unchanged native history owner had been explicitly placed below Sys by the original Nov7 lease to remove an actual sibling cycle, while the old Step1b package-wide test still treated every module as a pure loader. Root independently reviewed UID_ARCH ed0026 and original lease d8f81d59 before authorizing this finite positive contract, not an exemption or move. Product code, original unavailable-current-generation refusal and Store SQL boundary remain unchanged. The repair requires exact eleven import statements/names/context, five retained flagged imports, TYPE-only _Root and sole original constructor loop refusal. Independent hostile network/SQL/process/credential/Sys/admin/TYPE/late/risk/alias/scheduling/changed-guard fixtures must refuse. Preparation Ruff style failures are retained in the source packet; changed-scope Linux results were UNRUN at that historical source checkpoint. Prevention: architecture tests must express the actual separately owned role without weakening the pure-loader rules or treating history DATA as current permission.",
+      "matches": [
+        "native_runtime"
+      ]
+    }
+  ],
+  "scope_policy_lines": [
+    {
+      "path": "pyproject.toml",
+      "line": 356,
+      "text": "id = \"AR-D-01-L0\""
+    },
+    {
+      "path": "pyproject.toml",
+      "line": 357,
+      "text": "name = \"AR-D-01: trader_domain (L0) imports no other project package\""
+    },
+    {
+      "path": "pyproject.toml",
+      "line": 361,
+      "text": "broken_contract_guidance = \"AR-D-01: layers import downwards only and trader_domain is the lowest layer (L0).\""
+    },
+    {
+      "path": "pyproject.toml",
+      "line": 379,
+      "text": "# --- inside the process core: AR-D-01, AR-R-01, AR-D-07 (SW-1), SECURITY section 4 ---"
+    },
+    {
+      "path": "pyproject.toml",
+      "line": 393,
+      "text": "source_modules = [\"trader.config\", \"trader.bus\", \"trader.sys\", \"trader.marketdata\", \"trader.intel\", \"trader.risk\", \"trader.execution\", \"trader.recon\", \"trader.adapters\", \"trader.agent\", \"trader.tools\", \"trader.learn\", \"trader.admin\", \"trader.plans\", \"trader.obs\"]"
+    },
+    {
+      "path": "pyproject.toml",
+      "line": 402,
+      "text": "source_modules = [\"trader.config\", \"trader.store\", \"trader.bus\", \"trader.sys\", \"trader.marketdata\", \"trader.intel\", \"trader.risk\", \"trader.execution\", \"trader.recon\", \"trader.adapters\", \"trader.agent\", \"trader.tools\", \"trader.learn\", \"trader.plans\", \"trader.obs\"]"
+    },
+    {
+      "path": "pyproject.toml",
+      "line": 405,
+      "text": "broken_contract_guidance = \"GLOSSARY 2.2 / SECURITY 4 and the Linux/router amendment: native vault custody belongs in trader.admin. This contract retains the legacy win32cred/win32crypt prohibition outside admin; it grants no permission to use a Windows backend. Linux cryptography boundaries are reviewed separately under L6/L7.\""
+    },
+    {
+      "path": "pyproject.toml",
+      "line": 408,
+      "text": "id = \"AR-D-01-ACYC\""
+    },
+    {
+      "path": "pyproject.toml",
+      "line": 409,
+      "text": "name = \"AR-D-01: core sub-packages form no import cycle\""
+    },
+    {
+      "path": "pyproject.toml",
+      "line": 414,
+      "text": "broken_contract_guidance = \"AR-D-01: layers import downwards only, so no two sibling packages of trader (or of trader.adapters) may import each other, directly or indirectly. The documents do not yet map packages to layers (see NOT_YET_ENFORCED, tests/architecture/rules/contracts.py).\""
+    },
+    {
+      "path": "pyproject.toml",
+      "line": 442,
+      "text": "forbidden_modules = [\"trader.adapters\", \"trader.admin\", \"trader.config\", \"trader.store\", \"trader.bus\", \"trader.sys\", \"trader.intel\", \"trader.risk\", \"trader.execution\", \"trader.recon\", \"trader.agent\", \"trader.tools\", \"trader.learn\", \"trader.plans\", \"trader.obs\"]"
+    },
+    {
+      "path": "pyproject.toml",
+      "line": 447,
+      "text": "broken_contract_guidance = \"AR-L-01 / MI: trader.marketdata depends on the L0 ports of trader_domain (stream seam, market ports, order book, quality model) and on no other package of the process core (adapters, admin, config, store, bus, sys, intel, the engines, agent, tools, learn). The composition root (trader.admin.ctl) builds the Binance codec, REST client and WebSocket transport and hands them in; the settings are passed in as values, never read from the registry here.\""
+    },
+    {
+      "path": "pyproject.toml",
+      "line": 476,
+      "text": "# --- the risk engine: ARCHITECTURE.md AR-P-04, AR-R-01, AR-D-01 (added in Phase 4, task R0) ---"
+    },
+    {
+      "path": "pyproject.toml",
+      "line": 479,
+      "text": "id = \"AR-P-04-RISK\""
+    },
+    {
+      "path": "pyproject.toml",
+      "line": 480,
+      "text": "name = \"AR-P-04: the risk engine imports no other core package and no satellite\""
+    },
+    {
+      "path": "pyproject.toml",
+      "line": 483,
+      "text": "forbidden_modules = [\"trader.config\", \"trader.store\", \"trader.bus\", \"trader.sys\", \"trader.marketdata\", \"trader.intel\", \"trader.execution\", \"trader.recon\", \"trader.adapters\", \"trader.agent\", \"trader.tools\", \"trader.learn\", \"trader.admin\", \"trader_harness\", \"trader_shim\", \"trader_ctl\", \"trader_dash\", \"trader_lab\", \"trader.plans\", \"trader.obs\"]"
+    },
+    {
+      "path": "pyproject.toml",
+      "line": 487,
+      "text": "broken_contract_guidance = \"AR-P-04 (Phase 4 plan section 2): trader.risk is a thin application layer over the pure L0 risk modules of trader_domain (risk_*.py), which trader_lab and PaperBroker import too (AR-R-01). Of the project it imports trader_domain only, never another package of the process core (config, store, bus, sys, marketdata, intel, execution, recon, adapters, agent, tools, learn, admin) or a satellite. The composition root (trader.admin.ctl now, the core service later) reads the settings, the market data and the account and hands them in as L0 values and ports.\""
+    },
+    {
+      "path": "pyproject.toml",
+      "line": 569,
+      "text": "# (trader.admin.vault) are not sources of AR-SB-03 yet: Phase 5 and LX L6 move them into the safe"
+    },
+    {
+      "path": "pyproject.toml",
+      "line": 595,
+      "text": "source_modules = [\"trader_domain\", \"trader_harness\", \"trader_shim\", \"trader_ctl\", \"trader_dash\", \"trader_lab\", \"trader.config\", \"trader.store\", \"trader.bus\", \"trader.sys\", \"trader.marketdata\", \"trader.intel\", \"trader.risk\", \"trader.execution\", \"trader.recon\", \"trader.agent\", \"trader.tools\", \"trader.learn\", \"trader.adapters.binance\", \"trader.adapters.bybit\", \"trader.adapters.okx\", \"trader.adapters.kraken\", \"trader.adapters.paper\", \"trader.adapters.sim\", \"trader.admin.ctl\", \"trader.obs\", \"trader.plans\", \"trader.admin.audit\", \"trader.admin.api\"]"
+    },
+    {
+      "path": "pyproject.toml",
+      "line": 597,
+      "text": "# Direct imports only: trader.admin.ctl reaches the legacy vault, which imports cryptography until"
+    },
+    {
+      "path": "pyproject.toml",
+      "line": 601,
+      "text": "broken_contract_guidance = \"AR-SB-03 (si-design 4.9 TW3; P5 AMENDMENT 5 E0): outside trader_safebox no module imports cryptography (signing or AEAD primitives) or smtplib; only the safe box signs, seals and sends mail. The legacy holders trader.adapters.base.transport and trader.admin.vault are not sources until Phase 5 and LX L6 move them.\""
+    },
+    {
+      "path": "pyproject.toml",
+      "line": 606,
+      "text": "source_modules = [\"trader.config\", \"trader.store\", \"trader.bus\", \"trader.sys\", \"trader.marketdata\", \"trader.intel\", \"trader.risk\", \"trader.execution\", \"trader.recon\", \"trader.adapters\", \"trader.agent\", \"trader.tools\", \"trader.learn\", \"trader.plans\", \"trader.obs\"]"
+    },
+    {
+      "path": "pyproject.toml",
+      "line": 610,
+      "text": "broken_contract_guidance = \"Q-SI3-1/A3 and Linux L6/L7: direct cipher and KDF primitive imports belong in trader.admin; the sole credential importer is separately pinned by the scope rule. Original Win32 and SAFE_BOX graph contracts remain in force.\""
+    },
+    {
+      "path": "pyproject.toml",
+      "line": 619,
+      "text": "forbidden_modules = [\"trader.store\", \"trader.execution.oms\", \"trader.bus\", \"trader.recon\", \"trader.risk\", \"trader.agent\", \"trader.tools\", \"trader.learn\", \"trader.admin.api\", \"trader_dash\", \"trader_ctl\", \"trader_harness\", \"trader_shim\", \"trader_lab\", \"trader.intel\", \"trader.plans\"]"
+    },
+    {
+      "path": "pyproject.toml",
+      "line": 636,
+      "text": "source_modules = [\"trader\", \"trader.obs\", \"trader.obs.**\", \"trader.config\", \"trader.store\", \"trader.bus\", \"trader.marketdata\", \"trader.intel\", \"trader.risk\", \"trader.execution\", \"trader.recon\", \"trader.adapters\", \"trader.agent\", \"trader.tools\", \"trader.learn\", \"trader.admin\", \"trader.config.**\", \"trader.store.**\", \"trader.bus.**\", \"trader.marketdata.**\", \"trader.intel.**\", \"trader.risk.**\", \"trader.execution.**\", \"trader.recon.**\", \"trader.adapters.**\", \"trader.agent.**\", \"trader.tools.**\", \"trader.learn.**\", \"trader.admin.**\", \"trader.sys\", \"trader.sys.preflight\", \"trader.sys.marketcheck\", \"trader.sys.preflight.**\", \"trader.sys.marketcheck.**\", \"trader.sys.control\", \"trader.sys.control.**\", \"trader.sys.power\", \"trader.sys.power.**\", \"trader.sys.venues\", \"trader.sys.venues.**\", \"trader.plans\", \"trader.plans.**\"]"
+    },
+    {
+      "path": "pyproject.toml",
+      "line": 667,
+      "text": "    \"trader.adapters\", \"trader.admin\", \"trader.config\", \"trader.execution\","
+    },
+    {
+      "path": "pyproject.toml",
+      "line": 681,
+      "text": "forbidden_modules = [\"trader.adapters\", \"trader.admin\", \"trader.agent\", \"trader.bus\", \"trader.config\", \"trader.execution\", \"trader.learn\", \"trader.marketdata\", \"trader.obs\", \"trader.plans\", \"trader.recon\", \"trader.risk\", \"trader.store\", \"trader.sys\", \"trader.tools\", \"trader_ctl\", \"trader_dash\", \"trader_harness\", \"trader_lab\", \"trader_shim\"]"
+    },
+    {
+      "path": "pyproject.toml",
+      "line": 690,
+      "text": "forbidden_modules = [\"trader.adapters\", \"trader.admin\", \"trader.agent\", \"trader.bus\", \"trader.config\", \"trader.execution\", \"trader.intel\", \"trader.learn\", \"trader.marketdata\", \"trader.obs\", \"trader.recon\", \"trader.risk\", \"trader.store\", \"trader.sys\", \"trader.tools\", \"trader_ctl\", \"trader_dash\", \"trader_harness\", \"trader_lab\", \"trader_shim\"]"
+    },
+    {
+      "path": "pyproject.toml",
+      "line": 698,
+      "text": "source_modules = [\"trader\", \"trader.obs\", \"trader.obs.**\", \"trader.adapters\", \"trader.adapters.**\", \"trader.admin\", \"trader.admin.**\", \"trader.agent\", \"trader.agent.**\", \"trader.bus\", \"trader.bus.**\", \"trader.config\", \"trader.config.**\", \"trader.execution\", \"trader.execution.**\", \"trader.learn\", \"trader.learn.**\", \"trader.marketdata\", \"trader.marketdata.**\", \"trader.recon\", \"trader.recon.**\", \"trader.risk\", \"trader.risk.**\", \"trader.store\", \"trader.store.**\", \"trader.sys\", \"trader.sys.control\", \"trader.sys.control.**\", \"trader.sys.power\", \"trader.sys.power.**\", \"trader.sys.marketcheck\", \"trader.sys.marketcheck.**\", \"trader.sys.preflight\", \"trader.sys.preflight.**\", \"trader.sys.venues\", \"trader.sys.venues.**\", \"trader.tools\", \"trader.tools.**\", \"trader_ctl\", \"trader_ctl.**\", \"trader_dash\", \"trader_dash.**\", \"trader_harness\", \"trader_harness.**\", \"trader_lab\", \"trader_lab.**\", \"trader_shim\", \"trader_shim.**\"]"
+    },
+    {
+      "path": "tests/architecture/rules/contracts.py",
+      "line": 56,
+      "text": "        \"trader.config\", \"trader.store\", \"trader.bus\", \"trader.sys\", \"trader.marketdata\","
+    },
+    {
+      "path": "tests/architecture/rules/contracts.py",
+      "line": 58,
+      "text": "        \"trader.plans\", \"trader.agent\", \"trader.tools\", \"trader.learn\", \"trader.admin\","
+    },
+    {
+      "path": "tests/architecture/rules/contracts.py",
+      "line": 68,
+      "text": "# AR-P-04-RISK (Phase 4 plan, sections 2 and task R0): trader.risk is a thin application layer over"
+    },
+    {
+      "path": "tests/architecture/rules/contracts.py",
+      "line": 93,
+      "text": "LEGACY_SIGNING_HOLDERS = frozenset({\"trader.adapters.base.transport\", \"trader.admin.vault\"})"
+    },
+    {
+      "path": "tests/architecture/rules/contracts.py",
+      "line": 96,
+      "text": "    | (CORE_PACKAGES - {\"trader.adapters\", \"trader.admin\"})"
+    },
+    {
+      "path": "tests/architecture/rules/contracts.py",
+      "line": 100,
+      "text": "        \"trader.admin.ctl\", \"trader.admin.audit\", \"trader.admin.api\","
+    },
+    {
+      "path": "tests/architecture/rules/contracts.py",
+      "line": 117,
+      "text": "        \"trader.agent\", \"trader.tools\", \"trader.learn\", \"trader.admin.api\", \"trader_dash\","
+    },
+    {
+      "path": "tests/architecture/rules/contracts.py",
+      "line": 170,
+      "text": "    \"trader.admin.api\","
+    },
+    {
+      "path": "tests/architecture/rules/contracts.py",
+      "line": 178,
+      "text": "        \"trader.adapters\", \"trader.admin\", \"trader.config\", \"trader.execution\","
+    },
+    {
+      "path": "tests/architecture/rules/contracts.py",
+      "line": 217,
+      "text": "        contract_id=\"AR-D-01-L0\","
+    },
+    {
+      "path": "tests/architecture/rules/contracts.py",
+      "line": 218,
+      "text": "        name=\"AR-D-01: trader_domain (L0) imports no other project package\","
+    },
+    {
+      "path": "tests/architecture/rules/contracts.py",
+      "line": 220,
+      "text": "        document=\"ARCHITECTURE AR-D-01, section 6 (L0)\","
+    },
+    {
+      "path": "tests/architecture/rules/contracts.py",
+      "line": 262,
+      "text": "        document=\"ARCHITECTURE AR-R-01 (spec item M18), AR-D-01\","
+    },
+    {
+      "path": "tests/architecture/rules/contracts.py",
+      "line": 287,
+      "text": "            \"source_modules\": CORE_PACKAGES - {\"trader.admin\"},"
+    },
+    {
+      "path": "tests/architecture/rules/contracts.py",
+      "line": 294,
+      "text": "        contract_id=\"AR-D-01-ACYC\","
+    },
+    {
+      "path": "tests/architecture/rules/contracts.py",
+      "line": 295,
+      "text": "        name=\"AR-D-01: core sub-packages form no import cycle\","
+    },
+    {
+      "path": "tests/architecture/rules/contracts.py",
+      "line": 297,
+      "text": "        document=\"ARCHITECTURE AR-D-01 (downwards only implies no cycle)\","
+    },
+    {
+      "path": "tests/architecture/rules/contracts.py",
+      "line": 321,
+      "text": "        document=\"ARCHITECTURE AR-L-01, AR-D-01, AR-R-01, AR-P-03 (Phase 3 plan, section 1.1)\","
+    },
+    {
+      "path": "tests/architecture/rules/contracts.py",
+      "line": 352,
+      "text": "        contract_id=\"AR-P-04-RISK\","
+    },
+    {
+      "path": "tests/architecture/rules/contracts.py",
+      "line": 353,
+      "text": "        name=\"AR-P-04: the risk engine imports no other core package and no satellite\","
+    },
+    {
+      "path": "tests/architecture/rules/contracts.py",
+      "line": 355,
+      "text": "        document=\"ARCHITECTURE AR-P-04, AR-R-01, AR-D-01 (Phase 4 plan section 2, task R0)\","
+    },
+    {
+      "path": "tests/architecture/rules/contracts.py",
+      "line": 360,
+      "text": "        fixture={\"trader/risk/leak.py\": \"import trader.config\\n\"},"
+    },
+    {
+      "path": "tests/architecture/rules/contracts.py",
+      "line": 425,
+      "text": "        fixture={\"trader_safebox/leak.py\": \"import trader.config\\n\"},"
+    },
+    {
+      "path": "tests/architecture/rules/contracts.py",
+      "line": 462,
+      "text": "            \"source_modules\": CORE_PACKAGES - {\"trader.admin\"},"
+    },
+    {
+      "path": "tests/architecture/rules/contracts.py",
+      "line": 559,
+      "text": "        fixture={\"trader/agent/brain/leak.py\": \"import trader.config\\n\"},"
+    },
+    {
+      "path": "tests/architecture/rules/contracts.py",
+      "line": 632,
+      "text": "        \"and the L0 modules of its DOMAIN_RISK_EXTRA, and the contract AR-P-04-RISK keeps \""
+    },
+    {
+      "path": "tests/architecture/rules/contracts.py",
+      "line": 636,
+      "text": "        \"AR-D-01 layers\","
+    },
+    {
+      "path": "tests/architecture/rules/contracts.py",
+      "line": 637,
+      "text": "        \"ARCHITECTURE AR-D-01, section 6\","
+    },
+    {
+      "path": "tests/architecture/rules/contracts.py",
+      "line": 643,
+      "text": "        \"decision. AR-D-01-ACYC (no cycles) is the part that follows from the text alone.\","
+    },
+    {
+      "path": "tests/architecture/rules/contracts.py",
+      "line": 650,
+      "text": "        \"Phase 5 E1 (AR-P-05) for execution; answered for risk in Phase 4 (AR-P-04)\","
+    },
+    {
+      "path": "tests/architecture/rules/contracts.py",
+      "line": 653,
+      "text": "        \"(AR-R-01-ENG and AR-P-04-RISK, unchanged and new). Still open for execution: AR-R-01 \""
+    },
+    {
+      "path": "tests/architecture/rules/contracts.py",
+      "line": 697,
+      "text": "        \"(trader.adapters.base.transport.signing) and the legacy vault (trader.admin.vault) \""
+    },
+    {
+      "path": "tests/architecture/rules/exec_static.py",
+      "line": 429,
+      "text": "        and _qualified(gate.func, resolver, aliases) == \"trader.config.phase_gate.live_lock_open\""
+    },
+    {
+      "path": "tests/architecture/rules/exec_static.py",
+      "line": 434,
+      "text": "            and _qualified(node, resolver, aliases) == \"trader.config.keys.PHASE_LIVE_REQUIRES\""
+    }
+  ],
+  "metadata_codec_lines": [
+    {
+      "path": "src/trader/risk/native_paper.py",
+      "line": 106,
+      "text": "from trader_domain.canonical_json import canonical_bytes, loads_strict"
+    },
+    {
+      "path": "src/trader/risk/native_paper.py",
+      "line": 228,
+      "text": "    return canonical_bytes("
+    },
+    {
+      "path": "src/trader/risk/native_paper.py",
+      "line": 236,
+      "text": "        if type(data) is not bytes or canonical_bytes(loads_strict(data)) != data:"
+    },
+    {
+      "path": "src/trader/risk/native_paper.py",
+      "line": 344,
+      "text": "    if type(data) is not bytes or canonical_bytes(loads_strict(data)) != data:"
+    },
+    {
+      "path": "src/trader/risk/native_paper.py",
+      "line": 349,
+      "text": "    encoded = canonical_bytes(loads_strict(TypeAdapter(PaperRiskStep).dump_json(value)))"
+    },
+    {
+      "path": "src/trader/risk/native_paper.py",
+      "line": 361,
+      "text": "    data = canonical_bytes(loads_strict(TypeAdapter(PaperRiskStep).dump_json(value)))"
+    },
+    {
+      "path": "src/trader/risk/native_paper.py",
+      "line": 488,
+      "text": "        expected = canonical_bytes("
+    },
+    {
+      "path": "src/trader/risk/native_paper.py",
+      "line": 523,
+      "text": "        expected = canonical_bytes("
+    },
+    {
+      "path": "src/trader/risk/native_paper.py",
+      "line": 792,
+      "text": "    if canonical_bytes(decided.model_dump()) == canonical_bytes(current.model_dump()):"
+    },
+    {
+      "path": "src/trader/risk/native_paper.py",
+      "line": 1003,
+      "text": "            canonical_bytes(supplied.model_dump(exclude={\"recheck\"}))"
+    },
+    {
+      "path": "src/trader/risk/native_paper.py",
+      "line": 1004,
+      "text": "            != canonical_bytes(source.model_dump())"
+    },
+    {
+      "path": "src/trader/risk/native_paper.py",
+      "line": 1084,
+      "text": "                or canonical_bytes(record.body()).decode(\"ascii\") != raw"
+    },
+    {
+      "path": "src/trader/risk/native_paper.py",
+      "line": 1098,
+      "text": "            if canonical_bytes(loads_strict(adapter.dump_json(order))).decode(\"ascii\") != raw or ("
+    },
+    {
+      "path": "src/trader/risk/native_paper.py",
+      "line": 1277,
+      "text": "    if old is not None and old != canonical_bytes(record.body()).decode(\"ascii\"):"
+    },
+    {
+      "path": "src/trader/risk/native_paper.py",
+      "line": 1375,
+      "text": "    cause = content_hash({\"dk\": canonical_bytes(note[\"key\"]).decode(\"ascii\"), \"evidence\": note})"
+    },
+    {
+      "path": "src/trader/risk/native_paper.py",
+      "line": 1437,
+      "text": "        or canonical_bytes(value) != raw"
+    },
+    {
+      "path": "src/trader/risk/native_paper.py",
+      "line": 1463,
+      "text": "        if canonical_bytes(loads_strict(value[name].encode(\"ascii\"))) != value[name].encode("
+    },
+    {
+      "path": "src/trader/risk/native_paper.py",
+      "line": 1499,
+      "text": "        or canonical_bytes(value) != raw"
+    },
+    {
+      "path": "src/trader/risk/native_paper.py",
+      "line": 1519,
+      "text": "        if canonical_bytes(loads_strict(encoded)) != encoded:"
+    },
+    {
+      "path": "src/trader/risk/native_paper.py",
+      "line": 1608,
+      "text": "    return canonical_bytes("
+    },
+    {
+      "path": "src/trader/risk/native_paper.py",
+      "line": 1662,
+      "text": "        cause = content_hash({\"dk\": canonical_bytes(note[\"key\"]).decode(\"ascii\"), \"evidence\": note})"
+    },
+    {
+      "path": "src/trader/risk/native_paper.py",
+      "line": 1707,
+      "text": "        != canonical_bytes(record.body()).decode(\"ascii\")"
+    },
+    {
+      "path": "src/trader/risk/native_paper.py",
+      "line": 1708,
+      "text": "        or origin[\"dispatch_json\"] != canonical_bytes(record.body()).decode(\"ascii\")"
+    },
+    {
+      "path": "src/trader/risk/native_paper.py",
+      "line": 1724,
+      "text": "    if type(note) is not dict or origin[\"evidence_json\"] != canonical_bytes("
+    },
+    {
+      "path": "src/trader/risk/native_paper.py",
+      "line": 1731,
+      "text": "    expected = canonical_bytes("
+    },
+    {
+      "path": "src/trader/risk/native_paper.py",
+      "line": 1788,
+      "text": "    cause = content_hash({\"dk\": canonical_bytes(note[\"key\"]).decode(\"ascii\"), \"evidence\": note})"
+    },
+    {
+      "path": "src/trader/risk/native_paper.py",
+      "line": 1830,
+      "text": "    cause = content_hash({\"dk\": canonical_bytes(note[\"key\"]).decode(\"ascii\"), \"evidence\": note})"
+    },
+    {
+      "path": "src/trader/risk/native_paper.py",
+      "line": 1895,
+      "text": "        != canonical_bytes(record.body()).decode(\"ascii\")"
+    },
+    {
+      "path": "src/trader/risk/native_paper.py",
+      "line": 1896,
+      "text": "        or origin[\"dispatch_json\"] != canonical_bytes(record.body()).decode(\"ascii\")"
+    },
+    {
+      "path": "src/trader/risk/native_paper.py",
+      "line": 1901,
+      "text": "    if type(note) is not dict or origin[\"evidence_json\"] != canonical_bytes("
+    },
+    {
+      "path": "src/trader/risk/native_paper.py",
+      "line": 1906,
+      "text": "    expected_effects = canonical_bytes("
+    },
+    {
+      "path": "src/trader/risk/native_paper.py",
+      "line": 1955,
+      "text": "    if raw != canonical_bytes(record.body()).decode(\"ascii\") or old_json is None:"
+    },
+    {
+      "path": "src/trader/risk/native_paper.py",
+      "line": 2799,
+      "text": "        _RuntimeMetadata,"
+    },
+    {
+      "path": "src/trader/risk/native_paper.py",
+      "line": 2802,
+      "text": "    return _RuntimeMetadata, _runtime_capture, _runtime_storage, _RuntimeMetadata.check"
+    },
+    {
+      "path": "src/trader/risk/native_paper.py",
+      "line": 2963,
+      "text": "            else canonical_bytes("
+    },
+    {
+      "path": "src/trader/risk/paper_prepared.py",
+      "line": 38,
+      "text": "from trader_domain.canonical_json import canonical_bytes, loads_strict"
+    },
+    {
+      "path": "src/trader/risk/paper_prepared.py",
+      "line": 63,
+      "text": "class _RuntimeMetadata:"
+    },
+    {
+      "path": "src/trader/risk/paper_prepared.py",
+      "line": 71,
+      "text": "def _runtime_metadata() -> _RuntimeMetadata:"
+    },
+    {
+      "path": "src/trader/risk/paper_prepared.py",
+      "line": 73,
+      "text": "    return _RuntimeMetadata(key)"
+    },
+    {
+      "path": "src/trader/risk/paper_prepared.py",
+      "line": 76,
+      "text": "def _declare_native_paper_preparation_runtime() -> _RuntimeMetadata:"
+    },
+    {
+      "path": "src/trader/risk/paper_prepared.py",
+      "line": 81,
+      "text": "def _runtime_storage(metadata: _RuntimeMetadata, runtime: object) -> dict[str, Any]:"
+    },
+    {
+      "path": "src/trader/risk/paper_prepared.py",
+      "line": 90,
+      "text": "            \"_read_wait\","
+    },
+    {
+      "path": "src/trader/risk/paper_prepared.py",
+      "line": 104,
+      "text": "    metadata: _RuntimeMetadata"
+    },
+    {
+      "path": "src/trader/risk/paper_prepared.py",
+      "line": 227,
+      "text": "    metadata: _RuntimeMetadata,"
+    },
+    {
+      "path": "src/trader/risk/paper_prepared.py",
+      "line": 251,
+      "text": "        or historical.get(metadata.key) != storage.get(\"_read_wait\")"
+    },
+    {
+      "path": "src/trader/risk/paper_prepared.py",
+      "line": 261,
+      "text": "    _RuntimeMetadata,"
+    },
+    {
+      "path": "src/trader/risk/paper_prepared.py",
+      "line": 281,
+      "text": "    wait = settings.get(metadata.key)"
+    },
+    {
+      "path": "src/trader/risk/paper_prepared.py",
+      "line": 282,
+      "text": "    if type(wait) is not int or wait <= 0 or storage.get(\"_read_wait\") != wait:"
+    },
+    {
+      "path": "src/trader/risk/paper_prepared.py",
+      "line": 447,
+      "text": "    return canonical_bytes("
+    },
+    {
+      "path": "src/trader/sys/service/paper_financial_source.py",
+      "line": 110,
+      "text": "from trader_domain.canonical_json import canonical_bytes, loads_strict"
+    },
+    {
+      "path": "src/trader/sys/service/paper_financial_source.py",
+      "line": 199,
+      "text": "    from trader.risk.paper_prepared import _RuntimeMetadata"
+    },
+    {
+      "path": "src/trader/sys/service/paper_financial_source.py",
+      "line": 484,
+      "text": "    metadata: _RuntimeMetadata"
+    },
+    {
+      "path": "src/trader/sys/service/paper_financial_source.py",
+      "line": 804,
+      "text": "def _registered_read_wait_ms(settings: Settings) -> int:"
+    },
+    {
+      "path": "src/trader/sys/service/paper_financial_source.py",
+      "line": 945,
+      "text": "                canonical_bytes("
+    },
+    {
+      "path": "src/trader/sys/service/paper_financial_source.py",
+      "line": 983,
+      "text": "            read_wait_ms = _registered_read_wait_ms(settings)"
+    },
+    {
+      "path": "src/trader/sys/service/paper_financial_source.py",
+      "line": 1461,
+      "text": "        encoded = canonical_bytes("
+    },
+    {
+      "path": "src/trader/sys/service/paper_financial_source.py",
+      "line": 1472,
+      "text": "                \"dispatch_json\": canonical_bytes(record.body()).decode(\"ascii\"),"
+    },
+    {
+      "path": "src/trader/sys/service/paper_financial_source.py",
+      "line": 1473,
+      "text": "                \"evidence_json\": canonical_bytes(note[\"evidence\"]).decode(\"ascii\"),"
+    },
+    {
+      "path": "src/trader/sys/service/paper_financial_source.py",
+      "line": 1474,
+      "text": "                \"effects_json\": canonical_bytes("
+    },
+    {
+      "path": "src/trader/sys/service/paper_financial_source.py",
+      "line": 2051,
+      "text": "            or canonical_bytes(request.model_dump(mode=\"json\")) != actual.request_bytes"
+    },
+    {
+      "path": "src/trader/sys/service/paper_financial_source.py",
+      "line": 2083,
+      "text": "            or canonical_bytes(projected.model_dump(mode=\"json\")) != canonical_bytes(encoded)"
+    },
+    {
+      "path": "src/trader/sys/service/paper_financial_source.py",
+      "line": 2084,
+      "text": "            or canonical_bytes(request.model_dump(mode=\"json\")) != operation.request_bytes"
+    },
+    {
+      "path": "src/trader/sys/service/paper_financial_source.py",
+      "line": 2814,
+      "text": "        if (record.key, canonical_bytes(record.body())) not in actor_lease.entries:"
+    },
+    {
+      "path": "src/trader/sys/service/paper_financial_source.py",
+      "line": 2893,
+      "text": "                canonical_bytes(request.model_dump(mode=\"json\")),"
+    },
+    {
+      "path": "src/trader/sys/service/paper_financial_source.py",
+      "line": 2954,
+      "text": "        if (record.key, canonical_bytes(record.body())) not in actor_lease.entries:"
+    },
+    {
+      "path": "src/trader/sys/service/paper_financial_source.py",
+      "line": 3029,
+      "text": "                canonical_bytes(request.model_dump(mode=\"json\")),"
+    },
+    {
+      "path": "src/trader/sys/service/paper_financial_source.py",
+      "line": 3348,
+      "text": "            canonical_bytes(loads_strict(TypeAdapter[UserEvent](UserEvent).dump_json(event))),"
+    },
+    {
+      "path": "src/trader/sys/service/paper_financial_source.py",
+      "line": 3462,
+      "text": "            \"dispatch_json\": canonical_bytes(record.body()).decode(\"ascii\"),"
+    },
+    {
+      "path": "src/trader/sys/service/paper_financial_source.py",
+      "line": 3468,
+      "text": "            \"evidence_json\": canonical_bytes(note[\"evidence\"]).decode(\"ascii\"),"
+    },
+    {
+      "path": "src/trader/sys/service/paper_financial_source.py",
+      "line": 3469,
+      "text": "            \"effects_json\": canonical_bytes("
+    },
+    {
+      "path": "src/trader/sys/service/paper_financial_source.py",
+      "line": 3472,
+      "text": "            \"fill_ids_json\": canonical_bytes(fills).decode(\"ascii\"),"
+    },
+    {
+      "path": "src/trader/sys/service/paper_financial_source.py",
+      "line": 3489,
+      "text": "            canonical_bytes(payload).decode(\"ascii\"),"
+    },
+    {
+      "path": "src/trader/sys/service/paper_financial_source.py",
+      "line": 3533,
+      "text": "                canonical_bytes(cast(\"DispatchRecord\", members[7]).body())"
+    },
+    {
+      "path": "src/trader/sys/service/paper_financial_source.py",
+      "line": 3534,
+      "text": "                != canonical_bytes(cast(\"DispatchRecord\", actual[7]).body())"
+    },
+    {
+      "path": "src/trader/sys/service/paper_financial_source.py",
+      "line": 3702,
+      "text": "        if canonical_bytes(record.body()) != proof.record_json:"
+    },
+    {
+      "path": "src/trader/sys/service/paper_financial_source.py",
+      "line": 3837,
+      "text": "            or canonical_bytes(rows[0].request.model_dump(mode=\"json\"))"
+    },
+    {
+      "path": "src/trader/sys/service/paper_financial_source.py",
+      "line": 3838,
+      "text": "            != canonical_bytes(expected.model_dump(mode=\"json\"))"
+    },
+    {
+      "path": "src/trader/sys/service/paper_financial_source.py",
+      "line": 4376,
+      "text": "        body = canonical_bytes(publication.value.model_dump())"
+    },
+    {
+      "path": "src/trader/sys/service/paper_financial_source.py",
+      "line": 4496,
+      "text": "        payload = canonical_bytes("
+    },
+    {
+      "path": "src/trader/sys/service/paper_financial_source.py",
+      "line": 4503,
+      "text": "                \"result_json\": canonical_bytes("
+    },
+    {
+      "path": "src/trader/sys/service/paper_financial_source.py",
+      "line": 4510,
+      "text": "                \"readback_json\": canonical_bytes("
+    },
+    {
+      "path": "src/trader/sys/service/paper_financial_source.py",
+      "line": 4517,
+      "text": "                \"audit_json\": canonical_bytes("
+    },
+    {
+      "path": "src/trader/sys/service/paper_financial_source.py",
+      "line": 4884,
+      "text": "            raw = canonical_bytes("
+    },
+    {
+      "path": "src/trader/sys/service/paper_financial_source.py",
+      "line": 5332,
+      "text": "        raw = canonical_bytes("
+    },
+    {
+      "path": "src/trader/sys/service/paper_financial_source.py",
+      "line": 5576,
+      "text": "        raw = canonical_bytes("
+    },
+    {
+      "path": "src/trader/sys/service/paper_financial_source.py",
+      "line": 5842,
+      "text": "        canonical_bytes("
+    },
+    {
+      "path": "src/trader/sys/service/paper_financial_source.py",
+      "line": 5853,
+      "text": "            canonical_bytes("
+    },
+    {
+      "path": "src/trader/sys/service/paper_runtime.py",
+      "line": 128,
+      "text": "        self._read_wait, self._report_wait = read_wait, report_wait"
+    },
+    {
+      "path": "src/trader/sys/service/paper_runtime.py",
+      "line": 565,
+      "text": "                    self._read_wait"
+    },
+    {
+      "path": "src/trader/sys/service/paper_runtime.py",
+      "line": 602,
+      "text": "                lambda: backend.publish(work), wait_ms=self._read_wait, work=work"
+    },
+    {
+      "path": "src/trader/sys/service/paper_runtime.py",
+      "line": 625,
+      "text": "                wait_ms=self._read_wait,"
+    }
+  ],
+  "interpretation": {
+    "old_module_active_importers": "Only3market_source, runtime_config, execution_bootstrap, test_runtime_config; all patched. No dynamic importlib/loader/export table or serializedFQN literal consumer found.",
+    "metadata": "_RuntimeMetadata remains private in preparation capture/operatingRecoveryPending; no asdict/vars/runtime-dict persistence call found in consuming modules. Domain durablecodecs and publicmodels untouched. New runtime field holds same alreadyselectedKey; no durablecodec/JSON/schema additions.",
+    "ancestry": "old src/trader/config/native_runtime.py and new src/trader/admin/native_configuration.py samepackage depth; body has no __file__/FQN serialization.",
+    "named_grant": "No grant added or expanded; original composition allowances support admin; actual architecture runtime remainsUNRUN."
+  },
+  "runtime_UNRUN": true
+}

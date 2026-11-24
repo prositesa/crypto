@@ -1,0 +1,21 @@
+{
+  "kind": "foreign",
+  "base": "3a1850653ae8427754d727727fb45229eefcfbbb",
+  "claim_head": "d56ff7eebb65ca3481f0954609c8e101d86ff0db",
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-mut-act-foreign-01a20b61",
+  "branch": "codex/mut-p6-act-foreign-01a20b61-never-merge",
+  "subject": "src/trader_safebox/gate/server.py",
+  "original_sha256": "366e5bbce946f5706dc6f44e8d3150054d95890fa341d5707eb4eaac5f9ef856",
+  "mutant_sha256": "786b4478769c640a7bf10fa2c2b7dcd9c69f80e2cabb3a61b3369730cfaacc80",
+  "changed_files": [
+    "src/trader_safebox/gate/server.py",
+    "src/trader_safebox/data/MANIFEST.toml"
+  ],
+  "selectors": [
+    "tests/unit/deploy/test_sbox_release.py::test_actual_stop_preserves_a_live_same_uid_replacement_socket",
+    "tests/unit/deploy/test_sbox_release.py::test_actual_same_uid_socket_path_replacement_cannot_report_local_listener_health"
+  ],
+  "never_merge": true,
+  "runtime": "UNRUN",
+  "grade": "GENUINE_SAFETY_MUTANT_X86_ONLY"
+}

@@ -1,0 +1,164 @@
+--- tests/unit/service/test_native_paper_market_refresh.py
++++ tests/unit/service/test_native_paper_market_refresh.py
+@@ -687,14 +687,22 @@
+         if role == "due":
+             result = value, frame.f_locals["under"], frame.f_locals.get("now")
+         elif role == "moved":
+-            result = value, {
+-                name: frame.f_locals.get(name)
+-                for name in ("inputs", "limits", "policy", "then", "then_policy", "state")
+-            }
+-        samples.append((
+-            role, cast("TradeIntent", parent["original"]),
+-            cast("DecisionReceipt", parent["known"]), reading, result,
+-        ))
++            result = (
++                value,
++                {
++                    name: frame.f_locals.get(name)
++                    for name in ("inputs", "limits", "policy", "then", "then_policy", "state")
++                },
++            )
++        samples.append(
++            (
++                role,
++                cast("TradeIntent", parent["original"]),
++                cast("DecisionReceipt", parent["known"]),
++                reading,
++                result,
++            )
++        )
+ 
+     monitor.use_tool_id(tool, "original-retained-three-terms-data")
+     try:
+@@ -710,7 +718,10 @@
+ 
+ 
+ def _retained_native_data(
+-    original: TradeIntent, known: DecisionReceipt, read: risk_engine._Reading, values: dict[str, Any]
++    original: TradeIntent,
++    known: DecisionReceipt,
++    read: risk_engine._Reading,
++    values: dict[str, Any],
+ ) -> dict[str, object]:
+     then, inputs = values["then"].inputs, values["inputs"]
+     moved = risk_engine._native_entry_economics_moved(
+@@ -720,7 +731,9 @@
+     before, after = then.native_paper, inputs.native_paper
+     approval = known.answer.approval
+     if (
+-        not moved or approval is None or approval.reservation_id is None
++        not moved
++        or approval is None
++        or approval.reservation_id is None
+         or not isinstance(before, NativePaperSourceV2)
+         or not isinstance(after, NativePaperSourceV2)
+     ):
+@@ -730,7 +743,11 @@
+     own = native_risk._entry_own_reservation(
+         old_cut, current, approval.reservation_id, read.snapshot.ledger
+     )
+-    added = frozenset(item.spec.original.reservation_id for item in current.inputs.reservation_ledger.items) - frozenset(item.spec.original.reservation_id for item in old_cut.inputs.reservation_ledger.items)
++    added = frozenset(
++        item.spec.original.reservation_id for item in current.inputs.reservation_ledger.items
++    ) - frozenset(
++        item.spec.original.reservation_id for item in old_cut.inputs.reservation_ledger.items
++    )
+     row.update(
+         reservation=approval.reservation_id,
+         own=None if own is None else sorted(own),
+@@ -754,9 +771,12 @@
+         "items": [
+             {
+                 "original": item.spec.original.model_dump(mode="json"),
+-                "scope": str(item.spec.scope), "phase": item.phase.value,
+-                "expired_at_ns": item.expired_at_ns, "retained_units": str(item.retained_units),
+-                "binding": str(item.binding), "events": len(item.events),
++                "scope": str(item.spec.scope),
++                "phase": item.phase.value,
++                "expired_at_ns": item.expired_at_ns,
++                "retained_units": str(item.retained_units),
++                "binding": str(item.binding),
++                "events": len(item.events),
+                 "conflicts": len(item.conflicts),
+             }
+             for item in ledger.items
+@@ -765,7 +785,10 @@
+ 
+ 
+ def _retained_moved_data(
+-    original: TradeIntent, known: DecisionReceipt, read: risk_engine._Reading, values: dict[str, Any]
++    original: TradeIntent,
++    known: DecisionReceipt,
++    read: risk_engine._Reading,
++    values: dict[str, Any],
+ ) -> dict[str, object]:
+     inputs, limits, policy = values["inputs"], values["limits"], values["policy"]
+     then, then_policy, state = values["then"], values["then_policy"], values["state"]
+@@ -778,19 +801,28 @@
+         return row
+     pairs = {
+         "limit_hash": (known.answer.verdict.limit_set_hash, limits.content_hash),
+-        "policy_hash": (known.answer.verdict.policy_hash, risk_engine.decision_policy_hash(
+-            then_policy, risk_engine._bound_scope(read.packet, read.snapshot)
+-        )),
++        "policy_hash": (
++            known.answer.verdict.policy_hash,
++            risk_engine.decision_policy_hash(
++                then_policy, risk_engine._bound_scope(read.packet, read.snapshot)
++            ),
++        ),
+         "gate_codes": (then_policy.gate_codes, policy.gate_codes),
+         "working": (then.pre_state.working, state.working),
+         "kill": (risk_engine._kill_state(then.pre_state), risk_engine._kill_state(state)),
+-        "guard_kill": (risk_engine._guard_kill(then_policy, original, then.inputs.now_utc_ns),
+-            risk_engine._guard_kill(policy, original, inputs.now_utc_ns)),
+-        "position": (risk_engine._position_of(original, then.inputs),
+-            risk_engine._position_of(original, inputs)),
++        "guard_kill": (
++            risk_engine._guard_kill(then_policy, original, then.inputs.now_utc_ns),
++            risk_engine._guard_kill(policy, original, inputs.now_utc_ns),
++        ),
++        "position": (
++            risk_engine._position_of(original, then.inputs),
++            risk_engine._position_of(original, inputs),
++        ),
+         "guard_terms": (risk_engine._guard_terms(then_policy), risk_engine._guard_terms(policy)),
+-        "instrument": (risk_engine._instrument_of(original, then.inputs),
+-            risk_engine._instrument_of(original, inputs)),
++        "instrument": (
++            risk_engine._instrument_of(original, then.inputs),
++            risk_engine._instrument_of(original, inputs),
++        ),
+     }
+     row["terms"] = {
+         name: {"changed": old != new, **({"before": old, "current": new} if old != new else {})}
+@@ -815,9 +847,10 @@
+         row.update(due_observed=observed, superseded=under.superseded, due_utc_ns=at)
+     elif role == "moved":
+         observed, operands = cast("tuple[bool, dict[str, Any]]", result)
+-        row.update(moved_observed=observed, moved_fields=_retained_moved_data(
+-            original, known, reading, operands
+-        ))
++        row.update(
++            moved_observed=observed,
++            moved_fields=_retained_moved_data(original, known, reading, operands),
++        )
+     return row
+ 
+ 
+@@ -835,9 +868,10 @@
+         original = sys.exception()
+         try:
+             assert samples, "original retained-entry return DATA was not captured"
+-            payload = json.dumps({
+-                "dropped": dropped[0], "events": [_retained_term_data(row) for row in samples]
+-            }, default=str)
++            payload = json.dumps(
++                {"dropped": dropped[0], "events": [_retained_term_data(row) for row in samples]},
++                default=str,
++            )
+             assert len(payload.encode("utf-8")) <= 131_072, "retained data exceeds diagnostic bound"
+             sys.stdout.write("RETAINED-ENTRY-TERM-DATA " + payload + "\n")
+         except Exception as error:
+

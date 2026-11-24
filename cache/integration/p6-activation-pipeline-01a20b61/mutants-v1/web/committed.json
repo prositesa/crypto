@@ -1,0 +1,21 @@
+{
+  "kind": "web",
+  "base": "3a1850653ae8427754d727727fb45229eefcfbbb",
+  "claim_head": "d0f8c2310e0af7749b5dcc5801ba8ce2da783c18",
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-mut-act-web-01a20b61",
+  "branch": "codex/mut-p6-act-web-01a20b61-never-merge",
+  "subject": "deploy/router/safebox_web.py",
+  "original_sha256": "2fce7f842fb56d0b5ae62d1f4391a3a0a313e3fe6b9b36b26879c4e619f61c82",
+  "mutant_sha256": "6960e3b7ac814054327ddb2c03ef6f3348c6df006c344010a297329c874e9d1e",
+  "changed_files": [
+    "deploy/router/safebox_web.py"
+  ],
+  "selectors": [
+    "tests/unit/deploy/test_sbox_release.py::test_data_web_birth_rechecks_stop_and_deadline_after_its_real_bind",
+    "tests/unit/deploy/test_sbox_release.py::test_data_partial_web_fork_remains_reachable_from_activation_after_uncertain_cleanup"
+  ],
+  "never_merge": true,
+  "runtime": "UNRUN",
+  "grade": "GENUINE_SAFETY_MUTANT_X86_ONLY",
+  "mutant_head": "c310506d48af3c7a0e4d8e6d3e4a43dbfacc24b5"
+}

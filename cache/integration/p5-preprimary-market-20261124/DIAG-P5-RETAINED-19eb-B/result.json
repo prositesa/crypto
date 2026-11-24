@@ -1,0 +1,53 @@
+{
+ "source": "19eb9d8d17095ce2f649bca542083f6455f2f356",
+ "label": "DIAG-P5-RETAINED-19eb-B",
+ "receipt": {
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-preprimary-market-20261124\\frozen\\DIAG-P5-RETAINED-19eb-B",
+  "label": "DIAG-P5-RETAINED-19eb-B",
+  "command": [
+   "scripts/linux_gate.py",
+   "pytest",
+   "--leg",
+   "B",
+   "--label",
+   "DIAG-P5-RETAINED-19eb-B",
+   "--",
+   "-rP",
+   "tests/unit/service/test_native_paper_market_refresh.py::test_conserving_presend_recheck_data_needs_the_original_committed_association",
+   "tests/unit/service/test_native_paper_market_refresh.py::test_presend_recheck_financial_boundary_refuses_nonconserving_changes",
+   "tests/unit/service/test_native_paper_market_refresh.py::test_actual_retained_entry_original_three_term_diagnostic"
+  ],
+  "before": {
+   "utc": "2026-11-24T12:53:48Z",
+   "head": "19eb9d8d17095ce2f649bca542083f6455f2f356",
+   "tree": "962a5ce310a2a91bd4de7a0224534437a8957487",
+   "detached": true,
+   "status_porcelain": [],
+   "tracked_files": 2661,
+   "tracked_index_sha256": "37fb02b8957e779134060ec332811f2e663dda495c04c5717d10a2d86ba4d1e3"
+  },
+  "after": {
+   "utc": "2026-11-24T12:55:39Z",
+   "head": "19eb9d8d17095ce2f649bca542083f6455f2f356",
+   "tree": "962a5ce310a2a91bd4de7a0224534437a8957487",
+   "detached": true,
+   "status_porcelain": [],
+   "tracked_files": 2661,
+   "tracked_index_sha256": "37fb02b8957e779134060ec332811f2e663dda495c04c5717d10a2d86ba4d1e3"
+  },
+  "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+  "state": "TERMINAL",
+  "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+  "exit": 1,
+  "result_lines": [
+   "RED DIAG-P5-RETAINED-19eb-B: pytest-B: 2 finding(s)"
+  ],
+  "worktree_lock": "locked",
+  "child_pid": 559496
+ },
+ "terminal_proven": true,
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P5-RETAINED-19eb-B.zip",
+ "archive_sha256": "db340395901ae6ed64cdc17d838cd44bcea3655bcc477b63ee5c03ed452bcb8c",
+ "frozen_removed": true
+}

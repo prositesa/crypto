@@ -1,0 +1,48 @@
+{
+  "source": "19eb9d8d17095ce2f649bca542083f6455f2f356",
+  "scope": "actual shared full cheap pre-gate; Ruff exact-file stdin transport only",
+  "tool_sha256": "1c1f1263673715a8bb897e54b54756a7a76b82326e7f019bcd1afc05e89c6bd6",
+  "exit": 0,
+  "ruff_requests": [
+    {
+      "requested": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--no-cache",
+        "tests/unit/service/test_native_paper_market_refresh.py"
+      ],
+      "actual": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--no-cache",
+        "--stdin-filename",
+        "tests/unit/service/test_native_paper_market_refresh.py",
+        "-"
+      ],
+      "path": "tests/unit/service/test_native_paper_market_refresh.py",
+      "sha256": "4f8e842566a0bcecda8eaa1cb267b19b27ef580f5f808df9e882f4d6d88435b2",
+      "exit": 0
+    },
+    {
+      "requested": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "--no-cache",
+        "tests/unit/service/test_native_paper_market_refresh.py"
+      ],
+      "actual": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "--no-cache",
+        "--stdin-filename",
+        "tests/unit/service/test_native_paper_market_refresh.py",
+        "-"
+      ],
+      "path": "tests/unit/service/test_native_paper_market_refresh.py",
+      "sha256": "4f8e842566a0bcecda8eaa1cb267b19b27ef580f5f808df9e882f4d6d88435b2",
+      "exit": 0
+    }
+  ]
+}

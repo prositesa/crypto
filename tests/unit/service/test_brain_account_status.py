@@ -165,6 +165,15 @@ def rig(
             installed = AdmissionData(clock) if admission else None
             if installed is not None:
                 runtime._bind_installation(installed)
+                # PR196: binding holds every provider until its owner resumes the pinned ones.
+                pinned = frozenset(
+                    provider
+                    for provider, spec in runtime._specs.items()
+                    if spec.tree_sha256 is not None
+                )
+                runtime._installation_resume(installed, dict(runtime._specs), pinned)
+                assert pinned
+                assert runtime._installation_holds == set(runtime._specs) - pinned  # Unpinned.
             controller = BrainAdmin(base, runtime, settings_file, contexts=publisher)
         current = connect(runtime, Channel(journal))
         account = add(controller)

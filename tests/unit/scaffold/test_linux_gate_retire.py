@@ -78,7 +78,14 @@ UNCHANGED = {
         "691bb052a6a9a01879f8cc46139d45136d2857d76eef98f8328b4658da2e21f5"
     ),
     "_ROOT_ROLE_MKRUN": "aa648ba50640ea9b21beff8d9853575097bceb45c8ff1bc1f8fc06254271a632",
-    "_ROOT_ROLE_START": "8d0e376f46278d6cecfc16e1163bc8e0d01fd61490d3f3add7efda55c878feaa",
+    # p6-version (PR201; coordinator decision 2026-11-19, option B), the four rows below
+    # that name PR201 moved from their train56 bytes by exactly the stated delta.
+    # d856 freeze: the run these segments were frozen for is RETIRED (.cache/p6-full-closure/
+    # claude-si9-operating-inventory-20261109/native-adv12-d856-retire/retire-report.json:
+    # verdict RETIRED, retained [], root_census_ack_sha256 b47d7131...).
+    # _ROOT_ROLE_START (was 8d0e376f): the binding-format check also admits
+    # linux-gate.release-native-bootstrap-binding.v1; every check after it is unchanged.
+    "_ROOT_ROLE_START": "855e0c65b495dd7d71662f9c5da0586e86c6d312b4f7bf21f2a48afd57a352f3",
     "_ROOT_ROLE_CLEAN": "88d9478a100adf39fff02a9ddae8bfe764110534d3f96ce6ced622139c73514d",
     "root_role_clean_command": "6211364fc9febbe5ebfba1ae688a9664cb271c3cd81e2b85d25546fb33f28fae",
     "root_role_start_command": "f82d2d54ea7fe34f49cc9ee3922896961ec973e3a5105d9bc1a26ed0f952b7d1",
@@ -89,8 +96,15 @@ UNCHANGED = {
     # mkrun and S3 before the fence; test_linux_gate_precondition.py pins their order.
     # Train56 integration: both sites carry exactly main's closed-target-selector change (PR206:
     # check_link first; the target check after the job read names the target), nothing else.
-    "_router_role_run": "6fa5d58934efb736ea80801f259d646432bd08af72a333ad26e0b4a8f7947a67",
-    "router_role_inner_main": "03040af7b3b4e687dcdf78bc10181efbbca2aa65a4677e61d07d7bb05f0df269",
+    # _router_role_run (PR201, was 6fa5d589): closed-case check; every case packs the immutable
+    # public Git objects (_public_source_metadata/_release_public_pack; role cases all_public)
+    # through _role_courier_inputs; metadata recheck before upload; after = the same OIDs'
+    # bytes. A case outside _ROOT_ROLE_CASES (release) refuses at the S2 site before mkrun.
+    "_router_role_run": "1b78661324dbe59a2c3090fe5335bf1adddff364caf85651429538d14dcc2feb",
+    # router_role_inner_main (PR201, was 03040af7): admits RELEASE_NATIVE_CASE, dispatches
+    # through _root_role_case; a case outside _ROOT_ROLE_CASES refuses at the S3 site before
+    # the fence (no reviewed declaration); the PLR0915 noqa is gone (shorter body).
+    "router_role_inner_main": "2bf0c9b31005e679282c8d2dbd5679cd7d13e27b49750ec089178f7dd4d406da",
     "_root_role_remove_marker": "1370e5960b0d28910470892bc98ab0e0e3eeac914c699557fb714b86f66f9f1d",
     "_root_role_uncertain": "702f1612c2c9da8ac52f5264e2f04bdf38cf820275eec000e2220c8647d6dc94",
     "_root_role_release": "00e66b452619b202c33fc754ea885b9b07404958c32c0a39215eb9082f5ee09e",
@@ -101,7 +115,9 @@ UNCHANGED = {
         "18e7d7a582d21fc993d1b4fd8acfb7709851934d4f363c7893fc74877aa89752"
     ),
     "_root_role_inner_retire": "a6f586049ff51b5351de6a74541020c1608cc29ebe4930280f3d9789f0b32f13",
-    "_RootRoleFence": "88d1272e13d2f9054fcbafac2e47b4a31bd924b8e321a8f8519002b8373c0b08",
+    # _RootRoleFence (PR201, was 88d1272e): retire() gains release=False; release=True adds
+    # _release_prefix_absence(self.run) before the final verify; nothing else changed.
+    "_RootRoleFence": "82af629f2d1a1c02ccc11646f2e9f88348a7f4bdda2355bd83994b0dfec1bbbc",
     "_RootRoleScope": "f56d5f3bc9eb98a0e96077c3ce7162db5a62fe0ff3d8918b4b896e0e758c04b1",
     "RouterLock": "27858bb76e4cf0bd87f02fd4c4cea4e3f4f22b99f117c602c5c4f19f70fc01c9",
     "ROUTER_SIDE": "63673f02f7d5e5754c404c722981c6fd610ab67c1c9d2e9c3fd264ae220fe3cc",

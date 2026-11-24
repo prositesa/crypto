@@ -244,7 +244,9 @@ def test_manifest_detects_changed_source_and_changed_build_artifact(
 ) -> None:
     path = pinned_manifest(tmp_path, monkeypatch)
     files, artifacts = checks.manifest(path, IMAGE)
-    assert len(files) == 24
+    # 25 = SOURCE_FILES: PR201 added deploy/router/trader_release.py (the trader-release COPY
+    # source) to the 24 train56 router inputs; the manifest pins every source file.
+    assert len(files) == 25
     assert artifacts[0][2] == "BUILD_LOG"
     artifacts[0][0].write_text("changed", encoding="utf-8")
     with pytest.raises(checks.ControlError, match="ARTIFACT_CHANGED"):
@@ -1375,7 +1377,8 @@ def test_legacy_manifest_cannot_start_current_image_controls(
 
 
 @pytest.mark.parametrize(
-    "mutation", ["none", "missing_bootstrap", "missing_core_subsets", "unmeasured_copy"]
+    "mutation",
+    ["none", "missing_bootstrap", "missing_core_subsets", "missing_manifest", "unmeasured_copy"],
 )
 def test_copy_census_includes_all_seven_binary_context_inputs(mutation: str) -> None:
     """Actual Docker producer, all eight public artifact DATA; no wheel/build acceptance."""
@@ -1393,10 +1396,14 @@ def test_copy_census_includes_all_seven_binary_context_inputs(mutation: str) -> 
     }
     artifacts.update({f"safe-box-wheels/public_{i}.whl": bytes([i]) for i in range(4)})
     files.update(artifacts)
+    # The generated context manifest the Dockerfile COPYs into /opt/trader (a BAKED_FILES row).
+    files["context-manifest.json"] = b"public generated manifest fixture"
     if mutation == "missing_bootstrap":
         del files["sbox-bootstrap/source.json"]
     elif mutation == "missing_core_subsets":
         del files["core-builder-subsets.json"]
+    elif mutation == "missing_manifest":
+        del files["context-manifest.json"]
     elif mutation == "unmeasured_copy":
         files["Dockerfile"] += b"\nCOPY --chmod=0444 source.json /opt/unmeasured.json\n"
     if mutation != "none":
@@ -1418,4 +1425,7 @@ def test_copy_census_includes_all_seven_binary_context_inputs(mutation: str) -> 
         {f"/opt/wheels/safebox/public_{i}.whl": checks.digest(bytes([i])) for i in range(4)}
     )
     assert {name: observed[name] for name in expected} == expected
+    assert observed["/opt/trader/context-manifest.json"] == checks.digest(
+        b"public generated manifest fixture"
+    )
     assert len(observed) == len(checks.BAKED_FILES) + len(expected)

@@ -167,37 +167,33 @@ def operation_controller_data(
     identity_reader = brain._CoreContextIdentityReader()
     identity = identity_reader.measure()
     projection_path, policy_path = operation_files_data(runtime.clock, root, identity)
-
-    def installed_data(clock: Clock, *, max_age_ms: int) -> installation_data.InstallationSnapshot:
-        assert clock is runtime.clock
-        assert max_age_ms == 300_000
-        current = identity_reader.measure()
-        data = projection_path.read_bytes()
-        specs = installation_data.decode_specs(
-            data,
-            now_mono_ns=clock.monotonic_ns(),
-            boot_id=current.boot_id,
-            time_namespace=current.time_namespace,
-            max_age_ms=max_age_ms,
-        )
-        return installation_data.InstallationSnapshot(data, specs)
+    mount = root / "mountinfo-DATA"
+    mount.write_text("1 2 0:3 / /run/trader-brain-installed ro - tmpfs none ro\n", encoding="utf-8")
 
     with pytest.MonkeyPatch.context() as patch:
-        patch.setattr(brain, "installed_snapshot", installed_data)
-        patch.setattr(installation_data, "installed_snapshot", installed_data)
+        # PR196: the original reader runs (codec, double read, freshness, original Clock);
+        # only its native IO leaves are DATA, so the factory's installation census and
+        # NativeHistory hold (brain._bind_installation_owner, as production_brain binds it).
+        patch.setattr(installation_data, "MOUNTINFO", mount)
+        patch.setattr(installation_data, "_boot_id", lambda: identity_reader.measure().boot_id)
+        patch.setattr(
+            installation_data,
+            "_time_namespace",
+            lambda: identity_reader.measure().time_namespace,
+        )
+        patch.setattr(installation_data, "_protected_projection", projection_path.read_bytes)
         patch.setattr(installation_data, "_protected_account_policy", policy_path.read_bytes)
         native_server = server.BrainServer(
             runtime, path=root / "brain.sock", socket_gid=os.getegid()
         )
-        installed = brain._InstallationOwner(runtime, native_server, make_ports([]).log)
-        runtime._bind_installation(installed)
-        native_server.bind_installation(installed)
+        installed = brain._bind_installation_owner(runtime, native_server, make_ports([]).log)
         contexts = AccountContextPublisher(runtime.journal, runtime.clock, identity_reader)
         runtime.bind_login_contexts(contexts)
         runtime.bind_status_contexts(contexts)
         operation = AccountOperationOwner(runtime, contexts)
         operation.recover()
         runtime.bind_account_operation_retirement(operation)
+        installed.initialize()  # The original factory's empty-native-registry baseline.
         controller = admin.BrainAdmin(base, runtime, files, contexts=contexts)
         controller.bind_account_operations(operation)
         try:

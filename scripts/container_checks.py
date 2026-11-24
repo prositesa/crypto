@@ -83,6 +83,7 @@ SOURCE_FILES: Final = (
     "deploy/router/brain_startup.py",
     "deploy/router/brain_startup_coordinator.py",
     "deploy/router/release_manifest.py",
+    "deploy/router/trader_release.py",
     "deploy/router/safebox_state.py",
     "deploy/router/sbox_health.py",
     "deploy/router/adv12_keyowner.py",
@@ -113,7 +114,18 @@ BAKED_FILES: Final = {
     ),
     "/usr/local/sbin/trader-brain": "deploy/router/wrappers.sh",
     "/usr/local/sbin/trader-safebox": "deploy/router/wrappers.sh",
-    "/usr/local/sbin/trader-release": "deploy/router/supervisor_image.py",
+    "/usr/local/sbin/trader-release": "deploy/router/trader_release.py",
+    "/usr/local/lib/trader-vps/trader_release.py": "deploy/router/trader_release.py",
+    "/usr/local/lib/trader-vps/release_manifest.py": "deploy/router/release_manifest.py",
+    "/usr/local/lib/python3.14/site-packages/deploy/router/trader_release.py": (
+        "deploy/router/trader_release.py"
+    ),
+    "/usr/local/lib/python3.14/site-packages/deploy/router/release_manifest.py": (
+        "deploy/router/release_manifest.py"
+    ),
+    # The generated context manifest itself (Dockerfile COPY into /opt/trader); its digest is
+    # measured from the complete context and is never written back into that manifest.
+    "/opt/trader/context-manifest.json": "deploy/router/context-manifest.json",
     "/usr/local/lib/trader-vps/safebox_state.py": "deploy/router/safebox_state.py",
     "/usr/local/bin/trader-sbox-health": "deploy/router/sbox_health.py",
     "/usr/local/lib/trader-vps/adv12_keyowner.py": "deploy/router/adv12_keyowner.py",

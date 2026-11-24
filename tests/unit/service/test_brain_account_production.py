@@ -29,7 +29,12 @@ from tests.unit.service.test_brain_account_context import files as files  # noqa
 from tests.unit.service.test_brain_account_status import (
     status_files as status_files,  # noqa: PLC0414 -- Explicit opt-in pytest fixture re-export.
 )
-from tests.unit.service.test_brain_installation_factory import Log, _hello, _settings
+from tests.unit.service.test_brain_installation_factory import (
+    Log,
+    _hello,
+    _settings,
+    projection_leaves,
+)
 from trader.agent.brain import journal as journal_module
 from trader.agent.brain.accounts import AccountBook, signin_session_id_of
 from trader.agent.brain.journal import BrainJournal, JournalBrokenError
@@ -38,7 +43,7 @@ from trader.agent.brain.runtime import BrainRuntime, RuntimeRefusedError
 from trader.sys.service import brain
 from trader.sys.service import brain_account_context as context
 from trader.sys.service.brain_admin import BrainAdmin, SettingsFile
-from trader.sys.service.brain_installation import InstallationSnapshot, InstallationUnavailableError
+from trader.sys.service.brain_installation import InstallationUnavailableError
 from trader.sys.service.brain_packs import PackStore
 from trader_domain import brain_adminwire as aw
 from trader_domain.brain_records import (
@@ -81,14 +86,6 @@ def _factory_inputs(
         assert max_age_ms == 300000
         return {P: replace(SPECS[P], tree_sha256=_TREE)}
 
-    def observed_snapshot(owner_clock: Clock, *, max_age_ms: int) -> InstallationSnapshot:
-        # Stable live-owner DATA, same compiled catalog as the original observation.
-        # This record establishes no protected-file, native mount or CLI authority.
-        return InstallationSnapshot(
-            b"account-factory-live-snapshot-DATA-v1",
-            observed(owner_clock, max_age_ms=max_age_ms),
-        )
-
     def boot_data() -> str:
         measured.append("synthetic-boot-leaf")
         return _BOOT
@@ -98,7 +95,16 @@ def _factory_inputs(
         return "kernel-global"
 
     patch.setattr(brain, "installed_specs", observed)
-    patch.setattr(brain, "installed_snapshot", observed_snapshot)
+    # PR196: the live owner samples the original reader (its census holds); the projection
+    # leaf is the same compiled-catalog observation, on the same boot and clock domain.
+    projection_leaves(
+        clock,
+        patch,
+        tmp_path / "installation-leaves",
+        tree=_TREE,
+        boot_id=_BOOT,
+        time_namespace="kernel-global",
+    )
     patch.setattr(brain, "installation_boot_id", boot_data)
     patch.setattr(brain, "installation_clock_domain", domain_data)
     return settings, clock, measured

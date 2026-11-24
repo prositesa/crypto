@@ -306,7 +306,7 @@ class AutomaticCanaryOwner:
             return
         account = source.account_id
         completed = self.human.runtime._status_completed.get((provider, account))  # noqa: SLF001 -- An actual completed native receipt must exist before arming.
-        if completed is None:
+        if not AutomaticCanaryOwner._old_receipt(self, provider, account, completed):
             return
         if source.due_utc_ns > now:
             AutomaticCanaryOwner._arm(self, source.due_utc_ns)

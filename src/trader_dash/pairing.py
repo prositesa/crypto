@@ -9,15 +9,12 @@ exchange, caller-supplied UID/paired flag, Core route or LIVE action exists.
 from __future__ import annotations
 
 import asyncio
-import inspect
 import os
 import socket
 import stat
 import struct
 import sys
-from dataclasses import dataclass, field
 from pathlib import Path
-from types import CodeType, FunctionType
 from typing import Final
 
 from trader_dash._device_sources import _native_sources, _SourceChangedError
@@ -46,8 +43,6 @@ SOCKET_MODE: Final = 0o660
 IO_TIMEOUT_S: Final = 1
 MAX_CLIENTS: Final = 4
 _PEER: Final = struct.Struct("3i")
-_CUSTODY: Final = DeviceCustody
-_ABSENT: Final = object()
 
 
 class PairingHeldError(RuntimeError):
@@ -115,43 +110,6 @@ def _retain_cleanup(
     if primary is not secondary:
         BaseException.add_note(primary, note)
     return primary
-
-
-@dataclass(frozen=True, slots=True)
-class _Operation:
-    name: str
-    function: FunctionType = field(repr=False)
-    code: CodeType = field(repr=False)
-    namespace: dict[str, object] = field(repr=False)
-    bindings: tuple[tuple[str, object], ...] = field(repr=False)
-
-    @classmethod
-    def of(cls, name: str) -> _Operation:
-        function = inspect.getattr_static(_CUSTODY, name)
-        _require(condition=type(function) is FunctionType)
-        if not isinstance(function, FunctionType):
-            raise PairingHeldError
-        namespace = function.__globals__
-        return cls(
-            name,
-            function,
-            function.__code__,
-            namespace,
-            tuple((key, namespace.get(key, _ABSENT)) for key in function.__code__.co_names),
-        )
-
-    def check(self) -> None:
-        _require(
-            condition=DeviceCustody is _CUSTODY
-            and inspect.getattr_static(_CUSTODY, self.name, None) is self.function
-            and self.function.__code__ is self.code
-            and self.function.__globals__ is self.namespace
-            and all(self.namespace.get(key, _ABSENT) is value for key, value in self.bindings)
-        )
-
-
-_ISSUE: Final = _Operation.of("issue_pairing")
-_REVOKE: Final = _Operation.of("revoke")
 
 
 class _Endpoint:
@@ -331,7 +289,7 @@ class PortalPairingServer:
     """One bounded operator transport over one actual original device owner."""
 
     def __init__(self, custody: DeviceCustody) -> None:
-        _require(condition=type(custody) is _CUSTODY)
+        _require(condition=type(custody) is DeviceCustody)
         self._custody = self._original_custody = custody
         self._endpoint = self._original_endpoint = _Endpoint(PAIR_SOCKET, PORTAL_UID, SOCKET_GID)
         self._acceptor: asyncio.Task[None] | None = None
@@ -348,14 +306,12 @@ class PortalPairingServer:
         _require(
             condition=type(self) is PortalPairingServer
             and self._custody is self._original_custody
-            and type(self._custody) is _CUSTODY
+            and type(self._custody) is DeviceCustody
             and self._endpoint is self._original_endpoint
             and type(self._endpoint) is _Endpoint
             and (self._endpoint.path, self._endpoint.uid, self._endpoint.gid)
             == (PAIR_SOCKET, PORTAL_UID, SOCKET_GID)
         )
-        _ISSUE.check()
-        _REVOKE.check()
         # These are the actual inherited custody facts, never operator fields.
         anchors = self._custody._anchors  # noqa: SLF001 -- Same held private file owner.
         uids = self._custody._uids  # noqa: SLF001 -- Original native custody identity.
@@ -387,8 +343,6 @@ class PortalPairingServer:
         _require(condition=not self._started and not self._closed)
         self._started = True
         try:
-            _ISSUE.check()
-            _REVOKE.check()
             self._endpoint.open()
             self._acceptor = asyncio.create_task(self._accept())
             self._acceptor.add_done_callback(self._done)
@@ -463,7 +417,7 @@ class PortalPairingServer:
 
     def _perform(self, request: PairingRequest) -> PairingReply:
         if type(request) is PairRequest:
-            issued = _ISSUE.function(self._custody)
+            issued = self._custody.issue_pairing()
             return PairReply(
                 v=1,
                 verb="pair.result",
@@ -472,7 +426,7 @@ class PortalPairingServer:
                 expires_ms=issued.expires_ms,
             )
         if type(request) is UnpairRequest:
-            changed = _REVOKE.function(self._custody, request.device_digest)
+            changed = self._custody.revoke(request.device_digest)
             return UnpairReply(v=1, verb="unpair.result", changed=changed)
         raise PairingWireError
 

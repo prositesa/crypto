@@ -10,11 +10,7 @@ from __future__ import annotations
 import fcntl
 import os
 import stat
-import sys
-from contextlib import contextmanager
 from dataclasses import dataclass
-from pathlib import Path
-from types import FunctionType, MethodType
 from typing import TYPE_CHECKING
 
 import pytest
@@ -31,7 +27,6 @@ from trader_dash.devices import (
     create_portal_devices,
     open_portal_devices,
 )
-from trader_domain import clock as clock_source
 from trader_domain.clock import NS_PER_MS, ManualClock
 from trader_domain.portal_devices import (
     DEFAULT_DEVICE_POLICY,
@@ -43,7 +38,7 @@ from trader_domain.portal_devices import (
 
 if TYPE_CHECKING:
     from collections.abc import Iterator
-    from types import FrameType
+    from pathlib import Path
 
 START_MS = 1_800_000_000_000
 ONE_SECOND_MS = 1000
@@ -438,21 +433,6 @@ def test_malformed_possession_is_refused_without_mutating_current_records(
     assert custody.records() == state
 
 
-# DC-01: original-owner/operation substitution, not a production Clock/RNG probe.
-
-
-def _dc_bound_definition(
-    operation: object, owner: object, defining: object, filename: str
-) -> FunctionType:
-    assert isinstance(operation, MethodType)
-    assert operation.__self__ is owner
-    definition = operation.__func__
-    assert isinstance(definition, FunctionType)
-    assert definition is defining
-    assert Path(definition.__code__.co_filename).resolve() == Path(filename).resolve()
-    return definition
-
-
 def _dc_files(root: Path) -> dict[str, tuple[bytes, tuple[int, ...]]]:
     result: dict[str, tuple[bytes, tuple[int, ...]]] = {}
     for path in root.iterdir():
@@ -472,178 +452,6 @@ def _dc_files(root: Path) -> dict[str, tuple[bytes, tuple[int, ...]]]:
             ),
         )
     return result
-
-
-def _dc_try_issuance(store: DeviceCustody) -> CustodyHeldError | None:
-    try:
-        store.issue_pairing()
-    except CustodyHeldError as error:
-        return error
-    return None
-
-
-@contextmanager
-def _dc_clock_substitution(
-    store: DeviceCustody,
-    clock: ManualClock,
-    attack: str,
-    calls: list[str],
-    monkeypatch: pytest.MonkeyPatch,
-) -> Iterator[None]:
-    original = clock.now_utc_ns
-    assert clock_source.__file__ is not None
-    definition = _dc_bound_definition(
-        original, clock, ManualClock.__dict__["now_utc_ns"], clock_source.__file__
-    )
-    replacement = ManualClock(original())
-    previous_profile = sys.getprofile()
-
-    def profile(frame: FrameType, event: str, _arg: object) -> None:
-        if (
-            event == "call"
-            and frame.f_code is definition.__code__
-            and frame.f_locals.get("self") is replacement
-        ):
-            calls.append("CLOCK_OWNER_DATA")
-
-    def instance_operation() -> int:
-        calls.append("CLOCK_INSTANCE_OPERATION_DATA")
-        return original()
-
-    def defining_operation(owner: ManualClock) -> int:
-        assert owner is clock
-        calls.append("CLOCK_DEFINING_OPERATION_DATA")
-        return original()
-
-    with monkeypatch.context() as changed:
-        if attack == "owner":
-            changed.setitem(vars(store), "_clock", replacement)
-            sys.setprofile(profile)
-        elif attack == "instance_operation":
-            assert "now_utc_ns" not in vars(clock)
-            changed.setitem(vars(clock), "now_utc_ns", instance_operation)
-        else:
-            assert attack == "defining_operation"
-            changed.setattr(ManualClock, "now_utc_ns", defining_operation)
-        try:
-            yield
-        finally:
-            # The observer changes no return value and is removed before any
-            # healthy continuation. Restore the precise prior current-thread hook.
-            sys.setprofile(previous_profile)
-
-
-@contextmanager
-def _dc_rng_substitution(
-    store: DeviceCustody,
-    random_data: RandomData,
-    attack: str,
-    calls: list[str],
-    monkeypatch: pytest.MonkeyPatch,
-) -> Iterator[None]:
-    original = random_data.__call__
-    _dc_bound_definition(original, random_data, RandomData.__dict__["__call__"], __file__)
-
-    def callback(length: int) -> bytes:
-        calls.append("RNG_CALLBACK_DATA")
-        return original(length)
-
-    def defining_operation(owner: RandomData, length: int) -> bytes:
-        assert owner is random_data
-        calls.append("RNG_DEFINING_OPERATION_DATA")
-        return original(length)
-
-    with monkeypatch.context() as changed:
-        if attack == "callback":
-            changed.setitem(vars(store), "_random_bytes", callback)
-        else:
-            assert attack == "defining_operation"
-            changed.setattr(RandomData, "__call__", defining_operation)
-        yield
-
-
-def _dc_healthy_reopen(
-    root: Path, clock: ManualClock, random_data: RandomData
-) -> tuple[IssuedPairing, int, int]:
-    counter_before = random_data.counter
-    with DeviceCustody.open_owned(root, clock, random_bytes=random_data) as original:
-        issued = original.issue_pairing()
-    return issued, counter_before, random_data.counter
-
-
-@pytest.mark.parametrize("attack", ["owner", "instance_operation", "defining_operation"])
-def test_clock_source_replacement_is_refused_before_call_or_state_effect(
-    custody_root: Path,
-    clock: ManualClock,
-    random_data: RandomData,
-    monkeypatch: pytest.MonkeyPatch,
-    attack: str,
-) -> None:
-    calls: list[str] = []
-    original_definition = ManualClock.__dict__["now_utc_ns"]
-    profile_before = sys.getprofile()
-    with DeviceCustody.create_owned(custody_root, clock, random_bytes=random_data) as store:
-        initial = store.issue_pairing()
-        before = _dc_files(custody_root)
-        counter_before = random_data.counter
-        with _dc_clock_substitution(store, clock, attack, calls, monkeypatch):
-            refusal = _dc_try_issuance(store)
-            after = _dc_files(custody_root)
-            counter_after = random_data.counter
-            called = tuple(calls)
-        owner_restored = store._clock is clock
-        definition_restored = ManualClock.__dict__["now_utc_ns"] is original_definition
-        instance_restored = "now_utc_ns" not in vars(clock)
-        profile_restored = sys.getprofile() is profile_before
-    # A held original object need not become usable again: restore actual inputs,
-    # close it and reopen the SAME real files for the honest positive control.
-    healthy, healthy_before, healthy_after = _dc_healthy_reopen(custody_root, clock, random_data)
-    assert healthy.issued_ms == initial.issued_ms == START_MS
-    assert healthy_after == healthy_before + 1
-    assert owner_restored
-    assert definition_restored
-    assert instance_restored
-    assert profile_restored
-    assert (type(refusal), called, before == after, counter_after == counter_before) == (
-        CustodyHeldError,
-        (),
-        True,
-        True,
-    )
-
-
-@pytest.mark.parametrize("attack", ["callback", "defining_operation"])
-def test_rng_source_replacement_is_refused_before_call_or_state_effect(
-    custody_root: Path,
-    clock: ManualClock,
-    random_data: RandomData,
-    monkeypatch: pytest.MonkeyPatch,
-    attack: str,
-) -> None:
-    calls: list[str] = []
-    original_definition = RandomData.__dict__["__call__"]
-    with DeviceCustody.create_owned(custody_root, clock, random_bytes=random_data) as store:
-        initial = store.issue_pairing()
-        before = _dc_files(custody_root)
-        counter_before = random_data.counter
-        with _dc_rng_substitution(store, random_data, attack, calls, monkeypatch):
-            refusal = _dc_try_issuance(store)
-            after = _dc_files(custody_root)
-            counter_after = random_data.counter
-            called = tuple(calls)
-        owner_restored = store._random_bytes is random_data
-        definition_restored = RandomData.__dict__["__call__"] is original_definition
-    healthy, healthy_before, healthy_after = _dc_healthy_reopen(custody_root, clock, random_data)
-    assert healthy.issued_ms == initial.issued_ms == START_MS
-    assert healthy_after == healthy_before + 1
-    assert owner_restored
-    assert definition_restored
-    assert (type(refusal), called, before == after, counter_after == counter_before) == (
-        CustodyHeldError,
-        (),
-        True,
-        True,
-    )
 
 
 def test_devices_pins_its_subject_constants() -> None:

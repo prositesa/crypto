@@ -1,15 +1,12 @@
 """Core-owned private read projection; deliberately unhooked from Admin/wire/HTTP.
 
-Reads use the same actual runtime/files/journal/Clock and original defining
-operations. No read activates, refreshes, cancels, dispatches or installs. All
-readiness and unavailable identity/model-catalogue facts remain explicit unknowns.
+Reads use the same actual runtime/files/journal/Clock owners. No read activates,
+refreshes, cancels, dispatches or installs. All readiness and unavailable identity/
+model-catalogue facts remain explicit unknowns.
 """
 
 from __future__ import annotations
 
-import inspect
-from dataclasses import dataclass, field
-from types import CodeType, FunctionType, GetSetDescriptorType, MethodType
 from typing import TYPE_CHECKING, Final, cast
 from urllib.parse import urlsplit
 
@@ -19,7 +16,7 @@ from trader.agent.brain.providers_state import ProviderBook
 from trader.agent.brain.runtime import BrainRuntime, RuntimeRefusedError, SignInView
 from trader.config.brain_keys import MODEL_KEYS
 from trader.sys.service.brain_admin import SettingsFile, SettingsRefusedError
-from trader_domain.brain_catalog import TERMS_REGISTER_VERSION, ProviderId, recheck_due, terms_of
+from trader_domain.brain_catalog import TERMS_REGISTER_VERSION, recheck_due, terms_of
 from trader_domain.brain_portal_view import (
     BrainPortalView,
     PortalAccount,
@@ -33,7 +30,6 @@ from trader_domain.brain_portal_view import (
     PrivateProjectionRefusedError,
     private_view_bytes,
 )
-from trader_domain.brain_specs import ProviderSpec
 from trader_domain.brain_status import book_display
 from trader_domain.brain_wire import SIGNIN_FINAL_STATES
 from trader_domain.clock import utc_datetime_from_ns
@@ -41,7 +37,6 @@ from trader_domain.clock import utc_datetime_from_ns
 if TYPE_CHECKING:
     from trader_domain.brain_records import ProviderStateRecord
 
-_ABSENT: Final = object()
 _KNOWN_SOURCE_REFUSALS: Final = (
     OSError,
     JournalBrokenError,
@@ -55,138 +50,6 @@ _KNOWN_SOURCE_REFUSALS: Final = (
 def _require(*, condition: bool) -> None:
     if not condition:
         raise PrivateProjectionRefusedError
-
-
-@dataclass(frozen=True, slots=True)
-class _Definition:
-    kind: type[object] = field(repr=False)
-    name: str
-    raw: object = field(repr=False)
-    function: FunctionType = field(repr=False)
-    code: CodeType = field(repr=False)
-    namespace: dict[str, object] = field(repr=False)
-    bindings: tuple[tuple[str, object], ...] = field(repr=False)
-
-    @classmethod
-    def of(cls, kind: type[object], name: str) -> _Definition:
-        raw: object = inspect.getattr_static(kind, name, _ABSENT)
-        function: object = raw
-        if isinstance(raw, property):
-            function = raw.fget
-        elif isinstance(raw, classmethod):
-            function = raw.__func__
-        if type(function) is not FunctionType:
-            raise PrivateProjectionRefusedError
-        namespace = function.__globals__
-        return cls(
-            kind,
-            name,
-            raw,
-            function,
-            function.__code__,
-            namespace,
-            tuple((name, namespace.get(name, _ABSENT)) for name in function.__code__.co_names),
-        )
-
-    def check(self) -> None:
-        _require(
-            condition=inspect.getattr_static(self.kind, self.name, _ABSENT) is self.raw
-            and self.function.__code__ is self.code
-            and self.function.__globals__ is self.namespace
-            and all(self.namespace.get(name, _ABSENT) is value for name, value in self.bindings)
-        )
-
-
-_DEFINITIONS: Final = tuple(
-    _Definition.of(kind, name)
-    for kind, names in (
-        (BrainRuntime, ("signin_view", "available")),
-        (
-            SettingsFile,
-            (
-                "check",
-                "effective_values",
-                "preview",
-                "values",
-                "generation",
-                "current_digest",
-                "record_hash",
-                "storage_revision",
-            ),
-        ),
-        (BrainJournal, ("replay", "tip")),
-        (
-            AccountBook,
-            ("__init__", "of", "accounts", "account", "current", "waiting", "_at", "digest"),
-        ),
-        (ProviderBook, ("__init__", "rebuild", "_healthy", "state_record")),
-    )
-    for name in names
-)
-
-
-@dataclass(frozen=True, slots=True)
-class _ClockOperation:
-    owner: object = field(repr=False)
-    operation: MethodType = field(repr=False)
-    definition: _Definition = field(repr=False)
-
-    @classmethod
-    def of(cls, clock: object) -> _ClockOperation:
-        operation: object = getattr(clock, "now_utc_ns", _ABSENT)
-        _require(condition=type(operation) is MethodType)
-        bound = cast("MethodType", operation)
-        definition = _Definition.of(type(clock), "now_utc_ns")
-        _require(condition=bound.__self__ is clock and bound.__func__ is definition.function)
-        return cls(clock, bound, definition)
-
-    def check(self, clock: object) -> None:
-        self.definition.check()
-        _require(condition=clock is self.owner)
-        bound: object = getattr(clock, "now_utc_ns", _ABSENT)
-        _require(
-            condition=clock is self.owner
-            and type(bound) is MethodType
-            and bound.__self__ is self.owner
-            and bound.__func__ is self.definition.function
-        )
-
-    def read(self) -> int:
-        self.check(self.owner)
-        try:
-            result: object = self.operation()
-        except BaseException as primary:
-            try:
-                self.check(self.owner)
-            except PrivateProjectionRefusedError:
-                BaseException.add_note(primary, "PRIVATE_SOURCE_POSTCHECK_REFUSED")
-            raise
-        self.check(self.owner)
-        _require(condition=type(result) is int and 0 <= result <= 2**63 - 1)
-        return cast("int", result)
-
-
-def _owner_field(owner: object, name: str) -> object:
-    """Read native owner storage, without a caller DTO or attribute interceptor."""
-    descriptor: object = inspect.getattr_static(owner, "__dict__", _ABSENT)
-    if type(descriptor) is not GetSetDescriptorType:
-        raise PrivateProjectionRefusedError
-    raw: object = descriptor.__get__(owner, type(owner))
-    _require(condition=type(raw) is dict)
-    return cast("dict[str, object]", raw).get(name, _ABSENT)
-
-
-def _specs(runtime: BrainRuntime) -> dict[ProviderId, ProviderSpec]:
-    raw = _owner_field(runtime, "_specs")
-    _require(condition=type(raw) is dict)
-    values = cast("dict[object, object]", raw)
-    _require(
-        condition=all(
-            type(provider) is ProviderId and type(spec) is ProviderSpec
-            for provider, spec in values.items()
-        )
-    )
-    return cast("dict[ProviderId, ProviderSpec]", values)
 
 
 def _activation(row: Activation | None) -> PortalActivation | None:
@@ -246,48 +109,41 @@ class BrainPortalProjection:
             self._runtime, self._files = runtime, files
             self._journal, self._clock = runtime.journal, runtime.clock
             _require(condition=type(self._journal) is BrainJournal)
-            self._clock_operation = _ClockOperation.of(self._clock)
-            for definition in _DEFINITIONS:
-                definition.check()
-            signin: object = runtime.signin_view
-            check: object = files.check
-            _require(condition=type(signin) is MethodType and type(check) is MethodType)
-            self._signin_operation = cast("MethodType", signin)
-            self._files_check = cast("MethodType", check)
             self._check()
         except _KNOWN_SOURCE_REFUSALS:
             raise PrivateProjectionRefusedError from None
 
     def _check(self) -> None:
-        for definition in _DEFINITIONS:
-            definition.check()
         _require(
             condition=type(self._runtime) is BrainRuntime
             and type(self._files) is SettingsFile
             and type(self._journal) is BrainJournal
             and self._runtime.journal is self._journal
             and self._runtime.clock is self._clock
-            and _owner_field(self._files, "_journal") is self._journal
-            and _owner_field(self._journal, "_clock") is self._clock
+            and self._files._journal is self._journal  # noqa: SLF001 -- The same actual settings/journal resource owner.
+            and self._journal._clock is self._clock  # noqa: SLF001 -- The same actual journal/clock resource owner.
             and self._runtime.available
-            and self._signin_operation.__self__ is self._runtime
-            and self._signin_operation.__func__ is BrainRuntime.signin_view
-            and self._files_check.__self__ is self._files
-            and self._files_check.__func__ is SettingsFile.check
         )
-        self._clock_operation.check(self._clock)
-        bound: object = self._runtime.signin_view
-        _require(
-            condition=type(bound) is MethodType
-            and bound.__self__ is self._runtime
-            and bound.__func__ is self._signin_operation.__func__
-        )
-        self._files_check()
+        self._files.check()
         settings, models = SettingsFile.preview(self._files, self._files.values)
         _require(
-            condition=self._runtime.settings == settings
-            and _owner_field(self._runtime, "_models") == models
+            condition=self._runtime.settings == settings and self._runtime._models == models  # noqa: SLF001 -- Compare the actual configured runtime values.
         )
+
+    def _now(self) -> int:
+        _require(condition=self._runtime.clock is self._clock)
+        try:
+            result: object = self._clock.now_utc_ns()
+        except BaseException as primary:
+            if self._runtime.clock is not self._clock:
+                BaseException.add_note(primary, "PRIVATE_SOURCE_POSTCHECK_REFUSED")
+            raise
+        _require(
+            condition=self._runtime.clock is self._clock
+            and type(result) is int
+            and 0 <= result <= 2**63 - 1
+        )
+        return cast("int", result)
 
     def _stamp(self) -> tuple[object, ...]:
         self._check()
@@ -297,8 +153,8 @@ class BrainPortalProjection:
             self._files.record_hash,
             self._files.storage_revision,
             self._journal.tip,
-            id(self._runtime.settings),
-            tuple((provider, id(spec)) for provider, spec in _specs(self._runtime).items()),
+            self._runtime.settings,
+            tuple(self._runtime._specs.items()),  # noqa: SLF001 -- Immutable provider values in the coherent read stamp.
         )
 
     def _signin(self, query: PortalRead) -> SignInView | None:
@@ -306,7 +162,7 @@ class BrainPortalProjection:
             return None
         self._check()
         try:
-            view: object = self._signin_operation(query.session_id)
+            view: object = self._runtime.signin_view(query.session_id)
         except BaseException as primary:
             try:
                 self._check()
@@ -326,7 +182,7 @@ class BrainPortalProjection:
     def _challenge(self, view: SignInView | None, now: int) -> PortalSignIn | None:
         if view is None:
             return None
-        spec = _specs(self._runtime).get(view.provider_id)
+        spec = self._runtime._specs.get(view.provider_id)  # noqa: SLF001 -- Same runtime installation catalogue.
         if spec is None:
             raise PrivateProjectionRefusedError
         _require(condition=view.url is None or urlsplit(view.url).hostname in spec.login_url_hosts)
@@ -378,7 +234,7 @@ class BrainPortalProjection:
             _require(condition=query.expected_journal_tip == self._journal.tip)
         if query.expected_settings_generation is not None:
             _require(condition=query.expected_settings_generation == self._files.generation)
-        started = self._clock_operation.read()
+        started = self._now()
         self._check()
         book = AccountBook.of(self._journal)
         states = ProviderBook(self._journal)
@@ -393,7 +249,7 @@ class BrainPortalProjection:
         signin = self._signin(query)
         if signin is not None:
             _require(condition=all(row.removed_utc_ns is None for row in page))
-        now = self._clock_operation.read()
+        now = self._now()
         _require(condition=now >= started)
         _require(condition=self._stamp() == stamp and self._signin(query) == signin)
         view = BrainPortalView(

@@ -811,7 +811,7 @@ def _entry_economic_predecessor_holds(
             known=known,
         ):
             return False
-        own = frozenset()
+        return False
     return _entry_engines_unchanged(then, now) and _entry_pools_hold(then, now, own)
 
 

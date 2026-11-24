@@ -1,0 +1,127 @@
+{
+  "format": "p7.b6.account-property-cost-observation.cache.v1",
+  "state": "FROZEN_PROPOSAL_UNRUN_NEVER_MERGE",
+  "base_source": "6c332aaca112b0d86027f731c9d2987c1ec568cb",
+  "baseline_tested_head": "6996b77cc8d85431f54ba188ca2b14fc4f027d2c",
+  "source": [
+    {
+      "path": "tests/unit/brain/account_property_cost_probe.py",
+      "operation": "ADD",
+      "before": null,
+      "after_sha256": "27939d241a2ea0d30b51b82559059913e1314a6382c8c97d292dc7e0df66d1bc",
+      "bytes": 5897
+    }
+  ],
+  "original_test_byte_held": "64b487e0dbd976c266d4edbaf83a5b2d538fcbc99f5b1bea3f2a3565ae7596fd",
+  "context_not_for_adoption": "context/tests/unit/brain/test_account_properties.py",
+  "original_properties_AST_held": true,
+  "existing_original_profile_and_semantic_owners_changed": false,
+  "Gate_shared_or_tracked_source_edited": false,
+  "original_route": "receipt.run_receipted diagnostic=True; ordinary pytest --leg B with -p observer + original file; never linux_gate run",
+  "windows": 3,
+  "max_function_rows": 72,
+  "raw_profile_or_arguments_or_locals": false,
+  "cost_cause": "UNKNOWN",
+  "existing_baseline_seconds": 54.1,
+  "profiling_overhead": "NOT_ISOLATED; no speed credit",
+  "static": {
+    "AST": "PARSED",
+    "Ruff": "GREEN",
+    "format": "GREEN",
+    "normal_strict_mypy": "GREEN",
+    "relaxations": []
+  },
+  "consumer_API_anchors": 13,
+  "apply": {
+    "check": 0,
+    "apply": 0,
+    "byte_exact_files": 1,
+    "reverse_check": 0,
+    "inverse_check": 0,
+    "deletion_executed": false
+  },
+  "patch": {
+    "path": "observer.patch",
+    "sha256": "8cdad2dd9243770cfde5e475e257d5b57dd0e26656b86e12028ef576a9f9ed46",
+    "bytes": 6372
+  },
+  "inverse": {
+    "path": "observer.inverse.patch",
+    "sha256": "40ec17eef11462cf5030b6dfc91a0e8bad678fc60a8ef5317cccfb7893144dd2",
+    "bytes": 6376
+  },
+  "archive": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\b6-account-properties-cost-observation-r7\\ACCOUNT_PROPERTY_COST_OBSERVATION_R7.zip",
+    "sha256": "88b127a3c039279a5e1dc1fa047c682db644eba850ec365e192b9a49c843c92b",
+    "CRC": "PASS",
+    "byte_exact_members": 12
+  },
+  "payload": [
+    {
+      "path": "source/tests/unit/brain/account_property_cost_probe.py",
+      "sha256": "27939d241a2ea0d30b51b82559059913e1314a6382c8c97d292dc7e0df66d1bc",
+      "bytes": 5897
+    },
+    {
+      "path": "context/tests/unit/brain/test_account_properties.py",
+      "sha256": "64b487e0dbd976c266d4edbaf83a5b2d538fcbc99f5b1bea3f2a3565ae7596fd",
+      "bytes": 13579
+    },
+    {
+      "path": "PROPOSAL.md",
+      "sha256": "248e9cd1055a6ef63d74cd72705e661a464ab43c77c1f1758474fc847aa59035",
+      "bytes": 4286
+    },
+    {
+      "path": "AST_PRESERVATION_PROOF.json",
+      "sha256": "ed7de8ee415ef6b55ad88f991d6cd987b73cbaa2ba67d6959ddfa4bd32c68388",
+      "bytes": 1438
+    },
+    {
+      "path": "APPLY_PROOF.json",
+      "sha256": "84d3c091a859f9f25eefb601240774846f135939abda9d4a1be37598199e02bf",
+      "bytes": 527
+    },
+    {
+      "path": "CONSUMER_PINS.json",
+      "sha256": "469d6cf1145e80f7e35fde009a6ac43daaf31a05a6ab17e96bf525220b7259a0",
+      "bytes": 5259
+    },
+    {
+      "path": "FUTURE_DIAGNOSTIC_PROPOSAL.json",
+      "sha256": "6933f7441ea67823878eeb5b748d8d2fc17836578fe40a2fd7e4818429c730cb",
+      "bytes": 1497
+    },
+    {
+      "path": "STATIC_RUFF.json",
+      "sha256": "848940aad4b5102867c508dcf536f22a8a8cb67539d942f8b45c816161d2d8ef",
+      "bytes": 283
+    },
+    {
+      "path": "STATIC_FORMAT.json",
+      "sha256": "9dfa67ed41e5305a9a6292641ca6885bc14cff67a9f5911fcf0064fc0f6dc517",
+      "bytes": 287
+    },
+    {
+      "path": "STATIC_MYPY.json",
+      "sha256": "4f07a064f576835e97c3dc965bff32dfa4060f195800cb2ca27d3b49ef10c8a5",
+      "bytes": 362
+    },
+    {
+      "path": "observer.patch",
+      "sha256": "8cdad2dd9243770cfde5e475e257d5b57dd0e26656b86e12028ef576a9f9ed46",
+      "bytes": 6372
+    },
+    {
+      "path": "observer.inverse.patch",
+      "sha256": "40ec17eef11462cf5030b6dfc91a0e8bad678fc60a8ef5317cccfb7893144dd2",
+      "bytes": 6376
+    }
+  ],
+  "runtime": "UNRUN",
+  "module_imported": false,
+  "future_execution_grant": false,
+  "prepared_mutants": "UNRUN",
+  "actual_source_custody": "already RETURN Root/P6; clean pushed6c332aaca1 retained; no runtime or writer grant",
+  "phase_acceptance": false
+}

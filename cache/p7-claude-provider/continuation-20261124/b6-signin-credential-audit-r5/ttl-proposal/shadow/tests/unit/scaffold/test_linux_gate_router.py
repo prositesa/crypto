@@ -1932,10 +1932,25 @@ def test_installed_role_initial_unpack_is_hash_bound_before_fixed_exec() -> None
         if isinstance(node.func, ast.Attribute) and node.func.attr == "timerfd_settime_ns"
     ]
     assert len(arms) == 1
-    assert {item.arg: ast.literal_eval(item.value) for item in arms[0].keywords} == {
-        "initial": 180000000000,
-        "interval": 0,
-    }
+    keywords = {item.arg: item.value for item in arms[0].keywords}
+    assert ast.dump(keywords["initial"]) == ast.dump(
+        ast.parse("role_seconds * 1000000000", mode="eval").body
+    )
+    assert ast.literal_eval(keywords["interval"]) == 0
+    selected = next(
+        node.value
+        for node in tree.body
+        if isinstance(node, ast.Assign)
+        and any(
+            isinstance(target, ast.Name) and target.id == "role_seconds" for target in node.targets
+        )
+    )
+    assert ast.dump(selected) == ast.dump(ast.parse("1200 if ttl_case else 180", mode="eval").body)
+    ttl_argv = shlex.split(
+        gate.root_role_start_command(run, "e" * 64, 1, 2, case=gate.BRAIN_SIGNIN_TTL_NATIVE_CASE)
+    )
+    assert ttl_argv[6:-1] == argv[6:]
+    assert ttl_argv[-1] == "brain-b6-signin-ttl"
     strings = {
         node.value
         for node in ast.walk(tree)
@@ -5074,7 +5089,7 @@ def _approved_bootstrap_binding() -> tuple[dict[str, Any], dict[str, Any]]:
 def test_approved_payload_metadata_admits_one_exact_large_leaf_and_keeps_source_default() -> None:
     scope = _approved_bootstrap_metadata_functions()
     binding, body = _approved_bootstrap_binding()
-    allowed = scope["approved_payload_rows"](binding, json.dumps(body))
+    allowed = scope["approved_payload_rows"](binding, body)
     assert allowed is True
     scope["rows_ok"](binding["payload"], allowed)
     # The same row is never admitted to source/wheel/default input tables.
@@ -5087,12 +5102,13 @@ def test_approved_payload_metadata_admits_one_exact_large_leaf_and_keeps_source_
 
 def test_approved_payload_metadata_refuses_duplicate_json_keys() -> None:
     scope = _approved_bootstrap_metadata_functions()
-    binding, body = _approved_bootstrap_binding()
+    _binding, body = _approved_bootstrap_binding()
     raw = json.dumps(body)
     duplicate = raw.replace('"case":', '"case": "brain-cli-approved-installed", "case":', 1)
     assert duplicate != raw
     with pytest.raises(SystemExit):
-        scope["approved_payload_rows"](binding, duplicate)
+        # The same original duplicate-key decoder now runs at the outer manifest read.
+        json.loads(duplicate, object_pairs_hook=scope["pairs"])
 
 
 @pytest.mark.parametrize(
@@ -5119,9 +5135,7 @@ def test_approved_payload_metadata_refuses_every_noncanonical_large_input(fault:
     else:
         binding["payload"]["foreign"] = {"size": 1, "sha256": "1" * 64}
     with pytest.raises(SystemExit):
-        scope["rows_ok"](
-            binding["payload"], approved=scope["approved_payload_rows"](binding, json.dumps(body))
-        )
+        scope["rows_ok"](binding["payload"], approved=scope["approved_payload_rows"](binding, body))
 
 
 def test_approved_courier_missing_fixed_canonical_artifact_has_no_synthetic_fallback(

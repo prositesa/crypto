@@ -1,0 +1,86 @@
+{
+  "kind": "CACHE_ONLY_CONCRETE_PROPOSAL_NOT_SOURCE_AUTHORIZED",
+  "base_head": "ca81e128c7c1bef6424b0896d84cce84eaa309b0",
+  "base_test_sha256": "3f493fa9daa82d576838814a5107947704e5a273982ff91a0c85b558c2b968bd",
+  "candidate_test_sha256": "ca2aaa0ea64240644c64dd40ac854f3e92e2700b39f419e56cf779035a7368a7",
+  "patch_sha256": "f00f8ae1368101ec62937193db3d152c32900166ea966edd2ee6bc9fe5259bc0",
+  "only_proposed_tracked_path": "tests/unit/service/test_native_paper_fill_protection.py",
+  "all_original_other_top_level_definitions_ast_held": {
+    "_PlanReturnProbe": true,
+    "_error": true,
+    "_scope_facts": true,
+    "_engine_facts": true,
+    "_saved_engine_basis": true,
+    "_failure_budget_facts": true,
+    "_uncapped_budget_interval": true,
+    "_new_cost_aggregates": true,
+    "_begin_cost": true,
+    "_finish_cost": true,
+    "_cost_snapshot": true,
+    "_retained_budget_report": true,
+    "_partial_budget_snapshot": true,
+    "_wrong_money_request": true,
+    "_assert_durable_reducing_bindings": true,
+    "_assert_normal_cover": true,
+    "test_delayed_fill_reaches_durable_cover_or_flat": true
+  },
+  "original_control_query_calls": {
+    "create_task": 0,
+    "call_later": 1,
+    "sleep": 0,
+    "monotonic_ns": 0,
+    "utc_ns": 0,
+    "read_events": 0,
+    "execute": 0,
+    "decode_decision_context": 0
+  },
+  "candidate_control_query_calls": {
+    "create_task": 0,
+    "call_later": 1,
+    "sleep": 0,
+    "monotonic_ns": 0,
+    "utc_ns": 0,
+    "read_events": 0,
+    "execute": 0,
+    "decode_decision_context": 0
+  },
+  "caps": {
+    "original_runtime_jobs_total": 4,
+    "direct_writer_run_operations": 4,
+    "decode_records_total": 32,
+    "async_labels": 6,
+    "calls_per_async_label": 2,
+    "retirement_tasks_after_existing_watchdog": 3,
+    "await_frames_per_task": 6
+  },
+  "actual_prior_native_slot_proof": {
+    "initial_settings": 2,
+    "total_used": 2,
+    "overflow": 0
+  },
+  "routing": "Only earliest actual TRADE reception on the already-observed Runtime repository; original commit/protect invocations confirm PRIMARY, never a repeated business predicate.",
+  "timing": "Async wall only; actual Writer thread wall/CPU; hierarchical inclusive, nonadditive; overhead NOT_ISOLATED; call admission+queue+require_full prelude is not pure queue.",
+  "decode": "Exact original bytes/anchors refs only during horizon; at most32 samples; grouping/hash only final after horizon, per physical/job scope; raw bytes never emitted and cleared by report.",
+  "retirement": "Same existing first-place30s watchdog only: actual Runtime._retirement / producer.pending / binding.economic.operations Task refs, max3; bounded await chain max6, no global scan/cancel/result. Missing refs do not prove retirement; pre-place hang remains UNKNOWN.",
+  "unknown": [
+    "original checkpoint entry monotonic (inline Clock expression has no retained now local)",
+    "cost before earliest selected TRADE reception",
+    "pure executor queue",
+    "cost beyond caps",
+    "retirement when no held Task or frame is available"
+  ],
+  "static": {
+    "kind": "CACHE_SHADOW_STATIC_NOT_SOURCE_QUALIFICATION",
+    "source_pin": "ca81e128c7c1bef6424b0896d84cce84eaa309b0",
+    "imports": 0,
+    "format": 0,
+    "ruff": 0,
+    "format-check": 0,
+    "ast": "PASS",
+    "candidate_sha256": "ca2aaa0ea64240644c64dd40ac854f3e92e2700b39f419e56cf779035a7368a7",
+    "mypy": 0
+  },
+  "mypy_context": "Shadow candidate checked in preserved worker ec2 product context; current ca81 method signatures were read and pinned as CACHE source snapshots. Actual ca81 source/fullPG still required after explicit Source ACK.",
+  "product_runtime": "UNRUN_BY_AUTHOR",
+  "tracked_status": ""
+}

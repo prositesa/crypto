@@ -67,6 +67,13 @@ def prepare():
     assert any(line.startswith('PREGATE GREEN ') for line in stdout.splitlines())
     required = wf.receipt.selected_scope(stdout, 'A', native=False)
     assert len(required) == 66
+    current = json.loads((CANON / '.cache/integration/p5-continuity-20261124/current-v7.json').read_text())
+    known = current.get('p5_current_diagnostics', {}).get('x86', {})
+    failed_source = current.get('p5_runtime_source')
+    if known.get('verdict') == 'INFRA_NO_GATE_SUMMARY' and failed_source:
+        same_product = not g.git(ROOT, 'diff', '--name-only', failed_source, HEAD, '--', 'src', 'scripts')
+        if same_product and 'tests/unit/service/test_native_paper_fill_protection.py' in required:
+            raise RuntimeError('KNOWN_CONSUMER_HANG: require terminal directed current consumer before broad qualification; no scope dropping or diagnostic-only escape')
     OUT.mkdir(parents=True, exist_ok=False)
     (OUT / 'scope.stdout.txt').write_text(stdout, encoding='utf-8')
     (OUT / 'scope.stderr.txt').write_text('', encoding='utf-8')
@@ -106,6 +113,23 @@ def finish():
     save('cleanup.json', {'removed':True, 'owned_container_absent':True, 'terminal_exit':receipt['exit'], 'phase_acceptance':False})
     print(json.dumps({'label':LABEL, 'exit':receipt['exit'], 'archive':digest, 'owned_cleanup':True}))
 
+def finish_infra():
+    plan = json.loads((OUT / 'plan.json').read_text())
+    receipt = json.loads((CANON / '.cache/integration/receipts' / (LABEL + '.json')).read_text())
+    assert receipt['state'] == 'TERMINAL' and receipt['exit'] == 3
+    assert receipt['identity'] == 'PROVEN_CLEAN_AND_UNCHANGED'
+    assert wf.receipt.unchanged(plan['before'], receipt['after'])
+    assert json.loads((OUT / 'owned-stop-sent.json').read_text())['sent']
+    assert not list((FROZEN / '.cache/linux-gate' / LABEL).glob('run-*/summary.json'))
+    capacity('capacity-after', after=True)
+    save('qualification-refused.json', {'reason':'Original full A66 never completed at known unresolved fill-protection consumer; own official early stop/process137/receipt3. No summary/outcome fabricated.', 'qualified':False, 'phase_acceptance':False})
+    archive, digest = wf.archive_logs(OUT, FROZEN, LABEL)
+    save('archive.json', {'path':str(archive), 'sha256':digest})
+    wf.cleanup(FROZEN, PARENT, ROOT, plan['before'])
+    assert not wf.receipt.present(FROZEN)
+    save('cleanup.json', {'removed':True, 'owned_container_absent':True, 'terminal_exit':3, 'original_gate_summary_present':False, 'phase_acceptance':False})
+    print(json.dumps({'label':LABEL, 'exit':3, 'archive':digest, 'owned_cleanup':True, 'qualification':False}))
+
 if __name__ == '__main__':
     mode, = sys.argv[1:]
     if mode == 'prepare':
@@ -114,5 +138,7 @@ if __name__ == '__main__':
         raise SystemExit(run())
     elif mode == 'finish':
         finish()
+    elif mode == 'finish-infra':
+        finish_infra()
     else:
         raise ValueError(mode)

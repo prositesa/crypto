@@ -1,0 +1,110 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/hardening/h2 tests/hardening/h3/test_gate_adversary.py tests/hardening/h3/test_secret_canary.py tests/hardening/h3/test_write_paths.py tests/hardening/h5/test_patient_kills.py tests/support tests/unit/adapters/test_face_production_context.py tests/unit/binance_market/test_parse_stream.py tests/unit/binance_market/test_trade_display_gap.py tests/unit/bus/test_outbox.py tests/unit/config/test_native_history_architecture.py tests/unit/ctl/test_clock_service.py tests/unit/execution/test_dispatch.py tests/unit/execution/test_dispatch_runtime.py tests/unit/execution/test_engine.py tests/unit/execution/test_liquidation_metadata.py tests/unit/execution/test_native_oms_outcome.py tests/unit/execution/test_native_tx1.py tests/unit/execution/test_oms.py tests/unit/execution/test_oms_fills.py tests/unit/execution/test_ownership_supplier.py tests/unit/execution/test_rc_ft.py tests/unit/execution/test_reservations_handoff.py tests/unit/execution/test_risk_delta.py tests/unit/risk/test_native_paper_prepared_entry.py tests/unit/service/test_admin_composition.py tests/unit/service/test_admin_controls.py tests/unit/service/test_admin_native.py tests/unit/service/test_admin_read_isolation.py tests/unit/service/test_admin_reads.py tests/unit/service/test_app.py tests/unit/service/test_control_runtime.py tests/unit/service/test_core_shutdown_owner.py tests/unit/service/test_current_safety_owner_integration.py tests/unit/service/test_default_paper_full_path.py tests/unit/service/test_execution_store.py tests/unit/service/test_native_operating_composition.py tests/unit/service/test_native_paper_fill_protection.py tests/unit/service/test_native_paper_financial_source.py tests/unit/service/test_native_paper_fresh_bootstrap.py tests/unit/service/test_native_paper_initial_state.py tests/unit/service/test_native_paper_inputs.py tests/unit/service/test_native_paper_service.py tests/unit/service/test_native_paper_system_journal.py tests/unit/service/test_native_risk_reads.py tests/unit/service/test_native_store_operating.py tests/unit/service/test_oms_runtime.py tests/unit/service/test_order_records.py tests/unit/service/test_paper_profiles.py tests/unit/service/test_paper_runtime.py tests/unit/service/test_production_execution_inputs.py tests/unit/service/test_runtime_inputs.py tests/unit/service/test_safety_boot.py tests/unit/service/test_safety_boot_causal.py tests/unit/service/test_safety_provision_entry.py tests/unit/service/test_safety_runtime.py tests/unit/service/test_server_admin.py tests/unit/store/test_amendments.py tests/unit/store/test_configuration_generation.py tests/unit/store/test_execution_runtime.py tests/unit/store/test_market_schema.py tests/unit/store/test_native_configuration.py tests/unit/store/test_native_store_health.py tests/unit/store/test_order_machine.py tests/unit/store/test_paper_startup_repository.py tests/unit/store/test_runtime_startup_loan.py
+........................................................................ [  5%]
+........................................................................ [ 11%]
+........................................................................ [ 17%]
+........................................................................ [ 23%]
+........................................................................ [ 29%]
+........................................................................ [ 35%]
+......................................................................FF [ 41%]
+................F.....................F.....F........................... [ 47%]
+..................................................................F...F. [ 53%]
+.........................................F.............................. [ 59%]
+......................................................................FF [ 65%]
+F..........................PREFIX16M-OBSERVATION {"EJ_construction_ns":257034770,"after_prefix":{"capacity":16777216,"device":2096,"end":563348,"format":"control.fallback.prefix.v1","head":"5e073c1d3968d4c4e15485af26eb7df9fec83a4fd5993ce854f60511976ff7ba","inode":80375,"seq":2049},"before_prefix":{"capacity":16777216,"device":2096,"end":563031,"format":"control.fallback.prefix.v1","head":"540b4fe009c559886b0f1ebc6ea2eb3217c6051c9682ea47fc3253595cebf64d","inode":80375,"seq":2048},"capacity_bytes":16777216,"captured_product_timeout_ms":500,"clock":"SystemClock","contended_snapshot_ns":157337232,"declared_historical_rows":2048,"fallback_construction_ns":105846468,"fixture_prefix_bytes":563031,"fixture_prefix_sha256":"3f964d9f1c749525e42374c67a009dd9dd9ec0b72f68ba4d05391fa941ed911c","format":"p5.control-prefix.read-observation.v1","guard_entry_ns":165881393,"history_loading":"PUBLIC DATA original codec batch, not per-note producer proof","machine":"x86_64","owner_uid":1000,"phase_accepted":false,"prefix_read_deadline_ns":null,"python":"3.14.8","setup_wait_ms":30000,"snapshot_ns":162169268,"software_approval":false,"spare_files":1,"stop_durable_note_returned":true,"stop_mutex_wait_ns":157222127,"stop_original_note_io_ns":98404113,"stop_total_ns":255626240,"structural_observation_complete":true,"suffix_ns":219161979,"timeout_purpose":"original note post-fsync deadline includes its read, excludes mutex wait; no prefix-only read deadline"}
+........F.............FILL-PROTECTION-BUDGET-PARTIAL {"budget_job_overflow": 2, "completeness": "PARTIAL_NOT_ATOMIC", "current_runtime_job_at_callback": {"association": "same runtime job handle; captured operation not inferred", "native_done": null, "native_present": false, "native_running": null, "present": true}, "deadline_ns": 1099801545064, "diagnostic_role": "PROTECTION", "error_flags": null, "event_overflow": 0, "first_fill_ns": 1094801545064, "jobs": [{"after_subject_horizon_association": {"captured_deadline_ns": 1099801545064, "dispatch_purpose": "PROTECT_STOP", "observation_boundary": "first_place_functional_watchdog", "origin_json_characters": 18820, "system_phase": "TX1", "work_argument_present": true, "work_kind": "SYSTEM", "work_type": "NativePaperWork"}, "calls": {"collect": {"deadline_ns": 1099801545064, "remaining_s": 2.512197598}, "start": {"deadline_ns": 1099801545064, "remaining_s": 2.512274617}, "worker": {"deadline_ns": 1099801545064, "remaining_s": 2.512096146}}, "original_seconds_error_roles": [], "performance": {"clock_role": "DIAGNOSTIC_ONLY_NOT_CONTROL", "diagnostic_overhead": "NOT_ISOLATED", "inline_writer_calls_unmeasured": 3, "json_cpu_ns": "UNMEASURED", "late_physical_body_may_outlive_call": true, "pure_executor_queue_ns": "UNKNOWN", "semantics": "HIERARCHICAL_INCLUSIVE_NONADDITIVE", "spans": {"journal_capture_source": {"completed": 1, "exceptions": 0, "max_wall_ns_inclusive": 49842029, "started": 1, "thread_cpu_ns_inclusive": 48757113, "wall_ns_inclusive": 49842029}, "journal_publish_pending": {"completed": 1, "exceptions": 0, "max_wall_ns_inclusive": 48758094, "started": 1, "thread_cpu_ns_inclusive": 41177946, "wall_ns_inclusive": 48758094}, "journal_verify": {"completed": 1, "exceptions": 0, "max_wall_ns_inclusive": 33433857, "started": 1, "thread_cpu_ns_inclusive": 33273886, "wall_ns_inclusive": 33433857}, "journal_verify.advance_risk": {"completed": 1, "exceptions": 0, "max_wall_ns_inclusive": 3862, "started": 1, "thread_cpu_ns_inclusive": 3848, "wall_ns_inclusive": 3862}, "journal_verify.economic": {"completed": 1, "exceptions": 0, "max_wall_ns_inclusive": 13123353, "started": 1, "thread_cpu_ns_inclusive": 12969418, "wall_ns_inclusive": 13123353}, "journal_verify.from_bytes": {"completed": 2, "exceptions": 0, "max_wall_ns_inclusive": 9983744, "started": 2, "thread_cpu_ns_inclusive": 16780016, "wall_ns_inclusive": 16777601}, "journal_verify.next_machine": {"completed": 1, "exceptions": 0, "max_wall_ns_inclusive": 993443, "started": 1, "thread_cpu_ns_inclusive": 994130, "wall_ns_inclusive": 993443}, "prepare_native_paper_system": {"completed": 1, "exceptions": 0, "max_wall_ns_inclusive": 9164513, "started": 1, "thread_cpu_ns_inclusive": 8405252, "wall_ns_inclusive": 9164513}, "repository_consume": {"completed": 2, "exceptions": 0, "max_wall_ns_inclusive": 394638667, "started": 2, "thread_cpu_ns_inclusive": 387833348, "wall_ns_inclusive": 407127340}, "repository_sync": {"completed": 2, "exceptions": 0, "max_wall_ns_inclusive": 395585992, "started": 2, "thread_cpu_ns_inclusive": 389033122, "wall_ns_inclusive": 408330783}, "repository_sync.read_events": {"completed": 3, "exceptions": 0, "max_wall_ns_inclusive": 558892, "started": 3, "thread_cpu_ns_inclusive": 642604, "wall_ns_inclusive": 644128}, "retained_worker": {"completed": 1, "exceptions": 0, "max_wall_ns_inclusive": 885116473, "started": 1, "thread_cpu_ns_inclusive": 401655, "wall_ns_inclusive": 885116473}, "writer_admission_queue_prelude": {"completed": 5, "exceptions": 0, "max_wall_ns_inclusive": 230516, "started": 5, "thread_cpu_ns_inclusive": null, "wall_ns_inclusive": 847691}, "writer_call": {"completed": 5, "exceptions": 0, "max_wall_ns_inclusive": 883646924, "started": 5, "thread_cpu_ns_inclusive": 210494, "wall_ns_inclusive": 884920639}, "writer_operation": {"completed": 5, "exceptions": 0, "max_wall_ns_inclusive": 883385002, "started": 5, "thread_cpu_ns_inclusive": 825609812, "wall_ns_inclusive": 883651996}}, "verify_sample_caps": {"each_direct_child": 64, "journal_verify": 16}, "verify_sample_drops": {"journal_verify": 0, "journal_verify.advance_risk": 0, "journal_verify.economic": 0, "journal_verify.from_bytes": 0, "journal_verify.next_machine": 0}}, "phase": "worker", "repeated_calls": {}, "wait_ms": 30000}, {"after_subject_horizon_association": {"captured_deadline_ns": 1099801545064, "dispatch_purpose": "PROTECT_STOP", "observation_boundary": "first_place_functional_watchdog", "origin_json_characters": 18820, "system_phase": "TX2", "work_argument_present": true, "work_kind": "SYSTEM", "work_type": "NativePaperWork"}, "calls": {"collect": {"deadline_ns": 1099801545064, "remaining_s": 1.619872535}, "start": {"deadline_ns": 1099801545064, "remaining_s": 1.619952228}, "worker": {"deadline_ns": 1099801545064, "remaining_s": 1.619805074}}, "original_seconds_error_roles": [], "performance": {"clock_role": "DIAGNOSTIC_ONLY_NOT_CONTROL", "diagnostic_overhead": "NOT_ISOLATED", "inline_writer_calls_unmeasured": 3, "json_cpu_ns": "UNMEASURED", "late_physical_body_may_outlive_call": true, "pure_executor_queue_ns": "UNKNOWN", "semantics": "HIERARCHICAL_INCLUSIVE_NONADDITIVE", "spans": {"journal_capture_source": {"completed": 1, "exceptions": 0, "max_wall_ns_inclusive": 57878231, "started": 1, "thread_cpu_ns_inclusive": 50673541, "wall_ns_inclusive": 57878231}, "journal_publish_pending": {"completed": 1, "exceptions": 0, "max_wall_ns_inclusive": 42436251, "started": 1, "thread_cpu_ns_inclusive": 42271166, "wall_ns_inclusive": 42436251}, "journal_verify": {"completed": 1, "exceptions": 0, "max_wall_ns_inclusive": 43639839, "started": 1, "thread_cpu_ns_inclusive": 43363831, "wall_ns_inclusive": 43639839}, "journal_verify.advance_risk": {"completed": 1, "exceptions": 0, "max_wall_ns_inclusive": 625795, "started": 1, "thread_cpu_ns_inclusive": 629216, "wall_ns_inclusive": 625795}, "journal_verify.economic": {"completed": 1, "exceptions": 0, "max_wall_ns_inclusive": 14672015, "started": 1, "thread_cpu_ns_inclusive": 14556412, "wall_ns_inclusive": 14672015}, "journal_verify.from_bytes": {"completed": 2, "exceptions": 0, "max_wall_ns_inclusive": 12018710, "started": 2, "thread_cpu_ns_inclusive": 22940871, "wall_ns_inclusive": 22946492}, "journal_verify.next_machine": {"completed": 1, "exceptions": 0, "max_wall_ns_inclusive": 1998900, "started": 1, "thread_cpu_ns_inclusive": 2000389, "wall_ns_inclusive": 1998900}, "prepare_native_paper_system": {"completed": 1, "exceptions": 0, "max_wall_ns_inclusive": 7930868, "started": 1, "thread_cpu_ns_inclusive": 7932309, "wall_ns_inclusive": 7930868}, "repository_consume": {"completed": 2, "exceptions": 0, "max_wall_ns_inclusive": 431386375, "started": 2, "thread_cpu_ns_inclusive": 415655119, "wall_ns_inclusive": 444296576}, "repository_sync": {"completed": 2, "exceptions": 0, "max_wall_ns_inclusive": 432319223, "started": 2, "thread_cpu_ns_inclusive": 416890969, "wall_ns_inclusive": 445536399}, "repository_sync.read_events": {"completed": 3, "exceptions": 0, "max_wall_ns_inclusive": 1208088, "started": 3, "thread_cpu_ns_inclusive": 910278, "wall_ns_inclusive": 1933704}, "retained_worker": {"completed": 1, "exceptions": 0, "max_wall_ns_inclusive": 947289521, "started": 1, "thread_cpu_ns_inclusive": 694169, "wall_ns_inclusive": 947289521}, "writer_admission_queue_prelude": {"completed": 5, "exceptions": 0, "max_wall_ns_inclusive": 439357, "started": 5, "thread_cpu_ns_inclusive": null, "wall_ns_inclusive": 1021422}, "writer_call": {"completed": 5, "exceptions": 0, "max_wall_ns_inclusive": 944974957, "started": 5, "thread_cpu_ns_inclusive": 261723, "wall_ns_inclusive": 946509673}, "writer_operation": {"completed": 5, "exceptions": 0, "max_wall_ns_inclusive": 944690865, "started": 5, "thread_cpu_ns_inclusive": 883921056, "wall_ns_inclusive": 944973758}}, "verify_sample_caps": {"each_direct_child": 64, "journal_verify": 16}, "verify_sample_drops": {"journal_verify": 0, "journal_verify.advance_risk": 0, "journal_verify.economic": 0, "journal_verify.from_bytes": 0, "journal_verify.next_machine": 0}}, "phase": "worker", "repeated_calls": {}, "wait_ms": 30000}], "observation_phase": "entered", "original_exception_type": null, "place_phase": "entered", "pre_place_hang": "UNKNOWN_NO_WATCHDOG_BEFORE_FIRST_PLACE", "reason": "first_place_functional_watchdog", "scalar_wait_frames": [], "total_job_overflow": 2, "total_job_slots_used": 4, "unobserved": "UNKNOWN", "watchdog_delay_ms": 30000}
+Timeout (0:02:00)!
+Thread 0x00007ebd8ffff6c0 [asyncio_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007ebdacbd86c0 [store-writer_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007ebdad3d96c0 [store-writer_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007ebdae3db6c0 [loopback-stream] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 452 in select
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 2024 in _run_once
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 678 in run_forever
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 707 in run_until_complete
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128 in run
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205 in run
+  File "/work/tests/unit/ctl/test_market_loopback_hub.py", line 282 in _run
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007ebdadbda6c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007ebdaebdc6c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007ebd8effd6c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007ebdbbf41380 [python] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 452 in select
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 2024 in _run_once
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 678 in run_forever
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 707 in run_until_complete
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128 in run
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205 in run
+  File "/work/tests/unit/service/test_native_paper_market_delivery.py", line 1535 in test_delayed_primary_fill_is_observed_and_protected_before_market_ack
+  File "/work/tests/unit/service/test_native_paper_fill_protection.py", line 1581 in test_delayed_fill_reaches_durable_cover_or_flat
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 167 in pytest_pyfunc_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 1707 in runtest
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 184 in pytest_runtest_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 250 in <lambda>
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 361 in from_call
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 249 in call_and_report
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 139 in runtestprotocol
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 118 in pytest_runtest_protocol
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 408 in pytest_runtestloop
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 384 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 330 in wrap_session
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 377 in pytest_cmdline_main
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 229 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 253 in _console_main
+  File "/opt/venv/lib/python3.14/site-packages/pytest/__main__.py", line 9 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 203 in _run_module_as_main
+RED P5-CURRENT-ca81e1-A: pytest-A: no result line (exit 137; C:\Users\NSDAA\CRYPTO\.cache\integration\frozen\P5-CURRENT-ca81e1-A\.cache\linux-gate\P5-CURRENT-ca81e1-A\run-0001\pytest-A.log)

@@ -1,0 +1,55 @@
+line-too-long: Line too long (102 > 100)
+  --> tests\unit\brain\account_property_cost_probe.py:24:101
+   |
+22 |     "test_only_human_commands_authorize_immediate_or_deferred_account_changes": "account-sequence",
+23 |     "tests/unit/brain/test_account_properties.py::"
+24 |     "test_runner_never_selects_another_account_from_results_or_requested_accounts": "runner-sequence",
+   |                                                                                                     ^^
+25 | }
+   |
+
+line-too-long: Line too long (102 > 100)
+   --> tests\unit\brain\account_property_cost_probe.py:146:101
+    |
+144 | def pytest_terminal_summary(terminalreporter: TerminalReporter) -> None:
+145 |     phases = [row.phase for row in _observations]
+146 |     complete = sorted(phases) == ["account-sequence", "collection", "runner-sequence"] and not _errors
+    |                                                                                                     ^^
+147 |     terminalreporter.write_sep("=", "ACCOUNT PROPERTY COST OBSERVATION — NEVER MERGE")
+148 |     terminalreporter.write_line(
+    |
+
+line-too-long: Line too long (108 > 100)
+   --> tests\unit\brain\account_property_cost_probe.py:156:101
+    |
+154 |                 "profile_override": False,
+155 |                 "clock": "cProfile default elapsed timer; current thread only, includes blocking",
+156 |                 "window": "collection after sessionstart; each selected whole setup/call/teardown protocol",
+    |                                                                                                     ^^^^^^^^
+157 |                 "excluded": "pytest/plugin/conftest startup before sessionstart; other threads/processes",
+158 |                 "cumulative_is_inclusive_not_additive": True,
+    |
+
+line-too-long: Line too long (106 > 100)
+   --> tests\unit\brain\account_property_cost_probe.py:157:101
+    |
+155 |                 "clock": "cProfile default elapsed timer; current thread only, includes blocking",
+156 |                 "window": "collection after sessionstart; each selected whole setup/call/teardown protocol",
+157 |                 "excluded": "pytest/plugin/conftest startup before sessionstart; other threads/processes",
+    |                                                                                                     ^^^^^^
+158 |                 "cumulative_is_inclusive_not_additive": True,
+159 |                 "profiling_overhead": "NOT_ISOLATED; do not compare this wall time to the baseline as a speed result",
+    |
+
+line-too-long: Line too long (118 > 100)
+   --> tests\unit\brain\account_property_cost_probe.py:159:101
+    |
+157 |                 "excluded": "pytest/plugin/conftest startup before sessionstart; other threads/processes",
+158 |                 "cumulative_is_inclusive_not_additive": True,
+159 |                 "profiling_overhead": "NOT_ISOLATED; do not compare this wall time to the baseline as a speed result",
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^
+160 |                 "row_limit_per_sort_per_window": ROW_LIMIT,
+161 |                 "observations": [asdict(row) for row in _observations],
+    |
+
+Found 7 errors (2 fixed, 5 remaining).

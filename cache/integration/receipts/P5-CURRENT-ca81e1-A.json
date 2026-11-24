@@ -85,7 +85,15 @@
   "tracked_files": 2698,
   "tracked_index_sha256": "2a1f57a214c6e97fe9b18745706dbe9ae6a50fc2ae34c165ec144b7f5108d940"
  },
- "after": null,
+ "after": {
+  "utc": "2026-11-24T22:53:57Z",
+  "head": "ca81e128c7c1bef6424b0896d84cce84eaa309b0",
+  "tree": "db1ec4e0837e721329eb19103ea85a7319d12217",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2698,
+  "tracked_index_sha256": "2a1f57a214c6e97fe9b18745706dbe9ae6a50fc2ae34c165ec144b7f5108d940"
+ },
  "scope": {
   "base": "ee05750bfe1078b8bce462c4900438214456d9d4",
   "delta": true,
@@ -161,10 +169,12 @@
   "platform": "x86",
   "x86_only_mutation_policy": []
  },
- "state": "RUNNING",
- "identity": "IDENTITY_UNPROVEN",
- "exit": null,
- "result_lines": [],
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 3,
+ "result_lines": [
+  "RED P5-CURRENT-ca81e1-A: pytest-A: no result line (exit 137; C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\P5-CURRENT-ca81e1-A\\.cache\\linux-gate\\P5-CURRENT-ca81e1-A\\run-0001\\pytest-A.log)"
+ ],
  "worktree_lock": "locked",
  "child_pid": 674328
 }

@@ -1,0 +1,183 @@
+{
+  "format": "p7.b6.account-property4.actual-delivery.v1",
+  "state": "TERMINAL_GREEN_COMPONENT_DIAGNOSTIC",
+  "base": "10c663588a10c8424535e22e306e227dd985e49e",
+  "claim_commit": "167d27afbe",
+  "tested_commit": "6996b77cc8d85431f54ba188ca2b14fc4f027d2c",
+  "final_clean_pushed_commit": "6c332aaca112b0d86027f731c9d2987c1ec568cb",
+  "branch": "codex/p7-account-properties-01a20b62",
+  "source_custody": {
+    "base": "10c663588a10c8424535e22e306e227dd985e49e",
+    "claim_commit": "167d27afbe",
+    "tested_source_commit": "6996b77cc8d85431f54ba188ca2b14fc4f027d2c",
+    "final_clean_pushed_commit": "6c332aaca112b0d86027f731c9d2987c1ec568cb",
+    "remote_head_verified": "6c332aaca112b0d86027f731c9d2987c1ec568cb",
+    "branch": "codex/p7-account-properties-01a20b62",
+    "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p7-account-properties-01a20b62",
+    "status_porcelain": [],
+    "new_test": {
+      "path": "tests/unit/brain/test_account_properties.py",
+      "sha256": "64b487e0dbd976c266d4edbaf83a5b2d538fcbc99f5b1bea3f2a3565ae7596fd",
+      "git_blob": "79503b4978144d52a21e96cf1e880ef0022b6ee2",
+      "full_index_patch_sha256": "af5634cf2047b1f112ffad18fc1634938e1463056fee2da00252162b17aa002c"
+    },
+    "changed_paths_since_P6_base": [
+      "docs/HANDOFF.md",
+      "docs/spec/lessons.md",
+      "docs/spec/mistakes-ledger.md",
+      "tests/unit/brain/test_account_properties.py"
+    ],
+    "changed_paths_after_tested_source": [
+      "docs/HANDOFF.md",
+      "docs/spec/lessons.md",
+      "docs/spec/mistakes-ledger.md"
+    ],
+    "all_product_existing_tests_scripts_tools_configuration_byte_held": true,
+    "actual_direct_consumers_held": 17,
+    "consumer_anchors": 36,
+    "custody_returned_to": "Root / P6",
+    "delegated_future_write_or_runtime": false,
+    "runtime_result": "DIAG_GREEN",
+    "runtime_archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P7-ACCOUNT4-6996B77-B-20261125.zip",
+    "runtime_archive_sha256": "b746600649de940fabbd84c0e904365ef681701b72fadd74345e339517cafa7a",
+    "runtime_identity": "PROVEN_CLEAN_AND_UNCHANGED",
+    "owned_freeze_removed": true,
+    "source_worktree_retained_clean_for_integration": true,
+    "mutants_unrun": true,
+    "whole_phase_acceptance": false
+  },
+  "actual_static": "AST/Ruff/format/normal strict Mypy GREEN with current P6 dependencies",
+  "diagnostic": {
+    "label": "DIAG-P7-ACCOUNT4-6996B77-B-20261125",
+    "target": "x86",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "passed": 2,
+    "other_outcomes": 0,
+    "pytest_reported_seconds": 54.1,
+    "official_pytest_step_seconds": 56.4,
+    "snapshot_seconds": 110.0,
+    "install_seconds": 2.2,
+    "receipted_wall_seconds": 182.0238775999751,
+    "max_rss_kib": 235968,
+    "profile": "dev100 inferred from exact original full child environment and conftest contract; not recorded directly",
+    "per_property_or_collection_durations": null,
+    "cost_attribution": "NOT_ISOLATED",
+    "runtime_receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\DIAG-P7-ACCOUNT4-6996B77-B-20261125.json",
+    "runtime_result": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\b6-account-properties-adoption-01a20b62\\DIAG-P7-ACCOUNT4-6996B77-B-20261125\\result.json",
+    "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P7-ACCOUNT4-6996B77-B-20261125.zip",
+    "archive_sha256": "b746600649de940fabbd84c0e904365ef681701b72fadd74345e339517cafa7a",
+    "archive_members_verified": 8,
+    "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+    "owned_freeze_removed": true,
+    "owned_container_removed": true,
+    "tests_rerun": false,
+    "mutants_run": false
+  },
+  "delivery_archive": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\b6-account-properties-adoption-01a20b62\\ACCOUNT_PROPERTY4_ACTUAL_DELIVERY.zip",
+    "sha256": "9357134b8254216a9a64290eda270dfc41c509633570800083ee434fb61acebb",
+    "CRC": "PASS",
+    "all_members_byte_exact": true,
+    "members": [
+      {
+        "path": "ADOPTED_TEST.patch",
+        "sha256": "af5634cf2047b1f112ffad18fc1634938e1463056fee2da00252162b17aa002c",
+        "bytes": 14234
+      },
+      {
+        "path": "SOURCE_CUSTODY.json",
+        "sha256": "bffa7c73c4331f9ef130dcd9fea2615f439fba81a8b588895fd3ced8b990edd8",
+        "bytes": 1822
+      },
+      {
+        "path": "ACTUAL_SOURCE_CONTEXT.json",
+        "sha256": "f7bffbbf5aa190435a6de48756955bc07320a5f5c2b201b924f1eb7f5d4cb7c8",
+        "bytes": 6171
+      },
+      {
+        "path": "ACTUAL_RESULT_PROOF.json",
+        "sha256": "156eea3f9a7902b045870e39eda1957432fa668b8e79520b9ef6b168344af5ab",
+        "bytes": 2184
+      },
+      {
+        "path": "PROFILE_CONTEXT.json",
+        "sha256": "86f8a8cf9a85718c40996e96f81bc97dc2d64961c0d6149e4a745a3213ce3214",
+        "bytes": 2846
+      },
+      {
+        "path": "STATIC_RUFF.json",
+        "sha256": "e9bc49d05eb100fd7229ba1b28ec1f37a4ec57bdfefe384557e0719e78bab196",
+        "bytes": 363
+      },
+      {
+        "path": "STATIC_FORMAT.json",
+        "sha256": "9be624f7e6b028afbba04c5ebfa96aaca7e5ebcccb39bf4a6c3675ed8e521210",
+        "bytes": 367
+      },
+      {
+        "path": "STATIC_MYPY.json",
+        "sha256": "881aa736bffe0ef49aa33123706a7998712cbb96984dc8dc597ed785cee98e79",
+        "bytes": 551
+      },
+      {
+        "path": "SYNC_START.json",
+        "sha256": "6f6bebfef5ec89cf7d42123c2bb57a65a47b9c79e43eb8e16114ee51c8933f5f",
+        "bytes": 328
+      },
+      {
+        "path": "SYNC_CLAIM.json",
+        "sha256": "849cbe9caa8cc504eb030be79c6594b287a1dd921705d0a8a688589798937f5d",
+        "bytes": 377
+      },
+      {
+        "path": "SYNC_FINISH.json",
+        "sha256": "156bcdb79f0d179905709b65eb6b020f84728cd779f73cceb8bb0803b9f973b5",
+        "bytes": 392
+      },
+      {
+        "path": "JOB_METADATA_INITIAL.json",
+        "sha256": "75310bdf2bb9aa7976b7ef72a9fb599569d9fc83be8fc169022160e7aa3238ee",
+        "bytes": 113
+      },
+      {
+        "path": "run_account_diag.py",
+        "sha256": "6016aec80baa7265be62b3e18709919414ce433c664f0746d21023af32dbe0f8",
+        "bytes": 7877
+      },
+      {
+        "path": "DIAG-P7-ACCOUNT4-6996B77-B-20261125/result.json",
+        "sha256": "d09fc16a485d3b046fc7e9ea58011134471be2d0ee2f0fdbb723e42232ec5f01",
+        "bytes": 5024
+      },
+      {
+        "path": "DIAG-P7-ACCOUNT4-6996B77-B-20261125/source.json",
+        "sha256": "a415d7cfa49384ee537b35f559bab17527caec9131b6f7ab6566a447f07d071a",
+        "bytes": 4814
+      },
+      {
+        "path": "source/docs/HANDOFF.md",
+        "sha256": "6cdf0664c53eeed614051f354024c47621482de010e7b9c496510f410eb1abb7",
+        "bytes": 447097
+      },
+      {
+        "path": "source/docs/spec/lessons.md",
+        "sha256": "9a9137acf2f66e5e1c4cc4dea0d1366610ee49e89e687c929158f38c28b5724f",
+        "bytes": 89510
+      },
+      {
+        "path": "source/docs/spec/mistakes-ledger.md",
+        "sha256": "e622e506b9fe0758b5454f794da9adf90039a6b4859d66131d9743b3642b6eec",
+        "bytes": 665910
+      },
+      {
+        "path": "source/tests/unit/brain/test_account_properties.py",
+        "sha256": "64b487e0dbd976c266d4edbaf83a5b2d538fcbc99f5b1bea3f2a3565ae7596fd",
+        "bytes": 13579
+      }
+    ]
+  },
+  "sync": "start + claim + finish terminal LOCK_HELD exit1, locks preserved without bypass",
+  "custody": "RETURN Root / P6; clean task worktree retained",
+  "qualifying_B_A_native_or_phase_acceptance": false
+}

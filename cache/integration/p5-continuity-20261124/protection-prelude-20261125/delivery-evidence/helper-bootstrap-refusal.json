@@ -1,0 +1,7 @@
+{
+  "scope": "WORKFLOW_HELPER_ONLY_NOT_PRODUCT",
+  "original_error": "SyntaxError: unterminated string literal (detected at line 1)",
+  "cause": "PowerShell quoting in an attempted Python -c helper-text adaptation",
+  "source_or_runtime_action_launched": false,
+  "correction": "Explicit absolute-path helper file with AST parse before write; no interpolated shell source."
+}

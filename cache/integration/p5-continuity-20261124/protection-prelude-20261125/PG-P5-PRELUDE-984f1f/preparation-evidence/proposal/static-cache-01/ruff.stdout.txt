@@ -1,0 +1,79 @@
+too-many-arguments: Too many arguments in function definition (9 > 7)
+   --> tests\unit\service\test_native_paper_fill_protection.py:524:9
+    |
+522 |         self._dropped = 0
+523 |
+524 |     def add(
+    |         ^^^
+525 |         self,
+526 |         label: str,
+    |
+help: Consider adding `@typing.override` if changing the function signature would violate the Liskov Substitution Principle
+
+line-too-long: Line too long (110 > 100)
+   --> tests\unit\service\test_native_paper_fill_protection.py:684:101
+    |
+682 |                     "Actual byte equality groups are per physical job/direct-operation scope.",
+683 |                     "Data equality and complete anchor equality are separate grouping axes.",
+684 |                     "Missing anchor fields remain UNKNOWN; matching missing values prove no anchor equality.",
+    |                                                                                                     ^^^^^^^^^^
+685 |                     "Nested wall/thread CPU spans are nonadditive, including across the three labels.",
+686 |                     "OVERHEAD_NOT_ISOLATED: observed span costs include wrappers and nested calls.",
+    |
+
+line-too-long: Line too long (103 > 100)
+   --> tests\unit\service\test_native_paper_fill_protection.py:685:101
+    |
+683 |                     "Data equality and complete anchor equality are separate grouping axes.",
+684 |                     "Missing anchor fields remain UNKNOWN; matching missing values prove no anchor equality.",
+685 |                     "Nested wall/thread CPU spans are nonadditive, including across the three labels.",
+    |                                                                                                     ^^^
+686 |                     "OVERHEAD_NOT_ISOLATED: observed span costs include wrappers and nested calls.",
+687 |                     "Repeated full-decode label counts show calls, not cache authority or business success.",
+    |
+
+line-too-long: Line too long (109 > 100)
+   --> tests\unit\service\test_native_paper_fill_protection.py:687:101
+    |
+685 |                     "Nested wall/thread CPU spans are nonadditive, including across the three labels.",
+686 |                     "OVERHEAD_NOT_ISOLATED: observed span costs include wrappers and nested calls.",
+687 |                     "Repeated full-decode label counts show calls, not cache authority or business success.",
+    |                                                                                                     ^^^^^^^^^
+688 |                     "No raw financial body is included; digests are computed only during report.",
+689 |                 ],
+    |
+
+complex-structure: `retirement_snapshot` is too complex (13 > 12)
+    --> tests\unit\service\test_native_paper_fill_protection.py:1078:9
+     |
+1076 |         return result
+1077 |
+1078 |     def retirement_snapshot() -> list[dict[str, Any]]:
+     |         ^^^^^^^^^^^^^^^^^^^
+1079 |         # Only resources already retained by this actual Runtime/producer/binding.
+1080 |         # No all_tasks/thread census. No cancel/result/exception/product calls.
+     |
+
+too-many-branches: Too many branches (13 > 12)
+    --> tests\unit\service\test_native_paper_fill_protection.py:1421:15
+     |
+1419 |         return answer(venue, cause, snapshot, code=code)
+1420 |
+1421 |     async def observed_observe(
+     |               ^^^^^^^^^^^^^^^^
+1422 |         runtime: NativePaperRuntime,
+1423 |         operation: Callable[[], object],
+     |
+
+too-many-statements: Too many statements (51 > 50)
+    --> tests\unit\service\test_native_paper_fill_protection.py:1421:15
+     |
+1419 |         return answer(venue, cause, snapshot, code=code)
+1420 |
+1421 |     async def observed_observe(
+     |               ^^^^^^^^^^^^^^^^
+1422 |         runtime: NativePaperRuntime,
+1423 |         operation: Callable[[], object],
+     |
+
+Found 7 errors.

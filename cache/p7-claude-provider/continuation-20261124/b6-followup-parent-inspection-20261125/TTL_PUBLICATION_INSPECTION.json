@@ -1,0 +1,40 @@
+{
+  "format": "p7.r5.ttl.parent-publication-inspection.v1",
+  "recorded_utc": "2026-11-24T22:50:51.491938+00:00",
+  "manifest_sha256": "b5f10085ad8e81d5502a201e72d41294445f1053e03c3fecb7c0a511c0966eff",
+  "source_paths": [
+    "scripts/linux_gate.py",
+    "scripts/linux_si9_root_control.py",
+    "tests/unit/brain/fakecli/fake_signin.py",
+    "tests/unit/deploy/brain_signin_controls.py",
+    "tests/unit/deploy/test_brain_spawn_helper.py",
+    "tests/unit/scaffold/test_linux_gate_brain_composed.py",
+    "tests/unit/scaffold/test_linux_gate_precondition.py",
+    "tests/unit/scaffold/test_linux_gate_router.py"
+  ],
+  "paths": 8,
+  "extra_existing_paths_outside_active29": [
+    "tests/unit/scaffold/test_linux_gate_precondition.py",
+    "tests/unit/scaffold/test_linux_gate_router.py"
+  ],
+  "six_prior_R234_R5_inputs_byte_held": true,
+  "two_extra_before_inputs_equal_P6_10c": true,
+  "combined_source_path_count": 31,
+  "artifacts": 13,
+  "ZIP_sha256": "642dce3d49725aa27b42e92db519c1068ec5005f50ce59bb9b86da883adb60fe",
+  "ZIP_members": 22,
+  "ZIP_CRC_all_disk_bytes_verified": true,
+  "static_sha256": "ec297804a5ef114527a745361ad583134294ef68f08926f7a9069e8a1ca5beae",
+  "all_static_actual_exit_fields_zero": 17,
+  "budget_contract_sha256": "ece49a918ab48fb2db5af339f89fe6f8439689544213651cb5aa884110de662b",
+  "budget_only_proposed": {
+    "closed_case": "brain-b6-signin-ttl",
+    "target": "test2",
+    "leg": "B",
+    "args": [],
+    "Root_seconds": 1200,
+    "host_seconds": 1500,
+    "default180_TTL900_idle600_frame_cancel30_TERM5_held": true
+  },
+  "source_lease_budget_acceptance_formal_review_runtime_phase": false
+}

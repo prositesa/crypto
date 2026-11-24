@@ -316,6 +316,10 @@ Lesson 82 (NO TEST RUNS ON WINDOWS, user 2026-11-12) stays in AGENTS.md section 
   must stop the dependent readiness/commit/push sequence. A deliberate WIP or failure-record commit is
   allowed only when Now, task row and summary state the failure and exact next step; never let a shell
   fall-through imply readiness.
+  Repeated Phase6 fall-through is now guarded by canonical _wf/codex-01a20b61/checked_commit.py:
+  explicit owned paths, checked diff/staged-diff/commit/push calls, no dependent commit or push after
+  failure. Its three workflow-only failure barriers are measured GREEN; use it for this session's
+  later commit/push sequences. This is a workflow guard, not Linux product acceptance.
 
 - Before a focused native run, validate literal file/class/function selectors against the frozen
   source AST and check literal parametrize names for reserved `request`. Do not import tests or launch

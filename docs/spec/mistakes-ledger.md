@@ -512,3 +512,8 @@ Official Linux x86B DIAG-P7-BASE-10E4-B1-20261124 on exact10e4d2f89a measured215
 ### P7 test reached a non-exported stdlib import through its subject module (2026-11-24)
 
 The official assembled10-file pre-gate on ee23d99ca reported attr-defined at test_release_tool_cli.py:886 for release.secrets. The collision test imports secrets directly and patches the same token_hex function; product behavior and collision preservation assertions are unchanged. Rule: a test patches its explicit stdlib dependency instead of treating an unrelated import in the subject as a public export. The tool refused Linux dispatch; original pre-gate RED/archive retained.
+
+
+### Phase6 dependent Git commands continued after a native failure (Root,2026-11-24)
+
+A schema-ledger whitespace check and a separate page-result metadata writer returned nonzero, but PowerShell continued to later Git commands. Original failure outputs and ordinary corrective commits remain preserved; no readiness is inferred. The existing fail-fast lesson already prohibited this class. Canonical _wf/codex-01a20b61/checked_commit.py now checks every dependent Git subprocess, restricts explicit staged ownership and requires same-commit HANDOFF for source changes. Its workflow-only self-test injected failures at unstaged diff, staged diff and commit: all3 barriers GREEN, with no dependent commit/push after validation failure and no push after commit failure. Guard SHA2563f2ab4e7b61448892100469a4721b328758a77caa2642fafcfda38588a24582c. It imports no product code and is not Windows product-test credit. Current source/evidence acceptance limits remain in HANDOFF.

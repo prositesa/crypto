@@ -6767,7 +6767,16 @@ def test_listener_grant_refuses_inherited_tls_boundary_corruptions(fault: str) -
         "cleanup": ("os.close(descriptor)", "pass"),
     }
     before, after = replacements[fault]
-    changed = source.replace(before, after, 1)
+    if fault == "cleanup":
+        inherited = _portal_core_function(ast.parse(source), "_inherited_tls_context")
+        assert inherited.end_lineno is not None
+        lines = source.splitlines(keepends=True)
+        original = "".join(lines[inherited.lineno - 1 : inherited.end_lineno])
+        assert original.count(before) == 1
+        lines[inherited.lineno - 1 : inherited.end_lineno] = [original.replace(before, after, 1)]
+        changed = "".join(lines)
+    else:
+        changed = source.replace(before, after, 1)
     assert changed != source
     assert [
         (row.rule, row.detail)

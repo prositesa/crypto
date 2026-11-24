@@ -501,6 +501,240 @@ def test_image_pin_matches_the_actual_current_shipped_kernel_bytes() -> None:
     )
 
 
+def test_actual_stop_preserves_a_live_same_uid_replacement_socket(tmp_path: Path) -> None:
+    from tests.safebox.gate.fakes import BOOT_A, Events, FakeClock  # noqa: PLC0415 -- Same original ordinary-UID listener rig.
+
+    from trader_safebox.gate.journal import Journal  # noqa: PLC0415 -- Actual local journal before protected bind.
+    from trader_safebox.gate.server import (  # noqa: PLC0415 -- Actual owner/AF_UNIX effects, no native Root claim.
+        Listener,
+        ServerError,
+        UnreachableVenues,
+        protect,
+    )
+
+    where, renamed = tmp_path / "web.sock", tmp_path / "original.sock"
+    clock = FakeClock()
+    journal_path = tmp_path / "journal"
+    journal_path.mkdir(mode=0o700)
+    journal = Journal(journal_path, boot_id=BOOT_A, clock=clock)
+    listener = Listener(
+        "web.sock",
+        str(where),
+        handler=lambda _lease: pytest.fail("this cleanup control sends no original request"),
+        events=Events(),
+        clock=clock,
+    )
+    listener.start(protect(journal, UnreachableVenues()))
+    replacement = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+    try:
+        where.rename(renamed)
+        replacement.bind(str(where))
+        replacement.listen(1)
+        replacement.settimeout(WAIT)
+        identity = where.lstat()
+        retirement_error: str | None = None
+        try:
+            listener.stop()
+        except ServerError as error:
+            retirement_error = str(error)
+        assert retirement_error in {None, "local listener path replacement retained"}
+        assert where.exists()
+        assert (where.lstat().st_dev, where.lstat().st_ino) == (identity.st_dev, identity.st_ino)
+        with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as client:
+            client.settimeout(WAIT)
+            client.connect(str(where))
+            connection, _ = replacement.accept()
+            with connection:
+                connection.sendall(b"public replacement still serves")
+                assert client.recv(64) == b"public replacement still serves"
+    finally:
+        replacement.close()
+        if where.is_socket():
+            where.unlink()  # The test owns this replacement; original Listener never does.
+        listener.stop()
+        if renamed.is_socket():
+            renamed.unlink()
+
+
+@pytest.mark.parametrize("fault", ["expired", "cancelled"])
+def test_data_web_birth_rechecks_stop_and_deadline_after_its_real_bind(
+    monkeypatch: pytest.MonkeyPatch, fault: str
+) -> None:
+    """Real owned loopback bind; declared UID/peer/clock/fork DATA, no Root admission."""
+    group = native_supervisor._HelperGroup()
+    current = [NativeClock.mono_ns()]
+    effects: list[str] = []
+    reader, writer = os.pipe2(os.O_CLOEXEC)
+    public = os.memfd_create("public-web-birth-DATA", os.MFD_CLOEXEC)
+    transaction: owner.Activation
+
+    def after_bind() -> native_supervisor._HelperGroup:
+        if fault == "expired":
+            current[0] += FUNCTIONAL_JOURNAL_WAIT_MS * owner.NS
+        else:
+            transaction.request_stop()
+        return group
+
+    def forbidden_fork(*_args: object, **_kwargs: object) -> None:
+        effects.append("fork")
+        raise RuntimeError("public forbidden web fork effect")
+
+    observed_kernel = SimpleNamespace(
+        NativeClock=SimpleNamespace(mono_ns=lambda: current[0]),
+        _HelperGroup=after_bind,
+        _fork_exec=forbidden_fork,
+        _proc_group_record=lambda _pid: (1, 23456, 23456, 8),
+    )
+    transaction = owner.Activation(
+        observed_kernel, owner.Timing(*([FUNCTIONAL_JOURNAL_WAIT_MS] * 4))
+    )
+    transaction.sv = "b" * 40
+    transaction.setup_only = False
+    transaction.owner_written = transaction.web_prepared = True
+
+    def held_key(_path: Path, *, private: bool) -> int:
+        assert private
+        return os.dup(public)
+
+    monkeypatch.setattr(os, "getresuid", lambda: (0, 0, 0))
+    monkeypatch.setattr(web_owner, "ADDRESS", ("127.0.0.1", 0))
+    monkeypatch.setattr(web_owner, "_interpreter", lambda _path: None)
+    monkeypatch.setattr(web_owner, "_client", lambda _tls: (ssl.create_default_context(), "1" * 64))
+    monkeypatch.setattr(web_owner, "_held", held_key)
+    monkeypatch.setattr(owner, "_module", lambda _name: web_owner)
+    expected = "SBOX_WEB_START_DEADLINE" if fault == "expired" else "SBOX_WEB_CANCELLED"
+    try:
+        with pytest.raises(web_owner.WebHeld, match=expected):
+            transaction.tick(current[0], 23456, 8, reader)
+        assert effects == []
+        assert transaction.web is not None
+        transaction.close(current[0] + FUNCTIONAL_JOURNAL_WAIT_MS * owner.NS)
+    finally:
+        for descriptor in (reader, writer, public):
+            os.close(descriptor)
+
+
+def close_first_data_fd(descriptor: int, attempted: list[int], closed: set[int]) -> None:
+    attempted.append(descriptor)
+    os.close(descriptor)
+    closed.add(descriptor)
+    if len(attempted) == 1:
+        raise OSError(errno.EIO, "public close uncertainty after actual close")
+
+
+def test_data_eligibility_metadata_cleanup_preserves_primary_and_all_real_fds(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Actual owned descriptors; explicit module/eligibility-error DATA, no Root proof."""
+    transaction = owner.Activation(kernel(), None)
+    descriptors = tuple(
+        os.memfd_create("public-eligibility-DATA", os.MFD_CLOEXEC) for _ in range(3)
+    )
+    attempted: list[int] = []
+    closed: set[int] = set()
+    primary = TypeError("public original eligibility failure")
+
+    def close(descriptor: int) -> None:
+        close_first_data_fd(descriptor, attempted, closed)
+
+    def interrupted_timing(_cls: type[owner.Timing]) -> owner.Timing:
+        raise primary
+
+    setup = SimpleNamespace(TlsFiles=lambda: None, validate_setup=lambda _tls: None)
+    state = SimpleNamespace(open_init_metadata=lambda: descriptors)
+    monkeypatch.setattr(owner, "_module", lambda name: setup if name == "safebox_web" else state)
+    monkeypatch.setattr(owner.Timing, "production", classmethod(interrupted_timing))
+    monkeypatch.setattr(owner, "os", SimpleNamespace(close=close))
+    try:
+        with pytest.raises(TypeError, match="public original eligibility failure") as caught:
+            transaction._eligible()
+        assert caught.value is primary
+        assert attempted == list(descriptors)
+        assert "SBOX_ACTIVATION_METADATA_RETIREMENT_FAILED" in primary.__notes__
+    finally:
+        for descriptor in descriptors:
+            if descriptor not in closed:
+                os.close(descriptor)
+
+
+@pytest.mark.parametrize("phase", ["request", "publication"])
+def test_data_export_cleanup_preserves_primary_and_attempts_all_real_fds(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, phase: str
+) -> None:
+    """Actual local read-only/public memfds; explicit prior-stage/publisher DATA only."""
+    transaction = owner.Activation(kernel(), owner.Timing(*([FUNCTIONAL_JOURNAL_WAIT_MS] * 4)))
+    transaction.sv = "b" * 40
+    folder = tmp_path / transaction.sv
+    folder.mkdir()
+    for path in (tmp_path / "STATE", folder / "release.tar", folder / "MANIFEST.toml"):
+        path.write_bytes(b"public export boundary DATA")
+    vault = tmp_path / "vault.tv1"
+    vault.write_bytes(b"public stat DATA")
+    vault_stat = vault.stat()
+    original_stat = Path.stat
+    owned: list[int] = []
+    attempted: list[int] = []
+    closed: set[int] = set()
+    primary = TypeError("public original export failure")
+
+    def source_stat(path: Path, *, follow_symlinks: bool = True) -> os.stat_result:
+        if str(path) == "/data/sb/state/vault.tv1":
+            return vault_stat
+        return original_stat(path, follow_symlinks=follow_symlinks)
+
+    def opened(path: Path, flags: int) -> int:
+        descriptor = os.open(path, flags)
+        owned.append(descriptor)
+        return descriptor
+
+    def public_fd(name: str, flags: int) -> int:
+        descriptor = os.memfd_create(name, flags)
+        owned.append(descriptor)
+        return descriptor
+
+    def close(descriptor: int) -> None:
+        close_first_data_fd(descriptor, attempted, closed)
+
+    def request(*_args: object, **_kwargs: object) -> dict[str, object]:
+        if phase == "request":
+            raise primary
+        return {"approval_sha256": "public", "statement": "public export DATA"}
+
+    def publication(*_args: object, **_kwargs: object) -> None:
+        raise primary
+
+    monkeypatch.setattr(owner, "ROOT", tmp_path)
+    monkeypatch.setattr(Path, "stat", source_stat)
+    monkeypatch.setattr(owner, "_request", request)
+    monkeypatch.setattr(owner, "_owned_job", publication)
+    monkeypatch.setattr(
+        owner,
+        "os",
+        SimpleNamespace(
+            open=opened,
+            close=close,
+            memfd_create=public_fd,
+            write=os.write,
+            O_RDONLY=os.O_RDONLY,
+            O_NOFOLLOW=os.O_NOFOLLOW,
+            O_CLOEXEC=os.O_CLOEXEC,
+            MFD_CLOEXEC=os.MFD_CLOEXEC,
+            MFD_ALLOW_SEALING=os.MFD_ALLOW_SEALING,
+        ),
+    )
+    try:
+        with pytest.raises(TypeError, match="public original export failure") as caught:
+            transaction._export_current(23456, {"approval_sha256": "public"})
+        assert caught.value is primary
+        expected = owned if phase == "request" else [owned[-1], *owned[:-1]]
+        assert attempted == expected
+        assert "SBOX_ACTIVATION_EXPORT_RETIREMENT_FAILED" in primary.__notes__
+    finally:
+        for descriptor in owned:
+            if descriptor not in closed:
+                os.close(descriptor)
+
+
 def test_unqualified_production_timing_cannot_start_or_modify_state(tmp_path: Path) -> None:
     before = list(tmp_path.iterdir())
     transaction = owner.prepare(kernel())

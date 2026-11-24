@@ -542,7 +542,7 @@ def _direct_children() -> Iterator[dict[int, int]]:
     """Single-threaded broker: kernel children stay unreaped throughout binding."""
     handles: dict[int, int] = {}
     try:
-        raw = Path(f"/proc/self/task/{os.getpid()}/children").read_text(encoding="ascii")
+        raw = Path(f"/proc/self/task/{os.getpid()}/children").read_text(encoding="utf-8")
         for value in raw.split():
             pid = int(value)
             # A live child returns None; an exited child remains reserved by

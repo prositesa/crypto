@@ -153,7 +153,7 @@ def test_private_owner_preserves_real_command_capture_utf8_and_explicit_unreaped
                     assert len(retained) == 1
                     assert select.select(retained, [], [], 0)[0] == retained
                     assert "State:\tZ" in Path(f"/proc/{process.pid}/status").read_text(
-                        encoding="ascii"
+                        encoding="utf-8"
                     )
                     assert process.wait(timeout=WAIT_S) == 9
                     assert not owner.handles()

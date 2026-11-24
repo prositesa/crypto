@@ -238,6 +238,13 @@ ADV12_NAMESPACE = frozenset(
 # refuses. Pure DATA: run_installed_role and its post-fence checks are unchanged.
 ROLE_PRECONDITIONS = types.MappingProxyType(
     {
+        # The installer owns only its random /run fixture, not the global role prefixes.
+        "cli-installed": (
+            ("caps_required", ("PRESENT",)),
+            ("container", ("TRADER_TEST",)),
+            ("credentials", ("ROOT",)),
+            ("prefix_parents", ("ROOT_SAFE",)),
+        ),
         "sbox-installed-role": (
             ("caps_drop", ("PRESENT",)),
             ("caps_required", ("PRESENT",)),
@@ -4228,3 +4235,17 @@ def main() -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
+
+
+def run_cli_install() -> dict[str, Any]:
+    """Fixed source-bound test-only installer case; no Root pytest entry point."""
+    path = Path(__file__).absolute().with_name("linux_cli_install_control.py")
+    require(path.parent.parent == Path.cwd() / "work")
+    _role_source_data(path)
+    spec = importlib.util.spec_from_file_location("_closed_cli_install_control", path)
+    if spec is None or spec.loader is None:
+        raise ControlError("SI9_ROOT_CONTROL_REFUSED")
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = module
+    spec.loader.exec_module(module)
+    return cast("dict[str, Any]", module.run())

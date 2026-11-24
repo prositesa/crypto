@@ -1,0 +1,251 @@
+"""Linux public PKI/FD/transport DATA controls, never a Root credential profile.
+
+Actual Root→1010 and Root→1002/default jobs remain official native obligations.
+All keys here belong to an isolated synthetic FileVault/leaf-key dataset.
+"""
+
+from __future__ import annotations
+
+# ruff: noqa: INP001 -- Existing deployment test namespace.
+import errno
+import hashlib
+import json
+import os
+import socket
+import struct
+import sys
+import threading
+from dataclasses import dataclass
+from typing import TYPE_CHECKING, cast
+
+import pytest
+from deploy.router import portal_tls as tls
+from deploy.router import supervisor as kernel
+from tests.safebox.vault.writer_support import ManualClock
+from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
+from tests.unit.safebox.test_tls_initialization import make_store, public_csr, request
+
+from trader_safebox.vault.tls_ca import TlsCa
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
+    from pathlib import Path
+
+pytestmark = pytest.mark.skipif(sys.platform != "linux", reason="real Linux filesystem/socket DATA")
+WAIT_S = FUNCTIONAL_JOURNAL_WAIT_MS / 1000
+WAIT_NS = FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
+NOW = 1_798_761_600_000_000_000
+
+
+@dataclass
+class ClockData:
+    mono: int = 1
+    wall: int = NOW
+
+    def mono_ns(self) -> int:
+        return self.mono
+
+    def wall_ns(self) -> int:
+        return self.wall
+
+
+def budget(clock: ClockData, cancelled: Callable[[], bool] = lambda: False) -> tls.Budget:
+    return tls.Budget(clock, clock.mono + WAIT_NS, cancelled)
+
+
+def test_actual_unprivileged_peer_is_not_native1010_without_any_request_bytes() -> None:
+    caller, peer = socket.socketpair()
+    try:
+        with pytest.raises(tls.PortalTlsError, match="PORTAL_TLS_NATIVE_PEER"):
+            tls._peer(caller)
+        peer.setblocking(False)
+        with pytest.raises(BlockingIOError):
+            peer.recv(1)
+    finally:
+        caller.close()
+        peer.close()
+
+
+@pytest.mark.parametrize("stopped", [False, True])
+def test_expired_or_cancelled_roundtrip_sends_zero_bytes(stopped: bool) -> None:
+    clock = ClockData()
+    caller, peer = socket.socketpair()
+    try:
+        bound = budget(clock, lambda: stopped)
+        if not stopped:
+            clock.mono = bound.deadline_ns
+        with pytest.raises(tls.PortalTlsError, match="PORTAL_TLS_DEADLINE"):
+            tls.round_trip(caller, {"operation": "public_ca"}, bound)
+        peer.setblocking(False)
+        with pytest.raises(BlockingIOError):
+            peer.recv(1)
+    finally:
+        caller.close()
+        peer.close()
+
+
+def test_framing_has_one_absolute_budget_and_closed_reply() -> None:
+    clock = ClockData()
+    caller, peer = socket.socketpair()
+    failures: list[BaseException] = []
+
+    def respond() -> None:
+        try:
+            peer.settimeout(WAIT_S)
+            size = struct.unpack("!I", peer.recv(4))[0]
+            value = bytearray()
+            while len(value) < size:
+                value.extend(peer.recv(size - len(value)))
+            assert json.loads(value)["verb"] == "tls.portal_leaf"
+            reply = tls._canonical({"payload": {"refused": "CA"}, "v": 1, "verb": "tls.portal_leaf"})
+            peer.sendall(struct.pack("!I", len(reply)) + reply)
+        except BaseException as error:
+            failures.append(error)
+
+    thread = threading.Thread(target=respond)
+    thread.start()
+    try:
+        assert tls.round_trip(caller, {"operation": "public_ca"}, budget(clock)) == {"refused": "CA"}
+    finally:
+        caller.close()
+        thread.join(WAIT_S)
+        peer.close()
+    assert not thread.is_alive()
+    assert failures == []
+
+
+def test_real_unexpected_rights_are_closed_before_frame_refusal(monkeypatch: pytest.MonkeyPatch) -> None:
+    caller, peer = socket.socketpair()
+    owned = [os.memfd_create("synthetic-public-data") for _ in range(2)]
+    original_close = os.close
+    observed: list[int] = []
+
+    def close(descriptor: int) -> None:
+        observed.append(descriptor)
+        original_close(descriptor)
+
+    try:
+        peer.sendmsg([b"x"], [(socket.SOL_SOCKET, socket.SCM_RIGHTS, struct.pack("2i", *owned))])
+        with monkeypatch.context() as patch:
+            patch.setattr(tls.os, "close", close)
+            with pytest.raises(tls.PortalTlsError, match="PORTAL_TLS_FRAME"):
+                tls._receive(caller, 1, budget(ClockData()))
+        assert len(observed) == 2
+        assert len(set(observed)) == 2
+        for descriptor in observed:
+            with pytest.raises(OSError, match="Bad file descriptor"):
+                os.fstat(descriptor)
+    finally:
+        caller.close()
+        peer.close()
+        for descriptor in owned:
+            original_close(descriptor)
+
+
+def test_real_public_ca_and_portal_response_bind_the_retained_local_p256_csr(tmp_path: Path) -> None:
+    clock = ClockData()
+    vault_clock = ManualClock(NOW)
+    store = make_store(tmp_path / "vault", vault_clock)
+    ca = TlsCa(store.vault, vault_clock)
+    initialized = ca.initialize(request(public_csr()))
+    candidate = tmp_path / "candidate"
+    candidate.mkdir(mode=0o700)
+    directory = kernel.SafeDirectory(candidate, os.geteuid())
+    try:
+        private, csr = tls.key_and_csr(directory, budget(clock))
+        before = (candidate / "key.pem").stat()
+        assert tls.key_and_csr(directory, budget(clock)) == (private, csr)
+        after = (candidate / "key.pem").stat()
+        assert (before.st_ino, before.st_mode, before.st_size) == (after.st_ino, after.st_mode, after.st_size)
+        leaf = ca.issue_portal_leaf(csr, NOW)
+        public = {"leaf_pem": leaf.pem, "sha256": leaf.sha256,
+                  "ca_pem": initialized.ca_pem, "ca_sha256": initialized.ca_sha256}
+        info = tls.validate_reply(public, csr, ca_pem=initialized.ca_pem, now_ns=NOW)
+        assert info.sha256 == leaf.sha256
+        assert info.not_after_ns == leaf.not_after_ns
+        changed = dict(public, sha256="0" * 64)
+        with pytest.raises(tls.PortalTlsError, match="PORTAL_TLS_PUBLIC_REPLY"):
+            tls.validate_reply(changed, csr, ca_pem=initialized.ca_pem, now_ns=NOW)
+        with pytest.raises(tls.PortalTlsError, match="PORTAL_TLS_PUBLIC_REPLY"):
+            tls.validate_reply(public, public_csr(), ca_pem=initialized.ca_pem, now_ns=NOW)
+    finally:
+        directory.close()
+
+
+def test_stop_before_root_local_publication_preserves_prior_file(tmp_path: Path) -> None:
+    directory = kernel.SafeDirectory(tmp_path, os.geteuid())
+    try:
+        directory.write("current.json", b"prior-root-pointer-DATA")
+        before = (tmp_path / "current.json").stat()
+        with pytest.raises(tls.PortalTlsError, match="PORTAL_TLS_DEADLINE"):
+            tls._publish(directory, "current.json", b"new-root-pointer-DATA", mode=0o600,
+                         budget=budget(ClockData(), lambda: True))
+        assert (tmp_path / "current.json").read_bytes() == b"prior-root-pointer-DATA"
+        assert (tmp_path / "current.json").stat().st_ino == before.st_ino
+        assert sorted(path.name for path in tmp_path.iterdir()) == ["current.json"]
+    finally:
+        directory.close()
+
+
+def test_root_write_close_uncertainty_preserves_primary_and_attempts_temporary_retirement(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    directory = kernel.SafeDirectory(tmp_path, os.geteuid())
+    original_write = os.write
+    original_close = os.close
+    failure = OSError(errno.EIO, "synthetic source write uncertainty DATA")
+    close_failure = OSError(errno.EIO, "synthetic native close uncertainty DATA")
+    attempts: list[int] = []
+
+    def write(_descriptor: int, _value: object) -> int:
+        raise failure
+
+    def close(descriptor: int) -> None:
+        attempts.append(descriptor)
+        original_close(descriptor)
+        raise close_failure
+
+    try:
+        with monkeypatch.context() as patch:
+            patch.setattr(tls.os, "write", write)
+            patch.setattr(tls.os, "close", close)
+            with pytest.raises(OSError, match="source write uncertainty") as caught:
+                tls._publish(directory, "current.json", b"synthetic data", mode=0o600,
+                             budget=budget(ClockData()))
+        assert caught.value is failure
+        assert len(attempts) == 1
+        assert list(tmp_path.iterdir()) == []
+    finally:
+        assert os.write is original_write
+        directory.close()
+
+
+def test_default_unmeasured_root_owner_holds_without_file_network_or_fork_effects() -> None:
+    class MetadataSupervisor:
+        clock = ClockData()
+
+    class NoEffects:
+        def __getattr__(self, name: str) -> object:
+            raise AssertionError("unqualified Root policy caused effect: " + name)
+
+    owner = tls.Owner(cast("tls.NativeKernel", NoEffects()),
+                      cast("kernel.Supervisor", MetadataSupervisor()))
+    owner.tick(1, NOW, stopping=False)
+    assert not owner.qualified()
+    assert not owner.ready(NOW)
+    assert not owner.owns_job()
+    with pytest.raises(tls.PortalTlsError, match="PORTAL_TLS_NOT_READY"):
+        owner.lease()
+
+
+@pytest.mark.parametrize("raw", [b"{}", b'{"format":"trader.portal-tls-generation.v1","generation":"../bad"}',
+                                 b'{"format":"trader.portal-tls-generation.v1","generation":"0","generation":"0"}'])
+def test_foreign_or_noncanonical_generation_pointer_cannot_select_root_paths(raw: bytes) -> None:
+    with pytest.raises(tls.PortalTlsError, match="PORTAL_TLS_"):
+        tls.pointer(raw)
+
+
+def test_public_generation_pointer_roundtrip() -> None:
+    generation = hashlib.sha256(b"synthetic public generation DATA").hexdigest()[:32]
+    assert tls.pointer(tls.pointer_bytes(generation)) == generation
+    assert tls.pointer(None) is None

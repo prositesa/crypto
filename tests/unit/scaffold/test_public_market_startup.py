@@ -35,7 +35,9 @@ PRIVATE_DIR = 0o700
 FD_COUNT = 2
 LOG_TAIL = 6000
 
-INTERPRETER = """import array,json,os,select,socket,sys
+INTERPRETER = """import array,json,os,select,signal,socket,sys
+if os.environ.get('FAKE_INTERPRETER_IGNORE_TERM')=='1':
+    signal.signal(signal.SIGTERM,signal.SIG_IGN)
 sid=os.getsid(0);group=os.getpgid(0)
 if sid==group and sid>1 and os.getpid()!=sid and os.getppid()==sid:
     fds=array.array('i',[os.pidfd_open(sid),os.pidfd_open(os.getpid())])
@@ -181,9 +183,13 @@ class Workers:
             if error.errno != errno.ECONNREFUSED or not select.select([worker], [], [], 0)[0]:
                 raise
         if stopping:
-            for descriptor in (retained_parent, worker):
-                with contextlib.suppress(ProcessLookupError):
-                    signal.pidfd_send_signal(descriptor, signal.SIGTERM)
+            # Rejected interpreter has not executed a worker. During supervisor
+            # shutdown it can inherit ignored TERM; retirement must not depend on
+            # that disposition. The supervisor still receives its graceful TERM.
+            with contextlib.suppress(ProcessLookupError):
+                signal.pidfd_send_signal(worker, signal.SIGKILL)
+            with contextlib.suppress(ProcessLookupError):
+                signal.pidfd_send_signal(retained_parent, signal.SIGTERM)
 
     def install(self, *, collector: bool = True) -> None:
         if collector:
@@ -503,6 +509,18 @@ def test_linux_shell_syntax_is_valid() -> None:
         timeout_s=WAIT_S,
     )
     assert checked.returncode == 0, checked.stderr
+
+
+def test_late_rejected_interpreter_with_ignored_term_is_retired(workers: Workers) -> None:
+    workers.install()
+    workers.env["FAKE_INTERPRETER_IGNORE_TERM"] = "1"
+    with workers.condition:
+        workers.stopping = True
+    process = workers.foreground("live")
+    stdout, stderr = process.communicate(timeout=WAIT_S)
+    assert process.returncode == 0, stdout + stderr
+    assert not workers.events
+    assert all(select.select([descriptor], [], [], 0)[0] for descriptor in workers.descriptors())
 
 
 @pytest.mark.parametrize("interruption", ["refusal", "cancel"])

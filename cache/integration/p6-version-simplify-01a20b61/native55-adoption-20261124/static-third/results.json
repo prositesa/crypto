@@ -1,0 +1,22 @@
+{
+  "status": "STATIC_ONLY_NO_RUNTIME_OR_ADOPTION",
+  "reports": [
+    {
+      "name": "ruff-check",
+      "exit": 0
+    },
+    {
+      "name": "ruff-format",
+      "exit": 0
+    },
+    {
+      "name": "mypy",
+      "exit": 0
+    }
+  ],
+  "test_sha256": "dcbb3d9ecddeb9a2a6d2ad190df3e123748245311ce76bee3133e5214da8acef",
+  "prior_failed_test_sha256": "044d82f4388e2204466cd75574863f8afa3a3d66d6cddeb05992ca4c63e24fc9",
+  "source2_evidence_reused": "Exact R4 scripts remain unchanged from first Ruff/format2 and strictMypy3 GREEN. Only direct fixture was edited and rechecked.",
+  "repair": "Flatten CLI recording helper out of s3_env with partial; CLI/legacy call oracles remain distinct, no noqa or assertion removed.",
+  "windows_product_tests_run": false
+}

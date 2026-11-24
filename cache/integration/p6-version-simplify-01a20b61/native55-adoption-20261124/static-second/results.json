@@ -1,0 +1,21 @@
+{
+  "status": "STATIC_ONLY_NO_RUNTIME_OR_ADOPTION",
+  "reports": [
+    {
+      "name": "ruff-check",
+      "exit": 1
+    },
+    {
+      "name": "ruff-format",
+      "exit": 0
+    },
+    {
+      "name": "mypy",
+      "exit": 0
+    }
+  ],
+  "test_sha256": "044d82f4388e2204466cd75574863f8afa3a3d66d6cddeb05992ca4c63e24fc9",
+  "prior_failed_test_sha256": "5da5e8b72f4a2a81662e31569bbc4287b6fbaa49a3cd7d30c6c66033ad39ca0b",
+  "unchanged_r4_source_reuse": "First strictMypy3 and Ruff/format2 GREEN for exact unchanged gate/control bytes; rerun only changed direct fixture. Initial C90113>12 was test-fixture branching, repaired with its closed test-job DATA map, no guard/expectation/waiver removed.",
+  "windows_product_tests_run": false
+}

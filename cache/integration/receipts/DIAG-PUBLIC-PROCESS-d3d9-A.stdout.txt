@@ -1,0 +1,206 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q -rP tests/unit/scaffold/test_public_market_startup.py::test_one_worker_failure_retries_without_stopping_other_actual_workers
+.E....                                                                   [100%]
+==================================== ERRORS ====================================
+_ ERROR at teardown of test_one_worker_failure_retries_without_stopping_other_actual_workers[0] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_one_worker_failure_retrie0')
+
+    @pytest.fixture
+    def workers(tmp_path: Path) -> Iterator[Workers]:
+        assert os.getuid() == 1000  # Official Linux gate's actual unprivileged process identity.
+        rig = Workers(tmp_path)
+        try:
+            yield rig
+        finally:
+>           rig.close()
+
+tests/unit/scaffold/test_public_market_startup.py:435: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/scaffold/test_public_market_startup.py:398: in close
+    self.stop()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tests.unit.scaffold.test_public_market_startup.Workers object at 0x73c372019550>
+
+    def stop(self) -> None:
+        # PID descriptors bind actual processes, including detached launcher candidates.
+        # Never infer ownership from pgrep or signal a PID record after it is reused.
+        with self.condition:
+            self.stopping = True
+        for descriptor in self.descriptors():
+            with contextlib.suppress(ProcessLookupError):
+                signal.pidfd_send_signal(descriptor, signal.SIGTERM)
+        overdue = []
+        evidence: dict[int, dict[str, str]] = {}
+        for descriptor in self.descriptors():
+            readable, _, _ = select.select([descriptor], [], [], WAIT_S)
+            if not readable:
+                try:
+                    evidence[descriptor] = self.process_evidence(descriptor)
+                except OSError as error:
+                    evidence[descriptor] = {"diagnostic_refused": repr(error)}
+                finally:
+                    with contextlib.suppress(ProcessLookupError):
+                        signal.pidfd_send_signal(descriptor, signal.SIGKILL)
+                assert select.select([descriptor], [], [], WAIT_S)[0]
+                overdue.append(descriptor)
+        for process in self.processes:
+            process.communicate(timeout=WAIT_S)
+>       assert not overdue, {
+            "overdue": evidence,
+            "reader_error": repr(self.error),
+            "events": self.events[-20:],
+        }
+E       AssertionError: {'overdue': {20: {'fdinfo': 'pos:\t0
+E         flags:\t02000002
+E         mnt_id:\t16
+E         ino:\t1042
+E         Pid:\t27
+E         NSpid:\t27
+E         ', 'role': 'supervisor', 'admission': 'null', 'status': 'Name:\tsh
+E         Umask:\t0077
+E         State:\tS (sleeping)
+E         Tgid:\t27
+E         Ngid:\t0
+E         Pid:\t27
+E         PPid:\t1
+E         TracerPid:\t0
+E         Uid:\t1000\t1000\t1000\t1000
+E         Gid:\t1000\t1000\t1000\t1000
+E         FDSize:\t64
+E         Groups:\t 
+E         NStgid:\t27
+E         NSpid:\t27
+E         NSpgid:\t27
+E         NSsid:\t27
+E         Kthread:\t0
+E         VmPeak:\t    2672 kB
+E         VmSize:\t    2672 kB
+E         VmLck:\t       0 kB
+E         VmPin:\t       0 kB
+E         VmHWM:\t    1600 kB
+E         VmRSS:\t    1600 kB
+E         RssAnon:\t       0 kB
+E         RssFile:\t    1600 kB
+E         RssShmem:\t       0 kB
+E         VmData:\t     232 kB
+E         VmStk:\t     132 kB
+E         VmExe:\t      80 kB
+E         VmLib:\t    1588 kB
+E         VmPTE:\t      44 kB
+E         VmSwap:\t       0 kB
+E         HugetlbPages:\t       0 kB
+E         CoreDumping:\t0
+E         THP_enabled:\t1
+E         untag_mask:\t0xffffffffffffffff
+E         Threads:\t1
+E         SigQ:\t1/63301
+E         SigPnd:\t0000000000000000
+E         ShdPnd:\t0000000000000000
+E         SigBlk:\t0000000000000000
+E         SigIgn:\t0000000000004003
+E         SigCgt:\t0000000000010000
+E         CapInh:\t0000000000000000
+E         CapPrm:\t0000000000000000
+E         CapEff:\t0000000000000000
+E         CapBnd:\t00000000a80425fb
+E         CapAmb:\t0000000000000000
+E         NoNewPrivs:\t0
+E         Seccomp:\t2
+E         Seccomp_filters:\t2
+E         Speculation_Store_Bypass:\tthread vulnerable
+E         SpeculationIndirectBranch:\tconditional enabled
+E         Cpus_allowed:\tfffff
+E         Cpus_allowed_list:\t0-19
+E         Mems_allowed:\t00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000001
+E         Mems_allowed_list:\t0
+E         voluntary_ctxt_switches:\t22
+E         nonvoluntary_ctxt_switches:\t0
+E         ', ...}, 26: {'fdinfo': 'pos:\t0
+E         flags:\t02000002
+E         mnt_id:\t16
+E         ino:\t1042
+E         Pid:\t95
+E         NSpid:\t95
+E         ', 'role': 'interpreter/worker', 'admission': '{"accepted": true, "control": "own", "sender": 95, "supervisor": 27, "term_ignored": false}', 'status': 'Name:\tpython
+E         Umask:\t0077
+E         State:\tS (sleeping)
+E         Tgid:\t95
+E         Ngid:\t0
+E         Pid:\t95
+E         PPid:\t1
+E         TracerPid:\t0
+E         Uid:\t1000\t1000\t1000\t1000
+E         Gid:\t1000\t1000\t1000\t1000
+E         FDSize:\t64
+E         Groups:\t 
+E         NStgid:\t95
+E         NSpid:\t95
+E         NSpgid:\t27
+E         NSsid:\t27
+E         Kthread:\t0
+E         VmPeak:\t   20380 kB
+E         VmSize:\t   20380 kB
+E         VmLck:\t       0 kB
+E         VmPin:\t       0 kB
+E         VmHWM:\t   16000 kB
+E         VmRSS:\t   16000 kB
+E         RssAnon:\t    9280 kB
+E         RssFile:\t    6720 kB
+E         RssShmem:\t       0 kB
+E         VmData:\t   10596 kB
+E         VmStk:\t     132 kB
+E         VmExe:\t       4 kB
+E         VmLib:\t    5736 kB
+E         VmPTE:\t      80 kB
+E         VmSwap:\t       0 kB
+E         HugetlbPages:\t       0 kB
+E         CoreDumping:\t0
+E         THP_enabled:\t1
+E         untag_mask:\t0xffffffffffffffff
+E         Threads:\t1
+E         SigQ:\t1/63301
+E         SigPnd:\t0000000000000000
+E         ShdPnd:\t0000000000000000
+E         SigBlk:\t0000000000000000
+E         SigIgn:\t0000000001001005
+E         SigCgt:\t0000000000004202
+E         CapInh:\t0000000000000000
+E         CapPrm:\t0000000000000000
+E         CapEff:\t0000000000000000
+E         CapBnd:\t00000000a80425fb
+E         CapAmb:\t0000000000000000
+E         NoNewPrivs:\t0
+E         Seccomp:\t2
+E         Seccomp_filters:\t2
+E         Speculation_Store_Bypass:\tthread vulnerable
+E         SpeculationIndirectBranch:\tconditional enabled
+E         Cpus_allowed:\tfffff
+E         Cpus_allowed_list:\t0-19
+E         Mems_allowed:\t00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000001
+E         Mems_allowed_list:\t0
+E         voluntary_ctxt_switches:\t3
+E         nonvoluntary_ctxt_switches:\t2
+E         ', ...}}, 'reader_error': 'None', 'events': [{'event': 'ready', 'mode': 'reconcile', 'pid': 88, 'parent': 30, ...}, {'event': 'failed', 'mode': 'ratios', 'pid': 91, 'parent': 27, ...}, {'event': 'ready', 'mode': 'live', 'pid': 83, 'parent': 26, ...}, {'event': 'ready', 'mode': 'deribit', 'pid': 90, 'parent': 31, ...}, {'event': 'ready', 'mode': 'history', 'pid': 84, 'parent': 28, ...}, {'event': 'ready', 'mode': 'archive', 'pid': 87, 'parent': 29, ...}, ...]}
+E       assert not [20, 26]
+
+tests/unit/scaffold/test_public_market_startup.py:331: AssertionError
+--------------------------- Captured stdout teardown ---------------------------
+{"host_before": {"loadavg": "2.11 1.63 1.32 2/436 16\n", "cpu_stat": "usage_usec 5378696\nuser_usec 3847233\nsystem_usec 1531463\nnr_periods 0\nnr_throttled 0\nthrottled_usec 0\nnr_bursts 0\nburst_usec 0\n"}, "host_after": {"loadavg": "1.20 1.47 1.29 1/438 95\n", "cpu_stat": "usage_usec 6199884\nuser_usec 4508260\nsystem_usec 1691624\nnr_periods 0\nnr_throttled 0\nthrottled_usec 0\nnr_bursts 0\nburst_usec 0\n"}, "admissions": {"13": {"control": "own", "supervisor": 26, "sender": 83, "term_ignored": false, "accepted": true}, "15": {"control": "own", "supervisor": 30, "sender": 88, "term_ignored": false, "accepted": true}, "17": {"control": "own", "supervisor": 29, "sender": 87, "term_ignored": false, "accepted": true}, "19": {"control": "own", "supervisor": 28, "sender": 84, "term_ignored": false, "accepted": true}, "21": {"control": "own", "supervisor": 27, "sender": 91, "term_ignored": false, "accepted": true}, "23": {"control": "own", "supervisor": 31, "sender": 90, "term_ignored": false, "accepted": true}, "25": {"control": "own", "supervisor": 27, "sender": 93, "term_ignored": false, "accepted": true}, "26": {"control": "own", "supervisor": 27, "sender": 95, "term_ignored": false, "accepted": true}}, "reader_error": "None"}
+==================================== PASSES ====================================
+--------------------------- Captured stdout teardown ---------------------------
+{"host_before": {"loadavg": "1.20 1.47 1.29 1/438 96\n", "cpu_stat": "usage_usec 6242987\nuser_usec 4551363\nsystem_usec 1691624\nnr_periods 0\nnr_throttled 0\nthrottled_usec 0\nnr_bursts 0\nburst_usec 0\n"}, "host_after": {"loadavg": "1.10 1.45 1.28 1/438 175\n", "cpu_stat": "usage_usec 6899759\nuser_usec 5047805\nsystem_usec 1851954\nnr_periods 0\nnr_throttled 0\nthrottled_usec 0\nnr_bursts 0\nburst_usec 0\n"}, "admissions": {"13": {"control": "own", "supervisor": 106, "sender": 165, "term_ignored": false, "accepted": true}, "15": {"control": "own", "supervisor": 109, "sender": 163, "term_ignored": false, "accepted": true}, "17": {"control": "own", "supervisor": 108, "sender": 168, "term_ignored": false, "accepted": true}, "19": {"control": "own", "supervisor": 107, "sender": 170, "term_ignored": false, "accepted": true}, "21": {"control": "own", "supervisor": 111, "sender": 171, "term_ignored": false, "accepted": true}, "23": {"control": "own", "supervisor": 110, "sender": 166, "term_ignored": false, "accepted": true}, "25": {"control": "own", "supervisor": 107, "sender": 173, "term_ignored": false, "accepted": true}, "26": {"control": "own", "supervisor": 107, "sender": 175, "term_ignored": false, "accepted": true}}, "reader_error": "None"}
+--------------------------- Captured stdout teardown ---------------------------
+{"host_before": {"loadavg": "1.10 1.45 1.28 1/438 176\n", "cpu_stat": "usage_usec 6900688\nuser_usec 5048733\nsystem_usec 1851954\nnr_periods 0\nnr_throttled 0\nthrottled_usec 0\nnr_bursts 0\nburst_usec 0\n"}, "host_after": {"loadavg": "1.10 1.45 1.28 1/438 255\n", "cpu_stat": "usage_usec 7522119\nuser_usec 5576037\nsystem_usec 1946082\nnr_periods 0\nnr_throttled 0\nthrottled_usec 0\nnr_bursts 0\nburst_usec 0\n"}, "admissions": {"13": {"control": "own", "supervisor": 186, "sender": 241, "term_ignored": false, "accepted": true}, "15": {"control": "own", "supervisor": 190, "sender": 247, "term_ignored": false, "accepted": true}, "17": {"control": "own", "supervisor": 189, "sender": 249, "term_ignored": false, "accepted": true}, "19": {"control": "own", "supervisor": 188, "sender": 240, "term_ignored": false, "accepted": true}, "21": {"control": "own", "supervisor": 191, "sender": 251, "term_ignored": false, "accepted": true}, "23": {"control": "own", "supervisor": 187, "sender": 242, "term_ignored": false, "accepted": true}, "25": {"control": "own", "supervisor": 187, "sender": 253, "term_ignored": false, "accepted": true}, "26": {"control": "own", "supervisor": 187, "sender": 255, "term_ignored": false, "accepted": true}}, "reader_error": "None"}
+--------------------------- Captured stdout teardown ---------------------------
+{"host_before": {"loadavg": "1.10 1.45 1.28 1/438 256\n", "cpu_stat": "usage_usec 7524070\nuser_usec 5577988\nsystem_usec 1946082\nnr_periods 0\nnr_throttled 0\nthrottled_usec 0\nnr_bursts 0\nburst_usec 0\n"}, "host_after": {"loadavg": "1.01 1.42 1.27 1/438 335\n", "cpu_stat": "usage_usec 8125810\nuser_usec 6061592\nsystem_usec 2064217\nnr_periods 0\nnr_throttled 0\nthrottled_usec 0\nnr_bursts 0\nburst_usec 0\n"}, "admissions": {"13": {"control": "own", "supervisor": 271, "sender": 327, "term_ignored": false, "accepted": true}, "15": {"control": "own", "supervisor": 267, "sender": 321, "term_ignored": false, "accepted": true}, "17": {"control": "own", "supervisor": 266, "sender": 322, "term_ignored": false, "accepted": true}, "19": {"control": "own", "supervisor": 269, "sender": 328, "term_ignored": false, "accepted": true}, "21": {"control": "own", "supervisor": 270, "sender": 330, "term_ignored": false, "accepted": true}, "23": {"control": "own", "supervisor": 268, "sender": 331, "term_ignored": false, "accepted": true}, "25": {"control": "own", "supervisor": 267, "sender": 333, "term_ignored": false, "accepted": true}, "26": {"control": "own", "supervisor": 267, "sender": 335, "term_ignored": false, "accepted": true}}, "reader_error": "None"}
+--------------------------- Captured stdout teardown ---------------------------
+{"host_before": {"loadavg": "1.01 1.42 1.27 1/438 336\n", "cpu_stat": "usage_usec 8126448\nuser_usec 6062068\nsystem_usec 2064379\nnr_periods 0\nnr_throttled 0\nthrottled_usec 0\nnr_bursts 0\nburst_usec 0\n"}, "host_after": {"loadavg": "0.93 1.40 1.27 1/438 415\n", "cpu_stat": "usage_usec 8784423\nuser_usec 6615935\nsystem_usec 2168488\nnr_periods 0\nnr_throttled 0\nthrottled_usec 0\nnr_bursts 0\nburst_usec 0\n"}, "admissions": {"13": {"control": "own", "supervisor": 348, "sender": 407, "term_ignored": false, "accepted": true}, "15": {"control": "own", "supervisor": 349, "sender": 410, "term_ignored": false, "accepted": true}, "17": {"control": "own", "supervisor": 347, "sender": 402, "term_ignored": false, "accepted": true}, "19": {"control": "own", "supervisor": 350, "sender": 404, "term_ignored": false, "accepted": true}, "21": {"control": "own", "supervisor": 346, "sender": 406, "term_ignored": false, "accepted": true}, "23": {"control": "own", "supervisor": 351, "sender": 411, "term_ignored": false, "accepted": true}, "25": {"control": "own", "supervisor": 347, "sender": 413, "term_ignored": false, "accepted": true}, "26": {"control": "own", "supervisor": 347, "sender": 415, "term_ignored": false, "accepted": true}}, "reader_error": "None"}
+5 passed, 1 error in 76.31s (0:01:16)
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-24T07:11:57.325305+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 63832, "steps": {"snapshot": {"exit": 0, "seconds": 71.0, "tail": "{\"files\": 2519, \"directories\": 205, \"skipped\": 0}", "files": 2519, "directories": 205, "skipped": 0}, "install": {"exit": 0, "seconds": 1.8, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 77.6, "tail": "", "report": {"exit_status": 1, "outcomes": {"error": 1, "passed": 5}, "deselected": 0, "failures": [{"id": "tests/unit/scaffold/test_public_market_startup.py::test_one_worker_failure_retries_without_stopping_other_actual_workers[0]", "kind": "error", "fingerprint": "242886cea3cc4d3cefaf871d35ab7e27200e6eae801d2f36ccb118eeb2810a7a", "lines": ["E       AssertionError: {'overdue': {20: {'fdinfo': 'pos:\\t0", "E         flags:\\t02000002", "E         mnt_id:\\t16", "E         ino:\\t1042", "E         Pid:\\t27", "E         NSpid:\\t27", "E         ', 'role': 'supervisor', 'admission': 'null', 'status': 'Name:\\tsh", "E         Umask:\\t0077", "E         State:\\tS (sleeping)", "E         Tgid:\\t27", "E         Ngid:\\t0", "E         Pid:\\t27", "E         PPid:\\t1", "E         TracerPid:\\t0", "E         Uid:\\t1000\\t1000\\t1000\\t1000", "E         Gid:\\t1000\\t1000\\t1000\\t1000", "E         FDSize:\\t64", "E         Groups:\\t", "E         NStgid:\\t27", "E         NSpid:\\t27", "E         NSpgid:\\t27", "E         NSsid:\\t27", "E         Kthread:\\t0", "E         VmPeak:\\t    2672 kB", "E         VmSize:\\t    2672 kB", "E         VmLck:\\t       0 kB", "E         VmPin:\\t       0 kB", "E         VmHWM:\\t    1600 kB", "E         VmRSS:\\t    1600 kB", "E         RssAnon:\\t       0 kB", "E         RssFile:\\t    1600 kB", "E         RssShmem:\\t       0 kB", "E         VmData:\\t     232 kB", "E         VmStk:\\t     132 kB", "E         VmExe:\\t      80 kB", "E         VmLib:\\t    1588 kB", "E         VmPTE:\\t      44 kB", "E         VmSwap:\\t       0 kB", "E         HugetlbPages:\\t       0 kB", "E         CoreDumping:\\t0", "E         THP_enabled:\\t1", "E         untag_mask:\\t0x?", "E         Threads:\\t1", "E         SigQ:\\t1/63301", "E         SigPnd:\\t0000000000000000", "E         ShdPnd:\\t0000000000000000", "E         SigBlk:\\t0000000000000000", "E         SigIgn:\\t0000000000004003", "E         SigCgt:\\t0000000000010000", "E         CapInh:\\t0000000000000000", "E         CapPrm:\\t0000000000000000", "E         CapEff:\\t0000000000000000", "E         CapBnd:\\t00000000a80425fb", "E         CapAmb:\\t0000000000000000", "E         NoNewPrivs:\\t0", "E         Seccomp:\\t2", "E         Seccomp_filters:\\t2", "E         Speculation_Store_Bypass:\\tthread vulnerable", "E         SpeculationIndirectBranch:\\tconditional enabled", "E         Cpus_allowed:\\tfffff", "E         Cpus_allowed_list:\\t0-19", "E         Mems_allowed:\\t00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000001", "E         Mems_allowed_list:\\t0", "E         voluntary_ctxt_switches:\\t22", "E         nonvoluntary_ctxt_switches:\\t0", "E         ', ...}, 26: {'fdinfo': 'pos:\\t0", "E         flags:\\t02000002", "E         mnt_id:\\t16", "E         ino:\\t1042", "E         Pid:\\t95", "E         NSpid:\\t95", "E         ', 'role': 'interpreter/worker', 'admission': '{\"accepted\": true, \"control\": \"own\", \"sender\": 95, \"supervisor\": 27, \"term_ignored\": false}', 'status': 'Name:\\tpython", "E         Umask:\\t0077", "E         State:\\tS (sleeping)", "E         Tgid:\\t95", "E         Ngid:\\t0", "E         Pid:\\t95", "E         PPid:\\t1", "E         TracerPid:\\t0", "E         Uid:\\t1000\\t1000\\t1000\\t1000"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-A failed with exit 1
+  - error: tests/unit/scaffold/test_public_market_startup.py::test_one_worker_failure_retries_without_stopping_other_actual_workers[0]
+RED DIAG-PUBLIC-PROCESS-d3d9-A: pytest-A: 2 finding(s)

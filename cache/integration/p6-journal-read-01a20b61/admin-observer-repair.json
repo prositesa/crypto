@@ -1,0 +1,42 @@
+{
+  "control_preserved": true,
+  "retired_genuine_cases": [],
+  "operation": "rename the same two-case control and replace only obsolete accounts decoder observation with actual verified-row observation; settings uses its original decoder",
+  "identities": [
+    {
+      "head": "ab10e9b20e18c95ef0544f9dfc33eb60fcac7001",
+      "path": "tests/unit/brain/test_admin.py",
+      "function": "test_actual_human_lookup_replay_aborts_at_first_decode_before_any_success_or_queued_read",
+      "line": 1414,
+      "function_sha256": "c2a70fa36dc10bac7486614002e584aa15ad043b34a0a70ca03a82e749e17a1e",
+      "file_sha256": "512b02084c9850d14f0bc982f62d411a248feb6b5382238034db718303ef7e03",
+      "parameters": [
+        "settings",
+        "accounts"
+      ]
+    },
+    {
+      "head": "3d04e3490d5e6571aa0096d1f9fdfd6f2b8f38ac",
+      "path": "tests/unit/brain/test_admin.py",
+      "function": "test_actual_human_lookup_replay_aborts_at_first_native_row_before_any_success_or_queued_read",
+      "line": 1414,
+      "function_sha256": "f54d20f4e776e5d142641c7dbfef5c3452447a8e13051244367a36951d8396e9",
+      "file_sha256": "e8bd44399e5abc95102120bb0d1a8ae9258e756777c6c3bd08542c2adda2e347",
+      "parameters": [
+        "settings",
+        "accounts"
+      ]
+    }
+  ],
+  "real_assertions_preserved": [
+    "first native journal row exactly",
+    "captured real Core-frame expiry causes refusal",
+    "outbox empty",
+    "lookups/pending empty",
+    "no completion",
+    "durable journal unchanged"
+  ],
+  "first_failure_archive": "e15dd5b70ce56827cdb82755a5eac1073c85f2f5d8a7b69c603467ef6e03297d",
+  "focused_archive": "2bed1f799a6a3d17d96e7c7cb22e37f1756c1626e3268a282bab4681f803a282",
+  "repeated_class_behavior_guard": "retained real first-row bound + actual per-row-abort semantic mutant killed RED2; no own-code authentication/codec ban"
+}

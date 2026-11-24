@@ -1,0 +1,53 @@
+{
+  "status": "COMMITTED_CLEAN_PUSHED_SOURCE_REVIEW_ACTIVE_QUALIFICATION_UNRUN",
+  "branch": "claude/p6-version",
+  "head": "9ada5008ac5024f96bc3654c92333e44ee00a881",
+  "claim_head": "7665e08ca8854fb9e91fc37195b4f0f82d7d062c",
+  "qualification_base": "a47b74d2e35fc4abdf9883c0476e58a022c449ee",
+  "source_files": {
+    "scripts/linux_gate.py": "dc65c384220d559ad4057d69df9f1ec208ec25026d0994bb396cddf86489de97",
+    "scripts/linux_si9_root_control.py": "4f5f2418cf4d0f9117a7218def3612bd30dbc76b596bb26cf947b41e261d4bce",
+    "tests/unit/scaffold/test_linux_gate_precondition.py": "dcbb3d9ecddeb9a2a6d2ad190df3e123748245311ce76bee3133e5214da8acef"
+  },
+  "preparation_ready_sha256": "1edf5545088e0fb70ee1aa8882522505d4527c2728a2e4eabe36348c39b0d7df",
+  "adoption_proof_sha256": "31af95e2b280719b07870dbee1ad32169cbe901e9ff7ba97984f787da69220b4",
+  "official_qualifier_sha256": "50c090b87961a9316973973c723ccec509547ec99db4bb364457ba24c5ad6144",
+  "unlaunched_commands": {
+    "B": [
+      "C:/Python314/python.exe",
+      "-I",
+      "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\qualify.py",
+      "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-version-01a20b61",
+      "P6-NATIVE55-9ADA-B",
+      "--leg",
+      "B",
+      "--target",
+      "x86",
+      "--base",
+      "a47b74d2e35fc4abdf9883c0476e58a022c449ee"
+    ],
+    "A": [
+      "C:/Python314/python.exe",
+      "-I",
+      "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\qualify.py",
+      "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-version-01a20b61",
+      "P6-NATIVE55-9ADA-A",
+      "--leg",
+      "A",
+      "--target",
+      "x86",
+      "--base",
+      "a47b74d2e35fc4abdf9883c0476e58a022c449ee"
+    ]
+  },
+  "selectors": "NONE; official pre-gate selects complete affected B and required A",
+  "native": "NONE launched. Future P6 native uses explicit --target test2 only after exact source x86 qualification and Root queue claim; global max2 remains.",
+  "source2_preservation": "R4 exact current VERSION source pins and function delta; no new removed existing function, all original3 precondition rows held; fresh P5 shared working/commit bytes compared and remain untouched in P5 carrier.",
+  "legacy55_limit": "Only the test-only installer component; actual Root release.cli-install channel/default/TLS/listener/IMAGE/phase acceptance remain separate and OPEN.",
+  "held_cleanup": "Old PRE-P6V-4C2-B refusal/frozen remains untouched; no new run/frozen/native resources created.",
+  "owned_merge_packet": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-owned-merge-01a20b61\\v1\\DELIVERY.json",
+    "sha256": "36d6a550a8e04bd83b47852d27fdb1d9fe6c3ac3d57cd775d2a559a1f0b19a1f",
+    "review": "Same integrated reviewer now evaluating actual four-file proposal; no runtime/whole-train claim"
+  }
+}

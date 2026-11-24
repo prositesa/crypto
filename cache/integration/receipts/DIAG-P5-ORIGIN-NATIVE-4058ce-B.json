@@ -1,0 +1,43 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P5-ORIGIN-NATIVE-4058ce-B",
+ "label": "DIAG-P5-ORIGIN-NATIVE-4058ce-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "B",
+  "--target",
+  "test3",
+  "--label",
+  "DIAG-P5-ORIGIN-NATIVE-4058ce-B",
+  "--",
+  "tests/unit/service/test_native_paper_market_delivery.py::test_delayed_primary_fill_is_observed_and_protected_before_market_ack"
+ ],
+ "before": {
+  "utc": "2026-11-24T07:02:12Z",
+  "head": "4058ce62b0389fc516a0f1d573169729f79678ab",
+  "tree": "f81781fe1d76ebb12d128e24b302c8df6e257e96",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2653,
+  "tracked_index_sha256": "64d0290f6be274a937bdad5cdec5844ca44c8af4d1df8da9e25124cb2b7ba729"
+ },
+ "after": {
+  "utc": "2026-11-24T07:04:02Z",
+  "head": "4058ce62b0389fc516a0f1d573169729f79678ab",
+  "tree": "f81781fe1d76ebb12d128e24b302c8df6e257e96",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2653,
+  "tracked_index_sha256": "64d0290f6be274a937bdad5cdec5844ca44c8af4d1df8da9e25124cb2b7ba729"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 1,
+ "result_lines": [
+  "RED DIAG-P5-ORIGIN-NATIVE-4058ce-B: router pytest-B: 2 strict finding(s); pytest-B {'failed': 1}; .cache/linux-gate/DIAG-P5-ORIGIN-NATIVE-4058ce-B/run-0001; target test3 (trader-test3 at root@172.31.0.5)"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 331368
+}

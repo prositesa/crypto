@@ -1,0 +1,119 @@
+--- a/tests/unit/scaffold/test_linux_gate_precondition.py
++++ b/tests/unit/scaffold/test_linux_gate_precondition.py
+@@ -21,6 +21,7 @@
+ import subprocess
+ from collections.abc import Callable, Sequence
+ from dataclasses import dataclass, field
++from functools import partial
+ from pathlib import Path, PurePosixPath
+ from types import SimpleNamespace
+ from typing import Any, cast
+@@ -46,7 +47,7 @@
+ 
+ PREFIX = f"export PATH={gate.ROUTER_SYSTEM_PATH} && "
+ TEST_CONTAINER = f"{gate.TARGET_MARKER}trader-test 0\n"
+-CASES = (control.ROLE_CASE, control.METADATA_CASE, control.ADV12_CASE)
++CASES = (control.ROLE_CASE, control.METADATA_CASE, control.ADV12_CASE, "cli-installed")
+ PACKED = ("scripts/linux_gate.py", "scripts/linux_si9_root_control.py")
+ SELF_PID = 4242
+ BOOT = "6b1f2a40-0d5e-4c55-9a4e-2f1d4b7c9e10"
+@@ -1655,6 +1656,11 @@
+     return []
+ 
+ 
++def _cli_fixture_run(events: list[str]) -> dict[str, Any]:
++    events.append("run_cli_install")
++    return {}
++
++
+ @pytest.fixture
+ def s3_env(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Callable[..., _S3]:
+     """router_role_inner_main with recorded fakes of its router-side bookkeeping."""
+@@ -1664,7 +1670,10 @@
+         runs = tmp_path / "runs"
+         work = runs / run / "source" / "work"
+         (work / "scripts").mkdir(parents=True)
+-        for name in PACKED:
++        packed = (
++            (*PACKED, "scripts/linux_cli_install_control.py") if case == "cli-installed" else PACKED
++        )
++        for name in packed:
+             (work / name).write_bytes((gate.ROOT / name).read_bytes())
+         events: list[str] = []
+ 
+@@ -1678,8 +1687,8 @@
+             def __init__(self, _scope: object, _run: str) -> None:
+                 events.append("fence")
+ 
+-            def retire(self, _scope: object, *, metadata: bool = False) -> None:
+-                events.append(f"retire metadata={metadata}")
++            def retire(self, _scope: object, *, metadata: bool = False, cli: bool = False) -> None:
++                events.append(f"retire cli={cli}" if cli else f"retire metadata={metadata}")
+ 
+         def retire(fence: object, lock: object, _scope: object, _run: str) -> None:
+             events.append(f"inner-retire fence={fence is not None} lock={lock is not None}")
+@@ -1689,6 +1698,7 @@
+             return {"kwargs": kwargs}
+ 
+         module.run_installed_role = runner
++        module.run_cli_install = partial(_cli_fixture_run, events)
+         monkeypatch.setattr(gate, "ROOT_ROLE_RUNS", str(runs))
+         monkeypatch.setattr(gate, "ROOT", work)
+         monkeypatch.setattr(os, "getresuid", lambda: (0, 0, 0), raising=False)
+@@ -1700,7 +1710,13 @@
+ 
+         monkeypatch.setattr(gate, "this_target_problems", _default_target_machine)
+         monkeypatch.setattr(
+-            gate, "load_job", lambda _path: (RouterJob("pytest", "A", (), case), 2, KEY)
++            gate,
++            "load_job",
++            lambda _path: (
++                RouterJob("pytest", {"cli-installed": "B"}.get(case, "A"), (), case),
++                2,
++                KEY,
++            ),
+         )
+         monkeypatch.setattr(gate, "process_start", lambda _pid: 123)
+         monkeypatch.setattr(gate, "_RootRoleScope", lambda _run: Scope())
+@@ -1752,6 +1768,7 @@
+     assert (record["verdict"], record["refusals"]) == ("REFUSED", words)
+     assert "fence" not in env.events
+     assert "run_installed_role" not in env.events  # no prefix, no child, no layout
++    assert "run_cli_install" not in env.events
+     assert env.events[-1] == "inner-retire fence=False lock=True"  # the lock is released
+     assert env.events.index("module") < env.events.index("inner-retire fence=False lock=True")
+     return record, refused.value
+@@ -1786,6 +1803,7 @@
+     ("case", "override", "words"),
+     [
+         (control.ROLE_CASE, "parent-refused", ["ANCESTOR:prefix_parents"]),
++        ("cli-installed", "parent-refused", ["ANCESTOR:prefix_parents"]),
+         (control.ROLE_CASE, "parent-eloop", ["UNMEASURED:prefix_parents"]),
+         (control.ROLE_CASE, "parent-missing", ["ANCESTOR:prefix_parents"]),
+         (control.ROLE_CASE, "uid-live", ["UID_LIVE:uids_role"]),
+@@ -1919,7 +1937,11 @@
+         [],
+     )
+     assert env.events.index("module") < env.events.index("fence")
+-    assert env.events.index("fence") < env.events.index("run_installed_role")
++    expected_run = "run_cli_install" if case == "cli-installed" else "run_installed_role"
++    assert env.events.index("fence") < env.events.index(expected_run)
++    if case == "cli-installed":
++        assert env.events.count("run_cli_install") == 1
++        assert env.events.count("retire cli=True") == 1
+ 
+ 
+ @pytest.mark.parametrize(
+@@ -2245,6 +2267,12 @@
+         == control.ADV12_UIDS
+     )
+     assert dict(control.ROLE_PRECONDITIONS) == {
++        "cli-installed": (
++            ("caps_required", ("PRESENT",)),
++            ("container", ("TRADER_TEST",)),
++            ("credentials", ("ROOT",)),
++            ("prefix_parents", ("ROOT_SAFE",)),
++        ),
+         "sbox-installed-role": (
+             ("caps_drop", ("PRESENT",)),
+             ("caps_required", ("PRESENT",)),

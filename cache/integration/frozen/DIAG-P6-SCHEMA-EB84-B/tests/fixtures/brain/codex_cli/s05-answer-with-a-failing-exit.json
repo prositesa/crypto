@@ -1,0 +1,30 @@
+{
+ "scenario": "S05",
+ "provider": "codex_cli",
+ "title": "answer-with-a-failing-exit",
+ "provenance": "SYNTHETIC",
+ "source": "brain plan B5 matrix S05 (mutation M01)",
+ "derivation": "a complete answer stream with exit 1",
+ "redactions": "nothing to redact",
+ "input": {
+  "kind": "call",
+  "now_utc": "2026-10-24T15:30:00Z",
+  "exit_code": 1,
+  "signal": null,
+  "stop": null,
+  "model": null,
+  "stdout_lines": [
+   "{\"type\":\"thread.started\",\"thread_id\":\"<redacted:uuid>\"}",
+   "{\"type\":\"turn.started\"}",
+   "{\"type\":\"item.completed\",\"item\":{\"id\":\"item_1\",\"type\":\"agent_message\",\"text\":\"{\\\"ok\\\":true,\\\"n\\\":5840}\"}}",
+   "{\"type\":\"turn.completed\",\"usage\":{\"input_tokens\":10148,\"cached_input_tokens\":0,\"cache_write_input_tokens\":0,\"output_tokens\":20,\"reasoning_output_tokens\":0}}"
+  ],
+  "stderr_lines": []
+ },
+ "expect": {
+  "reason": "PROV.CLI_ERROR",
+  "detail_code": "exit_with_answer",
+  "quota_until_utc": null,
+  "output_json": null
+ }
+}

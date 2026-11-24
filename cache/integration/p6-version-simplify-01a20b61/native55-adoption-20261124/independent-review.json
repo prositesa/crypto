@@ -1,0 +1,79 @@
+{
+  "format": "phase6.independent-source-review.v1",
+  "reviewer": "Codex /root/p6_integrated_review",
+  "recorded_at_utc": "2026-11-24 07:12:21 UTC",
+  "same_integrated_review": true,
+  "status": "SOURCE_CLOSED_0",
+  "findings": [],
+  "operations": {
+    "source_edits": false,
+    "product_tests_run": false,
+    "native_jobs": 0,
+    "router_operations": false,
+    "artifact_writes_only": true
+  },
+  "limits": [
+    "Source review only. No new runtime, qualifying gate, mutation, native, default-service, release/deployment or phase acceptance is granted.",
+    "The user's fixed P5=test3/P6=test2/P7=test mapping and maximum two native jobs remain in force; this reviewer dispatches none.",
+    "Initial required sync refused the live shared LOCK_HELD; preserved without bypass."
+  ],
+  "scope": {
+    "claim_head": "7665e08ca8854fb9e91fc37195b4f0f82d7d062c",
+    "reviewed_head": "9ada5008ac5024f96bc3654c92333e44ee00a881",
+    "kind": "Actual committed VERSION shared native55 gate/control adoption plus direct precondition fixture",
+    "p5_owner_ack": "143dccebcb (docs-only shared-slice closure ACK)",
+    "p5_head": "2b19ceca6dfa09af7306712ca88515dc9d450ed6",
+    "paths": [
+      {
+        "path": "scripts/linux_gate.py",
+        "base_blob": "31f17b9bcb84aa8fb4253c8e6f2af5a8e3a7c69f",
+        "head_blob": "7bee7ce758b300dda208805202451f59947c604a",
+        "base_sha256": "6ccde9a212a30caba8259615a63738c92bdf33b13cdc9d4b17c7257cf4678c67",
+        "head_sha256": "dc65c384220d559ad4057d69df9f1ec208ec25026d0994bb396cddf86489de97"
+      },
+      {
+        "path": "scripts/linux_si9_root_control.py",
+        "base_blob": "c838316a0a40f0f240b3d13dc785c79b524d1c18",
+        "head_blob": "159d8139442330b2763e2e777aba62bdaea87a39",
+        "base_sha256": "eeacb40bd8c9bfd8732cd6a700ce8a647543938f29a200dc080c76fa43911be2",
+        "head_sha256": "4f5f2418cf4d0f9117a7218def3612bd30dbc76b596bb26cf947b41e261d4bce"
+      },
+      {
+        "path": "tests/unit/scaffold/test_linux_gate_precondition.py",
+        "base_blob": "8173d898c98647b5c00841c7268b0658e1a19e4d",
+        "head_blob": "85a4c73a47849f84db48098338fe94dbfc4f1fb7",
+        "base_sha256": "edee9922cd5e60e3d50f0de12d0aed7ed37557c2d2b61c3171e99d65b82d2872",
+        "head_sha256": "dcbb3d9ecddeb9a2a6d2ad190df3e123748245311ce76bee3133e5214da8acef"
+      }
+    ]
+  },
+  "evidence": [
+    {
+      "area": "Actual scope and existing behavior",
+      "result": "CLOSED0",
+      "detail": "Git source hashes match R4/current delivery. Independent module/class AST inventory: gate has321 existing functions,310 unchanged and11 reviewed dispatch/courier/fence functions changed, no removals and2 additions; control has138 existing functions all unchanged, plus run_cli_install. Nested local functions were not used to inflate that inventory. P5 shared2 source bytes are identical between6b09955d and2b19ceca."
+    },
+    {
+      "area": "Closed job and preconditions",
+      "result": "CLOSED0",
+      "detail": "RouterJob admits CLI only as pytest/B with no pytest arguments, using the existing closed root-control dispatch. Existing3 precondition tuples are exactly held. New CLI declaration requires real caps/container/Root/prefix-parent facts; unchanged native reader and FD-retirement refusal runs before the fence. Legacy S2/S3 paths, declarations, deadlines and cleanup are unchanged."
+    },
+    {
+      "area": "Source pins, custody and native cleanup",
+      "result": "CLOSED0",
+      "detail": "The protected original courier selects the fixed helper, adds its actual source pin to inner/outer reports, binds source and pinned wheel payload without downloads, and uses the original kernel timer/subreaper lifecycle. CLI fence retirement requires ECHILD and the measured random /run fixture's prove_removed before removing the uncertainty marker; legacy global-prefix checks remain for the existing cases. Success is explicitly NATIVE_INSTALLER_COMPONENT_ONLY."
+    },
+    {
+      "area": "Previously reviewed helper and current pins",
+      "result": "CLOSED0",
+      "detail": "scripts/linux_cli_install_control.py SHA a17c81f916fdd8abb17bfa461083243aa17b4005e83936e91295cd0884f63d44 is byte-identical to reviewed1451. All11 literal SOURCE_PINS match actual9ada Git bytes. Its code review is reused, not inferred from a fixture pass."
+    },
+    {
+      "area": "Direct fixture",
+      "result": "CLOSED0",
+      "detail": "CLI case extends the same real-parent refusal-before-fence and declared-native-reader controls; CLI dispatch and cli=True retirement are asserted once. Existing case behavior remains. static-third/results.json reports the exact test SHA and Ruff/format/Mypy GREEN; this reviewer did not rerun."
+    }
+  ],
+  "acceptance": "Actual source adoption is reviewed; native execution and final Root CLI/default service acceptance remain separate."
+}
+

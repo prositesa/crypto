@@ -1,0 +1,34 @@
+{
+  "status": "P7_FULL_PHASE_OPEN_CURRENT_INPUT_HANDOFF_COMPLETE",
+  "observed_utc": "2026-11-24T07:08:56.644872+00:00",
+  "p7_branch_head": "7a872e39b955db6c5cb6b7852078e56387a88f6f",
+  "clean_and_remote_exact": true,
+  "adopted_P6_source": "2bef18ef11b2427c3e8e84553a976cd298f12029",
+  "bounded_new_production_findings": 0,
+  "released_files": 6,
+  "byte_identical_files_at_join": 5,
+  "adapted_test_file": "tests/unit/deploy/test_release_tool_cli.py",
+  "fixed_path_wheels": 5,
+  "native_targets": {
+    "phase5": "test3",
+    "phase6": "test",
+    "phase7": "test2"
+  },
+  "max_concurrent_native_jobs": 2,
+  "p7_active_native_jobs": 0,
+  "new_product_tests_this_continuation": "NONE; existing GREEN reused, no Windows product execution",
+  "records": {
+    "p6-adoption-release.json": "93f0b6911d67518dace5bc7b4d304c32030c1383141fabcfb67fbbd0e8966d72",
+    "p6-adoption-comparison-2bef.json": "93423e665bcf45d44e8e909c197254cb769279fed22130d853f00aa841392835",
+    "shared-join-review-2bef18ef11.json": "16fcd1d36218d255e330930708d1ff8dbc10c3fb4bf4d218868bea6d200b79a5",
+    "native55-fixed-wheel-placement.json": "d3c50cdc4b62f6d88422e8c777fe637585cb43dc5d9e4da1a62047767c1c7bb3"
+  },
+  "final_normal_sync": {
+    "exit_code": 1,
+    "status": "LOCK_HELD",
+    "lock_preserved": true,
+    "deletion_override_used": false,
+    "cache_workflow_memory_mirror_debt": "PRESERVED"
+  },
+  "remaining": "Existing P5/P6 official native courier integration and prior acceptance, actual Root installed-tree/default/activation/E2E/security/mutations, paired user-only official account/canary acceptance, whole gates/final review/exact merge/release/deploy; no phase closure inferred."
+}

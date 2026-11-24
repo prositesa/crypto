@@ -1,0 +1,102 @@
+{
+  "format": "phase6.independent-source-review.v1",
+  "reviewer": "Codex /root/p6_integrated_review",
+  "recorded_at_utc": "2026-11-24 07:12:21 UTC",
+  "same_integrated_review": true,
+  "status": "SOURCE_CLOSED_0_CACHE_ONLY_RUNTIME_UNRUN",
+  "findings": [],
+  "operations": {
+    "source_edits": false,
+    "product_tests_run": false,
+    "native_jobs": 0,
+    "router_operations": false,
+    "artifact_writes_only": true
+  },
+  "limits": [
+    "Source review only. No new runtime, qualifying gate, mutation, native, default-service, release/deployment or phase acceptance is granted.",
+    "The user's fixed P5=test3/P6=test2/P7=test mapping and maximum two native jobs remain in force; this reviewer dispatches none.",
+    "Initial required sync refused the live shared LOCK_HELD; preserved without bypass."
+  ],
+  "scope": {
+    "kind": "Four owned CACHE resolutions; two production STATUS files and Portal architecture/unit controls",
+    "delivery_sha256": "36d6a550a8e04bd83b47852d27fdb1d9fe6c3ac3d57cd775d2a559a1f0b19a1f",
+    "input_manifest_sha256": "093a4fe317e4ae0b8a2dd569c9f510df75b649e444b1585a0fa3da1b502b615b",
+    "resolution_manifest_sha256": "b0aadeaa6c703ce3c4d7aa5e759b70f2f098e8d54d7ab9ed6b2ccd9dc7673fe3",
+    "adoption": "CACHE only; no tracked merge or actual-source integration claim.",
+    "paths": [
+      {
+        "path": "src/trader/sys/service/brain_current_status.py",
+        "resolved_sha256": "0b940016821d9d5d7a0c75c88f146e08393b5521b7692ef0fb03f167204d226d"
+      },
+      {
+        "path": "src/trader/sys/service/brain_status_current.py",
+        "resolved_sha256": "4ded7b0df6e3c57e1059bdb242784433df9ce15c722ee3e5c57b81da41d8cecd"
+      },
+      {
+        "path": "tests/architecture/rules/scope_portal.py",
+        "resolved_sha256": "415a6806171582cdbacc8424472128ed146f34d0b3bcee918b315d2056d14616"
+      },
+      {
+        "path": "tests/unit/dash/test_core.py",
+        "resolved_sha256": "f5afd7cafcbb28de4e61d79b6500c265729e9075150bde5d7e99b99cc2018c86"
+      }
+    ]
+  },
+  "provenance": {
+    "all57_delivery_file_lengths_and_sha256_verified": true,
+    "all16_stage_snapshot_files_match_actual_git_blobs": true,
+    "actual_merge_base_sets_verified": true,
+    "canary_version": {
+      "ours": "ab10e9b20e18c95ef0544f9dfc33eb60fcac7001",
+      "theirs": "2bef18ef11b2427c3e8e84553a976cd298f12029",
+      "merge_tree": "126edfa3be9769670245870d5d86a6d6a80c287b",
+      "merge_bases": [
+        "d9e4644fa7f29c8724fede2acc3dec10de14e74c",
+        "b62afc03e87f007cdabf5327ecd007b970332591"
+      ],
+      "effective_stage1_blobs": {
+        "brain_current_status": "baa25288fa99ff55716e1b1a9f5021133f7f6d8c",
+        "brain_status_current": "de6f4ea18fc4dd3033026e7c6616c64e3915c7d1"
+      }
+    },
+    "portal_version": {
+      "ours": "16732e66448214042d1fd4c8aad155b402985760",
+      "theirs": "2bef18ef11b2427c3e8e84553a976cd298f12029",
+      "merge_tree": "6d7f575d2c190c9d265d989a021b855ef29a1c06",
+      "merge_bases": [
+        "d9e4644fa7f29c8724fede2acc3dec10de14e74c",
+        "b62afc03e87f007cdabf5327ecd007b970332591",
+        "0ab339ba4d9a53ee76cf169a3335ffa4a4b1c120"
+      ],
+      "effective_stage1_blobs": {
+        "scope_portal": "1cf7b1ed20cf08a0565943600cf49462da920234",
+        "test_core": "e2acefa5165cff0a795d13002401f8ae510f8eb5"
+      }
+    },
+    "stage1_basis": "Actual cached merge-tree stage1 rows and Git blob bytes, not an arbitrary first criss-cross ancestor.",
+    "version_status_input_bytes_held_at_actual9ada": true
+  },
+  "evidence": [
+    {
+      "area": "Combined current STATUS and VERSION history",
+      "result": "CLOSED0",
+      "detail": "Resolved CurrentStatusOwner retains the five actual owners including NativeHistory, real runtime/journal/clock/context binding, stable attempt reservation and current session. The qualified transition is captured from the actual same history; permanent VERSION consumption is fsynced before runtime admission and rechecked with the actual permit/context/history operation."
+    },
+    {
+      "area": "Seeds, pending/consumed/completed operations",
+      "result": "CLOSED0",
+      "detail": "VersionStatusSeed and source_transition/stable-installation checks survive. Seed revalidation reobserves actual selection/HELLO/kernel/native installation/history. The real _startup_bound pending/retained operation lifecycle, current context and completed-operation lineage checks survive. Removed _startup_prepared/_owned/identity issuance caches and _DEFINITIONS/Code/delegate checks are cancelled own-DATA/source authentication, not physical protection."
+    },
+    {
+      "area": "Portal union",
+      "result": "CLOSED0",
+      "detail": "Resolved Portal files exactly retain actual16732 bytes. VERSION-only discarded test functions are source/delegate/namespace/Code donor fences and helpers; no additional genuine function is lost, and only the subject-constant function differs among common functions. Exact native callsites, paired cookie/CSRF disable, TLS/ASGI/SSE and Trade display grants remain bounded to the actual Portal behaviors."
+    },
+    {
+      "area": "Integration limits",
+      "result": "CLOSED0",
+      "detail": "No shared P5 source, docs or tripwire conflict resolution is supplied here. The four resolved files are reviewed as a byte-pinned proposal; final current-context adoption and all affected importer/static/runtime gates still must be performed. Static4 GREEN is reported in the pinned delivery; runtime remains UNRUN for this cache union."
+    }
+  ]
+}
+

@@ -1,0 +1,48 @@
+{
+  "status": "PREPARED_NOT_PUBLISHED_NOT_A_SOURCE_LEASE",
+  "owner": "/root/p6_canary_delivery",
+  "session": "01a20b61",
+  "machine": "win-naji",
+  "base": "eb84a7e03ad94b91bde6a96f8fd16fd2ee231694",
+  "release_main": "143dccebcb",
+  "branch": "codex/p6-trade-join-01a20b61",
+  "proposed_worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/p6-trade-join-01a20b61",
+  "source_paths": [
+    "src/trader/adapters/binance/market_client.py",
+    "src/trader/adapters/binance/market_endpoints.py",
+    "src/trader/adapters/binance/parse_market_rest.py",
+    "src/trader/adapters/binance/parse_stream.py",
+    "src/trader/adapters/binance/stream_names.py",
+    "src/trader/marketdata/events.py",
+    "src/trader/marketdata/ingest.py",
+    "src/trader/marketdata/session.py",
+    "src/trader/marketdata/subscriptions.py",
+    "src/trader/marketdata/supervisor.py",
+    "src/trader/marketdata/trade_display.py",
+    "src/trader/marketdata/trade_display_owner.py",
+    "src/trader_domain/market_models.py",
+    "src/trader_domain/market_ports.py",
+    "src/trader_domain/trade_display.py"
+  ],
+  "direct_test_paths": [
+    "tests/unit/binance_market/test_parse_stream.py",
+    "tests/unit/binance_market/test_parse_stream_rejections.py",
+    "tests/unit/binance_market/test_stream_names.py",
+    "tests/unit/binance_market/test_trade_display_gap.py",
+    "tests/unit/binance_market/test_trade_display_rest.py",
+    "tests/unit/domain/test_market_ports.py",
+    "tests/unit/marketdata/test_trade_display.py",
+    "tests/unit/marketdata/test_trade_display_owner.py"
+  ],
+  "packet_manifest_sha256": "943ff761685c3752c7eae725c997c5e19c528095a9624d3fe20fa5232df9cabb",
+  "preflight_sha256": "360dfec3cef530ca895ebc3cee0e56ea67022d9276242f1ad4a1c09f36fdd57f",
+  "requirements": [
+    "Source7 results committed/pushed and custody returned before this claim is published.",
+    "Normal branch creation; actual HANDOFF named claim commit+ordinary sync before source edits.",
+    "Adopt only byte-exact immutable delivery-v2 paths; no server/bootstrapdisplay edits.",
+    "Preserve P5 real money/market freshness/OS/peer/budget/capacity/cancel/recovery/external input guards.",
+    "X86 official clean detached locked diagnostic first, raw original gap input unchanged, then measure first actual repair cause.",
+    "No Windows product/native/provider/production tests; P6 native only test2 when justified and globalmax2.",
+    "One integrated actual-source review and tool-selected qualifying scopes after runtime findings."
+  ]
+}

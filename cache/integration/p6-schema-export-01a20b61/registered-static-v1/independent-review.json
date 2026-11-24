@@ -1,0 +1,57 @@
+{
+  "format": "phase6.independent-source-review.v1",
+  "reviewer": "Codex /root/p6_integrated_review",
+  "recorded_at_utc": "2026-11-24 07:12:21 UTC",
+  "same_integrated_review": true,
+  "status": "SOURCE_CLOSED_0",
+  "findings": [],
+  "operations": {
+    "source_edits": false,
+    "product_tests_run": false,
+    "native_jobs": 0,
+    "router_operations": false,
+    "artifact_writes_only": true
+  },
+  "limits": [
+    "Source review only. No new runtime, qualifying gate, mutation, native, default-service, release/deployment or phase acceptance is granted.",
+    "The user's fixed P5=test3/P6=test2/P7=test mapping and maximum two native jobs remain in force; this reviewer dispatches none.",
+    "Initial required sync refused the live shared LOCK_HELD; preserved without bypass."
+  ],
+  "scope": {
+    "kind": "Actual two-line MARKET migration registration delta",
+    "base_head": "577eb8aadc7deaa7f4b492570dab079df9a0ac60",
+    "reviewed_head": "eb84a7e03ad94b91bde6a96f8fd16fd2ee231694",
+    "paths": [
+      {
+        "path": "src/trader/store/migrate.py",
+        "base_blob": "5f6993a4b7c99d4406026e3e5da69060b2ddfb34",
+        "head_blob": "72bb7755309de6f3284ad4f0a75c16dc75520d6f",
+        "base_sha256": "4dbf04365bc863762acc370e152f1356d114fc1fee40383fe2a040d4adfc5655",
+        "head_sha256": "6cbc321a2c8feb525bf84c0f22bb909492709033734f05da8b66d4a893524c1e"
+      }
+    ]
+  },
+  "evidence": [
+    {
+      "area": "Exact bounded delta",
+      "result": "CLOSED0",
+      "detail": "Only _MIGRATIONS['market.db']=((5,'0005_market.sql'),) and SchemaKind.MARKET='market.db' are added to production source. Removing those exact two lines restores the before bytes."
+    },
+    {
+      "area": "Current actual metadata consumer",
+      "result": "CLOSED0",
+      "detail": "The existing reviewed market_schema consumer requests migration(SchemaKind.MARKET) and observes actual retained database schema facts. Registration supplies that existing path with its actual metadata-only schema_migrations table/triggers. File kind remains derived from the native Store settings path."
+    },
+    {
+      "area": "Genuine schema controls",
+      "result": "CLOSED0",
+      "detail": "Registry extension changes none of observe_schema/migrate: checksum/version/history/DDL digest/STRICT/FK validation, real Store handles, FULL writer/transaction, lock/file identity and fresh observation clock remain. Actual0005_market.sql and core0005_order_machine.sql bytes are unchanged."
+    },
+    {
+      "area": "Prior review reuse",
+      "result": "CLOSED0",
+      "detail": "All other production bytes are held across577eb8aad→eb84a7e03. Earlier r3 exporter P1/P2 and actual consumer-lifetime review results are reused; no new whole-file adoption or second exporter review is claimed. registered-static-v1/result.json reports actual15-file static GREEN; runtime evidence stays with Root's official run."
+    }
+  ]
+}
+

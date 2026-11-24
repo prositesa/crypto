@@ -78,3 +78,6 @@ Closed native helpers may read one fixed cache path: matching wheel names/hashes
 
 
 - Public immutable inventory transport (2026-11-24): a seed anchored to raw inventory SHA must deploy with exact canonical pinned bytes. Git blob and fresh detached file were LF2f161921; an older physical Windows workfile had only CRLF differences and SHAd9ffd3b1 despite identical parsed50symbols. Existing eol=lf already works for new checkouts; do not add an unnecessary source normalization patch or relist provider data. Prepared official cache source uses the preserved Git-blob pin; actual readonly Linux check-plan validated3408files/306048977828bytes without HTTP. Deployment remains gated by final full exact-source qualifications and integrated review, not this diagnostic. Current detailed results stay in HANDOFF.
+
+
+- ROUTER-PHASE-DEDICATED-TARGETS-20261124: user dedicates Phase5=trader-test3/172.31.0.5 (--target test3), Phase6=trader-test/172.31.0.3 (--target test), Phase7=trader-test2/172.31.0.4 (--target test2). No cross-phase borrowing. Main55406b7dbb records decision/core/precedence/board. Existing maximum2 simultaneous native jobs remains until a measured3-container capacity probe; actual current queue/terminal evidence stays in HANDOFF. Use explicit selectors and official frozen runners, never production tests or RouterOS edits.

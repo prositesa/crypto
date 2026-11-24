@@ -1,0 +1,509 @@
+"""Finite nonfinancial S1 owner of actual market schema metadata.
+
+Only explicit startup provisions through the original FULL Store. Its complete
+provisioning Store retires before a new NORMAL writer lifetime begins. Reads use
+fresh original read-only Store snapshots, never a cached fact or migration side
+effect. A cancellation/failure poisons this owner; physical retirement is joined
+before close succeeds. This module supplies no Root, financial or LIVE authority.
+"""
+
+from __future__ import annotations
+
+from concurrent.futures import Future, ThreadPoolExecutor
+from threading import Event, Lock, RLock, get_ident
+from typing import TYPE_CHECKING, Self
+
+from trader.store import Store
+from trader.store.database_file import DatabaseFile, resolve_database_file
+from trader.store.grade import SqliteGrade
+from trader.store.migrate import (
+    SchemaFact,
+    SchemaKind,
+    migrate,
+    migration,
+    observe_schema,
+    statements,
+)
+from trader.store.settings import DatabaseSettings, SynchronousMode
+from trader_domain.clock import NS_PER_MS
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
+    from types import TracebackType
+
+    from trader.store.connection import ReaderConnection, WriterConnection
+    from trader_domain.clock import Clock
+
+
+class MarketSchemaError(ValueError):
+    """Closed metadata/lifetime refusals; never financial admission."""
+
+
+class _Failures:
+    """Keep the actual first cause through finite independent owned cleanup."""
+
+    def __init__(self) -> None:
+        self.primary: BaseException | None = None
+
+    def record(self, phase: str, error: BaseException) -> None:
+        if self.primary is None:
+            self.primary = error
+        diagnostics = vars(self.primary)  # fence-guard: REAL primary/secondary error metadata
+        diagnostics.setdefault("market_primary_phase", phase)
+        if error is not self.primary:
+            self.primary.add_note("market secondary cleanup failure: " + phase)
+            previous = diagnostics.get("market_secondary_errors", ())
+            if type(previous) is not tuple:
+                previous = ()
+            diagnostics["market_secondary_errors"] = (*previous, (phase, error))
+
+    def capture(self, phase: str) -> _Capture:
+        return _Capture(self, phase)
+
+    def finish(self) -> None:
+        if self.primary is not None:
+            raise self.primary
+
+
+class _Capture:
+    """A private exception scope, not an operation callback or admission port."""
+
+    def __init__(self, failures: _Failures, phase: str) -> None:
+        self.failures, self.phase = failures, phase
+        self.error: BaseException | None = None
+
+    def __enter__(self) -> Self:
+        return self
+
+    def __exit__(
+        self,
+        kind: type[BaseException] | None,
+        error: BaseException | None,
+        traceback: TracebackType | None,
+    ) -> bool:
+        del kind, traceback
+        if error is not None:
+            self.error = error
+            self.failures.record(self.phase, error)
+        return error is not None
+
+
+def validate_market_settings(value: DatabaseSettings) -> DatabaseSettings:
+    if type(value) is not DatabaseSettings:
+        raise MarketSchemaError("MARKET_DATABASE_SETTINGS_REQUIRED")
+    if value.path.name != "market.db" or value.synchronous is not SynchronousMode.NORMAL:
+        raise MarketSchemaError("MARKET_NORMAL_DATABASE_REQUIRED")
+    return value
+
+
+def _schema_key(fact: SchemaFact) -> tuple[str, int, str, str, str]:
+    return (
+        fact.database_name,
+        fact.version,
+        fact.migration_name,
+        fact.checksum,
+        fact.schema_sha256,
+    )
+
+
+def _metadata_layout(handle: ReaderConnection | WriterConnection) -> None:
+    """Require actual current DDL to match the registered metadata-only script exactly."""
+    ddl = statements(migration(SchemaKind.MARKET).text)
+    names = (
+        ("table", "schema_migrations"),
+        ("trigger", "schema_migrations_no_delete"),
+        ("trigger", "schema_migrations_no_update"),
+    )
+    if len(ddl) != len(names):
+        raise MarketSchemaError("MARKET_REGISTERED_LAYOUT_UNSUPPORTED")
+    expected = [
+        (kind, name, "schema_migrations", sql[sql.index("CREATE ") :].removesuffix(";"))
+        for (kind, name), sql in zip(names, ddl, strict=True)
+    ]
+    actual = handle.query(
+        "SELECT type,name,tbl_name,sql FROM sqlite_schema WHERE name NOT L"
+        "IKE 'sqlite_%' ORDER BY type,name"
+    )
+    if actual != expected:
+        raise MarketSchemaError("MARKET_METADATA_LAYOUT_REFUSED")
+
+
+class MarketSchemaOwner:
+    """One original Store worker, exact market file and nonrenewed per-call budget."""
+
+    def __init__(self, settings: DatabaseSettings, clock: Clock, *, wait_timeout_ms: int) -> None:
+        if type(wait_timeout_ms) is not int or wait_timeout_ms <= 0:
+            raise MarketSchemaError("MARKET_WAIT_BUDGET_REQUIRED")
+        self.settings = validate_market_settings(settings)
+        self.clock = clock
+        self._original = self.settings, clock, wait_timeout_ms
+        self._state, self._close_lock = RLock(), Lock()
+        self._executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix="market-schema")
+        self._owner: int | None = None
+        self._closed = self._failed = self._started = self._retired = False
+        self._cancelled = Event()
+        self._active_cancel: Event | None = None
+        self._active: Future[SchemaFact] | None = None
+        self._close_future: Future[None] | None = None
+        self._close_submission_attempted = False
+        self._close_submission_error: BaseException | None = None
+        self._shutdown_attempted = False
+        self._shutdown_error: BaseException | None = None
+        self._provision: Store | None = None
+        self._provision_writer: WriterConnection | None = None
+        self._store: Store | None = None
+        self._writer: WriterConnection | None = None
+        self._reader_store: Store | None = None
+        self._reader: ReaderConnection | None = None
+        self._database: DatabaseFile | None = None
+        self._schema: SchemaFact | None = None
+        self._cleanup_debt: list[
+            tuple[str, Store, ReaderConnection | WriterConnection | None, BaseException]
+        ] = []
+
+    @property
+    def closed(self) -> bool:
+        """True only after actual owned jobs, stores and executor retirement succeeded."""
+        with self._state:
+            return self._retired
+
+    def _thread(self) -> None:
+        current = get_ident()
+        if self._owner is None:
+            self._owner = current
+        if self._owner != current:
+            raise MarketSchemaError("MARKET_WORKER_OWNER_CHANGED")
+
+    def _check(self, cancelled: Event, deadline: int, previous: int) -> int:
+        settings, clock, _budget = self._original
+        now = clock.monotonic_ns()
+        with self._state:
+            refused = (
+                self._closed
+                or self._failed
+                or self._cancelled.is_set()
+                or cancelled.is_set()
+                or self._active_cancel is not cancelled
+                or self.settings != settings
+                or self.clock is not clock
+            )
+        if refused or type(now) is not int or now < previous or now < 0 or now >= deadline:
+            raise TimeoutError("MARKET_SCHEMA_JOB_EXPIRED")
+        return now
+
+    def _work(self, operation: str, cancelled: Event, deadline: int, admitted: int) -> SchemaFact:
+        self._thread()
+        last = admitted
+
+        def check() -> None:
+            nonlocal last
+            last = self._check(cancelled, deadline, last)
+
+        check()
+        if operation == "open":
+            result = self._open(check)
+        elif operation == "observe":
+            result = self._observe(check)
+        else:
+            raise MarketSchemaError("MARKET_OPERATION_REFUSED")
+        check()
+        return result
+
+    def _call(self, operation: str) -> SchemaFact:
+        settings, clock, budget = self._original
+        with self._state:
+            if self._closed or self._failed:
+                raise MarketSchemaError("MARKET_SCHEMA_UNAVAILABLE")
+            self._reconcile_completed()
+            if self.settings != settings or self.clock is not clock:
+                raise MarketSchemaError("MARKET_OWNER_CHANGED")
+            admitted = clock.monotonic_ns()
+            if type(admitted) is not int or admitted < 0:
+                raise MarketSchemaError("MARKET_CLOCK_REFUSED")
+            deadline = admitted + budget * NS_PER_MS
+            cancelled = Event()
+            self._active_cancel = cancelled
+            failures = _Failures()
+            future: Future[SchemaFact] | None = None
+            with failures.capture("job submission"):
+                future = self._executor.submit(self._work, operation, cancelled, deadline, admitted)
+                self._active = future
+            if failures.primary is not None:
+                self._active_cancel = None
+                self._failed = True
+                failures.finish()
+            if future is None:
+                self._active_cancel = None
+                self._failed = True
+                raise MarketSchemaError("MARKET_SUBMISSION_UNCONFIRMED")
+
+        def finished(done: Future[SchemaFact]) -> None:
+            with self._state:
+                if self._active is done and self._active_cancel is cancelled:
+                    if done.cancelled() or done.exception() is not None:
+                        self._failed = True
+                        cancelled.set()
+                    self._active = None
+                    self._active_cancel = None
+
+        future.add_done_callback(finished)
+        result: SchemaFact | None = None
+        with failures.capture("job result"):
+            result = future.result(timeout=budget / 1000)
+            now = clock.monotonic_ns()
+            refused = not self._result_current(settings, clock)
+        if failures.primary is not None:
+            cancelled.set()
+            with self._state:
+                self._failed = True
+            failures.finish()
+        if (
+            refused
+            or type(now) is not int
+            or now < admitted
+            or now >= deadline
+            or type(result) is not SchemaFact
+        ):
+            cancelled.set()
+            with self._state:
+                self._failed = True
+            raise TimeoutError("MARKET_SCHEMA_RESULT_REVOKED")
+        return result
+
+    def _reconcile_completed(self) -> None:
+        """Actual FINISHED work retires admission even if its original callback is delayed."""
+        cancelled = self._active_cancel
+        if cancelled is None:
+            return
+        previous = self._active
+        if previous is None or not previous.done():
+            raise MarketSchemaError("MARKET_SCHEMA_UNAVAILABLE")
+        if previous.cancelled():
+            self._failed = True
+            cancelled.set()
+            raise MarketSchemaError("MARKET_SCHEMA_JOB_CANCELLED")
+        error = previous.exception()
+        self._active = None
+        self._active_cancel = None
+        if error is not None:
+            self._failed = True
+            cancelled.set()
+            raise error
+
+    def _result_current(self, settings: DatabaseSettings, clock: Clock) -> bool:
+        # Re-read mutable lifetime under its lock after the actual future wait.
+        with self._state:
+            return (
+                not self._closed
+                and not self._failed
+                and not self._cancelled.is_set()
+                and self.settings == settings
+                and self.clock is clock
+            )
+
+    def open(self, *, wait_for_dead_holder: bool) -> SchemaFact:
+        if wait_for_dead_holder is not True:
+            raise MarketSchemaError("MARKET_RECOVERY_WAIT_REQUIRED")
+        with self._state:
+            if self._closed or self._failed:
+                raise MarketSchemaError("MARKET_SCHEMA_UNAVAILABLE")
+            if self._started:
+                operation = "observe"
+            else:
+                self._started = True
+                operation = "open"
+        return self._call(operation)
+
+    def schema_fact(self) -> SchemaFact | None:
+        with self._state:
+            if self._closed or self._failed or self._schema is None:
+                return None
+        return self._call("observe")
+
+    def _close_store(
+        self,
+        phase: str,
+        store: Store,
+        handle: ReaderConnection | WriterConnection | None,
+        failures: _Failures,
+    ) -> None:
+        attempt = failures.capture(phase)
+        with attempt:
+            store.close()
+        if attempt.error is not None:
+            self._cleanup_debt.append((phase, store, handle, attempt.error))
+
+    def _provision_close(self) -> None:
+        store, writer = self._provision, self._provision_writer
+        self._provision, self._provision_writer = None, None
+        if store is None:
+            raise MarketSchemaError("MARKET_PROVISION_OWNER_UNAVAILABLE")
+        failures = _Failures()
+        self._close_store("FULL provisioning store", store, writer, failures)
+        failures.finish()
+
+    def _open(self, check: Callable[[], None]) -> SchemaFact:
+        check()
+        normal = self.settings
+        full = DatabaseSettings(
+            path=normal.path,
+            synchronous=SynchronousMode.FULL,
+            busy_timeout_ms=normal.busy_timeout_ms,
+            wal_autocheckpoint_pages=normal.wal_autocheckpoint_pages,
+        )
+        self._provision = Store(self.clock)
+        writer = self._provision.open_writer(full, wait_for_dead_holder=True)
+        self._provision_writer = writer
+        check()
+        schema = migrate(writer, self.clock)
+        _metadata_layout(writer)
+        check()
+        database = resolve_database_file(normal.path, create=False)
+        if database.problems() or writer.file_problems() or not writer.lock_still_held():
+            raise MarketSchemaError("MARKET_PROVISION_FILE_CHANGED")
+        self._database = database
+        self._provision_close()
+        check()
+        if database.problems():
+            raise MarketSchemaError("MARKET_REOPEN_IDENTITY_CHANGED")
+        self._store = Store(self.clock)
+        self._writer = self._store.open_writer(normal, wait_for_dead_holder=True)
+        check()
+        self._normal_check()
+        observed = self._read_fact(schema, check)
+        check()
+        self._schema = observed
+        return observed
+
+    def _normal_check(self) -> None:
+        store, writer, database = self._store, self._writer, self._database
+        if store is None or writer is None or database is None or store.closed or writer.closed:
+            raise MarketSchemaError("MARKET_NATIVE_OWNER_UNAVAILABLE")
+        if (
+            writer.settings.synchronous is not SynchronousMode.NORMAL
+            or writer.settings.path != self.settings.path
+            or not writer.lock_still_held()
+            or writer.file_problems()
+            or writer.pragma_problems()
+            or database.problems()
+            or store.grade().grade is SqliteGrade.BLOCKER
+        ):
+            raise MarketSchemaError("MARKET_NATIVE_OWNER_CHANGED")
+
+    def _read_fact(self, expected: SchemaFact, check: Callable[[], None]) -> SchemaFact:
+        self._normal_check()
+        check()
+        store = self._reader_store = Store(self.clock)
+        reader = None
+        result: SchemaFact | None = None
+        failures = _Failures()
+        body = failures.capture("read-only schema observation")
+        with body:
+            reader = self._reader = store.open_reader(self.settings)
+            snapshot = reader.snapshot(check)
+            snapshot.__enter__()
+            observation = failures.capture("same snapshot schema")
+            with observation:
+                self._normal_check()
+                _metadata_layout(reader)
+                result = observe_schema(reader, self.clock)
+                if result is None or _schema_key(result) != _schema_key(expected):
+                    raise MarketSchemaError("MARKET_SCHEMA_CHANGED_OR_UNKNOWN")
+                check()
+                self._normal_check()
+            with failures.capture("snapshot retirement"):
+                error = observation.error
+                snapshot.__exit__(
+                    None if error is None else type(error),
+                    error,
+                    None if error is None else error.__traceback__,
+                )
+        # Every actual acquired reader Store gets its own once-only close attempt.
+        self._reader_store, self._reader = None, None
+        self._close_store("read-only store", store, reader, failures)
+        failures.finish()
+        check()
+        self._normal_check()
+        if result is None:
+            raise MarketSchemaError("MARKET_SCHEMA_UNAVAILABLE")
+        return result
+
+    def _observe(self, check: Callable[[], None]) -> SchemaFact:
+        expected = self._schema
+        if expected is None:
+            raise MarketSchemaError("MARKET_SCHEMA_NOT_OPEN")
+        return self._read_fact(expected, check)
+
+    def _retire(self) -> None:
+        self._thread()
+        failures = _Failures()
+        for phase, _store, _handle, error in self._cleanup_debt:
+            failures.record(phase, error)
+        resources = (
+            ("reader store", self._reader_store, self._reader),
+            ("NORMAL store", self._store, self._writer),
+            ("FULL store", self._provision, self._provision_writer),
+        )
+        self._reader_store = self._store = self._provision = None
+        self._reader = self._writer = self._provision_writer = None
+        self._schema = None
+        for phase, store, handle in resources:
+            if store is not None:
+                self._close_store(phase, store, handle, failures)
+        if not self._cleanup_debt:
+            self._database = None
+        failures.finish()
+
+    def close(self) -> None:
+        if get_ident() == self._owner:
+            raise RuntimeError("MARKET_CANNOT_JOIN_OWN_WORKER")
+        with self._close_lock:
+            if self._retired:
+                return
+            with self._state:
+                self._closed = True
+                self._cancelled.set()
+                if self._active_cancel is not None:
+                    self._active_cancel.set()
+                failures = _Failures()
+                if not self._close_submission_attempted:
+                    self._close_submission_attempted = True
+                    submission = failures.capture("retirement submission")
+                    with submission:
+                        self._close_future = self._executor.submit(self._retire)
+                    self._close_submission_error = submission.error
+                elif self._close_submission_error is not None:
+                    failures.record(
+                        "prior retirement submission debt", self._close_submission_error
+                    )
+            if self._close_future is not None:
+                with failures.capture("owned Store retirement"):
+                    self._close_future.result()
+            if not self._shutdown_attempted:
+                self._shutdown_attempted = True
+                shutdown = failures.capture("worker join")
+                with shutdown:
+                    self._executor.shutdown(wait=True, cancel_futures=False)
+                self._shutdown_error = shutdown.error
+            elif self._shutdown_error is not None:
+                failures.record("prior worker join debt", self._shutdown_error)
+            failures.finish()
+            with self._state:
+                self._retired = True
+
+    def __enter__(self) -> Self:
+        return self
+
+    def __exit__(
+        self,
+        kind: type[BaseException] | None,
+        error: BaseException | None,
+        traceback: TracebackType | None,
+    ) -> None:
+        del kind, traceback
+        failures = _Failures()
+        if error is not None:
+            failures.record("body", error)
+        with failures.capture("owner retirement"):
+            self.close()
+        failures.finish()

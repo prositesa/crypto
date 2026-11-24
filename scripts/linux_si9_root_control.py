@@ -118,6 +118,7 @@ ROLE_LIBRARY_MODES = {
     "brain_spawn_helper.py": 0o644,
     "brain_root_policy.py": 0o644,
     "brain_release.py": 0o644,
+    "brain_cli_install.py": 0o644,
     "brain_account_operations.py": 0o644,
     "brain_account_homes.py": 0o555,
     "brain_clock_probe.py": 0o555,

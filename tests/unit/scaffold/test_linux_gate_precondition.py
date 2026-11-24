@@ -773,7 +773,7 @@ def test_s1_is_untouched_and_s2_s3_sit_before_their_effects() -> None:
         )
     } == {
         "_router_run": "4ed0d002a22da1cd2a47d32dbf3921cd75e0684a55be6ea1422c86a516fbd4a4",
-        "router_main": "29b2028b4b76d09950a4751754292dcb56e8c53be86313fcf8a6de9d07b82460",
+        "router_main": "13c08299da87c448a4ddf65b4971ef3fec6262d563db6759e475476b656c01e6",
         "target_command": "13ee5a0df51e9388769f5d271d90cd17b205715655b61fb24f08ae2eaa00ba6d",
         "target_answer_problems": (
             "4eb4278c1e2fcaffa3db79908e38c486332804ed875d54d58191a125c799f06c"

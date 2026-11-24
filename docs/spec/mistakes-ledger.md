@@ -1,5 +1,8 @@
 # Mistakes ledger: what went wrong, what it cost, what now prevents it
 
+Graph ownership regression evidence: exactae09 readonly constructor6 GREEN (ZIP818ecd5c) preserves all original allowed/refused paths without Root UID mocks. The never-merge helper-order semantic mutant efdc1de was killed by a real first socketpair side effect (RED1/9dae249f, ZIP2cde3599), not an import/collection/donor authenticity failure; retain the original pass-floor finding as written. All actual terminal freezes were source/lock/nested checked, byte/CRC archived and ordinarily removed. Same-review final disposition and actual joined Source16/Kernel closure/full B+A/native remain required; no count aggregation or component-to-phase promotion.
+
+
 ## 2026-11-24 - Dynamic custody types do not make a borrowed constructor general
 
 Graph final source-contract read caught an avoidable caller error before native: SI9 _role_parent is deliberately closed to /usr/local/lib,/opt,/run; DataWindow.fixed had passed / and later run passed /data. Static Any hid the mismatch. Preserve that old allowset/body and every inherited boundary. The new fixed read-only Root anchor verifies actual UID/GID/mode/type/named inode; the later data parent is a duplicate of the already captured, same-inode, activated root-safe FD. Never broaden the original constructor or fake a Root UID to make ordinary tests pass. Add three real original-path positives, two real original refusals and actual Root-FD identity/close positive; the active-data publication remains a genuine native subject. Pin/read all12 borrowed callee contracts; source-found evidence and cheap read-only Linux controls carry no native acceptance.

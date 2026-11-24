@@ -1,6 +1,6 @@
 #!/bin/sh
 # Public-data startup only. Parent start-recorder.sh calls this as trader (uid1000).
-# No arguments requests all four independent supervisors and returns immediately.
+# No arguments requests all six independent supervisors and returns immediately.
 # "run MODE" is the foreground form; invoke it in a new session (setsid).
 # Runtime path overrides support relocated data volumes and isolated Linux tests.
 set -uf
@@ -50,7 +50,7 @@ case ${1:-start} in
     start)
         [ "$#" -le 1 ] || fail 'usage: start-public-market.sh [start | run MODE]'
         private_file "$RUN/startup.log"
-        for mode in live ratios history archive; do
+        for mode in live ratios history archive reconcile deribit; do
             # Each launcher takes its own kernel flock before creating a worker.
             # Concurrent starts can request candidates; only one per mode admits.
             nohup setsid env --default-signal=INT,QUIT,TERM /bin/sh "$SELF" run "$mode" \
@@ -62,7 +62,7 @@ case ${1:-start} in
     run)
         [ "$#" = 2 ] || fail 'run requires one closed-set mode'
         mode=$2
-        case $mode in live|ratios|history|archive) ;; *) fail "unknown mode: $mode" ;; esac
+        case $mode in live|ratios|history|archive|reconcile|deribit) ;; *) fail "unknown mode: $mode" ;; esac
         ;;
     *) fail 'usage: start-public-market.sh [start | run MODE]' ;;
 esac
@@ -95,7 +95,13 @@ launch_worker() {
     # A TERM can arrive after the parent's loop condition but before this fork.
     # In that case this child inherits stopping=1 and must not exec a new worker.
     [ "$stopping" = 0 ] || return 0
-    if [ "$mode" = archive ]; then
+    if [ "$mode" = reconcile ]; then
+        exec "$PY" -I "$RECORDER/public_market_reconcile.py" loop \
+            --live-root "$DATA/tape/public-market" --archive-root "$DATA/archive" \
+            --output-root "$DATA/tape/public-market" --inventory "$INVENTORY"
+    elif [ "$mode" = deribit ]; then
+        exec "$PY" -I "$RECORDER/public_deribit_recorder.py" --root "$DATA/tape/public-market"
+    elif [ "$mode" = archive ]; then
         exec "$PY" -I "$RECORDER/public_market_history.py" loop --root "$DATA/archive" \
             --inventory "$INVENTORY"
     else

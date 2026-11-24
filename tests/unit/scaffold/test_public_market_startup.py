@@ -25,7 +25,7 @@ if TYPE_CHECKING:
 
 SCRIPT = Path(__file__).resolve().parents[3] / "deploy/router/start-public-market.sh"
 WAIT_S = FUNCTIONAL_JOURNAL_WAIT_MS / 1000
-MODES = frozenset({"live", "ratios", "history", "archive"})
+MODES = frozenset({"live", "ratios", "history", "archive", "reconcile", "deribit"})
 PRIVATE_FILE = 0o600
 PRIVATE_DIR = 0o700
 
@@ -34,11 +34,20 @@ import argparse, fcntl, json, os, signal, socket, sys, threading
 from pathlib import Path
 
 parser = argparse.ArgumentParser()
-parser.add_argument("mode")
-parser.add_argument("--root", type=Path, required=True)
-parser.add_argument("--inventory", type=Path, required=True)
+parser.add_argument("mode", nargs="?")
+parser.add_argument("--root", type=Path)
+parser.add_argument("--live-root", type=Path)
+parser.add_argument("--archive-root", type=Path)
+parser.add_argument("--output-root", type=Path)
+parser.add_argument("--inventory", type=Path)
 args = parser.parse_args()
-mode = "archive" if args.mode == "loop" else args.mode
+if Path(__file__).name == "public_market_reconcile.py":
+    mode = "reconcile"
+    args.root = args.output_root
+elif Path(__file__).name == "public_deribit_recorder.py":
+    mode = "deribit"
+else:
+    mode = "archive" if args.mode == "loop" else args.mode
 endpoint = os.environ["FAKE_PUBLIC_ENDPOINT"]
 transport = socket.socket(socket.AF_UNIX, socket.SOCK_DGRAM)
 
@@ -118,6 +127,8 @@ class Workers:
         if collector:
             (self.recorder / "public_market_recorder.py").write_text(PEER, encoding="utf-8")
         (self.recorder / "public_market_history.py").write_text(PEER, encoding="utf-8")
+        (self.recorder / "public_market_reconcile.py").write_text(PEER, encoding="utf-8")
+        (self.recorder / "public_deribit_recorder.py").write_text(PEER, encoding="utf-8")
 
     def read_events(self) -> None:
         try:
@@ -249,16 +260,30 @@ def test_default_start_is_idempotent_for_all_actual_cli_modes_with_private_logs(
         assert row["parent"] == row["session"] == row["group"]
         assert row["launcher_fd"] is False
         args = row["args"]
-        assert args[0] == ("loop" if row["mode"] == "archive" else row["mode"])
+        if row["mode"] == "reconcile":
+            assert args[0] == "loop"
+            assert args[args.index("--live-root") + 1] == str(workers.data / "tape/public-market")
+            assert args[args.index("--archive-root") + 1] == str(workers.data / "archive")
+            assert args[args.index("--output-root") + 1] == str(workers.data / "tape/public-market")
+        else:
+            assert args[0] == (
+                "--root"
+                if row["mode"] == "deribit"
+                else "loop"
+                if row["mode"] == "archive"
+                else row["mode"]
+            )
         expected_root = workers.data / (
             "archive" if row["mode"] == "archive" else "tape/public-market"
         )
-        assert args[args.index("--root") + 1] == str(expected_root)
-        assert args[args.index("--inventory") + 1] == str(workers.inventory)
+        if row["mode"] != "reconcile":
+            assert args[args.index("--root") + 1] == str(expected_root)
+        if row["mode"] != "deribit":
+            assert args[args.index("--inventory") + 1] == str(workers.inventory)
         assert_held(workers.run / f"{row['mode']}.launcher.lock")
         assert stat.S_IMODE((workers.run / f"{row['mode']}.log").stat().st_mode) == PRIVATE_FILE
     second = workers.start()
-    assert second.stdout.count("startup requested") == 4
+    assert second.stdout.count("startup requested") == 6
     # The duplicate candidates' own process descriptors become readable only after
     # the real flock refusal/exit; no timer is used as a proxy for idempotence.
     active = {row["parent"] for row in ready}
@@ -276,7 +301,7 @@ def test_one_worker_failure_retries_without_stopping_other_actual_workers(worker
     workers.install()
     workers.env.update(FAKE_PUBLIC_FAIL_MODE="ratios", FAKE_PUBLIC_FAIL_COUNT="2")
     workers.start()
-    healthy = workers.ready(frozenset({"live", "history", "archive"}))
+    healthy = workers.ready(frozenset({"live", "history", "archive", "reconcile", "deribit"}))
     first_pids = {row["mode"]: row["pid"] for row in healthy}
     ready = workers.ready()
     assert next(row for row in ready if row["mode"] == "ratios")["attempt"] == 3

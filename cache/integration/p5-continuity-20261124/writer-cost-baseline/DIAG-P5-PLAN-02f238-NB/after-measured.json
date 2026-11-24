@@ -1,0 +1,274 @@
+{
+  "label": "DIAG-P5-PLAN-02f238-NB",
+  "head": "02f238356a415f211f2aa0e16f1eea0af86df4fe",
+  "receipt_exit": 1,
+  "qualification": false,
+  "hierarchical_inclusive_nonadditive": true,
+  "observer_overhead": "NOT_ISOLATED",
+  "jobs": [
+    {
+      "kind": "initial_settings",
+      "phase": "TX1",
+      "work_kind": "SYSTEM",
+      "calls": {
+        "collect": {
+          "deadline_ns": 290956375475968,
+          "remaining_s": 5.920624769
+        },
+        "start": {
+          "deadline_ns": 290956375475968,
+          "remaining_s": 5.928443586
+        },
+        "worker": {
+          "deadline_ns": 290956375475968,
+          "remaining_s": 5.92338776
+        }
+      },
+      "spans": {
+        "journal_capture_source": {
+          "wall_ms": 301.853238,
+          "cpu_ms": 244.407246,
+          "completed": 1
+        },
+        "journal_publish_pending": {
+          "wall_ms": 551.441521,
+          "cpu_ms": 421.009437,
+          "completed": 1
+        },
+        "journal_verify": {
+          "wall_ms": 509.471576,
+          "cpu_ms": 487.393572,
+          "completed": 1
+        },
+        "journal_verify.advance_risk": {
+          "wall_ms": 0.011799,
+          "cpu_ms": 0.011533,
+          "completed": 1
+        },
+        "journal_verify.economic": {
+          "wall_ms": 67.188756,
+          "cpu_ms": 67.010188,
+          "completed": 1
+        },
+        "journal_verify.from_bytes": {
+          "wall_ms": 264.731402,
+          "cpu_ms": 252.40252,
+          "completed": 2
+        },
+        "journal_verify.next_machine": {
+          "wall_ms": 11.154644,
+          "cpu_ms": 10.348599,
+          "completed": 1
+        },
+        "prepare_native_paper_system": {
+          "wall_ms": 32.675859,
+          "cpu_ms": 32.490373,
+          "completed": 1
+        },
+        "repository_consume": {
+          "wall_ms": 1200.512154,
+          "cpu_ms": 969.926025,
+          "completed": 2
+        },
+        "repository_sync": {
+          "wall_ms": 1212.766176,
+          "cpu_ms": 982.024731,
+          "completed": 2
+        },
+        "repository_sync.read_events": {
+          "wall_ms": 11.081031,
+          "cpu_ms": 7.691907,
+          "completed": 3
+        },
+        "retained_worker": {
+          "wall_ms": 2696.401064,
+          "cpu_ms": 167.214665,
+          "completed": 1
+        },
+        "writer_admission_queue_prelude": {
+          "wall_ms": 28.008735,
+          "cpu_ms": null,
+          "completed": 5
+        },
+        "writer_call": {
+          "wall_ms": 2483.478848,
+          "cpu_ms": 0.53968,
+          "completed": 5
+        },
+        "writer_operation": {
+          "wall_ms": 2454.18083,
+          "cpu_ms": 1993.160103,
+          "completed": 5
+        }
+      }
+    },
+    {
+      "kind": "initial_settings",
+      "phase": "TX2",
+      "work_kind": "SYSTEM",
+      "calls": {
+        "collect": {
+          "deadline_ns": 290956375475968,
+          "remaining_s": 3.145839518
+        },
+        "start": {
+          "deadline_ns": 290956375475968,
+          "remaining_s": 3.153744415
+        },
+        "worker": {
+          "deadline_ns": 290956375475968,
+          "remaining_s": 3.150818305
+        }
+      },
+      "spans": {
+        "journal_capture_source": {
+          "wall_ms": 299.56915,
+          "cpu_ms": 241.912515,
+          "completed": 1
+        },
+        "journal_publish_pending": {
+          "wall_ms": 449.959573,
+          "cpu_ms": 424.199056,
+          "completed": 1
+        },
+        "journal_verify": {
+          "wall_ms": 550.73986,
+          "cpu_ms": 429.357304,
+          "completed": 1
+        },
+        "journal_verify.advance_risk": {
+          "wall_ms": 1.915225,
+          "cpu_ms": 1.917253,
+          "completed": 1
+        },
+        "journal_verify.economic": {
+          "wall_ms": 115.144345,
+          "cpu_ms": 68.06152,
+          "completed": 1
+        },
+        "journal_verify.from_bytes": {
+          "wall_ms": 346.753026,
+          "cpu_ms": 306.219265,
+          "completed": 2
+        },
+        "journal_verify.next_machine": {
+          "wall_ms": 13.522012,
+          "cpu_ms": 13.52348,
+          "completed": 1
+        },
+        "prepare_native_paper_system": {
+          "wall_ms": 41.980811,
+          "cpu_ms": 34.879173,
+          "completed": 1
+        },
+        "repository_consume": {
+          "wall_ms": 1057.966148,
+          "cpu_ms": 909.430798,
+          "completed": 2
+        },
+        "repository_sync": {
+          "wall_ms": 1071.436999,
+          "cpu_ms": 919.753171,
+          "completed": 2
+        },
+        "repository_sync.read_events": {
+          "wall_ms": 9.561964,
+          "cpu_ms": 7.493347,
+          "completed": 3
+        },
+        "retained_worker": {
+          "wall_ms": 2486.315199,
+          "cpu_ms": 165.126816,
+          "completed": 1
+        },
+        "writer_admission_queue_prelude": {
+          "wall_ms": 12.004624,
+          "cpu_ms": null,
+          "completed": 5
+        },
+        "writer_call": {
+          "wall_ms": 2308.366329,
+          "cpu_ms": 0.514298,
+          "completed": 5
+        },
+        "writer_operation": {
+          "wall_ms": 2295.292794,
+          "cpu_ms": 1952.265767,
+          "completed": 5
+        }
+      }
+    }
+  ],
+  "errors": [],
+  "event_kinds": [
+    "initial_settings"
+  ],
+  "overflow": 0,
+  "plan_return_probe": {
+    "availability": "STOPPED",
+    "callback_body_max_perf_counter_ns": 37187,
+    "callback_body_perf_counter_ns": 37187,
+    "callback_faults": 0,
+    "callbacks_observed_before_disable": 1,
+    "caveats": [
+      "Non-None success counters do not imply business approval or authority.",
+      "Offsets locate actual returns; absent and compound terms remain UNKNOWN.",
+      "Missing, dropped or disabled observations do not prove absent returns.",
+      "Callback-body timing excludes VM dispatch and isolated business cost.",
+      "Only whitelisted exact scalars are retained; no frame/owner/DTO is retained.",
+      "Report runs after the horizon; functional clocks remain untouched."
+    ],
+    "cleanup": "OWNED_ID_FREED_AND_CLEARED",
+    "cleanup_faults": 0,
+    "disable_faults": 0,
+    "disable_reason": "STOP",
+    "events": "THREE_LOCAL_PY_RETURN_ONLY",
+    "future_returns_after_disable": "UNKNOWN_NOT_OBSERVED",
+    "none_returns": [
+      1,
+      0,
+      0
+    ],
+    "none_rows": [
+      {
+        "actual_frame_line": 250,
+        "cached_instruction_position": [
+          "RETURN_VALUE",
+          250,
+          250,
+          19,
+          23
+        ],
+        "compound_guard_terms": "UNKNOWN_NOT_EVALUATED",
+        "instruction_offset": 568,
+        "locals": {
+          "deadline_ns": 290969654059796,
+          "now_mono": 290976585207569
+        },
+        "target": "plans.inputs"
+      }
+    ],
+    "observed_drops": 0,
+    "post_disable_callbacks_observed": 0,
+    "registration_faults": 0,
+    "repository_bound": true,
+    "reserved_tool_id": 0,
+    "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+    "scope_skips": [
+      0,
+      0,
+      0
+    ],
+    "success_returns": [
+      0,
+      0,
+      0
+    ],
+    "target_labels": [
+      "plans.inputs",
+      "plans.build",
+      "plans.prices"
+    ],
+    "timer_faults": 0
+  }
+}

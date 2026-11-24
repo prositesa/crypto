@@ -1,0 +1,59 @@
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\service\test_native_paper_receiver_reads.py:585:21
+    |
+583 |                     assert scope.reads == 1
+584 |                     assert not owned.done()
+585 |                     assert key.resources_started and not key.resources_closed
+    |                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+586 |                     origin, binding = source_module._bound(source)
+587 |                     assert binding.primary is life
+    |
+help: Break down assertion into multiple parts
+    |
+584 |                     assert not owned.done()
+    -                     assert key.resources_started and not key.resources_closed
+585 +                     assert key.resources_started
+586 +                     assert not key.resources_closed
+587 |                     origin, binding = source_module._bound(source)
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\service\test_native_paper_receiver_reads.py:627:21
+    |
+625 |                         )
+626 |                         assert not quiescence.done()
+627 |                     assert life.revoked and key.revoked
+    |                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+628 |                     assert not owned.done()
+629 |                     assert life.tasks == {owned}
+    |
+help: Break down assertion into multiple parts
+    |
+626 |                         assert not quiescence.done()
+    -                     assert life.revoked and key.revoked
+627 +                     assert life.revoked
+628 +                     assert key.revoked
+629 |                     assert not owned.done()
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\service\test_native_paper_receiver_reads.py:663:21
+    |
+661 |                     assert not case.owner._works
+662 |                     assert life.terminal is None
+663 |                     assert life.errors and life.errors[0] is seen.read_error
+    |                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+664 |                     if quiescence is not None:
+665 |                         await asyncio.wait_for(
+    |
+help: Break down assertion into multiple parts
+    |
+662 |                     assert life.terminal is None
+    -                     assert life.errors and life.errors[0] is seen.read_error
+663 +                     assert life.errors
+664 +                     assert life.errors[0] is seen.read_error
+665 |                     if quiescence is not None:
+    |
+
+Found 3 errors.
+[*] 3 fixable with the `--fix` option.

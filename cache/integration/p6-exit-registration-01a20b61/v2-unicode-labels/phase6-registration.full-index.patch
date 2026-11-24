@@ -1,0 +1,175 @@
+diff --git a/src/trader/config/keys.py b/src/trader/config/keys.py
+index 43f41a02ed5f7778a1e68052c027b9ec1bbd07d7..c214404d5104758682c23ca17259cb663002c85e 100644
+--- a/src/trader/config/keys.py
++++ b/src/trader/config/keys.py
+@@ -189,11 +189,30 @@
+     "user_acceptance_checks",
+ )
+ PHASE_5_EXIT_NAMES: Final = (*PHASE_5_AR_EXIT_NAMES, *PHASE_5_PLAN_EXIT_NAMES)
++# Effective Phase 6 report rows P6-01..11, in report order; Boolean results, not config defaults.
++# P6-08 passes only after the ENTIRE native role/image/install/release evidence is accepted AND
++# actual lockdown violations are zero. The raw count 0 is not a passed Boolean result.
++# ARCHITECTURE AR-P-06/391 and RULES-PRECEDENCE void the old probe/soak gates. No auth_soak_days
++# or early real-account gate: SIGNIN-AT-P7-P8-ACCEPTANCE defers accounts, not these mechanisms.
++PHASE_6_EXIT_NAMES: Final = (
++    "phase5_default_path_pass",  # P6-01
++    "shared_203_206_prerequisites_pass",  # P6-02
++    "schema_startup_binding_pass",  # P6-03
++    "early_portal_security_reads_pass",  # P6-04
++    "trade_market_streams_pass",  # P6-05
++    "provider_mechanisms_pass",  # P6-06
++    "version_cohort_schema_release_pass",  # P6-07
++    "lockdown_violations",  # P6-08
++    "selected_projects_reconciled",  # P6-09
++    "final_train_integrated_acceptance_pass",  # P6-10
++    "deployment_run_sync_pass",  # P6-11
++)
+ PHASE_EXIT_NAMES: Final = MappingProxyType(
+     {
+         1: (*PHASE_1_EXIT_NAMES, *COMMON_EXIT_NAMES),
+         4: (*PHASE_4_EXIT_NAMES, *COMMON_EXIT_NAMES),
+         5: (*PHASE_5_EXIT_NAMES, *COMMON_EXIT_NAMES),
++        6: (*PHASE_6_EXIT_NAMES, *COMMON_EXIT_NAMES),
+     }
+ )
+ # The result an exit check must record for its phase to pass: "= true" in AR-P-01 and AR-P-00. A
+diff --git a/tests/unit/config/test_posture_and_phase_gate.py b/tests/unit/config/test_posture_and_phase_gate.py
+index 82452324e990201593878ec5b8270e617c4024dd..92c789c3023fa31ea29bf1c5014b3e85cf8bd676 100644
+--- a/tests/unit/config/test_posture_and_phase_gate.py
++++ b/tests/unit/config/test_posture_and_phase_gate.py
+@@ -373,3 +373,88 @@
+ @given(st.sets(st.integers(min_value=-2, max_value=25)))
+ def test_the_lock_is_open_exactly_when_all_of_1_to_19_are_present(passed: set[int]) -> None:
+     assert live_lock_open(passed, 19) == all(phase in passed for phase in range(1, 20))
++
++
++# --- Phase 6: the existing eleven effective exit rows, followed by the unchanged common three ---
++PHASE_6_NAMES = (
++    "phase5_default_path_pass",
++    "shared_203_206_prerequisites_pass",
++    "schema_startup_binding_pass",
++    "early_portal_security_reads_pass",
++    "trade_market_streams_pass",
++    "provider_mechanisms_pass",
++    "version_cohort_schema_release_pass",
++    "lockdown_violations",
++    "selected_projects_reconciled",
++    "final_train_integrated_acceptance_pass",
++    "deployment_run_sync_pass",
++    "regression_green",
++    "docs_updated",
++    "user_approval",
++)
++
++
++def test_phase_6_registration_requires_every_effective_exit_and_records_no_acceptance() -> None:
++    assert exit_names(6) == PHASE_6_NAMES
++    assert len(set(exit_names(6))) == 14
++    absent = evaluate_phase_exit(6, {})
++    assert not absent.passed
++    assert absent.missing == PHASE_6_NAMES
++    assert (absent.failed, absent.unexpected) == ((), ())
++    assert evaluate_phase_exit(6, dict.fromkeys(PHASE_6_NAMES, True)).passed
++    settings = build_settings(valid_bootstrap())
++    assert not [name for name in settings.values if name.startswith("phase.06.exit.")]
++
++
++@pytest.mark.parametrize("name", PHASE_6_NAMES)
++def test_no_phase_6_evidence_or_existing_common_approval_can_be_omitted(name: str) -> None:
++    results = dict.fromkeys(PHASE_6_NAMES, True)
++    del results[name]
++    verdict = evaluate_phase_exit(6, results)
++    assert not verdict.passed
++    assert verdict.missing == (name,)
++    assert (verdict.failed, verdict.unexpected) == ((), ())
++
++
++@pytest.mark.parametrize("name", PHASE_6_NAMES)
++def test_a_false_phase_6_result_fails_the_gate(name: str) -> None:
++    verdict = evaluate_phase_exit(6, {**dict.fromkeys(PHASE_6_NAMES, True), name: False})
++    assert not verdict.passed
++    assert verdict.failed == (name,)
++    assert (verdict.missing, verdict.unexpected) == ((), ())
++
++
++def test_phase_6_raw_zero_and_project_counts_are_evidence_not_passed_results() -> None:
++    measured: dict[str, object] = {"lockdown_violations": 0, "selected_projects_reconciled": 17}
++    verdict = evaluate_phase_exit(6, {**dict.fromkeys(PHASE_6_NAMES, True), **measured})
++    assert not verdict.passed
++    assert verdict.failed == ("lockdown_violations", "selected_projects_reconciled")
++    assert (verdict.missing, verdict.unexpected) == ((), ())
++
++
++@pytest.mark.parametrize("value", [0, 1, 0.0, 1.0, "true", None, [True], {"passed": True}])
++def test_phase_6_lockdown_requires_a_boolean_result_not_a_metric_or_truthy_value(
++    value: object,
++) -> None:
++    verdict = evaluate_phase_exit(
++        6, {**dict.fromkeys(PHASE_6_NAMES, True), "lockdown_violations": value}
++    )
++    assert not verdict.passed
++    assert verdict.failed == ("lockdown_violations",)
++
++
++@pytest.mark.parametrize("name", ["auth_soak_days", "real_accounts_signed_in"])
++def test_void_soak_or_deferred_account_results_are_not_phase_6_exit_names(name: str) -> None:
++    verdict = evaluate_phase_exit(6, {**dict.fromkeys(PHASE_6_NAMES, True), name: True})
++    assert not verdict.passed
++    assert verdict.unexpected == (name,)
++    assert (verdict.missing, verdict.failed) == ((), ())
++
++
++def test_passing_phase_6_still_requires_every_phase_through_19_for_live() -> None:
++    assert evaluate_phase_exit(6, dict.fromkeys(PHASE_6_NAMES, True)).passed
++    assert not live_lock_open({6}, 19)
++    assert not live_lock_open(set(range(1, 7)), 19)
++    assert not live_lock_open(set(range(1, 20)) - {6}, 19)
++    assert not live_lock_open(set(range(1, 20)) - {19}, 19)
++    assert live_lock_open(set(range(1, 20)), 19)
+diff --git a/docs/evidence/phase-6/exit-checks-proposed.md b/docs/evidence/phase-6/exit-checks-proposed.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..5db26be3951e5e81a25b19b11e47cd0c7498e7fe
+--- /dev/null
++++ b/docs/evidence/phase-6/exit-checks-proposed.md
+@@ -0,0 +1,41 @@
++# Proposed Phase6 exit-check registration
++
++Status: CACHE-only proposal; not adopted, not runtime-tested and no exit result recorded. The protected `keys.py` remains with P5 until a bounded release. Apply only the narrow reviewed patch to fresh current source; the full cache candidate exists for static shadow analysis, never whole-file replacement.
++
++The eleven entries below are exactly the effective P6-01..11 rows in `docs/evidence/phase-6/report.md`, in that order. The existing common three are appended unchanged. This introduces identifiers for existing obligations, not another product feature, gate, account requirement, approval row or acceptance decision.
++
++| Effective row | Proposed Boolean result name | Existing report requirement | Meaning of a recorded `True` |
++|---|---|---|---|
++| P6-01 | `phase5_default_path_pass` | الاعتماد على مسار Phase5 الكامل والتشغيل الافتراضي | Accepted whole Phase5/default-start path and its retained complete-path evidence, reconciled to the final source; a component pass is insufficient. |
++| P6-02 | `shared_203_206_prerequisites_pass` | المتطلب العام203 وتمكين حاويات الاختبار206 | Existing requirement203/test-container206 prerequisites and final-source reconciliation. Reuse valid retained prerequisite acceptance; registration itself accepts nothing. |
++| P6-03 | `schema_startup_binding_pass` | Core/Market SchemaFact الأصلي وربط retained startup | Original Core/Market SchemaFact and retained startup binding with current integrated source evidence, preserving actual ownership and startup lifetime. |
++| P6-04 | `early_portal_security_reads_pass` | بوابة مبكرة حقيقية: HTTP/HTTPS، pairing، CSRF/revoke، health/private reads | Existing early HTTP/HTTPS, pairing, CSRF/revoke, health and private-read mechanisms with actual accepted account-free tests and applicable native/default boundaries. |
++| P6-05 | `trade_market_streams_pass` | market SSE +واجهة Trade READ-ONLY وبيانات24h | Existing market SSE and read-only Trade/24h path with real source data/correlation, resource retirement and current integrated acceptance; no fabricated availability. |
++| P6-06 | `provider_mechanisms_pass` | آليات المزوّد: HUMAN TEST، automatic canary/debt، current STATUS/private projection | Account-free HUMAN TEST, automatic canary/debt and current STATUS/private projection mechanisms qualify now. Real sign-ins/captures/account probes remain named deferred P7/P8 duties, not evidence and not an early Phase6 gate. |
++| P6-07 | `version_cohort_schema_release_pass` | VERSION/cohort/schema compatibility +native release observation | Existing VERSION/cohort/schema compatibility and native release-observation obligations on the current exact source; no component-to-default-release inference. |
++| P6-08 | `lockdown_violations` | Root/Core/SafeBox native roles، الصورة والتركيب والإصدار | ENTIRE existing Root/Core/SafeBox native roles, image, installation and release evidence accepted AND actual violations measured zero. Persist Boolean True for that complete check, never the raw integer0 or a partial role/control result. |
++| P6-09 | `selected_projects_reconciled` | إضافات GitHub المختارة والاستفادة المطلوبة منها | The existing selected-project allocation and required benefit/notice/reconciliation obligations, using the existing seventeen-project matrix and exact evidence. A project count alone is not a passing result. |
++| P6-10 | `final_train_integrated_acceptance_pass` | الناقل النهائي والقبول المستقل المتكامل | The existing final carrier and integrated independent acceptance on its exact joined source, including required whole checks; no union of partial component passes. |
++| P6-11 | `deployment_run_sync_pass` | نشر/تشغيل النسخة المعتمدة وتوثيقها ومزامنتها | Existing approved-source deployment/run, documentation and synchronization obligations, with actual source/release evidence; no deployment/cleanup/result is performed by this registration proposal. |
++
++The appended common names remain exactly `regression_green`, `docs_updated`, `user_approval`. Existing human approval is neither inferred nor duplicated. All current result rows remain pending their real evidence; the report's retained disposition is not changed by this proposal.
++
++## Authority and effective mechanisms
++
++- `docs/ARCHITECTURE.md` AR-P-06 originally listed `lockdown_violations = 0` and `auth_soak_days = 10`. Its AR-P-07/08 alignment paragraph (line391 at pinned documentation source `bb6b60e0982fad1a8a69ff7258b852414ce831ea`) explicitly says AR-P-06 carries the same void probe/soak keys. `docs/spec/RULES-PRECEDENCE.md` voids soak durations, provider-specific lockdown probes and the PRB-nn plan as product rules. No waiting-days or obsolete probe gate is registered here.
++- The retained literal `lockdown_violations` names P6-08's genuine existing mechanism check only, with the entire role/image/install/release obligation plus zero violations as stated above. It does not restore the void PRB probe framework. Raw `0`, truthy `1`, an evidence count, a nested `passed` object and any other non-Boolean value fail the existing evaluator. A `True` fixture in a unit test is declared test DATA, not native, deployment or phase acceptance.
++- The later readme answer "Live from the first day, learning as we go" (2026-10-15) states no minimum paper period or waiting days; genuine test/limit/reconciliation/LIVE confirmation obligations remain. It does not create an authentication soak duration.
++- `SIGNIN-AT-P7-P8-ACCEPTANCE-20261113`, readme line2032 at the same pinned documentation source, defers actual provider sign-ins/captures/real-account canaries/probes to the P7/P8 acceptance session. Phase6's report section "Account timing and shared source adoption" requires account-free mechanisms now. Those deferred duties remain explicit and unclaimed; they are not Phase6 results, default passes or an early sign-in request.
++- `EXIT-NAMES-P7-P8-20261113` (readme line2038) concerns presentation/registration of P7/P8 names only. No P7/P8 proposal or approval workflow is adopted or changed here.
++
++## Existing evaluator, Store and LIVE boundary
++
++`phase_gate.evaluate_phase_exit` remains byte-held: no evidence is a failure; missing, false, non-Boolean or unexplained names fail; only the exact Boolean required result passes. The new constant holds names only, outside the config registry; fresh Settings receive no `.exit.` values/default results.
++
++Existing Store semantics are unchanged: `PhaseGateRow` and `0001_core.sql` keep append-only result rows tied to phase/name/source_commit/evidence_hash/time/audit. This proposal writes no Store row, result, ACK or approval. The three common results, all older phase tuples, every financial/default key, evaluator, migrations, Store models and LIVE lock code remain byte-held. LIVE still needs every accepted phase1..19 and its existing separate authorization; accepting Phase6 alone or phases1..6 cannot open it.
++
++## Direct controls and pending work
++
++The cache test additions use an independent literal expected tuple of all fourteen names; they exercise empty/missing/false evidence, raw zero/project counts, non-Boolean stand-ins, void-soak/deferred-account unexpected names, and the complete LIVE19 boundary. Every prior test/decorator/fixture remains byte-held. The all-True unit fixture checks the existing predicate, not actual evidence.
++
++Still required: bounded P5 owner release, compare actual current source before applying only the two bounded registration additions, adopt/update HF and ledger together, independent exact-source review and official tool-selected Linux qualification. No branch, tracked source, Linux/native test, product import, Store result, provider sign-in or phase acceptance is created by this CACHE work.

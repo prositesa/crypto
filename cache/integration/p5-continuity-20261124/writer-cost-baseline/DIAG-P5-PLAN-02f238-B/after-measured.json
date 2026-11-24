@@ -1,0 +1,568 @@
+{
+  "label": "DIAG-P5-PLAN-02f238-B",
+  "head": "02f238356a415f211f2aa0e16f1eea0af86df4fe",
+  "receipt_exit": 1,
+  "qualification": false,
+  "hierarchical_inclusive_nonadditive": true,
+  "observer_overhead": "NOT_ISOLATED",
+  "jobs": [
+    {
+      "kind": "initial_settings",
+      "phase": "TX1",
+      "work_kind": "SYSTEM",
+      "calls": {
+        "collect": {
+          "deadline_ns": 872142317081,
+          "remaining_s": 5.98283324
+        },
+        "start": {
+          "deadline_ns": 872142317081,
+          "remaining_s": 5.984455317
+        },
+        "worker": {
+          "deadline_ns": 872142317081,
+          "remaining_s": 5.982626072
+        }
+      },
+      "spans": {
+        "journal_capture_source": {
+          "wall_ms": 48.633713,
+          "cpu_ms": 40.824222,
+          "completed": 1
+        },
+        "journal_publish_pending": {
+          "wall_ms": 79.578655,
+          "cpu_ms": 78.450428,
+          "completed": 1
+        },
+        "journal_verify": {
+          "wall_ms": 106.711582,
+          "cpu_ms": 103.006409,
+          "completed": 1
+        },
+        "journal_verify.advance_risk": {
+          "wall_ms": 0.005313,
+          "cpu_ms": 0.005329,
+          "completed": 1
+        },
+        "journal_verify.economic": {
+          "wall_ms": 11.788932,
+          "cpu_ms": 11.244246,
+          "completed": 1
+        },
+        "journal_verify.from_bytes": {
+          "wall_ms": 53.263425,
+          "cpu_ms": 52.063602,
+          "completed": 2
+        },
+        "journal_verify.next_machine": {
+          "wall_ms": 2.943977,
+          "cpu_ms": 2.527638,
+          "completed": 1
+        },
+        "prepare_native_paper_system": {
+          "wall_ms": 6.190075,
+          "cpu_ms": 6.191184,
+          "completed": 1
+        },
+        "repository_consume": {
+          "wall_ms": 196.365135,
+          "cpu_ms": 191.334492,
+          "completed": 2
+        },
+        "repository_sync": {
+          "wall_ms": 199.64829,
+          "cpu_ms": 194.614131,
+          "completed": 2
+        },
+        "repository_sync.read_events": {
+          "wall_ms": 1.891083,
+          "cpu_ms": 1.888365,
+          "completed": 3
+        },
+        "retained_worker": {
+          "wall_ms": 588.494927,
+          "cpu_ms": 32.700975,
+          "completed": 1
+        },
+        "writer_admission_queue_prelude": {
+          "wall_ms": 1.308915,
+          "cpu_ms": null,
+          "completed": 5
+        },
+        "writer_call": {
+          "wall_ms": 556.022092,
+          "cpu_ms": 0.348926,
+          "completed": 5
+        },
+        "writer_operation": {
+          "wall_ms": 553.972443,
+          "cpu_ms": 494.483649,
+          "completed": 5
+        }
+      }
+    },
+    {
+      "kind": "initial_settings",
+      "phase": "TX2",
+      "work_kind": "SYSTEM",
+      "calls": {
+        "collect": {
+          "deadline_ns": 872142317081,
+          "remaining_s": 5.377254531
+        },
+        "start": {
+          "deadline_ns": 872142317081,
+          "remaining_s": 5.378824224
+        },
+        "worker": {
+          "deadline_ns": 872142317081,
+          "remaining_s": 5.377150474
+        }
+      },
+      "spans": {
+        "journal_capture_source": {
+          "wall_ms": 44.800846,
+          "cpu_ms": 43.214615,
+          "completed": 1
+        },
+        "journal_publish_pending": {
+          "wall_ms": 82.283323,
+          "cpu_ms": 81.397584,
+          "completed": 1
+        },
+        "journal_verify": {
+          "wall_ms": 88.348561,
+          "cpu_ms": 83.60223,
+          "completed": 1
+        },
+        "journal_verify.advance_risk": {
+          "wall_ms": 0.471443,
+          "cpu_ms": 0.472129,
+          "completed": 1
+        },
+        "journal_verify.economic": {
+          "wall_ms": 10.510264,
+          "cpu_ms": 10.511182,
+          "completed": 1
+        },
+        "journal_verify.from_bytes": {
+          "wall_ms": 61.463099,
+          "cpu_ms": 59.832872,
+          "completed": 2
+        },
+        "journal_verify.next_machine": {
+          "wall_ms": 6.817937,
+          "cpu_ms": 3.707182,
+          "completed": 1
+        },
+        "prepare_native_paper_system": {
+          "wall_ms": 6.943327,
+          "cpu_ms": 6.945224,
+          "completed": 1
+        },
+        "repository_consume": {
+          "wall_ms": 180.122878,
+          "cpu_ms": 174.839806,
+          "completed": 2
+        },
+        "repository_sync": {
+          "wall_ms": 182.859237,
+          "cpu_ms": 177.571624,
+          "completed": 2
+        },
+        "repository_sync.read_events": {
+          "wall_ms": 1.708584,
+          "cpu_ms": 1.705876,
+          "completed": 3
+        },
+        "retained_worker": {
+          "wall_ms": 429.513896,
+          "cpu_ms": 32.409321,
+          "completed": 1
+        },
+        "writer_admission_queue_prelude": {
+          "wall_ms": 1.625064,
+          "cpu_ms": null,
+          "completed": 5
+        },
+        "writer_call": {
+          "wall_ms": 396.938189,
+          "cpu_ms": 0.319686,
+          "completed": 5
+        },
+        "writer_operation": {
+          "wall_ms": 394.592803,
+          "cpu_ms": 372.913407,
+          "completed": 5
+        }
+      }
+    },
+    {
+      "kind": "place",
+      "phase": "TX1",
+      "work_kind": "SYSTEM",
+      "calls": {
+        "collect": {
+          "deadline_ns": 879384228535,
+          "remaining_s": 2.333691955
+        },
+        "start": {
+          "deadline_ns": 879384228535,
+          "remaining_s": 2.333803727
+        },
+        "worker": {
+          "deadline_ns": 879384228535,
+          "remaining_s": 2.33361826
+        }
+      },
+      "spans": {
+        "journal_capture_source": {
+          "wall_ms": 50.893828,
+          "cpu_ms": 50.550313,
+          "completed": 1
+        },
+        "journal_publish_pending": {
+          "wall_ms": 53.130268,
+          "cpu_ms": 39.49082,
+          "completed": 1
+        },
+        "journal_verify": {
+          "wall_ms": 34.89608,
+          "cpu_ms": 34.643412,
+          "completed": 1
+        },
+        "journal_verify.advance_risk": {
+          "wall_ms": 0.003813,
+          "cpu_ms": 0.003782,
+          "completed": 1
+        },
+        "journal_verify.economic": {
+          "wall_ms": 13.784953,
+          "cpu_ms": 13.575652,
+          "completed": 1
+        },
+        "journal_verify.from_bytes": {
+          "wall_ms": 17.377475,
+          "cpu_ms": 17.349619,
+          "completed": 2
+        },
+        "journal_verify.next_machine": {
+          "wall_ms": 1.012313,
+          "cpu_ms": 1.012581,
+          "completed": 1
+        },
+        "prepare_native_paper_system": {
+          "wall_ms": 7.946429,
+          "cpu_ms": 7.9369,
+          "completed": 1
+        },
+        "repository_consume": {
+          "wall_ms": 419.472187,
+          "cpu_ms": 399.21776,
+          "completed": 2
+        },
+        "repository_sync": {
+          "wall_ms": 421.011537,
+          "cpu_ms": 400.753851,
+          "completed": 2
+        },
+        "repository_sync.read_events": {
+          "wall_ms": 0.737864,
+          "cpu_ms": 0.737108,
+          "completed": 3
+        },
+        "retained_worker": {
+          "wall_ms": 932.397808,
+          "cpu_ms": 0.551519,
+          "completed": 1
+        },
+        "writer_admission_queue_prelude": {
+          "wall_ms": 0.96023,
+          "cpu_ms": null,
+          "completed": 5
+        },
+        "writer_call": {
+          "wall_ms": 932.147043,
+          "cpu_ms": 0.306052,
+          "completed": 5
+        },
+        "writer_operation": {
+          "wall_ms": 930.595446,
+          "cpu_ms": 857.687747,
+          "completed": 5
+        }
+      }
+    },
+    {
+      "kind": "place",
+      "phase": "TX2",
+      "work_kind": "SYSTEM",
+      "calls": {
+        "collect": {
+          "deadline_ns": 879384228535,
+          "remaining_s": 1.39256779
+        },
+        "start": {
+          "deadline_ns": 879384228535,
+          "remaining_s": 1.392656459
+        },
+        "worker": {
+          "deadline_ns": 879384228535,
+          "remaining_s": 1.392483076
+        }
+      },
+      "spans": {
+        "journal_capture_source": {
+          "wall_ms": 46.995873,
+          "cpu_ms": 46.866639,
+          "completed": 1
+        },
+        "journal_publish_pending": {
+          "wall_ms": 55.064912,
+          "cpu_ms": 54.453494,
+          "completed": 1
+        },
+        "journal_verify": {
+          "wall_ms": 55.1316,
+          "cpu_ms": 52.362963,
+          "completed": 1
+        },
+        "journal_verify.advance_risk": {
+          "wall_ms": 0.646171,
+          "cpu_ms": 0.647943,
+          "completed": 1
+        },
+        "journal_verify.economic": {
+          "wall_ms": 18.636305,
+          "cpu_ms": 17.015951,
+          "completed": 1
+        },
+        "journal_verify.from_bytes": {
+          "wall_ms": 28.85425,
+          "cpu_ms": 28.594111,
+          "completed": 2
+        },
+        "journal_verify.next_machine": {
+          "wall_ms": 2.4799,
+          "cpu_ms": 2.481707,
+          "completed": 1
+        },
+        "prepare_native_paper_system": {
+          "wall_ms": 9.270996,
+          "cpu_ms": 9.137741,
+          "completed": 1
+        },
+        "repository_consume": {
+          "wall_ms": 509.034065,
+          "cpu_ms": 467.030211,
+          "completed": 2
+        },
+        "repository_sync": {
+          "wall_ms": 510.386513,
+          "cpu_ms": 468.379611,
+          "completed": 2
+        },
+        "repository_sync.read_events": {
+          "wall_ms": 0.658797,
+          "cpu_ms": 0.655994,
+          "completed": 3
+        },
+        "retained_worker": {
+          "wall_ms": 1025.989231,
+          "cpu_ms": 0.827928,
+          "completed": 1
+        },
+        "writer_admission_queue_prelude": {
+          "wall_ms": 0.774028,
+          "cpu_ms": null,
+          "completed": 5
+        },
+        "writer_call": {
+          "wall_ms": 1025.03604,
+          "cpu_ms": 0.283068,
+          "completed": 5
+        },
+        "writer_operation": {
+          "wall_ms": 1023.712296,
+          "cpu_ms": 943.455522,
+          "completed": 5
+        }
+      }
+    }
+  ],
+  "errors": [
+    {
+      "kind": "place",
+      "type": "InvalidCommit",
+      "message": "PAPER_PROTECTION_STAGE_HORIZON_EXPIRED",
+      "trace": [
+        {
+          "line": 1332,
+          "name": "observed_job",
+          "path": "/work/tests/unit/service/test_native_paper_fill_protection.py"
+        },
+        {
+          "line": 323,
+          "name": "_run",
+          "path": "/work/src/trader/execution/guard.py"
+        },
+        {
+          "line": 740,
+          "name": "protect",
+          "path": "/work/src/trader/execution/protection.py"
+        },
+        {
+          "line": 761,
+          "name": "_protect",
+          "path": "/work/src/trader/execution/protection.py"
+        },
+        {
+          "line": 805,
+          "name": "_place_stop",
+          "path": "/work/src/trader/execution/protection.py"
+        },
+        {
+          "line": 1304,
+          "name": "observed_place",
+          "path": "/work/tests/unit/service/test_native_paper_fill_protection.py"
+        },
+        {
+          "line": 871,
+          "name": "_place_stop_once",
+          "path": "/work/src/trader/execution/protection.py"
+        },
+        {
+          "line": 133,
+          "name": "submit_system",
+          "path": "/work/src/trader/sys/service/paper_protection.py"
+        },
+        {
+          "line": 1163,
+          "name": "finish_dispatch",
+          "path": "/work/src/trader/sys/service/paper_protection_source.py"
+        },
+        {
+          "line": 260,
+          "name": "_stage_current",
+          "path": "/work/src/trader/sys/service/paper_protection_source.py"
+        }
+      ]
+    },
+    {
+      "kind": "guard_exception",
+      "type": "InvalidCommit",
+      "message": "PAPER_PROTECTION_STAGE_HORIZON_EXPIRED",
+      "trace": [
+        {
+          "line": 1332,
+          "name": "observed_job",
+          "path": "/work/tests/unit/service/test_native_paper_fill_protection.py"
+        },
+        {
+          "line": 323,
+          "name": "_run",
+          "path": "/work/src/trader/execution/guard.py"
+        },
+        {
+          "line": 740,
+          "name": "protect",
+          "path": "/work/src/trader/execution/protection.py"
+        },
+        {
+          "line": 761,
+          "name": "_protect",
+          "path": "/work/src/trader/execution/protection.py"
+        },
+        {
+          "line": 805,
+          "name": "_place_stop",
+          "path": "/work/src/trader/execution/protection.py"
+        },
+        {
+          "line": 1304,
+          "name": "observed_place",
+          "path": "/work/tests/unit/service/test_native_paper_fill_protection.py"
+        },
+        {
+          "line": 871,
+          "name": "_place_stop_once",
+          "path": "/work/src/trader/execution/protection.py"
+        },
+        {
+          "line": 133,
+          "name": "submit_system",
+          "path": "/work/src/trader/sys/service/paper_protection.py"
+        },
+        {
+          "line": 1163,
+          "name": "finish_dispatch",
+          "path": "/work/src/trader/sys/service/paper_protection_source.py"
+        },
+        {
+          "line": 260,
+          "name": "_stage_current",
+          "path": "/work/src/trader/sys/service/paper_protection_source.py"
+        }
+      ]
+    }
+  ],
+  "event_kinds": [
+    "initial_settings",
+    "place",
+    "plan",
+    "submit",
+    "guard_exception",
+    "guard_results"
+  ],
+  "overflow": 0,
+  "plan_return_probe": {
+    "availability": "STOPPED",
+    "callback_body_max_perf_counter_ns": 8790,
+    "callback_body_perf_counter_ns": 19223,
+    "callback_faults": 0,
+    "callbacks_observed_before_disable": 3,
+    "caveats": [
+      "Non-None success counters do not imply business approval or authority.",
+      "Offsets locate actual returns; absent and compound terms remain UNKNOWN.",
+      "Missing, dropped or disabled observations do not prove absent returns.",
+      "Callback-body timing excludes VM dispatch and isolated business cost.",
+      "Only whitelisted exact scalars are retained; no frame/owner/DTO is retained.",
+      "Report runs after the horizon; functional clocks remain untouched."
+    ],
+    "cleanup": "OWNED_ID_FREED_AND_CLEARED",
+    "cleanup_faults": 0,
+    "disable_faults": 0,
+    "disable_reason": "STOP",
+    "events": "THREE_LOCAL_PY_RETURN_ONLY",
+    "future_returns_after_disable": "UNKNOWN_NOT_OBSERVED",
+    "none_returns": [
+      0,
+      0,
+      0
+    ],
+    "none_rows": [],
+    "observed_drops": 0,
+    "post_disable_callbacks_observed": 0,
+    "registration_faults": 0,
+    "repository_bound": true,
+    "reserved_tool_id": 0,
+    "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+    "scope_skips": [
+      0,
+      0,
+      0
+    ],
+    "success_returns": [
+      1,
+      1,
+      1
+    ],
+    "target_labels": [
+      "plans.inputs",
+      "plans.build",
+      "plans.prices"
+    ],
+    "timer_faults": 0
+  }
+}

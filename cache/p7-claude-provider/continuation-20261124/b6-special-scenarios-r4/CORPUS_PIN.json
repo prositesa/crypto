@@ -1,0 +1,241 @@
+{
+  "actual_corpus_f6f_matches_read_bytes": true,
+  "rows": [
+    {
+      "scenario": "S01",
+      "path": "tests/fixtures/brain/claude_cli/s01-schema-valid.json",
+      "sha256": "421394e3a139e1f97bf7496ad78ab1b1b1619af71e7c21caee013643f4fbf02e",
+      "kind": "call",
+      "signal": null,
+      "stop": null,
+      "expected_reason": null
+    },
+    {
+      "scenario": "S02",
+      "path": "tests/fixtures/brain/claude_cli/s02-schema-unsatisfiable.json",
+      "sha256": "9f47efc020d6e8f37a76d6db1e9ec2ce83a3f20e5bb31f18d3c6f072ce2572cc",
+      "kind": "call",
+      "signal": null,
+      "stop": null,
+      "expected_reason": "PROV.INVALID_OUTPUT"
+    },
+    {
+      "scenario": "S03",
+      "path": "tests/fixtures/brain/claude_cli/s03-empty-stdout.json",
+      "sha256": "661733d2538d568af934359fbd5260da5a28b31f7bceb6bf32ab559d17c3db82",
+      "kind": "call",
+      "signal": null,
+      "stop": null,
+      "expected_reason": "PROV.CLI_ERROR"
+    },
+    {
+      "scenario": "S04",
+      "path": "tests/fixtures/brain/claude_cli/s04-exit-zero-failure.json",
+      "sha256": "0d3c81a2e85d1e8a465d9df02693229094cc9210dad7c78438bd54806444d64f",
+      "kind": "call",
+      "signal": null,
+      "stop": null,
+      "expected_reason": "PROV.CLI_ERROR"
+    },
+    {
+      "scenario": "S05",
+      "path": "tests/fixtures/brain/claude_cli/s05-nonzero-exit-with-answer.json",
+      "sha256": "4e7c1fe72ea7d903d252466c33205a293479127f44d4e5239cbb9580a8bc17dd",
+      "kind": "call",
+      "signal": null,
+      "stop": null,
+      "expected_reason": "PROV.CLI_ERROR"
+    },
+    {
+      "scenario": "S06",
+      "path": "tests/fixtures/brain/claude_cli/s06-answer-only-in-text.json",
+      "sha256": "2b0256d2608c3fc63932b41fc26f93878130cb6bbbaab17ec33b992099af1830",
+      "kind": "call",
+      "signal": null,
+      "stop": null,
+      "expected_reason": "PROV.INVALID_OUTPUT"
+    },
+    {
+      "scenario": "S07",
+      "path": "tests/fixtures/brain/claude_cli/s07-truncated-stream.json",
+      "sha256": "a8a6650b409345b8805034505a74c1763d90f67c7a59be3b658bd3526ed1c5e0",
+      "kind": "call",
+      "signal": null,
+      "stop": null,
+      "expected_reason": "PROV.CLI_ERROR"
+    },
+    {
+      "scenario": "S08",
+      "path": "tests/fixtures/brain/claude_cli/s08-two-results.json",
+      "sha256": "e857438e5a2572f10e15898f87e5770d390b8bbf377c80e5da0d78d7ecfd2080",
+      "kind": "call",
+      "signal": null,
+      "stop": null,
+      "expected_reason": "PROV.AMBIGUOUS_OUTPUT"
+    },
+    {
+      "scenario": "S09",
+      "path": "tests/fixtures/brain/claude_cli/s09-tool-enabled.json",
+      "sha256": "1d27ccfff87fcad4c55697ba785298eacccc5a994778200c274033456a7b31ec",
+      "kind": "call",
+      "signal": null,
+      "stop": null,
+      "expected_reason": "PROV.LOCKDOWN_VIOLATION"
+    },
+    {
+      "scenario": "S10",
+      "path": "tests/fixtures/brain/claude_cli/s10-signed-out-call.json",
+      "sha256": "de9ea7c1a41778ae97124b4d9a1c27c5b0a643c281247f88aa774ead021e5de0",
+      "kind": "call",
+      "signal": null,
+      "stop": null,
+      "expected_reason": "PROV.NOT_SIGNED_IN"
+    },
+    {
+      "scenario": "S11",
+      "path": "tests/fixtures/brain/claude_cli/s11-signed-out-status.json",
+      "sha256": "5b5ac5fbf0fbdcddd0673366f020d9824c538b71236185fe17cdb87660407cc9",
+      "kind": "status",
+      "signal": null,
+      "stop": null,
+      "expected_reason": "PROV.NOT_SIGNED_IN"
+    },
+    {
+      "scenario": "S12",
+      "path": "tests/fixtures/brain/claude_cli/s12-version-mismatch.json",
+      "sha256": "63b97e0b521543dd6244262c32bcaa0f7b664a9775b39f3a20c1ac3781eb4105",
+      "kind": "call",
+      "signal": null,
+      "stop": null,
+      "expected_reason": "PROV.VERSION_MISMATCH"
+    },
+    {
+      "scenario": "S13",
+      "path": "tests/fixtures/brain/claude_cli/s13-quota-with-reset.json",
+      "sha256": "7955ec4cae983b0831497fadf9dc1129328f8d02d6384e9fe6e3133b87f5c9e9",
+      "kind": "call",
+      "signal": null,
+      "stop": null,
+      "expected_reason": "PROV.QUOTA_EXHAUSTED"
+    },
+    {
+      "scenario": "S14",
+      "path": "tests/fixtures/brain/claude_cli/s14-quota-no-reset.json",
+      "sha256": "96b1c005befce505978d0fc4312d696973226c248c7f974c3cd5b8ccd2f970cd",
+      "kind": "call",
+      "signal": null,
+      "stop": null,
+      "expected_reason": "PROV.QUOTA_EXHAUSTED"
+    },
+    {
+      "scenario": "S15",
+      "path": "tests/fixtures/brain/claude_cli/s15-server-throttle.json",
+      "sha256": "836ed244fa8c13cd9d9cc763cd5f3d5681fb5b11518b799469b5d8276ece479e",
+      "kind": "call",
+      "signal": null,
+      "stop": null,
+      "expected_reason": "PROV.SERVER_THROTTLED"
+    },
+    {
+      "scenario": "S16",
+      "path": "tests/fixtures/brain/claude_cli/s16-model-refused.json",
+      "sha256": "a8eb093944a252048790478b95b4821b5a85f5e16e9b1c3f2e90ac4df7ed1705",
+      "kind": "model",
+      "signal": null,
+      "stop": null,
+      "expected_reason": "PROV.MODEL_REJECTED"
+    },
+    {
+      "scenario": "S17",
+      "path": "tests/fixtures/brain/claude_cli/s17-overloaded.json",
+      "sha256": "2435aafb73faaf1af3a0b7c9cef5c83e2992b99344574c3b93ebfc99217a363f",
+      "kind": "call",
+      "signal": null,
+      "stop": null,
+      "expected_reason": "PROV.OVERLOADED"
+    },
+    {
+      "scenario": "S18",
+      "path": "tests/fixtures/brain/claude_cli/s18-deadline-stop.json",
+      "sha256": "36113b89530532dbb8b728bad2f215399857734ce825bca9d763e05a2667196b",
+      "kind": "call",
+      "signal": 15,
+      "stop": "TIMEOUT",
+      "expected_reason": "PROV.TIMEOUT"
+    },
+    {
+      "scenario": "S19",
+      "path": "tests/fixtures/brain/claude_cli/s19-cancelled.json",
+      "sha256": "84b89c5e00024959928c86b0ee416f69b6fa176b9770b5365c16f32a9b0c5085",
+      "kind": "call",
+      "signal": 15,
+      "stop": "CANCELLED",
+      "expected_reason": "PROV.CANCELLED"
+    },
+    {
+      "scenario": "S20",
+      "path": "tests/fixtures/brain/claude_cli/s20-memory-cap.json",
+      "sha256": "e371bc131790b7b508103b0f54ddc907677fb72d93429db0b2b4ef0f7b42262a",
+      "kind": "call",
+      "signal": 9,
+      "stop": "RSS_LIMIT",
+      "expected_reason": "PROV.RESOURCE_LIMIT"
+    },
+    {
+      "scenario": "S21",
+      "path": "tests/fixtures/brain/claude_cli/s21-output-cap.json",
+      "sha256": "5ea240ef5f9b400219900b599a361d52ea65085780b27ddd2262a7bc10fd9dc1",
+      "kind": "call",
+      "signal": 15,
+      "stop": "OUTPUT_LIMIT",
+      "expected_reason": "PROV.OUTPUT_TOO_LARGE"
+    },
+    {
+      "scenario": "S22",
+      "path": "tests/fixtures/brain/claude_cli/s22-not-executable.json",
+      "sha256": "b5c2b5027f33e25fc42a8fca089713acef85eba333a91be5ecb8ede682f7bc0e",
+      "kind": "call",
+      "signal": null,
+      "stop": null,
+      "expected_reason": "PROV.SPAWN_FAILED"
+    },
+    {
+      "scenario": "S23",
+      "path": "tests/fixtures/brain/claude_cli/s23-crash-signal.json",
+      "sha256": "96abb345a354169d26da0a1f41c0d25fcc001ff8f4d6a400f4079aa0976192a9",
+      "kind": "call",
+      "signal": 4,
+      "stop": null,
+      "expected_reason": "PROV.CLI_ERROR"
+    },
+    {
+      "scenario": "S24",
+      "path": "tests/fixtures/brain/claude_cli/s24-invalid-flag.json",
+      "sha256": "472f07115fed9f1a5aa950bc7e681c554f941abf8c7d530403611204104bfc00",
+      "kind": "call",
+      "signal": null,
+      "stop": null,
+      "expected_reason": "PROV.CLI_ERROR"
+    },
+    {
+      "scenario": "S25",
+      "path": "tests/fixtures/brain/claude_cli/s25-auth-method-refused.json",
+      "sha256": "3f7fecd1c0f716e231181d3372f85be0dc037c4c12f4ef46195c4e82eb0fcc0a",
+      "kind": "status",
+      "signal": null,
+      "stop": null,
+      "expected_reason": "PROV.AUTH_METHOD_REFUSED"
+    },
+    {
+      "scenario": "S26",
+      "path": "tests/fixtures/brain/claude_cli/s26-unknown-error.json",
+      "sha256": "bf2c20d23ede1542a90170d0b7b62097d1c03998c398d61838b93c1d5fd62596",
+      "kind": "call",
+      "signal": null,
+      "stop": null,
+      "expected_reason": "PROV.CLI_ERROR"
+    }
+  ],
+  "expected_oracle": "original independent MATRIX/corpus only; no evaluate readback",
+  "runtime": "UNRUN"
+}

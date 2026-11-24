@@ -1,0 +1,430 @@
+{
+  "events": [
+    {
+      "budget_job_overflow": 0,
+      "deadline_ns": 290956375475968,
+      "diagnostic_role": "INITIAL_SETTINGS",
+      "first_fill_ns": null,
+      "kind": "initial_settings",
+      "observation_phase": "TX2_returned",
+      "phase_deadlines_ns": {
+        "TX1": 290956375475968,
+        "TX2": 290956375475968
+      },
+      "retained_budget_jobs": [
+        {
+          "caller_start_to_collect_ms": 7.818817000000422,
+          "calls": {
+            "collect": {
+              "deadline_ns": 290956375475968,
+              "remaining_s": 5.920624769
+            },
+            "start": {
+              "deadline_ns": 290956375475968,
+              "remaining_s": 5.928443586
+            },
+            "worker": {
+              "deadline_ns": 290956375475968,
+              "remaining_s": 5.92338776
+            }
+          },
+          "captured_deadline_ns": 290956375475968,
+          "dispatch_key": "DispatchKey(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', purpose=<DispatchPurpose.SETTING_LEVERAGE: 'SETTING_LEVERAGE'>, attempt=0, slice=0)",
+          "last_phase": "collect",
+          "origin_json_characters": 81109,
+          "original_seconds_errors": {},
+          "performance": {
+            "clock_role": "DIAGNOSTIC_ONLY_NOT_CONTROL",
+            "diagnostic_overhead": "NOT_ISOLATED",
+            "inline_writer_calls_unmeasured": 0,
+            "json_cpu_ns": "UNMEASURED",
+            "late_physical_body_may_outlive_call": true,
+            "pure_executor_queue_ns": "UNKNOWN",
+            "semantics": "HIERARCHICAL_INCLUSIVE_NONADDITIVE",
+            "spans": {
+              "journal_capture_source": {
+                "completed": 1,
+                "exceptions": 0,
+                "max_wall_ns_inclusive": 301853238,
+                "started": 1,
+                "thread_cpu_ns_inclusive": 244407246,
+                "wall_ns_inclusive": 301853238
+              },
+              "journal_publish_pending": {
+                "completed": 1,
+                "exceptions": 0,
+                "max_wall_ns_inclusive": 551441521,
+                "started": 1,
+                "thread_cpu_ns_inclusive": 421009437,
+                "wall_ns_inclusive": 551441521
+              },
+              "journal_verify": {
+                "completed": 1,
+                "exceptions": 0,
+                "max_wall_ns_inclusive": 509471576,
+                "started": 1,
+                "thread_cpu_ns_inclusive": 487393572,
+                "wall_ns_inclusive": 509471576
+              },
+              "journal_verify.advance_risk": {
+                "completed": 1,
+                "exceptions": 0,
+                "max_wall_ns_inclusive": 11799,
+                "started": 1,
+                "thread_cpu_ns_inclusive": 11533,
+                "wall_ns_inclusive": 11799
+              },
+              "journal_verify.economic": {
+                "completed": 1,
+                "exceptions": 0,
+                "max_wall_ns_inclusive": 67188756,
+                "started": 1,
+                "thread_cpu_ns_inclusive": 67010188,
+                "wall_ns_inclusive": 67188756
+              },
+              "journal_verify.from_bytes": {
+                "completed": 2,
+                "exceptions": 0,
+                "max_wall_ns_inclusive": 158110055,
+                "started": 2,
+                "thread_cpu_ns_inclusive": 252402520,
+                "wall_ns_inclusive": 264731402
+              },
+              "journal_verify.next_machine": {
+                "completed": 1,
+                "exceptions": 0,
+                "max_wall_ns_inclusive": 11154644,
+                "started": 1,
+                "thread_cpu_ns_inclusive": 10348599,
+                "wall_ns_inclusive": 11154644
+              },
+              "prepare_native_paper_system": {
+                "completed": 1,
+                "exceptions": 0,
+                "max_wall_ns_inclusive": 32675859,
+                "started": 1,
+                "thread_cpu_ns_inclusive": 32490373,
+                "wall_ns_inclusive": 32675859
+              },
+              "repository_consume": {
+                "completed": 2,
+                "exceptions": 0,
+                "max_wall_ns_inclusive": 1079942519,
+                "started": 2,
+                "thread_cpu_ns_inclusive": 969926025,
+                "wall_ns_inclusive": 1200512154
+              },
+              "repository_sync": {
+                "completed": 2,
+                "exceptions": 0,
+                "max_wall_ns_inclusive": 1091137109,
+                "started": 2,
+                "thread_cpu_ns_inclusive": 982024731,
+                "wall_ns_inclusive": 1212766176
+              },
+              "repository_sync.read_events": {
+                "completed": 3,
+                "exceptions": 0,
+                "max_wall_ns_inclusive": 10906686,
+                "started": 3,
+                "thread_cpu_ns_inclusive": 7691907,
+                "wall_ns_inclusive": 11081031
+              },
+              "retained_worker": {
+                "completed": 1,
+                "exceptions": 0,
+                "max_wall_ns_inclusive": 2696401064,
+                "started": 1,
+                "thread_cpu_ns_inclusive": 167214665,
+                "wall_ns_inclusive": 2696401064
+              },
+              "writer_admission_queue_prelude": {
+                "completed": 5,
+                "exceptions": 0,
+                "max_wall_ns_inclusive": 22491353,
+                "started": 5,
+                "thread_cpu_ns_inclusive": null,
+                "wall_ns_inclusive": 28008735
+              },
+              "writer_call": {
+                "completed": 5,
+                "exceptions": 0,
+                "max_wall_ns_inclusive": 2474929277,
+                "started": 5,
+                "thread_cpu_ns_inclusive": 539680,
+                "wall_ns_inclusive": 2483478848
+              },
+              "writer_operation": {
+                "completed": 5,
+                "exceptions": 0,
+                "max_wall_ns_inclusive": 2452206339,
+                "started": 5,
+                "thread_cpu_ns_inclusive": 1993160103,
+                "wall_ns_inclusive": 2454180830
+              }
+            },
+            "verify_sample_caps": {
+              "each_direct_child": 64,
+              "journal_verify": 16
+            },
+            "verify_sample_drops": {
+              "journal_verify": 0,
+              "journal_verify.advance_risk": 0,
+              "journal_verify.economic": 0,
+              "journal_verify.from_bytes": 0,
+              "journal_verify.next_machine": 0
+            }
+          },
+          "pure_json_cpu_time": "UNMEASURED",
+          "repeated_calls": {},
+          "retained_queue_ms": 5.05582600000043,
+          "system_phase": "TX1",
+          "wait_ms": 30000,
+          "work_argument_present": true,
+          "work_kind": "SYSTEM"
+        },
+        {
+          "caller_start_to_collect_ms": 7.904896999999966,
+          "calls": {
+            "collect": {
+              "deadline_ns": 290956375475968,
+              "remaining_s": 3.145839518
+            },
+            "start": {
+              "deadline_ns": 290956375475968,
+              "remaining_s": 3.153744415
+            },
+            "worker": {
+              "deadline_ns": 290956375475968,
+              "remaining_s": 3.150818305
+            }
+          },
+          "captured_deadline_ns": 290956375475968,
+          "dispatch_key": "DispatchKey(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', purpose=<DispatchPurpose.SETTING_LEVERAGE: 'SETTING_LEVERAGE'>, attempt=0, slice=0)",
+          "last_phase": "collect",
+          "origin_json_characters": 81109,
+          "original_seconds_errors": {},
+          "performance": {
+            "clock_role": "DIAGNOSTIC_ONLY_NOT_CONTROL",
+            "diagnostic_overhead": "NOT_ISOLATED",
+            "inline_writer_calls_unmeasured": 0,
+            "json_cpu_ns": "UNMEASURED",
+            "late_physical_body_may_outlive_call": true,
+            "pure_executor_queue_ns": "UNKNOWN",
+            "semantics": "HIERARCHICAL_INCLUSIVE_NONADDITIVE",
+            "spans": {
+              "journal_capture_source": {
+                "completed": 1,
+                "exceptions": 0,
+                "max_wall_ns_inclusive": 299569150,
+                "started": 1,
+                "thread_cpu_ns_inclusive": 241912515,
+                "wall_ns_inclusive": 299569150
+              },
+              "journal_publish_pending": {
+                "completed": 1,
+                "exceptions": 0,
+                "max_wall_ns_inclusive": 449959573,
+                "started": 1,
+                "thread_cpu_ns_inclusive": 424199056,
+                "wall_ns_inclusive": 449959573
+              },
+              "journal_verify": {
+                "completed": 1,
+                "exceptions": 0,
+                "max_wall_ns_inclusive": 550739860,
+                "started": 1,
+                "thread_cpu_ns_inclusive": 429357304,
+                "wall_ns_inclusive": 550739860
+              },
+              "journal_verify.advance_risk": {
+                "completed": 1,
+                "exceptions": 0,
+                "max_wall_ns_inclusive": 1915225,
+                "started": 1,
+                "thread_cpu_ns_inclusive": 1917253,
+                "wall_ns_inclusive": 1915225
+              },
+              "journal_verify.economic": {
+                "completed": 1,
+                "exceptions": 0,
+                "max_wall_ns_inclusive": 115144345,
+                "started": 1,
+                "thread_cpu_ns_inclusive": 68061520,
+                "wall_ns_inclusive": 115144345
+              },
+              "journal_verify.from_bytes": {
+                "completed": 2,
+                "exceptions": 0,
+                "max_wall_ns_inclusive": 186906758,
+                "started": 2,
+                "thread_cpu_ns_inclusive": 306219265,
+                "wall_ns_inclusive": 346753026
+              },
+              "journal_verify.next_machine": {
+                "completed": 1,
+                "exceptions": 0,
+                "max_wall_ns_inclusive": 13522012,
+                "started": 1,
+                "thread_cpu_ns_inclusive": 13523480,
+                "wall_ns_inclusive": 13522012
+              },
+              "prepare_native_paper_system": {
+                "completed": 1,
+                "exceptions": 0,
+                "max_wall_ns_inclusive": 41980811,
+                "started": 1,
+                "thread_cpu_ns_inclusive": 34879173,
+                "wall_ns_inclusive": 41980811
+              },
+              "repository_consume": {
+                "completed": 2,
+                "exceptions": 0,
+                "max_wall_ns_inclusive": 991375414,
+                "started": 2,
+                "thread_cpu_ns_inclusive": 909430798,
+                "wall_ns_inclusive": 1057966148
+              },
+              "repository_sync": {
+                "completed": 2,
+                "exceptions": 0,
+                "max_wall_ns_inclusive": 1003879927,
+                "started": 2,
+                "thread_cpu_ns_inclusive": 919753171,
+                "wall_ns_inclusive": 1071436999
+              },
+              "repository_sync.read_events": {
+                "completed": 3,
+                "exceptions": 0,
+                "max_wall_ns_inclusive": 9396738,
+                "started": 3,
+                "thread_cpu_ns_inclusive": 7493347,
+                "wall_ns_inclusive": 9561964
+              },
+              "retained_worker": {
+                "completed": 1,
+                "exceptions": 0,
+                "max_wall_ns_inclusive": 2486315199,
+                "started": 1,
+                "thread_cpu_ns_inclusive": 165126816,
+                "wall_ns_inclusive": 2486315199
+              },
+              "writer_admission_queue_prelude": {
+                "completed": 5,
+                "exceptions": 0,
+                "max_wall_ns_inclusive": 9267233,
+                "started": 5,
+                "thread_cpu_ns_inclusive": null,
+                "wall_ns_inclusive": 12004624
+              },
+              "writer_call": {
+                "completed": 5,
+                "exceptions": 0,
+                "max_wall_ns_inclusive": 2294237389,
+                "started": 5,
+                "thread_cpu_ns_inclusive": 514298,
+                "wall_ns_inclusive": 2308366329
+              },
+              "writer_operation": {
+                "completed": 5,
+                "exceptions": 0,
+                "max_wall_ns_inclusive": 2293297957,
+                "started": 5,
+                "thread_cpu_ns_inclusive": 1952265767,
+                "wall_ns_inclusive": 2295292794
+              }
+            },
+            "verify_sample_caps": {
+              "each_direct_child": 64,
+              "journal_verify": 16
+            },
+            "verify_sample_drops": {
+              "journal_verify": 0,
+              "journal_verify.advance_risk": 0,
+              "journal_verify.economic": 0,
+              "journal_verify.from_bytes": 0,
+              "journal_verify.next_machine": 0
+            }
+          },
+          "pure_json_cpu_time": "UNMEASURED",
+          "repeated_calls": {},
+          "retained_queue_ms": 2.9261099999997597,
+          "system_phase": "TX2",
+          "wait_ms": 30000,
+          "work_argument_present": true,
+          "work_kind": "SYSTEM"
+        }
+      ]
+    }
+  ],
+  "overflow": 0,
+  "plan_return_probe": {
+    "availability": "STOPPED",
+    "callback_body_max_perf_counter_ns": 37187,
+    "callback_body_perf_counter_ns": 37187,
+    "callback_faults": 0,
+    "callbacks_observed_before_disable": 1,
+    "caveats": [
+      "Non-None success counters do not imply business approval or authority.",
+      "Offsets locate actual returns; absent and compound terms remain UNKNOWN.",
+      "Missing, dropped or disabled observations do not prove absent returns.",
+      "Callback-body timing excludes VM dispatch and isolated business cost.",
+      "Only whitelisted exact scalars are retained; no frame/owner/DTO is retained.",
+      "Report runs after the horizon; functional clocks remain untouched."
+    ],
+    "cleanup": "OWNED_ID_FREED_AND_CLEARED",
+    "cleanup_faults": 0,
+    "disable_faults": 0,
+    "disable_reason": "STOP",
+    "events": "THREE_LOCAL_PY_RETURN_ONLY",
+    "future_returns_after_disable": "UNKNOWN_NOT_OBSERVED",
+    "none_returns": [
+      1,
+      0,
+      0
+    ],
+    "none_rows": [
+      {
+        "actual_frame_line": 250,
+        "cached_instruction_position": [
+          "RETURN_VALUE",
+          250,
+          250,
+          19,
+          23
+        ],
+        "compound_guard_terms": "UNKNOWN_NOT_EVALUATED",
+        "instruction_offset": 568,
+        "locals": {
+          "deadline_ns": 290969654059796,
+          "now_mono": 290976585207569
+        },
+        "target": "plans.inputs"
+      }
+    ],
+    "observed_drops": 0,
+    "post_disable_callbacks_observed": 0,
+    "registration_faults": 0,
+    "repository_bound": true,
+    "reserved_tool_id": 0,
+    "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+    "scope_skips": [
+      0,
+      0,
+      0
+    ],
+    "success_returns": [
+      0,
+      0,
+      0
+    ],
+    "target_labels": [
+      "plans.inputs",
+      "plans.build",
+      "plans.prices"
+    ],
+    "timer_faults": 0
+  },
+  "total_job_overflow": 0,
+  "total_job_slots_used": 2
+}

@@ -1,0 +1,40 @@
+{
+  "label": "DIAG-P5-SOURCE-e9bc2c-ERROR",
+  "head": "e9bc2c027613fd8de95976f004ea70d20537808b",
+  "verdict": "GREEN",
+  "findings": [],
+  "started_utc": "2026-11-24T21:39:21.945588+00:00",
+  "machine": "x86_64",
+  "python": "3.14.8",
+  "max_rss_kib": 264128,
+  "steps": {
+    "snapshot": {
+      "exit": 0,
+      "seconds": 69.8,
+      "tail": "{\"files\": 2699, \"directories\": 205, \"skipped\": 0}",
+      "files": 2699,
+      "directories": 205,
+      "skipped": 0
+    },
+    "install": {
+      "exit": 0,
+      "seconds": 2.1,
+      "tail": ""
+    },
+    "pytest-B": {
+      "exit": 0,
+      "seconds": 17.8,
+      "tail": "",
+      "report": {
+        "exit_status": 0,
+        "outcomes": {
+          "passed": 1
+        },
+        "deselected": 0,
+        "failures": [],
+        "skips": {},
+        "skip_ids": {}
+      }
+    }
+  }
+}

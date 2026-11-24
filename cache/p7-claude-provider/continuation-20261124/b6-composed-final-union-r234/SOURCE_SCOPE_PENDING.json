@@ -1,0 +1,53 @@
+{
+  "base_git": "e191dd12a31089c465ce56c54016e378a58c9b56",
+  "paths": [
+    "deploy/router/brain_spawn_helper.py",
+    "scripts/linux_cli_install_control.py",
+    "scripts/linux_gate.py",
+    "scripts/linux_si9_root_control.py",
+    "src/trader_harness/supervisor/account_control.py",
+    "src/trader_harness/supervisor/attest_output.py",
+    "src/trader_harness/supervisor/runner.py",
+    "src/trader_safebox/attestd/execution.py",
+    "src/trader_safebox/attestd/helper_client.py",
+    "src/trader_safebox/attestd/reply.py",
+    "tests/unit/brain/fakecli/__init__.py",
+    "tests/unit/brain/fakecli/fake_cli.py",
+    "tests/unit/brain/test_account_status_nonzero.py",
+    "tests/unit/brain/test_fakecli.py",
+    "tests/unit/deploy/brain_call_scenarios.py",
+    "tests/unit/deploy/brain_security_controls.py",
+    "tests/unit/deploy/brain_special_process.py",
+    "tests/unit/deploy/brain_special_status.py",
+    "tests/unit/deploy/test_brain_clock_daemon_relay.py",
+    "tests/unit/deploy/test_brain_exec_failure_marker.py",
+    "tests/unit/deploy/test_brain_security_controls.py",
+    "tests/unit/deploy/test_brain_spawn_helper.py",
+    "tests/unit/deploy/test_brain_status_cancel_native.py",
+    "tests/unit/scaffold/test_linux_cli_install_control.py",
+    "tests/unit/scaffold/test_linux_gate_brain_composed.py"
+  ],
+  "expected_paths": 25,
+  "pin_consumers": [
+    "scripts/linux_cli_install_control.py",
+    "tests/unit/scaffold/test_linux_cli_install_control.py",
+    "tests/unit/deploy/test_brain_clock_daemon_relay.py",
+    "tests/unit/deploy/test_brain_status_cancel_native.py"
+  ],
+  "R4_disjoint_product_and_new_source_copied": [
+    "deploy/router/brain_spawn_helper.py",
+    "src/trader_harness/supervisor/account_control.py",
+    "src/trader_harness/supervisor/attest_output.py",
+    "src/trader_harness/supervisor/runner.py",
+    "src/trader_safebox/attestd/execution.py",
+    "src/trader_safebox/attestd/helper_client.py",
+    "src/trader_safebox/attestd/reply.py",
+    "tests/unit/brain/test_account_status_nonzero.py",
+    "tests/unit/deploy/brain_special_process.py",
+    "tests/unit/deploy/brain_special_status.py",
+    "tests/unit/deploy/test_brain_exec_failure_marker.py"
+  ],
+  "behaviours_json": "exact e191 bytes retained; S20/S21 opt-in behavior passed only by finite composed stage",
+  "source_not_adopted": true,
+  "runtime_not_run": true
+}

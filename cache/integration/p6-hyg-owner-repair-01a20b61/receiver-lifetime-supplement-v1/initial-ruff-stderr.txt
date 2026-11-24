@@ -1,0 +1,77 @@
+line-too-long: Line too long (103 > 100)
+   --> tests\unit\service\test_native_paper_receiver_reads.py:579:101
+    |
+577 |                 quiescence: asyncio.Task[None] | None = None
+578 |                 try:
+579 |                     await read_cases._stage(case, seen.entered, cast("asyncio.Task[object]", observer))
+    |                                                                                                     ^^^
+580 |                     key, scope = seen.key, seen.scope
+581 |                     assert key is not None
+    |
+
+line-too-long: Line too long (107 > 100)
+   --> tests\unit\service\test_native_paper_receiver_reads.py:601:101
+    |
+599 |                     # Observe real admission failures before revoking the live Source.
+600 |                     assert source.primary_stage_active()
+601 |                     with pytest.raises(InvalidCommit, match=r"^PAPER_PROTECTION_PRIMARY_RECEIVER_ACTIVE$"):
+    |                                                                                                     ^^^^^^^
+602 |                         defining_reads._require_receiver_idle(source)
+603 |                     assert source.primary_stage_protection_only() is None
+    |
+
+line-too-long: Line too long (107 > 100)
+   --> tests\unit\service\test_native_paper_receiver_reads.py:621:101
+    |
+619 |                         observer.cancel()
+620 |                         with pytest.raises(asyncio.CancelledError):
+621 |                             await asyncio.wait_for(asyncio.shield(observer), read_cases.FUNCTIONAL_SECONDS)
+    |                                                                                                     ^^^^^^^
+622 |                     elif withdrawal == "source-close":
+623 |                         source.close()
+    |
+
+line-too-long: Line too long (106 > 100)
+   --> tests\unit\service\test_native_paper_receiver_reads.py:645:101
+    |
+644 |                     seen.release.set()
+645 |                     outcome = await asyncio.wait_for(asyncio.shield(owned), read_cases.FUNCTIONAL_SECONDS)
+    |                                                                                                     ^^^^^^
+646 |                     assert isinstance(outcome, source_module._EconomicOutcome)
+647 |                     observed = await asyncio.wait_for(
+    |
+
+line-too-long: Line too long (103 > 100)
+   --> tests\unit\service\test_native_paper_receiver_reads.py:648:101
+    |
+646 |                     assert isinstance(outcome, source_module._EconomicOutcome)
+647 |                     observed = await asyncio.wait_for(
+648 |                         asyncio.gather(observer, return_exceptions=True), read_cases.FUNCTIONAL_SECONDS
+    |                                                                                                     ^^^
+649 |                     )
+650 |                     assert seen.read_error is not None
+    |
+
+line-too-long: Line too long (105 > 100)
+   --> tests\unit\service\test_native_paper_receiver_reads.py:673:101
+    |
+671 |                     assert life.errors[0] is seen.read_error
+672 |                     if quiescence is not None:
+673 |                         await asyncio.wait_for(asyncio.shield(quiescence), read_cases.FUNCTIONAL_SECONDS)
+    |                                                                                                     ^^^^^
+674 |                         assert quiescence.done()
+675 |                 finally:
+    |
+
+line-too-long: Line too long (106 > 100)
+   --> tests\unit\service\test_native_paper_receiver_reads.py:684:101
+    |
+682 |                         tasks.append(cast("asyncio.Task[object]", quiescence))
+683 |                     await asyncio.wait_for(
+684 |                         asyncio.gather(*(asyncio.shield(task) for task in tasks), return_exceptions=True),
+    |                                                                                                     ^^^^^^
+685 |                         read_cases.FUNCTIONAL_SECONDS,
+686 |                     )
+    |
+
+Found 7 errors.

@@ -1,0 +1,248 @@
+{
+  "format": "p7.b6.special-eight.inverse-ast.v1",
+  "changes": [
+    {
+      "path": "deploy/router/brain_spawn_helper.py",
+      "changed_top_level": [
+        "RefusalCode",
+        "_bridge_main",
+        "_ready",
+        "_refusal_code"
+      ],
+      "added_top_level": [
+        "_EXEC_FAILED",
+        "SpawnFailedError"
+      ],
+      "class_methods": [
+        {
+          "class": "RefusalCode",
+          "changed_methods": [],
+          "all_other_methods_AST_held": true
+        }
+      ],
+      "all_other_top_level_AST_held": true
+    },
+    {
+      "path": "scripts/linux_gate.py",
+      "changed_top_level": [
+        "_BRAIN_COMPOSED_REQUIRED_SOURCE",
+        "_BRAIN_COMPOSED_EXPECTATIONS",
+        "_brain_composed_observation_refused",
+        "_brain_composed_runner_refused",
+        "_brain_composed_image_exit_refused",
+        "brain_composed_native_findings"
+      ],
+      "added_top_level": [
+        "_BRAIN_COMPOSED_RSS_CAP_BYTES",
+        "_BRAIN_COMPOSED_RUNNER_UID",
+        "_BRAIN_COMPOSED_RSS_ALLOCATION_BYTES",
+        "_BRAIN_COMPOSED_FUNCTIONAL_WAIT_NS",
+        "_BRAIN_COMPOSED_SPECIALS",
+        "_brain_composed_status_refused",
+        "_brain_composed_exec_failure_refused",
+        "_brain_composed_memory_refused",
+        "_brain_composed_cancel_refused"
+      ],
+      "class_methods": [],
+      "all_other_top_level_AST_held": true
+    },
+    {
+      "path": "scripts/linux_si9_root_control.py",
+      "changed_top_level": [
+        "_release_drop",
+        "_release_native_child",
+        "B6_FORMAT",
+        "B6_SCENARIOS",
+        "B6_UIDS",
+        "B6_FIXTURE_SHA256",
+        "_b6_export",
+        "_b6_worker_drop",
+        "run_brain_composed_fixture"
+      ],
+      "added_top_level": [],
+      "class_methods": [],
+      "all_other_top_level_AST_held": true
+    },
+    {
+      "path": "src/trader_harness/supervisor/account_control.py",
+      "changed_top_level": [
+        "AccountStatusClient"
+      ],
+      "added_top_level": [],
+      "class_methods": [
+        {
+          "class": "AccountStatusClient",
+          "changed_methods": [
+            "_report",
+            "_current_report"
+          ],
+          "all_other_methods_AST_held": true
+        }
+      ],
+      "all_other_top_level_AST_held": true
+    },
+    {
+      "path": "src/trader_harness/supervisor/attest_output.py",
+      "changed_top_level": [
+        "PreSpawnCode"
+      ],
+      "added_top_level": [],
+      "class_methods": [
+        {
+          "class": "PreSpawnCode",
+          "changed_methods": [],
+          "all_other_methods_AST_held": true
+        }
+      ],
+      "all_other_top_level_AST_held": true
+    },
+    {
+      "path": "src/trader_harness/supervisor/runner.py",
+      "changed_top_level": [
+        "BrainRunner"
+      ],
+      "added_top_level": [],
+      "class_methods": [
+        {
+          "class": "BrainRunner",
+          "changed_methods": [
+            "_prespawn_refusal"
+          ],
+          "all_other_methods_AST_held": true
+        }
+      ],
+      "all_other_top_level_AST_held": true
+    },
+    {
+      "path": "src/trader_safebox/attestd/execution.py",
+      "changed_top_level": [
+        "HelperExecution"
+      ],
+      "added_top_level": [],
+      "class_methods": [
+        {
+          "class": "HelperExecution",
+          "changed_methods": [
+            "execute"
+          ],
+          "all_other_methods_AST_held": true
+        }
+      ],
+      "all_other_top_level_AST_held": true
+    },
+    {
+      "path": "src/trader_safebox/attestd/helper_client.py",
+      "changed_top_level": [
+        "_REFUSALS"
+      ],
+      "added_top_level": [],
+      "class_methods": [],
+      "all_other_top_level_AST_held": true
+    },
+    {
+      "path": "src/trader_safebox/attestd/reply.py",
+      "changed_top_level": [
+        "PreSpawnCode"
+      ],
+      "added_top_level": [],
+      "class_methods": [
+        {
+          "class": "PreSpawnCode",
+          "changed_methods": [],
+          "all_other_methods_AST_held": true
+        }
+      ],
+      "all_other_top_level_AST_held": true
+    },
+    {
+      "path": "tests/unit/brain/fakecli/__init__.py",
+      "changed_top_level": [
+        "BEHAVIOUR_KEYS",
+        "_BOOLEAN_KEYS",
+        "_COUNT_KEYS",
+        "_checked_behaviour",
+        "write_fake"
+      ],
+      "added_top_level": [
+        "RSS_ALLOCATION_MAX_BYTES"
+      ],
+      "class_methods": [],
+      "all_other_top_level_AST_held": true
+    },
+    {
+      "path": "tests/unit/brain/fakecli/fake_cli.py",
+      "changed_top_level": [
+        "BEHAVIOUR_KEYS",
+        "_Plan",
+        "_config",
+        "main"
+      ],
+      "added_top_level": [
+        "RSS_ALLOCATION_MAX_BYTES",
+        "_stdout_flood"
+      ],
+      "class_methods": [
+        {
+          "class": "_Plan",
+          "changed_methods": [],
+          "all_other_methods_AST_held": true
+        }
+      ],
+      "all_other_top_level_AST_held": true
+    },
+    {
+      "path": "tests/unit/deploy/test_brain_spawn_helper.py",
+      "changed_top_level": [
+        "If:if TYPE_CHECKING:",
+        "ImportFrom:from trader_harness.supervisor.invocation import _WorkPort",
+        "CorpusCase",
+        "prepare_case",
+        "attestd_worker",
+        "runner_worker",
+        "helper_connection",
+        "_b6_worker",
+        "_b6_start_worker",
+        "native_composed_case"
+      ],
+      "added_top_level": [
+        "ImportFrom:from tests.unit.deploy.brain_special_process import CORE_CANCEL_ENDPOINT, CORE_CANCEL_NOTICE, PROCESS_SPECIAL_SCENARIOS, S18_REQUEST_BUDGET_MS, assert_process_result, cancel_hello, cancel_invocation, cancel_runner_session, core_cancel_peer, memory_preflight, process_fixture",
+        "ImportFrom:from tests.unit.deploy.brain_special_status import STATUS_SCENARIOS, NoLegacyStatusCall, NoStatusAttestation, StatusCase, make_status_case, run_model_refusal, special_fixture, status_backend, status_current, status_helper_budget, status_remaining_budget, status_runner",
+        "ImportFrom:from trader_harness.supervisor.invocation import _WorkPort, context_of",
+        "AdmissionCase",
+        "_b6_stage_profile",
+        "_B6AttestServer",
+        "CorpusStatusPolicy",
+        "_b6_status_connection"
+      ],
+      "class_methods": [
+        {
+          "class": "CorpusCase",
+          "changed_methods": [],
+          "all_other_methods_AST_held": true
+        }
+      ],
+      "all_other_top_level_AST_held": true
+    },
+    {
+      "path": "tests/unit/scaffold/test_linux_gate_brain_composed.py",
+      "changed_top_level": [
+        "SCENARIOS",
+        "EXPECTED",
+        "_grammar_data",
+        "test_receipt_grammar_accepts_only_the_eighteen_ordinary_original_cases"
+      ],
+      "added_top_level": [
+        "Import:import hashlib",
+        "test_receipt_grammar_distinguishes_the_twenty_six_original_paths",
+        "test_special_routes_require_actual_distinct_receipt_contracts",
+        "test_model_refusal_never_accepts_a_fabricated_cli_observation",
+        "test_core_cancel_binds_the_original_runner_peer_read_to_real_core_worker"
+      ],
+      "class_methods": [],
+      "all_other_top_level_AST_held": true
+    }
+  ],
+  "no_tracked_writes": true,
+  "runtime": "UNRUN",
+  "all_other_AST_held": true
+}

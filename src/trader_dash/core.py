@@ -1,4 +1,4 @@
-"""One private read over protected native core.sock; no HTTP authentication here.
+"""Closed private read and one paired HUMAN disable over native core.sock.
 
 Only the actual portal process and Core peer can exchange the closed display
 family. A query is DATA, not caller authentication. The future HTTP owner still
@@ -13,13 +13,27 @@ import os
 import socket
 import stat
 import struct
+import sys
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Final
+from typing import TYPE_CHECKING, Final
 
+from trader_dash.security import PortalSecurity
 from trader_domain import brain_adminwire as aw
+from trader_domain import health_wire as hw
+from trader_domain.brain_catalog import ProviderId
 from trader_domain.brain_portal_view import BrainPortalView, PortalRead
+from trader_domain.brain_records import AdminVerb
 from trader_domain.health_wire import FRAME_HEADER_BYTES, WireError, frame_length
+from trader_domain.portal_devices import DeviceRecord
+from trader_domain.portal_http_prelude import WriteMethod
+from trader_domain.portal_security import RequestFacts
+
+if TYPE_CHECKING:
+    from types import TracebackType
+    from typing import Self
+
+    from trader_domain import trade_display as td
 
 _CORE_UID: Final = 1001
 _PORTAL_UID: Final = 1002
@@ -35,6 +49,10 @@ class PortalCoreRefusedError(ValueError):
 
     def __init__(self) -> None:
         super().__init__("PORTAL_CORE_READ_REFUSED")
+
+
+class PortalPageChangedError(PortalCoreRefusedError):
+    """A correlated response confirms an actual listing-revision change."""
 
 
 def _require(*, condition: bool) -> None:
@@ -188,6 +206,7 @@ class PortalCoreClient:
         self._closed = False
         self._cleanup: asyncio.Task[None] | None = None
         self._operation: asyncio.Task[object] | None = None
+        self._market_channel: _MarketChannel | None = None
 
     async def _finish(self, writer: asyncio.StreamWriter | None, endpoint: _Endpoint) -> None:
         task = asyncio.create_task(_close_exchange(writer, endpoint))
@@ -267,11 +286,389 @@ class PortalCoreClient:
             self._busy = False
             self._operation = None
 
+    async def disable(
+        self,
+        security: PortalSecurity,
+        facts: RequestFacts,
+        cookie: object,
+        provider: ProviderId,
+        settings_sha256: str,
+    ) -> aw.AdminStateV2 | aw.AdminRefusedV2:
+        """One original HUMAN disable; no grant survives a connection await."""
+        _require(
+            condition=not self._closed
+            and not self._busy
+            and self._cleanup is None
+            and os.geteuid() == _PORTAL_UID
+            and type(security) is PortalSecurity
+            and type(facts) is RequestFacts
+            and type(provider) is ProviderId
+        )
+        endpoint = _Endpoint(self._path)
+        writer: asyncio.StreamWriter | None = None
+        self._busy, self._operation = True, asyncio.current_task()
+        try:
+            try:
+                async with asyncio.timeout(_TIMEOUT_S):
+                    endpoint.open()
+                    reader, writer = await asyncio.open_unix_connection(self._path)
+                    original = _peer(writer, endpoint)
+                    with security.paired_write(facts, cookie, WriteMethod.POST):
+                        token = security._cookie(cookie)  # noqa: SLF001 -- Original same-owner cookie delegate, freshly source-checked above.
+                        device = security._custody.lookup(token)  # noqa: SLF001 -- Original held custody lookup; only its record digest reaches this frame.
+                        if type(device) is not DeviceRecord:
+                            raise PortalCoreRefusedError
+                        message = aw.AdminWriteV2(
+                            v=2,
+                            request_id=os.urandom(16).hex(),
+                            verb=AdminVerb.PROVIDER_DISABLE,
+                            device_id=device.token_digest,
+                            provider_id=provider,
+                            if_settings_sha256=settings_sha256,
+                            changes=(),
+                        )
+                        frame = aw.encode_request(message)
+                        _require(condition=not self._closed and _peer(writer, endpoint) == original)
+                        writer.write(frame)
+                    await writer.drain()
+                    _require(condition=_peer(writer, endpoint) == original)
+                    header = await reader.readexactly(FRAME_HEADER_BYTES)
+                    body = await reader.readexactly(frame_length(header))
+                    reply = aw.decode_reply(header + body)
+                    _require(
+                        condition=reply.request_id == message.request_id and reply.v == _VERSION
+                    )
+                    if not isinstance(reply, (aw.AdminStateV2, aw.AdminRefusedV2)):
+                        raise PortalCoreRefusedError
+                    _require(condition=type(reply) in (aw.AdminStateV2, aw.AdminRefusedV2))
+                    _require(condition=await reader.read(1) == b"")
+                    _require(condition=_peer(writer, endpoint) == original)
+            except (OSError, TimeoutError, WireError, asyncio.IncompleteReadError):
+                raise PortalCoreRefusedError from None
+        except BaseException as primary:
+            try:
+                await self._finish(writer, endpoint)
+            except BaseException as secondary:
+                raise primary from secondary
+            raise
+        else:
+            await self._finish(writer, endpoint)
+            return reply
+        finally:
+            self._busy, self._operation = False, None
+
+    async def health(self) -> str:
+        """One fresh original public health exchange over the selected native owner."""
+        _require(
+            condition=not self._closed
+            and not self._busy
+            and self._cleanup is None
+            and os.geteuid() == _PORTAL_UID
+        )
+        request_id = os.urandom(16).hex()
+        frame = hw.health_http_request(request_id)
+        endpoint = _Endpoint(self._path)
+        writer: asyncio.StreamWriter | None = None
+        self._busy, self._operation = True, asyncio.current_task()
+        try:
+            try:
+                async with asyncio.timeout(_TIMEOUT_S):
+                    endpoint.open()
+                    reader, writer = await asyncio.open_unix_connection(self._path)
+                    original = _peer(writer, endpoint)
+                    _require(condition=not self._closed)
+                    writer.write(frame)
+                    await writer.drain()
+                    _require(condition=_peer(writer, endpoint) == original)
+                    header = await reader.readexactly(FRAME_HEADER_BYTES)
+                    body = await reader.readexactly(frame_length(header))
+                    _require(condition=await reader.read(1) == b"")
+                    _require(condition=_peer(writer, endpoint) == original)
+            except (OSError, TimeoutError, WireError, ValueError, asyncio.IncompleteReadError):
+                raise PortalCoreRefusedError from None
+        except BaseException as primary:
+            try:
+                await self._finish(writer, endpoint)
+            except BaseException as secondary:
+                raise primary from secondary
+            raise
+        else:
+            await self._finish(writer, endpoint)
+            try:
+                _require(condition=not self._closed)
+                return hw.health_http_state(header + body, request_id)
+            except (WireError, ValueError):
+                raise PortalCoreRefusedError from None
+        finally:
+            self._busy, self._operation = False, None
+
+    async def _trade_exchange(self, frame: bytes) -> bytes:
+        _require(
+            condition=not self._closed
+            and not self._busy
+            and self._cleanup is None
+            and os.geteuid() == _PORTAL_UID
+        )
+        endpoint = _Endpoint(self._path)
+        writer: asyncio.StreamWriter | None = None
+        self._busy, self._operation = True, asyncio.current_task()
+        try:
+            try:
+                async with asyncio.timeout(_TIMEOUT_S):
+                    endpoint.open()
+                    reader, writer = await asyncio.open_unix_connection(self._path)
+                    original = _peer(writer, endpoint)
+                    _require(condition=not self._closed)
+                    writer.write(frame)
+                    await writer.drain()
+                    _require(condition=_peer(writer, endpoint) == original)
+                    header = await reader.readexactly(FRAME_HEADER_BYTES)
+                    body = await reader.readexactly(frame_length(header))
+                    _require(condition=await reader.read(1) == b"")
+                    _require(condition=_peer(writer, endpoint) == original)
+            except (OSError, TimeoutError, WireError, ValueError, asyncio.IncompleteReadError):
+                raise PortalCoreRefusedError from None
+        except BaseException as primary:
+            try:
+                await self._finish(writer, endpoint)
+            except BaseException as secondary:
+                raise primary from secondary
+            raise
+        else:
+            await self._finish(writer, endpoint)
+            _require(condition=not self._closed)
+            return header + body
+        finally:
+            self._busy, self._operation = False, None
+
+    async def trade_universe(
+        self, *, after: str | None = None, revision: int | None = None, limit: int = hw.MAX_SYMBOLS
+    ) -> td.TradeUniversePage:
+        request_id = os.urandom(16).hex()
+        try:
+            frame = hw.trade_universe_request(
+                request_id, after=after, revision=revision, limit=limit
+            )
+            return hw.trade_universe_state(
+                await self._trade_exchange(frame),
+                request_id,
+                after=after,
+                revision=revision,
+                limit=limit,
+            )
+        except hw.TradePageChangedError:
+            raise PortalPageChangedError from None
+        except (ValueError, TypeError):
+            raise PortalCoreRefusedError from None
+
+    async def trade_detail(self, symbol: str) -> td.TradeSymbolDetail | None:
+        request_id = os.urandom(16).hex()
+        try:
+            frame = hw.trade_detail_request(request_id, symbol)
+            return hw.trade_detail_state(await self._trade_exchange(frame), request_id, symbol)
+        except (ValueError, TypeError):
+            raise PortalCoreRefusedError from None
+
     def begin_close(self) -> None:
         self._closed = True
 
+    def subscribe(self, symbols: tuple[str, ...], *, details: bool = False) -> _MarketChannel:
+        """Reserve one owned native market channel, independently of scalar requests."""
+        _require(condition=not self._closed and self._market_channel is None)
+        channel = _MarketChannel(self, symbols, details=details)
+        self._market_channel = channel
+        return channel
+
     async def close(self) -> None:
         self.begin_close()
+        channel = self._market_channel
+
+        async def close_market() -> None:
+            if channel is None:
+                return
+            await channel.close()
+
+        try:
+            task = self._operation
+            primary: BaseException | None = None
+            if task is not None and task is not asyncio.current_task():
+                task.cancel()
+                result = await asyncio.gather(task, return_exceptions=True)
+                if isinstance(result[0], BaseException) and not isinstance(
+                    result[0], asyncio.CancelledError
+                ):
+                    primary = result[0]
+            try:
+                cleanup = self._cleanup
+                if cleanup is not None:
+                    await asyncio.shield(cleanup)
+            except BaseException as secondary:
+                if primary is not None:
+                    raise primary from secondary
+                raise
+            if primary is not None:
+                raise primary
+        finally:
+            primary = sys.exception()
+            try:
+                await close_market()
+            except BaseException as secondary:
+                if primary is not None:
+                    raise primary from secondary
+                raise
+
+
+class _MarketChannel:
+    """One owned native pull channel with no reconnect or buffered authority."""
+
+    def __init__(
+        self, parent: PortalCoreClient, symbols: tuple[str, ...], *, details: bool = False
+    ) -> None:
+        _require(condition=type(parent) is PortalCoreClient and not parent._closed)  # noqa: SLF001 -- Actual parent owns the channel reservation.
+        self._parent = parent
+        self._path = parent._path  # noqa: SLF001 -- Same configured native endpoint owner.
+        self._request_id = os.urandom(16).hex()
+        self._frame = hw.market_channel_request(symbols, self._request_id, details=details)
+        self._endpoint = _Endpoint(self._path)
+        self._writer: asyncio.StreamWriter | None = None
+        self._reader: asyncio.StreamReader | None = None
+        self._peer_identity: tuple[object, ...] | None = None
+        self._operation: asyncio.Task[bytes | None] | None = None
+        self._cleanup: asyncio.Task[None] | None = None
+        self._entered = self._closed = False
+        self._sequence = 0
+        self._loss = (0, 0, 0)
+
+    def _current(self) -> None:
+        _require(
+            condition=not self._closed
+            and not self._parent._closed  # noqa: SLF001 -- Actual parent lifecycle and exclusive reservation.
+            and self._parent._market_channel is self  # noqa: SLF001 -- Actual parent lifecycle and exclusive reservation.
+            and self._parent._path == self._path  # noqa: SLF001 -- Same configured native endpoint.
+            and self._endpoint.path == self._path
+            and os.geteuid() == _PORTAL_UID
+        )
+        if self._writer is not None:
+            _require(condition=_peer(self._writer, self._endpoint) == self._peer_identity)
+
+    async def _frame_read(self) -> bytes | None:
+        self._current()
+        reader = self._reader
+        if reader is None:
+            raise PortalCoreRefusedError
+        first = await reader.read(1)
+        self._current()
+        if not first:
+            return None
+        async with asyncio.timeout(_TIMEOUT_S):
+            header = first + await reader.readexactly(FRAME_HEADER_BYTES - 1)
+            self._current()
+            body = await reader.readexactly(frame_length(header))
+            self._current()
+        return header + body
+
+    async def _open(self) -> bytes | None:
+        self._current()
+        async with asyncio.timeout(_TIMEOUT_S):
+            self._endpoint.open()
+            self._reader, self._writer = await asyncio.open_unix_connection(
+                self._path, limit=hw.MAX_FRAME_BYTES + FRAME_HEADER_BYTES
+            )
+            self._peer_identity = _peer(self._writer, self._endpoint)
+            self._current()
+            self._writer.write(self._frame)
+            await self._writer.drain()
+            self._current()
+            frame = await self._frame_read()
+            if frame is None:
+                raise PortalCoreRefusedError
+            hw.market_channel_ack(frame, self._request_id)
+            self._current()
+        return None
+
+    async def __aenter__(self) -> Self:
+        self._current()
+        refused = PortalCoreRefusedError()
+        _require(condition=not self._entered and self._operation is None)
+        self._entered = True
+        task = self._operation = asyncio.create_task(self._open())
+        try:
+            await task
+            self._current()
+        except (OSError, TimeoutError, WireError, ValueError, asyncio.IncompleteReadError):
+            try:
+                await self.close()
+            except BaseException as secondary:
+                raise refused from secondary
+            raise refused from None
+        except BaseException as primary:
+            try:
+                await self.close()
+            except BaseException as secondary:
+                raise primary from secondary
+            raise
+        finally:
+            if task.done():
+                self._operation = None
+        return self
+
+    async def __aexit__(
+        self,
+        _kind: type[BaseException] | None,
+        primary: BaseException | None,
+        _traceback: TracebackType | None,
+    ) -> None:
+        try:
+            await self.close()
+        except BaseException as secondary:
+            if primary is not None:
+                raise primary from secondary
+            raise
+
+    async def next(self) -> hw.MarketUpdate:
+        refused = PortalCoreRefusedError()
+        _require(condition=self._entered and self._operation is None)
+        task: asyncio.Task[bytes | None] | None = None
+        update: hw.MarketUpdate | None = None
+        try:
+            self._current()
+            task = self._operation = asyncio.create_task(self._frame_read())
+            frame = await task
+            self._current()
+            if frame is not None:
+                update = hw.market_channel_update(frame, self._request_id)
+                self._current()
+                counts = (update.dropped, update.conflated, update.rejected)
+                _require(
+                    condition=update.sequence == self._sequence + 1
+                    and all(current >= old for current, old in zip(counts, self._loss, strict=True))
+                )
+                self._sequence, self._loss = update.sequence, counts
+        except (OSError, TimeoutError, WireError, ValueError, asyncio.IncompleteReadError):
+            try:
+                await self.close()
+            except BaseException as secondary:
+                raise refused from secondary
+            raise refused from None
+        except BaseException as primary:
+            try:
+                await self.close()
+            except BaseException as secondary:
+                raise primary from secondary
+            raise
+        else:
+            if update is None:
+                await self.close()
+                raise StopAsyncIteration
+            return update
+        finally:
+            if task is not None and task.done():
+                self._operation = None
+
+    async def close(self) -> None:
+        if self._closed and self._cleanup is None and self._parent._market_channel is not self:  # noqa: SLF001 -- Same native channel owner.
+            return
+        self._closed = True
         task = self._operation
         primary: BaseException | None = None
         if task is not None and task is not asyncio.current_task():
@@ -281,13 +678,27 @@ class PortalCoreClient:
                 result[0], asyncio.CancelledError
             ):
                 primary = result[0]
+        cleanup = self._cleanup
+        if cleanup is None:
+            cleanup = self._cleanup = asyncio.create_task(
+                _close_exchange(self._writer, self._endpoint)
+            )
         try:
-            cleanup = self._cleanup
-            if cleanup is not None:
-                await asyncio.shield(cleanup)
+            await asyncio.shield(cleanup)
         except BaseException as secondary:
-            if primary is not None:
-                raise primary from secondary
+            try:
+                await asyncio.shield(cleanup)
+            except BaseException as after:
+                if primary is not None:
+                    raise primary from after
+                raise secondary from after
             raise
+        else:
+            if not cleanup.cancelled() and cleanup.exception() is None:
+                self._cleanup = None
+                self._writer = self._reader = None
+                self._operation = None
+                if self._parent._market_channel is self:  # noqa: SLF001 -- Actual exclusive reservation is released only after cleanup.
+                    self._parent._market_channel = None  # noqa: SLF001
         if primary is not None:
             raise primary

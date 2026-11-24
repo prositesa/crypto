@@ -243,6 +243,169 @@ class PortalSecurity:
         except _EXPECTED_SOURCE:
             self._refuse(AdmissionReason.OWNER_HELD)
 
+    def _health_current(self, facts: retained.RequestFacts) -> None:
+        self._check()
+        if (
+            type(facts) is not retained.RequestFacts
+            or facts.kind is not retained.RequestKind.HEALTHZ
+        ):
+            self._refuse(retained.RequestRefusal.MALFORMED)
+        native = facts
+        decision = retained.check_request(native, self._policy, None)
+        if decision.reason is not None:
+            self._refuse(decision.reason)
+        self._check()
+
+    @contextmanager
+    def healthz(self, facts: retained.RequestFacts) -> Iterator[None]:
+        """Current public watchdog metadata; no cookie, CSRF or activity."""
+        try:
+            self._health_current(facts)
+        except _EXPECTED_SOURCE:
+            self._refuse(AdmissionReason.OWNER_HELD)
+        try:
+            yield None
+        except AdmissionRefusedError:
+            raise
+        except BaseException as primary:
+            try:
+                self._health_current(facts)
+            except AdmissionRefusedError:
+                BaseException.add_note(primary, "PORTAL_HEALTH_POSTCHECK_REFUSED")
+            except _EXPECTED_SOURCE:
+                try:
+                    self._refuse(AdmissionReason.OWNER_HELD)
+                except AdmissionRefusedError:
+                    BaseException.add_note(primary, "PORTAL_HEALTH_POSTCHECK_HELD")
+            raise
+        try:
+            self._health_current(facts)
+        except _EXPECTED_SOURCE:
+            self._refuse(AdmissionReason.OWNER_HELD)
+
+    def _static_current(self, facts: retained.RequestFacts) -> None:
+        self._check()
+        if (
+            type(facts) is not retained.RequestFacts
+            or facts.kind is not retained.RequestKind.STATIC
+        ):
+            self._refuse(retained.RequestRefusal.MALFORMED)
+        native = facts
+        decision = retained.check_request(native, self._policy, None)
+        if decision.reason is not None:
+            self._refuse(decision.reason)
+        self._check()
+
+    @contextmanager
+    def static(self, facts: retained.RequestFacts) -> Iterator[None]:
+        """Current STATIC metadata on both sides of actual consumption."""
+        try:
+            self._static_current(facts)
+        except _EXPECTED_SOURCE:
+            raise CustodyHeldError("PORTAL_STATIC_SOURCE_HELD") from None
+        try:
+            yield None
+        except BaseException as primary:
+            try:
+                self._static_current(facts)
+            except (AdmissionRefusedError, *_EXPECTED_SOURCE):
+                BaseException.add_note(primary, "PORTAL_STATIC_POSTCHECK_REFUSED_OR_HELD")
+            raise
+        try:
+            self._static_current(facts)
+        except _EXPECTED_SOURCE:
+            raise CustodyHeldError("PORTAL_STATIC_SOURCE_HELD") from None
+
+    def _read_current(self, facts: retained.RequestFacts, cookie: object) -> None:
+        self._check()
+        if type(facts) is not retained.RequestFacts or facts.kind is not retained.RequestKind.READ:
+            self._refuse(retained.RequestRefusal.MALFORMED)
+        native = facts
+        decision = retained.check_request(native, self._policy, None)
+        if decision.reason is not None:
+            self._refuse(decision.reason)
+        if native.method != "GET":
+            self._refuse(retained.RequestRefusal.METHOD)
+        if native.sec_fetch_site is not None and native.sec_fetch_site != retained.SAME_ORIGIN:
+            self._refuse(retained.RequestRefusal.SEC_FETCH_SITE)
+        self._cookie(cookie)
+
+    @contextmanager
+    def paired_read(self, facts: retained.RequestFacts, cookie: object) -> Iterator[None]:
+        """Current read/send scope; no CSRF, activity write or reusable grant."""
+        try:
+            self._read_current(facts, cookie)
+        except _EXPECTED_SOURCE:
+            self._refuse(AdmissionReason.OWNER_HELD)
+        try:
+            yield None
+        except AdmissionRefusedError:
+            raise
+        except BaseException as primary:
+            try:
+                self._read_current(facts, cookie)
+            except AdmissionRefusedError:
+                BaseException.add_note(primary, "PORTAL_READ_POSTCHECK_REFUSED")
+            except _EXPECTED_SOURCE:
+                try:
+                    self._refuse(AdmissionReason.OWNER_HELD)
+                except AdmissionRefusedError:
+                    BaseException.add_note(primary, "PORTAL_READ_POSTCHECK_HELD")
+            raise
+        try:
+            self._read_current(facts, cookie)
+        except _EXPECTED_SOURCE:
+            self._refuse(AdmissionReason.OWNER_HELD)
+
+    def _stream_current(self, facts: retained.RequestFacts, cookie: object) -> None:
+        self._check()
+        if (
+            type(facts) is not retained.RequestFacts
+            or facts.kind is not retained.RequestKind.STREAM
+        ):
+            self._refuse(retained.RequestRefusal.MALFORMED)
+        native = facts
+        decision = retained.check_request(native, self._policy, None)
+        if decision.reason is not None:
+            self._refuse(decision.reason)
+        if native.method != "GET":
+            self._refuse(retained.RequestRefusal.METHOD)
+        if native.sec_fetch_site is not None and native.sec_fetch_site != retained.SAME_ORIGIN:
+            self._refuse(retained.RequestRefusal.SEC_FETCH_SITE)
+        if native.origin is not None and not retained._origin_matches(  # noqa: SLF001 -- Exact external Origin grammar shared with the existing request policy.
+            native.origin,
+            self._policy.host,
+        ):
+            self._refuse(retained.RequestRefusal.ORIGIN)
+        self._cookie(cookie)
+
+    @contextmanager
+    def paired_stream(self, facts: retained.RequestFacts, cookie: object) -> Iterator[None]:
+        """Current read/send scope; no CSRF, activity write or reusable grant."""
+        try:
+            self._stream_current(facts, cookie)
+        except _EXPECTED_SOURCE:
+            self._refuse(AdmissionReason.OWNER_HELD)
+        try:
+            yield None
+        except AdmissionRefusedError:
+            raise
+        except BaseException as primary:
+            try:
+                self._stream_current(facts, cookie)
+            except AdmissionRefusedError:
+                BaseException.add_note(primary, "PORTAL_STREAM_POSTCHECK_REFUSED")
+            except _EXPECTED_SOURCE:
+                try:
+                    self._refuse(AdmissionReason.OWNER_HELD)
+                except AdmissionRefusedError:
+                    BaseException.add_note(primary, "PORTAL_STREAM_POSTCHECK_HELD")
+            raise
+        try:
+            self._stream_current(facts, cookie)
+        except _EXPECTED_SOURCE:
+            self._refuse(AdmissionReason.OWNER_HELD)
+
     def _initial_metadata(self, facts: retained.RequestFacts, path: str, expected: str) -> None:
         self._metadata(facts, WriteMethod.POST)
         if type(path) is not str or path != expected:

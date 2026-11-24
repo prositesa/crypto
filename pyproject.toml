@@ -95,10 +95,19 @@ package-dir = { "" = "src" }
 [tool.setuptools.packages.find]
 where = ["src"]
 include = ["trader", "trader.*", "trader_*"]
+exclude = ["trader_dash.static", "trader_dash.static.*"]
 
 [tool.setuptools.package-data]
 "*" = ["py.typed"]
 "trader.store" = ["migrations/*.sql"]
+"trader_dash" = [
+  "static/index.html",
+  "static/app.css",
+  "static/app.js",
+  "static/PROVENANCE.json",
+  "static/fonts/ArabicSans.woff2",
+  "static/fonts/OFL.txt",
+]
 "trader_safebox" = [
   "approve/static/app.css",
   "approve/static/app.js",

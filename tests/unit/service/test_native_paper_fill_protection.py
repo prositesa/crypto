@@ -229,12 +229,13 @@ def _partial_budget_snapshot(
     for job in row["_budget_jobs"][:4]:
         calls = job["calls"].copy()
         association = None
-        if reason == "first_place_functional_watchdog":
+        if reason in {"first_place_functional_watchdog", "original_place_exception"}:
             work = job.get("_work")
             captured = None if work is None else getattr(work, "_capture", None)
             system = None if captured is None else getattr(captured, "system", None)
             kind = None if work is None else getattr(work, "_kind", None)
             association = {
+                "observation_boundary": reason,
                 "work_argument_present": job["work_argument_present"],
                 "work_type": None if work is None else type(work).__name__,
                 "work_kind": None if kind is None else kind.value,
@@ -559,6 +560,7 @@ def protection_cause(  # noqa: C901, PLR0915 -- One bounded temporary install/te
         if row["kind"] == "place":
             row["retained_budget_jobs"] = _retained_budget_report(row.pop("_budget_jobs"))
             row.pop("_budget_current")
+            row.pop("_budget_target")
             row["status"] = row["status"].value
             row["alarms"] = [code.value for code in row["alarms"]]
         elif row["kind"] == "plan":

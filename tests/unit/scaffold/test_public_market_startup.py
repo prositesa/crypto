@@ -357,6 +357,8 @@ class Workers:
             )
             if caught & (1 << (signal.SIGUSR1 - 1)):
                 result["traceback"] = self.trace_before_kill(descriptor)
+                sys.stdout.write("FIXTURE-NATIVE-TRACE " + json.dumps(result) + "\n")
+                sys.stdout.flush()
         except FileNotFoundError:
             result["after_read"] = "process exited during diagnostic read"
         return result

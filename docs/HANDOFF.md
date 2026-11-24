@@ -35,6 +35,8 @@
 
 - **P6-PORTAL GUARDS ef6 TERMINAL:**323passed architecture controls,170.1s on ef6af903c0; source5 remains5932002731, actual market runtime363PASS reused from1918. Exact byte archivee19097e3, frozen removed after verification. Root01a20b61/p6_status_simplify claims isolated diagnostic branch codex/diag-p6-market-correlation-01a20b61-never-merge in p6-market-mutant-01a20b61: disable only external health_wire market request_id comparison, run existing real AF_UNIX wrong-ID update control on x86, NEVER MERGE. Healthy exact baseline already passed CONTRACT1918; max1 PORTAL Docker job. Independent source review/full qualification/native/phase exits remain OPEN.
 
+- **P6-PORTAL CAUSAL MUTANT TERMINAL:** isolated NEVER-MERGE bc1b5ab012 drops only external market request_id comparison; real AF_UNIX wrong-ID update control fails DID NOT RAISE PortalCoreRefusedError (1failed,7.7s), exact same healthy node passed CONTRACT1918. MUTANT KILLED; archive67f11413, verified frozen+mutant checkout removal, branch+patch preserved, healthy portal guard unchanged. Source5 stays5932002731; original653PASS reused, changed real market controls PASS363 and final architecture PASS323 resolve all original61 failures without hiding REDs. Corrected consumer inventory restores genuine shared observer and architecture57 includes exact capsule assignment hash. Delivery artifacts canonical p6-portal-simplify-20261124/current-delivery-status.json. Root receives carrier for independent integrated source review; no C0, full qualifying/native/merge/release/deploy/all11 exit credit. PORTAL Docker slot FREE and source custody RELEASED to Root.
+
 ## Open work board
 
 | Task | Owner | Current status and next step |

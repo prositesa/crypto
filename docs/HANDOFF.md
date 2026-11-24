@@ -33,6 +33,8 @@
 
 - **P6-PORTAL CONTRACT1918 TERMINAL:**363passed/3architecture-mutant oracle failures,212.2s; genuine market runtime cases passed. Required source publication/await/primary-precedence assertions restored in the checker, production5932 bytes unchanged. Original RED archived and owned frozen removed via shared qualifier functions; terminal audit canonical p6-portal-simplify-20261124/DIAG-P6-PORTAL-CONTRACT-B-terminal.json. NEXT changed architecture-only x86 DIAG, then one real external-correlation disabling mutant; independent source review and full qualification/native/phase exits stay OPEN.
 
+- **P6-PORTAL GUARDS ef6 TERMINAL:**323passed architecture controls,170.1s on ef6af903c0; source5 remains5932002731, actual market runtime363PASS reused from1918. Exact byte archivee19097e3, frozen removed after verification. Root01a20b61/p6_status_simplify claims isolated diagnostic branch codex/diag-p6-market-correlation-01a20b61-never-merge in p6-market-mutant-01a20b61: disable only external health_wire market request_id comparison, run existing real AF_UNIX wrong-ID update control on x86, NEVER MERGE. Healthy exact baseline already passed CONTRACT1918; max1 PORTAL Docker job. Independent source review/full qualification/native/phase exits remain OPEN.
+
 ## Open work board
 
 | Task | Owner | Current status and next step |

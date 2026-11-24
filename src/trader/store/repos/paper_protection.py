@@ -9,7 +9,7 @@ from __future__ import annotations
 
 # ruff: noqa: SLF001 -- Same-package original PAPER replay, on its owned Writer.
 from bisect import bisect_right
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from decimal import Decimal
 from fractions import Fraction
 from hashlib import sha256
@@ -1209,6 +1209,7 @@ def publish_checkpoint(  # noqa: PLR0915 -- Terminal checkpoint and delivery/eff
         if payload["previous_cover_sha256"] != (None if previous is None else previous[0]):
             raise RepositoryConflictError("PAPER_PROTECTION_CHECKPOINT_CURRENT_PREDECESSOR_CHANGED")
         before = paper._fingerprint(writer)
+        trusted = paper._trust
     with writer.transaction():
         with writer.read_budget(budget):
             if (
@@ -1285,8 +1286,20 @@ def publish_checkpoint(  # noqa: PLR0915 -- Terminal checkpoint and delivery/eff
                 consumption_payload,
                 consumption_audit.sequence,
             )
+    still_trusted = paper._trust is trusted
     paper._trust = None
     with writer.read_budget(budget):
+        # CHECKPOINT-INCREMENTAL-AFTER-OWN-FULL-20261124: retain the verified
+        # prefix after this known FULL; unchanged sync still verifies new rows.
+        after = paper._fingerprint(writer)
+        if (
+            still_trusted
+            and trusted is not None
+            and trusted.writer() is writer
+            and trusted.fingerprint == before
+            and after[1] == before[1]
+        ):
+            paper._trust = replace(trusted, fingerprint=after)
         paper._sync(writer, paper._financial_scopes)
     # Actual caller joins the original return and a subsequent physical barrier.
     digest = payload["cover_sha256"]

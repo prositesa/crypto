@@ -1,0 +1,150 @@
+{
+  "format": "p6.exit-registration.cache-proposal.v1",
+  "status": "CACHE_ONLY_READY_NOT_ADOPTED_NO_PHASE_ACCEPTANCE",
+  "source_base": "8fc49877567ebf9f05362be66a931586be0b91ba",
+  "documentation_context": "bb6b60e0982fad1a8a69ff7258b852414ce831ea",
+  "scope": "ONLY PHASE_6_EXIT_NAMES constant+mapping6, append direct tests, new proposed mapping doc. Protected P5 keys source lease NOT assumed.",
+  "files": [
+    {
+      "path": "src/trader/config/keys.py",
+      "new_file": false,
+      "before_blob": "43f41a02ed5f7778a1e68052c027b9ec1bbd07d7",
+      "after_blob": "c214404d5104758682c23ca17259cb663002c85e",
+      "before_sha256": "b59f8338d121e212d474de840848b42b57f1e134379a4e11d900b1841485a77c",
+      "after_sha256": "8677f2065e8fc52cba3b73cfc8a5f31d78f7e4e435c5fc0d54fc715d861b2595"
+    },
+    {
+      "path": "tests/unit/config/test_posture_and_phase_gate.py",
+      "new_file": false,
+      "before_blob": "82452324e990201593878ec5b8270e617c4024dd",
+      "after_blob": "92c789c3023fa31ea29bf1c5014b3e85cf8bd676",
+      "before_sha256": "ad9e735063894e62fa7a2967b2b26457991538003bafc266193ad964c28ab5c1",
+      "after_sha256": "bcb2f4fdc0d807bdade6da7fdc95e74bf7c707ad3502c9895c96ca9f293c95a6"
+    },
+    {
+      "path": "docs/evidence/phase-6/exit-checks-proposed.md",
+      "new_file": true,
+      "before_blob": null,
+      "after_blob": "4af24d331d62595a94d04349c16311b77927b1fa",
+      "before_sha256": null,
+      "after_sha256": "051968e679eb778668b91d4d1ae574d3262481b2fd729e8f6f017eb9eb954a74"
+    }
+  ],
+  "patch": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-exit-registration-01a20b61\\v1\\phase6-registration.full-index.patch",
+  "patch_sha256": "9e3fa94d28943ff956c9171f96f069f953c918ed977cd5d9a78d9fc1f8656566",
+  "expected_names_literal_sha256": "b6ce45f6fed63a4e30b99f5d7875aaa912c7057307b227167ddf47bedd1af47b",
+  "outside_hunk_proof_sha256": "be6124295d3c077d0fd7eaabbd0414f1cea578cd8ed4bbd60f8baefe1a5f0bea",
+  "mapping": [
+    [
+      "P6-01",
+      "phase5_default_path_pass"
+    ],
+    [
+      "P6-02",
+      "shared_203_206_prerequisites_pass"
+    ],
+    [
+      "P6-03",
+      "schema_startup_binding_pass"
+    ],
+    [
+      "P6-04",
+      "early_portal_security_reads_pass"
+    ],
+    [
+      "P6-05",
+      "trade_market_streams_pass"
+    ],
+    [
+      "P6-06",
+      "provider_mechanisms_pass"
+    ],
+    [
+      "P6-07",
+      "version_cohort_schema_release_pass"
+    ],
+    [
+      "P6-08",
+      "lockdown_violations"
+    ],
+    [
+      "P6-09",
+      "selected_projects_reconciled"
+    ],
+    [
+      "P6-10",
+      "final_train_integrated_acceptance_pass"
+    ],
+    [
+      "P6-11",
+      "deployment_run_sync_pass"
+    ]
+  ],
+  "specific_names": 11,
+  "existing_common_names": [
+    "regression_green",
+    "docs_updated",
+    "user_approval"
+  ],
+  "total_result_names": 14,
+  "special_name_semantics": "lockdown_violations names entire existing P6-08 role/image/install/release evidence AND actual zero violations; result BooleanTrue only, raw0/componentpass fails. Old AR391 probe/soak gates void; SIGNIN timing deferred7/8, no new approval/account/duration gate.",
+  "source_minimum": "Exactly2 additive insertions (18-line constant/comment,1-line mapping); removing them restores full keys bytes.332other annotated declarations byteheld. Every old test/helper/decorator unchanged; tests append7 functions/41 declared cases, UNRUN.",
+  "static": {
+    "AST": "PASS",
+    "Ruff_candidate2": "GREEN",
+    "Ruff_format_candidate2": "GREEN",
+    "strictMypy_shadow2": "GREEN",
+    "read_only_patch_check": 0,
+    "source_context_files_unchanged": {
+      "src/trader/config/keys.py": "b59f8338d121e212d474de840848b42b57f1e134379a4e11d900b1841485a77c",
+      "tests/unit/config/test_posture_and_phase_gate.py": "ad9e735063894e62fa7a2967b2b26457991538003bafc266193ad964c28ab5c1"
+    }
+  },
+  "held": {
+    "older_phase_tuples": "all1/4/5 byteheld",
+    "common3": "byteheld",
+    "LIVE19_and_required_result": "byteheld",
+    "financial_keys_defaults": "entire outside-additions bytes held",
+    "phase_evaluator_and_Store": {
+      "src/trader/config/phase_gate.py": "4f8de2841b728cf77d2e35e0cbe48ba933d883d7c901d19deb1bfcb931d38b04",
+      "src/trader/store/migrations/0001_core.sql": "f5279abc3a7bbc8c532e689b1acb50e14efc481bcf1ab2bb6f55c9824f58340d",
+      "src/trader/store/repos/models.py": "d620daaec1bcb5c0ebee69a0f9057d999df737f859dfb1e05242d4bfc151e3d3"
+    }
+  },
+  "authority": [
+    {
+      "path": "docs/evidence/phase-6/report.md",
+      "rows": "P6-01..11 in order; account timing paragraph119"
+    },
+    {
+      "path": "docs/ARCHITECTURE.md",
+      "anchors": "AR-P-06 and AR-P-07/08 alignment paragraph391 explicitly voiding old probe/soak keys"
+    },
+    {
+      "path": "docs/spec/RULES-PRECEDENCE.md",
+      "anchors": "soak/provider-probe rules void; actual safety/LIVE19 method retained"
+    },
+    {
+      "path": "docs/spec/readme-answers.md",
+      "anchors": "no waiting-days answer193; SIGNIN-AT-P7-P8-ACCEPTANCE2032; EXIT-NAMES-P7-P8 only7/8 at2038"
+    }
+  ],
+  "adoption_instruction": "DO NOT copy whole old keys.py. After bounded P5 release and source claim/sync, compare fresh actual operands and apply only narrow patch; preserve concurrent financial changes. Candidate full files are CACHE static shadows only. Update current HF/ledger in actual adoption commit.",
+  "pending": [
+    "bounded P5 path release",
+    "fresh-current two-addition adoption",
+    "same integrated independent exact-source review",
+    "official tool-selected affected Linux qualification",
+    "all actual exit evidence/approval/Store acceptance remains unclaimed"
+  ],
+  "operations": {
+    "code_tracked_writes": 0,
+    "source_branches_created": 0,
+    "product_imports": 0,
+    "runtime_tests": 0,
+    "Linux_native_Docker_jobs": 0,
+    "Store_result_or_approval_rows_written": 0,
+    "provider_signins": 0
+  },
+  "phase_acceptance": false
+}

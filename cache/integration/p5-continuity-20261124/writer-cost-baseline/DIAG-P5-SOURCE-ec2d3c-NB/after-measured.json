@@ -1,0 +1,157 @@
+{
+  "label": "DIAG-P5-SOURCE-ec2d3c-NB",
+  "head": "ec2d3cea04b76ebaba0b2b26d5803f04dc272741",
+  "receipt_exit": 1,
+  "qualification": false,
+  "hierarchical_inclusive_nonadditive": true,
+  "observer_overhead": "NOT_ISOLATED",
+  "jobs": [
+    {
+      "kind": "initial_settings",
+      "phase": "TX1",
+      "work_kind": "SYSTEM",
+      "calls": {
+        "collect": {
+          "deadline_ns": 287108131984349,
+          "remaining_s": 5.920097852
+        },
+        "start": {
+          "deadline_ns": 287108131984349,
+          "remaining_s": 5.928078349
+        },
+        "worker": {
+          "deadline_ns": 287108131984349,
+          "remaining_s": 5.924330779
+        }
+      },
+      "spans": {
+        "journal_capture_source": {
+          "wall_ms": 270.520382,
+          "cpu_ms": 250.755001,
+          "completed": 1
+        },
+        "journal_publish_pending": {
+          "wall_ms": 618.083281,
+          "cpu_ms": 465.075014,
+          "completed": 1
+        },
+        "prepare_native_paper_system": {
+          "wall_ms": 33.392467,
+          "cpu_ms": 33.200999,
+          "completed": 1
+        },
+        "repository_consume": {
+          "wall_ms": 1344.017232,
+          "cpu_ms": 1066.619005,
+          "completed": 2
+        },
+        "repository_sync": {
+          "wall_ms": 1357.873308,
+          "cpu_ms": 1080.031753,
+          "completed": 2
+        },
+        "repository_sync.read_events": {
+          "wall_ms": 8.176989,
+          "cpu_ms": 8.179812,
+          "completed": 3
+        },
+        "retained_worker": {
+          "wall_ms": 2859.41652,
+          "cpu_ms": 171.918788,
+          "completed": 1
+        },
+        "writer_admission_queue_prelude": {
+          "wall_ms": 26.890919,
+          "cpu_ms": null,
+          "completed": 5
+        },
+        "writer_call": {
+          "wall_ms": 2650.043289,
+          "cpu_ms": 0.568534,
+          "completed": 5
+        },
+        "writer_operation": {
+          "wall_ms": 2621.662822,
+          "cpu_ms": 2151.487582,
+          "completed": 5
+        }
+      }
+    },
+    {
+      "kind": "initial_settings",
+      "phase": "TX2",
+      "work_kind": "SYSTEM",
+      "calls": {
+        "collect": {
+          "deadline_ns": 287108131984349,
+          "remaining_s": 2.979182531
+        },
+        "start": {
+          "deadline_ns": 287108131984349,
+          "remaining_s": 2.987800382
+        },
+        "worker": {
+          "deadline_ns": 287108131984349,
+          "remaining_s": 2.984791633
+        }
+      },
+      "spans": {
+        "journal_capture_source": {
+          "wall_ms": 375.305917,
+          "cpu_ms": 250.804656,
+          "completed": 1
+        },
+        "journal_publish_pending": {
+          "wall_ms": 542.503166,
+          "cpu_ms": 434.230614,
+          "completed": 1
+        },
+        "prepare_native_paper_system": {
+          "wall_ms": 36.517881,
+          "cpu_ms": 35.987054,
+          "completed": 1
+        },
+        "repository_consume": {
+          "wall_ms": 1098.694876,
+          "cpu_ms": 925.35555,
+          "completed": 2
+        },
+        "repository_sync": {
+          "wall_ms": 1109.345137,
+          "cpu_ms": 935.820789,
+          "completed": 2
+        },
+        "repository_sync.read_events": {
+          "wall_ms": 8.79357,
+          "cpu_ms": 7.41664,
+          "completed": 3
+        },
+        "retained_worker": {
+          "wall_ms": 2645.845815,
+          "cpu_ms": 167.462399,
+          "completed": 1
+        },
+        "writer_admission_queue_prelude": {
+          "wall_ms": 5.666355,
+          "cpu_ms": null,
+          "completed": 5
+        },
+        "writer_call": {
+          "wall_ms": 2458.381783,
+          "cpu_ms": 0.524974,
+          "completed": 5
+        },
+        "writer_operation": {
+          "wall_ms": 2451.203693,
+          "cpu_ms": 1998.525159,
+          "completed": 5
+        }
+      }
+    }
+  ],
+  "errors": [],
+  "event_kinds": [
+    "initial_settings"
+  ],
+  "overflow": 0
+}

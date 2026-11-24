@@ -1,0 +1,83 @@
+{
+  "static_only": true,
+  "source_changes": [
+    {
+      "path": "scripts/linux_gate.py",
+      "changed_top_level_ast": [
+        "_BRAIN_COMPOSED_REQUIRED_SOURCE",
+        "_BRAIN_COMPOSED_CASE_COUNT",
+        "brain_composed_native_findings"
+      ],
+      "added_top_level_ast": [
+        "_BRAIN_COMPOSED_EXPECTATIONS",
+        "_BRAIN_COMPOSED_SCENARIOS",
+        "_BRAIN_COMPOSED_CAPTURED_RESET_NS",
+        "_BRAIN_COMPOSED_MAX_EXIT",
+        "_BRAIN_COMPOSED_MAX_SIGNAL",
+        "_BRAIN_COMPOSED_MAX_WAIT_STATUS",
+        "_BRAIN_COMPOSED_ANSWER_SHA256",
+        "_brain_composed_readings_refused",
+        "_brain_composed_runner_refused",
+        "_brain_composed_image_exit_refused"
+      ],
+      "all_other_top_level_AST_held": true
+    },
+    {
+      "path": "scripts/linux_si9_root_control.py",
+      "changed_top_level_ast": [
+        "B6_FORMAT",
+        "B6_FIXTURE_SHA256",
+        "_b6_export",
+        "run_brain_composed_fixture"
+      ],
+      "added_top_level_ast": [
+        "B6_SCENARIOS"
+      ],
+      "all_other_top_level_AST_held": true
+    },
+    {
+      "path": "tests/unit/deploy/test_brain_spawn_helper.py",
+      "changed_top_level_ast": [
+        "If:if TYPE_CHECKING:",
+        "ImportFrom:from tests.unit.brain.cli_fixtures import load",
+        "ImportFrom:from tests.unit.brain.fakecli import fixture_path, read_observation, write_fake",
+        "ImportFrom:from trader_domain.brain_wire import BrainCallRequest, BrainCallResult, BrainReason, CallOutcome",
+        "CorpusCase",
+        "prepare_case",
+        "runner_worker",
+        "helper_connection",
+        "_b6_worker",
+        "_b6_start_worker",
+        "native_composed_case"
+      ],
+      "added_top_level_ast": [
+        "ImportFrom:from tests.unit.brain.fakecli import read_observation, write_fake",
+        "ImportFrom:from tests.unit.deploy.brain_call_scenarios import REGULAR_CALL_SCENARIOS, assert_regular_result, regular_fixture, regular_result_summary",
+        "_b6_close_owned"
+      ],
+      "all_other_top_level_AST_held": true
+    },
+    {
+      "path": "tests/unit/scaffold/test_linux_gate_brain_composed.py",
+      "changed_top_level_ast": [
+        "_grammar_data",
+        "test_receipt_grammar_accepts_only_the_two_bounded_original_cases"
+      ],
+      "added_top_level_ast": [
+        "SCENARIOS",
+        "EXPECTED",
+        "test_receipt_grammar_accepts_only_the_eighteen_ordinary_original_cases",
+        "test_version_correlation_refusal_keeps_its_actual_type_and_no_cli_fields",
+        "test_ordinary_reason_process_or_expired_reset_cannot_be_replaced",
+        "test_signal_exit_requires_the_actual_matching_image_wait_status",
+        "test_old_two_cell_receipt_does_not_claim_the_additional_sixteen_calls",
+        "test_image_exit_external_types_and_terminal_contract_refuse",
+        "test_clock_reads_must_bracket_the_real_result_and_advance_between_cells",
+        "test_reset_crossed_during_the_classification_bracket_is_not_guessed"
+      ],
+      "all_other_top_level_AST_held": true
+    }
+  ],
+  "outside_allowed_top_level_changes": [],
+  "original_root_fixture_and_native_CLI_entries_AST_held": true
+}

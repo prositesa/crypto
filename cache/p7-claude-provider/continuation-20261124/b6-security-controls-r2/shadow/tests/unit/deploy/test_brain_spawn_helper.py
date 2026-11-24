@@ -3011,11 +3011,11 @@ def _b6_start_worker(
     role: str, case: CorpusCase, listener: socket.socket, finish: int, *, release: bool = True
 ) -> tuple[int, int, int, int, dict[str, object], int]:
     custody = sys.modules["_governed_installed_role_control"]
-    reader, writer = os.pipe2(os.O_CLOEXEC)
-    go_read, go_write = os.pipe2(os.O_CLOEXEC)
-    pidfd = -1
+    reader = writer = go_read = go_write = pidfd = -1
     parent = os.getpid()
     try:
+        reader, writer = os.pipe2(os.O_CLOEXEC)
+        go_read, go_write = os.pipe2(os.O_CLOEXEC)
         pid = os.fork()
         if pid == 0:
             status = 1
@@ -3046,7 +3046,13 @@ def _b6_start_worker(
         reader = pidfd = go_write = -1
         return result
     finally:
-        custody._role_close((reader, writer, go_read, go_write, pidfd))
+        primary = sys.exception()
+        try:
+            custody._role_close((reader, writer, go_read, go_write, pidfd))
+        except BaseException:
+            if primary is None:
+                raise
+            primary.add_note("B6 worker control descriptor cleanup failed")
 
 
 def _native_composed_security_case(  # noqa: PLR0915 -- One original Root-owned process/probe/receipt lifetime.
@@ -3083,19 +3089,21 @@ def _native_composed_security_case(  # noqa: PLR0915 -- One original Root-owned 
     )
     log_root = fixture.root / "logs"
     log_root.mkdir(mode=0o700, exist_ok=True)
-    log_fds = {
-        role: os.open(
-            log_root / f"{scenario}-{role}.log",
-            os.O_RDWR | os.O_CREAT | os.O_EXCL | os.O_CLOEXEC,
-            0o600,
-        )
-        for role in ("root", "attestd", "runner", "proc-attacker")
-    }
-    finish_read, finish_write = os.pipe2(os.O_CLOEXEC)
+    log_fds: dict[str, int] = {}
+    finish_read = finish_write = -1
     children: list[tuple[int, int, int, int, dict[str, object], int]] = []
-    helper_listener = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
-    attest_listener = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+    helper_listener: socket.socket | None = None
+    attest_listener: socket.socket | None = None
     try:
+        finish_read, finish_write = os.pipe2(os.O_CLOEXEC)
+        helper_listener = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+        attest_listener = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+        for role in ("root", "attestd", "runner", "proc-attacker"):
+            log_fds[role] = os.open(
+                log_root / f"{scenario}-{role}.log",
+                os.O_RDWR | os.O_CREAT | os.O_EXCL | os.O_CLOEXEC,
+                0o600,
+            )
         helper_listener.bind(str(HELPER_SOCKET))
         os.chown(HELPER_SOCKET, 0, 1120)
         HELPER_SOCKET.chmod(0o660)
@@ -3214,16 +3222,29 @@ def _native_composed_security_case(  # noqa: PLR0915 -- One original Root-owned 
     finally:
         # The ORIGINAL Root owner retires every descendant before any prefix is removed.
         # Per-case cleanup only closes owned descriptors; uncertain children retain its fence.
-        helper_listener.close()
-        attest_listener.close()
-        custody._role_close(
-            (
-                finish_read,
-                finish_write,
-                *log_fds.values(),
-                *(fd for child in children for fd in child[1:4]),
+        primary = sys.exception()
+        failures: list[BaseException] = []
+        for listener in (helper_listener, attest_listener):
+            if listener is not None:
+                try:
+                    listener.close()
+                except BaseException as failure:  # noqa: BLE001 -- Close all owned resources while preserving the primary failure.
+                    failures.append(failure)
+        try:
+            custody._role_close(
+                (
+                    finish_read,
+                    finish_write,
+                    *log_fds.values(),
+                    *(fd for child in children for fd in child[1:4]),
+                )
             )
-        )
+        except BaseException as failure:  # noqa: BLE001 -- Close all owned resources while preserving the primary failure.
+            failures.append(failure)
+        if failures:
+            if primary is None:
+                raise BaseExceptionGroup("B6 owned descriptor cleanup failed", failures)
+            primary.add_note("B6 owned descriptor cleanup failed")
 
 
 def _b6_target_check(

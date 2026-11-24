@@ -1,0 +1,54 @@
+{
+  "label": "DIAG-P5-SOURCE-358ce6-ERROR",
+  "head": "358ce62e87f13cbdf4f9165b9c1783de0f3cdb1a",
+  "verdict": "RED",
+  "findings": [
+    "step pytest-B failed with exit 1",
+    "step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+    "failed: tests/unit/service/test_native_paper_system_journal.py::test_genuine_system_post_full_source_error_accounts_and_retires_original_work"
+  ],
+  "started_utc": "2026-11-24T20:57:12.748081+00:00",
+  "machine": "x86_64",
+  "python": "3.14.8",
+  "max_rss_kib": 276920,
+  "steps": {
+    "snapshot": {
+      "exit": 0,
+      "seconds": 93.1,
+      "tail": "{\"files\": 2699, \"directories\": 205, \"skipped\": 0}",
+      "files": 2699,
+      "directories": 205,
+      "skipped": 0
+    },
+    "install": {
+      "exit": 0,
+      "seconds": 2.1,
+      "tail": ""
+    },
+    "pytest-B": {
+      "exit": 1,
+      "seconds": 18.0,
+      "tail": "",
+      "report": {
+        "exit_status": 1,
+        "outcomes": {
+          "failed": 1
+        },
+        "deselected": 0,
+        "failures": [
+          {
+            "id": "tests/unit/service/test_native_paper_system_journal.py::test_genuine_system_post_full_source_error_accounts_and_retires_original_work",
+            "kind": "failed",
+            "fingerprint": "bc208e74efb4cadad7d19cf56389a9e83298ff626d7cd3636c4ed7319e18f3f8",
+            "lines": [
+              "E   RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED",
+              "E   SYSTEM-SOURCE-ERROR-CONTROL {'body_complete': True, 'body_error_type': None, 'injected_work': True, 'accounted': 1, 'retired': 1, 'runtime_failure_is_injected': True, 'close_error_is_injected': True}"
+            ]
+          }
+        ],
+        "skips": {},
+        "skip_ids": {}
+      }
+    }
+  }
+}

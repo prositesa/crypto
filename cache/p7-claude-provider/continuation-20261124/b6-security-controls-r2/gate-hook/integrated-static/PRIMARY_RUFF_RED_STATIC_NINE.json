@@ -1,0 +1,411 @@
+{
+  "format": "p7.b6.security-r2.integrated-nine-static.v1",
+  "source_frozen_parent_manifest_sha256": "d833af9424d2fcff733771436a54714d7bbe8019546030241daa7491006793e6",
+  "development_static_only": true,
+  "product_imports_or_tests_executed": false,
+  "tracked_or_peer_source_writes": false,
+  "frozen_packet_modified": false,
+  "source_before_after_held": true,
+  "source": {
+    "scripts/linux_si9_root_control.py": {
+      "sha256": "ba5d211bed583bb19e94828e3582cc317a0eac01ddcb867095a98639c8cb8029",
+      "bytes": 223151,
+      "ast": "PARSED"
+    },
+    "tests/unit/deploy/test_brain_spawn_helper.py": {
+      "sha256": "0789e24b75477aeaab97c84d121e004e0bf37133b2d719745d2e017f1726c172",
+      "bytes": 131986,
+      "ast": "PARSED"
+    },
+    "tests/unit/deploy/brain_security_controls.py": {
+      "sha256": "a344ff7c4119a58a398ac715f226648eecbac466af8a92bf4bab91addd050479",
+      "bytes": 8047,
+      "ast": "PARSED"
+    },
+    "tests/unit/deploy/test_brain_security_controls.py": {
+      "sha256": "21b51d63e7e82fe5565b37e55b8357193fff2efdaa7348bf541aab0bf5aa7862",
+      "bytes": 2387,
+      "ast": "PARSED"
+    },
+    "tests/unit/brain/fakecli/__init__.py": {
+      "sha256": "258c6aa5f6fa31060aaa2d9bf0b17cd6e7900d6f0fab0d8ab30c448848cd29a3",
+      "bytes": 10346,
+      "ast": "PARSED"
+    },
+    "tests/unit/brain/fakecli/fake_cli.py": {
+      "sha256": "98950eb0e143506b9b5b190132c4ef50064cd108854b0ff1c025c2a67bee62d7",
+      "bytes": 16919,
+      "ast": "PARSED"
+    },
+    "tests/unit/brain/test_fakecli.py": {
+      "sha256": "230b3ac0c99c11d256a5889e20bc1ebdeddf542f87338eedbea5769bcefe73e7",
+      "bytes": 25967,
+      "ast": "PARSED"
+    },
+    "scripts/linux_gate.py": {
+      "sha256": "38ae81c145a9d0d7026670d31ff3c381546e6efad75f8d60bb6fccc3657ae35e",
+      "bytes": 471769,
+      "ast": "PARSED"
+    },
+    "tests/unit/scaffold/test_linux_gate_brain_composed.py": {
+      "sha256": "3fef0283f56df823e1e9b39752bdb21eebff8ee36a0baf42b67dcdcf5ed90f57",
+      "bytes": 19492,
+      "ast": "PARSED"
+    }
+  },
+  "interoperability": {
+    "native_fixture_pin_matches": true,
+    "driver_read_keys_equal_Gate_read_keys": true,
+    "surface_summary_keys_equal_Gate_poison_keys": true,
+    "native_target_check_keys_equal_Gate_target_keys": true,
+    "proc_open_only_no_content_read_call": true,
+    "driver_surface_set_matches_four_original_readers": true,
+    "original_SystemClock_injected_only_in_public_launcher_branch": true,
+    "partial_constructor_ownership_guards": [
+      {
+        "function": "_native_composed_security_case",
+        "raw_pipe_socket_acquisitions_before_owned_try": 0
+      },
+      {
+        "function": "_b6_start_worker",
+        "raw_pipe_socket_acquisitions_before_owned_try": 0
+      }
+    ],
+    "root_debug_restore_close_callbacks_registered_per_dup": true,
+    "manual_source_relations_checked": [
+      "guard precedes the ready packet; runner pauses after original client/BrainRunner construction",
+      "Root target-check pair brackets attacker opens while the original runner pidfd remains held",
+      "driver raw stdin SHA is the same actual one-read SHA exported by the original observation",
+      "four Root-owned log descriptors are read after the three worker writers are reaped",
+      "aggregate metadata serialization uses identical canonical JSON settings",
+      "actual reader UID/PID and known source PID agree with the Gate's per-surface relations"
+    ],
+    "source_findings": [],
+    "resolved_static_findings": [
+      {
+        "id": "R2-FD-CONSTRUCTOR-OWNERSHIP",
+        "function": "_native_composed_security_case",
+        "resolution": "sentinel-owned pipe/socket declarations; all acquisition inside the existing try; finally closes only acquired resources"
+      },
+      {
+        "id": "R2-START-PIPE-CONSTRUCTOR-OWNERSHIP",
+        "function": "_b6_start_worker",
+        "resolution": "both pipe pairs acquired inside the existing try; all four FDs use unowned sentinels until assigned"
+      },
+      {
+        "id": "R2-ROOT-DEBUG-DUP-OWNERSHIP",
+        "function": "root_debug",
+        "resolution": "ExitStack registers close and restore callbacks after each successful dup; logger cleanup remains in finally"
+      }
+    ],
+    "independent_source_review_granted": false
+  },
+  "checks": [
+    {
+      "tool": "ruff-check",
+      "path": "scripts/linux_si9_root_control.py",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--stdin-filename",
+        "scripts/linux_si9_root_control.py",
+        "--output-format",
+        "json",
+        "-"
+      ],
+      "returncode": 0,
+      "stdout": "[]",
+      "stderr": ""
+    },
+    {
+      "tool": "ruff-format",
+      "path": "scripts/linux_si9_root_control.py",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--stdin-filename",
+        "scripts/linux_si9_root_control.py",
+        "--check",
+        "-"
+      ],
+      "returncode": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "tool": "ruff-check",
+      "path": "tests/unit/deploy/test_brain_spawn_helper.py",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--stdin-filename",
+        "tests/unit/deploy/test_brain_spawn_helper.py",
+        "--output-format",
+        "json",
+        "-"
+      ],
+      "returncode": 1,
+      "stdout": "[\n  {\n    \"cell\": null,\n    \"code\": \"BLE001\",\n    \"end_location\": {\n      \"column\": 37,\n      \"row\": 3231\n    },\n    \"filename\": \"C:\\\\Users\\\\NSDAA\\\\CRYPTO\\\\.cache\\\\p7-claude-provider\\\\continuation-20261124\\\\b6-security-controls-r2\\\\shadow\\\\tests\\\\unit\\\\deploy\\\\test_brain_spawn_helper.py\",\n    \"fix\": null,\n    \"location\": {\n      \"column\": 24,\n      \"row\": 3231\n    },\n    \"message\": \"Do not catch blind exception: `BaseException`\",\n    \"name\": \"blind-except\",\n    \"noqa_row\": 3231,\n    \"severity\": \"error\",\n    \"url\": \"https://docs.astral.sh/ruff/rules/blind-except\"\n  },\n  {\n    \"cell\": null,\n    \"code\": \"BLE001\",\n    \"end_location\": {\n      \"column\": 29,\n      \"row\": 3242\n    },\n    \"filename\": \"C:\\\\Users\\\\NSDAA\\\\CRYPTO\\\\.cache\\\\p7-claude-provider\\\\continuation-20261124\\\\b6-security-controls-r2\\\\shadow\\\\tests\\\\unit\\\\deploy\\\\test_brain_spawn_helper.py\",\n    \"fix\": null,\n    \"location\": {\n      \"column\": 16,\n      \"row\": 3242\n    },\n    \"message\": \"Do not catch blind exception: `BaseException`\",\n    \"name\": \"blind-except\",\n    \"noqa_row\": 3242,\n    \"severity\": \"error\",\n    \"url\": \"https://docs.astral.sh/ruff/rules/blind-except\"\n  }\n]",
+      "stderr": ""
+    },
+    {
+      "tool": "ruff-format",
+      "path": "tests/unit/deploy/test_brain_spawn_helper.py",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--stdin-filename",
+        "tests/unit/deploy/test_brain_spawn_helper.py",
+        "--check",
+        "-"
+      ],
+      "returncode": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "tool": "ruff-check",
+      "path": "tests/unit/deploy/brain_security_controls.py",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--stdin-filename",
+        "tests/unit/deploy/brain_security_controls.py",
+        "--output-format",
+        "json",
+        "-"
+      ],
+      "returncode": 0,
+      "stdout": "[]",
+      "stderr": ""
+    },
+    {
+      "tool": "ruff-format",
+      "path": "tests/unit/deploy/brain_security_controls.py",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--stdin-filename",
+        "tests/unit/deploy/brain_security_controls.py",
+        "--check",
+        "-"
+      ],
+      "returncode": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "tool": "ruff-check",
+      "path": "tests/unit/deploy/test_brain_security_controls.py",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--stdin-filename",
+        "tests/unit/deploy/test_brain_security_controls.py",
+        "--output-format",
+        "json",
+        "-"
+      ],
+      "returncode": 0,
+      "stdout": "[]",
+      "stderr": ""
+    },
+    {
+      "tool": "ruff-format",
+      "path": "tests/unit/deploy/test_brain_security_controls.py",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--stdin-filename",
+        "tests/unit/deploy/test_brain_security_controls.py",
+        "--check",
+        "-"
+      ],
+      "returncode": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "tool": "ruff-check",
+      "path": "tests/unit/brain/fakecli/__init__.py",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--stdin-filename",
+        "tests/unit/brain/fakecli/__init__.py",
+        "--output-format",
+        "json",
+        "-"
+      ],
+      "returncode": 0,
+      "stdout": "[]",
+      "stderr": ""
+    },
+    {
+      "tool": "ruff-format",
+      "path": "tests/unit/brain/fakecli/__init__.py",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--stdin-filename",
+        "tests/unit/brain/fakecli/__init__.py",
+        "--check",
+        "-"
+      ],
+      "returncode": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "tool": "ruff-check",
+      "path": "tests/unit/brain/fakecli/fake_cli.py",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--stdin-filename",
+        "tests/unit/brain/fakecli/fake_cli.py",
+        "--output-format",
+        "json",
+        "-"
+      ],
+      "returncode": 0,
+      "stdout": "[]",
+      "stderr": ""
+    },
+    {
+      "tool": "ruff-format",
+      "path": "tests/unit/brain/fakecli/fake_cli.py",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--stdin-filename",
+        "tests/unit/brain/fakecli/fake_cli.py",
+        "--check",
+        "-"
+      ],
+      "returncode": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "tool": "ruff-check",
+      "path": "tests/unit/brain/test_fakecli.py",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--stdin-filename",
+        "tests/unit/brain/test_fakecli.py",
+        "--output-format",
+        "json",
+        "-"
+      ],
+      "returncode": 0,
+      "stdout": "[]",
+      "stderr": ""
+    },
+    {
+      "tool": "ruff-format",
+      "path": "tests/unit/brain/test_fakecli.py",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--stdin-filename",
+        "tests/unit/brain/test_fakecli.py",
+        "--check",
+        "-"
+      ],
+      "returncode": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "tool": "ruff-check",
+      "path": "scripts/linux_gate.py",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--stdin-filename",
+        "scripts/linux_gate.py",
+        "--output-format",
+        "json",
+        "-"
+      ],
+      "returncode": 0,
+      "stdout": "[]",
+      "stderr": ""
+    },
+    {
+      "tool": "ruff-format",
+      "path": "scripts/linux_gate.py",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--stdin-filename",
+        "scripts/linux_gate.py",
+        "--check",
+        "-"
+      ],
+      "returncode": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "tool": "ruff-check",
+      "path": "tests/unit/scaffold/test_linux_gate_brain_composed.py",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--stdin-filename",
+        "tests/unit/scaffold/test_linux_gate_brain_composed.py",
+        "--output-format",
+        "json",
+        "-"
+      ],
+      "returncode": 0,
+      "stdout": "[]",
+      "stderr": ""
+    },
+    {
+      "tool": "ruff-format",
+      "path": "tests/unit/scaffold/test_linux_gate_brain_composed.py",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--stdin-filename",
+        "tests/unit/scaffold/test_linux_gate_brain_composed.py",
+        "--check",
+        "-"
+      ],
+      "returncode": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "tool": "strict-mypy",
+      "source_files": 9,
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\mypy.exe",
+        "--config-file",
+        "pyproject.toml",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\b6-security-controls-r2\\gate-hook\\integrated-static\\mypy-cache",
+        "scripts/linux_si9_root_control.py",
+        "tests/unit/deploy/test_brain_spawn_helper.py",
+        "tests/unit/deploy/brain_security_controls.py",
+        "tests/unit/deploy/test_brain_security_controls.py",
+        "tests/unit/brain/fakecli/__init__.py",
+        "tests/unit/brain/fakecli/fake_cli.py",
+        "tests/unit/brain/test_fakecli.py",
+        "scripts/linux_gate.py",
+        "tests/unit/scaffold/test_linux_gate_brain_composed.py"
+      ],
+      "returncode": 0,
+      "stdout": "Success: no issues found in 9 source files\r\n",
+      "stderr": ""
+    }
+  ],
+  "verdict": "RED",
+  "qualification": null,
+  "runtime": "UNRUN",
+  "phase_accepted": false
+}

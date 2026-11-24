@@ -1,0 +1,71 @@
+{
+  "retained": true,
+  "filesystem_deletes": false,
+  "first_apply_proof": [
+    {
+      "path": "scripts/linux_gate.py",
+      "byte_match": false,
+      "LF_normalized_match": true,
+      "actual_sha256": "acc7132153b19c5ceff005c8c6a38a07597c2e3028ed82a43742e208fc7a3893",
+      "actual_crlf": 10940
+    },
+    {
+      "path": "scripts/linux_si9_root_control.py",
+      "byte_match": false,
+      "LF_normalized_match": true,
+      "actual_sha256": "d56d13d7a34206260ab67aa00cd1aa697952c1e49122d8b768c7267a94783368",
+      "actual_crlf": 5381
+    },
+    {
+      "path": "tests/unit/deploy/test_brain_spawn_helper.py",
+      "byte_match": false,
+      "LF_normalized_match": true,
+      "actual_sha256": "e2f34ac92d0b2b13a999cfd01108d362b5fbdbc1c8ac401c94713e65f8b0b67d",
+      "actual_crlf": 3302
+    },
+    {
+      "path": "tests/unit/brain/fakecli/__init__.py",
+      "byte_match": false,
+      "LF_normalized_match": true,
+      "actual_sha256": "8064379c8a7d848967261ed27dade93e0ddc223db89b807a6179c2f42ddcf128",
+      "actual_crlf": 228
+    },
+    {
+      "path": "tests/unit/brain/fakecli/fake_cli.py",
+      "byte_match": false,
+      "LF_normalized_match": true,
+      "actual_sha256": "d3acf2541a851989ea194a318fd69bef5a21bbdb547e15bbd2170d6caf75e630",
+      "actual_crlf": 421
+    },
+    {
+      "path": "tests/unit/brain/test_fakecli.py",
+      "byte_match": false,
+      "LF_normalized_match": true,
+      "actual_sha256": "82479237c98b683ecc8c6e849690588f3b298d29381fbbd4431fcc1ff7427d4c",
+      "actual_crlf": 685
+    },
+    {
+      "path": "tests/unit/deploy/brain_security_controls.py",
+      "byte_match": false,
+      "LF_normalized_match": true,
+      "actual_sha256": "f217e7d2bf63fc98331f328c02048b4bb930c96255ca609687b4ad93dba9e06c",
+      "actual_crlf": 248
+    },
+    {
+      "path": "tests/unit/deploy/test_brain_security_controls.py",
+      "byte_match": false,
+      "LF_normalized_match": true,
+      "actual_sha256": "d07e9aeb442c33ec2e1d0842fa0de77c6eb106b5859327e336cb6e4d09048763",
+      "actual_crlf": 65
+    },
+    {
+      "path": "tests/unit/scaffold/test_linux_gate_brain_composed.py",
+      "byte_match": false,
+      "LF_normalized_match": true,
+      "actual_sha256": "88eeec36538ef44d0ecb9c9469a914771df29c8a844556a238b54f1ea35ad613",
+      "actual_crlf": 492
+    }
+  ],
+  "core_autocrlf": "true",
+  "finding": "Git inherited core.autocrlf conversion; byte verification correctly refused. A new owned LF-configured proof directory is required; this directory remains untouched."
+}

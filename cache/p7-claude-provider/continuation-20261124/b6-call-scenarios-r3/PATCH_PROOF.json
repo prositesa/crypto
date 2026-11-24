@@ -1,0 +1,39 @@
+{
+  "format": "p7.b6.regular-calls.apply-proof.v1",
+  "base_manifest": "d833af9424d2fcff733771436a54714d7bbe8019546030241daa7491006793e6",
+  "before_tree": "f2aa450cbc1d3047e16ed37457d4e42b30c577ae",
+  "patch_sha256": "04c0b02e337acdd2c56d666089433e6195c96fb2862716c768f55e289640d61c",
+  "full_index": true,
+  "apply_check": "GREEN",
+  "apply": "GREEN",
+  "reverse_check_only_no_deletion": "GREEN",
+  "after_byte_matches": [
+    {
+      "path": "scripts/linux_gate.py",
+      "sha256": "b1d71d358dba960e01166bd3bb260297d26e9bfc6bb01bc46e551f0f6b6e1687",
+      "byte_match": true
+    },
+    {
+      "path": "scripts/linux_si9_root_control.py",
+      "sha256": "55cd08d080ca09f6a029f2b06c8f0ea56c617fd096dda984ec8ce5aed583a586",
+      "byte_match": true
+    },
+    {
+      "path": "tests/unit/deploy/brain_call_scenarios.py",
+      "sha256": "7ecd103b4b0a6c1f7009afb5eb7c0efac8b823dc4d9e049f14b5fd113172db3f",
+      "byte_match": true
+    },
+    {
+      "path": "tests/unit/deploy/test_brain_spawn_helper.py",
+      "sha256": "b86d0e729b7e870dad6987279a67f4011075ac11a643447d9f1dd7fcff457d1b",
+      "byte_match": true
+    },
+    {
+      "path": "tests/unit/scaffold/test_linux_gate_brain_composed.py",
+      "sha256": "ffdaf5cc9074046a7f0288235d45a8b3ec5c9c875f83899539fe6581e8e911e6",
+      "byte_match": true
+    }
+  ],
+  "owned_apply_proof_and_build_retained": true,
+  "deletion_attempted": false
+}

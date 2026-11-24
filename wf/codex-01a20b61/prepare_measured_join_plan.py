@@ -7,7 +7,7 @@ from pathlib import Path
 C = Path("C:/Users/NSDAA/CRYPTO")
 I = C / ".cache/integration"
 parser = argparse.ArgumentParser()
-parser.add_argument("kind", choices=("scaffold", "architecture", "service"))
+parser.add_argument("kind", choices=("scaffold", "architecture", "service", "cycle"))
 parser.add_argument("--prior", required=True)
 args = parser.parse_args()
 
@@ -37,7 +37,7 @@ elif args.kind == "architecture":
     pins["tests/architecture/test_tripwires.py"] = "d075c3fbb744c0dde1283d4ab5554e04ae0064b80eb458a6d96d194f6e582995"
     incoming = correction["head"]
     evidence = "SAME actualguard source a728 after2 real grant gaps fixed; all9RETURN. Actual1e DIAG123PASS/1cleanupfixtureFAIL archive45db; only testtarget correction5cbf keepsallrules/otherinputs and actualONEcleanupGREEN2s/archivec2c761. These exact records are combined by explicit dependency proof, not relabeled same-head124pass. P5 protected HYG/import contracts remain OPEN."
-else:
+elif args.kind == "service":
     review = read("p6-schema-failure-reconcile-01a20b61/final-source-delivery/independent-selfcheck-review-b32.json",
                   "a607ca8b234a19a7957f792179978db7654ce82428fc915c42ab1d1d38834f56")
     delivery = read("p6-schema-failure-reconcile-01a20b61/final-source-delivery/SOURCE-DELIVERY.json",
@@ -49,6 +49,17 @@ else:
     pins[correction["path"]] = correction["source_sha256"]
     incoming = correction["head"]
     evidence = "SAME selfcheck-only actualsource a607/2e9 holds OS/bootstrap/key/content guards; test-onlyd48 realnamespace correction keepsproduct/app/schema/pendingbytes. All5finitechangedpathsRETURN; real runtime and whole gates remain pending separately. Original product deadlines unchanged; only declared functional test observers changed."
+else:
+    review = read("p6-risk-config-cycle-context-01a20b61/tracked-adoption-v1/independent-context-review-a800.json",
+                  "bfe6288a0dab0a04765008a733ece59d6970a16813307da3472ac370224508fd")
+    delivery = read("p6-risk-config-cycle-context-01a20b61/tracked-adoption-v1/SOURCE-DELIVERY.json",
+                    "8d0b475b6b87cef37db580bafa4b517584f5de6d7030764f2b650b8a50dc6f40")
+    assert review["status"] == "ACTUAL_CYCLE10_CONTEXT_SOURCE_CLOSED0_RUNTIME_PENDING"
+    base = delivery["base_head"]
+    incoming = delivery["head"]
+    pins = {name: row["after_sha256"] for name, row in delivery["exact10_paths"].items()}
+    assert len(pins) == 10 and sum(pin is None for pin in pins.values()) == 1
+    evidence = "ActualP5released97a/726/current7e+C0607f contextuallyadopted a800; SAMEactualRootcontextbfe628C0, classR100107a2f4/siximports/actualselectedKey/get/waits and inherited_match_record raw/activationjoin exact. Actual9realpathstaticGREEN/sourceguard091/all10RETURN. RootactualLinux changedsubset running separately; P5own32contract/A23 receipts never relabeled Root. UnchangedHYG7/performance/PAPER/fullscope/native/default/whole remainowner-bound OPEN."
 plan = {"kind": args.kind, "prior": args.prior, "incoming": incoming, "base": base,
         "source_pins": pins, "same_source_review_closed": True,
         "review_scope": "EXACT_COMPONENT_PRODUCTION_DELTA_ONLY; no whole current cohort or runtime approval",

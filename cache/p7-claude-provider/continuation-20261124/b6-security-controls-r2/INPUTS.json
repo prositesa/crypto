@@ -1,0 +1,60 @@
+{
+  "base_manifest_sha256": "d833af9424d2fcff733771436a54714d7bbe8019546030241daa7491006793e6",
+  "base_git": "4c2399027f0b965601146b8a547e6bbeddbb40fd",
+  "inputs": [
+    {
+      "path": "src/trader_harness/supervisor/startup.py",
+      "sha256": "11125a321a5f00b724b0de34020e3c866543561775716fcd1418239e4aff78e3",
+      "bytes": 17933,
+      "source": "exact4c/frozen proposed shadow, unchanged R2"
+    },
+    {
+      "path": "src/trader_domain/clock.py",
+      "sha256": "4991e63c6277ee19d5a5f71933912b364fe5d3057e9bfcdad61e5fda6ea5d7a0",
+      "bytes": 47659,
+      "source": "exact4c/frozen proposed shadow, unchanged R2"
+    },
+    {
+      "path": "src/trader_domain/brain_specs.py",
+      "sha256": "49d63c91ef349d281b2d1457435e59b7347c5bd8d41768a6bda9342a09794c0a",
+      "bytes": 37715,
+      "source": "exact4c/frozen proposed shadow, unchanged R2"
+    },
+    {
+      "path": "tests/architecture/rules/clock.py",
+      "sha256": "cc0a016f39094340c3983c883ba0fb8fc66a7e437eb891f716fe515a95193f60",
+      "bytes": 4053,
+      "source": "exact4c/frozen proposed shadow, unchanged R2"
+    },
+    {
+      "path": "tests/architecture/test_tripwires.py",
+      "sha256": "6b0ac64c7870662a2c3846525883a8116f5d86d73fbe40d901c7e78ebb58731c",
+      "bytes": 293636,
+      "source": "exact4c/frozen proposed shadow, unchanged R2"
+    },
+    {
+      "path": "pyproject.toml",
+      "sha256": "02bddcca7694300816f8cf8e2c46b48908ad34c3ecdc8db3a4a392c4ac0c9314",
+      "bytes": 41425,
+      "source": "exact4c/frozen proposed shadow, unchanged R2"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\brain-design\\PLAN.md",
+      "sha256": "dcfd3c038058f23f5ad687dca8c1b091573228374ee7f303dddcdbfb073a43a5",
+      "bytes": 193601,
+      "relevant_anchors": [
+        "B6",
+        "T-S1",
+        "T-S7",
+        "AMENDMENT6"
+      ],
+      "context_only": true
+    }
+  ],
+  "wheels": "reuse frozen parent LOCAL_WHEELS.json 13/13 with unchanged pin mapping; no downloads",
+  "closed_export_additions": [
+    "tests/unit/deploy/brain_security_controls.py"
+  ],
+  "public_canary_clock_import": "original trader_domain.clock.SystemClock via optional original launcher, source_root/src + source_root.parent/packages",
+  "credentials_or_provider_inputs": []
+}

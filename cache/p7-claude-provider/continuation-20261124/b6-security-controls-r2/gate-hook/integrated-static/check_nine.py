@@ -82,6 +82,24 @@ assert "os.open" in called and "os.close" in called
 assert not {"os.read", "os.pread", "open", "Path.read_bytes", "Path.read_text"} & set(called)
 assert 'init_globals={\'public_observation_clock\': SystemClock()}' in before["tests/unit/brain/fakecli/__init__.py"].decode()
 assert "clock=globals().get(\"public_observation_clock\")" in before["tests/unit/brain/fakecli/fake_cli.py"].decode()
+constructor_guards = []
+for name in ("_native_composed_security_case", "_b6_start_worker"):
+    node = function(fixture, name)
+    first_try = next(index for index, child in enumerate(node.body) if isinstance(child, ast.Try))
+    premature = [ast.unparse(call.func) for statement in node.body[:first_try]
+                 for call in ast.walk(statement) if isinstance(call, ast.Call)
+                 and ast.unparse(call.func) in {"os.pipe2", "socket.socket"}]
+    assert not premature, (name, "owned resource acquired before its cleanup try", premature)
+    constructor_guards.append({"function": name, "raw_pipe_socket_acquisitions_before_owned_try": 0})
+debug = function(controls, "root_debug")
+owned_stack = next(node for node in debug.body if isinstance(node, ast.With) and any(
+    isinstance(item.context_expr, ast.Call) and ast.unparse(item.context_expr.func) == "ExitStack"
+    for item in node.items
+))
+callbacks = [ast.unparse(node.value) for node in owned_stack.body if isinstance(node, ast.Expr)
+             and isinstance(node.value, ast.Call) and ast.unparse(node.value.func) == "owned.callback"]
+assert callbacks == ["owned.callback(os.close, saved_out)", "owned.callback(os.dup2, saved_out, 1)",
+                     "owned.callback(os.close, saved_err)", "owned.callback(os.dup2, saved_err, 2)"]
 
 checks = []
 for name, raw in before.items():
@@ -112,6 +130,16 @@ report = {
         "proc_open_only_no_content_read_call": True,
         "driver_surface_set_matches_four_original_readers": True,
         "original_SystemClock_injected_only_in_public_launcher_branch": True,
+        "partial_constructor_ownership_guards": constructor_guards,
+        "root_debug_restore_close_callbacks_registered_per_dup": True,
+        "cleanup_error_contract_checked_from_source": {
+            "listener_failures_collected_independently": True,
+            "FD_close_attempted_after_listener_failures": True,
+            "original_role_close_attempts_each_nonnegative_FD_on_OSError": True,
+            "primary_exception_preserved_with_constant_note": True,
+            "cleanup_failure_propagates_when_primary_is_absent": True,
+            "no_cleanup_success_receipt_is_synthesized": True,
+        },
         "manual_source_relations_checked": [
             "guard precedes the ready packet; runner pauses after original client/BrainRunner construction",
             "Root target-check pair brackets attacker opens while the original runner pidfd remains held",
@@ -120,7 +148,16 @@ report = {
             "aggregate metadata serialization uses identical canonical JSON settings",
             "actual reader UID/PID and known source PID agree with the Gate's per-surface relations",
         ],
-        "source_findings": [], "independent_source_review_granted": False,
+        "source_findings": [],
+        "resolved_static_findings": [
+            {"id": "R2-FD-CONSTRUCTOR-OWNERSHIP", "function": "_native_composed_security_case",
+             "resolution": "sentinel-owned pipe/socket declarations; all acquisition inside the existing try; finally closes only acquired resources"},
+            {"id": "R2-START-PIPE-CONSTRUCTOR-OWNERSHIP", "function": "_b6_start_worker",
+             "resolution": "both pipe pairs acquired inside the existing try; all four FDs use unowned sentinels until assigned"},
+            {"id": "R2-ROOT-DEBUG-DUP-OWNERSHIP", "function": "root_debug",
+             "resolution": "ExitStack registers close and restore callbacks after each successful dup; logger cleanup remains in finally"},
+        ],
+        "independent_source_review_granted": False,
     },
     "checks": checks,
     "verdict": "GREEN" if all(row["returncode"] == 0 for row in checks) else "RED",

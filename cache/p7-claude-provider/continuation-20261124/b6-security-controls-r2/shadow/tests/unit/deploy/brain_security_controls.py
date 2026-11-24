@@ -15,7 +15,7 @@ import logging
 import os
 import stat
 import sys
-from contextlib import contextmanager
+from contextlib import ExitStack, contextmanager
 from typing import TYPE_CHECKING
 
 from tests.unit.brain.fakecli.fake_cli import surface_read
@@ -107,29 +107,33 @@ def root_debug(log_fd: int) -> Iterator[None]:
     """Capture actual Root helper FD1/FD2 plus DEBUG logging inside this call only."""
     logger = logging.getLogger()
     level = logger.level
-    saved_out, saved_err = os.dup(1), os.dup(2)
     handler = logging.StreamHandler()
-    try:
-        sys.stdout.flush()
-        sys.stderr.flush()
-        os.dup2(log_fd, 1)
-        os.dup2(log_fd, 2)
-        handler.setLevel(logging.DEBUG)
-        logger.addHandler(handler)
-        logger.setLevel(logging.DEBUG)
-        logger.debug("P7 B6 public Root helper DEBUG observer armed")
-        yield
-    finally:
-        handler.flush()
-        sys.stdout.flush()
-        sys.stderr.flush()
-        logger.removeHandler(handler)
-        logger.setLevel(level)
-        handler.close()
-        os.dup2(saved_out, 1)
-        os.dup2(saved_err, 2)
-        os.close(saved_out)
-        os.close(saved_err)
+    with ExitStack() as owned:
+        saved_out = os.dup(1)
+        owned.callback(os.close, saved_out)
+        owned.callback(os.dup2, saved_out, 1)
+        saved_err = os.dup(2)
+        owned.callback(os.close, saved_err)
+        owned.callback(os.dup2, saved_err, 2)
+        try:
+            sys.stdout.flush()
+            sys.stderr.flush()
+            os.dup2(log_fd, 1)
+            os.dup2(log_fd, 2)
+            handler.setLevel(logging.DEBUG)
+            logger.addHandler(handler)
+            logger.setLevel(logging.DEBUG)
+            logger.debug("P7 B6 public Root helper DEBUG observer armed")
+            yield
+        finally:
+            try:
+                handler.flush()
+                sys.stdout.flush()
+                sys.stderr.flush()
+            finally:
+                logger.removeHandler(handler)
+                logger.setLevel(level)
+                handler.close()
 
 
 def read_owned_log(fd: int, source_pid: int, canaries: dict[str, str]) -> dict[str, object]:

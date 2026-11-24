@@ -1,0 +1,186 @@
+{
+  "format": "p7.b6.regular-calls.static.v1",
+  "base_manifest_sha256": "d833af9424d2fcff733771436a54714d7bbe8019546030241daa7491006793e6",
+  "base_commit": "4c2399027f0b965601146b8a547e6bbeddbb40fd",
+  "static_only": true,
+  "product_imports_or_tests_executed": false,
+  "source": {
+    "scripts/linux_si9_root_control.py": {
+      "sha256": "55cd08d080ca09f6a029f2b06c8f0ea56c617fd096dda984ec8ce5aed583a586",
+      "bytes": 224464,
+      "ast": "PARSED"
+    },
+    "tests/unit/deploy/test_brain_spawn_helper.py": {
+      "sha256": "b86d0e729b7e870dad6987279a67f4011075ac11a643447d9f1dd7fcff457d1b",
+      "bytes": 126306,
+      "ast": "PARSED"
+    },
+    "tests/unit/brain/cli_fixtures.py": {
+      "sha256": "0a9f88d7abf5c756b220e0da378c651b7e8d3e797133f397aa358841ed3bc795",
+      "bytes": 13951,
+      "ast": "PARSED"
+    },
+    "tests/unit/brain/owned_fault_fixture.py": {
+      "sha256": "a717536eb8110b25093508dbcb301d1f4ee2041e6ac12d5a6c20473b9a8aad1c",
+      "bytes": 5514,
+      "ast": "PARSED"
+    },
+    "scripts/linux_gate.py": {
+      "sha256": "b1d71d358dba960e01166bd3bb260297d26e9bfc6bb01bc46e551f0f6b6e1687",
+      "bytes": 468120,
+      "ast": "PARSED"
+    },
+    "tests/unit/scaffold/test_linux_gate_brain_composed.py": {
+      "sha256": "ffdaf5cc9074046a7f0288235d45a8b3ec5c9c875f83899539fe6581e8e911e6",
+      "bytes": 13542,
+      "ast": "PARSED"
+    },
+    "tests/unit/scaffold/test_linux_gate_precondition.py": {
+      "sha256": "9d347199f2c73080559f42e5867311491ff41214a27aa95e9ca64f2f61a31aa6",
+      "bytes": 110393,
+      "ast": "PARSED"
+    },
+    "tests/unit/deploy/brain_call_scenarios.py": {
+      "sha256": "7ecd103b4b0a6c1f7009afb5eb7c0efac8b823dc4d9e049f14b5fd113172db3f",
+      "bytes": 5596,
+      "ast": "PARSED"
+    }
+  },
+  "checks": [
+    {
+      "tool": "ruff-check",
+      "path": "scripts/linux_si9_root_control.py",
+      "exit": 0,
+      "stdout": "[]",
+      "stderr": ""
+    },
+    {
+      "tool": "ruff-format",
+      "path": "scripts/linux_si9_root_control.py",
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "tool": "ruff-check",
+      "path": "tests/unit/deploy/test_brain_spawn_helper.py",
+      "exit": 0,
+      "stdout": "[]",
+      "stderr": ""
+    },
+    {
+      "tool": "ruff-format",
+      "path": "tests/unit/deploy/test_brain_spawn_helper.py",
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "tool": "ruff-check",
+      "path": "tests/unit/brain/cli_fixtures.py",
+      "exit": 0,
+      "stdout": "[]",
+      "stderr": ""
+    },
+    {
+      "tool": "ruff-format",
+      "path": "tests/unit/brain/cli_fixtures.py",
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "tool": "ruff-check",
+      "path": "tests/unit/brain/owned_fault_fixture.py",
+      "exit": 0,
+      "stdout": "[]",
+      "stderr": ""
+    },
+    {
+      "tool": "ruff-format",
+      "path": "tests/unit/brain/owned_fault_fixture.py",
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "tool": "ruff-check",
+      "path": "scripts/linux_gate.py",
+      "exit": 0,
+      "stdout": "[]",
+      "stderr": ""
+    },
+    {
+      "tool": "ruff-format",
+      "path": "scripts/linux_gate.py",
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "tool": "ruff-check",
+      "path": "tests/unit/scaffold/test_linux_gate_brain_composed.py",
+      "exit": 0,
+      "stdout": "[]",
+      "stderr": ""
+    },
+    {
+      "tool": "ruff-format",
+      "path": "tests/unit/scaffold/test_linux_gate_brain_composed.py",
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "tool": "ruff-check",
+      "path": "tests/unit/scaffold/test_linux_gate_precondition.py",
+      "exit": 0,
+      "stdout": "[]",
+      "stderr": ""
+    },
+    {
+      "tool": "ruff-format",
+      "path": "tests/unit/scaffold/test_linux_gate_precondition.py",
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "tool": "ruff-check",
+      "path": "tests/unit/deploy/brain_call_scenarios.py",
+      "exit": 0,
+      "stdout": "[]",
+      "stderr": ""
+    },
+    {
+      "tool": "ruff-format",
+      "path": "tests/unit/deploy/brain_call_scenarios.py",
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "tool": "mypy-strict-normal-project-config",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\mypy.exe",
+        "--config-file",
+        "pyproject.toml",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\b6-call-scenarios-r3\\mypy-cache",
+        "scripts/linux_si9_root_control.py",
+        "tests/unit/deploy/test_brain_spawn_helper.py",
+        "tests/unit/brain/cli_fixtures.py",
+        "tests/unit/brain/owned_fault_fixture.py",
+        "scripts/linux_gate.py",
+        "tests/unit/scaffold/test_linux_gate_brain_composed.py",
+        "tests/unit/scaffold/test_linux_gate_precondition.py",
+        "tests/unit/deploy/brain_call_scenarios.py"
+      ],
+      "cwd": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\b6-call-scenarios-r3\\shadow",
+      "exit": 0,
+      "stdout": "Success: no issues found in 8 source files\r\n",
+      "stderr": ""
+    }
+  ],
+  "verdict": "GREEN"
+}

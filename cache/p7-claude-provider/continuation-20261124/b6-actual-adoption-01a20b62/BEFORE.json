@@ -1,0 +1,62 @@
+{
+  "format": "p7.b6.actual-adoption-before.v1",
+  "read_utc": "2026-11-24T20:44:34.648270+00:00",
+  "lease_commit": "bb6b60e0982fad1a8a69ff7258b852414ce831ea",
+  "base": "f6f239c02184088cefeafcc9753ea1f789212484",
+  "claim_head": "81d6dbaac2af584f93599d5726cc250862f17986",
+  "claim_pushed": true,
+  "pre_source_sync": {
+    "session": 23559,
+    "terminal_exit": 1,
+    "result": "LOCK_HELD",
+    "lock_preserved": true
+  },
+  "manifest_sha256": "d833af9424d2fcff733771436a54714d7bbe8019546030241daa7491006793e6",
+  "git_apply_check": "GREEN current f6 context; core.autocrlf=false and whitespace=error",
+  "source_paths": [
+    {
+      "path": "scripts/linux_si9_root_control.py",
+      "before_sha256": "8134b775fb742fe08eef202dd8f105b61e70e34c20731b864d43e0c153dd1cbd",
+      "base4c_held": false,
+      "new_file": false
+    },
+    {
+      "path": "tests/unit/deploy/test_brain_spawn_helper.py",
+      "before_sha256": "e84b412438e6a7ba422f76e0d91dee93496304989941869638c2f331f1a1054d",
+      "base4c_held": true,
+      "new_file": false
+    },
+    {
+      "path": "tests/unit/brain/cli_fixtures.py",
+      "before_sha256": "8df9594015982bb437f4413c519127ba235f53929a8b792ee353685996ab53a1",
+      "base4c_held": true,
+      "new_file": false
+    },
+    {
+      "path": "tests/unit/brain/owned_fault_fixture.py",
+      "before_sha256": "f8d6f02efc15a39718f013980d1022d9837aa7e01718e5cf8006688558a6c330",
+      "base4c_held": true,
+      "new_file": false
+    },
+    {
+      "path": "scripts/linux_gate.py",
+      "before_sha256": "56083f3f1a41b3f40922ef6034984ab0e27e974cc28c747f67b3c3e89e73bec3",
+      "base4c_held": true,
+      "new_file": false
+    },
+    {
+      "path": "tests/unit/scaffold/test_linux_gate_brain_composed.py",
+      "before_sha256": null,
+      "base4c_held": null,
+      "new_file": true
+    },
+    {
+      "path": "tests/unit/scaffold/test_linux_gate_precondition.py",
+      "before_sha256": "4eb3392d6476b2b259719ac7f47da309e9fe3abafceb69cb66601e411dafa43c",
+      "base4c_held": false,
+      "new_file": false
+    }
+  ],
+  "source_edits_started": false,
+  "runtime": false
+}

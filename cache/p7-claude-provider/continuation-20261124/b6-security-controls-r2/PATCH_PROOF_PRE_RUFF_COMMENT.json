@@ -1,0 +1,97 @@
+{
+  "format": "p7.b6.security-r2.cache-patch-proof.v1",
+  "patch_sha256": "5509fcc3d34cafaf8adaee2017279ae1dca9d79e3f0b7318d188aedf75232842",
+  "runs": [
+    {
+      "argv": [
+        "git",
+        "init",
+        "--quiet",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\b6-security-controls-r2\\apply-proof-final-v3-lf"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "-C",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\b6-security-controls-r2\\apply-proof-final-v3-lf",
+        "-c",
+        "core.autocrlf=false",
+        "apply",
+        "--check",
+        "--whitespace=error-all",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\b6-security-controls-r2\\B6_SECURITY_R2.full-index.patch"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "-C",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\b6-security-controls-r2\\apply-proof-final-v3-lf",
+        "-c",
+        "core.autocrlf=false",
+        "apply",
+        "--whitespace=error-all",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\b6-security-controls-r2\\B6_SECURITY_R2.full-index.patch"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    }
+  ],
+  "source_byte_matches": [
+    {
+      "path": "scripts/linux_gate.py",
+      "byte_match": true
+    },
+    {
+      "path": "scripts/linux_si9_root_control.py",
+      "byte_match": true
+    },
+    {
+      "path": "tests/unit/deploy/test_brain_spawn_helper.py",
+      "byte_match": true
+    },
+    {
+      "path": "tests/unit/brain/fakecli/__init__.py",
+      "byte_match": true
+    },
+    {
+      "path": "tests/unit/brain/fakecli/fake_cli.py",
+      "byte_match": true
+    },
+    {
+      "path": "tests/unit/brain/test_fakecli.py",
+      "byte_match": true
+    },
+    {
+      "path": "tests/unit/deploy/brain_security_controls.py",
+      "byte_match": true
+    },
+    {
+      "path": "tests/unit/deploy/test_brain_security_controls.py",
+      "byte_match": true
+    },
+    {
+      "path": "tests/unit/scaffold/test_linux_gate_brain_composed.py",
+      "byte_match": true
+    }
+  ],
+  "cache_only": true,
+  "proof_dirs_retained": true,
+  "first_CRLF_proof_failure": "PATCH_FIRST_APPLY_FAILURE.json",
+  "pre_final_FD_proofs": [
+    "PATCH_PROOF_PRE_FINAL_FD.json",
+    "PATCH_PROOF_PRE_SOCKET_FD.json",
+    "PATCH_PROOF_PRE_PRIMARY.json"
+  ],
+  "mutant_apply_check": "PATCH_PROOF_PRE_FINAL_FD.json",
+  "runtime_executed": false,
+  "filesystem_deletes": false
+}

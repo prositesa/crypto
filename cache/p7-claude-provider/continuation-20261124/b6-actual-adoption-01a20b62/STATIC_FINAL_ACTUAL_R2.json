@@ -1,0 +1,97 @@
+{
+  "format": "p7.b6.actual-source-static.v1",
+  "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/p7-b6-composed-01a20b62",
+  "lease": "bb6b60e0982fad1a8a69ff7258b852414ce831ea",
+  "base": "f6f239c02184088cefeafcc9753ea1f789212484",
+  "claim": "81d6dbaac2af584f93599d5726cc250862f17986",
+  "started_utc": "2026-11-24 20:55:03 UTC",
+  "source": [
+    {
+      "path": "scripts/linux_gate.py",
+      "sha256": "0b4e6e3cf1d7bada4f80ab2c1e6b256580a2eb7ec18e1d0eef8910802ddff35e",
+      "bytes": 460713,
+      "CRLF": 0
+    },
+    {
+      "path": "scripts/linux_si9_root_control.py",
+      "sha256": "5ce41e13460f5b2ff311919ee85a0d1cceea7c19172eec73a331a14547dcad27",
+      "bytes": 223326,
+      "CRLF": 0
+    },
+    {
+      "path": "tests/unit/deploy/test_brain_spawn_helper.py",
+      "sha256": "a3e4e3c91d3b8215c5f0a1ac91ded90f35477cece1f39fb8068663e55142ada2",
+      "bytes": 125882,
+      "CRLF": 0
+    },
+    {
+      "path": "tests/unit/brain/cli_fixtures.py",
+      "sha256": "0a9f88d7abf5c756b220e0da378c651b7e8d3e797133f397aa358841ed3bc795",
+      "bytes": 13951,
+      "CRLF": 0
+    },
+    {
+      "path": "tests/unit/brain/owned_fault_fixture.py",
+      "sha256": "a717536eb8110b25093508dbcb301d1f4ee2041e6ac12d5a6c20473b9a8aad1c",
+      "bytes": 5514,
+      "CRLF": 0
+    },
+    {
+      "path": "tests/unit/scaffold/test_linux_gate_brain_composed.py",
+      "sha256": "9b1812b21d17d343f07953179d3f907ecd74aeeda5cef59eb3c09a4ce16bf565",
+      "bytes": 9672,
+      "CRLF": 0
+    },
+    {
+      "path": "tests/unit/scaffold/test_linux_gate_precondition.py",
+      "sha256": "9297b335313d11d3e9d1b7acde72c4eac301f111edcdb14208ca1647a4218041",
+      "bytes": 108481,
+      "CRLF": 0
+    }
+  ],
+  "before_after_held": true,
+  "checks": [
+    {
+      "command": "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe check --output-format json scripts/linux_gate.py scripts/linux_si9_root_control.py tests/unit/deploy/test_brain_spawn_helper.py tests/unit/brain/cli_fixtures.py tests/unit/brain/owned_fault_fixture.py tests/unit/scaffold/test_linux_gate_brain_composed.py tests/unit/scaffold/test_linux_gate_precondition.py",
+      "status": "fulfilled",
+      "value": {
+        "chunk_id": "c1775c",
+        "wall_time_seconds": 0.7990555,
+        "exit_code": 0,
+        "original_token_count": 1,
+        "output": "[]"
+      }
+    },
+    {
+      "command": "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe format --check scripts/linux_gate.py scripts/linux_si9_root_control.py tests/unit/deploy/test_brain_spawn_helper.py tests/unit/brain/cli_fixtures.py tests/unit/brain/owned_fault_fixture.py tests/unit/scaffold/test_linux_gate_brain_composed.py tests/unit/scaffold/test_linux_gate_precondition.py",
+      "status": "fulfilled",
+      "value": {
+        "chunk_id": "922e79",
+        "wall_time_seconds": 0.7669002,
+        "exit_code": 0,
+        "original_token_count": 7,
+        "output": "7 files already formatted\n"
+      }
+    },
+    {
+      "command": "C:/Users/NSDAA/CRYPTO/.venv/Scripts/mypy.exe --config-file pyproject.toml --cache-dir C:/Users/NSDAA/CRYPTO/.cache/p7-claude-provider/continuation-20261124/b6-actual-adoption-01a20b62/mypy-cache scripts/linux_gate.py scripts/linux_si9_root_control.py tests/unit/deploy/test_brain_spawn_helper.py tests/unit/brain/cli_fixtures.py tests/unit/brain/owned_fault_fixture.py tests/unit/scaffold/test_linux_gate_brain_composed.py tests/unit/scaffold/test_linux_gate_precondition.py",
+      "status": "fulfilled",
+      "value": {
+        "chunk_id": "4f2d83",
+        "wall_time_seconds": 1.3047189000000001,
+        "exit_code": 0,
+        "original_token_count": 11,
+        "output": "Success: no issues found in 7 source files\r\n"
+      }
+    }
+  ],
+  "verdict": "GREEN",
+  "actual_real_path": true,
+  "shadow_or_follow_import_waiver": false,
+  "ast_parsed": 7,
+  "product_import_or_tests_executed": false,
+  "runtime": false,
+  "qualifying": false,
+  "fd_repair": "Actual source review found pre-try acquisitions; moved into ownership lifetime, detach before close and preserve primary while retiring independent resources. One real Linux pipe-constructor fault regression prepared, UNRUN.",
+  "supersedes_red_static_report": "STATIC_FINAL_ACTUAL.json (regression helper complexity only; preserved)"
+}

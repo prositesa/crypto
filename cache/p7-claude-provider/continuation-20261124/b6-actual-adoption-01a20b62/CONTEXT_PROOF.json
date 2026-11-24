@@ -1,0 +1,141 @@
+{
+  "format": "p7.b6.actual-contextual-adoption-proof.v1",
+  "read_utc": "2026-11-24T20:57:56.408667+00:00",
+  "lease": "bb6b60e0982fad1a8a69ff7258b852414ce831ea",
+  "base": "f6f239c02184088cefeafcc9753ea1f789212484",
+  "claim": "81d6dbaac2af584f93599d5726cc250862f17986",
+  "packet": "d833af9424d2fcff733771436a54714d7bbe8019546030241daa7491006793e6",
+  "source": [
+    {
+      "path": "scripts/linux_si9_root_control.py",
+      "before_sha256": "8134b775fb742fe08eef202dd8f105b61e70e34c20731b864d43e0c153dd1cbd",
+      "after_sha256": "5ce41e13460f5b2ff311919ee85a0d1cceea7c19172eec73a331a14547dcad27",
+      "changed_old_definitions": [
+        "_release_drop",
+        "_release_native_child",
+        "_release_payload",
+        "_release_recipe"
+      ],
+      "added_definitions": [
+        "_b6_export",
+        "_b6_module",
+        "_b6_worker_drop",
+        "run_brain_composed_fixture"
+      ],
+      "matches_frozen_proposal": false,
+      "bytes": 223326
+    },
+    {
+      "path": "tests/unit/deploy/test_brain_spawn_helper.py",
+      "before_sha256": "e84b412438e6a7ba422f76e0d91dee93496304989941869638c2f331f1a1054d",
+      "after_sha256": "a3e4e3c91d3b8215c5f0a1ac91ded90f35477cece1f39fb8068663e55142ada2",
+      "changed_old_definitions": [
+        "_root_fixture"
+      ],
+      "added_definitions": [
+        "CorpusCase",
+        "CorpusPolicy",
+        "FixtureAccounts",
+        "FixtureCharter",
+        "NoAttestation",
+        "_b6_read_one",
+        "_b6_start_worker",
+        "_b6_worker",
+        "attestd_worker",
+        "helper_connection",
+        "native_composed_case",
+        "prepare_case",
+        "runner_worker"
+      ],
+      "matches_frozen_proposal": false,
+      "bytes": 125882
+    },
+    {
+      "path": "tests/unit/brain/cli_fixtures.py",
+      "before_sha256": "8df9594015982bb437f4413c519127ba235f53929a8b792ee353685996ab53a1",
+      "after_sha256": "0a9f88d7abf5c756b220e0da378c651b7e8d3e797133f397aa358841ed3bc795",
+      "changed_old_definitions": [],
+      "added_definitions": [],
+      "matches_frozen_proposal": true,
+      "bytes": 13951
+    },
+    {
+      "path": "tests/unit/brain/owned_fault_fixture.py",
+      "before_sha256": "f8d6f02efc15a39718f013980d1022d9837aa7e01718e5cf8006688558a6c330",
+      "after_sha256": "a717536eb8110b25093508dbcb301d1f4ee2041e6ac12d5a6c20473b9a8aad1c",
+      "changed_old_definitions": [],
+      "added_definitions": [],
+      "matches_frozen_proposal": true,
+      "bytes": 5514
+    },
+    {
+      "path": "scripts/linux_gate.py",
+      "before_sha256": "56083f3f1a41b3f40922ef6034984ab0e27e974cc28c747f67b3c3e89e73bec3",
+      "after_sha256": "0b4e6e3cf1d7bada4f80ab2c1e6b256580a2eb7ec18e1d0eef8910802ddff35e",
+      "changed_old_definitions": [
+        "RouterJob",
+        "_InstalledRoleControl",
+        "_RootRoleFence",
+        "_parser",
+        "_release_prepare_courier",
+        "_release_public_pack",
+        "_root_role_case",
+        "router_main",
+        "router_role_inner_main",
+        "router_role_main"
+      ],
+      "added_definitions": [
+        "_brain_composed_artifacts",
+        "_brain_composed_observation_refused",
+        "_brain_composed_prefix_absence",
+        "_brain_composed_source_closure",
+        "_brain_composed_worker_refused",
+        "brain_composed_native_findings"
+      ],
+      "matches_frozen_proposal": true,
+      "bytes": 460713
+    },
+    {
+      "path": "tests/unit/scaffold/test_linux_gate_brain_composed.py",
+      "before_sha256": null,
+      "after_sha256": "9b1812b21d17d343f07953179d3f907ecd74aeeda5cef59eb3c09a4ce16bf565",
+      "changed_old_definitions": [],
+      "added_definitions": [
+        "_descriptor_identity",
+        "_grammar_data",
+        "_worker",
+        "test_changed_process_result_or_cleanup_fact_cannot_qualify",
+        "test_composed_case_has_the_same_packed_and_loaded_declaration",
+        "test_composed_selector_is_closed_to_phase7_b_without_arguments",
+        "test_missing_original_composition_input_refuses_before_artifacts",
+        "test_partial_worker_pipe_acquisition_retires_the_first_owned_pair",
+        "test_receipt_grammar_accepts_only_the_two_bounded_original_cases"
+      ],
+      "matches_frozen_proposal": false,
+      "bytes": 9672
+    },
+    {
+      "path": "tests/unit/scaffold/test_linux_gate_precondition.py",
+      "before_sha256": "4eb3392d6476b2b259719ac7f47da309e9fe3abafceb69cb66601e411dafa43c",
+      "after_sha256": "9297b335313d11d3e9d1b7acde72c4eac301f111edcdb14208ca1647a4218041",
+      "changed_old_definitions": [
+        "test_declarations_are_closed_literals_read_from_the_packed_bytes",
+        "test_every_dispatched_root_case_is_declared_or_refused_before_its_effects",
+        "test_linux_gate_precondition_pins_its_subject_constants"
+      ],
+      "added_definitions": [],
+      "matches_frozen_proposal": false,
+      "bytes": 108481
+    }
+  ],
+  "Role22_and_derived_required_source_AST_held": true,
+  "single_Portal_copy_other_file_bytes_held": true,
+  "old_55_and_all_other_old_Gate_definitions_held": true,
+  "all_other_old_helper_and_fixture_definitions_held_except_declared": true,
+  "P6_precondition_retirements_not_restored": "Actual delta adds only bounded new case; current P6 retired43-line old snapshots remain absent.",
+  "additional_fd_fix": "New B6 functions only: constructors inside ownership try, detach before close, independent close and preserve primary. New real-pipe fault regression prepared, not run.",
+  "static_current": "STATIC_FINAL_ACTUAL_R2.json GREEN actual7 real paths; no shadow/import waiver",
+  "runtime": false,
+  "review_grant": false,
+  "source_only": true
+}

@@ -1,0 +1,38 @@
+unused-noqa: [*] Unused `noqa` directive (unused: `BLE001`)
+    --> tests\unit\service\test_native_paper_system_journal.py:1588:47
+     |
+1586 |                 assert _actual_setting_phases(events) == ("TX1",)
+1587 |                 assert machine.publication_id == events[-1][0]
+1588 |             except BaseException as primary:  # noqa: BLE001 -- Hold the original body failure before shared cleanup can replace it.
+     |                                               ^^^^^^^^^^^^^^
+1589 |                 body_error = primary
+1590 |                 raise
+     |
+help: Remove unused `noqa` directive
+     |
+1587 |                 assert machine.publication_id == events[-1][0]
+     -             except BaseException as primary:  # noqa: BLE001 -- Hold the original body failure before shared cleanup can replace it.
+1588 +             except BaseException as primary:
+1589 |                 body_error = primary
+     |
+
+unused-noqa: [*] Unused `noqa` directive (unused: `BLE001`)
+    --> tests\unit\service\test_native_paper_system_journal.py:1593:39
+     |
+1591 |             else:
+1592 |                 body_complete = True
+1593 |     except BaseException as cleanup:  # noqa: BLE001 -- Report both original errors; never accept a failed cleanup.
+     |                                       ^^^^^^^^^^^^^^
+1594 |         case = None if active is None else active.case
+1595 |         snapshot = {
+     |
+help: Remove unused `noqa` directive
+     |
+1592 |                 body_complete = True
+     -     except BaseException as cleanup:  # noqa: BLE001 -- Report both original errors; never accept a failed cleanup.
+1593 +     except BaseException as cleanup:
+1594 |         case = None if active is None else active.case
+     |
+
+Found 2 errors.
+[*] 2 fixable with the `--fix` option.

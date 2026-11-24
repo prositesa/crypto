@@ -36,7 +36,10 @@ incoming_changed = set(git("diff", "--name-only", plan["base"], incoming).decode
 assert incoming_changed <= set(pins) | DOCS
 for name, pin in pins.items():
     assert name.startswith(("src/", "scripts/", "tests/", "deploy/"))
-    assert digest(git("show", incoming + ":" + name)) == pin
+    if pin is None:
+        assert not git("ls-tree", "--name-only", incoming, "--", name)
+    else:
+        assert digest(git("show", incoming + ":" + name)) == pin
 area = C / ".cache/integration/p6-phase-join-01a20b61" / plan["evidence_directory"]
 assert not area.exists()
 area.mkdir()
@@ -84,8 +87,11 @@ assert not git("diff", "--name-only", "--diff-filter=U")
 changed = set(git("diff", "--cached", "--name-only", prior).decode().splitlines())
 assert changed <= set(pins) | DOCS
 for name, pin in pins.items():
-    assert digest((R / name).read_bytes()) == pin
-    assert (R / name).read_bytes() == git("show", ":" + name) == git("show", incoming + ":" + name)
+    if pin is None:
+        assert not (R / name).exists() and not git("ls-files", "--stage", "--", name)
+    else:
+        assert digest((R / name).read_bytes()) == pin
+        assert (R / name).read_bytes() == git("show", ":" + name) == git("show", incoming + ":" + name)
 proof = {
     "status": "BOUNDED_RETURNED_REPAIR_ORDINARY_MERGE_PREPARED",
     "prior": prior, "incoming": incoming, "source_pins": pins,

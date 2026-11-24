@@ -1,0 +1,75 @@
+diff --git "a/C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\b6-composed-acceptance\\source\\tests\\unit\\scaffold\\test_linux_gate_brain_composed.py" "b/C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p7-b6-composed-01a20b62\\tests\\unit\\scaffold\\test_linux_gate_brain_composed.py"
+index 12d0017d2af825162c37301cec011a836b38b3e2..5d56acde2f528250fe1bc5945ba5de0eb30f4e17 100644
+--- "a/C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\b6-composed-acceptance\\source\\tests\\unit\\scaffold\\test_linux_gate_brain_composed.py"
++++ "b/C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p7-b6-composed-01a20b62\\tests\\unit\\scaffold\\test_linux_gate_brain_composed.py"
+@@ -3,8 +3,12 @@
+ from __future__ import annotations
+ 
+ import copy
++import errno
++import os
++import socket
+ import stat
+-from typing import Any
++import sys
++from typing import Any, cast
+ 
+ import pytest
+ from scripts import linux_gate as gate
+@@ -15,6 +19,56 @@ RUN = "B6--role-" + "a" * 32
+ CAPS = dict.fromkeys(("CapInh", "CapPrm", "CapEff", "CapBnd", "CapAmb"), 0)
+ 
+ 
++def _descriptor_identity(descriptor: int) -> tuple[int, int] | None:
++    try:
++        meta = os.fstat(descriptor)
++    except OSError as error:
++        if error.errno != errno.EBADF:
++            raise
++        return None
++    return meta.st_dev, meta.st_ino
++
++
++def test_partial_worker_pipe_acquisition_retires_the_first_owned_pair(
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    """A genuine second pipe failure happens before any Root role or fork."""
++    from tests.unit.deploy import test_brain_spawn_helper as spawn_fixture  # noqa: PLC0415 -- The exact original consumer, no native entry.
++
++    pipe2 = os.pipe2
++    owned: list[tuple[int, tuple[int, int]]] = []
++
++    def fail_second_pipe(flags: int) -> tuple[int, int]:
++        if owned:
++            raise OSError(errno.EMFILE, "second worker pipe unavailable")
++        pair = pipe2(flags)
++        for descriptor in pair:
++            meta = os.fstat(descriptor)
++            owned.append((descriptor, (meta.st_dev, meta.st_ino)))
++        return pair
++
++    def refuse_fork() -> int:
++        raise AssertionError("failed pipe acquisition must not fork")
++
++    monkeypatch.setitem(sys.modules, "_governed_installed_role_control", control)
++    monkeypatch.setattr(os, "pipe2", fail_second_pipe)
++    monkeypatch.setattr(os, "fork", refuse_fork)
++    with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as listener:
++        try:
++            with pytest.raises(OSError, match="second worker pipe unavailable") as failure:
++                # No call/profile field is reached on this external constructor fault.
++                spawn_fixture._b6_start_worker("runner", cast("Any", None), listener, -1)
++            assert failure.value.errno == errno.EMFILE
++            assert len(owned) == 2
++            for descriptor, identity in owned:
++                assert _descriptor_identity(descriptor) != identity
++        finally:
++            # The failing pre-fix control must not leak; preserve any reused FD.
++            for descriptor, identity in owned:
++                if _descriptor_identity(descriptor) == identity:
++                    os.close(descriptor)
++
++
+ def test_composed_selector_is_closed_to_phase7_b_without_arguments() -> None:
+     job = gate.RouterJob("pytest", "B", (), CASE, "test2")
+     assert job.step == "root-control-brain-b6-composed"

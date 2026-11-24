@@ -1,0 +1,13 @@
+# حدود دمج R1/R2/R3
+
+هذه الرقعة مبنية على d833؛ لا تطبّق كامل ملفاتها فوق f6f أو مصدر R1 الحالي. Lease الأصلية سبعة مسارات للحزمة الأولى فقط؛ R3 يضيف module جديدًا ويغير receipt schema، ولا يمنح نفسه tracked adoption. المالك يوسّع custody بحسب التنسيق القائم ويجمع hunks ثم يجري نفس integrated review مرة واحدة.
+
+- احتفظ بكل إصلاحات P6 الحالية Role22/required-source/caller Portal/scaffold retirement، وبإصلاح R1 الحقيقي للعمر الجزئي. R3 لا يغير هذه الأجزاء. `AST_PROOF.json` يحصر التغيير، وCONSUMER_PIN يقارن22 عقدًا فعليًا بين4c وf6f.
+- R2 الثابت MANIFEST SHA91b8ee00a2f94322c3859857454573266b0257ffdb3aacc14c4cd5401def5ddb؛ fixture SHA5fcb27e8f43099ba6928d0bc7811933e05b2c39375746e82c94528a1848eb262. القراءة مطابقة قبل/بعد؛ لم يُعدل R2. حقوله `public_canaries/probe_target/log_fd` تبقى، ويضاف `CorpusCase.expected: Fixture` قبل defaults، مع قراءة corpus/MATRIX واحدة في prepare_case.
+- R2 يلف native case بـ`public_poisoned_parent` ثم `_native_composed_security_case`. اجمع جسم R3 loop/closed-scenarios/image_exit في ذلك الجسم، ولا تستبدل wrapper أو T-S1/T-S7 أو logging. `image_exit` مفتاح مستقل موازٍ لـsecurity.
+- `runner_worker(case, *, ready=..., clock_reads=...)`: احتفظ بتهيئة الأصل client/runner وبـready handshake الأمني أولًا؛ بعدها سجّل before_run مباشرة قبل await الأصل، ثم after_run مباشرة بعده. أزل افتراض R2 أن كل قيمة BrainCallResult، واستعمل تحقق R3 للنوعين. قبل projection نفّذ scan R2 على FULL actual result: `value.model_dump(mode='json')` عند BrainCallResult، وحقول AdmissionRefusal الفعلية `reason/detail_code` عند ذلك النوع. لا تنشئ CLI outcome/refusal output من أجل scan.
+- `_b6_worker` ينشئ clock_reads الخاص به، يمرره ويستعمل `regular_result_summary`؛ security result_scan يضاف دون محو الحقول. أنابيب/worker/proc-attacker وidentity before/after وlog FDs تبقى تحت R2، مع sentinels/finally/independent close من الإصلاح الفعلي. `_b6_close_owned` المقترح هنا قابل للاستبدال بهونك R1 المكافئ بعد التحقق السياقي، ولا يجوز إعادة acquisitions خارج try.
+- Gate: اجمع schema18/union/clock/image_exit من R3 مع `security` validation الثابت من R2، مع worker/proc uniqueness الواقعية. النسخة المقترحة R3 هي receipt .v2؛ يحدد المالك النسخة النهائية الموحدة ويحدّث Root/Gate/grammar معًا، ويعيد pin واحدًا للـfixture الفعلية بعد التنسيق.
+- helper module الجديد يضاف إلى export/required-source. تصدير corpus18 وحلقة Root18 وتقرير scenarios18 يجب أن يبقوا متطابقين. لا تضف CLI/controller آخر، ولا تغيّر180s أو deadlines/UID/OS/IMAGE boundaries، ولا تستبدل source/runtime receipt بالـstatic DATA.
+
+قبل أي runtime: normal full pre-gate/tool-selected B/required A، actual source review على الاتحاد فقط. runtime/native/whole26/fullB6/phase مفتوحة. مصدر4c في الحزمة سياق رقعة فقط؛ manifest لا يثبت تشغيل f6f أو R1/R2 المتحد.

@@ -46,8 +46,10 @@ from trader.risk.memory_store import (
     PreparedDecision,
     RecheckRequest,
     RequestConflict,
+    RequestKey,
     Stale,
     _model,
+    _Root,
     bound_decision_context,
 )
 from trader.risk.native_paper import (
@@ -472,7 +474,7 @@ class _Reading:
     """What one recheck attempt read: the root and stamp it read at, the book, the phase of the
     prior's reservation (None: it holds none) and the bound packet."""
 
-    root: object
+    root: _Root
     expected: AdmissionStamp
     snapshot: BookSnapshot
     phase: ReservationPhase | None
@@ -493,14 +495,12 @@ def _require(condition: object) -> None:
         raise ValueError("preview association or repository view is unavailable")
 
 
-def _stamp(repository: NativeRiskRepository, book: RiskBook) -> tuple[object, AdmissionStamp]:
+def _stamp(repository: NativeRiskRepository, book: RiskBook) -> tuple[_Root, AdmissionStamp]:
     root = repository._capture_root()  # noqa: SLF001 - immutable pointer capture only
     return root, repository._current(root, book)  # noqa: SLF001 - scalar coordinates, no graph read
 
 
-def _seen(
-    repository: NativeRiskRepository, book: RiskBook
-) -> tuple[object, AdmissionStamp, object]:
+def _seen(repository: NativeRiskRepository, book: RiskBook) -> tuple[_Root, AdmissionStamp, object]:
     """One attempt's Root, stamp and the view a later moment of the attempt must still see.
 
     Native PAPER: the book stamp and the durable financial coordinate, so only a real financial
@@ -939,6 +939,7 @@ def _native_entry_economics_moved(
     then: RiskInputs,
     now: RiskInputs,
     ledger: ReservationLedger,
+    receipts: Mapping[RequestKey, DecisionReceipt],
 ) -> bool:
     """A native entry rechecks a real economic change before its unchanged TX1 guard.
 
@@ -954,17 +955,21 @@ def _native_entry_economics_moved(
         return False
     if not isinstance(before, NativePaperSourceV2) or not isinstance(after, NativePaperSourceV2):
         return True
-    approval = prior.answer.approval
     return not _entry_economic_predecessor_holds(
         before.economic_source,
         after.economic_source,
-        None if approval is None else approval.reservation_id,
+        prior,
         ledger,
+        receipts,
     )
 
 
 def _moved(
-    original: TradeIntent, prior: DecisionReceipt, packet: PreviewPacket, snapshot: BookSnapshot
+    original: TradeIntent,
+    prior: DecisionReceipt,
+    packet: PreviewPacket,
+    snapshot: BookSnapshot,
+    receipts: Mapping[RequestKey, DecisionReceipt],
 ) -> bool:
     """Whether a governing input of ``prior`` moved (RK-13; P4:1130, 1776; decision D4).
 
@@ -1012,7 +1017,9 @@ def _moved(
         or _position_of(original, inputs) != _position_of(original, then.inputs)
         or _guard_terms(policy) != _guard_terms(then_policy)
         or _instrument_of(original, inputs) != _instrument_of(original, then.inputs)
-        or _native_entry_economics_moved(original, prior, then.inputs, inputs, snapshot.ledger)
+        or _native_entry_economics_moved(
+            original, prior, then.inputs, inputs, snapshot.ledger, receipts
+        )
     )
 
 
@@ -1171,7 +1178,7 @@ class RiskEngine:
             if (
                 known.after != read.snapshot.stamp
                 or self._due(read.snapshot.ledger, bound[1])
-                or _moved(original, known, read.packet, read.snapshot)
+                or _moved(original, known, read.packet, read.snapshot, read.root.receipts)
             ):
                 raise InvalidCommit("native retained entry governing inputs changed")
             if not _moved_since(repository, original.book, read.seen):
@@ -1992,7 +1999,7 @@ class RiskEngine:
             moved = (
                 read.phase is ReservationPhase.EXPIRED
                 or self._due(read.snapshot.ledger, under)
-                or _moved(original, prior, read.packet, read.snapshot)
+                or _moved(original, prior, read.packet, read.snapshot, read.root.receipts)
             )
         except Exception:  # noqa: BLE001 - a prior that cannot be compared is not kept
             moved = True

@@ -17,12 +17,16 @@ from typing import TYPE_CHECKING, ClassVar, cast
 
 from tests.unit.risk.input_support import make_reservation
 from trader.risk.native_paper import (
+    _entry_economic_predecessor_holds,
     _entry_engines_unchanged,
     _entry_own_reservation,
     _entry_pools_hold,
 )
 from trader_domain.contract_family import ContractVenue
+from trader_domain.paper_cash import PaperCashAmount
+from trader_domain.paper_financial import encode_financial
 from trader_domain.risk_book import RiskScope
+from trader_domain.risk_inputs import NativePaperSource
 from trader_domain.risk_intent import RiskBook
 from trader_domain.risk_reservations import (
     OrderBinding,
@@ -38,6 +42,9 @@ from trader_domain.risk_reservations import (
 from trader_domain.venues import VenueId
 
 if TYPE_CHECKING:
+    from collections.abc import Mapping
+
+    from trader.risk.memory_store import DecisionReceipt, RequestKey
     from trader_domain.paper_financial import PaperFinancialCut
 
 _OWN = make_reservation()
@@ -180,3 +187,92 @@ def test_an_observed_profile_latency_change_still_commits_and_a_listing_change_r
     assert _holds(then, faster, reserved)
     relisted = _cut(reserved, _Engine(profile=_Profile(tick_size=Decimal("0.20"))), margin)
     assert not _holds(then, relisted, reserved)
+
+
+def assert_committed_recheck_predecessor(
+    decided: NativePaperSource,
+    current: NativePaperSource,
+    known: DecisionReceipt,
+    ledger: ReservationLedger,
+    receipts: Mapping[RequestKey, DecisionReceipt],
+) -> None:
+    """Actual native service supplies its committed DATA; no Root or receipt is fabricated."""
+    before, _policy = decided.validated_originals()
+    now, _policy = current.validated_originals()
+    assert now.inputs.reservation_ledger == ledger
+    approval = known.answer.approval
+    assert approval is not None
+    old_ids = {row.spec.original.reservation_id for row in before.inputs.reservation_ledger.items}
+    parent = next(
+        receipt
+        for receipt in receipts.values()
+        if receipt.answer.approval is not None and receipt.answer.approval.reservation_id in old_ids
+    )
+    assert parent.answer.approval is not None
+    assert parent.answer.approval.reservation_id != approval.reservation_id
+    assert _entry_economic_predecessor_holds(decided, current, known, ledger, receipts)
+    assert not _entry_economic_predecessor_holds(decided, current, known, ledger, {})
+    assert not _entry_economic_predecessor_holds(decided, current, parent, ledger, receipts)
+    assert not _entry_economic_predecessor_holds(
+        decided, current, known, before.inputs.reservation_ledger, receipts
+    )
+
+    def changed_source(cut: PaperFinancialCut) -> NativePaperSource:
+        return NativePaperSource(
+            version=1,
+            cut_json=encode_financial(cut).decode("utf-8"),
+            policy_json=current.policy_json,
+        )
+
+    # Independent financial field names: each real pool guard must reject its own change.
+    for name in (
+        "seed",
+        "external_flows",
+        "realized_pnl",
+        "commissions",
+        "funding",
+        "posted_margin",
+        "pending_margin",
+        "isolated_debt",
+        "available_cash",
+        "unrealized_pnl",
+        "wallet",
+        "margin",
+        "undispatched_reservation_margin",
+    ):
+        pool = now.pools[0]
+        terms: PaperCashAmount = getattr(pool, name + "_terms")
+        one = PaperCashAmount.identity(
+            one=True,
+            unit=terms.unit,
+            dimensions=terms.dimensions,
+            root=terms.root_sha256,
+            utc=terms.utc_ns,
+        )
+        increased = terms.combine(
+            one, "ADD", unit=terms.unit, root=terms.root_sha256, utc=terms.utc_ns
+        )
+        changed_pool = type(pool).model_validate(
+            pool.model_dump() | {name + "_terms": increased}, strict=True
+        )
+        cut = type(now).model_validate(
+            now.model_dump() | {"pools": (changed_pool, *now.pools[1:])}, strict=True
+        )
+        assert not _entry_economic_predecessor_holds(
+            decided, changed_source(cut), known, ledger, receipts
+        ), name
+
+    state = now.states[0]
+    engine = state.engines[0]
+    changed_engine = type(engine).model_validate(
+        engine.model_dump() | {"leverage": engine.leverage + 1}, strict=True
+    )
+    changed_state = type(state).model_validate(
+        state.model_dump() | {"engines": (changed_engine, *state.engines[1:])}, strict=True
+    )
+    cut = type(now).model_validate(
+        now.model_dump() | {"states": (changed_state, *now.states[1:])}, strict=True
+    )
+    assert not _entry_economic_predecessor_holds(
+        decided, changed_source(cut), known, ledger, receipts
+    )

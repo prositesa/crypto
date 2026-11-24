@@ -17,6 +17,7 @@ import pytest
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.risk.input_support import make_reservation
 from tests.unit.risk.support import make_intent
+from tests.unit.risk.test_entry_predecessor import assert_committed_recheck_predecessor
 from tests.unit.service import test_native_paper_economic_currentness as currentness
 from tests.unit.service import test_native_paper_initial_state as initial_cases
 from tests.unit.service import test_native_paper_operating_recovery as recovery_cases
@@ -31,6 +32,7 @@ from trader.admin.ctl.clock_service import BinanceNativeClockParts
 from trader.execution.engine import ExecStatus
 from trader.execution.settings_writes import SettingsVerdict
 from trader.risk.engine import retry_observation
+from trader.risk.memory_store import EvaluationRequest, RecheckRequest, bound_decision_context
 from trader.store.repos.paper import PaperRepository
 from trader.sys.service import paper_financial_source as defining_source
 from trader.sys.service.paper_clock import NativePaperClockBundle
@@ -47,6 +49,7 @@ from trader_domain.paper_financial import encode_financial, native_paper_project
 from trader_domain.paper_ports import encode_transition
 from trader_domain.risk_book import RiskScope
 from trader_domain.risk_ceilings import native_paper_guard_facts
+from trader_domain.risk_inputs import NativePaperSourceV2
 from trader_domain.risk_intent import IntentOrigin, RiskBook
 from trader_domain.risk_reservations import (
     OrderBinding,
@@ -872,6 +875,64 @@ def test_actual_confirmed_leverage_market_keeps_original_provenance_and_undispat
                 )
                 == unchanged_settings
             )
+
+    asyncio.run(scenario())
+
+
+def test_actual_committed_settings_recheck_native_predecessor_keeps_financial_guards(
+    initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    async def scenario() -> None:
+        async with (
+            read_cases._active_case(initial_inputs, monkeypatch) as active,
+            system_cases._actual_setting_chain(
+                active, initial_inputs, observe_cost=False
+            ) as actual,
+            system_cases._live_setting_peer(actual),
+        ):
+            original, case = actual.original, active.case
+            deadline = _deadline(actual)
+            try:
+                await actor_cases._observe_market_as_production(original, deadline)
+                admitted = await original.intake.evaluate(
+                    original.intent,
+                    actor_cases._ActualPaperOccupancy(actual.records).occupied(original.intent),
+                )
+                assert admitted.answer is not None, admitted.refusal
+                assert admitted.answer.approval is not None
+                setting = await actual.coordinator.prepare(original.intent, deadline_ns=deadline)
+                assert setting.verdict is SettingsVerdict.READY
+                await actor_cases._observe_market_as_production(original, deadline)
+                prior = case.owner.lookup(EvaluationRequest(original.intent))
+                assert prior is not None
+                answer = await original.risk.recheck(original.intent, admitted.answer)
+                assert answer.approval is not None
+                known = case.owner.lookup(
+                    RecheckRequest(original.intent, prior.records[-1].record_hash)
+                )
+                assert known is not None
+                assert known.answer == answer
+                assert known.context is not None
+                before = bound_decision_context(known.context).payload.decision.inputs.native_paper
+                assert isinstance(before, NativePaperSourceV2)
+                await actor_cases._observe_market_as_production(original, deadline)
+                book = case.owner.read(RiskBook.PAPER)
+                assert book is not None
+                current = await case.owner.capture_source_async(book.stamp, deadline_ns=deadline)
+                root = case.owner._capture_root()
+                census = await physical_census(case)
+                assert_committed_recheck_predecessor(
+                    before.economic_source,
+                    current.economic_source,
+                    known,
+                    book.ledger,
+                    root.receipts,
+                )
+                assert case.owner.read(RiskBook.PAPER) == book
+                assert await physical_census(case) == census
+                assert not case.owner.machine_snapshot().orders
+            finally:
+                await case.financial.quiesce_economic()
 
     asyncio.run(scenario())
 

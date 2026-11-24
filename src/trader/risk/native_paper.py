@@ -100,6 +100,7 @@ from trader.risk.paper_config import (
     NativePaperConfigurationWork,
 )
 from trader.risk.prepared import EntryCommitted
+from trader.risk.presend_recheck import one_committed_presend_recheck
 from trader.risk.replay_scope import _snapshot_replay_scope
 from trader.risk.reservations import Dispatch, Fill, Terminal, Unknown
 from trader_domain import venues as native_quote_segments
@@ -147,7 +148,7 @@ from trader_domain.venue_models import VenueOrder, VenueResult
 from trader_domain.venues import InstrumentKey
 
 if TYPE_CHECKING:
-    from collections.abc import Awaitable, Callable
+    from collections.abc import Awaitable, Callable, Mapping
     from contextlib import AbstractAsyncContextManager
     from weakref import ReferenceType
 
@@ -778,8 +779,9 @@ def _entry_pools_hold(then: PaperFinancialCut, now: PaperFinancialCut, own: froz
 def _entry_economic_predecessor_holds(
     decided: NativePaperSource,
     current: NativePaperSource,
-    reservation_id: str | None,
+    known: DecisionReceipt,
     risk_ledger: ReservationLedger,
+    receipts: Mapping[RequestKey, DecisionReceipt],
 ) -> bool:
     """ENTRY-PREDECESSOR-OWN-RESERVATION-20261122 (PRICE-MOVES-LIMIT-ORDERS): the current
     economic cut may differ from the decision's only by (1) valuation and time and (2) catching
@@ -788,18 +790,29 @@ def _entry_economic_predecessor_holds(
     undispatched reservation margin moved, 0 -> 82.76, DIAG-PATHNEXT-d24a0861-B); the
     undispatched margin may grow by exactly that reservation's derived margin. Any fill,
     position, order, income, flow, settlement, context or other reservation refuses. The entry
-    is then written on the current (newest) cut."""
+    is then written on the current (newest) cut.
+
+    ENTRY-ONE-COMMITTED-RECHECK-CONSERVATION-20261124 additionally permits exactly one
+    early unsent conserving replacement committed as THIS retained receipt. Its existing
+    margin transfers rather than grows; every other engine/context/pool amount stays equal.
+    """
     if canonical_bytes(decided.model_dump()) == canonical_bytes(current.model_dump()):
         return True
-    if reservation_id is None:
+    approval = known.answer.approval
+    if approval is None or approval.reservation_id is None:
         return False
     then, now = decided.validated_originals()[0], current.validated_originals()[0]
-    own = _entry_own_reservation(then, now, reservation_id, risk_ledger)
-    return (
-        own is not None
-        and _entry_engines_unchanged(then, now)
-        and _entry_pools_hold(then, now, own)
-    )
+    own = _entry_own_reservation(then, now, approval.reservation_id, risk_ledger)
+    if own is None:
+        if now.inputs.reservation_ledger != risk_ledger or not one_committed_presend_recheck(
+            then.inputs.reservation_ledger,
+            now.inputs.reservation_ledger,
+            receipts,
+            known=known,
+        ):
+            return False
+        own = frozenset()
+    return _entry_engines_unchanged(then, now) and _entry_pools_hold(then, now, own)
 
 
 def prepare_native_paper_entry(
@@ -845,8 +858,9 @@ def prepare_native_paper_entry(
     if type(supplied) is not NativePaperSourceV2 or not _entry_economic_predecessor_holds(
         supplied.economic_source,
         source.economic_source,
-        None if approval is None else approval.reservation_id,
+        held,
         book.ledger,
+        base.receipts,
     ):
         raise InvalidCommit("native PAPER entry economic predecessor changed")
     if (

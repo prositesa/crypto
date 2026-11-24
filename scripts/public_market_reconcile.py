@@ -844,7 +844,17 @@ def reconcile_day(request: Request) -> dict[str, Any]:  # noqa: C901, PLR0912, P
                         "archive_other_day_rows": db.execute(
                             "SELECT count(*) FROM official WHERE day!=?", (r.day,)
                         ).fetchone()[0],
-                        "live_files": snapshots,
+                        # Receipt identity is the stable byte/stat snapshot. The
+                        # actual per-read barrier remains in private cache proof.
+                        "live_files": [
+                            {
+                                key: value
+                                for key, value in item.items()
+                                if key != "verified_after_ctime_ns"
+                            }
+                            for item in snapshots
+                        ],
+                        "live_verification_policy": CACHE_POLICY,
                         "counts": counts,
                         "artifacts": artifacts,
                         "status": "MISMATCH"

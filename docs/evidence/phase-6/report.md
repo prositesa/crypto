@@ -41,3 +41,15 @@ The saved portal/version/tooling carriers and PRs remain preserved. Continue sim
 ## Portal and device simplification
 
 The portal projection and device custody slices remove in-process Code/globals/descriptor/callable authentication and their donor-only tests. Direct production consumers preserve real private read consistency and native time/entropy selection, Linux UID/peer/file/FD/lock/durability, cookie/hash-CSRF/revocation, task/deadline and external request validation. Exact inventories are `.cache/integration/p6-portalview-simplify-01a20b61/retired-tests.json` and `.cache/integration/p6-devices-simplify-01a20b61/retired-tests.json`. Full current affected qualification, mutation and review are pending; no source-only receipt grants phase acceptance.
+
+## Qualifying source98632 boundary evidence
+
+Official full pre-gate on `98632d9da499b2ce39e69dac3a424396fcd31a38` is GREEN: strict Mypy99 files, fence net_new0/shim0, one actual exception-diagnostic REAL use. Tool-selected leg A is GREEN3428, receipt PROVEN_CLEAN_AND_UNCHANGED, byte archive SHA256 `82790c24bd91974e43afe110cf49b8e5b6e1484a94052d725d8fd5497edd81b6`; official owned frozen cleanup completed. Full89-path affected B is still running and has no final verdict. Independent integrated source review is CLOSED0 through this exact source.
+
+The semantic timer mutant `483bb0036942212c8c332eb2f25eabdc9bdb767f` restores only the old legacy-receipt restriction and is killed by the current-STATUS backoff control. It is preserved on `codex/mut-p6-timer-01a20b61-never-merge`; diagnostic archive SHA256 `79733e86f0bb3c6ccf7ec281644632bdd6546484fa97ff4032d23f8f2fa32dee`. Original diagnostic139 archive SHA256 `fe577a5835baf64b6bdd16f8a7be1280418a29dd5538d81512f2236a8c8f9802`. Both original raw logs remain, and the verified-owned frozen worktrees were removed after byte checks.
+
+## Account timing and shared source adoption
+
+The explicit user decision SIGNIN-AT-P7-P8-ACCEPTANCE-20261113 defers real provider sign-ins, captures, real-account canaries and L0/L1 probes to the Phase7/8 acceptance session. AI-HEALTH-PRODUCER-20261121 preserves healthy-brain risk gating and does not revoke that timing. Phase6 must deliver and qualify the account-free mechanisms now; real-account duties stay named deferred obligations, never passing evidence or an early sign-in request.
+
+Actual current VERSION source still reports missing schema exports. The retained reviewed Core20/startupjoin3 proposal is adapted, without old own-code fences, in `.cache/integration/p6-schema-export-01a20b61/READY.json`. It preserves original Root-only `release.schemas` and actual current Core/market SchemaFacts. P5-specific adoption must preserve the actual retained bootstrap worker and `_AdminLifetime`; its bounded owner release is requested on main. Cache statics are not adopted source, runtime/native/default acceptance or a passing release.

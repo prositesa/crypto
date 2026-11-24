@@ -51,25 +51,44 @@ SHA256 `fe720d0a993ce783f6f2dd7d5b3f184dae83e9c8f03d0f8838b7c20f3140d073`.
 The review's old target allocation is superseded by the current mapping below;
 its source inspection is reused without a duplicate review.
 
-P7 is executing the existing publication's planned official prerequisite labels
-`P6-NATIVE55-9ADA-B` and `P6-NATIVE55-9ADA-A` on a separate immutable9ada checkout,
-basea47, without changing P6 source ownership. Full pre-gate is GREEN; B11 affected
-paths is running. A10 paths finished4 FAILED/1167 PASS/1 registered router-only
-skip in40.06s, clean unchanged, byte-verified archive SHA256
-`dd9ebfff3d40f708deacb853e12aa36e819ff75d74a91c0a3a074b83f7e08fe5`, owned frozen
-tree removed. The four failed tests expose the legitimate uncollected autostart
-helper in the skip-marker scan, stale reviewed-dispatch/retirement static pins,
-and a real missing `brain_cli_install.py`0644 row in the IMAGE/courier library table.
-The actual skip allowset and every physical/native protection remain required.
-P7 prepares a bounded exact repair in its cache and requested P6's adoption or
-release of those five paths; no source has been overwritten and no native job
-will launch on this RED input.
+P7 executed the publication's original exact9ada/basea47 prerequisites. B11
+finished4 FAILED/2620 PASS/1 registered router-only skip396.66s, archive SHA256
+`9d3c27842e3842fab57e0ff92b04ccab1a8c28179ca3437f602564f189f87393`;
+A10 finished4 FAILED/1167 PASS/1 registered skip40.06s, archive SHA256
+`dd9ebfff3d40f708deacb853e12aa36e819ff75d74a91c0a3a074b83f7e08fe5`.
+Both were clean unchanged and their owned frozen trees removed. The four causes
+were the legitimate uncollected autostart helper in the marker scan, four stale
+reviewed-dispatch/retirement static pins, and the missing installer0644 IMAGE
+library row. The existing skip allowset and physical protections were retained.
 
-The prepared P7 native55 driver composes the existing official frozen-source,
-receipt, archive and cleanup APIs. Only after exact-source x86 B plus required A
-are GREEN will it invoke the original closed `cli-installed` courier on test2.
-This is an unrun native installer component diagnostic; normal uid1000 pytest
-and a prepared driver do not supply privileged native or whole-phase evidence.
+P6 adopted the measured P7 packet in exact
+`b915742b55ee520225fac79697bbd39e7bc05317`: four supplied files byte-exact, with
+one additional independent derived-source-set literal in the fifth. Its existing
+integrated review closed0 (`p7-adoption/independent-review.json`, SHA256
+`b616ea5e1a6e10a58e746d9c171a89dfac4c1b828dd3213052672eb26c274510`).
+The official full pre-gate and selected B6 paths passed2552 cases413.06s, zero
+other outcomes, exact clean unchanged/archive/owned cleanup proven. Receipt
+`P7-NATIVE55-B915-B-20261124`, archive SHA256
+`ab5abf57344a2ae9dad8e74457bf461f6305918d5e0c491619615bd21edecc78`.
+The same tool selected A=[]: `P7-NATIVE55-B915-A-20261124` is NOT_REQUIRED,
+not an A pass; no A leg launched. Its archive SHA256 is
+`e942f38fb733469e0283b2b4eb3b1e936d69199ea297e8a23e0584d60317849f`.
+
+The first native attempt stopped in local preparation before freeze, SSH,
+receipt or any native resources. The glue's redundant five-wheel read compared
+whole stat values; the read itself changed only access time. All five hashes and
+nine stable custody fields matched. Actual before/after observations are in
+`prerequisite-execution/B915-native-wheel-first-failure.json`, SHA256
+`c2d1dd584029ea9611bb7994bc0ba41b583a71adaa1af28b287a3e0039624041`.
+The official host `fresh_artifacts` contains the same invalid comparison. P7
+prepared the exact two-file repair at `native55-execution/repair-atime-b915/`;
+P6 retains source adoption and its existing integrated review. Nine stable
+identity/write fields, source pins, wheel hashes/ZIP/size/link/ownership protection
+remain. Five real Linux controls are still UNRUN. The glue successor delegates
+actual wheel validation once to the original courier and remains unbound until
+the repaired committed source is qualified. Original refusal, driver and plan
+are preserved; known-bad source is not retried and no native acceptance claimed.
+The unused global native slot was released; no target cleanup was needed.
 
 The user's later dedicated-target decision assigns new P7 native jobs to
 `--target test2` / `trader-test2`; P5 uses test3 and P6 uses test. Existing global

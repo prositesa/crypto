@@ -34,19 +34,24 @@ Current P6 VERSION2bef18ef11 adopted the six released inputs and acknowledged th
 handoff. Bounded P7-facing source inspection found zero new production defects;
 all11 native helper source pins match. The five exact locked wheels are also
 present at that helper's fixed cache path. These are source/input readiness,
-not native execution. The original courier has subsequently been adopted in
-current VERSION9ada5008ac with existing integrated source review0. P7 is running
-its official x86 prerequisites: full pre-gate GREEN, B11 paths active; A10 paths
-RED4/1167PASS/1 registered router-only skip40.06s, clean unchanged/archived/owned
-frozen removed. P7 prepares the bounded actual IMAGE-table/observer repair while
-P6 retains source ownership. The [shared-runtime record](shared-runtime-integration.md)
-binds exact failures, review and receipts. No native component launched on RED.
-All new P7 native jobs use explicit `--target test2`; previous test2 evidence
-remains unchanged.
+not native execution. The original courier was adopted in9ada; its original B/A
+exposed the same4 failures, both archived clean unchanged with owned cleanup.
+P6 adopted P7's bounded repair in exactb915742b55 with source review0. Official
+full pre-gate/selected B6 passed2552 cases413.06s, no other outcomes; the tool
+selected A=[]/NOT_REQUIRED with no A run. Both archives and cleanup are proven.
+The first native attempt then stopped locally before freeze/SSH/receipt/native:
+a read changed only wheel access time, which the glue and official host artifact
+boundary incorrectly included in file identity. All5 hashes match. P7 prepared
+the two-file stable-identity repair and removed duplicate live wheel reads from
+its glue; actual P6 source adoption/review/changed-input qualification remain
+pending. Native0, unused slot released. Exact source, original refusals and
+receipts are in the [shared-runtime record](shared-runtime-integration.md).
+All new P7 native jobs use explicit `--target test2`; historical evidence remains
+bound to its actual original source/target.
 
 | Remaining full-phase obligation | State and exact dependency |
 |---|---|
-| Shared Root/release/native55/IMAGE producer and default composition | OPEN; six P7 files and the original native courier are adopted through9ada. Actual x86 prerequisite A exposed4 failures; bounded repair is prepared without overwriting P6-owned source. Whole/default/native acceptance remains required. The [shared-runtime handoff](shared-runtime-integration.md) records exact inputs and qualification limits. |
+| Shared Root/release/native55/IMAGE producer and default composition | OPEN; courier repaired/qualified onb915 (B2552, A not required, review0). First native preparation found the host atime identity defect; bounded source repair is prepared for P6 adoption. Actual Root/default/native acceptance remains required. The [shared-runtime handoff](shared-runtime-integration.md) records exact scope. |
 | Actual approved CLI installation, measured installed-tree pin and activation | OPEN; an offline candidate digest or DATA intake receipt cannot supply Root-installed truth. |
 | B6 actual runner/attestd/helper S01–S26, OS/no-tools/secret controls, full genuine mutations and restart/recovery/rollback | OPEN; bounded installer unit/property passes do not replace this path. |
 | Paired early portal, official account status/sign-in and first canary | OPEN; prepare the single user-only portal session at the previously approved P7/P8 acceptance point. |

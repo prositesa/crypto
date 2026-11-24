@@ -17,16 +17,18 @@ import pytest
 from tests.unit.config.support import HUMAN, row, valid_bootstrap
 from tests.unit.service import canary_status_fixture as data
 from tests.unit.service import test_brain_canary_schedule as original
+from tests.unit.service import test_brain_current_status as startup
 from tests.unit.service.brain_status_fixture import (
     owned_status_files as owned_status_files,  # noqa: PLC0414 -- Existing protected-file DATA; no global defaults changed.
 )
 from trader.agent.brain.accounts import AccountBook
 from trader.agent.brain.budget import BudgetRefusedError
 from trader.agent.brain.canary_history import CanaryHistory
-from trader.agent.brain.canary_schedule_history import CanaryScheduleHistory
+from trader.agent.brain.canary_schedule_history import CanaryScheduleHistory, ScheduledCanary
 from trader.agent.brain.runtime import RuntimeRefusedError
 from trader.config.brain_keys import AI_MAX_CONCURRENT_CALLS, MIN_GAP_KEYS, MODEL_KEYS, RAMP_KEYS
 from trader.config.settings import build_settings
+from trader.sys.service.brain_canary import HumanCanaryOwner
 from trader.sys.service.brain_canary_schedule import AutomaticCanaryOwner, _signin_source
 from trader_domain import brain_adminwire as aw
 from trader_domain.brain_canary_schedule import (
@@ -53,6 +55,7 @@ from trader_domain.brain_wire import (
     LinkVerb,
     ProviderStatusReport,
 )
+from trader_domain.canonical_json import canonical_bytes
 from trader_domain.clock import NS_PER_S, ManualClock
 
 if TYPE_CHECKING:
@@ -740,6 +743,123 @@ def test_actual_rejected_human_probe_seeds_backoff_before_unpaid_signin(
                 assert boundary.body.request.cycle_id == expected_scope
                 assert boundary.body.request.account_id == rig.account
                 assert CanaryScheduleHistory(rig.journal).backoff(data.P) is None
+
+    asyncio.run(run())
+
+
+async def _seed_startup_canary(
+    value: startup.StartupData, human: HumanCanaryOwner, trigger: str
+) -> tuple[ScheduledCanary, int]:
+    request = aw.AdminWriteV2(
+        v=2,
+        request_id="startup-timer-human-probe-DATA",
+        verb=AdminVerb.TEST,
+        device_id="synthetic-human-device",
+        provider_id=data.P,
+        if_settings_sha256=value.files.current_digest,
+        changes=(),
+    )
+    assert type(value.admin.handle(request)) is aw.AdminStateV2
+    async with asyncio.timeout(2):
+        first = await value.channel.sent.get()
+    assert type(first.body) is BrainInvocationV1
+    echo = human._calls[data.P].job.probe_echo if trigger == "idle" else "wrong-echo"
+    text = canonical_bytes({"ok": True, "echo": echo}).decode("ascii")
+    until = value.clock.now_utc_ns() + 3600 * NS_PER_S
+    answer = original.old.call_result(
+        request_id=first.body.request.request_id,
+        provider_id=data.P,
+        account_id=value.account,
+        model=data.MODEL,
+        model_reported=data.MODEL,
+        cli_version=value.session.hello.cli_version,
+        output_json=None if trigger == "quota" else text,
+        output_sha256=None
+        if trigger == "quota"
+        else hashlib.sha256(text.encode("ascii")).hexdigest(),
+        outcome=CallOutcome.ABSTAIN if trigger == "quota" else CallOutcome.OK,
+        reason=BrainReason.QUOTA_EXHAUSTED if trigger == "quota" else None,
+        quota_until_utc_ns=until if trigger == "quota" else None,
+        started_utc_ns=value.clock.now_utc_ns(),
+        received_utc_ns=value.clock.now_utc_ns(),
+        latency_ms=0,
+    )
+    receipt = value.runtime.receive(value.session, answer)
+    assert receipt is await human._calls[data.P].future
+    history = CanaryScheduleHistory(value.journal)
+    source = history.idle(data.P, value.account) if trigger == "idle" else history.backoff(data.P)
+    assert source is not None
+    due = until if trigger == "quota" else source.due_utc_ns
+    assert not value.runtime._signins
+    return source, due
+
+
+@pytest.mark.parametrize("trigger", ["backoff", "quota", "idle"])
+def test_genuine_startup_status_resumes_durable_canary_timer_without_a_signin(
+    tmp_path: Path,
+    owned_status_files: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    trigger: str,
+) -> None:
+    async def run() -> None:
+        async with startup.startup_data(tmp_path, owned_status_files, monkeypatch) as value:
+            check = await value.check()
+            value.runtime.account_current_status(value.session, value.report(check))
+            invocation = value.runtime._invocations
+            assert invocation is not None
+            human = HumanCanaryOwner(value.runtime, value.files, value.contexts, invocation)
+            value.admin.bind_canary(human)
+            human.start()
+            waiter = TimeDataWaiter(value.clock)
+            owner = AutomaticCanaryOwner(human, waiter=waiter)
+            value.admin.bind_canary_event(owner.event)
+            try:
+                source, due = await _seed_startup_canary(value, human, trigger)
+                owner.start()
+                await settled()
+                assert value.channel.sent.empty()
+                waiter.advance(due - value.clock.now_utc_ns() - 1)
+                value.installation.refresh()
+                await settled()
+                assert value.channel.sent.empty()
+                waiter.advance(1)
+                value.installation.refresh()
+                async with asyncio.timeout(2):
+                    sent = await value.channel.sent.get()
+                assert type(sent.body) is BrainInvocationV1
+                assert sent.body.request.cycle_id == source.scope_id
+                assert sent.body.request.account_id == value.account
+                assert not value.runtime._signins
+                assert (
+                    sum(type(row.record) is AiDispatchRecord for row in value.journal.replay()) == 2
+                )
+                job = owner._calls[data.P].job
+                text = canonical_bytes({"ok": True, "echo": job.probe_echo}).decode("ascii")
+                result = original.old.call_result(
+                    request_id=sent.body.request.request_id,
+                    provider_id=data.P,
+                    account_id=value.account,
+                    model=data.MODEL,
+                    model_reported=data.MODEL,
+                    cli_version=value.session.hello.cli_version,
+                    output_json=text,
+                    output_sha256=hashlib.sha256(text.encode("ascii")).hexdigest(),
+                    started_utc_ns=value.clock.now_utc_ns(),
+                    received_utc_ns=value.clock.now_utc_ns(),
+                    latency_ms=0,
+                )
+                assert (
+                    value.runtime.receive(value.session, result)
+                    is await owner._calls[data.P].future
+                )
+                assert value.runtime.budget.view(data.P).in_flight == 0
+                assert len(CanaryHistory(value.journal).snapshot()) == 2
+                assert CanaryScheduleHistory(value.journal).backoff(data.P) is None
+            finally:
+                owner.begin_close()
+                waiter.gate.set()
+                await owner.close()
+                human.close()
 
     asyncio.run(run())
 

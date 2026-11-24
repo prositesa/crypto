@@ -88,7 +88,8 @@ Its integration architecture failures remain open; no B/native acceptance is cla
 The other measured architecture causes retain their original owner and evidence.
 Actual Root/hash/path/custody checks remain; do not knowingly replay the bad mode.
 
-Current incident disposition is still blocked before any SSH. Exactbf5a53f5 has
+The original incident disposition refusals remain preserved. Controlled census/retire
+has not run; subsequent read-only SSH authentication probes are recorded below. Exactbf5a53f5 has
 privileged-purpose review0. The original full pre-gate refused its intentionally
 historical80573 input pin (archivec0f025fe); the reviewed bounded workflow correction
 2e593267/actual controls9 preserves original inputs and all ordinary current pins.
@@ -122,6 +123,28 @@ private CA inside1010 vault, server private key at Root, explicit BOUND/TLS setu
 without slot STATE, and original Root ownership through setup retirement into
 fresh normal startup. No auto key generation/approval, counterfeit slot truth,
 new Claude authority, device trust or phase acceptance follows from static proof.
+
+Latest exact-source qualification: P6 adopted central Clock composition in
+b9f4383aabb7/basef240. The same privileged review SOURCE_CLOCK2_CLOSED_0/07f076f4
+and finite archived-input tool review11/tool43acd2 are closed. Official affected
+B2705PASS/1existing SI5 native-only skip375.61s is GREEN, archive466f1426, clean
+unchanged/owned freeze removed. Full pre-gate selects A=[] NOT_REQUIRED; no A test.
+This source result supersedes the three earlier R1 failures only for its exact scope.
+
+Two metadata attempts then stopped before invoking the controlled census handler:
+Windows SSH authentication failed at the public load observation. Archives27e04f4d
+and26aac9a0 preserve both outcomes; no handler receipt, census or ACK was produced.
+After no-dispatch/source/archive proof, only those two new owned metadata freezes
+were removed via official cleanup. Original81dd namespace/freeze remain untouched.
+Read-only target authentication proves trader-test2/UID0 is reachable with the
+existing configured key using approved C314. The same source/client/key/CWD fails
+under project virtualenvs: public debug and native whoami prove Medium versus Low
+Windows integrity and Low's denied SSH-agent pipe. No integrity, ACL or credential
+change is authorized by this result. A bounded CACHE native-fact timestamp proposal
+is being prepared: keep host transport stdlib, measure the probe's own read timing
+on the guest, separate from canonical census/state/ACK, with no financial time
+or freshness authority. Actual source adoption/review/qualification remains required
+before trying that new wire protocol; neither B9 nor disposal closes native55/P7.
 
 | Remaining full-phase obligation | State and exact dependency |
 |---|---|

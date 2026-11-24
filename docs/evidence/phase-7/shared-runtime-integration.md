@@ -228,3 +228,12 @@ interpreter line in f2402b80f0; proper shared read-clock composition, actual
 consumer policy review and exact qualification remain before SSH. IMAGEadf B
 ended2846PASS/6FAIL797.56s/archivebb421c04; A2 remains GREEN. Preserve all six
 architecture findings, including the different import-contract fingerprint.
+
+Exactb9/basef240 central Clock repair subsequently qualified B2705PASS/1existing
+native-only skip375.61s/archive466f1426, A[] NOT_REQUIRED, same source/tool review0,
+clean/owned freeze removed. Metadata transport then exposed a real Windows boundary:
+C314 Medium authenticates the same fixedtest2/key while workspace virtualenvs Low
+cannot open the Windows agent pipe. Two attempts failed before controlled handler,
+archived27e04f4d/26aac9a0; new metadata freezes removed only after no-dispatch proof,
+old81dd preserved. Do not raise integrity/changeACL/copykeys. Native read-time wire
+is a proposal requiring actual owner/review/qualification; no RootACK or retirement.

@@ -3739,8 +3739,10 @@ class NativePaperRiskRepository:
             return result.applied
 
     async def commit_primary_observed_async(self, reception: object) -> bool:
-        source, operations = _observed_source(self)
-        members = operations["primary_observation_capture"](source, self, reception, caller=True)
+        source, _operations = _observed_source(self)
+        members = cast("_NativePaperObservationSource", source).primary_observation_capture(
+            self, reception, caller=True
+        )
         kind = native_paper_observed_input_type()
         if type(members) is not tuple or len(members) != len(kind.__annotations__):
             raise InvalidCommit("PAPER_PRIMARY_ORIGINAL_SOURCE_CAPTURE_REQUIRED")
@@ -3797,8 +3799,10 @@ class NativePaperRiskRepository:
             return result.applied
 
     async def commit_primary_query_async(self: NativePaperRiskRepository, handle: object) -> bool:
-        source, operations = _observed_source(self)
-        members = operations["primary_query_capture"](source, self, handle, caller=True)
+        source, _operations = _observed_source(self)
+        members = cast("_NativePaperObservationSource", source).primary_query_capture(
+            self, handle, caller=True
+        )
         kind = native_paper_query_input_type()
         if type(members) is not tuple or len(members) != len(kind.__annotations__):
             raise InvalidCommit("PAPER_PRIMARY_ORIGINAL_SOURCE_CAPTURE_REQUIRED")
@@ -3868,9 +3872,8 @@ class NativePaperRiskRepository:
         captured = cell.captured
         if captured.repository is not self or captured.lease is not handle:
             raise InvalidCommit("PAPER_PRIMARY_QUERY_DISPOSITION_OWNER_REQUIRED")
-        source, methods = _observed_source(self)
-        methods["check_primary_query_capture"](
-            source,
+        source, _methods = _observed_source(self)
+        cast("_NativePaperObservationSource", source).check_primary_query_capture(
             self,
             handle,
             tuple(getattr(captured, name) for name in type(captured).__annotations__),
@@ -3895,9 +3898,8 @@ class NativePaperRiskRepository:
         if any(work is cell.work for work in self._works):
             raise InvalidCommit("PAPER_PRIMARY_QUERY_PHYSICAL_REAP_REQUIRED")
         captured = cell.captured
-        source, methods = _observed_source(self)
-        methods["check_primary_query_capture"](
-            source,
+        source, _methods = _observed_source(self)
+        cast("_NativePaperObservationSource", source).check_primary_query_capture(
             self,
             handle,
             tuple(getattr(captured, name) for name in type(captured).__annotations__),
@@ -4426,6 +4428,70 @@ def native_paper_observed_input_type() -> type[_NativePaperObservedInput]:
     return _NativePaperObservedInput
 
 
+type _NativePaperObservedMembers = tuple[
+    NativePaperRiskRepository,
+    ReferenceType[object],
+    ReferenceType[object],
+    ReferenceType[asyncio.Task[object]],
+    object,
+    _Root,
+    NativePaperMachineSnapshot,
+    DispatchRecord,
+    OrderEvidence,
+    int,
+    object,
+    str,
+]
+
+type _NativePaperQueryMembers = tuple[
+    NativePaperRiskRepository,
+    ReferenceType[object],
+    ReferenceType[object],
+    ReferenceType[asyncio.Task[object]],
+    object,
+    _Root,
+    NativePaperMachineSnapshot,
+    DispatchRecord,
+    OrderEvidence,
+    int,
+    PaperSaved,
+    NativePaperSourceV2,
+    str,
+]
+
+
+class _NativePaperObservationSource(Protocol):
+    """Ordinary typed callbacks on the repository's actual financial Source."""
+
+    def primary_observation_capture(
+        self, repository: NativePaperRiskRepository, reception: object, *, caller: bool
+    ) -> _NativePaperObservedMembers: ...
+
+    def check_primary_observed_capture(
+        self,
+        repository: NativePaperRiskRepository,
+        reception: object,
+        members: tuple[object, ...],
+        *,
+        caller: bool,
+        current: bool,
+    ) -> None: ...
+
+    def primary_query_capture(
+        self, repository: NativePaperRiskRepository, handle: object, *, caller: bool
+    ) -> _NativePaperQueryMembers: ...
+
+    def check_primary_query_capture(
+        self,
+        repository: NativePaperRiskRepository,
+        handle: object,
+        members: tuple[object, ...],
+        *,
+        caller: bool,
+        current: bool,
+    ) -> None: ...
+
+
 def _observed_source(repository: NativePaperRiskRepository) -> tuple[object, dict[str, Any]]:
     backend = repository._store  # noqa: SLF001 -- Existing physical Store owner.
     backend.check_metadata()
@@ -4639,9 +4705,9 @@ def _check_native_paper_observed(
     if captured.retired:
         raise InvalidCommit("PAPER_PRIMARY_RETIRED_CAPTURE")
     fields = tuple(getattr(captured, name) for name in _NativePaperObservedInput.__annotations__)
-    source, operations = _observed_source(captured.repository)
-    operations["check_primary_observed_capture"](
-        source, captured.repository, captured.reception, fields, caller=caller, current=current
+    source, _operations = _observed_source(captured.repository)
+    cast("_NativePaperObservationSource", source).check_primary_observed_capture(
+        captured.repository, captured.reception, fields, caller=caller, current=current
     )
     return captured
 
@@ -4675,9 +4741,9 @@ def _check_native_paper_query(
     if captured.retired:
         raise InvalidCommit("PAPER_PRIMARY_RETIRED_CAPTURE")
     fields = tuple(getattr(captured, name) for name in _NativePaperQueryInput.__annotations__)
-    source, operations = _observed_source(captured.repository)
-    operations["check_primary_query_capture"](
-        source, captured.repository, captured.lease, fields, caller=caller, current=current
+    source, _operations = _observed_source(captured.repository)
+    cast("_NativePaperObservationSource", source).check_primary_query_capture(
+        captured.repository, captured.lease, fields, caller=caller, current=current
     )
     return captured
 

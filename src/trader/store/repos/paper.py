@@ -1860,6 +1860,7 @@ class PaperRepository:
                 raise RepositoryError("PAPER_JOURNAL_ORIGINAL_COMMITTED_WRITER_REQUIRED")
             self._sync(writer, self._financial_scopes)
             before = self._fingerprint(writer)
+            trusted = self._trust
             journal, current, cut = self._risk, self._risk_publication, self._financial_cut
             if journal is None or current is None or cut is None:
                 raise RepositoryError("PAPER_JOURNAL_CURRENT_PUBLICATION_REQUIRED")
@@ -1919,8 +1920,21 @@ class PaperRepository:
                 )
             post_source: NativePaperSourceV2 | None = None
             post_error: BaseException | None = None
+            still_trusted = self._trust is trusted
             self._trust = None
             try:
+                # OBSERVED-INCREMENTAL-AFTER-OWN-FULL-20261124: the measured TRADE
+                # post-FULL full replay took10.566s before protection. Reuse the
+                # SYSTEM known-append rule; unchanged sync verifies every new row.
+                after = self._fingerprint(writer)
+                if (
+                    still_trusted
+                    and trusted is not None
+                    and trusted.writer() is writer
+                    and trusted.fingerprint == before
+                    and after[1] == before[1]
+                ):
+                    self._trust = _Trust(weakref.ref(writer), after)
                 self._sync(writer, self._financial_scopes)
                 post_cut = self._financial_cut
                 if post_cut is None:

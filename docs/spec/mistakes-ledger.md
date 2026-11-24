@@ -2332,3 +2332,8 @@ Exact observer984f/ca2aaa0e passed direct current strict static and unchanged fu
 ### 2026-11-25 — Prove a pending-child retirement cycle before changing the join
 
 The984f x86 watchdog retained Runtime._retire→Protection.close and a pending protection child while the native publisher was absent; capped stacks alone do not prove every hidden wait. This TEST-FIRST control uses the real producer/Runtime/Writer, original error object and actual cleanup barrier: the child must receive its error after physical reap while full lifetime remains held. Old-product actual RED is still required before Runtime69eceb85. Failure cleanup must release test gates and select only children whose borrower is this exact caller; preserve unexpected siblings/debt and the original failure, never set retired flags or cancel to pass. Setup transport/gate/DB waits are explicit functional constructors, while all production limits/freshness remain unchanged.
+
+
+### 2026-11-25 — Static readiness of a causal control is not its old-product RED
+
+Exact TEST-FIRST328696/d9db86dd passes actual current strict static and full official frozenPG (B1/Aempty/archive0dc3a7dc); all product Runtime/Store/observer code remains old984f. These checks cannot establish the hidden retirement cycle or count as the physical-join repair. Root must run the bounded actual old-product control, retain its original failure/error/real cleanup evidence, then separately authorize Runtime69eceb85. Failure cleanup must release gates and cancel only the actual child borrowed by this caller after the test already failed; unexpected siblings and incomplete joins remain debt. Original GitHub claim push500 was preserved and only that exact verified push retried successfully before source work.

@@ -1,0 +1,36 @@
+[
+  {
+    "file": "scripts/linux_default_ca_control.py",
+    "step": "ruff",
+    "exit_code": 1
+  },
+  {
+    "file": "scripts/native_default_ca.py",
+    "step": "ruff",
+    "exit_code": 0
+  },
+  {
+    "file": "tests/unit/service/default_ca_native_controls.py",
+    "step": "ruff",
+    "exit_code": 1
+  },
+  {
+    "file": "tests/unit/service/default_ca_native_inputs.py",
+    "step": "ruff",
+    "exit_code": 0
+  },
+  {
+    "file": "tests/unit/service/default_ca_native_issuer.py",
+    "step": "ruff",
+    "exit_code": 0
+  },
+  {
+    "file": "tests/unit/service/test_default_ca_native_controls.py",
+    "step": "ruff",
+    "exit_code": 0
+  },
+  {
+    "step": "mypy",
+    "exit_code": 1
+  }
+]

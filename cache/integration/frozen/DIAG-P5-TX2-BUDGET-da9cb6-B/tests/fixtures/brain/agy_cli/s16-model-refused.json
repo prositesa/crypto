@@ -1,0 +1,25 @@
+{
+ "scenario": "S16",
+ "provider": "agy_cli",
+ "title": "a model id outside the spec's grammar",
+ "provenance": "SYNTHETIC",
+ "source": "brain plan 5.4 and B4 (family separation: agy offers other vendors' models)",
+ "derivation": "a Claude model id given to agy",
+ "redactions": "none",
+ "input": {
+  "kind": "model",
+  "now_utc": "2026-10-15T19:00:00Z",
+  "exit_code": null,
+  "signal": null,
+  "stop": null,
+  "model": "claude-sonnet-5-5",
+  "stdout_lines": [],
+  "stderr_lines": []
+ },
+ "expect": {
+  "reason": "PROV.MODEL_REJECTED",
+  "detail_code": null,
+  "quota_until_utc": null,
+  "output_json": null
+ }
+}

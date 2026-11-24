@@ -1,0 +1,165 @@
+pytest-raises-with-multiple-statements: `pytest.raises()` block should contain a single simple statement
+   --> tests\unit\dash\test_inherited_tls_process_lifetime.py:125:5
+    |
+123 |       primary = RuntimeError("declared TLS interaction failure")
+124 |       code = "import os,signal;os.write(1,b'{\"ready\":true}\\n');signal.pause()"
+125 | /     with pytest.raises(RuntimeError) as caught:
+126 | |         with subject._owned_process(
+127 | |             [sys.executable, "-I", "-B", "-c", code], pass_fds=()
+128 | |         ) as process:
+129 | |             assert json.loads(subject._ready_line(process)) == {"ready": True}
+130 | |             raise primary
+    | |_________________________^
+131 |       assert caught.value is primary
+132 |       assert process.returncode is not None
+    |
+
+multiple-with-statements: [*] Use a single `with` statement with multiple contexts instead of nested `with` statements
+   --> tests\unit\dash\test_inherited_tls_process_lifetime.py:125:5
+    |
+123 |       primary = RuntimeError("declared TLS interaction failure")
+124 |       code = "import os,signal;os.write(1,b'{\"ready\":true}\\n');signal.pause()"
+125 | /     with pytest.raises(RuntimeError) as caught:
+126 | |         with subject._owned_process(
+127 | |             [sys.executable, "-I", "-B", "-c", code], pass_fds=()
+128 | |         ) as process:
+    | |_____________________^
+129 |               assert json.loads(subject._ready_line(process)) == {"ready": True}
+130 |               raise primary
+    |
+help: Combine `with` statements
+    |
+124 |     code = "import os,signal;os.write(1,b'{\"ready\":true}\\n');signal.pause()"
+    -     with pytest.raises(RuntimeError) as caught:
+    -         with subject._owned_process(
+    -             [sys.executable, "-I", "-B", "-c", code], pass_fds=()
+    -         ) as process:
+    -             assert json.loads(subject._ready_line(process)) == {"ready": True}
+    -             raise primary
+125 +     with pytest.raises(RuntimeError) as caught, subject._owned_process(
+126 +         [sys.executable, "-I", "-B", "-c", code], pass_fds=()
+127 +     ) as process:
+128 +         assert json.loads(subject._ready_line(process)) == {"ready": True}
+129 +         raise primary
+130 |     assert caught.value is primary
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\dash\test_inherited_tls_process_lifetime.py:133:5
+    |
+131 |     assert caught.value is primary
+132 |     assert process.returncode is not None
+133 |     assert process.stdout is not None and process.stdout.closed
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+134 |     assert process.stderr is not None and process.stderr.closed
+135 |     assert not Path(f"/proc/{process.pid}").exists()
+    |
+help: Break down assertion into multiple parts
+    |
+132 |     assert process.returncode is not None
+    -     assert process.stdout is not None and process.stdout.closed
+133 +     assert process.stdout is not None
+134 +     assert process.stdout.closed
+135 |     assert process.stderr is not None and process.stderr.closed
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\dash\test_inherited_tls_process_lifetime.py:134:5
+    |
+132 |     assert process.returncode is not None
+133 |     assert process.stdout is not None and process.stdout.closed
+134 |     assert process.stderr is not None and process.stderr.closed
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+135 |     assert not Path(f"/proc/{process.pid}").exists()
+136 |     assert _fds() == before
+    |
+help: Break down assertion into multiple parts
+    |
+133 |     assert process.stdout is not None and process.stdout.closed
+    -     assert process.stderr is not None and process.stderr.closed
+134 +     assert process.stderr is not None
+135 +     assert process.stderr.closed
+136 |     assert not Path(f"/proc/{process.pid}").exists()
+    |
+
+raise-within-try: Abstract `raise` to an inner function
+   --> tests\unit\dash\test_server_inherited_tls.py:170:17
+    |
+168 |             os.waitid(os.P_PID, process.pid, os.WEXITED | os.WNOHANG | os.WNOWAIT)
+169 |             if os.getpgid(process.pid) != process.pid or os.getsid(process.pid) != process.pid:
+170 |                 raise RuntimeError("TLS child session ownership unconfirmed")
+    |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+171 |             try:
+172 |                 os.killpg(process.pid, signal.SIGKILL)
+    |
+
+suppressible-exception: Use `contextlib.suppress(ProcessLookupError)` instead of `try`-`except`-`pass`
+   --> tests\unit\dash\test_server_inherited_tls.py:171:13
+    |
+169 |               if os.getpgid(process.pid) != process.pid or os.getsid(process.pid) != process.pid:
+170 |                   raise RuntimeError("TLS child session ownership unconfirmed")
+171 | /             try:
+172 | |                 os.killpg(process.pid, signal.SIGKILL)
+173 | |             except ProcessLookupError:
+174 | |                 pass  # The anchored session already has no signalable member.
+    | |____________________^
+175 |           except BaseException as failure:  # noqa: BLE001 -- Retain custody and continue other cleanup.
+176 |               failures.append(failure)
+    |
+help: Replace `try`-`except`-`pass` with `with contextlib.suppress(ProcessLookupError): ...`
+
+unused-noqa: [*] Unused `noqa` directive (unused: `BLE001`)
+   --> tests\unit\dash\test_server_inherited_tls.py:212:39
+    |
+210 |     try:
+211 |         yield process
+212 |     except BaseException as failure:  # noqa: BLE001 -- Preserve the exact caller/TLS/timeout primary.
+    |                                       ^^^^^^^^^^^^^^
+213 |         primary = failure
+214 |         raise
+    |
+help: Remove unused `noqa` directive
+    |
+211 |         yield process
+    -     except BaseException as failure:  # noqa: BLE001 -- Preserve the exact caller/TLS/timeout primary.
+212 +     except BaseException as failure:
+213 |         primary = failure
+    |
+
+banned-api: `time.monotonic` is banned: Use Clock.monotonic_ns() from trader_domain.clock.
+   --> tests\unit\dash\test_server_inherited_tls.py:233:16
+    |
+231 |     """Read a bounded readiness record without an unbounded buffered readline."""
+232 |     assert process.stdout is not None
+233 |     deadline = time.monotonic() + WAIT_S
+    |                ^^^^^^^^^^^^^^
+234 |     result = bytearray()
+235 |     with selectors.DefaultSelector() as selection:
+    |
+
+banned-api: `time.monotonic` is banned: Use Clock.monotonic_ns() from trader_domain.clock.
+   --> tests\unit\dash\test_server_inherited_tls.py:238:36
+    |
+236 |         selection.register(process.stdout, selectors.EVENT_READ)
+237 |         while b"\n" not in result:
+238 |             remaining = deadline - time.monotonic()
+    |                                    ^^^^^^^^^^^^^^
+239 |             if remaining <= 0 or not selection.select(remaining):
+240 |                 raise TimeoutError("TLS child readiness expired")
+    |
+
+multiple-with-statements: Use a single `with` statement with multiple contexts instead of nested `with` statements
+   --> tests\unit\dash\test_server_inherited_tls.py:257:5
+    |
+255 |       before = key.stat()
+256 |       material = tls.cert_file.read_bytes() + key.read_bytes()
+257 | /     with bundle(material) as descriptor:
+258 | |         with _owned_process(command(descriptor, "healthy", key), pass_fds=(descriptor,)) as process:
+    | |____________________________________________________________________________________________________^
+259 |               facts = json.loads(_ready_line(process))
+260 |               assert facts["uid"] == 1002
+    |
+help: Combine `with` statements
+
+Found 10 errors.
+[*] 4 fixable with the `--fix` option.

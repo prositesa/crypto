@@ -1,0 +1,38 @@
+SELF-ORACLE-HELPER-SHA256 5aff8559cd87590efde3e560037cbec1d1a07af75e038e86ea2b70b329d54585
+base 950fe93850eb3d9f0fc892f4267dcc178c6a78e7 merge-base 950fe9385, HEAD 30b9211b9, 21 changed files (18 .py)
+MYPY-COMPLETE-REPORT C:\Users\NSDAA\CRYPTO\.cache\integration\pregate-reports\mypy-30b9211b9b-oefqhbc7
+FENCE-GUARD-SHIM 0 (merge-base 0)
+FENCE-GUARD GREEN net_new=0 files_red=0 shim=0 (base 0) real=1 head=30b9211b9b
+note: a changed product file is named in tests/hardening: run it (lesson 2)
+PREGATE RED:
+ - mypy --strict:
+  tests\unit\service\test_server.py:319: error: Argument 1 to "CoreServer" has incompatible type "FakePublicHub"; expected "PublicMarketHub"  [arg-type]
+  tests\unit\service\test_server.py:346: error: Argument 1 to "CoreServer" has incompatible type "FakePublicHub"; expected "PublicMarketHub"  [arg-type]
+  tests\unit\service\test_server.py:404: error: Argument 1 to "CoreServer" has incompatible type "FakePublicHub"; expected "PublicMarketHub"  [arg-type]
+  tests\unit\service\test_server.py:405: error: Argument 1 to "CoreServer" has incompatible type "FakePublicHub"; expected "PublicMarketHub"  [arg-type]
+  tests\unit\service\test_server.py:417: error: Argument 1 to "CoreServer" has incompatible type "FakePublicHub"; expected "PublicMarketHub"  [arg-type]
+  tests\unit\service\test_server.py:437: error: Argument 1 to "CoreServer" has incompatible type "FakePublicHub"; expected "PublicMarketHub"  [arg-type]
+  tests\unit\service\test_server.py:465: error: Argument 1 to "CoreServer" has incompatible type "FakePublicHub"; expected "PublicMarketHub"  [arg-type]
+  tests\unit\service\test_server.py:515: error: Argument 1 to "CoreServer" has incompatible type "FakePublicHub"; expected "PublicMarketHub"  [arg-type]
+  tests\unit\service\test_server.py:543: error: Argument 1 to "CoreServer" has incompatible type "FakePublicHub"; expected "PublicMarketHub"  [arg-type]
+  tests\unit\brain\test_admin.py:717: error: Argument 1 to "CoreServer" has incompatible type "FakePublicHub"; expected "PublicMarketHub"  [arg-type]
+  tests\unit\brain\test_admin.py:755: error: Argument 1 to "CoreServer" has incompatible type "FakePublicHub"; expected "PublicMarketHub"  [arg-type]
+  tests\unit\brain\test_admin.py:798: error: Argument 1 to "CoreServer" has incompatible type "MarketHub"; expected "PublicMarketHub"  [arg-type]
+  tests\unit\brain\test_admin.py:804: error: Argument 4 to "_start_brain" has incompatible type "MarketHub"; expected "PublicMarketHub"  [arg-type]
+  tests\unit\brain\test_admin.py:1101: error: Argument 1 to "CoreServer" has incompatible type "FakePublicHub"; expected "PublicMarketHub"  [arg-type]
+  tests\unit\service\test_server_admin.py:80: error: Argument 1 to "CoreServer" has incompatible type "FakePublicHub"; expected "PublicMarketHub"  [arg-type]
+  tests\unit\service\test_server_admin.py:145: error: Argument 1 to "CoreServer" has incompatible type "FakePublicHub"; expected "PublicMarketHub"  [arg-type]
+  tests\unit\service\test_server_admin.py:183: error: Argument 1 to "CoreServer" has incompatible type "FakePublicHub"; expected "PublicMarketHub"  [arg-type]
+  tests\unit\service\test_server_admin.py:274: error: Argument 1 to "CoreServer" has incompatible type "FakePublicHub"; expected "PublicMarketHub"  [arg-type]
+  tests\unit\service\test_admin_composition.py:126: error: Argument 1 to "__call__" of "AdminServerFactory" has incompatible type "FakePublicHub"; expected "PublicMarketHub"  [arg-type]
+  tests\unit\service\test_admin_composition.py:139: error: Argument 1 to "__call__" of "AdminServerFactory" has incompatible type "FakePublicHub"; expected "PublicMarketHub"  [arg-type]
+  tests\unit\service\test_admin_composition.py:217: error: Argument 1 to "__call__" of "AdminServerFactory" has incompatible type "FakePublicHub"; expected "PublicMarketHub"  [arg-type]
+  tests\unit\service\test_admin_composition.py:468: error: Argument 1 to "__call__" of "AdminServerFactory" has incompatible type "FakePublicHub"; expected "PublicMarketHub"  [arg-type]
+  tests\unit\service\test_admin_composition.py:531: error: Argument 1 to "__call__" of "AdminServerFactory" has incompatible type "FakePublicHub"; expected "PublicMarketHub"  [arg-type]
+  tests\unit\service\test_admin_composition.py:635: error: Argument 1 to "__call__" of "AdminServerFactory" has incompatible type "FakePublicHub"; expected "PublicMarketHub"  [arg-type]
+  tests\unit\service\test_admin_composition.py:732: error: Argument 1 to "__call__" of "AdminServerFactory" has incompatible type "FakePublicHub"; expected "PublicMarketHub"  [arg-type]
+  tests\unit\service\test_admin_composition.py:815: error: Argument 1 to "__call__" of "AdminServerFactory" has incompatible type "FakePublicHub"; expected "PublicMarketHub"  [arg-type]
+  tests\unit\service\test_admin_composition.py:903: error: Argument 1 to "__call__" of "AdminServerFactory" has incompatible type "FakePublicHub"; expected "PublicMarketHub"  [arg-type]
+  tests\unit\service\test_admin_composition.py:1069: error: Argument 1 to "__call__" of "AdminServerFactory" has incompatible type "FakePublicHub"; expected "PublicMarketHub"  [arg-type]
+  tests\unit\service\test_admin_composition.py:1129: error: Argument 1 to "__call__" of "AdminServerFactory" has incompatible type "FakePublicHub"; expected "PublicMarketHub"  [arg-type]
+  Found 95 errors in 9 files (checked 18 source files)

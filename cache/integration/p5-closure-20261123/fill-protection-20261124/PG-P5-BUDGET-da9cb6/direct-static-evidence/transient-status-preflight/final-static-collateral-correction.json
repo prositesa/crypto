@@ -1,0 +1,23 @@
+{
+  "scope": "STATIC_PREPARATION_NOT_RUNTIME_QUALIFICATION",
+  "prior_full_pre_gate": "261a5509ea STATIC_RED only4 expected Enum wire oracle findings, archive6d586cdc95d5c26b8bc8c59a1436026ee09eb722aed19fa8186d961c94252cd4; no runtime launched",
+  "root_approved_correction": "NONE additionally requires collateral>=existing margin_value(q,entry) only in supported no-root branch; valid nonzero-cum under-collateralized model remains unknown",
+  "strict_mypy": {
+    "files": 10,
+    "exit": 0,
+    "raw": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\core\\.cache\\fill-protection-20261124\\static-transient-mypy-3"
+  },
+  "sha256": {
+    "src/trader_domain/venue_core.py": "1ec0adb3284e464ae01f12063f90bc04a25b0a151854ccbef24340f6a0f23afd",
+    "src/trader_domain/venue_models.py": "3f8fa52335557e0d0f5038ddda15c0c16c640a75442075a9d39a477f191c9fee",
+    "src/trader_domain/exec_plan.py": "e197cd08e128b11d5953da0637c27a2107ed6638162e168ed8075738b56b515b",
+    "src/trader/adapters/paper/venue.py": "08f19201dee7f4b0892ed7c80e84c677aa47ff84276b943cbefab14965f00b8c",
+    "src/trader/execution/protection.py": "04b136a7fe03353ec905eef3475c0685e4f734d0bd86494561c80ab10451f83f",
+    "tests/unit/execution/test_liquidation_metadata.py": "d35fe8b1102ce68021b9f5ee6c3f675edff52c4e78958aaeff1ac7d3169b615b",
+    "tests/unit/paper/test_venue.py": "4797eb67ee49f816d87af0dcfc4db1df6de2936a029fb50639bfe77f66006371",
+    "tests/unit/service/test_native_paper_fill_protection.py": "67ac8d7366c3fdf0cf29393f4924ce111f3039e76cca7c031e4f87c4214b894d",
+    "tests/unit/sim/test_venue_core.py": "20f91acf51ddb75873d98e720d9cd9860e9d759d92ecadd9ad6952f89294423d",
+    "tests/unit/execution/test_plan.py": "d4883d5099cee13e873b54ca1492eb254d0c91b8dd6886e0b25cb60ebcfef20c"
+  },
+  "post_change_runtime": "UNRUN-PENDING-LINUX"
+}

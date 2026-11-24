@@ -1,0 +1,48 @@
+{
+  "UID_fixture": "Observe both runtime-patched role values as ordinary ints against the same actual tester UID; no native-role credit",
+  "actual_failure_archive": "1e19fc67a1ab492d30107a40f13460ead572961d8c098f5aa3f739cdb36cadc9",
+  "base": "a2b327e528595f8cfad1256a4982018f4c36350d",
+  "duplicate_controls": "Only second AST-identical decorated definitions removed; all unique module AST nodes/controls held",
+  "files": {
+    "scripts/deploy/build_si9b_no_healthcheck.py": {
+      "after_sha256": "495535802e5dbbf853542298c6dd2da369a356f9fdfdfea5534f8661d62c72e5",
+      "before_sha256": "3902a2acb32352aee2d392395eeddac9a000632ecc91a846a6d4687ac31456f8"
+    },
+    "tests/unit/brain/test_adminwire.py": {
+      "after_sha256": "c5eb51a90218c957ee36f3ecf72ff9dd8daf0dd59097593a84303312e802bd8f",
+      "before_sha256": "1252afbfc1010e34483ed1157d2d1857acc0624b24deb6bc475108467a423d5c"
+    },
+    "tests/unit/dash/test_core_market.py": {
+      "after_sha256": "2c48280c4c32940dd2dfcf961ea3273bbed09dfadb37e4348a3e82a9296c41aa",
+      "before_sha256": "65081a24468f92614e79f4b2ba19099a5f138add26f509c8547e549f6c383115"
+    },
+    "tests/unit/dash/test_http_trade.py": {
+      "after_sha256": "ddd83eb6058d35701e3332de01c32c8de0461f1fad9ef3cd41b7a470c217a65e",
+      "before_sha256": "4e588a5520c6715602f6d9872e68b927893542d8def5a34c5726b9828ee16e90"
+    },
+    "tests/unit/deploy/test_entrypoint_static.py": {
+      "after_sha256": "17fb3f635841c1b991fdd773e4781074232f6d48d808ffcf5cefc14436aad824",
+      "before_sha256": "13a24e0c8ec8ec32068d1215a80db975fc0c9e6e677c3d9181e2603b12b7f748"
+    },
+    "tests/unit/deploy/test_si9b_no_healthcheck.py": {
+      "after_sha256": "57f486612667a255d6e39768adbb61af76a217f13573611ad64903585acf271c",
+      "before_sha256": "39c712e57bdba5b915db770ca8da1e025f31ffb7eed74d5ebac9e25c42585dd7"
+    },
+    "tests/unit/scaffold/test_linux_gate.py": {
+      "after_sha256": "d161965368efe2f7184ed292e549faa2799acea55fba51532a31c3f59a2b3b16",
+      "before_sha256": "6bde16b29607c84cae11e34866b00f654d7d12d213ea48526130ba7ff761875b"
+    },
+    "tests/unit/service/test_trade_wire.py": {
+      "after_sha256": "83b895e8dc72cf36fe4d8b32eb632efabf55777fbc726e082cc479b4897c4f48",
+      "before_sha256": "16bc0a35eee457a969ccc3252506d48fe047eebed5276884fd40e3f2cbb20896"
+    },
+    "tests/unit/service/test_trade_wire_page_capacity.py": {
+      "after_sha256": "5b9baefd3ccdd13e450c500f35f7d28505008082505ae40cd246b1a422c1acd6",
+      "before_sha256": "e2dedb134f622ad14151e0adefae9f45753207786ed3432857412705c5cc7655"
+    }
+  },
+  "known_other_owner_findings": "Source17 bounded helper; Graph external codec wording; P5 two Enum rows/H3; strict projection tool hook separate",
+  "only_product_delta": "Exact current build_image_context15a consumer pin; no function or protocol change",
+  "static_runtime_native_phase_accepted": false,
+  "status": "MEASURED_BROAD_STATIC_REPAIR_APPLIED_RUNTIME_UNRUN"
+}

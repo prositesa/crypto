@@ -1,0 +1,136 @@
+{
+  "status": "ORIGINAL_COMPLETE_MYPY_REPORT_BYTE_COPIED",
+  "source_head": "30b9211b9bba0162f1fcb179df5a1dbf6ede08f6",
+  "original_partial_console_archive": "cb854e276b0bb0150a6146e5e89be0223fd633f038be1b50a09169de132a9e5a",
+  "files": {
+    "source.json": "6c76d7feb7ab443987f44bfa0341ea94a30f43a59f921558301957e3bb4d32e7",
+    "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout.txt": "49e9809fa84fae6a7e392a8da4f7185371fd600a8de51b2e67bb3f243f3d3f99"
+  },
+  "counts": {
+    "src\\trader\\sys\\service\\server.py": 15,
+    "tests\\unit\\service\\trade_core_native_controls.py": 36,
+    "src\\trader\\sys\\service\\execution_bootstrap.py": 1,
+    "src\\trader\\sys\\service\\app.py": 2,
+    "tests\\unit\\service\\test_app.py": 6,
+    "tests\\unit\\service\\test_server.py": 15,
+    "tests\\unit\\brain\\test_admin.py": 5,
+    "tests\\unit\\service\\test_server_admin.py": 4,
+    "tests\\unit\\service\\test_admin_composition.py": 11
+  },
+  "messages": {
+    "src\\trader\\sys\\service\\server.py": [
+      "Cannot find implementation or library stub for module named \"trader.sys.service.brain_current_status\"  [import-not-found]",
+      "Module \"trader_domain\" has no attribute \"trade_display\"  [attr-defined]",
+      "Module \"trader_domain.health_wire\" has no attribute \"TradeDetailReply\"  [attr-defined]",
+      "Module \"trader_domain.health_wire\" has no attribute \"TradeDetailRequest\"  [attr-defined]",
+      "Module \"trader_domain.health_wire\" has no attribute \"TradeUniverseRequest\"  [attr-defined]",
+      "Cannot find implementation or library stub for module named \"trader_domain.trade_page_budget\"  [import-not-found]",
+      "Argument \"code\" to \"ErrorReply\" has incompatible type \"Literal['BAD_REQUEST', 'UNAVAILABLE', 'LIMIT', 'PAGE_REVISION_CHANGED']\"; expected \"Literal['BAD_REQUEST', 'UNAVAILABLE', 'LIMIT']\"  [arg-type]",
+      "\"SubscribeRequest\" has no attribute \"details\"  [attr-defined]",
+      "\"type[MarketEventKind]\" has no attribute \"DISPLAY\"  [attr-defined]",
+      "\"MarketEvent\" has no attribute \"display\"  [attr-defined]",
+      "\"type[MarketEventKind]\" has no attribute \"DISPLAY\"  [attr-defined]",
+      "Unexpected keyword argument \"display\" for \"MarketUpdate\"  [call-arg]",
+      "Argument \"kind\" to \"MarketUpdate\" has incompatible type \"Literal['DISPLAY']\"; expected \"Literal['TOP', 'MARK', 'VERDICT', 'GLOBAL', 'UNIVERSE', 'INVALIDATED']\"  [arg-type]",
+      "Module has no attribute \"AccountStatusReportV2\"; maybe \"AccountStatusReportV1\"?  [attr-defined]",
+      "\"BrainRuntime\" has no attribute \"account_current_status\"  [attr-defined]"
+    ],
+    "tests\\unit\\service\\trade_core_native_controls.py": [
+      "Cannot find implementation or library stub for module named \"tests.unit.service.test_trade_wire\"  [import-not-found]",
+      "Cannot find implementation or library stub for module named \"tests.unit.service.test_trade_wire_page_capacity\"  [import-not-found]",
+      "Module \"trader_domain\" has no attribute \"trade_display\"  [attr-defined]",
+      "Module has no attribute \"market_channel_request\"  [attr-defined]",
+      "Module has no attribute \"market_channel_ack\"  [attr-defined]",
+      "Unexpected keyword argument \"display\" for \"MarketEvent\"  [call-arg]",
+      "\"type[MarketEventKind]\" has no attribute \"DISPLAY\"  [attr-defined]",
+      "Module has no attribute \"trade_universe_request\"  [attr-defined]",
+      "Module has no attribute \"TradeUniverseReply\"  [attr-defined]",
+      "Module has no attribute \"trade_universe_state\"  [attr-defined]",
+      "Module has no attribute \"trade_detail_request\"  [attr-defined]",
+      "Module has no attribute \"TradeDetailReply\"  [attr-defined]",
+      "Module has no attribute \"trade_detail_state\"  [attr-defined]",
+      "Module has no attribute \"trade_universe_request\"  [attr-defined]",
+      "Non-overlapping equality check (left operand type: \"Literal['BAD_REQUEST', 'UNAVAILABLE', 'LIMIT']\", right operand type: \"Literal['PAGE_REVISION_CHANGED']\")  [comparison-overlap]",
+      "Statement is unreachable  [unreachable]",
+      "Module has no attribute \"trade_universe_state\"  [attr-defined]",
+      "Module has no attribute \"TradePageChangedError\"  [attr-defined]",
+      "Module has no attribute \"trade_universe_request\"  [attr-defined]",
+      "Module has no attribute \"TradeUniverseReply\"  [attr-defined]",
+      "Module has no attribute \"market_channel_update\"  [attr-defined]",
+      "Module has no attribute \"market_channel_update\"  [attr-defined]",
+      "Module has no attribute \"market_channel_update\"  [attr-defined]",
+      "Module has no attribute \"market_channel_update\"  [attr-defined]",
+      "Module has no attribute \"market_channel_update\"  [attr-defined]",
+      "Module has no attribute \"market_channel_update\"  [attr-defined]",
+      "Module has no attribute \"market_channel_update\"  [attr-defined]",
+      "Module has no attribute \"market_channel_update\"  [attr-defined]",
+      "Module has no attribute \"market_channel_update\"  [attr-defined]",
+      "Module has no attribute \"market_channel_update\"  [attr-defined]",
+      "Module has no attribute \"market_channel_request\"  [attr-defined]",
+      "Unexpected keyword argument \"display\" for \"MarketUpdate\"  [call-arg]",
+      "Argument \"kind\" to \"MarketUpdate\" has incompatible type \"Literal['DISPLAY']\"; expected \"Literal['TOP', 'MARK', 'VERDICT', 'GLOBAL', 'UNIVERSE', 'INVALIDATED']\"  [arg-type]",
+      "\"MarketEvent\" has no attribute \"display\"  [attr-defined]",
+      "Module has no attribute \"market_channel_update\"  [attr-defined]",
+      "\"type[MarketEventKind]\" has no attribute \"DISPLAY\"  [attr-defined]"
+    ],
+    "src\\trader\\sys\\service\\execution_bootstrap.py": [
+      "Unexpected keyword argument \"display_rest\" for \"HubParts\"  [call-arg]"
+    ],
+    "src\\trader\\sys\\service\\app.py": [
+      "Argument 1 to \"__call__\" of \"ServerFactory\" has incompatible type \"MarketHub\"; expected \"PublicMarketHub\"  [arg-type]",
+      "Argument 4 to \"_start_brain\" has incompatible type \"MarketHub\"; expected \"PublicMarketHub\"  [arg-type]"
+    ],
+    "tests\\unit\\service\\test_app.py": [
+      "Non-overlapping identity check (left operand type: \"PublicMarketHub\", right operand type: \"MarketHub | None\")  [comparison-overlap]",
+      "Statement is unreachable  [unreachable]",
+      "Non-overlapping identity check (left operand type: \"type[PublicMarketHub]\", right operand type: \"type[MarketHub]\")  [comparison-overlap]",
+      "Statement is unreachable  [unreachable]",
+      "Statement is unreachable  [unreachable]",
+      "Statement is unreachable  [unreachable]"
+    ],
+    "tests\\unit\\service\\test_server.py": [
+      "Argument 1 to \"CoreServer\" has incompatible type \"FakePublicHub\"; expected \"PublicMarketHub\"  [arg-type]",
+      "Argument 1 to \"CoreServer\" has incompatible type \"FakePublicHub\"; expected \"PublicMarketHub\"  [arg-type]",
+      "Argument 1 to \"CoreServer\" has incompatible type \"FakePublicHub\"; expected \"PublicMarketHub\"  [arg-type]",
+      "Argument 1 to \"CoreServer\" has incompatible type \"FakePublicHub\"; expected \"PublicMarketHub\"  [arg-type]",
+      "Argument 1 to \"CoreServer\" has incompatible type \"FakePublicHub\"; expected \"PublicMarketHub\"  [arg-type]",
+      "Argument 1 to \"CoreServer\" has incompatible type \"FakePublicHub\"; expected \"PublicMarketHub\"  [arg-type]",
+      "Argument 1 to \"CoreServer\" has incompatible type \"FakePublicHub\"; expected \"PublicMarketHub\"  [arg-type]",
+      "Argument 1 to \"CoreServer\" has incompatible type \"FakePublicHub\"; expected \"PublicMarketHub\"  [arg-type]",
+      "Argument 1 to \"CoreServer\" has incompatible type \"FakePublicHub\"; expected \"PublicMarketHub\"  [arg-type]",
+      "Argument 1 to \"CoreServer\" has incompatible type \"FakePublicHub\"; expected \"PublicMarketHub\"  [arg-type]",
+      "Argument 1 to \"CoreServer\" has incompatible type \"FakePublicHub\"; expected \"PublicMarketHub\"  [arg-type]",
+      "Argument 1 to \"CoreServer\" has incompatible type \"FakePublicHub\"; expected \"PublicMarketHub\"  [arg-type]",
+      "Argument 1 to \"CoreServer\" has incompatible type \"FakePublicHub\"; expected \"PublicMarketHub\"  [arg-type]",
+      "Argument 1 to \"CoreServer\" has incompatible type \"FakePublicHub\"; expected \"PublicMarketHub\"  [arg-type]",
+      "Argument 1 to \"CoreServer\" has incompatible type \"FakePublicHub\"; expected \"PublicMarketHub\"  [arg-type]"
+    ],
+    "tests\\unit\\brain\\test_admin.py": [
+      "Argument 1 to \"CoreServer\" has incompatible type \"FakePublicHub\"; expected \"PublicMarketHub\"  [arg-type]",
+      "Argument 1 to \"CoreServer\" has incompatible type \"FakePublicHub\"; expected \"PublicMarketHub\"  [arg-type]",
+      "Argument 1 to \"CoreServer\" has incompatible type \"MarketHub\"; expected \"PublicMarketHub\"  [arg-type]",
+      "Argument 4 to \"_start_brain\" has incompatible type \"MarketHub\"; expected \"PublicMarketHub\"  [arg-type]",
+      "Argument 1 to \"CoreServer\" has incompatible type \"FakePublicHub\"; expected \"PublicMarketHub\"  [arg-type]"
+    ],
+    "tests\\unit\\service\\test_server_admin.py": [
+      "Argument 1 to \"CoreServer\" has incompatible type \"FakePublicHub\"; expected \"PublicMarketHub\"  [arg-type]",
+      "Argument 1 to \"CoreServer\" has incompatible type \"FakePublicHub\"; expected \"PublicMarketHub\"  [arg-type]",
+      "Argument 1 to \"CoreServer\" has incompatible type \"FakePublicHub\"; expected \"PublicMarketHub\"  [arg-type]",
+      "Argument 1 to \"CoreServer\" has incompatible type \"FakePublicHub\"; expected \"PublicMarketHub\"  [arg-type]"
+    ],
+    "tests\\unit\\service\\test_admin_composition.py": [
+      "Argument 1 to \"__call__\" of \"AdminServerFactory\" has incompatible type \"FakePublicHub\"; expected \"PublicMarketHub\"  [arg-type]",
+      "Argument 1 to \"__call__\" of \"AdminServerFactory\" has incompatible type \"FakePublicHub\"; expected \"PublicMarketHub\"  [arg-type]",
+      "Argument 1 to \"__call__\" of \"AdminServerFactory\" has incompatible type \"FakePublicHub\"; expected \"PublicMarketHub\"  [arg-type]",
+      "Argument 1 to \"__call__\" of \"AdminServerFactory\" has incompatible type \"FakePublicHub\"; expected \"PublicMarketHub\"  [arg-type]",
+      "Argument 1 to \"__call__\" of \"AdminServerFactory\" has incompatible type \"FakePublicHub\"; expected \"PublicMarketHub\"  [arg-type]",
+      "Argument 1 to \"__call__\" of \"AdminServerFactory\" has incompatible type \"FakePublicHub\"; expected \"PublicMarketHub\"  [arg-type]",
+      "Argument 1 to \"__call__\" of \"AdminServerFactory\" has incompatible type \"FakePublicHub\"; expected \"PublicMarketHub\"  [arg-type]",
+      "Argument 1 to \"__call__\" of \"AdminServerFactory\" has incompatible type \"FakePublicHub\"; expected \"PublicMarketHub\"  [arg-type]",
+      "Argument 1 to \"__call__\" of \"AdminServerFactory\" has incompatible type \"FakePublicHub\"; expected \"PublicMarketHub\"  [arg-type]",
+      "Argument 1 to \"__call__\" of \"AdminServerFactory\" has incompatible type \"FakePublicHub\"; expected \"PublicMarketHub\"  [arg-type]",
+      "Argument 1 to \"__call__\" of \"AdminServerFactory\" has incompatible type \"FakePublicHub\"; expected \"PublicMarketHub\"  [arg-type]"
+    ]
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "head_before_commit": "17f4545ff2f4e9fd928e6f68c72b5fb80986bcd4",
+  "base": "2861f0a7c098f6673dd6b0edc0e08d7bc967f2e6",
+  "source": {
+    "tests/unit/dash/test_server_inherited_tls.py": "7ef07b76c7b5825f1fedac13e6ce77cb1c1ba8e853d82853132b212bcaeb2b7c",
+    "tests/unit/dash/test_inherited_tls_process_lifetime.py": "1e22ac6317801ef8a950a79a0b9d63776f54843c3b6a2b0315374d8bfd48855d"
+  },
+  "held_uncommitted_wip": {},
+  "fixed_native_nodes_AST_held": [
+    "SCRIPT",
+    "SEALS",
+    "WAIT_S",
+    "bundle",
+    "command",
+    "run_native_fd7_controls"
+  ],
+  "source17_production_and_other_paths_held": true,
+  "static": [
+    {
+      "check": "ruff",
+      "exit": 0
+    },
+    {
+      "check": "format",
+      "exit": 0
+    },
+    {
+      "check": "mypy",
+      "exit": 0
+    }
+  ],
+  "Windows_product_execution": 0
+}

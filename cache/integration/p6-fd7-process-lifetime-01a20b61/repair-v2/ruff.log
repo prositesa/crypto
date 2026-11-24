@@ -1,0 +1,12 @@
+raise-within-try: Abstract `raise` to an inner function
+   --> tests\unit\dash\test_server_inherited_tls.py:170:17
+    |
+168 |             os.waitid(os.P_PID, process.pid, os.WEXITED | os.WNOHANG | os.WNOWAIT)
+169 |             if os.getpgid(process.pid) != process.pid or os.getsid(process.pid) != process.pid:
+170 |                 raise RuntimeError("TLS child session ownership unconfirmed")
+    |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+171 |             with suppress(ProcessLookupError):
+172 |                 os.killpg(process.pid, signal.SIGKILL)
+    |
+
+Found 1 error.

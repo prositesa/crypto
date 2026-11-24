@@ -1,0 +1,23 @@
+{
+ "scenario": "L14",
+ "provider": "claude_cli",
+ "title": "the Arabic password prompt with the word al-sirr",
+ "provenance": "SYNTHETIC",
+ "source": "brain plan B6 (sign-in refusals, M61, M68); P78-2 design note, task T2",
+ "derivation": "the second Arabic alternative of the password detector, alone on the screen; no Claude login transcript exists (CLAUDE_SPEC.unverified: login_url_hosts, paste_prompts and success_detector are not captured, B6 login transcript)",
+ "input": {
+  "pty_lines": [
+   "أدخل كلمة السر"
+  ],
+  "slots": []
+ },
+ "expect": {
+  "url_ok": false,
+  "refusal": null,
+  "refused_host": null,
+  "paste_prompt": false,
+  "password_prompt": true,
+  "token_shaped": false,
+  "success": false
+ }
+}

@@ -152,6 +152,8 @@ def native_real_legacy_directory_restores_same_inode_owner_mode_and_existing_ent
         raise RuntimeError("actual existing CAP_CHOWN required; no capability added")
     directory = tmp_path / "data"
     directory.mkdir(mode=0o750)
+    born = directory.lstat()
+    held_directory = os.open(directory, data.DIR_FLAGS)
     entry = directory / "existing.json"
     entry.write_bytes(b"declared test DATA")
     entry_info = entry.lstat()
@@ -179,11 +181,35 @@ def native_real_legacy_directory_restores_same_inode_owner_mode_and_existing_ent
         # Ctime is observed, not asserted equal to an un-restorable old timestamp.
         assert window.report()["ctime_changed"] == (before.st_ctime_ns != after.st_ctime_ns)
     finally:
+        primary = sys.exception()
+        errors: list[BaseException] = []
         try:
-            if window is not None:
+            # This is our fresh temporary fixture, never the pre-existing /data.
+            # Its legacy restoration was observed above; reclaim only its original
+            # held/named inode so the parent case can retire its own fresh prefix.
+            fresh = os.fstat(held_directory)
+            named = os.stat("data", dir_fd=parent, follow_symlinks=False)
+            assert (fresh.st_dev, fresh.st_ino) == (born.st_dev, born.st_ino)
+            assert (named.st_dev, named.st_ino) == (fresh.st_dev, fresh.st_ino)
+            os.fchown(held_directory, 0, 0)
+            os.fchmod(held_directory, 0o700)
+        except BaseException as error:  # noqa: BLE001 -- Attempt all fixture retirement and retain the initiating failure.
+            errors.append(error)
+        if window is not None:
+            try:
                 window.close()
-        finally:
-            data.close_descriptors((held_entry, parent), primary=sys.exception())
+            except BaseException as error:  # noqa: BLE001 -- Independent descriptor custody must still retire.
+                errors.append(error)
+        try:
+            data.close_descriptors((held_entry, held_directory, parent))
+        except BaseException as error:  # noqa: BLE001 -- Retain all actual close failures.
+            errors.append(error)
+        if errors:
+            cleanup = BaseExceptionGroup("fresh legacy fixture retirement", errors)
+            if primary is not None:
+                primary.add_note("NATIVE_FRESH_LEGACY_RETIREMENT_UNCONFIRMED")
+                raise primary from cleanup
+            raise cleanup
 
 
 def native_named_replacement_survives_and_is_never_adopted_or_chowned(
@@ -739,3 +765,37 @@ def test_partial_retirement_unknown_close_keeps_primary_all_fd_attempts_and_wind
     control: ModuleType, data: ModuleType, tmp_path: Path
 ) -> None:
     _partial_retirement_case(control, data, tmp_path, 1, close_failure=True)
+
+
+def test_close_helper_load_refusal_occurs_before_any_control_socket_effect(
+    control: ModuleType, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    before = _fds()
+    primary = OSError(errno.EIO, "declared helper load refusal")
+    pair = socket.socketpair
+    peers: list[socket.socket] = []
+    calls: list[bool] = []
+
+    def load() -> None:
+        raise primary
+
+    def sockets() -> tuple[socket.socket, socket.socket]:
+        if calls:
+            raise OSError(errno.EMFILE, "declared second socketpair refusal")
+        calls.append(True)
+        result = pair()
+        peers.extend(result)
+        return result
+
+    try:
+        with monkeypatch.context() as patch:
+            patch.setattr(control, "_data_module", load)
+            patch.setattr(control.socket, "socketpair", sockets)
+            with pytest.raises(OSError, match="declared helper load refusal") as refused:
+                control._control_socketpairs()
+        assert refused.value is primary
+        assert calls == []
+        assert _fds() == before
+    finally:
+        for peer in peers:
+            peer.close()

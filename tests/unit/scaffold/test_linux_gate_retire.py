@@ -353,7 +353,7 @@ def test_clean_fence_success_path_and_other_cases_are_unchanged() -> None:
             found[name] = hashlib.sha256(segment.encode("utf-8")).hexdigest()
     assert found == UNCHANGED
     assert set(gate.ROUTER_SIDE) == {"router-inner", "router-clean", "router-role-inner"}
-    assert set(gate._LAPTOP_UNLABELLED) == {"router-role-retire"}
+    assert set(gate._LAPTOP_UNLABELLED) == {"router-role-retire", "router-cli-incident-retire"}
     root_control = gate._parser().parse_args(
         ["router-pytest", "--leg", "A", "--root-control", "sbox-installed-adv12"]
     )

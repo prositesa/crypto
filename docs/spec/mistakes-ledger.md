@@ -1,5 +1,10 @@
 # Mistakes ledger: what went wrong, what it cost, what now prevents it
 
+## 2026-11-24 — Disposition adoption binds archived original incident artifacts, not a newer helper
+
+Measured: current VERSION e0c changed linux_cli_install_control.py to SHA794a403c, while disposition patch existing gate/test blobs still equal81dd operands exactly. Adopt exact4 packet rather than overwriting or rebasing unrelated source; preserve archived gate80573aaa/CLI8bcc23e8 because these are the actual retained namespace artifacts. Verified294 existing functions/classes, all nonregistry literals, legacy d856 Scope/Fence/CLEAN/locks/FD/deadlines and existing retire pin rows remain unchanged; inverse patch check and actual Ruff/format/Mypy4 GREEN. Fresh census/RootACK/retirement remain separate future real operations after same privileged-source review and P7 official Linux qualification. Never replace historical pins with current code or invent live8field facts. Evidence canonical .cache/integration/p6-cli-disposition-adoption-01a20b61/v1/.
+
+
 This ledger lists the mistakes made on this project by Claude, Codex (Root and its helpers), Kimi Code and Gemini, taken from git history, HANDOFF, readme-answers and the shared memory notes. Every assistant reads it at session start, together with AGENTS.md. The binding rules stay in AGENTS.md section 4, and this file is their history and index. Add an entry in the same commit as the fix and its rule, following the lesson rule of 2026-11-07 ("Every error found becomes a written rule"). Entries are facts with sources. They are not meant to blame anyone.
 
 Key: L<n> means lesson n in AGENTS.md section 4. Two different lessons are both labelled 17, so they are written "L17 (import graph)" and "L17 (refusal controls)". RA = docs/spec/readme-answers.md. mem = a note in the shared Claude project memory. PWL = the PARALLEL WORK LAW. Codex/Root = Codex 01a187fc (Root) and its team. Root helper = a named Codex helper. [event] marks something that was not a coding error.

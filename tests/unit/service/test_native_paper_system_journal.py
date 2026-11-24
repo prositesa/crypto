@@ -22,6 +22,7 @@ import pytest
 from pydantic import TypeAdapter
 
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
+from tests.unit.config.support import row
 from tests.unit.ctl import test_market_loopback_hub as exchange_peer
 from tests.unit.risk import test_native_paper_prepared_entry as prepared_cases
 from tests.unit.risk.test_native_paper_entry_kernel import _entry_data
@@ -36,12 +37,19 @@ from tests.unit.service.test_native_paper_fresh_bootstrap import (
     _quiesce_peer_at_original_bootstrap,
     _start_with_original_peer_drain,
 )
+from tests.unit.store.test_native_configuration import _seed_data
 from trader.adapters.binance.trade_endpoints import WRITE_TABLE
 from trader.admin.ctl.clock_service import BinanceNativeClockParts
 from trader.admin.ctl.market_real_wiring import BinanceMarketWiring, production_market_config
 from trader.admin.ctl.market_source import BinanceMarketSource
 from trader.admin.ctl.virtual_account import policy_terms_from_settings, risk_release_sha256
-from trader.config.keys import REGISTERED_KEYS
+from trader.config.keys import (
+    EXEC_GATE_READ_TIMEOUT_MS,
+    EXEC_GATE_WRITE_TIMEOUT_MS,
+    REGISTERED_KEYS,
+)
+from trader.config.rows import ConfigRow as OriginalConfigRow
+from trader.config.settings import build_settings
 from trader.execution.engine import ExecEngine, ExecTiming, request_id
 from trader.execution.intake import IntentIntake
 from trader.execution.settings_writes import SettingsVerdict
@@ -54,6 +62,7 @@ from trader.store.audit_db import AuditContext, AuditIntegrityError, AuditLog
 from trader.store.migrate import paper_database_settings
 from trader.store.repos import paper as defining_store
 from trader.store.repos.base import RepositoryConflictError
+from trader.store.repos.configuration import NativeConfigurationRepository
 from trader.store.repos.events import read_events
 from trader.store.repos.paper import PaperRepository
 from trader.store.repos.paper_risk import (
@@ -113,6 +122,7 @@ if TYPE_CHECKING:
         NativePaperWork,
     )
     from trader.store.connection import WriterConnection
+    from trader.store.writer_thread import WriterThread
     from trader_domain.paper_financial import PaperFinancialCut
     from trader_domain.paper_ports import PaperSaved
     from trader_domain.risk_inputs import NativePaperSourceV2
@@ -1551,6 +1561,30 @@ async def _assert_failed_full_retirement(
     case.close_error = caught
 
 
+def _functional_system_source_error_inputs(initial_inputs: InitialInputs) -> InitialInputs:
+    """Actual audited functional gate inputs before this source-error control starts asyncio."""
+    rig, streams, settings, store = initial_inputs
+    captured = NativeConfigurationRepository(store.core_writer).capture()
+    assert captured is not None
+    originals = tuple(
+        OriginalConfigRow.model_validate_json(raw, strict=True) for raw in captured.rows
+    )
+    keys = (EXEC_GATE_READ_TIMEOUT_MS, EXEC_GATE_WRITE_TIMEOUT_MS)
+    documents = tuple(
+        row(key, str(FUNCTIONAL_JOURNAL_WAIT_MS), version=settings.version_of(key) + 1)
+        for key in keys
+    )
+    functional = build_settings(settings.bootstrap, (*originals, *documents))
+
+    def seed(_owner: WriterThread, writer: WriterConnection) -> None:
+        for document in documents:
+            _seed_data(writer, document, rig.clock)
+
+    store.startup_call(seed)
+    assert all(functional.get(key) == FUNCTIONAL_JOURNAL_WAIT_MS for key in keys)
+    return rig, streams, functional, store
+
+
 async def _exercise_genuine_system_source_error(
     initial_inputs: InitialInputs,
     monkeypatch: pytest.MonkeyPatch,
@@ -1641,6 +1675,7 @@ def test_genuine_system_post_full_source_error_accounts_and_retires_original_wor
     initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """Omitting committed accounting, source/error custody or retirement turns RED."""
+    initial_inputs = _functional_system_source_error_inputs(initial_inputs)
     asyncio.run(_exercise_genuine_system_source_error(initial_inputs, monkeypatch))
 
 

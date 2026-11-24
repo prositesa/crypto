@@ -243,8 +243,10 @@ def test_generic_pending_genesis_public_dto_and_hash_never_register_guard_author
         fixed.snapshot()
     with pytest.raises(guard.PaperGuardUnavailable):
         fixed.facts()
-    with pytest.raises(TypeError):
-        guard.PaperGuardOwner(world.repo, RiskBook.PAPER)
+    unregistered = guard.PaperGuardOwner(world.repo, RiskBook.PAPER)
+    with pytest.raises(guard.PaperGuardUnavailable, match="no registration"):
+        unregistered.capture()
+    assert world.repo._paper_guards[RiskBook.PAPER] is fixed
     assert fixed.reload(object(), unknown=object()) is guard.PaperGuardReloadStatus.UNSUPPORTED
     assert world.repo._capture_root() is root
     with pytest.raises(InvalidCommit):

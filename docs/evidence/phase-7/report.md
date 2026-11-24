@@ -140,11 +140,20 @@ Read-only target authentication proves trader-test2/UID0 is reachable with the
 existing configured key using approved C314. The same source/client/key/CWD fails
 under project virtualenvs: public debug and native whoami prove Medium versus Low
 Windows integrity and Low's denied SSH-agent pipe. No integrity, ACL or credential
-change is authorized by this result. A bounded CACHE native-fact timestamp proposal
-is being prepared: keep host transport stdlib, measure the probe's own read timing
-on the guest, separate from canonical census/state/ACK, with no financial time
-or freshness authority. Actual source adoption/review/qualification remains required
-before trying that new wire protocol; neither B9 nor disposal closes native55/P7.
+change is authorized by this result. The bounded CACHE native-fact timestamp proposal
+is now frozen: disposition-native-read-clock-b9/MANIFEST.json SHA256
+cb7e4331977b39a3a4311066fd3b536daf4cf3e9105f34eb0c1e76d3a9efb5a9,
+patch94bd79ae over exactb9, three paths, native program1ac195e3. It keeps host
+transport stdlib and measures the original guest fact-read interval separately from
+canonical census/state/hash/ACK, with no financial time or freshness authority.
+Original native guards and capture_facts body are preserved; AST/Ruff/strictMypy3,
+private-index apply/inverse and byte-verified package proofs are GREEN. Runtime is
+UNRUN. P6 retains actual source adoption and the same privileged review, followed by
+finite consumer-policy/tool controls and official affected B/requiredA. The new P7
+census-only driver is statically ready but has no actual delivery or SSH execution.
+After qualifying the new source, the next operations are fresh census, Root's review
+and canonical ACK, guarded retirement with actual namespace-absence evidence, then
+the already prepared e0c1 native55 replay. Neither B9 nor disposal closes native55/P7.
 
 | Remaining full-phase obligation | State and exact dependency |
 |---|---|

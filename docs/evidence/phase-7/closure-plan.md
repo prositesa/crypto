@@ -61,8 +61,14 @@ tool-selected delta; an unchanged input does not receive another historical proo
    on81dd, review0 and affected x86B2658/A1205 GREEN (one original native-only
    skip each); actual native55 then failed at a note-bearing error assertion and
    is unqualified. Its namespace/freeze are held because cleanup was unconfirmed;
-   qualify the prepared notes3 repair and complete official census/Root-ACKed
-   retirement before another native job. The glue delegates validation
+   notes3 is now qualified on exacte0c1 (B1598/A133/review4ed8). Governed disposition
+   exactb9 is x86B2705 GREEN/A NOT_REQUIRED, but its host central-Clock dependency
+   cannot use the Windows SSH agent from Low-integrity virtualenvs. The frozen
+   native-read-clock3 CACHE proposal cb7e4331/94bd79ae keeps stdlib transport and
+   separates guest read-time metadata from canonical census/state/ACK. Actual P6
+   adoption/same review/finite tool controls and new-source B/requiredA remain,
+   then official fresh census/Root-ACKed retirement before another native job.
+   The census-only glue is statically ready, not dispatched. The glue delegates validation
    once to the original courier. New P7 native jobs use dedicated `--target test2`,
    one per target/up to3 concurrently under measured capacity; source ownership
    and full runtime acceptance remain required.

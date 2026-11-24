@@ -236,4 +236,12 @@ C314 Medium authenticates the same fixedtest2/key while workspace virtualenvs Lo
 cannot open the Windows agent pipe. Two attempts failed before controlled handler,
 archived27e04f4d/26aac9a0; new metadata freezes removed only after no-dispatch proof,
 old81dd preserved. Do not raise integrity/changeACL/copykeys. Native read-time wire
-is a proposal requiring actual owner/review/qualification; no RootACK or retirement.
+is now a frozen three-path CACHE proposal: disposition-native-read-clock-b9
+MANIFESTcb7e4331, patch94bd79ae, helper0d1dfa94/native1ac195e3 over exactb9.
+AST/Ruff/Mypy3 and apply/inverse proofs are GREEN, runtime UNRUN; original native
+guard/capture_facts bodies and canonical state/hash/ACK remain unchanged. P6 owns
+actual adoption/same privileged review and the finite policy/tool-control update.
+P7's census-only driver is statically prepared; actual new-source B/requiredA must
+pass before SSH. Fresh census then Root ACK then guarded retirement must prove the
+old namespace gone before the prepared e0c1 native55 replay. No ACK or retirement
+exists, and the original failure/uncertainty remains preserved.

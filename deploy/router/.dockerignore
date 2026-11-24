@@ -22,6 +22,8 @@
 !brain_runtime_policy.py
 !brain_account_operations.py
 !safebox_state.py
+!safebox_web.py
+!sbox_release.py
 !release_manifest.py
 !trader_release.py
 !context-manifest.json
@@ -30,7 +32,10 @@
 !safe-box-wheels/safebox.lock
 !core-builder-subsets.json
 !sbox-bootstrap/
-# Re-exclude children after admitting traversal, then allow only the two fixed leaves.
+# Re-exclude children after admitting traversal, then allow only fixed bootstrap leaves.
 sbox-bootstrap/*
 !sbox-bootstrap/trader_safebox_bootstrap-0-py3-none-any.whl
 !sbox-bootstrap/source.json
+!sbox-bootstrap/release.tar
+!sbox-bootstrap/MANIFEST.toml
+!sbox-bootstrap/release.json

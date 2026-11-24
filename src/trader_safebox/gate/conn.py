@@ -29,7 +29,7 @@ _PREFIX_BYTES: Final = 4
 _ROOT_IMPORT_DESCRIPTORS: Final = 3
 _ROOT_IMPORT_VERB: Final = "vault.import_legacy"
 _ROOT_INIT_VERB: Final = "init"
-_ROOT_DESCRIPTOR_VERBS: Final = frozenset({_ROOT_IMPORT_VERB, _ROOT_INIT_VERB})
+_ROOT_DESCRIPTOR_VERBS: Final = frozenset({_ROOT_IMPORT_VERB, _ROOT_INIT_VERB, "release.export"})
 """The only root.sock verbs whose first frame may carry exactly three read-only metadata FDs
 (the ciphertext import and the SI9 explicit init, supplement 1c5aa56b C2/C5)."""
 _WRITE_PREFIX: Final = b'{"payload":'

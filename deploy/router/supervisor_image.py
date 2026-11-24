@@ -3506,6 +3506,14 @@ def _sbox_pair(arguments: Sequence[str]) -> int:
 def _wrapper(kind: Literal["vault", "ctl", "safebox"], arguments: Sequence[str]) -> int:
     """Run the fixed Root SBOX import/init or the activated receipt-consistent VPS wrapper."""
     if kind == "safebox":
+        if tuple(arguments) == ("approval-key-init",):
+            kernel = load_kernel()
+            live = _sbox_live_role(kernel)
+            role = live()
+            owner = _image_module(LIB / "sbox_release.py", "_trader_sbox_release")
+            result = owner.approval_key_init(kernel, role)
+            sys.stdout.write(json.dumps(result, sort_keys=True, separators=(",", ":")) + "\n")
+            return 0
         if arguments and arguments[0] == "pair":
             return _sbox_pair(arguments)
         return _sbox_init(arguments)
@@ -4001,7 +4009,8 @@ def _serve_sbox() -> int:
     info = run.lstat()
     if (
         not stat.S_ISDIR(info.st_mode)
-        or (info.st_uid, info.st_gid, stat.S_IMODE(info.st_mode)) != (1010, 1010, 0o700)
+        or (info.st_uid, info.st_gid, stat.S_IMODE(info.st_mode))
+        not in {(1010, 1010, 0o700), (1010, 1012, 0o750)}
         or run.resolve(strict=True) != run
     ):
         raise ImageError("IMAGE sbox runtime refused")
@@ -4011,7 +4020,9 @@ def _serve_sbox() -> int:
         metadata = _sbox_metadata(k, mounted=mounted)
         if metadata is None:
             return k.run_sbox_bootstrap(keys)
-        return k.run_sbox_bootstrap(keys, metadata)
+        release_owner = _image_module(LIB / "sbox_release.py", "_trader_sbox_release")
+        activation = release_owner.prepare(k)
+        return k.run_sbox_bootstrap(keys, metadata, activation=activation)
     finally:
         try:
             keys.close()

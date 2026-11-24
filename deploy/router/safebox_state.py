@@ -327,6 +327,26 @@ def _child_directory(parent: int, name: str, uid: int) -> int:
     return fd
 
 
+def _release_directory(parent: int) -> int:
+    try:
+        os.stat("releases", dir_fd=parent, follow_symlinks=False)
+    except FileNotFoundError:
+        _publish_directory(parent, "releases", ROOT_UID)
+    descriptor = os.open(
+        "releases", os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC, dir_fd=parent
+    )
+    info = os.fstat(descriptor)
+    if (
+        not stat.S_ISDIR(info.st_mode)
+        or (info.st_uid, info.st_gid) != (ROOT_UID, ROOT_UID)
+        or stat.S_IMODE(info.st_mode) not in {MODE_DIRECTORY, 0o711}
+        or snapshot(info) != snapshot(os.stat("releases", dir_fd=parent, follow_symlinks=False))
+    ):
+        os.close(descriptor)
+        raise InitControlError("init release directory refused")
+    return descriptor
+
+
 def _regular(parent: int, name: str, uid: int, mode: int, *, single: bool) -> int:
     fd = os.open(name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC, dir_fd=parent)
     info = os.fstat(fd)
@@ -1342,7 +1362,7 @@ def _prepare_init(
     descriptors.append(vault)  # The existing imported vault; init never creates one.
     if not os.fstat(vault).st_size:
         raise InitControlError("init vault refused")
-    releases = _child_directory(mounted, "releases", ROOT_UID)
+    releases = _release_directory(mounted)
     descriptors.append(releases)
     trust = _existing_directory(mounted, "trust", ROOT_UID, MODE_DIRECTORY)
     descriptors.append(trust)
@@ -1488,7 +1508,7 @@ def open_init_metadata() -> tuple[int, int, int] | None:
         try:
             mounted = _directory(MOUNT, ROOT_UID, 0o755)
             descriptors.append(mounted)
-            releases = _existing_directory(mounted, "releases", ROOT_UID, MODE_DIRECTORY)
+            releases = _release_directory(mounted)
             descriptors.append(releases)
             _result_fd, finished, _ = _hold(releases, INIT_RESULT, INTENT_LIMIT, descriptors)
         except FileNotFoundError:

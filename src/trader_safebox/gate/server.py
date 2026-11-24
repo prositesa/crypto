@@ -1218,6 +1218,38 @@ class Listener:
         self._socket: socket.socket | None = None
         self._thread: threading.Thread | None = None
 
+    def local_health(self) -> dict[str, str | int]:
+        """Facts of this actual listening socket, never a caller ready flag."""
+        with self._lock:
+            listener = self._socket
+            if (
+                listener is None
+                or self._stopping.is_set()
+                or self._thread is None
+                or not self._thread.is_alive()
+            ):
+                raise ServerError("local listener unavailable")
+            fd_info = os.fstat(listener.fileno())
+            path_info = Path(self._address).stat(follow_symlinks=False)
+            if (
+                listener.getsockname() != self._address
+                or listener.getsockopt(socket.SOL_SOCKET, socket.SO_ACCEPTCONN) != 1
+                or not stat.S_ISSOCK(fd_info.st_mode)
+                or not stat.S_ISSOCK(path_info.st_mode)
+                or path_info.st_uid != os.geteuid()
+            ):
+                raise ServerError("local listener identity differs")
+            return {
+                "name": self._name,
+                "path": self._address,
+                "fd_device": fd_info.st_dev,
+                "fd_inode": fd_info.st_ino,
+                "path_device": path_info.st_dev,
+                "path_inode": path_info.st_ino,
+                "uid": path_info.st_uid,
+                "mode": stat.S_IMODE(path_info.st_mode),
+            }
+
     @property
     def connection_count(self) -> int:
         return self._admission.connection_count

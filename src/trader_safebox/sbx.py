@@ -247,6 +247,8 @@ class Seams:
     release_sha256: Callable[[], str] = lambda: ""
     """The active safe-box release (recorded with GO LIVE as his approved baseline, ADV-12); an
     empty or malformed one refuses GO LIVE."""
+    bound_state: BoundState | None = None
+    """The actual native bound bootstrap context; never a release confirmation."""
     held_pins: PinTable | None = None
     """SI9: Root's held pin table from its read-only descriptor (the daemon never opens the Root
     0400 path); in PA-2 key mode it replaces the trust-folder read. None: unchanged behaviour."""
@@ -310,7 +312,7 @@ def serve(
         sys.stderr.write("SELFTEST_FAILED " + " ".join(report.failures) + "\n")
         return EXIT_FAILED
     (layout.state / "journal").mkdir(mode=0o700, exist_ok=True)
-    ledger = Ledger(layout.state / "sbox.db", clock=clock)
+    ledger = Ledger(layout.state / "sbox.db", clock=clock, create=seams.bound_state is None)
     clean = False
     try:
         ledger.start_run(boot_id=boot_id)
@@ -332,7 +334,7 @@ def serve(
                 if book is None
                 else _run(
                     layout, clock=clock, stop=stop, seams=seams, ledger=ledger, journal=journal,
-                    book=book,
+                    book=book, startup_report=report,
                 )
             )  # fmt: skip
         finally:
@@ -690,6 +692,7 @@ def _listeners(  # noqa: PLR0913 - every part explicit
     ledger: Ledger,
     clock: Clock,
     web: _WebStores | None,
+    startup_report: selftest.SelftestReport | None = None,
 ) -> list[Listener]:
     """sbox.sock, root.sock and the side listeners, in their start order (after protect)."""
     pins = (
@@ -701,33 +704,59 @@ def _listeners(  # noqa: PLR0913 - every part explicit
         if PEER_AUTH == "key"
         else None
     )
-    listeners = [
-        Listener(
-            GATE_SOCKET,
-            layout.gate_address,
-            handler=sbox,
-            events=ledger,
-            clock=clock,
-            mode=GATE_MODE,
-            peer_auth=PEER_AUTH,
-            pins=pins,
-        ),
-        Listener(
-            ROOT_SOCKET,
-            layout.root_address,
-            handler=serve_root(_root_table(seams, consent, web), clock),
-            events=ledger,
-            clock=clock,
-            mode=ROOT_MODE,
-        ),
-    ]
-    return listeners + _side_listeners(
+    listeners: list[Listener] = []
+    root_handler = serve_root(_root_table(seams, consent, web), clock)
+    if seams.bound_state is not None:
+        from trader_safebox.attestd.confirmed_slot import RootConfirmedSlotReader  # noqa: PLC0415 -- Compose only the actual normal bound runtime.
+        from trader_safebox.attestd.export_owner import ExportOwner  # noqa: PLC0415 -- Compose only the actual normal bound runtime.
+        from trader_safebox.attestd.start_health import LocalStartHealth  # noqa: PLC0415 -- Compose only the actual normal bound runtime.
+        from trader_safebox.gate.rootsock import serve_root_owned  # noqa: PLC0415 -- Compose only the actual normal bound runtime.
+
+        if startup_report is None:
+            raise ValueError("actual start selftest result unavailable")
+        local = LocalStartHealth(seams.bound_state, ledger, clock, startup_report, listeners)
+        export = ExportOwner.from_bound_state(
+            seams.bound_state, ledger, clock, confirmation=RootConfirmedSlotReader()
+        )
+        root_handler = serve_root_owned(
+            _root_table(seams, consent, web),
+            clock,
+            native_handlers={
+                "release.health": local.health,
+                "approval.initialize": local.initialize_approval,
+            },
+            descriptor_handlers={"release.export": export.handle},
+        )
+    listeners.extend(
+        [
+            Listener(
+                GATE_SOCKET,
+                layout.gate_address,
+                handler=sbox,
+                events=ledger,
+                clock=clock,
+                mode=GATE_MODE,
+                peer_auth=PEER_AUTH,
+                pins=pins,
+            ),
+            Listener(
+                ROOT_SOCKET,
+                layout.root_address,
+                handler=root_handler,
+                events=ledger,
+                clock=clock,
+                mode=ROOT_MODE,
+            ),
+        ]
+    )
+    listeners.extend(_side_listeners(
         layout, seams=seams, stops=stops, unstable=unstable, consent=consent, ready=ready,
         ledger=ledger, clock=clock, pins=pins, web=web,
-    )  # fmt: skip
+    ))  # fmt: skip
+    return listeners
 
 
-def _run(
+def _run(  # noqa: PLR0913 -- Existing owners plus the same run actual start-selftest result.
     layout: Layout,
     *,
     clock: Clock,
@@ -736,6 +765,7 @@ def _run(
     ledger: Ledger,
     journal: Journal,
     book: tuple[Consent, Mailer | None],
+    startup_report: selftest.SelftestReport | None = None,
 ) -> int:
     consent, mailer = book
     stops = Stops(ledger, clock, book=consent)
@@ -806,7 +836,7 @@ def _run(
         listeners = _listeners(
             layout, sbox=serve_sbox(pipeline, relay, clock, verbs), seams=seams, stops=stops,
             unstable=unstable, consent=consent, ready=io.dispatcher.ready, ledger=ledger,
-            clock=clock, web=web,
+            clock=clock, web=web, startup_report=startup_report,
         )  # fmt: skip
         started: list[Listener] = []
         try:
@@ -964,6 +994,7 @@ def bootstrap_bound(bound: BoundState) -> int:
     seams = replace(
         production_seams(),
         keys=VaultKeys(KeyManager(bound.vault, clock)),
+        bound_state=bound,
         held_pins=bound.table,
     )
     return _serve_main(production_layout(), clock, seams)

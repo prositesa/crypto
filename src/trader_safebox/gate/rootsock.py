@@ -164,6 +164,71 @@ RootDescriptorOwner = Callable[
 ]
 
 
+def serve_root_owned(  # noqa: C901 -- Keep the old Root acts and the finite native-FD routes in one admission table.
+    handlers: Mapping[str, RootHandler],
+    clock: Clock,
+    *,
+    native_handlers: Mapping[str, TableHandler],
+    descriptor_handlers: Mapping[str, RootDescriptorOwner],
+) -> ConnectionHandler:
+    """Actual normal Root verbs plus native health/export; old acts keep their table.
+
+    Only the closed release.export frame may receive the three public read-only
+    descriptors. Received FDs close before any answer; an export uses one exchange.
+    Ordinary/native read/explicit-init verbs keep the existing sequential framing.
+    """
+    plain = root_handlers(handlers)
+    native = MappingProxyType(dict(native_handlers))
+    owners = MappingProxyType(dict(descriptor_handlers))
+    if set(native) != {"release.health", "approval.initialize"} or set(owners) != {
+        "release.export"
+    }:
+        raise ServerError("native Root production table refused")
+    if (set(native) | set(owners)) & set(plain) or not (set(native) | set(owners)) <= root_verbs():
+        raise ServerError("native Root verb unavailable")
+
+    def handle(lease: AcceptedConnection) -> None:  # noqa: PLR0912 -- Each branch preserves one actual received-FD owner/cleanup boundary.
+        while True:
+            owned: tuple[int, ...] = ()
+            primary: BaseException | None = None
+            answer: Mapping[str, object] | None
+            try:
+                request, owned = read_import_request(
+                    lease, clock=clock, descriptor_verbs=frozenset(owners)
+                )
+                if request.verb in owners:
+                    answer = owners[request.verb](lease, request.payload, owned)
+                elif request.verb in native:
+                    answer = native[request.verb](lease, request.payload)
+                    if answer is None:
+                        return
+                else:
+                    selected = plain.get(request.verb)
+                    if selected is None:
+                        return
+                    answer = selected(request.payload)
+                closing, owned = owned, ()
+                close_import_descriptors(closing)
+                send_answer(lease, request.verb, answer)
+                if request.verb in owners:
+                    return
+            except (FrameError, AdmissionError):
+                return
+            except BaseException as failure:
+                primary = failure
+                raise
+            finally:
+                if owned:
+                    try:
+                        close_import_descriptors(owned)
+                    except BaseException:
+                        if primary is None:
+                            raise
+                        primary.add_note("ROOT_EXPORT_DESCRIPTOR_RETIREMENT_FAILED")
+
+    return handle
+
+
 def serve_root_init(
     initializer: RootDescriptorOwner,
     clock: Clock,

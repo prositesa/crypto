@@ -10,7 +10,7 @@ from pathlib import Path
 from types import MappingProxyType
 from typing import cast
 
-_MATRIX_SHA256 = "690db588526a20aeefd87435c19eb948a7ef197c8013a0cd1e020cbb9bd103f2"
+_MATRIX_SHA256 = "168ebf787d7b992b2a74c5e48068191b83cfa43f876730845d79c22a96264579"
 _MATRIX_MAX_BYTES = 16_384
 
 

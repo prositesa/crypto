@@ -197,9 +197,7 @@ def _checked_rows[T](rows: Iterable[T], abort: Callable[[], None] | None) -> Ite
 
 def _aborting_rows[T](rows: Iterable[T], abort: Callable[[], None]) -> Iterator[T]:
     for row in rows:
-        abort()
         yield row
-        abort()
 
 
 def _retry_native_prefix(

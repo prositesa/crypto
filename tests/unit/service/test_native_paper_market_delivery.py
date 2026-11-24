@@ -214,6 +214,15 @@ def test_delayed_primary_fill_is_observed_and_protected_before_market_ack(
         ) as actual:
             _assert_setting_recheck(actual)
             case = actual.original.active.case
+            primary = actual.original.plans._owned().venue._saved
+            assert primary is not None
+            assert primary.transition.operation == "SUBMIT_ORDER"
+            primary_history = await case.paper.native_flat_history()
+            assert primary_history.financial is not None
+            primary_inputs = primary_history.financial.inputs
+            assert primary_inputs.utc_ns == primary.transition.utc_ns
+            assert primary_inputs.funding
+            assert all(row.utc_ns == primary_inputs.utc_ns for row in primary_inputs.funding)
             _mount(actual)
             saved = await case.financial.refresh_market(
                 case.runtime, deadline_ns=market_cases._deadline(actual)

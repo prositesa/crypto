@@ -66,6 +66,8 @@ _SYMBOL: Final = re.compile(r"\w+")
 _WHITESPACE: Final = re.compile(r"\s")
 
 _ALL_BOOK: Final = "!bookTicker"
+_ALL_TICKERS: Final = "!ticker@arr"
+_AGGREGATE_TRADE: Final = "aggTrade"
 _ALL_MARK: Final = "!markPrice@arr"
 _SESSION: Final = "tradingSession"
 _BOOK: Final = "bookTicker"
@@ -118,6 +120,18 @@ class RouteRule:
 
 
 ROUTE_RULES: Final = (
+    RouteRule(
+        StreamKind.ALL_TICKERS,
+        StreamRoute.MARKET,
+        "2026-11-24",
+        "Official Binance merged UM+CM !ticker@arr on fstream/market/stream",
+    ),
+    RouteRule(
+        StreamKind.AGGREGATE_TRADE,
+        StreamRoute.MARKET,
+        "2026-11-24",
+        "Official Binance selected symbol aggTrade on market route",
+    ),
     RouteRule(
         StreamKind.BOOK_TICKER,
         StreamRoute.PUBLIC,
@@ -213,7 +227,10 @@ routed to the route of its own connection (a test pins it)."""
 
 def _symbol_suffixes() -> Mapping[str, StreamKind]:
     """Every text that may follow ``<symbol>@`` in a name that a template here produces."""
-    found: dict[str, StreamKind] = {_BOOK: StreamKind.BOOK_TICKER}
+    found: dict[str, StreamKind] = {
+        _BOOK: StreamKind.BOOK_TICKER,
+        _AGGREGATE_TRADE: StreamKind.AGGREGATE_TRADE,
+    }
     found.update(
         {f"{_DEPTH}{tail}": StreamKind.DEPTH for tail in DEPTH_SUFFIX_BY_SPEED_MS.values()}
     )
@@ -228,6 +245,7 @@ _SYMBOL_SUFFIXES: Final = MappingProxyType(_symbol_suffixes())
 _FIXED_NAMES: Final = MappingProxyType(
     {
         _ALL_BOOK: StreamKind.ALL_BOOK_TICKERS,
+        _ALL_TICKERS: StreamKind.ALL_TICKERS,
         _SESSION: StreamKind.TRADING_SESSION,
         **{
             f"{_ALL_MARK}{tail}": StreamKind.ALL_MARK_PRICES
@@ -237,7 +255,13 @@ _FIXED_NAMES: Final = MappingProxyType(
 )
 
 PER_SYMBOL_KINDS: Final = frozenset(
-    {StreamKind.BOOK_TICKER, StreamKind.DEPTH, StreamKind.MARK_PRICE, StreamKind.KLINE}
+    {
+        StreamKind.BOOK_TICKER,
+        StreamKind.DEPTH,
+        StreamKind.MARK_PRICE,
+        StreamKind.KLINE,
+        StreamKind.AGGREGATE_TRADE,
+    }
 )
 """The kinds whose name starts with a symbol (the others are universe-wide)."""
 
@@ -246,7 +270,7 @@ def kind_of(name: object) -> StreamKind | None:
     """The kind of a stream name that a template here produces, or None for any other text.
 
     The match is EXACT: an upper-case symbol, ``@250ms``, ``@3s``, ``kline_1s``, a name with a path
-    or a space, ``aggTrade`` and every name this program does not subscribe to give None.
+    or a space, every name this program does not subscribe to give None.
     """
     if type(name) is not str:
         return None
@@ -309,6 +333,14 @@ class BinanceStreamCatalog:
     def build_all_book_tickers(self) -> str:
         """``!bookTicker`` (PUBLIC route): about 100 messages per second for the whole universe."""
         return _ALL_BOOK
+
+    def build_all_tickers(self) -> str:
+        """``!ticker@arr`` on the existing MARKET route."""
+        return _ALL_TICKERS
+
+    def build_aggregate_trade(self, symbol: str) -> str:
+        """``<symbol>@aggTrade`` for an actually selected symbol."""
+        return f"{_checked_symbol(symbol)}@{_AGGREGATE_TRADE}"
 
     def build_depth(self, symbol: str, speed_ms: int) -> str:
         """``<symbol>@depth@100ms`` / ``@depth@500ms``; 250 is the default and has NO suffix."""

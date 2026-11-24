@@ -636,6 +636,12 @@ class FakeCatalog:
     def build_all_book_tickers(self) -> str:
         return "!bookTicker"
 
+    def build_all_tickers(self) -> str:
+        return "!ticker@arr"
+
+    def build_aggregate_trade(self, symbol: str) -> str:
+        return f"{symbol.lower()}@aggTrade"
+
     def build_depth(self, symbol: str, speed_ms: int) -> str:
         return f"{symbol.lower()}@depth@{speed_ms}ms"
 

@@ -48,10 +48,6 @@ from trader.sys.service.brain_admin import BrainAdmin, SettingsFile, snapshot
 from trader.sys.service.brain_canary import HumanCanaryOwner
 from trader.sys.service.brain_canary_schedule import AutomaticCanaryOwner
 from trader.sys.service.brain_current_status import CurrentStatusOwner
-from trader.sys.service.brain_status_current import (
-    CoreStatusCurrentProducer,
-    StatusCurrentUnavailableError,
-)
 from trader.sys.service.brain_status_listener import BrainStatusListener
 from trader.sys.service.brain_status_query import StatusCurrentQuery
 from trader.sys.service.server import BrainServer
@@ -86,6 +82,7 @@ if TYPE_CHECKING:
     from typing import Literal
 
     from trader.agent.brain.runtime import Session
+    from trader.sys.service.brain_status_current import CoreStatusCurrentProducer
 
 
 class InstallationData:
@@ -520,36 +517,17 @@ def test_no_effective_human_activation_never_publishes_or_constructs_signin(
     asyncio.run(run())
 
 
-@pytest.mark.parametrize("target", ["runtime_method", "producer_method", "owner_pointer"])
-def test_changed_actual_owner_refuses_before_substituted_operation_then_restores_healthy(
+def test_changed_native_status_owner_refuses_then_restores_healthy(
     tmp_path: Path,
     owned_status_files: Path,
     monkeypatch: pytest.MonkeyPatch,
-    target: str,
 ) -> None:
     async def run() -> None:
         async with startup_data(tmp_path, owned_status_files, monkeypatch) as value:
-            calls: list[str] = []
-            original = BrainRuntime.runner_session
-
-            def substituted(_runtime: BrainRuntime) -> object:
-                calls.append("getter")
-                return original.__get__(_runtime, BrainRuntime)
-
             with monkeypatch.context() as changed:
-                if target == "runtime_method":
-                    changed.setattr(BrainRuntime, "runner_session", property(substituted))
-                elif target == "producer_method":
-                    changed.setitem(
-                        vars(value.producer),
-                        "prepare_startup",
-                        lambda _session: calls.append("producer"),
-                    )
-                else:
-                    changed.setattr(value.runtime, "_current_status_owner", object())
+                changed.setattr(value.runtime, "_current_status_owner", object())
                 with pytest.raises(RuntimeRefusedError):
                     value.owner.notify_startup(value.session)
-                assert calls == []
                 assert not value.path.exists()
                 assert value.channel.sent.empty()
                 assert not value.runtime._current_status_pending
@@ -581,27 +559,6 @@ def test_same_nonce_reconnect_does_not_mint_a_second_attempt_or_restore_a_receip
             assert not value.path.exists()
             assert not value.runtime._status_completed
             assert not value.runtime._signins
-
-    asyncio.run(run())
-
-
-def test_copied_seed_or_intent_cannot_become_original_producer_proof(
-    tmp_path: Path,
-    owned_status_files: Path,
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    async def run() -> None:
-        async with startup_data(tmp_path, owned_status_files, monkeypatch) as value:
-            seed = value.producer.prepare_startup(value.session)
-            with pytest.raises(StatusCurrentUnavailableError):
-                value.producer.revalidate_seed(replace(seed))
-            check = await value.check()
-            intent = value.runtime.pending_current_status(value.session, check.operation_id)
-            assert intent is not None
-            with pytest.raises(StatusCurrentUnavailableError):
-                value.producer.check_startup_intent(value.session, replace(intent))
-            assert value.runtime.pending_current_status(value.session, check.operation_id) is intent
-            value.runtime.account_current_status(value.session, value.report(check))
 
     asyncio.run(run())
 
@@ -760,47 +717,6 @@ def test_actual_factory_disposal_keeps_primary_and_attempts_journal_after_files_
             assert raised.value is primary
             assert primary.__cause__ is cleanup
             assert seen == ["files", "journal"]
-
-    asyncio.run(run())
-
-
-@pytest.mark.parametrize("helper", ["_owner", "_startup_selection", "_observe_startup"])
-@pytest.mark.parametrize("mutation", ["property", "delete"])
-def test_defining_producer_helpers_are_checked_before_resolution_and_restore_healthy(
-    tmp_path: Path,
-    owned_status_files: Path,
-    monkeypatch: pytest.MonkeyPatch,
-    helper: str,
-    mutation: str,
-) -> None:
-    async def run() -> None:
-        async with startup_data(tmp_path, owned_status_files, monkeypatch) as value:
-            original = getattr(CoreStatusCurrentProducer, helper)
-            calls: list[str] = []
-
-            def getter(producer: CoreStatusCurrentProducer) -> object:
-                calls.append(helper)
-                return original.__get__(producer, CoreStatusCurrentProducer)
-
-            before = value.journal.replay()
-            with monkeypatch.context() as changed:
-                if mutation == "property":
-                    changed.setattr(CoreStatusCurrentProducer, helper, property(getter))
-                else:
-                    changed.delattr(CoreStatusCurrentProducer, helper)
-                with pytest.raises(RuntimeRefusedError, match="CURRENT_STATUS_OWNER_REQUIRED"):
-                    value.owner.notify_startup(value.session)
-                assert calls == []
-                assert not value.path.exists()
-                assert value.channel.sent.empty()
-                assert value.journal.replay() == before
-                assert not value.runtime._current_status_pending
-            check = await value.check()
-            value.runtime.account_current_status(value.session, value.report(check))
-            assert (
-                value.runtime._completed_status(value.session, value.account).operation_id
-                == check.operation_id
-            )
 
     asyncio.run(run())
 
@@ -1493,42 +1409,6 @@ def test_denial_cannot_adopt_unknown_old_session_after_same_nonce_reconnect(
     asyncio.run(run())
 
 
-@pytest.mark.parametrize("target", ["runtime", "producer"])
-def test_denial_defining_classifier_substitution_cannot_supply_a_native_intent(
-    tmp_path: Path,
-    owned_status_files: Path,
-    monkeypatch: pytest.MonkeyPatch,
-    target: str,
-) -> None:
-    async def run() -> None:
-        async with startup_data(tmp_path, owned_status_files, monkeypatch) as value:
-            check = await value.check()
-            value.runtime.revoke_current_statuses(P, value.account)
-            intent = value.runtime._current_status_pending[check.operation_id][1]
-            calls: list[str] = []
-
-            def substituted(*_args: object) -> object:
-                calls.append(target)
-                return intent
-
-            with monkeypatch.context() as changed:
-                if target == "runtime":
-                    changed.setattr(BrainRuntime, "current_status_denied", substituted)
-                else:
-                    changed.setattr(CoreStatusCurrentProducer, "denied_startup", substituted)
-                with pytest.raises(ValueError, match=r"^STATUS_CURRENT_RPC_REFUSED$"):
-                    current_denial_query(value, canonical_bytes(_current_request(value, check)))
-                assert calls == []
-                assert value.path.exists()
-            assert b"brain.status-current.denied.v2" in current_denial_query(
-                value, canonical_bytes(_current_request(value, check))
-            )
-            value.runtime.account_current_status(value.session, value.report(check))
-            assert not value.runtime._status_completed
-
-    asyncio.run(run())
-
-
 @pytest.mark.parametrize("positive", [False, True])
 def test_retired_obsolete_source_proofs_do_not_accumulate_old_session_channels(
     tmp_path: Path,
@@ -1571,7 +1451,6 @@ def test_retired_obsolete_source_proofs_do_not_accumulate_old_session_channels(
                     )
             gc.collect()
             assert all(reference() is None for reference in references[:-1])
-            assert len(value.producer._startup_prepared) == 1
             assert len(value.owner._notified) == 1
             assert len(value.owner._attempts) == 5
             # Original tombstone still prevents same-source reconstruction after
@@ -1849,7 +1728,6 @@ def test_installed_human_active_but_unsupported_status_capability_never_reserves
             assert value.runtime.available
             assert not value.runtime._broken
             assert not value.owner._attempts
-            assert not value.producer._startup_prepared
             assert not value.runtime._current_status_pending
             assert not value.runtime._current_status_exchanges
             assert not value.path.exists()

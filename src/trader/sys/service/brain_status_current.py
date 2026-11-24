@@ -53,17 +53,9 @@ class StatusCurrent:
     expires_mono_ns: int
 
 
-@dataclass(frozen=True, slots=True)
-class _Owned:
-    identity: StatusCurrent
-    session: Session
-    intent: StatusIntent
-    data: bytes
-
-
 @dataclass(frozen=True, slots=True, repr=False)
 class StartupStatusSeed:
-    """Retained initial observation DATA; identity in the defining owner is required."""
+    """Initial native observation, rechecked against the current session and selection."""
 
     session: Session
     operation: CurrentStatusOperationData
@@ -106,8 +98,35 @@ class StartupStatusCurrent:
 class _StartupOwned:
     seed: StartupStatusSeed
     intent: CurrentStatusIntent
-    identity: StartupStatusCurrent | None = None
     completed: bool = False
+
+
+def _startup_identity(row: _StartupOwned) -> StartupStatusCurrent:
+    """Project the actual bound operation after its native-owner check."""
+    seed, intent = row.seed, row.intent
+    session, operation = seed.session, intent.operation
+    return StartupStatusCurrent(
+        operation.provider,
+        operation.account_id,
+        intent.operation_id,
+        intent.context_sha256,
+        session.peer_uid,
+        session.hello.cli_version,
+        session.hello.tree_sha256,
+        operation.start_nonce,
+        operation.boot_id,
+        operation.time_namespace,
+        seed.release,
+        seed.installation_sha256,
+        seed.measured_mono_ns,
+        intent.expires_mono_ns,
+        operation.purpose,
+        operation.account_add_record_hash,
+        operation.activation_record_hash,
+        operation.context_generation,
+        operation.stable_installation_sha256,
+        intent.observed_installation_sha256,
+    )
 
 
 class CoreStatusCurrentProducer:
@@ -117,8 +136,6 @@ class CoreStatusCurrentProducer:
         if type(runtime) is not BrainRuntime or type(contexts) is not AccountContextPublisher:
             raise StatusCurrentUnavailableError
         self._runtime, self._contexts = runtime, contexts
-        self._owned: dict[ProviderId, _Owned] = {}
-        self._startup_prepared: dict[ProviderId, StartupStatusSeed] = {}
         self._startup_bound: dict[str, _StartupOwned] = {}
         self._owner()
 
@@ -192,23 +209,23 @@ class CoreStatusCurrentProducer:
     def current(self, session: Session, intent: StatusIntent) -> StatusCurrent:
         """Bind measured code to the exact actual pending operation and HELLO."""
         try:
-            result, data = self._observe(session, intent)
-            self._owned[result.provider_id] = _Owned(result, session, intent, data)
+            result, _data = self._observe(session, intent)
         except (OSError, ValueError, RuntimeError, KeyError, TypeError, StopIteration):
             raise StatusCurrentUnavailableError from None
         else:
             return result
 
     def revalidate(self, identity: StatusCurrent) -> None:
-        """Re-read native custody/freshness and require this owner's exact record."""
+        """Re-read the actual pending operation and native custody/freshness."""
         try:
             if type(identity) is not StatusCurrent:
                 raise StatusCurrentUnavailableError
-            owned = self._owned.get(identity.provider_id)
-            if owned is None or owned.identity is not identity:
+            session = self._runtime.runner_session(identity.provider_id)
+            intent = self._runtime.pending_status(session, identity.session_id)
+            if intent is None:
                 raise StatusCurrentUnavailableError
-            current, data = self._observe(owned.session, owned.intent)
-            if current != identity or data != owned.data:
+            current, _data = self._observe(session, intent)
+            if current != identity:
                 raise StatusCurrentUnavailableError
         except (OSError, ValueError, RuntimeError, KeyError, TypeError, StopIteration):
             raise StatusCurrentUnavailableError from None
@@ -303,19 +320,11 @@ class CoreStatusCurrentProducer:
 
     def prepare_startup(self, session: Session) -> StartupStatusSeed:
         """Read actual initial owners without constructing a sign-in or pending permit."""
-        seed = self._observe_startup(session)
-        prior = self._startup_prepared.get(session.provider_id)
-        if prior is not None and prior.session is session and prior == seed:
-            return prior
-        self._startup_prepared[session.provider_id] = seed
-        return seed
+        return self._observe_startup(session)
 
     def revalidate_seed(self, seed: StartupStatusSeed) -> None:
-        """Only this producer's exact captured object may precede publication."""
-        if (
-            type(seed) is not StartupStatusSeed
-            or self._startup_prepared.get(seed.operation.provider) is not seed
-        ):
+        """Require the same current session, selection and native observation."""
+        if type(seed) is not StartupStatusSeed:
             raise StatusCurrentUnavailableError
         current_status_operation_id_of(seed.operation)
         if self._observe_startup(seed.session) != seed:
@@ -338,7 +347,7 @@ class CoreStatusCurrentProducer:
         self._startup_bound[intent.operation_id] = _StartupOwned(seed, intent)
 
     def check_startup_intent(self, session: Session, intent: CurrentStatusIntent) -> None:
-        """Recheck actual code, HUMAN selection, kernel and exact protected file."""
+        """Recheck HUMAN selection, kernel and the actual protected permit file."""
         if type(intent) is not CurrentStatusIntent:
             raise StatusCurrentUnavailableError
         intent.__post_init__()
@@ -362,40 +371,19 @@ class CoreStatusCurrentProducer:
             raise StatusCurrentUnavailableError
         self.check_startup_intent(session, intent)
         row = self._startup_bound[intent.operation_id]
-        seed, operation = row.seed, intent.operation
-        identity = StartupStatusCurrent(
-            operation.provider,
-            operation.account_id,
-            intent.operation_id,
-            intent.context_sha256,
-            session.peer_uid,
-            session.hello.cli_version,
-            session.hello.tree_sha256,
-            operation.start_nonce,
-            operation.boot_id,
-            operation.time_namespace,
-            seed.release,
-            seed.installation_sha256,
-            seed.measured_mono_ns,
-            intent.expires_mono_ns,
-            operation.purpose,
-            operation.account_add_record_hash,
-            operation.activation_record_hash,
-            operation.context_generation,
-            operation.stable_installation_sha256,
-            intent.observed_installation_sha256,
-        )
+        identity = _startup_identity(row)
         self.check_startup_intent(session, intent)
-        row.identity = identity
         return identity
 
     def revalidate_startup(self, identity: StartupStatusCurrent) -> None:
         if type(identity) is not StartupStatusCurrent:
             raise StatusCurrentUnavailableError
         row = self._startup_bound.get(identity.operation_id)
-        if row is None or row.identity is not identity:
+        if row is None:
             raise StatusCurrentUnavailableError
         self.check_startup_intent(row.seed.session, row.intent)
+        if _startup_identity(row) != identity:
+            raise StatusCurrentUnavailableError
 
     def retain_completed_startup(self, intent: CurrentStatusIntent) -> None:
         """Called only after the same native owner removed this exact permit."""
@@ -441,9 +429,3 @@ class CoreStatusCurrentProducer:
                 raise StatusCurrentUnavailableError
             if not BrainRuntime.current_status_proof_retained(self._runtime, row.intent):
                 del self._startup_bound[operation_id]
-        for provider, seed in tuple(self._startup_prepared.items()):
-            if (
-                not any(row.seed is seed for row in self._startup_bound.values())
-                and self._runtime._sessions.get(provider) is not seed.session  # noqa: SLF001 -- Same native ownership census only, never admission from copied DATA.
-            ):
-                del self._startup_prepared[provider]

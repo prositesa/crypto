@@ -11,7 +11,6 @@ from __future__ import annotations
 import os
 from dataclasses import dataclass
 from functools import partial
-from types import MethodType
 from typing import TYPE_CHECKING
 
 from trader.agent.brain.accounts import AccountBook
@@ -49,22 +48,6 @@ if TYPE_CHECKING:
 _NONCE_BYTES = 16
 # Existing C9 cloud ceiling; native role/profile/remaining limits stay smaller.
 _CEILING_S = 300
-_JOURNAL_REPLAY = BrainJournal.replay
-_RUNTIME_SUBMIT = BrainRuntime.submit
-_RUNTIME_STATUS = BrainRuntime._completed_status  # noqa: SLF001 -- Retain the defining native prerequisite operation, not an instance callback.
-_PRODUCER_CHECK = CoreInvocationProducer.check
-_PRODUCER_PRODUCE = CoreInvocationProducer.produce
-_CONTEXT_PUBLISH = AccountContextPublisher.publish_invocation
-_SETTINGS_CHECK = SettingsFile.check
-_SETTINGS_PREVIEW = SettingsFile.preview
-_SETTINGS_VALUES = SettingsFile.effective_values
-
-
-def _native_method(owner: object, name: str, source: object) -> bool:
-    if name in vars(owner):
-        return False
-    method = getattr(owner, name, None)
-    return type(method) is MethodType and method.__self__ is owner and method.__func__ is source
 
 
 @dataclass(frozen=True, slots=True)
@@ -152,15 +135,6 @@ class HumanCanaryOwner:
             or runtime._invocations is not self._producer  # noqa: SLF001 -- Native composition must already have bound this exact producer.
             or runtime._status_contexts is not contexts  # noqa: SLF001 -- Same original native STATUS publisher remains bound.
             or runtime._login_contexts is not contexts  # noqa: SLF001 -- Same original native login publisher remains bound.
-            or not _native_method(self._journal, "replay", _JOURNAL_REPLAY)
-            or not _native_method(runtime, "submit", _RUNTIME_SUBMIT)
-            or not _native_method(runtime, "_completed_status", _RUNTIME_STATUS)
-            or not _native_method(self._producer, "check", _PRODUCER_CHECK)
-            or not _native_method(self._producer, "produce", _PRODUCER_PRODUCE)
-            or not _native_method(contexts, "publish_invocation", _CONTEXT_PUBLISH)
-            or not _native_method(files, "check", _SETTINGS_CHECK)
-            or not _native_method(files, "preview", _SETTINGS_PREVIEW)
-            or not _native_method(files, "effective_values", _SETTINGS_VALUES)
         ):
             raise RuntimeRefusedError("CANARY_OWNER_UNAVAILABLE")
 

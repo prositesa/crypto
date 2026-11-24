@@ -4,8 +4,6 @@ from __future__ import annotations
 
 import re
 from dataclasses import asdict
-from inspect import getattr_static
-from types import FunctionType, MethodType
 from typing import cast
 
 from trader.agent.brain.runtime import BrainRuntime, CurrentStatusIntent
@@ -162,32 +160,7 @@ class StatusCurrentQuery:
     def _denied(
         self, provider: ProviderId, start_nonce: str, check: AccountStatusCheckV2
     ) -> CurrentStatusIntent | None:
-        for owner, name, source, code in _DENIAL_SOURCES:
-            _require(
-                condition=getattr_static(owner, name, None) is source and source.__code__ is code
-            )
-        for owner, name, source, _code in _DENIAL_SOURCES:
-            instance = self._runtime if owner is BrainRuntime else self._producer
-            _require(condition=name not in vars(instance))
-            method = getattr(instance, name, None)
-            _require(
-                condition=type(method) is MethodType
-                and method.__self__ is instance
-                and method.__func__ is source
-            )
-        BrainRuntime._current_owner(self._runtime)  # noqa: SLF001 -- Same defining source capsule before any producer helper/namespace resolution.
+        BrainRuntime._current_owner(self._runtime)  # noqa: SLF001 -- Same active Runtime owner before classifying retained operation debt.
         return CoreStatusCurrentProducer.denied_startup(
             self._producer, provider, start_nonce, check
         )
-
-
-_DENIAL_SOURCES = tuple(
-    (owner, name, source, source.__code__)
-    for owner, name in (
-        (BrainRuntime, "_current_owner"),
-        (BrainRuntime, "current_status_denied"),
-        (CoreStatusCurrentProducer, "denied_startup"),
-    )
-    for source in (getattr_static(owner, name),)
-    if type(source) is FunctionType
-)

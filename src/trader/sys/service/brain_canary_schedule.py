@@ -30,7 +30,6 @@ from trader.sys.service.brain_canary import (
     HumanCanaryOwner,
     _consume,
     _Issued,
-    _native_method,
 )
 from trader_domain.brain_canary import CANARY_SCHEMA_ID
 from trader_domain.brain_canary_schedule import due_after
@@ -58,16 +57,6 @@ if TYPE_CHECKING:
 
     from trader.agent.brain.runtime import CallReceipt
 
-_HUMAN_BINDING = HumanCanaryOwner.check_binding
-_RUNTIME_OPERATIONS = {
-    "signin_view": BrainRuntime.signin_view,
-    "runner_session": BrainRuntime.runner_session,
-    "_installation_check": BrainRuntime._installation_check,  # noqa: SLF001 -- Defining native admission operation.
-    "_eligible_state": BrainRuntime._eligible_state,  # noqa: SLF001 -- Defining native account/cooldown operation.
-}
-_PARKED = CallBudget._parked  # noqa: SLF001 -- Retain the defining original pure budget guard.
-_BUDGET_AVAILABLE = CallBudget.check_probe_availability
-_BUDGET_VIEW = CallBudget.view
 _ROLLOVER = {DayAnchorRecord, CheckpointRecord, CheckpointRecordV2}
 _HELD = frozenset(
     {
@@ -160,22 +149,12 @@ class AutomaticCanaryOwner:
             or self.event is not self._event
             or type(self.event) is not asyncio.Event
             or human.runtime._canary_event is not self.event  # noqa: SLF001 -- Exact notification binding, not a readiness assertion.
-            or not _native_method(human, "check_binding", _HUMAN_BINDING)
-            or any(
-                not _native_method(human.runtime, name, operation)
-                for name, operation in _RUNTIME_OPERATIONS.items()
-            )
-            or CallBudget._parked is not _PARKED  # noqa: SLF001 -- A substituted availability guard cannot qualify consumption.
             or type(human.runtime.budget) is not CallBudget
-            or not _native_method(
-                human.runtime.budget, "check_probe_availability", _BUDGET_AVAILABLE
-            )
-            or not _native_method(human.runtime.budget, "view", _BUDGET_VIEW)
             or human.runtime.budget._journal is not human.runtime.journal  # noqa: SLF001 -- Advisory projection must read the original financial owner.
             or human.runtime.budget._clock is not human.runtime.clock  # noqa: SLF001
         ):
             raise RuntimeRefusedError("CANARY_OWNER_UNAVAILABLE")
-        _HUMAN_BINDING(human, human.runtime, human.files, human.contexts)
+        HumanCanaryOwner.check_binding(human, human.runtime, human.files, human.contexts)
 
     def start(self) -> None:
         AutomaticCanaryOwner.check_binding(self)
@@ -259,7 +238,7 @@ class AutomaticCanaryOwner:
         for provider in sorted(policy.enabled, key=lambda value: value.value):
             # Validate original clock progress/ledger even while a source is due
             # in the future. The returned accounting view grants nothing.
-            _BUDGET_VIEW(runtime.budget, provider)
+            runtime.budget.view(provider)
             if AutomaticCanaryOwner._busy(self, provider):
                 continue
             model = models.get((provider, "forecaster"))
@@ -326,8 +305,8 @@ class AutomaticCanaryOwner:
         if history.consumed(provider, source.scope_id):
             return
         account = source.account_id
-        completed = self.human.runtime._status_completed.get((provider, account))  # noqa: SLF001 -- Only the actual old native receipt can qualify this producer.
-        if not AutomaticCanaryOwner._old_receipt(self, provider, account, completed):
+        completed = self.human.runtime._status_completed.get((provider, account))  # noqa: SLF001 -- An actual completed native receipt must exist before arming.
+        if completed is None:
             return
         if source.due_utc_ns > now:
             AutomaticCanaryOwner._arm(self, source.due_utc_ns)
@@ -375,8 +354,8 @@ class AutomaticCanaryOwner:
             session = BrainRuntime.runner_session(runtime, provider)
             BrainRuntime._completed_status(runtime, session, account)  # noqa: SLF001 -- No general positive report substitutes for this native receipt.
             BrainRuntime._eligible_state(runtime, provider, account)  # noqa: SLF001 -- Original account-operation/cooldown restrictions.
-            _PARKED(entries, provider, account, runtime.clock.now_utc_ns())
-            _BUDGET_AVAILABLE(runtime.budget, provider, account)
+            CallBudget._parked(entries, provider, account, runtime.clock.now_utc_ns())  # noqa: SLF001 -- Reuse the actual account-parking guard.
+            runtime.budget.check_probe_availability(provider, account)
         except BudgetRefusedError as error:
             if error.reason not in {
                 BrainReason.CLI_ERROR,
@@ -406,9 +385,6 @@ class AutomaticCanaryOwner:
         scope: str | None = None,
     ) -> None:
         human, runtime = self.human, self.human.runtime
-        completed = runtime._status_completed.get((provider, account))  # noqa: SLF001 -- Recheck exact old family again at actual source consumption.
-        if not AutomaticCanaryOwner._old_receipt(self, provider, account, completed):
-            return
         session = BrainRuntime.runner_session(runtime, provider)
         BrainRuntime._completed_status(runtime, session, account)  # noqa: SLF001 -- Original native STATUS owner remains final before enqueue too.
         values = SettingsFile.effective_values(human.files, human.files.values)

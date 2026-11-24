@@ -53,3 +53,6 @@ Phases6–20 and their saved PRs/obligations remain OPEN and preserved. CODEX-OR
 P7 ISOLATED LATER-INTEGRATION CANDIDATE ONLY: applies the12 saved/approved hunks from PR20435c8128dd for exact-source Linux qualification. This temporary source does not merge or release shared P5/6 files and does not overwrite any other owner worktree. Installed Root invocation/native55/activation/prior-phase acceptance remain OPEN.
 
 P7 candidate static repair: import stdlib secrets directly in the random-name collision control; resolves measured Mypy attr-defined without changing production source or collision assertions. Current main d9e4644fa7 included, reviewed S1/S2 production bytes unchanged; exact12hunk applied blobs rechecked. Shared qualification B/A next.
+
+
+P7 MUTANT ONLY / NEVER MERGE: s1-late-created; expected the named control to fail on official x86 diagnostic. Selector tests/unit/deploy/test_release_tool_cli.py::test_cli_stage_first_metadata_failure_cleans_its_own_empty_stage. No product source in PR204 or any shared owner worktree is modified.

@@ -891,9 +891,9 @@ def _cli_write(
     try:
         versions.check()
         os.mkdir(name, 0o750, dir_fd=versions.fd)
-        created = True
         os.chown(name, versions.owner, versions.group, dir_fd=versions.fd, follow_symlinks=False)
         stage = versions.child(name)
+        created = True
         stage.write(CLI_BUNDLE, data)
         content = (json.dumps(row, sort_keys=True, separators=(",", ":")) + "\n").encode("ascii")
         stage.write(CLI_RECORD, content)

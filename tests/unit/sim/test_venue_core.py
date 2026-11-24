@@ -300,9 +300,7 @@ def test_nonzero_cum_cannot_make_an_under_collateralized_position_known_none() -
         ),
         as_of_utc_ns=None,
     )
-    p = VenueProfile.model_validate(
-        {**base.model_dump(mode="python"), "brackets": table}, strict=True
-    )
+    p = VenueProfile.model_validate({**dict(base), "brackets": table}, strict=True)
     engine, _ = core(p, collateral="80")
     engine.observe(frame(bids=(("99", "10"),), asks=(("100", "10"),)))
     opened = engine.accept(order(p))

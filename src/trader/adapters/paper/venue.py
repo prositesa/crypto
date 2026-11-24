@@ -810,7 +810,11 @@ class PaperVenue:
         self, deadline_ns: int
     ) -> tuple[PaperState, PaperOperationClock, WirePlan]:
         try:
-            before = await self._genesis(self._clock())
+            initial_clock = self._clock()
+        except ValueError as error:
+            raise _LocalRefusalError("exchange_time_unavailable") from error
+        try:
+            before = await self._genesis(initial_clock)
         except ValueError as error:
             raise _LocalRefusalError("genesis_refused") from error
         # The Store load above yields to live market producers. Capture the operation

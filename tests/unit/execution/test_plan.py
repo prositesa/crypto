@@ -588,20 +588,19 @@ def _no_root_protection_context(
     context, fills, caps = protection_context()
     trigger = D(90) if side is Side.BUY else D(110)
     stop = type(context.trade.stop).model_validate(
-        {**context.trade.stop.model_dump(mode="python"), "trigger_price": trigger}, strict=True
+        {**dict(context.trade.stop), "trigger_price": trigger}, strict=True
     )
     quantity = abs(context.position.signed_quantity)
     position = VenuePosition.model_validate(
         {
-            **context.position.model_dump(mode="python"),
+            **dict(context.position),
             "signed_quantity": quantity if side is Side.BUY else -quantity,
             "liquidation_price": None,
         },
         strict=True,
     )
     supplied_fills = tuple(
-        VenueFill.model_validate({**fill.model_dump(mode="python"), "side": side}, strict=True)
-        for fill in fills
+        VenueFill.model_validate({**dict(fill), "side": side}, strict=True) for fill in fills
     )
     return (
         replace(
@@ -630,7 +629,7 @@ def test_protection_known_no_root_keeps_the_mark_and_declared_stop_bounds(side: 
     crossed = trigger - context.spec.tick if side is Side.BUY else trigger + context.spec.tick
     for mark in (None, trigger, crossed):
         position = VenuePosition.model_validate(
-            {**context.position.model_dump(mode="python"), "mark_price": mark}, strict=True
+            {**dict(context.position), "mark_price": mark}, strict=True
         )
         assert plan.plan_protection(
             replace(context, position=position), fills, caps
@@ -657,7 +656,7 @@ def test_protection_missing_or_contradictory_liquidation_refuses(
 ) -> None:
     context, fills, caps = _no_root_protection_context(Side.BUY)
     position = VenuePosition.model_validate(
-        {**context.position.model_dump(mode="python"), "liquidation_price": price}, strict=True
+        {**dict(context.position), "liquidation_price": price}, strict=True
     )
     assert plan.plan_protection(
         replace(context, position=position, liquidation_status=status), fills, caps
@@ -669,7 +668,7 @@ def test_protection_explicit_numeric_status_preserves_legacy_bounds(side: Side) 
     context, fills, caps = _no_root_protection_context(side)
     boundary = D(80) if side is Side.BUY else D(120)
     position = VenuePosition.model_validate(
-        {**context.position.model_dump(mode="python"), "liquidation_price": boundary}, strict=True
+        {**dict(context.position), "liquidation_price": boundary}, strict=True
     )
     legacy = replace(context, position=position, liquidation_status=None)
     expected = plan.plan_protection(legacy, fills, caps)

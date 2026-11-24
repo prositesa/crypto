@@ -362,7 +362,7 @@ def protection_cause(  # noqa: C901, PLR0915 -- One bounded temporary install/te
 def _wrong_money_request(
     request: AlgoRequest | OrderRequest, origin: PaperProtectionOrigin
 ) -> AlgoRequest | OrderRequest:
-    data = request.model_dump(mode="python")
+    data = dict(request)
     if isinstance(request, OrderRequest):
         data["quantity"] = request.quantity + request.quantity
         return OrderRequest.model_validate(data, strict=True)

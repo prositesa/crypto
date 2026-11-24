@@ -3508,6 +3508,65 @@ class PaperRiskRepository:
             risk_ledger_json=ledger_json.decode("ascii"),
         )
 
+    def capture_source_after_system(
+        self,
+        writer: WriterConnection,
+        cut: PaperFinancialCut,
+        source: NativePaperSourceV2,
+        previous: PaperRiskPublication,
+        publication_id: str,
+    ) -> NativePaperSourceV2:
+        """Reuse this job's validated DATA after its verified unchanged SYSTEM FULL."""
+        current, graph = self._publication, self._risk_graph
+        if current is None or graph is None:
+            return self.capture_source(writer, cut)
+        value, prior = current.value, previous.value
+        if (
+            (
+                current.event_id,
+                value.parent_publication_id,
+                source.risk_publication_id,
+                value.risk_codec,
+            )
+            == (publication_id, previous.event_id, previous.event_id, "UNCHANGED")
+            and (
+                value.economic_event_id,
+                value.economic_audit_sequence,
+                value.economic_cut_sha256,
+                value.policy_sha256,
+            )
+            == (
+                prior.economic_event_id,
+                prior.economic_audit_sequence,
+                prior.economic_cut_sha256,
+                prior.policy_sha256,
+            )
+            and (
+                source.economic_event_id,
+                source.economic_audit_sequence,
+                source.risk_revision,
+                source.risk_audit_head,
+                source.reservation_ledger,
+                source.recheck,
+            )
+            == (
+                value.economic_event_id,
+                value.economic_audit_sequence,
+                graph.revision,
+                graph.audit_head,
+                graph.ledger(),
+                None,
+            )
+        ):
+            # Match calculation DATA first; either branch then runs the original checks once.
+            self._home(writer)
+            if writer.transaction_active:
+                raise RepositoryError("PAPER_NATIVE_COMMITTED_SNAPSHOT_REQUIRED")
+            self.check_complete(writer)
+            # Every other field and its immutable validated ledger/originals remain exact.
+            return source.model_copy(update={"risk_publication_id": current.event_id})
+        return self.capture_source(writer, cut)
+
     def publish_economic_pending(
         self, writer: WriterConnection, cut: PaperFinancialCut, economic_event_id: str
     ) -> str | None:

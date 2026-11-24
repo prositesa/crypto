@@ -1365,8 +1365,12 @@ class _PostFullSourceObservation:
             caller = caller.f_back
         if caller is None or not self.select_committed(caller):
             return
-        assert code is PaperRiskRepository.capture_source.__code__
-        assert frame.f_locals["self"] is self.case.paper._risk
+        if code is defining_store._native_journal_source.__code__:
+            assert frame.f_locals["paper"] is self.case.paper
+            assert frame.f_locals["journal"] is self.case.paper._risk
+        else:
+            assert code is PaperRiskRepository.capture_source.__code__
+            assert frame.f_locals["self"] is self.case.paper._risk
         assert frame.f_locals["writer"] is caller.f_locals["writer"]
         raise self.error
 
@@ -1474,8 +1478,13 @@ def _fail_actual_post_full_source(
     )
     before = tuple(sys.monitoring.get_tool(index) for index in range(6))
     tool = next(index for index, owner in enumerate(before) if owner is None)
+    capture_operation = (
+        defining_store._native_journal_source
+        if variant == "system"
+        else PaperRiskRepository.capture_source
+    )
     originals = (
-        PaperRiskRepository.capture_source,
+        capture_operation,
         NativePaperRiskRepository._account_journal_physical,
         PaperRepository._retire_native_commit,
     )
@@ -1510,7 +1519,9 @@ def _fail_actual_post_full_source(
         sys.monitoring.free_tool_id(tool)
         assert tuple(sys.monitoring.get_tool(index) for index in range(6)) == before
         assert (
-            PaperRiskRepository.capture_source,
+            defining_store._native_journal_source
+            if variant == "system"
+            else PaperRiskRepository.capture_source,
             NativePaperRiskRepository._account_journal_physical,
             PaperRepository._retire_native_commit,
         ) == originals

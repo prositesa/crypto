@@ -158,26 +158,92 @@ def command(descriptor: int, mode: str, key_path: Path) -> list[str]:
     return list(spec.command())
 
 
+def _collect(process: subprocess.Popen[bytes], timeout_s: float) -> tuple[bytes, bytes, int]:
+    """Drain pipes and observe exit with WNOWAIT; never consume the group anchor."""
+    assert process.stdout is not None
+    assert process.stderr is not None
+    clock = SystemClock()
+    deadline = clock.monotonic_ns() + int(timeout_s * 1_000_000_000)
+    output, errors = bytearray(), bytearray()
+    with selectors.DefaultSelector() as selection:
+        selection.register(process.stdout, selectors.EVENT_READ, output)
+        selection.register(process.stderr, selectors.EVENT_READ, errors)
+        while True:
+            observed = os.waitid(os.P_PID, process.pid, os.WEXITED | os.WNOHANG | os.WNOWAIT)
+            if observed is not None and not selection.get_map():
+                code = (
+                    observed.si_status if observed.si_code == os.CLD_EXITED else -observed.si_status
+                )
+                return bytes(output), bytes(errors), code
+            remaining = (deadline - clock.monotonic_ns()) / 1_000_000_000
+            if remaining <= 0:
+                raise subprocess.TimeoutExpired(
+                    process.args, timeout_s, bytes(output), bytes(errors)
+                )
+            # Empty-pipe exit observation is passive, with a nonzero functional
+            # wait. No Popen.poll/wait/communicate can consume the leader here.
+            for key, _events in selection.select(min(remaining, WAIT_S / 100)):
+                part = os.read(key.fd, 65536)
+                if part:
+                    key.data.extend(part)
+                else:
+                    selection.unregister(key.fileobj)
+
+
+def _quiet_group(process: subprocess.Popen[bytes], deadline: int) -> None:
+    """Confirm physical retirement while the original unreaped leader still anchors its ID."""
+    clock = SystemClock()
+    with selectors.DefaultSelector() as waiting:
+        while True:
+            remaining = (deadline - clock.monotonic_ns()) / 1_000_000_000
+            if remaining <= 0:
+                raise TimeoutError("TLS child group retirement expired")
+            observed = os.waitid(os.P_PID, process.pid, os.WEXITED | os.WNOHANG | os.WNOWAIT)
+            leader = kernel._proc_group_record(process.pid)
+            if leader[:3] != (os.getpid(), process.pid, process.pid):
+                raise RuntimeError("TLS child group anchor changed")
+            live = False
+            for entry in Path("/proc").iterdir():
+                if not entry.name.isascii() or not entry.name.isdecimal():
+                    continue
+                pid = int(entry.name)
+                try:
+                    raw = kernel._proc_group_read(pid, "stat")
+                except (FileNotFoundError, ProcessLookupError):
+                    continue
+                record = kernel._proc_decode_record(pid, raw)
+                if process.pid in record[1:3]:
+                    state = raw.rsplit(b") ", 1)[1].split()[0]
+                    if state not in {b"Z", b"X", b"x"}:
+                        live = True
+            if observed is not None and not live:
+                return
+            waiting.select(min(remaining, WAIT_S / 100))
+
+
 def _retire_process(process: subprocess.Popen[bytes]) -> list[BaseException]:
     """Terminate this still-unreaped child's session, then drain/reap and close all pipes."""
     failures: list[BaseException] = []
-    if process.returncode is None:
-        try:
-            # WNOWAIT keeps the real direct child as the non-reusable group anchor.
-            # An exited leader may still own a live descendant's captured pipes.
-            os.waitid(os.P_PID, process.pid, os.WEXITED | os.WNOHANG | os.WNOWAIT)
-            if os.getpgid(process.pid) != process.pid or os.getsid(process.pid) != process.pid:
-                raise RuntimeError("TLS child session ownership unconfirmed")  # noqa: TRY301
-            with suppress(ProcessLookupError):
-                os.killpg(process.pid, signal.SIGKILL)
-        except BaseException as failure:  # noqa: BLE001 -- Retain custody and continue other cleanup.
-            failures.append(failure)
-            _PROCESS_CLEANUP_DEBT.append(process)
-        try:
-            process.communicate(timeout=WAIT_S)
-        except BaseException as failure:  # noqa: BLE001 -- Every independent pipe still needs a close.
-            failures.append(failure)
-            _PROCESS_CLEANUP_DEBT.append(process)
+    clock = SystemClock()
+    deadline = clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
+    try:
+        if process.returncode is not None:
+            raise RuntimeError("TLS child anchor consumed before retirement")  # noqa: TRY301
+        # WNOWAIT keeps the real direct child as the non-reusable group anchor.
+        # An exited leader may still own a live descendant's captured pipes.
+        os.waitid(os.P_PID, process.pid, os.WEXITED | os.WNOHANG | os.WNOWAIT)
+        if os.getpgid(process.pid) != process.pid or os.getsid(process.pid) != process.pid:
+            raise RuntimeError("TLS child session ownership unconfirmed")  # noqa: TRY301
+        with suppress(ProcessLookupError):
+            os.killpg(process.pid, signal.SIGKILL)
+        _quiet_group(process, deadline)
+        remaining = (deadline - clock.monotonic_ns()) / 1_000_000_000
+        if remaining <= 0:
+            raise TimeoutError("TLS child reap expired")  # noqa: TRY301
+        process.wait(timeout=remaining)
+    except BaseException as failure:  # noqa: BLE001 -- Unknown group keeps its actual anchor unreaped.
+        failures.append(failure)
+        _PROCESS_CLEANUP_DEBT.append(process)
     for stream in (process.stdout, process.stderr):
         if stream is not None:
             try:
@@ -267,8 +333,8 @@ def native_uid1002_tls(
         ):
             channel.sendall(b"ok")
             assert channel.recv(3) == b"yes"
-        process.communicate(timeout=WAIT_S)
-        assert process.returncode == 0
+        _output, _errors, code = _collect(process, WAIT_S)
+        assert code == 0
     after = key.stat()
     assert (before.st_ino, before.st_uid, before.st_mode, before.st_size) == (
         after.st_ino,
@@ -294,8 +360,8 @@ def _capture(
 ) -> subprocess.CompletedProcess[bytes]:
     """Capture the same binary result within an owned, bounded session lifetime."""
     with _owned_process(arguments, pass_fds=pass_fds) as process:
-        output, errors = process.communicate(timeout=timeout_s)
-        return subprocess.CompletedProcess(arguments, process.returncode, output, errors)
+        output, errors, code = _collect(process, timeout_s)
+        return subprocess.CompletedProcess(arguments, code, output, errors)
 
 
 def run_native_fd7_controls(directory: Path) -> dict[str, str | int]:

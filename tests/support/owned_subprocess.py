@@ -322,6 +322,24 @@ def _owner_captures() -> Iterator[tuple[BinaryIO, BinaryIO]]:
         yield output, errors
 
 
+@contextlib.contextmanager
+def _setup_resources() -> Iterator[contextlib.ExitStack]:
+    """Close every acquired resource on setup refusal, retaining both errors."""
+    resources = contextlib.ExitStack()
+    try:
+        yield resources
+    except BaseException as original:
+        try:
+            resources.close()
+        except BaseException as cleanup:  # noqa: BLE001 -- Preserve setup and cleanup errors together.
+            raise BaseExceptionGroup(
+                "resource setup and cleanup failed", [original, cleanup]
+            ) from None
+        raise
+    else:
+        resources.pop_all()  # Successful owner now controls normal lifetime.
+
+
 class DescendantOwner:
     """Private subreaper established before launch; never changes pytest ancestry.
 
@@ -338,57 +356,61 @@ class DescendantOwner:
         self.lock = Lock()
         self.closed = False
         self.resources = contextlib.ExitStack()
-        self.output, self.errors = self.resources.enter_context(_owner_captures())
-        self.channel, child = socket.socketpair(socket.AF_UNIX, socket.SOCK_SEQPACKET)
-        self.channel.settimeout(WAIT_S)
-        try:
-            self.process = subprocess.Popen(
-                [
-                    sys.executable,
-                    "-I",
-                    "-X",
-                    "utf8",
-                    "-c",
-                    _OWNER_BOOTSTRAP,
-                    str(Path(__file__).resolve().parents[2]),
-                    str(child.fileno()),
-                ],
-                stdin=subprocess.DEVNULL,
-                stdout=self.output,
-                stderr=self.errors,
-                pass_fds=(child.fileno(),),
-                start_new_session=True,
-            )
+        with _setup_resources() as setup:
+            setup.callback(self.resources.close)
+            self.output, self.errors = self.resources.enter_context(_owner_captures())
+            self.channel, child = socket.socketpair(socket.AF_UNIX, socket.SOCK_SEQPACKET)
+            setup.callback(self.channel.close)
+            setup.callback(child.close)
+            self.channel.settimeout(WAIT_S)
             try:
-                self.descriptor = os.pidfd_open(self.process.pid)
+                self.process = subprocess.Popen(
+                    [
+                        sys.executable,
+                        "-I",
+                        "-X",
+                        "utf8",
+                        "-c",
+                        _OWNER_BOOTSTRAP,
+                        str(Path(__file__).resolve().parents[2]),
+                        str(child.fileno()),
+                    ],
+                    stdin=subprocess.DEVNULL,
+                    stdout=self.output,
+                    stderr=self.errors,
+                    pass_fds=(child.fileno(),),
+                    start_new_session=True,
+                )
+                try:
+                    self.descriptor = os.pidfd_open(self.process.pid)
+                except BaseException:
+                    # No launch operation is possible before READY. The directly
+                    # retained Popen child can safely be killed/reaped on setup failure.
+                    self.process.kill()
+                    self.process.wait(timeout=WAIT_S)
+                    raise
             except BaseException:
-                # No launch operation is possible before READY. The directly
-                # retained Popen child can safely be killed/reaped on setup failure.
-                self.process.kill()
-                self.process.wait(timeout=WAIT_S)
+                self.channel.close()
+                self.resources.close()
                 raise
-        except BaseException:
-            self.channel.close()
-            self.resources.close()
-            raise
-        finally:
-            child.close()
-        try:
-            row, fds = _receive(self.channel)
-            try:
-                assert row == {"ready": True}
-                assert not fds
             finally:
-                for fd in fds:
-                    os.close(fd)
-        except BaseException as original:
+                child.close()
             try:
-                self.abort()
-            except BaseException as cleanup:  # noqa: BLE001 -- Preserve setup and cleanup refusals together.
-                raise BaseExceptionGroup(
-                    "owner setup and cleanup failed", [original, cleanup]
-                ) from None
-            raise
+                row, fds = _receive(self.channel)
+                try:
+                    assert row == {"ready": True}
+                    assert not fds
+                finally:
+                    for fd in fds:
+                        os.close(fd)
+            except BaseException as original:
+                try:
+                    self.abort()
+                except BaseException as cleanup:  # noqa: BLE001 -- Preserve setup and cleanup refusals together.
+                    raise BaseExceptionGroup(
+                        "owner setup and cleanup failed", [original, cleanup]
+                    ) from None
+                raise
 
     def _request(
         self, request: dict[str, object], fds: Sequence[int] = ()
@@ -515,12 +537,18 @@ class DescendantOwner:
             if not self.condition.wait_for(lambda: not self.active and not self.inflight, WAIT_S):
                 raise RuntimeError("active request did not release its retained session root")
 
+    def _await_spawns(self) -> None:
+        with self.condition:
+            if not self.condition.wait_for(lambda: not self.inflight, WAIT_S):
+                raise RuntimeError("admitted spawn did not finish its bounded handshake")
+
     def close(self) -> None:
         if self.closed:
             return
         with self.condition:
             self.closing = True
         try:
+            self._await_spawns()
             self.stop()
             self._await_callers()
             _row, fds = self._request({"op": "close"})

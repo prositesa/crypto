@@ -8,8 +8,9 @@ import socket
 import stat
 import subprocess
 import sys
+from contextlib import contextmanager
 from types import SimpleNamespace
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Protocol
 
 import pytest
 from scripts import linux_gate as gate
@@ -17,6 +18,7 @@ from scripts import linux_gate as gate
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 
 if TYPE_CHECKING:
+    from collections.abc import Callable, Iterator
     from pathlib import Path
     from types import ModuleType
 
@@ -112,17 +114,53 @@ def _fds() -> set[int]:
     return result
 
 
+class _Closable(Protocol):
+    def close(self) -> None: ...
+
+
+@contextmanager
+def _native_fixture(
+    data: ModuleType,
+) -> Iterator[tuple[list[int], list[Callable[[], None]], list[_Closable]]]:
+    """Retire all fixed native fixture resources, preserving the body primary."""
+    fds: list[int] = []
+    before_close: list[Callable[[], None]] = []
+    windows: list[_Closable] = []
+    try:
+        yield fds, before_close, windows
+    finally:
+        primary = sys.exception()
+        errors: list[BaseException] = []
+        for operation in (*before_close, *(window.close for window in windows)):
+            try:
+                operation()
+            except BaseException as error:  # noqa: BLE001 -- Actual independent cleanup must continue.
+                errors.append(error)
+        try:
+            data.close_descriptors(tuple(fds))
+        except BaseException as error:  # noqa: BLE001 -- Retain every actual FD close failure.
+            errors.append(error)
+        if errors:
+            cleanup = BaseExceptionGroup("native fixture retirement", errors)
+            if primary is not None:
+                primary.add_note("NATIVE_FIXTURE_RETIREMENT_UNCONFIRMED")
+                raise primary from cleanup
+            raise cleanup
+
+
 def native_real_root_safe_directory_is_unchanged_and_all_held_fds_close(
     tmp_path: Path, data: ModuleType
 ) -> None:
     _root()
+    before_fds = _fds()
     directory = tmp_path / "data"
     directory.mkdir(mode=0o755)
-    parent = os.open(tmp_path, data.DIR_FLAGS)
-    before_fds = _fds()
-    window = None
-    try:
+    directory.chmod(0o755)
+    with _native_fixture(data) as (fds, _before_close, windows):
+        parent = os.open(tmp_path, data.DIR_FLAGS)
+        fds.append(parent)
         window = data.DataWindow._owned(parent, "data")
+        windows.append(window)
         before = directory.stat()
         window.activate()
         window.restore()
@@ -135,13 +173,7 @@ def native_real_root_safe_directory_is_unchanged_and_all_held_fds_close(
             before.st_mode,
         )
         assert window.report()["ownership_window_applied"] is False
-    finally:
-        try:
-            if window is not None:
-                window.close()
-            assert _fds() == before_fds
-        finally:
-            data.close_descriptors((parent,), primary=sys.exception())
+    assert _fds() == before_fds
 
 
 def native_real_legacy_directory_restores_same_inode_owner_mode_and_existing_entry(
@@ -150,17 +182,35 @@ def native_real_legacy_directory_restores_same_inode_owner_mode_and_existing_ent
     _root()
     if not data._has_chown():
         raise RuntimeError("actual existing CAP_CHOWN required; no capability added")
+    before_fds = _fds()
     directory = tmp_path / "data"
     directory.mkdir(mode=0o750)
-    entry = directory / "existing.json"
-    entry.write_bytes(b"declared test DATA")
-    entry_info = entry.lstat()
-    held_entry = os.open(entry, os.O_PATH | os.O_NOFOLLOW | os.O_CLOEXEC)
-    os.chown(directory, 1000, 1000)
-    parent = os.open(tmp_path, data.DIR_FLAGS)
-    window = None
-    try:
+    directory.chmod(0o750)
+    born = directory.lstat()
+    with _native_fixture(data) as (fds, before_close, windows):
+        held_directory = os.open(directory, data.DIR_FLAGS)
+        fds.append(held_directory)
+        entry = directory / "existing.json"
+        entry.write_bytes(b"declared test DATA")
+        entry_info = entry.lstat()
+        held_entry = os.open(entry, os.O_PATH | os.O_NOFOLLOW | os.O_CLOEXEC)
+        fds.append(held_entry)
+        parent = os.open(tmp_path, data.DIR_FLAGS)
+        fds.append(parent)
+
+        def retire_fresh_fixture() -> None:
+            # Only this fresh test-owned directory, never the pre-existing /data.
+            fresh = os.fstat(held_directory)
+            named = os.stat("data", dir_fd=parent, follow_symlinks=False)
+            assert (fresh.st_dev, fresh.st_ino) == (born.st_dev, born.st_ino)
+            assert (named.st_dev, named.st_ino) == (fresh.st_dev, fresh.st_ino)
+            os.fchown(held_directory, 0, 0)
+            os.fchmod(held_directory, 0o700)
+
+        before_close.append(retire_fresh_fixture)
+        os.chown(directory, 1000, 1000)
         window = data.DataWindow._owned(parent, "data", custody=custody)
+        windows.append(window)
         before = directory.stat()
         window.activate()
         changed = directory.stat()
@@ -176,14 +226,8 @@ def native_real_legacy_directory_restores_same_inode_owner_mode_and_existing_ent
         )
         assert os.fstat(held_entry) == entry_info
         assert window.report()["entries_preserved"] is True
-        # Ctime is observed, not asserted equal to an un-restorable old timestamp.
         assert window.report()["ctime_changed"] == (before.st_ctime_ns != after.st_ctime_ns)
-    finally:
-        try:
-            if window is not None:
-                window.close()
-        finally:
-            data.close_descriptors((held_entry, parent), primary=sys.exception())
+    assert _fds() == before_fds
 
 
 def native_named_replacement_survives_and_is_never_adopted_or_chowned(
@@ -192,11 +236,15 @@ def native_named_replacement_survives_and_is_never_adopted_or_chowned(
     _root()
     directory = tmp_path / "data"
     directory.mkdir(mode=0o755)
-    parent = os.open(tmp_path, data.DIR_FLAGS)
-    window = data.DataWindow._owned(parent, "data")
-    try:
+    directory.chmod(0o755)
+    with _native_fixture(data) as (fds, _before_close, windows):
+        parent = os.open(tmp_path, data.DIR_FLAGS)
+        fds.append(parent)
+        window = data.DataWindow._owned(parent, "data")
+        windows.append(window)
         directory.rename(tmp_path / "original")
         directory.mkdir(mode=0o755)
+        directory.chmod(0o755)
         foreign = directory.lstat()
         with pytest.raises(RuntimeError):
             window.activate()
@@ -204,11 +252,6 @@ def native_named_replacement_survives_and_is_never_adopted_or_chowned(
         with pytest.raises(RuntimeError):
             window.restore()
         assert directory.lstat() == foreign
-    finally:
-        try:
-            window.close()
-        finally:
-            data.close_descriptors((parent,), primary=sys.exception())
 
 
 def native_foreign_entry_is_preserved_and_never_reported_as_success(
@@ -217,9 +260,12 @@ def native_foreign_entry_is_preserved_and_never_reported_as_success(
     _root()
     directory = tmp_path / "data"
     directory.mkdir(mode=0o755)
-    parent = os.open(tmp_path, data.DIR_FLAGS)
-    window = data.DataWindow._owned(parent, "data")
-    try:
+    directory.chmod(0o755)
+    with _native_fixture(data) as (fds, _before_close, windows):
+        parent = os.open(tmp_path, data.DIR_FLAGS)
+        fds.append(parent)
+        window = data.DataWindow._owned(parent, "data")
+        windows.append(window)
         window.activate()
         foreign = directory / "foreign.json"
         foreign.write_bytes(b"declared foreign DATA")
@@ -229,11 +275,6 @@ def native_foreign_entry_is_preserved_and_never_reported_as_success(
         assert foreign.lstat() == before
         with pytest.raises(RuntimeError):
             window.report()
-    finally:
-        try:
-            window.close()
-        finally:
-            data.close_descriptors((parent,), primary=sys.exception())
 
 
 def test_each_actual_descriptor_retires_and_primary_keeps_cleanup_cause(data: ModuleType) -> None:
@@ -739,3 +780,81 @@ def test_partial_retirement_unknown_close_keeps_primary_all_fd_attempts_and_wind
     control: ModuleType, data: ModuleType, tmp_path: Path
 ) -> None:
     _partial_retirement_case(control, data, tmp_path, 1, close_failure=True)
+
+
+def test_close_helper_load_refusal_occurs_before_any_control_socket_effect(
+    control: ModuleType, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    before = _fds()
+    primary = OSError(errno.EIO, "declared helper load refusal")
+    pair = socket.socketpair
+    peers: list[socket.socket] = []
+    calls: list[bool] = []
+
+    def load() -> None:
+        raise primary
+
+    def sockets() -> tuple[socket.socket, socket.socket]:
+        if calls:
+            raise OSError(errno.EMFILE, "declared second socketpair refusal")
+        calls.append(True)
+        result = pair()
+        peers.extend(result)
+        return result
+
+    try:
+        with monkeypatch.context() as patch:
+            patch.setattr(control, "_data_module", load)
+            patch.setattr(control.socket, "socketpair", sockets)
+            with pytest.raises(OSError, match="declared helper load refusal") as refused:
+                control._control_socketpairs()
+        assert refused.value is primary
+        assert calls == []
+        assert _fds() == before
+    finally:
+        for peer in peers:
+            peer.close()
+
+
+@pytest.mark.parametrize("failure", [False, True])
+def test_native_fixture_custody_uses_actual_fds_without_claiming_root_profile(
+    data: ModuleType, tmp_path: Path, failure: bool
+) -> None:
+    before = _fds()
+    reader, writer = os.pipe()
+    parent = os.open(tmp_path, data.DIR_FLAGS)
+    identities = {fd: _identity(fd) for fd in (reader, writer, parent)}
+    primary = ValueError("declared fixture body failure")
+    retired: list[int] = []
+
+    class Window:
+        def __init__(self, descriptor: int, *, refuse: bool = False) -> None:
+            self.descriptor = descriptor
+            self.refuse = refuse
+
+        def close(self) -> None:
+            os.close(self.descriptor)
+            retired.append(self.descriptor)
+            if self.refuse:
+                raise OSError(errno.EIO, "declared fixture close outcome")
+
+    def body() -> None:
+        with _native_fixture(data) as (fds, _before_close, windows):
+            fds.append(parent)
+            windows.extend((Window(reader, refuse=failure), Window(writer)))
+            if failure:
+                raise primary
+
+    try:
+        if failure:
+            with pytest.raises(ValueError, match="declared fixture body failure") as refused:
+                body()
+            assert refused.value is primary
+            assert isinstance(primary.__cause__, BaseExceptionGroup)
+            assert "NATIVE_FIXTURE_RETIREMENT_UNCONFIRMED" in primary.__notes__
+        else:
+            body()
+        assert retired == [reader, writer]
+        assert _fds() == before
+    finally:
+        _retire_test_fds([reader, writer, parent], identities)

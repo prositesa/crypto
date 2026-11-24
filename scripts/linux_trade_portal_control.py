@@ -34,7 +34,7 @@ FORMAT = "linux-gate.root-control.core-trade-portal.v1"
 PAYLOAD_FORMAT = "linux-gate.core-trade-portal-payload.v1"
 FIXTURE = "tests/unit/service/trade_portal_native_controls.py"
 SOURCE16_FIXTURE = "tests/unit/dash/test_server_inherited_tls.py"
-SOURCE16_FIXTURE_SHA256 = "UNBOUND_OWNER_DELIVERY_REVIEW_X86_REQUIRED"
+SOURCE16_FIXTURE_SHA256 = "91c8f3f097f59f7ae5482aff2bd6400bf9cbf920fa1be0bd37fbb8d101360bb4"
 FIXTURE_SHA256 = "e1404051c647ea78e55da6815c0434544b3003e67251c6bfaf9c068c68cdee6c"
 REPORT_FD = 4
 GO_FD = 8
@@ -631,6 +631,7 @@ def validate_source(source: dict[str, bytes]) -> None:
         or SOURCE16_FIXTURE not in source
     ):
         raise RuntimeError("TRADE_PORTAL_SOURCE16_FD7_DEPENDENCY_UNAVAILABLE")
+    require(hashlib.sha256(source[SOURCE16_FIXTURE]).hexdigest() == SOURCE16_FIXTURE_SHA256)
     require(hashlib.sha256(source.get(FIXTURE, b"")).hexdigest() == FIXTURE_SHA256)
     for name in (
         "scripts/linux_trade_portal_control.py",
@@ -1044,6 +1045,7 @@ def _retire_graph(  # noqa: C901, PLR0912, PLR0913, PLR0915 -- One finite retire
 
 
 def _control_socketpairs() -> tuple[socket.socket, socket.socket, socket.socket, socket.socket]:
+    data = _data_module()  # Acquire the independent close primitive before any live sockets.
     peers: list[socket.socket] = []
     try:
         core, deploy_core = socket.socketpair()
@@ -1052,8 +1054,49 @@ def _control_socketpairs() -> tuple[socket.socket, socket.socket, socket.socket,
         peers.extend((portal, deploy_portal))
         return core, deploy_core, portal, deploy_portal  # noqa: TRY300 -- Transfer all four only after complete acquisition.
     except BaseException:
-        _data_module().close_descriptors((), peers=tuple(peers), primary=sys.exception())
+        data.close_descriptors((), peers=tuple(peers), primary=sys.exception())
         raise
+
+
+AUXILIARY_RESULTS = {
+    "data_window": {"profile": "OFFICIAL_NATIVE_ROOT_REQUIRED", "cases": 4},
+    "inherited_tls": {
+        "profile": "OFFICIAL_NATIVE_ROOT_REQUIRED",
+        "cases": 4,
+        "Portal_uid": 1002,
+        "Root_uid": 0,
+    },
+}
+
+
+def _root_auxiliary_controls(custody: Any, data: Any, work: Path) -> dict[str, object]:  # noqa: ANN401 -- Fixed protected original Root resources, never a caller program/path API.
+    """The same fixed native case: four actual directory controls plus reviewed FD7 program."""
+    require(sys.platform == "linux" and os.uname().machine == "aarch64")
+    require(os.getresuid() == (0,) * 3 and os.getresgid() == (0,) * 3)
+    before = _fds()
+    saved_path = sys.path[:]
+    home = PUBLIC_PREFIX / "native-controls"
+    home.mkdir(mode=0o700)
+    try:
+        # Root may read its protected captured source; UID1002 children receive only
+        # the already declared public export paths inside the reviewed fixed SCRIPT.
+        sys.path[:0] = [str(work), str(PUBLIC_PREFIX / "packages"), str(work / "src")]
+        windows = importlib.import_module("tests.unit.scaffold.test_linux_trade_portal_control")
+        tls = importlib.import_module("tests.unit.dash.test_server_inherited_tls")
+        directories = home / "data-window"
+        inherited = home / "inherited-tls"
+        directories.mkdir(mode=0o700)
+        inherited.mkdir(mode=0o700)
+        result = {
+            "data_window": windows.run_native_data_controls(directories, data, custody),
+            "inherited_tls": tls.run_native_fd7_controls(inherited),
+        }
+        require(result == AUXILIARY_RESULTS)
+        require(_fds() == before)
+        custody._role_uid_preabsence(frozenset({1000, 1001, 1002, 1003}))  # noqa: SLF001 -- Every auxiliary child must actually retire before the graph starts.
+        return result
+    finally:
+        sys.path[:] = saved_path
 
 
 def run() -> dict[str, Any]:  # noqa: PLR0912, PLR0915, C901 -- One protected native ownership and retirement lifetime.
@@ -1152,6 +1195,7 @@ def run() -> dict[str, Any]:  # noqa: PLR0912, PLR0915, C901 -- One protected na
             prefix.root_attributes = info.st_mode, info.st_uid, info.st_gid
             prefix.check_root()
         _export(custody, source, packages)
+        auxiliary = _root_auxiliary_controls(custody, data, work)
         core, deploy_core, portal, deploy_portal = _control_socketpairs()
         sockets.extend((core, deploy_core, portal, deploy_portal))
         for role, controls in (
@@ -1222,6 +1266,7 @@ def run() -> dict[str, Any]:  # noqa: PLR0912, PLR0915, C901 -- One protected na
         "fixture_sha256": FIXTURE_SHA256,
         "payload_files": len(WHEELS),
         "roles": reports,
+        "auxiliary_controls": auxiliary,
         "data_window": window_report,
         "native_witnesses": [row[4] for row in children],
         "cleanup": "COMPLETE",
@@ -1255,6 +1300,7 @@ def findings(result: dict[str, Any], inputs: dict[str, Any], pins: dict[str, str
         "fixture_sha256": FIXTURE_SHA256,
         "payload_files": len(WHEELS),
         "roles": {role: _expected_child(role) for role in ROLES},
+        "auxiliary_controls": AUXILIARY_RESULTS,
         "data_window": report["data_window"],
         "cleanup": "COMPLETE",
         "source_before_after_held": True,

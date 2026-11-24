@@ -17,6 +17,8 @@
 
 # HANDOFF: current work
 
+- **P6-PORTAL-NEVER-MERGE-INTENT-KILLED-20261124:** actualfb8332d890e98a400034e79fee064d5185cadded semantic mutant genuinely KILLED {'failed': 1, 'passed': 2}, all raw findings preserved in RESULT.json; runtimeZIP5fa860d210fc0070e796e7d019586fecea1fd67c71028980689d5d2ded69628b byteCRC6/frozenremoved. Actual tests/all other Source17/ABI/UID guards held; meaningful healthy positives pass; baseline32/a992 reused without replay. Saved full17 source bytes/result/static/patch ZIP0affb2bda6140071883a84364b7b4b1d53c5986af8b381ea438ed4162901c298 byteCRC27 before owned source cleanup. This defective branch is NEVER MERGE/deploy/native/default/phase credit; original candidate unchanged.
+
 - **P6-PORTAL-NEVER-MERGE-INTENT-SOURCE-20261124:** fixed one semantic mutation applied; full-module expected-transform AST proof/all other Source17 and test bytes held. Static1 preflight required, selected Linux mutation UNRUN. Baseline32/a992 reused; this defective source is NEVER MERGE/deploy/native/default/phase evidence.
 
 - **P6-PORTAL-NEVER-MERGE-INTENT-CLAIM-20261124:** Codex p6_activation_pipeline/session01a20b61/win-naji owns only one semantic mutation in deploy/router/portal_tls.py and HF on isolated codex/mut-p6-portal-intent-701-01a20b61-never-merge from7012; tests/caller ABI/UID guards/all other Source17 AST stay held. Root approved exactly three mutants, one ordinary Docker job in series; baseline32/a992 reused. This branch MUST NEVER MERGE or deploy. No native/Root/default/phase credit. Claim commit+normal sync precede mutation source.

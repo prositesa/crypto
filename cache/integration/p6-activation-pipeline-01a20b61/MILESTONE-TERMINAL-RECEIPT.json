@@ -1,0 +1,246 @@
+{
+  "branch": "codex/p6-activation-pipeline-01a20b61",
+  "clean_docs_head": "5ac4d725882fad24920de5d4ef6637adf1457a9e",
+  "format": "p6.activation-source43.milestone-terminal.v1",
+  "genuine_mutants": {
+    "census": {
+      "docs_head": "82374997b06a060e5074fa9671c6fb64a63ba8ce",
+      "failed": 4,
+      "failures": [
+        {
+          "fingerprint": "6df44ee04000c104ed774b0da04d3d257e90f35b1495dd6454000d5c1cc0feee",
+          "id": "tests/unit/deploy/test_sbox_release.py::test_data_remaining_group_session_or_unknown_proc_view_cannot_be_ignored[group]",
+          "kind": "failed",
+          "lines": [
+            "E   Failed: DID NOT RAISE SboxReleaseError"
+          ]
+        },
+        {
+          "fingerprint": "6df44ee04000c104ed774b0da04d3d257e90f35b1495dd6454000d5c1cc0feee",
+          "id": "tests/unit/deploy/test_sbox_release.py::test_data_remaining_group_session_or_unknown_proc_view_cannot_be_ignored[session]",
+          "kind": "failed",
+          "lines": [
+            "E   Failed: DID NOT RAISE SboxReleaseError"
+          ]
+        },
+        {
+          "fingerprint": "6df44ee04000c104ed774b0da04d3d257e90f35b1495dd6454000d5c1cc0feee",
+          "id": "tests/unit/deploy/test_sbox_release.py::test_data_remaining_group_session_or_unknown_proc_view_cannot_be_ignored[unreadable]",
+          "kind": "failed",
+          "lines": [
+            "E   Failed: DID NOT RAISE SboxReleaseError"
+          ]
+        },
+        {
+          "fingerprint": "6df44ee04000c104ed774b0da04d3d257e90f35b1495dd6454000d5c1cc0feee",
+          "id": "tests/unit/deploy/test_sbox_release.py::test_data_remaining_group_session_or_unknown_proc_view_cannot_be_ignored[malformed]",
+          "kind": "failed",
+          "lines": [
+            "E   Failed: DID NOT RAISE SboxReleaseError"
+          ]
+        }
+      ],
+      "frozen_removed": true,
+      "kind": "census",
+      "log_archive_sha256": "31f0908a8916dcf15dd81c31d18f1e61a849e0436c36c83931ee1622e7c26776",
+      "mutant_head": "97d33f4a6004925b9e74a1816f7efd6f2ae5bb8e",
+      "native_jobs": 0,
+      "never_merge": true,
+      "passed": 2,
+      "source_archive_members": 13,
+      "source_archive_sha256": "c1fc111cfe3e87c3be1b26773bc44540b4ce3be869629ffe12dc68d4be6ad710",
+      "source_patch_sha256": "a03615a5f159490ecb0e73abfa6f78cab7efe737254fc5feca400bb3d282054b",
+      "source_worktree_removed": true,
+      "status": "GENUINE_MUTANT_KILLED"
+    },
+    "fd": {
+      "docs_head": "26e652d17ec263bb5e043d3c6e6d8a58c8be4d64",
+      "failed": 3,
+      "failures": [
+        {
+          "fingerprint": "a9626df544f8d4f08b9b7d3d1ca7defde832680b68d52b314a991b6b74b04bf3",
+          "id": "tests/unit/deploy/test_sbox_release.py::test_data_eligibility_metadata_cleanup_preserves_primary_and_all_real_fds",
+          "kind": "failed",
+          "lines": [
+            "E   TypeError: public original eligibility failure",
+            "E   OSError: [Errno 5] public close uncertainty after actual close"
+          ]
+        },
+        {
+          "fingerprint": "1b2024763c88c115094312a2906841f7aab35bb179899d21e714ae4cfd3aa8fb",
+          "id": "tests/unit/deploy/test_sbox_release.py::test_data_export_cleanup_preserves_primary_and_attempts_all_real_fds[request]",
+          "kind": "failed",
+          "lines": [
+            "E   TypeError: public original export failure",
+            "E   OSError: [Errno 5] public close uncertainty after actual close"
+          ]
+        },
+        {
+          "fingerprint": "1b2024763c88c115094312a2906841f7aab35bb179899d21e714ae4cfd3aa8fb",
+          "id": "tests/unit/deploy/test_sbox_release.py::test_data_export_cleanup_preserves_primary_and_attempts_all_real_fds[publication]",
+          "kind": "failed",
+          "lines": [
+            "E   TypeError: public original export failure",
+            "E   OSError: [Errno 5] public close uncertainty after actual close"
+          ]
+        }
+      ],
+      "frozen_removed": true,
+      "kind": "fd",
+      "log_archive_sha256": "32d7ebb13e1879352624ba64e3b500cd781bb9c2df097d809035e36f39b74ad1",
+      "mutant_head": "e242ffb0b1aa2bb136a37dfa4d4a9747e98ab532",
+      "native_jobs": 0,
+      "never_merge": true,
+      "passed": 1,
+      "source_archive_members": 16,
+      "source_archive_sha256": "0e95502865f7368a7df95339e267acf250f7622de29a73de20bde87cdccc1192",
+      "source_patch_sha256": "fa27886004da4d748d2cea50a24ddd8f949b4f1a5e4fd1db230aaec470be9dbf",
+      "source_worktree_removed": true,
+      "status": "GENUINE_MUTANT_KILLED"
+    },
+    "foreign": {
+      "docs_head": "c87c72e6fd6604a883f3716b34b1575a3e1bb713",
+      "failed": 1,
+      "failures": [
+        {
+          "fingerprint": "ab6ea76e43bfce97f34870cb941dfa633b0335050a46fc1820b2b2e57f4113c9",
+          "id": "tests/unit/deploy/test_sbox_release.py::test_actual_stop_preserves_a_live_same_uid_replacement_socket",
+          "kind": "failed",
+          "lines": [
+            "E   AssertionError: assert False",
+            "E    +  where False = exists()",
+            "E    +    where exists = PosixPath('<tmp>').exists"
+          ]
+        }
+      ],
+      "frozen_removed": true,
+      "kind": "foreign",
+      "log_archive_sha256": "90eadfb48279ef1d5fe30acf4ec863fad5eeb2f70eae4c91e4d971786e7946d8",
+      "mutant_head": "8914aba1ae2e2b678fbdd9065e4df59f53cbefc8",
+      "native_jobs": 0,
+      "never_merge": true,
+      "passed": 1,
+      "source_archive_members": 14,
+      "source_archive_sha256": "3950f16ba2a467f65d2009cbd2df2d0eff8e87ea28db72d33e6dda9614088046",
+      "source_patch_sha256": "a22160b0c3983edfa30634767e87ce0313fb1a395f508f70b45c953a8c4ca869",
+      "source_worktree_removed": true,
+      "status": "GENUINE_MUTANT_KILLED"
+    },
+    "retain": {
+      "docs_head": "35e11a1dec8bd9e180727b5bda2a504be591fbec",
+      "failed": 1,
+      "failures": [
+        {
+          "fingerprint": "1dfadfbd97446c028a991c8d284be796703ebcb029646f1147ff0d09f1676d03",
+          "id": "tests/unit/deploy/test_sbox_release.py::test_data_partial_web_fork_remains_reachable_from_activation_after_uncertain_cleanup",
+          "kind": "failed",
+          "lines": [
+            "E   assert None is not None",
+            "E    +  where None = <deploy.router.sbox_release.Activation object at 0x?>.web"
+          ]
+        }
+      ],
+      "frozen_removed": true,
+      "kind": "retain",
+      "log_archive_sha256": "e0fc0bb722062ec626a0a19317167e2c2fb8aaead573c11d308cca311be1080e",
+      "mutant_head": "f9b022dfc1cab53f0685f5db8431f0c24a9ba256",
+      "native_jobs": 0,
+      "never_merge": true,
+      "passed": 1,
+      "source_archive_members": 13,
+      "source_archive_sha256": "cc50e2eaadd64ae21d4b1dfb0f7250277856181cec16636816f9a98872e7cc2f",
+      "source_patch_sha256": "7d1bfe6924bf258411d5efa294aa5e12c302db3f1147f5d111d85fc392f7c64f",
+      "source_worktree_removed": true,
+      "status": "GENUINE_MUTANT_KILLED"
+    },
+    "tls": {
+      "docs_head": "ec4522fdac9fda7343088cbf07dfa2acaac94d54",
+      "failed": 1,
+      "failures": [
+        {
+          "fingerprint": "589398c9f9e9089ed3b86579723d90b562f9b370735e78714ce6595204383db5",
+          "id": "tests/unit/deploy/test_sbox_tls_control.py::test_data_tls_peer_authentication_cannot_spend_the_descriptor_send_budget[True]",
+          "kind": "failed",
+          "lines": [
+            "E   AssertionError: assert not bytearray(b'\\x00')"
+          ]
+        }
+      ],
+      "frozen_removed": true,
+      "kind": "tls",
+      "log_archive_sha256": "90940bee40d94ec8d31f62c4ff940c5620053c708c14274f08e4dc96633e91f9",
+      "mutant_head": "5cc013d099e5b6029ab3ef2fff03485e2a184dd8",
+      "native_jobs": 0,
+      "never_merge": true,
+      "passed": 1,
+      "source_archive_members": 13,
+      "source_archive_sha256": "cb9d49d45f0bf108b3e069a5e4eb09acb477fa811dde2eefa450478262aa21ea",
+      "source_patch_sha256": "846504ca672f4c2b479e78a751ea53d79e074fc46241b56a08ffc558cf26ab23",
+      "source_worktree_removed": true,
+      "status": "GENUINE_MUTANT_KILLED"
+    },
+    "web": {
+      "docs_head": "f834880eab05f7620d8b4648608d567871d772c2",
+      "failed": 2,
+      "failures": [
+        {
+          "fingerprint": "41bda3c4f02cfc43d4053a966dbd2719628f583e3122d58a14c2e3616e4e9933",
+          "id": "tests/unit/deploy/test_sbox_release.py::test_data_web_birth_rechecks_stop_and_deadline_after_its_real_bind[expired]",
+          "kind": "failed",
+          "lines": [
+            "E   RuntimeError: public forbidden web fork effect"
+          ]
+        },
+        {
+          "fingerprint": "41bda3c4f02cfc43d4053a966dbd2719628f583e3122d58a14c2e3616e4e9933",
+          "id": "tests/unit/deploy/test_sbox_release.py::test_data_web_birth_rechecks_stop_and_deadline_after_its_real_bind[cancelled]",
+          "kind": "failed",
+          "lines": [
+            "E   RuntimeError: public forbidden web fork effect"
+          ]
+        }
+      ],
+      "frozen_removed": true,
+      "kind": "web",
+      "log_archive_sha256": "1d1116a8d57dfe923aaf26e65bad3c90179b5e368b137cf98490fa138bf6ffa6",
+      "mutant_head": "c310506d48af3c7a0e4d8e6d3e4a43dbfacc24b5",
+      "native_jobs": 0,
+      "never_merge": true,
+      "passed": 1,
+      "source_archive_members": 13,
+      "source_archive_sha256": "a36b9f4ea1fd8e9c7e8754a0a5bb385c7ca3fa91cdd9a552e63c65a64c012589",
+      "source_patch_sha256": "23b28e66b5a8c926b7f4e5d417f31c1eef8c4b4d0a4b60bec14d2bf93568dd7e",
+      "source_worktree_removed": true,
+      "status": "GENUINE_MUTANT_KILLED"
+    }
+  },
+  "independent_review_sha256": "e449603b91789983c837884925b18f98b4e4bb828009836bf9f38641fc4779dc",
+  "manifest_rows_exact": 342,
+  "mutant_intended_failures": 12,
+  "mutant_positive_passes": 7,
+  "mutant_worktrees_and_frozen_removed": true,
+  "native_default_SF1_timing_phase_release_deploy": "OPEN",
+  "next_cache_only": "Original defaultPortal CA/Rootleaf/1010producer composition gap, sourcelease notextended; no actualkeys/credentials/native/provider/RouterOS/trust acts.",
+  "owned_docker_jobs": 0,
+  "owned_native_jobs": 0,
+  "prior_scoped_source": {
+    "archive": "bfece9ab6e265a6cd23b03a3bc67fe32c23e240d17361f28374c707a14ea2e07",
+    "head": "35e2b748dc7edee8b90823c2582d072cec76b3c2",
+    "passed": 150,
+    "seconds": 19.28
+  },
+  "qualification_B_A": "UNRUN_REQUIRES_COHERENT_GATE8_CURRENT_COHORT",
+  "runtime_after_current_head": {
+    "log_archive_sha256": "dccdbe2074d4ed10f47c983c9ce8cc48c6eafdb8916a808ec12cfa525394750e",
+    "passed": 8,
+    "scope": "Only8 exactchanged boundary cases; no wholecurrent150 claim",
+    "seconds": 0.76
+  },
+  "source_archive_sha256": "5acb1d47ddace5f03c8ed9786e882a7aa3022969d23f481da4c9825a15ff2c9c",
+  "source_custody": "RETURNED_TO_ROOT",
+  "source_guard_sha256": "b9196f5e789f1201d332ac5270d1d1231032263e7482ce3c9a91b6d414219c96",
+  "static_python_files_green": 40,
+  "status": "SOURCE_REVIEW_CLOSED_SCOPED_DIAGNOSTICS_AND_SIX_MUTANTS_COMPLETE_QUALIFICATION_OPEN",
+  "tested_source_head": "3a1850653ae8427754d727727fb45229eefcfbbb",
+  "tracked_writer_active": false
+}

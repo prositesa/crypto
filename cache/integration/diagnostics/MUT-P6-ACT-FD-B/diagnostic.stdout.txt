@@ -1,0 +1,74 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/deploy/test_sbox_release.py::test_data_eligibility_metadata_cleanup_preserves_primary_and_all_real_fds tests/unit/deploy/test_sbox_release.py::test_data_export_cleanup_preserves_primary_and_attempts_all_real_fds tests/unit/deploy/test_sbox_release.py::test_data_connected_peer_never_sends_after_absolute_deadline_or_cancel[connect-plain-normal]
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/deploy/test_sbox_release.py::test_data_eligibility_metadata_cleanup_preserves_primary_and_all_real_fds", "kind": "failed", "fingerprint": "a9626df544f8d4f08b9b7d3d1ca7defde832680b68d52b314a991b6b74b04bf3", "lines": ["E   TypeError: public original eligibility failure", "E   OSError: [Errno 5] public close uncertainty after actual close"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/deploy/test_sbox_release.py::test_data_export_cleanup_preserves_primary_and_attempts_all_real_fds[request]", "kind": "failed", "fingerprint": "1b2024763c88c115094312a2906841f7aab35bb179899d21e714ae4cfd3aa8fb", "lines": ["E   TypeError: public original export failure", "E   OSError: [Errno 5] public close uncertainty after actual close"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/deploy/test_sbox_release.py::test_data_export_cleanup_preserves_primary_and_attempts_all_real_fds[publication]", "kind": "failed", "fingerprint": "1b2024763c88c115094312a2906841f7aab35bb179899d21e714ae4cfd3aa8fb", "lines": ["E   TypeError: public original export failure", "E   OSError: [Errno 5] public close uncertainty after actual close"]}
+.                                                                     [100%]
+=================================== FAILURES ===================================
+__ test_data_eligibility_metadata_cleanup_preserves_primary_and_all_real_fds ___
+tests/unit/deploy/test_sbox_release.py:641: in interrupted_timing
+    raise primary
+E   TypeError: public original eligibility failure
+
+During handling of the above exception, another exception occurred:
+tests/unit/deploy/test_sbox_release.py:650: in test_data_eligibility_metadata_cleanup_preserves_primary_and_all_real_fds
+    transaction._eligible()
+deploy/router/sbox_release.py:736: in _eligible
+    _close_descriptors(held or (), "SBOX_ACTIVATION_METADATA_RETIREMENT_FAILED")
+deploy/router/sbox_release.py:135: in _close_descriptors
+    os.close(descriptor)
+tests/unit/deploy/test_sbox_release.py:638: in close
+    close_first_data_fd(descriptor, attempted, closed)
+tests/unit/deploy/test_sbox_release.py:622: in close_first_data_fd
+    raise OSError(errno.EIO, "public close uncertainty after actual close")
+E   OSError: [Errno 5] public close uncertainty after actual close
+_ test_data_export_cleanup_preserves_primary_and_attempts_all_real_fds[request] _
+tests/unit/deploy/test_sbox_release.py:700: in request
+    raise primary
+E   TypeError: public original export failure
+
+During handling of the above exception, another exception occurred:
+tests/unit/deploy/test_sbox_release.py:727: in test_data_export_cleanup_preserves_primary_and_attempts_all_real_fds
+    transaction._export_current(23456, {"approval_sha256": "public"})
+deploy/router/sbox_release.py:1273: in _export_current
+    _close_descriptors(
+deploy/router/sbox_release.py:135: in _close_descriptors
+    os.close(descriptor)
+tests/unit/deploy/test_sbox_release.py:696: in close
+    close_first_data_fd(descriptor, attempted, closed)
+tests/unit/deploy/test_sbox_release.py:622: in close_first_data_fd
+    raise OSError(errno.EIO, "public close uncertainty after actual close")
+E   OSError: [Errno 5] public close uncertainty after actual close
+_ test_data_export_cleanup_preserves_primary_and_attempts_all_real_fds[publication] _
+tests/unit/deploy/test_sbox_release.py:704: in publication
+    raise primary
+E   TypeError: public original export failure
+
+During handling of the above exception, another exception occurred:
+tests/unit/deploy/test_sbox_release.py:727: in test_data_export_cleanup_preserves_primary_and_attempts_all_real_fds
+    transaction._export_current(23456, {"approval_sha256": "public"})
+deploy/router/sbox_release.py:1273: in _export_current
+    _close_descriptors(
+deploy/router/sbox_release.py:135: in _close_descriptors
+    os.close(descriptor)
+tests/unit/deploy/test_sbox_release.py:696: in close
+    close_first_data_fd(descriptor, attempted, closed)
+tests/unit/deploy/test_sbox_release.py:622: in close_first_data_fd
+    raise OSError(errno.EIO, "public close uncertainty after actual close")
+E   OSError: [Errno 5] public close uncertainty after actual close
+=========================== short test summary info ============================
+FAILED tests/unit/deploy/test_sbox_release.py::test_data_eligibility_metadata_cleanup_preserves_primary_and_all_real_fds
+FAILED tests/unit/deploy/test_sbox_release.py::test_data_export_cleanup_preserves_primary_and_attempts_all_real_fds[request]
+FAILED tests/unit/deploy/test_sbox_release.py::test_data_export_cleanup_preserves_primary_and_attempts_all_real_fds[publication]
+3 failed, 1 passed in 0.41s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-24T12:57:51.343769+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 75676, "steps": {"snapshot": {"exit": 0, "seconds": 82.2, "tail": "{\"files\": 2825, \"directories\": 213, \"skipped\": 0}", "files": 2825, "directories": 213, "skipped": 0}, "install": {"exit": 0, "seconds": 1.8, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 1.7, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 3, "passed": 1}, "deselected": 0, "failures": [{"id": "tests/unit/deploy/test_sbox_release.py::test_data_eligibility_metadata_cleanup_preserves_primary_and_all_real_fds", "kind": "failed", "fingerprint": "a9626df544f8d4f08b9b7d3d1ca7defde832680b68d52b314a991b6b74b04bf3", "lines": ["E   TypeError: public original eligibility failure", "E   OSError: [Errno 5] public close uncertainty after actual close"]}, {"id": "tests/unit/deploy/test_sbox_release.py::test_data_export_cleanup_preserves_primary_and_attempts_all_real_fds[request]", "kind": "failed", "fingerprint": "1b2024763c88c115094312a2906841f7aab35bb179899d21e714ae4cfd3aa8fb", "lines": ["E   TypeError: public original export failure", "E   OSError: [Errno 5] public close uncertainty after actual close"]}, {"id": "tests/unit/deploy/test_sbox_release.py::test_data_export_cleanup_preserves_primary_and_attempts_all_real_fds[publication]", "kind": "failed", "fingerprint": "1b2024763c88c115094312a2906841f7aab35bb179899d21e714ae4cfd3aa8fb", "lines": ["E   TypeError: public original export failure", "E   OSError: [Errno 5] public close uncertainty after actual close"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/deploy/test_sbox_release.py::test_data_eligibility_metadata_cleanup_preserves_primary_and_all_real_fds
+  - failed: tests/unit/deploy/test_sbox_release.py::test_data_export_cleanup_preserves_primary_and_attempts_all_real_fds[request]
+  - failed: tests/unit/deploy/test_sbox_release.py::test_data_export_cleanup_preserves_primary_and_attempts_all_real_fds[publication]
+RED MUT-P6-ACT-FD-B: pytest-B: 4 finding(s)

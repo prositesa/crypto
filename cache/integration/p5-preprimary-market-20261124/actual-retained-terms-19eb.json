@@ -1,0 +1,1322 @@
+{
+  "dropped": 0,
+  "events": [
+    {
+      "event": "reading",
+      "known_after": "AdmissionStamp(book=<RiskBook.PAPER: 'PAPER'>, revision=3, audit_head='c005a8625dd72fbfd2dedb2120da7f0f89b47995c733205d6a8efad02fc24f5d')",
+      "read_stamp": "AdmissionStamp(book=<RiskBook.PAPER: 'PAPER'>, revision=3, audit_head='c005a8625dd72fbfd2dedb2120da7f0f89b47995c733205d6a8efad02fc24f5d')",
+      "stamp_changed": false
+    },
+    {
+      "event": "due",
+      "known_after": "AdmissionStamp(book=<RiskBook.PAPER: 'PAPER'>, revision=3, audit_head='c005a8625dd72fbfd2dedb2120da7f0f89b47995c733205d6a8efad02fc24f5d')",
+      "read_stamp": "AdmissionStamp(book=<RiskBook.PAPER: 'PAPER'>, revision=3, audit_head='c005a8625dd72fbfd2dedb2120da7f0f89b47995c733205d6a8efad02fc24f5d')",
+      "stamp_changed": false,
+      "due_observed": false,
+      "superseded": "rsv_041b9463799963ea0afd6c32b189fb8131188a03",
+      "due_utc_ns": 1795524937525573790
+    },
+    {
+      "event": "moved",
+      "known_after": "AdmissionStamp(book=<RiskBook.PAPER: 'PAPER'>, revision=3, audit_head='c005a8625dd72fbfd2dedb2120da7f0f89b47995c733205d6a8efad02fc24f5d')",
+      "read_stamp": "AdmissionStamp(book=<RiskBook.PAPER: 'PAPER'>, revision=3, audit_head='c005a8625dd72fbfd2dedb2120da7f0f89b47995c733205d6a8efad02fc24f5d')",
+      "stamp_changed": false,
+      "moved_observed": true,
+      "moved_fields": {
+        "valid_until": 1795524964773056876,
+        "read_utc_ns": 1795524937502623157,
+        "missing": [],
+        "terms": {
+          "limit_hash": {
+            "changed": false
+          },
+          "policy_hash": {
+            "changed": false
+          },
+          "gate_codes": {
+            "changed": false
+          },
+          "working": {
+            "changed": false
+          },
+          "kill": {
+            "changed": false
+          },
+          "guard_kill": {
+            "changed": false
+          },
+          "position": {
+            "changed": false
+          },
+          "guard_terms": {
+            "changed": false
+          },
+          "instrument": {
+            "changed": false
+          }
+        },
+        "native_economics": {
+          "moved": true,
+          "reservation": "rsv_041b9463799963ea0afd6c32b189fb8131188a03",
+          "own": null,
+          "added": [
+            "rsv_041b9463799963ea0afd6c32b189fb8131188a03"
+          ],
+          "engines_unchanged": true,
+          "pools_hold_for_added": false,
+          "old_ledger": {
+            "revision": 1,
+            "items": [
+              {
+                "original": {
+                  "reservation_id": "rsv_cb0fdff701dd0479bde4be81226dd88036c30719",
+                  "intent_id": "ti_J02WC314PP7HE3S7PNVZS58E0F",
+                  "book": "PAPER",
+                  "symbol": "BTCUSDT",
+                  "venue": "USD_M",
+                  "trade_ref": null,
+                  "direction": "LONG",
+                  "quantity": "0.001",
+                  "entry_price": "82760",
+                  "stop_price": "81518.6",
+                  "margin_asset": "USDT",
+                  "margin": "82.76",
+                  "valid_until_utc_ns": 1795524958674356861,
+                  "dispatched": false
+                },
+                "scope": "RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BINANCE'>)",
+                "phase": "RESERVED",
+                "expired_at_ns": null,
+                "retained_units": "1/1000",
+                "binding": "None",
+                "events": 0,
+                "conflicts": 0
+              }
+            ]
+          },
+          "current_ledger": {
+            "revision": 3,
+            "items": [
+              {
+                "original": {
+                  "reservation_id": "rsv_cb0fdff701dd0479bde4be81226dd88036c30719",
+                  "intent_id": "ti_J02WC314PP7HE3S7PNVZS58E0F",
+                  "book": "PAPER",
+                  "symbol": "BTCUSDT",
+                  "venue": "USD_M",
+                  "trade_ref": null,
+                  "direction": "LONG",
+                  "quantity": "0.001",
+                  "entry_price": "82760",
+                  "stop_price": "81518.6",
+                  "margin_asset": "USDT",
+                  "margin": "82.76",
+                  "valid_until_utc_ns": 1795524958674356861,
+                  "dispatched": false
+                },
+                "scope": "RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BINANCE'>)",
+                "phase": "EXPIRED",
+                "expired_at_ns": 1795524934773056876,
+                "retained_units": "0",
+                "binding": "None",
+                "events": 0,
+                "conflicts": 0
+              },
+              {
+                "original": {
+                  "reservation_id": "rsv_041b9463799963ea0afd6c32b189fb8131188a03",
+                  "intent_id": "ti_J02WC314PP7HE3S7PNVZS58E0F",
+                  "book": "PAPER",
+                  "symbol": "BTCUSDT",
+                  "venue": "USD_M",
+                  "trade_ref": null,
+                  "direction": "LONG",
+                  "quantity": "0.001",
+                  "entry_price": "82760",
+                  "stop_price": "81518.6",
+                  "margin_asset": "USDT",
+                  "margin": "82.76",
+                  "valid_until_utc_ns": 1795524964773056876,
+                  "dispatched": false
+                },
+                "scope": "RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BINANCE'>)",
+                "phase": "RESERVED",
+                "expired_at_ns": null,
+                "retained_units": "1/1000",
+                "binding": "None",
+                "events": 0,
+                "conflicts": 0
+              }
+            ]
+          },
+          "risk_ledger": {
+            "revision": 3,
+            "items": [
+              {
+                "original": {
+                  "reservation_id": "rsv_cb0fdff701dd0479bde4be81226dd88036c30719",
+                  "intent_id": "ti_J02WC314PP7HE3S7PNVZS58E0F",
+                  "book": "PAPER",
+                  "symbol": "BTCUSDT",
+                  "venue": "USD_M",
+                  "trade_ref": null,
+                  "direction": "LONG",
+                  "quantity": "0.001",
+                  "entry_price": "82760",
+                  "stop_price": "81518.6",
+                  "margin_asset": "USDT",
+                  "margin": "82.76",
+                  "valid_until_utc_ns": 1795524958674356861,
+                  "dispatched": false
+                },
+                "scope": "RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BINANCE'>)",
+                "phase": "EXPIRED",
+                "expired_at_ns": 1795524934773056876,
+                "retained_units": "0",
+                "binding": "None",
+                "events": 0,
+                "conflicts": 0
+              },
+              {
+                "original": {
+                  "reservation_id": "rsv_041b9463799963ea0afd6c32b189fb8131188a03",
+                  "intent_id": "ti_J02WC314PP7HE3S7PNVZS58E0F",
+                  "book": "PAPER",
+                  "symbol": "BTCUSDT",
+                  "venue": "USD_M",
+                  "trade_ref": null,
+                  "direction": "LONG",
+                  "quantity": "0.001",
+                  "entry_price": "82760",
+                  "stop_price": "81518.6",
+                  "margin_asset": "USDT",
+                  "margin": "82.76",
+                  "valid_until_utc_ns": 1795524964773056876,
+                  "dispatched": false
+                },
+                "scope": "RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BINANCE'>)",
+                "phase": "RESERVED",
+                "expired_at_ns": null,
+                "retained_units": "1/1000",
+                "binding": "None",
+                "events": 0,
+                "conflicts": 0
+              }
+            ]
+          },
+          "old_pools": [
+            {
+              "venue": "BINANCE",
+              "pool_id": "USD_M:USDT",
+              "segment": "USD_M",
+              "asset": "USDT",
+              "seed_terms": {
+                "version": 1,
+                "book": "PAPER",
+                "unit": "USDT",
+                "dimensions": [
+                  [
+                    "asset:USDT",
+                    1
+                  ]
+                ],
+                "root_sha256": "646c1f78f7f5424e744d31fb24606687330924d9f8e35378b69d6a9346b113c1",
+                "utc_ns": 1795524934309746178,
+                "nodes": [
+                  {
+                    "kind": "VALUE",
+                    "part": {
+                      "component_id": "SEED:PAPER-CORE-a97067b3f3461e064935a2fa7986951cb4c82dd70600d399735c8c8570de6d5c",
+                      "native_amount": "10000",
+                      "sign": 1,
+                      "unit": "USDT",
+                      "dimensions": [
+                        [
+                          "asset:USDT",
+                          1
+                        ]
+                      ],
+                      "source_id": "PAPER-CORE-a97067b3f3461e064935a2fa7986951cb4c82dd70600d399735c8c8570de6d5c",
+                      "source_utc_ns": 1795524923623847478,
+                      "prefix_sha256": "1c01851399f3a8dc1aaddb5fbe69de994c99f7cd725fe5b4e119d011d202cb28"
+                    }
+                  }
+                ]
+              },
+              "external_flows_terms": {
+                "version": 1,
+                "book": "PAPER",
+                "unit": "USDT",
+                "dimensions": [
+                  [
+                    "asset:USDT",
+                    1
+                  ]
+                ],
+                "root_sha256": "646c1f78f7f5424e744d31fb24606687330924d9f8e35378b69d6a9346b113c1",
+                "utc_ns": 1795524934309746178,
+                "nodes": [
+                  {
+                    "kind": "ZERO",
+                    "dimensions": [
+                      [
+                        "asset:USDT",
+                        1
+                      ]
+                    ]
+                  }
+                ]
+              },
+              "realized_pnl_terms": {
+                "version": 1,
+                "book": "PAPER",
+                "unit": "USDT",
+                "dimensions": [
+                  [
+                    "asset:USDT",
+                    1
+                  ]
+                ],
+                "root_sha256": "646c1f78f7f5424e744d31fb24606687330924d9f8e35378b69d6a9346b113c1",
+                "utc_ns": 1795524934309746178,
+                "nodes": [
+                  {
+                    "kind": "ZERO",
+                    "dimensions": [
+                      [
+                        "asset:USDT",
+                        1
+                      ]
+                    ]
+                  }
+                ]
+              },
+              "commissions_terms": {
+                "version": 1,
+                "book": "PAPER",
+                "unit": "USDT",
+                "dimensions": [
+                  [
+                    "asset:USDT",
+                    1
+                  ]
+                ],
+                "root_sha256": "646c1f78f7f5424e744d31fb24606687330924d9f8e35378b69d6a9346b113c1",
+                "utc_ns": 1795524934309746178,
+                "nodes": [
+                  {
+                    "kind": "ZERO",
+                    "dimensions": [
+                      [
+                        "asset:USDT",
+                        1
+                      ]
+                    ]
+                  }
+                ]
+              },
+              "funding_terms": {
+                "version": 1,
+                "book": "PAPER",
+                "unit": "USDT",
+                "dimensions": [
+                  [
+                    "asset:USDT",
+                    1
+                  ]
+                ],
+                "root_sha256": "646c1f78f7f5424e744d31fb24606687330924d9f8e35378b69d6a9346b113c1",
+                "utc_ns": 1795524934309746178,
+                "nodes": [
+                  {
+                    "kind": "ZERO",
+                    "dimensions": [
+                      [
+                        "asset:USDT",
+                        1
+                      ]
+                    ]
+                  }
+                ]
+              },
+              "posted_margin_terms": {
+                "version": 1,
+                "book": "PAPER",
+                "unit": "USDT",
+                "dimensions": [
+                  [
+                    "asset:USDT",
+                    1
+                  ]
+                ],
+                "root_sha256": "646c1f78f7f5424e744d31fb24606687330924d9f8e35378b69d6a9346b113c1",
+                "utc_ns": 1795524934309746178,
+                "nodes": [
+                  {
+                    "kind": "ZERO",
+                    "dimensions": [
+                      [
+                        "asset:USDT",
+                        1
+                      ]
+                    ]
+                  }
+                ]
+              },
+              "pending_margin_terms": {
+                "version": 1,
+                "book": "PAPER",
+                "unit": "USDT",
+                "dimensions": [
+                  [
+                    "asset:USDT",
+                    1
+                  ]
+                ],
+                "root_sha256": "646c1f78f7f5424e744d31fb24606687330924d9f8e35378b69d6a9346b113c1",
+                "utc_ns": 1795524934309746178,
+                "nodes": [
+                  {
+                    "kind": "ZERO",
+                    "dimensions": [
+                      [
+                        "asset:USDT",
+                        1
+                      ]
+                    ]
+                  }
+                ]
+              },
+              "undispatched_reservation_margin_terms": {
+                "version": 1,
+                "book": "PAPER",
+                "unit": "USDT",
+                "dimensions": [
+                  [
+                    "asset:USDT",
+                    1
+                  ]
+                ],
+                "root_sha256": "646c1f78f7f5424e744d31fb24606687330924d9f8e35378b69d6a9346b113c1",
+                "utc_ns": 1795524934309746178,
+                "nodes": [
+                  {
+                    "kind": "VALUE",
+                    "part": {
+                      "component_id": "RESERVED:rsv_cb0fdff701dd0479bde4be81226dd88036c30719",
+                      "native_amount": "82.76",
+                      "sign": 1,
+                      "unit": "USDT",
+                      "dimensions": [
+                        [
+                          "asset:USDT",
+                          1
+                        ]
+                      ],
+                      "source_id": "rsv_cb0fdff701dd0479bde4be81226dd88036c30719",
+                      "source_utc_ns": 1795524934309746178,
+                      "prefix_sha256": "646c1f78f7f5424e744d31fb24606687330924d9f8e35378b69d6a9346b113c1"
+                    }
+                  }
+                ]
+              },
+              "isolated_debt_terms": {
+                "version": 1,
+                "book": "PAPER",
+                "unit": "USDT",
+                "dimensions": [
+                  [
+                    "asset:USDT",
+                    1
+                  ]
+                ],
+                "root_sha256": "646c1f78f7f5424e744d31fb24606687330924d9f8e35378b69d6a9346b113c1",
+                "utc_ns": 1795524934309746178,
+                "nodes": [
+                  {
+                    "kind": "ZERO",
+                    "dimensions": [
+                      [
+                        "asset:USDT",
+                        1
+                      ]
+                    ]
+                  }
+                ]
+              },
+              "available_cash_terms": {
+                "version": 1,
+                "book": "PAPER",
+                "unit": "USDT",
+                "dimensions": [
+                  [
+                    "asset:USDT",
+                    1
+                  ]
+                ],
+                "root_sha256": "646c1f78f7f5424e744d31fb24606687330924d9f8e35378b69d6a9346b113c1",
+                "utc_ns": 1795524934309746178,
+                "nodes": [
+                  {
+                    "kind": "VALUE",
+                    "part": {
+                      "component_id": "SEED:PAPER-CORE-a97067b3f3461e064935a2fa7986951cb4c82dd70600d399735c8c8570de6d5c",
+                      "native_amount": "10000",
+                      "sign": 1,
+                      "unit": "USDT",
+                      "dimensions": [
+                        [
+                          "asset:USDT",
+                          1
+                        ]
+                      ],
+                      "source_id": "PAPER-CORE-a97067b3f3461e064935a2fa7986951cb4c82dd70600d399735c8c8570de6d5c",
+                      "source_utc_ns": 1795524923623847478,
+                      "prefix_sha256": "1c01851399f3a8dc1aaddb5fbe69de994c99f7cd725fe5b4e119d011d202cb28"
+                    }
+                  },
+                  {
+                    "kind": "VALUE",
+                    "part": {
+                      "component_id": "WALLET:USD_M:BTCUSDT",
+                      "native_amount": "10000",
+                      "sign": 1,
+                      "unit": "USDT",
+                      "dimensions": [
+                        [
+                          "asset:USDT",
+                          1
+                        ]
+                      ],
+                      "source_id": "USD_M:BTCUSDT",
+                      "source_utc_ns": 1795524934309746178,
+                      "prefix_sha256": "646c1f78f7f5424e744d31fb24606687330924d9f8e35378b69d6a9346b113c1"
+                    }
+                  },
+                  {
+                    "kind": "ADD",
+                    "left": 0,
+                    "right": 1
+                  },
+                  {
+                    "kind": "VALUE",
+                    "part": {
+                      "component_id": "GENESIS:USD_M:BTCUSDT",
+                      "native_amount": "10000",
+                      "sign": -1,
+                      "unit": "USDT",
+                      "dimensions": [
+                        [
+                          "asset:USDT",
+                          1
+                        ]
+                      ],
+                      "source_id": "USD_M:BTCUSDT",
+                      "source_utc_ns": 1795524923623847478,
+                      "prefix_sha256": "1c01851399f3a8dc1aaddb5fbe69de994c99f7cd725fe5b4e119d011d202cb28"
+                    }
+                  },
+                  {
+                    "kind": "ADD",
+                    "left": 2,
+                    "right": 3
+                  },
+                  {
+                    "kind": "ZERO",
+                    "dimensions": [
+                      [
+                        "asset:USDT",
+                        1
+                      ]
+                    ]
+                  },
+                  {
+                    "kind": "SUB",
+                    "left": 4,
+                    "right": 5
+                  },
+                  {
+                    "kind": "SUB",
+                    "left": 6,
+                    "right": 5
+                  }
+                ]
+              },
+              "unrealized_pnl_terms": {
+                "version": 1,
+                "book": "PAPER",
+                "unit": "USDT",
+                "dimensions": [
+                  [
+                    "asset:USDT",
+                    1
+                  ]
+                ],
+                "root_sha256": "646c1f78f7f5424e744d31fb24606687330924d9f8e35378b69d6a9346b113c1",
+                "utc_ns": 1795524934309746178,
+                "nodes": [
+                  {
+                    "kind": "VALUE",
+                    "part": {
+                      "component_id": "UNREALIZED:USD_M:BTCUSDT",
+                      "native_amount": "0",
+                      "sign": 1,
+                      "unit": "USDT",
+                      "dimensions": [
+                        [
+                          "asset:USDT",
+                          1
+                        ]
+                      ],
+                      "source_id": "USD_M:BTCUSDT",
+                      "source_utc_ns": 1795524934309746178,
+                      "prefix_sha256": "646c1f78f7f5424e744d31fb24606687330924d9f8e35378b69d6a9346b113c1"
+                    }
+                  }
+                ]
+              },
+              "wallet_terms": {
+                "version": 1,
+                "book": "PAPER",
+                "unit": "USDT",
+                "dimensions": [
+                  [
+                    "asset:USDT",
+                    1
+                  ]
+                ],
+                "root_sha256": "646c1f78f7f5424e744d31fb24606687330924d9f8e35378b69d6a9346b113c1",
+                "utc_ns": 1795524934309746178,
+                "nodes": [
+                  {
+                    "kind": "VALUE",
+                    "part": {
+                      "component_id": "SEED:PAPER-CORE-a97067b3f3461e064935a2fa7986951cb4c82dd70600d399735c8c8570de6d5c",
+                      "native_amount": "10000",
+                      "sign": 1,
+                      "unit": "USDT",
+                      "dimensions": [
+                        [
+                          "asset:USDT",
+                          1
+                        ]
+                      ],
+                      "source_id": "PAPER-CORE-a97067b3f3461e064935a2fa7986951cb4c82dd70600d399735c8c8570de6d5c",
+                      "source_utc_ns": 1795524923623847478,
+                      "prefix_sha256": "1c01851399f3a8dc1aaddb5fbe69de994c99f7cd725fe5b4e119d011d202cb28"
+                    }
+                  },
+                  {
+                    "kind": "VALUE",
+                    "part": {
+                      "component_id": "WALLET:USD_M:BTCUSDT",
+                      "native_amount": "10000",
+                      "sign": 1,
+                      "unit": "USDT",
+                      "dimensions": [
+                        [
+                          "asset:USDT",
+                          1
+                        ]
+                      ],
+                      "source_id": "USD_M:BTCUSDT",
+                      "source_utc_ns": 1795524934309746178,
+                      "prefix_sha256": "646c1f78f7f5424e744d31fb24606687330924d9f8e35378b69d6a9346b113c1"
+                    }
+                  },
+                  {
+                    "kind": "ADD",
+                    "left": 0,
+                    "right": 1
+                  },
+                  {
+                    "kind": "VALUE",
+                    "part": {
+                      "component_id": "GENESIS:USD_M:BTCUSDT",
+                      "native_amount": "10000",
+                      "sign": -1,
+                      "unit": "USDT",
+                      "dimensions": [
+                        [
+                          "asset:USDT",
+                          1
+                        ]
+                      ],
+                      "source_id": "USD_M:BTCUSDT",
+                      "source_utc_ns": 1795524923623847478,
+                      "prefix_sha256": "1c01851399f3a8dc1aaddb5fbe69de994c99f7cd725fe5b4e119d011d202cb28"
+                    }
+                  },
+                  {
+                    "kind": "ADD",
+                    "left": 2,
+                    "right": 3
+                  }
+                ]
+              },
+              "margin_terms": {
+                "version": 1,
+                "book": "PAPER",
+                "unit": "USDT",
+                "dimensions": [
+                  [
+                    "asset:USDT",
+                    1
+                  ]
+                ],
+                "root_sha256": "646c1f78f7f5424e744d31fb24606687330924d9f8e35378b69d6a9346b113c1",
+                "utc_ns": 1795524934309746178,
+                "nodes": [
+                  {
+                    "kind": "VALUE",
+                    "part": {
+                      "component_id": "SEED:PAPER-CORE-a97067b3f3461e064935a2fa7986951cb4c82dd70600d399735c8c8570de6d5c",
+                      "native_amount": "10000",
+                      "sign": 1,
+                      "unit": "USDT",
+                      "dimensions": [
+                        [
+                          "asset:USDT",
+                          1
+                        ]
+                      ],
+                      "source_id": "PAPER-CORE-a97067b3f3461e064935a2fa7986951cb4c82dd70600d399735c8c8570de6d5c",
+                      "source_utc_ns": 1795524923623847478,
+                      "prefix_sha256": "1c01851399f3a8dc1aaddb5fbe69de994c99f7cd725fe5b4e119d011d202cb28"
+                    }
+                  },
+                  {
+                    "kind": "VALUE",
+                    "part": {
+                      "component_id": "WALLET:USD_M:BTCUSDT",
+                      "native_amount": "10000",
+                      "sign": 1,
+                      "unit": "USDT",
+                      "dimensions": [
+                        [
+                          "asset:USDT",
+                          1
+                        ]
+                      ],
+                      "source_id": "USD_M:BTCUSDT",
+                      "source_utc_ns": 1795524934309746178,
+                      "prefix_sha256": "646c1f78f7f5424e744d31fb24606687330924d9f8e35378b69d6a9346b113c1"
+                    }
+                  },
+                  {
+                    "kind": "ADD",
+                    "left": 0,
+                    "right": 1
+                  },
+                  {
+                    "kind": "VALUE",
+                    "part": {
+                      "component_id": "GENESIS:USD_M:BTCUSDT",
+                      "native_amount": "10000",
+                      "sign": -1,
+                      "unit": "USDT",
+                      "dimensions": [
+                        [
+                          "asset:USDT",
+                          1
+                        ]
+                      ],
+                      "source_id": "USD_M:BTCUSDT",
+                      "source_utc_ns": 1795524923623847478,
+                      "prefix_sha256": "1c01851399f3a8dc1aaddb5fbe69de994c99f7cd725fe5b4e119d011d202cb28"
+                    }
+                  },
+                  {
+                    "kind": "ADD",
+                    "left": 2,
+                    "right": 3
+                  },
+                  {
+                    "kind": "VALUE",
+                    "part": {
+                      "component_id": "UNREALIZED:USD_M:BTCUSDT",
+                      "native_amount": "0",
+                      "sign": 1,
+                      "unit": "USDT",
+                      "dimensions": [
+                        [
+                          "asset:USDT",
+                          1
+                        ]
+                      ],
+                      "source_id": "USD_M:BTCUSDT",
+                      "source_utc_ns": 1795524934309746178,
+                      "prefix_sha256": "646c1f78f7f5424e744d31fb24606687330924d9f8e35378b69d6a9346b113c1"
+                    }
+                  },
+                  {
+                    "kind": "ADD",
+                    "left": 4,
+                    "right": 5
+                  }
+                ]
+              },
+              "usd_price": "1"
+            }
+          ],
+          "current_pools": [
+            {
+              "venue": "BINANCE",
+              "pool_id": "USD_M:USDT",
+              "segment": "USD_M",
+              "asset": "USDT",
+              "seed_terms": {
+                "version": 1,
+                "book": "PAPER",
+                "unit": "USDT",
+                "dimensions": [
+                  [
+                    "asset:USDT",
+                    1
+                  ]
+                ],
+                "root_sha256": "9d6fb33bbda48df1f6afba03a6c11714b61d14707d3d6ae54d01c5c50672ec46",
+                "utc_ns": 1795524936897310863,
+                "nodes": [
+                  {
+                    "kind": "VALUE",
+                    "part": {
+                      "component_id": "SEED:PAPER-CORE-a97067b3f3461e064935a2fa7986951cb4c82dd70600d399735c8c8570de6d5c",
+                      "native_amount": "10000",
+                      "sign": 1,
+                      "unit": "USDT",
+                      "dimensions": [
+                        [
+                          "asset:USDT",
+                          1
+                        ]
+                      ],
+                      "source_id": "PAPER-CORE-a97067b3f3461e064935a2fa7986951cb4c82dd70600d399735c8c8570de6d5c",
+                      "source_utc_ns": 1795524923623847478,
+                      "prefix_sha256": "1c01851399f3a8dc1aaddb5fbe69de994c99f7cd725fe5b4e119d011d202cb28"
+                    }
+                  }
+                ]
+              },
+              "external_flows_terms": {
+                "version": 1,
+                "book": "PAPER",
+                "unit": "USDT",
+                "dimensions": [
+                  [
+                    "asset:USDT",
+                    1
+                  ]
+                ],
+                "root_sha256": "9d6fb33bbda48df1f6afba03a6c11714b61d14707d3d6ae54d01c5c50672ec46",
+                "utc_ns": 1795524936897310863,
+                "nodes": [
+                  {
+                    "kind": "ZERO",
+                    "dimensions": [
+                      [
+                        "asset:USDT",
+                        1
+                      ]
+                    ]
+                  }
+                ]
+              },
+              "realized_pnl_terms": {
+                "version": 1,
+                "book": "PAPER",
+                "unit": "USDT",
+                "dimensions": [
+                  [
+                    "asset:USDT",
+                    1
+                  ]
+                ],
+                "root_sha256": "9d6fb33bbda48df1f6afba03a6c11714b61d14707d3d6ae54d01c5c50672ec46",
+                "utc_ns": 1795524936897310863,
+                "nodes": [
+                  {
+                    "kind": "ZERO",
+                    "dimensions": [
+                      [
+                        "asset:USDT",
+                        1
+                      ]
+                    ]
+                  }
+                ]
+              },
+              "commissions_terms": {
+                "version": 1,
+                "book": "PAPER",
+                "unit": "USDT",
+                "dimensions": [
+                  [
+                    "asset:USDT",
+                    1
+                  ]
+                ],
+                "root_sha256": "9d6fb33bbda48df1f6afba03a6c11714b61d14707d3d6ae54d01c5c50672ec46",
+                "utc_ns": 1795524936897310863,
+                "nodes": [
+                  {
+                    "kind": "ZERO",
+                    "dimensions": [
+                      [
+                        "asset:USDT",
+                        1
+                      ]
+                    ]
+                  }
+                ]
+              },
+              "funding_terms": {
+                "version": 1,
+                "book": "PAPER",
+                "unit": "USDT",
+                "dimensions": [
+                  [
+                    "asset:USDT",
+                    1
+                  ]
+                ],
+                "root_sha256": "9d6fb33bbda48df1f6afba03a6c11714b61d14707d3d6ae54d01c5c50672ec46",
+                "utc_ns": 1795524936897310863,
+                "nodes": [
+                  {
+                    "kind": "ZERO",
+                    "dimensions": [
+                      [
+                        "asset:USDT",
+                        1
+                      ]
+                    ]
+                  }
+                ]
+              },
+              "posted_margin_terms": {
+                "version": 1,
+                "book": "PAPER",
+                "unit": "USDT",
+                "dimensions": [
+                  [
+                    "asset:USDT",
+                    1
+                  ]
+                ],
+                "root_sha256": "9d6fb33bbda48df1f6afba03a6c11714b61d14707d3d6ae54d01c5c50672ec46",
+                "utc_ns": 1795524936897310863,
+                "nodes": [
+                  {
+                    "kind": "ZERO",
+                    "dimensions": [
+                      [
+                        "asset:USDT",
+                        1
+                      ]
+                    ]
+                  }
+                ]
+              },
+              "pending_margin_terms": {
+                "version": 1,
+                "book": "PAPER",
+                "unit": "USDT",
+                "dimensions": [
+                  [
+                    "asset:USDT",
+                    1
+                  ]
+                ],
+                "root_sha256": "9d6fb33bbda48df1f6afba03a6c11714b61d14707d3d6ae54d01c5c50672ec46",
+                "utc_ns": 1795524936897310863,
+                "nodes": [
+                  {
+                    "kind": "ZERO",
+                    "dimensions": [
+                      [
+                        "asset:USDT",
+                        1
+                      ]
+                    ]
+                  }
+                ]
+              },
+              "undispatched_reservation_margin_terms": {
+                "version": 1,
+                "book": "PAPER",
+                "unit": "USDT",
+                "dimensions": [
+                  [
+                    "asset:USDT",
+                    1
+                  ]
+                ],
+                "root_sha256": "9d6fb33bbda48df1f6afba03a6c11714b61d14707d3d6ae54d01c5c50672ec46",
+                "utc_ns": 1795524936897310863,
+                "nodes": [
+                  {
+                    "kind": "VALUE",
+                    "part": {
+                      "component_id": "RESERVED:rsv_041b9463799963ea0afd6c32b189fb8131188a03",
+                      "native_amount": "82.76",
+                      "sign": 1,
+                      "unit": "USDT",
+                      "dimensions": [
+                        [
+                          "asset:USDT",
+                          1
+                        ]
+                      ],
+                      "source_id": "rsv_041b9463799963ea0afd6c32b189fb8131188a03",
+                      "source_utc_ns": 1795524936897310863,
+                      "prefix_sha256": "9d6fb33bbda48df1f6afba03a6c11714b61d14707d3d6ae54d01c5c50672ec46"
+                    }
+                  }
+                ]
+              },
+              "isolated_debt_terms": {
+                "version": 1,
+                "book": "PAPER",
+                "unit": "USDT",
+                "dimensions": [
+                  [
+                    "asset:USDT",
+                    1
+                  ]
+                ],
+                "root_sha256": "9d6fb33bbda48df1f6afba03a6c11714b61d14707d3d6ae54d01c5c50672ec46",
+                "utc_ns": 1795524936897310863,
+                "nodes": [
+                  {
+                    "kind": "ZERO",
+                    "dimensions": [
+                      [
+                        "asset:USDT",
+                        1
+                      ]
+                    ]
+                  }
+                ]
+              },
+              "available_cash_terms": {
+                "version": 1,
+                "book": "PAPER",
+                "unit": "USDT",
+                "dimensions": [
+                  [
+                    "asset:USDT",
+                    1
+                  ]
+                ],
+                "root_sha256": "9d6fb33bbda48df1f6afba03a6c11714b61d14707d3d6ae54d01c5c50672ec46",
+                "utc_ns": 1795524936897310863,
+                "nodes": [
+                  {
+                    "kind": "VALUE",
+                    "part": {
+                      "component_id": "SEED:PAPER-CORE-a97067b3f3461e064935a2fa7986951cb4c82dd70600d399735c8c8570de6d5c",
+                      "native_amount": "10000",
+                      "sign": 1,
+                      "unit": "USDT",
+                      "dimensions": [
+                        [
+                          "asset:USDT",
+                          1
+                        ]
+                      ],
+                      "source_id": "PAPER-CORE-a97067b3f3461e064935a2fa7986951cb4c82dd70600d399735c8c8570de6d5c",
+                      "source_utc_ns": 1795524923623847478,
+                      "prefix_sha256": "1c01851399f3a8dc1aaddb5fbe69de994c99f7cd725fe5b4e119d011d202cb28"
+                    }
+                  },
+                  {
+                    "kind": "VALUE",
+                    "part": {
+                      "component_id": "WALLET:USD_M:BTCUSDT",
+                      "native_amount": "10000",
+                      "sign": 1,
+                      "unit": "USDT",
+                      "dimensions": [
+                        [
+                          "asset:USDT",
+                          1
+                        ]
+                      ],
+                      "source_id": "USD_M:BTCUSDT",
+                      "source_utc_ns": 1795524936897310863,
+                      "prefix_sha256": "9d6fb33bbda48df1f6afba03a6c11714b61d14707d3d6ae54d01c5c50672ec46"
+                    }
+                  },
+                  {
+                    "kind": "ADD",
+                    "left": 0,
+                    "right": 1
+                  },
+                  {
+                    "kind": "VALUE",
+                    "part": {
+                      "component_id": "GENESIS:USD_M:BTCUSDT",
+                      "native_amount": "10000",
+                      "sign": -1,
+                      "unit": "USDT",
+                      "dimensions": [
+                        [
+                          "asset:USDT",
+                          1
+                        ]
+                      ],
+                      "source_id": "USD_M:BTCUSDT",
+                      "source_utc_ns": 1795524923623847478,
+                      "prefix_sha256": "1c01851399f3a8dc1aaddb5fbe69de994c99f7cd725fe5b4e119d011d202cb28"
+                    }
+                  },
+                  {
+                    "kind": "ADD",
+                    "left": 2,
+                    "right": 3
+                  },
+                  {
+                    "kind": "ZERO",
+                    "dimensions": [
+                      [
+                        "asset:USDT",
+                        1
+                      ]
+                    ]
+                  },
+                  {
+                    "kind": "SUB",
+                    "left": 4,
+                    "right": 5
+                  },
+                  {
+                    "kind": "SUB",
+                    "left": 6,
+                    "right": 5
+                  }
+                ]
+              },
+              "unrealized_pnl_terms": {
+                "version": 1,
+                "book": "PAPER",
+                "unit": "USDT",
+                "dimensions": [
+                  [
+                    "asset:USDT",
+                    1
+                  ]
+                ],
+                "root_sha256": "9d6fb33bbda48df1f6afba03a6c11714b61d14707d3d6ae54d01c5c50672ec46",
+                "utc_ns": 1795524936897310863,
+                "nodes": [
+                  {
+                    "kind": "VALUE",
+                    "part": {
+                      "component_id": "UNREALIZED:USD_M:BTCUSDT",
+                      "native_amount": "0",
+                      "sign": 1,
+                      "unit": "USDT",
+                      "dimensions": [
+                        [
+                          "asset:USDT",
+                          1
+                        ]
+                      ],
+                      "source_id": "USD_M:BTCUSDT",
+                      "source_utc_ns": 1795524936897310863,
+                      "prefix_sha256": "9d6fb33bbda48df1f6afba03a6c11714b61d14707d3d6ae54d01c5c50672ec46"
+                    }
+                  }
+                ]
+              },
+              "wallet_terms": {
+                "version": 1,
+                "book": "PAPER",
+                "unit": "USDT",
+                "dimensions": [
+                  [
+                    "asset:USDT",
+                    1
+                  ]
+                ],
+                "root_sha256": "9d6fb33bbda48df1f6afba03a6c11714b61d14707d3d6ae54d01c5c50672ec46",
+                "utc_ns": 1795524936897310863,
+                "nodes": [
+                  {
+                    "kind": "VALUE",
+                    "part": {
+                      "component_id": "SEED:PAPER-CORE-a97067b3f3461e064935a2fa7986951cb4c82dd70600d399735c8c8570de6d5c",
+                      "native_amount": "10000",
+                      "sign": 1,
+                      "unit": "USDT",
+                      "dimensions": [
+                        [
+                          "asset:USDT",
+                          1
+                        ]
+                      ],
+                      "source_id": "PAPER-CORE-a97067b3f3461e064935a2fa7986951cb4c82dd70600d399735c8c8570de6d5c",
+                      "source_utc_ns": 1795524923623847478,
+                      "prefix_sha256": "1c01851399f3a8dc1aaddb5fbe69de994c99f7cd725fe5b4e119d011d202cb28"
+                    }
+                  },
+                  {
+                    "kind": "VALUE",
+                    "part": {
+                      "component_id": "WALLET:USD_M:BTCUSDT",
+                      "native_amount": "10000",
+                      "sign": 1,
+                      "unit": "USDT",
+                      "dimensions": [
+                        [
+                          "asset:USDT",
+                          1
+                        ]
+                      ],
+                      "source_id": "USD_M:BTCUSDT",
+                      "source_utc_ns": 1795524936897310863,
+                      "prefix_sha256": "9d6fb33bbda48df1f6afba03a6c11714b61d14707d3d6ae54d01c5c50672ec46"
+                    }
+                  },
+                  {
+                    "kind": "ADD",
+                    "left": 0,
+                    "right": 1
+                  },
+                  {
+                    "kind": "VALUE",
+                    "part": {
+                      "component_id": "GENESIS:USD_M:BTCUSDT",
+                      "native_amount": "10000",
+                      "sign": -1,
+                      "unit": "USDT",
+                      "dimensions": [
+                        [
+                          "asset:USDT",
+                          1
+                        ]
+                      ],
+                      "source_id": "USD_M:BTCUSDT",
+                      "source_utc_ns": 1795524923623847478,
+                      "prefix_sha256": "1c01851399f3a8dc1aaddb5fbe69de994c99f7cd725fe5b4e119d011d202cb28"
+                    }
+                  },
+                  {
+                    "kind": "ADD",
+                    "left": 2,
+                    "right": 3
+                  }
+                ]
+              },
+              "margin_terms": {
+                "version": 1,
+                "book": "PAPER",
+                "unit": "USDT",
+                "dimensions": [
+                  [
+                    "asset:USDT",
+                    1
+                  ]
+                ],
+                "root_sha256": "9d6fb33bbda48df1f6afba03a6c11714b61d14707d3d6ae54d01c5c50672ec46",
+                "utc_ns": 1795524936897310863,
+                "nodes": [
+                  {
+                    "kind": "VALUE",
+                    "part": {
+                      "component_id": "SEED:PAPER-CORE-a97067b3f3461e064935a2fa7986951cb4c82dd70600d399735c8c8570de6d5c",
+                      "native_amount": "10000",
+                      "sign": 1,
+                      "unit": "USDT",
+                      "dimensions": [
+                        [
+                          "asset:USDT",
+                          1
+                        ]
+                      ],
+                      "source_id": "PAPER-CORE-a97067b3f3461e064935a2fa7986951cb4c82dd70600d399735c8c8570de6d5c",
+                      "source_utc_ns": 1795524923623847478,
+                      "prefix_sha256": "1c01851399f3a8dc1aaddb5fbe69de994c99f7cd725fe5b4e119d011d202cb28"
+                    }
+                  },
+                  {
+                    "kind": "VALUE",
+                    "part": {
+                      "component_id": "WALLET:USD_M:BTCUSDT",
+                      "native_amount": "10000",
+                      "sign": 1,
+                      "unit": "USDT",
+                      "dimensions": [
+                        [
+                          "asset:USDT",
+                          1
+                        ]
+                      ],
+                      "source_id": "USD_M:BTCUSDT",
+                      "source_utc_ns": 1795524936897310863,
+                      "prefix_sha256": "9d6fb33bbda48df1f6afba03a6c11714b61d14707d3d6ae54d01c5c50672ec46"
+                    }
+                  },
+                  {
+                    "kind": "ADD",
+                    "left": 0,
+                    "right": 1
+                  },
+                  {
+                    "kind": "VALUE",
+                    "part": {
+                      "component_id": "GENESIS:USD_M:BTCUSDT",
+                      "native_amount": "10000",
+                      "sign": -1,
+                      "unit": "USDT",
+                      "dimensions": [
+                        [
+                          "asset:USDT",
+                          1
+                        ]
+                      ],
+                      "source_id": "USD_M:BTCUSDT",
+                      "source_utc_ns": 1795524923623847478,
+                      "prefix_sha256": "1c01851399f3a8dc1aaddb5fbe69de994c99f7cd725fe5b4e119d011d202cb28"
+                    }
+                  },
+                  {
+                    "kind": "ADD",
+                    "left": 2,
+                    "right": 3
+                  },
+                  {
+                    "kind": "VALUE",
+                    "part": {
+                      "component_id": "UNREALIZED:USD_M:BTCUSDT",
+                      "native_amount": "0",
+                      "sign": 1,
+                      "unit": "USDT",
+                      "dimensions": [
+                        [
+                          "asset:USDT",
+                          1
+                        ]
+                      ],
+                      "source_id": "USD_M:BTCUSDT",
+                      "source_utc_ns": 1795524936897310863,
+                      "prefix_sha256": "9d6fb33bbda48df1f6afba03a6c11714b61d14707d3d6ae54d01c5c50672ec46"
+                    }
+                  },
+                  {
+                    "kind": "ADD",
+                    "left": 4,
+                    "right": 5
+                  }
+                ]
+              },
+              "usd_price": "1"
+            }
+          ],
+          "contexts_equal": true
+        }
+      }
+    }
+  ]
+}

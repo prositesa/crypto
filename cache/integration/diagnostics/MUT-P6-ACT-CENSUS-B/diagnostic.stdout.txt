@@ -1,0 +1,43 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/deploy/test_sbox_release.py::test_data_remaining_group_session_or_unknown_proc_view_cannot_be_ignored tests/unit/deploy/test_sbox_release.py::test_data_prior_leader_absence_needs_an_empty_complete_group_and_session_view
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/deploy/test_sbox_release.py::test_data_remaining_group_session_or_unknown_proc_view_cannot_be_ignored[group]", "kind": "failed", "fingerprint": "6df44ee04000c104ed774b0da04d3d257e90f35b1495dd6454000d5c1cc0feee", "lines": ["E   Failed: DID NOT RAISE SboxReleaseError"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/deploy/test_sbox_release.py::test_data_remaining_group_session_or_unknown_proc_view_cannot_be_ignored[session]", "kind": "failed", "fingerprint": "6df44ee04000c104ed774b0da04d3d257e90f35b1495dd6454000d5c1cc0feee", "lines": ["E   Failed: DID NOT RAISE SboxReleaseError"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/deploy/test_sbox_release.py::test_data_remaining_group_session_or_unknown_proc_view_cannot_be_ignored[unreadable]", "kind": "failed", "fingerprint": "6df44ee04000c104ed774b0da04d3d257e90f35b1495dd6454000d5c1cc0feee", "lines": ["E   Failed: DID NOT RAISE SboxReleaseError"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/deploy/test_sbox_release.py::test_data_remaining_group_session_or_unknown_proc_view_cannot_be_ignored[malformed]", "kind": "failed", "fingerprint": "6df44ee04000c104ed774b0da04d3d257e90f35b1495dd6454000d5c1cc0feee", "lines": ["E   Failed: DID NOT RAISE SboxReleaseError"]}
+..                                                                   [100%]
+=================================== FAILURES ===================================
+_ test_data_remaining_group_session_or_unknown_proc_view_cannot_be_ignored[group] _
+tests/unit/deploy/test_sbox_release.py:250: in test_data_remaining_group_session_or_unknown_proc_view_cannot_be_ignored
+    with pytest.raises(
+E   Failed: DID NOT RAISE SboxReleaseError
+_ test_data_remaining_group_session_or_unknown_proc_view_cannot_be_ignored[session] _
+tests/unit/deploy/test_sbox_release.py:250: in test_data_remaining_group_session_or_unknown_proc_view_cannot_be_ignored
+    with pytest.raises(
+E   Failed: DID NOT RAISE SboxReleaseError
+_ test_data_remaining_group_session_or_unknown_proc_view_cannot_be_ignored[unreadable] _
+tests/unit/deploy/test_sbox_release.py:250: in test_data_remaining_group_session_or_unknown_proc_view_cannot_be_ignored
+    with pytest.raises(
+E   Failed: DID NOT RAISE SboxReleaseError
+_ test_data_remaining_group_session_or_unknown_proc_view_cannot_be_ignored[malformed] _
+tests/unit/deploy/test_sbox_release.py:250: in test_data_remaining_group_session_or_unknown_proc_view_cannot_be_ignored
+    with pytest.raises(
+E   Failed: DID NOT RAISE SboxReleaseError
+=========================== short test summary info ============================
+FAILED tests/unit/deploy/test_sbox_release.py::test_data_remaining_group_session_or_unknown_proc_view_cannot_be_ignored[group]
+FAILED tests/unit/deploy/test_sbox_release.py::test_data_remaining_group_session_or_unknown_proc_view_cannot_be_ignored[session]
+FAILED tests/unit/deploy/test_sbox_release.py::test_data_remaining_group_session_or_unknown_proc_view_cannot_be_ignored[unreadable]
+FAILED tests/unit/deploy/test_sbox_release.py::test_data_remaining_group_session_or_unknown_proc_view_cannot_be_ignored[malformed]
+4 failed, 2 passed in 0.36s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-24T13:00:52.475304+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 75304, "steps": {"snapshot": {"exit": 0, "seconds": 79.1, "tail": "{\"files\": 2825, \"directories\": 213, \"skipped\": 0}", "files": 2825, "directories": 213, "skipped": 0}, "install": {"exit": 0, "seconds": 2.2, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 1.9, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 4, "passed": 2}, "deselected": 0, "failures": [{"id": "tests/unit/deploy/test_sbox_release.py::test_data_remaining_group_session_or_unknown_proc_view_cannot_be_ignored[group]", "kind": "failed", "fingerprint": "6df44ee04000c104ed774b0da04d3d257e90f35b1495dd6454000d5c1cc0feee", "lines": ["E   Failed: DID NOT RAISE SboxReleaseError"]}, {"id": "tests/unit/deploy/test_sbox_release.py::test_data_remaining_group_session_or_unknown_proc_view_cannot_be_ignored[session]", "kind": "failed", "fingerprint": "6df44ee04000c104ed774b0da04d3d257e90f35b1495dd6454000d5c1cc0feee", "lines": ["E   Failed: DID NOT RAISE SboxReleaseError"]}, {"id": "tests/unit/deploy/test_sbox_release.py::test_data_remaining_group_session_or_unknown_proc_view_cannot_be_ignored[unreadable]", "kind": "failed", "fingerprint": "6df44ee04000c104ed774b0da04d3d257e90f35b1495dd6454000d5c1cc0feee", "lines": ["E   Failed: DID NOT RAISE SboxReleaseError"]}, {"id": "tests/unit/deploy/test_sbox_release.py::test_data_remaining_group_session_or_unknown_proc_view_cannot_be_ignored[malformed]", "kind": "failed", "fingerprint": "6df44ee04000c104ed774b0da04d3d257e90f35b1495dd6454000d5c1cc0feee", "lines": ["E   Failed: DID NOT RAISE SboxReleaseError"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/deploy/test_sbox_release.py::test_data_remaining_group_session_or_unknown_proc_view_cannot_be_ignored[group]
+  - failed: tests/unit/deploy/test_sbox_release.py::test_data_remaining_group_session_or_unknown_proc_view_cannot_be_ignored[session]
+  - failed: tests/unit/deploy/test_sbox_release.py::test_data_remaining_group_session_or_unknown_proc_view_cannot_be_ignored[unreadable]
+  - failed: tests/unit/deploy/test_sbox_release.py::test_data_remaining_group_session_or_unknown_proc_view_cannot_be_ignored[malformed]
+RED MUT-P6-ACT-CENSUS-B: pytest-B: 5 finding(s)

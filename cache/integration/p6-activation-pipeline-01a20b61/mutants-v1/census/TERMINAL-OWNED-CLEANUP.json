@@ -1,0 +1,50 @@
+{
+  "kind": "census",
+  "status": "GENUINE_MUTANT_KILLED",
+  "mutant_head": "97d33f4a6004925b9e74a1816f7efd6f2ae5bb8e",
+  "docs_head": "82374997b06a060e5074fa9671c6fb64a63ba8ce",
+  "failed": 4,
+  "passed": 2,
+  "failures": [
+    {
+      "id": "tests/unit/deploy/test_sbox_release.py::test_data_remaining_group_session_or_unknown_proc_view_cannot_be_ignored[group]",
+      "kind": "failed",
+      "fingerprint": "6df44ee04000c104ed774b0da04d3d257e90f35b1495dd6454000d5c1cc0feee",
+      "lines": [
+        "E   Failed: DID NOT RAISE SboxReleaseError"
+      ]
+    },
+    {
+      "id": "tests/unit/deploy/test_sbox_release.py::test_data_remaining_group_session_or_unknown_proc_view_cannot_be_ignored[session]",
+      "kind": "failed",
+      "fingerprint": "6df44ee04000c104ed774b0da04d3d257e90f35b1495dd6454000d5c1cc0feee",
+      "lines": [
+        "E   Failed: DID NOT RAISE SboxReleaseError"
+      ]
+    },
+    {
+      "id": "tests/unit/deploy/test_sbox_release.py::test_data_remaining_group_session_or_unknown_proc_view_cannot_be_ignored[unreadable]",
+      "kind": "failed",
+      "fingerprint": "6df44ee04000c104ed774b0da04d3d257e90f35b1495dd6454000d5c1cc0feee",
+      "lines": [
+        "E   Failed: DID NOT RAISE SboxReleaseError"
+      ]
+    },
+    {
+      "id": "tests/unit/deploy/test_sbox_release.py::test_data_remaining_group_session_or_unknown_proc_view_cannot_be_ignored[malformed]",
+      "kind": "failed",
+      "fingerprint": "6df44ee04000c104ed774b0da04d3d257e90f35b1495dd6454000d5c1cc0feee",
+      "lines": [
+        "E   Failed: DID NOT RAISE SboxReleaseError"
+      ]
+    }
+  ],
+  "log_archive_sha256": "31f0908a8916dcf15dd81c31d18f1e61a849e0436c36c83931ee1622e7c26776",
+  "frozen_removed": true,
+  "source_patch_sha256": "a03615a5f159490ecb0e73abfa6f78cab7efe737254fc5feca400bb3d282054b",
+  "never_merge": true,
+  "native_jobs": 0,
+  "source_archive_sha256": "c1fc111cfe3e87c3be1b26773bc44540b4ce3be869629ffe12dc68d4be6ad710",
+  "source_archive_members": 13,
+  "source_worktree_removed": true
+}

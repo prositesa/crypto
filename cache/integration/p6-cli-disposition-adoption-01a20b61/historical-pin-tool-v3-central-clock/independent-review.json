@@ -1,0 +1,140 @@
+{
+  "format": "phase6.independent-workflow-source-review.v1",
+  "recorded_at_utc": "2026-11-24T12:58:40.031460+00:00",
+  "reviewer": "/root/p6_integrated_review",
+  "same_integrated_review": true,
+  "status": "TOOL_SOURCE_CLOSED_0_ACTUAL_5B_CONTROLS_11",
+  "scope": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\pregate.py",
+    "before_sha256": "1c1f1263673715a8bb897e54b54756a7a76b82326e7f019bcd1afc05e89c6bd6",
+    "after_sha256": "43acd2a3a42f065b7f58a4a67131df703f1803f7ab1e8a388523cd448d292247",
+    "change": "ONLY finite ARCHIVED_PIN_CONSUMER_SHA from reviewed9d66 to independently reviewed committedb9/72f; no other source byte changed",
+    "consumer_head": "b9f4383aabb7d1e8dd11b2e149edb893a3632bf4",
+    "consumer_sha256": "72f14ef8d78515c004adccf66977c97ca4754ee09f553a6261d841564e9def5b",
+    "current_gate_sha256": "782cf76be863e3fa76eb08ad04811605edd650f3910e7dd0ec73b64ac4380ce4",
+    "original_historical_head": "81dd5fdb01092ad4d593bc51253680e5f6a1044a",
+    "original_historical_pins": {
+      "scripts/linux_gate.py": "80573aaa89a60cacfce724b81ab51e5bfd2367a131a0a85aaadfe106753aae8f",
+      "scripts/linux_cli_install_control.py": "8bcc23e84254dc8ec82252cec7c1c57bc3116045b241ef791e6382f8aa07c94a"
+    }
+  },
+  "source_proof": {
+    "whole_raw_inverse_exact_one_digest": true,
+    "installed_equals_saved_after": true,
+    "all_predicates_step5_complete5b_regex_current_lookup_protected_bootstrap_and_general_guards_byteheld": true,
+    "prior_tool_logic_and_archive_binding_review": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-cli-disposition-adoption-01a20b61\\historical-pin-tool-v2-python-entry\\independent-review.json",
+      "sha256": "b2252f38105fd0f3b8d742b866e8b7187c534a7ed8432301e3bb3b655facc6cc"
+    },
+    "current_source_clock2_review": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-cli-disposition-adoption-01a20b61\\central-clock-v1\\independent-review.json",
+      "sha256": "07f076f4045b39cfc9a7310c1137bc1d9ed35576eb9015bf51fcc753ce929699"
+    }
+  },
+  "actual_controls": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-cli-disposition-adoption-01a20b61\\historical-pin-tool-v3-central-clock\\ACTUAL-TOOL-CONTROLS.json",
+    "sha256": "6f43676a5e4bc8d40b9839680c3942e58ca5be4afbd8b06de3914191e3e6e0db",
+    "exerciser": "C:\\Users\\NSDAA\\CRYPTO\\_wf\\codex-01a20b61\\check_historical_pin_tool_v3.py",
+    "exerciser_sha256": "f6de9faac251279d60061147ff58367d4f50898bcbe2126f45b19ecad88cd195",
+    "review_method": "Read exact v2 to v3 exerciser delta. Actual complete5bAST extractor/predicate compile unchanged; only output path, real currentb9 Git inputs and one extra actual oldf240 negative case added. Original10 controls are rerun on actual current installed policy and immutable81dd objects; no mirror predicate or product imports.",
+    "cases": [
+      {
+        "case": "both-real-archival-inputs-on-actual-reviewed-consumer",
+        "status": "PASS",
+        "stale_failures": 0,
+        "archival_notes": 2,
+        "history_reads": 2,
+        "raw_scan_reads": 1
+      },
+      {
+        "case": "previous-consumer-with-direct-metadata-clock",
+        "status": "PASS",
+        "stale_failures": 2,
+        "archival_notes": 0,
+        "history_reads": 0,
+        "raw_scan_reads": 1
+      },
+      {
+        "case": "previous-consumer-with-wrong-outer-interpreter",
+        "status": "PASS",
+        "stale_failures": 2,
+        "archival_notes": 0,
+        "history_reads": 0,
+        "raw_scan_reads": 1
+      },
+      {
+        "case": "same-old-pins-in-an-ordinary-current-consumer",
+        "status": "PASS",
+        "stale_failures": 2,
+        "archival_notes": 0,
+        "history_reads": 0,
+        "raw_scan_reads": 1
+      },
+      {
+        "case": "changed-consumer-code",
+        "status": "PASS",
+        "stale_failures": 2,
+        "archival_notes": 0,
+        "history_reads": 0,
+        "raw_scan_reads": 1
+      },
+      {
+        "case": "decoded-equivalent-but-different-raw-consumer",
+        "status": "PASS",
+        "stale_failures": 2,
+        "archival_notes": 0,
+        "history_reads": 0,
+        "raw_scan_reads": 1
+      },
+      {
+        "case": "missing-original-gate",
+        "status": "PASS",
+        "stale_failures": 2,
+        "archival_notes": 0,
+        "history_reads": 1,
+        "raw_scan_reads": 1
+      },
+      {
+        "case": "wrong-original-gate",
+        "status": "PASS",
+        "stale_failures": 2,
+        "archival_notes": 0,
+        "history_reads": 1,
+        "raw_scan_reads": 1
+      },
+      {
+        "case": "missing-original-cli",
+        "status": "PASS",
+        "stale_failures": 2,
+        "archival_notes": 0,
+        "history_reads": 2,
+        "raw_scan_reads": 1
+      },
+      {
+        "case": "wrong-original-cli",
+        "status": "PASS",
+        "stale_failures": 2,
+        "archival_notes": 0,
+        "history_reads": 2,
+        "raw_scan_reads": 1
+      },
+      {
+        "case": "wrong-stale-subject",
+        "status": "PASS",
+        "stale_failures": 2,
+        "archival_notes": 0,
+        "history_reads": 0,
+        "raw_scan_reads": 1
+      }
+    ],
+    "interpretation": "Positive scans actual raw72f once and verifies both historical Git objects once before two explicit archival notes. All10 negatives retain original5b2RED/no notes. Both previous direct-clock9d66 and wrong-interpretereab consumers reject without historical reads."
+  },
+  "findings": [],
+  "acceptance_limits": {
+    "reviewer_product_runtime_Docker_native_SSH": "NOT_PERFORMED",
+    "whole_official_pregate_B_requiredA": "Required exact detached source by P7 sole owner, not replaced by11 tool controls",
+    "actual_census_ACK_incident_retire": "NOT_PERFORMED",
+    "test2": "HELD",
+    "native_default_phase_release_deploy": "OPEN"
+  }
+}

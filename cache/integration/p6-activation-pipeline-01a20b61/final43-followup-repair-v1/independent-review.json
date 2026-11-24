@@ -1,0 +1,402 @@
+{
+  "format": "p6.integrated-independent-review.v1",
+  "recorded_at_utc": "2026-11-24T12:59:58.692322+00:00",
+  "reviewer": "/root/p6_integrated_review",
+  "same_integrated_review": true,
+  "status": "SOURCE43_PLUS_RELEASED_RELAY_CLOSED_0_FINAL_COHORT_OPEN",
+  "findings": [],
+  "scope": {
+    "base": "35e2b748dc7edee8b90823c2582d072cec76b3c2",
+    "head": "3a1850653ae8427754d727727fb45229eefcfbbb",
+    "branch": "codex/p6-activation-pipeline-01a20b61",
+    "source44_pins": [
+      {
+        "path": "deploy/router/.dockerignore",
+        "sha256": "779c5375e635fbd82b85775541970a4e5f008a4db4cbe425df9b060aca54406a",
+        "git_blob": "d81acd619fae759681d588dd045924bc2314dde2",
+        "changed_since_35e2": false
+      },
+      {
+        "path": "deploy/router/Dockerfile",
+        "sha256": "de5d82ea3e14e98e8ea4879d4ccad3c658648d1a56f5f1dc6a8d190b271ae761",
+        "git_blob": "ef8926bf8382669e1244762502ba8c73b8436e71",
+        "changed_since_35e2": false
+      },
+      {
+        "path": "deploy/router/brain_release.py",
+        "sha256": "57425bd2ff4d96076a3df5a947d25d26695b3dde6f69cd617e284e9e3b3f951e",
+        "git_blob": "18b6030ccfa03c4cbff271762e0de3b472a8f0b8",
+        "changed_since_35e2": false
+      },
+      {
+        "path": "deploy/router/safebox_state.py",
+        "sha256": "4d3c3b1f698ee4455ee3b7bde9f22a7cc21d40905eb85dcd89c56acd840a117c",
+        "git_blob": "d217fc7a831f7cbd6c8939aaa8634889bfd9dfe8",
+        "changed_since_35e2": false
+      },
+      {
+        "path": "deploy/router/safebox_tls.py",
+        "sha256": "b9cf4177a155d0f8844c3356207dcd9562561cb45f9b2f831b2ca80a75a4097e",
+        "git_blob": "b7e0c62f86c1f27e6b497c11207a9dfb2c72dda4",
+        "changed_since_35e2": false
+      },
+      {
+        "path": "deploy/router/safebox_web.py",
+        "sha256": "2fce7f842fb56d0b5ae62d1f4391a3a0a313e3fe6b9b36b26879c4e619f61c82",
+        "git_blob": "04bb24bc3c0d082a4a4e09f8044dd0048cd6bd47",
+        "changed_since_35e2": true
+      },
+      {
+        "path": "deploy/router/sbox_release.py",
+        "sha256": "32ade35405494e774052adb244e78be40c08db176b180250b0aaa9dfc4735c78",
+        "git_blob": "baf497f1f43277e3ae48bfe04b489687333e8159",
+        "changed_since_35e2": true
+      },
+      {
+        "path": "deploy/router/sbox_tls_control.py",
+        "sha256": "b97b3c954a763d554b3c53a9b090f8152e5fcc3d3e3eed9a51b03626f88b2bd6",
+        "git_blob": "ad15e50ee67760871c84822b70c7e1d253519334",
+        "changed_since_35e2": true
+      },
+      {
+        "path": "deploy/router/supervisor.py",
+        "sha256": "da03a2552c1423131cc5c983b9c3965e68202e2d11a859edadaac2be51b1970d",
+        "git_blob": "bfa5574875ce4e5116abb7c9c06cd5fb6d462544",
+        "changed_since_35e2": false
+      },
+      {
+        "path": "deploy/router/supervisor_image.py",
+        "sha256": "2046619428b1fe1f75d688e7c02ce6da0649d0a17bc08c01c899b09d2d2f4bce",
+        "git_blob": "e46add7665555fe78521d0735bde889193c5404c",
+        "changed_since_35e2": false
+      },
+      {
+        "path": "scripts/container_checks.py",
+        "sha256": "b971a451d041970f469243b2a8a851cc84ecd648e501ac85e8cbf26ccc540d33",
+        "git_blob": "33b1a1a4ccfc8eea725d52ec0b7132109a3b8e62",
+        "changed_since_35e2": false
+      },
+      {
+        "path": "scripts/deploy/build_image_context.py",
+        "sha256": "6a838de13dae4e6bed71401b27d514639afe8c498bc5d33d9c233a5b86cc25bc",
+        "git_blob": "c989ca0c4a7c2384846714393d3e205c7990b82d",
+        "changed_since_35e2": false
+      },
+      {
+        "path": "scripts/deploy/build_sbox_bootstrap.py",
+        "sha256": "9a540000757c914623cb0e55022f30c524186c27ff6efda1d69d5b6d05b06cc3",
+        "git_blob": "0de384e60328f4bd28220e629bc468c5eda90c25",
+        "changed_since_35e2": false
+      },
+      {
+        "path": "scripts/deploy/build_si9b_no_healthcheck.py",
+        "sha256": "3902a2acb32352aee2d392395eeddac9a000632ecc91a846a6d4687ac31456f8",
+        "git_blob": "39ffece917fedd4cac276b1d4bc8cd8cccabc03c",
+        "changed_since_35e2": false
+      },
+      {
+        "path": "src/trader_safebox/attestd/confirmed_slot.py",
+        "sha256": "ef5d7975f730fcacb8810ceb469fcd6a314849d3adf2cd1e47cec73b52adefd5",
+        "git_blob": "e55799b6209d4a334502255449a3b7a8752aae3a",
+        "changed_since_35e2": false
+      },
+      {
+        "path": "src/trader_safebox/attestd/export_owner.py",
+        "sha256": "4e617cf736565a726eb64a27cf984cb960aa33b5185afc3ccc9cfea9abcc3b52",
+        "git_blob": "d52f2ad33078016190d9b6e0e20823686a0e40a5",
+        "changed_since_35e2": false
+      },
+      {
+        "path": "src/trader_safebox/attestd/root_publish.py",
+        "sha256": "4ab0952436a764b6ce84bb7a2bb1329fdfdc01e0b1cdf31be0439ceb669676b0",
+        "git_blob": "0dba0f8444118fef926da547a329b6cc9d9b5f57",
+        "changed_since_35e2": false
+      },
+      {
+        "path": "src/trader_safebox/attestd/start_health.py",
+        "sha256": "44201e9a4744ac9ebd6b622e94a6af887a3aec4e70db08f20ff83220beadd246",
+        "git_blob": "b0144e230205995c69ef67b9e1dc8272be67e4fb",
+        "changed_since_35e2": false
+      },
+      {
+        "path": "src/trader_safebox/bootstrap.py",
+        "sha256": "48c76216698c2914da166926e7de23ccfd54556891a1b52d257d0634a6cb49d5",
+        "git_blob": "3f143d9d0314b7fbdb74cee01f15f6ba6f8489ce",
+        "changed_since_35e2": false
+      },
+      {
+        "path": "src/trader_safebox/data/MANIFEST.toml",
+        "sha256": "16065f20a7c76fac991c6e34b89b19c3ef26bb7b362f551bda135522aaba5ca4",
+        "git_blob": "a5c8db1212dfc783252eb52f73976948a171d25b",
+        "changed_since_35e2": true
+      },
+      {
+        "path": "src/trader_safebox/data/peers.toml",
+        "sha256": "168ebf787d7b992b2a74c5e48068191b83cfa43f876730845d79c22a96264579",
+        "git_blob": "6cd94465c7079792a53d62b712a530d37f46e60c",
+        "changed_since_35e2": false
+      },
+      {
+        "path": "src/trader_safebox/gate/conn.py",
+        "sha256": "6c4a40738fe6995a9cc2acff4da656900c4f49939fc6e624543e5076925c8cc0",
+        "git_blob": "257f55b075aa3d0c87c6ca8368c41113323dd15a",
+        "changed_since_35e2": false
+      },
+      {
+        "path": "src/trader_safebox/gate/peers.py",
+        "sha256": "362e6303e8596f412e3a34301cf0fd915520310f33865c5b77b1bec92678cfa3",
+        "git_blob": "67481e826c83380bf6bdeced249dcfe6d41d1e37",
+        "changed_since_35e2": false
+      },
+      {
+        "path": "src/trader_safebox/gate/rootsock.py",
+        "sha256": "de6e220e590adf0c784bb17942bbfb823053fb8f40fa67e1730e609585826d39",
+        "git_blob": "f1bee203c74f88c79bfe3a6a4180e634ca2fcc5f",
+        "changed_since_35e2": false
+      },
+      {
+        "path": "src/trader_safebox/gate/server.py",
+        "sha256": "366e5bbce946f5706dc6f44e8d3150054d95890fa341d5707eb4eaac5f9ef856",
+        "git_blob": "93093ba67acff90f257a28269047a42500f25b3d",
+        "changed_since_35e2": true
+      },
+      {
+        "path": "src/trader_safebox/ledger.py",
+        "sha256": "c58fca2c25f6fb309256b053f7c4008c1b0073b73a91c65f7313977d41ae1176",
+        "git_blob": "765c96d427d4434e3edb0d2e2f4ae06e4d88ff2f",
+        "changed_since_35e2": false
+      },
+      {
+        "path": "src/trader_safebox/sbx.py",
+        "sha256": "f9880791b04a221b21c9036bcff263febc5772f9996b85663a7d5b9be6eb1b93",
+        "git_blob": "8a221b42940083a9bc6ff6d62565addc97193451",
+        "changed_since_35e2": false
+      },
+      {
+        "path": "src/trader_safebox/vault/tls_ca.py",
+        "sha256": "db308a544ccf408bd29329c8e5c914f48761d9cd6ece33b3a13ef430852be0dd",
+        "git_blob": "8c72be2507fe18941cbcbe37543396411f8d95ae",
+        "changed_since_35e2": false
+      },
+      {
+        "path": "src/trader_safebox/vault/tls_owner.py",
+        "sha256": "e17c15e8c2b2303ce91cfeaebb907aa1a8c921feb7ea0dffdb0858ab717d3ffe",
+        "git_blob": "6844cb9baffdf5b34cf97eac6303dcc7c1250d23",
+        "changed_since_35e2": false
+      },
+      {
+        "path": "tests/safebox/attestd/test_export_owner.py",
+        "sha256": "72594911b0c1259f0706fefabeb75dcfb5f0d13a89e9c598fd285e4f94ba557b",
+        "git_blob": "0e425edca9b3a2c828ac7d6352dca14b3e0dc443",
+        "changed_since_35e2": false
+      },
+      {
+        "path": "tests/safebox/attestd/test_root_publish.py",
+        "sha256": "aa91f6f06b016937478018d0b2c7c5b79b234549c0c6e49d0edf9e8e1fd764b9",
+        "git_blob": "7614e0fd67f74bf593ca18621b60a04efff4e428",
+        "changed_since_35e2": false
+      },
+      {
+        "path": "tests/safebox/gate/test_peers.py",
+        "sha256": "8ca5cf8532e056e6caf6d2d677e64ecf227420f5ff7d662c781e0cc00319b493",
+        "git_blob": "18d7657090a2877d3b1b3b1b86a6bfed6a5b2097",
+        "changed_since_35e2": false
+      },
+      {
+        "path": "tests/safebox/gate/test_root_export_tls_frame.py",
+        "sha256": "1167120c2b1f53ff46f90deeaa76ed954e5e5d3782b32b723fd7ae968c579572",
+        "git_blob": "e60986ec5029f66c28f0e4c1f982bf82fc99e4d0",
+        "changed_since_35e2": false
+      },
+      {
+        "path": "tests/unit/deploy/test_brain_clock_daemon_relay.py",
+        "sha256": "d7c801688225002f12a2ef937d086a4612a46f4eafac793249c593c92f8779b5",
+        "git_blob": "53561a7a09f17952e621d8f052cd99c2b140fd94",
+        "changed_since_35e2": false
+      },
+      {
+        "path": "tests/unit/deploy/test_container_checks.py",
+        "sha256": "4d4d64d22981345d6ef29f6de5eddc3b8ffd7eab7cea3ae549743f9c77033921",
+        "git_blob": "45aa915e0801c8e83d2fc347b0f2844b9a155f68",
+        "changed_since_35e2": false
+      },
+      {
+        "path": "tests/unit/deploy/test_entrypoint_static.py",
+        "sha256": "13a24e0c8ec8ec32068d1215a80db975fc0c9e6e677c3d9181e2603b12b7f748",
+        "git_blob": "6be775a55e43696fbd1c5778629ad3e6ded45041",
+        "changed_since_35e2": false
+      },
+      {
+        "path": "tests/unit/deploy/test_image_context.py",
+        "sha256": "d6ef9e44c84a81d7fac754878a32bac68ba3b8320f18b30fe209087fdc050418",
+        "git_blob": "5e756fabd4af76d39124508f20c261e4ea89950f",
+        "changed_since_35e2": false
+      },
+      {
+        "path": "tests/unit/deploy/test_image_registry_metadata.py",
+        "sha256": "ee0fda6ca69e06595584a91a54ffb8157b41798b65f4f211aeb872b59d476a6e",
+        "git_blob": "7df80f70123f62dc99793c13b7f3506453db23c0",
+        "changed_since_35e2": false
+      },
+      {
+        "path": "tests/unit/deploy/test_safebox_bootstrap_context.py",
+        "sha256": "9abcb002d9df570e3a3849e937518f61a176dccc402b98dfe2951999c1d45586",
+        "git_blob": "7c4c65cd58fe3ab3bbaee961b586d1a76df45520",
+        "changed_since_35e2": false
+      },
+      {
+        "path": "tests/unit/deploy/test_safebox_web.py",
+        "sha256": "544bd5c3539ff1a90b73586bcfcf05780869a522bacf945cc3b13aa2fcb0e7bd",
+        "git_blob": "4deb9293bb5ab8f60bd3d854190092fea8884268",
+        "changed_since_35e2": false
+      },
+      {
+        "path": "tests/unit/deploy/test_sbox_release.py",
+        "sha256": "8cb7944ef37a62629c68e8d52e6ca788f6fcd8a294755fc22d7237494ddd9be3",
+        "git_blob": "04fec6a1d777920217d32772b400ccee92025e98",
+        "changed_since_35e2": true
+      },
+      {
+        "path": "tests/unit/deploy/test_sbox_tls_control.py",
+        "sha256": "3b371376d04971fe55b859e9b26c7db85199468510ee2929486a40e28cead58b",
+        "git_blob": "9c23a811a6bdd83895e167da9407ca36956d4710",
+        "changed_since_35e2": true
+      },
+      {
+        "path": "tests/unit/deploy/test_si9b_no_healthcheck.py",
+        "sha256": "39c712e57bdba5b915db770ca8da1e025f31ffb7eed74d5ebac9e25c42585dd7",
+        "git_blob": "9465a0b59d8972d6af236d9dba310aaf3294efe5",
+        "changed_since_35e2": false
+      },
+      {
+        "path": "tests/unit/safebox/test_tls_initialization.py",
+        "sha256": "a61230920e1b2c43bdba055eda7bfd3e850c402d467795906f3f7ecaffe0b83f",
+        "git_blob": "a56d1071a6c05316aafa0b6afd8e236e5250c749",
+        "changed_since_35e2": false
+      }
+    ],
+    "source_guard_sha256": "b9196f5e789f1201d332ac5270d1d1231032263e7482ce3c9a91b6d414219c96",
+    "source_delivery_sha256": "5a385c85194116118dcee0c9d7c496f3cad9e552031d677163ec4399725fc484",
+    "source44_patch_sha256": "72cd0b1475c6cf649c0c07eb2f14b34371d09b4f32a20d2122b11de195fb4425",
+    "source_static_ZIP_sha256": "5acb1d47ddace5f03c8ed9786e882a7aa3022969d23f481da4c9825a15ff2c9c",
+    "ZIP_members_CRC_verified": 55,
+    "ZIP_source44_bytes_match_actual_git": 44,
+    "changed_paths": [
+      "deploy/router/safebox_web.py",
+      "deploy/router/sbox_release.py",
+      "deploy/router/sbox_tls_control.py",
+      "docs/HANDOFF.md",
+      "docs/spec/mistakes-ledger.md",
+      "src/trader_safebox/data/MANIFEST.toml",
+      "src/trader_safebox/gate/server.py",
+      "tests/unit/deploy/test_sbox_release.py",
+      "tests/unit/deploy/test_sbox_tls_control.py"
+    ],
+    "manifest_rows_exact": 342,
+    "manifest_hash_mismatches": []
+  },
+  "prior_review_reuse": [
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-activation-pipeline-01a20b61\\final43-repair-v1\\independent-review.json",
+      "sha256": "d311949d9fdfee5436c5c862ac61e3fbc08fe822e369bbea92cb9c7aaf5bf9be",
+      "scope": "Full actual TLS/publication/framing/maintenance35e2 source reading; four OPEN observations now source-closed below."
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-activation-pipeline-01a20b61\\adoption-v2\\independent-review.json",
+      "sha256": "3980400a2460745668767e5a1e5cee54dfb953ccc0ed57d8295eaf7e235ace9b",
+      "scope": "Initial full Source35 actual production reading and original ownership findings; actual35e2 repaired those inputs, carried unchanged here."
+    }
+  ],
+  "closed_findings": [
+    {
+      "id": "ACT43-01",
+      "status": "SOURCE_CLOSED",
+      "evidence": "Actual NativeTlsExchange refreshes remaining()/socket timeout immediately after peer authentication and before first-byte SCM_RIGHTS send. Existing sendall/reply refreshes and same deadline/peer validation unchanged. Actual AF_UNIX causal observes no bytes/rights after peer expiry, healthy control still transfers exactly3."
+    },
+    {
+      "id": "ACT43-02",
+      "status": "SOURCE_CLOSED",
+      "evidence": "One _close_descriptors helper attempts each actual owned descriptor once, preserves active primary or first cleanup error and annotates debt. Eligible/export/retained metadata reuse it; metadata detaches before close to prevent ambiguous numeric-FD retry. Causals actually close first owned FD then EIO and require original primary identity/all descriptors attempted once."
+    },
+    {
+      "id": "ACT43-03",
+      "status": "SOURCE_CLOSED",
+      "evidence": "Production Activation passes actual is_cancelled callback. Existing post-TLS check retained, new stop and fresh absolute deadline samples after actual bind/listen/retained owner immediately before native fork. Refusal closes/retains physical owner correctly. Causals use real loopback bind plus declared clock/fork DATA and forbid fork on stop or expiry; no Root/native role claim."
+    },
+    {
+      "id": "ACT43-04",
+      "status": "SOURCE_CLOSED",
+      "evidence": "Listener.stop closes its own listener/connections first, then no-follow stats current pathname and compares retained bound dev/inode/socket kind. Foreign socket is preserved with fixed refusal. Real same-UID replacement remains live through stop and still serves; fixture itself removes replacement afterward."
+    }
+  ],
+  "unchanged_protected_context": [
+    "Actual Kernelda03, IMAGE20466194 and released relay literal d7c80168 exact35e2; IMAGE pin matches actual Kernel. Final merge must bind all actual native consumers, not historical80573/8bcc.",
+    "CA/private key custody, atomic vault generation batch and public-only CSR/certificate exchange; fixed native Root peer and exactly3 held readonly init metadata descriptors; no generic vault descriptor authority. All actual TLS crypto/publication/bootstrap/rootsock/sbx bodies byte-held from reviewed35e2.",
+    "Original Root key owner, setup-only maintenance, physical old-child group retirement before normal restart, fresh normal setup/metadata/STATE preflight; setup cannot confirm a release. Production/start/retire/TLS-init timing None remains unqualified, no borrowed or invented deadline.",
+    "Original homes0555, protected build/context helper source paths and Source35 financial/durable/public export body requirements preserved. No canceled own-Code/DATA/donor fences added."
+  ],
+  "causal_linux_evidence": [
+    {
+      "label": "DIAG-P6-ACT-TLS-FOLLOWUP-B",
+      "head": "aec3baa6f682ceed973ca8728cbe8caf029dc8af",
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\p6-activation-pipeline-01a20b61\\DIAG-P6-ACT-TLS-FOLLOWUP-B.zip",
+      "sha256": "d4bc8fd1e8262cd781767d2068ba73fe740c62608256143e4c27411b2e2451db",
+      "CRC_members": 6,
+      "verdict": "RED",
+      "outcomes": {
+        "failed": 7,
+        "passed": 1
+      },
+      "deselected": 0,
+      "skips": {},
+      "failure_ids": [
+        "tests/unit/deploy/test_sbox_release.py::test_actual_stop_preserves_a_live_same_uid_replacement_socket",
+        "tests/unit/deploy/test_sbox_release.py::test_data_web_birth_rechecks_stop_and_deadline_after_its_real_bind[expired]",
+        "tests/unit/deploy/test_sbox_release.py::test_data_web_birth_rechecks_stop_and_deadline_after_its_real_bind[cancelled]",
+        "tests/unit/deploy/test_sbox_release.py::test_data_eligibility_metadata_cleanup_preserves_primary_and_all_real_fds",
+        "tests/unit/deploy/test_sbox_release.py::test_data_export_cleanup_preserves_primary_and_attempts_all_real_fds[request]",
+        "tests/unit/deploy/test_sbox_release.py::test_data_export_cleanup_preserves_primary_and_attempts_all_real_fds[publication]",
+        "tests/unit/deploy/test_sbox_tls_control.py::test_data_tls_peer_authentication_cannot_spend_the_descriptor_send_budget[True]"
+      ]
+    },
+    {
+      "label": "DIAG-P6-ACT-TLS-3A1-B",
+      "head": "3a1850653ae8427754d727727fb45229eefcfbbb",
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\p6-activation-pipeline-01a20b61\\DIAG-P6-ACT-TLS-3A1-B.zip",
+      "sha256": "dccdbe2074d4ed10f47c983c9ce8cc48c6eafdb8916a808ec12cfa525394750e",
+      "CRC_members": 6,
+      "verdict": "GREEN",
+      "outcomes": {
+        "passed": 8
+      },
+      "deselected": 0,
+      "skips": {},
+      "failure_ids": []
+    }
+  ],
+  "runtime_scope_note": "Read actual6-member raw archives/summary and exact meaningful causal test source; reviewer ran no product tests. Before7FAIL/1PASS and after8PASS are eight ordinary x86 boundary controls only. Prior35e2 GREEN150 bfece9ab is separate unchanged-scope evidence, not a count upgrade or final train acceptance.",
+  "mutants": {
+    "owner_reported_at_record": "TLS and web birth mutants killed; FD/foreign/census/retention mutants active or queued",
+    "reviewer_validation": "Not counted by this source artifact; final receipts/effective inputs still required for acceptance."
+  },
+  "acceptance_limits": {
+    "reviewer_product_tests_Docker_native_SSH_ACK_cleanup": "NOT_PERFORMED",
+    "whole_final_cohort_Source8_43_closure_wheels_ABI_Kernel_IMAGE_rebinding": "OPEN",
+    "official_full_pregate_B_requiredA_and_remaining_mutants": "OPEN",
+    "native_Root1010_1012_TLS_physical_timing_router_load": "OPEN",
+    "actual_private_TLS_CA_device_trust_approval_key_SF1_confirmed_STATE": "UNPROVED",
+    "whole_Hub_Core_Portal_default_PAPER_durable_restart_recovery": "OPEN",
+    "final_train_merge_release_deploy_phase": "OPEN"
+  },
+  "coordination": {
+    "native_targets": {
+      "P5": "test3",
+      "P6": "test",
+      "P7": "test2"
+    },
+    "capacity": 3,
+    "reviewer_native_jobs": 0,
+    "no_source_or_sharedtool_edits": true
+  },
+  "sync": "Start80637 pending at record, no lock touched; terminal/finish reported separately."
+}

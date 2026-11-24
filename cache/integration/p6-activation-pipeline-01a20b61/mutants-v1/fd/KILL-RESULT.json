@@ -1,0 +1,42 @@
+{
+  "kind": "fd",
+  "status": "GENUINE_MUTANT_KILLED",
+  "mutant_head": "e242ffb0b1aa2bb136a37dfa4d4a9747e98ab532",
+  "docs_head": "26e652d17ec263bb5e043d3c6e6d8a58c8be4d64",
+  "failed": 3,
+  "passed": 1,
+  "failures": [
+    {
+      "id": "tests/unit/deploy/test_sbox_release.py::test_data_eligibility_metadata_cleanup_preserves_primary_and_all_real_fds",
+      "kind": "failed",
+      "fingerprint": "a9626df544f8d4f08b9b7d3d1ca7defde832680b68d52b314a991b6b74b04bf3",
+      "lines": [
+        "E   TypeError: public original eligibility failure",
+        "E   OSError: [Errno 5] public close uncertainty after actual close"
+      ]
+    },
+    {
+      "id": "tests/unit/deploy/test_sbox_release.py::test_data_export_cleanup_preserves_primary_and_attempts_all_real_fds[request]",
+      "kind": "failed",
+      "fingerprint": "1b2024763c88c115094312a2906841f7aab35bb179899d21e714ae4cfd3aa8fb",
+      "lines": [
+        "E   TypeError: public original export failure",
+        "E   OSError: [Errno 5] public close uncertainty after actual close"
+      ]
+    },
+    {
+      "id": "tests/unit/deploy/test_sbox_release.py::test_data_export_cleanup_preserves_primary_and_attempts_all_real_fds[publication]",
+      "kind": "failed",
+      "fingerprint": "1b2024763c88c115094312a2906841f7aab35bb179899d21e714ae4cfd3aa8fb",
+      "lines": [
+        "E   TypeError: public original export failure",
+        "E   OSError: [Errno 5] public close uncertainty after actual close"
+      ]
+    }
+  ],
+  "log_archive_sha256": "32d7ebb13e1879352624ba64e3b500cd781bb9c2df097d809035e36f39b74ad1",
+  "frozen_removed": true,
+  "source_patch_sha256": "fa27886004da4d748d2cea50a24ddd8f949b4f1a5e4fd1db230aaec470be9dbf",
+  "never_merge": true,
+  "native_jobs": 0
+}

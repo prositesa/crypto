@@ -1,0 +1,27 @@
+{
+  "kind": "retain",
+  "status": "GENUINE_MUTANT_KILLED",
+  "mutant_head": "f9b022dfc1cab53f0685f5db8431f0c24a9ba256",
+  "docs_head": "35e11a1dec8bd9e180727b5bda2a504be591fbec",
+  "failed": 1,
+  "passed": 1,
+  "failures": [
+    {
+      "id": "tests/unit/deploy/test_sbox_release.py::test_data_partial_web_fork_remains_reachable_from_activation_after_uncertain_cleanup",
+      "kind": "failed",
+      "fingerprint": "1dfadfbd97446c028a991c8d284be796703ebcb029646f1147ff0d09f1676d03",
+      "lines": [
+        "E   assert None is not None",
+        "E    +  where None = <deploy.router.sbox_release.Activation object at 0x?>.web"
+      ]
+    }
+  ],
+  "log_archive_sha256": "e0fc0bb722062ec626a0a19317167e2c2fb8aaead573c11d308cca311be1080e",
+  "frozen_removed": true,
+  "source_patch_sha256": "7d1bfe6924bf258411d5efa294aa5e12c302db3f1147f5d111d85fc392f7c64f",
+  "never_merge": true,
+  "native_jobs": 0,
+  "source_archive_sha256": "cc50e2eaadd64ae21d4b1dfb0f7250277856181cec16636816f9a98872e7cc2f",
+  "source_archive_members": 13,
+  "source_worktree_removed": true
+}

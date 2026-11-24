@@ -1,0 +1,23 @@
+{
+  "kind": "tls",
+  "status": "GENUINE_MUTANT_KILLED",
+  "mutant_head": "5cc013d099e5b6029ab3ef2fff03485e2a184dd8",
+  "docs_head": "ec4522fdac9fda7343088cbf07dfa2acaac94d54",
+  "failed": 1,
+  "passed": 1,
+  "failures": [
+    {
+      "id": "tests/unit/deploy/test_sbox_tls_control.py::test_data_tls_peer_authentication_cannot_spend_the_descriptor_send_budget[True]",
+      "kind": "failed",
+      "fingerprint": "589398c9f9e9089ed3b86579723d90b562f9b370735e78714ce6595204383db5",
+      "lines": [
+        "E   AssertionError: assert not bytearray(b'\\x00')"
+      ]
+    }
+  ],
+  "log_archive_sha256": "90940bee40d94ec8d31f62c4ff940c5620053c708c14274f08e4dc96633e91f9",
+  "frozen_removed": true,
+  "source_patch_sha256": "846504ca672f4c2b479e78a751ea53d79e074fc46241b56a08ffc558cf26ab23",
+  "never_merge": true,
+  "native_jobs": 0
+}

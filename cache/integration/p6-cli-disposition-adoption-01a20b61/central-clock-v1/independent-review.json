@@ -1,0 +1,67 @@
+{
+  "format": "p6.integrated-independent-review.v1",
+  "recorded_at_utc": "2026-11-24T12:56:19.009163+00:00",
+  "reviewer": "/root/p6_integrated_review",
+  "same_integrated_review": true,
+  "status": "SOURCE_CLOCK2_CLOSED_0",
+  "findings": [],
+  "scope": {
+    "head": "b9f4383aabb7d1e8dd11b2e149edb893a3632bf4",
+    "base": "f2402b80f09f614f7b59023e8e8e858cf2ea6e44",
+    "branch": "claude/p6-version",
+    "source_pins": [
+      {
+        "path": "scripts/linux_cli_incident_retire.py",
+        "before_sha256": "9d66cd9080058bdaad971532f7891b4c36a3938662c49f04125f1b3045bd89c1",
+        "after_sha256": "72f14ef8d78515c004adccf66977c97ca4754ee09f553a6261d841564e9def5b",
+        "after_blob": "29ff5c1688a3d0a30a12b387e8a6402ac77e5c34"
+      },
+      {
+        "path": "scripts/linux_gate.py",
+        "before_sha256": "854626655ce5b20df837f6f60978be718eb6f5bace1d22dfb8b11cffb626844c",
+        "after_sha256": "782cf76be863e3fa76eb08ad04811605edd650f3910e7dd0ec73b64ac4380ce4",
+        "after_blob": "88e195e2a0c11b9337cc2470f468da80b4f11ce2"
+      }
+    ],
+    "guard_sha256": "8123d727551d330aa6494d50873f599342502383b31162cf1177808b4b7a50e2",
+    "patch_sha256": "deba8742c3724e44d82593423342a9407e8f6293245fbe08df42c3c9d41a0d10",
+    "changed_paths": [
+      "docs/HANDOFF.md",
+      "docs/spec/mistakes-ledger.md",
+      "scripts/linux_cli_incident_retire.py",
+      "scripts/linux_gate.py"
+    ]
+  },
+  "evidence": [
+    "Read complete actual2 source diff and actual central Clock/SystemClock definitions. Added source_clock is the original Stopwatch dependency construction factored unchanged: prepend selected src path, lazy import original SystemClock, construct one instance. No alternative clock, native timer or trust provider added.",
+    "Stopwatch original startup UTC read and all monotonic/duration methods preserved; only constructor delegates to source_clock and docstring changes. Every other existing gate definition/constant AST is held.",
+    "Privileged controller main constructs one same central Clock before its original action remote call and reads its UTC before/finally-after. Input validation, target preflight, archived census/program/head/ACK binding, transport size/timeout, command interpreter and result/error handling are unchanged. Only development metadata clock reads changed.",
+    "TYPE_CHECKING Clock annotations do not import the product at tool module import. Lazy composition retains original Pydantic dependency; documented existing repository .venv interpreter is needed for this one metadata CLI. Reviewer did not execute/import product on Windows.",
+    "Complete native5053/21192B and historical80573+8bcc/closed test2 nonce/dev/inode purpose are unchanged. Source_clock central module byte-held. Existing47 tests unchanged; this is not a native replay or Root ACK."
+  ],
+  "static_proof": {
+    "native_program_sha256": "5053bb040b0557e1dd5036fa86471a6a1b1f3ef6938c069f9a3be2fb1164150d",
+    "native_program_bytes": 21192,
+    "unchanged_gate_definition_count": 517,
+    "original_Stopwatch_other_methods_held": [
+      "now_ns",
+      "seconds_since"
+    ],
+    "central_clock_path": "src/trader_domain/clock.py",
+    "central_clock_sha256": "4991e63c6277ee19d5a5f71933912b364fe5d3057e9bfcdad61e5fda6ea5d7a0"
+  },
+  "prior_privileged_review_reused": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-cli-disposition-adoption-01a20b61\\python-entry-v1\\independent-review.json",
+    "sha256": "26d8242c0ac4a840511c74f6f43c5e8eccea6c2f60c9e2b81eb815cad531c2aa"
+  },
+  "acceptance_limits": {
+    "reviewer_runtime_product_tests_Docker_native_SSH": "NOT_PERFORMED",
+    "actual_census_ACK_retire": "NOT_PERFORMED",
+    "test2": "HELD",
+    "finite_pregate_consumer_policy": "Actual9d66 to72f policy update and actual controls remain pending same-review extension; no generic waiver",
+    "P7_prior_R1B_2702PASS_3FAIL_1expectedskip": "Historical failure retained; not current whole GREEN",
+    "official_required_B_A": "P7 sole execution owner after exact tooling correction",
+    "native_default_phase_release_deploy": "OPEN",
+    "Source43_followup": "SEPARATE_PENDING_CHANGED_INPUT_REVIEW"
+  }
+}

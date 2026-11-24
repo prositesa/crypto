@@ -1,0 +1,25 @@
+{
+  "kind": "foreign",
+  "status": "GENUINE_MUTANT_KILLED",
+  "mutant_head": "8914aba1ae2e2b678fbdd9065e4df59f53cbefc8",
+  "docs_head": "c87c72e6fd6604a883f3716b34b1575a3e1bb713",
+  "failed": 1,
+  "passed": 1,
+  "failures": [
+    {
+      "id": "tests/unit/deploy/test_sbox_release.py::test_actual_stop_preserves_a_live_same_uid_replacement_socket",
+      "kind": "failed",
+      "fingerprint": "ab6ea76e43bfce97f34870cb941dfa633b0335050a46fc1820b2b2e57f4113c9",
+      "lines": [
+        "E   AssertionError: assert False",
+        "E    +  where False = exists()",
+        "E    +    where exists = PosixPath('<tmp>').exists"
+      ]
+    }
+  ],
+  "log_archive_sha256": "90eadfb48279ef1d5fe30acf4ec863fad5eeb2f70eae4c91e4d971786e7946d8",
+  "frozen_removed": true,
+  "source_patch_sha256": "a22160b0c3983edfa30634767e87ce0313fb1a395f508f70b45c953a8c4ca869",
+  "never_merge": true,
+  "native_jobs": 0
+}

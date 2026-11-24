@@ -1,0 +1,34 @@
+{
+  "kind": "web",
+  "status": "GENUINE_MUTANT_KILLED",
+  "mutant_head": "c310506d48af3c7a0e4d8e6d3e4a43dbfacc24b5",
+  "docs_head": "f834880eab05f7620d8b4648608d567871d772c2",
+  "failed": 2,
+  "passed": 1,
+  "failures": [
+    {
+      "id": "tests/unit/deploy/test_sbox_release.py::test_data_web_birth_rechecks_stop_and_deadline_after_its_real_bind[expired]",
+      "kind": "failed",
+      "fingerprint": "41bda3c4f02cfc43d4053a966dbd2719628f583e3122d58a14c2e3616e4e9933",
+      "lines": [
+        "E   RuntimeError: public forbidden web fork effect"
+      ]
+    },
+    {
+      "id": "tests/unit/deploy/test_sbox_release.py::test_data_web_birth_rechecks_stop_and_deadline_after_its_real_bind[cancelled]",
+      "kind": "failed",
+      "fingerprint": "41bda3c4f02cfc43d4053a966dbd2719628f583e3122d58a14c2e3616e4e9933",
+      "lines": [
+        "E   RuntimeError: public forbidden web fork effect"
+      ]
+    }
+  ],
+  "log_archive_sha256": "1d1116a8d57dfe923aaf26e65bad3c90179b5e368b137cf98490fa138bf6ffa6",
+  "frozen_removed": true,
+  "source_patch_sha256": "23b28e66b5a8c926b7f4e5d417f31c1eef8c4b4d0a4b60bec14d2bf93568dd7e",
+  "never_merge": true,
+  "native_jobs": 0,
+  "source_archive_sha256": "a36b9f4ea1fd8e9c7e8754a0a5bb385c7ca3fa91cdd9a552e63c65a64c012589",
+  "source_archive_members": 13,
+  "source_worktree_removed": true
+}

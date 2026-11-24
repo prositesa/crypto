@@ -12,15 +12,12 @@ import subprocess
 import sys
 import tempfile
 from concurrent.futures import ThreadPoolExecutor
-from typing import TYPE_CHECKING
+from pathlib import Path
 
 import pytest
 
 from tests.support import owned_subprocess as owned
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
-
-if TYPE_CHECKING:
-    from pathlib import Path
 
 WAIT_S = FUNCTIONAL_JOURNAL_WAIT_MS / 1000
 TIMEOUT_SUBJECT_S = 1.0
@@ -41,6 +38,62 @@ signal.pause()
 """
 
 
+def test_two_real_terms_during_notification_critical_section_exit_cleanly() -> None:
+    code = (
+        """import json,os,signal,sys,threading
+critical=threading.Event();count=0;depth=0;maximum=0
+"""
+        + owned.SIGNAL_NOTIFICATION
+        + """
+def controlled(signum,frame):
+    global count,depth,maximum
+    count+=1;depth+=1;maximum=max(maximum,depth)
+    os.write(int(sys.argv[1]),b't')
+    if count==1:os.read(int(sys.argv[2]),1)
+    notify(signum,frame)
+    depth-=1
+signal.signal(signal.SIGTERM,controlled)
+with critical._cond:
+    os.write(int(sys.argv[1]),b'r')
+    while count<2:signal.pause()
+print(json.dumps({'count':count,'depth':maximum,'stopped':stopped}),flush=True)
+"""
+    )
+    ready_read, ready_write = os.pipe()
+    release_read, release_write = os.pipe()
+    with tempfile.TemporaryFile(mode="w+b") as output, tempfile.TemporaryFile(mode="w+b") as errors:
+        process = subprocess.Popen(
+            [sys.executable, "-I", "-c", code, str(ready_write), str(release_read)],
+            stdin=subprocess.DEVNULL,
+            stdout=output,
+            stderr=errors,
+            pass_fds=(ready_write, release_read),
+            start_new_session=True,
+        )
+        descriptor = os.pidfd_open(process.pid)
+        os.close(ready_write)
+        os.close(release_read)
+        try:
+            for index, expected in enumerate((b"r", b"t", b"t")):
+                assert select.select([ready_read], [], [], WAIT_S)[0]
+                assert os.read(ready_read, 1) == expected
+                if index < 2:
+                    signal.pidfd_send_signal(descriptor, signal.SIGTERM)
+            os.write(release_write, b"x")
+            assert select.select([descriptor], [], [], WAIT_S)[0]
+            assert process.wait(timeout=WAIT_S) == 0
+            output.seek(0)
+            assert json.loads(output.read()) == {"count": 2, "depth": 2, "stopped": True}
+        finally:
+            with contextlib.suppress(ProcessLookupError):
+                signal.pidfd_send_signal(descriptor, signal.SIGKILL)
+            assert select.select([descriptor], [], [], WAIT_S)[0]
+            process.wait(timeout=WAIT_S)
+            os.close(descriptor)
+            os.close(ready_read)
+            os.close(release_write)
+
+
 def exited(pid: int) -> bool:
     try:
         descriptor = os.pidfd_open(pid)
@@ -58,7 +111,7 @@ def test_ordinary_exit_captures_utf8_cwd_environment_private_regular_files_and_o
     tmp_path: Path,
 ) -> None:
     program = """import json,os,stat,sys
-row={'pid':os.getpid(),'sid':os.getsid(0),'pgid':os.getpgid(0),'cwd':os.getcwd(),
+row={'pid':os.getpid(),'sid':os.getsid(0),'pgid':os.getpgid(0),'cwd':os.getcwd(),'arg':sys.argv[1],
 'env':os.environ['OWNED_SUBPROCESS_VALUE'],
 'modes':[stat.S_IMODE(os.fstat(fd).st_mode) for fd in (1,2)],
 'regular':[stat.S_ISREG(os.fstat(fd).st_mode) for fd in (1,2)]}
@@ -66,16 +119,19 @@ print(json.dumps(row,ensure_ascii=False),flush=True)
 print('خطأ محفوظ',file=sys.stderr,flush=True)
 raise SystemExit(7)
 """
-    command = [sys.executable, "-I", "-X", "utf8", "-c", program]
+    command = [sys.executable, "-I", "-X", "utf8", "-c", program, "وسيط"]
+    directory = tmp_path / "مسار"
+    Path(os.fsdecode(str(directory).encode("utf-8"))).mkdir()
     result = owned.run_owned(
-        command, cwd=tmp_path, env={**os.environ, "OWNED_SUBPROCESS_VALUE": "قيمة"}
+        command, cwd=directory, env={**os.environ, "OWNED_SUBPROCESS_VALUE": "قيمة"}
     )
     assert result.args == command
     assert result.returncode == 7
     assert result.stderr == "خطأ محفوظ\n"
     row = json.loads(result.stdout)
     assert row["pid"] == row["sid"] == row["pgid"]
-    assert row["cwd"] == str(tmp_path)
+    assert row["cwd"] == str(directory)
+    assert row["arg"] == "وسيط"
     assert row["env"] == "قيمة"
     assert row["modes"] == [0o600, 0o600]
     assert row["regular"] == [True, True]

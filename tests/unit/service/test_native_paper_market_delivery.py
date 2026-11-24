@@ -261,6 +261,8 @@ class _PaperReadProfile:
             )
 
     def returned(self, code: CodeType, _offset: int, _value: object) -> None:
+        if code not in self.codes:
+            return
         stack = self.active.get(self.key(code))
         if not stack:
             return
@@ -356,17 +358,15 @@ def _paper_read_profile(
         sys.monitoring.register_callback(tool, sys.monitoring.events.PY_START, profile.entered)
         sys.monitoring.register_callback(tool, sys.monitoring.events.PY_RETURN, profile.returned)
         sys.monitoring.register_callback(tool, sys.monitoring.events.PY_UNWIND, profile.returned)
-        mask = (
-            sys.monitoring.events.PY_START
-            | sys.monitoring.events.PY_RETURN
-            | sys.monitoring.events.PY_UNWIND
-        )
+        mask = sys.monitoring.events.PY_START | sys.monitoring.events.PY_RETURN
+        sys.monitoring.set_events(tool, sys.monitoring.events.PY_UNWIND)
         for code in profile.codes:
             sys.monitoring.set_local_events(tool, code, mask)
         for name in operations:
             patch.setattr(paper_protection_source, name, wrapped(name))
         yield
     finally:
+        sys.monitoring.set_events(tool, 0)
         for code in profile.codes:
             sys.monitoring.set_local_events(tool, code, 0)
         for event in (

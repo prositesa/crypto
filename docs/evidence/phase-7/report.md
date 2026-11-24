@@ -7,6 +7,26 @@ No Phase 7 phase_gate pass, runtime readiness or router release is claimed.
 
 ## Current checkpoint, 2026-11-24
 
+Current independent runtime evidence on exact
+`4c2399027f0b965601146b8a547e6bbeddbb40fd` now includes the two bounded
+original Linux diagnostics below. The older98632/E45 qualified receipts keep
+their original scope; changed imported model/runtime/peer inputs prevent a
+blanket current reuse claim even where direct test/provider blobs are unchanged.
+
+| Original diagnostic scope | Actual result | Evidence and limit |
+|---|---|---|
+| `test_fixture_conformance.py` and `test_prep_claude.py` | 493 passed; zero other outcomes; pytest1.10s | Archive `e12c3b377c0357d3c658c84c77740e407fb3391c2aa8238ffb81b1b27ce3894f`, parent `d94c5f59`. Current corpus/provenance/parser and fabricated prep data only; no vendor/account call or full runner/Root claim. |
+| Original positive Core→runner loopback node, once-consumption/unsolicited drop | 1 passed; zero other outcomes; pytest8.00s | Archive `b43cc2ba14b0632dad827216572cf7d3b73cbfc14216e9d3536085c41593d464`, parent `b46a8d44`. Changed Core/model/admin imports justified this node; it does not cover all S01–S26 or OS boundaries. |
+
+Both use Linux x86_64/Python3.14.8, clean detached exact source, original
+receipted diagnostic APIs, byte-verified archives and official owned cleanup.
+They do not overlap Root's current17-path qualifying B scope, and neither is a
+qualifying pytest leg or a recorded phase exit. No source repair was needed.
+Canonical combined evidence: continuation-20261124/current-provider-conformance/
+MANIFEST.json `3d9b7bef`, CURRENT_PROVIDER_EVIDENCE.json `8152b0e8` and RESULT.md.
+Whole current runner/OS/account/native/phase acceptance stays OPEN.
+
+
 The active continuation plan now reflects actual native55 retirement/cleanup and
 the current prepared Root-channel step; its older incident-held wording is archived.
 The [exact Phase7 exit-name draft](exit-checks-proposed.md) and a bounded two-file

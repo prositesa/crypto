@@ -514,10 +514,7 @@ class WebOwner:
             listener.setblocking(False)  # noqa: FBT003 -- Native socket method takes a positional flag.
             owner = cls(k, deadline_ns, k._HelperGroup(), listener, _Probe(context, digest))
             retain(owner)  # The original Activation holds this resource before a partial fork.
-            if cancelled():
-                raise WebHeld("SBOX_WEB_CANCELLED")  # noqa: TRY301 -- Retire the retained listener/probe before this actual birth refusal propagates.
-            if k.NativeClock.mono_ns() >= deadline_ns:
-                raise WebHeld("SBOX_WEB_START_DEADLINE")  # noqa: TRY301 -- The same absolute budget still owns cleanup of the retained resources.
+            # Mutation: omit fresh budget/stop observation at the real birth.
             owner.child = k._fork_exec(
                 (str(interpreter), "-I", "-B", str(MODULE), "--child"),
                 Path("/"),

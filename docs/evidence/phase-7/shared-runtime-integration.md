@@ -219,3 +219,12 @@ not physical acceptance. Actual canonical approved gzip was materialized once on
 Linux4177 (archive2a80a8ee, RESULT3d00b001), no vendor execution or installation.
 Original43-path activation/TLS packet2cf18615 is delivered to P6 for contextual
 adoption; all actual source/default/Root/SF1/TLS/acceptance obligations remain.
+
+Terminal update: BF5A-R1 B2702PASS/3FAIL/1existing router-only skip718.3s,
+archive845d7f99, and A45PASS/2FAIL0.29s/archive77d8f516 are both RED, clean
+unchanged/owned freezes removed. B additionally found direct datetime.now in
+host metadata outside the central Clock. P6 adopted only the official outer
+interpreter line in f2402b80f0; proper shared read-clock composition, actual
+consumer policy review and exact qualification remain before SSH. IMAGEadf B
+ended2846PASS/6FAIL797.56s/archivebb421c04; A2 remains GREEN. Preserve all six
+architecture findings, including the different import-contract fingerprint.

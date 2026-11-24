@@ -9,8 +9,10 @@ No Phase 7 phase_gate pass, runtime readiness or router release is claimed.
 
 The active continuation plan now reflects actual native55 retirement/cleanup and
 the current prepared Root-channel step; its older incident-held wording is archived.
-Formal Phase7 exit names are independently being prepared from existing requirements
-under EXIT-NAMES-P7-P8-20261113. No name decision, result or phase acceptance is
+The [exact Phase7 exit-name draft](exit-checks-proposed.md) and a bounded two-file
+implementation proposal are prepared from existing requirements under
+EXIT-NAMES-P7-P8-20261113; protected source adoption and the existing closure
+presentation are pending. No name decision, result or phase acceptance is
 inferred from source preparation. Current shared candidate84e3 still needs its
 actual integrated review and official qualifying pre-gate/B/requiredA.
 

@@ -1,0 +1,55 @@
+{
+  "scope": "STATIC_SOURCE_ARGUMENT_PROOF_NOT_RUNTIME",
+  "test_sha256": "76af610bc06ca5810a8dc1d1e307f83ef8bd163a4fcee8fac17ff27cf0b44fdf",
+  "base": "66c41697261b75bc448963fbf715cef07573b12e",
+  "product_scripts_unchanged": true,
+  "all_original_permanent_top_level_definitions_held": [
+    "_error",
+    "_scope_facts",
+    "_engine_facts",
+    "_saved_engine_basis",
+    "_failure_budget_facts",
+    "_uncapped_budget_interval",
+    "_begin_cost",
+    "_finish_cost",
+    "_cost_snapshot",
+    "_retained_budget_report",
+    "_wrong_money_request",
+    "_assert_durable_reducing_bindings",
+    "_assert_normal_cover",
+    "test_delayed_fill_reaches_durable_cover_or_flat"
+  ],
+  "first_place_watchdog_ast_unchanged": true,
+  "new_timers_tasks_queries_product_clocks": false,
+  "initial_selection": "earliest actual same runtime+SETTING_LEVERAGE key; one TX1+one TX2; immutable Work fields only",
+  "initial_horizon": "actual captured per-phase SYSTEM deadline, firstfill None if unreached",
+  "maximum_jobs_total_initial_and_protection": 4,
+  "fixed_inclusive_categories": 10,
+  "new_exact_hooks": [
+    "PaperRepository._consume",
+    "PaperRiskRepository.capture_source",
+    "PaperRiskRepository.publish_pending",
+    "paper.prepare_native_paper_system"
+  ],
+  "json_cpu": "UNMEASURED",
+  "pure_queue": "UNKNOWN",
+  "diagnostic_overhead": "NOT_ISOLATED",
+  "contract_sha256": {
+    "src/trader/sys/service/paper_runtime.py": "3e932eb4dd9bea89ad1abbb4a9b0a3d785b6e3facc66c6e3fdc1f18c4d33258b",
+    "src/trader/store/repos/paper.py": "d01f62b1d9b7ccb4263ed80653010d402389925ee85c91f1bf842a428b3c206b",
+    "src/trader/store/repos/paper_risk.py": "69c9d67ff3ad159cdf801ba90dce132421d5931c873c5ea335a1905115737348",
+    "src/trader/risk/native_paper.py": "9b55b102b31c83884e3e161c525e9218863d13eb6e6b3f22d4d4eb650f1458b6"
+  },
+  "runtime": "UNRUN_ROOT_OWNS",
+  "source_before_pin_correction": "44ef619f4760d1409efec44776cbbe9e7287f71d",
+  "selector_wire_literals": {
+    "TX1": "TX1",
+    "TX2": "TX2"
+  },
+  "first_official_red": {
+    "scope": "STATIC_RED_ONLY_TWO_UNPINNED_ENUM_SELECTOR_CONSTANTS",
+    "archive": "a6982f6287ff4b540036db45eaced60d2ee4a1317745e610822d0763dbf0f42e",
+    "frozen_removed": true,
+    "runtime_launched": false
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "scope": "STATIC_SOURCE_SUPPORT_ONLY_NOT_RUNTIME_BYTE_PROOF",
+  "pinned_pydantic": "2.13.5",
+  "installed_source_version": "2.13.5",
+  "metadata_declaration": "liquidation_status: Annotated[LiquidationStatus | None, Field(exclude=True)] = field(default=None, kw_only=True)",
+  "annotated_dataclass_collection": "_internal/_fields.py593/598: FieldInfo.from_annotated_attribute(... AnnotationSource.DATACLASS)",
+  "serialization_exclusion": "_internal/_generate_schema.py1270: serialization_exclude=field_info.exclude",
+  "durable_consumer": "src/trader/sys/service/paper_protection_source.py1145 TypeAdapter(type(result)).dump_json(result)",
+  "actual_asdict_astuple_consumers": "No VenueResult/ReadObservation uses among rg matches in src/tests; actual unrelated report/log/safebox/vault uses retained",
+  "runtime_old_new_bytes": "PENDING_LINUX_SELECTED_CONTROL_ACK",
+  "source_sha256": {
+    "version.py": "b8a3b18742e3899919d0a7cb9a5a4f611018fbf369217f228f138b0cd856f26f",
+    "_internal/_fields.py": "85779bfb3a1d1b04c3bc6f4e2b5ba6d7c3fae1bedca876f418e9e03f88eb81c6",
+    "_internal/_generate_schema.py": "3e3a2051ac085e67fc2ee2cd7bdb1e26987b58b5b8309efe181b17c02b100bd4"
+  }
+}

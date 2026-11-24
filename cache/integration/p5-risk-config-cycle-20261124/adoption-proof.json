@@ -1,0 +1,310 @@
+{
+  "scope": "CURRENT_CONTEXT_SOURCE_ADOPTION_NOT_RUNTIME_ACCEPTANCE",
+  "base": "66c41697261b75bc448963fbf715cef07573b12e",
+  "claim_head": "4a5df600e83355891a4d22199d230a5919ac6ea8",
+  "changed_paths": [
+    "src/trader/config/native_runtime.py",
+    "src/trader/admin/native_configuration.py",
+    "src/trader/admin/ctl/market_source.py",
+    "src/trader/sys/service/execution_bootstrap.py",
+    "src/trader/sys/service/runtime_config.py",
+    "tests/unit/service/test_runtime_config.py",
+    "src/trader/risk/paper_config.py",
+    "src/trader/risk/paper_prepared.py",
+    "src/trader/sys/service/paper_runtime.py",
+    "tests/unit/config/test_native_history_architecture.py"
+  ],
+  "present_files": [
+    "src/trader/admin/native_configuration.py",
+    "src/trader/admin/ctl/market_source.py",
+    "src/trader/sys/service/execution_bootstrap.py",
+    "src/trader/sys/service/runtime_config.py",
+    "tests/unit/service/test_runtime_config.py",
+    "src/trader/risk/paper_config.py",
+    "src/trader/risk/paper_prepared.py",
+    "src/trader/sys/service/paper_runtime.py",
+    "tests/unit/config/test_native_history_architecture.py"
+  ],
+  "reused_static_evidence": {
+    "PATCH_PROOF.json": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\risk-config-cycle-repair\\candidate-d72\\PATCH_PROOF.json",
+      "sha256": "da8265e15f35494b49e5d84b084862df74f14223cd3493010b5e940600f4513d",
+      "read_json_type": "dict",
+      "status": "HISTORICAL_STATIC_ONLY_RUNTIME_UNRUN"
+    },
+    "STATIC_FINAL_v2.json": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\risk-config-cycle-repair\\candidate-d72\\STATIC_FINAL_v2.json",
+      "sha256": "028b8d383199b1ec1fb142b57b9d9a4982c9ea9cd8b2aaca6a661fbc41623484",
+      "read_json_type": "dict",
+      "status": "HISTORICAL_STATIC_ONLY_RUNTIME_UNRUN"
+    },
+    "STATIC_GRAPH_FINAL.json": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\risk-config-cycle-repair\\candidate-d72\\STATIC_GRAPH_FINAL.json",
+      "sha256": "8e3d1d2096c91d2c9c974bccfb1fbb197a831fb9736c3012adb6618ad3e87a0c",
+      "read_json_type": "dict",
+      "status": "HISTORICAL_STATIC_ONLY_RUNTIME_UNRUN"
+    },
+    "HEAD_MATRIX.json": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\risk-config-cycle-repair\\candidate-d72\\HEAD_MATRIX.json",
+      "sha256": "ad136d94fcca522dde092d95e0f5279d9cfdaa781bf11f8e58a13a422642765a",
+      "read_json_type": "list",
+      "status": "HISTORICAL_STATIC_ONLY_RUNTIME_UNRUN"
+    },
+    "IMPORTER_SERIALIZATION_AUDIT_FINAL.json": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\risk-config-cycle-repair\\candidate-d72\\IMPORTER_SERIALIZATION_AUDIT_FINAL.json",
+      "sha256": "d738af3f1c66e0f1975b279f0cb154a5b14935a7f44b94cd7ead010873f1287b",
+      "read_json_type": "dict",
+      "status": "HISTORICAL_STATIC_ONLY_RUNTIME_UNRUN"
+    },
+    "contracts": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\risk-config-cycle-repair\\contracts\\risk-config-contract-ownership-audit.json",
+      "sha256": "a7b5cfaa6a6b8f56af756b9f1b13475519e1eda5e124f8026f93bb61b5d2e1a3",
+      "read_json_type": "dict",
+      "status": "HISTORICAL_STATIC_ONLY_RUNTIME_UNRUN"
+    }
+  },
+  "before_sha256": {
+    "src/trader/config/native_runtime.py": "a2f4f59cbe689b71bbfc604b26bd7213581b4f8584927540ccd5b03c17bca276",
+    "src/trader/admin/ctl/market_source.py": "27ec362be27eb4719dfdb4f07c85d14b438e98de82d4e137ddf84265fdbf29d3",
+    "src/trader/sys/service/execution_bootstrap.py": "35954dd1b837865352e339848e0a84c925d52be2b87abcc23886e185f1d19577",
+    "src/trader/sys/service/runtime_config.py": "0c70701e82d209504214c845123211f46affe6ccc2c291d651e3a7863ea0d6e3",
+    "tests/unit/service/test_runtime_config.py": "601fd3247b979c18a8ac8df264b95e59832c7a0dc326f506aff4e0f35eb79939",
+    "src/trader/risk/paper_config.py": "00211968ae10cf23b9b238164f4cd0a35c05ee6f663947a7b42f972be85a181b",
+    "src/trader/risk/paper_prepared.py": "831d98f74ea7c5ab7db8474d29126515edcb3c9d2488a225ccc921b18418dacc",
+    "src/trader/sys/service/paper_runtime.py": "3e932eb4dd9bea89ad1abbb4a9b0a3d785b6e3facc66c6e3fdc1f18c4d33258b",
+    "tests/unit/config/test_native_history_architecture.py": "8084a00c1ec695833eff99d4884d860c77c20ff6f058bebad24bcdeeaf675585"
+  },
+  "after_sha256": {
+    "src/trader/admin/native_configuration.py": "a2f4f59cbe689b71bbfc604b26bd7213581b4f8584927540ccd5b03c17bca276",
+    "src/trader/admin/ctl/market_source.py": "29dd08d8529293a5317da882c2cba365e2ed852fdd6e734fa2e56f62fa4b7c72",
+    "src/trader/sys/service/execution_bootstrap.py": "e61e94c6a1b378ecc5d2f3ad4f3735c7d17b3587c239e2a3bc7002f320f0d0c9",
+    "src/trader/sys/service/runtime_config.py": "8716ae57010d004de263a15ffbfb9f0e1d2bcec8437b14e37ca463eca2f623c1",
+    "tests/unit/service/test_runtime_config.py": "7dde976f27d4eb5a8e7b348e5b83efe1eaecc1ff4354cda848ab9c38a3a7dcfd",
+    "src/trader/risk/paper_config.py": "f7241e9893c49bb48d9b8eb47f006f07514f05bddbb8e398e1d57f866356b197",
+    "src/trader/risk/paper_prepared.py": "3e6b5bf5cbe41d5f2122506daa79b9dcab845342d9f9747b0757d4cff8794c55",
+    "src/trader/sys/service/paper_runtime.py": "c06465be90094ee6c22136c485fc59d72befcd8b6cd5be1368c720e8d50104cd",
+    "tests/unit/config/test_native_history_architecture.py": "84e04217e247db1a46855a40415dd2a3bf782d0ca1c2905e3bde40d32b184542"
+  },
+  "rename": {
+    "from": "src/trader/config/native_runtime.py",
+    "to": "src/trader/admin/native_configuration.py",
+    "byte_exact_current_body": true,
+    "sha256": "a2f4f59cbe689b71bbfc604b26bd7213581b4f8584927540ccd5b03c17bca276"
+  },
+  "opaque_key_contract_limit": "Callable[..., object] is intentionally a dynamically typed foreign-key argument boundary, not proof of arbitrary argument ABI. Actual same selected registered object flows reads[0] -> _RuntimeMetadata -> unchanged Settings.get calls; no new Any/cast/ConfigAPI/default/key copy.",
+  "runtime": false,
+  "unchanged_definitions": {
+    "src/trader/admin/ctl/market_source.py": {
+      "held_original_definitions": [
+        "_Producer",
+        "_scope_valid",
+        "_NativeQualityPass",
+        "BinanceMarketSource",
+        "build_binance_market_source",
+        "_native_graph",
+        "_clock_values",
+        "_live_configuration",
+        "_native_paper_configuration",
+        "_legacy_configuration",
+        "_configuration",
+        "_make_configuration_reader",
+        "_required_keys",
+        "_owned_map",
+        "_observe_series",
+        "_require_series_age",
+        "_mapped_keys",
+        "_same_candle_publication",
+        "_candle_observation_utc",
+        "_candle_publication_predecessor",
+        "_map_published_candle_observations",
+        "_series_observation_times",
+        "_read_series_completeness",
+        "_statistics_series",
+        "_collect_native_stage_a",
+        "collect_native_stage_a",
+        "_nq_int",
+        "_nq_link",
+        "_nq_samples",
+        "_nq_watched",
+        "_nq_book",
+        "_nq_proofs",
+        "_nq_symbol",
+        "_nq_symbols",
+        "_nq_connections",
+        "_nq_window",
+        "_nq_rtts",
+        "_ContractSourceContext",
+        "_context_current",
+        "_contract_source_context",
+        "_contract_price_update"
+      ],
+      "explicit_changes": []
+    },
+    "src/trader/sys/service/execution_bootstrap.py": {
+      "held_original_definitions": [
+        "_startup_wait",
+        "_observe_close",
+        "restore_durable_binance_clock_bundle",
+        "_VaultState",
+        "NativePreflight",
+        "_observe_paper_start",
+        "_paper_keys",
+        "ProductionExecutionBootstrap"
+      ],
+      "explicit_changes": []
+    },
+    "src/trader/sys/service/runtime_config.py": {
+      "held_original_definitions": [
+        "NativeRuntimeConfiguration"
+      ],
+      "explicit_changes": []
+    },
+    "tests/unit/service/test_runtime_config.py": {
+      "held_original_definitions": [
+        "test_missing_original_rows_does_not_manufacture_human_settings",
+        "test_verified_original_settings_remain_history_without_native_current_observer",
+        "test_configuration_rejects_foreign_financial_store_before_history_use",
+        "test_configuration_history_cannot_block_the_event_loop"
+      ],
+      "explicit_changes": []
+    },
+    "src/trader/risk/paper_config.py": {
+      "held_original_definitions": [
+        "_native_record_current",
+        "_native_validate",
+        "PaperConfigurationUnavailable",
+        "PaperConfigInitialStatus",
+        "PaperConfigInitialResult",
+        "_NativePaperConfigLoad",
+        "_NativeBinding",
+        "_ConfigUnavailable",
+        "_PreparedAssociation",
+        "_ConfigActive",
+        "_ConfigClosed",
+        "_unregistered_config",
+        "_Shells",
+        "_Prepared",
+        "_record",
+        "_integer",
+        "_copy_read",
+        "_same_selection",
+        "_executable_context",
+        "_same_context_risk_value",
+        "_checked_load",
+        "_binding_current",
+        "_copy_payload",
+        "_make_payload_copier",
+        "_make_activation_copier",
+        "_copy_view",
+        "_state",
+        "_coordinate",
+        "_current_clock_signs",
+        "_slots",
+        "_replace_books",
+        "_install_state",
+        "_active",
+        "PaperConfigurationOwner",
+        "_prepare_config_activation",
+        "_native_configuration_source",
+        "_NativeConfigurationRecord",
+        "_NativeConfigurationObservation",
+        "NativePaperConfigurationOwner",
+        "_NATIVE_PAPER_ACCOUNT_KEYS",
+        "_ConfigurationWorkCapture",
+        "NativePaperConfigurationWork",
+        "NativePaperConfigurationCommit",
+        "NativePaperConfigurationResult",
+        "_issue_native_configuration_commit",
+        "_issue_native_configuration_result"
+      ],
+      "explicit_changes": [
+        "_NativeConfigurationSource"
+      ]
+    },
+    "src/trader/risk/paper_prepared.py": {
+      "held_original_definitions": [
+        "_module",
+        "_runtime_storage",
+        "_Capture",
+        "_same_root",
+        "_retained_context",
+        "NativePaperPreparedEntry",
+        "_configuration_association",
+        "_prepared_retained_receipt",
+        "_prepared_original_caller",
+        "_prepared_original_task",
+        "_prepare_native_paper_entry",
+        "_prepared_capture",
+        "_EntryPlanMetadata",
+        "_entry_plan_metadata",
+        "_complete_paper_entry_plan_metadata",
+        "_EntryPlanData",
+        "_EntryLoan",
+        "_entry_approval_json",
+        "_claim_native_paper_entry",
+        "_check_native_paper_entry",
+        "_finish_native_paper_entry",
+        "_entry_plan_data_type",
+        "_entry_plan_metadata_type",
+        "_entry_loan_type"
+      ],
+      "explicit_changes": [
+        "_RuntimeMetadata",
+        "_declare_native_paper_preparation_runtime",
+        "_runtime_capture",
+        "_runtime_metadata"
+      ]
+    },
+    "src/trader/sys/service/paper_runtime.py": {
+      "held_original_definitions": [
+        "_Outcome"
+      ],
+      "explicit_changes": [
+        "NativePaperRuntime"
+      ]
+    },
+    "tests/unit/config/test_native_history_architecture.py": {
+      "held_original_definitions": [
+        "test_original_retained_history_matches_positive_contract",
+        "test_new_import_or_alias_fails",
+        "test_type_late_dynamic_and_scheduling_backedges_fail",
+        "test_changed_worker_refusal_or_type_only_contract_fails"
+      ],
+      "explicit_changes": [
+        "_original"
+      ]
+    }
+  },
+  "unchanged_runtime_methods_except_ctor": [
+    "native_primary_boot",
+    "_retire_primary_failure",
+    "_primary_physical_reaped",
+    "_retain",
+    "require_current_metadata",
+    "_financial_source",
+    "bind_native_protection",
+    "require_native_protection",
+    "require_started_repository",
+    "require_configuration_store",
+    "require_opened_configuration_store",
+    "_current",
+    "start",
+    "restore_initial_risk",
+    "restore_startup_risk",
+    "restore_operating_risk",
+    "_observe",
+    "_capture_system_execution",
+    "_run_system",
+    "_run_operating",
+    "_run",
+    "_publish",
+    "_publish_configuration",
+    "_capture",
+    "_revoke_exposure",
+    "_begin_retirement",
+    "_observed_retirement",
+    "_retire",
+    "close"
+  ],
+  "all_architecture_test_assertions_held": true
+}

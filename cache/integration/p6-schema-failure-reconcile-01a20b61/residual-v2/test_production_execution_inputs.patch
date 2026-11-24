@@ -1,0 +1,11 @@
+--- a/tests/unit/service/test_production_execution_inputs.py
++++ b/tests/unit/service/test_production_execution_inputs.py
+@@ -117,7 +117,7 @@
+         service = asyncio.create_task(app.run_service(settings, ports))
+         try:
+             await asyncio.wait_for(entered.wait(), timeout=5)
+-            await asyncio.wait_for(observed.wait(), timeout=5)
++            await asyncio.wait_for(observed.wait(), timeout=FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
+             assert calls == 1
+             assert not owner.closed_now()
+             service.cancel()

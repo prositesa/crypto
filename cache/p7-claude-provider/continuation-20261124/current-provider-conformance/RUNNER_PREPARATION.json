@@ -1,0 +1,96 @@
+{
+  "label": "DIAG-P7-RUNNER-4C23-20261124",
+  "head": "4c2399027f0b965601146b8a547e6bbeddbb40fd",
+  "latest_historical_GREEN": "e45dc55ee42bbe0cc7f895c64247dcbb7f705ce3",
+  "selected_original_file": "tests/unit/brain/test_runner.py",
+  "file_sha256": "bea0248140538019208226572dad3c37ef567ed8725f53acae8c07a71188d24d",
+  "direct_test_bytes_held": true,
+  "expected_test_functions": 17,
+  "expected_declared_param_cases": 43,
+  "counts_basis": "Static original AST cardinality; no Windows pytest collection or product import",
+  "cases": [
+    {
+      "test": "test_one_native_request_reaches_the_port_once_without_execution_overrides",
+      "declared_cases": 1
+    },
+    {
+      "test": "test_missing_backend_refuses_instead_of_simulating_a_result",
+      "declared_cases": 1
+    },
+    {
+      "test": "test_no_call_without_an_explicit_tree_pin",
+      "declared_cases": 4
+    },
+    {
+      "test": "test_admission_refuses_without_calling_the_port",
+      "declared_cases": 5
+    },
+    {
+      "test": "test_secret_shaped_prompt_is_never_sent",
+      "declared_cases": 8
+    },
+    {
+      "test": "test_preflight_counts_utf8_and_both_known_prompt_operands",
+      "declared_cases": 1
+    },
+    {
+      "test": "test_argv_preflight_refuses_the_known_lower_bound_at_pc2_limit",
+      "declared_cases": 2
+    },
+    {
+      "test": "test_bad_environment_refuses_before_the_port",
+      "declared_cases": 1
+    },
+    {
+      "test": "test_a_valid_wire_result_still_has_to_correlate_to_this_call",
+      "declared_cases": 9
+    },
+    {
+      "test": "test_an_invalid_constructed_wire_result_is_revalidated",
+      "declared_cases": 1
+    },
+    {
+      "test": "test_invalid_native_request_is_revalidated_before_the_port",
+      "declared_cases": 1
+    },
+    {
+      "test": "test_foreign_request_objects_are_not_accepted_by_shape",
+      "declared_cases": 1
+    },
+    {
+      "test": "test_port_failure_has_no_retry_or_exception_text",
+      "declared_cases": 1
+    },
+    {
+      "test": "test_typed_abstentions_are_preserved_without_retry_or_account_switch",
+      "declared_cases": 4
+    },
+    {
+      "test": "test_monotonic_elapsed_time_cannot_be_hidden_by_a_wall_clock_step",
+      "declared_cases": 1
+    },
+    {
+      "test": "test_local_in_flight_refusal_does_not_switch_accounts_and_releases_afterwards",
+      "declared_cases": 1
+    },
+    {
+      "test": "test_scope_is_frozen_and_the_component_installs_no_process_or_network_backend",
+      "declared_cases": 1
+    }
+  ],
+  "changed_imported_inputs": [
+    {
+      "path": "src/trader_domain/market_models.py",
+      "old_sha256": "a08f00620c879fe92c41ba501c749cf39a276318e7d70cd34e514380525d9fe8",
+      "current_sha256": "c80720104d804cd42b004c525cf2a5c1773c6232c4ea17a2a9543d00674d48ce"
+    },
+    {
+      "path": "src/trader_domain/venues.py",
+      "old_sha256": "12031f53c8d6e13fa2001579eb6241df6858e69a62d977a71c54236c1e4a70ff",
+      "current_sha256": "42724e112ac71f79f1359830f278c893ebc99cafb17038f83abd12aa5768d4d6"
+    }
+  ],
+  "local_contract": "Explicit FakePort+ManualClock coordinator only; no CLI/backend process/network implementation. Admission, result correlation, typed abstention/no retry/account switch, clock step and local in-flight behavior; not full S01-S26 runner/attestd/IMAGE.",
+  "current_493_or_loopback_scope_covers_this_file": false,
+  "runtime": "UNRUN_BEFORE_LAUNCH"
+}

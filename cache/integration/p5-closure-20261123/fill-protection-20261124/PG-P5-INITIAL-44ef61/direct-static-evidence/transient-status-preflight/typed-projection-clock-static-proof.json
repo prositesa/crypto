@@ -1,0 +1,31 @@
+{
+  "scope": "STATIC_SOURCE_CONTRACT_PROOF_NOT_RUNTIME_ACCEPTANCE",
+  "source_functions_changed_only": [
+    "protection_algo_data",
+    "protection_order_data"
+  ],
+  "original_initial_genesis_afterload_clock_call_counts": {
+    "_clock": 1,
+    "_genesis": 1,
+    "_local_clock": 1
+  },
+  "current_same_counts": {
+    "_clock": 1,
+    "_genesis": 1,
+    "_local_clock": 1
+  },
+  "sha256": {
+    "src/trader/sys/service/paper_protection_source.py": "00679fb86e4d7a7d85101075528799f9f20c875c65afc9452b0dc9e23271aac5",
+    "src/trader/adapters/paper/venue.py": "ffcf5cbe2f0032053bb0b0266db7ea12d6ccf7a822ae218f6d3ff7e4e99262ee",
+    "tests/unit/execution/test_plan.py": "610f93d7cba2b5bea2f75166bbbb4ad3f35649046d24b51c5f541b58d6cd43e4",
+    "tests/unit/sim/test_venue_core.py": "fee999f42fc4e9086d503cb4f84b8ad9bd9b095d4d07cda17dd29c0d13195377",
+    "tests/unit/service/test_native_paper_fill_protection.py": "90eb1eefbd9942350e87f2e64ddfb26d9aa8a5cb2cabe6b45587571b04efee3a"
+  },
+  "strict_mypy": {
+    "files": 11,
+    "exit": 0,
+    "raw": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\core\\.cache\\fill-protection-20261124\\static-typed-source-mypy"
+  },
+  "repeated_conversion_pre_gate_guard": "ROOT_OWNED_PREPARATION_OPEN",
+  "post_change_runtime": "UNRUN-PENDING-LINUX"
+}

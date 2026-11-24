@@ -1,0 +1,130 @@
+{
+  "recorded_utc": "2026-11-24T19:20:45.198726+00:00",
+  "reviewer": "/root/p6_integrated_review",
+  "review_identity": "SAME bounded independent Phase6 review of actual scaffold producer delta; unchanged DEFAULT9/Source17 not re-reviewed.",
+  "status": "ACTUAL_094_OPEN_P2_DUPLICATE_DEFAULT_LIBRARY_COPY",
+  "head": "094bb59116130a7d53c606bc67415e689aac84be",
+  "base": "4c2399027f0b965601146b8a547e6bbeddbb40fd",
+  "source_guard": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-scaffold-reconcile-01a20b61\\actual-adoption-v1\\ACTUAL-SOURCE-GUARD.json",
+    "sha256": "85102e48e8dc9c5a46d02b659bf56c1495b8bf56813168388d23abd52164fbd7"
+  },
+  "delivery": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-scaffold-reconcile-01a20b61\\actual-adoption-v1\\SOURCE-DELIVERY.json",
+    "sha256": "984409613efdd880e55f2cf483b67d74490e2aa38bff89977e19c8702879ad95"
+  },
+  "source4_pins": {
+    "scripts/linux_si9_root_control.py": {
+      "after_bytes": 208714,
+      "after_sha256": "8134b775fb742fe08eef202dd8f105b61e70e34c20731b864d43e0c153dd1cbd",
+      "before_bytes": 208483,
+      "before_sha256": "afcaaae1d9bb9da620464ce581d4713ccf679f8ca125c0686ad36539b5c032f7"
+    },
+    "tests/unit/scaffold/test_linux_gate_precondition.py": {
+      "after_bytes": 108033,
+      "after_sha256": "4eb3392d6476b2b259719ac7f47da309e9fe3abafceb69cb66601e411dafa43c",
+      "before_bytes": 109945,
+      "before_sha256": "87ab5c279fd81350c196830363354272be1f37ec4e614309f7e36897cc81022f"
+    },
+    "tests/unit/scaffold/test_linux_gate_retire.py": {
+      "after_bytes": 65874,
+      "after_sha256": "67d3ed374ae74212e871b4347e01543af4c5cf836b26f1e0a3e687f02c6aa7ba",
+      "before_bytes": 70914,
+      "before_sha256": "edb8bd26def5c40f3b92804cf72f09c4bef86e0a75cfdf8706d6ab7480958ee3"
+    },
+    "tests/unit/scaffold/test_linux_gate_router.py": {
+      "after_bytes": 232042,
+      "after_sha256": "c441bfdb59a009c53116fc54a66dab1b8eb866bb6f29d7b24f18b1ee87aa26b3",
+      "before_bytes": 231590,
+      "before_sha256": "a48187650242258f02b1221d340f2fdf67e8fd80d851bab80d10c3da4d352e5f"
+    }
+  },
+  "producer_proof": {
+    "path": "scripts/linux_si9_root_control.py",
+    "before_sha256": "afcaaae1d9bb9da620464ce581d4713ccf679f8ca125c0686ad36539b5c032f7",
+    "after_sha256": "8134b775fb742fe08eef202dd8f105b61e70e34c20731b864d43e0c153dd1cbd",
+    "old_rows": 17,
+    "new_rows": 22,
+    "added_exact_IMAGE_0644": [
+      "portal_tls.py",
+      "safebox_tls.py",
+      "safebox_web.py",
+      "sbox_release.py",
+      "sbox_tls_control.py"
+    ],
+    "original17_values_and_Mode0555_held": true,
+    "actual_IMAGE_line": "COPY --chmod=0644 portal_tls.py safebox_state.py safebox_tls.py safebox_web.py sbox_release.py sbox_tls_control.py /usr/local/lib/trader-vps/",
+    "whole_module_AST_inverse_assignment_exact": true,
+    "ROLE_REQUIRED_SOURCE_existing_comprehension_derives_new22": true,
+    "all_other_functions_classes_native55_physical_guards_held": true
+  },
+  "findings": [
+    {
+      "id": "P2_DUPLICATE_PORTAL_TLS_LIBRARY_COPY",
+      "priority": "P2",
+      "producer_path": "scripts/linux_si9_root_control.py",
+      "producer_lines": [
+        134,
+        137,
+        1139,
+        1144
+      ],
+      "caller_path": "scripts/linux_default_ca_control.py",
+      "caller_lines": [
+        135,
+        137,
+        138,
+        141
+      ],
+      "caller_sha256": "ca83a3d376b1651b1bfbd109497f3a21258216b706b12f725c7aed74dc0acd4e",
+      "finding": "New ROLE_LIBRARY_MODES includes portal_tls.py. Actual original _role_copy_cohort writes every table entry with _role_write using O_CREAT|O_EXCL. NativeDefaultLayout.create then manually writes portal_tls.py again via that same exclusive writer, before native_default_ca extra and installation. Healthy DEFAULT execution therefore reaches FileExistsError before installer/issuer/FD7.",
+      "actual_manual_rows": [
+        [
+          "portal_tls.py",
+          "deploy/router/portal_tls.py"
+        ],
+        [
+          "native_default_ca.py",
+          "scripts/native_default_ca.py"
+        ]
+      ],
+      "actual_overlap": [
+        "portal_tls.py"
+      ],
+      "first_actual_failure": "Runtime UNRUN; exact actual source/call-order/exclusive-write failure proof. No fabricated native or product-test result.",
+      "minimal_fix": "Single original cohort owner writes portal_tls.py once; remove only redundant manual PortalTLS copy and keep native_default_ca.py extra. Root explicitly owns/extends caller path before edit. No broader Source17 or native55 change.",
+      "causal_boundary": "A genuine ordinary FD/exclusive-create seam may measure before/after without pretending Root authority; exact source proof already identifies deterministic predeployment failure.",
+      "custody": "Root acknowledged OPEN, retains returned DEFAULT9 ownership and expands named scaffold writer only to this caller path."
+    }
+  ],
+  "test_only_context": [
+    "Obsolete wholefunction source hash snapshots removed per simplification baseline; historical external CLEAN program pin retained.",
+    "Real S2/S3 pre-effect order, closed targets/routes/jobs, cleanup/namespace guard expectations retained.",
+    "Missing default adapter fixture input/metadata kwargs and purepairs dependency repaired; actual duplicate JSON negative exercises finite parser.",
+    "No product execution by reviewer; actual4 static GREEN is an owner receipt, not runtime/default acceptance."
+  ],
+  "remaining": [
+    "Actual bounded caller correction/new clean head must receive SAME contextual continuation before Source0.",
+    "Root current4c whole B running with other reported failures; no source review infers GREEN or normalizes old results.",
+    "Focused proper failed subset after terminal/archive remains Root-owned; no reviewer duplicate test.",
+    "Official native/default/installedIMAGE/SF1/productionbudgets/PAPERdurability/restart/fullphase/finaltrain/release/deploy remain OPEN."
+  ],
+  "review_actions": {
+    "source_tool_edits": false,
+    "product_imports_or_Windows_tests": false,
+    "Docker_qualify_native_SSH": false,
+    "cache_record_only": true
+  },
+  "sync": {
+    "start_session": 36885,
+    "result": "pending normal sync terminal at record; preserve lock",
+    "finish": "normal sync after record pending"
+  },
+  "acceptance": {
+    "actual_component_source0": false,
+    "runtime_qualification": false,
+    "native": false,
+    "default": false,
+    "phase": false
+  }
+}

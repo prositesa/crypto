@@ -1,0 +1,14 @@
+--- a/scripts/linux_default_ca_control.py
++++ b/scripts/linux_default_ca_control.py
+@@ -134,10 +134,7 @@
+                 self.control.close_all((partial(os.close, descriptor),), sys.exception())
+         self.custody._role_copy_cohort(source, roles, artifacts, TIMER)
+         library = roles.prefixes[str(self.control.LIB)]
+-        for name, source_name in (
+-            ("portal_tls.py", "deploy/router/portal_tls.py"),
+-            ("native_default_ca.py", "scripts/native_default_ca.py"),
+-        ):
++        for name, source_name in (("native_default_ca.py", "scripts/native_default_ca.py"),):
+             self.custody._role_write(library.fd, name, source[source_name], 0o644, TIMER)
+         # Existing original offline hash-locked install; no custom venv recipe,
+         # resolution, provider calls, pip internet, extra authority or CAP.

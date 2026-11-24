@@ -1,0 +1,62 @@
+{
+  "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\P6-DEFAULT-H3-4C23-B-20261124.zip",
+  "archive_sha256": "a7d711a687e0c3972baac3bd4501970ad434ef4b0ac96d96a460850546dea8b1",
+  "summary_member": "linux-gate/run-0001/summary.json",
+  "summary_head": "4c2399027f0b965601146b8a547e6bbeddbb40fd",
+  "outcomes": {
+    "failed": 90,
+    "passed": 5455,
+    "skipped": 1
+  },
+  "ENC_failure_rows": [
+    {
+      "id": "tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8",
+      "kind": "failed",
+      "fingerprint": "5b528a0c092086caa33075b6f78ce36e4f6e2a1b6b67402c3766cf220d2ab1f5",
+      "lines": [
+        "E   assert [\"scripts/linux_core_trade_control.py:N [ENC-3] .read_text(): encoding 'ascii'\", \"scripts/linux_si9_root_control.py:N [ENC-3] .read_text(): encoding 'ascii'\", \"scripts/linux_si9_root_control.py:N [ENC-3] .read_text(): encoding 'ascii'\", \"src/trader_safebox/attestd/start_health.py:N [ENC-3] .read_text(): encoding 'ascii'\", \"src/trader_safebox/attestd/start_health.py:N [ENC-3] .read_text(",
+        "E",
+        "E     Left contains 17 more items, first extra item: \"scripts/linux_core_trade_control.py:N [ENC-3] .read_text(): encoding 'ascii'\"",
+        "E",
+        "E     Full diff:",
+        "E     - []",
+        "E     + [",
+        "E     +     'scripts/linux_core_trade_control.py:N [ENC-3] .read_text(): encoding '",
+        "E     +     \"'ascii'\",",
+        "E     +     'scripts/linux_si9_root_control.py:N [ENC-3] .read_text(): encoding '",
+        "E     +     \"'ascii'\",",
+        "E     +     'scripts/linux_si9_root_control.py:N [ENC-3] .read_text(): encoding '",
+        "E     +     \"'ascii'\",",
+        "E     +     'src/trader_safebox/attestd/start_health.py:N [ENC-3] .read_text(): '",
+        "E     +     \"encoding 'ascii'\",",
+        "E     +     'src/trader_safebox/attestd/start_health.py:N [ENC-3] .read_text(): '",
+        "E     +     \"encoding 'ascii'\",",
+        "E     +     'tests/unit/deploy/test_portal_tls.py:N [ENC-3] .write_text(): encoding '",
+        "E     +     \"'ascii'\",",
+        "E     +     'tests/unit/deploy/test_portal_tls.py:N [ENC-3] .write_text(): encoding '",
+        "E     +     \"'ascii'\",",
+        "E     +     'tests/unit/deploy/test_safebox_web.py:N [ENC-3] .read_text(): encoding '",
+        "E     +     \"'ascii'\",",
+        "E     +     'tests/unit/deploy/test_safebox_web.py:N [ENC-3] .read_text(): encoding '",
+        "E     +     \"'ascii'\",",
+        "E     +     'tests/unit/deploy/test_safebox_web.py:N [ENC-3] .read_text(): encoding '",
+        "E     +     \"'ascii'\",",
+        "E     +     'tests/unit/safebox/test_tls_initialization.py:N [ENC-3] .read_text(): '",
+        "E     +     \"encoding 'ascii'\",",
+        "E     +     'tests/unit/safebox/test_tls_initialization.py:N [ENC-3] .read_text(): '",
+        "E     +     \"encoding 'ascii'\",",
+        "E     +     'tests/unit/service/default_ca_native_controls.py:N [ENC-3] .read_text(): '",
+        "E     +     \"encoding 'ascii'\",",
+        "E     +     'tests/unit/service/default_ca_native_controls.py:N [ENC-3] '",
+        "E     +     \".read_text(): encoding 'ascii'\",",
+        "E     +     'tests/unit/service/test_default_ca_native_controls.py:N [ENC-3] '",
+        "E     +     \".write_text(): encoding 'ascii'\",",
+        "E     +     'tests/unit/service/test_default_ca_native_controls.py:N [ENC-3] '",
+        "E     +     \".write_text(): encoding 'ascii'\",",
+        "E     +     'tests/unit/service/trade_portal_native_controls.py:N [ENC-3] '",
+        "E     +     \".read_text(): encoding 'ascii'\",",
+        "E     + ]"
+      ]
+    }
+  ]
+}

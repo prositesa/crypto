@@ -1,0 +1,170 @@
+{
+ "format": "p7.current-provider-runner-coordinator-diagnostic.v1",
+ "label": "DIAG-P7-RUNNER-4C23-20261124",
+ "head": "4c2399027f0b965601146b8a547e6bbeddbb40fd",
+ "compared_GREEN_head": "e45dc55ee42bbe0cc7f895c64247dcbb7f705ce3",
+ "source": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-phase-join-01a20b61",
+ "source_observed": {
+  "utc": "2026-11-24T19:13:19Z",
+  "head": "4c2399027f0b965601146b8a547e6bbeddbb40fd",
+  "tree": "e0c208a4597ad8a13b8fafb3a07f2a096d94cfa3",
+  "detached": false,
+  "status_porcelain": [],
+  "tracked_files": 2845,
+  "tracked_index_sha256": "f7fee952e468f727d62815c068c904f85168440e1fac2b773992eeae67579a01"
+ },
+ "frozen": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P7-RUNNER-4C23-20261124",
+ "selectors": [
+  "tests/unit/brain/test_runner.py"
+ ],
+ "target": "x86",
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "justification": "Actual later E45 GREEN covered the unchanged original runner coordinator file, but reachable market_models/venues inputs changed. Current493/corpus/prep and1/loopback do not select this file. Explicit local FakePort+ManualClock only; no CLI/backend/real account/Root/provider execution.",
+ "changed_actual_inputs": [
+  {
+   "path": "src/trader_domain/market_models.py",
+   "old_sha256": "a08f00620c879fe92c41ba501c749cf39a276318e7d70cd34e514380525d9fe8",
+   "current_sha256": "c80720104d804cd42b004c525cf2a5c1773c6232c4ea17a2a9543d00674d48ce"
+  },
+  {
+   "path": "src/trader_domain/venues.py",
+   "old_sha256": "12031f53c8d6e13fa2001579eb6241df6858e69a62d977a71c54236c1e4a70ff",
+   "current_sha256": "42724e112ac71f79f1359830f278c893ebc99cafb17038f83abd12aa5768d4d6"
+  }
+ ],
+ "Root_B17_nonoverlap": {
+  "label": "P6-DEFAULT-H3-4C23-B-20261124",
+  "pregate": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\P6-DEFAULT-H3-4C23-B-20261124\\pregate.stdout.txt",
+  "pregate_sha256": "8b264587a4d702a8ad583fe9930f1d12c588bfd4ce4205c502a48a4bc1b11459",
+  "scope": [
+   "tests/architecture",
+   "tests/hardening/h3/test_gate_adversary.py",
+   "tests/hardening/h3/test_secret_canary.py",
+   "tests/hardening/h3/test_write_paths.py",
+   "tests/safebox/gate/test_si5c_system.py",
+   "tests/unit/scaffold/test_linux_cli_incident_retire.py",
+   "tests/unit/scaffold/test_linux_cli_install_control.py",
+   "tests/unit/scaffold/test_linux_gate.py",
+   "tests/unit/scaffold/test_linux_gate_precondition.py",
+   "tests/unit/scaffold/test_linux_gate_retire.py",
+   "tests/unit/scaffold/test_linux_gate_retire_program.py",
+   "tests/unit/scaffold/test_linux_gate_router.py",
+   "tests/unit/scaffold/test_linux_gate_serial.py",
+   "tests/unit/scaffold/test_linux_si9_root_control.py",
+   "tests/unit/scaffold/test_linux_trade_portal_control.py",
+   "tests/unit/scaffold/test_root_namespace_view.py",
+   "tests/unit/service"
+  ],
+  "receipt_state_at_read": "RUNNING",
+  "selected_file_overlap": false
+ },
+ "owner": "/root/p7_external_disposition authorized by Root; win-naji",
+ "status": "DIAG_GREEN",
+ "leg_launched": true,
+ "worktree_removed": false,
+ "pytest_leg_accepted": false,
+ "phase_accepted": false,
+ "source_fixes": false,
+ "before": {
+  "utc": "2026-11-24T19:13:22Z",
+  "head": "4c2399027f0b965601146b8a547e6bbeddbb40fd",
+  "tree": "e0c208a4597ad8a13b8fafb3a07f2a096d94cfa3",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2845,
+  "tracked_index_sha256": "f7fee952e468f727d62815c068c904f85168440e1fac2b773992eeae67579a01"
+ },
+ "summary": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P7-RUNNER-4C23-20261124\\.cache\\linux-gate\\DIAG-P7-RUNNER-4C23-20261124\\run-0001\\summary.json",
+ "summary_body": {
+  "label": "DIAG-P7-RUNNER-4C23-20261124",
+  "head": "4c2399027f0b965601146b8a547e6bbeddbb40fd",
+  "verdict": "GREEN",
+  "findings": [],
+  "started_utc": "2026-11-24T19:13:27.459341+00:00",
+  "machine": "x86_64",
+  "python": "3.14.8",
+  "max_rss_kib": 81264,
+  "steps": {
+   "snapshot": {
+    "exit": 0,
+    "seconds": 76.9,
+    "tail": "{\"files\": 2846, \"directories\": 213, \"skipped\": 0}",
+    "files": 2846,
+    "directories": 213,
+    "skipped": 0
+   },
+   "install": {
+    "exit": 0,
+    "seconds": 1.7,
+    "tail": ""
+   },
+   "pytest-B": {
+    "exit": 0,
+    "seconds": 1.8,
+    "tail": "",
+    "report": {
+     "exit_status": 0,
+     "outcomes": {
+      "passed": 43
+     },
+     "deselected": 0,
+     "failures": [],
+     "skips": {},
+     "skip_ids": {}
+    }
+   }
+  }
+ },
+ "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\DIAG-P7-RUNNER-4C23-20261124.json",
+ "receipt_record": {
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P7-RUNNER-4C23-20261124",
+  "label": "DIAG-P7-RUNNER-4C23-20261124",
+  "command": [
+   "scripts/linux_gate.py",
+   "pytest",
+   "--leg",
+   "B",
+   "--label",
+   "DIAG-P7-RUNNER-4C23-20261124",
+   "--",
+   "tests/unit/brain/test_runner.py"
+  ],
+  "before": {
+   "utc": "2026-11-24T19:13:22Z",
+   "head": "4c2399027f0b965601146b8a547e6bbeddbb40fd",
+   "tree": "e0c208a4597ad8a13b8fafb3a07f2a096d94cfa3",
+   "detached": true,
+   "status_porcelain": [],
+   "tracked_files": 2845,
+   "tracked_index_sha256": "f7fee952e468f727d62815c068c904f85168440e1fac2b773992eeae67579a01"
+  },
+  "after": {
+   "utc": "2026-11-24T19:14:48Z",
+   "head": "4c2399027f0b965601146b8a547e6bbeddbb40fd",
+   "tree": "e0c208a4597ad8a13b8fafb3a07f2a096d94cfa3",
+   "detached": true,
+   "status_porcelain": [],
+   "tracked_files": 2845,
+   "tracked_index_sha256": "f7fee952e468f727d62815c068c904f85168440e1fac2b773992eeae67579a01"
+  },
+  "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+  "state": "TERMINAL",
+  "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+  "exit": 0,
+  "result_lines": [
+   "GREEN DIAG-P7-RUNNER-4C23-20261124: pytest-B"
+  ],
+  "worktree_lock": "locked",
+  "child_pid": 702884
+ },
+ "after": {
+  "utc": "2026-11-24T19:14:49Z",
+  "head": "4c2399027f0b965601146b8a547e6bbeddbb40fd",
+  "tree": "e0c208a4597ad8a13b8fafb3a07f2a096d94cfa3",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2845,
+  "tracked_index_sha256": "f7fee952e468f727d62815c068c904f85168440e1fac2b773992eeae67579a01"
+ },
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

@@ -1,0 +1,30 @@
+[
+  {
+    "path": "scripts/linux_default_ca_control.py",
+    "kind": "format",
+    "exit": 1,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "path": "scripts/linux_default_ca_control.py",
+    "kind": "check",
+    "exit": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  },
+  {
+    "path": "tests/unit/scaffold/test_default_ca_library_copy.py",
+    "kind": "format",
+    "exit": 1,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "path": "tests/unit/scaffold/test_default_ca_library_copy.py",
+    "kind": "check",
+    "exit": 1,
+    "stdout": "line-too-long: Line too long (104 > 100)\n  --> tests\\unit\\scaffold\\test_default_ca_library_copy.py:23:101\n   |\n21 |         for node in cohort.body\n22 |         if isinstance(node, ast.Assign)\n23 |         and any(isinstance(name, ast.Name) and name.id == \"ROLE_LIBRARY_MODES\" for name in node.targets)\n   |                                                                                                     ^^^^\n24 |     )\n25 |     library: dict[str, int] = ast.literal_eval(table)\n   |\n\nline-too-long: Line too long (110 > 100)\n  --> tests\\unit\\scaffold\\test_default_ca_library_copy.py:28:101\n   |\n26 |     adapter = ast.parse((ROOT / \"scripts/linux_default_ca_control.py\").read_text())\n27 |     owner = next(\n28 |         node for node in adapter.body if isinstance(node, ast.ClassDef) and node.name == \"NativeDefaultLayout\"\n   |                                                                                                     ^^^^^^^^^^\n29 |     )\n30 |     create = next(\n   |\n\nFound 2 errors.\n",
+    "stderr": ""
+  }
+]

@@ -1,0 +1,57 @@
+parenthesize-chained-operators: [*] Parenthesize `a and b` expressions when chaining `and` and `or` together, to make the precedence clear
+   --> tests\unit\service\test_native_paper_fill_protection.py:495:16
+    |
+493 |               runtime is not initial_runtime
+494 |               or captured.record.key != initial_key
+495 |               or phase is NativePaperSystemPhase.TX1
+    |  ________________^
+496 | |             and initial_tx1_seen
+    | |________________________________^
+497 |               or phase is NativePaperSystemPhase.TX2
+498 |               and initial_tx2_seen
+    |
+help: Parenthesize the `and` subexpression
+    |
+494 |             or captured.record.key != initial_key
+    -             or phase is NativePaperSystemPhase.TX1
+    -             and initial_tx1_seen
+495 +             or (phase is NativePaperSystemPhase.TX1
+496 +             and initial_tx1_seen)
+497 |             or phase is NativePaperSystemPhase.TX2
+    |
+
+parenthesize-chained-operators: [*] Parenthesize `a and b` expressions when chaining `and` and `or` together, to make the precedence clear
+   --> tests\unit\service\test_native_paper_fill_protection.py:497:16
+    |
+495 |               or phase is NativePaperSystemPhase.TX1
+496 |               and initial_tx1_seen
+497 |               or phase is NativePaperSystemPhase.TX2
+    |  ________________^
+498 | |             and initial_tx2_seen
+    | |________________________________^
+499 |           ):
+500 |               return await runtime_observe(runtime, operation, wait_ms=wait_ms, work=work)
+    |
+help: Parenthesize the `and` subexpression
+    |
+496 |             and initial_tx1_seen
+    -             or phase is NativePaperSystemPhase.TX2
+    -             and initial_tx2_seen
+497 +             or (phase is NativePaperSystemPhase.TX2
+498 +             and initial_tx2_seen)
+499 |         ):
+    |
+
+too-many-arguments: Too many arguments in function definition (8 > 7)
+   --> tests\unit\service\test_native_paper_fill_protection.py:683:9
+    |
+681 |             _finish_cost(current, "journal_capture_source", started, failed=failed)
+682 |
+683 |     def observed_publish_pending(
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^
+684 |         journal: PaperRiskRepository,
+685 |         writer: WriterConnection,
+    |
+
+Found 3 errors.
+[*] 2 fixable with the `--fix` option.

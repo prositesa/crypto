@@ -1,0 +1,94 @@
+{
+  "changed_paths": {
+    "tests/architecture/rules/imports.py": "60cf74752ffc693c23ab48ffdf3892fb3b416892c3f7fd80d0bd825e8f8a518d",
+    "tests/unit/boundary/test_type_checking_stub_rule.py": "391ce73967d46914153f948258badc1f6be51cce983c288b2b575ec1c05d9fa3"
+  },
+  "foreign_library_explicitly_installed_in_fixture_closure": true,
+  "kind": "AUTHOR_SOURCE_REVIEW_FINDING_STATIC_ONLY_NOT_MEASURED_RUNTIME",
+  "new_negative_cases": 3,
+  "original_eight_case_ASTs_held": true,
+  "previous_head": "9f119725633b293ee89768c25d425167fa100a10",
+  "prior_delivery_retained": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-architecture-reconcile-01a20b61\\tracked-adoption-v1\\SOURCE-DELIVERY.json",
+  "repair": "Before the limited _typeshed skip, require a single canonical module-level typing binding, with no conflicting import alias/wildcard; retain existing Store/arg/definition shadow checks. No product/runtime authenticity fence.",
+  "runtime_UNRUN": true,
+  "source_witness": "tests/architecture/rules/sources.py Resolver.__init__107-115 uses one alias map populated by ast.walk across every scope. It cannot independently establish a module guard binding.",
+  "static": {
+    "format": {
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "format",
+        "--check",
+        "tests/architecture/rules/imports.py",
+        "tests/unit/boundary/test_type_checking_stub_rule.py"
+      ],
+      "exit": 0,
+      "sha256": "3bc53bf3e981a98a34a852e175bf9b77af841edea74fca595d9aedcbaf9a4938"
+    },
+    "mypy": {
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/mypy.exe",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-architecture-reconcile-01a20b61\\tracked-alias-delta-v2\\mypy-cache",
+        "tests/architecture/rules/imports.py",
+        "tests/unit/boundary/test_type_checking_stub_rule.py"
+      ],
+      "exit": 0,
+      "sha256": "0c37c4158c91ef55c724ba017bf6465f26018199badb08e3ff13f98acdf056c2"
+    },
+    "ruff": {
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "check",
+        "tests/architecture/rules/imports.py",
+        "tests/unit/boundary/test_type_checking_stub_rule.py"
+      ],
+      "exit": 0,
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    }
+  },
+  "unaffected_other_seven_files_exact": {
+    "tests/architecture/rules/encoding.py": "9176a9ffd23ba1d6d89c706250e7c2cc0540b0e4ce16b342248f0e580f2c53e1",
+    "tests/architecture/rules/exec_static.py": "0332cd077f5f7d992e64c0bb80f501e1e41814f5c9e417c9cd4bcc926da946a6",
+    "tests/architecture/rules/scope_sb.py": "7b67452e3104c95f62ce607c7b455af6f6147f469e949bba7ea8cdde8489410a",
+    "tests/architecture/test_exec_static.py": "734dcd6942f0fac06a6def6131a2d7cbd808366ef2f06c7a49a72e9921fc5c42",
+    "tests/architecture/test_tripwires.py": "6e2f147961a0b097d130b0307aa67c7f94489c429bfd53c43f36bedca70355db",
+    "tests/unit/boundary/test_encoding_rule.py": "fd9489f4d122f7ceae9423d711ccf7459adaaddeecb68df683713338d0e60783",
+    "tests/unit/service/test_binance_capabilities.py": "703cd435160fcac4d727ac7afb040f431aadffaa0a2a5d9a206a862bc64c2361"
+  },
+  "witness_AST_metadata": [
+    {
+      "ast_walk_import_order": [
+        {
+          "line": 1,
+          "text": "import foreign as t"
+        },
+        {
+          "line": 3,
+          "text": "import _typeshed"
+        },
+        {
+          "line": 5,
+          "text": "import typing as t"
+        }
+      ],
+      "source": "import foreign as t\nif t.TYPE_CHECKING:\n    import _typeshed\ndef f():\n    import typing as t\n"
+    },
+    {
+      "ast_walk_import_order": [
+        {
+          "line": 1,
+          "text": "from foreign import TYPE_CHECKING"
+        },
+        {
+          "line": 3,
+          "text": "import _typeshed"
+        },
+        {
+          "line": 5,
+          "text": "from typing import TYPE_CHECKING"
+        }
+      ],
+      "source": "from foreign import TYPE_CHECKING\nif TYPE_CHECKING:\n    import _typeshed\ndef f():\n    from typing import TYPE_CHECKING\n"
+    }
+  ]
+}

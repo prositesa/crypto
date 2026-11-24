@@ -1,0 +1,39 @@
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\paper\test_venue.py:106:13
+    |
+104 |             profile = r.settings.profiles[0]
+105 |             flat = await r.venue.positions(profile.key, deadline_ns=DEADLINE)
+106 |             assert flat.snapshot is not None and flat.snapshot[0].signed_quantity == 0
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+107 |             assert flat.liquidation_status is None
+    |
+help: Break down assertion into multiple parts
+    |
+105 |             flat = await r.venue.positions(profile.key, deadline_ns=DEADLINE)
+    -             assert flat.snapshot is not None and flat.snapshot[0].signed_quantity == 0
+106 +             assert flat.snapshot is not None
+107 +             assert flat.snapshot[0].signed_quantity == 0
+108 |             assert flat.liquidation_status is None
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\paper\test_venue.py:116:13
+    |
+114 |             await r.venue.refresh()
+115 |             current = await r.venue.positions(profile.key, deadline_ns=DEADLINE)
+116 |             assert current.outcome.data_trustworthy and current.snapshot is not None
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+117 |             assert current.snapshot[0].signed_quantity == 1
+118 |             assert current.snapshot[0].entry_price == 101
+    |
+help: Break down assertion into multiple parts
+    |
+115 |             current = await r.venue.positions(profile.key, deadline_ns=DEADLINE)
+    -             assert current.outcome.data_trustworthy and current.snapshot is not None
+116 +             assert current.outcome.data_trustworthy
+117 +             assert current.snapshot is not None
+118 |             assert current.snapshot[0].signed_quantity == 1
+    |
+
+Found 2 errors.
+[*] 2 fixable with the `--fix` option.

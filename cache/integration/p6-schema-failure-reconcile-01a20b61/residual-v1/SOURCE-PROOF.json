@@ -1,0 +1,41 @@
+{
+  "Root_claim": "79c68e499df7544cfed30ac926866133571be6b5",
+  "base": "4c2399027f0b965601146b8a547e6bbeddbb40fd",
+  "paths": [
+    {
+      "after_sha256": "2e9a6874d66cb74ac46f587d12b3a7a2e8bb416ded5423468cdfa68e4ef29ee8",
+      "before_sha256": "5a9c1feb0542b0f0e86689a9fe43395d135eb03bb018894f7d765914f02a5fa3",
+      "patch": "selfcheck.patch",
+      "patch_sha256": "7925c67a804a5430b47060791cc8f58a43ad5e4dcf6bb2a04cb47e52ac077967",
+      "path": "src/trader/sys/service/selfcheck.py"
+    },
+    {
+      "after_sha256": "89dea5e26d90b243816eb9a42fc79f0b39061630bec22e0b621a31c1d278996d",
+      "before_sha256": "2dc77ae9c1a02ba0b58844dd1e21aea718a5bb3274b7198c05e26eae8abfb858",
+      "patch": "test_production_execution_inputs.patch",
+      "patch_sha256": "5e653b78567efdf657f049258d4259c169da1d1ab08be6284c447c8a5fef00b5",
+      "path": "tests/unit/service/test_production_execution_inputs.py"
+    },
+    {
+      "after_sha256": "7a59477c03e7f1662f4b18e043ddb64fa16255458dfdfe96d82c0e37fe3ec03a",
+      "before_sha256": "bac7c23d0e237abdc284bc084652c2fee11ccc67d42d09de5cda724610a363ea",
+      "patch": "test_operating_reader.patch",
+      "patch_sha256": "bc830361e2aa5f28f1940c277c8cb5dc278461b08e9e621fd04faea344f3c765",
+      "path": "tests/unit/service/test_operating_reader.py"
+    }
+  ],
+  "runtime": "UNRUN; Source selfcheck needs same integrated review and Root-owned actual failed subset",
+  "source_proof": {
+    "all_whole_module_raw_inverses_exact": true,
+    "operating_import_extraction_AST_and_all_behavior_tests_held": true,
+    "operating_only_one_obsolete_inventory_test_changed": true,
+    "pending_only_observed_wait_changed": true,
+    "pending_original_hub_factory_and_nosocket_claims_held": true,
+    "pending_whole_module_inverse_exact_and_all_asserts_in_order": true,
+    "selfcheck_bootstrap_socket_if_and_vault_call_AST_exact": true,
+    "selfcheck_direct_tests_byteheld": "3d255d896d39d450849b1de98557dc38948e520c44efbc615b49b1b71f4c5d07",
+    "selfcheck_only_two_runtime_owncensus_ifs_and_import_removed": true,
+    "selfcheck_other_definitions_AST_exact": true
+  },
+  "status": "CACHE_RESIDUAL_CANDIDATES_RUNTIME_UNRUN"
+}

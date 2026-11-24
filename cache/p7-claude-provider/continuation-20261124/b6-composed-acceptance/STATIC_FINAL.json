@@ -1,0 +1,50 @@
+{
+  "format": "p7.b6.cache-static.v1",
+  "source": "74a06dceb3f0dd6517580a2dd52d00474bcfaa37e1b250c54eecbaa4e457a9ae",
+  "base": "4c2399027f0b965601146b8a547e6bbeddbb40fd",
+  "windows_development_static_only": true,
+  "product_imports_or_tests_executed": false,
+  "checks": [
+    {
+      "name": "ruff-check",
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "check",
+        "--no-cache",
+        "--output-format",
+        "concise",
+        "tests/unit/deploy/test_brain_spawn_helper.py"
+      ],
+      "returncode": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "name": "ruff-format",
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "format",
+        "--check",
+        "--no-cache",
+        "tests/unit/deploy/test_brain_spawn_helper.py"
+      ],
+      "returncode": 0,
+      "stdout": "1 file already formatted\n",
+      "stderr": ""
+    },
+    {
+      "name": "mypy-strict",
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/mypy.exe",
+        "--config-file",
+        "pyproject.toml",
+        "--cache-dir",
+        "../mypy-cache",
+        "tests/unit/deploy/test_brain_spawn_helper.py"
+      ],
+      "returncode": 0,
+      "stdout": "Success: no issues found in 1 source file\n",
+      "stderr": ""
+    }
+  ]
+}

@@ -1,0 +1,104 @@
+{
+  "recorded_utc": "2026-11-24T19:33:08.084407+00:00",
+  "reviewer": "/root/p6_integrated_review",
+  "review_identity": "SAME integrated independent Phase6 review, architecture guard scope9 actual303. Known9f nested-alias correction read; actual303 has two further bounded grant gaps, no closure.",
+  "status": "ACTUAL_303_OPEN_2_P2_NARROW_GUARDS",
+  "head": "30384484265aa8f89aa075b3e97053078cdeb353",
+  "base": "4c2399027f0b965601146b8a547e6bbeddbb40fd",
+  "prior_known_incomplete_head": "9f119725633b293ee89768c25d425167fa100a10",
+  "source_delivery": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-architecture-reconcile-01a20b61\\tracked-alias-delta-v2\\SOURCE-DELIVERY.json",
+    "sha256": "89a0298fdd2b171e221d612b459e4e2a13534d797dea717e01bd55df5eac7fcf"
+  },
+  "actual9_pins": {
+    "tests/architecture/rules/encoding.py": "9176a9ffd23ba1d6d89c706250e7c2cc0540b0e4ce16b342248f0e580f2c53e1",
+    "tests/architecture/rules/exec_static.py": "0332cd077f5f7d992e64c0bb80f501e1e41814f5c9e417c9cd4bcc926da946a6",
+    "tests/architecture/rules/imports.py": "60cf74752ffc693c23ab48ffdf3892fb3b416892c3f7fd80d0bd825e8f8a518d",
+    "tests/architecture/rules/scope_sb.py": "7b67452e3104c95f62ce607c7b455af6f6147f469e949bba7ea8cdde8489410a",
+    "tests/architecture/test_exec_static.py": "734dcd6942f0fac06a6def6131a2d7cbd808366ef2f06c7a49a72e9921fc5c42",
+    "tests/architecture/test_tripwires.py": "6e2f147961a0b097d130b0307aa67c7f94489c429bfd53c43f36bedca70355db",
+    "tests/unit/boundary/test_encoding_rule.py": "fd9489f4d122f7ceae9423d711ccf7459adaaddeecb68df683713338d0e60783",
+    "tests/unit/boundary/test_type_checking_stub_rule.py": "391ce73967d46914153f948258badc1f6be51cce983c288b2b575ec1c05d9fa3",
+    "tests/unit/service/test_binance_capabilities.py": "703cd435160fcac4d727ac7afb040f431aadffaa0a2a5d9a206a862bc64c2361"
+  },
+  "all_outside9_product_P5_sharedtool_source_bytes_held": true,
+  "other7_exact_prior_candidate": true,
+  "findings": [
+    {
+      "id": "P2_TYPE_CHECKING_VISIBLE_SHADOW_BINDINGS",
+      "priority": "P2",
+      "path": "tests/architecture/rules/imports.py",
+      "functions": [
+        "_module_typing_guard_names",
+        "_type_checking_stub_lines"
+      ],
+      "source_sha256": "60cf74752ffc693c23ab48ffdf3892fb3b416892c3f7fd80d0bd825e8f8a518d",
+      "finding": "The rebound collection sees only ast.Name Store, ast.arg and definition names, so misses actual string-valued lexical targets: ExceptHandler.name, MatchAs/MatchStar/MatchMapping captures and Python3.14 type-parameter names. It also misses visible Attribute Store/Del to the canonical typing.TYPE_CHECKING. Flow-insensitive Resolver still names those guard expressions typing.TYPE_CHECKING, so runtime truthy guards can incorrectly exempt _typeshed dependencies.",
+      "concrete_examples": [
+        "from typing import TYPE_CHECKING\ntry:\n    raise RuntimeError()\nexcept Exception as TYPE_CHECKING:\n    if TYPE_CHECKING:\n        from _typeshed import SupportsGetItem\n",
+        "import typing as t\nt.TYPE_CHECKING = True\nif t.TYPE_CHECKING:\n    import _typeshed\n"
+      ],
+      "minimal_contract": "Only genuinely canonical unshadowed lexical guard earns exact _typeshed exemption; include visible lexical binders/guard-attribute writes or conservatively decline exemption when not provable. All foreign runtime/project imports remain ordinary refusals. No dynamic hostile-code/origin/runtime authentication requested.",
+      "first_actual_failure": "Source proof only; no Windows product guard execution. Existing303 staticGREEN does not measure these DATA negatives; owner will preserve/add them before source closure."
+    },
+    {
+      "id": "P2_ASCII_EXPANDED_ERROR_POLICY",
+      "priority": "P2",
+      "path": "tests/architecture/rules/encoding.py",
+      "function": "_check_open",
+      "source_sha256": "9176a9ffd23ba1d6d89c706250e7c2cc0540b0e4ce16b342248f0e580f2c53e1",
+      "finding": "New ASCII shortcut assumes strict default when argument(errors) is absent, even if **options supplies errors=ignore/replace at runtime. Example open(path, encoding=\"ascii\", **options) with options={\"errors\":\"ignore\"} is valid lossy decoding, but the guard sees no named errors and grants it.",
+      "minimal_contract": "ASCII exception may admit only provably strict errors; unresolved *args/**kwargs cannot earn a strict-default shortcut. Retain actual UTF8 policy, strict ASCII positives/positional support and lossy-error negatives; no blanket encoding/API grant.",
+      "first_actual_failure": "Source proof only; no Windows product execution. Add genuine DATA negative(s) and proper Linux scope when Root authorizes."
+    }
+  ],
+  "sound_other_deltas": [
+    "Exact2 SCOPE-CRED/cryptography grants and pinned restricted rows only for actual SafeBox root_publish.py and vault/tls_ca.py original CA/PA1 path; no wildcard process/package/network/signing grant.",
+    "Two real Portal TLS server contexts acknowledged, with original raw listener minTLS1.2/no compression/private FD rules and inheritedRoot0400/read-only/sealed FD7/recheck/staging seals/wipe/cleanup negative controls retained. No blanket listener allowance.",
+    "Signer pin actual AST3a1c independently computed; deleting ONLY canceled _PAPER_FUNDING_READ_METHODS tail from old273 whole AST exactly equals current source. Source client bytes unchanged by this branch; no signing/header/secret/call permission expansion.",
+    "Only risk-owner and risk-method canceled variants removed; approval-copy/result-after-await and real financial assertions remain. No protected P5 source mutation by architecture helper."
+  ],
+  "signer_actual_inverse": {
+    "old_head": "273a420a9cd798df60cdcd9d523bd6e359e9f011",
+    "current_head": "30384484265aa8f89aa075b3e97053078cdeb353",
+    "path": "src/trader/adapters/binance/client.py",
+    "only_deleted_tail": "_PAPER_FUNDING_READ_METHODS",
+    "whole_AST_inverse_exact": true,
+    "current_AST_sha256": "3a1c2a121ea0f427fffd9f8f969cea44d3828b2222a0e48b094b227e110ff32f"
+  },
+  "provenance_proofs": {
+    "SIGNER-PROVENANCE-INVERSE.json": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-architecture-reconcile-01a20b61\\candidate-v1\\SIGNER-PROVENANCE-INVERSE.json",
+      "sha256": "33c27ff2a941e78918ee135fdf809ece2bc0014639e02a48f7135fe1dd336fc3"
+    },
+    "CANCELED-RISK-VARIANTS-INVERSE.json": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-architecture-reconcile-01a20b61\\candidate-v1\\CANCELED-RISK-VARIANTS-INVERSE.json",
+      "sha256": "03b6b459c7d1d59e9e44e2d12e0dcb32e9c97118428ebf61987eee4ffb2fef42"
+    }
+  },
+  "full_completion_batch": "TWO groups only. Writer informed directly and Root received same batch; bounded same9 repair may proceed. No additional independent finding across full9.",
+  "remaining": [
+    "Actual successor of303 with both gaps repaired and original DATA controls retained must receive SAME actual-source continuation.",
+    "Current Root4c fullB must terminal/archive before explicit failed-subset runtime permission; no reviewer duplicate run.",
+    "Protected P5 import/HYG/financial duties remain owner-controlled; source303 does not waive them.",
+    "Scaffold094 remains independently OPEN duplicatePortalTLS P2 until actual caller-corrected head reviewed.",
+    "Native/default/productionNone budgets/PAPERdurability/restart/fullphase/finaltrain/release/deploy remain OPEN."
+  ],
+  "review_actions": {
+    "source_tool_edits": false,
+    "product_imports_or_Windows_tests": false,
+    "Docker_qualify_native_SSH": false,
+    "cache_evidence_only": true
+  },
+  "sync": {
+    "start_session": 97015,
+    "result": "pending normal terminal at record; lock preserved",
+    "finish": "normal sync after record pending"
+  },
+  "acceptance": {
+    "actual_component_source0": false,
+    "runtime_qualification": false,
+    "native": false,
+    "phase": false
+  }
+}

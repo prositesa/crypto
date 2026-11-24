@@ -1,0 +1,819 @@
+{
+  "counts": {
+    "P5_PROTECTED": 54,
+    "P6_ARCHITECTURE": 13,
+    "P6_SCAFFOLD": 15,
+    "P6_SERVICE": 8
+  },
+  "current_P5_clean": true,
+  "current_P5_head": "97bd3d752ffd97a68c971750e651315f61df9ece",
+  "current_P5_runtime_outcome": "UNMEASURED_BY_THIS_OBSERVATION; old4c failures never transferred to current P5",
+  "failed_head": "4c2399027f0b965601146b8a547e6bbeddbb40fd",
+  "failures": [
+    {
+      "fingerprint": "6c77d549734d5e1686aefd5dc8f9bfc7fb9ee9640e073e3f9efd132b68d46838",
+      "id": "tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract",
+      "kind": "failed",
+      "lines": [
+        "E   AssertionError: IMPORT_LINTER_ORIGINS {\"tests.architecture.rules.vault_crypto\": \"/work/tests/architecture/rules/vault_crypto.py\", \"trader\": \"/work/src/trader/__init__.py\", \"trader_ctl\": \"/work/src/trader_ctl/__init__.py\", \"trader_dash\": \"/work/src/trader_dash/__init__.py\", \"trader_domain\": \"/work/src/trader_domain/__init__.py\", \"trader_harness\": \"/work/src/trader_harness/__init__.py\", \"trader_",
+        "E",
+        "E     ---------",
+        "E     Contracts",
+        "E     ---------",
+        "E",
+        "E     Analyzed 856 files, 9110 dependencies.",
+        "E     --------------------------------------",
+        "E",
+        "E     AR-R-01: satellite processes never import the process core KEPT",
+        "E     AR-R-01: satellite processes do not import each other KEPT",
+        "E     AR-D-01: trader_domain (L0) imports no other project package KEPT",
+        "E     SW-4: shim, harness, lab and the shared domain never import a database library KEPT",
+        "E     AR-B-01: satellite processes and the shared domain hold no credentials KEPT",
+        "E     AR-R-01: engines never import adapters KEPT",
+        "E     AR-R-01: SQL lives in the store package only KEPT",
+        "E     AR-B-01: credential backends stay within the admin package KEPT",
+        "E     AR-D-01: core sub-packages form no import cycle BROKEN",
+        "E     AR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam KEPT",
+        "E     AR-D-08: market data imports L0 ports, never adapters, admin or config KEPT",
+        "E     AR-D-06: only the transport package speaks WebSocket KEPT",
+        "E     AR-T-03: keyring is not used anywhere (CRED-04) KEPT",
+        "E     AR-P-04: the risk engine imports no other core package and no satellite BROKEN",
+        "E     AR-D-06: the Bybit and OKX adapters reach HTTP only through the seam KEPT",
+        "E     AR-D-06: the Bybit and OKX adapters do not speak WebSocket themselves KEPT",
+        "E     AR-MV: the four venue adapters do not import each other KEPT",
+        "E     AR-D-06: the Kraken adapter reaches HTTP only through the seam KEPT",
+        "E     AR-D-06: the Kraken adapter does not speak WebSocket itself KEPT",
+        "E     AR-SB-01: the safe box imports no trader package KEPT",
+        "E     AR-SB-02: no trader package imports the safe box KEPT",
+        "E     AR-SB-03: outside the safe box nothing signs, seals or mails KEPT",
+        "E     AR-B-01: cipher and KDF primitives stay in admin KEPT",
+        "E     AR-P-05: dispatch and emergency never reach durable services or engines KEPT",
+        "E     AR-P-05: protection and reconciliation never call the risk engine KEPT",
+        "E     AR-P-05: only the service composes the private Binance faces KEPT",
+        "E     AR-P-05: simulation and paper never reach Binance or a database KEPT",
+        "E     AR-P-05: AI-facing code ends at an intent and never reaches execution KEPT",
+        "E     AR-B-10: the Core brain stays within its declared import boundary KEPT",
+        "E     AR-P-10: intelligence imports only its own package and L0 ports KEPT",
+        "E     AR-P-10: plans import only their own package and L0 ports KEPT",
+        "E     AR-P-10: only the service composes intelligence and plans KEPT",
+        "E",
+        "E     Contracts: 30 kept, 2 broken.",
+        "E",
+        "E",
+        "E     ----------------",
+        "E     Broken contracts",
+        "E     ----------------",
+        "E",
+        "E     AR-D-01: core sub-packages form no import cycle",
+        "E     -----------------------------------------------",
+        "E",
+        "E     No cycles are allowed in trader.",
+        "E     It could be made acyclic by removing 2 dependencies:",
+        "E",
+        "E     - .config -> .risk (2 imports)",
+        "E     - .config -> .store (2 imports)",
+        "E",
+        "E     AR-D-01: layers import downwards only, so no two sibling packages of trader (or of trader.adapters) may import each other, directly or indirectly. The documents do not yet map packages to layers (see NOT_YET_ENFORCED, tests/architecture/rules/contracts.py).",
+        "E",
+        "E     AR-P-04: the risk engine imports no other core package and no satellite",
+        "E     -----------------------------------------------------------------------",
+        "E",
+        "E     trader.risk is not allowed to import trader.config:",
+        "E",
+        "E     -   trader.risk.paper_config -> trader.config.settings (l.101)",
+        "E",
+        "E     -   trader.risk.paper_prepared -> trader.config.keys (l.23)",
+        "E",
+        "E     -   trader.risk.paper_prepared -> trader.config.registry (l.50)",
+        "E",
+        "E",
+        "E     AR-P-04 (Phase 4 plan section 2): trader.risk is a thin application layer over the pure L0 risk modules of trader_domain (risk_*.py), which trader_lab and PaperBroker import too (AR-R-01). Of the project it imports trader_domain only, never another package of the process core (config, store, bus, sys, marketdata, intel, execution, recon, adapters, agent, tools, learn, admin) or a satellite. ",
+        "E",
+        "E     LINTER-PROVENANCE {\"plugin\": {\"path\": \"/work/tests/architecture/rules/exec_static.py\", \"sha256\": \"549a6c8409fd8861ee2b19b07b8a698ae80be02ca18d2b23a9989d7cb02d7535\"}, \"pythonpath\": [\"/work/src\", \"/work\"], \"roots\": {\"trader\": {\"locations\": [\"/work/src/trader\"], \"origin\": \"/work/src/trader/__init__.py\", \"sha256\": \"56ce153960e967d0814a32f1d1a758a4fe64eb56a13384cc80799686dcf21559\"}, \"trader_ctl\":",
+        "E",
+        "E   assert 1 == 0",
+        "E    +  where 1 = LinterRun(returncode=1, verdicts={'AR-R-01: satellite processes never import the process core': 'KEPT', 'AR-R-01: satellite processes do not import each other': 'KEPT', 'AR-D-01: trader_domain (L0) imports no other project package': 'KEPT', 'SW-4: shim, harness, lab and the shared domain never import a database library': 'KEPT', 'AR-B-01: satellite processes and the shared domain"
+      ]
+    },
+    {
+      "fingerprint": "b41b3128f87f3fa3c6d3c23085faa6346778d2cfa54a22c17c35cc85b10d2f76",
+      "id": "tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src",
+      "kind": "failed",
+      "lines": [
+        "E   AssertionError: assert ['src/trader/admin/ctl/paper_clock_binding.py:N [HYG-3] global _clock_kind, _clock_values, _clock_reader', 'src/trader/risk/native_paper.py:N [HYG-2] mutable global _SYSTEM_ACTOR_OPERATIONS', 'src/trader/risk/native_paper.py:N [HYG-1] Delete at module level', 'src/trader/risk/paper_protection.py:N [HYG-3] global _ACTOR', 'src/trader/sys/service/paper_clock.py:N [HYG-1] s",
+        "E",
+        "E     Left contains 7 more items, first extra item: 'src/trader/admin/ctl/paper_clock_binding.py:N [HYG-3] global _clock_kind, _clock_values, _clock_reader'",
+        "E",
+        "E     Full diff:",
+        "E     - []",
+        "E     + [",
+        "E     +     'src/trader/admin/ctl/paper_clock_binding.py:N [HYG-3] global '",
+        "E     +     '_clock_kind, _clock_values, _clock_reader',",
+        "E     +     'src/trader/risk/native_paper.py:N [HYG-2] mutable global '",
+        "E     +     '_SYSTEM_ACTOR_OPERATIONS',",
+        "E     +     'src/trader/risk/native_paper.py:N [HYG-1] Delete at module level',",
+        "E     +     'src/trader/risk/paper_protection.py:N [HYG-3] global _ACTOR',",
+        "E     +     'src/trader/sys/service/paper_clock.py:N [HYG-1] statement runs at '",
+        "E     +     'import',",
+        "E     +     'src/trader/sys/service/paper_financial_source.py:N [HYG-2] mutable '",
+        "E     +     'global _FUNDING',",
+        "E     +     'src/trader/sys/service/paper_protection_source.py:N [HYG-2] mutable '",
+        "E     +     'global _RECEIVER_QUERIES',",
+        "E     + ]"
+      ]
+    },
+    {
+      "fingerprint": "70c81525df4d3e5900102b8f69150e641337d796148aa594a490ce726f7a0878",
+      "id": "tests/unit/service/test_default_paper_execution.py::test_actual_service_primary_submit_has_original_answer_and_unchanged_parent",
+      "kind": "failed",
+      "lines": [
+        "E   AssertionError: assert None is not None",
+        "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.EXCHANGE_INCONSISTENT: 'NTC.EXCHANGE_INCONSISTENT'>, <RiskCode.EXCHANGE_DEGRADED: 'NTC.EXCHANGE_DEGRADED",
+        "E    +    where GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.EXCHANGE_INCONSISTENT: 'NTC.EXCHANGE_INCONSISTENT'>, <RiskCode.EXCHANGE_DEGRADED: 'NTC.EXCHANGE_DEGRADED'>, <"
+      ]
+    },
+    {
+      "fingerprint": "933c8da8586e07bea67c83e5f97cbf9c47cb8fad82580a8b9c35dba29f6554d7",
+      "id": "tests/unit/service/test_default_paper_execution.py::test_original_settings_preparation_uses_same_retained_intake_parent",
+      "kind": "failed",
+      "lines": [
+        "E   trader.sys.service.paper_plans.NativePaperPlanUnavailableError: PAPER_SETTINGS_ACTUAL_LATEST_P4_REQUIRED"
+      ]
+    },
+    {
+      "fingerprint": "964a7da70d75445d81e6ac5cfc4d436aad156a16dbc4f5ec776f4350a3b8e153",
+      "id": "tests/unit/service/test_default_paper_execution.py::test_detached_request_failure_remains_until_original_close_consumes_it",
+      "kind": "failed",
+      "lines": [
+        "E   RuntimeError: actual detached original MARKET failure"
+      ]
+    },
+    {
+      "fingerprint": "5d751d53aea94c0911e867f8f46ab048d8a864d1d5ecfc24f0a15d696f5e93f3",
+      "id": "tests/unit/service/test_default_paper_execution.py::test_original_service_recovers_same_file_created_and_holds_sent_before_s9[CREATED]",
+      "kind": "failed",
+      "lines": [
+        "E   Failed: DID NOT RAISE CancelledError"
+      ]
+    },
+    {
+      "fingerprint": "5d751d53aea94c0911e867f8f46ab048d8a864d1d5ecfc24f0a15d696f5e93f3",
+      "id": "tests/unit/service/test_default_paper_execution.py::test_original_service_recovers_same_file_created_and_holds_sent_before_s9[SENT]",
+      "kind": "failed",
+      "lines": [
+        "E   Failed: DID NOT RAISE CancelledError"
+      ]
+    },
+    {
+      "fingerprint": "933c8da8586e07bea67c83e5f97cbf9c47cb8fad82580a8b9c35dba29f6554d7",
+      "id": "tests/unit/service/test_default_paper_full_path.py::test_default_paper_ioc_expiry_restores_same_physical_terminal_state",
+      "kind": "failed",
+      "lines": [
+        "E   trader.sys.service.paper_plans.NativePaperPlanUnavailableError: PAPER_SETTINGS_ACTUAL_LATEST_P4_REQUIRED"
+      ]
+    },
+    {
+      "fingerprint": "b97a1c4741aeda18a74680bd3ebdb1ec07ef42616ea6e2b52776593288b211c6",
+      "id": "tests/unit/service/test_native_paper_contract_prices.py::test_actual_raw_price_reuses_maximum_closed_history_and_keeps_native_lineage",
+      "kind": "failed",
+      "lines": [
+        "E   AssertionError: assert OwnedContractPrice(key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), price=Decimal('82786.2500'), event_ms=1795546795905, received_mono_ns=1260455478092, received_utc_ns=1795546795907025770, open_time_ms=1795546680000, closed=True, connection='fstream/market', generation=1, frame_sequence=21) is OwnedContractPrice(key=InstrumentKey(segment=<Con"
+      ]
+    },
+    {
+      "fingerprint": "7ecd76f93725da3d891d6d19d0eb47b8e2d662631188dcde697adc28d6eca9c6",
+      "id": "tests/unit/service/test_native_paper_economic_currentness.py::test_actual_setting_refuses_an_installed_successor_machine_before_any_effect[worker]",
+      "kind": "failed",
+      "lines": [
+        "E   assert 0 == 1",
+        "E    +  where 0 = len([])",
+        "E    +    where [] = _Observed(operations=[], outcomes=[], worker=[]).operations"
+      ]
+    },
+    {
+      "fingerprint": "7ecd76f93725da3d891d6d19d0eb47b8e2d662631188dcde697adc28d6eca9c6",
+      "id": "tests/unit/service/test_native_paper_economic_currentness.py::test_actual_setting_refuses_an_installed_successor_machine_before_any_effect[operation]",
+      "kind": "failed",
+      "lines": [
+        "E   assert 0 == 1",
+        "E    +  where 0 = len([])",
+        "E    +    where [] = _Observed(operations=[], outcomes=[], worker=[]).operations"
+      ]
+    },
+    {
+      "fingerprint": "7ecd76f93725da3d891d6d19d0eb47b8e2d662631188dcde697adc28d6eca9c6",
+      "id": "tests/unit/service/test_native_paper_economic_currentness.py::test_actual_setting_is_never_judged_by_the_primary_dispatch_restriction",
+      "kind": "failed",
+      "lines": [
+        "E   assert 0 == 1",
+        "E    +  where 0 = len([])",
+        "E    +    where [] = _Observed(operations=[], outcomes=[], worker=[]).operations"
+      ]
+    },
+    {
+      "fingerprint": "2b7d5f30f65c522adcfcc72ee5c5965e30787cd30e1094b055a42198775e9635",
+      "id": "tests/unit/service/test_native_paper_economic_currentness.py::test_actual_primary_dispatch_restriction_judges_the_current_root_by_content",
+      "kind": "failed",
+      "lines": [
+        "E   AssertionError: assert None in frozenset({'QUALITY_INVALIDATED', 'QUALITY_UNAVAILABLE', 'GLOBAL_NO_TRADE', 'SYMBOL_QUALITY_UNAVAILABLE', 'QUALITY_AGED', 'SYMBOL_GATE_CLOSED', 'LISTING_CLOSED'})",
+        "E    +  where None = <function test_actual_primary_dispatch_restriction_judges_the_current_root_by_content.<locals>.scenario.<locals>.restriction at 0x?>()"
+      ]
+    },
+    {
+      "fingerprint": "b6831bcb7561c9f7213c6defc301de1168c3ad0c92dea27f252ef0ed8b809731",
+      "id": "tests/unit/service/test_native_paper_inputs.py::test_real_service_close_drains_pending_collection",
+      "kind": "failed",
+      "lines": [
+        "E   assert <trader.sys.service.paper_runtime.NativePaperRuntime object at 0x?> is None",
+        "E    +  where <trader.sys.service.paper_runtime.NativePaperRuntime object at 0x?> = <trader.sys.service.paper_service.NativePaperService object at 0x?>._runtime"
+      ]
+    },
+    {
+      "fingerprint": "22f28e50eeaeef675a8492ee82588bcd4964f32c7982637110ec8a8fdd9cbbf6",
+      "id": "tests/unit/service/test_native_paper_market_delivery.py::test_delayed_primary_fill_is_observed_and_protected_before_market_ack",
+      "kind": "failed",
+      "lines": [
+        "E   RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED",
+        "E   trader.risk.memory_store.InvalidCommit: native PAPER entry economic predecessor changed"
+      ]
+    },
+    {
+      "fingerprint": "22f28e50eeaeef675a8492ee82588bcd4964f32c7982637110ec8a8fdd9cbbf6",
+      "id": "tests/unit/service/test_native_paper_market_delivery.py::test_terminal_delivery_full_rollback_keeps_cursor_and_operation_debt",
+      "kind": "failed",
+      "lines": [
+        "E   RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED",
+        "E   trader.risk.memory_store.InvalidCommit: native PAPER entry economic predecessor changed"
+      ]
+    },
+    {
+      "fingerprint": "22f28e50eeaeef675a8492ee82588bcd4964f32c7982637110ec8a8fdd9cbbf6",
+      "id": "tests/unit/service/test_native_paper_market_delivery.py::test_cancelled_market_observer_keeps_loan_until_real_child_finally",
+      "kind": "failed",
+      "lines": [
+        "E   RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED",
+        "E   trader.risk.memory_store.InvalidCommit: native PAPER entry economic predecessor changed"
+      ]
+    },
+    {
+      "fingerprint": "22f28e50eeaeef675a8492ee82588bcd4964f32c7982637110ec8a8fdd9cbbf6",
+      "id": "tests/unit/service/test_native_paper_market_refresh.py::test_actual_positive_rtt_market_full_fills_once_and_completes_primary_protection",
+      "kind": "failed",
+      "lines": [
+        "E   RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED",
+        "E   trader.risk.memory_store.InvalidCommit: native PAPER entry economic predecessor changed"
+      ]
+    },
+    {
+      "fingerprint": "22f28e50eeaeef675a8492ee82588bcd4964f32c7982637110ec8a8fdd9cbbf6",
+      "id": "tests/unit/service/test_native_paper_market_refresh.py::test_actual_market_pre_effect_cancel_has_no_full_and_releases_only_after_barrier",
+      "kind": "failed",
+      "lines": [
+        "E   RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED",
+        "E   trader.risk.memory_store.InvalidCommit: native PAPER entry economic predecessor changed"
+      ]
+    },
+    {
+      "fingerprint": "22f28e50eeaeef675a8492ee82588bcd4964f32c7982637110ec8a8fdd9cbbf6",
+      "id": "tests/unit/service/test_native_paper_market_refresh.py::test_actual_market_observer_cancel_after_full_retains_install_lock_and_accounting",
+      "kind": "failed",
+      "lines": [
+        "E   RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED",
+        "E   trader.risk.memory_store.InvalidCommit: native PAPER entry economic predecessor changed"
+      ]
+    },
+    {
+      "fingerprint": "22f28e50eeaeef675a8492ee82588bcd4964f32c7982637110ec8a8fdd9cbbf6",
+      "id": "tests/unit/service/test_native_paper_market_refresh.py::test_actual_market_refresh_expired_horizon_refuses_before_effect_and_restores",
+      "kind": "failed",
+      "lines": [
+        "E   RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED",
+        "E   trader.risk.memory_store.InvalidCommit: native PAPER entry economic predecessor changed"
+      ]
+    },
+    {
+      "fingerprint": "22f28e50eeaeef675a8492ee82588bcd4964f32c7982637110ec8a8fdd9cbbf6",
+      "id": "tests/unit/service/test_native_paper_market_refresh.py::test_actual_market_changed_current_digest_refuses_before_full_then_restores",
+      "kind": "failed",
+      "lines": [
+        "E   RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED",
+        "E   trader.risk.memory_store.InvalidCommit: native PAPER entry economic predecessor changed"
+      ]
+    },
+    {
+      "fingerprint": "22f28e50eeaeef675a8492ee82588bcd4964f32c7982637110ec8a8fdd9cbbf6",
+      "id": "tests/unit/service/test_native_paper_market_refresh.py::test_actual_market_initial_read_observer_loss_retains_read_work_until_barrier",
+      "kind": "failed",
+      "lines": [
+        "E   RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED",
+        "E   trader.risk.memory_store.InvalidCommit: native PAPER entry economic predecessor changed"
+      ]
+    },
+    {
+      "fingerprint": "22f28e50eeaeef675a8492ee82588bcd4964f32c7982637110ec8a8fdd9cbbf6",
+      "id": "tests/unit/service/test_native_paper_market_refresh.py::test_actual_positive_rtt_market_call_cost_diagnostic",
+      "kind": "failed",
+      "lines": [
+        "E   RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED",
+        "E   trader.risk.memory_store.InvalidCommit: native PAPER entry economic predecessor changed"
+      ]
+    },
+    {
+      "fingerprint": "22f28e50eeaeef675a8492ee82588bcd4964f32c7982637110ec8a8fdd9cbbf6",
+      "id": "tests/unit/service/test_native_paper_market_refresh.py::test_actual_positive_rtt_market_copy_contributor_diagnostic",
+      "kind": "failed",
+      "lines": [
+        "E   RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED",
+        "E   trader.risk.memory_store.InvalidCommit: native PAPER entry economic predecessor changed"
+      ]
+    },
+    {
+      "fingerprint": "22f28e50eeaeef675a8492ee82588bcd4964f32c7982637110ec8a8fdd9cbbf6",
+      "id": "tests/unit/service/test_native_paper_market_refresh.py::test_actual_positive_rtt_market_stack_location_diagnostic",
+      "kind": "failed",
+      "lines": [
+        "E   RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED",
+        "E   trader.risk.memory_store.InvalidCommit: native PAPER entry economic predecessor changed"
+      ]
+    },
+    {
+      "fingerprint": "8dff785127ae2cfd9fc5d268c262f62567a4635462630988111191b8d6a6d262",
+      "id": "tests/unit/service/test_native_paper_market_refresh.py::test_actual_never_primary_flat_market_pair_rollback_has_no_full_then_restores",
+      "kind": "failed",
+      "lines": [
+        "E   AssertionError: assert NativePaperMachineSnapshot(publication_id='2d99f8bb2faeb73450329d724a9500abf3132b2b4646d1677530b5c6fa1d8470', risk_digest='5efb121c6cf8bbd7cb0d85a4deb8e1a2fd7bbe84fa8a8ae116043cc0b8286519', dispatches=(), orders=(), dispatch_states=()) is NativePaperMachineSnapshot(publication_id='2d99f8bb2faeb73450329d724a9500abf3132b2b4646d1677530b5c6fa1d8470', risk_digest='5efb121c6cf",
+        "E    +  where NativePaperMachineSnapshot(publication_id='2d99f8bb2faeb73450329d724a9500abf3132b2b4646d1677530b5c6fa1d8470', risk_digest='5efb121c6cf8bbd7cb0d85a4deb8e1a2fd7bbe84fa8a8ae116043cc0b8286519', dispatches=(), orders=(), dispatch_states=()) = machine_snapshot()",
+        "E    +    where machine_snapshot = <trader.risk.native_paper.NativePaperRiskRepository object at 0x?>.machine_snapshot",
+        "E    +      where <trader.risk.native_paper.NativePaperRiskRepository object at 0x?> = InitialCase(runtime=<trader.sys.service.paper_runtime.NativePaperRuntime object at 0x?>, owner=<trader.risk.native_paper.NativePaperRiskRepository object at 0x?>, paper=<trader.store.repos.paper.PaperRepository object at 0x?>, financial=<trader.sys.service.paper_financial_source.NativePaperFinancialSource object"
+      ]
+    },
+    {
+      "fingerprint": "8a4787adb1f2aea0692cab326fad71e37dffd8e13fa223091c682fc05770879d",
+      "id": "tests/unit/service/test_native_paper_operating_recovery.py::test_startup_selector_rejects_incomplete_census_and_post_selection_race_without_fallback[missing_risk]",
+      "kind": "failed",
+      "lines": [
+        "E   AssertionError:",
+        "E   - PAPER_NATIVE_RESTORE_COMPLETE_PAIR_REQUIRED",
+        "E   + PAPER_NATIVE_FLAT_ORIGINAL_CURRENT_READ_REQUIRED"
+      ]
+    },
+    {
+      "fingerprint": "b5a09e50e38be15827cb4b3d3bb7620e68a1b176d66af2acf208f32cdfd769a1",
+      "id": "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_actual_primary_debts_are_refused_and_synthetic_completion_is_durable_and_reverified",
+      "kind": "failed",
+      "lines": [
+        "E   AssertionError: assert <SettingsVerdict.NOT_SENT: 'NOT_SENT'> is <SettingsVerdict.READY: 'READY'>",
+        "E    +  where <SettingsVerdict.NOT_SENT: 'NOT_SENT'> = SettingsOutcome(verdict=<SettingsVerdict.NOT_SENT: 'NOT_SENT'>, code=<RiskCode.LIMIT_LEVERAGE: 'RISK.LIMIT_LEVERAGE'>, leverage=None, writes=(<WriteOperation.LEVERAGE: 'LEVERAGE'>,)).verdict",
+        "E    +  and   <SettingsVerdict.READY: 'READY'> = SettingsVerdict.READY"
+      ]
+    },
+    {
+      "fingerprint": "82dda28b9d3f3d347e535875d2cc87d79afc2f886e3aefa6a9a7db7ee3942ae6",
+      "id": "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_volatile_publication_before_full_is_judged_by_content[invalidate]",
+      "kind": "failed",
+      "lines": [
+        "E   AssertionError: RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.STALE_MARKET_DATA: 'NTC.STALE_MARKET_DATA'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, ",
+        "E   assert None is not None",
+        "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.STALE_MARKET_DATA: 'NTC.STALE_MARKET_DATA'>,), binding_constraint=None, approved_quantity=None, approved",
+        "E    +    where GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.STALE_MARKET_DATA: 'NTC.STALE_MARKET_DATA'>,), binding_constraint=None, approved_quantity=None, approved_noti"
+      ]
+    },
+    {
+      "fingerprint": "b5a09e50e38be15827cb4b3d3bb7620e68a1b176d66af2acf208f32cdfd769a1",
+      "id": "tests/unit/service/test_native_paper_primary_observed.py::test_actual_manual_primary_new_receptions_publish_scalar_full_and_retain_effect_debt",
+      "kind": "failed",
+      "lines": [
+        "E   AssertionError: assert <SettingsVerdict.NOT_SENT: 'NOT_SENT'> is <SettingsVerdict.READY: 'READY'>",
+        "E    +  where <SettingsVerdict.NOT_SENT: 'NOT_SENT'> = SettingsOutcome(verdict=<SettingsVerdict.NOT_SENT: 'NOT_SENT'>, code=<RiskCode.LIMIT_LEVERAGE: 'RISK.LIMIT_LEVERAGE'>, leverage=None, writes=(<WriteOperation.LEVERAGE: 'LEVERAGE'>,)).verdict",
+        "E    +  and   <SettingsVerdict.READY: 'READY'> = SettingsVerdict.READY"
+      ]
+    },
+    {
+      "fingerprint": "b5a09e50e38be15827cb4b3d3bb7620e68a1b176d66af2acf208f32cdfd769a1",
+      "id": "tests/unit/service/test_native_paper_primary_observed.py::test_genuine_primary_tx2_post_full_source_error_keeps_sent_and_retires_original_work",
+      "kind": "failed",
+      "lines": [
+        "E   AssertionError: assert <SettingsVerdict.NOT_SENT: 'NOT_SENT'> is <SettingsVerdict.READY: 'READY'>",
+        "E    +  where <SettingsVerdict.NOT_SENT: 'NOT_SENT'> = SettingsOutcome(verdict=<SettingsVerdict.NOT_SENT: 'NOT_SENT'>, code=<RiskCode.LIMIT_LEVERAGE: 'RISK.LIMIT_LEVERAGE'>, leverage=None, writes=(<WriteOperation.LEVERAGE: 'LEVERAGE'>,)).verdict",
+        "E    +  and   <SettingsVerdict.READY: 'READY'> = SettingsVerdict.READY"
+      ]
+    },
+    {
+      "fingerprint": "b5a09e50e38be15827cb4b3d3bb7620e68a1b176d66af2acf208f32cdfd769a1",
+      "id": "tests/unit/service/test_native_paper_primary_observed.py::test_genuine_primary_reception_source_error_keeps_committed_order_and_cursor_debt",
+      "kind": "failed",
+      "lines": [
+        "E   AssertionError: assert <SettingsVerdict.NOT_SENT: 'NOT_SENT'> is <SettingsVerdict.READY: 'READY'>",
+        "E    +  where <SettingsVerdict.NOT_SENT: 'NOT_SENT'> = SettingsOutcome(verdict=<SettingsVerdict.NOT_SENT: 'NOT_SENT'>, code=<RiskCode.LIMIT_LEVERAGE: 'RISK.LIMIT_LEVERAGE'>, leverage=None, writes=(<WriteOperation.LEVERAGE: 'LEVERAGE'>,)).verdict",
+        "E    +  and   <SettingsVerdict.READY: 'READY'> = SettingsVerdict.READY"
+      ]
+    },
+    {
+      "fingerprint": "b5a09e50e38be15827cb4b3d3bb7620e68a1b176d66af2acf208f32cdfd769a1",
+      "id": "tests/unit/service/test_native_paper_query_lifecycle.py::test_genuine_query_failure_uses_actual_rollback_or_committed_receipt[in_body]",
+      "kind": "failed",
+      "lines": [
+        "E   AssertionError: assert <SettingsVerdict.NOT_SENT: 'NOT_SENT'> is <SettingsVerdict.READY: 'READY'>",
+        "E    +  where <SettingsVerdict.NOT_SENT: 'NOT_SENT'> = SettingsOutcome(verdict=<SettingsVerdict.NOT_SENT: 'NOT_SENT'>, code=<RiskCode.LIMIT_LEVERAGE: 'RISK.LIMIT_LEVERAGE'>, leverage=None, writes=(<WriteOperation.LEVERAGE: 'LEVERAGE'>,)).verdict",
+        "E    +  and   <SettingsVerdict.READY: 'READY'> = SettingsVerdict.READY"
+      ]
+    },
+    {
+      "fingerprint": "b5a09e50e38be15827cb4b3d3bb7620e68a1b176d66af2acf208f32cdfd769a1",
+      "id": "tests/unit/service/test_native_paper_query_lifecycle.py::test_genuine_query_failure_uses_actual_rollback_or_committed_receipt[post_commit]",
+      "kind": "failed",
+      "lines": [
+        "E   AssertionError: assert <SettingsVerdict.NOT_SENT: 'NOT_SENT'> is <SettingsVerdict.READY: 'READY'>",
+        "E    +  where <SettingsVerdict.NOT_SENT: 'NOT_SENT'> = SettingsOutcome(verdict=<SettingsVerdict.NOT_SENT: 'NOT_SENT'>, code=<RiskCode.LIMIT_LEVERAGE: 'RISK.LIMIT_LEVERAGE'>, leverage=None, writes=(<WriteOperation.LEVERAGE: 'LEVERAGE'>,)).verdict",
+        "E    +  and   <SettingsVerdict.READY: 'READY'> = SettingsVerdict.READY"
+      ]
+    },
+    {
+      "fingerprint": "b5a09e50e38be15827cb4b3d3bb7620e68a1b176d66af2acf208f32cdfd769a1",
+      "id": "tests/unit/service/test_native_paper_query_lifecycle.py::test_genuine_engine_boot_mutation_refuses_before_read_or_full",
+      "kind": "failed",
+      "lines": [
+        "E   AssertionError: assert <SettingsVerdict.NOT_SENT: 'NOT_SENT'> is <SettingsVerdict.READY: 'READY'>",
+        "E    +  where <SettingsVerdict.NOT_SENT: 'NOT_SENT'> = SettingsOutcome(verdict=<SettingsVerdict.NOT_SENT: 'NOT_SENT'>, code=<RiskCode.LIMIT_LEVERAGE: 'RISK.LIMIT_LEVERAGE'>, leverage=None, writes=(<WriteOperation.LEVERAGE: 'LEVERAGE'>,)).verdict",
+        "E    +  and   <SettingsVerdict.READY: 'READY'> = SettingsVerdict.READY"
+      ]
+    },
+    {
+      "fingerprint": "b5a09e50e38be15827cb4b3d3bb7620e68a1b176d66af2acf208f32cdfd769a1",
+      "id": "tests/unit/service/test_native_paper_query_lifecycle.py::test_genuine_open_budget_cut_stops_reads_with_unfresh_held_terminal",
+      "kind": "failed",
+      "lines": [
+        "E   AssertionError: assert <SettingsVerdict.NOT_SENT: 'NOT_SENT'> is <SettingsVerdict.READY: 'READY'>",
+        "E    +  where <SettingsVerdict.NOT_SENT: 'NOT_SENT'> = SettingsOutcome(verdict=<SettingsVerdict.NOT_SENT: 'NOT_SENT'>, code=<RiskCode.LIMIT_LEVERAGE: 'RISK.LIMIT_LEVERAGE'>, leverage=None, writes=(<WriteOperation.LEVERAGE: 'LEVERAGE'>,)).verdict",
+        "E    +  and   <SettingsVerdict.READY: 'READY'> = SettingsVerdict.READY"
+      ]
+    },
+    {
+      "fingerprint": "b5a09e50e38be15827cb4b3d3bb7620e68a1b176d66af2acf208f32cdfd769a1",
+      "id": "tests/unit/service/test_native_paper_query_lifecycle.py::test_genuine_expired_horizon_issues_no_read_or_native_work",
+      "kind": "failed",
+      "lines": [
+        "E   AssertionError: assert <SettingsVerdict.NOT_SENT: 'NOT_SENT'> is <SettingsVerdict.READY: 'READY'>",
+        "E    +  where <SettingsVerdict.NOT_SENT: 'NOT_SENT'> = SettingsOutcome(verdict=<SettingsVerdict.NOT_SENT: 'NOT_SENT'>, code=<RiskCode.LIMIT_LEVERAGE: 'RISK.LIMIT_LEVERAGE'>, leverage=None, writes=(<WriteOperation.LEVERAGE: 'LEVERAGE'>,)).verdict",
+        "E    +  and   <SettingsVerdict.READY: 'READY'> = SettingsVerdict.READY"
+      ]
+    },
+    {
+      "fingerprint": "b5a09e50e38be15827cb4b3d3bb7620e68a1b176d66af2acf208f32cdfd769a1",
+      "id": "tests/unit/service/test_native_paper_query_lifecycle.py::test_genuine_finish_delivery_after_horizon_never_claims_fresh_census",
+      "kind": "failed",
+      "lines": [
+        "E   AssertionError: assert <SettingsVerdict.NOT_SENT: 'NOT_SENT'> is <SettingsVerdict.READY: 'READY'>",
+        "E    +  where <SettingsVerdict.NOT_SENT: 'NOT_SENT'> = SettingsOutcome(verdict=<SettingsVerdict.NOT_SENT: 'NOT_SENT'>, code=<RiskCode.LIMIT_LEVERAGE: 'RISK.LIMIT_LEVERAGE'>, leverage=None, writes=(<WriteOperation.LEVERAGE: 'LEVERAGE'>,)).verdict",
+        "E    +  and   <SettingsVerdict.READY: 'READY'> = SettingsVerdict.READY"
+      ]
+    },
+    {
+      "fingerprint": "b5a09e50e38be15827cb4b3d3bb7620e68a1b176d66af2acf208f32cdfd769a1",
+      "id": "tests/unit/service/test_native_paper_query_lifecycle.py::test_hostile_trust_cache_invalidation_requires_actual_budgeted_full_replay",
+      "kind": "failed",
+      "lines": [
+        "E   AssertionError: assert <SettingsVerdict.NOT_SENT: 'NOT_SENT'> is <SettingsVerdict.READY: 'READY'>",
+        "E    +  where <SettingsVerdict.NOT_SENT: 'NOT_SENT'> = SettingsOutcome(verdict=<SettingsVerdict.NOT_SENT: 'NOT_SENT'>, code=<RiskCode.LIMIT_LEVERAGE: 'RISK.LIMIT_LEVERAGE'>, leverage=None, writes=(<WriteOperation.LEVERAGE: 'LEVERAGE'>,)).verdict",
+        "E    +  and   <SettingsVerdict.READY: 'READY'> = SettingsVerdict.READY"
+      ]
+    },
+    {
+      "fingerprint": "b5a09e50e38be15827cb4b3d3bb7620e68a1b176d66af2acf208f32cdfd769a1",
+      "id": "tests/unit/service/test_native_paper_query_lifecycle.py::test_genuine_final_census_preserves_unknown_reservation_math_and_actual_debts",
+      "kind": "failed",
+      "lines": [
+        "E   AssertionError: assert <SettingsVerdict.NOT_SENT: 'NOT_SENT'> is <SettingsVerdict.READY: 'READY'>",
+        "E    +  where <SettingsVerdict.NOT_SENT: 'NOT_SENT'> = SettingsOutcome(verdict=<SettingsVerdict.NOT_SENT: 'NOT_SENT'>, code=<RiskCode.LIMIT_LEVERAGE: 'RISK.LIMIT_LEVERAGE'>, leverage=None, writes=(<WriteOperation.LEVERAGE: 'LEVERAGE'>,)).verdict",
+        "E    +  and   <SettingsVerdict.READY: 'READY'> = SettingsVerdict.READY"
+      ]
+    },
+    {
+      "fingerprint": "cab64dd7fab481bb97237974ebbf8c810a31be229faf19db7d254e3735294d0f",
+      "id": "tests/unit/service/test_native_paper_query_lifecycle.py::test_genuine_query_private_registry_keeps_debt_until_original_physical_reap",
+      "kind": "failed",
+      "lines": [
+        "E   AssertionError: no fresh actual manual top and open gate: {\"data_unknown\": false, \"global\": {\"allows_entries\": false, \"clock_state\": \"OK\", \"codes\": [\"NTC.STALE_MARKET_DATA\"], \"complete\": true, \"connections\": [[\"fstream/market\", {\"complete\": true, \"evidence\": [[\"silence_ms\", 762], [\"limit_ms\", 3000]], \"kind\": \"CONNECTION\", \"reasons\": [], \"state\": \"FRESH\", \"status\": \"PASS\"}], [\"fstream/public\", ",
+        "E   assert 2102397634180 < 2102390794239",
+        "E    +  where 2102397634180 = monotonic_ns()",
+        "E    +    where monotonic_ns = <trader_domain.clock.SystemClock object at 0x?>.monotonic_ns",
+        "E    +      where <trader_domain.clock.SystemClock object at 0x?> = <tests.unit.service.test_native_paper_order_records._NativeHubReads object at 0x?>.clock"
+      ]
+    },
+    {
+      "fingerprint": "a9636196b5b6199b711d1a854b0e660c04435ce376b40ca6d865fd4902f51175",
+      "id": "tests/unit/service/test_native_paper_read_data.py::test_actual_issued_read_still_refuses_each_changed_financial_component",
+      "kind": "failed",
+      "lines": [
+        "E   AssertionError: Regex pattern did not match.",
+        "E     Expected regex: 'immutable work capture changed'",
+        "E     Actual message: 'owned Clock original controller owner required'"
+      ]
+    },
+    {
+      "fingerprint": "c2ebe6892ef6c2b3e98b373bca0f95bd6cbb7875a1ef1030e7522665ff829522",
+      "id": "tests/unit/service/test_native_paper_receiver_reads.py::test_genuine_receiver_query_uses_one_active_read_and_original_writer_budget",
+      "kind": "failed",
+      "lines": [
+        "E   AssertionError: no fresh actual manual top and open gate: {\"data_unknown\": false, \"global\": {\"allows_entries\": false, \"clock_state\": \"OK\", \"codes\": [\"NTC.STALE_MARKET_DATA\"], \"complete\": true, \"connections\": [[\"fstream/market\", {\"complete\": true, \"evidence\": [[\"silence_ms\", 531], [\"limit_ms\", 3000]], \"kind\": \"CONNECTION\", \"reasons\": [], \"state\": \"FRESH\", \"status\": \"PASS\"}], [\"fstream/public\", ",
+        "E   assert 2183703384902 < 2183685945298",
+        "E    +  where 2183703384902 = monotonic_ns()",
+        "E    +    where monotonic_ns = <trader_domain.clock.SystemClock object at 0x?>.monotonic_ns",
+        "E    +      where <trader_domain.clock.SystemClock object at 0x?> = <tests.unit.service.test_native_paper_order_records._NativeHubReads object at 0x?>.clock"
+      ]
+    },
+    {
+      "fingerprint": "be8b5ac770c49dbcaea6d9f204b62384879c4d3d0d19ceb812a95b828ab72a13",
+      "id": "tests/unit/service/test_native_paper_service.py::test_genuine_fresh_core_opens_paper_once_before_loader_and_returns_original_active_graph",
+      "kind": "failed",
+      "lines": [
+        "E   KeyError: '_transport'"
+      ]
+    },
+    {
+      "fingerprint": "b5a09e50e38be15827cb4b3d3bb7620e68a1b176d66af2acf208f32cdfd769a1",
+      "id": "tests/unit/service/test_native_paper_system_journal.py::test_genuine_manual_p4_system_setting_publishes_full_and_original_outcome_once",
+      "kind": "failed",
+      "lines": [
+        "E   AssertionError: assert <SettingsVerdict.NOT_SENT: 'NOT_SENT'> is <SettingsVerdict.READY: 'READY'>",
+        "E    +  where <SettingsVerdict.NOT_SENT: 'NOT_SENT'> = SettingsOutcome(verdict=<SettingsVerdict.NOT_SENT: 'NOT_SENT'>, code=<RiskCode.LIMIT_LEVERAGE: 'RISK.LIMIT_LEVERAGE'>, leverage=None, writes=(<WriteOperation.LEVERAGE: 'LEVERAGE'>,)).verdict",
+        "E    +  and   <SettingsVerdict.READY: 'READY'> = SettingsVerdict.READY"
+      ]
+    },
+    {
+      "fingerprint": "6c1180f9f97cf9a697f0ce74a33ea5705592c3e3595e4bc67c6a98a79ba3e57a",
+      "id": "tests/unit/service/test_native_paper_system_journal.py::test_genuine_setting_observer_cancel_after_full_retains_install_and_sent_debt",
+      "kind": "failed",
+      "lines": [
+        "E   Failed: actual setting economic FULL was not reached"
+      ]
+    },
+    {
+      "fingerprint": "9c3cb13e108d9e02329a052935550135f90849d19a7401b7dcff4a8165b7b179",
+      "id": "tests/unit/service/test_native_paper_system_journal.py::test_genuine_created_system_closes_and_reopens_same_sqlite_for_original_o2_once",
+      "kind": "failed",
+      "lines": [
+        "E   StopIteration",
+        "E   RuntimeError: async generator raised StopIteration"
+      ]
+    },
+    {
+      "fingerprint": "8efd94c6478c008dbb0e2ce60321d0ddc6b4a28ebed9de738b9d563e51191000",
+      "id": "tests/unit/service/test_native_paper_system_journal.py::test_genuine_leverage_outcome_closes_sqlite_and_restores_same_paired_history[none]",
+      "kind": "failed",
+      "lines": [
+        "E   AssertionError: assert (AuditHead(database_name='paper.db', sequence=17, row_hash='e70e587dc3285fd7bc8c10b3370a4391294bd07518b042b16bf662e02471708f'), ((1, 'PAPER_TRANSITION_V1', 'e33fa144eddcc6df7603417a93077b75795a8fcaead259669624430564af0427', 2), (2, 'PAPER_FINANCIAL_V1', 'aa94847c09be5dd1de8ee89330d5b90d38aa5a613d41c9a4dac0ec9c08ea14ad', 3), (3, 'PAPER_RISK_PUBLICATION_V2', '16c9de93452cb",
+        "E",
+        "E     At index 0 diff: AuditHead(database_name='paper.db', sequence=17, row_hash='e70e587dc3285fd7bc8c10b3370a4391294bd07518b042b16bf662e02471708f') != AuditHead(database_name='paper.db', sequence=16, row_hash='3bc2acb791b73f047f0a0a4e57d48ebae585d4435562e1c5c5658dc185935717')",
+        "E",
+        "E     Full diff:",
+        "E       (",
+        "E           AuditHead(",
+        "E               database_name='paper.db',",
+        "E     -         sequence=16,",
+        "E     ?                   ^",
+        "E     +         sequence=17,",
+        "E     ?                   ^",
+        "E     -         row_hash='3bc2acb791b73f047f0a0a4e57d48ebae585d4435562e1c5c5658dc185935717',",
+        "E     +         row_hash='e70e587dc3285fd7bc8c10b3370a4391294bd07518b042b16bf662e02471708f',",
+        "E           ),",
+        "E           (",
+        "E               (",
+        "E                   1,",
+        "E                   'PAPER_TRANSITION_V1',",
+        "E                   'e33fa144eddcc6df7603417a93077b75795a8fcaead259669624430564af0427',",
+        "E                   2,",
+        "E               ),",
+        "E               (",
+        "E                   2,",
+        "E                   'PAPER_FINANCIAL_V1',",
+        "E                   'aa94847c09be5dd1de8ee89330d5b90d38aa5a613d41c9a4dac0ec9c08ea14ad',",
+        "E                   3,",
+        "E               ),",
+        "E               (",
+        "E                   3,",
+        "E                   'PAPER_RISK_PUBLICATION_V2',",
+        "E                   '16c9de93452cb7241c8620fea11a6c71075fbe59de785c8f87dda000b645030e',",
+        "E                   4,",
+        "E               ),",
+        "E               (",
+        "E                   4,",
+        "E                   'PAPER_RISK_PUBLICATION_V2',",
+        "E                   '40f2be1b701ca8283a220749f2a8cd644af691c333ea13b1ff0e529a40df8289',",
+        "E                   7,",
+        "E               ),",
+        "E               (",
+        "E                   5,",
+        "E                   'PAPER_CONFIGURATION_ACTIVATION_V1',",
+        "E                   '4309442b28d4c48b51b676eb57dbeb0a92f486eebb891e5b928ca4496b3dcbeb',",
+        "E                   8,",
+        "E               ),",
+        "E               (",
+        "E                   6,",
+        "E                   'PAPER_RISK_PUBLICATION_V2',",
+        "E                   '21e4877b0ae07dc59d487fe72c3bc88f319bd472abb2f6320eb189409bdf729d',",
+        "E                   10,",
+        "E               ),",
+        "E               (",
+        "E                   7,",
+        "E                   'PAPER_RISK_PUBLICATION_V2',",
+        "E                   'b9b39c865acadde247b6f9ee9c39c894e0dec2748fb2f4bdf083ff4d31513fff',",
+        "E                   11,",
+        "E               ),",
+        "E               (",
+        "E                   8,",
+        "E                   'PAPER_RISK_PUBLICATION_V2',",
+        "E                   'd6a636cde2d4c5e77d391ab45dc01c99537c35ba49a59508de213747bc75c661',",
+        "E                   12,",
+        "E               ),",
+        "E               (",
+        "E                   9,",
+        "E                   'PAPER_TRANSITION_V1',",
+        "E                   '6a7b1230d70c612e1c43892494dc78792a68446b3fe329fa626fa642f7e4a5bc',",
+        "E                   13,",
+        "E               ),",
+        "E               (",
+        "E                   10,",
+        "E                   'PAPER_FINANCIAL_V1',",
+        "E                   'a9a2900cd5710062859b2affeb4aedf2e32a2d9efcaf0634601559246bb7ab60',",
+        "E                   14,",
+        "E               ),",
+        "E               (",
+        "E                   11,",
+        "E                   'PAPER_RISK_PUBLICATION_V2',",
+        "E                   '44bf3cd58ed2150c674ca3acb9ef56dd6d8ab22ea91a570816bce8c8d7afde47',"
+      ]
+    },
+    {
+      "fingerprint": "a4a149fb15f853295def19e146d1198473c751245d5e15b3085dee4ca2fcac34",
+      "id": "tests/unit/service/test_native_paper_system_journal.py::test_genuine_system_post_full_source_error_accounts_and_retires_original_work",
+      "kind": "failed",
+      "lines": [
+        "E   RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED"
+      ]
+    },
+    {
+      "fingerprint": "b5a09e50e38be15827cb4b3d3bb7620e68a1b176d66af2acf208f32cdfd769a1",
+      "id": "tests/unit/service/test_native_paper_system_settings.py::test_genuine_system_cross_worker_custody_refuses_foreign_execution",
+      "kind": "failed",
+      "lines": [
+        "E   AssertionError: assert <SettingsVerdict.NOT_SENT: 'NOT_SENT'> is <SettingsVerdict.READY: 'READY'>",
+        "E    +  where <SettingsVerdict.NOT_SENT: 'NOT_SENT'> = SettingsOutcome(verdict=<SettingsVerdict.NOT_SENT: 'NOT_SENT'>, code=<RiskCode.LIMIT_LEVERAGE: 'RISK.LIMIT_LEVERAGE'>, leverage=None, writes=(<WriteOperation.LEVERAGE: 'LEVERAGE'>,)).verdict",
+        "E    +  and   <SettingsVerdict.READY: 'READY'> = SettingsVerdict.READY"
+      ]
+    },
+    {
+      "fingerprint": "b099a74982dad803b3e8061d5fcb822fc586b252867bef6842b186e247fd0a5a",
+      "id": "tests/unit/service/test_native_store_operating.py::test_original_per_use_guard_refuses_a_later_store_replacement",
+      "kind": "failed",
+      "lines": [
+        "E   assert None is not None"
+      ]
+    },
+    {
+      "fingerprint": "18063ef697e5191d011b170fb231f90ed75a2d1f90367e0d437dc4b0400d08f4",
+      "id": "tests/unit/service/test_paper_runtime.py::test_paper_runtime_replaced_original_financial_owner_refuses_source_without_write",
+      "kind": "failed",
+      "lines": [
+        "E   trader.store.repos.base.RepositoryError: PAPER_NATIVE_ORIGINAL_FINANCIAL_OWNER_REQUIRED"
+      ]
+    },
+    {
+      "fingerprint": "548af1cb1e4282240645ce2676c44fd5087f7e9599ed7cf39305121b328de86b",
+      "id": "tests/unit/service/test_paper_runtime.py::test_native_configuration_positive_diagnostic_profile",
+      "kind": "failed",
+      "lines": [
+        "E   asyncio.exceptions.CancelledError",
+        "E   TimeoutError",
+        "E   trader.risk.paper_config.PaperConfigurationUnavailable: native configuration is not this current source"
+      ]
+    }
+  ],
+  "ownership_is_coordination_not_first_cause_diagnosis": true,
+  "risk_service_store_source_changes": [
+    "src/trader/risk/engine.py",
+    "src/trader/risk/native_paper.py",
+    "src/trader/risk/paper_config.py",
+    "src/trader/risk/presend_recheck.py",
+    "src/trader/store/repos/paper.py",
+    "src/trader/store/repos/paper_protection.py",
+    "src/trader/store/repos/paper_risk.py",
+    "src/trader/sys/service/brain.py",
+    "src/trader/sys/service/brain_account_context.py",
+    "src/trader/sys/service/brain_account_operation.py",
+    "src/trader/sys/service/brain_admin.py",
+    "src/trader/sys/service/brain_canary.py",
+    "src/trader/sys/service/brain_canary_schedule.py",
+    "src/trader/sys/service/brain_current_status.py",
+    "src/trader/sys/service/brain_installation_history.py",
+    "src/trader/sys/service/brain_portal_view.py",
+    "src/trader/sys/service/brain_status_current.py",
+    "src/trader/sys/service/brain_status_query.py",
+    "src/trader/sys/service/paper_execution.py",
+    "src/trader/sys/service/paper_financial_source.py",
+    "src/trader/sys/service/paper_protection_source.py",
+    "src/trader/sys/service/server.py"
+  ],
+  "test_input_comparison": {
+    "tests/architecture/test_import_contracts.py": {
+      "4c_sha256": "1f221c90a7da29ec58845f028b97ddf1a02a8053fb68662ae291a2fbaa7d090a",
+      "P5_sha256": "1f221c90a7da29ec58845f028b97ddf1a02a8053fb68662ae291a2fbaa7d090a",
+      "same_test_bytes": true
+    },
+    "tests/architecture/test_tripwires.py": {
+      "4c_sha256": "6b0ac64c7870662a2c3846525883a8116f5d86d73fbe40d901c7e78ebb58731c",
+      "P5_sha256": "5c3286a51c342a1b6ef7d6d5b37c8b732e671f98fc2c1928efa2e2fd5f4acb92",
+      "same_test_bytes": false
+    },
+    "tests/unit/service/test_default_paper_execution.py": {
+      "4c_sha256": "0b8364ce88e01aefb801cc16d0fe7612a5e665a6e6b299a386aeff9d320b8d7c",
+      "P5_sha256": "0b8364ce88e01aefb801cc16d0fe7612a5e665a6e6b299a386aeff9d320b8d7c",
+      "same_test_bytes": true
+    },
+    "tests/unit/service/test_default_paper_full_path.py": {
+      "4c_sha256": "4bbb839e36a443516ca95c7f2f9acae3ccb91d54f0aff466ff54dc3421a938ba",
+      "P5_sha256": "4bbb839e36a443516ca95c7f2f9acae3ccb91d54f0aff466ff54dc3421a938ba",
+      "same_test_bytes": true
+    },
+    "tests/unit/service/test_native_paper_contract_prices.py": {
+      "4c_sha256": "21f6cf4c40c638d1090ab12d5236286e66ce709898fc44a4a574e02c3202f6a4",
+      "P5_sha256": "21f6cf4c40c638d1090ab12d5236286e66ce709898fc44a4a574e02c3202f6a4",
+      "same_test_bytes": true
+    },
+    "tests/unit/service/test_native_paper_economic_currentness.py": {
+      "4c_sha256": "1be6e1d3b836cbc99775e592c794de65c1e2f7c3c2cbb3b3564cce34d11b8461",
+      "P5_sha256": "1be6e1d3b836cbc99775e592c794de65c1e2f7c3c2cbb3b3564cce34d11b8461",
+      "same_test_bytes": true
+    },
+    "tests/unit/service/test_native_paper_inputs.py": {
+      "4c_sha256": "e8215c504c7a2036fcd0d94f7c0831b74d6eed8a7e84136a6594d995ba2b0f85",
+      "P5_sha256": "e8215c504c7a2036fcd0d94f7c0831b74d6eed8a7e84136a6594d995ba2b0f85",
+      "same_test_bytes": true
+    },
+    "tests/unit/service/test_native_paper_market_delivery.py": {
+      "4c_sha256": "16f4f717f886fc4d43f66ab2219b77f41374a5f302650556b8207a995a467086",
+      "P5_sha256": "c7d7384735c399f22129425fcadbed2c36129dcf0591691389106456453339ab",
+      "same_test_bytes": false
+    },
+    "tests/unit/service/test_native_paper_market_refresh.py": {
+      "4c_sha256": "34c058a754b5806b0b6fbde4c2765ca22a0028b3806c62710e6479b2faff16ff",
+      "P5_sha256": "97775a1c4fee6e7f11fcf5604d3269de42d14670d26a61b9492ad4f362213595",
+      "same_test_bytes": false
+    },
+    "tests/unit/service/test_native_paper_operating_recovery.py": {
+      "4c_sha256": "074f89a98b1b7b35ba1e936d98d4b4a0418600e513b1e77b5ed05b44dad75989",
+      "P5_sha256": "074f89a98b1b7b35ba1e936d98d4b4a0418600e513b1e77b5ed05b44dad75989",
+      "same_test_bytes": true
+    },
+    "tests/unit/service/test_native_paper_primary_effect_receiver.py": {
+      "4c_sha256": "39c01d59438d170ef9415c9a5dfe81ec465ac1b0cbc5cc453884dd64201b2861",
+      "P5_sha256": "4281fa54f55a9a5a1260c7e08b4c1959c5d2da5bf793a9095d0c09103d348f7a",
+      "same_test_bytes": false
+    },
+    "tests/unit/service/test_native_paper_primary_observed.py": {
+      "4c_sha256": "15ae0055c1348df1074c2b939cda66ede7233559a057e11a5d8b5dfc92645f19",
+      "P5_sha256": "15ae0055c1348df1074c2b939cda66ede7233559a057e11a5d8b5dfc92645f19",
+      "same_test_bytes": true
+    },
+    "tests/unit/service/test_native_paper_query_lifecycle.py": {
+      "4c_sha256": "d5fe356280b1c2caee6de2be8db028f4daed4a32b5dabab232393f21cd675e73",
+      "P5_sha256": "d5fe356280b1c2caee6de2be8db028f4daed4a32b5dabab232393f21cd675e73",
+      "same_test_bytes": true
+    },
+    "tests/unit/service/test_native_paper_read_data.py": {
+      "4c_sha256": "4d96095dd9751c49d3ae8fdee9e9d12f726a060b146b71aa7576e4b2bd7267d1",
+      "P5_sha256": "4d96095dd9751c49d3ae8fdee9e9d12f726a060b146b71aa7576e4b2bd7267d1",
+      "same_test_bytes": true
+    },
+    "tests/unit/service/test_native_paper_receiver_reads.py": {
+      "4c_sha256": "70bed626d336aeeb1c8e8a39b37ded2c32f94c36363122c010192594943c4ab4",
+      "P5_sha256": "70bed626d336aeeb1c8e8a39b37ded2c32f94c36363122c010192594943c4ab4",
+      "same_test_bytes": true
+    },
+    "tests/unit/service/test_native_paper_service.py": {
+      "4c_sha256": "fec15c8ac60d40081ed2402d856fdff32e22522a98ac5dbe82cf1220669d77b1",
+      "P5_sha256": "fec15c8ac60d40081ed2402d856fdff32e22522a98ac5dbe82cf1220669d77b1",
+      "same_test_bytes": true
+    },
+    "tests/unit/service/test_native_paper_system_journal.py": {
+      "4c_sha256": "2e063cb0f0207ab40ca4846c797f3815d57db81d03b88240453bfde6807e5406",
+      "P5_sha256": "2e063cb0f0207ab40ca4846c797f3815d57db81d03b88240453bfde6807e5406",
+      "same_test_bytes": true
+    },
+    "tests/unit/service/test_native_paper_system_settings.py": {
+      "4c_sha256": "1ecafe7d30d9e6075000cecc8c94dd3ff46f0775ddfea662b00ba63bc52d5004",
+      "P5_sha256": "1ecafe7d30d9e6075000cecc8c94dd3ff46f0775ddfea662b00ba63bc52d5004",
+      "same_test_bytes": true
+    },
+    "tests/unit/service/test_native_store_operating.py": {
+      "4c_sha256": "c7c58c0875304e24bca9496057faa5a477b76fcabbccef3c9e6cff1ad8d430bc",
+      "P5_sha256": "c7c58c0875304e24bca9496057faa5a477b76fcabbccef3c9e6cff1ad8d430bc",
+      "same_test_bytes": true
+    },
+    "tests/unit/service/test_paper_runtime.py": {
+      "4c_sha256": "b389cf8c1265a248df4d36dd8a57a0dc70011d1df8531096c43014bd5a390ee1",
+      "P5_sha256": "b389cf8c1265a248df4d36dd8a57a0dc70011d1df8531096c43014bd5a390ee1",
+      "same_test_bytes": true
+    }
+  }
+}

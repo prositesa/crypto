@@ -1,0 +1,114 @@
+{
+  "checks": [
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--no-cache",
+        "--stdin-filename",
+        "src/trader/sys/service/selfcheck.py",
+        "-"
+      ],
+      "exit": 0,
+      "name": "selfcheck-check",
+      "stderr": "",
+      "stdout": "All checks passed!\n"
+    },
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "--stdin-filename",
+        "src/trader/sys/service/selfcheck.py",
+        "-"
+      ],
+      "exit": 0,
+      "name": "selfcheck-format",
+      "stderr": "",
+      "stdout": ""
+    },
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--no-cache",
+        "--stdin-filename",
+        "tests/unit/service/test_production_execution_inputs.py",
+        "-"
+      ],
+      "exit": 0,
+      "name": "test_production_execution_inputs-check",
+      "stderr": "",
+      "stdout": "All checks passed!\n"
+    },
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "--stdin-filename",
+        "tests/unit/service/test_production_execution_inputs.py",
+        "-"
+      ],
+      "exit": 0,
+      "name": "test_production_execution_inputs-format",
+      "stderr": "",
+      "stdout": ""
+    },
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--no-cache",
+        "--stdin-filename",
+        "tests/unit/service/test_operating_reader.py",
+        "-"
+      ],
+      "exit": 0,
+      "name": "test_operating_reader-check",
+      "stderr": "",
+      "stdout": "All checks passed!\n"
+    },
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "--stdin-filename",
+        "tests/unit/service/test_operating_reader.py",
+        "-"
+      ],
+      "exit": 0,
+      "name": "test_operating_reader-format",
+      "stderr": "",
+      "stdout": ""
+    },
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\mypy.exe",
+        "--strict",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-schema-failure-reconcile-01a20b61\\residual-v2\\mypy",
+        "--shadow-file",
+        "src/trader/sys/service/selfcheck.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-schema-failure-reconcile-01a20b61\\residual-v2\\source\\src\\trader\\sys\\service\\selfcheck.py",
+        "--shadow-file",
+        "tests/unit/service/test_production_execution_inputs.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-schema-failure-reconcile-01a20b61\\residual-v2\\source\\tests\\unit\\service\\test_production_execution_inputs.py",
+        "--shadow-file",
+        "tests/unit/service/test_operating_reader.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-schema-failure-reconcile-01a20b61\\residual-v2\\source\\tests\\unit\\service\\test_operating_reader.py",
+        "src/trader/sys/service/selfcheck.py",
+        "tests/unit/service/test_production_execution_inputs.py",
+        "tests/unit/service/test_operating_reader.py"
+      ],
+      "exit": 0,
+      "name": "mypy",
+      "stderr": "",
+      "stdout": "Success: no issues found in 3 source files\r\n"
+    }
+  ],
+  "runtime": "UNRUN",
+  "status": "GREEN"
+}

@@ -1,0 +1,29 @@
+{
+  "format": "p7.b6.security-r2.primary-source-notes.v1",
+  "purpose": "Designing a finite Linux control; these sources are not observations of the target container",
+  "local_contract": "trader_harness.supervisor.startup.guard_process establishes RLIMIT_CORE=0, umask077 and PR_SET_DUMPABLE=0 before startup input; B6 and Brain AMENDMENT6 retain actual OS/process and secret isolation",
+  "sources": [
+    {
+      "title": "Linux man-pages: proc_pid_environ(5)",
+      "url": "https://www.man7.org/linux/man-pages/man5/proc_pid_environ.5.html",
+      "supports": "Access to a target initial environment is checked with PTRACE_MODE_READ_FSCREDS"
+    },
+    {
+      "title": "Linux man-pages: proc_pid_mem(5)",
+      "url": "https://www.man7.org/linux/man-pages/man5/proc_pid_mem.5.html",
+      "supports": "Access to target process memory is checked with PTRACE_MODE_ATTACH_FSCREDS"
+    },
+    {
+      "title": "Linux upstream proc implementation: fs/proc/base.c",
+      "url": "https://raw.githubusercontent.com/torvalds/linux/master/fs/proc/base.c",
+      "supports": "mem_open and environ_open enter __mem_open/proc_mem_open; proc permission handling also shows why disappearing or hidden process errors must not count as this guard's success"
+    },
+    {
+      "title": "Linux upstream mm_access implementation: kernel/fork.c",
+      "url": "https://raw.githubusercontent.com/torvalds/linux/master/kernel/fork.c",
+      "supports": "mm_access returns EACCES after an unsuccessful access check for an existing user memory space"
+    }
+  ],
+  "inference_and_limit": "The finite control accepts open-time EACCES only, combined with matching native same-UID/caps0 attacker and two held-pidfd target-identity reads. Other errno values remain unqualified, including EPERM, ENOENT, ESRCH and EIO. The target kernel, its exact errno and the actual guard effect remain UNRUN until the official Linux workflow.",
+  "no_content_read": "The proposed attacker opens only the two synthetic target paths; on unexpected open success it closes and fails without reading contents"
+}

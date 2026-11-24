@@ -1,0 +1,123 @@
+{
+  "format": "p7.b6.security-r2.gate-cache-manifest.v1",
+  "status": "CACHE_ONLY_DEVELOPMENT_STATIC_GREEN",
+  "delta_base": {
+    "packet": "b6-composed-acceptance",
+    "manifest_sha256": "d833af9424d2fcff733771436a54714d7bbe8019546030241daa7491006793e6",
+    "git_base": "4c2399027f0b965601146b8a547e6bbeddbb40fd"
+  },
+  "source": [
+    {
+      "path": "scripts/linux_gate.py",
+      "before_sha256": "0b4e6e3cf1d7bada4f80ab2c1e6b256580a2eb7ec18e1d0eef8910802ddff35e",
+      "after_sha256": "38ae81c145a9d0d7026670d31ff3c381546e6efad75f8d60bb6fccc3657ae35e",
+      "before_blob": "db8bfc2d2a833f3f73e46bb3f2358bf273e4eca6",
+      "after_blob": "19d2f451ae0dd1ad5ad68a82f7ec4eb9adc0a4b9",
+      "bytes": 471769
+    },
+    {
+      "path": "tests/unit/scaffold/test_linux_gate_brain_composed.py",
+      "before_sha256": "8001d7d6c2d2e715c75e7a624d25dd324b51ffc75a26e136ffa04c41ee6686ce",
+      "after_sha256": "3fef0283f56df823e1e9b39752bdb21eebff8ee36a0baf42b67dcdcf5ed90f57",
+      "before_blob": "12d0017d2af825162c37301cec011a836b38b3e2",
+      "after_blob": "46c33577f9fb94d9eb713f17ed340a78f7eb971e",
+      "bytes": 19492
+    }
+  ],
+  "patch": {
+    "file": "B6_SECURITY_GATE_R2.full-index.patch",
+    "sha256": "22fd0eef90c448388b34c17c2f9be56f6b5fb2d93f5d562930c7956ed6375e05",
+    "bytes": 27121
+  },
+  "static": {
+    "file": "STATIC_PROOF.json",
+    "sha256": "9c0d4b2a8d70b59c3d08118ab7aebcc6e305a037eb917adeeaa3e85433a49a1b",
+    "source_files": 2,
+    "AST_Ruff_format_strictMypy": "GREEN",
+    "frozen_AST_inverse": "ALL_HELD"
+  },
+  "cache_patch_proof": {
+    "runs": [
+      {
+        "check_only": true,
+        "exit": 0,
+        "stderr": ""
+      },
+      {
+        "check_only": false,
+        "exit": 0,
+        "stderr": ""
+      }
+    ],
+    "after_bytes_match": true,
+    "retained": true
+  },
+  "closed_case": "brain-b6-composed",
+  "scenarios": [
+    "S01",
+    "S09"
+  ],
+  "existing_entry_fence_scope_courier_deadline": "UNCHANGED_FROM_FROZEN_D833",
+  "receipt_delta": {
+    "per_case": "security={poisoned_parent,proc_probe}",
+    "poison_names": {
+      "count": 34,
+      "file": "poison-names.json"
+    },
+    "surfaces": [
+      "argv",
+      "env",
+      "stdin",
+      "cwd",
+      "logs",
+      "results"
+    ],
+    "surface_reads": "1..16 native reader/source PID+UID and real monotonic brackets, bytes>0, SHA256, hit count",
+    "aggregate": "surface SHA256=canonical({reads:rows}) digest; bytes/hits sum; scan bracket=min(start)/max(end)",
+    "stdin": "one actual raw read hash equals the original fake observation stdin_sha256",
+    "proc_probe": "same UID1131/caps0 attacker, original alive runner PID/birth, guard<=actual two-open brackets",
+    "target_checks": "two Root PID/UID/parent/birth/pidfd metadata reads bracket attacker opens after original guard",
+    "accepted_denial": "both open() calls fail with errno.EACCES only; opened=False; bytes_read=0",
+    "rejected_as_proof": [
+      "EPERM",
+      "ENOENT",
+      "ESRCH",
+      "EIO",
+      "dead target",
+      "wrong UID",
+      "self-probe",
+      "unreaped attacker"
+    ]
+  },
+  "prepared_tests": {
+    "old_held": 18,
+    "new": 66,
+    "total": 84,
+    "executed": false
+  },
+  "causal_controls": "Read-identity and actual-hit controls recompute unrelated aggregates so the selected clause must bite",
+  "semantic_mutants_plan_unexecuted": [
+    "Pass a declared public canary into actual provider stdin/env; real leak search must fail with consistent read metrics",
+    "Omit original guard_process only in isolated fixture mutant; same-UID environ open must prevent T-S7 receipt",
+    "Remove read UID/PID comparison; corresponding consistent-aggregate hostile receipt must bite",
+    "Accept missing-process errno as denial; live-target/ENOENT/ESRCH negative controls must bite"
+  ],
+  "source_owner": "P6 actual Gate owner; parent owns Root/test fixture counterpart; contextual integrated review/gates pending",
+  "new_source_closure_dependency": "tests/unit/deploy/brain_security_controls.py",
+  "tracked_source_writes": false,
+  "frozen_packet_modified": false,
+  "product_imports_or_tests_executed": false,
+  "native_or_ssh_executed": false,
+  "provider_or_credentials_accessed": false,
+  "qualification": null,
+  "independent_source_review_granted": false,
+  "phase_accepted": false,
+  "pending": [
+    "parent Root/driver producer union",
+    "same integrated source/tool review",
+    "official Linux causal controls and semantic mutants",
+    "full selected B/required A",
+    "qualified native on Phase7 test2 only",
+    "remaining full B6/phase obligations"
+  ]
+}

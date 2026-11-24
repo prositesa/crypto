@@ -11,5 +11,8 @@ text = text.replace(old, "import copy\nimport errno\nimport hashlib\nimport stat
 old = '                "workers": [\n'
 assert text.count(old) == 1
 text = text.replace(old, '                "security": _security_grammar_data(pid),\n' + old)
+old = '                    "stdin_sha256": "5" * 64,\n'
+assert text.count(old) == 1
+text = text.replace(old, '                    "stdin_sha256": hashlib.sha256(b"synthetic-stdin").hexdigest(),\n')
 text += (ROOT / "security_tests.py.txt").read_text(encoding="utf-8")
 (ROOT / "source" / NAME).write_text(text, encoding="utf-8", newline="\n")

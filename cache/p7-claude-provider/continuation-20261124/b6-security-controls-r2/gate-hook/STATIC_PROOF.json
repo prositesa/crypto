@@ -1,0 +1,144 @@
+{
+  "format": "p7.b6.security-r2.gate-static.v1",
+  "frozen_manifest_sha256": "d833af9424d2fcff733771436a54714d7bbe8019546030241daa7491006793e6",
+  "development_static_only": true,
+  "product_imports_or_tests_executed": false,
+  "tracked_writes": false,
+  "frozen_packet_modified": false,
+  "source": {
+    "scripts/linux_gate.py": {
+      "before_sha256": "0b4e6e3cf1d7bada4f80ab2c1e6b256580a2eb7ec18e1d0eef8910802ddff35e",
+      "after_sha256": "38ae81c145a9d0d7026670d31ff3c381546e6efad75f8d60bb6fccc3657ae35e",
+      "changed_existing_AST": [
+        "_BRAIN_COMPOSED_REQUIRED_SOURCE",
+        "brain_composed_native_findings"
+      ],
+      "new_AST": [
+        "_BRAIN_COMPOSED_LEAK_SURFACES",
+        "_BRAIN_COMPOSED_POISON_NAMES",
+        "_BRAIN_COMPOSED_PROC_ATTEMPT_COUNT",
+        "_BRAIN_COMPOSED_SECURITY_WORKER_COUNT",
+        "_BRAIN_COMPOSED_SURFACE_CAP",
+        "_BRAIN_COMPOSED_SURFACE_READ_CAP",
+        "_brain_composed_poison_refused",
+        "_brain_composed_proc_refused",
+        "_brain_composed_security_refused",
+        "_brain_composed_surface_read_refused",
+        "_brain_composed_target_checks_refused"
+      ],
+      "inverse": "ALL_FROZEN_TOP_LEVEL_AST_HELD"
+    },
+    "tests/unit/scaffold/test_linux_gate_brain_composed.py": {
+      "before_sha256": "8001d7d6c2d2e715c75e7a624d25dd324b51ffc75a26e136ffa04c41ee6686ce",
+      "after_sha256": "3fef0283f56df823e1e9b39752bdb21eebff8ee36a0baf42b67dcdcf5ed90f57",
+      "changed_existing_AST": [
+        "_grammar_data"
+      ],
+      "new_AST": [
+        "Import(names=[alias(name='errno')])",
+        "Import(names=[alias(name='hashlib')])",
+        "_refresh_read_aggregates",
+        "_security_grammar_data",
+        "test_a_different_errno_never_proves_the_live_guard",
+        "test_one_canary_hit_on_any_actual_surface_refuses",
+        "test_poisoned_parent_names_cover_the_original_forbidden_policy",
+        "test_stdin_read_hash_must_match_the_original_fake_read_witness",
+        "test_the_previous_receipt_without_security_is_explicitly_incomplete",
+        "test_unmeasured_or_unbound_security_facts_never_qualify"
+      ],
+      "inverse": "ALL_FROZEN_TOP_LEVEL_AST_HELD"
+    }
+  },
+  "checks": [
+    {
+      "tool": "ruff-check",
+      "path": "scripts/linux_gate.py",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--stdin-filename",
+        "scripts/linux_gate.py",
+        "--output-format",
+        "json",
+        "-"
+      ],
+      "exit": 0,
+      "stdout": "[]",
+      "stderr": ""
+    },
+    {
+      "tool": "ruff-format",
+      "path": "scripts/linux_gate.py",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--stdin-filename",
+        "scripts/linux_gate.py",
+        "--check",
+        "-"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "tool": "ruff-check",
+      "path": "tests/unit/scaffold/test_linux_gate_brain_composed.py",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--stdin-filename",
+        "tests/unit/scaffold/test_linux_gate_brain_composed.py",
+        "--output-format",
+        "json",
+        "-"
+      ],
+      "exit": 0,
+      "stdout": "[]",
+      "stderr": ""
+    },
+    {
+      "tool": "ruff-format",
+      "path": "tests/unit/scaffold/test_linux_gate_brain_composed.py",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--stdin-filename",
+        "tests/unit/scaffold/test_linux_gate_brain_composed.py",
+        "--check",
+        "-"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "tool": "strict-mypy-shadow",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\mypy.exe",
+        "--config-file",
+        "pyproject.toml",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\b6-security-controls-r2\\gate-hook\\mypy-cache",
+        "--shadow-file",
+        "scripts/linux_gate.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\b6-security-controls-r2\\gate-hook\\source\\scripts\\linux_gate.py",
+        "--shadow-file",
+        "tests/unit/scaffold/test_linux_gate_brain_composed.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\b6-security-controls-r2\\gate-hook\\source\\tests\\unit\\scaffold\\test_linux_gate_brain_composed.py",
+        "scripts/linux_gate.py",
+        "tests/unit/scaffold/test_linux_gate_brain_composed.py"
+      ],
+      "exit": 0,
+      "stdout": "Success: no issues found in 2 source files\r\n",
+      "stderr": ""
+    }
+  ],
+  "verdict": "GREEN",
+  "prepared_tests": {
+    "frozen": 18,
+    "new": 66,
+    "total": 84
+  },
+  "qualification": null
+}

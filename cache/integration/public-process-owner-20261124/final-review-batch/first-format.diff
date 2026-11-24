@@ -1,0 +1,105 @@
+--- tests/support/owned_subprocess.py
++++ tests/support/owned_subprocess.py
+@@ -332,7 +332,9 @@
+         try:
+             resources.close()
+         except BaseException as cleanup:  # noqa: BLE001 -- Preserve setup and cleanup errors together.
+-            raise BaseExceptionGroup("resource setup and cleanup failed", [original, cleanup]) from None
++            raise BaseExceptionGroup(
++                "resource setup and cleanup failed", [original, cleanup]
++            ) from None
+         raise
+     else:
+         resources.pop_all()  # Successful owner now controls normal lifetime.
+
+
+--- tests/unit/scaffold/test_owned_subprocess.py
++++ tests/unit/scaffold/test_owned_subprocess.py
+@@ -262,7 +262,8 @@
+ 
+ @pytest.mark.parametrize("stage", ["capture-second", "socketpair", "settimeout"])
+ def test_private_owner_allocation_refusal_closes_every_previously_acquired_fd(
+-    monkeypatch: pytest.MonkeyPatch, stage: str,
++    monkeypatch: pytest.MonkeyPatch,
++    stage: str,
+ ) -> None:
+     original_file = tempfile.TemporaryFile
+     original_pair = socket.socketpair
+@@ -311,7 +312,9 @@
+     actual_wait = owner.condition.wait
+     retained: list[int] = []
+ 
+-    def request(row: dict[str, object], fds: tuple[int, ...] | list[int] = ()) -> tuple[dict[str, object], list[int]]:
++    def request(
++        row: dict[str, object], fds: tuple[int, ...] | list[int] = ()
++    ) -> tuple[dict[str, object], list[int]]:
+         if row["op"] == "spawn":
+             admitted.set()
+             assert release.wait(WAIT_S)
+@@ -330,19 +333,27 @@
+     monkeypatch.setattr(owner.condition, "wait", condition_wait)
+     foreign = subprocess.Popen(
+         [sys.executable, "-I", "-c", "import signal;signal.pause()"],
+-        stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
++        stdin=subprocess.DEVNULL,
++        stdout=subprocess.DEVNULL,
++        stderr=subprocess.DEVNULL,
+         start_new_session=True,
+     )
+     foreign_fd = os.pidfd_open(foreign.pid)
+     try:
+         with ThreadPoolExecutor(max_workers=2) as executor:
+-            launch = executor.submit(owned.run_owned,[sys.executable,"-I","-c","import signal;signal.pause()"],owner=owner)
++            launch = executor.submit(
++                owned.run_owned,
++                [sys.executable, "-I", "-c", "import signal;signal.pause()"],
++                owner=owner,
++            )
+             try:
+                 assert admitted.wait(WAIT_S)
+                 closing = executor.submit(owner.close)
+                 assert waiting.wait(WAIT_S)
+                 assert owner.closing and owner.inflight == 1
+-                assert not stopped.is_set()  # Old order deterministically drains before this real wait.
++                assert (
++                    not stopped.is_set()
++                )  # Old order deterministically drains before this real wait.
+                 release.set()
+                 assert launch.result(timeout=WAIT_S).returncode == -signal.SIGTERM
+                 closing.result(timeout=WAIT_S)
+
+
+--- tests/unit/scaffold/test_public_market_startup.py
++++ tests/unit/scaffold/test_public_market_startup.py
+@@ -23,7 +23,10 @@
+ 
+ from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
+ from tests.support.owned_subprocess import (
+-    SIGNAL_NOTIFICATION, DescendantOwner, _setup_resources, run_owned,
++    SIGNAL_NOTIFICATION,
++    DescendantOwner,
++    _setup_resources,
++    run_owned,
+ )
+ 
+ if TYPE_CHECKING:
+@@ -41,6 +44,7 @@
+ class _FaultSocket(socket.socket):
+     """Actual native event/control socket with injectable allocation failure."""
+ 
++
+ INTERPRETER = """import array,fcntl,json,os,select,signal,socket,sys
+ if os.environ.get('FAKE_INTERPRETER_IGNORE_TERM')=='1':
+     signal.signal(signal.SIGTERM,signal.SIG_IGN)
+@@ -437,7 +441,9 @@
+ 
+ @pytest.mark.parametrize("stage", ["owner-popen", "bind", "owner-popen-cleanup"])
+ def test_failed_fixture_initialization_closes_bound_socket_with_live_traceback(
+-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, stage: str,
++    tmp_path: Path,
++    monkeypatch: pytest.MonkeyPatch,
++    stage: str,
+ ) -> None:
+     sockets: list[socket.socket] = []
+ 
+

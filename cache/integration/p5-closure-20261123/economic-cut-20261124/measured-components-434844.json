@@ -1,0 +1,391 @@
+{
+  "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+  "head": "434844e247e56afb0171809219eac0ad1e011f00",
+  "production_unchanged_from": "35e5c1e6b14abad0676c795a3bcf8c84a9572c94",
+  "target": "x86",
+  "all_components": {
+    "system_stage": {
+      "count": 35,
+      "inclusive_ms": 1022.3713819999999,
+      "exclusive_ms": 73.898348,
+      "exceptions": []
+    },
+    "check_system": {
+      "count": 62,
+      "inclusive_ms": 964.434463,
+      "exclusive_ms": 2.5142749999999996,
+      "exceptions": []
+    },
+    "setting_parent": {
+      "count": 25,
+      "inclusive_ms": 1256.685921,
+      "exclusive_ms": 28.073183,
+      "exceptions": []
+    },
+    "configuration_current": {
+      "count": 41,
+      "inclusive_ms": 0.34076100000000004,
+      "exclusive_ms": 0.34076100000000004,
+      "exceptions": []
+    },
+    "match_record": {
+      "count": 25,
+      "inclusive_ms": 1228.4285109999996,
+      "exclusive_ms": 131.10572000000002,
+      "exceptions": []
+    },
+    "activation_decode": {
+      "count": 25,
+      "inclusive_ms": 703.203474,
+      "exclusive_ms": 703.203474,
+      "exceptions": []
+    },
+    "activation_encode": {
+      "count": 25,
+      "inclusive_ms": 394.1193170000001,
+      "exclusive_ms": 394.1193170000001,
+      "exceptions": []
+    }
+  },
+  "by_system_job": [
+    {
+      "job": 1,
+      "phase": "TX1",
+      "job_ms": 813.0354,
+      "components": {
+        "check_system": {
+          "count": 5,
+          "inclusive_ms": 229.89931800000002,
+          "exclusive_ms": 0.317181,
+          "exceptions": []
+        },
+        "system_stage": {
+          "count": 5,
+          "inclusive_ms": 229.582137,
+          "exclusive_ms": 9.457621,
+          "exceptions": []
+        },
+        "setting_parent": {
+          "count": 5,
+          "inclusive_ms": 220.12451600000003,
+          "exclusive_ms": 4.711345000000001,
+          "exceptions": []
+        },
+        "configuration_current": {
+          "count": 5,
+          "inclusive_ms": 0.034311999999999995,
+          "exclusive_ms": 0.034311999999999995,
+          "exceptions": []
+        },
+        "match_record": {
+          "count": 5,
+          "inclusive_ms": 215.37885900000003,
+          "exclusive_ms": 22.141402,
+          "exceptions": []
+        },
+        "activation_decode": {
+          "count": 5,
+          "inclusive_ms": 127.999772,
+          "exclusive_ms": 127.999772,
+          "exceptions": []
+        },
+        "activation_encode": {
+          "count": 5,
+          "inclusive_ms": 65.237685,
+          "exclusive_ms": 65.237685,
+          "exceptions": []
+        }
+      },
+      "before_first_sync_ms": 138.747157,
+      "before_first_sync_components": {
+        "check_system": {
+          "count": 3,
+          "inclusive_ms": 135.655448,
+          "exclusive_ms": 0.18792999999999999,
+          "exceptions": []
+        },
+        "system_stage": {
+          "count": 3,
+          "inclusive_ms": 135.46751799999998,
+          "exclusive_ms": 5.905358,
+          "exceptions": []
+        },
+        "setting_parent": {
+          "count": 3,
+          "inclusive_ms": 129.56216,
+          "exclusive_ms": 2.801178,
+          "exceptions": []
+        },
+        "configuration_current": {
+          "count": 3,
+          "inclusive_ms": 0.021334,
+          "exclusive_ms": 0.021334,
+          "exceptions": []
+        },
+        "match_record": {
+          "count": 3,
+          "inclusive_ms": 126.73964800000002,
+          "exclusive_ms": 13.242161,
+          "exceptions": []
+        },
+        "activation_decode": {
+          "count": 3,
+          "inclusive_ms": 75.16722,
+          "exclusive_ms": 75.16722,
+          "exceptions": []
+        },
+        "activation_encode": {
+          "count": 3,
+          "inclusive_ms": 38.330267,
+          "exclusive_ms": 38.330267,
+          "exceptions": []
+        }
+      }
+    },
+    {
+      "job": 2,
+      "phase": "TX2",
+      "job_ms": 930.675618,
+      "components": {
+        "check_system": {
+          "count": 5,
+          "inclusive_ms": 248.40263700000003,
+          "exclusive_ms": 0.34291000000000005,
+          "exceptions": []
+        },
+        "system_stage": {
+          "count": 5,
+          "inclusive_ms": 248.05972699999998,
+          "exclusive_ms": 12.167516,
+          "exceptions": []
+        },
+        "setting_parent": {
+          "count": 5,
+          "inclusive_ms": 235.892211,
+          "exclusive_ms": 5.1607970000000005,
+          "exceptions": []
+        },
+        "configuration_current": {
+          "count": 9,
+          "inclusive_ms": 0.07300100000000001,
+          "exclusive_ms": 0.07300100000000001,
+          "exceptions": []
+        },
+        "match_record": {
+          "count": 5,
+          "inclusive_ms": 230.698794,
+          "exclusive_ms": 25.23629,
+          "exceptions": []
+        },
+        "activation_decode": {
+          "count": 5,
+          "inclusive_ms": 136.451005,
+          "exclusive_ms": 136.451005,
+          "exceptions": []
+        },
+        "activation_encode": {
+          "count": 5,
+          "inclusive_ms": 69.011499,
+          "exclusive_ms": 69.011499,
+          "exceptions": []
+        }
+      },
+      "before_first_sync_ms": 160.347189,
+      "before_first_sync_components": {
+        "check_system": {
+          "count": 3,
+          "inclusive_ms": 151.42763100000002,
+          "exclusive_ms": 0.20974700000000002,
+          "exceptions": []
+        },
+        "system_stage": {
+          "count": 3,
+          "inclusive_ms": 151.217884,
+          "exclusive_ms": 8.328727,
+          "exceptions": []
+        },
+        "setting_parent": {
+          "count": 3,
+          "inclusive_ms": 142.88915699999998,
+          "exclusive_ms": 3.169379,
+          "exceptions": []
+        },
+        "configuration_current": {
+          "count": 5,
+          "inclusive_ms": 0.037405,
+          "exclusive_ms": 0.037405,
+          "exceptions": []
+        },
+        "match_record": {
+          "count": 3,
+          "inclusive_ms": 139.70084,
+          "exclusive_ms": 15.500502000000001,
+          "exceptions": []
+        },
+        "activation_decode": {
+          "count": 3,
+          "inclusive_ms": 83.563478,
+          "exclusive_ms": 83.563478,
+          "exceptions": []
+        },
+        "activation_encode": {
+          "count": 3,
+          "inclusive_ms": 40.63686,
+          "exclusive_ms": 40.63686,
+          "exceptions": []
+        }
+      }
+    },
+    {
+      "job": 3,
+      "phase": "SETTING_OUTCOME",
+      "job_ms": 1130.237121,
+      "components": {
+        "check_system": {
+          "count": 5,
+          "inclusive_ms": 255.68786,
+          "exclusive_ms": 0.36366699999999996,
+          "exceptions": []
+        },
+        "system_stage": {
+          "count": 6,
+          "inclusive_ms": 305.935739,
+          "exclusive_ms": 12.796655,
+          "exceptions": []
+        },
+        "setting_parent": {
+          "count": 6,
+          "inclusive_ms": 293.13908399999997,
+          "exclusive_ms": 6.367707,
+          "exceptions": []
+        },
+        "configuration_current": {
+          "count": 6,
+          "inclusive_ms": 0.042434,
+          "exclusive_ms": 0.042434,
+          "exceptions": []
+        },
+        "match_record": {
+          "count": 6,
+          "inclusive_ms": 286.728943,
+          "exclusive_ms": 31.024879999999996,
+          "exceptions": []
+        },
+        "activation_decode": {
+          "count": 6,
+          "inclusive_ms": 163.48054299999998,
+          "exclusive_ms": 163.48054299999998,
+          "exceptions": []
+        },
+        "activation_encode": {
+          "count": 6,
+          "inclusive_ms": 92.22352000000001,
+          "exclusive_ms": 92.22352000000001,
+          "exceptions": []
+        }
+      },
+      "before_first_sync_ms": 151.573964,
+      "before_first_sync_components": {
+        "check_system": {
+          "count": 3,
+          "inclusive_ms": 149.277184,
+          "exclusive_ms": 0.215106,
+          "exceptions": []
+        },
+        "system_stage": {
+          "count": 3,
+          "inclusive_ms": 149.062078,
+          "exclusive_ms": 6.915699,
+          "exceptions": []
+        },
+        "setting_parent": {
+          "count": 3,
+          "inclusive_ms": 142.146379,
+          "exclusive_ms": 3.259274,
+          "exceptions": []
+        },
+        "configuration_current": {
+          "count": 3,
+          "inclusive_ms": 0.021787,
+          "exclusive_ms": 0.021787,
+          "exceptions": []
+        },
+        "match_record": {
+          "count": 3,
+          "inclusive_ms": 138.865318,
+          "exclusive_ms": 14.626309,
+          "exceptions": []
+        },
+        "activation_decode": {
+          "count": 3,
+          "inclusive_ms": 80.574806,
+          "exclusive_ms": 80.574806,
+          "exceptions": []
+        },
+        "activation_encode": {
+          "count": 3,
+          "inclusive_ms": 43.664203,
+          "exclusive_ms": 43.664203,
+          "exceptions": []
+        }
+      }
+    },
+    {
+      "job": 4,
+      "phase": "TX1",
+      "job_ms": 1193.437595,
+      "components": {
+        "check_system": {
+          "count": 5,
+          "inclusive_ms": 0.286734,
+          "exclusive_ms": 0.286734,
+          "exceptions": []
+        }
+      },
+      "before_first_sync_ms": 1.502775,
+      "before_first_sync_components": {
+        "check_system": {
+          "count": 3,
+          "inclusive_ms": 0.16924899999999998,
+          "exclusive_ms": 0.16924899999999998,
+          "exceptions": []
+        }
+      }
+    },
+    {
+      "job": 5,
+      "phase": "TX2",
+      "job_ms": 728.279449,
+      "components": {
+        "check_system": {
+          "count": 5,
+          "inclusive_ms": 0.21296500000000002,
+          "exclusive_ms": 0.21296500000000002,
+          "exceptions": []
+        },
+        "configuration_current": {
+          "count": 2,
+          "inclusive_ms": 0.012652,
+          "exclusive_ms": 0.012652,
+          "exceptions": []
+        }
+      },
+      "before_first_sync_ms": 1.542797,
+      "before_first_sync_components": {
+        "check_system": {
+          "count": 3,
+          "inclusive_ms": 0.08681900000000001,
+          "exclusive_ms": 0.08681900000000001,
+          "exceptions": []
+        },
+        "configuration_current": {
+          "count": 2,
+          "inclusive_ms": 0.012652,
+          "exclusive_ms": 0.012652,
+          "exceptions": []
+        }
+      }
+    }
+  ],
+  "notes": "Inclusive wall times overlap. Exclusive subtracts only same-thread immediate measured children, so unmeasured work/waits remain. Codec timers run only inside match_record. No semantics removed."
+}

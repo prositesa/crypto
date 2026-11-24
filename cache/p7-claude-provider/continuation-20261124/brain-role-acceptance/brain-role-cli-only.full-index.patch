@@ -1,0 +1,252 @@
+diff --git a/deploy/router/supervisor.py b/deploy/router/supervisor.py
+index 3a45ca2cb6363742cb5725ad8803cd32ddf0ab7a..b328ce4f8db01c72ec64be3e4c7ea2b73b13a475 100644
+--- a/deploy/router/supervisor.py
++++ b/deploy/router/supervisor.py
+@@ -2787,26 +2787,33 @@
+         self._installation_held = False
+         self._source_migration: _SourceMigration | None = None
+         self._release_enabled = False
++        self._release_cli_only = False
+         self._release_run: _ReleaseRun | None = None
+         self._release_result: dict[str, object] | None = None
+ 
+-    def bind_release_channel(self) -> None:
+-        """IMAGE binds one closed L10 purpose before this original listener starts."""
++    def bind_release_channel(self, *, cli_only: bool = False) -> None:
++        """IMAGE binds the original VPS channel or a brain CLI-only channel."""
+         if (
+             os.getresuid() != (0, 0, 0)
+             or self.control is not None
+             or self._release_enabled
+-            or set(self.services) - {"sshd", "core", "portal"}
++            or (
++                not _brain_role_shape(tuple(row.spec for row in self.services.values()))
++                if cli_only
++                else bool(set(self.services) - {"sshd", "core", "portal"})
++            )
+             or any(row.child is not None for row in self.services.values())
+         ):
+             raise SupervisorError("release binding stage refused")
+         self.run_dir.check()
+         self._release_enabled = True
++        self._release_cli_only = cli_only
+ 
+     def _release_request(self, fields: dict[str, object], now: int) -> dict[str, object]:
+         key = _release_key(fields)
+         if (
+             not self._release_enabled
++            or (self._release_cli_only and key[1] != "cli-install")
+             or self.stopping_at is not None
+             or (self._source_migration is not None and self._source_migration.latched)
+         ):
+diff --git a/deploy/router/supervisor_image.py b/deploy/router/supervisor_image.py
+index a9d66f72b9011594053f139a22bffb9ab8036af2..2c250fbd0572dfda6818ef5af9b589fe45f30720 100644
+--- a/deploy/router/supervisor_image.py
++++ b/deploy/router/supervisor_image.py
+@@ -47,7 +47,7 @@
+ ADV12_KEYOWNER: Final = LIB / "adv12_keyowner.py"
+ ADV12_PINS: Final = LIB / "adv12_pins.py"
+ KERNEL: Final = LIB / "supervisor.py"
+-KERNEL_SHA: Final = "451d0d9889f42418ae6c72f4cdd15e00f14da5708accd74842bff56e4a58926b"
++KERNEL_SHA: Final = "d61734851ed3dad679f34b7b9d215c7e301adaac7550e8746023a5b030ae3258"
+ _SAFEBOX_PAIR_DISPLAY: Final = re.compile(
+     r"[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{3}-[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{3}\Z"
+ )
+@@ -1993,6 +1993,7 @@
+             helper_cleanup_timeout_ms=configuration.helper_cleanup_timeout_ms,
+             installation_owner=configuration.installation_owner,
+         )
++        instance.bind_release_channel(cli_only=True)
+         instance.listen(SUPCTL_GID)
+         instance.serve()
+     finally:
+diff --git a/tests/unit/deploy/test_cli_release_transport.py b/tests/unit/deploy/test_cli_release_transport.py
+index 9daf55490dca6c4fb232443159c48f3c9b743007..3476e0c7bf05a07c3e1d0df0a276e7d020a2ffd5 100644
+--- a/tests/unit/deploy/test_cli_release_transport.py
++++ b/tests/unit/deploy/test_cli_release_transport.py
+@@ -286,3 +286,124 @@
+             "brain_account_homes.py",
+         )
+     ]
++
++
++@pytest.mark.parametrize("ssh_only", [False, True])
++def test_brain_cli_channel_binds_the_existing_brain_role_graph(
++    runtime: kernel.Supervisor,
++    monkeypatch: pytest.MonkeyPatch,
++    *,
++    ssh_only: bool,
++) -> None:
++    """Role/admission DATA only; actual Root and IMAGE execution remain native duties."""
++    from tests.unit.deploy.test_brain_helper_barrier import (  # noqa: PLC0415 -- Existing IMAGE declaration contract.
++        _declared_brain_specs,
++    )
++
++    specs = _declared_brain_specs()
++    if ssh_only:
++        specs = specs[:1]
++    monkeypatch.setattr(runtime, "services", {spec.name: kernel.Runtime(spec) for spec in specs})
++    monkeypatch.setattr(os, "getresuid", lambda: (0, 0, 0))
++    # Causal old-source control: the VPS-only binder cannot bind either genuine brain graph.
++    runtime.bind_release_channel(cli_only=True)
++    sentinel = OSError("synthetic original fork boundary")
++    calls: list[tuple[str, ...]] = []
++
++    def fork(
++        argv: tuple[str, ...], _cwd: Path, _environment: object, keypipe: object, **options: object
++    ) -> NoReturn:
++        calls.append(argv)
++        assert keypipe is None
++        assert options["track_pidfd"] is True
++        raise sentinel
++
++    monkeypatch.setattr(kernel, "_fork_exec", fork)
++    with pytest.raises(OSError, match="synthetic original fork boundary") as caught:
++        runtime._release_request(FRAME, 19)
++    assert caught.value is sentinel
++    assert calls == [
++        (
++            "/usr/local/bin/python3",
++            "-I",
++            "-B",
++            "/usr/local/lib/trader-vps/supervisor_image.py",
++            "--release-job",
++            "cli-install",
++            "claude_cli",
++            "2.1.292",
++            "a" * 32,
++        )
++    ]
++    assert runtime._release_run is None
++
++
++def test_brain_cli_binding_refuses_a_vps_graph_before_enabling_release(
++    runtime: kernel.Supervisor, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    monkeypatch.setattr(os, "getresuid", lambda: (0, 0, 0))
++    with pytest.raises(kernel.SupervisorError, match="release binding stage refused"):
++        runtime.bind_release_channel(cli_only=True)
++    assert runtime._release_enabled is False
++
++
++@pytest.mark.parametrize("operation", ["observe", "selfcheck"])
++def test_brain_cli_channel_never_grants_vps_release_operations(
++    runtime: kernel.Supervisor, monkeypatch: pytest.MonkeyPatch, operation: str
++) -> None:
++    from tests.unit.deploy.test_brain_helper_barrier import (  # noqa: PLC0415 -- Existing IMAGE declaration contract.
++        _declared_brain_specs,
++    )
++
++    monkeypatch.setattr(
++        runtime, "services", {spec.name: kernel.Runtime(spec) for spec in _declared_brain_specs()}
++    )
++    monkeypatch.setattr(os, "getresuid", lambda: (0, 0, 0))
++    runtime.bind_release_channel(cli_only=True)
++
++    def forbidden(*_args: object, **_kwargs: object) -> NoReturn:
++        raise AssertionError("foreign operation reached the original child owner")
++
++    fields: dict[str, object] = {
++        "verb": "release." + operation,
++        "request_id": "b" * 32,
++        "operation": operation,
++        "candidate": "1.0.0",
++        "bundle_sha256": "c" * 64,
++    }
++    monkeypatch.setattr(kernel, "_fork_exec", forbidden)
++    # Mutant: omit CLI-only operation admission; this reaches forbidden() instead.
++    with pytest.raises(kernel.SupervisorError, match="release channel unavailable"):
++        runtime._release_request(fields, 19)
++    assert runtime._release_run is None
++
++
++def test_brain_cli_channel_reuses_its_existing_owned_request_and_poll(
++    runtime: kernel.Supervisor, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    from tests.unit.deploy.test_brain_helper_barrier import (  # noqa: PLC0415 -- Existing IMAGE declaration contract.
++        _declared_brain_specs,
++    )
++
++    monkeypatch.setattr(
++        runtime, "services", {spec.name: kernel.Runtime(spec) for spec in _declared_brain_specs()}
++    )
++    monkeypatch.setattr(os, "getresuid", lambda: (0, 0, 0))
++    runtime.bind_release_channel(cli_only=True)
++    pending = _run()  # Existing metadata-only owner fixture, not a native-child witness.
++    runtime._release_run = pending
++
++    def forbidden(*_args: object, **_kwargs: object) -> NoReturn:
++        raise AssertionError("duplicate original child launch")
++
++    monkeypatch.setattr(kernel, "_fork_exec", forbidden)
++    try:
++        first = runtime._release_request(FRAME, 19)
++        assert first == runtime._release_request({**FRAME, "verb": "release.poll"}, 20)
++        assert first["state"] == "PENDING"
++        assert first["request_id"] == "a" * 32
++        assert runtime._release_run is pending
++        with pytest.raises(kernel.SupervisorError, match="release slot busy"):
++            runtime._release_request({**FRAME, "request_id": "b" * 32}, 21)
++    finally:
++        runtime._release_run = None
+diff --git a/tests/unit/deploy/test_brain_helper_barrier.py b/tests/unit/deploy/test_brain_helper_barrier.py
+index 8d4f86695a51cf6aa41683e886af2e51669eb93c..31e84e511b758568b5602abc880b86e5dc9cbd60 100644
+--- a/tests/unit/deploy/test_brain_helper_barrier.py
++++ b/tests/unit/deploy/test_brain_helper_barrier.py
+@@ -992,7 +992,16 @@
+ 
+     def supervisor(specs: tuple[sup.ServiceSpec, ...], **fields: object) -> object:
+         events.append((tuple(spec.name for spec in specs), fields["helper_cleanup_timeout_ms"]))
+-        return SimpleNamespace(listen=lambda _group: None, serve=lambda: None, close=lambda: None)
++
++        def bind_release(*, cli_only: bool) -> None:
++            assert cli_only is True
++
++        return SimpleNamespace(
++            bind_release_channel=bind_release,
++            listen=lambda _group: None,
++            serve=lambda: None,
++            close=lambda: None,
++        )
+ 
+     monkeypatch.setattr(image, "require_root", lambda: None)
+     return cast(
+diff --git a/tests/unit/deploy/test_brain_runtime_policy.py b/tests/unit/deploy/test_brain_runtime_policy.py
+index b3cbf0d2b7938910fb7d049ff42db072511a2f81..628b8c8fcb6ab5da941c0c0a058ee8e1b6bfe074 100644
+--- a/tests/unit/deploy/test_brain_runtime_policy.py
++++ b/tests/unit/deploy/test_brain_runtime_policy.py
+@@ -267,7 +267,13 @@
+         assert kwargs["build_utc_ns"] == 0
+         assert kwargs["watchdog_poll_s"] is None
+         events.append("SSH construction")
++
++        def bind_release(*, cli_only: bool) -> None:
++            assert cli_only is True
++            events.append("CLI-only release binding")
++
+         return SimpleNamespace(
++            bind_release_channel=bind_release,
+             listen=ssh_control,
+             serve=lambda: events.append("SSH serve"),
+             close=lambda: events.append("supervisor close"),
+@@ -301,6 +307,7 @@
+         *([] if publication_refused else ["load", "listener"]),
+         "pid record",
+         "SSH construction",
++        "CLI-only release binding",
+         "SSH control",
+         "SSH serve",
+         "supervisor close",
+diff --git a/tests/unit/deploy/test_brain_clock_daemon_relay.py b/tests/unit/deploy/test_brain_clock_daemon_relay.py
+index a75bce2ab725483ca5a97c55508f2cb8716246e7..8ba6d6ac97d895b038f4ccf7485c3c69b4139969 100644
+--- a/tests/unit/deploy/test_brain_clock_daemon_relay.py
++++ b/tests/unit/deploy/test_brain_clock_daemon_relay.py
+@@ -55,7 +55,7 @@
+         "50d4cf1fe9b8483743b43340e366aa2fc1ea454b4e6015e8a6500f1600760ce5"
+     ),
+ }
+-_KERNEL_SHA = "451d0d9889f42418ae6c72f4cdd15e00f14da5708accd74842bff56e4a58926b"
++_KERNEL_SHA = "d61734851ed3dad679f34b7b9d215c7e301adaac7550e8746023a5b030ae3258"
+ _CLOCK_FIELDS = {
+     "helper_reply",
+     "helper_version",

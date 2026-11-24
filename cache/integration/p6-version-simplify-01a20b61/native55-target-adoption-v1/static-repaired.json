@@ -1,0 +1,13 @@
+{
+  "status": "ACTUAL_ADOPTED_SOURCE_STATIC_GREEN_LINUX_UNRUN",
+  "rows": {
+    "scripts/linux_gate.py": "80573aaa89a60cacfce724b81ab51e5bfd2367a131a0a85aaadfe106753aae8f",
+    "tests/unit/scaffold/test_linux_gate_precondition.py": "cd9e3a429e151c8fb0610a3a1cb09600bb7c43afedf80ef7fe462dfc70090dd6",
+    "tests/unit/scaffold/test_linux_gate_retire.py": "324abdd5f7f3146606b2cf12681a940dfac3f27d04b7c7fd143e01b4441339bf"
+  },
+  "initial_static_red": "result.json: strict Mypy arg-type line666 because callback named _argv rather than RouterRunner.__call__ argv; Ruff/format3 were GREEN",
+  "repair": "Only direct test callback parameter _argv->argv and del argv added; protocol keyword names now match. Product source bytes exact P7 candidate80573aaa.",
+  "recheck_evidence": "Actual Windows static-only exec after the two-line repair: Ruff All checks passed!, format1 already formatted, strict Mypy no issues found in3 source files; shell exit0. No product imports or Windows product tests.",
+  "linux_controls": "29 new selected/mismatched target cases plus all original affected controls UNRUN; P7 execution owner.",
+  "phase_accepted": false
+}

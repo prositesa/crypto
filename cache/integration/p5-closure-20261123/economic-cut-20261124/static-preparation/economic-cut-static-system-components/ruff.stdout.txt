@@ -1,0 +1,31 @@
+try-consider-else: Consider moving this statement to an `else` block
+    --> tests\unit\service\test_native_paper_market_delivery.py:1074:13
+     |
+1072 |             value = original(*args, **kwargs)
+1073 |             row["returned"] = True
+1074 |             return value
+     |             ^^^^^^^^^^^^
+1075 |         except BaseException as exc:
+1076 |             row["exception"] = _native_risk_exception(exc)
+     |
+
+get-attr-with-constant: [*] Do not call `getattr` with a constant attribute value. It is not any safer than normal property access.
+    --> tests\unit\service\test_native_paper_market_delivery.py:1102:17
+     |
+1100 |                 stacks,
+1101 |                 "check_system",
+1102 |                 getattr(module, "_check_native_paper_system"),
+     |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1103 |             ),
+1104 |         )
+     |
+help: Replace `getattr` with attribute access
+     |
+1101 |                 "check_system",
+     -                 getattr(module, "_check_native_paper_system"),
+1102 +                 module._check_native_paper_system,
+1103 |             ),
+     |
+
+Found 2 errors.
+[*] 1 fixable with the `--fix` option.

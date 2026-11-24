@@ -1,0 +1,647 @@
+{
+  "utc": "2026-11-24T09:15:23.276332+00:00",
+  "status": "COMPLETED_REFERENCE_ONLY_DISPOSITION_PHASE_RUNTIME_OPEN",
+  "scope": "Phase7 allocated OpenMausBot reference obligation, rows01/02/09/10/12/13/14; not a native or phase acceptance result",
+  "current_shared_source": "6680ffb9fb9031a2554e5178874b230a86728fbf",
+  "reference_delivery_source": "d307a65f38d85e8ba7d52ebb0664043155fd1863",
+  "pinned_upstream": "5e3b992220cb04b02590ab338f5ebd6e8fef81c0",
+  "reference_runtime_or_dependencies_adopted": false,
+  "source_copied": false,
+  "useful_completed_gap": "Rejected-quota plus later valid successful Claude answer had no direct paired reference control. Existing production already prioritized success. Saved explicitly SYNTHETIC derivative and failed-call companion passed through the real parser/classifier; reversed-priority mutant was killed. The shared source retains the same whole production files and existing control bodies.",
+  "source_observations": 12,
+  "all_source_observations_whole_byte_equal": true,
+  "existing_control_selectors": 11,
+  "all_control_bodies_and_files_equal": true,
+  "historical_reference_counts": {
+    "comparison_rows": 14,
+    "literal_selectors": 16,
+    "capture_digest_prefixes": 28
+  },
+  "rows": [
+    {
+      "id": "OMB-P6-01",
+      "topic": "Claude structured quota, reset and overage",
+      "disposition": "REFERENCE_ONLY",
+      "current_consumed_source": [
+        {
+          "path": "src/trader_domain/brain_cli.py",
+          "git_blob": "d006cf39a0600beb54b8e1f7f330fc560fd400f9",
+          "sha256": "614ac7c03485338925cccbc8f44586bb64dc87630f131b69ee4ac315238c77b3",
+          "same_whole_file_as_reference_delivery": true,
+          "anchors": {
+            "classify": {
+              "line": 1302,
+              "end_line": 1365,
+              "ast_sha256": "fa69aaf8ecf0befdee6eb050f4670ce47fb17223a786ff8ca34ff735961b91cc",
+              "same_ast_as_reference_delivery": true
+            }
+          }
+        },
+        {
+          "path": "src/trader_domain/brain_cli.py",
+          "git_blob": "d006cf39a0600beb54b8e1f7f330fc560fd400f9",
+          "sha256": "614ac7c03485338925cccbc8f44586bb64dc87630f131b69ee4ac315238c77b3",
+          "same_whole_file_as_reference_delivery": true,
+          "anchors": {
+            "_on_rate_limit": {
+              "line": 529,
+              "end_line": 532,
+              "ast_sha256": "5de41f241b6978141efb7ffc9d609c7dd5c8ebbd173dac1a9fadc3fa794f078d",
+              "same_ast_as_reference_delivery": true
+            }
+          }
+        }
+      ],
+      "existing_controls_reused": [
+        {
+          "literal_selector": "tests/unit/brain/test_cli_parsers.py::test_a_rejected_rate_limit_is_a_quota_until_its_reset",
+          "sha256": "fe3605c1c70ea43039275adcdb06071e17ea896b6e4493f9d0ece07961aa1075",
+          "same_whole_file_as_historical_qualification": true,
+          "anchors": [
+            {
+              "name": "test_a_rejected_rate_limit_is_a_quota_until_its_reset",
+              "line": 543,
+              "end_line": 578,
+              "ast_sha256": "38e584c52b3fd6c31efc49a895e391c8d0b1049f6f514fd5d8060d2f84b4babc",
+              "same_ast_as_historical_qualification": true
+            }
+          ]
+        },
+        {
+          "literal_selector": "tests/unit/brain/test_cli_parsers.py::test_http_529_is_overloaded_but_a_recovered_retry_is_an_answer",
+          "sha256": "fe3605c1c70ea43039275adcdb06071e17ea896b6e4493f9d0ece07961aa1075",
+          "same_whole_file_as_historical_qualification": true,
+          "anchors": [
+            {
+              "name": "test_http_529_is_overloaded_but_a_recovered_retry_is_an_answer",
+              "line": 581,
+              "end_line": 596,
+              "ast_sha256": "7df3c3f6b6cbc03da05dae0b02e52e5f1392ececcb7b3275caf13e0d1be194a9",
+              "same_ast_as_historical_qualification": true
+            }
+          ]
+        }
+      ],
+      "pinned_upstream_rechecked": [
+        {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\external-components-20261107\\current-phase56\\p6-openmausbot\\upstream\\server\\drivers\\claude-limits.ts",
+          "bytes": 7959,
+          "sha256": "c4cece952485a9273689ae045ace30fab8f4714c672911b9f8e42e6da3333fe1",
+          "upstream_path": "server/drivers/claude-limits.ts",
+          "url": "https://raw.githubusercontent.com/milind-soni/OpenMausBot/5e3b992220cb04b02590ab338f5ebd6e8fef81c0/server/drivers/claude-limits.ts"
+        },
+        {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\external-components-20261107\\current-phase56\\p6-openmausbot\\upstream\\server\\drivers\\claude-limits.ts",
+          "bytes": 7959,
+          "sha256": "c4cece952485a9273689ae045ace30fab8f4714c672911b9f8e42e6da3333fe1",
+          "upstream_path": "server/drivers/claude-limits.ts",
+          "url": "https://raw.githubusercontent.com/milind-soni/OpenMausBot/5e3b992220cb04b02590ab338f5ebd6e8fef81c0/server/drivers/claude-limits.ts"
+        }
+      ]
+    },
+    {
+      "id": "OMB-P6-02",
+      "topic": "Claude plain quota, auth and throttle texts",
+      "disposition": "REFERENCE_ONLY",
+      "current_consumed_source": [
+        {
+          "path": "src/trader_domain/brain_specs.py",
+          "git_blob": "372aea0426885f11ffddc8130b262805e4a6aab2",
+          "sha256": "49d63c91ef349d281b2d1457435e59b7347c5bd8d41768a6bda9342a09794c0a",
+          "same_whole_file_as_reference_delivery": true,
+          "anchors": {}
+        },
+        {
+          "path": "src/trader_domain/brain_cli.py",
+          "git_blob": "d006cf39a0600beb54b8e1f7f330fc560fd400f9",
+          "sha256": "614ac7c03485338925cccbc8f44586bb64dc87630f131b69ee4ac315238c77b3",
+          "same_whole_file_as_reference_delivery": true,
+          "anchors": {
+            "classify": {
+              "line": 1302,
+              "end_line": 1365,
+              "ast_sha256": "fa69aaf8ecf0befdee6eb050f4670ce47fb17223a786ff8ca34ff735961b91cc",
+              "same_ast_as_reference_delivery": true
+            }
+          }
+        }
+      ],
+      "existing_controls_reused": [
+        {
+          "literal_selector": "tests/unit/brain/test_cli_parsers.py::test_a_server_throttle_is_never_a_quota",
+          "sha256": "fe3605c1c70ea43039275adcdb06071e17ea896b6e4493f9d0ece07961aa1075",
+          "same_whole_file_as_historical_qualification": true,
+          "anchors": [
+            {
+              "name": "test_a_server_throttle_is_never_a_quota",
+              "line": 645,
+              "end_line": 654,
+              "ast_sha256": "69acd298430d76d19aae219423a27cb183e24e8f734a5ae09cbee65392bb7da2",
+              "same_ast_as_historical_qualification": true
+            }
+          ]
+        }
+      ],
+      "pinned_upstream_rechecked": [
+        {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\external-components-20261107\\current-phase56\\p6-openmausbot\\upstream\\server\\drivers\\retry.ts",
+          "bytes": 5969,
+          "sha256": "f65612ce8544ad5692519dff68d547a0add47c095cab6f841858905b6ce4888c",
+          "upstream_path": "server/drivers/retry.ts",
+          "url": "https://raw.githubusercontent.com/milind-soni/OpenMausBot/5e3b992220cb04b02590ab338f5ebd6e8fef81c0/server/drivers/retry.ts"
+        },
+        {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\external-components-20261107\\current-phase56\\p6-openmausbot\\upstream\\server\\drivers\\claude-limits.ts",
+          "bytes": 7959,
+          "sha256": "c4cece952485a9273689ae045ace30fab8f4714c672911b9f8e42e6da3333fe1",
+          "upstream_path": "server/drivers/claude-limits.ts",
+          "url": "https://raw.githubusercontent.com/milind-soni/OpenMausBot/5e3b992220cb04b02590ab338f5ebd6e8fef81c0/server/drivers/claude-limits.ts"
+        }
+      ]
+    },
+    {
+      "id": "OMB-P6-09",
+      "topic": "No-tools lockdown versus permission broker",
+      "disposition": "REFERENCE_ONLY",
+      "current_consumed_source": [
+        {
+          "path": "src/trader_domain/brain_cli.py",
+          "git_blob": "d006cf39a0600beb54b8e1f7f330fc560fd400f9",
+          "sha256": "614ac7c03485338925cccbc8f44586bb64dc87630f131b69ee4ac315238c77b3",
+          "same_whole_file_as_reference_delivery": true,
+          "anchors": {
+            "_on_init": {
+              "line": 486,
+              "end_line": 503,
+              "ast_sha256": "04199db7e74d191bd49f1a71c31f5be4e66663b12145cf53ad37e166bdac684b",
+              "same_ast_as_reference_delivery": true
+            }
+          }
+        },
+        {
+          "path": "src/trader_domain/brain_cli.py",
+          "git_blob": "d006cf39a0600beb54b8e1f7f330fc560fd400f9",
+          "sha256": "614ac7c03485338925cccbc8f44586bb64dc87630f131b69ee4ac315238c77b3",
+          "same_whole_file_as_reference_delivery": true,
+          "anchors": {
+            "_on_codex_item": {
+              "line": 699,
+              "end_line": 710,
+              "ast_sha256": "e8a5689014679581946ccdc9f29773773efaf7c01e958a8d62a1b6680ed1b628",
+              "same_ast_as_reference_delivery": true
+            }
+          }
+        },
+        {
+          "path": "src/trader_safebox/attestd/tool_watch.py",
+          "git_blob": "86471139a8e9113b18d37f9cceb0cc49faef7117",
+          "sha256": "00c3814ad320514a73106a1f6e68bad9dd8c092a1ddef90ef00cd188d7b6333b",
+          "same_whole_file_as_reference_delivery": true,
+          "anchors": {
+            "watch_owned_pipe": {
+              "line": 272,
+              "end_line": 314,
+              "ast_sha256": "0d8249dc13e88c49ad20736d64acf59d1815697234118b57fe24182271d1c8e2",
+              "same_ast_as_reference_delivery": true
+            }
+          }
+        }
+      ],
+      "existing_controls_reused": [
+        {
+          "literal_selector": "tests/unit/brain/test_cli_parsers.py::test_without_the_init_event_a_claude_answer_does_not_count",
+          "sha256": "fe3605c1c70ea43039275adcdb06071e17ea896b6e4493f9d0ece07961aa1075",
+          "same_whole_file_as_historical_qualification": true,
+          "anchors": [
+            {
+              "name": "test_without_the_init_event_a_claude_answer_does_not_count",
+              "line": 408,
+              "end_line": 409,
+              "ast_sha256": "c3a3a15db6aaaa79117bb4c277611542408e00c9ac3fc2965ac02d27fed10da7",
+              "same_ast_as_historical_qualification": true
+            }
+          ]
+        },
+        {
+          "literal_selector": "tests/unit/brain/test_cli_parsers_codex.py::test_an_unknown_item_type_fails_closed_as_a_tool_action",
+          "sha256": "803034d84ecb00d1c74977600445ac7a7e72f08e5ecd71beba58334441315982",
+          "same_whole_file_as_historical_qualification": true,
+          "anchors": [
+            {
+              "name": "test_an_unknown_item_type_fails_closed_as_a_tool_action",
+              "line": 125,
+              "end_line": 134,
+              "ast_sha256": "54f1b9639cf8ce7d025efe31976ccd953e6c56a400e912fbacba02020ab07e3f",
+              "same_ast_as_historical_qualification": true
+            }
+          ]
+        },
+        {
+          "literal_selector": "tests/safebox/attestd/test_live_watch.py::test_m23_the_captured_lockdown_init_stops_the_drain_at_its_line",
+          "sha256": "4ae3a4f8b5c62395e5a6ad166ab0c70cd7ee19eb9f0e2862cc60901218925475",
+          "same_whole_file_as_historical_qualification": true,
+          "anchors": [
+            {
+              "name": "test_m23_the_captured_lockdown_init_stops_the_drain_at_its_line",
+              "line": 265,
+              "end_line": 275,
+              "ast_sha256": "523a607e6cb79ed2a509e887f2f9369bac83f8c64720ebfe26533d61fc5c78f9",
+              "same_ast_as_historical_qualification": true
+            }
+          ]
+        }
+      ],
+      "pinned_upstream_rechecked": [
+        {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\external-components-20261107\\current-phase56\\p6-openmausbot\\upstream\\server\\drivers\\acp\\core.ts",
+          "bytes": 95188,
+          "sha256": "6acfb81a9d6123e480b58ab3b2e457b025d35850847c2e4f395a930b316b8c06",
+          "upstream_path": "server/drivers/acp/core.ts",
+          "url": "https://raw.githubusercontent.com/milind-soni/OpenMausBot/5e3b992220cb04b02590ab338f5ebd6e8fef81c0/server/drivers/acp/core.ts"
+        },
+        {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\external-components-20261107\\current-phase56\\p6-openmausbot\\upstream\\server\\drivers\\acp\\core.ts",
+          "bytes": 95188,
+          "sha256": "6acfb81a9d6123e480b58ab3b2e457b025d35850847c2e4f395a930b316b8c06",
+          "upstream_path": "server/drivers/acp/core.ts",
+          "url": "https://raw.githubusercontent.com/milind-soni/OpenMausBot/5e3b992220cb04b02590ab338f5ebd6e8fef81c0/server/drivers/acp/core.ts"
+        }
+      ]
+    },
+    {
+      "id": "OMB-P6-10",
+      "topic": "Bounded call and cancellation/physical cleanup",
+      "disposition": "REFERENCE_ONLY",
+      "current_consumed_source": [
+        {
+          "path": "src/trader_safebox/attestd/execution.py",
+          "git_blob": "4423b218028fa6dfa912a827ac50868570be20e9",
+          "sha256": "b48595501555483087a28c0e53f52217dab4cf899d3551478b69fcfbe2494520",
+          "same_whole_file_as_reference_delivery": true,
+          "anchors": {
+            "_collect": {
+              "line": 190,
+              "end_line": 235,
+              "ast_sha256": "d6f6488744f9e111d8590daf67b6c45c325c1ebdcb13299a9104e88027ca6daf",
+              "same_ast_as_reference_delivery": true
+            }
+          }
+        },
+        {
+          "path": "src/trader_safebox/attestd/execution.py",
+          "git_blob": "4423b218028fa6dfa912a827ac50868570be20e9",
+          "sha256": "b48595501555483087a28c0e53f52217dab4cf899d3551478b69fcfbe2494520",
+          "same_whole_file_as_reference_delivery": true,
+          "anchors": {
+            "execute": {
+              "line": 237,
+              "end_line": 289,
+              "ast_sha256": "11d0a0b28378dfd5c80824ed81270a82cff1a133a1a28f11c890f53a88b0a7fa",
+              "same_ast_as_reference_delivery": true
+            }
+          }
+        }
+      ],
+      "existing_controls_reused": [
+        {
+          "literal_selector": "tests/safebox/attestd/test_execution.py::test_cancellation_waits_for_helper_cleanup_before_propagating",
+          "sha256": "e90f45a6fbd164b4d168cc80926d5626e4976e4c477a7222955072a03c0602c6",
+          "same_whole_file_as_historical_qualification": true,
+          "anchors": [
+            {
+              "name": "test_cancellation_waits_for_helper_cleanup_before_propagating",
+              "line": 277,
+              "end_line": 296,
+              "ast_sha256": "a492edc281f5c0d4585ac6a9f39657f9b0ce72358964525c0aadb23c92190b6a",
+              "same_ast_as_historical_qualification": true
+            }
+          ]
+        },
+        {
+          "literal_selector": "tests/safebox/attestd/test_execution.py::test_cleanup_failure_returns_no_output_and_holds_further_calls",
+          "sha256": "e90f45a6fbd164b4d168cc80926d5626e4976e4c477a7222955072a03c0602c6",
+          "same_whole_file_as_historical_qualification": true,
+          "anchors": [
+            {
+              "name": "test_cleanup_failure_returns_no_output_and_holds_further_calls",
+              "line": 318,
+              "end_line": 333,
+              "ast_sha256": "379a6f51d151ac3ab03e5b1260f3728713d3b66674ed3f4abe9e69272df39259",
+              "same_ast_as_historical_qualification": true
+            }
+          ]
+        },
+        {
+          "literal_selector": "tests/safebox/attestd/test_execution.py::test_pipe_eof_is_not_a_terminal_receipt",
+          "sha256": "e90f45a6fbd164b4d168cc80926d5626e4976e4c477a7222955072a03c0602c6",
+          "same_whole_file_as_historical_qualification": true,
+          "anchors": [
+            {
+              "name": "test_pipe_eof_is_not_a_terminal_receipt",
+              "line": 299,
+              "end_line": 315,
+              "ast_sha256": "d62c725938ce4b872341240ca71b05e930b87cfb0e9886983bf5d0498eab3d20",
+              "same_ast_as_historical_qualification": true
+            }
+          ]
+        }
+      ],
+      "pinned_upstream_rechecked": [
+        {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\external-components-20261107\\current-phase56\\p6-openmausbot\\upstream\\server\\drivers\\acp\\core.ts",
+          "bytes": 95188,
+          "sha256": "6acfb81a9d6123e480b58ab3b2e457b025d35850847c2e4f395a930b316b8c06",
+          "upstream_path": "server/drivers/acp/core.ts",
+          "url": "https://raw.githubusercontent.com/milind-soni/OpenMausBot/5e3b992220cb04b02590ab338f5ebd6e8fef81c0/server/drivers/acp/core.ts"
+        },
+        {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\external-components-20261107\\current-phase56\\p6-openmausbot\\upstream\\server\\drivers\\acp\\core.ts",
+          "bytes": 95188,
+          "sha256": "6acfb81a9d6123e480b58ab3b2e457b025d35850847c2e4f395a930b316b8c06",
+          "upstream_path": "server/drivers/acp/core.ts",
+          "url": "https://raw.githubusercontent.com/milind-soni/OpenMausBot/5e3b992220cb04b02590ab338f5ebd6e8fef81c0/server/drivers/acp/core.ts"
+        }
+      ]
+    },
+    {
+      "id": "OMB-P6-12",
+      "topic": "Outbound network and DNS rebinding cases",
+      "disposition": "REFERENCE_ONLY",
+      "current_consumed_source": [],
+      "existing_controls_reused": [],
+      "pinned_upstream_rechecked": [
+        {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\external-components-20261107\\current-phase56\\p6-openmausbot\\upstream\\server\\bot-box\\egress-gate.ts",
+          "bytes": 7016,
+          "sha256": "eb969ef8a8f1736f69cf25381485fb77895e5460d6860ddac46496e548743d0e",
+          "upstream_path": "server/bot-box/egress-gate.ts",
+          "url": "https://raw.githubusercontent.com/milind-soni/OpenMausBot/5e3b992220cb04b02590ab338f5ebd6e8fef81c0/server/bot-box/egress-gate.ts"
+        },
+        {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\external-components-20261107\\current-phase56\\p6-openmausbot\\upstream\\server\\bot-box\\egress-gate.ts",
+          "bytes": 7016,
+          "sha256": "eb969ef8a8f1736f69cf25381485fb77895e5460d6860ddac46496e548743d0e",
+          "upstream_path": "server/bot-box/egress-gate.ts",
+          "url": "https://raw.githubusercontent.com/milind-soni/OpenMausBot/5e3b992220cb04b02590ab338f5ebd6e8fef81c0/server/bot-box/egress-gate.ts"
+        },
+        {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\external-components-20261107\\current-phase56\\p6-openmausbot\\upstream\\server\\browser\\egress\\policy.ts",
+          "bytes": 7354,
+          "sha256": "b555c909110ec249a98b53d47d7a300e2c50d40b2c813caa0afc33493d18513d",
+          "upstream_path": "server/browser/egress/policy.ts",
+          "url": "https://raw.githubusercontent.com/milind-soni/OpenMausBot/5e3b992220cb04b02590ab338f5ebd6e8fef81c0/server/browser/egress/policy.ts"
+        },
+        {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\external-components-20261107\\current-phase56\\p6-openmausbot\\upstream\\electron\\egress-addresses.mjs",
+          "bytes": 5118,
+          "sha256": "79221a35ae80d8a02c827351f3ba675488fb3ce6768f59746699b45836887350",
+          "upstream_path": "electron/egress-addresses.mjs",
+          "url": "https://raw.githubusercontent.com/milind-soni/OpenMausBot/5e3b992220cb04b02590ab338f5ebd6e8fef81c0/electron/egress-addresses.mjs"
+        }
+      ]
+    },
+    {
+      "id": "OMB-P6-13",
+      "topic": "Release pins, provenance and runtime activation",
+      "disposition": "REFERENCE_ONLY",
+      "current_consumed_source": [
+        {
+          "path": "src/trader_domain/brain_specs.py",
+          "git_blob": "372aea0426885f11ffddc8130b262805e4a6aab2",
+          "sha256": "49d63c91ef349d281b2d1457435e59b7347c5bd8d41768a6bda9342a09794c0a",
+          "same_whole_file_as_reference_delivery": true,
+          "anchors": {}
+        },
+        {
+          "path": "src/trader_safebox/attestd/data/deciders.toml",
+          "git_blob": "9438e478a067846064c78ef454d93e6cf002ff93",
+          "sha256": "2a1aa0e138e839eb52856717dd4fa5774e5dd561755e700360b61e6405cbff58",
+          "same_whole_file_as_reference_delivery": true,
+          "anchors": {}
+        },
+        {
+          "path": "src/trader_safebox/attestd/spawn_profile.py",
+          "git_blob": "534c834053bc715971db255b88d743435eabb84a",
+          "sha256": "0f472e3162eff78fa70d416bd4bf98d8d71beb231773a44ac394b61d8a45e956",
+          "same_whole_file_as_reference_delivery": true,
+          "anchors": {
+            "require_ready": {
+              "line": 544,
+              "end_line": 548,
+              "ast_sha256": "0ee2a2371ca90b59cf1f8a98b2b984d59a20e0ea0b509629096ed14f2a758752",
+              "same_ast_as_reference_delivery": true
+            }
+          }
+        }
+      ],
+      "existing_controls_reused": [
+        {
+          "literal_selector": "tests/unit/brain/test_runner.py::test_no_call_without_an_explicit_tree_pin",
+          "sha256": "bea0248140538019208226572dad3c37ef567ed8725f53acae8c07a71188d24d",
+          "same_whole_file_as_historical_qualification": true,
+          "anchors": [
+            {
+              "name": "test_no_call_without_an_explicit_tree_pin",
+              "line": 83,
+              "end_line": 92,
+              "ast_sha256": "c583289fe594316102ab7d9cffc847babe80478f7501d712e6496cdd854fd3cd",
+              "same_ast_as_historical_qualification": true
+            }
+          ]
+        },
+        {
+          "literal_selector": "tests/safebox/attestd/test_protocol.py::test_unknown_release_pins_stay_held_and_models_stay_inside_the_profile",
+          "sha256": "34dd198ea5c1c91bfa166c29090c719a579c37f943ef9d793675216046f5fab0",
+          "same_whole_file_as_historical_qualification": true,
+          "anchors": [
+            {
+              "name": "test_unknown_release_pins_stay_held_and_models_stay_inside_the_profile",
+              "line": 428,
+              "end_line": 434,
+              "ast_sha256": "d823f1a42165ac60ce62a5b52aa874a7fd193a4d6c55cd86dda203817a1089ed",
+              "same_ast_as_historical_qualification": true
+            }
+          ]
+        }
+      ],
+      "pinned_upstream_rechecked": [
+        {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\external-components-20261107\\current-phase56\\p6-openmausbot\\upstream\\server\\drivers\\claude.ts",
+          "bytes": 106196,
+          "sha256": "1395f47c0d71ba7391e879030e18faad01c9e51e5388d769951bfa12e1ab01d4",
+          "upstream_path": "server/drivers/claude.ts",
+          "url": "https://raw.githubusercontent.com/milind-soni/OpenMausBot/5e3b992220cb04b02590ab338f5ebd6e8fef81c0/server/drivers/claude.ts"
+        }
+      ]
+    },
+    {
+      "id": "OMB-P6-14",
+      "topic": "License and enterprise boundary",
+      "disposition": "REFERENCE_ONLY",
+      "current_consumed_source": [],
+      "existing_controls_reused": [],
+      "pinned_upstream_rechecked": [
+        {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\external-components-20261107\\current-phase56\\p6-openmausbot\\upstream\\LICENSE",
+          "bytes": 11358,
+          "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "upstream_path": "LICENSE",
+          "url": "https://raw.githubusercontent.com/milind-soni/OpenMausBot/5e3b992220cb04b02590ab338f5ebd6e8fef81c0/LICENSE"
+        },
+        {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\external-components-20261107\\current-phase56\\p6-openmausbot\\upstream\\NOTICE",
+          "bytes": 5982,
+          "sha256": "57fb71dc08142c7c01fb4143d3411ad38f94393fc3f465b267c9246862cd24f4",
+          "upstream_path": "NOTICE",
+          "url": "https://raw.githubusercontent.com/milind-soni/OpenMausBot/5e3b992220cb04b02590ab338f5ebd6e8fef81c0/NOTICE"
+        },
+        {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\external-components-20261107\\current-phase56\\p6-openmausbot\\upstream\\enterprise\\LICENSE",
+          "bytes": 1562,
+          "sha256": "2168215aaa38b7739adbf028da7504ee85aa5822f09339b10a084aeca0808a0b",
+          "upstream_path": "enterprise/LICENSE",
+          "url": "https://raw.githubusercontent.com/milind-soni/OpenMausBot/5e3b992220cb04b02590ab338f5ebd6e8fef81c0/enterprise/LICENSE"
+        }
+      ]
+    }
+  ],
+  "synthetic_experiment": {
+    "input_provenance": "SYNTHETIC derivative of OUR CAPTURED S01; never a new vendor capture",
+    "saved_module": "tests/unit/brain/test_claude_quota_precedence.py",
+    "saved_module_source": "d307a65f38d85e8ba7d52ebb0664043155fd1863",
+    "saved_module_sha256": "c2cfda919ab209f7f2a36e12a4db85fe50d895de7d4a25bf594cc1a525b0bd68",
+    "module_required_in_shared_runtime": false,
+    "proof_reuse_limit": "Original exact-source result only; static comparison below qualifies unchanged direct input bytes, not a rerun on the shared head or a transitive/full runtime gate.",
+    "direct_inputs": [
+      {
+        "path": "src/trader_domain/brain_catalog.py",
+        "reference_sha256": "5ab070cad3576af8d3b78b3dc0c219a4c21b6ca68c914584977f0fce68f4f661",
+        "current_sha256": "5ab070cad3576af8d3b78b3dc0c219a4c21b6ca68c914584977f0fce68f4f661",
+        "same_whole_file": true
+      },
+      {
+        "path": "src/trader_domain/brain_cli.py",
+        "reference_sha256": "614ac7c03485338925cccbc8f44586bb64dc87630f131b69ee4ac315238c77b3",
+        "current_sha256": "614ac7c03485338925cccbc8f44586bb64dc87630f131b69ee4ac315238c77b3",
+        "same_whole_file": true
+      },
+      {
+        "path": "src/trader_domain/brain_specs.py",
+        "reference_sha256": "49d63c91ef349d281b2d1457435e59b7347c5bd8d41768a6bda9342a09794c0a",
+        "current_sha256": "49d63c91ef349d281b2d1457435e59b7347c5bd8d41768a6bda9342a09794c0a",
+        "same_whole_file": true
+      },
+      {
+        "path": "src/trader_domain/brain_wire.py",
+        "reference_sha256": "123c73f3ce4b5b107743ceaa16a058bdfef645b25338bdcbb8ea8afc89a14c41",
+        "current_sha256": "2d7995b91c62d460c8832330448ff965b7dd20d429226949c953b801868d17e6",
+        "same_whole_file": false
+      },
+      {
+        "path": "tests/unit/brain/cli_fixtures.py",
+        "reference_sha256": "8df9594015982bb437f4413c519127ba235f53929a8b792ee353685996ab53a1",
+        "current_sha256": "8df9594015982bb437f4413c519127ba235f53929a8b792ee353685996ab53a1",
+        "same_whole_file": true
+      },
+      {
+        "path": "tests/unit/brain/owned_fault_fixture.py",
+        "reference_sha256": "f8d6f02efc15a39718f013980d1022d9837aa7e01718e5cf8006688558a6c330",
+        "current_sha256": "f8d6f02efc15a39718f013980d1022d9837aa7e01718e5cf8006688558a6c330",
+        "same_whole_file": true
+      },
+      {
+        "path": "tests/fixtures/brain/claude_cli/s01-schema-valid.json",
+        "reference_sha256": "421394e3a139e1f97bf7496ad78ab1b1b1619af71e7c21caee013643f4fbf02e",
+        "current_sha256": "421394e3a139e1f97bf7496ad78ab1b1b1619af71e7c21caee013643f4fbf02e",
+        "same_whole_file": true
+      }
+    ],
+    "changed_direct_file_qualification": {
+      "path": "src/trader_domain/brain_wire.py",
+      "consumed_symbol": "BrainReason",
+      "current_anchor": {
+        "line": 164,
+        "end_line": 206,
+        "ast_sha256": "dda714a8d9fa9ec9f7b441ce08e747790a5870ec462db618639ab08fb1358f10"
+      },
+      "same_consumed_symbol_ast": true,
+      "actual_whole_file_delta": "Added current-account STATUS v2 DATA models and related frame codec support; no BrainReason change. The original experiment remains qualified only at its original head, not reissued on current source."
+    },
+    "qualifying_receipt": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\P7-QUOTA-PRECEDENCE-B2-20261124.json",
+      "bytes": 1356,
+      "sha256": "da48dba7cf01e65e76ec88f8e1e32890ef11ab71af1368d53a24af5cd6e8796b"
+    },
+    "qualifying_archive": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\P7-QUOTA-PRECEDENCE-B2-20261124.zip",
+      "bytes": 6537,
+      "sha256": "7233ca32e4087dd8a28f2d636b418a0b31d21d1c0f70954414716def24a11261"
+    },
+    "result": "2PASS0.43s; zero other outcomes; required A empty",
+    "mutant_summary": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\quota-mutant.json",
+      "bytes": 1130,
+      "sha256": "e8e89210ad6344f70deb6bee5269b56a8d14570f751ce0ac0c3c91e0b4c54896"
+    },
+    "mutant_archive": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P7-QUOTA-MUTANT-B-20261124.zip",
+      "bytes": 4972,
+      "sha256": "ebbfb27c48446e7d21ce6f4e7460e49b74aac6b3bbb6eec23a3780a8e212b535"
+    },
+    "mutant_result": "1 expected FAIL/1PASS0.49s; diagnostic causal evidence, not qualifying GREEN"
+  },
+  "review_reused": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\integrated-review.json",
+    "bytes": 1122,
+    "sha256": "e8681a37954eec4a54a02714f5f94e633e56917fb646c9d4894c2ab25ee69be4"
+  },
+  "reference_artifacts_reused": [
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\external-components-20261107\\current-phase56\\p6-openmausbot\\P6_REFERENCE_QUALIFICATION.json",
+      "bytes": 76858,
+      "sha256": "8a7abf0f8023cf1b7bfb6b0915fa1b57f041e307a42dfd4ce08e1078cc9edee9"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\external-components-20261107\\current-phase56\\p6-openmausbot\\SOURCE_PROOF.json",
+      "bytes": 851,
+      "sha256": "188ed65c39bb3ab6606ae2f5d98591835602208b062db0672a4b2e0612336c45"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\openmausbot-current-evidence.json",
+      "bytes": 22329,
+      "sha256": "acaade009b3c0e7f5ebd55c0e4fcab57cd8dfd05a6c85c015de48fbe081d66cd"
+    }
+  ],
+  "license_files": [
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\external-components-20261107\\current-phase56\\p6-openmausbot\\upstream\\LICENSE",
+      "bytes": 11358,
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\external-components-20261107\\current-phase56\\p6-openmausbot\\upstream\\NOTICE",
+      "bytes": 5982,
+      "sha256": "57fb71dc08142c7c01fb4143d3411ad38f94393fc3f465b267c9246862cd24f4"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\external-components-20261107\\current-phase56\\p6-openmausbot\\upstream\\enterprise\\LICENSE",
+      "bytes": 1562,
+      "sha256": "2168215aaa38b7739adbf028da7504ee85aa5822f09339b10a084aeca0808a0b"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\external-components-20261107\\current-phase56\\p6-openmausbot\\upstream\\third_party\\t3-code\\LICENSE",
+      "bytes": 1070,
+      "sha256": "935d8f2af0c703f9c39517ee57cc4930b19d02d533be930b63f0e82f93614b43"
+    }
+  ],
+  "license_disposition": "Root Apache-2.0; enterprise NOT_SELECTED; relevant egress reference retains T3 MIT/NOTICE. No implementation copied, installed dependency, enterprise feature or new permission granted.",
+  "unchanged_open_phase_acceptance": [
+    "Actual UID/IMAGE/helper/runner no-tools and OS isolation through B6/S01-S26 and T-S controls",
+    "Original native child retirement, cancellation, restart/recovery and real cleanup",
+    "Original B12 all-process network/approved-host/HTTPS/private-route/exchange-denial policy; reference generic-public policy not adopted",
+    "Root installed-tree observation, current release pins, activation and rollback",
+    "Official user-only account/sign-in/canary at approved P7/P8 session, including genuine missing pin-specific quota semantics where required",
+    "Prior5/6 acceptance, whole gates, final review/ordinary merge, official release/deploy, phase exit registration and memory"
+  ],
+  "execution": "Static git/read/hash/AST and retained evidence reconciliation only. No project import/test, SSH/native job, provider request, install or deployment."
+}

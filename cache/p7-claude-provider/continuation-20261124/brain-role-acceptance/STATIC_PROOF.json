@@ -1,0 +1,31 @@
+{
+  "format": "p7.brain-role-proposal.static.v1",
+  "base": "81dd5fdb01092ad4d593bc51253680e5f6a1044a",
+  "patch_sha256": "2b9fe6b6792811b7d0a422df6fa34eefa74a13d70177e8b18e643d6724b4aa20",
+  "source_package_sha256": "5c21dc83feeb79547c217a248e9f916865e2b60c3fd935f9c8a41355fc907f49",
+  "cache_source_only": true,
+  "tracked_source_edited": false,
+  "git_apply_check": {
+    "exit": 0,
+    "clean_physical_head": "81dd5fdb01092ad4d593bc51253680e5f6a1044a"
+  },
+  "logical_ruff6": "GREEN",
+  "strict_mypy6": {
+    "command": "mypy --strict --no-incremental --shadow-file for six explicit candidate paths against original VERSION checkout",
+    "exit": 0,
+    "result": "Success: no issues found in 6 source files"
+  },
+  "unchanged_original_lifecycle_method_ASTs": [
+    "_release_tick",
+    "_release_retire",
+    "_abort_release",
+    "_release_owned",
+    "_control_request",
+    "listen"
+  ],
+  "product_tests": "UNRUN_PENDING_LINUX",
+  "native_jobs": 0,
+  "SSH_operations": 0,
+  "provider_calls": 0,
+  "initial_cache_physical_path_ruff": "UNQUALIFIED_WRONG_LOGICAL_CONTEXT; corrected with six --stdin-filename paths; no product failure claimed"
+}

@@ -1,0 +1,30 @@
+..................................................... [ 43%]
+........................................................................ [ 46%]
+........................................................................ [ 48%]
+........................................................................ [ 51%]
+........................................................................ [ 54%]
+.............................s.......................................... [ 56%]
+........................................................................ [ 59%]
+........................................................................ [ 62%]
+........................................................................ [ 64%]
+........................................................................ [ 67%]
+........................................................................ [ 70%]
+........................................................................ [ 73%]
+........................................................................ [ 75%]
+........................................................................ [ 78%]
+........................................................................ [ 81%]
+........................................................................ [ 83%]
+........................................................................ [ 86%]
+........................................................................ [ 89%]
+........................................................................ [ 92%]
+........................................................................ [ 94%]
+........................................................................ [ 97%]
+...................................................................      [100%]
+=========================== short test summary info ============================
+SKIPPED [1] tests/safebox/gate/test_si5c_system.py:651: router-target only: the SafeBox SI5 latency acceptance (si-design PLAN 4.4) is judged on trader-test, not on a laptop Docker leg
+2658 passed, 1 skipped in 407.08s (0:06:47)
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-24T09:19:40.533325+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 366360, "steps": {"snapshot": {"exit": 0, "seconds": 29.3, "tail": "{\"files\": 2611, \"directories\": 209, \"skipped\": 0}", "files": 2611, "directories": 209, "skipped": 0}, "install": {"exit": 0, "seconds": 1.9, "tail": ""}, "pytest-B": {"exit": 0, "seconds": 409.1, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 2658, "skipped": 1}, "deselected": 0, "failures": [], "skips": {"router-target only: the SafeBox SI5 latency acceptance (si-design PLAN 4.4) is judged on trader-test, not on a laptop Docker leg": 1}, "skip_ids": {"router-target only: the SafeBox SI5 latency acceptance (si-design PLAN 4.4) is judged on trader-test, not on a laptop Docker leg": ["tests/safebox/gate/test_si5c_system.py::test_the_gate_adds_at_most_5_ms_p99_and_6_ms_p999"]}}}}}
+GREEN P7-NATIVE55-81DD-B-20261124: pytest-B
+RECEIPT PROVEN_CLEAN_AND_UNCHANGED 81dd5fdb0 P7-NATIVE55-81DD-B-20261124
+{"label": "P7-NATIVE55-81DD-B-20261124", "head": "81dd5fdb01092ad4d593bc51253680e5f6a1044a", "base": "6680ffb9fb9031a2554e5178874b230a86728fbf", "leg": "B", "target": "x86", "source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p7-native55-source-81dd-20261124", "frozen": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\P7-NATIVE55-81DD-B-20261124", "status": "GREEN", "leg_launched": true, "owner_pid": 16492, "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\P7-NATIVE55-81DD-B-20261124.json", "before": {"utc": "2026-11-24T09:18:17Z", "head": "81dd5fdb01092ad4d593bc51253680e5f6a1044a", "tree": "cdd215517623bdd1e467bec8ebb1cdd3c2f51b12", "detached": true, "status_porcelain": [], "tracked_files": 2610, "tracked_index_sha256": "3db67ec3c067707d4d7caf09f1f8f10d4a401149e4f85c34bfe68694741f519a"}, "pregate_exit": 0, "required": ["tests/architecture", "tests/safebox/gate/test_si5c_system.py", "tests/unit/scaffold/test_linux_cli_install_control.py", "tests/unit/scaffold/test_linux_gate.py", "tests/unit/scaffold/test_linux_gate_precondition.py", "tests/unit/scaffold/test_linux_gate_retire.py", "tests/unit/scaffold/test_linux_gate_retire_program.py", "tests/unit/scaffold/test_linux_gate_router.py", "tests/unit/scaffold/test_linux_gate_serial.py", "tests/unit/scaffold/test_linux_si9_root_control.py", "tests/unit/scaffold/test_root_namespace_view.py"], "scope_platform": "x86", "x86_only_mutation_policy": [], "gate_exit": 0, "after": {"utc": "2026-11-24T09:27:02Z", "head": "81dd5fdb01092ad4d593bc51253680e5f6a1044a", "tree": "cdd215517623bdd1e467bec8ebb1cdd3c2f51b12", "detached": true, "status_porcelain": [], "tracked_files": 2610, "tracked_index_sha256": "3db67ec3c067707d4d7caf09f1f8f10d4a401149e4f85c34bfe68694741f519a"}, "identity": "PROVEN_CLEAN_AND_UNCHANGED", "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\P7-NATIVE55-81DD-B-20261124.zip", "archive_sha256": "707d2f3f03fee9a6b1fd8136e1bfefc07a4430ca807a0f965de3f16af70c1858", "worktree_removed": true, "exit": 0}

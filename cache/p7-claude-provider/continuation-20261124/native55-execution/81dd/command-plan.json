@@ -1,0 +1,59 @@
+{
+  "format": "p7.native55-command-plan.v2",
+  "status": "BOUND_TO_ACTUAL_REVIEWED_SOURCE_PREREQUISITES_ENFORCED_AT_EXECUTE",
+  "head": "81dd5fdb01092ad4d593bc51253680e5f6a1044a",
+  "base": "6680ffb9fb9031a2554e5178874b230a86728fbf",
+  "source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p7-native55-source-81dd-20261124",
+  "review": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-version-simplify-01a20b61\\native55-target-adoption-v1\\independent-review.json",
+  "review_sha256": "fdbfc86a9129e34805cfc7f58d8b2a98b84777c222ff90245a2cfce498d3422b",
+  "driver_sha256": "6b93d9de472f17de343151236c5252a5df620bd5581a9c0c09d4983c4dc9025e",
+  "template_sha256": "c884e3c19948bfb6dacc462526fffe54f0578d1b2f3010486bfbd8ed7bb99eb4",
+  "label": "DIAG-P7-NATIVE55-81DD-TEST2-20261124",
+  "command": [
+    "C:/Python314/python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\native55-execution\\81dd\\run_native55.py",
+    "--label",
+    "DIAG-P7-NATIVE55-81DD-TEST2-20261124",
+    "--x86-b-result",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\P7-NATIVE55-81DD-B-20261124\\result.json",
+    "--x86-a-result",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\P7-NATIVE55-81DD-A-20261124\\result.json",
+    "--execute"
+  ],
+  "maximum_concurrent_native_jobs": 3,
+  "one_per_dedicated_target": {
+    "P5": "test3",
+    "P6": "test",
+    "P7": "test2"
+  },
+  "cross_phase_wait": false,
+  "official_command": [
+    "router-pytest",
+    "--leg",
+    "B",
+    "--root-control",
+    "cli-installed",
+    "--target",
+    "test2",
+    "--label",
+    "DIAG-P7-NATIVE55-81DD-TEST2-20261124"
+  ],
+  "public_observer": {
+    "command": "cat /proc/loadavg /proc/meminfo",
+    "timeout_s": 15,
+    "UTC_at_reads": true,
+    "causal_performance_claim": false,
+    "peak_claim": false
+  },
+  "actual_wheel_reads_by_glue": 0,
+  "official_courier_single_live_validation": true,
+  "native_jobs_launched": 0,
+  "source_edits": false,
+  "phase_accepted": false,
+  "pytests_accepted_by_component": false,
+  "qualification": "DIAGNOSTIC_COMPONENT_ONLY",
+  "archive_owner": "canonical .cache/linux-gate/label via official qualify.archive_logs",
+  "cleanup": "official qualify.cleanup after proven terminal clean unchanged and namespace retirement only",
+  "prerequisites": "Exact81dd/base6680 official B GREEN and required A GREEN, receipts/archive/clean/cleanup; current source review0. Driver verifies all at execute, no stale promotion."
+}

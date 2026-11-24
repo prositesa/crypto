@@ -1,0 +1,42 @@
+{
+  "status": "CACHE_STATIC_ONLY_PENDING_ROOT_SOURCE_DECISION",
+  "proposal_sha256": "80a9dc56fcff0480b91857339384225a69e5b5ee1739d2cf875ae68c4dc9c67d",
+  "reports": [
+    {
+      "name": "ruff-0-check",
+      "path": "src/trader/store/runtime.py",
+      "exit": 0
+    },
+    {
+      "name": "ruff-0-format",
+      "path": "src/trader/store/runtime.py",
+      "exit": 0
+    },
+    {
+      "name": "ruff-1-check",
+      "path": "src/trader/sys/service/app.py",
+      "exit": 1
+    },
+    {
+      "name": "ruff-1-format",
+      "path": "src/trader/sys/service/app.py",
+      "exit": 1
+    },
+    {
+      "name": "ruff-2-check",
+      "path": "tests/unit/service/test_app.py",
+      "exit": 0
+    },
+    {
+      "name": "ruff-2-format",
+      "path": "tests/unit/service/test_app.py",
+      "exit": 0
+    },
+    {
+      "name": "mypy",
+      "exit": 0
+    }
+  ],
+  "source_resolution_applied": false,
+  "product_tests_run": false
+}

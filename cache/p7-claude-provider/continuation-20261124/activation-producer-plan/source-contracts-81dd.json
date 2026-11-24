@@ -1,0 +1,405 @@
+{
+  "utc": "2026-11-24T09:25:45.432865+00:00",
+  "status": "SOURCE_CONTRACT_DESIGN_NOT_IMPLEMENTED_OR_ACCEPTED",
+  "head": "81dd5fdb01092ad4d593bc51253680e5f6a1044a",
+  "heads_searched": {
+    "producer": {
+      "head": "f1302c750eadb61314fa07a046165ceaac1642cb",
+      "named_reference_search": [
+        "f1302c750eadb61314fa07a046165ceaac1642cb:src/trader_safebox/approve/keys.py:20:class ApprovalKeyProducer:",
+        "f1302c750eadb61314fa07a046165ceaac1642cb:src/trader_safebox/attestd/export.py:27:from trader_safebox.approve.keys import ApprovalKeyProducer",
+        "f1302c750eadb61314fa07a046165ceaac1642cb:src/trader_safebox/attestd/export.py:340:def create_signed_export(",
+        "f1302c750eadb61314fa07a046165ceaac1642cb:src/trader_safebox/attestd/export.py:346:    producer: ApprovalKeyProducer,",
+        "f1302c750eadb61314fa07a046165ceaac1642cb:src/trader_safebox/attestd/export.py:355:    if type(producer) is not ApprovalKeyProducer:",
+        "f1302c750eadb61314fa07a046165ceaac1642cb:src/trader_safebox/attestd/export.py:384:def publish_export(",
+        "f1302c750eadb61314fa07a046165ceaac1642cb:src/trader_safebox/gate/attest.py:38:from trader_safebox.approve.keys import ApprovalKeyProducer",
+        "f1302c750eadb61314fa07a046165ceaac1642cb:src/trader_safebox/gate/attest.py:138:def approval_fingerprint(producer: ApprovalKeyProducer | None) -> str:",
+        "f1302c750eadb61314fa07a046165ceaac1642cb:src/trader_safebox/gate/attest.py:140:    if type(producer) is not ApprovalKeyProducer:",
+        "f1302c750eadb61314fa07a046165ceaac1642cb:src/trader_safebox/gate/attest.py:230:    def __init__(self, path: Path, *, clock: Clock, approval: ApprovalKeyProducer | None) -> None:"
+      ]
+    },
+    "canary": {
+      "head": "b7f996ed01e01db708905755690ba29aa445e77b",
+      "named_reference_search": [
+        "b7f996ed01e01db708905755690ba29aa445e77b:src/trader_safebox/approve/keys.py:20:class ApprovalKeyProducer:",
+        "b7f996ed01e01db708905755690ba29aa445e77b:src/trader_safebox/attestd/export.py:27:from trader_safebox.approve.keys import ApprovalKeyProducer",
+        "b7f996ed01e01db708905755690ba29aa445e77b:src/trader_safebox/attestd/export.py:340:def create_signed_export(",
+        "b7f996ed01e01db708905755690ba29aa445e77b:src/trader_safebox/attestd/export.py:346:    producer: ApprovalKeyProducer,",
+        "b7f996ed01e01db708905755690ba29aa445e77b:src/trader_safebox/attestd/export.py:355:    if type(producer) is not ApprovalKeyProducer:",
+        "b7f996ed01e01db708905755690ba29aa445e77b:src/trader_safebox/attestd/export.py:384:def publish_export(",
+        "b7f996ed01e01db708905755690ba29aa445e77b:src/trader_safebox/gate/attest.py:38:from trader_safebox.approve.keys import ApprovalKeyProducer",
+        "b7f996ed01e01db708905755690ba29aa445e77b:src/trader_safebox/gate/attest.py:138:def approval_fingerprint(producer: ApprovalKeyProducer | None) -> str:",
+        "b7f996ed01e01db708905755690ba29aa445e77b:src/trader_safebox/gate/attest.py:140:    if type(producer) is not ApprovalKeyProducer:",
+        "b7f996ed01e01db708905755690ba29aa445e77b:src/trader_safebox/gate/attest.py:230:    def __init__(self, path: Path, *, clock: Clock, approval: ApprovalKeyProducer | None) -> None:"
+      ]
+    },
+    "version": {
+      "head": "81dd5fdb01092ad4d593bc51253680e5f6a1044a",
+      "named_reference_search": [
+        "81dd5fdb01092ad4d593bc51253680e5f6a1044a:deploy/router/adv12_keyowner.py:985:def _publish_export(state: ModuleType, directory: int, row: Owner, key: str) -> None:",
+        "81dd5fdb01092ad4d593bc51253680e5f6a1044a:deploy/router/adv12_keyowner.py:1054:                _publish_export(state, directory, row, key)",
+        "81dd5fdb01092ad4d593bc51253680e5f6a1044a:src/trader_safebox/approve/keys.py:20:class ApprovalKeyProducer:",
+        "81dd5fdb01092ad4d593bc51253680e5f6a1044a:src/trader_safebox/attestd/export.py:27:from trader_safebox.approve.keys import ApprovalKeyProducer",
+        "81dd5fdb01092ad4d593bc51253680e5f6a1044a:src/trader_safebox/attestd/export.py:340:def create_signed_export(",
+        "81dd5fdb01092ad4d593bc51253680e5f6a1044a:src/trader_safebox/attestd/export.py:346:    producer: ApprovalKeyProducer,",
+        "81dd5fdb01092ad4d593bc51253680e5f6a1044a:src/trader_safebox/attestd/export.py:355:    if type(producer) is not ApprovalKeyProducer:",
+        "81dd5fdb01092ad4d593bc51253680e5f6a1044a:src/trader_safebox/attestd/export.py:384:def publish_export(",
+        "81dd5fdb01092ad4d593bc51253680e5f6a1044a:src/trader_safebox/gate/attest.py:38:from trader_safebox.approve.keys import ApprovalKeyProducer",
+        "81dd5fdb01092ad4d593bc51253680e5f6a1044a:src/trader_safebox/gate/attest.py:138:def approval_fingerprint(producer: ApprovalKeyProducer | None) -> str:",
+        "81dd5fdb01092ad4d593bc51253680e5f6a1044a:src/trader_safebox/gate/attest.py:140:    if type(producer) is not ApprovalKeyProducer:",
+        "81dd5fdb01092ad4d593bc51253680e5f6a1044a:src/trader_safebox/gate/attest.py:230:    def __init__(self, path: Path, *, clock: Clock, approval: ApprovalKeyProducer | None) -> None:"
+      ]
+    },
+    "portal": {
+      "head": "586da4d173371b64378187d6dc93b03acc31e96a",
+      "named_reference_search": [
+        "586da4d173371b64378187d6dc93b03acc31e96a:src/trader_safebox/approve/keys.py:20:class ApprovalKeyProducer:",
+        "586da4d173371b64378187d6dc93b03acc31e96a:src/trader_safebox/attestd/export.py:27:from trader_safebox.approve.keys import ApprovalKeyProducer",
+        "586da4d173371b64378187d6dc93b03acc31e96a:src/trader_safebox/attestd/export.py:340:def create_signed_export(",
+        "586da4d173371b64378187d6dc93b03acc31e96a:src/trader_safebox/attestd/export.py:346:    producer: ApprovalKeyProducer,",
+        "586da4d173371b64378187d6dc93b03acc31e96a:src/trader_safebox/attestd/export.py:355:    if type(producer) is not ApprovalKeyProducer:",
+        "586da4d173371b64378187d6dc93b03acc31e96a:src/trader_safebox/attestd/export.py:384:def publish_export(",
+        "586da4d173371b64378187d6dc93b03acc31e96a:src/trader_safebox/gate/attest.py:38:from trader_safebox.approve.keys import ApprovalKeyProducer",
+        "586da4d173371b64378187d6dc93b03acc31e96a:src/trader_safebox/gate/attest.py:138:def approval_fingerprint(producer: ApprovalKeyProducer | None) -> str:",
+        "586da4d173371b64378187d6dc93b03acc31e96a:src/trader_safebox/gate/attest.py:140:    if type(producer) is not ApprovalKeyProducer:",
+        "586da4d173371b64378187d6dc93b03acc31e96a:src/trader_safebox/gate/attest.py:230:    def __init__(self, path: Path, *, clock: Clock, approval: ApprovalKeyProducer | None) -> None:"
+      ]
+    },
+    "phase_join": {
+      "head": "332881845fe0ed69e93b2c1ce06f9c9b5101d180",
+      "named_reference_search": [
+        "332881845fe0ed69e93b2c1ce06f9c9b5101d180:src/trader_safebox/approve/keys.py:20:class ApprovalKeyProducer:",
+        "332881845fe0ed69e93b2c1ce06f9c9b5101d180:src/trader_safebox/attestd/export.py:27:from trader_safebox.approve.keys import ApprovalKeyProducer",
+        "332881845fe0ed69e93b2c1ce06f9c9b5101d180:src/trader_safebox/attestd/export.py:340:def create_signed_export(",
+        "332881845fe0ed69e93b2c1ce06f9c9b5101d180:src/trader_safebox/attestd/export.py:346:    producer: ApprovalKeyProducer,",
+        "332881845fe0ed69e93b2c1ce06f9c9b5101d180:src/trader_safebox/attestd/export.py:355:    if type(producer) is not ApprovalKeyProducer:",
+        "332881845fe0ed69e93b2c1ce06f9c9b5101d180:src/trader_safebox/attestd/export.py:384:def publish_export(",
+        "332881845fe0ed69e93b2c1ce06f9c9b5101d180:src/trader_safebox/gate/attest.py:38:from trader_safebox.approve.keys import ApprovalKeyProducer",
+        "332881845fe0ed69e93b2c1ce06f9c9b5101d180:src/trader_safebox/gate/attest.py:138:def approval_fingerprint(producer: ApprovalKeyProducer | None) -> str:",
+        "332881845fe0ed69e93b2c1ce06f9c9b5101d180:src/trader_safebox/gate/attest.py:140:    if type(producer) is not ApprovalKeyProducer:",
+        "332881845fe0ed69e93b2c1ce06f9c9b5101d180:src/trader_safebox/gate/attest.py:230:    def __init__(self, path: Path, *, clock: Clock, approval: ApprovalKeyProducer | None) -> None:"
+      ]
+    },
+    "canonical_main_at_read": {
+      "head": "55655ca3a5406c16fa869589e3321756f988237f",
+      "named_reference_search": [
+        "55655ca3a5406c16fa869589e3321756f988237f:src/trader_safebox/approve/keys.py:20:class ApprovalKeyProducer:",
+        "55655ca3a5406c16fa869589e3321756f988237f:src/trader_safebox/attestd/export.py:27:from trader_safebox.approve.keys import ApprovalKeyProducer",
+        "55655ca3a5406c16fa869589e3321756f988237f:src/trader_safebox/attestd/export.py:340:def create_signed_export(",
+        "55655ca3a5406c16fa869589e3321756f988237f:src/trader_safebox/attestd/export.py:346:    producer: ApprovalKeyProducer,",
+        "55655ca3a5406c16fa869589e3321756f988237f:src/trader_safebox/attestd/export.py:355:    if type(producer) is not ApprovalKeyProducer:",
+        "55655ca3a5406c16fa869589e3321756f988237f:src/trader_safebox/attestd/export.py:384:def publish_export(",
+        "55655ca3a5406c16fa869589e3321756f988237f:src/trader_safebox/gate/attest.py:38:from trader_safebox.approve.keys import ApprovalKeyProducer",
+        "55655ca3a5406c16fa869589e3321756f988237f:src/trader_safebox/gate/attest.py:138:def approval_fingerprint(producer: ApprovalKeyProducer | None) -> str:",
+        "55655ca3a5406c16fa869589e3321756f988237f:src/trader_safebox/gate/attest.py:140:    if type(producer) is not ApprovalKeyProducer:",
+        "55655ca3a5406c16fa869589e3321756f988237f:src/trader_safebox/gate/attest.py:230:    def __init__(self, path: Path, *, clock: Clock, approval: ApprovalKeyProducer | None) -> None:"
+      ]
+    }
+  },
+  "search_limit": "Named source-reference search of src/deploy/scripts at each frozen Git head. Results contain primitive definitions/imports only; no actual production caller or confirmed-slot owner was found. Not an assertion about unknown dynamic code.",
+  "inputs": [
+    {
+      "path": "src/trader_safebox/attestd/export.py",
+      "git_blob": "90f3b1bad353a056f5881f9e74e33eb768dfaf74",
+      "sha256": "7beb88f06558e3f12fd2b22be4152d071851462748b15d3a9df1580d9447f164",
+      "bytes": 16222,
+      "anchors": [
+        {
+          "name": "canonical_statement",
+          "line": 60,
+          "end_line": 79,
+          "ast_sha256": "b7d8b3377206a57a359beab6a14e2d1de1192cd024b7c81b476d7816b2a6fd42"
+        },
+        {
+          "name": "validate_archive",
+          "line": 278,
+          "end_line": 313,
+          "ast_sha256": "c6ee049f5cbbe1467a1438c0db40cef70b47bd0d97e6c2914642f4a0ba3f22ab"
+        },
+        {
+          "name": "SignedExport",
+          "line": 317,
+          "end_line": 337,
+          "ast_sha256": "9d3a422f6bdebc93ed71cc154e569106e3d452d374952e500f34f8738df3751c"
+        },
+        {
+          "name": "create_signed_export",
+          "line": 340,
+          "end_line": 381,
+          "ast_sha256": "f46f9731e7c0ef452b4e14b611f55a64415af01d33bc230cc0e91e9285191c38"
+        },
+        {
+          "name": "publish_export",
+          "line": 384,
+          "end_line": 418,
+          "ast_sha256": "83f360a5d478bf01c641b39711519c8d0c0bb3475769ce61ea08c784e0344c0a"
+        }
+      ]
+    },
+    {
+      "path": "src/trader_safebox/approve/keys.py",
+      "git_blob": "c58efc8f7626985aa29d0eaf86d2142fa77f8a02",
+      "sha256": "c825ac907a9d1d259169dddbbee285e06f3d7b85130e995ec50341fd6777a0e4",
+      "bytes": 3084,
+      "anchors": [
+        {
+          "name": "ApprovalKeyProducer",
+          "line": 20,
+          "end_line": 92,
+          "ast_sha256": "15c2a512c4217500f4b65e1a1cd0a5c906cb9ba3ca9507f1ebc0fd40f47618f7"
+        }
+      ]
+    },
+    {
+      "path": "src/trader_safebox/vault/init_owner.py",
+      "git_blob": "63962566a562da1a9ec14b0165859c151fab6ea1",
+      "sha256": "b85ae0db6662090384706b3260f6b7094a312c67e732c56adea888874aa0e0e0",
+      "bytes": 17477,
+      "anchors": [
+        {
+          "name": "initialize",
+          "line": 279,
+          "end_line": 310,
+          "ast_sha256": "64962edb1473b25fafbe757fd9777f1473ed2920e9ce6135674f32d68473da9e"
+        },
+        {
+          "name": "BoundState",
+          "line": 314,
+          "end_line": 322,
+          "ast_sha256": "31026429f2efbfa815f293aa09b964e6385c000e9b03df6f9712764885cf7c80"
+        },
+        {
+          "name": "verify_bound_state",
+          "line": 325,
+          "end_line": 363,
+          "ast_sha256": "81c6a6dbb18b0ebf061a9e863011b4dfe11c515d1d54641b3d2ae8424cb5094a"
+        }
+      ]
+    },
+    {
+      "path": "src/trader_safebox/sbx.py",
+      "git_blob": "d435bb6183f241d23c8447417df20518f4d02390",
+      "sha256": "9912924d7104abcf5b865ad8d665d1ac080e425055a610117b6e44b272e3ee5b",
+      "bytes": 37041,
+      "anchors": [
+        {
+          "name": "bootstrap_bound",
+          "line": 953,
+          "end_line": 969,
+          "ast_sha256": "8b2ea828e45885176f6c419328122c2db7df5e3fd8708a7b0d68d1f3414b09a0"
+        },
+        {
+          "name": "_root_table",
+          "line": 565,
+          "end_line": 572,
+          "ast_sha256": "028de7fa857988adbdb301d30c26eea6b520008d9b920bc0dc41a10de323a36a"
+        }
+      ]
+    },
+    {
+      "path": "src/trader_safebox/ledger.py",
+      "git_blob": "9bbcf83e61e6d741af48f6ea65ffa6094eac6ed7",
+      "sha256": "96b2c64a58098703a652bffe9545ad97f4e8e86d5dfb3d550d3f0920f220009d",
+      "bytes": 26460,
+      "anchors": [
+        {
+          "name": "LedgerKind",
+          "line": 76,
+          "end_line": 113,
+          "ast_sha256": "4d121cf5cee52315ce16062714ee0dbf8b5151239b30ecbe7f17810813b948e4"
+        },
+        {
+          "name": "LedgerTransaction",
+          "line": 171,
+          "end_line": 244,
+          "ast_sha256": "6b969598b4c888493f7497c91a4f9dd044c3a9605d4cca4dbf3d8ceb38a506dc"
+        },
+        {
+          "name": "Ledger",
+          "line": 358,
+          "end_line": 634,
+          "ast_sha256": "cec2b9ea65f652e7db2d625c8edbfd535252ed4e6353823ade7339b8cfc6b15b"
+        }
+      ]
+    },
+    {
+      "path": "deploy/router/brain_cli_install.py",
+      "git_blob": "f2f6284f4e7f55e5564af5dce33ec9b2ae050eeb",
+      "sha256": "00c29b13e4c6425e1fa4fd2ea0d2003cf543d35e92d07a7b9929c10036da271a",
+      "bytes": 39128,
+      "anchors": [
+        {
+          "name": "_report",
+          "line": 685,
+          "end_line": 697,
+          "ast_sha256": "87603de4177d7ec0f7ca4044bf2caaaa68dcf06c751b96928d445c04cfe8817b"
+        },
+        {
+          "name": "install_tree",
+          "line": 765,
+          "end_line": 794,
+          "ast_sha256": "639d70c6b0d946e6193282b0ebc94856a28a590297e92679eb89a44c034ddcb6"
+        },
+        {
+          "name": "list_installed",
+          "line": 811,
+          "end_line": 827,
+          "ast_sha256": "ab2fe8c9121cf2464c95cd5bd2c8a1d0500465f10191f9335470b07f45a3d15f"
+        }
+      ]
+    },
+    {
+      "path": "deploy/router/brain_root_policy.py",
+      "git_blob": "50664d9bfdd840aa947c382c366efa3ab2382a86",
+      "sha256": "d767df33e093fedd70660a5eacad77f2ef79f5e374dfa4beebb5dc2c2362087c",
+      "bytes": 78305,
+      "anchors": [
+        {
+          "name": "RootPolicy",
+          "line": 949,
+          "end_line": 1765,
+          "ast_sha256": "adb9dc5cac0d22e309ac6a8b789f01b55f16af3e2eb07539103d1d5134b3d81c"
+        },
+        {
+          "name": "tree_sha256",
+          "line": 359,
+          "end_line": 387,
+          "ast_sha256": "3c545a3163cfef5e7cec759eef1b85990f67fdcf5816cc5590180a4ef6eb880a"
+        }
+      ]
+    },
+    {
+      "path": "deploy/router/brain_release.py",
+      "git_blob": "2d18e6949002932ea88c03157641e9ac904fb706",
+      "sha256": "a30f931241f1ff730fced91d7814930b4b694896fb956c37322c210f6ed9b3bb",
+      "bytes": 57959,
+      "anchors": [
+        {
+          "name": "verify_snapshot",
+          "line": 492,
+          "end_line": 510,
+          "ast_sha256": "663a9a95bee474cf827a7111a563fadb27871a99c2aa0e47df1768c618db9ee3"
+        },
+        {
+          "name": "read_export",
+          "line": 578,
+          "end_line": 599,
+          "ast_sha256": "76464e107d45d6302add69184c7e78e3216f8358f59c74b76109bf1234607cd2"
+        },
+        {
+          "name": "_pin_and_sequence",
+          "line": 796,
+          "end_line": 818,
+          "ast_sha256": "26c3914770ff4b8542eb8302241607649b61c49faee2da9493ee8792eace81b3"
+        },
+        {
+          "name": "_check_sequence",
+          "line": 821,
+          "end_line": 826,
+          "ast_sha256": "232f163421a8784f573660927db9016b9480b930e858e3360ab2373f94ed2b4c"
+        },
+        {
+          "name": "load_verified_release",
+          "line": 1517,
+          "end_line": 1577,
+          "ast_sha256": "6559b06716716076750d2c2f89c510222ee7fd52afae12313d52d7d73b6b592d"
+        }
+      ]
+    },
+    {
+      "path": "deploy/router/supervisor_image.py",
+      "git_blob": "a9d66f72b9011594053f139a22bffb9ab8036af2",
+      "sha256": "f87af5a61b432f7c9a454d398d4cf073dbef54aa4722802330553f712c289729",
+      "bytes": 199074,
+      "anchors": [
+        {
+          "name": "verified_brain_release",
+          "line": 926,
+          "end_line": 936,
+          "ast_sha256": "488cb50d01a95db4eebf9424f3373f86c0e8470d82d4485f6b1b2049f3a0f7a8"
+        },
+        {
+          "name": "_sbox_init",
+          "line": 3447,
+          "end_line": 3468,
+          "ast_sha256": "85b88813bcb57cf47cee7677b95bbd999d85def0a36b0916b857a28b12dd17b9"
+        },
+        {
+          "name": "_sbox_program",
+          "line": 3883,
+          "end_line": 3961,
+          "ast_sha256": "500a42f40934a38f6db083495dd69667eca29b3183d81d47b66d3450972da284"
+        }
+      ]
+    },
+    {
+      "path": "scripts/deploy/build_sbox_bootstrap.py",
+      "git_blob": "aa92ac14af91000e36b1213a2322285eb85cb5ca",
+      "sha256": "2dd0b66cabfdc209d8bb66cc9046b209248c76d24c771c9bde600c5482a6752d",
+      "bytes": 3394,
+      "anchors": [
+        {
+          "name": "distribution",
+          "line": 29,
+          "end_line": 91,
+          "ast_sha256": "e529c66f2086b89c4ad0dad2ea3c0a3deda220f9300ae41498df32022805184f"
+        }
+      ]
+    },
+    {
+      "path": "scripts/deploy/build_image_context.py",
+      "git_blob": "51f060cce7e8e19dee7a422e12d853ac7a3719cc",
+      "sha256": "23f77ab6026b1a63f31762d63d04b73b1e5d89e4c991396ee6628a0b0e4275d5",
+      "bytes": 29283,
+      "anchors": []
+    },
+    {
+      "path": "deploy/router/Dockerfile",
+      "git_blob": "21bd38c3c095df7fd2faa9ef410bd7d8bcf34669",
+      "sha256": "467e5c4a965eb3f1c120bbfcfe0800301943594a842809b271144c21278e5496",
+      "bytes": 11355,
+      "anchors": []
+    },
+    {
+      "path": "src/trader_safebox/data/peers.toml",
+      "git_blob": "1b86cedcbdded514f17ce50d1fb96c00d970cc2a",
+      "sha256": "690db588526a20aeefd87435c19eb948a7ef197c8013a0cd1e020cbb9bd103f2",
+      "bytes": 5263,
+      "anchors": []
+    },
+    {
+      "path": "src/trader_safebox/attestd/data/deciders.toml",
+      "git_blob": "9438e478a067846064c78ef454d93e6cf002ff93",
+      "sha256": "2a1aa0e138e839eb52856717dd4fa5774e5dd561755e700360b61e6405cbff58",
+      "bytes": 7470,
+      "anchors": []
+    },
+    {
+      "path": "src/trader_safebox/data/MANIFEST.toml",
+      "git_blob": "38795b8ade5697064eb42fdcb45869ddf51c381f",
+      "sha256": "abc067310c4c75157a0ab67f0f7586fb982a63cd138e88a2485fafe2de3ca250",
+      "bytes": 51328,
+      "anchors": []
+    }
+  ],
+  "claude_current_profile": {
+    "provider": "claude_cli",
+    "runner_uid": 1131,
+    "cli_uid": 1101,
+    "binary": "/data/bin/claude_cli/2.1.292/bin/claude",
+    "version": "2.1.292",
+    "tree_sha256": "",
+    "outer_timeout_ms": 300000
+  },
+  "image_approved_expected_tree_sha256": "4e07572b4c67375cb0821c15dd042fcc62e9f2102a02c0113c0e035830725238",
+  "observations": [
+    "CLI installer only installs/measures an immutable IMAGE-approved tree; report states activated=false/executed=false.",
+    "SafeBox deciders Claude tree_sha256 is empty; RootPolicy cannot select it.",
+    "create_signed_export validates archive/manifest then uses an existing in-vault approval key; no candidate-confirmation, sequence allocation or key creation authority.",
+    "SafeBox INIT/BoundState and IMAGE bootstrap census explicitly do not confirm a release or confer signing permission.",
+    "IMAGE bootstrap build creates a wheel/source census, not an original confirmed release.tar archive.",
+    "The existing IMAGE reader requires a real signed export, fixed read-only mount, first-use approval pin, nondecreasing sequence and unchanged signed identity at equal sequence.",
+    "Existing normal root.sock handler shape cannot pass a native accepted lease/held FDs through a plain RootHandler mapping; mirror the native InitOwner handling rather than inventing an authority boolean."
+  ],
+  "execution": "Only static Git/hash/AST/TOML reads. No product imports/tests, SSH, key/credential reads, install or deployment."
+}

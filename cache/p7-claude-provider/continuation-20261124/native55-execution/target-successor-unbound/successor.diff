@@ -1,0 +1,86 @@
+--- 6680/run_native55.py
++++ target-successor-unbound/run_native55.py
+@@ -19,17 +19,17 @@
+ from types import ModuleType
+ 
+ CANON = Path("C:/Users/NSDAA/CRYPTO")
+-AREA = CANON / ".cache/p7-claude-provider/continuation-20261124/native55-execution/6680"
+-HEAD = "6680ffb9fb9031a2554e5178874b230a86728fbf"
+-BASE = "b915742b55ee520225fac79697bbd39e7bc05317"
+-X86_B_LABEL = "P7-NATIVE55-6680-B-20261124"
+-X86_A_LABEL = "P7-NATIVE55-6680-A-20261124"
+-SOURCE = CANON / ".cache/integration/p7-native55-source-6680-20261124"
++AREA = CANON / ".cache/p7-claude-provider/continuation-20261124/native55-execution/target-successor-unbound"
++HEAD = "UNBOUND_TARGET_REPAIR_HEAD"
++BASE = "6680ffb9fb9031a2554e5178874b230a86728fbf"
++X86_B_LABEL = "UNBOUND_EXACT_X86_B_LABEL"
++X86_A_LABEL = "UNBOUND_EXACT_X86_A_LABEL"
++SOURCE = CANON / ".cache/integration/UNBOUND_CURRENT_TARGET_REPAIR_SOURCE"
+ QUALIFY = CANON / "_wf/claude-85437152/qualify.py"
+-REVIEW = CANON / ".cache/integration/p6-version-simplify-01a20b61/native55-atime-adoption-v1/independent-review.json"
++REVIEW = CANON / ".cache/integration/UNBOUND_CURRENT_TARGET_REPAIR_REVIEW.json"
+ WHEELS = CANON / ".cache/p7-claude-provider/continuation-20261117/native-control/wheels"
+ PLACEMENT_RECEIPT = CANON / ".cache/p7-claude-provider/continuation-20261124/native55-fixed-wheel-placement.json"
+-SOURCE_REPAIR_HEAD: str | None = "6680ffb9fb9031a2554e5178874b230a86728fbf"  # Exact adopted atime repair, reviewed SOURCE_CLOSED_0.
++SOURCE_REPAIR_HEAD: str | None = None  # Bind the adopted selected-target repair before launch.
+ REASON = "Actual aarch64 Root UID, native installer physical ownership/cancellation and protected courier; component diagnostic only."
+ 
+ 
+@@ -105,12 +105,36 @@
+ 
+ def load_observation(gate: ModuleType, output: Path, phase: str) -> dict:
+     link = gate.RouterLink.default("test2")
++    command = "cat /proc/loadavg /proc/meminfo"
+     started = datetime.now(timezone.utc).isoformat()
+-    code, text = link.remote("cat /proc/loadavg", cwd=output, timeout_s=15)
++    code, text = link.remote(command, cwd=output, timeout_s=15)
+     ended = datetime.now(timezone.utc).isoformat()
+-    value = {"kind": "OUTSIDE_PRODUCT_HORIZON_TARGET_LOAD", "phase": phase, "started_utc": started, "ended_utc": ended, "target": gate.target_record(link.target), "command": "cat /proc/loadavg", "timeout_s": 15, "exit": code, "stdout": text, "causal_performance_comparison": False}
+-    (output / f"target-load-{phase}.json").write_text(json.dumps(value, indent=2) + "\n", encoding="utf-8")
+-    require(code == 0, "bounded read-only load observation failed")
++    lines = text.splitlines()
++    memory_kib = {}
++    for line in lines[1:]:
++        name, _separator, raw_value = line.partition(":")
++        fields = raw_value.split()
++        if name in {"MemTotal", "MemAvailable", "MemFree"}:
++            if len(fields) == 2 and fields[0].isdigit() and fields[1] == "kB":
++                memory_kib[name] = int(fields[0])
++    value = {
++        "kind": "OUTSIDE_PRODUCT_HORIZON_TARGET_LOAD_AND_MEMORY",
++        "phase": phase,
++        "started_utc": started,
++        "ended_utc": ended,
++        "target": gate.target_record(link.target),
++        "command": command,
++        "timeout_s": 15,
++        "exit": code,
++        "stdout": text,
++        "loadavg_line": lines[0] if lines else None,
++        "memory_source": "/proc/meminfo",
++        "memory_kib": memory_kib,
++        "memory_scope": "Public kernel proc memory metadata; no cgroup limit claim",
++        "causal_performance_comparison": False,
++    }
++    (output / f"target-load-memory-{phase}.json").write_text(json.dumps(value, indent=2) + "\n", encoding="utf-8")
++    require(code == 0, "bounded read-only load/memory observation failed")
+     return value
+ 
+ 
+@@ -145,14 +169,14 @@
+     if not args.execute:
+         print(json.dumps({"status": "PLAN_ONLY_NO_JOB", "head": HEAD, "source": str(SOURCE), "command": ["C:/Python314/python.exe", "-I", "scripts/linux_gate.py", *command], "receipt_mode": "DIAGNOSTIC_NOT_QUALIFYING", "router_reason": REASON, "needs": "GREEN exact-head selected B and required file-I/O A; --execute is explicit launch", "target_mapping": {"P5": "test3", "P6": "test", "P7": "test2"}}, indent=2))
+         return 0
+-    require(SOURCE_REPAIR_HEAD is not None and HEAD == SOURCE_REPAIR_HEAD, "SOURCE_FIX_BINDING_PENDING: adopt the official atime repair and bind its exact reviewed head first")
++    require(SOURCE_REPAIR_HEAD is not None and HEAD == SOURCE_REPAIR_HEAD, "SOURCE_FIX_BINDING_PENDING: bind the actual adopted selected-target repair and its exact current review first")
+     require(args.x86_b_result is not None, "x86 GREEN result required before native preparation")
+     pre = x86_evidence(q, args.x86_b_result, args.x86_a_result)
+     review = read_json(REVIEW)
+     require(review.get("status") == "SOURCE_CLOSED_0" and review.get("scope", {}).get("reviewed_head") == HEAD, "existing closed source review differs")
+     source = SOURCE.resolve(strict=True)
+     source_id = r.ident(source)
+-    require(source_id["head"] == HEAD and source_id["detached"] and not source_id["status_porcelain"], "source is not exact clean detached6680")
++    require(source_id["head"] == HEAD and source_id["detached"] and not source_id["status_porcelain"], "source is not exact clean detached current repair")
+     require(q.common_dir(source) == q.common_dir(CANON), "source is not canonical repository")
+     payload_inputs = prepared_payload_inputs(q)
+     output = AREA / args.label

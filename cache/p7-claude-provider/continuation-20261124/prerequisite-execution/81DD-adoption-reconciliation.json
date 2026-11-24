@@ -1,0 +1,12 @@
+{
+  "format": "p7.source-adoption-reconciliation.v1",
+  "head": "81dd5fdb01092ad4d593bc51253680e5f6a1044a",
+  "first_preflight": "STOPPED_BEFORE_CLAIM_OR_FREEZE_OR_JOB: new directtest differs from original package",
+  "cause": "P6 strictMypy caught callback keyword _argv vs actual runner protocol argv; owner changed exactly two callback lines, no production delta beyond supplied patch. P6 source HANDOFF records original staticRED and repairedGREEN.",
+  "actual_sha256": {
+    "scripts/linux_gate.py": "80573aaa89a60cacfce724b81ab51e5bfd2367a131a0a85aaadfe106753aae8f",
+    "tests/unit/scaffold/test_linux_gate_precondition.py": "cd9e3a429e151c8fb0610a3a1cb09600bb7c43afedf80ef7fe462dfc70090dd6",
+    "tests/unit/scaffold/test_linux_gate_retire.py": "324abdd5f7f3146606b2cf12681a940dfac3f27d04b7c7fd143e01b4441339bf"
+  },
+  "runtime_claim": false
+}

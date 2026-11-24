@@ -1,0 +1,165 @@
+{
+  "format": "phase6.independent-source-review.v1",
+  "reviewer": "Codex /root/p6_integrated_review",
+  "recorded_at_utc": "2026-11-24 09:24:01 UTC",
+  "same_integrated_review": true,
+  "status": "SOURCE_CLOSED_0",
+  "findings": [],
+  "scope": {
+    "base_head": "6680ffb9fb9031a2554e5178874b230a86728fbf",
+    "reviewed_head": "81dd5fdb01092ad4d593bc51253680e5f6a1044a",
+    "kind": "Actual selected native-target repair: one gate source file plus two direct control/pin files",
+    "paths": [
+      {
+        "path": "scripts/linux_gate.py",
+        "before_blob": "7bee7ce758b300dda208805202451f59947c604a",
+        "after_blob": "66efcfc23f37bcbd3e4f97271a8a59b1a5b436cd",
+        "before_sha256": "dc65c384220d559ad4057d69df9f1ec208ec25026d0994bb396cddf86489de97",
+        "after_sha256": "80573aaa89a60cacfce724b81ab51e5bfd2367a131a0a85aaadfe106753aae8f",
+        "package_base_matches": true,
+        "exact_p7_bytes": true
+      },
+      {
+        "path": "tests/unit/scaffold/test_linux_gate_precondition.py",
+        "before_blob": "0ed4fcee1b07abf2ef57fc396b46d3b8c42be409",
+        "after_blob": "250de17d13147768e4d697bec888b11bcce593e7",
+        "before_sha256": "a4fa0cff350521963e6b0a4f2dbb0356b916b9b3d20b80a98bc838d7e6cf2697",
+        "after_sha256": "cd9e3a429e151c8fb0610a3a1cb09600bb7c43afedf80ef7fe462dfc70090dd6",
+        "package_base_matches": true,
+        "exact_p7_bytes": false
+      },
+      {
+        "path": "tests/unit/scaffold/test_linux_gate_retire.py",
+        "before_blob": "a070f352939185f243c4f4630b91626c41ded662",
+        "after_blob": "01023339f44cbdf810c6f701ec32594f90244dec",
+        "before_sha256": "d97903825c56d98def9f1fbcd8d1918a9be23f32bbcf7a4c06626e5b8268dad1",
+        "after_sha256": "324abdd5f7f3146606b2cf12681a940dfac3f27d04b7c7fd143e01b4441339bf",
+        "package_base_matches": true,
+        "exact_p7_bytes": true
+      }
+    ],
+    "unchanged_atime_helper_byte_held": true,
+    "previous_atime_review_reused": {
+      "path": "../native55-atime-adoption-v1/independent-review.json",
+      "sha256": "ba182f89ad4f070ecc08cddf5e548203a004039fe82810a594c0c32acd0aafa5"
+    },
+    "scope_limit": "Only this adopted target delta is reviewed now. Unchanged atime, earlier b915/Source15, driver/glue and whole phase/default implementation are not re-reviewed."
+  },
+  "package_provenance": {
+    "path": "C:/Users/NSDAA/CRYPTO/.cache/p7-claude-provider/continuation-20261124/native55-execution/repair-target-6680/repair-manifest.json",
+    "sha256": "754c92af1ceed821a0f73a061957507f48e9837a74053496153080d9112b7a82",
+    "patch_sha256": "b17ff61a0167524a03ed0d6d28176247b1eb76ea1e7d37922a5ed041a13d0599",
+    "manifest_and_patch_hash_verified": true,
+    "source_and_retire_literal_p7_bytes": true,
+    "root_only_precondition_test_difference": "Exactly _argv→argv and del argv in the negative transport callback, matching RouterRunner keyword parameter naming. No assertion/case was removed.",
+    "root_only_test_diff": [
+      "--- \n",
+      "+++ \n",
+      "@@ -658,7 +658,7 @@\n",
+      " ",
+      "     def runner(",
+      "-        _argv: Sequence[str], *, cwd: Path, timeout_s: int, log: Path | None = None",
+      "+        argv: Sequence[str], *, cwd: Path, timeout_s: int, log: Path | None = None",
+      "     ) -> tuple[int, str]:",
+      "-        del cwd, timeout_s, log",
+      "+        del argv, cwd, timeout_s, log",
+      "         calls.append(\"remote\")",
+      "         raise AssertionError(\"mismatched endpoint reached remote\")"
+    ],
+    "static_repaired_path": "C:/Users/NSDAA/CRYPTO/.cache/integration/p6-version-simplify-01a20b61/native55-target-adoption-v1/static-repaired.json",
+    "static_repaired_sha256": "a475f1402a694688f59e5f3f247f51c777665d130f82a1f9d47fb3b1f6824d5e",
+    "static_repaired_hash_verified": true,
+    "initial_static_refusal": "result.json retains Mypy exit1 for the callback's _argv keyword mismatch; source80573 exactP7 was not changed to fix that test protocol mismatch.",
+    "static_result_limit": "Repaired report says Ruff/format1 and strict Mypy3 passed. The reviewer read source/report and verified hashes; no checks or tests were rerun."
+  },
+  "actual_failure_context": {
+    "source": "6680ffb9fb9031a2554e5178874b230a86728fbf",
+    "reported_native_label": "DIAG-P7-NATIVE55-6680-TEST2-20261124",
+    "reported_archive_sha256": "1e88535ff8e52f4ef81a55be6a7aaa312b88d202931a7c0c6bfc952090e23e88",
+    "cause": "Old S2 literal Root .3 check rejected the already approved selected test2/.4 endpoint locally before S2 remote/mkrun. No target namespace or native fixture acceptance is inferred.",
+    "evidence_limit": "The failure context is read from the retained P7 package/current HANDOFF; this reviewer does not re-execute or newly certify that native archive."
+  },
+  "review_evidence": [
+    {
+      "area": "Actual S2 destination and effect ordering",
+      "result": "CLOSED0",
+      "detail": "_router_role_run forwards job.target after unchanged check_link/check_target and exact public source pack, before mkrun. remote_precondition_census constructs the existing strict RouterTarget from actual link host/port and selected name, then requires link.target.name equality. Unknown selector, mismatched host/name, product endpoint, DNS alias and non-int/non22 port cannot produce a command or reach census remote. The refusal is recorded before raising, as before."
+    },
+    {
+      "area": "One selected native hostname at S2/S3",
+      "result": "CLOSED0",
+      "detail": "The fixed role census argv is exactly role plus one closed test/test2/test3 selector. Arguments are validated before OS work. The in-memory census derives precisely trader-test/trader-test2/trader-test3 for that one selector; wrong native nodename becomes OTHER. router_role_inner_main forwards the original job.target through the S3 record producer/control census while retaining its original hard this_target_problems(target_hostname(job.target)) check before native lock/fence.",
+      "default_target": "test",
+      "production_exclusion": "Existing RouterTarget and actual native target checks are held; there is no broad host membership or alias acceptance."
+    },
+    {
+      "area": "Real protections and census policy",
+      "result": "CLOSED0",
+      "detail": "Root/UID/capability/container/parent/source custody readers, FD-retirement refusal, actual timer/deadline and all retirement/cleanup code remain. The original record-only census promotion policy, _PRECONDITION_ENFORCED and mandatory native checks are unchanged. Selecting an approved target is not a new runtime authority or a skipped precondition."
+    },
+    {
+      "area": "Bounded exact source proof",
+      "result": "CLOSED0",
+      "changed_nodes": [
+        "_PRECONDITION_CENSUS_SOURCE",
+        "_PRECONDITION_CENSUS_PROGRAM",
+        "target_census_command",
+        "remote_precondition_census",
+        "_precondition_census_program",
+        "_root_role_control_census",
+        "_root_role_precondition_census",
+        "_router_role_run",
+        "router_role_inner_main"
+      ],
+      "unchanged_function_class_annotated_data_nodes": 506,
+      "all_other_named_node_source_segments_byte_held": true,
+      "added_or_removed_nodes": false,
+      "replacement_of_9_changed_source_segments_restores_base_bytes": true,
+      "detail": "Independent AST/source-segment comparison identifies the same nine changed function/annotated-data nodes. All other506 such nodes, as well as remaining imports/plain assignments/module scaffold, are held. The entire source file is byte-restored by inverse replacement of those nine segments."
+    },
+    {
+      "area": "Direct control and literal lineage",
+      "result": "CLOSED0 source assessment; execution UNRUN",
+      "prepared_cases": {
+        "selected_S2": 3,
+        "mismatched_or_unknown_target_before_remote": 9,
+        "role_control_selected_hostname_and_crossmismatch": 14,
+        "S3_forwarding": 3,
+        "total": 29
+      },
+      "detail": "The new controls use the exact census text with existing declared FakeLinux/transport DATA, require the correct selected endpoint/hostname and no remote call for mismatches, and assert actual S2/S3 callers forward job.target at their existing effect boundaries. The invalid argument/timer/FD/native-field/cleanup controls remain. One census-text literal and two retirement source-segment pins move with this reviewed source; all S1/other pins stay.",
+      "declared_census_text_sha256": "dd8e03dc1100e17c45021d7baba42f121da81f4583051aef31c4bbc24eb83e9c",
+      "retire_source_segment_sha256": {
+        "_router_role_run": "2992994d76aca270d8f01cbf22acbc489e3ec48fe842a1ec774f9367f3366939",
+        "router_role_inner_main": "22abb091d90c9ffdd4429b8f8e5e16c5f1fdabf67037e1fd264dccb8ff1179a8"
+      },
+      "hash_scope_note": "PRECONDITION_CENSUS_SHA256 hashes _PRECONDITION_CENSUS_TEXT (native namespace reader plus census body), consistently with S2/S3 and the exact test literal; it is not the full command-wrapper text hash."
+    }
+  ],
+  "acceptance_limits": {
+    "new_linux_controls": "UNRUN",
+    "new_native_component": "UNRUN",
+    "execution_owner": "P7 owns the next official exact81dd affected B/A qualification, then component-only native55 after actual prerequisites; source approval is not that execution result.",
+    "router_mapping": {
+      "P5": "test3",
+      "P6": "test",
+      "P7": "test2"
+    },
+    "native_capacity": 3,
+    "one_per_dedicated_target": true,
+    "real_deadlines_and_load_required": true,
+    "native_jobs_by_reviewer": 0,
+    "phase_acceptance": false,
+    "default_service_acceptance": false,
+    "release_or_deploy_acceptance": false
+  },
+  "operations": {
+    "source_files_edited": false,
+    "tests_edited": false,
+    "product_imports_or_tests": false,
+    "docker_or_native_jobs": false,
+    "artifact_only": "New independent-review.json in native55-target-adoption-v1; initial RED, repaired static result and immutable P7 input package remain unchanged.",
+    "sync": "Required start sync refused existing shared LOCK_HELD; preserved without bypass. Finish result reported separately."
+  }
+}
+

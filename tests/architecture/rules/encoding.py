@@ -144,7 +144,9 @@ def _check_open(call: ast.Call, api: OpenApi, name: str, label: str) -> list[Vio
     literal = _literal_string(encoding)
     if literal is not None and literal.lower() in STRICT_ASCII_ENCODINGS:
         errors = argument(call, api.errors_position, "errors")
-        if errors is None or _is_none(errors) or _literal_string(errors) == "strict":
+        if not has_star_expansion(call) and (
+            errors is None or _is_none(errors) or _literal_string(errors) == "strict"
+        ):
             return []
         return [Violation(label, call.lineno, "ENC-3", f"{name}(): ASCII requires strict errors")]
     if literal is not None and literal.lower() not in ALLOWED_ENCODINGS:

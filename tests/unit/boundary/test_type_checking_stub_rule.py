@@ -22,6 +22,78 @@ from tests.architecture.rules.imports import scan_process_boundary
         ("if True:\n    import _typeshed\n", {"IMP-3"}),
         (
             (
+                "from typing import TYPE_CHECKING\ntry:\n    raise RuntimeError('guard')\n"
+                "except RuntimeError as TYPE_CHECKING:\n"
+                "    if TYPE_CHECKING:\n        import _typeshed\n"
+            ),
+            {"IMP-3"},
+        ),
+        (
+            (
+                "from typing import TYPE_CHECKING\nmatch True:\n    case TYPE_CHECKING:\n"
+                "        if TYPE_CHECKING:\n            import _typeshed\n"
+            ),
+            {"IMP-3"},
+        ),
+        (
+            (
+                "from typing import TYPE_CHECKING\nmatch [True]:\n    case [*TYPE_CHECKING]:\n"
+                "        if TYPE_CHECKING:\n            import _typeshed\n"
+            ),
+            {"IMP-3"},
+        ),
+        (
+            (
+                "from typing import TYPE_CHECKING\nmatch {'x': True}:\n"
+                "    case {**TYPE_CHECKING}:\n"
+                "        if TYPE_CHECKING:\n            import _typeshed\n"
+            ),
+            {"IMP-3"},
+        ),
+        (
+            (
+                "from typing import TYPE_CHECKING\ndef f[TYPE_CHECKING]():\n"
+                "    if TYPE_CHECKING:\n        import _typeshed\n"
+            ),
+            {"IMP-3"},
+        ),
+        (
+            (
+                "from typing import TYPE_CHECKING\ndef f[**TYPE_CHECKING]():\n"
+                "    if TYPE_CHECKING:\n        import _typeshed\n"
+            ),
+            {"IMP-3"},
+        ),
+        (
+            (
+                "from typing import TYPE_CHECKING\ndef f[*TYPE_CHECKING]():\n"
+                "    if TYPE_CHECKING:\n        import _typeshed\n"
+            ),
+            {"IMP-3"},
+        ),
+        (
+            (
+                "import typing as t\nt.TYPE_CHECKING = True\n"
+                "if t.TYPE_CHECKING:\n    import _typeshed\n"
+            ),
+            {"IMP-3"},
+        ),
+        (
+            (
+                "import typing\ntyping.TYPE_CHECKING = True\n"
+                "if typing.TYPE_CHECKING:\n    import _typeshed\n"
+            ),
+            {"IMP-3"},
+        ),
+        (
+            (
+                "import typing\ndel typing.TYPE_CHECKING\n"
+                "if typing.TYPE_CHECKING:\n    import _typeshed\n"
+            ),
+            {"IMP-3"},
+        ),
+        (
+            (
                 "import foreign as t\nif t.TYPE_CHECKING:\n    import _typeshed\n"
                 "def f():\n    import typing as t\n"
             ),

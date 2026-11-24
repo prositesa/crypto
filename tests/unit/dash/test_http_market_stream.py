@@ -6,7 +6,7 @@ import asyncio
 import json
 import sys
 from contextlib import asynccontextmanager
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import TYPE_CHECKING
 
 import pytest
@@ -15,6 +15,8 @@ from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.dash import test_http_reads as reads
 from tests.unit.dash.test_app import resource_runtime
 from tests.unit.marketdata import hubrig
+from tests.unit.marketdata.test_trade_display_owner import _HubDisplayRest
+from trader.marketdata.session import MarketHub
 from trader_dash import app
 from trader_dash.http_market_stream import PATH
 from trader_dash.security import AdmissionRefusedError
@@ -28,6 +30,14 @@ if TYPE_CHECKING:
 
 _WAIT = FUNCTIONAL_JOURNAL_WAIT_MS / 1000
 pytestmark = pytest.mark.skipif(sys.platform != "linux", reason="actual Linux AF_UNIX resources")
+
+
+def trade_hub() -> hubrig.HubRig:
+    """Supply the actual display owner's read port before starting the real Hub."""
+    rig = hubrig.make_hub()
+    rig.parts = replace(rig.parts, display_rest=_HubDisplayRest(rig))
+    rig.hub = MarketHub(rig.parts, rig.config)
+    return rig
 
 
 @dataclass
@@ -105,7 +115,7 @@ def test_real_paired_sse_frames_and_scalar_health_coexist_then_disconnect_retire
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    rig = hubrig.make_hub()
+    rig = trade_hub()
 
     async def scenario() -> None:
         async with market_http(tmp_path, monkeypatch, rig) as (value, application, runtime):
@@ -154,7 +164,7 @@ def test_real_durable_revoke_closes_idle_or_backpressured_stream_before_another_
     monkeypatch: pytest.MonkeyPatch,
     blocked: bool,
 ) -> None:
-    rig = hubrig.make_hub()
+    rig = trade_hub()
 
     async def scenario() -> None:
         async with market_http(tmp_path, monkeypatch, rig) as (value, application, runtime):
@@ -204,7 +214,7 @@ def test_bad_external_symbol_queries_refuse_before_subscribing(
     monkeypatch: pytest.MonkeyPatch,
     query: str,
 ) -> None:
-    rig = hubrig.make_hub()
+    rig = trade_hub()
 
     async def scenario() -> None:
         async with market_http(tmp_path, monkeypatch, rig) as (value, application, _runtime):
@@ -223,7 +233,7 @@ def test_stream_requires_current_cookie_and_same_origin_and_one_reservation(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    rig = hubrig.make_hub()
+    rig = trade_hub()
 
     async def scenario() -> None:
         async with market_http(tmp_path, monkeypatch, rig) as (value, application, _runtime):
@@ -263,7 +273,7 @@ def test_stream_requires_current_cookie_and_same_origin_and_one_reservation(
 def test_two_actual_devices_have_distinct_channels_and_revocation_is_isolated(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    rig = hubrig.make_hub()
+    rig = trade_hub()
 
     async def scenario() -> None:
         async with market_http(tmp_path, monkeypatch, rig) as (value, application, runtime):
@@ -311,7 +321,7 @@ def test_two_actual_devices_have_distinct_channels_and_revocation_is_isolated(
 def test_abort_and_select_reserves_a_new_native_channel_while_old_task_retires(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    rig = hubrig.make_hub()
+    rig = trade_hub()
 
     async def scenario() -> None:
         async with market_http(tmp_path, monkeypatch, rig) as (value, application, runtime):

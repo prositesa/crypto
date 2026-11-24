@@ -228,6 +228,21 @@ def _partial_budget_snapshot(
     jobs = []
     for job in row["_budget_jobs"][:4]:
         calls = job["calls"].copy()
+        association = None
+        if reason == "first_place_functional_watchdog":
+            work = job.get("_work")
+            captured = None if work is None else getattr(work, "_capture", None)
+            system = None if captured is None else getattr(captured, "system", None)
+            kind = None if work is None else getattr(work, "_kind", None)
+            association = {
+                "work_argument_present": job["work_argument_present"],
+                "work_type": None if work is None else type(work).__name__,
+                "work_kind": None if kind is None else kind.value,
+                "system_phase": None if system is None else system.phase.value,
+                "dispatch_purpose": None if system is None else system.record.key.purpose.value,
+                "captured_deadline_ns": None if system is None else system.deadline_ns,
+                "origin_json_characters": None if system is None else len(system.origin_json),
+            }
         jobs.append(
             {
                 "wait_ms": job["wait_ms"],
@@ -239,9 +254,12 @@ def _partial_budget_snapshot(
                 },
                 "repeated_calls": job["repeated_calls"].copy(),
                 "original_seconds_error_roles": list(job.get("_errors", {}).copy()),
+                "after_subject_horizon_association": association,
             }
         )
     failure = row.get("budget_at_error")
+    target = row.get("_budget_target")
+    native = None if target is None else target._native
     return {
         "reason": reason,
         "completeness": "PARTIAL_NOT_ATOMIC",
@@ -254,6 +272,15 @@ def _partial_budget_snapshot(
         "event_overflow": event_overflow,
         "budget_job_overflow": row["budget_job_overflow"],
         "jobs": jobs,
+        "current_runtime_job_at_callback": None
+        if reason != "first_place_functional_watchdog"
+        else {
+            "association": "same runtime job handle; captured operation not inferred",
+            "present": target is not None,
+            "native_present": native is not None,
+            "native_running": None if native is None else native.running(),
+            "native_done": None if native is None else native.done(),
+        },
         "original_exception_type": row.get("original_exception_type"),
         "error_flags": None
         if failure is None
@@ -362,6 +389,7 @@ def protection_cause(  # noqa: C901, PLR0915 -- One bounded temporary install/te
                     "calls": {},
                     "repeated_calls": {},
                     "_work": None if observe is None else observe.f_locals.get("work"),
+                    "work_argument_present": observe is not None and "work" in observe.f_locals,
                 }
                 jobs.append(current)
                 place_row["_budget_current"] = current
@@ -414,6 +442,7 @@ def protection_cause(  # noqa: C901, PLR0915 -- One bounded temporary install/te
         checkpoint = desk._checkpoint_owner
         runtime = None if checkpoint is None else checkpoint._owner.runtime
         budget_target = None if runtime is None else runtime._job
+        row["_budget_target"] = budget_target
         budget_place, budget_thread = row, threading.get_ident()
         try:
             await place(desk, cover)

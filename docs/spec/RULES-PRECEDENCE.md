@@ -118,3 +118,8 @@ PORTAL-DESIGN-CONTINUITY-20261108 in readme-answers binds PORTAL-REACT-TS-202611
 ## Standalone public recorder receive time (2026-11-24)
 
 PUBLIC-RECORDER-RAW-CLOCK-20261124 in readme-answers authorizes raw host receive-time/monotonic pacing only in the two standalone public recorder/history workers named there. These archival timestamps grant no trading freshness/readiness. Trading and safe-box clock rules remain unchanged; architecture retains every other clock finding.
+
+
+## Dedicated router test targets (2026-11-24)
+
+ROUTER-PHASE-DEDICATED-TARGETS-20261124 in readme-answers assigns Phase5 to test3, Phase6 to test, Phase7 to test2. It replaces older borrowing/reservations; official runner locks, production isolation and the measured parallel-capacity requirement remain.

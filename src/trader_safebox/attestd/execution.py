@@ -259,6 +259,7 @@ class HelperExecution:
                 "NOT_SIGNED_IN",
                 "ACCOUNT_METADATA_REFUSED",
                 "PROFILE_HELD",
+                "SPAWN_FAILED",
             }:
                 raise
             return PreSpawnRefusal(PreSpawnCode(error.code))

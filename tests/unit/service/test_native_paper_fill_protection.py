@@ -4,14 +4,16 @@ from __future__ import annotations
 
 import asyncio
 import dis
+import hashlib
 import json
 import math
 import sys
 import threading
 import traceback
+from contextvars import ContextVar
 from decimal import Decimal
 from time import perf_counter_ns, thread_time_ns
-from typing import TYPE_CHECKING, Any, cast
+from typing import TYPE_CHECKING, Any, NamedTuple, cast
 
 import pytest
 
@@ -20,6 +22,8 @@ from tests.unit.service import test_native_paper_market_delivery as delivery
 from trader.adapters.paper.venue import PaperVenue
 from trader.execution import protection as protection_module
 from trader.execution.guard import Guard
+from trader.risk import native_paper as native_module
+from trader.risk import replay_scope as replay_scope_module
 from trader.risk.memory_store import InvalidCommit
 from trader.risk.native_paper import prepare_native_paper_system
 from trader.store.repos import paper as paper_repository_module
@@ -27,18 +31,22 @@ from trader.store.repos import paper_risk as risk_repository_module
 from trader.store.repos.events import read_events
 from trader.store.repos.paper_risk import PaperRiskEvent, PaperRiskRepository
 from trader.store.writer_thread import WriterThread
+from trader.sys.service import paper_financial_source as financial_source_module
 from trader.sys.service import paper_plans as plans_module
+from trader.sys.service import paper_protection as protection_service_module
 from trader.sys.service import paper_protection_records as records_module
 from trader.sys.service import paper_protection_source as source_module
 from trader.sys.service.paper_runtime import NativePaperRuntime
 from trader.sys.service.retained_job import RetainedJob
 from trader_domain import exec_plan as plan_module
+from trader_domain import risk_replay as risk_replay_module
 from trader_domain.canonical_json import loads_strict
 from trader_domain.exec_ids import DispatchPurpose
 from trader_domain.exec_journal import DispatchRecord
 from trader_domain.exec_plan import ProtectionPlan, plan_protection
 from trader_domain.outcomes import OutcomeClass
 from trader_domain.risk_money import LiquidationStatus
+from trader_domain.user_events import OrderEvent
 from trader_domain.venue_models import AlgoRequest, OrderRequest
 
 if TYPE_CHECKING:
@@ -485,6 +493,207 @@ def _saved_engine_basis(
     }
 
 
+_DECODE_LABELS = (
+    "replay_scope._job_decode",
+    "domain.decode_decision_context",
+    "domain._decode_decision_context_full",
+)
+
+
+class _DecodeSample(NamedTuple):
+    scope_id: int
+    label: str
+    raw: bytes
+    wall_ns: int
+    thread_cpu_ns: int
+    error_type: str | None
+    expected_context_hash: str | None
+    release_sha256: str | None
+    expected_record_bytes: bytes | None
+
+
+class _DeferredDecodeSamples:
+    """Keep at most32 original-byte records TOTAL for this helper's lifetime."""
+
+    LIMIT = 32
+
+    def __init__(self) -> None:
+        self._samples: list[_DecodeSample] = []
+        self._accepted = 0
+        self._dropped = 0
+
+    def add(  # noqa: PLR0913 -- Retain the three original anchors without constructing/reencoding DATA.
+        self,
+        label: str,
+        raw: bytes,
+        wall_ns: int,
+        thread_cpu_ns: int,
+        *,
+        scope_id: int,
+        error_type: str | None = None,
+        expected_context_hash: str | None = None,
+        release_sha256: str | None = None,
+        expected_record_bytes: bytes | None = None,
+    ) -> None:
+        # Static label/elapsed scalars and immutable byte references only. No body work.
+        if self._accepted >= self.LIMIT:
+            self._dropped += 1
+            return
+        self._samples.append(
+            _DecodeSample(
+                scope_id,
+                label,
+                raw,
+                wall_ns,
+                thread_cpu_ns,
+                error_type,
+                expected_context_hash,
+                release_sha256,
+                expected_record_bytes,
+            )
+        )
+        self._accepted += 1
+
+    @staticmethod
+    def _stats(samples: tuple[_DecodeSample, ...], indices: list[int]) -> dict[str, object]:
+        labels = {
+            label: {
+                "count": 0,
+                "wall_ns_sum": 0,
+                "wall_ns_max": 0,
+                "thread_cpu_ns_sum": 0,
+                "thread_cpu_ns_max": 0,
+                "error_count": 0,
+            }
+            for label in _DECODE_LABELS
+        }
+        unknown_labels = 0
+        for index in indices:
+            sample = samples[index]
+            values = labels.get(sample.label)
+            if values is None:
+                unknown_labels += 1
+                continue
+            values["count"] += 1
+            values["wall_ns_sum"] += sample.wall_ns
+            values["wall_ns_max"] = max(values["wall_ns_max"], sample.wall_ns)
+            values["thread_cpu_ns_sum"] += sample.thread_cpu_ns
+            values["thread_cpu_ns_max"] = max(values["thread_cpu_ns_max"], sample.thread_cpu_ns)
+            values["error_count"] += int(sample.error_type is not None)
+        return {"count": len(indices), "by_label": labels, "unknown_label_count": unknown_labels}
+
+    def report(self, clear: bool = True) -> dict[str, object]:
+        """Group only after the horizon; by default release all retained byte refs."""
+        samples = tuple(self._samples)
+        try:
+            data_keys: list[tuple[int, bytes]] = []
+            data_members: list[list[int]] = []
+            anchor_keys: list[tuple[int, str, str, bytes]] = []
+            anchor_members: list[list[int]] = []
+            data_ids: list[int] = []
+            anchor_ids: list[int | None] = []
+            for index, sample in enumerate(samples):
+                data_key = (sample.scope_id, sample.raw)
+                data_id = next((i for i, key in enumerate(data_keys) if key == data_key), None)
+                if data_id is None:
+                    data_id = len(data_keys)
+                    data_keys.append(data_key)
+                    data_members.append([])
+                data_members[data_id].append(index)
+                data_ids.append(data_id)
+                context_hash = sample.expected_context_hash
+                release_hash = sample.release_sha256
+                expected = sample.expected_record_bytes
+                if context_hash is None or release_hash is None or expected is None:
+                    anchor_ids.append(None)
+                    continue
+                anchor_key = (sample.scope_id, context_hash, release_hash, expected)
+                anchor_id = next(
+                    (i for i, key in enumerate(anchor_keys) if key == anchor_key), None
+                )
+                if anchor_id is None:
+                    anchor_id = len(anchor_keys)
+                    anchor_keys.append(anchor_key)
+                    anchor_members.append([])
+                anchor_members[anchor_id].append(index)
+                anchor_ids.append(anchor_id)
+            data_groups = [
+                {
+                    "data_group": index,
+                    "scope_id": scope_id,
+                    "bytes_length": len(raw),
+                    "bytes_sha256": hashlib.sha256(raw).hexdigest(),
+                    "known_anchor_groups": sorted(
+                        {
+                            anchor_id
+                            for i in data_members[index]
+                            if (anchor_id := anchor_ids[i]) is not None
+                        }
+                    ),
+                    "unknown_anchor_count": sum(anchor_ids[i] is None for i in data_members[index]),
+                    **self._stats(samples, data_members[index]),
+                }
+                for index, (scope_id, raw) in enumerate(data_keys)
+            ]
+            anchor_groups = [
+                {
+                    "anchor_group": index,
+                    "scope_id": scope_id,
+                    "expected_context_hash": context_hash[:128],
+                    "release_sha256": release_hash[:128],
+                    "anchor_text_truncated": len(context_hash) > 128 or len(release_hash) > 128,
+                    "expected_record_bytes_length": len(expected),
+                    "expected_record_bytes_sha256": hashlib.sha256(expected).hexdigest(),
+                    "data_groups": sorted({data_ids[i] for i in anchor_members[index]}),
+                    **self._stats(samples, anchor_members[index]),
+                }
+                for index, (scope_id, context_hash, release_hash, expected) in enumerate(
+                    anchor_keys
+                )
+            ]
+            return {
+                "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+                "capture_limit_total": self.LIMIT,
+                "accepted_total": self._accepted,
+                "records_in_report": len(samples),
+                "dropped_total": self._dropped,
+                "coverage_after_cap": "UNKNOWN_NOT_OBSERVED",
+                "byte_refs_cleared_after_report": clear,
+                "data_groups": data_groups,
+                "anchor_groups": anchor_groups,
+                "unknown_anchor_count": sum(group is None for group in anchor_ids),
+                "samples": [
+                    {
+                        "sample": index,
+                        "scope_id": sample.scope_id,
+                        "label": sample.label[:128],
+                        "data_group": data_ids[index],
+                        "anchor_group": "UNKNOWN"
+                        if anchor_ids[index] is None
+                        else anchor_ids[index],
+                        "wall_ns": sample.wall_ns,
+                        "thread_cpu_ns": sample.thread_cpu_ns,
+                        "error_type": None
+                        if sample.error_type is None
+                        else sample.error_type[:128],
+                    }
+                    for index, sample in enumerate(samples)
+                ],
+                "caveats": [
+                    "Actual byte equality groups are per physical job/direct-operation scope.",
+                    "Data equality and complete anchor equality are separate grouping axes.",
+                    "Missing anchors remain UNKNOWN; missing values prove no anchor equality.",
+                    "Nested wall/thread CPU spans are nonadditive across the three labels.",
+                    "OVERHEAD_NOT_ISOLATED: observed span costs include wrappers and nested calls.",
+                    "Full-decode counts show calls, not cache authority or business success.",
+                    "No raw financial body is included; digests are computed only during report.",
+                ],
+            }
+        finally:
+            if clear:
+                self._samples.clear()
+
+
 def _failure_budget_facts(error: BaseException, job: Any) -> dict[str, Any]:
     """Retain only existing scalar wait locals and actual post-revocation flags."""
     frames = []
@@ -792,6 +1001,378 @@ def protection_cause(  # noqa: C901, PLR0915 -- One bounded temporary install/te
     )
     overflow = 0
 
+    # One passive diagnostic scope follows the ORIGINAL traded-fill call/child.
+    # It supplies no grant and never calls a product getter or a control Clock.
+    prelude_scope: ContextVar[bool] = ContextVar("fill_prelude_diagnostic", default=False)
+    prelude_phase: ContextVar[str] = ContextVar("fill_prelude_phase", default="UNKNOWN")
+    decode_samples = _DeferredDecodeSamples()
+    prelude: dict[str, Any] = {
+        "selected": False,
+        "primary_commit_called": False,
+        "protect_primary_called": False,
+        "phase": "UNREACHED",
+        "outer_deadline_ns": None,
+        "first_fill_ns": None,
+        "physical_calls": [],
+        "physical_drops": 0,
+        "scope_serial": 0,
+        "decoder_sample_drops": dict.fromkeys(
+            (
+                "replay_scope._job_decode",
+                "domain.decode_decision_context",
+                "domain._decode_decision_context_full",
+            ),
+            0,
+        ),
+        "async_spans": {},
+        "async_drops": {},
+        "_producer": None,
+        "_binding": None,
+    }
+    prelude_budget: dict[str, Any] = {
+        "kind": "prelude",
+        "diagnostic_role": "TRADED_FILL_PRELUDE",
+        "observation_phase": "UNREACHED",
+        "_budget_jobs": [],
+        "_budget_current": None,
+        "_budget_target": None,
+        "budget_job_overflow": 0,
+    }
+    reception = financial_source_module.NativePaperFinancialSource._observe_reception
+    commit_observed = native_module.NativePaperRiskRepository.commit_primary_observed_async
+    writer_run = WriterThread.run
+    job_decode = replay_scope_module._job_decode
+    context_decode = risk_replay_module.decode_decision_context
+    context_decode_full = risk_replay_module._decode_decision_context_full
+
+    def prelude_snapshot(*, final: bool = False) -> dict[str, Any]:
+        # At the existing 30s watchdog, copy scalars only. Bytes/grouping are final-only.
+        result = {
+            name: value
+            for name, value in prelude.items()
+            if not name.startswith("_") and name not in {"physical_calls", "async_spans"}
+        }
+        result.update(
+            completeness="FINAL_AFTER_HORIZON" if final else "PARTIAL_NOT_ATOMIC",
+            semantics="HIERARCHICAL_INCLUSIVE_NONADDITIVE",
+            diagnostic_overhead="NOT_ISOLATED",
+            pure_executor_queue_ns="UNKNOWN",
+            original_entry_now_ns="UNKNOWN_NO_ADDITIONAL_CLOCK_READ",
+            async_spans={name: span.copy() for name, span in prelude["async_spans"].items()},
+            physical_calls=[
+                {
+                    name: value
+                    for name, value in physical.items()
+                    if name != "performance" and not name.startswith("_")
+                }
+                | {"performance": _cost_snapshot(physical)}
+                for physical in prelude["physical_calls"][:4]
+            ],
+            retirement_tasks=retirement_snapshot(),
+        )
+        if final:
+            result["retained_jobs"] = _retained_budget_report(prelude_budget["_budget_jobs"])
+            result["budget_job_overflow"] = prelude_budget["budget_job_overflow"]
+            result["decode_samples"] = decode_samples.report()
+        return result
+
+    def retirement_snapshot() -> list[dict[str, Any]]:  # noqa: C901 -- Three owned Tasks, six scalar frames each, only after horizon.
+        # Only resources already retained by this actual Runtime/producer/binding.
+        # No all_tasks/thread census. No cancel/result/exception/product calls.
+        tasks: list[tuple[str, Any]] = []
+        runtime = initial_runtime
+        if runtime is not None and runtime._retirement is not None:
+            tasks.append(("runtime_retirement", runtime._retirement))
+        producer, binding = prelude["_producer"], prelude["_binding"]
+        if producer is not None:
+            for task in producer._owner.pending:
+                if len(tasks) == 3:
+                    break
+                tasks.append(("protection_pending", task))
+        if binding is not None:
+            for task in binding.economic.operations:
+                if len(tasks) == 3:
+                    break
+                tasks.append(("economic_operation", task))
+        report = []
+        for role, task in tasks[:3]:
+            frames = []
+            awaitable: Any = task.get_coro()
+            for _ in range(6):
+                frame = getattr(awaitable, "cr_frame", None)
+                if frame is None:
+                    frame = getattr(awaitable, "gi_frame", None)
+                if frame is None:
+                    break
+                frames.append(
+                    {
+                        "file": frame.f_code.co_filename,
+                        "function": frame.f_code.co_name,
+                        "line": frame.f_lineno,
+                    }
+                )
+                awaitable = getattr(awaitable, "cr_await", None)
+                if awaitable is None:
+                    break
+            report.append(
+                {
+                    "role": role,
+                    "done": task.done(),
+                    "cancelling": task.cancelling(),
+                    "await_frames": frames,
+                    "truncated_or_unknown_after_six": True,
+                }
+            )
+        return report
+
+    async def observed_reception(source: Any, completed: Any, received: Any) -> None:
+        repository = completed.operation.binding.owners.repository
+        event = received.event
+        if (
+            prelude["selected"]
+            or initial_runtime is None
+            or repository is not initial_runtime.repository
+            or not isinstance(event, OrderEvent)
+            or event.execution_type != "TRADE"
+        ):
+            return await reception(source, completed, received)
+        # Candidate selection is diagnostic only. Original commit/protect calls below
+        # confirm actual PRIMARY routing; no dispatch replay/predicate is repeated.
+        prelude.update(
+            selected=True,
+            phase="TRADE_RECEPTION",
+            outer_deadline_ns=completed.deadline_ns,
+            received_mono_ns=event.stamp.received_mono_ns,
+            event_ordinal=received.ordinal,
+        )
+        token = prelude_scope.set(True)
+        try:
+            await measure_prelude_async("trade_reception", reception, source, completed, received)
+        finally:
+            prelude_scope.reset(token)
+
+    async def measure_prelude_async(
+        name: str, original: Callable[..., Any], *args: Any, **kwargs: Any
+    ) -> Any:
+        if not prelude_scope.get():
+            return await original(*args, **kwargs)
+        spans = prelude["async_spans"]
+        span = spans.setdefault(
+            name,
+            {
+                "started": 0,
+                "completed": 0,
+                "errors": 0,
+                "wall_ns_inclusive": 0,
+                "thread_cpu_ns": "UNKNOWN_ASYNC",
+            },
+        )
+        if span["started"] == 2:
+            drops = prelude["async_drops"]
+            drops[name] = drops.get(name, 0) + 1
+            return await original(*args, **kwargs)
+        span["started"] += 1
+        prelude["phase"] = name + "_entered"
+        token = prelude_phase.set(name)
+        started = perf_counter_ns()
+        failed = True
+        try:
+            result = await original(*args, **kwargs)
+            failed = False
+            if name == "read_origin":
+                prelude["first_fill_ns"] = result.first_fill_mono_ns
+            return result
+        finally:
+            span["wall_ns_inclusive"] += perf_counter_ns() - started
+            span["completed"] += 1
+            span["errors"] += int(failed)
+            prelude["phase"] = name + ("_raised" if failed else "_returned")
+            prelude_phase.reset(token)
+
+    async def observed_commit_observed(repository: Any, received: Any) -> bool:
+        if prelude_scope.get():
+            prelude["primary_commit_called"] = True
+        return cast(
+            "bool",
+            await measure_prelude_async(
+                "commit_primary_observed", commit_observed, repository, received
+            ),
+        )
+
+    def prelude_async_wrapper(name: str, original: Callable[..., Any]) -> Callable[..., Any]:
+        async def forwarded(*args: Any, **kwargs: Any) -> Any:
+            if prelude_scope.get():
+                if name == "protect_primary":
+                    prelude["protect_primary_called"], prelude["_producer"] = True, args[0]
+                elif name == "read_origin":
+                    prelude["_binding"] = args[0]
+            return await measure_prelude_async(name, original, *args, **kwargs)
+
+        return forwarded
+
+    async def observed_writer_run[T](
+        owner: WriterThread, operation: Callable[[WriterConnection], T]
+    ) -> T:
+        runtime = initial_runtime
+        if not prelude_scope.get() or runtime is None or owner is not runtime._writer:
+            return await writer_run(owner, operation)
+        physicals = prelude["physical_calls"]
+        if len(physicals) == 4:
+            prelude["physical_drops"] += 1
+            return await writer_run(owner, operation)
+        prelude["scope_serial"] += 1
+        current = {
+            "scope_id": 100 + prelude["scope_serial"],
+            "phase": prelude_phase.get(),
+            "performance": _new_cost_aggregates(),
+            "_prelude": True,
+        }
+        physicals.append(current)
+        started = perf_counter_ns()
+
+        def measured_operation(writer: WriterConnection) -> T:
+            previous = getattr(cost_scope, "current", None)
+            previous_depth = getattr(cost_scope, "sync_depth", 0)
+            previous_verify_depth = getattr(cost_scope, "verify_depth", 0)
+            cost_scope.current = current, owner, runtime._paper
+            cost_scope.sync_depth = cost_scope.verify_depth = 0
+            body_started = _begin_cost(current, "writer_operation")
+            current["admission_queue_require_full_prelude_ns"] = body_started[0] - started
+            failed = True
+            try:
+                result = operation(writer)
+                failed = False
+                return result
+            finally:
+                _finish_cost(current, "writer_operation", body_started, failed=failed)
+                cost_scope.current, cost_scope.sync_depth, cost_scope.verify_depth = (
+                    previous,
+                    previous_depth,
+                    previous_verify_depth,
+                )
+
+        failed = True
+        try:
+            result = await writer_run(owner, measured_operation)
+            failed = False
+            return result
+        finally:
+            current["async_run_wall_ns_inclusive"] = perf_counter_ns() - started
+            current["async_run_raised"] = failed
+
+    sampled_decodes = 0
+
+    def measure_decode[T](
+        label: str,
+        data: bytes,
+        original: Callable[[], T],
+        *,
+        anchors: tuple[str, str, bytes] | None = None,
+        context_hash: str | None = None,
+    ) -> T:
+        nonlocal sampled_decodes
+        context = getattr(cost_scope, "current", None)
+        if context is None or not context[0].get("_prelude"):
+            return original()
+        if sampled_decodes == 32:
+            prelude["decoder_sample_drops"][label] += 1
+            return original()
+        sampled_decodes += 1
+        started, cpu = perf_counter_ns(), thread_time_ns()
+        error_type = None
+        try:
+            return original()
+        except BaseException as error:
+            error_type = type(error).__name__
+            raise
+        finally:
+            wall_ns, cpu_ns = perf_counter_ns() - started, thread_time_ns() - cpu
+            decode_samples.add(
+                label,
+                data,
+                wall_ns,
+                cpu_ns,
+                scope_id=context[0]["scope_id"],
+                error_type=error_type,
+                expected_context_hash=context_hash if anchors is None else anchors[0],
+                release_sha256=None if anchors is None else anchors[1],
+                expected_record_bytes=None if anchors is None else anchors[2],
+            )
+
+    def observed_job_decode(job: Any, data: bytes, original: Any, anchors: Any) -> Any:
+        return measure_decode(
+            "replay_scope._job_decode",
+            data,
+            lambda: job_decode(job, data, original, anchors),
+            anchors=anchors,
+        )
+
+    def observed_context_decode(data: bytes, *, expected_context_hash: str) -> Any:
+        return measure_decode(
+            "domain.decode_decision_context",
+            data,
+            lambda: context_decode(data, expected_context_hash=expected_context_hash),
+            context_hash=expected_context_hash,
+        )
+
+    def observed_context_decode_full(data: bytes, *, expected_context_hash: str) -> Any:
+        return measure_decode(
+            "domain._decode_decision_context_full",
+            data,
+            lambda: context_decode_full(data, expected_context_hash=expected_context_hash),
+            context_hash=expected_context_hash,
+        )
+
+    def physical_read_wrapper(name: str, original: Callable[..., Any]) -> Callable[..., Any]:
+        def forwarded(repository: Any, writer: Any, *args: Any, **kwargs: Any) -> Any:
+            context = getattr(cost_scope, "current", None)
+            if context is None or not context[0].get("_prelude") or repository is not context[2]:
+                return original(repository, writer, *args, **kwargs)
+            current = context[0]
+            current["physical_read_method"] = name
+            current["original_read_deadline_ns"] = kwargs.get("deadline_ns")
+            started, cpu = perf_counter_ns(), thread_time_ns()
+            try:
+                return original(repository, writer, *args, **kwargs)
+            except BaseException as error:
+                current["physical_read_error_type"] = type(error).__name__
+                current["_read_error"] = error
+                raise
+            finally:
+                current["physical_read_wall_ns_inclusive"] = perf_counter_ns() - started
+                current["physical_read_thread_cpu_ns_inclusive"] = thread_time_ns() - cpu
+
+        return forwarded
+
+    # Exactly these original callsites, no generic profiler or per-row callbacks.
+    monkeypatch.setattr(
+        financial_source_module.NativePaperFinancialSource, "_observe_reception", observed_reception
+    )
+    monkeypatch.setattr(
+        native_module.NativePaperRiskRepository,
+        "commit_primary_observed_async",
+        observed_commit_observed,
+    )
+    monkeypatch.setattr(WriterThread, "run", observed_writer_run)
+    monkeypatch.setattr(replay_scope_module, "_job_decode", observed_job_decode)
+    monkeypatch.setattr(risk_replay_module, "decode_decision_context", observed_context_decode)
+    monkeypatch.setattr(
+        risk_replay_module, "_decode_decision_context_full", observed_context_decode_full
+    )
+    for target, method, label in (
+        (protection_service_module.NativePaperProtection, "protect_primary", "protect_primary"),
+        (source_module, "read_origin", "read_origin"),
+        (source_module, "begin_stage", "begin_stage"),
+        (source_module, "retire_stage", "retire_stage"),
+    ):
+        monkeypatch.setattr(target, method, prelude_async_wrapper(label, getattr(target, method)))
+    for method in ("_read_native_protection_origin", "_read_native_protection_checkpoint"):
+        monkeypatch.setattr(
+            paper_repository_module.PaperRepository,
+            method,
+            physical_read_wrapper(method, getattr(paper_repository_module.PaperRepository, method)),
+        )
+
     def append(row: dict[str, Any]) -> None:
         nonlocal overflow
         if len(rows) < 16:
@@ -803,6 +1384,8 @@ def protection_cause(  # noqa: C901, PLR0915 -- One bounded temporary install/te
         snapshot = _partial_budget_snapshot(row, overflow, reason)
         snapshot["total_job_slots_used"] = job_slots_used
         snapshot["total_job_overflow"] = job_overflow_total
+        if reason == "first_place_functional_watchdog":
+            snapshot["protection_prelude"] = prelude_snapshot()
         with capfd.disabled():
             print(  # noqa: T201 -- One small partial snapshot must survive outer cleanup hangs.
                 "FILL-PROTECTION-BUDGET-PARTIAL " + json.dumps(snapshot, sort_keys=True),
@@ -836,7 +1419,7 @@ def protection_cause(  # noqa: C901, PLR0915 -- One bounded temporary install/te
             append({"kind": "original_venue_refusal", "original_exception": sys.exception()})
         return answer(venue, cause, snapshot, code=code)
 
-    async def observed_observe(
+    async def observed_observe(  # noqa: PLR0912, PLR0915 -- Retain existing settings forwarding and share the original four-slot job cap.
         runtime: NativePaperRuntime,
         operation: Callable[[], object],
         *,
@@ -846,6 +1429,29 @@ def protection_cause(  # noqa: C901, PLR0915 -- One bounded temporary install/te
         nonlocal initial_row, initial_runtime, initial_key, initial_tx1_seen, initial_tx2_seen
         nonlocal initial_exception_snapshot_emitted
         nonlocal budget_target, budget_place, budget_thread, budget_writer, budget_repository
+        if prelude_scope.get() and runtime is initial_runtime:
+            previous_budget = (
+                budget_target,
+                budget_place,
+                budget_thread,
+                budget_writer,
+                budget_repository,
+            )
+            budget_target, budget_place, budget_thread = (
+                runtime._job,
+                prelude_budget,
+                threading.get_ident(),
+            )
+            budget_writer, budget_repository = runtime._writer, runtime._paper
+            prelude_budget["_budget_target"] = budget_target
+            prelude_budget["observation_phase"] = "runtime_observe_entered"
+            try:
+                return await runtime_observe(runtime, operation, wait_ms=wait_ms, work=work)
+            finally:
+                prelude_budget["observation_phase"] = "runtime_observe_left"
+                budget_target, budget_place, budget_thread, budget_writer, budget_repository = (
+                    previous_budget
+                )
         captured = getattr(getattr(work, "_capture", None), "system", None)
         if captured is None or captured.record.key.purpose is not DispatchPurpose.SETTING_LEVERAGE:
             return await runtime_observe(runtime, operation, wait_ms=wait_ms, work=work)
@@ -1235,6 +1841,8 @@ def protection_cause(  # noqa: C901, PLR0915 -- One bounded temporary install/te
                     "_work": None if observe is None else observe.f_locals.get("work"),
                     "work_argument_present": observe is not None and "work" in observe.f_locals,
                     "performance": _new_cost_aggregates(),
+                    "_prelude": place_row is prelude_budget,
+                    "scope_id": job_slots_used,
                 }
                 jobs.append(current)
                 job_slots_used += 1
@@ -1498,6 +2106,7 @@ def protection_cause(  # noqa: C901, PLR0915 -- One bounded temporary install/te
                 {
                     "events": report,
                     "plan_return_probe": plan_returns.report(),
+                    "protection_prelude": prelude_snapshot(final=True),
                     "overflow": overflow,
                     "total_job_slots_used": job_slots_used,
                     "total_job_overflow": job_overflow_total,

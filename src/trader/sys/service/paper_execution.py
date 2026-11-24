@@ -443,8 +443,12 @@ class NativePaperExecution:
             result = await self._financial.observe_flat_market(
                 self._runtime, deadline_ns=deadline_ns
             )
-        else:
+        elif snapshot.orders:
             result = await self._financial.refresh_market(self._runtime, deadline_ns=deadline_ns)
+        else:
+            result = await self._financial.observe_settings_market(
+                self._runtime, deadline_ns=deadline_ns
+            )
         self._last_market = result
         self._observed_coordinate = self._repository._financial_coordinate()  # noqa: SLF001 -- Exact original native owner association.
         self._observed_dirty = dirty

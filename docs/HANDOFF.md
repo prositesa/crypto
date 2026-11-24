@@ -2,6 +2,10 @@
 
 # HANDOFF: current work
 
+- **P7 CURRENT ORIGINAL CORE/RUNNER DIAGNOSTIC ACTIVE:** P7 owns sole x86 DIAG-P7-CORE-RUNNER-4C23-20261124/session98912 on exact clean detached4c2399027f0b965601146b8a547e6bbeddbb40fd. One original positive loopback node tests consumption once/unsolicited drop. Current fixture/prep/runner direct bytes match qualified98632, but seven imported closure inputs changed, so full loopback reuse is not valid. Source/changed-input/nonoverlap record is written before launch in current-provider-conformance; actual Root B17 scope lacks integration/brain. Official q/r diagnostic receipt/archive/owned cleanup only, no qualifying/full-phase/Root/native credit, no source fix or provider/SSH call. Root retains sole4c B/A; P7test2 reserved and no native active. Formal exit proposal parent-read723be6a6 and PR2042fefb3c340 remain pending actual closure presentation/adoption, not results.
+
+
+
 - **P5-PROTECTION-CAUSE-BEFORE-DEADLINE-20261124 / USER DECISION:** User approved Codex recommendation to measure/fix the latency first and prove protection under current5s; decision recorded in readme-answers. No productdeadline changed. Core sole boundedtestcostspan writer; Rootdocs only until release.
 
 - **P5-STRICT-PROJECTION-META-GUARD-ACTUAL-CLOSED-20261124:** Root read existing P6 owner return and byte-verified actual sharedpregate15fdb433/module88a439 plus SAME installedreviewC00ab4 and TOOL-DELIVERYf298. Actual integration27+historicalpolicy13+realGit headercausal1 GREEN; exactmodule63/P5review5fe reused, no repeats. Original installedec2/269RED remains preserved; owner fixed actual diff-header/content collision. Workflow archive27fe83391809a7d2663ca462c06dbb76ae4a48dfcf6dce5c786ecfc709e064cd. Repeated strict-Python projection META guard is SOURCE-CLOSED/actualhook ready; obsolete awaiting-hook task removed. Sharedtool stays P6-owned/Rootunedited. This supplies no product runtime/native/phase acceptance.

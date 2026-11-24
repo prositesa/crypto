@@ -399,7 +399,7 @@ def test_fragmented_sse_and_two_real_ticker_records_preserve_counted_loss() -> N
 def test_incomplete_sse_record_cannot_be_reported_as_clean_eof(wire: bytes) -> None:
     async def scenario() -> None:
         async with _sse(wire) as events:
-            with pytest.raises(ValueError, match="SSE_FRAME_REFUSED"):
+            with pytest.raises(ValueError, match="SSE_FRAME_TRUNCATED"):
                 _events = [row async for row in events]
 
     asyncio.run(scenario())
@@ -445,5 +445,39 @@ def test_compact_ticker_counters_require_native_nonnegative_integer_fields(
         async with _sse(_event(first) + _event(second)) as events:
             with pytest.raises((AssertionError, ValueError)):
                 await controls._assert_ticks(events)
+
+    asyncio.run(scenario())
+
+
+def test_actual_graph_hub_seed_and_selected_lifetime_preserve_financial_watches() -> None:
+    """Reuse the actual native fixture constructor on x86 before any privileged graph run."""
+
+    async def scenario() -> None:
+        rig, http_data = controls._rig()
+        borrow = None
+        try:
+            async with asyncio.timeout(WAIT):
+                await rig.boot()
+                assert rig.hub.running
+                page = rig.hub.trade_universe()
+                assert page.rows
+                assert all(row.ticker24h is not None for row in page.rows)
+                before = rig.hub.watched
+                assert before == ("BTCUSDT",)
+                borrow = rig.hub.borrow_trade_detail(controls.SELECTED)
+                await controls._selected_data(rig)
+                assert rig.hub.watched == before
+                borrow.close()
+                borrow = None
+                detail = rig.hub.trade_detail(controls.SELECTED)
+                assert detail is not None
+                assert detail.recent_trades == ()
+                assert rig.hub.watched == before
+                assert rig.hub.diagnostics().crash_count == 0
+        finally:
+            if borrow is not None:
+                borrow.close()
+            await controls._retire((rig.hub.stop, http_data.aclose), sys.exception())
+        assert not rig.hub.running
 
     asyncio.run(scenario())

@@ -38,6 +38,7 @@ def test_new_graph_case_is_admitted_only_by_original_fixed_b_test_registry() -> 
     parsed = gate._parser().parse_args(
         [
             "router-pytest",
+            "--label",
             "GRAPH-REGISTRY-DATA",
             "--leg",
             "B",

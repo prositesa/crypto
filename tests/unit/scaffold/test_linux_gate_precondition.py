@@ -2578,6 +2578,13 @@ def test_linux_gate_precondition_pins_its_subject_constants() -> None:
         == control.ADV12_UIDS
     )
     assert dict(control.ROLE_PRECONDITIONS) == {
+        "core-trade": (
+            ("caps_drop", ("PRESENT",)),
+            ("caps_required", ("PRESENT",)),
+            ("container", ("TRADER_TEST",)),
+            ("credentials", ("ROOT",)),
+            ("prefix_parents", ("ROOT_SAFE",)),
+        ),
         "core-trade-portal": (
             ("caps_drop", ("PRESENT",)),
             ("caps_required", ("PRESENT",)),

@@ -9,7 +9,6 @@ import hashlib
 import json
 import os
 import shutil
-import subprocess
 import sys
 import zipfile
 from pathlib import Path
@@ -19,6 +18,7 @@ import pytest
 from scripts import public_market_reconcile as reconcile
 
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
+from tests.support.owned_subprocess import run_owned
 
 DAY = "2024-01-01"
 STAMP = 1_704_067_200_000
@@ -367,14 +367,10 @@ def test_standalone_installed_file_runs_with_python_isolated_help(
 ) -> None:
     installed = tmp_path / "public_market_reconcile.py"
     shutil.copyfile(Path(reconcile.__file__), installed)
-    result = subprocess.run(
+    result = run_owned(
         [sys.executable, "-I", str(installed), "--help"],
-        capture_output=True,
-        text=True,
         encoding="utf-8",
-        timeout=FUNCTIONAL_JOURNAL_WAIT_MS / 1000,
-        start_new_session=True,
-        check=False,
+        timeout_s=FUNCTIONAL_JOURNAL_WAIT_MS / 1000,
     )
     assert result.returncode == 0, result.stderr
     assert "--observed-ms" in result.stdout

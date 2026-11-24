@@ -12,7 +12,6 @@ import json
 import os
 import shutil
 import sqlite3
-import subprocess
 import sys
 import zipfile
 from pathlib import Path
@@ -22,6 +21,7 @@ import pytest
 from scripts import public_market_reconcile as reconcile
 
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
+from tests.support.owned_subprocess import run_owned
 
 STAMP = 1_704_067_200_000
 DAY = "2024-01-01"
@@ -451,7 +451,7 @@ code=module.main(sys.argv[2:])
 assert not any(name.startswith(('trader','pydantic')) for name in sys.modules)
 raise SystemExit(code)
 """
-    result = subprocess.run(
+    result = run_owned(
         [
             sys.executable,
             "-I",
@@ -471,12 +471,8 @@ raise SystemExit(code)
             "--history-plan",
             str(plan),
         ],
-        capture_output=True,
-        text=True,
         encoding="utf-8",
-        start_new_session=True,
-        timeout=FUNCTIONAL_JOURNAL_WAIT_MS / 1000,
-        check=False,
+        timeout_s=FUNCTIONAL_JOURNAL_WAIT_MS / 1000,
     )
     assert result.returncode == 0, result.stderr
     report = json.loads(result.stdout)

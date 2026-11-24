@@ -1441,8 +1441,16 @@ class Listener:
         self.refusals.flush(force=True)
         if not self._address.startswith("\0"):
             path = Path(self._address)
-            if path.is_socket():
-                path.unlink()
+            try:
+                current = path.stat(follow_symlinks=False)
+            except FileNotFoundError:
+                return
+            if (
+                not stat.S_ISSOCK(current.st_mode)
+                or (current.st_dev, current.st_ino) != self._bound_path
+            ):
+                raise ServerError("local listener path replacement retained")
+            path.unlink()
 
 
 def serve_gate(pipeline: GateWrite, clock: Clock) -> ConnectionHandler:

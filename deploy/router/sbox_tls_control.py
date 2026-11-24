@@ -113,6 +113,7 @@ class NativeTlsExchange:
             channel.settimeout(remaining())
             channel.connect(self.state.ADDRESS)
             daemon = self.state._peer(channel, role)
+            channel.settimeout(remaining())
             count = channel.sendmsg(
                 [frame[:1]], [(socket.SOL_SOCKET, socket.SCM_RIGHTS, array.array("i", descriptors))]
             )

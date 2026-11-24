@@ -126,6 +126,24 @@ def _prior_proc_pid(name: str) -> int | None:
     return pid
 
 
+def _close_descriptors(descriptors: Sequence[int], note: str) -> None:
+    """Attempt each actually owned FD once, preserving the primary or first cleanup failure."""
+    primary = sys.exception()
+    failure: BaseException | None = None
+    for descriptor in descriptors:
+        try:
+            os.close(descriptor)
+        except BaseException as error:  # noqa: BLE001 -- Cancellation and independent native cleanup debt must not skip the other owned FDs.
+            if primary is not None:
+                primary.add_note(note)
+            elif failure is None:
+                failure = error
+            else:
+                failure.add_note(note)
+    if failure is not None:
+        raise failure
+
+
 def _root() -> None:
     if sys.platform != "linux" or os.getresuid() != (0, 0, 0):
         raise SboxReleaseError("SBOX_ACTIVATION_ROOT_REQUIRED")
@@ -668,14 +686,7 @@ class Activation:
 
     def _close_metadata(self) -> None:
         held, self.metadata = self.metadata, None
-        failure: OSError | None = None
-        for descriptor in held or ():
-            try:
-                os.close(descriptor)
-            except OSError as error:
-                failure = failure or error
-        if failure is not None:
-            raise failure
+        _close_descriptors(held or (), "SBOX_ACTIVATION_METADATA_RETIREMENT_FAILED")
 
     def _setup_snapshot(self) -> tuple[tuple[int, ...] | None, ...]:
         # Cheap actual configuration identities. Expensive TLS/ledger setup is
@@ -722,8 +733,7 @@ class Activation:
             held = None
             return True
         finally:
-            for descriptor in held or ():
-                os.close(descriptor)
+            _close_descriptors(held or (), "SBOX_ACTIVATION_METADATA_RETIREMENT_FAILED")
 
     def prepare(self) -> None:
         _root()
@@ -1014,6 +1024,7 @@ class Activation:
                 deadline_ns=deadline,
                 tls=web_module.TlsFiles(),
                 retain=self._retain_web,
+                cancelled=self.is_cancelled,
             )
         observation = self.web.tick(now)
         if observation is None:
@@ -1259,10 +1270,10 @@ class Activation:
             )
             self.exported = True
         finally:
-            if public >= 0:
-                os.close(public)
-            for descriptor in descriptors:
-                os.close(descriptor)
+            _close_descriptors(
+                (*(() if public < 0 else (public,)), *descriptors),
+                "SBOX_ACTIVATION_EXPORT_RETIREMENT_FAILED",
+            )
 
     def close(self, deadline: int) -> None:
         if self.jobs:

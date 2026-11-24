@@ -21,6 +21,7 @@ from typing import TYPE_CHECKING, Any
 
 import pytest
 
+from tests.support import owned_subprocess
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.support.owned_subprocess import run_owned
 
@@ -58,7 +59,7 @@ os.execv(argv[0].encode('utf-8'),[arg.encode('utf-8') for arg in argv])
 """
 
 PEER = """from __future__ import annotations
-import argparse, fcntl, json, os, signal, socket, sys, threading
+import argparse, faulthandler, fcntl, json, os, signal, socket, sys, threading
 from pathlib import Path
 
 parser = argparse.ArgumentParser()
@@ -111,6 +112,7 @@ if (mode == os.environ.get("FAKE_PUBLIC_FAIL_MODE")
     emit("failed")
     raise SystemExit(7)
 stopped = threading.Event()
+faulthandler.register(signal.SIGUSR1, all_threads=True)
 signal.signal(signal.SIGTERM, lambda *_: stopped.set())
 signal.signal(signal.SIGINT, lambda *_: stopped.set())
 emit("ready")
@@ -348,9 +350,39 @@ class Workers:
                 .replace(b"\0", b" ")
                 .decode("utf-8", errors="replace")
             )
+            caught = next(
+                int(line.split()[1], 16)
+                for line in result["status"].splitlines()
+                if line.startswith("SigCgt:")
+            )
+            if caught & (1 << (signal.SIGUSR1 - 1)):
+                result["traceback"] = self.trace_before_kill(descriptor)
         except FileNotFoundError:
             result["after_read"] = "process exited during diagnostic read"
         return result
+
+    def trace_before_kill(self, descriptor: int) -> str:
+        before = {path: path.stat().st_size for path in self.run.glob("*.log")}
+        signal.pidfd_send_signal(descriptor, signal.SIGUSR1)
+        with (
+            owned_subprocess._timer(WAIT_S) as deadline,
+            owned_subprocess._timer(
+                owned_subprocess.HANDOFF_TICK_S, interval=owned_subprocess.HANDOFF_TICK_S
+            ) as tick,
+        ):
+            poller = select.poll()
+            poller.register(deadline, select.POLLIN)
+            poller.register(tick, select.POLLIN)
+            while True:
+                for path, size in before.items():
+                    if path.stat().st_size > size:
+                        text = path.read_text(encoding="utf-8", errors="replace")[-LOG_TAIL:]
+                        if "Current thread" in text or "Stack (most recent call first)" in text:
+                            return text
+                for ready, _event in poller.poll():
+                    if ready == deadline:
+                        return "USR1 trace not observed within functional diagnostic wait"
+                    os.read(tick, owned_subprocess.TIMER_BYTES)
 
     @staticmethod
     def host_sample() -> dict[str, str]:

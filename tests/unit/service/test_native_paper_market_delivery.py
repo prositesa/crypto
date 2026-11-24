@@ -22,8 +22,10 @@ from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.service import test_native_paper_market_refresh as market_cases
 from tests.unit.service import test_native_paper_order_records as actor_cases
 from tests.unit.service import test_native_paper_system_journal as system_cases
+from trader.config.keys import EXEC_GATE_READ_TIMEOUT_MS, EXEC_GATE_WRITE_TIMEOUT_MS, EXEC_REPORT_WAIT_MS
 from trader.execution import dispatch as dispatch_module
 from trader.execution import engine as execution_engine
+from trader.execution.settings_writes import SettingsWriter
 from trader.risk import inputs as risk_inputs_module
 from trader.risk.inputs import RiskCollector
 from trader.risk.memory_store import (
@@ -695,10 +697,133 @@ def _native_risk_exception(exc: BaseException) -> dict[str, object]:
     }
 
 
+@pytest.fixture
+def _system_cost_report(
+    monkeypatch: pytest.MonkeyPatch, capfd: pytest.CaptureFixture[str]
+) -> Iterator[dict[str, Any]]:
+    state: dict[str, Any] = {"deadlines": [], "actions": [], "jobs": [], "syncs": [], "fulls": [], "settings": []}
+    sync_stack: dict[int, list[dict[str, Any]]] = {}
+    original_deadline = SettingsWriter._deadline
+    original_publish = PaperRepository._publish_native_system
+    original_sync = PaperRepository._sync
+    original_trusted = PaperRepository._trusted
+    original_transaction = WriterConnection.transaction
+
+    def deadline(writer: Any) -> int:
+        clock = writer._clock
+        started = clock.monotonic_ns()
+        value = original_deadline(writer)
+        state["deadlines"].append({"before_ns": started, "after_ns": clock.monotonic_ns(), "handoff_ns": writer._handoff_ns, "returned_deadline_ns": value, "caller": sys._getframe(1).f_code.co_name})
+        return value
+
+    def boundary(name: str, original: Any) -> Any:
+        async def operation(owner: Any, *args: Any, **kwargs: Any) -> Any:
+            clock = owner._clock if name == "submit_system" else state.get("clock")
+            if clock is None:
+                return await original(owner, *args, **kwargs)
+            state["clock"] = clock
+            subject = args[0]
+            key = subject.dispatch_key if name == "submit_system" else subject.key
+            row = {"operation": name, "key": str(key), "start_ns": clock.monotonic_ns(), "deadline_ns": kwargs.get("deadline_ns")}
+            state["actions"].append(row)
+            prior, state["action"] = state.get("action"), name
+            try:
+                return await original(owner, *args, **kwargs)
+            except BaseException as exc:
+                row["exception"] = _native_risk_exception(exc)
+                raise
+            finally:
+                row["end_ns"] = clock.monotonic_ns()
+                state["action"] = prior
+        return operation
+
+    def publish(paper: Any, work: Any) -> Any:
+        clock = paper.owner.clock
+        row: dict[str, Any] = {"job": len(state["jobs"])+1, "action": state.get("action"), "start_ns": clock.monotonic_ns(), "deadline_ns": work._deadline_ns, "cursor_before": paper._after}
+        state["jobs"].append(row)
+        prior = state.get("job")
+        job = {"paper": paper, "clock": clock, "row": row, "writer": None}
+        state["job"] = job
+        try:
+            return original_publish(paper, work)
+        except BaseException as exc:
+            row["exception"] = _native_risk_exception(exc)
+            raise
+        finally:
+            row.update(end_ns=clock.monotonic_ns(), cursor_after=paper._after)
+            if state.get("job") is job:
+                state["job"] = prior
+
+    def sync(paper: Any, writer: Any, scopes: Any) -> Any:
+        job = state.get("job")
+        if job is None or job["paper"] is not paper:
+            return original_sync(paper, writer, scopes)
+        job["writer"] = writer
+        clock, trust = job["clock"], paper._trust
+        row = {"job": job["row"]["job"], "start_ns": clock.monotonic_ns(), "cursor_before": paper._after, "prior_fingerprint": None if trust is None else trust.fingerprint, "prior_same_writer": trust is not None and trust.writer() is writer}
+        state["syncs"].append(row)
+        stack = sync_stack.setdefault(threading.get_ident(), [])
+        stack.append(row)
+        try:
+            return original_sync(paper, writer, scopes)
+        except BaseException as exc:
+            row["exception"] = _native_risk_exception(exc)
+            raise
+        finally:
+            row.update(end_ns=clock.monotonic_ns(), cursor_after=paper._after)
+            stack.pop()
+
+    def trusted(paper: Any, writer: Any, fingerprint: Any) -> bool:
+        result = original_trusted(paper, writer, fingerprint)
+        stack = sync_stack.get(threading.get_ident())
+        job = state.get("job")
+        if stack and job is not None and job["paper"] is paper:
+            stack[-1].update(actual_fingerprint=fingerprint, actual_incremental=result)
+        return result
+
+    @contextmanager
+    def transaction(writer: Any) -> Iterator[None]:
+        job = state.get("job")
+        if job is None or job["writer"] is not writer:
+            with original_transaction(writer):
+                yield
+            return
+        clock = job["clock"]
+        row: dict[str, Any] = {"job": job["row"]["job"], "start_ns": clock.monotonic_ns()}
+        state["fulls"].append(row)
+        try:
+            with original_transaction(writer):
+                row["body_start_ns"] = clock.monotonic_ns()
+                yield
+                row["body_end_ns"] = clock.monotonic_ns()
+        except BaseException as exc:
+            row["exception"] = _native_risk_exception(exc)
+            raise
+        else:
+            row["committed"] = True
+        finally:
+            row.update(end_ns=clock.monotonic_ns(), transaction_active=writer.transaction_active)
+
+    monkeypatch.setattr(SettingsWriter, "_deadline", deadline)
+    monkeypatch.setattr(execution_engine.ExecEngine, "submit_system", boundary("submit_system", execution_engine.ExecEngine.submit_system))
+    for name in ("reserve_async", "claim_sent_async"):
+        monkeypatch.setattr(actor_cases.NativePaperOrderRecords, name, boundary(name, getattr(actor_cases.NativePaperOrderRecords, name)))
+    monkeypatch.setattr(PaperRepository, "_publish_native_system", publish)
+    monkeypatch.setattr(PaperRepository, "_sync", sync)
+    monkeypatch.setattr(PaperRepository, "_trusted", trusted)
+    monkeypatch.setattr(WriterConnection, "transaction", transaction)
+    yield state
+    report = {name: state[name] for name in ("settings", "deadlines", "actions", "jobs", "syncs", "fulls")}
+    report["system_job_open_at_teardown"] = state.get("job") is not None
+    with capfd.disabled():
+        print("SYSTEM-BOUNDARY-DIAG " + json.dumps(report, sort_keys=True))  # noqa: T201 -- Buffered real boundaries, no SQL/profiler or changed deadlines.
+
+
 @pytest.fixture(autouse=True)
 def _current_collection_reads(
     monkeypatch: pytest.MonkeyPatch,
     _native_risk_cause_report: dict[str, list[dict[str, Any]]],
+    _system_cost_report: dict[str, Any],
 ) -> None:
     """Use the production per-read refresh with this fixture's actual public clients."""
     create = system_cases._actual_setting_chain
@@ -718,6 +843,8 @@ def _current_collection_reads(
             assert isinstance(collector, RiskCollector)
             read = collector._read
             clock = actual.original.active.case.paper.owner.clock
+            settings = actual.original.active.case.runtime._settings
+            _system_cost_report["settings"].append({"exec.gate.read_timeout_ms": settings.get(EXEC_GATE_READ_TIMEOUT_MS), "exec.gate.write_timeout_ms": settings.get(EXEC_GATE_WRITE_TIMEOUT_MS), "exec.report_wait_ms": settings.get(EXEC_REPORT_WAIT_MS)})
             deadline = clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
 
             async def current_read(

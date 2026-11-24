@@ -1,0 +1,39 @@
+{
+  "source_commit": "971cd6904e071784a65209f293a02b300a363a48",
+  "prepared_commit": "a3414bbd12bfdfbc76f38a66e39c271d8ec37f00",
+  "branch": "codex/public-market-history-20261124",
+  "pushed": true,
+  "static": {
+    "artifact_bytes": 417496454,
+    "mypy_exit": 0,
+    "policies": [
+      "OBSERVED-DVOL-TAIL-ANCHOR-20261124",
+      "PRESERVE-UNPARTITIONED-S3-ARTIFACTS-20261124"
+    ],
+    "expected_cases": 57,
+    "runtime": "newruntimeUNRUN; prior5d4eRootLinux39casesPASS preserved",
+    "primary_proof": "DIAG-PUBLIC-S3PARTS-08e1/measurement.json",
+    "source_sha256": "1f74550c351c30cce5dbfebbf9d3cd677ba1448136e2c22ef195397065e82f1c",
+    "test_functions": 34,
+    "test_ruff_exit": 0,
+    "ruff_exit": 0,
+    "test_sha256": "455d2b96451e503398d96968f4a81f23a700570a9c839e0ae332fc8e41b7c765"
+  },
+  "preserved_evidence": [
+    "DIAG-PUBLIC-HISTORY-LIST-5d4e/stdout.txt",
+    "DIAG-PUBLIC-DVOL-5d4e/raw.json",
+    "DIAG-PUBLIC-DVOL-5d4e/measurement.json",
+    "DIAG-PUBLIC-S3PARTS-08e1/measurement.json"
+  ],
+  "runtime": "UNRUN new source; Root owns Linux57expected cases, current50 actual S3 listing, integrated source review, official gates/deployment",
+  "source_contracts": {
+    "Archive.kind": "monthly/daily/spark-part",
+    "Archive.month": "YYYY-MM or None for unpartitioned artifact",
+    "plan": "selected rows include Spark; artifacts[] with dated_coverage false plus artifact_bytes; other unknowns unresolved/refuse",
+    "validate_dvol": "resolution keyword supports real rounded-start buckets",
+    "tail": "latest actually observed anchor/known hole, immutable as-of sweeps, fullwindow cursor before frontier, sharedmaxpages; final false"
+  },
+  "leases": "source/tests/doc and narrow coordination leases RELEASED to Root; clean committed worktree retained for integration",
+  "start_sync": "completed: mainc96269a3; stateup5/down0/conflicts0; refused27370 localdeletions, preserved",
+  "end_sync": "LOCK_HELD C:/Users/NSDAA/CRYPTO/.git/sync-state/lock; preserved, no bypass"
+}

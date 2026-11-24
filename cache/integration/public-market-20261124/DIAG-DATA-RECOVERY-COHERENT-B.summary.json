@@ -1,0 +1,55 @@
+{
+ "label": "DIAG-DATA-RECOVERY-COHERENT-B",
+ "head": "4ff062c2bad069c8402511c6a8203b130d8f859b",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/scaffold/test_public_market_recorder_recovery.py::test_catalogue_http_refusal_is_bounded_and_does_not_block_other_venue"
+ ],
+ "started_utc": "2026-11-24T01:41:24.924745+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 80684,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 46.0,
+   "tail": "{\"files\": 2499, \"directories\": 205, \"skipped\": 0}",
+   "files": 2499,
+   "directories": 205,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.1,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 8.8,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 44
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/scaffold/test_public_market_recorder_recovery.py::test_catalogue_http_refusal_is_bounded_and_does_not_block_other_venue",
+      "kind": "failed",
+      "fingerprint": "d04b22b28ff37ce34805201e009421efb561f7f52c5ebec637a4ec6df7613c0b",
+      "lines": [
+       "E           AssertionError: Regex pattern did not match.",
+       "E             Expected regex: '1 public ratio jobs failed'",
+       "E             Actual message: '2 public ratio jobs failed'"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

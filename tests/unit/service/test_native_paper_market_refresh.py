@@ -18,6 +18,7 @@ from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.risk.input_support import make_reservation
 from tests.unit.risk.support import make_intent
 from tests.unit.risk.test_entry_predecessor import assert_committed_recheck_predecessor
+from tests.unit.service import native_paper_market_peer as market_peer
 from tests.unit.service import test_native_paper_economic_currentness as currentness
 from tests.unit.service import test_native_paper_initial_state as initial_cases
 from tests.unit.service import test_native_paper_operating_recovery as recovery_cases
@@ -80,6 +81,7 @@ if TYPE_CHECKING:
     from trader_domain.risk_reservations import ReservationLedger
 
 initial_inputs = system_cases.initial_inputs
+crossing_peer = market_peer.crossing_peer
 __all__ = ["initial_inputs"]
 
 _CALL_ONLY_COST_PROBE = False
@@ -213,7 +215,9 @@ def _original_market_horizon(
 
 
 def test_actual_positive_rtt_market_full_fills_once_and_completes_primary_protection(
-    initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
+    initial_inputs: InitialInputs,
+    monkeypatch: pytest.MonkeyPatch,
+    crossing_peer: market_peer._CrossingPeer,
 ) -> None:
     async def scenario() -> None:
         async with _actual_primary(
@@ -223,6 +227,7 @@ def test_actual_positive_rtt_market_full_fills_once_and_completes_primary_protec
             case, venue = active.case, actual.original.plans._owned().venue
             before = venue._saved
             assert before is not None
+            await market_peer._cross_for_next_market(actual, crossing_peer)
             machine = case.owner.machine_snapshot()
             epoch = case.owner._configuration
             debts = await actual.records.pending_primary_effects(deadline_ns=_deadline(actual))
@@ -559,21 +564,25 @@ def test_actual_market_initial_read_observer_loss_retains_read_work_until_barrie
 
 
 def test_actual_positive_rtt_market_call_cost_diagnostic(
-    initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
+    initial_inputs: InitialInputs,
+    monkeypatch: pytest.MonkeyPatch,
+    crossing_peer: market_peer._CrossingPeer,
 ) -> None:
     """The original scenario with explicit inclusive call timing, never acceptance."""
     try:
         with monkeypatch.context() as mode:
             mode.setitem(globals(), "_CALL_ONLY_COST_PROBE", value=True)
             test_actual_positive_rtt_market_full_fills_once_and_completes_primary_protection(
-                initial_inputs, monkeypatch
+                initial_inputs, monkeypatch, crossing_peer
             )
     finally:
         assert _CALL_ONLY_COST_PROBE is False
 
 
 def test_actual_positive_rtt_market_copy_contributor_diagnostic(
-    initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
+    initial_inputs: InitialInputs,
+    monkeypatch: pytest.MonkeyPatch,
+    crossing_peer: market_peer._CrossingPeer,
 ) -> None:
     """Same original scenario; bounded type/caller costs are diagnostic DATA only."""
     try:
@@ -581,7 +590,7 @@ def test_actual_positive_rtt_market_copy_contributor_diagnostic(
             mode.setitem(globals(), "_CALL_ONLY_COST_PROBE", value=True)
             mode.setattr(actor_cases, "_COPY_CONTRIBUTOR_PROBE", True)
             test_actual_positive_rtt_market_full_fills_once_and_completes_primary_protection(
-                initial_inputs, monkeypatch
+                initial_inputs, monkeypatch, crossing_peer
             )
     finally:
         assert _CALL_ONLY_COST_PROBE is False
@@ -589,7 +598,10 @@ def test_actual_positive_rtt_market_copy_contributor_diagnostic(
 
 
 def test_actual_positive_rtt_market_stack_location_diagnostic(
-    initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+    initial_inputs: InitialInputs,
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+    crossing_peer: market_peer._CrossingPeer,
 ) -> None:
     """Bounded Python stack locations around the unchanged cost-OFF original case."""
     stop = threading.Event()
@@ -624,7 +636,7 @@ def test_actual_positive_rtt_market_stack_location_diagnostic(
         assert _CALL_ONLY_COST_PROBE is False
         assert actor_cases._COPY_CONTRIBUTOR_PROBE is False
         test_actual_positive_rtt_market_full_fills_once_and_completes_primary_protection(
-            initial_inputs, monkeypatch
+            initial_inputs, monkeypatch, crossing_peer
         )
     finally:
         stop.set()

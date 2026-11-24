@@ -890,7 +890,6 @@ def _pure_recheck_ledgers(case: str) -> tuple[ReservationLedger, ReservationLedg
         return cut, retired
     fields: dict[str, object] = {"reservation_id": "replacement", "valid_until_utc_ns": 400}
     variations: dict[str, dict[str, object]] = {
-        "different-intent": {"intent_id": make_intent(leg=1).intent_id},
         "different-scope": {"venue": ContractVenue.BYBIT_LINEAR},
         "different-key": {"symbol": "ETHUSDT"},
         "different-asset": {"margin_asset": "USDC"},
@@ -900,6 +899,11 @@ def _pure_recheck_ledgers(case: str) -> tuple[ReservationLedger, ReservationLedg
         "different-margin": {"margin": Decimal("1242.4")},
     }
     fields.update(variations.get(case, {}))
+    if case == "different-intent":
+        distinct = make_intent(entry_price="82761.00")
+        assert distinct.leg == 0
+        assert distinct.intent_id != original.spec.original.intent_id
+        fields["intent_id"] = distinct.intent_id
     raw = make_reservation(**fields)
     replacement = ReservationSpec(raw, RiskScope.of_venue(venue_of(raw.venue)))
     current = reserve(retired, replacement).ledger

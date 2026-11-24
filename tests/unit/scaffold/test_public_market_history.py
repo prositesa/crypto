@@ -815,7 +815,8 @@ def test_same_size_foreign_write_after_verification_never_reuses_receipt(
     _ready(monkeypatch)
     body = _zip_bytes()
     changed = body.replace(b"100.25", b"100.26", 1)
-    assert changed != body and len(changed) == len(body)
+    assert changed != body
+    assert len(changed) == len(body)
     row = _row(body)
     path = history.destination(tmp_path, row)
     path.parent.mkdir(parents=True)
@@ -886,7 +887,7 @@ def test_filesystem_barrier_is_bounded_and_joins_shutdown(
         actual = real_fstat(fd)
         return SimpleNamespace(st_dev=actual.st_dev, st_ctime_ns=before[-1])
 
-    monkeypatch.setattr(history.os, "fstat", stalled)
+    monkeypatch.setattr(os, "fstat", stalled)
     ticks = iter([0.0, 0.0, 1.0])
     monkeypatch.setattr(history, "monotonic_s", lambda: next(ticks))
     with pytest.raises(history.RefusedError, match="ctime did not advance"):

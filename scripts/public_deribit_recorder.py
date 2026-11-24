@@ -184,9 +184,7 @@ def result_rows(value: object) -> list[Record]:
     return rows
 
 
-def trade_names(value: object) -> list[str]:
-    if not isinstance(value, list):
-        raise TypeError("trade notification array required")
+def trade_names(value: list[object]) -> list[str]:
     names = []
     for item in value:
         row = object_map(item)
@@ -241,6 +239,8 @@ async def emit_trades(
 ) -> None:
     params = object_map(frame.get("params"))
     trades = params.get("data")
+    if not isinstance(trades, list):
+        raise TypeError("trade notification array required")
     names = trade_names(trades)
     facts = {
         "ts": received_ms,

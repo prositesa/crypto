@@ -1,7 +1,8 @@
-"""Actual Linux UID1002/FD/SSL boundary on declared synthetic TLS DATA only.
+"""Native-required Linux UID1002/FD/SSL controls on synthetic TLS DATA only.
 
-The inherited FD in this test is prepared by the test's Root parent; production
-Supervisor transport/default CA integration remains a separate mandatory gate.
+Only the official fixed native Root graph calls run_native_fd7_controls. These
+are not collected/passed/skipped as ordinary x86 UID1000 pytest cases. The parent
+is the existing Root broker; production default CA integration is a separate gate.
 """
 
 from __future__ import annotations
@@ -16,20 +17,19 @@ import ssl
 import subprocess
 import sys
 from contextlib import contextmanager
+from pathlib import Path
 from typing import TYPE_CHECKING
 
-import pytest
+from deploy.router import supervisor as kernel
 
 from tests.contract.transport.tls_material import loopback_names, make_ca, make_server_certificate
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 
 if TYPE_CHECKING:
     from collections.abc import Iterator
-    from pathlib import Path
 
 WAIT_S = FUNCTIONAL_JOURNAL_WAIT_MS / 1000
 SEALS = fcntl.F_SEAL_SEAL | fcntl.F_SEAL_WRITE | fcntl.F_SEAL_GROW | fcntl.F_SEAL_SHRINK
-pytestmark = pytest.mark.skipif(sys.platform != "linux", reason="real Linux native UID/SSL/FDs")
 SCRIPT = r"""
 import fcntl, json, os, socket, ssl, sys
 from trader_dash import server
@@ -39,7 +39,25 @@ if source != 7:
     os.close(source)
 assert os.getresuid() == (1002, 1002, 1002)
 assert os.getresgid() == (1002, 1002, 1002)
-assert os.getgroups() == []
+assert os.getgroups() == [1004]
+with open("/proc/self/status", encoding="ascii") as metadata:
+    status = dict(line.split(":", 1) for line in metadata if ":" in line)
+assert status["NoNewPrivs"].strip() == "1"
+assert int(status["CapEff"].strip(), 16) == 0
+assert int(status["CapPrm"].strip(), 16) == 0
+assert int(status["CapBnd"].strip(), 16) == 0
+def held_fds():
+    found = set()
+    for value in os.listdir("/proc/self/fd"):
+        number = int(value)
+        try:
+            os.fstat(number)
+        except OSError:
+            continue
+        found.add(number)
+    return found
+before = held_fds()
+assert before == {0, 1, 2, 7}
 assert os.pread(7, 1, 0) == b"-"
 if mode == "healthy":
     try:
@@ -64,6 +82,7 @@ try:
     raise AssertionError("inherited7 leaked after TLS boundary")
 except OSError:
     pass
+assert held_fds() == before - {7}
 if mode != "healthy":
     print("HELD", flush=True)
     raise SystemExit(0)
@@ -112,28 +131,26 @@ def bundle(material: bytes, *, sealed: bool = True, readonly: bool = True) -> It
 
 
 def command(descriptor: int, mode: str, key_path: Path) -> list[str]:
-    return [
-        "/usr/bin/setpriv",
-        "--reuid=1002",
-        "--regid=1002",
-        "--clear-groups",
-        "--no-new-privs",
-        "--bounding-set=-all",
-        "--inh-caps=-all",
-        "--",
-        sys.executable,
-        "-I",
-        "-B",
-        "-c",
-        SCRIPT,
-        str(descriptor),
-        mode,
-        str(key_path),
-        str(WAIT_S),
-    ]
+    spec = kernel.ServiceSpec(
+        "portal",
+        (
+            sys.executable,
+            "-I",
+            "-B",
+            "-c",
+            SCRIPT,
+            str(descriptor),
+            mode,
+            str(key_path),
+            str(WAIT_S),
+        ),
+        Path("/"),
+        (1004,),
+    )
+    return list(spec.command())
 
 
-def test_real_1002_inherited_read_proc_reopen_refusal_and_anonymous_tls_positive(
+def native_uid1002_tls(
     tmp_path: Path,
 ) -> None:
     tls = make_server_certificate(tmp_path, "portal", make_ca(tmp_path, "portal"), loopback_names())
@@ -148,6 +165,7 @@ def test_real_1002_inherited_read_proc_reopen_refusal_and_anonymous_tls_positive
             pass_fds=(descriptor,),
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
+            stdin=subprocess.DEVNULL,
             start_new_session=True,
             cwd="/",
         )
@@ -181,10 +199,7 @@ def test_real_1002_inherited_read_proc_reopen_refusal_and_anonymous_tls_positive
     )
 
 
-@pytest.mark.parametrize("mode", ["unsealed", "write-open", "truncated"])
-def test_inherited_native_fd_refusals_retire_actual_input_without_disk_copy(
-    tmp_path: Path, mode: str
-) -> None:
+def native_fd_refusal(tmp_path: Path, mode: str) -> None:
     tls = make_server_certificate(tmp_path, "portal", make_ca(tmp_path, "portal"), loopback_names())
     material = tls.cert_file.read_bytes() + tls.key_file.read_bytes()
     if mode == "truncated":
@@ -194,6 +209,7 @@ def test_inherited_native_fd_refusals_retire_actual_input_without_disk_copy(
             command(descriptor, "held", tmp_path / "absent"),
             pass_fds=(descriptor,),
             capture_output=True,
+            stdin=subprocess.DEVNULL,
             timeout=WAIT_S,
             start_new_session=True,
             cwd="/",
@@ -201,3 +217,22 @@ def test_inherited_native_fd_refusals_retire_actual_input_without_disk_copy(
         )
     assert result.returncode == 0
     assert result.stdout == b"HELD\n"
+
+
+def run_native_fd7_controls(directory: Path) -> dict[str, str | int]:
+    """Closed official Root-case API; never an arbitrary user/pytest escalation."""
+    if sys.platform != "linux" or os.getresuid() != (0, 0, 0):
+        raise RuntimeError("official native Root broker required")
+    healthy = directory / "healthy"
+    healthy.mkdir(mode=0o700)
+    native_uid1002_tls(healthy)
+    for mode in ("unsealed", "write-open", "truncated"):
+        target = directory / mode
+        target.mkdir(mode=0o700)
+        native_fd_refusal(target, mode)
+    return {
+        "profile": "OFFICIAL_NATIVE_ROOT_REQUIRED",
+        "cases": 4,
+        "Portal_uid": 1002,
+        "Root_uid": 0,
+    }

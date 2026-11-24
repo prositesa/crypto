@@ -66,7 +66,7 @@ from trader_safebox.gate.http import Origins
 from trader_safebox.gate.journal import BOOT_ID, Journal
 from trader_safebox.gate.peerauth import PEER_AUTH, PinTable, load_pins
 from trader_safebox.gate.peers import socket_policy
-from trader_safebox.gate.portal import PortalCa, PortalLeaf
+from trader_safebox.gate.portal import Leaf, PortalCa, PortalLeaf
 from trader_safebox.gate.relay import Relay, VerbHandler, serve_sbox
 from trader_safebox.gate.rootsock import (
     ATTEST_SOCKET,
@@ -136,6 +136,7 @@ from trader_safebox.vault.clock import Clock, SystemClock
 from trader_safebox.vault.import_legacy import ImportOwner
 from trader_safebox.vault.init_owner import BoundState, InitOwner
 from trader_safebox.vault.keys import KeyManager
+from trader_safebox.vault.tls_ca import TlsCa
 from trader_safebox.vault.tls_owner import TlsInitOwner
 from trader_safebox.wire import CeilingView, PermissionState, Venue
 
@@ -228,6 +229,8 @@ class Seams:
     context: TlsContext | None = None
     move_guard: MoveGuard = field(default_factory=MoveGuard)
     portal_ca: PortalCa | None = None
+    portal_issuer: Callable[[str, int], Leaf] | None = None
+    portal_public_ca: Callable[[], Mapping[str, str]] | None = None
     attest_handlers: Mapping[str, TableHandler] = field(default_factory=dict)
     pass_freeze: Callable[[], None] = lambda: None
     """si.freeze's hand-off to sbgk over gk.sock (the gatekeeper's task)."""
@@ -387,8 +390,15 @@ def _verbs(  # noqa: PLR0913 - every part explicit
         "ceilings.get": CeilingsGet(consent),
         "mail.send": MailSend(consent, ledger),
     }
-    if seams.portal_ca is not None:
-        table["tls.portal_leaf"] = PortalLeaf(seams.portal_ca, ledger, clock)
+    if seams.portal_ca is not None or seams.portal_issuer is not None:
+        table["tls.portal_leaf"] = PortalLeaf(
+            seams.portal_ca,
+            ledger,
+            clock,
+            issuer=seams.portal_issuer,
+            outbox=consent.outbox,
+            public_ca=seams.portal_public_ca,
+        )
     return table
 
 
@@ -861,6 +871,9 @@ def _run(  # noqa: PLR0913 -- Existing owners plus the same run actual start-sel
                 ticks += 1
                 if ticks % STATUS_EVERY_TICKS == 0:
                     _write_status(layout, word(), clock)
+                    portal = verbs.get("tls.portal_leaf")
+                    if isinstance(portal, PortalLeaf):
+                        portal.due()
                     _consent_tick(consent, shell, mailer)
         finally:
             for listener in reversed(started):
@@ -1016,9 +1029,12 @@ def bootstrap_bound(bound: BoundState, *, tls_owner: TlsInitOwner | None = None)
     if type(bound) is not BoundState:
         return 78
     clock = SystemClock()
+    tls = TlsCa(bound.vault, clock)
     seams = replace(
         production_seams(),
         keys=VaultKeys(KeyManager(bound.vault, clock)),
+        portal_issuer=tls.issue_portal_leaf,
+        portal_public_ca=tls.public_certificate,
         bound_state=bound,
         tls_owner=tls_owner,
         held_pins=bound.table,

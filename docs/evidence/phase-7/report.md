@@ -42,8 +42,22 @@ RED90/PASS5455/SKIP1, archive `a7d711a687e0c3972baac3bd4501970ad434ef4b0ac96d96a
 its clean receipt and owned cleanup do not permit A/native or phase acceptance.
 Its owners are repairing the measured source failures before a successor run.
 
-The first missing composed B6 boundary now has a complete seven-file CACHE
-proposal, `brain-b6-composed`: original closed Gate dispatch and Root lifetime,
+The first composed B6 boundary is now adopted in clean pushed source
+`e191dd12a31089c465ce56c54016e378a58c9b56`, branch
+`codex/p7-b6-composed-01a20b62`, on exact P6 basef6f239c021 under explicit
+seven-path leasebb6b60e098. Claim81d6 and normal sync preceded source work.
+Actual real-path static7 is GREEN; Role22, single Portal ownership, retired
+snapshots and all other product bytes remain held. Review found and fixed
+pre-try FD acquisition in the new functions; a real-pipe constructor-failure
+regression is prepared but Linux UNRUN. All7 paths are returned to P6 for the
+same integrated actual-source review and official qualifying sequence.
+SOURCE_DELIVERY.json `8fa9fcb8`, context `700057f2`, static `7c7e0faf` and
+archive `4f109218`/17 CRC+byte members are in canonical
+continuation-20261124/b6-actual-adoption-01a20b62. No runtime, native, review
+grant or phase acceptance follows from this source handoff.
+
+The original seven-file CACHE proposal, `brain-b6-composed`, remains frozen:
+original closed Gate dispatch and Root lifetime,
 real UID1120/1131 workers, original runner/attestd/helper owners and fake corpus
 S01/S09 only. Manifest `d833af9424d2fcff733771436a54714d7bbe8019546030241daa7491006793e6`,
 patch `befeb8a8`, archive `21dcd5f3` and parent inspection `59966dbe` are in
@@ -52,8 +66,12 @@ b6-composed-parent-inspection-20261124-r1. Seven-source AST/Ruff/format/strict
 Mypy and patch application are GREEN; all13 existing locked wheels match.
 Parent verified all33 pinned artifacts and32 ZIP members/CRC/bytes. This is
 source preparation, not runtime or an independent source-review grant.
-P6 received the exact packet for contextual adoption, preserving Role22 and
-its scaffold094 repair; no shared tracked source was overwritten. Required
+Its actual contextual adoption is recorded above. Separate frozen R2
+manifest `91b8ee00` prepares genuine T-S1/T-S7 controls; R3 manifest `0e138839`
+prepares18 ordinary call cells. Parent verified their source hashes,60/22 ZIP
+members and19/17 source-bound static results; neither is adopted or runtime
+evidence. Their contextual code union and the remaining8 special scenarios
+are still being implemented. Required
 Linux qualification, native test2, full S01–S26/T-S1–T-S7 and phase acceptance
 remain OPEN. The execution tool rejected deletion of the owned apply-proof
 directory with `Rejected` / `blocked by policy`; the response identifies neither

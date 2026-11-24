@@ -1,0 +1,62 @@
+ROUTER_UID: Final = 1000
+
+AS_TESTER: Final = (
+    "setpriv", f"--reuid={ROUTER_UID}", f"--regid={ROUTER_UID}", "--clear-groups", "--",
+)
+
+ROUTER_RUNS: Final = "/data/test-runs"
+
+ROUTER_LOCK_NAME: Final = ".runner.lock"
+
+class RouterLock:
+    """One run at a time on the router: a flock on ``ROUTER_LOCK_NAME`` under the runs directory,
+    held for the life of the run (the inner run of each part inherits it), with the holder's
+    record (run name, process id, process group) inside. The kernel drops a flock when its last
+    holder dies; a record found under a free flock is a stale lock (a killed or cut run) only when
+    its process group has no live process left (otherwise the router is still busy); ``stale``
+    names that run."""
+
+    fd: int
+    stale: str = ""
+
+    @classmethod
+    def acquire(cls, runs: Path, run: str) -> Self:
+        """Take the lock for ``run``; raise ``RouterBusyError`` while another run holds it or its
+        processes still run."""
+        import fcntl  # noqa: PLC0415 - Linux only, router only
+
+        fd = os.open(runs / ROUTER_LOCK_NAME, os.O_RDWR | os.O_CREAT | os.O_CLOEXEC, 0o600)
+        try:
+            fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            holder = _lock_record(fd)
+            os.close(fd)
+            raise RouterBusyError(holder) from None
+        previous = _lock_record(fd)
+        if _root_role_uncertain(previous) or group_alive(previous):
+            os.close(fd)  # drops the flock again
+            raise RouterBusyError(previous)
+        os.ftruncate(fd, 0)
+        record = {"run": run, "pid": os.getpid(), **owner_record()}
+        os.pwrite(fd, json.dumps(record).encode("ascii"), 0)
+        os.fsync(fd)
+        stale = previous.get("run")
+        return cls(fd, stale if isinstance(stale, str) else "")
+
+    def release(self) -> None:
+        """Clear the record and drop the flock: a finished run leaves no stale lock."""
+        import fcntl  # noqa: PLC0415 - Linux only, router only
+
+        os.ftruncate(self.fd, 0)
+        fcntl.flock(self.fd, fcntl.LOCK_UN)
+        os.close(self.fd)
+
+def mkrun_command(label: str) -> str:
+    """Create ``ROUTER_RUNS/<label>-<router UTC>`` (private, as uid 1000 without any group:
+    ``AS_TESTER``) and print its name."""
+    label = validate_label(label)
+    script = (
+        f"umask 077 && mkdir -p {ROUTER_RUNS} && stamp=$(date -u +%Y%m%dT%H%M%SZ) && "
+        f'mkdir {ROUTER_RUNS}/{label}-$stamp && printf "%s\\n" {label}-$stamp'
+    )
+    return f"exec {' '.join(AS_TESTER)} sh -c {shlex.quote(script)}"

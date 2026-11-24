@@ -1,0 +1,35 @@
+{
+  "kind": "STATIC_SOURCE_AST_ONLY_NO_PRODUCT_EXECUTION",
+  "base": "59016bd750c82c31467cf7a4bf73207fda908a67",
+  "files": {
+    "tests/unit/binance_market/test_market_client.py": {
+      "before_sha256": "6fe756190d8165754b46d006c0344d0e94fcd9d49f122eea9dade014a4a87fa9",
+      "after_sha256": "23ead47ded232c12d1137ddadea37cc5f197c21c9f844efc02540181c379e6fe"
+    },
+    "tests/unit/binance_read/test_scope_law.py": {
+      "before_sha256": "b18de5e440ccda690fd1dc8049bb2d24d31a32e1ff732b0bac720d859d130782",
+      "after_sha256": "14195cdb992100125a9f3b93b9f0230afcd083ee2140a6f18aa554f11637d07a"
+    },
+    "tests/hardening/h3/test_write_paths.py": {
+      "before_sha256": "fd964361f0809a383b71864b93586eb400050d9490a0b7bb7f23abc33b05b10b",
+      "after_sha256": "38851996442bb9b6dae775a55103ecd7b742a78e9e2fd5bda8a4a868ffe749f0"
+    }
+  },
+  "all_original_h3_assertions_ast_held": 112,
+  "h3_all_verbs_and_zero_egress_oracles": "HELD",
+  "h3_inverse_ast_all_other_code": "EXACT",
+  "scope_original_functions_ast_held": 53,
+  "global_roots_phase2_and_forbidden_guards": "EXACT",
+  "all_old_scope_negative_controls": "UNCHANGED_AST",
+  "new_import_cases": {
+    "positive": 2,
+    "negative": 7,
+    "exact_path_only": true
+  },
+  "market_original_functions_ast_held": 31,
+  "candidate_patches": {
+    "remaining5": "7f21c96c1cae6a5351af3c396394c1f0dfb7adc6d3e8868e6903339bcea3ca24",
+    "h3": "958502cb74c4ecd80a0ddc039391ee117d1548b1da964d95d1e0130c1509ab7d"
+  },
+  "status": "GREEN_STATIC_ONLY_LINUX_PENDING"
+}

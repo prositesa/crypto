@@ -1,0 +1,30 @@
+[
+  {
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+      "check",
+      "scripts/linux_trade_portal_control.py",
+      "tests/unit/scaffold/test_linux_trade_portal_control.py"
+    ],
+    "exit": 1,
+    "stdout": "line-too-long: Line too long (101 > 100)\n   --> tests\\unit\\scaffold\\test_linux_trade_portal_control.py:125:101\n    |\n123 |     data: ModuleType,\n124 | ) -> Iterator[tuple[list[int], list[Callable[[], None]], list[_Closable]]]:\n125 |     \"\"\"Fixed native test resources; attempt all independent retirements and preserve body primary.\"\"\"\n    |                                                                                                     ^\n126 |     fds: list[int] = []\n127 |     before_close: list[Callable[[], None]] = []\n    |\n\nFound 1 error.\n",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/mypy.exe",
+      "--strict",
+      "--platform",
+      "linux",
+      "--follow-imports=silent",
+      "--explicit-package-bases",
+      "--cache-dir",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-trade-portal-native-01a20b61\\v1\\mypy-cache",
+      "scripts/linux_trade_portal_control.py",
+      "tests/unit/scaffold/test_linux_trade_portal_control.py"
+    ],
+    "exit": 0,
+    "stdout": "Success: no issues found in 2 source files\n",
+    "stderr": ""
+  }
+]

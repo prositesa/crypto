@@ -1,0 +1,121 @@
+{
+  "format": "p7.future-finite-consumer-policy-preparation.v1",
+  "status": "CACHE_ONLY_NOT_APPROVED_NOT_INSTALLED",
+  "path": "_wf/claude-85437152/pregate.py",
+  "before_sha256": "43acd2a3a42f065b7f58a4a67131df703f1803f7ab1e8a388523cd448d292247",
+  "candidate_sha256": "ee47b284a7eea863125a82a07b21bf0ea04906a6fbf62d41b52a5e0a14d665ed",
+  "before_blob": "d883e8d8565fb5afb9643079c95624583e6b03d9",
+  "candidate_blob": "0cf7dae542daea90f8ada4f1e01c13d1f0bf4b99",
+  "patch_sha256": "4bebce98e556a7aa07192ee69bce835b269d2688ac969f7e9a2f16ff41ef9641",
+  "inverse_sha256": "e5f218061dca1ee66a03e4bc048f403b370122a5c80dd5516598f839baf1ae3b",
+  "old_consumer_sha256": "72f14ef8d78515c004adccf66977c97ca4754ee09f553a6261d841564e9def5b",
+  "proposed_consumer_sha256": "4d6860330ff4eb56da5117f3a04ffe1422fe1102d419ba2052478646e6f34e41",
+  "only_one_digest_changed_raw_inverse_exact": true,
+  "all_other_AST_and_bytes_held": true,
+  "predicates_history80573_8bcc_once_per_job_and_current_guards_held": true,
+  "private_index_apply_blob_inverse": "PASS_STATIC_ONLY",
+  "existing_C11_driver": "C:\\Users\\NSDAA\\CRYPTO\\_wf\\codex-01a20b61\\check_historical_pin_tool_v3.py",
+  "existing_C11_driver_sha256": "f6de9faac251279d60061147ff58367d4f50898bcbe2126f45b19ecad88cd195",
+  "existing_C11_cases": [
+    {
+      "name": "both-real-archival-inputs-on-actual-reviewed-consumer",
+      "source_line": 79,
+      "expected_stale_failures": 0,
+      "expected_archival_notes": 2,
+      "expected_history_reads": 2,
+      "expected_raw_scan_reads": 1
+    },
+    {
+      "name": "previous-consumer-with-direct-metadata-clock",
+      "source_line": 80,
+      "expected_stale_failures": 2,
+      "expected_archival_notes": 0,
+      "expected_history_reads": 0,
+      "expected_raw_scan_reads": 1
+    },
+    {
+      "name": "previous-consumer-with-wrong-outer-interpreter",
+      "source_line": 81,
+      "expected_stale_failures": 2,
+      "expected_archival_notes": 0,
+      "expected_history_reads": 0,
+      "expected_raw_scan_reads": 1
+    },
+    {
+      "name": "same-old-pins-in-an-ordinary-current-consumer",
+      "source_line": 82,
+      "expected_stale_failures": 2,
+      "expected_archival_notes": 0,
+      "expected_history_reads": 0,
+      "expected_raw_scan_reads": 1
+    },
+    {
+      "name": "changed-consumer-code",
+      "source_line": 83,
+      "expected_stale_failures": 2,
+      "expected_archival_notes": 0,
+      "expected_history_reads": 0,
+      "expected_raw_scan_reads": 1
+    },
+    {
+      "name": "decoded-equivalent-but-different-raw-consumer",
+      "source_line": 84,
+      "expected_stale_failures": 2,
+      "expected_archival_notes": 0,
+      "expected_history_reads": 0,
+      "expected_raw_scan_reads": 1
+    },
+    {
+      "name": "missing-original-gate",
+      "source_line": 85,
+      "expected_stale_failures": 2,
+      "expected_archival_notes": 0,
+      "expected_history_reads": 1,
+      "expected_raw_scan_reads": 1
+    },
+    {
+      "name": "wrong-original-gate",
+      "source_line": 86,
+      "expected_stale_failures": 2,
+      "expected_archival_notes": 0,
+      "expected_history_reads": 1,
+      "expected_raw_scan_reads": 1
+    },
+    {
+      "name": "missing-original-cli",
+      "source_line": 87,
+      "expected_stale_failures": 2,
+      "expected_archival_notes": 0,
+      "expected_history_reads": 2,
+      "expected_raw_scan_reads": 1
+    },
+    {
+      "name": "wrong-original-cli",
+      "source_line": 88,
+      "expected_stale_failures": 2,
+      "expected_archival_notes": 0,
+      "expected_history_reads": 2,
+      "expected_raw_scan_reads": 1
+    },
+    {
+      "name": "wrong-stale-subject",
+      "source_line": 90,
+      "expected_stale_failures": 2,
+      "expected_archival_notes": 0,
+      "expected_history_reads": 0,
+      "expected_raw_scan_reads": 1
+    }
+  ],
+  "old_cc65_negative_supported_by_existing_scan_case_raw_argument": true,
+  "old_cc65_expected": {
+    "stale_failures": 2,
+    "archival_notes": 0,
+    "history_reads": 0,
+    "raw_scan_reads": 1
+  },
+  "new_consumer_actual_source_approved": false,
+  "prerequisite": "Actual adopted4D686 source must receive same privileged review CLOSED0 before any shared tool rebind; tool owner then controls/review and official qualification",
+  "actual_shared_tool_modified": false,
+  "controls_or_tests_or_review_executed": false,
+  "source_custody_adoption_or_SSH": false
+}

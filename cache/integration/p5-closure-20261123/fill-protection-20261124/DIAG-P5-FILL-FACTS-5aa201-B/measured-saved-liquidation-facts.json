@@ -1,0 +1,288 @@
+{
+  "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+  "head": "5aa201c968599009fcce6b74ae87af7ca158e0fc",
+  "label": "DIAG-P5-FILL-FACTS-5aa201-B",
+  "source_sha256": "65f620e047a8257d53578ab8e075205cbaa9a26a3e482ad60c75e81b9f700688",
+  "test_sha256": "2155454df89917181785c99b98a3c340681cc33c3eef85449a9c27d64da91296",
+  "verdict": "RED",
+  "pytest_seconds": 29.9,
+  "runner_seconds": 32.6,
+  "events": 6,
+  "overflow": 0,
+  "original_builder": {
+    "message": "E2_INVALID_PROTECTION_TRIGGER",
+    "trace": [
+      {
+        "line": 694,
+        "name": "plan_protection",
+        "path": "/work/src/trader_domain/exec_plan.py"
+      },
+      {
+        "line": 176,
+        "name": "observed_build",
+        "path": "/work/tests/unit/service/test_native_paper_fill_protection.py"
+      },
+      {
+        "line": 661,
+        "name": "_build_protection",
+        "path": "/work/src/trader_domain/exec_plan.py"
+      }
+    ],
+    "type": "ValueError"
+  },
+  "plan": {
+    "first_fill_ns": 1076204025552,
+    "kind": "plan",
+    "liquidation_price": "None",
+    "mark_price": "82786.24",
+    "max_position_age_ns": 6000000000,
+    "now_ns": 1078024039027,
+    "position_observed_ns": 1078023970014,
+    "protection_deadline_ns": 1081204025552,
+    "reference_price": "82786.24",
+    "refusal_code": "RISK.CALC_FAILURE",
+    "result_kind": "Refusal",
+    "signed_quantity": "0.001",
+    "stop": "StopPlan(order_type='STOP_MARKET', trigger_price=Decimal('81518.6'), working_type=<WorkingType.MARK_PRICE: 'MARK_PRICE'>, close_position=True, quantity=None)"
+  },
+  "remaining_at_plan_ms": 3179.986525,
+  "remaining_at_dispatch_enter_ms": 1499.808715,
+  "remaining_at_dispatch_result_ms": 382.140888,
+  "saved_basis": {
+    "agreement": {
+      "entry_price": true,
+      "family": true,
+      "leverage": true,
+      "mark_price": true,
+      "quantity": true
+    },
+    "basis": "MATCHED_NONFLAT_SAVED_FACTS_PENDING_CLASSIFICATION",
+    "calibration": "UNCALIBRATED",
+    "liquidation_status": "UNKNOWN",
+    "matching_engines": 1,
+    "operation": "MARKET",
+    "operation_id": "MARKET:7:1795533197907384302",
+    "position": {
+      "entry_price": "82759.90",
+      "family": "CRYPTO_PERPETUAL",
+      "key": {
+        "segment": "USD_M",
+        "symbol": "BTCUSDT"
+      },
+      "leverage": 1,
+      "liquidation_price": null,
+      "margin_asset": "USDT",
+      "margin_type": "ISOLATED",
+      "mark_price": "82786.24",
+      "qty_unit": "BASE",
+      "scope": {
+        "book": "PAPER",
+        "segment": "USD_M",
+        "venue_id": "BINANCE"
+      },
+      "signed_quantity": "0.001",
+      "unrealized_pnl": "0.02634",
+      "update_time_ms": 1795533197907
+    },
+    "saved_audit_sequence": 44,
+    "saved_event_id": "35250ad4f8fd54b8af66e1627a94a5e7314570bb713e4390a89213032d3c8bd0",
+    "saved_sequence": 32,
+    "scope": {
+      "book": "PAPER",
+      "segment": "USD_M",
+      "venue_id": "BINANCE"
+    },
+    "transition_utc_ns": 1795533197907384302
+  },
+  "engine": {
+    "book_update_id": 11781065283120,
+    "captured_utc_ns": 1795533197907384302,
+    "collateral": "82.75990",
+    "contract_event_ms": 1795533197848,
+    "entry_price": "82759.90",
+    "key": {
+      "segment": "USD_M",
+      "symbol": "BTCUSDT"
+    },
+    "last_time_ns": 1795533197907384302,
+    "leverage": 1,
+    "mark_event_ms": 1795533197230,
+    "profile": {
+      "brackets": {
+        "as_of_utc_ns": null,
+        "basis": "NOTIONAL",
+        "source": "SYNTHETIC_PAPER",
+        "symbol": "BTCUSDT",
+        "tiers": [
+          {
+            "cap": "50000",
+            "cum": "0",
+            "floor": "0",
+            "maint_margin_ratio": "0.010",
+            "max_leverage": 20
+          },
+          {
+            "cap": "250000",
+            "cum": "500",
+            "floor": "50000",
+            "maint_margin_ratio": "0.020",
+            "max_leverage": 10
+          },
+          {
+            "cap": "1000000",
+            "cum": "8000",
+            "floor": "250000",
+            "maint_margin_ratio": "0.050",
+            "max_leverage": 5
+          }
+        ],
+        "venue": "USD_M"
+      },
+      "capabilities": {
+        "ack_semantics": "SYNC_STATE",
+        "algo_params_verified": true,
+        "algo_push": true,
+        "algo_query_by_id": true,
+        "amend": true,
+        "attached_stop": false,
+        "close_position_stop": "VERIFIED",
+        "conditional_store": "SEPARATE_ALGO",
+        "dead_man": false,
+        "gtd": true,
+        "margin_mode_scope": "PER_SYMBOL",
+        "post_only_tif": "GTX",
+        "preplaced_stop": "UNPROVEN",
+        "price_band": true,
+        "qty_unit": "BASE",
+        "scope": {
+          "book": "PAPER",
+          "segment": "USD_M",
+          "venue_id": "BINANCE"
+        }
+      },
+      "commission_asset": "USDT",
+      "contract_value": "1",
+      "family": "CRYPTO_PERPETUAL",
+      "fee_source": "PAPER_CONFIGURED_MODEL",
+      "funding_source": "PHASE3_MARK_PRICE_EVENT",
+      "key": {
+        "segment": "USD_M",
+        "symbol": "BTCUSDT"
+      },
+      "latency_ns": 3161961,
+      "liquidation_fee": "0.012500",
+      "liquidation_model": "SYNTHETIC_PAPER_ISOLATED",
+      "maker_fee": "0.0002",
+      "margin_asset": "USDT",
+      "market_maximum_quantity": "120",
+      "market_minimum_quantity": "0.001",
+      "market_quantity_step": "0.001",
+      "market_take_bound": "0.05",
+      "maximum_quantity": "1000",
+      "minimum_notional": "50",
+      "minimum_quantity": "0.001",
+      "percent_price_down": "0.9500",
+      "percent_price_up": "1.0500",
+      "price_tick": "0.10",
+      "profile_id": "NATIVE-PAPER-USD-M-V1:BTCUSDT",
+      "qty_unit": "BASE",
+      "quantity_step": "0.001",
+      "taker_fee": "0.0005",
+      "trigger_protect": "0.0500"
+    },
+    "quantity": "0.001",
+    "scope": {
+      "book": "PAPER",
+      "segment": "USD_M",
+      "venue_id": "BINANCE"
+    },
+    "wallet": "9999.958620050"
+  },
+  "frame": {
+    "contract_price": "82797",
+    "mark_price": "82786.24",
+    "sequence": 6,
+    "utc_ns": 1795533197907384302
+  },
+  "emergency_outcome": "ClassifiedWriteOutcome(outcome_class=<OutcomeClass.REJECTED: 'REJECTED'>, rule='write:rejected_other:paper:invalid_request_or_market_state', http_status=400, exchange_code=-2010, retry_after_s=None, segment=<ContractVenue.USD_M: 'USD_M'>, reason_code=<RiskCode.REJECTED_OTHER: 'EXCH.REJECTED_OTHER'>, needs_clock_resync=False, guard_code=None, refusal_kind=None, retry_after_ms=None, not_ready=None)",
+  "later_checkpoint_error": {
+    "message": "PAPER_PROTECTION_PHYSICAL_READ_DEADLINE_EXPIRED",
+    "trace": [
+      {
+        "line": 146,
+        "name": "_admitted_work",
+        "path": "/work/src/trader/store/writer_thread.py"
+      },
+      {
+        "line": 127,
+        "name": "_work",
+        "path": "/work/src/trader/store/writer_thread.py"
+      },
+      {
+        "line": 859,
+        "name": "<lambda>",
+        "path": "/work/src/trader/sys/service/paper_protection_source.py"
+      },
+      {
+        "line": 2731,
+        "name": "_publish_native_protection_checkpoint",
+        "path": "/work/src/trader/store/repos/paper.py"
+      },
+      {
+        "line": 1200,
+        "name": "publish_checkpoint",
+        "path": "/work/src/trader/store/repos/paper_protection.py"
+      },
+      {
+        "line": 563,
+        "name": "check_checkpoint",
+        "path": "/work/src/trader/store/repos/paper_protection.py"
+      },
+      {
+        "line": 387,
+        "name": "_protection_origin_at",
+        "path": "/work/src/trader/store/repos/paper_protection.py"
+      },
+      {
+        "line": 104,
+        "name": "read_items",
+        "path": "/work/src/trader/store/repos/paper_protection.py"
+      },
+      {
+        "line": 574,
+        "name": "check_read_budget",
+        "path": "/work/src/trader/store/connection.py"
+      },
+      {
+        "line": 132,
+        "name": "check",
+        "path": "/work/src/trader/store/repos/paper_protection.py"
+      }
+    ],
+    "type": "RepositoryConflictError"
+  },
+  "unknown_costs": [
+    "capture/queue/Writer body timings",
+    "exact inner cause of emergency invalid_request_or_market_state rejection"
+  ],
+  "assertions_not_reached": [
+    "accepted durable safety write",
+    "post-horizon durable reducing money/role controls"
+  ],
+  "normal_cover": "OPEN",
+  "product_changes_in_this_measurement": false,
+  "archive": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P5-FILL-FACTS-5aa201-B.zip",
+    "sha256": "c2d19e0877a3d9f4798c918fabbe8ff9bbab77ce35e5c91e7d05f1a9ca80082e"
+  },
+  "cleanup": {
+    "frozen": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P5-FILL-FACTS-5aa201-B",
+    "removed": true,
+    "terminal_exit": 1,
+    "owned_containers_absent": true
+  },
+  "raw_sha256": {
+    "first-cause.raw.json": "99aa7e54e800098cd1673311b331661aaf6262a41c0d6263c23dd3018ee224db",
+    "handoff.raw.json": "a7dbae0af2fc28e36164e7a8ffd75a3eace443e1e48740e8271ec709e1d505a2"
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "manifest_sha256": "f987f7a5712dc6176cf4eed9dab758fcc97a156421d14a8d5ad261d12f206b8f",
+  "archive_sha256": "d018479db5160a15230f6042325bbad0dca4805126fbdca174da55d1ecb69cf2",
+  "archive_bytes": 20593,
+  "archive_members": 12,
+  "archive_crc_and_exactbytes": "PASS",
+  "format": "p7.measured-lock-parent-only.v1",
+  "status": "CACHE_STATIC_FROZEN_RUNTIME_UNRUN_NOT_SOURCE_LEASE",
+  "base": "cc65b761f283a0f2f3a05a7db52199abe2ef1ab7",
+  "paths": [
+    {
+      "path": "scripts/linux_cli_incident_retire.py",
+      "sha256": "4d6860330ff4eb56da5117f3a04ffe1422fe1102d419ba2052478646e6f34e41",
+      "git_blob": "1e7cbdea19eb672711627bd5e8e88f02e8aca89f"
+    },
+    {
+      "path": "tests/unit/scaffold/test_linux_cli_incident_lock_contract.py",
+      "sha256": "05b65beae229b0e532426371d4b7d5546cbcd1d97a19579a550b9b49f68c0f09",
+      "git_blob": "e5f263bf1498bbb867547b9bcf404c42eef653f6"
+    }
+  ],
+  "patch_sha256": "57508f9db3749c335eb1bbba74d1ae06200e3aa0d45c66be9150dde6ebb5e897",
+  "inverse_sha256": "8a6558d7500d225413b336cec4efd52b0da720b7af2c1ebbd57dd7ea013ed4f0",
+  "helper_consumer_sha256": "4d6860330ff4eb56da5117f3a04ffe1422fe1102d419ba2052478646e6f34e41",
+  "old_native_program_sha256": "5053bb040b0557e1dd5036fa86471a6a1b1f3ef6938c069f9a3be2fb1164150d",
+  "native_program_sha256": "b31f9eb465edf229750b596bfd47c83ff3fa34f4e563447444f29e2d012740f4",
+  "proof_sha256": "7b3922b4ff3bf9bd7e6c38d7a1f3bcb4b5b76b313a4af3ca62d4fafaa03279b1",
+  "measurement_archive_sha256": "91789e7cdb6c1b31b20528b389adf9fea90052666c0610e81df274d91d741017",
+  "production_delta": "ONE measured parent ownership predicate only; lockfile Root0 guard raw-exact",
+  "runtime_or_native_acceptance": false,
+  "old899_tool899": "RETAINED_IMMUTABLE_UNAPPROVED_DO_NOT_APPLY",
+  "owner_action": "P6 custody + exact-source same privileged CLOSED0; finite consumer tool controls/review; official affected B/requiredA before SSH"
+}

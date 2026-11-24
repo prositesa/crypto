@@ -1,0 +1,40 @@
+{
+  "pins": {
+    "scripts/linux_trade_portal_control.py": "10390cb80e37af9c65cabce74f9a53bf6d566200912b3c3d5caea11c1bd0aaa8",
+    "scripts/linux_trade_portal_data.py": "6734282c1239419d942bb7ff820dd5406e650879da209da261e236662fc2150f",
+    "tests/unit/scaffold/test_linux_trade_portal_control.py": "ade666d5c1484433647cd948bb15112eab8040253817747b4773ebd98a63a3de"
+  },
+  "stable": true,
+  "commands": [
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "check",
+        "scripts/linux_trade_portal_control.py",
+        "scripts/linux_trade_portal_data.py",
+        "tests/unit/scaffold/test_linux_trade_portal_control.py"
+      ],
+      "exit": 1,
+      "stdout": "os-stat: `os.stat()` should be replaced by `Path.stat()`, `Path.owner()`, or `Path.group()`\n   --> scripts\\linux_trade_portal_data.py:320:17\n    |\n318 |     try:\n319 |         held = os.fstat(descriptor)\n320 |         named = os.stat(\"/\", follow_symlinks=False)\n    |                 ^^^^^^^\n321 |         require(stat.S_ISDIR(held.st_mode) and (held.st_uid, held.st_gid) == (0, 0))\n322 |         require(held.st_mode & 0o022 == 0)\n    |\nhelp: Replace with `Path(...).stat()`\n\ntry-consider-else: Consider moving this statement to an `else` block\n   --> scripts\\linux_trade_portal_data.py:327:9\n    |\n325 |             == (named.st_dev, named.st_ino, named.st_mode, named.st_uid, named.st_gid)\n326 |         )\n327 |         return descriptor\n    |         ^^^^^^^^^^^^^^^^^\n328 |     except BaseException:\n329 |         close_descriptors((descriptor,), primary=sys.exception())\n    |\n\nos-stat: `os.stat()` should be replaced by `Path.stat()`, `Path.owner()`, or `Path.group()`\n   --> tests\\unit\\scaffold\\test_linux_trade_portal_control.py:890:17\n    |\n888 |     try:\n889 |         held = os.fstat(descriptor)\n890 |         named = os.stat(\"/\", follow_symlinks=False)\n    |                 ^^^^^^^\n891 |         assert identity == (named.st_dev, named.st_ino)\n892 |         assert (held.st_uid, held.st_gid) == (0, 0)\n    |\nhelp: Replace with `Path(...).stat()`\n\nFound 3 errors.\nNo fixes available (1 hidden fix can be enabled with the `--unsafe-fixes` option).\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/mypy.exe",
+        "--strict",
+        "--platform",
+        "linux",
+        "--follow-imports=silent",
+        "--explicit-package-bases",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-trade-portal-native-01a20b61\\v1\\mypy-cache",
+        "scripts/linux_trade_portal_control.py",
+        "scripts/linux_trade_portal_data.py",
+        "tests/unit/scaffold/test_linux_trade_portal_control.py"
+      ],
+      "exit": 0,
+      "stdout": "Success: no issues found in 3 source files\n",
+      "stderr": ""
+    }
+  ]
+}

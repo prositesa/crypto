@@ -1,0 +1,171 @@
+{
+  "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+  "head": "b20b35a8c53fc351ebf21f6a983f0e07021502e5",
+  "label": "DIAG-P5-FILL-PAIR-b20b35-B",
+  "verdict": "RED",
+  "target": "x86",
+  "pytest_seconds": 31.44,
+  "runner_pytest_seconds": 34.4,
+  "snapshot_seconds": 72.8,
+  "events": 5,
+  "overflow": 0,
+  "planning_context": {
+    "first_fill_ns": 120170841431,
+    "kind": "plan",
+    "liquidation_price": "None",
+    "mark_price": "82786.24",
+    "max_position_age_ns": 6000000000,
+    "now_ns": 122212547140,
+    "position_observed_ns": 122212502601,
+    "protection_deadline_ns": 125170841431,
+    "reference_price": "82786.24",
+    "refusal_code": "RISK.CALC_FAILURE",
+    "result_kind": "Refusal",
+    "signed_quantity": "0.001",
+    "stop": "StopPlan(order_type='STOP_MARKET', trigger_price=Decimal('81518.6'), working_type=<WorkingType.MARK_PRICE: 'MARK_PRICE'>, close_position=True, quantity=None)"
+  },
+  "remaining_at_plan_ms": 2958.294291,
+  "position_age_ms": 0.044539,
+  "remaining_at_dispatch_enter_ms": 1129.757478,
+  "first_captured_exception": {
+    "message": "",
+    "trace": [
+      {
+        "line": 1048,
+        "name": "submit_order",
+        "path": "/work/src/trader/adapters/paper/venue.py"
+      },
+      {
+        "line": 2536,
+        "name": "submit_protection",
+        "path": "/work/src/trader/sys/service/paper_financial_source.py"
+      },
+      {
+        "line": 155,
+        "name": "observed_submit",
+        "path": "/work/tests/unit/service/test_native_paper_fill_protection.py"
+      },
+      {
+        "line": 731,
+        "name": "submit_protection",
+        "path": "/work/src/trader/sys/service/paper_protection_source.py"
+      },
+      {
+        "line": 607,
+        "name": "_capture_send_read",
+        "path": "/work/src/trader/sys/service/paper_protection_source.py"
+      },
+      {
+        "line": 4195,
+        "name": "capture_source_async",
+        "path": "/work/src/trader/risk/native_paper.py"
+      },
+      {
+        "line": 623,
+        "name": "_capture",
+        "path": "/work/src/trader/sys/service/paper_runtime.py"
+      },
+      {
+        "line": 464,
+        "name": "_observe",
+        "path": "/work/src/trader/sys/service/paper_runtime.py"
+      },
+      {
+        "line": 98,
+        "name": "collect",
+        "path": "/work/src/trader/sys/service/retained_job.py"
+      },
+      {
+        "line": 115,
+        "name": "__aexit__",
+        "path": "/usr/local/lib/python3.14/asyncio/timeouts.py"
+      }
+    ],
+    "type": "TimeoutError"
+  },
+  "first_failure_phase": "protection _capture_send_read awaiting capture_source_async READ before economic phase construction or late funding/clock reader",
+  "read_capture_duration_ms": null,
+  "writer_queue_body_sync_durations_ms": null,
+  "timing_status": "NOT_MEASURED: remaining horizon at dispatcher entry is an upper bound before TX2 claim/capture, not capture duration",
+  "later_guard_exception": {
+    "message": "PAPER_RUNTIME_LIFETIME_CHANGED",
+    "trace": [
+      {
+        "line": 123,
+        "name": "submit_system",
+        "path": "/work/src/trader/sys/service/paper_protection.py"
+      },
+      {
+        "line": 1279,
+        "name": "submit_system",
+        "path": "/work/src/trader/execution/engine.py"
+      },
+      {
+        "line": 1368,
+        "name": "_submit_system",
+        "path": "/work/src/trader/execution/engine.py"
+      },
+      {
+        "line": 1438,
+        "name": "_system_handoff",
+        "path": "/work/src/trader/execution/engine.py"
+      },
+      {
+        "line": 1377,
+        "name": "observed_dispatch",
+        "path": "/work/tests/unit/service/test_native_paper_market_delivery.py"
+      },
+      {
+        "line": 377,
+        "name": "dispatch_state",
+        "path": "/work/src/trader/sys/service/paper_protection_records.py"
+      },
+      {
+        "line": 509,
+        "name": "_snapshot",
+        "path": "/work/src/trader/sys/service/paper_protection_records.py"
+      },
+      {
+        "line": 472,
+        "name": "_cleanup_owned",
+        "path": "/work/src/trader/sys/service/paper_protection_records.py"
+      },
+      {
+        "line": 215,
+        "name": "require_started_repository",
+        "path": "/work/src/trader/sys/service/paper_runtime.py"
+      },
+      {
+        "line": 184,
+        "name": "require_current_metadata",
+        "path": "/work/src/trader/sys/service/paper_runtime.py"
+      }
+    ],
+    "type": "RuntimeError"
+  },
+  "retirement_group": [
+    "native PAPER operation lifetime/root/task changed",
+    "PAPER_PROTECTION_PHYSICAL_RETIREMENT_DEBT"
+  ],
+  "funding_pair_runtime_status": "NOT_REACHED/UNPROVEN because source READ timeout precedes phase construction",
+  "accepted_safety_and_money_role_controls": "NOT_REACHED",
+  "cache_read_contracts": [
+    "One source READ Work, one Runtime._observe start+RetainedJob.collect; no nested RetainedJob collection/retry.",
+    "Retained callback invokes one synchronous Writer Future. Writer read job _sync/capture_source/postcheck/machine snapshot runs in existing per-job replay scope.",
+    "check_complete is an audit-head query; current full/incremental sync choice/count/cost not measured.",
+    "Retained bridge/native Future shielded on caller timeout, later quiesce/reap retains physical ownership. Exact pending identities/capture counts not observed.",
+    "Available faulthandler sample is an earlier decision publication/encode_step, not the failing READ; cannot assign its cost to this capture."
+  ],
+  "normal_cover_acceptance": "OPEN; no actual saved collateral/tier/entry basis retained in current reports, no NONE inference",
+  "archive": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P5-FILL-PAIR-b20b35-B.zip",
+    "sha256": "443fa0951b7764768ebf20761655e9cd2731e75ddac211b2deff7de7fe9cc1a7"
+  },
+  "cleanup": {
+    "frozen": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P5-FILL-PAIR-b20b35-B",
+    "removed": true,
+    "terminal_exit": 1,
+    "owned_containers_absent": true
+  },
+  "raw_reports_sha256": "191d50a12bb335294fd77810e5ee8a0e50165f6934c11c06fd2933b64c97b081"
+}

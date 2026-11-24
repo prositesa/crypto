@@ -1,0 +1,40 @@
+{
+  "format": "phase6.integrated-independent-helper-extension.v1",
+  "reviewer": "/root/p6_integrated_review",
+  "recorded_utc": "2026-11-24T14:48:02.758750+00:00",
+  "same_integrated_review": true,
+  "status": "BOUNDED_HELPER_INPUT_CLOSED0",
+  "open_findings": [],
+  "base": "4f0a2ad67845c909e186c7b7465f6aa985272a13",
+  "head": "7aa614678b501cc1e4ff7845bacd6f3a6c5665b2",
+  "path": "tests/unit/dash/test_server_inherited_tls.py",
+  "before_sha256": "1e54ddb778e06aec105f45142588a3379393d0cf82b0fb8e08829c4b5b5f8beb",
+  "after_sha256": "91c8f3f097f59f7ae5482aff2bd6400bf9cbf920fa1be0bd37fbb8d101360bb4",
+  "git_blob": "871c09ca4f118162b719d39c735c52ac33b194ff",
+  "delta": "Only fixed native Graph import bootstrap added inside existing isolated child SCRIPT before trader_dash.server import.",
+  "proof": {
+    "all_other_helper_AST_exact": true,
+    "complete_child_SCRIPT_AST_exact_after_removing_only_three_literal_path_assignment": true,
+    "other_firstslice_seven_git_blobs_held": {
+      "src/trader_safebox/gate/portal.py": "563fba29232bfbfd7a3a88f4869d1f494c5d4326f4850d9df2261c8d19d5ddf0",
+      "src/trader_safebox/vault/tls_ca.py": "751bb4818b554964a0f019abde7193bfb34336be86f437ee14c6e003b2d77e47",
+      "src/trader_safebox/sbx.py": "85992a0d779551641110763ce6424e5deac5dce70238348a52bc21ac15390686",
+      "src/trader_dash/server.py": "de5b7237aa46909de4dd02c85a6afa40b44f342a9f1b6e025f9bbed83d76f950",
+      "tests/unit/safebox/test_default_portal_ca.py": "734e9b577b778700cd085474e4bac07c7f948024ae6265e6a7ff25b15ca5c901",
+      "src/trader_safebox/mail/data/templates.toml": "018dbeaa7f036d89fed455f5c55a4b96e4231cc02a718a1ee88fc00888b9b50b",
+      "src/trader_safebox/data/MANIFEST.toml": "feec74bf8ecde43186b0e1a28fc7da2b07bd2bbce245d925c6c16ccebca1ba3e"
+    }
+  },
+  "conclusion": "The isolated -I child explicitly sees the existing three fixed public Graph export directories; no caller path/UID/command API, new privilege, persistent key access, CA private material or production trust authority is introduced. Existing native realUID1002/groups/NNP/caps, inheritedFD7, Root0600 pathname denial, actual TLS handshake, invalid-FD and cleanup bodies remain unchanged.",
+  "prior_actual_first8_review": {
+    "sha256": "9bb2444d5191819311ab6280966925b2fc06a4bc425f69606ef5c8e00cb055de",
+    "scope_reused": true
+  },
+  "limits": [
+    "This helper-only/test-input extension is within the same integrated review, not a separate review round or approval of other7aa paths.",
+    "New Root-tail module/watch/build/pure test source was not reviewed in this extension.",
+    "Graph binding and genuine native invocation/closure/current source export/UIDRoot execution remain OPEN. No native4 or whole/default/renew/time/phase acceptance is granted.",
+    "No reviewer product import/test, Windows product runtime, Docker/native/router/SSH/key access or tracked source edit.",
+    "Author reports static3GREEN and one pure x86 run in progress; reviewer claims no new runtime result."
+  ]
+}

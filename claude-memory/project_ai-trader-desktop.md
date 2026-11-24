@@ -92,3 +92,6 @@ Do not compare complete os.stat_result before/after an artifact read: our Window
 
 
 - Public production observation (2026-11-24): Empty global proc/locks output is not worker absence; same-UID launcher fd9/fdinfo can positively show actual OS FLOCK and matching named log inode plus real Python child. Public compressed content-addressed chunks are immutable; compare stored stream/ratio frontier records or newly created chunks instead of expecting old files to grow. Bybit TakerBuckets stream latest advances only on completed five-minute buckets; it is not raw-trade freshness. Night history completion and whole-phase acceptance are separate. Current source, deployment and progress remain in HANDOFF.
+
+
+- Native lock metadata (2026-11-24): directory ownership and the lockfile writer are separate facts. The official test2 read measured /data/test-runs as1000:1000/0700 but .runner.lock as0:0/0600/nlink1. An mkrun UID or generic RouterLock constructor does not establish both current owners. Diagnose the exact failed predicate, measure bounded metadata through the qualified Gate without lock/content/mutation, and change only the measured mismatch; preserve the Root lockfile/FD/flock/namespace guards. Detailed evidence stays in HANDOFF/canonical observation archive, not status in this memory index.

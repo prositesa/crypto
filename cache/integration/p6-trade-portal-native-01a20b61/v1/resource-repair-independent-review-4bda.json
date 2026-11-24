@@ -1,0 +1,94 @@
+{
+  "format": "phase6.integrated-independent-source-review-continuation.v1",
+  "reviewer": "/root/p6_integrated_review",
+  "recorded_utc": "2026-11-24T14:50:56.065997+00:00",
+  "same_integrated_review": true,
+  "status": "MEASURED_ORIGINAL_CAUSES_CLOSED_REMAINING_SAME_FD_P2_OPEN",
+  "base": "379c27804f2b4ef2483ea7ff9a5bdc097812101d",
+  "original_review_head": "9ec3d2765c433d997a11d6b82b52c8b648279530",
+  "head": "4bda4ad5c9b9d765b528ab137e6230fe3da51ab5",
+  "paths": {
+    "scripts/linux_trade_portal_control.py": {
+      "sha256": "ad333bfe6b95a9d5b43b47a7eedd800717fc58024447aaa9d42b781885e1726e",
+      "git_blob": "5f7c808ef538dd4133a341f247089257d5716adb"
+    },
+    "scripts/linux_trade_portal_data.py": {
+      "sha256": "c71f13ec88529171e82621bd59a1648cc56b1d12a8ba711a1149f5e8e4f68999",
+      "git_blob": "31ea60c8ea87cb2ba083a0ca5c9100ad8ab966db"
+    },
+    "tests/unit/scaffold/test_linux_trade_portal_control.py": {
+      "sha256": "b5c0294fdd3ee861e9b51df485cb88573abb01e765dfe64824b4d0f1938a8eda",
+      "git_blob": "aa33641feb40f6a4073b468bfc45af059a784cbe"
+    }
+  },
+  "prior_review_sha256": "cdcf72f43b9a61c15bcb5f8046e588e4e983ebf24c973854135b17c76249c37d",
+  "closed_source_causes": [
+    "Reader socketpair/fork acquisition is now inside cleanup ownership; each held peer/received FD is retired, and actual primary is grouped with cleanup failures.",
+    "Launch owns each pipe/pidfd before fallible next acquisition, retires every eligible descriptor once and transfers return FDs only after witness/pidfd retirement. Fixed child exec/UID/NNP/caps paths remain unchanged.",
+    "DataWindow capture is not published until the extra parent FD retires; a parent-close error retires an unpublished successful capture, retaining initiating/cleanup causes.",
+    "Partial-prefix cleanup now zips only actually retained prefixes; full-four creation strict check remains on successful path. Existing owner-before-prefix retirement, unknown close debt/no false restoration and signal/FD attempts remain.",
+    "First control pair is retained before second-pair acquisition and healthy two-channel positive remains tested."
+  ],
+  "remaining_findings": [
+    {
+      "id": "P6-GRAPH-NATIVE-FD-ACQUISITION",
+      "priority": "P2",
+      "status": "OPEN_SAME_GROUP_REMAINING_CLEANUP_IO_SEAM",
+      "path": "scripts/linux_trade_portal_control.py",
+      "line": 1055,
+      "function": "_control_socketpairs",
+      "cause": "The exception handler still dynamically loads _data_module after acquiring actual sockets. If that source/module I/O raises while handling the second-pair error, it replaces the initiating error and skips the already owned pair closes.",
+      "small_fix": "Retain the existing close-helper before acquiring sockets and use that retained helper in except, matching launch; no new source-authentication guard or API needed.",
+      "evidence_class": "Independent source evidence; not claimed as one of measured379c/4bda failures.",
+      "causal_requirement": "Declared helper-load refusal with actual owned-FD observation, plus changed second-pair and healthy positives; reuse other4bda GREEN evidence where inputs are unchanged.",
+      "owner_response": "p6_canary_delivery accepted; next bounded source delta/control pending."
+    }
+  ],
+  "causal_evidence": {
+    "before": {
+      "label": "DIAG-P6-GRAPH-ACQUIRE379-B",
+      "head": "379c27804f2b4ef2483ea7ff9a5bdc097812101d",
+      "archive_sha256": "4c68b7e448278e037ba26a934b38b8383422c612f709b1555548224f3b825b4d",
+      "outcomes": {
+        "failed": 9,
+        "passed": 10
+      },
+      "failed_ids": [
+        "tests/unit/scaffold/test_linux_trade_portal_control.py::test_reader_fork_refusal_closes_both_actual_socketpair_descriptors",
+        "tests/unit/scaffold/test_linux_trade_portal_control.py::test_launch_acquisition_refusal_retires_all_actual_pipes[second-pipe]",
+        "tests/unit/scaffold/test_linux_trade_portal_control.py::test_launch_acquisition_refusal_retires_all_actual_pipes[fork]",
+        "tests/unit/scaffold/test_linux_trade_portal_control.py::test_second_control_socketpair_refusal_retires_first_actual_pair",
+        "tests/unit/scaffold/test_linux_trade_portal_control.py::test_captured_parent_close_eio_retains_capture_primary_and_actual_fd_closes",
+        "tests/unit/scaffold/test_linux_trade_portal_control.py::test_launch_close_failure_keeps_primary_and_retires_other_actual_descriptors[reader]",
+        "tests/unit/scaffold/test_linux_trade_portal_control.py::test_launch_close_failure_keeps_primary_and_retires_other_actual_descriptors[pidfd]",
+        "tests/unit/scaffold/test_linux_trade_portal_control.py::test_partial_prefix_retirement_preserves_primary_and_restores_actual_owned_directory[0]",
+        "tests/unit/scaffold/test_linux_trade_portal_control.py::test_partial_prefix_retirement_preserves_primary_and_restores_actual_owned_directory[1]"
+      ]
+    },
+    "after": {
+      "label": "DIAG-P6-GRAPH-ACQUIRE4BDA-B",
+      "head": "4bda4ad5c9b9d765b528ab137e6230fe3da51ab5",
+      "archive_sha256": "700cbc71005afaa8152bb18e46d21876aa1d80a127e43bde4643690baf03a9ac",
+      "outcomes": {
+        "passed": 13
+      },
+      "deselected": 0,
+      "skips": {}
+    },
+    "reviewer_read_raw_summaries_and_verified_both_archives_CRC": true,
+    "kind": "owner-run Linux x86 DIAG; non-qualifying",
+    "reviewer_ran_tests": false,
+    "partial_restore_control_limit": "Exercises actual owned temporary directory same-inode mode restoration through a declared callback; does not prove native Root UID/chown or production /data facts."
+  },
+  "held_boundaries": {
+    "Gate_and_SI9_entire_file_bytes_held_since9ec": true,
+    "actual_CoreHubPortal_fixture_byteheld": true,
+    "RootSource16_fixed_binding_native4_default": "OPEN"
+  },
+  "limits": [
+    "One same integrated review; original9ec closed-boundary analysis reused, not a second source round.",
+    "No Source8/final whole native case/source0 from this partial repair. Source16 binding, native4 invocation, final closure/wheels/ABI, currentcc65 contextual join and whole qualifying/native/default/PAPER/phase remain OPEN.",
+    "No reviewer source/tool edits, product imports/tests on Windows, Docker/native/router/SSH/key access/ACK/cleanup."
+  ],
+  "sync": "Continuous review start90489 pending; no duplicate sync while pending."
+}

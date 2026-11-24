@@ -1,0 +1,53 @@
+{
+  "label": "DIAG-P5-FILL-FACTS-5aa201-B",
+  "head": "5aa201c968599009fcce6b74ae87af7ca158e0fc",
+  "verdict": "RED",
+  "findings": [
+    "step pytest-B failed with exit 1",
+    "step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+    "failed: tests/unit/service/test_native_paper_fill_protection.py::test_delayed_fill_reaches_durable_cover_or_flat"
+  ],
+  "started_utc": "2026-11-24T15:11:29.952151+00:00",
+  "machine": "x86_64",
+  "python": "3.14.8",
+  "max_rss_kib": 308764,
+  "steps": {
+    "snapshot": {
+      "exit": 0,
+      "seconds": 80.2,
+      "tail": "{\"files\": 2682, \"directories\": 205, \"skipped\": 0}",
+      "files": 2682,
+      "directories": 205,
+      "skipped": 0
+    },
+    "install": {
+      "exit": 0,
+      "seconds": 2.0,
+      "tail": ""
+    },
+    "pytest-B": {
+      "exit": 1,
+      "seconds": 32.6,
+      "tail": "",
+      "report": {
+        "exit_status": 1,
+        "outcomes": {
+          "failed": 1
+        },
+        "deselected": 0,
+        "failures": [
+          {
+            "id": "tests/unit/service/test_native_paper_fill_protection.py::test_delayed_fill_reaches_durable_cover_or_flat",
+            "kind": "failed",
+            "fingerprint": "a33b4687319057acd6cae9408278f0456a3c949f1092aec792fa6d31a7a27727",
+            "lines": [
+              "E   trader.risk.memory_store.InvalidCommit: PAPER_PROTECTION_VERIFIED_COVER_OR_FLAT_STILL_OWED"
+            ]
+          }
+        ],
+        "skips": {},
+        "skip_ids": {}
+      }
+    }
+  }
+}

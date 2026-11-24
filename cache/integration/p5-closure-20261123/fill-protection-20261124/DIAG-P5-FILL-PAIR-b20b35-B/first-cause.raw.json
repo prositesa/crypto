@@ -1,0 +1,239 @@
+{
+  "events": [
+    {
+      "actual_first_now_ns": 122193959157,
+      "alarms": [
+        "NTC.MISSING_PROTECTION"
+      ],
+      "attempt": -1,
+      "deadline_ns": 125170841431,
+      "exception": {
+        "message": "PAPER_RUNTIME_LIFETIME_CHANGED",
+        "trace": [
+          {
+            "line": 123,
+            "name": "submit_system",
+            "path": "/work/src/trader/sys/service/paper_protection.py"
+          },
+          {
+            "line": 1279,
+            "name": "submit_system",
+            "path": "/work/src/trader/execution/engine.py"
+          },
+          {
+            "line": 1368,
+            "name": "_submit_system",
+            "path": "/work/src/trader/execution/engine.py"
+          },
+          {
+            "line": 1438,
+            "name": "_system_handoff",
+            "path": "/work/src/trader/execution/engine.py"
+          },
+          {
+            "line": 1377,
+            "name": "observed_dispatch",
+            "path": "/work/tests/unit/service/test_native_paper_market_delivery.py"
+          },
+          {
+            "line": 377,
+            "name": "dispatch_state",
+            "path": "/work/src/trader/sys/service/paper_protection_records.py"
+          },
+          {
+            "line": 509,
+            "name": "_snapshot",
+            "path": "/work/src/trader/sys/service/paper_protection_records.py"
+          },
+          {
+            "line": 472,
+            "name": "_cleanup_owned",
+            "path": "/work/src/trader/sys/service/paper_protection_records.py"
+          },
+          {
+            "line": 215,
+            "name": "require_started_repository",
+            "path": "/work/src/trader/sys/service/paper_runtime.py"
+          },
+          {
+            "line": 184,
+            "name": "require_current_metadata",
+            "path": "/work/src/trader/sys/service/paper_runtime.py"
+          }
+        ],
+        "type": "RuntimeError"
+      },
+      "first_fill_ns": 120170841431,
+      "incidents": [],
+      "kind": "place",
+      "status": "PENDING"
+    },
+    {
+      "first_fill_ns": 120170841431,
+      "kind": "plan",
+      "liquidation_price": "None",
+      "mark_price": "82786.24",
+      "max_position_age_ns": 6000000000,
+      "now_ns": 122212547140,
+      "position_observed_ns": 122212502601,
+      "protection_deadline_ns": 125170841431,
+      "reference_price": "82786.24",
+      "refusal_code": "RISK.CALC_FAILURE",
+      "result_kind": "Refusal",
+      "signed_quantity": "0.001",
+      "stop": "StopPlan(order_type='STOP_MARKET', trigger_price=Decimal('81518.6'), working_type=<WorkingType.MARK_PRICE: 'MARK_PRICE'>, close_position=True, quantity=None)"
+    },
+    {
+      "at_error": {
+        "economic_failures": 0,
+        "economic_issued": 0,
+        "economic_operations": 0,
+        "operating_cuts": 0,
+        "operating_pending": 0
+      },
+      "caller_matches": true,
+      "deadline_ns": 134993066873,
+      "durable_row_state": "SENT",
+      "economic_failures": 0,
+      "economic_issued": 0,
+      "economic_operations": 0,
+      "exception": {
+        "message": "",
+        "trace": [
+          {
+            "line": 1048,
+            "name": "submit_order",
+            "path": "/work/src/trader/adapters/paper/venue.py"
+          },
+          {
+            "line": 2536,
+            "name": "submit_protection",
+            "path": "/work/src/trader/sys/service/paper_financial_source.py"
+          },
+          {
+            "line": 155,
+            "name": "observed_submit",
+            "path": "/work/tests/unit/service/test_native_paper_fill_protection.py"
+          },
+          {
+            "line": 731,
+            "name": "submit_protection",
+            "path": "/work/src/trader/sys/service/paper_protection_source.py"
+          },
+          {
+            "line": 607,
+            "name": "_capture_send_read",
+            "path": "/work/src/trader/sys/service/paper_protection_source.py"
+          },
+          {
+            "line": 4195,
+            "name": "capture_source_async",
+            "path": "/work/src/trader/risk/native_paper.py"
+          },
+          {
+            "line": 623,
+            "name": "_capture",
+            "path": "/work/src/trader/sys/service/paper_runtime.py"
+          },
+          {
+            "line": 464,
+            "name": "_observe",
+            "path": "/work/src/trader/sys/service/paper_runtime.py"
+          },
+          {
+            "line": 98,
+            "name": "collect",
+            "path": "/work/src/trader/sys/service/retained_job.py"
+          },
+          {
+            "line": 115,
+            "name": "__aexit__",
+            "path": "/usr/local/lib/python3.14/asyncio/timeouts.py"
+          }
+        ],
+        "type": "TimeoutError"
+      },
+      "kind": "submit",
+      "operating_cuts": 0,
+      "operating_pending": 0,
+      "purpose": "EMERGENCY",
+      "request_matches": false,
+      "returned_outcome": null,
+      "stage_deadline_ns": 125170841431,
+      "stage_present": true,
+      "stage_revoked": false,
+      "token_key_matches": true
+    },
+    {
+      "exception": {
+        "message": "PAPER_RUNTIME_LIFETIME_CHANGED",
+        "trace": [
+          {
+            "line": 123,
+            "name": "submit_system",
+            "path": "/work/src/trader/sys/service/paper_protection.py"
+          },
+          {
+            "line": 1279,
+            "name": "submit_system",
+            "path": "/work/src/trader/execution/engine.py"
+          },
+          {
+            "line": 1368,
+            "name": "_submit_system",
+            "path": "/work/src/trader/execution/engine.py"
+          },
+          {
+            "line": 1438,
+            "name": "_system_handoff",
+            "path": "/work/src/trader/execution/engine.py"
+          },
+          {
+            "line": 1377,
+            "name": "observed_dispatch",
+            "path": "/work/tests/unit/service/test_native_paper_market_delivery.py"
+          },
+          {
+            "line": 377,
+            "name": "dispatch_state",
+            "path": "/work/src/trader/sys/service/paper_protection_records.py"
+          },
+          {
+            "line": 509,
+            "name": "_snapshot",
+            "path": "/work/src/trader/sys/service/paper_protection_records.py"
+          },
+          {
+            "line": 472,
+            "name": "_cleanup_owned",
+            "path": "/work/src/trader/sys/service/paper_protection_records.py"
+          },
+          {
+            "line": 215,
+            "name": "require_started_repository",
+            "path": "/work/src/trader/sys/service/paper_runtime.py"
+          },
+          {
+            "line": 184,
+            "name": "require_current_metadata",
+            "path": "/work/src/trader/sys/service/paper_runtime.py"
+          }
+        ],
+        "type": "RuntimeError"
+      },
+      "kind": "guard_exception"
+    },
+    {
+      "kind": "guard_results",
+      "results": [
+        {
+          "code": null,
+          "error": "GUARD_JOB_FAULT:PROTECT:RuntimeError",
+          "kind": "PROTECT",
+          "status": null
+        }
+      ]
+    }
+  ],
+  "overflow": 0
+}

@@ -1,0 +1,12 @@
+SELF-ORACLE-HELPER-SHA256 5aff8559cd87590efde3e560037cbec1d1a07af75e038e86ea2b70b329d54585
+base 59016bd750c82c31467cf7a4bf73207fda908a67 merge-base 59016bd75, HEAD f3b87bacc, 6 changed files (3 .py)
+MYPY-COMPLETE-REPORT C:\Users\NSDAA\CRYPTO\.cache\integration\pregate-reports\mypy-f3b87baccf-43mk6e7i
+FENCE-GUARD-SHIM 0 (merge-base 0)
+FENCE-GUARD GREEN net_new=0 files_red=0 shim=0 (base 0) real=0 head=f3b87baccf
+PREGATE-AFFECTED ["tests/hardening/h3/test_gate_adversary.py", "tests/hardening/h3/test_secret_canary.py", "tests/hardening/h3/test_write_paths.py", "tests/unit/binance_market/test_market_client.py", "tests/unit/binance_read/test_scope_law.py"]
+PREGATE-LEG-A []
+PREGATE GREEN (static). Focused legs (LEGENDARY-HOME-ROUTER-20261120), GREEN before any full gate:
+  (from a DEDICATED DETACHED worktree: git worktree add --detach <path> <sha>; lesson 73)
+  leg B on the 5 affected paths:
+  C:/Python314/python.exe -I _wf/claude-85437152/run_with_receipt.py <detached-worktree> PRE-<label>-B pytest --leg B --label PRE-<label>-B -- tests/hardening/h3/test_gate_adversary.py tests/hardening/h3/test_secret_canary.py tests/hardening/h3/test_write_paths.py tests/unit/binance_market/test_market_client.py tests/unit/binance_read/test_scope_law.py
+  leg A: not needed (no ADDED text/file I/O line in a changed .py file that a test reaches)

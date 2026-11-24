@@ -1,0 +1,83 @@
+{
+  "status": "BOUNDED_FIXTURE_REPAIR_DELIVERED_AGGREGATE_QUALIFICATION_RED",
+  "branch": "codex/p6-fixture3-reconciliation-01a20b61",
+  "returned_clean_pushed_head": "425dcc978fb5b434aceaeda9d15409821548ad0c",
+  "qualified_exact_source_head": "f3b87baccf66c22030c56fbe0edcee0e4e25735d",
+  "base": "59016bd750c82c31467cf7a4bf73207fda908a67",
+  "after_qualification_delta": "HANDOFF result only; all three test bytes unchanged",
+  "source_guard_sha256": "00f62a3eb345a772ff1edbadde286bad3715af05548527d768e87e14431b4255",
+  "files": {
+    "tests/unit/binance_market/test_market_client.py": {
+      "before_sha256": "6fe756190d8165754b46d006c0344d0e94fcd9d49f122eea9dade014a4a87fa9",
+      "after_sha256": "23ead47ded232c12d1137ddadea37cc5f197c21c9f844efc02540181c379e6fe"
+    },
+    "tests/unit/binance_read/test_scope_law.py": {
+      "before_sha256": "b18de5e440ccda690fd1dc8049bb2d24d31a32e1ff732b0bac720d859d130782",
+      "after_sha256": "14195cdb992100125a9f3b93b9f0230afcd083ee2140a6f18aa554f11637d07a"
+    },
+    "tests/hardening/h3/test_write_paths.py": {
+      "before_sha256": "fd964361f0809a383b71864b93586eb400050d9490a0b7bb7f23abc33b05b10b",
+      "after_sha256": "38851996442bb9b6dae775a55103ecd7b742a78e9e2fd5bda8a4a868ffe749f0"
+    }
+  },
+  "static": {
+    "pregate_exit": 0,
+    "strict_mypy_files": 3,
+    "mypy_report": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\pregate-reports\\mypy-f3b87baccf-43mk6e7i"
+  },
+  "linux_B": {
+    "label": "P6-FIXTURE3-F3B8-B-20261124",
+    "outcomes": {
+      "failed": 1,
+      "passed": 467
+    },
+    "pytest_seconds": 73.15,
+    "required_scope": [
+      "tests/hardening/h3/test_gate_adversary.py",
+      "tests/hardening/h3/test_secret_canary.py",
+      "tests/hardening/h3/test_write_paths.py",
+      "tests/unit/binance_market/test_market_client.py",
+      "tests/unit/binance_read/test_scope_law.py"
+    ],
+    "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\P6-FIXTURE3-F3B8-B-20261124.json",
+    "receipt_sha256": "dd5853c1cd4d18811f52579dcc6d83e151b39f61574bb5af014999308e27dabd",
+    "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+    "failures": [
+      {
+        "id": "tests/hardening/h3/test_write_paths.py::test_every_exchange_transport_of_core_is_built_at_a_spied_factory_site",
+        "kind": "failed",
+        "fingerprint": "93d36aa6c5a24dd7905451668dcd5fc7da44d9ded8cf58cebd3556c141d24ece",
+        "lines": [
+          "E   AssertionError: assert {'src/trader/sys/service/paper_service.py'} == set()",
+          "E",
+          "E     Extra items in the left set:",
+          "E     'src/trader/sys/service/paper_service.py'",
+          "E",
+          "E     Full diff:",
+          "E     - set()",
+          "E     + {",
+          "E     +     'src/trader/sys/service/paper_service.py',",
+          "E     + }"
+        ]
+      }
+    ]
+  },
+  "required_A": {
+    "status": "NOT_REQUIRED",
+    "selected": [],
+    "authority": "official PREGATE-LEG-A []"
+  },
+  "archive": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\P6-FIXTURE3-F3B8-B-20261124.zip",
+    "sha256": "b873cb6d557ad669cb424a68711b3ffbb88f964ac4788e3ad5a9d45d277c133a",
+    "CRC": "verified"
+  },
+  "cleanup": {
+    "qualification_freeze_removed": true,
+    "docker_inventory": "",
+    "source_worktree": "retained for Root integration; no nested/shared cache deletion"
+  },
+  "custody": "returned to Root integration; same integrated review and P5 producer/reference-contract resolution pending",
+  "remaining_cause": "H3 references scanner sees retained Httpx2Transport import/type-check in unchanged paper_service.py; preceding constructor-call assertions pass. Outside released fixture-only scope; no allowance/assertion relaxed.",
+  "native_or_phase_or_installed_schema_acceptance": false
+}

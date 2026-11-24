@@ -1,0 +1,58 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\P6-FIXTURE3-F3B8-B-20261124",
+ "label": "P6-FIXTURE3-F3B8-B-20261124",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "P6-FIXTURE3-F3B8-B-20261124",
+  "--",
+  "tests/hardening/h3/test_gate_adversary.py",
+  "tests/hardening/h3/test_secret_canary.py",
+  "tests/hardening/h3/test_write_paths.py",
+  "tests/unit/binance_market/test_market_client.py",
+  "tests/unit/binance_read/test_scope_law.py"
+ ],
+ "before": {
+  "utc": "2026-11-24T15:12:20Z",
+  "head": "f3b87baccf66c22030c56fbe0edcee0e4e25735d",
+  "tree": "f7f216bb43ff5f57a666da2fc6b3ef82e8b606f3",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2827,
+  "tracked_index_sha256": "2bc0a68115ab04c06b9d514af823a916067b05abace16698b8029698d9cd8b6d"
+ },
+ "after": {
+  "utc": "2026-11-24T15:14:21Z",
+  "head": "f3b87baccf66c22030c56fbe0edcee0e4e25735d",
+  "tree": "f7f216bb43ff5f57a666da2fc6b3ef82e8b606f3",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2827,
+  "tracked_index_sha256": "2bc0a68115ab04c06b9d514af823a916067b05abace16698b8029698d9cd8b6d"
+ },
+ "scope": {
+  "base": "59016bd750c82c31467cf7a4bf73207fda908a67",
+  "delta": true,
+  "leg": "B",
+  "required": [
+   "tests/hardening/h3/test_gate_adversary.py",
+   "tests/hardening/h3/test_secret_canary.py",
+   "tests/hardening/h3/test_write_paths.py",
+   "tests/unit/binance_market/test_market_client.py",
+   "tests/unit/binance_read/test_scope_law.py"
+  ],
+  "platform": "x86",
+  "x86_only_mutation_policy": []
+ },
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 1,
+ "result_lines": [
+  "RED P6-FIXTURE3-F3B8-B-20261124: pytest-B: 2 finding(s)"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 451692
+}

@@ -134,6 +134,12 @@ ROLE_LIBRARY_MODES = {
     # library): the installed-role courier lays out every IMAGE library file (Q-B11).
     "trader_release.py": 0o644,
     "release_manifest.py": 0o644,
+    # The original default Portal/SafeBox libraries copied by the current IMAGE.
+    "portal_tls.py": 0o644,
+    "safebox_tls.py": 0o644,
+    "safebox_web.py": 0o644,
+    "sbox_release.py": 0o644,
+    "sbox_tls_control.py": 0o644,
 }
 ROLE_REQUIRED_SOURCE = frozenset(
     {

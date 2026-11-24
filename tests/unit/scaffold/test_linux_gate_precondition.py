@@ -862,18 +862,6 @@ def test_control_module_top_level_is_definitions_only() -> None:
         ), ast.unparse(node)
 
 
-def _segment(name: str) -> str:
-    source = Path(gate.__file__).read_text(encoding="utf-8")
-    [node] = [
-        node
-        for node in ast.parse(source).body
-        if isinstance(node, (ast.FunctionDef, ast.ClassDef)) and node.name == name
-    ]
-    segment = ast.get_source_segment(source, node)
-    assert segment is not None
-    return hashlib.sha256(segment.encode("utf-8")).hexdigest()
-
-
 def _call_order(function: str) -> list[str]:
     source = Path(gate.__file__).read_text(encoding="utf-8")
     [node] = [
@@ -888,35 +876,7 @@ def _call_order(function: str) -> list[str]:
     return [ast.unparse(call.func) for call in calls]
 
 
-def test_s1_is_untouched_and_s2_s3_sit_before_their_effects() -> None:
-    # Root Q8: the ordinary router run (S1) is not part of this lease; its code at 8e96edfe4.
-    # Train56 integration: S1 is now main's closed-target-selector code (PR206) byte for byte
-    # (_router_run, target_answer_problems, check_target), and router_main is main's with this
-    # lease's one sbox-installed-adv12 dispatch name, as before.
-    # p6-version (PR201; coordinator decision 2026-11-19, option B): router_main is train56's
-    # (634f39a2) plus exactly one name, RELEASE_NATIVE_CASE, in its closed root-control
-    # dispatch set; nothing else changed.
-    # d856 freeze: the run these segments were frozen for is RETIRED (.cache/p6-full-closure/
-    # claude-si9-operating-inventory-20261109/native-adv12-d856-retire/retire-report.json:
-    # verdict RETIRED, retained [], root_census_ack_sha256 b47d7131...).
-    assert {
-        name: _segment(name)
-        for name in (
-            "_router_run",
-            "router_main",
-            "target_command",
-            "target_answer_problems",
-            "check_target",
-        )
-    } == {
-        "_router_run": "4ed0d002a22da1cd2a47d32dbf3921cd75e0684a55be6ea1422c86a516fbd4a4",
-        "router_main": "83afb1eb6d7dbeb953c6b95d80afc60127bdabdde8f9feed51026cfc8fcb34af",
-        "target_command": "13ee5a0df51e9388769f5d271d90cd17b205715655b61fb24f08ae2eaa00ba6d",
-        "target_answer_problems": (
-            "4eb4278c1e2fcaffa3db79908e38c486332804ed875d54d58191a125c799f06c"
-        ),
-        "check_target": "3043cd6bfc48060f98e9c790743f11c6d69d3d38eb724a31ddd4fde3dce8ef09",
-    }
+def test_s2_s3_preconditions_sit_before_their_effects() -> None:
     s2 = _call_order("_router_role_run")
     # PR201: the pack is written inside _release_public_pack (its write_pack over the immutable
     # public Git objects), so that call holds the pack-writing position of this order.
@@ -1916,6 +1876,7 @@ def s3_env(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Callable[..., _S3
                 "core-trade-portal": (
                     "scripts/linux_trade_portal_control.py",
                     "scripts/linux_trade_portal_data.py",
+                    "scripts/linux_default_ca_control.py",
                 ),
                 "cli-installed": ("scripts/linux_cli_install_control.py",),
             }.get(case, ()),

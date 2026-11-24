@@ -17,6 +17,7 @@ import gzip
 import io
 import json
 import os
+import secrets
 import stat
 import sys
 from typing import TYPE_CHECKING, cast
@@ -883,7 +884,7 @@ def test_cli_stage_collision_never_cleans_another_jobs_temporary_name(
     existing_bundle = existing / release.CLI_BUNDLE
     existing_bundle.write_bytes(b"preserve other job")
     existing_bundle.chmod(0o640)
-    monkeypatch.setattr(release.secrets, "token_hex", lambda _count: "0" * 32)
+    monkeypatch.setattr(secrets, "token_hex", lambda _count: "0" * 32)
     # Mutant: created=True before mkdir could remove this other job's fixed bundle file.
     with pytest.raises(FileExistsError):
         receiver.cli_install(PROVIDER, NEXT, OTHER)

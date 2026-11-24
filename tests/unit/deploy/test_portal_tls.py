@@ -14,6 +14,7 @@ import os
 import selectors
 import socket
 import struct
+import subprocess
 import sys
 import threading
 from dataclasses import dataclass
@@ -354,3 +355,107 @@ def test_original_native_job_group_reaps_actual_ordinary_child_with_no_root_clai
     finally:
         owner.close()
         view.selector.close()
+
+
+def test_renewed_pair_retries_original_portal_reload_after_native_signal_uncertainty(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Actual owned child and original terminate; pair metadata is public DATA."""
+    process = subprocess.Popen(
+        (sys.executable, "-I", "-B", "-c", f"import time; time.sleep({WAIT_S!r})"),
+        stdin=subprocess.DEVNULL,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+        start_new_session=True,
+    )
+    runtime = kernel.Runtime(kernel.ServiceSpec("portal", (sys.executable,), Path("/")))
+    runtime.child = kernel.Child(process.pid, -1)
+
+    class MetadataLog:
+        @staticmethod
+        def emit(_service: str, _text: str, _now: int) -> None:
+            pass
+
+    class MetadataSupervisor:
+        clock = kernel.NativeClock()
+        stopping_at = None
+        logs = MetadataLog()
+        _terminate = staticmethod(kernel.Supervisor._terminate)
+
+        def __init__(self) -> None:
+            self.services = {"portal": runtime}
+
+    view = MetadataSupervisor()
+    owner = tls.Owner(
+        cast("tls.NativeKernel", kernel),
+        cast("kernel.Supervisor", view),
+        operation_timeout_ns=WAIT_NS,
+        retirement_timeout_ns=WAIT_NS,
+    )
+    owner.generation = "a" * 32
+    info = tls.PairInfo("1" * 64, "2" * 64, NOW + tls.RENEW_BEFORE_NS)
+    monkeypatch.setattr(tls, "current_generation", lambda _kernel, _clock: ("b" * 32, info))
+    original_signal = kernel._signal_group
+    attempts: list[int] = []
+    failure = OSError(errno.EIO, "synthetic native signal uncertainty DATA")
+
+    def signal_owned(pid: int, number: int) -> None:
+        assert pid == process.pid
+        attempts.append(pid)
+        if len(attempts) == 1:
+            raise failure
+        original_signal(pid, number)
+
+    try:
+        with monkeypatch.context() as patch:
+            patch.setattr(kernel, "_signal_group", signal_owned)
+            with pytest.raises(OSError, match="native signal uncertainty") as caught:
+                owner._refresh()
+            assert caught.value is failure
+            assert owner.generation == "a" * 32
+            assert runtime.kill_at is None
+            owner._refresh()
+        assert attempts == [process.pid, process.pid]
+        assert owner.generation == "b" * 32
+        assert runtime.kill_at is not None
+        process.wait(timeout=WAIT_S)
+    finally:
+        if process.poll() is None:
+            process.kill()
+        process.wait(timeout=WAIT_S)
+
+
+def test_temporary_observation_uncertainty_cannot_replace_original_write_failure(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    directory = kernel.SafeDirectory(tmp_path, os.geteuid())
+    primary = OSError(errno.EIO, "synthetic primary write failure DATA")
+    uncertainty = OSError(errno.EIO, "synthetic temporary observation uncertainty DATA")
+    original_stat = os.stat
+
+    def write(_descriptor: int, _value: object) -> int:
+        raise primary
+
+    def observe(path: object, **options: object) -> os.stat_result:
+        if isinstance(path, str) and path.startswith(".portal-tls-"):
+            raise uncertainty
+        return original_stat(path, **options)  # type: ignore[call-overload]  # Native DATA observer delegates every unrelated stat.
+
+    try:
+        with monkeypatch.context() as patch:
+            patch.setattr(os, "write", write)
+            patch.setattr(os, "stat", observe)
+            with pytest.raises(OSError, match="DATA") as caught:
+                tls._publish(
+                    directory,
+                    "current.json",
+                    b"synthetic public pointer DATA",
+                    mode=0o600,
+                    budget=budget(ClockData()),
+                )
+        assert caught.value is primary
+        assert caught.value.__cause__ is uncertainty
+        assert not (tmp_path / "current.json").exists()
+        assert len(list(tmp_path.iterdir())) == 1
+    finally:
+        directory.close()

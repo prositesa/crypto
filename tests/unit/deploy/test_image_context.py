@@ -240,6 +240,7 @@ def test_account_modules_enter_closed_context_with_original_pins_and_wheels(
         "brain_startup_coordinator.py",
         "entrypoint.sh",
         "health.sh",
+        "portal_tls.py",
         "profile.sh",
         "release_manifest.py",
         "safebox_state.py",
@@ -255,7 +256,7 @@ def test_account_modules_enter_closed_context_with_original_pins_and_wheels(
         "wrappers.sh",
     }
     assert set(build.ROUTER_FILES) == router
-    assert len(router) == 30
+    assert len(router) == 31
     assert set(output) == router | {
         build.MANIFEST,
         "safe-box-wheels/safebox.lock",
@@ -967,6 +968,20 @@ def test_safebox_web_module_is_a_required_original_image_context_input(
     del source[name]
     with pytest.raises(build.ContextError, match="missing"):
         build.context_files(source, synthetic.wheels, TARGET, source_head=HEAD)
+
+
+def test_portal_tls_owner_is_required_by_original_context_and_image(
+    synthetic: SyntheticData,
+) -> None:
+    output = build.context_files(synthetic.source, synthetic.wheels, TARGET, source_head=HEAD)
+    name = "deploy/router/portal_tls.py"
+    assert output["portal_tls.py"] == synthetic.source[name]
+    source = dict(synthetic.source)
+    del source[name]
+    with pytest.raises(build.ContextError, match="missing"):
+        build.context_files(source, synthetic.wheels, TARGET, source_head=HEAD)
+    dockerfile = (PROJECT_ROOT / "deploy/router/Dockerfile").read_text(encoding="utf-8")
+    assert "COPY --chmod=0644 portal_tls.py safebox_state.py" in dockerfile
 
 
 def test_original_docker_image_installs_context_identity_and_isolated_receiver_namespace() -> None:

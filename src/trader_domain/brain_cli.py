@@ -1348,6 +1348,9 @@ def classify(  # noqa: PLR0913 - the plan's six inputs plus the clock reading an
     identity = _identity_fault(spec, parse)
     if identity is not None:
         return identity
+    early_quota = _structured_failure(parse, now_utc)
+    if early_quota is not None:
+        return early_quota
     if stop is None and exit_code == 0 and signal is None and _answered(spec, parse):
         return _ANSWERED
     texts = (parse.failure_text, stderr_tail, stdout_tail)

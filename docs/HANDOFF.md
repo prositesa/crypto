@@ -46,3 +46,6 @@ Phases6–20 and their saved PRs/obligations remain OPEN and preserved. CODEX-OR
 - Detailed former HANDOFF, including all open inherited rows, named coordinator decisions and exact next steps: [existing history archive](handoff-archive/HANDOFF-history-20261118.md), section Before READING-CORE-12-20261123. Older archive pointers remain inside it.
 - Every user decision: [readme-answers](spec/readme-answers.md); precedence: [RULES-PRECEDENCE](spec/RULES-PRECEDENCE.md); complete operational rules: [agent-working-rules](spec/agent-working-rules.md); area lessons and mistakes remain in their existing files, read on demand.
 - Canonical original project C:/Users/NSDAA/CRYPTO owns .cache, _wf and shared memory. Task worktrees are temporary; do not create another project memory. All receipts under .cache/integration/receipts, archives under .cache/integration/run-logs.
+
+
+P7 MUTANT ONLY / NEVER MERGE: move structured quota ahead of valid-answer precedence. Run only new quota-precedence controls through official x86 diagnostic; expected1RED/1GREEN. The original source remains untouched in PR204.

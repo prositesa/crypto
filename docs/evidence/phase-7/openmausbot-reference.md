@@ -38,5 +38,5 @@ SHA256 `acaade009b3c0e7f5ebd55c0e4fcab57cd8dfd05a6c85c015de48fbe081d66cd`.
 
 Mutant to demonstrate the new control: evaluate structured quota before the
 successful-answer branch in `classify`; the successful case must become RED while
-the failed-call control retains QUOTA_EXHAUSTED. Mutation execution remains pending.
+the failed-call control retains QUOTA_EXHAUSTED. Mutation `87b6711de60eedf4bf3bc2467d9d25ff0c263639` was killed on Linux x86B:1 failed/1 passed0.49s, `DIAG-P7-QUOTA-MUTANT-B-20261124`; the successful case caught exactly the intended precedence defect. Source identity held; the byte-verified archive SHA256 is `ebbfb27c48446e7d21ce6f4e7460e49b74aac6b3bbb6eec23a3780a8e212b535`, and the owned mutation source worktree was removed.
 The whole P7 component exit is not declared closed by this bounded x86 result.

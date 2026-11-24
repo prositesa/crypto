@@ -2294,3 +2294,9 @@ User 2026-11-24: «اكمل المرحلة السابعه حت الاغلاق ا
 ## P7-SIMPLIFICATION-APPROVED-20261124
 
 Shown the concrete P7-S1–S5 revision in PR204 docs/evidence/phase-7/closure-plan.md under SIMPLIFY-ALL-PHASES-BASELINE-20261124, the user answered «اعتمد الخطة وتابع التنفيذ (موصى به)». The full proposed plan is approved for execution, preserving its actual safety, ownership, prior-phase acceptance, gates/review/merge/release/deploy and user-only boundaries. Measure before each source change and retain causal controls/mutants; no implied performance or acceptance pass.
+
+## PUBLIC-RECORDER-RAW-CLOCK-20261124 — وقت استقبال التسجيل مستقل (2026-11-24)
+
+عرض كوديكس القياس: فحص الساعة المعماري رفض قراءتي وقت المضيف في مسجّل البيانات المستقل؛ بيئة المسجّل الفعلية فيها websockets17.2 ولا توجد pydantic أو حزمة البوت، فربط المسجّل بساعة البوت يضيف تبعيات لا يحتاجها التسجيل. أوصى بإبقاء وقت وصول بيانات التسجيل مستقلًا مع إبقاء ساعة التداول وحمايتها. جواب المستخدم: «اعتمد وقت التسجيل المستقل (الموصى به)».
+
+Approved scope: the standalone public recorder/history workers may read raw host receive time and monotonic pacing in their small named clock helpers. This metadata is archival receive time, never execution freshness, risk admission, exchange-clock authority or trading readiness. Existing trading and safe-box clocks and their architecture checks remain. Keep the allowance narrow to scripts/public_market_recorder.py now_ms/monotonic_s and scripts/public_market_history.py utc_ms/monotonic_s; every other raw read remains checked. No Pydantic/core installation is required merely to obtain a timestamp for these standalone archives.

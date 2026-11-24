@@ -405,7 +405,8 @@ class PaperRiskEvent(BaseModel):
     @classmethod
     def from_bytes(cls, data: bytes) -> Self:
         value = cls.model_validate_json(data, strict=True)
-        if value.to_bytes() != data:
+        # The strict boundary already ran every semantic check; retain its exact canonical form.
+        if canonical_bytes(value.model_dump(mode="json")) != data:
             raise ValueError("PAPER_RISK_EVENT_CANONICAL_BYTES_REQUIRED")
         return value
 

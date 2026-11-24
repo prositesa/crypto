@@ -22,8 +22,14 @@ from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.service import test_native_paper_market_refresh as market_cases
 from tests.unit.service import test_native_paper_order_records as actor_cases
 from tests.unit.service import test_native_paper_system_journal as system_cases
+from trader.config.keys import (
+    EXEC_GATE_READ_TIMEOUT_MS,
+    EXEC_GATE_WRITE_TIMEOUT_MS,
+    EXEC_REPORT_WAIT_MS,
+)
 from trader.execution import dispatch as dispatch_module
 from trader.execution import engine as execution_engine
+from trader.execution.settings_writes import SettingsWriter
 from trader.risk import inputs as risk_inputs_module
 from trader.risk.inputs import RiskCollector
 from trader.risk.memory_store import (
@@ -39,6 +45,7 @@ from trader.store.repos import paper_risk as journal_module
 from trader.store.repos.paper import PaperRepository, _native_event_cursor_pending
 from trader.store.repos.paper_protection import PROTECTION_CONSUMPTION_KIND
 from trader.sys.service import paper_financial_source, paper_protection_source
+from trader.sys.service.paper_order_records import NativePaperOrderRecords
 from trader_domain import paper_financial as money_model
 from trader_domain import risk_replay as replay_model
 from trader_domain.exec_ids import DispatchPurpose
@@ -695,10 +702,314 @@ def _native_risk_exception(exc: BaseException) -> dict[str, object]:
     }
 
 
+def _system_deadline(state: dict[str, Any], original: Callable[[Any], int]) -> Callable[[Any], int]:
+    def deadline(writer: Any) -> int:
+        clock = writer._clock
+        started = clock.monotonic_ns()
+        value = original(writer)
+        state["deadlines"].append(
+            {
+                "before_ns": started,
+                "after_ns": clock.monotonic_ns(),
+                "handoff_ns": writer._handoff_ns,
+                "returned_deadline_ns": value,
+                "caller": sys._getframe(1).f_code.co_name,
+            }
+        )
+        return value
+
+    return deadline
+
+
+def _system_action(state: dict[str, Any], name: str, original: Any) -> Any:
+    async def operation(owner: Any, *args: Any, **kwargs: Any) -> Any:
+        clock = owner._clock if name == "submit_system" else state.get("clock")
+        if clock is None:
+            return await original(owner, *args, **kwargs)
+        state["clock"] = clock
+        subject = args[0]
+        key = subject.dispatch_key if name == "submit_system" else subject.key
+        row = {
+            "operation": name,
+            "key": str(key),
+            "start_ns": clock.monotonic_ns(),
+            "deadline_ns": kwargs.get("deadline_ns"),
+        }
+        state["actions"].append(row)
+        prior, state["action"] = state.get("action"), name
+        try:
+            return await original(owner, *args, **kwargs)
+        except BaseException as exc:
+            row["exception"] = _native_risk_exception(exc)
+            raise
+        finally:
+            row["end_ns"] = clock.monotonic_ns()
+            state["action"] = prior
+
+    return operation
+
+
+def _system_publish(state: dict[str, Any], original: Any) -> Any:
+    def publish(paper: Any, work: Any) -> Any:
+        clock = paper.owner.clock
+        row: dict[str, Any] = {
+            "job": len(state["jobs"]) + 1,
+            "action": state.get("action"),
+            "phase": work._capture.system.phase.value,
+            "start_ns": clock.monotonic_ns(),
+            "deadline_ns": work._deadline_ns,
+            "cursor_before": paper._after,
+        }
+        state["jobs"].append(row)
+        prior = state.get("job")
+        job = {"paper": paper, "clock": clock, "row": row, "writer": None}
+        state["job"] = job
+        try:
+            return original(paper, work)
+        except BaseException as exc:
+            row["exception"] = _native_risk_exception(exc)
+            raise
+        finally:
+            row.update(end_ns=clock.monotonic_ns(), cursor_after=paper._after)
+            if state.get("job") is job:
+                state["job"] = prior
+
+    return publish
+
+
+def _system_sync(
+    state: dict[str, Any], original: Any, sync_stack: dict[int, list[dict[str, Any]]]
+) -> Any:
+    def sync(paper: Any, writer: Any, scopes: Any) -> Any:
+        job = state.get("job")
+        if job is None or job["paper"] is not paper:
+            return original(paper, writer, scopes)
+        job["writer"] = writer
+        clock, trust = job["clock"], paper._trust
+        row = {
+            "job": job["row"]["job"],
+            "start_ns": clock.monotonic_ns(),
+            "cursor_before": paper._after,
+            "prior_fingerprint": None if trust is None else trust.fingerprint,
+            "prior_same_writer": trust is not None and trust.writer() is writer,
+        }
+        state["syncs"].append(row)
+        stack = sync_stack.setdefault(threading.get_ident(), [])
+        stack.append(row)
+        try:
+            return original(paper, writer, scopes)
+        except BaseException as exc:
+            row["exception"] = _native_risk_exception(exc)
+            raise
+        finally:
+            row.update(end_ns=clock.monotonic_ns(), cursor_after=paper._after)
+            stack.pop()
+
+    return sync
+
+
+def _system_trusted(
+    state: dict[str, Any],
+    original: Callable[[Any, Any, Any], bool],
+    sync_stack: dict[int, list[dict[str, Any]]],
+) -> Callable[[Any, Any, Any], bool]:
+    def trusted(paper: Any, writer: Any, fingerprint: Any) -> bool:
+        result = original(paper, writer, fingerprint)
+        stack = sync_stack.get(threading.get_ident())
+        job = state.get("job")
+        if stack and job is not None and job["paper"] is paper:
+            stack[-1].update(actual_fingerprint=fingerprint, actual_incremental=result)
+        return result
+
+    return trusted
+
+
+def _system_transaction(state: dict[str, Any], original: Any) -> Any:
+    @contextmanager
+    def transaction(writer: Any) -> Iterator[None]:
+        job = state.get("job")
+        if job is None or job["writer"] is not writer:
+            with original(writer):
+                yield
+            return
+        clock = job["clock"]
+        row: dict[str, Any] = {"job": job["row"]["job"], "start_ns": clock.monotonic_ns()}
+        state["fulls"].append(row)
+        try:
+            with original(writer):
+                row["body_start_ns"] = clock.monotonic_ns()
+                yield
+                row["body_end_ns"] = clock.monotonic_ns()
+        except BaseException as exc:
+            row["exception"] = _native_risk_exception(exc)
+            raise
+        else:
+            row["committed"] = True
+        finally:
+            row.update(end_ns=clock.monotonic_ns(), transaction_active=writer.transaction_active)
+
+    return transaction
+
+
+@pytest.fixture
+def _system_cost_report(
+    monkeypatch: pytest.MonkeyPatch, capfd: pytest.CaptureFixture[str]
+) -> Iterator[dict[str, Any]]:
+    state: dict[str, Any] = {
+        name: [] for name in ("deadlines", "actions", "jobs", "syncs", "fulls", "settings")
+    }
+    sync_stack: dict[int, list[dict[str, Any]]] = {}
+    monkeypatch.setattr(
+        SettingsWriter, "_deadline", _system_deadline(state, SettingsWriter._deadline)
+    )
+    monkeypatch.setattr(
+        execution_engine.ExecEngine,
+        "submit_system",
+        _system_action(state, "submit_system", execution_engine.ExecEngine.submit_system),
+    )
+    for name in ("reserve_async", "claim_sent_async"):
+        monkeypatch.setattr(
+            NativePaperOrderRecords,
+            name,
+            _system_action(state, name, getattr(NativePaperOrderRecords, name)),
+        )
+    monkeypatch.setattr(
+        PaperRepository,
+        "_publish_native_system",
+        _system_publish(state, PaperRepository._publish_native_system),
+    )
+    monkeypatch.setattr(
+        PaperRepository, "_sync", _system_sync(state, PaperRepository._sync, sync_stack)
+    )
+    monkeypatch.setattr(
+        PaperRepository, "_trusted", _system_trusted(state, PaperRepository._trusted, sync_stack)
+    )
+    monkeypatch.setattr(
+        WriterConnection, "transaction", _system_transaction(state, WriterConnection.transaction)
+    )
+    yield state
+    report = {
+        name: state[name] for name in ("settings", "deadlines", "actions", "jobs", "syncs", "fulls")
+    }
+    report["system_job_open_at_teardown"] = state.get("job") is not None
+    with capfd.disabled():
+        print("SYSTEM-BOUNDARY-DIAG " + json.dumps(report, sort_keys=True))  # noqa: T201 -- Buffered real boundaries, no SQL/profiler or changed deadlines.
+
+
+def _setting_call(
+    state: dict[str, Any],
+    rows: list[dict[str, Any]],
+    stacks: dict[int, list[dict[str, Any]]],
+    name: str,
+    original: Any,
+) -> Any:
+    def measured(*args: Any, **kwargs: Any) -> Any:
+        clock = state.get("clock")
+        if clock is None:
+            return original(*args, **kwargs)
+        job = state.get("job")
+        row: dict[str, Any] = {
+            "kind": name,
+            "start_ns": clock.monotonic_ns(),
+            "system_job": None if job is None else job["row"]["job"],
+            "phase": None if job is None else job["row"]["phase"],
+            "action": state.get("action"),
+            "caller": sys._getframe(2 if name == "event_decode" else 1).f_code.co_name,
+        }
+        if name == "origin":
+            row.update(
+                origin_phase=args[1].get("phase"),
+                parent_publication_id=args[0].parent_publication_id,
+                adapters=[],
+            )
+        elif name == "event_decode":
+            row.update(raw_sha256=sha256(args[-1]).hexdigest(), raw_bytes=len(args[-1]))
+        rows.append(row)
+        stack = stacks.setdefault(threading.get_ident(), [])
+        if name == "origin":
+            stack.append(row)
+        try:
+            return original(*args, **kwargs)
+        except BaseException as exc:
+            row["exception"] = _native_risk_exception(exc)
+            raise
+        finally:
+            row["end_ns"] = clock.monotonic_ns()
+            if name == "origin":
+                stack.pop()
+
+    return measured
+
+
+def _setting_adapter(
+    state: dict[str, Any],
+    stacks: dict[int, list[dict[str, Any]]],
+    original: Any,
+) -> Any:
+    def construct(adapter: Any, kind: Any, *args: Any, **kwargs: Any) -> None:
+        stack = stacks.get(threading.get_ident())
+        if not stack:
+            original(adapter, kind, *args, **kwargs)
+            return
+        clock = state["clock"]
+        row: dict[str, Any] = {
+            "model": getattr(kind, "__name__", None) or str(kind),
+            "start_ns": clock.monotonic_ns(),
+        }
+        stack[-1]["adapters"].append(row)
+        try:
+            original(adapter, kind, *args, **kwargs)
+        except BaseException as exc:
+            row["exception"] = _native_risk_exception(exc)
+            raise
+        finally:
+            row["end_ns"] = clock.monotonic_ns()
+
+    return construct
+
+
+@pytest.fixture
+def _setting_cost_report(
+    monkeypatch: pytest.MonkeyPatch,
+    capfd: pytest.CaptureFixture[str],
+    _system_cost_report: dict[str, Any],
+) -> Iterator[None]:
+    rows: list[dict[str, Any]] = []
+    stacks: dict[int, list[dict[str, Any]]] = {}
+    for attribute, name in (
+        ("_native_setting_origin", "origin"),
+        ("_next_machine", "next_machine"),
+    ):
+        monkeypatch.setattr(
+            journal_module,
+            attribute,
+            _setting_call(
+                _system_cost_report, rows, stacks, name, getattr(journal_module, attribute)
+            ),
+        )
+    original_decode: Any = journal_module.PaperRiskEvent.from_bytes
+    measured_decode = _setting_call(
+        _system_cost_report, rows, stacks, "event_decode", original_decode.__func__
+    )
+
+    def decode(cls: Any, raw: bytes) -> Any:
+        return measured_decode(cls, raw)
+
+    monkeypatch.setattr(journal_module.PaperRiskEvent, "from_bytes", classmethod(decode))
+    monkeypatch.setattr(
+        TypeAdapter, "__init__", _setting_adapter(_system_cost_report, stacks, TypeAdapter.__init__)
+    )
+    yield
+    with capfd.disabled():
+        print("SETTING-ORIGIN-COST-DIAG " + json.dumps(rows, sort_keys=True))  # noqa: T201 -- Buffered real calls/constructors only; strict validation and results forwarded unchanged.
+
+
 @pytest.fixture(autouse=True)
 def _current_collection_reads(
     monkeypatch: pytest.MonkeyPatch,
     _native_risk_cause_report: dict[str, list[dict[str, Any]]],
+    _system_cost_report: dict[str, Any],
+    _setting_cost_report: None,
 ) -> None:
     """Use the production per-read refresh with this fixture's actual public clients."""
     create = system_cases._actual_setting_chain
@@ -718,6 +1029,15 @@ def _current_collection_reads(
             assert isinstance(collector, RiskCollector)
             read = collector._read
             clock = actual.original.active.case.paper.owner.clock
+            _system_cost_report["clock"] = clock
+            settings = actual.original.active.case.runtime._settings
+            _system_cost_report["settings"].append(
+                {
+                    "exec.gate.read_timeout_ms": settings.get(EXEC_GATE_READ_TIMEOUT_MS),
+                    "exec.gate.write_timeout_ms": settings.get(EXEC_GATE_WRITE_TIMEOUT_MS),
+                    "exec.report_wait_ms": settings.get(EXEC_REPORT_WAIT_MS),
+                }
+            )
             deadline = clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
 
             async def current_read(

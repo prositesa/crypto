@@ -232,7 +232,11 @@ def _publication_v2(**changes: object) -> PaperRiskEvent:
 
 def test_publication_v2_requires_exact_eighteen_fields_and_refuses_legacy_upgrade() -> None:
     value = _publication_v2()
-    document = loads_strict(value.to_bytes())
+    raw = value.to_bytes()
+    assert PaperRiskEvent.from_bytes(raw) == value
+    with pytest.raises(ValueError, match="PAPER_RISK_EVENT_CANONICAL_BYTES_REQUIRED"):
+        PaperRiskEvent.from_bytes(raw + b"\n")
+    document = loads_strict(raw)
     assert isinstance(document, dict)
     assert len(document) == 18
     assert document["order_json"] is None
@@ -244,6 +248,12 @@ def test_publication_v2_requires_exact_eighteen_fields_and_refuses_legacy_upgrad
         del old[name]
     with pytest.raises(ValidationError):
         PaperRiskEvent.from_bytes(canonical_bytes(old))
+    wrong_type = {**document, "economic_audit_sequence": "1"}
+    with pytest.raises(ValidationError):
+        PaperRiskEvent.from_bytes(canonical_bytes(wrong_type))
+    wrong_hash = {**document, "risk_json": '{"public":"CHANGED"}'}
+    with pytest.raises(ValidationError):
+        PaperRiskEvent.from_bytes(canonical_bytes(wrong_hash))
     document["created_mono_ns"] = 1
     with pytest.raises(ValidationError):
         PaperRiskEvent.from_bytes(canonical_bytes(document))

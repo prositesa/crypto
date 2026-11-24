@@ -277,19 +277,3 @@ class BrainPortalProjection:
         private_view_bytes(view)
         _require(condition=self._stamp() == stamp and self._signin(query) == signin)
         return view
-
-
-# Declared by the actual loaded producer, before any constructor or Admin bind.
-# This finite capsule covers only the two direct module-owned field producers;
-# it does not recursively qualify their dependencies or authenticate a caller.
-_FIELD_SOURCES: Final = tuple(
-    (
-        name,
-        function,
-        function.__code__,
-        function.__globals__,
-        tuple((key, function.__globals__.get(key)) for key in function.__code__.co_names),
-    )
-    for name, source in (("_activation", _activation), ("_account", _account))
-    for function in (cast("FunctionType", source),)
-)

@@ -652,6 +652,7 @@ class ProductionExecutionBootstrap:
                     decoder=BinanceStreamDecoder(),
                     rest=bundle.metered_rest,
                     stats=bundle.market,
+                    display_rest=bundle.market,
                     clock_service=bundle.service,
                     source_writer=source.writer,
                     clock=clock,

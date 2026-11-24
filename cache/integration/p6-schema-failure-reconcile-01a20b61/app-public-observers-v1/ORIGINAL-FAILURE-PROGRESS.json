@@ -1,0 +1,30 @@
+[
+  {
+    "fingerprint": "93138990d143bb62142a10c356896f6067587f473a05c3eddaec96024e7054e1",
+    "id": "tests/unit/service/test_app.py::test_native_default_public_reads_survive_missing_execution_without_effect_authority[fresh_missing]",
+    "kind": "failed",
+    "lines": [
+      "E   asyncio.exceptions.CancelledError",
+      "E   TimeoutError"
+    ]
+  },
+  {
+    "fingerprint": "93138990d143bb62142a10c356896f6067587f473a05c3eddaec96024e7054e1",
+    "id": "tests/unit/service/test_app.py::test_native_default_public_reads_survive_missing_execution_without_effect_authority[live_missing]",
+    "kind": "failed",
+    "lines": [
+      "E   asyncio.exceptions.CancelledError",
+      "E   TimeoutError"
+    ]
+  },
+  {
+    "fingerprint": "79e6137bb97faab43dc72fa6ea2bfc1102fa01b68e7d1ef6a726f78e23fffc9d",
+    "id": "tests/unit/service/test_app.py::test_native_default_public_reads_survive_missing_execution_without_effect_authority[live_pending_cancel]",
+    "kind": "failed",
+    "lines": [
+      "E   asyncio.exceptions.CancelledError",
+      "E   TimeoutError",
+      "E   Failed: DID NOT RAISE CancelledError"
+    ]
+  }
+]

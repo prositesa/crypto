@@ -1,0 +1,11 @@
+--- a/src/trader/sys/service/paper_financial_source.py
++++ b/src/trader/sys/service/paper_financial_source.py
+@@ -237,7 +237,7 @@
+ 
+ 
+ # SHIM-UNTIL-S13/S14: paper_inputs and paper_service read this name-to-function table.
+-_FUNDING = dict(_OWNER_METHODS)
++_FUNDING = _OWNER_METHODS
+ _UNIT_SOURCE = "ORIGINAL_VIRTUAL_USD_SEED_ACCOUNTING_UNIT"
+ _FINANCIAL_ROOT_PARTS = ("books", "receipts", "contexts", "records")
+ _NATIVE_QUOTE_OWNER_FIELDS = 4

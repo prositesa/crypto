@@ -1,0 +1,82 @@
+{
+  "actual_linux_failure": "P6-DEFAULT-H3-4C23-B-20261124 structured original progress; full terminal owned byRoot, no result relabel",
+  "base": "4c2399027f0b965601146b8a547e6bbeddbb40fd",
+  "current_p7_native55_or_program_changed": false,
+  "files": {
+    "scripts/linux_si9_root_control.py": {
+      "after_bytes": 208714,
+      "after_sha256": "8134b775fb742fe08eef202dd8f105b61e70e34c20731b864d43e0c153dd1cbd",
+      "before_bytes": 208483,
+      "before_sha256": "afcaaae1d9bb9da620464ce581d4713ccf679f8ca125c0686ad36539b5c032f7"
+    },
+    "tests/unit/scaffold/test_linux_gate_precondition.py": {
+      "after_bytes": 108033,
+      "after_sha256": "4eb3392d6476b2b259719ac7f47da309e9fe3abafceb69cb66601e411dafa43c",
+      "before_bytes": 109945,
+      "before_sha256": "87ab5c279fd81350c196830363354272be1f37ec4e614309f7e36897cc81022f"
+    },
+    "tests/unit/scaffold/test_linux_gate_retire.py": {
+      "after_bytes": 65874,
+      "after_sha256": "67d3ed374ae74212e871b4347e01543af4c5cf836b26f1e0a3e687f02c6aa7ba",
+      "before_bytes": 70914,
+      "before_sha256": "edb8bd26def5c40f3b92804cf72f09c4bef86e0a75cfdf8706d6ab7480958ee3"
+    },
+    "tests/unit/scaffold/test_linux_gate_router.py": {
+      "after_bytes": 232042,
+      "after_sha256": "c441bfdb59a009c53116fc54a66dab1b8eb866bb6f29d7b24f18b1ee87aa26b3",
+      "before_bytes": 231590,
+      "before_sha256": "a48187650242258f02b1221d340f2fdf67e8fd80d851bab80d10c3da4d352e5f"
+    }
+  },
+  "patch_sha256": "72d534c49b6ca871ab2e7e95d2ba09c41e91c72556767ff66ff0b87684e51c0e",
+  "proofs": {
+    "scripts/linux_si9_root_control.py": {
+      "ROLE_REQUIRED_SOURCE_comprehension_unchanged_and_includes_all_library_names": true,
+      "actual_IMAGE_rows": 22,
+      "all_functions_classes_other_statements_held": true,
+      "new5paths": [
+        "deploy/router/portal_tls.py",
+        "deploy/router/safebox_tls.py",
+        "deploy/router/safebox_web.py",
+        "deploy/router/sbox_release.py",
+        "deploy/router/sbox_tls_control.py"
+      ],
+      "old16entries_held": 17,
+      "only_assignment_changed": "ROLE_LIBRARY_MODES"
+    },
+    "tests/unit/scaffold/test_linux_gate_precondition.py": {
+      "all_other_definitions_exact": true,
+      "all_remaining_S2_S3_before_effect_assertions_exact": true,
+      "removed_snapshot_assertions": 1,
+      "renamed_case": [
+        "test_s1_is_untouched_and_s2_s3_sit_before_their_effects",
+        "test_s2_s3_preconditions_sit_before_their_effects"
+      ],
+      "s3_fixture_adds_only_actual_new_declared_script": true,
+      "unused_snapshot_only_helper_removed": "_segment"
+    },
+    "tests/unit/scaffold/test_linux_gate_retire.py": {
+      "actual_historical_CLEAN_program_pin_held": true,
+      "all_other_definitions_exact": true,
+      "all_route_selector_job_assertions_exact": true,
+      "renamed_case": [
+        "test_clean_fence_success_path_and_other_cases_are_unchanged",
+        "test_historical_clean_program_and_closed_retirement_routes_hold"
+      ],
+      "retired_whole_source_segment_snapshot_dictionary_removed": true
+    },
+    "tests/unit/scaffold/test_linux_gate_router.py": {
+      "all_existing_approved_large_payload_positive_negative_AST_exact": true,
+      "all_other_definitions_exact": true,
+      "mock_accepts_actual_metadata_keywords_but_same_drift_result": true,
+      "new_external_duplicate_JSON_key_negative": true,
+      "pure_extraction_adds_real_pairs_dependency_only": true
+    }
+  },
+  "ruff4_green": true,
+  "scripts_linux_gate_py_changes": false,
+  "source_runtime_native_ssh_windows_product_execution": false,
+  "status": "CACHE_STATIC_GREEN_REAL_PRODUCER_TABLE_REPAIR_AND_FIXTURE_RECONCILIATION_RUNTIME_UNRUN",
+  "strict_mypy4_shadow_files_green": true,
+  "tracked_source_or_shared_tool_written": false
+}

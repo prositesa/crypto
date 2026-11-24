@@ -1,0 +1,74 @@
+{
+  "files": {
+    "tests/architecture/rules/encoding.py": {
+      "after_sha256": "9176a9ffd23ba1d6d89c706250e7c2cc0540b0e4ce16b342248f0e580f2c53e1",
+      "before_sha256": "c8af4b5134789f055d59804e39a1c71b77ab69548e8398408816a1e862cf6f1e",
+      "bytes": 9536
+    },
+    "tests/architecture/rules/exec_static.py": {
+      "after_sha256": "0332cd077f5f7d992e64c0bb80f501e1e41814f5c9e417c9cd4bcc926da946a6",
+      "before_sha256": "549a6c8409fd8861ee2b19b07b8a698ae80be02ca18d2b23a9989d7cb02d7535",
+      "bytes": 25747
+    },
+    "tests/architecture/rules/imports.py": {
+      "after_sha256": "ce091eaa7144c71e89f5d3ac342bf8d584b41fdeff43b79cdcb4c4be96b8e112",
+      "before_sha256": "21b0e4cc1eca56f72fe524084c60208f36cbf4089482824f6ba28700e6f0beab",
+      "bytes": 8917
+    },
+    "tests/architecture/rules/scope_sb.py": {
+      "after_sha256": "7b67452e3104c95f62ce607c7b455af6f6147f469e949bba7ea8cdde8489410a",
+      "before_sha256": "b66f8d902c288739c73eac81248762db342323bee5e7d6785aeff43983e857e6",
+      "bytes": 48506
+    },
+    "tests/architecture/test_exec_static.py": {
+      "after_sha256": "734dcd6942f0fac06a6def6131a2d7cbd808366ef2f06c7a49a72e9921fc5c42",
+      "before_sha256": "5e94a0eca147b99f48580f94190a2ccca9cf96cff6bd0f05e5343eacd3ee570d",
+      "bytes": 38638
+    },
+    "tests/architecture/test_tripwires.py": {
+      "after_sha256": "6e2f147961a0b097d130b0307aa67c7f94489c429bfd53c43f36bedca70355db",
+      "before_sha256": "6b0ac64c7870662a2c3846525883a8116f5d86d73fbe40d901c7e78ebb58731c",
+      "bytes": 297787
+    },
+    "tests/unit/boundary/test_encoding_rule.py": {
+      "after_sha256": "fd9489f4d122f7ceae9423d711ccf7459adaaddeecb68df683713338d0e60783",
+      "before_sha256": "6aac2eb3288311725bd9aa06a143cbd19a7e2694f7263a74dac0cf1d4ea583fc",
+      "bytes": 6463
+    },
+    "tests/unit/boundary/test_type_checking_stub_rule.py": {
+      "after_sha256": "b6c60654bd34f92eb32edbdb86514eedc7eac88442630d50fdfb7f8dc28500e5",
+      "before_sha256": null,
+      "bytes": 1677
+    },
+    "tests/unit/service/test_binance_capabilities.py": {
+      "after_sha256": "703cd435160fcac4d727ac7afb040f431aadffaa0a2a5d9a206a862bc64c2361",
+      "before_sha256": "504e76fc4023bc638f4e1bf7354f6b6be287bd0fe781331bfabfbf0331f4ca0c",
+      "bytes": 17182
+    }
+  },
+  "git_apply_check_exact_4c_isolated_index": "GREEN",
+  "patch_sha256": "2ca27fea86879c2b46fef818a284c3f5a5beb359f49c5f9dbb230ada28fa42d4",
+  "proofs": {
+    "CANCELED-RISK-VARIANTS-INVERSE.json": "03b6b459c7d1d59e9e44e2d12e0dcb32e9c97118428ebf61987eee4ffb2fef42",
+    "HYG-PROTECTED-CLASSIFICATION.json": "db7600e0e0fdd1026dd0a527ba2b47b742403cfd0175acd676cb14c989a16213",
+    "P5-DEPENDENCY-FACTS.json": "52d370fd694343f52cdb4c3c68ca79040d1932c5e914423ac7181ab0545d4076",
+    "SIGNER-PROVENANCE-INVERSE.json": "33c27ff2a941e78918ee135fdf809ece2bc0014639e02a48f7135fe1dd336fc3",
+    "STATIC.json": "68f507aab56552320c33e31fd938eb57b47bff47f0f0692ca2dae0b3f05ee2d6"
+  },
+  "protected_product_source_changed": false,
+  "remaining": [
+    "SAME integrated guard review after owner claim/adoption",
+    "Official affected Linux controls after current fullB terminal and Root grant",
+    "Protected P5 import/HYG producer dependencies remain OPEN"
+  ],
+  "source_head": "4c2399027f0b965601146b8a547e6bbeddbb40fd",
+  "static_ast_and_format": "GREEN",
+  "static_ast_ruff_format_mypy": "GREEN_9_FILES",
+  "status": "CACHE_REVIEWABLE_STATIC_GREEN_RUNTIME_UNRUN_NOT_ADOPTED",
+  "tracked_files_written": false,
+  "unresolved": [
+    "ActualP5 import cycles/config-risk-store; no contract waiver",
+    "ProtectedP5 HYG registries/import registration require producer ownership repair; no blanket grant"
+  ],
+  "windows_product_imports_or_tests": false
+}

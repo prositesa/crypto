@@ -1,0 +1,9 @@
+{
+  "fingerprint": "cb87f996842f9b91223fffeaef78c6aec1963c36b2cce10529d099770bbc6e0d",
+  "id": "tests/unit/service/test_admin_composition.py::test_release_schema_audit_failure_withdraws_the_actual_native_admin_lifetime",
+  "kind": "failed",
+  "lines": [
+    "E   AssertionError: assert <class 'trader_domain.admin_wire.ReadReply'> is RefusedReply",
+    "E    +  where <class 'trader_domain.admin_wire.ReadReply'> = type(ReadReply(v=1, request_id='composed-schemas', verb='release.schemas', as_of_utc_ns=1795546141308497758, rows=((('database_name', 'core.db'), ('version', 5), ('migration_name', '0005_order_machine.sql'), ('checksum', '77cb230df64ea0a1196aea6b7d0d0f264be8c321f5dffdad2df3d13bdf83b837'), ('schema_sha256', '6d0b4456310faf2abb54ddd6e32234"
+  ]
+}

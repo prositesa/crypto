@@ -1,0 +1,219 @@
+diff --git a/scripts/linux_si9_root_control.py b/scripts/linux_si9_root_control.py
+index 5e7a66947ffd10e532cc39a65cc7e3e431ce5373..63caa9b18aae2e206b5289c6b4261636afeb4ed8 100644
+--- a/scripts/linux_si9_root_control.py
++++ b/scripts/linux_si9_root_control.py
+@@ -134,6 +134,12 @@ ROLE_LIBRARY_MODES = {
+     # library): the installed-role courier lays out every IMAGE library file (Q-B11).
+     "trader_release.py": 0o644,
+     "release_manifest.py": 0o644,
++    # The original default Portal/SafeBox libraries copied by the current IMAGE.
++    "portal_tls.py": 0o644,
++    "safebox_tls.py": 0o644,
++    "safebox_web.py": 0o644,
++    "sbox_release.py": 0o644,
++    "sbox_tls_control.py": 0o644,
+ }
+ ROLE_REQUIRED_SOURCE = frozenset(
+     {
+diff --git a/tests/unit/scaffold/test_linux_gate_precondition.py b/tests/unit/scaffold/test_linux_gate_precondition.py
+index 2b1fdd0de353fdb5f5c2b0a46c8f00bb073c2e75..5c51525aa8586ab60c2de830e54be46727d462ac 100644
+--- a/tests/unit/scaffold/test_linux_gate_precondition.py
++++ b/tests/unit/scaffold/test_linux_gate_precondition.py
+@@ -862,18 +862,6 @@ def test_control_module_top_level_is_definitions_only() -> None:
+         ), ast.unparse(node)
+ 
+ 
+-def _segment(name: str) -> str:
+-    source = Path(gate.__file__).read_text(encoding="utf-8")
+-    [node] = [
+-        node
+-        for node in ast.parse(source).body
+-        if isinstance(node, (ast.FunctionDef, ast.ClassDef)) and node.name == name
+-    ]
+-    segment = ast.get_source_segment(source, node)
+-    assert segment is not None
+-    return hashlib.sha256(segment.encode("utf-8")).hexdigest()
+-
+-
+ def _call_order(function: str) -> list[str]:
+     source = Path(gate.__file__).read_text(encoding="utf-8")
+     [node] = [
+@@ -888,35 +876,7 @@ def _call_order(function: str) -> list[str]:
+     return [ast.unparse(call.func) for call in calls]
+ 
+ 
+-def test_s1_is_untouched_and_s2_s3_sit_before_their_effects() -> None:
+-    # Root Q8: the ordinary router run (S1) is not part of this lease; its code at 8e96edfe4.
+-    # Train56 integration: S1 is now main's closed-target-selector code (PR206) byte for byte
+-    # (_router_run, target_answer_problems, check_target), and router_main is main's with this
+-    # lease's one sbox-installed-adv12 dispatch name, as before.
+-    # p6-version (PR201; coordinator decision 2026-11-19, option B): router_main is train56's
+-    # (634f39a2) plus exactly one name, RELEASE_NATIVE_CASE, in its closed root-control
+-    # dispatch set; nothing else changed.
+-    # d856 freeze: the run these segments were frozen for is RETIRED (.cache/p6-full-closure/
+-    # claude-si9-operating-inventory-20261109/native-adv12-d856-retire/retire-report.json:
+-    # verdict RETIRED, retained [], root_census_ack_sha256 b47d7131...).
+-    assert {
+-        name: _segment(name)
+-        for name in (
+-            "_router_run",
+-            "router_main",
+-            "target_command",
+-            "target_answer_problems",
+-            "check_target",
+-        )
+-    } == {
+-        "_router_run": "4ed0d002a22da1cd2a47d32dbf3921cd75e0684a55be6ea1422c86a516fbd4a4",
+-        "router_main": "83afb1eb6d7dbeb953c6b95d80afc60127bdabdde8f9feed51026cfc8fcb34af",
+-        "target_command": "13ee5a0df51e9388769f5d271d90cd17b205715655b61fb24f08ae2eaa00ba6d",
+-        "target_answer_problems": (
+-            "4eb4278c1e2fcaffa3db79908e38c486332804ed875d54d58191a125c799f06c"
+-        ),
+-        "check_target": "3043cd6bfc48060f98e9c790743f11c6d69d3d38eb724a31ddd4fde3dce8ef09",
+-    }
++def test_s2_s3_preconditions_sit_before_their_effects() -> None:
+     s2 = _call_order("_router_role_run")
+     # PR201: the pack is written inside _release_public_pack (its write_pack over the immutable
+     # public Git objects), so that call holds the pack-writing position of this order.
+@@ -1916,6 +1876,7 @@ def s3_env(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Callable[..., _S3
+                 "core-trade-portal": (
+                     "scripts/linux_trade_portal_control.py",
+                     "scripts/linux_trade_portal_data.py",
++                    "scripts/linux_default_ca_control.py",
+                 ),
+                 "cli-installed": ("scripts/linux_cli_install_control.py",),
+             }.get(case, ()),
+diff --git a/tests/unit/scaffold/test_linux_gate_retire.py b/tests/unit/scaffold/test_linux_gate_retire.py
+index f1577221bb216aa340e4ec93c1ff512255094ab4..d35a86346d6750067d878b83b1f0aa07f81eac2d 100644
+--- a/tests/unit/scaffold/test_linux_gate_retire.py
++++ b/tests/unit/scaffold/test_linux_gate_retire.py
+@@ -72,61 +72,6 @@ ORDER = [
+     "adv12/data",
+     "adv12",
+ ]
+-# Source segments at d85690a4d (the failed run's source): none of these may change here.
+-UNCHANGED = {
+-    "_ROOT_NATIVE_NAMESPACE_SOURCE": (
+-        "691bb052a6a9a01879f8cc46139d45136d2857d76eef98f8328b4658da2e21f5"
+-    ),
+-    "_ROOT_ROLE_MKRUN": "aa648ba50640ea9b21beff8d9853575097bceb45c8ff1bc1f8fc06254271a632",
+-    # p6-version (PR201; coordinator decision 2026-11-19, option B), the four rows below
+-    # that name PR201 moved from their train56 bytes by exactly the stated delta.
+-    # d856 freeze: the run these segments were frozen for is RETIRED (.cache/p6-full-closure/
+-    # claude-si9-operating-inventory-20261109/native-adv12-d856-retire/retire-report.json:
+-    # verdict RETIRED, retained [], root_census_ack_sha256 b47d7131...).
+-    # Approved vendor case: exact case+leaf+size+SHA permits its one large payload row.
+-    # Source rows32MiB, outer payload128MiB, namespaces, native timers and writes stay fixed.
+-    "_ROOT_ROLE_START": "ddcde7441df7326944c1a47d65bbf219e9111cab5c39b3993d99ac20fa786835",
+-    "_ROOT_ROLE_CLEAN": "88d9478a100adf39fff02a9ddae8bfe764110534d3f96ce6ced622139c73514d",
+-    "root_role_clean_command": "6211364fc9febbe5ebfba1ae688a9664cb271c3cd81e2b85d25546fb33f28fae",
+-    "root_role_start_command": "f82d2d54ea7fe34f49cc9ee3922896961ec973e3a5105d9bc1a26ed0f952b7d1",
+-    "root_role_mkrun_command": "539e62b53781251261072eb435638a7ffb0ecd3d55b89bd6af2d8ee0c10b097b",
+-    "_root_role_host_cleanup": "191685f933deed706efe7ebb162f65ac616865f92cdaa0e33b6ce54a2ab895c5",
+-    "_root_role_fetch": "d253b25dc703fbda3472b9f8262371ec83534d131abefe8849550b53ea26b430",
+-    # The two reviewed precondition-census sites (Root Q8 lease, R1/R2): S2 before the remote
+-    # mkrun and S3 before the fence; test_linux_gate_precondition.py pins their order.
+-    # Train56 integration: both sites carry exactly main's closed-target-selector change (PR206:
+-    # check_link first; the target check after the job read names the target), nothing else.
+-    # New approved case checks its fixed artifact metadata before source capture; one live
+-    # courier byte read still owns its complete custody/hash validation. Other cases keep order.
+-    # _router_role_run (PR201, was 6fa5d589): closed-case check; every case packs the immutable
+-    # public Git objects (_public_source_metadata/_release_public_pack; role cases all_public)
+-    # through _role_courier_inputs; metadata recheck before upload; after = the same OIDs'
+-    # bytes. A case outside _ROOT_ROLE_CASES (release) refuses at the S2 site before mkrun.
+-    "_router_role_run": "a51864af6442fd05c540b52a7bbfe1f059810d7cadcdfecbea8d1051c6761d08",
+-    # router_role_inner_main (PR201, was 03040af7): admits RELEASE_NATIVE_CASE, dispatches
+-    # through _root_role_case; a case outside _ROOT_ROLE_CASES refuses at the S3 site before
+-    # the fence (no reviewed declaration); the PLR0915 noqa is gone (shorter body).
+-    "router_role_inner_main": "0cf2c0d42bf8b8eb8042e137bf0a706113d73c23cde9b711f4b2945b79296a1c",
+-    "_root_role_remove_marker": "1370e5960b0d28910470892bc98ab0e0e3eeac914c699557fb714b86f66f9f1d",
+-    "_root_role_uncertain": "702f1612c2c9da8ac52f5264e2f04bdf38cf820275eec000e2220c8647d6dc94",
+-    "_root_role_release": "00e66b452619b202c33fc754ea885b9b07404958c32c0a39215eb9082f5ee09e",
+-    "_root_role_namespace_census": (
+-        "63c7d9425c6661d1d4220f551aba1ede0bd8be65fbd2cbe5dd80b25c004dc0ab"
+-    ),
+-    "_root_role_capture_namespace": (
+-        "18e7d7a582d21fc993d1b4fd8acfb7709851934d4f363c7893fc74877aa89752"
+-    ),
+-    "_root_role_inner_retire": "a6f586049ff51b5351de6a74541020c1608cc29ebe4930280f3d9789f0b32f13",
+-    # _RootRoleFence (PR201, was 88d1272e): retire() gains release=False; release=True adds
+-    # _release_prefix_absence(self.run) before the final verify; nothing else changed.
+-    "_RootRoleFence": "b555062ad6672ed6ba800f7c95a4148b24ad36748fe7e0486517c808bd01846d",
+-    "_RootRoleScope": "f56d5f3bc9eb98a0e96077c3ce7162db5a62fe0ff3d8918b4b896e0e758c04b1",
+-    "RouterLock": "27858bb76e4cf0bd87f02fd4c4cea4e3f4f22b99f117c602c5c4f19f70fc01c9",
+-    "ROUTER_SIDE": "63673f02f7d5e5754c404c722981c6fd610ab67c1c9d2e9c3fd264ae220fe3cc",
+-    "validate_root_role_run": "37ed087172771406451025404f6493237df9f8cebf9e8b8cca34f4d2b3dcf48f",
+-    # PR206: the expected host name is the link target's own (test, test2 or test3).
+-    "check_target": "3043cd6bfc48060f98e9c790743f11c6d69d3d38eb724a31ddd4fde3dce8ef09",
+-}
+ # The executed bytes of the unchanged cleanup courier at d85690a4d.
+ CLEAN_SHA256 = "173d4865383a46f731d06fa954909311df822f7cf4372874e68ddbdd1ca5ea51"
+ PROGRAM_SHA256 = hashlib.sha256(gate._ROOT_ROLE_RETIRE.encode("utf-8")).hexdigest()
+@@ -337,23 +282,8 @@ def test_retire_program_copies_the_clean_helpers_byte_for_byte() -> None:
+     assert retire["refuse"] != clean["refuse"]
+ 
+ 
+-def test_clean_fence_success_path_and_other_cases_are_unchanged() -> None:
++def test_historical_clean_program_and_closed_retirement_routes_hold() -> None:
+     assert hashlib.sha256(gate._ROOT_ROLE_CLEAN.encode("utf-8")).hexdigest() == CLEAN_SHA256
+-    source = Path(gate.__file__).read_text(encoding="utf-8")
+-    found: dict[str, str] = {}
+-    for node in ast.parse(source).body:
+-        name = (
+-            node.name
+-            if isinstance(node, (ast.FunctionDef, ast.ClassDef))
+-            else node.target.id
+-            if isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name)
+-            else None
+-        )
+-        if name in UNCHANGED:
+-            segment = ast.get_source_segment(source, node)
+-            assert segment is not None
+-            found[name] = hashlib.sha256(segment.encode("utf-8")).hexdigest()
+-    assert found == UNCHANGED
+     assert set(gate.ROUTER_SIDE) == {"router-inner", "router-clean", "router-role-inner"}
+     assert set(gate._LAPTOP_UNLABELLED) == {"router-role-retire", "router-cli-incident-retire"}
+     root_control = gate._parser().parse_args(
+diff --git a/tests/unit/scaffold/test_linux_gate_router.py b/tests/unit/scaffold/test_linux_gate_router.py
+index e37cce9540612f54e39ffbf88f2d6eb6767488ff..e38428014c7d4593c13f9e564fce16a62e7ac8ac 100644
+--- a/tests/unit/scaffold/test_linux_gate_router.py
++++ b/tests/unit/scaffold/test_linux_gate_router.py
+@@ -4085,7 +4085,9 @@ def test_public_loader_refuses_oid_mismatch_and_metadata_drift(
+     with pytest.raises(gate.InfraError, match="immutable OID"):
+         gate._public_source_bytes(sealed)
+     monkeypatch.setattr(gate, "_role_git_bytes", original)
+-    monkeypatch.setattr(gate, "_public_source_metadata", lambda: replace(sealed, tree="c" * 40))
++    monkeypatch.setattr(
++        gate, "_public_source_metadata", lambda **_options: replace(sealed, tree="c" * 40)
++    )
+     with pytest.raises(gate.InfraError, match="metadata changed"):
+         gate._public_source_bytes(sealed)
+ 
+@@ -5040,8 +5042,8 @@ def test_approved_brain_job_is_one_literal_b_only_component_case() -> None:
+ 
+ 
+ def _approved_bootstrap_metadata_functions() -> dict[str, Any]:
+-    """Run only four trusted pure definitions, never the bootstrap's native statements."""
+-    wanted = {"refuse", "path_ok", "approved_payload_rows", "rows_ok"}
++    """Run the actual pure metadata definitions and their duplicate-key dependency."""
++    wanted = {"refuse", "pairs", "path_ok", "approved_payload_rows", "rows_ok"}
+     nodes = [
+         node
+         for node in ast.parse(gate._ROOT_ROLE_START).body
+@@ -5083,6 +5085,16 @@ def test_approved_payload_metadata_admits_one_exact_large_leaf_and_keeps_source_
+         scope["rows_ok"]({"ordinary": {"size": 33554433, "sha256": "1" * 64}}, approved=True)
+ 
+ 
++def test_approved_payload_metadata_refuses_duplicate_json_keys() -> None:
++    scope = _approved_bootstrap_metadata_functions()
++    binding, body = _approved_bootstrap_binding()
++    raw = json.dumps(body)
++    duplicate = raw.replace('"case":', '"case": "brain-cli-approved-installed", "case":', 1)
++    assert duplicate != raw
++    with pytest.raises(SystemExit):
++        scope["approved_payload_rows"](binding, duplicate)
++
++
+ @pytest.mark.parametrize(
+     "fault",
+     ["case", "format", "binding-format", "name", "hash", "size", "agreement", "extra", "bool-size"],

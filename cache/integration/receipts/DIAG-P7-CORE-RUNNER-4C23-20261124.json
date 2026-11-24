@@ -1,0 +1,41 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P7-CORE-RUNNER-4C23-20261124",
+ "label": "DIAG-P7-CORE-RUNNER-4C23-20261124",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "DIAG-P7-CORE-RUNNER-4C23-20261124",
+  "--",
+  "tests/integration/brain/test_core_runner_loopback.py::test_kernel_runner_result_is_consumed_once_and_an_unsolicited_one_is_dropped"
+ ],
+ "before": {
+  "utc": "2026-11-24T19:02:26Z",
+  "head": "4c2399027f0b965601146b8a547e6bbeddbb40fd",
+  "tree": "e0c208a4597ad8a13b8fafb3a07f2a096d94cfa3",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2845,
+  "tracked_index_sha256": "f7fee952e468f727d62815c068c904f85168440e1fac2b773992eeae67579a01"
+ },
+ "after": {
+  "utc": "2026-11-24T19:03:58Z",
+  "head": "4c2399027f0b965601146b8a547e6bbeddbb40fd",
+  "tree": "e0c208a4597ad8a13b8fafb3a07f2a096d94cfa3",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2845,
+  "tracked_index_sha256": "f7fee952e468f727d62815c068c904f85168440e1fac2b773992eeae67579a01"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 0,
+ "result_lines": [
+  "GREEN DIAG-P7-CORE-RUNNER-4C23-20261124: pytest-B"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 353016
+}

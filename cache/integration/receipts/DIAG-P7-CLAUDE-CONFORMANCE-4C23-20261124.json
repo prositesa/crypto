@@ -1,0 +1,42 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P7-CLAUDE-CONFORMANCE-4C23-20261124",
+ "label": "DIAG-P7-CLAUDE-CONFORMANCE-4C23-20261124",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "DIAG-P7-CLAUDE-CONFORMANCE-4C23-20261124",
+  "--",
+  "tests/unit/brain/test_fixture_conformance.py",
+  "tests/unit/brain/test_prep_claude.py"
+ ],
+ "before": {
+  "utc": "2026-11-24T19:08:20Z",
+  "head": "4c2399027f0b965601146b8a547e6bbeddbb40fd",
+  "tree": "e0c208a4597ad8a13b8fafb3a07f2a096d94cfa3",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2845,
+  "tracked_index_sha256": "f7fee952e468f727d62815c068c904f85168440e1fac2b773992eeae67579a01"
+ },
+ "after": {
+  "utc": "2026-11-24T19:09:56Z",
+  "head": "4c2399027f0b965601146b8a547e6bbeddbb40fd",
+  "tree": "e0c208a4597ad8a13b8fafb3a07f2a096d94cfa3",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2845,
+  "tracked_index_sha256": "f7fee952e468f727d62815c068c904f85168440e1fac2b773992eeae67579a01"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 0,
+ "result_lines": [
+  "GREEN DIAG-P7-CLAUDE-CONFORMANCE-4C23-20261124: pytest-B"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 260612
+}

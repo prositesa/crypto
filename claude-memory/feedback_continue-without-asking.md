@@ -32,3 +32,6 @@ User2026-11-17 reaffirmation P7-OWN-REVIEW-MERGE-20261117: the responsible assis
 
 
 **P7-P6-DIRECT-COORDINATION-20261124:** user explicitly replied «نعم، أرسل التنبيه وتابع التنسيق معها» to sending the clock-repair notice to the Phase6 chat. Direct ongoing coordination with that same Phase6 thread01a20b61-2815-7c51-a5d5-1665b95fbec3 is authorized for this P7 task; do not repeat the tool-permission question. Readme-answers preserves the human decision. This is task-specific messaging authority, not a source lease, acceptance waiver or permission for other recipients/user-only acts. Current source progress remains only in HANDOFF.
+
+
+**Status is not a stop request (user reaffirmed2026-11-24):** When he asks whether a phase is finished or why it stopped, answer briefly and continue the same authorized task. A blocked shared-runtime test does not block independent known exit work: prepare the exact closure-name implementation/evidence and reconcile stale active plan rows while the actual source owner qualifies its code. Do not launch duplicate or known-RED tests and do not infer approval of missing user-only acts. Current status and ownership remain in HANDOFF; preserve original successful and failed receipts.

@@ -1,0 +1,39 @@
+{
+  "after_sha256": "803d781ba3c541b3fe9c638fa0c66582ff0bf72aa7015c19069d312abfc6c153",
+  "all_original_assertion_ASTs_held_in_order": true,
+  "before_sha256": "2625bf3a29ef8233630e9ae0346b44878bc5d7a5599df572b8525e0fb774c90b",
+  "every_other_definition_AST_held": true,
+  "head": "4c2399027f0b965601146b8a547e6bbeddbb40fd",
+  "not_yet_measured": "Full terminal traceback needed to confirm each actual primary await line; source ordering proves the bounded mismatch, not exact elapsed time.",
+  "original_assertions": 72,
+  "patch_sha256": "5942a7d104751c4ea90a1f859f779fba92d332fcdf18585d66d71dd0e0d81da4",
+  "path": "tests/unit/service/test_app.py",
+  "production_source_pins": {
+    "src/trader/config/keys.py": "b59f8338d121e212d474de840848b42b57f1e134379a4e11d900b1841485a77c",
+    "src/trader/sys/service/admin_composition.py": "4d416c76fb99d2c4d3f3a17cef39b4173603f17570e59c470eb1b81a2a0bb33a",
+    "src/trader/sys/service/app.py": "8f442b02507bb180d09e39e2c7f9d728f3b657f6c47109d9fb8f7b1b22daea1e",
+    "src/trader/sys/service/execution_bootstrap.py": "35954dd1b837865352e339848e0a84c925d52be2b87abcc23886e185f1d19577"
+  },
+  "repair": "Replace only two observer5000ms waits with the registered FUNCTIONAL_JOURNAL_WAIT_MS/1000 test wait. Keep every original assertion, current Safety barrier, effect refusal, cancellation and resource reaping schedule.",
+  "runtime": "UNRUN; no tests, Docker, native or SSH performed by helper",
+  "source_facts": [
+    "app.start_owned starts actual CoreServer before independent PAPER initialization.",
+    "app.start_owned awaits bootstrap.start_paper before _start_execution reaches require_execution_safety/create.",
+    "bootstrap original startup deadline uses exec.report_wait_ms, default8000ms, unchanged by this test's journal wait setting.",
+    "This test's original public HTTP503/stream-refused DATA cannot publish PAPER readiness.",
+    "The two observer event waits use5000ms, shorter than the real8000ms retained startup wait preceding them.",
+    "pending_cancel only cancels after public assertions; earlier wait timeout reaches finally before cancellation and explains possible secondary DID NOT RAISE."
+  ],
+  "status": "CACHE_TEST_OBSERVER_PROPOSAL_FULL_TRACE_PENDING_RUNTIME_UNRUN",
+  "test": "test_native_default_public_reads_survive_missing_execution_without_effect_authority",
+  "unchanged": [
+    "all production sources",
+    "original PAPER startup deadline",
+    "real clocks",
+    "Safety behavior",
+    "actual Root broker and OS identity",
+    "public availability/effect-authority assertions",
+    "all cleanup and cancellation assertions"
+  ],
+  "whole_module_raw_inverse_exact": true
+}

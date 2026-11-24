@@ -1,0 +1,34 @@
+{
+  "scope": "STATIC_ARGUMENT_PROOF_NOT_RUNTIME",
+  "head_before_commit": "ee5ce096e31b1abe090ca8488d070d00df08be8c",
+  "test_sha256": "765c5c38e9070b33b0eebb13c24f127f31e9a7784e124a3a7ed287c19a35d64d",
+  "unchanged_original_top_level_definitions": [
+    "_error",
+    "_scope_facts",
+    "_engine_facts",
+    "_saved_engine_basis",
+    "_failure_budget_facts",
+    "_uncapped_budget_interval",
+    "_wrong_money_request",
+    "_assert_durable_reducing_bindings",
+    "_assert_normal_cover",
+    "test_delayed_fill_reaches_durable_cover_or_flat"
+  ],
+  "product_scripts_unchanged_from": "905abcc568d3c453d246d533acc8bfc4e333bc2e",
+  "max_actual_target_jobs": 4,
+  "fixed_span_categories": 6,
+  "exact_read_events_alias_binding_proven_by_source": true,
+  "recorded_clocks": "perf_counter_ns/thread_time_ns diagnostic only",
+  "span_semantics": "hierarchical inclusive NONADDITIVE; late physical body may outlive call; no completed samples means UNKNOWN",
+  "call_entry_to_body": "admission + queue + require_full prelude, pure queue UNKNOWN",
+  "json_cpu": "UNMEASURED",
+  "observer_overhead": "NOT_ISOLATED",
+  "new_queries_workers_tasks_product_clocks": false,
+  "contract_sha256": {
+    "src/trader/store/writer_thread.py": "3e93af6d7a4a036472449f19a17698a1dc8f3161c2f6d07d69b03c3596dbc3e7",
+    "src/trader/store/repos/paper.py": "d01f62b1d9b7ccb4263ed80653010d402389925ee85c91f1bf842a428b3c206b",
+    "src/trader/store/repos/events.py": "dd1222d1caa74dd85dd0b2fb64a851ef53359f417b7788ff0ae0393c7e345b84",
+    "src/trader/sys/service/retained_job.py": "0c355f7bb064c5d2799d66a4b6bf8594e1951880c84dfc280b7769ae0a1aadb3"
+  },
+  "runtime": "UNRUN_ROOT_OWNS"
+}

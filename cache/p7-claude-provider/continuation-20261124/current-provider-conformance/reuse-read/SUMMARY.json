@@ -1,0 +1,389 @@
+{
+  "format": "p7.provider-historical-green-reuse-summary.v1",
+  "current_source": "4c2399027f0b965601146b8a547e6bbeddbb40fd",
+  "historical_qualified": [
+    {
+      "label": "PRE-P6-SIMPLIFY2-B",
+      "head": "98632d9da499b2ce39e69dac3a424396fcd31a38",
+      "leg": "B",
+      "result": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\PRE-P6-SIMPLIFY2-B\\result.json",
+      "result_sha256": "daab456f5542e4b2786318f732959fd091cb23a9375640fcaf90cd33968f8c30",
+      "receipt_sha256": "8d5d8e8e2768ef83f85c735d4a56fc8cb4262fd878422121b7fb66b917bd7d15",
+      "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\PRE-P6-SIMPLIFY2-B.zip",
+      "archive_sha256": "a266ac7fa77b4018d4f1906335ff286205c593261f5e228597c7386f0dd7779b",
+      "status": "GREEN",
+      "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+      "worktree_removed": true,
+      "pytest_passed_line_fields": [
+        [
+          "13100",
+          "",
+          "3445.58"
+        ]
+      ],
+      "receipt_matches_archived_actual_bytes": true,
+      "scope_matches_actual_archived_pregate": true,
+      "covered_requested_tests": [
+        "tests/unit/brain/test_fixture_conformance.py",
+        "tests/unit/brain/test_prep_claude.py",
+        "tests/unit/brain/test_runner.py",
+        "tests/integration/brain/test_core_runner_loopback.py"
+      ]
+    },
+    {
+      "label": "PRE-P6-SIMPLIFY2-A",
+      "head": "98632d9da499b2ce39e69dac3a424396fcd31a38",
+      "leg": "A",
+      "result": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\PRE-P6-SIMPLIFY2-A\\result.json",
+      "result_sha256": "c945700f36e8fe5eda2b2491ba432f2ffe6de7b8870648bca92ff95e88e00295",
+      "receipt_sha256": "cc911af8e9df9c1ddb9598985e3d9fee15d8d433969dbbb381d3d540c9b8a063",
+      "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\PRE-P6-SIMPLIFY2-A.zip",
+      "archive_sha256": "82790c24bd91974e43afe110cf49b8e5b6e1484a94052d725d8fd5497edd81b6",
+      "status": "GREEN",
+      "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+      "worktree_removed": true,
+      "pytest_passed_line_fields": [
+        [
+          "3428",
+          "",
+          "1392.83"
+        ]
+      ],
+      "receipt_matches_archived_actual_bytes": true,
+      "scope_matches_actual_archived_pregate": true,
+      "covered_requested_tests": []
+    },
+    {
+      "label": "PRE-P6V-E45-B",
+      "head": "e45dc55ee42bbe0cc7f895c64247dcbb7f705ce3",
+      "leg": "B",
+      "result": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\PRE-P6V-E45-B\\result.json",
+      "result_sha256": "33ca859d7add01db75cda9bbbe330c31ca5367407426035f0e6cf2b0a9f94b8f",
+      "receipt_sha256": "5c8bb94332b9a09c4f03d4e76bd6def4717107e75eaf7b7dde94711324d995d5",
+      "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\PRE-P6V-E45-B.zip",
+      "archive_sha256": "b29a3d28e8ac08165da85fa9d1649f4b1b0cd840a827e313031065fac84cc7fd",
+      "status": "GREEN",
+      "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+      "worktree_removed": true,
+      "pytest_passed_line_fields": [
+        [
+          "9821",
+          "",
+          "1255.78"
+        ]
+      ],
+      "receipt_matches_archived_actual_bytes": true,
+      "scope_matches_actual_archived_pregate": true,
+      "covered_requested_tests": [
+        "tests/unit/brain/test_fixture_conformance.py",
+        "tests/unit/brain/test_prep_claude.py",
+        "tests/unit/brain/test_runner.py",
+        "tests/integration/brain/test_core_runner_loopback.py"
+      ]
+    }
+  ],
+  "unchanged_direct_inputs": {
+    "source": [
+      {
+        "path": "tests/unit/brain/test_fixture_conformance.py",
+        "sha256": "37d14990a3a6032b15f78d74c0dc6bbe4e7b0ce331bb9d18c2477bc086fa4120",
+        "held_from_98632_through_e45_and_4c239": true
+      },
+      {
+        "path": "tests/unit/brain/test_prep_claude.py",
+        "sha256": "88694c3cf62548f37835bbad7e4e232a4634df270db3641c90e00e55b9399261",
+        "held_from_98632_through_e45_and_4c239": true
+      },
+      {
+        "path": "tests/unit/brain/test_runner.py",
+        "sha256": "bea0248140538019208226572dad3c37ef567ed8725f53acae8c07a71188d24d",
+        "held_from_98632_through_e45_and_4c239": true
+      },
+      {
+        "path": "tests/unit/brain/cli_fixtures.py",
+        "sha256": "8df9594015982bb437f4413c519127ba235f53929a8b792ee353685996ab53a1",
+        "held_from_98632_through_e45_and_4c239": true
+      },
+      {
+        "path": "tests/unit/brain/owned_fault_fixture.py",
+        "sha256": "f8d6f02efc15a39718f013980d1022d9837aa7e01718e5cf8006688558a6c330",
+        "held_from_98632_through_e45_and_4c239": true
+      },
+      {
+        "path": "src/trader_domain/brain_cli.py",
+        "sha256": "614ac7c03485338925cccbc8f44586bb64dc87630f131b69ee4ac315238c77b3",
+        "held_from_98632_through_e45_and_4c239": true
+      },
+      {
+        "path": "src/trader_domain/brain_specs.py",
+        "sha256": "49d63c91ef349d281b2d1457435e59b7347c5bd8d41768a6bda9342a09794c0a",
+        "held_from_98632_through_e45_and_4c239": true
+      },
+      {
+        "path": "src/trader_harness/providers/claude/prep.py",
+        "sha256": "759ba4d669aef57d4b4c3bd9eda8792b3cfed7a5af5077ffda575da01b0cafc6",
+        "held_from_98632_through_e45_and_4c239": true
+      },
+      {
+        "path": "src/trader_harness/supervisor/env.py",
+        "sha256": "a63af78115ebfa17e335b62be75a2b1826e35253408740826e07f9223c22c316",
+        "held_from_98632_through_e45_and_4c239": true
+      },
+      {
+        "path": "src/trader_harness/supervisor/runner.py",
+        "sha256": "08139c6fcbbeb505e4f7902fc2c37f42bb52b1f6a389df5a12085e0519515016",
+        "held_from_98632_through_e45_and_4c239": true
+      },
+      {
+        "path": "tests/conftest.py",
+        "sha256": "a7b7a5db4160da44cd671c712ba77508f0726dfc67760fc85f4c3f437a8ac55f",
+        "held_from_98632_through_e45_and_4c239": true
+      }
+    ],
+    "inventories": {
+      "tests/fixtures/brain": {
+        "file_count": 165,
+        "git_inventory_sha256": "60b78b0366357043930dde87daa7777cc485b0375a91caa53da978b24dcccaa8",
+        "held_from_e45_to_4c239": true,
+        "also_held_from_98632": true,
+        "changed_between_98632_and_later_GREEN_e45": [],
+        "fixture_or_lock_contents_read": false
+      },
+      "deps/locks": {
+        "file_count": 7,
+        "git_inventory_sha256": "4b79c6b75fcaea21a59fa6ca4b255604df3cbbac050d06547469eed57ecb6edd",
+        "held_from_e45_to_4c239": true,
+        "also_held_from_98632": false,
+        "changed_between_98632_and_later_GREEN_e45": [
+          "deps/locks/core.lock",
+          "deps/locks/dash.lock",
+          "deps/locks/harness.lock",
+          "deps/locks/shim.lock"
+        ],
+        "fixture_or_lock_contents_read": false
+      }
+    }
+  },
+  "current_closure_disposition": {
+    "tests/unit/brain/test_fixture_conformance.py": {
+      "static_import_modules": 83,
+      "changed_since_later_e45": [
+        "src/trader_domain/market_models.py",
+        "src/trader_domain/venues.py",
+        "src/trader_safebox/gate/peers.py"
+      ],
+      "qualified_current_runtime_reuse": false,
+      "limit": "Conservative all-import closure, including TYPE_CHECKING/lazy imports: shows nonidentical inputs, not that each difference executes or causes failure"
+    },
+    "tests/unit/brain/test_prep_claude.py": {
+      "static_import_modules": 25,
+      "changed_since_later_e45": [
+        "src/trader_domain/market_models.py",
+        "src/trader_domain/venues.py"
+      ],
+      "qualified_current_runtime_reuse": false,
+      "limit": "Conservative all-import closure, including TYPE_CHECKING/lazy imports: shows nonidentical inputs, not that each difference executes or causes failure"
+    },
+    "tests/unit/brain/test_runner.py": {
+      "static_import_modules": 31,
+      "changed_since_later_e45": [
+        "src/trader_domain/market_models.py",
+        "src/trader_domain/venues.py"
+      ],
+      "qualified_current_runtime_reuse": false,
+      "limit": "Conservative all-import closure, including TYPE_CHECKING/lazy imports: shows nonidentical inputs, not that each difference executes or causes failure"
+    },
+    "tests/integration/brain/test_core_runner_loopback.py": {
+      "static_import_modules": 604,
+      "changed_since_later_e45": [
+        "deploy/router/brain_release.py",
+        "src/trader/adapters/base/gate_face.py",
+        "src/trader/adapters/base/transport/httpx2_transport.py",
+        "src/trader/adapters/binance/funding_budget.py",
+        "src/trader/adapters/binance/market_client.py",
+        "src/trader/adapters/binance/market_endpoints.py",
+        "src/trader/adapters/binance/parse_market_rest.py",
+        "src/trader/adapters/binance/parse_stream.py",
+        "src/trader/adapters/binance/recon_reads.py",
+        "src/trader/adapters/binance/stream_names.py",
+        "src/trader/adapters/binance/trade_face.py",
+        "src/trader/adapters/paper/settings.py",
+        "src/trader/adapters/paper/state.py",
+        "src/trader/adapters/paper/venue.py",
+        "src/trader/admin/ctl/clock_service.py",
+        "src/trader/admin/ctl/market_real_wiring.py",
+        "src/trader/admin/ctl/market_source.py",
+        "src/trader/admin/ctl/market_wiring.py",
+        "src/trader/admin/ctl/paper_clock_binding.py",
+        "src/trader/admin/ctl/virtual_account.py",
+        "src/trader/agent/brain/accounts.py",
+        "src/trader/agent/brain/budget.py",
+        "src/trader/agent/brain/canary_history.py",
+        "src/trader/agent/brain/canary_schedule_history.py",
+        "src/trader/agent/brain/cycle.py",
+        "src/trader/agent/brain/health.py",
+        "src/trader/agent/brain/pool.py",
+        "src/trader/agent/brain/runtime.py",
+        "src/trader/config/consistency.py",
+        "src/trader/config/keys.py",
+        "src/trader/config/native_runtime.py",
+        "src/trader/execution/dispatch.py",
+        "src/trader/execution/engine.py",
+        "src/trader/execution/guard.py",
+        "src/trader/execution/intake.py",
+        "src/trader/execution/oms.py",
+        "src/trader/execution/protection.py",
+        "src/trader/execution/settings_writes.py",
+        "src/trader/execution/system.py",
+        "src/trader/execution/tools.py",
+        "src/trader/marketdata/candle_series.py",
+        "src/trader/marketdata/candle_store.py",
+        "src/trader/marketdata/events.py",
+        "src/trader/marketdata/ingest.py",
+        "src/trader/marketdata/publisher.py",
+        "src/trader/marketdata/session.py",
+        "src/trader/marketdata/subscriptions.py",
+        "src/trader/marketdata/supervisor.py",
+        "src/trader/marketdata/trade_display.py",
+        "src/trader/marketdata/trade_display_owner.py",
+        "src/trader/recon/recon.py",
+        "src/trader/recon/recovery.py",
+        "src/trader/recon/repairs.py",
+        "src/trader/risk/cash.py",
+        "src/trader/risk/commit_admission.py",
+        "src/trader/risk/durable_repository.py",
+        "src/trader/risk/durable_state.py",
+        "src/trader/risk/engine.py",
+        "src/trader/risk/inputs.py",
+        "src/trader/risk/market_source.py",
+        "src/trader/risk/memory_store.py",
+        "src/trader/risk/native_paper.py",
+        "src/trader/risk/paper_config.py",
+        "src/trader/risk/paper_guard.py",
+        "src/trader/risk/paper_prepared.py",
+        "src/trader/risk/paper_protection.py",
+        "src/trader/risk/prepared.py",
+        "src/trader/risk/replay_scope.py",
+        "src/trader/risk/stage_a.py",
+        "src/trader/store/audit_db.py",
+        "src/trader/store/connection.py",
+        "src/trader/store/journal_db.py",
+        "src/trader/store/market_schema.py",
+        "src/trader/store/migrate.py",
+        "src/trader/store/repos/configuration.py",
+        "src/trader/store/repos/models.py",
+        "src/trader/store/repos/order_machine.py",
+        "src/trader/store/repos/paper.py",
+        "src/trader/store/repos/paper_financial.py",
+        "src/trader/store/repos/paper_protection.py",
+        "src/trader/store/repos/paper_risk.py",
+        "src/trader/store/repos/recon_runtime.py",
+        "src/trader/store/repos/risk_publication.py",
+        "src/trader/store/runtime.py",
+        "src/trader/store/writer_thread.py",
+        "src/trader/sys/service/admin_composition.py",
+        "src/trader/sys/service/admin_reads.py",
+        "src/trader/sys/service/app.py",
+        "src/trader/sys/service/binance_capabilities.py",
+        "src/trader/sys/service/brain_admin.py",
+        "src/trader/sys/service/brain_canary.py",
+        "src/trader/sys/service/brain_canary_schedule.py",
+        "src/trader/sys/service/brain_current_status.py",
+        "src/trader/sys/service/brain_portal_view.py",
+        "src/trader/sys/service/brain_status_current.py",
+        "src/trader/sys/service/brain_status_query.py",
+        "src/trader/sys/service/entry_admission.py",
+        "src/trader/sys/service/entry_publication.py",
+        "src/trader/sys/service/execution_bootstrap.py",
+        "src/trader/sys/service/financial_owner.py",
+        "src/trader/sys/service/oms_publication.py",
+        "src/trader/sys/service/oms_runtime.py",
+        "src/trader/sys/service/operating_reader.py",
+        "src/trader/sys/service/order_records.py",
+        "src/trader/sys/service/paper_clock.py",
+        "src/trader/sys/service/paper_configuration.py",
+        "src/trader/sys/service/paper_contract_prices.py",
+        "src/trader/sys/service/paper_entry.py",
+        "src/trader/sys/service/paper_entry_publication.py",
+        "src/trader/sys/service/paper_execution.py",
+        "src/trader/sys/service/paper_financial_source.py",
+        "src/trader/sys/service/paper_funding.py",
+        "src/trader/sys/service/paper_inputs.py",
+        "src/trader/sys/service/paper_order_records.py",
+        "src/trader/sys/service/paper_plans.py",
+        "src/trader/sys/service/paper_profiles.py",
+        "src/trader/sys/service/paper_protection.py",
+        "src/trader/sys/service/paper_protection_records.py",
+        "src/trader/sys/service/paper_protection_source.py",
+        "src/trader/sys/service/paper_recovery.py",
+        "src/trader/sys/service/paper_runtime.py",
+        "src/trader/sys/service/paper_service.py",
+        "src/trader/sys/service/paper_settings.py",
+        "src/trader/sys/service/recon_runtime.py",
+        "src/trader/sys/service/runtime_config.py",
+        "src/trader/sys/service/runtime_inputs.py",
+        "src/trader/sys/service/sbox_channel.py",
+        "src/trader/sys/service/server.py",
+        "src/trader/sys/service/trade_wiring.py",
+        "src/trader_domain/admin_wire.py",
+        "src/trader_domain/ai_health.py",
+        "src/trader_domain/exec_plan.py",
+        "src/trader_domain/exec_publication.py",
+        "src/trader_domain/financial_job_scope.py",
+        "src/trader_domain/health_wire.py",
+        "src/trader_domain/market_models.py",
+        "src/trader_domain/market_ports.py",
+        "src/trader_domain/market_source.py",
+        "src/trader_domain/paper_config.py",
+        "src/trader_domain/paper_financial.py",
+        "src/trader_domain/paper_native_flat.py",
+        "src/trader_domain/paper_ports.py",
+        "src/trader_domain/paper_protection.py",
+        "src/trader_domain/quality_publication.py",
+        "src/trader_domain/recon_model.py",
+        "src/trader_domain/risk_ceilings.py",
+        "src/trader_domain/risk_evaluate.py",
+        "src/trader_domain/risk_inputs.py",
+        "src/trader_domain/risk_ports.py",
+        "src/trader_domain/risk_replay.py",
+        "src/trader_domain/risk_verify.py",
+        "src/trader_domain/trade_display.py",
+        "src/trader_domain/trade_page_budget.py",
+        "src/trader_domain/usdm_funding_history.py",
+        "src/trader_domain/venue_core.py",
+        "src/trader_domain/venue_profile.py",
+        "src/trader_domain/venues.py",
+        "src/trader_safebox/gate/peers.py",
+        "tests/integration/brain/test_core_runner_loopback.py",
+        "tests/unit/brain/test_admin.py",
+        "tests/unit/ctl/test_paper_config_wiring.py",
+        "tests/unit/ctl/test_risk_instrument_source.py",
+        "tests/unit/execution/test_engine.py",
+        "tests/unit/execution/test_plan.py",
+        "tests/unit/execution/test_reservations_handoff.py",
+        "tests/unit/marketdata/hubrig.py",
+        "tests/unit/marketdata/owned_clock_support.py",
+        "tests/unit/risk/test_memory_store.py",
+        "tests/unit/risk/test_owned_clock_source.py",
+        "tests/unit/risk/test_paper_config_source.py",
+        "tests/unit/risk/test_stage_a.py",
+        "tests/unit/service/test_app.py",
+        "tests/unit/service/test_binance_capabilities.py",
+        "tests/unit/service/test_order_records.py",
+        "tests/unit/service/test_sbox_channel.py",
+        "tests/unit/service/test_server.py",
+        "tests/unit/store/test_order_machine.py"
+      ],
+      "qualified_current_runtime_reuse": false,
+      "limit": "Conservative all-import closure, including TYPE_CHECKING/lazy imports: shows nonidentical inputs, not that each difference executes or causes failure"
+    }
+  },
+  "conclusion": "Historical B13100/A3428 and later B9821 remain GREEN only at original scope. The corpus inventory and selected parser/prep/runner/test bytes are unchanged, preserving the existing CAPTURED input contract without reading raw captures or credentials. Actual import/config closure differs, so unchanged test bodies alone cannot mark all current corpus/runner acceptance GREEN. Parent owns its one current loopback DIAG and combines that separately; no second job is requested or dispatched here.",
+  "supporting_record": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\current-provider-conformance\\reuse-read\\REUSE_DISPOSITION.json",
+    "sha256": "ef8eb9ed0ac0217e9af5dc42ca46989d350c3e515ab6db8539565c0a9e1084a6"
+  },
+  "raw_capture_or_credential_reads": false,
+  "runtime_tests_Docker_SSH_or_source_changes": false,
+  "full_phase_or_OS_Root_acceptance": false
+}

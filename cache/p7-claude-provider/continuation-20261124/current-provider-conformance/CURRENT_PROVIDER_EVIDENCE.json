@@ -1,0 +1,197 @@
+{
+  "format": "p7.current-provider-conformance-evidence.v1",
+  "source_head": "4c2399027f0b965601146b8a547e6bbeddbb40fd",
+  "status": "CURRENT_BOUNDED_ORIGINAL_DIAGNOSTICS_COMPLETE",
+  "current_diagnostics": [
+    {
+      "label": "DIAG-P7-CORE-RUNNER-4C23-20261124",
+      "head": "4c2399027f0b965601146b8a547e6bbeddbb40fd",
+      "status": "DIAG_GREEN",
+      "exit": 0,
+      "selection": [
+        "tests/integration/brain/test_core_runner_loopback.py::test_kernel_runner_result_is_consumed_once_and_an_unsolicited_one_is_dropped"
+      ],
+      "outcomes": {
+        "passed": 1
+      },
+      "deselected": 0,
+      "failures": [],
+      "skips": {},
+      "pytest_step_seconds": 9.9,
+      "machine": "x86_64",
+      "python": "3.14.8",
+      "result": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\current-provider-conformance\\DIAG-P7-CORE-RUNNER-4C23-20261124\\result.json",
+      "result_sha256": "b8b045b16de5850736d09568bac6d232744bbfacdb392f6e746b4001bc8cea68",
+      "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\DIAG-P7-CORE-RUNNER-4C23-20261124.json",
+      "receipt_sha256": "2a75591a8dfe4599d6babe8984cd2597372fd7816c6f310aa28095b68593750c",
+      "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P7-CORE-RUNNER-4C23-20261124.zip",
+      "archive_sha256": "b43cc2ba14b0632dad827216572cf7d3b73cbfc14216e9d3536085c41593d464",
+      "archive_verification": "Original q.archive_logs CRC/readback/source recheck completed; reused without another CRC pass",
+      "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+      "owned_frozen_removed": true,
+      "Root_B17_nonoverlap": {
+        "label": "P6-DEFAULT-H3-4C23-B-20261124",
+        "pregate": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\P6-DEFAULT-H3-4C23-B-20261124\\pregate.stdout.txt",
+        "pregate_sha256": "8b264587a4d702a8ad583fe9930f1d12c588bfd4ce4205c502a48a4bc1b11459",
+        "scope": [
+          "tests/architecture",
+          "tests/hardening/h3/test_gate_adversary.py",
+          "tests/hardening/h3/test_secret_canary.py",
+          "tests/hardening/h3/test_write_paths.py",
+          "tests/safebox/gate/test_si5c_system.py",
+          "tests/unit/scaffold/test_linux_cli_incident_retire.py",
+          "tests/unit/scaffold/test_linux_cli_install_control.py",
+          "tests/unit/scaffold/test_linux_gate.py",
+          "tests/unit/scaffold/test_linux_gate_precondition.py",
+          "tests/unit/scaffold/test_linux_gate_retire.py",
+          "tests/unit/scaffold/test_linux_gate_retire_program.py",
+          "tests/unit/scaffold/test_linux_gate_router.py",
+          "tests/unit/scaffold/test_linux_gate_serial.py",
+          "tests/unit/scaffold/test_linux_si9_root_control.py",
+          "tests/unit/scaffold/test_linux_trade_portal_control.py",
+          "tests/unit/scaffold/test_root_namespace_view.py",
+          "tests/unit/service"
+        ],
+        "receipt_state_at_read": "RUNNING",
+        "node_overlap": false
+      },
+      "qualification": "DIAGNOSTIC_NOT_QUALIFYING"
+    },
+    {
+      "label": "DIAG-P7-CLAUDE-CONFORMANCE-4C23-20261124",
+      "head": "4c2399027f0b965601146b8a547e6bbeddbb40fd",
+      "status": "DIAG_GREEN",
+      "exit": 0,
+      "selection": [
+        "tests/unit/brain/test_fixture_conformance.py",
+        "tests/unit/brain/test_prep_claude.py"
+      ],
+      "outcomes": {
+        "passed": 493
+      },
+      "deselected": 0,
+      "failures": [],
+      "skips": {},
+      "pytest_step_seconds": 2.5,
+      "machine": "x86_64",
+      "python": "3.14.8",
+      "result": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\current-provider-conformance\\DIAG-P7-CLAUDE-CONFORMANCE-4C23-20261124\\result.json",
+      "result_sha256": "d3b482a35276ffce7e07ef8e7d7a306adee4836422bea5ba5e6150df04ee378d",
+      "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\DIAG-P7-CLAUDE-CONFORMANCE-4C23-20261124.json",
+      "receipt_sha256": "64f3e42122853224a50223b881e782479931ef926317ef36c435459492ba895d",
+      "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P7-CLAUDE-CONFORMANCE-4C23-20261124.zip",
+      "archive_sha256": "e12c3b377c0357d3c658c84c77740e407fb3391c2aa8238ffb81b1b27ce3894f",
+      "archive_verification": "Original q.archive_logs CRC/readback/source recheck completed; reused without another CRC pass",
+      "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+      "owned_frozen_removed": true,
+      "Root_B17_nonoverlap": {
+        "label": "P6-DEFAULT-H3-4C23-B-20261124",
+        "pregate": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\P6-DEFAULT-H3-4C23-B-20261124\\pregate.stdout.txt",
+        "pregate_sha256": "8b264587a4d702a8ad583fe9930f1d12c588bfd4ce4205c502a48a4bc1b11459",
+        "scope": [
+          "tests/architecture",
+          "tests/hardening/h3/test_gate_adversary.py",
+          "tests/hardening/h3/test_secret_canary.py",
+          "tests/hardening/h3/test_write_paths.py",
+          "tests/safebox/gate/test_si5c_system.py",
+          "tests/unit/scaffold/test_linux_cli_incident_retire.py",
+          "tests/unit/scaffold/test_linux_cli_install_control.py",
+          "tests/unit/scaffold/test_linux_gate.py",
+          "tests/unit/scaffold/test_linux_gate_precondition.py",
+          "tests/unit/scaffold/test_linux_gate_retire.py",
+          "tests/unit/scaffold/test_linux_gate_retire_program.py",
+          "tests/unit/scaffold/test_linux_gate_router.py",
+          "tests/unit/scaffold/test_linux_gate_serial.py",
+          "tests/unit/scaffold/test_linux_si9_root_control.py",
+          "tests/unit/scaffold/test_linux_trade_portal_control.py",
+          "tests/unit/scaffold/test_root_namespace_view.py",
+          "tests/unit/service"
+        ],
+        "receipt_state_at_read": "RUNNING",
+        "selected_file_overlap": false
+      },
+      "qualification": "DIAGNOSTIC_NOT_QUALIFYING"
+    }
+  ],
+  "historical_qualified_exact_scope": [
+    {
+      "label": "PRE-P6-SIMPLIFY2-B",
+      "head": "98632d9da499b2ce39e69dac3a424396fcd31a38",
+      "leg": "B",
+      "status": "GREEN",
+      "archive_sha256": "a266ac7fa77b4018d4f1906335ff286205c593261f5e228597c7386f0dd7779b",
+      "covered_requested_tests": [
+        "tests/unit/brain/test_fixture_conformance.py",
+        "tests/unit/brain/test_prep_claude.py",
+        "tests/unit/brain/test_runner.py",
+        "tests/integration/brain/test_core_runner_loopback.py"
+      ]
+    },
+    {
+      "label": "PRE-P6-SIMPLIFY2-A",
+      "head": "98632d9da499b2ce39e69dac3a424396fcd31a38",
+      "leg": "A",
+      "status": "GREEN",
+      "archive_sha256": "82790c24bd91974e43afe110cf49b8e5b6e1484a94052d725d8fd5497edd81b6",
+      "covered_requested_tests": []
+    },
+    {
+      "label": "PRE-P6V-E45-B",
+      "head": "e45dc55ee42bbe0cc7f895c64247dcbb7f705ce3",
+      "leg": "B",
+      "status": "GREEN",
+      "archive_sha256": "b29a3d28e8ac08165da85fa9d1649f4b1b0cd840a827e313031065fac84cc7fd",
+      "covered_requested_tests": [
+        "tests/unit/brain/test_fixture_conformance.py",
+        "tests/unit/brain/test_prep_claude.py",
+        "tests/unit/brain/test_runner.py",
+        "tests/integration/brain/test_core_runner_loopback.py"
+      ]
+    }
+  ],
+  "historical_reuse_record": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\current-provider-conformance\\reuse-read\\SUMMARY.json",
+    "sha256": "6f1f3132dc2acd3c0eebcc5120f05a005628ba1b85dd7fe5b00d913694acd5d5",
+    "direct_test_parser_prep_runner_blobs": "11 unchanged source/test inputs from98632 throughE45/current4c23",
+    "fixture_inventory": {
+      "file_count": 165,
+      "git_inventory_sha256": "60b78b0366357043930dde87daa7777cc485b0375a91caa53da978b24dcccaa8",
+      "held_from_e45_to_4c239": true,
+      "also_held_from_98632": true,
+      "changed_between_98632_and_later_GREEN_e45": [],
+      "fixture_or_lock_contents_read": false
+    },
+    "dependency_locks": {
+      "file_count": 7,
+      "git_inventory_sha256": "4b79c6b75fcaea21a59fa6ca4b255604df3cbbac050d06547469eed57ecb6edd",
+      "held_from_e45_to_4c239": true,
+      "also_held_from_98632": false,
+      "changed_between_98632_and_later_GREEN_e45": [
+        "deps/locks/core.lock",
+        "deps/locks/dash.lock",
+        "deps/locks/harness.lock",
+        "deps/locks/shim.lock"
+      ],
+      "fixture_or_lock_contents_read": false
+    }
+  },
+  "why_current_checks_were_needed": "Actual changed imported Core/models/admin/service and market_models/venues/peers inputs; unchanged tests alone did not establish current runtime reuse",
+  "captured_contract": {
+    "owner": "Brain PLAN B5 and original test_fixture_conformance.py",
+    "original_test": "test_every_provider_has_captured_s01_s02_and_s10_or_s11",
+    "required": "CAPTURED S01/S02 and S10 or S11; original S12 synthetic-with-reason rule unchanged",
+    "raw_capture_or_credential_files_read": false,
+    "fixture_edits_or_provenance_replacement": false
+  },
+  "bounded_outcome": "Current4c23 original B5 corpus/provenance/parsing/conformance and fabricated Claude prep plus one Core/fake-runner kernel-UID loopback control; exact original report counts only",
+  "not_established": [
+    "full S01-S26 composed runner/attestd/IMAGE native path",
+    "real official vendor/account/sign-in/canary",
+    "Root OS/cross-container native acceptance",
+    "current whole test_runner.py qualification solely from historical raw-input reuse",
+    "qualifying B/requiredA or formal Phase7 gate",
+    "release/deploy/phase acceptance"
+  ],
+  "source_fixes_PR204_active_docs_HFmain_SSH_native_providerexec_paid_calls": false,
+  "phase_accepted": false
+}

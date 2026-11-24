@@ -1,0 +1,192 @@
+{
+  "actual_import_linter": {
+    "broken": 2,
+    "dependencies": 9110,
+    "files": 856,
+    "kept": 30
+  },
+  "context_only_no_wholecopy_or_runtime_claim": true,
+  "current_seven_import_statements": [
+    {
+      "blob": "2358917815a28f0c01a904aedae1425b762b7f6f",
+      "end_line": 17,
+      "line": 17,
+      "module": "trader.risk.durable_repository",
+      "names": [
+        "DurableRiskRepository"
+      ],
+      "path": "src/trader/config/native_runtime.py",
+      "source_sha256": "a2f4f59cbe689b71bbfc604b26bd7213581b4f8584927540ccd5b03c17bca276",
+      "statement": "from trader.risk.durable_repository import DurableRiskRepository"
+    },
+    {
+      "blob": "2358917815a28f0c01a904aedae1425b762b7f6f",
+      "end_line": 21,
+      "line": 18,
+      "module": "trader.store.repos.configuration",
+      "names": [
+        "ConfigurationUnavailableError",
+        "NativeConfigurationRepository"
+      ],
+      "path": "src/trader/config/native_runtime.py",
+      "source_sha256": "a2f4f59cbe689b71bbfc604b26bd7213581b4f8584927540ccd5b03c17bca276",
+      "statement": "from trader.store.repos.configuration import (\n    ConfigurationUnavailableError,\n    NativeConfigurationRepository,\n)"
+    },
+    {
+      "blob": "2358917815a28f0c01a904aedae1425b762b7f6f",
+      "end_line": 22,
+      "line": 22,
+      "module": "trader.store.runtime",
+      "names": [
+        "ExecutionStoreRuntime"
+      ],
+      "path": "src/trader/config/native_runtime.py",
+      "source_sha256": "a2f4f59cbe689b71bbfc604b26bd7213581b4f8584927540ccd5b03c17bca276",
+      "statement": "from trader.store.runtime import ExecutionStoreRuntime"
+    },
+    {
+      "blob": "2358917815a28f0c01a904aedae1425b762b7f6f",
+      "end_line": 27,
+      "line": 27,
+      "module": "trader.risk.memory_store",
+      "names": [
+        "_Root"
+      ],
+      "path": "src/trader/config/native_runtime.py",
+      "source_sha256": "a2f4f59cbe689b71bbfc604b26bd7213581b4f8584927540ccd5b03c17bca276",
+      "statement": "from trader.risk.memory_store import _Root"
+    },
+    {
+      "blob": "001ade88982169b5442a8c5c2e7025e0b654e637",
+      "end_line": 101,
+      "line": 101,
+      "module": "trader.config.settings",
+      "names": [
+        "Settings"
+      ],
+      "path": "src/trader/risk/paper_config.py",
+      "source_sha256": "8bc957476e137cb207feab679bda707fc133a54dba31c6eac3e50645baaec5b0",
+      "statement": "from trader.config.settings import Settings"
+    },
+    {
+      "blob": "76d81be3f4038b459a330f0926acb715c5e76cec",
+      "end_line": 23,
+      "line": 23,
+      "module": "trader.config.keys",
+      "names": [
+        "PHASE_5_JOURNAL_KEYS"
+      ],
+      "path": "src/trader/risk/paper_prepared.py",
+      "source_sha256": "831d98f74ea7c5ab7db8474d29126515edcb3c9d2488a225ccc921b18418dacc",
+      "statement": "from trader.config.keys import PHASE_5_JOURNAL_KEYS"
+    },
+    {
+      "blob": "76d81be3f4038b459a330f0926acb715c5e76cec",
+      "end_line": 50,
+      "line": 50,
+      "module": "trader.config.registry",
+      "names": [
+        "Key"
+      ],
+      "path": "src/trader/risk/paper_prepared.py",
+      "source_sha256": "831d98f74ea7c5ab7db8474d29126515edcb3c9d2488a225ccc921b18418dacc",
+      "statement": "from trader.config.registry import Key"
+    }
+  ],
+  "known_d72_seven_import_statements": [
+    {
+      "blob": "2358917815a28f0c01a904aedae1425b762b7f6f",
+      "end_line": 17,
+      "line": 17,
+      "module": "trader.risk.durable_repository",
+      "names": [
+        "DurableRiskRepository"
+      ],
+      "path": "src/trader/config/native_runtime.py",
+      "source_sha256": "a2f4f59cbe689b71bbfc604b26bd7213581b4f8584927540ccd5b03c17bca276",
+      "statement": "from trader.risk.durable_repository import DurableRiskRepository"
+    },
+    {
+      "blob": "2358917815a28f0c01a904aedae1425b762b7f6f",
+      "end_line": 21,
+      "line": 18,
+      "module": "trader.store.repos.configuration",
+      "names": [
+        "ConfigurationUnavailableError",
+        "NativeConfigurationRepository"
+      ],
+      "path": "src/trader/config/native_runtime.py",
+      "source_sha256": "a2f4f59cbe689b71bbfc604b26bd7213581b4f8584927540ccd5b03c17bca276",
+      "statement": "from trader.store.repos.configuration import (\n    ConfigurationUnavailableError,\n    NativeConfigurationRepository,\n)"
+    },
+    {
+      "blob": "2358917815a28f0c01a904aedae1425b762b7f6f",
+      "end_line": 22,
+      "line": 22,
+      "module": "trader.store.runtime",
+      "names": [
+        "ExecutionStoreRuntime"
+      ],
+      "path": "src/trader/config/native_runtime.py",
+      "source_sha256": "a2f4f59cbe689b71bbfc604b26bd7213581b4f8584927540ccd5b03c17bca276",
+      "statement": "from trader.store.runtime import ExecutionStoreRuntime"
+    },
+    {
+      "blob": "2358917815a28f0c01a904aedae1425b762b7f6f",
+      "end_line": 27,
+      "line": 27,
+      "module": "trader.risk.memory_store",
+      "names": [
+        "_Root"
+      ],
+      "path": "src/trader/config/native_runtime.py",
+      "source_sha256": "a2f4f59cbe689b71bbfc604b26bd7213581b4f8584927540ccd5b03c17bca276",
+      "statement": "from trader.risk.memory_store import _Root"
+    },
+    {
+      "blob": "cd13f5fb478a688d7407d3d00eba1d9ed0871cbe",
+      "end_line": 100,
+      "line": 100,
+      "module": "trader.config.settings",
+      "names": [
+        "Settings"
+      ],
+      "path": "src/trader/risk/paper_config.py",
+      "source_sha256": "00211968ae10cf23b9b238164f4cd0a35c05ee6f663947a7b42f972be85a181b",
+      "statement": "from trader.config.settings import Settings"
+    },
+    {
+      "blob": "76d81be3f4038b459a330f0926acb715c5e76cec",
+      "end_line": 23,
+      "line": 23,
+      "module": "trader.config.keys",
+      "names": [
+        "PHASE_5_JOURNAL_KEYS"
+      ],
+      "path": "src/trader/risk/paper_prepared.py",
+      "source_sha256": "831d98f74ea7c5ab7db8474d29126515edcb3c9d2488a225ccc921b18418dacc",
+      "statement": "from trader.config.keys import PHASE_5_JOURNAL_KEYS"
+    },
+    {
+      "blob": "76d81be3f4038b459a330f0926acb715c5e76cec",
+      "end_line": 50,
+      "line": 50,
+      "module": "trader.config.registry",
+      "names": [
+        "Key"
+      ],
+      "path": "src/trader/risk/paper_prepared.py",
+      "source_sha256": "831d98f74ea7c5ab7db8474d29126515edcb3c9d2488a225ccc921b18418dacc",
+      "statement": "from trader.config.registry import Key"
+    }
+  ],
+  "known_manifest_sha256": "2119303175ee32acd907a0ca52ebe847144e3beaa8e2c3d7257ad8b352f8121a",
+  "known_patch_sha256": "b0b8e059e7ac35d62d4d30c44364b327b570dfae884a428f6b4a1e1e693ce9db",
+  "known_proposal_manifest": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\risk-config-cycle-repair\\candidate-d72\\MANIFEST.json",
+  "owner_required": "P5 contextual composition adoption/review/actual Linux + PAPER acceptance",
+  "proposed_category": "move NativeConfigurationOwner byte-exact to admin composition; inject actual selected registry Key through read-only settings port; preserve Risk/Store/clock/task/deadlines; review Callable[...,object] typing limitation",
+  "reported_five_import_items": "two config->risk statements grouped, two config->store statements grouped, plus three reverse imports",
+  "same_exact_edge_names_as_known_proposal": true,
+  "source_head": "4c2399027f0b965601146b8a547e6bbeddbb40fd",
+  "status": "REAL_PROTECTED_P5_DEPENDENCY_NOT_WAIVED_NOT_ADOPTED"
+}

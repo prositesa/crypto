@@ -1,0 +1,347 @@
+{
+  "label": "DIAG-P5-COST-bf87ca-B",
+  "events": [
+    {
+      "actual_first_now_ns": 1465543290602,
+      "alarms": [],
+      "attempt": -1,
+      "budget_at_error": {
+        "flags_observed_at": "place_exception_after_runtime_revocation",
+        "native_done": null,
+        "native_present": false,
+        "native_running": null,
+        "pending": false,
+        "physical_receipt_present": null,
+        "scalar_frames": [],
+        "uncollected": false
+      },
+      "budget_job_overflow": 0,
+      "deadline_ns": 1468617235119,
+      "first_fill_ns": 1463617235119,
+      "incidents": [],
+      "kind": "place",
+      "observation_phase": "raised",
+      "original_exception_type": "InvalidCommit",
+      "retained_budget_jobs": [
+        {
+          "caller_start_to_collect_ms": 0.08786299999963276,
+          "calls": {
+            "collect": {
+              "deadline_ns": 1468617235119,
+              "remaining_s": 2.310841878
+            },
+            "start": {
+              "deadline_ns": 1468617235119,
+              "remaining_s": 2.310929741
+            },
+            "worker": {
+              "deadline_ns": 1468617235119,
+              "remaining_s": 2.310557748
+            }
+          },
+          "captured_deadline_ns": 1468617235119,
+          "dispatch_key": "DispatchKey(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', purpose=<DispatchPurpose.PROTECT_STOP: 'PROTECT_STOP'>, attempt=0, slice=0)",
+          "last_phase": "worker",
+          "origin_json_characters": 18820,
+          "original_seconds_errors": {},
+          "performance": {
+            "clock_role": "DIAGNOSTIC_ONLY_NOT_CONTROL",
+            "diagnostic_overhead": "NOT_ISOLATED",
+            "inline_writer_calls_unmeasured": 3,
+            "json_cpu_ns": "UNMEASURED",
+            "late_physical_body_may_outlive_call": true,
+            "pure_executor_queue_ns": "UNKNOWN",
+            "semantics": "HIERARCHICAL_INCLUSIVE_NONADDITIVE",
+            "spans": {
+              "repository_sync": {
+                "completed": 2,
+                "exceptions": 0,
+                "max_wall_ns_inclusive": 403818886,
+                "started": 2,
+                "thread_cpu_ns_inclusive": 390819744,
+                "wall_ns_inclusive": 418519722
+              },
+              "repository_sync.read_events": {
+                "completed": 3,
+                "exceptions": 0,
+                "max_wall_ns_inclusive": 477907,
+                "started": 3,
+                "thread_cpu_ns_inclusive": 609550,
+                "wall_ns_inclusive": 611555
+              },
+              "retained_worker": {
+                "completed": 1,
+                "exceptions": 0,
+                "max_wall_ns_inclusive": 938001427,
+                "started": 1,
+                "thread_cpu_ns_inclusive": 524422,
+                "wall_ns_inclusive": 938001427
+              },
+              "writer_admission_queue_prelude": {
+                "completed": 5,
+                "exceptions": 0,
+                "max_wall_ns_inclusive": 1050146,
+                "started": 5,
+                "thread_cpu_ns_inclusive": null,
+                "wall_ns_inclusive": 1929087
+              },
+              "writer_call": {
+                "completed": 5,
+                "exceptions": 0,
+                "max_wall_ns_inclusive": 935469303,
+                "started": 5,
+                "thread_cpu_ns_inclusive": 269311,
+                "wall_ns_inclusive": 937740394
+              },
+              "writer_operation": {
+                "completed": 5,
+                "exceptions": 0,
+                "max_wall_ns_inclusive": 934959637,
+                "started": 5,
+                "thread_cpu_ns_inclusive": 883473047,
+                "wall_ns_inclusive": 935278968
+              }
+            }
+          },
+          "pure_json_cpu_time": "UNMEASURED",
+          "repeated_calls": {},
+          "retained_queue_ms": 0.3719929999999039,
+          "system_phase": "TX1",
+          "wait_ms": 30000,
+          "work_argument_present": true,
+          "work_kind": "SYSTEM"
+        },
+        {
+          "caller_start_to_collect_ms": 0.09240999999993171,
+          "calls": {
+            "collect": {
+              "deadline_ns": 1468617235119,
+              "remaining_s": 1.365446147
+            },
+            "start": {
+              "deadline_ns": 1468617235119,
+              "remaining_s": 1.365538557
+            },
+            "worker": {
+              "deadline_ns": 1468617235119,
+              "remaining_s": 1.365319826
+            }
+          },
+          "captured_deadline_ns": 1468617235119,
+          "dispatch_key": "DispatchKey(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', purpose=<DispatchPurpose.PROTECT_STOP: 'PROTECT_STOP'>, attempt=0, slice=0)",
+          "last_phase": "worker",
+          "origin_json_characters": 18820,
+          "original_seconds_errors": {},
+          "performance": {
+            "clock_role": "DIAGNOSTIC_ONLY_NOT_CONTROL",
+            "diagnostic_overhead": "NOT_ISOLATED",
+            "inline_writer_calls_unmeasured": 3,
+            "json_cpu_ns": "UNMEASURED",
+            "late_physical_body_may_outlive_call": true,
+            "pure_executor_queue_ns": "UNKNOWN",
+            "semantics": "HIERARCHICAL_INCLUSIVE_NONADDITIVE",
+            "spans": {
+              "repository_sync": {
+                "completed": 2,
+                "exceptions": 0,
+                "max_wall_ns_inclusive": 402967468,
+                "started": 2,
+                "thread_cpu_ns_inclusive": 391873834,
+                "wall_ns_inclusive": 417600782
+              },
+              "repository_sync.read_events": {
+                "completed": 3,
+                "exceptions": 0,
+                "max_wall_ns_inclusive": 567548,
+                "started": 3,
+                "thread_cpu_ns_inclusive": 653261,
+                "wall_ns_inclusive": 654789
+              },
+              "retained_worker": {
+                "completed": 1,
+                "exceptions": 0,
+                "max_wall_ns_inclusive": 959690021,
+                "started": 1,
+                "thread_cpu_ns_inclusive": 704389,
+                "wall_ns_inclusive": 959690021
+              },
+              "writer_admission_queue_prelude": {
+                "completed": 5,
+                "exceptions": 0,
+                "max_wall_ns_inclusive": 277121,
+                "started": 5,
+                "thread_cpu_ns_inclusive": null,
+                "wall_ns_inclusive": 1028998
+              },
+              "writer_call": {
+                "completed": 5,
+                "exceptions": 0,
+                "max_wall_ns_inclusive": 957354456,
+                "started": 5,
+                "thread_cpu_ns_inclusive": 296364,
+                "wall_ns_inclusive": 958881379
+              },
+              "writer_operation": {
+                "completed": 5,
+                "exceptions": 0,
+                "max_wall_ns_inclusive": 955651397,
+                "started": 5,
+                "thread_cpu_ns_inclusive": 899137671,
+                "wall_ns_inclusive": 955938286
+              }
+            }
+          },
+          "pure_json_cpu_time": "UNMEASURED",
+          "repeated_calls": {},
+          "retained_queue_ms": 0.21873100000013856,
+          "system_phase": "TX2",
+          "wait_ms": 30000,
+          "work_argument_present": true,
+          "work_kind": "SYSTEM"
+        },
+        {
+          "caller_start_to_collect_ms": 0.04542299999998889,
+          "calls": {
+            "collect": {
+              "deadline_ns": 1468617235119,
+              "remaining_s": 0.401308168
+            },
+            "start": {
+              "deadline_ns": 1468617235119,
+              "remaining_s": 0.401353591
+            },
+            "worker": {
+              "deadline_ns": 1468617235119,
+              "remaining_s": 0.401167257
+            }
+          },
+          "last_phase": "worker",
+          "original_seconds_errors": {},
+          "performance": {
+            "clock_role": "DIAGNOSTIC_ONLY_NOT_CONTROL",
+            "diagnostic_overhead": "NOT_ISOLATED",
+            "inline_writer_calls_unmeasured": 0,
+            "json_cpu_ns": "UNMEASURED",
+            "late_physical_body_may_outlive_call": true,
+            "pure_executor_queue_ns": "UNKNOWN",
+            "semantics": "HIERARCHICAL_INCLUSIVE_NONADDITIVE",
+            "spans": {
+              "repository_sync": {
+                "completed": 1,
+                "exceptions": 0,
+                "max_wall_ns_inclusive": 19294802,
+                "started": 1,
+                "thread_cpu_ns_inclusive": 13319354,
+                "wall_ns_inclusive": 19294802
+              },
+              "repository_sync.read_events": {
+                "completed": 1,
+                "exceptions": 0,
+                "max_wall_ns_inclusive": 31957,
+                "started": 1,
+                "thread_cpu_ns_inclusive": 31907,
+                "wall_ns_inclusive": 31957
+              },
+              "retained_worker": {
+                "completed": 1,
+                "exceptions": 0,
+                "max_wall_ns_inclusive": 48582661,
+                "started": 1,
+                "thread_cpu_ns_inclusive": 312025,
+                "wall_ns_inclusive": 48582661
+              },
+              "writer_admission_queue_prelude": {
+                "completed": 2,
+                "exceptions": 0,
+                "max_wall_ns_inclusive": 338576,
+                "started": 2,
+                "thread_cpu_ns_inclusive": null,
+                "wall_ns_inclusive": 472270
+              },
+              "writer_call": {
+                "completed": 2,
+                "exceptions": 0,
+                "max_wall_ns_inclusive": 47223929,
+                "started": 2,
+                "thread_cpu_ns_inclusive": 94916,
+                "wall_ns_inclusive": 47785735
+              },
+              "writer_operation": {
+                "completed": 2,
+                "exceptions": 0,
+                "max_wall_ns_inclusive": 46941599,
+                "started": 2,
+                "thread_cpu_ns_inclusive": 41074199,
+                "wall_ns_inclusive": 47076897
+              }
+            }
+          },
+          "pure_json_cpu_time": "UNMEASURED",
+          "repeated_calls": {},
+          "retained_queue_ms": 0.1863340000000102,
+          "wait_ms": 30000,
+          "work_argument_present": true,
+          "work_kind": "READ"
+        }
+      ],
+      "status": "PENDING",
+      "exception": {
+        "message": "PAPER_PROTECTION_STAGE_HORIZON_EXPIRED",
+        "type": "InvalidCommit"
+      }
+    },
+    {
+      "first_fill_ns": 1463617235119,
+      "kind": "plan",
+      "liquidation_price": "None",
+      "liquidation_status": "NONE",
+      "mark_price": "82786.24",
+      "max_position_age_ns": 6000000000,
+      "now_ns": 1465558526103,
+      "position_observed_ns": 1465558490268,
+      "protection_deadline_ns": 1468617235119,
+      "reference_price": "82786.24",
+      "refusal_code": null,
+      "result_kind": "ProtectionPlan",
+      "signed_quantity": "0.001",
+      "stop": "StopPlan(order_type='STOP_MARKET', trigger_price=Decimal('81518.6'), working_type=<WorkingType.MARK_PRICE: 'MARK_PRICE'>, close_position=True, quantity=None)"
+    },
+    {
+      "caller_matches": true,
+      "deadline_ns": 1478301895169,
+      "durable_row_state": "SENT",
+      "economic_failures": 0,
+      "economic_issued": 0,
+      "economic_operations": 0,
+      "kind": "submit",
+      "operating_cuts": 0,
+      "operating_pending": 0,
+      "purpose": "PROTECT_STOP",
+      "request_matches": false,
+      "returned_outcome": "INDETERMINATE",
+      "stage_deadline_ns": 1468617235119,
+      "stage_present": true,
+      "stage_revoked": false,
+      "token_key_matches": true
+    },
+    {
+      "kind": "guard_exception",
+      "exception": {
+        "message": "PAPER_PROTECTION_STAGE_HORIZON_EXPIRED",
+        "type": "InvalidCommit"
+      }
+    },
+    {
+      "kind": "guard_results",
+      "results": [
+        {
+          "code": null,
+          "error": "GUARD_JOB_FAULT:PROTECT:InvalidCommit",
+          "kind": "PROTECT",
+          "status": null
+        }
+      ]
+    }
+  ],
+  "overflow": 0
+}

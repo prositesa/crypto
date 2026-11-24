@@ -1,0 +1,193 @@
+{
+ "format": "p7.current-provider-one-loopback-diagnostic.v1",
+ "label": "DIAG-P7-CORE-RUNNER-4C23-20261124",
+ "head": "4c2399027f0b965601146b8a547e6bbeddbb40fd",
+ "compared_GREEN_head": "98632d9da499b2ce39e69dac3a424396fcd31a38",
+ "source": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-phase-join-01a20b61",
+ "source_observed": {
+  "utc": "2026-11-24T19:02:21Z",
+  "head": "4c2399027f0b965601146b8a547e6bbeddbb40fd",
+  "tree": "e0c208a4597ad8a13b8fafb3a07f2a096d94cfa3",
+  "detached": false,
+  "status_porcelain": [],
+  "tracked_files": 2845,
+  "tracked_index_sha256": "f7fee952e468f727d62815c068c904f85168440e1fac2b773992eeae67579a01"
+ },
+ "frozen": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P7-CORE-RUNNER-4C23-20261124",
+ "node": "tests/integration/brain/test_core_runner_loopback.py::test_kernel_runner_result_is_consumed_once_and_an_unsolicited_one_is_dropped",
+ "target": "x86",
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "justification": "Old GREEN included this original test, but actual imported Core/model/admin/service closure changed; no current applicable loopback GREEN has been supplied. Test-file comment-only change is not the justification.",
+ "changed_actual_inputs": [
+  {
+   "path": "src/trader_domain/brain_records.py",
+   "old_sha256": "f51a7365b8486fe050541d2c803cc4f8ecd98bdfe487ab28d314874ffac51a75",
+   "current_sha256": "dd8f579b66bf86e736e0679d4a6e2a8e00f70d07f9bd5c6302681c5e391324a8"
+  },
+  {
+   "path": "src/trader_domain/brain_adminwire.py",
+   "old_sha256": "6fc65e0f8e055b4d3e7a83dceb2a16a73266863c320394b29fd80fa9f915d33b",
+   "current_sha256": "d236290a968775bd6cd125b92185d90047fe55f020da3a09b13a6a6daca5d15d"
+  },
+  {
+   "path": "src/trader/agent/brain/runtime.py",
+   "old_sha256": "00763e4285ab84d9cc5ebc79901b3a8a75896f0a8fda8baceed7231e55f121fa",
+   "current_sha256": "d36b3b83f432443ffe1608018ae1a4d2ae961ac38c03f822700fcfa63b1df7cf"
+  },
+  {
+   "path": "src/trader/agent/brain/accounts.py",
+   "old_sha256": "b6465c90568443c4c850628f3a1b296cd89dd87a188e7a146283a06a4993e603",
+   "current_sha256": "ea2fa539b31326073a63f6825a54ee485996c51b936aff34d65b17d353c49b67"
+  },
+  {
+   "path": "tests/unit/brain/test_admin.py",
+   "old_sha256": "512b02084c9850d14f0bc982f62d411a248feb6b5382238034db718303ef7e03",
+   "current_sha256": "646ea63b6be35a508cc90f14db7aa8a7de7f09565b43da8e6b3c70af44784d4e"
+  },
+  {
+   "path": "tests/unit/service/test_app.py",
+   "old_sha256": "3da561681137c91d6a0e113c946be3d3025d6e1a21410d6ce226ac43dea181b4",
+   "current_sha256": "2625bf3a29ef8233630e9ae0346b44878bc5d7a5599df572b8525e0fb774c90b"
+  },
+  {
+   "path": "pyproject.toml",
+   "old_sha256": "ce02eb06e15eae0fc13ccdeddf2e5b074dcd758a3b50f54a63b60c698d5673fe",
+   "current_sha256": "02bddcca7694300816f8cf8e2c46b48908ad34c3ecdc8db3a4a392c4ac0c9314"
+  }
+ ],
+ "Root_B17_nonoverlap": {
+  "label": "P6-DEFAULT-H3-4C23-B-20261124",
+  "pregate": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\P6-DEFAULT-H3-4C23-B-20261124\\pregate.stdout.txt",
+  "pregate_sha256": "8b264587a4d702a8ad583fe9930f1d12c588bfd4ce4205c502a48a4bc1b11459",
+  "scope": [
+   "tests/architecture",
+   "tests/hardening/h3/test_gate_adversary.py",
+   "tests/hardening/h3/test_secret_canary.py",
+   "tests/hardening/h3/test_write_paths.py",
+   "tests/safebox/gate/test_si5c_system.py",
+   "tests/unit/scaffold/test_linux_cli_incident_retire.py",
+   "tests/unit/scaffold/test_linux_cli_install_control.py",
+   "tests/unit/scaffold/test_linux_gate.py",
+   "tests/unit/scaffold/test_linux_gate_precondition.py",
+   "tests/unit/scaffold/test_linux_gate_retire.py",
+   "tests/unit/scaffold/test_linux_gate_retire_program.py",
+   "tests/unit/scaffold/test_linux_gate_router.py",
+   "tests/unit/scaffold/test_linux_gate_serial.py",
+   "tests/unit/scaffold/test_linux_si9_root_control.py",
+   "tests/unit/scaffold/test_linux_trade_portal_control.py",
+   "tests/unit/scaffold/test_root_namespace_view.py",
+   "tests/unit/service"
+  ],
+  "receipt_state_at_read": "RUNNING",
+  "node_overlap": false
+ },
+ "owner": "/root/p7_external_disposition authorized by Root; win-naji",
+ "status": "DIAG_GREEN",
+ "leg_launched": true,
+ "worktree_removed": false,
+ "pytest_leg_accepted": false,
+ "phase_accepted": false,
+ "source_fixes": false,
+ "before": {
+  "utc": "2026-11-24T19:02:26Z",
+  "head": "4c2399027f0b965601146b8a547e6bbeddbb40fd",
+  "tree": "e0c208a4597ad8a13b8fafb3a07f2a096d94cfa3",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2845,
+  "tracked_index_sha256": "f7fee952e468f727d62815c068c904f85168440e1fac2b773992eeae67579a01"
+ },
+ "summary": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P7-CORE-RUNNER-4C23-20261124\\.cache\\linux-gate\\DIAG-P7-CORE-RUNNER-4C23-20261124\\run-0001\\summary.json",
+ "summary_body": {
+  "label": "DIAG-P7-CORE-RUNNER-4C23-20261124",
+  "head": "4c2399027f0b965601146b8a547e6bbeddbb40fd",
+  "verdict": "GREEN",
+  "findings": [],
+  "started_utc": "2026-11-24T19:02:30.378401+00:00",
+  "machine": "x86_64",
+  "python": "3.14.8",
+  "max_rss_kib": 210100,
+  "steps": {
+   "snapshot": {
+    "exit": 0,
+    "seconds": 76.4,
+    "tail": "{\"files\": 2846, \"directories\": 213, \"skipped\": 0}",
+    "files": 2846,
+    "directories": 213,
+    "skipped": 0
+   },
+   "install": {
+    "exit": 0,
+    "seconds": 1.6,
+    "tail": ""
+   },
+   "pytest-B": {
+    "exit": 0,
+    "seconds": 9.9,
+    "tail": "",
+    "report": {
+     "exit_status": 0,
+     "outcomes": {
+      "passed": 1
+     },
+     "deselected": 0,
+     "failures": [],
+     "skips": {},
+     "skip_ids": {}
+    }
+   }
+  }
+ },
+ "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\DIAG-P7-CORE-RUNNER-4C23-20261124.json",
+ "receipt_record": {
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P7-CORE-RUNNER-4C23-20261124",
+  "label": "DIAG-P7-CORE-RUNNER-4C23-20261124",
+  "command": [
+   "scripts/linux_gate.py",
+   "pytest",
+   "--leg",
+   "B",
+   "--label",
+   "DIAG-P7-CORE-RUNNER-4C23-20261124",
+   "--",
+   "tests/integration/brain/test_core_runner_loopback.py::test_kernel_runner_result_is_consumed_once_and_an_unsolicited_one_is_dropped"
+  ],
+  "before": {
+   "utc": "2026-11-24T19:02:26Z",
+   "head": "4c2399027f0b965601146b8a547e6bbeddbb40fd",
+   "tree": "e0c208a4597ad8a13b8fafb3a07f2a096d94cfa3",
+   "detached": true,
+   "status_porcelain": [],
+   "tracked_files": 2845,
+   "tracked_index_sha256": "f7fee952e468f727d62815c068c904f85168440e1fac2b773992eeae67579a01"
+  },
+  "after": {
+   "utc": "2026-11-24T19:03:58Z",
+   "head": "4c2399027f0b965601146b8a547e6bbeddbb40fd",
+   "tree": "e0c208a4597ad8a13b8fafb3a07f2a096d94cfa3",
+   "detached": true,
+   "status_porcelain": [],
+   "tracked_files": 2845,
+   "tracked_index_sha256": "f7fee952e468f727d62815c068c904f85168440e1fac2b773992eeae67579a01"
+  },
+  "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+  "state": "TERMINAL",
+  "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+  "exit": 0,
+  "result_lines": [
+   "GREEN DIAG-P7-CORE-RUNNER-4C23-20261124: pytest-B"
+  ],
+  "worktree_lock": "locked",
+  "child_pid": 353016
+ },
+ "after": {
+  "utc": "2026-11-24T19:03:59Z",
+  "head": "4c2399027f0b965601146b8a547e6bbeddbb40fd",
+  "tree": "e0c208a4597ad8a13b8fafb3a07f2a096d94cfa3",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2845,
+  "tracked_index_sha256": "f7fee952e468f727d62815c068c904f85168440e1fac2b773992eeae67579a01"
+ },
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

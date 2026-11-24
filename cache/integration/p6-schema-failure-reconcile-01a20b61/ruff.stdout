@@ -1,0 +1,12 @@
+line-too-long: Line too long (102 > 100)
+    --> tests\unit\service\test_admin_composition.py:1112:101
+     |
+1110 |     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+1111 | ) -> None:
+1112 |     """Schema metadata does not replay order data; the real order verifier withdraws this lifetime."""
+     |                                                                                                     ^^
+1113 |     settings = native_admin_settings(tmp_path)
+1114 |     store = ExecutionStoreRuntime(SystemClock(), journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+     |
+
+Found 1 error.

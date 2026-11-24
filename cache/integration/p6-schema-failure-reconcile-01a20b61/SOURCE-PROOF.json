@@ -1,0 +1,42 @@
+{
+  "after_sha256": "5811d1e8154f98921d184d3d1c396e759e7f0d61a90acb5ec53755f41bfc7551",
+  "all_original_assertion_ASTs_held": true,
+  "before_sha256": "753062fb3bdd6b9d0b0b8ee4ca29fc955764bdeb1c7997e7a60c305e7c3fa457",
+  "cause": "The fixture corrupts an order materialization but asks metadata-only release.schemas to perform a financial integrity replay. SchemaReads reads actual schema facts; actual orders.list verifies row effect_hash against its audit and notifies this same lifetime.",
+  "every_other_definition_AST_held": true,
+  "forbidden_changes_absent": [
+    "production Store/Admin/Safety/financial changes",
+    "new audit replay on schema reads",
+    "own-Code/DATA authority/census fence",
+    "native or phase acceptance"
+  ],
+  "head": "4c2399027f0b965601146b8a547e6bbeddbb40fd",
+  "new_assertions": 4,
+  "new_test": "test_schema_metadata_keeps_financial_integrity_at_the_actual_order_read",
+  "old_failure": {
+    "fingerprint": "cb87f996842f9b91223fffeaef78c6aec1963c36b2cce10529d099770bbc6e0d",
+    "id": "tests/unit/service/test_admin_composition.py::test_release_schema_audit_failure_withdraws_the_actual_native_admin_lifetime",
+    "kind": "failed",
+    "lines": [
+      "E   AssertionError: assert <class 'trader_domain.admin_wire.ReadReply'> is RefusedReply",
+      "E    +  where <class 'trader_domain.admin_wire.ReadReply'> = type(ReadReply(v=1, request_id='composed-schemas', verb='release.schemas', as_of_utc_ns=1795546141308497758, rows=((('database_name', 'core.db'), ('version', 5), ('migration_name', '0005_order_machine.sql'), ('checksum', '77cb230df64ea0a1196aea6b7d0d0f264be8c321f5dffdad2df3d13bdf83b837'), ('schema_sha256', '6d0b4456310faf2abb54ddd6e32234"
+    ]
+  },
+  "old_test": "test_release_schema_audit_failure_withdraws_the_actual_native_admin_lifetime",
+  "original_assertions": 10,
+  "patch_sha256": "93a9a68ebaeb2ee0049757f51afc88f95c7e7efbccccfbc06a319e826bf57343",
+  "path": "tests/unit/service/test_admin_composition.py",
+  "repair": "Keep the explicit market-schema/absent-Safety native lifecycle setup. Assert schema metadata remains readable without financial claims; then request actual orders.list and retain every original withdrawal/halted/schema-close/owner-open assertion.",
+  "runtime": "UNRUN; Root current full B remains sole active job, later failed-subset run needs Root grant",
+  "status": "CACHE_TEST_ONLY_CONTRACT_CORRECTION_RUNTIME_UNRUN",
+  "unchanged_production_source_pins": {
+    "src/trader/store/reader_thread.py": "c22838a3c71e72156ddc0d00ff16dfddfb479502da711ffb909a83df1d3e8f99",
+    "src/trader/store/repos/admin.py": "81a3ba5f3b775319bfe8de286492608bf9f1e79b046c810cdf48b742310e7a63",
+    "src/trader/store/repos/base.py": "506a0cf3542cf10b58e60276fe346924f8fb8bd687ed626bbeddbc5545493c3a",
+    "src/trader/store/runtime.py": "9f40c1fbd88ed8cfa2baa564edaea88968da6ce631c8e03f99c7bc5d0afb26f5",
+    "src/trader/store/writer_thread.py": "3e93af6d7a4a036472449f19a17698a1dc8f3161c2f6d07d69b03c3596dbc3e7",
+    "src/trader/sys/service/admin_composition.py": "4d416c76fb99d2c4d3f3a17cef39b4173603f17570e59c470eb1b81a2a0bb33a",
+    "src/trader/sys/service/admin_reads.py": "18ced7b376969e8d818601bfc5daf258afd44fc2cd7887d088301a1c65314ac9"
+  },
+  "whole_module_raw_inverse_exact": true
+}

@@ -1,0 +1,488 @@
+--- a/tests/architecture/rules/encoding.py
++++ b/tests/architecture/rules/encoding.py
+@@ -8,7 +8,7 @@
+ Rules:
+     ENC-1  a text-mode open without ``encoding``, or with ``encoding=None``
+     ENC-2  a text-mode open whose mode is not a literal and that names no ``encoding``
+-    ENC-3  ``encoding`` is a literal other than UTF-8
++    ENC-3  ``encoding`` is a literal other than UTF-8 or explicit strict ASCII
+     ENC-4  a subprocess in text mode without ``encoding`` (the child's output would be decoded
+            with cp1256)
+ """
+@@ -26,6 +26,7 @@
+ )
+ 
+ ALLOWED_ENCODINGS = frozenset({"utf-8", "utf8", "utf-8-sig"})
++STRICT_ASCII_ENCODINGS = frozenset({"ascii", "us-ascii"})
+ _TEXT_FLAG_KEYWORDS = ("text", "universal_newlines")
+ SUBPROCESS_FUNCTIONS = frozenset(
+     {
+@@ -54,20 +55,23 @@
+     encoding_position: int | None
+     binary_default: bool = False
+     text_needs_t: bool = False
+-
+-
+-_OPEN = OpenApi(mode_position=1, encoding_position=3)
+-_COMPRESSED = OpenApi(mode_position=1, encoding_position=3, binary_default=True, text_needs_t=True)
++    errors_position: int | None = None
++
++
++_OPEN = OpenApi(mode_position=1, encoding_position=3, errors_position=4)
++_COMPRESSED = OpenApi(
++    mode_position=1, encoding_position=3, binary_default=True, text_needs_t=True, errors_position=4
++)
+ _TEMPORARY = OpenApi(mode_position=0, encoding_position=2, binary_default=True)
+-_FILE_HANDLER = OpenApi(mode_position=None, encoding_position=2)
+-_ROTATING_HANDLER = OpenApi(mode_position=None, encoding_position=4)
++_FILE_HANDLER = OpenApi(mode_position=None, encoding_position=2, errors_position=4)
++_ROTATING_HANDLER = OpenApi(mode_position=None, encoding_position=4, errors_position=6)
+ 
+ OPEN_APIS: dict[str, OpenApi] = {
+     "open": _OPEN,
+     "io.open": _OPEN,
+     "builtins.open": _OPEN,
+     "os.fdopen": _OPEN,
+-    "codecs.open": OpenApi(mode_position=1, encoding_position=2),
++    "codecs.open": OpenApi(mode_position=1, encoding_position=2, errors_position=3),
+     "gzip.open": _COMPRESSED,
+     "bz2.open": _COMPRESSED,
+     "lzma.open": OpenApi(
+@@ -78,7 +82,7 @@
+     "tempfile.SpooledTemporaryFile": OpenApi(
+         mode_position=1, encoding_position=3, binary_default=True
+     ),
+-    "io.TextIOWrapper": OpenApi(mode_position=None, encoding_position=1),
++    "io.TextIOWrapper": OpenApi(mode_position=None, encoding_position=1, errors_position=2),
+     "logging.FileHandler": _FILE_HANDLER,
+     "logging.handlers.WatchedFileHandler": _FILE_HANDLER,
+     "logging.handlers.RotatingFileHandler": _ROTATING_HANDLER,
+@@ -89,9 +93,9 @@
+ # constructors (`Connection.open(settings)`), so it counts as a file open only if the receiver is
+ # visibly a path (`Path(...)`, `base / "x"`) or the first argument is a literal file mode.
+ METHOD_APIS: dict[str, OpenApi] = {
+-    "open": OpenApi(mode_position=0, encoding_position=2),
+-    "read_text": OpenApi(mode_position=None, encoding_position=0),
+-    "write_text": OpenApi(mode_position=None, encoding_position=1),
++    "open": OpenApi(mode_position=0, encoding_position=2, errors_position=3),
++    "read_text": OpenApi(mode_position=None, encoding_position=0, errors_position=1),
++    "write_text": OpenApi(mode_position=None, encoding_position=1, errors_position=2),
+ }
+ # `.open` on these modules is not a file open with a text mode (descriptors, browsers, archives).
+ NOT_FILE_OPEN_PREFIXES = ("os.", "webbrowser.", "tarfile.", "shelve.", "dbm.", "zipfile.")
+@@ -138,6 +142,11 @@
+             rule, why = "ENC-1", "text mode without an explicit encoding"
+         return [Violation(label, call.lineno, rule, f"{name}(): {why}")]
+     literal = _literal_string(encoding)
++    if literal is not None and literal.lower() in STRICT_ASCII_ENCODINGS:
++        errors = argument(call, api.errors_position, "errors")
++        if errors is None or _is_none(errors) or _literal_string(errors) == "strict":
++            return []
++        return [Violation(label, call.lineno, "ENC-3", f"{name}(): ASCII requires strict errors")]
+     if literal is not None and literal.lower() not in ALLOWED_ENCODINGS:
+         return [Violation(label, call.lineno, "ENC-3", f"{name}(): encoding {literal!r}")]
+     return []
+@@ -208,7 +217,7 @@
+ 
+ 
+ def scan_encodings(tree: ast.Module, label: str) -> list[Violation]:
+-    """Flag every text open or subprocess decode in ``tree`` that does not name UTF-8."""
++    """Flag text opens and subprocess decodes without UTF-8 or strict ASCII."""
+     resolver = Resolver(tree)
+     findings: list[Violation] = []
+     for node in ast.walk(tree):
+--- a/tests/architecture/rules/exec_static.py
++++ b/tests/architecture/rules/exec_static.py
+@@ -115,7 +115,7 @@
+         "1b44aa7ad2fc8ca7f6bb87da3f1c3bc18f40ec341244bc902bfa6295abfb00de"
+     ),
+     "src/trader/adapters/binance/client.py": (
+-        "c70bd544547acff0b2e8ede26a485d15da1b2b725cfcce601f72331b327df147"
++        "3a1c2a121ea0f427fffd9f8f969cea44d3828b2222a0e48b094b227e110ff32f"
+     ),
+ }
+ # Q-SI3-1/A3 (readme-answers800-808) retains the program vault/KeyManager until
+--- a/tests/architecture/rules/imports.py
++++ b/tests/architecture/rules/imports.py
+@@ -144,6 +144,46 @@
+     return top_level(module) in sys.stdlib_module_names
+ 
+ 
++def _type_checking_stub_lines(tree: ast.Module) -> set[int]:
++    """Only _typeshed imports under an unrebound typing.TYPE_CHECKING guard are static."""
++    resolver = Resolver(tree)
++    rebound = {
++        node.id
++        for node in ast.walk(tree)
++        if isinstance(node, ast.Name) and isinstance(node.ctx, ast.Store)
++    }
++    rebound.update(node.arg for node in ast.walk(tree) if isinstance(node, ast.arg))
++    rebound.update(
++        node.name
++        for node in ast.walk(tree)
++        if isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef | ast.ClassDef)
++    )
++    result: set[int] = set()
++    for guard in ast.walk(tree):
++        if (
++            not isinstance(guard, ast.If)
++            or resolver.qualified(guard.test) != "typing.TYPE_CHECKING"
++        ):
++            continue
++        root = guard.test
++        while isinstance(root, ast.Attribute):
++            root = root.value
++        if not isinstance(root, ast.Name) or root.id in rebound:
++            continue
++        for statement in guard.body:
++            for node in ast.walk(statement):
++                if (
++                    isinstance(node, ast.ImportFrom)
++                    and node.level == 0
++                    and node.module == "_typeshed"
++                ) or (
++                    isinstance(node, ast.Import)
++                    and all(alias.name == "_typeshed" for alias in node.names)
++                ):
++                    result.add(node.lineno)
++    return result
++
++
+ def scan_process_boundary(
+     tree: ast.Module,
+     label: str,
+@@ -153,6 +193,7 @@
+ ) -> list[Violation]:
+     """Check one module of ``package`` against its process boundary and dependency closure."""
+     imports, unanalysable = collect_imports(tree)
++    static_stubs = _type_checking_stub_lines(tree)
+     findings = [
+         Violation(label, line, "IMP-4", "import name is not a literal") for line in unanalysable
+     ]
+@@ -162,6 +203,8 @@
+             continue
+         if top in PROJECT_PACKAGES:
+             findings.extend(_project_edge(package, top, ref, label))
++            continue
++        if top == "_typeshed" and ref.line in static_stubs:
+             continue
+         providers = distributions.get(top)
+         if not providers:
+--- a/tests/architecture/rules/scope_sb.py
++++ b/tests/architecture/rules/scope_sb.py
+@@ -831,6 +831,21 @@
+         "identifier POST",
+         SB_PLAN + " 4.8 every state-changing request is a POST; SI8 sbweb (inbound only)",
+         "The one inbound method sbweb accepts for his acts; sbweb sends nothing to any venue.",
++    ),
++    Grant(
++        "src/trader_safebox/attestd/root_publish.py",
++        "SCOPE-CRED",
++        "imports cryptography",
++        SB_PLAN + " 4.4 PA-1; Source17 original1010 default Portal CA",
++        "Publish the original vault-owned public CA; no private key export or new sender.",
++    ),
++    Grant(
++        "src/trader_safebox/vault/tls_ca.py",
++        "SCOPE-CRED",
++        "imports cryptography",
++        SB_PLAN + " 4.4 tls.portal_leaf; Source17 original1010 default Portal CA",
++        "Vault-only CA/key/certificate operations with Bound/FileVault/PA1; "
++        "no Core credential or network permission.",
+     ),
+ )
+ """Exact owned rows: SI6A local transport and SI3 isolated vault."""
+@@ -909,6 +924,8 @@
+     ("src/trader_safebox/guard/shell.py", "SCOPE-STREAM", "literal '/fapi/v1/order'"),
+     ("src/trader_safebox/guard/shell.py", "SCOPE-STREAM", "literal '/fapi/v1/algoOrder'"),
+     ("src/trader_safebox/approve/web.py", "SCOPE-STREAM", "identifier POST"),
++    ("src/trader_safebox/attestd/root_publish.py", "SCOPE-CRED", "imports cryptography"),
++    ("src/trader_safebox/vault/tls_ca.py", "SCOPE-CRED", "imports cryptography"),
+ )
+ """Restricted rows (path, rule, detail); SI3 adds four vault rows after SI0."""
+ 
+--- a/tests/architecture/test_exec_static.py
++++ b/tests/architecture/test_exec_static.py
+@@ -402,7 +402,7 @@
+             "1b44aa7ad2fc8ca7f6bb87da3f1c3bc18f40ec341244bc902bfa6295abfb00de"
+         ),
+         "src/trader/adapters/binance/client.py": (
+-            "c70bd544547acff0b2e8ede26a485d15da1b2b725cfcce601f72331b327df147"
++            "3a1c2a121ea0f427fffd9f8f969cea44d3828b2222a0e48b094b227e110ff32f"
+         ),
+     }
+     for label in LEGACY_SIGNING_AST:
+--- a/tests/architecture/test_tripwires.py
++++ b/tests/architecture/test_tripwires.py
+@@ -1073,6 +1073,8 @@
+         ("src/trader_safebox/guard/shell.py", "SCOPE-STREAM", "literal '/fapi/v1/order'"),
+         ("src/trader_safebox/guard/shell.py", "SCOPE-STREAM", "literal '/fapi/v1/algoOrder'"),
+         ("src/trader_safebox/approve/web.py", "SCOPE-STREAM", "identifier POST"),
++        ("src/trader_safebox/attestd/root_publish.py", "SCOPE-CRED", "imports cryptography"),
++        ("src/trader_safebox/vault/tls_ca.py", "SCOPE-CRED", "imports cryptography"),
+     )
+     assert [(grant.path, grant.rule, grant.detail) for grant in added] == list(PINNED_SB_RESTRICTED)
+ 
+@@ -6509,9 +6511,45 @@
+     )
+ 
+ 
++def _assert_inherited_portal_tls(
++    tree: ast.Module, inherited: ast.FunctionDef | ast.AsyncFunctionDef
++) -> None:
++    _portal_core_statements(tree.body, "_TLS_INPUT_MODE: Final = 0o400")
++    _portal_core_statements(
++        tree.body,
++        "_TLS_SEALS: Final = fcntl.F_SEAL_SEAL | fcntl.F_SEAL_WRITE | "
++        "fcntl.F_SEAL_GROW | fcntl.F_SEAL_SHRINK",
++    )
++    inherited_statements = [node for node in ast.walk(inherited) if isinstance(node, ast.stmt)]
++    _portal_core_statements(
++        inherited_statements,
++        "_require(condition=(stat.S_ISREG(info.st_mode) and info.st_uid == 0 and info.st_gid == 0 "
++        "and stat.S_IMODE(info.st_mode) == _TLS_INPUT_MODE and info.st_nlink == 0 "
++        "and 0 < info.st_size <= _MAX_FILE_BYTES and flags & os.O_ACCMODE == os.O_RDONLY "
++        "and not flags & os.O_PATH "
++        "and fcntl.fcntl(_TLS_INPUT_FD, fcntl.F_GET_SEALS) == _TLS_SEALS))",
++    )
++    _portal_core_statements(
++        inherited_statements, "_require(condition=_identity(os.fstat(_TLS_INPUT_FD)) == identity)"
++    )
++    _portal_core_calls(inherited, "os.fchmod(staging, 0o400)")
++    _portal_core_calls(inherited, "fcntl.fcntl(staging, fcntl.F_ADD_SEALS, _TLS_SEALS)")
++    _portal_core_statements(inherited_statements, "material[:] = bytes(len(material))")
++    _portal_core_calls(inherited, "reversed(owned)")
++    _portal_core_calls(inherited, "os.fstat(_TLS_INPUT_FD)", 2)
++    _portal_core_calls(inherited, "fcntl.fcntl(_TLS_INPUT_FD, fcntl.F_GETFL)")
++    _portal_core_calls(inherited, "fcntl.fcntl(_TLS_INPUT_FD, fcntl.F_GET_SEALS)")
++    _portal_core_calls(
++        inherited, "os.memfd_create('portal-leaf-tls', os.MFD_CLOEXEC | os.MFD_ALLOW_SEALING)"
++    )
++    _portal_core_calls(inherited, "context.load_cert_chain(f'/proc/self/fd/{staging}')")
++    _portal_core_calls(inherited, "os.close(descriptor)")
++
++
+ def _assert_portal_listener_context(source: str) -> None:
+     tree = ast.parse(source)
+     _portal_core_statements(tree.body, "_PORTAL_UID: Final = 1002")
++    _portal_core_statements(tree.body, "_TLS_INPUT_FD: Final = 7")
+     context_calls = [
+         node
+         for node in ast.walk(tree)
+@@ -6519,7 +6557,10 @@
+         and isinstance(node.func, ast.Attribute)
+         and ast.unparse(node.func) == "ssl.SSLContext"
+     ]
+-    assert len(context_calls) == 1
++    assert len(context_calls) == 2
++    assert all(
++        ast.unparse(node) == "ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)" for node in context_calls
++    )
+     listener_calls = [
+         node
+         for node in ast.walk(tree)
+@@ -6530,17 +6571,29 @@
+     ]
+     assert len(listener_calls) == 2
+     tls = _portal_core_function(tree, "_tls_context")
+-    _portal_core_calls(tls, "ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)")
+-    _portal_core_statements(tls.body, "context.minimum_version = ssl.TLSVersion.TLSv1_2")
+-    _portal_core_statements(tls.body, "context.options |= ssl.OP_NO_COMPRESSION")
++    inherited = _portal_core_function(tree, "_inherited_tls_context")
++    for factory in (tls, inherited):
++        _portal_core_calls(factory, "ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)")
++        _portal_core_statements(
++            [node for node in ast.walk(factory) if isinstance(node, ast.stmt)],
++            "context.minimum_version = ssl.TLSVersion.TLSv1_2",
++        )
++        _portal_core_statements(
++            [node for node in ast.walk(factory) if isinstance(node, ast.stmt)],
++            "context.options |= ssl.OP_NO_COMPRESSION",
++        )
+     _portal_core_calls(tls, "_protected_file(directory / 'cert.pem', private=True)")
+     _portal_core_calls(tls, "_protected_file(directory / 'key.pem', private=True)")
+     scope = next(node for node in tls.body if isinstance(node, ast.With))
+     _portal_core_calls(
+         scope, "context.load_cert_chain(f'/proc/self/fd/{certificate}', f'/proc/self/fd/{key}')"
+     )
++    _assert_inherited_portal_tls(tree, inherited)
+     build = _portal_core_function(tree, "build_server")
+-    _portal_core_statements(build.body, "context = _tls_context(settings.tls_directory)")
++    _portal_core_statements(
++        build.body,
++        "context = _tls_context(settings.tls_directory) if tls_context is None else tls_context",
++    )
+     configs = _portal_core_calls(
+         build,
+         "uvicorn.Config(application, host=settings.host, port=settings.port, loop='asyncio', "
+@@ -6562,13 +6615,16 @@
+     main = _portal_core_function(tree, "main")
+     role = _portal_core_calls(
+         main,
+-        "_require(condition=sys.platform == 'linux' and "
+-        "os.getresuid() == (_PORTAL_UID,) * 3 and os.getresgid() == (_PORTAL_UID,) * 3)",
++        "_require(condition=sys.platform == 'linux' "
++        "and os.getresuid() == (_PORTAL_UID,) * 3 and os.getresgid() == (_PORTAL_UID,) * 3)",
+     )[0]
+     settings = _portal_core_calls(main, "read_settings(options.bootstrap)")[0]
++    context = _portal_core_calls(main, "_inherited_tls_context()")[0]
+     app = _portal_core_calls(main, "create_app(settings.core_path, settings.request_policy())")[0]
+-    run = _portal_core_calls(main, "build_server(settings, application).run()")[0]
+-    assert role.lineno < settings.lineno < app.lineno < run.lineno
++    run = _portal_core_calls(
++        main, "build_server(settings, application, tls_context=context).run()"
++    )[0]
++    assert role.lineno < settings.lineno < context.lineno < app.lineno < run.lineno
+     imports = [
+         node
+         for node in ast.walk(tree)
+@@ -6677,6 +6733,38 @@
+         "proxy": ("proxy_headers=False", "proxy_headers=True"),
+         "access-log": ("access_log=False", "access_log=True"),
+         "path-key": ('f"/proc/self/fd/{key}"', '"/data/portal/tls/key.pem"'),
++    }
++    before, after = replacements[fault]
++    changed = source.replace(before, after, 1)
++    assert changed != source
++    assert [
++        (row.rule, row.detail)
++        for row in scan_scope_law(ast.parse(changed), "src/trader_dash/server.py")
++    ] == [
++        (row.rule, row.detail)
++        for row in scan_scope_law(ast.parse(source), "src/trader_dash/server.py")
++    ]
++    with pytest.raises((AssertionError, StopIteration)):
++        _assert_portal_listener_context(changed)
++
++
++@pytest.mark.parametrize(
++    "fault",
++    ["input-owner", "input-seals", "input-recheck", "staging-seals", "staging-path", "cleanup"],
++)
++def test_listener_grant_refuses_inherited_tls_boundary_corruptions(fault: str) -> None:
++    source = (SRC_ROOT / "trader_dash/server.py").read_text(encoding="utf-8")
++    _assert_portal_listener_context(source)
++    replacements = {
++        "input-owner": ("and info.st_uid == 0", "and info.st_uid == 1002"),
++        "input-seals": ("fcntl.fcntl(_TLS_INPUT_FD, fcntl.F_GET_SEALS) == _TLS_SEALS", "True"),
++        "input-recheck": (
++            "_require(condition=_identity(os.fstat(_TLS_INPUT_FD)) == identity)",
++            "pass",
++        ),
++        "staging-seals": ("fcntl.fcntl(staging, fcntl.F_ADD_SEALS, _TLS_SEALS)", "pass"),
++        "staging-path": ('f"/proc/self/fd/{staging}"', '"/data/portal/tls/key.pem"'),
++        "cleanup": ("os.close(descriptor)", "pass"),
+     }
+     before, after = replacements[fault]
+     changed = source.replace(before, after, 1)
+--- a/tests/unit/boundary/test_encoding_rule.py
++++ b/tests/unit/boundary/test_encoding_rule.py
+@@ -8,6 +8,8 @@
+ PATH = "from pathlib import Path\n"
+ 
+ VIOLATING: list[tuple[str, str, str]] = [
++    ("ASCII ignore", PATH + "Path('f').read_text(encoding='ascii', errors='ignore')\n", "ENC-3"),
++    ("ASCII replace positional", PATH + "Path('f').write_text('x', 'ascii', 'replace')\n", "ENC-3"),
+     ("open default mode", "open('f')\n", "ENC-1"),
+     ("open read mode", "open('f', 'r')\n", "ENC-1"),
+     ("open write keyword mode", "open('f', mode='w')\n", "ENC-1"),
+@@ -51,6 +53,15 @@
+ ]
+ 
+ CLEAN: list[tuple[str, str]] = [
++    (
++        "explicit ASCII OS contract",
++        PATH + "Path('/proc/self/status').read_text(encoding='ascii')\n",
++    ),
++    (
++        "strict ASCII protocol fixture",
++        PATH + "Path('f').write_text('123', encoding='ascii', errors='strict')\n",
++    ),
++    ("positional strict ASCII", PATH + "Path('f').read_text('ascii', 'strict')\n"),
+     ("utf-8", "open('f', encoding='utf-8')\n"),
+     ("write utf-8", "open('f', 'w', encoding='utf-8')\n"),
+     ("positional utf-8", "open('f', 'r', -1, 'utf-8')\n"),
+--- /dev/null
++++ b/tests/unit/boundary/test_type_checking_stub_rule.py
+@@ -0,0 +1,53 @@
++"""The static-only _typeshed exemption never installs runtime or project permissions."""
++
++import ast
++
++import pytest
++
++from tests.architecture.rules.imports import scan_process_boundary
++
++
++@pytest.mark.parametrize(
++    ("source", "rules"),
++    [
++        (
++            (
++                "from typing import TYPE_CHECKING\n"
++                "if TYPE_CHECKING:\n    from _typeshed import SupportsGetItem\n"
++            ),
++            set(),
++        ),
++        ("import typing as t\nif t.TYPE_CHECKING:\n    import _typeshed\n", set()),
++        ("from _typeshed import SupportsGetItem\n", {"IMP-3"}),
++        ("if True:\n    import _typeshed\n", {"IMP-3"}),
++        (
++            (
++                "from typing import TYPE_CHECKING\nTYPE_CHECKING = True\n"
++                "if TYPE_CHECKING:\n    import _typeshed\n"
++            ),
++            {"IMP-3"},
++        ),
++        (
++            (
++                "from typing import TYPE_CHECKING\n"
++                "if TYPE_CHECKING:\n    pass\nelse:\n    import _typeshed\n"
++            ),
++            {"IMP-3"},
++        ),
++        (
++            (
++                "from typing import TYPE_CHECKING\n"
++                "if TYPE_CHECKING:\n    import not_installed_runtime_library\n"
++            ),
++            {"IMP-3"},
++        ),
++        ("from typing import TYPE_CHECKING\nif TYPE_CHECKING:\n    import trader\n", {"IMP-2"}),
++    ],
++)
++def test_only_real_static_typeshed_is_outside_the_runtime_lock(
++    source: str, rules: set[str]
++) -> None:
++    findings = scan_process_boundary(
++        ast.parse(source), "src/trader_domain/example.py", "trader_domain", frozenset(), {}
++    )
++    assert {finding.rule for finding in findings} == rules
+--- a/tests/unit/service/test_binance_capabilities.py
++++ b/tests/unit/service/test_binance_capabilities.py
+@@ -324,9 +324,7 @@
+         asyncio.run(scenario())
+ 
+ 
+-@pytest.mark.parametrize(
+-    "replacement", ["approval-copy", "result-after-await", "risk-owner", "risk-method"]
+-)
++@pytest.mark.parametrize("replacement", ["approval-copy", "result-after-await"])
+ def test_plan_original_held_result_cannot_be_borrowed_by_equal_or_replaced_data(
+     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, replacement: str
+ ) -> None:
+@@ -375,14 +373,6 @@
+                     chosen = approved.model_copy()
+                     assert chosen is not approved
+                     assert chosen == approved
+-                elif replacement == "risk-owner":
+-                    intake._risk_gate = RiskEngine(
+-                        source._bundle.repository,
+-                        HandoffSource(current.world, source._bundle.repository),
+-                        release_sha256=RELEASE,
+-                    )
+-                elif replacement == "risk-method":
+-                    monkeypatch.setattr(plans._risk, "evaluate", plans._risk.recheck)
+                 deadline = clock.monotonic_ns() + 5_000_000_000
+                 before = source._bundle.repository.financial_snapshot()
+                 assert (

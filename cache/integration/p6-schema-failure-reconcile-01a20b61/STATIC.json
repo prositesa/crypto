@@ -1,0 +1,51 @@
+{
+  "candidate_sha256": "5811d1e8154f98921d184d3d1c396e759e7f0d61a90acb5ec53755f41bfc7551",
+  "checks": [
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--no-cache",
+        "--stdin-filename",
+        "tests/unit/service/test_admin_composition.py",
+        "-"
+      ],
+      "exit": 1,
+      "name": "ruff",
+      "stderr": "",
+      "stdout": "line-too-long: Line too long (102 > 100)\n    --> tests\\unit\\service\\test_admin_composition.py:1112:101\n     |\n1110 |     tmp_path: Path, monkeypatch: pytest.MonkeyPatch\n1111 | ) -> None:\n1112 |     \"\"\"Schema metadata does not replay order data; the real order verifier withdraws this lifetime.\"\"\"\n     |                                                                                                     ^^\n1113 |     settings = native_admin_settings(tmp_path)\n1114 |     store = ExecutionStoreRuntime(SystemClock(), journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)\n     |\n\nFound 1 error.\n"
+    },
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "--stdin-filename",
+        "tests/unit/service/test_admin_composition.py",
+        "-"
+      ],
+      "exit": 0,
+      "name": "format",
+      "stderr": "",
+      "stdout": ""
+    },
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\mypy.exe",
+        "--strict",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-schema-failure-reconcile-01a20b61\\mypy",
+        "--shadow-file",
+        "tests/unit/service/test_admin_composition.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-schema-failure-reconcile-01a20b61\\source\\tests\\unit\\service\\test_admin_composition.py",
+        "tests/unit/service/test_admin_composition.py"
+      ],
+      "exit": 1,
+      "name": "mypy",
+      "stderr": "",
+      "stdout": "tests\\unit\\service\\test_admin_composition.py:1154: error: Statement is unreachable  [unreachable]\r\nFound 1 error in 1 file (checked 1 source file)\r\n"
+    }
+  ],
+  "product_runtime": false,
+  "status": "STATIC_RED"
+}

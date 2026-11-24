@@ -1,0 +1,54 @@
+{
+  "scope": "ACTUAL_PUBLISHED_B21_SOURCE0_SCHEMA_AND_TEST_ONLY_APPLICABILITY_NOT_A_NEW_REVIEW_GRANT",
+  "recorded_at_utc": "2026-11-24T18:44:50.132947+00:00",
+  "review_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-phase-join-01a20b61\\returned-default-join-v1\\independent-context-review-84e3.json",
+  "review_sha256": "b21a59195d83e64e6e7043d1e82fa13ae1688d213e0a4f83c669b02333cae97c",
+  "actual_published_authority_fields": {
+    "literal_current_component_source": "Source0",
+    "acceptance.actual_current_component_source0": true,
+    "new_contextual_findings": [],
+    "scope": "Current component Source0, no B/A/native/phase acceptance"
+  },
+  "source0_head": "84e3b971d5864ccd61c4b4152a40ae9f27331a75",
+  "source0_tree": "45e22258d4b8b537682d4bdd39a2a4736e7a0527",
+  "current_qualification_head": "4c2399027f0b965601146b8a547e6bbeddbb40fd",
+  "current_qualification_tree": "e0c208a4597ad8a13b8fafb3a07f2a096d94cfa3",
+  "actual_diff": {
+    "all_changed_paths": [
+      "docs/HANDOFF.md",
+      "docs/spec/mistakes-ledger.md",
+      "tests/unit/service/default_ca_native_issuer.py"
+    ],
+    "only_non_doc_change": "Add assert CSR_MAX_BYTES == 4096 at _public_csr before existing descriptor open; all previous AST body/FD/read/cleanup held",
+    "all_production_bytes_held": true,
+    "all13_approved_inputs_git_diff_empty": true
+  },
+  "guard_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-phase-join-01a20b61\\csr-literal-pin-84e-v1\\SOURCE-GUARD.json",
+  "guard_sha256": "cc9c2e883f7810fdd5baec6f8dc920ec8f382f5e95cea6d7b551aac104239533",
+  "actual13_current_bytes_equal_prepared84": {
+    "scripts/linux_gate.py": "56083f3f1a41b3f40922ef6034984ab0e27e974cc28c747f67b3c3e89e73bec3",
+    "scripts/linux_si9_root_control.py": "afcaaae1d9bb9da620464ce581d4713ccf679f8ca125c0686ad36539b5c032f7",
+    "scripts/deploy/build_claude_bundle.py": "bc758690a3ecc75e810e8436bd288501e59a83c6d6b0ec2ebd7d86a269d318ef",
+    "scripts/deploy/verify_claude_bundle.py": "7df1eac3f6ffe53c398053ec51b0b9a34b5bc867dbaef2b442d4edb8a41a5a1a",
+    "deps/locks/safebox.lock": "3543514eb79cd5cc7a8631efc1b71f93b0e33c3cee69e63886ca13f76944f98d",
+    "deploy/router/supervisor.py": "6be4cdd907fe52eb545dc6dd3cb790f10fa7831f8f8e89d17c639c59d4d05c65",
+    "deploy/router/supervisor_image.py": "582ccd7eb011a3248f7b78ee3d4311f7bac83e210898829a2c9f9063b5ab50af",
+    "deploy/router/trader_release.py": "18fa2f70f7ccbbe121882b379676633b6b994a434497131da4cdcce76eefd678",
+    "deploy/router/release_manifest.py": "6cda1dd2ead52f852dfda20119e8307bddb205f0b1cdda5cb6bfc227be4d10bb",
+    "deploy/router/brain_cli_install.py": "00c29b13e4c6425e1fa4fd2ea0d2003cf543d35e92d07a7b9929c10036da271a",
+    "deploy/router/brain_root_policy.py": "d767df33e093fedd70660a5eacad77f2ef79f5e374dfa4beebb5dc2c2362087c",
+    "deploy/router/brain_spawn_helper.py": "5b73edeac54c39e81d887bdaf482088a9c28ceb31f57070aa8a95f6ca2da21d8",
+    "deploy/router/brain_account_homes.py": "1764b7a80251c7f4c377bcf7128c2201ee29dfbf349fc2fe5c4cd714a9aac9e8"
+  },
+  "schema_not_5cc": true,
+  "review_status_descriptive_not_permit": true,
+  "source0_review_head_is_not_qualification_head": true,
+  "required_B_A_independent": true,
+  "current_B": "Actual P6-DEFAULT-H3-4C23-B-20261124 LEG_RUNNING/fullPG GREEN/B17",
+  "required_A": "Original selector4 paths; actual terminal A independently required, none reused",
+  "new_source_review_or_wrapper_requested": false,
+  "no_driver_or_PLAN_or_product_import_or_test_or_qual_or_SSH_native": true,
+  "driver_sha256": "515676a7d37817ffbc6c909408acc5dcdb451212c3c62776e348aa59194b2fc6",
+  "inverse_unrelated_R4_normalized_text_held": true,
+  "line_endings": "R5 LF; R4 CRLF. Inverse source-text comparison normalizes line endings explicitly; raw equality is not claimed."
+}

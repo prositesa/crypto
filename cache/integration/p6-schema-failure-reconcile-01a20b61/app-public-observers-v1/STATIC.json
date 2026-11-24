@@ -1,0 +1,51 @@
+{
+  "candidate_sha256": "803d781ba3c541b3fe9c638fa0c66582ff0bf72aa7015c19069d312abfc6c153",
+  "checks": [
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--no-cache",
+        "--stdin-filename",
+        "tests/unit/service/test_app.py",
+        "-"
+      ],
+      "exit": 0,
+      "name": "ruff",
+      "stderr": "",
+      "stdout": "All checks passed!\n"
+    },
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "--stdin-filename",
+        "tests/unit/service/test_app.py",
+        "-"
+      ],
+      "exit": 0,
+      "name": "format",
+      "stderr": "",
+      "stdout": ""
+    },
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\mypy.exe",
+        "--strict",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-schema-failure-reconcile-01a20b61\\app-public-observers-v1\\mypy",
+        "--shadow-file",
+        "tests/unit/service/test_app.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-schema-failure-reconcile-01a20b61\\app-public-observers-v1\\source\\tests\\unit\\service\\test_app.py",
+        "tests/unit/service/test_app.py"
+      ],
+      "exit": 0,
+      "name": "mypy",
+      "stderr": "",
+      "stdout": "Success: no issues found in 1 source file\r\n"
+    }
+  ],
+  "product_runtime": false,
+  "status": "STATIC_GREEN"
+}

@@ -2291,3 +2291,8 @@ User 2026-11-24 («اي»), on Claude's proposed order so the data side work doe
 ## 2026-11-24 — Phase6 assigned to Codex through full closure
 
 P6-FULL-CLOSURE-01a20b61-20261124: user «اكمل المرحلة السادسه حتى الاغلاق الكامل عندك مساحة نكفي بالراوتر والجهاز للفحوصات». Continue the existing Phase6 source and saved evidence through actual complete closure, using available laptop/router test capacity under the existing official Linux/native runners, maximum two native jobs, phase dependencies, shared simplification baseline and user-only account/RouterOS/LIVE boundaries. No acceptance or waived gate is implied by capacity. Existing Phase5/data owners are preserved.
+## PUBLIC-RECORDER-RAW-CLOCK-20261124 — وقت استقبال التسجيل مستقل (2026-11-24)
+
+عرض كوديكس القياس: فحص الساعة المعماري رفض قراءتي وقت المضيف في مسجّل البيانات المستقل؛ بيئة المسجّل الفعلية فيها websockets17.2 ولا توجد pydantic أو حزمة البوت، فربط المسجّل بساعة البوت يضيف تبعيات لا يحتاجها التسجيل. أوصى بإبقاء وقت وصول بيانات التسجيل مستقلًا مع إبقاء ساعة التداول وحمايتها. جواب المستخدم: «اعتمد وقت التسجيل المستقل (الموصى به)».
+
+Approved scope: the standalone public recorder/history workers may read raw host receive time and monotonic pacing in their small named clock helpers. This metadata is archival receive time, never execution freshness, risk admission, exchange-clock authority or trading readiness. Existing trading and safe-box clocks and their architecture checks remain. Keep the allowance narrow to scripts/public_market_recorder.py now_ms/monotonic_s and scripts/public_market_history.py utc_ms/monotonic_s; every other raw read remains checked. No Pydantic/core installation is required merely to obtain a timestamp for these standalone archives.

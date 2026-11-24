@@ -1,0 +1,438 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/dash/test_core_market.py tests/architecture/test_tripwires.py
+........................................................................ [ 19%]
+........................................................................ [ 39%]
+........................................................................ [ 59%]
+........................................................................ [ 78%]
+...........................................................F.......F.F.. [ 98%]
+......                                                                   [100%]
+=================================== FAILURES ===================================
+_ test_portal_market_fourth_channel_refuses_same_raw_mutants[_MarketChannel-__aenter__-task = self._operation = asyncio.create_task(self._open())-task = asyncio.create_task(self._open())] _
+
+owner = '_MarketChannel', method = '__aenter__'
+before = 'task = self._operation = asyncio.create_task(self._open())'
+after = 'task = asyncio.create_task(self._open())'
+
+    @pytest.mark.parametrize(
+        ("owner", "method", "before", "after"),
+        [
+            ("PortalCoreClient", "subscribe", "self._market_channel is None", "True"),
+            ("_MarketChannel", "__init__", "symbols, self._request_id", 'symbols, "foreign"'),
+            ("_MarketChannel", "_current", "os.geteuid() == _PORTAL_UID", "os.geteuid() == _CORE_UID"),
+            ("_MarketChannel", "_open", "self._endpoint.open()", "pass"),
+            ("_MarketChannel", "_open", "self._path, limit=", 'Path("/run/foreign.sock"), limit='),
+            (
+                "_MarketChannel",
+                "_open",
+                "limit=hw.MAX_FRAME_BYTES + FRAME_HEADER_BYTES",
+                "limit=hw.MAX_FRAME_BYTES * 2",
+            ),
+            (
+                "_MarketChannel",
+                "_open",
+                "asyncio.timeout(_TIMEOUT_S)",
+                "asyncio.timeout(_TIMEOUT_S + 1)",
+            ),
+            (
+                "_MarketChannel",
+                "_open",
+                "self._peer_identity = _peer(self._writer, self._endpoint)",
+                "self._peer_identity = None",
+            ),
+            (
+                "_MarketChannel",
+                "_open",
+                "self._writer.write(self._frame)",
+                'self._writer.write(b"FOREIGN")',
+            ),
+            ("_MarketChannel", "_open", "await self._writer.drain()", "self._writer.drain()"),
+            (
+                "_MarketChannel",
+                "_open",
+                "hw.market_channel_ack(frame, self._request_id)",
+                'hw.market_channel_ack(frame, "foreign")',
+            ),
+            ("_MarketChannel", "_open", "return None", "return await self._open()"),
+            (
+                "_MarketChannel",
+                "_frame_read",
+                "        first = await reader.read(1)",
+                (
+                    "        async with asyncio.timeout(_TIMEOUT_"
+                    "S):\n            first = await reader.read(1)"
+                ),
+            ),
+            (
+                "_MarketChannel",
+                "_frame_read",
+                "asyncio.timeout(_TIMEOUT_S)",
+                "asyncio.timeout(_TIMEOUT_S + 1)",
+            ),
+            ("_MarketChannel", "_frame_read", "FRAME_HEADER_BYTES - 1", "FRAME_HEADER_BYTES"),
+            ("_MarketChannel", "_frame_read", "frame_length(header)", "hw.MAX_FRAME_BYTES"),
+            (
+                "_MarketChannel",
+                "__aenter__",
+                "task = self._operation = asyncio.create_task(self._open())",
+                "task = asyncio.create_task(self._open())",
+            ),
+            ("_MarketChannel", "next", "self._sequence + 1", "self._sequence + 0"),
+            ("_MarketChannel", "next", "current >= old", "current >= 0"),
+            (
+                "_MarketChannel",
+                "next",
+                "hw.market_channel_update(frame, self._request_id)",
+                'hw.market_channel_update(frame, "foreign")',
+            ),
+            ("_MarketChannel", "next", "if task is not None and task.done():", "if True:"),
+            ("_MarketChannel", "close", "task.cancel()", "pass"),
+            (
+                "_MarketChannel",
+                "close",
+                "await asyncio.gather(task, return_exceptions=True)",
+                "asyncio.gather(task, return_exceptions=True)",
+            ),
+            (
+                "_MarketChannel",
+                "close",
+                "_close_exchange(self._writer, self._endpoint)",
+                "_close_exchange(None, self._endpoint)",
+            ),
+            (
+                "_MarketChannel",
+                "close",
+                "        try:\n            await asyncio.shield(cleanup)",
+                "        try:\n            asyncio.shield(cleanup)",
+            ),
+            (
+                "_MarketChannel",
+                "close",
+                "if not cleanup.cancelled() and cleanup.exception() is None:",
+                "if True:",
+            ),
+            (
+                "module",
+                "_close_exchange",
+                "raise primary from secondary",
+                "raise secondary from primary",
+            ),
+        ],
+    )
+    def test_portal_market_fourth_channel_refuses_same_raw_mutants(
+        owner: str, method: str, before: str, after: str
+    ) -> None:
+        source = (SRC_ROOT / "trader_dash/core.py").read_text(encoding="utf-8")
+        tree = ast.parse(source)
+        _assert_portal_market_context(tree)
+        declaration = tree if owner == "module" else _portal_core_class(tree, owner)
+        selected = _portal_core_function(declaration, method)
+        assert selected.end_lineno is not None
+        lines = source.splitlines(keepends=True)
+        span = "".join(lines[selected.lineno - 1 : selected.end_lineno])
+        assert span.count(before) == 1
+        replaced = span.replace(before, after, 1)
+        assert replaced.replace(after, before, 1) == span
+        changed = (
+            "".join(lines[: selected.lineno - 1]) + replaced + "".join(lines[selected.end_lineno :])
+        )
+        original = scan_scope_law(tree, "src/trader_dash/core.py")
+        findings = scan_scope_law(ast.parse(changed), "src/trader_dash/core.py")
+        assert [(row.rule, row.detail) for row in findings] == [
+            (row.rule, row.detail) for row in original
+        ]
+        assert apply_grants(findings, PORTAL_CORE_GRANTS + PORTAL_DISABLE_GRANTS) == []
+>       with pytest.raises(AssertionError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE AssertionError
+
+tests/architecture/test_tripwires.py:6220: Failed
+_ test_portal_market_fourth_channel_refuses_same_raw_mutants[_MarketChannel-close-        try:\n            await asyncio.shield(cleanup)-        try:\n            asyncio.shield(cleanup)] _
+
+owner = '_MarketChannel', method = 'close'
+before = '        try:\n            await asyncio.shield(cleanup)'
+after = '        try:\n            asyncio.shield(cleanup)'
+
+    @pytest.mark.parametrize(
+        ("owner", "method", "before", "after"),
+        [
+            ("PortalCoreClient", "subscribe", "self._market_channel is None", "True"),
+            ("_MarketChannel", "__init__", "symbols, self._request_id", 'symbols, "foreign"'),
+            ("_MarketChannel", "_current", "os.geteuid() == _PORTAL_UID", "os.geteuid() == _CORE_UID"),
+            ("_MarketChannel", "_open", "self._endpoint.open()", "pass"),
+            ("_MarketChannel", "_open", "self._path, limit=", 'Path("/run/foreign.sock"), limit='),
+            (
+                "_MarketChannel",
+                "_open",
+                "limit=hw.MAX_FRAME_BYTES + FRAME_HEADER_BYTES",
+                "limit=hw.MAX_FRAME_BYTES * 2",
+            ),
+            (
+                "_MarketChannel",
+                "_open",
+                "asyncio.timeout(_TIMEOUT_S)",
+                "asyncio.timeout(_TIMEOUT_S + 1)",
+            ),
+            (
+                "_MarketChannel",
+                "_open",
+                "self._peer_identity = _peer(self._writer, self._endpoint)",
+                "self._peer_identity = None",
+            ),
+            (
+                "_MarketChannel",
+                "_open",
+                "self._writer.write(self._frame)",
+                'self._writer.write(b"FOREIGN")',
+            ),
+            ("_MarketChannel", "_open", "await self._writer.drain()", "self._writer.drain()"),
+            (
+                "_MarketChannel",
+                "_open",
+                "hw.market_channel_ack(frame, self._request_id)",
+                'hw.market_channel_ack(frame, "foreign")',
+            ),
+            ("_MarketChannel", "_open", "return None", "return await self._open()"),
+            (
+                "_MarketChannel",
+                "_frame_read",
+                "        first = await reader.read(1)",
+                (
+                    "        async with asyncio.timeout(_TIMEOUT_"
+                    "S):\n            first = await reader.read(1)"
+                ),
+            ),
+            (
+                "_MarketChannel",
+                "_frame_read",
+                "asyncio.timeout(_TIMEOUT_S)",
+                "asyncio.timeout(_TIMEOUT_S + 1)",
+            ),
+            ("_MarketChannel", "_frame_read", "FRAME_HEADER_BYTES - 1", "FRAME_HEADER_BYTES"),
+            ("_MarketChannel", "_frame_read", "frame_length(header)", "hw.MAX_FRAME_BYTES"),
+            (
+                "_MarketChannel",
+                "__aenter__",
+                "task = self._operation = asyncio.create_task(self._open())",
+                "task = asyncio.create_task(self._open())",
+            ),
+            ("_MarketChannel", "next", "self._sequence + 1", "self._sequence + 0"),
+            ("_MarketChannel", "next", "current >= old", "current >= 0"),
+            (
+                "_MarketChannel",
+                "next",
+                "hw.market_channel_update(frame, self._request_id)",
+                'hw.market_channel_update(frame, "foreign")',
+            ),
+            ("_MarketChannel", "next", "if task is not None and task.done():", "if True:"),
+            ("_MarketChannel", "close", "task.cancel()", "pass"),
+            (
+                "_MarketChannel",
+                "close",
+                "await asyncio.gather(task, return_exceptions=True)",
+                "asyncio.gather(task, return_exceptions=True)",
+            ),
+            (
+                "_MarketChannel",
+                "close",
+                "_close_exchange(self._writer, self._endpoint)",
+                "_close_exchange(None, self._endpoint)",
+            ),
+            (
+                "_MarketChannel",
+                "close",
+                "        try:\n            await asyncio.shield(cleanup)",
+                "        try:\n            asyncio.shield(cleanup)",
+            ),
+            (
+                "_MarketChannel",
+                "close",
+                "if not cleanup.cancelled() and cleanup.exception() is None:",
+                "if True:",
+            ),
+            (
+                "module",
+                "_close_exchange",
+                "raise primary from secondary",
+                "raise secondary from primary",
+            ),
+        ],
+    )
+    def test_portal_market_fourth_channel_refuses_same_raw_mutants(
+        owner: str, method: str, before: str, after: str
+    ) -> None:
+        source = (SRC_ROOT / "trader_dash/core.py").read_text(encoding="utf-8")
+        tree = ast.parse(source)
+        _assert_portal_market_context(tree)
+        declaration = tree if owner == "module" else _portal_core_class(tree, owner)
+        selected = _portal_core_function(declaration, method)
+        assert selected.end_lineno is not None
+        lines = source.splitlines(keepends=True)
+        span = "".join(lines[selected.lineno - 1 : selected.end_lineno])
+        assert span.count(before) == 1
+        replaced = span.replace(before, after, 1)
+        assert replaced.replace(after, before, 1) == span
+        changed = (
+            "".join(lines[: selected.lineno - 1]) + replaced + "".join(lines[selected.end_lineno :])
+        )
+        original = scan_scope_law(tree, "src/trader_dash/core.py")
+        findings = scan_scope_law(ast.parse(changed), "src/trader_dash/core.py")
+        assert [(row.rule, row.detail) for row in findings] == [
+            (row.rule, row.detail) for row in original
+        ]
+        assert apply_grants(findings, PORTAL_CORE_GRANTS + PORTAL_DISABLE_GRANTS) == []
+>       with pytest.raises(AssertionError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE AssertionError
+
+tests/architecture/test_tripwires.py:6220: Failed
+_ test_portal_market_fourth_channel_refuses_same_raw_mutants[module-_close_exchange-raise primary from secondary-raise secondary from primary] _
+
+owner = 'module', method = '_close_exchange'
+before = 'raise primary from secondary', after = 'raise secondary from primary'
+
+    @pytest.mark.parametrize(
+        ("owner", "method", "before", "after"),
+        [
+            ("PortalCoreClient", "subscribe", "self._market_channel is None", "True"),
+            ("_MarketChannel", "__init__", "symbols, self._request_id", 'symbols, "foreign"'),
+            ("_MarketChannel", "_current", "os.geteuid() == _PORTAL_UID", "os.geteuid() == _CORE_UID"),
+            ("_MarketChannel", "_open", "self._endpoint.open()", "pass"),
+            ("_MarketChannel", "_open", "self._path, limit=", 'Path("/run/foreign.sock"), limit='),
+            (
+                "_MarketChannel",
+                "_open",
+                "limit=hw.MAX_FRAME_BYTES + FRAME_HEADER_BYTES",
+                "limit=hw.MAX_FRAME_BYTES * 2",
+            ),
+            (
+                "_MarketChannel",
+                "_open",
+                "asyncio.timeout(_TIMEOUT_S)",
+                "asyncio.timeout(_TIMEOUT_S + 1)",
+            ),
+            (
+                "_MarketChannel",
+                "_open",
+                "self._peer_identity = _peer(self._writer, self._endpoint)",
+                "self._peer_identity = None",
+            ),
+            (
+                "_MarketChannel",
+                "_open",
+                "self._writer.write(self._frame)",
+                'self._writer.write(b"FOREIGN")',
+            ),
+            ("_MarketChannel", "_open", "await self._writer.drain()", "self._writer.drain()"),
+            (
+                "_MarketChannel",
+                "_open",
+                "hw.market_channel_ack(frame, self._request_id)",
+                'hw.market_channel_ack(frame, "foreign")',
+            ),
+            ("_MarketChannel", "_open", "return None", "return await self._open()"),
+            (
+                "_MarketChannel",
+                "_frame_read",
+                "        first = await reader.read(1)",
+                (
+                    "        async with asyncio.timeout(_TIMEOUT_"
+                    "S):\n            first = await reader.read(1)"
+                ),
+            ),
+            (
+                "_MarketChannel",
+                "_frame_read",
+                "asyncio.timeout(_TIMEOUT_S)",
+                "asyncio.timeout(_TIMEOUT_S + 1)",
+            ),
+            ("_MarketChannel", "_frame_read", "FRAME_HEADER_BYTES - 1", "FRAME_HEADER_BYTES"),
+            ("_MarketChannel", "_frame_read", "frame_length(header)", "hw.MAX_FRAME_BYTES"),
+            (
+                "_MarketChannel",
+                "__aenter__",
+                "task = self._operation = asyncio.create_task(self._open())",
+                "task = asyncio.create_task(self._open())",
+            ),
+            ("_MarketChannel", "next", "self._sequence + 1", "self._sequence + 0"),
+            ("_MarketChannel", "next", "current >= old", "current >= 0"),
+            (
+                "_MarketChannel",
+                "next",
+                "hw.market_channel_update(frame, self._request_id)",
+                'hw.market_channel_update(frame, "foreign")',
+            ),
+            ("_MarketChannel", "next", "if task is not None and task.done():", "if True:"),
+            ("_MarketChannel", "close", "task.cancel()", "pass"),
+            (
+                "_MarketChannel",
+                "close",
+                "await asyncio.gather(task, return_exceptions=True)",
+                "asyncio.gather(task, return_exceptions=True)",
+            ),
+            (
+                "_MarketChannel",
+                "close",
+                "_close_exchange(self._writer, self._endpoint)",
+                "_close_exchange(None, self._endpoint)",
+            ),
+            (
+                "_MarketChannel",
+                "close",
+                "        try:\n            await asyncio.shield(cleanup)",
+                "        try:\n            asyncio.shield(cleanup)",
+            ),
+            (
+                "_MarketChannel",
+                "close",
+                "if not cleanup.cancelled() and cleanup.exception() is None:",
+                "if True:",
+            ),
+            (
+                "module",
+                "_close_exchange",
+                "raise primary from secondary",
+                "raise secondary from primary",
+            ),
+        ],
+    )
+    def test_portal_market_fourth_channel_refuses_same_raw_mutants(
+        owner: str, method: str, before: str, after: str
+    ) -> None:
+        source = (SRC_ROOT / "trader_dash/core.py").read_text(encoding="utf-8")
+        tree = ast.parse(source)
+        _assert_portal_market_context(tree)
+        declaration = tree if owner == "module" else _portal_core_class(tree, owner)
+        selected = _portal_core_function(declaration, method)
+        assert selected.end_lineno is not None
+        lines = source.splitlines(keepends=True)
+        span = "".join(lines[selected.lineno - 1 : selected.end_lineno])
+        assert span.count(before) == 1
+        replaced = span.replace(before, after, 1)
+        assert replaced.replace(after, before, 1) == span
+        changed = (
+            "".join(lines[: selected.lineno - 1]) + replaced + "".join(lines[selected.end_lineno :])
+        )
+        original = scan_scope_law(tree, "src/trader_dash/core.py")
+        findings = scan_scope_law(ast.parse(changed), "src/trader_dash/core.py")
+        assert [(row.rule, row.detail) for row in findings] == [
+            (row.rule, row.detail) for row in original
+        ]
+        assert apply_grants(findings, PORTAL_CORE_GRANTS + PORTAL_DISABLE_GRANTS) == []
+>       with pytest.raises(AssertionError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE AssertionError
+
+tests/architecture/test_tripwires.py:6220: Failed
+=========================== short test summary info ============================
+FAILED tests/architecture/test_tripwires.py::test_portal_market_fourth_channel_refuses_same_raw_mutants[_MarketChannel-__aenter__-task = self._operation = asyncio.create_task(self._open())-task = asyncio.create_task(self._open())]
+FAILED tests/architecture/test_tripwires.py::test_portal_market_fourth_channel_refuses_same_raw_mutants[_MarketChannel-close-        try:\n            await asyncio.shield(cleanup)-        try:\n            asyncio.shield(cleanup)]
+FAILED tests/architecture/test_tripwires.py::test_portal_market_fourth_channel_refuses_same_raw_mutants[module-_close_exchange-raise primary from secondary-raise secondary from primary]
+3 failed, 363 passed in 210.32s (0:03:30)
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-24T03:27:53.195955+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 230644, "steps": {"snapshot": {"exit": 0, "seconds": 65.5, "tail": "{\"files\": 2571, \"directories\": 208, \"skipped\": 0}", "files": 2571, "directories": 208, "skipped": 0}, "install": {"exit": 0, "seconds": 1.8, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 212.2, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 3, "passed": 363}, "deselected": 0, "failures": [{"id": "tests/architecture/test_tripwires.py::test_portal_market_fourth_channel_refuses_same_raw_mutants[_MarketChannel-__aenter__-task = self._operation = asyncio.create_task(self._open())-task = asyncio.create_task(self._open())]", "kind": "failed", "fingerprint": "ad44c627ffe2db28047cfbfe35bd5e9fdd27334da732fdb33c1cae0c56e78f5a", "lines": ["E       Failed: DID NOT RAISE AssertionError"]}, {"id": "tests/architecture/test_tripwires.py::test_portal_market_fourth_channel_refuses_same_raw_mutants[_MarketChannel-close-        try:\\n            await asyncio.shield(cleanup)-        try:\\n            asyncio.shield(cleanup)]", "kind": "failed", "fingerprint": "ad44c627ffe2db28047cfbfe35bd5e9fdd27334da732fdb33c1cae0c56e78f5a", "lines": ["E       Failed: DID NOT RAISE AssertionError"]}, {"id": "tests/architecture/test_tripwires.py::test_portal_market_fourth_channel_refuses_same_raw_mutants[module-_close_exchange-raise primary from secondary-raise secondary from primary]", "kind": "failed", "fingerprint": "ad44c627ffe2db28047cfbfe35bd5e9fdd27334da732fdb33c1cae0c56e78f5a", "lines": ["E       Failed: DID NOT RAISE AssertionError"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/architecture/test_tripwires.py::test_portal_market_fourth_channel_refuses_same_raw_mutants[_MarketChannel-__aenter__-task = self._operation = asyncio.create_task(self._open())-task = asyncio.create_task(self._open())]
+  - failed: tests/architecture/test_tripwires.py::test_portal_market_fourth_channel_refuses_same_raw_mutants[_MarketChannel-close-        try:\n            await asyncio.shield(cleanup)-        try:\n            asyncio.shield(cleanup)]
+  - failed: tests/architecture/test_tripwires.py::test_portal_market_fourth_channel_refuses_same_raw_mutants[module-_close_exchange-raise primary from secondary-raise secondary from primary]
+RED DIAG-P6-PORTAL-CONTRACT-B: pytest-B: 4 finding(s)

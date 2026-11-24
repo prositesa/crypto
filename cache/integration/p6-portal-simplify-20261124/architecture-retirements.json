@@ -390,5 +390,14 @@
     "sha256": "8bb12abc6e36b033a9014cdf387e7d53fef1f28d02dacb0bfdae6deb3c8e33e4",
     "status": "ADAPTED_REAL_BOUNDARY_AND_AUTH_REMOVAL",
     "reason": "Cancelled runtime code/class/callable/closure/capsule authentication removed; real grants, native UID/FD/peer, wire size/correlation/EOF, HTTP metadata/CSRF, one-use state, stream sequence/loss, deadlines and awaited cleanup expectations retained and pointed at direct actual functions."
+  },
+  {
+    "path": "tests/architecture/test_tripwires.py",
+    "node": "_HTTP_OPERATION_CAPSULES",
+    "kind": "Assign",
+    "source_head": "10253b2e360bee0812e1ab4ed85dbddd8a1b6b3b",
+    "sha256": "7f530b6edf216d7d32eec36ee81d79eb42fc45c97f8427831956937e0540a907",
+    "status": "RETIRED_AUTH_ONLY",
+    "reason": "Cancelled source-witness operation capsule catalogue; real HTTP external/CSRF/current-account assertions preserved in direct-operation checks."
   }
 ]

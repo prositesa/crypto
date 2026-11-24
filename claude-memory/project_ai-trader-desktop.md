@@ -65,3 +65,8 @@ Receipt runs lock their worktree (2026-11-18, AGENTS lesson 83): run_with_receip
 
 
 - Router image replacement preservation (2026-11-24): resolve executable paths before assuming global /usr/local/bin installations. The six observed AI CLIs are inside the shared /home/trader mount; preserve it with /data and /etc/ssh/keys. Image hook drops uid/gid1000 before opening /data/boot.log (0600), then independently starts existing recorder/history scripts. Observe actual entrypoint SHA, held locks and growing day files after a user-only swap; no production pytest. Keep the old root/layers for rollback until startup is observed. Current image, inventory and task outcomes remain in HANDOFF.
+
+
+- P7 structured errors/notes (2026-11-24): pytest.raises(match=...) includes exception __notes__. Assert exact structured code/args and cleanup notes separately; keep original failure/cancellation and descriptor evidence. A message regex must not force useful product notes to be removed.
+- P7 native routing: closed test/test2/test3 pytest targets run ordinary tests as uid1000; their availability does not implement the separate privileged native55 installer control. Actual Root source/IMAGE/payload custody and the official fixed runner remain necessary. Staged pinned tool wheels or a source-only cache proposal grant no execution/release authority.
+- Windows tool staging: if pip reports No usable temporary directory, preserve that error and scope child TEMP/TMP to a verified owned canonical cache directory; use isolated/hash-required download with no shared-cache writes. This is tooling only, never a Windows product test.

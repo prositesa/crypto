@@ -1,0 +1,71 @@
+{
+ "label": "DIAG-P6-PORTAL-CONTRACT-B",
+ "head": "1918931df56f8197084229c0799e8006de9f996a",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/architecture/test_tripwires.py::test_portal_market_fourth_channel_refuses_same_raw_mutants[_MarketChannel-__aenter__-task = self._operation = asyncio.create_task(self._open())-task = asyncio.create_task(self._open())]",
+  "failed: tests/architecture/test_tripwires.py::test_portal_market_fourth_channel_refuses_same_raw_mutants[_MarketChannel-close-        try:\\n            await asyncio.shield(cleanup)-        try:\\n            asyncio.shield(cleanup)]",
+  "failed: tests/architecture/test_tripwires.py::test_portal_market_fourth_channel_refuses_same_raw_mutants[module-_close_exchange-raise primary from secondary-raise secondary from primary]"
+ ],
+ "started_utc": "2026-11-24T03:27:53.195955+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 230644,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 65.5,
+   "tail": "{\"files\": 2571, \"directories\": 208, \"skipped\": 0}",
+   "files": 2571,
+   "directories": 208,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 1.8,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 212.2,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 3,
+     "passed": 363
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/architecture/test_tripwires.py::test_portal_market_fourth_channel_refuses_same_raw_mutants[_MarketChannel-__aenter__-task = self._operation = asyncio.create_task(self._open())-task = asyncio.create_task(self._open())]",
+      "kind": "failed",
+      "fingerprint": "ad44c627ffe2db28047cfbfe35bd5e9fdd27334da732fdb33c1cae0c56e78f5a",
+      "lines": [
+       "E       Failed: DID NOT RAISE AssertionError"
+      ]
+     },
+     {
+      "id": "tests/architecture/test_tripwires.py::test_portal_market_fourth_channel_refuses_same_raw_mutants[_MarketChannel-close-        try:\\n            await asyncio.shield(cleanup)-        try:\\n            asyncio.shield(cleanup)]",
+      "kind": "failed",
+      "fingerprint": "ad44c627ffe2db28047cfbfe35bd5e9fdd27334da732fdb33c1cae0c56e78f5a",
+      "lines": [
+       "E       Failed: DID NOT RAISE AssertionError"
+      ]
+     },
+     {
+      "id": "tests/architecture/test_tripwires.py::test_portal_market_fourth_channel_refuses_same_raw_mutants[module-_close_exchange-raise primary from secondary-raise secondary from primary]",
+      "kind": "failed",
+      "fingerprint": "ad44c627ffe2db28047cfbfe35bd5e9fdd27334da732fdb33c1cae0c56e78f5a",
+      "lines": [
+       "E       Failed: DID NOT RAISE AssertionError"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

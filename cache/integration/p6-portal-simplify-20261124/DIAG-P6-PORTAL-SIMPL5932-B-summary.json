@@ -1,0 +1,975 @@
+{
+ "label": "DIAG-P6-PORTAL-SIMPL5932-B",
+ "head": "5932002731da2ffdb4b6bfe72c7288aa9b4bbeb9",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/dash/test_core_market.py::test_genuine_market_updates_keep_original_values_and_scalar_read_independent",
+  "failed: tests/unit/dash/test_core_market.py::test_invalid_symbol_data_refuses_before_reserving_or_opening_native_channel[symbols0]",
+  "failed: tests/unit/dash/test_core_market.py::test_invalid_symbol_data_refuses_before_reserving_or_opening_native_channel[symbols1]",
+  "failed: tests/unit/dash/test_core_market.py::test_invalid_symbol_data_refuses_before_reserving_or_opening_native_channel[symbols2]",
+  "failed: tests/unit/dash/test_core_market.py::test_invalid_symbol_data_refuses_before_reserving_or_opening_native_channel[symbols3]",
+  "failed: tests/unit/dash/test_core_market.py::test_invalid_symbol_data_refuses_before_reserving_or_opening_native_channel[symbols4]",
+  "failed: tests/unit/dash/test_core_market.py::test_invalid_symbol_data_refuses_before_reserving_or_opening_native_channel[symbols5]",
+  "failed: tests/unit/dash/test_core_market.py::test_invalid_symbol_data_refuses_before_reserving_or_opening_native_channel[symbols6]",
+  "failed: tests/unit/dash/test_core_market.py::test_invalid_symbol_data_refuses_before_reserving_or_opening_native_channel[symbols7]",
+  "failed: tests/unit/dash/test_core_market.py::test_invalid_symbol_data_refuses_before_reserving_or_opening_native_channel[symbols8]",
+  "failed: tests/unit/dash/test_core_market.py::test_idle_read_cancellation_and_close_retire_actual_stream_fds_and_subscription[cancel_next]",
+  "failed: tests/unit/dash/test_core_market.py::test_idle_read_cancellation_and_close_retire_actual_stream_fds_and_subscription[channel_close]",
+  "failed: tests/unit/dash/test_core_market.py::test_idle_read_cancellation_and_close_retire_actual_stream_fds_and_subscription[parent_close]",
+  "failed: tests/unit/dash/test_core_market.py::test_changed_real_update_frames_refuse_and_close_before_healthy_restoration[request_id]",
+  "failed: tests/unit/dash/test_core_market.py::test_changed_real_update_frames_refuse_and_close_before_healthy_restoration[version]",
+  "failed: tests/unit/dash/test_core_market.py::test_changed_real_update_frames_refuse_and_close_before_healthy_restoration[sequence]",
+  "failed: tests/unit/dash/test_core_market.py::test_changed_real_update_frames_refuse_and_close_before_healthy_restoration[negative_loss]",
+  "failed: tests/unit/dash/test_core_market.py::test_changed_real_update_frames_refuse_and_close_before_healthy_restoration[duplicate_ack]",
+  "failed: tests/unit/dash/test_core_market.py::test_changed_real_update_frames_refuse_and_close_before_healthy_restoration[oversize]",
+  "failed: tests/unit/dash/test_core_market.py::test_changed_real_update_frames_refuse_and_close_before_healthy_restoration[partial_header]",
+  "failed: tests/unit/dash/test_core_market.py::test_changed_real_update_frames_refuse_and_close_before_healthy_restoration[partial_body]",
+  "failed: tests/unit/dash/test_core_market.py::test_real_hub_drop_oldest_256_loss_is_not_relabelled_as_a_sequence_gap",
+  "failed: tests/architecture/test_tripwires.py::test_portal_core_network_grants_are_exact_live_and_context_bounded",
+  "failed: tests/architecture/test_tripwires.py::test_portal_disable_method_rows_and_all_original_raw_findings_are_closed",
+  "failed: tests/architecture/test_tripwires.py::test_portal_disable_same_raw_method_rows_refuse_changed_consumption[lookup]",
+  "failed: tests/architecture/test_tripwires.py::test_portal_market_fourth_owned_channel_context_is_closed",
+  "failed: tests/architecture/test_tripwires.py::test_portal_market_fourth_channel_refuses_same_raw_mutants[PortalCoreClient-subscribe-self._market_channel is None-True]",
+  "failed: tests/architecture/test_tripwires.py::test_portal_market_fourth_channel_refuses_same_raw_mutants[_MarketChannel-__init__-symbols, self._request_id-symbols, \"foreign\"]",
+  "failed: tests/architecture/test_tripwires.py::test_portal_market_fourth_channel_refuses_same_raw_mutants[_MarketChannel-_current-os.geteuid() == _PORTAL_UID-os.geteuid() == _CORE_UID]",
+  "failed: tests/architecture/test_tripwires.py::test_portal_market_fourth_channel_refuses_same_raw_mutants[_MarketChannel-_open-self._endpoint.open()-pass]",
+  "failed: tests/architecture/test_tripwires.py::test_portal_market_fourth_channel_refuses_same_raw_mutants[_MarketChannel-_open-self._path, limit=-Path(\"/run/foreign.sock\"), limit=]",
+  "failed: tests/architecture/test_tripwires.py::test_portal_market_fourth_channel_refuses_same_raw_mutants[_MarketChannel-_open-limit=hw.MAX_FRAME_BYTES + FRAME_HEADER_BYTES-limit=hw.MAX_FRAME_BYTES * 2]",
+  "failed: tests/architecture/test_tripwires.py::test_portal_market_fourth_channel_refuses_same_raw_mutants[_MarketChannel-_open-asyncio.timeout(_TIMEOUT_S)-asyncio.timeout(_TIMEOUT_S + 1)]",
+  "failed: tests/architecture/test_tripwires.py::test_portal_market_fourth_channel_refuses_same_raw_mutants[_MarketChannel-_open-self._peer_identity = _peer(self._writer, self._endpoint)-self._peer_identity = None]",
+  "failed: tests/architecture/test_tripwires.py::test_portal_market_fourth_channel_refuses_same_raw_mutants[_MarketChannel-_open-self._writer.write(self._frame)-self._writer.write(b\"FOREIGN\")]",
+  "failed: tests/architecture/test_tripwires.py::test_portal_market_fourth_channel_refuses_same_raw_mutants[_MarketChannel-_open-await self._writer.drain()-self._writer.drain()]",
+  "failed: tests/architecture/test_tripwires.py::test_portal_market_fourth_channel_refuses_same_raw_mutants[_MarketChannel-_open-hw.market_channel_ack(frame, self._request_id)-hw.market_channel_ack(frame, \"foreign\")]",
+  "failed: tests/architecture/test_tripwires.py::test_portal_market_fourth_channel_refuses_same_raw_mutants[_MarketChannel-_open-return None-return await self._open()]",
+  "failed: tests/architecture/test_tripwires.py::test_portal_market_fourth_channel_refuses_same_raw_mutants[_MarketChannel-_frame_read-        first = await reader.read(1)-        async with asyncio.timeout(_TIMEOUT_S):\\n            first = await reader.read(1)]",
+  "failed: tests/architecture/test_tripwires.py::test_portal_market_fourth_channel_refuses_same_raw_mutants[_MarketChannel-_frame_read-asyncio.timeout(_TIMEOUT_S)-asyncio.timeout(_TIMEOUT_S + 1)]",
+  "failed: tests/architecture/test_tripwires.py::test_portal_market_fourth_channel_refuses_same_raw_mutants[_MarketChannel-_frame_read-FRAME_HEADER_BYTES - 1-FRAME_HEADER_BYTES]",
+  "failed: tests/architecture/test_tripwires.py::test_portal_market_fourth_channel_refuses_same_raw_mutants[_MarketChannel-_frame_read-frame_length(header)-hw.MAX_FRAME_BYTES]",
+  "failed: tests/architecture/test_tripwires.py::test_portal_market_fourth_channel_refuses_same_raw_mutants[_MarketChannel-__aenter__-task = self._operation = asyncio.create_task(self._open())-task = asyncio.create_task(self._open())]",
+  "failed: tests/architecture/test_tripwires.py::test_portal_market_fourth_channel_refuses_same_raw_mutants[_MarketChannel-next-self._sequence + 1-self._sequence + 0]",
+  "failed: tests/architecture/test_tripwires.py::test_portal_market_fourth_channel_refuses_same_raw_mutants[_MarketChannel-next-current >= old-current >= 0]",
+  "failed: tests/architecture/test_tripwires.py::test_portal_market_fourth_channel_refuses_same_raw_mutants[_MarketChannel-next-hw.market_channel_update(frame, self._request_id)-hw.market_channel_update(frame, \"foreign\")]",
+  "failed: tests/architecture/test_tripwires.py::test_portal_market_fourth_channel_refuses_same_raw_mutants[_MarketChannel-next-if task is not None and task.done():-if True:]",
+  "failed: tests/architecture/test_tripwires.py::test_portal_market_fourth_channel_refuses_same_raw_mutants[_MarketChannel-close-task.cancel()-pass]",
+  "failed: tests/architecture/test_tripwires.py::test_portal_market_fourth_channel_refuses_same_raw_mutants[_MarketChannel-close-await asyncio.gather(task, return_exceptions=True)-asyncio.gather(task, return_exceptions=True)]",
+  "failed: tests/architecture/test_tripwires.py::test_portal_market_fourth_channel_refuses_same_raw_mutants[_MarketChannel-close-_close_exchange(self._writer, self._endpoint)-_close_exchange(None, self._endpoint)]",
+  "failed: tests/architecture/test_tripwires.py::test_portal_market_fourth_channel_refuses_same_raw_mutants[_MarketChannel-close-        try:\\n            await asyncio.shield(cleanup)-        try:\\n            asyncio.shield(cleanup)]",
+  "failed: tests/architecture/test_tripwires.py::test_portal_market_fourth_channel_refuses_same_raw_mutants[_MarketChannel-close-if not cleanup.cancelled() and cleanup.exception() is None:-if True:]",
+  "failed: tests/architecture/test_tripwires.py::test_portal_market_fourth_channel_refuses_same_raw_mutants[module-_close_exchange-raise primary from secondary-raise secondary from primary]",
+  "failed: tests/architecture/test_tripwires.py::test_portal_market_initial_currentness_failure_requires_owned_refusal_and_retirement[        try:\\n            self._current()\\n            task = self._operation-        self._current()\\n        try:\\n            task = self._operation]",
+  "failed: tests/architecture/test_tripwires.py::test_portal_market_initial_currentness_failure_requires_owned_refusal_and_retirement[        try:\\n            self._current()\\n            task = self._operation-        try:\\n            pass\\n            task = self._operation]",
+  "failed: tests/architecture/test_tripwires.py::test_portal_market_initial_currentness_failure_requires_owned_refusal_and_retirement[        try:\\n            self._current()\\n            task = self._operation-        try:\\n            if False:\\n                self._current()\\n            task = self._operation]",
+  "failed: tests/architecture/test_tripwires.py::test_portal_market_initial_currentness_failure_requires_owned_refusal_and_retirement[            self._current()\\n            task = self._operation = asyncio.create_task(self._frame_read())-            task = self._operation = asyncio.create_task(self._frame_read())\\n            self._current()]",
+  "failed: tests/architecture/test_tripwires.py::test_portal_market_initial_currentness_failure_requires_owned_refusal_and_retirement[        _require(condition=self._entered and self._operation is None)\\n        task: asyncio.Task[bytes | None] | None = None\\n        update: hw.MarketUpdate | None = None\\n        try:\\n            self._current()-        pass\\n        task: asyncio.Task[bytes | None] | None = None\\n        update: hw.MarketUpdate | None = None\\n        try:\\n            _require(condition=self._entered and self._operation is None)\\n            self._current()]",
+  "failed: tests/architecture/test_tripwires.py::test_portal_market_initial_currentness_failure_requires_owned_refusal_and_retirement[if task is not None and task.done():-if task.done():]",
+  "failed: tests/architecture/test_tripwires.py::test_portal_market_initial_currentness_failure_requires_owned_refusal_and_retirement[        except (OSError, TimeoutError, WireError, ValueError, asyncio.IncompleteReadError):\\n            try:\\n                await self.close()-        except (OSError, TimeoutError, WireError, ValueError, asyncio.IncompleteReadError):\\n            try:\\n                self.close()]",
+  "failed: tests/architecture/test_tripwires.py::test_portal_market_initial_currentness_failure_requires_owned_refusal_and_retirement[raise refused from secondary-raise secondary from refused]"
+ ],
+ "started_utc": "2026-11-24T03:16:10.694417+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 240224,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 62.4,
+   "tail": "{\"files\": 2571, \"directories\": 208, \"skipped\": 0}",
+   "files": 2571,
+   "directories": 208,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.3,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 356.6,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 61,
+     "passed": 653
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/dash/test_core_market.py::test_genuine_market_updates_keep_original_values_and_scalar_read_independent",
+      "kind": "failed",
+      "fingerprint": "a467f8d0639a5db8df3f6308146990ae143ae11164a00cd0c31271440d422178",
+      "lines": [
+       "E       AttributeError: module 'tests.unit.dash.test_core' has no attribute '_native_observation'"
+      ]
+     },
+     {
+      "id": "tests/unit/dash/test_core_market.py::test_invalid_symbol_data_refuses_before_reserving_or_opening_native_channel[symbols0]",
+      "kind": "failed",
+      "fingerprint": "a467f8d0639a5db8df3f6308146990ae143ae11164a00cd0c31271440d422178",
+      "lines": [
+       "E       AttributeError: module 'tests.unit.dash.test_core' has no attribute '_native_observation'"
+      ]
+     },
+     {
+      "id": "tests/unit/dash/test_core_market.py::test_invalid_symbol_data_refuses_before_reserving_or_opening_native_channel[symbols1]",
+      "kind": "failed",
+      "fingerprint": "a467f8d0639a5db8df3f6308146990ae143ae11164a00cd0c31271440d422178",
+      "lines": [
+       "E       AttributeError: module 'tests.unit.dash.test_core' has no attribute '_native_observation'"
+      ]
+     },
+     {
+      "id": "tests/unit/dash/test_core_market.py::test_invalid_symbol_data_refuses_before_reserving_or_opening_native_channel[symbols2]",
+      "kind": "failed",
+      "fingerprint": "a467f8d0639a5db8df3f6308146990ae143ae11164a00cd0c31271440d422178",
+      "lines": [
+       "E       AttributeError: module 'tests.unit.dash.test_core' has no attribute '_native_observation'"
+      ]
+     },
+     {
+      "id": "tests/unit/dash/test_core_market.py::test_invalid_symbol_data_refuses_before_reserving_or_opening_native_channel[symbols3]",
+      "kind": "failed",
+      "fingerprint": "a467f8d0639a5db8df3f6308146990ae143ae11164a00cd0c31271440d422178",
+      "lines": [
+       "E       AttributeError: module 'tests.unit.dash.test_core' has no attribute '_native_observation'"
+      ]
+     },
+     {
+      "id": "tests/unit/dash/test_core_market.py::test_invalid_symbol_data_refuses_before_reserving_or_opening_native_channel[symbols4]",
+      "kind": "failed",
+      "fingerprint": "a467f8d0639a5db8df3f6308146990ae143ae11164a00cd0c31271440d422178",
+      "lines": [
+       "E       AttributeError: module 'tests.unit.dash.test_core' has no attribute '_native_observation'"
+      ]
+     },
+     {
+      "id": "tests/unit/dash/test_core_market.py::test_invalid_symbol_data_refuses_before_reserving_or_opening_native_channel[symbols5]",
+      "kind": "failed",
+      "fingerprint": "a467f8d0639a5db8df3f6308146990ae143ae11164a00cd0c31271440d422178",
+      "lines": [
+       "E       AttributeError: module 'tests.unit.dash.test_core' has no attribute '_native_observation'"
+      ]
+     },
+     {
+      "id": "tests/unit/dash/test_core_market.py::test_invalid_symbol_data_refuses_before_reserving_or_opening_native_channel[symbols6]",
+      "kind": "failed",
+      "fingerprint": "a467f8d0639a5db8df3f6308146990ae143ae11164a00cd0c31271440d422178",
+      "lines": [
+       "E       AttributeError: module 'tests.unit.dash.test_core' has no attribute '_native_observation'"
+      ]
+     },
+     {
+      "id": "tests/unit/dash/test_core_market.py::test_invalid_symbol_data_refuses_before_reserving_or_opening_native_channel[symbols7]",
+      "kind": "failed",
+      "fingerprint": "a467f8d0639a5db8df3f6308146990ae143ae11164a00cd0c31271440d422178",
+      "lines": [
+       "E       AttributeError: module 'tests.unit.dash.test_core' has no attribute '_native_observation'"
+      ]
+     },
+     {
+      "id": "tests/unit/dash/test_core_market.py::test_invalid_symbol_data_refuses_before_reserving_or_opening_native_channel[symbols8]",
+      "kind": "failed",
+      "fingerprint": "a467f8d0639a5db8df3f6308146990ae143ae11164a00cd0c31271440d422178",
+      "lines": [
+       "E       AttributeError: module 'tests.unit.dash.test_core' has no attribute '_native_observation'"
+      ]
+     },
+     {
+      "id": "tests/unit/dash/test_core_market.py::test_idle_read_cancellation_and_close_retire_actual_stream_fds_and_subscription[cancel_next]",
+      "kind": "failed",
+      "fingerprint": "a467f8d0639a5db8df3f6308146990ae143ae11164a00cd0c31271440d422178",
+      "lines": [
+       "E       AttributeError: module 'tests.unit.dash.test_core' has no attribute '_native_observation'"
+      ]
+     },
+     {
+      "id": "tests/unit/dash/test_core_market.py::test_idle_read_cancellation_and_close_retire_actual_stream_fds_and_subscription[channel_close]",
+      "kind": "failed",
+      "fingerprint": "a467f8d0639a5db8df3f6308146990ae143ae11164a00cd0c31271440d422178",
+      "lines": [
+       "E       AttributeError: module 'tests.unit.dash.test_core' has no attribute '_native_observation'"
+      ]
+     },
+     {
+      "id": "tests/unit/dash/test_core_market.py::test_idle_read_cancellation_and_close_retire_actual_stream_fds_and_subscription[parent_close]",
+      "kind": "failed",
+      "fingerprint": "a467f8d0639a5db8df3f6308146990ae143ae11164a00cd0c31271440d422178",
+      "lines": [
+       "E       AttributeError: module 'tests.unit.dash.test_core' has no attribute '_native_observation'"
+      ]
+     },
+     {
+      "id": "tests/unit/dash/test_core_market.py::test_changed_real_update_frames_refuse_and_close_before_healthy_restoration[request_id]",
+      "kind": "failed",
+      "fingerprint": "a467f8d0639a5db8df3f6308146990ae143ae11164a00cd0c31271440d422178",
+      "lines": [
+       "E       AttributeError: module 'tests.unit.dash.test_core' has no attribute '_native_observation'"
+      ]
+     },
+     {
+      "id": "tests/unit/dash/test_core_market.py::test_changed_real_update_frames_refuse_and_close_before_healthy_restoration[version]",
+      "kind": "failed",
+      "fingerprint": "a467f8d0639a5db8df3f6308146990ae143ae11164a00cd0c31271440d422178",
+      "lines": [
+       "E       AttributeError: module 'tests.unit.dash.test_core' has no attribute '_native_observation'"
+      ]
+     },
+     {
+      "id": "tests/unit/dash/test_core_market.py::test_changed_real_update_frames_refuse_and_close_before_healthy_restoration[sequence]",
+      "kind": "failed",
+      "fingerprint": "a467f8d0639a5db8df3f6308146990ae143ae11164a00cd0c31271440d422178",
+      "lines": [
+       "E       AttributeError: module 'tests.unit.dash.test_core' has no attribute '_native_observation'"
+      ]
+     },
+     {
+      "id": "tests/unit/dash/test_core_market.py::test_changed_real_update_frames_refuse_and_close_before_healthy_restoration[negative_loss]",
+      "kind": "failed",
+      "fingerprint": "a467f8d0639a5db8df3f6308146990ae143ae11164a00cd0c31271440d422178",
+      "lines": [
+       "E       AttributeError: module 'tests.unit.dash.test_core' has no attribute '_native_observation'"
+      ]
+     },
+     {
+      "id": "tests/unit/dash/test_core_market.py::test_changed_real_update_frames_refuse_and_close_before_healthy_restoration[duplicate_ack]",
+      "kind": "failed",
+      "fingerprint": "a467f8d0639a5db8df3f6308146990ae143ae11164a00cd0c31271440d422178",
+      "lines": [
+       "E       AttributeError: module 'tests.unit.dash.test_core' has no attribute '_native_observation'"
+      ]
+     },
+     {
+      "id": "tests/unit/dash/test_core_market.py::test_changed_real_update_frames_refuse_and_close_before_healthy_restoration[oversize]",
+      "kind": "failed",
+      "fingerprint": "a467f8d0639a5db8df3f6308146990ae143ae11164a00cd0c31271440d422178",
+      "lines": [
+       "E       AttributeError: module 'tests.unit.dash.test_core' has no attribute '_native_observation'"
+      ]
+     },
+     {
+      "id": "tests/unit/dash/test_core_market.py::test_changed_real_update_frames_refuse_and_close_before_healthy_restoration[partial_header]",
+      "kind": "failed",
+      "fingerprint": "a467f8d0639a5db8df3f6308146990ae143ae11164a00cd0c31271440d422178",
+      "lines": [
+       "E       AttributeError: module 'tests.unit.dash.test_core' has no attribute '_native_observation'"
+      ]
+     },
+     {
+      "id": "tests/unit/dash/test_core_market.py::test_changed_real_update_frames_refuse_and_close_before_healthy_restoration[partial_body]",
+      "kind": "failed",
+      "fingerprint": "a467f8d0639a5db8df3f6308146990ae143ae11164a00cd0c31271440d422178",
+      "lines": [
+       "E       AttributeError: module 'tests.unit.dash.test_core' has no attribute '_native_observation'"
+      ]
+     },
+     {
+      "id": "tests/unit/dash/test_core_market.py::test_real_hub_drop_oldest_256_loss_is_not_relabelled_as_a_sequence_gap",
+      "kind": "failed",
+      "fingerprint": "a467f8d0639a5db8df3f6308146990ae143ae11164a00cd0c31271440d422178",
+      "lines": [
+       "E       AttributeError: module 'tests.unit.dash.test_core' has no attribute '_native_observation'"
+      ]
+     },
+     {
+      "id": "tests/architecture/test_tripwires.py::test_portal_core_network_grants_are_exact_live_and_context_bounded",
+      "kind": "failed",
+      "fingerprint": "5f14e772d82ff038e8aea9ec4da343c0d3e91c75a8c5fe62a84c4ecba43cb8cb",
+      "lines": [
+       "E       AssertionError: assert ['self', '_kind', 'primary', '_traceback'] == ['self']",
+       "E",
+       "E         Left contains 3 more items, first extra item: '_kind'",
+       "E",
+       "E         Full diff:",
+       "E           [",
+       "E               'self',",
+       "E         +     '_kind',",
+       "E         +     'primary',",
+       "E         +     '_traceback',",
+       "E           ]"
+      ]
+     },
+     {
+      "id": "tests/architecture/test_tripwires.py::test_portal_disable_method_rows_and_all_original_raw_findings_are_closed",
+      "kind": "failed",
+      "fingerprint": "5f14e772d82ff038e8aea9ec4da343c0d3e91c75a8c5fe62a84c4ecba43cb8cb",
+      "lines": [
+       "E       AssertionError: assert ['self', '_kind', 'primary', '_traceback'] == ['self']",
+       "E",
+       "E         Left contains 3 more items, first extra item: '_kind'",
+       "E",
+       "E         Full diff:",
+       "E           [",
+       "E               'self',",
+       "E         +     '_kind',",
+       "E         +     'primary',",
+       "E         +     '_traceback',",
+       "E           ]"
+      ]
+     },
+     {
+      "id": "tests/architecture/test_tripwires.py::test_portal_disable_same_raw_method_rows_refuse_changed_consumption[lookup]",
+      "kind": "failed",
+      "fingerprint": "1bd89f5bee39994667e6d4ea765e026f15794da598097d661f6cc30863709f72",
+      "lines": [
+       "E           assert 0 == 1",
+       "E            +  where 0 = <built-in method count of str object at 0x?>('security._call(\"lookup\", token)')",
+       "E            +    where <built-in method count of str object at 0x?> = '\"\"\"Closed private read and one paired HUMAN disable over native core.sock.\\n\\nOnly the actual portal process and Core peer can exchange the closed display\\nfamily. A query is DATA, not caller authentication. The future HTTP owner still\\nmust check its actual current paired device before and after this private read.\\nNo credent"
+      ]
+     },
+     {
+      "id": "tests/architecture/test_tripwires.py::test_portal_market_fourth_owned_channel_context_is_closed",
+      "kind": "failed",
+      "fingerprint": "5f14e772d82ff038e8aea9ec4da343c0d3e91c75a8c5fe62a84c4ecba43cb8cb",
+      "lines": [
+       "E       AssertionError: assert ['self', '_kind', 'primary', '_traceback'] == ['self']",
+       "E",
+       "E         Left contains 3 more items, first extra item: '_kind'",
+       "E",
+       "E         Full diff:",
+       "E           [",
+       "E               'self',",
+       "E         +     '_kind',",
+       "E         +     'primary',",
+       "E         +     '_traceback',",
+       "E           ]"
+      ]
+     },
+     {
+      "id": "tests/architecture/test_tripwires.py::test_portal_market_fourth_channel_refuses_same_raw_mutants[PortalCoreClient-subscribe-self._market_channel is None-True]",
+      "kind": "failed",
+      "fingerprint": "5f14e772d82ff038e8aea9ec4da343c0d3e91c75a8c5fe62a84c4ecba43cb8cb",
+      "lines": [
+       "E       AssertionError: assert ['self', '_kind', 'primary', '_traceback'] == ['self']",
+       "E",
+       "E         Left contains 3 more items, first extra item: '_kind'",
+       "E",
+       "E         Full diff:",
+       "E           [",
+       "E               'self',",
+       "E         +     '_kind',",
+       "E         +     'primary',",
+       "E         +     '_traceback',",
+       "E           ]"
+      ]
+     },
+     {
+      "id": "tests/architecture/test_tripwires.py::test_portal_market_fourth_channel_refuses_same_raw_mutants[_MarketChannel-__init__-symbols, self._request_id-symbols, \"foreign\"]",
+      "kind": "failed",
+      "fingerprint": "5f14e772d82ff038e8aea9ec4da343c0d3e91c75a8c5fe62a84c4ecba43cb8cb",
+      "lines": [
+       "E       AssertionError: assert ['self', '_kind', 'primary', '_traceback'] == ['self']",
+       "E",
+       "E         Left contains 3 more items, first extra item: '_kind'",
+       "E",
+       "E         Full diff:",
+       "E           [",
+       "E               'self',",
+       "E         +     '_kind',",
+       "E         +     'primary',",
+       "E         +     '_traceback',",
+       "E           ]"
+      ]
+     },
+     {
+      "id": "tests/architecture/test_tripwires.py::test_portal_market_fourth_channel_refuses_same_raw_mutants[_MarketChannel-_current-os.geteuid() == _PORTAL_UID-os.geteuid() == _CORE_UID]",
+      "kind": "failed",
+      "fingerprint": "5f14e772d82ff038e8aea9ec4da343c0d3e91c75a8c5fe62a84c4ecba43cb8cb",
+      "lines": [
+       "E       AssertionError: assert ['self', '_kind', 'primary', '_traceback'] == ['self']",
+       "E",
+       "E         Left contains 3 more items, first extra item: '_kind'",
+       "E",
+       "E         Full diff:",
+       "E           [",
+       "E               'self',",
+       "E         +     '_kind',",
+       "E         +     'primary',",
+       "E         +     '_traceback',",
+       "E           ]"
+      ]
+     },
+     {
+      "id": "tests/architecture/test_tripwires.py::test_portal_market_fourth_channel_refuses_same_raw_mutants[_MarketChannel-_open-self._endpoint.open()-pass]",
+      "kind": "failed",
+      "fingerprint": "5f14e772d82ff038e8aea9ec4da343c0d3e91c75a8c5fe62a84c4ecba43cb8cb",
+      "lines": [
+       "E       AssertionError: assert ['self', '_kind', 'primary', '_traceback'] == ['self']",
+       "E",
+       "E         Left contains 3 more items, first extra item: '_kind'",
+       "E",
+       "E         Full diff:",
+       "E           [",
+       "E               'self',",
+       "E         +     '_kind',",
+       "E         +     'primary',",
+       "E         +     '_traceback',",
+       "E           ]"
+      ]
+     },
+     {
+      "id": "tests/architecture/test_tripwires.py::test_portal_market_fourth_channel_refuses_same_raw_mutants[_MarketChannel-_open-self._path, limit=-Path(\"/run/foreign.sock\"), limit=]",
+      "kind": "failed",
+      "fingerprint": "5f14e772d82ff038e8aea9ec4da343c0d3e91c75a8c5fe62a84c4ecba43cb8cb",
+      "lines": [
+       "E       AssertionError: assert ['self', '_kind', 'primary', '_traceback'] == ['self']",
+       "E",
+       "E         Left contains 3 more items, first extra item: '_kind'",
+       "E",
+       "E         Full diff:",
+       "E           [",
+       "E               'self',",
+       "E         +     '_kind',",
+       "E         +     'primary',",
+       "E         +     '_traceback',",
+       "E           ]"
+      ]
+     },
+     {
+      "id": "tests/architecture/test_tripwires.py::test_portal_market_fourth_channel_refuses_same_raw_mutants[_MarketChannel-_open-limit=hw.MAX_FRAME_BYTES + FRAME_HEADER_BYTES-limit=hw.MAX_FRAME_BYTES * 2]",
+      "kind": "failed",
+      "fingerprint": "5f14e772d82ff038e8aea9ec4da343c0d3e91c75a8c5fe62a84c4ecba43cb8cb",
+      "lines": [
+       "E       AssertionError: assert ['self', '_kind', 'primary', '_traceback'] == ['self']",
+       "E",
+       "E         Left contains 3 more items, first extra item: '_kind'",
+       "E",
+       "E         Full diff:",
+       "E           [",
+       "E               'self',",
+       "E         +     '_kind',",
+       "E         +     'primary',",
+       "E         +     '_traceback',",
+       "E           ]"
+      ]
+     },
+     {
+      "id": "tests/architecture/test_tripwires.py::test_portal_market_fourth_channel_refuses_same_raw_mutants[_MarketChannel-_open-asyncio.timeout(_TIMEOUT_S)-asyncio.timeout(_TIMEOUT_S + 1)]",
+      "kind": "failed",
+      "fingerprint": "5f14e772d82ff038e8aea9ec4da343c0d3e91c75a8c5fe62a84c4ecba43cb8cb",
+      "lines": [
+       "E       AssertionError: assert ['self', '_kind', 'primary', '_traceback'] == ['self']",
+       "E",
+       "E         Left contains 3 more items, first extra item: '_kind'",
+       "E",
+       "E         Full diff:",
+       "E           [",
+       "E               'self',",
+       "E         +     '_kind',",
+       "E         +     'primary',",
+       "E         +     '_traceback',",
+       "E           ]"
+      ]
+     },
+     {
+      "id": "tests/architecture/test_tripwires.py::test_portal_market_fourth_channel_refuses_same_raw_mutants[_MarketChannel-_open-self._peer_identity = _peer(self._writer, self._endpoint)-self._peer_identity = None]",
+      "kind": "failed",
+      "fingerprint": "5f14e772d82ff038e8aea9ec4da343c0d3e91c75a8c5fe62a84c4ecba43cb8cb",
+      "lines": [
+       "E       AssertionError: assert ['self', '_kind', 'primary', '_traceback'] == ['self']",
+       "E",
+       "E         Left contains 3 more items, first extra item: '_kind'",
+       "E",
+       "E         Full diff:",
+       "E           [",
+       "E               'self',",
+       "E         +     '_kind',",
+       "E         +     'primary',",
+       "E         +     '_traceback',",
+       "E           ]"
+      ]
+     },
+     {
+      "id": "tests/architecture/test_tripwires.py::test_portal_market_fourth_channel_refuses_same_raw_mutants[_MarketChannel-_open-self._writer.write(self._frame)-self._writer.write(b\"FOREIGN\")]",
+      "kind": "failed",
+      "fingerprint": "5f14e772d82ff038e8aea9ec4da343c0d3e91c75a8c5fe62a84c4ecba43cb8cb",
+      "lines": [
+       "E       AssertionError: assert ['self', '_kind', 'primary', '_traceback'] == ['self']",
+       "E",
+       "E         Left contains 3 more items, first extra item: '_kind'",
+       "E",
+       "E         Full diff:",
+       "E           [",
+       "E               'self',",
+       "E         +     '_kind',",
+       "E         +     'primary',",
+       "E         +     '_traceback',",
+       "E           ]"
+      ]
+     },
+     {
+      "id": "tests/architecture/test_tripwires.py::test_portal_market_fourth_channel_refuses_same_raw_mutants[_MarketChannel-_open-await self._writer.drain()-self._writer.drain()]",
+      "kind": "failed",
+      "fingerprint": "5f14e772d82ff038e8aea9ec4da343c0d3e91c75a8c5fe62a84c4ecba43cb8cb",
+      "lines": [
+       "E       AssertionError: assert ['self', '_kind', 'primary', '_traceback'] == ['self']",
+       "E",
+       "E         Left contains 3 more items, first extra item: '_kind'",
+       "E",
+       "E         Full diff:",
+       "E           [",
+       "E               'self',",
+       "E         +     '_kind',",
+       "E         +     'primary',",
+       "E         +     '_traceback',",
+       "E           ]"
+      ]
+     },
+     {
+      "id": "tests/architecture/test_tripwires.py::test_portal_market_fourth_channel_refuses_same_raw_mutants[_MarketChannel-_open-hw.market_channel_ack(frame, self._request_id)-hw.market_channel_ack(frame, \"foreign\")]",
+      "kind": "failed",
+      "fingerprint": "5f14e772d82ff038e8aea9ec4da343c0d3e91c75a8c5fe62a84c4ecba43cb8cb",
+      "lines": [
+       "E       AssertionError: assert ['self', '_kind', 'primary', '_traceback'] == ['self']",
+       "E",
+       "E         Left contains 3 more items, first extra item: '_kind'",
+       "E",
+       "E         Full diff:",
+       "E           [",
+       "E               'self',",
+       "E         +     '_kind',",
+       "E         +     'primary',",
+       "E         +     '_traceback',",
+       "E           ]"
+      ]
+     },
+     {
+      "id": "tests/architecture/test_tripwires.py::test_portal_market_fourth_channel_refuses_same_raw_mutants[_MarketChannel-_open-return None-return await self._open()]",
+      "kind": "failed",
+      "fingerprint": "5f14e772d82ff038e8aea9ec4da343c0d3e91c75a8c5fe62a84c4ecba43cb8cb",
+      "lines": [
+       "E       AssertionError: assert ['self', '_kind', 'primary', '_traceback'] == ['self']",
+       "E",
+       "E         Left contains 3 more items, first extra item: '_kind'",
+       "E",
+       "E         Full diff:",
+       "E           [",
+       "E               'self',",
+       "E         +     '_kind',",
+       "E         +     'primary',",
+       "E         +     '_traceback',",
+       "E           ]"
+      ]
+     },
+     {
+      "id": "tests/architecture/test_tripwires.py::test_portal_market_fourth_channel_refuses_same_raw_mutants[_MarketChannel-_frame_read-        first = await reader.read(1)-        async with asyncio.timeout(_TIMEOUT_S):\\n            first = await reader.read(1)]",
+      "kind": "failed",
+      "fingerprint": "5f14e772d82ff038e8aea9ec4da343c0d3e91c75a8c5fe62a84c4ecba43cb8cb",
+      "lines": [
+       "E       AssertionError: assert ['self', '_kind', 'primary', '_traceback'] == ['self']",
+       "E",
+       "E         Left contains 3 more items, first extra item: '_kind'",
+       "E",
+       "E         Full diff:",
+       "E           [",
+       "E               'self',",
+       "E         +     '_kind',",
+       "E         +     'primary',",
+       "E         +     '_traceback',",
+       "E           ]"
+      ]
+     },
+     {
+      "id": "tests/architecture/test_tripwires.py::test_portal_market_fourth_channel_refuses_same_raw_mutants[_MarketChannel-_frame_read-asyncio.timeout(_TIMEOUT_S)-asyncio.timeout(_TIMEOUT_S + 1)]",
+      "kind": "failed",
+      "fingerprint": "5f14e772d82ff038e8aea9ec4da343c0d3e91c75a8c5fe62a84c4ecba43cb8cb",
+      "lines": [
+       "E       AssertionError: assert ['self', '_kind', 'primary', '_traceback'] == ['self']",
+       "E",
+       "E         Left contains 3 more items, first extra item: '_kind'",
+       "E",
+       "E         Full diff:",
+       "E           [",
+       "E               'self',",
+       "E         +     '_kind',",
+       "E         +     'primary',",
+       "E         +     '_traceback',",
+       "E           ]"
+      ]
+     },
+     {
+      "id": "tests/architecture/test_tripwires.py::test_portal_market_fourth_channel_refuses_same_raw_mutants[_MarketChannel-_frame_read-FRAME_HEADER_BYTES - 1-FRAME_HEADER_BYTES]",
+      "kind": "failed",
+      "fingerprint": "5f14e772d82ff038e8aea9ec4da343c0d3e91c75a8c5fe62a84c4ecba43cb8cb",
+      "lines": [
+       "E       AssertionError: assert ['self', '_kind', 'primary', '_traceback'] == ['self']",
+       "E",
+       "E         Left contains 3 more items, first extra item: '_kind'",
+       "E",
+       "E         Full diff:",
+       "E           [",
+       "E               'self',",
+       "E         +     '_kind',",
+       "E         +     'primary',",
+       "E         +     '_traceback',",
+       "E           ]"
+      ]
+     },
+     {
+      "id": "tests/architecture/test_tripwires.py::test_portal_market_fourth_channel_refuses_same_raw_mutants[_MarketChannel-_frame_read-frame_length(header)-hw.MAX_FRAME_BYTES]",
+      "kind": "failed",
+      "fingerprint": "5f14e772d82ff038e8aea9ec4da343c0d3e91c75a8c5fe62a84c4ecba43cb8cb",
+      "lines": [
+       "E       AssertionError: assert ['self', '_kind', 'primary', '_traceback'] == ['self']",
+       "E",
+       "E         Left contains 3 more items, first extra item: '_kind'",
+       "E",
+       "E         Full diff:",
+       "E           [",
+       "E               'self',",
+       "E         +     '_kind',",
+       "E         +     'primary',",
+       "E         +     '_traceback',",
+       "E           ]"
+      ]
+     },
+     {
+      "id": "tests/architecture/test_tripwires.py::test_portal_market_fourth_channel_refuses_same_raw_mutants[_MarketChannel-__aenter__-task = self._operation = asyncio.create_task(self._open())-task = asyncio.create_task(self._open())]",
+      "kind": "failed",
+      "fingerprint": "5f14e772d82ff038e8aea9ec4da343c0d3e91c75a8c5fe62a84c4ecba43cb8cb",
+      "lines": [
+       "E       AssertionError: assert ['self', '_kind', 'primary', '_traceback'] == ['self']",
+       "E",
+       "E         Left contains 3 more items, first extra item: '_kind'",
+       "E",
+       "E         Full diff:",
+       "E           [",
+       "E               'self',",
+       "E         +     '_kind',",
+       "E         +     'primary',",
+       "E         +     '_traceback',",
+       "E           ]"
+      ]
+     },
+     {
+      "id": "tests/architecture/test_tripwires.py::test_portal_market_fourth_channel_refuses_same_raw_mutants[_MarketChannel-next-self._sequence + 1-self._sequence + 0]",
+      "kind": "failed",
+      "fingerprint": "5f14e772d82ff038e8aea9ec4da343c0d3e91c75a8c5fe62a84c4ecba43cb8cb",
+      "lines": [
+       "E       AssertionError: assert ['self', '_kind', 'primary', '_traceback'] == ['self']",
+       "E",
+       "E         Left contains 3 more items, first extra item: '_kind'",
+       "E",
+       "E         Full diff:",
+       "E           [",
+       "E               'self',",
+       "E         +     '_kind',",
+       "E         +     'primary',",
+       "E         +     '_traceback',",
+       "E           ]"
+      ]
+     },
+     {
+      "id": "tests/architecture/test_tripwires.py::test_portal_market_fourth_channel_refuses_same_raw_mutants[_MarketChannel-next-current >= old-current >= 0]",
+      "kind": "failed",
+      "fingerprint": "5f14e772d82ff038e8aea9ec4da343c0d3e91c75a8c5fe62a84c4ecba43cb8cb",
+      "lines": [
+       "E       AssertionError: assert ['self', '_kind', 'primary', '_traceback'] == ['self']",
+       "E",
+       "E         Left contains 3 more items, first extra item: '_kind'",
+       "E",
+       "E         Full diff:",
+       "E           [",
+       "E               'self',",
+       "E         +     '_kind',",
+       "E         +     'primary',",
+       "E         +     '_traceback',",
+       "E           ]"
+      ]
+     },
+     {
+      "id": "tests/architecture/test_tripwires.py::test_portal_market_fourth_channel_refuses_same_raw_mutants[_MarketChannel-next-hw.market_channel_update(frame, self._request_id)-hw.market_channel_update(frame, \"foreign\")]",
+      "kind": "failed",
+      "fingerprint": "5f14e772d82ff038e8aea9ec4da343c0d3e91c75a8c5fe62a84c4ecba43cb8cb",
+      "lines": [
+       "E       AssertionError: assert ['self', '_kind', 'primary', '_traceback'] == ['self']",
+       "E",
+       "E         Left contains 3 more items, first extra item: '_kind'",
+       "E",
+       "E         Full diff:",
+       "E           [",
+       "E               'self',",
+       "E         +     '_kind',",
+       "E         +     'primary',",
+       "E         +     '_traceback',",
+       "E           ]"
+      ]
+     },
+     {
+      "id": "tests/architecture/test_tripwires.py::test_portal_market_fourth_channel_refuses_same_raw_mutants[_MarketChannel-next-if task is not None and task.done():-if True:]",
+      "kind": "failed",
+      "fingerprint": "5f14e772d82ff038e8aea9ec4da343c0d3e91c75a8c5fe62a84c4ecba43cb8cb",
+      "lines": [
+       "E       AssertionError: assert ['self', '_kind', 'primary', '_traceback'] == ['self']",
+       "E",
+       "E         Left contains 3 more items, first extra item: '_kind'",
+       "E",
+       "E         Full diff:",
+       "E           [",
+       "E               'self',",
+       "E         +     '_kind',",
+       "E         +     'primary',",
+       "E         +     '_traceback',",
+       "E           ]"
+      ]
+     },
+     {
+      "id": "tests/architecture/test_tripwires.py::test_portal_market_fourth_channel_refuses_same_raw_mutants[_MarketChannel-close-task.cancel()-pass]",
+      "kind": "failed",
+      "fingerprint": "5f14e772d82ff038e8aea9ec4da343c0d3e91c75a8c5fe62a84c4ecba43cb8cb",
+      "lines": [
+       "E       AssertionError: assert ['self', '_kind', 'primary', '_traceback'] == ['self']",
+       "E",
+       "E         Left contains 3 more items, first extra item: '_kind'",
+       "E",
+       "E         Full diff:",
+       "E           [",
+       "E               'self',",
+       "E         +     '_kind',",
+       "E         +     'primary',",
+       "E         +     '_traceback',",
+       "E           ]"
+      ]
+     },
+     {
+      "id": "tests/architecture/test_tripwires.py::test_portal_market_fourth_channel_refuses_same_raw_mutants[_MarketChannel-close-await asyncio.gather(task, return_exceptions=True)-asyncio.gather(task, return_exceptions=True)]",
+      "kind": "failed",
+      "fingerprint": "5f14e772d82ff038e8aea9ec4da343c0d3e91c75a8c5fe62a84c4ecba43cb8cb",
+      "lines": [
+       "E       AssertionError: assert ['self', '_kind', 'primary', '_traceback'] == ['self']",
+       "E",
+       "E         Left contains 3 more items, first extra item: '_kind'",
+       "E",
+       "E         Full diff:",
+       "E           [",
+       "E               'self',",
+       "E         +     '_kind',",
+       "E         +     'primary',",
+       "E         +     '_traceback',",
+       "E           ]"
+      ]
+     },
+     {
+      "id": "tests/architecture/test_tripwires.py::test_portal_market_fourth_channel_refuses_same_raw_mutants[_MarketChannel-close-_close_exchange(self._writer, self._endpoint)-_close_exchange(None, self._endpoint)]",
+      "kind": "failed",
+      "fingerprint": "5f14e772d82ff038e8aea9ec4da343c0d3e91c75a8c5fe62a84c4ecba43cb8cb",
+      "lines": [
+       "E       AssertionError: assert ['self', '_kind', 'primary', '_traceback'] == ['self']",
+       "E",
+       "E         Left contains 3 more items, first extra item: '_kind'",
+       "E",
+       "E         Full diff:",
+       "E           [",
+       "E               'self',",
+       "E         +     '_kind',",
+       "E         +     'primary',",
+       "E         +     '_traceback',",
+       "E           ]"
+      ]
+     },
+     {
+      "id": "tests/architecture/test_tripwires.py::test_portal_market_fourth_channel_refuses_same_raw_mutants[_MarketChannel-close-        try:\\n            await asyncio.shield(cleanup)-        try:\\n            asyncio.shield(cleanup)]",
+      "kind": "failed",
+      "fingerprint": "5f14e772d82ff038e8aea9ec4da343c0d3e91c75a8c5fe62a84c4ecba43cb8cb",
+      "lines": [
+       "E       AssertionError: assert ['self', '_kind', 'primary', '_traceback'] == ['self']",
+       "E",
+       "E         Left contains 3 more items, first extra item: '_kind'",
+       "E",
+       "E         Full diff:",
+       "E           [",
+       "E               'self',",
+       "E         +     '_kind',",
+       "E         +     'primary',",
+       "E         +     '_traceback',",
+       "E           ]"
+      ]
+     },
+     {
+      "id": "tests/architecture/test_tripwires.py::test_portal_market_fourth_channel_refuses_same_raw_mutants[_MarketChannel-close-if not cleanup.cancelled() and cleanup.exception() is None:-if True:]",
+      "kind": "failed",
+      "fingerprint": "5f14e772d82ff038e8aea9ec4da343c0d3e91c75a8c5fe62a84c4ecba43cb8cb",
+      "lines": [
+       "E       AssertionError: assert ['self', '_kind', 'primary', '_traceback'] == ['self']",
+       "E",
+       "E         Left contains 3 more items, first extra item: '_kind'",
+       "E",
+       "E         Full diff:",
+       "E           [",
+       "E               'self',",
+       "E         +     '_kind',",
+       "E         +     'primary',",
+       "E         +     '_traceback',",
+       "E           ]"
+      ]
+     },
+     {
+      "id": "tests/architecture/test_tripwires.py::test_portal_market_fourth_channel_refuses_same_raw_mutants[module-_close_exchange-raise primary from secondary-raise secondary from primary]",
+      "kind": "failed",
+      "fingerprint": "5f14e772d82ff038e8aea9ec4da343c0d3e91c75a8c5fe62a84c4ecba43cb8cb",
+      "lines": [
+       "E       AssertionError: assert ['self', '_kind', 'primary', '_traceback'] == ['self']",
+       "E",
+       "E         Left contains 3 more items, first extra item: '_kind'",
+       "E",
+       "E         Full diff:",
+       "E           [",
+       "E               'self',",
+       "E         +     '_kind',",
+       "E         +     'primary',",
+       "E         +     '_traceback',",
+       "E           ]"
+      ]
+     },
+     {
+      "id": "tests/architecture/test_tripwires.py::test_portal_market_initial_currentness_failure_requires_owned_refusal_and_retirement[        try:\\n            self._current()\\n            task = self._operation-        self._current()\\n        try:\\n            task = self._operation]",
+      "kind": "failed",
+      "fingerprint": "5f14e772d82ff038e8aea9ec4da343c0d3e91c75a8c5fe62a84c4ecba43cb8cb",
+      "lines": [
+       "E       AssertionError: assert ['self', '_kind', 'primary', '_traceback'] == ['self']",
+       "E",
+       "E         Left contains 3 more items, first extra item: '_kind'",
+       "E",
+       "E         Full diff:",
+       "E           [",
+       "E               'self',",
+       "E         +     '_kind',",
+       "E         +     'primary',",
+       "E         +     '_traceback',",
+       "E           ]"
+      ]
+     },
+     {
+      "id": "tests/architecture/test_tripwires.py::test_portal_market_initial_currentness_failure_requires_owned_refusal_and_retirement[        try:\\n            self._current()\\n            task = self._operation-        try:\\n            pass\\n            task = self._operation]",
+      "kind": "failed",
+      "fingerprint": "5f14e772d82ff038e8aea9ec4da343c0d3e91c75a8c5fe62a84c4ecba43cb8cb",
+      "lines": [
+       "E       AssertionError: assert ['self', '_kind', 'primary', '_traceback'] == ['self']",
+       "E",
+       "E         Left contains 3 more items, first extra item: '_kind'",
+       "E",
+       "E         Full diff:",
+       "E           [",
+       "E               'self',",
+       "E         +     '_kind',",
+       "E         +     'primary',",
+       "E         +     '_traceback',",
+       "E           ]"
+      ]
+     },
+     {
+      "id": "tests/architecture/test_tripwires.py::test_portal_market_initial_currentness_failure_requires_owned_refusal_and_retirement[        try:\\n            self._current()\\n            task = self._operation-        try:\\n            if False:\\n                self._current()\\n            task = self._operation]",
+      "kind": "failed",
+      "fingerprint": "5f14e772d82ff038e8aea9ec4da343c0d3e91c75a8c5fe62a84c4ecba43cb8cb",
+      "lines": [
+       "E       AssertionError: assert ['self', '_kind', 'primary', '_traceback'] == ['self']",
+       "E",
+       "E         Left contains 3 more items, first extra item: '_kind'",
+       "E",
+       "E         Full diff:",
+       "E           [",
+       "E               'self',",
+       "E         +     '_kind',",
+       "E         +     'primary',",
+       "E         +     '_traceback',",
+       "E           ]"
+      ]
+     },
+     {
+      "id": "tests/architecture/test_tripwires.py::test_portal_market_initial_currentness_failure_requires_owned_refusal_and_retirement[            self._current()\\n            task = self._operation = asyncio.create_task(self._frame_read())-            task = self._operation = asyncio.create_task(self._frame_read())\\n            self._current()]",
+      "kind": "failed",
+      "fingerprint": "5f14e772d82ff038e8aea9ec4da343c0d3e91c75a8c5fe62a84c4ecba43cb8cb",
+      "lines": [
+       "E       AssertionError: assert ['self', '_kind', 'primary', '_traceback'] == ['self']",
+       "E",
+       "E         Left contains 3 more items, first extra item: '_kind'",
+       "E",
+       "E         Full diff:",
+       "E           [",
+       "E               'self',",
+       "E         +     '_kind',",
+       "E         +     'primary',",
+       "E         +     '_traceback',",
+       "E           ]"
+      ]
+     },
+     {
+      "id": "tests/architecture/test_tripwires.py::test_portal_market_initial_currentness_failure_requires_owned_refusal_and_retirement[        _require(condition=self._entered and self._operation is None)\\n        task: asyncio.Task[bytes | None] | None = None\\n        update: hw.MarketUpdate | None = None\\n        try:\\n            self._current()-        pass\\n        task: asyncio.Task[bytes | None] | None = None\\n        update: hw.MarketUpdate | None = None\\n        try:\\n            _require(condition=self._entered and self._operation is None)\\n            self._current()]",
+      "kind": "failed",
+      "fingerprint": "5f14e772d82ff038e8aea9ec4da343c0d3e91c75a8c5fe62a84c4ecba43cb8cb",
+      "lines": [
+       "E       AssertionError: assert ['self', '_kind', 'primary', '_traceback'] == ['self']",
+       "E",
+       "E         Left contains 3 more items, first extra item: '_kind'",
+       "E",
+       "E         Full diff:",
+       "E           [",
+       "E               'self',",
+       "E         +     '_kind',",
+       "E         +     'primary',",
+       "E         +     '_traceback',",
+       "E           ]"
+      ]
+     },
+     {
+      "id": "tests/architecture/test_tripwires.py::test_portal_market_initial_currentness_failure_requires_owned_refusal_and_retirement[if task is not None and task.done():-if task.done():]",
+      "kind": "failed",
+      "fingerprint": "5f14e772d82ff038e8aea9ec4da343c0d3e91c75a8c5fe62a84c4ecba43cb8cb",
+      "lines": [
+       "E       AssertionError: assert ['self', '_kind', 'primary', '_traceback'] == ['self']",
+       "E",
+       "E         Left contains 3 more items, first extra item: '_kind'",
+       "E",
+       "E         Full diff:",
+       "E           [",
+       "E               'self',",
+       "E         +     '_kind',",
+       "E         +     'primary',",
+       "E         +     '_traceback',",
+       "E           ]"
+      ]
+     },
+     {
+      "id": "tests/architecture/test_tripwires.py::test_portal_market_initial_currentness_failure_requires_owned_refusal_and_retirement[        except (OSError, TimeoutError, WireError, ValueError, asyncio.IncompleteReadError):\\n            try:\\n                await self.close()-        except (OSError, TimeoutError, WireError, ValueError, asyncio.IncompleteReadError):\\n            try:\\n                self.close()]",
+      "kind": "failed",
+      "fingerprint": "5f14e772d82ff038e8aea9ec4da343c0d3e91c75a8c5fe62a84c4ecba43cb8cb",
+      "lines": [
+       "E       AssertionError: assert ['self', '_kind', 'primary', '_traceback'] == ['self']",
+       "E",
+       "E         Left contains 3 more items, first extra item: '_kind'",
+       "E",
+       "E         Full diff:",
+       "E           [",
+       "E               'self',",
+       "E         +     '_kind',",
+       "E         +     'primary',",
+       "E         +     '_traceback',",
+       "E           ]"
+      ]
+     },
+     {
+      "id": "tests/architecture/test_tripwires.py::test_portal_market_initial_currentness_failure_requires_owned_refusal_and_retirement[raise refused from secondary-raise secondary from refused]",
+      "kind": "failed",
+      "fingerprint": "5f14e772d82ff038e8aea9ec4da343c0d3e91c75a8c5fe62a84c4ecba43cb8cb",
+      "lines": [
+       "E       AssertionError: assert ['self', '_kind', 'primary', '_traceback'] == ['self']",
+       "E",
+       "E         Left contains 3 more items, first extra item: '_kind'",
+       "E",
+       "E         Full diff:",
+       "E           [",
+       "E               'self',",
+       "E         +     '_kind',",
+       "E         +     'primary',",
+       "E         +     '_traceback',",
+       "E           ]"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

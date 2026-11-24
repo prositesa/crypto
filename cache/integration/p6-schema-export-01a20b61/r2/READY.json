@@ -1,0 +1,32 @@
+{
+  "grade": "R2_STATIC_DESIGN_CORRECTION_READY_FOR_REVIEW_RUNTIME_UNRUN",
+  "fix": "P1 AuditIntegrityError propagation and delayed actual Core task consumption",
+  "r1_files_immutable": true,
+  "r1_preservation_sha256": "da4ef6e1e58da7e795056c0602a21bbdd9de291ed5568089d21ee1341beb8c36",
+  "tracked_source_edited": false,
+  "windows_product_tests_run": false,
+  "ruff": "GREEN14 shadow module paths",
+  "mypy_canary": "GREEN7 strict shadow files",
+  "p5_joined_static_and_runtime": "UNRUN until source adoption",
+  "changed_from_r1": [
+    "canary-target/src/trader/sys/service/admin_reads.py",
+    "canary-target/tests/unit/service/test_admin_reads.py",
+    "p5-target/tests/unit/service/test_admin_composition.py"
+  ],
+  "patches": {
+    "canary-target.patch": "2ff8b0088f1b85e43691251818f5c0b1e32a7bb11f0c1fb8fca157b19eaf603c",
+    "causal-tests-for-r1.patch": "d40cd7fd6a16bde08a9ddc34f2017d3f2cff91cacb222032f6cf0327981d2d39",
+    "p5-target.patch": "6123553f61b92f0d23dd5278656e6441b8fb3bafb3b574dd11f8ec3372b08e62",
+    "r1-to-r2.patch": "12b18d44e765968c1484ecad6aa567c9b01143476528ef7448596e9ed7fd6dab"
+  },
+  "source_inputs_sha256": "f1699e0a2b8d8ce91c2a6ca4fa0b0944bf59f34f81f78f3b617512a715fe2ce2",
+  "raw_static": [
+    "ruff-shadow-findings.json",
+    "mypy-canary.stdout.txt",
+    "mypy-canary.stderr.txt",
+    "mypy-canary-result.json"
+  ],
+  "causal_proof": "UNRUN: freeze r1 + SAME causal-tests-for-r1.patch for RED, then exact r2 tests for GREEN through official Linux workflow only",
+  "ledger_lesson": "ledger-lesson.md",
+  "finish_sync": "IN_PROGRESS_NORMAL_TOOL_ONLY_NO_MIRROR_CREDIT_NO_LOCK_BYPASS"
+}

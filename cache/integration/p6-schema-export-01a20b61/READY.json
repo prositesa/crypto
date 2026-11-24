@@ -1,0 +1,33 @@
+{
+  "grade": "CACHE_PREPARATION_READY_FOR_OWNER_ADOPTION_NOT_QUALIFICATION",
+  "canary_base": "98632d9da499b2ce39e69dac3a424396fcd31a38",
+  "p5_base": "6b09955d0baa8c5b7ca8f21f6a10afcd3f44bc5b",
+  "tracked_source_edited": false,
+  "windows_product_tests_run": false,
+  "mypy_canary": "GREEN7 static shadow files",
+  "ruff": "GREEN14 shadow module paths",
+  "source_inputs_sha256": "9a054d3198db015299e867af7ba431697bf9e1cf3b4768ac2ca98006e8a6a554",
+  "patches": {
+    "canary-target.patch": "9e7f0f602e2dab7c68b9c2ee35d0c0fe7447f6b975f821a471449d035c35a64e",
+    "p5-target.patch": "62d0b8db5d15e2232b18a89895762485d139736d08ff8f8134e919486000f6f9"
+  },
+  "scope_order": [
+    "ordinary current P5+P6 metadata join",
+    "owner-reviewed fresh schema runtime/read/wire additions",
+    "current P5 retained AdminLifetime binding/reap",
+    "same retained bootstrap metadata block; custom-port app branch separately",
+    "direct semantic tests and full graph-selected source qualification"
+  ],
+  "limits": [
+    "No source pass or default/native release claimed",
+    "P5 owner release is still pending",
+    "Never whole-file overwrite; recheck every actual input hash",
+    "No cancelled old source-auth/census/Code tables adopted"
+  ],
+  "sync": {
+    "start": "LOCK_HELD",
+    "finish": "LOCK_HELD",
+    "bypass": false,
+    "mirror_credit": false
+  }
+}

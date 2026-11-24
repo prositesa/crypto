@@ -1,0 +1,170 @@
+{
+  "base": "66cef3d7895ae3a0d60f7d72852cf025e08e763e",
+  "changed": "4c2edb193d979d6b77932bb60a52e535ea44e0e4",
+  "exact_same_first17_ids_and_fingerprints": true,
+  "old_guard_masks_circular_wait_subject": true,
+  "report": {
+    "exit_status": 1,
+    "outcomes": {
+      "failed": 18
+    },
+    "deselected": 0,
+    "failures": [
+      {
+        "id": "tests/unit/service/test_brain_account_production.py::test_fsynced_admin_publication_refusal_has_zero_start_and_retains_exact_lineage[native-identity]",
+        "kind": "failed",
+        "fingerprint": "148feea270bf69812094748e82c70baa47b63bd09089c480402f81158d7fa5dd",
+        "lines": [
+          "E           trader.agent.brain.runtime.RuntimeRefusedError: BRAIN_SESSION_RETIREMENT_REFUSED"
+        ]
+      },
+      {
+        "id": "tests/unit/service/test_brain_account_production.py::test_fsynced_admin_publication_refusal_has_zero_start_and_retains_exact_lineage[context-write]",
+        "kind": "failed",
+        "fingerprint": "148feea270bf69812094748e82c70baa47b63bd09089c480402f81158d7fa5dd",
+        "lines": [
+          "E           trader.agent.brain.runtime.RuntimeRefusedError: BRAIN_SESSION_RETIREMENT_REFUSED"
+        ]
+      },
+      {
+        "id": "tests/unit/service/test_brain_account_production.py::test_actual_unlink_retirement_debt_relays_cancel_but_never_applied_and_releases_owners",
+        "kind": "failed",
+        "fingerprint": "cf13a3be0e494b227efd98914ec08d82e5433b92563b53a9105adb8804f09bb3",
+        "lines": [
+          "E           AssertionError: Regex pattern did not match.",
+          "E             Expected regex: 'LOGIN_CONTEXT_RETIREMENT_UNCONFIRMED'",
+          "E             Actual message: 'BRAIN_SESSION_RETIREMENT_REFUSED'"
+        ]
+      },
+      {
+        "id": "tests/unit/service/test_brain_context_startup_recovery.py::test_factory_restart_revokes_durable_login_before_admission_and_new_human_start[False]",
+        "kind": "failed",
+        "fingerprint": "45baf7faf210b94c5f99c2de67468e2930aa1a536bfafa598961a44f3f6d0302",
+        "lines": [
+          "E       AssertionError: {'admission': [{'boundary': 'admin-construction', 'old_permit_absent': True}, {'boundary': 'server-construction', 'old_permit_absent': True}], 'exception_type': 'RuntimeRefusedError', 'expected_new_session_id': 'sgn_3SMTM7WPTH0MQ63AP4MRGKX47M', 'factory_return_old_permit_absent': True, ...}",
+          "E       assert 71 == 0"
+        ]
+      },
+      {
+        "id": "tests/unit/service/test_brain_context_startup_recovery.py::test_factory_restart_revokes_durable_login_before_admission_and_new_human_start[True]",
+        "kind": "failed",
+        "fingerprint": "1b8ded0341409dd4fc39f83828c5035ed98b8991b468ff61f2d3cd76e24eacab",
+        "lines": [
+          "E       AssertionError: {'admission': [{'boundary': 'admin-construction', 'old_permit_absent': True}, {'boundary': 'server-construction', 'old_permit_absent': True}], 'exception_type': 'RuntimeRefusedError', 'expected_new_session_id': 'sgn_414BJVV984CN7C72B67YZ09G6M', 'factory_return_old_permit_absent': True, ...}",
+          "E       assert 71 == 0"
+        ]
+      },
+      {
+        "id": "tests/unit/service/test_brain_installation_factory.py::test_factory_uses_owned_clock_ceiling_and_only_observed_hello_with_real_owners",
+        "kind": "failed",
+        "fingerprint": "148feea270bf69812094748e82c70baa47b63bd09089c480402f81158d7fa5dd",
+        "lines": [
+          "E           trader.agent.brain.runtime.RuntimeRefusedError: BRAIN_SESSION_RETIREMENT_REFUSED"
+        ]
+      },
+      {
+        "id": "tests/unit/service/test_brain_installation_refresh.py::test_cold_same_factory_owner_keeps_human_admin_then_accepts_later_projection",
+        "kind": "failed",
+        "fingerprint": "b43ca1853f0af57d6d2276baf08fdbc65158a266d8f37fd5f7daa41236cdb2a1",
+        "lines": [
+          "E           trader.agent.brain.runtime.RuntimeRefusedError: RUNNER_CONNECTION_CHANGED"
+        ]
+      },
+      {
+        "id": "tests/unit/service/test_brain_installation_refresh.py::test_changed_pin_retires_exact_real_writer_and_task_before_fresh_hello",
+        "kind": "failed",
+        "fingerprint": "b43ca1853f0af57d6d2276baf08fdbc65158a266d8f37fd5f7daa41236cdb2a1",
+        "lines": [
+          "E           trader.agent.brain.runtime.RuntimeRefusedError: RUNNER_CONNECTION_CHANGED"
+        ]
+      },
+      {
+        "id": "tests/unit/service/test_brain_installation_refresh.py::test_transient_hold_preserves_queue_debit_pending_result_and_cancel",
+        "kind": "failed",
+        "fingerprint": "0c29f9362d0d37dd51110657ca020c92a49f72d7c251ec37d9b787a86971eeab",
+        "lines": [
+          "E           trader.agent.brain.runtime.RuntimeRefusedError: CORE_INSTALLATION_OWNER_REQUIRED"
+        ]
+      },
+      {
+        "id": "tests/unit/service/test_brain_installation_refresh.py::test_popped_outbox_send_is_not_quiescent_and_cleanup_frame_still_drains",
+        "kind": "failed",
+        "fingerprint": "148feea270bf69812094748e82c70baa47b63bd09089c480402f81158d7fa5dd",
+        "lines": [
+          "E           trader.agent.brain.runtime.RuntimeRefusedError: BRAIN_SESSION_RETIREMENT_REFUSED"
+        ]
+      },
+      {
+        "id": "tests/unit/service/test_brain_installation_refresh.py::test_foreign_and_stale_session_cannot_close_the_current_owned_socket",
+        "kind": "failed",
+        "fingerprint": "b43ca1853f0af57d6d2276baf08fdbc65158a266d8f37fd5f7daa41236cdb2a1",
+        "lines": [
+          "E           trader.agent.brain.runtime.RuntimeRefusedError: RUNNER_CONNECTION_CHANGED"
+        ]
+      },
+      {
+        "id": "tests/unit/service/test_brain_installation_refresh.py::test_real_admission_rechecks_source_before_periodic_wake_and_recovers_only_hold[expired]",
+        "kind": "failed",
+        "fingerprint": "148feea270bf69812094748e82c70baa47b63bd09089c480402f81158d7fa5dd",
+        "lines": [
+          "E           trader.agent.brain.runtime.RuntimeRefusedError: BRAIN_SESSION_RETIREMENT_REFUSED"
+        ]
+      },
+      {
+        "id": "tests/unit/service/test_brain_installation_refresh.py::test_real_admission_rechecks_source_before_periodic_wake_and_recovers_only_hold[missing]",
+        "kind": "failed",
+        "fingerprint": "148feea270bf69812094748e82c70baa47b63bd09089c480402f81158d7fa5dd",
+        "lines": [
+          "E           trader.agent.brain.runtime.RuntimeRefusedError: BRAIN_SESSION_RETIREMENT_REFUSED"
+        ]
+      },
+      {
+        "id": "tests/unit/service/test_brain_installation_refresh.py::test_real_admission_rechecks_source_before_periodic_wake_and_recovers_only_hold[corrupt]",
+        "kind": "failed",
+        "fingerprint": "148feea270bf69812094748e82c70baa47b63bd09089c480402f81158d7fa5dd",
+        "lines": [
+          "E           trader.agent.brain.runtime.RuntimeRefusedError: BRAIN_SESSION_RETIREMENT_REFUSED"
+        ]
+      },
+      {
+        "id": "tests/unit/service/test_brain_installation_refresh.py::test_real_admission_rechecks_source_before_periodic_wake_and_recovers_only_hold[unexpected]",
+        "kind": "failed",
+        "fingerprint": "148feea270bf69812094748e82c70baa47b63bd09089c480402f81158d7fa5dd",
+        "lines": [
+          "E           trader.agent.brain.runtime.RuntimeRefusedError: BRAIN_SESSION_RETIREMENT_REFUSED"
+        ]
+      },
+      {
+        "id": "tests/unit/service/test_brain_installation_refresh.py::test_source_lost_after_real_durable_reserve_never_sends_or_refunds",
+        "kind": "failed",
+        "fingerprint": "0c29f9362d0d37dd51110657ca020c92a49f72d7c251ec37d9b787a86971eeab",
+        "lines": [
+          "E           trader.agent.brain.runtime.RuntimeRefusedError: CORE_INSTALLATION_OWNER_REQUIRED"
+        ]
+      },
+      {
+        "id": "tests/unit/service/test_brain_installation_refresh.py::test_held_queued_signin_start_cannot_block_its_real_cancel_relay",
+        "kind": "failed",
+        "fingerprint": "148feea270bf69812094748e82c70baa47b63bd09089c480402f81158d7fa5dd",
+        "lines": [
+          "E           trader.agent.brain.runtime.RuntimeRefusedError: BRAIN_SESSION_RETIREMENT_REFUSED"
+        ]
+      },
+      {
+        "id": "tests/unit/service/test_brain_installation_refresh.py::test_close_joins_owned_refresh_and_native_channels_before_journal_close",
+        "kind": "failed",
+        "fingerprint": "4d1a7deb0c6144df502e7197d06f51f1eb6ed46b425edfde6c690a0d403f9f79",
+        "lines": [
+          "E           trader.agent.brain.runtime.RuntimeRefusedError: BRAIN_SESSION_RETIREMENT_UNCONFIRMED",
+          "E       AssertionError: assert not {1131: (<trader.agent.brain.runtime.Session object at 0x?>, <trader.sys.service.server._BrainChannel object at 0x?>, <Task finished name='Task-124' coro=<BrainServer._serve() done, defined at /work/src/trader/sys/service/server.py:N> exception=InstallationHistoryError('INSTALLATION_HISTORY_UNCONFIRMED')>)}",
+          "E        +  where {1131: (<trader.agent.brain.runtime.Session object at 0x?>, <trader.sys.service.server._BrainChannel object at 0x?>, <Task finished name='Task-124' coro=<BrainServer._serve() done, defined at /work/src/trader/sys/service/server.py:N> exception=InstallationHistoryError('INSTALLATION_HISTORY_UNCONFIRMED')>)} = <trader.sys.service.server.BrainServer object at 0x?>._connections",
+          "E        +    where <trader.sys.service.server.BrainServer object at 0x?> = <trader.sys.service.brain.BrainService object at 0x?>.server",
+          "E                   trader.sys.service.brain_installation_history.InstallationHistoryError: INSTALLATION_HISTORY_UNCONFIRMED",
+          "E                   trader.sys.service.brain_installation_history.InstallationHistoryError: INSTALLATION_HISTORY_UNCONFIRMED"
+        ]
+      }
+    ],
+    "skips": {},
+    "skip_ids": {}
+  }
+}

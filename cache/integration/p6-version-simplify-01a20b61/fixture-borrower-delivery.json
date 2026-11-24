@@ -1,0 +1,74 @@
+{
+  "grade": "TEST_SOURCE_READY_STATIC_GREEN_LINUX_PENDING",
+  "owner": "p6_canary_delivery under VERSION-FIXTURE-BORROWERS-01a20b61",
+  "source_base": "6e51ceacf3ce00bc2323cf8693039c16f3e26f31",
+  "files": {
+    "tests/unit/service/test_brain_account_production.py": {
+      "sha256": "12ffa40482e1ccabdef6932608ee58dae2bfcfc866c36328ffd1a090d0f15a9f",
+      "changed_or_added_nodes": [
+        "test_actual_admin_fsync_context_then_relay_and_durable_reopen",
+        "test_fsynced_admin_publication_refusal_has_zero_start_and_retains_exact_lineage",
+        "test_actual_unlink_retirement_debt_relays_cancel_but_never_applied_and_releases_owners"
+      ],
+      "retired_nodes": []
+    },
+    "tests/unit/service/test_brain_context_startup_recovery.py": {
+      "sha256": "4c66f8f41bd10ff985869ba984f35b77da7254ac73988696c2e46e1dec081714",
+      "changed_or_added_nodes": [
+        "_fresh_human_start"
+      ],
+      "retired_nodes": []
+    },
+    "tests/unit/service/test_brain_installation_factory.py": {
+      "sha256": "0ccd5ec6542f66f0678b2e4dea18ef2a988f5ef3b17bccf60516674c8141df6f",
+      "changed_or_added_nodes": [
+        "_assert_factory_locks",
+        "test_factory_uses_owned_clock_ceiling_and_only_observed_hello_with_real_owners"
+      ],
+      "retired_nodes": []
+    },
+    "tests/unit/service/test_brain_installation_refresh.py": {
+      "sha256": "612421883e1a2f71a0b0f48bb230195966d93d3437cb6a23c622e965fb2d42de",
+      "changed_or_added_nodes": [
+        "_connect",
+        "_client_close",
+        "_close_clients",
+        "test_cold_same_factory_owner_keeps_human_admin_then_accepts_later_projection",
+        "test_changed_pin_retires_exact_real_writer_and_task_before_fresh_hello",
+        "test_source_change_during_actual_session_retirement_never_commits_old_candidate",
+        "_close_status_borrower",
+        "test_transient_hold_preserves_queue_debit_pending_result_and_cancel",
+        "test_popped_outbox_send_is_not_quiescent_and_cleanup_frame_still_drains",
+        "test_foreign_and_stale_session_cannot_close_the_current_owned_socket",
+        "test_real_admission_rechecks_source_before_periodic_wake_and_recovers_only_hold",
+        "test_source_lost_after_real_durable_reserve_never_sends_or_refunds",
+        "test_held_queued_signin_start_cannot_block_its_real_cancel_relay",
+        "_close_while_retirement_blocked",
+        "test_close_joins_owned_refresh_and_native_channels_before_journal_close",
+        "test_transient_absence_and_same_pin_restoration_keep_sent_signin_owned",
+        "test_changed_pin_revokes_only_unsent_held_start_after_exact_channel_close",
+        "test_changed_pin_waits_for_sent_signin_but_verifying_is_not_physical_work",
+        "test_real_signin_source_withdrawal_keeps_health_and_no_unowned_permit",
+        "test_real_unstarted_retirement_permission_failure_latches_debt_without_start",
+        "test_unstarted_retirement_refuses_owned_sid_and_preserves_foreign_sid_permit"
+      ],
+      "retired_nodes": []
+    }
+  },
+  "measured_before": "DIAG-P6V-FAIL566-B terminal18 RED; first17 IDs/fingerprints same as4c2; old source-auth masks circular join",
+  "fixes": [
+    "exact direct synthetic Session detached at fixture boundary, never discover/detach native sessions",
+    "actual native HELLO captures exact original server Task; client close joins it before installation close",
+    "service installation/runtime closes before STATUS borrowed file fixture; real pending debt preserved across detach",
+    "circular join runs actual service close Task; real begin_close observer proves pending, releases operation before bounded await",
+    "functional waits use FUNCTIONAL_JOURNAL_WAIT_MS; no production guard/time/input relaxation"
+  ],
+  "retired_tests": [],
+  "static": [
+    "Ruff4files GREEN",
+    "strict Mypy4files GREEN",
+    "git diff --check GREEN"
+  ],
+  "runtime": "not run by helper; parent VERSION owns official Linux max1slot",
+  "residual": "Factory positive still asserts reopened journal.replay()==(); actual current production now appends durable installation ACCEPTED/RETIRED rows. Original cleanup failure masked later assertion. Parent must measure next failure and reconcile actual row contract if needed."
+}

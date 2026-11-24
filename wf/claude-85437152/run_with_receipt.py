@@ -82,7 +82,12 @@ def write_json(path: Path, value: object) -> None:
     path.write_text(json.dumps(value, indent=1, ensure_ascii=False), encoding="utf-8", newline="\n")
 
 
-def selected_scope(output: str, leg: str) -> list[str]:
+# AGENTS7: these source/table mutations have no router-specific subject. All
+# x86 requirements stay intact; native functional/architecture checks stay intact.
+X86_ONLY_MUTATION_TESTS = frozenset({"tests/hardening/h3/test_tripwire_mutations.py"})
+
+
+def selected_scope(output: str, leg: str, *, native: bool = False) -> list[str]:
     prefix = "PREGATE-LEG-A " if leg == "A" else "PREGATE-AFFECTED "
     rows = [line[len(prefix) :] for line in output.splitlines() if line.startswith(prefix)]
     if len(rows) != 1:
@@ -97,15 +102,43 @@ def selected_scope(output: str, leg: str) -> list[str]:
         for p in paths
     ):
         raise ReceiptRefusedError("PREGATE: invalid tool-selected paths")
+    if native:
+        # A broad parent cannot silently drop other required tests or accidentally
+        # run x86-only mutations. It needs an explicit reviewed file expansion.
+        if any(
+            mutation.startswith(path + "/")
+            for path in paths
+            for mutation in X86_ONLY_MUTATION_TESTS
+        ):
+            raise ReceiptRefusedError(
+                "NATIVE_SCOPE: broad parent includes x86-only mutations; reviewed expansion required"
+            )
+        return [path for path in paths if path not in X86_ONLY_MUTATION_TESTS]
     return paths
 
 
-def checked_scope(args: list[str], required: list[str]) -> None:
+def checked_scope(args: list[str], required: list[str], *, native: bool = False) -> None:
     given = args[args.index("--") + 1 :] if "--" in args else []
     flags = {"-q", "-v", "-x", "-ra", "--tb=short", "--tb=long", "--tb=line", "--tb=no"}
     if any((g.startswith("-") and g not in flags) or "::" in g for g in given):
         raise ReceiptRefusedError("SCOPE: qualifying selectors cannot filter/deselect tests")
     paths = [g.rstrip("/") for g in given if not g.startswith("-")]
+    if native:
+        # Check the actual argv as well as the pre-gate plan. Extra or broad
+        # selectors must not reintroduce the excluded x86-only mutation file.
+        if any(
+            (path != "tests" and not path.startswith("tests/"))
+            or "\\" in path
+            or any(part in ("", ".", "..") for part in path.split("/"))
+            for path in paths
+        ):
+            raise ReceiptRefusedError("NATIVE_SCOPE: selectors must be canonical tests/ paths")
+        if any(
+            path == mutation or mutation.startswith(path + "/")
+            for path in paths
+            for mutation in X86_ONLY_MUTATION_TESTS
+        ):
+            raise ReceiptRefusedError("NATIVE_SCOPE: actual selectors include x86-only mutations")
     missing = [r for r in required if not any(r == g or r.startswith(g + "/") for g in paths)]
     if missing:
         raise ReceiptRefusedError("SCOPE: missing tool-selected paths: " + " ".join(missing))
@@ -177,9 +210,17 @@ def run_receipted(  # noqa: C901, PLR0912, PLR0915 -- One guarded child/receipt/
             raise ReceiptRefusedError(
                 "PREGATE: official pre-gate was not GREEN; raw output preserved"
             )
-        required = selected_scope(pre.stdout, leg)
-        checked_scope(args, required)
-        scope = {"base": against, "delta": delta is not None, "leg": leg, "required": required}
+        native = args[0] == "router-pytest"
+        required = selected_scope(pre.stdout, leg, native=native)
+        checked_scope(args, required, native=native)
+        scope = {
+            "base": against,
+            "delta": delta is not None,
+            "leg": leg,
+            "required": required,
+            "platform": "native" if native else "x86",
+            "x86_only_mutation_policy": sorted(X86_ONLY_MUTATION_TESTS) if native else [],
+        }
     if not unchanged(before, ident(wt)):
         raise ReceiptRefusedError("IDENTITY_UNPROVEN: source changed before child launch")
     gitdir = Path(git(wt, "rev-parse", "--absolute-git-dir").stdout.strip())

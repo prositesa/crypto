@@ -1,0 +1,23 @@
+{
+  "status": "GREEN",
+  "grade": "WORKFLOW_CONTROLS_ONLY; no product imports/tests",
+  "checks": [
+    "native-exact-required-accepted",
+    "actual-native-refused:tests",
+    "actual-native-refused:tests/hardening",
+    "actual-native-refused:tests/hardening/h3",
+    "actual-native-refused:tests/hardening/h3/test_tripwire_mutations.py",
+    "actual-native-refused:./tests/hardening/h3/test_tripwire_mutations.py",
+    "actual-native-refused:tests/architecture/../hardening/h3/test_tripwire_mutations.py",
+    "actual-native-refused:/work/tests/hardening/h3/test_tripwire_mutations.py",
+    "actual-native-refused:tests\\hardening\\h3\\test_tripwire_mutations.py",
+    "native-functional-omission-refused:tests/architecture",
+    "native-functional-omission-refused:tests/unit/scaffold/test_public_market_history.py",
+    "x86-broad-coverage-unchanged",
+    "filter-flag-still-refused"
+  ],
+  "before_sha256": "00ed83c37d445834ca68bdeeb7643dce9e291e67ed00e22e037a0abe64711fd1",
+  "after_sha256": "379f315c7b9e48f7474166dace0b93d35c2c16c32ac22312f81b2e899151aec0",
+  "independent_review": "OPEN1 fix awaiting re-review",
+  "native_launched": false
+}

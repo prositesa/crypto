@@ -33,7 +33,15 @@
   "tracked_files": 2531,
   "tracked_index_sha256": "235886ed33c42b0111382a7c91d172e5de8fe0bf26cd8c01c565595bbdc92966"
  },
- "after": null,
+ "after": {
+  "utc": "2026-11-24T03:32:57Z",
+  "head": "5473b3f73be0ce62546a682ea7746266244cd49c",
+  "tree": "41c94cba7165da791a2106bbf8c4c891972f2861",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2531,
+  "tracked_index_sha256": "235886ed33c42b0111382a7c91d172e5de8fe0bf26cd8c01c565595bbdc92966"
+ },
  "scope": {
   "base": "ccc24be4164b6a45f3baac0a545bc8dcf9c90665",
   "delta": true,
@@ -53,10 +61,12 @@
    "tests/unit/deploy/test_release_tool_cli.py"
   ]
  },
- "state": "RUNNING",
- "identity": "IDENTITY_UNPROVEN",
- "exit": null,
- "result_lines": [],
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 0,
+ "result_lines": [
+  "GREEN P7-SIMPLIFIED-NATIVE-B-20261124: router pytest-B: strict checks passed; pytest-B {'passed': 2168}; .cache/linux-gate/P7-SIMPLIFIED-NATIVE-B-20261124/run-0001; target test2 (trader-test2 at root@172.31.0.4)"
+ ],
  "worktree_lock": "locked",
  "child_pid": 442480
 }

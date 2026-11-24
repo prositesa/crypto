@@ -1,0 +1,11 @@
+{
+  "utc": "2026-11-24T03:22:30.345472+00:00",
+  "container": "trader-linux-slot-4",
+  "id": "c5bc9f663c6c492836413e09e6ba486a030391b920a002d49da84dfdcd48e205",
+  "owned_source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\PRE-P6V-4C2-B",
+  "head": "4c2edb193d979d6b77932bb60a52e535ea44e0e4",
+  "source_sha256": "821e838b9b4107ac151c799eacd6c198641f9a2c975df276ac03eef625e3c729",
+  "subject": "test_close_joins_owned_refresh_and_native_channels_before_journal_close",
+  "cause": "interleaved awaits release; test awaits close which joins same owned refresh; release.set only in finally after close",
+  "action": "stop only exact owned hung container; preserve RED/no qualification"
+}

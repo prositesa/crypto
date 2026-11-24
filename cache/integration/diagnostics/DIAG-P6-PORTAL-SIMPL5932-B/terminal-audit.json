@@ -1,0 +1,55 @@
+{
+  "head": "5932002731da2ffdb4b6bfe72c7288aa9b4bbeb9",
+  "grade": "DIAGNOSTIC_NOT_QUALIFYING",
+  "outcomes": {
+    "failed": 61,
+    "passed": 653
+  },
+  "groups": [
+    {
+      "count": 22,
+      "lines": [
+        "E       AttributeError: module 'tests.unit.dash.test_core' has no attribute '_native_observation'"
+      ]
+    },
+    {
+      "count": 38,
+      "lines": [
+        "E       AssertionError: assert ['self', '_kind', 'primary', '_traceback'] == ['self']",
+        "E",
+        "E         Left contains 3 more items, first extra item: '_kind'",
+        "E",
+        "E         Full diff:",
+        "E           [",
+        "E               'self',",
+        "E         +     '_kind',",
+        "E         +     'primary',",
+        "E         +     '_traceback',",
+        "E           ]"
+      ]
+    },
+    {
+      "count": 1,
+      "lines": [
+        "E           assert 0 == 1",
+        "E            +  where 0 = <built-in method count of str object at 0x?>('security._call(\"lookup\", token)')",
+        "E            +    where <built-in method count of str object at 0x?> = '\"\"\"Closed private read and one paired HUMAN disable over native core.sock.\\n\\nOnly the actual portal process and Core peer can exchange the closed display\\nfamily. A query is DATA, not caller authentication. The future HTTP owner still\\nmust check its actual current paired device before and after this private read.\\nNo credent"
+      ]
+    }
+  ],
+  "source_before_after": {
+    "status": "DIAGNOSTIC_NOT_QUALIFYING",
+    "label": "DIAG-P6-PORTAL-SIMPL5932-B",
+    "leg": "B",
+    "target": "x86",
+    "router_reason": "",
+    "head": "5932002731da2ffdb4b6bfe72c7288aa9b4bbeb9",
+    "status_before": [],
+    "exit": 1,
+    "result_lines": [
+      "RED DIAG-P6-PORTAL-SIMPL5932-B: pytest-B: 62 finding(s)"
+    ],
+    "status_after": [],
+    "head_after": "5932002731da2ffdb4b6bfe72c7288aa9b4bbeb9"
+  }
+}

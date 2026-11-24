@@ -1,0 +1,37 @@
+diff --git a/tests/unit/deploy/test_image_release_coupling.py b/tests/unit/deploy/test_image_release_coupling.py
+index 04f301568a..304d9b4deb 100644
+--- a/tests/unit/deploy/test_image_release_coupling.py
++++ b/tests/unit/deploy/test_image_release_coupling.py
+@@ -508,3 +508,32 @@ def test_liveness_is_independent_of_a_declared_core_state(
+     )
+     # Health stays liveness only: a crash-looping Core never fails the container check.
+     assert image.liveness(cast("image.Kernel", fake)) == (20, 21)
++
++
++def test_root_observe_projects_complete_schema_pair_through_original_artifact_path(
++    installed: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
++) -> None:
++    """Real candidate IO with declared metadata DATA, never a native Root witness."""
++    digest = rm.digest((installed / "bundle.tar").read_bytes())
++    image_data: dict[str, object] = {
++        "image": "0.2.1",
++        "target": {"python": "cp314", "platform": "manylinux_2_41_aarch64"},
++        "python_sha256": "a" * 64,
++    }
++    monkeypatch.setattr(image, "_release_image_identity", lambda: image_data)
++    monkeypatch.setattr(image, "_release_live", lambda _kernel: False)
++    monkeypatch.setattr(
++        image,
++        "_release_metadata",
++        lambda _kernel: (False, (("core.db", 4), ("market.db", 5))),
++        raising=False,
++    )
++    assert image._release_job(K, ("observe", installed.name, digest, "b" * 32)) == 0
++    observed = json.loads(capsys.readouterr().out)
++    assert observed == {
++        "bundle_sha256": digest,
++        **image_data,
++        "live_authorized": False,
++        "schemas": {"core.db": 4, "market.db": 5},
++        "reason": "NATIVE_FACTS_OBSERVED",
++    }

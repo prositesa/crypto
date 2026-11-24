@@ -1,0 +1,51 @@
+{
+  "branch": "codex/public-market-startup-20261124",
+  "head": "602f68584b4ad4d364be09d50025f3ff8dbba7ec",
+  "tested_source": "6acbf71b93a0ea4ddee3640f28ed46fc65d6421b",
+  "code_unchanged_after_test": true,
+  "static": {
+    "script_sha256": "6022b9f9221814c638246525e3f85e6fdc3320b7b1652e176b32d2a14886b5c2",
+    "base": "a755ef69c38724dd1af53935d1f8ba356a7eb7e3",
+    "ruff_exit": 0,
+    "runtime": "UNRUN; officialx86DIAG pending slot",
+    "mypy_exit": 0,
+    "test_sha256": "661f8ddfbc145093debe89c046a18945d11d6b3a593ce810ec964e78d1aa305f",
+    "native": "NOT_RUN",
+    "parent_hook": "Root owned not changed"
+  },
+  "diagnostic": {
+    "label": "DIAG-PUBLIC-STARTUP-6acb-B",
+    "source_commit": "6acbf71b93a0ea4ddee3640f28ed46fc65d6421b",
+    "exit": 0,
+    "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+    "original_preservation_error": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\public-market-startup-20261124\\DIAG-PUBLIC-STARTUP-6acb-B\\result.json",
+    "reused_green_no_runtime_rerun": true,
+    "terminal_summary_proven": true,
+    "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-PUBLIC-STARTUP-6acb-B.zip",
+    "archive_sha256": "cfe5931d65bb7fe21434cb6df7bb3d4585631d74c46193144bf17c383fe9a9da",
+    "frozen_removed": true
+  },
+  "runtime_result": "11 passed, 0 skipped, officialx86 diagnostic only; no native/qualifying or production acceptance",
+  "contracts": {
+    "default": "start returns after requesting four independent detached supervisors",
+    "foreground": "run MODE requires owned SID/PGID session; modes live/ratios/history/archive",
+    "uid": "trader uid1000; privilege drop remains parent hook",
+    "python": "/data/recorder/venv/bin/python",
+    "inventory": "/data/recorder/market-symbols.json",
+    "collector_root": "/data/tape/public-market",
+    "archive_root": "/data/archive",
+    "locks": "one actual mode.launcher.lock per supervisor; workers retain their own real app locks",
+    "logs": "private /data/recorder/public-market-run, directory0700/files0600",
+    "retry": "relative1..30seconds capped per mode; failures isolated",
+    "stop": "TERM only owned session group, child stop check before exec, graceful reaping with app flush; no forced deadline"
+  },
+  "environment_paths": [
+    "PUBLIC_MARKET_RECORDER_DIR",
+    "PUBLIC_MARKET_DATA_DIR",
+    "PUBLIC_MARKET_RUN_DIR",
+    "PUBLIC_MARKET_PYTHON"
+  ],
+  "next_step": "Root independent review/qualification, parent start-recorder hook and manifest/install0755, official exact-source deploy; no other source files changed",
+  "leases": "RELEASED; clean pushed task worktree retained for Root integration/review",
+  "end_sync": "LOCK_HELD C:/Users/NSDAA/CRYPTO/.git/sync-state/lock; preserved, no bypass"
+}

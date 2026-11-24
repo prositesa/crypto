@@ -1,0 +1,9 @@
+# r2 narrow integrity correction
+
+Original r1 targets, patches, READY, inputs and static reports are byte-held; see r1-preservation.json. Only3 target files differ: SchemaReads production, its actual Store/audit controls, and the actual P5 AdminLifetime regression. r1-to-r2.patch is the narrow delta. Full canary-target.patch and p5-target.patch keep their original pinned bases and adoption order.
+
+AuditIntegrityError is a ValueError. The specific integrity error now escapes the general read-refusal catch so StoreAdminReads invokes its existing release.schemas integrity observer. The exact original Core task retained after observer cancellation is retrieved once at the next read boundary, cleared and propagated before generic failed/closed unavailability; the source then stays unavailable. No new operation or fabricated exception supplies the result. Ordinary SQL/schema/timeout refusals stay unavailable and do not signal integrity.
+
+The same new causal tests are available separately in causal-tests-for-r1.patch, so Root can preserve r1+tests as the RED control before r2 GREEN. They reserve an actual DbJournal order, mutate actual order.cum_qty through the original Writer, and inspect the dedicated observer. The delayed case pauses the actual ReaderThread with an observer, cancels only the outer read, then checks that the original completed Core task's real integrity error reaches the next read once. The P5 case checks actual AdminLifetime withdrawal/halt and retained retirement. No mock exception or donor metadata appears. Functional waits use the existing test budget.
+
+This remains cache-only design/static preparation: Ruff14 and strict Mypy7 green; product runtime tests are UNRUN. P5 owner release, physical source adoption, exact official Linux causal RED/GREEN, full affected/native/default/final-train acceptance remain required. No tracked source or index changed.

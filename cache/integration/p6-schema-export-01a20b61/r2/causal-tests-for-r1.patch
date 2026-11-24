@@ -1,0 +1,185 @@
+--- a/tests/unit/service/test_admin_reads.py
++++ b/tests/unit/service/test_admin_reads.py
+@@ -2,6 +2,7 @@
+ 
+ import asyncio
+ import sys
++import threading
+ from collections.abc import Iterator
+ from pathlib import Path
+ from threading import Event
+@@ -24,6 +25,7 @@
+ from trader.store.connection import WriterConnection
+ from trader.store.journal_db import DbJournal
+ from trader.store.migrate import SchemaFact, SchemaKind, migration, paper_database_settings
++from trader.store.reader_thread import ReaderThread
+ from trader.store.repos.admin import AdminReadError, AdminReadRepository
+ from trader.store.repos.portfolio import PortfolioRepository
+ from trader.store.runtime import ExecutionStoreRuntime
+@@ -729,3 +731,96 @@
+             await restored.reap()
+ 
+     asyncio.run(scenario())
++
++
++@pytest.mark.parametrize("fault", ["tamper", "sql"])
++def test_release_schema_integrity_failure_reaches_its_own_observer(
++    schema_runtime: ExecutionStoreRuntime, fault: str
++) -> None:
++    """Actual audit/effect mismatch is integrity, while a schema/SQL refusal is unavailable."""
++    owner = schema_runtime.core_writer
++    DbJournal(owner, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS).reserve(make_record())
++    seen: list[str] = []
++
++    async def scenario() -> None:
++        source = SchemaReads(schema_runtime)
++        adapter = StoreAdminReads(
++            owner, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS, schemas=source, integrity=seen.append
++        )
++        try:
++            assert await adapter.read(_schema_command()) is not None
++            statement = (
++                'UPDATE "order" SET cum_qty=9,revision=revision+1'
++                if fault == "tamper"
++                else 'DROP TABLE "order"'
++            )
++            await asyncio.to_thread(owner.call, lambda writer: writer.execute(statement))
++            before = await asyncio.to_thread(changes, owner)
++            assert await adapter.read(_schema_command()) is None
++            assert seen == (["release.schemas"] if fault == "tamper" else [])
++            assert await asyncio.to_thread(changes, owner) == before
++        finally:
++            await source.reap()
++
++    asyncio.run(scenario())
++
++
++def test_cancelled_release_schema_observer_reports_the_exact_delayed_integrity_failure_once(
++    schema_runtime: ExecutionStoreRuntime,
++) -> None:
++    """Pause the real native read, cancel its observer, then consume its actual audit failure."""
++    owner = schema_runtime.core_writer
++    DbJournal(owner, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS).reserve(make_record())
++    owner.call(lambda writer: writer.execute('UPDATE "order" SET cum_qty=9,revision=revision+1'))
++    seen: list[str] = []
++    entered, release = Event(), Event()
++    reader = owner._reader
++    operation = ReaderThread._work.__code__
++    previous_profile = threading.getprofile()
++
++    def observe(frame: FrameType, event: str, _argument: object) -> None:
++        # Observe the original worker; do not replace an operation or supply an exception.
++        if event == "call" and frame.f_code is operation and frame.f_locals.get("self") is reader:
++            entered.set()
++            assert release.wait(timeout_s())
++
++    async def scenario() -> None:
++        source = SchemaReads(schema_runtime)
++        adapter = StoreAdminReads(
++            owner, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS, schemas=source, integrity=seen.append
++        )
++        threading.setprofile(observe)
++        try:
++            pending = asyncio.create_task(adapter.read(_schema_command()))
++            assert await asyncio.to_thread(entered.wait, timeout_s())
++            core = source._core_task
++            assert core is not None
++            assert not core.done()
++            completed = asyncio.Event()
++            core.add_done_callback(lambda _task: completed.set())
++            pending.cancel()
++            with pytest.raises(asyncio.CancelledError):
++                await pending
++            retained = source._core_task
++            assert retained is core
++            assert not core.done()
++            release.set()
++            async with asyncio.timeout(timeout_s()):
++                await completed.wait()
++            assert core.done()
++            assert not core.cancelled()
++            retained = source._core_task
++            assert retained is core
++            # This boundary retrieves the same completed task's real exception.
++            assert await adapter.read(_schema_command()) is None
++            assert seen == ["release.schemas"]
++            consumed = source._core_task
++            assert consumed is None
++            assert await adapter.read(_schema_command()) is None
++            assert seen == ["release.schemas"]
++        finally:
++            release.set()
++            threading.setprofile(previous_profile)
++            await source.reap()
++
++    asyncio.run(scenario())
+--- a/tests/unit/service/test_admin_composition.py
++++ b/tests/unit/service/test_admin_composition.py
+@@ -28,6 +28,7 @@
+ from trader.config.settings import Settings
+ from trader.store import DatabaseSettings, SynchronousMode, core_database_settings
+ from trader.store.audit_db import AuditLog
++from trader.store.journal_db import DbJournal
+ from trader.store.runtime import ExecutionStoreRuntime
+ from trader.store.writer_thread import WriterClosedError
+ from trader.sys.service import admin_composition as composition
+@@ -1103,3 +1104,59 @@
+         asyncio.run(scenario())
+     finally:
+         store.close()
++
++
++def test_release_schema_audit_failure_withdraws_the_actual_native_admin_lifetime(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    """The real integrity observer withdraws this lifetime; direct UID input is policy DATA."""
++    settings = native_admin_settings(tmp_path)
++    store = ExecutionStoreRuntime(SystemClock(), journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
++    store.open_writer(
++        core_database_settings(settings.bootstrap.data_path()), wait_for_dead_holder=True
++    )
++    _open_release_market(store)
++    owner = store.core_writer
++    DbJournal(owner, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS).reserve(make_record())
++    monkeypatch.setattr(composition, "EMERGENCY_DIRECTORY", tmp_path / "absent-tamper-safety")
++    bootstrap = ProductionExecutionBootstrap(settings, store)
++    factory = composition.AdminServerFactory(store, settings=settings, bootstrap=bootstrap)
++
++    async def scenario() -> None:
++        halted = asyncio.Event()
++        factory.bind_lifetime(halted)
++        server = factory(
++            FakePublicHub(),
++            health,
++            path=tmp_path / "tamper-native.sock",
++            socket_gid=os.getgid(),
++            allowed_uids=frozenset({0, 1002, 1003}),
++        )
++        lifetime = factory._lifetime
++        assert type(lifetime) is composition._AdminLifetime
++        try:
++            await asyncio.shield(lifetime._startup)
++            assert type(await lifetime.handle(0, _release_command())) is ReadReply
++            await asyncio.to_thread(
++                owner.call,
++                lambda writer: writer.execute('UPDATE "order" SET cum_qty=9,revision=revision+1'),
++            )
++            reply = await lifetime.handle(0, _release_command())
++            assert type(reply) is RefusedReply
++            assert reply.code is RefusalCode.UNAVAILABLE
++            assert lifetime._integrity_failed
++            assert lifetime._withdrawn
++            assert lifetime._api is None
++            assert halted.is_set()
++            await factory.reap()
++            assert lifetime._schemas._closed
++            assert not owner.closed
++        finally:
++            await server.close()
++            await factory.reap()
++            await bootstrap.reap()
++
++    try:
++        asyncio.run(scenario())
++    finally:
++        store.close()

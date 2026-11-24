@@ -1,0 +1,53 @@
+{
+ "label": "DIAG-P6-PORTAL-CORRELATION-MUTANT-B",
+ "head": "bc1b5ab0127693794f58d9f99abdb2e7c669460c",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+  "failed: tests/unit/dash/test_core_market.py::test_changed_real_update_frames_refuse_and_close_before_healthy_restoration[request_id]"
+ ],
+ "started_utc": "2026-11-24T03:44:14.614674+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 188972,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 65.5,
+   "tail": "{\"files\": 2571, \"directories\": 208, \"skipped\": 0}",
+   "files": 2571,
+   "directories": 208,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 1.8,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 7.7,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/dash/test_core_market.py::test_changed_real_update_frames_refuse_and_close_before_healthy_restoration[request_id]",
+      "kind": "failed",
+      "fingerprint": "70c9a88d6395c6b483dcfa0b95f2abe76213dff6903b3602934579f5fab3f7d9",
+      "lines": [
+       "E               Failed: DID NOT RAISE PortalCoreRefusedError"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

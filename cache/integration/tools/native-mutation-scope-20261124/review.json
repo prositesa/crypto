@@ -1,0 +1,45 @@
+{
+  "reviewer": "/root/public_history",
+  "delegated_by": "Root Codex01a20925",
+  "kind": "ONE integrated independent workflow source review continuation; no product tests/source edits",
+  "status": "CLOSED0_SOURCE_REVIEW_ONLY",
+  "open_findings": 0,
+  "reviewed_after_sha256": {
+    "run_with_receipt.py": "379f315c7b9e48f7474166dace0b93d35c2c16c32ac22312f81b2e899151aec0",
+    "qualify.py": "50c090b87961a9316973973c723ccec509547ec99db4bb364457ba24c5ad6144"
+  },
+  "reviewed_original_before_sha256": {
+    "run_with_receipt.py": "5ff4771c8d37f1097ed174d05de9c32751880047a6df0ff1d8bd2c99da085ae1",
+    "qualify.py": "487853cb6196f603da58e3ce423c3cba0b4410ec1d0ea6caf2e043839c14de46"
+  },
+  "preserved_initial_open1": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\tools\\native-mutation-scope-20261124\\review-open1.json",
+  "initial_open1_sha256": "54426cd8bf7ddcfd6a8ac6582a357edca3f04d6297681e33a92abc61585295f2",
+  "policy": "AGENTS7: native omits only exact reviewed H3 source/table mutation file; x86 unchanged, every other native requirement mandatory",
+  "dispositions": [
+    {
+      "id": "NATIVE-SCOPE-IR-01",
+      "status": "CLOSED_SOURCE",
+      "evidence": "checked_scope now receives the same closed native boolean derived from router-pytest. Before coverage/spawn it validates actual native argv paths as canonical relative tests paths, then refuses the exact H3 filename and every ancestor including tests. Explicit H3 extra paths cannot bypass the policy even when every mandatory native path is provided. Dot/dotdot/absolute/backslash aliases refuse. Default native=False preserves x86 broad coverage and all existing missing/--ignore/filter refusal guards."
+    }
+  ],
+  "checked_contracts": [
+    "The single shared selected_scope still parses the full pre-gate output, default native=False returns all x86 paths unchanged including H3.",
+    "Native selected_scope drops only tests/hardening/h3/test_tripwire_mutations.py and refuses ambiguous ancestor pre-gate selections instead of dropping a directory.",
+    "Native actual-selector validation and the exact/ancestor policy execute before child spawn through checked_scope(..., native=native). No ignore/deselect filter is inserted.",
+    "Both qualifier and wrapper call the same selected_scope with a boolean derived from closed target/command choices. Required functional/architecture paths stay mandatory.",
+    "Platform and explicit x86-only mutation policy remain recorded at qualifier and receipt scope boundaries.",
+    "Full pre-gate/GREEN requirement, clean detached exact source, pre-launch identity recheck, actual worktree lock/markers, filter refusal, child/exit receipt, after-source proof, byte archive and owned cleanup have no weakening diff."
+  ],
+  "controls": {
+    "original_reported_count": 19,
+    "fix_reported_count": 13,
+    "fix_reported_status": "GREEN",
+    "independently_rerun": false,
+    "actual_hashes_match_reports": true
+  },
+  "limits": [
+    "Source review only; no product imports/tests, native launch, deployment, or acceptance proof is created here.",
+    "Original19 and added13 are author-provided mechanical workflow controls; reviewed and hash-matched, not rerun.",
+    "This review did not review its author's startup code. Root retains exact-source native/full-qualification responsibility."
+  ]
+}

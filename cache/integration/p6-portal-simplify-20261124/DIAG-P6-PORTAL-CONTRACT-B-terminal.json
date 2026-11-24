@@ -1,0 +1,38 @@
+{
+  "head": "1918931df56f8197084229c0799e8006de9f996a",
+  "grade": "DIAGNOSTIC_NOT_QUALIFYING",
+  "outcomes": {
+    "failed": 3,
+    "passed": 363
+  },
+  "failures": [
+    {
+      "id": "tests/architecture/test_tripwires.py::test_portal_market_fourth_channel_refuses_same_raw_mutants[_MarketChannel-__aenter__-task = self._operation = asyncio.create_task(self._open())-task = asyncio.create_task(self._open())]",
+      "kind": "failed",
+      "fingerprint": "ad44c627ffe2db28047cfbfe35bd5e9fdd27334da732fdb33c1cae0c56e78f5a",
+      "lines": [
+        "E       Failed: DID NOT RAISE AssertionError"
+      ]
+    },
+    {
+      "id": "tests/architecture/test_tripwires.py::test_portal_market_fourth_channel_refuses_same_raw_mutants[_MarketChannel-close-        try:\\n            await asyncio.shield(cleanup)-        try:\\n            asyncio.shield(cleanup)]",
+      "kind": "failed",
+      "fingerprint": "ad44c627ffe2db28047cfbfe35bd5e9fdd27334da732fdb33c1cae0c56e78f5a",
+      "lines": [
+        "E       Failed: DID NOT RAISE AssertionError"
+      ]
+    },
+    {
+      "id": "tests/architecture/test_tripwires.py::test_portal_market_fourth_channel_refuses_same_raw_mutants[module-_close_exchange-raise primary from secondary-raise secondary from primary]",
+      "kind": "failed",
+      "fingerprint": "ad44c627ffe2db28047cfbfe35bd5e9fdd27334da732fdb33c1cae0c56e78f5a",
+      "lines": [
+        "E       Failed: DID NOT RAISE AssertionError"
+      ]
+    }
+  ],
+  "seconds": 212.2,
+  "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P6-PORTAL-CONTRACT-B.zip",
+  "archive_sha256": "b9c78a8624dbbfad80d097db7585cd2619575755931e31ba84d6f362d56b9aa0",
+  "owned_frozen_removed": true
+}

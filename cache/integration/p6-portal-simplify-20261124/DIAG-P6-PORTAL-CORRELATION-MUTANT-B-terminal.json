@@ -1,0 +1,27 @@
+{
+  "head": "bc1b5ab0127693794f58d9f99abdb2e7c669460c",
+  "grade": "DIAGNOSTIC_NOT_QUALIFYING",
+  "causal_verdict": "MUTANT_KILLED_REAL_EXTERNAL_CORRELATION_GUARD",
+  "outcomes": {
+    "failed": 1
+  },
+  "failures": [
+    {
+      "id": "tests/unit/dash/test_core_market.py::test_changed_real_update_frames_refuse_and_close_before_healthy_restoration[request_id]",
+      "kind": "failed",
+      "fingerprint": "70c9a88d6395c6b483dcfa0b95f2abe76213dff6903b3602934579f5fab3f7d9",
+      "lines": [
+        "E               Failed: DID NOT RAISE PortalCoreRefusedError"
+      ]
+    }
+  ],
+  "pytest_seconds": 7.7,
+  "baseline_label": "DIAG-P6-PORTAL-CONTRACT-B",
+  "baseline_head": "1918931df56f8197084229c0799e8006de9f996a",
+  "baseline_same_node": "PASSED",
+  "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P6-PORTAL-CORRELATION-MUTANT-B.zip",
+  "archive_sha256": "67f11413dd7a0e73977c84eb7ce33220257de2a10226d520b01aa0cb9eecea5f",
+  "owned_frozen_removed": true,
+  "owned_mutant_checkout_removed": true,
+  "never_merge_branch_retained": "codex/diag-p6-market-correlation-01a20b61-never-merge"
+}

@@ -108,7 +108,15 @@
   "tracked_files": 2554,
   "tracked_index_sha256": "85285655e92832608984bd12213eac53d08719b48cea138b24d1635a254c06e4"
  },
- "after": null,
+ "after": {
+  "utc": "2026-11-24T03:50:38Z",
+  "head": "98632d9da499b2ce39e69dac3a424396fcd31a38",
+  "tree": "12f6dfbe0c431fba1036ee84296ae203d725c1e6",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2554,
+  "tracked_index_sha256": "85285655e92832608984bd12213eac53d08719b48cea138b24d1635a254c06e4"
+ },
  "scope": {
   "base": "d9e4644fa7f29c8724fede2acc3dec10de14e74c",
   "delta": true,
@@ -205,10 +213,12 @@
    "tests/unit/store/test_runtime_startup_loan.py"
   ]
  },
- "state": "RUNNING",
- "identity": "IDENTITY_UNPROVEN",
- "exit": null,
- "result_lines": [],
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 0,
+ "result_lines": [
+  "GREEN PRE-P6-SIMPLIFY2-B: pytest-B"
+ ],
  "worktree_lock": "locked",
  "child_pid": 84668
 }

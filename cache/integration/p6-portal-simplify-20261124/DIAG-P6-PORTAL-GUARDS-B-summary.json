@@ -1,0 +1,40 @@
+{
+ "label": "DIAG-P6-PORTAL-GUARDS-B",
+ "head": "ef6af903c06c922fee481b10a59d5c67b4429143",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-11-24T03:36:20.926971+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 108976,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 60.8,
+   "tail": "{\"files\": 2571, \"directories\": 208, \"skipped\": 0}",
+   "files": 2571,
+   "directories": 208,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.0,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 170.1,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 323
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

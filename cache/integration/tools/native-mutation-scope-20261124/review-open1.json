@@ -1,0 +1,51 @@
+{
+  "reviewer": "/root/public_history",
+  "delegated_by": "Root Codex01a20925",
+  "kind": "ONE independent read-only workflow source review; no product tests or source edits",
+  "status": "OPEN1_SOURCE_REVIEW_ONLY",
+  "open_findings": 1,
+  "before_sha256": {
+    "run_with_receipt.py": "5ff4771c8d37f1097ed174d05de9c32751880047a6df0ff1d8bd2c99da085ae1",
+    "qualify.py": "487853cb6196f603da58e3ce423c3cba0b4410ec1d0ea6caf2e043839c14de46"
+  },
+  "reviewed_after_sha256": {
+    "run_with_receipt.py": "00ed83c37d445834ca68bdeeb7643dce9e291e67ed00e22e037a0abe64711fd1",
+    "qualify.py": "50c090b87961a9316973973c723ccec509547ec99db4bb364457ba24c5ad6144"
+  },
+  "controls": {
+    "reported_status": "GREEN",
+    "reported_checks": 19,
+    "independently_rerun": false,
+    "hashes_match_actual_files": true
+  },
+  "policy": "AGENTS7: pure H3 source/table mutations x86 only, other native requirements retained; broad inclusion needs reviewed expansion",
+  "findings": [
+    {
+      "id": "NATIVE-SCOPE-IR-01",
+      "priority": "P2",
+      "file": "_wf/claude-85437152/run_with_receipt.py",
+      "line": 199,
+      "related_lines": [
+        120,
+        124,
+        127
+      ],
+      "title": "Native policy is applied to required paths but not the actual wrapper CLI selectors",
+      "scenario": "A GREEN pre-gate returns tests/architecture, tests/unit/scaffold/test_public_market_history.py and the exact H3 mutation file. selected_scope(native=True) drops only H3. Direct legacy qualifying wrapper arguments router-pytest --target test --leg B -- tests pass checked_scope because the broad directory covers every remaining required path; the H3 file is still collected natively. Equally, passing all mandatory paths plus the exact H3 filename succeeds. The actual child receives these original arguments unchanged.",
+      "cause": "The new ancestor/exact omission policy is checked only inside selected_scope over PRE-GATE paths. checked_scope has no closed native flag and only validates filtering flags and coverage, allowing broad or extra actual paths.",
+      "requested_change": "Apply the same closed native policy at the actual-selector boundary before child spawn: reject the exact x86-only file and any actual ancestor directory, without changing x86 selectors or mandatory native coverage/refusal/filters. Add direct checked_scope/native-wrapper controls for broad actual tests parent and explicit H3 plus all required paths; existing19 controls cover broad pre-gate selection only.",
+      "runtime": "Source-path proof only; no product or native tests executed."
+    }
+  ],
+  "verified_non_findings": [
+    "The native exclusion set contains only the exact reviewed H3 file; no functional/architecture directory is omitted by selected_scope.",
+    "native=False default leaves x86 path parsing/selection unchanged and retains H3.",
+    "Qualifier target choices and gate_args agree with wrapper router-pytest detection; both derive required paths through the same shared selected_scope.",
+    "Qualifier and wrapper record native/x86 platform and the explicit policy list.",
+    "No diff alters full pre-gate execution/GREEN requirement, clean detached source checks, source identity replay, actual worktree lock/markers, filter refusal, gate execution/exit, byte archive or owned cleanup."
+  ],
+  "limits": [
+    "Review is restricted to the two workflow diffs against supplied before copies and relevant callers/contracts. Controls19 are author-provided evidence, not rerun.",
+    "Startup code authored by this reviewer was not reviewed here. No native qualification is authorized by this OPEN1 review."
+  ]
+}

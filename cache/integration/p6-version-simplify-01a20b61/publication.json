@@ -1,0 +1,43 @@
+{
+  "base": "66cef3d7895ae3a0d60f7d72852cf025e08e763e",
+  "grade": "FULL34_RED_AND_TEST_CIRCULAR_WAIT_NOT_QUALIFIED",
+  "source_files": {
+    "deploy/router/supervisor.py": "296174689b57b10e9a3fc870ef5f932bba3143b7329f705d174e7a42bbd1092f",
+    "deploy/router/supervisor_image.py": "29eb42e687405ad49d0f6a4f4eac8dcae1eb395a8e98cf086a3e49ef8a614966",
+    "deploy/router/trader_release.py": "4a5791738bc878e63fb992bdff345f4295135613696fbdfccec817175dcd4027",
+    "src/trader/sys/service/brain.py": "c4ed45259cbd56192fda4d811aad67506f01835a502e8b71db4c772ea4e46098",
+    "src/trader/sys/service/brain_installation_history.py": "e769b5096fa6cc613c6f1780c4b0e86c761291f8e5b6a31535d23e20e0eb8afc",
+    "src/trader_domain/brain_records.py": "dd8f579b66bf86e736e0679d4a6e2a8e00f70d07f9bd5c6302681c5e391324a8",
+    "tests/unit/deploy/test_brain_clock_daemon_relay.py": "eddc6a1b23c7f292a29dbc7b86be5dee7d8d4cf39c9397f7683c8fd854b8c60e",
+    "tests/unit/deploy/test_image_supervisor.py": "aedffb8c7d7cab584b5a50d7035432ee583b86fa48a7a5e111a46255d7751f63",
+    "tests/unit/deploy/test_release_tool.py": "6e041cf8dd11e94ffa677fb1f92aaf0ab256c660a4ee4b4b4a5c3c26b0968b1f",
+    "tests/unit/deploy/test_supervisor.py": "d4c54d44a2d4e89a98515733922f93d630e6566c8a4f84c515d65f53ec33ae17",
+    "tests/unit/service/test_brain_installation_history.py": "871e8b5d8e59589c7202d2de5d37316f57edd3430b14997b9f32fbc310fd2d66"
+  },
+  "baseline": "DIAG-P6V-BASE66-B",
+  "baseline_passed": 83,
+  "retirement_inventories": [
+    "installation-retired-tests.json",
+    "release-retired-tests.json"
+  ],
+  "source_head": "4c2edb193d979d6b77932bb60a52e535ea44e0e4",
+  "direct_diagnostic": {
+    "label": "DIAG-P6V-4C2-B",
+    "passed": 559,
+    "archive_sha256": "cb57606b732ac29157047f11b8636126331da3a3f6a548d886d69908fc90dfe2"
+  },
+  "semantic_mutant": {
+    "label": "MUT-P6V-CONSUME4C-B",
+    "killed": true,
+    "archive_sha256": "b8e2c9708d6dfd132a5a6eb2d50d796a810a80f205c8774a3678394540c98426"
+  },
+  "whole_affected_qualification": {
+    "label": "PRE-P6V-4C2-B",
+    "status": "TERMINALITY_OR_IDENTITY_UNPROVEN",
+    "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+    "observed_failed_nodes": 17,
+    "hang_subject": "test_close_joins_owned_refresh_and_native_channels_before_journal_close",
+    "archive_sha256": "06bdf45bcccd9e4e4366dd30836f04de2bf79a815907817dc471063344fc9b75",
+    "locked_frozen_preserved": true
+  }
+}

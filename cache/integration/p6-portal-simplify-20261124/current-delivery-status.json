@@ -1,0 +1,202 @@
+{
+  "carrier_head": "426f9f5c929237cee4e137b4cbd46c070bea2bfb",
+  "branch": "claude/p6-portal",
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-portal-01a20b61",
+  "code_head": "5932002731da2ffdb4b6bfe72c7288aa9b4bbeb9",
+  "test_head": "ef6af903c06c922fee481b10a59d5c67b4429143",
+  "grade": "DIAGNOSTIC_SOURCE_UNCHANGED_INDEPENDENT_REVIEW_PENDING",
+  "source_files": {
+    "src/trader_dash/app.py": {
+      "git_blob_sha256": "0d68151e90f56c9ae452c79286afb33315664478709b3ba3d34023bbd474aeaa",
+      "bytes": 38158,
+      "unchanged_since": "5932002731da2ffdb4b6bfe72c7288aa9b4bbeb9"
+    },
+    "src/trader_dash/assets.py": {
+      "git_blob_sha256": "1a91c82b337af40d4499bef9c53607d3a31a3f5f2597c6a5d7dca6b510a85b1b",
+      "bytes": 11434,
+      "unchanged_since": "5932002731da2ffdb4b6bfe72c7288aa9b4bbeb9"
+    },
+    "src/trader_dash/core.py": {
+      "git_blob_sha256": "1c8ebe64a5d518ecd048b5e51153c83b333f807901d85eaef3c6ba3be3371eaa",
+      "bytes": 25713,
+      "unchanged_since": "5932002731da2ffdb4b6bfe72c7288aa9b4bbeb9"
+    },
+    "src/trader_dash/security.py": {
+      "git_blob_sha256": "16a2adbdf616dc4ae0caadde6eabb3d8f2b429485c26b0afbf2a2da39cd0f205",
+      "bytes": 16796,
+      "unchanged_since": "5932002731da2ffdb4b6bfe72c7288aa9b4bbeb9"
+    },
+    "src/trader_domain/health_wire.py": {
+      "git_blob_sha256": "a2544d61ee2051db495957ef36fa239ea7f1d0de8ae90132f9356e850d14569f",
+      "bytes": 10700,
+      "unchanged_since": "5932002731da2ffdb4b6bfe72c7288aa9b4bbeb9"
+    }
+  },
+  "static_preparation": {
+    "ruff_format_files": 16,
+    "strict_mypy_source_files": 5,
+    "status": "GREEN"
+  },
+  "retirement_corrections": [
+    "_native_observation RESTORED_REAL_SHARED_OBSERVER_ON_1918931df5; original exact helper retained",
+    "_HTTP_OPERATION_CAPSULES Assign included with original exact node sha2567f530b6e..."
+  ],
+  "inventories": {
+    "assets-retirements.json": "0e4f7cfc4f8a84116db28c270ce0c5cb0e943e4920f5e249ebf819b914278440",
+    "wire-retirements.json": "bfbd315c5b13648c440bd6a40faee6bf9c31b2e774ff0b071ab1854492b69082",
+    "consumer-retirements.json": "cbb58fa82bb951e17b53e50d3d0a42a44ff75dbe24f5fd76a0fb3d3169659a2f",
+    "consumer-wire-test-retirements.json": "d24be9510c7a471fdd1a05552be45cee405049c3501fc66cc33b9b99eba59c1b",
+    "architecture-retirements.json": "bccf63e7850be608c6651a4d7eedb97928c3738584bdc93ff24f96ac65dc4edf"
+  },
+  "runs": {
+    "DIAG-P6-PORTAL-SIMPL5932-B": {
+      "head": "5932002731da2ffdb4b6bfe72c7288aa9b4bbeb9",
+      "grade": "DIAGNOSTIC_NOT_QUALIFYING",
+      "outcomes": {
+        "failed": 61,
+        "passed": 653
+      },
+      "groups": [
+        {
+          "count": 22,
+          "lines": [
+            "E       AttributeError: module 'tests.unit.dash.test_core' has no attribute '_native_observation'"
+          ]
+        },
+        {
+          "count": 38,
+          "lines": [
+            "E       AssertionError: assert ['self', '_kind', 'primary', '_traceback'] == ['self']",
+            "E",
+            "E         Left contains 3 more items, first extra item: '_kind'",
+            "E",
+            "E         Full diff:",
+            "E           [",
+            "E               'self',",
+            "E         +     '_kind',",
+            "E         +     'primary',",
+            "E         +     '_traceback',",
+            "E           ]"
+          ]
+        },
+        {
+          "count": 1,
+          "lines": [
+            "E           assert 0 == 1",
+            "E            +  where 0 = <built-in method count of str object at 0x?>('security._call(\"lookup\", token)')",
+            "E            +    where <built-in method count of str object at 0x?> = '\"\"\"Closed private read and one paired HUMAN disable over native core.sock.\\n\\nOnly the actual portal process and Core peer can exchange the closed display\\nfamily. A query is DATA, not caller authentication. The future HTTP owner still\\nmust check its actual current paired device before and after this private read.\\nNo credent"
+          ]
+        }
+      ],
+      "source_before_after": {
+        "status": "DIAGNOSTIC_NOT_QUALIFYING",
+        "label": "DIAG-P6-PORTAL-SIMPL5932-B",
+        "leg": "B",
+        "target": "x86",
+        "router_reason": "",
+        "head": "5932002731da2ffdb4b6bfe72c7288aa9b4bbeb9",
+        "status_before": [],
+        "exit": 1,
+        "result_lines": [
+          "RED DIAG-P6-PORTAL-SIMPL5932-B: pytest-B: 62 finding(s)"
+        ],
+        "status_after": [],
+        "head_after": "5932002731da2ffdb4b6bfe72c7288aa9b4bbeb9"
+      },
+      "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P6-PORTAL-SIMPL5932-B.zip",
+      "archive_sha256": "b495191bd3b3ae8d4d3cd957969c5257e9474516152f77b128b5806097d2d383",
+      "owned_frozen_removed": true
+    },
+    "DIAG-P6-PORTAL-CONTRACT-B": {
+      "head": "1918931df56f8197084229c0799e8006de9f996a",
+      "grade": "DIAGNOSTIC_NOT_QUALIFYING",
+      "outcomes": {
+        "failed": 3,
+        "passed": 363
+      },
+      "failures": [
+        {
+          "id": "tests/architecture/test_tripwires.py::test_portal_market_fourth_channel_refuses_same_raw_mutants[_MarketChannel-__aenter__-task = self._operation = asyncio.create_task(self._open())-task = asyncio.create_task(self._open())]",
+          "kind": "failed",
+          "fingerprint": "ad44c627ffe2db28047cfbfe35bd5e9fdd27334da732fdb33c1cae0c56e78f5a",
+          "lines": [
+            "E       Failed: DID NOT RAISE AssertionError"
+          ]
+        },
+        {
+          "id": "tests/architecture/test_tripwires.py::test_portal_market_fourth_channel_refuses_same_raw_mutants[_MarketChannel-close-        try:\\n            await asyncio.shield(cleanup)-        try:\\n            asyncio.shield(cleanup)]",
+          "kind": "failed",
+          "fingerprint": "ad44c627ffe2db28047cfbfe35bd5e9fdd27334da732fdb33c1cae0c56e78f5a",
+          "lines": [
+            "E       Failed: DID NOT RAISE AssertionError"
+          ]
+        },
+        {
+          "id": "tests/architecture/test_tripwires.py::test_portal_market_fourth_channel_refuses_same_raw_mutants[module-_close_exchange-raise primary from secondary-raise secondary from primary]",
+          "kind": "failed",
+          "fingerprint": "ad44c627ffe2db28047cfbfe35bd5e9fdd27334da732fdb33c1cae0c56e78f5a",
+          "lines": [
+            "E       Failed: DID NOT RAISE AssertionError"
+          ]
+        }
+      ],
+      "seconds": 212.2,
+      "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P6-PORTAL-CONTRACT-B.zip",
+      "archive_sha256": "b9c78a8624dbbfad80d097db7585cd2619575755931e31ba84d6f362d56b9aa0",
+      "owned_frozen_removed": true
+    },
+    "DIAG-P6-PORTAL-GUARDS-B": {
+      "head": "ef6af903c06c922fee481b10a59d5c67b4429143",
+      "grade": "DIAGNOSTIC_NOT_QUALIFYING",
+      "outcomes": {
+        "passed": 323
+      },
+      "pytest_seconds": 170.1,
+      "selectors": [
+        "tests/architecture/test_tripwires.py"
+      ],
+      "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P6-PORTAL-GUARDS-B.zip",
+      "archive_sha256": "e19097e3540ee4a560904fd8a44042588f54f366f6a59d336a0f63afa9503b6f",
+      "owned_frozen_removed": true
+    },
+    "DIAG-P6-PORTAL-CORRELATION-MUTANT-B": {
+      "head": "bc1b5ab0127693794f58d9f99abdb2e7c669460c",
+      "grade": "DIAGNOSTIC_NOT_QUALIFYING",
+      "causal_verdict": "MUTANT_KILLED_REAL_EXTERNAL_CORRELATION_GUARD",
+      "outcomes": {
+        "failed": 1
+      },
+      "failures": [
+        {
+          "id": "tests/unit/dash/test_core_market.py::test_changed_real_update_frames_refuse_and_close_before_healthy_restoration[request_id]",
+          "kind": "failed",
+          "fingerprint": "70c9a88d6395c6b483dcfa0b95f2abe76213dff6903b3602934579f5fab3f7d9",
+          "lines": [
+            "E               Failed: DID NOT RAISE PortalCoreRefusedError"
+          ]
+        }
+      ],
+      "pytest_seconds": 7.7,
+      "baseline_label": "DIAG-P6-PORTAL-CONTRACT-B",
+      "baseline_head": "1918931df56f8197084229c0799e8006de9f996a",
+      "baseline_same_node": "PASSED",
+      "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P6-PORTAL-CORRELATION-MUTANT-B.zip",
+      "archive_sha256": "67f11413dd7a0e73977c84eb7ce33220257de2a10226d520b01aa0cb9eecea5f",
+      "owned_frozen_removed": true,
+      "owned_mutant_checkout_removed": true,
+      "never_merge_branch_retained": "codex/diag-p6-market-correlation-01a20b61-never-merge"
+    }
+  },
+  "coverage_reuse": "Original653PASS reused; only two changed failure modules rerun. CONTRACT real market cases PASS, GUARDS architecture323PASS. Counts overlap and are not summed. All observed initial61 failures resolve; full tool-selected qualification remains pending.",
+  "mutant_manifest_sha256": "16cfe148c685f49a200f7066fa5b3302d261b4f3058e7acbc6f6058f808912ff",
+  "mutant_patch_sha256": "f06f9c3873d377ea23ae191ab08e061c1d51f85dec8408b8e82f7d412fec90d5",
+  "open": [
+    "integrated independent source review",
+    "full tool-selected qualifying workflow",
+    "native acceptance as selected",
+    "ordinary integration/merge",
+    "release/deploy",
+    "all Phase6 exits and applicable17-project obligations"
+  ],
+  "ownership": "Released portal source and direct test custody to Root; max1 PORTAL Docker slot FREE; NEVER-MERGE mutant branch retained only for evidence."
+}

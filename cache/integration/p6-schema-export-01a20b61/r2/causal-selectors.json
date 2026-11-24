@@ -1,0 +1,11 @@
+{
+  "runtime": "UNRUN_PENDING_OFFICIAL_LINUX_ADOPTION",
+  "same_tests_on_r1_and_r2": true,
+  "selectors": [
+    "tests/unit/service/test_admin_reads.py::test_release_schema_integrity_failure_reaches_its_own_observer[tamper]",
+    "tests/unit/service/test_admin_reads.py::test_release_schema_integrity_failure_reaches_its_own_observer[sql]",
+    "tests/unit/service/test_admin_reads.py::test_cancelled_release_schema_observer_reports_the_exact_delayed_integrity_failure_once",
+    "tests/unit/service/test_admin_composition.py::test_release_schema_audit_failure_withdraws_the_actual_native_admin_lifetime"
+  ],
+  "p5_lifecycle_selector_requires_current_p5_composition_join": "tests/unit/service/test_admin_composition.py::test_release_schema_audit_failure_withdraws_the_actual_native_admin_lifetime"
+}

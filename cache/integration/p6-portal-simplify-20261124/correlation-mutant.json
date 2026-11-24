@@ -1,0 +1,17 @@
+{
+  "grade": "NEVER_MERGE_DIAGNOSTIC_MUTANT",
+  "baseline_head": "3e26dbfce396662b656e3a0d31d7d41c6abb3662",
+  "source": "src/trader_domain/health_wire.py",
+  "before_sha256": "a2544d61ee2051db495957ef36fa239ea7f1d0de8ae90132f9356e850d14569f",
+  "after_sha256": "b247ff5f7c10b32bd74444c43bbf675c0f76a93c55783decf5d0dec455fe45ac",
+  "before": "if value.request_id != request_id or value.verb != expected:",
+  "after": "if value.verb != expected:",
+  "selector": "tests/unit/dash/test_core_market.py::test_changed_real_update_frames_refuse_and_close_before_healthy_restoration[request_id]",
+  "mutant_head": "bc1b5ab0127693794f58d9f99abdb2e7c669460c",
+  "patch_sha256": "f06f9c3873d377ea23ae191ab08e061c1d51f85dec8408b8e82f7d412fec90d5",
+  "baseline_blob_sha256": "a2544d61ee2051db495957ef36fa239ea7f1d0de8ae90132f9356e850d14569f",
+  "mutant_blob_sha256": "3490f536b5f4c1a1b2a93e8b577e7cf616ca9a224c638bf043286aaddcff6516",
+  "terminal_audit": "DIAG-P6-PORTAL-CORRELATION-MUTANT-B-terminal.json",
+  "verdict": "MUTANT_KILLED_REAL_EXTERNAL_CORRELATION_GUARD",
+  "archive_sha256": "67f11413dd7a0e73977c84eb7ce33220257de2a10226d520b01aa0cb9eecea5f"
+}

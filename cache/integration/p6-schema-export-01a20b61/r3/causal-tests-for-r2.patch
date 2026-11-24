@@ -1,0 +1,11 @@
+--- a/tests/unit/service/test_admin_reads.py
++++ b/tests/unit/service/test_admin_reads.py
+@@ -758,6 +758,8 @@
+             before = await asyncio.to_thread(changes, owner)
+             assert await adapter.read(_schema_command()) is None
+             assert seen == (["release.schemas"] if fault == "tamper" else [])
++            assert await adapter.read(_schema_command()) is None
++            assert seen == (["release.schemas"] if fault == "tamper" else [])
+             assert await asyncio.to_thread(changes, owner) == before
+         finally:
+             await source.reap()

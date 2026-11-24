@@ -1,0 +1,12 @@
+diff --git a/deploy/router/supervisor_image.py b/deploy/router/supervisor_image.py
+index 4fd1a1479a..b5a0a6d2ae 100644
+--- a/deploy/router/supervisor_image.py
++++ b/deploy/router/supervisor_image.py
+@@ -4406,6 +4406,7 @@ def _release_metadata(k: Kernel) -> tuple[bool | None, tuple[tuple[str, int], ..
+     schema = _release_core_read(k, "release.schemas", budget)
+     if schema.schemas is None:
+         return None, None
++    budget = _release_core_budget(k)
+     authority = _release_core_read(k, "live.status", budget)
+     if authority.identity != schema.identity:
+         raise ImageError("IMAGE Core metadata lifetime changed")

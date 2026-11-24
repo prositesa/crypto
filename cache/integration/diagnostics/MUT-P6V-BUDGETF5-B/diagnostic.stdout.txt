@@ -1,0 +1,44 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/deploy/test_release_schema_observation.py::test_metadata_pair_cannot_renew_its_original_job_deadline
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/deploy/test_release_schema_observation.py::test_metadata_pair_cannot_renew_its_original_job_deadline", "kind": "failed", "fingerprint": "82799216d54468f5b6d37be2c0a0144829b0d1405dfa1ad1122046d907cbaf42", "lines": ["E       Failed: DID NOT RAISE ImageError"]}
+                                                                        [100%]
+=================================== FAILURES ===================================
+__________ test_metadata_pair_cannot_renew_its_original_job_deadline ___________
+
+tmp_path = PosixPath('/scratch/basetemp/test_metadata_pair_cannot_rene0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7bb247aff820>
+
+    def test_metadata_pair_cannot_renew_its_original_job_deadline(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        ticks = iter([1, 2, 120000000001, 120000000002, 120000000003])
+        k = cast(
+            "image.Kernel", SimpleNamespace(NativeClock=SimpleNamespace(mono_ns=lambda: next(ticks)))
+        )
+        monkeypatch.setattr(image, "require_root", lambda: None)
+        budgets: list[image._ReleaseCoreBudget] = []
+    
+        def read(
+            _kernel: image.Kernel, verb: str, budget: image._ReleaseCoreBudget
+        ) -> image._ReleaseCoreRead:
+            budgets.append(budget)
+            budget.remaining(k)
+            return _core_data(tmp_path, None if verb == "release.schemas" else False, 1)
+    
+        monkeypatch.setattr(image, "_release_core_read", read)
+>       with pytest.raises(image.ImageError, match="deadline refused"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ImageError
+
+tests/unit/deploy/test_release_schema_observation.py:244: Failed
+=========================== short test summary info ============================
+FAILED tests/unit/deploy/test_release_schema_observation.py::test_metadata_pair_cannot_renew_its_original_job_deadline
+1 failed in 0.16s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-24T03:41:27.459177+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 73300, "steps": {"snapshot": {"exit": 0, "seconds": 67.0, "tail": "{\"files\": 2601, \"directories\": 209, \"skipped\": 0}", "files": 2601, "directories": 209, "skipped": 0}, "install": {"exit": 0, "seconds": 2.0, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 1.5, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/unit/deploy/test_release_schema_observation.py::test_metadata_pair_cannot_renew_its_original_job_deadline", "kind": "failed", "fingerprint": "82799216d54468f5b6d37be2c0a0144829b0d1405dfa1ad1122046d907cbaf42", "lines": ["E       Failed: DID NOT RAISE ImageError"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through
+  - failed: tests/unit/deploy/test_release_schema_observation.py::test_metadata_pair_cannot_renew_its_original_job_deadline
+RED MUT-P6V-BUDGETF5-B: pytest-B: 3 finding(s)

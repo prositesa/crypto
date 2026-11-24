@@ -1,0 +1,84 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/deploy/test_image_release_coupling.py::test_root_observe_projects_complete_schema_pair_through_original_artifact_path
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/deploy/test_image_release_coupling.py::test_root_observe_projects_complete_schema_pair_through_original_artifact_path", "kind": "failed", "fingerprint": "3f46c1a19df59eac97a5864bcb214c40cd3fec9368c1904bc182f4554183fcf9", "lines": ["E       AssertionError: assert {'bundle_sha256': '253ca1831a231b64a2965b7cec0a29c4fc4663b94697f7dc68f4cc41ba7257c9', 'image': '0.2.1', 'live_authorized': False, 'python_sha256': 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', 'reason': 'SCHEMA_EXPORTS_UNAVAILABLE', 'schemas': None, 'target': {'platform': 'manylinux_2_41_aarch64', 'python': 'cp314'}} == {'bundle_sha256': '253ca1", "E", "E         Common items:", "E         {'bundle_sha256': '253ca1831a231b64a2965b7cec0a29c4fc4663b94697f7dc68f4cc41ba7257c9',", "E          'image': '0.2.1',", "E          'live_authorized': False,", "E          'python_sha256': 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',", "E          'target': {'platform': 'manylinux_2_41_aarch64', 'python': 'cp314'}}", "E         Differing items:", "E         {'schemas': None} != {'schemas': {'core.db': 4, 'market.db': 5}}", "E         {'reason': 'SCHEMA_EXPORTS_UNAVAILABLE'} != {'reason': 'NATIVE_FACTS_OBSERVED'}", "E", "E         Full diff:", "E           {", "E               'bundle_sha256': '253ca1831a231b64a2965b7cec0a29c4fc4663b94697f7dc68f4cc41ba7257c9',", "E               'image': '0.2.1',", "E         +     'live_authorized': False,", "E         +     'python_sha256': 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',", "E         +     'reason': 'SCHEMA_EXPORTS_UNAVAILABLE',", "E         +     'schemas': None,", "E               'target': {", "E         +         'platform': 'manylinux_2_41_aarch64',", "E                   'python': 'cp314',", "E         -         'platform': 'manylinux_2_41_aarch64',", "E               },", "E         -     'python_sha256': 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',", "E         -     'live_authorized': False,", "E         -     'schemas': {", "E         -         'core.db': 4,", "E         -         'market.db': 5,", "E         -     },", "E         -     'reason': 'NATIVE_FACTS_OBSERVED',", "E           }"]}
+                                                                        [100%]
+=================================== FAILURES ===================================
+_ test_root_observe_projects_complete_schema_pair_through_original_artifact_path _
+
+installed = PosixPath('/scratch/basetemp/test_root_observe_projects_com0/releases/0.0.0.dev0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x75337cee23f0>
+capsys = <_pytest.capture.CaptureFixture object at 0x75337d28e3c0>
+
+    def test_root_observe_projects_complete_schema_pair_through_original_artifact_path(
+        installed: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+    ) -> None:
+        """Real candidate IO with declared metadata DATA, never a native Root witness."""
+        digest = rm.digest((installed / "bundle.tar").read_bytes())
+        image_data: dict[str, object] = {
+            "image": "0.2.1",
+            "target": {"python": "cp314", "platform": "manylinux_2_41_aarch64"},
+            "python_sha256": "a" * 64,
+        }
+        monkeypatch.setattr(image, "_release_image_identity", lambda: image_data)
+        monkeypatch.setattr(image, "_release_live", lambda _kernel: False)
+        monkeypatch.setattr(
+            image,
+            "_release_metadata",
+            lambda _kernel: (False, (("core.db", 4), ("market.db", 5))),
+            raising=False,
+        )
+        assert image._release_job(K, ("observe", installed.name, digest, "b" * 32)) == 0
+        observed = json.loads(capsys.readouterr().out)
+>       assert observed == {
+            "bundle_sha256": digest,
+            **image_data,
+            "live_authorized": False,
+            "schemas": {"core.db": 4, "market.db": 5},
+            "reason": "NATIVE_FACTS_OBSERVED",
+        }
+E       AssertionError: assert {'bundle_sha256': '253ca1831a231b64a2965b7cec0a29c4fc4663b94697f7dc68f4cc41ba7257c9', 'image': '0.2.1', 'live_authorized': False, 'python_sha256': 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', 'reason': 'SCHEMA_EXPORTS_UNAVAILABLE', 'schemas': None, 'target': {'platform': 'manylinux_2_41_aarch64', 'python': 'cp314'}} == {'bundle_sha256': '253ca1831a231b64a2965b7cec0a29c4fc4663b94697f7dc68f4cc41ba7257c9', 'image': '0.2.1', 'target': {'python': 'cp314', 'platform': 'manylinux_2_41_aarch64'}, 'python_sha256': 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', 'live_authorized': False, 'schemas': {'core.db': 4, 'market.db': 5}, 'reason': 'NATIVE_FACTS_OBSERVED'}
+E         
+E         Common items:
+E         {'bundle_sha256': '253ca1831a231b64a2965b7cec0a29c4fc4663b94697f7dc68f4cc41ba7257c9',
+E          'image': '0.2.1',
+E          'live_authorized': False,
+E          'python_sha256': 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
+E          'target': {'platform': 'manylinux_2_41_aarch64', 'python': 'cp314'}}
+E         Differing items:
+E         {'schemas': None} != {'schemas': {'core.db': 4, 'market.db': 5}}
+E         {'reason': 'SCHEMA_EXPORTS_UNAVAILABLE'} != {'reason': 'NATIVE_FACTS_OBSERVED'}
+E         
+E         Full diff:
+E           {
+E               'bundle_sha256': '253ca1831a231b64a2965b7cec0a29c4fc4663b94697f7dc68f4cc41ba7257c9',
+E               'image': '0.2.1',
+E         +     'live_authorized': False,
+E         +     'python_sha256': 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
+E         +     'reason': 'SCHEMA_EXPORTS_UNAVAILABLE',
+E         +     'schemas': None,
+E               'target': {
+E         +         'platform': 'manylinux_2_41_aarch64',
+E                   'python': 'cp314',
+E         -         'platform': 'manylinux_2_41_aarch64',
+E               },
+E         -     'python_sha256': 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
+E         -     'live_authorized': False,
+E         -     'schemas': {
+E         -         'core.db': 4,
+E         -         'market.db': 5,
+E         -     },
+E         -     'reason': 'NATIVE_FACTS_OBSERVED',
+E           }
+
+tests/unit/deploy/test_image_release_coupling.py:533: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/deploy/test_image_release_coupling.py::test_root_observe_projects_complete_schema_pair_through_original_artifact_path
+1 failed in 0.44s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-24T03:33:26.290976+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 74828, "steps": {"snapshot": {"exit": 0, "seconds": 63.2, "tail": "{\"files\": 2600, \"directories\": 209, \"skipped\": 0}", "files": 2600, "directories": 209, "skipped": 0}, "install": {"exit": 0, "seconds": 1.7, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 1.8, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/unit/deploy/test_image_release_coupling.py::test_root_observe_projects_complete_schema_pair_through_original_artifact_path", "kind": "failed", "fingerprint": "3f46c1a19df59eac97a5864bcb214c40cd3fec9368c1904bc182f4554183fcf9", "lines": ["E       AssertionError: assert {'bundle_sha256': '253ca1831a231b64a2965b7cec0a29c4fc4663b94697f7dc68f4cc41ba7257c9', 'image': '0.2.1', 'live_authorized': False, 'python_sha256': 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', 'reason': 'SCHEMA_EXPORTS_UNAVAILABLE', 'schemas': None, 'target': {'platform': 'manylinux_2_41_aarch64', 'python': 'cp314'}} == {'bundle_sha256': '253ca1", "E", "E         Common items:", "E         {'bundle_sha256': '253ca1831a231b64a2965b7cec0a29c4fc4663b94697f7dc68f4cc41ba7257c9',", "E          'image': '0.2.1',", "E          'live_authorized': False,", "E          'python_sha256': 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',", "E          'target': {'platform': 'manylinux_2_41_aarch64', 'python': 'cp314'}}", "E         Differing items:", "E         {'schemas': None} != {'schemas': {'core.db': 4, 'market.db': 5}}", "E         {'reason': 'SCHEMA_EXPORTS_UNAVAILABLE'} != {'reason': 'NATIVE_FACTS_OBSERVED'}", "E", "E         Full diff:", "E           {", "E               'bundle_sha256': '253ca1831a231b64a2965b7cec0a29c4fc4663b94697f7dc68f4cc41ba7257c9',", "E               'image': '0.2.1',", "E         +     'live_authorized': False,", "E         +     'python_sha256': 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',", "E         +     'reason': 'SCHEMA_EXPORTS_UNAVAILABLE',", "E         +     'schemas': None,", "E               'target': {", "E         +         'platform': 'manylinux_2_41_aarch64',", "E                   'python': 'cp314',", "E         -         'platform': 'manylinux_2_41_aarch64',", "E               },", "E         -     'python_sha256': 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',", "E         -     'live_authorized': False,", "E         -     'schemas': {", "E         -         'core.db': 4,", "E         -         'market.db': 5,", "E         -     },", "E         -     'reason': 'NATIVE_FACTS_OBSERVED',", "E           }"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through
+  - failed: tests/unit/deploy/test_image_release_coupling.py::test_root_observe_projects_complete_schema_pair_through_original_artifact_path
+RED DIAG-P6V-SCHEMA069-B: pytest-B: 3 finding(s)

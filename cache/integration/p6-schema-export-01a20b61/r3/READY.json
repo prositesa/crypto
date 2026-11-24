@@ -1,0 +1,20 @@
+{
+  "grade": "R3_STATIC_DESIGN_CORRECTION_READY_FOR_REVIEW_RUNTIME_UNRUN",
+  "fix": "P1 integrity propagation and P2 immediate completed-task once-only consumption",
+  "tracked_source_edited": false,
+  "windows_product_tests_run": false,
+  "r1_and_r2_immutable": true,
+  "r2_preservation_sha256": "4b189fecf477af8f2e1ebef4dabedc6bcdf26bf56254b9a75e7a8cad1fec8200",
+  "ruff": "GREEN2 changed files using byte input; other12 unchanged r2 evidence reused",
+  "mypy_canary": "GREEN7 strict shadow files",
+  "p5_joined_static_and_runtime": "UNRUN until source adoption",
+  "source_inputs_sha256": "9d1da40499544718f7e9ad5039c674450a9c73017c9778a47e1b98674999ad96",
+  "patches": {
+    "canary-target.patch": "3cdcf20c58a637676073e8cadb5c55bb2c2f18d2641a04e20b39eb9d9810cc5b",
+    "p5-target.patch": "6123553f61b92f0d23dd5278656e6441b8fb3bafb3b574dd11f8ec3372b08e62",
+    "r2-to-r3.patch": "d5adcf7eae1a1e2ce76e7b0b9292b3acff0025ac8725d9ecaeb8b3092e8f1dfd",
+    "causal-tests-for-r1.patch": "b9a75df79b79da5d0d2449e3491fbb9112f0c67b47b9b3368aced58aba8de27a",
+    "causal-tests-for-r2.patch": "bafbafd9a927409ca0063265ea41b175a122f7354464d40b966191045b73ea0e"
+  },
+  "causal_proof": "UNRUN: same actual tamper controls on r1/r2 RED and r3 GREEN through official Linux workflow after owner adoption"
+}

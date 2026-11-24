@@ -1,0 +1,44 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/brain/test_cli_parsers.py::test_a_rejected_rate_limit_is_a_quota_until_its_reset
+F                                                                        [100%]
+=================================== FAILURES ===================================
+____________ test_a_rejected_rate_limit_is_a_quota_until_its_reset _____________
+
+    def test_a_rejected_rate_limit_is_a_quota_until_its_reset() -> None:
+        reset = int((NOW + timedelta(hours=2)).timestamp())
+        limit = {
+            "type": "rate_limit_event",
+            "rate_limit_info": {"status": "rejected", "resetsAt": reset},
+        }
+        failed = _result(is_error=True, result="anything", structured_output=None)
+        parse = _claude(INIT, limit, failed)
+        assert _classify(parse, exit_code=1) == (
+            BrainReason.QUOTA_EXHAUSTED,
+            reset * 1_000_000_000,
+            "rate_limit:rejected",
+        )
+        recovered = _claude(INIT, limit, RESULT)
+>       assert _classify(recovered) == (None, None, None)
+E       AssertionError: assert Classification(reason=<BrainReason.QUOTA_EXHAUSTED: 'PROV.QUOTA_EXHAUSTED'>, quota_until_utc_ns=1792098000000000000, detail_code='rate_limit:rejected') == (None, None, None)
+E         
+E         At index 0 diff: <BrainReason.QUOTA_EXHAUSTED: 'PROV.QUOTA_EXHAUSTED'> != None
+E         
+E         Full diff:
+E         + Classification(reason=<BrainReason.QUOTA_EXHAUSTED: 'PROV.QUOTA_EXHAUSTED'>, quota_until_utc_ns=1792098000000000000, detail_code='rate_limit:rejected')
+E         - (
+E         -     None,
+E         -     None,
+E         -     None,
+E         - )
+
+tests/unit/brain/test_cli_parsers.py:557: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/brain/test_cli_parsers.py::test_a_rejected_rate_limit_is_a_quota_until_its_reset
+1 failed in 0.72s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-24T03:37:18.311925+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 84064, "steps": {"snapshot": {"exit": 0, "seconds": 52.7, "tail": "{\"files\": 2555, \"directories\": 207, \"skipped\": 0}", "files": 2555, "directories": 207, "skipped": 0}, "install": {"exit": 0, "seconds": 2.2, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 2.3, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/unit/brain/test_cli_parsers.py::test_a_rejected_rate_limit_is_a_quota_until_its_reset", "kind": "failed", "fingerprint": "4d30fda3c6bb124c6a73f2b9e5dbd0b7ab5495dce7689e8bbbb18a0bda6fc975", "lines": ["E       AssertionError: assert Classification(reason=<BrainReason.QUOTA_EXHAUSTED: 'PROV.QUOTA_EXHAUSTED'>, quota_until_utc_ns=1792098000000000000, detail_code='rate_limit:rejected') == (None, None, None)", "E", "E         At index 0 diff: <BrainReason.QUOTA_EXHAUSTED: 'PROV.QUOTA_EXHAUSTED'> != None", "E", "E         Full diff:", "E         + Classification(reason=<BrainReason.QUOTA_EXHAUSTED: 'PROV.QUOTA_EXHAUSTED'>, quota_until_utc_ns=1792098000000000000, detail_code='rate_limit:rejected')", "E         - (", "E         -     None,", "E         -     None,", "E         -     None,", "E         - )"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through
+  - failed: tests/unit/brain/test_cli_parsers.py::test_a_rejected_rate_limit_is_a_quota_until_its_reset
+RED MUT-P6-OMB9863-B: pytest-B: 3 finding(s)

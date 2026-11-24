@@ -1,0 +1,13 @@
+diff --git a/src/trader_domain/health_wire.py b/src/trader_domain/health_wire.py
+index fc3de3a32d..5c719c6a5b 100644
+--- a/src/trader_domain/health_wire.py
++++ b/src/trader_domain/health_wire.py
+@@ -304,7 +304,7 @@ def _market_channel_message(frame: bytes, request_id: str, expected: str) -> Cor
+     ):
+         raise ValueError("invalid message")
+     value = decode_reply(frame)
+-    if value.request_id != request_id or value.verb != expected:
++    if value.verb != expected:
+         raise ValueError("invalid message")
+     return value
+ 

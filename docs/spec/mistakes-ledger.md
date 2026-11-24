@@ -1,5 +1,10 @@
 # Mistakes ledger: what went wrong, what it cost, what now prevents it
 
+## 2026-11-24 - Actual sibling cleanup and primary retention controls kill early exit
+
+The single Kernel semantic mutant48fbb9ac was KILLED by all three genuine cleanup controls while the healthy case still passed: leaked actual sibling FDs, replacement of the original body EIO, and a stranded reader on uncertain-close debt. Preserve raw RED3/PASS1 plus the additional step failure, not a rewritten GREEN. Original reviewed5297 four-pass baseline is reused unchanged; no baseline replay or textual/donor/source-auth mutation. Module inverse bytes/allotherAST/testSHA guards and native pidfd/unreaped-child ownership remain genuine. Full archive41a53655 has six files byte/CRC verified; exact terminal detached source, owned lock and nested state proved before ordinary cleanup. The isolated never-merge branch is durable evidence only; Root receives the result, production Kernel custody remains with Source16.
+
+
 ## 2026-11-24 - Semantic cleanup mutation must exercise actual sibling FD retirement
 
 Root-authorized isolated never-merge mutation inserts one early raise into _close_spawn_owned after its first real declared close failure; it must strand siblings while leaving the healthy path intact. Compare only the intended function AST delta and exact inverse source bytes, holding every other Kernel node and the original real-pidfd/FD tests byte-for-byte. Reuse the measured reviewed5297 baseline4PASS/ZIP7a6a58ef, never replay it. Run one official clean detached locked x86 diagnostic on the whole direct four-case file; preserve every actual result/finding and archive/CRC/owned cleanup. No candidate edits, foreign/recycled PID signals, Windows product tests, native profile or production review credit.

@@ -36,12 +36,24 @@ ZIP `149d25b7`/17 verified members, adds genuine CALL/STATUS/SIGN_IN credential-
 open audit and original-path synthetic paste/menu/device/phishing/password
 controls. Static7 and strict Mypy of the28-Python union are GREEN. Parent
 `f9cb41cf` verifies both final payloads/archives and all four overlapping input
-pins; their combined scope is29 paths. Explicit source-owner release or adoption
-was requested from P6 against its clean `10c66358` carrier, whose direct29 input
-blobs match the proposals' base. Actual shared source remains P6-owned.
-Neither source packet has run or establishes whole26/B6/native/account acceptance.
-The real900s sign-in TTL cannot fit the existing180s case; its separate closed-
-case proposal preserves original TTL/idle/clocks and the normal30s frame wait.
+pins; their combined scope is29 paths. P6 explicitly released those29 under
+proof `b89bbcb7`. After claim `f5f5b727` and the normal terminal sync attempt,
+both patches were contextually adopted on its clean `10c66358` base in actual
+clean pushed `5f0516f2bd49c1e775f061e79847f0d28a5b5899`, tree `8c467576`.
+Real-path AST28/TOML/Ruff/format/normal strict Mypy28 are GREEN without a
+shadow or waiver. Source29 matches every candidate pin; only the declared29
+and three coordination documents changed. Actual shared-source custody is
+explicitly RETURNED to P6 for the same integrated privileged review and official
+Linux sequence. SOURCE_DELIVERY `94a1a62c`, archive `2e221e9f`/50 members and
+parent `1fbb7d20` verify the exact committed source and proof bytes.
+No actual29 runtime, whole26/B6/native/account acceptance is claimed.
+
+The real900s sign-in TTL cannot fit the existing180s case. Its frozen separate
+closed-case source proposal, manifest `b5f10085`, has8 contextual paths and
+parent `4775133f`/ZIP `642dce3d`/22 verified members. It proposes fixed1200s
+for only `brain-b6-signin-ttl` and1500s host watchdog while preserving default180,
+real TTL900/idle600, frame/cancel30 and TERM5. The source/budget extension is
+not yet granted or adopted; no product deadline or clock was changed.
 
 The independently claimed NEW account property file4 is actual clean pushed
 source `6996b77cc8d85431f54ba188ca2b14fc4f027d2c`, branch

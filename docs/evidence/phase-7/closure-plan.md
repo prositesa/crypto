@@ -95,13 +95,18 @@ tool-selected delta; an unchanged input does not receive another historical proo
    controls pass and the real pipe-acquisition mutant is killed. Frozen R23
    and R4 proposals are byte-verified. Final R234 manifest97f6461e and contextual
    R5 manifest8807096d are frozen CACHE source; parentf9cb41cf verifies their
-   combined29 paths and75/17 ZIP members. The source-owner adoption request is
-   concrete and pending; generic fake behaviour, four IMAGE consumers and three
-   safe-box manifest rows are corrected. Credential-open audit and synthetic
-   original-path sign-in are included in R5, still runtime UNRUN. Separate NEW
+   combined29 paths and75/17 ZIP members. Explicit leaseb89 preceded contextual
+   actual adoption `5f0516f2` after claim/sync; actual real-path static28 is GREEN,
+   source delivery94a1/ZIP2e221/parent1fbb verify the committed29 and docs3.
+   ALL29 are RETURNED to P6 for the same review and original Linux sequence.
+   Generic fake behaviour, four IMAGE consumers and three safe-box manifest
+   rows are corrected. Credential-open audit and synthetic original-path
+   sign-in are included in R5; actual29 runtime remains UNRUN. Separate NEW
    account property file4 is actual6996b77 with original x86 diagnostic2PASS;
    dev100 took54.10s, so its existing approximately3s target remains unmet and
-   cost isolation is pending. Real900s TTL has a separate closed-case proposal.
+   cost isolation continues through a bounded never-merge observer. Real900s
+   TTL has frozen source proposalb5f10085/parent4775133f; its specific closed-
+   case budget/source extension remains ungranted and unadopted.
    None is full26/native/B6 or phase acceptance.
 6. DONE: P7 OpenMausBot scoped reference disposition is reconciled against exact6680;
    current source/control/license anchors, useful quota proof and killed mutant

@@ -1,0 +1,38 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/deploy/test_cli_release_transport.py::test_cli_finish_requires_original_root_uid_and_complete_child_output
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/deploy/test_cli_release_transport.py::test_cli_finish_requires_original_root_uid_and_complete_child_output", "kind": "failed", "fingerprint": "24942361f496222e3d6406bbd8c045c4e28474dc0f614875081b11659f67c28f", "lines": ["E       AssertionError: assert 'PASS' == 'REFUSED'", "E", "E         - REFUSED", "E         + PASS"]}
+                                                                        [100%]
+=================================== FAILURES ===================================
+_____ test_cli_finish_requires_original_root_uid_and_complete_child_output _____
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x745315cede00>
+
+    def test_cli_finish_requires_original_root_uid_and_complete_child_output(
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        monkeypatch.setattr(os, "getresuid", lambda: (0, 0, 0))
+        passed = kernel._release_finish(_run(), (0, 0, 0, 0), 0)
+        assert passed["state"] == "PASS"
+        assert passed["observation"] == REPORT
+        assert passed["provider"] == "claude_cli"
+        assert passed["version"] == "2.1.292"
+        assert "candidate" not in passed
+        assert "bundle_sha256" not in passed
+>       assert kernel._release_finish(_run(), (1001, 1001, 1001, 1001), 0)["state"] == "REFUSED"
+E       AssertionError: assert 'PASS' == 'REFUSED'
+E         
+E         - REFUSED
+E         + PASS
+
+tests/unit/deploy/test_cli_release_transport.py:103: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/deploy/test_cli_release_transport.py::test_cli_finish_requires_original_root_uid_and_complete_child_output
+1 failed in 0.48s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-24T05:47:53.511930+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 88928, "steps": {"snapshot": {"exit": 0, "seconds": 24.4, "tail": "{\"files\": 2611, \"directories\": 209, \"skipped\": 0}", "files": 2611, "directories": 209, "skipped": 0}, "install": {"exit": 0, "seconds": 1.9, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 1.9, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/unit/deploy/test_cli_release_transport.py::test_cli_finish_requires_original_root_uid_and_complete_child_output", "kind": "failed", "fingerprint": "24942361f496222e3d6406bbd8c045c4e28474dc0f614875081b11659f67c28f", "lines": ["E       AssertionError: assert 'PASS' == 'REFUSED'", "E", "E         - REFUSED", "E         + PASS"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through
+  - failed: tests/unit/deploy/test_cli_release_transport.py::test_cli_finish_requires_original_root_uid_and_complete_child_output
+RED MUT-P6V-CLIUIDFEE-B: pytest-B: 3 finding(s)

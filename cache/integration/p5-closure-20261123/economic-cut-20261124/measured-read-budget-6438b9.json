@@ -1,0 +1,211 @@
+{
+  "head": "6438b9d986fbb6621d4070ae836742b683da60bd",
+  "product_head": "186c69f77e48cb613863888cd334e212fa21345e",
+  "label": "DIAG-P5-READCOST-6438b9-B",
+  "classification": "RED_DIAGNOSTIC_NOT_QUALIFYING",
+  "stdout_sha256": "2679d1bed5caf6a4b9d7f92ea75eb690cce5d8570ad7cad702080e457d2d3ca9",
+  "records": [
+    {
+      "kind": "PAPER-BUDGET-DIAG",
+      "data": {
+        "deadline_ns": 12955494231956,
+        "elapsed_ns": 409228181,
+        "end_ns": 12937205303735,
+        "first_fill_mono_ns": 12925951745178,
+        "load_end": {
+          "/proc/loadavg": "0.98 1.18 0.92 1/444 99",
+          "/sys/fs/cgroup/cpu.max": "max 100000",
+          "/sys/fs/cgroup/cpu.stat": "usage_usec 44013444\nuser_usec 41774036\nsystem_usec 2239407\nnr_periods 0\nnr_throttled 0\nthrottled_usec 0\nnr_bursts 0\nburst_usec 0",
+          "/sys/fs/cgroup/memory.current": "450076672"
+        },
+        "load_start": {
+          "/proc/loadavg": "0.98 1.18 0.92 1/444 98",
+          "/sys/fs/cgroup/cpu.max": "max 100000",
+          "/sys/fs/cgroup/cpu.stat": "usage_usec 43599801\nuser_usec 41368776\nsystem_usec 2231025\nnr_periods 0\nnr_throttled 0\nthrottled_usec 0\nnr_bursts 0\nburst_usec 0",
+          "/sys/fs/cgroup/memory.current": "444575744"
+        },
+        "phase": "read_origin",
+        "remaining_end_ns": 18288928221,
+        "remaining_start_ns": 18698156402,
+        "start_ns": 12936796075554
+      }
+    },
+    {
+      "kind": "PAPER-BUDGET-DIAG",
+      "data": {
+        "deadline_ns": 12930951745178,
+        "elapsed_ns": 652034,
+        "end_ns": 12937206335128,
+        "error": "RepositoryConflictError:PAPER_PROTECTION_PHYSICAL_READ_DEADLINE_EXPIRED",
+        "load_end": {
+          "/proc/loadavg": "0.98 1.18 0.92 1/444 99",
+          "/sys/fs/cgroup/cpu.max": "max 100000",
+          "/sys/fs/cgroup/cpu.stat": "usage_usec 44014464\nuser_usec 41775004\nsystem_usec 2239459\nnr_periods 0\nnr_throttled 0\nthrottled_usec 0\nnr_bursts 0\nburst_usec 0",
+          "/sys/fs/cgroup/memory.current": "450076672"
+        },
+        "load_start": {
+          "/proc/loadavg": "0.98 1.18 0.92 1/444 99",
+          "/sys/fs/cgroup/cpu.max": "max 100000",
+          "/sys/fs/cgroup/cpu.stat": "usage_usec 44013444\nuser_usec 41774036\nsystem_usec 2239407\nnr_periods 0\nnr_throttled 0\nthrottled_usec 0\nnr_bursts 0\nburst_usec 0",
+          "/sys/fs/cgroup/memory.current": "450076672"
+        },
+        "phase": "begin_stage",
+        "remaining_end_ns": -6254589950,
+        "remaining_start_ns": -6253937916,
+        "start_ns": 12937205683094,
+        "verify_deadline_ms": 5000
+      }
+    },
+    {
+      "kind": "PAPER-READ-COST-DIAG",
+      "data": {
+        "inclusive_costs": [
+          {
+            "calls": 1,
+            "inclusive_ns": 252942,
+            "max_ns": 252942,
+            "operation": "Store.read_checkpoint",
+            "phase": "begin_stage"
+          },
+          {
+            "calls": 13,
+            "inclusive_ns": 37863383,
+            "max_ns": 12463202,
+            "operation": "Model.encode_financial",
+            "phase": "read_origin"
+          },
+          {
+            "calls": 1,
+            "inclusive_ns": 407416510,
+            "max_ns": 407416510,
+            "operation": "Store.capture_origin",
+            "phase": "read_origin"
+          },
+          {
+            "calls": 1,
+            "inclusive_ns": 13027870,
+            "max_ns": 13027870,
+            "operation": "Store.consume",
+            "phase": "read_origin"
+          },
+          {
+            "calls": 1,
+            "inclusive_ns": 390462598,
+            "max_ns": 390462598,
+            "operation": "Store.origin_at",
+            "phase": "read_origin"
+          },
+          {
+            "calls": 1,
+            "inclusive_ns": 407656149,
+            "max_ns": 407656149,
+            "operation": "Store.read_origin",
+            "phase": "read_origin"
+          },
+          {
+            "calls": 1,
+            "inclusive_ns": 13330241,
+            "max_ns": 13330241,
+            "operation": "Store.sync",
+            "phase": "read_origin"
+          },
+          {
+            "calls": 39,
+            "inclusive_ns": 12412962902,
+            "max_ns": 504153089,
+            "operation": "Model.decode_context",
+            "phase": "scenario"
+          },
+          {
+            "calls": 10,
+            "inclusive_ns": 480099600,
+            "max_ns": 80053707,
+            "operation": "Model.derive_financial",
+            "phase": "scenario"
+          },
+          {
+            "calls": 1296,
+            "inclusive_ns": 3928293292,
+            "max_ns": 14546602,
+            "operation": "Model.encode_financial",
+            "phase": "scenario"
+          },
+          {
+            "calls": 48,
+            "inclusive_ns": 5291202219,
+            "max_ns": 1633727874,
+            "operation": "Store.audited_records",
+            "phase": "scenario"
+          },
+          {
+            "calls": 60,
+            "inclusive_ns": 21597406385,
+            "max_ns": 10158243500,
+            "operation": "Store.consume",
+            "phase": "scenario"
+          },
+          {
+            "calls": 3,
+            "inclusive_ns": 138294,
+            "max_ns": 66772,
+            "operation": "Store.flat_check",
+            "phase": "scenario"
+          },
+          {
+            "calls": 4,
+            "inclusive_ns": 133650058,
+            "max_ns": 41823960,
+            "operation": "Store.flat_history",
+            "phase": "scenario"
+          },
+          {
+            "calls": 60,
+            "inclusive_ns": 21864401700,
+            "max_ns": 10247934243,
+            "operation": "Store.sync",
+            "phase": "scenario"
+          },
+          {
+            "calls": 7,
+            "inclusive_ns": 798377772,
+            "max_ns": 148645117,
+            "operation": "Store.verify_financial",
+            "phase": "scenario"
+          }
+        ],
+        "load": {
+          "/proc/loadavg": "0.98 1.18 0.92 1/444 99",
+          "/sys/fs/cgroup/cpu.max": "max 100000",
+          "/sys/fs/cgroup/cpu.stat": "usage_usec 44015410\nuser_usec 41775902\nsystem_usec 2239507\nnr_periods 0\nnr_throttled 0\nthrottled_usec 0\nnr_bursts 0\nburst_usec 0",
+          "/sys/fs/cgroup/memory.current": "450076672"
+        },
+        "open_at_cleanup": 0,
+        "physical_reads": [
+          {
+            "current_ns": 12936797108840,
+            "deadline_ns": 12955494231956,
+            "operation": "Store.read_origin",
+            "phase": "read_origin",
+            "remaining_ns": 18697123116
+          },
+          {
+            "current_ns": 12937205966991,
+            "deadline_ns": 12930951745178,
+            "operation": "Store.read_checkpoint",
+            "phase": "begin_stage",
+            "remaining_ns": -6254221813
+          }
+        ]
+      }
+    }
+  ],
+  "interpretation": {
+    "read_origin_elapsed_ns": 409228181,
+    "first_fill_to_read_origin_start_ns": 10844330376,
+    "first_fill_to_read_origin_end_ns": 11253558557,
+    "verify_budget_ns": 5000000000,
+    "store_checkpoint_expired_by_ns": 6254221813,
+    "cost_scope": "inclusive; scenario costs include pre-MARKET work; exact MARKET partition remains unmeasured",
+    "no_deadline_change": true
+  }
+}

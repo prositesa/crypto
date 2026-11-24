@@ -1,0 +1,27 @@
+{
+  "status": "BOUNDED_TWO_LITERAL_MOVES",
+  "source_head": "fee86f6721bad91947e43369a0e5d4a0520131c8",
+  "claim_head": "dc601fcca4",
+  "reader_source_commit": "37decd4d8c20d3de8ff471cbf3b902ef4fd1ccd5",
+  "reader_delta": "Original tar writer optionally uses held fileobj; safe exclusive output publication from intended inherited current source",
+  "before_source_sha256": "934e10685d814e5d8c174b879034a1ee08729e2ea508d66b56647f4c83f11b0f",
+  "after_source_sha256": "c59f724005ffc32374ff5da3ebea2792d19a105749cb84ea628797b0157c2525",
+  "rows": [
+    {
+      "path": "scripts/deploy/build_si9b_no_healthcheck.py",
+      "before_sha256": "94ebdac933368f8af212198085fb2301b6b2dcb121fa9c38c13fe163f0cedcda",
+      "after_sha256": "afc331ca9c2160cbfcabff339b57cbaa832472149524471bf03ff837b9ea1283",
+      "inverse_byte_verified": true,
+      "literal_moves": 1
+    },
+    {
+      "path": "tests/unit/deploy/test_si9b_no_healthcheck.py",
+      "before_sha256": "603fb2148202235098e77690978d2fe4c4c3cd958b9b0fea897eeab360793299",
+      "after_sha256": "0d9efc426a68cde68745c8559c7d8d2b5cc5bcae4cfd1cbf68938972a3e4560b",
+      "inverse_byte_verified": true,
+      "literal_moves": 1
+    }
+  ],
+  "other_reader_rows_parent_archive_config_layers_recipe": "BYTE_HELD_BY_EXACT_INVERSE_PROOF",
+  "failure_receipt": "PRE-P6V-FEE86-B"
+}

@@ -1,0 +1,99 @@
+{
+  "reviewer": "/root/p5_integrated_review",
+  "delegated_by": "Root Codex 01a20925",
+  "review_kind": "one continued independent integrated DATA source review",
+  "reviewed_head": "0665fe84740317642de9bfffbf1d7c9a21140825",
+  "deribit_source_commit": "2f72392db17df6376310c4247c3e3533409ef03f",
+  "deribit_delivery_commit": "eae32fb8fdd6a4aab9eda875f01c9e0429f2fe9a",
+  "startup_delta_commit": "0f4ea93974951b18d396393151c81559ea8f27e3",
+  "source_worktree": "C:/Users/NSDAA/.codex/worktrees/d4ff/CRYPTO/.cache/market-data-recorder-20261124",
+  "status": "OPEN3_SOURCE_REVIEW_ONLY",
+  "open_new_findings": 3,
+  "source_sha256": {
+    "scripts/public_deribit_recorder.py": "e7527568ddcbeab7f196e2ceb01c5845e7b5b73b1b5f358652dd8d8009e69d86",
+    "tests/unit/scaffold/test_public_deribit_recorder.py": "d21f5ed1db364bd4ee857c38a0a81e15d148cb4072805d42dd29f3fd5bc4d3af",
+    "deploy/router/start-public-market.sh": "134216408c64153e572dadacd8f40e9ed5885843eadf420d2f814f9f98b66b92",
+    "deploy/router/start-recorder.sh": "41ab3f4830d4d18474cab45cdb9cc169c998ead2c15d3f02bee3f3817d64950b"
+  },
+  "scope": [
+    "Entire new public_deribit_recorder.py and its causal control contracts",
+    "Actual Buffer durability, backlog, acknowledgement retry, final stop and I/O lifetime",
+    "Public BTC/ETH/USDC channel/catalogue/summary classification, malformed input, rate refusal and response closure",
+    "Installed adjacent Journal/clock loading under isolated Python",
+    "Six-mode startup CLI/root arguments, tracked production-parent additive hook and prior supervisor ownership conclusions"
+  ],
+  "findings": [
+    {
+      "id": "PM-DER-01",
+      "priority": "P1",
+      "title": "Final stop acknowledges only the frozen batch and drops newer accepted pending rows",
+      "file": "scripts/public_deribit_recorder.py",
+      "line": 689,
+      "related_lines": [120,123,127,131,132,684,687],
+      "scenario": "A normal flush freezes batch A. Publication is slow, loses its acknowledgement, or is cancelled while being joined, while producers append newer rows B to pending. The frozen retry batch intentionally remains A. run finally stops and joins producers/flusher, then invokes buffer.flush exactly once. That flush retries and removes A only; B remains in pending and the function returns successfully, discarding accepted unpersisted observations when the process/lock retires. Existing test621-653 explicitly demonstrates that one retry leaves the newer row pending and needs a second flush, but the run stop path does not perform it.",
+      "requested_change": "After all producers/flusher have joined, drain until the pending queue is empty, preserving each frozen retry identity and propagating any final publication failure. Add a causal run-stop case with lost-ACK/in-flight frozen batch plus a newer accepted pending row using the real Journal."
+    },
+    {
+      "id": "PM-DER-02",
+      "priority": "P2",
+      "title": "Missing data in an external subscription frame terminates all currency workers",
+      "file": "scripts/public_deribit_recorder.py",
+      "line": 243,
+      "related_lines": [340,342,344,353,388,677,682,684],
+      "scenario": "After a legitimate subscription acknowledgement, Deribit sends JSON-RPC subscription params with the expected channel but without data. emit_trades indexes params['data'] and raises KeyError. session catches ValueError/TypeError/UnicodeError only, and stream's reconnect boundary does not catch KeyError. The error therefore escapes into run, cancels every currency HTTP/WebSocket worker and skips the intended immutable invalid_frame observation/following valid frame.",
+      "requested_change": "Feed the optional field through the existing trade_names type validation (for example params.get('data')), or explicitly normalize a missing required field to the already-contained malformed-input exception. Extend the real WebSocket malformed sequence with missing data followed by a valid trade; no broad catch or donor fence is needed."
+    },
+    {
+      "id": "PM-DER-03",
+      "priority": "P2",
+      "title": "Plain recursive root creation bypasses shared directory durability for new ancestors",
+      "file": "scripts/public_deribit_recorder.py",
+      "line": 694,
+      "related_lines": [722,724],
+      "scenario": "The supported --root names a path with multiple missing ancestors. lock first creates that entire chain with mkdir(parents=True), without syncing its parent links. Later Journal(root).durable_directory sees the root already exists and only syncs root.parent; it cannot discover the earlier newly created ancestors. A successfully acknowledged archive under this root can lose its path on power loss. The default production /data/tape parent already exists, so that narrower default is unaffected; the issue concerns valid relocated/deep new roots.",
+      "requested_change": "Use the already installed sibling durable_directory before acquiring the Deribit root lock, or construct the actual Journal before lock so it creates the missing chain durably. Avoid precreating unknown ancestor chains with plain mkdir. Reuse the established parent-before-child durability mechanism rather than inventing new authentication checks."
+    }
+  ],
+  "other_source_conclusions": [
+    "Public scope is fixed to Deribit HTTPS/WS, option kinds and BTC/ETH underlyings. No private/account/paid/order/credential authority or Core/Pydantic dependency is introduced.",
+    "The installed sibling is loaded explicitly from the adjacent public_market_recorder.py only inside main, registered before execution, and supplies the actual Journal plus approved clock helpers under -I.",
+    "The HTTP shared lock serializes a conservative one-request-per-second budget. Success responses close via context manager; HTTPError bounded bodies are read/closed before detached exception propagation; redirects refuse instead of contacting an unrelated provider.",
+    "USDC catalogue metadata selects BTC/ETH; unknown instruments are retained as explicit unclassified trades/gaps, while known other underlyings are counted as excluded. BTC/ETH frames retain unknown instrument names and original source values.",
+    "Trade timestamps/sequence order are retained, including delayed block publication. Data remains continuous_coverage:false; no complete historical/options order-book promise is made.",
+    "Summary open interest is explicitly labelled28800000ms delayed, consistent with primary Deribit documentation. Summary/catalogue snapshot cadence and bounded observed cost remain measurements rather than capacity/soak acceptance.",
+    "The bounded backlog retains failed frozen batches and applies backpressure, and normal first cancellation joins actual thread I/O before retry. The final-drain defect above is the remaining accepted-queue loss path identified in this review."
+  ],
+  "startup_delta_review": {
+    "disposition": "NO_ADDITIONAL_SOURCE_FINDING",
+    "evidence": [
+      "Previous602f actual session/group/flock/signal ownership review carries forward; only the closed mode list and two concrete exec branches are extended.",
+      "reconcile invokes its actual loop CLI with live/archive/output roots and same inventory; deribit invokes its actual no-mode/no-inventory CLI with the shared public-market root.",
+      "Tracked start-recorder.sh contains the production parent bytes described by Root plus one optional additive supervisor hook; no legacy tape/xv/mirror command was modified by this new hook delta.",
+      "Changed subprocess controls assert all six actual mode/root/argv/session/lock lifetimes. Root's reported13-pass startup DIAG remains separate evidence."
+    ]
+  },
+  "prior_debt": [
+    "PM-REC-01 transient ownership/resource refusal memoization remains OPEN until the reconciler author's final delivery and independent delta review.",
+    "PM-REC-02 output final/collision SHA callback propagation remains OPEN until that delivery/review.",
+    "Sealed history receipt/source-mark/job signature consumer upgrade remains OPEN; mutable author work was not rereviewed or treated as closed.",
+    "History5ec native78 result is reused as separate exact-source evidence; no history runtime replay was performed.",
+    "Parent self-check/deploy manifest/official deployment/early monitor wiring and complete whole-phase obligations remain pending; startup source integration is not deployed acceptance."
+  ],
+  "evidence_context": {
+    "delivery_manifest": "C:/Users/NSDAA/CRYPTO/.cache/integration/public-deribit-live-20261124/deribit-live-delivery.json",
+    "reported_runtime": "DIAG-PUBLIC-DERIBIT-2f72-B36PASS, diagnostic not qualifying; source hashes match reviewed0665 bytes",
+    "reported_probes": "Public BTC/ETH and USDC HTTP/WS probes preserved by source author/Root; USDC ACK-only probe does not prove live trade traffic"
+  },
+  "primary_sources": [
+    "https://docs.deribit.com/api-reference/market-data/public-get_book_summary_by_currency",
+    "https://docs.deribit.com/subscriptions/trades/tradeskindcurrencyinterval",
+    "https://docs.deribit.com/articles/currency-parameter"
+  ],
+  "limits": [
+    "SOURCE REVIEW ONLY. No product imports, tests, gates, provider requests, Docker/router or deployment by reviewer; no extra agents used.",
+    "Initial clean0665 source hashes were captured. Root began repairing findings after they were reported; subsequent inspection used pinned source/diff, and this artifact does not claim those mutable repairs were reviewed.",
+    "Only this delegated JSON review artifact was written; no source/docs/git mutation.",
+    "Primary documentation was browsed for provider contracts; runtime/probe evidence was read but not independently executed or promoted to qualification.",
+    "No cancelled own-code/defining-origin/DATA donor or census fence is requested; findings concern accepted data durability, external JSON and filesystem persistence."
+  ]
+}

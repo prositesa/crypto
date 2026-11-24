@@ -1,0 +1,116 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/scaffold/test_owned_subprocess.py tests/unit/scaffold/test_public_market_startup.py tests/unit/scaffold/test_public_market_reconcile.py tests/unit/scaffold/test_public_market_reconcile_loop.py tests/unit/scaffold/test_public_market_history.py::test_immutable_seed_bootstraps_once_without_relisting_or_changing_seed tests/unit/scaffold/test_public_market_history.py::test_invalid_seed_cannot_publish_a_working_plan_or_trigger_relisting tests/unit/scaffold/test_public_market_history.py::test_check_plan_is_metadata_only_outside_night_and_does_not_create_archive_state
+............FFF......................................................... [ 97%]
+..                                                                       [100%]
+=================================== FAILURES ===================================
+_ test_default_start_is_idempotent_for_all_actual_cli_modes_with_private_logs __
+
+workers = <tests.unit.scaffold.test_public_market_startup.Workers object at 0x74b764e6f4d0>
+
+    def test_default_start_is_idempotent_for_all_actual_cli_modes_with_private_logs(
+        workers: Workers,
+    ) -> None:
+        workers.install()
+        original = workers.inventory.read_bytes()
+        workers.start()
+>       ready = workers.ready()
+                ^^^^^^^^^^^^^^^
+
+tests/unit/scaffold/test_public_market_startup.py:254: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/scaffold/test_public_market_startup.py:158: in ready
+    rows = self.observe(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tests.unit.scaffold.test_public_market_startup.Workers object at 0x74b764e6f4d0>
+predicate = <function Workers.ready.<locals>.<lambda> at 0x74b7644583b0>
+
+    def observe(self, predicate: Callable[[list[dict[str, Any]]], bool]) -> list[dict[str, Any]]:
+        with self.condition:
+>           assert self.condition.wait_for(
+                lambda: self.error is not None or predicate(self.events), WAIT_S
+            )
+E           assert False
+E            +  where False = wait_for(<function Workers.observe.<locals>.<lambda> at 0x74b7644587d0>, 30.0)
+E            +    where wait_for = <Condition(<locked _thread.RLock object owner=128331064832896 count=1 at 0x74b764e2e440>, 0)>.wait_for
+E            +      where <Condition(<locked _thread.RLock object owner=128331064832896 count=1 at 0x74b764e2e440>, 0)> = <tests.unit.scaffold.test_public_market_startup.Workers object at 0x74b764e6f4d0>.condition
+
+tests/unit/scaffold/test_public_market_startup.py:151: AssertionError
+____ test_one_worker_failure_retries_without_stopping_other_actual_workers _____
+
+workers = <tests.unit.scaffold.test_public_market_startup.Workers object at 0x74b7643b16d0>
+
+    def test_one_worker_failure_retries_without_stopping_other_actual_workers(workers: Workers) -> None:
+        workers.install()
+        workers.env.update(FAKE_PUBLIC_FAIL_MODE="ratios", FAKE_PUBLIC_FAIL_COUNT="2")
+        workers.start()
+>       healthy = workers.ready(frozenset({"live", "history", "archive", "reconcile", "deribit"}))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/scaffold/test_public_market_startup.py:306: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/scaffold/test_public_market_startup.py:158: in ready
+    rows = self.observe(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tests.unit.scaffold.test_public_market_startup.Workers object at 0x74b7643b16d0>
+predicate = <function Workers.ready.<locals>.<lambda> at 0x74b7643d2c40>
+
+    def observe(self, predicate: Callable[[list[dict[str, Any]]], bool]) -> list[dict[str, Any]]:
+        with self.condition:
+>           assert self.condition.wait_for(
+                lambda: self.error is not None or predicate(self.events), WAIT_S
+            )
+E           assert False
+E            +  where False = wait_for(<function Workers.observe.<locals>.<lambda> at 0x74b7643d2560>, 30.0)
+E            +    where wait_for = <Condition(<locked _thread.RLock object owner=128331064832896 count=1 at 0x74b764447250>, 0)>.wait_for
+E            +      where <Condition(<locked _thread.RLock object owner=128331064832896 count=1 at 0x74b764447250>, 0)> = <tests.unit.scaffold.test_public_market_startup.Workers object at 0x74b7643b16d0>.condition
+
+tests/unit/scaffold/test_public_market_startup.py:151: AssertionError
+_ test_missing_collector_exec_does_not_block_archive_and_recovers_when_file_arrives _
+
+workers = <tests.unit.scaffold.test_public_market_startup.Workers object at 0x74b7643b1a90>
+
+    def test_missing_collector_exec_does_not_block_archive_and_recovers_when_file_arrives(
+        workers: Workers,
+    ) -> None:
+        workers.install(collector=False)
+        workers.start()
+        workers.ready(frozenset({"archive"}))
+        workers.install()
+>       ready = workers.ready()
+                ^^^^^^^^^^^^^^^
+
+tests/unit/scaffold/test_public_market_startup.py:325: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/scaffold/test_public_market_startup.py:158: in ready
+    rows = self.observe(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tests.unit.scaffold.test_public_market_startup.Workers object at 0x74b7643b1a90>
+predicate = <function Workers.ready.<locals>.<lambda> at 0x74b7643d1fe0>
+
+    def observe(self, predicate: Callable[[list[dict[str, Any]]], bool]) -> list[dict[str, Any]]:
+        with self.condition:
+>           assert self.condition.wait_for(
+                lambda: self.error is not None or predicate(self.events), WAIT_S
+            )
+E           assert False
+E            +  where False = wait_for(<function Workers.observe.<locals>.<lambda> at 0x74b7643d28d0>, 30.0)
+E            +    where wait_for = <Condition(<locked _thread.RLock object owner=128331064832896 count=1 at 0x74b764445d60>, 0)>.wait_for
+E            +      where <Condition(<locked _thread.RLock object owner=128331064832896 count=1 at 0x74b764445d60>, 0)> = <tests.unit.scaffold.test_public_market_startup.Workers object at 0x74b7643b1a90>.condition
+
+tests/unit/scaffold/test_public_market_startup.py:151: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/scaffold/test_public_market_startup.py::test_default_start_is_idempotent_for_all_actual_cli_modes_with_private_logs
+FAILED tests/unit/scaffold/test_public_market_startup.py::test_one_worker_failure_retries_without_stopping_other_actual_workers
+FAILED tests/unit/scaffold/test_public_market_startup.py::test_missing_collector_exec_does_not_block_archive_and_recovers_when_file_arrives
+3 failed, 71 passed in 120.23s (0:02:00)
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-24T05:38:38.983940+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 76508, "steps": {"snapshot": {"exit": 0, "seconds": 64.4, "tail": "{\"files\": 2519, \"directories\": 205, \"skipped\": 0}", "files": 2519, "directories": 205, "skipped": 0}, "install": {"exit": 0, "seconds": 1.9, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 121.6, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 3, "passed": 71}, "deselected": 0, "failures": [{"id": "tests/unit/scaffold/test_public_market_startup.py::test_default_start_is_idempotent_for_all_actual_cli_modes_with_private_logs", "kind": "failed", "fingerprint": "c47534629d61c9fca9dce20e9196906f2f71d26ecb7bcf082ca0e5a7ebebbc9c", "lines": ["E           assert False", "E            +  where False = wait_for(<function Workers.observe.<locals>.<lambda> at 0x?>, 30.0)", "E            +    where wait_for = <Condition(<locked _thread.RLock object owner=128331064832896 count=1 at 0x?>, 0)>.wait_for", "E            +      where <Condition(<locked _thread.RLock object owner=128331064832896 count=1 at 0x?>, 0)> = <tests.unit.scaffold.test_public_market_startup.Workers object at 0x?>.condition"]}, {"id": "tests/unit/scaffold/test_public_market_startup.py::test_one_worker_failure_retries_without_stopping_other_actual_workers", "kind": "failed", "fingerprint": "c47534629d61c9fca9dce20e9196906f2f71d26ecb7bcf082ca0e5a7ebebbc9c", "lines": ["E           assert False", "E            +  where False = wait_for(<function Workers.observe.<locals>.<lambda> at 0x?>, 30.0)", "E            +    where wait_for = <Condition(<locked _thread.RLock object owner=128331064832896 count=1 at 0x?>, 0)>.wait_for", "E            +      where <Condition(<locked _thread.RLock object owner=128331064832896 count=1 at 0x?>, 0)> = <tests.unit.scaffold.test_public_market_startup.Workers object at 0x?>.condition"]}, {"id": "tests/unit/scaffold/test_public_market_startup.py::test_missing_collector_exec_does_not_block_archive_and_recovers_when_file_arrives", "kind": "failed", "fingerprint": "c47534629d61c9fca9dce20e9196906f2f71d26ecb7bcf082ca0e5a7ebebbc9c", "lines": ["E           assert False", "E            +  where False = wait_for(<function Workers.observe.<locals>.<lambda> at 0x?>, 30.0)", "E            +    where wait_for = <Condition(<locked _thread.RLock object owner=128331064832896 count=1 at 0x?>, 0)>.wait_for", "E            +      where <Condition(<locked _thread.RLock object owner=128331064832896 count=1 at 0x?>, 0)> = <tests.unit.scaffold.test_public_market_startup.Workers object at 0x?>.condition"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/scaffold/test_public_market_startup.py::test_default_start_is_idempotent_for_all_actual_cli_modes_with_private_logs
+  - failed: tests/unit/scaffold/test_public_market_startup.py::test_one_worker_failure_retries_without_stopping_other_actual_workers
+  - failed: tests/unit/scaffold/test_public_market_startup.py::test_missing_collector_exec_does_not_block_archive_and_recovers_when_file_arrives
+RED DIAG-PUBLIC-PROCESS-cc86-B: pytest-B: 4 finding(s)

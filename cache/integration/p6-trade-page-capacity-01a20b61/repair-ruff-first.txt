@@ -1,0 +1,23 @@
+line-too-long: Line too long (102 > 100)
+  --> src\trader_domain\trade_page_budget.py:34:101
+   |
+32 |         cursor = page.next_after if count == len(page.rows) else page.rows[count - 1].record.symbol
+33 |         # Empty metadata already includes [] and null; add row bytes/commas and the actual cursor.
+34 |         body_bytes = empty_bytes + row_bytes + count - 1 + len(canonical_bytes(cursor)) - len(b"null")
+   |                                                                                                     ^^
+35 |         if body_bytes <= wire.MAX_FRAME_BYTES:
+36 |             best_count = count
+   |
+
+line-too-long: Line too long (102 > 100)
+   --> tests\unit\service\test_trade_wire_page_capacity.py:347:101
+    |
+345 |     )
+346 |     page = replace(captured, rows=(replace(first, verdict=verdict),))
+347 |     valid = wire.TradeUniverseReply(v=1, request_id="one-large-row", verb="trade.universe", page=page)
+    |                                                                                                     ^^
+348 |     assert len(canonical_bytes(valid.model_dump(mode="python"))) > 262144
+349 |     with pytest.raises(wire.WireError, match="frame size refused"):
+    |
+
+Found 2 errors.

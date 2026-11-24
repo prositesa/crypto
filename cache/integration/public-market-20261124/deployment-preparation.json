@@ -1,0 +1,197 @@
+{
+  "status": "PREPARED_NOT_INSTALLED",
+  "original_manifest_sha256": "31f9a1d26ad9aeceaab1f04351b2f213017d6e0ccbde8626328946f531bf8f9c",
+  "pending_manifest_sha256": "8e2f0cee83948b49edff7589ea8e0d69ae14357c780dfc207bfb03e1460a9225",
+  "pending_manifest": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\public-market-20261124\\manifest.public.pending.json",
+  "only": [
+    "market_symbols",
+    "public_market_recorder",
+    "public_market_history",
+    "public_market_reconcile",
+    "public_deribit_recorder",
+    "public_aggtrades_seed",
+    "start_public_market",
+    "start_recorder"
+  ],
+  "entries": [
+    {
+      "name": "market_symbols",
+      "src": "repo/deploy/router/market-symbols.json",
+      "dst": "/data/recorder/market-symbols.json",
+      "mode": "0644",
+      "test": {
+        "argv": [
+          "{python}",
+          "-I",
+          "public_release_receipts.py"
+        ],
+        "cwd": "cache/sync-router"
+      },
+      "after": [
+        "/data/recorder/venv/bin/python",
+        "-I",
+        "-c",
+        "import json,re,sys; x=json.load(open(sys.argv[1],encoding=\"utf-8\")); s=x[\"symbols\"]; assert x[\"schema\"]==1 and len(s)==50 and len(set(s))==50 and all(isinstance(v,str) and re.fullmatch(r\"[A-Z0-9]+USDT\",v) for v in s)",
+        "/data/recorder/market-symbols.json"
+      ],
+      "restart": null
+    },
+    {
+      "name": "public_market_recorder",
+      "src": "repo/scripts/public_market_recorder.py",
+      "dst": "/data/recorder/public_market_recorder.py",
+      "mode": "0644",
+      "test": {
+        "argv": [
+          "{python}",
+          "-I",
+          "public_release_receipts.py"
+        ],
+        "cwd": "cache/sync-router"
+      },
+      "after": [
+        "/data/recorder/venv/bin/python",
+        "-I",
+        "/data/recorder/public_market_recorder.py",
+        "--selftest"
+      ],
+      "restart": null
+    },
+    {
+      "name": "public_market_history",
+      "src": "repo/scripts/public_market_history.py",
+      "dst": "/data/recorder/public_market_history.py",
+      "mode": "0644",
+      "test": {
+        "argv": [
+          "{python}",
+          "-I",
+          "public_release_receipts.py"
+        ],
+        "cwd": "cache/sync-router"
+      },
+      "after": [
+        "/data/recorder/venv/bin/python",
+        "-I",
+        "/data/recorder/public_market_history.py",
+        "--help"
+      ],
+      "restart": null
+    },
+    {
+      "name": "public_market_reconcile",
+      "src": "repo/scripts/public_market_reconcile.py",
+      "dst": "/data/recorder/public_market_reconcile.py",
+      "mode": "0644",
+      "test": {
+        "argv": [
+          "{python}",
+          "-I",
+          "public_release_receipts.py"
+        ],
+        "cwd": "cache/sync-router"
+      },
+      "after": [
+        "/data/recorder/venv/bin/python",
+        "-I",
+        "/data/recorder/public_market_reconcile.py",
+        "--help"
+      ],
+      "restart": null
+    },
+    {
+      "name": "public_deribit_recorder",
+      "src": "repo/scripts/public_deribit_recorder.py",
+      "dst": "/data/recorder/public_deribit_recorder.py",
+      "mode": "0644",
+      "test": {
+        "argv": [
+          "{python}",
+          "-I",
+          "public_release_receipts.py"
+        ],
+        "cwd": "cache/sync-router"
+      },
+      "after": [
+        "/data/recorder/venv/bin/python",
+        "-I",
+        "/data/recorder/public_deribit_recorder.py",
+        "--help"
+      ],
+      "restart": null
+    },
+    {
+      "name": "public_aggtrades_seed",
+      "src": "cache/integration/public-market-20261124/DIAG-PUBLIC-PLAN-a755/aggTrades-plan.json",
+      "dst": "/data/recorder/aggTrades-seed-plan.json",
+      "mode": "0644",
+      "test": {
+        "argv": [
+          "{python}",
+          "-I",
+          "public_release_receipts.py"
+        ],
+        "cwd": "cache/sync-router"
+      },
+      "after": [
+        "/data/recorder/venv/bin/python",
+        "-I",
+        "/data/recorder/public_market_history.py",
+        "check-plan",
+        "--inventory",
+        "/data/recorder/market-symbols.json",
+        "--initial-plan",
+        "/data/recorder/aggTrades-seed-plan.json"
+      ],
+      "restart": null
+    },
+    {
+      "name": "start_public_market",
+      "src": "repo/deploy/router/start-public-market.sh",
+      "dst": "/data/recorder/start-public-market.sh",
+      "mode": "0755",
+      "test": {
+        "argv": [
+          "{python}",
+          "-I",
+          "public_release_receipts.py"
+        ],
+        "cwd": "cache/sync-router"
+      },
+      "after": [
+        "sh",
+        "-n",
+        "/data/recorder/start-public-market.sh"
+      ],
+      "restart": null
+    },
+    {
+      "name": "start_recorder",
+      "src": "repo/deploy/router/start-recorder.sh",
+      "dst": "/data/recorder/start-recorder.sh",
+      "mode": "0755",
+      "test": {
+        "argv": [
+          "{python}",
+          "-I",
+          "public_release_receipts.py"
+        ],
+        "cwd": "cache/sync-router"
+      },
+      "after": [
+        "sh",
+        "-n",
+        "/data/recorder/start-recorder.sh"
+      ],
+      "restart": [
+        "sh",
+        "/data/recorder/start-recorder.sh"
+      ]
+    }
+  ],
+  "existing_other_entries_preserved": true,
+  "activation": "parent installed last, self-check sh -n, official restart calls same parent; existing locks retain legacy workers",
+  "eligibility": "all shared full x86/native A/B GREEN + final integrated review + exact merged main + eight file hashes; reuse verifier is official manifest test",
+  "seed": "immutable632517byte plan; runtime plan is never source-managed",
+  "router_write": false
+}

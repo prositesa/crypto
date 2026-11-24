@@ -1,0 +1,94 @@
+{
+  "head": "e7b1b28473d7ae6803ed2fe7bc1bcbdaf13daa1e",
+  "status": "CLOSED0_SOURCE_REVIEW_ONLY",
+  "findings": [],
+  "reviewer": "/root/p5_integrated_review",
+  "delegated_by": "Root Codex 01a20925",
+  "review_kind": "final continued independent integrated DATA delta source review",
+  "open_findings": 0,
+  "source_worktree": "C:/Users/NSDAA/.codex/worktrees/d4ff/CRYPTO/.cache/market-data-recorder-20261124",
+  "scope": [
+    "Actual final reconciler repair/helper684cb6c98d85c2330f39d76375377544b51841bb source delta from2cf925fc04d7134ab56aeed5ca6cf917a8e1f988 and changed causal controls",
+    "Actual Deribit694906c2922d86698eccf2f2708560635941b388 repairs and changed controls from reviewed0665",
+    "Narrow history verification_barrier injected checker extension from native-reviewed5ec214674b50119b2e8a817236e7571ffc94b0d6",
+    "Previously reviewed recorder/history/six-mode startup/parent source carried forward without full remapping",
+    "Workflow-only public_release_receipts.py, retained-control report, actual shared qualifier result/scope contracts and exact tracked seven-file payload"
+  ],
+  "files_sha256": {
+    "scripts/public_market_recorder.py": "bea22ca037cbc1d718bfb80507e4b8f8497bc9f6f8f0c056eb7483d3183397ba",
+    "scripts/public_market_history.py": "b7e424abb4b07b39c6be90d15b9f898b5ecabff75e158222ddae0bcc6b060148",
+    "scripts/public_market_reconcile.py": "b2eaacfd6747257c1c9a9d33990d17f355d657cbe43011ba1f510270a0cd6f1d",
+    "scripts/public_deribit_recorder.py": "87f503bee35b0d196dc1a9eccf73e5ab46a7ea915d174b212ff6ed69be7965ba",
+    "deploy/router/start-public-market.sh": "134216408c64153e572dadacd8f40e9ed5885843eadf420d2f814f9f98b66b92",
+    "deploy/router/start-recorder.sh": "41ab3f4830d4d18474cab45cdb9cc169c998ead2c15d3f02bee3f3817d64950b",
+    "deploy/router/market-symbols.json": "d9ffd3b1d28ede08778313b3c6f139b91394532a63302e00a25b530213eff4f2"
+  },
+  "dispositions": [
+    {
+      "id": "PM-REC-01",
+      "status": "CLOSED_SOURCE",
+      "evidence": "Actual day-lock contention and free-floor refusal use RetryableError. The scheduler records RETRY_PENDING and explicitly retries that state even with unchanged input key. ENOSPC/EDQUOT at publication are likewise retryable; terminal SHA/CRC/schema/business refusals remain memoized. Real-lock release and late capacity recovery controls exercise unchanged-input retry."
+    },
+    {
+      "id": "PM-REC-02",
+      "status": "CLOSED_SOURCE",
+      "evidence": "PackedRows final full SHA, immutable-link collision hashes of both files and publication/read-back paths propagate the existing check callback. The controls interrupt actual final/collision SHA reads; no extra deadline or checker authority is introduced."
+    },
+    {
+      "id": "KNOWN-NATIVE-ARCHIVE-COARSE-CTIME-CONSUMERS",
+      "status": "CLOSED_SOURCE; RUNTIME_QUALIFICATION_SEPARATE",
+      "evidence": "source_sha rejects legacy unsealed proofs and performs actual barrier/SHA on a miss. Source receipts use a sealed-ctime-v2 namespace, preserving old immutable marks without collisions; a concurrent valid proof consumes the first retained receipt. A new versioned SQLite index prevents old successful/error jobs from bypassing once-only verification. Live decodes/indexed snapshots carry actual sealed proof, _source signatures include cache policy/proof, successful jobs refresh their signature, and changed bytes/stat requeue. Physical same-size/restored-mtime archive/live controls and legacy-index/mark preservation controls were read. History barrier remains an observed local-filesystem tick protection, not a universal mutation version across backwards realtime jumps."
+    },
+    {
+      "id": "PM-DER-01",
+      "status": "CLOSED_SOURCE",
+      "evidence": "After all producers/flusher join, run drains while buffer.pending, preserving frozen batch retry identity and propagating a real flush error. The actual lost-ACK/new-arrival run-stop control uses the shared durable Journal and verifies both accepted rows persist."
+    },
+    {
+      "id": "PM-DER-02",
+      "status": "CLOSED_SOURCE",
+      "evidence": "params.get(data) feeds the existing trade_names type boundary, so missing data becomes a contained invalid_frame. The real WebSocket sequence includes missing data followed by a valid trade; no broad exception suppression was added."
+    },
+    {
+      "id": "PM-DER-03",
+      "status": "CLOSED_SOURCE",
+      "evidence": "main constructs the actual sibling Journal before the root flock, durably creating any missing ancestors. lock no longer precreates the chain with plain recursive mkdir. The installed isolated CLI control checks all newly needed parent-directory fsyncs before publication."
+    },
+    {"id": "PM-IR-01_TO_PM-IR-06", "status": "CLOSED_SOURCE_CARRIED"},
+    {"id": "HISTORY-IR-01_AND_HISTORY-IR-02", "status": "CLOSED_SOURCE_CARRIED"},
+    {"id": "HISTORY-S3-NONCANONICAL-ZIP", "status": "CLOSED_SOURCE_CARRIED"},
+    {"id": "SIX_MODE_STARTUP_AND_PARENT_DELTA", "status": "NO_SOURCE_FINDING_CARRIED"}
+  ],
+  "history_callback_review": {
+    "disposition": "NO_SOURCE_FINDING",
+    "evidence": "verification_barrier replaces its direct heavy_allowed call only with an optional check whose default remains heavy_allowed. Reconciler passes its existing night/stop/floor checker through the shared loaded history helper, whose actual STOP event is also used by the CLI. Native5ec behavior is unchanged for ordinary history calls; no extra Core/Pydantic or raw-clock helper is introduced."
+  },
+  "workflow_receipt_reuse_review": {
+    "status": "NO_OPEN_SOURCE_FINDING_FOR_THIS_EXACT_RELEASE",
+    "path": "C:/Users/NSDAA/.codex/worktrees/d4ff/CRYPTO/.cache/p5-closure-20261123/public_release_receipts.py",
+    "sha256": "3e6298af41ebc22777dc437213c66f3553578d4c7da26618f4bc03f4b425bee2",
+    "evidence": [
+      "Workflow-only stdlib helper does not import/run product code, perform deployment or create a qualification. Shared full-qualification result format and a retained real qualifying result were inspected.",
+      "Accepts four unique x86/native A/B GREEN shared qualification result paths with successful pre-gate/gate, required tool-selected scope, launched leg, proven clean detached unchanged source and terminal owned worktree cleanup.",
+      "Checks canonical qualification archive SHA and ZIP CRC, exact-head GREEN official terminal summary and completed pytest leg. Diagnostic path, RED and wrong-head controls are recorded as expected refusals in the retained workflow report; reviewer did not rerun them.",
+      "Requires merged main ancestry, tracked clean source and only docs changes after qualified head, exact-head CLOSED0 empty-findings independent review, and the exact closed seven-file payload with entry-byte hashes. All seven payload paths were confirmed tracked in this reviewed head.",
+      "The helper is intended as the official deploy manifest test reusing completed shared receipts. It cannot authorize deployment while any of those receipts/review/main/byte conditions are absent."
+    ],
+    "controls_report": "C:/Users/NSDAA/CRYPTO/.cache/integration/public-market-20261124/deploy-receipt-workflow-controls.json"
+  },
+  "prior_review_artifacts": [
+    "public-market-source-review-4ff062c2ba.json",
+    "public-history-source-review-28908061fa.json",
+    "public-market-integrated-source-review-a755ef69c3.json",
+    "public-market-startup-reconcile-review.json",
+    "public-market-deribit-startup-review-0665.json"
+  ],
+  "limits": [
+    "SOURCE REVIEW ONLY. No product imports, runtime tests, gates, direct provider requests, Docker/router or deployment by reviewer; no extra agents used.",
+    "Exact source was clean/pushede7b1 at read and remained frozen during qualification. Only this review JSON was written; no source/docs/git mutation.",
+    "Root-reported reconciler45+2, Deribit37, startup13 and history native78 evidence remains separate. This review neither reran nor upgraded those results.",
+    "Full exact-head x86/native A/B qualification is pending at review time; no gate, phase, merge, release or production acceptance is implied by CLOSED0_SOURCE_REVIEW_ONLY.",
+    "Manifest/self-check/deployment/monitor and broader feature obligations keep their actual workflow status. Reconciliation remains scoped to observed live business-day snapshots; unobserved outage days and older Deribit revisions outside retained observation coverage are not falsely certified.",
+    "No cancelled own-code/defining-origin/DATA donor/census fence was requested or restored. Reviewed controls protect external bytes, actual ownership, durable results and real resource/cancellation admission."
+  ]
+}

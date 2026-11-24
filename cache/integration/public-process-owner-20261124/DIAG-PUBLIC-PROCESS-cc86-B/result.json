@@ -1,0 +1,56 @@
+{
+ "source": "cc863dfe3585ef84e7795e9459c98b0be2fdbc94",
+ "label": "DIAG-PUBLIC-PROCESS-cc86-B",
+ "receipt": {
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\public-process-owner-20261124\\frozen\\DIAG-PUBLIC-PROCESS-cc86-B",
+  "label": "DIAG-PUBLIC-PROCESS-cc86-B",
+  "command": [
+   "scripts/linux_gate.py",
+   "pytest",
+   "--leg",
+   "B",
+   "--label",
+   "DIAG-PUBLIC-PROCESS-cc86-B",
+   "--",
+   "tests/unit/scaffold/test_owned_subprocess.py",
+   "tests/unit/scaffold/test_public_market_startup.py",
+   "tests/unit/scaffold/test_public_market_reconcile.py",
+   "tests/unit/scaffold/test_public_market_reconcile_loop.py",
+   "tests/unit/scaffold/test_public_market_history.py::test_immutable_seed_bootstraps_once_without_relisting_or_changing_seed",
+   "tests/unit/scaffold/test_public_market_history.py::test_invalid_seed_cannot_publish_a_working_plan_or_trigger_relisting",
+   "tests/unit/scaffold/test_public_market_history.py::test_check_plan_is_metadata_only_outside_night_and_does_not_create_archive_state"
+  ],
+  "before": {
+   "utc": "2026-11-24T05:38:32Z",
+   "head": "cc863dfe3585ef84e7795e9459c98b0be2fdbc94",
+   "tree": "3eed5638cb351f7cdabafec296d6112ca7012149",
+   "detached": true,
+   "status_porcelain": [],
+   "tracked_files": 2518,
+   "tracked_index_sha256": "d49af67b2114ebf51ea96d5da4cc7d47cc553436fd46370de18e566f1d78096a"
+  },
+  "after": {
+   "utc": "2026-11-24T05:41:47Z",
+   "head": "cc863dfe3585ef84e7795e9459c98b0be2fdbc94",
+   "tree": "3eed5638cb351f7cdabafec296d6112ca7012149",
+   "detached": true,
+   "status_porcelain": [],
+   "tracked_files": 2518,
+   "tracked_index_sha256": "d49af67b2114ebf51ea96d5da4cc7d47cc553436fd46370de18e566f1d78096a"
+  },
+  "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+  "state": "TERMINAL",
+  "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+  "exit": 1,
+  "result_lines": [
+   "RED DIAG-PUBLIC-PROCESS-cc86-B: pytest-B: 4 finding(s)"
+  ],
+  "worktree_lock": "locked",
+  "child_pid": 303848
+ },
+ "terminal_proven": true,
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-PUBLIC-PROCESS-cc86-B.zip",
+ "archive_sha256": "3c4fd2d1bd327a2c80f822733bae85835a6ba194cf5ba4a7baa6775959d65913",
+ "frozen_removed": true
+}

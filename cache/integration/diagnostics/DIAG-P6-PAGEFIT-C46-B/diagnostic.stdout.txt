@@ -1,0 +1,10 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/service/test_trade_wire_page_capacity.py tests/unit/service/test_health_wire.py tests/unit/service/test_trade_wire.py
+{"profile": "realistic", "rows": 64, "body_bytes": 229703, "cap_bytes": 262144, "revision": 37, "as_of": 9000000000000000}
+.{"profile": "bounded", "rows": 64, "body_bytes": 654791, "cap_bytes": 262144, "revision": 37, "as_of": 9000000000000000}
+................................................                        [100%]
+49 passed in 3.25s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-24T05:39:15.958604+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 125296, "steps": {"snapshot": {"exit": 0, "seconds": 81.4, "tail": "{\"files\": 2580, \"directories\": 208, \"skipped\": 0}", "files": 2580, "directories": 208, "skipped": 0}, "install": {"exit": 0, "seconds": 1.7, "tail": ""}, "pytest-B": {"exit": 0, "seconds": 4.7, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 49}, "deselected": 0, "failures": [], "skips": {}, "skip_ids": {}}}}}
+GREEN DIAG-P6-PAGEFIT-C46-B: pytest-B

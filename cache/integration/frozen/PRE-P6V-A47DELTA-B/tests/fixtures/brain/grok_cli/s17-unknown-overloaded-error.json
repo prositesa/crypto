@@ -1,0 +1,27 @@
+{
+ "scenario": "S17",
+ "provider": "grok_cli",
+ "title": "unknown-overloaded-error",
+ "provenance": "SYNTHETIC",
+ "source": "brain plan B5 matrix S17; B13 Grok slice",
+ "derivation": "Synthetic failure-looking text in an unobserved failure envelope. No Grok capture proves this classifier reason; unknown stays CLI_ERROR with no quota reset.",
+ "redactions": "Existing router redaction plus retained B5 redactor: e-mails, tokens, account ids, URL query values, UUID/session/request ids and all captured cost figures; Grok cost ticks and reasoning summary additionally replaced. Whitespace normalized; no credential file read.",
+ "input": {
+  "kind": "call",
+  "now_utc": "2026-10-24T15:30:00Z",
+  "exit_code": 1,
+  "signal": null,
+  "stop": null,
+  "model": null,
+  "stdout_lines": [
+   "{\"stopReason\":\"unobserved_failure\",\"error\":\"Server overloaded.\"}"
+  ],
+  "stderr_lines": []
+ },
+ "expect": {
+  "reason": "PROV.CLI_ERROR",
+  "detail_code": "exit:1",
+  "quota_until_utc": null,
+  "output_json": null
+ }
+}

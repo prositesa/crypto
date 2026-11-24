@@ -1,0 +1,26 @@
+{
+  "label": "MUT-P6V-CLIUIDFEE-B",
+  "head": "c51e69982541a0364339a11dc6a5d9d673c7b108",
+  "grade": "MUTANT_DIAGNOSTIC_NOT_QUALIFYING",
+  "outcomes": {
+    "failed": 1
+  },
+  "failures": [
+    {
+      "id": "tests/unit/deploy/test_cli_release_transport.py::test_cli_finish_requires_original_root_uid_and_complete_child_output",
+      "kind": "failed",
+      "fingerprint": "24942361f496222e3d6406bbd8c045c4e28474dc0f614875081b11659f67c28f",
+      "lines": [
+        "E       AssertionError: assert 'PASS' == 'REFUSED'",
+        "E",
+        "E         - REFUSED",
+        "E         + PASS"
+      ]
+    }
+  ],
+  "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\codex-01a20b61\\MUT-P6V-CLIUIDFEE-B.zip",
+  "archive_sha256": "efad4cdcdc38a76feb819fd37c5af231d9a0a8bc7ad3fdd56716e7acd48e662b",
+  "byte_verified": true,
+  "owned_frozen_removed": true,
+  "preserved_branch": "codex/diag-p6-version-cliuid-01a20b61-never-merge"
+}

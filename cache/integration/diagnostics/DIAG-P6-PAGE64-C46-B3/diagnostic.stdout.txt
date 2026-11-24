@@ -1,0 +1,88 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/service/test_trade_wire_page_capacity.py
+{"profile": "realistic", "rows": 64, "body_bytes": 229703, "cap_bytes": 262144, "revision": 37, "as_of": 9000000000000000}
+.{"profile": "bounded", "rows": 64, "body_bytes": 654791, "cap_bytes": 262144, "revision": 37, "as_of": 9000000000000000}
+F                                                                       [100%]
+=================================== FAILURES ===================================
+_____ test_full_healthy_64_row_page_encodes_at_original_wire_cap[bounded] ______
+
+profile = 'bounded'
+capsys = <_pytest.capture.CaptureFixture object at 0x70574e92f610>
+
+    @pytest.mark.parametrize("profile", ["realistic", "bounded"])
+    def test_full_healthy_64_row_page_encodes_at_original_wire_cap(
+        profile: Literal["realistic", "bounded"],
+        capsys: pytest.CaptureFixture[str],
+    ) -> None:
+        page = _healthy_page(profile)
+        assert len(page.rows) == 64
+        assert len({row.record.symbol for row in page.rows}) == 64
+        assert {row.record.venue for row in page.rows} == {ContractVenue.USD_M, ContractVenue.COIN_M}
+        assert all(row.verdict.gate_open and not row.verdict.excluded for row in page.rows)
+        assert all(len(row.verdict.inputs) == 6 for row in page.rows)
+        assert any(row.snapshot.session is not None for row in page.rows)
+        assert all(row.snapshot.top is not None and row.snapshot.mark is not None for row in page.rows)
+        reply = wire.TradeUniverseReply(
+            v=1, request_id="page-capacity-64", verb="trade.universe", page=page
+        )
+        body = canonical_bytes(reply.model_dump(mode="python"))
+        with capsys.disabled():
+            print(  # noqa: T201 - measured frame bytes must precede the first actual codec failure
+                json.dumps(
+                    {
+                        "profile": profile,
+                        "rows": len(page.rows),
+                        "body_bytes": len(body),
+                        "cap_bytes": 262144,
+                        "revision": page.revision,
+                        "as_of": page.as_of_mono_ns,
+                    }
+                ),
+                flush=True,
+            )
+>       frame = wire.encode_reply(reply)
+                ^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/service/test_trade_wire_page_capacity.py:248: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader_domain/health_wire.py:541: in encode_reply
+    return _pack(_REPLY.validate_python(value, strict=True))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+value = TradeUniverseReply(v=1, request_id='page-capacity-64', verb='trade.universe', page=TradeUniversePage(as_of_mono_ns=900...999999999999000, source=<DataSource.STREAM: 'STREAM'>, connection='fstream/market', generation=23))), next_after=None))
+
+    def _pack(value: _Wire) -> bytes:
+        try:
+            document = value.model_dump(mode="python")
+            # These two additive defaults preserve the actual external field presence:
+            # old requests/replies retain their canonical bytes; new explicit fields remain explicit.
+            if (
+                isinstance(value, SubscribeRequest)
+                and not value.details
+                and "details" not in value.model_fields_set
+            ):
+                document.pop("details")
+            if (
+                isinstance(value, MarketUpdate)
+                and value.display is None
+                and "display" not in value.model_fields_set
+            ):
+                document.pop("display")
+            payload = canonical_bytes(document)
+        except (CanonicalJsonError, ValueError, TypeError):
+            raise WireError("message cannot be encoded") from None
+        if not 0 < len(payload) <= MAX_FRAME_BYTES:
+>           raise WireError("frame size refused")
+E           trader_domain.health_wire.WireError: frame size refused
+
+src/trader_domain/health_wire.py:507: WireError
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_trade_wire_page_capacity.py::test_full_healthy_64_row_page_encodes_at_original_wire_cap[bounded]
+1 failed, 1 passed in 1.55s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-24T05:48:07.876784+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 128664, "steps": {"snapshot": {"exit": 0, "seconds": 64.9, "tail": "{\"files\": 2579, \"directories\": 208, \"skipped\": 0}", "files": 2579, "directories": 208, "skipped": 0}, "install": {"exit": 0, "seconds": 1.8, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 3.2, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 1}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_trade_wire_page_capacity.py::test_full_healthy_64_row_page_encodes_at_original_wire_cap[bounded]", "kind": "failed", "fingerprint": "444ab13e48a738dd8691c436a104f02443525b11ee8dfb6ae7f7ade4aaf141ef", "lines": ["E           trader_domain.health_wire.WireError: frame size refused"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/service/test_trade_wire_page_capacity.py::test_full_healthy_64_row_page_encodes_at_original_wire_cap[bounded]
+RED DIAG-P6-PAGE64-C46-B3: pytest-B: 2 finding(s)

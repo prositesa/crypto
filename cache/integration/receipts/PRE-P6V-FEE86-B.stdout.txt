@@ -1,0 +1,477 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/architecture tests/unit/deploy/test_account_operation_policy_projection.py tests/unit/deploy/test_adv12_keyowner.py tests/unit/deploy/test_adv12_pins.py tests/unit/deploy/test_brain_child_census.py tests/unit/deploy/test_brain_cli_bundle_properties.py tests/unit/deploy/test_brain_cli_install.py tests/unit/deploy/test_brain_clock_daemon_relay.py tests/unit/deploy/test_brain_clock_observer.py tests/unit/deploy/test_brain_clock_observer_lifecycle.py tests/unit/deploy/test_brain_helper_barrier.py tests/unit/deploy/test_brain_image.py tests/unit/deploy/test_brain_installation_owner.py tests/unit/deploy/test_brain_native_census_diagnostic.py tests/unit/deploy/test_brain_runner_release_access.py tests/unit/deploy/test_brain_runtime_policy.py tests/unit/deploy/test_brain_status_cancel_native.py tests/unit/deploy/test_brain_version_cold_start.py tests/unit/deploy/test_brain_version_startup.py tests/unit/deploy/test_cli_release_transport.py tests/unit/deploy/test_container_checks.py tests/unit/deploy/test_entrypoint_static.py tests/unit/deploy/test_image_channel_profile.py tests/unit/deploy/test_image_context.py tests/unit/deploy/test_image_portal_bootstrap.py tests/unit/deploy/test_image_registry_metadata.py tests/unit/deploy/test_image_release_coupling.py tests/unit/deploy/test_image_role_kernel_view.py tests/unit/deploy/test_image_supervisor.py tests/unit/deploy/test_release_schema_observation.py tests/unit/deploy/test_release_tool.py tests/unit/deploy/test_release_tool_cli.py tests/unit/deploy/test_safebox_init_custody.py tests/unit/deploy/test_safebox_init_root.py tests/unit/deploy/test_safebox_pair_client.py tests/unit/deploy/test_sbox_source_preparation_kit.py tests/unit/deploy/test_si9_route_b_controls.py tests/unit/deploy/test_si9b_no_healthcheck.py tests/unit/deploy/test_supervisor.py tests/unit/scaffold/test_linux_cli_install_control.py
+..................................CTL_RISK_GATE_OBSERVATION={"format": "test.cold-risk-gate-observation.v1", "source_sha256": "fd69452270433d1a975246f19382b153bb6388289cb83e6520359be2d9102b8f", "rows": [{"kind": "gate_report", "codes": [], "caller": {"function": "evaluate_gates", "line": 1904, "file": "src/trader_domain/risk_evaluate.py", "local_presence": {}}, "consumed": {"now_utc_ns": 1795498344541939542, "spec": {"present": true, "as_of_utc_ns": 1795498344346437179, "onboard_ms": 1567965300000}, "market_present": true, "mark": {"present": true, "as_of_utc_ns": 1795498344228424358, "funding_rate": "0.0001"}, "book_bounds": {"present": true, "max_price_age_ns": 4000000000, "max_account_age_ns": 10000000000}, "gate_bounds": {"present": true, "depth_snapshot_max_age_ns": 5000000000, "operating_max_age_ns": 3000000000, "instrument_max_age_ns": 3600000000000, "fee_max_age_ns": null, "bracket_max_age_ns": 3600000000000}, "liquidity_source": "MARKET_VIEW", "volume": {"present": true, "as_of_utc_ns": 1795498344378110826}, "top": {"present": true, "as_of_utc_ns": 1795498344234881038}, "depth": {"present": true, "as_of_utc_ns": 1795498344350111752, "band_fraction": "0.005"}}}], "frame_counts": {"require": 43, "fresh": 12, "run": 1}, "errors": [], "valid": true, "limits": "Local original-Code monitoring; overhead, no performance qualification.", "global_events_unchanged": true, "tool_owners_restored": true}
+...................................... [  1%]
+........................................................................ [  3%]
+........................................................................ [  5%]
+........................................................................ [  7%]
+........................................................................ [  9%]
+........................................................................ [ 11%]
+........................................................................ [ 13%]
+........................................................................ [ 15%]
+........................................................................ [ 17%]
+........................................................................ [ 19%]
+........................................................................ [ 21%]
+........................................................................ [ 22%]
+........................................................................ [ 24%]
+........................................................................ [ 26%]
+........................................................................ [ 28%]
+........................................................................ [ 30%]
+........................................................................ [ 32%]
+........................................................................ [ 34%]
+........................................................................ [ 36%]
+........................................................................ [ 38%]
+........................................................................ [ 40%]
+........................................................................ [ 42%]
+........................................................................ [ 44%]
+........................................................................ [ 45%]
+........................................................................ [ 47%]
+........................................................................ [ 49%]
+........................................................................ [ 51%]
+........................................................................ [ 53%]
+........................................................................ [ 55%]
+........................................................................ [ 57%]
+........................................................................ [ 59%]
+........................................................................ [ 61%]
+........................................................................ [ 63%]
+........................................................................ [ 65%]
+........................................................................ [ 67%]
+........................................................................ [ 68%]
+........................................................................ [ 70%]
+........................................................................ [ 72%]
+........................................................................ [ 74%]
+........................................................................ [ 76%]
+........................................................................ [ 78%]
+........................................................................ [ 80%]
+........................................................................ [ 82%]
+.........F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/deploy/test_release_tool_cli.py::test_main_status_and_list_outputs_are_unchanged_by_an_intake[status]", "kind": "failed", "fingerprint": "e21459033d7c0722ed7beb82abac655073529da1baa1cd8a4985e3ee2d1ad881", "lines": ["E       assert 78 == 0", "E        +  where 78 = <function main at 0x?>()", "E        +    where <function main at 0x?> = release.main"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/deploy/test_release_tool_cli.py::test_main_status_and_list_outputs_are_unchanged_by_an_intake[list]", "kind": "failed", "fingerprint": "e21459033d7c0722ed7beb82abac655073529da1baa1cd8a4985e3ee2d1ad881", "lines": ["E       assert 78 == 0", "E        +  where 78 = <function main at 0x?>()", "E        +    where <function main at 0x?> = release.main"]}
+............................................................. [ 84%]
+........................................................................ [ 86%]
+........................................................................ [ 88%]
+........................................................................ [ 89%]
+........................................................................ [ 91%]
+........................................................................ [ 93%]
+.....................................F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/deploy/test_si9b_no_healthcheck.py::test_parent_archive_pin_refuses_before_workspace", "kind": "failed", "fingerprint": "298f3726738cc606b14155862c9375d8c270b3c7048a040110f384574ab0a5eb", "lines": ["E       AssertionError: Regex pattern did not match.", "E         Expected regex: 'PINNED_PARENT_ARCHIVE_REQUIRED'", "E         Actual message: 'SOURCE_INPUT_CHANGED'"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/deploy/test_si9b_no_healthcheck.py::test_native_stream_roundtrip_preserves_every_original_layer_and_config", "kind": "failed", "fingerprint": "8e0153bd3d6756d2cff59e42e3483567437641c46e216269f9ffe95fcda90578", "lines": ["E               scripts.deploy.build_si9b_no_healthcheck.VariantError: SOURCE_INPUT_CHANGED"]}
+.....F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/deploy/test_si9b_no_healthcheck.py::test_parent_changed_after_copy_refuses_acceptance_and_retains_output[bytes]", "kind": "failed", "fingerprint": "e83e96ff2605a0c38c19e5c044b49bc836c90a9adea87667b95d157e8fa3989f", "lines": ["E       AssertionError: assert False", "E        +  where False = is_file()", "E        +    where is_file = (PosixPath('<tmp>') / 'variant.tar').is_file"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/deploy/test_si9b_no_healthcheck.py::test_parent_changed_after_copy_refuses_acceptance_and_retains_output[same_byte_replacement]", "kind": "failed", "fingerprint": "e83e96ff2605a0c38c19e5c044b49bc836c90a9adea87667b95d157e8fa3989f", "lines": ["E       AssertionError: assert False", "E        +  where False = is_file()", "E        +    where is_file = (PosixPath('<tmp>') / 'variant.tar').is_file"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/deploy/test_si9b_no_healthcheck.py::test_generated_blob_corruption_cannot_reach_acceptance", "kind": "failed", "fingerprint": "8e0153bd3d6756d2cff59e42e3483567437641c46e216269f9ffe95fcda90578", "lines": ["E               scripts.deploy.build_si9b_no_healthcheck.VariantError: SOURCE_INPUT_CHANGED"]}
+.......F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/deploy/test_si9b_no_healthcheck.py::test_generated_orphan_parent_config_is_rejected", "kind": "failed", "fingerprint": "8e0153bd3d6756d2cff59e42e3483567437641c46e216269f9ffe95fcda90578", "lines": ["E               scripts.deploy.build_si9b_no_healthcheck.VariantError: SOURCE_INPUT_CHANGED"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/deploy/test_si9b_no_healthcheck.py::test_output_copy_limit_keeps_failed_artifacts_without_receipt", "kind": "failed", "fingerprint": "9d960e074f53aacfd3a0ea08b75caec859c05ded92addfccfc2d2c0330ca514f", "lines": ["E       AssertionError: Regex pattern did not match.", "E         Expected regex: 'ARCHIVE_LIMIT'", "E         Actual message: 'SOURCE_INPUT_CHANGED'"]}
+................ [ 95%]
+........................................................................ [ 97%]
+........................................................................ [ 99%]
+..........F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/scaffold/test_linux_cli_install_control.py::test_cli_job_has_one_selector_one_leg_and_no_caller_arguments", "kind": "failed", "fingerprint": "be633116427114146e2026bc610b5cce3f5a582eb26c76bf4ec60364a1e24c01", "lines": ["E           scripts.linux_gate.UsageError: Root control accepts only a closed case, without pytest args"]}
+......                                                        [100%]
+=================================== FAILURES ===================================
+_____ test_main_status_and_list_outputs_are_unchanged_by_an_intake[status] _____
+
+root = <deploy.router.trader_release.Directory object at 0x7fd0149e2c80>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fd0149e1710>
+capsys = <_pytest.capture.CaptureFixture object at 0x7fd01414f6d0>
+verb = 'status'
+
+    @pytest.mark.parametrize("verb", ["status", "list"])
+    def test_main_status_and_list_outputs_are_unchanged_by_an_intake(
+        root: release.Directory,
+        monkeypatch: pytest.MonkeyPatch,
+        capsys: pytest.CaptureFixture[str],
+        verb: str,
+    ) -> None:
+        release.Receiver(root, NoCommands(), None, None).cli_install(PROVIDER, VERSION, PAYLOAD)
+        monkeypatch.setenv("SSH_ORIGINAL_COMMAND", verb)
+        monkeypatch.setattr(release, "native_root", lambda: native(root))
+        # Mutant: CLI_INTAKE = MUTANT_INTAKE. listing() then raises FileNotFoundError from
+        # _record's read of the intake's absent receipt.json, and main()'s OSError handler prints
+        # RELEASE_COMMAND_REFUSED and returns 78.
+>       assert release.main() == 0
+E       assert 78 == 0
+E        +  where 78 = <function main at 0x7fd01597ada0>()
+E        +    where <function main at 0x7fd01597ada0> = release.main
+
+tests/unit/deploy/test_release_tool_cli.py:466: AssertionError
+----------------------------- Captured stdout call -----------------------------
+{"state":"REFUSED","reason":"RELEASE_COMMAND_REFUSED"}
+______ test_main_status_and_list_outputs_are_unchanged_by_an_intake[list] ______
+
+root = <deploy.router.trader_release.Directory object at 0x7fd017d58c20>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fd017d5b070>
+capsys = <_pytest.capture.CaptureFixture object at 0x7fd011509f50>
+verb = 'list'
+
+    @pytest.mark.parametrize("verb", ["status", "list"])
+    def test_main_status_and_list_outputs_are_unchanged_by_an_intake(
+        root: release.Directory,
+        monkeypatch: pytest.MonkeyPatch,
+        capsys: pytest.CaptureFixture[str],
+        verb: str,
+    ) -> None:
+        release.Receiver(root, NoCommands(), None, None).cli_install(PROVIDER, VERSION, PAYLOAD)
+        monkeypatch.setenv("SSH_ORIGINAL_COMMAND", verb)
+        monkeypatch.setattr(release, "native_root", lambda: native(root))
+        # Mutant: CLI_INTAKE = MUTANT_INTAKE. listing() then raises FileNotFoundError from
+        # _record's read of the intake's absent receipt.json, and main()'s OSError handler prints
+        # RELEASE_COMMAND_REFUSED and returns 78.
+>       assert release.main() == 0
+E       assert 78 == 0
+E        +  where 78 = <function main at 0x7fd01597ada0>()
+E        +    where <function main at 0x7fd01597ada0> = release.main
+
+tests/unit/deploy/test_release_tool_cli.py:466: AssertionError
+----------------------------- Captured stdout call -----------------------------
+{"state":"REFUSED","reason":"RELEASE_COMMAND_REFUSED"}
+_______________ test_parent_archive_pin_refuses_before_workspace _______________
+
+tmp_path = PosixPath('/scratch/basetemp/test_parent_archive_pin_refuse0')
+
+    def test_parent_archive_pin_refuses_before_workspace(tmp_path: Path) -> None:
+        parent = tmp_path / "synthetic.tar"
+        archive_fixture(parent)
+        destination = tmp_path / "si9b-nohc-badparent"
+>       with pytest.raises(subject.VariantError, match="PINNED_PARENT_ARCHIVE_REQUIRED"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'PINNED_PARENT_ARCHIVE_REQUIRED'
+E         Actual message: 'SOURCE_INPUT_CHANGED'
+
+tests/unit/deploy/test_si9b_no_healthcheck.py:358: AssertionError
+____ test_native_stream_roundtrip_preserves_every_original_layer_and_config ____
+
+tmp_path = PosixPath('/scratch/basetemp/test_native_stream_roundtrip_p0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fd0116ef380>
+
+    def test_native_stream_roundtrip_preserves_every_original_layer_and_config(
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        parent = tmp_path / "synthetic.tar"
+        parent_files = pin_fixture(parent, monkeypatch)
+        before = parent.read_bytes()
+        destination = tmp_path / "si9b-nohc-native-roundtrip"
+        inputs = expected_source_inputs()
+>       result = subject.build(parent, destination, expected_source_inputs=inputs)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/deploy/test_si9b_no_healthcheck.py:372: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+scripts/deploy/build_si9b_no_healthcheck.py:534: in build
+    return _build(parent_archive, destination, expected_source_inputs, budget)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/deploy/build_si9b_no_healthcheck.py:543: in _build
+    before = source_inputs(expected_source_inputs, budget)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+expected = {'scripts/container_checks.py': '3999bdecefc6da56f2d6ff90b69f54677975201388e14fc2a19d895f001ccbf0', 'scripts/router_te...d5', 'scripts/deploy/build_sbox_bootstrap.py': '2dd0b66cabfdc209d8bb66cc9046b209248c76d24c771c9bde600c5482a6752d', ...}
+budget = Budget(expired=<threading.Event at 0x7fd01167bef0: unset>)
+
+    def source_inputs(expected: Mapping[str, str], budget: Budget) -> dict[str, str]:
+        """Verify exact public input DATA; the caller's transport proves provenance."""
+        if set(expected) != {*READER_PINS, SCRIPT_PATH} or any(
+            type(value) is not str or SHA_RE.fullmatch(value) is None for value in expected.values()
+        ):
+            raise VariantError("SOURCE_INPUT_SET")
+        actual: dict[str, str] = {}
+        for name in (*READER_PINS, SCRIPT_PATH):
+            with held_file(ROOT / name) as stream:
+                digest, _ = _hash(stream, budget)
+            if digest != expected[name] or (name in READER_PINS and digest != READER_PINS[name]):
+>               raise VariantError("SOURCE_INPUT_CHANGED")
+E               scripts.deploy.build_si9b_no_healthcheck.VariantError: SOURCE_INPUT_CHANGED
+
+scripts/deploy/build_si9b_no_healthcheck.py:378: VariantError
+_ test_parent_changed_after_copy_refuses_acceptance_and_retains_output[bytes] __
+
+tmp_path = PosixPath('/scratch/basetemp/test_parent_changed_after_copy0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fd01171da20>
+change = 'bytes'
+
+    @pytest.mark.parametrize("change", ["bytes", "same_byte_replacement"])
+    def test_parent_changed_after_copy_refuses_acceptance_and_retains_output(
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        change: str,
+    ) -> None:
+        parent = tmp_path / "synthetic.tar"
+        pin_fixture(parent, monkeypatch)
+        original = subject.write_derivative
+    
+        def write(
+            source: IO[bytes], sink: IO[bytes], base: reader.Base, budget: subject.Budget
+        ) -> dict[str, str]:
+            result = original(source, sink, base, budget)
+            if change == "bytes":
+                with parent.open("r+b") as changed:
+                    changed.write(b"X")
+            else:
+                data = parent.read_bytes()
+                parent.rename(tmp_path / "retained-original.tar")
+                parent.write_bytes(data)
+            return result
+    
+        monkeypatch.setattr(subject, "write_derivative", write)
+        out = tmp_path / "si9b-nohc-parent-changed"
+        with pytest.raises(subject.VariantError, match=r"PARENT_ARCHIVE_CHANGED|INPUT_CHANGED"):
+            subject.build(parent, out, expected_source_inputs=expected_source_inputs())
+>       assert (out / "variant.tar").is_file()
+E       AssertionError: assert False
+E        +  where False = is_file()
+E        +    where is_file = (PosixPath('/scratch/basetemp/test_parent_changed_after_copy0/si9b-nohc-parent-changed') / 'variant.tar').is_file
+
+tests/unit/deploy/test_si9b_no_healthcheck.py:492: AssertionError
+_ test_parent_changed_after_copy_refuses_acceptance_and_retains_output[same_byte_replacement] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_parent_changed_after_copy1')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fd01171f1c0>
+change = 'same_byte_replacement'
+
+    @pytest.mark.parametrize("change", ["bytes", "same_byte_replacement"])
+    def test_parent_changed_after_copy_refuses_acceptance_and_retains_output(
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        change: str,
+    ) -> None:
+        parent = tmp_path / "synthetic.tar"
+        pin_fixture(parent, monkeypatch)
+        original = subject.write_derivative
+    
+        def write(
+            source: IO[bytes], sink: IO[bytes], base: reader.Base, budget: subject.Budget
+        ) -> dict[str, str]:
+            result = original(source, sink, base, budget)
+            if change == "bytes":
+                with parent.open("r+b") as changed:
+                    changed.write(b"X")
+            else:
+                data = parent.read_bytes()
+                parent.rename(tmp_path / "retained-original.tar")
+                parent.write_bytes(data)
+            return result
+    
+        monkeypatch.setattr(subject, "write_derivative", write)
+        out = tmp_path / "si9b-nohc-parent-changed"
+        with pytest.raises(subject.VariantError, match=r"PARENT_ARCHIVE_CHANGED|INPUT_CHANGED"):
+            subject.build(parent, out, expected_source_inputs=expected_source_inputs())
+>       assert (out / "variant.tar").is_file()
+E       AssertionError: assert False
+E        +  where False = is_file()
+E        +    where is_file = (PosixPath('/scratch/basetemp/test_parent_changed_after_copy1/si9b-nohc-parent-changed') / 'variant.tar').is_file
+
+tests/unit/deploy/test_si9b_no_healthcheck.py:492: AssertionError
+____________ test_generated_blob_corruption_cannot_reach_acceptance ____________
+
+tmp_path = PosixPath('/scratch/basetemp/test_generated_blob_corruption0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fd011639710>
+
+    def test_generated_blob_corruption_cannot_reach_acceptance(
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        parent = tmp_path / "synthetic.tar"
+        pin_fixture(parent, monkeypatch)
+        original = subject.write_derivative
+    
+        def write(
+            source: IO[bytes], sink: IO[bytes], base: reader.Base, budget: subject.Budget
+        ) -> dict[str, str]:
+            result = original(source, sink, base, budget)
+            sink.seek(0)
+            with tarfile.open(fileobj=sink, mode="r:") as archive:
+                info = archive.getmember(reader.blob_path(base.layers[0]["digest"]))
+                offset = info.offset_data
+            sink.seek(offset)
+            original_byte = sink.read(1)
+            sink.seek(offset)
+            sink.write(bytes([original_byte[0] ^ 1]))
+            return result
+    
+        monkeypatch.setattr(subject, "write_derivative", write)
+        out = tmp_path / "si9b-nohc-corrupt-child"
+        with pytest.raises(checks.ControlError, match="IMAGE_DESCRIPTOR_BINDING"):
+>           subject.build(parent, out, expected_source_inputs=expected_source_inputs())
+
+tests/unit/deploy/test_si9b_no_healthcheck.py:521: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+scripts/deploy/build_si9b_no_healthcheck.py:534: in build
+    return _build(parent_archive, destination, expected_source_inputs, budget)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/deploy/build_si9b_no_healthcheck.py:543: in _build
+    before = source_inputs(expected_source_inputs, budget)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+expected = {'scripts/container_checks.py': '3999bdecefc6da56f2d6ff90b69f54677975201388e14fc2a19d895f001ccbf0', 'scripts/router_te...d5', 'scripts/deploy/build_sbox_bootstrap.py': '2dd0b66cabfdc209d8bb66cc9046b209248c76d24c771c9bde600c5482a6752d', ...}
+budget = Budget(expired=<threading.Event at 0x7fd011657890: unset>)
+
+    def source_inputs(expected: Mapping[str, str], budget: Budget) -> dict[str, str]:
+        """Verify exact public input DATA; the caller's transport proves provenance."""
+        if set(expected) != {*READER_PINS, SCRIPT_PATH} or any(
+            type(value) is not str or SHA_RE.fullmatch(value) is None for value in expected.values()
+        ):
+            raise VariantError("SOURCE_INPUT_SET")
+        actual: dict[str, str] = {}
+        for name in (*READER_PINS, SCRIPT_PATH):
+            with held_file(ROOT / name) as stream:
+                digest, _ = _hash(stream, budget)
+            if digest != expected[name] or (name in READER_PINS and digest != READER_PINS[name]):
+>               raise VariantError("SOURCE_INPUT_CHANGED")
+E               scripts.deploy.build_si9b_no_healthcheck.VariantError: SOURCE_INPUT_CHANGED
+
+scripts/deploy/build_si9b_no_healthcheck.py:378: VariantError
+_______________ test_generated_orphan_parent_config_is_rejected ________________
+
+tmp_path = PosixPath('/scratch/basetemp/test_generated_orphan_parent_c0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fd01499a7b0>
+
+    def test_generated_orphan_parent_config_is_rejected(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        parent = tmp_path / "synthetic.tar"
+        parent_files = pin_fixture(parent, monkeypatch)
+        out = tmp_path / "si9b-nohc-orphan-check"
+>       result = subject.build(parent, out, expected_source_inputs=expected_source_inputs())
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/deploy/test_si9b_no_healthcheck.py:596: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+scripts/deploy/build_si9b_no_healthcheck.py:534: in build
+    return _build(parent_archive, destination, expected_source_inputs, budget)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/deploy/build_si9b_no_healthcheck.py:543: in _build
+    before = source_inputs(expected_source_inputs, budget)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+expected = {'scripts/container_checks.py': '3999bdecefc6da56f2d6ff90b69f54677975201388e14fc2a19d895f001ccbf0', 'scripts/router_te...d5', 'scripts/deploy/build_sbox_bootstrap.py': '2dd0b66cabfdc209d8bb66cc9046b209248c76d24c771c9bde600c5482a6752d', ...}
+budget = Budget(expired=<threading.Event at 0x7fd0116dd010: unset>)
+
+    def source_inputs(expected: Mapping[str, str], budget: Budget) -> dict[str, str]:
+        """Verify exact public input DATA; the caller's transport proves provenance."""
+        if set(expected) != {*READER_PINS, SCRIPT_PATH} or any(
+            type(value) is not str or SHA_RE.fullmatch(value) is None for value in expected.values()
+        ):
+            raise VariantError("SOURCE_INPUT_SET")
+        actual: dict[str, str] = {}
+        for name in (*READER_PINS, SCRIPT_PATH):
+            with held_file(ROOT / name) as stream:
+                digest, _ = _hash(stream, budget)
+            if digest != expected[name] or (name in READER_PINS and digest != READER_PINS[name]):
+>               raise VariantError("SOURCE_INPUT_CHANGED")
+E               scripts.deploy.build_si9b_no_healthcheck.VariantError: SOURCE_INPUT_CHANGED
+
+scripts/deploy/build_si9b_no_healthcheck.py:378: VariantError
+________ test_output_copy_limit_keeps_failed_artifacts_without_receipt _________
+
+tmp_path = PosixPath('/scratch/basetemp/test_output_copy_limit_keeps_f0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fd01163a900>
+
+    def test_output_copy_limit_keeps_failed_artifacts_without_receipt(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        parent = tmp_path / "synthetic.tar"
+        pin_fixture(parent, monkeypatch)
+        original = subject.write_derivative
+    
+        def limited(
+            source: IO[bytes], sink: IO[bytes], base: reader.Base, budget: subject.Budget
+        ) -> dict[str, str]:
+            with monkeypatch.context() as local:
+                local.setattr(subject, "MAX_ARCHIVE", 1024)
+                return original(source, sink, base, budget)
+    
+        monkeypatch.setattr(subject, "write_derivative", limited)
+        out = tmp_path / "si9b-nohc-copy-limit"
+>       with pytest.raises(subject.VariantError, match="ARCHIVE_LIMIT"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'ARCHIVE_LIMIT'
+E         Actual message: 'SOURCE_INPUT_CHANGED'
+
+tests/unit/deploy/test_si9b_no_healthcheck.py:634: AssertionError
+________ test_cli_job_has_one_selector_one_leg_and_no_caller_arguments _________
+
+    def test_cli_job_has_one_selector_one_leg_and_no_caller_arguments() -> None:
+        assert (
+>           gate.RouterJob("pytest", "B", root_control="cli-installed").step
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            == "root-control-cli-installed"
+        )
+
+tests/unit/scaffold/test_linux_cli_install_control.py:118: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+<string>:10: in __init__
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = RouterJob(mode='pytest', leg='B', args=(), root_control='cli-installed', target='test', si9b_acceptance_json='', si9b_derivative_json='')
+
+    def __post_init__(self) -> None:
+        """Refuse a job the router runner cannot do."""
+        validate_target(self.target)
+        if self.mode not in ROUTER_MODES:
+            raise UsageError(f"router job {self.mode!r} must be one of {list(ROUTER_MODES)}")
+        if self.mode == "pytest" and self.leg not in LEGS:
+            raise UsageError(f"a router pytest job needs a leg of {list(LEGS)}")
+        if self.mode != "pytest" and (self.leg or self.args):
+            raise UsageError(f"the router job {self.mode} takes no leg and no pytest arguments")
+        validate_router_pytest_args(self.args)
+        _si9b_job_acceptance(self.si9b_acceptance_json, self.root_control)
+        _si9b_derivative_inputs(self.si9b_derivative_json, self.root_control)
+        if self.root_control and (
+            self.root_control
+            not in {
+                "si9-fd3",
+                "sbox-installed-role",
+                "sbox-installed-metadata",
+                "sbox-installed-adv12",
+                "si9b-prepare",
+                "si9b-observe",
+                "si9b-retire",
+                "si9b-nohc-build",
+                RELEASE_NATIVE_CASE,
+            }
+            or self.mode != "pytest"
+            or self.args
+        ):
+>           raise UsageError("Root control accepts only a closed case, without pytest args")
+E           scripts.linux_gate.UsageError: Root control accepts only a closed case, without pytest args
+
+scripts/linux_gate.py:2249: UsageError
+=========================== short test summary info ============================
+FAILED tests/unit/deploy/test_release_tool_cli.py::test_main_status_and_list_outputs_are_unchanged_by_an_intake[status]
+FAILED tests/unit/deploy/test_release_tool_cli.py::test_main_status_and_list_outputs_are_unchanged_by_an_intake[list]
+FAILED tests/unit/deploy/test_si9b_no_healthcheck.py::test_parent_archive_pin_refuses_before_workspace
+FAILED tests/unit/deploy/test_si9b_no_healthcheck.py::test_native_stream_roundtrip_preserves_every_original_layer_and_config
+FAILED tests/unit/deploy/test_si9b_no_healthcheck.py::test_parent_changed_after_copy_refuses_acceptance_and_retains_output[bytes]
+FAILED tests/unit/deploy/test_si9b_no_healthcheck.py::test_parent_changed_after_copy_refuses_acceptance_and_retains_output[same_byte_replacement]
+FAILED tests/unit/deploy/test_si9b_no_healthcheck.py::test_generated_blob_corruption_cannot_reach_acceptance
+FAILED tests/unit/deploy/test_si9b_no_healthcheck.py::test_generated_orphan_parent_config_is_rejected
+FAILED tests/unit/deploy/test_si9b_no_healthcheck.py::test_output_copy_limit_keeps_failed_artifacts_without_receipt
+FAILED tests/unit/scaffold/test_linux_cli_install_control.py::test_cli_job_has_one_selector_one_leg_and_no_caller_arguments
+10 failed, 3751 passed in 412.26s (0:06:52)
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-24T05:31:37.572161+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 413788, "steps": {"snapshot": {"exit": 0, "seconds": 29.8, "tail": "{\"files\": 2611, \"directories\": 209, \"skipped\": 0}", "files": 2611, "directories": 209, "skipped": 0}, "install": {"exit": 0, "seconds": 2.0, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 414.6, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 10, "passed": 3751}, "deselected": 0, "failures": [{"id": "tests/unit/deploy/test_release_tool_cli.py::test_main_status_and_list_outputs_are_unchanged_by_an_intake[status]", "kind": "failed", "fingerprint": "e21459033d7c0722ed7beb82abac655073529da1baa1cd8a4985e3ee2d1ad881", "lines": ["E       assert 78 == 0", "E        +  where 78 = <function main at 0x?>()", "E        +    where <function main at 0x?> = release.main"]}, {"id": "tests/unit/deploy/test_release_tool_cli.py::test_main_status_and_list_outputs_are_unchanged_by_an_intake[list]", "kind": "failed", "fingerprint": "e21459033d7c0722ed7beb82abac655073529da1baa1cd8a4985e3ee2d1ad881", "lines": ["E       assert 78 == 0", "E        +  where 78 = <function main at 0x?>()", "E        +    where <function main at 0x?> = release.main"]}, {"id": "tests/unit/deploy/test_si9b_no_healthcheck.py::test_parent_archive_pin_refuses_before_workspace", "kind": "failed", "fingerprint": "298f3726738cc606b14155862c9375d8c270b3c7048a040110f384574ab0a5eb", "lines": ["E       AssertionError: Regex pattern did not match.", "E         Expected regex: 'PINNED_PARENT_ARCHIVE_REQUIRED'", "E         Actual message: 'SOURCE_INPUT_CHANGED'"]}, {"id": "tests/unit/deploy/test_si9b_no_healthcheck.py::test_native_stream_roundtrip_preserves_every_original_layer_and_config", "kind": "failed", "fingerprint": "8e0153bd3d6756d2cff59e42e3483567437641c46e216269f9ffe95fcda90578", "lines": ["E               scripts.deploy.build_si9b_no_healthcheck.VariantError: SOURCE_INPUT_CHANGED"]}, {"id": "tests/unit/deploy/test_si9b_no_healthcheck.py::test_parent_changed_after_copy_refuses_acceptance_and_retains_output[bytes]", "kind": "failed", "fingerprint": "e83e96ff2605a0c38c19e5c044b49bc836c90a9adea87667b95d157e8fa3989f", "lines": ["E       AssertionError: assert False", "E        +  where False = is_file()", "E        +    where is_file = (PosixPath('<tmp>') / 'variant.tar').is_file"]}, {"id": "tests/unit/deploy/test_si9b_no_healthcheck.py::test_parent_changed_after_copy_refuses_acceptance_and_retains_output[same_byte_replacement]", "kind": "failed", "fingerprint": "e83e96ff2605a0c38c19e5c044b49bc836c90a9adea87667b95d157e8fa3989f", "lines": ["E       AssertionError: assert False", "E        +  where False = is_file()", "E        +    where is_file = (PosixPath('<tmp>') / 'variant.tar').is_file"]}, {"id": "tests/unit/deploy/test_si9b_no_healthcheck.py::test_generated_blob_corruption_cannot_reach_acceptance", "kind": "failed", "fingerprint": "8e0153bd3d6756d2cff59e42e3483567437641c46e216269f9ffe95fcda90578", "lines": ["E               scripts.deploy.build_si9b_no_healthcheck.VariantError: SOURCE_INPUT_CHANGED"]}, {"id": "tests/unit/deploy/test_si9b_no_healthcheck.py::test_generated_orphan_parent_config_is_rejected", "kind": "failed", "fingerprint": "8e0153bd3d6756d2cff59e42e3483567437641c46e216269f9ffe95fcda90578", "lines": ["E               scripts.deploy.build_si9b_no_healthcheck.VariantError: SOURCE_INPUT_CHANGED"]}, {"id": "tests/unit/deploy/test_si9b_no_healthcheck.py::test_output_copy_limit_keeps_failed_artifacts_without_receipt", "kind": "failed", "fingerprint": "9d960e074f53aacfd3a0ea08b75caec859c05ded92addfccfc2d2c0330ca514f", "lines": ["E       AssertionError: Regex pattern did not match.", "E         Expected regex: 'ARCHIVE_LIMIT'", "E         Actual message: 'SOURCE_INPUT_CHANGED'"]}, {"id": "tests/unit/scaffold/test_linux_cli_install_control.py::test_cli_job_has_one_selector_one_leg_and_no_caller_arguments", "kind": "failed", "fingerprint": "be633116427114146e2026bc610b5cce3f5a582eb26c76bf4ec60364a1e24c01", "lines": ["E           scripts.linux_gate.UsageError: Root control accepts only a closed case, without pytest args"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/deploy/test_release_tool_cli.py::test_main_status_and_list_outputs_are_unchanged_by_an_intake[status]
+  - failed: tests/unit/deploy/test_release_tool_cli.py::test_main_status_and_list_outputs_are_unchanged_by_an_intake[list]
+  - failed: tests/unit/deploy/test_si9b_no_healthcheck.py::test_parent_archive_pin_refuses_before_workspace
+  - failed: tests/unit/deploy/test_si9b_no_healthcheck.py::test_native_stream_roundtrip_preserves_every_original_layer_and_config
+  - failed: tests/unit/deploy/test_si9b_no_healthcheck.py::test_parent_changed_after_copy_refuses_acceptance_and_retains_output[bytes]
+  - failed: tests/unit/deploy/test_si9b_no_healthcheck.py::test_parent_changed_after_copy_refuses_acceptance_and_retains_output[same_byte_replacement]
+  - failed: tests/unit/deploy/test_si9b_no_healthcheck.py::test_generated_blob_corruption_cannot_reach_acceptance
+  - failed: tests/unit/deploy/test_si9b_no_healthcheck.py::test_generated_orphan_parent_config_is_rejected
+  - failed: tests/unit/deploy/test_si9b_no_healthcheck.py::test_output_copy_limit_keeps_failed_artifacts_without_receipt
+  - failed: tests/unit/scaffold/test_linux_cli_install_control.py::test_cli_job_has_one_selector_one_leg_and_no_caller_arguments
+RED PRE-P6V-FEE86-B: pytest-B: 11 finding(s)

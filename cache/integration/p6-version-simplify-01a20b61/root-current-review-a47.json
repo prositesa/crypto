@@ -1,0 +1,77 @@
+{
+  "actual_head": "a47b74d2e35fc4abdf9883c0476e58a022c449ee",
+  "original_review_head": "1451d88f879af7d291ea243cd984b474c4ee718b",
+  "source3_byte_held": true,
+  "review_input10": [
+    {
+      "path": "deploy/router/supervisor.py",
+      "original1451_sha256": "451d0d9889f42418ae6c72f4cdd15e00f14da5708accd74842bff56e4a58926b",
+      "current_a47_sha256": "451d0d9889f42418ae6c72f4cdd15e00f14da5708accd74842bff56e4a58926b",
+      "byte_held": true
+    },
+    {
+      "path": "deploy/router/supervisor_image.py",
+      "original1451_sha256": "f87af5a61b432f7c9a454d398d4cf073dbef54aa4722802330553f712c289729",
+      "current_a47_sha256": "f87af5a61b432f7c9a454d398d4cf073dbef54aa4722802330553f712c289729",
+      "byte_held": true
+    },
+    {
+      "path": "deploy/router/trader_release.py",
+      "original1451_sha256": "18fa2f70f7ccbbe121882b379676633b6b994a434497131da4cdcce76eefd678",
+      "current_a47_sha256": "18fa2f70f7ccbbe121882b379676633b6b994a434497131da4cdcce76eefd678",
+      "byte_held": true
+    },
+    {
+      "path": "scripts/linux_cli_install_control.py",
+      "original1451_sha256": "a17c81f916fdd8abb17bfa461083243aa17b4005e83936e91295cd0884f63d44",
+      "current_a47_sha256": "a17c81f916fdd8abb17bfa461083243aa17b4005e83936e91295cd0884f63d44",
+      "byte_held": true
+    },
+    {
+      "path": "tests/unit/scaffold/test_linux_cli_install_control.py",
+      "original1451_sha256": "371fd1622f3de9ad3079abbe0cebdf9723540c3732d6834ddbc21c4b20fba0c1",
+      "current_a47_sha256": "371fd1622f3de9ad3079abbe0cebdf9723540c3732d6834ddbc21c4b20fba0c1",
+      "byte_held": true
+    },
+    {
+      "path": "tests/unit/deploy/test_brain_clock_daemon_relay.py",
+      "original1451_sha256": "186bcc082d0a5cd58ab6038271218ea01ede8b3654eb1aa75747dccd21c7e89c",
+      "current_a47_sha256": "186bcc082d0a5cd58ab6038271218ea01ede8b3654eb1aa75747dccd21c7e89c",
+      "byte_held": true
+    },
+    {
+      "path": "tests/unit/deploy/test_cli_release_transport.py",
+      "original1451_sha256": "4bc88763f6e38861ee93055819973cf8caef19ebe5c237e122c2d6979d7f5a20",
+      "current_a47_sha256": "4bc88763f6e38861ee93055819973cf8caef19ebe5c237e122c2d6979d7f5a20",
+      "byte_held": true
+    },
+    {
+      "path": "tests/unit/deploy/test_image_portal_bootstrap.py",
+      "original1451_sha256": "9c306dc00bee64d1382e29f1297e1890ab6526e76093e54b441fe61d82d817ea",
+      "current_a47_sha256": "9c306dc00bee64d1382e29f1297e1890ab6526e76093e54b441fe61d82d817ea",
+      "byte_held": true
+    },
+    {
+      "path": "tests/unit/deploy/test_release_tool_cli.py",
+      "original1451_sha256": "25a148c052bec0d6c6103baaa89e4dd3b0496cd9d47c563c50703ef2ec434a27",
+      "current_a47_sha256": "8e7838d9925a10d374258c4dd4ccf0f09a8eb706f8c6f46546e1078a87a81ff4",
+      "byte_held": false
+    },
+    {
+      "path": "tests/unit/deploy/test_image_release_coupling.py",
+      "original1451_sha256": "67b260e6972c3f093bbcfa9da329bdb23abf73a910e6335a7ee37d350adedb2e",
+      "current_a47_sha256": "67b260e6972c3f093bbcfa9da329bdb23abf73a910e6335a7ee37d350adedb2e",
+      "byte_held": true
+    }
+  ],
+  "only_changed_original_review_input": "test_release_tool_cli.py fixture RELEASES binding and2explicit DATA scope comments; production unaffected",
+  "si9_pin_only_proofs": [
+    "si9-pin-fourmoves.json",
+    "si9-reader-two-moves.json"
+  ],
+  "qualification": "a47DIAG160GREEN;fee86fullB10RED/A3RED preserved;officialboundeddeltaactive;genuineP5selectoropen",
+  "mutants": {
+    "CLI_UID": "archive efad4cdcdc38a76feb819fd37c5af231d9a0a8bc7ad3fdd56716e7acd48e662b PASS!=REFUSED",
+    "PORTAL_SESSION": "archive16b84d1069cbc302210305f4c020fcea8b99298cf890dce3463084ce3dba0a76 real sid/pgrp !=pid"
+  }
+}

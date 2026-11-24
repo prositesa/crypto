@@ -1,0 +1,37 @@
+{
+  "label": "DIAG-P6-PAGE64-C46-B3",
+  "head": "760d9b46fddb9a467ef94a1444fb7d3a8b947940",
+  "expected_exit": 1,
+  "outcomes": {
+    "failed": 1,
+    "passed": 1
+  },
+  "failures": [
+    {
+      "id": "tests/unit/service/test_trade_wire_page_capacity.py::test_full_healthy_64_row_page_encodes_at_original_wire_cap[bounded]",
+      "kind": "failed",
+      "fingerprint": "444ab13e48a738dd8691c436a104f02443525b11ee8dfb6ae7f7ade4aaf141ef",
+      "lines": [
+        "E           trader_domain.health_wire.WireError: frame size refused"
+      ]
+    }
+  ],
+  "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P6-PAGE64-C46-B3.zip",
+  "archive_sha256": "cd11bf3707bb37c8fd7b89308a3e9425f5c4d8df8b4cb8c04514b2787157f627",
+  "archive_byte_verified_by_official_helper": true,
+  "before": {
+    "head": "760d9b46fddb9a467ef94a1444fb7d3a8b947940",
+    "clean": true,
+    "detached": true,
+    "lock": "worktree C:/Users/NSDAA/CRYPTO/.cache/integration/frozen/DIAG-P6-PAGE64-C46-B3\nHEAD 760d9b46fddb9a467ef94a1444fb7d3a8b947940\ndetached\nlocked P6 page owned DIAG DIAG-P6-PAGE64-C46-B3 owner01a20b61",
+    "nested": []
+  },
+  "after": {
+    "head": "760d9b46fddb9a467ef94a1444fb7d3a8b947940",
+    "clean": true,
+    "detached": true,
+    "lock": "worktree C:/Users/NSDAA/CRYPTO/.cache/integration/frozen/DIAG-P6-PAGE64-C46-B3\nHEAD 760d9b46fddb9a467ef94a1444fb7d3a8b947940\ndetached\nlocked P6 page owned DIAG DIAG-P6-PAGE64-C46-B3 owner01a20b61",
+    "nested": []
+  },
+  "driver_sha256": "130b3b28f89a0bfc8ed410c60db2674a9a6b2bcfa0c54e69827b597cc6887a07"
+}

@@ -1,0 +1,61 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/deploy/test_image_portal_bootstrap.py::test_portal_subcommand_owns_its_actual_native_session
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/deploy/test_image_portal_bootstrap.py::test_portal_subcommand_owns_its_actual_native_session", "kind": "failed", "fingerprint": "24135bd2d0ecd45ca15ebc3d2940a44b6397672c718b9ee5a561e20ef752f5b1", "lines": ["E       assert (7, 1) == (17, 17)", "E", "E         At index 0 diff: 7 != 17", "E", "E         Full diff:", "E           (", "E         -     17,", "E         ?     -", "E         +     7,", "E         -     17,", "E         ?      -", "E         +     1,", "E           )"]}
+                                                                        [100%]
+=================================== FAILURES ===================================
+____________ test_portal_subcommand_owns_its_actual_native_session _____________
+
+tmp_path = PosixPath('/scratch/basetemp/test_portal_subcommand_owns_it0')
+
+    def test_portal_subcommand_owns_its_actual_native_session(tmp_path: Path) -> None:
+        class Command:
+            def command(self) -> tuple[str, ...]:
+                return (
+                    sys.executable,
+                    "-I",
+                    "-B",
+                    "-c",
+                    "import json,os;print(json.dumps([os.getpid(),os.getpgrp(),os.getsid(0)]))",
+                )
+    
+            def environment(self) -> dict[str, str]:
+                return {"PATH": "/usr/bin:/bin", "LANG": "C.UTF-8"}
+    
+        class NativeSessionProfile:
+            @staticmethod
+            def ServiceSpec(name: str, _argv: tuple[str, ...], directory: Path) -> Command:  # noqa: N802 -- Original Kernel port name.
+                assert name == "portal"
+                assert directory == tmp_path
+                return Command()
+    
+        raw = image._portal_command(cast("image.Kernel", NativeSessionProfile), ("/unused",), tmp_path)
+        pid, group, session = json.loads(raw)
+        assert type(pid) is int
+        assert pid > 0
+>       assert (group, session) == (pid, pid)
+E       assert (7, 1) == (17, 17)
+E         
+E         At index 0 diff: 7 != 17
+E         
+E         Full diff:
+E           (
+E         -     17,
+E         ?     -
+E         +     7,
+E         -     17,
+E         ?      -
+E         +     1,
+E           )
+
+tests/unit/deploy/test_image_portal_bootstrap.py:206: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/deploy/test_image_portal_bootstrap.py::test_portal_subcommand_owns_its_actual_native_session
+1 failed in 0.42s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-24T05:48:56.826100+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 81016, "steps": {"snapshot": {"exit": 0, "seconds": 25.4, "tail": "{\"files\": 2611, \"directories\": 209, \"skipped\": 0}", "files": 2611, "directories": 209, "skipped": 0}, "install": {"exit": 0, "seconds": 1.9, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 1.9, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/unit/deploy/test_image_portal_bootstrap.py::test_portal_subcommand_owns_its_actual_native_session", "kind": "failed", "fingerprint": "24135bd2d0ecd45ca15ebc3d2940a44b6397672c718b9ee5a561e20ef752f5b1", "lines": ["E       assert (7, 1) == (17, 17)", "E", "E         At index 0 diff: 7 != 17", "E", "E         Full diff:", "E           (", "E         -     17,", "E         ?     -", "E         +     7,", "E         -     17,", "E         ?      -", "E         +     1,", "E           )"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through
+  - failed: tests/unit/deploy/test_image_portal_bootstrap.py::test_portal_subcommand_owns_its_actual_native_session
+RED MUT-P6V-PORTALSESSFEE-B: pytest-B: 3 finding(s)

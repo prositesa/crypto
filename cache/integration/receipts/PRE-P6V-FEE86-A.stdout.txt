@@ -1,0 +1,148 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/deploy/test_account_operation_policy_projection.py tests/unit/deploy/test_adv12_keyowner.py tests/unit/deploy/test_brain_cli_bundle_properties.py tests/unit/deploy/test_brain_cli_install.py tests/unit/deploy/test_brain_helper_barrier.py tests/unit/deploy/test_brain_image.py tests/unit/deploy/test_brain_installation_owner.py tests/unit/deploy/test_brain_runner_release_access.py tests/unit/deploy/test_brain_runtime_policy.py tests/unit/deploy/test_brain_version_startup.py tests/unit/deploy/test_cli_release_transport.py tests/unit/deploy/test_image_channel_profile.py tests/unit/deploy/test_image_portal_bootstrap.py tests/unit/deploy/test_image_registry_metadata.py tests/unit/deploy/test_image_release_coupling.py tests/unit/deploy/test_image_supervisor.py tests/unit/deploy/test_release_schema_observation.py tests/unit/deploy/test_release_tool.py tests/unit/deploy/test_release_tool_cli.py tests/unit/deploy/test_safebox_init_root.py tests/unit/deploy/test_safebox_pair_client.py tests/unit/deploy/test_sbox_source_preparation_kit.py tests/unit/deploy/test_supervisor.py tests/unit/scaffold/test_linux_cli_install_control.py
+........................................................................ [  4%]
+........................................................................ [  9%]
+........................................................................ [ 14%]
+........................................................................ [ 19%]
+........................................................................ [ 24%]
+........................................................................ [ 29%]
+........................................................................ [ 33%]
+........................................................................ [ 38%]
+........................................................................ [ 43%]
+........................................................................ [ 48%]
+........................................................................ [ 53%]
+........................................................................ [ 58%]
+........................................................................ [ 62%]
+........................................................................ [ 67%]
+........................................................................ [ 72%]
+..............................F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/deploy/test_release_tool_cli.py::test_main_status_and_list_outputs_are_unchanged_by_an_intake[status]", "kind": "failed", "fingerprint": "e21459033d7c0722ed7beb82abac655073529da1baa1cd8a4985e3ee2d1ad881", "lines": ["E       assert 78 == 0", "E        +  where 78 = <function main at 0x?>()", "E        +    where <function main at 0x?> = release.main"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/deploy/test_release_tool_cli.py::test_main_status_and_list_outputs_are_unchanged_by_an_intake[list]", "kind": "failed", "fingerprint": "e21459033d7c0722ed7beb82abac655073529da1baa1cd8a4985e3ee2d1ad881", "lines": ["E       assert 78 == 0", "E        +  where 78 = <function main at 0x?>()", "E        +    where <function main at 0x?> = release.main"]}
+........................................ [ 77%]
+........................................................................ [ 82%]
+........................................................................ [ 87%]
+........................................................................ [ 91%]
+........................................................................ [ 96%]
+..........................................F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/scaffold/test_linux_cli_install_control.py::test_cli_job_has_one_selector_one_leg_and_no_caller_arguments", "kind": "failed", "fingerprint": "be633116427114146e2026bc610b5cce3f5a582eb26c76bf4ec60364a1e24c01", "lines": ["E           scripts.linux_gate.UsageError: Root control accepts only a closed case, without pytest args"]}
+......                        [100%]
+=================================== FAILURES ===================================
+_____ test_main_status_and_list_outputs_are_unchanged_by_an_intake[status] _____
+
+root = <deploy.router.trader_release.Directory object at 0x76d5a2eb0ec0>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x76d5a2eb0d00>
+capsys = <_pytest.capture.CaptureFixture object at 0x76d5a1e96150>
+verb = 'status'
+
+    @pytest.mark.parametrize("verb", ["status", "list"])
+    def test_main_status_and_list_outputs_are_unchanged_by_an_intake(
+        root: release.Directory,
+        monkeypatch: pytest.MonkeyPatch,
+        capsys: pytest.CaptureFixture[str],
+        verb: str,
+    ) -> None:
+        release.Receiver(root, NoCommands(), None, None).cli_install(PROVIDER, VERSION, PAYLOAD)
+        monkeypatch.setenv("SSH_ORIGINAL_COMMAND", verb)
+        monkeypatch.setattr(release, "native_root", lambda: native(root))
+        # Mutant: CLI_INTAKE = MUTANT_INTAKE. listing() then raises FileNotFoundError from
+        # _record's read of the intake's absent receipt.json, and main()'s OSError handler prints
+        # RELEASE_COMMAND_REFUSED and returns 78.
+>       assert release.main() == 0
+E       assert 78 == 0
+E        +  where 78 = <function main at 0x76d5a4ab1590>()
+E        +    where <function main at 0x76d5a4ab1590> = release.main
+
+tests/unit/deploy/test_release_tool_cli.py:466: AssertionError
+----------------------------- Captured stdout call -----------------------------
+{"state":"REFUSED","reason":"RELEASE_COMMAND_REFUSED"}
+______ test_main_status_and_list_outputs_are_unchanged_by_an_intake[list] ______
+
+root = <deploy.router.trader_release.Directory object at 0x76d5a6e7b230>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x76d5a6df96a0>
+capsys = <_pytest.capture.CaptureFixture object at 0x76d5a1a5b3d0>
+verb = 'list'
+
+    @pytest.mark.parametrize("verb", ["status", "list"])
+    def test_main_status_and_list_outputs_are_unchanged_by_an_intake(
+        root: release.Directory,
+        monkeypatch: pytest.MonkeyPatch,
+        capsys: pytest.CaptureFixture[str],
+        verb: str,
+    ) -> None:
+        release.Receiver(root, NoCommands(), None, None).cli_install(PROVIDER, VERSION, PAYLOAD)
+        monkeypatch.setenv("SSH_ORIGINAL_COMMAND", verb)
+        monkeypatch.setattr(release, "native_root", lambda: native(root))
+        # Mutant: CLI_INTAKE = MUTANT_INTAKE. listing() then raises FileNotFoundError from
+        # _record's read of the intake's absent receipt.json, and main()'s OSError handler prints
+        # RELEASE_COMMAND_REFUSED and returns 78.
+>       assert release.main() == 0
+E       assert 78 == 0
+E        +  where 78 = <function main at 0x76d5a4ab1590>()
+E        +    where <function main at 0x76d5a4ab1590> = release.main
+
+tests/unit/deploy/test_release_tool_cli.py:466: AssertionError
+----------------------------- Captured stdout call -----------------------------
+{"state":"REFUSED","reason":"RELEASE_COMMAND_REFUSED"}
+________ test_cli_job_has_one_selector_one_leg_and_no_caller_arguments _________
+
+    def test_cli_job_has_one_selector_one_leg_and_no_caller_arguments() -> None:
+        assert (
+>           gate.RouterJob("pytest", "B", root_control="cli-installed").step
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            == "root-control-cli-installed"
+        )
+
+tests/unit/scaffold/test_linux_cli_install_control.py:118: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+<string>:10: in __init__
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = RouterJob(mode='pytest', leg='B', args=(), root_control='cli-installed', target='test', si9b_acceptance_json='', si9b_derivative_json='')
+
+    def __post_init__(self) -> None:
+        """Refuse a job the router runner cannot do."""
+        validate_target(self.target)
+        if self.mode not in ROUTER_MODES:
+            raise UsageError(f"router job {self.mode!r} must be one of {list(ROUTER_MODES)}")
+        if self.mode == "pytest" and self.leg not in LEGS:
+            raise UsageError(f"a router pytest job needs a leg of {list(LEGS)}")
+        if self.mode != "pytest" and (self.leg or self.args):
+            raise UsageError(f"the router job {self.mode} takes no leg and no pytest arguments")
+        validate_router_pytest_args(self.args)
+        _si9b_job_acceptance(self.si9b_acceptance_json, self.root_control)
+        _si9b_derivative_inputs(self.si9b_derivative_json, self.root_control)
+        if self.root_control and (
+            self.root_control
+            not in {
+                "si9-fd3",
+                "sbox-installed-role",
+                "sbox-installed-metadata",
+                "sbox-installed-adv12",
+                "si9b-prepare",
+                "si9b-observe",
+                "si9b-retire",
+                "si9b-nohc-build",
+                RELEASE_NATIVE_CASE,
+            }
+            or self.mode != "pytest"
+            or self.args
+        ):
+>           raise UsageError("Root control accepts only a closed case, without pytest args")
+E           scripts.linux_gate.UsageError: Root control accepts only a closed case, without pytest args
+
+scripts/linux_gate.py:2249: UsageError
+=========================== short test summary info ============================
+FAILED tests/unit/deploy/test_release_tool_cli.py::test_main_status_and_list_outputs_are_unchanged_by_an_intake[status]
+FAILED tests/unit/deploy/test_release_tool_cli.py::test_main_status_and_list_outputs_are_unchanged_by_an_intake[list]
+FAILED tests/unit/scaffold/test_linux_cli_install_control.py::test_cli_job_has_one_selector_one_leg_and_no_caller_arguments
+3 failed, 1486 passed in 50.82s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-24T05:45:22.612715+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 212072, "steps": {"snapshot": {"exit": 0, "seconds": 38.7, "tail": "{\"files\": 2611, \"directories\": 209, \"skipped\": 0}", "files": 2611, "directories": 209, "skipped": 0}, "install": {"exit": 0, "seconds": 1.7, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 52.6, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 3, "passed": 1486}, "deselected": 0, "failures": [{"id": "tests/unit/deploy/test_release_tool_cli.py::test_main_status_and_list_outputs_are_unchanged_by_an_intake[status]", "kind": "failed", "fingerprint": "e21459033d7c0722ed7beb82abac655073529da1baa1cd8a4985e3ee2d1ad881", "lines": ["E       assert 78 == 0", "E        +  where 78 = <function main at 0x?>()", "E        +    where <function main at 0x?> = release.main"]}, {"id": "tests/unit/deploy/test_release_tool_cli.py::test_main_status_and_list_outputs_are_unchanged_by_an_intake[list]", "kind": "failed", "fingerprint": "e21459033d7c0722ed7beb82abac655073529da1baa1cd8a4985e3ee2d1ad881", "lines": ["E       assert 78 == 0", "E        +  where 78 = <function main at 0x?>()", "E        +    where <function main at 0x?> = release.main"]}, {"id": "tests/unit/scaffold/test_linux_cli_install_control.py::test_cli_job_has_one_selector_one_leg_and_no_caller_arguments", "kind": "failed", "fingerprint": "be633116427114146e2026bc610b5cce3f5a582eb26c76bf4ec60364a1e24c01", "lines": ["E           scripts.linux_gate.UsageError: Root control accepts only a closed case, without pytest args"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-A failed with exit 1
+  - failed: tests/unit/deploy/test_release_tool_cli.py::test_main_status_and_list_outputs_are_unchanged_by_an_intake[status]
+  - failed: tests/unit/deploy/test_release_tool_cli.py::test_main_status_and_list_outputs_are_unchanged_by_an_intake[list]
+  - failed: tests/unit/scaffold/test_linux_cli_install_control.py::test_cli_job_has_one_selector_one_leg_and_no_caller_arguments
+RED PRE-P6V-FEE86-A: pytest-A: 4 finding(s)

@@ -599,9 +599,7 @@ def _paper_read_profile(
 
 
 @pytest.fixture(autouse=True)
-def _current_collection_reads(
-    monkeypatch: pytest.MonkeyPatch, capfd: pytest.CaptureFixture[str]
-) -> None:
+def _current_collection_reads(monkeypatch: pytest.MonkeyPatch) -> None:
     """Use the production per-read refresh with this fixture's actual public clients."""
     create = system_cases._actual_setting_chain
 
@@ -637,8 +635,8 @@ def _current_collection_reads(
 
             with monkeypatch.context() as patch:
                 patch.setattr(collector, "_read", current_read)
-                with _paper_read_profile(actual, patch, capfd):
-                    yield actual
+                # PAPER-UNPROFILED-BOUNDARY-CONTROL: costs already archived; keep real reads.
+                yield actual
 
     monkeypatch.setattr(system_cases, "_actual_setting_chain", refreshed_chain)
 

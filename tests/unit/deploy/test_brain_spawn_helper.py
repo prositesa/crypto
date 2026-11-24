@@ -2965,11 +2965,11 @@ def _b6_start_worker(
     role: str, case: CorpusCase, listener: socket.socket, finish: int
 ) -> tuple[int, int, int, int, dict[str, object]]:
     custody = sys.modules["_governed_installed_role_control"]
-    reader = writer = go_read = go_write = pidfd = -1
+    reader, writer = os.pipe2(os.O_CLOEXEC)
+    go_read, go_write = os.pipe2(os.O_CLOEXEC)
+    pidfd = -1
     parent = os.getpid()
     try:
-        reader, writer = os.pipe2(os.O_CLOEXEC)
-        go_read, go_write = os.pipe2(os.O_CLOEXEC)
         pid = os.fork()
         if pid == 0:
             status = 1
@@ -2978,10 +2978,10 @@ def _b6_start_worker(
                 status = 0
             finally:
                 os._exit(status)
-        closing, writer = writer, -1
-        os.close(closing)
-        closing, go_read = go_read, -1
-        os.close(closing)
+        os.close(writer)
+        writer = -1
+        os.close(go_read)
+        go_read = -1
         pidfd = os.pidfd_open(pid, 0)
         ready = select.select([reader, pidfd, 3], [], [], None)[0]
         custody._role_active(3)
@@ -2994,13 +2994,7 @@ def _b6_start_worker(
         reader = pidfd = go_write = -1
         return result
     finally:
-        primary = sys.exception()
-        try:
-            custody._role_close((reader, writer, go_read, go_write, pidfd))
-        except BaseException as failure:
-            if primary is not None:
-                raise primary from failure
-            raise
+        custody._role_close((reader, writer, go_read, go_write, pidfd))
 
 
 def native_composed_case(fixture: _Fixture, scenario: str) -> dict[str, object]:  # noqa: PLR0915 -- One original Root-owned pipe/worker/receipt lifetime.

@@ -55,8 +55,11 @@ source preparation, not runtime or an independent source-review grant.
 P6 received the exact packet for contextual adoption, preserving Role22 and
 its scaffold094 repair; no shared tracked source was overwritten. Required
 Linux qualification, native test2, full S01–S26/T-S1–T-S7 and phase acceptance
-remain OPEN. Automatic approval review refused deletion of the owned
-apply-proof directory with only `blocked by policy`; it remains preserved,
+remain OPEN. The execution tool rejected deletion of the owned apply-proof
+directory with `Rejected` / `blocked by policy`; the response identifies neither
+the policy nor its author. The initial "automatic approval review" label in
+the immutable packet was an interpretation, corrected in the parent inspection
+directory's POLICY_REFUSAL_CLARIFICATION.json. The directory remains preserved
 without a deletion workaround. No process/container was started by this packet.
 
 Approved P7-S1–S5 source preparation is qualified on exact isolated candidate

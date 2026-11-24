@@ -10,6 +10,10 @@ from tests.unit.binance_market.rest_support import LoopbackMarket, loopback_mark
 from tests.unit.binance_read.fake_exchange import json_reply
 from tests.unit.binance_read.rig import loopback_rig
 from trader.adapters.binance.endpoints import HostKind
+from trader.adapters.binance.parse_market_rest import (
+    parse_trade_open_interest,
+    parse_trade_tickers_24h,
+)
 from trader_domain.contract_family import ContractVenue
 from trader_domain.market_ports import MarketRestError, MarketRestFault
 from trader_domain.trade_display import TradeVolumeUnit
@@ -169,3 +173,15 @@ def test_wrong_symbol_interest_is_rejected_after_the_real_charged_request() -> N
         assert len(market.futures.requests) == 1
 
     _scenario(body)
+
+
+@pytest.mark.parametrize(
+    "venue", [ContractVenue.BYBIT_LINEAR, ContractVenue.OKX_SWAP, ContractVenue.KRAKEN_PF]
+)
+def test_foreign_venue_is_refused_before_reading_ticker_or_interest_fields(
+    venue: ContractVenue,
+) -> None:
+    with pytest.raises(ValueError, match="not to Binance"):
+        parse_trade_tickers_24h(venue, [None])
+    with pytest.raises(ValueError, match="not to Binance"):
+        parse_trade_open_interest(venue, None, symbol="BTCUSDT")

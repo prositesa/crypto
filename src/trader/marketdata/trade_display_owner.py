@@ -1,4 +1,7 @@
-"""Display work owned by the existing Hub session and existing public transport/client."""
+"""Display work owned by the existing Hub session and existing public transport/client.
+Owner document: docs/spec/master-prompt.md and docs/spec/readme-answers.md (Phase 6 Trade).
+Filled in: Phase 6, read side only.
+"""
 
 import asyncio
 from collections.abc import Callable
@@ -38,6 +41,8 @@ ALL_TICKER_CONNECTION = "fstream/market"
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class TradeDisplayParts:
+    """Injected existing Hub clock, REST, store, selection and capacity ports."""
+
     clock: Clock
     waiter: Waiter
     rest: TradeDisplayRest | None
@@ -60,6 +65,7 @@ class TradeDisplayOwner:
     """One coalesced seed/selected-OI job; ordinary data arrives on Phase 3 streams."""
 
     def __init__(self, parts: TradeDisplayParts) -> None:
+        """Own one coalesced display work loop over the original Hub parts."""
         self._parts = parts
         self._wake = asyncio.Event()
         self._live: dict[str, int] = {}
@@ -81,6 +87,7 @@ class TradeDisplayOwner:
         self._wake.set()
 
     def lost(self, connection: str, generation: int, at_mono_ns: int) -> None:
+        """Withdraw the lost serving generation and its pending seeds."""
         self._parts.store.connection_lost(connection, generation, at_mono_ns)
         if self._live.get(connection) == generation:
             del self._live[connection]
@@ -90,6 +97,7 @@ class TradeDisplayOwner:
         self._wake.set()
 
     def stopped(self, connection: str, at_mono_ns: int) -> None:
+        """Withdraw the stopped connection and its retained observations."""
         generation = self._live.get(connection)
         if generation is not None:
             self.lost(connection, generation, at_mono_ns)
@@ -100,6 +108,7 @@ class TradeDisplayOwner:
         self._parts.store.display_failed(source.name, source.generation, at_mono_ns)
 
     def listing_changed(self, venue: ContractVenue, at_mono_ns: int) -> None:
+        """Schedule actual venue seed and selected-interest refresh after listing change."""
         self._listed.add(venue)
         generation = self._live.get(ALL_TICKER_CONNECTION)
         if generation is not None:
@@ -111,6 +120,7 @@ class TradeDisplayOwner:
         self._wake.set()
 
     def selection_changed(self) -> None:
+        """Wake the owned loop after actual borrower selection changes."""
         self._wake.set()
 
     def invalidate(self, at_mono_ns: int) -> None:

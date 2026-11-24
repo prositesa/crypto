@@ -5,7 +5,7 @@ from decimal import Decimal
 
 import pytest
 
-from tests.unit.domain.market_support import captured_record
+from tests.unit.domain.market_support import captured_record, make_record
 from tests.unit.marketdata.support import make_world
 from trader.marketdata.trade_display import (
     RECENT_TRADES,
@@ -96,6 +96,26 @@ def test_retains_original_ticker_receipt_and_actual_segment_units(
     assert observed.ticker.volume == Decimal(1000)
     assert observed.ticker.counter_volume == Decimal(50)
     assert changes[-1][1] == 1234
+
+
+def test_foreign_listing_cannot_be_classified_as_a_coin_m_ticker() -> None:
+    foreign = make_record(
+        symbol="FOREIGNUSDT", pair="FOREIGNUSDT", venue=ContractVenue.BYBIT_LINEAR
+    )
+    assert foreign.is_trading
+    records = {"BTCUSDT": captured_record("fapi", "BTCUSDT"), foreign.symbol: foreign}
+    changes: list[tuple[TradeDisplayChange, int]] = []
+    store = TradeDisplayStore(records.get, lambda change, at: changes.append((change, at)))
+    store.adopt_connection("fstream/market", 1, 1)
+    assert _apply(store, _tick())
+    original = store.ticker("BTCUSDT")
+    before = tuple(changes)
+
+    assert _apply(store, _tick(foreign.symbol, 2)) is False
+
+    assert store.ticker(foreign.symbol) is None
+    assert store.ticker("BTCUSDT") == original
+    assert tuple(changes) == before
 
 
 def test_ghost_or_mismatched_external_venue_cannot_replace_real_ticker() -> None:

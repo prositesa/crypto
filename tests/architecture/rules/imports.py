@@ -175,6 +175,13 @@ def _module_typing_guard_names(tree: ast.Module) -> frozenset[str]:
 
 def _type_checking_stub_lines(tree: ast.Module) -> set[int]:
     """Only _typeshed imports under an unrebound typing.TYPE_CHECKING guard are static."""
+    if any(
+        isinstance(node, ast.Attribute)
+        and node.attr == "TYPE_CHECKING"
+        and isinstance(node.ctx, ast.Store | ast.Del)
+        for node in ast.walk(tree)
+    ):
+        return set()
     resolver = Resolver(tree)
     module_typing = _module_typing_guard_names(tree)
     rebound = {
@@ -187,6 +194,25 @@ def _type_checking_stub_lines(tree: ast.Module) -> set[int]:
         node.name
         for node in ast.walk(tree)
         if isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef | ast.ClassDef)
+    )
+    rebound.update(
+        node.name
+        for node in ast.walk(tree)
+        if isinstance(
+            node,
+            ast.ExceptHandler
+            | ast.MatchAs
+            | ast.MatchStar
+            | ast.TypeVar
+            | ast.ParamSpec
+            | ast.TypeVarTuple,
+        )
+        and node.name is not None
+    )
+    rebound.update(
+        node.rest
+        for node in ast.walk(tree)
+        if isinstance(node, ast.MatchMapping) and node.rest is not None
     )
     result: set[int] = set()
     for guard in ast.walk(tree):

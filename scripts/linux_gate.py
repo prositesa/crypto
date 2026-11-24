@@ -8737,7 +8737,11 @@ def router_role_inner_main(run: str) -> int:  # noqa: C901, PLR0912, PLR0915 -- 
             for name in ("linux_gate.py", "linux_si9_root_control.py")
         }
         if job.root_control == "core-trade-portal":
-            for name in ("linux_trade_portal_control.py", "linux_trade_portal_data.py"):
+            for name in (
+                "linux_trade_portal_control.py",
+                "linux_trade_portal_data.py",
+                "linux_default_ca_control.py",
+            ):
                 pins[name] = hashlib.sha256((ROOT / "scripts" / name).read_bytes()).hexdigest()
         if job.root_control == "core-trade":
             pins["linux_core_trade_control.py"] = hashlib.sha256(
@@ -9870,6 +9874,7 @@ def router_role_main(label: str, job: RouterJob, link: RouterLink | None = None)
                     "linux_si9_root_control.py",
                     "linux_trade_portal_control.py",
                     "linux_trade_portal_data.py",
+                    "linux_default_ca_control.py",
                 )
             },
         )

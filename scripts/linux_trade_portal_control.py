@@ -515,6 +515,200 @@ EXPORT_SOURCE = (
     "tests/unit/marketdata/test_trade_display_owner.py",
     "tests/unit/service/__init__.py",
     "tests/unit/service/trade_portal_native_controls.py",
+    "deploy/router/adv12_keyowner.py",
+    "deploy/router/adv12_pins.py",
+    "deploy/router/brain_account_homes.py",
+    "deploy/router/brain_account_operations.py",
+    "deploy/router/brain_cli_install.py",
+    "deploy/router/brain_clock_probe.py",
+    "deploy/router/brain_release.py",
+    "deploy/router/brain_root_policy.py",
+    "deploy/router/brain_runtime_policy.py",
+    "deploy/router/brain_spawn_helper.py",
+    "deploy/router/brain_startup.py",
+    "deploy/router/brain_startup_coordinator.py",
+    "deploy/router/portal_tls.py",
+    "deploy/router/release_manifest.py",
+    "deploy/router/safebox_state.py",
+    "deploy/router/supervisor.py",
+    "deploy/router/supervisor_image.py",
+    "deploy/router/trader_release.py",
+    "scripts/linux_default_ca_control.py",
+    "scripts/native_default_ca.py",
+    "src/trader_safebox/__init__.py",
+    "src/trader_safebox/approve/__init__.py",
+    "src/trader_safebox/approve/fingerprints.py",
+    "src/trader_safebox/approve/keys.py",
+    "src/trader_safebox/approve/pairing.py",
+    "src/trader_safebox/approve/phrase.py",
+    "src/trader_safebox/approve/static/__init__.py",
+    "src/trader_safebox/approve/static/app.css",
+    "src/trader_safebox/approve/static/app.js",
+    "src/trader_safebox/approve/static/index.html",
+    "src/trader_safebox/approve/static/pair.html",
+    "src/trader_safebox/approve/views.py",
+    "src/trader_safebox/approve/web.py",
+    "src/trader_safebox/attestd/__init__.py",
+    "src/trader_safebox/attestd/__main__.py",
+    "src/trader_safebox/attestd/account_core_rpc.py",
+    "src/trader_safebox/attestd/account_execution.py",
+    "src/trader_safebox/attestd/account_protocol.py",
+    "src/trader_safebox/attestd/accounts.py",
+    "src/trader_safebox/attestd/answer.py",
+    "src/trader_safebox/attestd/call_fault_execution.py",
+    "src/trader_safebox/attestd/confirmed_slot.py",
+    "src/trader_safebox/attestd/data/__init__.py",
+    "src/trader_safebox/attestd/data/deciders.toml",
+    "src/trader_safebox/attestd/drain.py",
+    "src/trader_safebox/attestd/execution.py",
+    "src/trader_safebox/attestd/export.py",
+    "src/trader_safebox/attestd/export_owner.py",
+    "src/trader_safebox/attestd/helper_client.py",
+    "src/trader_safebox/attestd/identity.py",
+    "src/trader_safebox/attestd/live_watch.py",
+    "src/trader_safebox/attestd/output.py",
+    "src/trader_safebox/attestd/protocol.py",
+    "src/trader_safebox/attestd/render.py",
+    "src/trader_safebox/attestd/reply.py",
+    "src/trader_safebox/attestd/root_publish.py",
+    "src/trader_safebox/attestd/runtime.py",
+    "src/trader_safebox/attestd/sbox_client.py",
+    "src/trader_safebox/attestd/server.py",
+    "src/trader_safebox/attestd/signin.py",
+    "src/trader_safebox/attestd/slots.py",
+    "src/trader_safebox/attestd/spawn_profile.py",
+    "src/trader_safebox/attestd/start_health.py",
+    "src/trader_safebox/attestd/status_core_custody.py",
+    "src/trader_safebox/attestd/status_core_rpc.py",
+    "src/trader_safebox/attestd/status_current_release.py",
+    "src/trader_safebox/attestd/status_current_wire.py",
+    "src/trader_safebox/attestd/status_execution.py",
+    "src/trader_safebox/attestd/status_identity_match.py",
+    "src/trader_safebox/attestd/status_identity_rpc.py",
+    "src/trader_safebox/attestd/status_protocol.py",
+    "src/trader_safebox/attestd/tool_watch.py",
+    "src/trader_safebox/attestd/transport_policy.py",
+    "src/trader_safebox/bootstrap.py",
+    "src/trader_safebox/codes.py",
+    "src/trader_safebox/consent/__init__.py",
+    "src/trader_safebox/consent/acts.py",
+    "src/trader_safebox/consent/ceilings.py",
+    "src/trader_safebox/consent/charter.py",
+    "src/trader_safebox/consent/halt.py",
+    "src/trader_safebox/consent/live.py",
+    "src/trader_safebox/consent/permissions.py",
+    "src/trader_safebox/consent/venues.py",
+    "src/trader_safebox/data/MANIFEST.toml",
+    "src/trader_safebox/data/__init__.py",
+    "src/trader_safebox/data/allowlist/__init__.py",
+    "src/trader_safebox/data/allowlist/binance.json",
+    "src/trader_safebox/data/allowlist/bybit.json",
+    "src/trader_safebox/data/allowlist/kraken.json",
+    "src/trader_safebox/data/allowlist/okx.json",
+    "src/trader_safebox/data/ceilings.default.json",
+    "src/trader_safebox/data/egress.toml",
+    "src/trader_safebox/data/ladders.json",
+    "src/trader_safebox/data/numbers.default.json",
+    "src/trader_safebox/data/peers.toml",
+    "src/trader_safebox/fsio.py",
+    "src/trader_safebox/gate/__init__.py",
+    "src/trader_safebox/gate/admission.py",
+    "src/trader_safebox/gate/attest.py",
+    "src/trader_safebox/gate/bench.py",
+    "src/trader_safebox/gate/clock.py",
+    "src/trader_safebox/gate/conn.py",
+    "src/trader_safebox/gate/decoder.py",
+    "src/trader_safebox/gate/http.py",
+    "src/trader_safebox/gate/journal.py",
+    "src/trader_safebox/gate/listenkey.py",
+    "src/trader_safebox/gate/peerauth.py",
+    "src/trader_safebox/gate/peers.py",
+    "src/trader_safebox/gate/portal.py",
+    "src/trader_safebox/gate/relay.py",
+    "src/trader_safebox/gate/rootsock.py",
+    "src/trader_safebox/gate/senders.py",
+    "src/trader_safebox/gate/server.py",
+    "src/trader_safebox/gate/stops.py",
+    "src/trader_safebox/gate/timeprobe.py",
+    "src/trader_safebox/gate/venueio.py",
+    "src/trader_safebox/gate/verbs.py",
+    "src/trader_safebox/gate/web.py",
+    "src/trader_safebox/gate/websock.py",
+    "src/trader_safebox/gate/weight.py",
+    "src/trader_safebox/guard/__init__.py",
+    "src/trader_safebox/guard/accounting.py",
+    "src/trader_safebox/guard/backstops.py",
+    "src/trader_safebox/guard/canary.py",
+    "src/trader_safebox/guard/cover.py",
+    "src/trader_safebox/guard/facts.py",
+    "src/trader_safebox/guard/funding.py",
+    "src/trader_safebox/guard/latches.py",
+    "src/trader_safebox/guard/leverage.py",
+    "src/trader_safebox/guard/market.py",
+    "src/trader_safebox/guard/money.py",
+    "src/trader_safebox/guard/nav.py",
+    "src/trader_safebox/guard/rules.py",
+    "src/trader_safebox/guard/shell.py",
+    "src/trader_safebox/guard/staleness.py",
+    "src/trader_safebox/guard/steps.py",
+    "src/trader_safebox/guard/view.py",
+    "src/trader_safebox/ledger.py",
+    "src/trader_safebox/mail/__init__.py",
+    "src/trader_safebox/mail/budget.py",
+    "src/trader_safebox/mail/data/__init__.py",
+    "src/trader_safebox/mail/data/templates.toml",
+    "src/trader_safebox/mail/identity.py",
+    "src/trader_safebox/mail/queue.py",
+    "src/trader_safebox/mail/sanitize.py",
+    "src/trader_safebox/mail/smtp.py",
+    "src/trader_safebox/mail/templates.py",
+    "src/trader_safebox/py.typed",
+    "src/trader_safebox/sbx.py",
+    "src/trader_safebox/selftest.py",
+    "src/trader_safebox/si/__init__.py",
+    "src/trader_safebox/si/data/__init__.py",
+    "src/trader_safebox/si/data/paths.toml",
+    "src/trader_safebox/sign/__init__.py",
+    "src/trader_safebox/sign/binance.py",
+    "src/trader_safebox/sign/bybit.py",
+    "src/trader_safebox/sign/kraken.py",
+    "src/trader_safebox/sign/okx.py",
+    "src/trader_safebox/sign/wsauth.py",
+    "src/trader_safebox/vault/__init__.py",
+    "src/trader_safebox/vault/clock.py",
+    "src/trader_safebox/vault/composition.py",
+    "src/trader_safebox/vault/entry_payload.py",
+    "src/trader_safebox/vault/envelope.py",
+    "src/trader_safebox/vault/errors.py",
+    "src/trader_safebox/vault/fileformat.py",
+    "src/trader_safebox/vault/filekeys.py",
+    "src/trader_safebox/vault/filevault.py",
+    "src/trader_safebox/vault/import_legacy.py",
+    "src/trader_safebox/vault/index_codec.py",
+    "src/trader_safebox/vault/init_owner.py",
+    "src/trader_safebox/vault/intake.py",
+    "src/trader_safebox/vault/keys.py",
+    "src/trader_safebox/vault/memory.py",
+    "src/trader_safebox/vault/scrub.py",
+    "src/trader_safebox/vault/secret.py",
+    "src/trader_safebox/vault/secret_scan.py",
+    "src/trader_safebox/vault/state_binding.py",
+    "src/trader_safebox/vault/subkeys.py",
+    "src/trader_safebox/vault/tls_ca.py",
+    "src/trader_safebox/vault/tls_owner.py",
+    "src/trader_safebox/vault/vault.py",
+    "src/trader_safebox/vault/vaultkey.py",
+    "src/trader_safebox/venues/__init__.py",
+    "src/trader_safebox/venues/binance.py",
+    "src/trader_safebox/venues/bybit.py",
+    "src/trader_safebox/venues/common.py",
+    "src/trader_safebox/venues/kraken.py",
+    "src/trader_safebox/venues/okx.py",
+    "src/trader_safebox/wire.py",
+    "tests/unit/service/default_ca_native_controls.py",
+    "tests/unit/service/default_ca_native_inputs.py",
+    "tests/unit/service/default_ca_native_issuer.py",
+    "tests/unit/service/test_default_ca_native_controls.py",
 )
 
 
@@ -562,11 +756,12 @@ def payload_document(raw: bytes) -> dict[str, Any]:
         require(type(pin) is str and re.fullmatch(r"[0-9a-f]{64}", pin))
     require(hashlib.sha256(canonical(sources)).hexdigest() == document["source_sha256"])
     artifacts = document["artifacts"]
-    require(type(artifacts) is dict and set(artifacts) == set(WHEELS))
+    pins = payload_pins()
+    require(type(artifacts) is dict and set(artifacts) == set(pins))
     for name, row in artifacts.items():
         require(type(row) is dict and set(row) == {"sha256", "size"})
         require(
-            row["sha256"] == WHEELS[name]
+            row["sha256"] == pins[name]
             and type(row["size"]) is int
             and 0 < row["size"] <= MAX_WHEEL
         )
@@ -677,6 +872,7 @@ def fresh_artifacts(
         wheel_files(name, data)
         require(_identity(path.lstat()) == _identity(before))
         result[name] = data
+    result.update(_default_module().fresh_artifacts(source, cache, read=read))
     return result
 
 
@@ -948,6 +1144,25 @@ def _data_module() -> Any:  # noqa: ANN401 -- Fixed protected native resource he
     return module
 
 
+def _default_module() -> Any:  # noqa: ANN401 -- Fixed source companion, as with the original data helper.
+    name = "_linux_default_ca_control"
+    module = sys.modules.get(name)
+    if module is None:
+        specification = importlib.util.spec_from_file_location(
+            name, Path(__file__).with_name("linux_default_ca_control.py")
+        )
+        if specification is None or specification.loader is None:
+            raise RuntimeError("DEFAULT_CA_FIXED_COMPANION_UNAVAILABLE")
+        module = importlib.util.module_from_spec(specification)
+        sys.modules[name] = module
+        specification.loader.exec_module(module)
+    return module
+
+
+def payload_pins() -> dict[str, str]:
+    return {**WHEELS, **_default_module().BOOTSTRAP_PINS}
+
+
 def _retire_graph(  # noqa: C901, PLR0912, PLR0913, PLR0915 -- One finite retirement lifetime mechanically extracted from run.
     custody: Any,  # noqa: ANN401 -- Original protected resource module/owner interface.
     data: Any,  # noqa: ANN401 -- Original protected resource module/owner interface.
@@ -962,6 +1177,7 @@ def _retire_graph(  # noqa: C901, PLR0912, PLR0913, PLR0915 -- One finite retire
     payload: int,
     directory: int,
     primary: BaseException | None,
+    default_layout: Any = None,  # noqa: ANN401 -- Same actual original resource owner, not a replacement registry.
 ) -> dict[str, object] | None:
     cleanup = -1
     window_report = None
@@ -976,6 +1192,16 @@ def _retire_graph(  # noqa: C901, PLR0912, PLR0913, PLR0915 -- One finite retire
         try:
             owner.retire(cleanup)
         except BaseException as error:  # noqa: BLE001 -- Attempt all owned cleanup and preserve the actual primary.
+            errors.append(error)
+    if not errors and default_layout is not None:
+        try:
+            default_layout.retire(owner, cleanup)
+        except BaseException as error:  # noqa: BLE001 -- Keep original owner/debt until every fresh prefix can retire.
+            errors.append(error)
+    if default_layout is not None:
+        try:
+            default_layout.close()
+        except BaseException as error:  # noqa: BLE001 -- Attempt all independent FD cleanup and preserve the initiating error.
             errors.append(error)
     # Never seal/unlink fixed state while descendant retirement remains uncertain.
     if not errors:
@@ -1115,6 +1341,8 @@ def run() -> dict[str, Any]:  # noqa: PLR0912, PLR0915, C901 -- One protected na
     data = None
     signals = owner = window = None
     window_report = None
+    default_layout = None
+    default_report = None
     parents: dict[str, int] = {}
     prefixes: list[Any] = []
     children: list[tuple[str, int, int, int, dict[str, object]]] = []
@@ -1131,7 +1359,7 @@ def run() -> dict[str, Any]:  # noqa: PLR0912, PLR0915, C901 -- One protected na
         document = payload_document(raw_document)
         source = custody._role_source_census(work, document, 3)  # noqa: SLF001 -- Original protected native FD/child/prefix custody primitive.
         validate_source(source)
-        require(set(os.listdir(payload)) == set(WHEELS))  # noqa: PTH208 -- Held native descriptor or transient proc FD inventory.
+        require(set(os.listdir(payload)) == set(payload_pins()))  # noqa: PTH208 -- Held native descriptor or transient proc FD inventory.
         packages: dict[str, bytes] = {}
         artifacts = {}
         for name, wheel_pin in WHEELS.items():
@@ -1142,6 +1370,14 @@ def run() -> dict[str, Any]:  # noqa: PLR0912, PLR0915, C901 -- One protected na
             require(sum(map(len, packages.values())) <= MAX_EXPANDED)
             require(document["artifacts"][name] == {"sha256": wheel_pin, "size": len(data)})
             artifacts[name] = data
+        for artifact_name, artifact_pin in _default_module().BOOTSTRAP_PINS.items():
+            artifact_data = custody._role_file_bytes(payload, artifact_name, MAX_WHEEL)  # noqa: SLF001 -- Original protected artifact reader.
+            require(hashlib.sha256(artifact_data).hexdigest() == artifact_pin)
+            require(
+                document["artifacts"][artifact_name]
+                == {"sha256": artifact_pin, "size": len(artifact_data)}
+            )
+            artifacts[artifact_name] = artifact_data
         custody._role_uid_preabsence(frozenset({1000, 1001, 1002, 1003}))  # noqa: SLF001 -- All actual users of the temporary directory window must be absent.
         owner = custody._RoleChildren()  # noqa: SLF001 -- Includes the metadata-only UID1000 reader under the original owner/timer.
         data = _data_module()
@@ -1196,6 +1432,22 @@ def run() -> dict[str, Any]:  # noqa: PLR0912, PLR0915, C901 -- One protected na
             prefix.root_attributes = info.st_mode, info.st_uid, info.st_gid
             prefix.check_root()
         _export(custody, source, packages)
+        saved_path = sys.path[:]
+        try:
+            sys.path[:0] = [
+                str(PUBLIC_PREFIX / "source"),
+                str(PUBLIC_PREFIX / "packages"),
+                str(PUBLIC_PREFIX / "source/src"),
+            ]
+            default_layout = _default_module().NativeDefaultLayout(
+                custody, data, parents, prefixes[0], directory
+            )
+            default_layout.create(source, artifacts, base)
+            default_report = default_layout.run()
+            require(_default_module().valid_report(default_report))
+            custody._role_uid_preabsence(frozenset({1010}))  # noqa: SLF001 -- All actual issuer children retired before Graph starts.
+        finally:
+            sys.path[:] = saved_path
         auxiliary = _root_auxiliary_controls(custody, data, work)
         core, deploy_core, portal, deploy_portal = _control_socketpairs()
         sockets.extend((core, deploy_core, portal, deploy_portal))
@@ -1254,6 +1506,7 @@ def run() -> dict[str, Any]:  # noqa: PLR0912, PLR0915, C901 -- One protected na
             payload=payload,
             directory=directory,
             primary=sys.exception(),
+            default_layout=default_layout,
         )
     require(signals is not None and not signals.interrupted)
     custody._role_active(3)  # noqa: SLF001 -- Original protected native FD/child/prefix custody primitive.
@@ -1265,9 +1518,10 @@ def run() -> dict[str, Any]:  # noqa: PLR0912, PLR0915, C901 -- One protected na
         "source_sha256": document["source_sha256"],
         "source_files": len(source),
         "fixture_sha256": FIXTURE_SHA256,
-        "payload_files": len(WHEELS),
+        "payload_files": len(payload_pins()),
         "roles": reports,
         "auxiliary_controls": auxiliary,
+        "default_ca_control": default_report,
         "data_window": window_report,
         "native_witnesses": [row[4] for row in children],
         "cleanup": "COMPLETE",
@@ -1290,7 +1544,9 @@ def findings(result: dict[str, Any], inputs: dict[str, Any], pins: dict[str, str
         return failure
     if result.get("root_control_source") != pins:
         return failure
-    if not valid_data_window(report.get("data_window")):
+    if not valid_data_window(report.get("data_window")) or not _default_module().valid_report(
+        report.get("default_ca_control")
+    ):
         return failure
     expected = {
         "format": FORMAT,
@@ -1299,9 +1555,10 @@ def findings(result: dict[str, Any], inputs: dict[str, Any], pins: dict[str, str
         "source_sha256": inputs.get("source_sha256"),
         "source_files": inputs.get("source_files"),
         "fixture_sha256": FIXTURE_SHA256,
-        "payload_files": len(WHEELS),
+        "payload_files": len(payload_pins()),
         "roles": {role: _expected_child(role) for role in ROLES},
         "auxiliary_controls": AUXILIARY_RESULTS,
+        "default_ca_control": report.get("default_ca_control"),
         "data_window": report["data_window"],
         "cleanup": "COMPLETE",
         "source_before_after_held": True,

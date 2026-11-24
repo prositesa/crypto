@@ -1,0 +1,4060 @@
+{
+  "SYSTEM-COMPONENT-COST-DIAG": [
+    [
+      {
+        "action": "submit_system",
+        "call": 1,
+        "caller": "enter_system",
+        "caller_flag": null,
+        "cleanup_flag": null,
+        "current_flag": null,
+        "end_ns": 250658697120290,
+        "kind": "system_stage",
+        "parent_call": null,
+        "phase": null,
+        "returned": true,
+        "start_ns": 250658688255415,
+        "system_job": null,
+        "thread": 281474842444992
+      },
+      {
+        "action": "reserve_async",
+        "call": 2,
+        "caller": "_system_request",
+        "caller_flag": null,
+        "cleanup_flag": false,
+        "current_flag": null,
+        "end_ns": 250658710807301,
+        "kind": "system_stage",
+        "parent_call": null,
+        "phase": "TX1",
+        "returned": true,
+        "start_ns": 250658702226090,
+        "system_job": null,
+        "thread": 281474842444992
+      },
+      {
+        "action": "reserve_async",
+        "call": 3,
+        "caller": "commit_system_async",
+        "caller_flag": true,
+        "cleanup_flag": null,
+        "current_flag": null,
+        "end_ns": 250658732669939,
+        "kind": "check_system",
+        "parent_call": null,
+        "phase": "TX1",
+        "returned": true,
+        "start_ns": 250658723959742,
+        "system_job": null,
+        "thread": 281474842444992
+      },
+      {
+        "action": "reserve_async",
+        "call": 4,
+        "caller": "_system_capture_current",
+        "caller_flag": null,
+        "cleanup_flag": false,
+        "current_flag": null,
+        "end_ns": 250658732623340,
+        "kind": "system_stage",
+        "parent_call": 3,
+        "phase": "TX1",
+        "returned": true,
+        "start_ns": 250658724029222,
+        "system_job": null,
+        "thread": 281474842444992
+      },
+      {
+        "action": "reserve_async",
+        "call": 5,
+        "caller": "__init__",
+        "caller_flag": true,
+        "cleanup_flag": null,
+        "current_flag": null,
+        "end_ns": 250658740729808,
+        "kind": "check_system",
+        "parent_call": null,
+        "phase": "TX1",
+        "returned": true,
+        "start_ns": 250658732743779,
+        "system_job": null,
+        "thread": 281474842444992
+      },
+      {
+        "action": "reserve_async",
+        "call": 6,
+        "caller": "_system_capture_current",
+        "caller_flag": null,
+        "cleanup_flag": false,
+        "current_flag": null,
+        "end_ns": 250658740688622,
+        "kind": "system_stage",
+        "parent_call": 5,
+        "phase": "TX1",
+        "returned": true,
+        "start_ns": 250658732799152,
+        "system_job": null,
+        "thread": 281474842444992
+      },
+      {
+        "action": "reserve_async",
+        "call": 7,
+        "caller": "_check_lifetime",
+        "caller_flag": true,
+        "cleanup_flag": null,
+        "current_flag": true,
+        "end_ns": 250658748923676,
+        "kind": "check_system",
+        "parent_call": null,
+        "phase": "TX1",
+        "returned": true,
+        "start_ns": 250658740830021,
+        "system_job": null,
+        "thread": 281474842444992
+      },
+      {
+        "action": "reserve_async",
+        "call": 8,
+        "caller": "_system_capture_current",
+        "caller_flag": null,
+        "cleanup_flag": false,
+        "current_flag": null,
+        "end_ns": 250658748891583,
+        "kind": "system_stage",
+        "parent_call": 7,
+        "phase": "TX1",
+        "returned": true,
+        "start_ns": 250658740867220,
+        "system_job": null,
+        "thread": 281474842444992
+      },
+      {
+        "action": "reserve_async",
+        "call": 9,
+        "caller": "_system_capture_current",
+        "caller_flag": null,
+        "cleanup_flag": false,
+        "current_flag": null,
+        "end_ns": 250658757418395,
+        "kind": "system_stage",
+        "parent_call": null,
+        "phase": "TX1",
+        "returned": true,
+        "start_ns": 250658748991182,
+        "system_job": null,
+        "thread": 281474842444992
+      },
+      {
+        "action": "reserve_async",
+        "call": 10,
+        "caller": "_check_lifetime",
+        "caller_flag": true,
+        "cleanup_flag": null,
+        "current_flag": true,
+        "end_ns": 250658766910479,
+        "kind": "check_system",
+        "parent_call": null,
+        "phase": "TX1",
+        "returned": true,
+        "start_ns": 250658757482781,
+        "system_job": null,
+        "thread": 281474842444992
+      },
+      {
+        "action": "reserve_async",
+        "call": 11,
+        "caller": "_system_capture_current",
+        "caller_flag": null,
+        "cleanup_flag": false,
+        "current_flag": null,
+        "end_ns": 250658766875772,
+        "kind": "system_stage",
+        "parent_call": 10,
+        "phase": "TX1",
+        "returned": true,
+        "start_ns": 250658757584687,
+        "system_job": null,
+        "thread": 281474842444992
+      },
+      {
+        "action": "reserve_async",
+        "call": 12,
+        "caller": "_check_lifetime",
+        "caller_flag": true,
+        "cleanup_flag": null,
+        "current_flag": true,
+        "end_ns": 250658775868994,
+        "kind": "check_system",
+        "parent_call": null,
+        "phase": "TX1",
+        "returned": true,
+        "start_ns": 250658767134717,
+        "system_job": null,
+        "thread": 281474842444992
+      },
+      {
+        "action": "reserve_async",
+        "call": 13,
+        "caller": "_system_capture_current",
+        "caller_flag": null,
+        "cleanup_flag": false,
+        "current_flag": null,
+        "end_ns": 250658775836274,
+        "kind": "system_stage",
+        "parent_call": 12,
+        "phase": "TX1",
+        "returned": true,
+        "start_ns": 250658767174583,
+        "system_job": null,
+        "thread": 281474842444992
+      },
+      {
+        "action": "reserve_async",
+        "call": 14,
+        "caller": "_check_lifetime",
+        "caller_flag": false,
+        "cleanup_flag": null,
+        "current_flag": true,
+        "end_ns": 250658813367494,
+        "kind": "check_system",
+        "parent_call": null,
+        "phase": "TX1",
+        "returned": true,
+        "start_ns": 250658776272177,
+        "system_job": null,
+        "thread": 281474406019424
+      },
+      {
+        "action": "reserve_async",
+        "call": 15,
+        "caller": "_system_capture_current",
+        "caller_flag": null,
+        "cleanup_flag": false,
+        "current_flag": null,
+        "end_ns": 250658813332427,
+        "kind": "system_stage",
+        "parent_call": 14,
+        "phase": "TX1",
+        "returned": true,
+        "start_ns": 250658776352043,
+        "system_job": null,
+        "thread": 281474406019424
+      },
+      {
+        "action": "reserve_async",
+        "call": 16,
+        "caller": "_system_stage",
+        "caller_flag": null,
+        "cleanup_flag": null,
+        "current_flag": null,
+        "end_ns": 250658805781514,
+        "kind": "setting_parent",
+        "parent_call": 15,
+        "phase": "TX1",
+        "returned": true,
+        "start_ns": 250658776376696,
+        "system_job": null,
+        "thread": 281474406019424
+      },
+      {
+        "action": "reserve_async",
+        "call": 17,
+        "caller": "_setting_parent_metadata",
+        "caller_flag": null,
+        "cleanup_flag": null,
+        "current_flag": null,
+        "end_ns": 250658776421283,
+        "kind": "configuration_current",
+        "parent_call": 16,
+        "phase": "TX1",
+        "returned": true,
+        "start_ns": 250658776401523,
+        "system_job": null,
+        "thread": 281474406019424
+      },
+      {
+        "action": "reserve_async",
+        "call": 18,
+        "caller": "_setting_parent_metadata",
+        "caller_flag": null,
+        "cleanup_flag": null,
+        "current_flag": null,
+        "end_ns": 250658802034318,
+        "kind": "match_record",
+        "parent_call": 16,
+        "phase": "TX1",
+        "returned": true,
+        "start_ns": 250658776432162,
+        "system_job": null,
+        "thread": 281474406019424
+      },
+      {
+        "action": "reserve_async",
+        "call": 19,
+        "caller": "_check_lifetime",
+        "caller_flag": false,
+        "cleanup_flag": null,
+        "current_flag": true,
+        "end_ns": 250658907627313,
+        "kind": "check_system",
+        "parent_call": null,
+        "phase": "TX1",
+        "returned": true,
+        "start_ns": 250658866793946,
+        "system_job": null,
+        "thread": 281474406019424
+      },
+      {
+        "action": "reserve_async",
+        "call": 20,
+        "caller": "_system_capture_current",
+        "caller_flag": null,
+        "cleanup_flag": false,
+        "current_flag": null,
+        "end_ns": 250658907587860,
+        "kind": "system_stage",
+        "parent_call": 19,
+        "phase": "TX1",
+        "returned": true,
+        "start_ns": 250658866885359,
+        "system_job": null,
+        "thread": 281474406019424
+      },
+      {
+        "action": "reserve_async",
+        "call": 21,
+        "caller": "_system_stage",
+        "caller_flag": null,
+        "cleanup_flag": null,
+        "current_flag": null,
+        "end_ns": 250658898052856,
+        "kind": "setting_parent",
+        "parent_call": 20,
+        "phase": "TX1",
+        "returned": true,
+        "start_ns": 250658866909945,
+        "system_job": null,
+        "thread": 281474406019424
+      },
+      {
+        "action": "reserve_async",
+        "call": 22,
+        "caller": "_setting_parent_metadata",
+        "caller_flag": null,
+        "cleanup_flag": null,
+        "current_flag": null,
+        "end_ns": 250658866945318,
+        "kind": "configuration_current",
+        "parent_call": 21,
+        "phase": "TX1",
+        "returned": true,
+        "start_ns": 250658866924545,
+        "system_job": null,
+        "thread": 281474406019424
+      },
+      {
+        "action": "reserve_async",
+        "call": 23,
+        "caller": "_setting_parent_metadata",
+        "caller_flag": null,
+        "cleanup_flag": null,
+        "current_flag": null,
+        "end_ns": 250658892886724,
+        "kind": "match_record",
+        "parent_call": 21,
+        "phase": "TX1",
+        "returned": true,
+        "start_ns": 250658866952238,
+        "system_job": null,
+        "thread": 281474406019424
+      },
+      {
+        "action": "reserve_async",
+        "call": 24,
+        "caller": "_check_lifetime",
+        "caller_flag": false,
+        "cleanup_flag": null,
+        "current_flag": true,
+        "end_ns": 250658947981990,
+        "kind": "check_system",
+        "parent_call": null,
+        "phase": "TX1",
+        "returned": true,
+        "start_ns": 250658909153727,
+        "system_job": 1,
+        "thread": 281474406019424
+      },
+      {
+        "action": "reserve_async",
+        "call": 25,
+        "caller": "_system_capture_current",
+        "caller_flag": null,
+        "cleanup_flag": false,
+        "current_flag": null,
+        "end_ns": 250658947945323,
+        "kind": "system_stage",
+        "parent_call": 24,
+        "phase": "TX1",
+        "returned": true,
+        "start_ns": 250658909225700,
+        "system_job": 1,
+        "thread": 281474406019424
+      },
+      {
+        "action": "reserve_async",
+        "call": 26,
+        "caller": "_system_stage",
+        "caller_flag": null,
+        "cleanup_flag": null,
+        "current_flag": null,
+        "end_ns": 250658940581476,
+        "kind": "setting_parent",
+        "parent_call": 25,
+        "phase": "TX1",
+        "returned": true,
+        "start_ns": 250658909245180,
+        "system_job": 1,
+        "thread": 281474406019424
+      },
+      {
+        "action": "reserve_async",
+        "call": 27,
+        "caller": "_setting_parent_metadata",
+        "caller_flag": null,
+        "cleanup_flag": null,
+        "current_flag": null,
+        "end_ns": 250658909277019,
+        "kind": "configuration_current",
+        "parent_call": 26,
+        "phase": "TX1",
+        "returned": true,
+        "start_ns": 250658909257820,
+        "system_job": 1,
+        "thread": 281474406019424
+      },
+      {
+        "action": "reserve_async",
+        "call": 28,
+        "caller": "_setting_parent_metadata",
+        "caller_flag": null,
+        "cleanup_flag": null,
+        "current_flag": null,
+        "end_ns": 250658936825186,
+        "kind": "match_record",
+        "parent_call": 26,
+        "phase": "TX1",
+        "returned": true,
+        "start_ns": 250658909282833,
+        "system_job": 1,
+        "thread": 281474406019424
+      },
+      {
+        "action": "reserve_async",
+        "call": 29,
+        "caller": "_publish_native_system",
+        "caller_flag": false,
+        "cleanup_flag": null,
+        "current_flag": null,
+        "end_ns": 250658982383741,
+        "kind": "check_system",
+        "parent_call": null,
+        "phase": "TX1",
+        "returned": true,
+        "start_ns": 250658949540297,
+        "system_job": 1,
+        "thread": 281474406019424
+      },
+      {
+        "action": "reserve_async",
+        "call": 30,
+        "caller": "_system_capture_current",
+        "caller_flag": null,
+        "cleanup_flag": false,
+        "current_flag": null,
+        "end_ns": 250658982343368,
+        "kind": "system_stage",
+        "parent_call": 29,
+        "phase": "TX1",
+        "returned": true,
+        "start_ns": 250658949620483,
+        "system_job": 1,
+        "thread": 281474406019424
+      },
+      {
+        "action": "reserve_async",
+        "call": 31,
+        "caller": "_system_stage",
+        "caller_flag": null,
+        "cleanup_flag": null,
+        "current_flag": null,
+        "end_ns": 250658974773375,
+        "kind": "setting_parent",
+        "parent_call": 30,
+        "phase": "TX1",
+        "returned": true,
+        "start_ns": 250658949640470,
+        "system_job": 1,
+        "thread": 281474406019424
+      },
+      {
+        "action": "reserve_async",
+        "call": 32,
+        "caller": "_setting_parent_metadata",
+        "caller_flag": null,
+        "cleanup_flag": null,
+        "current_flag": null,
+        "end_ns": 250658949673150,
+        "kind": "configuration_current",
+        "parent_call": 31,
+        "phase": "TX1",
+        "returned": true,
+        "start_ns": 250658949654203,
+        "system_job": 1,
+        "thread": 281474406019424
+      },
+      {
+        "action": "reserve_async",
+        "call": 33,
+        "caller": "_setting_parent_metadata",
+        "caller_flag": null,
+        "cleanup_flag": null,
+        "current_flag": null,
+        "end_ns": 250658970989739,
+        "kind": "match_record",
+        "parent_call": 31,
+        "phase": "TX1",
+        "returned": true,
+        "start_ns": 250658949679070,
+        "system_job": 1,
+        "thread": 281474406019424
+      },
+      {
+        "action": "reserve_async",
+        "call": 34,
+        "caller": "_check_lifetime",
+        "caller_flag": false,
+        "cleanup_flag": null,
+        "current_flag": true,
+        "end_ns": 250659016441882,
+        "kind": "check_system",
+        "parent_call": null,
+        "phase": "TX1",
+        "returned": true,
+        "start_ns": 250658982428261,
+        "system_job": 1,
+        "thread": 281474406019424
+      },
+      {
+        "action": "reserve_async",
+        "call": 35,
+        "caller": "_system_capture_current",
+        "caller_flag": null,
+        "cleanup_flag": false,
+        "current_flag": null,
+        "end_ns": 250659016403002,
+        "kind": "system_stage",
+        "parent_call": 34,
+        "phase": "TX1",
+        "returned": true,
+        "start_ns": 250658982502634,
+        "system_job": 1,
+        "thread": 281474406019424
+      },
+      {
+        "action": "reserve_async",
+        "call": 36,
+        "caller": "_system_stage",
+        "caller_flag": null,
+        "cleanup_flag": null,
+        "current_flag": null,
+        "end_ns": 250659008793303,
+        "kind": "setting_parent",
+        "parent_call": 35,
+        "phase": "TX1",
+        "returned": true,
+        "start_ns": 250658982521700,
+        "system_job": 1,
+        "thread": 281474406019424
+      },
+      {
+        "action": "reserve_async",
+        "call": 37,
+        "caller": "_setting_parent_metadata",
+        "caller_flag": null,
+        "cleanup_flag": null,
+        "current_flag": null,
+        "end_ns": 250658982551766,
+        "kind": "configuration_current",
+        "parent_call": 36,
+        "phase": "TX1",
+        "returned": true,
+        "start_ns": 250658982534527,
+        "system_job": 1,
+        "thread": 281474406019424
+      },
+      {
+        "action": "reserve_async",
+        "call": 38,
+        "caller": "_setting_parent_metadata",
+        "caller_flag": null,
+        "cleanup_flag": null,
+        "current_flag": null,
+        "end_ns": 250659004803762,
+        "kind": "match_record",
+        "parent_call": 36,
+        "phase": "TX1",
+        "returned": true,
+        "start_ns": 250658982557206,
+        "system_job": 1,
+        "thread": 281474406019424
+      },
+      {
+        "action": "reserve_async",
+        "call": 39,
+        "caller": "prepare_native_paper_system",
+        "caller_flag": false,
+        "cleanup_flag": null,
+        "current_flag": null,
+        "end_ns": 250659496381975,
+        "kind": "check_system",
+        "parent_call": null,
+        "phase": "TX1",
+        "returned": true,
+        "start_ns": 250659460168291,
+        "system_job": 1,
+        "thread": 281474414473568
+      },
+      {
+        "action": "reserve_async",
+        "call": 40,
+        "caller": "_system_capture_current",
+        "caller_flag": null,
+        "cleanup_flag": false,
+        "current_flag": null,
+        "end_ns": 250659496344762,
+        "kind": "system_stage",
+        "parent_call": 39,
+        "phase": "TX1",
+        "returned": true,
+        "start_ns": 250659460267144,
+        "system_job": 1,
+        "thread": 281474414473568
+      },
+      {
+        "action": "reserve_async",
+        "call": 41,
+        "caller": "_system_stage",
+        "caller_flag": null,
+        "cleanup_flag": null,
+        "current_flag": null,
+        "end_ns": 250659485811900,
+        "kind": "setting_parent",
+        "parent_call": 40,
+        "phase": "TX1",
+        "returned": true,
+        "start_ns": 250659460288211,
+        "system_job": 1,
+        "thread": 281474414473568
+      },
+      {
+        "action": "reserve_async",
+        "call": 42,
+        "caller": "_setting_parent_metadata",
+        "caller_flag": null,
+        "cleanup_flag": null,
+        "current_flag": null,
+        "end_ns": 250659460322304,
+        "kind": "configuration_current",
+        "parent_call": 41,
+        "phase": "TX1",
+        "returned": true,
+        "start_ns": 250659460303237,
+        "system_job": 1,
+        "thread": 281474414473568
+      },
+      {
+        "action": "reserve_async",
+        "call": 43,
+        "caller": "_setting_parent_metadata",
+        "caller_flag": null,
+        "cleanup_flag": null,
+        "current_flag": null,
+        "end_ns": 250659482065796,
+        "kind": "match_record",
+        "parent_call": 41,
+        "phase": "TX1",
+        "returned": true,
+        "start_ns": 250659460328450,
+        "system_job": 1,
+        "thread": 281474414473568
+      },
+      {
+        "action": "reserve_async",
+        "call": 44,
+        "caller": "_check_lifetime",
+        "caller_flag": false,
+        "cleanup_flag": null,
+        "current_flag": true,
+        "end_ns": 250659773272466,
+        "kind": "check_system",
+        "parent_call": null,
+        "phase": "TX1",
+        "returned": true,
+        "start_ns": 250659740621674,
+        "system_job": 1,
+        "thread": 281474414473568
+      },
+      {
+        "action": "reserve_async",
+        "call": 45,
+        "caller": "_system_capture_current",
+        "caller_flag": null,
+        "cleanup_flag": false,
+        "current_flag": null,
+        "end_ns": 250659773234373,
+        "kind": "system_stage",
+        "parent_call": 44,
+        "phase": "TX1",
+        "returned": true,
+        "start_ns": 250659740718380,
+        "system_job": 1,
+        "thread": 281474414473568
+      },
+      {
+        "action": "reserve_async",
+        "call": 46,
+        "caller": "_system_stage",
+        "caller_flag": null,
+        "cleanup_flag": null,
+        "current_flag": null,
+        "end_ns": 250659765623314,
+        "kind": "setting_parent",
+        "parent_call": 45,
+        "phase": "TX1",
+        "returned": true,
+        "start_ns": 250659740740020,
+        "system_job": 1,
+        "thread": 281474414473568
+      },
+      {
+        "action": "reserve_async",
+        "call": 47,
+        "caller": "_setting_parent_metadata",
+        "caller_flag": null,
+        "cleanup_flag": null,
+        "current_flag": null,
+        "end_ns": 250659740773886,
+        "kind": "configuration_current",
+        "parent_call": 46,
+        "phase": "TX1",
+        "returned": true,
+        "start_ns": 250659740753846,
+        "system_job": 1,
+        "thread": 281474414473568
+      },
+      {
+        "action": "reserve_async",
+        "call": 48,
+        "caller": "_setting_parent_metadata",
+        "caller_flag": null,
+        "cleanup_flag": null,
+        "current_flag": null,
+        "end_ns": 250659762035089,
+        "kind": "match_record",
+        "parent_call": 46,
+        "phase": "TX1",
+        "returned": true,
+        "start_ns": 250659740779486,
+        "system_job": 1,
+        "thread": 281474414473568
+      },
+      {
+        "action": "reserve_async",
+        "call": 49,
+        "caller": "_check_lifetime",
+        "caller_flag": true,
+        "cleanup_flag": null,
+        "current_flag": false,
+        "end_ns": 250661743603487,
+        "kind": "check_system",
+        "parent_call": null,
+        "phase": "TX1",
+        "returned": true,
+        "start_ns": 250661743570207,
+        "system_job": null,
+        "thread": 281474842444992
+      },
+      {
+        "action": "reserve_async",
+        "call": 50,
+        "caller": "_check_lifetime",
+        "caller_flag": true,
+        "cleanup_flag": null,
+        "current_flag": false,
+        "end_ns": 250661743670287,
+        "kind": "check_system",
+        "parent_call": null,
+        "phase": "TX1",
+        "returned": true,
+        "start_ns": 250661743653673,
+        "system_job": null,
+        "thread": 281474842444992
+      },
+      {
+        "action": "reserve_async",
+        "call": 51,
+        "caller": "_check_lifetime",
+        "caller_flag": false,
+        "cleanup_flag": null,
+        "current_flag": false,
+        "end_ns": 250661743707273,
+        "kind": "check_system",
+        "parent_call": null,
+        "phase": "TX1",
+        "returned": true,
+        "start_ns": 250661743693353,
+        "system_job": null,
+        "thread": 281474842444992
+      },
+      {
+        "action": "claim_sent_async",
+        "call": 52,
+        "caller": "_system_request",
+        "caller_flag": null,
+        "cleanup_flag": false,
+        "current_flag": null,
+        "end_ns": 250661762721961,
+        "kind": "system_stage",
+        "parent_call": null,
+        "phase": "TX2",
+        "returned": true,
+        "start_ns": 250661754609346,
+        "system_job": null,
+        "thread": 281474842444992
+      },
+      {
+        "action": "claim_sent_async",
+        "call": 53,
+        "caller": "commit_system_async",
+        "caller_flag": true,
+        "cleanup_flag": null,
+        "current_flag": null,
+        "end_ns": 250661788839485,
+        "kind": "check_system",
+        "parent_call": null,
+        "phase": "TX2",
+        "returned": true,
+        "start_ns": 250661780511578,
+        "system_job": null,
+        "thread": 281474842444992
+      },
+      {
+        "action": "claim_sent_async",
+        "call": 54,
+        "caller": "_system_capture_current",
+        "caller_flag": null,
+        "cleanup_flag": false,
+        "current_flag": null,
+        "end_ns": 250661788803699,
+        "kind": "system_stage",
+        "parent_call": 53,
+        "phase": "TX2",
+        "returned": true,
+        "start_ns": 250661780566911,
+        "system_job": null,
+        "thread": 281474842444992
+      },
+      {
+        "action": "claim_sent_async",
+        "call": 55,
+        "caller": "__init__",
+        "caller_flag": true,
+        "cleanup_flag": null,
+        "current_flag": null,
+        "end_ns": 250661796889421,
+        "kind": "check_system",
+        "parent_call": null,
+        "phase": "TX2",
+        "returned": true,
+        "start_ns": 250661788918498,
+        "system_job": null,
+        "thread": 281474842444992
+      },
+      {
+        "action": "claim_sent_async",
+        "call": 56,
+        "caller": "_system_capture_current",
+        "caller_flag": null,
+        "cleanup_flag": false,
+        "current_flag": null,
+        "end_ns": 250661796853208,
+        "kind": "system_stage",
+        "parent_call": 55,
+        "phase": "TX2",
+        "returned": true,
+        "start_ns": 250661788958271,
+        "system_job": null,
+        "thread": 281474842444992
+      },
+      {
+        "action": "claim_sent_async",
+        "call": 57,
+        "caller": "_check_lifetime",
+        "caller_flag": true,
+        "cleanup_flag": null,
+        "current_flag": true,
+        "end_ns": 250661805952562,
+        "kind": "check_system",
+        "parent_call": null,
+        "phase": "TX2",
+        "returned": true,
+        "start_ns": 250661796991980,
+        "system_job": null,
+        "thread": 281474842444992
+      },
+      {
+        "action": "claim_sent_async",
+        "call": 58,
+        "caller": "_system_capture_current",
+        "caller_flag": null,
+        "cleanup_flag": false,
+        "current_flag": null,
+        "end_ns": 250661805915882,
+        "kind": "system_stage",
+        "parent_call": 57,
+        "phase": "TX2",
+        "returned": true,
+        "start_ns": 250661797031540,
+        "system_job": null,
+        "thread": 281474842444992
+      },
+      {
+        "action": "claim_sent_async",
+        "call": 59,
+        "caller": "_system_capture_current",
+        "caller_flag": null,
+        "cleanup_flag": false,
+        "current_flag": null,
+        "end_ns": 250661814011484,
+        "kind": "system_stage",
+        "parent_call": null,
+        "phase": "TX2",
+        "returned": true,
+        "start_ns": 250661806024814,
+        "system_job": null,
+        "thread": 281474842444992
+      },
+      {
+        "action": "claim_sent_async",
+        "call": 60,
+        "caller": "_check_lifetime",
+        "caller_flag": true,
+        "cleanup_flag": null,
+        "current_flag": true,
+        "end_ns": 250661822109472,
+        "kind": "check_system",
+        "parent_call": null,
+        "phase": "TX2",
+        "returned": true,
+        "start_ns": 250661814076243,
+        "system_job": null,
+        "thread": 281474842444992
+      },
+      {
+        "action": "claim_sent_async",
+        "call": 61,
+        "caller": "_system_capture_current",
+        "caller_flag": null,
+        "cleanup_flag": false,
+        "current_flag": null,
+        "end_ns": 250661822071619,
+        "kind": "system_stage",
+        "parent_call": 60,
+        "phase": "TX2",
+        "returned": true,
+        "start_ns": 250661814117190,
+        "system_job": null,
+        "thread": 281474842444992
+      },
+      {
+        "action": "claim_sent_async",
+        "call": 62,
+        "caller": "_check_lifetime",
+        "caller_flag": true,
+        "cleanup_flag": null,
+        "current_flag": true,
+        "end_ns": 250661831127560,
+        "kind": "check_system",
+        "parent_call": null,
+        "phase": "TX2",
+        "returned": true,
+        "start_ns": 250661822308831,
+        "system_job": null,
+        "thread": 281474842444992
+      },
+      {
+        "action": "claim_sent_async",
+        "call": 63,
+        "caller": "_system_capture_current",
+        "caller_flag": null,
+        "cleanup_flag": false,
+        "current_flag": null,
+        "end_ns": 250661831091120,
+        "kind": "system_stage",
+        "parent_call": 62,
+        "phase": "TX2",
+        "returned": true,
+        "start_ns": 250661822351177,
+        "system_job": null,
+        "thread": 281474842444992
+      },
+      {
+        "action": "claim_sent_async",
+        "call": 64,
+        "caller": "_check_lifetime",
+        "caller_flag": false,
+        "cleanup_flag": null,
+        "current_flag": true,
+        "end_ns": 250661887195898,
+        "kind": "check_system",
+        "parent_call": null,
+        "phase": "TX2",
+        "returned": true,
+        "start_ns": 250661831498544,
+        "system_job": null,
+        "thread": 281474406019424
+      },
+      {
+        "action": "claim_sent_async",
+        "call": 65,
+        "caller": "_system_capture_current",
+        "caller_flag": null,
+        "cleanup_flag": false,
+        "current_flag": null,
+        "end_ns": 250661887156512,
+        "kind": "system_stage",
+        "parent_call": 64,
+        "phase": "TX2",
+        "returned": true,
+        "start_ns": 250661831559143,
+        "system_job": null,
+        "thread": 281474406019424
+      },
+      {
+        "action": "claim_sent_async",
+        "call": 66,
+        "caller": "_system_stage",
+        "caller_flag": null,
+        "cleanup_flag": null,
+        "current_flag": null,
+        "end_ns": 250661876693769,
+        "kind": "setting_parent",
+        "parent_call": 65,
+        "phase": "TX2",
+        "returned": true,
+        "start_ns": 250661831580703,
+        "system_job": null,
+        "thread": 281474406019424
+      },
+      {
+        "action": "claim_sent_async",
+        "call": 67,
+        "caller": "_setting_parent_metadata",
+        "caller_flag": null,
+        "cleanup_flag": null,
+        "current_flag": null,
+        "end_ns": 250661831613303,
+        "kind": "configuration_current",
+        "parent_call": 66,
+        "phase": "TX2",
+        "returned": true,
+        "start_ns": 250661831594330,
+        "system_job": null,
+        "thread": 281474406019424
+      },
+      {
+        "action": "claim_sent_async",
+        "call": 68,
+        "caller": "_setting_parent_metadata",
+        "caller_flag": null,
+        "cleanup_flag": null,
+        "current_flag": null,
+        "end_ns": 250661871986980,
+        "kind": "match_record",
+        "parent_call": 66,
+        "phase": "TX2",
+        "returned": true,
+        "start_ns": 250661831620170,
+        "system_job": null,
+        "thread": 281474406019424
+      },
+      {
+        "action": "claim_sent_async",
+        "call": 69,
+        "caller": "_check_lifetime",
+        "caller_flag": false,
+        "cleanup_flag": null,
+        "current_flag": true,
+        "end_ns": 250661921204773,
+        "kind": "check_system",
+        "parent_call": null,
+        "phase": "TX2",
+        "returned": true,
+        "start_ns": 250661888525461,
+        "system_job": null,
+        "thread": 281474406019424
+      },
+      {
+        "action": "claim_sent_async",
+        "call": 70,
+        "caller": "_system_capture_current",
+        "caller_flag": null,
+        "cleanup_flag": false,
+        "current_flag": null,
+        "end_ns": 250661921167906,
+        "kind": "system_stage",
+        "parent_call": 69,
+        "phase": "TX2",
+        "returned": true,
+        "start_ns": 250661888598327,
+        "system_job": null,
+        "thread": 281474406019424
+      },
+      {
+        "action": "claim_sent_async",
+        "call": 71,
+        "caller": "_system_stage",
+        "caller_flag": null,
+        "cleanup_flag": null,
+        "current_flag": null,
+        "end_ns": 250661913830005,
+        "kind": "setting_parent",
+        "parent_call": 70,
+        "phase": "TX2",
+        "returned": true,
+        "start_ns": 250661888617833,
+        "system_job": null,
+        "thread": 281474406019424
+      },
+      {
+        "action": "claim_sent_async",
+        "call": 72,
+        "caller": "_setting_parent_metadata",
+        "caller_flag": null,
+        "cleanup_flag": null,
+        "current_flag": null,
+        "end_ns": 250661888650166,
+        "kind": "configuration_current",
+        "parent_call": 71,
+        "phase": "TX2",
+        "returned": true,
+        "start_ns": 250661888631300,
+        "system_job": null,
+        "thread": 281474406019424
+      },
+      {
+        "action": "claim_sent_async",
+        "call": 73,
+        "caller": "_setting_parent_metadata",
+        "caller_flag": null,
+        "cleanup_flag": null,
+        "current_flag": null,
+        "end_ns": 250661910255847,
+        "kind": "match_record",
+        "parent_call": 71,
+        "phase": "TX2",
+        "returned": true,
+        "start_ns": 250661888657286,
+        "system_job": null,
+        "thread": 281474406019424
+      },
+      {
+        "action": "claim_sent_async",
+        "call": 74,
+        "caller": "_check_lifetime",
+        "caller_flag": false,
+        "cleanup_flag": null,
+        "current_flag": true,
+        "end_ns": 250661955571724,
+        "kind": "check_system",
+        "parent_call": null,
+        "phase": "TX2",
+        "returned": true,
+        "start_ns": 250661922473003,
+        "system_job": 2,
+        "thread": 281474406019424
+      },
+      {
+        "action": "claim_sent_async",
+        "call": 75,
+        "caller": "_system_capture_current",
+        "caller_flag": null,
+        "cleanup_flag": false,
+        "current_flag": null,
+        "end_ns": 250661955532938,
+        "kind": "system_stage",
+        "parent_call": 74,
+        "phase": "TX2",
+        "returned": true,
+        "start_ns": 250661922544335,
+        "system_job": 2,
+        "thread": 281474406019424
+      },
+      {
+        "action": "claim_sent_async",
+        "call": 76,
+        "caller": "_system_stage",
+        "caller_flag": null,
+        "cleanup_flag": null,
+        "current_flag": null,
+        "end_ns": 250661947816573,
+        "kind": "setting_parent",
+        "parent_call": 75,
+        "phase": "TX2",
+        "returned": true,
+        "start_ns": 250661922563135,
+        "system_job": 2,
+        "thread": 281474406019424
+      },
+      {
+        "action": "claim_sent_async",
+        "call": 77,
+        "caller": "_setting_parent_metadata",
+        "caller_flag": null,
+        "cleanup_flag": null,
+        "current_flag": null,
+        "end_ns": 250661922597228,
+        "kind": "configuration_current",
+        "parent_call": 76,
+        "phase": "TX2",
+        "returned": true,
+        "start_ns": 250661922575895,
+        "system_job": 2,
+        "thread": 281474406019424
+      },
+      {
+        "action": "claim_sent_async",
+        "call": 78,
+        "caller": "_setting_parent_metadata",
+        "caller_flag": null,
+        "cleanup_flag": null,
+        "current_flag": null,
+        "end_ns": 250661944143229,
+        "kind": "match_record",
+        "parent_call": 76,
+        "phase": "TX2",
+        "returned": true,
+        "start_ns": 250661922603375,
+        "system_job": 2,
+        "thread": 281474406019424
+      },
+      {
+        "action": "claim_sent_async",
+        "call": 79,
+        "caller": "_publish_native_system",
+        "caller_flag": false,
+        "cleanup_flag": null,
+        "current_flag": null,
+        "end_ns": 250661989800024,
+        "kind": "check_system",
+        "parent_call": null,
+        "phase": "TX2",
+        "returned": true,
+        "start_ns": 250661956827621,
+        "system_job": 2,
+        "thread": 281474406019424
+      },
+      {
+        "action": "claim_sent_async",
+        "call": 80,
+        "caller": "_system_capture_current",
+        "caller_flag": null,
+        "cleanup_flag": false,
+        "current_flag": null,
+        "end_ns": 250661989762677,
+        "kind": "system_stage",
+        "parent_call": 79,
+        "phase": "TX2",
+        "returned": true,
+        "start_ns": 250661956901274,
+        "system_job": 2,
+        "thread": 281474406019424
+      },
+      {
+        "action": "claim_sent_async",
+        "call": 81,
+        "caller": "_system_stage",
+        "caller_flag": null,
+        "cleanup_flag": null,
+        "current_flag": null,
+        "end_ns": 250661982023886,
+        "kind": "setting_parent",
+        "parent_call": 80,
+        "phase": "TX2",
+        "returned": true,
+        "start_ns": 250661956920567,
+        "system_job": 2,
+        "thread": 281474406019424
+      },
+      {
+        "action": "claim_sent_async",
+        "call": 82,
+        "caller": "_setting_parent_metadata",
+        "caller_flag": null,
+        "cleanup_flag": null,
+        "current_flag": null,
+        "end_ns": 250661956950780,
+        "kind": "configuration_current",
+        "parent_call": 81,
+        "phase": "TX2",
+        "returned": true,
+        "start_ns": 250661956932900,
+        "system_job": 2,
+        "thread": 281474406019424
+      },
+      {
+        "action": "claim_sent_async",
+        "call": 83,
+        "caller": "_setting_parent_metadata",
+        "caller_flag": null,
+        "cleanup_flag": null,
+        "current_flag": null,
+        "end_ns": 250661978401048,
+        "kind": "match_record",
+        "parent_call": 81,
+        "phase": "TX2",
+        "returned": true,
+        "start_ns": 250661956956940,
+        "system_job": 2,
+        "thread": 281474406019424
+      },
+      {
+        "action": "claim_sent_async",
+        "call": 84,
+        "caller": "check_generation",
+        "caller_flag": null,
+        "cleanup_flag": null,
+        "current_flag": null,
+        "end_ns": 250661989852143,
+        "kind": "configuration_current",
+        "parent_call": null,
+        "phase": "TX2",
+        "returned": true,
+        "start_ns": 250661989829997,
+        "system_job": 2,
+        "thread": 281474406019424
+      },
+      {
+        "action": "claim_sent_async",
+        "call": 85,
+        "caller": "check_generation",
+        "caller_flag": null,
+        "cleanup_flag": null,
+        "current_flag": null,
+        "end_ns": 250661990691790,
+        "kind": "configuration_current",
+        "parent_call": null,
+        "phase": "TX2",
+        "returned": true,
+        "start_ns": 250661990675230,
+        "system_job": 2,
+        "thread": 281474406019424
+      },
+      {
+        "action": "claim_sent_async",
+        "call": 86,
+        "caller": "_check_lifetime",
+        "caller_flag": false,
+        "cleanup_flag": null,
+        "current_flag": true,
+        "end_ns": 250662027514562,
+        "kind": "check_system",
+        "parent_call": null,
+        "phase": "TX2",
+        "returned": true,
+        "start_ns": 250661990715710,
+        "system_job": 2,
+        "thread": 281474406019424
+      },
+      {
+        "action": "claim_sent_async",
+        "call": 87,
+        "caller": "_system_capture_current",
+        "caller_flag": null,
+        "cleanup_flag": false,
+        "current_flag": null,
+        "end_ns": 250662027476922,
+        "kind": "system_stage",
+        "parent_call": 86,
+        "phase": "TX2",
+        "returned": true,
+        "start_ns": 250661990783883,
+        "system_job": 2,
+        "thread": 281474406019424
+      },
+      {
+        "action": "claim_sent_async",
+        "call": 88,
+        "caller": "_system_stage",
+        "caller_flag": null,
+        "cleanup_flag": null,
+        "current_flag": null,
+        "end_ns": 250662016756421,
+        "kind": "setting_parent",
+        "parent_call": 87,
+        "phase": "TX2",
+        "returned": true,
+        "start_ns": 250661990802496,
+        "system_job": 2,
+        "thread": 281474406019424
+      },
+      {
+        "action": "claim_sent_async",
+        "call": 89,
+        "caller": "_setting_parent_metadata",
+        "caller_flag": null,
+        "cleanup_flag": null,
+        "current_flag": null,
+        "end_ns": 250661990828962,
+        "kind": "configuration_current",
+        "parent_call": 88,
+        "phase": "TX2",
+        "returned": true,
+        "start_ns": 250661990814216,
+        "system_job": 2,
+        "thread": 281474406019424
+      },
+      {
+        "action": "claim_sent_async",
+        "call": 90,
+        "caller": "_setting_parent_metadata",
+        "caller_flag": null,
+        "cleanup_flag": null,
+        "current_flag": null,
+        "end_ns": 250662013048544,
+        "kind": "match_record",
+        "parent_call": 88,
+        "phase": "TX2",
+        "returned": true,
+        "start_ns": 250661990835069,
+        "system_job": 2,
+        "thread": 281474406019424
+      },
+      {
+        "action": "claim_sent_async",
+        "call": 91,
+        "caller": "prepare_native_paper_system",
+        "caller_flag": false,
+        "cleanup_flag": null,
+        "current_flag": null,
+        "end_ns": 250662533905297,
+        "kind": "check_system",
+        "parent_call": null,
+        "phase": "TX2",
+        "returned": true,
+        "start_ns": 250662496537622,
+        "system_job": 2,
+        "thread": 281474414473568
+      },
+      {
+        "action": "claim_sent_async",
+        "call": 92,
+        "caller": "_system_capture_current",
+        "caller_flag": null,
+        "cleanup_flag": false,
+        "current_flag": null,
+        "end_ns": 250662533864910,
+        "kind": "system_stage",
+        "parent_call": 91,
+        "phase": "TX2",
+        "returned": true,
+        "start_ns": 250662496630595,
+        "system_job": 2,
+        "thread": 281474414473568
+      },
+      {
+        "action": "claim_sent_async",
+        "call": 93,
+        "caller": "_system_stage",
+        "caller_flag": null,
+        "cleanup_flag": null,
+        "current_flag": null,
+        "end_ns": 250662526009147,
+        "kind": "setting_parent",
+        "parent_call": 92,
+        "phase": "TX2",
+        "returned": true,
+        "start_ns": 250662496650235,
+        "system_job": 2,
+        "thread": 281474414473568
+      },
+      {
+        "action": "claim_sent_async",
+        "call": 94,
+        "caller": "_setting_parent_metadata",
+        "caller_flag": null,
+        "cleanup_flag": null,
+        "current_flag": null,
+        "end_ns": 250662496685435,
+        "kind": "configuration_current",
+        "parent_call": 93,
+        "phase": "TX2",
+        "returned": true,
+        "start_ns": 250662496666661,
+        "system_job": 2,
+        "thread": 281474414473568
+      },
+      {
+        "action": "claim_sent_async",
+        "call": 95,
+        "caller": "_setting_parent_metadata",
+        "caller_flag": null,
+        "cleanup_flag": null,
+        "current_flag": null,
+        "end_ns": 250662521307251,
+        "kind": "match_record",
+        "parent_call": 93,
+        "phase": "TX2",
+        "returned": true,
+        "start_ns": 250662496691421,
+        "system_job": 2,
+        "thread": 281474414473568
+      },
+      {
+        "action": "claim_sent_async",
+        "call": 96,
+        "caller": "_check_lifetime",
+        "caller_flag": false,
+        "cleanup_flag": null,
+        "current_flag": true,
+        "end_ns": 250662824793663,
+        "kind": "check_system",
+        "parent_call": null,
+        "phase": "TX2",
+        "returned": true,
+        "start_ns": 250662791444209,
+        "system_job": 2,
+        "thread": 281474414473568
+      },
+      {
+        "action": "claim_sent_async",
+        "call": 97,
+        "caller": "_system_capture_current",
+        "caller_flag": null,
+        "cleanup_flag": false,
+        "current_flag": null,
+        "end_ns": 250662824753010,
+        "kind": "system_stage",
+        "parent_call": 96,
+        "phase": "TX2",
+        "returned": true,
+        "start_ns": 250662791540969,
+        "system_job": 2,
+        "thread": 281474414473568
+      },
+      {
+        "action": "claim_sent_async",
+        "call": 98,
+        "caller": "_system_stage",
+        "caller_flag": null,
+        "cleanup_flag": null,
+        "current_flag": null,
+        "end_ns": 250662817071284,
+        "kind": "setting_parent",
+        "parent_call": 97,
+        "phase": "TX2",
+        "returned": true,
+        "start_ns": 250662791561808,
+        "system_job": 2,
+        "thread": 281474414473568
+      },
+      {
+        "action": "claim_sent_async",
+        "call": 99,
+        "caller": "_setting_parent_metadata",
+        "caller_flag": null,
+        "cleanup_flag": null,
+        "current_flag": null,
+        "end_ns": 250662791595422,
+        "kind": "configuration_current",
+        "parent_call": 98,
+        "phase": "TX2",
+        "returned": true,
+        "start_ns": 250662791575035,
+        "system_job": 2,
+        "thread": 281474414473568
+      },
+      {
+        "action": "claim_sent_async",
+        "call": 100,
+        "caller": "_setting_parent_metadata",
+        "caller_flag": null,
+        "cleanup_flag": null,
+        "current_flag": null,
+        "end_ns": 250662813375007,
+        "kind": "match_record",
+        "parent_call": 98,
+        "phase": "TX2",
+        "returned": true,
+        "start_ns": 250662791601688,
+        "system_job": 2,
+        "thread": 281474414473568
+      },
+      {
+        "action": "submit_system",
+        "call": 101,
+        "caller": "check_generation",
+        "caller_flag": null,
+        "cleanup_flag": null,
+        "current_flag": null,
+        "end_ns": 250664748463710,
+        "exception": {
+          "message": "native configuration is not this current source",
+          "trace": [
+            {
+              "line": 1074,
+              "name": "measured",
+              "path": "/data/test-runs/DIAG-P5-BOUNDARY-NATIVE-e97d7f-B-20261124T103632Z/B/work/tests/unit/service/test_native_paper_market_delivery.py"
+            },
+            {
+              "line": 1468,
+              "name": "_current",
+              "path": "/data/test-runs/DIAG-P5-BOUNDARY-NATIVE-e97d7f-B-20261124T103632Z/B/work/src/trader/risk/paper_config.py"
+            }
+          ],
+          "type": "PaperConfigurationUnavailable"
+        },
+        "kind": "configuration_current",
+        "parent_call": null,
+        "phase": "TX2",
+        "start_ns": 250664745488654,
+        "system_job": 2,
+        "thread": 281474406019424
+      }
+    ]
+  ],
+  "SYSTEM-BOUNDARY-DIAG": [
+    {
+      "actions": [
+        {
+          "deadline_ns": 250664688157149,
+          "end_ns": 250664750823558,
+          "exception": {
+            "message": "",
+            "trace": [
+              {
+                "line": 577,
+                "name": "claim_sent_async",
+                "path": "/data/test-runs/DIAG-P5-BOUNDARY-NATIVE-e97d7f-B-20261124T103632Z/B/work/src/trader/sys/service/paper_order_records.py"
+              },
+              {
+                "line": 750,
+                "name": "operation",
+                "path": "/data/test-runs/DIAG-P5-BOUNDARY-NATIVE-e97d7f-B-20261124T103632Z/B/work/tests/unit/service/test_native_paper_market_delivery.py"
+              },
+              {
+                "line": 424,
+                "name": "claim_sent_async",
+                "path": "/data/test-runs/DIAG-P5-BOUNDARY-NATIVE-e97d7f-B-20261124T103632Z/B/work/src/trader/sys/service/paper_order_records.py"
+              },
+              {
+                "line": 3936,
+                "name": "commit_system_async",
+                "path": "/data/test-runs/DIAG-P5-BOUNDARY-NATIVE-e97d7f-B-20261124T103632Z/B/work/src/trader/risk/native_paper.py"
+              },
+              {
+                "line": 562,
+                "name": "_publish",
+                "path": "/data/test-runs/DIAG-P5-BOUNDARY-NATIVE-e97d7f-B-20261124T103632Z/B/work/src/trader/sys/service/paper_runtime.py"
+              },
+              {
+                "line": 464,
+                "name": "_observe",
+                "path": "/data/test-runs/DIAG-P5-BOUNDARY-NATIVE-e97d7f-B-20261124T103632Z/B/work/src/trader/sys/service/paper_runtime.py"
+              },
+              {
+                "line": 98,
+                "name": "collect",
+                "path": "/data/test-runs/DIAG-P5-BOUNDARY-NATIVE-e97d7f-B-20261124T103632Z/B/work/src/trader/sys/service/retained_job.py"
+              },
+              {
+                "line": 115,
+                "name": "__aexit__",
+                "path": "/usr/local/lib/python3.14/asyncio/timeouts.py"
+              }
+            ],
+            "type": "TimeoutError"
+          },
+          "key": "DispatchKey(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', purpose=<DispatchPurpose.SETTING_LEVERAGE: 'SETTING_LEVERAGE'>, attempt=0, slice=0)",
+          "operation": "submit_system",
+          "start_ns": 250658688200908
+        },
+        {
+          "deadline_ns": 250664688157149,
+          "end_ns": 250661747874720,
+          "key": "DispatchKey(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', purpose=<DispatchPurpose.SETTING_LEVERAGE: 'SETTING_LEVERAGE'>, attempt=0, slice=0)",
+          "operation": "reserve_async",
+          "start_ns": 250658702146917
+        },
+        {
+          "deadline_ns": 250664688157149,
+          "end_ns": 250664745261336,
+          "exception": {
+            "message": "",
+            "trace": [
+              {
+                "line": 750,
+                "name": "operation",
+                "path": "/data/test-runs/DIAG-P5-BOUNDARY-NATIVE-e97d7f-B-20261124T103632Z/B/work/tests/unit/service/test_native_paper_market_delivery.py"
+              },
+              {
+                "line": 424,
+                "name": "claim_sent_async",
+                "path": "/data/test-runs/DIAG-P5-BOUNDARY-NATIVE-e97d7f-B-20261124T103632Z/B/work/src/trader/sys/service/paper_order_records.py"
+              },
+              {
+                "line": 3936,
+                "name": "commit_system_async",
+                "path": "/data/test-runs/DIAG-P5-BOUNDARY-NATIVE-e97d7f-B-20261124T103632Z/B/work/src/trader/risk/native_paper.py"
+              },
+              {
+                "line": 562,
+                "name": "_publish",
+                "path": "/data/test-runs/DIAG-P5-BOUNDARY-NATIVE-e97d7f-B-20261124T103632Z/B/work/src/trader/sys/service/paper_runtime.py"
+              },
+              {
+                "line": 464,
+                "name": "_observe",
+                "path": "/data/test-runs/DIAG-P5-BOUNDARY-NATIVE-e97d7f-B-20261124T103632Z/B/work/src/trader/sys/service/paper_runtime.py"
+              },
+              {
+                "line": 98,
+                "name": "collect",
+                "path": "/data/test-runs/DIAG-P5-BOUNDARY-NATIVE-e97d7f-B-20261124T103632Z/B/work/src/trader/sys/service/retained_job.py"
+              },
+              {
+                "line": 115,
+                "name": "__aexit__",
+                "path": "/usr/local/lib/python3.14/asyncio/timeouts.py"
+              }
+            ],
+            "type": "TimeoutError"
+          },
+          "key": "DispatchKey(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', purpose=<DispatchPurpose.SETTING_LEVERAGE: 'SETTING_LEVERAGE'>, attempt=0, slice=0)",
+          "operation": "claim_sent_async",
+          "start_ns": 250661752649215
+        }
+      ],
+      "deadlines": [
+        {
+          "after_ns": 250657932417769,
+          "before_ns": 250657932411609,
+          "caller": "_modes_refused",
+          "handoff_ns": 6000000000,
+          "returned_deadline_ns": 250663932413276
+        },
+        {
+          "after_ns": 250658172348316,
+          "before_ns": 250658172341849,
+          "caller": "_modes_refused",
+          "handoff_ns": 6000000000,
+          "returned_deadline_ns": 250664172343756
+        },
+        {
+          "after_ns": 250658273348308,
+          "before_ns": 250658273345175,
+          "caller": "_config",
+          "handoff_ns": 6000000000,
+          "returned_deadline_ns": 250664273346201
+        },
+        {
+          "after_ns": 250658371821840,
+          "before_ns": 250658371818453,
+          "caller": "_quiet",
+          "handoff_ns": 6000000000,
+          "returned_deadline_ns": 250664371819573
+        },
+        {
+          "after_ns": 250658483469973,
+          "before_ns": 250658483466240,
+          "caller": "_quiet",
+          "handoff_ns": 6000000000,
+          "returned_deadline_ns": 250664483467640
+        },
+        {
+          "after_ns": 250658585862274,
+          "before_ns": 250658585858714,
+          "caller": "_quiet",
+          "handoff_ns": 6000000000,
+          "returned_deadline_ns": 250664585859994
+        },
+        {
+          "after_ns": 250658688159375,
+          "before_ns": 250658688156069,
+          "caller": "_write",
+          "handoff_ns": 6000000000,
+          "returned_deadline_ns": 250664688157149
+        }
+      ],
+      "fulls": [
+        {
+          "body_end_ns": 250660378917753,
+          "body_start_ns": 250659740593448,
+          "committed": true,
+          "end_ns": 250660380504287,
+          "job": 1,
+          "start_ns": 250659740530635,
+          "transaction_active": false
+        },
+        {
+          "body_end_ns": 250663431889272,
+          "body_start_ns": 250662791414076,
+          "committed": true,
+          "end_ns": 250663433291327,
+          "job": 2,
+          "start_ns": 250662791347930,
+          "transaction_active": false
+        }
+      ],
+      "jobs": [
+        {
+          "action": "reserve_async",
+          "cursor_after": 10,
+          "cursor_before": 9,
+          "deadline_ns": 250664688157149,
+          "end_ns": 250661741839368,
+          "job": 1,
+          "phase": "TX1",
+          "start_ns": 250658909121501
+        },
+        {
+          "action": "claim_sent_async",
+          "cursor_after": 11,
+          "cursor_before": 10,
+          "deadline_ns": 250664688157149,
+          "end_ns": 250664760729025,
+          "exception": {
+            "message": "native configuration is not this current source",
+            "trace": [
+              {
+                "line": 777,
+                "name": "publish",
+                "path": "/data/test-runs/DIAG-P5-BOUNDARY-NATIVE-e97d7f-B-20261124T103632Z/B/work/tests/unit/service/test_native_paper_market_delivery.py"
+              },
+              {
+                "line": 2138,
+                "name": "_publish_native_system",
+                "path": "/data/test-runs/DIAG-P5-BOUNDARY-NATIVE-e97d7f-B-20261124T103632Z/B/work/src/trader/store/repos/paper.py"
+              },
+              {
+                "line": 1474,
+                "name": "check_generation",
+                "path": "/data/test-runs/DIAG-P5-BOUNDARY-NATIVE-e97d7f-B-20261124T103632Z/B/work/src/trader/risk/paper_config.py"
+              },
+              {
+                "line": 1074,
+                "name": "measured",
+                "path": "/data/test-runs/DIAG-P5-BOUNDARY-NATIVE-e97d7f-B-20261124T103632Z/B/work/tests/unit/service/test_native_paper_market_delivery.py"
+              },
+              {
+                "line": 1468,
+                "name": "_current",
+                "path": "/data/test-runs/DIAG-P5-BOUNDARY-NATIVE-e97d7f-B-20261124T103632Z/B/work/src/trader/risk/paper_config.py"
+              }
+            ],
+            "type": "PaperConfigurationUnavailable"
+          },
+          "job": 2,
+          "phase": "TX2",
+          "start_ns": 250661922440296
+        }
+      ],
+      "settings": [
+        {
+          "exec.gate.read_timeout_ms": 6000,
+          "exec.gate.write_timeout_ms": 6000,
+          "exec.report_wait_ms": 30000
+        }
+      ],
+      "syncs": [
+        {
+          "actual_fingerprint": [
+            27,
+            2
+          ],
+          "actual_incremental": true,
+          "cursor_after": 9,
+          "cursor_before": 9,
+          "end_ns": 250659184650989,
+          "job": 1,
+          "prior_fingerprint": [
+            27,
+            2
+          ],
+          "prior_same_writer": true,
+          "start_ns": 250659069748802
+        },
+        {
+          "actual_fingerprint": [
+            29,
+            2
+          ],
+          "actual_incremental": true,
+          "cursor_after": 10,
+          "cursor_before": 9,
+          "end_ns": 250661485955962,
+          "job": 1,
+          "prior_fingerprint": [
+            29,
+            2
+          ],
+          "prior_same_writer": true,
+          "start_ns": 250660384560268
+        },
+        {
+          "actual_fingerprint": [
+            29,
+            2
+          ],
+          "actual_incremental": true,
+          "cursor_after": 10,
+          "cursor_before": 10,
+          "end_ns": 250662143472688,
+          "job": 2,
+          "prior_fingerprint": [
+            29,
+            2
+          ],
+          "prior_same_writer": true,
+          "start_ns": 250662075663643
+        },
+        {
+          "actual_fingerprint": [
+            31,
+            2
+          ],
+          "actual_incremental": true,
+          "cursor_after": 11,
+          "cursor_before": 10,
+          "end_ns": 250664422416119,
+          "job": 2,
+          "prior_fingerprint": [
+            31,
+            2
+          ],
+          "prior_same_writer": true,
+          "start_ns": 250663437347015
+        }
+      ],
+      "system_job_open_at_teardown": false
+    }
+  ],
+  "SETTING-ORIGIN-COST-DIAG": [
+    [
+      {
+        "action": null,
+        "caller": "publish_pending",
+        "end_ns": 250649118216750,
+        "kind": "next_machine",
+        "phase": null,
+        "start_ns": 250649118198763,
+        "system_job": null
+      },
+      {
+        "action": null,
+        "caller": "verify",
+        "end_ns": 250649186847454,
+        "kind": "event_decode",
+        "phase": null,
+        "raw_bytes": 706,
+        "raw_sha256": "6df70f6603b24a09636147122f7eabbe0171b942cf8799d13975a4ad2ace3691",
+        "start_ns": 250649186625216,
+        "system_job": null
+      },
+      {
+        "action": null,
+        "caller": "verify",
+        "end_ns": 250649188978050,
+        "kind": "event_decode",
+        "phase": null,
+        "raw_bytes": 9713,
+        "raw_sha256": "c1db8fff1bbd5970d063b2ad5bfe29949284c3b99187523e2cceb9e28d35c0b1",
+        "start_ns": 250649188157310,
+        "system_job": null
+      },
+      {
+        "action": null,
+        "caller": "verify",
+        "end_ns": 250649192406730,
+        "kind": "next_machine",
+        "phase": null,
+        "start_ns": 250649192397330,
+        "system_job": null
+      },
+      {
+        "action": null,
+        "caller": "publish_pending",
+        "end_ns": 250655664052693,
+        "kind": "next_machine",
+        "phase": null,
+        "start_ns": 250655664037960,
+        "system_job": null
+      },
+      {
+        "action": null,
+        "caller": "preview_machine",
+        "end_ns": 250656041383140,
+        "kind": "next_machine",
+        "phase": null,
+        "start_ns": 250656041365714,
+        "system_job": null
+      },
+      {
+        "action": null,
+        "caller": "verify",
+        "end_ns": 250656612729289,
+        "kind": "event_decode",
+        "phase": null,
+        "raw_bytes": 1861752,
+        "raw_sha256": "41384e88d7f96aa6377788bb365e416dba43ea98bda8ea43bf31d9e4861c7a1d",
+        "start_ns": 250656502543117,
+        "system_job": null
+      },
+      {
+        "action": null,
+        "caller": "verify",
+        "end_ns": 250656616655417,
+        "kind": "event_decode",
+        "phase": null,
+        "raw_bytes": 706,
+        "raw_sha256": "6df70f6603b24a09636147122f7eabbe0171b942cf8799d13975a4ad2ace3691",
+        "start_ns": 250656616439726,
+        "system_job": null
+      },
+      {
+        "action": null,
+        "caller": "verify",
+        "end_ns": 250656716166728,
+        "kind": "next_machine",
+        "phase": null,
+        "start_ns": 250656716150875,
+        "system_job": null
+      },
+      {
+        "action": "reserve_async",
+        "adapters": [
+          {
+            "end_ns": 250659582335527,
+            "model": "TradeIntent",
+            "start_ns": 250659582275874
+          },
+          {
+            "end_ns": 250659584089460,
+            "model": "GateAnswer",
+            "start_ns": 250659584045154
+          },
+          {
+            "end_ns": 250659592767177,
+            "model": "RiskInputs",
+            "start_ns": 250659592712631
+          },
+          {
+            "end_ns": 250659605342677,
+            "model": "PaperFinancialCut",
+            "start_ns": 250659605284290
+          },
+          {
+            "end_ns": 250659639277578,
+            "model": "Annotated",
+            "start_ns": 250659638786342
+          },
+          {
+            "end_ns": 250659639934520,
+            "model": "Annotated",
+            "start_ns": 250659639339804
+          },
+          {
+            "end_ns": 250659640635247,
+            "model": "Annotated",
+            "start_ns": 250659640098532
+          },
+          {
+            "end_ns": 250659642637791,
+            "model": "Annotated",
+            "start_ns": 250659642080929
+          },
+          {
+            "end_ns": 250659643281666,
+            "model": "Annotated",
+            "start_ns": 250659642917656
+          },
+          {
+            "end_ns": 250659644189792,
+            "model": "Annotated",
+            "start_ns": 250659643802582
+          },
+          {
+            "end_ns": 250659663299893,
+            "model": "Annotated",
+            "start_ns": 250659662827430
+          },
+          {
+            "end_ns": 250659667806003,
+            "model": "Annotated",
+            "start_ns": 250659667404140
+          },
+          {
+            "end_ns": 250659678468145,
+            "model": "Annotated",
+            "start_ns": 250659677927149
+          },
+          {
+            "end_ns": 250659679150779,
+            "model": "Annotated",
+            "start_ns": 250659678590944
+          },
+          {
+            "end_ns": 250659682165768,
+            "model": "Annotated",
+            "start_ns": 250659679563803
+          },
+          {
+            "end_ns": 250659683827369,
+            "model": "PaperFinancialPolicy",
+            "start_ns": 250659683778102
+          },
+          {
+            "end_ns": 250659687633978,
+            "model": "Annotated",
+            "start_ns": 250659687124969
+          },
+          {
+            "end_ns": 250659688260933,
+            "model": "Annotated",
+            "start_ns": 250659687722044
+          },
+          {
+            "end_ns": 250659691231176,
+            "model": "Annotated",
+            "start_ns": 250659688668476
+          },
+          {
+            "end_ns": 250659697408847,
+            "model": "PaperFinancialPolicy",
+            "start_ns": 250659697356287
+          },
+          {
+            "end_ns": 250659718817942,
+            "model": "RiskLimitSet",
+            "start_ns": 250659718755382
+          },
+          {
+            "end_ns": 250659720902459,
+            "model": "SettingRequest",
+            "start_ns": 250659720859339
+          }
+        ],
+        "caller": "origin_bindings",
+        "end_ns": 250659726268829,
+        "kind": "origin",
+        "origin_phase": "TX1",
+        "parent_publication_id": "1fdf9afdcf1cf3d4d068c4acd7dc558a7ee320994b6c688a9a474ef959f1326f",
+        "phase": "TX1",
+        "start_ns": 250659581902371,
+        "system_job": 1
+      },
+      {
+        "action": "reserve_async",
+        "caller": "_native_system_journal_value",
+        "end_ns": 250659736680066,
+        "kind": "next_machine",
+        "phase": "TX1",
+        "start_ns": 250659726298589,
+        "system_job": 1
+      },
+      {
+        "action": "reserve_async",
+        "adapters": [
+          {
+            "end_ns": 250659791151696,
+            "model": "TradeIntent",
+            "start_ns": 250659791089750
+          },
+          {
+            "end_ns": 250659792928309,
+            "model": "GateAnswer",
+            "start_ns": 250659792885709
+          },
+          {
+            "end_ns": 250659801776865,
+            "model": "RiskInputs",
+            "start_ns": 250659801723038
+          },
+          {
+            "end_ns": 250659814664935,
+            "model": "PaperFinancialCut",
+            "start_ns": 250659814611642
+          },
+          {
+            "end_ns": 250659848136814,
+            "model": "Annotated",
+            "start_ns": 250659847645018
+          },
+          {
+            "end_ns": 250659850040852,
+            "model": "Annotated",
+            "start_ns": 250659849416710
+          },
+          {
+            "end_ns": 250659851169656,
+            "model": "Annotated",
+            "start_ns": 250659850621434
+          },
+          {
+            "end_ns": 250659851832704,
+            "model": "Annotated",
+            "start_ns": 250659851302748
+          },
+          {
+            "end_ns": 250659853889994,
+            "model": "Annotated",
+            "start_ns": 250659853512477
+          },
+          {
+            "end_ns": 250659854326711,
+            "model": "Annotated",
+            "start_ns": 250659853938847
+          },
+          {
+            "end_ns": 250659871057404,
+            "model": "Annotated",
+            "start_ns": 250659870589741
+          },
+          {
+            "end_ns": 250659875667060,
+            "model": "Annotated",
+            "start_ns": 250659875267810
+          },
+          {
+            "end_ns": 250659886273575,
+            "model": "Annotated",
+            "start_ns": 250659885742793
+          },
+          {
+            "end_ns": 250659886916303,
+            "model": "Annotated",
+            "start_ns": 250659886362641
+          },
+          {
+            "end_ns": 250659889909200,
+            "model": "Annotated",
+            "start_ns": 250659887330620
+          },
+          {
+            "end_ns": 250659891604119,
+            "model": "PaperFinancialPolicy",
+            "start_ns": 250659891551960
+          },
+          {
+            "end_ns": 250659896463947,
+            "model": "Annotated",
+            "start_ns": 250659895944871
+          },
+          {
+            "end_ns": 250659897199128,
+            "model": "Annotated",
+            "start_ns": 250659896654586
+          },
+          {
+            "end_ns": 250659900337943,
+            "model": "Annotated",
+            "start_ns": 250659897757110
+          },
+          {
+            "end_ns": 250659935585781,
+            "model": "PaperFinancialPolicy",
+            "start_ns": 250659935523848
+          },
+          {
+            "end_ns": 250659976628386,
+            "model": "RiskLimitSet",
+            "start_ns": 250659976560880
+          },
+          {
+            "end_ns": 250659978549784,
+            "model": "SettingRequest",
+            "start_ns": 250659978496904
+          }
+        ],
+        "caller": "origin_bindings",
+        "end_ns": 250659984179912,
+        "kind": "origin",
+        "origin_phase": "TX1",
+        "parent_publication_id": "1fdf9afdcf1cf3d4d068c4acd7dc558a7ee320994b6c688a9a474ef959f1326f",
+        "phase": "TX1",
+        "start_ns": 250659790709540,
+        "system_job": 1
+      },
+      {
+        "action": "reserve_async",
+        "adapters": [
+          {
+            "end_ns": 250660001829384,
+            "model": "TradeIntent",
+            "start_ns": 250660001767011
+          },
+          {
+            "end_ns": 250660003682836,
+            "model": "GateAnswer",
+            "start_ns": 250660003627610
+          },
+          {
+            "end_ns": 250660012727083,
+            "model": "RiskInputs",
+            "start_ns": 250660012655844
+          },
+          {
+            "end_ns": 250660031270748,
+            "model": "PaperFinancialCut",
+            "start_ns": 250660031204816
+          },
+          {
+            "end_ns": 250660086588119,
+            "model": "Annotated",
+            "start_ns": 250660086086550
+          },
+          {
+            "end_ns": 250660087774136,
+            "model": "Annotated",
+            "start_ns": 250660087153555
+          },
+          {
+            "end_ns": 250660088663236,
+            "model": "Annotated",
+            "start_ns": 250660088029561
+          },
+          {
+            "end_ns": 250660094679228,
+            "model": "Annotated",
+            "start_ns": 250660093959407
+          },
+          {
+            "end_ns": 250660095499608,
+            "model": "Annotated",
+            "start_ns": 250660095110144
+          },
+          {
+            "end_ns": 250660101334348,
+            "model": "Annotated",
+            "start_ns": 250660100797272
+          },
+          {
+            "end_ns": 250660165801179,
+            "model": "Annotated",
+            "start_ns": 250660165284316
+          },
+          {
+            "end_ns": 250660170503421,
+            "model": "Annotated",
+            "start_ns": 250660170037171
+          },
+          {
+            "end_ns": 250660181408534,
+            "model": "Annotated",
+            "start_ns": 250660180851978
+          },
+          {
+            "end_ns": 250660182070902,
+            "model": "Annotated",
+            "start_ns": 250660181501000
+          },
+          {
+            "end_ns": 250660185196743,
+            "model": "Annotated",
+            "start_ns": 250660182500312
+          },
+          {
+            "end_ns": 250660186996702,
+            "model": "PaperFinancialPolicy",
+            "start_ns": 250660186940396
+          },
+          {
+            "end_ns": 250660191118656,
+            "model": "Annotated",
+            "start_ns": 250660190562101
+          },
+          {
+            "end_ns": 250660191767158,
+            "model": "Annotated",
+            "start_ns": 250660191211655
+          },
+          {
+            "end_ns": 250660195041985,
+            "model": "Annotated",
+            "start_ns": 250660192385153
+          },
+          {
+            "end_ns": 250660196729771,
+            "model": "PaperFinancialPolicy",
+            "start_ns": 250660196677558
+          },
+          {
+            "end_ns": 250660219649561,
+            "model": "RiskLimitSet",
+            "start_ns": 250660219582108
+          },
+          {
+            "end_ns": 250660221566106,
+            "model": "SettingRequest",
+            "start_ns": 250660221521706
+          }
+        ],
+        "caller": "origin_bindings",
+        "end_ns": 250660227138115,
+        "kind": "origin",
+        "origin_phase": "TX1",
+        "parent_publication_id": "1fdf9afdcf1cf3d4d068c4acd7dc558a7ee320994b6c688a9a474ef959f1326f",
+        "phase": "TX1",
+        "start_ns": 250660001359094,
+        "system_job": 1
+      },
+      {
+        "action": "reserve_async",
+        "caller": "publish_pending",
+        "end_ns": 250660329942132,
+        "kind": "next_machine",
+        "phase": "TX1",
+        "start_ns": 250660316625492,
+        "system_job": 1
+      },
+      {
+        "action": "reserve_async",
+        "caller": "preview_machine",
+        "end_ns": 250660367634924,
+        "kind": "next_machine",
+        "phase": "TX1",
+        "start_ns": 250660356910343,
+        "system_job": 1
+      },
+      {
+        "action": "reserve_async",
+        "caller": "verify",
+        "end_ns": 250660599569201,
+        "kind": "event_decode",
+        "phase": "TX1",
+        "raw_bytes": 114681,
+        "raw_sha256": "329853194305651af14846b1ff5a74de8157154217a3ec79bfad41aef106e054",
+        "start_ns": 250660429018313,
+        "system_job": 1
+      },
+      {
+        "action": "reserve_async",
+        "adapters": [
+          {
+            "end_ns": 250660445400355,
+            "model": "TradeIntent",
+            "start_ns": 250660445337782
+          },
+          {
+            "end_ns": 250660447150007,
+            "model": "GateAnswer",
+            "start_ns": 250660447106928
+          },
+          {
+            "end_ns": 250660456026616,
+            "model": "RiskInputs",
+            "start_ns": 250660455958617
+          },
+          {
+            "end_ns": 250660468901113,
+            "model": "PaperFinancialCut",
+            "start_ns": 250660468831327
+          },
+          {
+            "end_ns": 250660501381427,
+            "model": "Annotated",
+            "start_ns": 250660500865631
+          },
+          {
+            "end_ns": 250660502111874,
+            "model": "Annotated",
+            "start_ns": 250660501499053
+          },
+          {
+            "end_ns": 250660502808562,
+            "model": "Annotated",
+            "start_ns": 250660502258193
+          },
+          {
+            "end_ns": 250660503463810,
+            "model": "Annotated",
+            "start_ns": 250660502931774
+          },
+          {
+            "end_ns": 250660504106698,
+            "model": "Annotated",
+            "start_ns": 250660503737261
+          },
+          {
+            "end_ns": 250660504545308,
+            "model": "Annotated",
+            "start_ns": 250660504157591
+          },
+          {
+            "end_ns": 250660522528338,
+            "model": "Annotated",
+            "start_ns": 250660522029102
+          },
+          {
+            "end_ns": 250660532482991,
+            "model": "Annotated",
+            "start_ns": 250660531997449
+          },
+          {
+            "end_ns": 250660545886044,
+            "model": "Annotated",
+            "start_ns": 250660545319742
+          },
+          {
+            "end_ns": 250660548596422,
+            "model": "Annotated",
+            "start_ns": 250660547954787
+          },
+          {
+            "end_ns": 250660553723821,
+            "model": "Annotated",
+            "start_ns": 250660550930070
+          },
+          {
+            "end_ns": 250660559627747,
+            "model": "PaperFinancialPolicy",
+            "start_ns": 250660559565455
+          },
+          {
+            "end_ns": 250660563648235,
+            "model": "Annotated",
+            "start_ns": 250660563105800
+          },
+          {
+            "end_ns": 250660564293137,
+            "model": "Annotated",
+            "start_ns": 250660563740835
+          },
+          {
+            "end_ns": 250660567300219,
+            "model": "Annotated",
+            "start_ns": 250660564711827
+          },
+          {
+            "end_ns": 250660569186751,
+            "model": "PaperFinancialPolicy",
+            "start_ns": 250660569125271
+          },
+          {
+            "end_ns": 250660590938070,
+            "model": "RiskLimitSet",
+            "start_ns": 250660590870871
+          },
+          {
+            "end_ns": 250660592823695,
+            "model": "SettingRequest",
+            "start_ns": 250660592778762
+          }
+        ],
+        "caller": "origin_bindings",
+        "end_ns": 250660598524796,
+        "kind": "origin",
+        "origin_phase": "TX1",
+        "parent_publication_id": "1fdf9afdcf1cf3d4d068c4acd7dc558a7ee320994b6c688a9a474ef959f1326f",
+        "phase": "TX1",
+        "start_ns": 250660444951972,
+        "system_job": 1
+      },
+      {
+        "action": "reserve_async",
+        "caller": "verify",
+        "end_ns": 250660837601177,
+        "kind": "event_decode",
+        "phase": "TX1",
+        "raw_bytes": 1861752,
+        "raw_sha256": "41384e88d7f96aa6377788bb365e416dba43ea98bda8ea43bf31d9e4861c7a1d",
+        "start_ns": 250660726044802,
+        "system_job": 1
+      },
+      {
+        "action": "reserve_async",
+        "caller": "verify",
+        "end_ns": 250660944694786,
+        "kind": "next_machine",
+        "phase": "TX1",
+        "start_ns": 250660933699408,
+        "system_job": 1
+      },
+      {
+        "action": "reserve_async",
+        "adapters": [
+          {
+            "end_ns": 250660962694709,
+            "model": "TradeIntent",
+            "start_ns": 250660962632576
+          },
+          {
+            "end_ns": 250660964478561,
+            "model": "GateAnswer",
+            "start_ns": 250660964433282
+          },
+          {
+            "end_ns": 250660973523369,
+            "model": "RiskInputs",
+            "start_ns": 250660973455409
+          },
+          {
+            "end_ns": 250660986853969,
+            "model": "PaperFinancialCut",
+            "start_ns": 250660986780330
+          },
+          {
+            "end_ns": 250661020884390,
+            "model": "Annotated",
+            "start_ns": 250661020379874
+          },
+          {
+            "end_ns": 250661021613571,
+            "model": "Annotated",
+            "start_ns": 250661020969043
+          },
+          {
+            "end_ns": 250661022555830,
+            "model": "Annotated",
+            "start_ns": 250661021981341
+          },
+          {
+            "end_ns": 250661025262195,
+            "model": "Annotated",
+            "start_ns": 250661024623400
+          },
+          {
+            "end_ns": 250661027101447,
+            "model": "Annotated",
+            "start_ns": 250661026676930
+          },
+          {
+            "end_ns": 250661027776788,
+            "model": "Annotated",
+            "start_ns": 250661027343498
+          },
+          {
+            "end_ns": 250661084289509,
+            "model": "Annotated",
+            "start_ns": 250661083781180
+          },
+          {
+            "end_ns": 250661105701791,
+            "model": "Annotated",
+            "start_ns": 250661105196075
+          },
+          {
+            "end_ns": 250661135007077,
+            "model": "Annotated",
+            "start_ns": 250661134464521
+          },
+          {
+            "end_ns": 250661135763751,
+            "model": "Annotated",
+            "start_ns": 250661135205235
+          },
+          {
+            "end_ns": 250661144024671,
+            "model": "Annotated",
+            "start_ns": 250661141424532
+          },
+          {
+            "end_ns": 250661161076442,
+            "model": "PaperFinancialPolicy",
+            "start_ns": 250661161021269
+          },
+          {
+            "end_ns": 250661170064703,
+            "model": "Annotated",
+            "start_ns": 250661169528787
+          },
+          {
+            "end_ns": 250661170725004,
+            "model": "Annotated",
+            "start_ns": 250661170173102
+          },
+          {
+            "end_ns": 250661173734980,
+            "model": "Annotated",
+            "start_ns": 250661171160121
+          },
+          {
+            "end_ns": 250661203659607,
+            "model": "PaperFinancialPolicy",
+            "start_ns": 250661203606461
+          },
+          {
+            "end_ns": 250661225132556,
+            "model": "RiskLimitSet",
+            "start_ns": 250661225070010
+          },
+          {
+            "end_ns": 250661226961514,
+            "model": "SettingRequest",
+            "start_ns": 250661226920488
+          }
+        ],
+        "caller": "origin_bindings",
+        "end_ns": 250661232391564,
+        "kind": "origin",
+        "origin_phase": "TX1",
+        "parent_publication_id": "1fdf9afdcf1cf3d4d068c4acd7dc558a7ee320994b6c688a9a474ef959f1326f",
+        "phase": "TX1",
+        "start_ns": 250660962216926,
+        "system_job": 1
+      },
+      {
+        "action": "reserve_async",
+        "adapters": [
+          {
+            "end_ns": 250661258818353,
+            "model": "TradeIntent",
+            "start_ns": 250661258759007
+          },
+          {
+            "end_ns": 250661260583819,
+            "model": "GateAnswer",
+            "start_ns": 250661260541366
+          },
+          {
+            "end_ns": 250661269351762,
+            "model": "RiskInputs",
+            "start_ns": 250661269292122
+          },
+          {
+            "end_ns": 250661284089391,
+            "model": "PaperFinancialCut",
+            "start_ns": 250661284031978
+          },
+          {
+            "end_ns": 250661326155801,
+            "model": "Annotated",
+            "start_ns": 250661325658298
+          },
+          {
+            "end_ns": 250661326818129,
+            "model": "Annotated",
+            "start_ns": 250661326217547
+          },
+          {
+            "end_ns": 250661327601749,
+            "model": "Annotated",
+            "start_ns": 250661327061953
+          },
+          {
+            "end_ns": 250661329004751,
+            "model": "Annotated",
+            "start_ns": 250661328465569
+          },
+          {
+            "end_ns": 250661332686095,
+            "model": "Annotated",
+            "start_ns": 250661332300805
+          },
+          {
+            "end_ns": 250661333167891,
+            "model": "Annotated",
+            "start_ns": 250661332775881
+          },
+          {
+            "end_ns": 250661355820577,
+            "model": "Annotated",
+            "start_ns": 250661355344314
+          },
+          {
+            "end_ns": 250661360295914,
+            "model": "Annotated",
+            "start_ns": 250661359867411
+          },
+          {
+            "end_ns": 250661370904603,
+            "model": "Annotated",
+            "start_ns": 250661370369927
+          },
+          {
+            "end_ns": 250661371549117,
+            "model": "Annotated",
+            "start_ns": 250661370992869
+          },
+          {
+            "end_ns": 250661374547627,
+            "model": "Annotated",
+            "start_ns": 250661371964874
+          },
+          {
+            "end_ns": 250661376198947,
+            "model": "PaperFinancialPolicy",
+            "start_ns": 250661376149521
+          },
+          {
+            "end_ns": 250661380237181,
+            "model": "Annotated",
+            "start_ns": 250661379698399
+          },
+          {
+            "end_ns": 250661380872243,
+            "model": "Annotated",
+            "start_ns": 250661380326834
+          },
+          {
+            "end_ns": 250661383841939,
+            "model": "Annotated",
+            "start_ns": 250661381285466
+          },
+          {
+            "end_ns": 250661385548139,
+            "model": "PaperFinancialPolicy",
+            "start_ns": 250661385496206
+          },
+          {
+            "end_ns": 250661406781889,
+            "model": "RiskLimitSet",
+            "start_ns": 250661406720236
+          },
+          {
+            "end_ns": 250661408596754,
+            "model": "SettingRequest",
+            "start_ns": 250661408556075
+          }
+        ],
+        "caller": "origin_bindings",
+        "end_ns": 250661413948618,
+        "kind": "origin",
+        "origin_phase": "TX1",
+        "parent_publication_id": "1fdf9afdcf1cf3d4d068c4acd7dc558a7ee320994b6c688a9a474ef959f1326f",
+        "phase": "TX1",
+        "start_ns": 250661258390676,
+        "system_job": 1
+      },
+      {
+        "action": "claim_sent_async",
+        "adapters": [
+          {
+            "end_ns": 250662624893689,
+            "model": "TradeIntent",
+            "start_ns": 250662624830636
+          },
+          {
+            "end_ns": 250662626646555,
+            "model": "GateAnswer",
+            "start_ns": 250662626603675
+          },
+          {
+            "end_ns": 250662635486444,
+            "model": "RiskInputs",
+            "start_ns": 250662635422485
+          },
+          {
+            "end_ns": 250662648426567,
+            "model": "PaperFinancialCut",
+            "start_ns": 250662648362728
+          },
+          {
+            "end_ns": 250662681386903,
+            "model": "Annotated",
+            "start_ns": 250662680890774
+          },
+          {
+            "end_ns": 250662682161910,
+            "model": "Annotated",
+            "start_ns": 250662681559289
+          },
+          {
+            "end_ns": 250662684863102,
+            "model": "Annotated",
+            "start_ns": 250662684213441
+          },
+          {
+            "end_ns": 250662686612435,
+            "model": "Annotated",
+            "start_ns": 250662686009080
+          },
+          {
+            "end_ns": 250662689210627,
+            "model": "Annotated",
+            "start_ns": 250662688776898
+          },
+          {
+            "end_ns": 250662689817223,
+            "model": "Annotated",
+            "start_ns": 250662689401213
+          },
+          {
+            "end_ns": 250662707528881,
+            "model": "Annotated",
+            "start_ns": 250662707025152
+          },
+          {
+            "end_ns": 250662712220443,
+            "model": "Annotated",
+            "start_ns": 250662711755260
+          },
+          {
+            "end_ns": 250662723616392,
+            "model": "Annotated",
+            "start_ns": 250662723043943
+          },
+          {
+            "end_ns": 250662724501585,
+            "model": "Annotated",
+            "start_ns": 250662723877030
+          },
+          {
+            "end_ns": 250662729319400,
+            "model": "Annotated",
+            "start_ns": 250662726523596
+          },
+          {
+            "end_ns": 250662733446820,
+            "model": "PaperFinancialPolicy",
+            "start_ns": 250662733381021
+          },
+          {
+            "end_ns": 250662737618347,
+            "model": "Annotated",
+            "start_ns": 250662737048845
+          },
+          {
+            "end_ns": 250662738338301,
+            "model": "Annotated",
+            "start_ns": 250662737735119
+          },
+          {
+            "end_ns": 250662741567889,
+            "model": "Annotated",
+            "start_ns": 250662738822364
+          },
+          {
+            "end_ns": 250662743600899,
+            "model": "PaperFinancialPolicy",
+            "start_ns": 250662743538179
+          },
+          {
+            "end_ns": 250662765870374,
+            "model": "RiskLimitSet",
+            "start_ns": 250662765805441
+          },
+          {
+            "end_ns": 250662767712053,
+            "model": "SettingRequest",
+            "start_ns": 250662767670946
+          }
+        ],
+        "caller": "origin_bindings",
+        "end_ns": 250662773514633,
+        "kind": "origin",
+        "origin_phase": "TX2",
+        "parent_publication_id": "82e7d8dfedaf28185e56dd0fcce69c2b200dfdee14e09538e1115bf693bc47c3",
+        "phase": "TX2",
+        "start_ns": 250662624414759,
+        "system_job": 2
+      },
+      {
+        "action": "claim_sent_async",
+        "caller": "_native_system_journal_value",
+        "end_ns": 250662787413602,
+        "kind": "next_machine",
+        "phase": "TX2",
+        "start_ns": 250662773545499,
+        "system_job": 2
+      },
+      {
+        "action": "claim_sent_async",
+        "adapters": [
+          {
+            "end_ns": 250662847795732,
+            "model": "TradeIntent",
+            "start_ns": 250662847729039
+          },
+          {
+            "end_ns": 250662849589118,
+            "model": "GateAnswer",
+            "start_ns": 250662849544305
+          },
+          {
+            "end_ns": 250662858696271,
+            "model": "RiskInputs",
+            "start_ns": 250662858630805
+          },
+          {
+            "end_ns": 250662871883726,
+            "model": "PaperFinancialCut",
+            "start_ns": 250662871815420
+          },
+          {
+            "end_ns": 250662914319600,
+            "model": "Annotated",
+            "start_ns": 250662913817790
+          },
+          {
+            "end_ns": 250662915045634,
+            "model": "Annotated",
+            "start_ns": 250662914394279
+          },
+          {
+            "end_ns": 250662916394970,
+            "model": "Annotated",
+            "start_ns": 250662915815521
+          },
+          {
+            "end_ns": 250662918614099,
+            "model": "Annotated",
+            "start_ns": 250662917953930
+          },
+          {
+            "end_ns": 250662920766868,
+            "model": "Annotated",
+            "start_ns": 250662920322765
+          },
+          {
+            "end_ns": 250662921251037,
+            "model": "Annotated",
+            "start_ns": 250662920834734
+          },
+          {
+            "end_ns": 250662941854113,
+            "model": "Annotated",
+            "start_ns": 250662941345930
+          },
+          {
+            "end_ns": 250662949055042,
+            "model": "Annotated",
+            "start_ns": 250662948571219
+          },
+          {
+            "end_ns": 250662960099993,
+            "model": "Annotated",
+            "start_ns": 250662959506878
+          },
+          {
+            "end_ns": 250662960849147,
+            "model": "Annotated",
+            "start_ns": 250662960221272
+          },
+          {
+            "end_ns": 250662964033428,
+            "model": "Annotated",
+            "start_ns": 250662961326783
+          },
+          {
+            "end_ns": 250662965731482,
+            "model": "PaperFinancialPolicy",
+            "start_ns": 250662965678469
+          },
+          {
+            "end_ns": 250662969590851,
+            "model": "Annotated",
+            "start_ns": 250662969071641
+          },
+          {
+            "end_ns": 250662970534883,
+            "model": "Annotated",
+            "start_ns": 250662969899888
+          },
+          {
+            "end_ns": 250662973779350,
+            "model": "Annotated",
+            "start_ns": 250662971009426
+          },
+          {
+            "end_ns": 250662975579469,
+            "model": "PaperFinancialPolicy",
+            "start_ns": 250662975522336
+          },
+          {
+            "end_ns": 250662997626493,
+            "model": "RiskLimitSet",
+            "start_ns": 250662997563413
+          },
+          {
+            "end_ns": 250662999518171,
+            "model": "SettingRequest",
+            "start_ns": 250662999466065
+          }
+        ],
+        "caller": "origin_bindings",
+        "end_ns": 250663005203339,
+        "kind": "origin",
+        "origin_phase": "TX2",
+        "parent_publication_id": "82e7d8dfedaf28185e56dd0fcce69c2b200dfdee14e09538e1115bf693bc47c3",
+        "phase": "TX2",
+        "start_ns": 250662847318136,
+        "system_job": 2
+      },
+      {
+        "action": "claim_sent_async",
+        "adapters": [
+          {
+            "end_ns": 250663024585704,
+            "model": "TradeIntent",
+            "start_ns": 250663024523264
+          },
+          {
+            "end_ns": 250663026650141,
+            "model": "GateAnswer",
+            "start_ns": 250663026592101
+          },
+          {
+            "end_ns": 250663035650882,
+            "model": "RiskInputs",
+            "start_ns": 250663035585229
+          },
+          {
+            "end_ns": 250663059100748,
+            "model": "PaperFinancialCut",
+            "start_ns": 250663059032855
+          },
+          {
+            "end_ns": 250663113069729,
+            "model": "Annotated",
+            "start_ns": 250663112557533
+          },
+          {
+            "end_ns": 250663113772564,
+            "model": "Annotated",
+            "start_ns": 250663113163128
+          },
+          {
+            "end_ns": 250663114452745,
+            "model": "Annotated",
+            "start_ns": 250663113915616
+          },
+          {
+            "end_ns": 250663115160246,
+            "model": "Annotated",
+            "start_ns": 250663114574944
+          },
+          {
+            "end_ns": 250663115832227,
+            "model": "Annotated",
+            "start_ns": 250663115457350
+          },
+          {
+            "end_ns": 250663116264730,
+            "model": "Annotated",
+            "start_ns": 250663115880693
+          },
+          {
+            "end_ns": 250663140117646,
+            "model": "Annotated",
+            "start_ns": 250663139599370
+          },
+          {
+            "end_ns": 250663148145169,
+            "model": "Annotated",
+            "start_ns": 250663147727919
+          },
+          {
+            "end_ns": 250663159287093,
+            "model": "Annotated",
+            "start_ns": 250663158711617
+          },
+          {
+            "end_ns": 250663160209605,
+            "model": "Annotated",
+            "start_ns": 250663159556851
+          },
+          {
+            "end_ns": 250663163504832,
+            "model": "Annotated",
+            "start_ns": 250663160685135
+          },
+          {
+            "end_ns": 250663165336604,
+            "model": "PaperFinancialPolicy",
+            "start_ns": 250663165277125
+          },
+          {
+            "end_ns": 250663169416625,
+            "model": "Annotated",
+            "start_ns": 250663168858683
+          },
+          {
+            "end_ns": 250663170142939,
+            "model": "Annotated",
+            "start_ns": 250663169514344
+          },
+          {
+            "end_ns": 250663173387820,
+            "model": "Annotated",
+            "start_ns": 250663170626175
+          },
+          {
+            "end_ns": 250663206432009,
+            "model": "PaperFinancialPolicy",
+            "start_ns": 250663206367103
+          },
+          {
+            "end_ns": 250663229262826,
+            "model": "RiskLimitSet",
+            "start_ns": 250663229195080
+          },
+          {
+            "end_ns": 250663231191784,
+            "model": "SettingRequest",
+            "start_ns": 250663231144131
+          }
+        ],
+        "caller": "origin_bindings",
+        "end_ns": 250663236826966,
+        "kind": "origin",
+        "origin_phase": "TX2",
+        "parent_publication_id": "82e7d8dfedaf28185e56dd0fcce69c2b200dfdee14e09538e1115bf693bc47c3",
+        "phase": "TX2",
+        "start_ns": 250663024125788,
+        "system_job": 2
+      },
+      {
+        "action": "claim_sent_async",
+        "caller": "publish_pending",
+        "end_ns": 250663337961343,
+        "kind": "next_machine",
+        "phase": "TX2",
+        "start_ns": 250663322852037,
+        "system_job": 2
+      },
+      {
+        "action": "claim_sent_async",
+        "caller": "preview_machine",
+        "end_ns": 250663420582735,
+        "kind": "next_machine",
+        "phase": "TX2",
+        "start_ns": 250663406542981,
+        "system_job": 2
+      },
+      {
+        "action": "claim_sent_async",
+        "caller": "verify",
+        "end_ns": 250663647650065,
+        "kind": "event_decode",
+        "phase": "TX2",
+        "raw_bytes": 114890,
+        "raw_sha256": "be492b46d318f6fb7842c7918a893291b133294024de6961e99901c10b1a9fc3",
+        "start_ns": 250663479798688,
+        "system_job": 2
+      },
+      {
+        "action": "claim_sent_async",
+        "adapters": [
+          {
+            "end_ns": 250663498958695,
+            "model": "TradeIntent",
+            "start_ns": 250663498896242
+          },
+          {
+            "end_ns": 250663500799880,
+            "model": "GateAnswer",
+            "start_ns": 250663500741681
+          },
+          {
+            "end_ns": 250663509944047,
+            "model": "RiskInputs",
+            "start_ns": 250663509874568
+          },
+          {
+            "end_ns": 250663524009281,
+            "model": "PaperFinancialCut",
+            "start_ns": 250663523943388
+          },
+          {
+            "end_ns": 250663557874383,
+            "model": "Annotated",
+            "start_ns": 250663557371947
+          },
+          {
+            "end_ns": 250663559919780,
+            "model": "Annotated",
+            "start_ns": 250663559266652
+          },
+          {
+            "end_ns": 250663562662412,
+            "model": "Annotated",
+            "start_ns": 250663562021217
+          },
+          {
+            "end_ns": 250663563330433,
+            "model": "Annotated",
+            "start_ns": 250663562797104
+          },
+          {
+            "end_ns": 250663563990055,
+            "model": "Annotated",
+            "start_ns": 250663563620697
+          },
+          {
+            "end_ns": 250663564421104,
+            "model": "Annotated",
+            "start_ns": 250663564039254
+          },
+          {
+            "end_ns": 250663585510962,
+            "model": "Annotated",
+            "start_ns": 250663585018126
+          },
+          {
+            "end_ns": 250663590100339,
+            "model": "Annotated",
+            "start_ns": 250663589630663
+          },
+          {
+            "end_ns": 250663601165730,
+            "model": "Annotated",
+            "start_ns": 250663600605895
+          },
+          {
+            "end_ns": 250663601810939,
+            "model": "Annotated",
+            "start_ns": 250663601255756
+          },
+          {
+            "end_ns": 250663604848248,
+            "model": "Annotated",
+            "start_ns": 250663602233762
+          },
+          {
+            "end_ns": 250663606693846,
+            "model": "PaperFinancialPolicy",
+            "start_ns": 250663606631820
+          },
+          {
+            "end_ns": 250663611015572,
+            "model": "Annotated",
+            "start_ns": 250663610447123
+          },
+          {
+            "end_ns": 250663611717379,
+            "model": "Annotated",
+            "start_ns": 250663611128157
+          },
+          {
+            "end_ns": 250663614939100,
+            "model": "Annotated",
+            "start_ns": 250663612198349
+          },
+          {
+            "end_ns": 250663616777419,
+            "model": "PaperFinancialPolicy",
+            "start_ns": 250663616719193
+          },
+          {
+            "end_ns": 250663639007268,
+            "model": "RiskLimitSet",
+            "start_ns": 250663638942281
+          },
+          {
+            "end_ns": 250663641009465,
+            "model": "SettingRequest",
+            "start_ns": 250663640955172
+          }
+        ],
+        "caller": "origin_bindings",
+        "end_ns": 250663646584487,
+        "kind": "origin",
+        "origin_phase": "TX2",
+        "parent_publication_id": "82e7d8dfedaf28185e56dd0fcce69c2b200dfdee14e09538e1115bf693bc47c3",
+        "phase": "TX2",
+        "start_ns": 250663498494552,
+        "system_job": 2
+      },
+      {
+        "action": "claim_sent_async",
+        "caller": "verify",
+        "end_ns": 250663820978052,
+        "kind": "event_decode",
+        "phase": "TX2",
+        "raw_bytes": 114681,
+        "raw_sha256": "329853194305651af14846b1ff5a74de8157154217a3ec79bfad41aef106e054",
+        "start_ns": 250663656038291,
+        "system_job": 2
+      },
+      {
+        "action": "claim_sent_async",
+        "adapters": [
+          {
+            "end_ns": 250663672311521,
+            "model": "TradeIntent",
+            "start_ns": 250663672248895
+          },
+          {
+            "end_ns": 250663674102227,
+            "model": "GateAnswer",
+            "start_ns": 250663674053214
+          },
+          {
+            "end_ns": 250663683086435,
+            "model": "RiskInputs",
+            "start_ns": 250663683019729
+          },
+          {
+            "end_ns": 250663695917879,
+            "model": "PaperFinancialCut",
+            "start_ns": 250663695849519
+          },
+          {
+            "end_ns": 250663728511965,
+            "model": "Annotated",
+            "start_ns": 250663728003902
+          },
+          {
+            "end_ns": 250663729360665,
+            "model": "Annotated",
+            "start_ns": 250663728736723
+          },
+          {
+            "end_ns": 250663730122819,
+            "model": "Annotated",
+            "start_ns": 250663729504477
+          },
+          {
+            "end_ns": 250663730830533,
+            "model": "Annotated",
+            "start_ns": 250663730274417
+          },
+          {
+            "end_ns": 250663731516901,
+            "model": "Annotated",
+            "start_ns": 250663731114571
+          },
+          {
+            "end_ns": 250663731992964,
+            "model": "Annotated",
+            "start_ns": 250663731576354
+          },
+          {
+            "end_ns": 250663749526383,
+            "model": "Annotated",
+            "start_ns": 250663749035894
+          },
+          {
+            "end_ns": 250663754154720,
+            "model": "Annotated",
+            "start_ns": 250663753698110
+          },
+          {
+            "end_ns": 250663768197687,
+            "model": "Annotated",
+            "start_ns": 250663767622998
+          },
+          {
+            "end_ns": 250663768886175,
+            "model": "Annotated",
+            "start_ns": 250663768321486
+          },
+          {
+            "end_ns": 250663771949231,
+            "model": "Annotated",
+            "start_ns": 250663769334825
+          },
+          {
+            "end_ns": 250663776533647,
+            "model": "PaperFinancialPolicy",
+            "start_ns": 250663776473661
+          },
+          {
+            "end_ns": 250663780497882,
+            "model": "Annotated",
+            "start_ns": 250663779920780
+          },
+          {
+            "end_ns": 250663781197890,
+            "model": "Annotated",
+            "start_ns": 250663780612855
+          },
+          {
+            "end_ns": 250663784330118,
+            "model": "Annotated",
+            "start_ns": 250663781656980
+          },
+          {
+            "end_ns": 250663790346457,
+            "model": "PaperFinancialPolicy",
+            "start_ns": 250663790285204
+          },
+          {
+            "end_ns": 250663812340241,
+            "model": "RiskLimitSet",
+            "start_ns": 250663812272561
+          },
+          {
+            "end_ns": 250663814279865,
+            "model": "SettingRequest",
+            "start_ns": 250663814226532
+          }
+        ],
+        "caller": "origin_bindings",
+        "end_ns": 250663819899767,
+        "kind": "origin",
+        "origin_phase": "TX1",
+        "parent_publication_id": "1fdf9afdcf1cf3d4d068c4acd7dc558a7ee320994b6c688a9a474ef959f1326f",
+        "phase": "TX2",
+        "start_ns": 250663671843325,
+        "system_job": 2
+      },
+      {
+        "action": "claim_sent_async",
+        "caller": "verify",
+        "end_ns": 250663930237751,
+        "kind": "next_machine",
+        "phase": "TX2",
+        "start_ns": 250663916570673,
+        "system_job": 2
+      },
+      {
+        "action": "claim_sent_async",
+        "adapters": [
+          {
+            "end_ns": 250663952518626,
+            "model": "TradeIntent",
+            "start_ns": 250663952457479
+          },
+          {
+            "end_ns": 250663954355771,
+            "model": "GateAnswer",
+            "start_ns": 250663954298345
+          },
+          {
+            "end_ns": 250663963346659,
+            "model": "RiskInputs",
+            "start_ns": 250663963280193
+          },
+          {
+            "end_ns": 250663976884031,
+            "model": "PaperFinancialCut",
+            "start_ns": 250663976817471
+          },
+          {
+            "end_ns": 250664017234161,
+            "model": "Annotated",
+            "start_ns": 250664016732965
+          },
+          {
+            "end_ns": 250664018852242,
+            "model": "Annotated",
+            "start_ns": 250664018244246
+          },
+          {
+            "end_ns": 250664019564689,
+            "model": "Annotated",
+            "start_ns": 250664019028707
+          },
+          {
+            "end_ns": 250664020222057,
+            "model": "Annotated",
+            "start_ns": 250664019684208
+          },
+          {
+            "end_ns": 250664020864972,
+            "model": "Annotated",
+            "start_ns": 250664020499268
+          },
+          {
+            "end_ns": 250664021297395,
+            "model": "Annotated",
+            "start_ns": 250664020914012
+          },
+          {
+            "end_ns": 250664038769389,
+            "model": "Annotated",
+            "start_ns": 250664038273273
+          },
+          {
+            "end_ns": 250664069093373,
+            "model": "Annotated",
+            "start_ns": 250664068598950
+          },
+          {
+            "end_ns": 250664085795813,
+            "model": "Annotated",
+            "start_ns": 250664085234324
+          },
+          {
+            "end_ns": 250664086517807,
+            "model": "Annotated",
+            "start_ns": 250664085905945
+          },
+          {
+            "end_ns": 250664089760781,
+            "model": "Annotated",
+            "start_ns": 250664086987176
+          },
+          {
+            "end_ns": 250664091770245,
+            "model": "PaperFinancialPolicy",
+            "start_ns": 250664091709632
+          },
+          {
+            "end_ns": 250664095811906,
+            "model": "Annotated",
+            "start_ns": 250664095256110
+          },
+          {
+            "end_ns": 250664096475407,
+            "model": "Annotated",
+            "start_ns": 250664095905678
+          },
+          {
+            "end_ns": 250664099696168,
+            "model": "Annotated",
+            "start_ns": 250664096933550
+          },
+          {
+            "end_ns": 250664101547460,
+            "model": "PaperFinancialPolicy",
+            "start_ns": 250664101488647
+          },
+          {
+            "end_ns": 250664123348645,
+            "model": "RiskLimitSet",
+            "start_ns": 250664123285166
+          },
+          {
+            "end_ns": 250664125207951,
+            "model": "SettingRequest",
+            "start_ns": 250664125159324
+          }
+        ],
+        "caller": "origin_bindings",
+        "end_ns": 250664130928918,
+        "kind": "origin",
+        "origin_phase": "TX2",
+        "parent_publication_id": "82e7d8dfedaf28185e56dd0fcce69c2b200dfdee14e09538e1115bf693bc47c3",
+        "phase": "TX2",
+        "start_ns": 250663952073803,
+        "system_job": 2
+      },
+      {
+        "action": "claim_sent_async",
+        "adapters": [
+          {
+            "end_ns": 250664161842257,
+            "model": "TradeIntent",
+            "start_ns": 250664161778818
+          },
+          {
+            "end_ns": 250664163688256,
+            "model": "GateAnswer",
+            "start_ns": 250664163631856
+          },
+          {
+            "end_ns": 250664172698331,
+            "model": "RiskInputs",
+            "start_ns": 250664172625718
+          },
+          {
+            "end_ns": 250664200963704,
+            "model": "PaperFinancialCut",
+            "start_ns": 250664200894718
+          },
+          {
+            "end_ns": 250664254173145,
+            "model": "Annotated",
+            "start_ns": 250664253666536
+          },
+          {
+            "end_ns": 250664254923086,
+            "model": "Annotated",
+            "start_ns": 250664254255145
+          },
+          {
+            "end_ns": 250664256206702,
+            "model": "Annotated",
+            "start_ns": 250664255606214
+          },
+          {
+            "end_ns": 250664257268467,
+            "model": "Annotated",
+            "start_ns": 250664256578713
+          },
+          {
+            "end_ns": 250664258069514,
+            "model": "Annotated",
+            "start_ns": 250664257670411
+          },
+          {
+            "end_ns": 250664262981995,
+            "model": "Annotated",
+            "start_ns": 250664262456306
+          },
+          {
+            "end_ns": 250664283532897,
+            "model": "Annotated",
+            "start_ns": 250664283020941
+          },
+          {
+            "end_ns": 250664288242913,
+            "model": "Annotated",
+            "start_ns": 250664287767690
+          },
+          {
+            "end_ns": 250664299230145,
+            "model": "Annotated",
+            "start_ns": 250664298640629
+          },
+          {
+            "end_ns": 250664299938566,
+            "model": "Annotated",
+            "start_ns": 250664299349357
+          },
+          {
+            "end_ns": 250664303143113,
+            "model": "Annotated",
+            "start_ns": 250664300406349
+          },
+          {
+            "end_ns": 250664305004445,
+            "model": "PaperFinancialPolicy",
+            "start_ns": 250664304943166
+          },
+          {
+            "end_ns": 250664309222212,
+            "model": "Annotated",
+            "start_ns": 250664308636630
+          },
+          {
+            "end_ns": 250664310111724,
+            "model": "Annotated",
+            "start_ns": 250664309484076
+          },
+          {
+            "end_ns": 250664313323365,
+            "model": "Annotated",
+            "start_ns": 250664310595174
+          },
+          {
+            "end_ns": 250664315172551,
+            "model": "PaperFinancialPolicy",
+            "start_ns": 250664315112058
+          },
+          {
+            "end_ns": 250664337357786,
+            "model": "RiskLimitSet",
+            "start_ns": 250664337290867
+          },
+          {
+            "end_ns": 250664339282171,
+            "model": "SettingRequest",
+            "start_ns": 250664339231878
+          }
+        ],
+        "caller": "origin_bindings",
+        "end_ns": 250664344857086,
+        "kind": "origin",
+        "origin_phase": "TX2",
+        "parent_publication_id": "82e7d8dfedaf28185e56dd0fcce69c2b200dfdee14e09538e1115bf693bc47c3",
+        "phase": "TX2",
+        "start_ns": 250664161356048,
+        "system_job": 2
+      }
+    ]
+  ],
+  "NATIVE-RISK-FIRST-CAUSE-DIAG": [
+    {
+      "current": [
+        {
+          "age_ns": 2270484687,
+          "as_of_ns": 1795516649398367720,
+          "ceiling_sha256": "fc0a4316b45684ce966de7cd7b01f6cd8316c9e5f6062f8ce04f7ff9839a5cca",
+          "economic_audit_sequence": 10,
+          "economic_event_id": "a70cee9b029606d32c96449bd4b4d463ae30bdcfc4774d5a66d4da0720153eaa",
+          "facts_ceiling_sha256": "fc0a4316b45684ce966de7cd7b01f6cd8316c9e5f6062f8ce04f7ff9839a5cca",
+          "max_age_ns": 10000000000,
+          "now_utc_ns": 1795516651668852407,
+          "returned_reason": "",
+          "risk_publication_id": "e79c61c3680e27580c44b559732eb15e1ef9fabb37a6b1f742b8624107873267",
+          "risk_revision": 1,
+          "source_version": 2
+        },
+        {
+          "age_ns": 9576435854,
+          "as_of_ns": 1795516649398367720,
+          "ceiling_sha256": "fc0a4316b45684ce966de7cd7b01f6cd8316c9e5f6062f8ce04f7ff9839a5cca",
+          "economic_audit_sequence": 10,
+          "economic_event_id": "a70cee9b029606d32c96449bd4b4d463ae30bdcfc4774d5a66d4da0720153eaa",
+          "facts_ceiling_sha256": "fc0a4316b45684ce966de7cd7b01f6cd8316c9e5f6062f8ce04f7ff9839a5cca",
+          "max_age_ns": 10000000000,
+          "now_utc_ns": 1795516658974803574,
+          "returned_reason": "",
+          "risk_publication_id": "1fdf9afdcf1cf3d4d068c4acd7dc558a7ee320994b6c688a9a474ef959f1326f",
+          "risk_revision": 2,
+          "source_version": 2
+        }
+      ],
+      "reads": [
+        {
+          "activations": [],
+          "book": "PAPER",
+          "end_mono_ns": 250650105440810,
+          "functional_deadline_ns": 250677553747161,
+          "funding": [
+            {
+              "as_of_utc_ns": 1795516651592581977,
+              "last_rate": "-0.0002500",
+              "predicted_rate": "0.00010000",
+              "symbol": "BTCUSDT",
+              "venue": "USD_M"
+            }
+          ],
+          "human_integrity_enabled": false,
+          "markets": [
+            {
+              "integrity": null,
+              "last_price": "82805",
+              "last_price_as_of_utc_ns": 1795516651567000000,
+              "liquidity": {
+                "depth": {
+                  "as_of_utc_ns": 1795516651580353062,
+                  "ask_complete": true,
+                  "ask_notional": "2212284.90030",
+                  "ask_quantity": "26.728",
+                  "band_fraction": "0.005",
+                  "best_ask": "82763.90",
+                  "best_bid": "82763.80",
+                  "bid_complete": true,
+                  "bid_notional": "3378773.03200",
+                  "bid_quantity": "40.827",
+                  "symbol": "BTCUSDT"
+                },
+                "impact": null,
+                "source": "MARKET_VIEW",
+                "symbol": "BTCUSDT",
+                "top": {
+                  "as_of_utc_ns": 1795516651377491271,
+                  "best_ask": "82763.90",
+                  "best_bid": "82763.80"
+                },
+                "volume": {
+                  "as_of_utc_ns": 1795516651567000000,
+                  "quote_volume_24h": "1192032000"
+                }
+              },
+              "mark": {
+                "as_of_utc_ns": 1795516651245185876,
+                "funding_rate": "0.00010000",
+                "index_price": "82830.84",
+                "mark_price": "82786.24",
+                "next_funding_ms": 1795520175146
+              },
+              "quality": {
+                "as_of_utc_ns": 1795516650784268485,
+                "book_judged": true,
+                "excluded": false,
+                "gate_open": true,
+                "ntc_codes": [],
+                "provisional": false,
+                "state": "FRESH",
+                "symbol": "BTCUSDT",
+                "venue": "USD_M"
+              },
+              "series": {
+                "as_of_utc_ns": 1795516651597400578,
+                "bar_count": 998,
+                "first_open_ms": 1791921600000,
+                "gap_count": 0,
+                "incomplete": false,
+                "last_open_ms": 1795510800000,
+                "symbol": "BTCUSDT",
+                "timeframe": "1h"
+              },
+              "sessions": null,
+              "sessions_as_of_utc_ns": null,
+              "symbol": "BTCUSDT",
+              "venue": "USD_M"
+            }
+          ],
+          "max_guard_age_ns": 10000000000,
+          "operating": {
+            "ai_available": true,
+            "as_of_utc_ns": 1795516651598220612,
+            "audit_ok": true,
+            "db_ok": true,
+            "malformed_ai_response": false
+          },
+          "read_start_mono_ns": 250650069734803,
+          "receptions_after": [
+            250649751678054,
+            250649883944023
+          ],
+          "receptions_before": [
+            250649751678054,
+            250649883944023
+          ],
+          "start_mono_ns": 250650069696950,
+          "venue_operating": [
+            {
+              "as_of_utc_ns": 1795516651590460181,
+              "clock_usable": true,
+              "exchange_degraded": false,
+              "exchange_inconsistent": false,
+              "live_lock_passed": false,
+              "network_down": false,
+              "reconciliation": "CLEAN",
+              "unknown_position_symbols": [],
+              "venue_id": "BINANCE",
+              "withdrawal_permission_detected": false
+            }
+          ]
+        },
+        {
+          "activations": [],
+          "book": "PAPER",
+          "end_mono_ns": 250657414234275,
+          "functional_deadline_ns": 250677553747161,
+          "funding": [
+            {
+              "as_of_utc_ns": 1795516658902049943,
+              "last_rate": "-0.0002500",
+              "predicted_rate": "0.00010000",
+              "symbol": "BTCUSDT",
+              "venue": "USD_M"
+            }
+          ],
+          "human_integrity_enabled": false,
+          "markets": [
+            {
+              "integrity": null,
+              "last_price": "82805",
+              "last_price_as_of_utc_ns": 1795516658878000000,
+              "liquidity": {
+                "depth": {
+                  "as_of_utc_ns": 1795516658891077124,
+                  "ask_complete": true,
+                  "ask_notional": "2212284.90030",
+                  "ask_quantity": "26.728",
+                  "band_fraction": "0.005",
+                  "best_ask": "82763.90",
+                  "best_bid": "82763.80",
+                  "bid_complete": true,
+                  "bid_notional": "3378773.03200",
+                  "bid_quantity": "40.827",
+                  "symbol": "BTCUSDT"
+                },
+                "impact": null,
+                "source": "MARKET_VIEW",
+                "symbol": "BTCUSDT",
+                "top": {
+                  "as_of_utc_ns": 1795516658781824559,
+                  "best_ask": "82763.90",
+                  "best_bid": "82763.80"
+                },
+                "volume": {
+                  "as_of_utc_ns": 1795516658878000000,
+                  "quote_volume_24h": "1192032000"
+                }
+              },
+              "mark": {
+                "as_of_utc_ns": 1795516658224605697,
+                "funding_rate": "0.00010000",
+                "index_price": "82830.84",
+                "mark_price": "82786.24",
+                "next_funding_ms": 1795520175146
+              },
+              "quality": {
+                "as_of_utc_ns": 1795516658442153236,
+                "book_judged": true,
+                "excluded": false,
+                "gate_open": true,
+                "ntc_codes": [],
+                "provisional": false,
+                "state": "FRESH",
+                "symbol": "BTCUSDT",
+                "venue": "USD_M"
+              },
+              "series": {
+                "as_of_utc_ns": 1795516658906336015,
+                "bar_count": 998,
+                "first_open_ms": 1791921600000,
+                "gap_count": 0,
+                "incomplete": false,
+                "last_open_ms": 1795510800000,
+                "symbol": "BTCUSDT",
+                "timeframe": "1h"
+              },
+              "sessions": null,
+              "sessions_as_of_utc_ns": null,
+              "symbol": "BTCUSDT",
+              "venue": "USD_M"
+            }
+          ],
+          "max_guard_age_ns": 10000000000,
+          "operating": {
+            "ai_available": true,
+            "as_of_utc_ns": 1795516658907093169,
+            "audit_ok": true,
+            "db_ok": true,
+            "malformed_ai_response": false
+          },
+          "read_start_mono_ns": 250657380987968,
+          "receptions_after": [
+            250656731085968,
+            250657288277950
+          ],
+          "receptions_before": [
+            250656731085968,
+            250657288277950
+          ],
+          "start_mono_ns": 250657380952382,
+          "venue_operating": [
+            {
+              "as_of_utc_ns": 1795516658900244224,
+              "clock_usable": true,
+              "exchange_degraded": false,
+              "exchange_inconsistent": false,
+              "live_lock_passed": false,
+              "network_down": false,
+              "reconciliation": "CLEAN",
+              "unknown_position_symbols": [],
+              "venue_id": "BINANCE",
+              "withdrawal_permission_detected": false
+            }
+          ]
+        }
+      ],
+      "unavailable": []
+    }
+  ],
+  "ORIGIN-CALL-DIAG": [
+    {
+      "calls": [],
+      "load_after": {
+        "/proc/loadavg": "1.78 1.37 1.51 1/384 10476",
+        "/sys/fs/cgroup/cpu.max": "max 100000",
+        "/sys/fs/cgroup/cpu.stat": "usage_usec 3723962925\nuser_usec 3626803975\nsystem_usec 97158950\nnr_periods 0\nnr_throttled 0\nthrottled_usec 0",
+        "/sys/fs/cgroup/memory.current": "689168384"
+      },
+      "load_before": {
+        "/proc/loadavg": "1.35 1.25 1.48 1/385 10397",
+        "/sys/fs/cgroup/cpu.max": "max 100000",
+        "/sys/fs/cgroup/cpu.stat": "usage_usec 3691276531\nuser_usec 3594802644\nsystem_usec 96473886\nnr_periods 0\nnr_throttled 0\nthrottled_usec 0",
+        "/sys/fs/cgroup/memory.current": "595791872"
+      }
+    }
+  ],
+  "HANDOFF-DIAG": [
+    {
+      "cutoff": 250664688157149,
+      "deadline": 250670688157149,
+      "key": "DispatchKey(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', purpose=<DispatchPurpose.SETTING_LEVERAGE: 'SETTING_LEVERAGE'>, attempt=0, slice=0)",
+      "latest_sign": 250670688157149,
+      "now": 250661748082291,
+      "stage": "dispatch-enter",
+      "state": "CREATED",
+      "uncertainty_limit": 1000000000
+    },
+    {
+      "exception": "TimeoutError",
+      "message": "",
+      "stage": "dispatch-exception"
+    }
+  ]
+}

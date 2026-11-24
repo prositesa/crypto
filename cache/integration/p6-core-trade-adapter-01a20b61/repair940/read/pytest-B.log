@@ -1,0 +1,352 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/service/test_trade_core_dispatch.py tests/unit/service/test_brain_portal_view.py tests/unit/marketdata/test_trade_display_owner.py::test_actual_hub_seeds_merged_tickers_borrows_prints_and_joins_owned_tasks tests/unit/dash/test_server.py tests/unit/dash/test_http_trade.py tests/unit/dash/test_http_market_stream.py
+..F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/service/test_trade_core_dispatch.py::test_actual_public_dispatcher_trade_semantics[legacy_stream_is_unchanged]", "kind": "failed", "fingerprint": "fe5266e4b3c321b4d70d4538a0c612c27bed7b9eaa9680b11b433520d2ffc574", "lines": ["E   AssertionError"]}
+.F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/service/test_trade_core_dispatch.py::test_actual_public_dispatcher_trade_semantics[two_feed_loss_counts_and_contiguous_sequence]", "kind": "failed", "fingerprint": "fe5266e4b3c321b4d70d4538a0c612c27bed7b9eaa9680b11b433520d2ffc574", "lines": ["E   AssertionError"]}
+....F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/service/test_trade_core_dispatch.py::test_actual_public_dispatcher_trade_semantics[blocked_native_writer_stops_pulling_and_retires]", "kind": "failed", "fingerprint": "813b16b45eaada7416320526ec21b4f8c5815e0977ac1d6ce24f51670ef9ee45", "lines": ["E   asyncio.exceptions.CancelledError", "E   TimeoutError", "E   AssertionError"]}
+................................................F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/dash/test_http_market_stream.py::test_real_paired_sse_frames_and_scalar_health_coexist_then_disconnect_retires", "kind": "failed", "fingerprint": "963e4ac2f3469ac804cafa2aff6cd6c3fb346b71afabe6e462cc4845ccd042ed", "lines": ["E   assert 503 == 200"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/dash/test_http_market_stream.py::test_real_durable_revoke_closes_idle_or_backpressured_stream_before_another_send[False]", "kind": "failed", "fingerprint": "4be8d3865aa5c3a4643a577f64cb65e14d979af4f05af5ce1bf5e953d8ce6cd8", "lines": ["E   Failed: DID NOT RAISE AdmissionRefusedError"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/dash/test_http_market_stream.py::test_real_durable_revoke_closes_idle_or_backpressured_stream_before_another_send[True]", "kind": "failed", "fingerprint": "fbba688052b6975dd0219076874b61abf65aa1492f97a4e04663231403e4a001", "lines": ["E   ValueError: invalid message", "E   trader_dash.core.PortalCoreRefusedError: PORTAL_CORE_READ_REFUSED", "E   asyncio.exceptions.CancelledError", "E   TimeoutError"]}
+.....F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/dash/test_http_market_stream.py::test_stream_requires_current_cookie_and_same_origin_and_one_reservation", "kind": "failed", "fingerprint": "a6c88e10edb1e05d08ac8987d53f604b18b6626c0f2a95818d20c9f8cd03a83b", "lines": ["E   StopIteration", "E   RuntimeError: coroutine raised StopIteration"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/dash/test_http_market_stream.py::test_two_actual_devices_have_distinct_channels_and_revocation_is_isolated", "kind": "failed", "fingerprint": "888b41c40120e438a0fa55b26d1b4e4a54e2dc12ff91a699941213e57c0d4f14", "lines": ["E   assert 0 == 2", "E    +  where 0 = len(())"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/dash/test_http_market_stream.py::test_abort_and_select_reserves_a_new_native_channel_while_old_task_retires", "kind": "failed", "fingerprint": "47f020439b1b23bd0dbb0c6c9f6490f578828af44ac2191c37b838b79c78e616", "lines": ["E   KeyError: <Task cancelled name='Task-518' coro=<exchange() done, defined at /work/tests/unit/dash/test_http_reads.py:N>>"]}
+    [100%]
+=================================== FAILURES ===================================
+__ test_actual_public_dispatcher_trade_semantics[legacy_stream_is_unchanged] ___
+tests/unit/service/test_trade_core_dispatch.py:34: in test_actual_public_dispatcher_trade_semantics
+    asyncio.run(run())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_trade_core_dispatch.py:32: in run
+    await scenario(tmp_path)
+tests/unit/service/trade_core_native_controls.py:470: in legacy_stream_is_unchanged
+    assert frame == wire.encode_reply(expected)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError
+_ test_actual_public_dispatcher_trade_semantics[two_feed_loss_counts_and_contiguous_sequence] _
+tests/unit/service/test_trade_core_dispatch.py:34: in test_actual_public_dispatcher_trade_semantics
+    asyncio.run(run())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_trade_core_dispatch.py:32: in run
+    await scenario(tmp_path)
+tests/unit/service/trade_core_native_controls.py:553: in two_feed_loss_counts_and_contiguous_sequence
+    async with running(tmp_path, inputs, native=native) as actual:
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:221: in __aexit__
+    await anext(self.gen)
+tests/unit/service/trade_core_native_controls.py:277: in running
+    assert all(
+E   AssertionError
+_ test_actual_public_dispatcher_trade_semantics[blocked_native_writer_stops_pulling_and_retires] _
+tests/unit/service/trade_core_native_controls.py:733: in _await_blocked_writer
+    await blocked.wait()
+/usr/local/lib/python3.14/asyncio/locks.py:213: in wait
+    await fut
+E   asyncio.exceptions.CancelledError
+
+The above exception was the direct cause of the following exception:
+tests/unit/service/trade_core_native_controls.py:270: in running
+    yield case
+tests/unit/service/trade_core_native_controls.py:776: in blocked_native_writer_stops_pulling_and_retires
+    await _await_blocked_writer(peer_writer)
+tests/unit/service/trade_core_native_controls.py:732: in _await_blocked_writer
+    async with asyncio.timeout(_WAIT):
+               ^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/timeouts.py:115: in __aexit__
+    raise TimeoutError from exc_val
+E   TimeoutError
+
+During handling of the above exception, another exception occurred:
+tests/unit/service/test_trade_core_dispatch.py:34: in test_actual_public_dispatcher_trade_semantics
+    asyncio.run(run())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_trade_core_dispatch.py:32: in run
+    await scenario(tmp_path)
+tests/unit/service/trade_core_native_controls.py:758: in blocked_native_writer_stops_pulling_and_retires
+    async with running(tmp_path, inputs, native=native) as actual:
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:235: in __aexit__
+    await self.gen.athrow(value)
+tests/unit/service/trade_core_native_controls.py:277: in running
+    assert all(
+E   AssertionError
+_ test_real_paired_sse_frames_and_scalar_health_coexist_then_disconnect_retires _
+tests/unit/dash/test_http_market_stream.py:148: in test_real_paired_sse_frames_and_scalar_health_coexist_then_disconnect_retires
+    hubrig.run_hub(rig, scenario)
+tests/unit/marketdata/hubrig.py:672: in run_hub
+    run_async(main())
+tests/unit/marketdata/support.py:150: in run_async
+    return asyncio.run(coroutine)
+           ^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/marketdata/hubrig.py:667: in main
+    await scenario()
+tests/unit/dash/test_http_market_stream.py:119: in scenario
+    assert browser.messages[0]["status"] == 200
+E   assert 503 == 200
+_ test_real_durable_revoke_closes_idle_or_backpressured_stream_before_another_send[False] _
+tests/unit/dash/test_http_market_stream.py:189: in test_real_durable_revoke_closes_idle_or_backpressured_stream_before_another_send
+    hubrig.run_hub(rig, scenario)
+tests/unit/marketdata/hubrig.py:672: in run_hub
+    run_async(main())
+tests/unit/marketdata/support.py:150: in run_async
+    return asyncio.run(coroutine)
+           ^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/marketdata/hubrig.py:667: in main
+    await scenario()
+tests/unit/dash/test_http_market_stream.py:173: in scenario
+    with pytest.raises(AdmissionRefusedError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE AdmissionRefusedError
+_ test_real_durable_revoke_closes_idle_or_backpressured_stream_before_another_send[True] _
+src/trader_dash/core.py:600: in __aenter__
+    await self.close()
+src/trader_dash/core.py:704: in close
+    raise primary
+src/trader_dash/core.py:596: in __aenter__
+    await task
+src/trader_dash/core.py:585: in _open
+    hw.market_channel_ack(frame, self._request_id)
+src/trader_domain/health_wire.py:615: in market_channel_ack
+    value = _market_channel_message(frame, request_id, "market.subscribe")
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/health_wire.py:609: in _market_channel_message
+    raise ValueError("invalid message")
+E   ValueError: invalid message
+
+The above exception was the direct cause of the following exception:
+src/trader_dash/app.py:683: in __call__
+    await self._execute(value, receive, actual_send)
+src/trader_dash/app.py:622: in _execute
+    await self._stream(value, receive, send)
+src/trader_dash/app.py:568: in _stream
+    await owner.run(symbols, receive, send)
+src/trader_dash/http_market_stream.py:285: in run
+    await self.close()
+src/trader_dash/http_market_stream.py:348: in close
+    raise result
+src/trader_dash/http_market_stream.py:336: in close
+    await asyncio.shield(cleanup)
+src/trader_dash/http_market_stream.py:324: in _finish
+    raise primary
+src/trader_dash/http_market_stream.py:264: in run
+    await self._relay(symbols, send)
+src/trader_dash/http_market_stream.py:146: in _relay
+    await self._wait(asyncio.create_task(channel.__aenter__()))
+src/trader_dash/http_market_stream.py:139: in _wait
+    result = operation.result()
+             ^^^^^^^^^^^^^^^^^^
+src/trader_dash/core.py:602: in __aenter__
+    raise refused from secondary
+E   trader_dash.core.PortalCoreRefusedError: PORTAL_CORE_READ_REFUSED
+
+During handling of the above exception, another exception occurred:
+tests/unit/dash/test_http_market_stream.py:174: in scenario
+    await task
+tests/unit/dash/test_http_reads.py:115: in exchange
+    await application(
+/opt/venv/lib/python3.14/site-packages/fastapi/applications.py:1215: in __call__
+    await super().__call__(scope, receive, send)
+/opt/venv/lib/python3.14/site-packages/starlette/applications.py:96: in __call__
+    await self.middleware_stack(scope, receive, send)
+/opt/venv/lib/python3.14/site-packages/starlette/middleware/errors.py:164: in __call__
+    await self.app(scope, receive, _send)
+/opt/venv/lib/python3.14/site-packages/fastapi/telemetry/_asgi.py:151: in __call__
+    await self.app(scope, receive, send)
+/opt/venv/lib/python3.14/site-packages/starlette/middleware/exceptions.py:63: in __call__
+    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+/opt/venv/lib/python3.14/site-packages/starlette/_exception_handler.py:42: in wrapped_app
+    await app(scope, receive, sender)
+/opt/venv/lib/python3.14/site-packages/fastapi/middleware/asyncexitstack.py:18: in __call__
+    await self.app(scope, receive, send)
+/opt/venv/lib/python3.14/site-packages/starlette/routing.py:676: in __call__
+    await self.middleware_stack(scope, receive, send)
+/opt/venv/lib/python3.14/site-packages/fastapi/routing.py:2786: in app
+    await route.handle(scope, receive, send)
+/opt/venv/lib/python3.14/site-packages/starlette/routing.py:457: in handle
+    await self.app(scope, receive, send)
+src/trader_dash/app.py:921: in __call__
+    await owned.http(scope, receive, actual_send)
+src/trader_dash/app.py:700: in __call__
+    await cast("Awaitable[None]", _HTTP._request_refused(self, scope, send, 503))
+src/trader_dash/app.py:458: in _request_refused
+    await cast("Awaitable[None]", _HTTP._public_refused(self, scope, send, status))
+src/trader_dash/app.py:438: in _public_refused
+    await _error(send, status)
+src/trader_dash/app.py:732: in _error
+    await send({"type": "http.response.body", "body": body})
+src/trader_dash/app.py:914: in actual_send
+    await send(message)
+/opt/venv/lib/python3.14/site-packages/starlette/_exception_handler.py:39: in sender
+    await send(message)
+/opt/venv/lib/python3.14/site-packages/starlette/middleware/errors.py:161: in _send
+    await send(message)
+tests/unit/dash/test_http_reads.py:110: in send
+    await delivery.send(message)
+tests/unit/dash/test_http_market_stream.py:58: in send
+    await self.block.wait()
+/usr/local/lib/python3.14/asyncio/locks.py:213: in wait
+    await fut
+E   asyncio.exceptions.CancelledError
+
+The above exception was the direct cause of the following exception:
+tests/unit/dash/test_http_market_stream.py:189: in test_real_durable_revoke_closes_idle_or_backpressured_stream_before_another_send
+    hubrig.run_hub(rig, scenario)
+tests/unit/marketdata/hubrig.py:672: in run_hub
+    run_async(main())
+tests/unit/marketdata/support.py:150: in run_async
+    return asyncio.run(coroutine)
+           ^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/marketdata/hubrig.py:667: in main
+    await scenario()
+tests/unit/dash/test_http_market_stream.py:165: in scenario
+    async with asyncio.timeout(_WAIT):
+               ^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/timeouts.py:115: in __aexit__
+    raise TimeoutError from exc_val
+E   TimeoutError
+___ test_stream_requires_current_cookie_and_same_origin_and_one_reservation ____
+tests/unit/dash/test_http_market_stream.py:249: in scenario
+    assert duplicate.status == 503
+           ^^^^^^^^^^^^^^^^
+tests/unit/dash/test_http_reads.py:53: in status
+    value: object = next(
+E   StopIteration
+
+The above exception was the direct cause of the following exception:
+tests/unit/dash/test_http_market_stream.py:260: in test_stream_requires_current_cookie_and_same_origin_and_one_reservation
+    hubrig.run_hub(rig, scenario)
+tests/unit/marketdata/hubrig.py:672: in run_hub
+    run_async(main())
+tests/unit/marketdata/support.py:150: in run_async
+    return asyncio.run(coroutine)
+           ^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/marketdata/hubrig.py:667: in main
+    await scenario()
+E   RuntimeError: coroutine raised StopIteration
+__ test_two_actual_devices_have_distinct_channels_and_revocation_is_isolated ___
+tests/unit/dash/test_http_market_stream.py:308: in test_two_actual_devices_have_distinct_channels_and_revocation_is_isolated
+    hubrig.run_hub(rig, scenario)
+tests/unit/marketdata/hubrig.py:672: in run_hub
+    run_async(main())
+tests/unit/marketdata/support.py:150: in run_async
+    return asyncio.run(coroutine)
+           ^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/marketdata/hubrig.py:667: in main
+    await scenario()
+tests/unit/dash/test_http_market_stream.py:285: in scenario
+    assert len(owners) == 2
+E   assert 0 == 2
+E    +  where 0 = len(())
+__ test_abort_and_select_reserves_a_new_native_channel_while_old_task_retires __
+tests/unit/dash/test_http_market_stream.py:354: in test_abort_and_select_reserves_a_new_native_channel_while_old_task_retires
+    hubrig.run_hub(rig, scenario)
+tests/unit/marketdata/hubrig.py:672: in run_hub
+    run_async(main())
+tests/unit/marketdata/support.py:150: in run_async
+    return asyncio.run(coroutine)
+           ^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/marketdata/hubrig.py:667: in main
+    await scenario()
+tests/unit/dash/test_http_market_stream.py:328: in scenario
+    old_owner = http._stream_owners[old_task]
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   KeyError: <Task cancelled name='Task-518' coro=<exchange() done, defined at /work/tests/unit/dash/test_http_reads.py:80>>
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_trade_core_dispatch.py::test_actual_public_dispatcher_trade_semantics[legacy_stream_is_unchanged]
+FAILED tests/unit/service/test_trade_core_dispatch.py::test_actual_public_dispatcher_trade_semantics[two_feed_loss_counts_and_contiguous_sequence]
+FAILED tests/unit/service/test_trade_core_dispatch.py::test_actual_public_dispatcher_trade_semantics[blocked_native_writer_stops_pulling_and_retires]
+FAILED tests/unit/dash/test_http_market_stream.py::test_real_paired_sse_frames_and_scalar_health_coexist_then_disconnect_retires
+FAILED tests/unit/dash/test_http_market_stream.py::test_real_durable_revoke_closes_idle_or_backpressured_stream_before_another_send[False]
+FAILED tests/unit/dash/test_http_market_stream.py::test_real_durable_revoke_closes_idle_or_backpressured_stream_before_another_send[True]
+FAILED tests/unit/dash/test_http_market_stream.py::test_stream_requires_current_cookie_and_same_origin_and_one_reservation
+FAILED tests/unit/dash/test_http_market_stream.py::test_two_actual_devices_have_distinct_channels_and_revocation_is_isolated
+FAILED tests/unit/dash/test_http_market_stream.py::test_abort_and_select_reserves_a_new_native_channel_while_old_task_retires
+9 failed, 60 passed in 95.66s (0:01:35)
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-24T10:25:14.075329+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 258004, "steps": {"snapshot": {"exit": 0, "seconds": 58.8, "tail": "{\"files\": 2805, \"directories\": 212, \"skipped\": 0}", "files": 2805, "directories": 212, "skipped": 0}, "install": {"exit": 0, "seconds": 2.7, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 98.9, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 9, "passed": 60}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_trade_core_dispatch.py::test_actual_public_dispatcher_trade_semantics[legacy_stream_is_unchanged]", "kind": "failed", "fingerprint": "fe5266e4b3c321b4d70d4538a0c612c27bed7b9eaa9680b11b433520d2ffc574", "lines": ["E   AssertionError"]}, {"id": "tests/unit/service/test_trade_core_dispatch.py::test_actual_public_dispatcher_trade_semantics[two_feed_loss_counts_and_contiguous_sequence]", "kind": "failed", "fingerprint": "fe5266e4b3c321b4d70d4538a0c612c27bed7b9eaa9680b11b433520d2ffc574", "lines": ["E   AssertionError"]}, {"id": "tests/unit/service/test_trade_core_dispatch.py::test_actual_public_dispatcher_trade_semantics[blocked_native_writer_stops_pulling_and_retires]", "kind": "failed", "fingerprint": "813b16b45eaada7416320526ec21b4f8c5815e0977ac1d6ce24f51670ef9ee45", "lines": ["E   asyncio.exceptions.CancelledError", "E   TimeoutError", "E   AssertionError"]}, {"id": "tests/unit/dash/test_http_market_stream.py::test_real_paired_sse_frames_and_scalar_health_coexist_then_disconnect_retires", "kind": "failed", "fingerprint": "963e4ac2f3469ac804cafa2aff6cd6c3fb346b71afabe6e462cc4845ccd042ed", "lines": ["E   assert 503 == 200"]}, {"id": "tests/unit/dash/test_http_market_stream.py::test_real_durable_revoke_closes_idle_or_backpressured_stream_before_another_send[False]", "kind": "failed", "fingerprint": "4be8d3865aa5c3a4643a577f64cb65e14d979af4f05af5ce1bf5e953d8ce6cd8", "lines": ["E   Failed: DID NOT RAISE AdmissionRefusedError"]}, {"id": "tests/unit/dash/test_http_market_stream.py::test_real_durable_revoke_closes_idle_or_backpressured_stream_before_another_send[True]", "kind": "failed", "fingerprint": "fbba688052b6975dd0219076874b61abf65aa1492f97a4e04663231403e4a001", "lines": ["E   ValueError: invalid message", "E   trader_dash.core.PortalCoreRefusedError: PORTAL_CORE_READ_REFUSED", "E   asyncio.exceptions.CancelledError", "E   TimeoutError"]}, {"id": "tests/unit/dash/test_http_market_stream.py::test_stream_requires_current_cookie_and_same_origin_and_one_reservation", "kind": "failed", "fingerprint": "a6c88e10edb1e05d08ac8987d53f604b18b6626c0f2a95818d20c9f8cd03a83b", "lines": ["E   StopIteration", "E   RuntimeError: coroutine raised StopIteration"]}, {"id": "tests/unit/dash/test_http_market_stream.py::test_two_actual_devices_have_distinct_channels_and_revocation_is_isolated", "kind": "failed", "fingerprint": "888b41c40120e438a0fa55b26d1b4e4a54e2dc12ff91a699941213e57c0d4f14", "lines": ["E   assert 0 == 2", "E    +  where 0 = len(())"]}, {"id": "tests/unit/dash/test_http_market_stream.py::test_abort_and_select_reserves_a_new_native_channel_while_old_task_retires", "kind": "failed", "fingerprint": "47f020439b1b23bd0dbb0c6c9f6490f578828af44ac2191c37b838b79c78e616", "lines": ["E   KeyError: <Task cancelled name='Task-518' coro=<exchange() done, defined at /work/tests/unit/dash/test_http_reads.py:N>>"]}], "skips": {}, "skip_ids": {}}}}}

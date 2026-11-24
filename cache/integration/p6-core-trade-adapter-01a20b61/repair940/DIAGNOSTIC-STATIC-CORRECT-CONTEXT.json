@@ -1,0 +1,39 @@
+[
+  {
+    "path": "tests/unit/dash/test_http_market_stream.py",
+    "exit": 0,
+    "findings": [],
+    "changed_nodes": [
+      "test_real_paired_sse_frames_and_scalar_health_coexist_then_disconnect_retires",
+      "test_real_durable_revoke_closes_idle_or_backpressured_stream_before_another_send",
+      "test_bad_external_symbol_queries_refuse_before_subscribing",
+      "test_stream_requires_current_cookie_and_same_origin_and_one_reservation",
+      "test_two_actual_devices_have_distinct_channels_and_revocation_is_isolated",
+      "test_abort_and_select_reserves_a_new_native_channel_while_old_task_retires"
+    ],
+    "added_nodes": [
+      "trade_hub"
+    ]
+  },
+  {
+    "path": "tests/unit/service/test_server.py",
+    "exit": 0,
+    "findings": [],
+    "changed_nodes": [
+      "FakePublicHub"
+    ],
+    "added_nodes": []
+  },
+  {
+    "path": "tests/unit/service/trade_core_native_controls.py",
+    "exit": 0,
+    "findings": [],
+    "changed_nodes": [
+      "running",
+      "legacy_stream_is_unchanged",
+      "_await_blocked_writer",
+      "blocked_native_writer_stops_pulling_and_retires"
+    ],
+    "added_nodes": []
+  }
+]

@@ -1,0 +1,62 @@
+{
+  "status": "ACTUAL_EXACT4_PATCH_ADOPTED_NO_CONTEXT_ADAPTATION_REQUIRED",
+  "source_base": "e0c10669109c7e1dc6a8dc187b2ff7910f46bac0",
+  "claim": "744b1878f1c057a63af9f62985c6c19f9b7d89ef",
+  "pre_source_sync": "94325 terminal LOCK_HELD preserved; no override",
+  "files": [
+    {
+      "path": "scripts/linux_gate.py",
+      "blob": "a9a01011caa685821ee15d7b33755fbe770a1c97",
+      "sha256": "854626655ce5b20df837f6f60978be718eb6f5bace1d22dfb8b11cffb626844c",
+      "candidate_byteexact": true
+    },
+    {
+      "path": "scripts/linux_cli_incident_retire.py",
+      "blob": "a0338bb8c583f8b597a162ae6e76a10473e2e6bf",
+      "sha256": "eab404e238b4a3d0db66ac2b388b177f5f1eec970aff5095914bc76fff5d878e",
+      "candidate_byteexact": true
+    },
+    {
+      "path": "tests/unit/scaffold/test_linux_gate_retire.py",
+      "blob": "2f2184f352e24ca0bd58a30be90d454d0a0b3679",
+      "sha256": "a3321264d98dc2d65a144b9074462942b683b4d09f4e1672d22c241650d3f75e",
+      "candidate_byteexact": true
+    },
+    {
+      "path": "tests/unit/scaffold/test_linux_cli_incident_retire.py",
+      "blob": "ce7c29071b9ff7e1250efe21e7ad6db33bcaed1a",
+      "sha256": "3931531c7e01903b5abcb74450c712243fd7073b0f60d9eab392cb59b0f86d20",
+      "candidate_byteexact": true
+    }
+  ],
+  "all_existing_functions_byteheld_except_additive_parser": 294,
+  "existing_changed": [
+    "parser additive new closed purpose only"
+  ],
+  "new_function": "router_cli_incident_retire_main",
+  "all_existing_module_literals_held_except_additive_host_registry": true,
+  "legacy_Scope_Fence_CLEAN_all_byteheld": true,
+  "current_cli_helper_byteheld": "794a403cae8f1c20b0d2c1b7de3aa6cbc1f5961f9f94beeb8172ce9d3d0c6fef",
+  "intentional_archived_original_pins": {
+    "scripts/linux_gate.py": {
+      "archived81dd_sha256": "80573aaa89a60cacfce724b81ab51e5bfd2367a131a0a85aaadfe106753aae8f",
+      "archived_bytes": 420467,
+      "current_e0c_sha256": "80573aaa89a60cacfce724b81ab51e5bfd2367a131a0a85aaadfe106753aae8f"
+    },
+    "scripts/linux_cli_install_control.py": {
+      "archived81dd_sha256": "8bcc23e84254dc8ec82252cec7c1c57bc3116045b241ef791e6382f8aa07c94a",
+      "archived_bytes": 34496,
+      "current_e0c_sha256": "794a403cae8f1c20b0d2c1b7de3aa6cbc1f5961f9f94beeb8172ce9d3d0c6fef"
+    }
+  },
+  "native_literal_sha256": "5053bb040b0557e1dd5036fa86471a6a1b1f3ef6938c069f9a3be2fb1164150d",
+  "operations": {
+    "product_imports": 0,
+    "tests": 0,
+    "Docker": 0,
+    "SSH": 0,
+    "census": 0,
+    "ACK": 0,
+    "cleanup": 0
+  }
+}

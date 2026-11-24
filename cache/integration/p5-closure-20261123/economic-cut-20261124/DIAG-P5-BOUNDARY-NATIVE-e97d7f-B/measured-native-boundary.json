@@ -1,0 +1,527 @@
+{
+  "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+  "head": "e97d7ff70b9509a281309e731da8885c5a55a066",
+  "label": "DIAG-P5-BOUNDARY-NATIVE-e97d7f-B",
+  "target": {
+    "name": "test3",
+    "hostname": "trader-test3",
+    "host": "root@172.31.0.5",
+    "lock": "root@172.31.0.5:/data/test-runs/.runner.lock"
+  },
+  "verdict": "RED",
+  "outcomes": {
+    "failed": 1
+  },
+  "pytest_seconds": 63.52,
+  "runner_pytest_seconds": 67.7,
+  "inputs": {
+    "source": "55758617011141b1f04bf5f0e46cf6abda131caa",
+    "coherent_root": "71c7732e1dc001eec29a8ec4a18a3405a837226e",
+    "observer": "35c314256784cbb29db7a93baf7aa682228c2257",
+    "full_submit_facade_included": false
+  },
+  "fixed_handoff_ns": 6000000000,
+  "actual_deadline_ns": 250664688157149,
+  "actual_settings": [
+    {
+      "exec.gate.read_timeout_ms": 6000,
+      "exec.gate.write_timeout_ms": 6000,
+      "exec.report_wait_ms": 30000
+    }
+  ],
+  "actions": [
+    {
+      "deadline_ns": 250664688157149,
+      "end_ns": 250664750823558,
+      "exception": {
+        "message": "",
+        "trace": [
+          {
+            "line": 577,
+            "name": "claim_sent_async",
+            "path": "/data/test-runs/DIAG-P5-BOUNDARY-NATIVE-e97d7f-B-20261124T103632Z/B/work/src/trader/sys/service/paper_order_records.py"
+          },
+          {
+            "line": 750,
+            "name": "operation",
+            "path": "/data/test-runs/DIAG-P5-BOUNDARY-NATIVE-e97d7f-B-20261124T103632Z/B/work/tests/unit/service/test_native_paper_market_delivery.py"
+          },
+          {
+            "line": 424,
+            "name": "claim_sent_async",
+            "path": "/data/test-runs/DIAG-P5-BOUNDARY-NATIVE-e97d7f-B-20261124T103632Z/B/work/src/trader/sys/service/paper_order_records.py"
+          },
+          {
+            "line": 3936,
+            "name": "commit_system_async",
+            "path": "/data/test-runs/DIAG-P5-BOUNDARY-NATIVE-e97d7f-B-20261124T103632Z/B/work/src/trader/risk/native_paper.py"
+          },
+          {
+            "line": 562,
+            "name": "_publish",
+            "path": "/data/test-runs/DIAG-P5-BOUNDARY-NATIVE-e97d7f-B-20261124T103632Z/B/work/src/trader/sys/service/paper_runtime.py"
+          },
+          {
+            "line": 464,
+            "name": "_observe",
+            "path": "/data/test-runs/DIAG-P5-BOUNDARY-NATIVE-e97d7f-B-20261124T103632Z/B/work/src/trader/sys/service/paper_runtime.py"
+          },
+          {
+            "line": 98,
+            "name": "collect",
+            "path": "/data/test-runs/DIAG-P5-BOUNDARY-NATIVE-e97d7f-B-20261124T103632Z/B/work/src/trader/sys/service/retained_job.py"
+          },
+          {
+            "line": 115,
+            "name": "__aexit__",
+            "path": "/usr/local/lib/python3.14/asyncio/timeouts.py"
+          }
+        ],
+        "type": "TimeoutError"
+      },
+      "key": "DispatchKey(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', purpose=<DispatchPurpose.SETTING_LEVERAGE: 'SETTING_LEVERAGE'>, attempt=0, slice=0)",
+      "operation": "submit_system",
+      "start_ns": 250658688200908,
+      "elapsed_ms": 6062.62265,
+      "end_relative_to_deadline_ms": 62.666409
+    },
+    {
+      "deadline_ns": 250664688157149,
+      "end_ns": 250661747874720,
+      "key": "DispatchKey(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', purpose=<DispatchPurpose.SETTING_LEVERAGE: 'SETTING_LEVERAGE'>, attempt=0, slice=0)",
+      "operation": "reserve_async",
+      "start_ns": 250658702146917,
+      "elapsed_ms": 3045.727803,
+      "end_relative_to_deadline_ms": -2940.282429
+    },
+    {
+      "deadline_ns": 250664688157149,
+      "end_ns": 250664745261336,
+      "exception": {
+        "message": "",
+        "trace": [
+          {
+            "line": 750,
+            "name": "operation",
+            "path": "/data/test-runs/DIAG-P5-BOUNDARY-NATIVE-e97d7f-B-20261124T103632Z/B/work/tests/unit/service/test_native_paper_market_delivery.py"
+          },
+          {
+            "line": 424,
+            "name": "claim_sent_async",
+            "path": "/data/test-runs/DIAG-P5-BOUNDARY-NATIVE-e97d7f-B-20261124T103632Z/B/work/src/trader/sys/service/paper_order_records.py"
+          },
+          {
+            "line": 3936,
+            "name": "commit_system_async",
+            "path": "/data/test-runs/DIAG-P5-BOUNDARY-NATIVE-e97d7f-B-20261124T103632Z/B/work/src/trader/risk/native_paper.py"
+          },
+          {
+            "line": 562,
+            "name": "_publish",
+            "path": "/data/test-runs/DIAG-P5-BOUNDARY-NATIVE-e97d7f-B-20261124T103632Z/B/work/src/trader/sys/service/paper_runtime.py"
+          },
+          {
+            "line": 464,
+            "name": "_observe",
+            "path": "/data/test-runs/DIAG-P5-BOUNDARY-NATIVE-e97d7f-B-20261124T103632Z/B/work/src/trader/sys/service/paper_runtime.py"
+          },
+          {
+            "line": 98,
+            "name": "collect",
+            "path": "/data/test-runs/DIAG-P5-BOUNDARY-NATIVE-e97d7f-B-20261124T103632Z/B/work/src/trader/sys/service/retained_job.py"
+          },
+          {
+            "line": 115,
+            "name": "__aexit__",
+            "path": "/usr/local/lib/python3.14/asyncio/timeouts.py"
+          }
+        ],
+        "type": "TimeoutError"
+      },
+      "key": "DispatchKey(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', purpose=<DispatchPurpose.SETTING_LEVERAGE: 'SETTING_LEVERAGE'>, attempt=0, slice=0)",
+      "operation": "claim_sent_async",
+      "start_ns": 250661752649215,
+      "elapsed_ms": 2992.612121,
+      "end_relative_to_deadline_ms": 57.104187
+    }
+  ],
+  "jobs": [
+    {
+      "job": 1,
+      "phase": "TX1",
+      "physical_ms": 2832.717867,
+      "before_first_sync_ms": 160.627301,
+      "cursor_before": 9,
+      "cursor_after": 10,
+      "components": {
+        "check_system": {
+          "calls": 5,
+          "inclusive_ms": 174.549804
+        },
+        "system_stage": {
+          "calls": 5,
+          "inclusive_ms": 173.93648700000003
+        },
+        "setting_parent": {
+          "calls": 5,
+          "inclusive_ms": 133.147787
+        },
+        "configuration_current": {
+          "calls": 5,
+          "inclusive_ms": 0.094492
+        },
+        "match_record": {
+          "calls": 5,
+          "inclusive_ms": 114.09252699999999
+        }
+      },
+      "setting_components": {
+        "origin": {
+          "calls": 6,
+          "inclusive_ms": 1142.921255
+        },
+        "next_machine": {
+          "calls": 4,
+          "inclusive_ms": 45.418076
+        },
+        "event_decode": {
+          "calls": 2,
+          "inclusive_ms": 282.107263
+        }
+      },
+      "full": {
+        "body_end_ns": 250660378917753,
+        "body_start_ns": 250659740593448,
+        "committed": true,
+        "end_ns": 250660380504287,
+        "job": 1,
+        "start_ns": 250659740530635,
+        "transaction_active": false,
+        "elapsed_ms": 639.973652,
+        "remaining_to_deadline_ms": 4307.652862
+      },
+      "syncs": [
+        {
+          "actual_fingerprint": [
+            27,
+            2
+          ],
+          "actual_incremental": true,
+          "cursor_after": 9,
+          "cursor_before": 9,
+          "end_ns": 250659184650989,
+          "job": 1,
+          "prior_fingerprint": [
+            27,
+            2
+          ],
+          "prior_same_writer": true,
+          "start_ns": 250659069748802,
+          "elapsed_ms": 114.902187
+        },
+        {
+          "actual_fingerprint": [
+            29,
+            2
+          ],
+          "actual_incremental": true,
+          "cursor_after": 10,
+          "cursor_before": 9,
+          "end_ns": 250661485955962,
+          "job": 1,
+          "prior_fingerprint": [
+            29,
+            2
+          ],
+          "prior_same_writer": true,
+          "start_ns": 250660384560268,
+          "elapsed_ms": 1101.395694
+        }
+      ],
+      "terminal_exception": null
+    },
+    {
+      "job": 2,
+      "phase": "TX2",
+      "physical_ms": 2838.288729,
+      "before_first_sync_ms": 153.223347,
+      "cursor_before": 10,
+      "cursor_after": 11,
+      "components": {
+        "check_system": {
+          "calls": 5,
+          "inclusive_ms": 173.587105
+        },
+        "system_stage": {
+          "calls": 5,
+          "inclusive_ms": 172.98940100000002
+        },
+        "setting_parent": {
+          "calls": 5,
+          "inclusive_ms": 131.17907
+        },
+        "configuration_current": {
+          "calls": 8,
+          "inclusive_ms": 3.1068819999999997
+        },
+        "match_record": {
+          "calls": 5,
+          "inclusive_ms": 111.586586
+        }
+      },
+      "setting_components": {
+        "origin": {
+          "calls": 7,
+          "inclusive_ms": 1178.1887849999998
+        },
+        "next_machine": {
+          "calls": 4,
+          "inclusive_ms": 56.684241
+        },
+        "event_decode": {
+          "calls": 2,
+          "inclusive_ms": 332.79113800000005
+        }
+      },
+      "full": {
+        "body_end_ns": 250663431889272,
+        "body_start_ns": 250662791414076,
+        "committed": true,
+        "end_ns": 250663433291327,
+        "job": 2,
+        "start_ns": 250662791347930,
+        "transaction_active": false,
+        "elapsed_ms": 641.943397,
+        "remaining_to_deadline_ms": 1254.865822
+      },
+      "syncs": [
+        {
+          "actual_fingerprint": [
+            29,
+            2
+          ],
+          "actual_incremental": true,
+          "cursor_after": 10,
+          "cursor_before": 10,
+          "end_ns": 250662143472688,
+          "job": 2,
+          "prior_fingerprint": [
+            29,
+            2
+          ],
+          "prior_same_writer": true,
+          "start_ns": 250662075663643,
+          "elapsed_ms": 67.809045
+        },
+        {
+          "actual_fingerprint": [
+            31,
+            2
+          ],
+          "actual_incremental": true,
+          "cursor_after": 11,
+          "cursor_before": 10,
+          "end_ns": 250664422416119,
+          "job": 2,
+          "prior_fingerprint": [
+            31,
+            2
+          ],
+          "prior_same_writer": true,
+          "start_ns": 250663437347015,
+          "elapsed_ms": 985.069104
+        }
+      ],
+      "terminal_exception": {
+        "message": "native configuration is not this current source",
+        "trace": [
+          {
+            "line": 777,
+            "name": "publish",
+            "path": "/data/test-runs/DIAG-P5-BOUNDARY-NATIVE-e97d7f-B-20261124T103632Z/B/work/tests/unit/service/test_native_paper_market_delivery.py"
+          },
+          {
+            "line": 2138,
+            "name": "_publish_native_system",
+            "path": "/data/test-runs/DIAG-P5-BOUNDARY-NATIVE-e97d7f-B-20261124T103632Z/B/work/src/trader/store/repos/paper.py"
+          },
+          {
+            "line": 1474,
+            "name": "check_generation",
+            "path": "/data/test-runs/DIAG-P5-BOUNDARY-NATIVE-e97d7f-B-20261124T103632Z/B/work/src/trader/risk/paper_config.py"
+          },
+          {
+            "line": 1074,
+            "name": "measured",
+            "path": "/data/test-runs/DIAG-P5-BOUNDARY-NATIVE-e97d7f-B-20261124T103632Z/B/work/tests/unit/service/test_native_paper_market_delivery.py"
+          },
+          {
+            "line": 1468,
+            "name": "_current",
+            "path": "/data/test-runs/DIAG-P5-BOUNDARY-NATIVE-e97d7f-B-20261124T103632Z/B/work/src/trader/risk/paper_config.py"
+          }
+        ],
+        "type": "PaperConfigurationUnavailable"
+      }
+    }
+  ],
+  "first_async_exception": {
+    "message": "",
+    "trace": [
+      {
+        "line": 577,
+        "name": "claim_sent_async",
+        "path": "/data/test-runs/DIAG-P5-BOUNDARY-NATIVE-e97d7f-B-20261124T103632Z/B/work/src/trader/sys/service/paper_order_records.py"
+      },
+      {
+        "line": 750,
+        "name": "operation",
+        "path": "/data/test-runs/DIAG-P5-BOUNDARY-NATIVE-e97d7f-B-20261124T103632Z/B/work/tests/unit/service/test_native_paper_market_delivery.py"
+      },
+      {
+        "line": 424,
+        "name": "claim_sent_async",
+        "path": "/data/test-runs/DIAG-P5-BOUNDARY-NATIVE-e97d7f-B-20261124T103632Z/B/work/src/trader/sys/service/paper_order_records.py"
+      },
+      {
+        "line": 3936,
+        "name": "commit_system_async",
+        "path": "/data/test-runs/DIAG-P5-BOUNDARY-NATIVE-e97d7f-B-20261124T103632Z/B/work/src/trader/risk/native_paper.py"
+      },
+      {
+        "line": 562,
+        "name": "_publish",
+        "path": "/data/test-runs/DIAG-P5-BOUNDARY-NATIVE-e97d7f-B-20261124T103632Z/B/work/src/trader/sys/service/paper_runtime.py"
+      },
+      {
+        "line": 464,
+        "name": "_observe",
+        "path": "/data/test-runs/DIAG-P5-BOUNDARY-NATIVE-e97d7f-B-20261124T103632Z/B/work/src/trader/sys/service/paper_runtime.py"
+      },
+      {
+        "line": 98,
+        "name": "collect",
+        "path": "/data/test-runs/DIAG-P5-BOUNDARY-NATIVE-e97d7f-B-20261124T103632Z/B/work/src/trader/sys/service/retained_job.py"
+      },
+      {
+        "line": 115,
+        "name": "__aexit__",
+        "path": "/usr/local/lib/python3.14/asyncio/timeouts.py"
+      }
+    ],
+    "type": "TimeoutError"
+  },
+  "late_configuration_checks": [
+    {
+      "action": "submit_system",
+      "call": 101,
+      "caller": "check_generation",
+      "caller_flag": null,
+      "cleanup_flag": null,
+      "current_flag": null,
+      "end_ns": 250664748463710,
+      "exception": {
+        "message": "native configuration is not this current source",
+        "trace": [
+          {
+            "line": 1074,
+            "name": "measured",
+            "path": "/data/test-runs/DIAG-P5-BOUNDARY-NATIVE-e97d7f-B-20261124T103632Z/B/work/tests/unit/service/test_native_paper_market_delivery.py"
+          },
+          {
+            "line": 1468,
+            "name": "_current",
+            "path": "/data/test-runs/DIAG-P5-BOUNDARY-NATIVE-e97d7f-B-20261124T103632Z/B/work/src/trader/risk/paper_config.py"
+          }
+        ],
+        "type": "PaperConfigurationUnavailable"
+      },
+      "kind": "configuration_current",
+      "parent_call": null,
+      "phase": "TX2",
+      "start_ns": 250664745488654,
+      "system_job": 2,
+      "thread": 281474406019424,
+      "start_relative_to_deadline_ms": 57.331505,
+      "end_relative_to_deadline_ms": 60.306561
+    }
+  ],
+  "protection_origin_calls": 0,
+  "risk_current": [
+    {
+      "age_ns": 2270484687,
+      "as_of_ns": 1795516649398367720,
+      "ceiling_sha256": "fc0a4316b45684ce966de7cd7b01f6cd8316c9e5f6062f8ce04f7ff9839a5cca",
+      "economic_audit_sequence": 10,
+      "economic_event_id": "a70cee9b029606d32c96449bd4b4d463ae30bdcfc4774d5a66d4da0720153eaa",
+      "facts_ceiling_sha256": "fc0a4316b45684ce966de7cd7b01f6cd8316c9e5f6062f8ce04f7ff9839a5cca",
+      "max_age_ns": 10000000000,
+      "now_utc_ns": 1795516651668852407,
+      "returned_reason": "",
+      "risk_publication_id": "e79c61c3680e27580c44b559732eb15e1ef9fabb37a6b1f742b8624107873267",
+      "risk_revision": 1,
+      "source_version": 2
+    },
+    {
+      "age_ns": 9576435854,
+      "as_of_ns": 1795516649398367720,
+      "ceiling_sha256": "fc0a4316b45684ce966de7cd7b01f6cd8316c9e5f6062f8ce04f7ff9839a5cca",
+      "economic_audit_sequence": 10,
+      "economic_event_id": "a70cee9b029606d32c96449bd4b4d463ae30bdcfc4774d5a66d4da0720153eaa",
+      "facts_ceiling_sha256": "fc0a4316b45684ce966de7cd7b01f6cd8316c9e5f6062f8ce04f7ff9839a5cca",
+      "max_age_ns": 10000000000,
+      "now_utc_ns": 1795516658974803574,
+      "returned_reason": "",
+      "risk_publication_id": "1fdf9afdcf1cf3d4d068c4acd7dc558a7ee320994b6c688a9a474ef959f1326f",
+      "risk_revision": 2,
+      "source_version": 2
+    }
+  ],
+  "risk_unavailable": [],
+  "buffered_container_load_before": {
+    "/proc/loadavg": "1.35 1.25 1.48 1/385 10397",
+    "/sys/fs/cgroup/cpu.max": "max 100000",
+    "/sys/fs/cgroup/cpu.stat": "usage_usec 3691276531\nuser_usec 3594802644\nsystem_usec 96473886\nnr_periods 0\nnr_throttled 0\nthrottled_usec 0",
+    "/sys/fs/cgroup/memory.current": "595791872"
+  },
+  "buffered_container_load_after": {
+    "/proc/loadavg": "1.78 1.37 1.51 1/384 10476",
+    "/sys/fs/cgroup/cpu.max": "max 100000",
+    "/sys/fs/cgroup/cpu.stat": "usage_usec 3723962925\nuser_usec 3626803975\nsystem_usec 97158950\nnr_periods 0\nnr_throttled 0\nthrottled_usec 0",
+    "/sys/fs/cgroup/memory.current": "689168384"
+  },
+  "target_load_before": {
+    "target": "test3",
+    "start_utc": "2026-11-24T10:35:23.125262+00:00",
+    "end_utc": "2026-11-24T10:35:24.110609+00:00",
+    "exit": 0,
+    "output": "0.99 1.25 1.52 4/372 10363\n"
+  },
+  "target_load_after": {
+    "target": "test3",
+    "start_utc": "2026-11-24T10:40:54.576039+00:00",
+    "end_utc": "2026-11-24T10:40:54.705985+00:00",
+    "exit": 0,
+    "output": "1.53 1.35 1.47 2/383 10494\n"
+  },
+  "interpretation": [
+    "Both actual TX1 and TX2 FULL transactions committed before the original six-second deadline; all four syncs used the verified same-Writer incremental path and advanced durable cursors9->10->11.",
+    "Original retained-job async collection timed out after the six-second cutoff. The later configuration currentness exception began after the deadline while teardown followed; no financial/machine/lease field change is inferred.",
+    "No protection origin call was reached. This does not qualify the whole PAPER path or change the separate original five-second protection read limit.",
+    "Compiler matching still executes. This comparison includes coherent shared per-read fixture input71 and boundary Source557, so wall-time differences from old b6 are not isolated source-only attribution.",
+    "No fresh product code, deadline, TTL, external strict decoder, financial check or fixture action facade change was made for this native measurement."
+  ],
+  "raw_reports_sha256": "c07daa840fdfc8a19d49cbcac0ef877c4a01cba84631dcfbf0e01ce79511e5a4",
+  "archive": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P5-BOUNDARY-NATIVE-e97d7f-B.zip",
+    "sha256": "565004757c1b42bd5e9639d4163d698ba9c4708c95e03704632400e319e9a7c2",
+    "terminal_summary": true
+  },
+  "cleanup": {
+    "frozen": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P5-BOUNDARY-NATIVE-e97d7f-B",
+    "removed": true,
+    "native_removed": true,
+    "terminal_exit": 1,
+    "scope": "DIAGNOSTIC_NOT_QUALIFYING"
+  }
+}

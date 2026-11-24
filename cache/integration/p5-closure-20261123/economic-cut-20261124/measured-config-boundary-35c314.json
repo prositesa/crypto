@@ -1,0 +1,543 @@
+{
+  "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+  "head": "35c314256784cbb29db7a93baf7aa682228c2257",
+  "source_change": "CONFIG-ACTIVATION-VALIDATE-AT-BOUNDARY",
+  "coherent_fixture_head": "71c7732e1dc001eec29a8ec4a18a3405a837226e",
+  "target": "x86",
+  "outcomes": {
+    "exit_status": 1,
+    "outcomes": {
+      "failed": 1,
+      "passed": 7
+    },
+    "deselected": 0,
+    "failures": [
+      {
+        "id": "tests/unit/service/test_native_paper_market_delivery.py::test_delayed_primary_fill_is_observed_and_protected_before_market_ack",
+        "kind": "failed",
+        "fingerprint": "d65d6e72ad9d374b2921e66b75127c1109b1002b77cd66f376aef7d387de258c",
+        "lines": [
+          "+ Exception Group Traceback (most recent call last):",
+          "  |   File \"/work/tests/unit/service/test_native_paper_market_delivery.py\", line N, in test_delayed_primary_fill_is_observed_and_protected_before_market_ack",
+          "  |     asyncio.run(run())",
+          "  |     ~~~~~~~~~~~^^^^^^^",
+          "  |   File \"/usr/local/lib/python3.14/asyncio/runners.py\", line N, in run",
+          "  |     return runner.run(main)",
+          "  |            ~~~~~~~~~~^^^^^^",
+          "  |   File \"/usr/local/lib/python3.14/asyncio/runners.py\", line N, in run",
+          "  |     return self._loop.run_until_complete(task)",
+          "  |            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^",
+          "  |   File \"/usr/local/lib/python3.14/asyncio/base_events.py\", line N, in run_until_complete",
+          "  |     return future.result()",
+          "  |            ~~~~~~~~~~~~~^^",
+          "  |   File \"/work/tests/unit/service/test_native_paper_market_delivery.py\", line N, in run",
+          "  |     async with market_cases._actual_primary(",
+          "  |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^",
+          "  |         initial_inputs, monkeypatch, observe_cost=False",
+          "  |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+          "  |     ) as actual:",
+          "  |     ^",
+          "  |   File \"/usr/local/lib/python3.14/contextlib.py\", line N, in __aexit__",
+          "  |     await self.gen.athrow(value)",
+          "  |   File \"/work/tests/unit/service/test_native_paper_market_refresh.py\", line N, in _actual_primary",
+          "  |     read_cases._active_case(inputs, monkeypatch) as active,",
+          "  |     ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^",
+          "  |   File \"/usr/local/lib/python3.14/contextlib.py\", line N, in __aexit__",
+          "  |     await self.gen.athrow(value)",
+          "  |   File \"/work/tests/unit/service/test_native_paper_read_data.py\", line N, in _active_case",
+          "  |     async with actual_initial_case(initial, monkeypatch) as case:",
+          "  |                ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^",
+          "  |   File \"/usr/local/lib/python3.14/contextlib.py\", line N, in __aexit__",
+          "  |     await self.gen.athrow(value)",
+          "  |   File \"/work/tests/unit/service/test_native_paper_initial_state.py\", line N, in actual_initial_case",
+          "  |     await runtime.close()",
+          "  |   File \"/work/src/trader/sys/service/paper_runtime.py\", line N, in close",
+          "  |     await asyncio.shield(self._begin_retirement())",
+          "  |   File \"/work/src/trader/sys/service/paper_runtime.py\", line N, in _retire",
+          "  |     raise BaseExceptionGroup(",
+          "  |         \"PAPER runtime protection retirement held\", [self._failure, cleanup]",
+          "  |     ) from None",
+          "  | ExceptionGroup: PAPER runtime protection retirement held (2 sub-exceptions)",
+          "  +-+---------------- 1 ----------------",
+          "    | Traceback (most recent call last):",
+          "    |   File \"/work/src/trader/sys/service/paper_runtime.py\", line N, in _run",
+          "    |     return _Outcome(value=operation())",
+          "    |                           ~~~~~~~~~^^",
+          "    |   File \"/work/src/trader/sys/service/paper_runtime.py\", line N, in <lambda>",
+          "    |     lambda: backend.publish(work),",
+          "    |             ~~~~~~~~~~~~~~~^^^^^^",
+          "    |   File \"/work/src/trader/risk/native_paper.py\", line N, in publish",
+          "    |     result = self._publish(work)",
+          "    |   File \"/work/src/trader/store/repos/paper.py\", line N, in _publish_native_decision",
+          "    |     system_result = self._publish_native_system(work)",
+          "    |   File \"/work/tests/unit/service/test_native_paper_market_delivery.py\", line N, in publish",
+          "    |     return original(paper, work)",
+          "    |   File \"/work/src/trader/store/repos/paper.py\", line N, in _publish_native_system",
+          "    |     result = owner.call(_native_system_context(publish))",
+          "    |   File \"/work/src/trader/store/writer_thread.py\", line N, in call",
+          "    |     return future.result(timeout=None if wait_timeout_ms is None else wait_timeout_ms / 1000)",
+          "    |            ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+          "    |   File \"/usr/local/lib/python3.14/concurrent/futures/_base.py\", line N, in result",
+          "    |     return self.__get_result()",
+          "    |            ~~~~~~~~~~~~~~~~~^^",
+          "    |   File \"/usr/local/lib/python3.14/concurrent/futures/_base.py\", line N, in __get_result",
+          "    |     raise self._exception",
+          "    |   File \"/usr/local/lib/python3.14/concurrent/futures/thread.py\", line N, in run",
+          "    |     result = ctx.run(self.task)",
+          "    |   File \"/usr/local/lib/python3.14/concurrent/futures/thread.py\", line N, in run",
+          "    |     return fn(*args, **kwargs)",
+          "    |   File \"/work/src/trader/store/writer_thread.py\", line N, in _admitted_work",
+          "    |     return self._work(operation)",
+          "    |            ~~~~~~~~~~^^^^^^^^^^^",
+          "    |   File \"/work/src/trader/store/writer_thread.py\", line N, in _work",
+          "    |     return operation(self._writer)",
+          "    |   File \"/work/src/trader/store/repos/paper.py\", line N, in <lambda>",
+          "    |     return lambda writer: context.run(publish, writer)",
+          "    |                           ~~~~~~~~~~~^^^^^^^^^^^^^^^^^",
+          "    |   File \"/work/src/trader/store/repos/paper.py\", line N, in publish",
+          "    |     raise post_error",
+          "    |   File \"/work/src/trader/store/repos/paper.py\", line N, in publish"
+        ]
+      }
+    ],
+    "skips": {},
+    "skip_ids": {}
+  },
+  "by_system_job": [
+    {
+      "job": 1,
+      "phase": "TX1",
+      "job_ms": 564.168425,
+      "components": {
+        "check_system": {
+          "count": 5,
+          "inclusive_ms": 47.030967000000004
+        },
+        "system_stage": {
+          "count": 5,
+          "inclusive_ms": 46.733613999999996
+        },
+        "setting_parent": {
+          "count": 5,
+          "inclusive_ms": 33.593761
+        },
+        "configuration_current": {
+          "count": 5,
+          "inclusive_ms": 0.033056
+        },
+        "match_record": {
+          "count": 5,
+          "inclusive_ms": 22.910262
+        }
+      },
+      "exception": null,
+      "before_first_sync_ms": 32.898281
+    },
+    {
+      "job": 2,
+      "phase": "TX2",
+      "job_ms": 582.785243,
+      "components": {
+        "check_system": {
+          "count": 5,
+          "inclusive_ms": 37.076255
+        },
+        "system_stage": {
+          "count": 5,
+          "inclusive_ms": 36.785805999999994
+        },
+        "setting_parent": {
+          "count": 5,
+          "inclusive_ms": 27.924551
+        },
+        "configuration_current": {
+          "count": 9,
+          "inclusive_ms": 0.072785
+        },
+        "match_record": {
+          "count": 5,
+          "inclusive_ms": 23.165437000000004
+        }
+      },
+      "exception": null,
+      "before_first_sync_ms": 25.660481
+    },
+    {
+      "job": 3,
+      "phase": "SETTING_OUTCOME",
+      "job_ms": 923.525683,
+      "components": {
+        "check_system": {
+          "count": 5,
+          "inclusive_ms": 37.865328000000005
+        },
+        "system_stage": {
+          "count": 6,
+          "inclusive_ms": 44.726910999999994
+        },
+        "setting_parent": {
+          "count": 6,
+          "inclusive_ms": 33.944867
+        },
+        "configuration_current": {
+          "count": 6,
+          "inclusive_ms": 0.05227000000000001
+        },
+        "match_record": {
+          "count": 6,
+          "inclusive_ms": 27.666133000000002
+        }
+      },
+      "exception": null,
+      "before_first_sync_ms": 33.040873
+    },
+    {
+      "job": 4,
+      "phase": "TX1",
+      "job_ms": 1139.919516,
+      "components": {
+        "check_system": {
+          "count": 5,
+          "inclusive_ms": 0.194801
+        }
+      },
+      "exception": null,
+      "before_first_sync_ms": 1.005524
+    },
+    {
+      "job": 5,
+      "phase": "TX2",
+      "job_ms": 912.594382,
+      "components": {
+        "check_system": {
+          "count": 5,
+          "inclusive_ms": 0.18833799999999998
+        },
+        "configuration_current": {
+          "count": 2,
+          "inclusive_ms": 0.010834
+        }
+      },
+      "exception": {
+        "message": "PAPER_PROTECTION_PHYSICAL_READ_DEADLINE_EXPIRED",
+        "trace": [
+          {
+            "line": 2780,
+            "name": "_consume",
+            "path": "/work/src/trader/store/repos/paper.py"
+          },
+          {
+            "line": 1352,
+            "name": "check_system_origin",
+            "path": "/work/src/trader/store/repos/paper_protection.py"
+          },
+          {
+            "line": 563,
+            "name": "check_checkpoint",
+            "path": "/work/src/trader/store/repos/paper_protection.py"
+          },
+          {
+            "line": 1294,
+            "name": "observed_protection_origin",
+            "path": "/work/tests/unit/service/test_native_paper_market_delivery.py"
+          },
+          {
+            "line": 387,
+            "name": "_protection_origin_at",
+            "path": "/work/src/trader/store/repos/paper_protection.py"
+          },
+          {
+            "line": 104,
+            "name": "read_items",
+            "path": "/work/src/trader/store/repos/paper_protection.py"
+          },
+          {
+            "line": 574,
+            "name": "check_read_budget",
+            "path": "/work/src/trader/store/connection.py"
+          },
+          {
+            "line": 132,
+            "name": "check",
+            "path": "/work/src/trader/store/repos/paper_protection.py"
+          }
+        ],
+        "type": "RepositoryConflictError"
+      },
+      "before_first_sync_ms": 1.27104
+    }
+  ],
+  "origin_calls": [
+    {
+      "at_sequence": null,
+      "call": 1,
+      "callers": [
+        {
+          "line": 524,
+          "name": "_capture_protection_origin"
+        },
+        {
+          "line": 311,
+          "name": "capture_protection_origin"
+        },
+        {
+          "line": 2676,
+          "name": "_read_native_protection_origin"
+        },
+        {
+          "line": 407,
+          "name": "<lambda>"
+        }
+      ],
+      "current_publication_id": "48c7bfc8211a729b6cf2f451d992a08e73fd3fcf2294ab4df067d5383f5d14c2",
+      "end_ns": 11164818861736,
+      "event_ordinal": 0,
+      "first_fill_mono_ns": 11163565721571,
+      "inclusive_ns": 360226655,
+      "publication_id": "48c7bfc8211a729b6cf2f451d992a08e73fd3fcf2294ab4df067d5383f5d14c2",
+      "source_publication_id": null,
+      "start_ns": 11164458635081
+    },
+    {
+      "at_sequence": 26,
+      "call": 2,
+      "callers": [
+        {
+          "line": 563,
+          "name": "check_checkpoint"
+        },
+        {
+          "line": 1200,
+          "name": "publish_checkpoint"
+        },
+        {
+          "line": 2731,
+          "name": "_publish_native_protection_checkpoint"
+        },
+        {
+          "line": 888,
+          "name": "<lambda>"
+        }
+      ],
+      "current_publication_id": "48c7bfc8211a729b6cf2f451d992a08e73fd3fcf2294ab4df067d5383f5d14c2",
+      "end_ns": 11165242476918,
+      "event_ordinal": 0,
+      "first_fill_mono_ns": 11163565721571,
+      "inclusive_ns": 356604540,
+      "publication_id": "48c7bfc8211a729b6cf2f451d992a08e73fd3fcf2294ab4df067d5383f5d14c2",
+      "source_publication_id": "48c7bfc8211a729b6cf2f451d992a08e73fd3fcf2294ab4df067d5383f5d14c2",
+      "start_ns": 11164885872378
+    },
+    {
+      "at_sequence": 26,
+      "call": 3,
+      "callers": [
+        {
+          "line": 563,
+          "name": "check_checkpoint"
+        },
+        {
+          "line": 1323,
+          "name": "consume_checkpoint"
+        },
+        {
+          "line": 2804,
+          "name": "_consume"
+        },
+        {
+          "line": 2644,
+          "name": "_sync"
+        }
+      ],
+      "current_publication_id": "48c7bfc8211a729b6cf2f451d992a08e73fd3fcf2294ab4df067d5383f5d14c2",
+      "end_ns": 11165617017570,
+      "event_ordinal": 0,
+      "first_fill_mono_ns": 11163565721571,
+      "inclusive_ns": 337182340,
+      "publication_id": "48c7bfc8211a729b6cf2f451d992a08e73fd3fcf2294ab4df067d5383f5d14c2",
+      "source_publication_id": "48c7bfc8211a729b6cf2f451d992a08e73fd3fcf2294ab4df067d5383f5d14c2",
+      "start_ns": 11165279835230
+    },
+    {
+      "at_sequence": 26,
+      "call": 4,
+      "callers": [
+        {
+          "line": 563,
+          "name": "check_checkpoint"
+        },
+        {
+          "line": 1200,
+          "name": "publish_checkpoint"
+        },
+        {
+          "line": 2731,
+          "name": "_publish_native_protection_checkpoint"
+        },
+        {
+          "line": 888,
+          "name": "<lambda>"
+        }
+      ],
+      "current_publication_id": "48c7bfc8211a729b6cf2f451d992a08e73fd3fcf2294ab4df067d5383f5d14c2",
+      "end_ns": 11166091175357,
+      "event_ordinal": 0,
+      "first_fill_mono_ns": 11163565721571,
+      "inclusive_ns": 379495751,
+      "publication_id": "48c7bfc8211a729b6cf2f451d992a08e73fd3fcf2294ab4df067d5383f5d14c2",
+      "source_publication_id": "48c7bfc8211a729b6cf2f451d992a08e73fd3fcf2294ab4df067d5383f5d14c2",
+      "start_ns": 11165711679606
+    },
+    {
+      "at_sequence": 26,
+      "call": 5,
+      "callers": [
+        {
+          "line": 563,
+          "name": "check_checkpoint"
+        },
+        {
+          "line": 1323,
+          "name": "consume_checkpoint"
+        },
+        {
+          "line": 2804,
+          "name": "_consume"
+        },
+        {
+          "line": 2644,
+          "name": "_sync"
+        }
+      ],
+      "current_publication_id": "48c7bfc8211a729b6cf2f451d992a08e73fd3fcf2294ab4df067d5383f5d14c2",
+      "end_ns": 11166503634158,
+      "event_ordinal": 0,
+      "first_fill_mono_ns": 11163565721571,
+      "inclusive_ns": 372410119,
+      "publication_id": "48c7bfc8211a729b6cf2f451d992a08e73fd3fcf2294ab4df067d5383f5d14c2",
+      "source_publication_id": "48c7bfc8211a729b6cf2f451d992a08e73fd3fcf2294ab4df067d5383f5d14c2",
+      "start_ns": 11166131224039
+    },
+    {
+      "at_sequence": 26,
+      "call": 6,
+      "callers": [
+        {
+          "line": 563,
+          "name": "check_checkpoint"
+        },
+        {
+          "line": 1352,
+          "name": "check_system_origin"
+        },
+        {
+          "line": 2050,
+          "name": "publish"
+        },
+        {
+          "line": 4328,
+          "name": "<lambda>"
+        }
+      ],
+      "current_publication_id": "48c7bfc8211a729b6cf2f451d992a08e73fd3fcf2294ab4df067d5383f5d14c2",
+      "end_ns": 11167064078415,
+      "event_ordinal": 0,
+      "first_fill_mono_ns": 11163565721571,
+      "inclusive_ns": 376164395,
+      "publication_id": "48c7bfc8211a729b6cf2f451d992a08e73fd3fcf2294ab4df067d5383f5d14c2",
+      "source_publication_id": "48c7bfc8211a729b6cf2f451d992a08e73fd3fcf2294ab4df067d5383f5d14c2",
+      "start_ns": 11166687914020
+    },
+    {
+      "at_sequence": 26,
+      "call": 7,
+      "callers": [
+        {
+          "line": 563,
+          "name": "check_checkpoint"
+        },
+        {
+          "line": 1352,
+          "name": "check_system_origin"
+        },
+        {
+          "line": 2780,
+          "name": "_consume"
+        },
+        {
+          "line": 2644,
+          "name": "_sync"
+        }
+      ],
+      "current_publication_id": "48c7bfc8211a729b6cf2f451d992a08e73fd3fcf2294ab4df067d5383f5d14c2",
+      "end_ns": 11167521418078,
+      "event_ordinal": 0,
+      "first_fill_mono_ns": 11163565721571,
+      "inclusive_ns": 376637642,
+      "publication_id": "48c7bfc8211a729b6cf2f451d992a08e73fd3fcf2294ab4df067d5383f5d14c2",
+      "source_publication_id": "48c7bfc8211a729b6cf2f451d992a08e73fd3fcf2294ab4df067d5383f5d14c2",
+      "start_ns": 11167144780436
+    },
+    {
+      "at_sequence": 29,
+      "call": 8,
+      "callers": [
+        {
+          "line": 563,
+          "name": "check_checkpoint"
+        },
+        {
+          "line": 1352,
+          "name": "check_system_origin"
+        },
+        {
+          "line": 2050,
+          "name": "publish"
+        },
+        {
+          "line": 4328,
+          "name": "<lambda>"
+        }
+      ],
+      "current_publication_id": "07298c302f830d58e7755fb7778b6ff1dce7e87bb1e9c3868d647c77cd5f5292",
+      "end_ns": 11168270863300,
+      "event_ordinal": 0,
+      "first_fill_mono_ns": 11163565721571,
+      "inclusive_ns": 410561935,
+      "publication_id": "48c7bfc8211a729b6cf2f451d992a08e73fd3fcf2294ab4df067d5383f5d14c2",
+      "source_publication_id": "07298c302f830d58e7755fb7778b6ff1dce7e87bb1e9c3868d647c77cd5f5292",
+      "start_ns": 11167860301365
+    },
+    {
+      "at_sequence": 29,
+      "call": 9,
+      "callers": [
+        {
+          "line": 563,
+          "name": "check_checkpoint"
+        },
+        {
+          "line": 1352,
+          "name": "check_system_origin"
+        },
+        {
+          "line": 2780,
+          "name": "_consume"
+        },
+        {
+          "line": 2644,
+          "name": "_sync"
+        }
+      ],
+      "current_publication_id": "07298c302f830d58e7755fb7778b6ff1dce7e87bb1e9c3868d647c77cd5f5292",
+      "end_ns": 11168594482651,
+      "error": "RepositoryConflictError:PAPER_PROTECTION_PHYSICAL_READ_DEADLINE_EXPIRED",
+      "event_ordinal": 0,
+      "inclusive_ns": 228920664,
+      "publication_id": "48c7bfc8211a729b6cf2f451d992a08e73fd3fcf2294ab4df067d5383f5d14c2",
+      "source_publication_id": "07298c302f830d58e7755fb7778b6ff1dce7e87bb1e9c3868d647c77cd5f5292",
+      "start_ns": 11168365561987
+    }
+  ],
+  "note": "New coherent fixture input; no retroactive source-only timing attribution to old snapshots. First external strict validators retained; internal decoder import/timer obsolete. Inclusive intervals overlap."
+}

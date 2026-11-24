@@ -1,0 +1,57 @@
+{
+  "format": "p7.brain-binding-qualification-summary.v1",
+  "head": "4177daafeb8bc5ec4c1b5c1b890641a857508b29",
+  "base": "81dd5fdb01092ad4d593bc51253680e5f6a1044a",
+  "B": {
+    "label": "P7-BRAIN-CLI-4177-B-20261124",
+    "status": "GREEN",
+    "outcomes": {
+      "passed": 3065
+    },
+    "deselected": 0,
+    "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+    "archive_sha256": "4d9d35aa408475c0daca920517a092ad21e10db5eea0b2ae914ff5a31aa37d33",
+    "worktree_removed": true,
+    "required": [
+      "tests/architecture",
+      "tests/unit/deploy/test_account_operation_policy_projection.py",
+      "tests/unit/deploy/test_adv12_keyowner.py",
+      "tests/unit/deploy/test_adv12_pins.py",
+      "tests/unit/deploy/test_brain_child_census.py",
+      "tests/unit/deploy/test_brain_clock_daemon_relay.py",
+      "tests/unit/deploy/test_brain_clock_observer.py",
+      "tests/unit/deploy/test_brain_clock_observer_lifecycle.py",
+      "tests/unit/deploy/test_brain_helper_barrier.py",
+      "tests/unit/deploy/test_brain_image.py",
+      "tests/unit/deploy/test_brain_installation_owner.py",
+      "tests/unit/deploy/test_brain_native_census_diagnostic.py",
+      "tests/unit/deploy/test_brain_runner_release_access.py",
+      "tests/unit/deploy/test_brain_runtime_policy.py",
+      "tests/unit/deploy/test_brain_status_cancel_native.py",
+      "tests/unit/deploy/test_brain_version_cold_start.py",
+      "tests/unit/deploy/test_brain_version_startup.py",
+      "tests/unit/deploy/test_cli_release_transport.py",
+      "tests/unit/deploy/test_image_channel_profile.py",
+      "tests/unit/deploy/test_image_portal_bootstrap.py",
+      "tests/unit/deploy/test_image_registry_metadata.py",
+      "tests/unit/deploy/test_image_release_coupling.py",
+      "tests/unit/deploy/test_image_role_kernel_view.py",
+      "tests/unit/deploy/test_image_supervisor.py",
+      "tests/unit/deploy/test_release_schema_observation.py",
+      "tests/unit/deploy/test_safebox_init_custody.py",
+      "tests/unit/deploy/test_safebox_init_root.py",
+      "tests/unit/deploy/test_safebox_pair_client.py",
+      "tests/unit/deploy/test_sbox_source_preparation_kit.py",
+      "tests/unit/deploy/test_si9_route_b_controls.py",
+      "tests/unit/deploy/test_supervisor.py"
+    ]
+  },
+  "A": {
+    "status": "NOT_REQUIRED_FROM_OFFICIAL_FULL_PREGATE",
+    "required": [],
+    "test_run": false
+  },
+  "review_sha256": "edcf5f3a2bbd612d7e508b493a77fd675d821540a1c08510b5ac667b511d8d17",
+  "native_scope": "NOT_PROVED_BY_UNIT_GATE",
+  "phase_accepted": false
+}

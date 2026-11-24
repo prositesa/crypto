@@ -1,0 +1,12 @@
+pytest-raises-too-broad: `pytest.raises(OSError)` is too broad, set the `match` parameter or use a more specific exception
+   --> tests\unit\scaffold\test_owned_subprocess.py:395:32
+    |
+393 |         assert len(acquired) == 1
+394 |         for descriptor in acquired:
+395 |             with pytest.raises(OSError) as closed:
+    |                                ^^^^^^^
+396 |                 os.fstat(descriptor)
+397 |             assert closed.value.errno == 9
+    |
+
+Found 1 error.

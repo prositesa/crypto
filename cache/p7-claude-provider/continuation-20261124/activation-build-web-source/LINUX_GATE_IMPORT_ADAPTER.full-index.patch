@@ -1,0 +1,24 @@
+diff --git a/scripts/linux_gate.py b/scripts/linux_gate.py
+index 66efcfc23f37bcbd3e4f97271a8a59b1a5b436cd..390bc7e0ac0f1459cdabcdae602fb248e9d2b2e7 100644
+--- a/scripts/linux_gate.py
++++ b/scripts/linux_gate.py
+@@ -3937,6 +3937,9 @@
+                 "hashlib",
+                 "io",
+                 "json",
++                "re",
++                "tarfile",
++                "tomllib",
+                 "typing",
+                 "zipfile",
+             }
+@@ -4018,7 +4021,9 @@
+                 return package
+             if imported == "scripts.deploy.build_sbox_bootstrap" and tuple(fromlist) == (
+                 "WHEEL_NAME",
++                "BootstrapBuildError",
+                 "distribution",
++                "release_distribution",
+             ):
+                 if dependencies is None or set(dependencies) != {
+                     "deploy.router.release_manifest",

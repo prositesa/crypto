@@ -1,0 +1,30 @@
+{
+  "claim": "7d1c5a55c670b3092b1f8d0a6ffc86f82388e922",
+  "rows": {
+    "deploy/router/supervisor_image.py": {
+      "before": "63a143a8ee5d7c827fe2429e5217aecea219e81adc3f60f5b70ebf80cadbd901",
+      "after": "8fbdad2767244dd2535148411a4ed939eeef94ce975d5ea0c1a718b5d34d485b"
+    },
+    "tests/unit/deploy/test_cli_image_file_modes.py": {
+      "before": null,
+      "after": "ed480fd3e6f56b88b51589334f9a3080373b777559a20039af6b63674cb9e63e"
+    }
+  },
+  "status": "ACTUAL_IMAGE_MODE_PATCHED_STATIC_PENDING_RUNTIME_UNRUN",
+  "first_causal_archive": "a2687dc2bd3d302f2c1cf11c4b998ae11ebc20a00608f82c5b4543ce5eaf8947",
+  "windows_product_tests_run": false,
+  "reports": [
+    {
+      "tool": "check",
+      "exit": 0
+    },
+    {
+      "tool": "format",
+      "exit": 0
+    },
+    {
+      "tool": "mypy",
+      "exit": 0
+    }
+  ]
+}

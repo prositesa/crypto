@@ -1,0 +1,40 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/service/test_trade_core_dispatch.py tests/unit/service/test_brain_portal_view.py tests/unit/marketdata/test_trade_display_owner.py::test_actual_hub_seeds_merged_tickers_borrows_prints_and_joins_owned_tasks tests/unit/dash/test_server.py tests/unit/dash/test_http_trade.py tests/unit/dash/test_http_market_stream.py tests/unit/service/test_server.py tests/unit/brain/test_admin.py
+....F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/service/test_trade_core_dispatch.py::test_actual_public_dispatcher_trade_semantics[two_feed_loss_counts_and_contiguous_sequence]", "kind": "failed", "fingerprint": "95af0a62c4447b2762f6720dc63832784ace22c133b3ecebac7e4d417e3e8edd", "lines": ["E   AssertionError: (('ConnectionResetError', '[Errno 104] Connection reset by peer'),)"]}
+................................................................... [ 44%]
+........................................................................ [ 89%]
+.................                                                        [100%]
+=================================== FAILURES ===================================
+_ test_actual_public_dispatcher_trade_semantics[two_feed_loss_counts_and_contiguous_sequence] _
+tests/unit/service/test_trade_core_dispatch.py:34: in test_actual_public_dispatcher_trade_semantics
+    asyncio.run(run())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_trade_core_dispatch.py:32: in run
+    await scenario(tmp_path)
+tests/unit/service/trade_core_native_controls.py:572: in two_feed_loss_counts_and_contiguous_sequence
+    async with running(tmp_path, inputs, native=native) as actual:
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:221: in __aexit__
+    await anext(self.gen)
+tests/unit/service/trade_core_native_controls.py:287: in running
+    assert not unexpected, tuple((type(error).__name__, str(error)) for error in unexpected)
+           ^^^^^^^^^^^^^^
+E   AssertionError: (('ConnectionResetError', '[Errno 104] Connection reset by peer'),)
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_trade_core_dispatch.py::test_actual_public_dispatcher_trade_semantics[two_feed_loss_counts_and_contiguous_sequence]
+1 failed, 160 passed in 57.41s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-24T10:53:12.618018+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 240464, "steps": {"snapshot": {"exit": 0, "seconds": 80.1, "tail": "{\"files\": 2805, \"directories\": 212, \"skipped\": 0}", "files": 2805, "directories": 212, "skipped": 0}, "install": {"exit": 0, "seconds": 1.6, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 59.9, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 160}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_trade_core_dispatch.py::test_actual_public_dispatcher_trade_semantics[two_feed_loss_counts_and_contiguous_sequence]", "kind": "failed", "fingerprint": "95af0a62c4447b2762f6720dc63832784ace22c133b3ecebac7e4d417e3e8edd", "lines": ["E   AssertionError: (('ConnectionResetError', '[Errno 104] Connection reset by peer'),)"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/service/test_trade_core_dispatch.py::test_actual_public_dispatcher_trade_semantics[two_feed_loss_counts_and_contiguous_sequence]
+RED DIAG-P6-CONTROLS-34DD-B: pytest-B: 2 finding(s)

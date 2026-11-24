@@ -1,0 +1,87 @@
+{
+  "format": "p7.cli-incident-direct-tests.v1",
+  "status": "CACHE_CANDIDATE_STATIC_ONLY_UNRUN",
+  "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\native55-execution\\disposition-81dd\\ack-tests\\candidate\\tests\\unit\\scaffold\\test_linux_cli_incident_retire.py",
+  "sha256": "3931531c7e01903b5abcb74450c712243fd7073b0f60d9eab392cb59b0f86d20",
+  "api": "parse_ack/parse_census/command/main with closedincident currentmetadata DATA; realnativeprogram authenticates nestedstate; unitparsersdo not",
+  "tests": [
+    {
+      "name": "test_ack_requires_exact_current_census_program_and_source_binding",
+      "cases": 1
+    },
+    {
+      "name": "test_ack_rejects_other_incident_identity_or_unknown_binding",
+      "cases": 13
+    },
+    {
+      "name": "test_ack_rejects_ambiguous_or_noncanonical_external_bytes",
+      "cases": 5
+    },
+    {
+      "name": "test_census_parser_checks_binding_without_claiming_nested_data_native_auth",
+      "cases": 1
+    },
+    {
+      "name": "test_census_refuses_missing_required_fact_or_unbounded_record_shape",
+      "cases": 9
+    },
+    {
+      "name": "test_closed_command_refuses_invalid_phase_hash_or_source_before_remote",
+      "cases": 5
+    },
+    {
+      "name": "test_closed_command_uses_only_fixed_python_entry_and_bound_arguments",
+      "cases": 2
+    },
+    {
+      "name": "test_invalid_phase_ack_combination_refuses_before_any_contact",
+      "cases": 3
+    },
+    {
+      "name": "test_wrong_closed_incident_endpoint_refuses_before_target_probe_or_remote",
+      "cases": 7
+    },
+    {
+      "name": "test_new_cli_is_separate_and_legacy_d856_refusal_is_unchanged",
+      "cases": 1
+    }
+  ],
+  "parameter_cases": 47,
+  "contract_checks": [
+    "Exact8fieldcanonicalACK binds currentfreshcensusSHA/currentprogramSHA/recoveryhead and one run/test2/dev27/ino36966953",
+    "Wrong/legacyrun, targetborrow/production, creationidentity, malformed/stalehash/head, missing/extra/duplicate/noncanonicalbytes refuse",
+    "Census strictcurrentbinding/stategrammar catchesunknown fields and missingrequired facts; nestedrowsdeclaredDATA,nonnativeauth",
+    "Invalidcommandphase/hash/head and invalidphaseACKcombinations refusebeforecontact",
+    "Seven wrongendpoint/name/port/production/aliasDATA cases assert no targetprobe/remote; actualRouterTargetconstructorused",
+    "ActualnewgateCLI parsesseparate command; oldd856router_role_retire_main stillrefusesthisincidentbeforeevidence/remote; nolegacyrelaxation"
+  ],
+  "static_ruff": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\native55-execution\\disposition-81dd\\ack-tests\\static-ruff-final.json",
+    "sha256": "e11751c6b4887e9ae1be61134d0c27ecf55c5a9ec76d76b31415195a20e602b8",
+    "GREEN": 2
+  },
+  "source_integration_seam": "Resolved: ModuleType signature is honored by explicit cast(ModuleType, declaredSimpleNamespaceGateDATA) at the two unitcall leaves; no runtime authentication behavior is added. Modulewriter also catches actualgate.UsageError as required by closedendpoint controls.",
+  "limits": [
+    "No nativeeffectadapter offered, so no native sequence/authentication/removal claimed fromunitDATA.",
+    "No RootACK authored; Python testfixture dictionaries are protocolDATA only.",
+    "ActualP6adoption/currentreview+officialLinux checks precede any actualcensus/retire; oldnamespace/frozen preserved untilverifiedgovernedcleanup."
+  ],
+  "operations": {
+    "source_edits": false,
+    "product_imports": 0,
+    "tests_run": 0,
+    "SSH": 0,
+    "jobs": 0,
+    "cleanup": 0
+  },
+  "new_file_blob": "ce7c29071b9ff7e1250efe21e7ad6db33bcaed1a",
+  "full_index_patch": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\native55-execution\\disposition-81dd\\ack-tests\\direct-tests.full-index.patch",
+  "full_index_patch_sha256": "60bb0ce8c85a01f3494f0b89cdb9fd16f41a604e600cf744d6b4260d7c5bb389",
+  "schema_format": "linux-gate.cli-incident-retire-ack.v1",
+  "typing_repair": {
+    "calls": 2,
+    "kind": "static cast only",
+    "runtime_authentication_claim": false,
+    "new_cases": 0
+  }
+}

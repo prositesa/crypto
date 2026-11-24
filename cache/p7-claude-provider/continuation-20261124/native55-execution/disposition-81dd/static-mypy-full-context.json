@@ -1,0 +1,23 @@
+{
+  "method": "STATIC_ONLY_CACHE_OVERLAY_4CHANGED_PLUS3EXACT_UNCHANGED_MODULE_CONTEXT_NO_PRODUCT_IMPORT_OR_TEST",
+  "command": [
+    "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\mypy.exe",
+    "--config-file",
+    "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-version-01a20b61\\pyproject.toml",
+    "--cache-dir",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\native55-execution\\disposition-81dd\\overlay-mypy-cache",
+    "--no-incremental",
+    "scripts/linux_gate.py",
+    "scripts/linux_cli_incident_retire.py",
+    "tests/unit/scaffold/test_linux_gate_retire.py",
+    "tests/unit/scaffold/test_linux_cli_incident_retire.py",
+    "scripts/container_checks.py",
+    "scripts/router_test_image.py",
+    "deploy/router/release_manifest.py"
+  ],
+  "cwd": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\native55-execution\\disposition-81dd\\static-overlay",
+  "MYPYPATH": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\native55-execution\\disposition-81dd\\static-overlay;C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-version-01a20b61\\src",
+  "exit": 0,
+  "stdout": "Success: no issues found in 7 source files\r\n",
+  "stderr": ""
+}

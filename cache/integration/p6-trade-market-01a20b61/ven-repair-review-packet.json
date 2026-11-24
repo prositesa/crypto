@@ -1,0 +1,26 @@
+{
+  "status": "SOURCE_READY_STATIC_GREEN_RUNTIME_PENDING",
+  "base": "03decf3cb4d40a96a0d7e048e1420b278cc54089",
+  "changed_paths": [
+    "src/trader/adapters/binance/parse_market_rest.py",
+    "src/trader/marketdata/ingest.py",
+    "src/trader/marketdata/trade_display.py",
+    "src/trader/marketdata/trade_display_owner.py",
+    "tests/architecture/test_venue_static.py",
+    "tests/unit/binance_market/test_market_client.py",
+    "tests/unit/binance_market/test_trade_display_rest.py",
+    "tests/unit/binance_read/test_scope_law.py",
+    "tests/unit/domain/test_market_models.py",
+    "tests/unit/marketdata/test_events.py",
+    "tests/unit/marketdata/test_ingest.py",
+    "tests/unit/marketdata/test_static_rules.py",
+    "tests/unit/marketdata/test_supervisor_core.py"
+  ],
+  "patch_sha256": "32f0d4305428391ae94dca8478cfedbea442db109de280f34befa9b53ab06db4",
+  "audit_sha256": "f548dc2114b25a1222da79eaed3cb09ddb0eab41ebc45ae64c459f29205c52f1",
+  "source_review_extension_only": [
+    "src/trader/adapters/binance/parse_market_rest.py",
+    "src/trader/marketdata/trade_display.py"
+  ],
+  "retired_test_functions": 0
+}

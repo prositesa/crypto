@@ -1,0 +1,303 @@
+{
+  "label": "DIAG-P6-TRADE-VEN-FIX-B",
+  "head": "6672757409e8e3decb6745b8793ea08d5b88b41d",
+  "status": "RED_P5_REMAINDER_VISIBLE_NOT_QUALIFYING",
+  "outcomes": {
+    "failed": 5,
+    "passed": 953
+  },
+  "deselected": 0,
+  "failures": [
+    {
+      "id": "tests/unit/binance_market/test_market_client.py::test_the_public_surface_of_the_client_is_the_seven_reads_and_the_diagnostics",
+      "kind": "failed",
+      "fingerprint": "0d528bf17aa80d6ba4d560fa9d16f19d33668c7039ab991497416bb70f2ed371",
+      "lines": [
+        "E   AssertionError: assert {'fetch_trade_open_interest', 'fetch_usdm_funding_history_observed', 'fetch_mark_price_klines', 'fetch_coin_m_funding_history_observed', 'fetch_coin_m_funding_history', 'fetch_book_tickers', 'fetch_server_time', 'fetch_trade_tickers_24h', 'fetch_trading_schedule', 'fetch_listing', 'diagnostics', 'fetch_usdm_funding_history', 'fetch_depth', 'fetch_klines', 'fetch_mark_pri",
+        "E",
+        "E     Extra items in the left set:",
+        "E     'fetch_usdm_quote_statistics_24h_observed'",
+        "E     'fetch_usdm_funding_history_observed'",
+        "E     'fetch_usdm_funding_history'",
+        "E",
+        "E     Full diff:",
+        "E       {",
+        "E           'diagnostics',",
+        "E           'fetch_book_tickers',",
+        "E           'fetch_coin_m_funding_history',",
+        "E           'fetch_coin_m_funding_history_observed',",
+        "E           'fetch_depth',",
+        "E           'fetch_instrument_risk',",
+        "E           'fetch_klines',",
+        "E           'fetch_listing',",
+        "E           'fetch_mark_price_klines',",
+        "E           'fetch_mark_prices',",
+        "E           'fetch_server_time',",
+        "E           'fetch_trade_open_interest',",
+        "E           'fetch_trade_tickers_24h',",
+        "E           'fetch_trading_schedule',",
+        "E     +     'fetch_usdm_funding_history',",
+        "E     +     'fetch_usdm_funding_history_observed',",
+        "E     +     'fetch_usdm_quote_statistics_24h_observed',",
+        "E       }"
+      ]
+    },
+    {
+      "id": "tests/unit/binance_read/test_scope_law.py::test_no_file_of_the_package_names_a_write_path_method_or_stream[market_endpoints.py]",
+      "kind": "failed",
+      "fingerprint": "dfbd53948f5712dd9280921bd44c3c9aba03cbffc9d034a1766de7e7bab58cf1",
+      "lines": [
+        "E   AssertionError: assert ['path /fapi/v1/fundingRate'] == []",
+        "E",
+        "E     Left contains one more item: 'path /fapi/v1/fundingRate'",
+        "E",
+        "E     Full diff:",
+        "E     - []",
+        "E     + [",
+        "E     +     'path /fapi/v1/fundingRate',",
+        "E     + ]"
+      ]
+    },
+    {
+      "id": "tests/unit/binance_read/test_scope_law.py::test_the_market_table_is_exactly_the_documented_market_list",
+      "kind": "failed",
+      "fingerprint": "3eac935e64d3d588ae54f165e9278a6a776db689af01933ae1bc13b7b9fa61d5",
+      "lines": [
+        "E   AssertionError: assert {'/fapi/v1/fundingRate', '/dapi/v1/ticker/bookTicker', '/fapi/v1/openInterest', '/fapi/v1/ticker/24hr', '/fapi/v1/tradingSchedule', '/dapi/v1/markPriceKlines', '/dapi/v1/exchangeInfo', '/fapi/v1/exchangeInfo', '/fapi/v1/time', '/fapi/v1/depth', '/fapi/v1/markPriceKlines', '/fapi/v1/premiumIndex', '/dapi/v1/openInterest', '/dapi/v1/depth', '/dapi/v1/klines', '/dapi/v1/tic",
+        "E",
+        "E     Extra items in the left set:",
+        "E     '/fapi/v1/fundingRate'",
+        "E",
+        "E     Full diff:",
+        "E     - frozenset({",
+        "E     + {",
+        "E           '/dapi/v1/depth',",
+        "E           '/dapi/v1/exchangeInfo',",
+        "E           '/dapi/v1/fundingRate',",
+        "E           '/dapi/v1/klines',",
+        "E           '/dapi/v1/markPriceKlines',",
+        "E           '/dapi/v1/openInterest',",
+        "E           '/dapi/v1/premiumIndex',",
+        "E           '/dapi/v1/ticker/24hr',",
+        "E           '/dapi/v1/ticker/bookTicker',",
+        "E           '/fapi/v1/depth',",
+        "E           '/fapi/v1/exchangeInfo',",
+        "E     +     '/fapi/v1/fundingRate',",
+        "E           '/fapi/v1/klines',",
+        "E           '/fapi/v1/markPriceKlines',",
+        "E           '/fapi/v1/openInterest',",
+        "E           '/fapi/v1/premiumIndex',",
+        "E           '/fapi/v1/ticker/24hr',",
+        "E           '/fapi/v1/ticker/bookTicker',",
+        "E           '/fapi/v1/time',",
+        "E           '/fapi/v1/tradingSchedule',",
+        "E     - })",
+        "E     + }"
+      ]
+    },
+    {
+      "id": "tests/unit/binance_read/test_scope_law.py::test_no_class_that_does_io_has_a_write_name",
+      "kind": "failed",
+      "fingerprint": "fbc4f5a51756f5e3fa434bfbaa8a0c659abebc175c4fbdbdb0f65643bec0de94",
+      "lines": [
+        "E   AssertionError: trader.adapters.binance.trade_face.BinanceTradeFace",
+        "E   assert {'cancel_algo', 'submit_algo', 'cancel_order', 'scope', 'bind_native_data', 'set_margin_type', 'submit_order', 'amend_order', 'set_leverage'} == frozenset({'cancel_algo', 'submit_algo', 'cancel_order', 'scope', 'set_margin_type', 'submit_order', 'amend_order', 'set_leverage'})",
+        "E",
+        "E     Extra items in the left set:",
+        "E     'bind_native_data'",
+        "E",
+        "E     Full diff:",
+        "E     - frozenset({",
+        "E     + {",
+        "E           'amend_order',",
+        "E     +     'bind_native_data',",
+        "E           'cancel_algo',",
+        "E           'cancel_order',",
+        "E           'scope',",
+        "E           'set_leverage',",
+        "E           'set_margin_type',",
+        "E           'submit_algo',",
+        "E           'submit_order',",
+        "E     - })",
+        "E     + }"
+      ]
+    },
+    {
+      "id": "tests/unit/binance_read/test_scope_law.py::test_the_package_imports_nothing_outside_its_allow_list[funding_budget.py]",
+      "kind": "failed",
+      "fingerprint": "e257d84c3e91de0a5d0a54c5b15d425e45156054700c1fcf7faa143a603f6874",
+      "lines": [
+        "E   AssertionError: assert {'collections', 'weakref', 'trader_domain', 'typing', 'trader', 'threading', 'dataclasses'} <= frozenset({'collections', 'pathlib', 're', 'enum', 'trader_domain', 'pydantic', 'decimal', 'types', 'typing', 'trader', 'dataclasses', 'json'})",
+        "E",
+        "E     Extra items in the left set:",
+        "E     'weakref'",
+        "E     'threading'"
+      ]
+    }
+  ],
+  "raw_stdout_sha256": "8493ad06304e66ff6fbdb7ac7860ac0d37264c3b6753226c28988b94c5f05b6d",
+  "runtime": {
+    "started_utc": "2026-11-24T10:45:11.013561+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 182408,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 72.8,
+        "tail": "{\"files\": 2671, \"directories\": 205, \"skipped\": 0}",
+        "files": 2671,
+        "directories": 205,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 2.1,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 1,
+        "seconds": 49.4,
+        "tail": "",
+        "report": {
+          "exit_status": 1,
+          "outcomes": {
+            "failed": 5,
+            "passed": 953
+          },
+          "deselected": 0,
+          "failures": [
+            {
+              "id": "tests/unit/binance_market/test_market_client.py::test_the_public_surface_of_the_client_is_the_seven_reads_and_the_diagnostics",
+              "kind": "failed",
+              "fingerprint": "0d528bf17aa80d6ba4d560fa9d16f19d33668c7039ab991497416bb70f2ed371",
+              "lines": [
+                "E   AssertionError: assert {'fetch_trade_open_interest', 'fetch_usdm_funding_history_observed', 'fetch_mark_price_klines', 'fetch_coin_m_funding_history_observed', 'fetch_coin_m_funding_history', 'fetch_book_tickers', 'fetch_server_time', 'fetch_trade_tickers_24h', 'fetch_trading_schedule', 'fetch_listing', 'diagnostics', 'fetch_usdm_funding_history', 'fetch_depth', 'fetch_klines', 'fetch_mark_pri",
+                "E",
+                "E     Extra items in the left set:",
+                "E     'fetch_usdm_quote_statistics_24h_observed'",
+                "E     'fetch_usdm_funding_history_observed'",
+                "E     'fetch_usdm_funding_history'",
+                "E",
+                "E     Full diff:",
+                "E       {",
+                "E           'diagnostics',",
+                "E           'fetch_book_tickers',",
+                "E           'fetch_coin_m_funding_history',",
+                "E           'fetch_coin_m_funding_history_observed',",
+                "E           'fetch_depth',",
+                "E           'fetch_instrument_risk',",
+                "E           'fetch_klines',",
+                "E           'fetch_listing',",
+                "E           'fetch_mark_price_klines',",
+                "E           'fetch_mark_prices',",
+                "E           'fetch_server_time',",
+                "E           'fetch_trade_open_interest',",
+                "E           'fetch_trade_tickers_24h',",
+                "E           'fetch_trading_schedule',",
+                "E     +     'fetch_usdm_funding_history',",
+                "E     +     'fetch_usdm_funding_history_observed',",
+                "E     +     'fetch_usdm_quote_statistics_24h_observed',",
+                "E       }"
+              ]
+            },
+            {
+              "id": "tests/unit/binance_read/test_scope_law.py::test_no_file_of_the_package_names_a_write_path_method_or_stream[market_endpoints.py]",
+              "kind": "failed",
+              "fingerprint": "dfbd53948f5712dd9280921bd44c3c9aba03cbffc9d034a1766de7e7bab58cf1",
+              "lines": [
+                "E   AssertionError: assert ['path /fapi/v1/fundingRate'] == []",
+                "E",
+                "E     Left contains one more item: 'path /fapi/v1/fundingRate'",
+                "E",
+                "E     Full diff:",
+                "E     - []",
+                "E     + [",
+                "E     +     'path /fapi/v1/fundingRate',",
+                "E     + ]"
+              ]
+            },
+            {
+              "id": "tests/unit/binance_read/test_scope_law.py::test_the_market_table_is_exactly_the_documented_market_list",
+              "kind": "failed",
+              "fingerprint": "3eac935e64d3d588ae54f165e9278a6a776db689af01933ae1bc13b7b9fa61d5",
+              "lines": [
+                "E   AssertionError: assert {'/fapi/v1/fundingRate', '/dapi/v1/ticker/bookTicker', '/fapi/v1/openInterest', '/fapi/v1/ticker/24hr', '/fapi/v1/tradingSchedule', '/dapi/v1/markPriceKlines', '/dapi/v1/exchangeInfo', '/fapi/v1/exchangeInfo', '/fapi/v1/time', '/fapi/v1/depth', '/fapi/v1/markPriceKlines', '/fapi/v1/premiumIndex', '/dapi/v1/openInterest', '/dapi/v1/depth', '/dapi/v1/klines', '/dapi/v1/tic",
+                "E",
+                "E     Extra items in the left set:",
+                "E     '/fapi/v1/fundingRate'",
+                "E",
+                "E     Full diff:",
+                "E     - frozenset({",
+                "E     + {",
+                "E           '/dapi/v1/depth',",
+                "E           '/dapi/v1/exchangeInfo',",
+                "E           '/dapi/v1/fundingRate',",
+                "E           '/dapi/v1/klines',",
+                "E           '/dapi/v1/markPriceKlines',",
+                "E           '/dapi/v1/openInterest',",
+                "E           '/dapi/v1/premiumIndex',",
+                "E           '/dapi/v1/ticker/24hr',",
+                "E           '/dapi/v1/ticker/bookTicker',",
+                "E           '/fapi/v1/depth',",
+                "E           '/fapi/v1/exchangeInfo',",
+                "E     +     '/fapi/v1/fundingRate',",
+                "E           '/fapi/v1/klines',",
+                "E           '/fapi/v1/markPriceKlines',",
+                "E           '/fapi/v1/openInterest',",
+                "E           '/fapi/v1/premiumIndex',",
+                "E           '/fapi/v1/ticker/24hr',",
+                "E           '/fapi/v1/ticker/bookTicker',",
+                "E           '/fapi/v1/time',",
+                "E           '/fapi/v1/tradingSchedule',",
+                "E     - })",
+                "E     + }"
+              ]
+            },
+            {
+              "id": "tests/unit/binance_read/test_scope_law.py::test_no_class_that_does_io_has_a_write_name",
+              "kind": "failed",
+              "fingerprint": "fbc4f5a51756f5e3fa434bfbaa8a0c659abebc175c4fbdbdb0f65643bec0de94",
+              "lines": [
+                "E   AssertionError: trader.adapters.binance.trade_face.BinanceTradeFace",
+                "E   assert {'cancel_algo', 'submit_algo', 'cancel_order', 'scope', 'bind_native_data', 'set_margin_type', 'submit_order', 'amend_order', 'set_leverage'} == frozenset({'cancel_algo', 'submit_algo', 'cancel_order', 'scope', 'set_margin_type', 'submit_order', 'amend_order', 'set_leverage'})",
+                "E",
+                "E     Extra items in the left set:",
+                "E     'bind_native_data'",
+                "E",
+                "E     Full diff:",
+                "E     - frozenset({",
+                "E     + {",
+                "E           'amend_order',",
+                "E     +     'bind_native_data',",
+                "E           'cancel_algo',",
+                "E           'cancel_order',",
+                "E           'scope',",
+                "E           'set_leverage',",
+                "E           'set_margin_type',",
+                "E           'submit_algo',",
+                "E           'submit_order',",
+                "E     - })",
+                "E     + }"
+              ]
+            },
+            {
+              "id": "tests/unit/binance_read/test_scope_law.py::test_the_package_imports_nothing_outside_its_allow_list[funding_budget.py]",
+              "kind": "failed",
+              "fingerprint": "e257d84c3e91de0a5d0a54c5b15d425e45156054700c1fcf7faa143a603f6874",
+              "lines": [
+                "E   AssertionError: assert {'collections', 'weakref', 'trader_domain', 'typing', 'trader', 'threading', 'dataclasses'} <= frozenset({'collections', 'pathlib', 're', 'enum', 'trader_domain', 'pydantic', 'decimal', 'types', 'typing', 'trader', 'dataclasses', 'json'})",
+                "E",
+                "E     Extra items in the left set:",
+                "E     'weakref'",
+                "E     'threading'"
+              ]
+            }
+          ],
+          "skips": {},
+          "skip_ids": {}
+        }
+      }
+    }
+  }
+}

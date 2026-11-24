@@ -1,0 +1,92 @@
+[
+  {
+    "path": "tests/unit/dash/test_http_market_stream.py",
+    "exit": 1,
+    "findings": [
+      {
+        "cell": null,
+        "code": "INP001",
+        "end_location": {
+          "column": 1,
+          "row": 1
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\tests\\unit\\dash\\test_http_market_stream.py",
+        "fix": null,
+        "location": {
+          "column": 1,
+          "row": 1
+        },
+        "message": "File `tests\\unit\\dash\\test_http_market_stream.py` is part of an implicit namespace package. Add an `__init__.py`.",
+        "name": "implicit-namespace-package",
+        "noqa_row": 1,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/implicit-namespace-package"
+      },
+      {
+        "cell": null,
+        "code": "I001",
+        "end_location": {
+          "column": 55,
+          "row": 22
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\tests\\unit\\dash\\test_http_market_stream.py",
+        "fix": {
+          "applicability": "safe",
+          "edits": [
+            {
+              "content": "from __future__ import annotations\n\nimport asyncio\nimport json\nimport sys\nfrom contextlib import asynccontextmanager\nfrom dataclasses import dataclass, field, replace\nfrom typing import TYPE_CHECKING\n\nimport pytest\nfrom tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS\nfrom tests.unit.dash import test_http_reads as reads\nfrom tests.unit.dash.test_app import resource_runtime\nfrom tests.unit.marketdata import hubrig\nfrom tests.unit.marketdata.test_trade_display_owner import _HubDisplayRest\n\nfrom trader.marketdata.session import MarketHub\nfrom trader_dash import app\nfrom trader_dash.http_market_stream import PATH\nfrom trader_dash.security import AdmissionRefusedError\n\n",
+              "end_location": {
+                "column": 1,
+                "row": 24
+              },
+              "location": {
+                "column": 1,
+                "row": 3
+              }
+            }
+          ],
+          "message": "Organize imports"
+        },
+        "location": {
+          "column": 1,
+          "row": 3
+        },
+        "message": "Import block is un-sorted or un-formatted",
+        "name": "unsorted-imports",
+        "noqa_row": 3,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/unsorted-imports"
+      }
+    ]
+  },
+  {
+    "path": "tests/unit/service/test_server.py",
+    "exit": 0,
+    "findings": []
+  },
+  {
+    "path": "tests/unit/service/trade_core_native_controls.py",
+    "exit": 1,
+    "findings": [
+      {
+        "cell": null,
+        "code": "PLR0915",
+        "end_location": {
+          "column": 58,
+          "row": 758
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\tests\\unit\\service\\trade_core_native_controls.py",
+        "fix": null,
+        "location": {
+          "column": 11,
+          "row": 758
+        },
+        "message": "Too many statements (54 > 50)",
+        "name": "too-many-statements",
+        "noqa_row": 758,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/too-many-statements"
+      }
+    ]
+  }
+]

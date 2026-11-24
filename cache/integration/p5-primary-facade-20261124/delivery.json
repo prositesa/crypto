@@ -1,0 +1,165 @@
+{
+  "delivery_head": "51e369e5f6da25544026febd063f760ae6e16540",
+  "source_head": "1a2fa370b00411aeca12a6662f58f2abdae7974c",
+  "base": "71c7732e1dc001eec29a8ec4a18a3405a837226e",
+  "branch": "codex/p5-primary-facade-20261124",
+  "clean_and_pushed": true,
+  "decision": "FIXTURE-SUBMIT-FACADE-EQUIVALENCE-20261124",
+  "scope": "DIAGNOSTIC_NOT_QUALIFYING; SOURCE_PARITY_READY; CONSUMER_ACCEPTANCE_OPEN",
+  "source_proof": {
+    "path": "tests/unit/service/test_native_paper_market_refresh.py",
+    "sha256": "d61442af2785ef17c661a52cdd372d2fed6d6347cf1001ef92e7ebf03c14cd71",
+    "tested_delivery_worktree_bytes_equal": true
+  },
+  "changed_paths": [
+    "docs/HANDOFF.md",
+    "docs/spec/mistakes-ledger.md",
+    "tests/unit/service/test_native_paper_market_refresh.py"
+  ],
+  "untouched_paths": [
+    {
+      "path": "tests/unit/service/test_native_paper_market_delivery.py",
+      "baseline_unchanged": true,
+      "sha256": "6b1c036a51130cc0e6dd30c8df4c248742b7bc68a70fcf7ec61d2cf645772aed"
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_order_records.py",
+      "baseline_unchanged": true,
+      "sha256": "075c2ec8220a9b5be8716b62cb40d9d1be8108a94470ec76c485535adec32926"
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_system_journal.py",
+      "baseline_unchanged": true,
+      "sha256": "2e063cb0f0207ab40ca4846c797f3815d57db81d03b88240453bfde6807e5406"
+    },
+    {
+      "path": "src/trader/sys/service/paper_execution.py",
+      "baseline_unchanged": true,
+      "sha256": "5c4ed29204819c196676270cd2e18f257cdf351ec44250a97e7f96f0f60070c6"
+    },
+    {
+      "path": "src/trader/sys/service/paper_financial_source.py",
+      "baseline_unchanged": true,
+      "sha256": "71a3b03b9dd5cc20b5af3d1fb0ce8f1e35e9dad33c004e4d1aede3b4669bc1e2"
+    }
+  ],
+  "function_scope_proof": {
+    "base": "71c7732e1dc001eec29a8ec4a18a3405a837226e",
+    "path": "tests/unit/service/test_native_paper_market_refresh.py",
+    "changed_functions": [
+      "_actual_primary"
+    ],
+    "unchanged_other_definitions": 30,
+    "never_primary_helper_unchanged": true,
+    "test_definitions_unchanged": true
+  },
+  "runtime": {
+    "source": "1a2fa370b00411aeca12a6662f58f2abdae7974c",
+    "label": "DIAG-P5-PRIMARY-1a2f-B",
+    "receipt": {
+      "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-primary-facade-20261124\\frozen\\DIAG-P5-PRIMARY-1a2f-B",
+      "label": "DIAG-P5-PRIMARY-1a2f-B",
+      "command": [
+        "scripts/linux_gate.py",
+        "pytest",
+        "--leg",
+        "B",
+        "--label",
+        "DIAG-P5-PRIMARY-1a2f-B",
+        "--",
+        "tests/unit/service/test_native_paper_market_refresh.py::test_actual_positive_rtt_market_full_fills_once_and_completes_primary_protection"
+      ],
+      "before": {
+        "utc": "2026-11-24T10:35:32Z",
+        "head": "1a2fa370b00411aeca12a6662f58f2abdae7974c",
+        "tree": "7aad701d37339b5e28f371fbdaf5b96cddd97e56",
+        "detached": true,
+        "status_porcelain": [],
+        "tracked_files": 2661,
+        "tracked_index_sha256": "794eee4db5ccd535760a9c0fd8281b62cd604b645dd6b300b1ccf7f81218fa53"
+      },
+      "after": {
+        "utc": "2026-11-24T10:37:35Z",
+        "head": "1a2fa370b00411aeca12a6662f58f2abdae7974c",
+        "tree": "7aad701d37339b5e28f371fbdaf5b96cddd97e56",
+        "detached": true,
+        "status_porcelain": [],
+        "tracked_files": 2661,
+        "tracked_index_sha256": "794eee4db5ccd535760a9c0fd8281b62cd604b645dd6b300b1ccf7f81218fa53"
+      },
+      "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+      "state": "TERMINAL",
+      "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+      "exit": 1,
+      "result_lines": [
+        "RED DIAG-P5-PRIMARY-1a2f-B: pytest-B: 3 finding(s)"
+      ],
+      "worktree_lock": "locked",
+      "child_pid": 490192
+    },
+    "terminal_proven": true,
+    "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+    "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P5-PRIMARY-1a2f-B.zip",
+    "archive_sha256": "1aa9cfbc0de9eb99898efbb5b4e49b3ae0d38da4aa62045ca3233f9ece95b568",
+    "frozen_removed": true
+  },
+  "actual_outcome": {
+    "passed": 0,
+    "failed": 1,
+    "skipped": 0,
+    "seconds": 18.78,
+    "first_error": "PAPER_MARKET_EXISTING_PRIMARY_REQUIRED",
+    "fingerprint": "d92420e93e33d146716af79c23b0417e0cb2603aca8eff416c6c41c9db9c870f",
+    "at": "FIRST added submit observation, market_refresh.py95 -> actor._observe_market_as_production -> product.refresh_market2139",
+    "reached": [
+      "existing initial P4 approval assertions",
+      "SYSTEM SettingsVerdict.READY",
+      "first production submit observation"
+    ],
+    "unreached": [
+      "retry observation scope",
+      "cached replay assertion",
+      "engine PRIMARY submit",
+      "initial ACK/noncross assertions",
+      "MARKET fill/protection consumer"
+    ]
+  },
+  "contract_facts": [
+    "IntentIntake.evaluate caches exact original intent and returns replayed result without creating or renewing a second approval/reservation.",
+    "RiskEngine.evaluate returns the already committed answer; original engine recheck alone handles atomic replacement of a recheckable prior reservation.",
+    "Positive helper preserves settings preparation then follows production observe/retry(reobserve,before_tx1 unless-current)/same-intent evaluate/observe/engine.submit; same original intent/timestamps/deadline and all assertions retained.",
+    "Production paper_execution._observe_market439-447 selects refresh when orders OR dispatches OR dispatch_states exist. Product refresh_market2120-2139 validates the real bound actor then requires machine.orders, BEFORE horizon checking. The SYSTEM-only pre-PRIMARY path exposes this real contract conflict.",
+    "No helper selector waiver, legacy never-PRIMARY relaxation, manual reservation mutation, TTL/deadline increase, getter refresh or product change was made."
+  ],
+  "static": {
+    "commands_and_source_hash": "static.json",
+    "ruff_readonly_stdin_and_format": "ruff.txt",
+    "strict_mypy_fresh_cache": "mypy.txt",
+    "shared_actual_pg": "cheap-pg.json",
+    "raw_pg_stdout": "cheap-pg-stdout.txt",
+    "raw_pg_stderr": "cheap-pg-stderr.txt"
+  },
+  "full_root_scope_pending": {
+    "B": [
+      "tests/unit/service/test_native_paper_market_delivery.py",
+      "tests/unit/service/test_native_paper_market_refresh.py",
+      "tests/unit/store/test_paper_primary_effect_index.py",
+      "tests/unit/store/test_paper_protection_history.py"
+    ],
+    "A": []
+  },
+  "remaining_root": [
+    "Resolve actual product observation selector/producer contract while preserving intentional legacy never-PRIMARY refusal and all real safety boundaries.",
+    "Ordinary source integration and independent coherent review; original genuine causal case and full tool-selected scope only after changed-input resolution.",
+    "Do not call all action/retry/consumer acceptance complete from this source-only parity delivery or RED diagnostic."
+  ],
+  "release": "Source lease released, no owned job/frozen tree retained; worktree retained only for Root integration/verified owned cleanup.",
+  "sync_start_claim": "Both terminal LOCK_HELD refusals preserved; no override.",
+  "no_native": "RootDataB/A owns test3; helper queued no native/router/production/provider jobs.",
+  "end_sync": {
+    "exit": 1,
+    "action": "normal end sync; no lock/deletion override",
+    "stdout": "sync: the sync lock is held (C:\\Users\\NSDAA\\CRYPTO\\.git\\sync-state\\lock)",
+    "stderr": ""
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "head": "34dd2ac3c8c7d5c9099f7e8384a3e6c58808a78a",
+  "base": "9407363d28e64038458d272791fecbd93140ddac",
+  "claim": "8fa6b41aae0742231433ce239fc3892679ca84e3",
+  "root_claim": "3a0ce5a1b51c5cfecf8f4394d8d597ce09eabdc5",
+  "claim_normal_sync": "26770 LOCK_HELD exit1; no override; Root source signal previously received",
+  "source_tree_before": "b284fa469f0a982bb39427c624fb2e87837b18f6",
+  "source_tree_after": "b284fa469f0a982bb39427c624fb2e87837b18f6",
+  "files": [
+    {
+      "path": "tests/unit/service/trade_core_native_controls.py",
+      "before_sha256": "366a6a4fede9f106eca45c9987640df1583134f945c1dcff91c7ce2dcdf26f05",
+      "after_sha256": "bcac0aaa23aa270190bd681de2bcb22076261de39d3b3aae3fc2da14de2ec9a1",
+      "after_bytes": 35151
+    },
+    {
+      "path": "tests/unit/service/test_server.py",
+      "before_sha256": "bdd170b277ef06fd1cda3758a9cc1487adf193510a28ff2d3437488f7181023f",
+      "after_sha256": "33c137f2cc6bc8006849b47a3b9fefcdf370854d6276395f5d42cdd786d59998",
+      "after_bytes": 27643
+    },
+    {
+      "path": "tests/unit/dash/test_http_market_stream.py",
+      "before_sha256": "777c9455dcc5bfbb91d65b8fa59e8ed97738c4a652887e460bd28f4cf5eba8e3",
+      "after_sha256": "8f6ea778ab3a5b678b8a8de1808f75344e7e185d33c26700386bfc9723488272",
+      "after_bytes": 15027
+    }
+  ],
+  "FakePublicHub_original_methods_all_AST_held": true,
+  "controls_other_nodes_all_AST_held": true,
+  "controls_modified_nodes": [
+    "running",
+    "legacy_stream_is_unchanged",
+    "_await_blocked_writer",
+    "blocked_native_writer_stops_pulling_and_retires"
+  ],
+  "native_10_SCENARIOS_and_Case_peer_admission_held": true,
+  "static": "Ruff check/format3 GREEN; strict Mypy4 incl test_admin GREEN",
+  "runtime": "RUNNING_DIAG_34DD_NOT_QUALIFYING",
+  "original_failure_archive": "cde841d922c94b16c264f8a0354d7106feda61dde3adb4a05333d702a7ff6ad7",
+  "original_failures_preserved": true,
+  "native_adapter183d": "NOT_REPINNED"
+}

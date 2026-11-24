@@ -1,0 +1,27 @@
+SELF-ORACLE-HELPER-SHA256 5aff8559cd87590efde3e560037cbec1d1a07af75e038e86ea2b70b329d54585
+base 8a9fbaa6362605822bbd039cea93d5e175074291 merge-base 8a9fbaa63, HEAD 9407363d2, 13 changed files (11 .py)
+MYPY-COMPLETE-REPORT C:\Users\NSDAA\CRYPTO\.cache\integration\pregate-reports\mypy-9407363d28-n0fq098y
+FENCE-GUARD-SHIM 0 (merge-base 0)
+FENCE-GUARD GREEN net_new=0 files_red=0 shim=0 (base 0) real=0 head=9407363d28
+note: a changed product file is named in tests/hardening: run it (lesson 2)
+PREGATE RED:
+ - mypy --strict:
+  tests\unit\service\test_server.py:157: error: Argument 1 to "CoreServer" has incompatible type "FakePublicHub"; expected "PublicMarketHub"  [arg-type]
+  tests\unit\service\test_server.py:205: error: Argument 1 to "CoreServer" has incompatible type "FakePublicHub"; expected "PublicMarketHub"  [arg-type]
+  tests\unit\service\test_server.py:220: error: Argument 1 to "CoreServer" has incompatible type "FakePublicHub"; expected "PublicMarketHub"  [arg-type]
+  tests\unit\service\test_server.py:239: error: Argument 1 to "CoreServer" has incompatible type "FakePublicHub"; expected "PublicMarketHub"  [arg-type]
+  tests\unit\service\test_server.py:259: error: Argument 1 to "CoreServer" has incompatible type "FakePublicHub"; expected "PublicMarketHub"  [arg-type]
+  tests\unit\service\test_server.py:280: error: Argument 1 to "CoreServer" has incompatible type "FakePublicHub"; expected "PublicMarketHub"  [arg-type]
+  tests\unit\service\test_server.py:319: error: Argument 1 to "CoreServer" has incompatible type "FakePublicHub"; expected "PublicMarketHub"  [arg-type]
+  tests\unit\service\test_server.py:346: error: Argument 1 to "CoreServer" has incompatible type "FakePublicHub"; expected "PublicMarketHub"  [arg-type]
+  tests\unit\service\test_server.py:404: error: Argument 1 to "CoreServer" has incompatible type "FakePublicHub"; expected "PublicMarketHub"  [arg-type]
+  tests\unit\service\test_server.py:405: error: Argument 1 to "CoreServer" has incompatible type "FakePublicHub"; expected "PublicMarketHub"  [arg-type]
+  tests\unit\service\test_server.py:417: error: Argument 1 to "CoreServer" has incompatible type "FakePublicHub"; expected "PublicMarketHub"  [arg-type]
+  tests\unit\service\test_server.py:437: error: Argument 1 to "CoreServer" has incompatible type "FakePublicHub"; expected "PublicMarketHub"  [arg-type]
+  tests\unit\service\test_server.py:465: error: Argument 1 to "CoreServer" has incompatible type "FakePublicHub"; expected "PublicMarketHub"  [arg-type]
+  tests\unit\service\test_server.py:515: error: Argument 1 to "CoreServer" has incompatible type "FakePublicHub"; expected "PublicMarketHub"  [arg-type]
+  tests\unit\service\test_server.py:543: error: Argument 1 to "CoreServer" has incompatible type "FakePublicHub"; expected "PublicMarketHub"  [arg-type]
+  tests\unit\brain\test_admin.py:713: error: Argument 1 to "CoreServer" has incompatible type "FakePublicHub"; expected "PublicMarketHub"  [arg-type]
+  tests\unit\brain\test_admin.py:751: error: Argument 1 to "CoreServer" has incompatible type "FakePublicHub"; expected "PublicMarketHub"  [arg-type]
+  tests\unit\brain\test_admin.py:1097: error: Argument 1 to "CoreServer" has incompatible type "FakePublicHub"; expected "PublicMarketHub"  [arg-type]
+  Found 18 errors in 2 files (checked 11 source files)

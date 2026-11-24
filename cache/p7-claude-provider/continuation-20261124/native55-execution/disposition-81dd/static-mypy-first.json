@@ -1,0 +1,29 @@
+{
+  "method": "STATIC_MYPY_SHADOW_ONLY_NO_PRODUCT_IMPORT_OR_RUNTIME",
+  "command": [
+    "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\mypy.exe",
+    "--config-file",
+    "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-version-01a20b61\\pyproject.toml",
+    "--cache-dir",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\native55-execution\\disposition-81dd\\mypy-cache",
+    "--shadow-file",
+    "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-version-01a20b61\\scripts\\linux_gate.py",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\native55-execution\\disposition-81dd\\candidate\\scripts\\linux_gate.py",
+    "--shadow-file",
+    "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-version-01a20b61\\scripts\\linux_cli_incident_retire.py",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\native55-execution\\disposition-81dd\\candidate\\scripts\\linux_cli_incident_retire.py",
+    "--shadow-file",
+    "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-version-01a20b61\\tests\\unit\\scaffold\\test_linux_gate_retire.py",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\native55-execution\\disposition-81dd\\candidate\\tests\\unit\\scaffold\\test_linux_gate_retire.py",
+    "--shadow-file",
+    "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-version-01a20b61\\tests\\unit\\scaffold\\test_linux_cli_incident_retire.py",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\native55-execution\\disposition-81dd\\candidate\\tests\\unit\\scaffold\\test_linux_cli_incident_retire.py",
+    "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-version-01a20b61\\scripts\\linux_gate.py",
+    "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-version-01a20b61\\scripts\\linux_cli_incident_retire.py",
+    "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-version-01a20b61\\tests\\unit\\scaffold\\test_linux_gate_retire.py",
+    "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-version-01a20b61\\tests\\unit\\scaffold\\test_linux_cli_incident_retire.py"
+  ],
+  "exit": 2,
+  "stdout": "Found 1 error in 1 file (errors prevented further checking)\r\n",
+  "stderr": "scripts\\linux_cli_incident_retire.py: error: Cannot read file: No such file or directory\r\n"
+}

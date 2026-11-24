@@ -1,0 +1,621 @@
+diff --git a/src/trader/adapters/binance/parse_market_rest.py b/src/trader/adapters/binance/parse_market_rest.py
+index 372a04295d..bbfe278888 100644
+--- a/src/trader/adapters/binance/parse_market_rest.py
++++ b/src/trader/adapters/binance/parse_market_rest.py
+@@ -741,13 +741,12 @@ def parse_usdm_quote_statistics_24h(body: object, *, symbol: str) -> UsdMQuoteSt
+         raise ParseFailure(where, "invalid_statistics") from None
+ 
+ 
+-def _trade_ticker24h(venue: ContractVenue, raw: object) -> TradeTicker24h:
++def _trade_ticker24h(venue: ContractVenue, raw: object, *, coin_m: bool) -> TradeTicker24h:
+     where = "trade_tickers_24h"
+     row = as_object(raw, where)
+     opened, closed = _field_integer(row, "openTime", where), _field_integer(row, "closeTime", where)
+     if closed < opened:
+         raise ParseFailure(where, "reversed_window")
+-    coin_m = venue is ContractVenue.COIN_M
+     return TradeTicker24h(
+         symbol=_field_text(row, "symbol", where),
+         venue=venue,
+@@ -778,12 +777,13 @@ def parse_trade_tickers_24h(
+ ) -> Parsed[tuple[TradeTicker24h, ...]]:
+     """Actual all-symbol response; count unusable/duplicate rows without inventing replacements."""
+     require_binance_segment(venue)
++    coin_m = venue is ContractVenue.COIN_M
+     ticks: list[TradeTicker24h] = []
+     seen: set[str] = set()
+     rejections = _Rejections()
+     for index, raw in enumerate(as_array(body, "trade_tickers_24h")):
+         try:
+-            tick = _trade_ticker24h(venue, raw)
++            tick = _trade_ticker24h(venue, raw, coin_m=coin_m)
+         except ParseFailure as failure:
+             rejections.note(_row_name(raw, index), failure)
+             continue
+diff --git a/src/trader/marketdata/ingest.py b/src/trader/marketdata/ingest.py
+index b82a0bfa4f..74fa30eb5d 100644
+--- a/src/trader/marketdata/ingest.py
++++ b/src/trader/marketdata/ingest.py
+@@ -154,11 +154,25 @@ it can use (``IngestSource.throttled`` names the throttled streams)."""
+ class DisplaySink(Protocol):
+     """Read-only display receiver and actual serving-connection lifecycle."""
+ 
+-    def handle(self, event: DecodedFrame, receipt: Receipt, source: IngestSource) -> None: ...
+-    def failed(self, source: IngestSource, at_mono_ns: int) -> None: ...
+-    def adopted(self, connection: str, generation: int, at_mono_ns: int) -> None: ...
+-    def lost(self, connection: str, generation: int, at_mono_ns: int) -> None: ...
+-    def stopped(self, connection: str, at_mono_ns: int) -> None: ...
++    def handle(self, event: DecodedFrame, receipt: Receipt, source: IngestSource) -> None:
++        """Receive one decoded frame with its original receipt and serving source."""
++        ...
++
++    def failed(self, source: IngestSource, at_mono_ns: int) -> None:
++        """Withdraw observations of the failed serving source."""
++        ...
++
++    def adopted(self, connection: str, generation: int, at_mono_ns: int) -> None:
++        """Record the actual newly serving connection generation."""
++        ...
++
++    def lost(self, connection: str, generation: int, at_mono_ns: int) -> None:
++        """Withdraw only the retired serving generation."""
++        ...
++
++    def stopped(self, connection: str, at_mono_ns: int) -> None:
++        """Withdraw a connection that has stopped."""
++        ...
+ 
+ 
+ class FrameIngest:
+diff --git a/src/trader/marketdata/trade_display.py b/src/trader/marketdata/trade_display.py
+index 58500b8d5f..002e27ea67 100644
+--- a/src/trader/marketdata/trade_display.py
++++ b/src/trader/marketdata/trade_display.py
+@@ -3,6 +3,9 @@
+ The Hub owns selection and public transports. This store receives the SAME original
+ frame receipt. The supervisor must call it only for the serving connection, and call
+ adopt_connection at actual handover before allowing the new generation to publish.
++
++Owner document: docs/spec/master-prompt.md and docs/spec/readme-answers.md (Phase 6 Trade).
++Filled in: Phase 6, read side only.
+ """
+ 
+ from collections import deque
+@@ -35,6 +38,7 @@ from trader_domain.trade_display import (
+     TradeUniverseRow,
+     TradeVolumeUnit,
+ )
++from trader_domain.venues import require_binance_segment
+ 
+ RECENT_TRADES = 50
+ UNIVERSE_PAGE_ROWS = 64
+@@ -50,6 +54,7 @@ class TradeDisplayStore:
+     """Latest listed tickers, selected-only prints and selected-only open interest."""
+ 
+     def __init__(self, record: RecordLookup, notify: DisplayNotifier) -> None:
++        """Retain display data against the owner listing lookup and change callback."""
+         self._record = record
+         self._notify = notify
+         self._tickers: dict[str, ObservedTicker24h] = {}
+@@ -59,6 +64,7 @@ class TradeDisplayStore:
+         self._selected: frozenset[str] = frozenset()
+ 
+     def ticker(self, symbol: str) -> ObservedTicker24h | None:
++        """Return the latest retained 24h observation, or None while unavailable."""
+         return self._tickers.get(symbol)
+ 
+     def trades(self, symbol: str) -> tuple[ObservedAggregateTrade, ...]:
+@@ -66,6 +72,7 @@ class TradeDisplayStore:
+         return tuple(self._trades.get(symbol, ()))
+ 
+     def open_interest(self, symbol: str) -> ObservedOpenInterest | None:
++        """Return the latest selected-symbol interest observation, or None."""
+         return self._interest.get(symbol)
+ 
+     def set_selected(self, symbols: Collection[str]) -> None:
+@@ -90,10 +97,12 @@ class TradeDisplayStore:
+             del self._serving[connection]
+ 
+     def connection_stopped(self, connection: str, at_mono_ns: int) -> None:
++        """Withdraw every observation from a stopped connection."""
+         self._clear_connection(connection, at_mono_ns)
+         self._serving.pop(connection, None)
+ 
+     def display_failed(self, connection: str, generation: int, at_mono_ns: int) -> None:
++        """Withdraw data only for the failed current serving generation."""
+         if self._serving.get(connection) == generation:
+             self._clear_connection(connection, at_mono_ns)
+ 
+@@ -134,9 +143,7 @@ class TradeDisplayStore:
+             **payload,
+             venue=record.venue,
+             volume_unit=(
+-                TradeVolumeUnit.BASE_QUOTE
+-                if record.venue is ContractVenue.USD_M
+-                else TradeVolumeUnit.CONTRACT_BASE
++                TradeVolumeUnit.CONTRACT_BASE if record.is_inverse else TradeVolumeUnit.BASE_QUOTE
+             ),
+         )
+         self._tickers[tick.symbol] = ObservedTicker24h(
+@@ -169,6 +176,7 @@ class TradeDisplayStore:
+     def apply_trade(
+         self, trade: AggregateTrade, *, received_mono_ns: int, connection: str, generation: int
+     ) -> bool:
++        """Retain an ordered selected-symbol print from the current serving generation."""
+         if trade.symbol not in self._selected or self._serving.get(connection) != generation:
+             return False
+         record = self._listed(trade.symbol, trade.venue_tag)
+@@ -190,6 +198,7 @@ class TradeDisplayStore:
+         return True
+ 
+     def apply_open_interest(self, reading: OpenInterestRead) -> bool:
++        """Retain a symbol-correlated interest read for a selected current listing."""
+         interest = reading.interest
+         record = self._listed(interest.symbol, None)
+         if (
+@@ -207,6 +216,7 @@ class TradeDisplayStore:
+         return True
+ 
+     def open_interest_failed(self, symbol: str, at_mono_ns: int) -> None:
++        """Withdraw selected interest availability and report its actual loss."""
+         if self._interest.pop(symbol, None) is not None:
+             self._changed(symbol, TradeDisplayKind.UNAVAILABLE, at_mono_ns)
+ 
+@@ -215,6 +225,7 @@ class TradeDisplayStore:
+         self._changed(symbol, kind, at_mono_ns)
+ 
+     def forget(self, symbols: Collection[str], at_mono_ns: int) -> None:
++        """Withdraw retained display values for removed or released listings."""
+         for symbol in symbols:
+             removed = self._tickers.pop(symbol, None)
+             prints = self._trades.pop(symbol, None)
+@@ -225,6 +236,7 @@ class TradeDisplayStore:
+                 self._changed(symbol, TradeDisplayKind.UNAVAILABLE, at_mono_ns)
+ 
+     def invalidate(self, at_mono_ns: int) -> None:
++        """Withdraw all held observations after the original Hub invalidation."""
+         symbols = self._tickers.keys() | self._trades.keys() | self._interest.keys()
+         self.forget(tuple(symbols), at_mono_ns)
+ 
+@@ -232,7 +244,11 @@ class TradeDisplayStore:
+         record = self._record(symbol)
+         if record is None or not record.is_trading:
+             return None
+-        tag = 1 if record.venue is ContractVenue.USD_M else 2
++        try:
++            require_binance_segment(record.venue)
++        except ValueError:
++            return None  # A foreign listing is unavailable to this Binance display path.
++        tag = 2 if record.is_inverse else 1
+         if venue_tag is not None and venue_tag != tag:
+             return None
+         return record
+@@ -274,6 +290,7 @@ class TradeDisplayProjection:
+         listing_revision: Callable[[], int],
+         selection_state: Callable[[str], TradeSelectionState],
+     ) -> None:
++        """Read actual retained market and display data under the injected capture clock."""
+         self._clock = clock
+         self._view = view
+         self._display = display
+@@ -378,10 +395,12 @@ class TradeDetailBorrow:
+     """One actual subscriber's interest in a detail symbol; close releases that interest."""
+ 
+     def __init__(self, owner: "TradeDisplaySelections", symbol: str) -> None:
++        """Own the release callback of one admitted detail borrower."""
+         self._owner = owner
+         self.symbol = symbol
+ 
+     def close(self) -> None:
++        """Release this actual detail borrow once."""
+         self._owner.release(self)
+ 
+ 
+@@ -397,6 +416,7 @@ class TradeDisplaySelections:
+         display: TradeDisplayStore,
+         on_change: Callable[[], None],
+     ) -> None:
++        """Track bounded display borrowers beside the existing financial watches."""
+         self._clock = clock
+         self._record = record
+         self._financial_watches = financial_watches
+@@ -410,6 +430,7 @@ class TradeDisplaySelections:
+ 
+     @property
+     def selected(self) -> tuple[str, ...]:
++        """Symbols with currently admitted detail borrowers."""
+         return self._selected
+ 
+     def epoch(self, symbol: str) -> int | None:
+@@ -417,6 +438,7 @@ class TradeDisplaySelections:
+         return self._epochs.get(symbol) if symbol in self._selected else None
+ 
+     def state(self, symbol: str) -> TradeSelectionState:
++        """The current admission status for a listed symbol."""
+         if symbol in self._selected:
+             return TradeSelectionState.SELECTED
+         if symbol in self._wanted:
+diff --git a/src/trader/marketdata/trade_display_owner.py b/src/trader/marketdata/trade_display_owner.py
+index 7eaab180dd..6c194f224d 100644
+--- a/src/trader/marketdata/trade_display_owner.py
++++ b/src/trader/marketdata/trade_display_owner.py
+@@ -1,4 +1,7 @@
+-"""Display work owned by the existing Hub session and existing public transport/client."""
++"""Display work owned by the existing Hub session and existing public transport/client.
++Owner document: docs/spec/master-prompt.md and docs/spec/readme-answers.md (Phase 6 Trade).
++Filled in: Phase 6, read side only.
++"""
+ 
+ import asyncio
+ from collections.abc import Callable
+@@ -38,6 +41,8 @@ ALL_TICKER_CONNECTION = "fstream/market"
+ 
+ @dataclass(frozen=True, slots=True, kw_only=True)
+ class TradeDisplayParts:
++    """Injected existing Hub clock, REST, store, selection and capacity ports."""
++
+     clock: Clock
+     waiter: Waiter
+     rest: TradeDisplayRest | None
+@@ -60,6 +65,7 @@ class TradeDisplayOwner:
+     """One coalesced seed/selected-OI job; ordinary data arrives on Phase 3 streams."""
+ 
+     def __init__(self, parts: TradeDisplayParts) -> None:
++        """Own one coalesced display work loop over the original Hub parts."""
+         self._parts = parts
+         self._wake = asyncio.Event()
+         self._live: dict[str, int] = {}
+@@ -81,6 +87,7 @@ class TradeDisplayOwner:
+         self._wake.set()
+ 
+     def lost(self, connection: str, generation: int, at_mono_ns: int) -> None:
++        """Withdraw the lost serving generation and its pending seeds."""
+         self._parts.store.connection_lost(connection, generation, at_mono_ns)
+         if self._live.get(connection) == generation:
+             del self._live[connection]
+@@ -90,6 +97,7 @@ class TradeDisplayOwner:
+         self._wake.set()
+ 
+     def stopped(self, connection: str, at_mono_ns: int) -> None:
++        """Withdraw the stopped connection and its retained observations."""
+         generation = self._live.get(connection)
+         if generation is not None:
+             self.lost(connection, generation, at_mono_ns)
+@@ -100,6 +108,7 @@ class TradeDisplayOwner:
+         self._parts.store.display_failed(source.name, source.generation, at_mono_ns)
+ 
+     def listing_changed(self, venue: ContractVenue, at_mono_ns: int) -> None:
++        """Schedule actual venue seed and selected-interest refresh after listing change."""
+         self._listed.add(venue)
+         generation = self._live.get(ALL_TICKER_CONNECTION)
+         if generation is not None:
+@@ -111,6 +120,7 @@ class TradeDisplayOwner:
+         self._wake.set()
+ 
+     def selection_changed(self) -> None:
++        """Wake the owned loop after actual borrower selection changes."""
+         self._wake.set()
+ 
+     def invalidate(self, at_mono_ns: int) -> None:
+diff --git a/tests/architecture/test_venue_static.py b/tests/architecture/test_venue_static.py
+index 836e9ba3c5..fdd308e6e9 100644
+--- a/tests/architecture/test_venue_static.py
++++ b/tests/architecture/test_venue_static.py
+@@ -136,6 +136,10 @@ NATIVE_PAPER_GUARDED_BRANCHES: Final = frozenset(
+     }
+ )
+ 
++TRADE_DISPLAY_GUARDED_BRANCHES: Final = frozenset(
++    {("src/trader/adapters/binance/parse_market_rest.py", "parse_trade_tickers_24h")}
++)
++
+ GUARDED_BRANCHES: Final = (
+     frozenset(
+         {
+@@ -162,6 +166,7 @@ GUARDED_BRANCHES: Final = (
+         }
+     )
+     | NATIVE_PAPER_GUARDED_BRANCHES
++    | TRADE_DISPLAY_GUARDED_BRANCHES
+ )
+ # VEN-2: the vocabulary modules, where a total table may be built by iterating the enum.
+ ITERATION_FILES: Final = frozenset(
+@@ -1129,7 +1134,9 @@ def test_the_typed_margin_model_registry_is_exact_and_has_one_native_branch() ->
+     found = _typed_margin_branches(tree, _RISK_VERIFY)
+     assert len(found) == 1
+     assert _margin_comparison(next(iter(found)), "model", frozenset({"BYBIT_LINEAR", "OKX_SWAP"}))
+-    assert len(GUARDED_BRANCHES - NATIVE_PAPER_GUARDED_BRANCHES) == 20
++    assert (
++        len(GUARDED_BRANCHES - NATIVE_PAPER_GUARDED_BRANCHES - TRADE_DISPLAY_GUARDED_BRANCHES) == 20
++    )
+ 
+ 
+ def test_only_the_validated_margin_model_discriminator_is_clean() -> None:
+@@ -1270,7 +1277,7 @@ _WRITE_BRANCH_SOURCE = (
+ 
+ 
+ def test_e1_write_registration_preserves_all_fifteen_original_guarded_sites() -> None:
+-    assert (GUARDED_BRANCHES - NATIVE_PAPER_GUARDED_BRANCHES) - {
++    assert (GUARDED_BRANCHES - NATIVE_PAPER_GUARDED_BRANCHES - TRADE_DISPLAY_GUARDED_BRANCHES) - {
+         (_OUTCOMES, "_write_rejection"),
+         (_EXEC_MACHINE, "_algo_binance_queries"),
+         ("src/trader_domain/binance_write.py", "_number"),
+@@ -1293,7 +1300,9 @@ def test_e1_write_registration_preserves_all_fifteen_original_guarded_sites() ->
+         ("src/trader_domain/market_models.py", "stream_host_for"),
+         ("src/trader_domain/funding_history.py", "_instrument"),
+     }
+-    assert len(GUARDED_BRANCHES - NATIVE_PAPER_GUARDED_BRANCHES) == 20
++    assert (
++        len(GUARDED_BRANCHES - NATIVE_PAPER_GUARDED_BRANCHES - TRADE_DISPLAY_GUARDED_BRANCHES) == 20
++    )
+     assert {name for label, name in BINANCE_SCOPED_MAPPINGS if label == _OUTCOMES} == {
+         "WRITE_REJECTED_EXTRA",
+         "WRITE_INDETERMINATE_EXTRA",
+@@ -1392,8 +1401,11 @@ def test_every_listed_branch_still_exists_so_that_no_row_can_hide_a_new_one() ->
+         tree = ast.parse(path.read_bytes())
+         seen.update((label, scope) for scope, _, _ in _branches(tree))
+     assert GUARDED_BRANCHES - seen == set()
++    assert {
++        ("src/trader/adapters/binance/parse_market_rest.py", "parse_trade_tickers_24h")
++    } == TRADE_DISPLAY_GUARDED_BRANCHES
+     assert (
+-        len(GUARDED_BRANCHES - NATIVE_PAPER_GUARDED_BRANCHES) == 20
++        len(GUARDED_BRANCHES - NATIVE_PAPER_GUARDED_BRANCHES - TRADE_DISPLAY_GUARDED_BRANCHES) == 20
+     )  # original16 sites + E2 algo query + E8 face
+ 
+ 
+@@ -1540,6 +1552,7 @@ def test_e2_query_registration_preserves_all_sixteen_prior_guarded_sites() -> No
+         len(
+             GUARDED_BRANCHES
+             - NATIVE_PAPER_GUARDED_BRANCHES
++            - TRADE_DISPLAY_GUARDED_BRANCHES
+             - {
+                 (_EXEC_MACHINE, "_algo_binance_queries"),
+                 ("src/trader_domain/binance_write.py", "_number"),
+@@ -1716,7 +1729,9 @@ def test_native_paper_guard_rows_are_exact_and_preserve_the_original_twenty() ->
+     )
+     assert expected == NATIVE_PAPER_GUARDED_BRANCHES
+     assert set(_NATIVE_PAPER_GUARD_OPERANDS) == NATIVE_PAPER_GUARDED_BRANCHES
+-    assert len(GUARDED_BRANCHES - NATIVE_PAPER_GUARDED_BRANCHES) == 20
++    assert (
++        len(GUARDED_BRANCHES - NATIVE_PAPER_GUARDED_BRANCHES - TRADE_DISPLAY_GUARDED_BRANCHES) == 20
++    )
+     assert len(NATIVE_PAPER_GUARDED_BRANCHES) == 17
+     assert not any(
+         label.endswith("recon_model.py") for label, _name in NATIVE_PAPER_GUARDED_BRANCHES
+diff --git a/tests/unit/binance_market/test_market_client.py b/tests/unit/binance_market/test_market_client.py
+index 521c66b087..23e4c920e9 100644
+--- a/tests/unit/binance_market/test_market_client.py
++++ b/tests/unit/binance_market/test_market_client.py
+@@ -552,6 +552,9 @@ def test_the_public_surface_of_the_client_is_the_seven_reads_and_the_diagnostics
+         # .cache/p5-design/PLAN.md E15 and "Allowed edits to Phase 1-4 files": ONE additive public
+         # read, fetch_mark_price_klines (GET markPriceKlines, fapi and dapi), for the gap catch-up
+         "fetch_mark_price_klines",
++        # Phase 6 Trade display: two unsigned reads, no write or financial authority.
++        "fetch_trade_tickers_24h",
++        "fetch_trade_open_interest",
+         "diagnostics",
+     }
+     assert not write_names(public_surface(BinanceMarketClient))
+diff --git a/tests/unit/binance_market/test_trade_display_rest.py b/tests/unit/binance_market/test_trade_display_rest.py
+index 394397e2cb..8e2b2ba10d 100644
+--- a/tests/unit/binance_market/test_trade_display_rest.py
++++ b/tests/unit/binance_market/test_trade_display_rest.py
+@@ -10,6 +10,10 @@ from tests.unit.binance_market.rest_support import LoopbackMarket, loopback_mark
+ from tests.unit.binance_read.fake_exchange import json_reply
+ from tests.unit.binance_read.rig import loopback_rig
+ from trader.adapters.binance.endpoints import HostKind
++from trader.adapters.binance.parse_market_rest import (
++    parse_trade_open_interest,
++    parse_trade_tickers_24h,
++)
+ from trader_domain.contract_family import ContractVenue
+ from trader_domain.market_ports import MarketRestError, MarketRestFault
+ from trader_domain.trade_display import TradeVolumeUnit
+@@ -169,3 +173,15 @@ def test_wrong_symbol_interest_is_rejected_after_the_real_charged_request() -> N
+         assert len(market.futures.requests) == 1
+ 
+     _scenario(body)
++
++
++@pytest.mark.parametrize(
++    "venue", [ContractVenue.BYBIT_LINEAR, ContractVenue.OKX_SWAP, ContractVenue.KRAKEN_PF]
++)
++def test_foreign_venue_is_refused_before_reading_ticker_or_interest_fields(
++    venue: ContractVenue,
++) -> None:
++    with pytest.raises(ValueError, match="not to Binance"):
++        parse_trade_tickers_24h(venue, [None])
++    with pytest.raises(ValueError, match="not to Binance"):
++        parse_trade_open_interest(venue, None, symbol="BTCUSDT")
+diff --git a/tests/unit/binance_read/test_scope_law.py b/tests/unit/binance_read/test_scope_law.py
+index 9700fddcee..7d623e506e 100644
+--- a/tests/unit/binance_read/test_scope_law.py
++++ b/tests/unit/binance_read/test_scope_law.py
+@@ -85,6 +85,11 @@ MARKET_PATHS = frozenset(
+         # public read fetch_mark_price_klines (GET /fapi/v1/markPriceKlines and the dapi twin)
+         "/fapi/v1/markPriceKlines",
+         "/dapi/v1/markPriceKlines",
++        # Phase 6 Trade display: exact unsigned GET routes; writes remain refused.
++        "/fapi/v1/ticker/24hr",
++        "/dapi/v1/ticker/24hr",
++        "/fapi/v1/openInterest",
++        "/dapi/v1/openInterest",
+     }
+ )
+ ALLOWED_PATHS = PHASE_2_PATHS | MARKET_PATHS
+@@ -353,6 +358,10 @@ def test_the_market_table_is_exactly_the_documented_market_list() -> None:
+         "/fapi/v1/tradingSchedule",
+         "/fapi/v1/markPriceKlines",  # P5 PLAN E15: the one additive read
+         "/dapi/v1/markPriceKlines",
++        "/fapi/v1/ticker/24hr",  # Phase 6 Trade display, exact public GETs
++        "/dapi/v1/ticker/24hr",
++        "/fapi/v1/openInterest",
++        "/dapi/v1/openInterest",
+     }
+ 
+ 
+diff --git a/tests/unit/domain/test_market_models.py b/tests/unit/domain/test_market_models.py
+index 1a4e880079..e410a29166 100644
+--- a/tests/unit/domain/test_market_models.py
++++ b/tests/unit/domain/test_market_models.py
+@@ -78,6 +78,8 @@ def test_vocabulary_members_are_exactly_the_planned_ones() -> None:
+         "MARK_PRICE",
+         "ALL_MARK_PRICES",
+         "KLINE",
++        "ALL_TICKERS",
++        "AGGREGATE_TRADE",
+         "TRADING_SESSION",
+     ]
+ 
+diff --git a/tests/unit/marketdata/test_events.py b/tests/unit/marketdata/test_events.py
+index e12c49a4ef..30a35d8413 100644
+--- a/tests/unit/marketdata/test_events.py
++++ b/tests/unit/marketdata/test_events.py
+@@ -41,6 +41,7 @@ from trader_domain.market_quality import (
+     aggregate_global,
+     excluded_verdict,
+ )
++from trader_domain.trade_display import TradeDisplayChange, TradeDisplayKind
+ 
+ NOW = 5 * NS_PER_S
+ KINDS = tuple(MarketEventKind)
+@@ -106,6 +107,15 @@ def invalidated_event(detail: str = "resume") -> MarketEvent:
+     return MarketEvent(kind=MarketEventKind.INVALIDATED, as_of_mono_ns=NOW, detail=detail)
+ 
+ 
++def display_event(symbol: str = "BTCUSDT") -> MarketEvent:
++    return MarketEvent(
++        kind=MarketEventKind.DISPLAY,
++        as_of_mono_ns=NOW,
++        symbol=symbol,
++        display=TradeDisplayChange(symbol=symbol, kind=TradeDisplayKind.SNAPSHOT),
++    )
++
++
+ EVENT_MAKERS: dict[MarketEventKind, Callable[[], MarketEvent]] = {
+     MarketEventKind.TOP: top_event,
+     MarketEventKind.MARK: lambda: replace(top_event(), kind=MarketEventKind.MARK),
+@@ -114,6 +124,7 @@ EVENT_MAKERS: dict[MarketEventKind, Callable[[], MarketEvent]] = {
+     MarketEventKind.UNIVERSE: universe_event,
+     MarketEventKind.INVALIDATED: invalidated_event,
+     MarketEventKind.HEALTH: health_event,
++    MarketEventKind.DISPLAY: display_event,
+ }
+ 
+ 
+@@ -131,6 +142,7 @@ def test_every_kind_has_a_well_formed_event(kind: MarketEventKind) -> None:
+             MarketEventKind.MARK,
+             MarketEventKind.VERDICT,
+             MarketEventKind.UNIVERSE,
++            MarketEventKind.DISPLAY,
+         }
+     )
+ 
+diff --git a/tests/unit/marketdata/test_ingest.py b/tests/unit/marketdata/test_ingest.py
+index beb8b70e99..efa7b9af7b 100644
+--- a/tests/unit/marketdata/test_ingest.py
++++ b/tests/unit/marketdata/test_ingest.py
+@@ -11,7 +11,7 @@ from typing import Any
+ 
+ import pytest
+ 
+-from tests.unit.binance_market.support import load_mark_arrays
++from tests.unit.binance_market.support import load_mark_arrays, text_of
+ from tests.unit.marketdata.hubkit import (
+     book_ticker_text,
+     depth_text,
+@@ -359,11 +359,24 @@ def test_a_malformed_frame_on_the_canary_stream_does_not_prove_the_link() -> Non
+     assert handled.canary is False
+ 
+ 
+-def test_a_well_formed_frame_of_a_kind_nobody_reads_is_counted_as_unknown() -> None:
++def test_a_supported_aggregate_trade_missing_required_fields_is_malformed() -> None:
+     ingest, world = ingest_over()
+     src = source()
+     text = json.dumps({"stream": "btcusdt@aggTrade", "data": {"e": "aggTrade", "s": "BTCUSDT"}})
+     handled = ingest.handle(frame(text), src)
++    assert handled.kind is FrameKind.MALFORMED
++    assert handled.canary is False
++    assert world.store.counters.malformed_frames == 1
++    assert world.store.counters.unknown_events == 0
++    assert src.counters.malformed == 1
++    assert src.counters.unknown == 0
++
++
++def test_a_well_formed_frame_of_a_kind_nobody_reads_is_counted_as_unknown() -> None:
++    ingest, world = ingest_over()
++    src = source()
++    text = text_of("unknown_mini_ticker")
++    handled = ingest.handle(frame(text), src)
+     assert handled.kind is FrameKind.UNKNOWN
+     assert world.store.counters.unknown_events == 1
+     assert src.counters.unknown == 1
+diff --git a/tests/unit/marketdata/test_static_rules.py b/tests/unit/marketdata/test_static_rules.py
+index c0da8e01d9..084434032f 100644
+--- a/tests/unit/marketdata/test_static_rules.py
++++ b/tests/unit/marketdata/test_static_rules.py
+@@ -38,7 +38,16 @@ CORE: Final = (
+     "candle_store",
+ )
+ ASYNC_MODULES: Final = frozenset(
+-    {"feeds", "loopmon", "supervisor", "snapshots", "session", "history", "candle_keeper"}
++    {
++        "feeds",
++        "loopmon",
++        "supervisor",
++        "snapshots",
++        "session",
++        "history",
++        "candle_keeper",
++        "trade_display_owner",
++    }
+ )
+ ALLOWED_ROOTS: Final = frozenset(
+     {
+@@ -129,7 +138,8 @@ def test_every_module_names_its_owner_document_and_its_phase(path: Path) -> None
+     doc = ast.get_docstring(ast.parse(path.read_text(encoding="utf-8")))
+     assert doc
+     assert "Owner document:" in doc
+-    assert "Filled in: Phase 3" in doc
++    phase = "Phase 6" if path.stem in {"trade_display", "trade_display_owner"} else "Phase 3"
++    assert f"Filled in: {phase}" in doc
+ 
+ 
+ @pytest.mark.parametrize("path", MODULES, ids=lambda path: path.stem)
+@@ -189,7 +199,11 @@ def test_the_clock_is_read_only_through_the_injected_clock() -> None:
+                 assert isinstance(node.func, ast.Attribute)
+                 owner = node.func.value
+                 assert isinstance(owner, ast.Attribute), f"{name}: a bare monotonic_ns call"
+-                assert owner.attr == "_clock", f"{name}: {ast.dump(owner)}"
++                if name == "trade_display_owner":
++                    # TradeDisplayParts.clock is the typed injected Clock port, not a host clock.
++                    assert ast.unparse(owner) == "self._parts.clock"
++                else:
++                    assert owner.attr == "_clock", f"{name}: {ast.dump(owner)}"
+ 
+ 
+ def test_the_waiter_is_the_only_way_a_loop_waits() -> None:
+diff --git a/tests/unit/marketdata/test_supervisor_core.py b/tests/unit/marketdata/test_supervisor_core.py
+index 382a5a64dc..f10afcc7d0 100644
+--- a/tests/unit/marketdata/test_supervisor_core.py
++++ b/tests/unit/marketdata/test_supervisor_core.py
+@@ -13,6 +13,7 @@ from typing import Any
+ 
+ import pytest
+ 
++from tests.unit.binance_market.support import text_of
+ from tests.unit.marketdata.hubkit import (
+     DSTREAM_PUBLIC,
+     FSTREAM_MARKET,
+@@ -341,9 +342,7 @@ def test_the_status_and_the_health_of_a_link_come_from_what_it_received() -> Non
+         for _ in range(3):
+             rig.push_canary(FSTREAM_PUBLIC)
+         rig.endpoint(FSTREAM_PUBLIC).push_text("this is not json")
+-        rig.endpoint(FSTREAM_PUBLIC).push_text(
+-            '{"stream":"btcusdt@aggTrade","data":{"e":"aggTrade"}}'
+-        )
++        rig.endpoint(FSTREAM_PUBLIC).push_text(text_of("unknown_mini_ticker"))
+         await rig.driver.seconds(1)
+         status = rig.status(FSTREAM_PUBLIC)
+         assert status.phase is LinkPhase.LIVE

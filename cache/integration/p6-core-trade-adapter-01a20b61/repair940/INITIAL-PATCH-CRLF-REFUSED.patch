@@ -1,0 +1,269 @@
+diff --git a/tests/unit/dash/test_http_market_stream.py b/tests/unit/dash/test_http_market_stream.py
+--- a/tests/unit/dash/test_http_market_stream.py
++++ b/tests/unit/dash/test_http_market_stream.py
+@@ -6,7 +6,7 @@
+ import json
+ import sys
+ from contextlib import asynccontextmanager
+-from dataclasses import dataclass, field
++from dataclasses import dataclass, field, replace
+ from typing import TYPE_CHECKING
+ 
+ import pytest
+@@ -15,6 +15,8 @@
+ from tests.unit.dash import test_http_reads as reads
+ from tests.unit.dash.test_app import resource_runtime
+ from tests.unit.marketdata import hubrig
++from tests.unit.marketdata.test_trade_display_owner import _HubDisplayRest
++from trader.marketdata.session import MarketHub
+ from trader_dash import app
+ from trader_dash.http_market_stream import PATH
+ from trader_dash.security import AdmissionRefusedError
+@@ -28,6 +30,14 @@
+ 
+ _WAIT = FUNCTIONAL_JOURNAL_WAIT_MS / 1000
+ pytestmark = pytest.mark.skipif(sys.platform != "linux", reason="actual Linux AF_UNIX resources")
++
++
++def trade_hub() -> hubrig.HubRig:
++    """Supply the actual display owner's read port before starting the real Hub."""
++    rig = hubrig.make_hub()
++    rig.parts = replace(rig.parts, display_rest=_HubDisplayRest(rig))
++    rig.hub = MarketHub(rig.parts, rig.config)
++    return rig
+ 
+ 
+ @dataclass
+@@ -105,7 +115,7 @@
+     tmp_path: Path,
+     monkeypatch: pytest.MonkeyPatch,
+ ) -> None:
+-    rig = hubrig.make_hub()
++    rig = trade_hub()
+ 
+     async def scenario() -> None:
+         async with market_http(tmp_path, monkeypatch, rig) as (value, application, runtime):
+@@ -154,7 +164,7 @@
+     monkeypatch: pytest.MonkeyPatch,
+     blocked: bool,
+ ) -> None:
+-    rig = hubrig.make_hub()
++    rig = trade_hub()
+ 
+     async def scenario() -> None:
+         async with market_http(tmp_path, monkeypatch, rig) as (value, application, runtime):
+@@ -204,7 +214,7 @@
+     monkeypatch: pytest.MonkeyPatch,
+     query: str,
+ ) -> None:
+-    rig = hubrig.make_hub()
++    rig = trade_hub()
+ 
+     async def scenario() -> None:
+         async with market_http(tmp_path, monkeypatch, rig) as (value, application, _runtime):
+@@ -223,7 +233,7 @@
+     tmp_path: Path,
+     monkeypatch: pytest.MonkeyPatch,
+ ) -> None:
+-    rig = hubrig.make_hub()
++    rig = trade_hub()
+ 
+     async def scenario() -> None:
+         async with market_http(tmp_path, monkeypatch, rig) as (value, application, _runtime):
+@@ -263,7 +273,7 @@
+ def test_two_actual_devices_have_distinct_channels_and_revocation_is_isolated(
+     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+ ) -> None:
+-    rig = hubrig.make_hub()
++    rig = trade_hub()
+ 
+     async def scenario() -> None:
+         async with market_http(tmp_path, monkeypatch, rig) as (value, application, runtime):
+@@ -311,7 +321,7 @@
+ def test_abort_and_select_reserves_a_new_native_channel_while_old_task_retires(
+     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+ ) -> None:
+-    rig = hubrig.make_hub()
++    rig = trade_hub()
+ 
+     async def scenario() -> None:
+         async with market_http(tmp_path, monkeypatch, rig) as (value, application, runtime):
+diff --git a/tests/unit/service/test_server.py b/tests/unit/service/test_server.py
+--- a/tests/unit/service/test_server.py
++++ b/tests/unit/service/test_server.py
+@@ -20,6 +20,7 @@
+ from trader.marketdata.feeds import FeedPolicy
+ from trader.marketdata.health import HubHealth, StoreCounters
+ from trader.sys.service import server
++from trader_domain import trade_display as td
+ from trader_domain.contract_family import ContractFamily
+ from trader_domain.health_wire import (
+     CoreHealth,
+@@ -92,6 +93,20 @@
+             lag=None,
+             loop_lag=None,
+         )
++
++    def trade_universe(
++        self, *, after: str | None = None, revision: int | None = None, limit: int = 64
++    ) -> td.TradeUniversePage:
++        del after, revision, limit
++        raise AssertionError("legacy public fixture does not provide Trade pages")
++
++    def trade_detail(self, symbol: str) -> td.TradeSymbolDetail | None:
++        del symbol
++        raise AssertionError("legacy public fixture does not provide Trade details")
++
++    def borrow_trade_detail(self, symbol: str) -> server.PublicTradeBorrow:
++        del symbol
++        raise AssertionError("legacy public fixture does not provide Trade borrowing")
+ 
+     def subscribe_events(
+         self,
+diff --git a/tests/unit/service/trade_core_native_controls.py b/tests/unit/service/trade_core_native_controls.py
+--- a/tests/unit/service/trade_core_native_controls.py
++++ b/tests/unit/service/trade_core_native_controls.py
+@@ -266,18 +266,37 @@
+ ) -> AsyncIterator[Case]:
+     case = Case(tmp_path / "core.sock", inputs, native=native)
+     await case.start()
++    primary: BaseException | None = None
+     try:
+         yield case
++    except BaseException as error:
++        primary = error
++        raise
+     finally:
+-        async with asyncio.timeout(_WAIT):
+-            await case.close()
+-        assert inputs.broker.subscriptions == 0
+-        assert all(value == 0 for value in inputs.held.values())
+-        assert all(item.closed for item in inputs.opened)
+-        assert all(
+-            isinstance(error, asyncio.CancelledError)
+-            for error in case.errors[case.observed_errors :]
+-        )
++        try:
++            async with asyncio.timeout(_WAIT):
++                await case.close()
++            assert inputs.broker.subscriptions == 0
++            assert all(value == 0 for value in inputs.held.values())
++            assert all(item.closed for item in inputs.opened)
++            unexpected = tuple(
++                error
++                for error in case.errors[case.observed_errors :]
++                if not isinstance(error, asyncio.CancelledError)
++            )
++            assert not unexpected, tuple((type(error).__name__, str(error)) for error in unexpected)
++        except BaseException as cleanup_error:
++            if primary is None:
++                raise
++            previous = primary.__cause__
++            primary.__cause__ = (
++                cleanup_error
++                if previous is None
++                else BaseExceptionGroup(
++                    "Trade fixture primary and retirement causes", [previous, cleanup_error]
++                )
++            )
++            primary.add_note("Trade fixture cleanup also failed: " + repr(cleanup_error))
+ 
+ 
+ async def _frame(reader: asyncio.StreamReader) -> bytes:
+@@ -460,7 +479,7 @@
+                 verb="market.update",
+                 sequence=1,
+                 kind="GLOBAL",
+-                as_of_mono_ns=20,
++                as_of_mono_ns=10,
+                 row=None,
+                 global_verdict=inputs.global_verdict(),
+                 dropped=0,
+@@ -722,7 +741,7 @@
+ 
+     def observed() -> None:
+         nonlocal handle
+-        if writer.transport.get_write_buffer_size() >= 8192:
++        if writer.transport.get_write_buffer_size() > writer.transport.get_write_buffer_limits()[1]:
+             blocked.set()
+         elif not blocked.is_set():
+             handle = loop.call_later(0.01, observed)
+@@ -736,14 +755,14 @@
+             handle.cancel()
+ 
+ 
+-async def blocked_native_writer_stops_pulling_and_retires(
++async def blocked_native_writer_stops_pulling_and_retires(  # noqa: PLR0915 -- One actual blocked-writer/queue/retirement lifetime.
+     tmp_path: Path, *, native: bool = False
+ ) -> None:
+     """Actual OS output pressure, without replacing Core's send/drain operations."""
+     inputs = DisplayInputs()
+     detail = inputs.details["BTCUSDT"]
+     assert detail.ticker24h is not None
+-    huge = Decimal("1" * 16000)
++    huge = Decimal("1." + "1" * 39)  # Forty digits, adjusted exponent0: valid external number.
+     ticker = replace(
+         detail.ticker24h,
+         ticker=replace(
+@@ -755,6 +774,22 @@
+         ),
+     )
+     inputs.details["BTCUSDT"] = replace(detail, ticker24h=ticker)
++    # Prove this DATA crosses the actual codec before waiting for OS pressure.
++    probe = wire.MarketUpdate(
++        v=1,
++        request_id="stream",
++        verb="market.update",
++        sequence=1,
++        kind="DISPLAY",
++        as_of_mono_ns=inputs.now,
++        row=None,
++        global_verdict=inputs.global_verdict(),
++        dropped=0,
++        conflated=0,
++        rejected=0,
++        display=_display(inputs, "BTCUSDT", td.TradeDisplayKind.TICKER24H).display,
++    )
++    assert wire.market_channel_update(wire.encode_reply(probe), "stream") == probe
+     async with running(tmp_path, inputs, native=native) as actual:
+         _reader, writer = await _stream(actual)
+         try:
+@@ -777,9 +812,36 @@
+             display_feed = next(
+                 item for item in inputs.opened if MarketEventKind.DISPLAY in item.kinds
+             )
+-            assert display_feed.counters.delivered <= 2
+-            assert display_feed.pending >= 254
++            selected_feed = next(item for item in inputs.opened if item is not display_feed)
++            delivered = display_feed.counters.delivered
++            pending = display_feed.pending
++            assert 0 < delivered < 256
++            assert pending == 256 - delivered
+             assert display_feed.counters.dropped == 7
++            # Real queue readiness distinguishes a pre-existing get completion from
++            # starting a new pull while the actual writer is blocked.
++            assert len(display_feed._feed._getters) == 0
++            assert len(selected_feed._feed._getters) == 1
++            assert selected_feed.pending == selected_feed.counters.delivered == 0
++            # DISPLAY is continuously backlogged: a new get would deliver immediately.
++            for _index in range(263):
++                inputs.broker.publish(_display(inputs, "BTCUSDT", td.TradeDisplayKind.TICKER24H))
++                inputs.broker.publish(
++                    MarketEvent(
++                        kind=MarketEventKind.GLOBAL,
++                        as_of_mono_ns=10,
++                        global_verdict=inputs.global_verdict(),
++                    )
++                )
++            await _await_blocked_writer(peer_writer)
++            assert display_feed.counters.delivered == delivered
++            assert display_feed.pending == 256
++            assert display_feed.counters.dropped == 7 + pending + 263 - 256
++            # Only the one get which was already waiting may complete on the other feed.
++            assert selected_feed.counters.delivered == 1
++            assert selected_feed.pending == 255
++            assert selected_feed.counters.dropped == 7
++            assert all(len(item._feed._getters) <= 1 for item in inputs.opened)
+             # Disconnect/stop cancels the real blocked drain and joins all resources.
+             transport.abort()
+             async with asyncio.timeout(_WAIT):

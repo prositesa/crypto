@@ -1,0 +1,50 @@
+{
+  "method": "STATIC_MYPY_ONLY_COPIED_PACKAGE_OVERLAY_NOT_A_GIT_WORKTREE_NO_PRODUCT_IMPORT_OR_TEST",
+  "reason": "Actualnewsource logicalpaths not yetexist; copiedsupportscripts.deploypackage resolves type-onlyexistingdependency withoutactualsourceedits",
+  "command": [
+    "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\mypy.exe",
+    "--config-file",
+    "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-version-01a20b61\\pyproject.toml",
+    "--cache-dir",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\native55-execution\\disposition-81dd\\overlay-mypy-cache",
+    "scripts/linux_gate.py",
+    "scripts/linux_cli_incident_retire.py",
+    "tests/unit/scaffold/test_linux_gate_retire.py",
+    "tests/unit/scaffold/test_linux_cli_incident_retire.py"
+  ],
+  "cwd": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\native55-execution\\disposition-81dd\\static-overlay",
+  "MYPYPATH": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\native55-execution\\disposition-81dd\\static-overlay;C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-version-01a20b61\\src",
+  "extra_support_copies": [
+    {
+      "path": "scripts\\deploy\\build_bundle.py",
+      "sha256": "53c923551c07b6023d519de8b6ccfc033a08b04f8fcc1963570fe7c41a9d0c6d"
+    },
+    {
+      "path": "scripts\\deploy\\build_claude_bundle.py",
+      "sha256": "bc758690a3ecc75e810e8436bd288501e59a83c6d6b0ec2ebd7d86a269d318ef"
+    },
+    {
+      "path": "scripts\\deploy\\build_image_context.py",
+      "sha256": "23f77ab6026b1a63f31762d63d04b73b1e5d89e4c991396ee6628a0b0e4275d5"
+    },
+    {
+      "path": "scripts\\deploy\\build_sbox_bootstrap.py",
+      "sha256": "2dd0b66cabfdc209d8bb66cc9046b209248c76d24c771c9bde600c5482a6752d"
+    },
+    {
+      "path": "scripts\\deploy\\build_si9b_no_healthcheck.py",
+      "sha256": "afc331ca9c2160cbfcabff339b57cbaa832472149524471bf03ff837b9ea1283"
+    },
+    {
+      "path": "scripts\\deploy\\verify_claude_bundle.py",
+      "sha256": "7df1eac3f6ffe53c398053ec51b0b9a34b5bc867dbaef2b442d4edb8a41a5a1a"
+    },
+    {
+      "path": "scripts\\deploy\\__init__.py",
+      "sha256": "892eddaa42539ae499ab91404b3048b823b2a1a1262fbd6ea768072b1c51ad85"
+    }
+  ],
+  "exit": 1,
+  "stdout": "scripts\\deploy\\build_image_context.py:31: error: Cannot find implementation or library stub for module named \"deploy.router\"  [import-not-found]\r\nscripts\\deploy\\build_image_context.py:31: note: See https://mypy.readthedocs.io/en/stable/running_mypy.html#missing-imports\r\nscripts\\deploy\\build_si9b_no_healthcheck.py:34: error: Module \"scripts\" has no attribute \"container_checks\"  [attr-defined]\r\nscripts\\deploy\\build_si9b_no_healthcheck.py:35: error: Module \"scripts\" has no attribute \"router_test_image\"  [attr-defined]\r\nFound 3 errors in 2 files (checked 4 source files)\r\n",
+  "stderr": ""
+}

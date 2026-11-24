@@ -1,0 +1,245 @@
+{
+  "format": "phase6.independent-source-review.v1",
+  "reviewer": "/root/p6_integrated_review",
+  "recorded_at_utc": "2026-11-24T10:35:28Z",
+  "same_integrated_review": true,
+  "status": "SOURCE_CLOSED_0_SCOPED_CANCELLATION_DELTA",
+  "findings": [],
+  "scope": {
+    "base": "8a9fbaa6362605822bbd039cea93d5e175074291",
+    "authored_head": "d75efe27ad80daf5cbb5be29b03bbc182fb9eba3",
+    "actual_merged_head": "9407363d28e64038458d272791fecbd93140ddac",
+    "branch": "codex/p6-phase-join-01a20b61",
+    "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/p6-phase-join-01a20b61",
+    "paths": [
+      {
+        "path": "src/trader/sys/service/brain_admin.py",
+        "before_sha256": "4caae3c8664655e5049ca45062d219f513e2b4ac6c3d7b1c21e5af875fad7511",
+        "after_sha256": "66e202a19828a568dae19550b0bd48e7afd87997320b0726db24deac20d1f400",
+        "before_blob": "9b963e19d899f69b8487aae99ecea55af370f39b",
+        "after_blob": "bc316b8a58016771fc7666b488f9ae5a1522674c",
+        "manifest_matches": true,
+        "merged_source_byte_identical": true
+      },
+      {
+        "path": "src/trader/sys/service/brain_portal_view.py",
+        "before_sha256": "c036a1e4914f7130719a180e12dea261bcabd7ac676d8c3d67e8dd32dcbf4a42",
+        "after_sha256": "32f8973b2a5e1aab9dc41c90d54f05d88801b29042ae828dfaeff1899e1f6805",
+        "before_blob": "5fb297d7ad29f1f98bc1f733846df93beadaebe2",
+        "after_blob": "ebbda78675b3a1a3b435016f2bbb7ed6228e1b10",
+        "manifest_matches": true,
+        "merged_source_byte_identical": true
+      },
+      {
+        "path": "src/trader_domain/market_quality.py",
+        "before_sha256": "f977c6e6c2a51516f296ceb20e1eb3f847bbf7680a4d9670434615ff79302eef",
+        "after_sha256": "ab36920b7093777ae0d90afe72519cd109f2ede3edcc6712af0f8b9a2b291d97",
+        "before_blob": "1f5529c71dd493f6231530f158d4e73d34a0bca0",
+        "after_blob": "afdcc059edc128c3b46ee539fae88de0ee8029d8",
+        "manifest_matches": true,
+        "merged_source_byte_identical": true
+      },
+      {
+        "path": "src/trader_domain/canonical_json.py",
+        "before_sha256": "e475df5575713f514c11a2e07ab8bcc4bbaf54f73a90021ed8527eb5f867011a",
+        "after_sha256": "f4e5109d6e6227e8ccf7413b0cead39f0d07d9c87def73b58acd9f1b80b13138",
+        "before_blob": "9e52f750badb168d74404f766794a8a5d18e8907",
+        "after_blob": "e84ca16a2fd6da120765e44dff61a4fbe49244ca",
+        "manifest_matches": true,
+        "merged_source_byte_identical": true
+      },
+      {
+        "path": "src/trader_domain/contract_family.py",
+        "before_sha256": "7211a3aa89a091cd5838fb1434632707ff65664d7ca8196229fb2d5bfcafbf7a",
+        "after_sha256": "495c8b2bfbb78f5347c7a5bfcecc410545cf423d7eeccd304b96188ae881a631",
+        "before_blob": "e4f7b279f700f6131bbd02af838f7df68be06418",
+        "after_blob": "93c89598b864afaa39108850c533b98dcd903231",
+        "manifest_matches": true,
+        "merged_source_byte_identical": true
+      },
+      {
+        "path": "src/trader_domain/exchange_models.py",
+        "before_sha256": "b5aa7b32a8a92d6b4b8bfc1ba3cc75176fa8d5b358120a827373b5a77d765222",
+        "after_sha256": "7dd9cdfad17694116ce577d2fb9c51857399c5a33f2a045c63eb30c79fc8fb8a",
+        "before_blob": "069fc1d5582151a9925bb8437754d530ea84cc20",
+        "after_blob": "c8a80140eed1e93a0623b45bda4b5cf4d2e18bd5",
+        "manifest_matches": true,
+        "merged_source_byte_identical": true
+      },
+      {
+        "path": "tests/unit/service/test_brain_portal_view.py",
+        "before_sha256": "a1c561a8bf9934d2c716c4dbc1af9ef855ade9e67e4200bf4c09ed1e3845302f",
+        "after_sha256": "1192477aeba042c79e8db15bd7365d65c2d34b6c097c081e0f189a89f862aa08",
+        "before_blob": "1f62687d80898cfbf100cd343e8d4ca1677f4d66",
+        "after_blob": "179ce94e58aeab8786df7a703968efb37846e1a9",
+        "manifest_matches": true,
+        "merged_source_byte_identical": true
+      }
+    ],
+    "clean_merged_source_observed": true,
+    "limit": "Only six-source cancellation delta and one direct test file. R3/public/bootstrap/current app/STATUS union were separately reviewed at6d869; unchanged source is reused, not re-reviewed."
+  },
+  "provenance": {
+    "source_delivery": "../v1/SOURCE-DELIVERY.json",
+    "source_delivery_sha256": "59ba970a5c9e8297b28d38706fc4019a62ef6b63170159f2f6f04641b370e91c",
+    "prefix_proof": "../v1/PREFIX-PROOF.json",
+    "prefix_proof_sha256": "7e719cb784473322a03c4fd0762523de3a1d870b90890462ccd165dec1c52b2d",
+    "source6_and_test1_manifest_and_actual_merge_bytes_independently_verified": true,
+    "independent_prefix_comparison": [
+      {
+        "path": "src/trader_domain/market_quality.py",
+        "count": 156,
+        "prefix_proof_count_match": true,
+        "complete_nonimport_AST_held": true,
+        "removed_tail_start": "market_market_quality_check"
+      },
+      {
+        "path": "src/trader_domain/canonical_json.py",
+        "count": 30,
+        "prefix_proof_count_match": true,
+        "complete_nonimport_AST_held": true,
+        "removed_tail_start": "health_canonical_check"
+      },
+      {
+        "path": "src/trader_domain/contract_family.py",
+        "count": 40,
+        "prefix_proof_count_match": true,
+        "complete_nonimport_AST_held": true,
+        "removed_tail_start": "market_contract_family_check"
+      },
+      {
+        "path": "src/trader_domain/exchange_models.py",
+        "count": 76,
+        "prefix_proof_count_match": true,
+        "complete_nonimport_AST_held": true,
+        "removed_tail_start": "market_exchange_models_check"
+      }
+    ],
+    "whole_BrainPortalProjection_AST_held": true,
+    "admin_method_comparison": {
+      "changed_top_named_nodes": [
+        "_PortalBinding",
+        "BrainAdmin"
+      ],
+      "unchanged_BrainAdmin_methods": [
+        "__init__",
+        "bind_cycle_wake",
+        "bind_canary_event",
+        "bind_canary",
+        "_state",
+        "_changes",
+        "_test_request",
+        "_write_request",
+        "_enable_terms",
+        "_lookup_accounts_digest",
+        "_lookup_action_reply",
+        "_lookup_replay",
+        "_action_reply",
+        "_action_target",
+        "_publish_signin_context",
+        "bind_account_operations",
+        "_action",
+        "_activate",
+        "_signin_code",
+        "_dispatch",
+        "handle",
+        "_refused",
+        "close"
+      ],
+      "changed_BrainAdmin_methods": [
+        "bind_portal_projection"
+      ]
+    },
+    "test_comparison": {
+      "old_test_function_count": 13,
+      "all_old_test_bodies_decorators_byte_held": true,
+      "new_test_functions": [
+        "test_actual_admin_private_read_preserves_native_scope_and_read_only_state",
+        "test_actual_admin_refuses_binding_another_runtime_and_settings_owner"
+      ]
+    },
+    "prior_actual_cohort_review": {
+      "path": "../../p6-core-trade-adapter-01a20b61/actual-cohort-adoption-v2-current/independent-review.json",
+      "sha256": "6ff1beb90029fae27f50fad489b55a23a14a912331dba3aa352da4844de6e474",
+      "meaning": "Historical exact6d869 source review reused for unchanged R3 integration. Its two then-existing canceled-auth blockers are addressed by this scoped source delta; its record remains unchanged."
+    }
+  },
+  "review_evidence": [
+    {
+      "area": "Actual resource ownership and coherent private reads",
+      "result": "CLOSED0",
+      "references": [
+        "src/trader/sys/service/brain_admin.py:692",
+        "src/trader/sys/service/brain_admin.py:703",
+        "src/trader/sys/service/brain_portal_view.py:116"
+      ],
+      "detail": "_PortalBinding retains the actual projection and compares its runtime/files/journal/clock against the controller's original resources. It still invokes projection._check() before and after the actual projection.read(request.query). The entire BrainPortalProjection implementation is unchanged, including actual native directory/settings checks, runtime availability/configuration, journal/clock ownership, captured coherent read stamps, query/provider/account/session scope, bounded account page, clock range/freshness, typed private result and canonical wire size. Removed checks authenticate own class/method/Code/globals/descriptor identities only; no external-input or native authority check was removed."
+    },
+    {
+      "area": "Single bind, actual Admin codec and first error",
+      "result": "CLOSED0",
+      "references": [
+        "src/trader/sys/service/brain_admin.py:714",
+        "src/trader/sys/service/brain_admin.py:785"
+      ],
+      "detail": "The original controller still admits one portal binding only, and binding a projection owning genuinely different resources refuses before installing the binding. Existing request parsing/dispatch, read-only Admin reply correlation, provider/account mutation paths and peer authorization outside this component are unchanged. Calling actual projection.read replaces a saved function-slot dispatch; original exceptions are re-raised unchanged, postcheck failure adds only its existing nonsecret note, and success is checked before wrapping the typed reply. BrainAdmin's other23 methods remain AST-held; the one changed method removes only its own controller-class identity guard."
+    },
+    {
+      "area": "Unused authentication tails and real validators",
+      "result": "CLOSED0",
+      "references": [
+        "src/trader_domain/market_quality.py",
+        "src/trader_domain/canonical_json.py",
+        "src/trader_domain/contract_family.py",
+        "src/trader_domain/exchange_models.py"
+      ],
+      "detail": "Independent complete module AST comparison confirms all156/30/40/76 nonimport prefix nodes are identical after removing the unused callback-auth tails and their import-only dependencies. This includes constants, classes, nested validators and original decimal/range/quality/freshness/JSON duplicate/float/nesting/contract/money algorithms. Removed tail functions only inspect own-code/class/namespace/closure descriptors; they own no resource cleanup. A current src/tests Python reference search finds no remaining consumer of the removed auth checks/capsules or _FIELD_SOURCES. No canceled donor/source-census requirement is reintroduced."
+    },
+    {
+      "area": "Retained controls and genuine foreign resources",
+      "result": "CLOSED0 source assessment",
+      "references": [
+        "tests/unit/service/test_brain_portal_view.py:453",
+        "tests/unit/service/test_brain_portal_view.py:499"
+      ],
+      "detail": "All13 original test function bodies/decorators/parameterization remain byte-held. Two added controls use the actual Admin request/reply codecs, original native Journal/runtime/settings owners, real read-only private projection, original sign-in view and correlated query/request ID. Before/after disk, journal tip, settings generation and outbox comparisons guard unintended writes. A second control constructs genuinely separate runtime/files/journal owners, verifies refused foreign binding has no side effect, then verifies the correct owner can bind/read. Neither test claims UID1002 authentication, provider execution, native Root or readiness; no donor replacement tests were added or retired."
+    },
+    {
+      "area": "Actual merge compatibility and first static failures",
+      "result": "CLOSED0 source boundary only",
+      "detail": "Every authored d75 file is byte-identical at actual940, so the cancellation branch's former old public3-vs5 Mypy error is not carried as a required regression: separate reviewed R3 handles that boundary. The prior missing ORIGINALS import and retired FunctionType capsule are removed rather than resurrected. Current owner-reported whole static18 fixture errors and combined diagnostic9 failures remain unresolved acceptance work; this source review does not label them GREEN or test-only without their causal diagnosis."
+    }
+  ],
+  "runtime_evidence_limits": {
+    "reviewer_product_tests": 0,
+    "reviewer_native_jobs": 0,
+    "author_static": "Source delivery reports Ruff/format7 GREEN with inherited pre-R3 Core3-vs5 MypyRED1 on its isolated8a9 branch; reviewer did not rerun.",
+    "merged_static": "Parent reports actual940 RED18 in two old FakePublicHub test protocol fixtures; not a whole static GREEN.",
+    "merged_functional": "Parent reports combined actual940 diagnostic60PASS/9FAIL; projection tests passed. Core3/PortalSSE6 remain separate active diagnosis. These counts/log conclusions were not independently re-executed or recertified in this source-only pass.",
+    "owner_raw_reference": "run-logs/p6-core-trade-adapter-01a20b61/DIAG-P6-JOIN-940-B.zip, parent-reported SHA prefixcde841d9; no invented complete digest.",
+    "qualifying_status": "Diagnostic non-qualifying; no full B/required A, native, default, E2E, whole-phase, release/deployment or final train acceptance."
+  },
+  "acceptance_limits": {
+    "whole_static_and_qualification": "OPEN",
+    "actual_Core_Hub_Portal_default_path": "OPEN",
+    "native_and_restart_E2E": "OPEN",
+    "phase_final_train_release_deployment": "OPEN",
+    "native_mapping": {
+      "P5": "test3",
+      "P6": "test",
+      "P7": "test2"
+    },
+    "capacity": 3,
+    "one_per_dedicated_target": true,
+    "real_deadlines_and_router_load_required": true
+  },
+  "operations": {
+    "source_edits": false,
+    "test_edits": false,
+    "product_imports_or_tests": false,
+    "Docker_or_native": false,
+    "artifact_only": true,
+    "immutable_deliveries_preserved": true,
+    "sync": "Required start sync still pending at artifact recording; its terminal and required finish result are reported separately, never bypassed."
+  }
+}

@@ -1,0 +1,129 @@
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> src\trader\marketdata\trade_display.py:11:1
+   |
+ 9 |   """
+10 |
+11 | / from collections import deque
+12 | | from collections.abc import Callable, Collection, Sequence
+13 | | from dataclasses import fields
+14 | |
+15 | | from trader.marketdata.candle_store import CandleStore
+16 | | from trader_domain.candles import Timeframe
+17 | | from trader_domain.clock import Clock
+18 | | from trader_domain.contract_family import ContractRecord, ContractVenue
+19 | | from trader_domain.market_models import DataSource
+20 | | from trader_domain.market_ports import MarketView
+21 | | from trader_domain.market_quality import BookFacts
+22 | | from trader_domain.order_book import BookView
+23 | | from trader_domain.venues import require_binance_segment
+24 | | from trader_domain.trade_display import (
+25 | |     AggregateTrade,
+26 | |     ObservedAggregateTrade,
+27 | |     ObservedOpenInterest,
+28 | |     ObservedTicker24h,
+29 | |     OpenInterestRead,
+30 | |     Ticker24hPageRead,
+31 | |     Ticker24hTick,
+32 | |     TradeBookView,
+33 | |     TradeDisplayChange,
+34 | |     TradeDisplayKind,
+35 | |     TradeSelectionState,
+36 | |     TradeSymbolDetail,
+37 | |     TradeTicker24h,
+38 | |     TradeUniversePage,
+39 | |     TradeUniverseRow,
+40 | |     TradeVolumeUnit,
+41 | | )
+   | |_^
+42 |
+43 |   RECENT_TRADES = 50
+   |
+help: Organize imports
+   |
+22 | from trader_domain.order_book import BookView
+   - from trader_domain.venues import require_binance_segment
+23 | from trader_domain.trade_display import (
+--------------------------------------------------------------------------------
+40 | )
+41 + from trader_domain.venues import require_binance_segment
+42 |
+   |
+
+yoda-conditions: [*] Yoda condition detected
+    --> tests\architecture\test_venue_static.py:1404:12
+     |
+1402 |           seen.update((label, scope) for scope, _, _ in _branches(tree))
+1403 |       assert GUARDED_BRANCHES - seen == set()
+1404 |       assert TRADE_DISPLAY_GUARDED_BRANCHES == {
+     |  ____________^
+1405 | |         ("src/trader/adapters/binance/parse_market_rest.py", "parse_trade_tickers_24h")
+1406 | |     }
+     | |_____^
+1407 |       assert (
+1408 |           len(GUARDED_BRANCHES - NATIVE_PAPER_GUARDED_BRANCHES - TRADE_DISPLAY_GUARDED_BRANCHES) == 20
+     |
+     |
+1403 |     assert GUARDED_BRANCHES - seen == set()
+     -     assert TRADE_DISPLAY_GUARDED_BRANCHES == {
+1404 +     assert {
+1405 |         ("src/trader/adapters/binance/parse_market_rest.py", "parse_trade_tickers_24h")
+     -     }
+1406 +     } == TRADE_DISPLAY_GUARDED_BRANCHES
+1407 |     assert (
+     |
+
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> tests\unit\marketdata\test_events.py:9:1
+   |
+ 7 |   """
+ 8 |
+ 9 | / import asyncio
+10 | | from collections.abc import Callable
+11 | | from dataclasses import replace
+12 | | from typing import Any
+13 | |
+14 | | import pytest
+15 | |
+16 | | from tests.unit.domain.market_support import book_top, make_record, mark_tick
+17 | | from tests.unit.marketdata.support import make_policy, run_async
+18 | | from trader.marketdata.events import (
+19 | |     MAX_EVENT_QUEUE,
+20 | |     MAX_SUBSCRIPTIONS,
+21 | |     EventBroker,
+22 | |     MarketEvent,
+23 | |     MarketEventKind,
+24 | |     SnapshotWatcher,
+25 | | )
+26 | | from trader.marketdata.feeds import (
+27 | |     FeedClosedError,
+28 | |     FeedEmptyError,
+29 | |     FeedPolicy,
+30 | |     PublishOutcome,
+31 | |     sum_feed_counters,
+32 | | )
+33 | | from trader.marketdata.health import HubHealth, StoreCounters
+34 | | from trader.marketdata.universe import UniverseChange, UniverseChangeKind
+35 | | from trader_domain.clock import NS_PER_S
+36 | | from trader_domain.contract_family import ContractVenue
+37 | | from trader_domain.market_models import SymbolSnapshot
+38 | | from trader_domain.market_quality import (
+39 | |     DataState,
+40 | |     GlobalState,
+41 | |     aggregate_global,
+42 | |     excluded_verdict,
+43 | | )
+44 | |
+45 | | from trader_domain.trade_display import TradeDisplayChange, TradeDisplayKind
+   | |____________________________________________________________________________^
+46 |
+47 |   NOW = 5 * NS_PER_S
+   |
+help: Organize imports
+   |
+43 | )
+   -
+44 | from trader_domain.trade_display import TradeDisplayChange, TradeDisplayKind
+   |
+
+Found 3 errors.
+[*] 3 fixable with the `--fix` option.

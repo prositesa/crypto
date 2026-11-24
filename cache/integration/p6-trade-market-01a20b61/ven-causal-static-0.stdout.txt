@@ -1,0 +1,11 @@
+line-too-long: Line too long (101 > 100)
+   --> tests\unit\marketdata\test_trade_display.py:102:101
+    |
+101 | def test_foreign_listing_cannot_be_classified_as_a_coin_m_ticker() -> None:
+102 |     foreign = make_record(symbol="FOREIGNUSDT", pair="FOREIGNUSDT", venue=ContractVenue.BYBIT_LINEAR)
+    |                                                                                                     ^
+103 |     assert foreign.is_trading
+104 |     records = {"BTCUSDT": captured_record("fapi", "BTCUSDT"), foreign.symbol: foreign}
+    |
+
+Found 1 error.

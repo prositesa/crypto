@@ -1,12 +1,14 @@
-Prepares the Claude 2.1.292 offline bundle and reviewed Phase7 integration hunks. Simplifies exclusive temporary intake publication and same-job artifact verification while retaining external validation, actual Root/filesystem ownership, atomic publication, hashes and durability. The six released production/test inputs are adopted by the P6 owner; the actual shared runtime remains on that owner's integration carrier.
+Prepares the pinned Claude2.1.292 bundle and Phase7 integration hunks. Simplifies temporary intake publication and duplicate same-job artifact verification, preserving external validation, real Root/filesystem ownership, atomic publication, hashes and durability. Six released inputs and the original brain CLI-only channel are adopted on the P6 shared runtime carrier.
 
-Validation is bound to its original exact source:
+Evidence stays bound to its original exact source:
 
-- Applied candidate5473: affected Linux x86 B2168/A350 and native test2 B2168/A350 passed, clean unchanged receipts, byte-verified archives and owned cleanup. Integrated source review0; four causal mutants killed.
-- Shared b915: official full pre-gate and selected x86 B2552 passed; A not required. Shared6680: B1465/A12 passed, review0 and the atime reverse-guard mutant killed. The original failed runs remain archived.
-- Actual native6680 stopped at the measured default-only TARGET census before any namespace creation or installer fixture. P6 adopted the closed selected-target repair in81dd; official changed-input x86 qualification is running before the next native55 attempt. No native installer acceptance is claimed.
-- The allocated OpenMausBot comparison is completed REFERENCE_ONLY on6680: current source/control/license reconciliation, retained synthetic quota2PASS and killed mutant. Runtime/security obligations remain in their own open rows.
+- Applied5473: affected x86 B2168/A350 and native test2 B2168/A350 GREEN, clean receipts/archives/owned cleanup, source review0/four killed mutants.
+- Shared6680 host repair: x86 B1465/A12 GREEN, review0 and killed atime mutant. Shared81dd selected-target repair: B2658/A1205 GREEN, with one original SI5 native-only skip each and review0.
+- Actual native81dd reached the Root fixture and terminated INFRA at its intentional-residue error-with-notes assertion. Archivee4bf5954/source unchanged. Cleanup is unconfirmed; its owned namespace/freeze stay reserved for official governed disposition. Notes3 repair is prepared; no native installer acceptance or known-bad retry.
+- Actual brain CLI-only binder4177: official affected31-path B3065 GREEN, zero other outcomes, A not required, source review0, archive4d9d35aa/owned freeze removed. Physical-channel witness remains unrun.
+- A cheap causal Linux test on807cc90d (4177 plus new test only) measured2 expected failures in the original IMAGE file-mode consumer. Minimal mode2 repair is prepared for P6 adoption before physical native dispatch; the test declares platform/file DATA, with no Root/native hardware claim.
+- Allocated OpenMausBot comparison completed REFERENCE_ONLY; unchanged source/control/license evidence, retained quota2PASS and killed mutant reconciled. Runtime obligations remain open.
 
-P7 uses dedicated test2, P5 test3 and P6 test. Current measured capacity is three simultaneous jobs, exactly one per dedicated target; real locks and deadlines remain.
+Current capacity is three simultaneous jobs, one per dedicated target: P5test3/P6test/P7test2. P7test2 stays reserved for the retained incident; the other phases run independently.
 
-Draft; full Phase7 OPEN. Actual Root installation/measured-tree/activation/default/role/recovery/security/account/canary, prior5/6 acceptance, whole-phase gates, final review, exact-head merge and official release/deploy remain. Official sign-in is user-only at the approved P7/P8 acceptance session. Current evidence and remaining exit rows: docs/evidence/phase-7/report.md, closure-plan.md and shared-runtime-integration.md.
+Draft; full Phase7 OPEN. Actual channel/Root installed-tree/activation/default/S01-S26/security/account/canary/B12, prior5/6 acceptance, whole gates, final review, exact-head merge, official release/deploy and formal phase exits remain. Original confirmed-slot/SF1 and build/web composition are explicit implementation dependencies. Provider sign-in and other user-only acts remain at the concrete ready session. Current facts and exact references: docs/evidence/phase-7/report.md, closure-plan.md and shared-runtime-integration.md.

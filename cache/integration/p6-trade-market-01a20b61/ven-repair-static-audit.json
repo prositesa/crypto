@@ -1,0 +1,79 @@
+{
+  "base": "03decf3cb4d40a96a0d7e048e1420b278cc54089",
+  "source_semantic_delta": [
+    "src/trader/adapters/binance/parse_market_rest.py",
+    "src/trader/marketdata/trade_display.py"
+  ],
+  "doc_only_ast_checks": [
+    {
+      "path": "src/trader/marketdata/ingest.py",
+      "docstring_only_ast_equal": true,
+      "old_sha256": "393794cea5711619238dc7d4101fea9ef79e1bd2f1fe3fb762459bd8e38663a0",
+      "new_sha256": "cd0ed2647f97c84310e5b8aec9441354007ca633901c4aac511eec624a255b0b"
+    },
+    {
+      "path": "src/trader/marketdata/trade_display_owner.py",
+      "docstring_only_ast_equal": true,
+      "old_sha256": "edad49a2fb4db351c493a7dc223c782078881a907021fe5c14ea2ac49668124e",
+      "new_sha256": "ca01acea46df5a7a2d3e34d1c15cb7dd1e88686b841e25d43cd177436d1edc63"
+    }
+  ],
+  "after_pins": [
+    {
+      "path": "src/trader/adapters/binance/parse_market_rest.py",
+      "sha256": "788144b45c56ba0db1a07cef3c34e0ab46caf52baec138f72acbccf61ff186a5"
+    },
+    {
+      "path": "src/trader/marketdata/ingest.py",
+      "sha256": "cd0ed2647f97c84310e5b8aec9441354007ca633901c4aac511eec624a255b0b"
+    },
+    {
+      "path": "src/trader/marketdata/trade_display.py",
+      "sha256": "cd7dafa87deb7f919b148fe2b48d1128eb5a29d01b685ed75650b338545f4f54"
+    },
+    {
+      "path": "src/trader/marketdata/trade_display_owner.py",
+      "sha256": "ca01acea46df5a7a2d3e34d1c15cb7dd1e88686b841e25d43cd177436d1edc63"
+    },
+    {
+      "path": "tests/architecture/test_venue_static.py",
+      "sha256": "5fc8d2af37279d2ed797e0945a859884fca71f50192c27490b3f0bdecaa09c8e"
+    },
+    {
+      "path": "tests/unit/binance_market/test_market_client.py",
+      "sha256": "6fe756190d8165754b46d006c0344d0e94fcd9d49f122eea9dade014a4a87fa9"
+    },
+    {
+      "path": "tests/unit/binance_market/test_trade_display_rest.py",
+      "sha256": "f3819dfb6a8796f40d6b0e256eb8e21f003fd5c0e220abf458878a12933a8076"
+    },
+    {
+      "path": "tests/unit/binance_read/test_scope_law.py",
+      "sha256": "fe245f31544f00ab3ef3d58d255e5931a8eada71929ad18e2ce45cf06a6a8ae3"
+    },
+    {
+      "path": "tests/unit/domain/test_market_models.py",
+      "sha256": "2ed35888c2cb2be7e1576bcd0251d82b9935b9111898c2ab183584bc9e3b378d"
+    },
+    {
+      "path": "tests/unit/marketdata/test_events.py",
+      "sha256": "28f79a7ce9010b0f116714f4c70a41fee83e51287dbe4a17aa9ac4cb8cd62c37"
+    },
+    {
+      "path": "tests/unit/marketdata/test_ingest.py",
+      "sha256": "9d830bc3daf1d66fec5ce5db23635229bc78ec325ce155941460be180253175c"
+    },
+    {
+      "path": "tests/unit/marketdata/test_static_rules.py",
+      "sha256": "0e41dd858b148c72e508be490c26088bcc68a95e64443a10a69ad596c21c2db8"
+    },
+    {
+      "path": "tests/unit/marketdata/test_supervisor_core.py",
+      "sha256": "e099fc196ae557d469e3aa617238ea104cd8a43a01395dd643b15a0834c7b2e8"
+    }
+  ],
+  "oracle_only_not_full_pregate": true,
+  "oracle_helper_sha256": "5aff8559cd87590efde3e560037cbec1d1a07af75e038e86ea2b70b329d54585",
+  "oracle_findings": [],
+  "whole_test_functions_retired": 0
+}

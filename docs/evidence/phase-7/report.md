@@ -30,6 +30,15 @@ and all4 new causal mutants are complete. Existing offline build/verifier
 proof is reused only for its original unchanged inputs. Current detail and
 all archive hashes are in canonical continuation-20261124/qualification-summary.json.
 
+Current P6 VERSION2bef18ef11 adopted the six released inputs and acknowledged the
+handoff. Bounded P7-facing source inspection found zero new production defects;
+all11 native helper source pins match. The five exact locked wheels are also
+present at that helper's fixed cache path. These are source/input readiness,
+not native execution. The existing Root/P5 courier adoption remains open; see
+the [shared-runtime record](shared-runtime-integration.md) for exact review and
+placement receipts. Per the user's dedicated-target decision, all new P7 native
+jobs use explicit `--target test`; previous test2 evidence remains unchanged.
+
 | Remaining full-phase obligation | State and exact dependency |
 |---|---|
 | Shared Root/release/native55/IMAGE producer and default composition | OPEN; P6 Codex01a20b61 retains the lease. Six exact P7 files were released for its actual joined source; five are unchanged in2bef18ef11 and one direct test is adapted. The [shared-runtime handoff](shared-runtime-integration.md) records exact inputs and qualification limits. |

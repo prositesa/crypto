@@ -32,9 +32,26 @@ retained. The comparison receipt is `p6-adoption-comparison-2bef.json`, SHA256
 This is an input comparison, not execution or qualification of the joined source.
 The original5473 GREEN evidence retains its exact source/input scope.
 
-The actual joined Root operation is under one bounded independent source review.
-The official native selector/runner adoption remains a concrete shared dependency;
-normal uid1000 pytest qualification does not supply privileged native55 evidence.
+P6 acknowledged the adoption on main and requested no further P7 source write.
+Bounded independent inspection of the P7-facing joined Root operation is complete:
+zero new concrete production defects, all11 source pins match, and actual child
+ownership, deadline, native UID/birth, EOF/reap and installed-result handling remain.
+Canonical `shared-join-review-2bef18ef11.json` SHA256
+`16fcd1d36218d255e330930708d1ff8dbc10c3fb4bf4d218868bea6d200b79a5`
+and its Markdown companion SHA256
+`59ba141638747143a79337b44c48d3b3e5230505a8e86f8f7b3486b0a8bd6d19`
+record this inspection; no duplicate review or new gate is requested.
+
+The official native selector/runner adoption remains the existing P5/P6 dependency:
+tracked `linux_gate.py` and `linux_si9_root_control.py` at2bef do not yet dispatch
+`cli-installed`. P6 owns the new closed helper; the existing two runner files remain
+with Root/P5. Normal uid1000 pytest does not supply privileged native55 evidence.
+
+The user's later dedicated-target decision assigns new P7 native jobs to
+`--target test` / `trader-test`; P5 uses test3 and P6 uses test2. Existing global
+max2 native jobs, measured load, actual target locks and P5 first-ready PAPER
+priority remain. Historical P7 test2 receipts keep their actual recorded target;
+no past receipt is relabeled and no active frozen run is moved.
 
 ## Concrete inputs delivered
 
@@ -51,7 +68,12 @@ normal uid1000 pytest qualification does not supply privileged native55 evidence
   `requirements-dev.lock` SHA256
   `33182bebdb2df06c289e6d806a95e1340d0b76b96901b54ff1b6f7ae449cfa46`.
   They were retrieved from official PyPI using isolated pip and required hashes;
-  no payload was installed or executed. Closed runner placement remains P6's work.
+  no payload was installed or executed. The same five bytes are now also staged
+  at the current helper's fixed `continuation-20261117/native-control/wheels/`
+  input path, after confirming it was absent. Exclusive copies preserve all
+  originals; `native55-fixed-wheel-placement.json` SHA256
+  `d3c50cdc4b62f6d88422e8c777fe637585cb43dc5d9e4da1a62047767c1c7bb3`
+  records exact hashes and owned placement. Courier adoption stays with P5/P6.
 - `native55-source-refresh.json` compares all11 cached proposal inputs with
   candidate5473. Eight are unchanged; only the installer, intake producer and
   installer test file hashes changed. Its SHA256 is

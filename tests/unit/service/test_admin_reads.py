@@ -1,8 +1,12 @@
 """LIVE orders Store integration DATA; no exchange, service or native-peer acceptance."""
 
 import asyncio
+import sys
+import threading
+from collections.abc import Iterator
 from pathlib import Path
 from threading import Event
+from types import FrameType
 from typing import Any, cast
 
 import pytest
@@ -16,26 +20,29 @@ from tests.unit.store.e4_support import owner as owner  # noqa: PLC0414 - fixtur
 from tests.unit.store.support import timeout_s
 from tests.unit.store.test_amendments import observed
 from trader.admin.api.api import ReadResult
-from trader.store import audit_db, core_database_settings
+from trader.store import DatabaseSettings, SynchronousMode, audit_db, core_database_settings
 from trader.store.audit_db import AuditContext, AuditLog
 from trader.store.connection import WriterConnection
 from trader.store.journal_db import DbJournal
-from trader.store.migrate import paper_database_settings
+from trader.store.migrate import SchemaFact, SchemaKind, migration, paper_database_settings
+from trader.store.reader_thread import ReaderThread
 from trader.store.repos.admin import AdminReadError, AdminReadRepository
 from trader.store.repos.portfolio import PortfolioRepository
 from trader.store.runtime import ExecutionStoreRuntime
 from trader.store.writer_thread import WriterThread
 from trader.sys.service.admin_composition import compose_admin
-from trader.sys.service.admin_reads import StoreAdminReads, _order
+from trader.sys.service.admin_reads import SchemaReads, StoreAdminReads, _order
+from trader.sys.service.retained_job import RetainedJob
 from trader_domain.admin_wire import (
     AdminRequest,
     FillsListRequest,
     JournalTailRequest,
     OrdersListRequest,
     ReadReply,
+    ReleaseSchemasRequest,
     encode_reply,
 )
-from trader_domain.clock import ManualClock, SystemClock
+from trader_domain.clock import NS_PER_MS, ManualClock, SystemClock
 from trader_domain.health_wire import WireError
 from trader_domain.risk_intent import RiskBook
 from trader_domain.risk_records import JsonObject
@@ -431,3 +438,395 @@ def test_failing_integrity_observer_never_leaks_past_unavailable(owner: WriterTh
     assert calls == ["orders.list"]
     with pytest.raises(AdminReadError, match=r"^ADMIN_INTEGRITY_OBSERVER_REQUIRED$"):
         StoreAdminReads(owner, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS, integrity=cast("Any", 1))
+
+
+@pytest.fixture
+def schema_runtime(data_dir: Path) -> Iterator[ExecutionStoreRuntime]:
+    """Actual isolated Store metadata; no installed/native release or UID proof."""
+    runtime = ExecutionStoreRuntime(
+        ManualClock(1_800_000_000_000_000_000), journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS
+    )
+    try:
+        runtime.open_writer(core_database_settings(data_dir), wait_for_dead_holder=True)
+        runtime.open_market_schema(
+            DatabaseSettings(
+                path=data_dir / "market.db",
+                synchronous=SynchronousMode.NORMAL,
+                busy_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+            ),
+            wait_for_dead_holder=True,
+        )
+        yield runtime
+    finally:
+        runtime.close()
+
+
+def _schema_command() -> ReleaseSchemasRequest:
+    return ReleaseSchemasRequest(v=1, request_id="actual-schema", verb="release.schemas")
+
+
+def _assert_actual_schema_pair(facts: tuple[SchemaFact, SchemaFact] | None) -> None:
+    assert facts is not None
+    assert tuple(fact.database_name for fact in facts) == ("core.db", "market.db")
+    for fact, kind in zip(facts, (SchemaKind.CORE, SchemaKind.MARKET), strict=True):
+        assert type(fact) is SchemaFact
+        registered = migration(kind)
+        assert fact.version == registered.version
+        assert fact.migration_name == registered.name
+        assert fact.checksum == registered.checksum
+        assert len(fact.schema_sha256) == 64
+        assert type(fact.observed_utc_ns) is int
+
+
+def test_schema_reads_observe_real_pair_freshly_without_store_writes(
+    schema_runtime: ExecutionStoreRuntime,
+) -> None:
+    clock = schema_runtime.clock
+    assert type(clock) is ManualClock
+    owner = schema_runtime.core_writer
+    before = changes(owner)
+
+    async def scenario() -> None:
+        source = SchemaReads(schema_runtime)
+        try:
+            assert source.runtime is schema_runtime
+            assert source.core_owner is owner
+            first = await source.read()
+            _assert_actual_schema_pair(first)
+            clock.step_utc_ns(17)
+            fresh = await source.read()
+            _assert_actual_schema_pair(fresh)
+            assert first is not None
+            assert fresh is not None
+            assert tuple(fact.observed_utc_ns for fact in fresh) == tuple(
+                fact.observed_utc_ns + 17 for fact in first
+            )
+            adapter = StoreAdminReads(owner, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS, schemas=source)
+            reply = await adapter.read(_schema_command())
+            assert reply is not None
+            assert tuple(dict(row)["database_name"] for row in reply.rows) == (
+                "core.db",
+                "market.db",
+            )
+        finally:
+            await source.reap()
+
+    asyncio.run(scenario())
+    assert changes(owner) == before
+
+
+def test_schema_reads_use_original_reader_while_financial_writer_job_is_held(
+    schema_runtime: ExecutionStoreRuntime,
+) -> None:
+    owner = schema_runtime.core_writer
+    entered, release = Event(), Event()
+    before = changes(owner)
+
+    def held_writer(_writer: WriterConnection) -> None:
+        entered.set()
+        assert release.wait(timeout_s() * 2)
+
+    async def scenario() -> None:
+        source = SchemaReads(schema_runtime)
+        try:
+            _assert_actual_schema_pair(await source.read())
+            blocker = asyncio.create_task(owner.run(held_writer))
+            try:
+                assert await asyncio.to_thread(entered.wait, timeout_s())
+                async with asyncio.timeout(timeout_s()):
+                    observed = await source.read()
+                    if observed is not None:
+                        _assert_actual_schema_pair(observed)
+                assert not release.is_set()
+                assert not blocker.done()
+            finally:
+                release.set()
+                await blocker
+            _assert_actual_schema_pair(await source.read())
+        finally:
+            release.set()
+            await source.reap()
+
+    asyncio.run(scenario())
+    assert changes(owner) == before
+
+
+def test_schema_reads_missing_market_never_substitute_paper_or_provision_on_read(
+    data_dir: Path, clock: ManualClock
+) -> None:
+    runtime = ExecutionStoreRuntime(clock, journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+    try:
+        runtime.open_writer(core_database_settings(data_dir), wait_for_dead_holder=True)
+        paper = runtime.open_paper(
+            paper_database_settings(data_dir, busy_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+        )
+        assert paper.database_name == "paper.db"
+        before = changes(runtime.core_writer)
+
+        async def scenario() -> None:
+            missing = SchemaReads(runtime)
+            try:
+                assert await missing.read() is None
+                assert not (data_dir / "market.db").exists()
+            finally:
+                await missing.reap()
+            await asyncio.to_thread(
+                runtime.open_market_schema,
+                DatabaseSettings(
+                    path=data_dir / "market.db",
+                    synchronous=SynchronousMode.NORMAL,
+                    busy_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+                ),
+                wait_for_dead_holder=True,
+            )
+            current = SchemaReads(runtime)
+            try:
+                _assert_actual_schema_pair(await current.read())
+            finally:
+                await current.reap()
+
+        asyncio.run(scenario())
+        assert changes(runtime.core_writer) == before
+    finally:
+        runtime.close()
+
+
+@pytest.mark.parametrize("fault", ["clock", "core", "market", "generation", "budget"])
+def test_schema_reads_reject_same_runtime_context_drift_and_fresh_owner_restores(
+    schema_runtime: ExecutionStoreRuntime, monkeypatch: pytest.MonkeyPatch, fault: str
+) -> None:
+    owner = schema_runtime.core_writer
+    before = changes(owner)
+
+    async def scenario() -> None:
+        source = SchemaReads(schema_runtime)
+        try:
+            _assert_actual_schema_pair(await source.read())
+            with monkeypatch.context() as changed:
+                if fault == "clock":
+                    changed.setattr(schema_runtime, "clock", ManualClock(1_800_000_000_000_000_000))
+                elif fault == "core":
+                    changed.setattr(schema_runtime, "_core", None)
+                elif fault == "market":
+                    changed.setattr(schema_runtime, "_market", None)
+                elif fault == "generation":
+                    changed.setattr(schema_runtime, "_generation", object())
+                else:
+                    assert fault == "budget"
+                    changed.setattr(
+                        schema_runtime, "journal_timeout_ms", FUNCTIONAL_JOURNAL_WAIT_MS + 1
+                    )
+                assert await source.read() is None
+        finally:
+            await source.reap()
+        restored = SchemaReads(schema_runtime)
+        try:
+            _assert_actual_schema_pair(await restored.read())
+        finally:
+            await restored.reap()
+
+    asyncio.run(scenario())
+    assert changes(owner) == before
+
+
+def test_schema_cancel_keeps_original_market_job_retained_until_physical_reap(
+    schema_runtime: ExecutionStoreRuntime,
+) -> None:
+    market = schema_runtime._market
+    assert market is not None
+    start_code = RetainedJob.start.__code__
+    previous_profile = sys.getprofile()
+    observed: list[RetainedJob[object]] = []
+    owner = schema_runtime.core_writer
+    before = changes(owner)
+
+    async def scenario() -> None:
+        source = SchemaReads(schema_runtime)
+        started = asyncio.Event()
+
+        def observe(frame: FrameType, event: str, _argument: object) -> None:
+            if event == "return" and frame.f_code is start_code:
+                native = frame.f_locals["self"]
+                assert type(native) is RetainedJob
+                observed.append(native)
+                started.set()
+
+        try:
+            _assert_actual_schema_pair(await source.read())
+            with market._state:
+                sys.setprofile(observe)
+                pending = asyncio.create_task(source.read())
+                try:
+                    async with asyncio.timeout(timeout_s()):
+                        await started.wait()
+                    assert observed[-1].pending
+                    pending.cancel()
+                    with pytest.raises(asyncio.CancelledError):
+                        await pending
+                    close = asyncio.create_task(source.reap())
+                    await asyncio.sleep(0)
+                    assert not close.done()
+                    assert not observed[-1].physical_reaped
+                finally:
+                    sys.setprofile(previous_profile)
+            async with asyncio.timeout(timeout_s()):
+                await close
+            assert all(job.physical_reaped for job in observed)
+        finally:
+            sys.setprofile(previous_profile)
+            await source.reap()
+        restored = SchemaReads(schema_runtime)
+        try:
+            _assert_actual_schema_pair(await restored.read())
+        finally:
+            await restored.reap()
+
+    asyncio.run(scenario())
+    assert changes(owner) == before
+
+
+def test_schema_one_outer_deadline_refuses_late_market_result_without_reuse(
+    schema_runtime: ExecutionStoreRuntime,
+) -> None:
+    clock = schema_runtime.clock
+    assert type(clock) is ManualClock
+    market = schema_runtime._market
+    assert market is not None
+    start_code = RetainedJob.start.__code__
+    previous_profile = sys.getprofile()
+    observed: list[RetainedJob[object]] = []
+
+    async def scenario() -> None:
+        source = SchemaReads(schema_runtime)
+        started = asyncio.Event()
+
+        def observe(frame: FrameType, event: str, _argument: object) -> None:
+            if event == "return" and frame.f_code is start_code:
+                native = frame.f_locals["self"]
+                assert type(native) is RetainedJob
+                observed.append(native)
+                started.set()
+
+        try:
+            _assert_actual_schema_pair(await source.read())
+            with market._state:
+                sys.setprofile(observe)
+                pending = asyncio.create_task(source.read())
+                try:
+                    async with asyncio.timeout(timeout_s()):
+                        await started.wait()
+                    assert observed[-1].pending
+                    clock.advance_ns((FUNCTIONAL_JOURNAL_WAIT_MS + 1) * NS_PER_MS)
+                finally:
+                    sys.setprofile(previous_profile)
+            assert await pending is None
+        finally:
+            sys.setprofile(previous_profile)
+            await source.reap()
+        assert all(job.physical_reaped for job in observed)
+        restored = SchemaReads(schema_runtime)
+        try:
+            _assert_actual_schema_pair(await restored.read())
+        finally:
+            await restored.reap()
+
+    asyncio.run(scenario())
+
+
+@pytest.mark.parametrize("fault", ["order_effect_update", "sql"])
+def test_release_schema_reports_metadata_without_claiming_order_effect_integrity(
+    schema_runtime: ExecutionStoreRuntime, fault: str
+) -> None:
+    """Schema metadata is distinct from the financial reader's effect-integrity proof."""
+    owner = schema_runtime.core_writer
+    DbJournal(owner, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS).reserve(make_record())
+    seen: list[str] = []
+
+    async def scenario() -> None:
+        source = SchemaReads(schema_runtime)
+        adapter = StoreAdminReads(
+            owner, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS, schemas=source, integrity=seen.append
+        )
+        try:
+            initial = await adapter.read(_schema_command())
+            assert initial is not None
+            statement = (
+                'UPDATE "order" SET cum_qty=9,revision=revision+1'
+                if fault == "order_effect_update"
+                else 'DROP TABLE "order"'
+            )
+            await asyncio.to_thread(owner.call, lambda writer: writer.execute(statement))
+            before = await asyncio.to_thread(changes, owner)
+            for _ in range(2):
+                result = await adapter.read(_schema_command())
+                if fault == "order_effect_update":
+                    assert result is not None
+                    assert result.rows == initial.rows
+                else:
+                    assert result is None
+                assert seen == []
+            assert await asyncio.to_thread(changes, owner) == before
+        finally:
+            await source.reap()
+
+    asyncio.run(scenario())
+
+
+def test_cancelled_release_schema_read_retires_original_worker_and_recaptures_fresh_metadata(
+    schema_runtime: ExecutionStoreRuntime,
+) -> None:
+    """Retire the real cancelled read without reusing its completed metadata result."""
+    owner = schema_runtime.core_writer
+    DbJournal(owner, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS).reserve(make_record())
+    clock = schema_runtime.clock
+    assert isinstance(clock, ManualClock)
+    seen: list[str] = []
+    entered, release = Event(), Event()
+    reader = owner._reader
+    operation = ReaderThread._work.__code__
+    previous_profile = threading.getprofile()
+
+    def observe(frame: FrameType, event: str, _argument: object) -> None:
+        # Observe the original worker; do not replace an operation or supply an exception.
+        if event == "call" and frame.f_code is operation and frame.f_locals.get("self") is reader:
+            entered.set()
+            assert release.wait(timeout_s())
+
+    async def scenario() -> None:
+        source = SchemaReads(schema_runtime)
+        adapter = StoreAdminReads(
+            owner, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS, schemas=source, integrity=seen.append
+        )
+        threading.setprofile(observe)
+        try:
+            pending = asyncio.create_task(adapter.read(_schema_command()))
+            assert await asyncio.to_thread(entered.wait, timeout_s())
+            core = source._core_task
+            assert core is not None
+            assert not core.done()
+            completed = asyncio.Event()
+            core.add_done_callback(lambda _task: completed.set())
+            pending.cancel()
+            with pytest.raises(asyncio.CancelledError):
+                await pending
+            assert source._core_task is core
+            assert not core.done()
+            release.set()
+            async with asyncio.timeout(timeout_s()):
+                await completed.wait()
+            assert source._core_task is core
+            completed_fact = core.result()
+            assert completed_fact is not None
+            clock.advance_ns(1)
+            fresh = await adapter.read(_schema_command())
+            assert fresh is not None
+            assert dict(fresh.rows[0])["observed_utc_ns"] == completed_fact.observed_utc_ns + 1
+            assert seen == []
+            consumed = source._core_task
+            assert consumed is None
+        finally:
+            release.set()
+            threading.setprofile(previous_profile)
+            await source.reap()
+
+    asyncio.run(scenario())

@@ -32,7 +32,7 @@ from trader.store.migrate import MigrationError
 from trader.store.runtime import ExecutionStoreRuntime
 from trader.sys.control.actions import ControlDesk
 from trader.sys.control.authority import AuthorityState, VoidReason
-from trader.sys.service.admin_reads import IntegrityObserver, StoreAdminReads
+from trader.sys.service.admin_reads import IntegrityObserver, SchemaReads, StoreAdminReads
 from trader.sys.service.admin_wiring import StoreControlAudit
 from trader.sys.service.execution_bootstrap import ProductionExecutionBootstrap
 from trader.sys.service.native_risk_reads import NativeRiskReads
@@ -101,6 +101,7 @@ def compose_admin(
     publication: DurableRiskPublication | None = None,
     integrity: IntegrityObserver | None = None,
     controls: AdminControls | None = None,
+    schemas: SchemaReads | None = None,
 ) -> AdminApi:
     """Compose only after open_writer; no LVA/run id or effect port is fabricated.
 
@@ -109,6 +110,8 @@ def compose_admin(
     """
     if type(store) is not ExecutionStoreRuntime:
         raise ValueError("Admin composition needs the actual execution Store runtime")
+    if schemas is not None and schemas.runtime is not store:
+        raise AdminApiError("ADMIN_SCHEMA_RUNTIME_REQUIRED")
     if controls is not None and type(controls) is not AdminControls:
         raise ValueError("Admin composition needs exact AdminControls")
     if (
@@ -128,6 +131,7 @@ def compose_admin(
                 authority=authority,
                 risk=risk,
                 integrity=integrity,
+                schemas=schemas,
             ),
             audit=StoreControlAudit(owner, timeout_ms=store.journal_timeout_ms),
             desk=None if controls is None else controls.desk,
@@ -177,6 +181,7 @@ class _AdminLifetime:
         self._safety_owner: SafetyRuntime | None = None
         self._withdrawn = self._closing = self._integrity_failed = False
         self._jobs: list[RetainedJob[object]] = []
+        self._schemas = SchemaReads(store)
         self._retirement: asyncio.Task[None] | None = None
         self._startup = asyncio.create_task(self._prepare())
         self._startup.add_done_callback(self._observed)
@@ -227,6 +232,7 @@ class _AdminLifetime:
                 self._store,
                 publication=self._publication,
                 integrity=self.integrity_failed,
+                schemas=self._schemas,
             )
 
         result = await self._native(initial_snapshot)
@@ -274,6 +280,7 @@ class _AdminLifetime:
                         authority=authority,
                         publication=self._publication,
                         integrity=self.integrity_failed,
+                        schemas=self._schemas,
                     )
                     return _SafetySnapshot(safety, authority, api)
 
@@ -302,7 +309,13 @@ class _AdminLifetime:
     def integrity_failed(self, verb: str) -> None:
         # Called by the original read verifier, on this service loop. This is
         # immediate restrictive withdrawal, NOT durable void or physical reap.
-        if verb not in ("orders.list", "fills.list", "journal.tail", "risk.status"):
+        if verb not in (
+            "orders.list",
+            "fills.list",
+            "journal.tail",
+            "risk.status",
+            "release.schemas",
+        ):
             raise ValueError("ADMIN_INTEGRITY_VERB_REFUSED")
         self._integrity_failed = self._withdrawn = True
         self._api = None
@@ -369,7 +382,8 @@ class _AdminLifetime:
                 await self._native(retire_safety)
             except BaseException as error:  # noqa: BLE001 -- Attempt independent physical retirements and preserve every failure.
                 failures.append(error)
-        for job in self._jobs:
+        retirees: tuple[SchemaReads | RetainedJob[object], ...] = (self._schemas, *self._jobs)
+        for job in retirees:
             try:
                 await job.reap()
             except BaseException as error:  # noqa: BLE001 -- Attempt independent physical retirements and preserve every failure.

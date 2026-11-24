@@ -553,6 +553,9 @@ def test_a_rejected_rate_limit_is_a_quota_until_its_reset() -> None:
         reset * 1_000_000_000,
         "rate_limit:rejected",
     )
+    recovered = _claude(INIT, limit, RESULT)
+    assert _classify(recovered) == (None, None, None)
+    assert recovered.structured_output_json == '{"side":"HOLD"}'
     for odd in (int(NOW.timestamp()) - 60, int((NOW + timedelta(days=9)).timestamp())):
         stale = _claude(
             INIT,

@@ -64,6 +64,14 @@ from tests.architecture.rules.scope_mv import (
     PINNED_MV_RESTRICTED,
     pinned_mv_stream_grants,
 )
+from tests.architecture.rules.scope_portal import (
+    EARLY_PORTAL_GRANTS,
+    EARLY_PORTAL_PACKAGES,
+    EARLY_PORTAL_PLANS,
+    PINNED_PORTAL_HTTP_STREAM,
+    PORTAL_HTTP_GRANTS,
+    pinned_portal_http_stream_grants,
+)
 from tests.architecture.rules.scope_sb import (
     PINNED_SB_CONSENT_STREAM,
     PINNED_SB_GATE_STREAM,
@@ -142,6 +150,12 @@ ALL_GRANTS += KR_GRANTS
 BEFORE_BRAIN_PACKAGES = CODE_PACKAGES
 CODE_PACKAGES |= EARLY_BRAIN_PACKAGES
 ALL_GRANTS += EARLY_BRAIN_GRANTS
+# Phase 6 Linux L12 / brain B11: exact local operator pairing networking only.
+BEFORE_EARLY_PORTAL_PACKAGES = CODE_PACKAGES
+BEFORE_EARLY_PORTAL_GRANTS = ALL_GRANTS
+CODE_PACKAGES |= EARLY_PORTAL_PACKAGES
+ALL_GRANTS += EARLY_PORTAL_GRANTS
+ALL_GRANTS += PORTAL_HTTP_GRANTS
 # L6: one separately pinned Linux file-vault credential import, no generic rule change.
 ALL_GRANTS += LINUX_PORT_GRANTS
 # L8: exact local Unix networking only; no signer, private stream or process grant.
@@ -388,6 +402,10 @@ def test_src_never_names_the_private_side_of_the_exchange_and_no_grant_could_hid
     )
     _assert_si6_guard_stream_occurrences(stream)
     _assert_si8_page_stream_occurrences(stream)
+    _assert_l12_http_policy_data_context(
+        (SRC_ROOT / "trader_domain/portal_http_prelude.py").read_text(encoding="utf-8"),
+        (SRC_ROOT / "trader_dash/security.py").read_text(encoding="utf-8"),
+    )
     allowed = (
         pinned_kraken_stream_grants()
         + tuple(grant for grant in PHASE_5_GRANTS if grant.rule == "SCOPE-STREAM")
@@ -397,6 +415,7 @@ def test_src_never_names_the_private_side_of_the_exchange_and_no_grant_could_hid
         + pinned_safe_box_guard_stream_grants()
         + pinned_safe_box_page_stream_grants()
         + pinned_mv_stream_grants()  # MV17/MV18: the write tables' identity-pinned rows
+        + pinned_portal_http_stream_grants()  # L12/FN2: exact browser method DATA
     )
     assert _render(apply_grants(stream, allowed)) == []
     actual = {(finding.path, finding.detail) for finding in stream}
@@ -1179,6 +1198,7 @@ def test_no_table_but_the_pinned_kraken_rows_holds_a_stream_grant() -> None:
     safe_box += pinned_safe_box_guard_stream_grants()
     safe_box += pinned_safe_box_page_stream_grants()
     safe_box += pinned_mv_stream_grants()  # MV17/MV18: identity-pinned write-table rows
+    safe_box += pinned_portal_http_stream_grants()  # L12/FN2: exact browser method DATA
     all_rows = [grant for grant in ALL_GRANTS if grant.rule == "SCOPE-STREAM"]
     rows = [row for row in all_rows if not any(row is owned for owned in phase5 + safe_box)]
     assert len(rows) == len(exempt)
@@ -1239,6 +1259,16 @@ def test_the_early_brain_packages_are_new_exist_and_name_the_plan() -> None:
     assert not {"trader.execution", "trader.agent"} & EARLY_BRAIN_PACKAGES
     assert "trader.agent.brain" in EARLY_BRAIN_PACKAGES
     assert _may_hold_code("trader_harness.supervisor")
+
+
+def test_the_early_portal_opens_only_its_own_package_and_names_both_plans() -> None:
+    assert {"trader_dash"} == EARLY_PORTAL_PACKAGES
+    assert EARLY_PORTAL_PACKAGES.isdisjoint(BEFORE_EARLY_PORTAL_PACKAGES)
+    assert set(_packages()) >= EARLY_PORTAL_PACKAGES
+    assert all(_may_hold_code(name) for name in EARLY_PORTAL_PACKAGES)
+    text = (SRC_ROOT / "trader_dash" / "__init__.py").read_text(encoding="utf-8")
+    assert all(plan in text for plan in EARLY_PORTAL_PLANS)
+    assert not names_phase(text, 1)
 
 
 def test_phase18_obs_package_exists_and_names_its_plan() -> None:
@@ -3676,3 +3706,421 @@ def test_si7_local_sql_row_cannot_hide_another_delete_context(fault: str) -> Non
     assert changed != source
     with pytest.raises((AssertionError, StopIteration)):
         _assert_si7_local_sql_context(changed)
+
+
+def _assert_portal_pairing_network_context(source: str) -> None:
+    tree = ast.parse(source)
+    constants = {
+        node.target.id: node.value
+        for node in tree.body
+        if isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name)
+    }
+    for name, expected in {
+        "PORTAL_UID": 1002,
+        "DEPLOY_UID": 1003,
+        "SOCKET_GID": 1004,
+        "DIRECTORY_MODE": 0o750,
+        "SOCKET_MODE": 0o660,
+        "IO_TIMEOUT_S": 1,
+        "MAX_CLIENTS": 4,
+    }.items():
+        value = constants[name]
+        assert value is not None
+        assert ast.literal_eval(value) == expected
+    for name, expected_path in {
+        "PAIR_SOCKET": "/run/trader-portal/pair.sock",
+        "_STATE_ROOT": "/data/portal",
+    }.items():
+        value = constants[name]
+        assert isinstance(value, ast.Call)
+        assert isinstance(value.func, ast.Name)
+        assert value.func.id == "Path"
+        assert len(value.args) == 1
+        assert not value.keywords
+        assert ast.literal_eval(value.args[0]) == expected_path
+    socket_calls = [
+        node
+        for node in ast.walk(tree)
+        if isinstance(node, ast.Call)
+        and isinstance(node.func, ast.Attribute)
+        and isinstance(node.func.value, ast.Name)
+        and node.func.value.id == "socket"
+    ]
+    assert len(socket_calls) == 1
+    expected_socket = ast.parse("socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)", mode="eval")
+    assert ast.dump(socket_calls[0]) == ast.dump(expected_socket.body)
+    native = next(
+        node
+        for node in tree.body
+        if isinstance(node, ast.FunctionDef) and node.name == "_native_process"
+    )
+    expected_native = ast.parse(
+        """def _native_process() -> None:
+    _require(
+        condition=sys.platform == "linux"
+        and os.getresuid() == (PORTAL_UID,) * 3
+        and os.getresgid() == (PORTAL_UID,) * 3
+    )
+"""
+    ).body[0]
+    assert ast.dump(native) == ast.dump(expected_native)
+    peer = next(
+        node
+        for node in tree.body
+        if isinstance(node, ast.FunctionDef) and node.name == "_peer_identity"
+    )
+    peer_reads = [
+        node
+        for node in ast.walk(peer)
+        if isinstance(node, ast.Call)
+        and isinstance(node.func, ast.Attribute)
+        and node.func.attr == "getsockopt"
+    ]
+    assert len(peer_reads) == 1
+    expected_peer = ast.parse(
+        "peer.getsockopt(socket.SOL_SOCKET, socket.SO_PEERCRED, _PEER.size)", mode="eval"
+    )
+    assert ast.dump(peer_reads[0]) == ast.dump(expected_peer.body)
+    expected_admission = ast.parse(
+        "_require(condition=pid >= 0 and uid == DEPLOY_UID and gid >= 0)", mode="eval"
+    )
+    assert any(
+        isinstance(node, ast.Call) and ast.dump(node) == ast.dump(expected_admission.body)
+        for node in ast.walk(peer)
+    )
+    expected_io = {
+        "_exact": ["sock_recv"],
+        "_frame": ["sock_recv"],
+        "_accept": ["sock_accept"],
+        "_serve": ["sock_sendall"],
+    }
+    found: dict[str, list[str]] = {}
+    for function in ast.walk(tree):
+        if not isinstance(function, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            continue
+        names = [
+            call.func.attr
+            for call in ast.walk(function)
+            if isinstance(call, ast.Call)
+            and isinstance(call.func, ast.Attribute)
+            and call.func.attr in {"sock_recv", "sock_accept", "sock_sendall"}
+        ]
+        if names:
+            assert function.name not in found
+            found[function.name] = sorted(names)
+    assert found == {name: sorted(names) for name, names in expected_io.items()}
+
+
+def test_early_portal_pairing_network_grants_are_exact_live_and_bounded() -> None:
+    source = (SRC_ROOT / "trader_dash/pairing.py").read_text(encoding="utf-8")
+    _assert_portal_pairing_network_context(source)
+    findings = scan_scope_law(ast.parse(source), "src/trader_dash/pairing.py")
+    assert [(row.path, row.rule, row.detail) for row in EARLY_PORTAL_GRANTS] == [
+        ("src/trader_dash/pairing.py", "SCOPE-NET", "imports socket"),
+        ("src/trader_dash/pairing.py", "SCOPE-NET", "calls sock_recv"),
+        ("src/trader_dash/pairing.py", "SCOPE-NET", "calls sock_accept"),
+        ("src/trader_dash/pairing.py", "SCOPE-NET", "calls sock_sendall"),
+    ]
+    assert len(findings) == 5
+    assert [sum(row.matches(finding) for finding in findings) for row in EARLY_PORTAL_GRANTS] == [
+        1,
+        2,
+        1,
+        1,
+    ]
+    assert apply_grants(findings, EARLY_PORTAL_GRANTS) == []
+    assert new_restricted_grants(BEFORE_EARLY_PORTAL_GRANTS, EARLY_PORTAL_GRANTS) == []
+    assert all(sum(row is grant for grant in ALL_GRANTS) == 1 for row in EARLY_PORTAL_GRANTS)
+    assert all(
+        all(plan in row.document for plan in EARLY_PORTAL_PLANS) and row.reason
+        for row in EARLY_PORTAL_GRANTS
+    )
+
+
+@pytest.mark.parametrize(
+    "fault",
+    [
+        "inet",
+        "portal_root",
+        "core_peer",
+        "other_path",
+        "other_state",
+        "extra_socket",
+        "platform",
+        "peer_option",
+    ],
+)
+def test_early_portal_pairing_grant_does_not_admit_another_transport(fault: str) -> None:
+    source = (SRC_ROOT / "trader_dash/pairing.py").read_text(encoding="utf-8")
+    replacements = {
+        "inet": (
+            "socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)",
+            "socket.socket(socket.AF_INET, socket.SOCK_STREAM)",
+        ),
+        "portal_root": ("PORTAL_UID: Final = 1002", "PORTAL_UID: Final = 0"),
+        "core_peer": ("DEPLOY_UID: Final = 1003", "DEPLOY_UID: Final = 1001"),
+        "other_path": ('Path("/run/trader-portal/pair.sock")', 'Path("/run/foreign.sock")'),
+        "other_state": ('Path("/data/portal")', 'Path("/data/foreign")'),
+        "platform": ('sys.platform == "linux"', 'sys.platform == "win32"'),
+        "peer_option": ("socket.SO_PEERCRED, _PEER.size", "socket.SO_TYPE, _PEER.size"),
+    }
+    if fault == "extra_socket":
+        changed = source + "\nforeign = socket.socket(socket.AF_INET, socket.SOCK_STREAM)\n"
+    else:
+        before, after = replacements[fault]
+        assert source.count(before) == 1
+        changed = source.replace(before, after, 1)
+    assert changed != source
+    with pytest.raises(AssertionError):
+        _assert_portal_pairing_network_context(changed)
+
+
+def _assert_l12_closed_vocabulary_bindings(
+    prelude: ast.Module, security: ast.Module, owner: ast.ClassDef
+) -> None:
+    closed_names = {"StrEnum", "WriteMethod"}
+    for tree, expected_imports in (
+        (prelude, [(0, "enum", "StrEnum", None)]),
+        (
+            security,
+            [
+                (0, "enum", "StrEnum", None),
+                (0, "trader_domain.portal_http_prelude", "WriteMethod", None),
+            ],
+        ),
+    ):
+        import_bindings: list[tuple[int, str | None, str, str | None]] = []
+        for node in ast.walk(tree):
+            if isinstance(node, ast.ImportFrom):
+                assert all(alias.name != "*" for alias in node.names)
+                import_bindings.extend(
+                    (node.level, node.module, alias.name, alias.asname)
+                    for alias in node.names
+                    if (alias.asname or alias.name) in closed_names
+                )
+            elif isinstance(node, ast.Import):
+                assert not any(
+                    (alias.asname or alias.name.split(".")[0]) in closed_names
+                    for alias in node.names
+                )
+            elif isinstance(node, ast.arg):
+                assert node.arg not in closed_names
+            elif isinstance(node, (ast.Global, ast.Nonlocal)):
+                assert closed_names.isdisjoint(node.names)
+            elif not isinstance(node, ast.alias):
+                if getattr(node, "name", None) in closed_names:
+                    assert node is owner
+                assert getattr(node, "rest", None) not in closed_names
+        assert import_bindings == expected_imports
+
+
+def _assert_l12_http_policy_data_context(prelude_source: str, security_source: str) -> None:
+    """The exact browser vocabulary cannot grant another occurrence or HTTP use."""
+    prelude, security = ast.parse(prelude_source), ast.parse(security_source)
+    expected = (
+        ("src/trader_domain/portal_http_prelude.py", "SCOPE-STREAM", "identifier POST"),
+        ("src/trader_domain/portal_http_prelude.py", "SCOPE-STREAM", "literal 'POST'"),
+        ("src/trader_domain/portal_http_prelude.py", "SCOPE-STREAM", "identifier PUT"),
+        ("src/trader_domain/portal_http_prelude.py", "SCOPE-STREAM", "literal 'PUT'"),
+        ("src/trader_domain/portal_http_prelude.py", "SCOPE-STREAM", "identifier DELETE"),
+        ("src/trader_domain/portal_http_prelude.py", "SCOPE-STREAM", "literal 'DELETE'"),
+        ("src/trader_dash/security.py", "SCOPE-STREAM", "identifier POST"),
+        ("src/trader_dash/security.py", "SCOPE-STREAM", "identifier POST"),
+        ("src/trader_dash/security.py", "SCOPE-STREAM", "identifier POST"),
+    )
+    findings = scan_scope_law(prelude, "src/trader_domain/portal_http_prelude.py")
+    findings += scan_scope_law(security, "src/trader_dash/security.py")
+    assert sorted((row.path, row.rule, row.detail) for row in findings) == sorted(expected)
+    owners = [n for n in prelude.body if isinstance(n, ast.ClassDef) and n.name == "WriteMethod"]
+    assert len(owners) == 1
+    owner = owners[0]
+    assert owner.decorator_list == []
+    assert owner.keywords == []
+    assert owner.type_params == []
+    _assert_l12_closed_vocabulary_bindings(prelude, security, owner)
+    assert [ast.dump(base) for base in owner.bases] == [
+        ast.dump(ast.parse("StrEnum", mode="eval").body)
+    ]
+    assert [ast.dump(node) for node in owner.body] == [
+        ast.dump(node) for node in ast.parse('POST = "POST"\nPUT = "PUT"\nDELETE = "DELETE"').body
+    ]
+    assert any(
+        isinstance(node, ast.ImportFrom)
+        and node.module == "enum"
+        and any(alias.name == "StrEnum" and alias.asname is None for alias in node.names)
+        for node in prelude.body
+    )
+    for tree in (prelude, security):
+        assert not any(
+            isinstance(node, ast.Name)
+            and node.id in {"WriteMethod", "StrEnum"}
+            and isinstance(node.ctx, ast.Store)
+            for node in ast.walk(tree)
+        )
+    assert not any(
+        isinstance(node, (ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef))
+        and node.name == "WriteMethod"
+        for node in ast.walk(security)
+    )
+    assert any(
+        isinstance(node, ast.ImportFrom)
+        and node.module == "trader_domain.portal_http_prelude"
+        and any(alias.name == "WriteMethod" and alias.asname is None for alias in node.names)
+        for node in security.body
+    )
+    portal = next(
+        node
+        for node in security.body
+        if isinstance(node, ast.ClassDef) and node.name == "PortalSecurity"
+    )
+    verb_uses = [
+        node
+        for node in ast.walk(security)
+        if isinstance(node, ast.Attribute) and node.attr == "POST"
+    ]
+    assert len(verb_uses) == 3
+    contexts = (
+        ("_initial_metadata", "self._metadata(facts, WriteMethod.POST)"),
+        ("rotate_csrf", "self._ordinary(facts, cookie, WriteMethod.POST)"),
+        ("rotate_csrf", "self._metadata(facts, WriteMethod.POST)"),
+    )
+    owned_uses = []
+    for method_name, expression in contexts:
+        methods = [
+            node
+            for node in portal.body
+            if isinstance(node, ast.FunctionDef) and node.name == method_name
+        ]
+        assert len(methods) == 1
+        method = methods[0]
+        if method_name == "_initial_metadata":
+            assert [arg.arg for arg in method.args.args] == ["self", "facts", "path", "expected"]
+        expected_call = ast.dump(ast.parse(expression, mode="eval").body)
+        calls = [
+            node
+            for node in ast.walk(method)
+            if isinstance(node, ast.Call) and ast.dump(node) == expected_call
+        ]
+        assert len(calls) == 1
+        owned_uses.append(calls[0].args[-1])
+    assert len({id(node) for node in owned_uses}) == 3
+    assert all(any(node is owned for owned in owned_uses) for node in verb_uses)
+
+
+def test_l12_http_policy_rows_are_owned_data_with_exact_context() -> None:
+    assert PINNED_PORTAL_HTTP_STREAM == (
+        ("src/trader_domain/portal_http_prelude.py", "SCOPE-STREAM", "identifier POST"),
+        ("src/trader_domain/portal_http_prelude.py", "SCOPE-STREAM", "literal 'POST'"),
+        ("src/trader_domain/portal_http_prelude.py", "SCOPE-STREAM", "identifier PUT"),
+        ("src/trader_domain/portal_http_prelude.py", "SCOPE-STREAM", "literal 'PUT'"),
+        ("src/trader_domain/portal_http_prelude.py", "SCOPE-STREAM", "identifier DELETE"),
+        ("src/trader_domain/portal_http_prelude.py", "SCOPE-STREAM", "literal 'DELETE'"),
+        ("src/trader_dash/security.py", "SCOPE-STREAM", "identifier POST"),
+    )
+    owned = pinned_portal_http_stream_grants()
+    assert len(owned) == 7
+    assert tuple((row.path, row.rule, row.detail) for row in owned) == PINNED_PORTAL_HTTP_STREAM
+    assert all(sum(row is grant for grant in ALL_GRANTS) == 1 for row in owned)
+    earlier = PHASE_2_GRANTS + PHASE_3_GRANTS + PHASE_4_GRANTS + MV_GRANTS + SB_GRANTS + KR_GRANTS
+    assert new_restricted_grants(earlier, PORTAL_HTTP_GRANTS) == list(owned)
+    for row in owned:
+        assert row.document == (
+            ".cache/linux-design/PLAN.md L12; .cache/brain-design/PLAN.md B11; "
+            ".cache/p17-design/PLAN.md FN2"
+        )
+        copied = Grant(row.path, row.rule, row.detail, row.document, row.reason)
+        foreign = Grant("src/trader/other.py", row.rule, row.detail, row.document, row.reason)
+        assert copied == row
+        assert copied is not row
+        assert pinned_portal_http_stream_grants((copied, foreign)) == ()
+        assert pinned_portal_http_stream_grants((row,)) == (row,)
+    _assert_l12_http_policy_data_context(
+        (SRC_ROOT / "trader_domain/portal_http_prelude.py").read_text(encoding="utf-8"),
+        (SRC_ROOT / "trader_dash/security.py").read_text(encoding="utf-8"),
+    )
+
+
+@pytest.mark.parametrize(
+    "fault",
+    [
+        "extra-method",
+        "wrong-value",
+        "enum-executable",
+        "method-shadow",
+        "extra-consumer",
+        "foreign-call",
+        "moved-vocabulary",
+        "foreign-import",
+    ],
+)
+def test_l12_http_policy_rows_reject_context_or_capability_expansion(fault: str) -> None:
+    prelude = (SRC_ROOT / "trader_domain/portal_http_prelude.py").read_text(encoding="utf-8")
+    security = (SRC_ROOT / "trader_dash/security.py").read_text(encoding="utf-8")
+    original = prelude, security
+    if fault == "extra-method":
+        prelude = prelude.replace('    POST = "POST"', '    PATCH = "PATCH"\n    POST = "POST"', 1)
+    elif fault == "wrong-value":
+        prelude = prelude.replace('    POST = "POST"', '    POST = "PUT"', 1)
+    elif fault == "enum-executable":
+        prelude = prelude.replace(
+            '    POST = "POST"', '    effect = foreign_call()\n    POST = "POST"', 1
+        )
+    elif fault == "method-shadow":
+        prelude += "\nWriteMethod = dict\n"
+    elif fault == "extra-consumer":
+        security += "\nother = WriteMethod.POST\n"
+    elif fault == "foreign-call":
+        security = security.replace(
+            "self._metadata(facts, WriteMethod.POST)", "client.request(facts, WriteMethod.POST)", 1
+        )
+    elif fault == "moved-vocabulary":
+        prelude = prelude.replace('    POST = "POST"\n', "", 1) + '\nPOST = "POST"\n'
+    else:
+        security = security.replace(
+            "from trader_domain.portal_http_prelude import", "from foreign.policy import", 1
+        )
+    assert (prelude, security) != original
+    with pytest.raises((AssertionError, StopIteration)):
+        _assert_l12_http_policy_data_context(prelude, security)
+
+
+@pytest.mark.parametrize(
+    "fault",
+    [
+        "decorated-enum",
+        "enum-metaclass",
+        "enum-type-parameter",
+        "import-shadow",
+        "relative-import",
+        "wildcard-import",
+    ],
+)
+def test_l12_closed_declaration_rejects_binding_expansion(fault: str) -> None:
+    prelude = (SRC_ROOT / "trader_domain/portal_http_prelude.py").read_text(encoding="utf-8")
+    security = (SRC_ROOT / "trader_dash/security.py").read_text(encoding="utf-8")
+    original = prelude
+    if fault == "decorated-enum":
+        prelude = prelude.replace(
+            "class WriteMethod(StrEnum):", "@foreign_decorator\nclass WriteMethod(StrEnum):", 1
+        )
+    elif fault == "enum-metaclass":
+        prelude = prelude.replace(
+            "class WriteMethod(StrEnum):", "class WriteMethod(StrEnum, metaclass=foreign_class):", 1
+        )
+    elif fault == "enum-type-parameter":
+        prelude = prelude.replace(
+            "class WriteMethod(StrEnum):", "class WriteMethod[T = foreign_call()](StrEnum):", 1
+        )
+    elif fault == "import-shadow":
+        prelude = prelude.replace(
+            "class WriteMethod(StrEnum):",
+            "from enum import Enum as StrEnum\n\nclass WriteMethod(StrEnum):",
+            1,
+        )
+    elif fault == "relative-import":
+        prelude = prelude.replace("from enum import StrEnum", "from .enum import StrEnum", 1)
+    else:
+        prelude += "\nfrom trader_domain.foreign_policy import *\n"
+    assert prelude != original
+    with pytest.raises((AssertionError, StopIteration)):
+        _assert_l12_http_policy_data_context(prelude, security)

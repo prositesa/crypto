@@ -8,7 +8,7 @@ import asyncio
 import hashlib
 import os
 import stat
-from collections.abc import Iterator
+from collections.abc import Callable, Iterable, Iterator
 from contextlib import AsyncExitStack, ExitStack, contextmanager, suppress
 from dataclasses import replace
 from pathlib import Path
@@ -1412,7 +1412,7 @@ def test_actual_runtime_drops_queued_lookup_at_captured_core_frame_deadline_with
 
 
 @pytest.mark.parametrize("frontier", ["settings", "accounts"])
-def test_actual_human_lookup_replay_aborts_at_first_decode_before_any_success_or_queued_read(
+def test_actual_human_lookup_replay_aborts_at_first_native_row_before_any_success_or_queued_read(
     frontier: str,
     account_context_files: Path,  # noqa: F811 -- Explicit imported pytest fixture.
     tmp_path: Path,
@@ -1420,7 +1420,7 @@ def test_actual_human_lookup_replay_aborts_at_first_decode_before_any_success_or
 ) -> None:
     from tests.unit.brain.test_account_operation_current_rpc import lifecycle_files_data  # noqa: PLC0415 -- Existing helper cycle.
     from trader.agent.brain import accounts  # noqa: PLC0415 -- Actual required reply projection.
-    from trader_domain.brain_records import read_entry as native_read  # noqa: PLC0415 -- Delegates unchanged native decoder.
+    from trader_domain.brain_records import read_entry as native_read  # noqa: PLC0415 -- Settings keeps its actual durable decoder.
 
     with owners(tmp_path) as (base, clock, journal, runtime, settings_file, _controller):
         owner, pending, _context, _current = lifecycle_files_data(
@@ -1433,21 +1433,32 @@ def test_actual_human_lookup_replay_aborts_at_first_decode_before_any_success_or
         controller = admin.BrainAdmin(base, runtime, settings_file, contexts=owner.contexts)
         controller.bind_account_operations(owner)
         before = tuple(entry.line() for entry in journal.replay())
-        decoded: list[int] = []
+        observed: list[object] = []
 
         def expires_after_actual_decode(line: bytes, *, position: int = 0) -> JournalEntry:
             entry = native_read(line, position=position)
-            decoded.append(position)
+            observed.append(entry)
             clock.advance_ns(runtime.settings.frame_timeout_ms * 1000000)
             return entry
 
-        monkeypatch.setattr(
-            admin if frontier == "settings" else accounts, "read_entry", expires_after_actual_decode
-        )
+        if frontier == "settings":
+            monkeypatch.setattr(admin, "read_entry", expires_after_actual_decode)
+        else:
+            actual_rows = accounts._aborting_rows
+
+            def expires_after_actual_row[T](
+                entries: Iterable[T], abort: Callable[[], None]
+            ) -> Iterator[T]:
+                for entry in actual_rows(entries, abort):
+                    observed.append(entry)
+                    clock.advance_ns(runtime.settings.frame_timeout_ms * 1000000)
+                    yield entry
+
+            monkeypatch.setattr(accounts, "_aborting_rows", expires_after_actual_row)
         reply = controller.handle(pending.action)
         assert type(reply) is aw.AdminRefusedV2
-        assert decoded == [0]
-        assert len(before) > len(decoded)
+        assert observed == [journal.replay()[0]]
+        assert len(before) > len(observed)
         assert list(runtime._outbox) == []
         assert owner._lookups == {}
         assert owner._pending == {}

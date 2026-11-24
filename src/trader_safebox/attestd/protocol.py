@@ -46,8 +46,10 @@ from trader_safebox.attestd.spawn_profile import (
 )
 from trader_safebox.attestd.status_protocol import (
     AccountStatusRequestV1,
+    AccountStatusRequestV2,
     StatusProtocolError,
     decode_status_request,
+    decode_status_request_v2,
 )
 
 MAX_CALL_BYTES: Final = 512 * 1024
@@ -512,6 +514,7 @@ type AttestRequest = (
     CallRun
     | SignInRequest
     | AccountStatusRequestV1
+    | AccountStatusRequestV2
     | AccountOperationRequest
     | AccountOperationLookup
 )
@@ -601,6 +604,8 @@ def decode_request(data: bytes) -> AttestRequest:
             raise ProtocolError("invalid account operation request") from None
     if type(marker) is dict and marker.get("type") == "account.status":
         try:
+            if type(marker.get("version")) is str and marker["version"] == "2":
+                return decode_status_request_v2(data)
             return decode_status_request(data)
         except StatusProtocolError:
             raise ProtocolError("invalid STATUS request") from None

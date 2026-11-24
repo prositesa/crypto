@@ -746,7 +746,11 @@ def _oracle_data_parent_words() -> set[str]:
 
 
 def test_declarations_are_closed_literals_read_from_the_packed_bytes() -> None:
-    assert set(control.ROLE_PRECONDITIONS) == set(CASES) == gate._ROOT_ROLE_CASES
+    assert (
+        set(control.ROLE_PRECONDITIONS)
+        == {*CASES, gate.BRAIN_COMPOSED_NATIVE_CASE}
+        == gate._ROOT_ROLE_CASES
+    )
     source = Path(control.__file__).read_bytes()
     [node] = [
         node
@@ -769,13 +773,16 @@ def test_declarations_are_closed_literals_read_from_the_packed_bytes() -> None:
     assert adv12["adv12_production"] == adv12["adv12_mounts"] == {"ABSENT"}
     # Root Q6: CHOWN/KILL for every installed case, the uid/bounding drops only where used.
     assert all(loaded[case]["caps_required"] == {"PRESENT"} for case in CASES)
-    assert {case for case in CASES if "caps_drop" in loaded[case]} == {
+    assert {
+        case for case in (*CASES, gate.BRAIN_COMPOSED_NATIVE_CASE) if "caps_drop" in loaded[case]
+    } == {
         control.ROLE_CASE,
         control.ADV12_CASE,
         gate.BRAIN_CLI_NATIVE_CASE,
         "core-trade",
         "core-trade-portal",
         gate.BRAIN_CLI_APPROVED_NATIVE_CASE,
+        gate.BRAIN_COMPOSED_NATIVE_CASE,
     }
     declared, digest = gate._precondition_declared_role(control.ADV12_CASE, {PACKED[1]: source})
     assert declared["markers"] == {"ABSENT"}
@@ -803,7 +810,7 @@ def test_every_dispatched_root_case_is_declared_or_refused_before_its_effects() 
             )
             assert isinstance(value, str)
             dispatched.add(value)
-    assert dispatched == {*CASES, gate.RELEASE_NATIVE_CASE}
+    assert dispatched == {*CASES, gate.BRAIN_COMPOSED_NATIVE_CASE, gate.RELEASE_NATIVE_CASE}
     assert set(control.ROLE_PRECONDITIONS) == gate._ROOT_ROLE_CASES
     assert dispatched - {gate.RELEASE_NATIVE_CASE} == gate._ROOT_ROLE_CASES
 
@@ -2568,6 +2575,13 @@ def test_linux_gate_precondition_pins_its_subject_constants() -> None:
             ("credentials", ("ROOT",)),
             ("prefix_parents", ("ROOT_SAFE",)),
             ("prefixes", ("ABSENT",)),
+        ),
+        "brain-b6-composed": (
+            ("caps_drop", ("PRESENT",)),
+            ("caps_required", ("PRESENT",)),
+            ("container", ("TRADER_TEST",)),
+            ("credentials", ("ROOT",)),
+            ("prefix_parents", ("ROOT_SAFE",)),
         ),
         "cli-installed": (
             ("caps_required", ("PRESENT",)),

@@ -1,7 +1,7 @@
 # P7 handoff to the shared runtime owner
 
 Owner: P7 Codex01a20b62; recipient: P6 Codex01a20b61, 2026-11-24.
-Status: **prepared inputs; shared integration and actual acceptance OPEN**.
+Status: **six files released; current shared integration and actual acceptance OPEN**.
 P6 acknowledged the request and retains Root/release/image/native55 ownership.
 This document does not transfer that lease or adopt the old cached proposal.
 
@@ -9,6 +9,32 @@ The approved P7-S3 design uses the existing privileged operation owner and its
 bounded child lifecycle. The cached `install-invocation` proposal's terminal
 `UNKNOWN_HELD` latch and broad restart hold must not be imported wholesale.
 No new installation authority, general command transport or second ledger is needed.
+
+## Current adoption, 2026-11-24
+
+P6 requested six P7 files for the current shared-runtime join. P7 released their
+exact bytes from `5473b3f73be0ce62546a682ea7746266244cd49c` and freezes those
+source/hunk bytes while P6 integrates. The existing eight shared IMAGE/importer
+paths remain P6-owned. The four measured overlapping files must preserve both
+current schema/physical protections and the P7 intake; no old-base overwrite is
+authorized. The canonical manifest is
+`continuation-20261124/p6-adoption-release.json`, SHA256
+`93f0b6911d67518dace5bc7b4d304c32030c1383141fabcfb67fbbd0e8966d72`.
+
+Static Git comparison at immutable P6 VERSION
+`2bef18ef11b2427c3e8e84553a976cd298f12029` confirms the installer, its two direct
+test files, builder and verifier are byte-identical to the released source.
+`tests/unit/deploy/test_release_tool_cli.py` is adapted for actual native facts,
+RELEASES DATA and the declared Root-port handoff; its current SHA256 is
+`8e7838d9925a10d374258c4dd4ccf0f09a8eb706f8c6f46546e1078a87a81ff4`. All original tests are
+retained. The comparison receipt is `p6-adoption-comparison-2bef.json`, SHA256
+`93423e665bcf45d44e8e909c197254cb769279fed22130d853f00aa841392835`.
+This is an input comparison, not execution or qualification of the joined source.
+The original5473 GREEN evidence retains its exact source/input scope.
+
+The actual joined Root operation is under one bounded independent source review.
+The official native selector/runner adoption remains a concrete shared dependency;
+normal uid1000 pytest qualification does not supply privileged native55 evidence.
 
 ## Concrete inputs delivered
 

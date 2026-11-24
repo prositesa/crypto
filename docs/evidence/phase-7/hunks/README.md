@@ -1,5 +1,15 @@
 # Phase 7 hunk index (HELD files, Root release (c) of 2026-11-12 18:51 UTC)
 
+Current adoption checkpoint, 2026-11-24: six exact5473 P7 files are released to
+P6 Codex01a20b61 for the actual shared runtime. Their source and patch bytes
+are frozen in this lane while P6 integrates; existing eight shared IMAGE/importer
+paths remain P6-owned. Canonical `p6-adoption-release.json` SHA256
+93f0b6911d67518dace5bc7b4d304c32030c1383141fabcfb67fbbd0e8966d72
+records exact files/blobs/hashes. Five released files are unchanged at2bef18ef11;
+the direct CLI test is adapted and needs current-source qualification.
+See [shared-runtime integration](../shared-runtime-integration.md). Historical
+HELD statements below describe their original checkpoint, not a new refusal.
+
 Root holds `deploy/router/trader_release.py` and the other image, role and config inputs listed in
 its 18:51 UTC answer. The Phase 7 lane does not edit them. It delivers exact additive unified diffs
 here instead, one patch per file, each made against `origin/main`'s version of that file. Root

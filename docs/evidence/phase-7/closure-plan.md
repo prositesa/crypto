@@ -44,6 +44,10 @@ tool-selected delta; an unchanged input does not receive another historical proo
 2. Measure and simplify the saved P7-only installer/intake/test hunks. Preserve the
    old reviewed bytes and failures. Resolve current-main and shared-owner integration
    before qualifying production paths; do not apply an old-base patch blindly.
+   S1/S2 are complete on exact5473 with affected x86/native B2168/A350, source
+   review0 and four killed causal mutants. Six exact files are released to P6
+   for the current runtime join; shared integration is still open and those
+   released P7 source/hunk bytes are frozen here. See the shared-runtime handoff.
 3. Complete the actual Root install invocation and official native installer runner,
    including their remaining payload/integration dependencies. Cached source-only
    reviews and unrun pure tests are not native acceptance.

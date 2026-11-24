@@ -1,6 +1,6 @@
 # Phase 7: Claude provider — acceptance report
 
-Status: **OPEN**. Current owner: Codex P7 01a1e726-55ac / win-naji (2026-11-17),
+Status: **OPEN**. Current owner: Codex P7 01a20b62 / win-naji (2026-11-24),
 continuing Claude854's released lane and Root's original provider work.
 This report records bounded deliveries and the requirements still needed for full acceptance.
 No Phase 7 phase_gate pass, runtime readiness or router release is claimed.
@@ -10,7 +10,9 @@ No Phase 7 phase_gate pass, runtime readiness or router release is claimed.
 Approved P7-S1–S5 source preparation is qualified on exact isolated candidate
 `5473b3f73be0ce62546a682ea7746266244cd49c`, retained as
 `origin/codex/p7-simplification-candidate-20261124`. The12 P7 hunks remain the
-integration route for held shared production files. The editing candidate and
+integration route for shared production files. Six exact P7 files are now
+released to P6 for the actual shared runtime; their released bytes are frozen
+in this lane. The editing candidate and
 all new owned frozen/mutant/native run trees are removed after byte-verified
 archives; the needed source, receipts, payloads and handoff are preserved.
 
@@ -30,7 +32,7 @@ all archive hashes are in canonical continuation-20261124/qualification-summary.
 
 | Remaining full-phase obligation | State and exact dependency |
 |---|---|
-| Shared Root/release/native55/IMAGE producer and default composition | OPEN; P6 Codex01a20b61 retains the lease and acknowledged integration work. Five locked payloads and11-row source refresh are prepared in the [shared-runtime handoff](shared-runtime-integration.md). |
+| Shared Root/release/native55/IMAGE producer and default composition | OPEN; P6 Codex01a20b61 retains the lease. Six exact P7 files were released for its actual joined source; five are unchanged in2bef18ef11 and one direct test is adapted. The [shared-runtime handoff](shared-runtime-integration.md) records exact inputs and qualification limits. |
 | Actual approved CLI installation, measured installed-tree pin and activation | OPEN; an offline candidate digest or DATA intake receipt cannot supply Root-installed truth. |
 | B6 actual runner/attestd/helper S01–S26, OS/no-tools/secret controls, full genuine mutations and restart/recovery/rollback | OPEN; bounded installer unit/property passes do not replace this path. |
 | Paired early portal, official account status/sign-in and first canary | OPEN; prepare the single user-only portal session at the previously approved P7/P8 acceptance point. |

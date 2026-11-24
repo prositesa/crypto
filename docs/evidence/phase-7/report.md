@@ -13,8 +13,9 @@ Approved P7-S1–S5 source preparation is qualified on exact isolated candidate
 integration route for shared production files. Six exact P7 files are now
 released to P6 for the actual shared runtime; their released bytes are frozen
 in this lane. The editing candidate and
-all new owned frozen/mutant/native run trees are removed after byte-verified
-archives; the needed source, receipts, payloads and handoff are preserved.
+completed owned frozen/mutant/native run trees are removed after byte-verified
+archives; the current81dd native component is running in its owned freeze. Needed
+source, receipts, payloads and handoff are preserved.
 
 | Qualified affected scope | Result | Exact-source qualification |
 |---|---|---|
@@ -30,7 +31,7 @@ and all4 new causal mutants are complete. Existing offline build/verifier
 proof is reused only for its original unchanged inputs. Current detail and
 all archive hashes are in canonical continuation-20261124/qualification-summary.json.
 
-Current P6 VERSION2bef18ef11 adopted the six released inputs and acknowledged the
+Earlier P6 VERSION2bef18ef11 adopted the six released inputs and acknowledged the
 handoff. Bounded P7-facing source inspection found zero new production defects;
 all11 native helper source pins match. The five exact locked wheels are also
 present at that helper's fixed cache path. These are source/input readiness,
@@ -46,15 +47,21 @@ mutant killed. All source/ZIP/hash/size/link/identity protection stays. The next
 official target attempt refused TARGET before-mkrun because the old census
 admits .3 only and P7 owns approvedtest2/.4. No namespace was created and no
 native55 control ran; archive/clean identity/owned frozen cleanup are proven.
-P7 prepares the closed-target boundary repair for P6's sole source adoption and
-review. The [shared-runtime record](shared-runtime-integration.md) binds original
+P6 adopted the closed selected-target repair on exact81dd5fdb01, with the same
+integrated source review0. Official affected x86B2658PASS407.08s and required
+A1205PASS41.74s are GREEN; each has the existing SI5 native-only latency skip,
+zero failures/errors/deselections, clean unchanged receipts and owned freeze
+cleanup. Archives B707d2f3f/A30dd9982 and exact scopes are bound in canonical
+81DD-qualification-summary.json. The first repaired official native55 component
+is RUNNING ontest2; no terminal native result is claimed. The
+[shared-runtime record](shared-runtime-integration.md) binds original
 refusals and exact scope. All new P7 native jobs use explicit `--target test2`.
 Current measured capacity is3 concurrent jobs, one per dedicated target; phases
 start independently, with real locks/deadlines/load and acceptance unchanged.
 
 | Remaining full-phase obligation | State and exact dependency |
 |---|---|
-| Shared Root/release/native55/IMAGE producer and default composition | OPEN; courier/host reader qualified through6680 (B1465/A12, review0, causal mutant killed). The actual target attempt exposed the old default-only census guard; bounded closed-target repair is prepared for P6 adoption. Actual Root/default/native acceptance remains required. The [shared-runtime handoff](shared-runtime-integration.md) records exact scope. |
+| Shared Root/release/native55/IMAGE producer and default composition | OPEN; courier/host reader qualified through6680 (B1465/A12, review0, causal mutant killed). The old default-only census guard is repaired/reviewed on81dd, affected x86B2658/A1205 GREEN with one existing native-only skip each. The first repaired native55 component is RUNNING; brain CLI-only binder6 is prepared for P6 adoption, physical-channel witness and original confirmed-slot/SF1 activation producer remain OPEN. Actual Root/default/native acceptance remains required. The [shared-runtime handoff](shared-runtime-integration.md) records exact scope. |
 | Actual approved CLI installation, measured installed-tree pin and activation | OPEN; an offline candidate digest or DATA intake receipt cannot supply Root-installed truth. |
 | B6 actual runner/attestd/helper S01–S26, OS/no-tools/secret controls, full genuine mutations and restart/recovery/rollback | OPEN; bounded installer unit/property passes do not replace this path. |
 | Paired early portal, official account status/sign-in and first canary | OPEN; prepare the single user-only portal session at the previously approved P7/P8 acceptance point. |

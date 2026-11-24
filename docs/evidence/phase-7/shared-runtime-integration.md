@@ -114,9 +114,24 @@ Source remained clean unchanged. Code ordering, census/site/refusal and absent
 creation record prove the unused owned freeze can be removed; shared cleanup
 completed and its separate proof preserves the original uncertainty result.
 Actual load reads were1.39/1.31/1.15 before and0.93/1.07/1.09 after, not peak or
-causal timing proof. The P6-owned selected-target boundary needs a bounded repair;
-P7 prepares that patch/controls in `native55-execution/repair-target-6680/`.
-No target change or refusal bypass is authorized by this finding.
+causal timing proof. P6 adopted the bounded selected-target repair in exact81dd:
+source80573aaa/retire324abdd5 match the supplied bytes, while the direct test has
+only the owner-measured strict callback keyword correction. Same integrated review
+is CLOSED0 (SHA256fdbfc86a). Official affected x86B2658PASS407.08s and required
+A1205PASS41.74s each retain the original SI5 router-only latency skip, zero
+failures/errors/deselections, clean unchanged receipts and owned freeze removal.
+Archives B707d2f3f03fee9a6b1fd8136e1bfefc07a4430ca807a0f965de3f16af70c1858
+and A30dd9982e4fedcf0951a978dc7130cda16ca40cfd775f5d4d016e61e9ea0f8aa
+are bound in canonical81DD-qualification-summary.json. The repaired official
+DIAG-P7-NATIVE55-81DD-TEST2-20261124 is RUNNING; source-bound glue6b93d9de
+records actual load/memory before/after and delegates real wheels once to the
+original courier. No target change, refusal bypass or native acceptance is inferred.
+
+Further original composition gaps are preserved in CACHE brain-role-acceptance/
+(bounded brain CLI-only binding6, prepared/review pending) and activation-producer-plan/
+(original confirmed-slot/start-check/SF1export design only). Native55 does not
+prove the brain release channel or activate the provider. Their physical-channel,
+Root installed-tree and actual signed-release obligations remain OPEN.
 
 The user's later dedicated-target decision assigns new P7 native jobs to
 `--target test2` / `trader-test2`; P5 uses test3 and P6 uses test. Existing global

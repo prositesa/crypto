@@ -57,8 +57,9 @@ tool-selected delta; an unchanged input does not receive another historical proo
    in reviewedb915; its exact x86B2552 is GREEN and selected A is not required.
    The atime-only host-boundary repair is now qualified on6680 (B1465/A12,
    review0 and killed causal mutant). Actual target preparation then refused
-   before-mkrun at the old .3-only census. Adopt/qualify its closed selected-target
-   repair, then run the first native55 component. The glue delegates validation
+   before-mkrun at the old .3-only census. The selected-target repair is adopted
+   on81dd, review0 and affected x86B2658/A1205 GREEN (one original native-only
+   skip each); its first repaired native55 component is RUNNING. The glue delegates validation
    once to the original courier. New P7 native jobs use dedicated `--target test2`,
    one per target/up to3 concurrently under measured capacity; source ownership
    and full runtime acceptance remain required.

@@ -7,9 +7,11 @@ import json
 import os
 import select
 import signal
+import socket
 import subprocess
 import sys
 import tempfile
+from concurrent.futures import ThreadPoolExecutor
 from typing import TYPE_CHECKING
 
 import pytest
@@ -145,6 +147,86 @@ def test_stubborn_session_escalates_to_kill_after_the_cleanup_budget_subject(
     row = json.loads(failure.value.stdout)
     assert exited(row["leader"])
     assert exited(row["child"])
+
+
+def test_async_handoff_waits_for_actual_setsid_and_preserves_the_transferred_child(
+    tmp_path: Path,
+) -> None:
+    path = tmp_path / "handoff.sock"
+    code = """import json,os,socket,sys
+leader=os.getpid();child=os.fork()
+if child:
+    print(json.dumps({'leader':leader,'child':child}),flush=True)
+    raise SystemExit(0)
+peer=socket.socket(socket.AF_UNIX,socket.SOCK_STREAM);peer.connect(sys.argv[1])
+peer.sendall((json.dumps({'leader':leader,'child':os.getpid(),'sid':os.getsid(0)})+'\\n').encode())
+assert peer.recv(1)==b'd'
+os.setsid()
+peer.sendall((json.dumps({'child':os.getpid(),'sid':os.getsid(0)})+'\\n').encode())
+assert peer.recv(1)==b'q'
+peer.close()
+"""
+    command = [sys.executable, "-I", "-c", code, str(path)]
+    child_fd: int | None = None
+    leader_fd: int | None = None
+    with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as server:
+        server.settimeout(WAIT_S)
+        server.bind(str(path))
+        server.listen(1)
+        with ThreadPoolExecutor(max_workers=1) as executor:
+            future = executor.submit(owned.run_owned, command, wait_for_handoff=True)
+            try:
+                peer, _address = server.accept()
+                with peer:
+                    peer.settimeout(WAIT_S)
+                    with peer.makefile("rb") as reader:
+                        before = json.loads(reader.readline())
+                        child_fd = os.pidfd_open(before["child"])
+                        leader_fd = os.pidfd_open(before["leader"])
+                        poller = select.poll()
+                        poller.register(leader_fd, select.POLLIN)
+                        assert poller.poll(FUNCTIONAL_JOURNAL_WAIT_MS)
+                        assert before["sid"] == before["leader"]
+                        assert os.getsid(before["child"]) == before["leader"]
+                        assert not future.done()
+                        peer.sendall(b"d")
+                        after = json.loads(reader.readline())
+                        assert after["sid"] == after["child"] == before["child"]
+                        result = future.result(timeout=WAIT_S)
+                        assert result.args == command
+                        assert result.returncode == 0
+                        assert json.loads(result.stdout) == {
+                            "leader": before["leader"],
+                            "child": before["child"],
+                        }
+                        assert not exited(before["child"])
+                        peer.sendall(b"q")
+                        poller.register(child_fd, select.POLLIN)
+                        poller.unregister(leader_fd)
+                        assert poller.poll(FUNCTIONAL_JOURNAL_WAIT_MS)
+            finally:
+                if child_fd is not None:
+                    with contextlib.suppress(ProcessLookupError):
+                        signal.pidfd_send_signal(child_fd, signal.SIGKILL)
+                    os.close(child_fd)
+                if leader_fd is not None:
+                    os.close(leader_fd)
+
+
+def test_requested_handoff_that_never_occurs_times_out_and_cleans_the_own_session(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # The handoff deadline itself is the subject, not a worker's production wait.
+    monkeypatch.setattr(owned, "WAIT_S", TIMEOUT_SUBJECT_S)
+    command = [sys.executable, "-I", "-c", FORKING, "new-group", "exit"]
+    with pytest.raises(subprocess.TimeoutExpired) as failure:
+        owned.run_owned(command, wait_for_handoff=True)
+    assert failure.value.stdout is not None
+    row = json.loads(failure.value.stdout)
+    assert any("session handoff" in note for note in failure.value.__notes__)
+    assert exited(row["child"])
+    with pytest.raises(ChildProcessError):
+        os.waitpid(row["leader"], os.WNOHANG)
 
 
 def test_timeout_never_signals_an_unrelated_live_session(tmp_path: Path) -> None:

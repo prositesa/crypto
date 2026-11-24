@@ -148,9 +148,17 @@ class Workers:
 
     def observe(self, predicate: Callable[[list[dict[str, Any]]], bool]) -> list[dict[str, Any]]:
         with self.condition:
-            assert self.condition.wait_for(
+            observed = self.condition.wait_for(
                 lambda: self.error is not None or predicate(self.events), WAIT_S
             )
+            diagnostics: dict[str, Any] = {"events": list(self.events)}
+            if not observed:
+                diagnostics["logs"] = {
+                    str(path): path.read_text(encoding="utf-8", errors="replace")[-6000:]
+                    for path in self.run.glob("*.log")
+                    if not path.is_symlink()
+                }
+            assert observed, diagnostics
             assert self.error is None
             return list(self.events)
 
@@ -174,6 +182,7 @@ class Workers:
             ["/bin/sh", str(SCRIPT), "start"],
             env=self.env,
             timeout_s=WAIT_S,
+            wait_for_handoff=True,
         )
         for line in result.stdout.splitlines():
             if " pid=" in line:

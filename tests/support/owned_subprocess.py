@@ -26,6 +26,8 @@ if TYPE_CHECKING:
     from collections.abc import Iterator, Mapping, Sequence
 
 WAIT_S = FUNCTIONAL_JOURNAL_WAIT_MS / 1000
+HANDOFF_TICK_S = 0.001
+TIMER_BYTES = 8
 NONLEADER = """import os,sys
 pid=os.fork()
 if pid == 0:
@@ -36,11 +38,11 @@ raise SystemExit(os.waitstatus_to_exitcode(status))
 
 
 @contextlib.contextmanager
-def _timer(seconds: float) -> Iterator[int]:
+def _timer(seconds: float, *, interval: float = 0.0) -> Iterator[int]:
     """One relative kernel timer bounds the whole set, without reading a clock."""
     descriptor = os.timerfd_create(time.CLOCK_MONOTONIC, flags=os.TFD_CLOEXEC | os.TFD_NONBLOCK)
     try:
-        os.timerfd_settime(descriptor, initial=seconds)
+        os.timerfd_settime(descriptor, initial=seconds, interval=interval)
         yield descriptor
     finally:
         os.close(descriptor)
@@ -127,6 +129,25 @@ def _cleanup_session(sid: int) -> None:
             )
 
 
+def _await_handoff(sid: int) -> bool:
+    """Wait for actual detach/exit, with one deadline and a blocking relative tick."""
+    with _timer(WAIT_S) as deadline, _timer(HANDOFF_TICK_S, interval=HANDOFF_TICK_S) as tick:
+        poller = select.poll()
+        poller.register(deadline, select.POLLIN)
+        poller.register(tick, select.POLLIN)
+        while not _ready(deadline):
+            with _session_handles(sid) as handles:
+                if not handles:
+                    return not _ready(deadline)
+            for descriptor, event in poller.poll():
+                if event & (select.POLLNVAL | select.POLLERR):
+                    raise OSError("owned handoff timer refused")
+                if descriptor == deadline:
+                    return False
+                os.read(tick, TIMER_BYTES)
+    return False
+
+
 def _force_initial_group(process: subprocess.Popen[bytes]) -> None:
     # Only an error fallback. Popen's original leader remains unreaped here, so
     # its initial process group is still owned; refusal is propagated afterwards.
@@ -142,12 +163,15 @@ def run_owned(
     timeout_s: float = WAIT_S,
     encoding: str = "utf-8",
     as_session_leader: bool = True,
+    wait_for_handoff: bool = False,
 ) -> subprocess.CompletedProcess[str]:
     """Capture a command, clean its own session, then return or raise TimeoutExpired.
 
     ``as_session_leader=False`` preserves tests of a command's genuine nonleader
     refusal: a tiny directly waited child runs inside this helper's owned SID.
     The result/exception always reports the original command, never that wrapper.
+    Explicit async launch requests may wait for actual SID transfer/child exit
+    before normal cleanup. Failure to transfer is a failing, cleaned-up timeout.
     """
     if not command or not math.isfinite(timeout_s) or timeout_s <= 0:
         raise ValueError("a nonempty command and finite positive test timeout are required")
@@ -170,9 +194,16 @@ def run_owned(
             process.wait(timeout=WAIT_S)
             raise
         try:
+            timeout: float | None = None
+            phase = "terminal wait"
             try:
                 with _timer(timeout_s) as timer:
                     ended = _wait_ready([leader], timer)
+                if not ended:
+                    timeout = timeout_s
+                elif wait_for_handoff and not _await_handoff(process.pid):
+                    timeout = WAIT_S
+                    phase = "session handoff"
             finally:
                 try:
                     _cleanup_session(process.pid)
@@ -187,10 +218,12 @@ def run_owned(
         errors.seek(0)
         stdout_bytes = output.read()
         stderr_bytes = errors.read()
-    if not ended:
-        raise subprocess.TimeoutExpired(
-            original, timeout_s, output=stdout_bytes, stderr=stderr_bytes
+    if timeout is not None:
+        error = subprocess.TimeoutExpired(
+            original, timeout, output=stdout_bytes, stderr=stderr_bytes
         )
+        error.add_note(f"owned process {phase} exceeded its bound; own-session cleanup completed")
+        raise error
     return subprocess.CompletedProcess(
         original, process.returncode, stdout_bytes.decode(encoding), stderr_bytes.decode(encoding)
     )

@@ -402,10 +402,15 @@ def _deadline_peer(
     try:
         yield facts
     finally:
-        listener.close()
-        worker.join(2 * _FUNCTIONAL_S)
-        assert not worker.is_alive()
-        assert not failures
+
+        def join_peer() -> None:
+            worker.join(2 * _FUNCTIONAL_S)
+            assert not worker.is_alive()
+            assert not failures
+
+        # A connected client may expire before accept runs. Keep the actual
+        # listener owned/open until that peer consumes the real bytes/EOF.
+        control.close_all((join_peer, listener.close), sys.exception())
 
 
 def _status_data(state: str) -> bytes:

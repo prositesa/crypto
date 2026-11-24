@@ -59,9 +59,7 @@ from trader.risk.inputs import MarketQuote, RepositoryClock
 from trader.risk.memory_store import (
     DecisionReceipt,
     PreparedStateEvents,
-    RecheckRequest,
     _cash_views,
-    _recheck_key,
     bound_decision_context,
 )
 from trader.risk.native_paper import (
@@ -71,6 +69,15 @@ from trader.risk.native_paper import (
 )
 from trader.risk.paper_config import _native_configuration_source
 from trader.risk.paper_prepared import _runtime_capture
+from trader.risk.presend_recheck import (
+    _conserving_recheck_items as _conserving_recheck_items,
+)
+from trader.risk.presend_recheck import (
+    _one_committed_presend_recheck as _one_committed_presend_recheck,
+)
+from trader.risk.presend_recheck import (
+    _same_presend_hold as _same_presend_hold,
+)
 from trader.store.repos.base import RepositoryError
 from trader.store.repos.paper import (
     _NATIVE_FLAT_CHECK_HISTORY,
@@ -159,7 +166,6 @@ from trader_domain.risk_intent import IntentEffect, RiskBook
 from trader_domain.risk_records import GENESIS_HASH
 from trader_domain.risk_replay import DecisionContextV3
 from trader_domain.risk_reservations import (
-    ReservationItem,
     ReservationLedger,
     ReservationPhase,
     reservation_views,

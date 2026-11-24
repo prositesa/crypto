@@ -27,6 +27,8 @@
 
 - **Root coordinator decision FIXTURE-REFRESH-AT-COLLECTION-20261124:** f71201 measured volume=None and actual depth5.045426682s against unchanged5s, while the same-source guard now passes. The owned market-delivery module may adapt only its actual RiskCollector instance: call existing real _refresh_reads_as_production before original _read, forwarding book/keys/accounts/result unchanged, using one fixed functional deadline. No class-wide collector patch, clock restamp or bound change. Instance-slot refusal must remain refused. After a positive causal result Root reviews consolidation into the shared fixture before final train; this local adapter does not repair every importer.
 
+ECONOMIC-WRITE-PAIR-AT-READ-20261124 (Root coordinator): terminal54abe3 actual PRIMARY write raised PAPER_FINANCIAL_FUNDING_TIME_CHANGED because Source3965 recaptured funding after venue797/963 had fixed its operation time; SYSTEM was accepted and PRIMARY had over22s before cutoff. Lease extends exclusively to src/trader/sys/service/paper_financial_source.py existing operation-clock/commit pair path, plus owned causal test. Capture actual funding and clock once in the synchronous venue read after awaited load for PRIMARY/PROTECTION/SYSTEM, retain setting_operation_clock API name, and reuse phase.funding at commit with cut.utc_ns==proposed.utc_ns for all. Keep actual capture/validate age+period, approval/deadline/one-read ownership, nonnative and real durable-duplicate semantics; no row restamp, Domain/ENTRY change, new parallel adapter/table or origin fence. Commit this decision and invoke normal sync before Source edit; measure next actual failure after static plus one x86 causal DIAG.
+
 ## Open work board
 
 | Task | Owner | Current status and next step |

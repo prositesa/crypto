@@ -172,6 +172,7 @@ def test_trade_request_families_roundtrip_and_page_continuation_needs_exact_revi
 
 
 def test_complete_native_display_with_maximum_book_candles_and_prints_fits_real_frame() -> None:
+    assert wire.MAX_FRAME_BYTES == 262144
     detail = _detail()
     frame = wire.encode_reply(
         wire.TradeDetailReply(

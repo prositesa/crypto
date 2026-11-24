@@ -309,7 +309,9 @@ def test_no_host_clock_read_outside_the_clock_module() -> None:
         tree = parse_source(path.read_bytes(), label)
         for name, detail in helpers.items():
             functions = [
-                node for node in tree.body if isinstance(node, ast.FunctionDef) and node.name == name
+                node
+                for node in tree.body
+                if isinstance(node, ast.FunctionDef) and node.name == name
             ]
             assert len(functions) == 1
             function = functions[0]

@@ -1,0 +1,22 @@
+plan: cache/integration/public-market-20261124/pinned-market-symbols.json -> trader@172.31.0.2:/data/recorder/market-symbols.json (0644)
+plan: repo/scripts/public_market_recorder.py -> trader@172.31.0.2:/data/recorder/public_market_recorder.py (0644)
+plan: repo/scripts/public_market_history.py -> trader@172.31.0.2:/data/recorder/public_market_history.py (0644)
+plan: repo/scripts/public_market_reconcile.py -> trader@172.31.0.2:/data/recorder/public_market_reconcile.py (0644)
+plan: repo/scripts/public_deribit_recorder.py -> trader@172.31.0.2:/data/recorder/public_deribit_recorder.py (0644)
+plan: cache/integration/public-market-20261124/DIAG-PUBLIC-PLAN-a755/aggTrades-plan.json -> trader@172.31.0.2:/data/recorder/aggTrades-seed-plan.json (0644)
+plan: repo/deploy/router/start-public-market.sh -> trader@172.31.0.2:/data/recorder/start-public-market.sh (0755)
+plan: repo/deploy/router/start-recorder.sh -> trader@172.31.0.2:/data/recorder/start-recorder.sh (0755)
+market_symbols: deployed to /data/recorder/market-symbols.json
+public_market_recorder: deployed to /data/recorder/public_market_recorder.py
+public_market_history: deployed to /data/recorder/public_market_history.py
+public_market_reconcile: deployed to /data/recorder/public_market_reconcile.py
+public_deribit_recorder: deployed to /data/recorder/public_deribit_recorder.py
+public_aggtrades_seed: deployed to /data/recorder/aggTrades-seed-plan.json
+start_public_market: deployed to /data/recorder/start-public-market.sh
+start_recorder: deployed to /data/recorder/start-recorder.sh
+sync win-naji: main at faf23b7f
+code: integrated origin/main faf23b7f; pushed nothing; wip 4; backup 132
+state: up 2545, down 0, conflicts 0, skipped 57093
+router: reachable, drift 5 files
+skipped: 30776 excluded suffix, 9308 possible secret (private key), 8093 FileNotFoundError, 7496 possible secret (secret assignment), 875 excluded directory, 475 secret name, 28 extracted archive copy, 17 unsafe name, 10 too large, 2 possible secret (slack token), 2 possible secret (aws key), 2 ChangedWhileReadingError, 2 case collision, 1 symlink, 1 secret directory, 1 possible secret (anthropic key), 1 possible secret (github token), 1 possible secret (google key), 1 possible secret (openai key), 1 possible secret (wireguard key)
+refused 106272 local deletions (more than 100); run sync --allow-deletions to propagate them

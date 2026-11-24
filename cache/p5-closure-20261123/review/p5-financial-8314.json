@@ -1,7 +1,7 @@
 {
   "format": 1,
   "reviewer": "Root independent helper p5_financial_review",
-  "head": "634681ee84171f5f25f93b18555f028cfca7c7cd",
+  "head": "9615cbd6b75d95ee028d145960230a5864ae071c",
   "base": "51e369e5f6da25544026febd063f760ae6e16540",
   "status": "CLOSED0_SOURCE_REVIEW_ONLY",
   "production_source_findings": [],
@@ -13,7 +13,7 @@
     "src/trader/sys/service/paper_financial_source.py",
     "tests/unit/risk/test_entry_predecessor.py",
     "tests/unit/service/test_native_paper_market_refresh.py",
-    "tests/unit/service/test_native_paper_market_delivery.py (existing caller inspection only; unchanged in073fd)"
+    "tests/unit/service/test_native_paper_market_delivery.py"
   ],
   "reviewed_contracts": [
     "memory_store.py: EvaluationRequest/RecheckRequest184, DecisionReceipt313, _Root449, _recheck_key702, _request, _prior_receipt729, _supersession743, _decision_parts1687 and _decision_candidate",
@@ -29,7 +29,9 @@
     "risk_inputs.NativePaperSource validates canonical same-policy cut and reuses originals; paper_financial.PaperFinancialCut/PaperPoolLedger and paper_cash.PaperCashAmount identity/combine constructor contracts read for the real pure-value pool negative cases",
     "test_entry_predecessor.assert_committed_recheck_predecessor directly calls the changed production predecessor with genuine committed service receipt/map DATA, missing/wrong known/ledger negatives,13 independent pool-term mutations and actual leverage change; it injects no Root/actor/receipt or publisher authority",
     "test_engine_recheck.py: the existing monkeypatched _moved failure helper uses *_args and remains compatible; all explicit predecessor callers searched, including the originally broken market_delivery importer F2, now adapted on exact634681 with actual first receipt and one captured owner receipt map",
-    "Exact634681 test-only transport correction uses dict(pool/now/engine/state) to preserve actual already typed nested instances before the original strict model_validate constructors. It suppresses no warning, uses no model_construct/default/authority substitute, and leaves the tested financial changes and production predicate calls intact."
+    "Exact9615 fixture obtains the real current cut through original encode_financial once. paper_financial.py _has_proxy/_codec_typed/_codec_data unwraps MappingProxyType using each declared schema and rejects warnings; encode_financial validates the produced typed JSON. loads_strict plus canonical_bytes retains the original canonical JSON format.",
+    "Each negative modifies only its independent real pool amount terms in that canonical document; PaperCashAmount.identity/combine retains original book/unit/dimensions/root/time, and strict NativePaperSource decodes the complete changed cut through original decode_financial/TypeAdapter/canonical-byte and policy checks. No model_construct/model_copy/warning suppression/default/Root/receipt/actor or publisher authority is fabricated.",
+    "venue_core.CoreSnapshot182/_position232-249 requires native_allocation.selected_leverage to equal engine.leverage and bounds leverage by the explicit first profile tier. The negative changes both persisted representations of this one real setting together and asserts the new value remains within the actual bracket, preserving principal/quantity linkage; the changed production predecessor must then reject the changed economics."
   ],
   "production_review_conclusions": [
     "The new SETTINGS route admits only nonempty confirmed LEVERAGE/OUTCOME history with no PRIMARY orders; legacy FLAT and PRIMARY refusals remain intact and use the same retained original MARKET publisher.",
@@ -49,8 +51,8 @@
   ],
   "runtime_or_phase_qualification": false,
   "remaining": [
-    "This closes the component source review and both F1/F2 findings only. Runtime results, the current changed-test diagnostic, later real consumer failures, native execution, recovery and complete phase acceptance remain owned by the coordinator; none are inferred GREEN here.",
-    "Integrate this exact reviewed component with current Root/dependencies, preserve independent source changes, then qualify the final integrated source and close every required phase obligation."
+    "The component source review stays CLOSED0 and F1/F2 remain closed. Its changed-input runtime results and later real consumer/protection failures are owned by the coordinator; this review reran no tests and grants no native/recovery/gate or whole-phase acceptance.",
+    "Integrate this exact source component with current Root/dependencies and qualify the final integrated source while preserving every required phase obligation."
   ],
   "reviewer_test_runs": 0,
   "product_edits": 0,
@@ -86,19 +88,17 @@
     }
   ],
   "extension": {
-    "previous_review_sha256": "f041c705833133859f55a35ee94f690a36fc75ddcc0eaf0798c31b15fc57b410",
+    "previous_review_sha256": "695b1e551a476c706ccc0b793d483d64e7d30651a0a19caa52d92c1886753ecd",
     "changed_paths": [
       "docs/HANDOFF.md",
       "docs/spec/mistakes-ledger.md",
-      "tests/unit/risk/test_entry_predecessor.py",
-      "tests/unit/service/test_native_paper_market_delivery.py"
+      "tests/unit/risk/test_entry_predecessor.py"
     ],
     "immutable_git_objects_only": true,
     "all_production_bytes_unchanged_from_reviewed_073fd": true,
-    "caller_file_sha256": "0896a8422f736e9b1032fe8e2e44df8aa35a11418ddc24f7c50a687fdf175863",
-    "matrix_file_sha256": "71c78d71b95727a3c8dae03307b74f49468e76353bc94036e5fe9ea2a7516bb8",
-    "design_sha256": "20114d0d838a7069ce511db60d2f0ab45d6b22ccbeb31a33d21d79641a27de5f",
-    "actual_retained_terms_sha256": "3868578e0eb5434b9a5fa13afa652f28622189bf982fdecf461b7f1ef3ed9722"
+    "f2_caller_byte_identical_to_closed_634681": true,
+    "matrix_file_sha256": "488d9c28cc20242116be368021444f5303d2b4fd1301b0fc8115ea80bd1ba5da",
+    "scope": "Only continued fixture transport/config-state correction; previous full production review reused unchanged."
   },
   "source_extension_base": "2142b2accf02e46081875bbf1fc400ba758ae125",
   "previous_closed_review": {
@@ -107,8 +107,14 @@
     "sha256": "b0207ef7e3b91952734a72910cfe0754530e94a187703ad6f802057c4dbdbdad"
   },
   "previous_review": {
-    "path": ".cache/p5-closure-20261123/review/p5-financial-8314.open-073fd-f041c705.json",
-    "head": "073fd085c37f4dde74d0836b60bba77615215c2d",
-    "sha256": "f041c705833133859f55a35ee94f690a36fc75ddcc0eaf0798c31b15fc57b410"
+    "path": ".cache/p5-closure-20261123/review/p5-financial-8314.closed-634681-695b1e55.json",
+    "head": "634681ee84171f5f25f93b18555f028cfca7c7cd",
+    "sha256": "695b1e551a476c706ccc0b793d483d64e7d30651a0a19caa52d92c1886753ecd"
+  },
+  "fixture_transport_resolution": {
+    "head": "9615cbd6b75d95ee028d145960230a5864ae071c",
+    "prior_head": "634681ee84171f5f25f93b18555f028cfca7c7cd",
+    "detail": "The earlier direct model_dump and typed-dict approaches could encounter strict proxy serialization before reaching the intended negative guard. The current fixture uses the existing proxy-aware financial codec to produce a complete canonical document, updates the narrow financial values, and constructs NativePaperSource normally. Existing genuine receipt/map/ledger associations and all negative assertions remain; production and F2 importer are byte-held.",
+    "runtime_credit_from_review": false
   }
 }

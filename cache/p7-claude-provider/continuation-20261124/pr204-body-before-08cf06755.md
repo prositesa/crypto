@@ -1,0 +1,12 @@
+Prepares the pinned Claude2.1.292 bundle and approved P7-S1–S5 simplifications, preserving external validation, real Root/filesystem ownership, atomic publication, hashes and durability. Six released inputs and the original CLI-only channel are adopted by the P6 runtime owner. Draft: full Phase7 remains OPEN.
+
+Evidence is bound to its original exact source:
+
+- Applied5473: x86/native test2 B2168+A350 GREEN, source review0/four killed mutants. Shared6680 and81dd repairs retain their exact qualified receipts and existing native-only skip.
+- Binder4177: affected B3065 GREEN, A not required, review0. Notes e0c1: B1598/A133 GREEN, bounded fixture/pin review0; native replay remains unrun.
+- Native81dd terminated INFRA at the intentional-residue error-with-notes assertion. Archivee4bf5954 is retained; cleanup is unconfirmed and test2 namespace/freeze remain HELD. Governed disposition bf5 R1 is RED: B2702PASS/3FAIL/1existing native-only skip and A45PASS/2FAIL. Causes are the official interpreter mismatch and host-clock calls outside the central Clock. P6 adopted only the interpreter line in f240; proper clock composition, review, exact qualification, fresh census/Root ACK and actual retirement remain required before retry.
+- IMAGEadf1: mode source review0/direct causal2 GREEN; official A2 GREEN but affected B2846PASS/6FAIL. A CACHE observer simplification preserves actual CodeType monitoring and all no-credential assertions; other architecture failures remain separately open.
+- Approved gzip materialized once with the original offline Linux build plus verifier on4177: 110318926 bytes/SHAaa1cb6e9, archive2a80a8ee, clean source/image/container proof and owned cleanup. No vendor ELF execution, installation or measured installed-tree authority. Original physical-channel/approved-vendor fixtures and activation/TLS43 are delivered for contextual adoption and actual acceptance.
+- Allocated OpenMausBot comparison is COMPLETED_REFERENCE_ONLY with exact source/license/control/quota/mutant evidence. Runtime obligations remain open.
+
+Three dedicated targets remain independent: P5test3/P6test/P7test2; P7test2 is held by the original incident. Actual Root channel/installed-tree/activation/default/S01–S26/security/account/canary/B12, prior5/6, whole gates, exact final review/merge, official release/deploy and formal phase exits remain required. User-only sign-in/trust actions stay at the concrete ready session. Current detailed evidence and dependencies: docs/evidence/phase-7/report.md and shared-runtime-integration.md.

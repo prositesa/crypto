@@ -1,0 +1,114 @@
+{
+  "format": 1,
+  "reviewer": "Root independent helper p5_financial_review",
+  "head": "634681ee84171f5f25f93b18555f028cfca7c7cd",
+  "base": "51e369e5f6da25544026febd063f760ae6e16540",
+  "status": "CLOSED0_SOURCE_REVIEW_ONLY",
+  "production_source_findings": [],
+  "findings": [],
+  "scope": [
+    "src/trader/risk/engine.py",
+    "src/trader/risk/native_paper.py",
+    "src/trader/risk/presend_recheck.py",
+    "src/trader/sys/service/paper_financial_source.py",
+    "tests/unit/risk/test_entry_predecessor.py",
+    "tests/unit/service/test_native_paper_market_refresh.py",
+    "tests/unit/service/test_native_paper_market_delivery.py (existing caller inspection only; unchanged in073fd)"
+  ],
+  "reviewed_contracts": [
+    "memory_store.py: EvaluationRequest/RecheckRequest184, DecisionReceipt313, _Root449, _recheck_key702, _request, _prior_receipt729, _supersession743, _decision_parts1687 and _decision_candidate",
+    "risk_reservations.py: ReservationSpec95/_validate_spec339 requires original.dispatched=False; ReservationItem154 phase/_retained622 derives EXPIRED conflict-free tombstone retained units 0; ledger uniqueness/constructors; reserve803, expire and revoke",
+    "risk_inputs.py: ReservationView1081 complete paying fields; InstrumentKey includes venue and symbol",
+    "paper_risk.py: _native_setting_outcome439 actual accepted/readback/audit; _setting_dispatch_outcome requires prior SENT and verified native setting origin before OUTCOME",
+    "paper_financial.py: _validate_inputs binds exact intent/context key sets; original MARKET publisher keeps contexts/intents and installs current ledger through existing FULL mechanism",
+    "paper_financial_source.py: existing _market_pending_current, _market_current, _run_market admission/venue lock/deadline/FULL/barrier/retirement and _prepare_market_commit",
+    "risk_intent.py: TradeIntent new-entry leg0 validation, IntentKey and trade_intent_id formula; tests/unit/risk/support.py make_intent and input_support.py make_reservation",
+    "engine.py: both _moved production callers (_retained_entry_root and _redecide), _Reading/_seen/_stamp and _reread; each supplies the same already captured read.root.receipts and retains all stamp/due/non-native/race conditions",
+    "native_paper.py: both _entry_economic_predecessor_holds production callers, strict own-reservation/engine/pool helpers and prepare_native_paper_entry; store/repos/paper.py supplies original work._before and actual loan.capture.known under the existing ENTRY FULL",
+    "risk/presend_recheck.py: classifier relocation, complete receipt association and optional known==successor content association; no I/O/new Root capture/replay/query/clock/witness/approval verification",
+    "risk_inputs.NativePaperSource validates canonical same-policy cut and reuses originals; paper_financial.PaperFinancialCut/PaperPoolLedger and paper_cash.PaperCashAmount identity/combine constructor contracts read for the real pure-value pool negative cases",
+    "test_entry_predecessor.assert_committed_recheck_predecessor directly calls the changed production predecessor with genuine committed service receipt/map DATA, missing/wrong known/ledger negatives,13 independent pool-term mutations and actual leverage change; it injects no Root/actor/receipt or publisher authority",
+    "test_engine_recheck.py: the existing monkeypatched _moved failure helper uses *_args and remains compatible; all explicit predecessor callers searched, including the originally broken market_delivery importer F2, now adapted on exact634681 with actual first receipt and one captured owner receipt map",
+    "Exact634681 test-only transport correction uses dict(pool/now/engine/state) to preserve actual already typed nested instances before the original strict model_validate constructors. It suppresses no warning, uses no model_construct/default/authority substitute, and leaves the tested financial changes and production predicate calls intact."
+  ],
+  "production_review_conclusions": [
+    "The new SETTINGS route admits only nonempty confirmed LEVERAGE/OUTCOME history with no PRIMARY orders; legacy FLAT and PRIMARY refusals remain intact and use the same retained original MARKET publisher.",
+    "The strict reservation-continuity fast path is unchanged. Only SETTINGS can consume the conservative one-change/one-addition fallback, with every other original item unchanged and all prior ids retained.",
+    "The fallback retains full scope/book/intent/instrument/trade/direction/quantity/entry/stop/asset/native-margin equality; distinct replacement id is enforced by map shape. An old unbound RESERVED item becomes an early EXPIRED tombstone before its original validity, with no events/conflicts; the new item is unbound RESERVED.",
+    "Existing captured Root receipt DATA ties old approval to one direct successor RecheckRequest by the original _recheck_key, prior final hash, identical original intent/content, new approval reservation id, complete current ledger including revision, and matching final-record/revocation time. No new query/replay/witness/signature or approval verification is added.",
+    "Natural expiry, absent/mismatched successor, multi-hop transitions between the cut and current ledger, unrelated ledger changes, changed paying fields and dispatched/consumed/conflicted histories remain refused by the combined conditions and existing validated producer contracts.",
+    "All original current-publication, exposure, pool, funding-at-read, actual owner/task/runtime/configuration/admission/lock/deadline and durable FULL/cleanup checks remain; the observer does not reserve/revoke, alter approval validity, or emit exchange writes. No own-code/DATA counterfeit fence or donor test is added.",
+    "Shared classifier relocation preserves the already reviewed financial shape and exact prior/successor association; optional known requires equality to the actual retained successor without new defining-origin/identity authority. Sys aliases retain the original helper APIs.",
+    "Native canonical-equal and strict own-reservation paths remain. Only a strict own-shape failure can use the committed conserving transition, only with current cut ledger equal to actual risk ledger and known equal to that transition successor. The common original engine/context/flow/settlement checks and every pool amount remain required; using empty added-margin ids transfers rather than double-counts the same existing native hold.",
+    "Both engine read-side checks consume receipt DATA from the _Reading Root already captured by _seen; the ENTRY kernel consumes base.receipts and held from its original captured FULL inputs. No additional capture/query/replay, TTL renewal, money mutation, Store/domain change or new witness/class authenticity defense is introduced."
+  ],
+  "evidence_reused_not_rerun": [
+    "Root-approved DESIGN-v3-one-committed-recheck.md SHA256 b6f9edd90b8eb760f4998e5f992da22eb0d015ab76a381944f831bb66c5200ba",
+    "Original cut observation SHA256 351a92359872b3aaefb838509c8dbad543660231c73c4832322ce35d5dc72267",
+    "Original8314 diagnostic archive2c1beb7a7a68593a0040c6bd77e6456d3eae6f946eda15ca52f90734558e0750 is RED, exact clean unchanged source, not qualifying. Fixture failure and later retained-entry governing-input refusal remain explicit."
+  ],
+  "runtime_or_phase_qualification": false,
+  "remaining": [
+    "This closes the component source review and both F1/F2 findings only. Runtime results, the current changed-test diagnostic, later real consumer failures, native execution, recovery and complete phase acceptance remain owned by the coordinator; none are inferred GREEN here.",
+    "Integrate this exact reviewed component with current Root/dependencies, preserve independent source changes, then qualify the final integrated source and close every required phase obligation."
+  ],
+  "reviewer_test_runs": 0,
+  "product_edits": 0,
+  "sync_start": "LOCK_HELD; original lock preserved",
+  "production_source_head": "073fd085c37f4dde74d0836b60bba77615215c2d",
+  "resolved_findings": [
+    {
+      "id": "F1",
+      "priority": "P2",
+      "path": "tests/unit/service/test_native_paper_market_refresh.py",
+      "line": 893,
+      "title": "Construct a valid distinct intent only for the different-intent case",
+      "detail": "The eager variations dictionary constructs make_intent(leg=1) for every non-no-replacement case. ENTER_LONG opening a new trade requires leg 0 (risk_intent.py757-758), so the fixture fails before the financial predicate. The owner's first uncommitted correction changed entry_price, but entry_price is excluded from IntentKey/trade_intent_id; it cannot satisfy the distinct-id assertion. Use a valid identity-key difference while preserving the ENTER constructor contract, and evaluate it only for that case.",
+      "state": "CLOSED_ON_EXACT_COMMITTED_FIX",
+      "reviewed_fix": "Exact committed correction evaluates the different-intent variation lazily, uses strategy_version_id brk_vol@v1.3#9f3a1c22 (an actual IntentKey field), preserves the new-entry leg0 contract, and compares the derived id to original.original.intent_id on the actual ReservationSpec. All remaining constructor fields and pure financial cases stay unchanged. The previous invalid leg and uncommitted price-only attempt remain retained in this finding history.",
+      "reported_to_owner_and_coordinator": true,
+      "resolved_head": "a540a4c58431b026561967f1bc2b042348bbdaab",
+      "intermediate_working_file_sha256": "4f89133b5d9b8c2a04b70317839f51772eefee414b98aa616d1871ce2a92dee4",
+      "resolved_file_sha256": "4f89133b5d9b8c2a04b70317839f51772eefee414b98aa616d1871ce2a92dee4"
+    },
+    {
+      "id": "F2",
+      "priority": "P2",
+      "path": "tests/unit/service/test_native_paper_market_delivery.py",
+      "line": 1550,
+      "title": "Adapt the retained setting-recheck importer to the new predecessor signature",
+      "detail": "The existing _assert_setting_recheck still passes old.reservation_id as its third argument and only four arguments total. The changed production predecessor now requires a DecisionReceipt as argument3 plus the captured receipt map as argument5. Calling this existing real SYSTEM-changed-predecessor refusal control raises TypeError rather than testing the original negative condition. Adapt only this caller to the actual first receipt and original captured receipt DATA; retain before/after and assert not. No default/bypass or fabricated receipt is appropriate.",
+      "state": "CLOSED_ON_EXACT_COMMITTED_FIX",
+      "reported_to_owner_and_coordinator": true,
+      "resolved_head": "634681ee84171f5f25f93b18555f028cfca7c7cd",
+      "resolved_file_sha256": "0896a8422f736e9b1032fe8e2e44df8aa35a11418ddc24f7c50a687fdf175863",
+      "resolution": "The exact existing test helper captures original owner._capture_root().receipts once and passes its actual first DecisionReceipt as argument3 and those receipts as argument5. The original decided/current economic sources, current ledger and negative assertion plus every other setting assertion remain byte-held. No default, fabricated receipt or new production capture was added."
+    }
+  ],
+  "extension": {
+    "previous_review_sha256": "f041c705833133859f55a35ee94f690a36fc75ddcc0eaf0798c31b15fc57b410",
+    "changed_paths": [
+      "docs/HANDOFF.md",
+      "docs/spec/mistakes-ledger.md",
+      "tests/unit/risk/test_entry_predecessor.py",
+      "tests/unit/service/test_native_paper_market_delivery.py"
+    ],
+    "immutable_git_objects_only": true,
+    "all_production_bytes_unchanged_from_reviewed_073fd": true,
+    "caller_file_sha256": "0896a8422f736e9b1032fe8e2e44df8aa35a11418ddc24f7c50a687fdf175863",
+    "matrix_file_sha256": "71c78d71b95727a3c8dae03307b74f49468e76353bc94036e5fe9ea2a7516bb8",
+    "design_sha256": "20114d0d838a7069ce511db60d2f0ab45d6b22ccbeb31a33d21d79641a27de5f",
+    "actual_retained_terms_sha256": "3868578e0eb5434b9a5fa13afa652f28622189bf982fdecf461b7f1ef3ed9722"
+  },
+  "source_extension_base": "2142b2accf02e46081875bbf1fc400ba758ae125",
+  "previous_closed_review": {
+    "path": ".cache/p5-closure-20261123/review/p5-financial-8314.closed-a540-b0207ef7.json",
+    "head": "a540a4c58431b026561967f1bc2b042348bbdaab",
+    "sha256": "b0207ef7e3b91952734a72910cfe0754530e94a187703ad6f802057c4dbdbdad"
+  },
+  "previous_review": {
+    "path": ".cache/p5-closure-20261123/review/p5-financial-8314.open-073fd-f041c705.json",
+    "head": "073fd085c37f4dde74d0836b60bba77615215c2d",
+    "sha256": "f041c705833133859f55a35ee94f690a36fc75ddcc0eaf0798c31b15fc57b410"
+  }
+}

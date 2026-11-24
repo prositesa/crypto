@@ -1,0 +1,46 @@
+{
+  "scope": "BOUNDED_STAGE_CAUSAL_ONLY_NOT_PHASE_QUALIFICATION",
+  "status": "EXPECTED_POSITIVE_PREDICATE_FAILURE",
+  "baseline_source": "9615cbd6b75d95ee028d145960230a5864ae071c",
+  "baseline_archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P5-ENTRY-GUARD-9615-B.zip",
+  "baseline_archive_sha256": "d1175cd99069c3d518af35feb998507e3b9717412f5592a0ed86a7cbb0dd26b5",
+  "baseline_report": {
+    "exit_status": 0,
+    "outcomes": {
+      "passed": 1
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+  },
+  "mutant_source": "102ecfddfda00b0211796ee2b0a178d00a7a8ecd",
+  "mutant_archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P5-ENTRY-STRICT-102e-B.zip",
+  "mutant_archive_sha256": "25504282b76e6cfed17ba62cf2f6d1323b1b2f46df1ab6de80bfdb23c26530fd",
+  "mutant_report": {
+    "exit_status": 1,
+    "outcomes": {
+      "failed": 1
+    },
+    "deselected": 0,
+    "failures": [
+      {
+        "id": "tests/unit/service/test_native_paper_market_refresh.py::test_actual_committed_settings_recheck_native_predecessor_keeps_financial_guards",
+        "kind": "failed",
+        "fingerprint": "5d4d2b67c7e74d72dbcffe7e4c1f63a032dc552b97b51af599fae66720366e72",
+        "lines": [
+          "E   assert False",
+          "E    +  where False = _entry_economic_predecessor_holds(NativePaperSource(version=1, cut_json='{\"account_graph\":{\"as_of_ns\":1795528387244380219,\"book\":\"PAPER\",\"facts_seq\":4,\"fast_latch_total\":false,\"registered_authorities\":{},\"total_latch\":false,\"venues\":[{\"daily_latch\":false,\"day_start_equity_usd\":{\"book\":\"PAPER\",\"dimensions\":[[\"USD\",1]],\"nodes\":[{\"kind\":\"VALUE\",\"part\":{\"component_id\":\"SEED_USD:P"
+        ]
+      }
+    ],
+    "skips": {},
+    "skip_ids": {}
+  },
+  "source_patch_sha256": "b4fe8b31858e43e883873dda38b4c2a73fad8019467b763ca8686b496a88878f",
+  "same_node": "tests/unit/service/test_native_paper_market_refresh.py::test_actual_committed_settings_recheck_native_predecessor_keeps_financial_guards",
+  "expected_positive_location": "tests/unit/risk/test_entry_predecessor.py:214",
+  "native_run": false,
+  "remaining_original_no_fill": "a396b82b2c59671329d1ddc8deb398d718e43b9c2c6cde45af734946a011d454",
+  "remaining_protection": "49d96041b2e94ced3223b3b9793c8f12ae0a92868a3761aa98cf9005393e5b5f"
+}

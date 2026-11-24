@@ -1,0 +1,48 @@
+{
+  "source": "102ecfddfda00b0211796ee2b0a178d00a7a8ecd",
+  "scope": "actual shared full cheap pre-gate; Ruff exact-file stdin transport only",
+  "tool_sha256": "43acd2a3a42f065b7f58a4a67131df703f1803f7ab1e8a388523cd448d292247",
+  "exit": 0,
+  "ruff_requests": [
+    {
+      "requested": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--no-cache",
+        "src/trader/risk/native_paper.py"
+      ],
+      "actual": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--no-cache",
+        "--stdin-filename",
+        "src/trader/risk/native_paper.py",
+        "-"
+      ],
+      "path": "src/trader/risk/native_paper.py",
+      "sha256": "0a770bdc8c3b7a614f92d3c7b9393c4cd2acd44c0e219416938bd878f9ba502a",
+      "exit": 0
+    },
+    {
+      "requested": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "--no-cache",
+        "src/trader/risk/native_paper.py"
+      ],
+      "actual": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "--no-cache",
+        "--stdin-filename",
+        "src/trader/risk/native_paper.py",
+        "-"
+      ],
+      "path": "src/trader/risk/native_paper.py",
+      "sha256": "0a770bdc8c3b7a614f92d3c7b9393c4cd2acd44c0e219416938bd878f9ba502a",
+      "exit": 0
+    }
+  ]
+}

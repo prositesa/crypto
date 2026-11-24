@@ -1,0 +1,10 @@
+{
+  "source_sha256": "3247a7ff27a34d1ac03fe0725f4026c273e91927557f053bb02928427a9b1a0f",
+  "type": "SyntaxError",
+  "message": "closing parenthesis ')' does not match opening parenthesis '{'",
+  "line": 99,
+  "offset": 332,
+  "source_line": "print(json.dumps({'path':str(target),'utc':observed['utc'],'exact_payload_verified':True,'modes':{k:{'holders':[h['pid'] for h in v['ownership']['holders']],'children':[[c['name'] for c in h['children']] for h in v['ownership']['holders']],'log_tail':v['log_tail']} for k,v in observed['modes'].items()},ensure_ascii=False,indent=2))",
+  "remote_called": false,
+  "guard": "Python parser refused before module execution"
+}

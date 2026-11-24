@@ -1,0 +1,109 @@
+[
+  {
+    "command": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "format",
+      "--check",
+      "--diff",
+      "--no-cache",
+      "--stdin-filename",
+      "tests/unit/service/native_paper_market_peer.py",
+      "-"
+    ],
+    "path": "tests/unit/service/native_paper_market_peer.py",
+    "sha256": "c7f75f3a0e80b2f881f4d90e68bef95e03556ed0be0621f4ee28a0f41c89965f",
+    "exit": 0
+  },
+  {
+    "command": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "check",
+      "--output-format",
+      "concise",
+      "--no-cache",
+      "--stdin-filename",
+      "tests/unit/service/native_paper_market_peer.py",
+      "-"
+    ],
+    "path": "tests/unit/service/native_paper_market_peer.py",
+    "sha256": "c7f75f3a0e80b2f881f4d90e68bef95e03556ed0be0621f4ee28a0f41c89965f",
+    "exit": 0
+  },
+  {
+    "command": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "format",
+      "--check",
+      "--diff",
+      "--no-cache",
+      "--stdin-filename",
+      "tests/unit/service/test_native_paper_market_delivery.py",
+      "-"
+    ],
+    "path": "tests/unit/service/test_native_paper_market_delivery.py",
+    "sha256": "84084a3ec9a698cbd69e175beedf67451eebf5881a50231c509e33277c9738cf",
+    "exit": 0
+  },
+  {
+    "command": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "check",
+      "--output-format",
+      "concise",
+      "--no-cache",
+      "--stdin-filename",
+      "tests/unit/service/test_native_paper_market_delivery.py",
+      "-"
+    ],
+    "path": "tests/unit/service/test_native_paper_market_delivery.py",
+    "sha256": "84084a3ec9a698cbd69e175beedf67451eebf5881a50231c509e33277c9738cf",
+    "exit": 1
+  },
+  {
+    "command": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "format",
+      "--check",
+      "--diff",
+      "--no-cache",
+      "--stdin-filename",
+      "tests/unit/service/test_native_paper_market_refresh.py",
+      "-"
+    ],
+    "path": "tests/unit/service/test_native_paper_market_refresh.py",
+    "sha256": "ef3e42ba8f93b85cba2efbd055f5ce4d47d50de432e42685b5d52bf7b8318aac",
+    "exit": 0
+  },
+  {
+    "command": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "check",
+      "--output-format",
+      "concise",
+      "--no-cache",
+      "--stdin-filename",
+      "tests/unit/service/test_native_paper_market_refresh.py",
+      "-"
+    ],
+    "path": "tests/unit/service/test_native_paper_market_refresh.py",
+    "sha256": "ef3e42ba8f93b85cba2efbd055f5ce4d47d50de432e42685b5d52bf7b8318aac",
+    "exit": 0
+  },
+  {
+    "command": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+      "-I",
+      "-X",
+      "utf8",
+      "-m",
+      "mypy",
+      "--strict",
+      "--cache-dir",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\pregate-cache\\p5-cross-peer-first",
+      "tests/unit/service/native_paper_market_peer.py",
+      "tests/unit/service/test_native_paper_market_delivery.py",
+      "tests/unit/service/test_native_paper_market_refresh.py"
+    ],
+    "exit": 1
+  }
+]

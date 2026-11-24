@@ -1,0 +1,25 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/scaffold/test_linux_trade_portal_control.py::test_new_graph_case_is_admitted_only_by_original_fixed_b_test_registry
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/scaffold/test_linux_trade_portal_control.py::test_new_graph_case_is_admitted_only_by_original_fixed_b_test_registry", "kind": "failed", "fingerprint": "b8dc2f725c810cc5e391b024b6d0dfc37d911f74b10e63d784a90c6d35f2f898", "lines": ["E   scripts.linux_gate.UsageError: Root control accepts only a closed case, without pytest args"]}
+                                                                        [100%]
+=================================== FAILURES ===================================
+____ test_new_graph_case_is_admitted_only_by_original_fixed_b_test_registry ____
+tests/unit/scaffold/test_linux_trade_portal_control.py:36: in test_new_graph_case_is_admitted_only_by_original_fixed_b_test_registry
+    current = gate.RouterJob("pytest", "B", target="test", root_control=CASE)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<string>:10: in __init__
+    ???
+scripts/linux_gate.py:2320: in __post_init__
+    raise UsageError("Root control accepts only a closed case, without pytest args")
+E   scripts.linux_gate.UsageError: Root control accepts only a closed case, without pytest args
+=========================== short test summary info ============================
+FAILED tests/unit/scaffold/test_linux_trade_portal_control.py::test_new_graph_case_is_admitted_only_by_original_fixed_b_test_registry
+1 failed in 0.15s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-24T13:48:44.446397+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 93204, "steps": {"snapshot": {"exit": 0, "seconds": 107.0, "tail": "{\"files\": 2829, \"directories\": 213, \"skipped\": 0}", "files": 2829, "directories": 213, "skipped": 0}, "install": {"exit": 0, "seconds": 2.1, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 1.7, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/unit/scaffold/test_linux_trade_portal_control.py::test_new_graph_case_is_admitted_only_by_original_fixed_b_test_registry", "kind": "failed", "fingerprint": "b8dc2f725c810cc5e391b024b6d0dfc37d911f74b10e63d784a90c6d35f2f898", "lines": ["E   scripts.linux_gate.UsageError: Root control accepts only a closed case, without pytest args"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through
+  - failed: tests/unit/scaffold/test_linux_trade_portal_control.py::test_new_graph_case_is_admitted_only_by_original_fixed_b_test_registry
+RED DIAG-P6-GRAPH-REGISTRY590-B: pytest-B: 3 finding(s)

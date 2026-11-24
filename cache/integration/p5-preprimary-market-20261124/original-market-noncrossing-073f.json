@@ -1,0 +1,29 @@
+{
+  "source": "073fd085c37f4dde74d0836b60bba77615215c2d",
+  "archive_sha256": "a396b82b2c59671329d1ddc8deb398d718e43b9c2c6cde45af734946a011d454",
+  "failed_node": "test_actual_positive_rtt_market_full_fills_once_and_completes_primary_protection",
+  "failure_fingerprint": "c445a0ac2c7b1164504209df49b687903aadb5107dcb44535aa7ddf8083ef804",
+  "actual": {
+    "operation": "MARKET:7:1795526858599096603",
+    "market_utc_ns": 1795526858599096603,
+    "order_ready_ns": 1795526857158340607,
+    "after_ready_ns": 1440755996,
+    "latency_ns": 2902700,
+    "side": "BUY",
+    "limit_price": "82760",
+    "best_bid": "82763.80",
+    "best_ask": "82763.90",
+    "resting": true,
+    "order_status": "NEW",
+    "fills": []
+  },
+  "contracts_read": [
+    "src/trader_domain/venue_core.py:_plan selects asks for BUY and requires level.price < request.price for resting order, otherwise breaks",
+    "src/trader_domain/venue_core.py:advance applies _execute after ready_ns; this frame is already1.440755996s afterready",
+    "tests/unit/service/test_native_paper_market_delivery.py:_CrossingPeer and _cross_for_next_market preserve peer U/u/pu/E/T, require newer actualpublishedbook with bid<ask<limit using actual input pipeline"
+  ],
+  "conclusion": "This actual input is uncrossed; empty fills obey matching contract. Correct positive test setup with a real controlled crossing after ACK; no production matching/price/readiness/TTL change justified.",
+  "decision": "CONTROLLED-CROSS-AFTER-ACK-20261124",
+  "proposed_scope": "test-only shared peer extraction with unchanged definitions/aliases and positive MARKET fixture explicit crossing; no Root/ledger/actor injection",
+  "phase_acceptance": false
+}

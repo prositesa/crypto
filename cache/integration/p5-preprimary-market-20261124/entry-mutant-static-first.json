@@ -1,0 +1,47 @@
+[
+  {
+    "command": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "format",
+      "--check",
+      "--diff",
+      "--no-cache",
+      "--stdin-filename",
+      "src/trader/risk/native_paper.py",
+      "-"
+    ],
+    "path": "src/trader/risk/native_paper.py",
+    "sha256": "0a770bdc8c3b7a614f92d3c7b9393c4cd2acd44c0e219416938bd878f9ba502a",
+    "exit": 0
+  },
+  {
+    "command": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "check",
+      "--output-format",
+      "concise",
+      "--no-cache",
+      "--stdin-filename",
+      "src/trader/risk/native_paper.py",
+      "-"
+    ],
+    "path": "src/trader/risk/native_paper.py",
+    "sha256": "0a770bdc8c3b7a614f92d3c7b9393c4cd2acd44c0e219416938bd878f9ba502a",
+    "exit": 0
+  },
+  {
+    "command": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+      "-I",
+      "-X",
+      "utf8",
+      "-m",
+      "mypy",
+      "--strict",
+      "--cache-dir",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\pregate-cache\\p5-native-entry-mutant-first",
+      "src/trader/risk/native_paper.py"
+    ],
+    "exit": 0
+  }
+]

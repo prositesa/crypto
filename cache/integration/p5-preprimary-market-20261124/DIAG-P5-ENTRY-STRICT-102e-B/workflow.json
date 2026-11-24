@@ -1,0 +1,48 @@
+{
+ "source": "102ecfddfda00b0211796ee2b0a178d00a7a8ecd",
+ "label": "DIAG-P5-ENTRY-STRICT-102e-B",
+ "receipt": {
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-preprimary-market-20261124\\frozen\\DIAG-P5-ENTRY-STRICT-102e-B",
+  "label": "DIAG-P5-ENTRY-STRICT-102e-B",
+  "command": [
+   "scripts/linux_gate.py",
+   "pytest",
+   "--leg",
+   "B",
+   "--label",
+   "DIAG-P5-ENTRY-STRICT-102e-B",
+   "--",
+   "-rP",
+   "tests/unit/service/test_native_paper_market_refresh.py::test_actual_committed_settings_recheck_native_predecessor_keeps_financial_guards"
+  ],
+  "before": {
+   "utc": "2026-11-24T13:51:16Z",
+   "head": "102ecfddfda00b0211796ee2b0a178d00a7a8ecd",
+   "tree": "f09f3e452fedbe109f5ec04cebf4765c56b452d1",
+   "detached": true,
+   "status_porcelain": [],
+   "tracked_files": 2680,
+   "tracked_index_sha256": "451460b608a2b91dd65d46b0643e7bff3c769755bec1ae8eae6c6a528bbf236a"
+  },
+  "after": {
+   "utc": "2026-11-24T13:53:14Z",
+   "head": "102ecfddfda00b0211796ee2b0a178d00a7a8ecd",
+   "tree": "f09f3e452fedbe109f5ec04cebf4765c56b452d1",
+   "detached": true,
+   "status_porcelain": [],
+   "tracked_files": 2680,
+   "tracked_index_sha256": "451460b608a2b91dd65d46b0643e7bff3c769755bec1ae8eae6c6a528bbf236a"
+  },
+  "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+  "state": "TERMINAL",
+  "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+  "exit": 1,
+  "result_lines": [
+   "RED DIAG-P5-ENTRY-STRICT-102e-B: pytest-B: 3 finding(s)"
+  ],
+  "worktree_lock": "locked",
+  "child_pid": 554912
+ },
+ "terminal_proven": true,
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING"
+}

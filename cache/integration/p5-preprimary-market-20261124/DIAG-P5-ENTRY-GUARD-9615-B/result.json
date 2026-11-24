@@ -1,0 +1,51 @@
+{
+ "source": "9615cbd6b75d95ee028d145960230a5864ae071c",
+ "label": "DIAG-P5-ENTRY-GUARD-9615-B",
+ "receipt": {
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-preprimary-market-20261124\\frozen\\DIAG-P5-ENTRY-GUARD-9615-B",
+  "label": "DIAG-P5-ENTRY-GUARD-9615-B",
+  "command": [
+   "scripts/linux_gate.py",
+   "pytest",
+   "--leg",
+   "B",
+   "--label",
+   "DIAG-P5-ENTRY-GUARD-9615-B",
+   "--",
+   "-rP",
+   "tests/unit/service/test_native_paper_market_refresh.py::test_actual_committed_settings_recheck_native_predecessor_keeps_financial_guards"
+  ],
+  "before": {
+   "utc": "2026-11-24T13:43:10Z",
+   "head": "9615cbd6b75d95ee028d145960230a5864ae071c",
+   "tree": "26df7900a0717bbd03a0aa3c897be9988b6eee29",
+   "detached": true,
+   "status_porcelain": [],
+   "tracked_files": 2680,
+   "tracked_index_sha256": "809fdf85d2cf0b119bbb11a9fd11e912a32bf34c8cdc7b342a50c984d158eaac"
+  },
+  "after": {
+   "utc": "2026-11-24T13:44:55Z",
+   "head": "9615cbd6b75d95ee028d145960230a5864ae071c",
+   "tree": "26df7900a0717bbd03a0aa3c897be9988b6eee29",
+   "detached": true,
+   "status_porcelain": [],
+   "tracked_files": 2680,
+   "tracked_index_sha256": "809fdf85d2cf0b119bbb11a9fd11e912a32bf34c8cdc7b342a50c984d158eaac"
+  },
+  "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+  "state": "TERMINAL",
+  "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+  "exit": 0,
+  "result_lines": [
+   "GREEN DIAG-P5-ENTRY-GUARD-9615-B: pytest-B"
+  ],
+  "worktree_lock": "locked",
+  "child_pid": 735348
+ },
+ "terminal_proven": true,
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P5-ENTRY-GUARD-9615-B.zip",
+ "archive_sha256": "d1175cd99069c3d518af35feb998507e3b9717412f5592a0ed86a7cbb0dd26b5",
+ "frozen_removed": true
+}

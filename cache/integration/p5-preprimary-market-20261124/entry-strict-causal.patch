@@ -1,0 +1,13 @@
+diff --git a/src/trader/risk/native_paper.py b/src/trader/risk/native_paper.py
+index c00d71c35d..fe72dfb984 100644
+--- a/src/trader/risk/native_paper.py
++++ b/src/trader/risk/native_paper.py
+@@ -811,7 +811,7 @@ def _entry_economic_predecessor_holds(
+             known=known,
+         ):
+             return False
+-        own = frozenset()
++        return False
+     return _entry_engines_unchanged(then, now) and _entry_pools_hold(then, now, own)
+ 
+ 

@@ -1,0 +1,43 @@
+{
+  "status": "BOUNDED_REAL_PATH_MAIN_DELTA_STATIC_NOT_FULL_PREGATE",
+  "results": [
+    {
+      "name": "ruff-check",
+      "files": 14,
+      "exit": 0
+    },
+    {
+      "name": "ruff-format",
+      "files": 14,
+      "exit": 0
+    },
+    {
+      "name": "strict-mypy",
+      "files": 14,
+      "exit": 0
+    },
+    {
+      "name": "public-inventory-json-syntax",
+      "exit": 0
+    }
+  ],
+  "paths": {
+    "scripts/public_deribit_recorder.py": "349ca73426d3959dadbb1308943a66d7c8a6db2ddd4a1b2f9a5c22d3353193ca",
+    "scripts/public_market_history.py": "a2da2bc6504b5a84eefcd49d88e2b00d445aeff06b437269d65cbe2900c327a7",
+    "scripts/public_market_reconcile.py": "b2eaacfd6747257c1c9a9d33990d17f355d657cbe43011ba1f510270a0cd6f1d",
+    "scripts/public_market_recorder.py": "bea22ca037cbc1d718bfb80507e4b8f8497bc9f6f8f0c056eb7483d3183397ba",
+    "tests/architecture/test_tripwires.py": "d296ab678b03b328d4a3879a9ef71746bcc1da3444d438659dded3cb15adc539",
+    "tests/support/owned_subprocess.py": "e9b48695cde702ad8e7371c6012ec9dd32d63d7f0dc1c7e1907c950f8b8c66c0",
+    "tests/unit/scaffold/test_owned_subprocess.py": "f45c86420fd61de2e22e04f59e7b9270462af7db185c3d279413211d348dee95",
+    "tests/unit/scaffold/test_public_deribit_recorder.py": "d4f54347b5935b42d52506243879400a32e74f3e6de88f2cbd2044f7e8a2278d",
+    "tests/unit/scaffold/test_public_market_history.py": "c1f6df65904030eeda665fbb1512a191c3f000f2d9dc840e0a2c50f7329e8bd2",
+    "tests/unit/scaffold/test_public_market_reconcile.py": "ece7074392717f8f462a95005d1dd9084ce71e543645abd81db7367c41e5af6d",
+    "tests/unit/scaffold/test_public_market_reconcile_loop.py": "52feb7b8f40953f3654ff96ad0def6ed9ec0c34678b6834e10abad754a32a1c5",
+    "tests/unit/scaffold/test_public_market_recorder.py": "b202988b4e97a8067c3890cb4239e1d408d0464fc758e88ec565c53093734e49",
+    "tests/unit/scaffold/test_public_market_recorder_recovery.py": "385b295dd32b38eb1ee1530797522b04b5619450431ad4dd38c738e728be3529",
+    "tests/unit/scaffold/test_public_market_startup.py": "de98aab0e4d00b87404bc1ee7ce56f71fb9be65e6b5957fbf7778214a04be999"
+  },
+  "runtime_tests": 0,
+  "Linux_native_Docker": 0,
+  "full_original_normal_main_pregate": "Root only after handoff, not run here"
+}

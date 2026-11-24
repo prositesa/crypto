@@ -1,0 +1,1272 @@
+diff --git a/scripts/linux_gate.py b/scripts/linux_gate.py
+index 2403321624fa88f0de68ae4a013baddd02e9b8ba..6530c4ae8c71faacadd863c87d267927de71d9a1 100644
+--- a/scripts/linux_gate.py
++++ b/scripts/linux_gate.py
+@@ -555,14 +555,22 @@
+         "scripts/linux_trade_portal_control.py",
+         "scripts/linux_trade_portal_data.py",
+         "src/trader_domain/brain_specs.py",
++        "src/trader_harness/supervisor/account_control.py",
+         "src/trader_harness/supervisor/attest_client.py",
++        "src/trader_harness/supervisor/attest_output.py",
++        "src/trader_harness/supervisor/invocation.py",
++        "src/trader_harness/supervisor/link.py",
+         "src/trader_harness/supervisor/runner.py",
+         "src/trader_harness/supervisor/startup.py",
+         "src/trader_safebox/attestd/data/deciders.toml",
+         "src/trader_safebox/attestd/execution.py",
+         "src/trader_safebox/attestd/helper_client.py",
++        "src/trader_safebox/attestd/reply.py",
+         "src/trader_safebox/attestd/server.py",
+         "src/trader_safebox/attestd/spawn_profile.py",
++        "src/trader_safebox/attestd/status_execution.py",
++        "src/trader_safebox/attestd/status_protocol.py",
++        "src/trader_safebox/data/MANIFEST.toml",
+         "tests/fixtures/brain/claude_cli/s01-schema-valid.json",
+         "tests/fixtures/brain/claude_cli/s02-schema-unsatisfiable.json",
+         "tests/fixtures/brain/claude_cli/s03-empty-stdout.json",
+@@ -573,13 +581,21 @@
+         "tests/fixtures/brain/claude_cli/s08-two-results.json",
+         "tests/fixtures/brain/claude_cli/s09-tool-enabled.json",
+         "tests/fixtures/brain/claude_cli/s10-signed-out-call.json",
++        "tests/fixtures/brain/claude_cli/s11-signed-out-status.json",
+         "tests/fixtures/brain/claude_cli/s12-version-mismatch.json",
+         "tests/fixtures/brain/claude_cli/s13-quota-with-reset.json",
+         "tests/fixtures/brain/claude_cli/s14-quota-no-reset.json",
+         "tests/fixtures/brain/claude_cli/s15-server-throttle.json",
++        "tests/fixtures/brain/claude_cli/s16-model-refused.json",
+         "tests/fixtures/brain/claude_cli/s17-overloaded.json",
++        "tests/fixtures/brain/claude_cli/s18-deadline-stop.json",
++        "tests/fixtures/brain/claude_cli/s19-cancelled.json",
++        "tests/fixtures/brain/claude_cli/s20-memory-cap.json",
++        "tests/fixtures/brain/claude_cli/s21-output-cap.json",
++        "tests/fixtures/brain/claude_cli/s22-not-executable.json",
+         "tests/fixtures/brain/claude_cli/s23-crash-signal.json",
+         "tests/fixtures/brain/claude_cli/s24-invalid-flag.json",
++        "tests/fixtures/brain/claude_cli/s25-auth-method-refused.json",
+         "tests/fixtures/brain/claude_cli/s26-unknown-error.json",
+         "tests/support/journal_wait.py",
+         "tests/unit/brain/cli_fixtures.py",
+@@ -590,6 +606,8 @@
+         "tests/unit/brain/test_wire.py",
+         "tests/unit/deploy/brain_call_scenarios.py",
+         "tests/unit/deploy/brain_security_controls.py",
++        "tests/unit/deploy/brain_special_process.py",
++        "tests/unit/deploy/brain_special_status.py",
+         "tests/unit/deploy/test_brain_spawn_helper.py",
+     }
+ )
+@@ -664,13 +682,21 @@
+     "S08": ("PROV.AMBIGUOUS_OUTPUT", "two_finals", 0, None),
+     "S09": ("PROV.LOCKDOWN_VIOLATION", "init_tool:Bash", 0, None),
+     "S10": ("PROV.NOT_SIGNED_IN", "authentication_failed", 1, None),
++    "S11": ("PROV.NOT_SIGNED_IN", None, 1, None),
+     "S12": ("PROV.VERSION_MISMATCH", "version:2.1.293", 0, None),
+     "S13": ("PROV.QUOTA_EXHAUSTED", "rate_limit:rejected", 1, None),
+     "S14": ("PROV.QUOTA_EXHAUSTED", "claude_cli.text5", 1, None),
+     "S15": ("PROV.SERVER_THROTTLED", "claude_cli.text2", 1, None),
++    "S16": ("PROV.MODEL_REJECTED", None, None, None),
+     "S17": ("PROV.OVERLOADED", "api_status:529", 1, None),
++    "S18": ("PROV.TIMEOUT", "runner:TIMEOUT", None, 15),
++    "S19": ("PROV.CANCELLED", "runner:CANCELLED", None, 15),
++    "S20": ("PROV.RESOURCE_LIMIT", "runner:RSS_LIMIT", None, 9),
++    "S21": ("PROV.OUTPUT_TOO_LARGE", "runner:OUTPUT_LIMIT", None, 15),
++    "S22": ("PROV.SPAWN_FAILED", "exit:127", 127, None),
+     "S23": ("PROV.CLI_ERROR", "signal:4", None, 4),
+     "S24": ("PROV.CLI_ERROR", "exit:1", 1, None),
++    "S25": ("PROV.AUTH_METHOD_REFUSED", None, 0, None),
+     "S26": ("PROV.CLI_ERROR", "exit:1", 1, None),
+ }
+ 
+@@ -749,6 +775,13 @@
+ _BRAIN_COMPOSED_MAX_EXIT: Final = 255
+ _BRAIN_COMPOSED_MAX_SIGNAL: Final = 64
+ _BRAIN_COMPOSED_MAX_WAIT_STATUS: Final = 65535
++_BRAIN_COMPOSED_RSS_CAP_BYTES: Final = 1536 * 1024 * 1024
++_BRAIN_COMPOSED_RUNNER_UID: Final = 1131
++_BRAIN_COMPOSED_RSS_ALLOCATION_BYTES: Final = 1537 * 1024 * 1024
++_BRAIN_COMPOSED_FUNCTIONAL_WAIT_NS: Final = 30_000_000_000
++_BRAIN_COMPOSED_SPECIALS: Final = frozenset(
++    {"S11", "S16", "S18", "S19", "S20", "S21", "S22", "S25"}
++)
+ 
+ _BRAIN_COMPOSED_CASE_COUNT: Final = len(_BRAIN_COMPOSED_SCENARIOS)
+ _BRAIN_COMPOSED_WORKER_COUNT: Final = 2
+@@ -10034,7 +10067,7 @@
+     )
+ 
+ 
+-def _brain_composed_observation_refused(value: object) -> bool:
++def _brain_composed_observation_refused(value: object, *, status: bool = False) -> bool:  # noqa: PLR0911 -- Separate fixed STATUS argv from original decision lockdown grammar.
+     if type(value) is not dict or set(value) != {
+         "pid",
+         "pgid",
+@@ -10064,6 +10097,10 @@
+         or any(type(item) is not str or len(item) > 512 * 1024 for item in argv)
+     ):
+         return True
++    if status:
++        return (
++            argv != ["auth", "status"] or value["stdin_sha256"] != hashlib.sha256(b"").hexdigest()
++        )
+     forbidden = {"--bare", "--yolo", "--dangerously-skip-permissions", "setup-token"}
+     if forbidden.intersection(argv):
+         return True
+@@ -10089,13 +10126,14 @@
+         return True
+     common = {"result_type", "reason", "detail_code", "clock"}
+     if value.get("result_type") == "AdmissionRefusal":
+-        return (
+-            set(value) != common
+-            or scenario != "S12"
+-            or value.get("reason") != "PROV.VERSION_MISMATCH"
+-            or value.get("detail_code") != "response_version"
+-        )
++        return set(value) != common or (value.get("reason"), value.get("detail_code")) != {
++            "S12": ("PROV.VERSION_MISMATCH", "response_version"),
++            "S16": ("PROV.MODEL_REJECTED", "model_scope"),
++            "S22": ("PROV.SPAWN_FAILED", "spawn_failed"),
++        }.get(scenario)
+     reason, detail, exit_code, number = _BRAIN_COMPOSED_EXPECTATIONS[scenario]
++    if scenario == "S19":
++        detail = "core_cancelled"  # Original InvocationSession cancellation producer.
+     if (
+         set(value)
+         != common
+@@ -10142,7 +10180,9 @@
+         or value["latency_ms"] != (value["received_utc_ns"] - value["started_utc_ns"]) // 1_000_000
+     ):
+         return True
+-    if scenario != "S09":
++    if scenario == "S19":
++        return value["exit_code"] is not None or value["signal"] is not None
++    if scenario not in {"S09", "S18", "S20", "S21"}:
+         return (
+             value["exit_code"] != exit_code
+             or value["signal"] != number
+@@ -10163,7 +10203,7 @@
+     )
+ 
+ 
+-def _brain_composed_image_exit_refused(
++def _brain_composed_image_exit_refused(  # noqa: PLR0911 -- Actual STATUS/Core cancel/process outcomes have distinct contracts.
+     value: object, runner: Mapping[str, object], scenario: str
+ ) -> bool:
+     if (
+@@ -10177,15 +10217,28 @@
+         or type(value["wait_status"]) is not int
+         or not 0 <= value["wait_status"] <= _BRAIN_COMPOSED_MAX_WAIT_STATUS
+         or type(value["reason"]) is not str
+-        or value["reason"] not in ({"EXITED", "CANCELLED"} if scenario == "S09" else {"EXITED"})
++        or value["reason"]
++        not in {
++            "S09": {"EXITED", "CANCELLED"},
++            "S18": {"TIMEOUT"},
++            "S19": {"CANCELLED"},
++            "S20": {"RSS_LIMIT"},
++            "S21": {"CANCELLED"},
++        }.get(scenario, {"EXITED"})
+     ):
+         return True
+     try:
+         ended = os.waitstatus_to_exitcode(value["wait_status"])
+     except ValueError:
+         return True
++    if scenario in {"S11", "S25"}:
++        return ended != _BRAIN_COMPOSED_EXPECTATIONS[scenario][2]
+     if runner["result_type"] == "AdmissionRefusal":
+         return scenario != "S12" or ended != 0
++    if scenario == "S19":
++        return False  # Core's genuine local cancellation result intentionally has no CLI end.
++    if scenario == "S20" and value["peak_rss_bytes"] <= _BRAIN_COMPOSED_RSS_CAP_BYTES:
++        return True
+     exit_code, number = runner["exit_code"], runner["signal"]
+     if type(exit_code) is int and number is None:
+         expected = exit_code
+@@ -10194,6 +10247,198 @@
+     else:
+         return True
+     return ended != expected
++
++
++def _brain_composed_status_refused(value: object, scenario: str) -> bool:
++    if type(value) is not dict or set(value) != {"result_type", "report", "clock"}:
++        return True
++    if value["result_type"] != "AccountStatusReportV1":
++        return True
++    report, reads = value["report"], value["clock"]
++    return bool(
++        type(report) is not dict
++        or set(report)
++        != {
++            "operation_version",
++            "session_id",
++            "operation_id",
++            "context_sha256",
++            "provider_id",
++            "account_id",
++            "installed",
++            "cli_version",
++            "tree_sha256",
++            "version_ok",
++            "signed_in",
++            "auth_method",
++            "reason",
++            "observed_utc_ns",
++        }
++        or type(reads) is not dict
++        or (set(reads) != {"before_run_utc_ns", "after_run_utc_ns"})
++        or any(type(item) is not int or item <= 0 for item in reads.values())
++        or (
++            not 0
++            <= reads["after_run_utc_ns"] - reads["before_run_utc_ns"]
++            <= _BRAIN_COMPOSED_FUNCTIONAL_WAIT_NS
++        )
++        or (type(report["observed_utc_ns"]) is not int)
++        or (
++            not reads["before_run_utc_ns"] <= report["observed_utc_ns"] <= reads["after_run_utc_ns"]
++        )
++        or (type(report["operation_version"]) is not int)
++        or (report["operation_version"] != 1)
++        or (report["provider_id"] != "claude_cli")
++        or (report["cli_version"] != "2.1.292")
++        or (report["installed"] is not True)
++        or (report["version_ok"] is not True)
++        or (report["signed_in"] is not (scenario == "S25"))
++        or (report["auth_method"] != ("api_key" if scenario == "S25" else "none"))
++        or (report["reason"] != _BRAIN_COMPOSED_EXPECTATIONS[scenario][0])
++        or any(
++            type(report[name]) is not str or re.fullmatch("[0-9a-f]{64}", report[name]) is None
++            for name in ("tree_sha256", "operation_id", "context_sha256")
++        )
++        or (type(report["account_id"]) is not str)
++        or (re.fullmatch("acc_[0-9A-HJKMNP-TV-Z]{26}", report["account_id"]) is None)
++        or (type(report["session_id"]) is not str)
++        or (re.fullmatch("sgn_[0-9A-HJKMNP-TV-Z]{26}", report["session_id"]) is None)
++    )
++
++
++def _brain_composed_exec_failure_refused(value: object) -> bool:
++    if (
++        type(value) is not dict
++        or set(value)
++        != {"result_type", "pid", "wait_status", "peak_rss_bytes", "cleanup", "notice_sequence"}
++        or value["result_type"] != "SpawnFailedError"
++        or value["cleanup"] != "COMPLETE"
++        or value["notice_sequence"] != "READY_THEN_EXEC_FAILED"
++        or type(value["pid"]) is not int
++        or value["pid"] <= 0
++        or type(value["peak_rss_bytes"]) is not int
++        or value["peak_rss_bytes"] < 0
++        or type(value["wait_status"]) is not int
++        or not 0 <= value["wait_status"] <= _BRAIN_COMPOSED_MAX_WAIT_STATUS
++    ):
++        return True
++    try:
++        return os.waitstatus_to_exitcode(value["wait_status"]) == 0
++    except ValueError:
++        return True
++
++
++def _brain_composed_memory_refused(value: object) -> bool:
++    names = {
++        "before_mono_ns",
++        "after_mono_ns",
++        "cgroup_limit_bytes",
++        "cgroup_current_bytes",
++        "mem_available_bytes",
++        "declared_test2_budget_bytes",
++        "allocation_bytes",
++        "original_rss_cap_bytes",
++        "headroom_bytes",
++        "cgroup_limit_path",
++    }
++    if type(value) is not dict or set(value) != names:
++        return True
++    if any(
++        type(value[name]) is not int or value[name] < 0 for name in names - {"cgroup_limit_path"}
++    ):
++        return True
++    return bool(
++        value["before_mono_ns"] > value["after_mono_ns"]
++        or value["allocation_bytes"] != _BRAIN_COMPOSED_RSS_ALLOCATION_BYTES
++        or value["original_rss_cap_bytes"] != _BRAIN_COMPOSED_RSS_CAP_BYTES
++        or value["declared_test2_budget_bytes"] != 4 * 1024 * 1024 * 1024
++        or value["headroom_bytes"] != 1024 * 1024 * 1024
++        or value["cgroup_current_bytes"] + value["allocation_bytes"] + value["headroom_bytes"]
++        >= min(value["cgroup_limit_bytes"], value["declared_test2_budget_bytes"])
++        or value["allocation_bytes"] + value["headroom_bytes"] >= value["mem_available_bytes"]
++        or value["cgroup_limit_path"]
++        not in ("/sys/fs/cgroup/memory.max", "/sys/fs/cgroup/memory/memory.limit_in_bytes")
++    )
++
++
++def _brain_composed_cancel_refused(
++    value: object, runner: object, children: list[dict[str, Any]], observation: dict[str, Any]
++) -> bool:
++    if (
++        type(value) is not dict
++        or set(value)
++        != {
++            "result",
++            "full_result",
++            "runner_peer_pid",
++            "runner_peer_uid",
++            "runner_peer_gid",
++            "runner_link_peer",
++            "cli_ready_pid",
++            "hello_echo_sha256",
++            "invoke_sha256",
++            "cancel_sha256",
++            "result_frame_sha256",
++            "synthetic_Core_dispatch_DATA_only",
++        }
++        or value["result"] != runner
++        or value["runner_peer_pid"] != children[-1]["pid"]
++        or type(value["runner_peer_pid"]) is not int
++        or type(value["runner_peer_uid"]) is not int
++        or value["runner_peer_uid"] != _BRAIN_COMPOSED_RUNNER_UID
++        or type(value["runner_peer_gid"]) is not int
++        or value["runner_peer_gid"] != _BRAIN_COMPOSED_RUNNER_UID
++        or value["runner_link_peer"] != {"pid": children[1]["pid"], "uid": 1001, "gid": 1001}
++        or value["cli_ready_pid"] != observation["pid"]
++        or type(value["cli_ready_pid"]) is not int
++        or value["synthetic_Core_dispatch_DATA_only"] is not True
++        or any(
++            type(value[name]) is not str or re.fullmatch(r"[0-9a-f]{64}", value[name]) is None
++            for name in (
++                "hello_echo_sha256",
++                "invoke_sha256",
++                "cancel_sha256",
++                "result_frame_sha256",
++            )
++        )
++    ):
++        return True
++    full = value["full_result"]
++    if type(full) is not dict or set(full) != {
++        "request_id",
++        "outcome",
++        "reason",
++        "detail_code",
++        "provider_id",
++        "account_id",
++        "model",
++        "model_reported",
++        "cli_version",
++        "output_json",
++        "output_sha256",
++        "started_utc_ns",
++        "received_utc_ns",
++        "latency_ms",
++        "usage",
++        "exit_code",
++        "signal",
++        "stderr_sha256",
++        "quota_until_utc_ns",
++        "lockdown_ok",
++    }:
++        return True
++    return any(
++        full.get(name) != expected
++        for name, expected in {
++            "reason": "PROV.CANCELLED",
++            "detail_code": "core_cancelled",
++            "exit_code": None,
++            "signal": None,
++            "output_json": None,
++            "output_sha256": None,
++            "outcome": "ABSTAIN",
++        }.items()
++    )
+ 
+ 
+ def _brain_composed_surface_read_refused(
+@@ -10214,16 +10459,24 @@
+     if (
+         any(
+             type(value[name]) is not int or value[name] <= 0
+-            for name in ("reader_pid", "source_pid", "started_mono_ns", "finished_mono_ns", "bytes")
++            for name in ("reader_pid", "source_pid", "started_mono_ns", "finished_mono_ns")
+         )
+         or type(value["reader_uid"]) is not int
+         or value["reader_uid"] < 0
+         or type(value["hits"]) is not int
+         or value["hits"] < 0
+-        or value["bytes"] > _BRAIN_COMPOSED_SURFACE_CAP
++        or type(value["bytes"]) is not int
++        or not 0 <= value["bytes"] <= _BRAIN_COMPOSED_SURFACE_CAP
++        or (value["bytes"] == 0 and not (surface == "stdin" and case["scenario"] in {"S11", "S25"}))
+         or value["finished_mono_ns"] < value["started_mono_ns"]
+         or type(value["sha256"]) is not str
+         or re.fullmatch(r"[0-9a-f]{64}", value["sha256"]) is None
++    ):
++        return True
++    if (
++        surface == "stdin"
++        and case["scenario"] in {"S11", "S25"}
++        and (value["bytes"] != 0 or value["sha256"] != hashlib.sha256(b"").hexdigest())
+     ):
+         return True
+     if surface in {"argv", "env", "stdin", "cwd"}:
+@@ -10233,22 +10486,49 @@
+             case["observation"]["pid"],
+         )
+     if surface == "results":
+-        runner_pid = case["workers"][1]["pid"]
+-        return (value["reader_pid"], value["reader_uid"], value["source_pid"]) != (
+-            runner_pid,
+-            1131,
+-            runner_pid,
+-        )
++        runner_pid = next(child["pid"] for child in case["workers"] if child["role"] == "runner")
++        expected = {(runner_pid, 1131, runner_pid)}
++        if case["scenario"] == "S19":
++            core_pid = next(
++                child["pid"] for child in case["workers"] if child["role"] == "core-cancel"
++            )
++            expected.add((core_pid, 1001, core_pid))
++        return (value["reader_pid"], value["reader_uid"], value["source_pid"]) not in expected
+     return (
+         value["reader_pid"] != root_pid
+         or value["reader_uid"] != 0
+         or value["source_pid"]
+         not in {
+-            root_pid,
+             case["security"]["proc_probe"]["attacker"]["pid"],
+             *(child["pid"] for child in case["workers"]),
++            *(() if case["scenario"] == "S16" else (root_pid,)),
+         }
+     )
++
++
++def _brain_composed_surface_sources_refused(
++    reads: list[dict[str, Any]], surface: str, case: Mapping[str, Any], root_pid: int
++) -> bool:
++    """Require every actual writer/reader exactly once; absence is never a clean scan."""
++    if surface == "logs":
++        sources = {
++            case["security"]["proc_probe"]["attacker"]["pid"],
++            *(child["pid"] for child in case["workers"]),
++            *(() if case["scenario"] == "S16" else (root_pid,)),
++        }
++        return len(reads) != len(sources) or {row["source_pid"] for row in reads} != sources
++    if surface == "results":
++        sources = {
++            (child["pid"], 1131 if child["role"] == "runner" else 1001, child["pid"])
++            for child in case["workers"]
++            if child["role"] in {"runner", "core-cancel"}
++        }
++        return (
++            len(reads) != len(sources)
++            or {(row["reader_pid"], row["reader_uid"], row["source_pid"]) for row in reads}
++            != sources
++        )
++    return len(reads) != 1
+ 
+ 
+ def _brain_composed_poison_refused(  # noqa: PLR0911 -- Finite external search/read/aggregate relations.
+@@ -10264,8 +10544,13 @@
+         "scan_started_mono_ns",
+         "scan_finished_mono_ns",
+         "surface_reads",
++        "unobserved_surfaces",
+     }:
+         return True
++    unobserved = ["argv", "env", "stdin", "cwd"] if case["scenario"] in {"S16", "S22"} else []
++    if value["unobserved_surfaces"] != unobserved:
++        return True
++    surfaces = tuple(name for name in _BRAIN_COMPOSED_LEAK_SURFACES if name not in unobserved)
+     if (
+         value["names"] != list(_BRAIN_COMPOSED_POISON_NAMES)
+         or value["canary_sha256"]
+@@ -10281,20 +10566,18 @@
+     ):
+         return True
+     for surface_field in ("surface_sha256", "surface_bytes", "canary_hits", "surface_reads"):
+-        if type(value[surface_field]) is not dict or set(value[surface_field]) != set(
+-            _BRAIN_COMPOSED_LEAK_SURFACES
+-        ):
++        if type(value[surface_field]) is not dict or set(value[surface_field]) != set(surfaces):
+             return True
+     observed = []
+-    for surface in _BRAIN_COMPOSED_LEAK_SURFACES:
++    for surface in surfaces:
+         reads = value["surface_reads"][surface]
+         if type(reads) is not list or not 0 < len(reads) <= _BRAIN_COMPOSED_SURFACE_READ_CAP:
+             return True
+         if any(_brain_composed_surface_read_refused(row, surface, case, root_pid) for row in reads):
+             return True
+-        if surface == "stdin" and (
+-            len(reads) != 1 or reads[0]["sha256"] != case["observation"]["stdin_sha256"]
+-        ):
++        if _brain_composed_surface_sources_refused(reads, surface, case, root_pid):
++            return True
++        if surface == "stdin" and reads[0]["sha256"] != case["observation"]["stdin_sha256"]:
+             return True
+         if (
+             value["surface_sha256"][surface]
+@@ -10320,7 +10603,7 @@
+     """Require the two real parent/birth/pidfd metadata reads bracketing the opens."""
+     if type(checks) is not list or len(checks) != _BRAIN_COMPOSED_PROC_ATTEMPT_COUNT:
+         return True
+-    runner = case["workers"][1]
++    runner = next(child for child in case["workers"] if child["role"] == "runner")
+     for row in checks:
+         if type(row) is not dict or set(row) != {
+             "reader_pid",
+@@ -10382,7 +10665,7 @@
+         "target_checks",
+     }:
+         return True
+-    runner = case["workers"][1]
++    runner = next(child for child in case["workers"] if child["role"] == "runner")
+     if (
+         _brain_composed_worker_refused(value["attacker"], "proc-attacker", 1131)
+         or value["target_pid"] != runner["pid"]
+@@ -10403,10 +10686,12 @@
+     if _brain_composed_target_checks_refused(value["target_checks"], value, case, root_pid):
+         return True
+     attacker = value["attacker"]
+-    if attacker["pid"] in {
+-        case["observation"]["pid"],
+-        *(child["pid"] for child in case["workers"]),
+-    }:
++    occupied = {root_pid, *(child["pid"] for child in case["workers"])}
++    if "observation" in case:
++        occupied.add(case["observation"]["pid"])
++    elif "exec_failure" in case:
++        occupied.add(case["exec_failure"]["pid"])
++    if attacker["pid"] in occupied:
+         return True
+     attempts = value["attempts"]
+     if type(attempts) is not list or len(attempts) != _BRAIN_COMPOSED_PROC_ATTEMPT_COUNT:
+@@ -10450,10 +10735,10 @@
+     )
+ 
+ 
+-def brain_composed_native_findings(  # noqa: C901, PLR0911, PLR0912 -- Fail closed on each finite external receipt relation.
++def brain_composed_native_findings(  # noqa: C901, PLR0911, PLR0912, PLR0915 -- Fail closed on each finite external receipt relation.
+     result: Mapping[str, Any], inputs: Mapping[str, Any], run: str
+ ) -> list[str]:
+-    """Eighteen original ordinary calls only; never whole B6 or phase acceptance."""
++    """Twenty-six original scenario paths proposed; execution/whole B6 remain separate."""
+     failure = ["the closed brain B6 fixture did not provide exact composed native evidence"]
+     report = result.get("root_control")
+     if (
+@@ -10471,52 +10756,105 @@
+         return failure
+     workers: set[tuple[int, int]] = set()
+     cli_pids: set[int] = set()
++    failed_exec_pids: set[int] = set()
+     last_read = 0
+     for case, scenario in zip(cases, _BRAIN_COMPOSED_SCENARIOS, strict=True):
+-        if type(case) is not dict or set(case) != {
+-            "scenario",
+-            "runner",
+-            "image_exit",
+-            "security",
+-            "observation",
+-            "workers",
+-        }:
++        roles: tuple[tuple[str, int], ...]
++        if type(case) is not dict or case.get("scenario") != scenario:
+             return failure
+-        if case["scenario"] != scenario or _brain_composed_runner_refused(case["runner"], scenario):
++        required = {"scenario", "runner", "workers", "security"}
++        if scenario == "S16":
++            required.add("execution_observation")
++        elif scenario == "S22":
++            required.add("exec_failure")
++        else:
++            required |= {"image_exit", "observation"}
++        if scenario == "S19":
++            required.add("core_cancel")
++        if scenario == "S20":
++            required.add("resource_preflight")
++        if set(case) != required:
++            return failure
++        if scenario in {"S11", "S25"}:
++            if _brain_composed_status_refused(case["runner"], scenario):
++                return failure
++        elif _brain_composed_runner_refused(case["runner"], scenario):
+             return failure
+         reads = case["runner"]["clock"]
+         if reads["before_run_utc_ns"] < last_read:
+             return failure
+         last_read = reads["after_run_utc_ns"]
+-        if _brain_composed_image_exit_refused(case["image_exit"], case["runner"], scenario):
++        if scenario == "S16":
++            if (
++                type(case["execution_observation"]) is not dict
++                or any(type(item) is not bool for item in case["execution_observation"].values())
++                or case["execution_observation"]
++                != dict.fromkeys(
++                    (
++                        "client_execute_started",
++                        "helper_listener_received",
++                        "attest_listener_received",
++                        "cli_observation_present",
++                    ),
++                    False,
++                )
++            ):
++                return failure
++            roles = (("runner", 1131),)
++        elif scenario == "S22":
++            if _brain_composed_exec_failure_refused(case["exec_failure"]):
++                return failure
++            failed_exec_pids.add(case["exec_failure"]["pid"])
++            roles = (("attestd", 1120), ("runner", 1131))
++        else:
++            if _brain_composed_image_exit_refused(case["image_exit"], case["runner"], scenario):
++                return failure
++            if _brain_composed_observation_refused(
++                case["observation"], status=scenario in {"S11", "S25"}
++            ):
++                return failure
++            cli_pids.add(case["observation"]["pid"])
++            roles = (
++                (("attestd", 1120), ("core-cancel", 1001), ("runner", 1131))
++                if scenario == "S19"
++                else (("attestd", 1120), ("runner", 1131))
++            )
++        children = case["workers"]
++        if type(children) is not list or len(children) != len(roles):
+             return failure
+-        if _brain_composed_observation_refused(case["observation"]):
+-            return failure
+-        cli_pids.add(case["observation"]["pid"])
+-        children = case["workers"]
+-        if type(children) is not list or len(children) != _BRAIN_COMPOSED_WORKER_COUNT:
+-            return failure
+-        for child, role, uid in zip(children, ("attestd", "runner"), (1120, 1131), strict=True):
++        for child, (role, uid) in zip(children, roles, strict=True):
+             if _brain_composed_worker_refused(child, role, uid):
+                 return failure
+             workers.add((child["pid"], child["start_ticks"]))
++        if scenario == "S19" and _brain_composed_cancel_refused(
++            case["core_cancel"], case["runner"], children, case["observation"]
++        ):
++            return failure
++        if scenario == "S20" and _brain_composed_memory_refused(case["resource_preflight"]):
++            return failure
+         if _brain_composed_security_refused(case, report["root_pid"]):
+             return failure
+         attacker = case["security"]["proc_probe"]["attacker"]
+         workers.add((attacker["pid"], attacker["start_ticks"]))
++    worker_count = _BRAIN_COMPOSED_CASE_COUNT * (
++        _BRAIN_COMPOSED_WORKER_COUNT + _BRAIN_COMPOSED_SECURITY_WORKER_COUNT
++    )
++    worker_pids = {row[0] for row in workers}
+     if (
+-        len(workers)
+-        != _BRAIN_COMPOSED_CASE_COUNT
+-        * (_BRAIN_COMPOSED_WORKER_COUNT + _BRAIN_COMPOSED_SECURITY_WORKER_COUNT)
+-        or len(cli_pids) != _BRAIN_COMPOSED_CASE_COUNT
+-        or cli_pids & {row[0] for row in workers}
++        len(workers) != worker_count
++        or len(worker_pids) != worker_count
++        or len(cli_pids) != _BRAIN_COMPOSED_CASE_COUNT - 2
++        or len(failed_exec_pids) != 1
++        or cli_pids & worker_pids
++        or failed_exec_pids & (cli_pids | worker_pids)
++        or report["root_pid"] in cli_pids | worker_pids | failed_exec_pids
+     ):
+         return failure
+     window = report.get("data_window")
+     if not _trade_portal_control_module().valid_data_window(window):
+         return failure
+     expected = {
+-        "format": "linux-gate.root-control.brain-b6-composed.v2",
++        "format": "linux-gate.root-control.brain-b6-composed.v3",
+         "case": BRAIN_COMPOSED_NATIVE_CASE,
+         "root_uid": [0, 0, 0],
+         "root_gid": [0, 0, 0],
+diff --git a/tests/unit/scaffold/test_linux_gate_brain_composed.py b/tests/unit/scaffold/test_linux_gate_brain_composed.py
+index e91cdc534d1a061571c2241cdf6cf2f5665f6acc..148852d994852b2c15e04d28278d2be0c6cfdb7c 100644
+--- a/tests/unit/scaffold/test_linux_gate_brain_composed.py
++++ b/tests/unit/scaffold/test_linux_gate_brain_composed.py
+@@ -27,13 +27,21 @@
+     "S08",
+     "S09",
+     "S10",
++    "S11",
+     "S12",
+     "S13",
+     "S14",
+     "S15",
++    "S16",
+     "S17",
++    "S18",
++    "S19",
++    "S20",
++    "S21",
++    "S22",
+     "S23",
+     "S24",
++    "S25",
+     "S26",
+ )
+ 
+@@ -48,13 +56,21 @@
+     "S08": ("PROV.AMBIGUOUS_OUTPUT", "two_finals", 0, None),
+     "S09": ("PROV.LOCKDOWN_VIOLATION", "init_tool:Bash", 0, None),
+     "S10": ("PROV.NOT_SIGNED_IN", "authentication_failed", 1, None),
++    "S11": ("PROV.NOT_SIGNED_IN", None, 1, None),
+     "S12": ("PROV.VERSION_MISMATCH", "version:2.1.293", 0, None),
+     "S13": ("PROV.QUOTA_EXHAUSTED", "rate_limit:rejected", 1, None),
+     "S14": ("PROV.QUOTA_EXHAUSTED", "claude_cli.text5", 1, None),
+     "S15": ("PROV.SERVER_THROTTLED", "claude_cli.text2", 1, None),
++    "S16": ("PROV.MODEL_REJECTED", None, None, None),
+     "S17": ("PROV.OVERLOADED", "api_status:529", 1, None),
++    "S18": ("PROV.TIMEOUT", "runner:TIMEOUT", None, 15),
++    "S19": ("PROV.CANCELLED", "runner:CANCELLED", None, 15),
++    "S20": ("PROV.RESOURCE_LIMIT", "runner:RSS_LIMIT", None, 9),
++    "S21": ("PROV.OUTPUT_TOO_LARGE", "runner:OUTPUT_LIMIT", None, 15),
++    "S22": ("PROV.SPAWN_FAILED", "exit:127", 127, None),
+     "S23": ("PROV.CLI_ERROR", "signal:4", None, 4),
+     "S24": ("PROV.CLI_ERROR", "exit:1", 1, None),
++    "S25": ("PROV.AUTH_METHOD_REFUSED", None, 0, None),
+     "S26": ("PROV.CLI_ERROR", "exit:1", 1, None),
+ }
+ 
+@@ -173,15 +189,11 @@
+         "source_files": 900,
+         "root_control_source": {"linux_gate.py": "3" * 64, "linux_si9_root_control.py": "4" * 64},
+     }
+-    cases = []
++    cases: list[dict[str, Any]] = []
+     for index, scenario in enumerate(SCENARIOS):
+         pid = 700 + index * 10
+         reason, detail, exit_code, number = EXPECTED[scenario]
+-        if number is None:
+-            assert exit_code is not None
+-            wait_status = exit_code * 256
+-        else:
+-            wait_status = number
++        wait_status = (0 if exit_code is None else exit_code * 256) if number is None else number
+         started = 1_800_000_000_000_000_000 + index * 1_000_000_000
+         cases.append(
+             {
+@@ -216,7 +228,6 @@
+                     "cleanup": "COMPLETE",
+                     "protocol_version": 1,
+                 },
+-                "security": _security_grammar_data(pid),
+                 "observation": {
+                     "pid": pid,
+                     "pgid": pid,
+@@ -233,6 +244,138 @@
+                 ],
+             }
+         )
++    # Explicit DATA grammar for the eight distinct native routes, never runtime proof.
++    for case in cases:
++        scenario = case["scenario"]
++        runner = case["runner"]
++        if scenario in {"S11", "S25"}:
++            started = runner["clock"]["before_run_utc_ns"]
++            case["runner"] = {
++                "result_type": "AccountStatusReportV1",
++                "clock": {"before_run_utc_ns": started, "after_run_utc_ns": started + 3_000_000},
++                "report": {
++                    "operation_version": 1,
++                    "session_id": "sgn_" + "1" * 26,
++                    "operation_id": "7" * 64,
++                    "context_sha256": "8" * 64,
++                    "provider_id": "claude_cli",
++                    "account_id": "acc_01JABCDEFGHJKMNPQRSTVWXYZ0",
++                    "installed": True,
++                    "cli_version": "2.1.292",
++                    "tree_sha256": "9" * 64,
++                    "version_ok": True,
++                    "signed_in": scenario == "S25",
++                    "auth_method": "api_key" if scenario == "S25" else "none",
++                    "reason": EXPECTED[scenario][0],
++                    "observed_utc_ns": started + 2_000_000,
++                },
++            }
++            case["observation"]["argv"] = ["auth", "status"]
++            case["observation"]["stdin_sha256"] = hashlib.sha256(b"").hexdigest()
++        elif scenario in {"S16", "S22"}:
++            case["runner"] = {
++                key: runner[key] for key in ("result_type", "reason", "detail_code", "clock")
++            }
++            case["runner"]["result_type"] = "AdmissionRefusal"
++            case["runner"]["detail_code"] = "model_scope" if scenario == "S16" else "spawn_failed"
++            if scenario == "S16":
++                case["execution_observation"] = dict.fromkeys(
++                    (
++                        "client_execute_started",
++                        "helper_listener_received",
++                        "attest_listener_received",
++                        "cli_observation_present",
++                    ),
++                    False,
++                )
++                case["workers"] = [case["workers"][1]]
++            else:
++                case["exec_failure"] = {
++                    "result_type": "SpawnFailedError",
++                    "pid": case["observation"]["pid"],
++                    "wait_status": 127 * 256,
++                    "peak_rss_bytes": 0,
++                    "cleanup": "COMPLETE",
++                    "notice_sequence": "READY_THEN_EXEC_FAILED",
++                }
++            del case["observation"]
++            del case["image_exit"]
++        elif scenario in {"S18", "S19", "S20", "S21"}:
++            case["image_exit"]["reason"] = {
++                "S18": "TIMEOUT",
++                "S19": "CANCELLED",
++                "S20": "RSS_LIMIT",
++                "S21": "CANCELLED",
++            }[scenario]
++            if scenario == "S20":
++                case["image_exit"]["peak_rss_bytes"] = 1537 * 1024 * 1024
++                case["resource_preflight"] = {
++                    "before_mono_ns": 1,
++                    "after_mono_ns": 2,
++                    "cgroup_limit_bytes": 4 * 1024**3,
++                    "cgroup_current_bytes": 256 * 1024**2,
++                    "mem_available_bytes": 4 * 1024**3,
++                    "declared_test2_budget_bytes": 4 * 1024**3,
++                    "allocation_bytes": 1537 * 1024**2,
++                    "original_rss_cap_bytes": 1536 * 1024**2,
++                    "headroom_bytes": 1024**3,
++                    "cgroup_limit_path": "/sys/fs/cgroup/memory.max",
++                }
++            if scenario == "S19":
++                runner.update(detail_code="core_cancelled", exit_code=None, signal=None)
++                pid = case["observation"]["pid"]
++                case["workers"].insert(1, _worker("core-cancel", 1001, pid + 3))
++                full = {
++                    key: runner[key]
++                    for key in (
++                        "outcome",
++                        "reason",
++                        "detail_code",
++                        "exit_code",
++                        "signal",
++                        "lockdown_ok",
++                        "output_sha256",
++                        "quota_until_utc_ns",
++                        "started_utc_ns",
++                        "received_utc_ns",
++                        "latency_ms",
++                    )
++                }
++                full.update(
++                    request_id="req_" + "1" * 26,
++                    provider_id="claude_cli",
++                    account_id="acc_01JABCDEFGHJKMNPQRSTVWXYZ0",
++                    model="claude-sonnet-4-5",
++                    model_reported=None,
++                    cli_version="2.1.292",
++                    output_json=None,
++                    stderr_sha256=None,
++                    usage=dict.fromkeys(
++                        (
++                            "input_tokens",
++                            "cached_input_tokens",
++                            "output_tokens",
++                            "reasoning_tokens",
++                            "cost_usd_estimate",
++                        )
++                    ),
++                )
++                case["core_cancel"] = {
++                    "result": dict(runner),
++                    "full_result": full,
++                    "runner_peer_pid": case["workers"][-1]["pid"],
++                    "runner_peer_uid": 1131,
++                    "runner_peer_gid": 1131,
++                    "runner_link_peer": {"pid": pid + 3, "uid": 1001, "gid": 1001},
++                    "cli_ready_pid": pid,
++                    "hello_echo_sha256": "a" * 64,
++                    "invoke_sha256": "b" * 64,
++                    "cancel_sha256": "c" * 64,
++                    "result_frame_sha256": "d" * 64,
++                    "synthetic_Core_dispatch_DATA_only": True,
++                }
++    for case in cases:
++        case["security"] = _security_grammar_data(case)
+     before = {"dev": 1, "ino": 2, "uid": 0, "gid": 0, "mode": stat.S_IFDIR | 0o755, "ctime_ns": 3}
+     window = {
+         "before": {
+@@ -250,7 +393,7 @@
+         "ctime_changed": False,
+     }
+     report = {
+-        "format": "linux-gate.root-control.brain-b6-composed.v2",
++        "format": "linux-gate.root-control.brain-b6-composed.v3",
+         "case": CASE,
+         "root_uid": [0, 0, 0],
+         "root_gid": [0, 0, 0],
+@@ -343,28 +486,50 @@
+     assert gate.brain_composed_native_findings(result, inputs, RUN)
+ 
+ 
+-def _security_grammar_data(pid: int) -> dict[str, Any]:
++def _security_grammar_data(case: dict[str, Any]) -> dict[str, Any]:
+     """Synthetic external receipt DATA only; the native probe belongs to the Root fixture."""
++    runner = next(child for child in case["workers"] if child["role"] == "runner")
++    pid = runner["pid"] - 2
++    attacker_pid = pid + 4
++    unobserved = ["argv", "env", "stdin", "cwd"] if case["scenario"] in {"S16", "S22"} else []
+     surfaces = {
+-        name: ("synthetic-" + name).encode("ascii") for name in gate._BRAIN_COMPOSED_LEAK_SURFACES
++        name: ("synthetic-" + name).encode("ascii")
++        for name in gate._BRAIN_COMPOSED_LEAK_SURFACES
++        if name not in unobserved
+     }
+     reads: dict[str, list[dict[str, Any]]] = {}
+     for index, (name, raw) in enumerate(surfaces.items()):
+-        reader_pid, reader_uid = (pid + 2, 1131) if name == "results" else (pid, 1101)
+-        if name == "logs":
+-            reader_pid, reader_uid = 650, 0
+-        reads[name] = [
+-            {
+-                "reader_pid": reader_pid,
+-                "reader_uid": reader_uid,
+-                "source_pid": pid + 1 if name == "logs" else reader_pid,
+-                "started_mono_ns": 40 + index * 2,
+-                "finished_mono_ns": 41 + index * 2,
+-                "sha256": hashlib.sha256(raw).hexdigest(),
+-                "bytes": len(raw),
+-                "hits": 0,
+-            }
+-        ]
++        identities = [(case.get("observation", {}).get("pid", pid), 1101, pid)]
++        if name == "results":
++            identities = [(runner["pid"], 1131, runner["pid"])]
++            if case["scenario"] == "S19":
++                core = next(child for child in case["workers"] if child["role"] == "core-cancel")
++                identities.append((core["pid"], 1001, core["pid"]))
++        elif name == "logs":
++            sources = [child["pid"] for child in case["workers"]] + [attacker_pid]
++            if case["scenario"] != "S16":
++                sources.insert(0, 650)
++            identities = [(650, 0, source) for source in sources]
++        rows = []
++        for reader_pid, reader_uid, source_pid in identities:
++            rows.append(
++                {
++                    "reader_pid": reader_pid,
++                    "reader_uid": reader_uid,
++                    "source_pid": source_pid,
++                    "started_mono_ns": 40 + index * 2,
++                    "finished_mono_ns": 41 + index * 2,
++                    "sha256": hashlib.sha256(raw).hexdigest(),
++                    "bytes": len(raw),
++                    "hits": 0,
++                }
++            )
++        if name == "stdin":
++            rows[0]["sha256"] = case["observation"]["stdin_sha256"]
++            if case["scenario"] in {"S11", "S25"}:
++                rows[0]["bytes"] = 0
++        reads[name] = rows
++    observed = [row for rows in reads.values() for row in rows]
+     return {
+         "poisoned_parent": {
+             "names": list(gate._BRAIN_COMPOSED_POISON_NAMES),
+@@ -373,6 +538,7 @@
+                 for index, name in enumerate(gate._BRAIN_COMPOSED_POISON_NAMES)
+             },
+             "surface_reads": reads,
++            "unobserved_surfaces": unobserved,
+             "surface_sha256": {
+                 name: hashlib.sha256(gate._role_canonical({"reads": rows})).hexdigest()
+                 for name, rows in reads.items()
+@@ -381,11 +547,11 @@
+                 name: sum(row["bytes"] for row in rows) for name, rows in reads.items()
+             },
+             "canary_hits": dict.fromkeys(surfaces, 0),
+-            "scan_started_mono_ns": 40,
+-            "scan_finished_mono_ns": 51,
++            "scan_started_mono_ns": min(row["started_mono_ns"] for row in observed),
++            "scan_finished_mono_ns": max(row["finished_mono_ns"] for row in observed),
+         },
+         "proc_probe": {
+-            "attacker": _worker("proc-attacker", 1131, pid + 3),
++            "attacker": _worker("proc-attacker", 1131, attacker_pid),
+             "target_pid": pid + 2,
+             "target_start_ticks": pid + 52,
+             "target_guarded_mono_ns": 10,
+@@ -757,3 +923,273 @@
+     later = cases[-1]["security"]["proc_probe"]["attacker"]
+     later.update(pid=prior["pid"], start_ticks=prior["start_ticks"])
+     assert gate.brain_composed_native_findings(result, inputs, RUN)
++
++
++def test_receipt_grammar_distinguishes_the_twenty_six_original_paths() -> None:
++    result, inputs = _grammar_data()
++    assert gate.brain_composed_native_findings(result, inputs, RUN) == []
++    # A component-dispatch unit report can never stand in for the full native receipt.
++    assert gate.brain_composed_native_findings(
++        {"complete": True, "root_control": {"unit_dispatch_only": True}}, inputs, RUN
++    )
++
++
++@pytest.mark.parametrize(
++    ("scenario", "field", "changed"),
++    [
++        ("S16", "execution_observation", {}),
++        ("S22", "exec_failure", {"result_type": "Exit", "wait_status": 0}),
++        ("S19", "core_cancel", {"task_cancelled": True}),
++        ("S20", "resource_preflight", {"rss_from_fixture_stop": True}),
++    ],
++)
++def test_special_routes_require_actual_distinct_receipt_contracts(
++    scenario: str, field: str, changed: object
++) -> None:
++    result, inputs = _grammar_data()
++    result["root_control"]["cases"][SCENARIOS.index(scenario)][field] = changed
++    assert gate.brain_composed_native_findings(result, inputs, RUN)
++
++
++def test_model_refusal_never_accepts_a_fabricated_cli_observation() -> None:
++    result, inputs = _grammar_data()
++    case = result["root_control"]["cases"][SCENARIOS.index("S16")]
++    case["observation"] = result["root_control"]["cases"][0]["observation"]
++    assert gate.brain_composed_native_findings(result, inputs, RUN)
++
++
++def test_core_cancel_binds_the_original_runner_peer_read_to_real_core_worker() -> None:
++    result, inputs = _grammar_data()
++    case = result["root_control"]["cases"][SCENARIOS.index("S19")]
++    case["core_cancel"]["runner_link_peer"]["uid"] = 0
++    assert gate.brain_composed_native_findings(result, inputs, RUN)
++
++
++def test_all_twenty_six_paths_keep_their_actual_security_process_roles() -> None:
++    result, inputs = _grammar_data()
++    cases = result["root_control"]["cases"]
++    assert len(cases) == 26
++    assert sum("observation" in case for case in cases) == 24
++    assert sum(len(case["workers"]) for case in cases) == 52
++    assert sum("proc_probe" in case["security"] for case in cases) == 26
++    assert gate.brain_composed_native_findings(result, inputs, RUN) == []
++    for scenario in ("S16", "S19", "S22"):
++        case = cases[SCENARIOS.index(scenario)]
++        runner = next(child for child in case["workers"] if child["role"] == "runner")
++        assert case["security"]["proc_probe"]["target_pid"] == runner["pid"]
++
++
++@pytest.mark.parametrize("scenario", ["S16", "S22"])
++def test_nonexecuted_cli_surfaces_are_explicitly_unobserved(scenario: str) -> None:
++    result, inputs = _grammar_data()
++    case = result["root_control"]["cases"][SCENARIOS.index(scenario)]
++    poison = case["security"]["poisoned_parent"]
++    assert poison["unobserved_surfaces"] == ["argv", "env", "stdin", "cwd"]
++    assert "observation" not in case
++    assert "image_exit" not in case
++    for field in ("surface_reads", "surface_sha256", "surface_bytes", "canary_hits"):
++        assert set(poison[field]) == {"logs", "results"}
++    assert gate.brain_composed_native_findings(result, inputs, RUN) == []
++
++
++@pytest.mark.parametrize("scenario", ["S16", "S22"])
++@pytest.mark.parametrize("surface", ["argv", "env", "stdin", "cwd"])
++@pytest.mark.parametrize(
++    ("field", "placeholder"),
++    [
++        ("surface_reads", []),
++        ("surface_sha256", hashlib.sha256(b"").hexdigest()),
++        ("surface_bytes", 0),
++        ("canary_hits", 0),
++    ],
++)
++def test_unobserved_surface_never_accepts_zero_or_hash_placeholders(
++    scenario: str, surface: str, field: str, placeholder: object
++) -> None:
++    result, inputs = _grammar_data()
++    poison = result["root_control"]["cases"][SCENARIOS.index(scenario)]["security"][
++        "poisoned_parent"
++    ]
++    poison[field][surface] = copy.deepcopy(placeholder)
++    assert gate.brain_composed_native_findings(result, inputs, RUN)
++
++
++@pytest.mark.parametrize("scenario", ["S16", "S22"])
++@pytest.mark.parametrize("declared", [None, [], ["stdin"], ["cwd", "stdin", "env", "argv"]])
++def test_partial_surface_declaration_is_exact_and_mandatory(
++    scenario: str, declared: object
++) -> None:
++    result, inputs = _grammar_data()
++    poison = result["root_control"]["cases"][SCENARIOS.index(scenario)]["security"][
++        "poisoned_parent"
++    ]
++    if declared is None:
++        del poison["unobserved_surfaces"]
++    else:
++        poison["unobserved_surfaces"] = declared
++    assert gate.brain_composed_native_findings(result, inputs, RUN)
++
++
++@pytest.mark.parametrize("scenario", ["S01", "S11", "S19", "S25"])
++def test_real_cli_routes_cannot_discard_read_surfaces_as_unobserved(scenario: str) -> None:
++    result, inputs = _grammar_data()
++    poison = result["root_control"]["cases"][SCENARIOS.index(scenario)]["security"][
++        "poisoned_parent"
++    ]
++    poison["unobserved_surfaces"] = ["argv", "env", "stdin", "cwd"]
++    for surface in poison["unobserved_surfaces"]:
++        for field in ("surface_reads", "surface_sha256", "surface_bytes", "canary_hits"):
++            del poison[field][surface]
++    _refresh_read_aggregates(poison, "logs")
++    assert gate.brain_composed_native_findings(result, inputs, RUN)
++
++
++@pytest.mark.parametrize("scenario", ["S16", "S22"])
++@pytest.mark.parametrize("surface", ["logs", "results"])
++def test_partial_routes_still_scan_actual_logs_and_results(scenario: str, surface: str) -> None:
++    result, inputs = _grammar_data()
++    poison = result["root_control"]["cases"][SCENARIOS.index(scenario)]["security"][
++        "poisoned_parent"
++    ]
++    poison["surface_reads"][surface][0]["hits"] = 1
++    _refresh_read_aggregates(poison, surface)
++    assert gate.brain_composed_native_findings(result, inputs, RUN)
++
++
++@pytest.mark.parametrize("scenario", ["S16", "S22"])
++@pytest.mark.parametrize("surface", ["logs", "results"])
++def test_partial_routes_cannot_omit_their_remaining_actual_surface(
++    scenario: str, surface: str
++) -> None:
++    result, inputs = _grammar_data()
++    poison = result["root_control"]["cases"][SCENARIOS.index(scenario)]["security"][
++        "poisoned_parent"
++    ]
++    for field in ("surface_reads", "surface_sha256", "surface_bytes", "canary_hits"):
++        del poison[field][surface]
++    poison["unobserved_surfaces"].append(surface)
++    assert gate.brain_composed_native_findings(result, inputs, RUN)
++
++
++@pytest.mark.parametrize("row_index", [0, 1], ids=["runner-return", "core-wire-result"])
++def test_core_cancel_requires_both_actual_result_readers(row_index: int) -> None:
++    result, inputs = _grammar_data()
++    poison = result["root_control"]["cases"][SCENARIOS.index("S19")]["security"]["poisoned_parent"]
++    del poison["surface_reads"]["results"][row_index]
++    _refresh_read_aggregates(poison, "results")
++    assert gate.brain_composed_native_findings(result, inputs, RUN)
++
++
++@pytest.mark.parametrize(
++    ("field", "changed"),
++    [("reader_uid", 1131), ("reader_uid", 0), ("reader_pid", 9999), ("source_pid", 9999)],
++)
++def test_core_wire_result_reader_is_bound_to_actual_uid1001_worker(
++    field: str, changed: int
++) -> None:
++    result, inputs = _grammar_data()
++    poison = result["root_control"]["cases"][SCENARIOS.index("S19")]["security"]["poisoned_parent"]
++    poison["surface_reads"]["results"][1][field] = changed
++    _refresh_read_aggregates(poison, "results")
++    assert gate.brain_composed_native_findings(result, inputs, RUN)
++
++
++def test_core_wire_result_cannot_be_replaced_by_a_second_runner_read() -> None:
++    result, inputs = _grammar_data()
++    poison = result["root_control"]["cases"][SCENARIOS.index("S19")]["security"]["poisoned_parent"]
++    poison["surface_reads"]["results"][1] = copy.deepcopy(poison["surface_reads"]["results"][0])
++    _refresh_read_aggregates(poison, "results")
++    assert gate.brain_composed_native_findings(result, inputs, RUN)
++
++
++@pytest.mark.parametrize(
++    "writer_index", range(5), ids=["root", "attestd", "core", "runner", "attacker"]
++)
++def test_core_cancel_requires_every_actual_log_writer_once(writer_index: int) -> None:
++    result, inputs = _grammar_data()
++    poison = result["root_control"]["cases"][SCENARIOS.index("S19")]["security"]["poisoned_parent"]
++    del poison["surface_reads"]["logs"][writer_index]
++    _refresh_read_aggregates(poison, "logs")
++    assert gate.brain_composed_native_findings(result, inputs, RUN)
++
++
++@pytest.mark.parametrize("scenario", ["S01", "S16", "S19", "S22"])
++def test_log_writer_count_cannot_hide_a_missing_source_with_a_duplicate(scenario: str) -> None:
++    result, inputs = _grammar_data()
++    poison = result["root_control"]["cases"][SCENARIOS.index(scenario)]["security"][
++        "poisoned_parent"
++    ]
++    logs = poison["surface_reads"]["logs"]
++    logs[-1] = copy.deepcopy(logs[0])
++    _refresh_read_aggregates(poison, "logs")
++    assert gate.brain_composed_native_findings(result, inputs, RUN)
++
++
++@pytest.mark.parametrize("scenario", ["S11", "S25"])
++def test_status_stdin_has_a_real_empty_eof_read(scenario: str) -> None:
++    result, inputs = _grammar_data()
++    case = result["root_control"]["cases"][SCENARIOS.index(scenario)]
++    poison = case["security"]["poisoned_parent"]
++    row = poison["surface_reads"]["stdin"][0]
++    assert row["bytes"] == 0
++    assert row["sha256"] == case["observation"]["stdin_sha256"] == hashlib.sha256(b"").hexdigest()
++    assert row["reader_uid"] == 1101
++    assert row["reader_pid"] == case["observation"]["pid"]
++    assert poison["unobserved_surfaces"] == []
++    assert gate.brain_composed_native_findings(result, inputs, RUN) == []
++    poison["surface_reads"]["stdin"] = []
++    # Empty data is a real read; an absent read has no native reader or time witness.
++    assert gate.brain_composed_native_findings(result, inputs, RUN)
++
++
++def test_ordinary_stdin_cannot_borrow_the_status_empty_eof_rule() -> None:
++    result, inputs = _grammar_data()
++    case = result["root_control"]["cases"][0]
++    poison = case["security"]["poisoned_parent"]
++    row = poison["surface_reads"]["stdin"][0]
++    row.update(bytes=0, sha256=hashlib.sha256(b"").hexdigest())
++    case["observation"]["stdin_sha256"] = row["sha256"]
++    _refresh_read_aggregates(poison, "stdin")
++    assert gate.brain_composed_native_findings(result, inputs, RUN)
++
++
++@pytest.mark.parametrize("scenario", ["S16", "S22"])
++@pytest.mark.parametrize("error", [errno.EPERM, errno.ENOENT, errno.ESRCH])
++def test_nonexecuted_cli_routes_still_require_live_runner_open_eacces(
++    scenario: str, error: int
++) -> None:
++    result, inputs = _grammar_data()
++    case = result["root_control"]["cases"][SCENARIOS.index(scenario)]
++    case["security"]["proc_probe"]["attempts"][0]["errno"] = error
++    assert gate.brain_composed_native_findings(result, inputs, RUN)
++
++
++def test_exec_failure_does_not_accept_an_image_exit_or_cli_observation() -> None:
++    result, inputs = _grammar_data()
++    cases = result["root_control"]["cases"]
++    case = cases[SCENARIOS.index("S22")]
++    case["image_exit"] = copy.deepcopy(cases[0]["image_exit"])
++    assert gate.brain_composed_native_findings(result, inputs, RUN)
++    del case["image_exit"]
++    case["observation"] = copy.deepcopy(cases[0]["observation"])
++    assert gate.brain_composed_native_findings(result, inputs, RUN)
++
++
++@pytest.mark.parametrize("scenario", ["S16", "S19", "S22"])
++@pytest.mark.parametrize("same_birth", [True, False], ids=["same-birth", "different-birth"])
++def test_global_attacker_identity_is_unique_even_with_all_local_reads_rebound(
++    scenario: str, same_birth: bool
++) -> None:
++    result, inputs = _grammar_data()
++    cases = result["root_control"]["cases"]
++    previous = cases[0]["security"]["proc_probe"]["attacker"]
++    case = cases[SCENARIOS.index(scenario)]
++    attacker = case["security"]["proc_probe"]["attacker"]
++    old_pid = attacker["pid"]
++    attacker.update(pid=previous["pid"], start_ticks=previous["start_ticks"] + (not same_birth))
++    poison = case["security"]["poisoned_parent"]
++    for row in poison["surface_reads"]["logs"]:
++        if row["source_pid"] == old_pid:
++            row["source_pid"] = attacker["pid"]
++    _refresh_read_aggregates(poison, "logs")
++    assert gate.brain_composed_native_findings(result, inputs, RUN)

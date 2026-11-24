@@ -27,13 +27,21 @@ SCENARIOS = (
     "S08",
     "S09",
     "S10",
+    "S11",
     "S12",
     "S13",
     "S14",
     "S15",
+    "S16",
     "S17",
+    "S18",
+    "S19",
+    "S20",
+    "S21",
+    "S22",
     "S23",
     "S24",
+    "S25",
     "S26",
 )
 
@@ -48,13 +56,21 @@ EXPECTED = {
     "S08": ("PROV.AMBIGUOUS_OUTPUT", "two_finals", 0, None),
     "S09": ("PROV.LOCKDOWN_VIOLATION", "init_tool:Bash", 0, None),
     "S10": ("PROV.NOT_SIGNED_IN", "authentication_failed", 1, None),
+    "S11": ("PROV.NOT_SIGNED_IN", None, 1, None),
     "S12": ("PROV.VERSION_MISMATCH", "version:2.1.293", 0, None),
     "S13": ("PROV.QUOTA_EXHAUSTED", "rate_limit:rejected", 1, None),
     "S14": ("PROV.QUOTA_EXHAUSTED", "claude_cli.text5", 1, None),
     "S15": ("PROV.SERVER_THROTTLED", "claude_cli.text2", 1, None),
+    "S16": ("PROV.MODEL_REJECTED", None, None, None),
     "S17": ("PROV.OVERLOADED", "api_status:529", 1, None),
+    "S18": ("PROV.TIMEOUT", "runner:TIMEOUT", None, 15),
+    "S19": ("PROV.CANCELLED", "runner:CANCELLED", None, 15),
+    "S20": ("PROV.RESOURCE_LIMIT", "runner:RSS_LIMIT", None, 9),
+    "S21": ("PROV.OUTPUT_TOO_LARGE", "runner:OUTPUT_LIMIT", None, 15),
+    "S22": ("PROV.SPAWN_FAILED", "exit:127", 127, None),
     "S23": ("PROV.CLI_ERROR", "signal:4", None, 4),
     "S24": ("PROV.CLI_ERROR", "exit:1", 1, None),
+    "S25": ("PROV.AUTH_METHOD_REFUSED", None, 0, None),
     "S26": ("PROV.CLI_ERROR", "exit:1", 1, None),
 }
 
@@ -173,15 +189,11 @@ def _grammar_data() -> tuple[dict[str, Any], dict[str, Any]]:
         "source_files": 900,
         "root_control_source": {"linux_gate.py": "3" * 64, "linux_si9_root_control.py": "4" * 64},
     }
-    cases = []
+    cases: list[dict[str, Any]] = []
     for index, scenario in enumerate(SCENARIOS):
         pid = 700 + index * 10
         reason, detail, exit_code, number = EXPECTED[scenario]
-        if number is None:
-            assert exit_code is not None
-            wait_status = exit_code * 256
-        else:
-            wait_status = number
+        wait_status = (0 if exit_code is None else exit_code * 256) if number is None else number
         started = 1_800_000_000_000_000_000 + index * 1_000_000_000
         cases.append(
             {
@@ -216,7 +228,6 @@ def _grammar_data() -> tuple[dict[str, Any], dict[str, Any]]:
                     "cleanup": "COMPLETE",
                     "protocol_version": 1,
                 },
-                "security": _security_grammar_data(pid),
                 "observation": {
                     "pid": pid,
                     "pgid": pid,
@@ -233,6 +244,138 @@ def _grammar_data() -> tuple[dict[str, Any], dict[str, Any]]:
                 ],
             }
         )
+    # Explicit DATA grammar for the eight distinct native routes, never runtime proof.
+    for case in cases:
+        scenario = case["scenario"]
+        runner = case["runner"]
+        if scenario in {"S11", "S25"}:
+            started = runner["clock"]["before_run_utc_ns"]
+            case["runner"] = {
+                "result_type": "AccountStatusReportV1",
+                "clock": {"before_run_utc_ns": started, "after_run_utc_ns": started + 3_000_000},
+                "report": {
+                    "operation_version": 1,
+                    "session_id": "sgn_" + "1" * 26,
+                    "operation_id": "7" * 64,
+                    "context_sha256": "8" * 64,
+                    "provider_id": "claude_cli",
+                    "account_id": "acc_01JABCDEFGHJKMNPQRSTVWXYZ0",
+                    "installed": True,
+                    "cli_version": "2.1.292",
+                    "tree_sha256": "9" * 64,
+                    "version_ok": True,
+                    "signed_in": scenario == "S25",
+                    "auth_method": "api_key" if scenario == "S25" else "none",
+                    "reason": EXPECTED[scenario][0],
+                    "observed_utc_ns": started + 2_000_000,
+                },
+            }
+            case["observation"]["argv"] = ["auth", "status"]
+            case["observation"]["stdin_sha256"] = hashlib.sha256(b"").hexdigest()
+        elif scenario in {"S16", "S22"}:
+            case["runner"] = {
+                key: runner[key] for key in ("result_type", "reason", "detail_code", "clock")
+            }
+            case["runner"]["result_type"] = "AdmissionRefusal"
+            case["runner"]["detail_code"] = "model_scope" if scenario == "S16" else "spawn_failed"
+            if scenario == "S16":
+                case["execution_observation"] = dict.fromkeys(
+                    (
+                        "client_execute_started",
+                        "helper_listener_received",
+                        "attest_listener_received",
+                        "cli_observation_present",
+                    ),
+                    False,
+                )
+                case["workers"] = [case["workers"][1]]
+            else:
+                case["exec_failure"] = {
+                    "result_type": "SpawnFailedError",
+                    "pid": case["observation"]["pid"],
+                    "wait_status": 127 * 256,
+                    "peak_rss_bytes": 0,
+                    "cleanup": "COMPLETE",
+                    "notice_sequence": "READY_THEN_EXEC_FAILED",
+                }
+            del case["observation"]
+            del case["image_exit"]
+        elif scenario in {"S18", "S19", "S20", "S21"}:
+            case["image_exit"]["reason"] = {
+                "S18": "TIMEOUT",
+                "S19": "CANCELLED",
+                "S20": "RSS_LIMIT",
+                "S21": "CANCELLED",
+            }[scenario]
+            if scenario == "S20":
+                case["image_exit"]["peak_rss_bytes"] = 1537 * 1024 * 1024
+                case["resource_preflight"] = {
+                    "before_mono_ns": 1,
+                    "after_mono_ns": 2,
+                    "cgroup_limit_bytes": 4 * 1024**3,
+                    "cgroup_current_bytes": 256 * 1024**2,
+                    "mem_available_bytes": 4 * 1024**3,
+                    "declared_test2_budget_bytes": 4 * 1024**3,
+                    "allocation_bytes": 1537 * 1024**2,
+                    "original_rss_cap_bytes": 1536 * 1024**2,
+                    "headroom_bytes": 1024**3,
+                    "cgroup_limit_path": "/sys/fs/cgroup/memory.max",
+                }
+            if scenario == "S19":
+                runner.update(detail_code="core_cancelled", exit_code=None, signal=None)
+                pid = case["observation"]["pid"]
+                case["workers"].insert(1, _worker("core-cancel", 1001, pid + 3))
+                full = {
+                    key: runner[key]
+                    for key in (
+                        "outcome",
+                        "reason",
+                        "detail_code",
+                        "exit_code",
+                        "signal",
+                        "lockdown_ok",
+                        "output_sha256",
+                        "quota_until_utc_ns",
+                        "started_utc_ns",
+                        "received_utc_ns",
+                        "latency_ms",
+                    )
+                }
+                full.update(
+                    request_id="req_" + "1" * 26,
+                    provider_id="claude_cli",
+                    account_id="acc_01JABCDEFGHJKMNPQRSTVWXYZ0",
+                    model="claude-sonnet-4-5",
+                    model_reported=None,
+                    cli_version="2.1.292",
+                    output_json=None,
+                    stderr_sha256=None,
+                    usage=dict.fromkeys(
+                        (
+                            "input_tokens",
+                            "cached_input_tokens",
+                            "output_tokens",
+                            "reasoning_tokens",
+                            "cost_usd_estimate",
+                        )
+                    ),
+                )
+                case["core_cancel"] = {
+                    "result": dict(runner),
+                    "full_result": full,
+                    "runner_peer_pid": case["workers"][-1]["pid"],
+                    "runner_peer_uid": 1131,
+                    "runner_peer_gid": 1131,
+                    "runner_link_peer": {"pid": pid + 3, "uid": 1001, "gid": 1001},
+                    "cli_ready_pid": pid,
+                    "hello_echo_sha256": "a" * 64,
+                    "invoke_sha256": "b" * 64,
+                    "cancel_sha256": "c" * 64,
+                    "result_frame_sha256": "d" * 64,
+                    "synthetic_Core_dispatch_DATA_only": True,
+                }
+    for case in cases:
+        case["security"] = _security_grammar_data(case)
     before = {"dev": 1, "ino": 2, "uid": 0, "gid": 0, "mode": stat.S_IFDIR | 0o755, "ctime_ns": 3}
     window = {
         "before": {
@@ -250,7 +393,7 @@ def _grammar_data() -> tuple[dict[str, Any], dict[str, Any]]:
         "ctime_changed": False,
     }
     report = {
-        "format": "linux-gate.root-control.brain-b6-composed.v2",
+        "format": "linux-gate.root-control.brain-b6-composed.v3",
         "case": CASE,
         "root_uid": [0, 0, 0],
         "root_gid": [0, 0, 0],
@@ -343,28 +486,50 @@ def test_changed_process_result_or_cleanup_fact_cannot_qualify(
     assert gate.brain_composed_native_findings(result, inputs, RUN)
 
 
-def _security_grammar_data(pid: int) -> dict[str, Any]:
+def _security_grammar_data(case: dict[str, Any]) -> dict[str, Any]:
     """Synthetic external receipt DATA only; the native probe belongs to the Root fixture."""
+    runner = next(child for child in case["workers"] if child["role"] == "runner")
+    pid = runner["pid"] - 2
+    attacker_pid = pid + 4
+    unobserved = ["argv", "env", "stdin", "cwd"] if case["scenario"] in {"S16", "S22"} else []
     surfaces = {
-        name: ("synthetic-" + name).encode("ascii") for name in gate._BRAIN_COMPOSED_LEAK_SURFACES
+        name: ("synthetic-" + name).encode("ascii")
+        for name in gate._BRAIN_COMPOSED_LEAK_SURFACES
+        if name not in unobserved
     }
     reads: dict[str, list[dict[str, Any]]] = {}
     for index, (name, raw) in enumerate(surfaces.items()):
-        reader_pid, reader_uid = (pid + 2, 1131) if name == "results" else (pid, 1101)
-        if name == "logs":
-            reader_pid, reader_uid = 650, 0
-        reads[name] = [
-            {
-                "reader_pid": reader_pid,
-                "reader_uid": reader_uid,
-                "source_pid": pid + 1 if name == "logs" else reader_pid,
-                "started_mono_ns": 40 + index * 2,
-                "finished_mono_ns": 41 + index * 2,
-                "sha256": hashlib.sha256(raw).hexdigest(),
-                "bytes": len(raw),
-                "hits": 0,
-            }
-        ]
+        identities = [(case.get("observation", {}).get("pid", pid), 1101, pid)]
+        if name == "results":
+            identities = [(runner["pid"], 1131, runner["pid"])]
+            if case["scenario"] == "S19":
+                core = next(child for child in case["workers"] if child["role"] == "core-cancel")
+                identities.append((core["pid"], 1001, core["pid"]))
+        elif name == "logs":
+            sources = [child["pid"] for child in case["workers"]] + [attacker_pid]
+            if case["scenario"] != "S16":
+                sources.insert(0, 650)
+            identities = [(650, 0, source) for source in sources]
+        rows = []
+        for reader_pid, reader_uid, source_pid in identities:
+            rows.append(
+                {
+                    "reader_pid": reader_pid,
+                    "reader_uid": reader_uid,
+                    "source_pid": source_pid,
+                    "started_mono_ns": 40 + index * 2,
+                    "finished_mono_ns": 41 + index * 2,
+                    "sha256": hashlib.sha256(raw).hexdigest(),
+                    "bytes": len(raw),
+                    "hits": 0,
+                }
+            )
+        if name == "stdin":
+            rows[0]["sha256"] = case["observation"]["stdin_sha256"]
+            if case["scenario"] in {"S11", "S25"}:
+                rows[0]["bytes"] = 0
+        reads[name] = rows
+    observed = [row for rows in reads.values() for row in rows]
     return {
         "poisoned_parent": {
             "names": list(gate._BRAIN_COMPOSED_POISON_NAMES),
@@ -373,6 +538,7 @@ def _security_grammar_data(pid: int) -> dict[str, Any]:
                 for index, name in enumerate(gate._BRAIN_COMPOSED_POISON_NAMES)
             },
             "surface_reads": reads,
+            "unobserved_surfaces": unobserved,
             "surface_sha256": {
                 name: hashlib.sha256(gate._role_canonical({"reads": rows})).hexdigest()
                 for name, rows in reads.items()
@@ -381,11 +547,11 @@ def _security_grammar_data(pid: int) -> dict[str, Any]:
                 name: sum(row["bytes"] for row in rows) for name, rows in reads.items()
             },
             "canary_hits": dict.fromkeys(surfaces, 0),
-            "scan_started_mono_ns": 40,
-            "scan_finished_mono_ns": 51,
+            "scan_started_mono_ns": min(row["started_mono_ns"] for row in observed),
+            "scan_finished_mono_ns": max(row["finished_mono_ns"] for row in observed),
         },
         "proc_probe": {
-            "attacker": _worker("proc-attacker", 1131, pid + 3),
+            "attacker": _worker("proc-attacker", 1131, attacker_pid),
             "target_pid": pid + 2,
             "target_start_ticks": pid + 52,
             "target_guarded_mono_ns": 10,
@@ -756,4 +922,274 @@ def test_last_cell_cannot_reuse_a_previous_cells_security_process() -> None:
     prior = cases[0]["security"]["proc_probe"]["attacker"]
     later = cases[-1]["security"]["proc_probe"]["attacker"]
     later.update(pid=prior["pid"], start_ticks=prior["start_ticks"])
+    assert gate.brain_composed_native_findings(result, inputs, RUN)
+
+
+def test_receipt_grammar_distinguishes_the_twenty_six_original_paths() -> None:
+    result, inputs = _grammar_data()
+    assert gate.brain_composed_native_findings(result, inputs, RUN) == []
+    # A component-dispatch unit report can never stand in for the full native receipt.
+    assert gate.brain_composed_native_findings(
+        {"complete": True, "root_control": {"unit_dispatch_only": True}}, inputs, RUN
+    )
+
+
+@pytest.mark.parametrize(
+    ("scenario", "field", "changed"),
+    [
+        ("S16", "execution_observation", {}),
+        ("S22", "exec_failure", {"result_type": "Exit", "wait_status": 0}),
+        ("S19", "core_cancel", {"task_cancelled": True}),
+        ("S20", "resource_preflight", {"rss_from_fixture_stop": True}),
+    ],
+)
+def test_special_routes_require_actual_distinct_receipt_contracts(
+    scenario: str, field: str, changed: object
+) -> None:
+    result, inputs = _grammar_data()
+    result["root_control"]["cases"][SCENARIOS.index(scenario)][field] = changed
+    assert gate.brain_composed_native_findings(result, inputs, RUN)
+
+
+def test_model_refusal_never_accepts_a_fabricated_cli_observation() -> None:
+    result, inputs = _grammar_data()
+    case = result["root_control"]["cases"][SCENARIOS.index("S16")]
+    case["observation"] = result["root_control"]["cases"][0]["observation"]
+    assert gate.brain_composed_native_findings(result, inputs, RUN)
+
+
+def test_core_cancel_binds_the_original_runner_peer_read_to_real_core_worker() -> None:
+    result, inputs = _grammar_data()
+    case = result["root_control"]["cases"][SCENARIOS.index("S19")]
+    case["core_cancel"]["runner_link_peer"]["uid"] = 0
+    assert gate.brain_composed_native_findings(result, inputs, RUN)
+
+
+def test_all_twenty_six_paths_keep_their_actual_security_process_roles() -> None:
+    result, inputs = _grammar_data()
+    cases = result["root_control"]["cases"]
+    assert len(cases) == 26
+    assert sum("observation" in case for case in cases) == 24
+    assert sum(len(case["workers"]) for case in cases) == 52
+    assert sum("proc_probe" in case["security"] for case in cases) == 26
+    assert gate.brain_composed_native_findings(result, inputs, RUN) == []
+    for scenario in ("S16", "S19", "S22"):
+        case = cases[SCENARIOS.index(scenario)]
+        runner = next(child for child in case["workers"] if child["role"] == "runner")
+        assert case["security"]["proc_probe"]["target_pid"] == runner["pid"]
+
+
+@pytest.mark.parametrize("scenario", ["S16", "S22"])
+def test_nonexecuted_cli_surfaces_are_explicitly_unobserved(scenario: str) -> None:
+    result, inputs = _grammar_data()
+    case = result["root_control"]["cases"][SCENARIOS.index(scenario)]
+    poison = case["security"]["poisoned_parent"]
+    assert poison["unobserved_surfaces"] == ["argv", "env", "stdin", "cwd"]
+    assert "observation" not in case
+    assert "image_exit" not in case
+    for field in ("surface_reads", "surface_sha256", "surface_bytes", "canary_hits"):
+        assert set(poison[field]) == {"logs", "results"}
+    assert gate.brain_composed_native_findings(result, inputs, RUN) == []
+
+
+@pytest.mark.parametrize("scenario", ["S16", "S22"])
+@pytest.mark.parametrize("surface", ["argv", "env", "stdin", "cwd"])
+@pytest.mark.parametrize(
+    ("field", "placeholder"),
+    [
+        ("surface_reads", []),
+        ("surface_sha256", hashlib.sha256(b"").hexdigest()),
+        ("surface_bytes", 0),
+        ("canary_hits", 0),
+    ],
+)
+def test_unobserved_surface_never_accepts_zero_or_hash_placeholders(
+    scenario: str, surface: str, field: str, placeholder: object
+) -> None:
+    result, inputs = _grammar_data()
+    poison = result["root_control"]["cases"][SCENARIOS.index(scenario)]["security"][
+        "poisoned_parent"
+    ]
+    poison[field][surface] = copy.deepcopy(placeholder)
+    assert gate.brain_composed_native_findings(result, inputs, RUN)
+
+
+@pytest.mark.parametrize("scenario", ["S16", "S22"])
+@pytest.mark.parametrize("declared", [None, [], ["stdin"], ["cwd", "stdin", "env", "argv"]])
+def test_partial_surface_declaration_is_exact_and_mandatory(
+    scenario: str, declared: object
+) -> None:
+    result, inputs = _grammar_data()
+    poison = result["root_control"]["cases"][SCENARIOS.index(scenario)]["security"][
+        "poisoned_parent"
+    ]
+    if declared is None:
+        del poison["unobserved_surfaces"]
+    else:
+        poison["unobserved_surfaces"] = declared
+    assert gate.brain_composed_native_findings(result, inputs, RUN)
+
+
+@pytest.mark.parametrize("scenario", ["S01", "S11", "S19", "S25"])
+def test_real_cli_routes_cannot_discard_read_surfaces_as_unobserved(scenario: str) -> None:
+    result, inputs = _grammar_data()
+    poison = result["root_control"]["cases"][SCENARIOS.index(scenario)]["security"][
+        "poisoned_parent"
+    ]
+    poison["unobserved_surfaces"] = ["argv", "env", "stdin", "cwd"]
+    for surface in poison["unobserved_surfaces"]:
+        for field in ("surface_reads", "surface_sha256", "surface_bytes", "canary_hits"):
+            del poison[field][surface]
+    _refresh_read_aggregates(poison, "logs")
+    assert gate.brain_composed_native_findings(result, inputs, RUN)
+
+
+@pytest.mark.parametrize("scenario", ["S16", "S22"])
+@pytest.mark.parametrize("surface", ["logs", "results"])
+def test_partial_routes_still_scan_actual_logs_and_results(scenario: str, surface: str) -> None:
+    result, inputs = _grammar_data()
+    poison = result["root_control"]["cases"][SCENARIOS.index(scenario)]["security"][
+        "poisoned_parent"
+    ]
+    poison["surface_reads"][surface][0]["hits"] = 1
+    _refresh_read_aggregates(poison, surface)
+    assert gate.brain_composed_native_findings(result, inputs, RUN)
+
+
+@pytest.mark.parametrize("scenario", ["S16", "S22"])
+@pytest.mark.parametrize("surface", ["logs", "results"])
+def test_partial_routes_cannot_omit_their_remaining_actual_surface(
+    scenario: str, surface: str
+) -> None:
+    result, inputs = _grammar_data()
+    poison = result["root_control"]["cases"][SCENARIOS.index(scenario)]["security"][
+        "poisoned_parent"
+    ]
+    for field in ("surface_reads", "surface_sha256", "surface_bytes", "canary_hits"):
+        del poison[field][surface]
+    poison["unobserved_surfaces"].append(surface)
+    assert gate.brain_composed_native_findings(result, inputs, RUN)
+
+
+@pytest.mark.parametrize("row_index", [0, 1], ids=["runner-return", "core-wire-result"])
+def test_core_cancel_requires_both_actual_result_readers(row_index: int) -> None:
+    result, inputs = _grammar_data()
+    poison = result["root_control"]["cases"][SCENARIOS.index("S19")]["security"]["poisoned_parent"]
+    del poison["surface_reads"]["results"][row_index]
+    _refresh_read_aggregates(poison, "results")
+    assert gate.brain_composed_native_findings(result, inputs, RUN)
+
+
+@pytest.mark.parametrize(
+    ("field", "changed"),
+    [("reader_uid", 1131), ("reader_uid", 0), ("reader_pid", 9999), ("source_pid", 9999)],
+)
+def test_core_wire_result_reader_is_bound_to_actual_uid1001_worker(
+    field: str, changed: int
+) -> None:
+    result, inputs = _grammar_data()
+    poison = result["root_control"]["cases"][SCENARIOS.index("S19")]["security"]["poisoned_parent"]
+    poison["surface_reads"]["results"][1][field] = changed
+    _refresh_read_aggregates(poison, "results")
+    assert gate.brain_composed_native_findings(result, inputs, RUN)
+
+
+def test_core_wire_result_cannot_be_replaced_by_a_second_runner_read() -> None:
+    result, inputs = _grammar_data()
+    poison = result["root_control"]["cases"][SCENARIOS.index("S19")]["security"]["poisoned_parent"]
+    poison["surface_reads"]["results"][1] = copy.deepcopy(poison["surface_reads"]["results"][0])
+    _refresh_read_aggregates(poison, "results")
+    assert gate.brain_composed_native_findings(result, inputs, RUN)
+
+
+@pytest.mark.parametrize(
+    "writer_index", range(5), ids=["root", "attestd", "core", "runner", "attacker"]
+)
+def test_core_cancel_requires_every_actual_log_writer_once(writer_index: int) -> None:
+    result, inputs = _grammar_data()
+    poison = result["root_control"]["cases"][SCENARIOS.index("S19")]["security"]["poisoned_parent"]
+    del poison["surface_reads"]["logs"][writer_index]
+    _refresh_read_aggregates(poison, "logs")
+    assert gate.brain_composed_native_findings(result, inputs, RUN)
+
+
+@pytest.mark.parametrize("scenario", ["S01", "S16", "S19", "S22"])
+def test_log_writer_count_cannot_hide_a_missing_source_with_a_duplicate(scenario: str) -> None:
+    result, inputs = _grammar_data()
+    poison = result["root_control"]["cases"][SCENARIOS.index(scenario)]["security"][
+        "poisoned_parent"
+    ]
+    logs = poison["surface_reads"]["logs"]
+    logs[-1] = copy.deepcopy(logs[0])
+    _refresh_read_aggregates(poison, "logs")
+    assert gate.brain_composed_native_findings(result, inputs, RUN)
+
+
+@pytest.mark.parametrize("scenario", ["S11", "S25"])
+def test_status_stdin_has_a_real_empty_eof_read(scenario: str) -> None:
+    result, inputs = _grammar_data()
+    case = result["root_control"]["cases"][SCENARIOS.index(scenario)]
+    poison = case["security"]["poisoned_parent"]
+    row = poison["surface_reads"]["stdin"][0]
+    assert row["bytes"] == 0
+    assert row["sha256"] == case["observation"]["stdin_sha256"] == hashlib.sha256(b"").hexdigest()
+    assert row["reader_uid"] == 1101
+    assert row["reader_pid"] == case["observation"]["pid"]
+    assert poison["unobserved_surfaces"] == []
+    assert gate.brain_composed_native_findings(result, inputs, RUN) == []
+    poison["surface_reads"]["stdin"] = []
+    # Empty data is a real read; an absent read has no native reader or time witness.
+    assert gate.brain_composed_native_findings(result, inputs, RUN)
+
+
+def test_ordinary_stdin_cannot_borrow_the_status_empty_eof_rule() -> None:
+    result, inputs = _grammar_data()
+    case = result["root_control"]["cases"][0]
+    poison = case["security"]["poisoned_parent"]
+    row = poison["surface_reads"]["stdin"][0]
+    row.update(bytes=0, sha256=hashlib.sha256(b"").hexdigest())
+    case["observation"]["stdin_sha256"] = row["sha256"]
+    _refresh_read_aggregates(poison, "stdin")
+    assert gate.brain_composed_native_findings(result, inputs, RUN)
+
+
+@pytest.mark.parametrize("scenario", ["S16", "S22"])
+@pytest.mark.parametrize("error", [errno.EPERM, errno.ENOENT, errno.ESRCH])
+def test_nonexecuted_cli_routes_still_require_live_runner_open_eacces(
+    scenario: str, error: int
+) -> None:
+    result, inputs = _grammar_data()
+    case = result["root_control"]["cases"][SCENARIOS.index(scenario)]
+    case["security"]["proc_probe"]["attempts"][0]["errno"] = error
+    assert gate.brain_composed_native_findings(result, inputs, RUN)
+
+
+def test_exec_failure_does_not_accept_an_image_exit_or_cli_observation() -> None:
+    result, inputs = _grammar_data()
+    cases = result["root_control"]["cases"]
+    case = cases[SCENARIOS.index("S22")]
+    case["image_exit"] = copy.deepcopy(cases[0]["image_exit"])
+    assert gate.brain_composed_native_findings(result, inputs, RUN)
+    del case["image_exit"]
+    case["observation"] = copy.deepcopy(cases[0]["observation"])
+    assert gate.brain_composed_native_findings(result, inputs, RUN)
+
+
+@pytest.mark.parametrize("scenario", ["S16", "S19", "S22"])
+@pytest.mark.parametrize("same_birth", [True, False], ids=["same-birth", "different-birth"])
+def test_global_attacker_identity_is_unique_even_with_all_local_reads_rebound(
+    scenario: str, same_birth: bool
+) -> None:
+    result, inputs = _grammar_data()
+    cases = result["root_control"]["cases"]
+    previous = cases[0]["security"]["proc_probe"]["attacker"]
+    case = cases[SCENARIOS.index(scenario)]
+    attacker = case["security"]["proc_probe"]["attacker"]
+    old_pid = attacker["pid"]
+    attacker.update(pid=previous["pid"], start_ticks=previous["start_ticks"] + (not same_birth))
+    poison = case["security"]["poisoned_parent"]
+    for row in poison["surface_reads"]["logs"]:
+        if row["source_pid"] == old_pid:
+            row["source_pid"] = attacker["pid"]
+    _refresh_read_aggregates(poison, "logs")
     assert gate.brain_composed_native_findings(result, inputs, RUN)

@@ -11,6 +11,7 @@
     "src/trader_safebox/attestd/execution.py",
     "src/trader_safebox/attestd/helper_client.py",
     "src/trader_safebox/attestd/reply.py",
+    "src/trader_safebox/data/MANIFEST.toml",
     "tests/unit/brain/fakecli/__init__.py",
     "tests/unit/brain/fakecli/fake_cli.py",
     "tests/unit/brain/test_account_status_nonzero.py",
@@ -27,7 +28,7 @@
     "tests/unit/scaffold/test_linux_cli_install_control.py",
     "tests/unit/scaffold/test_linux_gate_brain_composed.py"
   ],
-  "expected_paths": 25,
+  "expected_paths": 26,
   "pin_consumers": [
     "scripts/linux_cli_install_control.py",
     "tests/unit/scaffold/test_linux_cli_install_control.py",
@@ -49,5 +50,22 @@
   ],
   "behaviours_json": "exact e191 bytes retained; S20/S21 opt-in behavior passed only by finite composed stage",
   "source_not_adopted": true,
-  "runtime_not_run": true
+  "runtime_not_run": true,
+  "package_manifest_rows": [
+    {
+      "path": "src/trader_safebox/attestd/execution.py",
+      "before": "b48595501555483087a28c0e53f52217dab4cf899d3551478b69fcfbe2494520",
+      "after": "2827a08195f2feb86a7d1aca91f1e71c486fd6182a7e193eab755d0e0d05ebee"
+    },
+    {
+      "path": "src/trader_safebox/attestd/helper_client.py",
+      "before": "8ff2b41baa61665cc66f040421539e9939a478042ab54310689965f3fce84828",
+      "after": "783f4452420926bfbc0c0e4aa8db5b34ba2991fe9b1521e46994e00ab5595fa1"
+    },
+    {
+      "path": "src/trader_safebox/attestd/reply.py",
+      "before": "813a98405c335309272dd3e2617eb35059bc0ed171209ca39761f1ff09ab6e08",
+      "after": "fd27e45d6ae72adfc6958776aaad7237a9c12a3f6bfd6e293c5b7b546dd5221c"
+    }
+  ]
 }

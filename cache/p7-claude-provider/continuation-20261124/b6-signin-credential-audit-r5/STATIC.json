@@ -1,0 +1,85 @@
+{
+  "format": "p7.r5.signin-audit.static.v1",
+  "base": "e191dd12a31089c465ce56c54016e378a58c9b56",
+  "source": {
+    "tests/unit/brain/fakecli/fake_signin.py": {
+      "sha256": "01c95486ab7079bed1b134c9ed45722731e588293b5f2e923b06415af85f9574",
+      "bytes": 5248,
+      "AST": "PARSED"
+    },
+    "tests/unit/deploy/brain_credential_audit.py": {
+      "sha256": "75e276d770fb6ff32357c0f8e2a56a48dd7cdcfb87cfc8eb6730e327d6aab9a3",
+      "bytes": 11996,
+      "AST": "PARSED"
+    },
+    "tests/unit/deploy/brain_signin_controls.py": {
+      "sha256": "7df61687ff915b803d3bddac03e80b85f5070d3d44b5a33af0ba162225741d03",
+      "bytes": 17615,
+      "AST": "PARSED"
+    }
+  },
+  "checks": [
+    {
+      "tool": "ruff-check",
+      "path": "tests/unit/brain/fakecli/fake_signin.py",
+      "exit": 0,
+      "stdout": "[]",
+      "stderr": ""
+    },
+    {
+      "tool": "ruff-format",
+      "path": "tests/unit/brain/fakecli/fake_signin.py",
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "tool": "ruff-check",
+      "path": "tests/unit/deploy/brain_credential_audit.py",
+      "exit": 0,
+      "stdout": "[]",
+      "stderr": ""
+    },
+    {
+      "tool": "ruff-format",
+      "path": "tests/unit/deploy/brain_credential_audit.py",
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "tool": "ruff-check",
+      "path": "tests/unit/deploy/brain_signin_controls.py",
+      "exit": 0,
+      "stdout": "[]",
+      "stderr": ""
+    },
+    {
+      "tool": "ruff-format",
+      "path": "tests/unit/deploy/brain_signin_controls.py",
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "tool": "normal-project-strict-mypy",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\mypy.exe",
+        "--config-file",
+        "pyproject.toml",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\b6-signin-credential-audit-r5\\mypy-cache",
+        "tests/unit/brain/fakecli/fake_signin.py",
+        "tests/unit/deploy/brain_credential_audit.py",
+        "tests/unit/deploy/brain_signin_controls.py"
+      ],
+      "cwd": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\b6-signin-credential-audit-r5\\shadow",
+      "exit": 0,
+      "stdout": "Success: no issues found in 3 source files\r\n",
+      "stderr": ""
+    }
+  ],
+  "static_only": true,
+  "product_imports_or_tests_executed": false,
+  "verdict": "GREEN"
+}

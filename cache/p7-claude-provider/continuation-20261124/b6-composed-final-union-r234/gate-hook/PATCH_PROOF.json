@@ -1,0 +1,53 @@
+{
+  "format": "p7.b6.r234.gate-patch-proof.v1",
+  "patch": "B6_R234_GATE_VS_R23.full-index.patch",
+  "patch_sha256": "27bc3ee9e993dee772e9d6b49e8d8a627bb1bdba74dd80b878cd8aada9cfdf7a",
+  "proof_root": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\b6-composed-final-union-r234\\gate-hook\\apply-proof-v1",
+  "exact_source_paths": [
+    {
+      "path": "scripts/linux_gate.py",
+      "before_sha256": "14b68e9f97751079bde8accc27ce47fa3964797492fb29eeb46957fb0ed470a7",
+      "after_sha256": "2b7c848fa474ada068566a376406af575c2f4ec8913a47c67e2ab9248502de13",
+      "before_git_blob": "2403321624fa88f0de68ae4a013baddd02e9b8ba",
+      "after_git_blob": "6530c4ae8c71faacadd863c87d267927de71d9a1",
+      "bytes": 493702
+    },
+    {
+      "path": "tests/unit/scaffold/test_linux_gate_brain_composed.py",
+      "before_sha256": "cd6de80b63f94075e9d06bac6bd57357b17f00fab6f7468cf2a95e0693dfa332",
+      "after_sha256": "f083dcd1e08011debb8f309638788a4897d71da85eac28ec422c71df62674889",
+      "before_git_blob": "e91cdc534d1a061571c2241cdf6cf2f5665f6acc",
+      "after_git_blob": "148852d994852b2c15e04d28278d2be0c6cfdb7c",
+      "bytes": 49443
+    }
+  ],
+  "checks": [
+    {
+      "argv": [
+        "git",
+        "apply",
+        "--check",
+        "--directory=.cache/p7-claude-provider/continuation-20261124/b6-composed-final-union-r234/gate-hook/apply-proof-v1",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\b6-composed-final-union-r234\\gate-hook\\B6_R234_GATE_VS_R23.full-index.patch"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "apply",
+        "--directory=.cache/p7-claude-provider/continuation-20261124/b6-composed-final-union-r234/gate-hook/apply-proof-v1",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\b6-composed-final-union-r234\\gate-hook\\B6_R234_GATE_VS_R23.full-index.patch"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    }
+  ],
+  "byte_verified_after_apply": true,
+  "tracked_source_or_parent_shadow_written": false,
+  "runtime_executed": false,
+  "deletions": false
+}

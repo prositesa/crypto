@@ -1,0 +1,113 @@
+{
+  "format": "p7.b6.r234.gate-static.v1",
+  "verdict": "RED",
+  "source": {
+    "scripts/linux_gate.py": {
+      "sha256": "e283681cef34a7d7a5244906f0f078bed360b3ec26296658682f2943b2202ca5",
+      "bytes": 493653,
+      "AST": "PARSED",
+      "top_level_nodes": 622
+    },
+    "tests/unit/scaffold/test_linux_gate_brain_composed.py": {
+      "sha256": "4af48f7dbd0de3730cf776f807fb696ba6a24e4557999116db7b8589b4cb9536",
+      "bytes": 49429,
+      "AST": "PARSED",
+      "top_level_nodes": 67
+    }
+  },
+  "checks": [
+    {
+      "tool": "ruff-check",
+      "path": "scripts/linux_gate.py",
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "check",
+        "--no-cache",
+        "--stdin-filename",
+        "scripts/linux_gate.py",
+        "-"
+      ],
+      "cwd": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\b6-composed-final-union-r234\\shadow",
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "tool": "ruff-format",
+      "path": "scripts/linux_gate.py",
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "format",
+        "--no-cache",
+        "--check",
+        "--stdin-filename",
+        "scripts/linux_gate.py",
+        "-"
+      ],
+      "cwd": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\b6-composed-final-union-r234\\shadow",
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "tool": "ruff-check",
+      "path": "tests/unit/scaffold/test_linux_gate_brain_composed.py",
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "check",
+        "--no-cache",
+        "--stdin-filename",
+        "tests/unit/scaffold/test_linux_gate_brain_composed.py",
+        "-"
+      ],
+      "cwd": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\b6-composed-final-union-r234\\shadow",
+      "exit": 1,
+      "stdout": "pytest-composite-assertion: [*] Assertion should be broken down into multiple parts\n   --> tests\\unit\\scaffold\\test_linux_gate_brain_composed.py:988:5\n    |\n986 |     poison = case[\"security\"][\"poisoned_parent\"]\n987 |     assert poison[\"unobserved_surfaces\"] == [\"argv\", \"env\", \"stdin\", \"cwd\"]\n988 |     assert \"observation\" not in case and \"image_exit\" not in case\n    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n989 |     for field in (\"surface_reads\", \"surface_sha256\", \"surface_bytes\", \"canary_hits\"):\n990 |         assert set(poison[field]) == {\"logs\", \"results\"}\n    |\nhelp: Break down assertion into multiple parts\n    |\n987 |     assert poison[\"unobserved_surfaces\"] == [\"argv\", \"env\", \"stdin\", \"cwd\"]\n    -     assert \"observation\" not in case and \"image_exit\" not in case\n988 +     assert \"observation\" not in case\n989 +     assert \"image_exit\" not in case\n990 |     for field in (\"surface_reads\", \"surface_sha256\", \"surface_bytes\", \"canary_hits\"):\n    |\n\npytest-composite-assertion: [*] Assertion should be broken down into multiple parts\n    --> tests\\unit\\scaffold\\test_linux_gate_brain_composed.py:1135:5\n     |\n1133 |     assert row[\"bytes\"] == 0\n1134 |     assert row[\"sha256\"] == case[\"observation\"][\"stdin_sha256\"] == hashlib.sha256(b\"\").hexdigest()\n1135 |     assert row[\"reader_uid\"] == 1101 and row[\"reader_pid\"] == case[\"observation\"][\"pid\"]\n     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n1136 |     assert poison[\"unobserved_surfaces\"] == []\n1137 |     assert gate.brain_composed_native_findings(result, inputs, RUN) == []\n     |\nhelp: Break down assertion into multiple parts\n     |\n1134 |     assert row[\"sha256\"] == case[\"observation\"][\"stdin_sha256\"] == hashlib.sha256(b\"\").hexdigest()\n     -     assert row[\"reader_uid\"] == 1101 and row[\"reader_pid\"] == case[\"observation\"][\"pid\"]\n1135 +     assert row[\"reader_uid\"] == 1101\n1136 +     assert row[\"reader_pid\"] == case[\"observation\"][\"pid\"]\n1137 |     assert poison[\"unobserved_surfaces\"] == []\n     |\n\nFound 2 errors.\n[*] 2 fixable with the `--fix` option.\n",
+      "stderr": ""
+    },
+    {
+      "tool": "ruff-format",
+      "path": "tests/unit/scaffold/test_linux_gate_brain_composed.py",
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "format",
+        "--no-cache",
+        "--check",
+        "--stdin-filename",
+        "tests/unit/scaffold/test_linux_gate_brain_composed.py",
+        "-"
+      ],
+      "cwd": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\b6-composed-final-union-r234\\shadow",
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "tool": "normal-project-strict-mypy",
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/mypy.exe",
+        "--config-file",
+        "pyproject.toml",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\b6-composed-final-union-r234\\gate-hook\\mypy-cache",
+        "--shadow-file",
+        "scripts/linux_gate.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\b6-composed-final-union-r234\\gate-hook\\source\\scripts\\linux_gate.py",
+        "--shadow-file",
+        "tests/unit/scaffold/test_linux_gate_brain_composed.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\b6-composed-final-union-r234\\gate-hook\\source\\tests\\unit\\scaffold\\test_linux_gate_brain_composed.py",
+        "scripts/linux_gate.py",
+        "tests/unit/scaffold/test_linux_gate_brain_composed.py"
+      ],
+      "cwd": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\b6-composed-final-union-r234\\shadow",
+      "exit": 0,
+      "stdout": "Success: no issues found in 2 source files\r\n",
+      "stderr": ""
+    }
+  ],
+  "source_before_after_held": true,
+  "normal_project_strict_mypy": true,
+  "product_imports_or_tests_executed": false,
+  "runtime_executed": false,
+  "review_or_qualification_granted": false
+}

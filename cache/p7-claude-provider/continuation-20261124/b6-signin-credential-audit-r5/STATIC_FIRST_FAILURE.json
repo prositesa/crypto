@@ -1,0 +1,85 @@
+{
+  "format": "p7.r5.signin-audit.static.v1",
+  "base": "e191dd12a31089c465ce56c54016e378a58c9b56",
+  "source": {
+    "tests/unit/brain/fakecli/fake_signin.py": {
+      "sha256": "3c7bb6ae87843e4859743531cbdc36bc43d70d16b787ea5bebd611f1118743ed",
+      "bytes": 4190,
+      "AST": "PARSED"
+    },
+    "tests/unit/deploy/brain_credential_audit.py": {
+      "sha256": "66b8cbb0f9f0bc273526279b7766d323080f7c3578242a769dda33bdf5ce7c79",
+      "bytes": 10769,
+      "AST": "PARSED"
+    },
+    "tests/unit/deploy/brain_signin_controls.py": {
+      "sha256": "9c155dee43269d76dd258004388df5f23dc6a9407051f5a0e6422c48cd259c43",
+      "bytes": 14621,
+      "AST": "PARSED"
+    }
+  },
+  "checks": [
+    {
+      "tool": "ruff-check",
+      "path": "tests/unit/brain/fakecli/fake_signin.py",
+      "exit": 0,
+      "stdout": "[]",
+      "stderr": ""
+    },
+    {
+      "tool": "ruff-format",
+      "path": "tests/unit/brain/fakecli/fake_signin.py",
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "tool": "ruff-check",
+      "path": "tests/unit/deploy/brain_credential_audit.py",
+      "exit": 1,
+      "stdout": "[\n  {\n    \"cell\": null,\n    \"code\": \"N818\",\n    \"end_location\": {\n      \"column\": 28,\n      \"row\": 48\n    },\n    \"filename\": \"C:\\\\Users\\\\NSDAA\\\\CRYPTO\\\\tests\\\\unit\\\\deploy\\\\brain_credential_audit.py\",\n    \"fix\": null,\n    \"location\": {\n      \"column\": 7,\n      \"row\": 48\n    },\n    \"message\": \"Exception name `CredentialOpenBlocked` should be named with an Error suffix\",\n    \"name\": \"error-suffix-on-exception-name\",\n    \"noqa_row\": 48,\n    \"severity\": \"error\",\n    \"url\": \"https://docs.astral.sh/ruff/rules/error-suffix-on-exception-name\"\n  },\n  {\n    \"cell\": null,\n    \"code\": \"PTH115\",\n    \"end_location\": {\n      \"column\": 35,\n      \"row\": 148\n    },\n    \"filename\": \"C:\\\\Users\\\\NSDAA\\\\CRYPTO\\\\tests\\\\unit\\\\deploy\\\\brain_credential_audit.py\",\n    \"fix\": {\n      \"applicability\": \"unsafe\",\n      \"edits\": [\n        {\n          \"content\": \"from pathlib import Path, PurePosixPath\",\n          \"end_location\": {\n            \"column\": 40,\n            \"row\": 18\n          },\n          \"location\": {\n            \"column\": 1,\n            \"row\": 18\n          }\n        },\n        {\n          \"content\": \"Path(f\\\"/proc/self/fd/{raw_path}\\\").readlink()\",\n          \"end_location\": {\n            \"column\": 64,\n            \"row\": 148\n          },\n          \"location\": {\n            \"column\": 24,\n            \"row\": 148\n          }\n        }\n      ],\n      \"message\": \"Replace with `Path(...).readlink()`\"\n    },\n    \"location\": {\n      \"column\": 24,\n      \"row\": 148\n    },\n    \"message\": \"`os.readlink()` should be replaced by `Path.readlink()`\",\n    \"name\": \"os-readlink\",\n    \"noqa_row\": 148,\n    \"severity\": \"error\",\n    \"url\": \"https://docs.astral.sh/ruff/rules/os-readlink\"\n  },\n  {\n    \"cell\": null,\n    \"code\": \"PYI034\",\n    \"end_location\": {\n      \"column\": 18,\n      \"row\": 209\n    },\n    \"filename\": \"C:\\\\Users\\\\NSDAA\\\\CRYPTO\\\\tests\\\\unit\\\\deploy\\\\brain_credential_audit.py\",\n    \"fix\": {\n      \"applicability\": \"unsafe\",\n      \"edits\": [\n        {\n          \"content\": \"from typing import TYPE_CHECKING, Final, Literal, Self\",\n          \"end_location\": {\n            \"column\": 49,\n            \"row\": 19\n          },\n          \"location\": {\n            \"column\": 1,\n            \"row\": 19\n          }\n        },\n        {\n          \"content\": \"Self\",\n          \"end_location\": {\n            \"column\": 43,\n            \"row\": 209\n          },\n          \"location\": {\n            \"column\": 28,\n            \"row\": 209\n          }\n        }\n      ],\n      \"message\": \"Use `Self` as return type\"\n    },\n    \"location\": {\n      \"column\": 9,\n      \"row\": 209\n    },\n    \"message\": \"`__enter__` methods in classes like `CredentialAudit` usually return `self` at runtime\",\n    \"name\": \"non-self-return-type\",\n    \"noqa_row\": 209,\n    \"severity\": \"error\",\n    \"url\": \"https://docs.astral.sh/ruff/rules/non-self-return-type\"\n  }\n]",
+      "stderr": ""
+    },
+    {
+      "tool": "ruff-format",
+      "path": "tests/unit/deploy/brain_credential_audit.py",
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "tool": "ruff-check",
+      "path": "tests/unit/deploy/brain_signin_controls.py",
+      "exit": 1,
+      "stdout": "[\n  {\n    \"cell\": null,\n    \"code\": \"PLR0915\",\n    \"end_location\": {\n      \"column\": 24,\n      \"row\": 287\n    },\n    \"filename\": \"C:\\\\Users\\\\NSDAA\\\\CRYPTO\\\\tests\\\\unit\\\\deploy\\\\brain_signin_controls.py\",\n    \"fix\": null,\n    \"location\": {\n      \"column\": 11,\n      \"row\": 287\n    },\n    \"message\": \"Too many statements (69 > 50)\",\n    \"name\": \"too-many-statements\",\n    \"noqa_row\": 287,\n    \"severity\": \"error\",\n    \"url\": \"https://docs.astral.sh/ruff/rules/too-many-statements\"\n  }\n]",
+      "stderr": ""
+    },
+    {
+      "tool": "ruff-format",
+      "path": "tests/unit/deploy/brain_signin_controls.py",
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "tool": "normal-project-strict-mypy",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\mypy.exe",
+        "--config-file",
+        "pyproject.toml",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\b6-signin-credential-audit-r5\\mypy-cache",
+        "tests/unit/brain/fakecli/fake_signin.py",
+        "tests/unit/deploy/brain_credential_audit.py",
+        "tests/unit/deploy/brain_signin_controls.py"
+      ],
+      "cwd": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\b6-signin-credential-audit-r5\\shadow",
+      "exit": 1,
+      "stdout": "tests\\unit\\deploy\\brain_signin_controls.py:360: error: Name \"terminal\" may be undefined  [possibly-undefined]\r\ntests\\unit\\deploy\\brain_signin_controls.py:364: error: Name \"terminal\" may be undefined  [possibly-undefined]\r\ntests\\unit\\deploy\\brain_signin_controls.py:367: error: Name \"terminal\" may be undefined  [possibly-undefined]\r\ntests\\unit\\deploy\\brain_signin_controls.py:370: error: Name \"terminal\" may be undefined  [possibly-undefined]\r\nFound 4 errors in 1 file (checked 3 source files)\r\n",
+      "stderr": ""
+    }
+  ],
+  "static_only": true,
+  "product_imports_or_tests_executed": false,
+  "verdict": "RED"
+}

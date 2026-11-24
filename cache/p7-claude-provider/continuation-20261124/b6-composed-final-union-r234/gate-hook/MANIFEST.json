@@ -1,0 +1,131 @@
+{
+  "format": "p7.b6.r234.gate-proposal.v1",
+  "status": "CACHE_ONLY_READY_FOR_CONTEXTUAL_PARENT_UNION",
+  "actual_base_git": "e191dd12a31089c465ce56c54016e378a58c9b56",
+  "frozen_R23_manifest_sha256": "390605050a68ad01575b187e86f0795f6120eee34e30b562f8393c22ffe1ed01",
+  "frozen_R4_manifest_sha256": "ecc66ef2fffa924a6be23ce10d51d303f00465147ee36fa8d2daaedd0332fb14",
+  "owner": "/root/p7_b6_composed_acceptance/b6_original_chain_review",
+  "source_owner": "P6",
+  "scope": [
+    {
+      "path": "scripts/linux_gate.py",
+      "before_sha256": "14b68e9f97751079bde8accc27ce47fa3964797492fb29eeb46957fb0ed470a7",
+      "after_sha256": "2b7c848fa474ada068566a376406af575c2f4ec8913a47c67e2ab9248502de13",
+      "before_git_blob": "2403321624fa88f0de68ae4a013baddd02e9b8ba",
+      "after_git_blob": "6530c4ae8c71faacadd863c87d267927de71d9a1",
+      "bytes": 493702
+    },
+    {
+      "path": "tests/unit/scaffold/test_linux_gate_brain_composed.py",
+      "before_sha256": "cd6de80b63f94075e9d06bac6bd57357b17f00fab6f7468cf2a95e0693dfa332",
+      "after_sha256": "f083dcd1e08011debb8f309638788a4897d71da85eac28ec422c71df62674889",
+      "before_git_blob": "e91cdc534d1a061571c2241cdf6cf2f5665f6acc",
+      "after_git_blob": "148852d994852b2c15e04d28278d2be0c6cfdb7c",
+      "bytes": 49443
+    }
+  ],
+  "patch": {
+    "path": "B6_R234_GATE_VS_R23.full-index.patch",
+    "sha256": "27bc3ee9e993dee772e9d6b49e8d8a627bb1bdba74dd80b878cd8aada9cfdf7a"
+  },
+  "static": {
+    "path": "STATIC.json",
+    "sha256": "c31af5759d2580c3cc38ca18e084526b6179956a741960acb583daae539a1b14",
+    "verdict": "GREEN"
+  },
+  "AST_outside_delta": {
+    "path": "AST_OUTSIDE_DELTA.json",
+    "sha256": "504583714a37379b5efada33002042c919bf13282432b1f209dfb7db11acddbe"
+  },
+  "prepared_test_functions": 44,
+  "prepared_parameter_cells_not_executed": 226,
+  "producer_contract": "CONTRACT.md",
+  "controls_and_genuine_mutant_plan": "CONTROLS.md",
+  "tracked_source_worktree_or_parent_shadow_write": false,
+  "product_imports_or_tests_executed": false,
+  "runtime_or_SSH_Docker_provider_executed": false,
+  "deletions": false,
+  "source_review_or_qualification_or_phase_granted": false,
+  "artifacts": [
+    {
+      "path": "CONTRACT.md",
+      "sha256": "4d9920680bd31d62f483f121f7bd535fca62e48aaf8307b560e4cb784b490aeb",
+      "bytes": 4159
+    },
+    {
+      "path": "CONTROLS.md",
+      "sha256": "49cb22572666a1fa4d650aa116c0c23fa0722329547e570acb9ad6eb8db53682",
+      "bytes": 3069
+    },
+    {
+      "path": "LESSON.md",
+      "sha256": "3f86183bd7c2b251916fae4ede254307475eb1ff5879b6c4a94760e55f3f5063",
+      "bytes": 477
+    },
+    {
+      "path": "STATIC.json",
+      "sha256": "c31af5759d2580c3cc38ca18e084526b6179956a741960acb583daae539a1b14",
+      "bytes": 4061
+    },
+    {
+      "path": "STATIC_FIRST.json",
+      "sha256": "c470926fee0e7e787de6053ece6cf3491288e4fa061d356564493705cbb22be9",
+      "bytes": 6296
+    },
+    {
+      "path": "AST_OUTSIDE_DELTA.json",
+      "sha256": "504583714a37379b5efada33002042c919bf13282432b1f209dfb7db11acddbe",
+      "bytes": 16262
+    },
+    {
+      "path": "PATCH_PROOF.json",
+      "sha256": "c651dd9f4809a7010e11ea5a68874287dcb0235be87d8c9c322e4601d9a1e635",
+      "bytes": 2245
+    },
+    {
+      "path": "B6_R234_GATE_VS_R23.full-index.patch",
+      "sha256": "27bc3ee9e993dee772e9d6b49e8d8a627bb1bdba74dd80b878cd8aada9cfdf7a",
+      "bytes": 55585
+    },
+    {
+      "path": "build_gate_union.py",
+      "sha256": "2c9c4ccc950b4f8212e2c4e773fee5486056eecf5e72ee7e81daa0be77540447",
+      "bytes": 14873
+    },
+    {
+      "path": "extra_tests.py.txt",
+      "sha256": "59bf13d84ee854ae5f7744d0337ba56bb04c72f17520f321d0fbdf981d36a74b",
+      "bytes": 10271
+    },
+    {
+      "path": "static_gate.py",
+      "sha256": "b0f48e4669ff133900dc0290f5a258757724b5ddfb9badf10cba477554537ee1",
+      "bytes": 2853
+    },
+    {
+      "path": "prove_gate.py",
+      "sha256": "76ab6d94942bf127d0c936a037f9294bfaa491923ddc208101fb081a22e17880",
+      "bytes": 8863
+    },
+    {
+      "path": "source/scripts/linux_gate.py",
+      "sha256": "2b7c848fa474ada068566a376406af575c2f4ec8913a47c67e2ab9248502de13",
+      "bytes": 493702
+    },
+    {
+      "path": "before/scripts/linux_gate.py",
+      "sha256": "14b68e9f97751079bde8accc27ce47fa3964797492fb29eeb46957fb0ed470a7",
+      "bytes": 479150
+    },
+    {
+      "path": "source/tests/unit/scaffold/test_linux_gate_brain_composed.py",
+      "sha256": "f083dcd1e08011debb8f309638788a4897d71da85eac28ec422c71df62674889",
+      "bytes": 49443
+    },
+    {
+      "path": "before/tests/unit/scaffold/test_linux_gate_brain_composed.py",
+      "sha256": "cd6de80b63f94075e9d06bac6bd57357b17f00fab6f7468cf2a95e0693dfa332",
+      "bytes": 29658
+    }
+  ]
+}

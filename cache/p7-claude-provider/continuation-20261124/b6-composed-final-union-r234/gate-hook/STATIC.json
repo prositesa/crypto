@@ -1,0 +1,113 @@
+{
+  "format": "p7.b6.r234.gate-static.v1",
+  "verdict": "GREEN",
+  "source": {
+    "scripts/linux_gate.py": {
+      "sha256": "2b7c848fa474ada068566a376406af575c2f4ec8913a47c67e2ab9248502de13",
+      "bytes": 493702,
+      "AST": "PARSED",
+      "top_level_nodes": 622
+    },
+    "tests/unit/scaffold/test_linux_gate_brain_composed.py": {
+      "sha256": "f083dcd1e08011debb8f309638788a4897d71da85eac28ec422c71df62674889",
+      "bytes": 49443,
+      "AST": "PARSED",
+      "top_level_nodes": 67
+    }
+  },
+  "checks": [
+    {
+      "tool": "ruff-check",
+      "path": "scripts/linux_gate.py",
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "check",
+        "--no-cache",
+        "--stdin-filename",
+        "scripts/linux_gate.py",
+        "-"
+      ],
+      "cwd": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\b6-composed-final-union-r234\\shadow",
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "tool": "ruff-format",
+      "path": "scripts/linux_gate.py",
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "format",
+        "--no-cache",
+        "--check",
+        "--stdin-filename",
+        "scripts/linux_gate.py",
+        "-"
+      ],
+      "cwd": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\b6-composed-final-union-r234\\shadow",
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "tool": "ruff-check",
+      "path": "tests/unit/scaffold/test_linux_gate_brain_composed.py",
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "check",
+        "--no-cache",
+        "--stdin-filename",
+        "tests/unit/scaffold/test_linux_gate_brain_composed.py",
+        "-"
+      ],
+      "cwd": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\b6-composed-final-union-r234\\shadow",
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "tool": "ruff-format",
+      "path": "tests/unit/scaffold/test_linux_gate_brain_composed.py",
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "format",
+        "--no-cache",
+        "--check",
+        "--stdin-filename",
+        "tests/unit/scaffold/test_linux_gate_brain_composed.py",
+        "-"
+      ],
+      "cwd": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\b6-composed-final-union-r234\\shadow",
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "tool": "normal-project-strict-mypy",
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/mypy.exe",
+        "--config-file",
+        "pyproject.toml",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\b6-composed-final-union-r234\\gate-hook\\mypy-cache",
+        "--shadow-file",
+        "scripts/linux_gate.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\b6-composed-final-union-r234\\gate-hook\\source\\scripts\\linux_gate.py",
+        "--shadow-file",
+        "tests/unit/scaffold/test_linux_gate_brain_composed.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\b6-composed-final-union-r234\\gate-hook\\source\\tests\\unit\\scaffold\\test_linux_gate_brain_composed.py",
+        "scripts/linux_gate.py",
+        "tests/unit/scaffold/test_linux_gate_brain_composed.py"
+      ],
+      "cwd": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\b6-composed-final-union-r234\\shadow",
+      "exit": 0,
+      "stdout": "Success: no issues found in 2 source files\r\n",
+      "stderr": ""
+    }
+  ],
+  "source_before_after_held": true,
+  "normal_project_strict_mypy": true,
+  "product_imports_or_tests_executed": false,
+  "runtime_executed": false,
+  "review_or_qualification_granted": false
+}

@@ -8,6 +8,7 @@ any granted descriptor is closed without reading a single content byte.
 
 from __future__ import annotations
 
+import asyncio
 import errno
 import hashlib
 import json
@@ -18,6 +19,7 @@ import sys
 from contextlib import ExitStack, contextmanager
 from typing import TYPE_CHECKING
 
+from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.brain.fakecli.fake_cli import surface_read
 
 from trader_domain.brain_specs import (
@@ -159,10 +161,17 @@ def read_owned_log(fd: int, source_pid: int, canaries: dict[str, str]) -> dict[s
 
 
 def summarize_reads(
-    canaries: dict[str, str], reads: dict[str, list[dict[str, object]]]
+    canaries: dict[str, str],
+    reads: dict[str, list[dict[str, object]]],
+    *,
+    unobserved_surfaces: tuple[str, ...] = (),
 ) -> dict[str, object]:
     """Only content-free per-read scalars leave the finite fixture."""
-    assert set(reads) == set(SURFACES)
+    assert len(unobserved_surfaces) == len(set(unobserved_surfaces))
+    assert all(name in SURFACES for name in unobserved_surfaces)
+    assert tuple(name for name in SURFACES if name in unobserved_surfaces) == unobserved_surfaces
+    assert set(reads) == set(SURFACES) - set(unobserved_surfaces)
+    assert reads
     starts: list[int] = []
     ends: list[int] = []
     hashes: dict[str, str] = {}
@@ -183,7 +192,7 @@ def summarize_reads(
             assert type(size) is int
             assert type(count) is int
             assert 0 < before <= after
-            assert 0 < size <= SURFACE_CAP
+            assert (0 <= size <= SURFACE_CAP) if name == "stdin" else (0 < size <= SURFACE_CAP)
             assert count >= 0
             starts.append(before)
             ends.append(after)
@@ -203,6 +212,7 @@ def summarize_reads(
         "scan_started_mono_ns": min(starts),
         "scan_finished_mono_ns": max(ends),
         "surface_reads": reads,
+        "unobserved_surfaces": list(unobserved_surfaces),
     }
 
 
@@ -250,3 +260,35 @@ def require_proc_denial(probe: dict[str, object]) -> None:
         assert row["opened"] is False
         assert row["errno"] == errno.EACCES
         assert row["bytes_read"] == 0
+
+
+async def guarded_ready(ready: tuple[int, int, int] | None) -> None:
+    """Existing Root ready/go handshake after a real protected client/session exists."""
+    if ready is None:
+        return
+    report, proceed, guarded_ns = ready
+    assert guarded_ns > 0
+    packet = b"R" + guarded_ns.to_bytes(8, "big")
+    assert os.write(report, packet) == len(packet)
+    loop = asyncio.get_running_loop()
+    future: asyncio.Future[bytes] = loop.create_future()
+
+    def available() -> None:
+        if not future.done():
+            future.set_result(os.read(proceed, 1))
+
+    loop.add_reader(proceed, available)
+    try:
+        async with asyncio.timeout(FUNCTIONAL_JOURNAL_WAIT_MS / 1000):
+            assert await future == b"G"
+    finally:
+        primary = sys.exception()
+        try:
+            loop.remove_reader(proceed)
+        finally:
+            try:
+                os.close(proceed)
+            except BaseException as failure:
+                if primary is not None:
+                    raise primary from failure
+                raise

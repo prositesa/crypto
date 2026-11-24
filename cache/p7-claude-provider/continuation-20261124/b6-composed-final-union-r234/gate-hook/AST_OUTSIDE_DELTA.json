@@ -1,0 +1,374 @@
+{
+  "format": "p7.b6.r234.gate-preservation.v1",
+  "base_git": "e191dd12a31089c465ce56c54016e378a58c9b56",
+  "R23_manifest_sha256": "390605050a68ad01575b187e86f0795f6120eee34e30b562f8393c22ffe1ed01",
+  "R4_manifest_sha256": "ecc66ef2fffa924a6be23ce10d51d303f00465147ee36fa8d2daaedd0332fb14",
+  "contextual_delta": [
+    {
+      "path": "scripts/linux_gate.py",
+      "old_named_nodes": 576,
+      "unchanged_named_nodes": 566,
+      "changed_nodes": [
+        "_BRAIN_COMPOSED_EXPECTATIONS",
+        "_BRAIN_COMPOSED_REQUIRED_SOURCE",
+        "_brain_composed_image_exit_refused",
+        "_brain_composed_observation_refused",
+        "_brain_composed_poison_refused",
+        "_brain_composed_proc_refused",
+        "_brain_composed_runner_refused",
+        "_brain_composed_surface_read_refused",
+        "_brain_composed_target_checks_refused",
+        "brain_composed_native_findings"
+      ],
+      "new_nodes": [
+        "_BRAIN_COMPOSED_FUNCTIONAL_WAIT_NS",
+        "_BRAIN_COMPOSED_RSS_ALLOCATION_BYTES",
+        "_BRAIN_COMPOSED_RSS_CAP_BYTES",
+        "_BRAIN_COMPOSED_RUNNER_UID",
+        "_BRAIN_COMPOSED_SPECIALS",
+        "_brain_composed_cancel_refused",
+        "_brain_composed_exec_failure_refused",
+        "_brain_composed_memory_refused",
+        "_brain_composed_status_refused",
+        "_brain_composed_surface_sources_refused"
+      ],
+      "missing": [],
+      "unnamed_imports_and_expressions_held": true
+    },
+    {
+      "path": "tests/unit/scaffold/test_linux_gate_brain_composed.py",
+      "old_named_nodes": 33,
+      "unchanged_named_nodes": 29,
+      "changed_nodes": [
+        "EXPECTED",
+        "SCENARIOS",
+        "_grammar_data",
+        "_security_grammar_data"
+      ],
+      "new_nodes": [
+        "test_all_twenty_six_paths_keep_their_actual_security_process_roles",
+        "test_core_cancel_binds_the_original_runner_peer_read_to_real_core_worker",
+        "test_core_cancel_requires_both_actual_result_readers",
+        "test_core_cancel_requires_every_actual_log_writer_once",
+        "test_core_wire_result_cannot_be_replaced_by_a_second_runner_read",
+        "test_core_wire_result_reader_is_bound_to_actual_uid1001_worker",
+        "test_exec_failure_does_not_accept_an_image_exit_or_cli_observation",
+        "test_global_attacker_identity_is_unique_even_with_all_local_reads_rebound",
+        "test_log_writer_count_cannot_hide_a_missing_source_with_a_duplicate",
+        "test_model_refusal_never_accepts_a_fabricated_cli_observation",
+        "test_nonexecuted_cli_routes_still_require_live_runner_open_eacces",
+        "test_nonexecuted_cli_surfaces_are_explicitly_unobserved",
+        "test_ordinary_stdin_cannot_borrow_the_status_empty_eof_rule",
+        "test_partial_routes_cannot_omit_their_remaining_actual_surface",
+        "test_partial_routes_still_scan_actual_logs_and_results",
+        "test_partial_surface_declaration_is_exact_and_mandatory",
+        "test_real_cli_routes_cannot_discard_read_surfaces_as_unobserved",
+        "test_receipt_grammar_distinguishes_the_twenty_six_original_paths",
+        "test_special_routes_require_actual_distinct_receipt_contracts",
+        "test_status_stdin_has_a_real_empty_eof_read",
+        "test_unobserved_surface_never_accepts_zero_or_hash_placeholders"
+      ],
+      "missing": [],
+      "unnamed_imports_and_expressions_held": true
+    }
+  ],
+  "actual_e191_descriptor_helper_and_real_pipe_fault_oracle_AST_held": true,
+  "all_frozen_R23_R4_negative_and_positive_test_function_AST_held": {
+    "b6-security-calls-union-r23": [
+      "test_a_different_errno_never_proves_the_live_guard",
+      "test_admission_refusal_keeps_its_own_security_observations",
+      "test_changed_process_result_or_cleanup_fact_cannot_qualify",
+      "test_clock_reads_must_bracket_the_real_result_and_advance_between_cells",
+      "test_composed_case_has_the_same_packed_and_loaded_declaration",
+      "test_composed_selector_is_closed_to_phase7_b_without_arguments",
+      "test_image_exit_external_types_and_terminal_contract_refuse",
+      "test_last_cell_cannot_reuse_a_previous_cells_security_process",
+      "test_missing_original_composition_input_refuses_before_artifacts",
+      "test_old_two_cell_receipt_does_not_claim_the_additional_sixteen_calls",
+      "test_one_canary_hit_on_any_actual_surface_refuses",
+      "test_ordinary_reason_process_or_expired_reset_cannot_be_replaced",
+      "test_partial_worker_pipe_acquisition_retires_the_first_owned_pair",
+      "test_poisoned_parent_names_cover_the_original_forbidden_policy",
+      "test_receipt_grammar_accepts_only_the_eighteen_ordinary_original_cases",
+      "test_receipt_grammar_accepts_only_the_two_bounded_original_cases",
+      "test_reset_crossed_during_the_classification_bracket_is_not_guessed",
+      "test_security_controls_cover_every_declared_regular_call",
+      "test_signal_exit_requires_the_actual_matching_image_wait_status",
+      "test_stdin_read_hash_must_match_the_original_fake_read_witness",
+      "test_the_previous_receipt_without_security_is_explicitly_incomplete",
+      "test_unmeasured_or_unbound_security_facts_never_qualify",
+      "test_version_correlation_refusal_keeps_its_actual_type_and_no_cli_fields"
+    ],
+    "b6-special-scenarios-r4": [
+      "test_changed_process_result_or_cleanup_fact_cannot_qualify",
+      "test_clock_reads_must_bracket_the_real_result_and_advance_between_cells",
+      "test_composed_case_has_the_same_packed_and_loaded_declaration",
+      "test_composed_selector_is_closed_to_phase7_b_without_arguments",
+      "test_core_cancel_binds_the_original_runner_peer_read_to_real_core_worker",
+      "test_image_exit_external_types_and_terminal_contract_refuse",
+      "test_missing_original_composition_input_refuses_before_artifacts",
+      "test_model_refusal_never_accepts_a_fabricated_cli_observation",
+      "test_old_two_cell_receipt_does_not_claim_the_additional_sixteen_calls",
+      "test_ordinary_reason_process_or_expired_reset_cannot_be_replaced",
+      "test_receipt_grammar_distinguishes_the_twenty_six_original_paths",
+      "test_reset_crossed_during_the_classification_bracket_is_not_guessed",
+      "test_signal_exit_requires_the_actual_matching_image_wait_status",
+      "test_special_routes_require_actual_distinct_receipt_contracts",
+      "test_version_correlation_refusal_keeps_its_actual_type_and_no_cli_fields"
+    ]
+  },
+  "R4_status_failure_memory_Core_schemas_AST_held": true,
+  "unrelated_Gate_selector_fence_Role22_Source17_55_timer180_nodes_held": true,
+  "scenario_count": 26,
+  "required_source": [
+    "deploy/router/brain_account_homes.py",
+    "deploy/router/brain_root_policy.py",
+    "deploy/router/brain_spawn_helper.py",
+    "deps/locks/safebox.lock",
+    "requirements-dev.lock",
+    "requirements.lock",
+    "scripts/linux_gate.py",
+    "scripts/linux_si9_root_control.py",
+    "scripts/linux_trade_portal_control.py",
+    "scripts/linux_trade_portal_data.py",
+    "src/trader_domain/brain_specs.py",
+    "src/trader_harness/supervisor/account_control.py",
+    "src/trader_harness/supervisor/attest_client.py",
+    "src/trader_harness/supervisor/attest_output.py",
+    "src/trader_harness/supervisor/invocation.py",
+    "src/trader_harness/supervisor/link.py",
+    "src/trader_harness/supervisor/runner.py",
+    "src/trader_harness/supervisor/startup.py",
+    "src/trader_safebox/attestd/data/deciders.toml",
+    "src/trader_safebox/attestd/execution.py",
+    "src/trader_safebox/attestd/helper_client.py",
+    "src/trader_safebox/attestd/reply.py",
+    "src/trader_safebox/attestd/server.py",
+    "src/trader_safebox/attestd/spawn_profile.py",
+    "src/trader_safebox/attestd/status_execution.py",
+    "src/trader_safebox/attestd/status_protocol.py",
+    "src/trader_safebox/data/MANIFEST.toml",
+    "tests/fixtures/brain/claude_cli/s01-schema-valid.json",
+    "tests/fixtures/brain/claude_cli/s02-schema-unsatisfiable.json",
+    "tests/fixtures/brain/claude_cli/s03-empty-stdout.json",
+    "tests/fixtures/brain/claude_cli/s04-exit-zero-failure.json",
+    "tests/fixtures/brain/claude_cli/s05-nonzero-exit-with-answer.json",
+    "tests/fixtures/brain/claude_cli/s06-answer-only-in-text.json",
+    "tests/fixtures/brain/claude_cli/s07-truncated-stream.json",
+    "tests/fixtures/brain/claude_cli/s08-two-results.json",
+    "tests/fixtures/brain/claude_cli/s09-tool-enabled.json",
+    "tests/fixtures/brain/claude_cli/s10-signed-out-call.json",
+    "tests/fixtures/brain/claude_cli/s11-signed-out-status.json",
+    "tests/fixtures/brain/claude_cli/s12-version-mismatch.json",
+    "tests/fixtures/brain/claude_cli/s13-quota-with-reset.json",
+    "tests/fixtures/brain/claude_cli/s14-quota-no-reset.json",
+    "tests/fixtures/brain/claude_cli/s15-server-throttle.json",
+    "tests/fixtures/brain/claude_cli/s16-model-refused.json",
+    "tests/fixtures/brain/claude_cli/s17-overloaded.json",
+    "tests/fixtures/brain/claude_cli/s18-deadline-stop.json",
+    "tests/fixtures/brain/claude_cli/s19-cancelled.json",
+    "tests/fixtures/brain/claude_cli/s20-memory-cap.json",
+    "tests/fixtures/brain/claude_cli/s21-output-cap.json",
+    "tests/fixtures/brain/claude_cli/s22-not-executable.json",
+    "tests/fixtures/brain/claude_cli/s23-crash-signal.json",
+    "tests/fixtures/brain/claude_cli/s24-invalid-flag.json",
+    "tests/fixtures/brain/claude_cli/s25-auth-method-refused.json",
+    "tests/fixtures/brain/claude_cli/s26-unknown-error.json",
+    "tests/support/journal_wait.py",
+    "tests/unit/brain/cli_fixtures.py",
+    "tests/unit/brain/fakecli/__init__.py",
+    "tests/unit/brain/fakecli/behaviours.json",
+    "tests/unit/brain/fakecli/fake_cli.py",
+    "tests/unit/brain/owned_fault_fixture.py",
+    "tests/unit/brain/test_wire.py",
+    "tests/unit/deploy/brain_call_scenarios.py",
+    "tests/unit/deploy/brain_security_controls.py",
+    "tests/unit/deploy/brain_special_process.py",
+    "tests/unit/deploy/brain_special_status.py",
+    "tests/unit/deploy/test_brain_spawn_helper.py"
+  ],
+  "test_functions": 44,
+  "prepared_parameter_cells": 226,
+  "prepared_tests": [
+    {
+      "name": "test_partial_worker_pipe_acquisition_retires_the_first_owned_pair",
+      "prepared_parameter_cells": 1
+    },
+    {
+      "name": "test_composed_selector_is_closed_to_phase7_b_without_arguments",
+      "prepared_parameter_cells": 1
+    },
+    {
+      "name": "test_composed_case_has_the_same_packed_and_loaded_declaration",
+      "prepared_parameter_cells": 1
+    },
+    {
+      "name": "test_missing_original_composition_input_refuses_before_artifacts",
+      "prepared_parameter_cells": 1
+    },
+    {
+      "name": "test_receipt_grammar_accepts_only_the_two_bounded_original_cases",
+      "prepared_parameter_cells": 1
+    },
+    {
+      "name": "test_changed_process_result_or_cleanup_fact_cannot_qualify",
+      "prepared_parameter_cells": 14
+    },
+    {
+      "name": "test_poisoned_parent_names_cover_the_original_forbidden_policy",
+      "prepared_parameter_cells": 1
+    },
+    {
+      "name": "test_one_canary_hit_on_any_actual_surface_refuses",
+      "prepared_parameter_cells": 6
+    },
+    {
+      "name": "test_unmeasured_or_unbound_security_facts_never_qualify",
+      "prepared_parameter_cells": 49
+    },
+    {
+      "name": "test_a_different_errno_never_proves_the_live_guard",
+      "prepared_parameter_cells": 8
+    },
+    {
+      "name": "test_the_previous_receipt_without_security_is_explicitly_incomplete",
+      "prepared_parameter_cells": 1
+    },
+    {
+      "name": "test_stdin_read_hash_must_match_the_original_fake_read_witness",
+      "prepared_parameter_cells": 1
+    },
+    {
+      "name": "test_receipt_grammar_accepts_only_the_eighteen_ordinary_original_cases",
+      "prepared_parameter_cells": 1
+    },
+    {
+      "name": "test_version_correlation_refusal_keeps_its_actual_type_and_no_cli_fields",
+      "prepared_parameter_cells": 1
+    },
+    {
+      "name": "test_ordinary_reason_process_or_expired_reset_cannot_be_replaced",
+      "prepared_parameter_cells": 5
+    },
+    {
+      "name": "test_signal_exit_requires_the_actual_matching_image_wait_status",
+      "prepared_parameter_cells": 1
+    },
+    {
+      "name": "test_old_two_cell_receipt_does_not_claim_the_additional_sixteen_calls",
+      "prepared_parameter_cells": 1
+    },
+    {
+      "name": "test_image_exit_external_types_and_terminal_contract_refuse",
+      "prepared_parameter_cells": 8
+    },
+    {
+      "name": "test_clock_reads_must_bracket_the_real_result_and_advance_between_cells",
+      "prepared_parameter_cells": 1
+    },
+    {
+      "name": "test_reset_crossed_during_the_classification_bracket_is_not_guessed",
+      "prepared_parameter_cells": 1
+    },
+    {
+      "name": "test_security_controls_cover_every_declared_regular_call",
+      "prepared_parameter_cells": 26
+    },
+    {
+      "name": "test_admission_refusal_keeps_its_own_security_observations",
+      "prepared_parameter_cells": 1
+    },
+    {
+      "name": "test_last_cell_cannot_reuse_a_previous_cells_security_process",
+      "prepared_parameter_cells": 1
+    },
+    {
+      "name": "test_receipt_grammar_distinguishes_the_twenty_six_original_paths",
+      "prepared_parameter_cells": 1
+    },
+    {
+      "name": "test_special_routes_require_actual_distinct_receipt_contracts",
+      "prepared_parameter_cells": 4
+    },
+    {
+      "name": "test_model_refusal_never_accepts_a_fabricated_cli_observation",
+      "prepared_parameter_cells": 1
+    },
+    {
+      "name": "test_core_cancel_binds_the_original_runner_peer_read_to_real_core_worker",
+      "prepared_parameter_cells": 1
+    },
+    {
+      "name": "test_all_twenty_six_paths_keep_their_actual_security_process_roles",
+      "prepared_parameter_cells": 1
+    },
+    {
+      "name": "test_nonexecuted_cli_surfaces_are_explicitly_unobserved",
+      "prepared_parameter_cells": 2
+    },
+    {
+      "name": "test_unobserved_surface_never_accepts_zero_or_hash_placeholders",
+      "prepared_parameter_cells": 32
+    },
+    {
+      "name": "test_partial_surface_declaration_is_exact_and_mandatory",
+      "prepared_parameter_cells": 8
+    },
+    {
+      "name": "test_real_cli_routes_cannot_discard_read_surfaces_as_unobserved",
+      "prepared_parameter_cells": 4
+    },
+    {
+      "name": "test_partial_routes_still_scan_actual_logs_and_results",
+      "prepared_parameter_cells": 4
+    },
+    {
+      "name": "test_partial_routes_cannot_omit_their_remaining_actual_surface",
+      "prepared_parameter_cells": 4
+    },
+    {
+      "name": "test_core_cancel_requires_both_actual_result_readers",
+      "prepared_parameter_cells": 2
+    },
+    {
+      "name": "test_core_wire_result_reader_is_bound_to_actual_uid1001_worker",
+      "prepared_parameter_cells": 4
+    },
+    {
+      "name": "test_core_wire_result_cannot_be_replaced_by_a_second_runner_read",
+      "prepared_parameter_cells": 1
+    },
+    {
+      "name": "test_core_cancel_requires_every_actual_log_writer_once",
+      "prepared_parameter_cells": 5
+    },
+    {
+      "name": "test_log_writer_count_cannot_hide_a_missing_source_with_a_duplicate",
+      "prepared_parameter_cells": 4
+    },
+    {
+      "name": "test_status_stdin_has_a_real_empty_eof_read",
+      "prepared_parameter_cells": 2
+    },
+    {
+      "name": "test_ordinary_stdin_cannot_borrow_the_status_empty_eof_rule",
+      "prepared_parameter_cells": 1
+    },
+    {
+      "name": "test_nonexecuted_cli_routes_still_require_live_runner_open_eacces",
+      "prepared_parameter_cells": 6
+    },
+    {
+      "name": "test_exec_failure_does_not_accept_an_image_exit_or_cli_observation",
+      "prepared_parameter_cells": 1
+    },
+    {
+      "name": "test_global_attacker_identity_is_unique_even_with_all_local_reads_rebound",
+      "prepared_parameter_cells": 6
+    }
+  ],
+  "product_imports_or_tests_executed": false,
+  "runtime_executed": false,
+  "review_or_qualification_granted": false,
+  "static_development_proof_is_not_runtime_authority": true
+}

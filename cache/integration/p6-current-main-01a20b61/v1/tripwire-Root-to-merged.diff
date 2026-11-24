@@ -1,0 +1,42 @@
+--- Root
++++ merged
+@@ -1,5 +1,39 @@
+ def test_no_host_clock_read_outside_the_clock_module() -> None:
+     findings = scan_files(scan_host_clock, ALL_CODE, exempt=frozenset({CLOCK_MODULE}))
++    # PUBLIC-RECORDER-RAW-CLOCK-20261124: archival receive time and pacing only.
++    # Each named helper must still contain exactly its one approved native read;
++    # a read elsewhere in either file remains a finding, like every trading read.
++    public_clocks = {
++        "scripts/public_market_recorder.py": {
++            "now_ms": "time.time_ns reads the host clock",
++            "monotonic_s": "time.monotonic reads the host clock",
++        },
++        "scripts/public_market_history.py": {
++            "utc_ms": "time.time_ns reads the host clock",
++            "monotonic_s": "time.monotonic reads the host clock",
++        },
++    }
++    for label, helpers in public_clocks.items():
++        path = PROJECT_ROOT / label
++        if path not in ALL_CODE:
++            continue
++        tree = parse_source(path.read_bytes(), label)
++        for name, detail in helpers.items():
++            functions = [
++                node
++                for node in tree.body
++                if isinstance(node, ast.FunctionDef) and node.name == name
++            ]
++            assert len(functions) == 1
++            function = functions[0]
++            reads = [
++                finding
++                for finding in findings
++                if finding.path == label
++                and function.lineno <= finding.line <= (function.end_lineno or function.lineno)
++            ]
++            assert [(read.rule, read.detail) for read in reads] == [("CLK-1", detail)]
++            findings = [finding for finding in findings if finding not in reads]
+     # SI3 owns an independent clock inside its isolated package; only these two
+     # native reads are allowed. The scanner, sleeps and naive-time rules stay intact.
+     safe_box_clock = "src/trader_safebox/vault/clock.py"

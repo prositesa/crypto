@@ -63,3 +63,27 @@ def test_poison_name_table_covers_fixed_names_and_prefix_suffix_rules() -> None:
     assert "P7_B6_CANARY_API_KEY" in names
     assert "TRADER_VAULT_KEYP7_B6_CANARY" in names
     assert "http_proxy" in names
+
+
+def test_partial_actual_result_read_does_not_invent_unread_channels() -> None:
+    canaries = {"GH_TOKEN": "P7_B6_PUBLIC_CANARY_000"}
+    actual = controls.serialize_result_read({"reason": "public denial"}, canaries)
+    absent = ("argv", "env", "stdin", "cwd", "logs")
+    report = controls.summarize_reads(canaries, {"results": [actual]}, unobserved_surfaces=absent)
+    assert report["unobserved_surfaces"] == list(absent)
+    for field in ("surface_reads", "surface_sha256", "surface_bytes", "canary_hits"):
+        values = report[field]
+        assert isinstance(values, dict)
+        assert set(values) == {"results"}
+
+
+def test_partial_actual_result_canary_still_refuses() -> None:
+    canaries = {"GH_TOKEN": "P7_B6_PUBLIC_CANARY_000"}
+    actual = controls.serialize_result_read({"detail_code": canaries["GH_TOKEN"]}, canaries)
+    assert actual["hits"] == 1
+    with pytest.raises(AssertionError):
+        controls.summarize_reads(
+            canaries,
+            {"results": [actual]},
+            unobserved_surfaces=("argv", "env", "stdin", "cwd", "logs"),
+        )

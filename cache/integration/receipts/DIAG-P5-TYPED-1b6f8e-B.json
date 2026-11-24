@@ -1,0 +1,54 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P5-TYPED-1b6f8e-B",
+ "label": "DIAG-P5-TYPED-1b6f8e-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "DIAG-P5-TYPED-1b6f8e-B",
+  "--",
+  "tests/unit/sim/test_venue_core.py::test_nonzero_cum_cannot_make_an_under_collateralized_position_known_none",
+  "tests/unit/execution/test_plan.py::test_protection_known_no_root_keeps_the_mark_and_declared_stop_bounds[BUY]",
+  "tests/unit/execution/test_plan.py::test_protection_known_no_root_keeps_the_mark_and_declared_stop_bounds[SELL]",
+  "tests/unit/execution/test_plan.py::test_protection_missing_or_contradictory_liquidation_refuses[None-None]",
+  "tests/unit/execution/test_plan.py::test_protection_missing_or_contradictory_liquidation_refuses[NONE-price1]",
+  "tests/unit/execution/test_plan.py::test_protection_missing_or_contradictory_liquidation_refuses[PRICE-None]",
+  "tests/unit/execution/test_plan.py::test_protection_missing_or_contradictory_liquidation_refuses[PRICE-price3]",
+  "tests/unit/execution/test_plan.py::test_protection_missing_or_contradictory_liquidation_refuses[IMMEDIATE-None]",
+  "tests/unit/execution/test_plan.py::test_protection_missing_or_contradictory_liquidation_refuses[CALC_FAILURE-None]",
+  "tests/unit/execution/test_plan.py::test_protection_explicit_numeric_status_preserves_legacy_bounds[BUY]",
+  "tests/unit/execution/test_plan.py::test_protection_explicit_numeric_status_preserves_legacy_bounds[SELL]",
+  "tests/unit/paper/test_venue.py::test_local_failures_before_any_commit_are_not_sent_and_keep_the_identity",
+  "tests/unit/service/test_native_paper_fill_protection.py::test_delayed_fill_reaches_durable_cover_or_flat",
+  "tests/unit/paper/test_venue.py::test_genesis_refusal_under_another_configuration_is_not_sent"
+ ],
+ "before": {
+  "utc": "2026-11-24T16:40:33Z",
+  "head": "1b6f8efa639002eb262e15287c3481e97032db7b",
+  "tree": "db7ec770e16f4a7afad23637576756cf58bb9118",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2683,
+  "tracked_index_sha256": "3357d24faff3922184566676992c13b4eefe8165010eae018a223734bb9f548c"
+ },
+ "after": {
+  "utc": "2026-11-24T16:42:19Z",
+  "head": "1b6f8efa639002eb262e15287c3481e97032db7b",
+  "tree": "db7ec770e16f4a7afad23637576756cf58bb9118",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2683,
+  "tracked_index_sha256": "3357d24faff3922184566676992c13b4eefe8165010eae018a223734bb9f548c"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 1,
+ "result_lines": [
+  "RED DIAG-P5-TYPED-1b6f8e-B: pytest-B: 2 finding(s)"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 344048
+}

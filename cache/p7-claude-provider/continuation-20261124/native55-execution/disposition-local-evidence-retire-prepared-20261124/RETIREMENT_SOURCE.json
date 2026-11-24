@@ -1,0 +1,113 @@
+{
+ "scope": "OFFICIAL_GUARDED_INCIDENT_RETIREMENT_NOT_TEST_OR_PHASE_ACCEPTANCE",
+ "label": "P7-CLI-RETIRE-LE-TEST2-DCD6-20261124",
+ "head": "dcd66fa6561e22b641e307cc4d10576fff30549a",
+ "base": "e36773bbba3a79642f21e4544bee3b059f586bd0",
+ "source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p7-cli-disposition-source-dcd6-20261124",
+ "frozen": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\P7-CLI-RETIRE-LE-TEST2-DCD6-20261124",
+ "evidence": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\native55-execution\\disposition-local-evidence-retire-prepared-20261124\\evidence",
+ "delivery_sha256": "202c3541d9678fc89e1b719f5ee4ca8842a99d28bced5eecf19fb017690d8dfb",
+ "census_sha256": "0db5ee5016cf8cace9cfd75f0766dfb641d9c8bbff66635187c775f4afe6cbf9",
+ "census_result": {
+  "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\native55-execution\\disposition-local-evidence-execution-20261124\\CENSUS_RESULT.json",
+  "sha256": "d42ecc375b63ee703003638d6df75e98ec0a50e8bdfd9d96f1c31b964ea15dac"
+ },
+ "census_archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\META-P7-CLI-CENSUS-DCD6-20261124.zip",
+ "census_archive_sha256": "08a1110f649500df5468aa2d224fd0a05be8d692e72f997d212e8ce5efe7daac",
+ "root_ack": {
+  "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-cli-disposition-adoption-01a20b61\\root-ack-dcd-v2\\ROOT-ACK.json",
+  "sha256": "3c38e7d7b7ca7a4fb4f5f0eba8a22fcd7bc35483c00647840c70d7856783fd30"
+ },
+ "census_receipt_sha256": "a3e57e13a85f09b1c902211442a4f2de073c6c1c3acbf7f8ab43da39b0d43cb7",
+ "transport_interpreter": "C:\\Python314\\python.exe",
+ "driver_flags": [
+  "-I",
+  "-B"
+ ],
+ "official_receipt_child_flags": [
+  "-I"
+ ],
+ "clock_composition": "ORIGINAL_CENTRAL_CLOCK_REVIEWED_READONLY_DEVELOPMENT_PROFILE",
+ "x86_B": {
+  "label": "P7-CLI-DISPOSITION-DCD6-B-20261124",
+  "leg": "B",
+  "status": "GREEN",
+  "required": [
+   "tests/architecture",
+   "tests/unit/scaffold/test_linux_cli_incident_lock_contract.py",
+   "tests/unit/scaffold/test_linux_cli_incident_retire.py"
+  ],
+  "result_receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\P7-CLI-DISPOSITION-DCD6-B-20261124.json",
+  "receipt_archive_member": "receipts/P7-CLI-DISPOSITION-DCD6-B-20261124.json",
+  "receipt_sha256": "502d971d756da52ea86347fc7b2692295cdbe51c02a9573daa1cd4835b2bc8f4",
+  "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\P7-CLI-DISPOSITION-DCD6-B-20261124.zip",
+  "archive_sha256": "a9b0f827339ab039b9cc5a61218a7b0286ef7c7cd4491686f6758182776c672b"
+ },
+ "x86_A": {
+  "label": "P7-CLI-DISPOSITION-DCD6-A-20261124",
+  "leg": "A",
+  "status": "GREEN",
+  "required": [
+   "tests/unit/scaffold/test_linux_cli_incident_lock_contract.py"
+  ],
+  "result_receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\P7-CLI-DISPOSITION-DCD6-A-20261124.json",
+  "receipt_archive_member": "receipts/P7-CLI-DISPOSITION-DCD6-A-20261124.json",
+  "receipt_sha256": "dd366bea7d6578cf44af43de28d8c8db5447a5341eb5733ebf754b7970159695",
+  "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\P7-CLI-DISPOSITION-DCD6-A-20261124.zip",
+  "archive_sha256": "611e70872e00640d6590e03d84c967ec527848614940bc7a7b43e582c0ce1028"
+ },
+ "status": "RETIRED_PENDING_FINAL_SOURCE_AND_BYTE_ARCHIVE",
+ "native_case_accepted": false,
+ "phase_accepted": false,
+ "old_namespace_released": false,
+ "historical81dd_freeze_or_input_removed": false,
+ "worktree_removed": false,
+ "before": {
+  "utc": "2026-11-24T16:31:44Z",
+  "head": "dcd66fa6561e22b641e307cc4d10576fff30549a",
+  "tree": "4960bf244bc10871d5c38bb64d77b6abff47911e",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2613,
+  "tracked_index_sha256": "3fea0ad53fa56432c772e4dedc346ee7d26df281e5d41327947cdbcd80efa14b"
+ },
+ "transport_metadata": {
+  "source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\sync-router\\manifest.json",
+  "copied_fields": [
+   "identity"
+  ],
+  "private_key_material_copied": false
+ },
+ "receipt_return": 3,
+ "child_exit": 0,
+ "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\P7-CLI-RETIRE-LE-TEST2-DCD6-20261124.json",
+ "receipt_state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "retirement_report": {
+  "verdict": "RETIRED",
+  "run": "DIAG-P7-NATIVE55-81DD-TEST2-20261124--role-f6ead8741072da43ee8fa67593c4c2c4",
+  "target": "test2",
+  "dev": 27,
+  "ino": 36966953,
+  "census_sha256": "0db5ee5016cf8cace9cfd75f0766dfb641d9c8bbff66635187c775f4afe6cbf9",
+  "namespace_removed": true,
+  "native_case_accepted": false,
+  "phase_accepted": false,
+  "source_head": "dcd66fa6561e22b641e307cc4d10576fff30549a",
+  "program_sha256": "b31f9eb465edf229750b596bfd47c83ff3fa34f4e563447444f29e2d012740f4",
+  "read_started_utc": "2026-11-24T16:31:49.091668+00:00",
+  "read_ended_utc": "2026-11-24T16:31:51.825474+00:00",
+  "clock_scope": "OUTSIDE_PRODUCT_HORIZON_REMOTE_READ_METADATA"
+ },
+ "namespace_removed_reported": true,
+ "metadata_receipt_interpretation": "Wrapper return3 can mean no pytest GREEN marker; actual terminal childexit0/source identity plus RETIRED/report/log prove this incident retirement only",
+ "after": {
+  "utc": "2026-11-24T16:31:52Z",
+  "head": "dcd66fa6561e22b641e307cc4d10576fff30549a",
+  "tree": "4960bf244bc10871d5c38bb64d77b6abff47911e",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2613,
+  "tracked_index_sha256": "3fea0ad53fa56432c772e4dedc346ee7d26df281e5d41327947cdbcd80efa14b"
+ }
+}

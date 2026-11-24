@@ -1,0 +1,157 @@
+{
+  "events": [
+    {
+      "actual_first_now_ns": 593002317966,
+      "alarms": [],
+      "attempt": -1,
+      "deadline_ns": 595957570618,
+      "exception": {
+        "message": "",
+        "trace": [
+          {
+            "line": 1438,
+            "name": "_system_handoff",
+            "path": "/work/src/trader/execution/engine.py"
+          },
+          {
+            "line": 1229,
+            "name": "observed_dispatch",
+            "path": "/work/tests/unit/service/test_native_paper_market_delivery.py"
+          },
+          {
+            "line": 295,
+            "name": "dispatch",
+            "path": "/work/src/trader/execution/dispatch.py"
+          },
+          {
+            "line": 697,
+            "name": "claim_sent_async",
+            "path": "/work/src/trader/sys/service/paper_protection_records.py"
+          },
+          {
+            "line": 451,
+            "name": "claim_sent_async",
+            "path": "/work/src/trader/sys/service/paper_protection_records.py"
+          },
+          {
+            "line": 3950,
+            "name": "commit_system_async",
+            "path": "/work/src/trader/risk/native_paper.py"
+          },
+          {
+            "line": 562,
+            "name": "_publish",
+            "path": "/work/src/trader/sys/service/paper_runtime.py"
+          },
+          {
+            "line": 464,
+            "name": "_observe",
+            "path": "/work/src/trader/sys/service/paper_runtime.py"
+          },
+          {
+            "line": 98,
+            "name": "collect",
+            "path": "/work/src/trader/sys/service/retained_job.py"
+          },
+          {
+            "line": 115,
+            "name": "__aexit__",
+            "path": "/usr/local/lib/python3.14/asyncio/timeouts.py"
+          }
+        ],
+        "type": "TimeoutError"
+      },
+      "first_fill_ns": 590957570618,
+      "incidents": [],
+      "kind": "place",
+      "status": "PENDING"
+    },
+    {
+      "first_fill_ns": 590957570618,
+      "kind": "plan",
+      "liquidation_price": "None",
+      "liquidation_status": "NONE",
+      "mark_price": "82786.24",
+      "max_position_age_ns": 6000000000,
+      "now_ns": 593019921531,
+      "position_observed_ns": 593019889193,
+      "protection_deadline_ns": 595957570618,
+      "reference_price": "82786.24",
+      "refusal_code": null,
+      "result_kind": "ProtectionPlan",
+      "signed_quantity": "0.001",
+      "stop": "StopPlan(order_type='STOP_MARKET', trigger_price=Decimal('81518.6'), working_type=<WorkingType.MARK_PRICE: 'MARK_PRICE'>, close_position=True, quantity=None)"
+    },
+    {
+      "exception": {
+        "message": "",
+        "trace": [
+          {
+            "line": 1438,
+            "name": "_system_handoff",
+            "path": "/work/src/trader/execution/engine.py"
+          },
+          {
+            "line": 1229,
+            "name": "observed_dispatch",
+            "path": "/work/tests/unit/service/test_native_paper_market_delivery.py"
+          },
+          {
+            "line": 295,
+            "name": "dispatch",
+            "path": "/work/src/trader/execution/dispatch.py"
+          },
+          {
+            "line": 697,
+            "name": "claim_sent_async",
+            "path": "/work/src/trader/sys/service/paper_protection_records.py"
+          },
+          {
+            "line": 451,
+            "name": "claim_sent_async",
+            "path": "/work/src/trader/sys/service/paper_protection_records.py"
+          },
+          {
+            "line": 3950,
+            "name": "commit_system_async",
+            "path": "/work/src/trader/risk/native_paper.py"
+          },
+          {
+            "line": 562,
+            "name": "_publish",
+            "path": "/work/src/trader/sys/service/paper_runtime.py"
+          },
+          {
+            "line": 464,
+            "name": "_observe",
+            "path": "/work/src/trader/sys/service/paper_runtime.py"
+          },
+          {
+            "line": 98,
+            "name": "collect",
+            "path": "/work/src/trader/sys/service/retained_job.py"
+          },
+          {
+            "line": 115,
+            "name": "__aexit__",
+            "path": "/usr/local/lib/python3.14/asyncio/timeouts.py"
+          }
+        ],
+        "type": "TimeoutError"
+      },
+      "kind": "guard_exception"
+    },
+    {
+      "kind": "guard_results",
+      "results": [
+        {
+          "code": null,
+          "error": "GUARD_JOB_FAULT:PROTECT:TimeoutError",
+          "kind": "PROTECT",
+          "status": null
+        }
+      ]
+    }
+  ],
+  "overflow": 0
+}

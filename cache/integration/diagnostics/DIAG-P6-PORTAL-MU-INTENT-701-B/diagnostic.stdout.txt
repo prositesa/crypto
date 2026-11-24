@@ -1,0 +1,22 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/deploy/test_portal_tls.py::test_interrupted_owned_generation_is_recovered_from_durable_pending_intent tests/unit/deploy/test_portal_tls.py::test_durable_pending_intent_resumes_before_the_candidate_directory_birth tests/unit/deploy/test_portal_tls.py::test_unlisted_foreign_generation_stays_held_and_unchanged
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/deploy/test_portal_tls.py::test_interrupted_owned_generation_is_recovered_from_durable_pending_intent", "kind": "failed", "fingerprint": "5385dd668caf907c16fb0476910a52b70c51890baaf8cc6a024a033122dab519", "lines": ["E   deploy.router.portal_tls.PortalTlsError: PORTAL_TLS_CANDIDATE_UNCONFIRMED"]}
+..                                                                      [100%]
+=================================== FAILURES ===================================
+__ test_interrupted_owned_generation_is_recovered_from_durable_pending_intent __
+tests/unit/deploy/test_portal_tls.py:854: in test_interrupted_owned_generation_is_recovered_from_durable_pending_intent
+    assert tls._pending_generation(directory, budget(clock)) == allocated[0]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+deploy/router/portal_tls.py:589: in _pending_generation
+    raise PortalTlsError("PORTAL_TLS_CANDIDATE_UNCONFIRMED")
+E   deploy.router.portal_tls.PortalTlsError: PORTAL_TLS_CANDIDATE_UNCONFIRMED
+=========================== short test summary info ============================
+FAILED tests/unit/deploy/test_portal_tls.py::test_interrupted_owned_generation_is_recovered_from_durable_pending_intent
+1 failed, 2 passed in 0.42s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-24T16:36:51.615693+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 87024, "steps": {"snapshot": {"exit": 0, "seconds": 68.9, "tail": "{\"files\": 2833, \"directories\": 213, \"skipped\": 0}", "files": 2833, "directories": 213, "skipped": 0}, "install": {"exit": 0, "seconds": 1.8, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 1.9, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 2}, "deselected": 0, "failures": [{"id": "tests/unit/deploy/test_portal_tls.py::test_interrupted_owned_generation_is_recovered_from_durable_pending_intent", "kind": "failed", "fingerprint": "5385dd668caf907c16fb0476910a52b70c51890baaf8cc6a024a033122dab519", "lines": ["E   deploy.router.portal_tls.PortalTlsError: PORTAL_TLS_CANDIDATE_UNCONFIRMED"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/deploy/test_portal_tls.py::test_interrupted_owned_generation_is_recovered_from_durable_pending_intent
+RED DIAG-P6-PORTAL-MU-INTENT-701-B: pytest-B: 2 finding(s)

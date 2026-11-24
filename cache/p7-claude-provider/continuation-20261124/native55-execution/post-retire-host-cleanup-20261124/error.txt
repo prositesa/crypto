@@ -1,0 +1,13 @@
+Traceback (most recent call last):
+  File "C:\Users\NSDAA\CRYPTO\.cache\p7-claude-provider\continuation-20261124\native55-execution\post-retire-host-cleanup-20261124\run_cleanup.py", line 99, in main
+    require(saved.read(member) == file.read_bytes(), "Unarchived or changed original log: " + member)
+            ~~~~~~~~~~^^^^^^^^
+  File "C:\Python314\Lib\zipfile\__init__.py", line 1690, in read
+    with self.open(name, "r", pwd) as fp:
+         ~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "C:\Python314\Lib\zipfile\__init__.py", line 1727, in open
+    zinfo = self.getinfo(name)
+  File "C:\Python314\Lib\zipfile\__init__.py", line 1655, in getinfo
+    raise KeyError(
+        'There is no item named %r in the archive' % name)
+KeyError: "There is no item named 'linux-gate/receipt.json' in the archive"

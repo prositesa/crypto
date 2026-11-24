@@ -1,0 +1,25 @@
+{
+  "kind": "OUTSIDE_PRODUCT_HORIZON_TARGET_LOAD_AND_MEMORY",
+  "phase": "before",
+  "started_utc": "2026-11-24T16:34:14.916566+00:00",
+  "ended_utc": "2026-11-24T16:34:15.296797+00:00",
+  "target": {
+    "name": "test2",
+    "hostname": "trader-test2",
+    "host": "root@172.31.0.4",
+    "lock": "root@172.31.0.4:/data/test-runs/.runner.lock"
+  },
+  "command": "cat /proc/loadavg /proc/meminfo",
+  "timeout_s": 15,
+  "exit": 0,
+  "stdout": "2.76 1.81 1.81 1/370 5882\nMemTotal:       16409944 kB\nMemFree:          522580 kB\nMemAvailable:   14162400 kB\nBuffers:         1612824 kB\nCached:          9983836 kB\nSwapCached:            0 kB\nActive:          7521780 kB\nInactive:        5559312 kB\nActive(anon):    1486044 kB\nInactive(anon):      308 kB\nActive(file):    6035736 kB\nInactive(file):  5559004 kB\nUnevictable:         168 kB\nMlocked:               0 kB\nSwapTotal:             0 kB\nSwapFree:              0 kB\nDirty:               144 kB\nWriteback:             8 kB\nAnonPages:       1452676 kB\nMapped:            44236 kB\nShmem:              1680 kB\nKReclaimable:    2386936 kB\nSlab:            2707244 kB\nSReclaimable:    2386936 kB\nSUnreclaim:       320308 kB\nKernelStack:        6112 kB\nPageTables:         6028 kB\nNFS_Unstable:          0 kB\nBounce:                0 kB\nWritebackTmp:          0 kB\nCommitLimit:     8204972 kB\nCommitted_AS:    1941476 kB\nVmallocTotal:   135290290112 kB\nVmallocUsed:       17772 kB\nVmallocChunk:          0 kB\nPercpu:             4992 kB\nAnonHugePages:    624640 kB\nShmemHugePages:        0 kB\nShmemPmdMapped:        0 kB\nFileHugePages:         0 kB\nFilePmdMapped:         0 kB\n",
+  "loadavg_line": "2.76 1.81 1.81 1/370 5882",
+  "memory_source": "/proc/meminfo",
+  "memory_kib": {
+    "MemTotal": 16409944,
+    "MemFree": 522580,
+    "MemAvailable": 14162400
+  },
+  "memory_scope": "Public kernel proc memory metadata; no cgroup limit claim",
+  "causal_performance_comparison": false
+}

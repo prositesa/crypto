@@ -1,0 +1,221 @@
+{
+ "format": "p7.native55-component-orchestration.v1",
+ "head": "e0c10669109c7e1dc6a8dc187b2ff7910f46bac0",
+ "source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p7-native55-source-e0c1-20261124",
+ "frozen": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P7-NATIVE55-E0C1-TEST2-20261124",
+ "label": "DIAG-P7-NATIVE55-E0C1-TEST2-20261124",
+ "target": "test2",
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "router_reason": "Actual aarch64 Root UID, native installer physical ownership/cancellation and protected courier; component diagnostic only.",
+ "pytest_leg_accepted": false,
+ "phase_accepted": false,
+ "x86_prerequisites": {
+  "B": {
+   "result": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\P7-NATIVE55-E0C1-B-20261124\\result.json",
+   "sha256": "f4532f75f92394c7a8f7299e592dea83a2aa6bf395c5ba8e7ff7e4a5330a0ce4",
+   "label": "P7-NATIVE55-E0C1-B-20261124",
+   "base": "4177daafeb8bc5ec4c1b5c1b890641a857508b29"
+  },
+  "A_required": [
+   "tests/unit/deploy/test_brain_cli_install.py"
+  ],
+  "A": {
+   "result": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\P7-NATIVE55-E0C1-A-20261124\\result.json",
+   "sha256": "ebbb06ee504cf9b8a6600388984f510daa881fa90faa76e66e5831ed44c6a09a",
+   "label": "P7-NATIVE55-E0C1-A-20261124"
+  }
+ },
+ "existing_review": {
+  "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-version-simplify-01a20b61\\native55-notes-adoption-v1\\independent-review.json",
+  "sha256": "4ed8c12286f143610ea089b3f985630d91051673b901d89c477093d0b14b0be3",
+  "status": "SOURCE_CLOSED_0_BOUNDED_FIXTURE_PIN_EXTENSION",
+  "scope": {
+   "base": "4177daafeb8bc5ec4c1b5c1b890641a857508b29",
+   "reviewed_head": "e0c10669109c7e1dc6a8dc187b2ff7910f46bac0",
+   "branch": "claude/p6-version",
+   "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/p6-version-01a20b61",
+   "paths": [
+    {
+     "path": "tests/unit/deploy/test_brain_cli_install.py",
+     "before_sha256": "7bd0214e41b8e3ad9a8002bdebf060d812e4552b93e64769a3ea2e9f1e30e432",
+     "after_sha256": "217ed2a8853946409038fe65463619f2020697c0be2ca7aaad9220cff618e34e",
+     "before_blob": "6fafbe772d7b956d3bbe748fed2d4c6fd26b7409",
+     "after_blob": "7e88d5beb0e715cfab776570167fadf64bddb2c8",
+     "base_matches": true,
+     "exact_P7_candidate": true,
+     "candidate_manifest_matches": true
+    },
+    {
+     "path": "scripts/linux_cli_install_control.py",
+     "before_sha256": "8bcc23e84254dc8ec82252cec7c1c57bc3116045b241ef791e6382f8aa07c94a",
+     "after_sha256": "794a403cae8f1c20b0d2c1b7de3aa6cbc1f5961f9f94beeb8172ce9d3d0c6fef",
+     "before_blob": "31539a01c1157e7a5bccf72a80afffb107039a7f",
+     "after_blob": "57f8fa2fb99295e5bc29eb8660d9cc8436263e2d",
+     "base_matches": true,
+     "exact_P7_candidate": true,
+     "candidate_manifest_matches": true
+    },
+    {
+     "path": "tests/unit/scaffold/test_linux_cli_install_control.py",
+     "before_sha256": "c8954c0e4e122165de128e2c0742696c7e74b47195d248ebee2896ca08131236",
+     "after_sha256": "7d669d8ed4f5bd7b55acbde1f49db5c5b3f49a040a3a2606db6a417e4bbe17fa",
+     "before_blob": "38290caa580e77069cad19f84811cc88a2a507b3",
+     "after_blob": "7e7eb2a90c741e9e05899a67ae764d0afa78a547",
+     "base_matches": true,
+     "exact_P7_candidate": true,
+     "candidate_manifest_matches": true
+    }
+   ],
+   "clean_source_observed": true,
+   "limit": "Existing same integrated review extended only over the security-sensitive fixture pin movement and unchanged helper contract. Test-only assertion repairs need no separate review round.4177/atime/81dd source is reused without rereading."
+  },
+  "new_source_review": false
+ },
+ "actual_previous_namespace_retirement": {
+  "status": "ORIGINAL_ACTUAL_TERMINAL_NAMESPACE_RETIRED",
+  "evidence": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\native55-execution\\disposition-local-evidence-retire-prepared-20261124\\evidence",
+  "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\P7-CLI-RETIRE-LE-TEST2-DCD6-20261124.zip",
+  "archive_sha256": "d10f1041aaa96f73ac3be19913ffc2057f32ce139e551b3bc07135286930aff0",
+  "source_head": "dcd66fa6561e22b641e307cc4d10576fff30549a",
+  "program_sha256": "b31f9eb465edf229750b596bfd47c83ff3fa34f4e563447444f29e2d012740f4",
+  "retired_namespace": {
+   "run": "DIAG-P7-NATIVE55-81DD-TEST2-20261124--role-f6ead8741072da43ee8fa67593c4c2c4",
+   "target": "test2",
+   "dev": 27,
+   "ino": 36966953,
+   "census_sha256": "0db5ee5016cf8cace9cfd75f0766dfb641d9c8bbff66635187c775f4afe6cbf9",
+   "namespace_removed": true,
+   "native_case_accepted": false,
+   "phase_accepted": false
+  },
+  "files": {
+   "census.json": {
+    "sha256": "0db5ee5016cf8cace9cfd75f0766dfb641d9c8bbff66635187c775f4afe6cbf9",
+    "archive_member": "workflow/evidence/census.json"
+   },
+   "retire-report.json": {
+    "sha256": "7ca028a07a8c8526073c4a453de0dd5ce177a85edab79ef16a18b9de3efefe5e",
+    "archive_member": "workflow/evidence/retire-report.json"
+   },
+   "retire.log": {
+    "sha256": "efc84634588d5fe1a5e6711df8d9798bcf88ab1ae1cbcdf55b27a447defb8d78",
+    "archive_member": "workflow/evidence/retire.log"
+   }
+  },
+  "manual_release_flag": false,
+  "live_ownership_owner": "unchanged official courier lock and target admission",
+  "native_case_accepted": false,
+  "phase_accepted": false
+ },
+ "payload_inputs": {
+  "status": "PREPARED_INPUTS_NOT_LIVE_VALIDATED",
+  "wheel_directory": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261117\\native-control\\wheels",
+  "expected_pins": [
+   {
+    "name": "pytest-9.1.1-py3-none-any.whl",
+    "sha256": "37a86b45efb9a47a61a36449063e8e18d0cab3161329fc099eb21783169c4f0c"
+   },
+   {
+    "name": "iniconfig-2.3.0-py3-none-any.whl",
+    "sha256": "f631c04d2c48c52b84d0d0549c99ff3859c98df65b3101406327ecc7d53fbf12"
+   },
+   {
+    "name": "packaging-26.3-py3-none-any.whl",
+    "sha256": "d7193f7c8e4e93f444fde0262bf90af30e16fa0ad0ad44cb553c87339b23cd1c"
+   },
+   {
+    "name": "pluggy-1.6.0-py3-none-any.whl",
+    "sha256": "e920276dd6813095e9377c0bc5566d94c932c33b27a3e3945d8389c374dd4746"
+   },
+   {
+    "name": "pygments-2.21.0-py3-none-any.whl",
+    "sha256": "2363c69b61c4a97c838da3b130dcd6468f4848992b21a82f2a63ec34377137d9"
+   }
+  ],
+  "placement_receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\native55-fixed-wheel-placement.json",
+  "placement_receipt_sha256": "d3c50cdc4b62f6d88422e8c777fe637585cb43dc5d9e4da1a62047767c1c7bb3",
+  "placement_status": "FIVE_PINNED_WHEELS_PLACED_NOT_EXECUTED_OR_INSTALLED",
+  "actual_wheel_files_read": 0,
+  "live_wheel_validation_claimed": false,
+  "actual_validation_owner": "official linux_gate courier -> linux_cli_install_control.fresh_artifacts"
+ },
+ "status": "COMPONENT_GREEN",
+ "leg_launched": true,
+ "worktree_removed": true,
+ "before": {
+  "utc": "2026-11-24T16:34:13Z",
+  "head": "e0c10669109c7e1dc6a8dc187b2ff7910f46bac0",
+  "tree": "0f3789faeb7e63f7ad7772040968938bdf78ea48",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2610,
+  "tracked_index_sha256": "bf8dfa204cdda32e9e855fc09abaa47799c48c96cf7f18095503abd6df66fcfa"
+ },
+ "load_before": {
+  "kind": "OUTSIDE_PRODUCT_HORIZON_TARGET_LOAD_AND_MEMORY",
+  "phase": "before",
+  "started_utc": "2026-11-24T16:34:14.916566+00:00",
+  "ended_utc": "2026-11-24T16:34:15.296797+00:00",
+  "target": {
+   "name": "test2",
+   "hostname": "trader-test2",
+   "host": "root@172.31.0.4",
+   "lock": "root@172.31.0.4:/data/test-runs/.runner.lock"
+  },
+  "command": "cat /proc/loadavg /proc/meminfo",
+  "timeout_s": 15,
+  "exit": 0,
+  "stdout": "2.76 1.81 1.81 1/370 5882\nMemTotal:       16409944 kB\nMemFree:          522580 kB\nMemAvailable:   14162400 kB\nBuffers:         1612824 kB\nCached:          9983836 kB\nSwapCached:            0 kB\nActive:          7521780 kB\nInactive:        5559312 kB\nActive(anon):    1486044 kB\nInactive(anon):      308 kB\nActive(file):    6035736 kB\nInactive(file):  5559004 kB\nUnevictable:         168 kB\nMlocked:               0 kB\nSwapTotal:             0 kB\nSwapFree:              0 kB\nDirty:               144 kB\nWriteback:             8 kB\nAnonPages:       1452676 kB\nMapped:            44236 kB\nShmem:              1680 kB\nKReclaimable:    2386936 kB\nSlab:            2707244 kB\nSReclaimable:    2386936 kB\nSUnreclaim:       320308 kB\nKernelStack:        6112 kB\nPageTables:         6028 kB\nNFS_Unstable:          0 kB\nBounce:                0 kB\nWritebackTmp:          0 kB\nCommitLimit:     8204972 kB\nCommitted_AS:    1941476 kB\nVmallocTotal:   135290290112 kB\nVmallocUsed:       17772 kB\nVmallocChunk:          0 kB\nPercpu:             4992 kB\nAnonHugePages:    624640 kB\nShmemHugePages:        0 kB\nShmemPmdMapped:        0 kB\nFileHugePages:         0 kB\nFilePmdMapped:         0 kB\n",
+  "loadavg_line": "2.76 1.81 1.81 1/370 5882",
+  "memory_source": "/proc/meminfo",
+  "memory_kib": {
+   "MemTotal": 16409944,
+   "MemFree": 522580,
+   "MemAvailable": 14162400
+  },
+  "memory_scope": "Public kernel proc memory metadata; no cgroup limit claim",
+  "causal_performance_comparison": false
+ },
+ "load_after": {
+  "kind": "OUTSIDE_PRODUCT_HORIZON_TARGET_LOAD_AND_MEMORY",
+  "phase": "after",
+  "started_utc": "2026-11-24T16:42:53.581516+00:00",
+  "ended_utc": "2026-11-24T16:42:53.726400+00:00",
+  "target": {
+   "name": "test2",
+   "hostname": "trader-test2",
+   "host": "root@172.31.0.4",
+   "lock": "root@172.31.0.4:/data/test-runs/.runner.lock"
+  },
+  "command": "cat /proc/loadavg /proc/meminfo",
+  "timeout_s": 15,
+  "exit": 0,
+  "stdout": "1.38 1.57 1.69 3/381 5939\nMemTotal:       16409944 kB\nMemFree:          478716 kB\nMemAvailable:   14196932 kB\nBuffers:         1614124 kB\nCached:         10006680 kB\nSwapCached:            0 kB\nActive:          7545244 kB\nInactive:        5573016 kB\nActive(anon):    1499084 kB\nInactive(anon):      308 kB\nActive(file):    6046160 kB\nInactive(file):  5572708 kB\nUnevictable:         168 kB\nMlocked:               0 kB\nSwapTotal:             0 kB\nSwapFree:              0 kB\nDirty:               404 kB\nWriteback:             0 kB\nAnonPages:       1464316 kB\nMapped:            44236 kB\nShmem:              1680 kB\nKReclaimable:    2392052 kB\nSlab:            2712136 kB\nSReclaimable:    2392052 kB\nSUnreclaim:       320084 kB\nKernelStack:        6288 kB\nPageTables:         6508 kB\nNFS_Unstable:          0 kB\nBounce:                0 kB\nWritebackTmp:          0 kB\nCommitLimit:     8204972 kB\nCommitted_AS:    1969176 kB\nVmallocTotal:   135290290112 kB\nVmallocUsed:       17932 kB\nVmallocChunk:          0 kB\nPercpu:             4992 kB\nAnonHugePages:    624640 kB\nShmemHugePages:        0 kB\nShmemPmdMapped:        0 kB\nFileHugePages:         0 kB\nFilePmdMapped:         0 kB\n",
+  "loadavg_line": "1.38 1.57 1.69 3/381 5939",
+  "memory_source": "/proc/meminfo",
+  "memory_kib": {
+   "MemTotal": 16409944,
+   "MemFree": 478716,
+   "MemAvailable": 14196932
+  },
+  "memory_scope": "Public kernel proc memory metadata; no cgroup limit claim",
+  "causal_performance_comparison": false
+ },
+ "summary": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\linux-gate\\DIAG-P7-NATIVE55-E0C1-TEST2-20261124\\run-0001\\summary.json",
+ "qualification": "NATIVE_INSTALLER_COMPONENT_ONLY",
+ "gate_exit": 0,
+ "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\DIAG-P7-NATIVE55-E0C1-TEST2-20261124.json",
+ "after": {
+  "utc": "2026-11-24T16:42:53Z",
+  "head": "e0c10669109c7e1dc6a8dc187b2ff7910f46bac0",
+  "tree": "0f3789faeb7e63f7ad7772040968938bdf78ea48",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2610,
+  "tracked_index_sha256": "bf8dfa204cdda32e9e855fc09abaa47799c48c96cf7f18095503abd6df66fcfa"
+ },
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P7-NATIVE55-E0C1-TEST2-20261124.zip",
+ "archive_sha256": "ffd1874660c6446d514a84ea4f41af3206996652ed30deb5b80a8d0f829bd9c8",
+ "exit": 0
+}

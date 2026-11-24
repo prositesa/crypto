@@ -1,0 +1,187 @@
+{
+  "scope": "PROPOSED_DIAGNOSTIC_DELTA_NOT_QUALIFYING",
+  "original_head": "19865dcb0cab745557d66605db1129079c2c27fe",
+  "changed_source": "1b6f8efa639002eb262e15287c3481e97032db7b",
+  "actual_failed_nodes": [
+    "tests/unit/sim/test_venue_core.py::test_nonzero_cum_cannot_make_an_under_collateralized_position_known_none",
+    "tests/unit/execution/test_plan.py::test_protection_known_no_root_keeps_the_mark_and_declared_stop_bounds[BUY]",
+    "tests/unit/execution/test_plan.py::test_protection_known_no_root_keeps_the_mark_and_declared_stop_bounds[SELL]",
+    "tests/unit/execution/test_plan.py::test_protection_missing_or_contradictory_liquidation_refuses[None-None]",
+    "tests/unit/execution/test_plan.py::test_protection_missing_or_contradictory_liquidation_refuses[NONE-price1]",
+    "tests/unit/execution/test_plan.py::test_protection_missing_or_contradictory_liquidation_refuses[PRICE-None]",
+    "tests/unit/execution/test_plan.py::test_protection_missing_or_contradictory_liquidation_refuses[PRICE-price3]",
+    "tests/unit/execution/test_plan.py::test_protection_missing_or_contradictory_liquidation_refuses[IMMEDIATE-None]",
+    "tests/unit/execution/test_plan.py::test_protection_missing_or_contradictory_liquidation_refuses[CALC_FAILURE-None]",
+    "tests/unit/execution/test_plan.py::test_protection_explicit_numeric_status_preserves_legacy_bounds[BUY]",
+    "tests/unit/execution/test_plan.py::test_protection_explicit_numeric_status_preserves_legacy_bounds[SELL]",
+    "tests/unit/paper/test_venue.py::test_local_failures_before_any_commit_are_not_sent_and_keep_the_identity",
+    "tests/unit/service/test_native_paper_fill_protection.py::test_delayed_fill_reaches_durable_cover_or_flat"
+  ],
+  "additional_changed_input_control": "tests/unit/paper/test_venue.py::test_genesis_refusal_under_another_configuration_is_not_sent",
+  "proposed_fourteen_nodes": [
+    "tests/unit/sim/test_venue_core.py::test_nonzero_cum_cannot_make_an_under_collateralized_position_known_none",
+    "tests/unit/execution/test_plan.py::test_protection_known_no_root_keeps_the_mark_and_declared_stop_bounds[BUY]",
+    "tests/unit/execution/test_plan.py::test_protection_known_no_root_keeps_the_mark_and_declared_stop_bounds[SELL]",
+    "tests/unit/execution/test_plan.py::test_protection_missing_or_contradictory_liquidation_refuses[None-None]",
+    "tests/unit/execution/test_plan.py::test_protection_missing_or_contradictory_liquidation_refuses[NONE-price1]",
+    "tests/unit/execution/test_plan.py::test_protection_missing_or_contradictory_liquidation_refuses[PRICE-None]",
+    "tests/unit/execution/test_plan.py::test_protection_missing_or_contradictory_liquidation_refuses[PRICE-price3]",
+    "tests/unit/execution/test_plan.py::test_protection_missing_or_contradictory_liquidation_refuses[IMMEDIATE-None]",
+    "tests/unit/execution/test_plan.py::test_protection_missing_or_contradictory_liquidation_refuses[CALC_FAILURE-None]",
+    "tests/unit/execution/test_plan.py::test_protection_explicit_numeric_status_preserves_legacy_bounds[BUY]",
+    "tests/unit/execution/test_plan.py::test_protection_explicit_numeric_status_preserves_legacy_bounds[SELL]",
+    "tests/unit/paper/test_venue.py::test_local_failures_before_any_commit_are_not_sent_and_keep_the_identity",
+    "tests/unit/service/test_native_paper_fill_protection.py::test_delayed_fill_reaches_durable_cover_or_flat",
+    "tests/unit/paper/test_venue.py::test_genesis_refusal_under_another_configuration_is_not_sent"
+  ],
+  "failure_details": [
+    {
+      "id": "tests/unit/sim/test_venue_core.py::test_nonzero_cum_cannot_make_an_under_collateralized_position_known_none",
+      "kind": "failed",
+      "fingerprint": "a55a449aa510a4a166f6d2cbf2a69c620ccf3b445ae752ee493a92324e07a1eb",
+      "lines": [
+        "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for VenueProfile",
+        "E   key",
+        "E     Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]",
+        "E       For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type"
+      ]
+    },
+    {
+      "id": "tests/unit/execution/test_plan.py::test_protection_known_no_root_keeps_the_mark_and_declared_stop_bounds[BUY]",
+      "kind": "failed",
+      "fingerprint": "f25f580ae32c3852e1824567664cb659c33dda58f637a79ef796404079a35a4c",
+      "lines": [
+        "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for VenuePosition",
+        "E   key",
+        "E     Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]",
+        "E       For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type"
+      ]
+    },
+    {
+      "id": "tests/unit/execution/test_plan.py::test_protection_known_no_root_keeps_the_mark_and_declared_stop_bounds[SELL]",
+      "kind": "failed",
+      "fingerprint": "f25f580ae32c3852e1824567664cb659c33dda58f637a79ef796404079a35a4c",
+      "lines": [
+        "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for VenuePosition",
+        "E   key",
+        "E     Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]",
+        "E       For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type"
+      ]
+    },
+    {
+      "id": "tests/unit/execution/test_plan.py::test_protection_missing_or_contradictory_liquidation_refuses[None-None]",
+      "kind": "failed",
+      "fingerprint": "f25f580ae32c3852e1824567664cb659c33dda58f637a79ef796404079a35a4c",
+      "lines": [
+        "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for VenuePosition",
+        "E   key",
+        "E     Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]",
+        "E       For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type"
+      ]
+    },
+    {
+      "id": "tests/unit/execution/test_plan.py::test_protection_missing_or_contradictory_liquidation_refuses[NONE-price1]",
+      "kind": "failed",
+      "fingerprint": "f25f580ae32c3852e1824567664cb659c33dda58f637a79ef796404079a35a4c",
+      "lines": [
+        "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for VenuePosition",
+        "E   key",
+        "E     Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]",
+        "E       For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type"
+      ]
+    },
+    {
+      "id": "tests/unit/execution/test_plan.py::test_protection_missing_or_contradictory_liquidation_refuses[PRICE-None]",
+      "kind": "failed",
+      "fingerprint": "f25f580ae32c3852e1824567664cb659c33dda58f637a79ef796404079a35a4c",
+      "lines": [
+        "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for VenuePosition",
+        "E   key",
+        "E     Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]",
+        "E       For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type"
+      ]
+    },
+    {
+      "id": "tests/unit/execution/test_plan.py::test_protection_missing_or_contradictory_liquidation_refuses[PRICE-price3]",
+      "kind": "failed",
+      "fingerprint": "f25f580ae32c3852e1824567664cb659c33dda58f637a79ef796404079a35a4c",
+      "lines": [
+        "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for VenuePosition",
+        "E   key",
+        "E     Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]",
+        "E       For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type"
+      ]
+    },
+    {
+      "id": "tests/unit/execution/test_plan.py::test_protection_missing_or_contradictory_liquidation_refuses[IMMEDIATE-None]",
+      "kind": "failed",
+      "fingerprint": "f25f580ae32c3852e1824567664cb659c33dda58f637a79ef796404079a35a4c",
+      "lines": [
+        "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for VenuePosition",
+        "E   key",
+        "E     Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]",
+        "E       For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type"
+      ]
+    },
+    {
+      "id": "tests/unit/execution/test_plan.py::test_protection_missing_or_contradictory_liquidation_refuses[CALC_FAILURE-None]",
+      "kind": "failed",
+      "fingerprint": "f25f580ae32c3852e1824567664cb659c33dda58f637a79ef796404079a35a4c",
+      "lines": [
+        "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for VenuePosition",
+        "E   key",
+        "E     Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]",
+        "E       For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type"
+      ]
+    },
+    {
+      "id": "tests/unit/execution/test_plan.py::test_protection_explicit_numeric_status_preserves_legacy_bounds[BUY]",
+      "kind": "failed",
+      "fingerprint": "f25f580ae32c3852e1824567664cb659c33dda58f637a79ef796404079a35a4c",
+      "lines": [
+        "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for VenuePosition",
+        "E   key",
+        "E     Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]",
+        "E       For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type"
+      ]
+    },
+    {
+      "id": "tests/unit/execution/test_plan.py::test_protection_explicit_numeric_status_preserves_legacy_bounds[SELL]",
+      "kind": "failed",
+      "fingerprint": "f25f580ae32c3852e1824567664cb659c33dda58f637a79ef796404079a35a4c",
+      "lines": [
+        "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for VenuePosition",
+        "E   key",
+        "E     Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]",
+        "E       For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type"
+      ]
+    },
+    {
+      "id": "tests/unit/paper/test_venue.py::test_local_failures_before_any_commit_are_not_sent_and_keep_the_identity",
+      "kind": "failed",
+      "fingerprint": "4d905228ca496765db1331f6c4f9fc70429e9439bc83e2ce30512c99da558831",
+      "lines": [
+        "E   AssertionError: assert 'write:local_refused:paper:genesis_refused' == 'write:local_refused:paper:exchange_time_unavailable'",
+        "E",
+        "E     - write:local_refused:paper:exchange_time_unavailable",
+        "E     + write:local_refused:paper:genesis_refused"
+      ]
+    },
+    {
+      "id": "tests/unit/service/test_native_paper_fill_protection.py::test_delayed_fill_reaches_durable_cover_or_flat",
+      "kind": "failed",
+      "fingerprint": "a33b4687319057acd6cae9408278f0456a3c949f1092aec792fa6d31a7a27727",
+      "lines": [
+        "E   trader.risk.memory_store.InvalidCommit: PAPER_PROTECTION_VERIFIED_COVER_OR_FLAT_STILL_OWED"
+      ]
+    }
+  ],
+  "native_emergency_acceptance": "OPEN; previous first-cause/5aa native scenarios entered EMERGENCY but were RED, current normal-knownNONE consumer must not substitute FLAT",
+  "unchanged_green_not_selected": [
+    "original codec6 controls",
+    "real Core knownNONE/funding cycles",
+    "old71 guard",
+    "old16 pure controls"
+  ],
+  "full_required_tool_scope": "46B/A1 later coherent final qualification"
+}

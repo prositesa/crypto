@@ -1,0 +1,73 @@
+{
+  "format": "p7.dcd-guarded-retirement-execution-summary.v1",
+  "recorded_at_utc": "2026-11-24T16:32:47.921290+00:00",
+  "scope": "OFFICIAL_INCIDENT_NAMESPACE_RETIREMENT_ONLY_NOT_NATIVE55_OR_PHASE_ACCEPTANCE",
+  "label": "P7-CLI-RETIRE-LE-TEST2-DCD6-20261124",
+  "head": "dcd66fa6561e22b641e307cc4d10576fff30549a",
+  "native_program_sha256": "b31f9eb465edf229750b596bfd47c83ff3fa34f4e563447444f29e2d012740f4",
+  "census_sha256": "0db5ee5016cf8cace9cfd75f0766dfb641d9c8bbff66635187c775f4afe6cbf9",
+  "root_ack": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-cli-disposition-adoption-01a20b61\\root-ack-dcd-v2\\ROOT-ACK.json",
+    "sha256": "3c38e7d7b7ca7a4fb4f5f0eba8a22fcd7bc35483c00647840c70d7856783fd30"
+  },
+  "terminal": {
+    "driver_exit": 0,
+    "receipt_return": 3,
+    "child_exit": 0,
+    "state": "TERMINAL",
+    "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+  },
+  "actual_verdict": "RETIRED",
+  "namespace_removed": true,
+  "markers": {
+    "ROOT-ROLE-NAMESPACE-REMOVED": 1,
+    "CLI-INCIDENT-RETIRED": 1
+  },
+  "retirement_result": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\native55-execution\\disposition-local-evidence-retire-prepared-20261124\\RETIREMENT_RESULT.json",
+    "sha256": "a6226ed97495abfe790c51150d33135b55f77ed12494efc71152b7b6a6be1cf2"
+  },
+  "retirement_report": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\native55-execution\\disposition-local-evidence-retire-prepared-20261124\\evidence\\retire-report.json",
+    "sha256": "7ca028a07a8c8526073c4a453de0dd5ce177a85edab79ef16a18b9de3efefe5e"
+  },
+  "retirement_log": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\native55-execution\\disposition-local-evidence-retire-prepared-20261124\\evidence\\retire.log",
+    "sha256": "efc84634588d5fe1a5e6711df8d9798bcf88ab1ae1cbcdf55b27a447defb8d78"
+  },
+  "official_receipt": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\P7-CLI-RETIRE-LE-TEST2-DCD6-20261124.json",
+    "sha256": "3589e870306607bc5e6d819c168b48792746beaa09a7099721cf32706eb5782f"
+  },
+  "official_archive": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\P7-CLI-RETIRE-LE-TEST2-DCD6-20261124.zip",
+    "sha256": "d10f1041aaa96f73ac3be19913ffc2057f32ce139e551b3bc07135286930aff0",
+    "byte_CRC_readback": "Completed inside official q.archive_logs before q.cleanup; reused without another CRC run"
+  },
+  "router_load_observations": {
+    "before": {
+      "file": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\native55-execution\\disposition-local-evidence-retire-prepared-20261124\\load-memory-before.json",
+      "sha256": "ac4e3bac99910bf5a8b5f4bb85a813fa824584b321b7aea726f146969c26cbbe",
+      "read_started_utc": "2026-11-24T16:31:45.271741+00:00",
+      "read_ended_utc": "2026-11-24T16:31:45.669896+00:00",
+      "loadavg": "1.32 1.52 1.75 3/363 5863",
+      "mem_available": "MemAvailable:   14169800 kB",
+      "not_peak_or_performance_acceptance": true
+    },
+    "after": {
+      "file": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\native55-execution\\disposition-local-evidence-retire-prepared-20261124\\load-memory-after.json",
+      "sha256": "1b1d7bffd707537409cf6f1949fc76cab52fc0459b1619e45f1083a83ebe1c9b",
+      "read_started_utc": "2026-11-24T16:31:52.316338+00:00",
+      "read_ended_utc": "2026-11-24T16:31:52.469744+00:00",
+      "loadavg": "1.38 1.53 1.75 2/369 5878",
+      "mem_available": "MemAvailable:   14158612 kB",
+      "not_peak_or_performance_acceptance": true
+    }
+  },
+  "new_owned_metadata_freeze_removed": true,
+  "historical81dd_or_failed_freeze_or_input_cleanup_by_this_run": false,
+  "native55_dispatched": false,
+  "native_case_accepted": false,
+  "phase_accepted": false,
+  "next_owner": "Parent owns final inspection and any separate historical cleanup/native55 continuation"
+}

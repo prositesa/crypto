@@ -1,0 +1,25 @@
+{
+  "before": "3a85bf7560f865c2abaf3fb5af1becf111519077",
+  "incoming": "c8f4aef259ce1c7d3cbb881007204fe839b36f25",
+  "source": "1b6f8efa639002eb262e15287c3481e97032db7b",
+  "source_tests_scripts_equal_incoming": true,
+  "resolved_only": "docs/HANDOFF.md board row",
+  "changed_source_sha256": {
+    "src/trader/adapters/paper/venue.py": "ffcf5cbe2f0032053bb0b0266db7ea12d6ccf7a822ae218f6d3ff7e4e99262ee",
+    "src/trader/execution/protection.py": "04b136a7fe03353ec905eef3475c0685e4f734d0bd86494561c80ab10451f83f",
+    "src/trader/sys/service/paper_protection_source.py": "00679fb86e4d7a7d85101075528799f9f20c875c65afc9452b0dc9e23271aac5",
+    "src/trader_domain/exec_plan.py": "e197cd08e128b11d5953da0637c27a2107ed6638162e168ed8075738b56b515b",
+    "src/trader_domain/venue_core.py": "1ec0adb3284e464ae01f12063f90bc04a25b0a151854ccbef24340f6a0f23afd",
+    "src/trader_domain/venue_models.py": "3f8fa52335557e0d0f5038ddda15c0c16c640a75442075a9d39a477f191c9fee",
+    "tests/unit/execution/test_liquidation_metadata.py": "d35fe8b1102ce68021b9f5ee6c3f675edff52c4e78958aaeff1ac7d3169b615b",
+    "tests/unit/execution/test_plan.py": "610f93d7cba2b5bea2f75166bbbb4ad3f35649046d24b51c5f541b58d6cd43e4",
+    "tests/unit/paper/test_venue.py": "4797eb67ee49f816d87af0dcfc4db1df6de2936a029fb50639bfe77f66006371",
+    "tests/unit/service/test_native_paper_fill_protection.py": "90eb1eefbd9942350e87f2e64ddfb26d9aa8a5cb2cabe6b45587571b04efee3a",
+    "tests/unit/sim/test_venue_core.py": "fee999f42fc4e9086d503cb4f84b8ad9bd9b095d4d07cda17dd29c0d13195377"
+  },
+  "diagnostic": "RED13PASS/1FAIL1937d099",
+  "review": "CLOSED0_SOURCE_ONLY a7137068",
+  "phase_acceptance": false,
+  "head": "6a54305544a7a45ebfd22f3b00eb234e7c1099b1",
+  "clean_pushed": true
+}

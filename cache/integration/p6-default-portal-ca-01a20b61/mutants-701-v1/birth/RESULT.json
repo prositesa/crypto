@@ -1,0 +1,64 @@
+{
+  "status": "GENUINE_SEMANTIC_MUTANT_KILLED",
+  "kind": "birth",
+  "head": "e9f40a5cf150b88e5d6d7311fa8a6acbde7817c5",
+  "branch": "codex/mut-p6-portal-birth-701-01a20b61-never-merge",
+  "label": "DIAG-P6-PORTAL-MU-BIRTH-701-B",
+  "raw_report_all_findings": {
+    "exit_status": 1,
+    "outcomes": {
+      "failed": 4,
+      "passed": 2
+    },
+    "deselected": 0,
+    "failures": [
+      {
+        "id": "tests/unit/deploy/test_portal_tls.py::test_refresh_consuming_the_job_budget_or_observing_stop_prevents_native_birth[False]",
+        "kind": "failed",
+        "fingerprint": "232dbb0f5e0f8aa91f642982bb85fb6726ad677c64144f6db222dcc1f1507faa",
+        "lines": [
+          "E   Failed: DID NOT RAISE PortalTlsError"
+        ]
+      },
+      {
+        "id": "tests/unit/deploy/test_portal_tls.py::test_refresh_consuming_the_job_budget_or_observing_stop_prevents_native_birth[True]",
+        "kind": "failed",
+        "fingerprint": "232dbb0f5e0f8aa91f642982bb85fb6726ad677c64144f6db222dcc1f1507faa",
+        "lines": [
+          "E   Failed: DID NOT RAISE PortalTlsError"
+        ]
+      },
+      {
+        "id": "tests/unit/deploy/test_portal_tls.py::test_fresh_job_budget_and_cancel_hold_before_actual_native_pipe_or_fork[False]",
+        "kind": "failed",
+        "fingerprint": "e463f70f34360540f23d7836574c821886fb0034d24a77109494f3291900e690",
+        "lines": [
+          "E   Failed: job expired/cancelled before native producer effects"
+        ]
+      },
+      {
+        "id": "tests/unit/deploy/test_portal_tls.py::test_fresh_job_budget_and_cancel_hold_before_actual_native_pipe_or_fork[True]",
+        "kind": "failed",
+        "fingerprint": "e463f70f34360540f23d7836574c821886fb0034d24a77109494f3291900e690",
+        "lines": [
+          "E   Failed: job expired/cancelled before native producer effects"
+        ]
+      }
+    ],
+    "skips": {},
+    "skip_ids": {}
+  },
+  "runtime_archive_sha256": "5f8a63ae407735ea8ce8344a57d12189e07a523d7ed1f819f1681a8575e09971",
+  "static1": {
+    "ruff": 0,
+    "format": 0,
+    "mypy": 0
+  },
+  "baseline32_reused": "a992d26153d7209238afd93aefe5bd7c63b10621d9e051ede27e503af53a3bab",
+  "source_guard_sha256": "35a9d0f38625de73cbea2ff52f3b1f58661b035b909fa1842854982c52e1795b",
+  "caller_API_UID_Root_guards_held": true,
+  "original_candidate": "UNMODIFIED",
+  "NEVER_MERGE": true,
+  "native_jobs": 0,
+  "default_acceptance": "OPEN"
+}

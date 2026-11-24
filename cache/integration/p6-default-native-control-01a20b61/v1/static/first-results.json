@@ -1,0 +1,45 @@
+[
+  {
+    "label": "format",
+    "argv": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "format",
+      "--config",
+      "C:\\Users\\NSDAA\\CRYPTO\\pyproject.toml",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-default-native-control-01a20b61\\v1\\source"
+    ],
+    "exit_code": 0,
+    "stdout_sha256": "43affe539ba0ae8b202b306a3294d04f3b7fc062316c1c825399076d966c8f2d"
+  },
+  {
+    "label": "ruff",
+    "argv": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "check",
+      "--config",
+      "C:\\Users\\NSDAA\\CRYPTO\\pyproject.toml",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-default-native-control-01a20b61\\v1\\source",
+      "--output-format",
+      "concise"
+    ],
+    "exit_code": 0,
+    "stdout_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+  },
+  {
+    "label": "mypy",
+    "argv": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+      "-m",
+      "mypy",
+      "--strict",
+      "--no-incremental",
+      "--follow-imports=silent",
+      "--explicit-package-bases",
+      "--namespace-packages",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-default-native-control-01a20b61\\v1\\source\\tests\\unit\\service\\default_ca_native_controls.py",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-default-native-control-01a20b61\\v1\\source\\scripts\\native_default_ca.py"
+    ],
+    "exit_code": 1,
+    "stdout_sha256": "af689d60d60b786f51625e8baab51429ea60d76a0f8a9861403fd4cf9ea9ed11"
+  }
+]

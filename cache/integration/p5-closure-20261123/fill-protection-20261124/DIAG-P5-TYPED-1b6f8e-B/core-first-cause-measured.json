@@ -1,0 +1,113 @@
+{
+  "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+  "source": "1b6f8efa639002eb262e15287c3481e97032db7b",
+  "label": "DIAG-P5-TYPED-1b6f8e-B",
+  "outcomes": {
+    "failed": 1,
+    "passed": 13
+  },
+  "runner_seconds": 33.6,
+  "events": 4,
+  "overflow": 0,
+  "first_exception": {
+    "message": "",
+    "trace": [
+      {
+        "line": 1438,
+        "name": "_system_handoff",
+        "path": "/work/src/trader/execution/engine.py"
+      },
+      {
+        "line": 1229,
+        "name": "observed_dispatch",
+        "path": "/work/tests/unit/service/test_native_paper_market_delivery.py"
+      },
+      {
+        "line": 295,
+        "name": "dispatch",
+        "path": "/work/src/trader/execution/dispatch.py"
+      },
+      {
+        "line": 697,
+        "name": "claim_sent_async",
+        "path": "/work/src/trader/sys/service/paper_protection_records.py"
+      },
+      {
+        "line": 451,
+        "name": "claim_sent_async",
+        "path": "/work/src/trader/sys/service/paper_protection_records.py"
+      },
+      {
+        "line": 3950,
+        "name": "commit_system_async",
+        "path": "/work/src/trader/risk/native_paper.py"
+      },
+      {
+        "line": 562,
+        "name": "_publish",
+        "path": "/work/src/trader/sys/service/paper_runtime.py"
+      },
+      {
+        "line": 464,
+        "name": "_observe",
+        "path": "/work/src/trader/sys/service/paper_runtime.py"
+      },
+      {
+        "line": 98,
+        "name": "collect",
+        "path": "/work/src/trader/sys/service/retained_job.py"
+      },
+      {
+        "line": 115,
+        "name": "__aexit__",
+        "path": "/usr/local/lib/python3.14/asyncio/timeouts.py"
+      }
+    ],
+    "type": "TimeoutError"
+  },
+  "plan": {
+    "first_fill_ns": 590957570618,
+    "kind": "plan",
+    "liquidation_price": "None",
+    "liquidation_status": "NONE",
+    "mark_price": "82786.24",
+    "max_position_age_ns": 6000000000,
+    "now_ns": 593019921531,
+    "position_observed_ns": 593019889193,
+    "protection_deadline_ns": 595957570618,
+    "reference_price": "82786.24",
+    "refusal_code": null,
+    "result_kind": "ProtectionPlan",
+    "signed_quantity": "0.001",
+    "stop": "StopPlan(order_type='STOP_MARKET', trigger_price=Decimal('81518.6'), working_type=<WorkingType.MARK_PRICE: 'MARK_PRICE'>, close_position=True, quantity=None)"
+  },
+  "dispatch_enter": {
+    "cutoff": 599745177847,
+    "deadline": 605745177847,
+    "key": "DispatchKey(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', purpose=<DispatchPurpose.PROTECT_STOP: 'PROTECT_STOP'>, attempt=0, slice=0)",
+    "latest_sign": 605745177847,
+    "now": 594758123944,
+    "stage": "dispatch-enter",
+    "state": "CREATED",
+    "uncertainty_limit": 1000000000
+  },
+  "remaining_plan_ms": 2937.649087,
+  "remaining_dispatch_enter_ms": 1199.446674,
+  "position_age_ms": 0.032338,
+  "source_submit_or_venue_refusal_events": 0,
+  "cause_proven": "Original TimeoutError awaiting retained SYSTEM publication in claim_sent_async/commit_system_async, before Source submit_protection/venue write",
+  "costs_not_measured": [
+    "SYSTEM TX2 body time",
+    "Writer queue delay",
+    "specific loads_strict/nesting_depth cost/call count",
+    "time spent in each actual pending job"
+  ],
+  "archive_sha256": "1937d0993c991957c7c6964eb60e6937e5e4cc6361933efbac21c909f615e038",
+  "cleanup": "Root-proven clean archive/owned frozen and containers removed",
+  "normal_cover": "OPEN",
+  "emergency_acceptance": "OPEN",
+  "raw_sha256": {
+    "core-first-cause.raw.json": "9177a6fb8bf8ca6521a10657c099f819794705f5780c333bdeec21458a03770e",
+    "core-handoff.raw.json": "2f7b9e779d84d5bdcf3164a344cfc0f01bd4839e79c5ea2d87049c722b195727"
+  }
+}

@@ -1,7 +1,7 @@
 {
   "format": 1,
   "reviewer": "Root independent helper p5_financial_review",
-  "head": "b20b35a8c53fc351ebf21f6a983f0e07021502e5",
+  "head": "1b6f8efa639002eb262e15287c3481e97032db7b",
   "base": "51e369e5f6da25544026febd063f760ae6e16540",
   "status": "CLOSED0_SOURCE_REVIEW_ONLY",
   "production_source_findings": [],
@@ -15,7 +15,16 @@
     "tests/unit/service/test_native_paper_market_refresh.py",
     "tests/unit/service/test_native_paper_market_delivery.py",
     "src/trader/sys/service/paper_protection_source.py",
-    "tests/unit/service/test_native_paper_fill_protection.py"
+    "tests/unit/service/test_native_paper_fill_protection.py",
+    "src/trader/adapters/paper/venue.py",
+    "src/trader/execution/protection.py",
+    "src/trader_domain/exec_plan.py",
+    "src/trader_domain/venue_core.py",
+    "src/trader_domain/venue_models.py",
+    "tests/unit/execution/test_liquidation_metadata.py",
+    "tests/unit/execution/test_plan.py",
+    "tests/unit/paper/test_venue.py",
+    "tests/unit/sim/test_venue_core.py"
   ],
   "reviewed_contracts": [
     "memory_store.py: EvaluationRequest/RecheckRequest184, DecisionReceipt313, _Root449, _recheck_key702, _request, _prior_receipt729, _supersession743, _decision_parts1687 and _decision_candidate",
@@ -43,7 +52,16 @@
     "Read-time pair delta b20: _EconomicPhase defaults funding=None/clock=None. Protection _capture_send_read still refreshes original funding keys; admission, currentness, retained task/lease/resources and venue lock remain. _economic_issued/_economic_operation_current/_run_economic and dispatch before the venue read consume no early funding cut.",
     "Shared unchanged setting_operation_clock2508+ rejects prepopulated funding/clock, captures and validates one actual funding cut at the synchronous read, and returns PaperOperationClock(cut.utc_ns,cut.mono_ns). PaperVenue _local_plan awaits Store/genesis load before _local_clock, then _write passes that exact clock to capture_economic_clock; its original deadline/once-only checks remain.",
     "Shared unchanged _prepare_economic_commit uses operation.phase.funding, requires cut.utc_ns == proposed.utc_ns and validates that same cut for freshness before constructing financial inputs with cut.forecasts. It does not capture another funding cut for commit.",
-    "Test delta retains the original Source return or exception unchanged, stores only the actual returned VenueResult in the bounded capture, and inspects it after the subject horizon. The post-consumer assertion requires at least one actual returned ACCEPTED safety result alongside the existing genuine consumer and real SENT durable money/role checks; it fabricates no status, clock, cut, ROOT or authority."
+    "Test delta retains the original Source return or exception unchanged, stores only the actual returned VenueResult in the bounded capture, and inspects it after the subject horizon. The post-consumer assertion requires at least one actual returned ACCEPTED safety result alongside the existing genuine consumer and real SENT durable money/role checks; it fabricates no status, clock, cut, ROOT or authority.",
+    "venue_core liquidation_result reuses the original numeric assignments exactly (static AST comparison). Original liquidation_price is a price-only facade. BracketTier requires0<maintenance ratio<1 and cum>=0; NONE additionally requires supported linear-long/inverse-short sign, a real frame, full native collateral against entry margin_value, no positive formula candidate and an entry size covered by an explicit tier. Flat/missing/unresolved cases stay unknown; positive out-of-tier candidates cannot become NONE.",
+    "The full-collateral guard is financially material because a schema-valid nonzero first cum can make the un-clamped formula negative even with insufficient cash. New real supplied-profile/fill control uses cum50/collateral80/entry100 and must stay unknown; actual fill/funding/close cases cover supported NONE→PRICE→NONE and preserve original numeric boundary values.",
+    "VenueResult adds only optional kw-only ordinary liquidation_status metadata, defaultNone, Annotated Field(exclude=True). VenuePosition class is AST-identical to baseline. Literal original position/result/nested ReadObservation dump_json/dump_python repr/canonical-json outputs exactly match the actual pre-change Linux97dc capture; tests require absence and every supplied status to serialize identically and old bytes to decode with metadataNone. This is a source/literal proof, not a replacement for runtime codec controls.",
+    "PaperVenue _read preserves the existing lock, clock, deadline, awaited genesis/load, KeyError classifier and one success VenueResult validation. Its explicit internal position_facts overload unpacks the same one fetch; positions calculates status/price once per original Core and exposes status only for an explicit unique key, not an unselected collection. No extra clock/read/query/replay/callback/worker is introduced.",
+    "ProtectionDesk obtains the original explicit-key positions result, only selects one trustworthy matching row, retains that same result metadata in its existing ReadObservation, and passes it to the optional ProtectionContext field. The central builder still validates actual scope/key/family/direction/fills/envelope/freshness and the original rounded trigger/mark/declared-stop bounds; legacy numeric paths remain, only absent price plus explicit NONE is admitted. Contradictory NONE/PRICE, missing/zero PRICE, IMMEDIATE and CALC_FAILURE refuse.",
+    "The native positive control permanently requires actual calculated NONE plus absent numeric price to reach a ProtectionPlan and accepted PROTECT_STOP, with no EMERGENCY substitute, while retaining original FULL/money/role/peer assertions. One bounded _venue_answer forwarder retains sys.exception only for the original invalid-request refusal and forwards the original call/return unchanged; no new clock/SQL/replay inside the subject window.",
+    "Delta1b6 only: protection_algo_data/order_data keep the exact original require_protection_envelope call, request ABI, envelope=None assignment and same strict AlgoRequest/OrderRequest.model_validate. dict(request) retains actual nested typed scope/key/dispatch/envelope DATA instead of serializing it; no model_construct/copy/default or new product authentication fence is used. Static AST confirms the guard/signature and every subsequent statement are held.",
+    "Venue._local_plan keeps exactly one initial _clock, one awaited _genesis with that same clock, one later _local_clock and one _plan. Only the first ValueError is now accurately classified exchange_time_unavailable; actual genesis ValueError stays genesis_refused, later clock/deadline and measured RTT branches are unchanged. The usual caller still returns a NOT_SENT local refusal before effects and retains the original exception cause; no freshness or deadline renewal is introduced.",
+    "The three test corrections retain typed constructor inputs. In the real durable negative, a strict valid Order clone changes quantity only; a whole-position Algo clone preserves quantity=None/close_position/native keys/envelope and changes the positive trigger by one original tick. The constructor is outside pytest.raises; only the unchanged check_reducing_dispatch is inside the expected IMMUTABLE_WIRE_CHANGED assertion, so a constructor failure cannot count as a passing money predicate. Actual execution remains the owner-run diagnostic obligation."
   ],
   "production_review_conclusions": [
     "The new SETTINGS route admits only nonempty confirmed LEVERAGE/OUTCOME history with no PRIMARY orders; legacy FLAT and PRIMARY refusals remain intact and use the same retained original MARKET publisher.",
@@ -57,7 +75,9 @@
     "Both engine read-side checks consume receipt DATA from the _Reading Root already captured by _seen; the ENTRY kernel consumes base.receipts and held from its original captured FULL inputs. No additional capture/query/replay, TTL renewal, money mutation, Store/domain change or new witness/class authenticity defense is introduced.",
     "Protection164280 removes only the approved request object-identity, own request byte-snapshot and projection-self-authentication family. Real nonempty prepared-slot state, source/venue/Task/stage/token/lease/resource ownership, deadline/currentness and original durable full-wire financial/role joins remain. No replacement DTO equality, new encoder/registry/issued witness/donor test or Domain/Dispatcher/financial source change is introduced.",
     "The ordinary Algo/Order projections still strip only envelope and use normal strict constructors. Their removed redundant reduce-only/self-projection checks do not remove the preceding original check_reducing_dispatch, which already enforces reducing roles and full command content. All four reviewed financial production files are byte-identical to the separately reviewed9615 component.",
-    "b20 removes only the premature protection funding capture and initializes the existing phase with resources alone. The unchanged read-time producer now performs the first capture/validation after the awaited Store load and the unchanged commit consumes that same pair. No refresh, freshness, Task/stage/token/lease/admission/lock, original5s/6s deadline, real durable wire/model/role or FULL/cleanup check is removed or renewed."
+    "b20 removes only the premature protection funding capture and initializes the existing phase with resources alone. The unchanged read-time producer now performs the first capture/validation after the awaited Store load and the unchanged commit consumes that same pair. No refresh, freshness, Task/stage/token/lease/admission/lock, original5s/6s deadline, real durable wire/model/role or FULL/cleanup check is removed or renewed.",
+    "b31 introduces a conservative transient distinction between a calculated supported no-positive root and an unknown price. It does not declare NONE from an exhausted tier loop alone, does not replace unknown data with0/NONE, does not change the original numeric liquidation formulas, and preserves the original planner numeric/mark/declared-stop protections.",
+    "The metadata is same-read ordinary planning DATA, excluded from result serialization rather than a durable schema/authority token. The producer/consumer uses the existing original fetch/position selection/observation boundary; no DATA authenticity witness, registry, donor test, model-origin or code-identity fence is introduced. At b31 the earlier financial and b20 protection product bytes were held; the current1b6 extension changes only the two typed protection projection transports and initial-clock refusal classification."
   ],
   "evidence_reused_not_rerun": [
     "Root-approved DESIGN-v3-one-committed-recheck.md SHA256 b6f9edd90b8eb760f4998e5f992da22eb0d015ab76a381944f831bb66c5200ba",
@@ -66,13 +86,13 @@
   ],
   "runtime_or_phase_qualification": false,
   "remaining": [
-    "Ordinarily integrate the exact reviewed protection successor with current Root while retaining separately reviewed9615 financial fixture fixes and shared peer aliases; final combined source review/qualification is still required.",
-    "Close actual accepted safety commit and cover-or-flat plus normal SL/TP/recovery, final native/gates/mutations/release/deploy and every whole-phase obligation from real evidence. Reviewer test runs remain0."
+    "Await the actual current-head diagnostic results, preserve any first real failure, and continue final combined qualification/recovery/mutations/release/deploy and all phase exits through the coordinator.",
+    "No source finding remains in this reviewed delta; inherited component reviews/evidence are reused. Current C0 is source review only, not a merge/gate/native or whole-phase waiver."
   ],
   "reviewer_test_runs": 0,
   "product_edits": 0,
   "sync_start": "LOCK_HELD; original lock preserved",
-  "production_source_head": "b20b35a8c53fc351ebf21f6a983f0e07021502e5",
+  "production_source_head": "1b6f8efa639002eb262e15287c3481e97032db7b",
   "resolved_findings": [
     {
       "id": "F1",
@@ -103,32 +123,44 @@
     }
   ],
   "extension": {
-    "previous_review_sha256": "dd285e0ae805c5753f09562843afd03b7013866f6756a9ab3b00f4ec238c23e9",
-    "current_component": "fill_protection_read_time_pair",
-    "component_base": "164280c479f91dcb1a5dc9e0a15f2aea96e7bb79",
+    "previous_review_sha256": "efbc1798ebe4adef403a7f03bcb4a18d1197202815e03bccdaeb7df0a8099a7b",
+    "current_component": "typed_protection_projection_and_initial_clock_classification",
+    "component_base": "b31a1f97aa7291c262ecbdee6ebd470485021ed0",
     "changed_paths": [
       "docs/HANDOFF.md",
       "docs/spec/mistakes-ledger.md",
+      "src/trader/adapters/paper/venue.py",
       "src/trader/sys/service/paper_protection_source.py",
-      "tests/unit/service/test_native_paper_fill_protection.py"
+      "tests/unit/execution/test_plan.py",
+      "tests/unit/service/test_native_paper_fill_protection.py",
+      "tests/unit/sim/test_venue_core.py"
     ],
     "immutable_git_objects_only": true,
-    "shared_reader_and_all_other_production_files_unchanged": true,
-    "protection_source_sha256": "65f620e047a8257d53578ab8e075205cbaa9a26a3e482ad60c75e81b9f700688",
-    "protection_test_sha256": "ac429352d9c4fc96d0a4aaccd8e8896c25c00da03e5e4da43c7be0d796661b5a",
-    "decision": "PROTECTION-CLOCK-FUNDING-AT-READ-20261124",
-    "original164_diagnostic_archive_sha256": "90518df8ab1c8f1d540016236aef6a05646b6734f60c53e0e7bfe8f23c4f624c"
+    "product_paths": [
+      "src/trader/adapters/paper/venue.py",
+      "src/trader/sys/service/paper_protection_source.py"
+    ],
+    "projection_guard_signature_and_strict_constructor_body_held": true,
+    "local_plan_original_call_counts": {
+      "_clock": 1,
+      "_genesis": 1,
+      "_local_clock": 1,
+      "_plan": 1
+    },
+    "later_local_clock_ast_unchanged": true,
+    "all_other_product_files_unchanged": true,
+    "reviewer_test_runs": 0
   },
   "source_extension_base": "2142b2accf02e46081875bbf1fc400ba758ae125",
   "previous_closed_review": {
-    "path": ".cache/p5-closure-20261123/review/p5-financial-8314.closed-164280-dd285e0a.json",
-    "head": "164280c479f91dcb1a5dc9e0a15f2aea96e7bb79",
-    "sha256": "dd285e0ae805c5753f09562843afd03b7013866f6756a9ab3b00f4ec238c23e9"
+    "path": ".cache/p5-closure-20261123/review/p5-financial-8314.closed-b31a1f-efbc1798.json",
+    "head": "b31a1f97aa7291c262ecbdee6ebd470485021ed0",
+    "sha256": "efbc1798ebe4adef403a7f03bcb4a18d1197202815e03bccdaeb7df0a8099a7b"
   },
   "previous_review": {
-    "path": ".cache/p5-closure-20261123/review/p5-financial-8314.closed-164280-dd285e0a.json",
-    "head": "164280c479f91dcb1a5dc9e0a15f2aea96e7bb79",
-    "sha256": "dd285e0ae805c5753f09562843afd03b7013866f6756a9ab3b00f4ec238c23e9"
+    "path": ".cache/p5-closure-20261123/review/p5-financial-8314.closed-b31a1f-efbc1798.json",
+    "head": "b31a1f97aa7291c262ecbdee6ebd470485021ed0",
+    "sha256": "efbc1798ebe4adef403a7f03bcb4a18d1197202815e03bccdaeb7df0a8099a7b"
   },
   "fixture_transport_resolution": {
     "head": "9615cbd6b75d95ee028d145960230a5864ae071c",
@@ -149,26 +181,71 @@
       "financial_fixture_9615_credit_stays_on_9615": "Protection component starts from634681; no claim its old financial negative fixture equals9615. Root ordinary integration must retain the later fixture fixes."
     },
     "fill_protection": {
-      "head": "b20b35a8c53fc351ebf21f6a983f0e07021502e5",
+      "head": "1b6f8efa639002eb262e15287c3481e97032db7b",
       "base": "634681ee84171f5f25f93b18555f028cfca7c7cd",
       "status": "CLOSED0_SOURCE_REVIEW_ONLY",
       "source": "src/trader/sys/service/paper_protection_source.py",
-      "source_sha256": "65f620e047a8257d53578ab8e075205cbaa9a26a3e482ad60c75e81b9f700688",
+      "source_sha256": "00679fb86e4d7a7d85101075528799f9f20c875c65afc9452b0dc9e23271aac5",
       "test": "tests/unit/service/test_native_paper_fill_protection.py",
       "test_sha256": "ac429352d9c4fc96d0a4aaccd8e8896c25c00da03e5e4da43c7be0d796661b5a",
-      "previous_head": "164280c479f91dcb1a5dc9e0a15f2aea96e7bb79",
+      "previous_head": "b20b35a8c53fc351ebf21f6a983f0e07021502e5",
       "previous_closed_review": {
         "path": ".cache/p5-closure-20261123/review/p5-financial-8314.closed-164280-dd285e0a.json",
         "head": "164280c479f91dcb1a5dc9e0a15f2aea96e7bb79",
         "sha256": "dd285e0ae805c5753f09562843afd03b7013866f6756a9ab3b00f4ec238c23e9"
       },
-      "read_time_pair_delta_status": "CLOSED0_SOURCE_REVIEW_ONLY"
+      "read_time_pair_delta_status": "CLOSED0_SOURCE_REVIEW_ONLY",
+      "typed_projection_delta_reviewed_at": "1b6f8efa639002eb262e15287c3481e97032db7b"
+    },
+    "calculated_liquidation_none_transient": {
+      "head": "b31a1f97aa7291c262ecbdee6ebd470485021ed0",
+      "base": "907cddb6af22c889a8c2be63ca571d0481ed3629",
+      "status": "CLOSED0_SOURCE_REVIEW_ONLY",
+      "product_paths": [
+        "src/trader/adapters/paper/venue.py",
+        "src/trader/execution/protection.py",
+        "src/trader_domain/exec_plan.py",
+        "src/trader_domain/venue_core.py",
+        "src/trader_domain/venue_models.py"
+      ],
+      "product_sha256": {
+        "src/trader/adapters/paper/venue.py": "08f19201dee7f4b0892ed7c80e84c677aa47ff84276b943cbefab14965f00b8c",
+        "src/trader/execution/protection.py": "04b136a7fe03353ec905eef3475c0685e4f734d0bd86494561c80ab10451f83f",
+        "src/trader_domain/exec_plan.py": "e197cd08e128b11d5953da0637c27a2107ed6638162e168ed8075738b56b515b",
+        "src/trader_domain/venue_core.py": "1ec0adb3284e464ae01f12063f90bc04a25b0a151854ccbef24340f6a0f23afd",
+        "src/trader_domain/venue_models.py": "3f8fa52335557e0d0f5038ddda15c0c16c640a75442075a9d39a477f191c9fee"
+      },
+      "inherited_financial_9615_and_protection_b20_source_bytes_held": true,
+      "static_contract_proofs": {
+        "original_numeric_assignment_count": 8,
+        "original_numeric_assignments_ast_unchanged": true,
+        "VenuePosition_class_ast_unchanged": true,
+        "literal_codec_expected_outputs_match_original_linux_capture": true,
+        "baseline_codec_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-closure-20261123\\fill-protection-20261124\\DIAG-P5-LIQ-CODEC-97dcff-B\\original-codec-bytes.json",
+        "baseline_codec_sha256": "520ff819d2a33eaa3a4409a477d1889d186ada603ecd927d2e39ed79c6b9756d",
+        "baseline_codec_original_archive_sha256": "8c774f5bed923247a15c30728a150070a0e97460fb172311503c95bd38ad513e",
+        "proof_kind": "Static immutable-source/literal comparison only; no product code imported or tests run"
+      },
+      "subsequent_adapter_clock_classification_reviewed_at": "1b6f8efa639002eb262e15287c3481e97032db7b"
+    },
+    "typed_projection_clock_classification": {
+      "head": "1b6f8efa639002eb262e15287c3481e97032db7b",
+      "base": "b31a1f97aa7291c262ecbdee6ebd470485021ed0",
+      "status": "CLOSED0_SOURCE_REVIEW_ONLY",
+      "product_paths": [
+        "src/trader/adapters/paper/venue.py",
+        "src/trader/sys/service/paper_protection_source.py"
+      ],
+      "product_sha256": {
+        "src/trader/adapters/paper/venue.py": "ffcf5cbe2f0032053bb0b0266db7ea12d6ccf7a822ae218f6d3ff7e4e99262ee",
+        "src/trader/sys/service/paper_protection_source.py": "00679fb86e4d7a7d85101075528799f9f20c875c65afc9452b0dc9e23271aac5"
+      }
     }
   },
   "runtime_limitations": [
-    "This is source review only. The first actual normal planning refusal with liquidation_price=None, the emergency request-pointer failure and later physical-read/checkpoint timeout are distinct; no missing liquidation/price/status value or deadline is invented or changed. Normal cover and final cover-or-flat acceptance remain runtime obligations.",
-    "The new durable money/wrong-role assertions run after the genuine delayed-fill consumer returns; if that consumer is RED, those new assertions are not automatically credited as executed. Current owner diagnostic/gates must provide actual execution evidence.",
-    "Root current combined financial/protection/peer-alias/dependency carrier is not the same tree as either isolated component; final combined review/qualification/native/recovery/phase exits remain required.",
-    "The actual prior164 diagnostic returned NOT_SENT exchange_time_unavailable while272.355ms remained to the stage deadline: the prepopulated cut conflicted with the shared read-time producer. This reviewed b20 delta resolves that producer contract statically; its owner-run diagnostic must establish actual execution. No GREEN runtime or normal SL/TP/full-phase acceptance is inferred by the reviewer."
+    "Current C0 is component source review only. New serialization/producer/planner/native positive controls and official current-head qualification still require actual owner-run Linux results; no new runtime/native/full-phase GREEN is inferred from static review or literal baseline equality.",
+    "The native positive is required to demonstrate normal PROTECT_STOP with actual calculated NONE; emergency flattening cannot substitute. The separately observed emergency REJECTED inner cause remains unproven until the original bounded forwarder records it.",
+    "Final combined Root/dependency source review, authoritative gates/native recovery/mutations, release/deploy and every phase exit remain required.",
+    "Root reports official fullPG1b6 GREEN0/strictMypy11/fence0 with46B/A1 selection, archive04f0b22e4307b7cc1029b4141a42f1b92d726a54c9c919bc5053693492089837. The separate official diagnostic14 is running under Root; this reviewer ran no duplicate test and does not infer runtime/native/full-phase acceptance. The separate development META guard remains Root-owned and is not replaced by a product runtime fence."
   ]
 }

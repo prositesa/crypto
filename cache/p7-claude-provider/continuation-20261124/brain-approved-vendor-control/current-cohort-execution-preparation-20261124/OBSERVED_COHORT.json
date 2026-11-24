@@ -1,0 +1,112 @@
+{
+  "format": "p7.current-brain-courier-contract-read.v1",
+  "head": "2861f0a7c098f6673dd6b0edc0e08d7bc967f2e6",
+  "status_porcelain": [],
+  "head_status_held_during_read": true,
+  "paths": [
+    {
+      "path": "scripts/linux_gate.py",
+      "sha256": "d52f82a70ded3fb8ec044900f429c1c28653d6f8ca2acf3b6839d099d8653182",
+      "git_blob": "4386e6bf0c1d091c70ec05abfb6e69a2d90e5b66"
+    },
+    {
+      "path": "scripts/linux_si9_root_control.py",
+      "sha256": "afcaaae1d9bb9da620464ce581d4713ccf679f8ca125c0686ad36539b5c032f7",
+      "git_blob": "5e7a66947ffd10e532cc39a65cc7e3e431ce5373"
+    },
+    {
+      "path": "deploy/router/brain_cli_install.py",
+      "sha256": "00c29b13e4c6425e1fa4fd2ea0d2003cf543d35e92d07a7b9929c10036da271a",
+      "git_blob": "f2f6284f4e7f55e5564af5dce33ec9b2ae050eeb"
+    },
+    {
+      "path": "deploy/router/brain_root_policy.py",
+      "sha256": "d767df33e093fedd70660a5eacad77f2ef79f5e374dfa4beebb5dc2c2362087c",
+      "git_blob": "50664d9bfdd840aa947c382c366efa3ab2382a86"
+    },
+    {
+      "path": "deploy/router/supervisor.py",
+      "sha256": "6be4cdd907fe52eb545dc6dd3cb790f10fa7831f8f8e89d17c639c59d4d05c65",
+      "git_blob": "771f81fc42d7ac563a9bdb023d8f396e35d8c4fe"
+    },
+    {
+      "path": "deploy/router/supervisor_image.py",
+      "sha256": "582ccd7eb011a3248f7b78ee3d4311f7bac83e210898829a2c9f9063b5ab50af",
+      "git_blob": "5cdef66bca4809002ab424a97a6d56074a5f6682"
+    }
+  ],
+  "actual_functions": {
+    "scripts/linux_gate.py": {
+      "source_clock": {
+        "line": 1440,
+        "raw_sha256": "37d8e70d14adcb856dbef4325474477e2d209c0314b6492671b3444f461b18ed"
+      },
+      "_brain_cli_approved_path": {
+        "line": 4545,
+        "raw_sha256": "849bab6ee88170d69d94403ef8d57eda6671e392e3508528bc470c2330a3dd95"
+      },
+      "_brain_cli_approved_preflight": {
+        "line": 4554,
+        "raw_sha256": "413caef334c1da0685841bdeb2df457b8effb8724bca2c6ef13f2c10816607b4"
+      },
+      "_release_prepare_courier": {
+        "line": 4564,
+        "raw_sha256": "08ec80b57ca7853c19746414d5295c211c872deb8b7ef552625a8d8a3d6e3a1e"
+      },
+      "_router_role_run": {
+        "line": 8355,
+        "raw_sha256": "0cd8b2058518c5598919f01b1395be350c726e641bf84b386a4b19adbde72f3f"
+      },
+      "_brain_cli_native_findings": {
+        "line": 9555,
+        "raw_sha256": "199ea8fb3119e6a38b5974fef6b1c98cae0a6216f16ce65b33f3b8c92b70dd78"
+      },
+      "brain_cli_native_findings": {
+        "line": 9719,
+        "raw_sha256": "57fdec01d842f5b4466b5bbc82d623d8c0782458a08f3ed9bdccd9e94c84ca32"
+      },
+      "brain_cli_approved_native_findings": {
+        "line": 9726,
+        "raw_sha256": "8f464f86f0ddff93de9afffbe1c7034d6fb29b47a496c3f6efbcaf0120ccabdb"
+      },
+      "router_role_main": {
+        "line": 9840,
+        "raw_sha256": "8b8ee36e7a90384e231a21f389819a8e7bb107bbc99c5aac556210aac1f9dacb"
+      }
+    },
+    "scripts/linux_si9_root_control.py": {
+      "_run_brain_cli": {
+        "line": 4757,
+        "raw_sha256": "4013c54dbd13d2842407a8f06c8ff11ce80eef3bdc3106f9bf396e14aaba77a2"
+      },
+      "_brain_cli_approved_context": {
+        "line": 4950,
+        "raw_sha256": "c970c6e00d598f2d9353256be5c73fb3084d48d7dc7e358f15fe9ec228ef016d"
+      },
+      "_brain_cli_approved_fixture": {
+        "line": 4970,
+        "raw_sha256": "edfa6926229b90473f7a2d9a6002e07e6283b61478319d10108b073d5c4030f8"
+      },
+      "_brain_cli_approved_binary_hash": {
+        "line": 4997,
+        "raw_sha256": "99e2ff5702dc3f37c598850206dc210081e61fcf0fbed17c73662a7e98b61aab"
+      },
+      "run_brain_cli_install": {
+        "line": 5042,
+        "raw_sha256": "188a0f3580a3c2dfab77c3d0c65d8ed213d2513bbd88367d43b0c4ed2ee4a672"
+      },
+      "run_brain_cli_approved_install": {
+        "line": 5047,
+        "raw_sha256": "666d5c5b0dec497c51c47edcbe19d785a3761e08b8c8485adcd30521e4205eec"
+      }
+    }
+  },
+  "cases": [
+    "brain-cli-approved-installed",
+    "brain-cli-installed"
+  ],
+  "source_review": "UNSUPPLIED_HELD",
+  "exact_head_official_B_requiredA": "UNSUPPLIED_HELD",
+  "runtime": "UNRUN",
+  "source_changes": false
+}

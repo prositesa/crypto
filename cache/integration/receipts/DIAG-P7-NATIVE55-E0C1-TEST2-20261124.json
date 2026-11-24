@@ -1,0 +1,43 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P7-NATIVE55-E0C1-TEST2-20261124",
+ "label": "DIAG-P7-NATIVE55-E0C1-TEST2-20261124",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "B",
+  "--root-control",
+  "cli-installed",
+  "--target",
+  "test2",
+  "--label",
+  "DIAG-P7-NATIVE55-E0C1-TEST2-20261124"
+ ],
+ "before": {
+  "utc": "2026-11-24T16:34:15Z",
+  "head": "e0c10669109c7e1dc6a8dc187b2ff7910f46bac0",
+  "tree": "0f3789faeb7e63f7ad7772040968938bdf78ea48",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2610,
+  "tracked_index_sha256": "bf8dfa204cdda32e9e855fc09abaa47799c48c96cf7f18095503abd6df66fcfa"
+ },
+ "after": {
+  "utc": "2026-11-24T16:42:53Z",
+  "head": "e0c10669109c7e1dc6a8dc187b2ff7910f46bac0",
+  "tree": "0f3789faeb7e63f7ad7772040968938bdf78ea48",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2610,
+  "tracked_index_sha256": "bf8dfa204cdda32e9e855fc09abaa47799c48c96cf7f18095503abd6df66fcfa"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 0,
+ "result_lines": [
+  "GREEN DIAG-P7-NATIVE55-E0C1-TEST2-20261124: cli-installed component only; C:\\Users\\NSDAA\\CRYPTO\\.cache\\linux-gate\\DIAG-P7-NATIVE55-E0C1-TEST2-20261124\\run-0001; target test2 (trader-test2 at root@172.31.0.4)"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 226716
+}

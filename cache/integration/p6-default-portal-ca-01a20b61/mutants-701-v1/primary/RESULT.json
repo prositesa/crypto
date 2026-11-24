@@ -1,0 +1,41 @@
+{
+  "status": "GENUINE_SEMANTIC_MUTANT_KILLED",
+  "kind": "primary",
+  "head": "125a868d83ea0de7f083cb6b1a4b3f5e03da6ea0",
+  "branch": "codex/mut-p6-portal-primary-701-01a20b61-never-merge",
+  "label": "DIAG-P6-PORTAL-MU-PRIMARY-701-B",
+  "raw_report_all_findings": {
+    "exit_status": 1,
+    "outcomes": {
+      "failed": 1,
+      "passed": 2
+    },
+    "deselected": 0,
+    "failures": [
+      {
+        "id": "tests/unit/deploy/test_portal_tls.py::test_native_directory_close_preserves_the_active_observation_primary",
+        "kind": "failed",
+        "fingerprint": "4df6dd34cfe57803e55d11663489f5bc239590410fe4a8b94fabd9ba7cca091c",
+        "lines": [
+          "E   AssertionError: assert OSError(5, 'synthetic native directory close DATA') is OSError(5, 'synthetic native directory observation DATA')",
+          "E    +  where OSError(5, 'synthetic native directory close DATA') = <ExceptionInfo OSError(5, 'synthetic native directory close DATA') tblen=4>.value"
+        ]
+      }
+    ],
+    "skips": {},
+    "skip_ids": {}
+  },
+  "runtime_archive_sha256": "77457a4ed6d06a0862223d815f54a024b88ecd59bed80b5736907ffddd2bb3e9",
+  "static1": {
+    "ruff": 0,
+    "format": 0,
+    "mypy": 0
+  },
+  "baseline32_reused": "a992d26153d7209238afd93aefe5bd7c63b10621d9e051ede27e503af53a3bab",
+  "source_guard_sha256": "5939ebe86581f81c7ecebba9ae99b49e4e3a783d98bcb4d5dfef2a2f329d360a",
+  "caller_API_UID_Root_guards_held": true,
+  "original_candidate": "UNMODIFIED",
+  "NEVER_MERGE": true,
+  "native_jobs": 0,
+  "default_acceptance": "OPEN"
+}

@@ -1,0 +1,208 @@
+{
+  "status": "THREE_GENUINE_SEMANTIC_MUTANTS_KILLED",
+  "cases": {
+    "primary": {
+      "result": {
+        "status": "GENUINE_SEMANTIC_MUTANT_KILLED",
+        "kind": "primary",
+        "head": "125a868d83ea0de7f083cb6b1a4b3f5e03da6ea0",
+        "branch": "codex/mut-p6-portal-primary-701-01a20b61-never-merge",
+        "label": "DIAG-P6-PORTAL-MU-PRIMARY-701-B",
+        "raw_report_all_findings": {
+          "exit_status": 1,
+          "outcomes": {
+            "failed": 1,
+            "passed": 2
+          },
+          "deselected": 0,
+          "failures": [
+            {
+              "id": "tests/unit/deploy/test_portal_tls.py::test_native_directory_close_preserves_the_active_observation_primary",
+              "kind": "failed",
+              "fingerprint": "4df6dd34cfe57803e55d11663489f5bc239590410fe4a8b94fabd9ba7cca091c",
+              "lines": [
+                "E   AssertionError: assert OSError(5, 'synthetic native directory close DATA') is OSError(5, 'synthetic native directory observation DATA')",
+                "E    +  where OSError(5, 'synthetic native directory close DATA') = <ExceptionInfo OSError(5, 'synthetic native directory close DATA') tblen=4>.value"
+              ]
+            }
+          ],
+          "skips": {},
+          "skip_ids": {}
+        },
+        "runtime_archive_sha256": "77457a4ed6d06a0862223d815f54a024b88ecd59bed80b5736907ffddd2bb3e9",
+        "static1": {
+          "ruff": 0,
+          "format": 0,
+          "mypy": 0
+        },
+        "baseline32_reused": "a992d26153d7209238afd93aefe5bd7c63b10621d9e051ede27e503af53a3bab",
+        "source_guard_sha256": "5939ebe86581f81c7ecebba9ae99b49e4e3a783d98bcb4d5dfef2a2f329d360a",
+        "caller_API_UID_Root_guards_held": true,
+        "original_candidate": "UNMODIFIED",
+        "NEVER_MERGE": true,
+        "native_jobs": 0,
+        "default_acceptance": "OPEN"
+      },
+      "cleanup": {
+        "docs_head": "3d26a5f0e00cf946aa48f7eaf27d5f7322445c75",
+        "source_receipt_sha256": "dabb278ae5a7cbce6504d204717ed16d47f3d5e69714e0c2c3582b872b8e36a3",
+        "members_byte_CRC_verified": 27,
+        "owned_source_worktree_removed": true,
+        "branch_preserved_NEVER_MERGE": "codex/mut-p6-portal-primary-701-01a20b61-never-merge",
+        "native_jobs": 0
+      },
+      "result_sha256": "7251db112004628825c462a49be45c88d408bc8e89679c5df1b11ff2fd1a7f97"
+    },
+    "birth": {
+      "result": {
+        "status": "GENUINE_SEMANTIC_MUTANT_KILLED",
+        "kind": "birth",
+        "head": "e9f40a5cf150b88e5d6d7311fa8a6acbde7817c5",
+        "branch": "codex/mut-p6-portal-birth-701-01a20b61-never-merge",
+        "label": "DIAG-P6-PORTAL-MU-BIRTH-701-B",
+        "raw_report_all_findings": {
+          "exit_status": 1,
+          "outcomes": {
+            "failed": 4,
+            "passed": 2
+          },
+          "deselected": 0,
+          "failures": [
+            {
+              "id": "tests/unit/deploy/test_portal_tls.py::test_refresh_consuming_the_job_budget_or_observing_stop_prevents_native_birth[False]",
+              "kind": "failed",
+              "fingerprint": "232dbb0f5e0f8aa91f642982bb85fb6726ad677c64144f6db222dcc1f1507faa",
+              "lines": [
+                "E   Failed: DID NOT RAISE PortalTlsError"
+              ]
+            },
+            {
+              "id": "tests/unit/deploy/test_portal_tls.py::test_refresh_consuming_the_job_budget_or_observing_stop_prevents_native_birth[True]",
+              "kind": "failed",
+              "fingerprint": "232dbb0f5e0f8aa91f642982bb85fb6726ad677c64144f6db222dcc1f1507faa",
+              "lines": [
+                "E   Failed: DID NOT RAISE PortalTlsError"
+              ]
+            },
+            {
+              "id": "tests/unit/deploy/test_portal_tls.py::test_fresh_job_budget_and_cancel_hold_before_actual_native_pipe_or_fork[False]",
+              "kind": "failed",
+              "fingerprint": "e463f70f34360540f23d7836574c821886fb0034d24a77109494f3291900e690",
+              "lines": [
+                "E   Failed: job expired/cancelled before native producer effects"
+              ]
+            },
+            {
+              "id": "tests/unit/deploy/test_portal_tls.py::test_fresh_job_budget_and_cancel_hold_before_actual_native_pipe_or_fork[True]",
+              "kind": "failed",
+              "fingerprint": "e463f70f34360540f23d7836574c821886fb0034d24a77109494f3291900e690",
+              "lines": [
+                "E   Failed: job expired/cancelled before native producer effects"
+              ]
+            }
+          ],
+          "skips": {},
+          "skip_ids": {}
+        },
+        "runtime_archive_sha256": "5f8a63ae407735ea8ce8344a57d12189e07a523d7ed1f819f1681a8575e09971",
+        "static1": {
+          "ruff": 0,
+          "format": 0,
+          "mypy": 0
+        },
+        "baseline32_reused": "a992d26153d7209238afd93aefe5bd7c63b10621d9e051ede27e503af53a3bab",
+        "source_guard_sha256": "35a9d0f38625de73cbea2ff52f3b1f58661b035b909fa1842854982c52e1795b",
+        "caller_API_UID_Root_guards_held": true,
+        "original_candidate": "UNMODIFIED",
+        "NEVER_MERGE": true,
+        "native_jobs": 0,
+        "default_acceptance": "OPEN"
+      },
+      "cleanup": {
+        "docs_head": "98af6485a4c9aeb571015cd115b8265aa80489a5",
+        "source_receipt_sha256": "85915fec83a808894c1b094e97681ddc2a5845d77273087984abfd717d99ba8f",
+        "members_byte_CRC_verified": 27,
+        "owned_source_worktree_removed": true,
+        "branch_preserved_NEVER_MERGE": "codex/mut-p6-portal-birth-701-01a20b61-never-merge",
+        "native_jobs": 0
+      },
+      "result_sha256": "cafdecbebf6efe8cb8f0830ba2246227e67877a0f45147083d7a054137fa5a24"
+    },
+    "intent": {
+      "result": {
+        "status": "GENUINE_SEMANTIC_MUTANT_KILLED",
+        "kind": "intent",
+        "head": "fb8332d890e98a400034e79fee064d5185cadded",
+        "branch": "codex/mut-p6-portal-intent-701-01a20b61-never-merge",
+        "label": "DIAG-P6-PORTAL-MU-INTENT-701-B",
+        "raw_report_all_findings": {
+          "exit_status": 1,
+          "outcomes": {
+            "failed": 1,
+            "passed": 2
+          },
+          "deselected": 0,
+          "failures": [
+            {
+              "id": "tests/unit/deploy/test_portal_tls.py::test_interrupted_owned_generation_is_recovered_from_durable_pending_intent",
+              "kind": "failed",
+              "fingerprint": "5385dd668caf907c16fb0476910a52b70c51890baaf8cc6a024a033122dab519",
+              "lines": [
+                "E   deploy.router.portal_tls.PortalTlsError: PORTAL_TLS_CANDIDATE_UNCONFIRMED"
+              ]
+            }
+          ],
+          "skips": {},
+          "skip_ids": {}
+        },
+        "runtime_archive_sha256": "5fa860d210fc0070e796e7d019586fecea1fd67c71028980689d5d2ded69628b",
+        "static1": {
+          "ruff": 0,
+          "format": 0,
+          "mypy": 0
+        },
+        "baseline32_reused": "a992d26153d7209238afd93aefe5bd7c63b10621d9e051ede27e503af53a3bab",
+        "source_guard_sha256": "30a7dc1ce88805bf6279e212b9328d41d46148a5d69f1e91281bf418db8df9cc",
+        "caller_API_UID_Root_guards_held": true,
+        "original_candidate": "UNMODIFIED",
+        "NEVER_MERGE": true,
+        "native_jobs": 0,
+        "default_acceptance": "OPEN"
+      },
+      "cleanup": {
+        "docs_head": "50269d8d39a97f6b39ee7a52f317245482927401",
+        "source_receipt_sha256": "0affb2bda6140071883a84364b7b4b1d53c5986af8b381ea438ed4162901c298",
+        "members_byte_CRC_verified": 27,
+        "owned_source_worktree_removed": true,
+        "branch_preserved_NEVER_MERGE": "codex/mut-p6-portal-intent-701-01a20b61-never-merge",
+        "native_jobs": 0
+      },
+      "result_sha256": "19324821837445ae7d3f776162bab67f2b46f0f6161ee59c92bd1c67dc24cf8d"
+    }
+  },
+  "total_causal_failures": 6,
+  "total_healthy_positives": 6,
+  "all_raw_findings_preserved": true,
+  "tests_other_Source17_API_UID_guards_held": true,
+  "baseline32_reused_archive_sha256": "a992d26153d7209238afd93aefe5bd7c63b10621d9e051ede27e503af53a3bab",
+  "source17_review_sha256": "3649c497f32614e210e0e31423023659e0a1684d19eb14a759860779ff7e1834",
+  "released_clean_original_checkpoint": "bfb50030cd9d9be839b297a290f0f688fdcbca4b",
+  "source17_source_unchanged_from": "7012e6137ef057a649a981dd97112153398c6283",
+  "additional_reused_mutants": [
+    "original Source43 six",
+    "native Kernel close-all3RED1healthy archive41a53655; exact producer/test inputs held"
+  ],
+  "owned_mutant_Docker_native_jobs": [
+    0,
+    0
+  ],
+  "all_mutant_freezes_and_source_worktrees_removed": true,
+  "all_never_merge_branches_preserved": true,
+  "native_default_whole_qualification": "OPEN",
+  "production_operation_and_retirement_budgets": null,
+  "remaining": [
+    "Current Root coherent carrier + returned helper/P5 H3 source owner resolution before tool-selected full B/requiredA.",
+    "Actual native real Root0/1010/1002 default CA/watch/FD7/profile and timing; current fixture2 is CACHE-only unreviewed/unrun.",
+    "Original complete IMAGE/default/confirmation/SF1/PAPER/restart/release/phase exit evidence remains with Root; no component acceptance upgrade."
+  ]
+}

@@ -11,6 +11,7 @@ from __future__ import annotations
 import asyncio
 import os
 from dataclasses import replace
+from hashlib import sha256
 from typing import TYPE_CHECKING, cast
 
 import pytest
@@ -37,7 +38,12 @@ from trader.sys.service.brain_installation import InstallationUnavailableError
 from trader.sys.service.brain_packs import PackStore
 from trader_domain import brain_adminwire as aw
 from trader_domain.brain_catalog import UID_OF, ProviderId
-from trader_domain.brain_records import AdminVerb, BrainAdminRecord, DayAnchorRecord
+from trader_domain.brain_records import (
+    AdminVerb,
+    BrainAdminRecord,
+    DayAnchorRecord,
+    InstallationObservationRecordV1,
+)
 from trader_domain.brain_specs import SPECS, ProviderSpec
 from trader_domain.brain_wire import LinkFrame, RunnerHello
 from trader_domain.canonical_json import canonical_bytes
@@ -178,6 +184,36 @@ def _assert_factory_locks(service: brain.BrainService, settings: Settings, clock
         SettingsFile(directory, service.runtime.journal, settings)
 
 
+def _assert_retired_factory_observation(journal: BrainJournal, source: bytes) -> None:
+    entries = journal.replay()
+    assert tuple(type(entry.record) for entry in entries) == (
+        DayAnchorRecord,
+        InstallationObservationRecordV1,
+        InstallationObservationRecordV1,
+    )
+    anchor, accepted, retired = entries
+    assert accepted.record == InstallationObservationRecordV1(
+        at_utc_ns=_UTC,
+        provider_id=_P,
+        stage="ACCEPTED",
+        source_json=source.decode("utf-8"),
+        source_sha256=sha256(source).hexdigest(),
+        previous_accepted_record_hash=None,
+        accepted_record_hash=None,
+    )
+    assert retired.record == InstallationObservationRecordV1(
+        at_utc_ns=_UTC,
+        provider_id=_P,
+        stage="RETIRED",
+        source_json=None,
+        source_sha256=None,
+        previous_accepted_record_hash=None,
+        accepted_record_hash=accepted.record_hash,
+    )
+    assert accepted.prev_hash == anchor.record_hash
+    assert retired.prev_hash == accepted.record_hash
+
+
 @pytest.mark.usefixtures("account_context_files")
 def test_factory_uses_owned_clock_ceiling_and_only_observed_hello_with_real_owners(
     tmp_path: Path,
@@ -232,7 +268,9 @@ def test_factory_uses_owned_clock_ceiling_and_only_observed_hello_with_real_owne
     with BrainJournal.open(
         directory / "journal", clock, state_digest=provider_state_digest
     ) as journal:
-        assert journal.replay() == ()
+        assert reads
+        assert len(set(reads)) == 1
+        _assert_retired_factory_observation(journal, reads[0])
         files = SettingsFile(directory, journal, settings)
         files.close()
 

@@ -22,7 +22,9 @@ from typing import TYPE_CHECKING, Any
 import pytest
 
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
-from tests.support.owned_subprocess import SIGNAL_NOTIFICATION, DescendantOwner, run_owned
+from tests.support.owned_subprocess import (
+    SIGNAL_NOTIFICATION, DescendantOwner, _setup_resources, run_owned,
+)
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterator
@@ -34,6 +36,10 @@ PRIVATE_FILE = 0o600
 PRIVATE_DIR = 0o700
 FD_COUNT = 2
 LOG_TAIL = 6000
+
+
+class _FaultSocket(socket.socket):
+    """Actual native event/control socket with injectable allocation failure."""
 
 INTERPRETER = """import array,fcntl,json,os,select,signal,socket,sys
 if os.environ.get('FAKE_INTERPRETER_IGNORE_TERM')=='1':
@@ -148,42 +154,44 @@ class Workers:
         self.inventory = self.recorder / "market-symbols.json"
         self.inventory.write_bytes(b'{"symbols":["PINNED-INVENTORY-FIXTURE"]}\n')
         self.endpoint = root / "events.sock"
-        self.socket = socket.socket(socket.AF_UNIX, socket.SOCK_DGRAM)
-        self.socket.bind(str(self.endpoint))
-        self.condition = Condition()
-        self.events: list[dict[str, Any]] = []
-        self.error: BaseException | None = None
-        self.handles: dict[int, int] = {}
-        self.delegates: list[int] = []
-        self.stopping = False
-        self.closed = False
-        self.processes: list[subprocess.Popen[str]] = []
-        self.python = root / "python-peer"
-        self.python.write_text(f"#!{sys.executable}\n" + INTERPRETER, encoding="utf-8")
-        self.python.chmod(0o700)
-        self.env = {
-            **os.environ,
-            "PUBLIC_MARKET_RECORDER_DIR": str(self.recorder),
-            "PUBLIC_MARKET_DATA_DIR": str(self.data),
-            "PUBLIC_MARKET_RUN_DIR": str(self.run),
-            "PUBLIC_MARKET_PYTHON": str(self.python),
-            "FAKE_REAL_PYTHON": sys.executable,
-            "FAKE_PUBLIC_WAIT_S": str(WAIT_S),
-            "FAKE_PUBLIC_ENDPOINT": str(self.endpoint),
-            "FAKE_PUBLIC_COUNTERS": str(self.counters),
-        }
-        self.reading = Thread(target=self.read_events)
-        self.owner = DescendantOwner()  # Established after files, before every startup launch.
-        try:
-            self.reading.start()
-        except BaseException as original:
+        with _setup_resources() as setup:
+            self.socket = setup.enter_context(socket.socket(socket.AF_UNIX, socket.SOCK_DGRAM))
+            self.socket.bind(str(self.endpoint))
+            self.condition = Condition()
+            self.events: list[dict[str, Any]] = []
+            self.error: BaseException | None = None
+            self.handles: dict[int, int] = {}
+            self.delegates: list[int] = []
+            self.stopping = False
+            self.closed = False
+            self.processes: list[subprocess.Popen[str]] = []
+            self.python = root / "python-peer"
+            self.python.write_text(f"#!{sys.executable}\n" + INTERPRETER, encoding="utf-8")
+            self.python.chmod(0o700)
+            self.env = {
+                **os.environ,
+                "PUBLIC_MARKET_RECORDER_DIR": str(self.recorder),
+                "PUBLIC_MARKET_DATA_DIR": str(self.data),
+                "PUBLIC_MARKET_RUN_DIR": str(self.run),
+                "PUBLIC_MARKET_PYTHON": str(self.python),
+                "FAKE_REAL_PYTHON": sys.executable,
+                "FAKE_PUBLIC_WAIT_S": str(WAIT_S),
+                "FAKE_PUBLIC_ENDPOINT": str(self.endpoint),
+                "FAKE_PUBLIC_COUNTERS": str(self.counters),
+            }
+            self.reading = Thread(target=self.read_events)
+            self.owner = DescendantOwner()  # Established after files, before every startup launch.
+            setup.callback(self.owner.close)
             try:
-                self.close()
-            except BaseException as cleanup:  # noqa: BLE001 -- Preserve initialization and ownership cleanup failure.
-                raise BaseExceptionGroup(
-                    "fixture setup and cleanup failed", [original, cleanup]
-                ) from None
-            raise
+                self.reading.start()
+            except BaseException as original:
+                try:
+                    self.close()
+                except BaseException as cleanup:  # noqa: BLE001 -- Preserve initialization and ownership cleanup failure.
+                    raise BaseExceptionGroup(
+                        "fixture setup and cleanup failed", [original, cleanup]
+                    ) from None
+                raise
 
     def descriptors(self) -> list[int]:
         with self.condition:
@@ -425,6 +433,51 @@ def test_event_reader_start_failure_retires_the_prelaunch_private_owner(
     finally:
         for descriptor in retained:
             os.close(descriptor)
+
+
+@pytest.mark.parametrize("stage", ["owner-popen", "bind", "owner-popen-cleanup"])
+def test_failed_fixture_initialization_closes_bound_socket_with_live_traceback(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, stage: str,
+) -> None:
+    sockets: list[socket.socket] = []
+
+    def refuse_bind(_address: object) -> None:
+        raise PermissionError(errno.EACCES, "event bind refused")
+
+    def create(*args: Any, **kwargs: Any) -> socket.socket:
+        channel = _FaultSocket(*args, **kwargs)
+        if not sockets:
+            if stage == "bind":
+                monkeypatch.setattr(channel, "bind", refuse_bind)
+            elif stage == "owner-popen-cleanup":
+                close = channel.close
+
+                def refuse_close() -> None:
+                    close()
+                    raise OSError(errno.EIO, "event cleanup refused")
+
+                monkeypatch.setattr(channel, "close", refuse_close)
+        sockets.append(channel)
+        return channel
+
+    def refuse_owner(*_args: Any, **_kwargs: Any) -> subprocess.Popen[bytes]:
+        raise OSError(errno.EMFILE, "prelaunch owner creation refused")
+
+    monkeypatch.setattr(socket, "socket", create)
+    monkeypatch.setattr(subprocess, "Popen", refuse_owner)
+    with pytest.raises((OSError, BaseExceptionGroup)) as failure:
+        Workers(tmp_path)
+    assert failure.value.__traceback__ is not None  # Failed self/thread cycle remains held here.
+    assert sockets
+    assert all(channel.fileno() == -1 for channel in sockets)
+    if stage == "owner-popen-cleanup":
+        assert isinstance(failure.value, BaseExceptionGroup)
+        original, cleanup = failure.value.exceptions
+        assert isinstance(original, OSError) and original.errno == errno.EMFILE
+        assert isinstance(cleanup, OSError) and cleanup.errno == errno.EIO
+    else:
+        assert isinstance(failure.value, OSError)
+        assert failure.value.errno == (errno.EACCES if stage == "bind" else errno.EMFILE)
 
 
 def assert_held(path: Path) -> None:

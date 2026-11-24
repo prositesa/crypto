@@ -1,9 +1,9 @@
 diff --git a/tests/unit/deploy/test_release_tool_cli.py b/tests/unit/deploy/test_release_tool_cli.py
 new file mode 100644
-index 0000000000000000000000000000000000000000..b47bc56bec687ef8e4dfe507826bacbdd53c274e
+index 0000000000000000000000000000000000000000..bffcfe54eb520d5bbea80998cd729f7feda9db38
 --- /dev/null
 +++ b/tests/unit/deploy/test_release_tool_cli.py
-@@ -0,0 +1,1134 @@
+@@ -0,0 +1,1135 @@
 +# Standalone deploy tests retain the accepted namespace convention.
 +# ruff: noqa: INP001
 +"""B10 deploy-side CLI bundle intake: actual temporary IO, no unpack, install or execution.
@@ -23,6 +23,7 @@ index 0000000000000000000000000000000000000000..b47bc56bec687ef8e4dfe507826bacbd
 +import io
 +import json
 +import os
++import secrets
 +import stat
 +import sys
 +from typing import TYPE_CHECKING, cast
@@ -889,7 +890,7 @@ index 0000000000000000000000000000000000000000..b47bc56bec687ef8e4dfe507826bacbd
 +    existing_bundle = existing / release.CLI_BUNDLE
 +    existing_bundle.write_bytes(b"preserve other job")
 +    existing_bundle.chmod(0o640)
-+    monkeypatch.setattr(release.secrets, "token_hex", lambda _count: "0" * 32)
++    monkeypatch.setattr(secrets, "token_hex", lambda _count: "0" * 32)
 +    # Mutant: created=True before mkdir could remove this other job's fixed bundle file.
 +    with pytest.raises(FileExistsError):
 +        receiver.cli_install(PROVIDER, NEXT, OTHER)

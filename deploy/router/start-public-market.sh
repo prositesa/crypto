@@ -103,7 +103,7 @@ launch_worker() {
         exec "$PY" -I "$RECORDER/public_deribit_recorder.py" --root "$DATA/tape/public-market"
     elif [ "$mode" = archive ]; then
         exec "$PY" -I "$RECORDER/public_market_history.py" loop --root "$DATA/archive" \
-            --inventory "$INVENTORY"
+            --inventory "$INVENTORY" --initial-plan "$RECORDER/aggTrades-seed-plan.json"
     else
         exec "$PY" -I "$RECORDER/public_market_recorder.py" "$mode" --root "$DATA/tape/public-market" \
             --inventory "$INVENTORY"

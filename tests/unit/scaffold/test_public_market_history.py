@@ -486,6 +486,76 @@ def test_cached_legacy_plan_reclassifies_offline_preserving_exact_original_and_r
     assert list(state.glob("aggTrades-plan-before-classification-*.json")) == [snapshot]
 
 
+def test_immutable_seed_bootstraps_once_without_relisting_or_changing_seed(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _ready(monkeypatch)
+    seed = tmp_path / "seed.json"
+    raw = json.dumps(_legacy_unsorted_plan(), indent=2).encode() + b"\n"
+    seed.write_bytes(raw)
+    state = tmp_path / "state"
+    peer = Peer()
+    args = argparse.Namespace(command="loop", initial_plan=seed)
+    loaded, rows, digest = history.load_plan(args, peer, state, ["SOLUSDT"], "pin")
+    assert _measured_unsorted_month() in rows
+    assert loaded["unresolved"] == []
+    assert seed.read_bytes() == raw
+    working = state / "aggTrades-plan.json"
+    before = history.fingerprint(working)
+    args.initial_plan = tmp_path / "not-present.json"
+    assert history.load_plan(args, peer, state, ["SOLUSDT"], "pin") == (loaded, rows, digest)
+    assert history.fingerprint(working) == before
+    assert not peer.urls
+    assert not peer.requests
+
+
+@pytest.mark.parametrize("invalid", ["inventory", "rows-digest"])
+def test_invalid_seed_cannot_publish_a_working_plan_or_trigger_relisting(
+    tmp_path: Path, invalid: str
+) -> None:
+    plan = _legacy_unsorted_plan()
+    plan["inventory_sha256" if invalid == "inventory" else "rows_sha256"] = "0" * 64
+    seed = tmp_path / "invalid.json"
+    seed.write_bytes(history.canonical(plan))
+    state = tmp_path / "not-created"
+    peer = Peer()
+    with pytest.raises(history.RefusedError):
+        history.load_plan(
+            argparse.Namespace(command="loop", initial_plan=seed),
+            peer,
+            state,
+            ["SOLUSDT"],
+            "pin",
+        )
+    assert not state.exists()
+    assert not peer.urls
+
+
+def test_check_plan_is_metadata_only_outside_night_and_does_not_create_archive_state(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capfd: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setattr(history, "utc_ms", lambda: 12 * 3_600_000)
+    symbols = ["BTCUSDT", *(f"COIN{i}USDT" for i in range(49))]
+    inventory = tmp_path / "inventory.json"
+    inventory.write_bytes(history.canonical({"schema": 1, "symbols": symbols}))
+    inventory_sha = hashlib.sha256(inventory.read_bytes()).hexdigest()
+    listing = Peer(small=[_xml([_row(b"zip")]), *[_xml([])] * 99])
+    plan = history.build_plan(listing, symbols, inventory_sha)
+    seed = tmp_path / "seed.json"
+    seed.write_bytes(history.canonical(plan))
+    root = tmp_path / "not-created-archive"
+    peer = Peer()
+    history.execute(
+        argparse.Namespace(command="check-plan", root=root, inventory=inventory, initial_plan=seed),
+        peer,
+    )
+    report = json.loads(capfd.readouterr().out)
+    assert report == {"status": "validated-plan", "files": 1, "bytes": 3}
+    assert not root.exists()
+    assert not peer.urls
+    assert not peer.requests
+
+
 def test_noncanonical_zip_is_retained_sized_and_blocks_fetch_until_coverage_resolved() -> None:
     monthly, daily = _row(b"month"), _row(b"new-day", date="2024-02-01")
     # An unrecognized name remains accounted for, with explicit fixture size/version.
@@ -815,7 +885,8 @@ def test_same_size_foreign_write_after_verification_never_reuses_receipt(
     _ready(monkeypatch)
     body = _zip_bytes()
     changed = body.replace(b"100.25", b"100.26", 1)
-    assert changed != body and len(changed) == len(body)
+    assert changed != body
+    assert len(changed) == len(body)
     row = _row(body)
     path = history.destination(tmp_path, row)
     path.parent.mkdir(parents=True)
@@ -886,7 +957,7 @@ def test_filesystem_barrier_is_bounded_and_joins_shutdown(
         actual = real_fstat(fd)
         return SimpleNamespace(st_dev=actual.st_dev, st_ctime_ns=before[-1])
 
-    monkeypatch.setattr(history.os, "fstat", stalled)
+    monkeypatch.setattr(os, "fstat", stalled)
     ticks = iter([0.0, 0.0, 1.0])
     monkeypatch.setattr(history, "monotonic_s", lambda: next(ticks))
     with pytest.raises(history.RefusedError, match="ctime did not advance"):

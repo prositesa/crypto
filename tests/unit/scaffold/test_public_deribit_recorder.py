@@ -699,19 +699,19 @@ def test_run_stop_drains_new_rows_behind_a_frozen_lost_ack_batch(
                 await blocked.wait()
                 raise AssertionError("stop must cancel the waiting HTTP worker")
 
-        @contextlib.asynccontextmanager
-        async def waiting_socket() -> Any:
-            await blocked.wait()
-            raise AssertionError("stop must cancel the waiting socket connection")
-            yield  # pragma: no cover -- Defines an async context manager; no connection is admitted.
+        async def peer(ws: ServerConnection) -> None:
+            await ws.wait_closed()
 
-        await asyncio.wait_for(
-            deribit.run(writer, clock(), stop, http=WaitingHTTP(), connect=waiting_socket), WAIT_S
-        )
+        async with websockets.serve(peer, "127.0.0.1", 0) as server:
+            await asyncio.wait_for(
+                deribit.run(writer, clock(), stop, http=WaitingHTTP(), connect=connection(server)),
+                WAIT_S,
+            )
         stored = rows(tmp_path)
         assert stored.count(first) == 1
         assert stored.count(second) == 1
-        assert not buffer.pending and buffer.pending_bytes == 0
+        assert not buffer.pending
+        assert buffer.pending_bytes == 0
 
     asyncio.run(exercise())
 

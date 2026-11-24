@@ -23,6 +23,7 @@
 
 | Task | Owner | Current status and next step |
 |---|---|---|
+| P5-ECONOMIC-CUT-20261124 | Root Codex01a20925 / p5_waveb_core helper / win-naji | Exact source6b09955d0b/4917; real economic-predecessor False is the first retained failure. Temporary observer in the existing delayed MARKET causal test measures decoded decided/current financial deltas after the unchanged real predicate. Shared x86 DIAG pending; no production fix or gate claim yet. Source frozen during each actual run; Root owns integration. |
 | Phase5 full closure | Root Codex01a20925 / win-naji | claude/p5-path-merge; current integrated source. Current Linux DIAG and full static preparation; fix measured RED, then required full final train, mutations, integrated review, exact merges/release/deploy. All18 exit rows and applicable17-project obligations OPEN; docs/evidence/phase-5/report.md and .cache/p5-design/PLAN.md remain authoritative scope. |
 | WaveB and8 entry/restart speed items | Root Codex01a20925 | Prior leases released; new named STATIC-CLOSURE leases below. Source integrated; reconcile remaining actual contract consumers, measure coherent current path, then each approved optimization before/after. No time-bound increase or real safety removal. |
 | SPEEDUP13 | Root Codex01a20925 | #1/#9 compact reading/current receipts delivered; #3 selector integrated; #4/#5/#6/#8/#12 apply. #7 shared qualifier x86/native A/B exercised GREEN with receipt/archive/cleanup. #10 containment closures, #11 per-item benefit/removal audit, #13 verified checkpoints remain OPEN. |

@@ -3,12 +3,14 @@
 from __future__ import annotations
 
 import asyncio
+import json
 from typing import TYPE_CHECKING
 
 import pytest
 
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.service import test_native_paper_market_refresh as market_cases
+from trader.risk import native_paper as native_risk
 from trader.store.repos.paper import _native_event_cursor_pending
 from trader.store.repos.paper_protection import PROTECTION_CONSUMPTION_KIND
 from trader.sys.service import paper_financial_source, paper_protection_source
@@ -18,6 +20,8 @@ if TYPE_CHECKING:
     from tests.unit.service.test_native_paper_initial_state import InitialInputs
     from tests.unit.service.test_native_paper_system_journal import _ActualSettingChain
     from trader.store.connection import Row
+    from trader_domain.risk_inputs import NativePaperSource
+    from trader_domain.risk_reservations import ReservationLedger
 
 initial_inputs = market_cases.initial_inputs
 __all__ = ["initial_inputs"]
@@ -45,9 +49,67 @@ async def _received_rows(actual: _ActualSettingChain) -> list[Row]:
     )
 
 
+def _economic_delta(before: object, after: object, path: str = "") -> list[dict[str, object]]:
+    rows: list[dict[str, object]] = []
+    if isinstance(before, dict) and isinstance(after, dict):
+        for key in sorted(before.keys() | after.keys()):
+            rows.extend(_economic_delta(before.get(key), after.get(key), f"{path}/{key}"))
+    elif isinstance(before, list) and isinstance(after, list):
+        if len(before) != len(after):
+            rows.append({"path": path + "/length", "decided": len(before), "current": len(after)})
+        for index, (left, right) in enumerate(zip(before, after, strict=False)):
+            rows.extend(_economic_delta(left, right, f"{path}/{index}"))
+    elif before != after:
+        rows.append({"path": path, "decided": str(before)[:240], "current": str(after)[:240]})
+    return rows
+
+
+def _measure_economic_predecessor(monkeypatch: pytest.MonkeyPatch) -> None:
+    original = native_risk._entry_economic_predecessor_holds
+
+    def measured(
+        decided: NativePaperSource,
+        current: NativePaperSource,
+        reservation_id: str | None,
+        risk_ledger: ReservationLedger,
+    ) -> bool:
+        result = original(decided, current, reservation_id, risk_ledger)
+        if not result:
+            then, now = decided.validated_originals()[0], current.validated_originals()[0]
+            own = (
+                None
+                if reservation_id is None
+                else native_risk._entry_own_reservation(then, now, reservation_id, risk_ledger)
+            )
+            print(  # noqa: T201 -- Temporary decoded PAPER-only economic delta for the owned Linux diagnostic.
+                "ECONOMIC-CUT-DIAG "
+                + json.dumps(
+                    {
+                        "reservation_id": reservation_id,
+                        "own_reservation": None if own is None else sorted(own),
+                        "engines_hold": native_risk._entry_engines_unchanged(then, now),
+                        "pools_hold": None
+                        if own is None
+                        else native_risk._entry_pools_hold(then, now, own),
+                        "delta": _economic_delta(
+                            json.loads(decided.cut_json), json.loads(current.cut_json)
+                        ),
+                        "decided_policy": decided.policy_json,
+                        "current_policy": current.policy_json,
+                    },
+                    sort_keys=True,
+                )
+            )
+        return result
+
+    monkeypatch.setattr(native_risk, "_entry_economic_predecessor_holds", measured)
+
+
 def test_delayed_primary_fill_is_observed_and_protected_before_market_ack(
     initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    _measure_economic_predecessor(monkeypatch)
+
     async def run() -> None:
         async with market_cases._actual_primary(
             initial_inputs, monkeypatch, observe_cost=False

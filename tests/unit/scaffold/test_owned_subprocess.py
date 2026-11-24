@@ -21,6 +21,17 @@ from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 
 WAIT_S = FUNCTIONAL_JOURNAL_WAIT_MS / 1000
 TIMEOUT_SUBJECT_S = 1.0
+DETACHED = """import json,os,signal,socket,sys
+child=os.fork()
+if child:
+    print(json.dumps({'root':os.getpid(),'child':child}),flush=True)
+    raise SystemExit(0)
+os.setsid()
+if sys.argv[2]=='kill':signal.signal(signal.SIGTERM,signal.SIG_IGN)
+with socket.socket(socket.AF_UNIX,socket.SOCK_STREAM) as peer:
+    peer.connect(sys.argv[1]);peer.sendall(b'r')
+    signal.pause()
+"""
 FORKING = """import json,os,signal,sys
 read,write=os.pipe()
 child=os.fork()
@@ -105,6 +116,139 @@ def exited(pid: int) -> bool:
         return bool(poller.poll(0))
     finally:
         os.close(descriptor)
+
+
+def test_private_owner_preserves_real_command_capture_utf8_and_explicit_unreaped_root(
+    tmp_path: Path,
+) -> None:
+    command = [
+        sys.executable,
+        "-I",
+        "-X",
+        "utf8",
+        "-c",
+        "import sys;print(sys.argv[1]);raise SystemExit(7)",
+        "قيمة",
+    ]
+    with contextlib.closing(owned.DescendantOwner()) as owner:
+        result = owned.run_owned(command, owner=owner, cwd=tmp_path)
+        assert result.args == command
+        assert result.returncode == 7
+        assert result.stdout == "قيمة\n"
+        assert not owner.handles()
+        with tempfile.TemporaryFile() as output, tempfile.TemporaryFile() as errors:
+            process = owner.popen(
+                [sys.executable.encode("utf-8"), b"-I", b"-c", b"raise SystemExit(9)"],
+                stdin=subprocess.DEVNULL,
+                stdout=output,
+                stderr=errors,
+                cwd=None,
+                env=None,
+                start_new_session=True,
+            )
+            descriptor = os.pidfd_open(process.pid)
+            try:
+                assert select.select([descriptor], [], [], WAIT_S)[0]
+                retained = owner.handles()
+                try:
+                    assert len(retained) == 1
+                    assert select.select(retained, [], [], 0)[0] == retained
+                    assert "State:\tZ" in Path(f"/proc/{process.pid}/status").read_text(
+                        encoding="utf-8"
+                    )
+                    assert process.wait(timeout=WAIT_S) == 9
+                    assert not owner.handles()
+                finally:
+                    for fd in retained:
+                        os.close(fd)
+            finally:
+                os.close(descriptor)
+    assert owner.process.returncode == 0
+
+
+@pytest.mark.parametrize("terminal", ["close", "eof", "kill"])
+def test_private_owner_reaps_multiple_detached_roots_and_preserves_foreign_session(
+    tmp_path: Path,
+    terminal: str,
+) -> None:
+    foreign = subprocess.Popen(
+        [sys.executable, "-I", "-c", "import signal;signal.pause()"],
+        stdin=subprocess.DEVNULL,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+        start_new_session=True,
+    )
+    foreign_fd = os.pidfd_open(foreign.pid)
+    owner = owned.DescendantOwner()
+    retained: list[int] = []
+    path = tmp_path / "adopt.sock"
+    try:
+        with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as server:
+            server.settimeout(WAIT_S)
+            server.bind(str(path))
+            server.listen(2)
+            for _root in range(2):
+                with ThreadPoolExecutor(max_workers=1) as executor:
+                    future = executor.submit(
+                        owned.run_owned,
+                        [sys.executable, "-I", "-c", DETACHED, str(path), terminal],
+                        owner=owner,
+                        wait_for_handoff=True,
+                    )
+                    peer, _address = server.accept()
+                    with peer:
+                        assert peer.recv(1) == b"r"
+                    assert future.result(timeout=WAIT_S).returncode == 0
+            retained = owner.handles()
+            assert len(retained) == 2
+            assert not select.select(retained, [], [], 0)[0]
+            if terminal in {"close", "kill"}:
+                owner.close()
+            else:
+                owner.abort()  # Parent-control EOF, with the broker still holding its descendants.
+            assert all(select.select([fd], [], [], 0)[0] for fd in retained)
+            assert owner.process.returncode == 0
+            assert foreign.poll() is None
+            assert not select.select([foreign_fd], [], [], 0)[0]
+    finally:
+        owner.close()
+        for fd in retained:
+            os.close(fd)
+        with contextlib.suppress(ProcessLookupError):
+            signal.pidfd_send_signal(foreign_fd, signal.SIGKILL)
+        foreign.wait(timeout=WAIT_S)
+        os.close(foreign_fd)
+
+
+def test_private_owner_eof_cleans_actual_spawn_cancelled_before_reply(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    owner = owned.DescendantOwner()
+    receive = owned._receive
+    retained: list[int] = []
+
+    def cancel(channel: socket.socket) -> tuple[dict[str, object] | None, list[int]]:
+        row, fds = receive(channel)
+        if row is not None and "pid" in row:
+            assert not fds
+            retained.append(os.pidfd_open(int(str(row["pid"]))))
+            raise KeyboardInterrupt("actual spawn reply canceled")
+        return row, fds
+
+    monkeypatch.setattr(owned, "_receive", cancel)
+    try:
+        with pytest.raises(KeyboardInterrupt, match="actual spawn reply canceled"):
+            owned.run_owned(
+                [sys.executable, "-I", "-c", "import signal;signal.pause()"], owner=owner
+            )
+        assert owner.closed
+        assert owner.process.returncode == 0
+        assert len(retained) == 1
+        assert select.select(retained, [], [], 0)[0] == retained
+    finally:
+        owner.close()
+        for fd in retained:
+            os.close(fd)
 
 
 def test_ordinary_exit_captures_utf8_cwd_environment_private_regular_files_and_original_argv(

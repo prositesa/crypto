@@ -22,7 +22,7 @@ from typing import TYPE_CHECKING, Any
 import pytest
 
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
-from tests.support.owned_subprocess import SIGNAL_NOTIFICATION, run_owned
+from tests.support.owned_subprocess import SIGNAL_NOTIFICATION, DescendantOwner, run_owned
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterator
@@ -35,9 +35,15 @@ PRIVATE_DIR = 0o700
 FD_COUNT = 2
 LOG_TAIL = 6000
 
-INTERPRETER = """import array,json,os,select,signal,socket,sys
+INTERPRETER = """import array,fcntl,json,os,select,signal,socket,sys
 if os.environ.get('FAKE_INTERPRETER_IGNORE_TERM')=='1':
     signal.signal(signal.SIGTERM,signal.SIG_IGN)
+if os.environ.get('FAKE_BEFORE_ADMISSION_GATE'):
+    gate=os.open(os.environ['FAKE_BEFORE_ADMISSION_GATE'],os.O_RDONLY)
+    with socket.socket(socket.AF_UNIX,socket.SOCK_DGRAM) as notice:
+        notice.sendto(b'{"event":"before-admission"}',os.environ['FAKE_PUBLIC_ENDPOINT'])
+    fcntl.flock(gate,fcntl.LOCK_SH)
+    os.close(gate)
 sid=os.getsid(0);group=os.getpgid(0)
 if sid==group and sid>1 and os.getpid()!=sid and os.getppid()==sid:
     fds=array.array('i',[os.pidfd_open(sid),os.pidfd_open(os.getpid())])
@@ -150,6 +156,7 @@ class Workers:
         self.handles: dict[int, int] = {}
         self.delegates: list[int] = []
         self.stopping = False
+        self.closed = False
         self.processes: list[subprocess.Popen[str]] = []
         self.python = root / "python-peer"
         self.python.write_text(f"#!{sys.executable}\n" + INTERPRETER, encoding="utf-8")
@@ -166,7 +173,17 @@ class Workers:
             "FAKE_PUBLIC_COUNTERS": str(self.counters),
         }
         self.reading = Thread(target=self.read_events)
-        self.reading.start()
+        self.owner = DescendantOwner()  # Established after files, before every startup launch.
+        try:
+            self.reading.start()
+        except BaseException as original:
+            try:
+                self.close()
+            except BaseException as cleanup:  # noqa: BLE001 -- Preserve initialization and ownership cleanup failure.
+                raise BaseExceptionGroup(
+                    "fixture setup and cleanup failed", [original, cleanup]
+                ) from None
+            raise
 
     def descriptors(self) -> list[int]:
         with self.condition:
@@ -281,6 +298,7 @@ class Workers:
                 env=self.env,
                 timeout_s=WAIT_S,
                 wait_for_handoff=True,
+                owner=self.owner,
             )
         except BaseException as original:
             try:
@@ -326,28 +344,46 @@ class Workers:
                 overdue.append(descriptor)
         for process in self.processes:
             process.communicate(timeout=WAIT_S)
+        self.owner.stop()  # Includes detached supervisors before the first worker datagram.
         assert not overdue, f"owned startup process descriptors exceeded stop wait: {overdue}"
 
     def close(self) -> None:
+        if self.closed:
+            return
+        failures: list[BaseException] = []
         try:
             self.stop()
+        except BaseException as error:  # noqa: BLE001 -- Report all original/cleanup failures after joining.
+            failures.append(error)
+        try:
+            self.owner.close()  # Drain/reap before closing the event reader.
+        except BaseException as error:  # noqa: BLE001 -- Preserve ownership failures as well as request failures.
+            failures.append(error)
+        try:
+            if self.reading.is_alive():
+                with socket.socket(socket.AF_UNIX, socket.SOCK_DGRAM) as sender:
+                    sender.settimeout(WAIT_S)
+                    sender.sendto(b"stop-test-reader", str(self.endpoint))
+                self.reading.join(WAIT_S)
+                assert not self.reading.is_alive()
+        except BaseException as error:  # noqa: BLE001 -- Reader must join without hiding earlier cleanup failures.
+            failures.append(error)
         finally:
+            self.socket.close()
             try:
-                if self.reading.is_alive():
-                    with socket.socket(socket.AF_UNIX, socket.SOCK_DGRAM) as sender:
-                        sender.settimeout(WAIT_S)
-                        sender.sendto(b"stop-test-reader", str(self.endpoint))
-                    self.reading.join(WAIT_S)
-                    assert not self.reading.is_alive()
+                self.stop()  # Include late enrollment accepted before reader exit.
+            except BaseException as error:  # noqa: BLE001 -- Report late cleanup together with prior errors.
+                failures.append(error)
             finally:
-                self.socket.close()
-                try:
-                    self.stop()  # Include late enrollment accepted before reader exit.
-                finally:
-                    for descriptor in self.descriptors():
-                        os.close(descriptor)
+                for descriptor in self.descriptors():
+                    os.close(descriptor)
+                self.closed = True
         if self.error is not None:
-            raise self.error
+            failures.append(self.error)
+        if len(failures) == 1:
+            raise failures[0]
+        if failures:
+            raise BaseExceptionGroup("startup fixture cleanup failed", failures)
 
 
 @pytest.fixture
@@ -358,6 +394,37 @@ def workers(tmp_path: Path) -> Iterator[Workers]:
         yield rig
     finally:
         rig.close()
+
+
+def test_event_reader_start_failure_retires_the_prelaunch_private_owner(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    actual_owner = DescendantOwner
+    observed: list[DescendantOwner] = []
+    retained: list[int] = []
+
+    def factory() -> DescendantOwner:
+        owner = actual_owner()
+        observed.append(owner)
+        retained.append(os.dup(owner.descriptor))
+        return owner
+
+    def refuse(_thread: Thread) -> None:
+        raise RuntimeError("event reader resource refused")
+
+    monkeypatch.setattr(sys.modules[__name__], "DescendantOwner", factory)
+    monkeypatch.setattr(Thread, "start", refuse)
+    try:
+        with pytest.raises(RuntimeError, match="event reader resource refused"):
+            Workers(tmp_path)
+        assert len(observed) == 1
+        assert observed[0].closed
+        assert observed[0].process.returncode == 0
+        assert select.select(retained, [], [], 0)[0] == retained
+    finally:
+        for descriptor in retained:
+            os.close(descriptor)
 
 
 def assert_held(path: Path) -> None:
@@ -535,13 +602,9 @@ def test_late_rejected_interpreter_with_ignored_term_is_retired(workers: Workers
     assert all(select.select([descriptor], [], [], 0)[0] for descriptor in workers.descriptors())
 
 
-@pytest.mark.parametrize("interruption", ["refusal", "cancel"])
-def test_partial_handoff_exception_retires_delegated_services_and_preserves_foreign_session(
-    workers: Workers,
-    monkeypatch: pytest.MonkeyPatch,
-    interruption: str,
-) -> None:
-    workers.install()
+def interrupt_partial_request(
+    workers: Workers, monkeypatch: pytest.MonkeyPatch, interruption: str
+) -> tuple[Event, dict[str, int], Path, Callable[[int], int]]:
     marker = workers.root / "partial-request.json"
     code = """import json,os,signal,sys
 from pathlib import Path
@@ -561,24 +624,64 @@ print('public-market startup requested: live pid='+str(delegated),flush=True)
     state: dict[str, int] = {}
 
     def request(
-        _command: object, *, env: dict[str, str], timeout_s: float, wait_for_handoff: bool
+        _command: object,
+        *,
+        env: dict[str, str],
+        timeout_s: float,
+        wait_for_handoff: bool,
+        owner: DescendantOwner,
     ) -> subprocess.CompletedProcess[str]:
         return actual_run(
             [sys.executable, "-I", "-X", "utf8", "-c", code, str(SCRIPT), str(marker)],
             env=env,
             timeout_s=timeout_s,
             wait_for_handoff=wait_for_handoff,
+            owner=owner,
         )
 
     def getsid(pid: int) -> int:
         if interrupt.is_set() and pid == state["held"]:
-            if interruption == "cancel":
+            if interruption in {"cancel", "early-cancel"}:
                 raise KeyboardInterrupt("partial handoff canceled")
             raise PermissionError("partial handoff inspection refused")
         return actual_getsid(pid)
 
     monkeypatch.setattr(sys.modules[__name__], "run_owned", request)
     monkeypatch.setattr(os, "getsid", getsid)
+    return interrupt, state, marker, actual_getsid
+
+
+def observe_partial_handoff(workers: Workers, *, early: bool) -> list[int]:
+    if not early:
+        ready = workers.ready(frozenset({"live"}))
+        supervisor = ready[0]["parent"]
+        assert supervisor in workers.handles  # Native FD arrived before real worker exec.
+        assert not select.select([workers.handles[supervisor]], [], [], 0)[0]
+        return []
+    workers.observe(lambda rows: any(row["event"] == "before-admission" for row in rows))
+    assert not workers.handles
+    assert not workers.delegates
+    retained = workers.owner.handles()
+    assert retained
+    assert not all(select.select([fd], [], [], 0)[0] for fd in retained)
+    return retained
+
+
+@pytest.mark.parametrize("interruption", ["refusal", "cancel", "early-cancel"])
+def test_partial_handoff_exception_retires_delegated_services_and_preserves_foreign_session(
+    workers: Workers,
+    monkeypatch: pytest.MonkeyPatch,
+    interruption: str,
+) -> None:
+    workers.install()
+    early = interruption == "early-cancel"
+    gate = (workers.root / "before-admission.lock").open("a", encoding="utf-8")
+    if early:
+        fcntl.flock(gate, fcntl.LOCK_EX)
+        workers.env["FAKE_BEFORE_ADMISSION_GATE"] = str(workers.root / "before-admission.lock")
+    interrupt, state, marker, actual_getsid = interrupt_partial_request(
+        workers, monkeypatch, interruption
+    )
     foreign = subprocess.Popen(
         [sys.executable, "-I", "-c", "import signal;signal.pause()"],
         stdin=subprocess.DEVNULL,
@@ -587,18 +690,18 @@ print('public-market startup requested: live pid='+str(delegated),flush=True)
         start_new_session=True,
     )
     foreign_fd = os.pidfd_open(foreign.pid)
+    retained: list[int] = []
     try:
         with ThreadPoolExecutor(max_workers=1) as executor:
             future = executor.submit(workers.start)
-            ready = workers.ready(frozenset({"live"}))
+            retained = observe_partial_handoff(workers, early=early)
             state.update(json.loads(marker.read_text(encoding="utf-8")))
             assert actual_getsid(state["held"]) == state["owner"]
-            supervisor = ready[0]["parent"]
-            assert supervisor in workers.handles  # Native FD arrived before real worker exec.
             delegated = workers.descriptors()
-            assert not select.select([workers.handles[supervisor]], [], [], 0)[0]
             interrupt.set()
-            expected = KeyboardInterrupt if interruption == "cancel" else PermissionError
+            expected = (
+                KeyboardInterrupt if interruption in {"cancel", "early-cancel"} else PermissionError
+            )
             with pytest.raises(expected, match="partial handoff"):
                 future.result(timeout=WAIT_S)
             assert all(select.select([descriptor], [], [], 0)[0] for descriptor in delegated)
@@ -613,7 +716,19 @@ print('public-market startup requested: live pid='+str(delegated),flush=True)
                     os.close(held_fd)
             assert foreign.poll() is None
             assert not select.select([foreign_fd], [], [], 0)[0]
+            if early:
+                # Close the reader and owner while first worker admission is still held.
+                workers.close()
+                assert workers.owner.process.returncode == 0
+                assert all(select.select([fd], [], [], 0)[0] for fd in retained)
+                fcntl.flock(gate, fcntl.LOCK_UN)  # Release only after terminal fixture cleanup.
+                assert not any(row["event"] == "ready" for row in workers.events)
+                assert foreign.poll() is None
+                assert not select.select([foreign_fd], [], [], 0)[0]
     finally:
+        gate.close()
+        for fd in retained:
+            os.close(fd)
         with contextlib.suppress(ProcessLookupError):
             signal.pidfd_send_signal(foreign_fd, signal.SIGKILL)
         foreign.wait(timeout=WAIT_S)

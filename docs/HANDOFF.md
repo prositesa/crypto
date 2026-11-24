@@ -27,6 +27,8 @@
 
 - **P6-DEVICES-SLICE-20261124:** producer/consumer callable/Code/globals/descriptor authentication removed across5 actual dash files; direct time/entropy, strict value checks and real FD/path/UID/lock/fsync/peer/CSRF/revocation/task/deadline guards retained. Source/test retirement inventory and static GREEN at .cache/integration/p6-devices-simplify-01a20b61. All helper source leases now delivered; qualifying full pre-gate + tool-selected x86 affected B/A and exact integrated review next. No native job launched by this session; existing router capacity/owner rules stay.
 
+- **P6-PREGATE-0940-RED-20261124:** official full pre-gate refused before tests: two new causal-fixture indirect record_builders exports, plus5 market_schema.py vars findings. Root claims only P6 metadata owner src/trader/store/market_schema.py and its direct tests; existing P5 Store/runtime lease is untouched. Three vars uses retain first/secondary exception diagnostics (REAL); settings namespace/extra/private census is cancelled own-DATA authentication and will be removed at the already-validated settings boundary. Refusal/archive preserved by official qualifier (source0940 unchanged, no leg launched, frozen removed). Correct these actual causes before qualification retry.
+
 ## Open work board
 
 | Task | Owner | Current status and next step |

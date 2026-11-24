@@ -1,6 +1,6 @@
 """Original Journal/Admin/AccountBook/signin mechanics; synthetic private DATA.
 
-The producer is deliberately unhooked. No test calls a provider/CLI, supplies a
+Component reads use actual Admin/codec/resource owners. No test calls a provider/CLI, supplies a
 current identity observation, forges canary readiness or authenticates uid1002.
 """
 
@@ -457,6 +457,82 @@ def test_original_signin_primary_survives_actual_postcheck_path_failure(
             else ("ORIGINAL_PRIMARY_NOTE_DATA",)
         )
         assert str(tmp_path) not in repr(notes)
+
+
+def test_actual_admin_private_read_preserves_native_scope_and_read_only_state(
+    tmp_path: Path,
+) -> None:
+    with _signin(tmp_path) as data:
+        data.controller.bind_portal_projection(data.projection)
+        request = aw.AdminPortalReadV2(
+            v=2,
+            request_id="a" * 32,
+            verb="brain.status",
+            projection="private-portal/v1",
+            query=data.query(),
+        )
+        before = (
+            _disk(tmp_path),
+            data.journal.tip,
+            data.files.generation,
+            tuple(data.runtime._outbox),
+        )
+        response = data.controller.handle(aw.decode_request(aw.encode_request(request)))
+        assert isinstance(response, aw.AdminPortalStateV2)
+        assert response.request_id == request.request_id
+        assert response.query == request.query
+        assert response.view.provider_id is P
+        assert tuple(row.account_id for row in response.view.accounts) == (data.account,)
+        assert response.view.signin is not None
+        assert response.view.signin.session_id == data.sid
+        assert response.view.journal_tip == data.journal.tip
+        assert response.view.settings.sha256 == data.files.current_digest
+        assert aw.decode_reply(aw.encode_reply(response)) == response
+        assert before == (
+            _disk(tmp_path),
+            data.journal.tip,
+            data.files.generation,
+            tuple(data.runtime._outbox),
+        )
+        with pytest.raises(PrivateProjectionRefusedError):
+            data.controller.bind_portal_projection(data.projection)
+
+
+def test_actual_admin_refuses_binding_another_runtime_and_settings_owner(
+    tmp_path: Path,
+) -> None:
+    first, second = tmp_path / "first", tmp_path / "second"
+    first.mkdir(mode=0o700)
+    second.mkdir(mode=0o700)
+    with (
+        native.owners(first) as (_base, _clock, journal, runtime, files, controller),
+        native.owners(second) as (
+            _other_base,
+            _other_clock,
+            other_journal,
+            other_runtime,
+            other_files,
+            _other_controller,
+        ),
+    ):
+        foreign = BrainPortalProjection(other_runtime, other_files)
+        before = (_disk(tmp_path), journal.tip, other_journal.tip)
+        with pytest.raises(PrivateProjectionRefusedError):
+            controller.bind_portal_projection(foreign)
+        assert before == (_disk(tmp_path), journal.tip, other_journal.tip)
+        controller.bind_portal_projection(BrainPortalProjection(runtime, files))
+        request = aw.AdminPortalReadV2(
+            v=2,
+            request_id="b" * 32,
+            verb="brain.status",
+            projection="private-portal/v1",
+            query=PortalRead(provider_id=P),
+        )
+        response = controller.handle(request)
+        assert isinstance(response, aw.AdminPortalStateV2)
+        assert response.view.journal_tip == journal.tip
+        assert response.view.settings.sha256 == files.current_digest
+        assert before == (_disk(tmp_path), journal.tip, other_journal.tip)
 
 
 def test_brain_portal_view_pins_its_subject_constants() -> None:

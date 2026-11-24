@@ -22,8 +22,7 @@ import json
 import os
 import stat
 from dataclasses import dataclass
-from inspect import getattr_static
-from types import CodeType, FunctionType, MappingProxyType, MethodType
+from types import MappingProxyType
 from typing import TYPE_CHECKING, Literal, cast
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
@@ -692,96 +691,32 @@ def _shown_terms(row: AccountRow) -> TermsStatus | None:
 @dataclass(frozen=True)
 class _PortalBinding:
     projection: BrainPortalProjection
-    kind: type[BrainPortalProjection]
-    sources: tuple[tuple[str, object, FunctionType, CodeType, tuple[tuple[str, object], ...]], ...]
-    fields: tuple[
-        tuple[str, FunctionType, CodeType, dict[str, object], tuple[tuple[str, object], ...]], ...
-    ]
 
     @classmethod
     def of(
         cls, projection: BrainPortalProjection, runtime: BrainRuntime, files: SettingsFile
     ) -> _PortalBinding:
-        from trader.sys.service.brain_portal_view import (  # noqa: PLC0415 -- Concrete cyclic owner is imported only after SettingsFile exists.
-            _FIELD_SOURCES,
-            BrainPortalProjection,
-        )
-
-        if type(projection) is not BrainPortalProjection:
-            raise PrivateProjectionRefusedError
-        sources = []
-        for name in (
-            "__init__",
-            "_check",
-            "_stamp",
-            "_signin",
-            "_challenge",
-            "_page",
-            "read",
-            "_read",
-        ):
-            raw = getattr_static(BrainPortalProjection, name, None)
-            function = raw.__func__ if type(raw) is staticmethod else raw
-            if type(function) is not FunctionType:
-                raise PrivateProjectionRefusedError
-            bindings = tuple(
-                (key, function.__globals__.get(key)) for key in function.__code__.co_names
-            )
-            sources.append((name, raw, function, function.__code__, bindings))
-        value = cls(projection, BrainPortalProjection, tuple(sources), _FIELD_SOURCES)
+        value = cls(projection)
         value.check(runtime, files)
         return value
 
-    def _sources_current(self) -> None:
-        for name, raw, function, code, bindings in self.sources:
-            if (
-                getattr_static(self.kind, name, None) is not raw
-                or getattr_static(self.projection, name, None) is not raw
-                or function.__code__ is not code
-                or any(function.__globals__.get(key) is not original for key, original in bindings)
-            ):
-                raise PrivateProjectionRefusedError
-
-        for name, function, code, namespace, bindings in self.fields:
-            if (
-                namespace.get(name) is not function
-                or function.__code__ is not code
-                or function.__globals__ is not namespace
-                or any(namespace.get(key) is not original for key, original in bindings)
-            ):
-                raise PrivateProjectionRefusedError
-
     def check(self, runtime: BrainRuntime, files: SettingsFile) -> None:
-        self._sources_current()
         projection = self.projection
         if (
-            type(projection) is not self.kind
-            or getattr_static(projection, "_runtime", None) is not runtime
-            or getattr_static(projection, "_files", None) is not files
-            or getattr_static(projection, "_journal", None) is not runtime.journal
-            or getattr_static(projection, "_clock", None) is not runtime.clock
+            projection._runtime is not runtime  # noqa: SLF001 -- Same actual projection/runtime owner.
+            or projection._files is not files  # noqa: SLF001 -- Same actual settings resource owner.
+            or projection._journal is not runtime.journal  # noqa: SLF001 -- Same actual journal resource owner.
+            or projection._clock is not runtime.clock  # noqa: SLF001 -- Same actual clock resource owner.
         ):
             raise PrivateProjectionRefusedError
-        for name, raw, function, _code, _bindings in self.sources:
-            bound = getattr(projection, name, None)
-            if type(raw) is staticmethod:
-                if bound is not function:
-                    raise PrivateProjectionRefusedError
-            elif (
-                type(bound) is not MethodType
-                or bound.__self__ is not projection
-                or bound.__func__ is not function
-            ):
-                raise PrivateProjectionRefusedError
-        self.sources[1][2](projection)
-        self._sources_current()
+        projection._check()  # noqa: SLF001 -- Preserve actual resource and coherent configuration validation.
 
     def read(
         self, request: aw.AdminPortalReadV2, runtime: BrainRuntime, files: SettingsFile
     ) -> aw.AdminPortalStateV2:
         self.check(runtime, files)
         try:
-            view = self.sources[6][2](self.projection, request.query)
+            view = self.projection.read(request.query)
         except BaseException as primary:
             try:
                 self.check(runtime, files)
@@ -850,7 +785,7 @@ class BrainAdmin:
 
     def bind_portal_projection(self, projection: BrainPortalProjection) -> None:
         """Bind the one actual projection after the original settings configure."""
-        if type(self) is not BrainAdmin or self._portal is not None:
+        if self._portal is not None:
             raise PrivateProjectionRefusedError
         self._portal = _PortalBinding.of(projection, self._runtime, self._files)
 

@@ -55,15 +55,14 @@ Bybit and OKX. Every USD-M, COIN-M, Bybit and OKX result is unchanged.
 from dataclasses import dataclass
 from decimal import ROUND_DOWN, Context, Decimal
 from enum import StrEnum
-from types import FunctionType, MappingProxyType
-from typing import Annotated, Final, cast
+from types import MappingProxyType
+from typing import Annotated, Final
 
 from pydantic import AfterValidator, BeforeValidator, Field, model_validator
 
 from trader_domain.exchange_models import (
     DECIMAL_MAX_DIGITS,
     DECIMAL_MAX_EXPONENT,
-    MARKET_EXCHANGE_MODELS_ORIGINALS,
     Asset,
     ContractType,
     ExchangeModel,
@@ -708,111 +707,3 @@ def _check_price_and_quantity(price: Decimal, qty: Decimal) -> None:
     # decimal.InvalidOperation instead of the documented ValueError (wire finding W6).
     if not (_in_range(price_value) and _in_range(qty_value)):
         raise ValueError("price or quantity is outside the supported range")
-
-
-# Original market-channel callbacks are retained by their defining producer.
-def market_contract_family_check() -> None:
-    """Authenticate only the project callbacks consumed by the native market wire."""
-    for function, code, namespace, bindings, missing in _MARKET_CONTRACT_FAMILY_DEPENDENCIES:
-        if (
-            function.__code__ is not code
-            or function.__globals__ is not namespace
-            or any(namespace.get(key, missing) is not value for key, value in bindings)
-        ):
-            raise _MARKET_CONTRACT_FAMILY_ERROR("MARKET_SOURCE_REFUSED")
-        function()
-    for name, owner, metaclass, mro, bindings in _MARKET_CONTRACT_FAMILY_CLASSES:
-        current_mro = type.__getattribute__(owner, "__mro__")
-        current = type.__getattribute__(owner, "__dict__")
-        if (
-            _MARKET_CONTRACT_FAMILY_NAMESPACE.get(name, _MARKET_CONTRACT_FAMILY_ABSENT) is not owner
-            or type(owner) is not metaclass
-            or len(current_mro) != len(mro)
-            or any(left is not right for left, right in zip(current_mro, mro, strict=True))
-            or len(current) != len(bindings)
-            or any(
-                current.get(key, _MARKET_CONTRACT_FAMILY_ABSENT) is not value
-                for key, value in bindings
-            )
-        ):
-            raise _MARKET_CONTRACT_FAMILY_ERROR("MARKET_SOURCE_REFUSED")
-    for function, code, namespace, bindings, closure, contents in _MARKET_CONTRACT_FAMILY_FUNCTIONS:
-        if (
-            function.__code__ is not code
-            or function.__globals__ is not namespace
-            or function.__closure__ is not closure
-            or any(
-                namespace.get(key, _MARKET_CONTRACT_FAMILY_ABSENT) is not value
-                for key, value in bindings
-            )
-        ):
-            raise _MARKET_CONTRACT_FAMILY_ERROR("MARKET_SOURCE_REFUSED")
-        try:
-            if any(
-                cell.cell_contents is not value
-                for cell, value in zip(closure or (), contents, strict=True)
-            ):
-                raise _MARKET_CONTRACT_FAMILY_ERROR("MARKET_SOURCE_REFUSED")
-        except ValueError:
-            raise _MARKET_CONTRACT_FAMILY_ERROR("MARKET_SOURCE_REFUSED") from None
-
-
-_MARKET_CONTRACT_FAMILY_ABSENT: Final = object()
-_MARKET_CONTRACT_FAMILY_ERROR: Final = ValueError
-_MARKET_CONTRACT_FAMILY_NAMESPACE: Final = globals()
-_MARKET_CONTRACT_FAMILY_DEPENDENCIES: Final = (MARKET_EXCHANGE_MODELS_ORIGINALS,)
-_MARKET_CONTRACT_FAMILY_CLASSES: Final = tuple(
-    (
-        owner.__name__,
-        owner,
-        type(owner),
-        type.__getattribute__(owner, "__mro__"),
-        tuple(type.__getattribute__(owner, "__dict__").items()),
-    )
-    for owner in (
-        ContractRecord,
-        ContractVenue,
-        ContractFamily,
-        SessionGroup,
-        _SegmentSizes,
-    )
-)
-_MARKET_CONTRACT_FAMILY_METHODS: Final = tuple(
-    function
-    for owner, names in ((ContractRecord, ("_consistent",)),)
-    for name in names
-    for descriptor in (type.__getattribute__(owner, "__dict__").get(name),)
-    for function in (descriptor.fget if type(descriptor) is property else descriptor,)
-    if type(function) is FunctionType
-)
-_MARKET_CONTRACT_FAMILY_FUNCTIONS: Final = tuple(
-    (
-        function,
-        function.__code__,
-        function.__globals__,
-        tuple(
-            (key, function.__globals__.get(key, _MARKET_CONTRACT_FAMILY_ABSENT))
-            for key in function.__code__.co_names
-            if key != "_MARKET_CONTRACT_FAMILY_FUNCTIONS"
-        ),
-        function.__closure__,
-        tuple(cell.cell_contents for cell in function.__closure__ or ()),
-    )
-    for raw in (
-        market_contract_family_check,
-        _above_zero,
-        _size_problem,
-        *_MARKET_CONTRACT_FAMILY_METHODS,
-    )
-    for function in (cast("FunctionType", raw),)
-)
-MARKET_CONTRACT_FAMILY_ORIGINALS: Final = (
-    market_contract_family_check,
-    market_contract_family_check.__code__,
-    market_contract_family_check.__globals__,
-    tuple(
-        (key, market_contract_family_check.__globals__.get(key, _MARKET_CONTRACT_FAMILY_ABSENT))
-        for key in market_contract_family_check.__code__.co_names
-    ),
-    _MARKET_CONTRACT_FAMILY_ABSENT,
-)

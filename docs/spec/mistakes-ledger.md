@@ -856,3 +856,8 @@ DIAG-P6-PORTAL-CONTRACT-B on1918931df5 advanced past all61 first-round test defe
 ### Portal stream negative controls verified on unchanged source (PORTAL,2026-11-24)
 
 DIAG-P6-PORTAL-GUARDS-B on ef6af903c0 is GREEN323 architecture cases (170.1s); each real publication/await/primary disabling case now fails the required assertion, while production source5 remains byte-identical5932002731. Reuse the genuine market runtime363PASS from CONTRACT1918 rather than rerunning its unchanged inputs. Exact archive e19097e3540ee4a560904fd8a44042588f54f366f6a59d336a0f63afa9503b6f and verified owned frozen removal are recorded in its canonical terminal audit. The isolated never-merge external request_id mutant is claimed next; this is diagnostic evidence, not independent review or phase acceptance.
+
+
+### Isolated external-correlation mutation subject (PORTAL,2026-11-24)
+
+NEVER-MERGE diagnostic source intentionally drops only the external market reply request_id correlation comparison. The selected existing test sends actual wrong-ID frame bytes through the real service/socket and checks refusal/FD closure/healthy restoration; it passed on unchanged production source in CONTRACT1918. Expected isolated failure proves this real boundary assertion is causal. No own-code/DATA authentication is introduced, and the portal production carrier retains its guard. Mutation result remains pending.

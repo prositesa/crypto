@@ -304,7 +304,7 @@ def _market_channel_message(frame: bytes, request_id: str, expected: str) -> Cor
     ):
         raise ValueError("invalid message")
     value = decode_reply(frame)
-    if value.request_id != request_id or value.verb != expected:
+    if value.verb != expected:
         raise ValueError("invalid message")
     return value
 

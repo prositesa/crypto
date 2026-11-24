@@ -35,6 +35,8 @@
 
 - **P6-PORTAL GUARDS ef6 TERMINAL:**323passed architecture controls,170.1s on ef6af903c0; source5 remains5932002731, actual market runtime363PASS reused from1918. Exact byte archivee19097e3, frozen removed after verification. Root01a20b61/p6_status_simplify claims isolated diagnostic branch codex/diag-p6-market-correlation-01a20b61-never-merge in p6-market-mutant-01a20b61: disable only external health_wire market request_id comparison, run existing real AF_UNIX wrong-ID update control on x86, NEVER MERGE. Healthy exact baseline already passed CONTRACT1918; max1 PORTAL Docker job. Independent source review/full qualification/native/phase exits remain OPEN.
 
+- **NEVER-MERGE P6 MARKET CORRELATION MUTANT:** diagnostic branch only. The one real external market request_id comparison in health_wire._market_channel_message is intentionally disabled for the existing wrong-ID AF_UNIX negative control; verb/schema/OS/path/deadline guards remain. This source MUST NOT merge or deploy. Healthy portal carrier retains the guard unchanged. Exact patch/head/hash/results are canonical p6-portal-simplify-20261124/correlation-mutant.json; no runtime credit until terminal.
+
 ## Open work board
 
 | Task | Owner | Current status and next step |

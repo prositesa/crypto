@@ -1,0 +1,31 @@
+{
+  "status": "STATIC_ONLY_RUNTIME_UNRUN",
+  "reports": [
+    {
+      "name": "check",
+      "exit": 1
+    },
+    {
+      "name": "format",
+      "exit": 1
+    },
+    {
+      "name": "mypy",
+      "exit": 0
+    }
+  ],
+  "server_sha256": "12e9d429d5980640cdd9c38c0d956410962d61b047454b313cc4533ba0621153",
+  "windows_product_tests_run": false,
+  "argv": [
+    "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\mypy.exe",
+    "--strict",
+    "--no-incremental",
+    "--shadow-file",
+    "src/trader/sys/service/server.py",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-trade-adapter-01a20b61\\r1\\src\\trader\\sys\\service\\server.py",
+    "--shadow-file",
+    "src/trader/marketdata/events.py",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-trade-market-01a20b61\\delivery-v2\\source\\src\\trader\\marketdata\\events.py",
+    "src/trader/sys/service/server.py"
+  ]
+}

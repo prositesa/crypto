@@ -1,0 +1,78 @@
+tests/support/owned_subprocess.py
+typing-only-standard-library-import: Move standard library import `collections.abc.Iterator` into a type-checking block
+  --> tests\support\owned_subprocess.py:20:29
+   |
+18 | import tempfile
+19 | import time
+20 | from collections.abc import Iterator, Mapping, Sequence
+   |                             ^^^^^^^^
+21 | from pathlib import Path
+   |
+help: Move into type-checking block
+
+typing-only-standard-library-import: Move standard library import `collections.abc.Mapping` into a type-checking block
+  --> tests\support\owned_subprocess.py:20:39
+   |
+18 | import tempfile
+19 | import time
+20 | from collections.abc import Iterator, Mapping, Sequence
+   |                                       ^^^^^^^
+21 | from pathlib import Path
+   |
+help: Move into type-checking block
+
+typing-only-standard-library-import: Move standard library import `collections.abc.Sequence` into a type-checking block
+  --> tests\support\owned_subprocess.py:20:48
+   |
+18 | import tempfile
+19 | import time
+20 | from collections.abc import Iterator, Mapping, Sequence
+   |                                                ^^^^^^^^
+21 | from pathlib import Path
+   |
+help: Move into type-checking block
+
+Found 4 errors (1 fixed, 3 remaining).
+No fixes available (3 hidden fixes can be enabled with the `--unsafe-fixes` option).
+tests/unit/scaffold/test_owned_subprocess.py
+typing-only-standard-library-import: Move standard library import `pathlib.Path` into a type-checking block
+  --> tests\unit\scaffold\test_owned_subprocess.py:13:21
+   |
+11 | import sys
+12 | import tempfile
+13 | from pathlib import Path
+   |                     ^^^^
+14 |
+15 | import pytest
+   |
+help: Move into type-checking block
+
+line-too-long: Line too long (293 > 100)
+  --> tests\unit\scaffold\test_owned_subprocess.py:56:101
+   |
+54 | …
+55 | …
+56 | …env':os.environ['OWNED_SUBPROCESS_VALUE'],'modes':[stat.S_IMODE(os.fstat(fd).st_mode) for fd in (1,2)],'regular':[stat.S_ISREG(os.fstat(fd).st_mode) for fd in (1,2)]},ensure_ascii=False),flush=True)
+   |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+57 | …
+58 | …
+   |
+
+line-too-long: Line too long (115 > 100)
+   --> tests\unit\scaffold\test_owned_subprocess.py:177:101
+    |
+176 |     monkeypatch.setattr(owned.os, "getsid", denied)
+177 |     code = "import os,sys;from pathlib import Path;Path(sys.argv[1]).write_text(str(os.getpid()),encoding='utf-8')"
+    |                                                                                                     ^^^^^^^^^^^^^^^
+178 |     with pytest.raises(PermissionError, match="session inspection denied"):
+179 |         owned.run_owned([sys.executable, "-I", "-c", code, str(marker)])
+    |
+
+Found 3 errors.
+No fixes available (1 hidden fix can be enabled with the `--unsafe-fixes` option).
+tests/unit/scaffold/test_public_market_startup.py
+All checks passed!
+tests/unit/scaffold/test_public_market_reconcile.py
+Found 1 error (1 fixed, 0 remaining).
+tests/unit/scaffold/test_public_market_reconcile_loop.py
+Found 1 error (1 fixed, 0 remaining).

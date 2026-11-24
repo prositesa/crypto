@@ -1,0 +1,191 @@
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> src\trader\sys\service\server.py:9:1
+   |
+ 7 |   """
+ 8 |
+ 9 | / import asyncio
+10 | | import os
+11 | | import socket
+12 | | import stat
+13 | | import struct
+14 | | from collections import deque
+15 | | from collections.abc import Awaitable, Callable, Collection
+16 | | from contextlib import suppress
+17 | | from dataclasses import dataclass
+18 | | from pathlib import Path
+19 | | from typing import Final, Literal, Protocol, cast
+20 | |
+21 | | from trader.agent.brain.runtime import RUNNER_UID_OF, BrainRuntime, RuntimeRefusedError, Session
+22 | | from trader.marketdata.events import EventSubscription, MarketEvent, MarketEventKind
+23 | | from trader.marketdata.feeds import FeedClosedError, FeedPolicy
+24 | | from trader.marketdata.health import HubHealth
+25 | | from trader.sys.service.brain_admin import BrainAdmin
+26 | | from trader_domain import admin_wire
+27 | | from trader_domain import brain_adminwire as aw
+28 | | from trader_domain import brain_wire as bw
+29 | | from trader_domain import trade_display as td
+30 | | from trader_domain.brain_records import SecurityEventKind
+31 | | from trader_domain.health_wire import (
+32 | |     FRAME_HEADER_BYTES,
+33 | |     MAX_FRAME_BYTES,
+34 | |     CoreHealth,
+35 | |     CoreRequest,
+36 | |     CoreReply,
+37 | |     ErrorReply,
+38 | |     HealthReply,
+39 | |     HealthRequest,
+40 | |     MarketHealth,
+41 | |     MarketRow,
+42 | |     MarketUpdate,
+43 | |     SnapshotReply,
+44 | |     SnapshotRequest,
+45 | |     Subscribed,
+46 | |     SubscribeRequest,
+47 | |     TradeDetailReply,
+48 | |     TradeDetailRequest,
+49 | |     TradeUniverseReply,
+50 | |     TradeUniverseRequest,
+51 | |     WireError,
+52 | |     decode_request,
+53 | |     encode_reply,
+54 | |     frame_length,
+55 | | )
+56 | | from trader_domain.market_ports import MarketView
+   | |_________________________________________________^
+57 |
+58 |   LiteralError = Literal["BAD_REQUEST", "UNAVAILABLE", "LIMIT"]
+   |
+help: Organize imports
+   |
+34 |     CoreHealth,
+35 +     CoreReply,
+36 |     CoreRequest,
+   -     CoreReply,
+37 |     ErrorReply,
+   |
+
+collapsible-if: [*] Use a single `if` statement instead of nested `if` statements
+   --> src\trader\sys\service\server.py:694:17
+    |
+692 |               results = await asyncio.gather(*owned, return_exceptions=True)
+693 |               for task, result in zip(owned, results, strict=True):
+694 | /                 if isinstance(result, BaseException) and not isinstance(
+695 | |                     result, asyncio.CancelledError | FeedClosedError
+696 | |                 ):
+697 | |                     if task is not disconnect or not isinstance(result, OSError):
+    | |_________________________________________________________________________________^
+698 |                           errors.append(result)
+699 |           for borrow in reversed(borrows):
+    |
+help: Combine `if` statements using `and`
+    |
+695 |                     result, asyncio.CancelledError | FeedClosedError
+    -                 ):
+    -                     if task is not disconnect or not isinstance(result, OSError):
+    -                         errors.append(result)
+696 +                 ) and (task is not disconnect or not isinstance(result, OSError)):
+697 +                     errors.append(result)
+698 |         for borrow in reversed(borrows):
+    |
+
+line-too-long: Line too long (106 > 100)
+   --> src\trader\sys\service\server.py:707:101
+    |
+705 |             primary = errors[0]
+706 |             if len(errors) > 1:
+707 |                 primary.__cause__ = BaseExceptionGroup("Other Trade stream retirement errors", errors[1:])
+    |                                                                                                     ^^^^^^
+708 |             raise primary
+    |
+
+complex-structure: `_trade_stream` is too complex (21 > 12)
+   --> src\trader\sys\service\server.py:710:15
+    |
+708 |             raise primary
+709 |
+710 |     async def _trade_stream(
+    |               ^^^^^^^^^^^^^
+711 |         self, reader: asyncio.StreamReader, writer: asyncio.StreamWriter, request: SubscribeRequest
+712 |     ) -> None:
+    |
+
+too-many-branches: Too many branches (23 > 12)
+   --> src\trader\sys\service\server.py:710:15
+    |
+708 |             raise primary
+709 |
+710 |     async def _trade_stream(
+    |               ^^^^^^^^^^^^^
+711 |         self, reader: asyncio.StreamReader, writer: asyncio.StreamWriter, request: SubscribeRequest
+712 |     ) -> None:
+    |
+
+too-many-statements: Too many statements (72 > 50)
+   --> src\trader\sys\service\server.py:710:15
+    |
+708 |             raise primary
+709 |
+710 |     async def _trade_stream(
+    |               ^^^^^^^^^^^^^
+711 |         self, reader: asyncio.StreamReader, writer: asyncio.StreamWriter, request: SubscribeRequest
+712 |     ) -> None:
+    |
+
+manual-list-comprehension: Use `list.extend` to create a transformed list
+   --> src\trader\sys\service\server.py:721:17
+    |
+719 |         try:
+720 |             for symbol in request.symbols:
+721 |                 borrows.append(self._hub.borrow_trade_detail(symbol))
+    |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+722 |             subscriptions.append(self._hub.subscribe_events(
+723 |                 _SUBSCRIBED_KINDS, request.symbols, EVENT_QUEUE_LENGTH,
+    |
+help: Replace for loop with list.extend
+
+raise-within-try: Abstract `raise` to an inner function
+   --> src\trader\sys\service\server.py:752:29
+    |
+750 |                     if event.kind is MarketEventKind.DISPLAY:
+751 |                         if change is None or event.symbol != change.symbol:
+752 |                             raise ValueError("missing actual public display observation")
+    |                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+753 |                         if change.kind is not td.TradeDisplayKind.TICKER24H:
+754 |                             if change.symbol not in selected:
+    |
+
+line-too-long: Line too long (101 > 100)
+   --> src\trader\sys\service\server.py:758:101
+    |
+756 | …                         continue
+757 | …                     detail = self._hub.trade_detail(change.symbol)
+758 | …                     if detail is None and change.kind is not td.TradeDisplayKind.UNAVAILABLE:
+    |                                                                                               ^
+759 | …                         pending[asyncio.create_task(subscription.get())] = subscription
+760 | …                         continue
+    |
+
+line-too-long: Line too long (103 > 100)
+   --> src\trader\sys\service\server.py:783:101
+    |
+781 |                     else:
+782 |                         kind = event.kind.value
+783 |                         if kind not in {"TOP", "MARK", "VERDICT", "GLOBAL", "UNIVERSE", "INVALIDATED"}:
+    |                                                                                                     ^^^
+784 |                             raise ValueError("unsupported public event")
+785 |                         update = MarketUpdate(
+    |
+
+raise-within-try: Abstract `raise` to an inner function
+   --> src\trader\sys\service\server.py:784:29
+    |
+782 |                         kind = event.kind.value
+783 |                         if kind not in {"TOP", "MARK", "VERDICT", "GLOBAL", "UNIVERSE", "INVALIDATED"}:
+784 |                             raise ValueError("unsupported public event")
+    |                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+785 |                         update = MarketUpdate(
+786 |                             v=1, request_id=request.request_id, verb="market.update",
+    |
+
+Found 11 errors.
+[*] 2 fixable with the `--fix` option (1 hidden fix can be enabled with the `--unsafe-fixes` option).

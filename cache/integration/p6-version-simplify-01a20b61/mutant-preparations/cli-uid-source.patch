@@ -1,0 +1,39 @@
+diff --git a/deploy/router/supervisor.py b/deploy/router/supervisor.py
+index 3a45ca2cb6..d832db6236 100644
+--- a/deploy/router/supervisor.py
++++ b/deploy/router/supervisor.py
+@@ -4999,7 +4999,7 @@ def _release_finish(run: _ReleaseRun, uids: tuple[int, ...], exit_code: int) ->
+     lines = bytes(run.pending).splitlines()
+     try:
+         if run.key[1] == "cli-install":
+-            if uids != (0, 0, 0, 0) or len(lines) != 1:
++            if len(lines) != 1:
+                 return refused
+             return _release_cli_answer(run.key, _object(lines[0]), exit_code)
+         if run.key[1] == "observe":
+diff --git a/deploy/router/supervisor_image.py b/deploy/router/supervisor_image.py
+index a9d66f72b9..9daeac56eb 100644
+--- a/deploy/router/supervisor_image.py
++++ b/deploy/router/supervisor_image.py
+@@ -47,7 +47,7 @@ LIB: Final = Path("/usr/local/lib/trader-vps")
+ ADV12_KEYOWNER: Final = LIB / "adv12_keyowner.py"
+ ADV12_PINS: Final = LIB / "adv12_pins.py"
+ KERNEL: Final = LIB / "supervisor.py"
+-KERNEL_SHA: Final = "451d0d9889f42418ae6c72f4cdd15e00f14da5708accd74842bff56e4a58926b"
++KERNEL_SHA: Final = "2dcad41e5f78d35a572b866fab0dfa7ad5fd1360902905497478d4141794d6a5"
+ _SAFEBOX_PAIR_DISPLAY: Final = re.compile(
+     r"[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{3}-[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{3}\Z"
+ )
+diff --git a/tests/unit/deploy/test_brain_clock_daemon_relay.py b/tests/unit/deploy/test_brain_clock_daemon_relay.py
+index a75bce2ab7..eecddbab0f 100644
+--- a/tests/unit/deploy/test_brain_clock_daemon_relay.py
++++ b/tests/unit/deploy/test_brain_clock_daemon_relay.py
+@@ -55,7 +55,7 @@ _PINS = {
+         "50d4cf1fe9b8483743b43340e366aa2fc1ea454b4e6015e8a6500f1600760ce5"
+     ),
+ }
+-_KERNEL_SHA = "451d0d9889f42418ae6c72f4cdd15e00f14da5708accd74842bff56e4a58926b"
++_KERNEL_SHA = "2dcad41e5f78d35a572b866fab0dfa7ad5fd1360902905497478d4141794d6a5"
+ _CLOCK_FIELDS = {
+     "helper_reply",
+     "helper_version",

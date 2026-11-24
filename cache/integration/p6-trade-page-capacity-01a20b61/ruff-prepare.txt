@@ -1,0 +1,12 @@
+line-too-long: Line too long (105 > 100)
+   --> tests\unit\service\test_trade_wire_page_capacity.py:227:101
+    |
+225 |     assert any(row.snapshot.session is not None for row in page.rows)
+226 |     assert all(row.snapshot.top is not None and row.snapshot.mark is not None for row in page.rows)
+227 |     reply = wire.TradeUniverseReply(v=1, request_id="page-capacity-64", verb="trade.universe", page=page)
+    |                                                                                                     ^^^^^
+228 |     body = canonical_bytes(reply.model_dump(mode="python"))
+229 |     print(  # noqa: T201 - measured frame bytes must precede the first actual codec failure
+    |
+
+Found 2 errors (1 fixed, 1 remaining).

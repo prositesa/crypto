@@ -1,0 +1,40 @@
+{
+ "label": "DIAG-DATA-STATIC-FIX-B",
+ "head": "1581ee9a1d03357f61d6bd90af4a431b48e3439c",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-11-24T05:19:07.630186+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 65988,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 26.1,
+   "tail": "{\"files\": 2517, \"directories\": 205, \"skipped\": 0}",
+   "files": 2517,
+   "directories": 205,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.3,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 2.1,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 2
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

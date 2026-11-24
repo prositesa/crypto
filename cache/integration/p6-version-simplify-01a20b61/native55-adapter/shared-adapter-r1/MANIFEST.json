@@ -1,0 +1,43 @@
+{
+  "grade": "IMMUTABLE_R1_CURRENT_FEE86_NEW_FILES_PLUS_CACHE_ONLY_P5_ADAPTERS",
+  "shared_paths": [
+    {
+      "path": "scripts/linux_gate.py",
+      "initial_p5_base": "6b09955d0baa8c5b7ca8f21f6a10afcd3f44bc5b",
+      "initial_base_sha256": "725e8f487f42fd78401865d63da719ec67ddb5a82f58e90091b3304d43663862",
+      "current_p5_head": "6b09955d0baa8c5b7ca8f21f6a10afcd3f44bc5b",
+      "current_p5_sha256": "725e8f487f42fd78401865d63da719ec67ddb5a82f58e90091b3304d43663862",
+      "current_bytes_equal_initial_base": true,
+      "proposed_sha256": "2cbe4430e05a26af10b45ddb98782b6301069636fd29ce170a43cbedcb234e46",
+      "patch_sha256": "ead428a29e87b560f2c0a3b628201cfc649b896dd3315208f3d74e7f011ac069",
+      "tracked_path_edited": false
+    },
+    {
+      "path": "scripts/linux_si9_root_control.py",
+      "initial_p5_base": "6b09955d0baa8c5b7ca8f21f6a10afcd3f44bc5b",
+      "initial_base_sha256": "3bfcd6b1c57f5a716167a9844a6c1fd376ab3cc117015a2db95e39a02815bb19",
+      "current_p5_head": "6b09955d0baa8c5b7ca8f21f6a10afcd3f44bc5b",
+      "current_p5_sha256": "3bfcd6b1c57f5a716167a9844a6c1fd376ab3cc117015a2db95e39a02815bb19",
+      "current_bytes_equal_initial_base": true,
+      "proposed_sha256": "c05a54e614ecec0a73c7e26014930440c377782f11a8c114195df0ed078ae733",
+      "patch_sha256": "3b158c85c0453879979f5f25bac2c437776b8e41e2fc78f1d298787ee64d9796",
+      "tracked_path_edited": false
+    }
+  ],
+  "new_owned_source_paths": [
+    {
+      "path": "scripts/linux_cli_install_control.py",
+      "actual_source_head": "fee86f6721bad91947e43369a0e5d4a0520131c8",
+      "sha256": "a17c81f916fdd8abb17bfa461083243aa17b4005e83936e91295cd0884f63d44"
+    },
+    {
+      "path": "tests/unit/scaffold/test_linux_cli_install_control.py",
+      "actual_source_head": "fee86f6721bad91947e43369a0e5d4a0520131c8",
+      "sha256": "371fd1622f3de9ad3079abbe0cebdf9723540c3732d6834ddbc21c4b20fba0c1"
+    }
+  ],
+  "source_pin_contract": "11 current actual source pins verified in native55 table, old5 wheels unchanged",
+  "qualification": "new2 plus cache shared2 Ruff/Mypy4 priorGREEN; current newmodule pin-only update heldcode; currentfullBactive includesactualoldgate untilP5ACK",
+  "p5_adoption": "HELD existing2paths activeowner; no source writes or force applied",
+  "supersedes_for_current_bytes_only": "shared-adapter-review-input.json/preparation initial snapshots historical, original inputs kept"
+}

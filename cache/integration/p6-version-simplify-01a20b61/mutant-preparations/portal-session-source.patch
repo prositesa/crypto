@@ -1,0 +1,12 @@
+diff --git a/deploy/router/supervisor_image.py b/deploy/router/supervisor_image.py
+index a9d66f72b9..76c97c4ca3 100644
+--- a/deploy/router/supervisor_image.py
++++ b/deploy/router/supervisor_image.py
+@@ -571,7 +571,6 @@ def _portal_command(k: Kernel, argv: tuple[str, ...], directory: Path) -> bytes:
+         env=spec.environment(),
+         capture_output=True,
+         timeout=30,
+-        start_new_session=True,
+         check=False,
+         umask=0o077,
+     )

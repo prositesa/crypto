@@ -66,6 +66,7 @@ from trader_domain.market_ports import (
     MarketView,
     MarkPriceEvents,
     NullSink,
+    QuoteStatistics24hRest,
     RateLimitSink,
     SessionEvent,
     StreamCatalog,
@@ -358,9 +359,11 @@ def test_decoded_frames_are_frozen_slotted_and_keyword_only() -> None:
             type(event)(*[None] * len(dataclasses.fields(event)))
 
 
-def test_the_decoded_frame_type_is_the_closed_union_of_eight_variants() -> None:
+def test_the_decoded_frame_type_is_the_closed_union_of_supported_variants() -> None:
     members = typing.get_args(DecodedFrame.__value__)
     assert {member.__name__ for member in members} == {
+        "AggregateTradeEvent",
+        "Ticker24hEvents",
         "ControlReply",
         "BookTopEvent",
         "DepthEvent",
@@ -438,6 +441,8 @@ SURFACES: dict[type, set[str]] = {
         "fetch_server_time",
     },
     StreamCatalog: {
+        "build_all_tickers",
+        "build_aggregate_trade",
         "build_book_ticker",
         "build_all_book_tickers",
         "build_depth",
@@ -449,6 +454,7 @@ SURFACES: dict[type, set[str]] = {
         "canary_for",
         "plan_frames",
     },
+    QuoteStatistics24hRest: {"fetch_usdm_quote_statistics_24h_observed"},
     StreamDecoder: {"decode"},
     ListingSource: {"listing", "record", "fetched_mono_ns"},
     Waiter: {"wait_until"},
@@ -536,7 +542,7 @@ def test_the_ports_module_has_no_default_value_in_a_signature_and_no_float() -> 
         if isinstance(node, ast.ClassDef)
         and any(isinstance(base, ast.Name) and base.id == "Protocol" for base in node.bases)
     ]
-    assert len(protocols) == 8
+    assert {protocol.name for protocol in protocols} == {port.__name__ for port in SURFACES}
     for protocol in protocols:
         for method in protocol.body:
             if isinstance(method, ast.FunctionDef | ast.AsyncFunctionDef):
@@ -556,6 +562,7 @@ def test_the_ports_module_imports_only_l0_and_does_no_io() -> None:
         "trader_domain.market_quality",
         "trader_domain.order_book",
         "trader_domain.stream_seam",
+        "trader_domain.trade_display",
     }
 
 
@@ -635,6 +642,12 @@ class FakeCatalog:
 
     def build_all_book_tickers(self) -> str:
         return "!bookTicker"
+
+    def build_all_tickers(self) -> str:
+        return "!ticker@arr"
+
+    def build_aggregate_trade(self, symbol: str) -> str:
+        return f"{symbol.lower()}@aggTrade"
 
     def build_depth(self, symbol: str, speed_ms: int) -> str:
         return f"{symbol.lower()}@depth@{speed_ms}ms"

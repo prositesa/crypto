@@ -13,6 +13,7 @@ from typing import Any
 
 import pytest
 
+from tests.unit.binance_market.support import text_of
 from tests.unit.marketdata.hubkit import (
     DSTREAM_PUBLIC,
     FSTREAM_MARKET,
@@ -341,9 +342,7 @@ def test_the_status_and_the_health_of_a_link_come_from_what_it_received() -> Non
         for _ in range(3):
             rig.push_canary(FSTREAM_PUBLIC)
         rig.endpoint(FSTREAM_PUBLIC).push_text("this is not json")
-        rig.endpoint(FSTREAM_PUBLIC).push_text(
-            '{"stream":"btcusdt@aggTrade","data":{"e":"aggTrade"}}'
-        )
+        rig.endpoint(FSTREAM_PUBLIC).push_text(text_of("unknown_mini_ticker"))
         await rig.driver.seconds(1)
         status = rig.status(FSTREAM_PUBLIC)
         assert status.phase is LinkPhase.LIVE

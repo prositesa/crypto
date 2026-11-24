@@ -179,7 +179,13 @@ class SubscriptionManager:
         self._settings = settings
 
     def build(
-        self, listings: ListingSource, watched: Sequence[str], reference: ReferenceSymbols
+        self,
+        listings: ListingSource,
+        watched: Sequence[str],
+        reference: ReferenceSymbols,
+        *,
+        display_enabled: bool = False,
+        detail_symbols: Sequence[str] = (),
     ) -> PlanSet:
         """The plans for the watched symbols (in the order given) and the issues found.
 
@@ -188,16 +194,18 @@ class SubscriptionManager:
         catalog, settings = self._catalog, self._settings
         wanted: dict[ConnectionKey, list[str]] = {}
         issues: list[PlanIssue] = []
-        universe = (
+        universe: tuple[tuple[StreamKind, str], ...] = (
             (StreamKind.ALL_BOOK_TICKERS, catalog.build_all_book_tickers()),
             (StreamKind.ALL_MARK_PRICES, catalog.build_all_mark_prices(settings.markprice_speed_s)),
             (StreamKind.TRADING_SESSION, catalog.build_trading_session()),
         )
+        if display_enabled:
+            universe += ((StreamKind.ALL_TICKERS, catalog.build_all_tickers()),)
         for kind, name in universe:
             key = ConnectionKey(StreamHost.FSTREAM, catalog.route_for(StreamHost.FSTREAM, kind))
             wanted.setdefault(key, []).append(name)
         for symbol in dict.fromkeys(watched):
-            self._add_symbol(listings, symbol, wanted, issues)
+            self._add_symbol(listings, symbol, wanted, issues, detail_symbols)
         plans: dict[ConnectionKey, ConnectionPlan] = {}
         for key in sorted(wanted):
             plan = self._plan_for(key, wanted[key], reference, issues)
@@ -215,6 +223,7 @@ class SubscriptionManager:
         symbol: str,
         wanted: dict[ConnectionKey, list[str]],
         issues: list[PlanIssue],
+        detail_symbols: Sequence[str],
     ) -> None:
         """Add the per-symbol streams of one watched symbol to the wish (or record why not)."""
         catalog = self._catalog
@@ -225,7 +234,7 @@ class SubscriptionManager:
             return
         host = stream_host_for(record.venue, self._settings.coinm_host)
         try:
-            names = (
+            names: tuple[tuple[StreamKind, str], ...] = (
                 (StreamKind.BOOK_TICKER, catalog.build_book_ticker(record.symbol)),
                 (
                     StreamKind.DEPTH,
@@ -233,6 +242,10 @@ class SubscriptionManager:
                 ),
                 (StreamKind.KLINE, catalog.build_kline(record.symbol, WATCH_KLINE_INTERVAL)),
             )
+            if symbol in detail_symbols:
+                names += (
+                    (StreamKind.AGGREGATE_TRADE, catalog.build_aggregate_trade(record.symbol)),
+                )
         except ValueError:
             detail = f"no stream name for {safe_sample(symbol, MAX_SYMBOL_SAMPLE)}"
             issues.append(PlanIssue(PlanIssueKind.BAD_SYMBOL, None, detail))

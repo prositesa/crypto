@@ -94,6 +94,7 @@ from trader_domain.market_models import (
     safe_sample,
 )
 from trader_domain.order_book import DepthSnapshot, Level
+from trader_domain.trade_display import TradeOpenInterest, TradeTicker24h, TradeVolumeUnit
 from trader_domain.usdm_funding_history import (
     UsdFundingHistoryPage,
     UsdFundingHistoryRequest,
@@ -738,3 +739,77 @@ def parse_usdm_quote_statistics_24h(body: object, *, symbol: str) -> UsdMQuoteSt
         )
     except ValueError:
         raise ParseFailure(where, "invalid_statistics") from None
+
+
+def _trade_ticker24h(venue: ContractVenue, raw: object, *, coin_m: bool) -> TradeTicker24h:
+    where = "trade_tickers_24h"
+    row = as_object(raw, where)
+    opened, closed = _field_integer(row, "openTime", where), _field_integer(row, "closeTime", where)
+    if closed < opened:
+        raise ParseFailure(where, "reversed_window")
+    return TradeTicker24h(
+        symbol=_field_text(row, "symbol", where),
+        venue=venue,
+        event_ms=None,
+        price_change=_field_decimal(row, "priceChange", where, signed=True),
+        price_change_percent=_field_decimal(row, "priceChangePercent", where, signed=True),
+        weighted_average_price=_field_decimal(row, "weightedAvgPrice", where),
+        last_price=_field_decimal(row, "lastPrice", where),
+        last_quantity=_field_decimal(row, "lastQty", where),
+        open_price=_field_decimal(row, "openPrice", where),
+        high_price=_field_decimal(row, "highPrice", where),
+        low_price=_field_decimal(row, "lowPrice", where),
+        volume=_field_decimal(row, "volume", where),
+        counter_volume=_field_decimal(row, "baseVolume" if coin_m else "quoteVolume", where),
+        volume_unit=TradeVolumeUnit.CONTRACT_BASE if coin_m else TradeVolumeUnit.BASE_QUOTE,
+        open_time_ms=opened,
+        close_time_ms=closed,
+        first_trade_id=_field_integer(row, "firstId", where),
+        last_trade_id=_field_integer(row, "lastId", where),
+        trade_count=_field_integer(row, "count", where),
+        pair=_field_text(row, "pair", where) if coin_m else None,
+        venue_tag=2 if coin_m else 1,
+    )
+
+
+def parse_trade_tickers_24h(
+    venue: ContractVenue, body: object
+) -> Parsed[tuple[TradeTicker24h, ...]]:
+    """Actual all-symbol response; count unusable/duplicate rows without inventing replacements."""
+    require_binance_segment(venue)
+    coin_m = venue is ContractVenue.COIN_M
+    ticks: list[TradeTicker24h] = []
+    seen: set[str] = set()
+    rejections = _Rejections()
+    for index, raw in enumerate(as_array(body, "trade_tickers_24h")):
+        try:
+            tick = _trade_ticker24h(venue, raw, coin_m=coin_m)
+        except ParseFailure as failure:
+            rejections.note(_row_name(raw, index), failure)
+            continue
+        if tick.symbol in seen:
+            rejections.note(tick.symbol, ParseFailure("trade_tickers_24h", "duplicate_symbol"))
+            continue
+        seen.add(tick.symbol)
+        ticks.append(tick)
+    if not ticks:
+        raise ParseFailure("trade_tickers_24h", "none_parsed")
+    return rejections.result(tuple(ticks))
+
+
+def parse_trade_open_interest(
+    venue: ContractVenue, body: object, *, symbol: str
+) -> TradeOpenInterest:
+    """A symbol-correlated real current quantity, preserving segment units."""
+    require_binance_segment(venue)
+    where = "trade_open_interest"
+    row = as_object(body, where)
+    named = _field_text(row, "symbol", where)
+    if named != symbol:
+        raise ParseFailure(where, "unexpected_symbol")
+    return TradeOpenInterest(
+        symbol=named,
+        venue=venue,
+        exchange_ms=_field_integer(row, "time", where),
+        quantity=_field_decimal(row, "openInterest", where),
+    )

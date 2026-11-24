@@ -286,6 +286,32 @@ USD_M_QUOTE_STATISTICS_24H: Final = _row(
 )
 
 
+COIN_M_TRADE_TICKERS_24H: Final = _row(
+    "coin_m_trade_tickers_24h",
+    "/dapi/v1/ticker/24hr",
+    host=HostKind.COIN_M,
+    weight=1,
+    weight_without_symbol=40,
+    source="Official Binance COIN-M rolling 24h statistics DOC 2026-11-24; single1/all40",
+)
+
+USD_M_TRADE_OPEN_INTEREST: Final = _row(
+    "usdm_trade_open_interest",
+    "/fapi/v1/openInterest",
+    host=HostKind.FUTURES,
+    weight=1,
+    source="Official Binance USD-M present open interest DOC 2026-11-24; public IPweight1",
+)
+
+COIN_M_TRADE_OPEN_INTEREST: Final = _row(
+    "coin_m_trade_open_interest",
+    "/dapi/v1/openInterest",
+    host=HostKind.COIN_M,
+    weight=1,
+    source="Official Binance COIN-M present open interest DOC 2026-11-24; public IPweight1",
+)
+
+
 MARKET_ENDPOINTS: Final = MappingProxyType(
     {
         endpoint.name: endpoint
@@ -304,6 +330,9 @@ MARKET_ENDPOINTS: Final = MappingProxyType(
             COIN_M_FUNDING_HISTORY,
             USD_M_FUNDING_HISTORY,
             USD_M_QUOTE_STATISTICS_24H,
+            COIN_M_TRADE_TICKERS_24H,
+            USD_M_TRADE_OPEN_INTEREST,
+            COIN_M_TRADE_OPEN_INTEREST,
         )
     }
 )
@@ -420,3 +449,15 @@ __all__ = [
     "mark_price_klines_endpoint",
     "premium_index_endpoint",
 ]
+
+
+def trade_ticker24h_endpoint(venue: ContractVenue) -> ReadEndpoint:
+    """The actual segment's rolling statistics row; omitting symbol charges40."""
+    host = _host_of(venue)
+    return USD_M_QUOTE_STATISTICS_24H if host is HostKind.FUTURES else COIN_M_TRADE_TICKERS_24H
+
+
+def trade_open_interest_endpoint(venue: ContractVenue) -> ReadEndpoint:
+    """The actual segment's present open-interest row, public weight1."""
+    host = _host_of(venue)
+    return USD_M_TRADE_OPEN_INTEREST if host is HostKind.FUTURES else COIN_M_TRADE_OPEN_INTEREST

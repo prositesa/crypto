@@ -764,7 +764,7 @@ def fresh_artifacts(source: dict[str, bytes], cache: Path) -> dict[str, bytes]:
         require(stat.S_ISREG(info.st_mode) and info.st_nlink == 1 and info.st_size <= MAX_WHEEL)
         data = path.read_bytes()
         validate_wheel(name, data)
-        require(_artifact_identity(path.lstat()) == _artifact_identity(info))
+        require(path.lstat() == info)
         artifacts[name] = data
     return artifacts
 

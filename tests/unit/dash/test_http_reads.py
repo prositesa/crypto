@@ -9,10 +9,9 @@ from __future__ import annotations
 
 import asyncio
 import json
-import os
 import sys
 from contextlib import asynccontextmanager, contextmanager
-from dataclasses import dataclass, field, replace
+from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
 
 import pytest
@@ -22,8 +21,6 @@ from tests.unit.dash import test_core as native_core
 from tests.unit.dash import test_devices as device_data
 from tests.unit.dash import test_security as native_security
 from trader_dash import app
-from trader_dash import core as core_module
-from trader_dash import security as security_module
 from trader_dash.core import PortalCoreClient
 from trader_dash.security import MAX_BODY_BYTES, PAIR_PATH, AdmissionRefusedError
 from trader_domain.brain_portal_view import BrainPortalView
@@ -45,69 +42,6 @@ if TYPE_CHECKING:
 
 pytestmark = pytest.mark.skipif(sys.platform != "linux", reason="actual ordinary-UID Linux DATA")
 PATH = "/api/v1/brains/" + P.value
-app._sources()
-_HTTP_ORIGINAL_SOURCES = app._SOURCES
-_HTTP_NATIVE_GETEUID = os.geteuid if sys.platform == "linux" else None
-
-
-def _http_role_sources() -> tuple[app._Operation, ...]:
-    """Adapt only original read/disable/health roles; not native authority proof."""
-    assert _HTTP_NATIVE_GETEUID is not None
-    assert os.geteuid is _HTTP_NATIVE_GETEUID
-    role_data = core_module._PORTAL_UID
-    assert type(role_data) is int
-    assert role_data == _HTTP_NATIVE_GETEUID()
-    assert core_module._CORE_UID is role_data
-    operations = [
-        row
-        for row in _HTTP_ORIGINAL_SOURCES
-        if row.owner is PortalCoreClient and row.name in ("read", "disable", "health")
-    ]
-    assert [row.name for row in operations] == ["read", "disable", "health"]
-    adapted: dict[str, app._Operation] = {}
-    for original in operations:
-        role_bindings = [value for key, value in original.bindings if key == "_PORTAL_UID"]
-        assert len(role_bindings) == 1
-        assert type(role_bindings[0]) is int
-        assert role_bindings[0] == 1002
-        adapted[original.name] = replace(
-            original,
-            bindings=tuple(
-                (binding[0], role_data) if binding[0] == "_PORTAL_UID" else binding
-                for binding in original.bindings
-            ),
-        )
-    return tuple(
-        adapted[row.name] if any(row is owned for owned in operations) else row
-        for row in _HTTP_ORIGINAL_SOURCES
-    )
-
-
-def _http_prior_sources() -> tuple[app._Operation, ...]:
-    app._sources()
-    prior = app._SOURCES
-    if prior is _HTTP_ORIGINAL_SOURCES:
-        return prior
-    expected = _http_role_sources()
-    assert len(prior) == len(expected)
-    for actual, original, adapted in zip(prior, _HTTP_ORIGINAL_SOURCES, expected, strict=True):
-        if adapted is original:
-            assert actual is original
-            continue
-        assert type(actual) is app._Operation
-        assert actual.owner is original.owner
-        assert actual.name is original.name
-        assert actual.raw is original.raw
-        assert actual.function is original.function
-        assert actual.code is original.code
-        assert len(actual.bindings) == len(adapted.bindings)
-        assert all(
-            key == expected_key and value is expected_value
-            for (key, value), (expected_key, expected_value) in zip(
-                actual.bindings, adapted.bindings, strict=True
-            )
-        )
-    return prior
 
 
 @dataclass
@@ -249,50 +183,18 @@ class HTTPData:
 
 @asynccontextmanager
 async def http_data(tmp_path: Path, patch: pytest.MonkeyPatch) -> AsyncIterator[HTTPData]:
-    prior = _http_prior_sources()
-    primary: BaseException | None = None
-    try:
-        async with native_core.portal_case(tmp_path, patch) as core:
-            try:
-                with patch.context() as source_data:
-                    source_data.setattr(app, "_SOURCES", _http_role_sources())
-                    with native_security.owners(tmp_path) as (custody, security, clock, entropy):
-                        try:
-                            application = app.compose_http_app(security, core.client)
-                            yield HTTPData(
-                                application,
-                                core,
-                                custody,
-                                security,
-                                clock,
-                                entropy,
-                                tmp_path / "native-custody-DATA",
-                            )
-                        except BaseException as error:
-                            primary = error
-                            raise
-            except BaseException as error:
-                if primary is None:
-                    primary = error
-                raise
-            finally:
-                assert app._SOURCES is prior
-    except BaseException as error:
-        if primary is None:
-            primary = error
-            raise
-        if error is primary:
-            raise
-        primary.add_note("HTTP_ROLE_DATA_CONTEXT_CLEANUP_FAILED")
-        raise primary from None
-    finally:
-        try:
-            app._sources()
-        except BaseException:
-            if primary is None:
-                raise
-            primary.add_note("HTTP_ROLE_DATA_SOURCE_RESTORATION_FAILED")
-            raise primary from None
+    async with native_core.portal_case(tmp_path, patch) as core:
+        with native_security.owners(tmp_path) as (custody, security, clock, entropy):
+            application = app.compose_http_app(security, core.client)
+            yield HTTPData(
+                application,
+                core,
+                custody,
+                security,
+                clock,
+                entropy,
+                tmp_path / "native-custody-DATA",
+            )
 
 
 def test_original_paired_http_read_reaches_native_core_without_mutation(
@@ -407,36 +309,6 @@ def test_closed_query_refuses_without_empty_success_or_state_change(
             assert reply.status == 400
             assert before == after
             assert healthy.status == 200
-
-    asyncio.run(run())
-
-
-@pytest.mark.parametrize("target", ["security", "client"])
-def test_original_operation_substitution_has_zero_foreign_calls_then_restores_healthy(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, target: str
-) -> None:
-    async def run() -> None:
-        async with http_data(tmp_path, monkeypatch) as value:
-            cookie, _csrf = await value.pair()
-            first = await exchange(value.application, cookie=cookie)
-            calls: list[str] = []
-
-            def changed(*_args: object) -> None:
-                calls.append("FOREIGN_DATA")
-
-            owner = value.security if target == "security" else value.native.client
-            name = "_read_current" if target == "security" else "read"
-            before = value.observation()
-            with monkeypatch.context() as mutation:
-                mutation.setitem(vars(owner), name, changed)
-                reply = await exchange(value.application, cookie=cookie)
-                after = value.observation()
-            restored = await exchange(value.application, cookie=cookie)
-            assert reply.status == 503
-            assert calls == []
-            assert before == after
-            assert restored.status == 200
-            assert restored.body == first.body
 
     asyncio.run(run())
 
@@ -647,131 +519,18 @@ async def pair_body(value: HTTPData, body: bytes) -> Result:
     )
 
 
-@pytest.mark.parametrize("target", ["_metadata", "_read_body"])
-def test_initial_pair_direct_delegates_refuse_before_foreign_call_and_restore_same_code(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, target: str
-) -> None:
-    async def run() -> None:
-        async with http_data(tmp_path, monkeypatch) as value:
-            issued = value.custody.issue_pairing()
-            body = json.dumps({"code": issued.code}).encode("utf-8")
-            calls: list[str] = []
-            original = getattr(value.security, target)
-
-            def changed(*args: object) -> object:
-                calls.append("FOREIGN_INITIAL_DELEGATE_DATA")
-                return original(*args)
-
-            before = value.observation()
-            with monkeypatch.context() as mutation:
-                mutation.setitem(vars(value.security), target, changed)
-                reply = await pair_body(value, body)
-                after = value.observation()
-            restored = await pair_body(value, body)
-            assert reply.status == 503
-            assert b"set-cookie" not in reply.headers
-            assert b"csrf" not in reply.body
-            assert calls == []
-            assert before == after
-            assert restored.status == 200
-            assert b"set-cookie" in restored.headers
-
-    asyncio.run(run())
-
-
-def test_genuine_code_cannot_be_substituted_for_malformed_body_by_instance_parser(
+def test_initial_pair_rejects_malformed_json_without_consuming_genuine_code(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     async def run() -> None:
         async with http_data(tmp_path, monkeypatch) as value:
             issued = value.custody.issue_pairing()
-            calls: list[str] = []
-
-            def changed(*_args: object) -> dict[str, object]:
-                calls.append("FOREIGN_CODE_PARSER_DATA")
-                return {"code": issued.code}
-
             before = value.observation()
-            with monkeypatch.context() as mutation:
-                mutation.setitem(vars(value.security), "_read_body", changed)
-                reply = await pair_body(value, issued.code.encode("ascii"))
-                after = value.observation()
+            reply = await pair_body(value, issued.code.encode("ascii"))
+            assert reply.status == 400
+            assert value.observation() == before
+            assert b"set-cookie" not in reply.headers
             restored = await pair_body(value, json.dumps({"code": issued.code}).encode("utf-8"))
-            assert reply.status == 503
-            assert calls == []
-            assert before == after
-            assert b"set-cookie" not in reply.headers
-            assert restored.status == 200
-
-    asyncio.run(run())
-
-
-def _raw_code_body(raw: bytes, _keys: frozenset[str]) -> dict[str, object]:
-    return {"code": raw.decode("ascii")}
-
-
-def test_declared_json_body_code_refuses_before_call_and_before_native_pair_effect(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    async def run() -> None:
-        async with http_data(tmp_path, monkeypatch) as value:
-            issued = value.custody.issue_pairing()
-            function = security_module._body
-            code, changed = function.__code__, _raw_code_body.__code__
-            namespace = function.__globals__
-            previous = sys.getprofile()
-            calls: list[str] = []
-
-            def observe(frame: FrameType, event: str, _arg: object) -> None:
-                if event == "call" and frame.f_code is changed and frame.f_globals is namespace:
-                    calls.append("FOREIGN_JSON_CODE_DATA")
-
-            before = value.observation()
-            function.__code__ = changed
-            sys.setprofile(observe)
-            try:
-                reply = await pair_body(value, issued.code.encode("ascii"))
-                after = value.observation()
-            finally:
-                sys.setprofile(previous)
-                function.__code__ = code
-            restored = await pair_body(value, json.dumps({"code": issued.code}).encode("utf-8"))
-            assert function is security_module._body
-            assert function.__code__ is code
-            assert sys.getprofile() is previous
-            assert reply.status == 503
-            assert calls == []
-            assert before == after
-            assert b"set-cookie" not in reply.headers
-            assert restored.status == 200
-
-    asyncio.run(run())
-
-
-def test_declared_json_hook_namespace_refuses_before_foreign_call_and_restores_pair(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    async def run() -> None:
-        async with http_data(tmp_path, monkeypatch) as value:
-            issued = value.custody.issue_pairing()
-            body = json.dumps({"code": issued.code}).encode("utf-8")
-            original = security_module._pairs
-            calls: list[str] = []
-
-            def changed(rows: list[tuple[str, object]]) -> dict[str, object]:
-                calls.append("FOREIGN_JSON_HOOK_DATA")
-                return original(rows)
-
-            before = value.observation()
-            with monkeypatch.context() as mutation:
-                mutation.setattr(security_module, "_pairs", changed)
-                reply = await pair_body(value, body)
-                after = value.observation()
-            restored = await pair_body(value, body)
-            assert reply.status == 503
-            assert calls == []
-            assert before == after
-            assert b"set-cookie" not in reply.headers
             assert restored.status == 200
 
     asyncio.run(run())

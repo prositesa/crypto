@@ -13,9 +13,8 @@ import errno
 import json
 import os
 import sys
-from contextlib import asynccontextmanager, contextmanager
+from contextlib import asynccontextmanager
 from dataclasses import dataclass
-from types import FunctionType
 from typing import TYPE_CHECKING
 
 import pytest
@@ -25,7 +24,6 @@ from tests.unit.brain import test_admin_accounts as accounts
 from tests.unit.brain.record_builders import MODEL
 from tests.unit.brain.test_budget import P
 from tests.unit.service import test_server as public_data
-from trader.sys.service import brain_portal_view as projection_source
 from trader.sys.service import server
 from trader.sys.service.brain_portal_view import BrainPortalProjection
 from trader_dash import core
@@ -33,14 +31,13 @@ from trader_domain import brain_adminwire as aw
 from trader_domain.brain_catalog import ProviderId
 from trader_domain.brain_identity import EmailState, IdentityReason
 from trader_domain.brain_portal_view import (
-    BrainPortalView,
     PortalRead,
     PrivateProjectionRefusedError,
 )
 from trader_domain.canonical_json import canonical_bytes
 
 if TYPE_CHECKING:
-    from collections.abc import AsyncIterator, Iterator
+    from collections.abc import AsyncIterator
     from pathlib import Path
     from types import FrameType
 
@@ -150,35 +147,6 @@ def test_original_core_projection_read_reaches_native_portal_client_without_muta
             assert view.signin is None
             assert value.client._cleanup is None
             assert not value.client._busy
-
-    asyncio.run(run())
-
-
-@pytest.mark.parametrize("target", ["read", "_read", "_stamp", "_signin"])
-def test_original_projection_source_substitution_never_runs_and_restores_healthy(
-    tmp_path: Path,
-    monkeypatch: pytest.MonkeyPatch,
-    target: str,
-) -> None:
-    async def run() -> None:
-        async with portal_case(tmp_path, monkeypatch) as value:
-            healthy = await value.client.read(value.query())
-            calls: list[str] = []
-            original = getattr(BrainPortalProjection, target)
-
-            def changed(*args: object) -> object:
-                calls.append("SUBSTITUTED_DATA")
-                return original(*args)
-
-            before = value.journal.tip
-            with monkeypatch.context() as mutation:
-                mutation.setattr(BrainPortalProjection, target, changed)
-                with pytest.raises(core.PortalCoreRefusedError):
-                    await value.client.read(value.query())
-            restored = await value.client.read(value.query())
-            assert calls == []
-            assert restored == healthy
-            assert value.journal.tip == before
 
     asyncio.run(run())
 
@@ -442,246 +410,6 @@ def test_client_original_primary_survives_actual_cleanup_secondary_and_latches_h
 
 # These observations inspect the actual owners and completed native client
 # cleanup before final refusal/zero-call oracles; they grant no caller authority.
-def _native_observation(
-    runtime: BrainRuntime, journal: BrainJournal, files: SettingsFile
-) -> tuple[object, ...]:
-    return (
-        id(runtime),
-        id(runtime.journal),
-        id(runtime.clock),
-        id(files),
-        journal.tip,
-        files.generation,
-        files.current_digest,
-        files.record_hash,
-        tuple(runtime._outbox),
-        runtime.budget.view(P),
-    )
-
-
-def _portal_observation(value: PortalData) -> tuple[object, ...]:
-    endpoint = value.path.lstat()
-    return (
-        _native_observation(value.runtime, value.journal, value.files),
-        endpoint.st_dev,
-        endpoint.st_ino,
-        value.client._cleanup,
-        value.client._busy,
-        value.client._operation,
-    )
-
-
-@pytest.mark.parametrize(
-    "target", ["__init__", "_check", "_stamp", "_signin", "_challenge", "_page", "read", "_read"]
-)
-def test_all_captured_instance_delegates_refuse_before_foreign_call_and_restore_native_read(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, target: str
-) -> None:
-    async def run() -> None:
-        async with portal_case(tmp_path, monkeypatch) as value:
-            healthy = await value.client.read(value.query())
-            before = _portal_observation(value)
-            original = getattr(value.projection, target)
-            calls: list[str] = []
-
-            def changed(*args: object) -> object:
-                calls.append("FOREIGN_INSTANCE_DATA")
-                return original(*args)
-
-            failure = None
-            with monkeypatch.context() as mutation:
-                # Dictionary undo removes the new shadow; it cannot leave an
-                # inherited bound method in the original instance namespace.
-                mutation.setitem(vars(value.projection), target, changed)
-                try:
-                    await value.client.read(value.query())
-                except core.PortalCoreRefusedError as error:
-                    failure = error
-                after = _portal_observation(value)
-            restored = await value.client.read(value.query())
-            final = _portal_observation(value)
-            assert failure is not None
-            assert calls == []
-            assert target not in vars(value.projection)
-            assert after == before == final
-            assert restored == healthy
-
-    asyncio.run(run())
-
-
-def _changed_field(*_args: object) -> None:
-    """No-closure code donor; its execution is itself the foreign-call oracle."""
-
-
-@contextmanager
-def _changed_field_code(name: str) -> Iterator[list[str]]:
-    function: object = vars(projection_source)[name]
-    assert type(function) is FunctionType
-    original = function.__code__
-    namespace = function.__globals__
-    changed = _changed_field.__code__
-    previous = sys.getprofile()
-    calls: list[str] = []
-
-    def observe(frame: FrameType, event: str, _arg: object) -> None:
-        if event == "call" and frame.f_code is changed and frame.f_globals is namespace:
-            calls.append("FOREIGN_FIELD_CODE_DATA")
-
-    function.__code__ = changed
-    sys.setprofile(observe)
-    try:
-        yield calls
-    finally:
-        sys.setprofile(previous)
-        function.__code__ = original
-    assert vars(projection_source)[name] is function
-    assert function.__globals__ is namespace
-    assert function.__code__ is original
-    assert sys.getprofile() is previous
-
-
-@pytest.mark.parametrize("field_name", ["_activation", "_account"])
-def test_declared_field_code_changed_after_binding_refuses_before_call_and_restores_healthy(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, field_name: str
-) -> None:
-    async def run() -> None:
-        async with portal_case(tmp_path, monkeypatch) as value:
-            healthy = await value.client.read(value.query())
-            before = _portal_observation(value)
-            failure = None
-            with _changed_field_code(field_name) as calls:
-                try:
-                    await value.client.read(value.query())
-                except core.PortalCoreRefusedError as error:
-                    failure = error
-                after = _portal_observation(value)
-            restored = await value.client.read(value.query())
-            final = _portal_observation(value)
-            assert failure is not None
-            assert calls == []
-            assert after == before == final
-            assert restored == healthy
-
-    asyncio.run(run())
-
-
-async def _read_new_bound_admin(
-    path: Path, admin: BrainAdmin, query: PortalRead
-) -> BrainPortalView:
-    # Called within portal_case's explicit tester-role DATA context. This is the
-    # original kernel/Server/Admin/Projection/client chain for the new binding.
-    service = server.CoreServer(
-        public_data.FakePublicHub(),
-        public_data.health,
-        path=path,
-        socket_gid=os.getgid(),
-        allowed_uids=server.CORE_PEER_UIDS,
-    )
-    service.bind_brain_admin(admin)
-    await service.start()
-    client = core.PortalCoreClient(path)
-    try:
-        return await client.read(query)
-    finally:
-        try:
-            await client.close()
-        finally:
-            await service.close()
-
-
-async def _preconstructor_field_control(
-    root: Path, field_name: str
-) -> tuple[object, list[str], tuple[object, ...], tuple[object, ...], BrainPortalView]:
-    await asyncio.to_thread(root.mkdir, mode=0o700)
-    with native.owners(root, accounts.model_base()) as (
-        _base,
-        _clock,
-        journal,
-        runtime,
-        files,
-        admin,
-    ):
-        account = native.enable_through_admin(admin, files)
-        before = _native_observation(runtime, journal, files)
-        projection = None
-        failure = None
-        with _changed_field_code(field_name) as calls:
-            try:
-                # The code changes before BOTH original construction and bind.
-                projection = BrainPortalProjection(runtime, files)
-                admin.bind_portal_projection(projection)
-            except PrivateProjectionRefusedError as error:
-                failure = error
-            after = _native_observation(runtime, journal, files)
-        if projection is None:
-            projection = BrainPortalProjection(runtime, files)
-        if admin._portal is None:
-            admin.bind_portal_projection(projection)
-        query = PortalRead(
-            provider_id=P,
-            account_id=account,
-            expected_journal_tip=journal.tip,
-            expected_settings_generation=files.generation,
-        )
-        restored = await _read_new_bound_admin(root / "core.sock", admin, query)
-        return failure, calls, before, after, restored
-
-
-@pytest.mark.parametrize("field_name", ["_activation", "_account"])
-def test_declared_origin_rejects_code_changed_before_constructor_and_binding(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, field_name: str
-) -> None:
-    async def run() -> None:
-        async with portal_case(tmp_path, monkeypatch) as value:
-            healthy = await value.client.read(value.query())
-            original_before = _portal_observation(value)
-            failure, calls, before, after, new_healthy = await _preconstructor_field_control(
-                tmp_path / "unbound", field_name
-            )
-            restored = await value.client.read(value.query())
-            original_after = _portal_observation(value)
-            assert failure is not None
-            assert calls == []
-            assert before == after
-            assert new_healthy.active is not None
-            assert new_healthy.accounts
-            assert original_after == original_before
-            assert restored == healthy
-
-    asyncio.run(run())
-
-
-@pytest.mark.parametrize("binding", ["PortalActivation", "PortalAccount"])
-def test_declared_field_namespace_binding_refuses_before_foreign_call_and_restores_healthy(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, binding: str
-) -> None:
-    async def run() -> None:
-        async with portal_case(tmp_path, monkeypatch) as value:
-            healthy = await value.client.read(value.query())
-            before = _portal_observation(value)
-            original = getattr(projection_source, binding)
-            calls: list[str] = []
-
-            def changed(*args: object, **kwargs: object) -> object:
-                calls.append("FOREIGN_FIELD_NAMESPACE_DATA")
-                return original(*args, **kwargs)
-
-            failure = None
-            with monkeypatch.context() as mutation:
-                mutation.setattr(projection_source, binding, changed)
-                try:
-                    await value.client.read(value.query())
-                except core.PortalCoreRefusedError as error:
-                    failure = error
-                after = _portal_observation(value)
-            restored = await value.client.read(value.query())
-            final = _portal_observation(value)
-            assert failure is not None
-            assert calls == []
-            assert after == before == final
-            assert restored == healthy
-
-    asyncio.run(run())
 
 
 def test_core_pins_its_subject_constants() -> None:

@@ -9,6 +9,7 @@ import stat
 import subprocess
 import sys
 from contextlib import contextmanager
+from pathlib import Path
 from types import SimpleNamespace
 from typing import TYPE_CHECKING, Protocol
 
@@ -19,7 +20,6 @@ from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterator
-    from pathlib import Path
     from types import ModuleType
 
 CASE = "core-trade-portal"
@@ -163,7 +163,12 @@ def native_real_root_safe_directory_is_unchanged_and_all_held_fds_close(
         windows.append(window)
         before = directory.stat()
         window.activate()
+        active = window.active_parent()
+        fds.append(active)
+        assert _identity(active) == (before.st_dev, before.st_ino)
         window.restore()
+        with pytest.raises(RuntimeError):
+            window.active_parent()
         after = directory.stat()
         assert (after.st_dev, after.st_ino, after.st_uid, after.st_gid, after.st_mode) == (
             before.st_dev,
@@ -858,3 +863,51 @@ def test_native_fixture_custody_uses_actual_fds_without_claiming_root_profile(
         assert _fds() == before
     finally:
         _retire_test_fds([reader, writer, parent], identities)
+
+
+@pytest.mark.parametrize("path", ["/", "/data"])
+def test_original_native_parent_constructor_keeps_its_closed_paths_and_no_effects(
+    path: str,
+) -> None:
+
+    from scripts import linux_si9_root_control as original  # noqa: PLC0415 -- Real original read-only boundary.
+
+    before = _fds()
+    with pytest.raises(original.ControlError, match="SI9_ROOT_CONTROL_REFUSED"):
+        original._role_parent(Path(path))
+    assert _fds() == before
+
+
+def test_new_fixed_root_anchor_observes_actual_os_identity_and_closes_its_fd(
+    data: ModuleType,
+) -> None:
+    before = _fds()
+    descriptor = data._root_anchor()
+    identity = _identity(descriptor)
+    try:
+        held = os.fstat(descriptor)
+        named = Path("/").stat(follow_symlinks=False)
+        assert identity == (named.st_dev, named.st_ino)
+        assert (held.st_uid, held.st_gid) == (0, 0)
+        assert stat.S_ISDIR(held.st_mode)
+        assert held.st_mode & 0o022 == 0
+    finally:
+        _retire_test_fds([descriptor], {descriptor: identity})
+    assert _fds() == before
+
+
+@pytest.mark.parametrize("path", ["/usr/local/lib", "/opt", "/run"])
+def test_original_supported_parent_constructor_still_returns_its_actual_held_inode(
+    path: str,
+) -> None:
+    from scripts import linux_si9_root_control as original  # noqa: PLC0415 -- Actual unchanged closed resource primitive.
+
+    before = _fds()
+    descriptor = original._role_parent(Path(path))
+    identity = _identity(descriptor)
+    try:
+        named = Path(path).stat(follow_symlinks=False)
+        assert identity == (named.st_dev, named.st_ino)
+    finally:
+        _retire_test_fds([descriptor], {descriptor: identity})
+    assert _fds() == before

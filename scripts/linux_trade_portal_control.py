@@ -1169,7 +1169,8 @@ def run() -> dict[str, Any]:  # noqa: PLR0912, PLR0915, C901 -- One protected na
         for raw, _uid, _gid, _mode in PREFIXES:
             path = Path(raw)
             if str(path.parent) not in parents:
-                parents[str(path.parent)] = custody._role_parent(path.parent)  # noqa: SLF001 -- Original protected native FD/child/prefix custody primitive.
+                require(path.parent == Path("/data"))  # /run was held before the window.
+                parents[str(path.parent)] = window.active_parent()
             parent = parents[str(path.parent)]
             try:
                 os.stat(path.name, dir_fd=parent, follow_symlinks=False)

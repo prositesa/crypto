@@ -312,6 +312,25 @@ def _reader(custody: Any, anchor: int) -> tuple[int, dict[str, object], dict[str
             raise primary from BaseExceptionGroup("data reader cleanup", errors)
 
 
+def _root_anchor() -> int:
+    """Read-only fixed filesystem Root; no extension of the original three-parent API."""
+    descriptor = os.open("/", DIR_FLAGS)
+    try:
+        held = os.fstat(descriptor)
+        named = Path("/").stat(follow_symlinks=False)
+        require(stat.S_ISDIR(held.st_mode) and (held.st_uid, held.st_gid) == (0, 0))
+        require(held.st_mode & 0o022 == 0)
+        require(
+            (held.st_dev, held.st_ino, held.st_mode, held.st_uid, held.st_gid)
+            == (named.st_dev, named.st_ino, named.st_mode, named.st_uid, named.st_gid)
+        )
+    except BaseException:
+        close_descriptors((descriptor,), primary=sys.exception())
+        raise
+    else:
+        return descriptor
+
+
 def _capture_parent(parent: int, capture: Callable[[], DataWindow]) -> DataWindow:
     """Mechanical extraction: acquisition stays under fixed()'s unchanged Root guard."""
     value = None
@@ -352,7 +371,7 @@ class DataWindow:
         require(
             sys.platform == "linux" and os.getresuid() == (0,) * 3 and os.getresgid() == (0,) * 3
         )
-        parent = custody._role_parent(Path("/"))  # noqa: SLF001 -- Original protected Root resource owner.
+        parent = _root_anchor()
         return _capture_parent(parent, lambda: cls._owned(parent, "data", custody=custody))
 
     @classmethod
@@ -435,6 +454,14 @@ class DataWindow:
     def _active(self, timer: int = TIMER) -> None:
         if self.custody is not None:
             self.custody._role_active(timer)  # noqa: SLF001 -- Original protected Root resource owner.
+
+    def active_parent(self) -> int:
+        """Duplicate this actual activated inode, never ask the old API to accept /data."""
+        self._active()
+        require(not self.restored and self.fd >= 0)
+        current = self._same_inode()
+        require((current["uid"], current["gid"], current["mode"]) == (0, 0, stat.S_IFDIR | 0o755))
+        return os.dup(self.fd)
 
     def activate(self) -> None:
         self._active()

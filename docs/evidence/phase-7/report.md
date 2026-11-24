@@ -8,7 +8,7 @@ No Phase 7 phase_gate pass, runtime readiness or router release is claimed.
 ## Current checkpoint, 2026-11-24
 
 Current independent runtime evidence on exact
-`4c2399027f0b965601146b8a547e6bbeddbb40fd` now includes the two bounded
+`4c2399027f0b965601146b8a547e6bbeddbb40fd` now includes the three bounded
 original Linux diagnostics below. The older98632/E45 qualified receipts keep
 their original scope; changed imported model/runtime/peer inputs prevent a
 blanket current reuse claim even where direct test/provider blobs are unchanged.
@@ -22,7 +22,7 @@ blanket current reuse claim even where direct test/provider blobs are unchanged.
 These three separate selections total537 diagnostic passes. All use Linux
 x86_64/Python3.14.8, clean detached exact source, original
 receipted diagnostic APIs, byte-verified archives and official owned cleanup.
-They do not overlap Root's current17-path qualifying B scope, and neither is a
+They do not overlap Root's current17-path qualifying B scope, and none is a
 qualifying pytest leg or a recorded phase exit. No source repair was needed.
 Canonical final combined evidence: continuation-20261124/current-provider-conformance/
 runner-completion-r2/MANIFEST.json `770e5f6d`, CURRENT_PROVIDER_EVIDENCE.json
@@ -37,8 +37,27 @@ The [exact Phase7 exit-name draft](exit-checks-proposed.md) and a bounded two-fi
 implementation proposal are prepared from existing requirements under
 EXIT-NAMES-P7-P8-20261113; protected source adoption and the existing closure
 presentation are pending. No name decision, result or phase acceptance is
-inferred from source preparation. Current shared candidate84e3 still needs its
-actual integrated review and official qualifying pre-gate/B/requiredA.
+inferred from source preparation. The shared exact4c qualifying B ended
+RED90/PASS5455/SKIP1, archive `a7d711a687e0c3972baac3bd4501970ad434ef4b0ac96d96a460850546dea8b1`;
+its clean receipt and owned cleanup do not permit A/native or phase acceptance.
+Its owners are repairing the measured source failures before a successor run.
+
+The first missing composed B6 boundary now has a complete seven-file CACHE
+proposal, `brain-b6-composed`: original closed Gate dispatch and Root lifetime,
+real UID1120/1131 workers, original runner/attestd/helper owners and fake corpus
+S01/S09 only. Manifest `d833af9424d2fcff733771436a54714d7bbe8019546030241daa7491006793e6`,
+patch `befeb8a8`, archive `21dcd5f3` and parent inspection `59966dbe` are in
+canonical continuation-20261124/b6-composed-acceptance and
+b6-composed-parent-inspection-20261124-r1. Seven-source AST/Ruff/format/strict
+Mypy and patch application are GREEN; all13 existing locked wheels match.
+Parent verified all33 pinned artifacts and32 ZIP members/CRC/bytes. This is
+source preparation, not runtime or an independent source-review grant.
+P6 received the exact packet for contextual adoption, preserving Role22 and
+its scaffold094 repair; no shared tracked source was overwritten. Required
+Linux qualification, native test2, full S01–S26/T-S1–T-S7 and phase acceptance
+remain OPEN. Automatic approval review refused deletion of the owned
+apply-proof directory with only `blocked by policy`; it remains preserved,
+without a deletion workaround. No process/container was started by this packet.
 
 Approved P7-S1–S5 source preparation is qualified on exact isolated candidate
 `5473b3f73be0ce62546a682ea7746266244cd49c`, retained as

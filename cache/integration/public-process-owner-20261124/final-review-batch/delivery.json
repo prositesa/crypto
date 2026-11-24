@@ -1,0 +1,163 @@
+{
+  "delivery_head": "9d9862c144935b0c5e52b4b0c426d3d808405f76",
+  "source_head": "9723b5c5d351585897f164ea1a4b39893a20f128",
+  "branch": "codex/public-process-owner-20261124",
+  "worktree": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\public-process-owner-20261124",
+  "clean_and_pushed": true,
+  "scope": "FOCUSED_DIAGNOSTIC_NOT_QUALIFYING",
+  "changed_since_416ec9a10c": [
+    "docs/HANDOFF.md",
+    "docs/spec/mistakes-ledger.md",
+    "tests/support/owned_subprocess.py",
+    "tests/unit/scaffold/test_owned_subprocess.py",
+    "tests/unit/scaffold/test_public_market_startup.py"
+  ],
+  "source_proof": [
+    {
+      "path": "tests/support/owned_subprocess.py",
+      "sha256": "2920f61f9828c732b08945bcfcc1814163cf52c9e260c141386fbc17e6d005f5",
+      "qualified_delivery_worktree_bytes_equal": true
+    },
+    {
+      "path": "tests/unit/scaffold/test_owned_subprocess.py",
+      "sha256": "692dcbd4ee86152f74f22a4526e6bb732a17e17589aa940cde3e3609b613f4fc",
+      "qualified_delivery_worktree_bytes_equal": true
+    },
+    {
+      "path": "tests/unit/scaffold/test_public_market_startup.py",
+      "sha256": "de98aab0e4d00b87404bc1ee7ce56f71fb9be65e6b5957fbf7778214a04be999",
+      "qualified_delivery_worktree_bytes_equal": true
+    },
+    {
+      "path": "tests/unit/scaffold/test_public_market_reconcile.py",
+      "sha256": "ece7074392717f8f462a95005d1dd9084ce71e543645abd81db7367c41e5af6d",
+      "qualified_delivery_worktree_bytes_equal": true
+    },
+    {
+      "path": "tests/unit/scaffold/test_public_market_reconcile_loop.py",
+      "sha256": "52feb7b8f40953f3654ff96ad0def6ed9ec0c34678b6834e10abad754a32a1c5",
+      "qualified_delivery_worktree_bytes_equal": true
+    }
+  ],
+  "review_batch": {
+    "path": "C:/Users/NSDAA/.codex/worktrees/d4ff/CRYPTO/.cache/p5-closure-20261123/review/public-market-final-review-f93c.json",
+    "review_source": "f93c6f5e23d1cdcc20dedcd5da90b2b3cb78e82f",
+    "status_at_read": "OPEN2_SOURCE_REVIEW_ONLY",
+    "findings": [
+      "PM-TEST-INIT-01",
+      "PM-TEST-ORDER-01"
+    ],
+    "author_result": "Both repaired in one batch; independent integrated delta closure remains Root."
+  },
+  "runtime": {
+    "source": "9723b5c5d351585897f164ea1a4b39893a20f128",
+    "label": "DIAG-PUBLIC-PROCESS-9723-A",
+    "receipt": {
+      "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\public-process-owner-20261124\\frozen\\DIAG-PUBLIC-PROCESS-9723-A",
+      "label": "DIAG-PUBLIC-PROCESS-9723-A",
+      "command": [
+        "scripts/linux_gate.py",
+        "pytest",
+        "--leg",
+        "A",
+        "--label",
+        "DIAG-PUBLIC-PROCESS-9723-A",
+        "--",
+        "-rP",
+        "tests/unit/scaffold/test_owned_subprocess.py::test_private_owner_allocation_refusal_closes_every_previously_acquired_fd",
+        "tests/unit/scaffold/test_public_market_startup.py::test_failed_fixture_initialization_closes_bound_socket_with_live_traceback",
+        "tests/unit/scaffold/test_owned_subprocess.py::test_close_waits_for_admitted_spawn_before_drain_and_preserves_foreign_session",
+        "tests/unit/scaffold/test_public_market_startup.py::test_partial_handoff_exception_retires_delegated_services_and_preserves_foreign_session[early-cancel]",
+        "tests/unit/scaffold/test_owned_subprocess.py::test_private_owner_reaps_multiple_detached_roots_and_preserves_foreign_session[eof]",
+        "tests/unit/scaffold/test_owned_subprocess.py::test_private_owner_reaps_multiple_detached_roots_and_preserves_foreign_session[kill]",
+        "tests/unit/scaffold/test_public_market_startup.py::test_event_reader_start_failure_retires_the_prelaunch_private_owner",
+        "tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8"
+      ],
+      "before": {
+        "utc": "2026-11-24T09:32:48Z",
+        "head": "9723b5c5d351585897f164ea1a4b39893a20f128",
+        "tree": "774c2d384b18eca22ddaa899acabdf592f56c3b5",
+        "detached": true,
+        "status_porcelain": [],
+        "tracked_files": 2518,
+        "tracked_index_sha256": "79b9f9f68968728c02c6feb49b9e396dc0d5a093195dc03aca75ea55cf49f2ac"
+      },
+      "after": {
+        "utc": "2026-11-24T09:34:48Z",
+        "head": "9723b5c5d351585897f164ea1a4b39893a20f128",
+        "tree": "774c2d384b18eca22ddaa899acabdf592f56c3b5",
+        "detached": true,
+        "status_porcelain": [],
+        "tracked_files": 2518,
+        "tracked_index_sha256": "79b9f9f68968728c02c6feb49b9e396dc0d5a093195dc03aca75ea55cf49f2ac"
+      },
+      "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+      "state": "TERMINAL",
+      "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+      "exit": 0,
+      "result_lines": [
+        "GREEN DIAG-PUBLIC-PROCESS-9723-A: pytest-A"
+      ],
+      "worktree_lock": "locked",
+      "child_pid": 584064
+    },
+    "terminal_proven": true,
+    "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+    "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-PUBLIC-PROCESS-9723-A.zip",
+    "archive_sha256": "90d4d35c0d51f6c6b3d9c7b79fa6b3dee6353a512e9ec67919abbe0246192e80",
+    "frozen_removed": true
+  },
+  "actual_cases": {
+    "passed": 12,
+    "skipped": 0,
+    "seconds": 42.73,
+    "new_fault_and_race_cases": 7,
+    "needed_regressions": 5
+  },
+  "contracts": [
+    "Shared failure-only setup ExitStack owns every capture/event/control socket from first allocation, transfers normal lifetime only on complete success, and groups original plus cleanup errors without GC/__del__ dependency.",
+    "DescendantOwner capture/socketpair/settimeout/Popen/READY initialization retains existing native owner/SID custody and explicit root wait; Workers event socket closes even if owner construction fails before assignment.",
+    "close marks closing, waits all already-admitted inflight spawn handshakes to settle, then stop/drain, then retains existing explicit active-root/unreaped-SID caller release wait. Existing functional wait constants and APIs remain unchanged.",
+    "Deterministic real race gates admitted spawn before request lock, starts close, observes actual Condition.wait, requires stop not sent, releases actual Popen and proves native root/broker retirement with foreign session alive.",
+    "Allocation controls retain actual native file/socket objects and failed tracebacks: second capture, socketpair, settimeout, event bind, actual owner Popen refusal, and original plus event cleanup error. Needed early-SCM/EOF/KILL/reader-start/ENC regressions pass."
+  ],
+  "static": {
+    "commands_and_source_hashes": "final-static.json",
+    "raw_ruff_readonly_stdin_and_format_check": "final-static-ruff.txt",
+    "raw_strict_mypy5_fresh_cache": "final-static-mypy.txt",
+    "shared_actual_affected_pg": "cheap-pg.json",
+    "raw_pg_stdout": "cheap-pg-stdout.txt",
+    "raw_pg_stderr": "cheap-pg-stderr.txt",
+    "first_diagnostics_and_format_diff": [
+      "first-static.json",
+      "first-static-ruff.txt",
+      "first-static-mypy.txt",
+      "first-format.diff"
+    ]
+  },
+  "preserved_prior": "Sibling prelaunch-owner/delivery.json binds prior11/archive0362632d and7/archiveb9b15690; partial-transfer/delivery.json and original run-log archives preserve all RED/forensic/pruning/c9d5 cause proofs. No whole acceptance inferred.",
+  "automatic_preparation_refusals": [
+    {
+      "action": "ruff check --fix stdin followed by stdout source write",
+      "outcome": "rejected before execution",
+      "reason": "potential diagnostic/empty stdout overwrite",
+      "resolution": "no stdout source writes; read-only check/format-diff and explicit reviewed apply_patch edits"
+    },
+    {
+      "action": "indirect formatter script with syntax check and stdout write",
+      "outcome": "rejected before execution",
+      "reason": "review could not establish formatter-only output safety",
+      "resolution": "fresh transparent read-only runner, manual patches; no bypass or unresolved approval needed"
+    }
+  ],
+  "normal_sync_start_and_claim": "Both terminal exit1 LOCK_HELD; no bypass/deletion override.",
+  "release": "All3 helper/test leases released. No owned containers/frozen worktrees left; clean source worktree retained solely for Root ordinary integration and verified owned cleanup.",
+  "next_step": "Root ordinary merge into de0433c7d0 (ordinary-main integration, no helper/business delta from f93), refresh same integrated reviewer for this exact batch, then coherent whole qualifying train.",
+  "unrun_required": "Independent integrated delta CLOSED review, exact coherent whole pre-gate/x86 A/B/native acceptance; no product/business/launcher/manifest/P5/tool/native/provider job or new clock/deadline/API requirement.",
+  "end_sync": {
+    "exit": 1,
+    "action": "normal end sync; no lock/deletion override",
+    "stdout": "sync: the sync lock is held (C:\\Users\\NSDAA\\CRYPTO\\.git\\sync-state\\lock)",
+    "stderr": ""
+  }
+}

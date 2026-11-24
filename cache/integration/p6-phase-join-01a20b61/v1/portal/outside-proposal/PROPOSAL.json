@@ -1,0 +1,47 @@
+{
+  "status": "EXACT_BOUNDARY_UNION_PROVEN_PARENT_AUTHORIZED",
+  "files": [
+    {
+      "path": "src/trader_domain/market_models.py",
+      "sha256": "c80720104d804cd42b004c525cf2a5c1773c6232c4ea17a2a9543d00674d48ce",
+      "stage2_equal_reviewed_producer_f130": true,
+      "theirs_only_new_named_node": "market_market_models_check",
+      "theirs_base_named_nodes_unchanged": true,
+      "retained_current3_quote_statistics_classes_and_StreamKind": true
+    },
+    {
+      "path": "tests/architecture/test_tripwires.py",
+      "sha256": "6b0ac64c7870662a2c3846525883a8116f5d86d73fbe40d901c7e78ebb58731c",
+      "ours_nodes": 147,
+      "theirs_nodes": 197,
+      "union_nodes": 199,
+      "no_named_guard_removed_either_side": true,
+      "current_P5_139_unchanged_named_nodes_byte_semantics": 139,
+      "Portal8_updates_equal_reviewed_current_Portal_exact_AST": [
+        "_assert_portal_core_bindings",
+        "_assert_portal_core_exchange",
+        "_assert_portal_core_network_context",
+        "_portal_core_single_local_binding",
+        "test_no_table_but_the_pinned_kraken_rows_holds_a_stream_grant",
+        "test_portal_core_import_grant_cannot_admit_a_changed_native_context",
+        "test_portal_core_network_grants_are_exact_live_and_context_bounded",
+        "test_src_never_names_the_private_side_of_the_exchange_and_no_grant_could_hide_it"
+      ],
+      "all_assertions_in2_shared_market_global_guards_retained": true,
+      "P5_e8_and_linux_runtime_exact_AST": true,
+      "static": [
+        {
+          "name": "ruff-check",
+          "exit": 0
+        },
+        {
+          "name": "ruff-format",
+          "exit": 0
+        }
+      ],
+      "same_AST_after_format": true,
+      "actual_recursive_stage1_contains_temporary_conflicts_not_an_executable_source": true
+    }
+  ],
+  "jobs": 0
+}

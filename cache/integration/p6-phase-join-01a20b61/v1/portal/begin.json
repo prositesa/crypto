@@ -1,0 +1,635 @@
+{
+  "status": "ORDINARY_COMPONENT_MERGE_UNCOMMITTED",
+  "stage": "portal",
+  "before_head": "d0ece57f9e2ce47a9abb0c42632dd497bba1d29c",
+  "before_tree": "ece94cfb845ba47c291b981e9d24f50012dc1a27",
+  "target": "586da4d173371b64378187d6dc93b03acc31e96a",
+  "merge_base_commits": [
+    "d9e4644fa7f29c8724fede2acc3dec10de14e74c",
+    "b62afc03e87f007cdabf5327ecd007b970332591",
+    "0ab339ba4d9a53ee76cf169a3335ffa4a4b1c120"
+  ],
+  "merge_tree_preview": "42e6f31d88e462cf688a893fa78411f0546581c8",
+  "git_merge_exit": 1,
+  "unmerged": {
+    "docs/HANDOFF.md": {
+      "1": {
+        "mode": "100644",
+        "blob": "2bb5054aec9b4aa95daae475c23c42f018864c9a",
+        "sha256": "c992ade05db0926e660c0c75904b93e6628526c25acd1802b6d8b3755dacdcc0",
+        "bytes": 1650955
+      },
+      "2": {
+        "mode": "100644",
+        "blob": "e9f6feafb2a9ce13da3358f9cc92bbc698529fbe",
+        "sha256": "fb7dfa76008786bb97e2d711094dbdf9642d747058cbaba5b0aa55b8e2b4ad14",
+        "bytes": 123321
+      },
+      "3": {
+        "mode": "100644",
+        "blob": "7866730f422cd6cc8edb4631f7e615271d70ce13",
+        "sha256": "b53f776a4332742973febc746841255f4c709142d480877562de5346eeae9687",
+        "bytes": 32795
+      }
+    },
+    "docs/spec/mistakes-ledger.md": {
+      "1": {
+        "mode": "100644",
+        "blob": "9793bc805a6ab09c80dd48d6f7d9eb631e5d6ebb",
+        "sha256": "61b03029d61ea87fa33562e3ae5370a5b55e0775c71201e4820a41b0b2581108",
+        "bytes": 182195
+      },
+      "2": {
+        "mode": "100644",
+        "blob": "7e30804ce9521d8abf061d6d459c584ab2a96b34",
+        "sha256": "d391c19f09fa6542686852e73268cb9a4bd0ce0792bab2329d516f28efc859eb",
+        "bytes": 477152
+      },
+      "3": {
+        "mode": "100644",
+        "blob": "ef0d04ee18f5e8b75d1117c8b52a4e753c701dd5",
+        "sha256": "9d1d963406c4e2205c22f3d13863d5b4f7bdf63edf315ca61a94af74cb06d629",
+        "bytes": 199665
+      }
+    },
+    "docs/spec/readme-answers.md": {
+      "1": {
+        "mode": "100644",
+        "blob": "236165978557e180eebe94f455dcdaeb2178cbf8",
+        "sha256": "9e511aaf1c4440cf8aec67842dca19819eb5e8636692a340a4be5436a69bcfd5",
+        "bytes": 394716
+      },
+      "2": {
+        "mode": "100644",
+        "blob": "7bb40f30f758e8863325a4e5a446def6224f94d4",
+        "sha256": "9e92cc87883f70c48ad0bc39f50ea3f0a137cd233353754854a074bf1ae307ac",
+        "bytes": 399494
+      },
+      "3": {
+        "mode": "100644",
+        "blob": "a32c0493c9f20c08f24a113da6b4e39eb7d1a82a",
+        "sha256": "9d552891aeabaf4dbfc649f0798893532593cfa4fbb7d7dbf20c8d8564f00c96",
+        "bytes": 395159
+      }
+    },
+    "src/trader_domain/market_models.py": {
+      "1": {
+        "mode": "100644",
+        "blob": "64fc6c277a7da4edd503f6bdd49b1e0d50062224",
+        "custody": "UNREAD_OUTSIDE_BOUNDED_RESOLUTION_SCOPE"
+      },
+      "2": {
+        "mode": "100644",
+        "blob": "2773aaed42ccb6ee786861a6ffbdb98fc40b4818",
+        "custody": "UNREAD_OUTSIDE_BOUNDED_RESOLUTION_SCOPE"
+      },
+      "3": {
+        "mode": "100644",
+        "blob": "00c37b4eb2a7dc6d1de17dfa025ede3b9e805d8a",
+        "custody": "UNREAD_OUTSIDE_BOUNDED_RESOLUTION_SCOPE"
+      }
+    },
+    "tests/architecture/rules/scope_portal.py": {
+      "1": {
+        "mode": "100644",
+        "blob": "1cf7b1ed20cf08a0565943600cf49462da920234",
+        "sha256": "ec709505892d59e837a28149e8ea645e084271416d58ebf7ca3befb2f0b3287e",
+        "bytes": 6298
+      },
+      "2": {
+        "mode": "100644",
+        "blob": "dddd1d97f8df9db3afa57fab1dc67ea490ddfecb",
+        "sha256": "7952093f5fb30894d7262eae41b856b037c1388ecd9fb2166ffbc1d4ad44fb3b",
+        "bytes": 4595
+      },
+      "3": {
+        "mode": "100644",
+        "blob": "ad9c23e8e59e7a40a74fbf974c89d28c3a202e15",
+        "sha256": "415a6806171582cdbacc8424472128ed146f34d0b3bcee918b315d2056d14616",
+        "bytes": 10204
+      }
+    },
+    "tests/architecture/test_tripwires.py": {
+      "1": {
+        "mode": "100644",
+        "blob": "ee5bc89d5d1d08b9caa97346e2807aedd4f5e0bd",
+        "custody": "UNREAD_OUTSIDE_BOUNDED_RESOLUTION_SCOPE"
+      },
+      "2": {
+        "mode": "100644",
+        "blob": "28c9b099b4250942bd167875c7efa1ab46287235",
+        "custody": "UNREAD_OUTSIDE_BOUNDED_RESOLUTION_SCOPE"
+      },
+      "3": {
+        "mode": "100644",
+        "blob": "bfe4cab549a8b2508d7086850fdc3e48584e3825",
+        "custody": "UNREAD_OUTSIDE_BOUNDED_RESOLUTION_SCOPE"
+      }
+    },
+    "tests/unit/dash/test_core.py": {
+      "1": {
+        "mode": "100644",
+        "blob": "e2acefa5165cff0a795d13002401f8ae510f8eb5",
+        "sha256": "c61d70ad70d7fd07c93be0284fe1be15f2a4325b1d2c1b3a7dc28527afa82459",
+        "bytes": 26521
+      },
+      "2": {
+        "mode": "100644",
+        "blob": "d1619eefd6f43c1daa52d175b06494fb180c98c3",
+        "sha256": "2228b53edec4c5979b1a46dda8af3cbc12f7f69c7180e99dc5728c347ab99bb0",
+        "bytes": 26737
+      },
+      "3": {
+        "mode": "100644",
+        "blob": "59e361c9a62affca76905bff3780bf3618d5ad18",
+        "sha256": "f5afd7cafcbb28de4e61d79b6500c265729e9075150bde5d7e99b99cc2018c86",
+        "bytes": 16763
+      }
+    }
+  },
+  "outside_bounded_conflicts": [
+    "src/trader_domain/market_models.py",
+    "tests/architecture/test_tripwires.py"
+  ],
+  "protected_index_blob_holds": [
+    {
+      "path": "src/trader/execution/__init__.py",
+      "before_blob": "2411a6267e7dc8b949a8e31ca490603bb675db98",
+      "index_blob": "2411a6267e7dc8b949a8e31ca490603bb675db98",
+      "held": true,
+      "unmerged": false
+    },
+    {
+      "path": "src/trader/execution/dispatch.py",
+      "before_blob": "627c3a6301e6c0cd6982702ddd221cd82983cbe9",
+      "index_blob": "627c3a6301e6c0cd6982702ddd221cd82983cbe9",
+      "held": true,
+      "unmerged": false
+    },
+    {
+      "path": "src/trader/execution/ejournal.py",
+      "before_blob": "7fb64946eea6b81ad56a2a2a5f84202df3e2f280",
+      "index_blob": "7fb64946eea6b81ad56a2a2a5f84202df3e2f280",
+      "held": true,
+      "unmerged": false
+    },
+    {
+      "path": "src/trader/execution/emergency.py",
+      "before_blob": "061ae45ab3cfef461ba727bacf83fc2d3ee673e2",
+      "index_blob": "061ae45ab3cfef461ba727bacf83fc2d3ee673e2",
+      "held": true,
+      "unmerged": false
+    },
+    {
+      "path": "src/trader/execution/emergency_config.py",
+      "before_blob": "4525ae82fa51b01fd2f188a6fc3f776f016f50e6",
+      "index_blob": "4525ae82fa51b01fd2f188a6fc3f776f016f50e6",
+      "held": true,
+      "unmerged": false
+    },
+    {
+      "path": "src/trader/execution/engine.py",
+      "before_blob": "9126dc12e3e5aa361ccb5451cda349123bbf3ed1",
+      "index_blob": "9126dc12e3e5aa361ccb5451cda349123bbf3ed1",
+      "held": true,
+      "unmerged": false
+    },
+    {
+      "path": "src/trader/execution/guard.py",
+      "before_blob": "b1ef6558e17c8aa5da4c51f330743489db0ebc24",
+      "index_blob": "b1ef6558e17c8aa5da4c51f330743489db0ebc24",
+      "held": true,
+      "unmerged": false
+    },
+    {
+      "path": "src/trader/execution/intake.py",
+      "before_blob": "9651a83be07d58c1f7f331b1a78253d24a253bbb",
+      "index_blob": "9651a83be07d58c1f7f331b1a78253d24a253bbb",
+      "held": true,
+      "unmerged": false
+    },
+    {
+      "path": "src/trader/execution/oms.py",
+      "before_blob": "d5686e49f8f72542c59fde0bb2422cf75799f3ef",
+      "index_blob": "d5686e49f8f72542c59fde0bb2422cf75799f3ef",
+      "held": true,
+      "unmerged": false
+    },
+    {
+      "path": "src/trader/execution/protection.py",
+      "before_blob": "b8f1375183d0837be4535d423c7dd2a05ee693aa",
+      "index_blob": "b8f1375183d0837be4535d423c7dd2a05ee693aa",
+      "held": true,
+      "unmerged": false
+    },
+    {
+      "path": "src/trader/execution/rate.py",
+      "before_blob": "effa8bf5722a8e15ca5aee0eec02832504944987",
+      "index_blob": "effa8bf5722a8e15ca5aee0eec02832504944987",
+      "held": true,
+      "unmerged": false
+    },
+    {
+      "path": "src/trader/execution/settings_writes.py",
+      "before_blob": "91f666e669e01b67fb85e12e245706dae80ab9f3",
+      "index_blob": "91f666e669e01b67fb85e12e245706dae80ab9f3",
+      "held": true,
+      "unmerged": false
+    },
+    {
+      "path": "src/trader/execution/system.py",
+      "before_blob": "0b466943f6324bb9eb3490a87860ad3cca7ad417",
+      "index_blob": "0b466943f6324bb9eb3490a87860ad3cca7ad417",
+      "held": true,
+      "unmerged": false
+    },
+    {
+      "path": "src/trader/execution/tools.py",
+      "before_blob": "bea15a03b5a1f0070f984313b937964b70dcec97",
+      "index_blob": "bea15a03b5a1f0070f984313b937964b70dcec97",
+      "held": true,
+      "unmerged": false
+    },
+    {
+      "path": "src/trader/execution/two_leg.py",
+      "before_blob": "a6548df0c5cbcd34324481813d611c541cabb0a8",
+      "index_blob": "a6548df0c5cbcd34324481813d611c541cabb0a8",
+      "held": true,
+      "unmerged": false
+    },
+    {
+      "path": "src/trader/execution/volatile.py",
+      "before_blob": "a4f5a4faa4f8b15005395673bc6f3e1f5eba3f5b",
+      "index_blob": "a4f5a4faa4f8b15005395673bc6f3e1f5eba3f5b",
+      "held": true,
+      "unmerged": false
+    },
+    {
+      "path": "src/trader/risk/__init__.py",
+      "before_blob": "25906098108b37a2dfe4d6742c8af58f03128b99",
+      "index_blob": "25906098108b37a2dfe4d6742c8af58f03128b99",
+      "held": true,
+      "unmerged": false
+    },
+    {
+      "path": "src/trader/risk/cash.py",
+      "before_blob": "33392001a19df6d36d624b4832837b67c80f573b",
+      "index_blob": "33392001a19df6d36d624b4832837b67c80f573b",
+      "held": true,
+      "unmerged": false
+    },
+    {
+      "path": "src/trader/risk/clock_source.py",
+      "before_blob": "9d08773c3e6befd47ba6a2d18570bad6e37d0d07",
+      "index_blob": "9d08773c3e6befd47ba6a2d18570bad6e37d0d07",
+      "held": true,
+      "unmerged": false
+    },
+    {
+      "path": "src/trader/risk/commit_admission.py",
+      "before_blob": "df9c0f62cbbaeb7a500835a8a0f2b5e62f39c6c4",
+      "index_blob": "df9c0f62cbbaeb7a500835a8a0f2b5e62f39c6c4",
+      "held": true,
+      "unmerged": false
+    },
+    {
+      "path": "src/trader/risk/durable_repository.py",
+      "before_blob": "99720c6317f936d2acf4248e446deaaedc131048",
+      "index_blob": "99720c6317f936d2acf4248e446deaaedc131048",
+      "held": true,
+      "unmerged": false
+    },
+    {
+      "path": "src/trader/risk/durable_state.py",
+      "before_blob": "e7698bac39c4e93d89be1b10f3314ba1cf950c62",
+      "index_blob": "e7698bac39c4e93d89be1b10f3314ba1cf950c62",
+      "held": true,
+      "unmerged": false
+    },
+    {
+      "path": "src/trader/risk/engine.py",
+      "before_blob": "dea94fe12813ab751a284da3e063e58b4cd5f645",
+      "index_blob": "dea94fe12813ab751a284da3e063e58b4cd5f645",
+      "held": true,
+      "unmerged": false
+    },
+    {
+      "path": "src/trader/risk/inputs.py",
+      "before_blob": "41d9883897851e434c6f08603cf391453ea42211",
+      "index_blob": "41d9883897851e434c6f08603cf391453ea42211",
+      "held": true,
+      "unmerged": false
+    },
+    {
+      "path": "src/trader/risk/market_source.py",
+      "before_blob": "8dc5b7b6ef09ad03b4038884e3b75a79d8d6982a",
+      "index_blob": "8dc5b7b6ef09ad03b4038884e3b75a79d8d6982a",
+      "held": true,
+      "unmerged": false
+    },
+    {
+      "path": "src/trader/risk/memory_store.py",
+      "before_blob": "5ea4eab795d1d057fa0720f36588ad1b0ade2610",
+      "index_blob": "5ea4eab795d1d057fa0720f36588ad1b0ade2610",
+      "held": true,
+      "unmerged": false
+    },
+    {
+      "path": "src/trader/risk/native_paper.py",
+      "before_blob": "c73030610d060f879aee0433a8b82d63f6f8730e",
+      "index_blob": "c73030610d060f879aee0433a8b82d63f6f8730e",
+      "held": true,
+      "unmerged": false
+    },
+    {
+      "path": "src/trader/risk/paper_config.py",
+      "before_blob": "001ade88982169b5442a8c5c2e7025e0b654e637",
+      "index_blob": "001ade88982169b5442a8c5c2e7025e0b654e637",
+      "held": true,
+      "unmerged": false
+    },
+    {
+      "path": "src/trader/risk/paper_financial.py",
+      "before_blob": "b6eb505fc6d18538f4652d0739a3a00b82b27d18",
+      "index_blob": "b6eb505fc6d18538f4652d0739a3a00b82b27d18",
+      "held": true,
+      "unmerged": false
+    },
+    {
+      "path": "src/trader/risk/paper_guard.py",
+      "before_blob": "d6a74114733814744ef1138a04805ab2ab252cf4",
+      "index_blob": "d6a74114733814744ef1138a04805ab2ab252cf4",
+      "held": true,
+      "unmerged": false
+    },
+    {
+      "path": "src/trader/risk/paper_leverage.py",
+      "before_blob": "3e8602b1ec7c7a9f64e62eb029127cf3a0bedee0",
+      "index_blob": "3e8602b1ec7c7a9f64e62eb029127cf3a0bedee0",
+      "held": true,
+      "unmerged": false
+    },
+    {
+      "path": "src/trader/risk/paper_prepared.py",
+      "before_blob": "76d81be3f4038b459a330f0926acb715c5e76cec",
+      "index_blob": "76d81be3f4038b459a330f0926acb715c5e76cec",
+      "held": true,
+      "unmerged": false
+    },
+    {
+      "path": "src/trader/risk/paper_protection.py",
+      "before_blob": "9d0c69f01d513c4ffb2ccad68e18376014879df2",
+      "index_blob": "9d0c69f01d513c4ffb2ccad68e18376014879df2",
+      "held": true,
+      "unmerged": false
+    },
+    {
+      "path": "src/trader/risk/portfolio.py",
+      "before_blob": "d98fff70f03499d409bdc5c4aad66bcab10f7428",
+      "index_blob": "d98fff70f03499d409bdc5c4aad66bcab10f7428",
+      "held": true,
+      "unmerged": false
+    },
+    {
+      "path": "src/trader/risk/prepared.py",
+      "before_blob": "615eff335da49c28279f5cb83cb3d604603c0be8",
+      "index_blob": "615eff335da49c28279f5cb83cb3d604603c0be8",
+      "held": true,
+      "unmerged": false
+    },
+    {
+      "path": "src/trader/risk/replay_scope.py",
+      "before_blob": "bdb3ffa555cdd6b3534631d359596d56874f459b",
+      "index_blob": "bdb3ffa555cdd6b3534631d359596d56874f459b",
+      "held": true,
+      "unmerged": false
+    },
+    {
+      "path": "src/trader/risk/reservations.py",
+      "before_blob": "341ade87dbb1346830eef97b8fe2f8bc96228a40",
+      "index_blob": "341ade87dbb1346830eef97b8fe2f8bc96228a40",
+      "held": true,
+      "unmerged": false
+    },
+    {
+      "path": "src/trader/risk/resume.py",
+      "before_blob": "3cce5017af4f406fceb8be8f33f5440b9625fa1f",
+      "index_blob": "3cce5017af4f406fceb8be8f33f5440b9625fa1f",
+      "held": true,
+      "unmerged": false
+    },
+    {
+      "path": "src/trader/risk/settlement.py",
+      "before_blob": "1f50b9d4d3a5ab5dfb86d2b9d954ea612c39a342",
+      "index_blob": "1f50b9d4d3a5ab5dfb86d2b9d954ea612c39a342",
+      "held": true,
+      "unmerged": false
+    },
+    {
+      "path": "src/trader/risk/slices.py",
+      "before_blob": "44dc3377344eb9ca5637863b731d37a31cfe3d89",
+      "index_blob": "44dc3377344eb9ca5637863b731d37a31cfe3d89",
+      "held": true,
+      "unmerged": false
+    },
+    {
+      "path": "src/trader/risk/stage_a.py",
+      "before_blob": "e8b036995c243d336faea15f35b77bbd7a1690ba",
+      "index_blob": "e8b036995c243d336faea15f35b77bbd7a1690ba",
+      "held": true,
+      "unmerged": false
+    },
+    {
+      "path": "src/trader/risk/virtual_account.py",
+      "before_blob": "780a27cd52164c053bac480803af54bc84450380",
+      "index_blob": "780a27cd52164c053bac480803af54bc84450380",
+      "held": true,
+      "unmerged": false
+    },
+    {
+      "path": "src/trader/sys/service/execution_bootstrap.py",
+      "before_blob": "afc04b7d013dc242829c5a9e2e439b34e90883be",
+      "index_blob": "afc04b7d013dc242829c5a9e2e439b34e90883be",
+      "held": true,
+      "unmerged": false
+    },
+    {
+      "path": "src/trader/sys/service/financial_owner.py",
+      "before_blob": "6a0b04f7404351d4ed93ee142afc567e47ee4713",
+      "index_blob": "6a0b04f7404351d4ed93ee142afc567e47ee4713",
+      "held": true,
+      "unmerged": false
+    },
+    {
+      "path": "src/trader/sys/service/oms_publication.py",
+      "before_blob": "c3e97c318b88dde523ad187bb2a306230c868ec5",
+      "index_blob": "c3e97c318b88dde523ad187bb2a306230c868ec5",
+      "held": true,
+      "unmerged": false
+    },
+    {
+      "path": "src/trader/sys/service/oms_runtime.py",
+      "before_blob": "c1d70e0c5b40ccac849a7c2176f6c99d202ba55e",
+      "index_blob": "c1d70e0c5b40ccac849a7c2176f6c99d202ba55e",
+      "held": true,
+      "unmerged": false
+    },
+    {
+      "path": "src/trader/sys/service/operating_reader.py",
+      "before_blob": "c710210e2406aff1eb044138a4017e774f06fe06",
+      "index_blob": "c710210e2406aff1eb044138a4017e774f06fe06",
+      "held": true,
+      "unmerged": false
+    },
+    {
+      "path": "src/trader/sys/service/paper_clock.py",
+      "before_blob": "c1b6be40281b4a9463027f113d602ff38e4a98e5",
+      "index_blob": "c1b6be40281b4a9463027f113d602ff38e4a98e5",
+      "held": true,
+      "unmerged": false
+    },
+    {
+      "path": "src/trader/sys/service/paper_configuration.py",
+      "before_blob": "6da3c3e27cf3c0f1aa768e0ff13e9f00527f8b6f",
+      "index_blob": "6da3c3e27cf3c0f1aa768e0ff13e9f00527f8b6f",
+      "held": true,
+      "unmerged": false
+    },
+    {
+      "path": "src/trader/sys/service/paper_contract_prices.py",
+      "before_blob": "393d4775ea244eb05b64e6d2a46ccc35fd2e820f",
+      "index_blob": "393d4775ea244eb05b64e6d2a46ccc35fd2e820f",
+      "held": true,
+      "unmerged": false
+    },
+    {
+      "path": "src/trader/sys/service/paper_entry.py",
+      "before_blob": "7d4035fad397ac4a451976d958b3d25696744ee8",
+      "index_blob": "7d4035fad397ac4a451976d958b3d25696744ee8",
+      "held": true,
+      "unmerged": false
+    },
+    {
+      "path": "src/trader/sys/service/paper_entry_publication.py",
+      "before_blob": "6a6f91f079070680209ad010eab802efe23aa5a0",
+      "index_blob": "6a6f91f079070680209ad010eab802efe23aa5a0",
+      "held": true,
+      "unmerged": false
+    },
+    {
+      "path": "src/trader/sys/service/paper_execution.py",
+      "before_blob": "d5df05113c236c1308728f33d6d91f2a4daa4b36",
+      "index_blob": "d5df05113c236c1308728f33d6d91f2a4daa4b36",
+      "held": true,
+      "unmerged": false
+    },
+    {
+      "path": "src/trader/sys/service/paper_financial_source.py",
+      "before_blob": "be1fc853e3e3e2c9b93e5bbde9dc21ed8b2ec851",
+      "index_blob": "be1fc853e3e3e2c9b93e5bbde9dc21ed8b2ec851",
+      "held": true,
+      "unmerged": false
+    },
+    {
+      "path": "src/trader/sys/service/paper_funding.py",
+      "before_blob": "2d47b5b2cb3f13c626bdad496505177e0badfc17",
+      "index_blob": "2d47b5b2cb3f13c626bdad496505177e0badfc17",
+      "held": true,
+      "unmerged": false
+    },
+    {
+      "path": "src/trader/sys/service/paper_inputs.py",
+      "before_blob": "adda341ec77a91e9efc25a8a25dac32bc8be58ba",
+      "index_blob": "adda341ec77a91e9efc25a8a25dac32bc8be58ba",
+      "held": true,
+      "unmerged": false
+    },
+    {
+      "path": "src/trader/sys/service/paper_order_records.py",
+      "before_blob": "5332529123b378c7238d08e494fa0eea2d1b991e",
+      "index_blob": "5332529123b378c7238d08e494fa0eea2d1b991e",
+      "held": true,
+      "unmerged": false
+    },
+    {
+      "path": "src/trader/sys/service/paper_plans.py",
+      "before_blob": "1ac072f045d0a681b8bb5e8e1f5bdb9f12b32717",
+      "index_blob": "1ac072f045d0a681b8bb5e8e1f5bdb9f12b32717",
+      "held": true,
+      "unmerged": false
+    },
+    {
+      "path": "src/trader/sys/service/paper_primary_effects.py",
+      "before_blob": "827cb7dd03e1e28ce827e1348d10fb3117fcf1d3",
+      "index_blob": "827cb7dd03e1e28ce827e1348d10fb3117fcf1d3",
+      "held": true,
+      "unmerged": false
+    },
+    {
+      "path": "src/trader/sys/service/paper_profiles.py",
+      "before_blob": "861a021976169a5c58ec168afc76e1d2de01133c",
+      "index_blob": "861a021976169a5c58ec168afc76e1d2de01133c",
+      "held": true,
+      "unmerged": false
+    },
+    {
+      "path": "src/trader/sys/service/paper_protection.py",
+      "before_blob": "3880744f08d0efd20db49826b4b225c65c2624fd",
+      "index_blob": "3880744f08d0efd20db49826b4b225c65c2624fd",
+      "held": true,
+      "unmerged": false
+    },
+    {
+      "path": "src/trader/sys/service/paper_protection_records.py",
+      "before_blob": "87d3d5deb73235ea08c4220218436eefe6ed8c12",
+      "index_blob": "87d3d5deb73235ea08c4220218436eefe6ed8c12",
+      "held": true,
+      "unmerged": false
+    },
+    {
+      "path": "src/trader/sys/service/paper_protection_source.py",
+      "before_blob": "3b8036479adcf3b9ec6c23de185ab35a026034f8",
+      "index_blob": "3b8036479adcf3b9ec6c23de185ab35a026034f8",
+      "held": true,
+      "unmerged": false
+    },
+    {
+      "path": "src/trader/sys/service/paper_recovery.py",
+      "before_blob": "a8175bf94913b6ba13e1ce0f868eb583aaf91953",
+      "index_blob": "a8175bf94913b6ba13e1ce0f868eb583aaf91953",
+      "held": true,
+      "unmerged": false
+    },
+    {
+      "path": "src/trader/sys/service/paper_runtime.py",
+      "before_blob": "e5f82d787533f1070be8b8cce9ee7421b18aa9a4",
+      "index_blob": "e5f82d787533f1070be8b8cce9ee7421b18aa9a4",
+      "held": true,
+      "unmerged": false
+    },
+    {
+      "path": "src/trader/sys/service/paper_service.py",
+      "before_blob": "5ea63d3df44497069ac522b65be9d2b9a2fdf648",
+      "index_blob": "5ea63d3df44497069ac522b65be9d2b9a2fdf648",
+      "held": true,
+      "unmerged": false
+    },
+    {
+      "path": "src/trader/sys/service/paper_settings.py",
+      "before_blob": "778d596daee59c81a7985bda3feb5a1cee8bd4eb",
+      "index_blob": "778d596daee59c81a7985bda3feb5a1cee8bd4eb",
+      "held": true,
+      "unmerged": false
+    },
+    {
+      "path": "src/trader/sys/service/server.py",
+      "before_blob": "336c48fdc45a417117ebf73443ebf18271d20fb8",
+      "index_blob": "336c48fdc45a417117ebf73443ebf18271d20fb8",
+      "held": true,
+      "unmerged": false
+    }
+  ],
+  "protected_changes": [],
+  "protected_scope_limit": "Git/index blob equality only; not broad filesystem/secret inventory or runtime acceptance. Held public server/bootstrap changes are not resolved by this task.",
+  "jobs_launched": 0
+}

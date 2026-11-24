@@ -1,0 +1,35 @@
+{
+  "status": "ORDINARY_CANARY_COMPONENT_MERGE_COMMITTED_PUSHED_CLEAN",
+  "head": "c504652c29af0958ca1552a7e4f0931a238891db",
+  "parents": [
+    "332881845fe0ed69e93b2c1ce06f9c9b5101d180",
+    "b7f996ed01e01db708905755690ba29aa445e77b"
+  ],
+  "staged_paths": 105,
+  "actual_shared_static": {
+    "status": "ACTUAL_SOURCE_STATIC_ONLY_NO_PRODUCT_TESTS",
+    "reports": [
+      {
+        "name": "ruff-check",
+        "exit": 0
+      },
+      {
+        "name": "ruff-format",
+        "exit": 0
+      },
+      {
+        "name": "mypy",
+        "exit": 0
+      }
+    ],
+    "paths": {
+      "src/trader/store/runtime.py": "9f40c1fbd88ed8cfa2baa564edaea88968da6ce631c8e03f99c7bc5d0afb26f5",
+      "src/trader/sys/service/app.py": "8f442b02507bb180d09e39e2c7f9d728f3b657f6c47109d9fb8f7b1b22daea1e",
+      "tests/unit/service/test_app.py": "2625bf3a29ef8233630e9ae0346b44878bc5d7a5599df572b8525e0fb774c90b"
+    },
+    "source_merge_uncommitted": true,
+    "docker_native_jobs": 0
+  },
+  "phase_acceptance": false,
+  "jobs_launched": 0
+}

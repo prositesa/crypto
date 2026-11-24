@@ -1,0 +1,25 @@
+{
+  "kind": "DURING_OFFICIAL_JOB_PUBLIC_LOAD_MEMORY_SAMPLE",
+  "label": "DIAG-P7-NATIVE55-81DD-TEST2-20261124",
+  "head": "81dd5fdb01092ad4d593bc51253680e5f6a1044a",
+  "target": {
+    "name": "test2",
+    "hostname": "trader-test2",
+    "host": "root@172.31.0.4",
+    "lock": "root@172.31.0.4:/data/test-runs/.runner.lock"
+  },
+  "started_utc": "2026-11-24T09:37:33.549838+00:00",
+  "ended_utc": "2026-11-24T09:37:33.962789+00:00",
+  "command": "cat /proc/loadavg /proc/meminfo",
+  "timeout_s": 15,
+  "exit": 0,
+  "stdout": "0.95 1.02 1.10 2/380 5763\nMemTotal:       16409944 kB\nMemFree:          937184 kB\nMemAvailable:   15247720 kB\nBuffers:         1482160 kB\nCached:         10848212 kB\nSwapCached:            0 kB\nActive:          6944932 kB\nInactive:        5811896 kB\nActive(anon):     428072 kB\nInactive(anon):      304 kB\nActive(file):    6516860 kB\nInactive(file):  5811592 kB\nUnevictable:         168 kB\nMlocked:               0 kB\nSwapTotal:             0 kB\nSwapFree:              0 kB\nDirty:               168 kB\nWriteback:            12 kB\nAnonPages:        417196 kB\nMapped:            49588 kB\nShmem:              1676 kB\nKReclaimable:    2266596 kB\nSlab:            2572896 kB\nSReclaimable:    2266596 kB\nSUnreclaim:       306300 kB\nKernelStack:        6256 kB\nPageTables:         3784 kB\nNFS_Unstable:          0 kB\nBounce:                0 kB\nWritebackTmp:          0 kB\nCommitLimit:     8204972 kB\nCommitted_AS:     684512 kB\nVmallocTotal:   135290290112 kB\nVmallocUsed:       18492 kB\nVmallocChunk:          0 kB\nPercpu:             4992 kB\nAnonHugePages:    215040 kB\nShmemHugePages:        0 kB\nShmemPmdMapped:        0 kB\nFileHugePages:         0 kB\nFilePmdMapped:         0 kB\n",
+  "loadavg": "0.95 1.02 1.10 2/380 5763",
+  "memory_kib": {
+    "MemTotal": 16409944,
+    "MemFree": 937184,
+    "MemAvailable": 15247720
+  },
+  "cgroup_or_peak_or_causal_claim": false,
+  "job_output_untouched": true
+}

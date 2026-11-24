@@ -1,0 +1,68 @@
+{
+  "head": "6d2cc2f86d69ca88bdee832cd83d2179f5131562",
+  "status": "CLOSED0_SOURCE_REVIEW_ONLY",
+  "findings": [],
+  "open_findings": 0,
+  "reviewer": "/root/p5_integrated_review",
+  "delegated_by": "Root Codex 01a20925",
+  "review_kind": "one final integrated delta closure after the complete f93 kernel/resource review",
+  "review_base": "f93c6f5e23d1cdcc20dedcd5da90b2b3cb78e82f",
+  "source_worktree": "C:/Users/NSDAA/.codex/worktrees/d4ff/CRYPTO/.cache/market-data-recorder-20261124",
+  "scope": [
+    "Complete changed setup/close code in owned_subprocess.py and startup fixture",
+    "Changed deterministic native resource-failure and admitted-spawn/close controls",
+    "Prior full kernel ownership, product business and eight-file transport/receipt guard review carried forward without remapping"
+  ],
+  "source_hashes": {
+    "tests/support/owned_subprocess.py": "2920f61f9828c732b08945bcfcc1814163cf52c9e260c141386fbc17e6d005f5",
+    "tests/unit/scaffold/test_owned_subprocess.py": "692dcbd4ee86152f74f22a4526e6bb732a17e17589aa940cde3e3609b613f4fc",
+    "tests/unit/scaffold/test_public_market_startup.py": "de98aab0e4d00b87404bc1ee7ce56f71fb9be65e6b5957fbf7778214a04be999"
+  },
+  "closed_findings": [
+    {
+      "id": "PM-TEST-INIT-01",
+      "status": "CLOSED_SOURCE",
+      "evidence": "The shared _setup_resources guard owns each acquired resource from the first setup step, closes all acquired callbacks on failure, and preserves original plus cleanup errors. DescendantOwner captures, socketpair endpoints and channel configuration are now inside that guard before Popen/READY setup; successful setup transfers lifetime to the existing owner cleanup. Workers similarly guards the native event socket from bind through owner construction and reader start. A failed owner constructor no longer bypasses event-socket cleanup. Controls retain live failed-setup tracebacks and check actual file/socket descriptors are closed for second capture, socketpair, settimeout, bind and owner-Popen refusals; a cleanup refusal retains both errno causes."
+    },
+    {
+      "id": "PM-TEST-ORDER-01",
+      "status": "CLOSED_SOURCE",
+      "evidence": "close first blocks new admissions under the existing condition, then _await_spawns waits for already-admitted inflight handshakes before sending stop. Each handshake adds its actual root to active before decrementing inflight, so that drain sees every admitted root. Existing wait-for-active-callers still preserves unreaped SID custody until explicit caller wait after cleanup. The real concurrency control holds an admitted spawn before its broker request, begins close, proves stop has not run, releases the spawn, and checks actual TERM retirement, broker reaping/FD readiness and unrelated-session survival."
+    },
+    {
+      "id": "PM-TEST-OWN-01",
+      "status": "CLOSED_SOURCE_CARRIED",
+      "evidence": "Private prelaunch subreaper parent/READY/native custody, real direct/adopted children, EOF cleanup, unreaped caller roots, native pidfds and rescan after adoption/reaping are unchanged from the completed f93 review. The original pre-datagram supervisor gap remains closed."
+    },
+    {"id": "PM-DEPLOY-01", "status": "CLOSED_CACHE_TRANSPORT_CARRIED"}
+  ],
+  "integrated_remaining_source_status": {
+    "kernel_resource_pass": "Complete. No residual actionable finding identified in this final changed setup/close delta or its reviewed integration contracts.",
+    "business_scripts": "No scripts/deploy delta fromf93c to6d2c. Earlier integrated recorder/history/reconciler/Deribit/startup business source closure is reused.",
+    "error_and_locale_contracts": "Original/cleanup exception preservation, real permission refusal, UTF8 exec/readers, lock-free signal/wakeup behavior, private captures and functional timer bounds remain intact.",
+    "fence_policy": "No own-code/defining-origin/DATA donor/census authentication restored or demanded; retained maps/handles describe real requests and kernel resources."
+  },
+  "unchanged_release_inputs": {
+    "inventory_sha256": "2f1619213f68929562259cf6fda644d6844b9cea289bf75f596a72e30d219120",
+    "seed_sha256": "112ec8c62d2436410a4711fe983d6c9ae66fcbd7a488473cb2f226265009f2c5",
+    "receipt_guard_sha256": "9296784d850577a652ededa87fe38c54bdfa7da8c6989330372b777eece26a2c",
+    "pending_manifest_sha256": "3b4dab7c4f626bb9cfd4c4b7df5f6d378eb794499511fd29ce9caf8a8a775d46",
+    "disposition": "Hashes reread unchanged. Prior eight-path payload, inventory/seed binding, shared four-full-receipt gate and inventory/modules/seed-check/launcher/parent-last manifest order review carry forward."
+  },
+  "prior_artifacts": [
+    "public-market-final-review-e7b1.json",
+    "public-market-final-review-db4d-transport.json",
+    "public-market-final-review-e0ce.json",
+    "public-market-final-review-f93c.json"
+  ],
+  "evidence_context": {
+    "directory": "C:/Users/NSDAA/CRYPTO/.cache/integration/public-process-owner-20261124/final-review-batch",
+    "reported_runtime": "Official LegA12 passed/0skipped42.73s on tested9723 source, delivery9d9862c1; diagnostic archive90d4d35c0d51f6c6b3d9c7b79fa6b3dee6353a512e9ec67919abbe0246192e80; owned frozen removed. This is separate coordinator/author evidence, not reviewer-executed qualification."
+  },
+  "limits": [
+    "SOURCE REVIEW ONLY. Reviewer executed no product import, test, qualification replay, provider request, Docker/router or deployment; no extra agent used.",
+    "Exact coherent source was clean6d2c at read. No source/docs/git mutation; only this delegated JSON review artifact was written.",
+    "All former actionable source findings in this integrated batch are closed for reviewed6d2c. CLOSED0 does not upgrade old-head or focused diagnostic results into whole qualification.",
+    "Exact-head full shared x86/native A/B, final merge/release, official manifest adoption/self-check/deployment and broader phase obligations remain Root-owned and pending."
+  ]
+}

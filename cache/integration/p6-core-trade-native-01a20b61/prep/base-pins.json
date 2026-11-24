@@ -1,0 +1,78 @@
+{
+  "base": "81dd5fdb01092ad4d593bc51253680e5f6a1044a",
+  "pins": {
+    "scripts/linux_gate.py": "80573aaa89a60cacfce724b81ab51e5bfd2367a131a0a85aaadfe106753aae8f",
+    "scripts/linux_si9_root_control.py": "b5d08f5ece9842f2f72d81b4b98644ed771d97712d1ad021139949ff759e1ee8"
+  },
+  "mutations": [
+    {
+      "before": "\"cli-installed\",",
+      "occurrences": 6
+    },
+    {
+      "before": "\"sbox-installed-adv12\", \"cli-installed\"}",
+      "occurrences": 1
+    },
+    {
+      "before": "        validate_router_pytest_args(self.args)",
+      "occurrences": 1
+    },
+    {
+      "before": "        cli: bool = False,\n    ) -> None:",
+      "occurrences": 1
+    },
+    {
+      "before": "        if cli:\n            if scope.directory is None:",
+      "occurrences": 1
+    },
+    {
+      "before": "            if cli\n            else (",
+      "occurrences": 1
+    },
+    {
+      "before": "    staging: Path, pack: Path, cache: Path, *, metadata: bool = False, cli: bool = False\n",
+      "occurrences": 1
+    },
+    {
+      "before": "    if cli:\n        try:\n            artifacts = _cli_control_module()",
+      "occurrences": 1
+    },
+    {
+      "before": "        \"format\": \"linux-gate.cli-installed-payload.v1\"\n        if cli",
+      "occurrences": 1
+    },
+    {
+      "before": "    if cli:\n        return {\n            \"binding_sha256\":",
+      "occurrences": 1
+    },
+    {
+      "before": "    return (\n        _role_prepare_courier(staging, pack, _root_role_cache(), cli=True)",
+      "occurrences": 1
+    },
+    {
+      "before": "    if case == \"cli-installed\":",
+      "occurrences": 1
+    },
+    {
+      "before": "        if job.root_control == \"cli-installed\":\n            pins[",
+      "occurrences": 1
+    },
+    {
+      "before": "    findings = (\n        _cli_control_module().findings(",
+      "occurrences": 1
+    },
+    {
+      "before": "                \"NATIVE_INSTALLER_COMPONENT_ONLY\"\n                if job.root_control",
+      "occurrences": 1
+    },
+    {
+      "before": "def _cli_control_module() -> Any:",
+      "occurrences": 1
+    },
+    {
+      "before": "        # The installer owns only its random /run fixture, not the global role prefixes.",
+      "occurrences": 1
+    }
+  ],
+  "runtime": "UNRUN"
+}

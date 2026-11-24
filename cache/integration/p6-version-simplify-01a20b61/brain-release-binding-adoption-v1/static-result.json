@@ -1,0 +1,47 @@
+{
+  "status": "ACTUAL_SOURCE_PATCHED_STATIC_PENDING_RUNTIME_UNRUN",
+  "claim": "d9d401947739415202b27539e66bf7dbb93bafb3",
+  "rows": {
+    "deploy/router/supervisor.py": {
+      "before": "451d0d9889f42418ae6c72f4cdd15e00f14da5708accd74842bff56e4a58926b",
+      "after": "d61734851ed3dad679f34b7b9d215c7e301adaac7550e8746023a5b030ae3258"
+    },
+    "deploy/router/supervisor_image.py": {
+      "before": "f87af5a61b432f7c9a454d398d4cf073dbef54aa4722802330553f712c289729",
+      "after": "63a143a8ee5d7c827fe2429e5217aecea219e81adc3f60f5b70ebf80cadbd901"
+    },
+    "tests/unit/deploy/test_cli_release_transport.py": {
+      "before": "4bc88763f6e38861ee93055819973cf8caef19ebe5c237e122c2d6979d7f5a20",
+      "after": "d25dd4aa601693377fa510726cd22b0374e25de9ed1bde8d1d993d7adcd617c2"
+    },
+    "tests/unit/deploy/test_brain_helper_barrier.py": {
+      "before": "b2b149fd0b5b3f769ae9549aa724ace908592c45eaba6c7981f28f1d287b955e",
+      "after": "00533a331b1b9379f3cf2b79143e38333cd8e0e67bdde51dde55cb31c59d2fe4"
+    },
+    "tests/unit/deploy/test_brain_runtime_policy.py": {
+      "before": "850037811700f5b743e5aec429d107d36fcd2f4567d5d22f8e9ecca880d56f23",
+      "after": "f6936f5e99b35ffba5857452b20327377d72ad09b319f2718ccc175ebe58314c"
+    },
+    "tests/unit/deploy/test_brain_clock_daemon_relay.py": {
+      "before": "186bcc082d0a5cd58ab6038271218ea01ede8b3654eb1aa75747dccd21c7e89c",
+      "after": "d22cc379f1497d96d64aafe335c4f75e549041bd8cd222243d95eca65e276bd4"
+    }
+  },
+  "native55_inputs_changed": false,
+  "windows_product_tests_run": false,
+  "p7_execution_owner": true,
+  "reports": [
+    {
+      "tool": "check",
+      "exit": 0
+    },
+    {
+      "tool": "format",
+      "exit": 0
+    },
+    {
+      "tool": "mypy",
+      "exit": 0
+    }
+  ]
+}

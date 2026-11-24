@@ -1,0 +1,25 @@
+diff --cc tests/unit/deploy/test_entrypoint_static.py
+index fa3996c278,42317d4a8f..0000000000
+--- a/tests/unit/deploy/test_entrypoint_static.py
++++ b/tests/unit/deploy/test_entrypoint_static.py
+@@@ -7,11 -9,13 +9,20 @@@ import fnmatc
+  import hashlib
+  import json
+  import shlex
+++<<<<<<< HEAD
+++=======
++ import string
++ import subprocess
+++>>>>>>> 81dd5fdb01092ad4d593bc51253680e5f6a1044a
+  import sys
+  from pathlib import Path
+  
+  import pytest
+++<<<<<<< HEAD
+ +from tests.unit.scaffold.test_hypothesis import run_bounded
+++=======
++ from scripts.deploy import build_image_context as build
+++>>>>>>> 81dd5fdb01092ad4d593bc51253680e5f6a1044a
+  
+  ROOT = Path(__file__).resolve().parents[3]
+  DEPLOY = ROOT / "deploy/router"

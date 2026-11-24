@@ -1,0 +1,303 @@
+{
+  "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+  "head": "434844e247e56afb0171809219eac0ad1e011f00",
+  "production_unchanged_from": "35e5c1e6b14abad0676c795a3bcf8c84a9572c94",
+  "target": "test3",
+  "result": "RED original claim_sent_async/RetainedJob.collect TimeoutError; physical lifetime consequences preserved",
+  "metrics_inclusive_wall_ms": {
+    "reserve_async_ms": 4525.029345,
+    "claim_remaining_ms": 1457.0787,
+    "claim_ms": 1575.541368,
+    "claim_to_publisher_ms": 525.980224
+  },
+  "all_components": {
+    "system_stage": {
+      "count": 27,
+      "inclusive_ms": 3025.591244999999,
+      "exclusive_ms": 230.414603,
+      "exceptions": []
+    },
+    "check_system": {
+      "count": 26,
+      "inclusive_ms": 2988.0763059999995,
+      "exclusive_ms": 3.089803,
+      "exceptions": [
+        {
+          "type": "RuntimeError",
+          "message": "PAPER_RUNTIME_LIFETIME_CHANGED"
+        }
+      ]
+    },
+    "setting_parent": {
+      "count": 12,
+      "inclusive_ms": 2795.1766420000004,
+      "exclusive_ms": 53.758759,
+      "exceptions": []
+    },
+    "configuration_current": {
+      "count": 14,
+      "inclusive_ms": 0.27491699999999997,
+      "exclusive_ms": 0.27491699999999997,
+      "exceptions": []
+    },
+    "match_record": {
+      "count": 12,
+      "inclusive_ms": 2741.1829519999997,
+      "exclusive_ms": 268.08999,
+      "exceptions": []
+    },
+    "activation_decode": {
+      "count": 12,
+      "inclusive_ms": 1716.5192860000002,
+      "exclusive_ms": 1716.5192860000002,
+      "exceptions": []
+    },
+    "activation_encode": {
+      "count": 12,
+      "inclusive_ms": 756.5736759999999,
+      "exclusive_ms": 756.5736759999999,
+      "exceptions": []
+    }
+  },
+  "by_system_job": [
+    {
+      "job": 1,
+      "phase": "TX1",
+      "job_ms": 3927.6871,
+      "components": {
+        "check_system": {
+          "count": 5,
+          "inclusive_ms": 1189.893162,
+          "exclusive_ms": 0.6650739999999999,
+          "exceptions": []
+        },
+        "system_stage": {
+          "count": 5,
+          "inclusive_ms": 1189.228088,
+          "exclusive_ms": 49.606561,
+          "exceptions": []
+        },
+        "setting_parent": {
+          "count": 5,
+          "inclusive_ms": 1139.621527,
+          "exclusive_ms": 19.792715,
+          "exceptions": []
+        },
+        "configuration_current": {
+          "count": 5,
+          "inclusive_ms": 0.10050599999999998,
+          "exclusive_ms": 0.10050599999999998,
+          "exceptions": []
+        },
+        "match_record": {
+          "count": 5,
+          "inclusive_ms": 1119.728306,
+          "exclusive_ms": 108.378401,
+          "exceptions": []
+        },
+        "activation_decode": {
+          "count": 5,
+          "inclusive_ms": 723.560825,
+          "exclusive_ms": 723.560825,
+          "exceptions": []
+        },
+        "activation_encode": {
+          "count": 5,
+          "inclusive_ms": 287.78908,
+          "exclusive_ms": 287.78908,
+          "exceptions": []
+        }
+      },
+      "before_first_sync_ms": 751.267273,
+      "before_first_sync_components": {
+        "check_system": {
+          "count": 3,
+          "inclusive_ms": 678.480623,
+          "exclusive_ms": 0.37793,
+          "exceptions": []
+        },
+        "system_stage": {
+          "count": 3,
+          "inclusive_ms": 678.102693,
+          "exclusive_ms": 34.048243,
+          "exceptions": []
+        },
+        "setting_parent": {
+          "count": 3,
+          "inclusive_ms": 644.0544500000001,
+          "exclusive_ms": 11.751891,
+          "exceptions": []
+        },
+        "configuration_current": {
+          "count": 3,
+          "inclusive_ms": 0.059986,
+          "exclusive_ms": 0.059986,
+          "exceptions": []
+        },
+        "match_record": {
+          "count": 3,
+          "inclusive_ms": 632.242573,
+          "exclusive_ms": 64.629081,
+          "exceptions": []
+        },
+        "activation_decode": {
+          "count": 3,
+          "inclusive_ms": 397.487629,
+          "exclusive_ms": 397.487629,
+          "exceptions": []
+        },
+        "activation_encode": {
+          "count": 3,
+          "inclusive_ms": 170.125863,
+          "exclusive_ms": 170.125863,
+          "exceptions": []
+        }
+      }
+    },
+    {
+      "job": 2,
+      "phase": "TX2",
+      "job_ms": 1151.269246,
+      "components": {
+        "check_system": {
+          "count": 4,
+          "inclusive_ms": 755.891027,
+          "exclusive_ms": 1.010113,
+          "exceptions": [
+            {
+              "type": "RuntimeError",
+              "message": "PAPER_RUNTIME_LIFETIME_CHANGED"
+            }
+          ]
+        },
+        "system_stage": {
+          "count": 3,
+          "inclusive_ms": 754.8809140000001,
+          "exclusive_ms": 27.128998,
+          "exceptions": []
+        },
+        "setting_parent": {
+          "count": 3,
+          "inclusive_ms": 727.751916,
+          "exclusive_ms": 12.09906,
+          "exceptions": []
+        },
+        "configuration_current": {
+          "count": 5,
+          "inclusive_ms": 0.09390599999999999,
+          "exclusive_ms": 0.09390599999999999,
+          "exceptions": []
+        },
+        "match_record": {
+          "count": 3,
+          "inclusive_ms": 715.5989360000001,
+          "exclusive_ms": 70.03739,
+          "exceptions": []
+        },
+        "activation_decode": {
+          "count": 3,
+          "inclusive_ms": 463.03959799999996,
+          "exclusive_ms": 463.03959799999996,
+          "exceptions": []
+        },
+        "activation_encode": {
+          "count": 3,
+          "inclusive_ms": 182.521948,
+          "exclusive_ms": 182.521948,
+          "exceptions": []
+        }
+      },
+      "before_first_sync_ms": 763.417214,
+      "before_first_sync_components": {
+        "check_system": {
+          "count": 3,
+          "inclusive_ms": 755.221365,
+          "exclusive_ms": 0.340451,
+          "exceptions": []
+        },
+        "system_stage": {
+          "count": 3,
+          "inclusive_ms": 754.8809140000001,
+          "exclusive_ms": 27.128998,
+          "exceptions": []
+        },
+        "setting_parent": {
+          "count": 3,
+          "inclusive_ms": 727.751916,
+          "exclusive_ms": 12.09906,
+          "exceptions": []
+        },
+        "configuration_current": {
+          "count": 5,
+          "inclusive_ms": 0.09390599999999999,
+          "exclusive_ms": 0.09390599999999999,
+          "exceptions": []
+        },
+        "match_record": {
+          "count": 3,
+          "inclusive_ms": 715.5989360000001,
+          "exclusive_ms": 70.03739,
+          "exceptions": []
+        },
+        "activation_decode": {
+          "count": 3,
+          "inclusive_ms": 463.03959799999996,
+          "exclusive_ms": 463.03959799999996,
+          "exceptions": []
+        },
+        "activation_encode": {
+          "count": 3,
+          "inclusive_ms": 182.521948,
+          "exclusive_ms": 182.521948,
+          "exceptions": []
+        }
+      }
+    }
+  ],
+  "guard": [
+    {
+      "age_ns": 2332406356,
+      "as_of_ns": 1795512745966584611,
+      "ceiling_sha256": "fc0a4316b45684ce966de7cd7b01f6cd8316c9e5f6062f8ce04f7ff9839a5cca",
+      "economic_audit_sequence": 10,
+      "economic_event_id": "6bf5a48d1a3926c9e36bcc0bf105e71bce9207c79ac26883586fbc2969a81c4a",
+      "facts_ceiling_sha256": "fc0a4316b45684ce966de7cd7b01f6cd8316c9e5f6062f8ce04f7ff9839a5cca",
+      "max_age_ns": 10000000000,
+      "now_utc_ns": 1795512748298990967,
+      "returned_reason": "",
+      "risk_publication_id": "6cc812f92654037b4f28727546df1a523cc07994362fe1a2db4ed801b330849d",
+      "risk_revision": 1,
+      "source_version": 2
+    },
+    {
+      "age_ns": 9768947235,
+      "as_of_ns": 1795512745966584611,
+      "ceiling_sha256": "fc0a4316b45684ce966de7cd7b01f6cd8316c9e5f6062f8ce04f7ff9839a5cca",
+      "economic_audit_sequence": 10,
+      "economic_event_id": "6bf5a48d1a3926c9e36bcc0bf105e71bce9207c79ac26883586fbc2969a81c4a",
+      "facts_ceiling_sha256": "fc0a4316b45684ce966de7cd7b01f6cd8316c9e5f6062f8ce04f7ff9839a5cca",
+      "max_age_ns": 10000000000,
+      "now_utc_ns": 1795512755735531846,
+      "returned_reason": "",
+      "risk_publication_id": "aeaaa31ab325d9beffa851916fa9a38b14e617360f5b31c8ebcb1bb09d2e4525",
+      "risk_revision": 2,
+      "source_version": 2
+    }
+  ],
+  "origin_calls": [],
+  "load_before": {
+    "target": "test3",
+    "start_utc": "2026-11-24T09:30:17.085959+00:00",
+    "end_utc": "2026-11-24T09:30:20.575125+00:00",
+    "exit": 0,
+    "output": "0.64 0.94 1.10 1/368 5204\n"
+  },
+  "load_after": {
+    "target": "test3",
+    "start_utc": "2026-11-24T09:34:27.878346+00:00",
+    "end_utc": "2026-11-24T09:34:28.016776+00:00",
+    "exit": 0,
+    "output": "1.10 1.16 1.16 1/375 5341\n"
+  },
+  "notes": "Inclusive intervals overlap. Exclusive subtracts same-thread immediate measured children only. No source guard/SQL/semantic/clock/deadline change."
+}

@@ -1,5 +1,5 @@
 {
-  "utc": "2026-11-24T09:25:45.432865+00:00",
+  "utc": "2026-11-24T09:30:52.021459+00:00",
   "status": "SOURCE_CONTRACT_DESIGN_NOT_IMPLEMENTED_OR_ACCEPTED",
   "head": "81dd5fdb01092ad4d593bc51253680e5f6a1044a",
   "heads_searched": {
@@ -81,18 +81,18 @@
       ]
     },
     "canonical_main_at_read": {
-      "head": "55655ca3a5406c16fa869589e3321756f988237f",
+      "head": "7f48caf77477d9fc8b026ea6bf08949aa1e5800e",
       "named_reference_search": [
-        "55655ca3a5406c16fa869589e3321756f988237f:src/trader_safebox/approve/keys.py:20:class ApprovalKeyProducer:",
-        "55655ca3a5406c16fa869589e3321756f988237f:src/trader_safebox/attestd/export.py:27:from trader_safebox.approve.keys import ApprovalKeyProducer",
-        "55655ca3a5406c16fa869589e3321756f988237f:src/trader_safebox/attestd/export.py:340:def create_signed_export(",
-        "55655ca3a5406c16fa869589e3321756f988237f:src/trader_safebox/attestd/export.py:346:    producer: ApprovalKeyProducer,",
-        "55655ca3a5406c16fa869589e3321756f988237f:src/trader_safebox/attestd/export.py:355:    if type(producer) is not ApprovalKeyProducer:",
-        "55655ca3a5406c16fa869589e3321756f988237f:src/trader_safebox/attestd/export.py:384:def publish_export(",
-        "55655ca3a5406c16fa869589e3321756f988237f:src/trader_safebox/gate/attest.py:38:from trader_safebox.approve.keys import ApprovalKeyProducer",
-        "55655ca3a5406c16fa869589e3321756f988237f:src/trader_safebox/gate/attest.py:138:def approval_fingerprint(producer: ApprovalKeyProducer | None) -> str:",
-        "55655ca3a5406c16fa869589e3321756f988237f:src/trader_safebox/gate/attest.py:140:    if type(producer) is not ApprovalKeyProducer:",
-        "55655ca3a5406c16fa869589e3321756f988237f:src/trader_safebox/gate/attest.py:230:    def __init__(self, path: Path, *, clock: Clock, approval: ApprovalKeyProducer | None) -> None:"
+        "7f48caf77477d9fc8b026ea6bf08949aa1e5800e:src/trader_safebox/approve/keys.py:20:class ApprovalKeyProducer:",
+        "7f48caf77477d9fc8b026ea6bf08949aa1e5800e:src/trader_safebox/attestd/export.py:27:from trader_safebox.approve.keys import ApprovalKeyProducer",
+        "7f48caf77477d9fc8b026ea6bf08949aa1e5800e:src/trader_safebox/attestd/export.py:340:def create_signed_export(",
+        "7f48caf77477d9fc8b026ea6bf08949aa1e5800e:src/trader_safebox/attestd/export.py:346:    producer: ApprovalKeyProducer,",
+        "7f48caf77477d9fc8b026ea6bf08949aa1e5800e:src/trader_safebox/attestd/export.py:355:    if type(producer) is not ApprovalKeyProducer:",
+        "7f48caf77477d9fc8b026ea6bf08949aa1e5800e:src/trader_safebox/attestd/export.py:384:def publish_export(",
+        "7f48caf77477d9fc8b026ea6bf08949aa1e5800e:src/trader_safebox/gate/attest.py:38:from trader_safebox.approve.keys import ApprovalKeyProducer",
+        "7f48caf77477d9fc8b026ea6bf08949aa1e5800e:src/trader_safebox/gate/attest.py:138:def approval_fingerprint(producer: ApprovalKeyProducer | None) -> str:",
+        "7f48caf77477d9fc8b026ea6bf08949aa1e5800e:src/trader_safebox/gate/attest.py:140:    if type(producer) is not ApprovalKeyProducer:",
+        "7f48caf77477d9fc8b026ea6bf08949aa1e5800e:src/trader_safebox/gate/attest.py:230:    def __init__(self, path: Path, *, clock: Clock, approval: ApprovalKeyProducer | None) -> None:"
       ]
     }
   },
@@ -219,6 +219,60 @@
           "line": 358,
           "end_line": 634,
           "ast_sha256": "cec2b9ea65f652e7db2d625c8edbfd535252ed4e6353823ade7339b8cfc6b15b"
+        }
+      ]
+    },
+    {
+      "path": "src/trader_safebox/gate/rootsock.py",
+      "git_blob": "4db5ca85fed1a6eb945ff39f0266a969c973b968",
+      "sha256": "29e4821c4cd25c38c767d50bada987457fac3f59d0363d1290b0b1ab6e18162c",
+      "bytes": 8303,
+      "anchors": [
+        {
+          "name": "serve_root",
+          "line": 61,
+          "end_line": 81,
+          "ast_sha256": "6638746523c21d9e12b0edcbad452136cbb50f1eb4f1b8c7afe3fc550eed5e6c"
+        },
+        {
+          "name": "serve_root_init",
+          "line": 167,
+          "end_line": 211,
+          "ast_sha256": "e30ea3f421cd72d8fc37076e336bd3c1ef3353a3d8f8c3287736fcb512c500f2"
+        }
+      ]
+    },
+    {
+      "path": "src/trader_safebox/gate/admission.py",
+      "git_blob": "4e6d2a9c2e1e5daf9f8fea7b28bc2e01d270ec8c",
+      "sha256": "0d1b1b087d97a09b8c789b58dd370f2a01d74a3572806336b42a6b169b2320ef",
+      "bytes": 14000,
+      "anchors": [
+        {
+          "name": "AcceptedConnection",
+          "line": 52,
+          "end_line": 198,
+          "ast_sha256": "a528388e1a50e57954b314e3e26ef4b41be371757edfe9618d3cefab4bd3d833"
+        }
+      ]
+    },
+    {
+      "path": "src/trader_safebox/fsio.py",
+      "git_blob": "b0dee8f77e2e193377e9f0c3dd876da1b7611df9",
+      "sha256": "8fdecaec4de8eba6573ebb2a96b181f94b9421cdaafea1092970ceb75265cbf4",
+      "bytes": 16258,
+      "anchors": [
+        {
+          "name": "WritePolicy",
+          "line": 209,
+          "end_line": 220,
+          "ast_sha256": "38bcc5e62fa9852b93f62e1e8070bca5933a4339170d819ac6608a3e8ee666e6"
+        },
+        {
+          "name": "write_atomic",
+          "line": 421,
+          "end_line": 470,
+          "ast_sha256": "d271d971c39c9c76144d39f90d4aa294a4a518db79e33cd314623437658df6ff"
         }
       ]
     },

@@ -1,0 +1,214 @@
+<<<<<<< HEAD
+_QUOTE_STATISTICS_SHA256_HEX_LENGTH = 64
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class UsdMQuoteStatistics24h:
+    """Actual USD-M rolling-window statistics; close_ms is not a local receipt time."""
+
+    symbol: str
+    venue: ContractVenue
+    quote_volume: Decimal
+    last_price: Decimal
+    open_ms: int
+    close_ms: int
+
+    def __post_init__(self) -> None:
+        _raise_on(
+            _first_fault(
+                _symbol_fault(self.symbol),
+                _decimal_fault("quote_volume", self.quote_volume),
+                _decimal_fault("last_price", self.last_price),
+                _int_fault("open_ms", self.open_ms),
+                _int_fault("close_ms", self.close_ms),
+            )
+        )
+        try:
+            require_binance_segment(self.venue)
+        except (TypeError, ValueError):
+            raise ValueError("24h statistics require the original USD-M segment") from None
+        if self.venue is not ContractVenue.USD_M:
+            raise ValueError("24h statistics require the original USD-M segment")
+        if self.last_price <= 0 or self.open_ms > self.close_ms:
+            raise ValueError("24h statistics have an invalid price or window")
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class QuoteStatistics24hObservation:
+    """Original body and parsing samples; DATA without owned UTC or caller authority."""
+
+    statistics: UsdMQuoteStatistics24h
+    body_available_mono_ns: int
+    page_accepted_mono_ns: int
+    body_sha256: str
+
+    def __post_init__(self) -> None:
+        _raise_on(
+            _first_fault(
+                _int_fault("body_available_mono_ns", self.body_available_mono_ns),
+                _int_fault("page_accepted_mono_ns", self.page_accepted_mono_ns),
+            )
+        )
+        if type(self.statistics) is not UsdMQuoteStatistics24h:
+            raise ValueError("24h observation requires exact statistics DATA")
+        if self.body_available_mono_ns > self.page_accepted_mono_ns:
+            raise ValueError("24h observation body and parsing samples are reversed")
+        if (
+            type(self.body_sha256) is not str
+            or len(self.body_sha256) != _QUOTE_STATISTICS_SHA256_HEX_LENGTH
+            or any(char not in "0123456789abcdef" for char in self.body_sha256)
+        ):
+            raise ValueError("24h observation requires the original body SHA256")
+
+
+@dataclass(frozen=True, slots=True, kw_only=True, eq=False, weakref_slot=True)
+class HubQuoteStatistics24hRead:
+    """One actual selected Hub read; its measured close time is never freshly stamped."""
+
+    symbol: str
+    venue: ContractVenue
+    observation: QuoteStatistics24hObservation
+    completed_mono_ns: int
+
+    def __post_init__(self) -> None:
+        _raise_on(
+            _first_fault(
+                _symbol_fault(self.symbol),
+                _int_fault("completed_mono_ns", self.completed_mono_ns),
+            )
+        )
+        if type(self.observation) is not QuoteStatistics24hObservation:
+            raise ValueError("Hub 24h read requires exact observed DATA")
+        statistics = self.observation.statistics
+        try:
+            require_binance_segment(self.venue)
+        except (TypeError, ValueError):
+            raise ValueError(
+                "Hub 24h read changed its selected symbol, segment or samples"
+            ) from None
+        if (
+            self.venue is not ContractVenue.USD_M
+            or statistics.venue is not self.venue
+            or statistics.symbol != self.symbol
+            or self.observation.page_accepted_mono_ns > self.completed_mono_ns
+        ):
+            raise ValueError("Hub 24h read changed its selected symbol, segment or samples")
+=======
+# Original market-channel callbacks are retained by their defining producer.
+def market_market_models_check() -> None:
+    """Authenticate only the project callbacks consumed by the native market wire."""
+    for function, code, namespace, bindings, missing in _MARKET_MARKET_MODELS_DEPENDENCIES:
+        if (
+            function.__code__ is not code
+            or function.__globals__ is not namespace
+            or any(namespace.get(key, missing) is not value for key, value in bindings)
+        ):
+            raise _MARKET_MARKET_MODELS_ERROR("MARKET_SOURCE_REFUSED")
+        function()
+    for name, owner, metaclass, mro, bindings in _MARKET_MARKET_MODELS_CLASSES:
+        current_mro = type.__getattribute__(owner, "__mro__")
+        current = type.__getattribute__(owner, "__dict__")
+        if (
+            _MARKET_MARKET_MODELS_NAMESPACE.get(name, _MARKET_MARKET_MODELS_ABSENT) is not owner
+            or type(owner) is not metaclass
+            or len(current_mro) != len(mro)
+            or any(left is not right for left, right in zip(current_mro, mro, strict=True))
+            or len(current) != len(bindings)
+            or any(
+                current.get(key, _MARKET_MARKET_MODELS_ABSENT) is not value
+                for key, value in bindings
+            )
+        ):
+            raise _MARKET_MARKET_MODELS_ERROR("MARKET_SOURCE_REFUSED")
+    for function, code, namespace, bindings, closure, contents in _MARKET_MARKET_MODELS_FUNCTIONS:
+        if (
+            function.__code__ is not code
+            or function.__globals__ is not namespace
+            or function.__closure__ is not closure
+            or any(
+                namespace.get(key, _MARKET_MARKET_MODELS_ABSENT) is not value
+                for key, value in bindings
+            )
+        ):
+            raise _MARKET_MARKET_MODELS_ERROR("MARKET_SOURCE_REFUSED")
+        try:
+            if any(
+                cell.cell_contents is not value
+                for cell, value in zip(closure or (), contents, strict=True)
+            ):
+                raise _MARKET_MARKET_MODELS_ERROR("MARKET_SOURCE_REFUSED")
+        except ValueError:
+            raise _MARKET_MARKET_MODELS_ERROR("MARKET_SOURCE_REFUSED") from None
+
+
+_MARKET_MARKET_MODELS_ABSENT: Final = object()
+_MARKET_MARKET_MODELS_ERROR: Final = ValueError
+_MARKET_MARKET_MODELS_NAMESPACE: Final = globals()
+_MARKET_MARKET_MODELS_DEPENDENCIES: Final = (MARKET_CONTRACT_FAMILY_ORIGINALS,)
+_MARKET_MARKET_MODELS_CLASSES: Final = tuple(
+    (
+        owner.__name__,
+        owner,
+        type(owner),
+        type.__getattribute__(owner, "__mro__"),
+        tuple(type.__getattribute__(owner, "__dict__").items()),
+    )
+    for owner in (
+        BookTop,
+        MarkPriceTick,
+        SessionState,
+        SymbolSnapshot,
+        DataSource,
+        SessionType,
+    )
+)
+_MARKET_MARKET_MODELS_METHODS: Final = tuple(
+    function
+    for owner, names in (
+        (BookTop, ("__init__", "__post_init__", "__setattr__")),
+        (MarkPriceTick, ("__init__", "__post_init__", "__setattr__")),
+        (SessionState, ("__init__", "__post_init__", "__setattr__")),
+        (SymbolSnapshot, ("__init__", "__post_init__", "__setattr__")),
+    )
+    for name in names
+    for descriptor in (type.__getattribute__(owner, "__dict__").get(name),)
+    for function in (descriptor.fget if type(descriptor) is property else descriptor,)
+    if type(function) is FunctionType
+)
+_MARKET_MARKET_MODELS_FUNCTIONS: Final = tuple(
+    (
+        function,
+        function.__code__,
+        function.__globals__,
+        tuple(
+            (key, function.__globals__.get(key, _MARKET_MARKET_MODELS_ABSENT))
+            for key in function.__code__.co_names
+            if key != "_MARKET_MARKET_MODELS_FUNCTIONS"
+        ),
+        function.__closure__,
+        tuple(cell.cell_contents for cell in function.__closure__ or ()),
+    )
+    for raw in (
+        market_market_models_check,
+        _raise_on,
+        _first_fault,
+        _symbol_fault,
+        _decimal_fault,
+        _int_fault,
+        _optional_int_fault,
+        _instance_fault,
+        *_MARKET_MARKET_MODELS_METHODS,
+    )
+    for function in (cast("FunctionType", raw),)
+)
+MARKET_MARKET_MODELS_ORIGINALS: Final = (
+    market_market_models_check,
+    market_market_models_check.__code__,
+    market_market_models_check.__globals__,
+    tuple(
+        (key, market_market_models_check.__globals__.get(key, _MARKET_MARKET_MODELS_ABSENT))
+        for key in market_market_models_check.__code__.co_names
+    ),
+    _MARKET_MARKET_MODELS_ABSENT,
+)
+>>>>>>> 586da4d173371b64378187d6dc93b03acc31e96a

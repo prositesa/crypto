@@ -1,0 +1,18 @@
+{
+  "status": "STATIC_ONLY_OWNED2_PLUS_EXACT_CACHE_TEST_UNION_SHADOW4",
+  "results": [
+    {
+      "check": "ruff-check-owned2",
+      "exit": 0
+    },
+    {
+      "check": "ruff-format-owned2",
+      "exit": 0
+    },
+    {
+      "check": "strict-mypy-4-exact-test-shadow",
+      "exit": 1
+    }
+  ],
+  "product_tests": 0
+}

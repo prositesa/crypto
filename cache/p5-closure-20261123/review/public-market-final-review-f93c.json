@@ -1,0 +1,74 @@
+{
+  "head": "f93c6f5e23d1cdcc20dedcd5da90b2b3cb78e82f",
+  "status": "OPEN2_SOURCE_REVIEW_ONLY",
+  "findings": [
+    {
+      "id": "PM-TEST-INIT-01",
+      "priority": "P2",
+      "title": "Failed prelaunch owner construction leaves earlier fixture/capture descriptors unclosed",
+      "file": "tests/unit/scaffold/test_public_market_startup.py",
+      "line": 176,
+      "related_files": [
+        {"file": "tests/unit/scaffold/test_public_market_startup.py", "lines": [151,152,175,177,178]},
+        {"file": "tests/support/owned_subprocess.py", "lines": [340,341,342,343,344]}
+      ],
+      "scenario": "Workers creates/binds its event socket and creates Thread(target=self.read_events), then constructs DescendantOwner outside the try that closes resources on reader-start refusal. If actual owner Popen/pidfd/READY/prctl setup refuses, DescendantOwner cleans its own established broker but Workers.close is never reached. The failed setup traceback and the self/thread bound-target cycle can retain the bound event socket until cyclic GC/session end, producing an unclosed FD/ResourceWarning later. Separately, DescendantOwner allocates its capture ExitStack before socketpair/settimeout enter the existing try; a socketpair allocation refusal leaves those earlier captures outside deterministic cleanup as well.",
+      "requested_change": "Extend initialization cleanup to cover owner construction and pre-Popen channel/capture allocation, closing only resources actually acquired while preserving the original failure and any cleanup failure. Ensure the failed Workers constructor closes its event socket even when no owner was assigned. Add narrow resource-refusal controls before READY/Popen/reader start that assert the real already-open descriptors are closed, without relying on GC.",
+      "scope": "Actual allocation/error-path descriptor lifetime; no own-code/DATA authentication or donor rejection is requested. Reviewer did not execute the scenario."
+    },
+    {
+      "id": "PM-TEST-ORDER-01",
+      "priority": "P2",
+      "title": "Close can drain before an already-admitted spawn reaches the broker",
+      "file": "tests/support/owned_subprocess.py",
+      "line": 524,
+      "related_lines": [431,434,436,453,468,518,522,525],
+      "scenario": "ThreadA passes the closing check and increments inflight in popen, then is descheduled before acquiring the private request lock/sending spawn. ThreadB close sets closing and sends stop first; the broker drains current children and returns. The admitted ThreadA then sends spawn, creates a live root and records active. close now waits for active/inflight but never sends stop to that newly admitted root. A normal long bounded run_owned call can outlive the close wait; close reaches its bound and abort refuses because a caller still retains an active root, leaving cleanup incomplete until later caller retirement/retry. New launches are blocked, but launches admitted before closing are not ordered before its drain.",
+      "requested_change": "After blocking new launches, wait for already-admitted spawn handshakes to settle before sending the stop/drain. Then retain the existing wait for active callers to explicitly release unreaped roots after SID cleanup. Add a real concurrent control gating an admitted spawn before its broker request, starting close, then releasing the spawn and proving close stops/reaps that root and leaves no child/FD or unrelated-session effect.",
+      "scope": "Actual private-owner concurrency and new-root-during-cleanup ordering, not code identity/authentication. Reviewer did not execute the scenario."
+    }
+  ],
+  "reviewer": "/root/p5_integrated_review",
+  "delegated_by": "Root Codex 01a20925",
+  "review_kind": "continued complete kernel ownership source delta review before another whole train",
+  "review_base": "e0ce52a4b9d2f83c0e3f04f853b7b63eeacb02b1",
+  "source_worktree": "C:/Users/NSDAA/.codex/worktrees/d4ff/CRYPTO/.cache/market-data-recorder-20261124",
+  "open_findings": 2,
+  "batch_disposition": "COMPLETE_FINAL_FINDING_BATCH; entire remaining initialization/resource/error/EOF/adoption/concurrency pass finished. Exactly the two findings above remain open; no further source pass is pending before the author's one repair batch.",
+  "source_hashes": {
+    "tests/support/owned_subprocess.py": "0f68cdd4d52f44cf01d480b79a6170595d75c33117caf3c53b82e6d1a12863dd",
+    "tests/unit/scaffold/test_owned_subprocess.py": "a6d5c6301d46b35760e75bb9944fd352bfb23990805b20851d5e3c597321a44d",
+    "tests/unit/scaffold/test_public_market_startup.py": "ad7f796eb065099c1db689bb046d253df381954fdbf6371e18d064c571c0d1db"
+  },
+  "closed_dispositions": [
+    {
+      "id": "PM-TEST-OWN-01",
+      "status": "CLOSED_SOURCE",
+      "evidence": "Each Workers fixture establishes its own real PR_SET_CHILD_SUBREAPER broker and READY/native owner FD before startup launch. The broker is the actual Popen parent, retains each root unreaped/native until explicit caller wait after SID cleanup, and adopts detached descendants before any worker datagram. Original caller SID custody remains reserved. Shutdown drains actual direct/adopted children with native descriptors and TERM/KILL bounds, rescans after parent exit/adoption/reaping, and reaches EOF/drain completion before reader retirement. The new early held-before-SCM cancellation/close/release control covers the previously reported window and checks unrelated-session survival."
+    },
+    {"id": "PM-DEPLOY-01", "status": "CLOSED_CACHE_TRANSPORT_CARRIED"}
+  ],
+  "reviewed_kernel_contracts": [
+    "Private broker ancestry changes do not make global pytest a subreaper; all actual roots originate under that private parent and unrelated phase/test processes are outside its children.",
+    "waitid WNOWAIT and unreaped roots preserve real process identity while pidfds bind direct/adopted children. Reaping nonroot parents is followed by fresh adoption scans; retained zombies cannot fork.",
+    "run_owned preserves local behavior without an owner; optional remote spawn keeps the same UTF8 argv/env/cwd, private captures, own-SID cleanup and explicit wait contract.",
+    "Canceled spawn before delivery closes control EOF and drains broker children. Owner close blocks new launches, waits active/inflight callers to release roots, then closes/reaps actual broker state. Root/caller errors remain visible rather than being treated as process absence.",
+    "Snapshot/control ancillary descriptors have CLOEXEC and cleanup ownership; no numeric PPID1 guess, launcher modification, PATH shim or source-origin authentication was introduced.",
+    "Lock-free signal notification, OS wakeup pipe, explicit UTF8 readers and actual two-signal control remain unchanged from the earlier source review."
+  ],
+  "retained_scope": {
+    "business_scripts": "No scripts/deploy delta frome0ce to f93c; prior integrated business source conclusions reused without remapping.",
+    "eight_payload_transport": "Cached inventory2f1619213f68929562259cf6fda644d6844b9cea289bf75f596a72e30d219120 and seed112ec8c62d2436410a4711fe983d6c9ae66fcbd7a488473cb2f226265009f2c5 plus pending manifest/receipt guard remain covered by prior bounded transport review.",
+    "prior_review": ["public-market-final-review-e7b1.json", "public-market-final-review-db4d-transport.json", "public-market-final-review-e0ce.json"]
+  },
+  "evidence_context": {
+    "delivery": "C:/Users/NSDAA/CRYPTO/.cache/integration/public-process-owner-20261124/prelaunch-owner/delivery.json",
+    "reported_focused_evidence": "Author reports Linux LegA11 and final7 controls/static5/shared pre-gate GREEN; original failures preserved. Source hashes match the delivered proof. These are separate bounded results, not reviewer-executed tests or new-head full qualification."
+  },
+  "limits": [
+    "SOURCE REVIEW ONLY. No imports, tests, qualification replay, provider requests, Docker/router or deployment by reviewer; no extra agents used.",
+    "Exact f93c source was clean/pushed at inspection. Only this delegated review JSON was written; no source/docs/git mutation.",
+    "Current user capacity allocation/probe results are separate from PR215 acceptance and do not close source findings or qualify this version.",
+    "Full shared exact-head x86/native A/B, final merge/release/deploy remain Root-owned and pending; this OPEN artifact cannot authorize release."
+  ]
+}

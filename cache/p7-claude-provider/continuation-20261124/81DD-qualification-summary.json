@@ -1,0 +1,76 @@
+{
+  "format": "p7.selected-target-qualification-summary.v1",
+  "head": "81dd5fdb01092ad4d593bc51253680e5f6a1044a",
+  "review": "C:/Users/NSDAA/CRYPTO/.cache/integration/p6-version-simplify-01a20b61/native55-target-adoption-v1/independent-review.json",
+  "review_sha256": "fdbfc86a9129e34805cfc7f58d8b2a98b84777c222ff90245a2cfce498d3422b",
+  "rows": [
+    {
+      "leg": "B",
+      "result": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\P7-NATIVE55-81DD-B-20261124\\result.json",
+      "result_sha256": "8f88c58d87ce436ed38232cfaf6f03ab60261d58019852da4b89002ed29834da",
+      "head": "81dd5fdb01092ad4d593bc51253680e5f6a1044a",
+      "base": "6680ffb9fb9031a2554e5178874b230a86728fbf",
+      "status": "GREEN",
+      "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+      "worktree_removed": true,
+      "archive_sha256": "707d2f3f03fee9a6b1fd8136e1bfefc07a4430ca807a0f965de3f16af70c1858",
+      "outcomes": {
+        "passed": 2658,
+        "skipped": 1
+      },
+      "skip_ids": {
+        "router-target only: the SafeBox SI5 latency acceptance (si-design PLAN 4.4) is judged on trader-test, not on a laptop Docker leg": [
+          "tests/safebox/gate/test_si5c_system.py::test_the_gate_adds_at_most_5_ms_p99_and_6_ms_p999"
+        ]
+      },
+      "required": [
+        "tests/architecture",
+        "tests/safebox/gate/test_si5c_system.py",
+        "tests/unit/scaffold/test_linux_cli_install_control.py",
+        "tests/unit/scaffold/test_linux_gate.py",
+        "tests/unit/scaffold/test_linux_gate_precondition.py",
+        "tests/unit/scaffold/test_linux_gate_retire.py",
+        "tests/unit/scaffold/test_linux_gate_retire_program.py",
+        "tests/unit/scaffold/test_linux_gate_router.py",
+        "tests/unit/scaffold/test_linux_gate_serial.py",
+        "tests/unit/scaffold/test_linux_si9_root_control.py",
+        "tests/unit/scaffold/test_root_namespace_view.py"
+      ]
+    },
+    {
+      "leg": "A",
+      "result": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\P7-NATIVE55-81DD-A-20261124\\result.json",
+      "result_sha256": "0de0a576593b73f02be006decb4e1569704892ccfb174176626187f7aa9cdd37",
+      "head": "81dd5fdb01092ad4d593bc51253680e5f6a1044a",
+      "base": "6680ffb9fb9031a2554e5178874b230a86728fbf",
+      "status": "GREEN",
+      "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+      "worktree_removed": true,
+      "archive_sha256": "30dd9982e4fedcf0951a978dc7130cda16ca40cfd775f5d4d016e61e9ea0f8aa",
+      "outcomes": {
+        "passed": 1205,
+        "skipped": 1
+      },
+      "skip_ids": {
+        "router-target only: the SafeBox SI5 latency acceptance (si-design PLAN 4.4) is judged on trader-test, not on a laptop Docker leg": [
+          "tests/safebox/gate/test_si5c_system.py::test_the_gate_adds_at_most_5_ms_p99_and_6_ms_p999"
+        ]
+      },
+      "required": [
+        "tests/safebox/gate/test_si5c_system.py",
+        "tests/unit/scaffold/test_linux_cli_install_control.py",
+        "tests/unit/scaffold/test_linux_gate.py",
+        "tests/unit/scaffold/test_linux_gate_precondition.py",
+        "tests/unit/scaffold/test_linux_gate_retire.py",
+        "tests/unit/scaffold/test_linux_gate_retire_program.py",
+        "tests/unit/scaffold/test_linux_gate_router.py",
+        "tests/unit/scaffold/test_linux_gate_serial.py",
+        "tests/unit/scaffold/test_linux_si9_root_control.py",
+        "tests/unit/scaffold/test_root_namespace_view.py"
+      ]
+    }
+  ],
+  "native_job": "DIAG-P7-NATIVE55-81DD-TEST2-20261124",
+  "native_scope": "RUNNING_AT_CHECKPOINT_COMPONENT_ONLY_NO_ACCEPTANCE",
+  "phase_accepted": false
+}

@@ -1,0 +1,92 @@
+{
+  "format": "p7.native55-notes-exact-consumer-contract.v1",
+  "source": "81dd5fdb01092ad4d593bc51253680e5f6a1044a",
+  "status": "READ_ONLY_DEPENDENT_CONSUMER_AUDIT",
+  "fixture": "tests/unit/deploy/test_brain_cli_install.py",
+  "old_fixture_sha256": "7bd0214e41b8e3ad9a8002bdebf060d812e4552b93e64769a3ea2e9f1e30e432",
+  "new_fixture_sha256": "PENDING_PARENT_FINAL_FIXTURE_BYTES",
+  "literal_occurrences": [
+    {
+      "path": "scripts/linux_cli_install_control.py",
+      "line": 40,
+      "role": "actual SOURCE_PINS[FIXTURE] input binding",
+      "count": 1
+    },
+    {
+      "path": "tests/unit/scaffold/test_linux_cli_install_control.py",
+      "line": 40,
+      "role": "_result fixture DATA report expected fixture_sha256 used by strict findings controls",
+      "count": 1
+    },
+    {
+      "path": "tests/unit/scaffold/test_linux_cli_install_control.py",
+      "line": 317,
+      "role": "independent exact SOURCE_PINS literal assertion",
+      "count": 1
+    }
+  ],
+  "whole_tracked_exact_pin_search_count": 3,
+  "literal_change_requirements": [
+    "Replace the one helper literal and both direct scaffold literals with SHA256 of exact final fixture candidate.",
+    "Inverse replacement of only new fixture SHA back to old must reproduce entire helper/scaffold base bytes exactly.",
+    "Keep all10other SOURCE_PINS rows, all5 WHEELS rows, all55 unique control names and every validator/function byte held for helper/scaffold pin-only adaptation.",
+    "Do not relabel historical source manifests/receipts/review files; refresh only actual new source carriers and new package metadata."
+  ],
+  "counts_held": {
+    "SOURCE_PINS": 11,
+    "other_SOURCE_PINS_rows": 10,
+    "WHEELS": 5,
+    "CONTROLS": 55,
+    "unique_controls": 55
+  },
+  "runtime_dependent_fields": [
+    {
+      "path": "scripts/linux_cli_install_control.py",
+      "line": 727,
+      "note": "run() report fixture_sha256 takes SOURCE_PINS[FIXTURE] dynamically; no extra literal."
+    },
+    {
+      "path": "scripts/linux_cli_install_control.py",
+      "line": 807,
+      "note": "findings() expected fixture_sha256 takes SOURCE_PINS[FIXTURE] dynamically; _result direct scaffold DATA literal must follow it."
+    }
+  ],
+  "unchanged_collection_contract": "Fixture is imported by official closed child and runs _native_cli_install_main explicitly. Adding an ordinary regression node in same test module does not add a source-row or native control; native55 control count remains55. validate_source retains original native-main/no-decorator and reservedparam-name source checks; do not add any new pin census/fence.",
+  "static_tool_context": {
+    "ruff_binary": "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+    "mypy_python": "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+    "logical_files": [
+      "tests/unit/deploy/test_brain_cli_install.py",
+      "scripts/linux_cli_install_control.py",
+      "tests/unit/scaffold/test_linux_cli_install_control.py"
+    ],
+    "ruff": "For each exact LF candidate, run ruff check/format --check with --stdin-filename <logical repository path> - and exact81dd pyproject config. Input bytes must avoid PowerShell text-mode CRLF conversion.",
+    "mypy": "Use .venv/Scripts/python.exe -m mypy --config-file <exact81ddcheckout>/pyproject.toml --strict --cache-dir <ownedcache> --shadow-file <logical fixture path> <candidate fixture> --shadow-file scripts/linux_cli_install_control.py <candidate helper> --shadow-file tests/unit/scaffold/test_linux_cli_install_control.py <candidate scaffold> <three logical targets>, cwd exact clean81dd checkout. This parses/types candidate files in their real import/package context; it does not import/execute product modules. Parent owns invocation.",
+    "mypy_config": {
+      "python_version": "3.13",
+      "platform": "linux",
+      "strict": true,
+      "plugins": [
+        "pydantic.mypy"
+      ],
+      "mypy_path": "src",
+      "explicit_package_bases": true,
+      "excluded_cache_roots": [
+        ".cache",
+        "_wf",
+        ".venv",
+        "docs"
+      ]
+    },
+    "warning": "Do not typecheck candidates as arbitrary .cache module names; logical --shadow-file context is needed so test/deploy imports and module identities match real source."
+  },
+  "operations": {
+    "source_edits": false,
+    "product_imports": 0,
+    "tests": 0,
+    "SSH_explicit": 0,
+    "native_jobs": 0,
+    "static_tool_invocations": 0
+  },
+  "coordination": "Start sync was prescribed by user core and started session30835; no further sync/SSH/wait was issued after parent asked Root-owned coordination. Parent can inspect original session; no override/retry/cleanup."
+}

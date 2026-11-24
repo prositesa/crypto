@@ -1,0 +1,58 @@
+{
+ "source": "9723b5c5d351585897f164ea1a4b39893a20f128",
+ "label": "DIAG-PUBLIC-PROCESS-9723-A",
+ "receipt": {
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\public-process-owner-20261124\\frozen\\DIAG-PUBLIC-PROCESS-9723-A",
+  "label": "DIAG-PUBLIC-PROCESS-9723-A",
+  "command": [
+   "scripts/linux_gate.py",
+   "pytest",
+   "--leg",
+   "A",
+   "--label",
+   "DIAG-PUBLIC-PROCESS-9723-A",
+   "--",
+   "-rP",
+   "tests/unit/scaffold/test_owned_subprocess.py::test_private_owner_allocation_refusal_closes_every_previously_acquired_fd",
+   "tests/unit/scaffold/test_public_market_startup.py::test_failed_fixture_initialization_closes_bound_socket_with_live_traceback",
+   "tests/unit/scaffold/test_owned_subprocess.py::test_close_waits_for_admitted_spawn_before_drain_and_preserves_foreign_session",
+   "tests/unit/scaffold/test_public_market_startup.py::test_partial_handoff_exception_retires_delegated_services_and_preserves_foreign_session[early-cancel]",
+   "tests/unit/scaffold/test_owned_subprocess.py::test_private_owner_reaps_multiple_detached_roots_and_preserves_foreign_session[eof]",
+   "tests/unit/scaffold/test_owned_subprocess.py::test_private_owner_reaps_multiple_detached_roots_and_preserves_foreign_session[kill]",
+   "tests/unit/scaffold/test_public_market_startup.py::test_event_reader_start_failure_retires_the_prelaunch_private_owner",
+   "tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8"
+  ],
+  "before": {
+   "utc": "2026-11-24T09:32:48Z",
+   "head": "9723b5c5d351585897f164ea1a4b39893a20f128",
+   "tree": "774c2d384b18eca22ddaa899acabdf592f56c3b5",
+   "detached": true,
+   "status_porcelain": [],
+   "tracked_files": 2518,
+   "tracked_index_sha256": "79b9f9f68968728c02c6feb49b9e396dc0d5a093195dc03aca75ea55cf49f2ac"
+  },
+  "after": {
+   "utc": "2026-11-24T09:34:48Z",
+   "head": "9723b5c5d351585897f164ea1a4b39893a20f128",
+   "tree": "774c2d384b18eca22ddaa899acabdf592f56c3b5",
+   "detached": true,
+   "status_porcelain": [],
+   "tracked_files": 2518,
+   "tracked_index_sha256": "79b9f9f68968728c02c6feb49b9e396dc0d5a093195dc03aca75ea55cf49f2ac"
+  },
+  "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+  "state": "TERMINAL",
+  "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+  "exit": 0,
+  "result_lines": [
+   "GREEN DIAG-PUBLIC-PROCESS-9723-A: pytest-A"
+  ],
+  "worktree_lock": "locked",
+  "child_pid": 584064
+ },
+ "terminal_proven": true,
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-PUBLIC-PROCESS-9723-A.zip",
+ "archive_sha256": "90d4d35c0d51f6c6b3d9c7b79fa6b3dee6353a512e9ec67919abbe0246192e80",
+ "frozen_removed": true
+}

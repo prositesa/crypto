@@ -1,0 +1,28 @@
+{
+  "status": "ACTUAL_JOINED_STATIC_ONLY",
+  "results": [
+    {
+      "check": "ruff-check",
+      "exit": 0
+    },
+    {
+      "check": "ruff-format",
+      "exit": 0
+    },
+    {
+      "check": "mypy-8",
+      "exit": 1
+    }
+  ],
+  "paths": {
+    "src/trader_domain/market_models.py": "c80720104d804cd42b004c525cf2a5c1773c6232c4ea17a2a9543d00674d48ce",
+    "tests/architecture/test_tripwires.py": "6b0ac64c7870662a2c3846525883a8116f5d86d73fbe40d901c7e78ebb58731c",
+    "tests/architecture/rules/scope_portal.py": "415a6806171582cdbacc8424472128ed146f34d0b3bcee918b315d2056d14616",
+    "tests/unit/dash/test_core.py": "f5afd7cafcbb28de4e61d79b6500c265729e9075150bde5d7e99b99cc2018c86",
+    "src/trader/sys/service/brain_current_status.py": "0b940016821d9d5d7a0c75c88f146e08393b5521b7692ef0fb03f167204d226d",
+    "src/trader/sys/service/brain_status_current.py": "4ded7b0df6e3c57e1059bdb242784433df9ce15c722ee3e5c57b81da41d8cecd",
+    "tests/unit/deploy/test_entrypoint_static.py": "d5603545ef761c82ebd6f0acd7b3508ed54e2ba9b0fad58c35e9c6ba5ad2c8df",
+    "tests/unit/scaffold/test_linux_si9_root_control.py": "d151dc6c1ebce0509fc327c86825dc938958e333129abd6557560d88b2c75bc0"
+  },
+  "jobs": 0
+}

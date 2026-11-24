@@ -1,0 +1,52 @@
+{
+  "status": "OWNED2_REVIEWED_EXACT_OPERANDS_ADOPTED_DOC_CONFLICT_UNION",
+  "owned": [
+    {
+      "path": "src/trader/sys/service/brain_current_status.py",
+      "sha256": "0b940016821d9d5d7a0c75c88f146e08393b5521b7692ef0fb03f167204d226d",
+      "stage2_3_historical_reviewed_operands_exact": true
+    },
+    {
+      "path": "src/trader/sys/service/brain_status_current.py",
+      "sha256": "4ded7b0df6e3c57e1059bdb242784433df9ce15c722ee3e5c57b81da41d8cecd",
+      "stage2_3_historical_reviewed_operands_exact": true
+    }
+  ],
+  "docs": [
+    {
+      "path": "docs/HANDOFF.md",
+      "conflict_regions": 2,
+      "both_conflict_sides_preserved": true,
+      "sha256": "7daff819a1a5c12073abb18cf6c19e7d33717538e4225a6ed112dd3c3ee120c6"
+    },
+    {
+      "path": "docs/spec/dev-error-protection.md",
+      "conflict_regions": 1,
+      "both_conflict_sides_preserved": true,
+      "sha256": "f6a27925142ad73fd809c1b1d9e7bf2ea584fc9de02e4b7f04ea3bc553829d78"
+    },
+    {
+      "path": "docs/spec/mistakes-ledger.md",
+      "conflict_regions": 2,
+      "both_conflict_sides_preserved": true,
+      "sha256": "b6a709d577d6f5b981082a9b332ed1a9241a21f880c17e99cf8d7b947a99f742"
+    },
+    {
+      "path": "docs/spec/readme-answers.md",
+      "conflict_regions": 1,
+      "both_conflict_sides_preserved": true,
+      "sha256": "9e92cc87883f70c48ad0bc39f50ea3f0a137cd233353754854a074bf1ae307ac"
+    }
+  ],
+  "jobs": 0,
+  "server": {
+    "all_Core_members_byte_held": true,
+    "all_existing_Brain_members_byte_held": true,
+    "only_new_Brain_method": "installation_retired",
+    "new_ProviderId_import": true
+  },
+  "remaining": [
+    "tests/unit/deploy/test_entrypoint_static.py",
+    "tests/unit/scaffold/test_linux_si9_root_control.py"
+  ]
+}

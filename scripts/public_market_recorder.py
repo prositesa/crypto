@@ -914,7 +914,7 @@ async def live(root: Path, symbols: list[str]) -> None:
 
 def take_lock(root: Path, name: str) -> TextIO:
     durable_directory(root)
-    handle = (root / f".{name}.lock").open("a+")
+    handle = (root / f".{name}.lock").open("a+", encoding="utf-8")
     try:
         fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
     except BaseException:

@@ -507,3 +507,8 @@ A broad RouterOS container detail request also emitted env-current; existing les
 ### Phase6 dependent Git commands continued after a native failure (Root,2026-11-24)
 
 A schema-ledger whitespace check and a separate page-result metadata writer returned nonzero, but PowerShell continued to later Git commands. Original failure outputs and ordinary corrective commits remain preserved; no readiness is inferred. The existing fail-fast lesson already prohibited this class. Canonical _wf/codex-01a20b61/checked_commit.py now checks every dependent Git subprocess, restricts explicit staged ownership and requires same-commit HANDOFF for source changes. Its workflow-only self-test injected failures at unstaged diff, staged diff and commit: all3 barriers GREEN, with no dependent commit/push after validation failure and no push after commit failure. Guard SHA2563f2ab4e7b61448892100469a4721b328758a77caa2642fafcfda38588a24582c. It imports no product code and is not Windows product-test credit. Current source/evidence acceptance limits remain in HANDOFF.
+
+
+### Fresh frozen checkout lacks ignored input parents (Root,2026-11-24)
+
+The read-only public seed transport diagnostic created its detached clean checkout, then failed before any product run because .cache/seed-transport-inputs.mkdir() assumed the ignored .cache parent existed. Original preparation failure is preserved under .cache/integration/diagnostics/DIAG-PUBLIC-SEED-TRANSPORT-db4-preparation-failure. The helper now explicitly creates input parents; the unrun clean checkout was removed through shared qualify.cleanup before preparing the new diagnostic. Preparation failure supplies no qualification credit.

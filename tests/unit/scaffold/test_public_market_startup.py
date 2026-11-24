@@ -668,16 +668,22 @@ def retire_foreign_holder(process: subprocess.Popen[str]) -> None:
 
 
 @contextlib.contextmanager
-def foreign_history_holder(lock: Path) -> Iterator[tuple[subprocess.Popen[str], int]]:
-    code = """import fcntl,signal,sys
+def foreign_history_holder(
+    lock: Path, *, nondumpable: bool = False
+) -> Iterator[tuple[subprocess.Popen[str], int]]:
+    code = """import ctypes,fcntl,signal,sys
 with open(sys.argv[1], 'a', encoding='utf-8') as handle:
     fcntl.flock(handle,fcntl.LOCK_EX)
+    if sys.argv[2]=='1':
+        library=ctypes.CDLL(None,use_errno=True)
+        if library.prctl(4,0,0,0,0):
+            raise OSError(ctypes.get_errno(),'PR_SET_DUMPABLE failed')
     print('held',flush=True)
     signal.pause()
 """
     with _setup_resources() as owned:
         foreign = subprocess.Popen(
-            [sys.executable, "-I", "-c", code, str(lock)],
+            [sys.executable, "-I", "-c", code, str(lock), str(int(nondumpable))],
             stdin=subprocess.DEVNULL,
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
@@ -755,6 +761,45 @@ def test_archive_restart_refuses_foreign_history_lock_holder_without_signalling_
         assert "outside the owned supervisor session" in result.stderr
         assert foreign.poll() is None
         assert not select.select([foreign_fd], [], [], 0)[0]
+        workers.stop()
+
+
+def test_archive_restart_ignores_unrelated_same_uid_nondumpable_child(workers: Workers) -> None:
+    workers.install()
+    lock = workers.root / "unrelated.lock"
+    with foreign_history_holder(lock, nondumpable=True) as (foreign, foreign_fd):
+        assert foreign.stdout is not None
+        assert select.select([foreign.stdout], [], [], WAIT_S)[0]
+        assert foreign.stdout.readline() == "held\n"
+        process = Path("/proc") / str(foreign.pid)
+        status = (process / "status").read_text(encoding="utf-8")
+        uid_row = next(line for line in status.splitlines() if line.startswith("Uid:"))
+        _, real_uid, effective_uid, *_ = uid_row.split()
+        assert int(real_uid) == os.getuid()
+        assert int(effective_uid) == os.getuid()
+        with pytest.raises(PermissionError):
+            list((process / "fd").iterdir())
+        assert_held(lock)
+        workers.foreground("archive")
+        original = workers.ready(frozenset({"archive"}))[0]
+        result = workers.restart_archive()
+        assert result.returncode == 0, result.stderr
+        rows = workers.observe(
+            lambda events: any(
+                row["event"] == "ready" and row["mode"] == "archive" and row["attempt"] == 2
+                for row in events
+            )
+        )
+        replacement = next(
+            row
+            for row in rows
+            if row["event"] == "ready" and row["mode"] == "archive" and row["attempt"] == 2
+        )
+        assert replacement["pid"] != original["pid"]
+        assert replacement["parent"] == original["parent"]
+        assert foreign.poll() is None
+        assert not select.select([foreign_fd], [], [], 0)[0]
+        assert_held(lock)
         workers.stop()
 
 

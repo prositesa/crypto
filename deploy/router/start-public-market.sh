@@ -78,7 +78,7 @@ def holds(pid, path):
             continue
     return False
 
-def owners(path):
+def owners(path, matches):
     if not path.exists():
         return []
     found = []
@@ -86,10 +86,16 @@ def owners(path):
         if not process.name.isdecimal():
             continue
         try:
-            if process.stat().st_uid == os.getuid() and holds(int(process.name), path):
-                found.append(int(process.name))
-        except (FileNotFoundError, ProcessLookupError):
+            if process.stat().st_uid != os.getuid():
+                continue
+            candidate = int(process.name)
+            args = command(candidate)
+        except (FileNotFoundError, ProcessLookupError, PermissionError):
             continue
+        # Unrelated same-UID helpers may be nondumpable. Only inspect descriptors
+        # after the actual closed runtime command identifies a candidate.
+        if matches(args) and holds(candidate, path):
+            found.append(candidate)
     return found
 
 def command(pid):
@@ -105,19 +111,33 @@ def restart():
         except BlockingIOError:
             print("public-market archive restart already requested")
             return
-        parent_owners = owners(launcher)
+        parent_args = [b"/bin/sh", os.fsencode(script), b"run", b"archive"]
+        parent_owners = owners(launcher, lambda args: args == parent_args)
         if len(parent_owners) != 1:
             raise RuntimeError("one active archive supervisor is required")
         parent = parent_owners[0]
         with contextlib.ExitStack() as bound:
             parent_fd = os.pidfd_open(parent)
             bound.callback(os.close, parent_fd)
-            if (command(parent) != [b"/bin/sh", os.fsencode(script), b"run", b"archive"]
+            if (command(parent) != parent_args
                     or os.getsid(parent) != parent or os.getpgid(parent) != parent
                     or not holds(parent, launcher) or not alive(parent_fd)):
                 raise RuntimeError("archive supervisor ownership changed")
-            worker_owners = owners(history)
+            expected = [b"-I", os.fsencode(recorder / "public_market_history.py"), b"loop",
+                        b"--root", os.fsencode(data / "archive"), b"--inventory",
+                        os.fsencode(recorder / "market-symbols.json"), b"--initial-plan",
+                        os.fsencode(recorder / "aggTrades-seed-plan.json")]
+            worker_owners = owners(history, lambda args: args[1:] == expected)
             if not worker_owners:
+                # Absence from readable proc metadata is not proof the lock is free.
+                if history.exists():
+                    with history.open("rb") as probe:
+                        try:
+                            fcntl.flock(probe, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                        except BlockingIOError as error:
+                            raise RuntimeError("history lock held outside the owned supervisor session") from error
+                if not alive(parent_fd) or not holds(parent, launcher):
+                    raise RuntimeError("archive supervisor ownership changed")
                 print("public-market archive supervisor is between workers; next launch reloads source")
                 return
             if len(worker_owners) != 1:
@@ -126,10 +146,6 @@ def restart():
             worker_fd = os.pidfd_open(worker)
             bound.callback(os.close, worker_fd)
             args = command(worker)
-            expected = [b"-I", os.fsencode(recorder / "public_market_history.py"), b"loop",
-                        b"--root", os.fsencode(data / "archive"), b"--inventory",
-                        os.fsencode(recorder / "market-symbols.json"), b"--initial-plan",
-                        os.fsencode(recorder / "aggTrades-seed-plan.json")]
             fields = (Path("/proc") / str(worker) / "stat").read_text(encoding="utf-8").rsplit(") ", 1)[1].split()
             if (args[1:] != expected or fields[1:4] != [str(parent)] * 3
                     or not holds(worker, history) or not holds(parent, launcher)

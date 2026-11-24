@@ -239,7 +239,31 @@ ADV12_NAMESPACE = frozenset(
 # refuses. Pure DATA: run_installed_role and its post-fence checks are unchanged.
 ROLE_PRECONDITIONS = types.MappingProxyType(
     {
+        # Core Trade owns only its protected nonce subtree, not global role prefixes.
+        "core-trade": (
+            ("caps_drop", ("PRESENT",)),
+            ("caps_required", ("PRESENT",)),
+            ("container", ("TRADER_TEST",)),
+            ("credentials", ("ROOT",)),
+            ("prefix_parents", ("ROOT_SAFE",)),
+        ),
         # The installer owns only its random /run fixture, not the global role prefixes.
+        "brain-cli-approved-installed": (
+            ("caps_drop", ("PRESENT",)),
+            ("caps_required", ("PRESENT",)),
+            ("container", ("TRADER_TEST",)),
+            ("credentials", ("ROOT",)),
+            ("prefix_parents", ("ROOT_SAFE",)),
+            ("prefixes", ("ABSENT",)),
+        ),
+        "brain-cli-installed": (
+            ("caps_drop", ("PRESENT",)),
+            ("caps_required", ("PRESENT",)),
+            ("container", ("TRADER_TEST",)),
+            ("credentials", ("ROOT",)),
+            ("prefix_parents", ("ROOT_SAFE",)),
+            ("prefixes", ("ABSENT",)),
+        ),
         "cli-installed": (
             ("caps_required", ("PRESENT",)),
             ("container", ("TRADER_TEST",)),
@@ -1962,10 +1986,22 @@ class _ReleaseSupervisor(Protocol):
 class _ReleasePrefix(_OwnedPrefix):
     """Original custody/census, with only exact source-qualified native artifact leaves."""
 
-    def __init__(self, parent: int, name: str, purpose: str) -> None:
+    def __init__(
+        self, parent: int, name: str, purpose: str, *, approved_vendor: bool = False
+    ) -> None:
         super().__init__(parent, name)
         self.purpose = purpose
         self.artifacts: dict[str, tuple[int, str]] = {}
+        if approved_vendor and purpose == "releases":
+            self.artifacts["cli-intake/claude_cli/2.1.292/bundle.tar.gz"] = (
+                BRAIN_APPROVED_BUNDLE_BYTES,
+                BRAIN_APPROVED_BUNDLE_SHA256,
+            )
+        elif approved_vendor and name == "bin":
+            self.artifacts["claude_cli/2.1.292/bin/claude"] = (
+                BRAIN_APPROVED_ARTIFACT_BYTES,
+                BRAIN_APPROVED_ARTIFACT_SHA256,
+            )
 
     def admit(self, relative: str, content: bytes, *, bundle: bool = False) -> None:
         if self.purpose == "build":
@@ -2105,10 +2141,16 @@ class _ReleaseAnchor:
 class _ReleaseTrees:
     """Only pre-absent finite test prefixes; never adopt/remove the shared /scratch base."""
 
-    def __init__(self, nonce: str) -> None:
+    def __init__(self, nonce: str, *, case: str = RELEASE_CASE) -> None:
         require(re.fullmatch(r"[0-9a-f]{32}", nonce) is not None)
-        self.build = "/scratch/" + RELEASE_CASE + "-" + nonce
-        self.names = (*RELEASE_PREFIXES, self.build)
+        require(case in {RELEASE_CASE, BRAIN_CLI_CASE, BRAIN_APPROVED_CASE})
+        self.case = case
+        self.build = "/scratch/" + case + "-" + nonce
+        self.names = (
+            *RELEASE_PREFIXES,
+            *(("/data/bin",) if case in {BRAIN_CLI_CASE, BRAIN_APPROVED_CASE} else ()),
+            self.build,
+        )
         self.anchors: dict[Path, _ReleaseAnchor] = {}
         self.prefixes: dict[str, _ReleasePrefix] = {}
         try:
@@ -2131,7 +2173,9 @@ class _ReleaseTrees:
                     if raw == "/data/releases"
                     else "other"
                 )
-                self.prefixes[raw] = _ReleasePrefix(parent.fd, path.name, purpose)
+                self.prefixes[raw] = _ReleasePrefix(
+                    parent.fd, path.name, purpose, approved_vendor=case == BRAIN_APPROVED_CASE
+                )
         except BaseException:
             self.close()
             raise
@@ -2147,7 +2191,11 @@ class _ReleaseTrees:
             prefix.create()
             record = json.dumps({"path": raw, "identity": prefix.identity}, sort_keys=True).encode()
             _role_write(directory, f"release-prefix-{i}.json", record, 0o444, timer)
-            uid, gid, mode = (1003, 1004, 0o750) if raw == "/data/releases" else (0, 0, 0o755)
+            uid, gid, mode = (
+                (1003, 1004, 0o755 if self.case in {BRAIN_CLI_CASE, BRAIN_APPROVED_CASE} else 0o750)
+                if raw == "/data/releases"
+                else (0, 0, 0o755)
+            )
             if raw == "/run/trader-vps":
                 uid, gid, mode = 0, 1004, 0o750
             os.fchown(prefix.fd, uid, gid)
@@ -2216,7 +2264,8 @@ def _release_modules(gate: ModuleType, source: dict[str, bytes]) -> tuple[Module
     return verifier, bundle, context
 
 
-def _release_payload(raw: bytes) -> dict[str, Any]:
+def _release_payload(raw: bytes, *, case: str = RELEASE_CASE) -> dict[str, Any]:
+    require(case in {RELEASE_CASE, BRAIN_CLI_CASE, BRAIN_APPROVED_CASE})
     require(type(raw) is bytes and 0 < len(raw) <= ROLE_MANIFEST_LIMIT)
     body = json.loads(raw, object_pairs_hook=_role_pairs)
     require(
@@ -2232,19 +2281,25 @@ def _release_payload(raw: bytes) -> dict[str, Any]:
             "artifacts",
         }
     )
-    require(
-        body["format"] == "linux-gate.release-native-payload.v1" and body["case"] == RELEASE_CASE
-    )
+    require(body["format"] == "linux-gate.release-native-payload.v1" and body["case"] == case)
     require(_role_hex(body["head"], 40) and _role_hex(body["source_archive_sha256"]))
     pins = body["source_files"]
     require(type(pins) is dict and 0 < len(pins) <= ROLE_FILE_COUNT_LIMIT)
     require(all(_role_source_name(name) and _role_hex(pin) for name, pin in pins.items()))
     canonical = json.dumps(pins, sort_keys=True, separators=(",", ":")).encode("ascii")
     require(body["source_sha256"] == hashlib.sha256(canonical).hexdigest())
-    require(type(body["artifacts"]) is dict and set(body["artifacts"]) == {"release-inputs.json"})
-    for row in body["artifacts"].values():
+    expected = {"release-inputs.json"}
+    if case == BRAIN_APPROVED_CASE:
+        expected.add(BRAIN_APPROVED_BUNDLE_NAME)
+    require(type(body["artifacts"]) is dict and set(body["artifacts"]) == expected)
+    for name, row in body["artifacts"].items():
         require(type(row) is dict and set(row) == {"sha256", "size"} and _role_hex(row["sha256"]))
-        require(type(row["size"]) is int and 0 < row["size"] <= ROLE_MANIFEST_LIMIT)
+        if name == BRAIN_APPROVED_BUNDLE_NAME:
+            require(
+                row == {"sha256": BRAIN_APPROVED_BUNDLE_SHA256, "size": BRAIN_APPROVED_BUNDLE_BYTES}
+            )
+        else:
+            require(type(row["size"]) is int and 0 < row["size"] <= ROLE_MANIFEST_LIMIT)
     encoded = json.dumps(body, sort_keys=True, separators=(",", ":"), ensure_ascii=True).encode(
         "ascii"
     )
@@ -2252,7 +2307,10 @@ def _release_payload(raw: bytes) -> dict[str, Any]:
     return cast("dict[str, Any]", body)
 
 
-def _release_recipe(raw: bytes, document: dict[str, Any], gate: ModuleType) -> dict[str, Any]:
+def _release_recipe(
+    raw: bytes, document: dict[str, Any], gate: ModuleType, *, case: str = RELEASE_CASE
+) -> dict[str, Any]:
+    require(case in {RELEASE_CASE, BRAIN_CLI_CASE, BRAIN_APPROVED_CASE})
     body = json.loads(raw, object_pairs_hook=_role_pairs)
     require(
         type(body) is dict
@@ -2268,9 +2326,7 @@ def _release_recipe(raw: bytes, document: dict[str, Any], gate: ModuleType) -> d
             "source_date_epoch",
         }
     )
-    require(
-        body["format"] == "linux-gate.release-native-inputs.v1" and body["case"] == RELEASE_CASE
-    )
+    require(body["format"] == "linux-gate.release-native-inputs.v1" and body["case"] == case)
     require(body["head"] == document["head"] and _role_hex(body["tree"], 40))
     require(type(body["metadata"]) is list and type(body["ignored"]) is list)
     require(
@@ -4257,3 +4313,730 @@ def run_cli_install() -> dict[str, Any]:
     sys.modules[spec.name] = module
     spec.loader.exec_module(module)
     return cast("dict[str, Any]", module.run())
+
+
+BRAIN_CLI_CASE = "brain-cli-installed"
+BRAIN_CLI_FORMAT = "linux-gate.root-control.brain-cli-installed.v1"
+BRAIN_APPROVED_CASE = "brain-cli-approved-installed"
+BRAIN_APPROVED_FORMAT = "linux-gate.root-control.brain-cli-approved-installed.v1"
+BRAIN_APPROVED_BUNDLE_NAME = "claude-cli-2.1.292-approved.tar.gz"
+BRAIN_APPROVED_BUNDLE_BYTES = 110_318_926
+BRAIN_APPROVED_BUNDLE_SHA256 = "aa1cb6e9662c6b91bf9a9ba39195f0d5905f69c61762fa4e785a3944f5a69568"
+BRAIN_APPROVED_TAR_BYTES = 250_808_320
+BRAIN_APPROVED_TAR_SHA256 = "ba65b816a32aa7538de48768295524650b886cb50a55d8c74c52438d0285d576"
+BRAIN_APPROVED_ARTIFACT_BYTES = 250_798_072
+BRAIN_APPROVED_BINARY_MODE = 0o555
+BRAIN_APPROVED_ARTIFACT_SHA256 = "24caa9e6ff13bf227049a2626f1c816fc895023050f0ec3b12dbf14d897367e0"
+BRAIN_APPROVED_TREE_SHA256 = "4e07572b4c67375cb0821c15dd042fcc62e9f2102a02c0113c0e035830725238"
+BRAIN_CLI_LIBRARY_MODES = {
+    "supervisor.py": 0o644,
+    "supervisor_image.py": 0o644,
+    "trader_release.py": 0o644,
+    "release_manifest.py": 0o644,
+    "brain_cli_install.py": 0o644,
+    "brain_root_policy.py": 0o644,
+    "brain_spawn_helper.py": 0o644,
+    "brain_account_homes.py": 0o555,
+}
+
+
+class _BrainCliWallClock(Protocol):
+    def wall_ns(self) -> int: ...
+
+
+def _brain_cli_resources(clock: _BrainCliWallClock | None) -> dict[str, Any]:
+    """Optional public metadata at this actual native boundary; never admission."""
+    from datetime import UTC, datetime  # noqa: PLC0415 -- Diagnostic observation only.
+
+    result: dict[str, Any] = {
+        "utc_before": None,
+        "loadavg": None,
+        "mem_available_kib": None,
+        "error_kind": None,
+    }
+    try:
+        if clock is not None:
+            result["utc_before"] = datetime.fromtimestamp(
+                clock.wall_ns() / 1_000_000_000, UTC
+            ).isoformat()
+        result["loadavg"] = Path("/proc/loadavg").read_text(encoding="ascii").strip()
+        for line in Path("/proc/meminfo").read_text(encoding="ascii").splitlines():
+            if line.startswith("MemAvailable:"):
+                result["mem_available_kib"] = int(line.split()[1])
+                break
+        result["utc_after"] = (
+            None
+            if clock is None
+            else datetime.fromtimestamp(clock.wall_ns() / 1_000_000_000, UTC).isoformat()
+        )
+    except (OSError, ValueError, OverflowError) as error:
+        result["error_kind"] = type(error).__name__
+        result["utc_after"] = None
+    return result
+
+
+def _brain_cli_installer_data(original: bytes, report: dict[str, Any], digest: str) -> bytes:
+    """Derive one explicitly synthetic test approval value, never product authority."""
+    parsed = ast.parse(original)
+    rows = [
+        node
+        for node in parsed.body
+        if isinstance(node, ast.AnnAssign)
+        and isinstance(node.target, ast.Name)
+        and node.target.id == "_APPROVED"
+    ]
+    require(len(rows) == 1 and rows[0].value is not None)
+    value = cast("ast.expr", rows[0].value)
+    text = original.decode("utf-8")
+    lines = text.splitlines(keepends=True)
+    start = sum(len(line) for line in lines[: value.lineno - 1]) + value.col_offset
+    end = sum(len(line) for line in lines[: cast("int", value.end_lineno) - 1]) + cast(
+        "int", value.end_col_offset
+    )
+    replacement = (
+        "MappingProxyType({('claude_cli', '2.1.292'): ApprovedBundle("
+        "artifact_member='artifact/claude_linux_arm64',binary_name='claude',"
+        f"artifact_bytes=128,artifact_sha256={digest!r},tar_bytes={report['tar_bytes']!r},"
+        f"tar_sha256={report['tar_sha256']!r},installed_tree_sha256={report['candidate_installed_tree_sha256']!r})}})"
+    )
+    derived = (text[:start] + replacement + text[end:]).encode("utf-8")
+    ast.parse(derived)
+    return derived
+
+
+def _brain_cli_fixture(
+    gate: ModuleType, source: dict[str, bytes], trees: _ReleaseTrees, timer: int
+) -> tuple[bytes, dict[str, Any]]:
+    """Synthetic approval DATA only; exactly one approval-row value is derived."""
+    builder = gate._role_captured_helper(  # noqa: SLF001
+        "scripts/deploy/build_claude_bundle.py",
+        source["scripts/deploy/build_claude_bundle.py"],
+    )
+    verifier = gate._role_captured_helper(  # noqa: SLF001
+        "scripts/deploy/verify_claude_bundle.py",
+        source["scripts/deploy/verify_claude_bundle.py"],
+        dependencies={"scripts.deploy.build_claude_bundle": builder},
+    )
+    content = bytearray(128)
+    content[:7] = b"\x7fELF\x02\x01\x01"
+    struct.pack_into("<HHI", content, 16, 3, 183, 1)
+    struct.pack_into("<H", content, 52, 64)
+    artifact = bytes(content)
+    digest = hashlib.sha256(artifact).hexdigest()
+    builder.APPROVED_BYTES, builder.APPROVED_SHA256 = len(artifact), digest
+    build = trees.prefixes[trees.build]
+    vendor = json.dumps(
+        {
+            "version": "2.1.292",
+            "platforms": {
+                "linux-arm64": {"binary": "claude", "checksum": digest, "size": len(artifact)}
+            },
+        },
+        sort_keys=True,
+    ).encode("ascii")
+    _role_write(build.fd, "fixture-vendor.json", vendor, 0o644, timer)
+    _role_write(build.fd, "fixture-claude", artifact, 0o644, timer)
+    path = Path(trees.build)
+    report = builder.build_bundle(
+        path / "fixture-vendor.json", path / "fixture-claude", path / "fixture-bundle.tar.gz"
+    )
+    checked = verifier.verify_bundle(path / "fixture-bundle.tar.gz")
+    require(checked["tar_sha256"] == report["tar_sha256"])
+    bundle = _role_source_data(path / "fixture-bundle.tar.gz")
+    # This is fixture preparation, not runtime origin/counterfeit authentication.
+    original = source["deploy/router/brain_cli_install.py"]
+    derived = _brain_cli_installer_data(original, report, digest)
+    files = {name: source["deploy/router/" + name] for name in BRAIN_CLI_LIBRARY_MODES}
+    files["brain_cli_install.py"] = derived
+    context = {
+        "format": "trader.image-context.v1",
+        "image": {"version": "0.2.1"},
+        "target": {"python": "cp314", "platform": "manylinux_2_41_aarch64"},
+        "source": {"head": "SYNTHETIC_COMPONENT_APPROVAL_ONLY", "files": len(files)},
+        "lock_sha256": hashlib.sha256(source["deps/locks/safebox.lock"]).hexdigest(),
+        "files": {
+            name: {"sha256": hashlib.sha256(data).hexdigest(), "size": len(data)}
+            for name, data in files.items()
+        },
+    }
+    files["context-manifest.json"] = json.dumps(
+        context, sort_keys=True, separators=(",", ":")
+    ).encode("ascii")
+    _release_install_context(trees, source, files, timer)
+    library = trees.prefixes["/usr/local/lib/trader-vps"]
+    for name, mode in BRAIN_CLI_LIBRARY_MODES.items():
+        if name not in RELEASE_LIBRARY:
+            _role_write(library.fd, name, files[name], mode, timer)
+    return bundle, {
+        "artifact_sha256": digest,
+        "artifact_bytes": len(artifact),
+        "original_installer_sha256": hashlib.sha256(original).hexdigest(),
+        "derived_installer_sha256": hashlib.sha256(derived).hexdigest(),
+        "tar_sha256": report["tar_sha256"],
+        "installed_tree_sha256": report["candidate_installed_tree_sha256"],
+        "context_sha256": hashlib.sha256(files["context-manifest.json"]).hexdigest(),
+        "approval_row_replacements": 1,
+    }
+
+
+def _brain_cli_consumer(  # noqa: C901, PLR0912, PLR0915 -- One original physical deploy request/poll and finite owned cleanup.
+    native: ModuleType, bundle: bytes, stage: str, ready: int, proceed: int, report: int
+) -> None:
+    keep = {ready, proceed, report}
+    for entry in Path("/proc/self/fd").iterdir():
+        descriptor = int(entry.name)
+        if descriptor >= RELEASE_FIRST_NONSTDIO_FD and descriptor not in keep:
+            with suppress(OSError):
+                os.close(descriptor)
+    os.setsid()
+    _release_drop("observe")  # Original exact deploy1003:1004/no-caps consumer role.
+    require(os.write(ready, b"R") == 1 and os.read(proceed, 1) == b"G")
+    _role_close((ready, proceed))
+    directory = native.Directory(Path("/data/releases"), 1003, 1004)
+    timer = -1
+    try:
+        receiver = native.Receiver(directory, native.NativeCommands(), None, None)
+        intake = receiver.cli_install("claude_cli", "2.1.292", bundle)
+        require(intake["state"] == "ROOT_INSTALL_PENDING")
+        port = native.NativeReleasePorts(directory)
+        timer = os.timerfd_create(time.CLOCK_MONOTONIC, flags=os.TFD_CLOEXEC | os.TFD_NONBLOCK)
+        os.timerfd_settime_ns(timer, initial=native.PROCESS_SECONDS * 1_000_000_000)
+        key = ("a" if stage == "install" else "b") * 32
+        fields = {
+            "verb": "release.cli-install",
+            "request_id": key,
+            "operation": "cli-install",
+            "provider": "claude_cli",
+            "version": "2.1.292",
+        }
+        stale = None
+        foreign: list[dict[str, Any]] = []
+        if stage != "unbound":
+            for operation in ("observe", "selfcheck"):
+                response = json.loads(
+                    port._frame(  # noqa: SLF001
+                        {
+                            "verb": "release." + operation,
+                            "request_id": "c" * 32,
+                            "operation": operation,
+                            "candidate": "1.0.0",
+                            "bundle_sha256": "0" * 64,
+                        },
+                        timer,
+                    )
+                )
+                require(response == {"accepted": False})
+                foreign.append(response)
+        if stage == "restart":
+            stale = json.loads(
+                port._frame({**fields, "verb": "release.poll", "request_id": "a" * 32}, timer)  # noqa: SLF001
+            )
+            require(stale == {"accepted": False})
+        first = json.loads(port._frame(fields, timer))  # noqa: SLF001
+        if stage == "unbound":
+            require(first == {"accepted": False})
+            payload = {"stage": stage, "first": first}
+        else:
+            require(
+                native._native_reply(  # noqa: SLF001
+                    json.dumps(first).encode("ascii"), (key, "cli-install", "claude_cli", "2.1.292")
+                )["state"]
+                == "PENDING"
+            )
+            duplicate = json.loads(port._frame(fields, timer))  # noqa: SLF001
+            require(duplicate == first)
+            fields["verb"] = "release.poll"
+            while True:
+                result = native._native_reply(  # noqa: SLF001
+                    port._frame(fields, timer),  # noqa: SLF001
+                    (key, "cli-install", "claude_cli", "2.1.292"),
+                )
+                if result["state"] != "PENDING":
+                    break
+                select.select([timer], [], [], 0.25)
+                require(os.timerfd_gettime_ns(timer)[0] > 0)
+            payload = {
+                "stage": stage,
+                "first": first,
+                "duplicate": duplicate,
+                "stale": stale,
+                "foreign": foreign,
+                "reply": result,
+            }
+        raw = json.dumps(payload, sort_keys=True, separators=(",", ":")).encode("ascii")
+        require(len(raw) <= METADATA_RECEIPT_LIMIT and os.write(report, raw) == len(raw))
+    finally:
+        primary = sys.exception()
+        failures = []
+        for descriptor in (timer, report):
+            try:
+                _role_close((descriptor,))
+            except BaseException as error:  # noqa: BLE001 -- Each descriptor is attempted once.
+                failures.append(error)
+        try:
+            directory.close()
+        except BaseException as error:  # noqa: BLE001 -- Directory retirement is independent.
+            failures.append(error)
+        if failures:
+            if primary is None:
+                raise BaseExceptionGroup("BRAIN_CLI_CONSUMER_RETIREMENT", failures)
+            raise primary from BaseExceptionGroup("brain CLI consumer cleanup", failures)
+
+
+def _brain_cli_consumer_start(
+    native: ModuleType, bundle: bytes, stage: str, timer: int
+) -> tuple[int, int, int, dict[str, Any]]:
+    reader, writer = os.pipe2(os.O_CLOEXEC)
+    ready_reader, ready_writer = os.pipe2(os.O_CLOEXEC)
+    go_reader, go_writer = os.pipe2(os.O_CLOEXEC)
+    descriptor = -1
+    try:
+        pid = os.fork()
+        if pid == 0:
+            try:
+                _brain_cli_consumer(native, bundle, stage, ready_writer, go_reader, writer)
+            finally:
+                os._exit(0 if sys.exc_info()[0] is None else 1)
+        descriptor = os.pidfd_open(pid, 0)
+        os.close(writer)
+        writer = -1
+        ready = select.select([ready_reader, descriptor, timer], [], [], None)[0]
+        _role_active(timer)
+        require(ready_reader in ready and os.read(ready_reader, 1) == b"R")
+        witness = _release_native_child(pid, descriptor, "observe")
+        require(os.write(go_writer, b"G") == 1)
+        result = pid, descriptor, reader, witness
+        reader = descriptor = -1
+        return result
+    finally:
+        primary = sys.exception()
+        try:
+            _role_close(
+                (reader, writer, ready_reader, ready_writer, go_reader, go_writer, descriptor)
+            )
+        except BaseException as failure:
+            if primary is not None:
+                raise primary from failure
+            raise
+
+
+def _brain_cli_poll(  # noqa: PLR0915 -- One original native operation/pipe/reap proof, with no alternate controller.
+    supervisor: _ReleaseSupervisor,
+    native: ModuleType,
+    bundle: bytes,
+    stage: str,
+    trees: _ReleaseTrees,
+    timer: int,
+) -> tuple[dict[str, Any], dict[str, Any], dict[str, Any] | None]:
+    pid, descriptor, reader, witness = _brain_cli_consumer_start(native, bundle, stage, timer)
+    image_run: Any = None
+    image_pid = None
+    served = 0
+    server = supervisor.control
+    require(server is not None)
+    server = cast("socket.socket", server)
+    prefix_frames = 3 if stage == "restart" else 2
+    threshold = prefix_frames + 2
+    try:
+        while True:
+            _role_active(timer)
+            trees.check_parents()
+            ready = select.select([timer, server.fileno(), descriptor], [], [], 0.25)[0]
+            _role_active(timer)
+            now = supervisor.clock.mono_ns()
+            if server.fileno() in ready:
+                supervisor._control_request(now)  # noqa: SLF001
+                served += 1
+                current = supervisor._release_run  # noqa: SLF001
+                if stage == "unbound" or served <= prefix_frames:
+                    require(current is None)
+                elif current is not None:
+                    if image_pid is None:
+                        image_run, image_pid = current, current.child.pid
+                    require(current is image_run and current.child.pid == image_pid)
+            # Retain the original operation until the actual duplicate request is observed.
+            if stage != "unbound" and served >= threshold:
+                supervisor._release_tick(now)  # noqa: SLF001
+            if descriptor in ready:
+                break
+        require(_wait(pid, timer) == 0)
+        raw = os.read(reader, METADATA_RECEIPT_LIMIT + 1)
+        require(len(raw) <= METADATA_RECEIPT_LIMIT and not os.read(reader, 1))
+        payload = json.loads(raw, object_pairs_hook=_role_pairs)
+        require(payload["stage"] == stage)
+        witness["wait_status"] = 0
+        if stage == "unbound":
+            require(
+                image_run is None
+                and supervisor._release_run is None  # noqa: SLF001
+                and payload["first"] == {"accepted": False}
+            )
+            return payload, witness, None
+        require(image_run is not None)
+        reply = payload["reply"]
+        # Preserve the actual closed Root refusal as the causal baseline, never fake success.
+        if reply["state"] != "PASS":
+            raise ControlError(
+                "BRAIN_CLI_ROOT_REFUSED:"
+                + json.dumps(reply, sort_keys=True)
+                + " IMAGE_CHILD_OUTPUT:"
+                + bytes(image_run.pending[-8192:]).decode("utf-8", errors="replace")
+            )
+        require(image_run.reaped and image_run.wait_status == 0)
+        require(image_run.uids == (0, 0, 0, 0) and image_run.eof and not image_run.failed)
+        require(supervisor._release_run is None)  # noqa: SLF001
+        require(payload["foreign"] == [{"accepted": False}, {"accepted": False}])
+        require(reply == supervisor._release_result and served >= threshold)  # noqa: SLF001
+        image = {
+            "pid": image_run.child.pid,
+            "start_ticks": image_run.group.start,
+            "uid": list(image_run.uids),
+            "wait_status": image_run.wait_status,
+            "eof": image_run.eof,
+            "reaped": image_run.reaped,
+        }
+        return payload, witness, image
+    finally:
+        primary = sys.exception()
+        try:
+            _role_close((reader, descriptor))
+        except BaseException as failure:
+            if primary is not None:
+                raise primary from failure
+            raise
+
+
+def _brain_cli_supervisor(kernel: ModuleType, *, bound: bool) -> tuple[Any, Any, Any]:
+    control = kernel.SafeDirectory(Path("/run/trader-vps"), 0)
+    keys = kernel.KeyPayload(bytearray())
+    supervisor = None
+    try:
+        sink = kernel.LogSink.for_unpersisted_output(control, keys, io.StringIO())
+        supervisor = kernel.Supervisor.for_maintenance(
+            kernel.ServiceSpec(
+                "sshd", ("/usr/sbin/sshd", "-D", "-e", "-o", "AllowUsers=deploy"), Path("/")
+            ),
+            clock=kernel.NativeClock(),
+            keys=keys,
+            run=control,
+            logs=sink,
+        )
+        if bound:
+            supervisor.bind_release_channel(cli_only=True)
+        supervisor.listen(1004)
+    except BaseException:
+        _brain_cli_close((supervisor, keys, control))
+        raise
+    else:
+        return supervisor, keys, control
+
+
+def _brain_cli_close(resources: tuple[Any, ...]) -> None:
+    failures = []
+    primary = sys.exception()
+    for resource in resources:
+        if resource is not None:
+            try:
+                resource.close()
+            except BaseException as error:  # noqa: BLE001 -- Every owned resource retires.
+                failures.append(error)
+    if failures:
+        if primary is None:
+            raise BaseExceptionGroup("BRAIN_CLI_RESOURCE_RETIREMENT_UNCONFIRMED", failures)
+        primary.add_note("BRAIN_CLI_RESOURCE_RETIREMENT_UNCONFIRMED")
+        raise primary from BaseExceptionGroup("brain CLI cleanup", failures)
+
+
+def _run_brain_cli(case: str) -> dict[str, Any]:  # noqa: PLR0915 -- One native component lifetime with independently retired original resources.
+    """Native component only: original deploy/Root channel, no provider execution."""
+    work, base, timer = _release_entry()
+    resource_observations: list[dict[str, Any]] = []
+    removed: list[str] = []
+    diagnostic_clock: _BrainCliWallClock | None = None
+    directory = payload = -1
+    trees = owner = None
+    signals = _RoleSignals()
+    try:
+        directory = os.open(base, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC)
+        document = _release_payload(
+            _role_file_bytes(directory, "role-payload.json", ROLE_MANIFEST_LIMIT),
+            case=case,
+        )
+        source = _role_source_census(work, document, timer)
+        gate = _release_gate(source["scripts/linux_gate.py"], str(work / "scripts/linux_gate.py"))
+        clock_source = gate._role_captured_helper(  # noqa: SLF001
+            "deploy/router/supervisor.py", source["deploy/router/supervisor.py"]
+        )
+        diagnostic_clock = cast("_BrainCliWallClock", clock_source.NativeClock())
+        resource_observations.append(_brain_cli_resources(diagnostic_clock))
+        with suppress(OSError):
+            print(
+                "BRAIN_CLI_RESOURCE " + json.dumps(resource_observations[-1], sort_keys=True),
+                flush=True,
+            )
+        payload = os.open(
+            "payload", os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC, dir_fd=directory
+        )
+        expected = {"release-inputs.json"}
+        if case == BRAIN_APPROVED_CASE:
+            expected.add(BRAIN_APPROVED_BUNDLE_NAME)
+        require(set(_role_directory_entries(payload)) == expected)
+        raw = _role_file_bytes(payload, "release-inputs.json", ROLE_MANIFEST_LIMIT)
+        require(
+            document["artifacts"]["release-inputs.json"]
+            == {"sha256": hashlib.sha256(raw).hexdigest(), "size": len(raw)}
+        )
+        _release_recipe(raw, document, gate, case=case)
+        require(
+            hashlib.sha256(_role_source_data(base / "snapshot.tar.gz")).hexdigest()
+            == document["source_archive_sha256"]
+        )
+        owner = _RoleChildren()
+        trees = _ReleaseTrees(base.name[-32:], case=case)
+        trees.create(timer, directory)
+        bundle, fixture = (
+            _brain_cli_approved_fixture(source, trees, payload, document["head"], timer)
+            if case == BRAIN_APPROVED_CASE
+            else _brain_cli_fixture(gate, source, trees, timer)
+        )
+        image_module, kernel, native = _release_image()
+        resources = _brain_cli_supervisor(kernel, bound=False)
+        try:
+            baseline, baseline_consumer, image = _brain_cli_poll(
+                resources[0], native, bundle, "unbound", trees, timer
+            )
+            require(image is None and not Path("/data/bin/claude_cli").exists())
+        finally:
+            _brain_cli_close(resources)
+        resources = _brain_cli_supervisor(kernel, bound=True)
+        try:
+            first, first_consumer, first_image = _brain_cli_poll(
+                resources[0], native, bundle, "install", trees, timer
+            )
+        finally:
+            _brain_cli_close(resources)
+        target = Path("/data/bin/claude_cli/2.1.292")
+        physical = [
+            (p.lstat().st_dev, p.lstat().st_ino)
+            for p in (target, target / "bin", target / "bin/claude")
+        ]
+        tree_policy = image_module._image_module(  # noqa: SLF001
+            Path("/usr/local/lib/trader-vps/brain_root_policy.py"),
+            "_native_brain_cli_physical_tree",
+        )
+        measured_tree = tree_policy.tree_sha256(target)
+        require(measured_tree == fixture["installed_tree_sha256"])
+        require(
+            (
+                _brain_cli_approved_binary_hash(target / "bin/claude", timer)
+                if case == BRAIN_APPROVED_CASE
+                else hashlib.sha256(_role_source_data(target / "bin/claude")).hexdigest()
+            )
+            == fixture["artifact_sha256"]
+        )
+        require(first["reply"]["observation"]["installed_tree_sha256"] == measured_tree)
+        resources = _brain_cli_supervisor(kernel, bound=True)
+        try:
+            require(resources[0]._release_run is None and resources[0]._release_result is None)  # noqa: SLF001
+            second, second_consumer, second_image = _brain_cli_poll(
+                resources[0], native, bundle, "restart", trees, timer
+            )
+        finally:
+            _brain_cli_close(resources)
+        require(
+            physical
+            == [
+                (p.lstat().st_dev, p.lstat().st_ino)
+                for p in (target, target / "bin", target / "bin/claude")
+            ]
+        )
+        require(
+            first["reply"]["reason"] == "CLI_TREE_INSTALLED"
+            and second["reply"]["reason"] == "CLI_TREE_ALREADY_INSTALLED"
+        )
+        require(second["reply"]["observation"]["installed_tree_sha256"] == measured_tree)
+        require(first_image is not None and second_image is not None)
+        first_image = cast("dict[str, Any]", first_image)
+        second_image = cast("dict[str, Any]", second_image)
+        require(
+            first_image["pid"] != second_image["pid"]
+            or first_image["start_ticks"] != second_image["start_ticks"]
+        )
+        require(_role_source_census(work, document, timer) == source)
+        require(_role_file_bytes(payload, "release-inputs.json", ROLE_MANIFEST_LIMIT) == raw)
+        trees.check_parents()
+    finally:
+        signals.retiring = True
+        primary = sys.exception()
+        retirement: list[BaseException] = []
+        try:
+            removed = _release_cleanup(trees, owner, (payload, directory))
+        except BaseException as failure:  # noqa: BLE001 -- The original cleanup is still attempted once.
+            retirement.append(failure)
+        finally:
+            try:
+                signals.close()
+            except BaseException as failure:  # noqa: BLE001 -- Signal retirement is independent.
+                retirement.append(failure)
+            finally:
+                resource_observations.append(_brain_cli_resources(diagnostic_clock))
+                with suppress(OSError):
+                    print(
+                        "BRAIN_CLI_RESOURCE "
+                        + json.dumps(resource_observations[-1], sort_keys=True),
+                        flush=True,
+                    )
+        if retirement:
+            debt = BaseExceptionGroup("BRAIN_CLI_NATIVE_RETIREMENT_UNCONFIRMED", retirement)
+            if primary is not None:
+                raise primary from debt
+            raise debt
+    require(not signals.interrupted)
+    _role_active(timer)
+    return {
+        "format": BRAIN_APPROVED_FORMAT if case == BRAIN_APPROVED_CASE else BRAIN_CLI_FORMAT,
+        "case": case,
+        "root_uid": list(os.getresuid()),
+        "root_gid": list(os.getresgid()),
+        "root_pid": os.getpid(),
+        "machine": os.uname().machine,
+        "python_version": ".".join(map(str, sys.version_info[:3])),
+        "source_head": document["head"],
+        "source_sha256": document["source_sha256"],
+        "source_files": len(source),
+        "source_before_after_held": True,
+        **(
+            _brain_cli_approved_proof(fixture)
+            if case == BRAIN_APPROVED_CASE
+            else {
+                "fixture_approval_only": True,
+                "fixture_artifact_bytes": fixture["artifact_bytes"],
+                "original_installer_sha256": fixture["original_installer_sha256"],
+                "derived_installer_sha256": fixture["derived_installer_sha256"],
+                "fixture_tar_sha256": fixture["tar_sha256"],
+                "fixture_context_sha256": fixture["context_sha256"],
+                "approval_row_replacements": fixture["approval_row_replacements"],
+            }
+        ),
+        "artifact_sha256": fixture["artifact_sha256"],
+        "installed_tree_sha256": measured_tree,
+        "root_replies": [first["reply"], second["reply"]],
+        "consumer_children": [first_consumer, second_consumer],
+        "image_children": [first_image, second_image],
+        "baseline_unbound": baseline,
+        "baseline_consumer": baseline_consumer,
+        "duplicate_same_job": True,
+        "restart_without_install": second["stale"] == {"accepted": False},
+        "physical_tree_unchanged": True,
+        "foreign_operations_refused": True,
+        "resource_observations": resource_observations,
+        "cleanup": "COMPLETE",
+        "removed_prefixes": removed,
+        "production_release_accepted": False,
+        "tree_pin_published": False,
+        "activated": False,
+        "executed": False,
+        "phase_accepted": False,
+    }
+
+
+def _brain_cli_approved_context(source: dict[str, bytes], head: str) -> dict[str, bytes]:
+    """Prepare original installed IMAGE bytes only; no approval DATA is edited or invented."""
+    files = {name: source["deploy/router/" + name] for name in BRAIN_CLI_LIBRARY_MODES}
+    context = {
+        "format": "trader.image-context.v1",
+        "image": {"version": "0.2.1"},
+        "target": {"python": "cp314", "platform": "manylinux_2_41_aarch64"},
+        "source": {"head": head, "files": len(files)},
+        "lock_sha256": hashlib.sha256(source["deps/locks/safebox.lock"]).hexdigest(),
+        "files": {
+            name: {"sha256": hashlib.sha256(data).hexdigest(), "size": len(data)}
+            for name, data in files.items()
+        },
+    }
+    files["context-manifest.json"] = json.dumps(
+        context, sort_keys=True, separators=(",", ":")
+    ).encode("ascii")
+    return files
+
+
+def _brain_cli_approved_fixture(
+    source: dict[str, bytes], trees: _ReleaseTrees, payload: int, head: str, timer: int
+) -> tuple[bytes, dict[str, Any]]:
+    """Actual approved vendor bytes; the original production approval table is never changed."""
+    _role_active(timer)
+    bundle = _role_file_bytes(payload, BRAIN_APPROVED_BUNDLE_NAME, BRAIN_APPROVED_BUNDLE_BYTES)
+    require(len(bundle) == BRAIN_APPROVED_BUNDLE_BYTES)
+    require(hashlib.sha256(bundle).hexdigest() == BRAIN_APPROVED_BUNDLE_SHA256)
+    _role_active(timer)
+    files = _brain_cli_approved_context(source, head)
+    _release_install_context(trees, source, files, timer)
+    library = trees.prefixes["/usr/local/lib/trader-vps"]
+    for name, mode in BRAIN_CLI_LIBRARY_MODES.items():
+        if name not in RELEASE_LIBRARY:
+            _role_write(library.fd, name, files[name], mode, timer)
+    digest = hashlib.sha256(files["brain_cli_install.py"]).hexdigest()
+    return bundle, {
+        "artifact_sha256": BRAIN_APPROVED_ARTIFACT_SHA256,
+        "artifact_bytes": BRAIN_APPROVED_ARTIFACT_BYTES,
+        "original_installer_sha256": digest,
+        "installed_installer_sha256": digest,
+        "tar_sha256": BRAIN_APPROVED_TAR_SHA256,
+        "installed_tree_sha256": BRAIN_APPROVED_TREE_SHA256,
+        "context_sha256": hashlib.sha256(files["context-manifest.json"]).hexdigest(),
+    }
+
+
+def _brain_cli_approved_binary_hash(path: Path, timer: int) -> str:
+    """Stream the one actual approved large ELF with the original custody/race/timer checks."""
+    descriptor = os.open(path, os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW | os.O_CLOEXEC)
+    try:
+        before = os.fstat(descriptor)
+        require(stat.S_ISREG(before.st_mode) and (before.st_uid, before.st_gid) == (0, 0))
+        require(before.st_nlink == 1 and stat.S_IMODE(before.st_mode) == BRAIN_APPROVED_BINARY_MODE)
+        require(before.st_size == BRAIN_APPROVED_ARTIFACT_BYTES)
+        checksum = hashlib.sha256()
+        size = 0
+        while block := os.read(descriptor, 65536):
+            _role_active(timer)
+            size += len(block)
+            require(size <= BRAIN_APPROVED_ARTIFACT_BYTES)
+            checksum.update(block)
+        require(size == BRAIN_APPROVED_ARTIFACT_BYTES)
+        require(_OwnedPrefix.identity_of(before) == _OwnedPrefix.identity_of(os.fstat(descriptor)))
+        require(_OwnedPrefix.identity_of(before) == _OwnedPrefix.identity_of(path.lstat()))
+        return checksum.hexdigest()
+    finally:
+        primary = sys.exception()
+        try:
+            os.close(descriptor)
+        except BaseException as failure:
+            if primary is not None:
+                raise primary from failure
+            raise
+
+
+def _brain_cli_approved_proof(fixture: dict[str, Any]) -> dict[str, Any]:
+    return {
+        "actual_approved_vendor": True,
+        "approval_data_overridden": False,
+        "namespace_test_only": True,
+        "original_installer_sha256": fixture["original_installer_sha256"],
+        "installed_installer_sha256": fixture["installed_installer_sha256"],
+        "bundle_bytes": BRAIN_APPROVED_BUNDLE_BYTES,
+        "bundle_sha256": BRAIN_APPROVED_BUNDLE_SHA256,
+        "tar_bytes": BRAIN_APPROVED_TAR_BYTES,
+        "tar_sha256": BRAIN_APPROVED_TAR_SHA256,
+        "artifact_bytes": BRAIN_APPROVED_ARTIFACT_BYTES,
+        "context_sha256": fixture["context_sha256"],
+    }
+
+
+def run_brain_cli_install() -> dict[str, Any]:
+    """The original synthetic channel component retains its own explicit scope."""
+    return _run_brain_cli(BRAIN_CLI_CASE)
+
+
+def run_brain_cli_approved_install() -> dict[str, Any]:
+    """Actual original-approved vendor install/reconcile only; never provider execution."""
+    return _run_brain_cli(BRAIN_APPROVED_CASE)

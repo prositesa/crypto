@@ -47,7 +47,15 @@ def _forged_target(host: object, port: object, *, name: str = "test") -> RouterT
 
 PREFIX = f"export PATH={gate.ROUTER_SYSTEM_PATH} && "
 TEST_CONTAINER = f"{gate.TARGET_MARKER}trader-test 0\n"
-CASES = (control.ROLE_CASE, control.METADATA_CASE, control.ADV12_CASE, "cli-installed")
+CASES = (
+    control.ROLE_CASE,
+    control.METADATA_CASE,
+    control.ADV12_CASE,
+    "cli-installed",
+    "core-trade",
+    gate.BRAIN_CLI_NATIVE_CASE,
+    gate.BRAIN_CLI_APPROVED_NATIVE_CASE,
+)
 PACKED = ("scripts/linux_gate.py", "scripts/linux_si9_root_control.py")
 SELF_PID = 4242
 BOOT = "6b1f2a40-0d5e-4c55-9a4e-2f1d4b7c9e10"
@@ -763,6 +771,9 @@ def test_declarations_are_closed_literals_read_from_the_packed_bytes() -> None:
     assert {case for case in CASES if "caps_drop" in loaded[case]} == {
         control.ROLE_CASE,
         control.ADV12_CASE,
+        gate.BRAIN_CLI_NATIVE_CASE,
+        "core-trade",
+        gate.BRAIN_CLI_APPROVED_NATIVE_CASE,
     }
     declared, digest = gate._precondition_declared_role(control.ADV12_CASE, {PACKED[1]: source})
     assert declared["markers"] == {"ABSENT"}
@@ -897,7 +908,7 @@ def test_s1_is_untouched_and_s2_s3_sit_before_their_effects() -> None:
         )
     } == {
         "_router_run": "4ed0d002a22da1cd2a47d32dbf3921cd75e0684a55be6ea1422c86a516fbd4a4",
-        "router_main": "13c08299da87c448a4ddf65b4971ef3fec6262d563db6759e475476b656c01e6",
+        "router_main": "83afb1eb6d7dbeb953c6b95d80afc60127bdabdde8f9feed51026cfc8fcb34af",
         "target_command": "13ee5a0df51e9388769f5d271d90cd17b205715655b61fb24f08ae2eaa00ba6d",
         "target_answer_problems": (
             "4eb4278c1e2fcaffa3db79908e38c486332804ed875d54d58191a125c799f06c"
@@ -910,6 +921,8 @@ def test_s1_is_untouched_and_s2_s3_sit_before_their_effects() -> None:
     assert "write_pack" in _call_order("_release_public_pack")
     assert "write_pack" not in s2
     order = [
+        "_brain_cli_approved_preflight",
+        "_public_source_metadata",
         "check_target",
         "_release_public_pack",
         "validate_root_role_run",
@@ -1547,7 +1560,19 @@ def _healthy_start(s2: _S2) -> None:
 
 
 def _main(s2: _S2, case: str = control.ROLE_CASE) -> tuple[int, dict[str, Any]]:
-    code = gate.router_role_main(LABEL, RouterJob("pytest", "A", (), case), s2.link)
+    code = gate.router_role_main(
+        LABEL,
+        RouterJob(
+            "pytest",
+            "B"
+            if case
+            in {gate.BRAIN_CLI_NATIVE_CASE, gate.BRAIN_CLI_APPROVED_NATIVE_CASE, "core-trade"}
+            else "A",
+            (),
+            case,
+        ),
+        s2.link,
+    )
     summary = json.loads((s2.run_dir / "summary.json").read_text(encoding="utf-8"))
     return code, summary
 
@@ -1826,6 +1851,39 @@ def _cli_fixture_run(events: list[str]) -> dict[str, Any]:
     return {}
 
 
+def _brain_cli_approved_fixture_run(events: list[str]) -> dict[str, Any]:
+    events.append("run_brain_cli_approved_install")
+    return {}
+
+
+def _brain_cli_fixture_run(events: list[str]) -> dict[str, Any]:
+    events.append("run_brain_cli_install")
+    return {}
+
+
+def _core_trade_fixture_run(events: list[str]) -> dict[str, object]:
+    """Bookkeeping simulation only; this deliberately is not a native report."""
+    events.append("run_core_trade")
+    return {"unit_dispatch_only": True}
+
+
+def _fixture_retirement_label(
+    *,
+    metadata: bool,
+    cli: bool,
+    brain_cli: bool,
+    core_trade: bool,
+    brain_cli_approved: bool = False,
+) -> str:
+    if brain_cli_approved:
+        return "retire brain_cli_approved=True"
+    if core_trade:
+        return "retire core_trade=True"
+    if brain_cli:
+        return "retire brain_cli=True"
+    return f"retire cli={cli}" if cli else f"retire metadata={metadata}"
+
+
 @pytest.fixture
 def s3_env(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Callable[..., _S3]:
     """router_role_inner_main with recorded fakes of its router-side bookkeeping."""
@@ -1836,7 +1894,11 @@ def s3_env(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Callable[..., _S3
         work = runs / run / "source" / "work"
         (work / "scripts").mkdir(parents=True)
         packed = (
-            (*PACKED, "scripts/linux_cli_install_control.py") if case == "cli-installed" else PACKED
+            *PACKED,
+            *{
+                "core-trade": ("scripts/linux_core_trade_control.py",),
+                "cli-installed": ("scripts/linux_cli_install_control.py",),
+            }.get(case, ()),
         )
         for name in packed:
             (work / name).write_bytes((gate.ROOT / name).read_bytes())
@@ -1852,8 +1914,25 @@ def s3_env(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Callable[..., _S3
             def __init__(self, _scope: object, _run: str) -> None:
                 events.append("fence")
 
-            def retire(self, _scope: object, *, metadata: bool = False, cli: bool = False) -> None:
-                events.append(f"retire cli={cli}" if cli else f"retire metadata={metadata}")
+            def retire(
+                self,
+                _scope: object,
+                *,
+                metadata: bool = False,
+                cli: bool = False,
+                brain_cli: bool = False,
+                brain_cli_approved: bool = False,
+                core_trade: bool = False,
+            ) -> None:
+                events.append(
+                    _fixture_retirement_label(
+                        metadata=metadata,
+                        cli=cli,
+                        brain_cli=brain_cli,
+                        brain_cli_approved=brain_cli_approved,
+                        core_trade=core_trade,
+                    )
+                )
 
         def retire(fence: object, lock: object, _scope: object, _run: str) -> None:
             events.append(f"inner-retire fence={fence is not None} lock={lock is not None}")
@@ -1864,6 +1943,15 @@ def s3_env(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Callable[..., _S3
 
         module.run_installed_role = runner
         module.run_cli_install = partial(_cli_fixture_run, events)
+
+        module.run_brain_cli_install = partial(_brain_cli_fixture_run, events)
+        module.run_brain_cli_approved_install = partial(_brain_cli_approved_fixture_run, events)
+
+        monkeypatch.setattr(
+            gate,
+            "_core_trade_control_module",
+            lambda: SimpleNamespace(run=partial(_core_trade_fixture_run, events)),
+        )
         monkeypatch.setattr(gate, "ROOT_ROLE_RUNS", str(runs))
         monkeypatch.setattr(gate, "ROOT", work)
         monkeypatch.setattr(os, "getresuid", lambda: (0, 0, 0), raising=False)
@@ -1878,7 +1966,17 @@ def s3_env(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Callable[..., _S3
             gate,
             "load_job",
             lambda _path: (
-                RouterJob("pytest", {"cli-installed": "B"}.get(case, "A"), (), case),
+                RouterJob(
+                    "pytest",
+                    {
+                        "cli-installed": "B",
+                        "core-trade": "B",
+                        gate.BRAIN_CLI_NATIVE_CASE: "B",
+                        gate.BRAIN_CLI_APPROVED_NATIVE_CASE: "B",
+                    }.get(case, "A"),
+                    (),
+                    case,
+                ),
                 2,
                 KEY,
             ),
@@ -1934,6 +2032,8 @@ def _refused_before_the_fence(
     assert "fence" not in env.events
     assert "run_installed_role" not in env.events  # no prefix, no child, no layout
     assert "run_cli_install" not in env.events
+    assert "run_brain_cli_install" not in env.events
+    assert "run_brain_cli_approved_install" not in env.events
     assert env.events[-1] == "inner-retire fence=False lock=True"  # the lock is released
     assert env.events.index("module") < env.events.index("inner-retire fence=False lock=True")
     return record, refused.value
@@ -2102,8 +2202,21 @@ def test_s3_reads_only_the_declared_native_fields(
         [],
     )
     assert env.events.index("module") < env.events.index("fence")
-    expected_run = "run_cli_install" if case == "cli-installed" else "run_installed_role"
+    expected_run = (
+        "run_core_trade"
+        if case == "core-trade"
+        else "run_brain_cli_approved_install"
+        if case == gate.BRAIN_CLI_APPROVED_NATIVE_CASE
+        else "run_brain_cli_install"
+        if case == gate.BRAIN_CLI_NATIVE_CASE
+        else "run_cli_install"
+        if case == "cli-installed"
+        else "run_installed_role"
+    )
     assert env.events.index("fence") < env.events.index(expected_run)
+    if case == "core-trade":
+        assert env.events.count("run_core_trade") == 1
+        assert env.events.count("retire core_trade=True") == 1
     if case == "cli-installed":
         assert env.events.count("run_cli_install") == 1
         assert env.events.count("retire cli=True") == 1
@@ -2432,6 +2545,22 @@ def test_linux_gate_precondition_pins_its_subject_constants() -> None:
         == control.ADV12_UIDS
     )
     assert dict(control.ROLE_PRECONDITIONS) == {
+        "brain-cli-installed": (
+            ("caps_drop", ("PRESENT",)),
+            ("caps_required", ("PRESENT",)),
+            ("container", ("TRADER_TEST",)),
+            ("credentials", ("ROOT",)),
+            ("prefix_parents", ("ROOT_SAFE",)),
+            ("prefixes", ("ABSENT",)),
+        ),
+        "brain-cli-approved-installed": (
+            ("caps_drop", ("PRESENT",)),
+            ("caps_required", ("PRESENT",)),
+            ("container", ("TRADER_TEST",)),
+            ("credentials", ("ROOT",)),
+            ("prefix_parents", ("ROOT_SAFE",)),
+            ("prefixes", ("ABSENT",)),
+        ),
         "cli-installed": (
             ("caps_required", ("PRESENT",)),
             ("container", ("TRADER_TEST",)),
@@ -2494,3 +2623,57 @@ def test_linux_gate_precondition_pins_its_subject_constants() -> None:
         gate.PRECONDITION_CENSUS_SHA256
         == "dd8e03dc1100e17c45021d7baba42f121da81f4583051aef31c4bbc24eb83e9c"
     )
+
+
+def test_brain_cli_s3_uses_declared_native_readers_then_one_closed_runner(
+    s3_env: Callable[..., _S3], capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Mutant: dispatch the brain case before its declaration/census or twice."""
+    env = s3_env("brain-cli-installed", _module())
+    assert gate.router_role_inner_main(env.run) == EXIT_GREEN
+    record = _printed(capsys)
+    assert record["case"] == "brain-cli-installed"
+    assert env.events.count("run_brain_cli_install") == 1
+    assert env.events.count("retire brain_cli=True") == 1
+    assert (
+        env.events.index("module")
+        < env.events.index("fence")
+        < env.events.index("run_brain_cli_install")
+    )
+
+
+def test_brain_cli_missing_declaration_refuses_before_any_fence_or_child(
+    s3_env: Callable[..., _S3], capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Mutant: omit the new case's mandatory S3 declaration check."""
+    table = dict(control.ROLE_PRECONDITIONS)
+    del table["brain-cli-installed"]
+    env = s3_env("brain-cli-installed", _module(ROLE_PRECONDITIONS=table))
+    _record, refused = _refused_before_the_fence(env, capsys, ["DECLARATION"])
+    assert refused.words == ("DECLARATION",)
+
+
+def test_approved_brain_cli_s3_declares_then_runs_one_original_runner(
+    s3_env: Callable[..., _S3], capsys: pytest.CaptureFixture[str]
+) -> None:
+    env = s3_env("brain-cli-approved-installed", _module())
+    assert gate.router_role_inner_main(env.run) == EXIT_GREEN
+    record = _printed(capsys)
+    assert record["case"] == "brain-cli-approved-installed"
+    assert env.events.count("run_brain_cli_approved_install") == 1
+    assert env.events.count("retire brain_cli_approved=True") == 1
+    assert (
+        env.events.index("module")
+        < env.events.index("fence")
+        < env.events.index("run_brain_cli_approved_install")
+    )
+
+
+def test_approved_brain_cli_missing_declaration_refuses_before_fence(
+    s3_env: Callable[..., _S3], capsys: pytest.CaptureFixture[str]
+) -> None:
+    table = dict(control.ROLE_PRECONDITIONS)
+    del table["brain-cli-approved-installed"]
+    env = s3_env("brain-cli-approved-installed", _module(ROLE_PRECONDITIONS=table))
+    _, refused = _refused_before_the_fence(env, capsys, ["DECLARATION"])
+    assert refused.words == ("DECLARATION",)

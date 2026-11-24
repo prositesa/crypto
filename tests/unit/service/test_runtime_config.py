@@ -10,8 +10,8 @@ from tests.unit.config.support import row
 from tests.unit.execution.test_reservations_handoff import handoff_rig
 from tests.unit.service.test_app import settings_at
 from tests.unit.store.test_native_configuration import _seed_data
+from trader.admin.native_configuration import ConfigurationHistoryAbsentError
 from trader.config.keys import EXEC_GATE_READ_TIMEOUT_MS
-from trader.config.native_runtime import ConfigurationHistoryAbsentError
 from trader.store.repos.configuration import ConfigurationUnavailableError
 from trader.sys.service.runtime_config import (
     NativeRuntimeConfiguration,

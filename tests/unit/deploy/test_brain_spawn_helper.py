@@ -40,6 +40,42 @@ if TYPE_CHECKING:
     from collections.abc import Callable, Iterator
 
 
+import asyncio
+from typing import TYPE_CHECKING
+
+from deploy.router import brain_root_policy as image_policy
+from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
+from tests.unit.brain.cli_fixtures import load
+from tests.unit.brain.fakecli import fixture_path, read_observation, write_fake
+from tests.unit.brain.test_wire import call_request
+
+from trader_domain.brain_catalog import ProviderId
+from trader_domain.brain_specs import CLAUDE_SPEC, render_argv, render_env
+from trader_domain.brain_wire import BrainCallRequest, BrainCallResult, BrainReason, CallOutcome
+from trader_harness.supervisor.attest_client import (
+    AttestCallClient,
+    CallContext,
+    encode_call_payload,
+)
+from trader_harness.supervisor.attest_output import RunKind
+from trader_harness.supervisor.invocation import _WorkPort
+from trader_harness.supervisor.runner import AdmissionRefusal, BrainRunner, RunnerScope
+from trader_harness.supervisor.startup import guard_process
+from trader_safebox.attestd.execution import AccountBinding, HelperExecution
+from trader_safebox.attestd.helper_client import HELPER_SOCKET, HelperClient, _request
+from trader_safebox.attestd.protocol import BoundCall, bind_call, decode_call, encode_call
+from trader_safebox.attestd.render import RenderedPrompt, render_prompt
+from trader_safebox.attestd.runtime import LISTEN_PATH, relisten
+from trader_safebox.attestd.server import AttestServer
+from trader_safebox.attestd.slots import SlotPool
+from trader_safebox.attestd.spawn_profile import load_profiles
+from trader_safebox.vault.clock import SystemClock as SafeBoxClock
+
+if TYPE_CHECKING:
+    from trader_safebox import wire
+    from trader_safebox.attestd.spawn_profile import LaunchProfile, ProfileTable
+
+
 @pytest.fixture
 def real_pipes() -> Iterator[tuple[int, ...]]:
     descriptors = (*os.pipe2(os.O_CLOEXEC), *os.pipe2(os.O_CLOEXEC), *os.pipe2(os.O_CLOEXEC))
@@ -314,7 +350,7 @@ def _load_protected_fixture_kernel(root: Path) -> None:
     helper._root_file(Path(helper.__file__).absolute())
 
 
-def _root_fixture() -> _Fixture:
+def _root_fixture(*, composed: bool = False) -> _Fixture:
     if sys.platform != "linux" or os.geteuid() != _ROOT_UID:
         raise RuntimeError("ROOT_NATIVE_INFRA: actual Linux root required")
     helper._root_main()
@@ -343,7 +379,11 @@ def _root_fixture() -> _Fixture:
         text = help_result.stdout.decode("utf-8")
         if help_result.returncode != 0 or not all(option in text for option in required):
             raise RuntimeError("ROOT_NATIVE_INFRA: required native wrapper feature missing")
-    root = Path(tempfile.mkdtemp(prefix="brain-image-fixture-", dir="/run"))
+    if composed:
+        root = Path("/run/brain/fixture/kernel")
+        root.mkdir(mode=0o755)
+    else:
+        root = Path(tempfile.mkdtemp(prefix="brain-image-fixture-", dir="/run"))
     root.chmod(0o755)
     for name in ("image", "bin", "home"):
         (root / name).mkdir(mode=0o755)
@@ -2530,6 +2570,555 @@ def _native_protocol_main() -> None:
         )
     finally:
         shutil.rmtree(fixture.root)
+
+
+# B6 composed lower-chain fixture: consumed ONLY by the existing owned role.
+@dataclass(frozen=True, slots=True)
+class CorpusCase:
+    """Exact first two call cells; no arbitrary execution or mutable request knobs."""
+
+    scenario: str
+    request: BrainCallRequest
+    context: CallContext
+    call: BoundCall
+    profiles: ProfileTable
+    binding: AccountBinding
+    rendered: RenderedPrompt
+    observation: Path
+    tree: Path
+
+
+def prepare_case(
+    scenario: str,
+    request: BrainCallRequest,
+    profiles: ProfileTable,
+    home: Path,
+    observation: Path,
+    *,
+    charter: bytes,
+) -> CorpusCase:
+    """Root stages only the original fake in its ALREADY owned fixed test namespace.
+
+    The role owner supplies a native request with a fresh real-clock deadline and
+    synthetic account metadata. No default deadline or all-zero authority hash is
+    manufactured here. Its source archive must contain the original driver/corpus.
+    """
+    assert os.getresuid() == (0, 0, 0)
+    assert scenario in {"S01", "S09"}
+    account = request.account_id
+    expected_home = Path("/home/ai/claude/accounts") / account / "home"
+    assert home == expected_home
+    assert home.is_dir()
+    assert home.lstat().st_uid == 1101
+    assert home.lstat().st_mode & 0o777 == 0o700
+    assert not observation.exists()
+    assert observation.parent.is_dir()
+    assert observation.parent.lstat().st_uid == 1101
+    base = profiles.listed_peer(1131)
+    tree = Path("/data/bin/claude_cli") / base.version
+    binary_dir = tree / "bin"
+    assert binary_dir.is_dir()
+    launcher = write_fake(binary_dir, ProviderId.CLAUDE_CLI, scenario, observe=observation)
+    # The genuine immutable-tree algorithm measures the fixture's actual bytes;
+    # this pin is local test DATA and never enters the vendor approval table.
+    launcher.chmod(0o555)
+    launcher.with_name(launcher.name + ".json").chmod(0o444)
+    pin = image_policy.tree_sha256(tree)
+    profile = replace(base, binary=str(launcher), tree_sha256=pin)
+    table = replace(
+        profiles,
+        profiles=tuple(
+            profile if row.provider == base.provider else row for row in profiles.profiles
+        ),
+    )
+    table.__post_init__()
+    assert profile.outer_timeout_ms is not None
+    assert request.deadline_utc_ns > SystemClock().now_utc_ns()
+    context = CallContext(
+        ProviderId.CLAUDE_CLI,
+        profile.runner_uid,
+        "cal_" + "1" * 26,
+        None,
+        RunKind.FORECASTER,
+        request,
+        schema_json='{"type":"object"}',
+    )
+    call = bind_call(
+        decode_call(encode_call_payload(context, request)), peer_uid=1131, profiles=table
+    )
+    rendered = render_prompt(call, charter.decode("utf-8"))
+    payload_hash = hashlib.sha256(encode_call(call.request)).hexdigest()
+    # This is the hash of exact synthetic fixture DATA, not a Core journal claim.
+    context_hash = hashlib.sha256(
+        b"B6-composed-synthetic-account-context-v1\0" + payload_hash.encode("ascii")
+    ).hexdigest()
+    binding = AccountBinding(
+        account,
+        profile.provider,
+        profile.cli_uid,
+        str(home),
+        f"calls/{call.request.call_id}.{payload_hash}.json",
+        context_hash,
+    )
+    # Reuse the actual external-wire validator before workers are started.
+    _request(call, rendered, binding)
+    return CorpusCase(scenario, request, context, call, table, binding, rendered, observation, tree)
+
+
+class FixtureAccounts:
+    """Explicit test DATA boundary; it is never installed as the production Core reader."""
+
+    def __init__(self, case: CorpusCase) -> None:
+        self.case = case
+
+    async def bind(self, _profile: LaunchProfile, _account_id: str) -> AccountBinding:
+        raise AssertionError("this case must never sign in or select an account")
+
+    async def for_call(self, call: BoundCall) -> AccountBinding:
+        assert call == self.case.call
+        return self.case.binding
+
+    async def revalidate(
+        self, binding: AccountBinding, profile: LaunchProfile, *, call: BoundCall | None = None
+    ) -> AccountBinding:
+        assert call == self.case.call
+        assert profile == self.case.call.profile
+        assert binding == self.case.binding
+        return binding
+
+
+class FixtureCharter:
+    def __init__(self, case: CorpusCase) -> None:
+        self.case = case
+
+    async def charter_core(self) -> bytes:
+        return self.case.rendered.charter_core
+
+
+class NoAttestation:
+    """A FORECASTER cell must never manufacture a successful SafeBox ACK."""
+
+    async def submit(self, _frame: wire.AttestFrame) -> bool:
+        raise AssertionError("non-attested case reached the attestation receiver")
+
+
+async def attestd_worker(
+    case: CorpusCase, listener: socket.socket, *, ready: asyncio.Event, finished: asyncio.Event
+) -> None:
+    """Original UID1120 worker; real peer, pool, drain, sealed output and helper client.
+
+    The original role owns worker launch/stop and both Events. No start_call,
+    receive-descriptor, drainer, classifier, clock or peer check is replaced.
+    """
+    assert os.getresuid() == (1120, 1120, 1120)
+    assert listener.getsockname() == str(LISTEN_PATH)
+    listener.settimeout(0.0)
+    await relisten(listener, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+    clock = SafeBoxClock()
+    helper = HelperClient(
+        clock,
+        frame_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+        cleanup_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+    )
+    slots = SlotPool(case.profiles)
+    execution = HelperExecution(
+        case.profiles,
+        helper,
+        clock,
+        charter=FixtureCharter(case),
+        accounts=FixtureAccounts(case),
+    )
+    server = AttestServer(
+        case.profiles,
+        slots,
+        execution=execution,
+        attestation=NoAttestation(),
+        frame_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+    )
+    endpoint = await server.start(listener)
+    listener.listen(16)
+    try:
+        ready.set()
+        async with asyncio.timeout(FUNCTIONAL_JOURNAL_WAIT_MS / 1000):
+            await finished.wait()
+        # Owner signals only AFTER the runner exchange and helper receipt finish.
+        assert slots.snapshot().total == 0
+    finally:
+        endpoint.close()
+        await endpoint.wait_closed()
+        helper.close_identity()
+
+
+async def runner_worker(case: CorpusCase) -> BrainCallResult | AdmissionRefusal:
+    """Original UID1131 BrainRunner with its real one-use authenticated client."""
+    assert os.getresuid() == (1131, 1131, 1131)
+    spec = replace(CLAUDE_SPEC, tree_sha256=case.call.profile.tree_sha256)
+    clock = SystemClock()
+    client = AttestCallClient(
+        case.context,
+        clock,
+        endpoint=LISTEN_PATH,
+        frame_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+        cancel_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+    )
+    runner = BrainRunner(
+        RunnerScope(spec, case.request.account_id, Path(case.binding.home)),
+        clock,
+        _WorkPort(client),
+    )
+    result = await runner.run(case.request, run_dir=Path("/run/brain/composed-b6"))
+    expected = load(fixture_path(ProviderId.CLAUDE_CLI, case.scenario))
+    assert isinstance(result, BrainCallResult)
+    if case.scenario == "S01":
+        assert result.outcome is CallOutcome.OK
+        assert result.output_json == expected.expect_output_json
+        assert result.exit_code == expected.exit_code == 0
+        assert result.reason is None
+        assert result.lockdown_ok
+    else:
+        assert result.outcome is CallOutcome.ABSTAIN
+        assert result.reason is BrainReason.LOCKDOWN_VIOLATION
+        assert result.output_json is None
+        assert not result.lockdown_ok
+    assert not runner._in_flight
+    return result
+
+
+@dataclass(frozen=True, slots=True)
+class CorpusPolicy:
+    """Original IMAGE synthetic-kernel fixture policy, never SF1 or vendor approval.
+
+    This reuses the existing root-fixture policy seam. The only accepted request
+    is the actual helper-client encoding of this exact non-attested corpus call.
+    """
+
+    case: CorpusCase
+    clock: SystemClock
+    protocol_version: int = 1
+
+    def resolve(self, data: bytes) -> helper.Launch:
+        case = self.case
+        assert data == _request(case.call, case.rendered, case.binding)
+        profile = case.call.profile
+        remaining_ms = (case.request.deadline_utc_ns - self.clock.now_utc_ns()) // 1_000_000
+        timeout_ms = profile.timeout_budget_ms(
+            category=case.call.request.kind.value, remaining_ms=remaining_ms
+        )
+        return helper.Launch(
+            profile.provider,
+            profile.cli_uid,
+            Path(profile.binary),
+            Path(case.binding.home),
+            profile.tree_sha256,
+            timeout_ms,
+            kind=case.call.request.kind.value,
+            model=case.call.request.model,
+            system=case.rendered.system,
+            prompt=case.rendered.prompt,
+            schema=case.rendered.schema or b"",
+            protocol_version=1,
+        )
+
+    def verify_tree(self, launch: helper.Launch) -> None:
+        assert image_policy.tree_sha256(self.case.tree) == launch.tree_sha256
+
+    def render(self, launch: helper.Launch, paths: helper.RunPaths) -> helper.Invocation:
+        assert launch.timeout_ms is not None
+        arguments = render_argv(
+            CLAUDE_SPEC,
+            {
+                "schema_json": launch.schema.decode("ascii"),
+                "model": launch.model,
+                "system_file": str(paths.inputs / "system.txt"),
+            },
+        )
+        environment = render_env(
+            CLAUDE_SPEC,
+            {
+                "home": str(launch.home),
+                "tmp": str(paths.temporary),
+                "api_timeout_ms": str(max(1, launch.timeout_ms - 2000)),
+            },
+        )
+        return helper.Invocation(
+            arguments, environment, launch.system, launch.prompt, launch.schema
+        )
+
+
+def helper_connection(
+    case: CorpusCase, connection: socket.socket, *, fixture: _Fixture
+) -> helper.Exit:
+    """One connection on the original role-owned helper listener; no new Root entry."""
+    assert os.getresuid() == (0, 0, 0)
+    assert connection.getsockname() == str(HELPER_SOCKET)
+    result = helper.serve_connection(
+        connection,
+        policy=CorpusPolicy(case, fixture.clock),
+        clock=fixture.clock,
+        run_root=fixture.runs,
+        request_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+    )
+    assert isinstance(result, helper.Exit)
+    assert result.cleanup == "COMPLETE"
+    assert result.protocol_version == 1
+    assert not any(fixture.runs.iterdir())
+    seen = read_observation(case.observation)
+    assert seen["scenario"] == case.scenario
+    assert seen["fds"] == [0, 1, 2]
+    assert seen["cwd_empty"] is True
+    assert seen["stdin_sha256"] == hashlib.sha256(case.rendered.prompt).hexdigest()
+    arguments = seen["argv"]
+    assert isinstance(arguments, list)
+    assert arguments[arguments.index("--tools") + 1] == ""
+    assert arguments[arguments.index("--disallowedTools") + 1] == "mcp__*"
+    assert "--bare" not in arguments
+    assert seen["pid"] == seen["pgid"] == seen["sid"]
+    assert seen["env_names"] == sorted(
+        dict(
+            render_env(
+                CLAUDE_SPEC,
+                {
+                    "home": case.binding.home,
+                    "tmp": "unused-name-only",
+                    "api_timeout_ms": "unused-name-only",
+                },
+            )
+        )
+    )
+    return result
+
+
+async def _b6_read_one(descriptor: int) -> bytes:
+    loop = asyncio.get_running_loop()
+    future: asyncio.Future[bytes] = loop.create_future()
+
+    def available() -> None:
+        if not future.done():
+            future.set_result(os.read(descriptor, 1))
+
+    loop.add_reader(descriptor, available)
+    try:
+        async with asyncio.timeout(FUNCTIONAL_JOURNAL_WAIT_MS / 1000):
+            return await future
+    finally:
+        loop.remove_reader(descriptor)
+
+
+def _b6_worker(
+    role: str,
+    case: CorpusCase,
+    listener: socket.socket,
+    report: int,
+    proceed: int,
+    finish: int,
+    parent: int,
+) -> None:
+    """A fork owned by the existing Root courier; never a Root command entry."""
+    assert role in {"attestd", "runner"}
+    custody = sys.modules["_governed_installed_role_control"]
+    retained = {0, 1, 2, report, proceed}
+    if role == "attestd":
+        retained.update((listener.fileno(), finish))
+    helper._close_except(retained)
+    custody._b6_worker_drop(role, parent)
+    guard_process()
+    assert _fd_set() == retained
+    assert os.write(report, b"R") == 1
+    assert os.read(proceed, 1) == b"G"
+    os.close(proceed)
+
+    async def serve() -> None:
+        ready, finished = asyncio.Event(), asyncio.Event()
+        task = asyncio.create_task(attestd_worker(case, listener, ready=ready, finished=finished))
+        try:
+            async with asyncio.timeout(FUNCTIONAL_JOURNAL_WAIT_MS / 1000):
+                await ready.wait()
+            assert os.write(report, b"L") == 1
+            assert await _b6_read_one(finish) == b"F"
+            finished.set()
+            await task
+        finally:
+            if not task.done():
+                task.cancel()
+            await asyncio.gather(task, return_exceptions=True)
+            os.close(finish)
+
+    try:
+        if role == "attestd":
+            asyncio.run(serve())
+            result: dict[str, object] = {"retired": True}
+        else:
+            value = asyncio.run(runner_worker(case))
+            assert isinstance(value, BrainCallResult)
+            result = {
+                "outcome": value.outcome.value,
+                "reason": None if value.reason is None else value.reason.value,
+                "detail_code": value.detail_code,
+            }
+        encoded = json.dumps(result, sort_keys=True, separators=(",", ":")).encode("ascii")
+        assert os.write(report, encoded) == len(encoded)
+    finally:
+        os.close(report)
+
+
+def _b6_start_worker(
+    role: str, case: CorpusCase, listener: socket.socket, finish: int
+) -> tuple[int, int, int, int, dict[str, object]]:
+    custody = sys.modules["_governed_installed_role_control"]
+    reader = writer = go_read = go_write = pidfd = -1
+    parent = os.getpid()
+    try:
+        reader, writer = os.pipe2(os.O_CLOEXEC)
+        go_read, go_write = os.pipe2(os.O_CLOEXEC)
+        pid = os.fork()
+        if pid == 0:
+            status = 1
+            try:
+                _b6_worker(role, case, listener, writer, go_read, finish, parent)
+                status = 0
+            finally:
+                os._exit(status)
+        closing, writer = writer, -1
+        os.close(closing)
+        closing, go_read = go_read, -1
+        os.close(closing)
+        pidfd = os.pidfd_open(pid, 0)
+        ready = select.select([reader, pidfd, 3], [], [], None)[0]
+        custody._role_active(3)
+        assert reader in ready
+        assert os.read(reader, 1) == b"R"
+        witness = custody._release_native_child(pid, pidfd, "brain-" + role)
+        witness["role"] = role
+        assert os.write(go_write, b"G") == 1
+        result = pid, pidfd, reader, go_write, witness
+        reader = pidfd = go_write = -1
+        return result
+    finally:
+        primary = sys.exception()
+        try:
+            custody._role_close((reader, writer, go_read, go_write, pidfd))
+        except BaseException as failure:
+            if primary is not None:
+                raise primary from failure
+            raise
+
+
+def native_composed_case(fixture: _Fixture, scenario: str) -> dict[str, object]:  # noqa: PLR0915 -- One original Root-owned pipe/worker/receipt lifetime.
+    """Two actual workers inside the ORIGINAL courier's already owned fixed prefixes."""
+    custody = sys.modules["_governed_installed_role_control"]
+    assert scenario in {"S01", "S09"}
+    request = call_request(
+        deadline_utc_ns=fixture.clock.now_utc_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
+    )
+    home = Path("/home/ai/claude/accounts") / request.account_id / "home"
+    observe = home / (scenario + ".json")
+    tree = Path("/data/bin/claude_cli/2.1.292")
+    (tree / "bin").mkdir(parents=True, exist_ok=True)
+    for directory in (tree.parent, tree, tree / "bin"):
+        directory.chmod(0o755)
+    home.mkdir(parents=True, mode=0o700, exist_ok=True)
+    for directory in (home.parents[2], home.parents[1], home.parent):
+        directory.chmod(0o711)
+    home.chmod(0o700)
+    os.chown(home, 1101, 1101)
+    table = load_profiles(
+        (Path(__file__).parents[3] / "src/trader_safebox/attestd/data/deciders.toml").read_bytes()
+    )
+    case = prepare_case(
+        scenario,
+        request,
+        table,
+        home,
+        observe,
+        charter=b"Synthetic B6 non-attested fixture charter",
+    )
+    finish_read = finish_write = -1
+    children: list[tuple[int, int, int, int, dict[str, object]]] = []
+    helper_listener: socket.socket | None = None
+    attest_listener: socket.socket | None = None
+    try:
+        finish_read, finish_write = os.pipe2(os.O_CLOEXEC)
+        helper_listener = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+        attest_listener = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+        helper_listener.bind(str(HELPER_SOCKET))
+        os.chown(HELPER_SOCKET, 0, 1120)
+        HELPER_SOCKET.chmod(0o660)
+        helper_listener.listen(1)
+        helper_identity = HELPER_SOCKET.lstat()
+        attest_listener.bind(str(LISTEN_PATH))
+        os.chown(LISTEN_PATH, 0, 1110)
+        LISTEN_PATH.chmod(0o660)
+        attest_listener.listen(16)
+        attest_identity = LISTEN_PATH.lstat()
+        attester = _b6_start_worker("attestd", case, attest_listener, finish_read)
+        children.append(attester)
+        closing, finish_read = finish_read, -1
+        os.close(closing)
+        ready = select.select([attester[2], attester[1], 3], [], [], None)[0]
+        custody._role_active(3)
+        assert attester[2] in ready
+        assert os.read(attester[2], 1) == b"L"
+        runner = _b6_start_worker("runner", case, attest_listener, -1)
+        children.append(runner)
+        ready = select.select([helper_listener.fileno(), runner[1], attester[1], 3], [], [], None)[
+            0
+        ]
+        custody._role_active(3)
+        assert helper_listener.fileno() in ready
+        connection, _ = helper_listener.accept()
+        helper_connection(case, connection, fixture=fixture)
+        assert custody._wait(runner[0], 3) == 0
+        runner[4]["wait_status"] = 0
+        assert os.write(finish_write, b"F") == 1
+        assert custody._wait(attester[0], 3) == 0
+        attester[4]["wait_status"] = 0
+        for path, identity in ((HELPER_SOCKET, helper_identity), (LISTEN_PATH, attest_identity)):
+            current = path.lstat()
+            assert (current.st_dev, current.st_ino) == (identity.st_dev, identity.st_ino)
+            path.unlink()
+        runner_data = json.loads(os.read(runner[2], 4096))
+        assert json.loads(os.read(attester[2], 4096)) == {"retired": True}
+        seen = read_observation(observe)
+        observation = {
+            key: seen[key]
+            for key in (
+                "pid",
+                "pgid",
+                "sid",
+                "fds",
+                "cwd_empty",
+                "argv",
+                "env_names",
+                "stdin_sha256",
+            )
+        }
+        return {
+            "scenario": scenario,
+            "runner": runner_data,
+            "observation": observation,
+            "workers": [attester[4], runner[4]],
+        }
+    finally:
+        # The ORIGINAL Root owner retires every descendant before any prefix is removed.
+        # Per-case cleanup only closes owned descriptors; uncertain children retain its fence.
+        primary = sys.exception()
+        failures: list[BaseException] = []
+        for listener in (helper_listener, attest_listener):
+            if listener is not None:
+                try:
+                    listener.close()
+                except BaseException as failure:  # noqa: BLE001 -- Retire each owned socket before propagating all failures.
+                    failures.append(failure)
+        try:
+            custody._role_close(
+                (finish_read, finish_write, *(fd for child in children for fd in child[1:4]))
+            )
+        except BaseException as failure:  # noqa: BLE001 -- FD retirement must run independently of socket failures.
+            failures.append(failure)
+        if failures:
+            if primary is not None:
+                raise primary from BaseExceptionGroup("B6 case descriptor retirement", failures)
+            raise BaseExceptionGroup("B6 case descriptor retirement", failures)
 
 
 if __name__ == "__main__":

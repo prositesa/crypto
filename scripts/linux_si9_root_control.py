@@ -261,6 +261,13 @@ ROLE_PRECONDITIONS = types.MappingProxyType(
             ("prefix_parents", ("ROOT_SAFE",)),
         ),
         # The installer owns only its random /run fixture, not the global role prefixes.
+        "brain-b6-composed": (
+            ("caps_drop", ("PRESENT",)),
+            ("caps_required", ("PRESENT",)),
+            ("container", ("TRADER_TEST",)),
+            ("credentials", ("ROOT",)),
+            ("prefix_parents", ("ROOT_SAFE",)),
+        ),
         "brain-cli-approved-installed": (
             ("caps_drop", ("PRESENT",)),
             ("caps_required", ("PRESENT",)),
@@ -2278,7 +2285,7 @@ def _release_modules(gate: ModuleType, source: dict[str, bytes]) -> tuple[Module
 
 
 def _release_payload(raw: bytes, *, case: str = RELEASE_CASE) -> dict[str, Any]:
-    require(case in {RELEASE_CASE, BRAIN_CLI_CASE, BRAIN_APPROVED_CASE})
+    require(case in {RELEASE_CASE, BRAIN_CLI_CASE, BRAIN_APPROVED_CASE, B6_CASE})
     require(type(raw) is bytes and 0 < len(raw) <= ROLE_MANIFEST_LIMIT)
     body = json.loads(raw, object_pairs_hook=_role_pairs)
     require(
@@ -2302,12 +2309,17 @@ def _release_payload(raw: bytes, *, case: str = RELEASE_CASE) -> dict[str, Any]:
     canonical = json.dumps(pins, sort_keys=True, separators=(",", ":")).encode("ascii")
     require(body["source_sha256"] == hashlib.sha256(canonical).hexdigest())
     expected = {"release-inputs.json"}
+    if case == B6_CASE:
+        expected.update(B6_WHEELS)
     if case == BRAIN_APPROVED_CASE:
         expected.add(BRAIN_APPROVED_BUNDLE_NAME)
     require(type(body["artifacts"]) is dict and set(body["artifacts"]) == expected)
     for name, row in body["artifacts"].items():
         require(type(row) is dict and set(row) == {"sha256", "size"} and _role_hex(row["sha256"]))
-        if name == BRAIN_APPROVED_BUNDLE_NAME:
+        if case == B6_CASE and name in B6_WHEELS:
+            require(row["sha256"] == B6_WHEELS[name])
+            require(type(row["size"]) is int and 0 < row["size"] <= 32 * 1024 * 1024)
+        elif name == BRAIN_APPROVED_BUNDLE_NAME:
             require(
                 row == {"sha256": BRAIN_APPROVED_BUNDLE_SHA256, "size": BRAIN_APPROVED_BUNDLE_BYTES}
             )
@@ -2323,7 +2335,7 @@ def _release_payload(raw: bytes, *, case: str = RELEASE_CASE) -> dict[str, Any]:
 def _release_recipe(
     raw: bytes, document: dict[str, Any], gate: ModuleType, *, case: str = RELEASE_CASE
 ) -> dict[str, Any]:
-    require(case in {RELEASE_CASE, BRAIN_CLI_CASE, BRAIN_APPROVED_CASE})
+    require(case in {RELEASE_CASE, BRAIN_CLI_CASE, BRAIN_APPROVED_CASE, B6_CASE})
     body = json.loads(raw, object_pairs_hook=_role_pairs)
     require(
         type(body) is dict
@@ -2555,22 +2567,34 @@ def _release_stage_directory(parent: int, name: str) -> int:
 
 def _release_drop(purpose: str) -> None:
     """Only the two literal unprivileged roles inside this closed test purpose."""
-    require(purpose in {"build", "observe"})
-    uid, gid = (1000, 1000) if purpose == "build" else (1003, 1004)
+    require(purpose in {"build", "observe", "brain-attestd", "brain-runner"})
+    uid, gid = {
+        "build": (1000, 1000),
+        "observe": (1003, 1004),
+        "brain-attestd": (1120, 1120),
+        "brain-runner": (1131, 1131),
+    }[purpose]
+    groups = [1110] if purpose.startswith("brain-") else []
     libc = ctypes.CDLL(None, use_errno=True)
     for capability in range(64):
         require(libc.prctl(24, capability, 0, 0, 0) == 0 or ctypes.get_errno() == errno.EINVAL)
     require(libc.prctl(47, 4, 0, 0, 0) == 0)
     require(libc.prctl(38, 1, 0, 0, 0) == 0)
-    os.setgroups([])
+    os.setgroups(groups)
     os.setresgid(gid, gid, gid)
     os.setresuid(uid, uid, uid)
     require(os.getresuid() == (uid, uid, uid) and os.getresgid() == (gid, gid, gid))
-    require(os.getgroups() == [])
+    require(os.getgroups() == groups)
 
 
 def _release_native_child(pid: int, descriptor: int, purpose: str) -> dict[str, Any]:
-    uid, gid = (1000, 1000) if purpose == "build" else (1003, 1004)
+    uid, gid = {
+        "build": (1000, 1000),
+        "observe": (1003, 1004),
+        "brain-attestd": (1120, 1120),
+        "brain-runner": (1131, 1131),
+    }[purpose]
+    groups = [1110] if purpose.startswith("brain-") else []
     require(not select.select([descriptor], [], [], 0)[0])
     proc = os.open("/proc", os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC)
     try:
@@ -2593,7 +2617,8 @@ def _release_native_child(pid: int, descriptor: int, purpose: str) -> dict[str, 
         )
         require([int(x) for x in fields["Uid"].split()] == [uid] * PROC_UID_FIELDS)
         require([int(x) for x in fields["Gid"].split()] == [gid] * PROC_UID_FIELDS)
-        require(not fields["Groups"].split() and fields["NoNewPrivs"].strip() == "1")
+        require([int(x) for x in fields["Groups"].split()] == groups)
+        require(fields["NoNewPrivs"].strip() == "1")
         caps = {
             name: int(fields[name], 16)
             for name in ("CapInh", "CapPrm", "CapEff", "CapBnd", "CapAmb")
@@ -2601,12 +2626,14 @@ def _release_native_child(pid: int, descriptor: int, purpose: str) -> dict[str, 
         require(not any(caps.values()))
         require(_RoleChildren._record(proc, pid) == (parent, birth))  # noqa: SLF001
         require(not select.select([descriptor], [], [], 0)[0])
+        if purpose.startswith("brain-"):
+            require(os.getpgid(pid) == pid and os.getsid(pid) == pid)
         return {
             "pid": pid,
             "start_ticks": birth,
             "uid": [uid] * PROC_UID_FIELDS,
             "gid": [gid] * PROC_UID_FIELDS,
-            "groups": [],
+            "groups": groups,
             "caps": caps,
             "no_new_privs": True,
         }
@@ -5053,3 +5080,307 @@ def run_brain_cli_install() -> dict[str, Any]:
 def run_brain_cli_approved_install() -> dict[str, Any]:
     """Actual original-approved vendor install/reconcile only; never provider execution."""
     return _run_brain_cli(BRAIN_APPROVED_CASE)
+
+
+B6_CASE = "brain-b6-composed"
+B6_FORMAT = "linux-gate.root-control.brain-b6-composed.v1"
+B6_PREFIXES = ("/run/brain", "/data/bin", "/home/ai")
+B6_UIDS = frozenset({1000, 1101, 1120, 1131})
+B6_FIXTURE = "tests/unit/deploy/test_brain_spawn_helper.py"
+B6_FIXTURE_SHA256 = "a3e4e3c91d3b8215c5f0a1ac91ded90f35477cece1f39fb8068663e55142ada2"
+B6_WHEELS = {
+    "annotated_types-0.8.0-py3-none-any.whl": (
+        "f072f4d804ea359e4eaf198b1af7a8b0943881a87f31bb764f8bf219bb9419e0"
+    ),
+    "cffi-2.1.1-cp314-cp314-manylinux2014_aarch64.manylinux_2_17_aarch64.whl": (
+        "58acb8ab8e295e6c5ea12f888cbb13cf21511ef2a3303a23f4325c29d17fe5c1"
+    ),
+    "cryptography-50.0.2-cp311-abi3-manylinux_2_34_aarch64.whl": (
+        "87e9ce85beb6b328ba370cc6e6aea483c92617b4c95b1d33a49297eb662bfb04"
+    ),
+    "iniconfig-2.3.0-py3-none-any.whl": (
+        "f631c04d2c48c52b84d0d0549c99ff3859c98df65b3101406327ecc7d53fbf12"
+    ),
+    "packaging-26.3-py3-none-any.whl": (
+        "d7193f7c8e4e93f444fde0262bf90af30e16fa0ad0ad44cb553c87339b23cd1c"
+    ),
+    "pluggy-1.6.0-py3-none-any.whl": (
+        "e920276dd6813095e9377c0bc5566d94c932c33b27a3e3945d8389c374dd4746"
+    ),
+    "pycparser-3.0-py3-none-any.whl": (
+        "b727414169a36b7d524c1c3e31839a521725078d7b2ff038656844266160a992"
+    ),
+    "pydantic-2.13.5-py3-none-any.whl": (
+        "346a034f080da3755d8e9cb5e00e8b07de1d39e4f6e2c87d8ab7cafa0b269a73"
+    ),
+    "pydantic_core-2.46.5-cp314-cp314-manylinux_2_17_aarch64.manylinux2014_aarch64.whl": (
+        "5086029a57366b8cf81b130a43908738095c270c21a8d7f0e8bdfdb89718e2f3"
+    ),
+    "pygments-2.21.0-py3-none-any.whl": (
+        "2363c69b61c4a97c838da3b130dcd6468f4848992b21a82f2a63ec34377137d9"
+    ),
+    "pytest-9.1.1-py3-none-any.whl": (
+        "37a86b45efb9a47a61a36449063e8e18d0cab3161329fc099eb21783169c4f0c"
+    ),
+    "typing_extensions-4.16.0-py3-none-any.whl": (
+        "481caa481374e813c1b176ada14e97f1f67a4539ce9cfeb3f350d78d6370c2e8"
+    ),
+    "typing_inspection-0.4.4-py3-none-any.whl": (
+        "65b8397ba37ccbce054456aaccddfc91e6e3083c92824df348d96ca832f3f147"
+    ),
+}
+
+
+def _b6_module(source: dict[str, bytes], work: Path) -> ModuleType:
+    """Reuse only the original wheel validator and directory-window primitives."""
+    name = "scripts/linux_trade_portal_control.py"
+    module = ModuleType("_b6_original_wheel_validation")
+    module.__file__ = str(work / name)
+    exec(compile(source[name], module.__file__, "exec", dont_inherit=True), vars(module))  # noqa: S102 -- Original initial-census bytes, never caller code.
+    require(all(module.WHEELS.get(name) == pin for name, pin in B6_WHEELS.items()))
+    return module
+
+
+def _b6_export(source: dict[str, bytes], packages: dict[str, bytes], timer: int) -> None:
+    root = Path("/run/brain/fixture")
+    root.mkdir(mode=0o755)
+    root.chmod(0o755)
+    tests = {
+        "tests/__init__.py",
+        "tests/unit/__init__.py",
+        "tests/unit/brain/__init__.py",
+        "tests/support/__init__.py",
+        "tests/support/journal_wait.py",
+        B6_FIXTURE,
+        "tests/unit/brain/cli_fixtures.py",
+        "tests/unit/brain/owned_fault_fixture.py",
+        "tests/unit/brain/test_wire.py",
+        "tests/unit/brain/fakecli/__init__.py",
+        "tests/unit/brain/fakecli/fake_cli.py",
+        "tests/unit/brain/fakecli/behaviours.json",
+        "tests/fixtures/brain/claude_cli/s01-schema-valid.json",
+        "tests/fixtures/brain/claude_cli/s09-tool-enabled.json",
+        "deploy/router/brain_spawn_helper.py",
+        "deploy/router/brain_root_policy.py",
+        "deploy/router/brain_account_homes.py",
+    }
+    require(tests <= source.keys())
+    selected = {
+        name: data
+        for name, data in source.items()
+        if name in tests
+        or name.startswith(("src/trader_domain/", "src/trader_harness/", "src/trader_safebox/"))
+    }
+    total = 0
+    for label, files in (("source", selected), ("packages", packages)):
+        for name, data in files.items():
+            _role_active(timer)
+            require(_role_source_name(name))
+            target = root / label / name
+            target.parent.mkdir(parents=True, exist_ok=True)
+            with target.open("xb") as stream:
+                stream.write(data)
+            target.chmod(0o444)
+            total += len(data)
+            require(total <= 128 * 1024 * 1024)
+        for directory, _children, _files in (root / label).walk(top_down=False):
+            directory.chmod(0o755)
+
+
+def _b6_worker_drop(role: str, parent: int) -> None:
+    """Two fixed native identities; no generic role, argv or UID authority."""
+    require(role in {"attestd", "runner"})
+    libc = ctypes.CDLL(None, use_errno=True)
+    os.setsid()
+    require(libc.prctl(1, signal.SIGKILL, 0, 0, 0) == 0)
+    require(os.getppid() == parent)
+    _release_drop("brain-" + role)
+    # Linux clears pdeathsig on UID transition: bind it again to this actual parent.
+    require(libc.prctl(1, signal.SIGKILL, 0, 0, 0) == 0)
+    require(os.getppid() == parent)
+    require(os.getpid() == os.getpgrp() == os.getsid(0))
+
+
+def run_brain_composed_fixture() -> dict[str, Any]:  # noqa: C901, PLR0912, PLR0915 -- One finite original Root namespace/worker/cleanup lifetime.
+    """First S01/S09 lower-chain fixture only; no provider/SF1/account acceptance."""
+    work, base, timer = _release_entry()
+    directory = payload = -1
+    parents: dict[str, int] = {}
+    anchors: list[_ReleaseAnchor] = []
+    prefixes: list[_OwnedPrefix] = []
+    owner = None
+    data = window = None
+    window_report = None
+    cases: list[dict[str, object]] = []
+    source: dict[str, bytes] = {}
+    document: dict[str, Any] = {}
+    removed: list[str] = []
+    signals = _RoleSignals()
+    saved_path = sys.path[:]
+    try:
+        directory = os.open(base, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC)
+        document = _release_payload(
+            _role_file_bytes(directory, "role-payload.json", ROLE_MANIFEST_LIMIT), case=B6_CASE
+        )
+        source = _role_source_census(work, document, timer)
+        require(hashlib.sha256(source[B6_FIXTURE]).hexdigest() == B6_FIXTURE_SHA256)
+        gate = _release_gate(source["scripts/linux_gate.py"], str(work / "scripts/linux_gate.py"))
+        payload = os.open(
+            "payload", os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC, dir_fd=directory
+        )
+        require(set(_role_directory_entries(payload)) == {"release-inputs.json", *B6_WHEELS})
+        raw = _role_file_bytes(payload, "release-inputs.json", ROLE_MANIFEST_LIMIT)
+        require(
+            document["artifacts"]["release-inputs.json"]
+            == {"sha256": hashlib.sha256(raw).hexdigest(), "size": len(raw)}
+        )
+        _release_recipe(raw, document, gate, case=B6_CASE)
+        require(
+            hashlib.sha256(_role_source_data(base / "snapshot.tar.gz")).hexdigest()
+            == document["source_archive_sha256"]
+        )
+        utility = _b6_module(source, work)
+        packages: dict[str, bytes] = {}
+        for name, pin in B6_WHEELS.items():
+            packed = _role_file_bytes(payload, name, utility.MAX_WHEEL)
+            require(document["artifacts"][name] == {"sha256": pin, "size": len(packed)})
+            members = utility.wheel_files(name, packed)
+            require(not packages.keys() & members.keys())
+            packages.update(members)
+        data = utility._data_module()  # noqa: SLF001 -- Original protected metadata-only directory owner.
+        data.retirement_capabilities()
+        _role_uid_preabsence(B6_UIDS)
+        owner = _RoleChildren()
+        # Check preabsence before the original /data metadata window is activated.
+        for raw_prefix in B6_PREFIXES:
+            path = Path(raw_prefix)
+            if path.parent != Path("/data"):
+                anchor = _ReleaseAnchor(path.parent)
+                anchors.append(anchor)
+                parents[str(path.parent)] = os.dup(anchor.fd)
+                try:
+                    os.stat(path.name, dir_fd=parents[str(path.parent)], follow_symlinks=False)
+                except FileNotFoundError:
+                    pass
+                else:
+                    raise ControlError("B6_FIXED_PREFIX_ALREADY_EXISTS")
+        window = data.DataWindow.fixed(sys.modules["_governed_installed_role_control"])
+        _role_write(
+            directory, data.BEFORE_NAME, utility.canonical(window.before_record()), 0o444, timer
+        )
+        _role_uid_preabsence(B6_UIDS)
+        window.activate()
+        parents["/data"] = window.active_parent()
+        for anchor in anchors:
+            anchor.check()
+        for index, raw_prefix in enumerate(B6_PREFIXES):
+            path = Path(raw_prefix)
+            prefix = _OwnedPrefix(parents[str(path.parent)], path.name)
+            prefixes.append(prefix)
+            prefix.create()
+            _role_write(
+                directory,
+                f"b6-prefix-{index}.json",
+                utility.canonical({"path": raw_prefix, "identity": prefix.identity}),
+                0o444,
+                timer,
+            )
+            os.fchmod(prefix.fd, 0o711 if raw_prefix == "/run/brain" else 0o755)
+            meta = os.fstat(prefix.fd)
+            prefix.root_attributes = meta.st_mode, meta.st_uid, meta.st_gid
+            prefix.check_root()
+        _b6_export(source, packages, timer)
+        sys.path[:0] = [
+            "/run/brain/fixture/source",
+            "/run/brain/fixture/source/src",
+            "/run/brain/fixture/packages",
+        ]
+        module = importlib.import_module("tests.unit.deploy.test_brain_spawn_helper")
+        fixture = module._root_fixture(composed=True)  # noqa: SLF001 -- Reuse the original protected IMAGE fixture.
+        for scenario in ("S01", "S09"):
+            _role_active(timer)
+            cases.append(module.native_composed_case(fixture, scenario))
+            _role_uid_preabsence(frozenset({1101, 1120, 1131}))
+        require(_role_source_census(work, document, timer) == source)
+    finally:
+        signals.retiring = True
+        primary = sys.exception()
+        failures: list[BaseException] = []
+        cleanup = -1
+        try:
+            cleanup = _timer(2)  # The original single containment budget, never renewed.
+            if owner is not None:
+                owner.retire(cleanup)
+            if (
+                owner is not None
+                and not owner.enabled
+                and not owner.children()
+                and data is not None
+            ):
+                for prefix, raw_prefix in reversed(list(zip(prefixes, B6_PREFIXES, strict=False))):
+                    if prefix.created:
+                        data.retire_fresh_prefix(
+                            prefix,
+                            sys.modules["_governed_installed_role_control"],
+                            cleanup,
+                            0 if raw_prefix == "/data/bin" else 1101,
+                        )
+                        removed.append(raw_prefix)
+            if window is not None:
+                window.restore(timer=cleanup)
+                window_report = window.report()
+        except BaseException as failure:  # noqa: BLE001 -- Preserve the original failure and uncertainty fence.
+            failures.append(failure)
+        finally:
+            for prefix in prefixes:
+                try:
+                    prefix.close()
+                except BaseException as failure:  # noqa: BLE001 -- Every owned descriptor is attempted once.
+                    failures.append(failure)
+            if window is not None:
+                try:
+                    window.close()
+                except BaseException as failure:  # noqa: BLE001 -- Held /data descriptor retires independently.
+                    failures.append(failure)
+            try:
+                _role_close((payload, directory, cleanup, *parents.values()))
+            except BaseException as failure:  # noqa: BLE001 -- Never retry an ambiguous close.
+                failures.append(failure)
+            for anchor in anchors:
+                try:
+                    anchor.close()
+                except BaseException as failure:  # noqa: BLE001 -- Each held native ancestor retires independently.
+                    failures.append(failure)
+            sys.path[:] = saved_path
+            try:
+                signals.close()
+            except BaseException as failure:  # noqa: BLE001 -- Signal ownership restores independently.
+                failures.append(failure)
+        if failures:
+            if primary is not None:
+                raise primary from BaseExceptionGroup("B6 retirement", failures)
+            raise BaseExceptionGroup("B6 retirement", failures)
+    _role_active(timer)
+    require(not signals.interrupted and window_report is not None)
+    return {
+        "format": B6_FORMAT,
+        "case": B6_CASE,
+        "root_uid": list(os.getresuid()),
+        "root_gid": list(os.getresgid()),
+        "root_pid": os.getpid(),
+        "machine": os.uname().machine,
+        "python_version": ".".join(str(x) for x in sys.version_info[:3]),
+        "source_head": document["head"],
+        "source_sha256": document["source_sha256"],
+        "source_files": len(source),
+        "source_before_after_held": True,
+        "scenarios": ["S01", "S09"],
+        "cases": cases,
+        "cleanup": "COMPLETE",
+        "removed_prefixes": removed,
+        "data_window": window_report,
+        "fake_cli_only": True,
+        "vendor_executed": False,
+        "attestation_submissions": 0,
+        "phase_accepted": False,
+    }

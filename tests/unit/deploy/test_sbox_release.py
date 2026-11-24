@@ -34,12 +34,27 @@ if TYPE_CHECKING:
 WAIT = FUNCTIONAL_JOURNAL_WAIT_MS / 1000
 
 
-@pytest.mark.parametrize("fault", ["activation", "keys", "signals"])
+def cleanup_handlers(fault: str, restored: list[int]) -> Callable[[int, object], signal.Handlers]:
+    def handler(number: int, previous: object) -> signal.Handlers:
+        if not callable(previous):
+            restored.append(number)
+            if fault in {"signals", "combined"} and number == signal.SIGTERM:
+                raise OSError("public signal retirement failure")
+        elif fault == "combined":
+            previous(signal.SIGTERM, None)
+        return signal.SIG_DFL
+
+    return handler
+
+
+@pytest.mark.parametrize("fault", ["activation", "keys", "signals", "combined"])
 def test_data_activation_primary_survives_each_cleanup_failure_and_all_handlers_restore(
     monkeypatch: pytest.MonkeyPatch, fault: str
 ) -> None:
     """Declared lifecycle/UID DATA only; no child or actual Root role is created."""
     primary = ValueError("public first activation failure")
+    activation_error = OSError("public activation retirement failure")
+    expected = activation_error if fault == "combined" else primary
     restored: list[int] = []
     retired: list[str] = []
     keys = native_supervisor.KeyPayload(bytearray(b"public lifecycle DATA"))
@@ -49,22 +64,18 @@ def test_data_activation_primary_survives_each_cleanup_failure_and_all_handlers_
     def close_keys(value: native_supervisor.KeyPayload) -> None:
         original_close(value)
         retired.append("keys")
-        if fault == "keys":
+        if fault in {"keys", "combined"}:
             raise OSError("public key retirement failure")
-
-    def handlers(number: int, handler: object) -> signal.Handlers:
-        if not callable(handler):
-            restored.append(number)
-            if fault == "signals" and number == signal.SIGTERM:
-                raise OSError("public signal retirement failure")
-        return signal.SIG_DFL
 
     class FailedActivation:
         command: tuple[str, ...] = ()
         fds: tuple[int, ...] = ()
+        metadata: tuple[int, int, int] | None = None
+        restart_requested = False
 
         def prepare(self) -> None:
-            raise primary
+            if fault != "combined":
+                raise primary
 
         def request_stop(self) -> None:
             pass
@@ -79,14 +90,16 @@ def test_data_activation_primary_survives_each_cleanup_failure_and_all_handlers_
         def close(self, deadline: int) -> None:
             del deadline
             retired.append("activation")
-            if fault == "activation":
-                raise OSError("public activation retirement failure")
+            if fault in {"activation", "combined"}:
+                raise activation_error
 
     monkeypatch.setattr(native_supervisor.KeyPayload, "close", close_keys)
-    monkeypatch.setattr(signal, "signal", handlers)
-    with pytest.raises(ValueError, match="public first activation failure") as caught:
+    monkeypatch.setattr(signal, "signal", cleanup_handlers(fault, restored))
+    with pytest.raises(
+        type(expected), match=r"public (first activation|activation retirement) failure"
+    ) as caught:
         native_supervisor.run_sbox_bootstrap(keys, activation=FailedActivation())
-    assert caught.value is primary
+    assert caught.value is expected
     assert retired == ["activation", "keys"]
     assert restored == [signal.SIGTERM, signal.SIGINT, signal.SIGHUP]
     assert keys._closed
@@ -95,8 +108,11 @@ def test_data_activation_primary_survives_each_cleanup_failure_and_all_handlers_
         "activation": "SBOX_ACTIVATION_RETIREMENT_FAILED",
         "keys": "SBOX_KEY_RETIREMENT_FAILED",
         "signals": "SBOX_SIGNAL_RETIREMENT_FAILED",
+        "combined": "SBOX_KEY_RETIREMENT_FAILED",
     }[fault]
     assert expected_note in caught.value.__notes__
+    if fault == "combined":
+        assert "SBOX_SIGNAL_RETIREMENT_FAILED" in caught.value.__notes__
 
 
 def kernel() -> SimpleNamespace:
@@ -402,6 +418,7 @@ def test_data_partial_web_fork_remains_reachable_from_activation_after_uncertain
         observed_kernel, owner.Timing(*([FUNCTIONAL_JOURNAL_WAIT_MS] * 4))
     )
     transaction.sv = "b" * 40
+    transaction.setup_only = False
     transaction.owner_written = transaction.web_prepared = True
     monkeypatch.setattr(os, "getresuid", lambda: (0, 0, 0))
     monkeypatch.setattr(web_owner, "ADDRESS", ("127.0.0.1", 0))
@@ -486,8 +503,12 @@ def test_image_pin_matches_the_actual_current_shipped_kernel_bytes() -> None:
 
 def test_unqualified_production_timing_cannot_start_or_modify_state(tmp_path: Path) -> None:
     before = list(tmp_path.iterdir())
+    transaction = owner.prepare(kernel())
+    assert transaction.setup_only
+    assert transaction.metadata is None
+    assert transaction.state == {}
     with pytest.raises(owner.SboxReleaseError, match="SBOX_ACTIVATION_TIMING_UNQUALIFIED"):
-        owner.prepare(kernel())
+        owner.Timing.production()
     assert list(tmp_path.iterdir()) == before
 
 

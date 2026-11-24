@@ -180,11 +180,14 @@ def serve_root_owned(  # noqa: C901 -- Keep the old Root acts and the finite nat
     plain = root_handlers(handlers)
     native = MappingProxyType(dict(native_handlers))
     owners = MappingProxyType(dict(descriptor_handlers))
-    if set(native) != {"release.health", "approval.initialize"} or set(owners) != {
-        "release.export"
-    }:
+    if set(native) != {"release.health", "approval.initialize"} or set(owners) not in (
+        {"release.export"},
+        {"release.export", "tls.initialize"},
+    ):
         raise ServerError("native Root production table refused")
-    if (set(native) | set(owners)) & set(plain) or not (set(native) | set(owners)) <= root_verbs():
+    if (set(native) | set(owners)) & set(plain) or not (
+        set(native) | (set(owners) - {"tls.initialize"})
+    ) <= root_verbs():
         raise ServerError("native Root verb unavailable")
 
     def handle(lease: AcceptedConnection) -> None:  # noqa: PLR0912 -- Each branch preserves one actual received-FD owner/cleanup boundary.
@@ -194,10 +197,21 @@ def serve_root_owned(  # noqa: C901 -- Keep the old Root acts and the finite nat
             answer: Mapping[str, object] | None
             try:
                 request, owned = read_import_request(
-                    lease, clock=clock, descriptor_verbs=frozenset(owners)
+                    lease,
+                    clock=clock,
+                    descriptor_verbs=frozenset(owners) - {"tls.initialize"},
+                    descriptor_operations=frozenset({("vault", "tls.initialize")})
+                    if "tls.initialize" in owners
+                    else frozenset(),
                 )
-                if request.verb in owners:
-                    answer = owners[request.verb](lease, request.payload, owned)
+                operation = (
+                    "tls.initialize"
+                    if request.verb == "vault"
+                    and request.payload.get("operation") == "tls.initialize"
+                    else request.verb
+                )
+                if operation in owners:
+                    answer = owners[operation](lease, request.payload, owned)
                 elif request.verb in native:
                     answer = native[request.verb](lease, request.payload)
                     if answer is None:
@@ -210,7 +224,7 @@ def serve_root_owned(  # noqa: C901 -- Keep the old Root acts and the finite nat
                 closing, owned = owned, ()
                 close_import_descriptors(closing)
                 send_answer(lease, request.verb, answer)
-                if request.verb in owners:
+                if operation in owners:
                     return
             except (FrameError, AdmissionError):
                 return
@@ -234,6 +248,7 @@ def serve_root_init(
     clock: Clock,
     *,
     importer: RootDescriptorOwner | None = None,
+    tls_initializer: RootDescriptorOwner | None = None,
 ) -> ConnectionHandler:
     """The explicit SI9 init verb (and the import verb when composed); nothing else.
 
@@ -251,14 +266,24 @@ def serve_root_init(
         owners["vault.import_legacy"] = importer
     table = MappingProxyType(owners)
     descriptor_verbs = frozenset(table)
+    operations = (
+        frozenset({("vault", "tls.initialize")}) if tls_initializer is not None else frozenset()
+    )
 
     def handle(lease: AcceptedConnection) -> None:
         owned: tuple[int, ...] = ()
         try:
             request, owned = read_import_request(
-                lease, clock=clock, descriptor_verbs=descriptor_verbs
+                lease,
+                clock=clock,
+                descriptor_verbs=descriptor_verbs,
+                descriptor_operations=operations,
             )
-            owner = table.get(request.verb)
+            owner = (
+                tls_initializer
+                if request.verb == "vault" and request.payload.get("operation") == "tls.initialize"
+                else table.get(request.verb)
+            )
             if owner is None:
                 return
             answer = owner(lease, request.payload, owned)

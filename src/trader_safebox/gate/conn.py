@@ -30,6 +30,7 @@ _ROOT_IMPORT_DESCRIPTORS: Final = 3
 _ROOT_IMPORT_VERB: Final = "vault.import_legacy"
 _ROOT_INIT_VERB: Final = "init"
 _ROOT_DESCRIPTOR_VERBS: Final = frozenset({_ROOT_IMPORT_VERB, _ROOT_INIT_VERB, "release.export"})
+_ROOT_DESCRIPTOR_OPERATIONS: Final = frozenset({("vault", "tls.initialize")})
 """The only root.sock verbs whose first frame may carry exactly three read-only metadata FDs
 (the ciphertext import and the SI9 explicit init, supplement 1c5aa56b C2/C5)."""
 _WRITE_PREFIX: Final = b'{"payload":'
@@ -319,15 +320,20 @@ class _ImportFrameReader:
         connection: AcceptedConnection,
         clock: Clock,
         descriptor_verbs: frozenset[str] = frozenset({_ROOT_IMPORT_VERB}),
+        *,
+        descriptor_operations: frozenset[tuple[str, str]] = frozenset(),
     ) -> None:
         if (
             type(descriptor_verbs) is not frozenset
             or not descriptor_verbs <= _ROOT_DESCRIPTOR_VERBS
+            or type(descriptor_operations) is not frozenset
+            or not descriptor_operations <= _ROOT_DESCRIPTOR_OPERATIONS
         ):
             raise FrameError("root descriptor verbs refused")
         self.connection = connection
         self.clock = clock
         self.descriptor_verbs = descriptor_verbs
+        self.descriptor_operations = descriptor_operations
         self.descriptors: tuple[int, ...] = ()
         self.previous = self.deadline = 0
 
@@ -372,6 +378,16 @@ class _ImportFrameReader:
         elif request.verb == _ROOT_INIT_VERB and request.verb in self.descriptor_verbs:
             if len(self.descriptors) != _ROOT_IMPORT_DESCRIPTORS:
                 raise FrameError("root init needs three descriptors")
+        elif request.verb == "release.export" and request.verb in self.descriptor_verbs:
+            if len(self.descriptors) != _ROOT_IMPORT_DESCRIPTORS:
+                raise FrameError("root export needs three descriptors")
+        elif (
+            request.verb == "vault"
+            and request.payload.get("operation") == "tls.initialize"
+            and ("vault", "tls.initialize") in self.descriptor_operations
+        ):
+            if len(self.descriptors) != _ROOT_IMPORT_DESCRIPTORS:
+                raise FrameError("root TLS needs three descriptors")
         elif self.descriptors:
             raise FrameError("root import control verb refused")
         return request
@@ -382,6 +398,7 @@ def read_import_request(
     *,
     clock: Clock,
     descriptor_verbs: frozenset[str] = frozenset({_ROOT_IMPORT_VERB}),
+    descriptor_operations: frozenset[tuple[str, str]] = frozenset(),
 ) -> tuple[Request, tuple[int, ...]]:
     """Native root maintenance frame; rights only on its first byte, before effects.
 
@@ -390,7 +407,9 @@ def read_import_request(
     """
     if type(connection) is not AcceptedConnection:
         raise AdmissionError("native admitted connection required")
-    reader = _ImportFrameReader(connection, clock, descriptor_verbs)
+    reader = _ImportFrameReader(
+        connection, clock, descriptor_verbs, descriptor_operations=descriptor_operations
+    )
     try:
         request = reader.request()
     except BaseException:

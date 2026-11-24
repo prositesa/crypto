@@ -44,10 +44,13 @@ WEB_UID: Final = 1012
 WEB_SOCKET_MODE: Final = 0o660
 _MOUNT_PREFIX: Final = 6
 _HELPER_WORDS: Final = 2
+_PID_DIGITS: Final = 10
+_PID_MAX: Final = (1 << 31) - 1
 _SV: Final = re.compile(r"[0-9a-f]{40}")
 _STAGE: Final = re.compile(r"\.staging-[0-9a-f]{40}-[0-9a-f]{32}")
 _SHA: Final = re.compile(r"[0-9a-f]{64}")
 _CREDENTIALS: Final = struct.Struct("3i")
+_BOOT: Final = re.compile(r"[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}")
 _PREFIX: Final = struct.Struct("!I")
 _ENV: Final = {"PATH": "/usr/local/bin:/usr/bin:/bin", "LANG": "C.UTF-8", "PYTHONUTF8": "1"}
 # These are deliberately unqualified until the original functional Linux/native
@@ -85,15 +88,42 @@ class Timing:
 
 
 class WebObservation(Protocol):
-    uid: tuple[int, int, int, int]
-    at_ns: int
+    @property
+    def uid(self) -> tuple[int, int, int, int]: ...
+    @property
+    def at_ns(self) -> int: ...
 
 
 class WebOwner(Protocol):
     @property
     def fds(self) -> tuple[int, ...]: ...
-    def tick(self, now: int) -> WebObservation | None: ...
-    def close(self, deadline: int) -> None: ...
+    def tick(self, now_ns: int) -> WebObservation | None: ...
+    def close(self, deadline_ns: int) -> None: ...
+
+
+class _JobGroup(Protocol):
+    pid: int | None
+
+
+class _JobChild(Protocol):
+    log_fd: int
+
+
+@dataclass(slots=True)
+class _OwnedJob:
+    group: _JobGroup
+    child: _JobChild | None = None
+
+
+def _prior_proc_pid(name: str) -> int | None:
+    if not name.isascii() or not name.isdigit():
+        return None
+    if len(name) > _PID_DIGITS:
+        raise SboxReleaseError("SBOX_ACTIVATION_PRIOR_CHILD_RETIREMENT_UNCONFIRMED")
+    pid = int(name)
+    if not 0 < pid <= _PID_MAX or str(pid) != name:
+        raise SboxReleaseError("SBOX_ACTIVATION_PRIOR_CHILD_RETIREMENT_UNCONFIRMED")
+    return pid
 
 
 def _root() -> None:
@@ -374,7 +404,35 @@ def _check_slot(sv: str) -> None:
     builder._runtime_check(slot, RuntimeInput(contents))
 
 
-def _owned_job(  # noqa: C901, PLR0912, PLR0913 -- One actual bounded native owner/framing transaction retains its cleanup paths.
+def _retire_owned_job(
+    kernel: ModuleType, owner: Activation, job: _OwnedJob, now: int, retire_ms: int
+) -> None:
+    primary = sys.exception()
+    retired = False
+    try:
+        if job.group.pid is not None:
+            kernel._sbox_group_reap(
+                job.group, job.child, kernel.NativeClock.mono_ns() + retire_ms * NS, now
+            )
+        retired = True
+    except BaseException:
+        if primary is None:
+            raise
+        primary.add_note("SBOX_ACTIVATION_CHILD_RETIREMENT_FAILED")
+    finally:
+        if retired:
+            try:
+                if job.child is not None:
+                    os.close(job.child.log_fd)
+            except BaseException:
+                if primary is None:
+                    raise
+                primary.add_note("SBOX_ACTIVATION_LOG_RETIREMENT_FAILED")
+            else:
+                owner.jobs.remove(job)
+
+
+def _owned_job(  # noqa: PLR0913 -- One actual bounded native owner/framing transaction retains its cleanup paths.
     kernel: object,
     argv: tuple[str, ...],
     deadline: int,
@@ -389,11 +447,16 @@ def _owned_job(  # noqa: C901, PLR0912, PLR0913 -- One actual bounded native own
     k = cast("ModuleType", kernel)
     group = k._HelperGroup()
     child = None
-    primary: BaseException | None = None
     now = k.NativeClock.mono_ns()
+    if cancelled():
+        raise SboxReleaseError("SBOX_ACTIVATION_CANCELLED")
+    if now >= deadline:
+        raise SboxReleaseError("SBOX_ACTIVATION_CHILD_DEADLINE")
+    job = _OwnedJob(group)
+    owner.jobs.append(job)  # Retain the actual group before a partial native fork can exist.
     try:
         child = k._fork_exec(argv, Path("/"), _ENV, incoming, helper_group=group, metadata=metadata)
-        owner.jobs.append((group, child))
+        job.child = child
         _atomic(
             "JOB_OWNER",
             _canonical(
@@ -409,12 +472,12 @@ def _owned_job(  # noqa: C901, PLR0912, PLR0913 -- One actual bounded native own
         while not group.observe_terminal():
             current = k.NativeClock.mono_ns()
             if cancelled():
-                raise SboxReleaseError("SBOX_ACTIVATION_CANCELLED")  # noqa: TRY301 -- The native owner must retain this first refusal through actual retirement.
+                raise SboxReleaseError("SBOX_ACTIVATION_CANCELLED")
             if current < now or current >= deadline:
-                raise SboxReleaseError("SBOX_ACTIVATION_CHILD_DEADLINE")  # noqa: TRY301 -- The native owner must retain this first refusal through actual retirement.
+                raise SboxReleaseError("SBOX_ACTIVATION_CHILD_DEADLINE")
             now = current
             if group.pid is None:
-                raise SboxReleaseError("SBOX_ACTIVATION_CHILD_UNAVAILABLE")  # noqa: TRY301 -- The native owner must retain this first refusal through actual retirement.
+                raise SboxReleaseError("SBOX_ACTIVATION_CHILD_UNAVAILABLE")
             if k._proc_group_record(group.pid)[1:3] == (group.pid, group.pid):
                 group.bind()
             readable, _, _ = select.select(
@@ -429,24 +492,9 @@ def _owned_job(  # noqa: C901, PLR0912, PLR0913 -- One actual bounded native own
             else os.waitid(os.P_PID, group.pid, os.WEXITED | os.WNOWAIT)
         )
         if observed is None or observed.si_code != os.CLD_EXITED or observed.si_status != 0:
-            raise SboxReleaseError("SBOX_ACTIVATION_CHILD_REFUSED")  # noqa: TRY301 -- The native owner must retain this first refusal through actual retirement.
-    except BaseException as failure:
-        primary = failure
-        raise
+            raise SboxReleaseError("SBOX_ACTIVATION_CHILD_REFUSED")
     finally:
-        retired = False
-        try:
-            if group.pid is not None:
-                k._sbox_group_reap(group, child, k.NativeClock.mono_ns() + retire_ms * NS, now)
-            retired = True
-        except BaseException:
-            if primary is None:
-                raise
-            primary.add_note("SBOX_ACTIVATION_CHILD_RETIREMENT_FAILED")
-        finally:
-            if child is not None and retired:
-                os.close(child.log_fd)
-                owner.jobs.remove((group, child))
+        _retire_owned_job(k, owner, job, now, retire_ms)
 
 
 def _state(raw: bytes) -> dict[str, object]:
@@ -511,12 +559,14 @@ def _request(  # noqa: C901 -- One actual bounded native owner/framing transacti
         frame = _PREFIX.pack(len(raw)) + raw
         if descriptors:
             rights = struct.pack("i" * len(descriptors), *descriptors)
+            connection.settimeout(remaining())
             count = connection.sendmsg(
                 [frame[:1]], [(socket.SOL_SOCKET, socket.SCM_RIGHTS, rights)]
             )
             if count != 1:
                 raise SboxReleaseError("SBOX_ACTIVATION_RIGHTS_REFUSED")
             frame = frame[1:]
+        connection.settimeout(remaining())
         connection.sendall(frame)
 
         def exact(count: int) -> bytes:
@@ -553,12 +603,17 @@ def _request(  # noqa: C901 -- One actual bounded native owner/framing transacti
 class Activation:
     """One Root transaction inside the original sbox child owner, not another supervisor."""
 
-    def __init__(self, kernel: object, timing: Timing) -> None:
+    def __init__(self, kernel: object, timing: Timing | None) -> None:
         self.kernel = cast("ModuleType", kernel)
-        self.timing = timing
+        self._timing = timing
+        self.setup_only = True
+        self.restart_requested = False
+        self.metadata: tuple[int, int, int] | None = None
+        self.setup_inputs: tuple[tuple[int, ...] | None, ...] | None = None
+        self.setup_reason = "SBOX_SETUP_UNQUALIFIED"
         self.lock = -1
         self.web: WebOwner | None = None
-        self.jobs: list[tuple[object, object]] = []
+        self.jobs: list[_OwnedJob] = []
         self.began: int | None = None
         self.confirmed = False
         self.exported = False
@@ -577,11 +632,28 @@ class Activation:
     def is_cancelled(self) -> bool:
         return self.cancelled
 
+    @property
+    def timing(self) -> Timing:
+        if self._timing is None:
+            raise SboxReleaseError("SBOX_ACTIVATION_TIMING_UNQUALIFIED")
+        return self._timing
+
     def retirement_deadline(self, now: int) -> int:
-        return now + self.timing.retire_ms * NS
+        # The setup stage owns no web/helper job; original child retirement stays
+        # with the original supervisor purpose-specific grace.
+        return now if self._timing is None else now + self._timing.retire_ms * NS
 
     @property
     def command(self) -> tuple[str, ...]:
+        if self.setup_only:
+            return (
+                str(IMAGE / "venv/bin/python"),
+                "-I",
+                "-B",
+                "-m",
+                "trader_safebox.bootstrap",
+                "--tls-setup",
+            )
         return (
             str(ROOT / self.sv / "venv/bin/python"),
             "-I",
@@ -594,10 +666,102 @@ class Activation:
     def fds(self) -> tuple[int, ...]:
         return () if self.web is None else tuple(self.web.fds)
 
+    def _close_metadata(self) -> None:
+        held, self.metadata = self.metadata, None
+        failure: OSError | None = None
+        for descriptor in held or ():
+            try:
+                os.close(descriptor)
+            except OSError as error:
+                failure = failure or error
+        if failure is not None:
+            raise failure
+
+    def _setup_snapshot(self) -> tuple[tuple[int, ...] | None, ...]:
+        # Cheap actual configuration identities. Expensive TLS/ledger setup is
+        # never retried until a real input changes or a fresh Root start occurs.
+        paths = (
+            tuple(
+                Path("/data/sb/trust/sbweb-tls") / name
+                for name in ("key.pem", "cert.pem", "ca.pem", "setup.json")
+            )
+            + tuple(ROOT / name for name in ("INIT_RESULT", "INIT_INTENT", "INIT_BASIS"))
+            + (Path("/data/sb/trust/pins.json"),)
+        )
+        rows: list[tuple[int, ...] | None] = []
+        for path in paths:
+            try:
+                rows.append(_snapshot(path.lstat()))
+            except FileNotFoundError:
+                rows.append(None)
+        return tuple(rows)
+
+    def _eligible(self) -> bool:
+        self._close_metadata()
+        held = None
+        try:
+            web_setup = _module("safebox_web")
+            web_setup.validate_setup(web_setup.TlsFiles())
+            state = _module("safebox_state")
+            held = state.open_init_metadata()
+            if held is None:
+                raise SboxReleaseError("SBOX_SETUP_BINDING_UNFINALIZED")
+            if self._timing is None:
+                self._timing = Timing.production()
+        except (OSError, ValueError, RuntimeError) as error:
+            text = str(error)
+            self.setup_reason = (
+                text
+                if re.fullmatch(r"SBOX_[A-Z0-9_]+", text)
+                else "SBOX_SETUP_CONFIGURATION_UNQUALIFIED"
+            )
+            sys.stderr.write(self.setup_reason + "\n")
+            return False
+        else:
+            self.metadata = cast("tuple[int, int, int]", held)
+            held = None
+            return True
+        finally:
+            for descriptor in held or ():
+                os.close(descriptor)
+
     def prepare(self) -> None:
         _root()
-        web_setup = _module("safebox_web")
-        web_setup.validate_setup(web_setup.TlsFiles())
+        self._check_prior_owners()
+        self.restart_requested = False
+        self.setup_inputs = self._setup_snapshot()
+        if not self._eligible():
+            self.setup_only = True
+            self._setup_runtime_directory()
+            return
+        # This invocation starts AFTER the old setup group was fully retired.
+        # Fresh preflight/metadata precede every STATE/slot effect and capture a
+        # new startup deadline; an operator's idle setup time is never borrowed.
+        self.setup_only = False
+        self.began = None
+        self._prepare_active()
+
+    def _setup_runtime_directory(self) -> None:
+        runtime = Path("/run/sbox-local")
+        descriptor = os.open(runtime, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC)
+        try:
+            before = os.fstat(descriptor)
+            if not stat.S_ISDIR(before.st_mode) or (
+                before.st_uid,
+                before.st_gid,
+                stat.S_IMODE(before.st_mode),
+            ) not in {(SBOX_UID, SBOX_UID, 0o700), (SBOX_UID, WEB_UID, 0o750)}:
+                raise SboxReleaseError("SBOX_SETUP_LOCAL_DIRECTORY_REFUSED")
+            os.fchown(descriptor, SBOX_UID, SBOX_UID)
+            os.fchmod(descriptor, 0o700)
+            os.fsync(descriptor)
+            after = runtime.lstat()
+            if (after.st_dev, after.st_ino) != (before.st_dev, before.st_ino):
+                raise SboxReleaseError("SBOX_SETUP_LOCAL_DIRECTORY_CHANGED")
+        finally:
+            os.close(descriptor)
+
+    def _prepare_active(self) -> None:
         raw_mounts = Path("/proc/self/mountinfo").read_bytes()
         if len(raw_mounts) > 1024 * 1024:
             raise SboxReleaseError("SBOX_ACTIVATION_MOUNT_REFUSED")
@@ -637,19 +801,98 @@ class Activation:
                 prior_owner = _json(_read(ROOT / owner_name, MAX_META, 0o400))
             except FileNotFoundError:
                 prior_owner = None
-            if prior_owner is not None and prior_owner.get("boot_id") == self.boot:
+            if prior_owner is not None:
+                self._prior_owner_record(owner_name, prior_owner)
+            if prior_owner is not None and prior_owner["boot_id"] == self.boot:
                 old_pid, old_start = (
                     prior_owner.get("child_pid"),
                     prior_owner.get("child_start_ticks"),
                 )
-                if type(old_pid) is not int or type(old_start) is not int:
-                    raise SboxReleaseError("SBOX_ACTIVATION_OWNER_RECORD_REFUSED")
                 try:
                     old_identity = self.kernel._proc_group_record(old_pid)
-                except (OSError, self.kernel.SupervisorError):
+                except (FileNotFoundError, ProcessLookupError):
                     old_identity = None
+                except (OSError, self.kernel.SupervisorError):
+                    raise SboxReleaseError(
+                        "SBOX_ACTIVATION_PRIOR_CHILD_RETIREMENT_UNCONFIRMED"
+                    ) from None
                 if old_identity is not None and old_identity[3] == old_start:
                     raise SboxReleaseError("SBOX_ACTIVATION_PRIOR_CHILD_RETIREMENT_UNCONFIRMED")
+                self._prior_group_absent(cast("int", old_pid))
+
+    @staticmethod
+    def _prior_owner_record(name: str, value: Mapping[str, object]) -> None:
+        expected = {"format", "root_pid", "child_pid", "child_start_ticks", "boot_id"}
+        if name == "STARTUP_OWNER":
+            expected.add("sv")
+        boot = value.get("boot_id")
+        if (
+            set(value) != expected
+            or value.get("format")
+            != (
+                "trader.sbox.start-owner.v1"
+                if name == "STARTUP_OWNER"
+                else "trader.sbox.job-owner.v1"
+            )
+            or type(boot) is not str
+            or _BOOT.fullmatch(boot) is None
+            or any(
+                type(value[key]) is not int or not 0 < cast("int", value[key]) <= _PID_MAX
+                for key in ("root_pid", "child_pid")
+            )
+            or type(value["child_start_ticks"]) is not int
+            or value["child_start_ticks"] < 0
+            or (
+                name == "STARTUP_OWNER"
+                and (type(value["sv"]) is not str or _SV.fullmatch(value["sv"]) is None)
+            )
+        ):
+            raise SboxReleaseError("SBOX_ACTIVATION_OWNER_RECORD_REFUSED")
+
+    def _prior_group_absent(self, old_pid: int) -> None:
+        # Same retirement purpose, never a borrowed startup or provider deadline.
+        began = self.kernel.NativeClock.mono_ns()
+        deadline = self.retirement_deadline(began)
+        if deadline <= began:
+            raise SboxReleaseError("SBOX_ACTIVATION_PRIOR_CHILD_RETIREMENT_UNCONFIRMED")
+        view = None
+        try:
+            view = self.kernel._ProcCensus()
+            with os.scandir(view.fd) as entries:
+                for entry in entries:
+                    pid = _prior_proc_pid(entry.name)
+                    if pid is None:
+                        continue
+                    now = self.kernel.NativeClock.mono_ns()
+                    if self.cancelled or now < began or now >= deadline:
+                        raise SboxReleaseError("SBOX_ACTIVATION_PRIOR_CHILD_RETIREMENT_UNCONFIRMED")
+                    try:
+                        raw, _identity = view._read(f"{pid}/stat", self.kernel.CONTROL_LIMIT)
+                        record = self.kernel._proc_decode_record(pid, raw)
+                    except (FileNotFoundError, ProcessLookupError):
+                        continue
+                    if old_pid in record[1:3]:
+                        raise SboxReleaseError("SBOX_ACTIVATION_PRIOR_CHILD_RETIREMENT_UNCONFIRMED")
+            view.check()
+            final = self.kernel.NativeClock.mono_ns()
+            if self.cancelled or final < began or final >= deadline:
+                raise SboxReleaseError("SBOX_ACTIVATION_PRIOR_CHILD_RETIREMENT_UNCONFIRMED")
+        except (OSError, self.kernel.SupervisorError):
+            raise SboxReleaseError("SBOX_ACTIVATION_PRIOR_CHILD_RETIREMENT_UNCONFIRMED") from None
+        finally:
+            if view is not None:
+                primary = sys.exception()
+                try:
+                    view.close()
+                except BaseException:
+                    if primary is None:
+                        raise
+                    primary.add_note("SBOX_ACTIVATION_PRIOR_CENSUS_RETIREMENT_FAILED")
+
+    def _retain_web(self, web: WebOwner) -> None:
+        if self.web is not None:
+            raise SboxReleaseError("SBOX_ACTIVATION_WEB_OWNER_ALREADY_HELD")
+        self.web = web
 
     def _runtime_directory(self) -> None:
         runtime = Path("/run/sbox-local")
@@ -737,6 +980,9 @@ class Activation:
             or self.kernel._proc_group_record(pid)[3] != start
         ):
             raise SboxReleaseError("SBOX_ACTIVATION_CHILD_NOT_LIVE")
+        if self.setup_only:
+            self._setup_tick()
+            return
         if not self.owner_written:
             _atomic(
                 "STARTUP_OWNER",
@@ -767,6 +1013,7 @@ class Activation:
                 ROOT / self.sv / "venv/bin/python",
                 deadline_ns=deadline,
                 tls=web_module.TlsFiles(),
+                retain=self._retain_web,
             )
         observation = self.web.tick(now)
         if observation is None:
@@ -779,6 +1026,13 @@ class Activation:
         if not self.confirmed:
             return
         self._export_current(pid, health)
+
+    def _setup_tick(self) -> None:
+        inputs = self._setup_snapshot()
+        if inputs != self.setup_inputs:
+            self.setup_inputs = inputs
+            if self._eligible():
+                self.restart_requested = True
 
     def _provision_web_access(self, pid: int, start: int, deadline: int) -> bool:
         for address in (
@@ -1019,11 +1273,12 @@ class Activation:
         if self.lock >= 0:
             os.close(self.lock)
             self.lock = -1
+        self._close_metadata()
 
 
 def prepare(kernel: object, *, timing: Timing | None = None) -> Activation:
     """Construct the transaction; the original signal-owning loop calls .prepare."""
-    return Activation(kernel, Timing.production() if timing is None else timing)
+    return Activation(kernel, timing)
 
 
 def approval_key_init(kernel: object, live_role: Mapping[str, object]) -> dict[str, object]:

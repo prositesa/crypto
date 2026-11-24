@@ -480,10 +480,18 @@ class WebOwner:
 
     @classmethod
     def start(
-        cls, k: Kernel, interpreter: Path, *, deadline_ns: int, tls: TlsFiles | None
+        cls,
+        k: Kernel,
+        interpreter: Path,
+        *,
+        deadline_ns: int,
+        tls: TlsFiles | None,
+        retain: Callable[[WebOwner], None] | None = None,
     ) -> WebOwner:
         if tls is None:
             raise WebHeld("SBOX_WEB_TLS_UNAVAILABLE")
+        if retain is None:
+            raise WebHeld("SBOX_WEB_OWNER_UNAVAILABLE")
         if tls != TlsFiles() or sys.platform != "linux" or os.getresuid() != (0, 0, 0):
             raise WebHeld("SBOX_WEB_INPUTS")
         now = k.NativeClock.mono_ns()
@@ -502,6 +510,7 @@ class WebOwner:
             listener.listen(32)
             listener.setblocking(False)  # noqa: FBT003 -- Native socket method takes a positional flag.
             owner = cls(k, deadline_ns, k._HelperGroup(), listener, _Probe(context, digest))
+            retain(owner)  # The original Activation holds this resource before a partial fork.
             owner.child = k._fork_exec(
                 (str(interpreter), "-I", "-B", str(MODULE), "--child"),
                 Path("/"),

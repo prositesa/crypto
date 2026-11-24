@@ -6942,6 +6942,20 @@ def router_role_retire_main(phase: str, run: str, evidence: Path, census_sha256:
     )
 
 
+def router_cli_incident_retire_main(phase: str, evidence: Path, root_ack: Path | None) -> int:
+    """Governed disposition of only the retained 81dd CLI fixture incident on test2."""
+    path = ROOT / "scripts/linux_cli_incident_retire.py"
+    name = "_governed_cli_incident_retire"
+    spec = importlib.util.spec_from_file_location(name, path)
+    if spec is None or spec.loader is None:
+        raise InfraError("closed CLI incident controller unavailable")
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[name] = module
+    spec.loader.exec_module(module)
+    controller = cast("Callable[[str, Path, Path | None, ModuleType], int]", module.main)
+    return controller(phase, evidence, root_ack, sys.modules[__name__])
+
+
 # --- Native precondition census of the installed-role controls (AGENTS.md lesson 75) -----------
 # Root's narrow lease (ROOT_PRECONDITION_V2_Q1_Q8_DISPOSITION Q8, R1, R2): S2 is one read-only ssh
 # census of the literal Root .3 after the unchanged check_target and the exact pack, before the
@@ -9556,6 +9570,13 @@ def _parser() -> argparse.ArgumentParser:
         default=None,
         help=f"phase retire: the census sha256 named by Root's own {_RETIRE_ACK}",
     )
+    incident = commands.add_parser(
+        "router-cli-incident-retire",
+        help="fresh census and Root-ACKed retirement of only the retained 81dd CLI test2 incident",
+    )
+    incident.add_argument("--phase", choices=("census", "retire"), required=True)
+    incident.add_argument("--evidence", type=Path, required=True)
+    incident.add_argument("--root-ack", type=Path, default=None)
     return parser
 
 
@@ -9569,6 +9590,9 @@ ROUTER_SIDE: Final[Mapping[str, Callable[[argparse.Namespace], int]]] = {
 _LAPTOP_UNLABELLED: Final[Mapping[str, Callable[[argparse.Namespace], int]]] = {
     "router-role-retire": lambda args: router_role_retire_main(
         args.phase, args.run, args.evidence, args.census_sha256
+    ),
+    "router-cli-incident-retire": lambda args: router_cli_incident_retire_main(
+        args.phase, args.evidence, args.root_ack
     ),
 }
 

@@ -106,7 +106,14 @@
     clearPrivate();
   }
 
-  async function jsonRequest(path, method = "GET", body = null) {
+  let scalarTail = Promise.resolve();
+  function jsonRequest(path, method = "GET", body = null, signal = state.controller?.signal, exact = false) {
+    const pending = scalarTail.then(() => jsonRequestNow(path, method, body, signal, exact));
+    scalarTail = pending.catch(() => {});
+    return pending;
+  }
+
+  async function jsonRequestNow(path, method, body, signal, exact) {
     const headers = { Accept: "application/json" };
     if (method === "POST") headers["Content-Type"] = "application/json";
     if (method === "POST" && path !== PAIR_ROUTE) {
@@ -115,7 +122,7 @@
     }
     const response = await fetch(path, {
       method, headers, body, credentials: "same-origin", cache: "no-store",
-      redirect: "error", signal: state.controller.signal,
+      redirect: "error", signal,
     });
     if (!response.ok) throw new RequestRefused(response.status);
     if (response.headers.get("content-type")?.split(";", 1)[0].trim() !== "application/json") {
@@ -142,7 +149,8 @@
       bytes.set(chunk, offset);
       offset += chunk.byteLength;
     }
-    return JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes));
+    const text = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+    return exact ? exactMarketJson(text) : JSON.parse(text);
   }
 
   function privateView(value) {
@@ -305,6 +313,7 @@
       state.csrf = reply.csrf;
       await loadView();
       notice("تم إقران الجهاز وقراءة العرض الخاص.");
+      window.dispatchEvent(new Event("portal-paired"));
     }, true);
   });
   elements["disable-open"].addEventListener("click", () => {
@@ -367,6 +376,326 @@
     event.currentTarget.setAttribute("aria-expanded", String(!collapsed));
     event.currentTarget.setAttribute("aria-label", collapsed ? "توسيع القائمة" : "طي القائمة");
   });
+  const market = {
+    rows: new Map(), revision: null, selected: null, detail: null,
+    generation: 0, page: 0, stream: null, request: null, detailGeneration: 0,
+    dropped: null, rejected: null, reloading: false, age: null, ageAt: null,
+  };
+  const trade = Object.fromEntries([
+    "connection", "notice", "symbol", "family", "last", "change", "mark", "funding", "interest",
+    "range", "volume", "quality", "age", "market-rows", "page", "list-state", "prev", "next",
+    "search", "filter", "refresh", "chart-state", "chart-line", "chart-from", "chart-to",
+    "book-state", "book-unit", "asks", "bids", "spread", "selection", "print-rows",
+  ].map((id) => [id, byId("trade-" + id)]));
+  const MARKET_ROWS = 100;
+  const SYMBOL = /^[A-Za-z0-9][A-Za-z0-9_.:/-]{0,127}$/;
+  const DECIMAL = /^-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?$/;
+  const FAMILIES = {
+    CRYPTO_PERPETUAL: "دائمة · أصول رقمية", TRADIFI_PERPETUAL: "دائمة · TradFi",
+    QUARTERLY_DELIVERY: "ربع سنوية", COIN_M_PERPETUAL: "COIN-M · دائمة",
+    COIN_M_DELIVERY: "COIN-M · تسليم", UNKNOWN: "غير مصنف",
+  };
+
+  function exactMarketJson(text) {
+    return JSON.parse(text, (_key, value, context) => {
+      if (typeof value === "number" && !Number.isSafeInteger(value)) {
+        // Without source-token support, an unsafe counter is explicitly unknown.
+        return context?.source && /^-?[0-9]+$/.test(context.source) ? BigInt(context.source) : null;
+      }
+      return value;
+    });
+  }
+  function natural(value) {
+    if (typeof value === "bigint") return value >= 0n ? value : null;
+    return Number.isSafeInteger(value) && value >= 0 ? BigInt(value) : null;
+  }
+  function decimal(value) { return typeof value === "string" && DECIMAL.test(value) ? value : "—"; }
+  function timeText(value) {
+    const number = natural(value);
+    if (number === null || number > 8640000000000000n) return "غير متاح";
+    return new Intl.DateTimeFormat("ar-SA", { hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23", timeZone: "UTC" }).format(new Date(Number(number)));
+  }
+  function changed(element, value, suffix = "") {
+    const text = decimal(value);
+    element.textContent = text === "—" ? text : text + suffix;
+    element.classList.toggle("trade-negative", text.startsWith("-"));
+    element.classList.toggle("trade-positive", text !== "—" && !text.startsWith("-") && !/^0(?:\.0+)?$/.test(text));
+  }
+  function emptyRow(columns, message) {
+    const row = node("tr", "");
+    const cell = node("td", message);
+    cell.colSpan = columns;
+    row.append(cell);
+    return row;
+  }
+  function stopMarketStream() { market.stream?.abort(); market.stream = null; }
+  function clearMarketDetail(message = "لم تُقرأ تفاصيل العقد.") {
+    market.detail = null;
+    market.age = market.ageAt = null;
+    for (const key of ["last", "change", "mark", "funding", "interest", "spread"]) {
+      trade[key].textContent = "—";
+      trade[key].classList.remove("trade-positive", "trade-negative");
+    }
+    trade.range.textContent = "أعلى / أدنى 24 ساعة: غير متاح";
+    trade.volume.textContent = "حجم 24 ساعة: غير متاح";
+    trade.quality.textContent = "حالة المصدر عند آخر قياس: غير متاحة";
+    trade.age.textContent = "عمر البيانات: غير متاح";
+    trade.selection.textContent = message;
+    trade["book-state"].textContent = "غير متاح";
+    trade.bids.replaceChildren(node("p", "لا توجد عروض شراء مقروءة.", "muted small"));
+    trade.asks.replaceChildren(node("p", "لا توجد عروض بيع مقروءة.", "muted small"));
+    trade["print-rows"].replaceChildren(emptyRow(4, "لا يوجد سجل تنفيذات مقروء."));
+    trade["chart-line"].setAttribute("d", "");
+    trade["chart-state"].textContent = "لا توجد شموع مقروءة.";
+    trade["chart-from"].textContent = trade["chart-to"].textContent = "—";
+  }
+  function marketUnavailable(error) {
+    stopMarketStream();
+    market.rows.clear();
+    market.revision = null;
+    clearMarketDetail("البيانات غير متاحة");
+    renderMarkets();
+    trade.connection.textContent = "التحديث متوقف";
+    trade.notice.textContent = error?.status === 403
+      ? "يلزم إقران صالح لهذا الجهاز لقراءة السوق."
+      : "تعذّر تأكيد بيانات السوق. أعد التحديث لقراءة المصدر من جديد.";
+  }
+  function renderMarkets() {
+    const query = trade.search.value.trim().toUpperCase();
+    const group = trade.filter.value;
+    const rows = [...market.rows.values()].filter((row) => row.record.symbol.toUpperCase().includes(query)
+      && (!group || (group === "COIN_M" ? row.verdict.family.startsWith("COIN_M_") : row.verdict.family === group)))
+      .sort((a, b) => a.record.symbol.localeCompare(b.record.symbol, "en"));
+    const pages = Math.max(1, Math.ceil(rows.length / MARKET_ROWS));
+    market.page = Math.min(market.page, pages - 1);
+    const shown = rows.slice(market.page * MARKET_ROWS, (market.page + 1) * MARKET_ROWS);
+    trade["market-rows"].replaceChildren(...shown.map((row) => {
+      const line = node("tr", "", row.record.symbol === market.selected ? "selected" : "");
+      const name = node("td", "");
+      const choose = node("button", row.record.symbol, "symbol-pick");
+      choose.type = "button"; choose.dir = "ltr";
+      choose.addEventListener("click", () => selectMarket(row.record.symbol));
+      name.append(choose);
+      const last = node("td", decimal(row.ticker24h?.ticker?.last_price)); last.dir = "ltr";
+      const change = node("td", ""); change.dir = "ltr";
+      changed(change, row.ticker24h?.ticker?.price_change_percent, "%");
+      line.append(name, last, change); return line;
+    }));
+    if (!shown.length) trade["market-rows"].append(emptyRow(3, "لا توجد عقود مقروءة تطابق البحث."));
+    trade.page.textContent = rows.length ? `${market.page + 1} / ${pages}` : "—";
+    trade.prev.disabled = market.page === 0;
+    trade.next.disabled = market.page + 1 >= pages;
+    trade["list-state"].textContent = market.rows.size
+      ? `${market.rows.size} عقد من المصدر · ${rows.length} يطابق التصفية`
+      : "لم تُقرأ قائمة عقود قابلة للتداول.";
+  }
+  function renderLevels(target, levels, side) {
+    target.replaceChildren(...levels.map((level) => {
+      const row = node("div", "", "trade-level " + side);
+      row.append(node("span", decimal(level[0])), node("span", decimal(level[1])));
+      return row;
+    }));
+    if (!levels.length) target.append(node("p", "لا توجد مستويات مقروءة.", "muted small"));
+  }
+  function renderChart(detail) {
+    const bars = [...detail.closed_candles, ...(detail.forming_candle ? [detail.forming_candle] : [])];
+    const samples = bars.map((bar) => ({ bar, value: Number(decimal(bar.close)), time: natural(bar.open_time_ms) }))
+      .filter((entry) => Number.isFinite(entry.value) && entry.time !== null);
+    if (!samples.length) {
+      trade["chart-line"].setAttribute("d", "");
+      trade["chart-state"].textContent = "لا توجد شموع مقروءة."; return;
+    }
+    const prices = samples.map((entry) => entry.value), low = Math.min(...prices), high = Math.max(...prices);
+    const span = high - low;
+    const start = samples[0].time, end = samples.at(-1).time;
+    let previous = null;
+    const path = samples.map((entry) => {
+      const x = end === start ? 400 : 20 + 760 * Number(entry.time - start) / Number(end - start);
+      const y = span === 0 ? 130 : 240 - 220 * (entry.value - low) / span;
+      const command = previous === null || entry.time - previous > 60000n ? "M" : "L";
+      previous = entry.time;
+      return `${command}${x.toFixed(2)} ${y.toFixed(2)}`;
+    }).join(" ");
+    trade["chart-line"].setAttribute("d", path);
+    trade["chart-state"].textContent = `${detail.closed_candles.length} شمعة مغلقة${detail.forming_candle ? " · شمعة قيد التشكّل" : ""}`;
+    trade["chart-from"].textContent = timeText(samples[0].bar.open_time_ms) + " UTC";
+    trade["chart-to"].textContent = timeText(samples.at(-1).bar.open_time_ms) + " UTC";
+  }
+  function renderDetail(detail) {
+    if (!detail || detail.record?.symbol !== market.selected || !Array.isArray(detail.closed_candles)
+      || detail.closed_candles.length > 120 || !Array.isArray(detail.recent_trades) || detail.recent_trades.length > 50
+      || !["SELECTED", "CAPACITY", "NOT_SELECTED"].includes(detail.selection)) throw new RequestRefused();
+    market.detail = detail;
+    const ticker = detail.ticker24h?.ticker;
+    trade.symbol.textContent = detail.record.symbol;
+    trade.family.textContent = FAMILIES[detail.verdict.family] ?? "غير مصنف";
+    trade.last.textContent = decimal(ticker?.last_price);
+    changed(trade.change, ticker?.price_change_percent, "%");
+    const mark = detail.snapshot?.mark;
+    trade.mark.textContent = `${decimal(mark?.mark)} / ${decimal(mark?.index)}`;
+    const next = natural(mark?.next_funding_ms), at = natural(mark?.event_ms);
+    trade.funding.textContent = `${decimal(mark?.funding_rate)} / ${next !== null && at !== null && next >= at ? String((next-at)/1000n) + "s" : "—"}`;
+    const unit = detail.record.venue === "COIN_M" ? "عقد" : detail.record.base_asset;
+    trade.interest.textContent = detail.open_interest ? `${decimal(detail.open_interest.interest.quantity)} ${unit}` : "—";
+    trade.range.textContent = `أعلى / أدنى 24 ساعة: ${decimal(ticker?.high_price)} / ${decimal(ticker?.low_price)}`;
+    const volumeUnit = ticker?.volume_unit === "CONTRACT_BASE" ? "عقد" : detail.record.base_asset;
+    trade.volume.textContent = `حجم 24 ساعة: ${decimal(ticker?.volume)} ${volumeUnit}`;
+    trade.quality.textContent = `حالة المصدر عند آخر قياس: ${text(detail.verdict?.state)}`;
+    const asOf = natural(detail.as_of_mono_ns), received = natural(detail.ticker24h?.received_mono_ns);
+    market.age = asOf !== null && received !== null && asOf >= received ? (asOf-received)/1000000n : null;
+    market.ageAt = performance.now();
+    updateMarketAge();
+    trade.selection.textContent = { SELECTED:"اشتراك التفاصيل قائم", CAPACITY:"سعة التفاصيل مشغولة؛ بياناتها غير متاحة", NOT_SELECTED:"لم يبدأ اشتراك التفاصيل" }[detail.selection];
+    trade["book-state"].textContent = detail.book ? text(detail.book.state) : "غير متاح";
+    trade["book-unit"].textContent = `السعر / الكمية (${unit})`;
+    renderLevels(trade.asks, detail.book?.asks ?? [], "ask");
+    renderLevels(trade.bids, detail.book?.bids ?? [], "bid");
+    trade.spread.textContent = `${decimal(detail.snapshot?.top?.bid)} / ${decimal(detail.snapshot?.top?.ask)}`;
+    trade["print-rows"].replaceChildren(...[...detail.recent_trades].reverse().map((observed) => {
+      const print = observed.trade, row = node("tr", "");
+      const price = node("td", decimal(print.price), print.buyer_maker ? "trade-negative" : "trade-positive");
+      price.dir = "ltr";
+      const quantity = node("td", decimal(print.quantity)); quantity.dir = "ltr";
+      row.append(price, quantity, node("td", print.buyer_maker ? "بيع" : "شراء"), node("td", timeText(print.trade_ms)));
+      return row;
+    }));
+    if (!detail.recent_trades.length) trade["print-rows"].append(emptyRow(4, "لا يوجد سجل تنفيذات مقروء."));
+    renderChart(detail);
+    const row = market.rows.get(detail.record.symbol);
+    if (row) { row.ticker24h = detail.ticker24h; row.snapshot = detail.snapshot; row.verdict = detail.verdict; }
+    renderMarkets();
+  }
+  function updateMarketAge() {
+    trade.age.textContent = market.age === null ? "عمر بيانات 24 ساعة: غير متاح"
+      : `عمر بيانات 24 ساعة: ${String(market.age + BigInt(Math.max(0, Math.floor(performance.now()-market.ageAt))))} ms`;
+  }
+  async function loadUniverse(generation) {
+    let after = null, revision = null;
+    const rows = new Map();
+    do {
+      const query = new URLSearchParams({ limit: "64" });
+      if (after !== null) { query.set("after", after); query.set("revision", String(revision)); }
+      const value = await jsonRequest("/api/v1/market/symbols?" + query, "GET", null, undefined, true);
+      if (generation !== market.generation) return false;
+      const page = value?.page;
+      if (value?.v !== 1 || value.verb !== "trade.universe" || !page || !Array.isArray(page.rows)
+        || page.rows.length > 64 || natural(page.revision) === null || (revision !== null && natural(page.revision) !== revision)) throw new RequestRefused();
+      revision = natural(page.revision);
+      let last = after;
+      for (const row of page.rows) {
+        const symbol = row.record?.symbol;
+        if (typeof symbol !== "string" || !SYMBOL.test(symbol) || (last !== null && symbol <= last)
+          || row.snapshot?.record?.symbol !== symbol || row.verdict?.symbol !== symbol) throw new RequestRefused();
+        rows.set(symbol, row); last = symbol;
+      }
+      if (page.next_after !== null && (page.next_after !== last || page.next_after === after)) throw new RequestRefused();
+      after = page.next_after;
+    } while (after !== null);
+    if (generation !== market.generation) return false;
+    market.rows = rows; market.revision = revision; renderMarkets();
+    return true;
+  }
+  function reloadUniverse() {
+    if (market.reloading) return;
+    market.reloading = true;
+    const generation = market.generation;
+    loadUniverse(generation).catch((error) => { if (generation === market.generation) marketUnavailable(error); })
+      .finally(() => { market.reloading = false; });
+  }
+  function streamLoss(value) {
+    const dropped = natural(value.dropped), rejected = natural(value.rejected);
+    if (dropped === null || rejected === null) throw new RequestRefused();
+    if ((market.dropped !== null && dropped > market.dropped) || (market.rejected !== null && rejected > market.rejected)) reloadUniverse();
+    market.dropped = dropped; market.rejected = rejected;
+  }
+  function marketEvent(kind, value) {
+    if (kind === "trade.detail") {
+      if (value?.v !== 1 || value.verb !== "trade.detail" || value.symbol !== market.selected) throw new RequestRefused();
+      if (value.detail === null) { clearMarketDetail("العقد غير متاح حاليًا"); const row=market.rows.get(value.symbol); if(row)row.ticker24h=null; renderMarkets(); }
+      else renderDetail(value.detail);
+    } else if (kind === "trade.ticker") {
+      if (value?.v !== 1 || !SYMBOL.test(value.symbol) || value.kind !== "TICKER24H") throw new RequestRefused();
+      streamLoss(value);
+      const row = market.rows.get(value.symbol);
+      if (row) row.ticker24h = value.ticker24h;
+      else reloadUniverse();
+      renderMarkets();
+    } else if (kind === "market") {
+      if (value?.v !== 1 || value.verb !== "market.update") throw new RequestRefused();
+      streamLoss(value);
+      if (["UNIVERSE", "INVALIDATED"].includes(value.kind)) reloadUniverse();
+    } else throw new RequestRefused();
+  }
+  async function marketStream(symbol, generation, selection, controller) {
+    const response = await fetch("/api/v1/market/stream?" + new URLSearchParams({ symbols: symbol }), {
+      credentials:"same-origin", cache:"no-store", redirect:"error", signal:controller.signal,
+      headers:{ Accept:"text/event-stream" },
+    });
+    if (!response.ok) throw new RequestRefused(response.status);
+    if (response.headers.get("content-type")?.split(";", 1)[0].trim() !== "text/event-stream" || !response.body) throw new RequestRefused();
+    const reader = response.body.getReader(), decoder = new TextDecoder("utf-8", { fatal:true });
+    let buffer = "";
+    trade.connection.textContent = "قناة السوق متصلة";
+    try {
+      while (true) {
+        const part = await reader.read();
+        if (part.done) throw new RequestRefused();
+        if (generation !== market.generation || selection !== market.detailGeneration) return;
+        buffer += decoder.decode(part.value, { stream:true });
+        let end;
+        while ((end = buffer.indexOf("\n\n")) >= 0) {
+          const frame = buffer.slice(0, end); buffer = buffer.slice(end+2);
+          if (frame.length > FRAME_BYTES) throw new RequestRefused();
+          const lines = frame.split("\n");
+          if (lines.length !== 2 || !lines[0].startsWith("event: ") || !lines[1].startsWith("data: ")) throw new RequestRefused();
+          marketEvent(lines[0].slice(7), exactMarketJson(lines[1].slice(6)));
+        }
+        if (buffer.length > FRAME_BYTES) throw new RequestRefused();
+      }
+    } finally {
+      try { await reader.cancel(); } catch { /* The original disconnect already ended this reader. */ }
+      reader.releaseLock();
+    }
+  }
+  function selectMarket(symbol) {
+    if (!market.rows.has(symbol)) return;
+    stopMarketStream(); market.detailGeneration += 1;
+    market.selected = symbol; market.dropped = market.rejected = null;
+    clearMarketDetail("بانتظار التفاصيل"); trade.symbol.textContent = symbol;
+    trade.family.textContent = FAMILIES[market.rows.get(symbol).verdict.family] ?? "غير مصنف";
+    renderMarkets();
+    const controller = market.stream = new AbortController();
+    const generation = market.generation, selection = market.detailGeneration;
+    marketStream(symbol, generation, selection, controller).catch((error) => {
+      if (!controller.signal.aborted && generation === market.generation && selection === market.detailGeneration) marketUnavailable(error);
+    });
+  }
+  async function refreshMarket() {
+    stopMarketStream(); market.generation += 1; market.detailGeneration += 1;
+    const generation = market.generation;
+    trade.refresh.disabled = true; trade.notice.textContent = "تُقرأ قائمة العقود وبياناتها الآن…";
+    clearMarketDetail("بانتظار المصدر"); market.rows.clear(); renderMarkets();
+    try {
+      if (!await loadUniverse(generation)) return;
+      const selected = market.rows.has(market.selected) ? market.selected : market.rows.keys().next().value;
+      trade.notice.textContent = "عرض قرائي. البيانات غير المتاحة تبقى واضحة، ولا يُرسل أي أمر.";
+      if (selected) selectMarket(selected); else trade.connection.textContent = "لا توجد عقود مقروءة";
+    } catch (error) { if (generation === market.generation) marketUnavailable(error); }
+    finally { if (generation === market.generation) trade.refresh.disabled = false; }
+  }
+  trade.refresh.addEventListener("click", refreshMarket);
+  trade.search.addEventListener("input", () => { market.page=0; renderMarkets(); });
+  trade.filter.addEventListener("change", () => { market.page=0; renderMarkets(); });
+  trade.prev.addEventListener("click", () => { market.page=Math.max(0,market.page-1); renderMarkets(); });
+  trade.next.addEventListener("click", () => { market.page+=1; renderMarkets(); });
+  window.addEventListener("portal-paired", refreshMarket);
+  const marketAgeTimer = window.setInterval(updateMarketAge, 1000);
+  window.addEventListener("pagehide", () => {
+    stopMarketStream(); market.generation+=1; market.detailGeneration+=1;
+    market.rows.clear(); market.selected=null; clearMarketDetail(); window.clearInterval(marketAgeTimer);
+  });
+  refreshMarket();
+
   window.addEventListener("pagehide", () => {
     state.controller?.abort();
     state.csrf = null;

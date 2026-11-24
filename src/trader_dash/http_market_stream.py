@@ -11,8 +11,10 @@ import asyncio
 from typing import TYPE_CHECKING, Final, cast
 from urllib.parse import parse_qsl
 
+from trader_dash.core import PortalCoreClient
 from trader_domain import health_wire as wire
 from trader_domain import portal_security as policy
+from trader_domain import trade_display as td
 from trader_domain.canonical_json import canonical_bytes
 
 if TYPE_CHECKING:
@@ -20,7 +22,7 @@ if TYPE_CHECKING:
 
     from starlette.types import Message, Receive, Send
 
-    from trader_dash.core import PortalCoreClient, _MarketChannel
+    from trader_dash.core import _MarketChannel
     from trader_dash.security import PortalSecurity
 
 PATH: Final = "/api/v1/market/stream"
@@ -55,11 +57,15 @@ def stream_query(query: bytes) -> tuple[str, ...]:
     return symbols
 
 
-def _event(update: wire.MarketUpdate) -> bytes:
-    payload = canonical_bytes(update.model_dump(mode="python"))
+def _json_event(kind: bytes, document: object) -> bytes:
+    payload = canonical_bytes(document)
     if not 0 < len(payload) <= wire.MAX_FRAME_BYTES or b"\n" in payload or b"\r" in payload:
         raise StreamHeldError
-    return b"event: market\ndata: " + payload + b"\n\n"
+    return b"event: " + kind + b"\ndata: " + payload + b"\n\n"
+
+
+def _event(update: wire.MarketUpdate) -> bytes:
+    return _json_event(b"market", update.model_dump(mode="python"))
 
 
 class HTTPMarketStream:
@@ -72,9 +78,14 @@ class HTTPMarketStream:
         facts: policy.RequestFacts,
         cookie: object,
         current: Callable[[], None],
+        *,
+        details: bool = False,
     ) -> None:
         self._security, self._client = security, client
         self._facts, self._cookie, self._current = facts, cookie, current
+        self._details = details
+        self._display_client = PortalCoreClient(client._path) if details else None  # noqa: SLF001 -- The new read-only resource retains the same configured, protected native endpoint.
+
         self._channel: _MarketChannel | None = None
         self._operation: asyncio.Task[object] | None = None
         self._disconnect: asyncio.Task[None] | None = None
@@ -129,7 +140,7 @@ class HTTPMarketStream:
 
     async def _relay(self, symbols: tuple[str, ...], send: Send) -> None:
         self._check()
-        channel = self._channel = self._client.subscribe(symbols)
+        channel = self._channel = self._client.subscribe(symbols, details=self._details)
         await self._wait(asyncio.create_task(channel.__aenter__()))
         headers = [
             (key.lower().encode("ascii"), value.encode("ascii"))
@@ -148,9 +159,15 @@ class HTTPMarketStream:
                 )
             )
         )
+        if self._details:
+            for symbol in symbols:
+                await self._detail(symbol, send)
         while True:
             update = await self._wait(asyncio.create_task(channel.next()))
             self._check()
+            if self._details and update.kind == "DISPLAY":
+                await self._display(update, symbols, send)
+                continue
             await self._wait(
                 asyncio.create_task(
                     self._deliver(
@@ -163,6 +180,77 @@ class HTTPMarketStream:
                     )
                 )
             )
+            if self._details and update.row is not None and update.kind in {"VERDICT", "UNIVERSE"}:
+                for symbol in symbols:
+                    if update.row.symbol == symbol:
+                        await self._detail(symbol, send)
+
+    async def _detail(self, symbol: str, send: Send) -> None:
+        reader = self._display_client
+        if reader is None:
+            raise StreamHeldError
+        detail = await self._wait(asyncio.create_task(reader.trade_detail(symbol)))
+        document = wire.TradeDetailReply(
+            v=1, request_id="http", verb="trade.detail", symbol=symbol, detail=detail
+        )
+        await self._wait(
+            asyncio.create_task(
+                self._deliver(
+                    send,
+                    {
+                        "type": "http.response.body",
+                        "body": _json_event(b"trade.detail", document.model_dump(mode="python")),
+                        "more_body": True,
+                    },
+                )
+            )
+        )
+
+    async def _display(
+        self, update: wire.MarketUpdate, symbols: tuple[str, ...], send: Send
+    ) -> None:
+        change = update.display
+        if change is None:
+            raise StreamHeldError
+        if change.kind is td.TradeDisplayKind.TICKER24H:
+            payload = update.model_dump(mode="python")["display"]
+            payload.update(
+                v=1,
+                as_of_mono_ns=update.as_of_mono_ns,
+                sequence=update.sequence,
+                dropped=update.dropped,
+                conflated=update.conflated,
+                rejected=update.rejected,
+            )
+            await self._wait(
+                asyncio.create_task(
+                    self._deliver(
+                        send,
+                        {
+                            "type": "http.response.body",
+                            "body": _json_event(b"trade.ticker", payload),
+                            "more_body": True,
+                        },
+                    )
+                )
+            )
+        else:
+            # Counts accompany non-ticker notifications too: loss never becomes quiet availability.
+            await self._wait(
+                asyncio.create_task(
+                    self._deliver(
+                        send,
+                        {
+                            "type": "http.response.body",
+                            "body": _event(update),
+                            "more_body": True,
+                        },
+                    )
+                )
+            )
+        if change.symbol in symbols:
+            # A coalesced selected ticker may stand for a book/candle change as well.
+            await self._detail(change.symbol, send)
 
     async def run(self, symbols: tuple[str, ...], receive: Receive, send: Send) -> None:
         self._check()
@@ -214,13 +302,19 @@ class HTTPMarketStream:
             and not isinstance(value, (asyncio.CancelledError, StopAsyncIteration))
         )
         primary = failures[0] if failures else None
-        try:
-            if self._channel is not None:
-                await self._channel.close()
-        except BaseException as secondary:
-            if primary is not None and secondary is not primary:
-                raise primary from secondary
-            raise
+        closers = []
+        if self._channel is not None:
+            closers.append(self._channel.close())
+        if self._display_client is not None:
+            closers.append(self._display_client.close())
+        close_results = await asyncio.gather(*closers, return_exceptions=True)
+        close_failure = next(
+            (result for result in close_results if isinstance(result, BaseException)), None
+        )
+        if close_failure is not None:
+            if primary is not None and close_failure is not primary:
+                raise primary from close_failure
+            raise close_failure
         self._operation = self._disconnect = self._watcher = None
         self._channel = None
         self._retired = True

@@ -35,6 +35,7 @@ from trader_dash.security import (
     RefusalCode,
 )
 from trader_domain import brain_adminwire as aw
+from trader_domain import health_wire as hw
 from trader_domain import portal_security as policy
 from trader_domain.brain_catalog import ProviderId
 from trader_domain.brain_ids import MAX_INT64, SHA256_PATTERN
@@ -61,6 +62,7 @@ _STATIC_ROUTES: Final = frozenset(
     }
 )
 _STATIC_OK: Final = 200
+_MARKET_READ_ROUTES: Final = frozenset({"/api/v1/market/symbols", "/api/v1/market/snapshot"})
 _INTEGER_CHARS: Final = len(str(MAX_INT64))
 _SETTINGS_SHA: Final = re.compile(SHA256_PATTERN)
 _HEADER_TOKEN: Final = policy._TOKEN  # noqa: SLF001 -- Shared external HTTP header grammar.
@@ -193,6 +195,40 @@ def _query(value: _Input) -> PortalRead:
     return PortalRead.model_validate(fields, strict=True)
 
 
+def _trade_query(value: _Input) -> hw.TradeUniverseRequest | hw.TradeDetailRequest:
+    if len(value.query) > _QUERY_BYTES:
+        raise ValueError("PORTAL_QUERY_LIMIT")
+    allowed = (
+        {"after", "revision", "limit"} if value.path == "/api/v1/market/symbols" else {"symbol"}
+    )
+    fields: dict[str, object] = {}
+    for key, text in parse_qsl(
+        value.query.decode("ascii"),
+        keep_blank_values=True,
+        strict_parsing=True,
+        encoding="utf-8",
+        errors="strict",
+        max_num_fields=3,
+    ):
+        if key not in allowed or key in fields:
+            raise ValueError("PORTAL_QUERY_FIELDS")
+        if key in {"revision", "limit"}:
+            if not text or not text.isascii() or not text.isdecimal() or len(text) > _INTEGER_CHARS:
+                raise ValueError("PORTAL_QUERY_INTEGER")
+            fields[key] = int(text)
+        else:
+            fields[key] = text
+    if value.path == "/api/v1/market/symbols":
+        return hw.TradeUniverseRequest.model_validate(
+            {"v": 1, "request_id": "http", "verb": "trade.universe", **fields},
+            strict=True,
+        )
+    return hw.TradeDetailRequest.model_validate(
+        {"v": 1, "request_id": "http", "verb": "trade.detail", **fields},
+        strict=True,
+    )
+
+
 @dataclass(frozen=True)
 class _Reply:
     body: bytes = field(repr=False)
@@ -259,7 +295,39 @@ class _HTTP:
         reply = self._security.initial_pair(value.facts, value.path, body)
         return _Reply(canonical_bytes({"csrf": reply.csrf}), pair=reply)
 
+    async def _trade_get(self, value: _Input, receive: Receive) -> _Reply:
+        with self._security.paired_read(value.facts, value.cookie):
+            if (
+                value.headers.get("content-length", "0") != "0"
+                or "transfer-encoding" in value.headers
+            ):
+                self._refuse(policy.RequestRefusal.MALFORMED)
+            await _body(receive, 0)
+            query = _trade_query(value)
+            self._check()
+            if isinstance(query, hw.TradeUniverseRequest):
+                page = await self._client.trade_universe(
+                    after=query.after, revision=query.revision, limit=query.limit
+                )
+                reply: hw.TradeUniverseReply | hw.TradeDetailReply = hw.TradeUniverseReply(
+                    v=1,
+                    request_id="http",
+                    verb="trade.universe",
+                    page=page,
+                )
+            else:
+                detail = await self._client.trade_detail(query.symbol)
+                reply = hw.TradeDetailReply(
+                    v=1, request_id="http", verb="trade.detail", symbol=query.symbol, detail=detail
+                )
+            self._check()
+            body = canonical_bytes(reply.model_dump(mode="python"))
+            _held(condition=0 < len(body) <= hw.MAX_FRAME_BYTES)
+            return _Reply(body)
+
     async def _request(self, value: _Input, receive: Receive) -> _Reply:
+        if value.path in _MARKET_READ_ROUTES:
+            return await self._trade_get(value, receive)
         if value.path == "/healthz":
             return await self._health(value, receive)
         if value.path == PAIR_PATH:
@@ -485,6 +553,7 @@ class _HTTP:
             value.facts,
             value.cookie,
             self._check,
+            details=True,
         )
         try:
             await owner.run(symbols, receive, send)

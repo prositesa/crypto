@@ -1,0 +1,70 @@
+{
+  "runtime_launched": false,
+  "pid": 74016,
+  "before": {
+    "src/trader/store/repos/paper.py": "f1656b383df7df94c1dcf40b6c7af700347d28064d4779ab46e728e4db851bf8",
+    "src/trader/store/repos/paper_risk.py": "af7b07144f028c1e82a2862ade0128dd697f5da2336adbe3b62bb59a9a2e871a",
+    "tests/unit/service/test_native_paper_system_journal.py": "0f3fa27bfc4efe8ab4ebb52aad47ce32d4a4bc776cea0cdd6c60a869ceeeaabc",
+    "tests/unit/store/test_system_incremental_after_own_full.py": "37cecd6d6a980237af78ed833ca3e68849bc70c4b55bfaf221f9d5c25adf3838"
+  },
+  "after": {
+    "src/trader/store/repos/paper.py": "f1656b383df7df94c1dcf40b6c7af700347d28064d4779ab46e728e4db851bf8",
+    "src/trader/store/repos/paper_risk.py": "af7b07144f028c1e82a2862ade0128dd697f5da2336adbe3b62bb59a9a2e871a",
+    "tests/unit/service/test_native_paper_system_journal.py": "0f3fa27bfc4efe8ab4ebb52aad47ce32d4a4bc776cea0cdd6c60a869ceeeaabc",
+    "tests/unit/store/test_system_incremental_after_own_full.py": "37cecd6d6a980237af78ed833ca3e68849bc70c4b55bfaf221f9d5c25adf3838"
+  },
+  "unchanged": true,
+  "results": [
+    {
+      "label": "ruff",
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "check",
+        "--no-cache",
+        "src/trader/store/repos/paper.py",
+        "src/trader/store/repos/paper_risk.py",
+        "tests/unit/service/test_native_paper_system_journal.py",
+        "tests/unit/store/test_system_incremental_after_own_full.py"
+      ],
+      "exit": 0,
+      "stdout_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "format",
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "format",
+        "--check",
+        "--no-cache",
+        "src/trader/store/repos/paper.py",
+        "src/trader/store/repos/paper_risk.py",
+        "tests/unit/service/test_native_paper_system_journal.py",
+        "tests/unit/store/test_system_incremental_after_own_full.py"
+      ],
+      "exit": 0,
+      "stdout_sha256": "177f260a5645724013185e4b140c7045cc39e56c0c97b120f5cb23599f85f0de",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "mypy",
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-m",
+        "mypy",
+        "--strict",
+        "--show-traceback",
+        "--no-incremental",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-system-source-reuse-20261124\\direct-static-v6\\mypy-cache",
+        "src/trader/store/repos/paper.py",
+        "src/trader/store/repos/paper_risk.py",
+        "tests/unit/service/test_native_paper_system_journal.py",
+        "tests/unit/store/test_system_incremental_after_own_full.py"
+      ],
+      "exit": 0,
+      "stdout_sha256": "d9a5631f7d87a741fbecc3236286d1792d22d349ff13846d71cdc9217307bb76",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ]
+}

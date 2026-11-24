@@ -1,0 +1,15 @@
+diff --git a/src/trader_harness/supervisor/startup.py b/src/trader_harness/supervisor/startup.py
+index ce6949d1827f2542e3c41f2bbafc0c5fc2438e0b..01801566467a1af75304456745c4ec8443aa52a2 100644
+--- a/src/trader_harness/supervisor/startup.py
++++ b/src/trader_harness/supervisor/startup.py
+@@ -112,8 +112,8 @@
+                 ]
+                 call.restype = ctypes.c_int
+                 ready = (
+-                    call(_PR_SET_DUMPABLE, 0, 0, 0, 0) == 0
+-                    and call(_PR_GET_DUMPABLE, 0, 0, 0, 0) == 0
++                    call(_PR_SET_DUMPABLE, 1, 0, 0, 0) == 0
++                    and call(_PR_GET_DUMPABLE, 0, 0, 0, 0) == 1
+                 )
+     except (OSError, RuntimeError, ValueError, TypeError, AttributeError, OverflowError):
+         ready = False

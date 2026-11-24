@@ -1,0 +1,106 @@
+{
+  "CACHE_manifest7605_patch083f_applied_exactly": true,
+  "P5_actual_source_release_component_provenance": "97a7/726/current7e/CLOSED0_SOURCE607f; Root actual contextual review pending",
+  "Root_claim": "ae7ffd5753",
+  "actual9_bytes_bound_to_body_caller_Key_assertion_inverses": "23f98c3ae9f763ad2095d918bc029c294dc890cc1a2886e0a6cd2429dd11a452",
+  "actual_realpath_static": "AST_RUFF9_FORMAT9_NORMAL_STRICT_MYPY9_GREEN",
+  "all_outside10_non_document_paths_byte_held": true,
+  "base_head": "f6f239c02184088cefeafcc9753ea1f789212484",
+  "branch": "codex/p6-risk-config-cycle-01a20b61",
+  "claim_head": "55a7739215de1dfad5a0de69feb1be94ea3b48a8",
+  "code_base": "8fc49877567ebf9f05362be66a931586be0b91ba",
+  "coordination_docs_only": [
+    "docs/HANDOFF.md",
+    "docs/spec/lessons.md",
+    "docs/spec/mistakes-ledger.md"
+  ],
+  "exact10_paths": {
+    "src/trader/admin/ctl/market_source.py": {
+      "after_sha256": "29dd08d8529293a5317da882c2cba365e2ed852fdd6e734fa2e56f62fa4b7c72",
+      "before_sha256": "27ec362be27eb4719dfdb4f07c85d14b438e98de82d4e137ddf84265fdbf29d3",
+      "exact_reviewable_candidate": true,
+      "state": "PRESENT"
+    },
+    "src/trader/admin/native_configuration.py": {
+      "after_sha256": "a2f4f59cbe689b71bbfc604b26bd7213581b4f8584927540ccd5b03c17bca276",
+      "before_sha256": null,
+      "exact_reviewable_candidate": true,
+      "state": "PRESENT"
+    },
+    "src/trader/config/native_runtime.py": {
+      "after_sha256": null,
+      "before_sha256": "a2f4f59cbe689b71bbfc604b26bd7213581b4f8584927540ccd5b03c17bca276",
+      "exact_reviewable_candidate": true,
+      "state": "DELETED"
+    },
+    "src/trader/risk/paper_config.py": {
+      "after_sha256": "44536c601ec9a2ecb91270855d49d93c56429699703cefb747cf66b6a850f261",
+      "before_sha256": "8bc957476e137cb207feab679bda707fc133a54dba31c6eac3e50645baaec5b0",
+      "exact_reviewable_candidate": true,
+      "state": "PRESENT"
+    },
+    "src/trader/risk/paper_prepared.py": {
+      "after_sha256": "3e6b5bf5cbe41d5f2122506daa79b9dcab845342d9f9747b0757d4cff8794c55",
+      "before_sha256": "831d98f74ea7c5ab7db8474d29126515edcb3c9d2488a225ccc921b18418dacc",
+      "exact_reviewable_candidate": true,
+      "state": "PRESENT"
+    },
+    "src/trader/sys/service/execution_bootstrap.py": {
+      "after_sha256": "e61e94c6a1b378ecc5d2f3ad4f3735c7d17b3587c239e2a3bc7002f320f0d0c9",
+      "before_sha256": "35954dd1b837865352e339848e0a84c925d52be2b87abcc23886e185f1d19577",
+      "exact_reviewable_candidate": true,
+      "state": "PRESENT"
+    },
+    "src/trader/sys/service/paper_runtime.py": {
+      "after_sha256": "c06465be90094ee6c22136c485fc59d72befcd8b6cd5be1368c720e8d50104cd",
+      "before_sha256": "3e932eb4dd9bea89ad1abbb4a9b0a3d785b6e3facc66c6e3fdc1f18c4d33258b",
+      "exact_reviewable_candidate": true,
+      "state": "PRESENT"
+    },
+    "src/trader/sys/service/runtime_config.py": {
+      "after_sha256": "8716ae57010d004de263a15ffbfb9f0e1d2bcec8437b14e37ca463eca2f623c1",
+      "before_sha256": "0c70701e82d209504214c845123211f46affe6ccc2c291d651e3a7863ea0d6e3",
+      "exact_reviewable_candidate": true,
+      "state": "PRESENT"
+    },
+    "tests/unit/config/test_native_history_architecture.py": {
+      "after_sha256": "84e04217e247db1a46855a40415dd2a3bf782d0ca1c2905e3bde40d32b184542",
+      "before_sha256": "8084a00c1ec695833eff99d4884d860c77c20ff6f058bebad24bcdeeaf675585",
+      "exact_reviewable_candidate": true,
+      "state": "PRESENT"
+    },
+    "tests/unit/service/test_runtime_config.py": {
+      "after_sha256": "7dde976f27d4eb5a8e7b348e5b83efe1eaecc1ff4354cda848ab9c38a3a7dcfd",
+      "before_sha256": "601fd3247b979c18a8ac8df264b95e59832c7a0dc326f506aff4e0f35eb79939",
+      "exact_reviewable_candidate": true,
+      "state": "PRESENT"
+    }
+  },
+  "head": "a8005dfa746d94f441cad5c02bf6ebbfa3bdb548",
+  "no_Runtime_fullPG_DIAG_Docker_native_SSH": true,
+  "no_Storeperformance_P7seven_prior9_or_sharedtool_writes": true,
+  "old_module_deleted_and_no_old_qualified_importers": true,
+  "opaque_getter_argument_ABI_not_proved": "same actual selected Key only; Callable[...,object] port limitation preserved",
+  "pending": [
+    "SAME integrated actual contextual source review on a800",
+    "Root prescribed official changed-importer/owner-positive/affected Linux before whole integration scope",
+    "P5/PAPER/native/phase/release/deploy acceptance remains OPEN"
+  ],
+  "present9": [
+    "src/trader/admin/native_configuration.py",
+    "src/trader/admin/ctl/market_source.py",
+    "src/trader/sys/service/execution_bootstrap.py",
+    "src/trader/sys/service/runtime_config.py",
+    "tests/unit/service/test_runtime_config.py",
+    "src/trader/risk/paper_config.py",
+    "src/trader/risk/paper_prepared.py",
+    "src/trader/sys/service/paper_runtime.py",
+    "tests/unit/config/test_native_history_architecture.py"
+  ],
+  "same6_current_import_sites_and107line_move_exact": true,
+  "source_custody": "EXPLICITLY_RETURNED_ALL_TEN_PATHS_TO_ROOT_NO_HELPER_WRITER",
+  "source_guard_sha256": "091de1b6033c31534ff92adcf19c540815dc25cabd53706e40200d093cd2b11e",
+  "source_write_coverage_sha256": "4d96a49190a79ea0d85746ee53c5055fdf38c536195194ec56d40dd8eac19d6b",
+  "status": "ACTUAL_CLEAN_PUSHED_CURRENT_CONTEXT_CYCLE10_READY_FOR_SAME_REVIEW",
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-risk-config-cycle-01a20b61"
+}

@@ -1,0 +1,42 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P5-SOURCE-ec2d3c-CONTROLS",
+ "label": "DIAG-P5-SOURCE-ec2d3c-CONTROLS",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "DIAG-P5-SOURCE-ec2d3c-CONTROLS",
+  "--",
+  "tests/unit/store/test_system_incremental_after_own_full.py",
+  "tests/unit/service/test_native_paper_system_journal.py::test_genuine_system_post_full_source_error_accounts_and_retires_original_work"
+ ],
+ "before": {
+  "utc": "2026-11-24T20:38:55Z",
+  "head": "ec2d3cea04b76ebaba0b2b26d5803f04dc272741",
+  "tree": "9284cff79362d2d09121337402d3924ab7eb17f3",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2698,
+  "tracked_index_sha256": "570c90218f8138332277cfc6718c0815f7cc6d2174c07338d52a1ead071976b1"
+ },
+ "after": {
+  "utc": "2026-11-24T20:41:17Z",
+  "head": "ec2d3cea04b76ebaba0b2b26d5803f04dc272741",
+  "tree": "9284cff79362d2d09121337402d3924ab7eb17f3",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2698,
+  "tracked_index_sha256": "570c90218f8138332277cfc6718c0815f7cc6d2174c07338d52a1ead071976b1"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 1,
+ "result_lines": [
+  "RED DIAG-P5-SOURCE-ec2d3c-CONTROLS: pytest-B: 2 finding(s)"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 402880
+}

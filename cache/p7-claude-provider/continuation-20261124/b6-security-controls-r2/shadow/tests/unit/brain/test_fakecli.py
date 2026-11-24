@@ -652,6 +652,7 @@ def test_the_driver_refuses_a_fixture_that_is_not_a_process_run(tmp_path: Path) 
         fake_cli.main(["fake_cli.py", "--config", str(config)])
 
 
+@ONLY_LINUX
 @pytest.mark.parametrize("leaked", [False, True], ids=["scrubbed", "public-env-leak"])
 def test_public_canary_observer_reads_actual_env_values_without_copying_them(
     tmp_path: Path, leaked: bool

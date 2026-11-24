@@ -14,6 +14,7 @@ import json
 import logging
 import os
 import stat
+import sys
 from contextlib import contextmanager
 from typing import TYPE_CHECKING
 
@@ -103,23 +104,32 @@ def worker_debug() -> Iterator[None]:
 
 @contextmanager
 def root_debug(log_fd: int) -> Iterator[None]:
-    """Observe the original Root helper's logging without reading outside owned files."""
+    """Capture actual Root helper FD1/FD2 plus DEBUG logging inside this call only."""
     logger = logging.getLogger()
     level = logger.level
-    stream = os.fdopen(os.dup(log_fd), "w", encoding="utf-8")
-    handler = logging.StreamHandler(stream)
-    handler.setLevel(logging.DEBUG)
-    logger.addHandler(handler)
-    logger.setLevel(logging.DEBUG)
+    saved_out, saved_err = os.dup(1), os.dup(2)
+    handler = logging.StreamHandler()
     try:
+        sys.stdout.flush()
+        sys.stderr.flush()
+        os.dup2(log_fd, 1)
+        os.dup2(log_fd, 2)
+        handler.setLevel(logging.DEBUG)
+        logger.addHandler(handler)
+        logger.setLevel(logging.DEBUG)
         logger.debug("P7 B6 public Root helper DEBUG observer armed")
         yield
     finally:
         handler.flush()
+        sys.stdout.flush()
+        sys.stderr.flush()
         logger.removeHandler(handler)
         logger.setLevel(level)
         handler.close()
-        stream.close()
+        os.dup2(saved_out, 1)
+        os.dup2(saved_err, 2)
+        os.close(saved_out)
+        os.close(saved_err)
 
 
 def read_owned_log(fd: int, source_pid: int, canaries: dict[str, str]) -> dict[str, object]:

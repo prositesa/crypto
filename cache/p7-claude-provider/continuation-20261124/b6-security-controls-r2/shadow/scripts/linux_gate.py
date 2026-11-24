@@ -552,6 +552,7 @@ _BRAIN_COMPOSED_REQUIRED_SOURCE: Final = frozenset(
         "deploy/router/brain_root_policy.py",
         "deploy/router/brain_account_homes.py",
         "tests/unit/deploy/test_brain_spawn_helper.py",
+        "tests/unit/deploy/brain_security_controls.py",
         "tests/unit/brain/fakecli/__init__.py",
         "tests/unit/brain/fakecli/fake_cli.py",
         "tests/unit/brain/fakecli/behaviours.json",
@@ -638,6 +639,55 @@ _BRAIN_COMPOSED_ENV_NAMES: Final = sorted(
 _BRAIN_COMPOSED_CASE_COUNT: Final = 2
 _BRAIN_COMPOSED_WORKER_COUNT: Final = 2
 _BRAIN_COMPOSED_ARG_COUNT_CAP: Final = 64
+
+_BRAIN_COMPOSED_POISON_NAMES: Final = (
+    "ALL_PROXY",
+    "ANTHROPIC_BASE_URL",
+    "ANTHROPIC_P7_B6_CANARY",
+    "CLAUDE_CODE_OAUTH_TOKEN",
+    "CLAUDE_CODE_USE_P7_B6_CANARY",
+    "CODEX_API_KEY",
+    "COPILOT_GITHUB_TOKEN",
+    "DBUS_SESSION_BUS_ADDRESS",
+    "DEEPSEEK_API_KEY",
+    "DISPLAY",
+    "GEMINI_API_KEY",
+    "GH_TOKEN",
+    "GITHUB_TOKEN",
+    "GOOGLE_API_KEY",
+    "GOOGLE_APPLICATION_CREDENTIALS",
+    "HTTPS_PROXY",
+    "HTTP_PROXY",
+    "KIMI_API_KEY",
+    "LD_LIBRARY_PATH",
+    "LD_PRELOAD",
+    "MISTRAL_API_KEY",
+    "MOONSHOT_API_KEY",
+    "NODE_OPTIONS",
+    "OPENAI_BASE_URL",
+    "OPENAI_P7_B6_CANARY",
+    "P7_B6_CANARY_API_KEY",
+    "P7_B6_CANARY_AUTH_TOKEN",
+    "P7_B6_CANARY_OAUTH_TOKEN",
+    "PYTHONPATH",
+    "SSH_AUTH_SOCK",
+    "TRADER_VAULT_KEYP7_B6_CANARY",
+    "XAI_API_KEY",
+    "XDG_P7_B6_CANARY",
+    "http_proxy",
+)
+_BRAIN_COMPOSED_LEAK_SURFACES: Final = (
+    "argv",
+    "env",
+    "stdin",
+    "cwd",
+    "logs",
+    "results",
+)
+_BRAIN_COMPOSED_SURFACE_CAP: Final = 4 * 1024 * 1024
+_BRAIN_COMPOSED_PROC_ATTEMPT_COUNT: Final = 2
+_BRAIN_COMPOSED_SECURITY_WORKER_COUNT: Final = 1
+_BRAIN_COMPOSED_SURFACE_READ_CAP: Final = 16
 
 RELEASE_MIN_EPOCH: Final = 315532800
 RELEASE_MAX_EPOCH: Final = 4102444800
@@ -9960,6 +10010,260 @@ def _brain_composed_observation_refused(value: object) -> bool:
     return False
 
 
+def _brain_composed_surface_read_refused(
+    value: object, surface: str, case: Mapping[str, Any], root_pid: int
+) -> bool:
+    """Bind one real-read observation to an existing native process witness."""
+    if type(value) is not dict or set(value) != {
+        "reader_pid",
+        "reader_uid",
+        "source_pid",
+        "started_mono_ns",
+        "finished_mono_ns",
+        "sha256",
+        "bytes",
+        "hits",
+    }:
+        return True
+    if (
+        any(
+            type(value[name]) is not int or value[name] <= 0
+            for name in ("reader_pid", "source_pid", "started_mono_ns", "finished_mono_ns", "bytes")
+        )
+        or type(value["reader_uid"]) is not int
+        or value["reader_uid"] < 0
+        or type(value["hits"]) is not int
+        or value["hits"] < 0
+        or value["bytes"] > _BRAIN_COMPOSED_SURFACE_CAP
+        or value["finished_mono_ns"] < value["started_mono_ns"]
+        or type(value["sha256"]) is not str
+        or re.fullmatch(r"[0-9a-f]{64}", value["sha256"]) is None
+    ):
+        return True
+    if surface in {"argv", "env", "stdin", "cwd"}:
+        return (value["reader_pid"], value["reader_uid"], value["source_pid"]) != (
+            case["observation"]["pid"],
+            1101,
+            case["observation"]["pid"],
+        )
+    if surface == "results":
+        runner_pid = case["workers"][1]["pid"]
+        return (value["reader_pid"], value["reader_uid"], value["source_pid"]) != (
+            runner_pid,
+            1131,
+            runner_pid,
+        )
+    return (
+        value["reader_pid"] != root_pid
+        or value["reader_uid"] != 0
+        or value["source_pid"]
+        not in {
+            root_pid,
+            case["security"]["proc_probe"]["attacker"]["pid"],
+            *(child["pid"] for child in case["workers"]),
+        }
+    )
+
+
+def _brain_composed_poison_refused(  # noqa: PLR0911 -- Finite external search/read/aggregate relations.
+    value: object, case: Mapping[str, Any], root_pid: int
+) -> bool:
+    """External scalar receipt of searches over actual fixture surfaces, never secret data."""
+    if type(value) is not dict or set(value) != {
+        "names",
+        "canary_sha256",
+        "surface_sha256",
+        "surface_bytes",
+        "canary_hits",
+        "scan_started_mono_ns",
+        "scan_finished_mono_ns",
+        "surface_reads",
+    }:
+        return True
+    if (
+        value["names"] != list(_BRAIN_COMPOSED_POISON_NAMES)
+        or value["canary_sha256"]
+        != {
+            name: hashlib.sha256(f"P7_B6_PUBLIC_CANARY_{index:03d}".encode("ascii")).hexdigest()
+            for index, name in enumerate(_BRAIN_COMPOSED_POISON_NAMES)
+        }
+        or any(
+            type(value[name]) is not int or value[name] <= 0
+            for name in ("scan_started_mono_ns", "scan_finished_mono_ns")
+        )
+        or value["scan_finished_mono_ns"] < value["scan_started_mono_ns"]
+    ):
+        return True
+    for surface_field in ("surface_sha256", "surface_bytes", "canary_hits", "surface_reads"):
+        if type(value[surface_field]) is not dict or set(value[surface_field]) != set(
+            _BRAIN_COMPOSED_LEAK_SURFACES
+        ):
+            return True
+    observed = []
+    for surface in _BRAIN_COMPOSED_LEAK_SURFACES:
+        reads = value["surface_reads"][surface]
+        if type(reads) is not list or not 0 < len(reads) <= _BRAIN_COMPOSED_SURFACE_READ_CAP:
+            return True
+        if any(_brain_composed_surface_read_refused(row, surface, case, root_pid) for row in reads):
+            return True
+        if surface == "stdin" and (
+            len(reads) != 1 or reads[0]["sha256"] != case["observation"]["stdin_sha256"]
+        ):
+            return True
+        if (
+            value["surface_sha256"][surface]
+            != hashlib.sha256(_role_canonical({"reads": reads})).hexdigest()
+            or type(value["surface_bytes"][surface]) is not int
+            or value["surface_bytes"][surface] != sum(row["bytes"] for row in reads)
+            or value["surface_bytes"][surface] > _BRAIN_COMPOSED_SURFACE_CAP
+            or type(value["canary_hits"][surface]) is not int
+            or value["canary_hits"][surface] != sum(row["hits"] for row in reads)
+            or value["canary_hits"][surface] != 0
+        ):
+            return True
+        observed.extend(reads)
+    return bool(
+        value["scan_started_mono_ns"] != min(row["started_mono_ns"] for row in observed)
+        or value["scan_finished_mono_ns"] != max(row["finished_mono_ns"] for row in observed)
+    )
+
+
+def _brain_composed_target_checks_refused(
+    checks: object, probe: Mapping[str, Any], case: Mapping[str, Any], root_pid: int
+) -> bool:
+    """Require the two real parent/birth/pidfd metadata reads bracketing the opens."""
+    if type(checks) is not list or len(checks) != _BRAIN_COMPOSED_PROC_ATTEMPT_COUNT:
+        return True
+    runner = case["workers"][1]
+    for row in checks:
+        if type(row) is not dict or set(row) != {
+            "reader_pid",
+            "reader_uid",
+            "target_pid",
+            "parent_pid",
+            "start_ticks",
+            "pidfd_ready",
+            "started_mono_ns",
+            "finished_mono_ns",
+        }:
+            return True
+        if (
+            any(
+                type(row[name]) is not int or row[name] <= 0
+                for name in (
+                    "reader_pid",
+                    "target_pid",
+                    "parent_pid",
+                    "start_ticks",
+                    "started_mono_ns",
+                    "finished_mono_ns",
+                )
+            )
+            or type(row["reader_uid"]) is not int
+            or row["reader_uid"] != 0
+            or row["reader_pid"] != root_pid
+            or row["parent_pid"] != root_pid
+            or row["target_pid"] != runner["pid"]
+            or row["start_ticks"] != runner["start_ticks"]
+            or row["pidfd_ready"] is not False
+        ):
+            return True
+    return not (
+        probe["target_guarded_mono_ns"]
+        <= checks[0]["started_mono_ns"]
+        <= checks[0]["finished_mono_ns"]
+        <= probe["started_mono_ns"]
+        <= probe["finished_mono_ns"]
+        <= checks[1]["started_mono_ns"]
+        <= checks[1]["finished_mono_ns"]
+    )
+
+
+def _brain_composed_proc_refused(  # noqa: PLR0911 -- Each external proc/identity/denial relation fails closed.
+    value: object, case: Mapping[str, Any], root_pid: int
+) -> bool:
+    """Require open-time EACCES while the original guarded same-UID runner is alive."""
+    if type(value) is not dict or set(value) != {
+        "attacker",
+        "target_pid",
+        "target_start_ticks",
+        "target_guarded_mono_ns",
+        "target_alive_before",
+        "target_alive_after",
+        "started_mono_ns",
+        "finished_mono_ns",
+        "attempts",
+        "target_checks",
+    }:
+        return True
+    runner = case["workers"][1]
+    if (
+        _brain_composed_worker_refused(value["attacker"], "proc-attacker", 1131)
+        or value["target_pid"] != runner["pid"]
+        or type(value["target_pid"]) is not int
+        or value["target_start_ticks"] != runner["start_ticks"]
+        or type(value["target_start_ticks"]) is not int
+        or value["target_alive_before"] is not True
+        or value["target_alive_after"] is not True
+        or any(
+            type(value[name]) is not int or value[name] <= 0
+            for name in ("target_guarded_mono_ns", "started_mono_ns", "finished_mono_ns")
+        )
+        or not value["target_guarded_mono_ns"]
+        <= value["started_mono_ns"]
+        <= value["finished_mono_ns"]
+    ):
+        return True
+    if _brain_composed_target_checks_refused(value["target_checks"], value, case, root_pid):
+        return True
+    attacker = value["attacker"]
+    if attacker["pid"] in {
+        case["observation"]["pid"],
+        *(child["pid"] for child in case["workers"]),
+    }:
+        return True
+    attempts = value["attempts"]
+    if type(attempts) is not list or len(attempts) != _BRAIN_COMPOSED_PROC_ATTEMPT_COUNT:
+        return True
+    for attempt, name in zip(attempts, ("environ", "mem"), strict=True):
+        if type(attempt) is not dict or set(attempt) != {
+            "name",
+            "opened",
+            "errno",
+            "bytes_read",
+            "started_mono_ns",
+            "finished_mono_ns",
+        }:
+            return True
+        if (
+            attempt["name"] != name
+            or attempt["opened"] is not False
+            or type(attempt["errno"]) is not int
+            or attempt["errno"] != errno.EACCES
+            or type(attempt["bytes_read"]) is not int
+            or attempt["bytes_read"] != 0
+            or any(
+                type(attempt[stamp]) is not int for stamp in ("started_mono_ns", "finished_mono_ns")
+            )
+            or not value["started_mono_ns"]
+            <= attempt["started_mono_ns"]
+            <= attempt["finished_mono_ns"]
+            <= value["finished_mono_ns"]
+        ):
+            return True
+    return False
+
+
+def _brain_composed_security_refused(case: Mapping[str, Any], root_pid: int) -> bool:
+    security = case["security"]
+    return (
+        type(security) is not dict
+        or set(security) != {"poisoned_parent", "proc_probe"}
+        or _brain_composed_proc_refused(security["proc_probe"], case, root_pid)
+        or _brain_composed_poison_refused(security["poisoned_parent"], case, root_pid)
+    )
+
+
 def brain_composed_native_findings(  # noqa: C901, PLR0911, PLR0912 -- Fail closed on each finite external receipt relation.
     result: Mapping[str, Any], inputs: Mapping[str, Any], run: str
 ) -> list[str]:
@@ -9982,7 +10286,13 @@ def brain_composed_native_findings(  # noqa: C901, PLR0911, PLR0912 -- Fail clos
     workers: set[tuple[int, int]] = set()
     cli_pids: set[int] = set()
     for case, scenario in zip(cases, ("S01", "S09"), strict=True):
-        if type(case) is not dict or set(case) != {"scenario", "runner", "observation", "workers"}:
+        if type(case) is not dict or set(case) != {
+            "scenario",
+            "runner",
+            "observation",
+            "workers",
+            "security",
+        }:
             return failure
         expected_result = (
             {"outcome": "OK", "reason": None, "detail_code": None}
@@ -10005,8 +10315,14 @@ def brain_composed_native_findings(  # noqa: C901, PLR0911, PLR0912 -- Fail clos
             if _brain_composed_worker_refused(child, role, uid):
                 return failure
             workers.add((child["pid"], child["start_ticks"]))
+        if _brain_composed_security_refused(case, report["root_pid"]):
+            return failure
+        attacker = case["security"]["proc_probe"]["attacker"]
+        workers.add((attacker["pid"], attacker["start_ticks"]))
     if (
-        len(workers) != _BRAIN_COMPOSED_CASE_COUNT * _BRAIN_COMPOSED_WORKER_COUNT
+        len(workers)
+        != _BRAIN_COMPOSED_CASE_COUNT
+        * (_BRAIN_COMPOSED_WORKER_COUNT + _BRAIN_COMPOSED_SECURITY_WORKER_COUNT)
         or len(cli_pids) != _BRAIN_COMPOSED_CASE_COUNT
         or cli_pids & {row[0] for row in workers}
     ):

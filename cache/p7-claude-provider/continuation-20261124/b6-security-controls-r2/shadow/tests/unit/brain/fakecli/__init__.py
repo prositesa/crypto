@@ -190,13 +190,23 @@ def write_fake(
         document["public_canaries"] = dict(public_canaries)
     config.write_text(json.dumps(document, sort_keys=True), encoding="utf-8")
     launcher = tmp_path / stem
+    clock_import = ""
+    clock_argument = ""
+    if public_canaries is not None:
+        source_root = FAKECLI.parents[3]
+        clock_import = (
+            f"sys.path[:0] = {[str(source_root / 'src'), str(source_root.parent / 'packages')]!r}\n"
+            "from trader_domain.clock import SystemClock\n"
+        )
+        clock_argument = ", init_globals={'public_observation_clock': SystemClock()}"
     launcher.write_text(
         f"{shebang}\n"
         f'"""The fake {provider.value} {scenario}, written by tests.unit.brain.fakecli."""\n'
         "import runpy\n"
         "import sys\n"
         f"sys.argv[1:1] = ['--config', {str(config)!r}]\n"
-        f"runpy.run_path({str(FAKE_CLI)!r}, run_name='__main__')\n",
+        f"{clock_import}"
+        f"runpy.run_path({str(FAKE_CLI)!r}, run_name='__main__'{clock_argument})\n",
         encoding="utf-8",
     )
     launcher.chmod(LAUNCHER_MODE)

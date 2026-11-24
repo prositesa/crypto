@@ -1,0 +1,53 @@
+{
+  "label": "DIAG-P5-SOURCE-ec2d3c-CONTROLS",
+  "head": "ec2d3cea04b76ebaba0b2b26d5803f04dc272741",
+  "verdict": "RED",
+  "findings": [
+    "step pytest-B failed with exit 1",
+    "failed: tests/unit/service/test_native_paper_system_journal.py::test_genuine_system_post_full_source_error_accounts_and_retires_original_work"
+  ],
+  "started_utc": "2026-11-24T20:38:58.822838+00:00",
+  "machine": "x86_64",
+  "python": "3.14.8",
+  "max_rss_kib": 293612,
+  "steps": {
+    "snapshot": {
+      "exit": 0,
+      "seconds": 80.1,
+      "tail": "{\"files\": 2699, \"directories\": 205, \"skipped\": 0}",
+      "files": 2699,
+      "directories": 205,
+      "skipped": 0
+    },
+    "install": {
+      "exit": 0,
+      "seconds": 2.2,
+      "tail": ""
+    },
+    "pytest-B": {
+      "exit": 1,
+      "seconds": 55.0,
+      "tail": "",
+      "report": {
+        "exit_status": 1,
+        "outcomes": {
+          "failed": 1,
+          "passed": 5
+        },
+        "deselected": 0,
+        "failures": [
+          {
+            "id": "tests/unit/service/test_native_paper_system_journal.py::test_genuine_system_post_full_source_error_accounts_and_retires_original_work",
+            "kind": "failed",
+            "fingerprint": "a4a149fb15f853295def19e146d1198473c751245d5e15b3085dee4ca2fcac34",
+            "lines": [
+              "E   RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED"
+            ]
+          }
+        ],
+        "skips": {},
+        "skip_ids": {}
+      }
+    }
+  }
+}

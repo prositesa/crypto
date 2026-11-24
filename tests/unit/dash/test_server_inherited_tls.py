@@ -32,6 +32,12 @@ WAIT_S = FUNCTIONAL_JOURNAL_WAIT_MS / 1000
 SEALS = fcntl.F_SEAL_SEAL | fcntl.F_SEAL_WRITE | fcntl.F_SEAL_GROW | fcntl.F_SEAL_SHRINK
 SCRIPT = r"""
 import fcntl, json, os, socket, ssl, sys
+# Original fixed native graph dependency export. -I never inherits parent paths.
+sys.path[:0] = [
+    "/run/trader-trade-portal-control/packages",
+    "/run/trader-trade-portal-control/source/src",
+    "/run/trader-trade-portal-control/source",
+]
 from trader_dash import server
 source, mode = int(sys.argv[1]), sys.argv[2]
 os.dup2(source, 7)

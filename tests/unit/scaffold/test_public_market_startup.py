@@ -45,7 +45,8 @@ if sid==group and sid>1 and os.getpid()!=sid and os.getppid()==sid:
         channel.settimeout(float(os.environ['FAKE_PUBLIC_WAIT_S']))
         channel.bind('\\0fixture-python-'+str(os.getpid()))
         channel.connect(os.environ['FAKE_PUBLIC_ENDPOINT'])
-        channel.sendmsg([json.dumps({'control':'own','supervisor':sid}).encode('utf-8')],
+        channel.sendmsg([json.dumps({'control':'own','supervisor':sid,'sender':os.getpid(),
+            'term_ignored':signal.getsignal(signal.SIGTERM)==signal.SIG_IGN}).encode('utf-8')],
             [(socket.SOL_SOCKET,socket.SCM_RIGHTS,fds)])
         admitted=channel.recv(16)==b'owned'
     for fd in fds:os.close(fd)
@@ -140,6 +141,8 @@ class Workers:
         self.handles: dict[int, int] = {}
         self.delegates: list[int] = []
         self.stopping = False
+        self.admissions: dict[int, dict[str, Any]] = {}
+        self.host_before = self.host_sample()
         self.processes: list[subprocess.Popen[str]] = []
         self.python = root / "python-peer"
         self.python.write_text(f"#!{sys.executable}\n" + INTERPRETER, encoding="utf-8")
@@ -176,6 +179,7 @@ class Workers:
             self.delegates.append(worker)
             received.clear()  # Actual ownership moved to the fixture before ACK.
             stopping = self.stopping or bool(select.select([retained_parent], [], [], 0)[0])
+            self.admissions[worker] = {**row, "accepted": not stopping}
             self.condition.notify_all()
         try:
             self.socket.sendto(b"stop" if stopping else b"owned", address)
@@ -311,9 +315,13 @@ class Workers:
         for descriptor in self.descriptors():
             readable, _, _ = select.select([descriptor], [], [], WAIT_S)
             if not readable:
-                evidence[descriptor] = self.process_evidence(descriptor)
-                with contextlib.suppress(ProcessLookupError):
-                    signal.pidfd_send_signal(descriptor, signal.SIGKILL)
+                try:
+                    evidence[descriptor] = self.process_evidence(descriptor)
+                except OSError as error:
+                    evidence[descriptor] = {"diagnostic_refused": repr(error)}
+                finally:
+                    with contextlib.suppress(ProcessLookupError):
+                        signal.pidfd_send_signal(descriptor, signal.SIGKILL)
                 assert select.select([descriptor], [], [], WAIT_S)[0]
                 overdue.append(descriptor)
         for process in self.processes:
@@ -326,7 +334,9 @@ class Workers:
 
     def process_evidence(self, descriptor: int) -> dict[str, str]:
         info = Path(f"/proc/self/fdinfo/{descriptor}").read_text(encoding="utf-8")
-        result = {"fdinfo": info}
+        result = {"fdinfo": info,
+                  "role": "supervisor" if descriptor in self.handles.values() else "interpreter/worker",
+                  "admission": json.dumps(self.admissions.get(descriptor), sort_keys=True)}
         pid = next(int(line.split()[1]) for line in info.splitlines() if line.startswith("Pid:"))
         try:
             result["status"] = Path(f"/proc/{pid}/status").read_text(encoding="utf-8")
@@ -338,6 +348,15 @@ class Workers:
             )
         except FileNotFoundError:
             result["after_read"] = "process exited during diagnostic read"
+        return result
+
+    @staticmethod
+    def host_sample() -> dict[str, str]:
+        result = {"loadavg": Path("/proc/loadavg").read_text(encoding="utf-8")}
+        try:
+            result["cpu_stat"] = Path("/sys/fs/cgroup/cpu.stat").read_text(encoding="utf-8")
+        except FileNotFoundError:
+            result["cpu_stat"] = "cgroup cpu.stat absent"
         return result
 
     def close(self) -> None:
@@ -358,6 +377,10 @@ class Workers:
                 finally:
                     for descriptor in self.descriptors():
                         os.close(descriptor)
+                    if self.env.get("FAKE_PUBLIC_DIAGNOSTIC") == "1":
+                        sys.stdout.write(json.dumps({"host_before": self.host_before,
+                            "host_after": self.host_sample(), "admissions": self.admissions,
+                            "reader_error": repr(self.error)}) + "\n")
 
 
 @pytest.fixture
@@ -434,9 +457,11 @@ def test_default_start_is_idempotent_for_all_actual_cli_modes_with_private_logs(
     assert stat.S_IMODE((workers.run / "startup.log").stat().st_mode) == PRIVATE_FILE
 
 
-def test_one_worker_failure_retries_without_stopping_other_actual_workers(workers: Workers) -> None:
+@pytest.mark.parametrize("_trial", range(5))
+def test_one_worker_failure_retries_without_stopping_other_actual_workers(workers: Workers, _trial: int) -> None:
     workers.install()
-    workers.env.update(FAKE_PUBLIC_FAIL_MODE="ratios", FAKE_PUBLIC_FAIL_COUNT="2")
+    workers.env.update(FAKE_PUBLIC_FAIL_MODE="ratios", FAKE_PUBLIC_FAIL_COUNT="2",
+                       FAKE_PUBLIC_DIAGNOSTIC="1")
     workers.start()
     healthy = workers.ready(frozenset({"live", "history", "archive", "reconcile", "deribit"}))
     first_pids = {row["mode"]: row["pid"] for row in healthy}

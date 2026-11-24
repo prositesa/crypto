@@ -54,11 +54,11 @@ _BODY_TIMEOUT_S: Final = 5
 _STATIC_ROUTES: Final = frozenset(
     {
         "/",
-        "/static/app.b7885fc2d831f1b9bd67822b9e3c6b57f26ba59424461d62cb96ed765d162d86.css",
+        "/static/app.82274458f24d99a0328bdd27e9f42049bac77e4aff548f38d70b50e9d381f5c7.css",
         "/static/app.d7e06bcc2cabe36e9b82ccd92ed0dd2de613767d17dda2201b3e0370e6e9c065.js",
         "/static/fonts/ArabicSans.ce85091f020920b65762b387b194ef59457ea5b25b760f2dcc35240a94bb8669.woff2",
         "/static/fonts/OFL.07fc70bfeb985cc1a87a8587d0a0c80bab11c86c9dc3fd95b6f0cb332f983e96.txt",
-        "/static/PROVENANCE.0e6261b0489e0f00bb72b3db23dfcd1bd10ba0393c99ffd5399e8d107e2019c3.json",
+        "/static/PROVENANCE.98a4578e42b467d7f039a15f116705a14dd350d23bdb918e9b70c659f4eb7df2.json",
     }
 )
 _STATIC_OK: Final = 200

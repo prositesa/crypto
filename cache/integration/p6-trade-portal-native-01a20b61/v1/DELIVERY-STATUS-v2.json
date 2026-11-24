@@ -1,0 +1,26 @@
+{
+  "source_head": "ae09a87dea7c8cb3e8827bb7ef5e3f07912f23ce",
+  "carrier_docs_successor": "pending this checked commit",
+  "delivery_archive_sha256": "d7c2998d273ad5e5d02bb8426f215b00246c14cc2c55c68ff3ef479058e14ef9",
+  "new_parent_contract_result": {
+    "label": "DIAG-P6-GRAPH-PARENT-AE09-B",
+    "passed": 6,
+    "seconds": 1.7,
+    "archive_sha256": "818ecd5c1e176dc657e0385a10af302a57e3bb46fafbff4e9e2d6ecafec0da14"
+  },
+  "mutant": {
+    "head": "efdc1de51c16c597895e41f4cab7ef3a426e06e4",
+    "remote": "origin/codex/mut-p6-graph-helper-ae09-01a20b61-never-merge",
+    "patch_sha256": "a88e75dcedda6b73596ed57f47254626260785123599ea4f43de6338c59bf2f1",
+    "outcome": "KILLED/RED1 at actual side-effect assertion [True] != []",
+    "fingerprint": "9dae249f1387cf3edbb240e3a72ffe131815494b0d7570524dbc4301c8d64d0f",
+    "seconds": 1.8,
+    "archive_sha256": "2cde359993d94904b493c94875d7aae8461419c5f2e82907becfcf65dc363ab1",
+    "qualification": "DIAG only; original passfloor/step findings retained; no infra/collection/skips/deselect"
+  },
+  "cleanup": "All terminal owned freezes removed normally after complete byteCRC evidence; candidate untouched; Docker0/native0",
+  "review": "PENDING same-review af82/ae09 delta; earlier partial artifacts not source0. Root prioritized real Kernel5297 review, Graph resumes afterward.",
+  "actual_first_missing_path": "tests/unit/dash/test_server_inherited_tls.py absent from Graph base59016; Root coherent actualSource16/Kernel join and fresh fullclosure required",
+  "remaining": "full official pre-gate/toolscopeB+requiredA/nativeP6test/load/default/PAPER/wholephase remain OPEN",
+  "retired_tests": []
+}

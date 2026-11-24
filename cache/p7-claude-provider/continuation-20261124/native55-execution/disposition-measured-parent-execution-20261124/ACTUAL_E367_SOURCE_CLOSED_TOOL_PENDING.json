@@ -1,0 +1,40 @@
+{
+  "format": "p7.actual-e367-source-closed-tool-pending.v1",
+  "recorded_at_utc": "2026-11-24T15:41:58.612647+00:00",
+  "status": "ACTUAL_SOURCE_CLOSED0_TOOL_CLOSURE_PENDING_NO_EXECUTION",
+  "head": "e36773bbba3a79642f21e4544bee3b059f586bd0",
+  "base": "cc65b761f283a0f2f3a05a7db52199abe2ef1ab7",
+  "source_review": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p7-lock-parent-adoption-01a20b62\\v1\\independent-review.json",
+    "sha256": "f1a18d5480e56f78ad92f3861a62f8d370a6e36e3f1e17e408d912bb8a5f8f6b",
+    "status": "ACTUAL_SOURCE_CLOSED0",
+    "reviewer": "/root/p6_integrated_review",
+    "recorded_utc": "2026-11-24T15:39:49.604678+00:00",
+    "open_findings": []
+  },
+  "prior_clock_review_sha256": "696970d8964b0e4752ab1e864a076038cf6e7b406ad2d8edcc7a73ba0becdff7",
+  "reuse_prior_clock": "Exact prior review reused; no repeated source review",
+  "native_program_sha256": "b31f9eb465edf229750b596bfd47c83ff3fa34f4e563447444f29e2d012740f4",
+  "source_paths": {
+    "scripts/linux_cli_incident_retire.py": {
+      "sha256": "4d6860330ff4eb56da5117f3a04ffe1422fe1102d419ba2052478646e6f34e41",
+      "git_blob": "1e7cbdea19eb672711627bd5e8e88f02e8aca89f"
+    },
+    "tests/unit/scaffold/test_linux_cli_incident_lock_contract.py": {
+      "sha256": "05b65beae229b0e532426371d4b7d5546cbcd1d97a19579a550b9b49f68c0f09",
+      "git_blob": "e5f263bf1498bbb867547b9bcf404c42eef653f6"
+    }
+  },
+  "installed_tool_sha256": "ee47b284a7eea863125a82a07b21bf0ea04906a6fbf62d41b52a5e0a14d665ed",
+  "actual_new_policy_controls_toolreview": "PENDING_ROOT_DELIVERY",
+  "tool_status_policy": "Only exact actual producer closed literal accepted; if actual12 differs read its contract then change the one exact literal before execution",
+  "publication_response": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\native55-execution\\disposition-measured-parent-execution-20261124\\publication-response.json",
+    "sha256": "b0bf14662f18085f2ddaadec31422f224629d37aad88ecaebc399c32de9fa26a",
+    "reuse": "Existing actual e367 remote-ref read; no repeat"
+  },
+  "driver_sha256": "0f3beca0acf6876609e115e7984cd8389f89804ae318efef6ffac3b45817b5e9",
+  "qualification_A_B_Census_SSH": "UNRUN",
+  "A": "Official tool scope decides; actual A receipt required if nonempty",
+  "delivery_json_exists": false
+}

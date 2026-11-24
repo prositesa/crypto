@@ -1,0 +1,27 @@
+{
+ "scenario": "S07",
+ "provider": "agy_cli",
+ "title": "the envelope cut in the middle",
+ "provenance": "SYNTHETIC",
+ "source": "derived from CAPTURED .cache/brain-design/captures/agy/02-success.txt (sha256 21a44b6bd2d7276a..., captured 2026-10-15)",
+ "derivation": "the S01 envelope cut at half its length",
+ "redactions": "redacted on the router (e-mail, JWT, keys, account ids, URL query values, long tokens) and again by .cache/brain-impl/B5/redact.py (uuids, session and vendor object ids, thinking signatures, cost figures)",
+ "input": {
+  "kind": "call",
+  "now_utc": "2026-10-15T19:00:00Z",
+  "exit_code": 0,
+  "signal": null,
+  "stop": null,
+  "model": null,
+  "stdout_lines": [
+   "{\"conversation_id\":\"<redacted:uuid>\",\"status\":\"SUCCESS\",\"response\":\"{\\\"ok\\\": true, \\\"n\\\": 7}\\n{\\\"n\\\":7,\\\"ok\\\":true,\\\"toolAction\\\":\\\"Finishing task\\\",\\\"toolSummary\\\":\\\"Task completion\\\"}\\n\",\"duration_seconds\":10.473604908,\"num_turns\":2,\"structured_output\":{\"n\":7,\"ok\":"
+  ],
+  "stderr_lines": []
+ },
+ "expect": {
+  "reason": "PROV.CLI_ERROR",
+  "detail_code": "stdout:NOT_JSON",
+  "quota_until_utc": null,
+  "output_json": null
+ }
+}

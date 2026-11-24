@@ -1,0 +1,111 @@
+{
+  "format": "phase6.integrated-independent-privileged-source-review.v1",
+  "reviewer": "/root/p6_integrated_review",
+  "recorded_utc": "2026-11-24T15:39:49.604678+00:00",
+  "same_integrated_review": true,
+  "status": "ACTUAL_SOURCE_CLOSED0",
+  "open_findings": [],
+  "base": "cc65b761f283a0f2f3a05a7db52199abe2ef1ab7",
+  "head": "e36773bbba3a79642f21e4544bee3b059f586bd0",
+  "paths": {
+    "scripts/linux_cli_incident_retire.py": {
+      "sha256": "4d6860330ff4eb56da5117f3a04ffe1422fe1102d419ba2052478646e6f34e41",
+      "git_blob": "1e7cbdea19eb672711627bd5e8e88f02e8aca89f"
+    },
+    "tests/unit/scaffold/test_linux_cli_incident_lock_contract.py": {
+      "sha256": "05b65beae229b0e532426371d4b7d5546cbcd1d97a19579a550b9b49f68c0f09",
+      "git_blob": "e5f263bf1498bbb867547b9bcf404c42eef653f6"
+    }
+  },
+  "source_guard_sha256": "cfbfda1ef6a4989ecfb13209cc45746f7fc5e4a97e3e2431be4a7b1e8e574e99",
+  "native_program_sha256": "b31f9eb465edf229750b596bfd47c83ff3fa34f4e563447444f29e2d012740f4",
+  "mechanical_proof": {
+    "whole_helper_inverse_exact_one_parent_predicate": true,
+    "all_other_native_and_host_bytes_held": true,
+    "Gate2bf9_byteheld": true,
+    "original47_tests_byteheld": true
+  },
+  "conclusions": [
+    "The exact original-managed1000:1000 owner pair is added only to the fixed test-runs directory parent predicate, alongside existing0:0. Directory kind, no group/other write, nofollow held/named parent identity and fresh custody rechecks remain unchanged.",
+    "The actual observed parent1000:1000/0700 matches the original AS_TESTER managed producer contract, independently established in prior934b99 audit. This is not inferred from a recipe alone.",
+    "The lock FILE still requires Root0:0 regular file/nlink1/mode0600; actual observed file matches. Actual nonblocking flock, nontruncating old record/source/namespace/boot/pidfd/group/session/death/layout/temporary-absence checks and two-second timer/remote/CLEAN bounds are byte-held.",
+    "No new target/path/UID/command override, clock source, wire, source-authentication fence, metadata mutation, chown/chmod or cleanup authority is added. New census/Root ACK must bind the current program/source; old failed census is not promoted."
+  ],
+  "actual_measurement": {
+    "archive_sha256": "91789e7cdb6c1b31b20528b389adf9fea90052666c0610e81df274d91d741017",
+    "CRC_all_members_verified": true,
+    "member_read": "workflow/OPERATION.json",
+    "scope": "ONE_READONLY_PUBLIC_METADATA_OBSERVATION_NOT_CENSUS_NOT_TEST_NOT_QUALIFYING",
+    "head": "cc65b761f283a0f2f3a05a7db52199abe2ef1ab7",
+    "status": "OBSERVED_SOURCE_UNCHANGED",
+    "facts": {
+      "content_read": false,
+      "flock_attempted": false,
+      "gid": [
+        0,
+        0,
+        0
+      ],
+      "hostname": "trader-test2",
+      "lock": [
+        66304,
+        35656920,
+        33152,
+        0,
+        0,
+        1,
+        139,
+        1795513007026906827,
+        1795513007026906827
+      ],
+      "machine": "aarch64",
+      "mutations": false,
+      "runs": [
+        66304,
+        35656865,
+        16832,
+        1000,
+        1000,
+        2,
+        4096,
+        1795510007907884276,
+        1795510007907884276
+      ],
+      "stat_fields": [
+        "dev",
+        "ino",
+        "mode",
+        "uid",
+        "gid",
+        "nlink",
+        "size",
+        "mtime_ns",
+        "ctime_ns"
+      ],
+      "uid": [
+        0,
+        0,
+        0
+      ]
+    },
+    "observed_parent_mode": "0700",
+    "observed_lock_mode": "0600",
+    "effects": "No lock open/content/flock/chmod/chown/unlink; original failure and source retained",
+    "not_a_current_accepted_census": true
+  },
+  "prior_contract_review_sha256": "934b99ae5867555b1c49905968daa398fb8634ad8d345a1ded091b3592441336",
+  "new_tests_read": "Evaluate actual consumed native predicates on declared os.stat_result DATA: both admitted managed pairs, foreign/mixed pairs, unsafe write modes, non-directory parent, and unchanged lock Root-only/kind/nlink0600. No real-native authority claim.",
+  "runtime_limits": {
+    "author_static": "Ruff/format/normal strictMypy2 GREEN per actual guard",
+    "new_B_required_A": "UNRUN_PENDING",
+    "new_native_census_ACK_retire": "UNPERFORMED",
+    "reviewer_runtime_network_effects": false
+  },
+  "next": "Root may rebind only finite consumer policy to exact4d; same actual tooling review/control11+oldcc65 negative required, then P7 alone official affected B/requiredA before fresh census. Root later inspects actual fresh census before any canonical ACK/retire.",
+  "limits": [
+    "Source review only for actual measured parent-only e367 delta. Old44e/899 proposal was not adopted/review-approved by this record.",
+    "No generic directory trust/Root-lock weakening, busy-flock waiver, manual owner/mode change or prior namespace release.",
+    "Native/default/whole phase/release/deploy remain OPEN; reviewer performed no source/tool edits, product imports/tests on Windows, Docker/native/router/SSH/key access, ACK or cleanup."
+  ],
+  "sync_start": "51521 terminalLOCK_HELD/exit1 preserved; no lock touched."
+}

@@ -1,0 +1,73 @@
+{
+  "format": "phase6.integrated-independent-privileged-source-review.v1",
+  "reviewer": "/root/p6_integrated_review",
+  "recorded_utc": "2026-11-24T15:35:49.147253+00:00",
+  "same_integrated_review": true,
+  "status": "ACTUAL_KERNEL_CLEANUP_SOURCE_CLOSED0",
+  "open_findings": [],
+  "base": "bae8321900ca840ce12a69b8f150f23d4df0711e",
+  "head": "5297da69b3cd0ef480ecb0e43ff61cdb69dc1477",
+  "paths": {
+    "deploy/router/supervisor.py": {
+      "sha256": "1ba605c139714d0fdfb82b714f51a2d1c2a1072a941ad679491fa0433ae1f23d",
+      "git_blob": "bf08cc5bc6e5a8b2804f83f2ef4093dfbdae7b8e"
+    },
+    "tests/unit/deploy/test_supervisor_fork_cleanup.py": {
+      "sha256": "5a2508f37aca35fe575cfa49e092f4914e95fc9c7106b1b59ee89764a17e692c",
+      "git_blob": "8c5bb18ffffb43face2aeb9576dd0ee381c11c71"
+    }
+  },
+  "source_guard_sha256": "861743bd1db2f176f89a144b8560a0b24b20f5bd368633d2efb733523cf7c6be",
+  "locations": {
+    "_spawn_secondary": 1786,
+    "_close_spawn_owned": 1792,
+    "_fork_exec": 1815
+  },
+  "source_evidence": {
+    "all_other_Kernel_AST_exact": true,
+    "Child_and_existing_fork_argument_ABI_exact": true,
+    "original_test_functions_AST_exact": true,
+    "proof": "Remove only three new debt/helper definitions and replace changed _fork_exec with actual baseline function; complete module AST equals baseline. No product import or execution."
+  },
+  "conclusions": [
+    "Actual native fork ownership remains with this producer until every temporary descriptor has retired. The would-be Child channels/pidfd remain in opened ownership while close-all runs, then transfer with unchanged Child ABI only after success.",
+    "Any producer or temporary-close failure rolls back the actual direct unreaped child or original HelperGroup lease, then attempts every remaining owned channel. The initiating exception object is retained; secondary cleanup exceptions are preserved as explicit attributes/notes.",
+    "A failed close is attempted once only. An actual EBADF from fstat proves that the descriptor is gone; a still-open or unobservable handle records real fd debt. No numeric retry/close authority is retained for future reuse.",
+    "An unconfirmed rollback records actual child debt, including the original HelperGroup lifetime where applicable. Persistent real resource debt blocks another _fork_exec before any new pipe/fork effects until the owner process restarts. It is not a self-Code/DATA authentication guard.",
+    "The original caller-provided incoming/ready/metadata/private-read FD boundaries, helper native group/birth/reap logic, private slot7 checks, child exec/hardening/UID/commands and all original Clock/deadline behavior are unchanged."
+  ],
+  "meaningful_tests_read": [
+    "Healthy actual ordinary own-child returns exactly log FD/pidfd after temporary close and emits READY.",
+    "Real temporary-close EIO after actual close forces child rollback and attempts all allocated FDs exactly once.",
+    "Actual set_blocking body failure plus cleanup EIO preserves the exact initiating body exception.",
+    "An isolated module lifetime retains a genuinely open uncertain FD, makes real debt visible and refuses the next producer before effects; fixture closes its own retained descriptor without treating this as production recovery."
+  ],
+  "runtime_evidence": {
+    "baseline": {
+      "label": "DIAG-P6-KERNEL-BAE-B",
+      "head": "bae8321900ca840ce12a69b8f150f23d4df0711e",
+      "archive_sha256": "abc9b5194572834aa953cd043110d9660372eac0b70af23d7a3f5c81c5324838",
+      "outcomes": {
+        "failed": 2,
+        "passed": 1
+      },
+      "raw_summary_read_and_CRC_verified": true,
+      "kind": "owner x86 DIAG, ordinaryUID1000 own-child/realFD, non-qualifying"
+    },
+    "after": {
+      "label": "DIAG-P6-KERNEL-5297-B",
+      "owner": "Root one job33325",
+      "state_when_review_recorded": "RUNNING_OR_NOT_YET_RECEIVED",
+      "no_runtime_green_claim": true
+    },
+    "reviewer_ran_tests": false
+  },
+  "limits": [
+    "Scoped source review closes only this actual two-path Kernel cleanup delta.",
+    "Kernel IMAGE/relay/build pins are intentionally incoherent at this intermediate slice and need final actual Source16 contextual hooks/pin refresh; no whole B/native/default acceptance is given.",
+    "Production Root roles, native UID/capabilities/physical helper channels, actual bootstrap/default/renewal/production timing/SF1/PAPER/phase/release/deploy remain OPEN.",
+    "No reviewer tracked source edit, product import/test on Windows, Docker/native/router/SSH/key access/RootACK/cleanup."
+  ],
+  "coordination": "Root Kernel priority; Source16 owner may contextually compose hooks only after preserving this exact producer ownership behavior. New resulting source/IMAGE joins still need the same integrated delta review.",
+  "sync": "Current start51521 pending. Prior old90489 session became unavailable; terminal result not inferred, no shared lock touched."
+}

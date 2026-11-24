@@ -1,0 +1,128 @@
+{
+  "format": "phase6.integrated-independent-source-review-continuation.v1",
+  "reviewer": "/root/p6_integrated_review",
+  "recorded_utc": "2026-11-24T15:41:48.649098+00:00",
+  "same_integrated_review": true,
+  "status": "BOUNDED_SOURCE_DELTA_CLOSED0_NOT_FINAL_CASE",
+  "open_findings": [],
+  "base": "4bda4ad5c9b9d765b528ab137e6230fe3da51ab5",
+  "head": "ae09a87dea7c8cb3e8827bb7ef5e3f07912f23ce",
+  "scope": [
+    "scripts/linux_trade_portal_control.py",
+    "scripts/linux_trade_portal_data.py",
+    "tests/unit/scaffold/test_linux_trade_portal_control.py"
+  ],
+  "actual_cohort_source_sha256": {
+    "scripts/linux_gate.py": "bbe16700d692cd3d1b94868f64040c7a81c11bc49eaceaa0ece58a78160da37d",
+    "scripts/linux_si9_root_control.py": "afcaaae1d9bb9da620464ce581d4713ccf679f8ca125c0686ad36539b5c032f7",
+    "scripts/linux_trade_portal_control.py": "10390cb80e37af9c65cabce74f9a53bf6d566200912b3c3d5caea11c1bd0aaa8",
+    "scripts/linux_trade_portal_data.py": "45bdc98f15e9f6e387146fa5227e981ecf4ef455ea8ddb89297f31c120ea2269",
+    "tests/unit/scaffold/test_linux_gate_precondition.py": "87ab5c279fd81350c196830363354272be1f37ec4e614309f7e36897cc81022f",
+    "tests/unit/scaffold/test_linux_trade_portal_control.py": "fa44919637652ccf0f1f2974fb06fee7341f723fa1955c10b7567777219b7218",
+    "tests/unit/service/test_trade_portal_native_controls.py": "8f18e8896db3d23a0d14719e2714bd9e221181a151ecd61e2504311b48c297a7",
+    "tests/unit/service/trade_portal_native_controls.py": "e1404051c647ea78e55da6815c0434544b3003e67251c6bfaf9c068c68cdee6c"
+  },
+  "source_input_manifest_sha256": "8884d30aeffd3f7a6d7cc208d4f6a533e3028717165a8b9d26ed595480151e9f",
+  "prior_reviews_reused": [
+    "cdcf72f43b9a61c15bcb5f8046e588e4e983ebf24c973854135b17c76249c37d",
+    "60ccd6d521066f134baddd9ed7852d786d1f53a9b9084eb6f57391e0d24d39bd"
+  ],
+  "findings_closed": [
+    {
+      "id": "P6-GRAPH-NATIVE-FD-ACQUISITION",
+      "result": "CLOSED_SOURCE",
+      "evidence": "Remaining dynamic close-helper acquisition occurs before any socket now; failure has no socket effects. Previously measured reader/pipe/fork/pidfd/parent primary/resource fixes remain held."
+    },
+    {
+      "id": "P6-GRAPH-PARTIAL-PREFIX-FINALLY",
+      "result": "CLOSED_SOURCE",
+      "evidence": "Actual retained prefix retirement and all-owner/primary paths from reviewed4bda remain held."
+    },
+    {
+      "id": "P6-GRAPH-CLOSED-PARENT-API",
+      "result": "CLOSED_SOURCE",
+      "evidence": "Caller no longer asks original SI9 parent API for unsupported / or /data. New read-only fixed Root anchor checks actualRoot0 metadata/named-held inode; activated same-inode DataWindow FD supplies /data parent. Original three-parent allowset/body stays byte-held; actual read-only matched positives/negatives measure this contract."
+    }
+  ],
+  "native_binding_source_review": [
+    "Actual exact reviewed Source16 helper91c8 is pinned and compared to captured bytes. Missing helper/fullcohort still refuses before courier effects on this branch.",
+    "After public export, the protected Root broker calls four real DataWindow controls and four reviewed FD7 controls through fixed APIs. Report fields, pre/post actual RootFD census and fresh UID1000/1001/1002/1003 absence are checked before three graph roles. No arbitrary command/UID/path interface is added.",
+    "Native fixture resources are retained immediately, all closes/callbacks attempted and primary preserved. Only the freshly born test-owned legacy directory is reclaimed Root0 after real1000 restoration and held/named birth checks for its own prefix cleanup; global pre-existing /data restoration stays unchanged.",
+    "Test-owned public CA/TLS data is explicitly component-only; actual Source16 Root/default CA/watch/renew composition is not inferred."
+  ],
+  "borrowed_12_primitive_bodies_independently_sha_verified": {
+    "scripts/linux_si9_root_control.py": {
+      "_role_file_bytes": "e2988045c12933cb0a610e4f0946a1cc27db42d0143a8119b37add37891b2fb0",
+      "_OwnedPrefix": "7e70bcb98f3854fb13f692fcef7a3d0a2c6b7ff83e9442ef0570e4892c776e76",
+      "_role_parent": "f019969154db29fd125ed63b92fd280beb06d293598f9945f62241474106d862",
+      "_role_write": "2f4e20869573d276c6e10a6248ad350c1908267e0f6c61edbdf3e005839b85d0",
+      "_RoleChildren": "611f82658ccd92eb9d531b5f3f18fa7a2515df70adaaa70bfed0fe6f06d5044d",
+      "_role_active": "1aee17d02f4ad25a4f4ac2560652d626a3115a6c131a707ff1603ddf5d0bef54",
+      "_role_source_census": "04b3135422edba4c0d57f9339dfcf6c605065788e3b21a9fd51bec32ab948de6",
+      "_RoleSignals": "5e709d5d24bd86b03943f98ec6d211c9df9041842096a9aab30c2d7fac76fdc7",
+      "_role_uid_preabsence": "5dea24f6a2790a99203510f3a93f75283fc52bddf0c3966c51f8d685acf57404",
+      "_timer": "d76764f8ed73c0f55deaaaf19585fc0bb3aa1e88c4b74174a05b889fe0a2c984",
+      "_ready": "04a94375df3ee79421481888346235224ffa66110c6a68ca1323d70c69af46b4",
+      "_wait": "4d7a830650d81bc87d96b08eaf71311c4cd6854cb7403706690ec418c56bfa63"
+    }
+  },
+  "hash_convention": "Raw function/class AST source segment plus its terminal newline; complete original bodies match. Initial extractor omitted newline and was corrected before writing this record, no source change.",
+  "held_entire_bytes_since4bda": [
+    "scripts/linux_gate.py",
+    "scripts/linux_si9_root_control.py",
+    "tests/unit/service/trade_portal_native_controls.py"
+  ],
+  "runtime_evidence": {
+    "archives_independently_hashed_CRC_raw_summaries_read": [
+      {
+        "file": "DIAG-P6-GRAPH-AF82-B.zip",
+        "sha256": "b338fb8006c6dc2fe3663d7ae7efb034a450c9c4dc69ca4b8e6386bd3f58b741",
+        "head": "af82a77a157599c2577c93fa00b6a197ca99edbb",
+        "verdict": "GREEN",
+        "outcomes": {
+          "passed": 6
+        },
+        "deselected": 0,
+        "skips": {},
+        "failure_fingerprints": []
+      },
+      {
+        "file": "DIAG-P6-GRAPH-PARENT-AE09-B.zip",
+        "sha256": "818ecd5c1e176dc657e0385a10af302a57e3bb46fafbff4e9e2d6ecafec0da14",
+        "head": "ae09a87dea7c8cb3e8827bb7ef5e3f07912f23ce",
+        "verdict": "GREEN",
+        "outcomes": {
+          "passed": 6
+        },
+        "deselected": 0,
+        "skips": {},
+        "failure_fingerprints": []
+      },
+      {
+        "file": "MUT-P6-GRAPH-HELPER-AE09-B.zip",
+        "sha256": "2cde359993d94904b493c94875d7aae8461419c5f2e82907becfcf65dc363ab1",
+        "head": "efdc1de51c16c597895e41f4cab7ef3a426e06e4",
+        "verdict": "RED",
+        "outcomes": {
+          "failed": 1
+        },
+        "deselected": 0,
+        "skips": {},
+        "failure_fingerprints": [
+          "9dae249f1387cf3edbb240e3a72ffe131815494b0d7570524dbc4301c8d64d0f"
+        ]
+      }
+    ],
+    "earlier_resource13": "Exact4bda GREEN13/archive700cbc already read and recorded in60ccd; unchanged affected paths reused.",
+    "kind": "Owner ordinaryLinux x86 DIAG/mutation, non-qualifying; readonly contract tests and actualFD controls, not native Root profile.",
+    "reviewer_executed_runtime": false
+  },
+  "explicit_open_obligations": [
+    "Full Source16 helper/server/Kernel/default cohort is absent on this branch; fixed dependency guard remains an intentional before-effects refusal.",
+    "Actual native4/FD7 and complete Hub/Core1001/Portal1002/deploy1003 case have NOT run. This source delta closure is not final Source8/wholecase/native/default acceptance.",
+    "Provisional348 exports/27wheels closure, current Kernel5297/Source16 actual hooks and cc65 Gate profile must be contextually joined and rebound; no stale whole-file adoption or final pin/ABI approval.",
+    "All official whole changed-input B/requiredA, native physical ownership/witnesses, real default startup/restart/renewal, production budgets/SF1/PAPER/phase/release/deploy remain OPEN."
+  ],
+  "actions": "No tracked edits, product imports/tests on Windows, Docker/native/router/SSH/key access, RootACK or cleanup performed by reviewer.",
+  "sync": "Start51521 terminalLOCK_HELD/exit1; lock preserved."
+}

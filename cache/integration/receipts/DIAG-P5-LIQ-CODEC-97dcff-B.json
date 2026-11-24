@@ -1,0 +1,41 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P5-LIQ-CODEC-97dcff-B",
+ "label": "DIAG-P5-LIQ-CODEC-97dcff-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "DIAG-P5-LIQ-CODEC-97dcff-B",
+  "--",
+  "tests/unit/execution/test_liquidation_metadata.py::test_capture_original_liquidation_codec_bytes"
+ ],
+ "before": {
+  "utc": "2026-11-24T15:34:09Z",
+  "head": "97dcff447772e1b836069b9c7c15455544bec303",
+  "tree": "9a9b991598a339dd8347cac2e0f14012eb51a20a",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2682,
+  "tracked_index_sha256": "dc72740665f728888abe14c0927e7c149851c9f2e30a2e05795c7483681da61d"
+ },
+ "after": {
+  "utc": "2026-11-24T15:35:40Z",
+  "head": "97dcff447772e1b836069b9c7c15455544bec303",
+  "tree": "9a9b991598a339dd8347cac2e0f14012eb51a20a",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2682,
+  "tracked_index_sha256": "dc72740665f728888abe14c0927e7c149851c9f2e30a2e05795c7483681da61d"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 0,
+ "result_lines": [
+  "GREEN DIAG-P5-LIQ-CODEC-97dcff-B: pytest-B"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 112612
+}

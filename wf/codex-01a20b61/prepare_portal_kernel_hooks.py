@@ -47,6 +47,7 @@ def hooks(text):
             self.selector.register(child.log_fd, selectors.EVENT_READ, runtime)
             self.logs.emit("portal", "state RUNNING", now, transition=True)
         except BaseException as failure:
+            owner.spawn_failed(failure)
             primary = failure
             raise
         finally:
@@ -98,10 +99,15 @@ def hooks(text):
 ''' + point)
     point = "        self._helper_tick(now)\n        self._installation_tick(now)\n"
     text = replace(text, point, point + '''        if self._portal_tls is not None:
-            try:
-                self._portal_tls.tick(now, wall, stopping=self.stopping_at is not None)
-            except (OSError, ValueError):
-                self._portal_tls.unknown()
+            if self.stopping_at is not None:
+                # A bounded refusal enters the existing independent abort path;
+                # FD-only uncertainty must not leave serve polling forever.
+                self._portal_tls.close()
+            else:
+                try:
+                    self._portal_tls.tick(now, wall, stopping=False)
+                except (OSError, ValueError):
+                    self._portal_tls.unknown()
 ''')
     point = "                    self._start_tick(row, now)\n"
     text = replace(text, point, '''                    if row.spec.name == "portal" and (
@@ -153,13 +159,18 @@ def hooks(text):
     return text
 
 
-original = subprocess.run(["git", "-C", str(W), "show", BASE + ":deploy/router/supervisor.py"], check=True, capture_output=True).stdout
-candidate = hooks(original.decode()).encode()
-ast.parse(candidate)
-O.mkdir(exist_ok=True)
-(O / "candidate.py").write_bytes(candidate)
-(O / "hooks.patch").write_text("".join(difflib.unified_diff(original.decode().splitlines(keepends=True), candidate.decode().splitlines(keepends=True), fromfile="a/deploy/router/supervisor.py", tofile="b/deploy/router/supervisor.py")), encoding="utf-8", newline="\n")
-(O / "proposal.json").write_text(json.dumps({"status": "CACHE_ONLY_KERNEL_EXCLUSIVE_ROOT_NO_TRACKED_WRITE", "base": BASE,
-    "before_sha256": hashlib.sha256(original).hexdigest(), "candidate_sha256": hashlib.sha256(candidate).hexdigest(),
-    "adoption": "AFTER_ROOT_CLEANUP2_RETURN_CONTEXTUAL_HUNKS_ONLY", "static_runtime": "UNRUN"}, indent=2) + "\n", encoding="utf-8")
-print("Kernel hooks prepared CACHE only; Root's tracked path untouched")
+def main():
+    original = subprocess.run(["git", "-C", str(W), "show", BASE + ":deploy/router/supervisor.py"], check=True, capture_output=True).stdout
+    candidate = hooks(original.decode()).encode()
+    ast.parse(candidate)
+    O.mkdir(exist_ok=True)
+    (O / "candidate.py").write_bytes(candidate)
+    (O / "hooks.patch").write_text("".join(difflib.unified_diff(original.decode().splitlines(keepends=True), candidate.decode().splitlines(keepends=True), fromfile="a/deploy/router/supervisor.py", tofile="b/deploy/router/supervisor.py")), encoding="utf-8", newline="\n")
+    (O / "proposal.json").write_text(json.dumps({"status": "CACHE_ONLY_KERNEL_EXCLUSIVE_ROOT_NO_TRACKED_WRITE", "base": BASE,
+        "before_sha256": hashlib.sha256(original).hexdigest(), "candidate_sha256": hashlib.sha256(candidate).hexdigest(),
+        "adoption": "AFTER_ROOT_CLEANUP2_RETURN_CONTEXTUAL_HUNKS_ONLY", "static_runtime": "UNRUN"}, indent=2) + "\n", encoding="utf-8")
+    print("Kernel hooks prepared CACHE only; Root's tracked path untouched")
+
+
+if __name__ == "__main__":
+    main()

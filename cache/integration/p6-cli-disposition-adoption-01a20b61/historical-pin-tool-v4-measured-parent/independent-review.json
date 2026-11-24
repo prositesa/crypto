@@ -1,0 +1,138 @@
+{
+  "format": "phase6.independent-workflow-source-review.v1",
+  "recorded_utc": "2026-11-24T15:42:56.585392+00:00",
+  "reviewer": "/root/p6_integrated_review",
+  "same_integrated_review": true,
+  "status": "TOOL_SOURCE_CLOSED0_ACTUAL12_CONTROLS",
+  "open_findings": [],
+  "scope": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\pregate.py",
+    "before_sha256": "43acd2a3a42f065b7f58a4a67131df703f1803f7ab1e8a388523cd448d292247",
+    "after_sha256": "ee47b284a7eea863125a82a07b21bf0ea04906a6fbf62d41b52a5e0a14d665ed",
+    "change": "ONLY finite ARCHIVED_PIN_CONSUMER_SHA72f to actual independently reviewed e367/4d; no other byte changed",
+    "consumer_head": "e36773bbba3a79642f21e4544bee3b059f586bd0",
+    "consumer_sha256": "4d6860330ff4eb56da5117f3a04ffe1422fe1102d419ba2052478646e6f34e41"
+  },
+  "source_proof": {
+    "installed_equals_saved_after": true,
+    "whole_raw_inverse_exact_one_digest": true,
+    "all_predicates_complete5b_step5_regex_current_lookup_general_and_protected_guards_byteheld": true,
+    "original81dd_head_Gate80573_CLI8bcc_history_pins_byteheld": true,
+    "prior_actual_v3_review_sha256": "0bc5a2bf7b5979af0afbf79dd4eb3f8ac88c4312cb7dc1256793cf22388d8985",
+    "actual_consumer_source_review_sha256": "f1a18d5480e56f78ad92f3861a62f8d370a6e36e3f1e17e408d912bb8a5f8f6b"
+  },
+  "actual_controls": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-cli-disposition-adoption-01a20b61\\historical-pin-tool-v4-measured-parent\\ACTUAL-TOOL-CONTROLS.json",
+    "sha256": "5e374cc1e2c3859e08ebaab2d5d016266ad0afb5c69b65ed9ea189249fc8b824",
+    "exerciser": "C:\\Users\\NSDAA\\CRYPTO\\_wf\\codex-01a20b61\\check_historical_pin_tool_v4.py",
+    "exerciser_sha256": "99246c837c06dc95beeb67999e602f39e7f2c031e97cad0ee47b6f7eae55d9fa",
+    "method": "Read actual v3-to-v4 script diff: same predicate definitions/complete5b AST extraction and execution; only output path, real e367 Git consumer/current subjects and one old-qualifiedcc65 negative added. No mirror predicate or product imports.",
+    "cases": [
+      {
+        "case": "both-real-archival-inputs-on-actual-reviewed-consumer",
+        "status": "PASS",
+        "stale_failures": 0,
+        "archival_notes": 2,
+        "history_reads": 2,
+        "raw_scan_reads": 1
+      },
+      {
+        "case": "previous-qualified-cc65-consumer-is-not-current-reviewed-source",
+        "status": "PASS",
+        "stale_failures": 2,
+        "archival_notes": 0,
+        "history_reads": 0,
+        "raw_scan_reads": 1
+      },
+      {
+        "case": "previous-consumer-with-direct-metadata-clock",
+        "status": "PASS",
+        "stale_failures": 2,
+        "archival_notes": 0,
+        "history_reads": 0,
+        "raw_scan_reads": 1
+      },
+      {
+        "case": "previous-consumer-with-wrong-outer-interpreter",
+        "status": "PASS",
+        "stale_failures": 2,
+        "archival_notes": 0,
+        "history_reads": 0,
+        "raw_scan_reads": 1
+      },
+      {
+        "case": "same-old-pins-in-an-ordinary-current-consumer",
+        "status": "PASS",
+        "stale_failures": 2,
+        "archival_notes": 0,
+        "history_reads": 0,
+        "raw_scan_reads": 1
+      },
+      {
+        "case": "changed-consumer-code",
+        "status": "PASS",
+        "stale_failures": 2,
+        "archival_notes": 0,
+        "history_reads": 0,
+        "raw_scan_reads": 1
+      },
+      {
+        "case": "decoded-equivalent-but-different-raw-consumer",
+        "status": "PASS",
+        "stale_failures": 2,
+        "archival_notes": 0,
+        "history_reads": 0,
+        "raw_scan_reads": 1
+      },
+      {
+        "case": "missing-original-gate",
+        "status": "PASS",
+        "stale_failures": 2,
+        "archival_notes": 0,
+        "history_reads": 1,
+        "raw_scan_reads": 1
+      },
+      {
+        "case": "wrong-original-gate",
+        "status": "PASS",
+        "stale_failures": 2,
+        "archival_notes": 0,
+        "history_reads": 1,
+        "raw_scan_reads": 1
+      },
+      {
+        "case": "missing-original-cli",
+        "status": "PASS",
+        "stale_failures": 2,
+        "archival_notes": 0,
+        "history_reads": 2,
+        "raw_scan_reads": 1
+      },
+      {
+        "case": "wrong-original-cli",
+        "status": "PASS",
+        "stale_failures": 2,
+        "archival_notes": 0,
+        "history_reads": 2,
+        "raw_scan_reads": 1
+      },
+      {
+        "case": "wrong-stale-subject",
+        "status": "PASS",
+        "stale_failures": 2,
+        "archival_notes": 0,
+        "history_reads": 0,
+        "raw_scan_reads": 1
+      }
+    ],
+    "positive": "0stale,2 archival notes,2 historical reads once each,1raw scan",
+    "negative": "Every other case preserves2 original stale failures; oldcc65/f240/bf5 consumers produce no archival notes and zero historical reads."
+  },
+  "limits": [
+    "Tool-only finite historical input classification; no source/Clock/Scope/controller/native wire/guard change or broad stale-pin exemption.",
+    "Old v1/v2/v3 artifacts remain immutable and retain their earlier scope.",
+    "P7 sole official exact e367 affected B/tool-requiredA remains necessary before fresh census; Root later inspects actual fresh evidence before canonical ACK/retire.",
+    "No runtime/native/SSH/ACK/cleanup/default/phase acceptance. Reviewer performed no sharedtool/source edit, product import/test or network/native effect."
+  ],
+  "sync": "Start51521 terminalLOCK_HELD exit1 preserved; final sync pending logical review boundary."
+}

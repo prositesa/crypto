@@ -202,7 +202,7 @@ def test_private_owner_reaps_multiple_detached_roots_and_preserves_foreign_sessi
             retained = owner.handles()
             assert len(retained) == 2
             assert not select.select(retained, [], [], 0)[0]
-            if terminal == "close":
+            if terminal in {"close", "kill"}:
                 owner.close()
             else:
                 owner.abort()  # Parent-control EOF, with the broker still holding its descendants.

@@ -1,0 +1,65 @@
+{
+  "classification": "PUBLIC_SYNTHETIC_TEST_VECTORS_ONLY_NEVER_OPERATOR_KEYS",
+  "empty_index_file": {
+    "file_hex": "5452445641554c540001000100010000dbccf2d600e4c04f13317f734c8257560000000000000007000000000000000b000102030405060708090a0b0000003eaba460907e1f0cbb6301afc568dfdae892b7e5a536c707f99542cfe5d3c831486f94cac15aa3ad5f19c4b2972eca664d2b1ef4a145b9b89fb029263fffa0",
+    "generation": 7,
+    "index_ascii": "{\"entries\":[],\"namespace\":\"trader\",\"schema\":1}",
+    "master_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+    "namespace": "trader",
+    "nonce_hex": "000102030405060708090a0b",
+    "written_utc_ns": 11
+  },
+  "entry": {
+    "master_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+    "name": "alpha",
+    "namespace": "trader-test",
+    "nonce_hex": "000102030405060708090a0b",
+    "sealed_hex": "77521b71cea77ee6986ddd030b6f5ae586324fe4ef2a69abe94b946d3cf4da01eb953a",
+    "value_hex": "7075626c696320656e7472792063616e617279"
+  },
+  "opaque_envelope": {
+    "file_hex": "5452445641554c540001000100010000dbccf2d600e4c04f13317f734c82575600000000000000070000000000000009000102030405060708090a0b0000002ea0f36792630e45b16042e4eb50d39be79dbbf2af6a860af3c358a7c2eee70d1b74a19efd214b63dfd668bb57ae0e",
+    "generation": 7,
+    "master_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+    "nonce_hex": "000102030405060708090a0b",
+    "payload_hex": "7075626c6963206f70617175652063616e6172792c206e6f74204a534f4e",
+    "written_utc_ns": 9
+  },
+  "retained_sources": [
+    {
+      "bytes": 13835,
+      "path": ".cache\\si-impl\\SI3\\candidate\\tree\\tests\\safebox\\vault\\test_vault_key.py",
+      "sha256": "2d06ff983ab216a932af499fce04c7f68b1eb23cd4af2c8bf2175f7674a8aa5b"
+    },
+    {
+      "bytes": 8527,
+      "path": ".cache\\si-impl\\SI3\\candidate\\tree\\tests\\safebox\\vault\\test_file_header.py",
+      "sha256": "5253b9275741396659fdba73bb33fb02460af289be01df8a8b0698ac3c234f9f"
+    },
+    {
+      "bytes": 15225,
+      "path": ".cache\\si-impl\\SI3\\candidate\\tree\\tests\\safebox\\vault\\test_authenticated_payload.py",
+      "sha256": "5ac2a83db4028a1438f4e8b336229e935f4ad8760f5aef61eb55258c8946d6e1"
+    },
+    {
+      "bytes": 25247,
+      "path": ".cache\\si-impl\\SI3\\candidate\\tree\\tests\\safebox\\vault\\test_composition.py",
+      "sha256": "5f0c4d5479b1d7813cffb829db2ae25d3a983cf71307ed63afb6e1099b4419f8"
+    },
+    {
+      "bytes": 21977,
+      "path": ".cache\\si-impl\\SI3\\candidate\\tree\\tests\\safebox\\vault\\test_entry_payload.py",
+      "sha256": "811df09ab8b7509a66078f9afda081b593eef85d185a1f376e0a1d6793b0a74e"
+    }
+  ],
+  "schema": "l6-vault-v1-public-kat",
+  "source_literals_only_no_new_crypto_or_producer_execution": true,
+  "structural_header": {
+    "frame_hex": "5452445641554c540001000100010000000102030405060708090a0b0c0d0e0f01020304050607081112131415161718202122232425262728292a2b00000005626f647921",
+    "meaning": "Untrusted structural frame with arbitrary body; not authenticated-file proof."
+  },
+  "tvk1": {
+    "master_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+    "text": "tvk1.AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8.q9BdXA"
+  }
+}

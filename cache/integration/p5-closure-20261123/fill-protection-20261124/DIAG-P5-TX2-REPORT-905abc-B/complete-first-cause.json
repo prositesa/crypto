@@ -1,0 +1,1301 @@
+{
+  "events": [
+    {
+      "actual_first_now_ns": 146592331495,
+      "alarms": [],
+      "attempt": -1,
+      "budget_at_error": {
+        "flags_observed_at": "place_exception_after_runtime_revocation",
+        "native_done": null,
+        "native_present": false,
+        "native_running": null,
+        "pending": false,
+        "physical_receipt_present": null,
+        "scalar_frames": [],
+        "uncollected": false
+      },
+      "budget_job_overflow": 0,
+      "deadline_ns": 149569853412,
+      "exception": {
+        "message": "PAPER_PROTECTION_STAGE_HORIZON_EXPIRED",
+        "trace": [
+          {
+            "line": 475,
+            "name": "observed_job",
+            "path": "/work/tests/unit/service/test_native_paper_fill_protection.py"
+          },
+          {
+            "line": 323,
+            "name": "_run",
+            "path": "/work/src/trader/execution/guard.py"
+          },
+          {
+            "line": 740,
+            "name": "protect",
+            "path": "/work/src/trader/execution/protection.py"
+          },
+          {
+            "line": 761,
+            "name": "_protect",
+            "path": "/work/src/trader/execution/protection.py"
+          },
+          {
+            "line": 805,
+            "name": "_place_stop",
+            "path": "/work/src/trader/execution/protection.py"
+          },
+          {
+            "line": 449,
+            "name": "observed_place",
+            "path": "/work/tests/unit/service/test_native_paper_fill_protection.py"
+          },
+          {
+            "line": 871,
+            "name": "_place_stop_once",
+            "path": "/work/src/trader/execution/protection.py"
+          },
+          {
+            "line": 133,
+            "name": "submit_system",
+            "path": "/work/src/trader/sys/service/paper_protection.py"
+          },
+          {
+            "line": 1163,
+            "name": "finish_dispatch",
+            "path": "/work/src/trader/sys/service/paper_protection_source.py"
+          },
+          {
+            "line": 260,
+            "name": "_stage_current",
+            "path": "/work/src/trader/sys/service/paper_protection_source.py"
+          }
+        ],
+        "type": "InvalidCommit"
+      },
+      "first_fill_ns": 144569853412,
+      "incidents": [],
+      "kind": "place",
+      "observation_phase": "raised",
+      "original_exception_type": "InvalidCommit",
+      "retained_budget_jobs": [
+        {
+          "caller_start_to_collect_ms": 0.0861579999997808,
+          "calls": {
+            "collect": {
+              "deadline_ns": 149569853412,
+              "remaining_s": 2.16754946
+            },
+            "start": {
+              "deadline_ns": 149569853412,
+              "remaining_s": 2.167635618
+            },
+            "worker": {
+              "deadline_ns": 149569853412,
+              "remaining_s": 2.16747633
+            }
+          },
+          "captured_deadline_ns": 149569853412,
+          "dispatch_key": "DispatchKey(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', purpose=<DispatchPurpose.PROTECT_STOP: 'PROTECT_STOP'>, attempt=0, slice=0)",
+          "last_phase": "worker",
+          "origin_json_characters": 18810,
+          "original_seconds_errors": {},
+          "pure_json_cpu_time": "UNMEASURED",
+          "repeated_calls": {},
+          "retained_queue_ms": 0.15928799999986865,
+          "system_phase": "TX1",
+          "wait_ms": 30000,
+          "work_argument_present": true,
+          "work_kind": "SYSTEM",
+          "writer_queue_and_body_time": "UNMEASURED"
+        },
+        {
+          "caller_start_to_collect_ms": 0.08818899999996077,
+          "calls": {
+            "collect": {
+              "deadline_ns": 149569853412,
+              "remaining_s": 1.14616053
+            },
+            "start": {
+              "deadline_ns": 149569853412,
+              "remaining_s": 1.146248719
+            },
+            "worker": {
+              "deadline_ns": 149569853412,
+              "remaining_s": 1.146080911
+            }
+          },
+          "captured_deadline_ns": 149569853412,
+          "dispatch_key": "DispatchKey(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', purpose=<DispatchPurpose.PROTECT_STOP: 'PROTECT_STOP'>, attempt=0, slice=0)",
+          "last_phase": "worker",
+          "origin_json_characters": 18810,
+          "original_seconds_errors": {},
+          "pure_json_cpu_time": "UNMEASURED",
+          "repeated_calls": {},
+          "retained_queue_ms": 0.16780799999982499,
+          "system_phase": "TX2",
+          "wait_ms": 30000,
+          "work_argument_present": true,
+          "work_kind": "SYSTEM",
+          "writer_queue_and_body_time": "UNMEASURED"
+        },
+        {
+          "caller_start_to_collect_ms": 0.05380500000000399,
+          "calls": {
+            "collect": {
+              "deadline_ns": 149569853412,
+              "remaining_s": 0.075008068
+            },
+            "start": {
+              "deadline_ns": 149569853412,
+              "remaining_s": 0.075061873
+            },
+            "worker": {
+              "deadline_ns": 149569853412,
+              "remaining_s": 0.074949795
+            }
+          },
+          "last_phase": "worker",
+          "original_seconds_errors": {},
+          "pure_json_cpu_time": "UNMEASURED",
+          "repeated_calls": {},
+          "retained_queue_ms": 0.11207800000000157,
+          "wait_ms": 30000,
+          "work_argument_present": true,
+          "work_kind": "READ",
+          "writer_queue_and_body_time": "UNMEASURED"
+        }
+      ],
+      "status": "PENDING"
+    },
+    {
+      "first_fill_ns": 144569853412,
+      "kind": "plan",
+      "liquidation_price": "None",
+      "liquidation_status": "NONE",
+      "mark_price": "82786.24",
+      "max_position_age_ns": 6000000000,
+      "now_ns": 146610395127,
+      "position_observed_ns": 146610353996,
+      "protection_deadline_ns": 149569853412,
+      "reference_price": "82786.24",
+      "refusal_code": null,
+      "result_kind": "ProtectionPlan",
+      "signed_quantity": "0.001",
+      "stop": "StopPlan(order_type='STOP_MARKET', trigger_price=Decimal('81518.6'), working_type=<WorkingType.MARK_PRICE: 'MARK_PRICE'>, close_position=True, quantity=None)"
+    },
+    {
+      "at_error": {
+        "economic_failures": 0,
+        "economic_issued": 0,
+        "economic_operations": 0,
+        "operating_cuts": 0,
+        "operating_pending": 0
+      },
+      "caller_matches": true,
+      "deadline_ns": 159397839311,
+      "durable_row_state": "SENT",
+      "economic_failures": 0,
+      "economic_issued": 0,
+      "economic_operations": 0,
+      "exception": {
+        "message": "PAPER_ECONOMIC_OPERATION_REVOKED",
+        "trace": [
+          {
+            "line": 769,
+            "name": "submit_protection",
+            "path": "/work/src/trader/sys/service/paper_protection_source.py"
+          },
+          {
+            "line": 656,
+            "name": "_observe_protection_operation",
+            "path": "/work/src/trader/sys/service/paper_protection_source.py"
+          },
+          {
+            "line": 3802,
+            "name": "_run_economic",
+            "path": "/work/src/trader/sys/service/paper_financial_source.py"
+          },
+          {
+            "line": 549,
+            "name": "dispatch_economic",
+            "path": "/work/src/trader/sys/service/paper_protection_source.py"
+          },
+          {
+            "line": 241,
+            "name": "_write",
+            "path": "/work/src/trader/execution/dispatch.py"
+          },
+          {
+            "line": 1114,
+            "name": "submit_algo",
+            "path": "/work/src/trader/adapters/paper/venue.py"
+          },
+          {
+            "line": 949,
+            "name": "_write",
+            "path": "/work/src/trader/adapters/paper/venue.py"
+          },
+          {
+            "line": 2727,
+            "name": "economic_operation",
+            "path": "/work/src/trader/sys/service/paper_financial_source.py"
+          },
+          {
+            "line": 6437,
+            "name": "_physical_operation_current",
+            "path": "/work/src/trader/sys/service/paper_financial_source.py"
+          },
+          {
+            "line": 6295,
+            "name": "_economic_operation_current",
+            "path": "/work/src/trader/sys/service/paper_financial_source.py"
+          }
+        ],
+        "type": "NativePaperFinancialUnavailableError"
+      },
+      "kind": "submit",
+      "operating_cuts": 0,
+      "operating_pending": 0,
+      "purpose": "PROTECT_STOP",
+      "request_matches": false,
+      "returned_outcome": null,
+      "saved_engine_basis": {
+        "agreement": {
+          "entry_price": true,
+          "family": true,
+          "leverage": true,
+          "mark_price": true,
+          "quantity": true
+        },
+        "basis": "MATCHED_NONFLAT_SAVED_FACTS_PENDING_CLASSIFICATION",
+        "calibration": "UNCALIBRATED",
+        "engines": [
+          {
+            "book_update_id": 11781065283121,
+            "captured_utc_ns": 1795545679483843855,
+            "collateral": "82.75990",
+            "contract_event_ms": 1795545679223,
+            "entry_price": "82759.90",
+            "frame": {
+              "asks": [
+                [
+                  "82759.90",
+                  "5.303"
+                ],
+                [
+                  "82760.00",
+                  "0.002"
+                ],
+                [
+                  "82760.10",
+                  "0.002"
+                ],
+                [
+                  "82760.50",
+                  "0.044"
+                ],
+                [
+                  "82760.70",
+                  "0.001"
+                ],
+                [
+                  "82760.90",
+                  "0.002"
+                ],
+                [
+                  "82761.00",
+                  "0.002"
+                ],
+                [
+                  "82761.10",
+                  "0.007"
+                ],
+                [
+                  "82761.20",
+                  "0.001"
+                ],
+                [
+                  "82761.30",
+                  "0.003"
+                ],
+                [
+                  "82761.50",
+                  "0.001"
+                ],
+                [
+                  "82761.70",
+                  "0.004"
+                ],
+                [
+                  "82761.80",
+                  "0.001"
+                ],
+                [
+                  "82762.00",
+                  "0.005"
+                ],
+                [
+                  "82762.10",
+                  "0.118"
+                ],
+                [
+                  "82762.20",
+                  "0.003"
+                ],
+                [
+                  "82762.30",
+                  "0.030"
+                ],
+                [
+                  "82762.40",
+                  "0.002"
+                ],
+                [
+                  "82762.50",
+                  "0.039"
+                ],
+                [
+                  "82762.60",
+                  "0.009"
+                ],
+                [
+                  "82762.70",
+                  "0.003"
+                ],
+                [
+                  "82763.00",
+                  "0.001"
+                ],
+                [
+                  "82763.10",
+                  "0.013"
+                ],
+                [
+                  "82763.20",
+                  "0.005"
+                ],
+                [
+                  "82763.30",
+                  "0.401"
+                ],
+                [
+                  "82763.40",
+                  "0.067"
+                ],
+                [
+                  "82763.50",
+                  "0.748"
+                ],
+                [
+                  "82763.90",
+                  "0.026"
+                ],
+                [
+                  "82764.00",
+                  "0.015"
+                ],
+                [
+                  "82764.20",
+                  "0.018"
+                ],
+                [
+                  "82764.30",
+                  "0.101"
+                ],
+                [
+                  "82764.40",
+                  "0.003"
+                ],
+                [
+                  "82764.50",
+                  "0.014"
+                ],
+                [
+                  "82764.70",
+                  "0.001"
+                ],
+                [
+                  "82764.80",
+                  "0.001"
+                ],
+                [
+                  "82764.90",
+                  "0.001"
+                ],
+                [
+                  "82765.00",
+                  "0.002"
+                ],
+                [
+                  "82765.10",
+                  "0.036"
+                ],
+                [
+                  "82765.20",
+                  "0.670"
+                ],
+                [
+                  "82765.30",
+                  "0.002"
+                ],
+                [
+                  "82765.40",
+                  "0.002"
+                ],
+                [
+                  "82765.50",
+                  "0.118"
+                ],
+                [
+                  "82765.60",
+                  "0.001"
+                ],
+                [
+                  "82765.70",
+                  "0.031"
+                ],
+                [
+                  "82765.80",
+                  "0.373"
+                ],
+                [
+                  "82765.90",
+                  "1.788"
+                ],
+                [
+                  "82766.00",
+                  "0.374"
+                ],
+                [
+                  "82766.10",
+                  "0.365"
+                ],
+                [
+                  "82766.30",
+                  "0.091"
+                ],
+                [
+                  "82766.40",
+                  "0.041"
+                ],
+                [
+                  "82766.50",
+                  "0.014"
+                ],
+                [
+                  "82766.60",
+                  "0.001"
+                ],
+                [
+                  "82766.70",
+                  "0.002"
+                ],
+                [
+                  "82766.80",
+                  "0.004"
+                ],
+                [
+                  "82767.00",
+                  "0.039"
+                ],
+                [
+                  "82767.10",
+                  "0.013"
+                ],
+                [
+                  "82767.20",
+                  "0.105"
+                ],
+                [
+                  "82767.30",
+                  "2.156"
+                ],
+                [
+                  "82767.40",
+                  "2.600"
+                ],
+                [
+                  "82767.50",
+                  "2.061"
+                ],
+                [
+                  "82767.70",
+                  "0.034"
+                ],
+                [
+                  "82767.80",
+                  "0.002"
+                ],
+                [
+                  "82768.00",
+                  "0.001"
+                ],
+                [
+                  "82768.10",
+                  "0.207"
+                ],
+                [
+                  "82768.20",
+                  "0.308"
+                ],
+                [
+                  "82768.30",
+                  "0.004"
+                ],
+                [
+                  "82768.40",
+                  "0.184"
+                ],
+                [
+                  "82768.50",
+                  "0.033"
+                ],
+                [
+                  "82768.60",
+                  "0.001"
+                ],
+                [
+                  "82768.70",
+                  "0.002"
+                ],
+                [
+                  "82768.80",
+                  "0.019"
+                ],
+                [
+                  "82768.90",
+                  "0.351"
+                ],
+                [
+                  "82769.00",
+                  "0.001"
+                ],
+                [
+                  "82769.10",
+                  "0.006"
+                ],
+                [
+                  "82769.20",
+                  "0.168"
+                ],
+                [
+                  "82769.30",
+                  "0.079"
+                ],
+                [
+                  "82769.40",
+                  "0.102"
+                ],
+                [
+                  "82769.50",
+                  "0.073"
+                ],
+                [
+                  "82769.60",
+                  "0.108"
+                ],
+                [
+                  "82769.70",
+                  "0.350"
+                ],
+                [
+                  "82769.80",
+                  "0.101"
+                ],
+                [
+                  "82769.90",
+                  "0.100"
+                ],
+                [
+                  "82770.00",
+                  "0.307"
+                ],
+                [
+                  "82770.10",
+                  "3.053"
+                ],
+                [
+                  "82770.20",
+                  "0.433"
+                ],
+                [
+                  "82770.30",
+                  "0.070"
+                ],
+                [
+                  "82770.40",
+                  "0.178"
+                ],
+                [
+                  "82770.50",
+                  "0.071"
+                ],
+                [
+                  "82770.60",
+                  "0.062"
+                ],
+                [
+                  "82770.70",
+                  "0.124"
+                ],
+                [
+                  "82770.80",
+                  "0.314"
+                ],
+                [
+                  "82770.90",
+                  "0.010"
+                ],
+                [
+                  "82771.00",
+                  "0.293"
+                ],
+                [
+                  "82771.10",
+                  "0.001"
+                ],
+                [
+                  "82771.20",
+                  "1.444"
+                ],
+                [
+                  "82771.40",
+                  "0.101"
+                ],
+                [
+                  "82771.50",
+                  "0.002"
+                ],
+                [
+                  "82771.60",
+                  "0.004"
+                ],
+                [
+                  "82771.70",
+                  "0.006"
+                ],
+                [
+                  "82771.80",
+                  "0.135"
+                ]
+              ],
+              "bids": [
+                [
+                  "82759.80",
+                  "14.439"
+                ],
+                [
+                  "82759.70",
+                  "0.058"
+                ],
+                [
+                  "82759.60",
+                  "0.071"
+                ],
+                [
+                  "82759.30",
+                  "0.002"
+                ],
+                [
+                  "82759.20",
+                  "0.083"
+                ],
+                [
+                  "82759.10",
+                  "0.057"
+                ],
+                [
+                  "82758.70",
+                  "0.001"
+                ],
+                [
+                  "82758.60",
+                  "0.021"
+                ],
+                [
+                  "82758.50",
+                  "0.005"
+                ],
+                [
+                  "82758.40",
+                  "0.080"
+                ],
+                [
+                  "82757.90",
+                  "0.025"
+                ],
+                [
+                  "82757.80",
+                  "0.008"
+                ],
+                [
+                  "82757.70",
+                  "0.004"
+                ],
+                [
+                  "82757.20",
+                  "0.002"
+                ],
+                [
+                  "82757.10",
+                  "0.002"
+                ],
+                [
+                  "82756.90",
+                  "0.065"
+                ],
+                [
+                  "82756.40",
+                  "0.002"
+                ],
+                [
+                  "82756.30",
+                  "0.419"
+                ],
+                [
+                  "82756.20",
+                  "0.347"
+                ],
+                [
+                  "82756.00",
+                  "0.005"
+                ],
+                [
+                  "82755.70",
+                  "0.015"
+                ],
+                [
+                  "82755.50",
+                  "0.061"
+                ],
+                [
+                  "82755.40",
+                  "0.113"
+                ],
+                [
+                  "82755.30",
+                  "0.002"
+                ],
+                [
+                  "82755.10",
+                  "0.066"
+                ],
+                [
+                  "82755.00",
+                  "0.001"
+                ],
+                [
+                  "82754.90",
+                  "0.005"
+                ],
+                [
+                  "82754.80",
+                  "0.004"
+                ],
+                [
+                  "82754.70",
+                  "0.025"
+                ],
+                [
+                  "82754.60",
+                  "0.062"
+                ],
+                [
+                  "82754.40",
+                  "0.002"
+                ],
+                [
+                  "82754.30",
+                  "0.025"
+                ],
+                [
+                  "82754.20",
+                  "0.003"
+                ],
+                [
+                  "82754.10",
+                  "0.037"
+                ],
+                [
+                  "82754.00",
+                  "0.613"
+                ],
+                [
+                  "82753.90",
+                  "0.110"
+                ],
+                [
+                  "82753.80",
+                  "0.025"
+                ],
+                [
+                  "82753.70",
+                  "1.769"
+                ],
+                [
+                  "82753.60",
+                  "2.502"
+                ],
+                [
+                  "82753.50",
+                  "0.064"
+                ],
+                [
+                  "82753.40",
+                  "0.002"
+                ],
+                [
+                  "82753.30",
+                  "0.002"
+                ],
+                [
+                  "82753.20",
+                  "0.025"
+                ],
+                [
+                  "82752.90",
+                  "0.045"
+                ],
+                [
+                  "82752.80",
+                  "0.003"
+                ],
+                [
+                  "82752.70",
+                  "0.030"
+                ],
+                [
+                  "82752.60",
+                  "0.967"
+                ],
+                [
+                  "82752.50",
+                  "1.160"
+                ],
+                [
+                  "82752.40",
+                  "0.002"
+                ],
+                [
+                  "82752.30",
+                  "0.537"
+                ],
+                [
+                  "82752.10",
+                  "0.314"
+                ],
+                [
+                  "82752.00",
+                  "0.002"
+                ],
+                [
+                  "82751.90",
+                  "0.098"
+                ],
+                [
+                  "82751.80",
+                  "0.546"
+                ],
+                [
+                  "82751.70",
+                  "2.500"
+                ],
+                [
+                  "82751.60",
+                  "0.203"
+                ],
+                [
+                  "82751.50",
+                  "0.522"
+                ],
+                [
+                  "82751.40",
+                  "0.002"
+                ],
+                [
+                  "82751.10",
+                  "0.425"
+                ],
+                [
+                  "82751.00",
+                  "2.529"
+                ],
+                [
+                  "82750.90",
+                  "0.458"
+                ],
+                [
+                  "82750.80",
+                  "0.061"
+                ],
+                [
+                  "82750.70",
+                  "0.001"
+                ],
+                [
+                  "82750.50",
+                  "0.184"
+                ],
+                [
+                  "82750.40",
+                  "0.030"
+                ],
+                [
+                  "82750.30",
+                  "0.003"
+                ],
+                [
+                  "82750.20",
+                  "0.245"
+                ],
+                [
+                  "82750.10",
+                  "1.053"
+                ],
+                [
+                  "82750.00",
+                  "0.787"
+                ],
+                [
+                  "82749.80",
+                  "0.729"
+                ],
+                [
+                  "82749.60",
+                  "0.065"
+                ],
+                [
+                  "82749.50",
+                  "0.726"
+                ],
+                [
+                  "82749.30",
+                  "0.363"
+                ],
+                [
+                  "82749.20",
+                  "0.075"
+                ],
+                [
+                  "82749.10",
+                  "0.025"
+                ],
+                [
+                  "82749.00",
+                  "0.002"
+                ],
+                [
+                  "82748.90",
+                  "0.001"
+                ],
+                [
+                  "82748.80",
+                  "0.725"
+                ],
+                [
+                  "82748.70",
+                  "0.026"
+                ],
+                [
+                  "82748.60",
+                  "0.043"
+                ],
+                [
+                  "82748.50",
+                  "0.002"
+                ],
+                [
+                  "82748.40",
+                  "0.001"
+                ],
+                [
+                  "82748.30",
+                  "0.241"
+                ],
+                [
+                  "82748.20",
+                  "0.025"
+                ],
+                [
+                  "82748.10",
+                  "0.002"
+                ],
+                [
+                  "82748.00",
+                  "0.004"
+                ],
+                [
+                  "82747.90",
+                  "0.005"
+                ],
+                [
+                  "82747.70",
+                  "0.060"
+                ],
+                [
+                  "82747.50",
+                  "0.086"
+                ],
+                [
+                  "82747.30",
+                  "0.017"
+                ],
+                [
+                  "82747.20",
+                  "0.381"
+                ],
+                [
+                  "82747.10",
+                  "0.663"
+                ],
+                [
+                  "82747.00",
+                  "0.708"
+                ],
+                [
+                  "82746.90",
+                  "1.746"
+                ],
+                [
+                  "82746.80",
+                  "0.062"
+                ],
+                [
+                  "82746.70",
+                  "0.005"
+                ],
+                [
+                  "82746.60",
+                  "0.052"
+                ],
+                [
+                  "82746.50",
+                  "0.022"
+                ],
+                [
+                  "82746.40",
+                  "0.016"
+                ],
+                [
+                  "82746.30",
+                  "0.013"
+                ]
+              ],
+              "contract_price": "82792",
+              "mark_price": "82786.24",
+              "sequence": 6,
+              "utc_ns": 1795545679483843855
+            },
+            "key": {
+              "segment": "USD_M",
+              "symbol": "BTCUSDT"
+            },
+            "last_time_ns": 1795545679483843855,
+            "leverage": 1,
+            "mark_event_ms": 1795545678597,
+            "profile": {
+              "brackets": {
+                "as_of_utc_ns": null,
+                "basis": "NOTIONAL",
+                "source": "SYNTHETIC_PAPER",
+                "symbol": "BTCUSDT",
+                "tiers": [
+                  {
+                    "cap": "50000",
+                    "cum": "0",
+                    "floor": "0",
+                    "maint_margin_ratio": "0.010",
+                    "max_leverage": 20
+                  },
+                  {
+                    "cap": "250000",
+                    "cum": "500",
+                    "floor": "50000",
+                    "maint_margin_ratio": "0.020",
+                    "max_leverage": 10
+                  },
+                  {
+                    "cap": "1000000",
+                    "cum": "8000",
+                    "floor": "250000",
+                    "maint_margin_ratio": "0.050",
+                    "max_leverage": 5
+                  }
+                ],
+                "venue": "USD_M"
+              },
+              "capabilities": {
+                "ack_semantics": "SYNC_STATE",
+                "algo_params_verified": true,
+                "algo_push": true,
+                "algo_query_by_id": true,
+                "amend": true,
+                "attached_stop": false,
+                "close_position_stop": "VERIFIED",
+                "conditional_store": "SEPARATE_ALGO",
+                "dead_man": false,
+                "gtd": true,
+                "margin_mode_scope": "PER_SYMBOL",
+                "post_only_tif": "GTX",
+                "preplaced_stop": "UNPROVEN",
+                "price_band": true,
+                "qty_unit": "BASE",
+                "scope": {
+                  "book": "PAPER",
+                  "segment": "USD_M",
+                  "venue_id": "BINANCE"
+                }
+              },
+              "commission_asset": "USDT",
+              "contract_value": "1",
+              "family": "CRYPTO_PERPETUAL",
+              "fee_source": "PAPER_CONFIGURED_MODEL",
+              "funding_source": "PHASE3_MARK_PRICE_EVENT",
+              "key": {
+                "segment": "USD_M",
+                "symbol": "BTCUSDT"
+              },
+              "latency_ns": 3035313,
+              "liquidation_fee": "0.012500",
+              "liquidation_model": "SYNTHETIC_PAPER_ISOLATED",
+              "maker_fee": "0.0002",
+              "margin_asset": "USDT",
+              "market_maximum_quantity": "120",
+              "market_minimum_quantity": "0.001",
+              "market_quantity_step": "0.001",
+              "market_take_bound": "0.05",
+              "maximum_quantity": "1000",
+              "minimum_notional": "50",
+              "minimum_quantity": "0.001",
+              "percent_price_down": "0.9500",
+              "percent_price_up": "1.0500",
+              "price_tick": "0.10",
+              "profile_id": "NATIVE-PAPER-USD-M-V1:BTCUSDT",
+              "qty_unit": "BASE",
+              "quantity_step": "0.001",
+              "taker_fee": "0.0005",
+              "trigger_protect": "0.0500"
+            },
+            "quantity": "0.001",
+            "scope": {
+              "book": "PAPER",
+              "segment": "USD_M",
+              "venue_id": "BINANCE"
+            },
+            "wallet": "9999.958620050"
+          }
+        ],
+        "liquidation_status": "UNKNOWN",
+        "matching_engines": 1,
+        "operation": "MARKET",
+        "operation_id": "MARKET:7:1795545679483843855",
+        "position": {
+          "entry_price": "82759.90",
+          "family": "CRYPTO_PERPETUAL",
+          "key": {
+            "segment": "USD_M",
+            "symbol": "BTCUSDT"
+          },
+          "leverage": 1,
+          "liquidation_price": null,
+          "margin_asset": "USDT",
+          "margin_type": "ISOLATED",
+          "mark_price": "82786.24",
+          "qty_unit": "BASE",
+          "scope": {
+            "book": "PAPER",
+            "segment": "USD_M",
+            "venue_id": "BINANCE"
+          },
+          "signed_quantity": "0.001",
+          "unrealized_pnl": "0.02634",
+          "update_time_ms": 1795545679483
+        },
+        "saved_audit_sequence": 44,
+        "saved_event_id": "dc22241d45a44b6b36dc1a67f4eea201f7d6ad9b388d0dc2a94871e075c17599",
+        "saved_sequence": 32,
+        "scope": {
+          "book": "PAPER",
+          "segment": "USD_M",
+          "venue_id": "BINANCE"
+        },
+        "transition_utc_ns": 1795545679483843855
+      },
+      "stage_deadline_ns": 149569853412,
+      "stage_present": true,
+      "stage_revoked": false,
+      "token_key_matches": true
+    },
+    {
+      "exception": {
+        "message": "PAPER_PROTECTION_STAGE_HORIZON_EXPIRED",
+        "trace": [
+          {
+            "line": 475,
+            "name": "observed_job",
+            "path": "/work/tests/unit/service/test_native_paper_fill_protection.py"
+          },
+          {
+            "line": 323,
+            "name": "_run",
+            "path": "/work/src/trader/execution/guard.py"
+          },
+          {
+            "line": 740,
+            "name": "protect",
+            "path": "/work/src/trader/execution/protection.py"
+          },
+          {
+            "line": 761,
+            "name": "_protect",
+            "path": "/work/src/trader/execution/protection.py"
+          },
+          {
+            "line": 805,
+            "name": "_place_stop",
+            "path": "/work/src/trader/execution/protection.py"
+          },
+          {
+            "line": 449,
+            "name": "observed_place",
+            "path": "/work/tests/unit/service/test_native_paper_fill_protection.py"
+          },
+          {
+            "line": 871,
+            "name": "_place_stop_once",
+            "path": "/work/src/trader/execution/protection.py"
+          },
+          {
+            "line": 133,
+            "name": "submit_system",
+            "path": "/work/src/trader/sys/service/paper_protection.py"
+          },
+          {
+            "line": 1163,
+            "name": "finish_dispatch",
+            "path": "/work/src/trader/sys/service/paper_protection_source.py"
+          },
+          {
+            "line": 260,
+            "name": "_stage_current",
+            "path": "/work/src/trader/sys/service/paper_protection_source.py"
+          }
+        ],
+        "type": "InvalidCommit"
+      },
+      "kind": "guard_exception"
+    },
+    {
+      "kind": "guard_results",
+      "results": [
+        {
+          "code": null,
+          "error": "GUARD_JOB_FAULT:PROTECT:InvalidCommit",
+          "kind": "PROTECT",
+          "status": null
+        }
+      ]
+    }
+  ],
+  "overflow": 0
+}

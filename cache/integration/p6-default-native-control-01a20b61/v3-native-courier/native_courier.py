@@ -15,7 +15,7 @@ from typing import Any
 
 CANON = Path("C:/Users/NSDAA/CRYPTO")
 SOURCE = CANON / ".claude/worktrees/p6-phase-join-01a20b61"
-HEAD = "84e3b971d5864ccd61c4b4152a40ae9f27331a75"
+HEAD = "4c2399027f0b965601146b8a547e6bbeddbb40fd"
 AREA = CANON / ".cache/integration/p6-default-native-control-01a20b61/v3-native-courier"
 PAYLOAD_MAP = AREA.parent / "v2-resource-causal/PAYLOAD-REFERENCE-INPUTS.json"
 CASE = "core-trade-portal"
@@ -57,7 +57,7 @@ def plan() -> dict[str, object]:
         "payload_count": 30,
         "receipt_scope": "DIAGNOSTIC_NOT_QUALIFYING",
         "required_Root_bindings": [
-            "actual84 contextual review and exact-head full B/required A receipts/archives",
+            "actual4c23 contextual review and exact-head full B/required A receipts/archives",
             "current source closure, original payload pins and actual Git build-input proof",
             "original current Gate result codec and terminal/cleanup verifier",
             "existing RouterLink/centralClock load observer at the before/after read",
@@ -104,6 +104,10 @@ def run(  # noqa: C901, PLR0912, PLR0915 -- One original receipt/archive/owned-f
     removed/label/head schema or normalize an INFRA/partial result into terminal.
     Errors preserve the original primary plus secondary notes, lock and freeze.
     """
+    if not all(
+        callable(bound) for bound in (verify_ready, verify_terminal, observe_load, project_timing)
+    ):
+        raise TypeError("Root must bind every original verifier/observer before effects")
     q.receipt.valid_label(label)
     before = q.receipt.ident(SOURCE)
     if before["head"] != HEAD or before["status_porcelain"]:
@@ -121,6 +125,7 @@ def run(  # noqa: C901, PLR0912, PLR0915 -- One original receipt/archive/owned-f
         "frozen": str(frozen),
         "source_before": before,
         "state": "ROOT_BOUND_BEFORE_NATIVE",
+        "mode": "ORIGINAL_NATIVE_COMPONENT_RECEIPT",
     }
     primary: BaseException | None = None
     created = launched = removable = False

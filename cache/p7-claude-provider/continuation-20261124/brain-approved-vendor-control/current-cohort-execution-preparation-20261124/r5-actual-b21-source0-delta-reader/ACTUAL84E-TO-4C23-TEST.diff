@@ -1,0 +1,12 @@
+diff --git a/tests/unit/service/default_ca_native_issuer.py b/tests/unit/service/default_ca_native_issuer.py
+index 1981d49cdf..1677c5f4d8 100644
+--- a/tests/unit/service/default_ca_native_issuer.py
++++ b/tests/unit/service/default_ca_native_issuer.py
+@@ -85,6 +85,7 @@ def _cleanup(actions: tuple[Callable[[], None], ...]) -> None:
+ 
+ 
+ def _public_csr() -> str:
++    assert CSR_MAX_BYTES == 4096
+     descriptor = os.open(CSR, os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC)
+     try:
+         before = os.fstat(descriptor)

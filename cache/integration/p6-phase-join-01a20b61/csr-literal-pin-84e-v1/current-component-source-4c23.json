@@ -1,0 +1,90 @@
+{
+  "recorded_utc": "2026-11-24T18:39:32.244308+00:00",
+  "reviewer": "/root/p6_integrated_review",
+  "review_identity": "SAME context continuation only; test-fixture independent literal needs no new independent source review under rule10. No repeated DEFAULT9/Source17 review.",
+  "status": "ACTUAL_CURRENT_COMPONENT_SOURCE0_FIXTURE_LITERAL_ONLY_GATES_PENDING",
+  "literal_current_component_source": "Source0",
+  "head": "4c2399027f0b965601146b8a547e6bbeddbb40fd",
+  "base": "84e3b971d5864ccd61c4b4152a40ae9f27331a75",
+  "tree": "e0c208a4597ad8a13b8fafb3a07f2a096d94cfa3",
+  "actual_merge_parent_edge": "4c2399027f0b965601146b8a547e6bbeddbb40fd 84e3b971d5864ccd61c4b4152a40ae9f27331a75",
+  "source_test_delta": [
+    "tests/unit/service/default_ca_native_issuer.py"
+  ],
+  "only_delta": {
+    "before_sha256": "d63c9cc54ed9fe6d3b0682a6a1e7d442081d52715d8dc1bfcdf7122ff30dba64",
+    "after_sha256": "0f5eb03fc6709b53981843f4ec8317f784fdde64eb1dac5b9e034cb40a294b35",
+    "literal": "assert CSR_MAX_BYTES == 4096",
+    "scope": "First statement in _public_csr, before any FD open.",
+    "raw_inverse_byte_exact": true,
+    "whole_file_AST_inverse_exact": true,
+    "original_FD_metadata_size_bounded_read_cleanup_AST_held": true
+  },
+  "production_subject": {
+    "path": "src/trader_safebox/vault/tls_ca.py",
+    "sha256": "751bb4818b554964a0f019abde7193bfb34336be86f437ee14c6e003b2d77e47",
+    "actual_AST_contract": "CSR_MAX_BYTES: Final = 4096",
+    "production_bytes_unchanged": true,
+    "actual_external_input_ceiling_checks_held": true
+  },
+  "actual_current_component_pins": {
+    "tests/hardening/h3/test_write_paths.py": "25754e7580bfa8cf039a343bf37a50d0d521349e7a068a48b95e2671ac5abd57",
+    "scripts/linux_default_ca_control.py": "ca83a3d376b1651b1bfbd109497f3a21258216b706b12f725c7aed74dc0acd4e",
+    "scripts/linux_gate.py": "56083f3f1a41b3f40922ef6034984ab0e27e974cc28c747f67b3c3e89e73bec3",
+    "scripts/linux_trade_portal_control.py": "b90bbc9203cdbff13433f418621520cdaca9c2202f4828c84c2950c2ddffd88b",
+    "scripts/linux_trade_portal_data.py": "b94dc042be5b822f0f7aac3608632ae1c713463cb3af375dea17fc4580fb2a2d",
+    "scripts/native_default_ca.py": "745a53f942dcccf3b648b52a6045206501ed9d6e80af09701ecae7ee003d7e36",
+    "tests/unit/service/default_ca_native_controls.py": "d9f187fdeb91a9b66eeee56ff203597f51389d87fbf992f509265652f77b8f83",
+    "tests/unit/service/default_ca_native_inputs.py": "271050e63085ab2fd99f043d0a53fac76c239fcb42091fede2e6676f37460ca3",
+    "tests/unit/service/default_ca_native_issuer.py": "0f5eb03fc6709b53981843f4ec8317f784fdde64eb1dac5b9e034cb40a294b35",
+    "tests/unit/service/test_default_ca_native_controls.py": "39edaca0d1b35e9256c684cff58e4c5fa36f146cd2c644187701729204d02d25"
+  },
+  "inherited_source_disposition": {
+    "context84e_review_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-phase-join-01a20b61\\returned-default-join-v1\\independent-context-review-84e3.json",
+    "context84e_review_sha256": "b21a59195d83e64e6e7043d1e82fa13ae1688d213e0a4f83c669b02333cae97c",
+    "DEFAULT9_source_review_sha256": "fd55c5ed0b5d5e6b9f2dddb07f9e639cd05ca51565e96fdfd15beeeeed8d47c0",
+    "all_other_source_test_bytes_held": true,
+    "source17_Kernel_IMAGE_c7f2_H3_112oldasserts_native180_None_budgets_held": true,
+    "no_new_findings": true
+  },
+  "proof": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-phase-join-01a20b61\\csr-literal-pin-84e-v1\\SOURCE-GUARD.json",
+    "sha256": "cc9c2e883f7810fdd5baec6f8dc920ec8f382f5e95cea6d7b551aac104239533"
+  },
+  "first_actual_gate_refusal": {
+    "source": "Owner SOURCE-GUARD receipt read; raw archive not independently reopened in this context-only task.",
+    "label": "P6-DEFAULT-H3-84E3-B-20261124",
+    "status": "PREGATE_RED",
+    "sole_reported_finding": "Unpinned CSR_MAX_BYTES fixture oracle at issuer95",
+    "B_launched": false,
+    "archive_sha256": "6ed8d78b6ff6f27cc6a4d68f3e8745fb110839ee2f3f38e60bdd66b577532df1",
+    "source_clean_unchanged_and_owned_frozen_removed": "Reported by owner; retained historical RED, not normalized."
+  },
+  "remaining_acceptance": {
+    "current_full_pre_gate_B_A": "OPEN; parent owns ONE P6-DEFAULT-H3-4C23-B-20261124 qualify.py execution, no result claimed/reviewer duplicate.",
+    "component_DIAG_and_mutant": "Prior16GREEN673e and killedFD6fba inputs retained; not promoted into whole current qualification.",
+    "native_default_Root_roles_FD7_fresh_profile_timing": "OPEN",
+    "production_budgets": "None/HOLD",
+    "PAPER_durable_restart_all17_phase_finaltrain_release_deploy": "OPEN",
+    "P5_runtime_and_other_phase_outcomes": "Not transferred or claimed."
+  },
+  "review_actions": {
+    "source_tool_edits": false,
+    "product_imports_or_tests": false,
+    "qualify_Docker_native_SSH": false,
+    "cache_record_only": true
+  },
+  "sync": {
+    "start_session": 11762,
+    "start_result": "pending normal terminal at record; lock preserved",
+    "finish": "normal sync after record pending"
+  },
+  "acceptance": {
+    "current_component_Source0": true,
+    "new_independent_source_review_required_for_fixture_literal": false,
+    "current_gate_green": false,
+    "native": false,
+    "default": false,
+    "phase": false
+  }
+}

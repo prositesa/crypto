@@ -1,0 +1,95 @@
+diff --git a/src/trader/config/keys.py b/src/trader/config/keys.py
+index 43f41a02ed5f7778a1e68052c027b9ec1bbd07d7..729e38990883eea56bce61e98e0a56c2ffcefa8f 100644
+--- a/src/trader/config/keys.py
++++ b/src/trader/config/keys.py
+@@ -189,11 +189,31 @@ PHASE_5_PLAN_EXIT_NAMES: Final = (
+     "user_acceptance_checks",
+ )
+ PHASE_5_EXIT_NAMES: Final = (*PHASE_5_AR_EXIT_NAMES, *PHASE_5_PLAN_EXIT_NAMES)
++# AR-P-07 / EXIT-NAMES-P7-P8-20261113: identifiers for existing requirements,
++# shown as an exact list and registered with Phase7 closure. These names neither
++# record outcomes nor add configuration defaults or authority to write phase_gate.
++PHASE_7_EXIT_NAMES: Final = (
++    "claude_parser_scenarios_green",
++    "runner_scenarios_green",
++    "os_no_tools_secrets_green",
++    "property_file_4_green",
++    "genuine_mutations_green",
++    "approved_tree_install_green",
++    "install_restart_activation_rollback_green",
++    "official_portal_account_canary_status_green",
++    "router_native_container_green",
++    "b12_read_only_shared_cycle_green",
++    "prior_phase_5_6_green",
++    "openmausbot_reference_complete",
++    "integrated_source_review_green",
++    "verified_merge_release_deploy_green",
++)
+ PHASE_EXIT_NAMES: Final = MappingProxyType(
+     {
+         1: (*PHASE_1_EXIT_NAMES, *COMMON_EXIT_NAMES),
+         4: (*PHASE_4_EXIT_NAMES, *COMMON_EXIT_NAMES),
+         5: (*PHASE_5_EXIT_NAMES, *COMMON_EXIT_NAMES),
++        7: (*PHASE_7_EXIT_NAMES, *COMMON_EXIT_NAMES),
+     }
+ )
+ # The result an exit check must record for its phase to pass: "= true" in AR-P-01 and AR-P-00. A
+diff --git a/tests/unit/config/test_posture_and_phase_gate.py b/tests/unit/config/test_posture_and_phase_gate.py
+index 82452324e990201593878ec5b8270e617c4024dd..6ad8c9018f77b5d346b37291c440faacfae05f88 100644
+--- a/tests/unit/config/test_posture_and_phase_gate.py
++++ b/tests/unit/config/test_posture_and_phase_gate.py
+@@ -373,3 +373,54 @@ def test_a_stricter_lock_needs_phase_20_as_well() -> None:
+ @given(st.sets(st.integers(min_value=-2, max_value=25)))
+ def test_the_lock_is_open_exactly_when_all_of_1_to_19_are_present(passed: set[int]) -> None:
+     assert live_lock_open(passed, 19) == all(phase in passed for phase in range(1, 20))
++
++
++# --- Phase 7 named requirements: proposed exact list under EXIT-NAMES-P7-P8-20261113 ---------
++# Pure gate DATA below are not evidence, user approval or writes of phase_gate rows.
++PHASE_7_NAMES = (
++    "claude_parser_scenarios_green",
++    "runner_scenarios_green",
++    "os_no_tools_secrets_green",
++    "property_file_4_green",
++    "genuine_mutations_green",
++    "approved_tree_install_green",
++    "install_restart_activation_rollback_green",
++    "official_portal_account_canary_status_green",
++    "router_native_container_green",
++    "b12_read_only_shared_cycle_green",
++    "prior_phase_5_6_green",
++    "openmausbot_reference_complete",
++    "integrated_source_review_green",
++    "verified_merge_release_deploy_green",
++    "regression_green",
++    "docs_updated",
++    "user_approval",
++)
++
++
++def test_phase_7_registration_names_every_existing_requirement_without_recording_a_pass() -> None:
++    assert exit_names(7) == PHASE_7_NAMES
++    assert PHASE_7_NAMES[: -len(k.COMMON_EXIT_NAMES)] == k.PHASE_7_EXIT_NAMES
++    assert exit_names(7)[-len(k.COMMON_EXIT_NAMES) :] == k.COMMON_EXIT_NAMES
++    assert len(set(exit_names(7))) == len(PHASE_7_NAMES)
++    absent = evaluate_phase_exit(7, {})
++    assert not absent.passed
++    assert absent.missing == PHASE_7_NAMES
++    assert absent.failed == absent.unexpected == ()
++
++
++@pytest.mark.parametrize("name", PHASE_7_NAMES)
++def test_every_phase_7_requirement_and_common_result_is_required(name: str) -> None:
++    declared_data = dict.fromkeys(PHASE_7_NAMES, k.REQUIRED_EXIT_RESULT)
++    del declared_data[name]
++    verdict = evaluate_phase_exit(7, declared_data)
++    assert not verdict.passed
++    assert verdict.missing == (name,)
++    assert verdict.failed == verdict.unexpected == ()
++
++
++def test_phase_7_registration_adds_no_settings_defaults_and_keeps_the_live_lock() -> None:
++    settings = build_settings(valid_bootstrap())
++    assert not {k.phase_exit_key_name(7, name) for name in PHASE_7_NAMES} & settings.values.keys()
++    assert k.LIVE_LOCK_PHASE == 19
++    assert not live_lock_open({1, 4, 5, 7}, k.LIVE_LOCK_PHASE)

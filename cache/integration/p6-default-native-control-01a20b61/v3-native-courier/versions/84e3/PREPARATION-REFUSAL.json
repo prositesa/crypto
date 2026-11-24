@@ -1,0 +1,15 @@
+{
+  "status": "METADATA_PREPARATION_REFUSAL_PRESERVED_NO_NATIVE_EFFECTS",
+  "operation": "First prepare_inputs.py invocation",
+  "exit": 1,
+  "error": "Current immutable build input differs: scripts/linux_gate.py",
+  "actual_cause": "Initial comparison treated all348 source-capture context records as the174 declared distribution inputs. Gate is a metadata capture tool context, not among the170 package plus4 distribution inputs.",
+  "actual_metadata_delta": {
+    "scripts/linux_gate.py": {
+      "old_build_capture_blob": "4386e6bf0c1d091c70ec05abfb6e69a2d90e5b66",
+      "current84_blob": "844676133c2b429998c763355a41009122bedb7e"
+    }
+  },
+  "correction": "Compare every174 actual distribution input and full170 package inventory; separately expose all348 capture-context differences for actual Root review. No wheel/source bytes are read, rebuilt, rehashed, normalized or granted native acceptance.",
+  "native_jobs_started": 0
+}

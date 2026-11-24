@@ -1,5 +1,5 @@
 # ruff: noqa: INP001, S603, S607, T201 -- CACHE-only metadata proof using immutable Git objects; no product imports.
-"""Prove prior bootstrap build inputs still match Root84 without reading payloads."""
+"""Prove prior bootstrap build inputs still match Root4c23 without reading payloads."""
 
 from __future__ import annotations
 
@@ -10,7 +10,7 @@ from pathlib import Path
 
 CANON = Path("C:/Users/NSDAA/CRYPTO")
 AREA = CANON / ".cache/integration/p6-default-native-control-01a20b61/v3-native-courier"
-HEAD = "84e3b971d5864ccd61c4b4152a40ae9f27331a75"
+HEAD = "4c2399027f0b965601146b8a547e6bbeddbb40fd"
 BUILD = AREA.parent / "v1/bootstrap-build-2861"
 PACKAGE_FILES = 170
 

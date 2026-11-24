@@ -1,0 +1,184 @@
+{
+  "events": [
+    {
+      "actual_first_now_ns": 146592331495,
+      "alarms": [],
+      "attempt": -1,
+      "budget_at_error": {
+        "flags_observed_at": "place_exception_after_runtime_revocation",
+        "native_done": null,
+        "native_present": false,
+        "native_running": null,
+        "pending": false,
+        "physical_receipt_present": null,
+        "scalar_frames": [],
+        "uncollected": false
+      },
+      "budget_job_overflow": 0,
+      "deadline_ns": 149569853412,
+      "first_fill_ns": 144569853412,
+      "incidents": [],
+      "kind": "place",
+      "observation_phase": "raised",
+      "original_exception_type": "InvalidCommit",
+      "status": "PENDING",
+      "exception": {
+        "message": "PAPER_PROTECTION_STAGE_HORIZON_EXPIRED",
+        "type": "InvalidCommit"
+      },
+      "retained_budget_jobs": [
+        {
+          "caller_start_to_collect_ms": 0.0861579999997808,
+          "calls": {
+            "collect": {
+              "deadline_ns": 149569853412,
+              "remaining_s": 2.16754946
+            },
+            "start": {
+              "deadline_ns": 149569853412,
+              "remaining_s": 2.167635618
+            },
+            "worker": {
+              "deadline_ns": 149569853412,
+              "remaining_s": 2.16747633
+            }
+          },
+          "captured_deadline_ns": 149569853412,
+          "dispatch_key": "DispatchKey(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', purpose=<DispatchPurpose.PROTECT_STOP: 'PROTECT_STOP'>, attempt=0, slice=0)",
+          "last_phase": "worker",
+          "origin_json_characters": 18810,
+          "original_seconds_errors": {},
+          "pure_json_cpu_time": "UNMEASURED",
+          "repeated_calls": {},
+          "retained_queue_ms": 0.15928799999986865,
+          "system_phase": "TX1",
+          "wait_ms": 30000,
+          "work_argument_present": true,
+          "work_kind": "SYSTEM",
+          "writer_queue_and_body_time": "UNMEASURED"
+        },
+        {
+          "caller_start_to_collect_ms": 0.08818899999996077,
+          "calls": {
+            "collect": {
+              "deadline_ns": 149569853412,
+              "remaining_s": 1.14616053
+            },
+            "start": {
+              "deadline_ns": 149569853412,
+              "remaining_s": 1.146248719
+            },
+            "worker": {
+              "deadline_ns": 149569853412,
+              "remaining_s": 1.146080911
+            }
+          },
+          "captured_deadline_ns": 149569853412,
+          "dispatch_key": "DispatchKey(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', purpose=<DispatchPurpose.PROTECT_STOP: 'PROTECT_STOP'>, attempt=0, slice=0)",
+          "last_phase": "worker",
+          "origin_json_characters": 18810,
+          "original_seconds_errors": {},
+          "pure_json_cpu_time": "UNMEASURED",
+          "repeated_calls": {},
+          "retained_queue_ms": 0.16780799999982499,
+          "system_phase": "TX2",
+          "wait_ms": 30000,
+          "work_argument_present": true,
+          "work_kind": "SYSTEM",
+          "writer_queue_and_body_time": "UNMEASURED"
+        },
+        {
+          "caller_start_to_collect_ms": 0.05380500000000399,
+          "calls": {
+            "collect": {
+              "deadline_ns": 149569853412,
+              "remaining_s": 0.075008068
+            },
+            "start": {
+              "deadline_ns": 149569853412,
+              "remaining_s": 0.075061873
+            },
+            "worker": {
+              "deadline_ns": 149569853412,
+              "remaining_s": 0.074949795
+            }
+          },
+          "last_phase": "worker",
+          "original_seconds_errors": {},
+          "pure_json_cpu_time": "UNMEASURED",
+          "repeated_calls": {},
+          "retained_queue_ms": 0.11207800000000157,
+          "wait_ms": 30000,
+          "work_argument_present": true,
+          "work_kind": "READ",
+          "writer_queue_and_body_time": "UNMEASURED"
+        }
+      ]
+    },
+    {
+      "first_fill_ns": 144569853412,
+      "kind": "plan",
+      "liquidation_price": "None",
+      "liquidation_status": "NONE",
+      "mark_price": "82786.24",
+      "max_position_age_ns": 6000000000,
+      "now_ns": 146610395127,
+      "position_observed_ns": 146610353996,
+      "protection_deadline_ns": 149569853412,
+      "reference_price": "82786.24",
+      "refusal_code": null,
+      "result_kind": "ProtectionPlan",
+      "signed_quantity": "0.001",
+      "stop": "StopPlan(order_type='STOP_MARKET', trigger_price=Decimal('81518.6'), working_type=<WorkingType.MARK_PRICE: 'MARK_PRICE'>, close_position=True, quantity=None)"
+    },
+    {
+      "at_error": {
+        "economic_failures": 0,
+        "economic_issued": 0,
+        "economic_operations": 0,
+        "operating_cuts": 0,
+        "operating_pending": 0
+      },
+      "caller_matches": true,
+      "deadline_ns": 159397839311,
+      "durable_row_state": "SENT",
+      "economic_failures": 0,
+      "economic_issued": 0,
+      "economic_operations": 0,
+      "kind": "submit",
+      "operating_cuts": 0,
+      "operating_pending": 0,
+      "purpose": "PROTECT_STOP",
+      "request_matches": false,
+      "returned_outcome": null,
+      "stage_deadline_ns": 149569853412,
+      "stage_present": true,
+      "stage_revoked": false,
+      "token_key_matches": true,
+      "exception": {
+        "message": "PAPER_ECONOMIC_OPERATION_REVOKED",
+        "type": "NativePaperFinancialUnavailableError"
+      }
+    },
+    {
+      "kind": "guard_exception",
+      "exception": {
+        "message": "PAPER_PROTECTION_STAGE_HORIZON_EXPIRED",
+        "type": "InvalidCommit"
+      }
+    },
+    {
+      "kind": "guard_results",
+      "results": [
+        {
+          "code": null,
+          "error": "GUARD_JOB_FAULT:PROTECT:InvalidCommit",
+          "kind": "PROTECT",
+          "status": null
+        }
+      ]
+    }
+  ],
+  "overflow": 0,
+  "raw_report_preserved": true
+}

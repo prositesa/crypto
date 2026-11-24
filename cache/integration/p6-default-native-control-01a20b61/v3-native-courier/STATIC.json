@@ -1,0 +1,61 @@
+{
+  "status": "CACHE_STATIC_ONLY",
+  "all_green": true,
+  "AST_compile_only_no_import_or_execution": [
+    "native_courier.py",
+    "prepare_inputs.py",
+    "native_timing_projection.py"
+  ],
+  "CLI_plan_only_and_one_diagnostic_original_receipt_call": true,
+  "checks": [
+    {
+      "tool": "ruff",
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\pyproject.toml",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-default-native-control-01a20b61\\v3-native-courier\\native_courier.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-default-native-control-01a20b61\\v3-native-courier\\prepare_inputs.py"
+      ],
+      "exit": 0
+    },
+    {
+      "tool": "format",
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\pyproject.toml",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-default-native-control-01a20b61\\v3-native-courier\\native_courier.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-default-native-control-01a20b61\\v3-native-courier\\prepare_inputs.py"
+      ],
+      "exit": 0
+    },
+    {
+      "tool": "mypy",
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "mypy",
+        "--strict",
+        "--follow-imports=skip",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-default-native-control-01a20b61\\v3-native-courier\\mypy-cache",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-default-native-control-01a20b61\\v3-native-courier\\native_courier.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-default-native-control-01a20b61\\v3-native-courier\\prepare_inputs.py"
+      ],
+      "exit": 0
+    }
+  ],
+  "timing_helper_static_reused": "TIMING-PROJECTION-STATIC.json",
+  "prior_preparations": [
+    "C:/Python314/python.exe -I -m ruff refused No module named ruff; unchanged installed original .venv tools reused",
+    "First lint and formatter were dispatched together; that lint is preparation-only. Final checks are after formatting, frozen by the delivery hashes.",
+    "Initial metadata comparison refusal is preserved in PREPARATION-REFUSAL.json"
+  ],
+  "product_imports_tests_qualifier_native_SSH": 0,
+  "tracked_source_writes": 0
+}

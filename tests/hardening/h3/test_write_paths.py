@@ -270,9 +270,6 @@ def _annotation_transport_references(annotation: ast.expr | None) -> set[ast.AST
     syntax = (
         ast.Name,
         ast.Attribute,
-        ast.Subscript,
-        ast.Tuple,
-        ast.List,
         ast.BinOp,
         ast.BitOr,
         ast.Load,
@@ -1573,7 +1570,7 @@ def test_mutation_emergency_mode_given_a_trade_face_while_locked_acts(
         "def check(value): return value is Httpx2Transport",
         "def borrow(value: Httpx2Transport) -> Httpx2Transport: return value",
         "borrowed: Httpx2Transport | None = None",
-        "def borrow(values: list[Httpx2Transport]) -> tuple[Httpx2Transport, ...]: pass",
+        "borrowed: Httpx2Transport",
         'def borrow(value: "Httpx2Transport") -> "Httpx2Transport": return value',
     ],
     ids=(
@@ -1584,7 +1581,7 @@ def test_mutation_emergency_mode_given_a_trade_face_while_locked_acts(
         "value-identity",
         "annotation",
         "optional-annotation",
-        "collection-annotation",
+        "field-annotation",
         "string-annotation",
     ),
 )
@@ -1610,6 +1607,7 @@ def test_transport_metadata_neither_constructs_nor_escapes_a_callable(metadata: 
         "captured: type = Httpx2Transport",
         "def borrow(value: Httpx2Transport(settings, clock)): pass",
         "def borrow(value: capture(Httpx2Transport)): pass",
+        "value: Builder[Httpx2Transport]",
         "def borrow(value: (captured := Httpx2Transport)): pass",
         "class Derived(Httpx2Transport): pass",
         "type Alias = Httpx2Transport",
@@ -1628,6 +1626,7 @@ def test_transport_metadata_neither_constructs_nor_escapes_a_callable(metadata: 
         "annotated-binding",
         "annotation-constructor",
         "annotation-callable-argument",
+        "annotation-subscript-escape",
         "annotation-named-binding",
         "class-base",
         "type-alias",

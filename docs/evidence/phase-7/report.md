@@ -21,16 +21,39 @@ Root/native execution, the full26 scenarios or a qualifying whole-phase gate.
 Parent inspection `e9b36030` verifies all pinned artifacts, source bytes and
 ZIP CRC/member bytes of frozen R23 (`39060505`,10 paths/40 members) and R4
 (`ecc66ef2`,18 paths/45 members). Both remain CACHE-only, runtime UNRUN.
-The final R234 source union is correcting three actual integration gaps before
-any proposed adoption: keep the original generic fake behaviour corpus and
-confine heavy S20/S21 behaviour to the closed native case; update all measured
-IMAGE hash consumers; and update the three changed attestd rows in the real
-safe-box MANIFEST with their files. R4 alone is not an adoptable final source.
-T-S6 and original-path synthetic PTY sign-in controls are being prepared
-independently. The real900s sign-in TTL cannot fit the existing180s case;
-its separate closed-case proposal must preserve the original TTL and clocks.
-No new source lease, runtime permission, real account readiness or acceptance
-is inferred from these preparations.
+The final R234 source union is now frozen as manifest `97f6461e`, patch
+`3ad0ab58`, ZIP `53fc671b` with75 CRC/byte-verified members. It corrects those
+three actual integration gaps: the generic fake corpus stays original and heavy
+S20/S21 behaviour is case-local; all four measured IMAGE hash consumers follow
+their helper; and the three changed attestd FILE rows accompany their files in
+the342-row safe-box manifest. AST25/TOML1/Ruff/format/strict Mypy25 are GREEN.
+The final boolean/count-key wiring fix changes only fakecli `__init__.py` to
+`2832706e`; parent `50b35290` is historical and final delta `62505366` binds it
+to current static `96b4810d` without relabelling the earlier snapshot.
+
+The separate frozen R5 contextual delta, manifest `8807096d`, patch `d7b2901c`,
+ZIP `149d25b7`/17 verified members, adds genuine CALL/STATUS/SIGN_IN credential-
+open audit and original-path synthetic paste/menu/device/phishing/password
+controls. Static7 and strict Mypy of the28-Python union are GREEN. Parent
+`f9cb41cf` verifies both final payloads/archives and all four overlapping input
+pins; their combined scope is29 paths. Explicit source-owner release or adoption
+was requested from P6 against its clean `10c66358` carrier, whose direct29 input
+blobs match the proposals' base. Actual shared source remains P6-owned.
+Neither source packet has run or establishes whole26/B6/native/account acceptance.
+The real900s sign-in TTL cannot fit the existing180s case; its separate closed-
+case proposal preserves original TTL/idle/clocks and the normal30s frame wait.
+
+The independently claimed NEW account property file4 is actual clean pushed
+source `6996b77cc8d85431f54ba188ca2b14fc4f027d2c`, branch
+`codex/p7-account-properties-01a20b62`; returned docs head `6c332aaca1` changes
+no test bytes. Its original frozen Linux x86 diagnostic passed2 in54.10s,
+archive `b746600649de940fabbd84c0e904365ef681701b72fadd74345e339517cafa7a`.
+Actual-path static, source/index identity, byte-verified archive and official
+owned freeze cleanup are GREEN. Delivery `a2691833`/ZIP `9357134b` preserves
+all receipts. The executed contract implies dev100, not a profile override;
+the existing approximately3s dev target is NOT MET and its cost is not yet
+isolated. No extra test or mutant is run merely to repeat the functional pass.
+This remains diagnostic evidence, not a qualifying leg or recorded phase exit.
 
 Current independent runtime evidence on exact
 `4c2399027f0b965601146b8a547e6bbeddbb40fd` now includes the three bounded
@@ -97,7 +120,8 @@ manifest `91b8ee00` prepares genuine T-S1/T-S7 controls; R3 manifest `0e138839`
 prepares18 ordinary call cells. Parent verified their source hashes,60/22 ZIP
 members and19/17 source-bound static results; neither is adopted or runtime
 evidence. Their R23 code union and R4 special-eight proposal are frozen;
-the final contextual R234 union remains under implementation as recorded above.
+the final contextual R234 union is frozen and awaits actual source-owner adoption
+as recorded above.
 Required
 Linux qualification, native test2, full S01–S26/T-S1–T-S7 and phase acceptance
 remain OPEN. The execution tool rejected deletion of the owned apply-proof

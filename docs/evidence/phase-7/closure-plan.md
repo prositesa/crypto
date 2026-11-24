@@ -93,11 +93,16 @@ tool-selected delta; an unchanged input does not receive another historical proo
    portal producers. Complete S01–S26, genuine security controls and mutations.
    The reviewed e191 seven-path boundary is joined by P6; original Linux21
    controls pass and the real pipe-acquisition mutant is killed. Frozen R23
-   and R4 source proposals are byte-verified, but the final R234 contextual union
-   is still CACHE-only. It corrects generic fake behaviour drift, IMAGE hash
-   consumers and safe-box manifest rows before adoption. Credential-open audit,
-   synthetic original-path sign-in and account property file4 are separate
-   pending deliveries. None is full26/native/B6 or phase acceptance.
+   and R4 proposals are byte-verified. Final R234 manifest97f6461e and contextual
+   R5 manifest8807096d are frozen CACHE source; parentf9cb41cf verifies their
+   combined29 paths and75/17 ZIP members. The source-owner adoption request is
+   concrete and pending; generic fake behaviour, four IMAGE consumers and three
+   safe-box manifest rows are corrected. Credential-open audit and synthetic
+   original-path sign-in are included in R5, still runtime UNRUN. Separate NEW
+   account property file4 is actual6996b77 with original x86 diagnostic2PASS;
+   dev100 took54.10s, so its existing approximately3s target remains unmet and
+   cost isolation is pending. Real900s TTL has a separate closed-case proposal.
+   None is full26/native/B6 or phase acceptance.
 6. DONE: P7 OpenMausBot scoped reference disposition is reconciled against exact6680;
    current source/control/license anchors, useful quota proof and killed mutant
    are retained. Actual runtime obligations stay in their own open rows.

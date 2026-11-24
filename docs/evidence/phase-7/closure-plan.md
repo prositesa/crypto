@@ -73,9 +73,13 @@ tool-selected delta; an unchanged input does not receive another historical proo
 4. Original brain binder4177 is reviewed/qualified x86 B3065; A not required.
    Physical-channel and approved-vendor control source, measured IMAGE mode repair,
    shared lifecycle and later default/FD repairs have been adopted by their P6
-   owners; current coherent candidate observed is clean
-   `84e3b971d5864ccd61c4b4152a40ae9f27331a75`, Gate560. A prepared current-source
-   courier is not current qualifying evidence. After actual current integrated
+   owners. Current P6 carrier `262fd99ee312bbc3448419d33d56045c991d8c31`
+   additionally joins the reviewed seven-path B6 boundary. Its full static check
+   is GREEN38 files/34 Python, with B96/A22 selected but not yet executed;
+   bounded21-pass B6 evidence does not replace those whole qualifying legs.
+   The older84e/Gate560 cohort and prepared vendor courier retain their exact
+   original scope. A prepared courier is not current qualifying evidence.
+   After actual current integrated
    review and official pre-gate/tool-selected B/requiredA/closure/pins are GREEN,
    execute the original approved-vendor brain Root channel on test2. Its one case
    includes baseline, install and restart/reconciliation; a second synthetic case
@@ -87,6 +91,13 @@ tool-selected delta; an unchanged input does not receive another historical proo
    required. An offline candidate digest never substitutes for those results.
 5. Integrate the Phase6 runner/attestd/helper chain and relevant B7/B8/B9/paired early
    portal producers. Complete S01–S26, genuine security controls and mutations.
+   The reviewed e191 seven-path boundary is joined by P6; original Linux21
+   controls pass and the real pipe-acquisition mutant is killed. Frozen R23
+   and R4 source proposals are byte-verified, but the final R234 contextual union
+   is still CACHE-only. It corrects generic fake behaviour drift, IMAGE hash
+   consumers and safe-box manifest rows before adoption. Credential-open audit,
+   synthetic original-path sign-in and account property file4 are separate
+   pending deliveries. None is full26/native/B6 or phase acceptance.
 6. DONE: P7 OpenMausBot scoped reference disposition is reconciled against exact6680;
    current source/control/license anchors, useful quota proof and killed mutant
    are retained. Actual runtime obligations stay in their own open rows.

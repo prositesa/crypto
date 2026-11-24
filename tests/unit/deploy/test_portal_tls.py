@@ -9,6 +9,7 @@ from __future__ import annotations
 # ruff: noqa: INP001 -- Existing deployment test namespace.
 import errno
 import hashlib
+import importlib.util
 import json
 import os
 import selectors
@@ -518,3 +519,151 @@ def test_opened_temporary_fd_is_retired_when_first_native_fstat_fails(
             else:
                 original_close(descriptor)
         directory.close()
+
+
+def test_owner_retains_actual_kernel_fd_debt_without_any_new_job_or_numeric_retry(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Separate actual Kernel lifetime; fixture cleanup never recovers production debt."""
+    name = "test_portal_owner_native_debt"
+    specification = importlib.util.spec_from_file_location(name, kernel.__file__)
+    assert specification is not None
+    assert specification.loader is not None
+    subject = importlib.util.module_from_spec(specification)
+    sys.modules[name] = subject
+    specification.loader.exec_module(subject)
+    reader, writer = os.pipe2(os.O_CLOEXEC)
+    original_close = os.close
+    failure = OSError(errno.EIO, "synthetic native close uncertainty DATA")
+    attempts: list[int] = []
+
+    class MetadataSupervisor:
+        clock = ClockData()
+
+    owner = tls.Owner(
+        cast("tls.NativeKernel", subject),
+        cast("kernel.Supervisor", MetadataSupervisor()),
+        operation_timeout_ns=WAIT_NS,
+        retirement_timeout_ns=WAIT_NS,
+    )
+
+    def close(descriptor: int) -> None:
+        attempts.append(descriptor)
+        if descriptor == writer:
+            raise failure  # Keep an actual open FD; no counterfeit debt label.
+        original_close(descriptor)
+
+    def unexpected_refresh() -> None:
+        pytest.fail("native debt must hold before a new file/network/job effect")
+
+    monkeypatch.setattr(owner, "_refresh", unexpected_refresh)
+    try:
+        with monkeypatch.context() as patch:
+            patch.setattr(os, "close", close)
+            with pytest.raises(OSError, match="native close uncertainty") as caught:
+                subject._close_spawn_owned([writer, reader])
+        assert caught.value is failure
+        assert attempts == [writer, reader]
+        assert vars(failure)["spawn_cleanup_unconfirmed"] == (("fd", writer),)
+        owner.spawn_failed(failure)
+        assert not owner.can_close()
+        assert not owner.ready(NOW)
+        owner.tick(1, NOW, stopping=False)
+        assert not owner.owns_job()
+        with pytest.raises(tls.PortalTlsError, match="PORTAL_TLS_FD_RETIREMENT_UNCONFIRMED"):
+            owner.close()
+        assert attempts == [writer, reader]
+        assert [("fd", writer)] == subject._SPAWN_CLEANUP_DEBT
+    finally:
+        original_close(writer)
+        del sys.modules[name]
+
+
+@pytest.mark.parametrize("stopped", [False, True])
+def test_fresh_job_budget_and_cancel_hold_before_actual_native_pipe_or_fork(
+    monkeypatch: pytest.MonkeyPatch, stopped: bool
+) -> None:
+    class MetadataSupervisor:
+        def __init__(self) -> None:
+            self.clock = ClockData()
+            self.stopping_at: int | None = None
+
+    view = MetadataSupervisor()
+    owner = tls.Owner(
+        cast("tls.NativeKernel", kernel),
+        cast("kernel.Supervisor", view),
+        operation_timeout_ns=WAIT_NS,
+        retirement_timeout_ns=WAIT_NS,
+    )
+    monkeypatch.setattr(owner, "_refresh", lambda: None)
+    original_group = kernel._HelperGroup
+
+    def group() -> kernel._HelperGroup:
+        actual = original_group()
+        if stopped:
+            view.stopping_at = view.clock.mono_ns()
+        else:
+            view.clock.mono += WAIT_NS
+        return actual
+
+    def unexpected_pipe(_flags: int) -> tuple[int, int]:
+        pytest.fail("job expired/cancelled before native producer effects")
+
+    with monkeypatch.context() as patch:
+        patch.setattr(kernel, "_HelperGroup", group)
+        patch.setattr(os, "pipe2", unexpected_pipe)
+        with pytest.raises(tls.PortalTlsError, match="PORTAL_TLS_DEADLINE"):
+            owner.tick(1, NOW, stopping=False)
+    assert not owner.owns_job()
+    assert owner.can_close()
+    owner.close()
+
+
+@pytest.mark.parametrize("stopped", [False, True])
+def test_portal_birth_keeps_the_actual_readonly_lease_absolute_budget(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, stopped: bool
+) -> None:
+    """Ordinary real FD/cancel seam; no Root bundle, Portal UID or TLS profile credit."""
+    path = tmp_path / "synthetic-public-bundle"
+    path.write_bytes(b"synthetic public DATA, no credentials")
+    path.chmod(0o400)
+    descriptor = os.open(path, os.O_RDONLY | os.O_CLOEXEC)
+    transferred = False
+
+    class MetadataSupervisor:
+        def __init__(self) -> None:
+            self.clock = ClockData()
+            self.stopping_at: int | None = None
+
+    view = MetadataSupervisor()
+    owner = tls.Owner(
+        cast("tls.NativeKernel", kernel),
+        cast("kernel.Supervisor", view),
+        operation_timeout_ns=WAIT_NS,
+        retirement_timeout_ns=WAIT_NS,
+    )
+    owner.generation = "a" * 32
+    owner.info = tls.PairInfo("1" * 64, "2" * 64, NOW + tls.RENEW_BEFORE_NS)
+
+    def bundle(
+        _kernel: tls.NativeKernel, _clock: tls.Clock, _generation: str, _budget: tls.Budget
+    ) -> int:
+        return descriptor
+
+    monkeypatch.setattr(tls, "sealed_bundle", bundle)
+    try:
+        assert owner.lease() == descriptor
+        transferred = True
+        if stopped:
+            view.stopping_at = view.clock.mono_ns()
+        else:
+            view.clock.mono += WAIT_NS
+        with pytest.raises(tls.PortalTlsError, match="PORTAL_TLS_DEADLINE"):
+            owner.before_portal_birth(descriptor)
+        assert not owner.births
+    finally:
+        if transferred:
+            owner.release(descriptor)
+        else:
+            os.close(descriptor)
+    assert owner.can_close()

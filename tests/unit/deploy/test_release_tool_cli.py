@@ -460,6 +460,9 @@ def test_main_status_and_list_outputs_are_unchanged_by_an_intake(
     release.Receiver(root, NoCommands(), None, None).cli_install(PROVIDER, VERSION, PAYLOAD)
     monkeypatch.setenv("SSH_ORIGINAL_COMMAND", verb)
     monkeypatch.setattr(release, "native_root", lambda: native(root))
+    # Declare this ordinary-uid artifact root; use the real port constructor and listing.
+    # No Root exchange, peer identity or installed-state proof is supplied by this fixture.
+    monkeypatch.setattr(release, "RELEASES", root.path)
     # Mutant: CLI_INTAKE = MUTANT_INTAKE. listing() then raises FileNotFoundError from
     # _record's read of the intake's absent receipt.json, and main()'s OSError handler prints
     # RELEASE_COMMAND_REFUSED and returns 78.

@@ -731,7 +731,7 @@ def test_si9b_no_healthcheck_pins_its_subject_constants() -> None:
             "3999bdecefc6da56f2d6ff90b69f54677975201388e14fc2a19d895f001ccbf0"
         ),
         "scripts/router_test_image.py": (
-            "934e10685d814e5d8c174b879034a1ee08729e2ea508d66b56647f4c83f11b0f"
+            "c59f724005ffc32374ff5da3ebea2792d19a105749cb84ea628797b0157c2525"
         ),
         "scripts/deploy/build_image_context.py": (
             "23f77ab6026b1a63f31762d63d04b73b1e5d89e4c991396ee6628a0b0e4275d5"

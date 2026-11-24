@@ -366,3 +366,6 @@ The three CLI test patches now include independently literal-pinned contract val
 Current source/patch identities and the preserved original pre-gate RED are recorded
 in `RECORD-literal-guard-repair.md`. Product installer/intake bytes are unchanged.
 No runtime or whole-phase acceptance follows from this source-only repair.
+
+
+Evidence compaction2026-11-24: canonical continuation-20261124/source-preparation.zip preserves original helper s1/s2 source, candidates, manifests and logs with identical member bytes; SHA256ea82a03cf700d877f1fbfd1e79c8e4ffa9beb6250118b712b0bd732ed234b288. Raw owned preparation folders were removed; paths stated above refer to their archive member paths. Current root test-import correction/hunk hashes and applied-source-proof.json supersede old helper-delivery manifest rows.

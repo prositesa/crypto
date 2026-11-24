@@ -597,3 +597,8 @@ S1 cleanup mutantfc3dc17ff was killed by its intended own-stage cleanup control.
 ### Completed new mutation controls and B12 route reconciliation
 
 All three S1/S2 x86 source mutants were killed by the intended named test, with unchanged source before/after; together with the quota mutant all4 new mutation controls have actual causal RED evidence. Logs/source patches were byte-archived and owned mutant worktrees removed. Canonical mutant-results.json records exact commits/archive hashes. This does not close the inherited full-phase/root/native mutation obligations. The released B12 README suffix now reflects the closed native target selector, global max2/fullB+selectedA and reused Linux two-build proof; its original preceding prefix is byte-identical. The remaining shared Root/image/native55/default/activation and all user-only/prior-phase acts are preserved.
+
+
+### Shared-runtime inputs and B12 reader check
+
+The [shared-runtime handoff](shared-runtime-integration.md) records the actual P6-owned boundaries and delivered inputs. The five existing-lock pure wheels are staged/sha-verified, no install or payload execution;11 old native55 source inputs were compared to5473,8 unchanged/3 changed. Payload availability is prepared; closed runner placement/source/IMAGE admission and actual native55 remain OPEN. The B12 README existing-reader file passed16 cases0.10s on e4ebec7c46, DIAG only; canonical b12-readme-diagnostic.json and byte archive retain its source/hash qualification. All helper source/log preparation was compacted with byte-readback into source-preparation.zip; its historical s1/s2 paths now live inside that archive, while committed patch identities and applied-source-proof.json describe current inputs.

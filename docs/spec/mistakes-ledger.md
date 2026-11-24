@@ -1,5 +1,13 @@
 # Mistakes ledger: what went wrong, what it cost, what now prevents it
 
+## 2026-11-24 - Retired own-code snapshots rejected valid metadata composition
+
+Official4c terminal archivea7d711/logd2dc40da records two positive selfcheck failures: the current public producer has five reviewed read-only verbs, while selfcheck unconditionally refused unless its own imported tuple had exactly three. The following CoreHealth-field census is the same cancelled own-Code/DATA runtime pattern. Remove both conditions and their unused import, without a replacement count or authority; bootstrap socket validation and every original vault OS/path/UID/mode/nlink/no-content/processguard/no-keyFD/no-leak definition remain AST exact, and existing positive/negative tests stay unchanged. Operating-reader's sole failure similarly expected a retired unused types import; replace only that own-code inventory with the real forbidden brain/vault/socket dependency boundary and retain all behavior tests. Exact raw inverses and static checks bound these changes; real Linux evidence and the same integrated selfcheck review remain required.
+
+## 2026-11-24 - Pending-service observer preceded the first retained Heartbeat
+
+The actual pending-startup failure first timed out at test_production_execution_inputs.py120 observed.wait5s. app creates Heartbeat only after its original8s startup observation. The primary skipped service.cancel, so finally released an uncancelled startup and exposed a secondary FakeHub assertion; it is not evidence of a new production startup bug. Change only that observer wait to FUNCTIONAL_JOURNAL_WAIT_MS/1000; preserve the original Hub factory, noSocket, same-startup, cancellation and physical retirement assertions. No product deadline, PAPER path or other fixture changed.
+
 ## 2026-11-24 - A short test observer expired before retained service startup
 
 Official4c terminal source4c/archivea7d711/logd2dc40da confirms fresh_missing line1374 execution_created and both live cases line1368 safety_requested failed their5s waits; live_pending_cancel then failed its cancellation expectation at1482 because the primary timeout skipped service.cancel. The actual service starts the public server, observes independent PAPER against its original8s exec.report_wait_ms deadline, then attempts execution/Safety composition. Two test-only observer waits now use FUNCTIONAL_JOURNAL_WAIT_MS/1000. All72 original assertions in order, public read availability, missing-effect authority, real Safety and cancellation/reaping checks remain; production startup/deadlines are byte-held. Exact inverse/static checks bound the source change; actual Linux failed-subset proof remains Root-owned and UNRUN here.

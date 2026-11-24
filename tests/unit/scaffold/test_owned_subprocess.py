@@ -27,6 +27,7 @@ if child:
     print(json.dumps({'root':os.getpid(),'child':child}),flush=True)
     raise SystemExit(0)
 os.setsid()
+if sys.argv[2]=='kill':signal.signal(signal.SIGTERM,signal.SIG_IGN)
 with socket.socket(socket.AF_UNIX,socket.SOCK_STREAM) as peer:
     peer.connect(sys.argv[1]);peer.sendall(b'r')
     signal.pause()
@@ -165,7 +166,7 @@ def test_private_owner_preserves_real_command_capture_utf8_and_explicit_unreaped
     assert owner.process.returncode == 0
 
 
-@pytest.mark.parametrize("terminal", ["close", "eof"])
+@pytest.mark.parametrize("terminal", ["close", "eof", "kill"])
 def test_private_owner_reaps_multiple_detached_roots_and_preserves_foreign_session(
     tmp_path: Path,
     terminal: str,
@@ -190,7 +191,7 @@ def test_private_owner_reaps_multiple_detached_roots_and_preserves_foreign_sessi
                 with ThreadPoolExecutor(max_workers=1) as executor:
                     future = executor.submit(
                         owned.run_owned,
-                        [sys.executable, "-I", "-c", DETACHED, str(path)],
+                        [sys.executable, "-I", "-c", DETACHED, str(path), terminal],
                         owner=owner,
                         wait_for_handoff=True,
                     )

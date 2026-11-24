@@ -170,7 +170,7 @@ def test_control_eof_reports_actual_partial_header_or_body(
         b'["selected"]',
     ],
 )
-def test_actual_control_peer_cannot_donate_duplicate_or_nonfinite_document(body: bytes) -> None:
+def test_actual_control_peer_cannot_send_duplicate_or_nonfinite_document(body: bytes) -> None:
     async def scenario() -> None:
         async with _channel_peer() as (channel, _reader, writer):
             writer.write(_frame(body))

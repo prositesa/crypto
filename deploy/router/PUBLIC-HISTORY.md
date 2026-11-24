@@ -30,6 +30,15 @@ daily ZIPs only for months without a monthly ZIP. Already stored dailies are kep
 The plan therefore provides full available coverage without downloading duplicate
 daily copies of already available monthly data.
 
+The measured BTC monthly prefix also contains a Spark `part-00000-...-c000.zip`
+outside Binance's dated filename contract. Noncanonical ZIPs are classified and
+retained with key, bytes, ETag, LastModified and reason. They count in complete
+listing totals and `unresolved_bytes`; one such key no longer aborts the remaining
+99 symbol/period listings. The plan records `unresolved` and its digest. `list`
+reports `listed-unresolved` and includes those bytes in capacity; `fetch` refuses
+unresolved coverage. A Spark-looking filename alone never proves duplicate or
+empty history and never permits silent exclusion.
+
 `fetch` consumes the saved exact plan, and refuses a missing or changed inventory
 or plan. `dvol` continues only BTC/ETH DVOL. `loop` alternates up to 25 DVOL pages
 per currency with one new/rechecked ZIP, so a large Binance history cannot starve
@@ -84,6 +93,8 @@ State and health live in `/data/archive/manifests/public-history/`:
 - `dvol-<currency>-<resolution>-estimate.json`: coarse coverage, first fine page,
   compressed sample size, projected rows/bytes/request count and uncertainty.
 - `dvol-<currency>-<resolution>.json`: next end cursor and committed page identity.
+- `dvol-<currency>-<resolution>-tail.json`: mutable overlap, observed bars, missing
+  buckets, original sweep target/cursor and explicitly non-final coverage.
 - `status.json`: timestamp, activity, capacity totals, refusal/pause and progress.
 
 This worker does not send alerts itself. AUTOSTART/health monitor integration is
@@ -97,8 +108,9 @@ It returns `[timestamp, open, high, low, close]` candles. Its integer
 `result.continuation` becomes the **next `end_timestamp`**; null terminates that
 requested interval. The worker starts at epoch zero rather than inventing a first
 listing date, keeps the original bounded target, rejects nondecreasing cursors,
-and resumes backwards until null. A later sync appends the new interval after the
-prior completed target. Resolution defaults to the finest official public `1`
+and resumes backwards until null. The original epoch-zero history pass keeps its
+fixed target and resumes its own cursor; it is not replayed for every new job.
+Resolution defaults to the finest official public `1`
 second. Supported alternatives are `60`, `3600`, `43200` and `1D`; paths and
 checkpoints keep each resolution separate.
 
@@ -113,6 +125,41 @@ compressed pages preserve the public request and response under
 durable before cursor advancement. Recovery uses a published page instead of
 making a duplicate request. Changed committed-page metadata triggers full gzip/
 SHA recheck; the cursor never advances from a failed publication.
+
+**OBSERVED-DVOL-TAIL-ANCHOR-20261124** is the coordinator's measured correction.
+The actual public API rounds an arbitrary `start_timestamp` down to its resolution
+bucket. Validation accepts that bucket while rejecting earlier/unrelated rows.
+The measured BTC one-second response ended at `1795482251000` although its request
+ended at `1795482259114`; a later response filled seven previously absent seconds
+before the old requested target. BTC/ETH minute OHLC and ETH current-day close also
+changed. Advancing to `old_target + 1` both lost late bars and refused valid rounded
+periods.
+
+The first latest page therefore seeds a separate tail at its **latest observed
+bucket**, or earliest observed interior hole. Later tail sweeps replay that anchor,
+including the current candle, and retain missing buckets until actually observed.
+The trailing interval after the latest observed candle stays `pending_after`;
+request time is not a completeness frontier. Each sweep freezes its own target,
+follows every backwards continuation, and advances `anchor`/`observed_through` only
+after the whole valid window reaches null. A missing latest bar in a later partial
+answer cannot erase the previously observed frontier. Tail and historical pages
+share the same `max_pages` budget; a one-page budget alternates them durably.
+
+Tail pages are immutable observations under
+`public-dvol/<currency>/<resolution>/tail/<start>-<target>-<cursor>.json.gz` and keep
+request, original response and receive timestamp. A revised OHLC produces a new
+as-of sweep file, preserving the original bytes. A crash after page publication
+replays that page before committing the tail cursor. The latest/current candle is
+retained on the next sweep even when no interior hole remains.
+
+`complete` means pagination of that particular captured interval was exhausted.
+It **does not mean upstream finality**, absence of late data or a mathematical
+guarantee against future revisions. Tail receipts explicitly set `final: false`
+and `revision_coverage`; revisions before the retained anchor are outside that
+observation's coverage. The official API documents no finality or lateness bound,
+so this worker invents no seconds cap or expensive default multi-year revision
+replay. Original raw responses and observed gaps remain available for a later
+deliberately scoped revision study.
 
 Binance's official [public data contract](https://github.com/binance/binance-public-data)
 documents daily/monthly files, futures aggTrades and per-ZIP `.CHECKSUM`; the S3

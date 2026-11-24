@@ -165,6 +165,49 @@ def test_complete_actual_monthly_and_daily_listing_precedes_selection() -> None:
 
 
 @pytest.mark.parametrize(
+    ("filename", "classification"),
+    [
+        ("part-00000-0fae7358-a956-4804-a6d4-1682c07a5127-c000.zip", "spark-part"),
+        ("unexplained-export.zip", "unknown-zip"),
+    ],
+)
+def test_noncanonical_zip_is_retained_sized_and_blocks_fetch_until_coverage_resolved(
+    filename: str, classification: str
+) -> None:
+    monthly, daily = _row(b"month"), _row(b"new-day", date="2024-02-01")
+    # Spark filename is the actual failed S3 key. Size/version below are explicit fixture values.
+    noncanonical = history.Archive(
+        "data/futures/um/monthly/aggTrades/BTCUSDT/" + filename,
+        41,
+        "2024-02-05T00:00:00.000Z",
+        '"fixture-export-version"',
+    )
+    peer = Peer(small=[_xml([monthly, noncanonical]), _xml([daily])])
+    plan = history.build_plan(peer, ["BTCUSDT"], "inventory-digest")
+    assert len(peer.urls) == 2
+    assert not peer.requests
+    assert plan["listed_files"] == 3
+    assert plan["listed_bytes"] == monthly.size + noncanonical.size + daily.size
+    assert plan["selected_bytes"] == monthly.size + daily.size
+    assert plan["unresolved_bytes"] == noncanonical.size
+    unresolved = plan["unresolved"]
+    assert len(unresolved) == 1
+    assert all(unresolved[0][key] == value for key, value in noncanonical.identity().items())
+    assert unresolved[0]["classification"] == classification
+    assert unresolved[0]["disposition"] == "unresolved-coverage"
+    assert unresolved[0]["reason"]
+    with pytest.raises(history.RefusedError, match="noncanonical ZIP coverage unresolved"):
+        history.plan_rows(plan, ["BTCUSDT"], "inventory-digest")
+    assert {
+        row.key
+        for row in history.plan_rows(plan, ["BTCUSDT"], "inventory-digest", allow_unresolved=True)
+    } == {monthly.key, daily.key}
+    unresolved[0]["size"] += 1
+    with pytest.raises(history.RefusedError, match="classification digest differs"):
+        history.plan_rows(plan, ["BTCUSDT"], "inventory-digest", allow_unresolved=True)
+
+
+@pytest.mark.parametrize(
     ("status", "headers", "message"),
     [
         (200, {"Content-Length": "7", "Content-Range": "bytes 3-9/10"}, "Range/status"),
@@ -511,6 +554,280 @@ def _dvol(rows: list[list[float | int]], cursor: int | None) -> bytes:
     return history.canonical({"jsonrpc": "2.0", "result": {"data": rows, "continuation": cursor}})
 
 
+@pytest.mark.parametrize(
+    ("currency", "resolution", "row"),
+    [
+        ("BTC", "1", [1795482259000, 51.88, 51.88, 51.88, 51.88]),
+        ("BTC", "60", [1795482240000, 51.89, 51.89, 51.88, 51.88]),
+        ("BTC", "1D", [1795478400000, 52.32, 52.34, 51.88, 51.88]),
+        ("ETH", "1", [1795482259000, 65.5, 65.5, 65.5, 65.5]),
+        ("ETH", "60", [1795482240000, 65.5, 65.5, 65.49, 65.49]),
+        ("ETH", "1D", [1795478400000, 65.74, 65.74, 65.48, 65.49]),
+    ],
+)
+def test_actual_deribit_narrow_requests_include_the_start_resolution_bucket(
+    currency: str, resolution: str, row: list[float | int]
+) -> None:
+    # Actual keyless Linux responses: DIAG-PUBLIC-DVOL-5d4e, all six narrow requests.
+    request: dict[str, Any] = {
+        "currency": currency,
+        "resolution": resolution,
+        "start_timestamp": 1795482259115,
+        "end_timestamp": 1795482272408,
+    }
+    payload = json.loads(_dvol([row], None))
+    assert history.validate_dvol(
+        payload, request["start_timestamp"], request["end_timestamp"], resolution=resolution
+    ) == ([row], None)
+    bucket_ms = 86_400_000 if resolution == "1D" else int(resolution) * 1000
+    before_bucket = (1795482259115 // bucket_ms) * bucket_ms - 1
+    with pytest.raises(history.RefusedError, match="outside requested interval"):
+        history.validate_dvol(
+            json.loads(_dvol([[before_bucket, *row[1:]]], None)),
+            1795482259115,
+            1795482272408,
+            resolution=resolution,
+        )
+
+
+@pytest.mark.parametrize(
+    ("currency", "resolution", "before", "after"),
+    [
+        (
+            "BTC",
+            "60",
+            [1795482240000, 51.89, 51.89, 51.89, 51.89],
+            [1795482240000, 51.89, 51.89, 51.88, 51.88],
+        ),
+        (
+            "ETH",
+            "60",
+            [1795482240000, 65.5, 65.5, 65.5, 65.5],
+            [1795482240000, 65.5, 65.5, 65.49, 65.49],
+        ),
+        (
+            "ETH",
+            "1D",
+            [1795478400000, 65.74, 65.74, 65.48, 65.5],
+            [1795478400000, 65.74, 65.74, 65.48, 65.49],
+        ),
+    ],
+)
+def test_actual_deribit_current_period_revisions_keep_both_asof_observations(
+    currency: str,
+    resolution: str,
+    before: list[float | int],
+    after: list[float | int],
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _ready(monkeypatch)
+    state = tmp_path / "state"
+    initial = Peer(small=[_dvol([before], None)])
+    assert (
+        history.DVOL(initial, tmp_path, state, resolution=resolution).sync(currency, 1795482259114)
+        == 1
+    )
+    original = {path: path.read_bytes() for path in tmp_path.rglob("*.json.gz")}
+    revised = Peer(small=[_dvol([after], None)])
+    assert (
+        history.DVOL(revised, tmp_path, state, resolution=resolution).sync(currency, 1795482272408)
+        == 1
+    )
+    params = urllib.parse.parse_qs(urllib.parse.urlsplit(revised.urls[0]).query)
+    assert params["start_timestamp"] == [str(before[0])]
+    assert len(revised.urls) == 1
+    assert all(path.read_bytes() == body for path, body in original.items())
+    pages = [json.loads(gzip.decompress(path.read_bytes())) for path in tmp_path.rglob("*.json.gz")]
+    observations = [page["response"]["result"]["data"] for page in pages]
+    assert [before] in observations
+    assert [after] in observations
+    assert len(list(tmp_path.rglob("tail/*.json.gz"))) == 1
+    tail = history.read_json(
+        history.DVOL(revised, tmp_path, state, resolution=resolution).tail_path(currency)
+    )
+    assert tail["observed_through"] == before[0]
+    assert tail["final"] is False
+
+
+def test_actual_btc_late_seconds_are_revisited_from_observed_bar_not_request_cut(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _ready(monkeypatch)
+    state = tmp_path / "state"
+    before = [
+        [1795482250000, 51.89, 51.89, 51.89, 51.89],
+        [1795482251000, 51.89, 51.89, 51.89, 51.89],
+    ]
+    initial = Peer(small=[_dvol(before, None)])
+    dvol = history.DVOL(initial, tmp_path, state)
+    assert dvol.sync("BTC", 1795482259114) == 1
+    seeded = history.read_json(dvol.tail_path("BTC"))
+    assert seeded["observed_through"] == seeded["anchor"] == 1795482251000
+    assert seeded["pending_after"] == 1795482252000
+    assert seeded["pending_after"] < seeded["target"]
+    assert seeded["final"] is False
+    late = [
+        [1795482251000, 51.89, 51.89, 51.89, 51.89],
+        [1795482252000, 51.89, 51.89, 51.89, 51.89],
+        [1795482253000, 51.89, 51.89, 51.89, 51.89],
+        *[
+            [stamp, 51.88, 51.88, 51.88, 51.88]
+            for stamp in range(1795482254000, 1795482270000, 1000)
+        ],
+    ]
+    revisited = Peer(small=[_dvol(late, None)])
+    assert history.DVOL(revisited, tmp_path, state).sync("BTC", 1795482272408) == 1
+    params = urllib.parse.parse_qs(urllib.parse.urlsplit(revisited.urls[0]).query)
+    assert params["start_timestamp"] == ["1795482251000"]
+    assert params["end_timestamp"] == ["1795482272408"]
+    saved = [
+        json.loads(gzip.decompress(path.read_bytes())) for path in tmp_path.rglob("tail/*.json.gz")
+    ]
+    assert saved[0]["response"]["result"]["data"] == late
+    assert {row[0] for row in late if 1795482252000 <= row[0] <= 1795482258000} == set(
+        range(1795482252000, 1795482259000, 1000)
+    )
+    tail = history.read_json(dvol.tail_path("BTC"))
+    assert tail["observed_through"] == tail["anchor"] == 1795482269000
+    assert tail["pending_after"] == 1795482270000
+    assert tail["pending_after"] < tail["target"]
+    assert tail["known_missing"] == []
+    assert tail["final"] is False
+
+
+def test_dvol_tail_keeps_anchor_until_cursor_exhaustion_and_revisits_known_holes(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _ready(monkeypatch)
+    state = tmp_path / "state"
+    initial = Peer(small=[_dvol([[1795482251000, 51.89, 51.89, 51.89, 51.89]], None)])
+    dvol = history.DVOL(initial, tmp_path, state)
+    assert dvol.sync("BTC", 1795482259114) == 1
+    latest_page = Peer(small=[_dvol([[1795482269000, 51.88, 51.88, 51.88, 51.88]], 1795482260000)])
+    assert history.DVOL(latest_page, tmp_path, state).sync("BTC", 1795482272408, max_pages=1) == 1
+    pending = history.read_json(dvol.tail_path("BTC"))
+    assert pending["complete"] is False
+    assert pending["next_end"] == 1795482260000
+    assert pending["anchor"] == pending["observed_through"] == 1795482251000
+    older_rows: list[list[float | int]] = [
+        [stamp, 51.88, 51.88, 51.88, 51.88] for stamp in range(1795482251000, 1795482261000, 1000)
+    ]
+    older = Peer(small=[_dvol(older_rows, None)])
+    assert history.DVOL(older, tmp_path, state).sync("BTC", 1795482272408, max_pages=1) == 1
+    params = urllib.parse.parse_qs(urllib.parse.urlsplit(older.urls[0]).query)
+    assert params["end_timestamp"] == ["1795482260000"]
+    exhausted = history.read_json(dvol.tail_path("BTC"))
+    assert exhausted["complete"] is True
+    assert exhausted["observed_through"] == 1795482269000
+    assert exhausted["known_missing"] == [[1795482261000, 1795482268000]]
+    assert exhausted["anchor"] == 1795482261000
+    filled: list[list[float | int]] = [
+        [stamp, 51.88, 51.88, 51.88, 51.88] for stamp in range(1795482261000, 1795482270000, 1000)
+    ]
+    refill = Peer(small=[_dvol(filled, None)])
+    assert history.DVOL(refill, tmp_path, state).sync("BTC", 1795482280000, max_pages=1) == 1
+    assert urllib.parse.parse_qs(urllib.parse.urlsplit(refill.urls[0]).query)[
+        "start_timestamp"
+    ] == ["1795482261000"]
+    repaired = history.read_json(dvol.tail_path("BTC"))
+    assert repaired["known_missing"] == []
+    assert repaired["anchor"] == 1795482269000
+    assert repaired["final"] is False
+
+
+def test_dvol_one_page_budget_alternates_pending_tail_and_historical_backfill(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _ready(monkeypatch)
+    state = tmp_path / "state"
+    first = Peer(small=[_dvol([[1795482269000, 51.88, 51.88, 51.88, 51.88]], 1795482260000)])
+    assert history.DVOL(first, tmp_path, state).sync("BTC", 1795482272408, max_pages=1) == 1
+    tail = Peer(small=[_dvol([[1795482269000, 51.88, 51.88, 51.88, 51.88]], None)])
+    assert history.DVOL(tail, tmp_path, state).sync("BTC", 1795482280000, max_pages=1) == 1
+    tail_params = urllib.parse.parse_qs(urllib.parse.urlsplit(tail.urls[0]).query)
+    assert tail_params["start_timestamp"] == ["1795482269000"]
+    old = Peer(small=[_dvol([[1795482259000, 51.88, 51.88, 51.88, 51.88]], 1795482250000)])
+    assert history.DVOL(old, tmp_path, state).sync("BTC", 1795482280000, max_pages=1) == 1
+    old_params = urllib.parse.parse_qs(urllib.parse.urlsplit(old.urls[0]).query)
+    assert old_params["start_timestamp"] == ["0"]
+    assert old_params["end_timestamp"] == ["1795482260000"]
+    assert len(first.urls) == len(tail.urls) == len(old.urls) == 1
+    main = history.read_json(state / "dvol-BTC-1.json")
+    assert main["target"] == 1795482272408
+    assert main["next_end"] == 1795482250000
+    assert main["complete"] is False
+
+
+def test_dvol_first_page_interior_hole_is_retained_without_inventing_earlier_history(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _ready(monkeypatch)
+    state = tmp_path / "state"
+    first = Peer(
+        small=[
+            _dvol(
+                [
+                    [1795482251000, 51.89, 51.89, 51.89, 51.89],
+                    [1795482253000, 51.89, 51.89, 51.89, 51.89],
+                ],
+                None,
+            )
+        ]
+    )
+    dvol = history.DVOL(first, tmp_path, state)
+    assert dvol.sync("BTC", 1795482259114) == 1
+    seed = history.read_json(dvol.tail_path("BTC"))
+    assert seed["start"] == 1795482251000
+    assert seed["anchor"] == 1795482252000
+    assert seed["known_missing"] == [[1795482252000, 1795482252000]]
+    assert seed["observed_through"] == 1795482253000
+    # A later partial answer may fill an older hole while omitting the known latest bar.
+    partial = Peer(small=[_dvol([[1795482252000, 51.89, 51.89, 51.89, 51.89]], None)])
+    assert history.DVOL(partial, tmp_path, state).sync("BTC", 1795482272408) == 1
+    params = urllib.parse.parse_qs(urllib.parse.urlsplit(partial.urls[0]).query)
+    assert params["start_timestamp"] == ["1795482252000"]
+    tail = history.read_json(dvol.tail_path("BTC"))
+    assert tail["observed_through"] == 1795482253000
+    assert tail["known_missing"] == [[1795482253000, 1795482253000]]
+    assert tail["anchor"] == 1795482253000
+    assert tail["final"] is False
+
+
+def test_dvol_tail_page_before_cursor_commit_recovers_same_immutable_observation(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _ready(monkeypatch)
+    state = tmp_path / "state"
+    initial = Peer(small=[_dvol([[1795482251000, 51.89, 51.89, 51.89, 51.89]], None)])
+    dvol = history.DVOL(initial, tmp_path, state)
+    assert dvol.sync("BTC", 1795482259114) == 1
+    real_publish = history.publish
+
+    def refused(path: Path, body: bytes, *, replace: bool = False) -> None:
+        if path == dvol.tail_path("BTC"):
+            value = json.loads(body)
+            if value["complete"] and value["target"] == 1795482272408:
+                raise OSError("controlled tail cursor publication failure")
+        real_publish(path, body, replace=replace)
+
+    monkeypatch.setattr(history, "publish", refused)
+    late = Peer(small=[_dvol([[1795482269000, 51.88, 51.88, 51.88, 51.88]], None)])
+    with pytest.raises(OSError, match="tail cursor publication"):
+        history.DVOL(late, tmp_path, state).sync("BTC", 1795482272408)
+    pending = history.read_json(dvol.tail_path("BTC"))
+    assert pending["complete"] is False
+    assert pending["anchor"] == 1795482251000
+    pages = {path: path.read_bytes() for path in tmp_path.rglob("tail/*.json.gz")}
+    assert len(pages) == 1
+    monkeypatch.setattr(history, "publish", real_publish)
+    recovered = Peer()
+    assert history.DVOL(recovered, tmp_path, state).sync("BTC", 1795482272408) == 1
+    assert not recovered.urls
+    assert all(path.read_bytes() == body for path, body in pages.items())
+    assert history.read_json(dvol.tail_path("BTC"))["complete"] is True
+
+
 def test_dvol_uses_actual_backwards_end_timestamp_cursor_and_compressed_pages(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -534,7 +851,7 @@ def test_dvol_uses_actual_backwards_end_timestamp_cursor_and_compressed_pages(
     assert history.DVOL(incremental, tmp_path, state).sync("BTC", 3000) == 1
     assert urllib.parse.parse_qs(urllib.parse.urlsplit(incremental.urls[0]).query)[
         "start_timestamp"
-    ] == ["2001"]
+    ] == ["1000"]
 
 
 def test_dvol_page_publication_recovers_before_missing_cursor_commit(

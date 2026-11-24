@@ -47,6 +47,7 @@ CHUNK = 1024 * 1024
 EXTRA_RESERVE = 20 * 10**9
 SYMBOL = re.compile(r"[A-Z0-9_㐀-䶿一-鿿]+\Z")
 SHA = re.compile(r"[0-9a-f]{64}\Z")
+SPARK_PART = re.compile(r"part-\d{5}-[0-9a-f-]{36}-c\d{3}\.zip\Z")
 STOP = threading.Event()
 SYMBOL_COUNT = 50
 NIGHT_BEGIN = 21
@@ -56,6 +57,7 @@ HTTP_PARTIAL = 206
 RETRIES = 6
 KEY_PARTS = 7
 SHA_FIELDS = 2
+INTERVAL_ENDPOINTS = 2
 DVOL_FIELDS = 5
 DAY_MS = 86_400_000
 
@@ -360,10 +362,17 @@ def list_prefix(http: HTTP, prefix: str) -> list[dict[str, Any]]:
 def build_plan(http: HTTP, symbols: list[str], inventory_sha: str) -> dict[str, Any]:
     """List BOTH complete directories for the same pinned symbols before fetch."""
     all_rows: list[Archive] = []
+    unresolved: list[dict[str, Any]] = []
     for symbol in symbols:
         for period in ("monthly", "daily"):
             prefix = f"data/futures/um/{period}/aggTrades/{symbol}/"
-            all_rows.extend(archive(row, symbols) for row in list_prefix(http, prefix))
+            for row in list_prefix(http, prefix):
+                try:
+                    all_rows.append(archive(row, symbols))
+                except RefusedError as exc:
+                    # Preserve and classify actual noncanonical ZIPs; do not let
+                    # one export artifact hide the rest of the listing or its size.
+                    unresolved.append(noncanonical_zip(row, str(exc)))
     monthly = {
         (row.key.split("/")[5], row.key.rsplit("-aggTrades-", 1)[1][:7])
         for row in all_rows
@@ -381,8 +390,8 @@ def build_plan(http: HTTP, symbols: list[str], inventory_sha: str) -> dict[str, 
         "owner": OWNER,
         "inventory_sha256": inventory_sha,
         "listed_at_ms": utc_ms(),
-        "listed_files": len(all_rows),
-        "listed_bytes": sum(row.size for row in all_rows),
+        "listed_files": len(all_rows) + len(unresolved),
+        "listed_bytes": sum(row.size for row in all_rows) + sum(row["size"] for row in unresolved),
         "selected_files": len(rows),
         "selected_bytes": sum(row.size for row in chosen),
         "per_symbol_bytes": {
@@ -391,13 +400,45 @@ def build_plan(http: HTTP, symbols: list[str], inventory_sha: str) -> dict[str, 
         },
         "rows_sha256": hashlib.sha256(canonical(rows)).hexdigest(),
         "rows": rows,
+        "unresolved": unresolved,
+        "unresolved_bytes": sum(row["size"] for row in unresolved),
+        "unresolved_sha256": hashlib.sha256(canonical(unresolved)).hexdigest(),
     }
 
 
-def plan_rows(plan: dict[str, Any], symbols: list[str], inventory_sha: str) -> list[Archive]:
+def noncanonical_zip(row: dict[str, Any], reason: str) -> dict[str, Any]:
+    if not isinstance(row.get("key"), str) or not uint(row.get("size")):
+        raise RefusedError("noncanonical ZIP key/positive listed size required")
+    if any(not isinstance(row.get(field), str) or not row[field] for field in ("modified", "etag")):
+        raise RefusedError("noncanonical ZIP source version required")
+    return {
+        **row,
+        "classification": "spark-part"
+        if SPARK_PART.fullmatch(Path(row["key"]).name)
+        else "unknown-zip",
+        "disposition": "unresolved-coverage",
+        "reason": reason,
+    }
+
+
+def plan_rows(
+    plan: dict[str, Any], symbols: list[str], inventory_sha: str, *, allow_unresolved: bool = False
+) -> list[Archive]:
     rows = plan.get("rows")
     if plan.get("owner") != OWNER or plan.get("inventory_sha256") != inventory_sha:
         raise RefusedError("plan does not belong to the SAME pinned inventory")
+    if "unresolved" in plan:
+        unresolved = plan["unresolved"]
+        if (
+            not isinstance(unresolved, list)
+            or plan.get("unresolved_sha256") != hashlib.sha256(canonical(unresolved)).hexdigest()
+        ):
+            raise RefusedError("noncanonical archive classification digest differs")
+        if unresolved and not allow_unresolved:
+            raise RefusedError(
+                "noncanonical ZIP coverage unresolved; inspect saved complete listing; "
+                "nothing silently excluded"
+            )
     if (
         not isinstance(rows, list)
         or plan.get("rows_sha256") != hashlib.sha256(canonical(rows)).hexdigest()
@@ -708,19 +749,30 @@ class Downloader:
             self.mark(path, row, sha)
 
 
-def validate_dvol(value: object, start: int, end: int) -> tuple[list[list[Any]], int | None]:
+def dvol_interval(resolution: str) -> int:
+    if resolution not in {"1", "60", "3600", "43200", "1D"}:
+        raise ValueError("unsupported official DVOL resolution")
+    return DAY_MS if resolution == "1D" else int(resolution) * 1000
+
+
+def validate_dvol(
+    value: object, start: int, end: int, *, resolution: str = "1"
+) -> tuple[list[list[Any]], int | None]:
     result = obj(obj(value).get("result"))
     if "continuation" not in result:
         raise RefusedError("DVOL continuation field missing")
     rows = result.get("data")
     if not isinstance(rows, list):
         raise RefusedError("DVOL candle array required")
+    interval = dvol_interval(resolution)
+    # Actual public responses round an arbitrary start down to its candle bucket.
+    lower = start // interval * interval
     stamps: set[int] = set()
     for row in rows:
         if not isinstance(row, list) or len(row) != DVOL_FIELDS:
             raise RefusedError("DVOL timestamp/OHLC five-field candle required")
         stamp = uint(row[0])
-        if not start <= stamp <= end or stamp in stamps:
+        if not lower <= stamp <= end or stamp in stamps:
             raise RefusedError("DVOL timestamp outside requested interval or duplicate")
         stamps.add(stamp)
         if any(
@@ -733,9 +785,37 @@ def validate_dvol(value: object, start: int, end: int) -> tuple[list[list[Any]],
     cursor = result.get("continuation")
     if cursor is not None:
         cursor = uint(cursor)
-        if not start <= cursor < end or not rows:
+        if not lower <= cursor < end or not rows:
             raise RefusedError("DVOL end_timestamp continuation did not move backwards")
     return rows, cursor
+
+
+def merge_coverage(
+    ranges: list[list[int]], rows: list[list[Any]], interval: int
+) -> list[list[int]]:
+    """Compact actual observed buckets; never manufacture a bar for a gap."""
+    ordered = sorted([*ranges, *[[uint(row[0]) // interval * interval] * 2 for row in rows]])
+    merged: list[list[int]] = []
+    for begin, end in ordered:
+        if merged and begin <= merged[-1][1] + interval:
+            merged[-1][1] = max(end, merged[-1][1])
+        else:
+            merged.append([begin, end])
+    return merged
+
+
+def coverage_holes(
+    ranges: list[list[int]], start: int, latest: int, interval: int
+) -> list[list[int]]:
+    missing: list[list[int]] = []
+    cursor = start
+    for begin, end in ranges:
+        if begin > cursor:
+            missing.append([cursor, begin - interval])
+        cursor = max(cursor, end + interval)
+    if cursor <= latest:
+        missing.append([cursor, latest])
+    return missing
 
 
 class DVOL:
@@ -767,7 +847,7 @@ class DVOL:
                 "resolution": "1D",
             }
             payload = json.loads(self.http.small(DVOL_URL + "?" + urllib.parse.urlencode(params)))
-            rows, next_end = validate_dvol(payload, 0, cursor)
+            rows, next_end = validate_dvol(payload, 0, cursor, resolution="1D")
             calls += 1
             stamps.extend(row[0] for row in rows)
             if next_end is None:
@@ -780,8 +860,9 @@ class DVOL:
             "resolution": self.resolution,
         }
         sample = json.loads(self.http.small(DVOL_URL + "?" + urllib.parse.urlencode(params)))
-        rows, _ = validate_dvol(sample, 0, end)
-        interval = DAY_MS if self.resolution == "1D" else int(self.resolution) * 1000
+        sample_observed_at = utc_ms()
+        rows, _ = validate_dvol(sample, 0, end, resolution=self.resolution)
+        interval = dvol_interval(self.resolution)
         earliest = min(stamps) if stamps else end
         projected_rows = max(0, (end - earliest) // interval + 1) if rows else 0
         packed = gzip.compress(canonical({"request": params, "response": sample}), mtime=0)
@@ -804,6 +885,7 @@ class DVOL:
             "projected_calls": math.ceil(projected_rows / max(1, len(rows))),
             "sample_request": params,
             "sample_response": sample,
+            "sample_observed_at_ms": sample_observed_at,
         }
         publish(path, canonical(estimate))
         return estimate
@@ -832,9 +914,12 @@ class DVOL:
             state.get("target")
         ):
             raise RefusedError("DVOL checkpoint interval/completion invalid")
-        if not state["complete"] and not uint(state["start"]) <= uint(
-            state.get("next_end")
-        ) <= uint(state["target"]):
+        lower = (
+            uint(state["start"]) // dvol_interval(self.resolution) * dvol_interval(self.resolution)
+        )
+        if not state["complete"] and not lower <= uint(state.get("next_end")) <= uint(
+            state["target"]
+        ):
             raise RefusedError("DVOL checkpoint cursor outside original interval")
         if "last_page" in state:
             path = Path(state["last_page"])
@@ -851,10 +936,160 @@ class DVOL:
                     raise RefusedError("DVOL committed page changed; fully checked and preserved")
                 state["last_page_stat"] = fingerprint(path)
 
+    def check_tail(self, state: dict[str, Any], currency: str) -> None:
+        self.check_state(state, currency)
+        if uint(state.get("anchor")) > uint(state["target"]) or state.get("final") is not False:
+            raise RefusedError("DVOL mutable-tail anchor/finality invalid")
+        ranges = state.get("coverage_ranges")
+        if not isinstance(ranges, list):
+            raise RefusedError("DVOL tail observed coverage required")
+        for row in ranges:
+            if not isinstance(row, list) or len(row) != INTERVAL_ENDPOINTS:
+                raise RefusedError("DVOL tail coverage interval required")
+            if not uint(state["start"]) <= uint(row[0]) <= uint(row[1]) <= uint(state["target"]):
+                raise RefusedError("DVOL tail coverage escaped snapshot interval")
+
+    def tail_path(self, currency: str) -> Path:
+        return self.state / f"dvol-{currency}-{self.resolution}-tail.json"
+
+    def seed_tail(self, currency: str, target: int, rows: list[list[Any]]) -> None:
+        path = self.tail_path(currency)
+        if path.exists():
+            return
+        interval = dvol_interval(self.resolution)
+        ranges = merge_coverage([], rows, interval)
+        observed = ranges[-1][1] if ranges else None
+        lower = ranges[0][0] if ranges else 0
+        missing = coverage_holes(ranges, lower, observed, interval) if observed is not None else []
+        anchor = missing[0][0] if missing else observed or 0
+        publish(
+            path,
+            canonical(
+                {
+                    "owner": OWNER,
+                    "currency": currency,
+                    "resolution": self.resolution,
+                    "start": lower,
+                    "anchor": anchor,
+                    "target": target,
+                    "next_end": None,
+                    "complete": True,
+                    "observed_through": observed,
+                    "pending_after": observed + interval if observed is not None else 0,
+                    "coverage_ranges": ranges,
+                    "known_missing": missing,
+                    "final": False,
+                    "revision_coverage": [lower, target],
+                    "policy": "OBSERVED-DVOL-TAIL-ANCHOR-20261124",
+                }
+            ),
+        )
+
+    def ensure_tail(self, currency: str, state: dict[str, Any]) -> None:
+        if self.tail_path(currency).exists() or "last_page" not in state:
+            return
+        # Migrate the original as-of checkpoint from its FIRST (latest) page,
+        # never its last backwards page or an assumed request-time frontier.
+        start, target = uint(state["start"]), uint(state["target"])
+        first = self.root / "public-dvol" / currency / self.resolution / f"{start}-{target}.json.gz"
+        stored = obj(json.loads(gzip.decompress(first.read_bytes())))
+        params = obj(stored.get("request"))
+        if params != {
+            "currency": currency,
+            "start_timestamp": start,
+            "end_timestamp": target,
+            "resolution": self.resolution,
+        }:
+            raise RefusedError("DVOL first-page migration request differs")
+        rows, _ = validate_dvol(stored.get("response"), start, target, resolution=self.resolution)
+        self.seed_tail(currency, target, rows)
+
+    def page(
+        self, path: Path, params: dict[str, Any], *, sample: bool = False
+    ) -> tuple[bytes, list[list[Any]], int | None]:
+        if path.exists():
+            body = path.read_bytes()
+            stored = obj(json.loads(gzip.decompress(body)))
+            if stored.get("request") != params:
+                raise RefusedError("DVOL immutable page request differs")
+            payload = stored.get("response")
+        else:
+            estimate_path = (
+                self.state / f"dvol-{params['currency']}-{self.resolution}-estimate.json"
+            )
+            estimate = read_json(estimate_path) if sample and estimate_path.exists() else {}
+            if estimate.get("sample_request") == params:
+                payload = estimate["sample_response"]
+                received = estimate.get("sample_observed_at_ms")
+            else:
+                payload = json.loads(
+                    self.http.small(DVOL_URL + "?" + urllib.parse.urlencode(params))
+                )
+                received = utc_ms()
+            body = gzip.compress(
+                canonical({"request": params, "response": payload, "received_at_ms": received}),
+                compresslevel=1,
+                mtime=0,
+            )
+        rows, next_end = validate_dvol(
+            payload,
+            uint(params["start_timestamp"]),
+            uint(params["end_timestamp"]),
+            resolution=self.resolution,
+        )
+        capacity(self.root, len(body) if not path.exists() else 0)
+        heavy_allowed()
+        publish(path, body)
+        return body, rows, next_end
+
+    @staticmethod
+    def commit_page(
+        state: dict[str, Any], path: Path, body: bytes, rows: list[list[Any]], next_end: int | None
+    ) -> None:
+        state.update(
+            next_end=next_end,
+            complete=next_end is None,
+            last_page=str(path),
+            last_page_sha256=hashlib.sha256(body).hexdigest(),
+            last_page_stat=fingerprint(path),
+            last_rows=len(rows),
+            updated_at_ms=utc_ms(),
+            final=False,
+        )
+
     def sync(self, currency: str, end: int, *, max_pages: int | None = None) -> int:
         heavy_allowed()
         if currency not in {"BTC", "ETH"}:
             raise ValueError("BTC/ETH DVOL only")
+        if max_pages is not None and max_pages <= 0:
+            raise ValueError("positive DVOL page budget required")
+        checkpoint_path = self.state / f"dvol-{currency}-{self.resolution}.json"
+        main = read_json(checkpoint_path) if checkpoint_path.exists() else {}
+        if main:
+            self.check_state(main, currency)
+            self.ensure_tail(currency, main)
+        pages = 0
+        if self.tail_path(currency).exists():
+            budget = self.tail_budget(main, max_pages, checkpoint_path)
+            if budget is None or budget > 0:
+                pages = self.sync_tail(currency, end, max_pages=budget)
+        remaining = None if max_pages is None else max_pages - pages
+        if (remaining is None or remaining > 0) and not main.get("complete"):
+            pages += self.backfill(currency, end, max_pages=remaining)
+        return pages
+
+    @staticmethod
+    def tail_budget(main: dict[str, Any], max_pages: int | None, path: Path) -> int | None:
+        if main.get("complete") or max_pages is None:
+            return max_pages
+        if max_pages == 1:
+            tail_turn = main.get("next_budget_phase", "tail") == "tail"
+            main["next_budget_phase"] = "backfill" if tail_turn else "tail"
+            publish(path, canonical(main), replace=True)
+            return int(tail_turn)
+        return max(1, max_pages // 2)
+
+    def backfill(self, currency: str, end: int, *, max_pages: int | None) -> int:
         checkpoint_path = self.state / f"dvol-{currency}-{self.resolution}.json"
         state = (
             read_json(checkpoint_path)
@@ -867,13 +1102,10 @@ class DVOL:
                 "target": end,
                 "next_end": end,
                 "complete": False,
+                "final": False,
             }
         )
         self.check_state(state, currency)
-        if state.get("complete"):
-            if end <= uint(state.get("target")):
-                return 0
-            state.update(start=uint(state["target"]) + 1, target=end, next_end=end, complete=False)
         publish(checkpoint_path, canonical(state), replace=True)
         pages = 0
         while not state["complete"] and (max_pages is None or pages < max_pages):
@@ -888,40 +1120,82 @@ class DVOL:
             path = (
                 self.root / "public-dvol" / currency / self.resolution / f"{start}-{cursor}.json.gz"
             )
-            if path.exists():
-                # Publication precedes cursor commit; recover that exact page once.
-                stored = obj(json.loads(gzip.decompress(path.read_bytes())))
-                if stored.get("request") != params:
-                    raise RefusedError("DVOL immutable page request differs")
-                payload = stored.get("response")
-            else:
-                estimate_path = self.state / f"dvol-{currency}-{self.resolution}-estimate.json"
-                estimate = read_json(estimate_path) if estimate_path.exists() else {}
-                if estimate.get("sample_request") == params:
-                    payload = estimate["sample_response"]
-                else:
-                    payload = json.loads(
-                        self.http.small(DVOL_URL + "?" + urllib.parse.urlencode(params))
-                    )
-            rows, next_end = validate_dvol(payload, start, cursor)
-            body = gzip.compress(
-                canonical({"request": params, "response": payload}), compresslevel=1, mtime=0
-            )
-            capacity(self.root, len(body) if not path.exists() else 0)
-            heavy_allowed()
-            publish(path, body)
-            state.update(
-                next_end=next_end,
-                complete=next_end is None,
-                last_page=str(path),
-                last_page_sha256=hashlib.sha256(body).hexdigest(),
-                last_page_stat=fingerprint(path),
-                last_rows=len(rows),
-                updated_at_ms=utc_ms(),
-            )
+            body, rows, next_end = self.page(path, params, sample=True)
+            self.seed_tail(currency, uint(state["target"]), rows)
+            self.commit_page(state, path, body, rows, next_end)
             publish(checkpoint_path, canonical(state), replace=True)
             pages += 1
         return pages
+
+    def finish_tail(self, state: dict[str, Any]) -> None:
+        interval = dvol_interval(self.resolution)
+        ranges = state["coverage_ranges"]
+        previous = state.get("observed_through")
+        observed = [end for _, end in ranges]
+        if previous is not None:
+            observed.append(uint(previous))
+        latest = max(observed, default=None)
+        if latest is not None:
+            latest = uint(latest)
+            missing = coverage_holes(ranges, uint(state["start"]), latest, interval)
+            state.update(
+                observed_through=latest,
+                known_missing=missing,
+                anchor=missing[0][0] if missing else latest,
+                pending_after=latest + interval,
+            )
+        state.update(revision_coverage=[state["start"], state["target"]], final=False)
+
+    def sync_tail(self, currency: str, end: int, *, max_pages: int | None) -> int:
+        path = self.tail_path(currency)
+        state = read_json(path)
+        self.check_tail(state, currency)
+        if state["complete"]:
+            if end <= uint(state["target"]):
+                return 0
+            state.update(
+                start=uint(state["anchor"]),
+                target=end,
+                next_end=end,
+                complete=False,
+                coverage_ranges=[],
+            )
+        publish(path, canonical(state), replace=True)
+        pages = 0
+        while not state["complete"] and (max_pages is None or pages < max_pages):
+            heavy_allowed()
+            start, cursor = uint(state["start"]), uint(state["next_end"])
+            params = {
+                "currency": currency,
+                "start_timestamp": start,
+                "end_timestamp": cursor,
+                "resolution": self.resolution,
+            }
+            page = (
+                self.root
+                / "public-dvol"
+                / currency
+                / self.resolution
+                / "tail"
+                / f"{start}-{state['target']}-{cursor}.json.gz"
+            )
+            body, rows, next_end = self.page(page, params)
+            state["coverage_ranges"] = merge_coverage(
+                state["coverage_ranges"], rows, dvol_interval(self.resolution)
+            )
+            self.commit_page(state, page, body, rows, next_end)
+            if state["complete"]:
+                self.finish_tail(state)
+            publish(path, canonical(state), replace=True)
+            pages += 1
+        return pages
+
+    def current(self, currency: str, end: int) -> bool:
+        main_path = self.state / f"dvol-{currency}-{self.resolution}.json"
+        if not main_path.exists() or not self.tail_path(currency).exists():
+            return False
+        main, tail = read_json(main_path), read_json(self.tail_path(currency))
+        return bool(main["complete"] and tail["complete"] and uint(tail["target"]) >= end)
 
 
 def report(state: Path, **fields: object) -> None:
@@ -1026,9 +1300,7 @@ def dvol_batch(
     for currency in ("BTC", "ETH"):
         report(state, status="dvol", currency=currency)
         dvol.sync(currency, target, max_pages=25 if args.command == "loop" else None)
-        complete = complete and bool(
-            read_json(state / f"dvol-{currency}-{args.dvol_resolution}.json")["complete"]
-        )
+        complete = complete and dvol.current(currency, target)
     return complete
 
 
@@ -1070,7 +1342,27 @@ def run_loop(
     while not STOP.is_set():
         try:
             complete = cycle(args, http, root, state, symbols, inventory_sha)
-            report(state, status="complete" if complete else "continuing")
+            phase = "asof-pass-complete" if complete else "continuing"
+            if args.command == "fetch" and complete:
+                phase = "complete"
+            tails = {}
+            for currency in ("BTC", "ETH"):
+                path = state / f"dvol-{currency}-{args.dvol_resolution}-tail.json"
+                if path.exists():
+                    tail = read_json(path)
+                    tails[currency] = {
+                        key: tail[key]
+                        for key in (
+                            "observed_through",
+                            "pending_after",
+                            "known_missing",
+                            "final",
+                            "revision_coverage",
+                            "complete",
+                            "target",
+                        )
+                    }
+            report(state, status=phase, dvol_tails=tails)
             if args.command != "loop":
                 return
             if complete:
@@ -1102,12 +1394,12 @@ def execute(args: argparse.Namespace, http: HTTP) -> None:
         if args.command == "list":
             plan = build_plan(http, symbols, inventory_sha)
             publish(state / "aggTrades-plan.json", canonical(plan), replace=True)
-            rows = plan_rows(plan, symbols, inventory_sha)
+            rows = plan_rows(plan, symbols, inventory_sha, allow_unresolved=True)
             report(
                 state,
-                status="listed",
+                status="listed-unresolved" if plan["unresolved"] else "listed",
                 plan=plan,
-                capacity=capacity(root, remaining_bytes(root, rows)),
+                capacity=capacity(root, remaining_bytes(root, rows) + plan["unresolved_bytes"]),
             )
             return
         run_loop(args, http, root, state, symbols, inventory_sha)

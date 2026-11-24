@@ -497,7 +497,7 @@ SPEEDUP13 explicitly authorizes a12-rule core and current short HANDOFF, with ar
 
 ### AUTOSTART production configuration observation (Root,2026-11-24)
 
-A broad RouterOS container detail request also emitted env-current; existing lesson432 already forbids that observation shape. The production kit now uses only named getters, no-detail state census and explicit user-observed S transitions, with no unsupported status getter. User-only env/mount lists are copied by reference without printing values. Actual independent mountinfo and named executable hashes proved the six CLIs remain on the shared home and required system executables match the image. Preserve old root/layers rather than claiming a complete writable-root equality from that bounded measurement. No credentials are read or stored in evidence.
+A broad RouterOS container detail request also emitted env-current; the existing operator-kit no-environment-output lesson already forbids that observation shape. The production kit now uses only named getters, no-detail state census and explicit user-observed S transitions, with no unsupported status getter. User-only env/mount lists are copied by reference without printing values. Actual independent mountinfo and named executable hashes proved the six CLIs remain on the shared home and required system executables match the image. Preserve old root/layers rather than claiming a complete writable-root equality from that bounded measurement. No credentials are read or stored in evidence.
 
 ### Phase6 dependent Git commands continued after a native failure (Root,2026-11-24)
 
@@ -518,6 +518,10 @@ The public e0ce result/cleanup commit succeeded locally, but its first push retu
 ### Read the closed native CLI before forwarding pytest flags (Root,2026-11-24)
 
 The first three-way capacity attempt forwarded --hypothesis-seed=20261124 without reading the actual closed router argument validator. All three calls were refused before any native run; the wrapper then incorrectly expected a run summary and raised FileNotFoundError. Original usage receipts were archived and all unrun owned trees removed. The workflow now calls the actual frozen linux_gate.validate_router_pytest_args before launch, and separately archives a pre-summary refusal instead of replacing its primary error. The unsupported flag was removed without changing the runner whitelist; R1 uses default Hypothesis generation and passed96 on each target. This source/context change is why the new run is valid; neither refusal nor capacity pass qualifies a phase.
+
+### A pushed saved ref is not automatically a local branch (P6,2026-11-24)
+
+The first native diagnostic finisher named codex/diag-p6-control-io-test-01a20b61-never-merge as a local branch although preparation pushed only the remote ref. It refused before archive or removal. Both the exact remote tracking ref and ls-remote independently matched b7f996ed; the unchanged ordinary finisher then verified the clean terminal source, archived9 files and removed only its owned frozen leaf. The creator now verifies and stores refs/remotes/origin/<saved-ref> immediately after push, before any native launch. Preserve preparation/cleanup refusals separately from actual test acceptance; never create or move a source ref merely to defeat cleanup. Native observation GREEN1/331883943ns inside original500ms is diagnostic only; original x86 full-scope RED remains in the debt record.
 
 ## P5 carrier lessons retained during current-main integration (2026-11-23)
 

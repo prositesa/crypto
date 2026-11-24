@@ -25,6 +25,8 @@
 
 - **P6-PORTAL-CONSUMERS-EXTENDED-20261124:** Root explicitly releases security.py HTTP source-witness additions plus health_wire.py/market_wire.py tuple catalogue producers and their direct tests, and exact app/core/security source-authentication sections of test_tripwires.py. Consumer helper p6_status_simplify retains app.py/core.py/security.py and matching architecture sections; wire-only producer removal and direct wire tests delegated disjointly to p6_canary_delivery, which retains assets.py/test_assets.py. Actual external JSON/wire/schema/size/correlation, path/FD/SO_PEERCRED/current-cookie/account/CSRF/revocation/cancellation/deadline controls stay. Reconcile canary security8b233a95ae by actual contracts at final merge, no stale file overwrite or no-op checker shell. All other source owners unchanged; maximum1 shared PORTAL Docker job. Asset/current baseline005c GREEN473 diagnostic archived; changed-input integrated run remains pending.
 
+- **P6-PORTAL-WIRE-TESTS-20261124:** Consumer helper delegates disjoint test_core_market.py/test_http_healthz.py to named portal_wire_tests helper; direct actual wire/FD/peer/correlation/cancellation controls stay, cancelled source-capsule/donor subjects retire with original node hashes. Source app/core/security and every other HTTP/architecture test remain with p6_status_simplify. No helper Docker/native run or commit; one integrated source/ledger/HANDOFF commit after all deliveries.
+
 ## Open work board
 
 | Task | Owner | Current status and next step |

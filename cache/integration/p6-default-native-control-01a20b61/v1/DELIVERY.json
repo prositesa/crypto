@@ -1,0 +1,181 @@
+{
+  "status": "CACHE_REVIEWABLE_SOURCE_STATIC_ONLY_NOT_ADOPTED_NOT_QUALIFIED",
+  "base": "2861f0a7c098f6673dd6b0edc0e08d7bc967f2e6",
+  "source17_actual": "7012e6137ef057a649a981dd97112153398c6283",
+  "source17_docs_equal": "bfb50030cd9d9be839b297a290f0f688fdcbca4b",
+  "paths": {
+    "scripts/linux_default_ca_control.py": {
+      "sha256": "ca83a3d376b1651b1bfbd109497f3a21258216b706b12f725c7aed74dc0acd4e",
+      "size": 14248,
+      "new": true
+    },
+    "scripts/linux_gate.py": {
+      "sha256": "56083f3f1a41b3f40922ef6034984ab0e27e974cc28c747f67b3c3e89e73bec3",
+      "size": 446746,
+      "new": false
+    },
+    "scripts/linux_trade_portal_control.py": {
+      "sha256": "de7648babefe5d1dbebaaeee0a9d4d6399dae6005570e56e1281bbc6e735adad",
+      "size": 73018,
+      "new": false
+    },
+    "scripts/linux_trade_portal_data.py": {
+      "sha256": "b94dc042be5b822f0f7aac3608632ae1c713463cb3af375dea17fc4580fb2a2d",
+      "size": 28358,
+      "new": false
+    },
+    "scripts/native_default_ca.py": {
+      "sha256": "745a53f942dcccf3b648b52a6045206501ed9d6e80af09701ecae7ee003d7e36",
+      "size": 1342,
+      "new": true
+    },
+    "tests/unit/service/default_ca_native_controls.py": {
+      "sha256": "591d1698a0bf3b377e18d78d3bee8793f7da3e29ad53ebee099c69ee98d63531",
+      "size": 34006,
+      "new": true
+    },
+    "tests/unit/service/default_ca_native_inputs.py": {
+      "sha256": "271050e63085ab2fd99f043d0a53fac76c239fcb42091fede2e6676f37460ca3",
+      "size": 2846,
+      "new": true
+    },
+    "tests/unit/service/default_ca_native_issuer.py": {
+      "sha256": "d63c9cc54ed9fe6d3b0682a6a1e7d442081d52715d8dc1bfcdf7122ff30dba64",
+      "size": 8708,
+      "new": true
+    },
+    "tests/unit/service/test_default_ca_native_controls.py": {
+      "sha256": "6d2648ebd0593fae2fe60fcb08b1fa198403c7e5f38cf93e01e4ada80df99ec6",
+      "size": 4762,
+      "new": true
+    }
+  },
+  "context": {
+    "scripts/linux_gate.py": {
+      "before_sha256": "d52f82a70ded3fb8ec044900f429c1c28653d6f8ca2acf3b6839d099d8653182",
+      "after_sha256": "56083f3f1a41b3f40922ef6034984ab0e27e974cc28c747f67b3c3e89e73bec3",
+      "changed_existing_top_level_nodes": [
+        "router_role_inner_main",
+        "router_role_main"
+      ],
+      "added_top_level_nodes": [],
+      "all_other_ast_nodes_held": true,
+      "source_clock_exact_bytes_held": true,
+      "removed_top_level_nodes": []
+    },
+    "scripts/linux_trade_portal_control.py": {
+      "before_sha256": "10390cb80e37af9c65cabce74f9a53bf6d566200912b3c3d5caea11c1bd0aaa8",
+      "after_sha256": "de7648babefe5d1dbebaaeee0a9d4d6399dae6005570e56e1281bbc6e735adad",
+      "changed_existing_top_level_nodes": [
+        "Name(id='EXPORT_SOURCE', ctx=Store())",
+        "payload_document",
+        "fresh_artifacts",
+        "_retire_graph",
+        "run",
+        "findings"
+      ],
+      "added_top_level_nodes": [
+        "_default_module",
+        "payload_pins"
+      ],
+      "all_other_ast_nodes_held": true,
+      "removed_top_level_nodes": []
+    },
+    "scripts/linux_trade_portal_data.py": {
+      "before_sha256": "45bdc98f15e9f6e387146fa5227e981ecf4ef455ea8ddb89297f31c120ea2269",
+      "after_sha256": "b94dc042be5b822f0f7aac3608632ae1c713463cb3af375dea17fc4580fb2a2d",
+      "changed_existing_top_level_nodes": [
+        "retire_fresh_prefix"
+      ],
+      "added_top_level_nodes": [],
+      "all_other_ast_nodes_held": true,
+      "only_docstring_changed_executable_body_held": true,
+      "removed_top_level_nodes": []
+    }
+  },
+  "peer_normalization": [
+    {
+      "file": "default_ca_native_issuer.py",
+      "original_sha256": "e94ecd00f3eae8a9507d7b5fb7b74b2c73b0f64b2173c2cb0038009d863624bf",
+      "delivery_sha256": "d63c9cc54ed9fe6d3b0682a6a1e7d442081d52715d8dc1bfcdf7122ff30dba64",
+      "ast_held": true,
+      "change": "remove actual repo-path unused noqa comments only; immutable original preserved"
+    },
+    {
+      "file": "default_ca_native_inputs.py",
+      "original_sha256": "1e591460870b33419c4e46f76fa617a22616333103602c7961128bc90e9c37d9",
+      "delivery_sha256": "271050e63085ab2fd99f043d0a53fac76c239fcb42091fede2e6676f37460ca3",
+      "ast_held": true,
+      "change": "remove actual repo-path unused noqa comments only; immutable original preserved"
+    }
+  ],
+  "static_receipt": "static/DELIVERY-STATIC.json",
+  "static_receipt_sha256": "23fc588ffe17e80ce6a2ba929e392d83e288a2a157a7b886a2c2d0c41addea4c",
+  "bootstrap_build": "bootstrap-build-2861/TERMINAL.json",
+  "bootstrap_wheel_sha256": "b7daa040e7ff1c6d630f5a179c746994a29f0553c9f3b2eb5ce3443da94d32d2",
+  "bootstrap_census_sha256": "051fdd2fb02d0c6ee9dc699950deac2acb1d6547468f3e4760be502578f5dfab",
+  "payload_files": 30,
+  "original_dependency_wheel_rows_held": 27,
+  "new_artifacts": 3,
+  "public_source_export_rows": 542,
+  "original_export_rows_held": 348,
+  "fixed_extra_prefixes": 5,
+  "original_role_prefix_owner_reused": 6,
+  "source16_dependency": "UNBOUND: actual guarded91c8 retained; c10d successor is not yet reviewed/terminal and will change. Root must consume final actual hash separately after review, never substitute c10d now.",
+  "native_route": "Only original official core-trade-portal Root case / same180s / Phase6 --target test 172.31.0.3 / one job; no additional case, UID/path/Gate verb or Root SSH runner",
+  "implemented_controls": [
+    "Original unqualified Owner budgetsNone hold before keys/CSR/worker/Portal effects",
+    "Actual1010 bootstrap admission using original keyFIFO3 and Root0400 metadata4-6; verified Bound/FileVault/Ledger/original PA1",
+    "Original RolePrefixes/copy_cohort/offline locked install/source basis; current exact170 package and MF342/4locks",
+    "Actual retained issuer pidfd child-ownership+UID/binding+STOP/CONT event observation; real Root worker connected UNIX socket/birth/deadline captured at read; original Supervisor cancellation and SIGKILL reap before key effects",
+    "Original Root Supervisor serve/tick/selector/reap/stop; explicit functional-only Owner budgets; genuine ordinary1001 state, real test-only sshd loopback with fresh key and all authdisabled",
+    "Actual1002 original FD7 anonymous loader+own FD census before listener; verified actual issued SAN/CA HTTPS leaf; original Portal restart same retained leaf",
+    "Actual issuer graceful retirement/reopen same authenticated CAhash and exactly1 portal issuance; no auto CA recreation",
+    "Every actual child retained until direct waitid/FD cleanup, original outer RoleChildren retires all descendants before ANY prefix/data window cleanup; independent cleanup preserves primary/debt",
+    "Six prepared ordinary Linux actual-socket/bytecap/EOF/extra-frame/real-FD positive+negative controls (UNRUN)"
+  ],
+  "functional_wait_ms": 30000,
+  "production_budgets": null,
+  "profile_requirements_unmeasured": [
+    "Actual P6=test Root effective CAP_DAC_OVERRIDE for original ordinary1001 state, plus existing original Root launch/kill capabilities; no CAP additions or target inference",
+    "Original actual /usr/sbin/sshd and safe Root /run/sshd directory, loopback22022/8443 available; no foreign service displacement",
+    "Fresh fixed original LIB/venv/run/SafeBox/Root-control prefixes and no live1010; actual same namespaces and original180s capacity under measured router load",
+    "Actual Proc/PIDFD/STOP-CONT/unix socket read support and final coherent native wheel/ELF closure"
+  ],
+  "first_missing_path": "Reviewed coherent SOURCE16 final bounded helper hash + actual source adoption/claim/current tool custody and Linux qualification; native target profile remains UNRUN and may honestly refuse before new effects.",
+  "remaining_obligations": [
+    "Root claims exact9 paths/HF commit+sync before tracked adoption; current source owner holds every Source17 file unchanged",
+    "Ordinary contextual application to current carrier, preserving Graph wording878d/helper-final metadata and all current ledger/HF decisions",
+    "One same integrated source review over new6+actual3 contextual changes, no repeated unchanged Source17/Graph review",
+    "Original shared full pre-gate/tool-selected affected x86 B + required A after P5 returns shared tool; direct6 ordinary controls not yet executed; preserve first actual failure before repair",
+    "One biting x86 independent-FD cleanup semantic mutant after healthy direct controls (Source17 unchanged algorithm mutants reused only with exact input proof)",
+    "Official native samecase only after exact coherent reviewed/x86 GREEN source and fresh original P6=test profile/Census, same180s+load and original protected lifetime; archive/owned cleanup required",
+    "Existing meaningful Source17 calendar/renewal/recovery unit evidence supports unchanged exact algorithms. No fake native clock or elapsed days; current native issuance/watch/restart/cancel are separate future measurements",
+    "Actual IMAGE._serve_sbox activation/init/confirmation/SF1/default service and final installed image startup, production timing-budget proposal/review/adoption, device CA trust/pairing/renewal and whole Phase6/PAPER order/durable/restart remain OPEN"
+  ],
+  "runtime_jobs": 0,
+  "native_jobs": 0,
+  "product_imports_or_tests_on_windows": 0,
+  "tracked_source_writes_for_this_proposal": 0,
+  "no_protected_bootstrap_payload_capture": true,
+  "shared_pregate_untouched": true,
+  "patch_apply": {
+    "method": "actual git apply --no-index with proper new file mode headers, exact CACHE ceiling and LF options; all9 files byte-verified",
+    "exit_code": 0,
+    "files": 9,
+    "owned_stage_retained": "patch-apply-v2",
+    "original_refusal_preserved": "patch-apply-v1-refusal.json",
+    "not_a_source_worktree_or_qualification": true
+  },
+  "tracked_wording_repair": {
+    "head": "878d566aa140ad9a2e779b7eae2ace3d9033fb51",
+    "clean_pushed": true,
+    "body_frames_all_other_ast_held": true,
+    "normal_final_sync": {
+      "session": 22228,
+      "terminal": "LOCK_HELD",
+      "exit_code": 1
+    },
+    "helper_guard_held_pending_review": true
+  }
+}

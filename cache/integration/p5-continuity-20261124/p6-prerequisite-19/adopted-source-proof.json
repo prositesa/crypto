@@ -1,5 +1,5 @@
 {
-  "status": "EXACT_19_OWNER_RELEASED_BYTES_STAGED_ONLY",
+  "status": "18_EXACT_590_PLUS_APPROVED_PUBLIC_R3_PRIVATE_950_HELD",
   "before": "950fe93850eb3d9f0fc892f4267dcc178c6a78e7",
   "incoming": "59016bd750c82c31467cf7a4bf73207fda908a67",
   "paths": {
@@ -44,9 +44,9 @@
       "bytes": 41036
     },
     "src/trader/sys/service/server.py": {
-      "git_blob": "e920189d56265c2b90a529eec53f9efdbd326e46",
-      "sha256": "76a44bed390b40e874f455b7d4a964a5a2ffffcaab414ead0d728c96a5152770",
-      "bytes": 52618
+      "sha256": "f50194f237cfd348a53f202ef786707b9041def2642abc506fef4acf98c5b30a",
+      "component_review": "e2652be9",
+      "private_suffix": "EXACT950"
     },
     "src/trader_domain/admin_wire.py": {
       "git_blob": "34f1c4801281f946f84e4c9a307fb3e87b336dda",
@@ -102,7 +102,11 @@
   "all_other_paths_unchanged": true,
   "syntax": "AST_GREEN18_PYTHON",
   "runtime": "UNRUN",
-  "full_static": "PENDING",
-  "combined_review": "PENDING",
-  "phase_acceptance": false
+  "full_static": "30b_RED95_9_PRESERVED; new public dependencies unresolved",
+  "combined_review": "30b_REDF3F4_0ed681",
+  "phase_acceptance": false,
+  "head": "45eaf1ad8078d0a668def4924f95ed7f54f3b7f0",
+  "clean_pushed": true,
+  "static_preparation": "AST18_RUFF_FORMAT36_GREEN",
+  "scope_correction": "public-scope-correction/scope-correction-proof.json"
 }

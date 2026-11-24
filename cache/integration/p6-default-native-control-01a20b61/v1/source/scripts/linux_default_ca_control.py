@@ -8,19 +8,24 @@ The original Graph RoleChildren must retire ALL descendants before retire().
 from __future__ import annotations
 
 # ruff: noqa: ANN401, SLF001 -- Original protected Root module/owner types are loaded by the official broker.
+import hashlib
 import json
 import os
+import signal
 import stat
 import sys
 from functools import partial
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
-
 if TYPE_CHECKING:
-    from collections.abc import Mapping
+    from collections.abc import Callable, Mapping
 
 TIMER = 3
+SBOX_UID = 1010
+PORTAL_UID = 1002
+SHA_WIDTH = 64
+GENERATION_WIDTH = 32
 FIXTURE_PREFIXES = (
     ("/run/trader-sbox", 1010, 1010, 0o755, 1010),
     ("/run/trader-attest", 1010, 1010, 0o755, 1010),
@@ -167,47 +172,184 @@ class NativeDefaultLayout:
         self.control.close_all(actions, sys.exception())
 
 
+def _shape(value: object, fields: str) -> dict[str, Any] | None:
+    return value if type(value) is dict and set(value) == set(fields.split()) else None
+
+
+def _hex(value: object, width: int) -> bool:
+    return (
+        type(value) is str and len(value) == width and all(x in "0123456789abcdef" for x in value)
+    )
+
+
+def _positive(value: object) -> bool:
+    return type(value) is int and value > 0
+
+
+def _valid_cancel(value: object) -> bool:
+    envelope = _shape(value, "control issuer_stop issuer_continue")
+    if envelope is None:
+        return False
+    cancelled = _shape(
+        envelope["control"],
+        (
+            "actual_worker_socket worker_reaped_sigkill wait_status "
+            "owner_cleanup_complete root_tls_absent terminal_mono_ns production_budgets"
+        ),
+    )
+    if cancelled is None or any(
+        cancelled[k] is not expected
+        for k, expected in (
+            ("worker_reaped_sigkill", True),
+            ("owner_cleanup_complete", True),
+            ("root_tls_absent", True),
+            ("production_budgets", None),
+        )
+    ):
+        return False
+    facts = _shape(
+        cancelled["actual_worker_socket"],
+        (
+            "worker_pid worker_start_ticks socket_inode socket_fd observed_mono_ns "
+            "original_deadline_ns"
+        ),
+    )
+    status, terminal = cancelled["wait_status"], cancelled["terminal_mono_ns"]
+    if (
+        facts is None
+        or not all(_positive(x) for x in facts.values())
+        or type(status) is not int
+        or not os.WIFSIGNALED(status)
+        or os.WTERMSIG(status) != signal.SIGKILL
+        or not _positive(terminal)
+    ):
+        return False
+    stop = _shape(envelope["issuer_stop"], "issuer_pid signal observed_mono_ns")
+    continued = _shape(envelope["issuer_continue"], "issuer_pid signal observed_mono_ns")
+    if (
+        stop is None
+        or continued is None
+        or not all(_positive(x) for event in (stop, continued) for x in event.values())
+    ):
+        return False
+    return bool(
+        stop["signal"] == signal.SIGSTOP
+        and continued["signal"] == signal.SIGCONT
+        and stop["issuer_pid"] == continued["issuer_pid"]
+        and facts["observed_mono_ns"] < facts["original_deadline_ns"]
+        and stop["observed_mono_ns"]
+        <= facts["observed_mono_ns"]
+        <= terminal
+        <= continued["observed_mono_ns"]
+    )
+
 
 def valid_report(value: object) -> bool:
     """Closed external receipt grammar; no imports/product effects on the host."""
-    if type(value) is not dict or set(value) != {
-        "scope", "caps", "actual_issuer_uid", "actual_portal_uid", "retained_ca_restart",
-        "portal_original_watch_restart", "actual_https_leaf_sha256", "owner", "production_budgets",
-        "installed_image_accepted", "native_renewal_calendar_accepted", "native_inflight_cancel_accepted",
+    report = _shape(
+        value,
+        (
+            "scope caps actual_issuer_uid actual_portal_uid retained_ca_restart "
+            "portal_original_watch_restart actual_https_leaf_sha256 owner "
+            "production_budgets installed_image_accepted native_renewal_calendar_accepted"
+            " native_inflight_cancel_accepted inflight_cancel"
+        ),
+    )
+    if report is None or any(
+        report[name] is not expected
+        for name, expected in (
+            ("retained_ca_restart", True),
+            ("portal_original_watch_restart", True),
+            ("production_budgets", None),
+            ("installed_image_accepted", False),
+            ("native_renewal_calendar_accepted", False),
+            ("native_inflight_cancel_accepted", False),
+        )
+    ):
+        return False
+    if report["scope"] != "verified-bound-native-mechanism-only" or any(
+        type(report[name]) is not int or report[name] != number
+        for name, number in (("actual_issuer_uid", SBOX_UID), ("actual_portal_uid", PORTAL_UID))
+    ):
+        return False
+    leaf = report["actual_https_leaf_sha256"]
+    caps = _shape(report["caps"], "CapEff CapPrm CapBnd")
+    if (
+        not _hex(leaf, SHA_WIDTH)
+        or caps is None
+        or any(type(x) is not int or x < 0 for x in caps.values())
+        or not caps["CapEff"] & (1 << 1)
+    ):
+        return False
+    owner = _shape(
+        report["owner"],
+        (
+            "scope default_none_held original_supervisor_watch owner_cleanup_complete "
+            "generation leaf_sha256 not_after_ns started_mono_ns terminal_mono_ns caps "
+            "calendar_not_elapsed production_budgets installed_image_accepted"
+        ),
+    )
+    if owner is None or any(
+        owner[name] is not expected
+        for name, expected in (
+            ("default_none_held", True),
+            ("original_supervisor_watch", True),
+            ("owner_cleanup_complete", True),
+            ("calendar_not_elapsed", True),
+            ("production_budgets", None),
+            ("installed_image_accepted", False),
+        )
+    ):
+        return False
+    return bool(
+        owner["scope"] == report["scope"]
+        and owner["caps"] == caps
+        and _hex(owner["generation"], GENERATION_WIDTH)
+        and owner["leaf_sha256"] == leaf
+        and all(
+            _positive(owner[name])
+            for name in ("not_after_ns", "started_mono_ns", "terminal_mono_ns")
+        )
+        and owner["started_mono_ns"] <= owner["terminal_mono_ns"]
+        and _valid_cancel(report["inflight_cancel"])
+    )
+
+
+BOOTSTRAP_WHEEL = "trader_safebox_bootstrap-0-py3-none-any.whl"
+BOOTSTRAP_PINS = {
+    BOOTSTRAP_WHEEL: "b7daa040e7ff1c6d630f5a179c746994a29f0553c9f3b2eb5ce3443da94d32d2",
+    "source.json": "051fdd2fb02d0c6ee9dc699950deac2acb1d6547468f3e4760be502578f5dfab",
+    "safebox.lock": "3543514eb79cd5cc7a8631efc1b71f93b0e33c3cee69e63886ca13f76944f98d",
+}
+
+
+def fresh_artifacts(
+    source: Mapping[str, bytes], cache: Path, *, read: Callable[[Path, int], bytes]
+) -> dict[str, bytes]:
+    """Three new current-build artifacts; approved4 already in Graph's27 wheels.
+
+    Host build/payload boundary only, no product imports, downloads or rebuilding.
+    Original immutable legacy153 reuse recipe remains unchanged for other cases.
+    """
+    root = cache / "integration/p6-default-native-control-01a20b61/v1/bootstrap-build-2861"
+    result = {name: read(root / name, 32 * 1024 * 1024) for name in BOOTSTRAP_PINS}
+    if any(hashlib.sha256(result[name]).hexdigest() != pin for name, pin in BOOTSTRAP_PINS.items()):
+        raise ValueError("CURRENT_DECLARED_BOOTSTRAP_ARTIFACT_CHANGED")
+    census = json.loads(result["source.json"])
+    actual = {
+        name.removeprefix("src/"): {"sha256": hashlib.sha256(raw).hexdigest(), "size": len(raw)}
+        for name, raw in source.items()
+        if name.startswith("src/trader_safebox/")
+    }
+    if census != {
+        "format": "trader.sbox-bootstrap-source.v1",
+        "files": dict(sorted(actual.items())),
+        "source_files": len(actual),
+        "source_bytes": sum(
+            len(raw) for name, raw in source.items() if name.startswith("src/trader_safebox/")
+        ),
     }:
-        return False
-    if any(value[name] is not expected for name, expected in (
-        ("retained_ca_restart", True), ("portal_original_watch_restart", True),
-        ("production_budgets", None), ("installed_image_accepted", False),
-        ("native_renewal_calendar_accepted", False), ("native_inflight_cancel_accepted", False),
-    )):
-        return False
-    if value["scope"] != "verified-bound-native-mechanism-only" or value["actual_issuer_uid"] != 1010 or value["actual_portal_uid"] != 1002:
-        return False
-    leaf = value["actual_https_leaf_sha256"]
-    if type(leaf) is not str or len(leaf) != 64 or any(c not in "0123456789abcdef" for c in leaf):
-        return False
-    caps, owner = value["caps"], value["owner"]
-    if type(caps) is not dict or set(caps) != {"CapEff", "CapPrm", "CapBnd"} or any(type(x) is not int or x < 0 for x in caps.values()) or not caps["CapEff"] & (1 << 1):
-        return False
-    if type(owner) is not dict or set(owner) != {
-        "scope", "default_none_held", "original_supervisor_watch", "owner_cleanup_complete",
-        "generation", "leaf_sha256", "not_after_ns", "started_mono_ns", "terminal_mono_ns",
-        "caps", "calendar_algorithm_only", "production_budgets", "installed_image_accepted",
-    }:
-        return False
-    if any(owner[name] is not expected for name, expected in (
-        ("default_none_held", True), ("original_supervisor_watch", True), ("owner_cleanup_complete", True),
-        ("calendar_algorithm_only", True), ("production_budgets", None), ("installed_image_accepted", False),
-    )):
-        return False
-    if owner["scope"] != value["scope"] or owner["caps"] != caps:
-        return False
-    generation, digest = owner["generation"], owner["leaf_sha256"]
-    if type(generation) is not str or len(generation) != 32 or any(c not in "0123456789abcdef" for c in generation):
-        return False
-    if type(digest) is not str or len(digest) != 64 or any(c not in "0123456789abcdef" for c in digest):
-        return False
-    if any(type(owner[name]) is not int or owner[name] <= 0 for name in ("not_after_ns", "started_mono_ns", "terminal_mono_ns")):
-        return False
-    return bool(owner["started_mono_ns"] <= owner["terminal_mono_ns"])
+        raise ValueError("CURRENT_DECLARED_BOOTSTRAP_SOURCE_DIFFERS")
+    if result["safebox.lock"] != source["deps/locks/safebox.lock"]:
+        raise ValueError("CURRENT_DECLARED_BOOTSTRAP_LOCK_DIFFERS")
+    return result

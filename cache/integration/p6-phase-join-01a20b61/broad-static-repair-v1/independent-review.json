@@ -1,0 +1,155 @@
+{
+  "recorded_utc": "2026-11-24T17:23:55.913994+00:00",
+  "reviewer": "/root/p6_integrated_review",
+  "review_identity": "Same integrated independent Phase6 review, bounded actual external-builder pin extension; test-only repairs carry no separate source review requirement.",
+  "status": "ACTUAL_PRODUCT_PIN_SOURCE_CLOSED0_RUNTIME_UNRUN",
+  "head": "93a66828208d329ad3fa2f8bf377a331674f489a",
+  "compare_base": "2861f0a7c098f6673dd6b0edc0e08d7bc967f2e6",
+  "tree": "4866bff3cf0cef9948d08f84d38e32027fdda4f7",
+  "worktree_clean": true,
+  "actual_source_test_changes": [
+    "scripts/deploy/build_si9b_no_healthcheck.py",
+    "tests/unit/brain/test_adminwire.py",
+    "tests/unit/dash/test_core_market.py",
+    "tests/unit/dash/test_http_trade.py",
+    "tests/unit/deploy/test_entrypoint_static.py",
+    "tests/unit/deploy/test_si9b_no_healthcheck.py",
+    "tests/unit/scaffold/test_linux_gate.py",
+    "tests/unit/service/test_trade_wire.py",
+    "tests/unit/service/test_trade_wire_page_capacity.py"
+  ],
+  "source_guard": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-phase-join-01a20b61\\broad-static-repair-v1\\SOURCE-GUARD.json",
+    "sha256": "5b7714b58aa4eccbd26f8b22b92c20a7598c3cd8037ae8bf349891ddec06cb86"
+  },
+  "source_pins": {
+    "scripts/deploy/build_si9b_no_healthcheck.py": {
+      "after_sha256": "495535802e5dbbf853542298c6dd2da369a356f9fdfdfea5534f8661d62c72e5",
+      "before_sha256": "3902a2acb32352aee2d392395eeddac9a000632ecc91a846a6d4687ac31456f8"
+    },
+    "tests/unit/brain/test_adminwire.py": {
+      "after_sha256": "9392bd12a08b5925b5a9ba2836a4c96eb7de41cae61704b6bf1e96fa84acdcee",
+      "before_sha256": "1252afbfc1010e34483ed1157d2d1857acc0624b24deb6bc475108467a423d5c"
+    },
+    "tests/unit/dash/test_core_market.py": {
+      "after_sha256": "2c48280c4c32940dd2dfcf961ea3273bbed09dfadb37e4348a3e82a9296c41aa",
+      "before_sha256": "65081a24468f92614e79f4b2ba19099a5f138add26f509c8547e549f6c383115"
+    },
+    "tests/unit/dash/test_http_trade.py": {
+      "after_sha256": "280e1996fe2bd58148acb8df50dbced65a732d126f5c15cbf700f3352efb0e7a",
+      "before_sha256": "4e588a5520c6715602f6d9872e68b927893542d8def5a34c5726b9828ee16e90"
+    },
+    "tests/unit/deploy/test_entrypoint_static.py": {
+      "after_sha256": "17fb3f635841c1b991fdd773e4781074232f6d48d808ffcf5cefc14436aad824",
+      "before_sha256": "13a24e0c8ec8ec32068d1215a80db975fc0c9e6e677c3d9181e2603b12b7f748"
+    },
+    "tests/unit/deploy/test_si9b_no_healthcheck.py": {
+      "after_sha256": "57f486612667a255d6e39768adbb61af76a217f13573611ad64903585acf271c",
+      "before_sha256": "39c712e57bdba5b915db770ca8da1e025f31ffb7eed74d5ebac9e25c42585dd7"
+    },
+    "tests/unit/scaffold/test_linux_gate.py": {
+      "after_sha256": "2006ec10f2a2a04396d2fb615b5e90565b36e7858e841cfce5f24bb9bcb91cb1",
+      "before_sha256": "6bde16b29607c84cae11e34866b00f654d7d12d213ea48526130ba7ff761875b"
+    },
+    "tests/unit/service/test_trade_wire.py": {
+      "after_sha256": "83b895e8dc72cf36fe4d8b32eb632efabf55777fbc726e082cc479b4897c4f48",
+      "before_sha256": "16bc0a35eee457a969ccc3252506d48fe047eebed5276884fd40e3f2cbb20896"
+    },
+    "tests/unit/service/test_trade_wire_page_capacity.py": {
+      "after_sha256": "5b9baefd3ccdd13e450c500f35f7d28505008082505ae40cd246b1a422c1acd6",
+      "before_sha256": "e2dedb134f622ad14151e0adefae9f45753207786ed3432857412705c5cc7655"
+    }
+  },
+  "product_scope": {
+    "only_path": "scripts/deploy/build_si9b_no_healthcheck.py",
+    "before_sha256": "3902a2acb32352aee2d392395eeddac9a000632ecc91a846a6d4687ac31456f8",
+    "after_sha256": "495535802e5dbbf853542298c6dd2da369a356f9fdfdfea5534f8661d62c72e5",
+    "only_change": "One READER_PINS external build_image_context whole-file SHA literal6a838\u219215a4.",
+    "exact_raw_inverse_held": true,
+    "all_function_class_AST_held": [
+      "VariantError",
+      "Budget",
+      "_linux",
+      "_object",
+      "require_parent",
+      "require_variant",
+      "_file_id",
+      "_path_id",
+      "_hash",
+      "held_file",
+      "require_layers",
+      "strict_base",
+      "OwnedDirectory",
+      "require_space",
+      "_output_identity",
+      "_exclusive_file",
+      "exclusive_output",
+      "_register_export",
+      "source_inputs",
+      "_LayerInput",
+      "_ArchiveOutput",
+      "_copy_object",
+      "_document",
+      "_metadata",
+      "write_derivative",
+      "build",
+      "_build",
+      "main"
+    ],
+    "calls_guards_deadlines_resource_logic_unchanged": true,
+    "consumer_boundary": "source_inputs367-380 still requires closed expected source keys, hashes held source via reader.read_source_file under actual budget, and compares both expected digest and READER_PINS; mismatch refuses.",
+    "producer": {
+      "path": "scripts/deploy/build_image_context.py",
+      "sha256": "15a4e2e0b994434c31a40fd6c1c18df6a747ae106f9b530b88ad9cbafe98ee00",
+      "exact_reviewed_Source17_head": "7012e6137ef057a649a981dd97112153398c6283",
+      "producer_byte_identical": true,
+      "prior_review_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-default-portal-ca-01a20b61\\final-repair-v1\\independent-review.json",
+      "prior_review_sha256": "3649c497f32614e210e0e31423023659e0a1684d19eb14a759860779ff7e1834"
+    }
+  },
+  "test_context": {
+    "files": 8,
+    "second_snapshot_duplicates_removed": [
+      "test_local_snapshot_refuses_names_before_file_join_stat_or_read",
+      "test_local_snapshot_prunes_secret_directories_before_scandir",
+      "test_local_and_router_snapshots_agree_on_public_bytes_modes_and_modification_times"
+    ],
+    "duplicates_AST_including_decorators_equal_and_originals_held": true,
+    "all_other_snapshot_functions_AST_held": true,
+    "other_test_literal_repairs": "Actual guard records router-files31/publicverbs5/int runtime DATA UID reads and independent262144/PRICE pins, plus twin producer pin. Static-only review context, no product behavior or broader fixture approval inferred.",
+    "static_owner_receipt": "Ruff/format/Mypy9 GREEN; final HTTP fixture pin placement oracle/Mypy1 GREEN per sourceguard; no independent product test run by reviewer."
+  },
+  "new_findings": [],
+  "prior_refusal_preserved": {
+    "label": "P6-COHERENT-2861-STATIC",
+    "archive_sha256": "1e19fc67a1ab492d30107a40f13460ead572961d8c098f5aa3f739cdb36cadc9",
+    "status": "STATIC_RED",
+    "context_review_sha256": "5cc7e700f324279544d68bff160cf604bc58d7e0e9f73ff644872ef69b093984"
+  },
+  "open_obligations": [
+    "Actual helper038 session-anchor-before-reap P2 remains OPEN and separately owner-repaired; no current helper pin refresh approved here.",
+    "Genuine external malformed-frame test naming/Graph helperSHA update and P5 two Enum fixture rows remain independently owned.",
+    "Full actual affected pre-gate/qualifying B and required A remain pending; qualification paused during temporary shared tool-hook owner writes.",
+    "Current native closure/wheels/IMAGE/profile/FD7/default/SF1/timing budgets/PAPER/restart/wholephase/finaltrain/release/deploy remain unaccepted."
+  ],
+  "review_actions": {
+    "tracked_source_tool_edits": false,
+    "product_imports_or_Windows_tests": false,
+    "Docker_native_SSH": false,
+    "Root_ACK_or_retire": false,
+    "cache_evidence_only": true
+  },
+  "sync": {
+    "start_session": 62782,
+    "terminal": "Pending normal sync result; lock never altered",
+    "finish": "normal sync after recording pending"
+  },
+  "acceptance": {
+    "scoped_actual_product_pin_source_closed0": true,
+    "whole_source_qualification": false,
+    "Linux_runtime": false,
+    "native": false,
+    "default": false,
+    "phase": false
+  }
+}

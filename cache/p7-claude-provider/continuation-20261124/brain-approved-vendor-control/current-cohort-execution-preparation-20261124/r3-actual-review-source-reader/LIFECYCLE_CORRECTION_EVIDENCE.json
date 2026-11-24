@@ -1,0 +1,24 @@
+{
+  "scope": "STATIC_CACHE_WRAPPER_CORRECTION_EVIDENCE_NOT_A_SOURCE_REVIEW_OR_RUNTIME_FAILURE",
+  "recorded_at_utc": "2026-11-24T17:24:13.895007+00:00",
+  "old_wrapper": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\brain-approved-vendor-control\\current-cohort-execution-preparation-20261124\\r2-review-contract-held\\run_approved_native.py",
+    "sha256": "7af3e98159d4a1055f5dde2ccdbe500c6df85eaa8425bc7d2fe7d666253046c6",
+    "source_start_line": 458,
+    "source_fragment": "    if created:\n        try:\n            record[\"after\"] = r.ident(frozen)\n            record[\"identity\"] = (\n                \"PROVEN_CLEAN_AND_UNCHANGED\"\n                if before is not None\n                and r.unchanged(before, record[\"after\"])\n                and not record[\"after\"][\"status_porcelain\"]\n                else \"IDENTITY_UNPROVEN\"\n            )\n        except Exception as error:  # noqa: BLE001 -- Archive actual uncertainty.\n            record[\"identity_error\"] = repr(error)\n    r.write_json(output / \"source.json\", record)\n    try:\n        archive, pin = q.archive_logs(output, CANON, args.label)\n        record.update(archive=str(archive), archive_sha256=pin)\n        if (\n            created\n            and terminal\n            and before is not None\n            and record.get(\"identity\") == \"PROVEN_CLEAN_AND_UNCHANGED\"\n        ):\n            q.cleanup(frozen, parent, source, before)\n            record[\"worktree_removed\"] = True\n    except Exception as error:  # noqa: BLE001 -- No cleanup retry or alternate deletion.\n        record[\"preservation_error\"] = repr(error)\n        code = 3\n    record[\"exit\"] = code\n    r.write_json(output / \"result.json\", record)\n"
+  },
+  "static_path": "If the final ident reports UNPROVEN or raises after a green child, old code retains code0/statusCOMPONENT_GREEN, skips cleanup, writes exit0. This is a static latent wrapper defect; no fabricated runtime outcome.",
+  "corrected_wrapper": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\brain-approved-vendor-control\\current-cohort-execution-preparation-20261124\\r3-actual-review-source-reader\\run_approved_native.py",
+    "sha256": "cbe0df896034329eb30e608a582ca2aefa3ba3c7d5985e0af44e33cc074d569c",
+    "behavior": "require final proven identity; except sets terminalFalse/code3/PRESERVED_UNCERTAINTY/IDENTITY_UNPROVEN, retains frozen"
+  },
+  "actual_E0_native55_result_unchanged": {
+    "driver_sha256": "0e7ff17eeb239c3b26b1c2873a2b9f021aa955c0e896f8d5b0a2db2a8e5e54df",
+    "result_sha256": "aab277f87fddc10086373c66b663d31ff327bd92acfa511b5dd60e36b7ea38a9",
+    "archive_sha256": "ffd1874660c6446d514a84ea4f41af3206996652ed30deb5b80a8d0f829bd9c8",
+    "status": "COMPONENT_GREEN actual unchanged; no retrospective reinterpretation"
+  },
+  "old_R1_R2_immutable": true,
+  "no_driver_or_test_or_native_execution": true
+}

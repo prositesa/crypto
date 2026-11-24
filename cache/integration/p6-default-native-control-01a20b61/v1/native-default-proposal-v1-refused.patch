@@ -1,0 +1,2107 @@
+diff --git a/scripts/linux_default_ca_control.py b/scripts/linux_default_ca_control.py
+--- /dev/null
++++ b/scripts/linux_default_ca_control.py
+@@ -0,0 +1,355 @@
++"""CACHE fixed-layout adapter borrowed by the existing Graph Root case only.
++
++No new case, timer, UID interface, shell runner or module-verification fence.
++The actual existing RolePrefixes/install/retire APIs own the installed bootstrap.
++The original Graph RoleChildren must retire ALL descendants before retire().
++"""
++
++from __future__ import annotations
++
++# ruff: noqa: ANN401, SLF001 -- Original protected Root module/owner types are loaded by the official broker.
++import hashlib
++import json
++import os
++import signal
++import stat
++import sys
++from functools import partial
++from pathlib import Path
++from typing import TYPE_CHECKING, Any
++
++if TYPE_CHECKING:
++    from collections.abc import Callable, Mapping
++
++TIMER = 3
++SBOX_UID = 1010
++PORTAL_UID = 1002
++SHA_WIDTH = 64
++GENERATION_WIDTH = 32
++FIXTURE_PREFIXES = (
++    ("/run/trader-sbox", 1010, 1010, 0o755, 1010),
++    ("/run/trader-attest", 1010, 1010, 0o755, 1010),
++    ("/data/sb", 0, 0, 0o755, 1010),
++    ("/data/root-control", 0, 0, 0o700, 0),
++    ("/run/trader-trade-portal-control/default-ca", 0, 0, 0o700, 1001),
++)
++
++
++class NativeDefaultLayout:
++    """Retained original owners, no imitation Prefix/Child/group registries."""
++
++    def __init__(
++        self,
++        custody: Any,
++        data: Any,
++        parents: Mapping[str, int],
++        public_prefix: Any,
++        report_directory: int,
++    ) -> None:
++        from tests.unit.service import default_ca_native_controls as control  # noqa: PLC0415 -- Only the actual native Root constructor imports product fixture.
++
++        self.control = control
++        self.custody, self.data = custody, data
++        self.report_directory = report_directory
++        self.roles = None
++        self.prefixes: list[tuple[Any, int]] = []
++        custody._role_active(TIMER)
++        custody._role_uid_preabsence(frozenset({1010}))
++        self.control._profile_root()  # Actual target observation before new-case effects.
++        # No temporary fake sshd or production config/key. Original installed
++        # sshd uses its real fixed privilege-separation directory unchanged.
++        sshd = Path("/run/sshd").lstat()
++        self.control.require(
++            stat.S_ISDIR(sshd.st_mode) and sshd.st_uid == 0 and sshd.st_mode & 0o022 == 0,
++            "ORIGINAL_SSHD_DIRECTORY_PROFILE_REQUIRED",
++        )
++        borrowed = {**parents, str(self.control.PUBLIC): public_prefix.fd}
++        # Preflight ALL extra destinations before ANY prefix is created.
++        for raw, _uid, _gid, _mode, _retirement_uid in FIXTURE_PREFIXES:
++            path = Path(raw)
++            parent = borrowed[str(path.parent)]
++            try:
++                os.stat(path.name, dir_fd=parent, follow_symlinks=False)
++            except FileNotFoundError:
++                continue
++            raise self.control.NativeControlRefusedError("DEFAULT_FIXED_PREFIX_ALREADY_EXISTS")
++        try:
++            self.roles = custody._RolePrefixes()  # Genuine original six-prefix owner.
++            for raw, _uid, _gid, _mode, retirement_uid in FIXTURE_PREFIXES:
++                path = Path(raw)
++                self.prefixes.append(
++                    (custody._OwnedPrefix(borrowed[str(path.parent)], path.name), retirement_uid)
++                )
++        except BaseException:
++            self.close()
++            raise
++
++    def _created(self, path: str, prefix: Any) -> None:
++        raw = json.dumps(
++            {"path": path, "identity": prefix.identity}, sort_keys=True, separators=(",", ":")
++        ).encode("ascii")
++        name = "native-default-prefix-" + str(len(self.births)) + ".json"
++        self.custody._role_write(self.report_directory, name, raw, 0o444, TIMER)
++        self.births.append(path)
++
++    def create(self, source: dict[str, bytes], artifacts: dict[str, bytes], base: Path) -> None:
++        self.births: list[str] = []
++        self.custody._role_active(TIMER)
++        roles = self.roles
++        if roles is None:
++            raise self.control.NativeControlRefusedError("ORIGINAL_ROLE_PREFIX_OWNER_REQUIRED")
++        self.control.require(
++            set(self.custody.ROLE_PAYLOAD_NAMES) <= artifacts.keys(),
++            "COMPLETE_ORIGINAL_BOOTSTRAP_ARTIFACTS_REQUIRED",
++        )
++        roles.create(TIMER, self._created)
++        for (prefix, _retirement_uid), (raw, uid, gid, mode, _allowed_uid) in zip(
++            self.prefixes, FIXTURE_PREFIXES, strict=True
++        ):
++            self.custody._role_active(TIMER)
++            prefix.create()
++            self._created(raw, prefix)
++            os.fchown(prefix.fd, uid, gid)
++            os.fchmod(prefix.fd, mode)
++            info = os.fstat(prefix.fd)
++            prefix.root_attributes = info.st_mode, info.st_uid, info.st_gid
++            prefix.check_root()
++        # These are NEW owned fixture directories, not adoption of existing DATA.
++        sb = next(
++            prefix
++            for (prefix, _uid), row in zip(self.prefixes, FIXTURE_PREFIXES, strict=True)
++            if row[0] == "/data/sb"
++        )
++        for name, uid, mode in (
++            ("releases", 0, 0o700),
++            ("trust", 0, 0o700),
++            ("state", 1010, 0o700),
++        ):
++            os.mkdir(name, mode=mode, dir_fd=sb.fd)
++            descriptor = os.open(name, self.control.DIRECTORY, dir_fd=sb.fd)
++            try:
++                os.fchown(descriptor, uid, uid)
++                os.fchmod(descriptor, mode)
++            finally:
++                self.control.close_all((partial(os.close, descriptor),), sys.exception())
++        self.custody._role_copy_cohort(source, roles, artifacts, TIMER)
++        library = roles.prefixes[str(self.control.LIB)]
++        for name, source_name in (
++            ("portal_tls.py", "deploy/router/portal_tls.py"),
++            ("native_default_ca.py", "scripts/native_default_ca.py"),
++        ):
++            self.custody._role_write(library.fd, name, source[source_name], 0o644, TIMER)
++        # Existing original offline hash-locked install; no custom venv recipe,
++        # resolution, provider calls, pip internet, extra authority or CAP.
++        self.custody._role_install(base, roles, TIMER)
++        self.control.require(
++            len(self.births) == len(roles.prefixes) + len(FIXTURE_PREFIXES),
++            "FULL_FIXED_LAYOUT_REQUIRED",
++        )
++
++    def run(self) -> dict[str, object]:
++        return self.control.run_controls(self.custody)
++
++    def retire(self, owner: Any, timer: int) -> None:
++        # Call ONLY after the original owner's actual retirement, including any
++        # descendants left by an initiating error. An uncertain owner holds DATA.
++        self.control.require(
++            not owner.enabled and not owner.children(), "ALL_NATIVE_CHILDREN_MUST_RETIRE_FIRST"
++        )
++        actions = tuple(
++            partial(self.data.retire_fresh_prefix, prefix, self.custody, timer, uid)
++            for prefix, uid in reversed(self.prefixes)
++            if prefix.created
++        )
++        if self.roles is not None:
++            actions += (partial(self.custody._role_retire_prefixes, self.roles, owner, timer),)
++        self.control.close_all(actions, sys.exception())
++
++    def close(self) -> None:
++        actions = tuple(prefix.close for prefix, _uid in self.prefixes)
++        if self.roles is not None:
++            actions += (self.roles.close,)
++        self.control.close_all(actions, sys.exception())
++
++
++def _shape(value: object, fields: str) -> dict[str, Any] | None:
++    return value if type(value) is dict and set(value) == set(fields.split()) else None
++
++
++def _hex(value: object, width: int) -> bool:
++    return (
++        type(value) is str and len(value) == width and all(x in "0123456789abcdef" for x in value)
++    )
++
++
++def _positive(value: object) -> bool:
++    return type(value) is int and value > 0
++
++
++def _valid_cancel(value: object) -> bool:
++    envelope = _shape(value, "control issuer_stop issuer_continue")
++    if envelope is None:
++        return False
++    cancelled = _shape(
++        envelope["control"],
++        (
++            "actual_worker_socket worker_reaped_sigkill wait_status "
++            "owner_cleanup_complete root_tls_absent terminal_mono_ns production_budgets"
++        ),
++    )
++    if cancelled is None or any(
++        cancelled[k] is not expected
++        for k, expected in (
++            ("worker_reaped_sigkill", True),
++            ("owner_cleanup_complete", True),
++            ("root_tls_absent", True),
++            ("production_budgets", None),
++        )
++    ):
++        return False
++    facts = _shape(
++        cancelled["actual_worker_socket"],
++        (
++            "worker_pid worker_start_ticks socket_inode socket_fd observed_mono_ns "
++            "original_deadline_ns"
++        ),
++    )
++    status, terminal = cancelled["wait_status"], cancelled["terminal_mono_ns"]
++    if (
++        facts is None
++        or not all(_positive(x) for x in facts.values())
++        or type(status) is not int
++        or not os.WIFSIGNALED(status)
++        or os.WTERMSIG(status) != signal.SIGKILL
++        or not _positive(terminal)
++    ):
++        return False
++    stop = _shape(envelope["issuer_stop"], "issuer_pid signal observed_mono_ns")
++    continued = _shape(envelope["issuer_continue"], "issuer_pid signal observed_mono_ns")
++    if (
++        stop is None
++        or continued is None
++        or not all(_positive(x) for event in (stop, continued) for x in event.values())
++    ):
++        return False
++    return bool(
++        stop["signal"] == signal.SIGSTOP
++        and continued["signal"] == signal.SIGCONT
++        and stop["issuer_pid"] == continued["issuer_pid"]
++        and facts["observed_mono_ns"] < facts["original_deadline_ns"]
++        and stop["observed_mono_ns"]
++        <= facts["observed_mono_ns"]
++        <= terminal
++        <= continued["observed_mono_ns"]
++    )
++
++
++def valid_report(value: object) -> bool:
++    """Closed external receipt grammar; no imports/product effects on the host."""
++    report = _shape(
++        value,
++        (
++            "scope caps actual_issuer_uid actual_portal_uid retained_ca_restart "
++            "portal_original_watch_restart actual_https_leaf_sha256 owner "
++            "production_budgets installed_image_accepted native_renewal_calendar_accepted"
++            " native_inflight_cancel_accepted inflight_cancel"
++        ),
++    )
++    if report is None or any(
++        report[name] is not expected
++        for name, expected in (
++            ("retained_ca_restart", True),
++            ("portal_original_watch_restart", True),
++            ("production_budgets", None),
++            ("installed_image_accepted", False),
++            ("native_renewal_calendar_accepted", False),
++            ("native_inflight_cancel_accepted", False),
++        )
++    ):
++        return False
++    if report["scope"] != "verified-bound-native-mechanism-only" or any(
++        type(report[name]) is not int or report[name] != number
++        for name, number in (("actual_issuer_uid", SBOX_UID), ("actual_portal_uid", PORTAL_UID))
++    ):
++        return False
++    leaf = report["actual_https_leaf_sha256"]
++    caps = _shape(report["caps"], "CapEff CapPrm CapBnd")
++    if (
++        not _hex(leaf, SHA_WIDTH)
++        or caps is None
++        or any(type(x) is not int or x < 0 for x in caps.values())
++        or not caps["CapEff"] & (1 << 1)
++    ):
++        return False
++    owner = _shape(
++        report["owner"],
++        (
++            "scope default_none_held original_supervisor_watch owner_cleanup_complete "
++            "generation leaf_sha256 not_after_ns started_mono_ns terminal_mono_ns caps "
++            "calendar_not_elapsed production_budgets installed_image_accepted"
++        ),
++    )
++    if owner is None or any(
++        owner[name] is not expected
++        for name, expected in (
++            ("default_none_held", True),
++            ("original_supervisor_watch", True),
++            ("owner_cleanup_complete", True),
++            ("calendar_not_elapsed", True),
++            ("production_budgets", None),
++            ("installed_image_accepted", False),
++        )
++    ):
++        return False
++    return bool(
++        owner["scope"] == report["scope"]
++        and owner["caps"] == caps
++        and _hex(owner["generation"], GENERATION_WIDTH)
++        and owner["leaf_sha256"] == leaf
++        and all(
++            _positive(owner[name])
++            for name in ("not_after_ns", "started_mono_ns", "terminal_mono_ns")
++        )
++        and owner["started_mono_ns"] <= owner["terminal_mono_ns"]
++        and _valid_cancel(report["inflight_cancel"])
++    )
++
++
++BOOTSTRAP_WHEEL = "trader_safebox_bootstrap-0-py3-none-any.whl"
++BOOTSTRAP_PINS = {
++    BOOTSTRAP_WHEEL: "b7daa040e7ff1c6d630f5a179c746994a29f0553c9f3b2eb5ce3443da94d32d2",
++    "source.json": "051fdd2fb02d0c6ee9dc699950deac2acb1d6547468f3e4760be502578f5dfab",
++    "safebox.lock": "3543514eb79cd5cc7a8631efc1b71f93b0e33c3cee69e63886ca13f76944f98d",
++}
++
++
++def fresh_artifacts(
++    source: Mapping[str, bytes], cache: Path, *, read: Callable[[Path, int], bytes]
++) -> dict[str, bytes]:
++    """Three new current-build artifacts; approved4 already in Graph's27 wheels.
++
++    Host build/payload boundary only, no product imports, downloads or rebuilding.
++    Original immutable legacy153 reuse recipe remains unchanged for other cases.
++    """
++    root = cache / "integration/p6-default-native-control-01a20b61/v1/bootstrap-build-2861"
++    result = {name: read(root / name, 32 * 1024 * 1024) for name in BOOTSTRAP_PINS}
++    if any(hashlib.sha256(result[name]).hexdigest() != pin for name, pin in BOOTSTRAP_PINS.items()):
++        raise ValueError("CURRENT_DECLARED_BOOTSTRAP_ARTIFACT_CHANGED")
++    census = json.loads(result["source.json"])
++    actual = {
++        name.removeprefix("src/"): {"sha256": hashlib.sha256(raw).hexdigest(), "size": len(raw)}
++        for name, raw in source.items()
++        if name.startswith("src/trader_safebox/")
++    }
++    if census != {
++        "format": "trader.sbox-bootstrap-source.v1",
++        "files": dict(sorted(actual.items())),
++        "source_files": len(actual),
++        "source_bytes": sum(
++            len(raw) for name, raw in source.items() if name.startswith("src/trader_safebox/")
++        ),
++    }:
++        raise ValueError("CURRENT_DECLARED_BOOTSTRAP_SOURCE_DIFFERS")
++    if result["safebox.lock"] != source["deps/locks/safebox.lock"]:
++        raise ValueError("CURRENT_DECLARED_BOOTSTRAP_LOCK_DIFFERS")
++    return result
+diff --git a/scripts/linux_gate.py b/scripts/linux_gate.py
+--- a/scripts/linux_gate.py
++++ b/scripts/linux_gate.py
+@@ -8737,7 +8737,11 @@
+             for name in ("linux_gate.py", "linux_si9_root_control.py")
+         }
+         if job.root_control == "core-trade-portal":
+-            for name in ("linux_trade_portal_control.py", "linux_trade_portal_data.py"):
++            for name in (
++                "linux_trade_portal_control.py",
++                "linux_trade_portal_data.py",
++                "linux_default_ca_control.py",
++            ):
+                 pins[name] = hashlib.sha256((ROOT / "scripts" / name).read_bytes()).hexdigest()
+         if job.root_control == "core-trade":
+             pins["linux_core_trade_control.py"] = hashlib.sha256(
+@@ -9870,6 +9874,7 @@
+                     "linux_si9_root_control.py",
+                     "linux_trade_portal_control.py",
+                     "linux_trade_portal_data.py",
++                    "linux_default_ca_control.py",
+                 )
+             },
+         )
+diff --git a/scripts/linux_trade_portal_control.py b/scripts/linux_trade_portal_control.py
+--- a/scripts/linux_trade_portal_control.py
++++ b/scripts/linux_trade_portal_control.py
+@@ -515,6 +515,200 @@
+     "tests/unit/marketdata/test_trade_display_owner.py",
+     "tests/unit/service/__init__.py",
+     "tests/unit/service/trade_portal_native_controls.py",
++    "deploy/router/adv12_keyowner.py",
++    "deploy/router/adv12_pins.py",
++    "deploy/router/brain_account_homes.py",
++    "deploy/router/brain_account_operations.py",
++    "deploy/router/brain_cli_install.py",
++    "deploy/router/brain_clock_probe.py",
++    "deploy/router/brain_release.py",
++    "deploy/router/brain_root_policy.py",
++    "deploy/router/brain_runtime_policy.py",
++    "deploy/router/brain_spawn_helper.py",
++    "deploy/router/brain_startup.py",
++    "deploy/router/brain_startup_coordinator.py",
++    "deploy/router/portal_tls.py",
++    "deploy/router/release_manifest.py",
++    "deploy/router/safebox_state.py",
++    "deploy/router/supervisor.py",
++    "deploy/router/supervisor_image.py",
++    "deploy/router/trader_release.py",
++    "scripts/linux_default_ca_control.py",
++    "scripts/native_default_ca.py",
++    "src/trader_safebox/__init__.py",
++    "src/trader_safebox/approve/__init__.py",
++    "src/trader_safebox/approve/fingerprints.py",
++    "src/trader_safebox/approve/keys.py",
++    "src/trader_safebox/approve/pairing.py",
++    "src/trader_safebox/approve/phrase.py",
++    "src/trader_safebox/approve/static/__init__.py",
++    "src/trader_safebox/approve/static/app.css",
++    "src/trader_safebox/approve/static/app.js",
++    "src/trader_safebox/approve/static/index.html",
++    "src/trader_safebox/approve/static/pair.html",
++    "src/trader_safebox/approve/views.py",
++    "src/trader_safebox/approve/web.py",
++    "src/trader_safebox/attestd/__init__.py",
++    "src/trader_safebox/attestd/__main__.py",
++    "src/trader_safebox/attestd/account_core_rpc.py",
++    "src/trader_safebox/attestd/account_execution.py",
++    "src/trader_safebox/attestd/account_protocol.py",
++    "src/trader_safebox/attestd/accounts.py",
++    "src/trader_safebox/attestd/answer.py",
++    "src/trader_safebox/attestd/call_fault_execution.py",
++    "src/trader_safebox/attestd/confirmed_slot.py",
++    "src/trader_safebox/attestd/data/__init__.py",
++    "src/trader_safebox/attestd/data/deciders.toml",
++    "src/trader_safebox/attestd/drain.py",
++    "src/trader_safebox/attestd/execution.py",
++    "src/trader_safebox/attestd/export.py",
++    "src/trader_safebox/attestd/export_owner.py",
++    "src/trader_safebox/attestd/helper_client.py",
++    "src/trader_safebox/attestd/identity.py",
++    "src/trader_safebox/attestd/live_watch.py",
++    "src/trader_safebox/attestd/output.py",
++    "src/trader_safebox/attestd/protocol.py",
++    "src/trader_safebox/attestd/render.py",
++    "src/trader_safebox/attestd/reply.py",
++    "src/trader_safebox/attestd/root_publish.py",
++    "src/trader_safebox/attestd/runtime.py",
++    "src/trader_safebox/attestd/sbox_client.py",
++    "src/trader_safebox/attestd/server.py",
++    "src/trader_safebox/attestd/signin.py",
++    "src/trader_safebox/attestd/slots.py",
++    "src/trader_safebox/attestd/spawn_profile.py",
++    "src/trader_safebox/attestd/start_health.py",
++    "src/trader_safebox/attestd/status_core_custody.py",
++    "src/trader_safebox/attestd/status_core_rpc.py",
++    "src/trader_safebox/attestd/status_current_release.py",
++    "src/trader_safebox/attestd/status_current_wire.py",
++    "src/trader_safebox/attestd/status_execution.py",
++    "src/trader_safebox/attestd/status_identity_match.py",
++    "src/trader_safebox/attestd/status_identity_rpc.py",
++    "src/trader_safebox/attestd/status_protocol.py",
++    "src/trader_safebox/attestd/tool_watch.py",
++    "src/trader_safebox/attestd/transport_policy.py",
++    "src/trader_safebox/bootstrap.py",
++    "src/trader_safebox/codes.py",
++    "src/trader_safebox/consent/__init__.py",
++    "src/trader_safebox/consent/acts.py",
++    "src/trader_safebox/consent/ceilings.py",
++    "src/trader_safebox/consent/charter.py",
++    "src/trader_safebox/consent/halt.py",
++    "src/trader_safebox/consent/live.py",
++    "src/trader_safebox/consent/permissions.py",
++    "src/trader_safebox/consent/venues.py",
++    "src/trader_safebox/data/MANIFEST.toml",
++    "src/trader_safebox/data/__init__.py",
++    "src/trader_safebox/data/allowlist/__init__.py",
++    "src/trader_safebox/data/allowlist/binance.json",
++    "src/trader_safebox/data/allowlist/bybit.json",
++    "src/trader_safebox/data/allowlist/kraken.json",
++    "src/trader_safebox/data/allowlist/okx.json",
++    "src/trader_safebox/data/ceilings.default.json",
++    "src/trader_safebox/data/egress.toml",
++    "src/trader_safebox/data/ladders.json",
++    "src/trader_safebox/data/numbers.default.json",
++    "src/trader_safebox/data/peers.toml",
++    "src/trader_safebox/fsio.py",
++    "src/trader_safebox/gate/__init__.py",
++    "src/trader_safebox/gate/admission.py",
++    "src/trader_safebox/gate/attest.py",
++    "src/trader_safebox/gate/bench.py",
++    "src/trader_safebox/gate/clock.py",
++    "src/trader_safebox/gate/conn.py",
++    "src/trader_safebox/gate/decoder.py",
++    "src/trader_safebox/gate/http.py",
++    "src/trader_safebox/gate/journal.py",
++    "src/trader_safebox/gate/listenkey.py",
++    "src/trader_safebox/gate/peerauth.py",
++    "src/trader_safebox/gate/peers.py",
++    "src/trader_safebox/gate/portal.py",
++    "src/trader_safebox/gate/relay.py",
++    "src/trader_safebox/gate/rootsock.py",
++    "src/trader_safebox/gate/senders.py",
++    "src/trader_safebox/gate/server.py",
++    "src/trader_safebox/gate/stops.py",
++    "src/trader_safebox/gate/timeprobe.py",
++    "src/trader_safebox/gate/venueio.py",
++    "src/trader_safebox/gate/verbs.py",
++    "src/trader_safebox/gate/web.py",
++    "src/trader_safebox/gate/websock.py",
++    "src/trader_safebox/gate/weight.py",
++    "src/trader_safebox/guard/__init__.py",
++    "src/trader_safebox/guard/accounting.py",
++    "src/trader_safebox/guard/backstops.py",
++    "src/trader_safebox/guard/canary.py",
++    "src/trader_safebox/guard/cover.py",
++    "src/trader_safebox/guard/facts.py",
++    "src/trader_safebox/guard/funding.py",
++    "src/trader_safebox/guard/latches.py",
++    "src/trader_safebox/guard/leverage.py",
++    "src/trader_safebox/guard/market.py",
++    "src/trader_safebox/guard/money.py",
++    "src/trader_safebox/guard/nav.py",
++    "src/trader_safebox/guard/rules.py",
++    "src/trader_safebox/guard/shell.py",
++    "src/trader_safebox/guard/staleness.py",
++    "src/trader_safebox/guard/steps.py",
++    "src/trader_safebox/guard/view.py",
++    "src/trader_safebox/ledger.py",
++    "src/trader_safebox/mail/__init__.py",
++    "src/trader_safebox/mail/budget.py",
++    "src/trader_safebox/mail/data/__init__.py",
++    "src/trader_safebox/mail/data/templates.toml",
++    "src/trader_safebox/mail/identity.py",
++    "src/trader_safebox/mail/queue.py",
++    "src/trader_safebox/mail/sanitize.py",
++    "src/trader_safebox/mail/smtp.py",
++    "src/trader_safebox/mail/templates.py",
++    "src/trader_safebox/py.typed",
++    "src/trader_safebox/sbx.py",
++    "src/trader_safebox/selftest.py",
++    "src/trader_safebox/si/__init__.py",
++    "src/trader_safebox/si/data/__init__.py",
++    "src/trader_safebox/si/data/paths.toml",
++    "src/trader_safebox/sign/__init__.py",
++    "src/trader_safebox/sign/binance.py",
++    "src/trader_safebox/sign/bybit.py",
++    "src/trader_safebox/sign/kraken.py",
++    "src/trader_safebox/sign/okx.py",
++    "src/trader_safebox/sign/wsauth.py",
++    "src/trader_safebox/vault/__init__.py",
++    "src/trader_safebox/vault/clock.py",
++    "src/trader_safebox/vault/composition.py",
++    "src/trader_safebox/vault/entry_payload.py",
++    "src/trader_safebox/vault/envelope.py",
++    "src/trader_safebox/vault/errors.py",
++    "src/trader_safebox/vault/fileformat.py",
++    "src/trader_safebox/vault/filekeys.py",
++    "src/trader_safebox/vault/filevault.py",
++    "src/trader_safebox/vault/import_legacy.py",
++    "src/trader_safebox/vault/index_codec.py",
++    "src/trader_safebox/vault/init_owner.py",
++    "src/trader_safebox/vault/intake.py",
++    "src/trader_safebox/vault/keys.py",
++    "src/trader_safebox/vault/memory.py",
++    "src/trader_safebox/vault/scrub.py",
++    "src/trader_safebox/vault/secret.py",
++    "src/trader_safebox/vault/secret_scan.py",
++    "src/trader_safebox/vault/state_binding.py",
++    "src/trader_safebox/vault/subkeys.py",
++    "src/trader_safebox/vault/tls_ca.py",
++    "src/trader_safebox/vault/tls_owner.py",
++    "src/trader_safebox/vault/vault.py",
++    "src/trader_safebox/vault/vaultkey.py",
++    "src/trader_safebox/venues/__init__.py",
++    "src/trader_safebox/venues/binance.py",
++    "src/trader_safebox/venues/bybit.py",
++    "src/trader_safebox/venues/common.py",
++    "src/trader_safebox/venues/kraken.py",
++    "src/trader_safebox/venues/okx.py",
++    "src/trader_safebox/wire.py",
++    "tests/unit/service/default_ca_native_controls.py",
++    "tests/unit/service/default_ca_native_inputs.py",
++    "tests/unit/service/default_ca_native_issuer.py",
++    "tests/unit/service/test_default_ca_native_controls.py",
+ )
+ 
+ 
+@@ -562,11 +756,12 @@
+         require(type(pin) is str and re.fullmatch(r"[0-9a-f]{64}", pin))
+     require(hashlib.sha256(canonical(sources)).hexdigest() == document["source_sha256"])
+     artifacts = document["artifacts"]
+-    require(type(artifacts) is dict and set(artifacts) == set(WHEELS))
++    pins = payload_pins()
++    require(type(artifacts) is dict and set(artifacts) == set(pins))
+     for name, row in artifacts.items():
+         require(type(row) is dict and set(row) == {"sha256", "size"})
+         require(
+-            row["sha256"] == WHEELS[name]
++            row["sha256"] == pins[name]
+             and type(row["size"]) is int
+             and 0 < row["size"] <= MAX_WHEEL
+         )
+@@ -677,6 +872,7 @@
+         wheel_files(name, data)
+         require(_identity(path.lstat()) == _identity(before))
+         result[name] = data
++    result.update(_default_module().fresh_artifacts(source, cache, read=read))
+     return result
+ 
+ 
+@@ -948,6 +1144,25 @@
+     return module
+ 
+ 
++def _default_module() -> Any:  # noqa: ANN401 -- Fixed source companion, as with the original data helper.
++    name = "_linux_default_ca_control"
++    module = sys.modules.get(name)
++    if module is None:
++        specification = importlib.util.spec_from_file_location(
++            name, Path(__file__).with_name("linux_default_ca_control.py")
++        )
++        if specification is None or specification.loader is None:
++            raise RuntimeError("DEFAULT_CA_FIXED_COMPANION_UNAVAILABLE")
++        module = importlib.util.module_from_spec(specification)
++        sys.modules[name] = module
++        specification.loader.exec_module(module)
++    return module
++
++
++def payload_pins() -> dict[str, str]:
++    return {**WHEELS, **_default_module().BOOTSTRAP_PINS}
++
++
+ def _retire_graph(  # noqa: C901, PLR0912, PLR0913, PLR0915 -- One finite retirement lifetime mechanically extracted from run.
+     custody: Any,  # noqa: ANN401 -- Original protected resource module/owner interface.
+     data: Any,  # noqa: ANN401 -- Original protected resource module/owner interface.
+@@ -962,6 +1177,7 @@
+     payload: int,
+     directory: int,
+     primary: BaseException | None,
++    default_layout: Any = None,  # noqa: ANN401 -- Same actual original resource owner, not a replacement registry.
+ ) -> dict[str, object] | None:
+     cleanup = -1
+     window_report = None
+@@ -976,6 +1192,16 @@
+         try:
+             owner.retire(cleanup)
+         except BaseException as error:  # noqa: BLE001 -- Attempt all owned cleanup and preserve the actual primary.
++            errors.append(error)
++    if not errors and default_layout is not None:
++        try:
++            default_layout.retire(owner, cleanup)
++        except BaseException as error:  # noqa: BLE001 -- Keep original owner/debt until every fresh prefix can retire.
++            errors.append(error)
++    if default_layout is not None:
++        try:
++            default_layout.close()
++        except BaseException as error:  # noqa: BLE001 -- Attempt all independent FD cleanup and preserve the initiating error.
+             errors.append(error)
+     # Never seal/unlink fixed state while descendant retirement remains uncertain.
+     if not errors:
+@@ -1115,6 +1341,8 @@
+     data = None
+     signals = owner = window = None
+     window_report = None
++    default_layout = None
++    default_report = None
+     parents: dict[str, int] = {}
+     prefixes: list[Any] = []
+     children: list[tuple[str, int, int, int, dict[str, object]]] = []
+@@ -1131,7 +1359,7 @@
+         document = payload_document(raw_document)
+         source = custody._role_source_census(work, document, 3)  # noqa: SLF001 -- Original protected native FD/child/prefix custody primitive.
+         validate_source(source)
+-        require(set(os.listdir(payload)) == set(WHEELS))  # noqa: PTH208 -- Held native descriptor or transient proc FD inventory.
++        require(set(os.listdir(payload)) == set(payload_pins()))  # noqa: PTH208 -- Held native descriptor or transient proc FD inventory.
+         packages: dict[str, bytes] = {}
+         artifacts = {}
+         for name, wheel_pin in WHEELS.items():
+@@ -1142,6 +1370,14 @@
+             require(sum(map(len, packages.values())) <= MAX_EXPANDED)
+             require(document["artifacts"][name] == {"sha256": wheel_pin, "size": len(data)})
+             artifacts[name] = data
++        for artifact_name, artifact_pin in _default_module().BOOTSTRAP_PINS.items():
++            artifact_data = custody._role_file_bytes(payload, artifact_name, MAX_WHEEL)  # noqa: SLF001 -- Original protected artifact reader.
++            require(hashlib.sha256(artifact_data).hexdigest() == artifact_pin)
++            require(
++                document["artifacts"][artifact_name]
++                == {"sha256": artifact_pin, "size": len(artifact_data)}
++            )
++            artifacts[artifact_name] = artifact_data
+         custody._role_uid_preabsence(frozenset({1000, 1001, 1002, 1003}))  # noqa: SLF001 -- All actual users of the temporary directory window must be absent.
+         owner = custody._RoleChildren()  # noqa: SLF001 -- Includes the metadata-only UID1000 reader under the original owner/timer.
+         data = _data_module()
+@@ -1196,6 +1432,22 @@
+             prefix.root_attributes = info.st_mode, info.st_uid, info.st_gid
+             prefix.check_root()
+         _export(custody, source, packages)
++        saved_path = sys.path[:]
++        try:
++            sys.path[:0] = [
++                str(PUBLIC_PREFIX / "source"),
++                str(PUBLIC_PREFIX / "packages"),
++                str(PUBLIC_PREFIX / "source/src"),
++            ]
++            default_layout = _default_module().NativeDefaultLayout(
++                custody, data, parents, prefixes[0], directory
++            )
++            default_layout.create(source, artifacts, base)
++            default_report = default_layout.run()
++            require(_default_module().valid_report(default_report))
++            custody._role_uid_preabsence(frozenset({1010}))  # noqa: SLF001 -- All actual issuer children retired before Graph starts.
++        finally:
++            sys.path[:] = saved_path
+         auxiliary = _root_auxiliary_controls(custody, data, work)
+         core, deploy_core, portal, deploy_portal = _control_socketpairs()
+         sockets.extend((core, deploy_core, portal, deploy_portal))
+@@ -1254,6 +1506,7 @@
+             payload=payload,
+             directory=directory,
+             primary=sys.exception(),
++            default_layout=default_layout,
+         )
+     require(signals is not None and not signals.interrupted)
+     custody._role_active(3)  # noqa: SLF001 -- Original protected native FD/child/prefix custody primitive.
+@@ -1265,9 +1518,10 @@
+         "source_sha256": document["source_sha256"],
+         "source_files": len(source),
+         "fixture_sha256": FIXTURE_SHA256,
+-        "payload_files": len(WHEELS),
++        "payload_files": len(payload_pins()),
+         "roles": reports,
+         "auxiliary_controls": auxiliary,
++        "default_ca_control": default_report,
+         "data_window": window_report,
+         "native_witnesses": [row[4] for row in children],
+         "cleanup": "COMPLETE",
+@@ -1290,7 +1544,9 @@
+         return failure
+     if result.get("root_control_source") != pins:
+         return failure
+-    if not valid_data_window(report.get("data_window")):
++    if not valid_data_window(report.get("data_window")) or not _default_module().valid_report(
++        report.get("default_ca_control")
++    ):
+         return failure
+     expected = {
+         "format": FORMAT,
+@@ -1299,9 +1555,10 @@
+         "source_sha256": inputs.get("source_sha256"),
+         "source_files": inputs.get("source_files"),
+         "fixture_sha256": FIXTURE_SHA256,
+-        "payload_files": len(WHEELS),
++        "payload_files": len(payload_pins()),
+         "roles": {role: _expected_child(role) for role in ROLES},
+         "auxiliary_controls": AUXILIARY_RESULTS,
++        "default_ca_control": report.get("default_ca_control"),
+         "data_window": report["data_window"],
+         "cleanup": "COMPLETE",
+         "source_before_after_held": True,
+diff --git a/scripts/linux_trade_portal_data.py b/scripts/linux_trade_portal_data.py
+--- a/scripts/linux_trade_portal_data.py
++++ b/scripts/linux_trade_portal_data.py
+@@ -561,8 +561,10 @@
+ def retire_fresh_prefix(prefix: Any, custody: Any, timer: int, original_uid: int) -> None:  # noqa: ANN401, PLR0915 -- One held, freshly born prefix; one metadata-only retirement boundary.
+     """Metadata-only deletion of one freshly born, held prefix after ALL children reaped.
+ 
+-    No existing /data entry is visited here. Only the four successfully created
+-    case prefixes are eligible. No payload hashes or own-DATA authenticity census.
++    No existing /data entry is visited here. Only successfully born prefixes
++    retained by this same protected case are eligible: its original four Graph
++    prefixes plus the five literal DEFAULT fixture prefixes in NativeDefaultLayout.
++    No payload hashes or own-DATA authenticity census.
+     Unknown kind/link/device/UID or named replacement holds the prefix and fence.
+     """
+     prefix.check_root()
+diff --git a/scripts/native_default_ca.py b/scripts/native_default_ca.py
+--- /dev/null
++++ b/scripts/native_default_ca.py
+@@ -0,0 +1,35 @@
++"""Closed test entry staged by the original Root case; no public runner/UID/path ABI."""
++
++from __future__ import annotations
++
++import sys
++
++
++def main() -> int:
++    # The original case owns and exported these literal paths before any child.
++    sys.path[:0] = [
++        "/run/trader-trade-portal-control/packages",
++        "/run/trader-trade-portal-control/source/src",
++        "/run/trader-trade-portal-control/source",
++    ]
++    if tuple(sys.argv[1:]) == ("--issuer",):
++        from tests.unit.service.default_ca_native_issuer import run_issuer  # noqa: PLC0415 -- Fixed declared child.
++
++        return run_issuer()
++    if tuple(sys.argv[1:]) == ("--owner",):
++        from tests.unit.service.default_ca_native_controls import owner_role  # noqa: PLC0415 -- Fixed nativeRoot child.
++
++        return owner_role()
++    if tuple(sys.argv[1:]) == ("--owner-cancel",):
++        from tests.unit.service.default_ca_native_controls import owner_role  # noqa: PLC0415 -- Same fixed Root role; actual owned issuer is paused by its parent.
++
++        return owner_role(cancel_inflight=True)
++    if tuple(sys.argv[1:]) == ("--portal",):
++        from tests.unit.service.default_ca_native_controls import portal_role  # noqa: PLC0415 -- Fixed native1002 child.
++
++        return portal_role()
++    return 78
++
++
++if __name__ == "__main__":
++    raise SystemExit(main())
+diff --git a/tests/unit/service/default_ca_native_controls.py b/tests/unit/service/default_ca_native_controls.py
+--- /dev/null
++++ b/tests/unit/service/default_ca_native_controls.py
+@@ -0,0 +1,834 @@
++"""CACHE native DEFAULT-CA mechanism control, never installed-image acceptance.
++
++Only the existing protected core-trade-portal Root case may call run_controls.
++The original180s outer timer, role owner and prefix retirement remain authoritative.
++All native launches use the original Kernel and literal roles/paths. No bootstrap
++configuration, private CA payload, provider endpoint or user credential is read.
++"""
++
++from __future__ import annotations
++
++import hashlib
++import json
++import os
++import select
++import signal
++import socket
++import ssl
++import stat
++import sys
++from dataclasses import dataclass
++from functools import partial
++from pathlib import Path
++from typing import TYPE_CHECKING, Any, cast
++
++from deploy.router import portal_tls as tls
++from deploy.router import supervisor as kernel
++from deploy.router import supervisor_image as image
++
++from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
++from tests.unit.service.default_ca_native_inputs import declared_public_records
++from trader_safebox.vault.init_owner import HELD_PATHS
++
++if TYPE_CHECKING:
++    from collections.abc import Callable, Mapping
++
++WAIT_NS = FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
++NS = 1_000_000_000
++PUBLIC = Path("/run/trader-trade-portal-control")
++OWNER_HOME = PUBLIC / "default-ca"
++OWNER_REPORT = OWNER_HOME / "owner-public.json"
++CANCEL_REPORT = OWNER_HOME / "cancel-public.json"
++LEAF_REPORT = Path("/run/trader-portal/native-default-leaf-public.json")
++ISSUER_REPORT = Path("/run/trader-sbox/native-default-public.json")
++LIB = Path("/usr/local/lib/trader-vps")
++ENTRY = LIB / "native_default_ca.py"
++PYTHON = Path("/opt/sbox-bootstrap/venv/bin/python")
++CORE = Path("/run/trader-core/core.sock")
++HOST = "127.0.0.1"
++PORT = 8443
++SERVER_NAME = "172.31.0.2"  # Original issued Portal SAN; loopback is declared test transport.
++CONTROL = OWNER_HOME / "run/control.sock"
++REPORT_LIMIT = 4096
++CONTROL_LIMIT = 65536
++LOG_LIMIT = 128 * 1024
++SBOX_UID = 1010
++DIRECTORY = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC
++ENV = {"PATH": "/usr/sbin:/usr/bin:/bin", "LANG": "C.UTF-8", "LC_ALL": "C.UTF-8", "HOME": "/"}
++# Fixed declared synthetic32-byte key; never a real environment/config read.
++KEY_DATA = b"current=tvk1.VFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFQ.6CdQBA\nnext=\n"
++
++
++class NativeControlRefusedError(ValueError):
++    """No native/default credit follows a refused mechanism or uncertain cleanup."""
++
++
++def require(condition: bool, reason: str) -> None:
++    if not condition:
++        raise NativeControlRefusedError(reason)
++
++
++def close_all(actions: tuple[Callable[[], None], ...], primary: BaseException | None) -> None:
++    errors: list[BaseException] = []
++    for action in actions:
++        try:
++            action()
++        except BaseException as error:  # noqa: BLE001 -- Every independent owned resource retires once.
++            errors.append(error)
++    if errors:
++        debt = BaseExceptionGroup("default CA native cleanup", errors)
++        if primary is not None:
++            primary.add_note("DEFAULT_CA_NATIVE_RETIREMENT_UNCONFIRMED")
++            raise primary from debt
++        raise NativeControlRefusedError("DEFAULT_CA_NATIVE_RETIREMENT_UNCONFIRMED") from debt
++
++
++def _profile_root() -> dict[str, int]:
++    """Measure actual P6 target facts; do not infer DAC from a different target."""
++    require(sys.platform == "linux" and os.uname().machine == "aarch64", "NATIVE_P6_TEST_REQUIRED")
++    require(os.getresuid() == (0,) * 3 and os.getresgid() == (0,) * 3, "ACTUAL_ROOT_REQUIRED")
++    rows = dict(
++        line.split(":", 1)
++        for line in Path("/proc/self/status").read_text(encoding="ascii").splitlines()
++        if ":" in line
++    )
++    caps = {name: int(rows[name].strip(), 16) for name in ("CapEff", "CapPrm", "CapBnd")}
++    # Original ordinary Supervisor state is uid1001, owner-writable only. Do not
++    # relabel it Root-owned, use maintenance mode, or add a capability to pass.
++    require(bool(caps["CapEff"] & (1 << 1)), "ORIGINAL_ROOT_DAC_STATE_PROFILE_REQUIRED")
++    return caps
++
++
++def _native_leaf_profile() -> None:
++    require(
++        os.getresuid() == (1002,) * 3 and os.getresgid() == (1002,) * 3, "ACTUAL_PORTAL_REQUIRED"
++    )
++    require(os.getgroups() == [1004], "ORIGINAL_PORTAL_GROUP_REQUIRED")
++    rows = dict(
++        line.split(":", 1)
++        for line in Path("/proc/self/status").read_text(encoding="ascii").splitlines()
++        if ":" in line
++    )
++    require(rows["NoNewPrivs"].strip() == "1", "PORTAL_NNP_REQUIRED")
++    require(
++        all(
++            int(rows[name].strip(), 16) == 0
++            for name in ("CapInh", "CapPrm", "CapEff", "CapBnd", "CapAmb")
++        ),
++        "PORTAL_ZERO_CAPS_REQUIRED",
++    )
++
++
++def _write_new(path: Path, value: bytes, mode: int) -> None:
++    descriptor = os.open(
++        path, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW | os.O_CLOEXEC, mode
++    )
++    try:
++        os.fchmod(descriptor, mode)
++        view = memoryview(value)
++        try:
++            while view:
++                count = os.write(descriptor, view)
++                require(count > 0, "PUBLIC_WRITE_FAILED")
++                view = view[count:]
++        finally:
++            view.release()
++        os.fsync(descriptor)
++    finally:
++        close_all((lambda: os.close(descriptor),), sys.exception())
++
++
++def _read_public(path: Path, expected_uid: int, mode: int) -> dict[str, object]:
++    descriptor = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC)
++    try:
++        before = os.fstat(descriptor)
++        require(
++            stat.S_ISREG(before.st_mode)
++            and (before.st_uid, before.st_gid) == (expected_uid,) * 2
++            and stat.S_IMODE(before.st_mode) == mode
++            and before.st_nlink == 1
++            and before.st_size <= REPORT_LIMIT,
++            "PUBLIC_REPORT_CUSTODY",
++        )
++        raw = os.pread(descriptor, REPORT_LIMIT + 1, 0)
++        after = os.fstat(descriptor)
++        require(
++            (before.st_dev, before.st_ino, before.st_size, before.st_mtime_ns, before.st_ctime_ns)
++            == (after.st_dev, after.st_ino, after.st_size, after.st_mtime_ns, after.st_ctime_ns)
++            and len(raw) == before.st_size,
++            "PUBLIC_REPORT_CHANGED",
++        )
++        value = json.loads(raw)
++        require(type(value) is dict, "PUBLIC_REPORT_TYPE")
++        return cast("dict[str, object]", value)
++    finally:
++        close_all((lambda: os.close(descriptor),), sys.exception())
++
++
++def _budget() -> tls.Budget:
++    clock = kernel.NativeClock()
++    return tls.Budget(clock, clock.mono_ns() + WAIT_NS, lambda: False)
++
++
++def _sleep_tick(deadline: int) -> None:
++    remaining = (deadline - kernel.NativeClock.mono_ns()) / NS
++    require(remaining > 0, "FUNCTIONAL_CONTROL_EXPIRED")
++    select.select([], [], [], min(0.01, remaining))
++
++
++def _public_ca(budget: tls.Budget) -> tuple[str, str]:
++    reply = tls.request({"operation": "public_ca"}, budget)
++    return tls._public_ca(reply, budget.clock), str(reply["ca_sha256"])
++
++
++def _ready_public_ca() -> tuple[str, str]:
++    budget = _budget()  # One unchanged functional horizon across startup retries.
++    while True:
++        try:
++            return _public_ca(budget)
++        except (FileNotFoundError, ConnectionRefusedError):
++            _sleep_tick(budget.deadline_ns)
++
++
++def _control(request: Mapping[str, object]) -> dict[str, object]:
++    budget = _budget()
++    channel = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
++    try:
++        channel.settimeout(budget.remaining())
++        channel.connect(str(CONTROL))
++        channel.sendall(json.dumps(request, separators=(",", ":")).encode("ascii") + b"\n")
++        chunks = bytearray()
++        while not chunks.endswith(b"\n"):
++            channel.settimeout(budget.remaining())
++            piece = channel.recv(min(4096, CONTROL_LIMIT + 1 - len(chunks)))
++            require(bool(piece), "SUPERVISOR_REPLY_EOF")
++            chunks.extend(piece)
++            require(len(chunks) <= CONTROL_LIMIT, "SUPERVISOR_REPLY_LIMIT")
++        reply = json.loads(chunks)
++        require(type(reply) is dict, "SUPERVISOR_REPLY_TYPE")
++        return cast("dict[str, object]", reply)
++
++    finally:
++        close_all((channel.close,), sys.exception())
++
++
++def _running(previous: int | None = None) -> int:
++    # Two functional windows include the original real30-second ClockGate; do
++    # not fake readiness or alter its native clock/stability requirement.
++    deadline = kernel.NativeClock.mono_ns() + 2 * WAIT_NS
++    while True:
++        try:
++            services = _control({"verb": "status"})["services"]
++            if type(services) is not dict:
++                raise NativeControlRefusedError("SUPERVISOR_SERVICES_TYPE")
++            portal = services["portal"]
++            if type(portal) is not dict:
++                raise NativeControlRefusedError("SUPERVISOR_PORTAL_TYPE")
++            pid = portal["pid"]
++            if portal["state"] == "RUNNING" and type(pid) is int and pid != previous:
++                sshd = services.get("sshd")
++                require(
++                    type(sshd) is dict
++                    and sshd.get("state") == "RUNNING"
++                    and type(sshd.get("pid")) is int
++                    and sshd["pid"] > 0,
++                    "ACTUAL_ORIGINAL_SSHD_REQUIRED",
++                )
++                return pid
++        except (FileNotFoundError, ConnectionRefusedError):
++            pass
++        _sleep_tick(deadline)
++
++
++def _handshake(ca: str, portal: int) -> str:
++    context = ssl.create_default_context(cadata=ca)
++    budget = _budget()
++    plain = socket.create_connection((HOST, PORT), timeout=budget.remaining())
++    channel = None
++    try:
++        channel = context.wrap_socket(plain, server_hostname=SERVER_NAME)
++        channel.settimeout(budget.remaining())
++        certificate = channel.getpeercert(binary_form=True)
++        if not isinstance(certificate, bytes) or not certificate:
++            raise NativeControlRefusedError("ACTUAL_LEAF_REQUIRED")
++        channel.sendall(
++            b"GET /healthz HTTP/1.1\r\nHost: 127.0.0.1:8443\r\nConnection: close\r\n\r\n"
++        )
++        require(channel.recv(4096).startswith(b"HTTP/1.1 "), "ACTUAL_HTTPS_REQUIRED")
++    finally:
++        close_all(
++            (*(item.close for item in (channel,) if item is not None), plain.close), sys.exception()
++        )
++    # The actual1002 process records its own post-loader FD census before the
++    # listener. Do not require Root to gain ptrace authority over a dropped UID.
++    leaf = _read_public(LEAF_REPORT, 1002, 0o444)
++    require(
++        leaf == {"pid": portal, "uid": 1002, "original_fd7_consumed": True},
++        "ACTUAL_PORTAL_FD7_WITNESS_REQUIRED",
++    )
++    return hashlib.sha256(certificate).hexdigest()
++
++
++def _ready_handshake(ca: str, portal: int) -> str:
++    deadline = kernel.NativeClock.mono_ns() + WAIT_NS
++    while True:
++        try:
++            return _handshake(ca, portal)
++        except ConnectionRefusedError:
++            # RUNNING is the original fork witness; listener readiness is a
++            # separate actual observed boundary. Invalid certificates refuse.
++            _sleep_tick(deadline)
++
++
++def portal_role() -> int:
++    """Actual1002 leaf-only inherited loader, explicit public fixture settings."""
++    from trader_dash.app import create_app  # noqa: PLC0415 -- Only actual1002 imports product application.
++    from trader_dash.server import ServerSettings, _inherited_tls_context, build_server  # noqa: PLC0415 -- Only actual1002 imports product application.
++
++    _native_leaf_profile()
++    settings = ServerSettings(HOST, PORT, CORE)
++    context = _inherited_tls_context()  # Consumes actual Root0400 sealed FD7.
++    for entry in Path("/proc/self/fd").iterdir():
++        try:
++            target = str(entry.readlink())
++        except FileNotFoundError:
++            continue
++        require("memfd:portal-leaf-tls" not in target, "INHERITED_TLS_FD_RETAINED")
++    temporary = LEAF_REPORT.with_name(f".native-default-leaf-{os.getpid()}")
++    _write_new(
++        temporary,
++        json.dumps(
++            {"pid": os.getpid(), "uid": os.getuid(), "original_fd7_consumed": True},
++            separators=(",", ":"),
++        ).encode("ascii"),
++        0o444,
++    )
++    temporary.replace(LEAF_REPORT)
++    application = create_app(settings.core_path, settings.request_policy())
++    build_server(settings, application, tls_context=context).run()
++    return 0
++
++
++def _proc_bytes(path: Path, limit: int) -> bytes:
++    descriptor = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC)
++    raw = bytearray()
++    try:
++        while len(raw) <= limit:
++            piece = os.read(descriptor, min(65536, limit + 1 - len(raw)))
++            if not piece:
++                return bytes(raw)
++            raw.extend(piece)
++        raise NativeControlRefusedError("NATIVE_PROC_VIEW_LIMIT")
++    finally:
++        close_all((partial(os.close, descriptor),), sys.exception())
++
++
++def _connected_worker(operation: tls._Job) -> dict[str, int]:
++    """Actual unreaped owned child/socket facts, captured at the native read."""
++    child = operation.child
++    if child is None or child.pid_fd is None:
++        raise NativeControlRefusedError("ACTUAL_ROOT_WORKER_REQUIRED")
++    while True:
++        now = kernel.NativeClock.mono_ns()
++        require(now < operation.deadline_ns, "ORIGINAL_JOB_HORIZON_MUST_REMAIN")
++        require(not select.select([child.pid_fd], [], [], 0)[0], "ROOT_WORKER_EXITED_BEFORE_SOCKET")
++        before = kernel._proc_group_record(child.pid)
++        inodes: dict[int, int] = {}
++        for entry in Path(f"/proc/{child.pid}/fd").iterdir():
++            try:
++                target = str(entry.readlink())
++            except FileNotFoundError:
++                continue
++            if target.startswith("socket:[") and target.endswith("]"):
++                inodes[int(target[8:-1])] = int(entry.name)
++        rows = _proc_bytes(Path("/proc/net/unix"), 1024 * 1024).splitlines()[1:]
++        matched = [
++            int(row.split()[6])
++            for row in rows
++            if len(row.split()) >= 7
++            and row.split()[4:6] == [b"0001", b"03"]
++            and int(row.split()[6]) in inodes
++        ]
++        if len(matched) == 1:
++            status = _proc_bytes(Path(f"/proc/{child.pid}/status"), 65536)
++            ids = dict(line.split(b":", 1) for line in status.splitlines() if b":" in line)
++            require(
++                ids[b"Uid"].split() == [b"0"] * 4 and ids[b"Gid"].split() == [b"0"] * 4,
++                "ACTUAL_ROOT_WORKER_UID_REQUIRED",
++            )
++            require(
++                before == kernel._proc_group_record(child.pid)
++                and before[:3] == (os.getpid(), child.pid, child.pid),
++                "ROOT_WORKER_BIRTH_CHANGED",
++            )
++            require(
++                not select.select([child.pid_fd], [], [], 0)[0], "ROOT_WORKER_EXITED_AT_SOCKET_READ"
++            )
++            observed = kernel.NativeClock.mono_ns()
++            require(observed < operation.deadline_ns, "ORIGINAL_JOB_HORIZON_MUST_REMAIN")
++            return {
++                "worker_pid": child.pid,
++                "worker_start_ticks": before[3],
++                "socket_inode": matched[0],
++                "socket_fd": inodes[matched[0]],
++                "observed_mono_ns": observed,
++                "original_deadline_ns": operation.deadline_ns,
++            }
++        _sleep_tick(operation.deadline_ns)
++
++
++def _save_cancel_report(cancelling: tls._Job, socket_facts: dict[str, int] | None) -> None:
++    status = cancelling.wait_status
++    require(
++        status is not None and os.WIFSIGNALED(status) and os.WTERMSIG(status) == signal.SIGKILL,
++        "ACTUAL_CANCELLED_WORKER_MUST_REAP_SIGKILL",
++    )
++    require(not tls.ROOT.exists(), "CANCEL_BEFORE_KEY_EFFECTS_REQUIRED")
++    report: dict[str, object] = {
++        "actual_worker_socket": socket_facts,
++        "worker_reaped_sigkill": True,
++        "wait_status": status,
++        "owner_cleanup_complete": True,
++        "root_tls_absent": True,
++        "terminal_mono_ns": kernel.NativeClock.mono_ns(),
++        "production_budgets": None,
++    }
++    _write_new(CANCEL_REPORT, json.dumps(report, separators=(",", ":")).encode("ascii"), 0o400)
++
++
++def _service_specs() -> tuple[kernel.ServiceSpec, kernel.ServiceSpec]:
++    sshd = kernel.ServiceSpec(
++        "sshd",
++        (
++            "/usr/sbin/sshd",
++            "-D",
++            "-e",
++            "-f",
++            "/dev/null",
++            "-p",
++            "22022",
++            "-o",
++            f"HostKey={OWNER_HOME / 'ssh-host-key'}",
++            "-o",
++            f"PidFile={OWNER_HOME / 'ssh.pid'}",
++            "-o",
++            "PasswordAuthentication=no",
++            "-o",
++            "PubkeyAuthentication=no",
++            "-o",
++            "KbdInteractiveAuthentication=no",
++            "-o",
++            "PermitRootLogin=no",
++            "-o",
++            "ListenAddress=127.0.0.1",
++        ),
++        Path("/"),
++    )
++    portal = kernel.ServiceSpec(
++        "portal", (str(PYTHON), "-I", "-B", str(ENTRY), "--portal"), Path("/"), (1004,)
++    )
++    return sshd, portal
++
++
++def owner_role(*, cancel_inflight: bool = False) -> int:
++    """The original Supervisor selector/tick/reap/stop is the only Root watch."""
++    caps = _profile_root()
++    keys = kernel.KeyPayload.take_fifo(3)
++    handles: list[kernel.SafeDirectory] = []
++    sink = None
++    supervisor = None
++    owner = None
++    clock = kernel.NativeClock()
++    started = clock.mono_ns()
++    try:
++        run = kernel.SafeDirectory(OWNER_HOME / "run", 0)
++        handles.append(run)
++        logs = kernel.SafeDirectory(OWNER_HOME / "logs", 0)
++        handles.append(logs)
++        state = kernel.SafeDirectory(OWNER_HOME / "state", 1001)
++        handles.append(state)
++        sink = kernel.LogSink(logs, keys, sys.stdout)
++        supervisor = kernel.Supervisor(
++            _service_specs(),
++            clock=clock,
++            keys=keys,
++            run=run,
++            logs=sink,
++            state=state,
++            heartbeat=None,
++            build_utc_ns=0,
++            watchdog_poll_s=None,
++        )
++        require(not tls.ROOT.exists(), "FRESH_ROOT_TLS_REQUIRED")
++        unqualified = tls.Owner(kernel, supervisor)
++        unqualified.tick(clock.mono_ns(), clock.wall_ns(), stopping=False)
++        require(
++            not unqualified.qualified() and not unqualified.owns_job() and not tls.ROOT.exists(),
++            "DEFAULT_NONE_MUST_HOLD_BEFORE_EFFECTS",
++        )
++        unqualified.close()
++        owner = tls.Owner(
++            kernel, supervisor, operation_timeout_ns=WAIT_NS, retirement_timeout_ns=WAIT_NS
++        )
++        supervisor.bind_portal_tls(owner)
++        supervisor.listen(1005)
++        cancelling = None
++        socket_facts = None
++        if cancel_inflight:
++            owner.tick(clock.mono_ns(), clock.wall_ns(), stopping=False)
++            cancelling = owner.job  # Exact real registered operation, never a stand-in.
++            if cancelling is None:
++                raise NativeControlRefusedError("ACTUAL_INFLIGHT_JOB_REQUIRED")
++            socket_facts = _connected_worker(cancelling)
++            require(not tls.ROOT.exists(), "BLOCKED_PUBLIC_CA_MUST_PRECEDE_KEY_EFFECTS")
++            supervisor.stop(clock.mono_ns())
++        supervisor.serve()
++        require(
++            owner.can_close()
++            and not owner.owns_job()
++            and not owner.fd_debt
++            and not owner.launch_deadlines,
++            "ORIGINAL_OWNER_CLEANUP_UNCONFIRMED",
++        )
++        if cancelling is not None:
++            _save_cancel_report(cancelling, socket_facts)
++            return 0
++        current = tls.current_generation(kernel, clock)
++        if current is None:
++            raise NativeControlRefusedError("DURABLE_PAIR_REQUIRED")
++        _, info = current
++        report = {
++            "scope": "verified-bound-native-mechanism-only",
++            "default_none_held": True,
++            "original_supervisor_watch": True,
++            "owner_cleanup_complete": True,
++            "generation": current[0],
++            "leaf_sha256": info.sha256,
++            "not_after_ns": info.not_after_ns,
++            "started_mono_ns": started,
++            "terminal_mono_ns": clock.mono_ns(),
++            "caps": caps,
++            "calendar_not_elapsed": True,
++            "production_budgets": None,
++            "installed_image_accepted": False,
++        }
++        _write_new(OWNER_REPORT, json.dumps(report, separators=(",", ":")).encode("ascii"), 0o400)
++        return 0
++    finally:
++        actions = tuple(item.close for item in (supervisor, sink) if item is not None)
++        close_all(
++            (*actions, *(handle.close for handle in reversed(handles)), keys.close), sys.exception()
++        )
++
++
++@dataclass
++class OwnedChild:
++    child: kernel.Child
++    bytes_drained: int = 0
++    eof: bool = False
++
++    def drain(self) -> None:
++        try:
++            raw = os.read(self.child.log_fd, 4096)
++        except BlockingIOError:
++            return
++        self.eof = not raw
++        self.bytes_drained += len(raw)
++        require(self.bytes_drained <= LOG_LIMIT, "NATIVE_CHILD_LOG_LIMIT")
++        # Never emit arbitrary issuer/helper backend output or private material.
++
++    def stop(self) -> None:
++        descriptor = self.child.pid_fd
++        if descriptor is None:
++            raise NativeControlRefusedError("ACTUAL_CHILD_PIDFD_REQUIRED")
++        terminal = os.waitid(os.P_PIDFD, descriptor, os.WEXITED | os.WNOHANG | os.WNOWAIT)
++        require(
++            terminal is None or terminal.si_pid == self.child.pid, "ACTUAL_OWNED_CHILD_REQUIRED"
++        )
++        if terminal is None:
++            signal.pidfd_send_signal(descriptor, signal.SIGTERM)
++        deadline = kernel.NativeClock.mono_ns() + 2 * WAIT_NS
++        while not select.select([descriptor], [], [], 0)[0]:
++            remaining = (deadline - kernel.NativeClock.mono_ns()) / NS
++            require(remaining > 0, "NATIVE_CHILD_RETIREMENT_UNCONFIRMED")
++            ready, _, _ = select.select(
++                [descriptor, *(() if self.eof else (self.child.log_fd,))],
++                [],
++                [],
++                min(remaining, 0.01),
++            )
++            if self.child.log_fd in ready:
++                self.drain()
++        result = os.waitid(os.P_PIDFD, descriptor, os.WEXITED)
++        require(
++            result is not None
++            and result.si_pid == self.child.pid
++            and result.si_code == os.CLD_EXITED
++            and result.si_status == 0,
++            "NATIVE_CHILD_TERMINAL_REFUSED",
++        )
++
++    def close(self) -> None:
++        # The outer original RoleChildren still owns a nonterminal/uncertain
++        # child and every descendant. Never consume a PID or claim cleanup here
++        # if the original graceful watch failed; outer retirement keeps debt.
++        primary = sys.exception()
++        try:
++            self.stop()
++        finally:
++            actions: tuple[Callable[[], None], ...] = (partial(os.close, self.child.log_fd),)
++            if self.child.pid_fd is not None:
++                actions += (partial(os.close, self.child.pid_fd),)
++            close_all(actions, sys.exception() or primary)
++
++
++def _issuer_transition(issuer: OwnedChild, number: int) -> dict[str, int]:
++    descriptor = issuer.child.pid_fd
++    if descriptor is None:
++        raise NativeControlRefusedError("ACTUAL_ISSUER_PIDFD_REQUIRED")
++    require(number in {signal.SIGSTOP, signal.SIGCONT}, "CLOSED_ISSUER_TRANSITION_REQUIRED")
++    terminal = os.waitid(os.P_PIDFD, descriptor, os.WEXITED | os.WNOHANG | os.WNOWAIT)
++    require(terminal is None, "ACTUAL_LIVE_ISSUER_CHILD_REQUIRED")
++    fdinfo = _proc_bytes(Path(f"/proc/self/fdinfo/{descriptor}"), 65536)
++    fields = dict(line.split(b":", 1) for line in fdinfo.splitlines() if b":" in line)
++    require(
++        fields.get(b"Pid", b"").strip() == str(issuer.child.pid).encode("ascii"),
++        "ACTUAL_ISSUER_PIDFD_BINDING_REQUIRED",
++    )
++    status = _proc_bytes(Path(f"/proc/{issuer.child.pid}/status"), 65536)
++    fields = dict(line.split(b":", 1) for line in status.splitlines() if b":" in line)
++    require(
++        fields.get(b"Uid", b"").split() == [str(SBOX_UID).encode("ascii")] * 4,
++        "ACTUAL_ISSUER_UID_REQUIRED",
++    )
++    signal.pidfd_send_signal(descriptor, number)
++    deadline = kernel.NativeClock.mono_ns() + WAIT_NS
++    flags = os.WSTOPPED if number == signal.SIGSTOP else os.WCONTINUED
++    code = os.CLD_STOPPED if number == signal.SIGSTOP else os.CLD_CONTINUED
++    while True:
++        require(not select.select([descriptor], [], [], 0)[0], "ISSUER_EXITED_AT_TRANSITION")
++        event = os.waitid(os.P_PIDFD, descriptor, flags | os.WNOHANG | os.WNOWAIT)
++        if event is not None:
++            require(
++                event.si_pid == issuer.child.pid
++                and event.si_code == code
++                and event.si_status == number,
++                "ACTUAL_ISSUER_TRANSITION_REFUSED",
++            )
++            return {
++                "issuer_pid": issuer.child.pid,
++                "signal": number,
++                "observed_mono_ns": kernel.NativeClock.mono_ns(),
++            }
++        _sleep_tick(deadline)
++
++
++def _launch(mode: str, keys: kernel.KeyPayload, metadata: tuple[int, ...] = ()) -> OwnedChild:
++    require(mode in {"issuer", "owner", "owner-cancel"}, "CLOSED_NATIVE_MODE_REQUIRED")
++    incoming = keys.pipe(uid=SBOX_UID if mode == "issuer" else 0)
++    owned = None
++    try:
++        command: tuple[str, ...] = (str(PYTHON), "-I", "-B", str(ENTRY), "--" + mode)
++        if mode == "issuer":
++            command = kernel.ServiceSpec("sbox", command, Path("/")).command()
++        owned = OwnedChild(
++            kernel._fork_exec(
++                command, Path("/"), ENV, incoming, track_pidfd=True, metadata=metadata
++            )
++        )
++        closing, incoming = incoming, -1
++        os.close(closing)  # Complete temporary retirement before transferring child custody.
++        return owned  # noqa: TRY300 -- Transfer only after temporary close succeeds.
++    except BaseException:
++        if owned is not None:
++            close_all((owned.close,), sys.exception())
++        raise
++    finally:
++        if incoming >= 0:
++            close_all((partial(os.close, incoming),), sys.exception())
++
++
++def prepare_fixed_data() -> None:
++    """Fresh case-owned descendants only; outer original prefixes already held."""
++    from cryptography.hazmat.primitives import serialization  # noqa: PLC0415 -- Only admitted Root fixture initializes test SSH key.
++    from cryptography.hazmat.primitives.asymmetric import ed25519  # noqa: PLC0415 -- Only admitted Root fixture initializes test SSH key.
++
++    require(not any(OWNER_HOME.iterdir()), "FRESH_HELD_OWNER_HOME_REQUIRED")
++    for name, uid in (("run", 0), ("logs", 0), ("state", 1001)):
++        path = OWNER_HOME / name
++        path.mkdir(mode=0o700)
++        descriptor = os.open(path, DIRECTORY)
++        try:
++            os.fchown(descriptor, uid, uid)
++            os.fchmod(descriptor, 0o700)
++        finally:
++            close_all((partial(os.close, descriptor),), sys.exception())
++    # Only declared ephemeral SSH fixture material; no real host key/config read.
++    ssh_key = ed25519.Ed25519PrivateKey.generate()
++    _write_new(
++        OWNER_HOME / "ssh-host-key",
++        ssh_key.private_bytes(
++            serialization.Encoding.PEM,
++            serialization.PrivateFormat.OpenSSH,
++            serialization.NoEncryption(),
++        ),
++        0o600,
++    )
++    del ssh_key
++    sbweb = Path("/data/root-control/native-default-sbweb")
++    sbweb.mkdir(mode=0o700)
++    directory = kernel.SafeDirectory(sbweb, 0)
++    try:
++        private, csr = tls.key_and_csr(directory, _budget())
++        del private  # Root owns original0600 key; only its publicCSR goes to1010.
++        _write_new(
++            Path("/run/trader-sbox/native-default-sbweb.csr.pem"), csr.encode("ascii"), 0o444
++        )
++    finally:
++        close_all((directory.close,), sys.exception())
++
++
++def _cancel_owned_worker(
++    issuer: OwnedChild, keys: kernel.KeyPayload, children: list[OwnedChild]
++) -> dict[str, object]:
++    issuer_pidfd = issuer.child.pid_fd
++    if issuer_pidfd is None:
++        raise NativeControlRefusedError("ACTUAL_ISSUER_PIDFD_REQUIRED")
++    paused = False
++    continued: dict[str, int] | None = None
++    try:
++        paused = True  # Once signal is attempted, uncertain stop also requires actual resume.
++        stopped = _issuer_transition(issuer, signal.SIGSTOP)
++        cancelled_root = _launch("owner-cancel", keys)
++        children.append(cancelled_root)
++        deadline = kernel.NativeClock.mono_ns() + WAIT_NS
++        while not CANCEL_REPORT.exists():
++            cancelled_root.drain()
++            _sleep_tick(deadline)
++        children.remove(cancelled_root)
++        cancelled_root.close()
++        cancelled = _read_public(CANCEL_REPORT, 0, 0o400)
++    finally:
++        if paused:
++            primary = sys.exception()
++            try:
++                continued = _issuer_transition(issuer, signal.SIGCONT)
++            except BaseException as error:
++                if primary is not None:
++                    primary.add_note("ACTUAL_ISSUER_RESUME_UNCONFIRMED")
++                    raise primary from error
++                raise
++
++    if continued is None:
++        raise NativeControlRefusedError("ACTUAL_ISSUER_RESUME_REQUIRED")
++    return {"control": cancelled, "issuer_stop": stopped, "issuer_continue": continued}
++
++
++def run_controls(custody: Any) -> dict[str, object]:  # noqa: PLR0915 -- Protected original Root role module, no public runner API.
++    """Requires fresh original-owned fixed layout; staging is a separate proposal."""
++    require(
++        sys.modules.get("_governed_installed_role_control") is custody,
++        "ORIGINAL_ROOT_ROLE_REQUIRED",
++    )
++    custody._role_active(3)  # Same unchanged original180s lifetime.
++    caps = _profile_root()  # Before keys, Vault, CSR, workers or filesystem effects.
++    basis = (
++        image._sbox_program()
++    )  # Original installed-source producer/census, never invented basis.
++    records = declared_public_records(basis)
++    require(not any(Path(name).exists() for name in records), "FRESH_ORIGINAL_METADATA_REQUIRED")
++    require(
++        not tls.ROOT.exists() and not OWNER_REPORT.exists(), "FRESH_OWNED_DEFAULT_LAYOUT_REQUIRED"
++    )
++    prepare_fixed_data()
++    # Root prefix creation, exact staged Source17 and genuine installed venv/source
++    # must already be owned by the original case before this finite helper runs.
++    for name, raw in records.items():
++        _write_new(Path(name), raw, 0o400)
++    metadata: list[int] = []
++    children: list[OwnedChild] = []
++    keys = kernel.KeyPayload(bytearray(KEY_DATA))
++    try:
++        for name in HELD_PATHS:
++            metadata.append(os.open(name, os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC))  # noqa: PERF401 -- Retain each FD before a later open can refuse.
++        issuer = _launch("issuer", keys, tuple(metadata))
++        children.append(issuer)
++        deadline = kernel.NativeClock.mono_ns() + WAIT_NS
++        while not ISSUER_REPORT.exists():
++            issuer.drain()
++            _sleep_tick(deadline)
++        initial = _read_public(ISSUER_REPORT, SBOX_UID, 0o644)
++        require(
++            initial.get("fresh_fixture_setup") is True and initial.get("uid") == SBOX_UID,
++            "REAL_FRESH_ISSUER_REQUIRED",
++        )
++        ca, ca_hash = _ready_public_ca()
++        cancelled = _cancel_owned_worker(issuer, keys, children)
++        root = _launch("owner", keys)
++        children.append(root)
++        first_pid = _running()
++        first_leaf = _ready_handshake(ca, first_pid)
++        accepted = _control({"verb": "restart", "service": "portal"})
++        require(accepted == {"accepted": True}, "ORIGINAL_RESTART_REFUSED")
++        second_pid = _running(first_pid)
++        require(
++            _ready_handshake(ca, second_pid) == first_leaf,
++            "PORTAL_RESTART_MUST_REUSE_RETAINED_PAIR",
++        )
++        children.remove(root)
++        root.close()
++        owner_report = _read_public(OWNER_REPORT, 0, 0o400)
++        require(
++            owner_report.get("owner_cleanup_complete") is True
++            and owner_report.get("leaf_sha256") == first_leaf,
++            "ORIGINAL_ROOT_WATCH_RETIREMENT_REQUIRED",
++        )
++        children.remove(issuer)
++        issuer.close()
++        terminal = _read_public(ISSUER_REPORT, SBOX_UID, 0o644)
++        require(
++            terminal.get("terminal") is True
++            and terminal.get("portal_issuances") == 1
++            and terminal.get("ca_sha256") == ca_hash,
++            "AUTHENTICATED_SINGLE_ISSUANCE_REQUIRED",
++        )
++        issuer = _launch("issuer", keys, tuple(metadata))
++        children.append(issuer)
++        deadline = kernel.NativeClock.mono_ns() + WAIT_NS
++        while True:
++            issuer.drain()
++            reopened = _read_public(ISSUER_REPORT, SBOX_UID, 0o644)
++            if reopened.get("terminal") is False and reopened.get("fresh_fixture_setup") is False:
++                break
++            _sleep_tick(deadline)
++        require(
++            _ready_public_ca()[1] == ca_hash and reopened.get("portal_issuances") == 1,
++            "RESTART_MUST_AUTHENTICATE_SAME_CA",
++        )
++        children.remove(issuer)
++        issuer.close()
++        custody._role_active(3)
++        return {
++            "scope": "verified-bound-native-mechanism-only",
++            "caps": caps,
++            "actual_issuer_uid": 1010,
++            "actual_portal_uid": 1002,
++            "retained_ca_restart": True,
++            "portal_original_watch_restart": True,
++            "actual_https_leaf_sha256": first_leaf,
++            "owner": owner_report,
++            "production_budgets": None,
++            "installed_image_accepted": False,
++            "native_renewal_calendar_accepted": False,
++            "native_inflight_cancel_accepted": False,
++            "inflight_cancel": cancelled,
++        }
++    finally:
++        close_all(
++            (
++                *(child.close for child in reversed(children)),
++                *(partial(os.close, fd) for fd in metadata),
++                keys.close,
++            ),
++            sys.exception(),
++        )
+diff --git a/tests/unit/service/default_ca_native_inputs.py b/tests/unit/service/default_ca_native_inputs.py
+--- /dev/null
++++ b/tests/unit/service/default_ca_native_inputs.py
+@@ -0,0 +1,77 @@
++"""Closed public DATA inputs for the proposed native bound-issuer mechanism case.
++
++No configuration or filesystem input is read here. The caller supplies the real
++authenticated installed source basis from the original IMAGE producer. The
++fixture pins are the existing canonical held-pins PA1 test dataset, not ADV12
++native identity or complete IMAGE/default acceptance.
++"""
++
++from __future__ import annotations
++
++import hashlib
++import json
++
++from trader_safebox.gate.peerauth import PEER_AUTH, parse_held_pins, require_init_pins
++from trader_safebox.vault.init_owner import BASIS_PATH, INTENT_PATH, PINS_PATH
++from trader_safebox.vault.state_binding import InitIntent, encode_intent
++
++STATE_ID = "f1e2d3c4b5a697887766554433221100"
++TEST_PINS = {
++    "format": 1,
++    "pins": {
++        "bench": {"container": "trader-workshop", "key": "2b" * 32},
++        "sbgk": {"container": "trader-sbox", "key": "1a" * 32},
++    },
++    "seq": 0,
++}
++
++
++def declared_public_records(installed_source_basis: bytes) -> dict[str, bytes]:
++    """Original Root fixed0400 inputs, with real source basis and declared PA1 pins.
++
++    The fixed native caller obtains basis from original IMAGE._sbox_program()
++    after its actual installed census/manifest checks. An invented empty census
++    is not a substitute. Original held_metadata validates it again in1010.
++    """
++    if PEER_AUTH != "uid":
++        raise ValueError("DEFAULT_CA_NATIVE_PA1_REQUIRED")
++    pins = json.dumps(TEST_PINS, sort_keys=True, separators=(",", ":")).encode("ascii")
++    require_init_pins(parse_held_pins(pins))
++    intent = InitIntent(
++        STATE_ID,
++        hashlib.sha256(installed_source_basis).hexdigest(),
++        hashlib.sha256(pins).hexdigest(),
++    )
++    return {
++        INTENT_PATH: encode_intent(intent),
++        PINS_PATH: pins,
++        BASIS_PATH: installed_source_basis,
++    }
++
++
++def fixed_layout() -> dict[str, tuple[int, int, int]]:
++    """Required original parents; the case owner creates only proved fresh paths.
++
++    Entries name required owner/group/mode; they do not authorize changing an
++    existing path. Actual immutable installed wheel/data/dependency layout stays
++    governed by the original installed-role machinery.
++    """
++    return {
++        "/data/sb": (0, 0, 0o755),
++        "/data/sb/state": (1010, 1010, 0o700),
++        "/data/sb/releases": (0, 0, 0o700),
++        "/data/sb/trust": (0, 0, 0o700),
++        "/run/sbox-local": (1010, 1010, 0o700),
++        "/run/trader-sbox": (1010, 1010, 0o755),
++        "/run/trader-attest": (1010, 1010, 0o755),
++    }
++
++
++def fixed_listener_paths() -> tuple[str, str, str, str]:
++    """Actual production_layout and existing peer matrix, without new sockets."""
++    return (
++        "/run/trader-sbox/sbox.sock",
++        "/run/sbox-local/root.sock",
++        "/run/sbox-local/web.sock",
++        "/run/trader-attest/attest.sock",
++    )
+diff --git a/tests/unit/service/default_ca_native_issuer.py b/tests/unit/service/default_ca_native_issuer.py
+--- /dev/null
++++ b/tests/unit/service/default_ca_native_issuer.py
+@@ -0,0 +1,220 @@
++"""CACHE proposal: real native1010 bound issuer on fresh declared test data only.
++
++The existing Root case owner supplies original key FIFO3 and Root0400 metadata
++slots4/5/6 at their fixed paths. This is a mechanism fixture, never approval of
++the original IMAGE initialization, a production CA, a confirmed slot or READY.
++No process UID, peer, clock, BoundState or admitted connection is mocked.
++"""
++
++from __future__ import annotations
++
++# Fixed native fixture namespace; original bootstrap admission API.
++import hashlib
++import json
++import os
++import stat
++import sys
++from functools import partial
++from pathlib import Path
++from typing import TYPE_CHECKING
++
++from trader_safebox import bootstrap, sbx
++from trader_safebox.ledger import Ledger, LedgerKind
++from trader_safebox.vault.clock import SystemClock
++from trader_safebox.vault.filekeys import derive_intake
++from trader_safebox.vault.filevault import FileVault
++from trader_safebox.vault.init_owner import (
++    BASIS_PATH,
++    INTENT_PATH,
++    PINS_PATH,
++    held_metadata,
++    initialize,
++    verify_bound_state,
++)
++from trader_safebox.vault.secret import Secret
++from trader_safebox.vault.state_binding import InitIntent, encode_intent
++from trader_safebox.vault.tls_ca import CSR_MAX_BYTES, TlsCa, TlsInitRequest
++from trader_safebox.vault.vaultkey import read_key_intake
++
++if TYPE_CHECKING:
++    from collections.abc import Callable
++
++    from trader_safebox.vault.vaultkey import KeyIntake
++
++STATE = Path("/data/sb/state")
++RUN = Path("/run/trader-sbox")
++CSR = RUN / "native-default-sbweb.csr.pem"
++REPORT = RUN / "native-default-public.json"
++UID = 1010
++PUBLIC_MODE = 0o444
++REPORT_LIMIT = 4096
++
++
++class FixtureRefusedError(ValueError):
++    """Fixed fixture refusal; no private/backend message is emitted."""
++
++
++def root_public_records(*, state_id: str, pins: bytes, basis: bytes) -> dict[str, bytes]:
++    """Pure public Root producer input; Root owns/writes/opens the fixed0400 files.
++
++    The original held_metadata verifier validates the complete actual pins/basis
++    and their native descriptor custody. Callers provide their declared genuine
++    test pin table and source basis, never a fake BoundState or activation.
++    """
++    intent = InitIntent(
++        state_id=state_id,
++        basis_sha256=hashlib.sha256(basis).hexdigest(),
++        pins_sha256=hashlib.sha256(pins).hexdigest(),
++    )
++    return {INTENT_PATH: encode_intent(intent), PINS_PATH: pins, BASIS_PATH: basis}
++
++
++def _cleanup(actions: tuple[Callable[[], None], ...]) -> None:
++    primary = sys.exception()
++    failures: list[BaseException] = []
++    for action in actions:
++        try:
++            action()
++        except BaseException as failure:  # noqa: BLE001 -- Every independent inherited resource retires once.
++            failures.append(failure)
++    if failures:
++        debt = BaseExceptionGroup("native default issuer cleanup", failures)
++        if primary is not None:
++            raise primary from debt
++        raise FixtureRefusedError("DEFAULT_CA_NATIVE_CLEANUP") from debt
++
++
++def _public_csr() -> str:
++    descriptor = os.open(CSR, os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC)
++    try:
++        before = os.fstat(descriptor)
++        if (
++            not stat.S_ISREG(before.st_mode)
++            or (before.st_uid, before.st_gid, before.st_nlink) != (0, 0, 1)
++            or stat.S_IMODE(before.st_mode) != PUBLIC_MODE
++            or not 0 < before.st_size <= CSR_MAX_BYTES
++        ):
++            raise FixtureRefusedError("DEFAULT_CA_NATIVE_PUBLIC_CSR")
++        raw = os.pread(descriptor, CSR_MAX_BYTES + 1, 0)
++        after = os.fstat(descriptor)
++        if len(raw) != before.st_size or (
++            before.st_dev,
++            before.st_ino,
++            before.st_size,
++            before.st_mtime_ns,
++            before.st_ctime_ns,
++        ) != (after.st_dev, after.st_ino, after.st_size, after.st_mtime_ns, after.st_ctime_ns):
++            raise FixtureRefusedError("DEFAULT_CA_NATIVE_PUBLIC_CSR")
++        return raw.decode("ascii")
++    finally:
++        _cleanup((lambda: os.close(descriptor),))
++
++
++def _public_report(ca: TlsCa, clock: SystemClock, *, fresh: bool, terminal: bool) -> None:
++    value: dict[str, str | int | bool] = {
++        "format": "native.default-ca-issuer-fixture.v1",
++        "scope": "verified-bound-mechanism-only",
++        "uid": os.getuid(),
++        "gid": os.getgid(),
++        "fresh_fixture_setup": fresh,
++        "terminal": terminal,
++        "ca_sha256": ca.public_certificate()["ca_sha256"],
++        "native_mono_ns": clock.monotonic_ns(),
++        "native_utc_ns": clock.now_utc_ns(),
++    }
++    ledger = Ledger(STATE / "sbox.db", clock=clock, create=False)
++    try:
++        ledger.verify()
++        value["portal_issuances"] = len(ledger.rows(LedgerKind.PORTAL_LEAF))
++        value["portal_due_rows"] = len(ledger.rows(LedgerKind.PORTAL_LEAF_DUE))
++    finally:
++        _cleanup((ledger.close,))
++    raw = json.dumps(value, sort_keys=True, separators=(",", ":"), allow_nan=False).encode("ascii")
++    if len(raw) > REPORT_LIMIT:
++        raise FixtureRefusedError("DEFAULT_CA_NATIVE_PUBLIC_REPORT")
++    staging = REPORT.with_name(".native-default-public-new")
++    descriptor = os.open(
++        staging, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW | os.O_CLOEXEC, 0o644
++    )
++    try:
++        os.fchmod(descriptor, 0o644)
++        view = memoryview(raw)
++        try:
++            while view:
++                written = os.write(descriptor, view)
++                if written <= 0:
++                    raise FixtureRefusedError("DEFAULT_CA_NATIVE_PUBLIC_REPORT")
++                view = view[written:]
++        finally:
++            view.release()
++        os.fsync(descriptor)
++    finally:
++        _cleanup((lambda: os.close(descriptor),))
++    staging.replace(REPORT)
++
++
++def _wipe_intake(intake: KeyIntake) -> None:
++    actions = tuple(key.wipe for key in (intake.current, intake.next) if key is not None)
++    _cleanup(actions)
++
++
++def run_issuer() -> int:
++    """Fixed --issuer child; real3+4/5/6 are the original bootstrap transport."""
++    # Checks actual1010 UID/GID/groups/NNP/caps and actual keyFIFO3/metadata slots.
++    metadata = bootstrap._native_process()
++    if metadata != (4, 5, 6):
++        raise FixtureRefusedError("DEFAULT_CA_NATIVE_METADATA_REQUIRED")
++    intake = None
++    descriptors: tuple[int, ...] = metadata
++    try:
++        intake = read_key_intake(3)  # Original parser consumes/closes only the actual FIFO3.
++        keys = derive_intake(intake)
++        clock = SystemClock()  # Real native UTC/monotonic; no accelerated calendar.
++        info = STATE.lstat()
++        if (
++            not stat.S_ISDIR(info.st_mode)
++            or STATE.resolve(strict=True) != STATE
++            or (info.st_uid, info.st_gid, stat.S_IMODE(info.st_mode)) != (UID, UID, 0o700)
++        ):
++            raise FixtureRefusedError("DEFAULT_CA_NATIVE_STATE_CUSTODY")
++        held = held_metadata(metadata)  # Original Root0400/fixed paths/record correlation.
++        fresh = not any(STATE.iterdir())
++        if fresh:
++            vault = FileVault.create(
++                str(STATE), keys, expected_uid=UID, namespace="trader", clock=clock
++            )
++            with Secret(b"declared synthetic native fixture DATA") as marker:
++                vault.store("fixture", marker)
++            initialize(held, keys, state=STATE, uid=UID, clock=clock)
++            # Only explicit creation of this fresh test dataset initializes a CA.
++            TlsCa(vault, clock).initialize(
++                TlsInitRequest(held.intent.state_id, held.intent_sha256, _public_csr())
++            )
++        bound = verify_bound_state(metadata, keys, state=STATE, uid=UID, clock=clock)
++        ca = TlsCa(bound.vault, clock)
++        ca.public_certificate()  # Missing/partial/expired existing CA refuses; never recreate.
++        closing, descriptors = descriptors, ()
++        _cleanup(tuple(partial(os.close, descriptor) for descriptor in closing))
++        _public_report(ca, clock, fresh=fresh, terminal=False)
++        code = sbx.bootstrap_bound(bound)  # Actual production seams, PA1 and root verb matrix.
++        _public_report(ca, clock, fresh=fresh, terminal=True)
++        return code
++    finally:
++        actions: list[Callable[[], None]] = [partial(os.close, fd) for fd in descriptors]
++        if intake is not None:
++            actions.append(partial(_wipe_intake, intake))
++        _cleanup(tuple(actions))
++
++
++def main() -> int:
++    if tuple(sys.argv[1:]) != ("--issuer",):
++        return 78
++    try:
++        return run_issuer()
++    except BaseException:  # noqa: BLE001 -- No key/private/backend traceback in the fixture protocol.
++        sys.stderr.write("DEFAULT_CA_NATIVE_FIXTURE_REFUSED\n")
++        return 78
++
++
++if __name__ == "__main__":
++    raise SystemExit(main())
+diff --git a/tests/unit/service/test_default_ca_native_controls.py b/tests/unit/service/test_default_ca_native_controls.py
+--- /dev/null
++++ b/tests/unit/service/test_default_ca_native_controls.py
+@@ -0,0 +1,145 @@
++"""Real ordinary Linux I/O/FD controls for the new native-case driver only.
++
++No UID/capability/Bound/issuer mock; these tests carry no native/default credit.
++"""
++
++from __future__ import annotations
++
++import errno
++import os
++import socket
++import threading
++from contextlib import contextmanager
++from typing import TYPE_CHECKING
++
++import pytest
++
++from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
++from tests.unit.service import default_ca_native_controls as control
++
++if TYPE_CHECKING:
++    from collections.abc import Iterator
++    from pathlib import Path
++
++WAIT = FUNCTIONAL_JOURNAL_WAIT_MS / 1000
++
++
++@contextmanager
++def _server(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, reply: bytes) -> Iterator[list[bytes]]:
++    path = tmp_path / "control.sock"
++    received: list[bytes] = []
++    failures: list[BaseException] = []
++    listener = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
++    listener.settimeout(WAIT)
++    listener.bind(str(path))
++    listener.listen(1)
++    monkeypatch.setattr(control, "CONTROL", path)
++
++    def serve() -> None:
++        try:
++            channel, _ = listener.accept()
++            with channel:
++                channel.settimeout(WAIT)
++                request = bytearray()
++                while not request.endswith(b"\n"):
++                    raw = channel.recv(4096)
++                    if not raw:
++                        raise EOFError("actual request EOF")  # noqa: TRY301 -- Actual bounded socket peer fixture.
++                    request.extend(raw)
++                received.append(bytes(request))
++                try:
++                    channel.sendall(reply)
++                except BrokenPipeError:
++                    # The genuine oversized-reply refusal closes the client.
++                    if len(reply) <= control.CONTROL_LIMIT:
++                        raise
++        except BaseException as error:  # noqa: BLE001 -- Preserve actual worker failures for the main test.
++            failures.append(error)
++
++    worker = threading.Thread(target=serve)
++    worker.start()
++    try:
++        yield received
++    finally:
++        listener.close()
++        worker.join(2 * WAIT)
++        assert not worker.is_alive()
++        assert not failures
++
++
++def test_original_control_status_real_socket(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    with _server(
++        tmp_path, monkeypatch, b'{"services":{"portal":{"state":"WAITING","pid":null}}}\n'
++    ) as received:
++        assert control._control({"verb": "status"}) == {
++            "services": {"portal": {"state": "WAITING", "pid": None}}
++        }
++    assert received == [b'{"verb":"status"}\n']
++
++
++def test_original_control_reply_eof_refuses(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    with (
++        _server(tmp_path, monkeypatch, b'{"services":'),
++        pytest.raises(control.NativeControlRefusedError, match="SUPERVISOR_REPLY_EOF"),
++    ):
++        control._control({"verb": "status"})
++
++
++def test_original_control_reply_byte_cap_refuses(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    with (
++        _server(tmp_path, monkeypatch, b"x" * (control.CONTROL_LIMIT + 1)),
++        pytest.raises(control.NativeControlRefusedError, match="SUPERVISOR_REPLY_LIMIT"),
++    ):
++        control._control({"verb": "status"})
++
++
++def test_original_control_extra_frame_refuses(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    with (
++        _server(tmp_path, monkeypatch, b"{}\n{}\n"),
++        pytest.raises(ValueError, match="Extra data"),
++    ):
++        control._control({"verb": "status"})
++
++
++def _closed(descriptor: int) -> None:
++    with pytest.raises(OSError, match="Bad file descriptor") as rejected:
++        os.fstat(descriptor)
++    assert rejected.value.errno == errno.EBADF
++
++
++def test_native_driver_independent_real_fd_cleanup_keeps_primary() -> None:
++    reader, writer = os.pipe2(os.O_CLOEXEC)
++    primary = ValueError("original initiating failure")
++    attempted: list[str] = []
++
++    def first() -> None:
++        attempted.append("reader")
++        os.close(reader)
++        raise OSError(errno.EIO, "declared close failure after actual retirement")
++
++    def second() -> None:
++        attempted.append("writer")
++        os.close(writer)
++
++    with pytest.raises(ValueError, match="original initiating failure") as rejected:
++        control.close_all((first, second), primary)
++    assert rejected.value is primary
++    assert isinstance(primary.__cause__, BaseExceptionGroup)
++    assert attempted == ["reader", "writer"]
++    _closed(reader)
++    _closed(writer)
++
++
++def test_native_driver_real_fd_cleanup_healthy() -> None:
++    reader, writer = os.pipe2(os.O_CLOEXEC)
++    control.close_all((lambda: os.close(reader), lambda: os.close(writer)), None)
++    _closed(reader)
++    _closed(writer)

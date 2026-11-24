@@ -1,0 +1,43 @@
+line-too-long: Line too long (101 > 100)
+   --> tests\unit\service\default_ca_native_controls.py:543:101
+    |
+541 |             raise NativeControlRefusedError("ACTUAL_CHILD_PIDFD_REQUIRED")
+542 |         terminal = os.waitid(os.P_PIDFD, descriptor, os.WEXITED | os.WNOHANG | os.WNOWAIT)
+543 |         require(terminal is None or terminal.si_pid == self.child.pid, "ACTUAL_OWNED_CHILD_REQUIRED")
+    |                                                                                                     ^
+544 |         if terminal is None:
+545 |             signal.pidfd_send_signal(descriptor, signal.SIGTERM)
+    |
+
+line-too-long: Line too long (125 > 100)
+   --> tests\unit\service\default_ca_native_controls.py:590:101
+    |
+588 |     fdinfo = _proc_bytes(Path(f"/proc/self/fdinfo/{descriptor}"), 65536)
+589 |     fields = dict(line.split(b":", 1) for line in fdinfo.splitlines() if b":" in line)
+590 |     require(fields.get(b"Pid", b"").strip() == str(issuer.child.pid).encode("ascii"), "ACTUAL_ISSUER_PIDFD_BINDING_REQUIRED")
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^
+591 |     status = _proc_bytes(Path(f"/proc/{issuer.child.pid}/status"), 65536)
+592 |     fields = dict(line.split(b":", 1) for line in status.splitlines() if b":" in line)
+    |
+
+line-too-long: Line too long (113 > 100)
+   --> tests\unit\service\default_ca_native_controls.py:593:101
+    |
+591 |     status = _proc_bytes(Path(f"/proc/{issuer.child.pid}/status"), 65536)
+592 |     fields = dict(line.split(b":", 1) for line in status.splitlines() if b":" in line)
+593 |     require(fields.get(b"Uid", b"").split() == [str(SBOX_UID).encode("ascii")] * 4, "ACTUAL_ISSUER_UID_REQUIRED")
+    |                                                                                                     ^^^^^^^^^^^^^
+594 |     signal.pidfd_send_signal(descriptor, number)
+595 |     deadline = kernel.NativeClock.mono_ns() + WAIT_NS
+    |
+
+line-too-long: Line too long (119 > 100)
+   --> tests\unit\service\default_ca_native_controls.py:681:101
+    |
+681 | def _cancel_owned_worker(issuer: OwnedChild, keys: kernel.KeyPayload, children: list[OwnedChild]) -> dict[str, object]:
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^
+682 |     issuer_pidfd = issuer.child.pid_fd
+683 |     if issuer_pidfd is None:
+    |
+
+Found 4 errors.

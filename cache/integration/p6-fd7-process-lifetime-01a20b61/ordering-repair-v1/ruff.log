@@ -1,0 +1,43 @@
+superfluous-else-raise: [*] Unnecessary `else` after `raise` statement
+   --> tests\unit\dash\test_server_inherited_tls.py:232:9
+    |
+230 |         if process.returncode is not None:
+231 |             raise RuntimeError("TLS child anchor consumed before retirement")  # noqa: TRY301
+232 |         else:
+    |         ^^^^
+233 |             # WNOWAIT keeps the real direct child as the non-reusable group anchor.
+234 |             # An exited leader may still own a live descendant's captured pipes.
+    |
+help: Remove unnecessary `else`
+    |
+231 |             raise RuntimeError("TLS child anchor consumed before retirement")  # noqa: TRY301
+    -         else:
+    -             # WNOWAIT keeps the real direct child as the non-reusable group anchor.
+    -             # An exited leader may still own a live descendant's captured pipes.
+    -             os.waitid(os.P_PID, process.pid, os.WEXITED | os.WNOHANG | os.WNOWAIT)
+    -             if os.getpgid(process.pid) != process.pid or os.getsid(process.pid) != process.pid:
+    -                 raise RuntimeError("TLS child session ownership unconfirmed")  # noqa: TRY301
+    -             with suppress(ProcessLookupError):
+    -                 os.killpg(process.pid, signal.SIGKILL)
+    -             _quiet_group(process, deadline)
+    -             remaining = (deadline - clock.monotonic_ns()) / 1_000_000_000
+    -             if remaining <= 0:
+    -                 raise TimeoutError("TLS child reap expired")  # noqa: TRY301
+    -             process.wait(timeout=remaining)
+232 +         # WNOWAIT keeps the real direct child as the non-reusable group anchor.
+233 +         # An exited leader may still own a live descendant's captured pipes.
+234 +         os.waitid(os.P_PID, process.pid, os.WEXITED | os.WNOHANG | os.WNOWAIT)
+235 +         if os.getpgid(process.pid) != process.pid or os.getsid(process.pid) != process.pid:
+236 +             raise RuntimeError("TLS child session ownership unconfirmed")  # noqa: TRY301
+237 +         with suppress(ProcessLookupError):
+238 +             os.killpg(process.pid, signal.SIGKILL)
+239 +         _quiet_group(process, deadline)
+240 +         remaining = (deadline - clock.monotonic_ns()) / 1_000_000_000
+241 +         if remaining <= 0:
+242 +             raise TimeoutError("TLS child reap expired")  # noqa: TRY301
+243 +         process.wait(timeout=remaining)
+244 |     except BaseException as failure:  # noqa: BLE001 -- Unknown group keeps its actual anchor unreaped.
+    |
+
+Found 1 error.
+[*] 1 fixable with the `--fix` option.

@@ -1,0 +1,94 @@
+{
+  "recorded_utc": "2026-11-24T17:20:09.275071+00:00",
+  "reviewer": "/root/p6_integrated_review",
+  "review_identity": "Same integrated independent Phase6 review; bounded changed-input continuation from2861. No second reviewer.",
+  "status": "OPEN_P2_OWNED_SESSION_REAP_ORDER",
+  "head": "038f307ca498d61212172fd5d03ba16cd396ba3b",
+  "base": "2861f0a7c098f6673dd6b0edc0e08d7bc967f2e6",
+  "helper_sha256": "c10d7bf84c80cc59c8a7393d02aebd149c7fe85d3c72061db005528c4846cbef",
+  "new_test_sha256": "25404228fd55565b9122a13a8e552f44b2db4ff9a4a85e7fe4e6be878b6a129d",
+  "source_guard": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-fd7-process-lifetime-01a20b61\\repair-v4\\source-guard.json",
+    "sha256": "150a6f60bde09e2e813686dedde7119cecb060167bd7dd1ab73942a54b63d027"
+  },
+  "actual_changed_source_test_paths": [
+    "tests/unit/dash/test_inherited_tls_process_lifetime.py",
+    "tests/unit/dash/test_server_inherited_tls.py"
+  ],
+  "fixed_native_AST_held": {
+    "SCRIPT": true,
+    "SEALS": true,
+    "WAIT_S": true,
+    "bundle": true,
+    "command": true,
+    "run_native_fd7_controls": true
+  },
+  "production_Source17_and_other_source_held": true,
+  "findings": [
+    {
+      "id": "P2_GROUP_ANCHOR_REAP_ORDER",
+      "priority": "P2",
+      "path": "tests/unit/dash/test_server_inherited_tls.py",
+      "lines": [
+        163,
+        179,
+        180,
+        274,
+        298
+      ],
+      "finding": "communicate() in _capture and healthy native interaction may complete and reap the leader before _retire_process. returncode-known causes group retirement to be skipped. A real descendant which closes stdout/stderr but remains in the original group can then outlive successful capture without cleanup debt. The same ordering issue exists after group-check/kill failure because cleanup still calls communicate(), which may consume the only real anchor despite retained debt.",
+      "causal_oracle": "Real ordinary child creates a same-group descendant; descendant closes captured output, reports actual pid/group through a separate pipe and waits on a separately held bounded release. Leader exits successfully. Require group retirement before caller returns or explicit retained uncertainty with anchor preserved. Distinguish this from existing timeout descendant test, whose leader stays alive. A second declared group-kill-failure control should retain initiating error and anchor/debt without a new numeric-PID retry.",
+      "minimal_repair": "Drain/readiness may be bounded independently, but hold the direct child unreaped until the owned group is terminated/retirement established; then reap. Preserve first error, attempt independent closes, refuse further births on genuine uncertainty.",
+      "runtime_cause_for_this_new_finding": "UNRUN at recording; source review only, owner accepted and preparing actual038 cause-before-fix.",
+      "owner_ack": "Source17 helper owner accepted concrete success/closed-pipe descendant path and holds038 unchanged until causal extraction."
+    }
+  ],
+  "sound_bounded_contracts": [
+    "_ready_line uses existing central SystemClock monotonic reads with fresh remaining functional deadline and finite4096 frame bound.",
+    "SystemClock source already appears in Graph EXPORT_SOURCE; no new pytest/Hypothesis dependency import.",
+    "Fixed SCRIPT, command, bundle, native4 entry API, UID1002/Root0/caps/NNP/FD7 and Source17 production all unchanged.",
+    "Independent pipe closes preserve initiating exception notes and retain real uncertainty debt; only anchor-before-reap ordering remains open."
+  ],
+  "existing_runtime_evidence": {
+    "baseline_head": "f0c6754e232d29ab0e768ccc525f777e323f727d",
+    "baseline_result": "1FAIL/1PASS, stdout-holding descendant remained S after TimeoutExpired; no measured indefinite hang claim",
+    "baseline_archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\p6-fd7-process-lifetime-01a20b61\\DIAG-P6-FD7-LIFETIME-F0C-B.zip",
+    "baseline_archive_sha256": "96bd21f8bae19f074d540a9e473a123c9a069980d89546fa0a8db96bb05309d8",
+    "baseline_crc_verified": true,
+    "after_head": "038f307ca498d61212172fd5d03ba16cd396ba3b",
+    "after_label": "DIAG-P6-FD7-LIFETIME-038-B",
+    "after_durable_diagnostic_exit": 0,
+    "after_scope": "Three existing ordinary controls only; new successful-leader/closed-pipe descendant is not among them. No whole-session acceptance.",
+    "after_archive": "Pending owner archive at recording"
+  },
+  "local_primary_semantics_evidence": {
+    "path": "C:/Python314/Lib/subprocess.py",
+    "lines": [
+      1177,
+      1180,
+      1221,
+      1240,
+      2093
+    ],
+    "fact": "communicate documents waiting for process termination and invokes wait after communication; local stdlib read only, no project imports or test execution."
+  },
+  "review_actions": {
+    "tracked_source_tool_edits": false,
+    "product_imports_or_Windows_tests": false,
+    "Docker_native_SSH": false,
+    "Root_ACK_retire": false,
+    "cache_evidence_only": true
+  },
+  "sync": {
+    "start_session": 48182,
+    "start_result": "LOCK_HELD exit1; lock preserved",
+    "finish": "normal sync after recording pending"
+  },
+  "acceptance": {
+    "actual_source_closed0": false,
+    "qualification": false,
+    "native": false,
+    "default": false,
+    "phase": false
+  }
+}

@@ -1,0 +1,2735 @@
+--- a/src/trader/adapters/binance/market_client.py
++++ b/src/trader/adapters/binance/market_client.py
+@@ -90,6 +90,8 @@
+     klines_endpoint,
+     mark_price_klines_endpoint,
+     premium_index_endpoint,
++    trade_open_interest_endpoint,
++    trade_ticker24h_endpoint,
+ )
+ from trader.adapters.binance.parse_instrument_risk import parse_instrument_risk
+ from trader.adapters.binance.parse_mark_price_klines import parse_mark_price_klines
+@@ -102,6 +104,8 @@
+     parse_klines,
+     parse_listing,
+     parse_mark_prices,
++    parse_trade_open_interest,
++    parse_trade_tickers_24h,
+     parse_trading_schedule,
+     parse_usdm_funding_history,
+     parse_usdm_quote_statistics_24h,
+@@ -144,6 +148,7 @@
+ from trader_domain.order_book import DepthSnapshot
+ from trader_domain.outcomes import HTTP_TEAPOT_BAN, ExchangeReadError, OutcomeClass
+ from trader_domain.risk_inputs import InstrumentRiskListing
++from trader_domain.trade_display import OpenInterestRead, Ticker24hPageRead
+ from trader_domain.usdm_funding_history import (
+     UsdFundingHistoryObservation,
+     UsdFundingHistoryPage,
+@@ -500,6 +505,29 @@
+         """The exchange clock in milliseconds (``GET /fapi/v1/time``, weight 1)."""
+         payload = await self._get(SERVER_TIME)
+         return self._whole(SERVER_TIME, lambda: parse_server_time(payload))
++
++    async def fetch_trade_tickers_24h(self, *, venue: ContractVenue) -> Ticker24hPageRead:
++        """One actual all-symbol public seed through the existing shared ReadClient/budget."""
++        endpoint = self._local("trade_tickers_24h", lambda: trade_ticker24h_endpoint(venue))
++        observed = await self._get_observed(endpoint, ())
++        ticks = self._rows(endpoint, lambda: parse_trade_tickers_24h(venue, observed.payload))
++        return Ticker24hPageRead(
++            venue=venue, ticks=ticks, body_available_mono_ns=observed.body_available_mono_ns
++        )
++
++    async def fetch_trade_open_interest(
++        self, *, venue: ContractVenue, symbol: str
++    ) -> OpenInterestRead:
++        """One bounded selected-symbol public read with the original body receipt."""
++        endpoint = self._local("trade_open_interest", lambda: trade_open_interest_endpoint(venue))
++        name = self._local(endpoint.name, lambda: _checked_symbol(symbol))
++        observed = await self._get_observed(endpoint, ((SYMBOL_PARAM, name),))
++        interest = self._whole(
++            endpoint, lambda: parse_trade_open_interest(venue, observed.payload, symbol=name)
++        )
++        return OpenInterestRead(
++            interest=interest, body_available_mono_ns=observed.body_available_mono_ns
++        )
+ 
+     async def fetch_usdm_quote_statistics_24h_observed(
+         self, *, symbol: str
+--- a/src/trader/adapters/binance/market_endpoints.py
++++ b/src/trader/adapters/binance/market_endpoints.py
+@@ -286,6 +286,32 @@
+ )
+ 
+ 
++COIN_M_TRADE_TICKERS_24H: Final = _row(
++    "coin_m_trade_tickers_24h",
++    "/dapi/v1/ticker/24hr",
++    host=HostKind.COIN_M,
++    weight=1,
++    weight_without_symbol=40,
++    source="Official Binance COIN-M rolling 24h statistics DOC 2026-11-24; single1/all40",
++)
++
++USD_M_TRADE_OPEN_INTEREST: Final = _row(
++    "usdm_trade_open_interest",
++    "/fapi/v1/openInterest",
++    host=HostKind.FUTURES,
++    weight=1,
++    source="Official Binance USD-M present open interest DOC 2026-11-24; public IPweight1",
++)
++
++COIN_M_TRADE_OPEN_INTEREST: Final = _row(
++    "coin_m_trade_open_interest",
++    "/dapi/v1/openInterest",
++    host=HostKind.COIN_M,
++    weight=1,
++    source="Official Binance COIN-M present open interest DOC 2026-11-24; public IPweight1",
++)
++
++
+ MARKET_ENDPOINTS: Final = MappingProxyType(
+     {
+         endpoint.name: endpoint
+@@ -304,6 +330,9 @@
+             COIN_M_FUNDING_HISTORY,
+             USD_M_FUNDING_HISTORY,
+             USD_M_QUOTE_STATISTICS_24H,
++            COIN_M_TRADE_TICKERS_24H,
++            USD_M_TRADE_OPEN_INTEREST,
++            COIN_M_TRADE_OPEN_INTEREST,
+         )
+     }
+ )
+@@ -420,3 +449,15 @@
+     "mark_price_klines_endpoint",
+     "premium_index_endpoint",
+ ]
++
++
++def trade_ticker24h_endpoint(venue: ContractVenue) -> ReadEndpoint:
++    """The actual segment's rolling statistics row; omitting symbol charges40."""
++    host = _host_of(venue)
++    return USD_M_QUOTE_STATISTICS_24H if host is HostKind.FUTURES else COIN_M_TRADE_TICKERS_24H
++
++
++def trade_open_interest_endpoint(venue: ContractVenue) -> ReadEndpoint:
++    """The actual segment's present open-interest row, public weight1."""
++    host = _host_of(venue)
++    return USD_M_TRADE_OPEN_INTEREST if host is HostKind.FUTURES else COIN_M_TRADE_OPEN_INTEREST
+--- a/src/trader/adapters/binance/parse_market_rest.py
++++ b/src/trader/adapters/binance/parse_market_rest.py
+@@ -94,6 +94,7 @@
+     safe_sample,
+ )
+ from trader_domain.order_book import DepthSnapshot, Level
++from trader_domain.trade_display import TradeOpenInterest, TradeTicker24h, TradeVolumeUnit
+ from trader_domain.usdm_funding_history import (
+     UsdFundingHistoryPage,
+     UsdFundingHistoryRequest,
+@@ -738,3 +739,77 @@
+         )
+     except ValueError:
+         raise ParseFailure(where, "invalid_statistics") from None
++
++
++def _trade_ticker24h(venue: ContractVenue, raw: object, *, coin_m: bool) -> TradeTicker24h:
++    where = "trade_tickers_24h"
++    row = as_object(raw, where)
++    opened, closed = _field_integer(row, "openTime", where), _field_integer(row, "closeTime", where)
++    if closed < opened:
++        raise ParseFailure(where, "reversed_window")
++    return TradeTicker24h(
++        symbol=_field_text(row, "symbol", where),
++        venue=venue,
++        event_ms=None,
++        price_change=_field_decimal(row, "priceChange", where, signed=True),
++        price_change_percent=_field_decimal(row, "priceChangePercent", where, signed=True),
++        weighted_average_price=_field_decimal(row, "weightedAvgPrice", where),
++        last_price=_field_decimal(row, "lastPrice", where),
++        last_quantity=_field_decimal(row, "lastQty", where),
++        open_price=_field_decimal(row, "openPrice", where),
++        high_price=_field_decimal(row, "highPrice", where),
++        low_price=_field_decimal(row, "lowPrice", where),
++        volume=_field_decimal(row, "volume", where),
++        counter_volume=_field_decimal(row, "baseVolume" if coin_m else "quoteVolume", where),
++        volume_unit=TradeVolumeUnit.CONTRACT_BASE if coin_m else TradeVolumeUnit.BASE_QUOTE,
++        open_time_ms=opened,
++        close_time_ms=closed,
++        first_trade_id=_field_integer(row, "firstId", where),
++        last_trade_id=_field_integer(row, "lastId", where),
++        trade_count=_field_integer(row, "count", where),
++        pair=_field_text(row, "pair", where) if coin_m else None,
++        venue_tag=2 if coin_m else 1,
++    )
++
++
++def parse_trade_tickers_24h(
++    venue: ContractVenue, body: object
++) -> Parsed[tuple[TradeTicker24h, ...]]:
++    """Actual all-symbol response; count unusable/duplicate rows without inventing replacements."""
++    require_binance_segment(venue)
++    coin_m = venue is ContractVenue.COIN_M
++    ticks: list[TradeTicker24h] = []
++    seen: set[str] = set()
++    rejections = _Rejections()
++    for index, raw in enumerate(as_array(body, "trade_tickers_24h")):
++        try:
++            tick = _trade_ticker24h(venue, raw, coin_m=coin_m)
++        except ParseFailure as failure:
++            rejections.note(_row_name(raw, index), failure)
++            continue
++        if tick.symbol in seen:
++            rejections.note(tick.symbol, ParseFailure("trade_tickers_24h", "duplicate_symbol"))
++            continue
++        seen.add(tick.symbol)
++        ticks.append(tick)
++    if not ticks:
++        raise ParseFailure("trade_tickers_24h", "none_parsed")
++    return rejections.result(tuple(ticks))
++
++
++def parse_trade_open_interest(
++    venue: ContractVenue, body: object, *, symbol: str
++) -> TradeOpenInterest:
++    """A symbol-correlated real current quantity, preserving segment units."""
++    require_binance_segment(venue)
++    where = "trade_open_interest"
++    row = as_object(body, where)
++    named = _field_text(row, "symbol", where)
++    if named != symbol:
++        raise ParseFailure(where, "unexpected_symbol")
++    return TradeOpenInterest(
++        symbol=named,
++        venue=venue,
++        exchange_ms=_field_integer(row, "time", where),
++        quantity=_field_decimal(row, "openInterest", where),
++    )
+--- a/src/trader/adapters/binance/parse_stream.py
++++ b/src/trader/adapters/binance/parse_stream.py
+@@ -53,7 +53,7 @@
+ allowed share of its elements failed: then the frame is ``MalformedFrame``.
+ 
+ Only a stream that a template of ``BinanceStreamCatalog`` names gets a typed event. A payload on any
+-other stream (``aggTrade``, ``forceOrder``, a partial depth stream, a speed this program never asks
++other stream (``forceOrder``, a partial depth stream, a speed this program never asks
+ for) is an ``UnknownEvent``. On a stream the catalog names, an event whose type does not match the
+ stream, or whose symbol is not the symbol in the stream name, is a ``MalformedFrame``.
+ """
+@@ -95,6 +95,12 @@
+ )
+ from trader_domain.order_book import DepthDelta, Level
+ from trader_domain.stream_seam import MAX_PARAM_CHARS
++from trader_domain.trade_display import (
++    AggregateTrade,
++    AggregateTradeEvent,
++    Ticker24hEvents,
++    Ticker24hTick,
++)
+ 
+ MAX_REJECTED_FRACTION: Final = 0.5
+ """Engineering bound, no document id: the share of the elements of a mark price array that may fail
+@@ -136,6 +142,8 @@
+ _DEPTH_EVENT: Final = "depthUpdate"
+ _MARK_EVENT: Final = "markPriceUpdate"
+ _KLINE_EVENT: Final = "kline"
++_TICKER_EVENT: Final = "24hrTicker"
++_AGGREGATE_EVENT: Final = "aggTrade"
+ _LEVEL_FIELDS: Final = 2
+ _NUMBER: Final = re.compile(r"[0-9]+(?:\.[0-9]+)?(?:[eE][+-]?[0-9]{1,2})?")
+ _SIGNED_NUMBER: Final = re.compile(r"-?[0-9]+(?:\.[0-9]+)?(?:[eE][+-]?[0-9]{1,2})?")
+@@ -151,6 +159,8 @@
+         StreamKind.MARK_PRICE: _MARK_EVENT,
+         StreamKind.ALL_MARK_PRICES: _MARK_EVENT,
+         StreamKind.KLINE: _KLINE_EVENT,
++        StreamKind.ALL_TICKERS: _TICKER_EVENT,
++        StreamKind.AGGREGATE_TRADE: _AGGREGATE_EVENT,
+     }
+ )
+ """The event type (``e``) that the stream kinds with a fixed event type carry."""
+@@ -358,6 +368,56 @@
+     )
+ 
+ 
++def _ticker_tick(data: Mapping[str, object]) -> Ticker24hTick:
++    opened, closed = _int(data, "O"), _int(data, "C")
++    if closed < opened:
++        _reject("24h window closes before it opens")
++    return Ticker24hTick(
++        symbol=_text(data, "s"),
++        event_ms=_int(data, "E"),
++        price_change=_price(data, "p", signed=True),
++        price_change_percent=_price(data, "P", signed=True),
++        weighted_average_price=_price(data, "w"),
++        last_price=_price(data, "c"),
++        last_quantity=_price(data, "Q"),
++        open_price=_price(data, "o"),
++        high_price=_price(data, "h"),
++        low_price=_price(data, "l"),
++        volume=_price(data, "v"),
++        counter_volume=_price(data, "q"),
++        open_time_ms=opened,
++        close_time_ms=closed,
++        first_trade_id=_int(data, "F"),
++        last_trade_id=_int(data, "L"),
++        trade_count=_int(data, "n"),
++        pair=_optional_text(data, "ps"),
++        venue_tag=_optional_tag(data),
++    )
++
++
++def _aggregate_event(stream: str, data: Mapping[str, object]) -> DecodedFrame:
++    maker = data.get("m")
++    if type(maker) is not bool:
++        _reject("m is not a bool")
++    first, last = _int(data, "f"), _int(data, "l")
++    if last < first:
++        _reject("aggregate trade ids are reversed")
++    trade = AggregateTrade(
++        symbol=_text(data, "s"),
++        event_ms=_int(data, "E"),
++        trade_ms=_int(data, "T"),
++        aggregate_id=_int(data, "a"),
++        price=_price(data, "p"),
++        quantity=_price(data, "q"),
++        first_trade_id=first,
++        last_trade_id=last,
++        buyer_maker=maker,
++        normal_quantity=_optional_price(data, "nq"),
++        venue_tag=_optional_tag(data),
++    )
++    return AggregateTradeEvent(stream=stream, trade=trade)
++
++
+ def _session_event(stream: str, data: Mapping[str, object]) -> DecodedFrame:
+     group = _SESSION_GROUPS[str(data["e"])]
+     session_text = data.get("S")
+@@ -380,6 +440,7 @@
+         _DEPTH_EVENT: _depth_event,
+         _MARK_EVENT: _mark_event,
+         _KLINE_EVENT: _kline_event,
++        _AGGREGATE_EVENT: _aggregate_event,
+     }
+ )
+ """The builder of each event type of a stream kind that has ONE event type (session has six)."""
+@@ -535,6 +596,8 @@
+             return UnknownEvent(stream=stream, event_type=_event_label(event_type))
+         if type(event_type) is not str:
+             _reject(REASON_NO_EVENT_TYPE)
++        if kind is StreamKind.ALL_TICKERS:
++            _reject("all-market ticker payload is not an array")
+         if kind is StreamKind.TRADING_SESSION:
+             if event_type not in _SESSION_GROUPS:
+                 return UnknownEvent(stream=stream, event_type=_event_label(event_type))
+@@ -553,6 +616,8 @@
+             first = items[0] if items else None
+             first_type = first.get("e") if isinstance(first, dict) else None
+             return UnknownEvent(stream=stream, event_type=_event_label(first_type))
++        if kind is StreamKind.ALL_TICKERS:
++            return self._ticker_array(stream, items, text)
+         if kind is not StreamKind.ALL_MARK_PRICES:
+             _reject(REASON_ARRAY_SHAPE)
+         return self._mark_array(stream, items, text)
+@@ -579,3 +644,27 @@
+             rejected=rejected,
+             samples=tuple(samples),
+         )
++
++    def _ticker_array(self, stream: str, items: list[object], text: str) -> DecodedFrame:
++        ticks: list[Ticker24hTick] = []
++        seen: set[str] = set()
++        samples: list[str] = []
++        rejected = 0
++        for element in items:
++            try:
++                if not isinstance(element, dict) or element.get("e") != _TICKER_EVENT:
++                    _reject("row is not a rolling 24h ticker")
++                tick = _ticker_tick(element)
++                if tick.symbol in seen:
++                    _reject("duplicate ticker symbol")
++                seen.add(tick.symbol)
++                ticks.append(tick)
++            except ValueError as problem:
++                rejected += 1
++                if len(samples) < MAX_SAMPLES:
++                    samples.append(safe_sample(f"{problem}: {_row_label(element)}"))
++        if rejected > self._max_rejected_fraction * len(items):
++            return _malformed(stream, REASON_TOO_MANY_REJECTED, text)
++        return Ticker24hEvents(
++            stream=stream, ticks=tuple(ticks), rejected=rejected, samples=tuple(samples)
++        )
+--- a/src/trader/adapters/binance/stream_names.py
++++ b/src/trader/adapters/binance/stream_names.py
+@@ -66,6 +66,8 @@
+ _WHITESPACE: Final = re.compile(r"\s")
+ 
+ _ALL_BOOK: Final = "!bookTicker"
++_ALL_TICKERS: Final = "!ticker@arr"
++_AGGREGATE_TRADE: Final = "aggTrade"
+ _ALL_MARK: Final = "!markPrice@arr"
+ _SESSION: Final = "tradingSession"
+ _BOOK: Final = "bookTicker"
+@@ -118,6 +120,18 @@
+ 
+ 
+ ROUTE_RULES: Final = (
++    RouteRule(
++        StreamKind.ALL_TICKERS,
++        StreamRoute.MARKET,
++        "2026-11-24",
++        "Official Binance merged UM+CM !ticker@arr on fstream/market/stream",
++    ),
++    RouteRule(
++        StreamKind.AGGREGATE_TRADE,
++        StreamRoute.MARKET,
++        "2026-11-24",
++        "Official Binance selected symbol aggTrade on market route",
++    ),
+     RouteRule(
+         StreamKind.BOOK_TICKER,
+         StreamRoute.PUBLIC,
+@@ -213,7 +227,10 @@
+ 
+ def _symbol_suffixes() -> Mapping[str, StreamKind]:
+     """Every text that may follow ``<symbol>@`` in a name that a template here produces."""
+-    found: dict[str, StreamKind] = {_BOOK: StreamKind.BOOK_TICKER}
++    found: dict[str, StreamKind] = {
++        _BOOK: StreamKind.BOOK_TICKER,
++        _AGGREGATE_TRADE: StreamKind.AGGREGATE_TRADE,
++    }
+     found.update(
+         {f"{_DEPTH}{tail}": StreamKind.DEPTH for tail in DEPTH_SUFFIX_BY_SPEED_MS.values()}
+     )
+@@ -228,6 +245,7 @@
+ _FIXED_NAMES: Final = MappingProxyType(
+     {
+         _ALL_BOOK: StreamKind.ALL_BOOK_TICKERS,
++        _ALL_TICKERS: StreamKind.ALL_TICKERS,
+         _SESSION: StreamKind.TRADING_SESSION,
+         **{
+             f"{_ALL_MARK}{tail}": StreamKind.ALL_MARK_PRICES
+@@ -237,7 +255,13 @@
+ )
+ 
+ PER_SYMBOL_KINDS: Final = frozenset(
+-    {StreamKind.BOOK_TICKER, StreamKind.DEPTH, StreamKind.MARK_PRICE, StreamKind.KLINE}
++    {
++        StreamKind.BOOK_TICKER,
++        StreamKind.DEPTH,
++        StreamKind.MARK_PRICE,
++        StreamKind.KLINE,
++        StreamKind.AGGREGATE_TRADE,
++    }
+ )
+ """The kinds whose name starts with a symbol (the others are universe-wide)."""
+ 
+@@ -246,7 +270,7 @@
+     """The kind of a stream name that a template here produces, or None for any other text.
+ 
+     The match is EXACT: an upper-case symbol, ``@250ms``, ``@3s``, ``kline_1s``, a name with a path
+-    or a space, ``aggTrade`` and every name this program does not subscribe to give None.
++    or a space, every name this program does not subscribe to give None.
+     """
+     if type(name) is not str:
+         return None
+@@ -309,6 +333,14 @@
+     def build_all_book_tickers(self) -> str:
+         """``!bookTicker`` (PUBLIC route): about 100 messages per second for the whole universe."""
+         return _ALL_BOOK
++
++    def build_all_tickers(self) -> str:
++        """``!ticker@arr`` on the existing MARKET route."""
++        return _ALL_TICKERS
++
++    def build_aggregate_trade(self, symbol: str) -> str:
++        """``<symbol>@aggTrade`` for an actually selected symbol."""
++        return f"{_checked_symbol(symbol)}@{_AGGREGATE_TRADE}"
+ 
+     def build_depth(self, symbol: str, speed_ms: int) -> str:
+         """``<symbol>@depth@100ms`` / ``@depth@500ms``; 250 is the default and has NO suffix."""
+--- a/src/trader/marketdata/events.py
++++ b/src/trader/marketdata/events.py
+@@ -48,6 +48,7 @@
+ from trader.marketdata.universe import UniverseChange
+ from trader_domain.market_models import SymbolSnapshot
+ from trader_domain.market_quality import MAX_NAME_CHARS, GlobalVerdict, SymbolVerdict
++from trader_domain.trade_display import TradeDisplayChange
+ 
+ MAX_SUBSCRIPTIONS: Final = 64
+ """Engineering bound, no document id: event subscriptions open at the same time."""
+@@ -66,6 +67,7 @@
+     UNIVERSE = "UNIVERSE"
+     INVALIDATED = "INVALIDATED"
+     HEALTH = "HEALTH"
++    DISPLAY = "DISPLAY"
+ 
+ 
+ MAX_DETAIL_CHARS: Final = 2 * MAX_NAME_CHARS
+@@ -79,11 +81,18 @@
+         MarketEventKind.GLOBAL: "global_verdict",
+         MarketEventKind.UNIVERSE: "change",
+         MarketEventKind.HEALTH: "health",
++        MarketEventKind.DISPLAY: "display",
+         MarketEventKind.INVALIDATED: None,
+     }
+ )
+ _SYMBOL_KINDS: Final = frozenset(
+-    {MarketEventKind.TOP, MarketEventKind.MARK, MarketEventKind.VERDICT, MarketEventKind.UNIVERSE}
++    {
++        MarketEventKind.TOP,
++        MarketEventKind.MARK,
++        MarketEventKind.VERDICT,
++        MarketEventKind.UNIVERSE,
++        MarketEventKind.DISPLAY,
++    }
+ )
+ 
+ 
+@@ -104,6 +113,7 @@
+     global_verdict: GlobalVerdict | None = None
+     change: UniverseChange | None = None
+     health: HubHealth | None = None
++    display: TradeDisplayChange | None = None
+     detail: str = ""
+ 
+     def __post_init__(self) -> None:
+@@ -120,6 +130,7 @@
+             "global_verdict": self.global_verdict,
+             "change": self.change,
+             "health": self.health,
++            "display": self.display,
+         }
+         needed = _PAYLOAD_FIELD[self.kind]
+         if any((value is not None) != (name == needed) for name, value in carried.items()):
+--- a/src/trader/marketdata/ingest.py
++++ b/src/trader/marketdata/ingest.py
+@@ -30,12 +30,13 @@
+ from collections.abc import Callable
+ from dataclasses import dataclass
+ from enum import StrEnum
+-from typing import assert_never
++from typing import Protocol, assert_never
+ 
+ from trader.marketdata.state import MarketStateStore, Receipt, SourceClass
+ from trader_domain.market_ports import (
+     BookTopEvent,
+     ControlReply,
++    DecodedFrame,
+     DepthEvent,
+     KlineEvent,
+     MalformedFrame,
+@@ -45,6 +46,7 @@
+     UnknownEvent,
+ )
+ from trader_domain.stream_seam import StreamFrame
++from trader_domain.trade_display import AggregateTradeEvent, Ticker24hEvents
+ 
+ 
+ class FrameKind(StrEnum):
+@@ -56,6 +58,8 @@
+     MARK = "MARK"
+     KLINE = "KLINE"
+     SESSION = "SESSION"
++    TICKER24H = "TICKER24H"
++    AGGREGATE_TRADE = "AGGREGATE_TRADE"
+     UNKNOWN = "UNKNOWN"
+     MALFORMED = "MALFORMED"
+ 
+@@ -95,6 +99,8 @@
+     mark_frames: int = 0
+     klines: int = 0
+     sessions: int = 0
++    ticker24h_frames: int = 0
++    aggregate_trades: int = 0
+     unknown: int = 0
+     malformed: int = 0
+     sink_errors: int = 0
+@@ -145,6 +151,30 @@
+ it can use (``IngestSource.throttled`` names the throttled streams)."""
+ 
+ 
++class DisplaySink(Protocol):
++    """Read-only display receiver and actual serving-connection lifecycle."""
++
++    def handle(self, event: DecodedFrame, receipt: Receipt, source: IngestSource) -> None:
++        """Receive one decoded frame with its original receipt and serving source."""
++        ...
++
++    def failed(self, source: IngestSource, at_mono_ns: int) -> None:
++        """Withdraw observations of the failed serving source."""
++        ...
++
++    def adopted(self, connection: str, generation: int, at_mono_ns: int) -> None:
++        """Record the actual newly serving connection generation."""
++        ...
++
++    def lost(self, connection: str, generation: int, at_mono_ns: int) -> None:
++        """Withdraw only the retired serving generation."""
++        ...
++
++    def stopped(self, connection: str, at_mono_ns: int) -> None:
++        """Withdraw a connection that has stopped."""
++        ...
++
++
+ class FrameIngest:
+     """Decodes frames and applies them to the state store; counts everything it cannot use."""
+ 
+@@ -156,6 +186,7 @@
+         book_top_sink: BookTopSink | None = None,
+         sink_failure: SinkFailureHook | None = None,
+         malformed_sink: MalformedSink | None = None,
++        display: DisplaySink | None = None,
+     ) -> None:
+         """Create the ingest path over a decoder and a store; the sinks may be set later."""
+         self._decoder = decoder
+@@ -164,6 +195,7 @@
+         self._book_top_sink = book_top_sink
+         self._sink_failure = sink_failure
+         self._malformed_sink = malformed_sink
++        self._display = display
+         # The one kline in reception: the Source joins a raw 1m price to its serving connection.
+         self._native_contract_reception: (
+             tuple[KlineEvent, Receipt, StreamFrame, IngestSource] | None
+@@ -185,7 +217,9 @@
+         """Choose who is told the stream of an undecodable frame; None: nobody (still counted)."""
+         self._malformed_sink = sink
+ 
+-    def handle(self, frame: StreamFrame, source: IngestSource) -> Handled:
++    def handle(
++        self, frame: StreamFrame, source: IngestSource, *, display_serving: bool = True
++    ) -> Handled:
+         """Count, decode and dispatch one frame; return what it was (never raises on bad input)."""
+         counters = source.counters
+         counters.frames += 1
+@@ -207,20 +241,17 @@
+                 self._store.apply_mark(decoded, Receipt.from_frame(frame), connection=source.name)
+                 handled = _data(FrameKind.MARK, decoded.stream, source)
+             case KlineEvent():
+-                counters.klines += 1
+-                if self._native_contract_reception is not None:
+-                    raise RuntimeError("PAPER_CONTRACT_REENTRANT_INGEST_REFUSED")
+-                receipt = Receipt.from_frame(frame)
+-                self._native_contract_reception = decoded, receipt, frame, source
+-                try:
+-                    self._store.apply_kline(decoded, receipt)
+-                finally:
+-                    self._native_contract_reception = None
+-                handled = _data(FrameKind.KLINE, decoded.stream, source)
++                handled = self._kline(decoded, frame, source)
+             case SessionEvent():
+                 counters.sessions += 1
+                 self._store.apply_session(decoded, Receipt.from_frame(frame))
+                 handled = _data(FrameKind.SESSION, decoded.stream, source)
++            case Ticker24hEvents():
++                counters.ticker24h_frames += 1
++                handled = _data(FrameKind.TICKER24H, decoded.stream, source)
++            case AggregateTradeEvent():
++                counters.aggregate_trades += 1
++                handled = _data(FrameKind.AGGREGATE_TRADE, decoded.stream, source)
+             case UnknownEvent():
+                 counters.unknown += 1
+                 self._store.note_unknown_event()
+@@ -232,7 +263,50 @@
+                 handled = Handled(FrameKind.MALFORMED)
+             case _:
+                 assert_never(decoded)
++        self._display_event(decoded, handled, frame, source, display_serving=display_serving)
+         return handled
++
++    def _display_event(
++        self,
++        decoded: DecodedFrame,
++        handled: Handled,
++        frame: StreamFrame,
++        source: IngestSource,
++        *,
++        display_serving: bool,
++    ) -> None:
++        display = self._display
++        if (
++            display_serving
++            and display is not None
++            and handled.kind
++            not in {
++                FrameKind.CONTROL,
++                FrameKind.UNKNOWN,
++                FrameKind.MALFORMED,
++            }
++        ):
++            receipt = Receipt.from_frame(frame)
++            try:
++                display.handle(decoded, receipt, source)
++            except Exception:  # noqa: BLE001 - display failure is counted/withdrawn, financial ingest lives
++                source.counters.sink_errors += 1
++                try:
++                    display.failed(source, receipt.mono_ns)
++                except Exception:  # noqa: BLE001 - a faulty display cleanup cannot end the financial link
++                    source.counters.sink_errors += 1
++
++    def _kline(self, event: KlineEvent, frame: StreamFrame, source: IngestSource) -> Handled:
++        source.counters.klines += 1
++        if self._native_contract_reception is not None:
++            raise RuntimeError("PAPER_CONTRACT_REENTRANT_INGEST_REFUSED")
++        receipt = Receipt.from_frame(frame)
++        self._native_contract_reception = event, receipt, frame, source
++        try:
++            self._store.apply_kline(event, receipt)
++        finally:
++            self._native_contract_reception = None
++        return _data(FrameKind.KLINE, event.stream, source)
+ 
+     def _book_top(self, event: BookTopEvent, frame: StreamFrame, source: IngestSource) -> Handled:
+         """A book top: THROTTLED when it came over an all-symbol stream, else REALTIME."""
+--- a/src/trader/marketdata/session.py
++++ b/src/trader/marketdata/session.py
+@@ -108,6 +108,13 @@
+     SupervisorConfig,
+     SupervisorParts,
+ )
++from trader.marketdata.trade_display import (
++    TradeDetailBorrow,
++    TradeDisplayProjection,
++    TradeDisplaySelections,
++    TradeDisplayStore,
++)
++from trader.marketdata.trade_display_owner import TradeDisplayOwner, TradeDisplayParts
+ from trader.marketdata.universe import (
+     ReferenceSymbols,
+     UniverseTracker,
+@@ -151,6 +158,12 @@
+ )
+ from trader_domain.order_book import BookState, DepthSnapshot
+ from trader_domain.stream_seam import StreamTransport
++from trader_domain.trade_display import (
++    TradeDisplayChange,
++    TradeDisplayRest,
++    TradeSymbolDetail,
++    TradeUniversePage,
++)
+ 
+ RESTART_DELAY_NS: Final = 5 * NS_PER_S
+ """Engineering bound, no document id: a job of the session that crashed is restarted after this."""
+@@ -220,6 +233,7 @@
+     rest_pool: Callable[[], RestPoolHealth | None] = _no_rest_pool
+     candles: CandleFactsSource | None = None
+     stats: QuoteStatistics24hRest | None = field(default=None, kw_only=True)
++    display_rest: TradeDisplayRest | None = field(default=None, kw_only=True)
+ 
+ 
+ @dataclass(frozen=True, slots=True, kw_only=True)
+@@ -587,6 +601,7 @@
+             policy,
+             depth_stream_of=lambda symbol: catalog.build_depth(symbol, depth_speed_ms),
+         )
++        self._assemble_trade(parts)
+         self._link_listeners = _FanOut(self._sync)
+         hook = BookGenerationHook(
+             self._sync, parts.clock, parts.waiter, settings.book_align_deadline_s * NS_PER_S
+@@ -607,6 +622,7 @@
+                 book_top_sink=self._sync.on_book_top,
+                 sink_failure=self._sync.on_sink_failure,
+                 malformed_sink=self._sync.on_malformed,
++                display=self._trade_owner if self._display_enabled else None,
+             ),
+             SupervisorConfig(settings=settings, policy=policy, origins=config.origins),
+         )
+@@ -672,8 +688,7 @@
+         self._candle_store, self._candle_keeper, self._candle_links = self._assemble_candles(
+             parts, config.history
+         )
+-        self._broker = EventBroker()
+-        self._watcher = SnapshotWatcher()
++        self._assemble_public_views(parts)
+         self._session = MarketSession(self._jobs(), self._stop_streams, parts.clock, parts.waiter)
+         self._streaming = False
+         self._first_listing_ns: int | None = None
+@@ -683,6 +698,45 @@
+         self._resubscribed_at: dict[str, int] = {}
+         self._epoch_handled = 0
+         self._starts = 0
++
++    def _assemble_public_views(self, parts: HubParts) -> None:
++        self._trade_projection = TradeDisplayProjection(
++            parts.clock,
++            self._view,
++            self._trade_store,
++            self._candle_store,
++            self._sync.facts,
++            lambda: self._listing_revision,
++            self._trade_selections.state,
++        )
++        self._broker = EventBroker()
++        self._watcher = SnapshotWatcher()
++
++    def _assemble_trade(self, parts: HubParts) -> None:
++        settings = self._settings
++        self._display_enabled = parts.display_rest is not None
++        self._trade_store = TradeDisplayStore(self._tracker.record, self._display_changed)
++        self._trade_selections = TradeDisplaySelections(
++            parts.clock,
++            self._tracker.record,
++            lambda: self._tracker.watched,
++            settings.book_max_symbols,
++            self._trade_store,
++            self._replan,
++        )
++        self._physical_watched: tuple[str, ...] = ()
++        self._trade_owner = TradeDisplayOwner(
++            TradeDisplayParts(
++                clock=parts.clock,
++                waiter=parts.waiter,
++                rest=parts.display_rest,
++                record=self._tracker.record,
++                store=self._trade_store,
++                selections=self._trade_selections,
++                pool_room=self._pool_room,
++            )
++        )
++        self._listing_revision = 0
+ 
+     # -- life cycle ---------------------------------------------------------------------------
+ 
+@@ -750,6 +804,8 @@
+             SessionJob("loop lag", self._loop_lag.run),
+             SessionJob("maintenance", _plain(self._run_maintenance)),
+         ]
++        if self._display_enabled:
++            jobs.append(SessionJob("trade display", _plain(self._trade_owner.run)))
+         if self._candle_keeper is not None:
+             jobs.append(SessionJob("candles", _plain(self._candle_keeper.run)))
+         return jobs
+@@ -882,6 +938,32 @@
+             self._replan()
+         return removed
+ 
++    def trade_universe(
++        self, *, after: str | None = None, revision: int | None = None, limit: int = 64
++    ) -> TradeUniversePage:
++        """Actual listed rows, with the listing generation held across continuation pages."""
++        return self._trade_projection.universe(after=after, revision=revision, limit=limit)
++
++    def trade_detail(self, symbol: str) -> TradeSymbolDetail | None:
++        """Current retained public data; this read never initiates a request."""
++        return self._trade_projection.detail(symbol)
++
++    def borrow_trade_detail(self, symbol: str) -> TradeDetailBorrow:
++        """Own one bounded subscriber interest; the caller closes the returned handle."""
++        if not self._display_enabled:
++            raise ValueError("TRADE_DISPLAY_UNAVAILABLE")
++        return self._trade_selections.borrow(symbol)
++
++    def _display_changed(self, change: TradeDisplayChange, at_mono_ns: int) -> None:
++        self._broker.publish(
++            MarketEvent(
++                kind=MarketEventKind.DISPLAY,
++                as_of_mono_ns=at_mono_ns,
++                symbol=change.symbol,
++                display=change,
++            )
++        )
++
+     def subscribe_events(
+         self,
+         kinds: Collection[MarketEventKind],
+@@ -900,6 +982,7 @@
+     def end_subscriptions(self) -> None:
+         """Close every event subscription (the owner of the hub is done with its consumers)."""
+         self._broker.release_all()
++        self._trade_selections.close()
+ 
+     @property
+     def candles(self) -> CandleStore | None:
+@@ -1124,6 +1207,11 @@
+     async def _on_listing(self, update: UniverseUpdate, applied: ListingApplied) -> None:
+         """A listing was taken: tell the parts, publish the changes, re-plan, start streaming."""
+         now = self._clock.monotonic_ns()
++        if applied.added or applied.updated or applied.removed:
++            self._listing_revision += 1
++            if self._display_enabled:
++                self._trade_owner.listing_changed(update.venue, now)
++        self._trade_store.forget((*applied.removed, *applied.updated), now)
+         if applied.removed:
+             self._publisher.forget(applied.removed)
+             self._reconciler.forget(applied.removed)
+@@ -1173,9 +1261,20 @@
+ 
+     def _replan(self) -> None:
+         """Give the supervisor the plans and the synchroniser the books for the watch set."""
+-        watched = tuple(s for s in self._tracker.watched if s not in self._paused)
++        physical = self._trade_selections.physical_watches(self._tracker.watched)
++        self._physical_watched = physical
++        watched = tuple(s for s in physical if s not in self._paused)
++        self._trade_owner.selection_changed()
+         self._supervisor.set_plans(
+-            self._manager.build(self._tracker, watched, self._tracker.reference_symbols())
++            self._manager.build(
++                self._tracker,
++                watched,
++                self._tracker.reference_symbols(),
++                display_enabled=self._display_enabled,
++                detail_symbols=tuple(
++                    s for s in self._trade_selections.selected if s not in self._paused
++                ),
++            )
+         )
+         targets = book_targets(self._tracker, watched, self._catalog, self._settings)
+         self._sync.set_targets(targets)
+@@ -1188,7 +1287,7 @@
+         if store is None or links is None:
+             return
+         wanted: dict[str, str] = {}
+-        for symbol in self._tracker.watched:
++        for symbol in self._physical_watched:
+             record = self._tracker.record(symbol)
+             if record is None:
+                 continue
+@@ -1201,7 +1300,7 @@
+             except ValueError:
+                 continue
+         for symbol in store.tracked:
+-            if symbol not in wanted and symbol not in self._tracker.watched:
++            if symbol not in wanted and symbol not in self._physical_watched:
+                 store.untrack(symbol)
+         links.links = wanted
+ 
+@@ -1323,6 +1422,7 @@
+     def _after_invalidation(self, now: int) -> None:
+         """After owner invalidation, update proof/candle/event mirrors only."""
+         self._reconciler.reset()
++        self._trade_owner.invalidate(now)
+         if self._candle_store is not None:
+             self._candle_store.request_recheck(self._candle_store.tracked)
+         last = self._store.last_invalidation
+--- a/src/trader/marketdata/subscriptions.py
++++ b/src/trader/marketdata/subscriptions.py
+@@ -179,7 +179,13 @@
+         self._settings = settings
+ 
+     def build(
+-        self, listings: ListingSource, watched: Sequence[str], reference: ReferenceSymbols
++        self,
++        listings: ListingSource,
++        watched: Sequence[str],
++        reference: ReferenceSymbols,
++        *,
++        display_enabled: bool = False,
++        detail_symbols: Sequence[str] = (),
+     ) -> PlanSet:
+         """The plans for the watched symbols (in the order given) and the issues found.
+ 
+@@ -188,16 +194,18 @@
+         catalog, settings = self._catalog, self._settings
+         wanted: dict[ConnectionKey, list[str]] = {}
+         issues: list[PlanIssue] = []
+-        universe = (
++        universe: tuple[tuple[StreamKind, str], ...] = (
+             (StreamKind.ALL_BOOK_TICKERS, catalog.build_all_book_tickers()),
+             (StreamKind.ALL_MARK_PRICES, catalog.build_all_mark_prices(settings.markprice_speed_s)),
+             (StreamKind.TRADING_SESSION, catalog.build_trading_session()),
+         )
++        if display_enabled:
++            universe += ((StreamKind.ALL_TICKERS, catalog.build_all_tickers()),)
+         for kind, name in universe:
+             key = ConnectionKey(StreamHost.FSTREAM, catalog.route_for(StreamHost.FSTREAM, kind))
+             wanted.setdefault(key, []).append(name)
+         for symbol in dict.fromkeys(watched):
+-            self._add_symbol(listings, symbol, wanted, issues)
++            self._add_symbol(listings, symbol, wanted, issues, detail_symbols)
+         plans: dict[ConnectionKey, ConnectionPlan] = {}
+         for key in sorted(wanted):
+             plan = self._plan_for(key, wanted[key], reference, issues)
+@@ -215,6 +223,7 @@
+         symbol: str,
+         wanted: dict[ConnectionKey, list[str]],
+         issues: list[PlanIssue],
++        detail_symbols: Sequence[str],
+     ) -> None:
+         """Add the per-symbol streams of one watched symbol to the wish (or record why not)."""
+         catalog = self._catalog
+@@ -225,7 +234,7 @@
+             return
+         host = stream_host_for(record.venue, self._settings.coinm_host)
+         try:
+-            names = (
++            names: tuple[tuple[StreamKind, str], ...] = (
+                 (StreamKind.BOOK_TICKER, catalog.build_book_ticker(record.symbol)),
+                 (
+                     StreamKind.DEPTH,
+@@ -233,6 +242,10 @@
+                 ),
+                 (StreamKind.KLINE, catalog.build_kline(record.symbol, WATCH_KLINE_INTERVAL)),
+             )
++            if symbol in detail_symbols:
++                names += (
++                    (StreamKind.AGGREGATE_TRADE, catalog.build_aggregate_trade(record.symbol)),
++                )
+         except ValueError:
+             detail = f"no stream name for {safe_sample(symbol, MAX_SYMBOL_SAMPLE)}"
+             issues.append(PlanIssue(PlanIssueKind.BAD_SYMBOL, None, detail))
+--- a/src/trader/marketdata/supervisor.py
++++ b/src/trader/marketdata/supervisor.py
+@@ -60,6 +60,7 @@
+ from trader.marketdata.ingest import (
+     BookTopSink,
+     DepthSink,
++    DisplaySink,
+     FrameIngest,
+     IngestSource,
+     LinkCounters,
+@@ -249,6 +250,7 @@
+     book_top_sink: BookTopSink | None = None
+     sink_failure: SinkFailureHook | None = None
+     malformed_sink: MalformedSink | None = None
++    display: DisplaySink | None = None
+ 
+ 
+ @dataclass(frozen=True, slots=True, kw_only=True)
+@@ -546,6 +548,11 @@
+                 "listener.link_lost",
+                 lambda: parts.listener.link_lost(self.name, self._last_generation, failure),
+             )
++            display = parts.display
++            if display is not None:
++                self._notify(
++                    "display.lost", lambda: display.lost(self.name, self._last_generation, now)
++                )
+             delay = decision.delay_ns
+             if decision.report_status is not None:
+                 delay = max(delay, self._report_throttle(decision) * NS_PER_S)
+@@ -602,6 +609,12 @@
+             self._notify(
+                 "listener.link_stopped", lambda: self._s.parts.listener.link_stopped(self.name)
+             )
++            display = self._s.parts.display
++            if display is not None:
++                self._notify(
++                    "display.stopped",
++                    lambda: display.stopped(self.name, self._clock.monotonic_ns()),
++                )
+         except BaseException:
+             self._s.source_operations._abort(source_operation)  # noqa: SLF001 - fixed native producer/controller private protocol
+             raise
+@@ -746,7 +759,7 @@
+             except StreamClosedError:
+                 return LinkFailure(LinkFailureKind.LOCAL_CLOSE, "the session was closed")
+             try:
+-                handled = ingest.handle(frame, conn.source)
++                handled = ingest.handle(frame, conn.source, display_serving=self._current is conn)
+                 now = frame.received_mono_ns
+                 if handled.canary:
+                     watch.canary_seen(now)
+@@ -812,6 +825,12 @@
+                     "listener.link_live",
+                     lambda: self._s.parts.listener.link_live(self.name, conn.generation),
+                 )
++                display = self._s.parts.display
++                if display is not None:
++                    self._notify(
++                        "display.adopted",
++                        lambda: display.adopted(self.name, conn.generation, now_mono_ns),
++                    )
+             conn.listed.set()
+             self._complete_source_connection(source_operation, conn)
+         except BaseException:
+@@ -984,6 +1003,12 @@
+             self.policy.adopt(new.watch)
+             self._current = new
+             self._last_generation = new.generation
++            display = parts.display
++            if display is not None:
++                now = self._clock.monotonic_ns()
++                self._notify(
++                    "display.adopted", lambda: display.adopted(self.name, new.generation, now)
++                )
+             # Wake ``_serve`` at once: it still waits on the OLD connection. Until the old
+             # close deadline, a NEW connection failure would go unnoticed (review F4).
+             self._signal.set()
+@@ -1097,6 +1122,7 @@
+                 parts.book_top_sink,
+                 parts.sink_failure,
+                 parts.malformed_sink,
++                parts.display,
+             ),
+             budget=ReconnectBudget(link_settings.reconnect_max_per_hour),
+             spawn=self._spawn,
+--- /dev/null
++++ b/src/trader/marketdata/trade_display.py
+@@ -0,0 +1,504 @@
++"""Bounded retained read-only display data beside the existing market store.
++
++The Hub owns selection and public transports. This store receives the SAME original
++frame receipt. The supervisor must call it only for the serving connection, and call
++adopt_connection at actual handover before allowing the new generation to publish.
++
++Owner document: docs/spec/master-prompt.md and docs/spec/readme-answers.md (Phase 6 Trade).
++Filled in: Phase 6, read side only.
++"""
++
++from collections import deque
++from collections.abc import Callable, Collection, Sequence
++from dataclasses import fields
++
++from trader.marketdata.candle_store import CandleStore
++from trader_domain.candles import Timeframe
++from trader_domain.clock import Clock
++from trader_domain.contract_family import ContractRecord, ContractVenue
++from trader_domain.market_models import DataSource
++from trader_domain.market_ports import MarketView
++from trader_domain.market_quality import BookFacts
++from trader_domain.order_book import BookView
++from trader_domain.trade_display import (
++    AggregateTrade,
++    ObservedAggregateTrade,
++    ObservedOpenInterest,
++    ObservedTicker24h,
++    OpenInterestRead,
++    Ticker24hPageRead,
++    Ticker24hTick,
++    TradeBookView,
++    TradeDisplayChange,
++    TradeDisplayKind,
++    TradeSelectionState,
++    TradeSymbolDetail,
++    TradeTicker24h,
++    TradeUniversePage,
++    TradeUniverseRow,
++    TradeVolumeUnit,
++)
++from trader_domain.venues import require_binance_segment
++
++RECENT_TRADES = 50
++UNIVERSE_PAGE_ROWS = 64
++DISPLAY_BOOK_LEVELS = 20
++DISPLAY_CLOSED_BARS = 120
++MAX_DETAIL_BORROWS = 64
++
++type DisplayNotifier = Callable[[TradeDisplayChange, int], None]
++type RecordLookup = Callable[[str], ContractRecord | None]
++
++
++class TradeDisplayStore:
++    """Latest listed tickers, selected-only prints and selected-only open interest."""
++
++    def __init__(self, record: RecordLookup, notify: DisplayNotifier) -> None:
++        """Retain display data against the owner listing lookup and change callback."""
++        self._record = record
++        self._notify = notify
++        self._tickers: dict[str, ObservedTicker24h] = {}
++        self._trades: dict[str, deque[ObservedAggregateTrade]] = {}
++        self._interest: dict[str, ObservedOpenInterest] = {}
++        self._serving: dict[str, int] = {}
++        self._selected: frozenset[str] = frozenset()
++
++    def ticker(self, symbol: str) -> ObservedTicker24h | None:
++        """Return the latest retained 24h observation, or None while unavailable."""
++        return self._tickers.get(symbol)
++
++    def trades(self, symbol: str) -> tuple[ObservedAggregateTrade, ...]:
++        """Newest retained window, oldest first. An empty tuple invents no history."""
++        return tuple(self._trades.get(symbol, ()))
++
++    def open_interest(self, symbol: str) -> ObservedOpenInterest | None:
++        """Return the latest selected-symbol interest observation, or None."""
++        return self._interest.get(symbol)
++
++    def set_selected(self, symbols: Collection[str]) -> None:
++        """Called after the Hub's actual bounded detail borrow has been admitted."""
++        wanted = frozenset(symbols)
++        for symbol in self._selected - wanted:
++            self._trades.pop(symbol, None)
++            self._interest.pop(symbol, None)
++        self._selected = wanted
++
++    def adopt_connection(self, connection: str, generation: int, at_mono_ns: int) -> None:
++        """Retire data of the previous actual serving generation, not the warming peer."""
++        previous = self._serving.get(connection)
++        if previous != generation:
++            self._clear_connection(connection, at_mono_ns)
++            self._serving[connection] = generation
++
++    def connection_lost(self, connection: str, generation: int, at_mono_ns: int) -> None:
++        """A delayed old-generation teardown cannot clear the replacement's data."""
++        if self._serving.get(connection) == generation:
++            self._clear_connection(connection, at_mono_ns)
++            del self._serving[connection]
++
++    def connection_stopped(self, connection: str, at_mono_ns: int) -> None:
++        """Withdraw every observation from a stopped connection."""
++        self._clear_connection(connection, at_mono_ns)
++        self._serving.pop(connection, None)
++
++    def display_failed(self, connection: str, generation: int, at_mono_ns: int) -> None:
++        """Withdraw data only for the failed current serving generation."""
++        if self._serving.get(connection) == generation:
++            self._clear_connection(connection, at_mono_ns)
++
++    def seed_failed(
++        self, venue: ContractVenue, connection: str, generation: int, at_mono_ns: int
++    ) -> None:
++        """Withdraw failed REST availability; a separate genuine stream observation stays valid."""
++        if self._serving.get(connection) != generation:
++            return
++        for symbol, observed in tuple(self._tickers.items()):
++            if observed.ticker.venue is venue and observed.source is DataSource.REST:
++                del self._tickers[symbol]
++                self._changed(symbol, TradeDisplayKind.TICKER24H, at_mono_ns)
++
++    def apply_ticker(
++        self,
++        tick: Ticker24hTick,
++        *,
++        received_mono_ns: int,
++        source: DataSource,
++        connection: str,
++        generation: int,
++    ) -> bool:
++        """Admit the listing/venue and keep newer real exchange-window observations."""
++        if self._serving.get(connection) != generation:
++            return False
++        record = self._listed(tick.symbol, tick.venue_tag)
++        if record is None:
++            return False
++        current = self._tickers.get(tick.symbol)
++        if current is not None and (
++            tick.close_time_ms < current.ticker.close_time_ms
++            or received_mono_ns < current.received_mono_ns
++        ):
++            return False
++        payload = {field.name: getattr(tick, field.name) for field in fields(Ticker24hTick)}
++        ticker = TradeTicker24h(
++            **payload,
++            venue=record.venue,
++            volume_unit=(
++                TradeVolumeUnit.CONTRACT_BASE if record.is_inverse else TradeVolumeUnit.BASE_QUOTE
++            ),
++        )
++        self._tickers[tick.symbol] = ObservedTicker24h(
++            ticker=ticker,
++            received_mono_ns=received_mono_ns,
++            source=source,
++            connection=connection,
++            generation=generation,
++        )
++        self._changed(tick.symbol, TradeDisplayKind.TICKER24H, received_mono_ns)
++        return True
++
++    def apply_seed(self, page: Ticker24hPageRead, *, connection: str, generation: int) -> int:
++        """One shared-budget seed; a response from a retired serving lifetime is discarded."""
++        if self._serving.get(connection) != generation:
++            return 0
++        accepted = 0
++        for ticker in page.ticks:
++            if ticker.venue is not page.venue:
++                continue
++            accepted += self.apply_ticker(
++                ticker,
++                received_mono_ns=page.body_available_mono_ns,
++                source=DataSource.REST,
++                connection=connection,
++                generation=generation,
++            )
++        return accepted
++
++    def apply_trade(
++        self, trade: AggregateTrade, *, received_mono_ns: int, connection: str, generation: int
++    ) -> bool:
++        """Retain an ordered selected-symbol print from the current serving generation."""
++        if trade.symbol not in self._selected or self._serving.get(connection) != generation:
++            return False
++        record = self._listed(trade.symbol, trade.venue_tag)
++        if record is None:
++            return False
++        recent = self._trades.setdefault(trade.symbol, deque(maxlen=RECENT_TRADES))
++        if recent and trade.aggregate_id <= recent[-1].trade.aggregate_id:
++            return False
++        recent.append(
++            ObservedAggregateTrade(
++                trade=trade,
++                venue=record.venue,
++                received_mono_ns=received_mono_ns,
++                connection=connection,
++                generation=generation,
++            )
++        )
++        self._changed(trade.symbol, TradeDisplayKind.AGGREGATE_TRADE, received_mono_ns)
++        return True
++
++    def apply_open_interest(self, reading: OpenInterestRead) -> bool:
++        """Retain a symbol-correlated interest read for a selected current listing."""
++        interest = reading.interest
++        record = self._listed(interest.symbol, None)
++        if (
++            interest.symbol not in self._selected
++            or record is None
++            or record.venue is not interest.venue
++        ):
++            return False
++        self._interest[interest.symbol] = ObservedOpenInterest(
++            interest=interest, received_mono_ns=reading.body_available_mono_ns
++        )
++        self._changed(
++            interest.symbol, TradeDisplayKind.OPEN_INTEREST, reading.body_available_mono_ns
++        )
++        return True
++
++    def open_interest_failed(self, symbol: str, at_mono_ns: int) -> None:
++        """Withdraw selected interest availability and report its actual loss."""
++        if self._interest.pop(symbol, None) is not None:
++            self._changed(symbol, TradeDisplayKind.UNAVAILABLE, at_mono_ns)
++
++    def notify_component(self, symbol: str, kind: TradeDisplayKind, at_mono_ns: int) -> None:
++        """A real retained book/candle/snapshot or selection transition needs a projection read."""
++        self._changed(symbol, kind, at_mono_ns)
++
++    def forget(self, symbols: Collection[str], at_mono_ns: int) -> None:
++        """Withdraw retained display values for removed or released listings."""
++        for symbol in symbols:
++            removed = self._tickers.pop(symbol, None)
++            prints = self._trades.pop(symbol, None)
++            interest = self._interest.pop(symbol, None)
++            if removed is not None:
++                self._changed(symbol, TradeDisplayKind.TICKER24H, at_mono_ns)
++            if prints is not None or interest is not None:
++                self._changed(symbol, TradeDisplayKind.UNAVAILABLE, at_mono_ns)
++
++    def invalidate(self, at_mono_ns: int) -> None:
++        """Withdraw all held observations after the original Hub invalidation."""
++        symbols = self._tickers.keys() | self._trades.keys() | self._interest.keys()
++        self.forget(tuple(symbols), at_mono_ns)
++
++    def _listed(self, symbol: str, venue_tag: int | None) -> ContractRecord | None:
++        record = self._record(symbol)
++        if record is None or not record.is_trading:
++            return None
++        try:
++            require_binance_segment(record.venue)
++        except ValueError:
++            return None  # A foreign listing is unavailable to this Binance display path.
++        tag = 2 if record.is_inverse else 1
++        if venue_tag is not None and venue_tag != tag:
++            return None
++        return record
++
++    def _clear_connection(self, connection: str, at_mono_ns: int) -> None:
++        changed: set[str] = set()
++        for symbol, observed in tuple(self._tickers.items()):
++            if observed.connection == connection:
++                del self._tickers[symbol]
++                self._changed(symbol, TradeDisplayKind.TICKER24H, at_mono_ns)
++        for symbol, recent in tuple(self._trades.items()):
++            if any(observed.connection == connection for observed in recent):
++                del self._trades[symbol]
++                changed.add(symbol)
++        for symbol in changed:
++            self._changed(symbol, TradeDisplayKind.UNAVAILABLE, at_mono_ns)
++
++    def _changed(self, symbol: str, kind: TradeDisplayKind, at_mono_ns: int) -> None:
++        self._notify(
++            TradeDisplayChange(
++                symbol=symbol,
++                kind=kind,
++                ticker24h=self._tickers.get(symbol) if kind is TradeDisplayKind.TICKER24H else None,
++            ),
++            at_mono_ns,
++        )
++
++
++class TradeDisplayProjection:
++    """Read retained real Hub components without network I/O or receipt restamping."""
++
++    def __init__(
++        self,
++        clock: Clock,
++        view: MarketView,
++        display: TradeDisplayStore,
++        candles: CandleStore | None,
++        book_facts: Callable[[str, int], BookFacts | None],
++        listing_revision: Callable[[], int],
++        selection_state: Callable[[str], TradeSelectionState],
++    ) -> None:
++        """Read actual retained market and display data under the injected capture clock."""
++        self._clock = clock
++        self._view = view
++        self._display = display
++        self._candles = candles
++        self._book_facts = book_facts
++        self._listing_revision = listing_revision
++        self._selection_state = selection_state
++
++    def universe(
++        self,
++        *,
++        after: str | None = None,
++        revision: int | None = None,
++        limit: int = UNIVERSE_PAGE_ROWS,
++    ) -> TradeUniversePage:
++        """A stable symbol page; concurrent listing change requires a fresh first page."""
++        if type(limit) is not int or not 1 <= limit <= UNIVERSE_PAGE_ROWS:
++            raise ValueError("TRADE_PAGE_LIMIT")
++        current = self._listing_revision()
++        if (revision is not None and revision != current) or (
++            after is not None and revision is None
++        ):
++            raise ValueError("TRADE_PAGE_REVISION_CHANGED")
++        now = self._clock.monotonic_ns()
++        rows: list[TradeUniverseRow] = []
++        more = False
++        for symbol in sorted(self._view.symbols(None)):
++            if after is not None and symbol <= after:
++                continue
++            snapshot = self._view.symbol(symbol)
++            if snapshot is None or not snapshot.record.is_trading:
++                continue
++            if len(rows) == limit:
++                more = True
++                break
++            rows.append(
++                TradeUniverseRow(
++                    record=snapshot.record,
++                    snapshot=snapshot,
++                    verdict=self._view.verdict(symbol),
++                    ticker24h=self._display.ticker(symbol),
++                )
++            )
++        return TradeUniversePage(
++            as_of_mono_ns=now,
++            revision=current,
++            rows=tuple(rows),
++            next_after=rows[-1].record.symbol if more else None,
++        )
++
++    def detail(self, symbol: str) -> TradeSymbolDetail | None:
++        """Bounded current detail, including the genuine closed/forming distinction."""
++        now = self._clock.monotonic_ns()
++        snapshot = self._view.symbol(symbol)
++        if snapshot is None or not snapshot.record.is_trading:
++            return None
++        facts = self._book_facts(symbol, now)
++        candles = self._candles
++        observation = None if candles is None else candles.series_observation(symbol, Timeframe.M1)
++        contract = None if candles is None else candles.contract_publication(symbol)
++        return TradeSymbolDetail(
++            as_of_mono_ns=now,
++            selection=self._selection_state(symbol),
++            record=snapshot.record,
++            snapshot=snapshot,
++            verdict=self._view.verdict(symbol),
++            ticker24h=self._display.ticker(symbol),
++            open_interest=self._display.open_interest(symbol),
++            book=project_book(self._view.book(symbol, DISPLAY_BOOK_LEVELS)),
++            book_verified_mono_ns=None if facts is None else facts.last_verified_mono_ns,
++            closed_candles=(
++                () if candles is None else candles.closed(symbol, Timeframe.M1, DISPLAY_CLOSED_BARS)
++            ),
++            forming_candle=None if candles is None else candles.forming(symbol, Timeframe.M1),
++            candle_observed_mono_ns=None if observation is None else observation.monotonic_after_ns,
++            forming_received_mono_ns=(
++                None if contract is None or contract.closed else contract.received_mono_ns
++            ),
++            recent_trades=self._display.trades(symbol),
++        )
++
++
++def project_book(book: BookView | None) -> TradeBookView | None:
++    """Project actual retained book bytes without the unconsumed approximate float bps metrics."""
++    if book is None:
++        return None
++    return TradeBookView(
++        symbol=book.symbol,
++        version=book.version,
++        last_update_id=book.last_update_id,
++        state=book.state,
++        bids=book.bids,
++        asks=book.asks,
++        bid_frontier=book.bid_frontier,
++        ask_frontier=book.ask_frontier,
++        complete_bid=book.complete_bid,
++        complete_ask=book.complete_ask,
++    )
++
++
++class TradeDetailBorrow:
++    """One actual subscriber's interest in a detail symbol; close releases that interest."""
++
++    def __init__(self, owner: "TradeDisplaySelections", symbol: str) -> None:
++        """Own the release callback of one admitted detail borrower."""
++        self._owner = owner
++        self.symbol = symbol
++
++    def close(self) -> None:
++        """Release this actual detail borrow once."""
++        self._owner.release(self)
++
++
++class TradeDisplaySelections:
++    """UI interests share bounded physical resources without owning financial watch requests."""
++
++    def __init__(
++        self,
++        clock: Clock,
++        record: RecordLookup,
++        financial_watches: Callable[[], tuple[str, ...]],
++        max_symbols: int,
++        display: TradeDisplayStore,
++        on_change: Callable[[], None],
++    ) -> None:
++        """Track bounded display borrowers beside the existing financial watches."""
++        self._clock = clock
++        self._record = record
++        self._financial_watches = financial_watches
++        self._max_symbols = max_symbols
++        self._display = display
++        self._on_change = on_change
++        self._borrows: dict[TradeDetailBorrow, str] = {}
++        self._wanted: dict[str, int] = {}
++        self._selected: tuple[str, ...] = ()
++        self._epochs: dict[str, int] = {}
++
++    @property
++    def selected(self) -> tuple[str, ...]:
++        """Symbols with currently admitted detail borrowers."""
++        return self._selected
++
++    def epoch(self, symbol: str) -> int | None:
++        """The actual selected lifetime captured before an await and compared afterwards."""
++        return self._epochs.get(symbol) if symbol in self._selected else None
++
++    def state(self, symbol: str) -> TradeSelectionState:
++        """The current admission status for a listed symbol."""
++        if symbol in self._selected:
++            return TradeSelectionState.SELECTED
++        if symbol in self._wanted:
++            return TradeSelectionState.CAPACITY
++        return TradeSelectionState.NOT_SELECTED
++
++    def borrow(self, symbol: str) -> TradeDetailBorrow:
++        """Admit a listed detail interest without changing the financial owner's watch set."""
++        record = self._record(symbol)
++        if record is None or not record.is_trading:
++            raise ValueError("TRADE_DETAIL_SYMBOL_UNAVAILABLE")
++        if len(self._borrows) >= MAX_DETAIL_BORROWS:
++            raise ValueError("TRADE_DETAIL_BORROW_LIMIT")
++        physical = set(self.physical_watches(self._financial_watches()))
++        if symbol not in physical and len(physical) >= self._max_symbols:
++            raise ValueError("TRADE_DETAIL_CAPACITY")
++        borrow = TradeDetailBorrow(self, symbol)
++        self._borrows[borrow] = symbol
++        self._wanted[symbol] = self._wanted.get(symbol, 0) + 1
++        self._on_change()
++        return borrow
++
++    def release(self, borrow: TradeDetailBorrow) -> None:
++        """Idempotent release; another reader or the financial owner can still use the resource."""
++        symbol = self._borrows.pop(borrow, None)
++        if symbol is None:
++            return
++        count = self._wanted[symbol] - 1
++        if count:
++            self._wanted[symbol] = count
++        else:
++            del self._wanted[symbol]
++        self._on_change()
++
++    def physical_watches(self, financial: Sequence[str]) -> tuple[str, ...]:
++        """Financial requests have their original priority and the existing cap stays intact."""
++        physical = dict.fromkeys(financial)
++        selected: list[str] = []
++        for symbol in self._wanted:
++            record = self._record(symbol)
++            if record is None or not record.is_trading:
++                continue
++            if symbol not in physical and len(physical) >= self._max_symbols:
++                continue
++            physical[symbol] = None
++            selected.append(symbol)
++        active = tuple(selected)
++        if active != self._selected:
++            before, after = set(self._selected), set(active)
++            for symbol in before ^ after:
++                self._epochs[symbol] = self._epochs.get(symbol, 0) + 1
++            self._selected = active
++            self._display.set_selected(active)
++            at_mono_ns = self._clock.monotonic_ns()
++            for symbol in before | after:
++                self._display.notify_component(symbol, TradeDisplayKind.UNAVAILABLE, at_mono_ns)
++        return tuple(physical)
++
++    def close(self) -> None:
++        """The Hub is done with its consumers; existing handles may safely close again."""
++        self._borrows.clear()
++        self._wanted.clear()
++        self._on_change()
+--- /dev/null
++++ b/src/trader/marketdata/trade_display_owner.py
+@@ -0,0 +1,320 @@
++"""Display work owned by the existing Hub session and existing public transport/client.
++Owner document: docs/spec/master-prompt.md and docs/spec/readme-answers.md (Phase 6 Trade).
++Filled in: Phase 6, read side only.
++"""
++
++import asyncio
++from collections.abc import Callable
++from dataclasses import dataclass
++
++from trader.marketdata.ingest import IngestSource
++from trader.marketdata.state import Receipt
++from trader.marketdata.trade_display import RecordLookup, TradeDisplaySelections, TradeDisplayStore
++from trader_domain.clock import NS_PER_S, Clock
++from trader_domain.contract_family import ContractVenue
++from trader_domain.market_models import DataSource
++from trader_domain.market_ports import (
++    BookTopEvent,
++    DecodedFrame,
++    DepthEvent,
++    KlineEvent,
++    MarketRestError,
++    MarketRestFault,
++    MarkPriceEvents,
++    SessionEvent,
++    Waiter,
++)
++from trader_domain.trade_display import (
++    AggregateTradeEvent,
++    Ticker24hEvents,
++    TradeDisplayKind,
++    TradeDisplayRest,
++)
++
++DISPLAY_RETRY_NS = 30 * NS_PER_S
++OPEN_INTEREST_REFRESH_NS = 30 * NS_PER_S
++POOL_RECHECK_NS = NS_PER_S
++ALL_TICKER_WEIGHT = 40
++OPEN_INTEREST_WEIGHT = 1
++ALL_TICKER_CONNECTION = "fstream/market"
++
++
++@dataclass(frozen=True, slots=True, kw_only=True)
++class TradeDisplayParts:
++    """Injected existing Hub clock, REST, store, selection and capacity ports."""
++
++    clock: Clock
++    waiter: Waiter
++    rest: TradeDisplayRest | None
++    record: RecordLookup
++    store: TradeDisplayStore
++    selections: TradeDisplaySelections
++    pool_room: Callable[[int], bool]
++
++
++@dataclass(frozen=True, slots=True, kw_only=True)
++class _Seed:
++    venue: ContractVenue
++    connection: str
++    generation: int
++    sequence: int
++    due_mono_ns: int
++
++
++class TradeDisplayOwner:
++    """One coalesced seed/selected-OI job; ordinary data arrives on Phase 3 streams."""
++
++    def __init__(self, parts: TradeDisplayParts) -> None:
++        """Own one coalesced display work loop over the original Hub parts."""
++        self._parts = parts
++        self._wake = asyncio.Event()
++        self._live: dict[str, int] = {}
++        self._listed: set[ContractVenue] = set()
++        self._seeds: dict[ContractVenue, _Seed] = {}
++        self._sequence = 0
++        self._epoch = 0
++        self._oi_due: dict[str, int] = {}
++        self._oi_tokens: dict[str, tuple[int, int | None]] = {}
++        self._blocked_until = 0
++
++    def adopted(self, connection: str, generation: int, at_mono_ns: int) -> None:
++        """Called at actual serving admission/handover, never for a warming connection."""
++        self._live[connection] = generation
++        self._parts.store.adopt_connection(connection, generation, at_mono_ns)
++        if connection == ALL_TICKER_CONNECTION:
++            for venue in self._listed:
++                self._queue_seed(venue, generation, at_mono_ns)
++        self._wake.set()
++
++    def lost(self, connection: str, generation: int, at_mono_ns: int) -> None:
++        """Withdraw the lost serving generation and its pending seeds."""
++        self._parts.store.connection_lost(connection, generation, at_mono_ns)
++        if self._live.get(connection) == generation:
++            del self._live[connection]
++            for venue, seed in tuple(self._seeds.items()):
++                if seed.connection == connection:
++                    del self._seeds[venue]
++        self._wake.set()
++
++    def stopped(self, connection: str, at_mono_ns: int) -> None:
++        """Withdraw the stopped connection and its retained observations."""
++        generation = self._live.get(connection)
++        if generation is not None:
++            self.lost(connection, generation, at_mono_ns)
++        self._parts.store.connection_stopped(connection, at_mono_ns)
++
++    def failed(self, source: IngestSource, at_mono_ns: int) -> None:
++        """A display sink failure withdraws its data and leaves financial ingest intact."""
++        self._parts.store.display_failed(source.name, source.generation, at_mono_ns)
++
++    def listing_changed(self, venue: ContractVenue, at_mono_ns: int) -> None:
++        """Schedule actual venue seed and selected-interest refresh after listing change."""
++        self._listed.add(venue)
++        generation = self._live.get(ALL_TICKER_CONNECTION)
++        if generation is not None:
++            self._queue_seed(venue, generation, at_mono_ns)
++        for symbol in self._parts.selections.selected:
++            record = self._parts.record(symbol)
++            if record is not None and record.venue is venue:
++                self._oi_due[symbol] = at_mono_ns
++        self._wake.set()
++
++    def selection_changed(self) -> None:
++        """Wake the owned loop after actual borrower selection changes."""
++        self._wake.set()
++
++    def invalidate(self, at_mono_ns: int) -> None:
++        """Clear held observations while preserving the actual still-serving connections."""
++        self._epoch += 1
++        self._parts.store.invalidate(at_mono_ns)
++        self._oi_due.clear()
++        generation = self._live.get(ALL_TICKER_CONNECTION)
++        if generation is not None:
++            for venue in self._listed:
++                self._queue_seed(venue, generation, at_mono_ns)
++        self._wake.set()
++
++    def handle(self, event: DecodedFrame, receipt: Receipt, source: IngestSource) -> None:
++        """Receive data only after the existing real financial/book/candle ingest has run."""
++        parts = self._parts
++        match event:
++            case Ticker24hEvents():
++                for tick in event.ticks:
++                    parts.store.apply_ticker(
++                        tick,
++                        received_mono_ns=receipt.mono_ns,
++                        source=DataSource.STREAM,
++                        connection=source.name,
++                        generation=source.generation,
++                    )
++            case AggregateTradeEvent():
++                parts.store.apply_trade(
++                    event.trade,
++                    received_mono_ns=receipt.mono_ns,
++                    connection=source.name,
++                    generation=source.generation,
++                )
++            case _:
++                self._notify_event(event, receipt)
++
++    def _notify_event(self, event: DecodedFrame, receipt: Receipt) -> None:
++        parts = self._parts
++        selected = parts.selections.selected
++        match event:
++            case BookTopEvent():
++                if event.top.symbol in selected:
++                    parts.store.notify_component(
++                        event.top.symbol, TradeDisplayKind.SNAPSHOT, receipt.mono_ns
++                    )
++            case MarkPriceEvents():
++                for tick in event.ticks:
++                    if tick.symbol in selected:
++                        parts.store.notify_component(
++                            tick.symbol, TradeDisplayKind.SNAPSHOT, receipt.mono_ns
++                        )
++            case DepthEvent():
++                if event.delta.symbol in selected:
++                    parts.store.notify_component(
++                        event.delta.symbol, TradeDisplayKind.BOOK, receipt.mono_ns
++                    )
++            case KlineEvent():
++                if event.symbol in selected:
++                    parts.store.notify_component(
++                        event.symbol, TradeDisplayKind.CANDLE, receipt.mono_ns
++                    )
++            case SessionEvent():
++                self._notify_session(event, receipt)
++            case _:
++                return
++
++    def _notify_session(self, event: SessionEvent, receipt: Receipt) -> None:
++        for symbol in self._parts.selections.selected:
++            record = self._parts.record(symbol)
++            if record is not None and record.session_group is event.state.group:
++                self._parts.store.notify_component(
++                    symbol, TradeDisplayKind.SNAPSHOT, receipt.mono_ns
++                )
++
++    async def run(self) -> None:
++        """The existing Hub session starts/cancels/joins this one job and its current read."""
++        while True:
++            self._wake.clear()
++            now = self._parts.clock.monotonic_ns()
++            if self._parts.rest is None:
++                await self._wake.wait()
++                continue
++            self._sync_selected(now)
++            if self._blocked_until > now:
++                await self._wait(self._blocked_until)
++                continue
++            seeds = sorted(self._seeds.values(), key=lambda seed: seed.due_mono_ns)
++            if seeds and seeds[0].due_mono_ns <= now:
++                if self._parts.pool_room(ALL_TICKER_WEIGHT):
++                    await self._read_seed(seeds[0])
++                else:
++                    await self._wait(now + POOL_RECHECK_NS)
++                continue
++            symbol = self._due_interest(now)
++            if symbol is not None:
++                if self._parts.pool_room(OPEN_INTEREST_WEIGHT):
++                    await self._read_interest(symbol)
++                else:
++                    await self._wait(now + POOL_RECHECK_NS)
++                continue
++            pending = [seed.due_mono_ns for seed in seeds]
++            pending.extend(self._oi_due.values())
++            if pending:
++                await self._wait(min(pending))
++            else:
++                await self._wake.wait()
++
++    def _due_interest(self, now: int) -> str | None:
++        return next(
++            (
++                symbol
++                for symbol, due in self._oi_due.items()
++                if symbol in self._parts.selections.selected and due <= now
++            ),
++            None,
++        )
++
++    def _sync_selected(self, now: int) -> None:
++        selected = self._parts.selections.selected
++        for symbol in tuple(self._oi_tokens):
++            if symbol not in selected:
++                self._oi_due.pop(symbol, None)
++                self._oi_tokens.pop(symbol, None)
++        for symbol in selected:
++            token = self._epoch, self._parts.selections.epoch(symbol)
++            if self._oi_tokens.get(symbol) != token:
++                self._oi_tokens[symbol] = token
++                self._oi_due[symbol] = now
++
++    def _queue_seed(self, venue: ContractVenue, generation: int, at_mono_ns: int) -> None:
++        self._sequence += 1
++        self._seeds[venue] = _Seed(
++            venue=venue,
++            connection=ALL_TICKER_CONNECTION,
++            generation=generation,
++            sequence=self._sequence,
++            due_mono_ns=at_mono_ns,
++        )
++
++    async def _read_seed(self, seed: _Seed) -> None:
++        rest = self._parts.rest
++        if rest is None:
++            return
++        try:
++            page = await rest.fetch_trade_tickers_24h(venue=seed.venue)
++        except MarketRestError as error:
++            now = self._parts.clock.monotonic_ns()
++            if self._seeds.get(seed.venue) == seed:
++                self._parts.store.seed_failed(seed.venue, seed.connection, seed.generation, now)
++                if error.fault is MarketRestFault.REJECTED:
++                    del self._seeds[seed.venue]
++                    return
++                self._blocked_until = now + max(DISPLAY_RETRY_NS, error.retry_after_ns or 0)
++                self._queue_seed(seed.venue, seed.generation, self._blocked_until)
++            return
++        if self._seeds.get(seed.venue) == seed:
++            self._parts.store.apply_seed(
++                page, connection=seed.connection, generation=seed.generation
++            )
++            del self._seeds[seed.venue]
++
++    async def _read_interest(self, symbol: str) -> None:
++        rest = self._parts.rest
++        record = self._parts.record(symbol)
++        token = self._oi_tokens.get(symbol)
++        if rest is None or record is None or token is None:
++            return
++        try:
++            reading = await rest.fetch_trade_open_interest(venue=record.venue, symbol=symbol)
++        except MarketRestError as error:
++            now = self._parts.clock.monotonic_ns()
++            if token == (self._epoch, self._parts.selections.epoch(symbol)):
++                self._parts.store.open_interest_failed(symbol, now)
++                if error.fault is MarketRestFault.REJECTED:
++                    self._oi_due.pop(symbol, None)
++                    return
++                self._blocked_until = now + max(DISPLAY_RETRY_NS, error.retry_after_ns or 0)
++                self._oi_due[symbol] = self._blocked_until
++            return
++        if token == (self._epoch, self._parts.selections.epoch(symbol)):
++            self._parts.store.apply_open_interest(reading)
++            self._oi_due[symbol] = self._parts.clock.monotonic_ns() + OPEN_INTEREST_REFRESH_NS
++
++    async def _wait(self, due_mono_ns: int) -> None:
++        wake = asyncio.create_task(self._wake.wait())
++        timer = asyncio.create_task(self._parts.waiter.wait_until(due_mono_ns))
++        tasks = {wake, timer}
++        try:
++            await asyncio.wait(tasks, return_when=asyncio.FIRST_COMPLETED)
++        finally:
++            for task in tasks:
++                if not task.done():
++                    task.cancel()
++            await asyncio.wait(tasks)
++        for task in tasks:
++            if not task.cancelled():
++                task.result()
+--- a/src/trader_domain/health_wire.py
++++ b/src/trader_domain/health_wire.py
+@@ -20,14 +20,29 @@
+     model_validator,
+ )
+ 
+-from trader_domain.canonical_json import CanonicalJsonError, canonical_bytes, loads_strict
+-from trader_domain.market_models import SymbolSnapshot
+-from trader_domain.market_quality import GlobalVerdict, SymbolVerdict
++from trader_domain import trade_display as td
++from trader_domain.candles import CandleKind, Timeframe
++from trader_domain.canonical_json import (
++    CanonicalJsonError,
++    canonical_bytes,
++    loads_strict,
++)
++from trader_domain.market_models import DataSource, SymbolSnapshot
++from trader_domain.market_quality import (
++    GlobalVerdict,
++    SymbolVerdict,
++)
+ 
+ FRAME_HEADER_BYTES: Final = 4
+ MAX_FRAME_BYTES: Final = 256 * 1024
+ MAX_SYMBOLS: Final = 64
+-READ_ONLY_VERBS: Final = ("health", "market.snapshot", "market.subscribe")
++READ_ONLY_VERBS: Final = (
++    "health",
++    "market.snapshot",
++    "market.subscribe",
++    "trade.universe",
++    "trade.detail",
++)
+ _Nat = Annotated[int, Field(strict=True, ge=0, le=2**63 - 1)]
+ _RequestId = Annotated[
+     str, StringConstraints(strict=True, pattern=r"^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$")
+@@ -46,6 +61,10 @@
+     """A fixed protocol refusal, never an exception or arbitrary peer text."""
+ 
+ 
++class TradePageChangedError(WireError):
++    """The actual listing changed while its ordered pages were being read."""
++
++
+ class _Wire(BaseModel):
+     model_config = ConfigDict(
+         frozen=True, strict=True, extra="forbid", revalidate_instances="always", allow_inf_nan=False
+@@ -103,6 +122,29 @@
+ 
+ class SubscribeRequest(_SymbolsRequest):
+     verb: Literal["market.subscribe"]
++    details: bool = False
++
++
++class TradeUniverseRequest(_Wire):
++    v: Literal[1]
++    request_id: _RequestId
++    verb: Literal["trade.universe"]
++    after: SymbolName | None = None
++    revision: _Nat | None = None
++    limit: Annotated[int, Field(strict=True, ge=1, le=MAX_SYMBOLS)] = MAX_SYMBOLS
++
++    @model_validator(mode="after")
++    def continuation_revision(self) -> Self:
++        if self.after is not None and self.revision is None:
++            raise ValueError("continuation needs a listing revision")
++        return self
++
++
++class TradeDetailRequest(_Wire):
++    v: Literal[1]
++    request_id: _RequestId
++    verb: Literal["trade.detail"]
++    symbol: SymbolName
+ 
+ 
+ class MarketHealth(_Wire):
+@@ -162,30 +204,271 @@
+     request_id: _RequestId
+     verb: Literal["market.update"]
+     sequence: Annotated[int, Field(strict=True, gt=0, le=2**63 - 1)]
+-    kind: Literal["TOP", "MARK", "VERDICT", "GLOBAL", "UNIVERSE", "INVALIDATED"]
++    kind: Literal["TOP", "MARK", "VERDICT", "GLOBAL", "UNIVERSE", "INVALIDATED", "DISPLAY"]
+     as_of_mono_ns: _Nat
+     row: MarketRow | None
+     global_verdict: GlobalVerdict
+     dropped: _Nat
+     conflated: _Nat
+     rejected: _Nat
++    display: td.TradeDisplayChange | None = None
+ 
+     @model_validator(mode="after")
+     def row_kind(self) -> Self:
+-        if (self.row is not None) != (self.kind in {"TOP", "MARK", "VERDICT", "UNIVERSE"}):
++        if self.kind == "DISPLAY":
++            change = self.display
++            if change is None:
++                raise ValueError("display event needs its source observation")
++            _TRADE_SYMBOL.validate_python(change.symbol, strict=True)
++            if change.kind is td.TradeDisplayKind.TICKER24H:
++                if self.row is not None and self.row.symbol != change.symbol:
++                    raise ValueError("display row belongs to another symbol")
++                if change.ticker24h is not None:
++                    _trade_ticker(change.ticker24h, change.symbol, self.as_of_mono_ns)
++            elif change.kind is td.TradeDisplayKind.UNAVAILABLE:
++                if change.ticker24h is not None or (
++                    self.row is not None and self.row.symbol != change.symbol
++                ):
++                    raise ValueError("unavailable display event has mixed data")
++            elif (
++                self.row is None or self.row.symbol != change.symbol or change.ticker24h is not None
++            ):
++                raise ValueError("selected display event needs its matching row")
++        elif self.display is not None or (self.row is not None) != (
++            self.kind in {"TOP", "MARK", "VERDICT", "UNIVERSE"}
++        ):
+             raise ValueError("symbol event and row come together")
+         return self
+ 
+ 
++class TradeUniverseReply(_Wire):
++    v: Literal[1]
++    request_id: _RequestId
++    verb: Literal["trade.universe"]
++    page: td.TradeUniversePage
++
++    @model_validator(mode="after")
++    def bounded_page(self) -> Self:
++        _trade_page(self.page)
++        return self
++
++
++class TradeDetailReply(_Wire):
++    v: Literal[1]
++    request_id: _RequestId
++    verb: Literal["trade.detail"]
++    symbol: SymbolName
++    detail: td.TradeSymbolDetail | None
++
++    @model_validator(mode="after")
++    def bounded_detail(self) -> Self:
++        if self.detail is not None:
++            if self.detail.record.symbol != self.symbol:
++                raise ValueError("detail belongs to another requested symbol")
++            _trade_detail(self.detail)
++        return self
++
++
+ class ErrorReply(_Wire):
+     v: Literal[1]
+     request_id: _RequestId | None
+     verb: Literal["error"]
+-    code: Literal["BAD_REQUEST", "UNAVAILABLE", "LIMIT"]
+-
+-
+-CoreRequest = HealthRequest | SnapshotRequest | SubscribeRequest
+-CoreReply = HealthReply | SnapshotReply | Subscribed | MarketUpdate | ErrorReply
++    code: Literal["BAD_REQUEST", "UNAVAILABLE", "LIMIT", "PAGE_REVISION_CHANGED"]
++
++
++_TRADE_SYMBOL: Final = TypeAdapter(SymbolName)
++_TRADE_BOOK_LEVELS: Final = 20
++_TRADE_CLOSED_BARS: Final = 120
++_TRADE_PRINTS: Final = 50
++_TRADE_CONNECTION_CHARS: Final = 256
++
++
++def _wire_nat(value: int) -> None:
++    if type(value) is not int or not 0 <= value <= 2**63 - 1:
++        raise ValueError("invalid display integer")
++
++
++def _wire_receipt(value: int | None, now: int) -> None:
++    if value is not None:
++        _wire_nat(value)
++        if value > now:
++            raise ValueError("display receipt is after its projection")
++
++
++def _trade_ticker(observed: td.ObservedTicker24h | None, symbol: str, now: int) -> None:
++    if observed is None:
++        return
++    tick = observed.ticker
++    if tick.symbol != symbol:
++        raise ValueError("ticker belongs to another symbol")
++    _wire_receipt(observed.received_mono_ns, now)
++    for number in (
++        tick.open_time_ms,
++        tick.close_time_ms,
++        tick.first_trade_id,
++        tick.last_trade_id,
++        tick.trade_count,
++    ):
++        _wire_nat(number)
++    if tick.open_time_ms > tick.close_time_ms or tick.first_trade_id > tick.last_trade_id:
++        raise ValueError("invalid display ticker range")
++    if any(
++        value < 0
++        for value in (
++            tick.weighted_average_price,
++            tick.last_price,
++            tick.last_quantity,
++            tick.open_price,
++            tick.high_price,
++            tick.low_price,
++            tick.volume,
++            tick.counter_volume,
++        )
++    ):
++        raise ValueError("negative unsigned display ticker")
++    if tick.event_ms is not None:
++        _wire_nat(tick.event_ms)
++    if observed.source is DataSource.STREAM and observed.connection is None:
++        raise ValueError("stream display has no source connection")
++    if (observed.connection is None) != (observed.generation is None):
++        raise ValueError("display connection and generation come together")
++    if (
++        observed.connection is not None
++        and not 0 < len(observed.connection) <= _TRADE_CONNECTION_CHARS
++    ):
++        raise ValueError("invalid display connection")
++    if observed.generation is not None:
++        _wire_nat(observed.generation)
++
++
++def _trade_row(row: td.TradeUniverseRow, now: int) -> None:
++    if row.snapshot.record != row.record or row.verdict.symbol != row.record.symbol:
++        raise ValueError("display row has mixed contracts")
++    if not row.record.is_trading:
++        raise ValueError("display universe row is not trading")
++    _trade_ticker(row.ticker24h, row.record.symbol, now)
++    if row.ticker24h is not None and row.ticker24h.ticker.venue is not row.record.venue:
++        raise ValueError("display ticker has another venue")
++
++
++def _trade_page(page: td.TradeUniversePage) -> None:
++    _wire_nat(page.as_of_mono_ns)
++    _wire_nat(page.revision)
++    if len(page.rows) > MAX_SYMBOLS:
++        raise ValueError("display page is too large")
++    symbols = tuple(row.record.symbol for row in page.rows)
++    if tuple(sorted(set(symbols))) != symbols:
++        raise ValueError("display page symbols are not strictly ordered")
++    if page.next_after is not None and (not symbols or page.next_after != symbols[-1]):
++        raise ValueError("display page cursor has no matching final row")
++    for row in page.rows:
++        _trade_row(row, page.as_of_mono_ns)
++
++
++def _trade_book(detail: td.TradeSymbolDetail) -> None:
++    book = detail.book
++    if book is None:
++        return
++    if (
++        book.symbol != detail.record.symbol
++        or max(len(book.bids), len(book.asks)) > _TRADE_BOOK_LEVELS
++    ):
++        raise ValueError("invalid display book scope")
++    _wire_nat(book.version)
++    _wire_nat(book.last_update_id)
++    for side, reverse in ((book.bids, True), (book.asks, False)):
++        prices = tuple(level[0] for level in side)
++        if prices != tuple(sorted(set(prices), reverse=reverse)):
++            raise ValueError("display book levels are not strictly ordered")
++        if any(price <= 0 or quantity <= 0 for price, quantity in side):
++            raise ValueError("invalid display book level")
++
++
++def _trade_detail(detail: td.TradeSymbolDetail) -> None:
++    _wire_nat(detail.as_of_mono_ns)
++    _trade_row(
++        td.TradeUniverseRow(
++            record=detail.record,
++            snapshot=detail.snapshot,
++            verdict=detail.verdict,
++            ticker24h=detail.ticker24h,
++        ),
++        detail.as_of_mono_ns,
++    )
++    _trade_book(detail)
++    if len(detail.closed_candles) > _TRADE_CLOSED_BARS or len(detail.recent_trades) > _TRADE_PRINTS:
++        raise ValueError("display history is too large")
++    for reading in (
++        detail.book_verified_mono_ns,
++        detail.candle_observed_mono_ns,
++        detail.forming_received_mono_ns,
++    ):
++        _wire_receipt(reading, detail.as_of_mono_ns)
++    if any(
++        candle.symbol != detail.record.symbol
++        or not candle.closed
++        or candle.timeframe is not Timeframe.M1
++        or candle.kind is not CandleKind.TRADE
++        for candle in detail.closed_candles
++    ):
++        raise ValueError("invalid closed display candle")
++    if detail.forming_candle is not None and (
++        detail.forming_candle.symbol != detail.record.symbol
++        or detail.forming_candle.closed
++        or detail.forming_candle.timeframe is not Timeframe.M1
++        or detail.forming_candle.kind is not CandleKind.TRADE
++    ):
++        raise ValueError("invalid forming display candle")
++    for observed in detail.recent_trades:
++        trade = observed.trade
++        if trade.symbol != detail.record.symbol or observed.venue is not detail.record.venue:
++            raise ValueError("display print belongs to another contract")
++        if (
++            trade.price < 0
++            or trade.quantity < 0
++            or (trade.normal_quantity is not None and trade.normal_quantity < 0)
++        ):
++            raise ValueError("invalid unsigned display print")
++        _wire_receipt(observed.received_mono_ns, detail.as_of_mono_ns)
++        for number in (
++            observed.generation,
++            trade.event_ms,
++            trade.trade_ms,
++            trade.aggregate_id,
++            trade.first_trade_id,
++            trade.last_trade_id,
++        ):
++            _wire_nat(number)
++        if (
++            not 0 < len(observed.connection) <= _TRADE_CONNECTION_CHARS
++            or trade.first_trade_id > trade.last_trade_id
++        ):
++            raise ValueError("invalid display print source")
++    if detail.open_interest is not None:
++        observed_interest = detail.open_interest
++        interest = observed_interest.interest
++        if (
++            interest.symbol != detail.record.symbol
++            or interest.venue is not detail.record.venue
++            or interest.quantity < 0
++        ):
++            raise ValueError("invalid display open interest")
++        _wire_nat(interest.exchange_ms)
++        _wire_receipt(observed_interest.received_mono_ns, detail.as_of_mono_ns)
++
++
++CoreRequest = (
++    HealthRequest | SnapshotRequest | SubscribeRequest | TradeUniverseRequest | TradeDetailRequest
++)
++CoreReply = (
++    HealthReply
++    | SnapshotReply
++    | Subscribed
++    | MarketUpdate
++    | TradeUniverseReply
++    | TradeDetailReply
++    | ErrorReply
++)
+ _REQUEST: Final[TypeAdapter[CoreRequest]] = TypeAdapter(
+     Annotated[CoreRequest, Field(discriminator="verb")]
+ )
+@@ -206,7 +489,22 @@
+ 
+ def _pack(value: _Wire) -> bytes:
+     try:
+-        payload = canonical_bytes(value.model_dump(mode="python"))
++        document = value.model_dump(mode="python")
++        # These two additive defaults preserve the actual external field presence:
++        # old requests/replies retain their canonical bytes; new explicit fields remain explicit.
++        if (
++            isinstance(value, SubscribeRequest)
++            and not value.details
++            and "details" not in value.model_fields_set
++        ):
++            document.pop("details")
++        if (
++            isinstance(value, MarketUpdate)
++            and value.display is None
++            and "display" not in value.model_fields_set
++        ):
++            document.pop("display")
++        payload = canonical_bytes(document)
+     except (CanonicalJsonError, ValueError, TypeError):
+         raise WireError("message cannot be encoded") from None
+     if not 0 < len(payload) <= MAX_FRAME_BYTES:
+@@ -251,3 +549,140 @@
+ 
+ def decode_reply(frame: bytes) -> CoreReply:
+     return _decode(frame, _REPLY)
++
++
++def health_http_request(request_id: str) -> bytes:
++    """Encode the public health request using the closed protocol schema."""
++    return encode_request(HealthRequest(v=1, request_id=request_id, verb="health"))
++
++
++def health_http_state(frame: bytes, request_id: str) -> str:
++    """Decode the external health reply and require its original request ID."""
++    size = frame_length(frame[:FRAME_HEADER_BYTES])
++    if len(frame) != FRAME_HEADER_BYTES + size:
++        raise ValueError("invalid message")
++    payload = loads_strict(frame[FRAME_HEADER_BYTES:])
++    if (
++        type(payload) is not dict
++        or type(payload.get("verb")) is not str
++        or payload["verb"] not in ("health", "error")
++    ):
++        raise ValueError("invalid message")
++    value = decode_reply(frame)
++    if type(value) is not HealthReply or value.request_id != request_id:
++        raise ValueError("invalid message")
++    return value.health.service_state
++
++
++def market_channel_request(
++    symbols: tuple[str, ...], request_id: str, *, details: bool = False
++) -> bytes:
++    """Encode one bounded market.subscribe request, never a caller-selected verb."""
++    if type(symbols) is not tuple or any(type(symbol) is not str for symbol in symbols):
++        raise ValueError("invalid message")
++    if type(details) is not bool:
++        raise ValueError("invalid message")
++    if details:
++        return encode_request(
++            SubscribeRequest(
++                v=1, request_id=request_id, verb="market.subscribe", symbols=symbols, details=True
++            )
++        )
++    return encode_request(
++        SubscribeRequest(v=1, request_id=request_id, verb="market.subscribe", symbols=symbols)
++    )
++
++
++def _market_channel_message(frame: bytes, request_id: str, expected: str) -> CoreReply:
++    size = frame_length(frame[:FRAME_HEADER_BYTES])
++    if len(frame) != FRAME_HEADER_BYTES + size:
++        raise ValueError("invalid message")
++    payload = loads_strict(frame[FRAME_HEADER_BYTES:])
++    if (
++        type(payload) is not dict
++        or type(payload.get("verb")) is not str
++        or payload["verb"] not in (expected, "error")
++    ):
++        raise ValueError("invalid message")
++    value = decode_reply(frame)
++    if value.request_id != request_id or value.verb != expected:
++        raise ValueError("invalid message")
++    return value
++
++
++def market_channel_ack(frame: bytes, request_id: str) -> None:
++    """Require the correlated subscription acknowledgement from the external frame."""
++    value = _market_channel_message(frame, request_id, "market.subscribe")
++    if type(value) is not Subscribed:
++        raise ValueError("invalid message")
++
++
++def market_channel_update(frame: bytes, request_id: str) -> MarketUpdate:
++    """Decode the next correlated update; transport retains sequence ownership."""
++    value = _market_channel_message(frame, request_id, "market.update")
++    if type(value) is not MarketUpdate:
++        raise ValueError("invalid message")
++    return value
++
++
++def trade_universe_request(
++    request_id: str,
++    *,
++    after: str | None = None,
++    revision: int | None = None,
++    limit: int = MAX_SYMBOLS,
++) -> bytes:
++    return encode_request(
++        TradeUniverseRequest(
++            v=1,
++            request_id=request_id,
++            verb="trade.universe",
++            after=after,
++            revision=revision,
++            limit=limit,
++        )
++    )
++
++
++def trade_detail_request(request_id: str, symbol: str) -> bytes:
++    return encode_request(
++        TradeDetailRequest(v=1, request_id=request_id, verb="trade.detail", symbol=symbol)
++    )
++
++
++def trade_universe_state(
++    frame: bytes,
++    request_id: str,
++    *,
++    after: str | None = None,
++    revision: int | None = None,
++    limit: int = MAX_SYMBOLS,
++) -> td.TradeUniversePage:
++    value = decode_reply(frame)
++    if (
++        isinstance(value, ErrorReply)
++        and value.request_id == request_id
++        and value.code == "PAGE_REVISION_CHANGED"
++    ):
++        raise TradePageChangedError("trade listing revision changed")
++    if not isinstance(value, TradeUniverseReply) or value.request_id != request_id:
++        raise WireError("invalid trade universe reply")
++    page = value.page
++    if (
++        len(page.rows) > limit
++        or (revision is not None and page.revision != revision)
++        or (after is not None and any(row.record.symbol <= after for row in page.rows))
++    ):
++        raise WireError("trade universe differs from its request scope")
++    return page
++
++
++def trade_detail_state(frame: bytes, request_id: str, symbol: str) -> td.TradeSymbolDetail | None:
++    value = decode_reply(frame)
++    if (
++        not isinstance(value, TradeDetailReply)
++        or value.request_id != request_id
++        or value.symbol != symbol
++    ):
++        raise WireError("invalid trade detail reply")
++    return value.detail
+--- a/src/trader_domain/market_models.py
++++ b/src/trader_domain/market_models.py
+@@ -139,6 +139,8 @@
+     MARK_PRICE = "MARK_PRICE"
+     ALL_MARK_PRICES = "ALL_MARK_PRICES"
+     KLINE = "KLINE"
++    ALL_TICKERS = "ALL_TICKERS"
++    AGGREGATE_TRADE = "AGGREGATE_TRADE"
+     TRADING_SESSION = "TRADING_SESSION"
+ 
+ 
+--- a/src/trader_domain/market_ports.py
++++ b/src/trader_domain/market_ports.py
+@@ -66,6 +66,7 @@
+ from trader_domain.market_quality import GlobalVerdict, SymbolVerdict
+ from trader_domain.order_book import BookView, DepthDelta, DepthSnapshot
+ from trader_domain.stream_seam import MAX_PARAM_CHARS, StreamRoute
++from trader_domain.trade_display import AggregateTradeEvent, Ticker24hEvents
+ 
+ # ---------------------------------------------------------------------------------------------
+ # Structural checks (the decoder builds these values; a bad one is a bug, not market data)
+@@ -309,7 +310,7 @@
+ 
+ @dataclass(frozen=True, slots=True, kw_only=True)
+ class UnknownEvent:
+-    """A well-formed frame of a kind Phase 3 does not read (aggTrade, forceOrder, ...): counted."""
++    """A well-formed frame of a kind Phase 3 does not read (forceOrder, ...): counted."""
+ 
+     stream: str | None
+     event_type: str | None
+@@ -350,6 +351,8 @@
+     | MarkPriceEvents
+     | KlineEvent
+     | SessionEvent
++    | Ticker24hEvents
++    | AggregateTradeEvent
+     | UnknownEvent
+     | MalformedFrame
+ )
+@@ -509,6 +512,14 @@
+         """``!bookTicker`` (about 100 messages per second, one row per symbol every 5 s)."""
+         ...
+ 
++    def build_all_tickers(self) -> str:
++        """``!ticker@arr``, merged UM/CM rolling 24h statistics."""
++        ...
++
++    def build_aggregate_trade(self, symbol: str) -> str:
++        """``<symbol>@aggTrade``, selected-symbol aggregate prints."""
++        ...
++
+     def build_depth(self, symbol: str, speed_ms: int) -> str:
+         """``<symbol>@depth@100ms`` / ``@500ms``; 250 is the default speed and has NO suffix."""
+         ...
+--- /dev/null
++++ b/src/trader_domain/trade_display.py
+@@ -0,0 +1,225 @@
++"""Read-only Trade display values from the existing public market owner.
++
++External number/type validation belongs to the Binance decoders. These values grant
++no execution authority. Receipts are original ingress reads, never projection time.
++"""
++
++from dataclasses import dataclass
++from decimal import Decimal
++from enum import StrEnum
++from typing import Protocol
++
++from trader_domain.candles import Candle
++from trader_domain.contract_family import ContractRecord, ContractVenue
++from trader_domain.market_models import DataSource, SymbolSnapshot
++from trader_domain.market_quality import SymbolVerdict
++from trader_domain.order_book import BookState, Level
++
++
++class TradeVolumeUnit(StrEnum):
++    """Meaning of Binance's v and q fields for this contract segment."""
++
++    BASE_QUOTE = "BASE_QUOTE"
++    CONTRACT_BASE = "CONTRACT_BASE"
++
++
++@dataclass(frozen=True, slots=True, kw_only=True)
++class Ticker24hTick:
++    """Decoded rolling 24h fields; optional st is resolved against actual listing."""
++
++    symbol: str
++    event_ms: int | None
++    price_change: Decimal
++    price_change_percent: Decimal
++    weighted_average_price: Decimal
++    last_price: Decimal
++    last_quantity: Decimal
++    open_price: Decimal
++    high_price: Decimal
++    low_price: Decimal
++    volume: Decimal
++    counter_volume: Decimal
++    open_time_ms: int
++    close_time_ms: int
++    first_trade_id: int
++    last_trade_id: int
++    trade_count: int
++    pair: str | None = None
++    venue_tag: int | None = None
++
++
++@dataclass(frozen=True, slots=True, kw_only=True)
++class TradeTicker24h(Ticker24hTick):
++    """Listed rolling 24h observation, not a UTC-day statistic.
++
++    volume/counter_volume preserve Binance v/q. USD-M uses base/quote;
++    COIN-M uses contracts/base. No invented USD conversion occurs here.
++    """
++
++    venue: ContractVenue
++    volume_unit: TradeVolumeUnit
++
++
++@dataclass(frozen=True, slots=True, kw_only=True)
++class AggregateTrade:
++    """An aggregate execution print; quantity is contracts for COIN-M.
++
++    buyer_maker=True means the aggressor sold. Aggregate ids are not individual
++    execution ids; gaps in them do not prove an exact lost-print count.
++    """
++
++    symbol: str
++    event_ms: int
++    trade_ms: int
++    aggregate_id: int
++    price: Decimal
++    quantity: Decimal
++    first_trade_id: int
++    last_trade_id: int
++    buyer_maker: bool
++    normal_quantity: Decimal | None = None
++    venue_tag: int | None = None
++
++
++@dataclass(frozen=True, slots=True, kw_only=True)
++class TradeOpenInterest:
++    """Current exchange open interest, in base units (UM) or contracts (CM)."""
++
++    symbol: str
++    venue: ContractVenue
++    exchange_ms: int
++    quantity: Decimal
++
++
++@dataclass(frozen=True, slots=True, kw_only=True)
++class ObservedTicker24h:
++    ticker: TradeTicker24h
++    received_mono_ns: int
++    source: DataSource
++    connection: str | None
++    generation: int | None
++
++
++@dataclass(frozen=True, slots=True, kw_only=True)
++class ObservedAggregateTrade:
++    trade: AggregateTrade
++    venue: ContractVenue
++    received_mono_ns: int
++    connection: str
++    generation: int
++
++
++@dataclass(frozen=True, slots=True, kw_only=True)
++class ObservedOpenInterest:
++    interest: TradeOpenInterest
++    received_mono_ns: int
++
++
++@dataclass(frozen=True, slots=True, kw_only=True)
++class Ticker24hEvents:
++    stream: str
++    ticks: tuple[Ticker24hTick, ...]
++    rejected: int = 0
++    samples: tuple[str, ...] = ()
++
++
++@dataclass(frozen=True, slots=True, kw_only=True)
++class AggregateTradeEvent:
++    stream: str
++    trade: AggregateTrade
++
++
++@dataclass(frozen=True, slots=True, kw_only=True)
++class TradeUniverseRow:
++    record: ContractRecord
++    snapshot: SymbolSnapshot
++    verdict: SymbolVerdict
++    ticker24h: ObservedTicker24h | None
++
++
++@dataclass(frozen=True, slots=True, kw_only=True)
++class TradeUniversePage:
++    as_of_mono_ns: int
++    revision: int
++    rows: tuple[TradeUniverseRow, ...]
++    next_after: str | None
++
++
++class TradeSelectionState(StrEnum):
++    SELECTED = "SELECTED"
++    CAPACITY = "CAPACITY"
++    NOT_SELECTED = "NOT_SELECTED"
++
++
++@dataclass(frozen=True, slots=True, kw_only=True)
++class TradeBookView:
++    """Actual bounded book levels and completeness, using exact JSON-safe price/quantity values."""
++
++    symbol: str
++    version: int
++    last_update_id: int
++    state: BookState
++    bids: tuple[Level, ...]
++    asks: tuple[Level, ...]
++    bid_frontier: Decimal | None
++    ask_frontier: Decimal | None
++    complete_bid: bool
++    complete_ask: bool
++
++
++@dataclass(frozen=True, slots=True, kw_only=True)
++class TradeSymbolDetail:
++    as_of_mono_ns: int
++    selection: TradeSelectionState
++    record: ContractRecord
++    snapshot: SymbolSnapshot
++    verdict: SymbolVerdict
++    ticker24h: ObservedTicker24h | None
++    open_interest: ObservedOpenInterest | None
++    book: TradeBookView | None
++    book_verified_mono_ns: int | None
++    closed_candles: tuple[Candle, ...]
++    forming_candle: Candle | None
++    candle_observed_mono_ns: int | None
++    forming_received_mono_ns: int | None
++    recent_trades: tuple[ObservedAggregateTrade, ...]
++
++
++class TradeDisplayKind(StrEnum):
++    TICKER24H = "TICKER24H"
++    AGGREGATE_TRADE = "AGGREGATE_TRADE"
++    OPEN_INTEREST = "OPEN_INTEREST"
++    BOOK = "BOOK"
++    CANDLE = "CANDLE"
++    SNAPSHOT = "SNAPSHOT"
++    UNAVAILABLE = "UNAVAILABLE"
++
++
++@dataclass(frozen=True, slots=True, kw_only=True)
++class TradeDisplayChange:
++    symbol: str
++    kind: TradeDisplayKind
++    ticker24h: ObservedTicker24h | None = None
++
++
++@dataclass(frozen=True, slots=True, kw_only=True)
++class Ticker24hPageRead:
++    venue: ContractVenue
++    ticks: tuple[TradeTicker24h, ...]
++    body_available_mono_ns: int
++
++
++@dataclass(frozen=True, slots=True, kw_only=True)
++class OpenInterestRead:
++    interest: TradeOpenInterest
++    body_available_mono_ns: int
++
++
++class TradeDisplayRest(Protocol):
++    """Two unsigned reads made by the Hub through its existing shared-budget client."""
++
++    async def fetch_trade_tickers_24h(self, *, venue: ContractVenue) -> Ticker24hPageRead: ...
++
++    async def fetch_trade_open_interest(
++        self, *, venue: ContractVenue, symbol: str
++    ) -> OpenInterestRead: ...
+--- /dev/null
++++ b/src/trader_domain/trade_page_budget.py
+@@ -0,0 +1,44 @@
++"""Fit an explicitly captured Trade universe page to the existing native wire budget."""
++
++from dataclasses import replace
++
++from trader_domain import health_wire as wire
++from trader_domain.canonical_json import canonical_bytes
++from trader_domain.trade_display import TradeUniversePage
++
++
++def _reply(request_id: str, page: TradeUniversePage) -> wire.TradeUniverseReply:
++    return wire.TradeUniverseReply(v=1, request_id=request_id, verb="trade.universe", page=page)
++
++
++def fit_trade_universe_reply(request_id: str, page: TradeUniversePage) -> wire.TradeUniverseReply:
++    """Return the largest fitting captured prefix, preserving its revision and observation time.
++
++    A partial page points to its last actual symbol. The Core caller encodes this
++    explicit reply with the ordinary codec; the codec never truncates a model.
++    """
++    full = _reply(request_id, page)
++    document = full.model_dump(mode="python")
++    page_document = document["page"]
++    rows_document = page_document["rows"]
++    page_document["rows"] = ()
++    page_document["next_after"] = None
++    empty_bytes = len(canonical_bytes(document))
++    if not page.rows and empty_bytes <= wire.MAX_FRAME_BYTES:
++        return full
++    row_bytes, best_count = 0, 0
++    for count, row_document in enumerate(rows_document, 1):
++        row_bytes += len(canonical_bytes(row_document))
++        cursor = page.next_after if count == len(page.rows) else page.rows[count - 1].record.symbol
++        # Empty metadata already includes [] and null; add row bytes/commas and the actual cursor.
++        body_bytes = (
++            empty_bytes + row_bytes + count - 1 + len(canonical_bytes(cursor)) - len(b"null")
++        )
++        if body_bytes <= wire.MAX_FRAME_BYTES:
++            best_count = count
++    if best_count == len(page.rows) and best_count:
++        return full
++    if not best_count:
++        raise wire.WireError("frame size refused")
++    rows = page.rows[:best_count]
++    return _reply(request_id, replace(page, rows=rows, next_after=rows[-1].record.symbol))

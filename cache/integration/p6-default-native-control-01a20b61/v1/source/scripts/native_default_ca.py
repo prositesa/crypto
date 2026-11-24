@@ -20,6 +20,10 @@ def main() -> int:
         from tests.unit.service.default_ca_native_controls import owner_role  # noqa: PLC0415 -- Fixed nativeRoot child.
 
         return owner_role()
+    if tuple(sys.argv[1:]) == ("--owner-cancel",):
+        from tests.unit.service.default_ca_native_controls import owner_role  # noqa: PLC0415 -- Same fixed Root role; actual owned issuer is paused by its parent.
+
+        return owner_role(cancel_inflight=True)
     if tuple(sys.argv[1:]) == ("--portal",):
         from tests.unit.service.default_ca_native_controls import portal_role  # noqa: PLC0415 -- Fixed native1002 child.
 

@@ -1,0 +1,20 @@
+from trader_domain import trade_display as td
+
+# Add only these methods inside the existing P5 FakePublicHub; preserve its private tests/imports.
+    def trade_universe(
+        self, *, after: str | None = None, revision: int | None = None, limit: int = 64
+    ) -> td.TradeUniversePage:
+        del after, revision, limit
+        raise AssertionError("legacy public fixture does not provide Trade pages")
+
+
+    def trade_detail(self, symbol: str) -> td.TradeSymbolDetail | None:
+        del symbol
+        raise AssertionError("legacy public fixture does not provide Trade details")
+
+
+    def borrow_trade_detail(self, symbol: str) -> server.PublicTradeBorrow:
+        del symbol
+        raise AssertionError("legacy public fixture does not provide Trade borrowing")
+
+

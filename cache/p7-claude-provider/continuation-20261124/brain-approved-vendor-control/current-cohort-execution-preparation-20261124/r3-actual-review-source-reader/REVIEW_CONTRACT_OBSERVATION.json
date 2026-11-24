@@ -1,0 +1,246 @@
+{
+  "scope": "READ_ONLY_ACTUAL_OWNER_SOURCE_REVIEW_OBSERVATION_NOT_APPROVAL_NOT_CONSUMED_AS_AUTHORITY",
+  "recorded_at_utc": "2026-11-24T17:16:17.098283+00:00",
+  "artifact": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-phase-join-01a20b61\\2861-static-v1\\independent-review.json",
+    "sha256": "5cc7e700f324279544d68bff160cf604bc58d7e0e9f73ff644872ef69b093984"
+  },
+  "actual_reviewer": "/root/p6_integrated_review",
+  "actual_review_identity": "Continuation of the same independent integrated Phase6 source review; contextual adoption audit, no second reviewer or unchanged-module review.",
+  "actual_status_descriptive": "COHERENT_REVIEWED_SOURCE_BYTES_CONFIRMED_STATIC_RED",
+  "head": "2861f0a7c098f6673dd6b0edc0e08d7bc967f2e6",
+  "tree": "95a547e2b86571d60e650ee9ab3dc9fcc3b8fe7d",
+  "source_compare_base": "59016bd750c82c31467cf7a4bf73207fda908a67",
+  "review_source_fields": {
+    "acceptance": {
+      "contextual_changed_input_review_complete": true,
+      "whole_source_qualification": false,
+      "static_gate_green": false,
+      "runtime_qualification": false,
+      "native": false,
+      "default": false,
+      "phase": false
+    },
+    "new_contextual_production_regressions": [],
+    "open_verification_debts": [
+      {
+        "id": "TLS_HELPER_LIFETIME",
+        "priority": "P2",
+        "path": "tests/unit/dash/test_server_inherited_tls.py",
+        "line": 214,
+        "source_sha256": "91c8f3f097f59f7ae5482aff2bd6400bf9cbf920fa1be0bd37fbb8d101360bb4",
+        "finding": "Native refusal helper uses subprocess.run with captured stdout/stderr and timeout. start_new_session alone does not bound captured-pipe draining when a descendant retains a pipe; lesson6 guard correctly refuses this helper. Previously closed source scope remains tied to its inputs and is not whole qualification.",
+        "repair_scope": "Bounded own-session runner, retain initiating error and bound terminate/reap/drain, actual child/pipe lifetime controls.",
+        "owner": "Source17 owner, disjoint helper repair branch per Root"
+      },
+      {
+        "id": "INHERITED_STATIC_TESTS",
+        "priority": "OPEN_GATE",
+        "findings": [
+          {
+            "path": "tests/unit/scaffold/test_linux_gate.py",
+            "lines": [
+              1710,
+              1759,
+              1786
+            ],
+            "ruff_errors": 3,
+            "mypy_no_redef": 3,
+            "cause": "Duplicate names shadow original tests at1542/1591/1618."
+          },
+          {
+            "path": "tests/unit/deploy/test_entrypoint_static.py",
+            "line": 678,
+            "cause": "Expected router-file tuple30 misses actual Source17 portal_tls.py31."
+          },
+          {
+            "path": "tests/unit/brain/test_adminwire.py",
+            "lines": [
+              54,
+              55
+            ],
+            "cause": "Stale tuple3 versus actualtuple5, then unreachable assertion."
+          },
+          {
+            "path": "tests/unit/dash/test_core_market.py",
+            "line": 106,
+            "cause": "Fixture equality Literal1002 versus actual1001."
+          }
+        ],
+        "mypy_total": 7,
+        "mypy_files": 4,
+        "owner": "Root bounded static repair paths; no production waiver"
+      },
+      {
+        "id": "BUILD_PINS",
+        "priority": "OPEN_GATE",
+        "findings": [
+          {
+            "path": "scripts/deploy/build_si9b_no_healthcheck.py",
+            "line": 59
+          },
+          {
+            "path": "tests/unit/deploy/test_si9b_no_healthcheck.py",
+            "line": 737
+          }
+        ],
+        "cause": "Earlier6a838de13dae build_image_context pin versus reviewed current15a4e2e0b994. Actual binding must be updated with the source, without splitting or bypass.",
+        "owner": "Root"
+      },
+      {
+        "id": "FIXTURE_CONSTANTS",
+        "priority": "OPEN_GATE",
+        "findings": [
+          {
+            "path": "tests/unit/dash/test_http_trade.py",
+            "line": 48,
+            "constant": "health_wire.MAX_FRAME_BYTES"
+          },
+          {
+            "path": "tests/unit/service/test_trade_wire.py",
+            "line": 185,
+            "constant": "health_wire.MAX_FRAME_BYTES"
+          },
+          {
+            "path": "tests/unit/service/test_trade_wire_page_capacity.py",
+            "line": 164,
+            "constant": "market_quality.InputKind.PRICE"
+          },
+          {
+            "path": "tests/unit/service/test_native_paper_order_records.py",
+            "line": 2119,
+            "constant": "DispatchPurpose.SETTING_LEVERAGE"
+          },
+          {
+            "path": "tests/unit/service/test_native_paper_order_records.py",
+            "line": 2119,
+            "constant": "DispatchPurpose.SETTING_MARGIN"
+          }
+        ],
+        "owner": "Root for three fixture rows; P5 for two Enum rows"
+      },
+      {
+        "id": "EXTERNAL_CODEC_TEST_NAME",
+        "priority": "OPEN_GATE_NAMING_FALSE_POSITIVE",
+        "path": "tests/unit/service/test_trade_portal_native_controls.py",
+        "line": 173,
+        "source_sha256": "8f18e8896db3d23a0d14719e2714bd9e221181a151ecd61e2504311b48c297a7",
+        "finding": "Fence lexically matches donate in the test name. Actual body sends duplicate command keys, NaN/Infinity/-Infinity or array bytes through a real peer/channel and expects CONTROL refusal. This is required external wire validation, not canceled own-DATA counterfeit protection.",
+        "repair_scope": "Rename donor wording only; preserve parameter rows, actual socket write/receive and refusal body. No broad guard exception or test retirement.",
+        "owner": "Canary owner per Root"
+      }
+    ],
+    "no_drift_evidence": {
+      "head": "2861f0a7c098f6673dd6b0edc0e08d7bc967f2e6",
+      "base": "59016bd750c82c31467cf7a4bf73207fda908a67",
+      "tree": "95a547e2b86571d60e650ee9ab3dc9fcc3b8fe7d",
+      "status_clean": true,
+      "proof_sha256": {
+        "coherent-fixture4-join-v1": "324e49bfb600bb0e08975bb759fd9473333e2c7ad05d49260e774c051709e7b5",
+        "coherent-graph8-join-v1": "212a6908855e30f20c5cdd2d2eccf723a5802f04e3a8cf1aa35d6798b4867650",
+        "coherent-cc65-clock-join-v1": "7ab4aa82976f27d55a467547e8bdb51018eba207c15f1084b04d326a64ebd64b",
+        "coherent-source17-join-v1": "96cff131b432b7ee45ca46b2f94e196f9cc5ae8c733083dff34d77cf13a819b4",
+        "coherent-dcd-join-v1": "5bdf4c8737c01719122f134ec8fc1f2f158cc38bc57d118f13f2a43839e550a3"
+      },
+      "source_test_paths_exact": {
+        "tests/unit/binance_read/test_scope_law.py": "14195cdb992100125a9f3b93b9f0230afcd083ee2140a6f18aa554f11637d07a",
+        "tests/unit/binance_market/test_market_client.py": "23ead47ded232c12d1137ddadea37cc5f197c21c9f844efc02540181c379e6fe",
+        "tests/hardening/h3/test_write_paths.py": "38851996442bb9b6dae775a55103ecd7b742a78e9e2fd5bda8a4a868ffe749f0",
+        "tests/unit/risk/test_paper_guard_source.py": "974422ef013e3f871e444353c98abab3e13cbce47b3b186f11e888ecbc7b991e",
+        "scripts/linux_si9_root_control.py": "afcaaae1d9bb9da620464ce581d4713ccf679f8ca125c0686ad36539b5c032f7",
+        "scripts/linux_trade_portal_control.py": "10390cb80e37af9c65cabce74f9a53bf6d566200912b3c3d5caea11c1bd0aaa8",
+        "scripts/linux_trade_portal_data.py": "45bdc98f15e9f6e387146fa5227e981ecf4ef455ea8ddb89297f31c120ea2269",
+        "tests/unit/scaffold/test_linux_gate_precondition.py": "87ab5c279fd81350c196830363354272be1f37ec4e614309f7e36897cc81022f",
+        "tests/unit/scaffold/test_linux_trade_portal_control.py": "fa44919637652ccf0f1f2974fb06fee7341f723fa1955c10b7567777219b7218",
+        "tests/unit/service/test_trade_portal_native_controls.py": "8f18e8896db3d23a0d14719e2714bd9e221181a151ecd61e2504311b48c297a7",
+        "tests/unit/service/trade_portal_native_controls.py": "e1404051c647ea78e55da6815c0434544b3003e67251c6bfaf9c068c68cdee6c",
+        "deploy/router/Dockerfile": "852cc2a59befd1a8fa01d71c486856e5a2f42a50438577502e7a91162a578726",
+        "deploy/router/portal_tls.py": "52d0bed394d6e7f300d49fe28299f8e3bedcbbd18406ce4bbf3b2a07929068d4",
+        "deploy/router/supervisor.py": "6be4cdd907fe52eb545dc6dd3cb790f10fa7831f8f8e89d17c639c59d4d05c65",
+        "deploy/router/supervisor_image.py": "582ccd7eb011a3248f7b78ee3d4311f7bac83e210898829a2c9f9063b5ab50af",
+        "scripts/deploy/build_image_context.py": "15a4e2e0b994434c31a40fd6c1c18df6a747ae106f9b530b88ad9cbafe98ee00",
+        "src/trader_dash/server.py": "de5b7237aa46909de4dd02c85a6afa40b44f342a9f1b6e025f9bbed83d76f950",
+        "src/trader_safebox/data/MANIFEST.toml": "feec74bf8ecde43186b0e1a28fc7da2b07bd2bbce245d925c6c16ccebca1ba3e",
+        "src/trader_safebox/gate/portal.py": "563fba29232bfbfd7a3a88f4869d1f494c5d4326f4850d9df2261c8d19d5ddf0",
+        "src/trader_safebox/mail/data/templates.toml": "018dbeaa7f036d89fed455f5c55a4b96e4231cc02a718a1ee88fc00888b9b50b",
+        "src/trader_safebox/sbx.py": "85992a0d779551641110763ce6424e5deac5dce70238348a52bc21ac15390686",
+        "src/trader_safebox/vault/tls_ca.py": "751bb4818b554964a0f019abde7193bfb34336be86f437ee14c6e003b2d77e47",
+        "tests/unit/dash/test_server_inherited_tls.py": "91c8f3f097f59f7ae5482aff2bd6400bf9cbf920fa1be0bd37fbb8d101360bb4",
+        "tests/unit/deploy/test_brain_clock_daemon_relay.py": "3ddd1535f343346385dbe0c6d63261f4edf78c27e5f9ac1995aec246dacdb5c3",
+        "tests/unit/deploy/test_image_context.py": "7c86060c58750e1751f3cfc8da995d52fabb53df971e2ea494248cea47c51d1b",
+        "tests/unit/deploy/test_portal_tls.py": "ba57106c08bbed8cc0fe79d002016d1b09a2dbb77eb4c91bfc546eefca50816b",
+        "tests/unit/deploy/test_supervisor_fork_cleanup.py": "5a2508f37aca35fe575cfa49e092f4914e95fc9c7106b1b59ee89764a17e692c",
+        "tests/unit/safebox/test_default_portal_ca.py": "734e9b577b778700cd085474e4bac07c7f948024ae6265e6a7ff25b15ca5c901",
+        "scripts/linux_cli_incident_retire.py": "314032b2d0664a188e83effa53edf184a1a943ef3909fa13629b7167ad4cf157",
+        "tests/unit/scaffold/test_linux_cli_incident_lock_contract.py": "9bf5e8f89ab0f5f217a3687e17c0cda819c8874534e4bdfe55ae1d337d457a91",
+        "scripts/linux_gate.py": "d52f82a70ded3fb8ec044900f429c1c28653d6f8ca2acf3b6839d099d8653182"
+      },
+      "changed_source_test_paths": 31,
+      "all_incoming_component_ancestors": true,
+      "only_Graph_Gate_context_delta": "Exact reviewed cc65 source_clock function and module docs; full other Graph AST held",
+      "all17_Source17_Git_blobs_exact": true,
+      "current_Kernel_pin": "6be4cdd907fe52eb545dc6dd3cb790f10fa7831f8f8e89d17c639c59d4d05c65",
+      "native_b31_held": true,
+      "tool_V5_e6e5_held": true,
+      "no_unexpected_product_test_changes_since59016": true,
+      "qualifying_runtime_native_default_phase_accepted": false
+    },
+    "reused_component_reviews": [
+      {
+        "scope": "Source17",
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-default-portal-ca-01a20b61\\final-repair-v1\\independent-review.json",
+        "sha256": "3649c497f32614e210e0e31423023659e0a1684d19eb14a759860779ff7e1834",
+        "unchanged_component_review_reused": true
+      },
+      {
+        "scope": "Graph",
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-trade-portal-native-01a20b61\\v1\\independent-review-ae09.json",
+        "sha256": "be0dfb5d04508afccf28007cd7ba218582840d64935622b94055ac06e1800520",
+        "unchanged_component_review_reused": true
+      },
+      {
+        "scope": "Clock",
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-cli-disposition-adoption-01a20b61\\readonly-development-profile-v1\\independent-review.json",
+        "sha256": "696970d8964b0e4752ab1e864a076038cf6e7b406ad2d8edcc7a73ba0becdff7",
+        "unchanged_component_review_reused": true
+      },
+      {
+        "scope": "DCD",
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p7-local-evidence-adoption-01a20b62\\v1\\independent-review.json",
+        "sha256": "bb7147202d124431b6a0c07d350a55c721c3710fd41f7f89e433c31311d76320",
+        "unchanged_component_review_reused": true
+      },
+      {
+        "scope": "ToolV5",
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-cli-disposition-adoption-01a20b61\\historical-pin-tool-v5-windows-evidence\\independent-review.json",
+        "sha256": "869482a60fecf57088fa39044d6d3f9126f49f0cd6044881a2c0766d939f85f7",
+        "unchanged_component_review_reused": true
+      }
+    ]
+  },
+  "actual_static_status": "STATIC_RED",
+  "actual_static_exit": 1,
+  "actual_current_qualifying_B": "NOT_SUPPLIED",
+  "required_A": "UNRESOLVED_UNTIL_ORIGINAL_CURRENT_SELECTOR",
+  "dispatch_hold_causes": [
+    "CURRENT_REVIEW_VERIFICATION_DEBTS:TLS_HELPER_LIFETIME,INHERITED_STATIC_TESTS,BUILD_PINS,FIXTURE_CONSTANTS,EXTERNAL_CODEC_TEST_NAME",
+    "MISSING_ACTUAL_CURRENT_GREEN_B_AND_REQUIRED_A_SELECTION"
+  ],
+  "source_review_read_is_separate_from_runtime_B_A": true,
+  "no_runtime_true_review_requirement": true,
+  "no_status_to_approval_normalization": true,
+  "driver_executed": false,
+  "source_test_native_SSH_review_controls_executed": false,
+  "synthetic_case_required_before_approved": false,
+  "case_evidence": {
+    "Gate_root_role_case": 8667,
+    "helper_run_brain_cli_approved_install": 5047,
+    "same_case_baseline_install_restart": [
+      4810,
+      4818,
+      4845,
+      4853
+    ]
+  },
+  "qualification_compare_base_not_review_source_compare_base": true
+}

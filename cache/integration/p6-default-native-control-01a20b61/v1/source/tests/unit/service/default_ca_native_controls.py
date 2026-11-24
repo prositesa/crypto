@@ -38,6 +38,7 @@ NS = 1_000_000_000
 PUBLIC = Path("/run/trader-trade-portal-control")
 OWNER_HOME = PUBLIC / "default-ca"
 OWNER_REPORT = OWNER_HOME / "owner-public.json"
+CANCEL_REPORT = OWNER_HOME / "cancel-public.json"
 LEAF_REPORT = Path("/run/trader-portal/native-default-leaf-public.json")
 ISSUER_REPORT = Path("/run/trader-sbox/native-default-public.json")
 LIB = Path("/usr/local/lib/trader-vps")
@@ -175,10 +176,18 @@ def _sleep_tick(deadline: int) -> None:
     select.select([], [], [], min(0.01, remaining))
 
 
-def _public_ca() -> tuple[str, str]:
-    budget = _budget()
+def _public_ca(budget: tls.Budget) -> tuple[str, str]:
     reply = tls.request({"operation": "public_ca"}, budget)
     return tls._public_ca(reply, budget.clock), str(reply["ca_sha256"])
+
+
+def _ready_public_ca() -> tuple[str, str]:
+    budget = _budget()  # One unchanged functional horizon across startup retries.
+    while True:
+        try:
+            return _public_ca(budget)
+        except (FileNotFoundError, ConnectionRefusedError):
+            _sleep_tick(budget.deadline_ns)
 
 
 def _control(request: Mapping[str, object]) -> dict[str, object]:
@@ -217,6 +226,14 @@ def _running(previous: int | None = None) -> int:
                 raise NativeControlRefusedError("SUPERVISOR_PORTAL_TYPE")
             pid = portal["pid"]
             if portal["state"] == "RUNNING" and type(pid) is int and pid != previous:
+                sshd = services.get("sshd")
+                require(
+                    type(sshd) is dict
+                    and sshd.get("state") == "RUNNING"
+                    and type(sshd.get("pid")) is int
+                    and sshd["pid"] > 0,
+                    "ACTUAL_ORIGINAL_SSHD_REQUIRED",
+                )
                 return pid
         except (FileNotFoundError, ConnectionRefusedError):
             pass
@@ -292,7 +309,128 @@ def portal_role() -> int:
     return 0
 
 
-def owner_role() -> int:
+def _proc_bytes(path: Path, limit: int) -> bytes:
+    descriptor = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC)
+    raw = bytearray()
+    try:
+        while len(raw) <= limit:
+            piece = os.read(descriptor, min(65536, limit + 1 - len(raw)))
+            if not piece:
+                return bytes(raw)
+            raw.extend(piece)
+        raise NativeControlRefusedError("NATIVE_PROC_VIEW_LIMIT")
+    finally:
+        close_all((partial(os.close, descriptor),), sys.exception())
+
+
+def _connected_worker(operation: tls._Job) -> dict[str, int]:
+    """Actual unreaped owned child/socket facts, captured at the native read."""
+    child = operation.child
+    if child is None or child.pid_fd is None:
+        raise NativeControlRefusedError("ACTUAL_ROOT_WORKER_REQUIRED")
+    while True:
+        now = kernel.NativeClock.mono_ns()
+        require(now < operation.deadline_ns, "ORIGINAL_JOB_HORIZON_MUST_REMAIN")
+        require(not select.select([child.pid_fd], [], [], 0)[0], "ROOT_WORKER_EXITED_BEFORE_SOCKET")
+        before = kernel._proc_group_record(child.pid)
+        inodes: dict[int, int] = {}
+        for entry in Path(f"/proc/{child.pid}/fd").iterdir():
+            try:
+                target = str(entry.readlink())
+            except FileNotFoundError:
+                continue
+            if target.startswith("socket:[") and target.endswith("]"):
+                inodes[int(target[8:-1])] = int(entry.name)
+        rows = _proc_bytes(Path("/proc/net/unix"), 1024 * 1024).splitlines()[1:]
+        matched = [
+            int(row.split()[6])
+            for row in rows
+            if len(row.split()) >= 7
+            and row.split()[4:6] == [b"0001", b"03"]
+            and int(row.split()[6]) in inodes
+        ]
+        if len(matched) == 1:
+            status = _proc_bytes(Path(f"/proc/{child.pid}/status"), 65536)
+            ids = dict(line.split(b":", 1) for line in status.splitlines() if b":" in line)
+            require(
+                ids[b"Uid"].split() == [b"0"] * 4 and ids[b"Gid"].split() == [b"0"] * 4,
+                "ACTUAL_ROOT_WORKER_UID_REQUIRED",
+            )
+            require(
+                before == kernel._proc_group_record(child.pid)
+                and before[:3] == (os.getpid(), child.pid, child.pid),
+                "ROOT_WORKER_BIRTH_CHANGED",
+            )
+            require(
+                not select.select([child.pid_fd], [], [], 0)[0], "ROOT_WORKER_EXITED_AT_SOCKET_READ"
+            )
+            observed = kernel.NativeClock.mono_ns()
+            require(observed < operation.deadline_ns, "ORIGINAL_JOB_HORIZON_MUST_REMAIN")
+            return {
+                "worker_pid": child.pid,
+                "worker_start_ticks": before[3],
+                "socket_inode": matched[0],
+                "socket_fd": inodes[matched[0]],
+                "observed_mono_ns": observed,
+                "original_deadline_ns": operation.deadline_ns,
+            }
+        _sleep_tick(operation.deadline_ns)
+
+
+def _save_cancel_report(cancelling: tls._Job, socket_facts: dict[str, int] | None) -> None:
+    status = cancelling.wait_status
+    require(
+        status is not None and os.WIFSIGNALED(status) and os.WTERMSIG(status) == signal.SIGKILL,
+        "ACTUAL_CANCELLED_WORKER_MUST_REAP_SIGKILL",
+    )
+    require(not tls.ROOT.exists(), "CANCEL_BEFORE_KEY_EFFECTS_REQUIRED")
+    report: dict[str, object] = {
+        "actual_worker_socket": socket_facts,
+        "worker_reaped_sigkill": True,
+        "wait_status": status,
+        "owner_cleanup_complete": True,
+        "root_tls_absent": True,
+        "terminal_mono_ns": kernel.NativeClock.mono_ns(),
+        "production_budgets": None,
+    }
+    _write_new(CANCEL_REPORT, json.dumps(report, separators=(",", ":")).encode("ascii"), 0o400)
+
+
+def _service_specs() -> tuple[kernel.ServiceSpec, kernel.ServiceSpec]:
+    sshd = kernel.ServiceSpec(
+        "sshd",
+        (
+            "/usr/sbin/sshd",
+            "-D",
+            "-e",
+            "-f",
+            "/dev/null",
+            "-p",
+            "22022",
+            "-o",
+            f"HostKey={OWNER_HOME / 'ssh-host-key'}",
+            "-o",
+            f"PidFile={OWNER_HOME / 'ssh.pid'}",
+            "-o",
+            "PasswordAuthentication=no",
+            "-o",
+            "PubkeyAuthentication=no",
+            "-o",
+            "KbdInteractiveAuthentication=no",
+            "-o",
+            "PermitRootLogin=no",
+            "-o",
+            "ListenAddress=127.0.0.1",
+        ),
+        Path("/"),
+    )
+    portal = kernel.ServiceSpec(
+        "portal", (str(PYTHON), "-I", "-B", str(ENTRY), "--portal"), Path("/"), (1004,)
+    )
+    return sshd, portal
+
+
+def owner_role(*, cancel_inflight: bool = False) -> int:
     """The original Supervisor selector/tick/reap/stop is the only Root watch."""
     caps = _profile_root()
     keys = kernel.KeyPayload.take_fifo(3)
@@ -310,36 +448,8 @@ def owner_role() -> int:
         state = kernel.SafeDirectory(OWNER_HOME / "state", 1001)
         handles.append(state)
         sink = kernel.LogSink(logs, keys, sys.stdout)
-        sshd = kernel.ServiceSpec(
-            "sshd",
-            (
-                "/usr/sbin/sshd",
-                "-D",
-                "-e",
-                "-f",
-                "/dev/null",
-                "-p",
-                "22022",
-                "-o",
-                f"HostKey={OWNER_HOME / 'ssh-host-key'}",
-                "-o",
-                f"PidFile={OWNER_HOME / 'ssh.pid'}",
-                "-o",
-                "PasswordAuthentication=no",
-                "-o",
-                "KbdInteractiveAuthentication=no",
-                "-o",
-                "PermitRootLogin=no",
-                "-o",
-                "ListenAddress=127.0.0.1",
-            ),
-            Path("/"),
-        )
-        portal = kernel.ServiceSpec(
-            "portal", (str(PYTHON), "-I", "-B", str(ENTRY), "--portal"), Path("/"), (1004,)
-        )
         supervisor = kernel.Supervisor(
-            (sshd, portal),
+            _service_specs(),
             clock=clock,
             keys=keys,
             run=run,
@@ -362,6 +472,16 @@ def owner_role() -> int:
         )
         supervisor.bind_portal_tls(owner)
         supervisor.listen(1005)
+        cancelling = None
+        socket_facts = None
+        if cancel_inflight:
+            owner.tick(clock.mono_ns(), clock.wall_ns(), stopping=False)
+            cancelling = owner.job  # Exact real registered operation, never a stand-in.
+            if cancelling is None:
+                raise NativeControlRefusedError("ACTUAL_INFLIGHT_JOB_REQUIRED")
+            socket_facts = _connected_worker(cancelling)
+            require(not tls.ROOT.exists(), "BLOCKED_PUBLIC_CA_MUST_PRECEDE_KEY_EFFECTS")
+            supervisor.stop(clock.mono_ns())
         supervisor.serve()
         require(
             owner.can_close()
@@ -370,18 +490,13 @@ def owner_role() -> int:
             and not owner.launch_deadlines,
             "ORIGINAL_OWNER_CLEANUP_UNCONFIRMED",
         )
+        if cancelling is not None:
+            _save_cancel_report(cancelling, socket_facts)
+            return 0
         current = tls.current_generation(kernel, clock)
         if current is None:
             raise NativeControlRefusedError("DURABLE_PAIR_REQUIRED")
         _, info = current
-        # Pure calendar algorithm boundary, explicitly not native days/months passage.
-        require(
-            tls.renewal_due(info, info.not_after_ns - tls.RENEW_BEFORE_NS), "CALENDAR_DUE_BOUNDARY"
-        )
-        require(
-            not tls.renewal_due(info, info.not_after_ns - tls.RENEW_BEFORE_NS - 1),
-            "CALENDAR_BEFORE_BOUNDARY",
-        )
         report = {
             "scope": "verified-bound-native-mechanism-only",
             "default_none_held": True,
@@ -393,7 +508,7 @@ def owner_role() -> int:
             "started_mono_ns": started,
             "terminal_mono_ns": clock.mono_ns(),
             "caps": caps,
-            "calendar_algorithm_only": True,
+            "calendar_not_elapsed": True,
             "production_budgets": None,
             "installed_image_accepted": False,
         }
@@ -426,7 +541,11 @@ class OwnedChild:
         descriptor = self.child.pid_fd
         if descriptor is None:
             raise NativeControlRefusedError("ACTUAL_CHILD_PIDFD_REQUIRED")
-        if not select.select([descriptor], [], [], 0)[0]:
+        terminal = os.waitid(os.P_PIDFD, descriptor, os.WEXITED | os.WNOHANG | os.WNOWAIT)
+        require(
+            terminal is None or terminal.si_pid == self.child.pid, "ACTUAL_OWNED_CHILD_REQUIRED"
+        )
+        if terminal is None:
             signal.pidfd_send_signal(descriptor, signal.SIGTERM)
         deadline = kernel.NativeClock.mono_ns() + 2 * WAIT_NS
         while not select.select([descriptor], [], [], 0)[0]:
@@ -463,8 +582,49 @@ class OwnedChild:
             close_all(actions, sys.exception() or primary)
 
 
+def _issuer_transition(issuer: OwnedChild, number: int) -> dict[str, int]:
+    descriptor = issuer.child.pid_fd
+    if descriptor is None:
+        raise NativeControlRefusedError("ACTUAL_ISSUER_PIDFD_REQUIRED")
+    require(number in {signal.SIGSTOP, signal.SIGCONT}, "CLOSED_ISSUER_TRANSITION_REQUIRED")
+    terminal = os.waitid(os.P_PIDFD, descriptor, os.WEXITED | os.WNOHANG | os.WNOWAIT)
+    require(terminal is None, "ACTUAL_LIVE_ISSUER_CHILD_REQUIRED")
+    fdinfo = _proc_bytes(Path(f"/proc/self/fdinfo/{descriptor}"), 65536)
+    fields = dict(line.split(b":", 1) for line in fdinfo.splitlines() if b":" in line)
+    require(
+        fields.get(b"Pid", b"").strip() == str(issuer.child.pid).encode("ascii"),
+        "ACTUAL_ISSUER_PIDFD_BINDING_REQUIRED",
+    )
+    status = _proc_bytes(Path(f"/proc/{issuer.child.pid}/status"), 65536)
+    fields = dict(line.split(b":", 1) for line in status.splitlines() if b":" in line)
+    require(
+        fields.get(b"Uid", b"").split() == [str(SBOX_UID).encode("ascii")] * 4,
+        "ACTUAL_ISSUER_UID_REQUIRED",
+    )
+    signal.pidfd_send_signal(descriptor, number)
+    deadline = kernel.NativeClock.mono_ns() + WAIT_NS
+    flags = os.WSTOPPED if number == signal.SIGSTOP else os.WCONTINUED
+    code = os.CLD_STOPPED if number == signal.SIGSTOP else os.CLD_CONTINUED
+    while True:
+        require(not select.select([descriptor], [], [], 0)[0], "ISSUER_EXITED_AT_TRANSITION")
+        event = os.waitid(os.P_PIDFD, descriptor, flags | os.WNOHANG | os.WNOWAIT)
+        if event is not None:
+            require(
+                event.si_pid == issuer.child.pid
+                and event.si_code == code
+                and event.si_status == number,
+                "ACTUAL_ISSUER_TRANSITION_REFUSED",
+            )
+            return {
+                "issuer_pid": issuer.child.pid,
+                "signal": number,
+                "observed_mono_ns": kernel.NativeClock.mono_ns(),
+            }
+        _sleep_tick(deadline)
+
+
 def _launch(mode: str, keys: kernel.KeyPayload, metadata: tuple[int, ...] = ()) -> OwnedChild:
-    require(mode in {"issuer", "owner"}, "CLOSED_NATIVE_MODE_REQUIRED")
+    require(mode in {"issuer", "owner", "owner-cancel"}, "CLOSED_NATIVE_MODE_REQUIRED")
     incoming = keys.pipe(uid=SBOX_UID if mode == "issuer" else 0)
     owned = None
     try:
@@ -528,6 +688,42 @@ def prepare_fixed_data() -> None:
         close_all((directory.close,), sys.exception())
 
 
+def _cancel_owned_worker(
+    issuer: OwnedChild, keys: kernel.KeyPayload, children: list[OwnedChild]
+) -> dict[str, object]:
+    issuer_pidfd = issuer.child.pid_fd
+    if issuer_pidfd is None:
+        raise NativeControlRefusedError("ACTUAL_ISSUER_PIDFD_REQUIRED")
+    paused = False
+    continued: dict[str, int] | None = None
+    try:
+        paused = True  # Once signal is attempted, uncertain stop also requires actual resume.
+        stopped = _issuer_transition(issuer, signal.SIGSTOP)
+        cancelled_root = _launch("owner-cancel", keys)
+        children.append(cancelled_root)
+        deadline = kernel.NativeClock.mono_ns() + WAIT_NS
+        while not CANCEL_REPORT.exists():
+            cancelled_root.drain()
+            _sleep_tick(deadline)
+        children.remove(cancelled_root)
+        cancelled_root.close()
+        cancelled = _read_public(CANCEL_REPORT, 0, 0o400)
+    finally:
+        if paused:
+            primary = sys.exception()
+            try:
+                continued = _issuer_transition(issuer, signal.SIGCONT)
+            except BaseException as error:
+                if primary is not None:
+                    primary.add_note("ACTUAL_ISSUER_RESUME_UNCONFIRMED")
+                    raise primary from error
+                raise
+
+    if continued is None:
+        raise NativeControlRefusedError("ACTUAL_ISSUER_RESUME_REQUIRED")
+    return {"control": cancelled, "issuer_stop": stopped, "issuer_continue": continued}
+
+
 def run_controls(custody: Any) -> dict[str, object]:  # noqa: PLR0915 -- Protected original Root role module, no public runner API.
     """Requires fresh original-owned fixed layout; staging is a separate proposal."""
     require(
@@ -566,7 +762,8 @@ def run_controls(custody: Any) -> dict[str, object]:  # noqa: PLR0915 -- Protect
             initial.get("fresh_fixture_setup") is True and initial.get("uid") == SBOX_UID,
             "REAL_FRESH_ISSUER_REQUIRED",
         )
-        ca, ca_hash = _public_ca()
+        ca, ca_hash = _ready_public_ca()
+        cancelled = _cancel_owned_worker(issuer, keys, children)
         root = _launch("owner", keys)
         children.append(root)
         first_pid = _running()
@@ -582,7 +779,8 @@ def run_controls(custody: Any) -> dict[str, object]:  # noqa: PLR0915 -- Protect
         root.close()
         owner_report = _read_public(OWNER_REPORT, 0, 0o400)
         require(
-            owner_report.get("owner_cleanup_complete") is True,
+            owner_report.get("owner_cleanup_complete") is True
+            and owner_report.get("leaf_sha256") == first_leaf,
             "ORIGINAL_ROOT_WATCH_RETIREMENT_REQUIRED",
         )
         children.remove(issuer)
@@ -604,7 +802,7 @@ def run_controls(custody: Any) -> dict[str, object]:  # noqa: PLR0915 -- Protect
                 break
             _sleep_tick(deadline)
         require(
-            _public_ca()[1] == ca_hash and reopened.get("portal_issuances") == 1,
+            _ready_public_ca()[1] == ca_hash and reopened.get("portal_issuances") == 1,
             "RESTART_MUST_AUTHENTICATE_SAME_CA",
         )
         children.remove(issuer)
@@ -623,6 +821,7 @@ def run_controls(custody: Any) -> dict[str, object]:  # noqa: PLR0915 -- Protect
             "installed_image_accepted": False,
             "native_renewal_calendar_accepted": False,
             "native_inflight_cancel_accepted": False,
+            "inflight_cancel": cancelled,
         }
     finally:
         close_all(

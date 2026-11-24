@@ -1,0 +1,157 @@
+{
+  "recorded_utc": "2026-11-24T17:33:51.215122+00:00",
+  "reviewer": "/root/p6_integrated_review",
+  "review_identity": "Continuation of the SAME bounded independent Phase6 review, closing the one actual038 group-anchor ordering finding. No new reviewer or unchanged-module review.",
+  "status": "ACTUAL_HELPER_ORDERING_SOURCE_CLOSED0_NATIVE4_UNRUN",
+  "head": "9b8c483bfa2b261c317ab6726a79ff2aaaaeb2be",
+  "prior_open_head": "038f307ca498d61212172fd5d03ba16cd396ba3b",
+  "compare_base": "2861f0a7c098f6673dd6b0edc0e08d7bc967f2e6",
+  "helper_sha256": "c7f2a8ae0ee99834d0f243aa17d8f794893af3070736fb8123f856e92b71dd8b",
+  "test_sha256": "f3b92c18d7a5d19cf7b1210e087772567fcf06cfa9b6bffe5ea05d8cd40accaa",
+  "source_guard": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-fd7-process-lifetime-01a20b61\\ordering-repair-v2\\source-guard.json",
+    "sha256": "e37df7c4146606b91a6a0d8d8fabe361c40642e0832b29b9c86a244a44fcc556"
+  },
+  "changed_source_test_paths": [
+    "tests/unit/dash/test_inherited_tls_process_lifetime.py",
+    "tests/unit/dash/test_server_inherited_tls.py"
+  ],
+  "fixed_native_AST_held": {
+    "SCRIPT": true,
+    "SEALS": true,
+    "WAIT_S": true,
+    "bundle": true,
+    "command": true,
+    "run_native_fd7_controls": true
+  },
+  "production_Source17_SBX_budgets_other_source_held": true,
+  "previous_three_ordinary_test_AST_held": [
+    "test_capture_preserves_binary_output_and_actual_readonly_inherited_descriptor",
+    "test_timeout_retires_stdout_holding_descendant_before_external_release",
+    "test_interactive_readiness_body_failure_keeps_primary_and_reaps_real_child"
+  ],
+  "new_findings": [],
+  "closed_finding": {
+    "id": "P2_GROUP_ANCHOR_REAP_ORDER",
+    "prior_review_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-fd7-process-lifetime-01a20b61\\repair-v4\\independent-review.json",
+    "prior_review_sha256": "599c801c55a6532e731ed03a3822d01b9c310363bcc258707c1f1c7b1bebd129",
+    "actual_repair": [
+      "Both _capture and healthy native interaction consume raw bounded pipe collection. _collect observes exit with waitid(WNOWAIT); no poll/wait/communicate consumes the direct leader before cleanup.",
+      "_retire_process confirms original unreaped direct-child session/group then signals ONLY original owned group. _quiet_group uses unchanged Kernel fixed native procfs reader/record decoder to confirm no live original group/session member while leader remains anchored. Fresh remaining deadline checked before process.wait/reap.",
+      "Group-check/kill/physical-confirmation failure leaves actual child unreaped in process debt; no later numeric-ID retry, and later helper launches refuse. Independent stdout/stderr closes continue and primary exception identity is preserved with cleanup notes.",
+      "Functional waiting uses central SystemClock, FUNCTIONAL_JOURNAL_WAIT_MS and nonzero bounded selectors waits. No product budget borrowed; fixed native UID/FD7 command/caps/NNP and SCRIPT unchanged."
+    ],
+    "causal_before": "Actual successful leader with same-group closed-output live descendant failed S versus Z at a37; no measured indefinite-hang claim.",
+    "causal_after": "Exact9b real ordinary four-case suite passed, including previously missing successful-leader/closed-output descendant path.",
+    "limits": "No actual native UID1002/Root0 four controls, final Graph runtime, production budgets or whole-phase acceptance."
+  },
+  "borrowed_real_OS_contract": {
+    "path": "deploy/router/supervisor.py",
+    "sha256": "6be4cdd907fe52eb545dc6dd3cb790f10fa7831f8f8e89d17c639c59d4d05c65",
+    "functions_read": [
+      "_proc_group_read",
+      "_proc_decode_record",
+      "_proc_group_record"
+    ],
+    "assumptions": "Actual Linux procfs fixed stat reads, parent/group/session/start record, direct unreaped leader parent is current broker, group/session leader is its own PID. Only FileNotFound/ProcessLookup disappearance is skipped; other unknown input/OS errors retain debt/refuse. No cancelled own-code/DATA auth fence introduced."
+  },
+  "source_archive": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-fd7-process-lifetime-01a20b61\\ordering-repair-v2\\SOURCE-DELIVERY.zip",
+    "sha256": "e31f12966c917a823273f68a098c1ea7df3f940b699800468c9c2226361a0285",
+    "crc_members": 34,
+    "actual_source_and_two_causal_source_pairs_byte_equal_Git": true,
+    "patch_sha256": "212cc67d707b95a1bc7ec93be93b95eec601d0631bc76bc65c5d46112df00ce5"
+  },
+  "runtime_receipt": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-fd7-process-lifetime-01a20b61\\RUNTIME-TERMINAL.json",
+    "sha256": "8db435fc6a4fa1b568faadfbeb129963480d51a04b8d11e3d292c8fceaca7bb8",
+    "raw_archives": [
+      {
+        "label": "DIAG-P6-FD7-SUCCESS-A37-B",
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\p6-fd7-process-lifetime-01a20b61\\DIAG-P6-FD7-SUCCESS-A37-B.zip",
+        "sha256": "73245b1db26efdda735691f2246c5f44897ef7e9178a092c148723dbd19ee137",
+        "crc6_verified": true,
+        "head": "a37f4fec05dfc5f773b87a136b96d324e7504aac",
+        "verdict": "RED",
+        "findings": [
+          "step pytest-B failed with exit 1",
+          "failed: tests/unit/dash/test_inherited_tls_process_lifetime.py::test_successful_leader_cannot_leave_closed_output_descendant_alive"
+        ],
+        "pytest_report": {
+          "exit_status": 1,
+          "outcomes": {
+            "failed": 1,
+            "passed": 1
+          },
+          "deselected": 0,
+          "failures": [
+            {
+              "id": "tests/unit/dash/test_inherited_tls_process_lifetime.py::test_successful_leader_cannot_leave_closed_output_descendant_alive",
+              "kind": "failed",
+              "fingerprint": "806af861a3043866c6c79fe02d67308495dfce3ee1b4c532475a809143f0c824",
+              "lines": [
+                "E   AssertionError: assert 'S' == 'Z'",
+                "E",
+                "E     - Z",
+                "E     + S"
+              ]
+            }
+          ],
+          "skips": {},
+          "skip_ids": {}
+        }
+      },
+      {
+        "label": "DIAG-P6-FD7-ORDER-9B8-B",
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\p6-fd7-process-lifetime-01a20b61\\DIAG-P6-FD7-ORDER-9B8-B.zip",
+        "sha256": "05c48ad9dd7336c0f0336bdbc707983ef1abd1ff5f3d1784283727f45dcd77c1",
+        "crc6_verified": true,
+        "head": "9b8c483bfa2b261c317ab6726a79ff2aaaaeb2be",
+        "verdict": "GREEN",
+        "findings": [],
+        "pytest_report": {
+          "exit_status": 0,
+          "outcomes": {
+            "passed": 4
+          },
+          "deselected": 0,
+          "failures": [],
+          "skips": {},
+          "skip_ids": {}
+        }
+      }
+    ],
+    "after_pytest_text": "4 passed in1.11s; wrapper step2.6s",
+    "frozen_removal": "Receipt reports owned frozen removed; no cleanup performed by reviewer.",
+    "narrower_old_results": "Original timeout1FAIL1PASS96bd and narrow0383PASS81747 retained as immutable separate scope, not promoted into whole proof."
+  },
+  "evidence_preservation": {
+    "disclosed_workflow_default_area_overwrite": "Owner disclosed transient successor metadata write; restored038 source-guard bytes independently verified exact150a6f60\u2026 from prior599 record. Prior review JSON unchanged; Source ZIP preserves old source/metadata.",
+    "prior_source_guard_restored_byte_identical": true
+  },
+  "remaining_obligations": [
+    "Graph SOURCE16_FIXTURE_SHA256 still binds old91c8 in this isolated branch; later owner must join current exactc7f2 hash and all actual native source closure/consumer pins coherently. No stale pin waiver here.",
+    "Official coherent full pre-gate, affected full B and required A pending after tool custody returns and other static rows repaired. Ordinary four-case DIAG is non-qualifying.",
+    "Native4/actualRootbroker+UID1002+FD7+TLS/Graph/CoreHubPortal/default/SF1/currentwheelsABI/load/timing remain open.",
+    "Source17 production operation/retirement budgets remain None/HOLD; PAPER order durability/restart/recovery/finaltrain/release/deploy/fullphase remain open."
+  ],
+  "review_actions": {
+    "source_tool_edits": false,
+    "product_imports_or_Windows_tests": false,
+    "Docker_native_SSH": false,
+    "Root_ACK_or_retire": false,
+    "cache_evidence_only": true
+  },
+  "sync": {
+    "start_session": 74586,
+    "result": "normal sync pending terminal at record; never altered lock",
+    "finish": "normal sync after record pending"
+  },
+  "acceptance": {
+    "scoped_actual_helper_source_closed0": true,
+    "native4": false,
+    "whole_qualification": false,
+    "default": false,
+    "phase": false
+  }
+}

@@ -1,0 +1,137 @@
+{
+  "observed_utc_ms": 1795486741322,
+  "hostname": "trader-vps",
+  "uid": 1000,
+  "gid": 1000,
+  "entrypoint_sha256": "6a3bc564e2879b21aa21da71f37187d8627be6568a3522a60af400b8a1d3cd44",
+  "boot_log": {
+    "uid": 1000,
+    "gid": 1000,
+    "mode": "0o600",
+    "size": 590,
+    "tail": [
+      "starting recorder and history services as trader",
+      "venues: fetch bybit started (pid 86)",
+      "venues: sync loop started (pid 88)",
+      "service start returned: /data/archive/start-venues.sh",
+      "recorder started",
+      "xv tops recorder started (binance)",
+      "xv tops recorder started (bybit)",
+      "xv tops recorder started (okx)",
+      "xv tops recorder started (kraken-btc-eth)",
+      "xv tops recorder started (kraken-other)",
+      "archive sync loop started",
+      "venues: a fetch or sync already runs (it holds /data/archive/.venues.lock); fetch bybit not started",
+      "venues: sync loop already running",
+      "service start returned: /data/recorder/start-recorder.sh"
+    ]
+  },
+  "software_paths": {
+    "agy": "/home/trader/.local/bin/agy",
+    "claude": "/home/trader/.local/bin/claude",
+    "codex": "/home/trader/.local/bin/codex",
+    "copilot": "/home/trader/.local/bin/copilot",
+    "grok": "/home/trader/.local/bin/grok",
+    "kimi": "/home/trader/.local/bin/kimi",
+    "node": "/usr/bin/node",
+    "python3": "/usr/local/bin/python3"
+  },
+  "tape_before": {
+    "/data/tape/books/um/2026-11-24.jsonl": {
+      "exists": true,
+      "size": 3455995,
+      "mtime_ns": 1795486650269460551
+    },
+    "/data/tape/books/cm/2026-11-24.jsonl": {
+      "exists": true,
+      "size": 137257,
+      "mtime_ns": 1795486651039454390
+    },
+    "/data/tape/depth/um/2026-11-24.jsonl": {
+      "exists": true,
+      "size": 3545600,
+      "mtime_ns": 1795486736058774103
+    },
+    "/data/tape/xv/binance/2026-11-24.jsonl": {
+      "exists": true,
+      "size": 147621841,
+      "mtime_ns": 1795486737288764261
+    },
+    "/data/tape/xv/bybit/2026-11-24.jsonl": {
+      "exists": true,
+      "size": 110457409,
+      "mtime_ns": 1795486737298764181
+    },
+    "/data/tape/xv/okx/2026-11-24.jsonl": {
+      "exists": true,
+      "size": 127079296,
+      "mtime_ns": 1795486737288764261
+    },
+    "/data/tape/xv/kraken-btc-eth/2026-11-24.jsonl": {
+      "exists": true,
+      "size": 23404237,
+      "mtime_ns": 1795486737218764822
+    },
+    "/data/tape/xv/kraken-other/2026-11-24.jsonl": {
+      "exists": true,
+      "size": 67628779,
+      "mtime_ns": 1795486737298764181
+    }
+  },
+  "tape_after": {
+    "/data/tape/books/um/2026-11-24.jsonl": {
+      "exists": true,
+      "size": 3455995,
+      "mtime_ns": 1795486650269460551
+    },
+    "/data/tape/books/cm/2026-11-24.jsonl": {
+      "exists": true,
+      "size": 137257,
+      "mtime_ns": 1795486651039454390
+    },
+    "/data/tape/depth/um/2026-11-24.jsonl": {
+      "exists": true,
+      "size": 3547474,
+      "mtime_ns": 1795486740468738817
+    },
+    "/data/tape/xv/binance/2026-11-24.jsonl": {
+      "exists": true,
+      "size": 147693224,
+      "mtime_ns": 1795486741278732336
+    },
+    "/data/tape/xv/bybit/2026-11-24.jsonl": {
+      "exists": true,
+      "size": 110513995,
+      "mtime_ns": 1795486741268732415
+    },
+    "/data/tape/xv/okx/2026-11-24.jsonl": {
+      "exists": true,
+      "size": 127142162,
+      "mtime_ns": 1795486741308732095
+    },
+    "/data/tape/xv/kraken-btc-eth/2026-11-24.jsonl": {
+      "exists": true,
+      "size": 23414068,
+      "mtime_ns": 1795486741248732576
+    },
+    "/data/tape/xv/kraken-other/2026-11-24.jsonl": {
+      "exists": true,
+      "size": 67670734,
+      "mtime_ns": 1795486741268732415
+    }
+  },
+  "load": [
+    1.078125,
+    1.56787109375,
+    1.5107421875
+  ],
+  "grade": "READ_ONLY_OPERATIONAL_PRODUCTION_OBSERVATION; no pytest or test fixture",
+  "growing_streams": [
+    "/data/tape/depth/um/2026-11-24.jsonl",
+    "/data/tape/xv/binance/2026-11-24.jsonl",
+    "/data/tape/xv/bybit/2026-11-24.jsonl",
+    "/data/tape/xv/okx/2026-11-24.jsonl",
+    "/data/tape/xv/kraken-btc-eth/2026-11-24.jsonl",
+    "/data/tape/xv/kraken-other/2026-11-24.jsonl"
+  ]
+}

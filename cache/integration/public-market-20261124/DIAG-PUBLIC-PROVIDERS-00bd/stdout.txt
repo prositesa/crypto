@@ -1,0 +1,24 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+PROVIDER-CATALOGUE {"bybit_symbols": 834, "bybit_subscription_args_characters": 20065, "bybit_source_limit": 20000, "samples": []}
+Traceback (most recent call last):
+  File "<string>", line 31, in <module>
+    asyncio.run(run())
+    ~~~~~~~~~~~^^^^^^^
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205, in run
+    return runner.run(main)
+           ~~~~~~~~~~^^^^^^
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 720, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "<string>", line 15, in run
+    assert symbols and args_bytes<=api['WS_ARGS_LIMIT'],'actual all-Bybit catalogue exceeds supported subscription frame'
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: actual all-Bybit catalogue exceeds supported subscription frame
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-24T02:24:40.613842+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 55840, "steps": {"snapshot": {"exit": 0, "seconds": 76.0, "tail": "{\"files\": 2506, \"directories\": 205, \"skipped\": 0}", "files": 2506, "directories": 205, "skipped": 0}, "install": {"exit": 0, "seconds": 2.4, "tail": ""}, "run": {"exit": 1, "seconds": 5.1, "tail": ""}}}
+  - step run failed with exit 1
+RED DIAG-PUBLIC-PROVIDERS-00bd: run: 1 finding(s)

@@ -1,0 +1,36 @@
+{
+  "reviewer": "/root/p5_integrated_review",
+  "review_kind": "narrow delta closure within integrated recorder review",
+  "reviewed_head": "4ff062c2bad069c8402511c6a8203b130d8f859b",
+  "reviewed_base": "8fed4d06daf2037ff4693599d911815a80d786c0",
+  "source_worktree": "C:/Users/NSDAA/.codex/worktrees/d4ff/CRYPTO/.cache/market-data-recorder-20261124",
+  "status": "CLOSED0_SOURCE_REVIEW_ONLY",
+  "open_source_findings": 0,
+  "scope": ["scripts/public_market_recorder.py Ratio.page narrow delta", "Five malformed OKX row cases and integrated actual WebSocket recovery test delta"],
+  "carried_review": "public-market-source-review-8fed4d06da.json",
+  "dispositions": [
+    {
+      "id": "PM-IR-05",
+      "status": "CLOSED_SOURCE",
+      "file": "scripts/public_market_recorder.py",
+      "line": 319,
+      "evidence": "sequence(response.data) and sequence(each row) reject malformed containers with TypeError. Exact documented field counts (2 account-ratio / 3 taker-volume) are checked with ValueError before row[0]. Those failures are contained by existing per-series boundaries; no broad IndexError suppression or cursor advance was added. Five wrong-row cases cover empty/short/extra/null/object rows."
+    },
+    {"id": "PM-IR-01", "status": "CLOSED_SOURCE_CARRIED"},
+    {"id": "PM-IR-02", "status": "CLOSED_SOURCE_CARRIED"},
+    {"id": "PM-IR-03", "status": "CLOSED_SOURCE_CARRIED"},
+    {"id": "PM-IR-04", "status": "CLOSED_SOURCE_CARRIED"}
+  ],
+  "findings": [],
+  "validation_observation": {
+    "status": "ROOT_RUNTIME_PENDING",
+    "file": "tests/unit/scaffold/test_public_market_recorder_recovery.py",
+    "line": 554,
+    "observation": "Retained CataloguePeer fixture returns a three-field OKX row for both long_short and taker. The new correct parser requires two fields for long_short; the catalogue-isolation test's expected failure count/durable long_short assertion may therefore fail. Coordinator notified to use its already-running actual DIAG before correcting this test-only fixture. This does not identify a production source defect."
+  },
+  "limits": [
+    "Source/test read only; reviewer ran no product import, test, HTTP/WebSocket, Docker, router or deployment.",
+    "Production source delta is only the narrow parser repair; prior integrated compactor and lifetime conclusions carry forward from 8fed.",
+    "Static/runtime/qualification evidence remains separate. No full feature, official gate, merge or deployment acceptance implied."
+  ]
+}

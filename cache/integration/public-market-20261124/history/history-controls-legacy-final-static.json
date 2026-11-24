@@ -1,0 +1,33 @@
+{
+  "scope": "STATIC_ONLY_RUNTIME_UNRUN",
+  "test_functions": 42,
+  "expected_parametrized_cases": 74,
+  "test_sha256": "32653263063543f9fd08a1b31ed11aa5c0ec836104553e592c0819edb84c2681",
+  "results": [
+    {
+      "name": "history-controls-legacy-final-ruff",
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "check",
+        "--no-cache",
+        "--stdin-filename",
+        "tests\\unit\\scaffold\\test_public_market_history.py",
+        "-"
+      ],
+      "returncode": 0
+    },
+    {
+      "name": "history-controls-legacy-final-mypy",
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-I",
+        "-m",
+        "mypy",
+        "--cache-dir",
+        "C:/Users/NSDAA/CRYPTO/.cache/integration/pregate-cache/public-history-controls-legacy-v3-20261124",
+        "tests\\unit\\scaffold\\test_public_market_history.py"
+      ],
+      "returncode": 0
+    }
+  ]
+}

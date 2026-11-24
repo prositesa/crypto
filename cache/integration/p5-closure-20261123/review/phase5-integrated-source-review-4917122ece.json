@@ -1,0 +1,28 @@
+{
+  "format": "crypto.independent-source-review.v1",
+  "reviewer": "Codex /root/p5_integrated_review",
+  "delegated_by": "Root Codex 01a20925",
+  "reviewed_base": "e8f8e69115a87c9df741c44863c6604c32bcd746",
+  "reviewed_head": "4917122ece37323b7660b73b653b514afdfb45c6",
+  "carried_integrated_review": "phase5-integrated-source-review-e8f8e69115.json",
+  "status": "CLOSED0_SOURCE_REVIEW_ONLY",
+  "open_findings": 0,
+  "scope": {
+    "source": "src/trader/sys/service/paper_execution.py _NativeOccupancy.occupied",
+    "paired_fixture": "tests/unit/service/test_native_paper_order_records.py _ActualPaperOccupancy",
+    "contracts": [
+      "NativePaperOrderRecords.load_keys returns all snapshot dispatches, not only order-bearing rows.",
+      "DispatchPurpose.SETTING_MARGIN and SETTING_LEVERAGE are distinct no-order setting purposes; the actual native SYSTEM actor restricts current settings to SETTING_LEVERAGE and refuses an order row.",
+      "The new exclusion matches only these two setting purposes. PRIMARY, protection, amendment, cancel, cleanup, emergency and reducing dispatches all remain conservatively represented.",
+      "All included records retain the production instrument-origin collision refusal.",
+      "Unconfirmed current leverage settings still independently block primary submission through _setting_unconfirmed; occupancy exclusion does not grant send or bypass H5/risk checks."
+    ]
+  },
+  "findings": [],
+  "conclusion": "The narrow no-order settings exclusion corrects false ownership without dropping actual exposure-bearing dispatches. No actionable source finding.",
+  "limits": [
+    "Source-only; no tests, product imports, Docker, router, sync or source/docs/git mutations performed.",
+    "Prior and current runtime measurements belong to Root; no gate or phase acceptance implied.",
+    "Only this review artifact was written."
+  ]
+}

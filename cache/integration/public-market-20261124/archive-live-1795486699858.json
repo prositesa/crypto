@@ -1,0 +1,150 @@
+{
+  "observed_utc_ms": 1795486699858,
+  "locks": {
+    "/data/tape/.lock": {
+      "exists": true,
+      "held": true,
+      "pid": 84
+    },
+    "/data/archive/.lock": {
+      "exists": true,
+      "held": false,
+      "pid": null
+    },
+    "/data/archive/.loop.lock": {
+      "exists": true,
+      "held": true,
+      "pid": 149
+    },
+    "/data/archive/.venues.lock": {
+      "exists": true,
+      "held": true,
+      "pid": 86
+    },
+    "/data/archive/.venues-loop.lock": {
+      "exists": true,
+      "held": true,
+      "pid": 88
+    },
+    "/data/tape/.xv-binance.lock": {
+      "exists": true,
+      "held": true,
+      "pid": 103
+    },
+    "/data/tape/.xv-bybit.lock": {
+      "exists": true,
+      "held": true,
+      "pid": 120
+    },
+    "/data/tape/.xv-okx.lock": {
+      "exists": true,
+      "held": true,
+      "pid": 127
+    },
+    "/data/tape/.xv-kraken-btc-eth.lock": {
+      "exists": true,
+      "held": true,
+      "pid": 134
+    },
+    "/data/tape/.xv-kraken-other.lock": {
+      "exists": true,
+      "held": true,
+      "pid": 142
+    }
+  },
+  "io_before": {
+    "84": {
+      "error": "[Errno 2] No such file or directory: '/proc/84/io'"
+    },
+    "149": {
+      "error": "[Errno 2] No such file or directory: '/proc/149/io'"
+    },
+    "86": {
+      "error": "[Errno 2] No such file or directory: '/proc/86/io'"
+    },
+    "88": {
+      "error": "[Errno 2] No such file or directory: '/proc/88/io'"
+    },
+    "103": {
+      "error": "[Errno 2] No such file or directory: '/proc/103/io'"
+    },
+    "120": {
+      "error": "[Errno 2] No such file or directory: '/proc/120/io'"
+    },
+    "127": {
+      "error": "[Errno 2] No such file or directory: '/proc/127/io'"
+    },
+    "134": {
+      "error": "[Errno 2] No such file or directory: '/proc/134/io'"
+    },
+    "142": {
+      "error": "[Errno 2] No such file or directory: '/proc/142/io'"
+    }
+  },
+  "io_after": {
+    "84": {
+      "error": "[Errno 2] No such file or directory: '/proc/84/io'"
+    },
+    "149": {
+      "error": "[Errno 2] No such file or directory: '/proc/149/io'"
+    },
+    "86": {
+      "error": "[Errno 2] No such file or directory: '/proc/86/io'"
+    },
+    "88": {
+      "error": "[Errno 2] No such file or directory: '/proc/88/io'"
+    },
+    "103": {
+      "error": "[Errno 2] No such file or directory: '/proc/103/io'"
+    },
+    "120": {
+      "error": "[Errno 2] No such file or directory: '/proc/120/io'"
+    },
+    "127": {
+      "error": "[Errno 2] No such file or directory: '/proc/127/io'"
+    },
+    "134": {
+      "error": "[Errno 2] No such file or directory: '/proc/134/io'"
+    },
+    "142": {
+      "error": "[Errno 2] No such file or directory: '/proc/142/io'"
+    }
+  },
+  "logs": {
+    "/data/archive/mirror.log": {
+      "size": 877643,
+      "mtime_ns": 1795477207904942142,
+      "tail": [
+        "2026-11-23 23:39:47,011 INFO stage 2: 312000/312059 files, 81.00 GB, {'skip': 284479, 'ok': 27521}, about 245 Mbit/s",
+        "2026-11-23 23:40:07,916 INFO dropped 21 daily zips of ZECUSDT-aggTrades-2026-10 (the monthly zip verified)",
+        "2026-11-23 23:40:07,918 INFO stage 2: 312059/312059 files, 90.90 GB, {'skip': 284533, 'ok': 27526}, about 273 Mbit/s",
+        "2026-11-23 23:40:07,921 INFO stage 2 finished: {'skip': 284533, 'ok': 27526}"
+      ]
+    },
+    "/data/archive/venues.log": {
+      "size": 1956518,
+      "mtime_ns": 1795486667709321005,
+      "tail": [
+        "2026-11-24 02:16:09,320 INFO ThreadPoolExecutor-2_0 bybit/klines_1m/XCNUSDT/XCNUSDT-1m-2026-10.csv.gz: sealed from 21 daily files (21 deleted)",
+        "2026-11-24 02:16:22,947 INFO ThreadPoolExecutor-8_0 kraken/liqvol_1m/PF_MONUSD/PF_MONUSD-liqvol-1m-2026-10.csv.gz: sealed from 4 daily files (4 deleted)",
+        "2026-11-24 02:17:29,349 INFO MainThread loop started: sync every day at 16:00 UTC",
+        "2026-11-24 02:17:47,716 INFO ThreadPoolExecutor-0_0 bybit/klines_1m/4STOCKUSDT/4STOCKUSDT-1m-2026-10.csv.gz: sealed from 21 daily files (21 deleted)"
+      ]
+    },
+    "/data/tape/recorder.log": {
+      "size": 1403354,
+      "mtime_ns": 1795486699519066478,
+      "tail": [
+        "2026-11-24 02:18:18,044 WARNING HTTP 400 on /futures/data/openInterestHist {'symbol': 'ALICEUSDT', 'period': '5m', 'limit': '500', 'startTime': '1792762500001', 'endTime': '1792912500000'}",
+        "2026-11-24 02:18:18,421 WARNING HTTP 400 on /futures/data/takerlongshortRatio {'symbol': 'ALICEUSDT', 'period': '5m', 'limit': '500', 'startTime': '1792762200001', 'endTime': '1792912200000'}",
+        "2026-11-24 02:18:19,160 WARNING HTTP 400 on /futures/data/openInterestHist {'symbol': 'ALLOUSDT', 'period': '5m', 'limit': '500', 'startTime': '1792762500001', 'endTime': '1792912500000'}",
+        "2026-11-24 02:18:19,529 WARNING HTTP 400 on /futures/data/takerlongshortRatio {'symbol': 'ALLOUSDT', 'period': '5m', 'limit': '500', 'startTime': '1792762200001', 'endTime': '1792912200000'}"
+      ]
+    }
+  },
+  "load": [
+    0.9208984375,
+    1.6142578125,
+    1.52197265625
+  ]
+}

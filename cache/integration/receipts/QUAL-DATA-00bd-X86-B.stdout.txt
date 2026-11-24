@@ -1,0 +1,78 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/architecture tests/unit/scaffold/test_public_market_recorder.py tests/unit/scaffold/test_public_market_recorder_recovery.py
+........................................................................ [  4%]
+........................................................................ [  9%]
+........................................................................ [ 14%]
+........................................................................ [ 19%]
+........................................................................ [ 24%]
+........................................................................ [ 29%]
+........................................................................ [ 34%]
+........................................................................ [ 39%]
+........................................................................ [ 44%]
+........................................................................ [ 49%]
+........................................................................ [ 54%]
+........................................................................ [ 59%]
+............................................F.F......................... [ 64%]
+........................................................................ [ 69%]
+........................................................................ [ 74%]
+........................................................................ [ 79%]
+........................................................................ [ 84%]
+........................................................................ [ 89%]
+........................................................................ [ 94%]
+........................................................................ [ 99%]
+.............                                                            [100%]
+=================================== FAILURES ===================================
+_______________ test_no_host_clock_read_outside_the_clock_module _______________
+
+    def test_no_host_clock_read_outside_the_clock_module() -> None:
+        findings = scan_files(scan_host_clock, ALL_CODE, exempt=frozenset({CLOCK_MODULE}))
+        # SI3 owns an independent clock inside its isolated package; only these two
+        # native reads are allowed. The scanner, sleeps and naive-time rules stay intact.
+        safe_box_clock = "src/trader_safebox/vault/clock.py"
+        native_reads = [finding for finding in findings if finding.path == safe_box_clock]
+        assert [(finding.rule, finding.detail) for finding in native_reads] == [
+            ("CLK-1", "time.time_ns reads the host clock"),
+            ("CLK-1", "time.monotonic_ns reads the host clock"),
+        ]
+>       assert _render([finding for finding in findings if finding.path != safe_box_clock]) == []
+E       AssertionError: assert ['scripts/public_market_recorder.py:74 [CLK-1] time.time_ns reads the host clock', 'scripts/public_market_recorder.py:78 [CLK-1] time.monotonic reads the host clock'] == []
+E         
+E         Left contains 2 more items, first extra item: 'scripts/public_market_recorder.py:74 [CLK-1] time.time_ns reads the host clock'
+E         
+E         Full diff:
+E         - []
+E         + [
+E         +     'scripts/public_market_recorder.py:74 [CLK-1] time.time_ns reads the host '
+E         +     'clock',
+E         +     'scripts/public_market_recorder.py:78 [CLK-1] time.monotonic reads the '
+E         +     'host clock',
+E         + ]
+
+tests/architecture/test_tripwires.py:300: AssertionError
+__________________ test_every_text_open_and_decode_names_utf8 __________________
+
+    def test_every_text_open_and_decode_names_utf8() -> None:
+>       assert _render(scan_files(scan_encodings, ALL_CODE)) == []
+E       AssertionError: assert ['scripts/public_market_recorder.py:916 [ENC-1] .open(): text mode without an explicit encoding'] == []
+E         
+E         Left contains one more item: 'scripts/public_market_recorder.py:916 [ENC-1] .open(): text mode without an explicit encoding'
+E         
+E         Full diff:
+E         - []
+E         + [
+E         +     'scripts/public_market_recorder.py:916 [ENC-1] .open(): text mode without '
+E         +     'an explicit encoding',
+E         + ]
+
+tests/architecture/test_tripwires.py:316: AssertionError
+=========================== short test summary info ============================
+FAILED tests/architecture/test_tripwires.py::test_no_host_clock_read_outside_the_clock_module
+FAILED tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8
+2 failed, 1451 passed in 315.94s (0:05:15)
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-24T02:23:21.049146+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 305992, "steps": {"snapshot": {"exit": 0, "seconds": 29.9, "tail": "{\"files\": 2506, \"directories\": 205, \"skipped\": 0}", "files": 2506, "directories": 205, "skipped": 0}, "install": {"exit": 0, "seconds": 1.7, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 317.6, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 2, "passed": 1451}, "deselected": 0, "failures": [{"id": "tests/architecture/test_tripwires.py::test_no_host_clock_read_outside_the_clock_module", "kind": "failed", "fingerprint": "5f1e4d85d51dae7876a2f0e8e7c80c29d2d6ede47de43fb424850355c626ad3a", "lines": ["E       AssertionError: assert ['scripts/public_market_recorder.py:N [CLK-1] time.time_ns reads the host clock', 'scripts/public_market_recorder.py:N [CLK-1] time.monotonic reads the host clock'] == []", "E", "E         Left contains 2 more items, first extra item: 'scripts/public_market_recorder.py:N [CLK-1] time.time_ns reads the host clock'", "E", "E         Full diff:", "E         - []", "E         + [", "E         +     'scripts/public_market_recorder.py:N [CLK-1] time.time_ns reads the host '", "E         +     'clock',", "E         +     'scripts/public_market_recorder.py:N [CLK-1] time.monotonic reads the '", "E         +     'host clock',", "E         + ]"]}, {"id": "tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8", "kind": "failed", "fingerprint": "11b98be7d2843ef2528fa9893a356171daf40422bc8a468f57ccd44d6f938da0", "lines": ["E       AssertionError: assert ['scripts/public_market_recorder.py:N [ENC-1] .open(): text mode without an explicit encoding'] == []", "E", "E         Left contains one more item: 'scripts/public_market_recorder.py:N [ENC-1] .open(): text mode without an explicit encoding'", "E", "E         Full diff:", "E         - []", "E         + [", "E         +     'scripts/public_market_recorder.py:N [ENC-1] .open(): text mode without '", "E         +     'an explicit encoding',", "E         + ]"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/architecture/test_tripwires.py::test_no_host_clock_read_outside_the_clock_module
+  - failed: tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8
+RED QUAL-DATA-00bd-X86-B: pytest-B: 3 finding(s)

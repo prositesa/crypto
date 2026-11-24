@@ -1,0 +1,61 @@
+{
+  "reviewer": "/root/p5_integrated_review",
+  "delegated_by": "Root Codex 01a20925",
+  "review_kind": "independent integrated history repair source review continuation",
+  "reviewed_head": "971cd6904e071784a65209f293a02b300a363a48",
+  "reviewed_base": "5d4e66108887a851c11921a16ee8e52d41c8fb78",
+  "branch": "codex/public-market-history-20261124",
+  "source_worktree": "C:/Users/NSDAA/.codex/worktrees/d4ff/CRYPTO/.cache/public-history-20261124",
+  "status": "OPEN1_SOURCE_REVIEW_ONLY",
+  "open_findings": 1,
+  "scope": [
+    "All history source changes from 5d4e to 971cd; prior unchanged source review carried forward",
+    "Resolution bucket validation, mutable observed tail, late/revised observations, holes, whole-window pagination and publication/restart semantics",
+    "Historical/tail page budget sharing and current/status reporting",
+    "Measured Spark artifact preservation, full listing, unknown ZIP accounting/refusal, plan consumption and existing downloader path",
+    "All changed history tests and PUBLIC-HISTORY documentation"
+  ],
+  "rules": "Current AGENTS core, RULES-PRECEDENCE, simplification baseline, canonical memory index and relevant HANDOFF/ledger were read. Real external parsing/durability/resource protection retained; no own-code/donor/census fence requested.",
+  "findings": [
+    {
+      "id": "HISTORY-IR-02",
+      "priority": "P2",
+      "title": "Legacy failed catchup checkpoint cannot migrate when its first page was never published",
+      "file": "scripts/public_market_history.py",
+      "line": 1028,
+      "related_lines": [1022,1026,1027,1102,1103],
+      "scenario": "The old 5d writer completes an interval at target T and retains a verified last_page. Its next sync sets start=T+1,target=U,next_end=U,complete=False and durably publishes that checkpoint at old lines876-877. The measured real rounded-bucket response then fails old validate_dvol at line906, before the new interval's {T+1}-{U}.json.gz is published. The checkpoint still contains last_page from the previous interval. On restart with 971cd and no tail file, ensure_tail sees last_page and unconditionally reads the current interval's first page at line1028. That path legitimately does not exist, so FileNotFoundError occurs before repaired parsing or backfill can resume. run_loop will keep reporting refusal on every retry.",
+      "requested_change": "Handle the original writer-produced pre-first-page failure checkpoint without assuming the current interval's first page exists. Recover the tail from actual prior committed interval metadata/observations, or resume capture through a controlled migration that retains the prior observed overlap before advancing. Preserve all old immutable pages and checkpoint evidence. Add a causal control covering completed old interval -> published catchup checkpoint -> measured rounding refusal before page publication -> repaired restart.",
+      "evidence": "Pinned old sync source lines873-877 and906-922, pinned new ensure_tail lines1021-1038, and canonical actual provider-rounding evidence. This is a normal failed old-writer checkpoint, not an externally rewritten checkpoint or donor subject. Reviewer did not execute the scenario; existence of an actual deployed affected checkpoint is not asserted."
+    }
+  ],
+  "prior_dispositions": [
+    {
+      "id": "HISTORY-IR-01",
+      "status": "CLOSED_SOURCE_FOR_NORMAL_NEW_STATE; LEGACY_FAILURE_MIGRATION_SEPARATELY_OPEN",
+      "evidence": "validate_dvol accepts only the requested resolution's rounded lower bucket. A separate tail starts at latest observed bucket or earliest actual interior hole, retains pending trailing time, replays current/revised/late observations, freezes each sweep target and retains cursor/coverage until exhaustion. Immutable request/response/receive-time pages publish before tail cursor. Observed frontier cannot regress when a later partial answer omits a previously seen last bar. Tail and epoch-zero backfill share the actual page budget, including durable one-page alternation. All receipts/status explicitly remain non-final with revision coverage; there is no invented lateness cap or upstream finality claim."
+    },
+    {
+      "id": "HISTORY-S3-NONCANONICAL-ZIP",
+      "status": "CLOSED_SOURCE_BY_PRESERVATION; FULL_CURRENT50_LIST_RUNTIME_OPEN",
+      "evidence": "Measured Spark UUID-named objects are preserved as selected unpartitioned archives through ordinary official checksum, size, CRC, immutable publication and resume paths. Their bytes are included in capacity, with dated_coverage:false and month=None. Only dated canonical monthly objects suppress dailies. Other noncanonical ZIPs retain key/version/bytes/reason and explicit unresolved classification while listing continues; fetch refuses unresolved coverage. No emptiness, duplication or month is inferred from the Spark filename."
+    }
+  ],
+  "reviewed_controls": [
+    "Changed tests use measured six Deribit bucket examples, three revised OHLC examples and delayed BTC seconds, not own-code authentication subjects.",
+    "Additional controls cover first-page holes, partial backwards pages, cursor exhaustion, one-page fairness, tail page-before-cursor failure/reuse, Spark capacity/CRC/reuse and unresolved ZIP accounting.",
+    "No source delta changes the existing actual mirror/history locks, night restriction, free-space floor, HTTP host/rate/cooldown, prefix ownership or verified ZIP downloader protections."
+  ],
+  "evidence_context": [
+    "C:/Users/NSDAA/CRYPTO/.cache/integration/public-market-20261124/DIAG-PUBLIC-DVOL-5d4e",
+    "C:/Users/NSDAA/CRYPTO/.cache/integration/public-market-20261124/DIAG-PUBLIC-HISTORY-LIST-5d4e",
+    "C:/Users/NSDAA/CRYPTO/.cache/integration/public-market-20261124/DIAG-PUBLIC-S3PARTS-08e1"
+  ],
+  "limits": [
+    "SOURCE REVIEW ONLY. Reviewer executed no product imports, tests, gates, provider requests, Docker, router or deployment.",
+    "No source/docs/git changes; only this review artifact was written. Exact reviewed worktree head was clean971cd.",
+    "Author static results and Root runtime/provider measurements remain separate evidence, not independently rerun or upgraded here.",
+    "Older revisions before the retained tail anchor are explicitly outside the observation's coverage; upstream finality is not asserted.",
+    "Live ZIP-versus-record reconciliation, actual current50 complete listing/forecast, qualifying gates and deployment remain OPEN."
+  ]
+}

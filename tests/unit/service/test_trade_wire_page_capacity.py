@@ -1,6 +1,7 @@
 """Measure full healthy Trade pages at the original native wire byte boundary."""
 
 import json
+from dataclasses import replace
 from decimal import Decimal
 from typing import Literal
 
@@ -38,6 +39,7 @@ from trader_domain.market_quality import (
     aggregate_symbol,
 )
 from trader_domain.order_book import BookState
+from trader_domain.trade_page_budget import fit_trade_universe_reply
 
 _AS_OF = 9_000_000_000_000_000
 _RECEIVED = 8_999_999_999_999_000
@@ -214,6 +216,26 @@ def _healthy_page(profile: Literal["realistic", "bounded"]) -> td.TradeUniverseP
     )
 
 
+def _candidate(page: td.TradeUniversePage, count: int) -> td.TradeUniversePage:
+    rows = page.rows[:count]
+    return replace(
+        page,
+        rows=rows,
+        next_after=page.next_after if count == len(page.rows) else rows[-1].record.symbol,
+    )
+
+
+def _independent_fitting_count(request_id: str, page: td.TradeUniversePage) -> int:
+    fits = []
+    for count in range(1, len(page.rows) + 1):
+        candidate = wire.TradeUniverseReply(
+            v=1, request_id=request_id, verb="trade.universe", page=_candidate(page, count)
+        )
+        if len(canonical_bytes(candidate.model_dump(mode="python"))) <= 262144:
+            fits.append(count)
+    return max(fits, default=0)
+
+
 @pytest.mark.parametrize("profile", ["realistic", "bounded"])
 def test_full_healthy_64_row_page_encodes_at_original_wire_cap(
     profile: Literal["realistic", "bounded"],
@@ -245,8 +267,95 @@ def test_full_healthy_64_row_page_encodes_at_original_wire_cap(
             ),
             flush=True,
         )
-    frame = wire.encode_reply(reply)
-    assert wire.frame_length(frame[:4]) == len(body)
-    assert frame[4:] == body
-    assert len(body) <= 262144
-    assert wire.decode_reply(frame) == reply
+    if len(body) > 262144:
+        with pytest.raises(wire.WireError, match="frame size refused"):
+            wire.encode_reply(reply)
+    fitted = fit_trade_universe_reply("page-capacity-64", page)
+    count = len(fitted.page.rows)
+    assert count == _independent_fitting_count("page-capacity-64", page)
+    assert fitted.page.rows == page.rows[:count]
+    assert fitted.page.as_of_mono_ns == _AS_OF
+    assert fitted.page.revision == _REVISION
+    if count < 64:
+        assert fitted.page.next_after == fitted.page.rows[-1].record.symbol
+        assert (
+            len(
+                canonical_bytes(
+                    wire.TradeUniverseReply(
+                        v=1,
+                        request_id="page-capacity-64",
+                        verb="trade.universe",
+                        page=_candidate(page, count + 1),
+                    ).model_dump(mode="python")
+                )
+            )
+            > 262144
+        )
+    else:
+        assert fitted == reply
+    frame = wire.encode_reply(fitted)
+    assert wire.frame_length(frame[:4]) == len(frame) - 4
+    assert len(frame) - 4 <= 262144
+    assert wire.decode_reply(frame) == fitted
+    assert len(page.rows) == 64
+    assert page.next_after is None
+
+
+def test_bounded_continuation_delivers_every_captured_row_once_without_new_observation() -> None:
+    captured = _healthy_page("bounded")
+    remaining = captured.rows
+    delivered: list[td.TradeUniverseRow] = []
+    pages: list[td.TradeUniversePage] = []
+    for _page_number in range(64):
+        reply = fit_trade_universe_reply("captured-continuation", replace(captured, rows=remaining))
+        page = reply.page
+        count = len(page.rows)
+        assert count > 0
+        assert page.rows == remaining[:count]
+        assert page.as_of_mono_ns == captured.as_of_mono_ns
+        assert page.revision == captured.revision
+        assert wire.decode_reply(wire.encode_reply(reply)) == reply
+        delivered.extend(page.rows)
+        pages.append(page)
+        if count == len(remaining):
+            assert page.next_after is None
+            break
+        assert page.next_after == page.rows[-1].record.symbol
+        remaining = remaining[count:]
+    else:
+        pytest.fail("bounded captured-page continuation did not finish")
+    assert len(pages) > 1
+    assert tuple(delivered) == captured.rows
+    assert len({row.record.symbol for row in delivered}) == 64
+
+
+def test_already_fitting_page_preserves_its_existing_continuation_and_empty_page() -> None:
+    captured = _healthy_page("realistic")
+    partial = _candidate(captured, 2)
+    reply = fit_trade_universe_reply("fits", partial)
+    assert reply.page == partial
+    assert reply.page.next_after == partial.rows[-1].record.symbol
+    assert wire.decode_reply(wire.encode_reply(reply)) == reply
+    empty = replace(captured, rows=())
+    assert fit_trade_universe_reply("empty", empty).page == empty
+
+
+def test_a_single_valid_row_over_budget_is_refused_without_empty_progress() -> None:
+    captured = _healthy_page("bounded")
+    first = captured.rows[0]
+    # InputVerdict's actual evidence contract accepts ints without a magnitude cap.
+    # Each counter remains below Python's4300-digit conversion bound; the entire row cannot fit.
+    evidence = tuple((f"counter_{index}", 10**4000) for index in range(16))
+    verdict = replace(
+        first.verdict,
+        inputs=tuple(replace(value, evidence=evidence) for value in first.verdict.inputs),
+    )
+    page = replace(captured, rows=(replace(first, verdict=verdict),))
+    valid = wire.TradeUniverseReply(
+        v=1, request_id="one-large-row", verb="trade.universe", page=page
+    )
+    assert len(canonical_bytes(valid.model_dump(mode="python"))) > 262144
+    with pytest.raises(wire.WireError, match="frame size refused"):
+        wire.encode_reply(valid)
+    with pytest.raises(wire.WireError, match="frame size refused"):
+        fit_trade_universe_reply("one-large-row", page)

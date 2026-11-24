@@ -119,6 +119,7 @@ async def _actual_primary(
         # The separate submit action uses NativePaperExecution._submit's original
         # observation/retry boundary. evaluate replays this intent's prior answer;
         # the engine's real recheck owns any reservation replacement.
+        deadline = _deadline(actual)
         latest: dict[str, object] = {}
         await actor_cases._observe_market_as_production(original, deadline, latest)
         with retry_observation(

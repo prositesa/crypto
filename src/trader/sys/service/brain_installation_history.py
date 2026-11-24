@@ -338,7 +338,7 @@ class NativeHistory:
 
     def transition(self, provider: ProviderId) -> VersionTransitionData | None:
         transition = NativeHistory.source_transition(self, provider)
-        if transition is None or transition.event_id() in self._prefix.consumed:
+        if transition is None:
             return None
         return transition
 

@@ -13,11 +13,16 @@ import sys
 import tempfile
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+from threading import Event
+from typing import TYPE_CHECKING, Any
 
 import pytest
 
 from tests.support import owned_subprocess as owned
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
+
+if TYPE_CHECKING:
+    from typing import BinaryIO
 
 WAIT_S = FUNCTIONAL_JOURNAL_WAIT_MS / 1000
 TIMEOUT_SUBJECT_S = 1.0
@@ -47,6 +52,10 @@ print('original stderr retained',file=sys.stderr,flush=True)
 if sys.argv[2] == 'exit': raise SystemExit(7)
 signal.pause()
 """
+
+
+class _FaultSocket(socket.socket):
+    """Real native socket whose one allocation-boundary method can refuse."""
 
 
 def test_two_real_terms_during_notification_critical_section_exit_cleanly() -> None:
@@ -249,6 +258,121 @@ def test_private_owner_eof_cleans_actual_spawn_cancelled_before_reply(
         owner.close()
         for fd in retained:
             os.close(fd)
+
+
+@pytest.mark.parametrize("stage", ["capture-second", "socketpair", "settimeout"])
+def test_private_owner_allocation_refusal_closes_every_previously_acquired_fd(
+    monkeypatch: pytest.MonkeyPatch,
+    stage: str,
+) -> None:
+    original_file = tempfile.TemporaryFile
+    original_pair = socket.socketpair
+    created: list[BinaryIO] = []
+    channels: list[socket.socket] = []
+
+    def capture(*, mode: str) -> BinaryIO:
+        assert mode == "w+b"
+        if stage == "capture-second" and created:
+            raise OSError(24, "capture allocation refused")
+        file = original_file(mode="w+b")
+        created.append(file)
+        return file
+
+    def refuse_timeout(_value: float | None) -> None:
+        raise OSError(24, "channel allocation refused")
+
+    def pair(*args: Any, **kwargs: Any) -> tuple[socket.socket, socket.socket]:
+        if stage == "socketpair":
+            raise OSError(24, "channel allocation refused")
+        first, second = original_pair(*args, **kwargs)
+        wrapped = _FaultSocket(fileno=first.detach())
+        channels.extend((wrapped, second))
+        monkeypatch.setattr(wrapped, "settimeout", refuse_timeout)
+        return wrapped, second
+
+    monkeypatch.setattr(tempfile, "TemporaryFile", capture)
+    monkeypatch.setattr(socket, "socketpair", pair)
+    with pytest.raises(OSError, match="allocation refused") as failure:
+        owned.DescendantOwner()
+    assert failure.value.__traceback__ is not None  # Keep failed self/cycles alive; no GC credit.
+    assert len(created) == (1 if stage == "capture-second" else 2)
+    for file in created:
+        assert file.closed
+        with pytest.raises(ValueError, match="closed"):
+            file.fileno()
+    assert all(channel.fileno() == -1 for channel in channels)
+
+
+def test_close_waits_for_admitted_spawn_before_drain_and_preserves_foreign_session(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    owner = owned.DescendantOwner()
+    admitted, release, waiting, stopped = (Event() for _event in range(4))
+    actual_request = owner._request
+    actual_wait = owner.condition.wait
+    retained: list[int] = []
+
+    def request(
+        row: dict[str, object], fds: tuple[int, ...] | list[int] = ()
+    ) -> tuple[dict[str, object], list[int]]:
+        if row["op"] == "spawn":
+            admitted.set()
+            assert release.wait(WAIT_S)
+        elif row["op"] == "stop":
+            stopped.set()
+        reply, received = actual_request(row, fds)
+        if row["op"] == "spawn":
+            retained.append(os.pidfd_open(int(str(reply["pid"]))))
+        return reply, received
+
+    def condition_wait(timeout: float | None = None) -> bool:
+        waiting.set()
+        return actual_wait(timeout)
+
+    monkeypatch.setattr(owner, "_request", request)
+    monkeypatch.setattr(owner.condition, "wait", condition_wait)
+    foreign = subprocess.Popen(
+        [sys.executable, "-I", "-c", "import signal;signal.pause()"],
+        stdin=subprocess.DEVNULL,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+        start_new_session=True,
+    )
+    foreign_fd = os.pidfd_open(foreign.pid)
+    try:
+        with ThreadPoolExecutor(max_workers=2) as executor:
+            launch = executor.submit(
+                owned.run_owned,
+                [sys.executable, "-I", "-c", "import signal;signal.pause()"],
+                owner=owner,
+            )
+            try:
+                assert admitted.wait(WAIT_S)
+                closing = executor.submit(owner.close)
+                assert waiting.wait(WAIT_S)
+                assert owner.closing
+                assert owner.inflight == 1
+                # The old order deterministically drains before this real wait.
+                assert not stopped.is_set()
+                release.set()
+                assert launch.result(timeout=WAIT_S).returncode == -signal.SIGTERM
+                closing.result(timeout=WAIT_S)
+            finally:
+                release.set()
+        assert owner.closed
+        assert owner.process.returncode == 0
+        assert len(retained) == 1
+        assert select.select(retained, [], [], 0)[0] == retained
+        assert foreign.poll() is None
+        assert not select.select([foreign_fd], [], [], 0)[0]
+    finally:
+        owner.close()
+        for descriptor in retained:
+            os.close(descriptor)
+        with contextlib.suppress(ProcessLookupError):
+            signal.pidfd_send_signal(foreign_fd, signal.SIGKILL)
+        foreign.wait(timeout=WAIT_S)
+        os.close(foreign_fd)
 
 
 def test_ordinary_exit_captures_utf8_cwd_environment_private_regular_files_and_original_argv(

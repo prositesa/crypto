@@ -1,6 +1,6 @@
 # Phase 7 continuation and proposed simplification plan
 
-Status: **PROPOSED — awaiting the user's plan approval before dependent source changes**.
+Status: **APPROVED by the user, 2026-11-24 — proceed with P7-S1–S5**.
 Owner: Codex01a20b62 / win-naji, 2026-11-24. Existing branch/PR: `claude/p07-lane`, #204.
 
 This is the Phase7-only revision of `.cache/brain-design/PLAN.md` B5/B6/B10/B12,
@@ -9,7 +9,7 @@ and component obligation. Earlier-phase acceptance, source ownership and user-on
 acts remain required. The current user instruction resumes independent Phase7
 development and provides test capacity; it does not claim that dependencies passed.
 
-## Concrete plan changes for approval
+## Approved concrete plan changes
 
 | Item | Saved requirement/source | Revised Phase7 work | Protection and evidence retained |
 |---|---|---|---|
@@ -40,7 +40,7 @@ tool-selected delta; an unchanged input does not receive another historical proo
 
 ## Remaining work and exit conditions
 
-1. Approve P7-S1–S5; record the actual answer in readme-answers and the canonical plan.
+1. DONE: user approved P7-S1–S5; the answer is recorded in readme-answers and the canonical plan.
 2. Measure and simplify the saved P7-only installer/intake/test hunks. Preserve the
    old reviewed bytes and failures. Resolve current-main and shared-owner integration
    before qualifying production paths; do not apply an old-base patch blindly.

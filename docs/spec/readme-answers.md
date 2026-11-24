@@ -2290,3 +2290,7 @@ User 2026-11-24 («اي»), on Claude's proposed order so the data side work doe
 ## P7-FULL-CLOSURE-20261124
 
 User 2026-11-24: «اكمل المرحلة السابعه حت الاغلاق النهائي عندك مساحة بالراوتر والجهاز لفحوصاتك». Resume the SAME Phase7 branch/PR204 and saved evidence through final closure, with available laptop and router test capacity. This supersedes the earlier Phase7 development pause for this assigned lane. It does not waive prior5/6 phase acceptance, current shared-file ownership, SIMPLIFY-ALL-PHASES-BASELINE plan approval, Linux-only official frozen/receipt tests, the two-native-job ceiling, integrated review, verified merge/release/deployment, SIGNIN-AT-P7-P8-ACCEPTANCE or user-only acts.
+
+## P7-SIMPLIFICATION-APPROVED-20261124
+
+Shown the concrete P7-S1–S5 revision in PR204 docs/evidence/phase-7/closure-plan.md under SIMPLIFY-ALL-PHASES-BASELINE-20261124, the user answered «اعتمد الخطة وتابع التنفيذ (موصى به)». The full proposed plan is approved for execution, preserving its actual safety, ownership, prior-phase acceptance, gates/review/merge/release/deploy and user-only boundaries. Measure before each source change and retain causal controls/mutants; no implied performance or acceptance pass.

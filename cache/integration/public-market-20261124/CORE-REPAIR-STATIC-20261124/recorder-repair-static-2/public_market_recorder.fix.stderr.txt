@@ -1,0 +1,77 @@
+line-too-long: Line too long (106 > 100)
+   --> scripts\public_market_recorder.py:393:101
+    |
+392 | async def _record_ratio(journal: Journal, http: PublicGET, spec: Ratio, *, history: bool) -> None:
+393 |     cursor_path = journal.root / "progress" / ("history" if history else "latest") / (spec.area + ".json")
+    |                                                                                                     ^^^^^^
+394 |     state = _ratio_state(cursor_path)
+395 |     pending = mapping(state["catchup"]) if "catchup" in state else None
+    |
+
+line-too-long: Line too long (119 > 100)
+   --> scripts\public_market_recorder.py:398:101
+    |
+396 |     catchup = history and (state.get("complete", False) or pending is not None)
+397 |     frontier = state.get("latest", 0)
+398 |     before = pending.get("before") if pending is not None else state.get("before") if history and not catchup else None
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^
+399 |     while True:
+400 |         hour = dt.datetime.fromtimestamp(now_ms() / 1000, dt.UTC).hour
+    |
+
+line-too-long: Line too long (117 > 100)
+   --> scripts\public_market_recorder.py:414:101
+    |
+412 |             peak = max(latest, pending.get("latest", frontier) if pending else frontier)
+413 |             if not rows and pending is not None and peak > frontier:
+414 |                 state = {**state, "checked_ms": now_ms(), "complete": False, "gap": "durable_frontier_not_available"}
+    |                                                                                                     ^^^^^^^^^^^^^^^^^
+415 |                 await asyncio.to_thread(publish_bytes, cursor_path, canonical(state), replace=True)
+416 |                 raise ValueError("ratio catchup did not reach durable frontier")
+    |
+
+line-too-long: Line too long (103 > 100)
+   --> scripts\public_market_recorder.py:432:101
+    |
+430 |             else:
+431 |                 before = oldest - 1
+432 |                 state = {"before": before, "latest": latest, "checked_ms": now_ms(), "complete": False}
+    |                                                                                                     ^^^
+433 |                 frontier = latest
+434 |         else:
+    |
+
+line-too-long: Line too long (101 > 100)
+   --> scripts\public_market_recorder.py:452:101
+    |
+450 |             except (OSError, ValueError, KeyError, TypeError):
+451 |                 failures += 1
+452 |                 LOG.exception("%s ratio catalogue failed; retained %s known jobs", venue, len(known))
+    |                                                                                                     ^
+453 |             for spec in known:
+454 |                 try:
+    |
+
+line-too-long: Line too long (109 > 100)
+   --> scripts\public_market_recorder.py:657:101
+    |
+655 |         if self.future is not None:
+656 |             return
+657 |         eligible = sorted(day for day in self.known - self.finished - self.failed if day < utc_day(now_ms()))
+    |                                                                                                     ^^^^^^^^^
+658 |         if eligible:
+659 |             if self.pool is None:
+    |
+
+line-too-long: Line too long (102 > 100)
+   --> scripts\public_market_recorder.py:660:101
+    |
+658 |         if eligible:
+659 |             if self.pool is None:
+660 |                 self.pool = ThreadPoolExecutor(max_workers=1, thread_name_prefix="public-stream-seal")
+    |                                                                                                     ^^
+661 |             self.day = eligible[0]
+662 |             self.future = self.pool.submit(compact_stream_day, self.root, self.day)
+    |
+
+Found 7 errors.

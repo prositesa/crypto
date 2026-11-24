@@ -1,0 +1,53 @@
+{
+ "label": "DIAG-DATA-MALFORMED-BEFORE-B",
+ "head": "b1c241b60339a433db3a0bde27cddcf61caafab5",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+  "failed: tests/unit/scaffold/test_public_market_recorder.py::test_real_websocket_reconnects_malformed_frame_and_recovers_durable_gap"
+ ],
+ "started_utc": "2026-11-24T00:39:45.340226+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 66852,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 20.1,
+   "tail": "{\"files\": 2498, \"directories\": 205, \"skipped\": 0}",
+   "files": 2498,
+   "directories": 205,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 1.9,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 1.5,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/scaffold/test_public_market_recorder.py::test_real_websocket_reconnects_malformed_frame_and_recovers_durable_gap",
+      "kind": "failed",
+      "fingerprint": "4cd033e972739595746e3fcc27c71c124097c862088b529a8585c595d1dfa068",
+      "lines": [
+       "E                               AttributeError: 'list' object has no attribute 'get'"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

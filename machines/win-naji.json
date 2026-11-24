@@ -25,9 +25,9 @@
   "sync-backup/win-naji/claude/rule-files-small",
   "sync-backup/win-naji/claude/rules-review-seven-removals",
   "sync-backup/win-naji/claude/wsh-alhalah-9f4dad",
+  "sync-backup/win-naji/codex/coordination-data-first-20261124",
   "sync-backup/win-naji/codex/p8-type-target",
   "sync-backup/win-naji/codex/public-data-repair-20261124",
-  "sync-backup/win-naji/codex/public-market-history-20261124",
   "sync-backup/win-naji/kimi/p6-cli-bundle",
   "sync-backup/win-naji/merge-w1-s01-into-p5-simplify",
   "sync-backup/win-naji/merge-w1-s04-into-p5-simplify",
@@ -133,7 +133,7 @@
  ],
  "branch": "main",
  "busy_reason": "",
- "commit": "da3f9b71fef475adb50784b51393789d4258a38d",
+ "commit": "c96269a3d59cfe13b6db088edf0a5ea86941e176",
  "conflicts": [],
  "dirty": false,
  "format": 1,
@@ -60272,11 +60272,6 @@
    "reason": "excluded suffix"
   },
   {
-   "bytes": 1293,
-   "path": "cache/integration/autostart-recorder-20261123/trial-artifact-proof.json",
-   "reason": "ChangedWhileReadingError"
-  },
-  {
    "bytes": 22993,
    "path": "cache/integration/codex-checks-20261123/native-summary.json",
    "reason": "possible secret (secret assignment)"
@@ -61017,9 +61012,29 @@
    "reason": "excluded suffix"
   },
   {
+   "bytes": 2636,
+   "path": "cache/integration/public-market-20261124/DIAG-DATA-HISTORY-5d4e-B.zip",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 7521,
+   "path": "cache/integration/public-market-20261124/DIAG-DATA-MALFORMED-BEFORE-B.zip",
+   "reason": "excluded suffix"
+  },
+  {
    "bytes": 2628,
    "path": "cache/integration/public-market-20261124/DIAG-DATA-PUBLIC-01-B.zip",
    "reason": "excluded suffix"
+  },
+  {
+   "bytes": 4015,
+   "path": "cache/integration/public-market-20261124/DIAG-PUBLIC-LIVE-a2e2.zip",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 0,
+   "path": "cache/integration/public-market-20261124/DIAG-PUBLIC-LIVE-a2e2/",
+   "reason": "extracted archive copy"
   },
   {
    "bytes": 4984,
@@ -225509,14 +225524,14 @@
  ],
  "wip_refs": [
   "sync-wip/win-naji/codex/p6-public-bootstrap-template",
-  "sync-wip/win-naji/codex/public-market-history-20261124",
+  "sync-wip/win-naji/codex/public-data-repair-20261124",
   "sync-wip/win-naji/p07r6a-src",
   "sync-wip/win-naji/p5-stdlib3148-typing-input-b2"
  ],
  "worktrees": [
   {
    "branch": "main",
-   "commit": "da3f9b71fef475adb50784b51393789d4258a38d",
+   "commit": "c96269a3d59cfe13b6db088edf0a5ea86941e176",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO"
   },
@@ -225528,7 +225543,7 @@
   },
   {
    "branch": "codex/autostart-recorder-20261123",
-   "commit": "d5152cc8e253a1315009710d2ed313d1ffc1cb5a",
+   "commit": "5e5ba79902424b9885f4bdfae2571a20b89731ca",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\autostart-recorder-20261123"
   },
@@ -225565,13 +225580,13 @@
   {
    "branch": "codex/public-data-repair-20261124",
    "commit": "a2e255ebc14d99c66aa8e9e87a2e5d8be36ac9a5",
-   "dirty": false,
+   "dirty": true,
    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\public-data-repair-20261124"
   },
   {
    "branch": "codex/public-market-history-20261124",
-   "commit": "a2e255ebc14d99c66aa8e9e87a2e5d8be36ac9a5",
-   "dirty": true,
+   "commit": "5d4e66108887a851c11921a16ee8e52d41c8fb78",
+   "dirty": false,
    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\public-history-20261124"
   },
   {

@@ -1,0 +1,137 @@
+line-too-long: Line too long (106 > 100)
+   --> scripts\public_market_recorder.py:393:101
+    |
+392 | async def _record_ratio(journal: Journal, http: PublicGET, spec: Ratio, *, history: bool) -> None:
+393 |     cursor_path = journal.root / "progress" / ("history" if history else "latest") / (spec.area + ".json")
+    |                                                                                                     ^^^^^^
+394 |     state = _ratio_state(cursor_path)
+395 |     pending = mapping(state["catchup"]) if "catchup" in state else None
+    |
+
+line-too-long: Line too long (119 > 100)
+   --> scripts\public_market_recorder.py:398:101
+    |
+396 |     catchup = history and (state.get("complete", False) or pending is not None)
+397 |     frontier = state.get("latest", 0)
+398 |     before = pending.get("before") if pending is not None else state.get("before") if history and not catchup else None
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^
+399 |     while True:
+400 |         hour = dt.datetime.fromtimestamp(now_ms() / 1000, dt.UTC).hour
+    |
+
+line-too-long: Line too long (117 > 100)
+   --> scripts\public_market_recorder.py:414:101
+    |
+412 |             peak = max(latest, pending.get("latest", frontier) if pending else frontier)
+413 |             if not rows and pending is not None and peak > frontier:
+414 |                 state = {**state, "checked_ms": now_ms(), "complete": False, "gap": "durable_frontier_not_available"}
+    |                                                                                                     ^^^^^^^^^^^^^^^^^
+415 |                 await asyncio.to_thread(publish_bytes, cursor_path, canonical(state), replace=True)
+416 |                 raise ValueError("ratio catchup did not reach durable frontier")
+    |
+
+line-too-long: Line too long (103 > 100)
+   --> scripts\public_market_recorder.py:432:101
+    |
+430 |             else:
+431 |                 before = oldest - 1
+432 |                 state = {"before": before, "latest": latest, "checked_ms": now_ms(), "complete": False}
+    |                                                                                                     ^^^
+433 |                 frontier = latest
+434 |         else:
+    |
+
+line-too-long: Line too long (101 > 100)
+   --> scripts\public_market_recorder.py:452:101
+    |
+450 |             except (OSError, ValueError, KeyError, TypeError):
+451 |                 failures += 1
+452 |                 LOG.exception("%s ratio catalogue failed; retained %s known jobs", venue, len(known))
+    |                                                                                                     ^
+453 |             for spec in known:
+454 |                 try:
+    |
+
+complex-structure: `compact_stream_day` is too complex (18 > 12)
+   --> scripts\public_market_recorder.py:536:5
+    |
+536 | def compact_stream_day(root: Path, day: str) -> int:
+    |     ^^^^^^^^^^^^^^^^^^
+537 |     """Seal only an owned closed Binance day; incomplete retirement is restartable."""
+538 |     if dt.date.fromisoformat(day).isoformat() != day or day >= utc_day(now_ms()):
+    |
+
+too-many-branches: Too many branches (18 > 12)
+   --> scripts\public_market_recorder.py:536:5
+    |
+536 | def compact_stream_day(root: Path, day: str) -> int:
+    |     ^^^^^^^^^^^^^^^^^^
+537 |     """Seal only an owned closed Binance day; incomplete retirement is restartable."""
+538 |     if dt.date.fromisoformat(day).isoformat() != day or day >= utc_day(now_ms()):
+    |
+
+too-many-statements: Too many statements (61 > 50)
+   --> scripts\public_market_recorder.py:536:5
+    |
+536 | def compact_stream_day(root: Path, day: str) -> int:
+    |     ^^^^^^^^^^^^^^^^^^
+537 |     """Seal only an owned closed Binance day; incomplete retirement is restartable."""
+538 |     if dt.date.fromisoformat(day).isoformat() != day or day >= utc_day(now_ms()):
+    |
+
+line-too-long: Line too long (101 > 100)
+   --> scripts\public_market_recorder.py:567:101
+    |
+565 |             included.update(members)
+566 |     if additions:
+567 |         size = (sealed.stat().st_size if old else 0) + sum(path.stat().st_size for path in additions)
+    |                                                                                                     ^
+568 |         room = os.statvfs(folder)
+569 |         floor = room.f_blocks * room.f_frsize // 10 + FLOOR_EXTRA_BYTES
+    |
+
+assert: Use of `assert` detected
+   --> scripts\public_market_recorder.py:634:9
+    |
+632 |             return
+633 |         day = self.day
+634 |         assert day is not None
+    |         ^^^^^^
+635 |         try:
+636 |             self.future.result()
+    |
+
+line-too-long: Line too long (109 > 100)
+   --> scripts\public_market_recorder.py:650:101
+    |
+648 |         if self.future is not None:
+649 |             return
+650 |         eligible = sorted(day for day in self.known - self.finished - self.failed if day < utc_day(now_ms()))
+    |                                                                                                     ^^^^^^^^^
+651 |         if eligible:
+652 |             if self.pool is None:
+    |
+
+line-too-long: Line too long (102 > 100)
+   --> scripts\public_market_recorder.py:653:101
+    |
+651 |         if eligible:
+652 |             if self.pool is None:
+653 |                 self.pool = ThreadPoolExecutor(max_workers=1, thread_name_prefix="public-stream-seal")
+    |                                                                                                     ^^
+654 |             self.day = eligible[0]
+655 |             self.future = self.pool.submit(compact_stream_day, self.root, self.day)
+    |
+
+raise-within-try: Abstract `raise` to an inner function
+   --> scripts\public_market_recorder.py:811:33
+    |
+809 | …                     topic = value.get("topic", "")
+810 | …                     if not isinstance(topic, str):
+811 | …                         raise TypeError("public stream topic must be text")
+    |                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+812 | …                     ready = topic.startswith("publicTrade.")
+813 | …                     if value.get("success") is False:
+    |
+
+Found 13 errors.

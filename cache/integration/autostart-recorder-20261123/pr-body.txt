@@ -1,0 +1,5 @@
+The deployed 0.1.2 entrypoint starts SSH without restarting recorder/history services after a container boot. This adds only the reviewed startup hook to that pinned entrypoint, drops UID/GID before opening trader-owned paths, and starts each existing service independently.
+
+Source builder/hook and existing image tests are byte-unchanged from qualified d5152cc8e2: x86 B1443/A35 and native B1443/A35 passed with clean unchanged receipts. Actual production OCI is built and verified, with all8 original layers unchanged. A TEST-only overlay of that exact candidate is prepared for the user's test3 cold-boot/restart trial; production is untouched.
+
+Remaining before readiness: actual native image boot/restart observations, required source release workflow and the user-only RouterOS production swap. Concrete artifact hashes, safe test3 kit and official-runner observation cases are in deploy/router/AUTOSTART-TRIAL.md. This PR remains draft until those requirements are resolved.

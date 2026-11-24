@@ -1,0 +1,40 @@
+{
+ "label": "DIAG-DATA-HISTORY-5d4e-B",
+ "head": "5d4e66108887a851c11921a16ee8e52d41c8fb78",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-11-24T00:54:13.100439+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 64636,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 107.1,
+   "tail": "{\"files\": 2500, \"directories\": 205, \"skipped\": 0}",
+   "files": 2500,
+   "directories": 205,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.5,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 3.4,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 39
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

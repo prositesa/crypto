@@ -1,0 +1,32 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+Traceback (most recent call last):
+  File "/work/scripts/public_market_history.py", line 301, in archive
+    parsed = dt.datetime.strptime(date, "%Y-%m" if period == "monthly" else "%Y-%m-%d").replace(
+             ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/_strptime.py", line 815, in _strptime_datetime_datetime
+    tt, fraction, gmtoff_fraction = _strptime(data_string, format)
+                                    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/_strptime.py", line 555, in _strptime
+    raise ValueError("time data %r does not match format %r" %
+                     (data_string, format))
+ValueError: time data 'part-00000-0fae7358-a956-4804-a6d4-1682c07a5127-c000' does not match format '%Y-%m'
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "<string>", line 5, in <module>
+    plan=api['build_plan'](api['PublicHTTP'](),symbols,hashlib.sha256(body).hexdigest())
+  File "/work/scripts/public_market_history.py", line 366, in build_plan
+    all_rows.extend(archive(row, symbols) for row in list_prefix(http, prefix))
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/scripts/public_market_history.py", line 366, in <genexpr>
+    all_rows.extend(archive(row, symbols) for row in list_prefix(http, prefix))
+                    ~~~~~~~^^^^^^^^^^^^^^
+  File "/work/scripts/public_market_history.py", line 305, in archive
+    raise RefusedError("invalid archive date") from exc
+history_listing_probe.RefusedError: invalid archive date
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-24T01:01:34.904213+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 55600, "steps": {"snapshot": {"exit": 0, "seconds": 23.4, "tail": "{\"files\": 2500, \"directories\": 205, \"skipped\": 0}", "files": 2500, "directories": 205, "skipped": 0}, "install": {"exit": 0, "seconds": 2.8, "tail": ""}, "run": {"exit": 1, "seconds": 1.9, "tail": ""}}}
+  - step run failed with exit 1
+RED DIAG-PUBLIC-HISTORY-LIST-5d4e: run: 1 finding(s)

@@ -1,0 +1,54 @@
+{
+  "files": [
+    {
+      "path": "scripts/public_market_recorder.py",
+      "sha256": "11603ee8fc44960b4ab30eae72abc4c9c961189055a996a1132d461b3b6722ee",
+      "ast": "PASS",
+      "ruff": 0,
+      "format": "PASS",
+      "test_functions": []
+    },
+    {
+      "path": "tests/unit/scaffold/test_public_market_recorder_recovery.py",
+      "sha256": "b01b585d842b4db934db7514354e4166c46ecb34d12303895ec5d39d10c373c4",
+      "ast": "PASS",
+      "ruff": 0,
+      "format": "PASS",
+      "test_functions": [
+        "test_downtime_larger_than_three_pages_walks_to_durable_frontier",
+        "test_interrupted_catchup_keeps_frontier_and_resumes_actual_saved_page",
+        "test_retention_exhaustion_never_claims_an_unbridged_history_gap_complete",
+        "test_directory_links_are_durable_parent_first_before_file_publication",
+        "test_failed_new_parent_link_fsync_is_retried_before_cursor_file_exists",
+        "test_malformed_bybit_arrays_never_partially_consume_a_frame",
+        "test_closed_stream_day_compacts_exact_members_and_leaves_other_data_alone",
+        "test_compaction_directory_failure_retains_chunks_and_restart_reuses_verified_artifact",
+        "test_interrupted_retirement_is_idempotent_and_preserves_every_original_record",
+        "test_new_chunk_arriving_during_seal_is_retained_then_merged_without_duplicates",
+        "test_compaction_crc_failure_keeps_all_original_inputs",
+        "test_compactor_has_one_physical_job_and_joins_it_despite_observer_cancellation",
+        "test_main_failure_drains_actual_default_writer_before_mode_lock_release",
+        "test_catalogue_http_refusal_is_bounded_and_does_not_block_other_venue",
+        "test_catalogue_refresh_failure_retains_last_validated_scope_and_keeps_recording",
+        "test_compaction_crc_readback_bounds_highly_compressible_member_output",
+        "test_compaction_refuses_external_symlink_day_or_artifact"
+      ]
+    }
+  ],
+  "mypy": {
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-m",
+      "mypy",
+      "--strict",
+      "--show-traceback",
+      "--cache-dir",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\pregate-cache\\mypy-recorder-repair-5w7j3eg4",
+      "scripts/public_market_recorder.py",
+      "tests/unit/scaffold/test_public_market_recorder_recovery.py"
+    ],
+    "cwd": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\public-data-repair-20261124",
+    "returncode": 0
+  },
+  "runtime": "UNRUN-PENDING-LINUX"
+}

@@ -1,0 +1,86 @@
+line-too-long: Line too long (108 > 100)
+  --> tests\unit\scaffold\test_public_market_recorder_recovery.py:64:101
+   |
+62 |     recorder.Journal(root).publish(AREA, [{"ts": 3_000_000, "data": ["3000000", "0.50"]}])
+63 |     cursor = root / "progress/history" / (AREA + ".json")
+64 |     recorder.publish_bytes(cursor, recorder.canonical({"latest": 3_000_000, "before": 0, "complete": True}))
+   |                                                                                                     ^^^^^^^^
+65 |     return cursor
+   |
+
+line-too-long: Line too long (105 > 100)
+   --> tests\unit\scaffold\test_public_market_recorder_recovery.py:223:101
+    |
+221 |     journal = recorder.Journal(root)
+222 |     for index in range(3):
+223 |         journal.publish("trades/binance", [{"ts": STAMP + index, "data": {"e": "aggTrade", "a": index}}])
+    |                                                                                                     ^^^^^
+224 |     folder = root / "trades/binance" / DAY
+225 |     paths = sorted(folder.glob("*.jsonl.gz"))
+    |
+
+line-too-long: Line too long (105 > 100)
+   --> tests\unit\scaffold\test_public_market_recorder_recovery.py:314:101
+    |
+312 |         if path == folder and (folder / "sealed.jsonl.gz").exists() and not added:
+313 |             added = True
+314 |             recorder.Journal(tmp_path).publish("trades/binance", [{"ts": STAMP + 10, "data": {"a": 99}}])
+    |                                                                                                     ^^^^^
+315 |
+316 |     with monkeypatch.context() as patch:
+    |
+
+line-too-long: Line too long (105 > 100)
+   --> tests\unit\scaffold\test_public_market_recorder_recovery.py:403:101
+    |
+401 |     root = tmp_path / "recording"
+402 |     inventory = tmp_path / "inventory.json"
+403 |     inventory.write_bytes(recorder.canonical({"schema": 1, "symbols": [f"C{i}USDT" for i in range(50)]}))
+    |                                                                                                     ^^^^^
+404 |
+405 |     def writer() -> None:
+    |
+
+line-too-long: Line too long (114 > 100)
+   --> tests\unit\scaffold\test_public_market_recorder_recovery.py:444:101
+    |
+442 |     monkeypatch.setattr(loop, "add_signal_handler", lambda *_args: None)
+443 |     monkeypatch.setattr(loop, "shutdown_default_executor", shutdown)
+444 |     monkeypatch.setattr("sys.argv", ["public-market", "live", "--root", str(root), "--inventory", str(inventory)])
+    |                                                                                                     ^^^^^^^^^^^^^^
+445 |     try:
+446 |         with pytest.raises(OSError, match="controlled live mode failure"):
+    |
+
+line-too-long: Line too long (127 > 100)
+   --> tests\unit\scaffold\test_public_market_recorder_recovery.py:489:101
+    |
+487 |                 value = {"data": [[str(STAMP), "0.51", "0.49"]]}
+488 |             body = json.dumps(value).encode()
+489 |             writer.write(f"HTTP/1.1 {status} Test\r\nContent-Length: {len(body)}\r\nConnection: close\r\n\r\n".encode() + body)
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+490 |             await writer.drain()
+491 |         finally:
+    |
+
+line-too-long: Line too long (108 > 100)
+   --> tests\unit\scaffold\test_public_market_recorder_recovery.py:537:101
+    |
+535 |         area = f"ratios/okx/{metric}/BTC/5m"
+536 |         assert _rows(tmp_path / area)[0]["ts"] == STAMP
+537 |         assert json.loads((tmp_path / "progress/latest" / (area + ".json")).read_bytes())["latest"] == STAMP
+    |                                                                                                     ^^^^^^^^
+538 |     assert not (tmp_path / "progress/latest/ratios/bybit").exists()
+    |
+
+line-too-long: Line too long (105 > 100)
+   --> tests\unit\scaffold\test_public_market_recorder_recovery.py:553:101
+    |
+551 |     def published(path: Path, body: bytes, *, replace: bool = False) -> None:
+552 |         publish(path, body, replace=replace)
+553 |         if "progress/latest/ratios/bybit" in path.as_posix() and json.loads(body)["latest"] >= STAMP + 2:
+    |                                                                                                     ^^^^^
+554 |             loop.call_soon_threadsafe(peer.resumed.set)
+    |
+
+Found 20 errors (12 fixed, 8 remaining).

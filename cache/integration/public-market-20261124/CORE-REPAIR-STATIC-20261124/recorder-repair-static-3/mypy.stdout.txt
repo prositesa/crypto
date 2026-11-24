@@ -1,0 +1,14 @@
+scripts\public_market_recorder.py:363: error: Incompatible types in assignment (expression has type "tuple[str, str, str, str, str, str] | tuple[str]", variable has type "tuple[str, str, str] | tuple[str]")  [assignment]
+scripts\public_market_recorder.py:434: error: Unsupported operand types for - ("None" and "int")  [operator]
+scripts\public_market_recorder.py:434: note: Left operand is of type "Any | None"
+scripts\public_market_recorder.py:509: error: Name "zlib.Decompress" is not defined  [name-defined]
+tests\unit\scaffold\test_public_market_recorder_recovery.py:376: error: Module "scripts.public_market_recorder" does not explicitly export attribute "zlib"  [attr-defined]
+tests\unit\scaffold\test_public_market_recorder_recovery.py:485: error: Module "scripts.public_market_recorder" does not explicitly export attribute "asyncio"  [attr-defined]
+tests\unit\scaffold\test_public_market_recorder_recovery.py:525: error: Dict entry 0 has incompatible type "str": "dict[str, list[dict[str, str]]]"; expected "str": "str"  [dict-item]
+tests\unit\scaffold\test_public_market_recorder_recovery.py:537: error: Dict entry 0 has incompatible type "str": "dict[str, list[str]]"; expected "str": "str"  [dict-item]
+tests\unit\scaffold\test_public_market_recorder_recovery.py:541: error: Dict entry 0 has incompatible type "str": "dict[str, list[dict[str, str]]]"; expected "str": "str"  [dict-item]
+tests\unit\scaffold\test_public_market_recorder_recovery.py:552: error: Dict entry 0 has incompatible type "str": "list[list[str]]"; expected "str": "str"  [dict-item]
+tests\unit\scaffold\test_public_market_recorder_recovery.py:597: error: Module "scripts.public_market_recorder" does not explicitly export attribute "asyncio"  [attr-defined]
+tests\unit\scaffold\test_public_market_recorder_recovery.py:633: error: No binding for nonlocal "loop" found  [misc]
+tests\unit\scaffold\test_public_market_recorder_recovery.py:639: error: Module "scripts.public_market_recorder" does not explicitly export attribute "asyncio"  [attr-defined]
+Found 12 errors in 2 files (checked 2 source files)

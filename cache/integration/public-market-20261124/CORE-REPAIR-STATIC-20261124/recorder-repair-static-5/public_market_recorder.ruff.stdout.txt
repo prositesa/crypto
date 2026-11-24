@@ -1,0 +1,14 @@
+unused-variable: Local variable `bybit_periods` is assigned to but never used
+   --> scripts\public_market_recorder.py:363:9
+    |
+361 |     if venue in (None, "bybit"):
+362 |         symbols = await bybit_symbols(http)
+363 |         bybit_periods = ("5min", "15min", "30min", "1h", "4h", "1d") if history else ("5min",)
+    |         ^^^^^^^^^^^^^
+364 |         specs.extend(
+365 |             Ratio("bybit", symbol, "long_short", period) for period in periods for symbol in symbols
+    |
+help: Remove assignment to unused variable `bybit_periods`
+
+Found 1 error.
+No fixes available (1 hidden fix can be enabled with the `--unsafe-fixes` option).

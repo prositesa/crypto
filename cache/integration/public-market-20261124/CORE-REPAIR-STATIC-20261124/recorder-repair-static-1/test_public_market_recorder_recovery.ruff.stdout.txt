@@ -1,0 +1,389 @@
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> tests\unit\scaffold\test_public_market_recorder_recovery.py:3:1
+   |
+ 1 |   """Causal public-data recovery, directory durability and owned day-compaction controls."""
+ 2 |
+ 3 | / from __future__ import annotations
+ 4 | |
+ 5 | | import asyncio
+ 6 | | import contextlib
+ 7 | | import datetime as dt
+ 8 | | import gzip
+ 9 | | import json
+10 | | import os
+11 | | from pathlib import Path
+12 | | from threading import Event
+13 | | from collections.abc import Iterator
+14 | | from typing import Any, TextIO
+15 | |
+16 | | import pytest
+17 | | from scripts import public_market_recorder as recorder
+18 | |
+19 | | from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
+   | |_________________________________________________________________^
+20 |
+21 |   WAIT_S = FUNCTIONAL_JOURNAL_WAIT_MS / 1000
+   |
+help: Organize imports
+   |
+10 | import os
+11 + from collections.abc import Iterator
+12 | from pathlib import Path
+13 | from threading import Event
+   - from collections.abc import Iterator
+14 | from typing import Any, TextIO
+   |
+
+typing-only-standard-library-import: Move standard library import `collections.abc.Iterator` into a type-checking block
+  --> tests\unit\scaffold\test_public_market_recorder_recovery.py:13:29
+   |
+11 | from pathlib import Path
+12 | from threading import Event
+13 | from collections.abc import Iterator
+   |                             ^^^^^^^^
+14 | from typing import Any, TextIO
+   |
+help: Move into type-checking block
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+  --> tests\unit\scaffold\test_public_market_recorder_recovery.py:49:9
+   |
+48 |     async def get(self, venue: str, path: str, params: dict[str, str] | None = None) -> object:
+49 |         assert venue == "okx" and path.endswith("long-short-account-ratio")
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+50 |         assert params is not None
+51 |         end = int(params["end"]) if "end" in params else None
+   |
+help: Break down assertion into multiple parts
+   |
+48 |     async def get(self, venue: str, path: str, params: dict[str, str] | None = None) -> object:
+   -         assert venue == "okx" and path.endswith("long-short-account-ratio")
+49 +         assert venue == "okx"
+50 +         assert path.endswith("long-short-account-ratio")
+51 |         assert params is not None
+   |
+
+line-too-long: Line too long (108 > 100)
+  --> tests\unit\scaffold\test_public_market_recorder_recovery.py:60:101
+   |
+58 |     recorder.Journal(root).publish(AREA, [{"ts": 3_000_000, "data": ["3000000", "0.50"]}])
+59 |     cursor = root / "progress/history" / (AREA + ".json")
+60 |     recorder.publish_bytes(cursor, recorder.canonical({"latest": 3_000_000, "before": 0, "complete": True}))
+   |                                                                                                     ^^^^^^^^
+61 |     return cursor
+   |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+  --> tests\unit\scaffold\test_public_market_recorder_recovery.py:77:5
+   |
+75 |     _catch_up(tmp_path, peer)
+76 |     state = json.loads(cursor.read_bytes())
+77 |     assert len(peer.before) == 4 and peer.before[0] is None
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+78 |     assert all(after is not None and (before is None or after < before)
+79 |                for before, after in zip(peer.before, peer.before[1:], strict=False))
+   |
+help: Break down assertion into multiple parts
+   |
+76 |     state = json.loads(cursor.read_bytes())
+   -     assert len(peer.before) == 4 and peer.before[0] is None
+77 +     assert len(peer.before) == 4
+78 +     assert peer.before[0] is None
+79 |     assert all(after is not None and (before is None or after < before)
+   |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+  --> tests\unit\scaffold\test_public_market_recorder_recovery.py:80:5
+   |
+78 |     assert all(after is not None and (before is None or after < before)
+79 |                for before, after in zip(peer.before, peer.before[1:], strict=False))
+80 |     assert state["complete"] is True and state["latest"] == peer.stamps[-1]
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+81 |     assert "catchup" not in state
+82 |     assert {row["ts"] for row in _rows(tmp_path / AREA)} == set(peer.stamps)
+   |
+help: Break down assertion into multiple parts
+   |
+79 |                for before, after in zip(peer.before, peer.before[1:], strict=False))
+   -     assert state["complete"] is True and state["latest"] == peer.stamps[-1]
+80 +     assert state["complete"] is True
+81 +     assert state["latest"] == peer.stamps[-1]
+82 |     assert "catchup" not in state
+   |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\scaffold\test_public_market_recorder_recovery.py:111:9
+    |
+109 |     assert saved["latest"] == 3_000_000
+110 |     if stop == "before_cursor":
+111 |         assert saved["complete"] is True and "catchup" not in saved
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+112 |     else:
+113 |         assert saved["complete"] is False
+    |
+help: Break down assertion into multiple parts
+    |
+110 |     if stop == "before_cursor":
+    -         assert saved["complete"] is True and "catchup" not in saved
+111 +         assert saved["complete"] is True
+112 +         assert "catchup" not in saved
+113 |     else:
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\scaffold\test_public_market_recorder_recovery.py:122:5
+    |
+120 |         _catch_up(tmp_path, peer)
+121 |     state = json.loads(cursor.read_bytes())
+122 |     assert state["complete"] is True and state["latest"] == peer.stamps[-1]
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+123 |     assert {row["ts"] for row in _rows(tmp_path / AREA)} == set(peer.stamps)
+    |
+help: Break down assertion into multiple parts
+    |
+121 |     state = json.loads(cursor.read_bytes())
+    -     assert state["complete"] is True and state["latest"] == peer.stamps[-1]
+122 +     assert state["complete"] is True
+123 +     assert state["latest"] == peer.stamps[-1]
+124 |     assert {row["ts"] for row in _rows(tmp_path / AREA)} == set(peer.stamps)
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\scaffold\test_public_market_recorder_recovery.py:134:5
+    |
+132 |         _catch_up(tmp_path, Pages(first=500))
+133 |     saved = json.loads(cursor.read_bytes())
+134 |     assert saved["latest"] == 3_000_000 and saved["complete"] is False
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+135 |     assert saved["gap"] == "durable_frontier_not_available"
+136 |     assert saved["catchup"]["before"] == 500 * 300_000 - 1
+    |
+help: Break down assertion into multiple parts
+    |
+133 |     saved = json.loads(cursor.read_bytes())
+    -     assert saved["latest"] == 3_000_000 and saved["complete"] is False
+134 +     assert saved["latest"] == 3_000_000
+135 +     assert saved["complete"] is False
+136 |     assert saved["gap"] == "durable_frontier_not_available"
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\scaffold\test_public_market_recorder_recovery.py:193:5
+    |
+191 |     with pytest.raises(OSError, match="parent link fsync failure"):
+192 |         recorder.publish_bytes(target, b"cursor")
+193 |     assert (tmp_path / "one/two").is_dir() and not target.exists()
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+194 |     assert not list(tmp_path.rglob(".publish-*"))
+195 |     recorder.publish_bytes(target, b"cursor")
+    |
+help: Break down assertion into multiple parts
+    |
+192 |         recorder.publish_bytes(target, b"cursor")
+    -     assert (tmp_path / "one/two").is_dir() and not target.exists()
+193 +     assert (tmp_path / "one/two").is_dir()
+194 +     assert not target.exists()
+195 |     assert not list(tmp_path.rglob(".publish-*"))
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\scaffold\test_public_market_recorder_recovery.py:206:5
+    |
+204 |     with pytest.raises((TypeError, KeyError)):
+205 |         buckets.observe({"data": data})
+206 |     assert not buckets.ids and not buckets.buckets
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+help: Break down assertion into multiple parts
+    |
+205 |         buckets.observe({"data": data})
+    -     assert not buckets.ids and not buckets.buckets
+206 +     assert not buckets.ids
+207 +     assert not buckets.buckets
+208 |
+    |
+
+line-too-long: Line too long (105 > 100)
+   --> tests\unit\scaffold\test_public_market_recorder_recovery.py:212:101
+    |
+210 |     journal = recorder.Journal(root)
+211 |     for index in range(3):
+212 |         journal.publish("trades/binance", [{"ts": STAMP + index, "data": {"e": "aggTrade", "a": index}}])
+    |                                                                                                     ^^^^^
+213 |     folder = root / "trades/binance" / DAY
+214 |     paths = sorted(folder.glob("*.jsonl.gz"))
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\scaffold\test_public_market_recorder_recovery.py:232:5
+    |
+230 |     assert gzip.decompress(sealed.read_bytes()) == expected
+231 |     assert not any(path.exists() for path in chunks)
+232 |     assert other.read_bytes() == b"other writer" and external.read_bytes() == b"external bytes"
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+233 |     assert recorder.compact_stream_day(tmp_path, DAY) == 0
+234 |     assert len(list(folder.glob("*.jsonl.gz"))) == 1
+    |
+help: Break down assertion into multiple parts
+    |
+231 |     assert not any(path.exists() for path in chunks)
+    -     assert other.read_bytes() == b"other writer" and external.read_bytes() == b"external bytes"
+232 +     assert other.read_bytes() == b"other writer"
+233 +     assert external.read_bytes() == b"external bytes"
+234 |     assert recorder.compact_stream_day(tmp_path, DAY) == 0
+    |
+
+line-too-long: Line too long (105 > 100)
+   --> tests\unit\scaffold\test_public_market_recorder_recovery.py:302:101
+    |
+300 |         if path == folder and (folder / "sealed.jsonl.gz").exists() and not added:
+301 |             added = True
+302 |             recorder.Journal(tmp_path).publish("trades/binance", [{"ts": STAMP + 10, "data": {"a": 99}}])
+    |                                                                                                     ^^^^^
+303 |
+304 |     with monkeypatch.context() as patch:
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\scaffold\test_public_market_recorder_recovery.py:308:5
+    |
+306 |         assert recorder.compact_stream_day(tmp_path, DAY) == len(chunks)
+307 |     remaining = recorder.stream_chunks(folder)
+308 |     assert len(remaining) == 1 and added
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+309 |     assert gzip.decompress((folder / "sealed.jsonl.gz").read_bytes()) == expected
+310 |     new = gzip.decompress(remaining[0].read_bytes())
+    |
+help: Break down assertion into multiple parts
+    |
+307 |     remaining = recorder.stream_chunks(folder)
+    -     assert len(remaining) == 1 and added
+308 +     assert len(remaining) == 1
+309 +     assert added
+310 |     assert gzip.decompress((folder / "sealed.jsonl.gz").read_bytes()) == expected
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\scaffold\test_public_market_recorder_recovery.py:363:17
+    |
+361 |                 closing.cancel()
+362 |                 await asyncio.sleep(0.001)
+363 |                 assert not closing.done() and not exited.is_set()
+    |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+364 |                 with pytest.raises(BlockingIOError):
+365 |                     recorder.take_lock(tmp_path, "live")
+    |
+help: Break down assertion into multiple parts
+    |
+362 |                 await asyncio.sleep(0.001)
+    -                 assert not closing.done() and not exited.is_set()
+363 +                 assert not closing.done()
+364 +                 assert not exited.is_set()
+365 |                 with pytest.raises(BlockingIOError):
+    |
+
+too-many-statements: Too many statements (57 > 50)
+   --> tests\unit\scaffold\test_public_market_recorder_recovery.py:378:5
+    |
+378 | def test_main_failure_drains_actual_default_writer_before_mode_lock_release(
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+379 |     tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+380 | ) -> None:
+    |
+
+line-too-long: Line too long (105 > 100)
+   --> tests\unit\scaffold\test_public_market_recorder_recovery.py:389:101
+    |
+387 |     root = tmp_path / "recording"
+388 |     inventory = tmp_path / "inventory.json"
+389 |     inventory.write_bytes(recorder.canonical({"schema": 1, "symbols": [f"C{i}USDT" for i in range(50)]}))
+    |                                                                                                     ^^^^^
+390 |
+391 |     def writer() -> None:
+    |
+
+async-function-with-timeout: Async function definition with a `timeout` parameter
+   --> tests\unit\scaffold\test_public_market_recorder_recovery.py:417:27
+    |
+415 |                 assert reaped, "mode lock released with actual writer still alive"
+416 |
+417 |     async def shutdown(*, timeout: float | None = None) -> None:
+    |                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+418 |         with pytest.raises(BlockingIOError):
+419 |             real_lock(root, "live")
+    |
+help: Use `asyncio.timeout` instead
+
+line-too-long: Line too long (114 > 100)
+   --> tests\unit\scaffold\test_public_market_recorder_recovery.py:430:101
+    |
+428 |     monkeypatch.setattr(loop, "add_signal_handler", lambda *_args: None)
+429 |     monkeypatch.setattr(loop, "shutdown_default_executor", shutdown)
+430 |     monkeypatch.setattr("sys.argv", ["public-market", "live", "--root", str(root), "--inventory", str(inventory)])
+    |                                                                                                     ^^^^^^^^^^^^^^
+431 |     try:
+432 |         with pytest.raises(OSError, match="controlled live mode failure"):
+    |
+
+line-too-long: Line too long (127 > 100)
+   --> tests\unit\scaffold\test_public_market_recorder_recovery.py:475:101
+    |
+473 |                 value = {"data": [[str(STAMP), "0.51", "0.49"]]}
+474 |             body = json.dumps(value).encode()
+475 |             writer.write(f"HTTP/1.1 {status} Test\r\nContent-Length: {len(body)}\r\nConnection: close\r\n\r\n".encode() + body)
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+476 |             await writer.drain()
+477 |         finally:
+    |
+
+unused-method-argument: Unused method argument: `params`
+   --> tests\unit\scaffold\test_public_market_recorder_recovery.py:481:48
+    |
+479 |             await writer.wait_closed()
+480 |
+481 |     async def get(self, venue: str, path: str, params: dict[str, str] | None = None) -> object:
+    |                                                ^^^^^^
+482 |         reader, writer = await asyncio.open_connection("127.0.0.1", self.port)
+483 |         try:
+    |
+
+line-too-long: Line too long (108 > 100)
+   --> tests\unit\scaffold\test_public_market_recorder_recovery.py:521:101
+    |
+519 |         area = f"ratios/okx/{metric}/BTC/5m"
+520 |         assert _rows(tmp_path / area)[0]["ts"] == STAMP
+521 |         assert json.loads((tmp_path / "progress/latest" / (area + ".json")).read_bytes())["latest"] == STAMP
+    |                                                                                                     ^^^^^^^^
+522 |     assert not (tmp_path / "progress/latest/ratios/bybit").exists()
+    |
+
+line-too-long: Line too long (105 > 100)
+   --> tests\unit\scaffold\test_public_market_recorder_recovery.py:537:101
+    |
+535 |     def published(path: Path, body: bytes, *, replace: bool = False) -> None:
+536 |         publish(path, body, replace=replace)
+537 |         if "progress/latest/ratios/bybit" in path.as_posix() and json.loads(body)["latest"] >= STAMP + 2:
+    |                                                                                                     ^^^^^
+538 |             loop.call_soon_threadsafe(peer.resumed.set)
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\scaffold\test_public_market_recorder_recovery.py:559:5
+    |
+557 |     loop: asyncio.AbstractEventLoop
+558 |     asyncio.run(scenario())
+559 |     assert peer.catalogues >= recorder.CATALOGUE_ATTEMPTS + 1 and peer.metrics >= 2
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+560 |     state = tmp_path / "progress/latest/ratios/bybit/long_short/BTCUSDT/5min.json"
+561 |     assert json.loads(state.read_bytes())["latest"] >= STAMP + 2
+    |
+help: Break down assertion into multiple parts
+    |
+558 |     asyncio.run(scenario())
+    -     assert peer.catalogues >= recorder.CATALOGUE_ATTEMPTS + 1 and peer.metrics >= 2
+559 +     assert peer.catalogues >= recorder.CATALOGUE_ATTEMPTS + 1
+560 +     assert peer.metrics >= 2
+561 |     state = tmp_path / "progress/latest/ratios/bybit/long_short/BTCUSDT/5min.json"
+    |
+
+Found 25 errors.
+[*] 13 fixable with the `--fix` option (1 hidden fix can be enabled with the `--unsafe-fixes` option).

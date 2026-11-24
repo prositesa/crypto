@@ -1156,7 +1156,7 @@ def _system_component_report(
         print("SYSTEM-COMPONENT-COST-DIAG " + json.dumps(rows, sort_keys=True))  # noqa: T201 -- Buffered unchanged currentness calls, not an authority/check bypass.
 
 
-@pytest.fixture(autouse=True)
+@pytest.fixture
 def _current_collection_reads(
     monkeypatch: pytest.MonkeyPatch,
     _native_risk_cause_report: dict[str, list[dict[str, Any]]],
@@ -1606,7 +1606,6 @@ def _assert_setting_recheck(actual: _ActualSettingChain) -> None:
     assert dispatched.phase is ReservationPhase.DISPATCHED
 
 
-@pytest.mark.usefixtures("_origin_call_boundary_report")
 def test_delayed_primary_fill_is_observed_and_protected_before_market_ack(
     initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch, crossing_peer: _CrossingPeer
 ) -> None:

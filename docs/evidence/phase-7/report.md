@@ -1,11 +1,36 @@
 # Phase 7: Claude provider — acceptance report
 
-Status: **OPEN**. Current owner: Codex P7 01a20b62 / win-naji (2026-11-24),
+Status: **OPEN**. Current owner: Codex P7 01a20b62 / win-naji (2026-11-25),
 continuing Claude854's released lane and Root's original provider work.
 This report records bounded deliveries and the requirements still needed for full acceptance.
 No Phase 7 phase_gate pass, runtime readiness or router release is claimed.
 
-## Current checkpoint, 2026-11-24
+## Current checkpoint, 2026-11-25
+
+P6 has ordinarily joined the seven returned B6 paths from exact `e191dd12`
+into its current `262fd99e` carrier. Its same integrated actual-source review
+`cbaa0a8e` and joined-context check `8c04bf27` found no remaining findings.
+The original Linux x86 diagnostic passed21 in3.9s, archive
+`a5ae227256483dae52c245a52b38da890903a9d4cbf647e17abf5565d26dad8f`.
+The genuine never-merge pipe-constructor mutant failed at the unchanged live-FD
+oracle before fork, archive `6a37a43d`, parent inspection `797f3b30`.
+These are the source owner's results; P7 reuses them without another run.
+They cover the finite S01/S09 boundary and FD lifetime controls, not actual
+Root/native execution, the full26 scenarios or a qualifying whole-phase gate.
+
+Parent inspection `e9b36030` verifies all pinned artifacts, source bytes and
+ZIP CRC/member bytes of frozen R23 (`39060505`,10 paths/40 members) and R4
+(`ecc66ef2`,18 paths/45 members). Both remain CACHE-only, runtime UNRUN.
+The final R234 source union is correcting three actual integration gaps before
+any proposed adoption: keep the original generic fake behaviour corpus and
+confine heavy S20/S21 behaviour to the closed native case; update all measured
+IMAGE hash consumers; and update the three changed attestd rows in the real
+safe-box MANIFEST with their files. R4 alone is not an adoptable final source.
+T-S6 and original-path synthetic PTY sign-in controls are being prepared
+independently. The real900s sign-in TTL cannot fit the existing180s case;
+its separate closed-case proposal must preserve the original TTL and clocks.
+No new source lease, runtime permission, real account readiness or acceptance
+is inferred from these preparations.
 
 Current independent runtime evidence on exact
 `4c2399027f0b965601146b8a547e6bbeddbb40fd` now includes the three bounded
@@ -49,8 +74,9 @@ seven-path leasebb6b60e098. Claim81d6 and normal sync preceded source work.
 Actual real-path static7 is GREEN; Role22, single Portal ownership, retired
 snapshots and all other product bytes remain held. Review found and fixed
 pre-try FD acquisition in the new functions; a real-pipe constructor-failure
-regression is prepared but Linux UNRUN. All7 paths are returned to P6 for the
-same integrated actual-source review and official qualifying sequence.
+regression was initially Linux UNRUN at delivery; P6's subsequent21-pass
+diagnostic and killed causal mutant are recorded in the current checkpoint.
+All7 paths are returned to P6 for its integrated official qualifying sequence.
 SOURCE_DELIVERY.json `8fa9fcb8`, context `700057f2`, static `7c7e0faf` and
 archive `4f109218`/17 CRC+byte members are in canonical
 continuation-20261124/b6-actual-adoption-01a20b62. No runtime, native, review
@@ -70,8 +96,9 @@ Its actual contextual adoption is recorded above. Separate frozen R2
 manifest `91b8ee00` prepares genuine T-S1/T-S7 controls; R3 manifest `0e138839`
 prepares18 ordinary call cells. Parent verified their source hashes,60/22 ZIP
 members and19/17 source-bound static results; neither is adopted or runtime
-evidence. Their contextual code union and the remaining8 special scenarios
-are still being implemented. Required
+evidence. Their R23 code union and R4 special-eight proposal are frozen;
+the final contextual R234 union remains under implementation as recorded above.
+Required
 Linux qualification, native test2, full S01–S26/T-S1–T-S7 and phase acceptance
 remain OPEN. The execution tool rejected deletion of the owned apply-proof
 directory with `Rejected` / `blocked by policy`; the response identifies neither

@@ -11,6 +11,7 @@ from decimal import Decimal
 from typing import TYPE_CHECKING, Any, cast
 
 import pytest
+from pydantic import TypeAdapter
 
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.service import test_native_paper_market_refresh as market_cases
@@ -25,15 +26,17 @@ from trader.risk.memory_store import (
     bound_decision_context,
 )
 from trader.risk.native_paper import _entry_economic_predecessor_holds
+from trader.store.repos import paper_risk as journal_module
 from trader.store.repos.paper import _native_event_cursor_pending
 from trader.store.repos.paper_protection import PROTECTION_CONSUMPTION_KIND
 from trader.sys.service import paper_financial_source, paper_protection_source
 from trader_domain.exec_ids import DispatchPurpose
-from trader_domain.exec_machine import EffectKind, OrderState
+from trader_domain.exec_machine import EffectKind, OrderEvidence, OrderState
 from trader_domain.risk_ceilings import PaperNativeGuardFacts
 from trader_domain.risk_inputs import NativePaperSourceV2
 from trader_domain.risk_intent import RiskBook
 from trader_domain.risk_reservations import ReservationPhase
+from trader_domain.user_events import OrderEvent
 
 if TYPE_CHECKING:
     from collections.abc import AsyncIterator, Callable, Iterator
@@ -126,7 +129,7 @@ class _CrossingPeer:
 
 @pytest.fixture
 def crossing_peer(
-    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+    monkeypatch: pytest.MonkeyPatch, capfd: pytest.CaptureFixture[str]
 ) -> Iterator[_CrossingPeer]:
     peer = _CrossingPeer()
     frames, depth = actor_cases._declared_native_frame, actor_cases._declared_native_depth_route
@@ -152,7 +155,7 @@ def crossing_peer(
     monkeypatch.setattr(actor_cases, "_declared_native_depth_route", depth_factory)
     yield peer
     if peer.observed is not None:
-        with capsys.disabled():
+        with capfd.disabled():
             print("PEER-CROSS-DIAG " + json.dumps(peer.observed, sort_keys=True))  # noqa: T201 -- Temporary real external sequence evidence, removed with the forwarding observer.
 
 
@@ -329,6 +332,56 @@ def _measure_economic_predecessor(monkeypatch: pytest.MonkeyPatch) -> None:
         )
         return unknown(self, record)
 
+    audit = journal_module.PaperRiskRepository._check_primary_observed_economic
+
+    def observed_audit(
+        self: Any, writer: Any, value: Any, cut: Any, economic_saved: Any, observed_saved: Any
+    ) -> Any:
+        try:
+            return audit(self, writer, value, cut, economic_saved, observed_saved)
+        except Exception as exc:
+            if str(exc) == "PAPER_PRIMARY_ORIGINAL_RECEIVED_EVENT_CHANGED":
+                origin = json.loads(value.plan_origin_json)
+                evidence = TypeAdapter(OrderEvidence).validate_json(
+                    origin["evidence_json"], strict=True
+                )
+                event = evidence.event
+                delivery = observed_saved.transition.events[origin["event_ordinal"]]
+                before: dict[str, Any] = {}
+                after: dict[str, Any] = {}
+                if isinstance(event, OrderEvent) and isinstance(delivery.event, OrderEvent):
+                    before = json.loads(journal_module._primary_event_data(event))
+                    after = json.loads(journal_module._primary_event_data(delivery.event))
+                print(  # noqa: T201 -- Temporary exact failed financial-audit operands.
+                    "AUDIT-EVENT-DIAG "
+                    + json.dumps(
+                        {
+                            "event_type": type(event).__name__,
+                            "delivery_type": type(delivery.event).__name__,
+                            "data_equal": before == after,
+                            "delta": {
+                                key: [before.get(key), after.get(key)]
+                                for key in before.keys() | after.keys()
+                                if before.get(key) != after.get(key)
+                            },
+                            "due_utc_ns": delivery.due_utc_ns,
+                            "received_utc_ns": None
+                            if event is None
+                            else event.stamp.received_utc_ns,
+                            "received_mono_ns": None
+                            if event is None
+                            else event.stamp.received_mono_ns,
+                            "observed_mono_ns": evidence.observed_mono_ns,
+                        },
+                        default=str,
+                        sort_keys=True,
+                    )
+                )
+            raise
+
+    monkeypatch.setattr(
+        journal_module.PaperRiskRepository, "_check_primary_observed_economic", observed_audit
+    )
     monkeypatch.setattr(dispatch_module, "_write", observed_write)
     monkeypatch.setattr(execution_engine, "dispatch", observed_dispatch)
     monkeypatch.setattr(execution_engine.ExecEngine, "_unknown", observed_unknown)

@@ -1,0 +1,40 @@
+{
+  "label": "P5-H3-CURRENT-5cec6b-A",
+  "head": "5cec6bc3201e3aec181ec845bcb05c2768697f59",
+  "verdict": "GREEN",
+  "findings": [],
+  "started_utc": "2026-11-24T18:22:04.233333+00:00",
+  "machine": "x86_64",
+  "python": "3.14.8",
+  "max_rss_kib": 256296,
+  "steps": {
+    "snapshot": {
+      "exit": 0,
+      "seconds": 82.6,
+      "tail": "{\"files\": 2699, \"directories\": 205, \"skipped\": 0}",
+      "files": 2699,
+      "directories": 205,
+      "skipped": 0
+    },
+    "install": {
+      "exit": 0,
+      "seconds": 1.8,
+      "tail": ""
+    },
+    "pytest-A": {
+      "exit": 0,
+      "seconds": 88.3,
+      "tail": "",
+      "report": {
+        "exit_status": 0,
+        "outcomes": {
+          "passed": 180
+        },
+        "deselected": 0,
+        "failures": [],
+        "skips": {},
+        "skip_ids": {}
+      }
+    }
+  }
+}

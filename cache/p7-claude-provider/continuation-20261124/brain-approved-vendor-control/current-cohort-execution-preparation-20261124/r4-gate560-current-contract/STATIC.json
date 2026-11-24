@@ -1,0 +1,55 @@
+{
+  "scope": "STATIC_CACHE_TOOL_ONLY_NO_PRODUCT_IMPORTS_TESTS_DRIVER_PLAN_EXECUTION_QUALIFICATION_SSH_NATIVE",
+  "AST": "PASS",
+  "driver_sha256": "8a2f387faa13976a35772440006d89147e30d7ba7feb49d3be7a371de2e2d7c0",
+  "checks": {
+    "ruff_stdin": {
+      "status": "fulfilled",
+      "value": {
+        "chunk_id": "a0afb9",
+        "wall_time_seconds": 0.8585993,
+        "exit_code": 0,
+        "original_token_count": 5,
+        "output": "All checks passed!\n"
+      }
+    },
+    "format_exact_file": {
+      "chunk_id": "3db0c0",
+      "wall_time_seconds": 0.8457335,
+      "exit_code": 0,
+      "original_token_count": 151,
+      "output": "[2026-11-24][21:33:06][ruff::resolve][DEBUG] Using configuration file (via parent) at: C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-phase-join-01a20b61\\pyproject.toml\n[2026-11-24][21:33:06][ruff::commands::format][DEBUG] format_path; path=C:/Users/NSDAA/CRYPTO/.cache/p7-claude-provider/continuation-20261124/brain-approved-vendor-control/current-cohort-execution-preparation-20261124/r4-gate560-current-contract/run_approved_native.py\n[2026-11-24][21:33:06][tracing::span][DEBUG] Printer::print;\n[2026-11-24][21:33:06][ruff::commands::format][DEBUG] Formatted 1 files in 2.82ms\n1 file already formatted\n"
+    },
+    "mypy_normal_strict_one_file": {
+      "status": "fulfilled",
+      "value": {
+        "chunk_id": "300ddd",
+        "wall_time_seconds": 2.5375142,
+        "exit_code": 0,
+        "original_token_count": 11,
+        "output": "Success: no issues found in 1 source file\r\n"
+      }
+    },
+    "qualifier_abi_pins": {
+      "status": "fulfilled",
+      "value": {
+        "chunk_id": "e88b39",
+        "wall_time_seconds": 0.8835251,
+        "exit_code": 0,
+        "original_token_count": 33,
+        "output": "50C090B87961A9316973973C723CCEC509547EC99DB4BB364457BA24C5AD6144\r\n379F315C7B9E48F7474166DACE0B93D35C2C16C32AC22312F81B2E899151AEC0\r\n"
+      }
+    }
+  },
+  "preserved_initial_format_stdin": {
+    "status": "fulfilled",
+    "value": {
+      "chunk_id": "b67d3f",
+      "wall_time_seconds": 0.8129971,
+      "exit_code": 1,
+      "original_token_count": 0,
+      "output": ""
+    }
+  },
+  "initial_format_note": "PowerShell Get-Content -Raw pipeline invocation returned1; actual unchanged file checked with verbose format_path, 1 file already formatted/exit0. No formatter mutation or product result."
+}

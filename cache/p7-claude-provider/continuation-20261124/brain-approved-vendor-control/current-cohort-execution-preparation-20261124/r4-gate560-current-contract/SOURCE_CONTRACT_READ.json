@@ -1,0 +1,55 @@
+{
+  "scope": "CACHE_BINDING_FROM_ACTUAL_GATE_DIFF_NOT_SOURCE_ACCEPTANCE",
+  "recorded_at_utc": "2026-11-24T18:32:21.121542+00:00",
+  "observed_head": "84e3b971d5864ccd61c4b4152a40ae9f27331a75",
+  "baseline_head": "2861f0a7c098f6673dd6b0edc0e08d7bc967f2e6",
+  "Gate_before_sha256": "d52f82a70ded3fb8ec044900f429c1c28653d6f8ca2acf3b6839d099d8653182",
+  "Gate_after_sha256": "56083f3f1a41b3f40922ef6034984ab0e27e974cc28c747f67b3c3e89e73bec3",
+  "actual_diff": {
+    "changed_functions": [
+      "router_role_inner_main",
+      "router_role_main"
+    ],
+    "changed_branch": "job.root_control == core-trade-portal only",
+    "change": "Add linux_default_ca_control.py to the actual pin map in both native report production and host findings.",
+    "other_Gate_bytes_held": true
+  },
+  "approved_contract_held": {
+    "direct_dispatch": 8667,
+    "courier": 4564,
+    "required_source": 8355,
+    "native_findings": 9559,
+    "public_validator": 9730,
+    "helper_approved_entry": 5047,
+    "helper_install_and_restart": 4757,
+    "helper_no_ELF_execution": 4970,
+    "separate_synthetic_required": false,
+    "actual_source_tree_root_channel_and_deadlines": "Original unchanged contract; new Gate SHA is naturally part of source/courier and root_control_source."
+  },
+  "current_required_source_sha256": {
+    "scripts/linux_gate.py": "56083f3f1a41b3f40922ef6034984ab0e27e974cc28c747f67b3c3e89e73bec3",
+    "scripts/linux_si9_root_control.py": "afcaaae1d9bb9da620464ce581d4713ccf679f8ca125c0686ad36539b5c032f7",
+    "scripts/deploy/build_claude_bundle.py": "bc758690a3ecc75e810e8436bd288501e59a83c6d6b0ec2ebd7d86a269d318ef",
+    "scripts/deploy/verify_claude_bundle.py": "7df1eac3f6ffe53c398053ec51b0b9a34b5bc867dbaef2b442d4edb8a41a5a1a",
+    "deps/locks/safebox.lock": "3543514eb79cd5cc7a8631efc1b71f93b0e33c3cee69e63886ca13f76944f98d",
+    "deploy/router/supervisor.py": "6be4cdd907fe52eb545dc6dd3cb790f10fa7831f8f8e89d17c639c59d4d05c65",
+    "deploy/router/supervisor_image.py": "582ccd7eb011a3248f7b78ee3d4311f7bac83e210898829a2c9f9063b5ab50af",
+    "deploy/router/trader_release.py": "18fa2f70f7ccbbe121882b379676633b6b994a434497131da4cdcce76eefd678",
+    "deploy/router/release_manifest.py": "6cda1dd2ead52f852dfda20119e8307bddb205f0b1cdda5cb6bfc227be4d10bb",
+    "deploy/router/brain_cli_install.py": "00c29b13e4c6425e1fa4fd2ea0d2003cf543d35e92d07a7b9929c10036da271a",
+    "deploy/router/brain_root_policy.py": "d767df33e093fedd70660a5eacad77f2ef79f5e374dfa4beebb5dc2c2362087c",
+    "deploy/router/brain_spawn_helper.py": "5b73edeac54c39e81d887bdaf482088a9c28ceb31f57070aa8a95f6ca2da21d8",
+    "deploy/router/brain_account_homes.py": "1764b7a80251c7f4c377bcf7128c2201ee29dfbf349fc2fe5c4cd714a9aac9e8"
+  },
+  "driver": {
+    "prior_sha256": "cbe0df896034329eb30e608a582ca2aefa3ba3c7d5985e0af44e33cc074d569c",
+    "sha256": "8a2f387faa13976a35772440006d89147e30d7ba7feb49d3be7a371de2e2d7c0",
+    "only_two_literal_replacements": true,
+    "inverse_to_R3_bytes_equal": true,
+    "SOURCE_review_admission_B_requiredA_and_lifecycle_held": true
+  },
+  "current_whole_source_review": "NOT_DELIVERED",
+  "current_B_requiredA": "NOT_DELIVERED",
+  "delivery_created": false,
+  "source_or_product_or_driver_import_or_execution_or_SSH": false
+}

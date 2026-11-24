@@ -1,0 +1,129 @@
+{
+  "recorded_utc": "2026-11-24T18:32:30.950301+00:00",
+  "reviewer": "/root/p6_integrated_review",
+  "review_identity": "SAME independent integrated Phase6 review; contextual ordinary join/input matching only. No repeated review of unchanged DEFAULT9 or Source17.",
+  "status": "ACTUAL_CURRENT_COMPONENT_SOURCE_CLOSED0_B_A_NATIVE_PENDING",
+  "literal_current_component_source": "Source0",
+  "head": "84e3b971d5864ccd61c4b4152a40ae9f27331a75",
+  "base": "e7f65d8c77cb609de690a249db6f60cb65a5aaef",
+  "tree": "45e22258d4b8b537682d4bdd39a2a4736e7a0527",
+  "worktree_at_read": {
+    "head": "84e3b971d5864ccd61c4b4152a40ae9f27331a75",
+    "status_porcelain": []
+  },
+  "ordinary_merge_edges": {
+    "84e3b971d5864ccd61c4b4152a40ae9f27331a75": "84e3b971d5864ccd61c4b4152a40ae9f27331a75 557fc67d3602615438f6c22f9653332d824faf6d cb89f83505a794c6fcf4f423f26d13d1f5ffbb00",
+    "557fc67d3602615438f6c22f9653332d824faf6d": "557fc67d3602615438f6c22f9653332d824faf6d e7f65d8c77cb609de690a249db6f60cb65a5aaef 26ec2fa8590aebd5ee2009617cbb8df39c734580"
+  },
+  "proofs": {
+    "h3": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-phase-join-01a20b61\\returned-h3-join-v1\\SOURCE-GUARD.json",
+      "sha256": "c876597a1ce7f6e3c8a7e1e3489cb2d450c6097782a7e2b06819f8dbc178b198",
+      "incoming": "26ec2fa8590aebd5ee2009617cbb8df39c734580",
+      "prior": "e7f65d8c77cb609de690a249db6f60cb65a5aaef"
+    },
+    "default": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-phase-join-01a20b61\\returned-default-join-v1\\SOURCE-GUARD.json",
+      "sha256": "07a44da5e1ab864d74605518a5ce2f7a4afe704812c8f65288224d4239dd6344",
+      "incoming": "cb89f83505a794c6fcf4f423f26d13d1f5ffbb00",
+      "prior": "557fc67d3602615438f6c22f9653332d824faf6d"
+    }
+  },
+  "actual_current_source_pins": {
+    "tests/hardening/h3/test_write_paths.py": "25754e7580bfa8cf039a343bf37a50d0d521349e7a068a48b95e2671ac5abd57",
+    "scripts/linux_default_ca_control.py": "ca83a3d376b1651b1bfbd109497f3a21258216b706b12f725c7aed74dc0acd4e",
+    "scripts/linux_gate.py": "56083f3f1a41b3f40922ef6034984ab0e27e974cc28c747f67b3c3e89e73bec3",
+    "scripts/linux_trade_portal_control.py": "b90bbc9203cdbff13433f418621520cdaca9c2202f4828c84c2950c2ddffd88b",
+    "scripts/linux_trade_portal_data.py": "b94dc042be5b822f0f7aac3608632ae1c713463cb3af375dea17fc4580fb2a2d",
+    "scripts/native_default_ca.py": "745a53f942dcccf3b648b52a6045206501ed9d6e80af09701ecae7ee003d7e36",
+    "tests/unit/service/default_ca_native_controls.py": "d9f187fdeb91a9b66eeee56ff203597f51389d87fbf992f509265652f77b8f83",
+    "tests/unit/service/default_ca_native_inputs.py": "271050e63085ab2fd99f043d0a53fac76c239fcb42091fede2e6676f37460ca3",
+    "tests/unit/service/default_ca_native_issuer.py": "d63c9cc54ed9fe6d3b0682a6a1e7d442081d52715d8dc1bfcdf7122ff30dba64",
+    "tests/unit/service/test_default_ca_native_controls.py": "39edaca0d1b35e9256c684cff58e4c5fa36f146cd2c644187701729204d02d25"
+  },
+  "actual_changed_source_test_paths": [
+    "scripts/linux_default_ca_control.py",
+    "scripts/linux_gate.py",
+    "scripts/linux_trade_portal_control.py",
+    "scripts/linux_trade_portal_data.py",
+    "scripts/native_default_ca.py",
+    "tests/hardening/h3/test_write_paths.py",
+    "tests/unit/service/default_ca_native_controls.py",
+    "tests/unit/service/default_ca_native_inputs.py",
+    "tests/unit/service/default_ca_native_issuer.py",
+    "tests/unit/service/test_default_ca_native_controls.py"
+  ],
+  "outside_10_all_source_test_bytes_held": true,
+  "DEFAULT9_exact_previous_source0": {
+    "head": "70c3f0e20ac8c2d78c2e03e6d4f7d6adde9acbc4",
+    "review_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-default-native-control-01a20b61\\v2-resource-causal\\independent-review.json",
+    "review_sha256": "fd55c5ed0b5d5e6b9f2dddb07f9e639cd05ca51565e96fdfd15beeeeed8d47c0",
+    "all9_byte_identical_actual_current": true,
+    "source17_src_deploy_current_c7f2_Kernel_IMAGE_None_budgets_held": true,
+    "functional16_scope": "Reused exact16GREEN673e diagnostic input only, no current whole qualification upgrade."
+  },
+  "H3_test_context": {
+    "incoming": "26ec2fa8590aebd5ee2009617cbb8df39c734580",
+    "sha256": "25754e7580bfa8cf039a343bf37a50d0d521349e7a068a48b95e2671ac5abd57",
+    "actual_current_byte_exact_incoming": true,
+    "old_assert_AST_multiset_preserved": 112,
+    "new_total_assert_nodes": 114,
+    "new_assert_nodes": 2,
+    "scope": "Test-only returned reference-scanner repair; source matching and old assertion preservation only, no new product source behavior or repeated code review.",
+    "P5_result_ownership": "P5 source PG3ca0/own3file B/A are not current Root outcomes and are not asserted GREEN here."
+  },
+  "meaningful_mutation_reuse": {
+    "head": "9e174ed390cb264009061f9737278bedd73e1dd1",
+    "archive_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\p6-default-native-control-01a20b61\\MUT-P6-DEFAULT9-INPUT-B.zip",
+    "archive_sha256": "6fba4dc9dc749ff45217e3c2b5da57c4be215413290db641b71255b98605b3b3",
+    "crc6_verified": true,
+    "outcomes": {
+      "failed": 1,
+      "passed": 1
+    },
+    "failure_id": "tests/unit/service/test_default_ca_native_controls.py::test_launch_key_pipe_close_failure_retains_actual_kernel_debt",
+    "fingerprint": "5cf32de388c41869f11a837fdb49704830b29fce78f7d23da454d8950e426520",
+    "causal_assertion": [
+      "E   AssertionError: assert ('fd', 11) in []"
+    ],
+    "semantic_delta_actual_Git_verified": "ONLY temporary key-pipe cleanup call Kernel._close_spawn_owned\u2192os.close; inverse exact healthy module. Actual tests byte-held current, no test-only source forgery.",
+    "candidate_never_mutated": true,
+    "result": "KILLED; meaningful healthy matched positive retained. No native/default/whole acceptance."
+  },
+  "current_tool": {
+    "tool_sha256": "15fdb4338dc02e17cba0b00d64136e00f155c1128cb9985a9556f00923d093cc",
+    "helper_sha256": "88a43925104dd7a1b6b1494a8f3afded66164623f836db9a13348ab82a6a6210",
+    "prior_source0_review": "0ab4cb0faa9d2c6c44dd859f9efd08ce573e5f67af71c615541e56c3370e6681",
+    "no_tool_edits_by_reviewer": true
+  },
+  "new_contextual_findings": [],
+  "current_component_source_disposition": "Source0: exact reviewed returned DEFAULT9 source, bounded H3 test change, ordinary merge context and all remaining inputs held. This is a component-source record, not whole-phase/gate acceptance.",
+  "remaining_acceptance": {
+    "full_pre_gate_and_x86_B_A": "OPEN; parent Root owns one original qualify.py run on exact84e/boundede7. No outcome asserted/read by reviewer.",
+    "native": "OPEN; fresh official Phase6=test existing180s/load/sourceclosure/wheels/Root_issuer1010_FD7_Portal1002/STOP_CONT_cancel_retirement/default witnesses required.",
+    "production_budgets": "None/HOLD; no timing proposal/approval here.",
+    "installed_IMAGE_default_SF1_calendar_device_trust": "OPEN",
+    "whole_PAPER_durable_restart_phase_finaltrain_release_deploy": "OPEN",
+    "P5_financial_and_other_phase_duties": "Remain owner-controlled; no waiver or result transfer.",
+    "historical_red_receipts": "Preserved as history; not normalized by current source record."
+  },
+  "review_actions": {
+    "source_tool_edits": false,
+    "product_imports_or_Windows_tests": false,
+    "Docker_qualify_native_SSH": false,
+    "Root_ACK_retire": false,
+    "cache_evidence_only": true
+  },
+  "sync": {
+    "start_session": 86563,
+    "result": "pending normal sync terminal at record; preserve lock",
+    "finish": "normal sync after recording pending"
+  },
+  "acceptance": {
+    "actual_current_component_source0": true,
+    "current_x86_B_A_green": false,
+    "native": false,
+    "default": false,
+    "whole_phase": false
+  }
+}

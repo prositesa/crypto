@@ -1,0 +1,54 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\P5-H3-CURRENT-5cec6b-B",
+ "label": "P5-H3-CURRENT-5cec6b-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "P5-H3-CURRENT-5cec6b-B",
+  "--",
+  "tests/hardening/h3/test_gate_adversary.py",
+  "tests/hardening/h3/test_secret_canary.py",
+  "tests/hardening/h3/test_write_paths.py"
+ ],
+ "before": {
+  "utc": "2026-11-24T18:21:32Z",
+  "head": "5cec6bc3201e3aec181ec845bcb05c2768697f59",
+  "tree": "409bd500d3e8876b5f07bdab7ad02cea5948a079",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2698,
+  "tracked_index_sha256": "b163c1df471f8ef1c42ce905b9c5f12db76df11c23899fd2edb2bad4d39638b4"
+ },
+ "after": {
+  "utc": "2026-11-24T18:23:43Z",
+  "head": "5cec6bc3201e3aec181ec845bcb05c2768697f59",
+  "tree": "409bd500d3e8876b5f07bdab7ad02cea5948a079",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2698,
+  "tracked_index_sha256": "b163c1df471f8ef1c42ce905b9c5f12db76df11c23899fd2edb2bad4d39638b4"
+ },
+ "scope": {
+  "base": "5f2f43fae104b652704340d786996909d59f6284",
+  "delta": true,
+  "leg": "B",
+  "required": [
+   "tests/hardening/h3/test_gate_adversary.py",
+   "tests/hardening/h3/test_secret_canary.py",
+   "tests/hardening/h3/test_write_paths.py"
+  ],
+  "platform": "x86",
+  "x86_only_mutation_policy": []
+ },
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 0,
+ "result_lines": [
+  "GREEN P5-H3-CURRENT-5cec6b-B: pytest-B"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 341572
+}

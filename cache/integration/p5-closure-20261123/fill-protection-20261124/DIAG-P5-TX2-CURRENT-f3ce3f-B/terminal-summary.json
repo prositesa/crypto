@@ -1,0 +1,66 @@
+{
+  "label": "DIAG-P5-TX2-CURRENT-f3ce3f-B",
+  "head": "f3ce3f5745ca217412a2c58c6e9a9eb92570ee2e",
+  "verdict": "RED",
+  "findings": [
+    "step pytest-B failed with exit 1",
+    "step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+    "failed: tests/unit/service/test_native_paper_fill_protection.py::test_delayed_fill_reaches_durable_cover_or_flat",
+    "error: tests/unit/service/test_native_paper_fill_protection.py::test_delayed_fill_reaches_durable_cover_or_flat"
+  ],
+  "started_utc": "2026-11-24T18:25:52.206447+00:00",
+  "machine": "x86_64",
+  "python": "3.14.8",
+  "max_rss_kib": 307844,
+  "steps": {
+    "snapshot": {
+      "exit": 0,
+      "seconds": 94.4,
+      "tail": "{\"files\": 2699, \"directories\": 205, \"skipped\": 0}",
+      "files": 2699,
+      "directories": 205,
+      "skipped": 0
+    },
+    "install": {
+      "exit": 0,
+      "seconds": 1.7,
+      "tail": ""
+    },
+    "pytest-B": {
+      "exit": 1,
+      "seconds": 31.7,
+      "tail": "",
+      "report": {
+        "exit_status": 1,
+        "outcomes": {
+          "error": 1,
+          "failed": 1
+        },
+        "deselected": 0,
+        "failures": [
+          {
+            "id": "tests/unit/service/test_native_paper_fill_protection.py::test_delayed_fill_reaches_durable_cover_or_flat",
+            "kind": "failed",
+            "fingerprint": "a33b4687319057acd6cae9408278f0456a3c949f1092aec792fa6d31a7a27727",
+            "lines": [
+              "E   trader.risk.memory_store.InvalidCommit: PAPER_PROTECTION_VERIFIED_COVER_OR_FLAT_STILL_OWED"
+            ]
+          },
+          {
+            "id": "tests/unit/service/test_native_paper_fill_protection.py::test_delayed_fill_reaches_durable_cover_or_flat",
+            "kind": "error",
+            "fingerprint": "6f98adad09e3bf8bfb059ed1a8b97b1e1be8d392a062e3414cc288eb98792d37",
+            "lines": [
+              "E   TypeError: Object of type RetainedJob is not JSON serializable",
+              "E   when serializing dict item '_budget_target'",
+              "E   when serializing list item 0",
+              "E   when serializing dict item 'events'"
+            ]
+          }
+        ],
+        "skips": {},
+        "skip_ids": {}
+      }
+    }
+  }
+}

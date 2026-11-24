@@ -1,0 +1,153 @@
+{
+  "status": "ACTUAL_SOURCE_CLOSED0_FOCUSED_DIAGNOSTIC16_GREEN_MUTANT_KILLED_NOT_PHASE",
+  "head": "cb89f83505a794c6fcf4f423f26d13d1f5ffbb00",
+  "source_head": "70c3f0e20ac8c2d78c2e03e6d4f7d6adde9acbc4",
+  "base": "7a7cf63af09fe13a52a1790fda259612ccc02dd8",
+  "branch": "codex/p6-default-native-controls-01a20b61",
+  "source9": {
+    "scripts/linux_default_ca_control.py": {
+      "sha256": "ca83a3d376b1651b1bfbd109497f3a21258216b706b12f725c7aed74dc0acd4e",
+      "git_blob": "d591caee8e50d65c06051372afdd4bcd4401f633"
+    },
+    "scripts/native_default_ca.py": {
+      "sha256": "745a53f942dcccf3b648b52a6045206501ed9d6e80af09701ecae7ee003d7e36",
+      "git_blob": "4444b06b6a92d14dea6d833dd0c618e9ea8876fb"
+    },
+    "scripts/linux_trade_portal_control.py": {
+      "sha256": "b90bbc9203cdbff13433f418621520cdaca9c2202f4828c84c2950c2ddffd88b",
+      "git_blob": "4503b680e649618bd1ecfcf3f1474cac061e1259"
+    },
+    "scripts/linux_gate.py": {
+      "sha256": "56083f3f1a41b3f40922ef6034984ab0e27e974cc28c747f67b3c3e89e73bec3",
+      "git_blob": "844676133c2b429998c763355a41009122bedb7e"
+    },
+    "scripts/linux_trade_portal_data.py": {
+      "sha256": "b94dc042be5b822f0f7aac3608632ae1c713463cb3af375dea17fc4580fb2a2d",
+      "git_blob": "ede9cec09ded48bdd9a23be65ac691a5d305f7f3"
+    },
+    "tests/unit/service/default_ca_native_controls.py": {
+      "sha256": "d9f187fdeb91a9b66eeee56ff203597f51389d87fbf992f509265652f77b8f83",
+      "git_blob": "928bef60fd9765e0d841f668a898df03232f8436"
+    },
+    "tests/unit/service/default_ca_native_issuer.py": {
+      "sha256": "d63c9cc54ed9fe6d3b0682a6a1e7d442081d52715d8dc1bfcdf7122ff30dba64",
+      "git_blob": "1981d49cdfe12fc9e572e3c1d1f9bfeb2ae3a979"
+    },
+    "tests/unit/service/default_ca_native_inputs.py": {
+      "sha256": "271050e63085ab2fd99f043d0a53fac76c239fcb42091fede2e6676f37460ca3",
+      "git_blob": "d1222b410fee1c3a09600512a28154ede5fda261"
+    },
+    "tests/unit/service/test_default_ca_native_controls.py": {
+      "sha256": "39edaca0d1b35e9256c684cff58e4c5fa36f146cd2c644187701729204d02d25",
+      "git_blob": "5d0b36c1e95b6dc0d1436b3499d2e215224d67df"
+    }
+  },
+  "source9_byte_exact70c_review_and_green": true,
+  "claim": "6fa6e6296eb6031a17eee29cc8b3b85b3a398502",
+  "pre_source_sync": "21358 terminalLOCK_HELD preserved",
+  "review_sha256": "fd55c5ed0b5d5e6b9f2dddb07f9e639cd05ca51565e96fdfd15beeeeed8d47c0",
+  "review_path": "independent-review.json",
+  "static9_sha256": "8682eafa813bce43637402be48171c506f720db9b65a6c0ace3800ad30e5e98a",
+  "actual_source_guard_sha256": "8c96970884eb13975cbf0778890f5446d0679d72130277aebc6b29ba48d6b14d",
+  "actual_causal_baselines": [
+    {
+      "head": "bb31119821d3a1cec5b44f6357af126ea97340e8",
+      "outcomes": {
+        "failed": 8,
+        "passed": 8
+      },
+      "archive_sha256": "c05dc9440e0e6552f155771bad10a062c5704e85373046575fd1c4c38ab7b51a",
+      "fixture_masked_one_connect_subject": true
+    },
+    {
+      "head": "89b8a0e35313bcdf07a9c6185ef865657cc92f98",
+      "outcomes": {
+        "failed": 1,
+        "passed": 1
+      },
+      "actual_subject": "postexpiry bytes sent",
+      "fingerprint": "82a4cc8bf79dc6743bbd0ff0178067d72cd7fbd408605386f26718eb66a54bf6",
+      "archive_sha256": "2fda130337a13b30c517803daa6d6544c3186a54dfbf1ab3dfb6c6af8518387d"
+    }
+  ],
+  "healthy_diagnostic": {
+    "label": "DIAG-P6-DEFAULT9-REPAIR-B",
+    "head": "70c3f0e20ac8c2d78c2e03e6d4f7d6adde9acbc4",
+    "passed": 16,
+    "step_seconds": 2.1,
+    "skips": 0,
+    "deselected": 0,
+    "archive_sha256": "673e9242f40e7996cd2032bd1a512116baf62ab06a10c297d71e2cbac5459afa",
+    "qualifying": false
+  },
+  "mutation": {
+    "head": "9e174ed390cb264009061f9737278bedd73e1dd1",
+    "never_merge_branch": "codex/mut-p6-default-input-debt-70c3-01a20b61-never-merge",
+    "baseline_reused": "673e9242f40e7996cd2032bd1a512116baf62ab06a10c297d71e2cbac5459afa",
+    "label": "MUT-P6-DEFAULT9-INPUT-B",
+    "killed": true,
+    "outcomes": {
+      "failed": 1,
+      "passed": 1
+    },
+    "healthy_positive": "test_launch_key_pipe_real_close_healthy",
+    "causal_negative": "test_launch_key_pipe_close_failure_retains_actual_kernel_debt",
+    "exact_actual_cause": "('fd',11) notin[] actualretainedFD debt lost",
+    "fingerprint": "5cf32de388c41869f11a837fdb49704830b29fce78f7d23da454d8950e426520",
+    "step_seconds": 1.9,
+    "all_findings_preserved": 2,
+    "archive_sha256": "6fba4dc9dc749ff45217e3c2b5da57c4be215413290db641b71255b98605b3b3",
+    "archive_files_crc_bytes": 6,
+    "guard_sha256": "16ff409c912a7a3536db1cb30f9f1a6d4b337da414e4ed325a31cfc88b710dbe",
+    "patch_sha256": "413b3770dea01da46048c8ba7de5a9be91817f049cb8a1ca996d722a4f2b915f",
+    "owned_frozen_removed": true,
+    "named_worktree_cleanup_pending": false,
+    "candidate_source_unchanged": true,
+    "native": 0,
+    "named_worktree_removed": true,
+    "never_merge_remote_final_head": "cc151ee476f1c13cce1e4ca66eab0063450e192a",
+    "cleanup": "clean exactHEAD/branch/remote/nested/markers verified, ordinary worktree remove; no force"
+  },
+  "payload_reference_map": {
+    "path": "PAYLOAD-REFERENCE-INPUTS.json",
+    "sha256": "066717b693ee6bafcd0d78cb9391f3b15d5019a2f36a0a77c90c4e5de60d609e",
+    "original27_unchanged": true,
+    "current3_names": [
+      "trader_safebox_bootstrap-0-py3-none-any.whl",
+      "source.json",
+      "safebox.lock"
+    ],
+    "count": 30,
+    "no_new_wheel_zip_copy_or_rehash": true
+  },
+  "preserved_initial_delivery": "v1/DELIVERY.json8c20 /NATIVE-DEFAULT-DELIVERY.zipc366",
+  "all_owned_frozen_and_mutant_named_worktrees_removed": true,
+  "candidate_worktree_retained_for_root_custody": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-default-native-controls-01a20b61",
+  "native_jobs": 0,
+  "full_pre_gate_B_A_jobs": 0,
+  "shared_tool_edits": 0,
+  "root_or_source17_edits": 0,
+  "production_budgets": null,
+  "actual_p6_profile_at_read": "Root-owned a010 DAC/sshd actualtest .3 resolved atread only, fresh officialpreconditions remain",
+  "remaining": [
+    "Root contextual ordinary merge on its carrier (currentEnum2 disjoint), preserve c7f2/newrename/HFledger union",
+    "Full current shared preGate/tool-selected affected LinuxB+requiredA under Root coordinator after actual joinedsource; no manual scope narrowing",
+    "Original same180s official closed core-trade-portal native on Phase6 test .3 only, actualload/namespace/FD/caps/noPIDdebt and complete closure/wheels/inputpins",
+    "Actual installed IMAGE/default SafeBox activation/SF1/Root startup, current nativeCA/watch/cancel/PortalFD7 and production timing budget proposal/review/adoption",
+    "Existing calendar algorithm unit controls reused exactsource; no fake native elapsed days",
+    "Device CA trust/pairing/renewal/fullPhase6/PAPER durable+restart/finaltrain/release/deploy remainOPEN"
+  ],
+  "returned_paths_to_root": [
+    "scripts/linux_default_ca_control.py",
+    "scripts/native_default_ca.py",
+    "scripts/linux_trade_portal_control.py",
+    "scripts/linux_gate.py",
+    "scripts/linux_trade_portal_data.py",
+    "tests/unit/service/default_ca_native_controls.py",
+    "tests/unit/service/default_ca_native_issuer.py",
+    "tests/unit/service/default_ca_native_inputs.py",
+    "tests/unit/service/test_default_ca_native_controls.py"
+  ],
+  "new_edits_or_jobs_after_custody_return_forbidden_until_root_resumes": true,
+  "final_sync_pending": true
+}

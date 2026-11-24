@@ -7,6 +7,7 @@ import json
 import sys
 import threading
 import traceback
+from time import perf_counter_ns, thread_time_ns
 from typing import TYPE_CHECKING, Any
 
 import pytest
@@ -17,6 +18,9 @@ from trader.adapters.paper.venue import PaperVenue
 from trader.execution import protection as protection_module
 from trader.execution.guard import Guard
 from trader.risk.memory_store import InvalidCommit
+from trader.store.repos import paper as paper_repository_module
+from trader.store.repos.events import read_events
+from trader.store.writer_thread import WriterThread
 from trader.sys.service import paper_protection_records as records_module
 from trader.sys.service import paper_protection_source as source_module
 from trader.sys.service.retained_job import RetainedJob
@@ -30,9 +34,11 @@ from trader_domain.risk_money import LiquidationStatus
 from trader_domain.venue_models import AlgoRequest, OrderRequest
 
 if TYPE_CHECKING:
-    from collections.abc import Iterator
+    from collections.abc import Callable, Iterable, Iterator
 
     from tests.unit.service.test_native_paper_initial_state import InitialInputs
+    from trader.store.connection import ReaderConnection, WriterConnection
+    from trader.store.repos.events import OutboxEvent
     from trader.store.repos.paper_protection import PaperProtectionOrigin
     from trader_domain.paper_ports import PaperEngineRecord
     from trader_domain.venue_models import VenuePosition, VenueScope
@@ -194,6 +200,59 @@ def _uncapped_budget_interval(
     return (initial - final) * 1000
 
 
+def _new_cost_aggregates() -> dict[str, Any]:
+    return {
+        "semantics": "HIERARCHICAL_INCLUSIVE_NONADDITIVE",
+        "clock_role": "DIAGNOSTIC_ONLY_NOT_CONTROL",
+        "diagnostic_overhead": "NOT_ISOLATED",
+        "late_physical_body_may_outlive_call": True,
+        "pure_executor_queue_ns": "UNKNOWN",
+        "json_cpu_ns": "UNMEASURED",
+        "inline_writer_calls_unmeasured": 0,
+        "spans": {
+            name: {
+                "started": 0,
+                "completed": 0,
+                "exceptions": 0,
+                "wall_ns_inclusive": 0,
+                "thread_cpu_ns_inclusive": None if name == "writer_admission_queue_prelude" else 0,
+                "max_wall_ns_inclusive": 0,
+            }
+            for name in (
+                "retained_worker",
+                "writer_call",
+                "writer_admission_queue_prelude",
+                "writer_operation",
+                "repository_sync",
+                "repository_sync.read_events",
+            )
+        },
+    }
+
+
+def _begin_cost(row: dict[str, Any], name: str) -> tuple[int, int]:
+    row["performance"]["spans"][name]["started"] += 1
+    return perf_counter_ns(), thread_time_ns()
+
+
+def _finish_cost(row: dict[str, Any], name: str, started: tuple[int, int], *, failed: bool) -> None:
+    wall_ns, cpu_ns = perf_counter_ns() - started[0], thread_time_ns() - started[1]
+    span = row["performance"]["spans"][name]
+    span["completed"] += 1
+    span["exceptions"] += int(failed)
+    span["wall_ns_inclusive"] += wall_ns
+    span["thread_cpu_ns_inclusive"] += cpu_ns
+    span["max_wall_ns_inclusive"] = max(span["max_wall_ns_inclusive"], wall_ns)
+
+
+def _cost_snapshot(row: dict[str, Any]) -> dict[str, Any]:
+    cost = row["performance"]
+    return {
+        **{name: value for name, value in cost.items() if name != "spans"},
+        "spans": {name: span.copy() for name, span in cost["spans"].items()},
+    }
+
+
 def _retained_budget_report(jobs: list[dict[str, Any]]) -> list[dict[str, Any]]:
     report = []
     for job in jobs:
@@ -214,7 +273,7 @@ def _retained_budget_report(jobs: list[dict[str, Any]]) -> list[dict[str, Any]]:
             row["calls"], "start", "collect", row["wait_ms"]
         )
         row["pure_json_cpu_time"] = "UNMEASURED"
-        row["writer_queue_and_body_time"] = "UNMEASURED"
+        row["performance"] = _cost_snapshot(job)
         errors = job.get("_errors", {})
         row["original_seconds_errors"] = {role: _error(error) for role, error in errors.items()}
         report.append(row)
@@ -256,6 +315,7 @@ def _partial_budget_snapshot(
                 "repeated_calls": job["repeated_calls"].copy(),
                 "original_seconds_error_roles": list(job.get("_errors", {}).copy()),
                 "after_subject_horizon_association": association,
+                "performance": _cost_snapshot(job),
             }
         )
     failure = row.get("budget_at_error")
@@ -315,10 +375,18 @@ def protection_cause(  # noqa: C901, PLR0915 -- One bounded temporary install/te
     submit = source_module.submit_protection
     now = protection_module.ProtectionDesk._now
     seconds = RetainedJob._seconds
+    retained_run = RetainedJob._run
+    writer_call = WriterThread.call
+    repository_sync = paper_repository_module.PaperRepository._sync
+    # paper.py binds this exact defining function; patch only its local callsite alias.
+    repository_read_events = read_events
+    cost_scope = threading.local()
     active_place: dict[int, dict[str, Any]] = {}
     budget_target: Any = None
     budget_place: dict[str, Any] | None = None
     budget_thread: int | None = None
+    budget_writer: WriterThread | None = None
+    budget_repository: paper_repository_module.PaperRepository | None = None
     watchdog: asyncio.TimerHandle | None = None
     exception_snapshot_emitted = False
     overflow = 0
@@ -365,6 +433,109 @@ def protection_cause(  # noqa: C901, PLR0915 -- One bounded temporary install/te
             append({"kind": "original_venue_refusal", "original_exception": sys.exception()})
         return answer(venue, cause, snapshot, code=code)
 
+    def observed_retained_run[T](
+        job: RetainedJob[T], operation: Callable[[], T], deadline_ns: int
+    ) -> T:
+        place_row = budget_place
+        current = None if place_row is None else place_row["_budget_current"]
+        if job is not budget_target or current is None:
+            return retained_run(job, operation, deadline_ns)
+        previous = getattr(cost_scope, "current", None)
+        cost_scope.current = current, budget_writer, budget_repository
+        started = _begin_cost(current, "retained_worker")
+        failed = True
+        try:
+            result: T = retained_run(job, operation, deadline_ns)
+            failed = False
+            return result
+        finally:
+            _finish_cost(current, "retained_worker", started, failed=failed)
+            cost_scope.current = previous
+
+    def observed_writer_call[T](
+        owner: WriterThread,
+        operation: Callable[[WriterConnection], T],
+        *,
+        wait_timeout_ms: int | None = None,
+    ) -> T:
+        context = getattr(cost_scope, "current", None)
+        if context is None or owner is not context[1]:
+            return writer_call(owner, operation, wait_timeout_ms=wait_timeout_ms)
+        current = context[0]
+        if threading.get_ident() == owner._owner:
+            current["performance"]["inline_writer_calls_unmeasured"] += 1
+            return writer_call(owner, operation, wait_timeout_ms=wait_timeout_ms)
+        started = _begin_cost(current, "writer_call")
+
+        def measured_operation(writer: WriterConnection) -> T:
+            previous = getattr(cost_scope, "current", None)
+            previous_depth = getattr(cost_scope, "sync_depth", 0)
+            cost_scope.current, cost_scope.sync_depth = context, 0
+            body_started = _begin_cost(current, "writer_operation")
+            # Original _work invokes this after require_full: this is not pure queue.
+            elapsed = body_started[0] - started[0]
+            prelude = current["performance"]["spans"]["writer_admission_queue_prelude"]
+            prelude["started"] += 1
+            prelude["completed"] += 1
+            prelude["wall_ns_inclusive"] += elapsed
+            prelude["max_wall_ns_inclusive"] = max(prelude["max_wall_ns_inclusive"], elapsed)
+            failed = True
+            try:
+                result = operation(writer)
+                failed = False
+                return result
+            finally:
+                _finish_cost(current, "writer_operation", body_started, failed=failed)
+                cost_scope.current, cost_scope.sync_depth = previous, previous_depth
+
+        failed = True
+        try:
+            result = writer_call(owner, measured_operation, wait_timeout_ms=wait_timeout_ms)
+            failed = False
+            return result
+        finally:
+            _finish_cost(current, "writer_call", started, failed=failed)
+
+    def observed_sync(
+        repository: paper_repository_module.PaperRepository,
+        writer: WriterConnection,
+        scopes: Iterable[VenueScope],
+    ) -> None:
+        context = getattr(cost_scope, "current", None)
+        if context is None or repository is not context[2] or writer is not context[1]._writer:
+            return repository_sync(repository, writer, scopes)
+        current = context[0]
+        depth = getattr(cost_scope, "sync_depth", 0)
+        cost_scope.sync_depth = depth + 1
+        started = _begin_cost(current, "repository_sync")
+        failed = True
+        try:
+            repository_sync(repository, writer, scopes)
+            failed = False
+        finally:
+            _finish_cost(current, "repository_sync", started, failed=failed)
+            cost_scope.sync_depth = depth
+
+    def observed_read_events(
+        handle: ReaderConnection | WriterConnection, *, after: int, limit: int
+    ) -> tuple[OutboxEvent, ...]:
+        context = getattr(cost_scope, "current", None)
+        if (
+            context is None
+            or not getattr(cost_scope, "sync_depth", 0)
+            or handle is not context[1]._writer
+        ):
+            return repository_read_events(handle, after=after, limit=limit)
+        current = context[0]
+        started = _begin_cost(current, "repository_sync.read_events")
+        failed = True
+        try:
+            result = repository_read_events(handle, after=after, limit=limit)
+            failed = False
+            return result
+        finally:
+            _finish_cost(current, "repository_sync.read_events", started, failed=failed)
+
     def observed_seconds(job: Any, deadline_ns: int) -> float:
         place_row = budget_place
         loop_thread = budget_thread
@@ -391,6 +562,7 @@ def protection_cause(  # noqa: C901, PLR0915 -- One bounded temporary install/te
                     "repeated_calls": {},
                     "_work": None if observe is None else observe.f_locals.get("work"),
                     "work_argument_present": observe is not None and "work" in observe.f_locals,
+                    "performance": _new_cost_aggregates(),
                 }
                 jobs.append(current)
                 place_row["_budget_current"] = current
@@ -417,6 +589,7 @@ def protection_cause(  # noqa: C901, PLR0915 -- One bounded temporary install/te
 
     async def observed_place(desk: Any, cover: Any) -> None:
         nonlocal budget_target, budget_place, budget_thread, watchdog, exception_snapshot_emitted
+        nonlocal budget_writer, budget_repository
         row: dict[str, Any] = {
             "kind": "place",
             "observation_phase": "entered",
@@ -439,10 +612,18 @@ def protection_cause(  # noqa: C901, PLR0915 -- One bounded temporary install/te
             )
         previous = active_place.get(id(desk))
         active_place[id(desk)] = row
-        previous_budget = budget_target, budget_place, budget_thread
+        previous_budget = (
+            budget_target,
+            budget_place,
+            budget_thread,
+            budget_writer,
+            budget_repository,
+        )
         checkpoint = desk._checkpoint_owner
         runtime = None if checkpoint is None else checkpoint._owner.runtime
         budget_target = None if runtime is None else runtime._job
+        budget_writer = None if runtime is None else runtime._writer
+        budget_repository = None if runtime is None else runtime._paper
         row["_budget_target"] = budget_target
         budget_place, budget_thread = row, threading.get_ident()
         try:
@@ -459,7 +640,9 @@ def protection_cause(  # noqa: C901, PLR0915 -- One bounded temporary install/te
         else:
             row["observation_phase"] = "returned"
         finally:
-            budget_target, budget_place, budget_thread = previous_budget
+            budget_target, budget_place, budget_thread, budget_writer, budget_repository = (
+                previous_budget
+            )
             row.update(
                 status=cover.status,
                 incidents=tuple(cover.incidents),
@@ -544,6 +727,10 @@ def protection_cause(  # noqa: C901, PLR0915 -- One bounded temporary install/te
     monkeypatch.setattr(Guard, "run_due", observed_due)
     monkeypatch.setattr(source_module, "submit_protection", observed_submit)
     monkeypatch.setattr(RetainedJob, "_seconds", observed_seconds)
+    monkeypatch.setattr(RetainedJob, "_run", observed_retained_run)
+    monkeypatch.setattr(WriterThread, "call", observed_writer_call)
+    monkeypatch.setattr(paper_repository_module.PaperRepository, "_sync", observed_sync)
+    monkeypatch.setattr(paper_repository_module, "read_events", observed_read_events)
     try:
         yield rows
     finally:

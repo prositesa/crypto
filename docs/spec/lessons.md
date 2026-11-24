@@ -9,6 +9,10 @@ Lesson 82 (NO TEST RUNS ON WINDOWS, user 2026-11-12) stays in AGENTS.md section 
   run the affected architecture checks before an expensive authoritative gate. Preserve failed or
   interrupted runs; a focused pass never upgrades a RED whole gate to GREEN.
 
+- Released read-only fixture reconciliation (2026-11-24): update exact independent public-name and route oracles from measured retained contracts; a real shared-budget Lock/WeakKeyDictionary grant belongs only to its exact file and named uses, never global import roots. Give a strict metadata verb its actual public ReadResult/codec rows locally, preserving every other answer and the original all-verbs/zero-egress assertions. Prove old guards and assertion ASTs unchanged before the official Linux delta; fixture DATA is not installed/native schema evidence.
+
+- Released collection reconciliation (2026-11-24): compare the current constructor and actual read/registration refusal before adopting a repaired test. Retire only canceled private-authentication subjects, preserve all retained mathematical/financial/copy/repr assertions, and report definition bodies separately from decorator ASTs when a parametrization drops retired types. A lawful unregistered facade must be tested at missing-registration capture, without restoring canceled constructor fences or adding a redundant subject-derived oracle.
+
 - Execution contract preflight (user 2026-11-07, «من الان وطالع ماعاد نبي اخطاء تسوون الشي صح من البدايه»):
   before changing a capability, trace its actual consumed path from construction and startup through
   routing, original commit and retirement. Confirm the current concrete input/output types, model

@@ -75,6 +75,7 @@ from trader_safebox.guard.rules import Lane
 from trader_safebox.vault.clock import Clock
 from trader_safebox.vault.import_legacy import ImportOwner
 from trader_safebox.vault.init_owner import InitOwner
+from trader_safebox.vault.tls_owner import TlsInitOwner
 from trader_safebox.venues.common import ParamType
 from trader_safebox.wire import FaultPhase, GateEffect, GateOutcomeKind, NotReadyReason, Venue
 
@@ -1272,6 +1273,7 @@ class Listener:
         *,
         import_owner: ImportOwner | None = None,
         init_owner: InitOwner | None = None,
+        tls_owner: TlsInitOwner | None = None,
     ) -> None:
         """SI9 STUCK root-only ownership, never a protected gate capability.
 
@@ -1308,6 +1310,7 @@ class Listener:
                 init_owner.handle,
                 clock,
                 importer=None if import_owner is None else import_owner.handle,
+                tls_initializer=None if tls_owner is None else tls_owner.handle,
             )
         else:
             self._handler = (

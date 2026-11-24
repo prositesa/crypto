@@ -243,8 +243,10 @@ def test_account_modules_enter_closed_context_with_original_pins_and_wheels(
         "profile.sh",
         "release_manifest.py",
         "safebox_state.py",
+        "safebox_tls.py",
         "safebox_web.py",
         "sbox_release.py",
+        "sbox_tls_control.py",
         "sbox_health.py",
         "sshd_config",
         "supervisor.py",
@@ -253,7 +255,7 @@ def test_account_modules_enter_closed_context_with_original_pins_and_wheels(
         "wrappers.sh",
     }
     assert set(build.ROUTER_FILES) == router
-    assert len(router) == 28
+    assert len(router) == 30
     assert set(output) == router | {
         build.MANIFEST,
         "safe-box-wheels/safebox.lock",

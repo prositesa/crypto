@@ -100,7 +100,7 @@ RUN set -eux; \
     done
 COPY --chmod=0644 brain_spawn_helper.py brain_root_policy.py brain_release.py /usr/local/lib/trader-vps/
 COPY --chmod=0644 brain_account_operations.py /usr/local/lib/trader-vps/
-COPY --chmod=0644 safebox_state.py safebox_web.py sbox_release.py /usr/local/lib/trader-vps/
+COPY --chmod=0644 safebox_state.py safebox_tls.py safebox_web.py sbox_release.py sbox_tls_control.py /usr/local/lib/trader-vps/
 # SI9 ADV-12 first-start key owners (sbgk 1011, bench 1210) and Root's init step-0 pin publication.
 COPY --chmod=0644 adv12_keyowner.py adv12_pins.py /usr/local/lib/trader-vps/
 COPY --chown=0:0 --chmod=0555 brain_account_homes.py brain_clock_probe.py /usr/local/lib/trader-vps/

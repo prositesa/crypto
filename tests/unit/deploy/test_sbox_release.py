@@ -486,8 +486,12 @@ def test_image_pin_matches_the_actual_current_shipped_kernel_bytes() -> None:
 
 def test_unqualified_production_timing_cannot_start_or_modify_state(tmp_path: Path) -> None:
     before = list(tmp_path.iterdir())
+    transaction = owner.prepare(kernel())
+    assert transaction.setup_only
+    assert transaction.metadata is None
+    assert transaction.state == {}
     with pytest.raises(owner.SboxReleaseError, match="SBOX_ACTIVATION_TIMING_UNQUALIFIED"):
-        owner.prepare(kernel())
+        owner.Timing.production()
     assert list(tmp_path.iterdir()) == before
 
 

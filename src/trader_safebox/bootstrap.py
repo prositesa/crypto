@@ -30,6 +30,7 @@ from trader_safebox.vault.init_owner import (
     InitOwner,
     verify_bound_state,
 )
+from trader_safebox.vault.tls_owner import TlsInitOwner
 from trader_safebox.vault.vaultkey import KeyIntake, read_key_intake
 
 _UID = 1010
@@ -129,22 +130,49 @@ def _start(
     metadata: tuple[int, int, int] | None,
     owner: ImportOwner,
     initializer: InitOwner,
+    tls_owner: TlsInitOwner | None = None,
+    *,
+    setup_only: bool = False,
 ) -> int:
     """Normal serve only with a verified binding; every other start is the maintenance path."""
+    if setup_only:
+        for descriptor in metadata or ():
+            os.close(descriptor)
+        return sbx.bootstrap_maintenance(
+            import_owner=owner, init_owner=initializer, tls_owner=tls_owner
+        )
     if metadata is not None:
         bound = _bound(intake, metadata)
         if bound is not None:
-            return sbx.bootstrap_bound(bound)
-    return sbx.bootstrap_maintenance(import_owner=owner, init_owner=initializer)
+            return sbx.bootstrap_bound(bound, tls_owner=tls_owner)
+    return sbx.bootstrap_maintenance(
+        import_owner=owner, init_owner=initializer, tls_owner=tls_owner
+    )
+
+
+def _close_owners(
+    tls_owner: TlsInitOwner | None, initializer: InitOwner | None, owner: ImportOwner | None
+) -> None:
+    try:
+        if tls_owner is not None:
+            tls_owner.close()
+    finally:
+        try:
+            if initializer is not None:
+                initializer.close()
+        finally:
+            if owner is not None:
+                owner.close()
 
 
 def main() -> int:
     intake = None
     owner = None
     initializer = None
+    tls_owner = None
     owned_fd = True
     try:
-        if len(sys.argv) != 1:
+        if tuple(sys.argv[1:]) not in {(), ("--tls-setup",)}:
             return 78
         metadata = _native_process()
         owned_fd = False  # The existing parser owns/closes this exact descriptor on every path.
@@ -152,17 +180,20 @@ def main() -> int:
         # Missing/malformed keys never authorize normal mode or private state creation.
         owner = ImportOwner(intake, SystemClock())
         initializer = InitOwner(intake, SystemClock())
-        return _start(intake, metadata, owner, initializer)
+        tls_owner = TlsInitOwner(intake, SystemClock())
+        return _start(
+            intake,
+            metadata,
+            owner,
+            initializer,
+            tls_owner,
+            setup_only=tuple(sys.argv[1:]) == ("--tls-setup",),
+        )
     except (OSError, ValueError):
         return 78
     finally:
         try:
-            try:
-                if initializer is not None:
-                    initializer.close()
-            finally:
-                if owner is not None:
-                    owner.close()
+            _close_owners(tls_owner, initializer, owner)
         finally:
             if intake is not None:
                 for key in (intake.current, intake.next):

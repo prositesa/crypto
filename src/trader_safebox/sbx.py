@@ -136,6 +136,7 @@ from trader_safebox.vault.clock import Clock, SystemClock
 from trader_safebox.vault.import_legacy import ImportOwner
 from trader_safebox.vault.init_owner import BoundState, InitOwner
 from trader_safebox.vault.keys import KeyManager
+from trader_safebox.vault.tls_owner import TlsInitOwner
 from trader_safebox.wire import CeilingView, PermissionState, Venue
 
 COMMANDS: Final = ("selftest", "serve")
@@ -248,6 +249,7 @@ class Seams:
     """The active safe-box release (recorded with GO LIVE as his approved baseline, ADV-12); an
     empty or malformed one refuses GO LIVE."""
     bound_state: BoundState | None = None
+    tls_owner: TlsInitOwner | None = None
     """The actual native bound bootstrap context; never a release confirmation."""
     held_pins: PinTable | None = None
     """SI9: Root's held pin table from its read-only descriptor (the daemon never opens the Root
@@ -725,7 +727,14 @@ def _listeners(  # noqa: PLR0913 - every part explicit
                 "release.health": local.health,
                 "approval.initialize": local.initialize_approval,
             },
-            descriptor_handlers={"release.export": export.handle},
+            descriptor_handlers={
+                "release.export": export.handle,
+                **(
+                    {"tls.initialize": seams.tls_owner.handle}
+                    if seams.tls_owner is not None
+                    else {}
+                ),
+            },
         )
     listeners.extend(
         [
@@ -879,6 +888,7 @@ def serve_unrestored(
     stop: threading.Event,
     import_owner: ImportOwner | None = None,
     init_owner: InitOwner | None = None,
+    tls_owner: TlsInitOwner | None = None,
 ) -> int:
     """Run only the native root listener; leave every private state byte alone.
 
@@ -908,7 +918,9 @@ def serve_unrestored(
     )
     try:
         if init_owner is not None:
-            listener.start_root_maintenance(clock, import_owner=import_owner, init_owner=init_owner)
+            listener.start_root_maintenance(
+                clock, import_owner=import_owner, init_owner=init_owner, tls_owner=tls_owner
+            )
         elif import_owner is None:
             listener.start_root_maintenance(clock)
         else:
@@ -928,6 +940,7 @@ def _unrestored_main(
     *,
     import_owner: ImportOwner | None = None,
     init_owner: InitOwner | None = None,
+    tls_owner: TlsInitOwner | None = None,
 ) -> int:
     resource.setrlimit(resource.RLIMIT_NOFILE, (selftest.NOFILE, selftest.NOFILE))
     sys.setswitchinterval(SWITCH_INTERVAL_S)
@@ -942,7 +955,12 @@ def _unrestored_main(
     try:
         if init_owner is not None:
             return serve_unrestored(
-                layout, clock=clock, stop=stop, import_owner=import_owner, init_owner=init_owner
+                layout,
+                clock=clock,
+                stop=stop,
+                import_owner=import_owner,
+                init_owner=init_owner,
+                tls_owner=tls_owner,
             )
         if import_owner is None:
             return serve_unrestored(layout, clock=clock, stop=stop)
@@ -953,12 +971,19 @@ def _unrestored_main(
 
 
 def bootstrap_maintenance(
-    *, import_owner: ImportOwner | None = None, init_owner: InitOwner | None = None
+    *,
+    import_owner: ImportOwner | None = None,
+    init_owner: InitOwner | None = None,
+    tls_owner: TlsInitOwner | None = None,
 ) -> int:
     """The existing root-only path, never normal serve (the explicit acts' only listener)."""
     if init_owner is not None:
         return _unrestored_main(
-            production_layout(), SystemClock(), import_owner=import_owner, init_owner=init_owner
+            production_layout(),
+            SystemClock(),
+            import_owner=import_owner,
+            init_owner=init_owner,
+            tls_owner=tls_owner,
         )
     if import_owner is None:
         return _unrestored_main(production_layout(), SystemClock())
@@ -980,7 +1005,7 @@ def _serve_main(layout: Layout, clock: Clock, seams: Seams) -> int:
     return serve(layout, clock=clock, boot_id=read_boot_id(), stop=stop, seams=seams)
 
 
-def bootstrap_bound(bound: BoundState) -> int:
+def bootstrap_bound(bound: BoundState, *, tls_owner: TlsInitOwner | None = None) -> int:
     """SI9 default start once the bootstrap proved the binding: normal serve, never READY.
 
     Only ``trader_safebox.bootstrap`` reaches this, with the BoundState that
@@ -995,6 +1020,7 @@ def bootstrap_bound(bound: BoundState) -> int:
         production_seams(),
         keys=VaultKeys(KeyManager(bound.vault, clock)),
         bound_state=bound,
+        tls_owner=tls_owner,
         held_pins=bound.table,
     )
     return _serve_main(production_layout(), clock, seams)

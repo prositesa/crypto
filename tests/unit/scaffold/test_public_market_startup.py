@@ -622,6 +622,7 @@ def test_concurrent_archive_restart_requests_preserve_one_real_worker(workers: W
     assert all(result.returncode == 0 for result in results), [
         (result.stdout, result.stderr) for result in results
     ]
+
     def active_replacement(events: list[dict[str, Any]]) -> bool:
         stopped = {row["pid"] for row in events if row["event"] == "stopped"}
         active = [row for row in events if row["event"] == "ready" and row["pid"] not in stopped]

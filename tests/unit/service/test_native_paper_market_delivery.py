@@ -1528,6 +1528,7 @@ def _assert_setting_context(
 def _assert_setting_recheck(actual: _ActualSettingChain) -> None:
     """The real SYSTEM selection precedes a durable replacement approval and PRIMARY TX1."""
     owner, intent = actual.original.active.case.owner, actual.original.intent
+    receipts = owner._capture_root().receipts
     first = owner.lookup(EvaluationRequest(intent))
     assert first is not None
     replacement = owner.lookup(RecheckRequest(intent, first.records[-1].record_hash))
@@ -1550,8 +1551,9 @@ def _assert_setting_recheck(actual: _ActualSettingChain) -> None:
     assert not _entry_economic_predecessor_holds(
         before.economic_source,
         after.economic_source,
-        old.reservation_id,
+        first,
         after.reservation_ledger,
+        receipts,
     )
     assert after.recheck is not None
     assert after.recheck.prior_answer == first.answer

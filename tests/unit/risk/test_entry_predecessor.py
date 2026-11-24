@@ -253,10 +253,10 @@ def assert_committed_recheck_predecessor(
             one, "ADD", unit=terms.unit, root=terms.root_sha256, utc=terms.utc_ns
         )
         changed_pool = type(pool).model_validate(
-            pool.model_dump() | {name + "_terms": increased}, strict=True
+            dict(pool) | {name + "_terms": increased}, strict=True
         )
         cut = type(now).model_validate(
-            now.model_dump() | {"pools": (changed_pool, *now.pools[1:])}, strict=True
+            dict(now) | {"pools": (changed_pool, *now.pools[1:])}, strict=True
         )
         assert not _entry_economic_predecessor_holds(
             decided, changed_source(cut), known, ledger, receipts
@@ -265,13 +265,13 @@ def assert_committed_recheck_predecessor(
     state = now.states[0]
     engine = state.engines[0]
     changed_engine = type(engine).model_validate(
-        engine.model_dump() | {"leverage": engine.leverage + 1}, strict=True
+        dict(engine) | {"leverage": engine.leverage + 1}, strict=True
     )
     changed_state = type(state).model_validate(
-        state.model_dump() | {"engines": (changed_engine, *state.engines[1:])}, strict=True
+        dict(state) | {"engines": (changed_engine, *state.engines[1:])}, strict=True
     )
     cut = type(now).model_validate(
-        now.model_dump() | {"states": (changed_state, *now.states[1:])}, strict=True
+        dict(now) | {"states": (changed_state, *now.states[1:])}, strict=True
     )
     assert not _entry_economic_predecessor_holds(
         decided, changed_source(cut), known, ledger, receipts

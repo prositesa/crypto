@@ -6,10 +6,10 @@
  "target": "x86",
  "source": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-portal-01a20b61",
  "frozen": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\PRE-P6PORTAL-5284-B",
- "status": "LEG_RUNNING",
- "leg_launched": "POSSIBLE_UNTIL_RECEIPT",
+ "status": "RED",
+ "leg_launched": true,
  "owner_pid": 609504,
- "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\PRE-P6PORTAL-5284-B\\source.json",
+ "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\PRE-P6PORTAL-5284-B.json",
  "before": {
   "utc": "2026-11-24T07:54:40Z",
   "head": "5284c8f038ff469b2bb88ed15a385cbc4ca0495d",
@@ -26,5 +26,16 @@
   "tests/unit/dash/test_server.py"
  ],
  "scope_platform": "x86",
- "x86_only_mutation_policy": []
+ "x86_only_mutation_policy": [],
+ "gate_exit": 1,
+ "after": {
+  "utc": "2026-11-24T08:31:27Z",
+  "head": "5284c8f038ff469b2bb88ed15a385cbc4ca0495d",
+  "tree": "04092ea1613e27c1d9ce8465870d763e5db38da8",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2578,
+  "tracked_index_sha256": "18215fc56572e24d0f984c265e8098b77135fa4d26b4f6c8120e0467b1416f90"
+ },
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
 }

@@ -1,0 +1,67 @@
+{
+  "status": "BOUNDED_B421_A434_GREEN_NOT_PHASE_ACCEPTANCE",
+  "head": "eab8824041f6229f58a12516f8a3b146b465ef70",
+  "src_tree_equal_to_5284": "199262890eb3f6056d61da6edfef9dca66460de7",
+  "jobs": {
+    "PRE-P6PORTAL-0963-B": {
+      "head": "09636819fb1562508aa48fabac139c1ea60eb23c",
+      "base": "16732e66448214042d1fd4c8aad155b402985760",
+      "leg": "B",
+      "status": "RED",
+      "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+      "required": [
+        "tests/architecture/test_tripwires.py",
+        "tests/hardening/h3/test_tripwire_mutations.py"
+      ],
+      "archive_sha256": "1ef3bcf5315336be5da123c0fd4fa29022a9074d0d3b76aca8a5c38f8621630b",
+      "worktree_removed": true
+    },
+    "PRE-P6PORTAL-5284-B": {
+      "head": "5284c8f038ff469b2bb88ed15a385cbc4ca0495d",
+      "base": "16732e66448214042d1fd4c8aad155b402985760",
+      "leg": "B",
+      "status": "RED",
+      "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+      "required": [
+        "tests/architecture",
+        "tests/hardening",
+        "tests/unit/dash/test_server.py"
+      ],
+      "archive_sha256": "19e7377af8dcf2bcdec73e297666f84e48e464b1a8df6f6867b0563fe4ddb5da",
+      "worktree_removed": true
+    },
+    "PRE-P6PORTAL-EAB-B": {
+      "head": "eab8824041f6229f58a12516f8a3b146b465ef70",
+      "base": "5284c8f038ff469b2bb88ed15a385cbc4ca0495d",
+      "leg": "B",
+      "status": "GREEN",
+      "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+      "required": [
+        "tests/architecture/test_tripwires.py",
+        "tests/hardening/h3/test_tripwire_mutations.py"
+      ],
+      "archive_sha256": "92f14b0a3d01cfc73e3fcfc5db6acabe7cfd110f55932b14f56cf1c63f13663a",
+      "worktree_removed": true
+    },
+    "PRE-P6PORTAL-EAB-A": {
+      "head": "eab8824041f6229f58a12516f8a3b146b465ef70",
+      "base": "16732e66448214042d1fd4c8aad155b402985760",
+      "leg": "A",
+      "status": "GREEN",
+      "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+      "required": [
+        "tests/architecture/test_tripwires.py",
+        "tests/hardening/h3/test_tripwire_mutations.py",
+        "tests/unit/dash/test_server.py"
+      ],
+      "archive_sha256": "bec11692d472bc943b8c12cae1722e96b0f92cc448c247a6b4b75da712a59bf7",
+      "worktree_removed": true
+    }
+  },
+  "old_broad_job_stays_red": "2903PASS/1FAIL",
+  "reuse": "All src bytes/modes and other test inputs unchanged; only aggregate expectation repaired; source independent review CLOSED0 reused by exact src identity",
+  "review_sha256": "9a8dc23ecc56a026c2ebe0986536c98efea89ea8fb4cf12029933df4d34f064e",
+  "native_jobs": 0,
+  "default_hub_runtime_accepted": false,
+  "all11_phase6_exits": "OPEN_REQUIRES_FINAL_COHERENT_ACCEPTANCE"
+}

@@ -1,0 +1,14 @@
+[
+  {
+    "action": "check",
+    "exit": 1,
+    "stdout": "raise-within-try: Abstract `raise` to an inner function\n    --> scripts\\linux_gate.py:7634:13\n     |\n7632 |         selected = RouterTarget(host=host, port=port, name=target)\n7633 |         if getattr(link.target, \"name\", None) != selected.name:\n7634 |             raise UsageError(\"precondition selected target differs\")\n     |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n7635 |     except UsageError:\n7636 |         selected = None\n     |\n\nline-too-long: Line too long (107 > 100)\n    --> scripts\\linux_gate.py:7653:101\n     |\n7651 |         },\n7652 |         \"program_sha256\": PRECONDITION_CENSUS_SHA256,\n7653 |         \"command_sha256\": None if command is None else hashlib.sha256(command.encode(\"utf-8\")).hexdigest(),\n     |                                                                                                     ^^^^^^^\n7654 |         \"declaration_sha256\": None,\n7655 |         \"declared\": None,\n     |\n\nFound 2 errors.\n",
+    "stderr": ""
+  },
+  {
+    "action": "format",
+    "exit": 1,
+    "stdout": "",
+    "stderr": ""
+  }
+]

@@ -1,0 +1,18 @@
+{
+  "label": "DIAG-P6-CONTROL-IO-TEST-B",
+  "head": "b7f996ed01e01db708905755690ba29aa445e77b",
+  "frozen": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P6-CONTROL-IO-TEST-B",
+  "saved_ref": "codex/diag-p6-control-io-test-01a20b61-never-merge",
+  "grade": "DIAGNOSTIC_NOT_QUALIFYING",
+  "target": "test",
+  "native_jobs": 1,
+  "router_reason": "Real router NVMe/CPU and concurrent prefix-reader STOP durability timing is unresolved: unchanged x86 case measured 133646373ns on first run and 731222965ns/500ms refusal on second. One existing native observation with actual load; retain original deadline and actual refusal.",
+  "unchanged_actual_control_inputs": {
+    "src/trader/sys/service/control_fallback.py": "d688ff8b2c30cb5399388abb3d475d2395ce95c8dacb32a79a091416146880ed",
+    "src/trader/sys/service/control_fallback_files.py": "8f72dfb33f2d101845de64bdbb704c31df7c07726d7ec26d05fe86fad84f9cae",
+    "tests/unit/service/test_control_runtime.py": "20d723e2d4723d810349d49cf0d57659d350b28353c45efd8f5271162eb01321"
+  },
+  "selector": "tests/unit/service/test_control_runtime.py::test_real_system_clock_default_16mib_prefix_and_stop_observation",
+  "source_edited": false,
+  "phase_accepted": false
+}

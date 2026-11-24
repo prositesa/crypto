@@ -1,0 +1,55 @@
+{
+ "source": "290f1401e1bf9147f724339d14efbc0203527532",
+ "label": "DIAG-PUBLIC-PROCESS-290f-A",
+ "receipt": {
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\public-process-owner-20261124\\frozen\\DIAG-PUBLIC-PROCESS-290f-A",
+  "label": "DIAG-PUBLIC-PROCESS-290f-A",
+  "command": [
+   "scripts/linux_gate.py",
+   "pytest",
+   "--leg",
+   "A",
+   "--label",
+   "DIAG-PUBLIC-PROCESS-290f-A",
+   "--",
+   "-rP",
+   "tests/unit/scaffold/test_owned_subprocess.py::test_private_owner_preserves_real_command_capture_utf8_and_explicit_unreaped_root",
+   "tests/unit/scaffold/test_owned_subprocess.py::test_private_owner_reaps_multiple_detached_roots_and_preserves_foreign_session",
+   "tests/unit/scaffold/test_owned_subprocess.py::test_private_owner_eof_cleans_actual_spawn_cancelled_before_reply",
+   "tests/unit/scaffold/test_public_market_startup.py::test_partial_handoff_exception_retires_delegated_services_and_preserves_foreign_session",
+   "tests/unit/scaffold/test_public_market_startup.py::test_default_start_is_idempotent_for_all_actual_cli_modes_with_private_logs",
+   "tests/unit/scaffold/test_public_market_startup.py::test_one_worker_failure_retries_without_stopping_other_actual_workers",
+   "tests/unit/scaffold/test_public_market_startup.py::test_missing_collector_exec_does_not_block_archive_and_recovers_when_file_arrives",
+   "tests/unit/scaffold/test_public_market_startup.py::test_late_rejected_interpreter_with_ignored_term_is_retired"
+  ],
+  "before": {
+   "utc": "2026-11-24T08:22:03Z",
+   "head": "290f1401e1bf9147f724339d14efbc0203527532",
+   "tree": "1fc0e28ac6578de5175098cd41c20928ea47b48d",
+   "detached": true,
+   "status_porcelain": [],
+   "tracked_files": 2518,
+   "tracked_index_sha256": "eb5d72b00fb67ecc4b7d6314e9a4201fb5c1012e5144fb5e30d2ca4b6e927749"
+  },
+  "after": {
+   "utc": "2026-11-24T08:23:26Z",
+   "head": "290f1401e1bf9147f724339d14efbc0203527532",
+   "tree": "1fc0e28ac6578de5175098cd41c20928ea47b48d",
+   "detached": true,
+   "status_porcelain": [],
+   "tracked_files": 2518,
+   "tracked_index_sha256": "eb5d72b00fb67ecc4b7d6314e9a4201fb5c1012e5144fb5e30d2ca4b6e927749"
+  },
+  "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+  "state": "TERMINAL",
+  "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+  "exit": 0,
+  "result_lines": [
+   "GREEN DIAG-PUBLIC-PROCESS-290f-A: pytest-A"
+  ],
+  "worktree_lock": "locked",
+  "child_pid": 63068
+ },
+ "terminal_proven": true,
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING"
+}

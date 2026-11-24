@@ -1,0 +1,128 @@
+{
+  "status": "TERMINAL_OBSERVATION",
+  "samples": [
+    {
+      "local_observed_utc": "2026-11-24T08:46:48.849733+00:00",
+      "ssh_exit": 0,
+      "host": {
+        "observed_utc": "2026-11-24T08:46:48.585802+00:00",
+        "cpus": 16,
+        "loadavg": "2.98 1.43 1.14 1/394 2708",
+        "memory": {
+          "MemTotal": "16409944 kB",
+          "MemAvailable": "15224976 kB",
+          "SwapTotal": "0 kB",
+          "SwapFree": "0 kB"
+        },
+        "cpu_jiffies": "cpu  4255810 2302586 487188 382777289 69715 0 518771 0 0 0",
+        "pressure_cpu": {
+          "errno": 2,
+          "type": "FileNotFoundError"
+        },
+        "pressure_memory": {
+          "errno": 2,
+          "type": "FileNotFoundError"
+        },
+        "pressure_io": {
+          "errno": 2,
+          "type": "FileNotFoundError"
+        }
+      },
+      "jobs": [
+        {
+          "phase": 5,
+          "target": "test3",
+          "label": "DIAG-ROUTER-3WAY-P5-20261124-R1-B",
+          "receipt_state": "TERMINAL",
+          "child_pid": 68800,
+          "receipt_exit": 0,
+          "result_present": true
+        },
+        {
+          "phase": 6,
+          "target": "test",
+          "label": "DIAG-ROUTER-3WAY-P6-20261124-R1-B",
+          "receipt_state": "TERMINAL",
+          "child_pid": 128072,
+          "receipt_exit": 0,
+          "result_present": true
+        },
+        {
+          "phase": 7,
+          "target": "test2",
+          "label": "DIAG-ROUTER-3WAY-P7-20261124-R1-B",
+          "receipt_state": "TERMINAL",
+          "child_pid": 85676,
+          "receipt_exit": 0,
+          "gate_complete": true,
+          "router": {
+            "run": "/data/test-runs/DIAG-ROUTER-3WAY-P7-20261124-R1-B-20261124T084615Z",
+            "stale_lock": "",
+            "swept": [],
+            "host": "root@172.31.0.4",
+            "removed": true
+          },
+          "gate_verdict": "GREEN",
+          "result_present": false
+        }
+      ]
+    },
+    {
+      "local_observed_utc": "2026-11-24T08:46:53.327030+00:00",
+      "ssh_exit": 0,
+      "host": {
+        "observed_utc": "2026-11-24T08:46:53.064387+00:00",
+        "cpus": 16,
+        "loadavg": "2.98 1.45 1.15 3/394 2712",
+        "memory": {
+          "MemTotal": "16409944 kB",
+          "MemAvailable": "15225240 kB",
+          "SwapTotal": "0 kB",
+          "SwapFree": "0 kB"
+        },
+        "cpu_jiffies": "cpu  4256293 2302586 487248 382783862 69715 0 518823 0 0 0",
+        "pressure_cpu": {
+          "errno": 2,
+          "type": "FileNotFoundError"
+        },
+        "pressure_memory": {
+          "errno": 2,
+          "type": "FileNotFoundError"
+        },
+        "pressure_io": {
+          "errno": 2,
+          "type": "FileNotFoundError"
+        }
+      },
+      "jobs": [
+        {
+          "phase": 5,
+          "target": "test3",
+          "label": "DIAG-ROUTER-3WAY-P5-20261124-R1-B",
+          "receipt_state": "TERMINAL",
+          "child_pid": 68800,
+          "receipt_exit": 0,
+          "result_present": true
+        },
+        {
+          "phase": 6,
+          "target": "test",
+          "label": "DIAG-ROUTER-3WAY-P6-20261124-R1-B",
+          "receipt_state": "TERMINAL",
+          "child_pid": 128072,
+          "receipt_exit": 0,
+          "result_present": true
+        },
+        {
+          "phase": 7,
+          "target": "test2",
+          "label": "DIAG-ROUTER-3WAY-P7-20261124-R1-B",
+          "receipt_state": "TERMINAL",
+          "child_pid": 85676,
+          "receipt_exit": 0,
+          "result_present": true
+        }
+      ]
+    }
+  ]
+}

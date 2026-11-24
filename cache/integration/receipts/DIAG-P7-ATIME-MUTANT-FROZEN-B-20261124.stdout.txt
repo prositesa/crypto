@@ -1,0 +1,45 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/scaffold/test_linux_cli_install_control.py::test_fresh_artifacts_accepts_only_access_time_movement_from_actual_read
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/scaffold/test_linux_cli_install_control.py::test_fresh_artifacts_accepts_only_access_time_movement_from_actual_read", "kind": "failed", "fingerprint": "4118f0711603c9a527e146f67853a9f9c0a7bcaf6084ecb5f1c72f6d970b9f00", "lines": ["E           RuntimeError: CLI_NATIVE_CONTROL_REFUSED"]}
+                                                                        [100%]
+=================================== FAILURES ===================================
+___ test_fresh_artifacts_accepts_only_access_time_movement_from_actual_read ____
+
+tmp_path = PosixPath('/scratch/basetemp/test_fresh_artifacts_accepts_o0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7aa3952ec770>
+
+    def test_fresh_artifacts_accepts_only_access_time_movement_from_actual_read(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        path, source, data = _wheel_cache(tmp_path, monkeypatch)
+        info = path.lstat()
+        os.utime(path, ns=(1, info.st_mtime_ns))  # Force a real Linux relatime update on the read.
+        before = path.lstat()
+>       assert control.fresh_artifacts(source, tmp_path) == {path.name: data}
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/scaffold/test_linux_cli_install_control.py:183: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+scripts/linux_cli_install_control.py:767: in fresh_artifacts
+    require(path.lstat() == info)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+value = False
+
+    def require(value: object) -> None:
+        if not value:
+>           raise RuntimeError("CLI_NATIVE_CONTROL_REFUSED")
+E           RuntimeError: CLI_NATIVE_CONTROL_REFUSED
+
+scripts/linux_cli_install_control.py:158: RuntimeError
+=========================== short test summary info ============================
+FAILED tests/unit/scaffold/test_linux_cli_install_control.py::test_fresh_artifacts_accepts_only_access_time_movement_from_actual_read
+1 failed in 0.10s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-24T08:48:19.551275+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 69104, "steps": {"snapshot": {"exit": 0, "seconds": 67.6, "tail": "{\"files\": 2611, \"directories\": 209, \"skipped\": 0}", "files": 2611, "directories": 209, "skipped": 0}, "install": {"exit": 0, "seconds": 1.8, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 1.5, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/unit/scaffold/test_linux_cli_install_control.py::test_fresh_artifacts_accepts_only_access_time_movement_from_actual_read", "kind": "failed", "fingerprint": "4118f0711603c9a527e146f67853a9f9c0a7bcaf6084ecb5f1c72f6d970b9f00", "lines": ["E           RuntimeError: CLI_NATIVE_CONTROL_REFUSED"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through
+  - failed: tests/unit/scaffold/test_linux_cli_install_control.py::test_fresh_artifacts_accepts_only_access_time_movement_from_actual_read
+RED DIAG-P7-ATIME-MUTANT-FROZEN-B-20261124: pytest-B: 3 finding(s)

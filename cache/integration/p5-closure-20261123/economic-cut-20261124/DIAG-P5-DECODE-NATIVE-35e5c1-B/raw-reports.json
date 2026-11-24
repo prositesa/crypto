@@ -1,0 +1,1478 @@
+{
+  "system": [
+    {
+      "actions": [
+        {
+          "deadline_ns": 245039766251404,
+          "end_ns": 245039816810521,
+          "exception": {
+            "message": "",
+            "trace": [
+              {
+                "line": 577,
+                "name": "claim_sent_async",
+                "path": "/data/test-runs/DIAG-P5-DECODE-NATIVE-35e5c1-B-20261124T090247Z/B/work/src/trader/sys/service/paper_order_records.py"
+              },
+              {
+                "line": 741,
+                "name": "operation",
+                "path": "/data/test-runs/DIAG-P5-DECODE-NATIVE-35e5c1-B-20261124T090247Z/B/work/tests/unit/service/test_native_paper_market_delivery.py"
+              },
+              {
+                "line": 424,
+                "name": "claim_sent_async",
+                "path": "/data/test-runs/DIAG-P5-DECODE-NATIVE-35e5c1-B-20261124T090247Z/B/work/src/trader/sys/service/paper_order_records.py"
+              },
+              {
+                "line": 3936,
+                "name": "commit_system_async",
+                "path": "/data/test-runs/DIAG-P5-DECODE-NATIVE-35e5c1-B-20261124T090247Z/B/work/src/trader/risk/native_paper.py"
+              },
+              {
+                "line": 562,
+                "name": "_publish",
+                "path": "/data/test-runs/DIAG-P5-DECODE-NATIVE-35e5c1-B-20261124T090247Z/B/work/src/trader/sys/service/paper_runtime.py"
+              },
+              {
+                "line": 464,
+                "name": "_observe",
+                "path": "/data/test-runs/DIAG-P5-DECODE-NATIVE-35e5c1-B-20261124T090247Z/B/work/src/trader/sys/service/paper_runtime.py"
+              },
+              {
+                "line": 98,
+                "name": "collect",
+                "path": "/data/test-runs/DIAG-P5-DECODE-NATIVE-35e5c1-B-20261124T090247Z/B/work/src/trader/sys/service/retained_job.py"
+              },
+              {
+                "line": 115,
+                "name": "__aexit__",
+                "path": "/usr/local/lib/python3.14/asyncio/timeouts.py"
+              }
+            ],
+            "type": "TimeoutError"
+          },
+          "key": "DispatchKey(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', purpose=<DispatchPurpose.SETTING_LEVERAGE: 'SETTING_LEVERAGE'>, attempt=0, slice=0)",
+          "operation": "submit_system",
+          "start_ns": 245033766295750
+        },
+        {
+          "deadline_ns": 245039766251404,
+          "end_ns": 245038053282495,
+          "key": "DispatchKey(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', purpose=<DispatchPurpose.SETTING_LEVERAGE: 'SETTING_LEVERAGE'>, attempt=0, slice=0)",
+          "operation": "reserve_async",
+          "start_ns": 245033779717056
+        },
+        {
+          "deadline_ns": 245039766251404,
+          "end_ns": 245039811185373,
+          "exception": {
+            "message": "",
+            "trace": [
+              {
+                "line": 741,
+                "name": "operation",
+                "path": "/data/test-runs/DIAG-P5-DECODE-NATIVE-35e5c1-B-20261124T090247Z/B/work/tests/unit/service/test_native_paper_market_delivery.py"
+              },
+              {
+                "line": 424,
+                "name": "claim_sent_async",
+                "path": "/data/test-runs/DIAG-P5-DECODE-NATIVE-35e5c1-B-20261124T090247Z/B/work/src/trader/sys/service/paper_order_records.py"
+              },
+              {
+                "line": 3936,
+                "name": "commit_system_async",
+                "path": "/data/test-runs/DIAG-P5-DECODE-NATIVE-35e5c1-B-20261124T090247Z/B/work/src/trader/risk/native_paper.py"
+              },
+              {
+                "line": 562,
+                "name": "_publish",
+                "path": "/data/test-runs/DIAG-P5-DECODE-NATIVE-35e5c1-B-20261124T090247Z/B/work/src/trader/sys/service/paper_runtime.py"
+              },
+              {
+                "line": 464,
+                "name": "_observe",
+                "path": "/data/test-runs/DIAG-P5-DECODE-NATIVE-35e5c1-B-20261124T090247Z/B/work/src/trader/sys/service/paper_runtime.py"
+              },
+              {
+                "line": 98,
+                "name": "collect",
+                "path": "/data/test-runs/DIAG-P5-DECODE-NATIVE-35e5c1-B-20261124T090247Z/B/work/src/trader/sys/service/retained_job.py"
+              },
+              {
+                "line": 115,
+                "name": "__aexit__",
+                "path": "/usr/local/lib/python3.14/asyncio/timeouts.py"
+              }
+            ],
+            "type": "TimeoutError"
+          },
+          "key": "DispatchKey(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', purpose=<DispatchPurpose.SETTING_LEVERAGE: 'SETTING_LEVERAGE'>, attempt=0, slice=0)",
+          "operation": "claim_sent_async",
+          "start_ns": 245038058376593
+        }
+      ],
+      "deadlines": [
+        {
+          "after_ns": 245032964824455,
+          "before_ns": 245032964818335,
+          "caller": "_modes_refused",
+          "handoff_ns": 6000000000,
+          "returned_deadline_ns": 245038964820202
+        },
+        {
+          "after_ns": 245033213759832,
+          "before_ns": 245033213753339,
+          "caller": "_modes_refused",
+          "handoff_ns": 6000000000,
+          "returned_deadline_ns": 245039213755259
+        },
+        {
+          "after_ns": 245033321102387,
+          "before_ns": 245033321098801,
+          "caller": "_config",
+          "handoff_ns": 6000000000,
+          "returned_deadline_ns": 245039321099921
+        },
+        {
+          "after_ns": 245033418262067,
+          "before_ns": 245033418258574,
+          "caller": "_quiet",
+          "handoff_ns": 6000000000,
+          "returned_deadline_ns": 245039418259574
+        },
+        {
+          "after_ns": 245033522706856,
+          "before_ns": 245033522702923,
+          "caller": "_quiet",
+          "handoff_ns": 6000000000,
+          "returned_deadline_ns": 245039522704149
+        },
+        {
+          "after_ns": 245033618034455,
+          "before_ns": 245033618030802,
+          "caller": "_quiet",
+          "handoff_ns": 6000000000,
+          "returned_deadline_ns": 245039618032015
+        },
+        {
+          "after_ns": 245033766253471,
+          "before_ns": 245033766250337,
+          "caller": "_write",
+          "handoff_ns": 6000000000,
+          "returned_deadline_ns": 245039766251404
+        }
+      ],
+      "fulls": [
+        {
+          "body_end_ns": 245036713064065,
+          "body_start_ns": 245035968140854,
+          "committed": true,
+          "end_ns": 245036714545561,
+          "job": 1,
+          "start_ns": 245035968074615,
+          "transaction_active": false
+        }
+      ],
+      "jobs": [
+        {
+          "action": "reserve_async",
+          "cursor_after": 10,
+          "cursor_before": 9,
+          "deadline_ns": 245039766251404,
+          "end_ns": 245038047312070,
+          "job": 1,
+          "phase": "TX1",
+          "start_ns": 245034370901491
+        },
+        {
+          "action": "claim_sent_async",
+          "cursor_after": 10,
+          "cursor_before": 10,
+          "deadline_ns": 245039766251404,
+          "end_ns": 245039827063236,
+          "exception": {
+            "message": "PAPER_RUNTIME_LIFETIME_CHANGED",
+            "trace": [
+              {
+                "line": 1236,
+                "name": "_check_native_paper_system",
+                "path": "/data/test-runs/DIAG-P5-DECODE-NATIVE-35e5c1-B-20261124T090247Z/B/work/src/trader/risk/native_paper.py"
+              },
+              {
+                "line": 1077,
+                "name": "_system_capture_current",
+                "path": "/data/test-runs/DIAG-P5-DECODE-NATIVE-35e5c1-B-20261124T090247Z/B/work/src/trader/sys/service/paper_order_records.py"
+              },
+              {
+                "line": 2719,
+                "name": "_require_system_execution",
+                "path": "/data/test-runs/DIAG-P5-DECODE-NATIVE-35e5c1-B-20261124T090247Z/B/work/src/trader/risk/native_paper.py"
+              },
+              {
+                "line": 2646,
+                "name": "_system_execution_current",
+                "path": "/data/test-runs/DIAG-P5-DECODE-NATIVE-35e5c1-B-20261124T090247Z/B/work/src/trader/risk/native_paper.py"
+              },
+              {
+                "line": 2632,
+                "name": "_system_runtime_owner",
+                "path": "/data/test-runs/DIAG-P5-DECODE-NATIVE-35e5c1-B-20261124T090247Z/B/work/src/trader/risk/native_paper.py"
+              },
+              {
+                "line": 607,
+                "name": "_cleanup_owned",
+                "path": "/data/test-runs/DIAG-P5-DECODE-NATIVE-35e5c1-B-20261124T090247Z/B/work/src/trader/sys/service/paper_order_records.py"
+              },
+              {
+                "line": 215,
+                "name": "require_started_repository",
+                "path": "/data/test-runs/DIAG-P5-DECODE-NATIVE-35e5c1-B-20261124T090247Z/B/work/src/trader/sys/service/paper_runtime.py"
+              },
+              {
+                "line": 184,
+                "name": "require_current_metadata",
+                "path": "/data/test-runs/DIAG-P5-DECODE-NATIVE-35e5c1-B-20261124T090247Z/B/work/src/trader/sys/service/paper_runtime.py"
+              }
+            ],
+            "type": "RuntimeError"
+          },
+          "job": 2,
+          "phase": "TX2",
+          "start_ns": 245038661434157
+        }
+      ],
+      "settings": [
+        {
+          "exec.gate.read_timeout_ms": 6000,
+          "exec.gate.write_timeout_ms": 6000,
+          "exec.report_wait_ms": 30000
+        }
+      ],
+      "syncs": [
+        {
+          "actual_fingerprint": [
+            27,
+            2
+          ],
+          "actual_incremental": true,
+          "cursor_after": 9,
+          "cursor_before": 9,
+          "end_ns": 245035190919482,
+          "job": 1,
+          "prior_fingerprint": [
+            27,
+            2
+          ],
+          "prior_same_writer": true,
+          "start_ns": 245035082601521
+        },
+        {
+          "actual_fingerprint": [
+            29,
+            2
+          ],
+          "actual_incremental": true,
+          "cursor_after": 10,
+          "cursor_before": 9,
+          "end_ns": 245037793129063,
+          "job": 1,
+          "prior_fingerprint": [
+            29,
+            2
+          ],
+          "prior_same_writer": true,
+          "start_ns": 245036718563507
+        },
+        {
+          "actual_fingerprint": [
+            29,
+            2
+          ],
+          "actual_incremental": true,
+          "cursor_after": 10,
+          "cursor_before": 10,
+          "end_ns": 245039532232727,
+          "job": 2,
+          "prior_fingerprint": [
+            29,
+            2
+          ],
+          "prior_same_writer": true,
+          "start_ns": 245039454755869
+        }
+      ],
+      "system_job_open_at_teardown": false
+    }
+  ],
+  "setting": [
+    [
+      {
+        "action": null,
+        "caller": "publish_pending",
+        "end_ns": 245023696253110,
+        "kind": "next_machine",
+        "phase": null,
+        "start_ns": 245023696235110,
+        "system_job": null
+      },
+      {
+        "action": null,
+        "caller": "verify",
+        "end_ns": 245023760634725,
+        "kind": "event_decode",
+        "phase": null,
+        "raw_bytes": 706,
+        "raw_sha256": "0548447d962fa848d0da082027d74bf6742d4b81e628f3281416f7520392f21d",
+        "start_ns": 245023760412127,
+        "system_job": null
+      },
+      {
+        "action": null,
+        "caller": "verify",
+        "end_ns": 245023762690951,
+        "kind": "event_decode",
+        "phase": null,
+        "raw_bytes": 9713,
+        "raw_sha256": "7388936c3bdbf2157ce06dbbf316582625727071670fdc6aed880f46882e8c3b",
+        "start_ns": 245023761885383,
+        "system_job": null
+      },
+      {
+        "action": null,
+        "caller": "verify",
+        "end_ns": 245023766163687,
+        "kind": "next_machine",
+        "phase": null,
+        "start_ns": 245023766152767,
+        "system_job": null
+      },
+      {
+        "action": null,
+        "caller": "publish_pending",
+        "end_ns": 245030462048619,
+        "kind": "next_machine",
+        "phase": null,
+        "start_ns": 245030462034925,
+        "system_job": null
+      },
+      {
+        "action": null,
+        "caller": "preview_machine",
+        "end_ns": 245030851623398,
+        "kind": "next_machine",
+        "phase": null,
+        "start_ns": 245030851606491,
+        "system_job": null
+      },
+      {
+        "action": null,
+        "caller": "verify",
+        "end_ns": 245031409484105,
+        "kind": "event_decode",
+        "phase": null,
+        "raw_bytes": 1861752,
+        "raw_sha256": "a0c6360bb1987f1ed5353a2e8931d2bf21231a20222b7837a0f5de5ea050aaca",
+        "start_ns": 245031299748673,
+        "system_job": null
+      },
+      {
+        "action": null,
+        "caller": "verify",
+        "end_ns": 245031439068085,
+        "kind": "event_decode",
+        "phase": null,
+        "raw_bytes": 706,
+        "raw_sha256": "0548447d962fa848d0da082027d74bf6742d4b81e628f3281416f7520392f21d",
+        "start_ns": 245031438827766,
+        "system_job": null
+      },
+      {
+        "action": null,
+        "caller": "verify",
+        "end_ns": 245031564523726,
+        "kind": "next_machine",
+        "phase": null,
+        "start_ns": 245031564504046,
+        "system_job": null
+      },
+      {
+        "action": "reserve_async",
+        "adapters": [
+          {
+            "end_ns": 245035756836854,
+            "model": "TradeIntent",
+            "start_ns": 245035756776094
+          },
+          {
+            "end_ns": 245035758594308,
+            "model": "GateAnswer",
+            "start_ns": 245035758550068
+          },
+          {
+            "end_ns": 245035767440473,
+            "model": "RiskInputs",
+            "start_ns": 245035767384220
+          },
+          {
+            "end_ns": 245035780148290,
+            "model": "PaperFinancialCut",
+            "start_ns": 245035780080784
+          },
+          {
+            "end_ns": 245035812071400,
+            "model": "Annotated",
+            "start_ns": 245035811563430
+          },
+          {
+            "end_ns": 245035812747355,
+            "model": "Annotated",
+            "start_ns": 245035812145426
+          },
+          {
+            "end_ns": 245035813470257,
+            "model": "Annotated",
+            "start_ns": 245035812933954
+          },
+          {
+            "end_ns": 245035814270398,
+            "model": "Annotated",
+            "start_ns": 245035813742415
+          },
+          {
+            "end_ns": 245035814902047,
+            "model": "Annotated",
+            "start_ns": 245035814539383
+          },
+          {
+            "end_ns": 245035815330311,
+            "model": "Annotated",
+            "start_ns": 245035814949753
+          },
+          {
+            "end_ns": 245035839696660,
+            "model": "Annotated",
+            "start_ns": 245035839223210
+          },
+          {
+            "end_ns": 245035853004567,
+            "model": "Annotated",
+            "start_ns": 245035852594850
+          },
+          {
+            "end_ns": 245035871005761,
+            "model": "Annotated",
+            "start_ns": 245035870471165
+          },
+          {
+            "end_ns": 245035871663103,
+            "model": "Annotated",
+            "start_ns": 245035871111987
+          },
+          {
+            "end_ns": 245035874648802,
+            "model": "Annotated",
+            "start_ns": 245035872090033
+          },
+          {
+            "end_ns": 245035905048829,
+            "model": "PaperFinancialPolicy",
+            "start_ns": 245035904994336
+          },
+          {
+            "end_ns": 245035914092832,
+            "model": "Annotated",
+            "start_ns": 245035913560930
+          },
+          {
+            "end_ns": 245035920405108,
+            "model": "Annotated",
+            "start_ns": 245035919836766
+          },
+          {
+            "end_ns": 245035923380807,
+            "model": "Annotated",
+            "start_ns": 245035920829599
+          },
+          {
+            "end_ns": 245035925232101,
+            "model": "PaperFinancialPolicy",
+            "start_ns": 245035925181341
+          },
+          {
+            "end_ns": 245035946655285,
+            "model": "RiskLimitSet",
+            "start_ns": 245035946592472
+          },
+          {
+            "end_ns": 245035948494072,
+            "model": "SettingRequest",
+            "start_ns": 245035948454259
+          }
+        ],
+        "caller": "origin_bindings",
+        "end_ns": 245035953888114,
+        "kind": "origin",
+        "origin_phase": "TX1",
+        "parent_publication_id": "da9ee98a39bbe0ba6dffc848ec4918bdeaf9e4483c5373c522776e889d4263ca",
+        "phase": "TX1",
+        "start_ns": 245035756397870,
+        "system_job": 1
+      },
+      {
+        "action": "reserve_async",
+        "caller": "_native_system_journal_value",
+        "end_ns": 245035964269881,
+        "kind": "next_machine",
+        "phase": "TX1",
+        "start_ns": 245035953915660,
+        "system_job": 1
+      },
+      {
+        "action": "reserve_async",
+        "adapters": [
+          {
+            "end_ns": 245036261659706,
+            "model": "TradeIntent",
+            "start_ns": 245036261599319
+          },
+          {
+            "end_ns": 245036263434640,
+            "model": "GateAnswer",
+            "start_ns": 245036263389267
+          },
+          {
+            "end_ns": 245036272175005,
+            "model": "RiskInputs",
+            "start_ns": 245036272117912
+          },
+          {
+            "end_ns": 245036286084161,
+            "model": "PaperFinancialCut",
+            "start_ns": 245036286027615
+          },
+          {
+            "end_ns": 245036327606044,
+            "model": "Annotated",
+            "start_ns": 245036327099274
+          },
+          {
+            "end_ns": 245036329942588,
+            "model": "Annotated",
+            "start_ns": 245036329327979
+          },
+          {
+            "end_ns": 245036330754422,
+            "model": "Annotated",
+            "start_ns": 245036330212346
+          },
+          {
+            "end_ns": 245036334767114,
+            "model": "Annotated",
+            "start_ns": 245036334223958
+          },
+          {
+            "end_ns": 245036335591121,
+            "model": "Annotated",
+            "start_ns": 245036335226871
+          },
+          {
+            "end_ns": 245036336341903,
+            "model": "Annotated",
+            "start_ns": 245036335952705
+          },
+          {
+            "end_ns": 245036357623300,
+            "model": "Annotated",
+            "start_ns": 245036357151144
+          },
+          {
+            "end_ns": 245036362090282,
+            "model": "Annotated",
+            "start_ns": 245036361698912
+          },
+          {
+            "end_ns": 245036372732915,
+            "model": "Annotated",
+            "start_ns": 245036372208398
+          },
+          {
+            "end_ns": 245036373368524,
+            "model": "Annotated",
+            "start_ns": 245036372819647
+          },
+          {
+            "end_ns": 245036376316276,
+            "model": "Annotated",
+            "start_ns": 245036373780427
+          },
+          {
+            "end_ns": 245036378014064,
+            "model": "PaperFinancialPolicy",
+            "start_ns": 245036377961771
+          },
+          {
+            "end_ns": 245036381887331,
+            "model": "Annotated",
+            "start_ns": 245036381366028
+          },
+          {
+            "end_ns": 245036382513873,
+            "model": "Annotated",
+            "start_ns": 245036381973677
+          },
+          {
+            "end_ns": 245036385439492,
+            "model": "Annotated",
+            "start_ns": 245036382919203
+          },
+          {
+            "end_ns": 245036387058814,
+            "model": "PaperFinancialPolicy",
+            "start_ns": 245036387010495
+          },
+          {
+            "end_ns": 245036409223112,
+            "model": "RiskLimitSet",
+            "start_ns": 245036409159966
+          },
+          {
+            "end_ns": 245036411083619,
+            "model": "SettingRequest",
+            "start_ns": 245036411042673
+          }
+        ],
+        "caller": "origin_bindings",
+        "end_ns": 245036416512395,
+        "kind": "origin",
+        "origin_phase": "TX1",
+        "parent_publication_id": "da9ee98a39bbe0ba6dffc848ec4918bdeaf9e4483c5373c522776e889d4263ca",
+        "phase": "TX1",
+        "start_ns": 245036261219922,
+        "system_job": 1
+      },
+      {
+        "action": "reserve_async",
+        "adapters": [
+          {
+            "end_ns": 245036433613968,
+            "model": "TradeIntent",
+            "start_ns": 245036433554742
+          },
+          {
+            "end_ns": 245036435369249,
+            "model": "GateAnswer",
+            "start_ns": 245036435327503
+          },
+          {
+            "end_ns": 245036444395626,
+            "model": "RiskInputs",
+            "start_ns": 245036444331560
+          },
+          {
+            "end_ns": 245036457243523,
+            "model": "PaperFinancialCut",
+            "start_ns": 245036457186910
+          },
+          {
+            "end_ns": 245036489744109,
+            "model": "Annotated",
+            "start_ns": 245036489242379
+          },
+          {
+            "end_ns": 245036490416437,
+            "model": "Annotated",
+            "start_ns": 245036489796388
+          },
+          {
+            "end_ns": 245036491092339,
+            "model": "Annotated",
+            "start_ns": 245036490558370
+          },
+          {
+            "end_ns": 245036491732388,
+            "model": "Annotated",
+            "start_ns": 245036491212658
+          },
+          {
+            "end_ns": 245036492368570,
+            "model": "Annotated",
+            "start_ns": 245036492006760
+          },
+          {
+            "end_ns": 245036492795687,
+            "model": "Annotated",
+            "start_ns": 245036492416783
+          },
+          {
+            "end_ns": 245036509712276,
+            "model": "Annotated",
+            "start_ns": 245036509245052
+          },
+          {
+            "end_ns": 245036514188471,
+            "model": "Annotated",
+            "start_ns": 245036513792220
+          },
+          {
+            "end_ns": 245036524755104,
+            "model": "Annotated",
+            "start_ns": 245036524228041
+          },
+          {
+            "end_ns": 245036525395366,
+            "model": "Annotated",
+            "start_ns": 245036524842930
+          },
+          {
+            "end_ns": 245036528348878,
+            "model": "Annotated",
+            "start_ns": 245036525802256
+          },
+          {
+            "end_ns": 245036530083813,
+            "model": "PaperFinancialPolicy",
+            "start_ns": 245036530026733
+          },
+          {
+            "end_ns": 245036534235864,
+            "model": "Annotated",
+            "start_ns": 245036533697988
+          },
+          {
+            "end_ns": 245036535440442,
+            "model": "Annotated",
+            "start_ns": 245036534892979
+          },
+          {
+            "end_ns": 245036538487714,
+            "model": "Annotated",
+            "start_ns": 245036535964065
+          },
+          {
+            "end_ns": 245036548947974,
+            "model": "PaperFinancialPolicy",
+            "start_ns": 245036548895908
+          },
+          {
+            "end_ns": 245036571165379,
+            "model": "RiskLimitSet",
+            "start_ns": 245036571103299
+          },
+          {
+            "end_ns": 245036573013392,
+            "model": "SettingRequest",
+            "start_ns": 245036572972819
+          }
+        ],
+        "caller": "origin_bindings",
+        "end_ns": 245036578500967,
+        "kind": "origin",
+        "origin_phase": "TX1",
+        "parent_publication_id": "da9ee98a39bbe0ba6dffc848ec4918bdeaf9e4483c5373c522776e889d4263ca",
+        "phase": "TX1",
+        "start_ns": 245036433183051,
+        "system_job": 1
+      },
+      {
+        "action": "reserve_async",
+        "caller": "publish_pending",
+        "end_ns": 245036672849853,
+        "kind": "next_machine",
+        "phase": "TX1",
+        "start_ns": 245036662534299,
+        "system_job": 1
+      },
+      {
+        "action": "reserve_async",
+        "caller": "preview_machine",
+        "end_ns": 245036701396947,
+        "kind": "next_machine",
+        "phase": "TX1",
+        "start_ns": 245036691115699,
+        "system_job": 1
+      },
+      {
+        "action": "reserve_async",
+        "caller": "verify",
+        "end_ns": 245036934832539,
+        "kind": "event_decode",
+        "phase": "TX1",
+        "raw_bytes": 114681,
+        "raw_sha256": "2afde1e9111c688a8c14afc66e3fcd072acf6694885c946ee2f14ed12487fb0e",
+        "start_ns": 245036783696451,
+        "system_job": 1
+      },
+      {
+        "action": "reserve_async",
+        "adapters": [
+          {
+            "end_ns": 245036799656779,
+            "model": "TradeIntent",
+            "start_ns": 245036799596539
+          },
+          {
+            "end_ns": 245036801427380,
+            "model": "GateAnswer",
+            "start_ns": 245036801385740
+          },
+          {
+            "end_ns": 245036810303371,
+            "model": "RiskInputs",
+            "start_ns": 245036810245251
+          },
+          {
+            "end_ns": 245036823155868,
+            "model": "PaperFinancialCut",
+            "start_ns": 245036823099895
+          },
+          {
+            "end_ns": 245036855797692,
+            "model": "Annotated",
+            "start_ns": 245036855299709
+          },
+          {
+            "end_ns": 245036856452941,
+            "model": "Annotated",
+            "start_ns": 245036855851319
+          },
+          {
+            "end_ns": 245036857122470,
+            "model": "Annotated",
+            "start_ns": 245036856593754
+          },
+          {
+            "end_ns": 245036857765332,
+            "model": "Annotated",
+            "start_ns": 245036857243056
+          },
+          {
+            "end_ns": 245036858391554,
+            "model": "Annotated",
+            "start_ns": 245036858034517
+          },
+          {
+            "end_ns": 245036858817498,
+            "model": "Annotated",
+            "start_ns": 245036858439234
+          },
+          {
+            "end_ns": 245036875659180,
+            "model": "Annotated",
+            "start_ns": 245036875186023
+          },
+          {
+            "end_ns": 245036880087882,
+            "model": "Annotated",
+            "start_ns": 245036879673579
+          },
+          {
+            "end_ns": 245036890739248,
+            "model": "Annotated",
+            "start_ns": 245036890202745
+          },
+          {
+            "end_ns": 245036891381910,
+            "model": "Annotated",
+            "start_ns": 245036890828327
+          },
+          {
+            "end_ns": 245036894338956,
+            "model": "Annotated",
+            "start_ns": 245036891794547
+          },
+          {
+            "end_ns": 245036895989971,
+            "model": "PaperFinancialPolicy",
+            "start_ns": 245036895940491
+          },
+          {
+            "end_ns": 245036899819811,
+            "model": "Annotated",
+            "start_ns": 245036899313721
+          },
+          {
+            "end_ns": 245036900481180,
+            "model": "Annotated",
+            "start_ns": 245036899917437
+          },
+          {
+            "end_ns": 245036903494078,
+            "model": "Annotated",
+            "start_ns": 245036900899790
+          },
+          {
+            "end_ns": 245036905186387,
+            "model": "PaperFinancialPolicy",
+            "start_ns": 245036905136507
+          },
+          {
+            "end_ns": 245036926520584,
+            "model": "RiskLimitSet",
+            "start_ns": 245036926456358
+          },
+          {
+            "end_ns": 245036928367238,
+            "model": "SettingRequest",
+            "start_ns": 245036928327345
+          }
+        ],
+        "caller": "origin_bindings",
+        "end_ns": 245036933805160,
+        "kind": "origin",
+        "origin_phase": "TX1",
+        "parent_publication_id": "da9ee98a39bbe0ba6dffc848ec4918bdeaf9e4483c5373c522776e889d4263ca",
+        "phase": "TX1",
+        "start_ns": 245036799232448,
+        "system_job": 1
+      },
+      {
+        "action": "reserve_async",
+        "caller": "verify",
+        "end_ns": 245037210756167,
+        "kind": "event_decode",
+        "phase": "TX1",
+        "raw_bytes": 1861752,
+        "raw_sha256": "a0c6360bb1987f1ed5353a2e8931d2bf21231a20222b7837a0f5de5ea050aaca",
+        "start_ns": 245037080112402,
+        "system_job": 1
+      },
+      {
+        "action": "reserve_async",
+        "caller": "verify",
+        "end_ns": 245037385160119,
+        "kind": "next_machine",
+        "phase": "TX1",
+        "start_ns": 245037373899998,
+        "system_job": 1
+      },
+      {
+        "action": "reserve_async",
+        "adapters": [
+          {
+            "end_ns": 245037405712842,
+            "model": "TradeIntent",
+            "start_ns": 245037405651896
+          },
+          {
+            "end_ns": 245037407476883,
+            "model": "GateAnswer",
+            "start_ns": 245037407434910
+          },
+          {
+            "end_ns": 245037418784724,
+            "model": "RiskInputs",
+            "start_ns": 245037418724604
+          },
+          {
+            "end_ns": 245037432132671,
+            "model": "PaperFinancialCut",
+            "start_ns": 245037432076791
+          },
+          {
+            "end_ns": 245037465683622,
+            "model": "Annotated",
+            "start_ns": 245037465180919
+          },
+          {
+            "end_ns": 245037466334898,
+            "model": "Annotated",
+            "start_ns": 245037465737929
+          },
+          {
+            "end_ns": 245037467043946,
+            "model": "Annotated",
+            "start_ns": 245037466508337
+          },
+          {
+            "end_ns": 245037467694115,
+            "model": "Annotated",
+            "start_ns": 245037467162305
+          },
+          {
+            "end_ns": 245037468331764,
+            "model": "Annotated",
+            "start_ns": 245037467970913
+          },
+          {
+            "end_ns": 245037468761014,
+            "model": "Annotated",
+            "start_ns": 245037468380617
+          },
+          {
+            "end_ns": 245037485810428,
+            "model": "Annotated",
+            "start_ns": 245037485334098
+          },
+          {
+            "end_ns": 245037490274090,
+            "model": "Annotated",
+            "start_ns": 245037489857626
+          },
+          {
+            "end_ns": 245037500952402,
+            "model": "Annotated",
+            "start_ns": 245037500423672
+          },
+          {
+            "end_ns": 245037501588504,
+            "model": "Annotated",
+            "start_ns": 245037501039548
+          },
+          {
+            "end_ns": 245037504551563,
+            "model": "Annotated",
+            "start_ns": 245037501998835
+          },
+          {
+            "end_ns": 245037508117659,
+            "model": "PaperFinancialPolicy",
+            "start_ns": 245037508066339
+          },
+          {
+            "end_ns": 245037513568820,
+            "model": "Annotated",
+            "start_ns": 245037513047397
+          },
+          {
+            "end_ns": 245037515249089,
+            "model": "Annotated",
+            "start_ns": 245037514703199
+          },
+          {
+            "end_ns": 245037519311633,
+            "model": "Annotated",
+            "start_ns": 245037516789371
+          },
+          {
+            "end_ns": 245037521320819,
+            "model": "PaperFinancialPolicy",
+            "start_ns": 245037521270900
+          },
+          {
+            "end_ns": 245037542479271,
+            "model": "RiskLimitSet",
+            "start_ns": 245037542416365
+          },
+          {
+            "end_ns": 245037544322605,
+            "model": "SettingRequest",
+            "start_ns": 245037544282352
+          }
+        ],
+        "caller": "origin_bindings",
+        "end_ns": 245037549713167,
+        "kind": "origin",
+        "origin_phase": "TX1",
+        "parent_publication_id": "da9ee98a39bbe0ba6dffc848ec4918bdeaf9e4483c5373c522776e889d4263ca",
+        "phase": "TX1",
+        "start_ns": 245037405275819,
+        "system_job": 1
+      },
+      {
+        "action": "reserve_async",
+        "adapters": [
+          {
+            "end_ns": 245037576242475,
+            "model": "TradeIntent",
+            "start_ns": 245037576183862
+          },
+          {
+            "end_ns": 245037578006423,
+            "model": "GateAnswer",
+            "start_ns": 245037577965156
+          },
+          {
+            "end_ns": 245037586736228,
+            "model": "RiskInputs",
+            "start_ns": 245037586680482
+          },
+          {
+            "end_ns": 245037600173174,
+            "model": "PaperFinancialCut",
+            "start_ns": 245037600113334
+          },
+          {
+            "end_ns": 245037633467914,
+            "model": "Annotated",
+            "start_ns": 245037632962824
+          },
+          {
+            "end_ns": 245037634130030,
+            "model": "Annotated",
+            "start_ns": 245037633531940
+          },
+          {
+            "end_ns": 245037635215235,
+            "model": "Annotated",
+            "start_ns": 245037634672879
+          },
+          {
+            "end_ns": 245037638030016,
+            "model": "Annotated",
+            "start_ns": 245037637486993
+          },
+          {
+            "end_ns": 245037639595111,
+            "model": "Annotated",
+            "start_ns": 245037639229581
+          },
+          {
+            "end_ns": 245037640043042,
+            "model": "Annotated",
+            "start_ns": 245037639643524
+          },
+          {
+            "end_ns": 245037656915710,
+            "model": "Annotated",
+            "start_ns": 245037656450007
+          },
+          {
+            "end_ns": 245037661391852,
+            "model": "Annotated",
+            "start_ns": 245037660993135
+          },
+          {
+            "end_ns": 245037671965245,
+            "model": "Annotated",
+            "start_ns": 245037671442142
+          },
+          {
+            "end_ns": 245037672598440,
+            "model": "Annotated",
+            "start_ns": 245037672050644
+          },
+          {
+            "end_ns": 245037675721725,
+            "model": "Annotated",
+            "start_ns": 245037673176356
+          },
+          {
+            "end_ns": 245037677371353,
+            "model": "PaperFinancialPolicy",
+            "start_ns": 245037677321474
+          },
+          {
+            "end_ns": 245037681230980,
+            "model": "Annotated",
+            "start_ns": 245037680725223
+          },
+          {
+            "end_ns": 245037681851122,
+            "model": "Annotated",
+            "start_ns": 245037681317326
+          },
+          {
+            "end_ns": 245037684759155,
+            "model": "Annotated",
+            "start_ns": 245037682255973
+          },
+          {
+            "end_ns": 245037686480356,
+            "model": "PaperFinancialPolicy",
+            "start_ns": 245037686429210
+          },
+          {
+            "end_ns": 245037707780901,
+            "model": "RiskLimitSet",
+            "start_ns": 245037707717194
+          },
+          {
+            "end_ns": 245037709614341,
+            "model": "SettingRequest",
+            "start_ns": 245037709574048
+          }
+        ],
+        "caller": "origin_bindings",
+        "end_ns": 245037715098383,
+        "kind": "origin",
+        "origin_phase": "TX1",
+        "parent_publication_id": "da9ee98a39bbe0ba6dffc848ec4918bdeaf9e4483c5373c522776e889d4263ca",
+        "phase": "TX1",
+        "start_ns": 245037575816291,
+        "system_job": 1
+      }
+    ]
+  ],
+  "risk": [
+    {
+      "current": [
+        {
+          "age_ns": 2268803367,
+          "as_of_ns": 1795511024019086195,
+          "ceiling_sha256": "fc0a4316b45684ce966de7cd7b01f6cd8316c9e5f6062f8ce04f7ff9839a5cca",
+          "economic_audit_sequence": 10,
+          "economic_event_id": "5a78ed532a752350717d86d9f7abaeb508b66f42a34919671197af272b3d1e25",
+          "facts_ceiling_sha256": "fc0a4316b45684ce966de7cd7b01f6cd8316c9e5f6062f8ce04f7ff9839a5cca",
+          "max_age_ns": 10000000000,
+          "now_utc_ns": 1795511026287889562,
+          "returned_reason": "",
+          "risk_publication_id": "46da79d73f97faca5c13b94ce2a17082569c935e7917432d9f47043f676b74e2",
+          "risk_revision": 1,
+          "source_version": 2
+        },
+        {
+          "age_ns": 9789763215,
+          "as_of_ns": 1795511024019086195,
+          "ceiling_sha256": "fc0a4316b45684ce966de7cd7b01f6cd8316c9e5f6062f8ce04f7ff9839a5cca",
+          "economic_audit_sequence": 10,
+          "economic_event_id": "5a78ed532a752350717d86d9f7abaeb508b66f42a34919671197af272b3d1e25",
+          "facts_ceiling_sha256": "fc0a4316b45684ce966de7cd7b01f6cd8316c9e5f6062f8ce04f7ff9839a5cca",
+          "max_age_ns": 10000000000,
+          "now_utc_ns": 1795511033808849410,
+          "returned_reason": "",
+          "risk_publication_id": "da9ee98a39bbe0ba6dffc848ec4918bdeaf9e4483c5373c522776e889d4263ca",
+          "risk_revision": 2,
+          "source_version": 2
+        }
+      ],
+      "reads": [
+        {
+          "activations": [],
+          "book": "PAPER",
+          "end_mono_ns": 245024723210186,
+          "functional_deadline_ns": 245052311735257,
+          "funding": [
+            {
+              "as_of_utc_ns": 1795511026209579804,
+              "last_rate": "-0.0002500",
+              "predicted_rate": "0.00010000",
+              "symbol": "BTCUSDT",
+              "venue": "USD_M"
+            }
+          ],
+          "human_integrity_enabled": false,
+          "markets": [
+            {
+              "integrity": null,
+              "last_price": "82782",
+              "last_price_as_of_utc_ns": 1795511026187000000,
+              "liquidity": {
+                "depth": {
+                  "as_of_utc_ns": 1795511026198492894,
+                  "ask_complete": true,
+                  "ask_notional": "2212284.90030",
+                  "ask_quantity": "26.728",
+                  "band_fraction": "0.005",
+                  "best_ask": "82763.90",
+                  "best_bid": "82763.80",
+                  "bid_complete": true,
+                  "bid_notional": "3378773.03200",
+                  "bid_quantity": "40.827",
+                  "symbol": "BTCUSDT"
+                },
+                "impact": null,
+                "source": "MARKET_VIEW",
+                "symbol": "BTCUSDT",
+                "top": {
+                  "as_of_utc_ns": 1795511026181078590,
+                  "best_ask": "82763.90",
+                  "best_bid": "82763.80"
+                },
+                "volume": {
+                  "as_of_utc_ns": 1795511026187000000,
+                  "quote_volume_24h": "1192032000"
+                }
+              },
+              "mark": {
+                "as_of_utc_ns": 1795511026022918484,
+                "funding_rate": "0.00010000",
+                "index_price": "82830.84",
+                "mark_price": "82786.24",
+                "next_funding_ms": 1795514549832
+              },
+              "quality": {
+                "as_of_utc_ns": 1795511025479991191,
+                "book_judged": true,
+                "excluded": false,
+                "gate_open": true,
+                "ntc_codes": [],
+                "provisional": false,
+                "state": "FRESH",
+                "symbol": "BTCUSDT",
+                "venue": "USD_M"
+              },
+              "series": {
+                "as_of_utc_ns": 1795511026214958006,
+                "bar_count": 998,
+                "first_open_ms": 1791918000000,
+                "gap_count": 0,
+                "incomplete": false,
+                "last_open_ms": 1795507200000,
+                "symbol": "BTCUSDT",
+                "timeframe": "1h"
+              },
+              "sessions": null,
+              "sessions_as_of_utc_ns": null,
+              "symbol": "BTCUSDT",
+              "venue": "USD_M"
+            }
+          ],
+          "max_guard_age_ns": 10000000000,
+          "operating": {
+            "ai_available": true,
+            "as_of_utc_ns": 1795511026215751640,
+            "audit_ok": true,
+            "db_ok": true,
+            "malformed_ai_response": false
+          },
+          "receptions_after": [
+            245024529777620,
+            245024687898433
+          ],
+          "receptions_before": [
+            245024529777620,
+            245024482836762
+          ],
+          "refresh_end_mono_ns": 245024708466156,
+          "start_mono_ns": 245024683891701,
+          "venue_operating": [
+            {
+              "as_of_utc_ns": 1795511026207742883,
+              "clock_usable": true,
+              "exchange_degraded": false,
+              "exchange_inconsistent": false,
+              "live_lock_passed": false,
+              "network_down": false,
+              "reconciliation": "CLEAN",
+              "unknown_position_symbols": [],
+              "venue_id": "BINANCE",
+              "withdrawal_permission_detected": false
+            }
+          ]
+        },
+        {
+          "activations": [],
+          "book": "PAPER",
+          "end_mono_ns": 245032242566832,
+          "functional_deadline_ns": 245052311735257,
+          "funding": [
+            {
+              "as_of_utc_ns": 1795511033729412220,
+              "last_rate": "-0.0002500",
+              "predicted_rate": "0.00010000",
+              "symbol": "BTCUSDT",
+              "venue": "USD_M"
+            }
+          ],
+          "human_integrity_enabled": false,
+          "markets": [
+            {
+              "integrity": null,
+              "last_price": "82782",
+              "last_price_as_of_utc_ns": 1795511033705000000,
+              "liquidity": {
+                "depth": {
+                  "as_of_utc_ns": 1795511033717560609,
+                  "ask_complete": true,
+                  "ask_notional": "2212284.90030",
+                  "ask_quantity": "26.728",
+                  "band_fraction": "0.005",
+                  "best_ask": "82763.90",
+                  "best_bid": "82763.80",
+                  "bid_complete": true,
+                  "bid_notional": "3378773.03200",
+                  "bid_quantity": "40.827",
+                  "symbol": "BTCUSDT"
+                },
+                "impact": null,
+                "source": "MARKET_VIEW",
+                "symbol": "BTCUSDT",
+                "top": {
+                  "as_of_utc_ns": 1795511033618399677,
+                  "best_ask": "82763.90",
+                  "best_bid": "82763.80"
+                },
+                "volume": {
+                  "as_of_utc_ns": 1795511033705000000,
+                  "quote_volume_24h": "1192032000"
+                }
+              },
+              "mark": {
+                "as_of_utc_ns": 1795511032906829365,
+                "funding_rate": "0.00010000",
+                "index_price": "82830.84",
+                "mark_price": "82786.24",
+                "next_funding_ms": 1795514549832
+              },
+              "quality": {
+                "as_of_utc_ns": 1795511033251777684,
+                "book_judged": true,
+                "excluded": false,
+                "gate_open": true,
+                "ntc_codes": [],
+                "provisional": false,
+                "state": "FRESH",
+                "symbol": "BTCUSDT",
+                "venue": "USD_M"
+              },
+              "series": {
+                "as_of_utc_ns": 1795511033734254613,
+                "bar_count": 998,
+                "first_open_ms": 1791918000000,
+                "gap_count": 0,
+                "incomplete": false,
+                "last_open_ms": 1795507200000,
+                "symbol": "BTCUSDT",
+                "timeframe": "1h"
+              },
+              "sessions": null,
+              "sessions_as_of_utc_ns": null,
+              "symbol": "BTCUSDT",
+              "venue": "USD_M"
+            }
+          ],
+          "max_guard_age_ns": 10000000000,
+          "operating": {
+            "ai_available": true,
+            "as_of_utc_ns": 1795511033735097433,
+            "audit_ok": true,
+            "db_ok": true,
+            "malformed_ai_response": false
+          },
+          "receptions_after": [
+            245031413622489,
+            245032125136428
+          ],
+          "receptions_before": [
+            245031413622489,
+            245032125136428
+          ],
+          "refresh_end_mono_ns": 245032227779602,
+          "start_mono_ns": 245032206121901,
+          "venue_operating": [
+            {
+              "as_of_utc_ns": 1795511033727458394,
+              "clock_usable": true,
+              "exchange_degraded": false,
+              "exchange_inconsistent": false,
+              "live_lock_passed": false,
+              "network_down": false,
+              "reconciliation": "CLEAN",
+              "unknown_position_symbols": [],
+              "venue_id": "BINANCE",
+              "withdrawal_permission_detected": false
+            }
+          ]
+        }
+      ],
+      "unavailable": []
+    }
+  ],
+  "origins": [
+    {
+      "calls": [],
+      "load_after": {
+        "/proc/loadavg": "2.31 1.48 1.21 2/375 5176",
+        "/sys/fs/cgroup/cpu.max": "max 100000",
+        "/sys/fs/cgroup/cpu.stat": "usage_usec 1942174242\nuser_usec 1889657363\nsystem_usec 52516879\nnr_periods 0\nnr_throttled 0\nthrottled_usec 0",
+        "/sys/fs/cgroup/memory.current": "620527616"
+      },
+      "load_before": {
+        "/proc/loadavg": "1.90 1.31 1.14 5/376 5098",
+        "/sys/fs/cgroup/cpu.max": "max 100000",
+        "/sys/fs/cgroup/cpu.stat": "usage_usec 1908007535\nuser_usec 1856091004\nsystem_usec 51916530\nnr_periods 0\nnr_throttled 0\nthrottled_usec 0",
+        "/sys/fs/cgroup/memory.current": "528162816"
+      }
+    }
+  ]
+}

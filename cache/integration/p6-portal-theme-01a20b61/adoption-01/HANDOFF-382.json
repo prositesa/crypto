@@ -1,0 +1,30 @@
+{
+  "status": "SOURCE_WIP_READY_FOR_OWNED_UNION_NOT_RUNTIME_ACCEPTANCE",
+  "source_head": "3820549950656a2511e4c884a321ed96e91540ac",
+  "predicate": {
+    "status": "OFFICIAL_PREDICATE_RED_PRESERVED_NO_RUNTIME_STARTED",
+    "head": "3820549950656a2511e4c884a321ed96e91540ac",
+    "base": "642ebe55f0d17d7c0efd799723084f31f90d700b",
+    "exit": 1,
+    "tool_sha256": "9109a1cbe471a3da69a2c637888e4ac1c0270afb9792c3265e616862a631ca85",
+    "head_after": "3820549950656a2511e4c884a321ed96e91540ac",
+    "clean_after": true,
+    "source_unchanged_during_predicate": true,
+    "linux_jobs_launched": 0,
+    "native_jobs": 0,
+    "windows_product_tests": false,
+    "suppression_or_scope_bypass": false
+  },
+  "sole_official_error": "src\\trader\\sys\\service\\server.py:484: error: Argument 3 to \"_public_request\" of \"CoreServer\" has incompatible type \"HealthRequest | SnapshotRequest | SubscribeRequest | TradeUniverseRequest | TradeDetailRequest\"; expected \"HealthRequest | SnapshotRequest | SubscribeRequest\"  [arg-type]",
+  "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\P6-PORTAL-THEME-382-PREGATE.zip",
+  "archive_sha256": "0a8ad5461162ecf064af9c2c43c12f400ba0bb26b0fba1ff872ffeaa922a748a",
+  "archive_members": 13,
+  "archive_byte_crc_verified": true,
+  "source_delivery_sha256": "044019a8751f8246cba48ce062a4b047bd51cf98feb44227275000c94722503b",
+  "pre_theme_boundary_sha256": "160094f40055fb6cac61fdca60ef81c3cbde52a5e622fdd153fe5014d819acac",
+  "source_changes_after_382": false,
+  "runtime_jobs": 0,
+  "native_jobs": 0,
+  "core_held_not_edited": true,
+  "next": "Ordinary owned component union; owner-release Core public2; exact complete pre-gate and tool-selected scopes on the coherent source; actual UI/runtime/native/whole-phase acceptance remains open"
+}

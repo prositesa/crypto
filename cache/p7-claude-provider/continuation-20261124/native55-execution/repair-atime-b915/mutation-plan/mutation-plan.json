@@ -1,0 +1,73 @@
+{
+  "format": "p7.native55-external-wheel-atime-reverse-guard-mutation.v1",
+  "status": "CACHE_PLAN_ONLY_UNRUN",
+  "kind": "genuine external-file read behavior mutation, x86 first; no donor/self-code/source-replacement fence test",
+  "source_head": "PENDING_ACTUAL_P6_ADOPTED_FIXED_HEAD",
+  "never_merge_ref": "PENDING_PARENT_NEVER_MERGE_MUTANT_REF",
+  "source_path": "scripts/linux_cli_install_control.py",
+  "fixed_source_sha256": "8bcc23e84254dc8ec82252cec7c1c57bc3116045b241ef791e6382f8aa07c94a",
+  "fixed_source_blob": "31539a01c1157e7a5bccf72a80afffb107039a7f",
+  "mutant_source_sha256": "43abb2c056fa4b39c3d8ec9041b2868f2ff178384d08a05e00aeab3412b4fcb3",
+  "mutant_source_blob": "58c30c7b40ee8b8df767e80df07d43910ad70621",
+  "patch": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\native55-execution\\repair-atime-b915\\mutation-plan\\restore-full-stat-guard.full-index.patch",
+  "patch_sha256": "e1b0cd786165ae74b227ec5b567da910fa74da9cbf3c4333f97d95fc5b636f9a",
+  "literal_change": {
+    "from": "require(_artifact_identity(path.lstat()) == _artifact_identity(info))",
+    "to": "require(path.lstat() == info)",
+    "occurrences": 1,
+    "other_source_bytes_held": true,
+    "inverse_byte_exact": true
+  },
+  "test_source_sha256": "c8954c0e4e122165de128e2c0742696c7e74b47195d248ebee2896ca08131236",
+  "node": "tests/unit/scaffold/test_linux_cli_install_control.py::test_fresh_artifacts_accepts_only_access_time_movement_from_actual_read",
+  "node_line_in_prepared_candidate": 176,
+  "expected_test_outcome": {
+    "failed": 1,
+    "reason": "Real Linux read updates only access time after old atime was explicitly set. Restored full-stat equality rejects the file with uncaught RuntimeError CLI_NATIVE_CONTROL_REFUSED at fresh_artifacts; the positive actual-read case fails.",
+    "underlying_error": "RuntimeError: CLI_NATIVE_CONTROL_REFUSED",
+    "not_accepted_as_failure": "missing source pins, bad synthetic wheel schema/hash, discovery/import/lint/host failure or timeout; inspect first actual RuntimeError at restored guard"
+  },
+  "controls_held": [
+    "test_fresh_artifacts_refuses_actual_file_change_during_read[inode]",
+    "test_fresh_artifacts_refuses_actual_file_change_during_read[mode]",
+    "test_fresh_artifacts_refuses_actual_file_change_during_read[content]",
+    "test_fresh_artifacts_keeps_actual_wheel_content_hash_validation"
+  ],
+  "control_semantics": "Existing inode/mode/content refusal controls still encounter rejection under restored guard; source validators/nine-field helper/constants and all tests remain unchanged. Do not rerun unchanged controls solely for this single positive-node mutation; reuse fixed-source GREEN if inputs unchanged.",
+  "official_execution_after_actual_fixed_head": {
+    "platform": "Linux Docker x86 only",
+    "diagnostic": true,
+    "qualification": "DIAGNOSTIC_NOT_QUALIFYING",
+    "source": "exact clean detached parent-owned mutant source from adopted fixed HEAD, never-merge ref; no shared source reset/rebase",
+    "label_example": "DIAG-P7-ATIME-OLDGUARD-X86-20261124",
+    "invocation": [
+      "C:/Python314/python.exe",
+      "-I",
+      "C:/Users/NSDAA/CRYPTO/_wf/claude-85437152/qualify.py",
+      "<parent-owned-exact-clean-detached-mutant-source>",
+      "DIAG-P7-ATIME-OLDGUARD-X86-20261124",
+      "--leg",
+      "B",
+      "--diagnostic",
+      "--",
+      "tests/unit/scaffold/test_linux_cli_install_control.py::test_fresh_artifacts_accepts_only_access_time_movement_from_actual_read"
+    ],
+    "frozen_workflow": "Parent freezes/identifies exact clean detached source and composes existing official diagnostic/receipt/archive/cleanup discipline; preserve refusal/locks, never alternate native execution. qualify diagnostic is explicitly non-qualifying.",
+    "preconditions": [
+      "Actual fixed P6 HEAD is handed over and its helper exactly matches fixed_source_sha256; test source matches prepared fixed-source test hash or an explicitly documented later unchanged node.",
+      "Parent creates never-merge mutant ref/commit through governed workflow and freezes exact source; no mutation applied to shared P6 source.",
+      "Baseline fixed-source actual-read node is GREEN through official Linux workflow before expecting causal mutant1FAIL.",
+      "Run the one explicit node once with fresh label; inspect actual restored-guard failure, byte-verify archive, retain receipt, then official owned cleanup."
+    ]
+  },
+  "cleanup": "Archive receipts/logs and prove exact source unchanged; remove only parent-owned terminal frozen/mutant worktrees through existing official cleanup. Preserve never-merge evidence/ref and any uncertain lock/debt.",
+  "operations": {
+    "source_worktrees": 0,
+    "commits": 0,
+    "jobs": 0,
+    "tests": 0,
+    "product_imports": 0,
+    "native": 0
+  },
+  "original_candidate_and_driver": "IMMUTABLE_UNCHANGED"
+}

@@ -1,0 +1,288 @@
+[
+  {
+    "actions": [
+      {
+        "deadline_ns": 242766383701634,
+        "end_ns": 242766433557142,
+        "exception": {
+          "message": "",
+          "trace": [
+            {
+              "line": 577,
+              "name": "claim_sent_async",
+              "path": "/data/test-runs/DIAG-P5-SYSTEM-57d666-NATIVE-B-20261124T082453Z/B/work/src/trader/sys/service/paper_order_records.py"
+            },
+            {
+              "line": 741,
+              "name": "operation",
+              "path": "/data/test-runs/DIAG-P5-SYSTEM-57d666-NATIVE-B-20261124T082453Z/B/work/tests/unit/service/test_native_paper_market_delivery.py"
+            },
+            {
+              "line": 424,
+              "name": "claim_sent_async",
+              "path": "/data/test-runs/DIAG-P5-SYSTEM-57d666-NATIVE-B-20261124T082453Z/B/work/src/trader/sys/service/paper_order_records.py"
+            },
+            {
+              "line": 3936,
+              "name": "commit_system_async",
+              "path": "/data/test-runs/DIAG-P5-SYSTEM-57d666-NATIVE-B-20261124T082453Z/B/work/src/trader/risk/native_paper.py"
+            },
+            {
+              "line": 562,
+              "name": "_publish",
+              "path": "/data/test-runs/DIAG-P5-SYSTEM-57d666-NATIVE-B-20261124T082453Z/B/work/src/trader/sys/service/paper_runtime.py"
+            },
+            {
+              "line": 464,
+              "name": "_observe",
+              "path": "/data/test-runs/DIAG-P5-SYSTEM-57d666-NATIVE-B-20261124T082453Z/B/work/src/trader/sys/service/paper_runtime.py"
+            },
+            {
+              "line": 98,
+              "name": "collect",
+              "path": "/data/test-runs/DIAG-P5-SYSTEM-57d666-NATIVE-B-20261124T082453Z/B/work/src/trader/sys/service/retained_job.py"
+            },
+            {
+              "line": 115,
+              "name": "__aexit__",
+              "path": "/usr/local/lib/python3.14/asyncio/timeouts.py"
+            }
+          ],
+          "type": "TimeoutError"
+        },
+        "key": "DispatchKey(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', purpose=<DispatchPurpose.SETTING_LEVERAGE: 'SETTING_LEVERAGE'>, attempt=0, slice=0)",
+        "operation": "submit_system",
+        "start_ns": 242760383747300
+      },
+      {
+        "deadline_ns": 242766383701634,
+        "end_ns": 242765140712154,
+        "key": "DispatchKey(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', purpose=<DispatchPurpose.SETTING_LEVERAGE: 'SETTING_LEVERAGE'>, attempt=0, slice=0)",
+        "operation": "reserve_async",
+        "start_ns": 242760397147860
+      },
+      {
+        "deadline_ns": 242766383701634,
+        "end_ns": 242766430419911,
+        "exception": {
+          "message": "",
+          "trace": [
+            {
+              "line": 741,
+              "name": "operation",
+              "path": "/data/test-runs/DIAG-P5-SYSTEM-57d666-NATIVE-B-20261124T082453Z/B/work/tests/unit/service/test_native_paper_market_delivery.py"
+            },
+            {
+              "line": 424,
+              "name": "claim_sent_async",
+              "path": "/data/test-runs/DIAG-P5-SYSTEM-57d666-NATIVE-B-20261124T082453Z/B/work/src/trader/sys/service/paper_order_records.py"
+            },
+            {
+              "line": 3936,
+              "name": "commit_system_async",
+              "path": "/data/test-runs/DIAG-P5-SYSTEM-57d666-NATIVE-B-20261124T082453Z/B/work/src/trader/risk/native_paper.py"
+            },
+            {
+              "line": 562,
+              "name": "_publish",
+              "path": "/data/test-runs/DIAG-P5-SYSTEM-57d666-NATIVE-B-20261124T082453Z/B/work/src/trader/sys/service/paper_runtime.py"
+            },
+            {
+              "line": 464,
+              "name": "_observe",
+              "path": "/data/test-runs/DIAG-P5-SYSTEM-57d666-NATIVE-B-20261124T082453Z/B/work/src/trader/sys/service/paper_runtime.py"
+            },
+            {
+              "line": 98,
+              "name": "collect",
+              "path": "/data/test-runs/DIAG-P5-SYSTEM-57d666-NATIVE-B-20261124T082453Z/B/work/src/trader/sys/service/retained_job.py"
+            },
+            {
+              "line": 115,
+              "name": "__aexit__",
+              "path": "/usr/local/lib/python3.14/asyncio/timeouts.py"
+            }
+          ],
+          "type": "TimeoutError"
+        },
+        "key": "DispatchKey(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', purpose=<DispatchPurpose.SETTING_LEVERAGE: 'SETTING_LEVERAGE'>, attempt=0, slice=0)",
+        "operation": "claim_sent_async",
+        "start_ns": 242765145486068
+      }
+    ],
+    "deadlines": [
+      {
+        "after_ns": 242759638341199,
+        "before_ns": 242759638334840,
+        "caller": "_modes_refused",
+        "handoff_ns": 6000000000,
+        "returned_deadline_ns": 242765638336639
+      },
+      {
+        "after_ns": 242759859936635,
+        "before_ns": 242759859930595,
+        "caller": "_modes_refused",
+        "handoff_ns": 6000000000,
+        "returned_deadline_ns": 242765859932621
+      },
+      {
+        "after_ns": 242759952257415,
+        "before_ns": 242759952254215,
+        "caller": "_config",
+        "handoff_ns": 6000000000,
+        "returned_deadline_ns": 242765952255335
+      },
+      {
+        "after_ns": 242760094369633,
+        "before_ns": 242760094366087,
+        "caller": "_quiet",
+        "handoff_ns": 6000000000,
+        "returned_deadline_ns": 242766094367287
+      },
+      {
+        "after_ns": 242760186870932,
+        "before_ns": 242760186867719,
+        "caller": "_quiet",
+        "handoff_ns": 6000000000,
+        "returned_deadline_ns": 242766186868892
+      },
+      {
+        "after_ns": 242760289852825,
+        "before_ns": 242760289849411,
+        "caller": "_quiet",
+        "handoff_ns": 6000000000,
+        "returned_deadline_ns": 242766289850625
+      },
+      {
+        "after_ns": 242760383704367,
+        "before_ns": 242760383700287,
+        "caller": "_write",
+        "handoff_ns": 6000000000,
+        "returned_deadline_ns": 242766383701634
+      }
+    ],
+    "fulls": [
+      {
+        "body_end_ns": 242763389473856,
+        "body_start_ns": 242762613803193,
+        "committed": true,
+        "end_ns": 242763401828529,
+        "job": 1,
+        "start_ns": 242762613742087,
+        "transaction_active": false
+      }
+    ],
+    "jobs": [
+      {
+        "action": "reserve_async",
+        "cursor_after": 10,
+        "cursor_before": 9,
+        "deadline_ns": 242766383701634,
+        "end_ns": 242765133886682,
+        "job": 1,
+        "phase": "TX1",
+        "start_ns": 242760985025931
+      },
+      {
+        "action": "claim_sent_async",
+        "cursor_after": 10,
+        "cursor_before": 10,
+        "deadline_ns": 242766383701634,
+        "end_ns": 242766432571443,
+        "exception": {
+          "message": "PAPER_SETTINGS_CAPTURED_PARENT_METADATA_CHANGED",
+          "trace": [
+            {
+              "line": 768,
+              "name": "publish",
+              "path": "/data/test-runs/DIAG-P5-SYSTEM-57d666-NATIVE-B-20261124T082453Z/B/work/tests/unit/service/test_native_paper_market_delivery.py"
+            },
+            {
+              "line": 2131,
+              "name": "_publish_native_system",
+              "path": "/data/test-runs/DIAG-P5-SYSTEM-57d666-NATIVE-B-20261124T082453Z/B/work/src/trader/store/repos/paper.py"
+            },
+            {
+              "line": 3175,
+              "name": "check",
+              "path": "/data/test-runs/DIAG-P5-SYSTEM-57d666-NATIVE-B-20261124T082453Z/B/work/src/trader/risk/native_paper.py"
+            },
+            {
+              "line": 3123,
+              "name": "_check_lifetime",
+              "path": "/data/test-runs/DIAG-P5-SYSTEM-57d666-NATIVE-B-20261124T082453Z/B/work/src/trader/risk/native_paper.py"
+            },
+            {
+              "line": 1236,
+              "name": "_check_native_paper_system",
+              "path": "/data/test-runs/DIAG-P5-SYSTEM-57d666-NATIVE-B-20261124T082453Z/B/work/src/trader/risk/native_paper.py"
+            },
+            {
+              "line": 1114,
+              "name": "_system_capture_current",
+              "path": "/data/test-runs/DIAG-P5-SYSTEM-57d666-NATIVE-B-20261124T082453Z/B/work/src/trader/sys/service/paper_order_records.py"
+            },
+            {
+              "line": 909,
+              "name": "_system_stage",
+              "path": "/data/test-runs/DIAG-P5-SYSTEM-57d666-NATIVE-B-20261124T082453Z/B/work/src/trader/sys/service/paper_order_records.py"
+            },
+            {
+              "line": 832,
+              "name": "_setting_parent_metadata",
+              "path": "/data/test-runs/DIAG-P5-SYSTEM-57d666-NATIVE-B-20261124T082453Z/B/work/src/trader/sys/service/paper_plans.py"
+            }
+          ],
+          "type": "NativePaperPlanUnavailableError"
+        },
+        "job": 2,
+        "phase": "TX2",
+        "start_ns": 242765713257332
+      }
+    ],
+    "settings": [
+      {
+        "exec.gate.read_timeout_ms": 6000,
+        "exec.gate.write_timeout_ms": 6000,
+        "exec.report_wait_ms": 30000
+      }
+    ],
+    "syncs": [
+      {
+        "actual_fingerprint": [
+          27,
+          2
+        ],
+        "actual_incremental": true,
+        "cursor_after": 9,
+        "cursor_before": 9,
+        "end_ns": 242761819437595,
+        "job": 1,
+        "prior_fingerprint": [
+          27,
+          2
+        ],
+        "prior_same_writer": true,
+        "start_ns": 242761676562689
+      },
+      {
+        "actual_fingerprint": [
+          29,
+          2
+        ],
+        "actual_incremental": true,
+        "cursor_after": 10,
+        "cursor_before": 9,
+        "end_ns": 242764874483872,
+        "job": 1,
+        "prior_fingerprint": [
+          29,
+          2
+        ],
+        "prior_same_writer": true,
+        "start_ns": 242763434865245
+      }
+    ],
+    "system_job_open_at_teardown": false
+  }
+]

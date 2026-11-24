@@ -1,0 +1,69 @@
+{
+  "status": "GREEN_BOUNDED_THREE_NATIVE_JOBS",
+  "phase_acceptance": false,
+  "head": "aef8ed12193cf4899d7610202198d03992689f5d",
+  "jobs": [
+    {
+      "phase": 5,
+      "target": "test3",
+      "label": "DIAG-ROUTER-3WAY-P5-20261124-R1-B",
+      "head": "aef8ed12193cf4899d7610202198d03992689f5d",
+      "exit": 0,
+      "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-ROUTER-3WAY-P5-20261124-R1-B.zip",
+      "archive_sha256": "682cf23e4422e5d539b1bef2e93f405b08ae79d565b88188fc73a765516ac74b",
+      "worktree_removed": true,
+      "native_removed": true,
+      "grade": "DIAGNOSTIC_NOT_QUALIFYING",
+      "native_started_utc": "2026-11-24T08:46:12.892850+00:00",
+      "known_step_seconds_lower_bound": 25.3,
+      "pytest_step_seconds": 19.3,
+      "passed": 96,
+      "max_rss_kib": 287460
+    },
+    {
+      "phase": 6,
+      "target": "test",
+      "label": "DIAG-ROUTER-3WAY-P6-20261124-R1-B",
+      "head": "aef8ed12193cf4899d7610202198d03992689f5d",
+      "exit": 0,
+      "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-ROUTER-3WAY-P6-20261124-R1-B.zip",
+      "archive_sha256": "d5359fe0b2ea0566f9ebb4f861e81ec6f81ccd94eadb020e062e2ba2abb297b2",
+      "worktree_removed": true,
+      "native_removed": true,
+      "grade": "DIAGNOSTIC_NOT_QUALIFYING",
+      "native_started_utc": "2026-11-24T08:46:20.362976+00:00",
+      "known_step_seconds_lower_bound": 21.599999999999998,
+      "pytest_step_seconds": 17.4,
+      "passed": 96,
+      "max_rss_kib": 285732
+    },
+    {
+      "phase": 7,
+      "target": "test2",
+      "label": "DIAG-ROUTER-3WAY-P7-20261124-R1-B",
+      "head": "aef8ed12193cf4899d7610202198d03992689f5d",
+      "exit": 0,
+      "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-ROUTER-3WAY-P7-20261124-R1-B.zip",
+      "archive_sha256": "68d18fcf4692c27b4d8232baea413d78ee8948269314cca2c3bb7463f06d9a27",
+      "worktree_removed": true,
+      "native_removed": true,
+      "grade": "DIAGNOSTIC_NOT_QUALIFYING",
+      "native_started_utc": "2026-11-24T08:46:20.120930+00:00",
+      "known_step_seconds_lower_bound": 26.0,
+      "pytest_step_seconds": 20.0,
+      "passed": 96,
+      "max_rss_kib": 287300
+    }
+  ],
+  "passed_total": 288,
+  "concurrent_native_job_overlap_seconds_lower_bound": 17.829874,
+  "overlap_method": "Each native job lasts at least the sum of its reported timed steps; all starts use the same router UTC. Untimed snapshot/venv/tree work can only increase that duration.",
+  "load_memory_observation": "Metrics began near completion, not a peak trace: load2.98 on16CPUs, MemAvailable15224976kB; per-job reported maxRSS is retained separately. PSI paths absent errno2, not zero pressure.",
+  "limits": "Short representative SQLite FULL/commit/rollback/audit/crash/NVMe workload; not a full phase gate or guarantee for every future heavy workload. Original unsupported-argument refusals preserved; default Hypothesis generation, no claimed common seed.",
+  "normal_native_limit": 3,
+  "one_per_target": {
+    "phase5": "test3",
+    "phase6": "test",
+    "phase7": "test2"
+  }
+}

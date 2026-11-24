@@ -1,0 +1,75 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/architecture tests/hardening tests/unit/dash/test_server.py
+........................................................................ [  2%]
+........................................................................ [  4%]
+........................................................................ [  7%]
+........................................................................ [  9%]
+........................................................................ [ 12%]
+........................................................................ [ 14%]
+........................................................................ [ 17%]
+........................................................................ [ 19%]
+........................................................................ [ 22%]
+........................................................................ [ 24%]
+........................................................................ [ 27%]
+........................................................................ [ 29%]
+........................................................................ [ 32%]
+........................................................................ [ 34%]
+........................................................................ [ 37%]
+........................................................................ [ 39%]
+......F................................................................. [ 42%]
+........................................................................ [ 44%]
+........................................................................ [ 47%]
+........................................................................ [ 49%]
+........................................................................ [ 52%]
+........................................................................ [ 54%]
+........................................................................ [ 57%]
+........................................................................ [ 59%]
+........................................................................ [ 61%]
+........................................................................ [ 64%]
+........................................................................ [ 66%]
+........................................................................ [ 69%]
+........................................................................ [ 71%]
+........................................................................ [ 74%]
+........................................................................ [ 76%]
+........................................................................ [ 79%]
+........................................................................ [ 81%]
+........................................................................ [ 84%]
+........................................................................ [ 86%]
+........................................................................ [ 89%]
+........................................................................ [ 91%]
+........................................................................ [ 94%]
+........................................................................ [ 96%]
+........................................................................ [ 99%]
+........................                                                 [100%]
+=================================== FAILURES ===================================
+___ test_portal_disable_method_rows_and_all_original_raw_findings_are_closed ___
+
+    def test_portal_disable_method_rows_and_all_original_raw_findings_are_closed() -> None:
+        app_source = (SRC_ROOT / "trader_dash/app.py").read_text(encoding="utf-8")
+        core_source = (SRC_ROOT / "trader_dash/core.py").read_text(encoding="utf-8")
+        _assert_portal_disable_owned_table(PORTAL_DISABLE_GRANTS)
+        _assert_portal_disable_methods(app_source, core_source)
+        _assert_portal_disable_methods(
+            ast.unparse(ast.parse(app_source)), ast.unparse(ast.parse(core_source))
+        )
+        _assert_portal_disable_app(app_source)
+        _assert_portal_disable_app(ast.unparse(ast.parse(app_source)))
+        _assert_portal_core_network_context(core_source)
+        findings = []
+        for path in ("trader_dash/app.py", "trader_dash/core.py", "trader_dash/security.py"):
+            source = (SRC_ROOT / path).read_text(encoding="utf-8")
+            findings.extend(scan_scope_law(ast.parse(source), "src/" + path))
+>       assert len(findings) == 14
+E       AssertionError: assert 15 == 14
+E        +  where 15 = len([Violation(path='src/trader_dash/app.py', line=20, rule='SCOPE-NET', detail='imports fastapi'), Violation(path='src/trader_dash/app.py', line=51, rule='SCOPE-NET', detail='imports starlette'), Violation(path='src/trader_dash/app.py', line=485, rule='SCOPE-STREAM', detail='identifier POST'), Violation(path='src/trader_dash/app.py', line=535, rule='SCOPE-STREAM', detail='identifier POST'), Violation(path='src/trader_dash/app.py', line=605, rule='SCOPE-STREAM', detail='identifier POST'), Violation(path='src/trader_dash/core.py', line=13, rule='SCOPE-NET', detail='imports socket'), Violation(path='src/trader_dash/core.py', line=254, rule='SCOPE-NET', detail='calls open_unix_connection'), Violation(path='src/trader_dash/core.py', line=314, rule='SCOPE-NET', detail='calls open_unix_connection'), Violation(path='src/trader_dash/core.py', line=316, rule='SCOPE-STREAM', detail='identifier POST'), Violation(path='src/trader_dash/core.py', line=377, rule='SCOPE-NET', detail='calls open_unix_connection'), Violation(path='src/trader_dash/core.py', line=419, rule='SCOPE-NET', detail='calls open_unix_connection'), Violation(path='src/trader_dash/core.py', line=574, rule='SCOPE-NET', detail='calls open_unix_connection'), Violation(path='src/trader_dash/security.py', line=410, rule='SCOPE-STREAM', detail='identifier POST'), Violation(path='src/trader_dash/security.py', line=477, rule='SCOPE-STREAM', detail='identifier POST'), Violation(path='src/trader_dash/security.py', line=482, rule='SCOPE-STREAM', detail='identifier POST')])
+
+tests/architecture/test_tripwires.py:5264: AssertionError
+=========================== short test summary info ============================
+FAILED tests/architecture/test_tripwires.py::test_portal_disable_method_rows_and_all_original_raw_findings_are_closed
+1 failed, 2903 passed in 2090.30s (0:34:50)
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-24T07:56:04.649750+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 463960, "steps": {"snapshot": {"exit": 0, "seconds": 26.2, "tail": "{\"files\": 2579, \"directories\": 208, \"skipped\": 0}", "files": 2579, "directories": 208, "skipped": 0}, "install": {"exit": 0, "seconds": 2.1, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 2093.1, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 2903}, "deselected": 0, "failures": [{"id": "tests/architecture/test_tripwires.py::test_portal_disable_method_rows_and_all_original_raw_findings_are_closed", "kind": "failed", "fingerprint": "704e50384c85d44425d9d9c1509b7bbf0bf69368c7d953470c453a3ced61f73a", "lines": ["E       AssertionError: assert 15 == 14", "E        +  where 15 = len([Violation(path='src/trader_dash/app.py', line=20, rule='SCOPE-NET', detail='imports fastapi'), Violation(path='src/trader_dash/app.py', line=51, rule='SCOPE-NET', detail='imports starlette'), Violation(path='src/trader_dash/app.py', line=485, rule='SCOPE-STREAM', detail='identifier POST'), Violation(path='src/trader_dash/app.py', line=535, rule='SCOPE-STREAM', detail='i"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/architecture/test_tripwires.py::test_portal_disable_method_rows_and_all_original_raw_findings_are_closed
+RED PRE-P6PORTAL-5284-B: pytest-B: 2 finding(s)

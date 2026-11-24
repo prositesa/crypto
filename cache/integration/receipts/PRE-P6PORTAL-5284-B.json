@@ -22,7 +22,15 @@
   "tracked_files": 2578,
   "tracked_index_sha256": "18215fc56572e24d0f984c265e8098b77135fa4d26b4f6c8120e0467b1416f90"
  },
- "after": null,
+ "after": {
+  "utc": "2026-11-24T08:31:26Z",
+  "head": "5284c8f038ff469b2bb88ed15a385cbc4ca0495d",
+  "tree": "04092ea1613e27c1d9ce8465870d763e5db38da8",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2578,
+  "tracked_index_sha256": "18215fc56572e24d0f984c265e8098b77135fa4d26b4f6c8120e0467b1416f90"
+ },
  "scope": {
   "base": "16732e66448214042d1fd4c8aad155b402985760",
   "delta": true,
@@ -35,10 +43,12 @@
   "platform": "x86",
   "x86_only_mutation_policy": []
  },
- "state": "RUNNING",
- "identity": "IDENTITY_UNPROVEN",
- "exit": null,
- "result_lines": [],
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 1,
+ "result_lines": [
+  "RED PRE-P6PORTAL-5284-B: pytest-B: 2 finding(s)"
+ ],
  "worktree_lock": "locked",
  "child_pid": 169020
 }

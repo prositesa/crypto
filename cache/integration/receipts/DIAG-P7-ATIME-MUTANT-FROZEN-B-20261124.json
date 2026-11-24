@@ -1,0 +1,41 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P7-ATIME-MUTANT-FROZEN-B-20261124",
+ "label": "DIAG-P7-ATIME-MUTANT-FROZEN-B-20261124",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "DIAG-P7-ATIME-MUTANT-FROZEN-B-20261124",
+  "--",
+  "tests/unit/scaffold/test_linux_cli_install_control.py::test_fresh_artifacts_accepts_only_access_time_movement_from_actual_read"
+ ],
+ "before": {
+  "utc": "2026-11-24T08:48:15Z",
+  "head": "a0e994bcc803e06a468bf95c94337e91f7de9714",
+  "tree": "3f4cdd3a82b8a52d85fcffc592dd6f9ef03e3c01",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2610,
+  "tracked_index_sha256": "ac964cab326339de38dd279458be11e7a1f5ee79f85dd51f82cd5b795bf14379"
+ },
+ "after": {
+  "utc": "2026-11-24T08:49:31Z",
+  "head": "a0e994bcc803e06a468bf95c94337e91f7de9714",
+  "tree": "3f4cdd3a82b8a52d85fcffc592dd6f9ef03e3c01",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2610,
+  "tracked_index_sha256": "ac964cab326339de38dd279458be11e7a1f5ee79f85dd51f82cd5b795bf14379"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 1,
+ "result_lines": [
+  "RED DIAG-P7-ATIME-MUTANT-FROZEN-B-20261124: pytest-B: 3 finding(s)"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 680428
+}

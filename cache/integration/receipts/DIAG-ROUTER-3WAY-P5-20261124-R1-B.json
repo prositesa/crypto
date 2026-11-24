@@ -1,0 +1,46 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-ROUTER-3WAY-P5-20261124-R1-B",
+ "label": "DIAG-ROUTER-3WAY-P5-20261124-R1-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "B",
+  "--target",
+  "test3",
+  "--label",
+  "DIAG-ROUTER-3WAY-P5-20261124-R1-B",
+  "--",
+  "tests/unit/store/test_store_properties.py",
+  "tests/unit/store/test_e4_audit.py",
+  "tests/unit/store/test_fault_kill.py",
+  "tests/unit/store/test_volume.py"
+ ],
+ "before": {
+  "utc": "2026-11-24T08:45:23Z",
+  "head": "aef8ed12193cf4899d7610202198d03992689f5d",
+  "tree": "840507135e3c307422bed55baa24a78bb398f3d0",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2501,
+  "tracked_index_sha256": "781b20821ce6bc6045788e028f13bd3931afcdcf90997b442419552913abe09e"
+ },
+ "after": {
+  "utc": "2026-11-24T08:46:40Z",
+  "head": "aef8ed12193cf4899d7610202198d03992689f5d",
+  "tree": "840507135e3c307422bed55baa24a78bb398f3d0",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2501,
+  "tracked_index_sha256": "781b20821ce6bc6045788e028f13bd3931afcdcf90997b442419552913abe09e"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 0,
+ "result_lines": [
+  "GREEN DIAG-ROUTER-3WAY-P5-20261124-R1-B: router pytest-B: strict checks passed; pytest-B {'passed': 96}; .cache/linux-gate/DIAG-ROUTER-3WAY-P5-20261124-R1-B/run-0001; target test3 (trader-test3 at root@172.31.0.5)"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 68800
+}

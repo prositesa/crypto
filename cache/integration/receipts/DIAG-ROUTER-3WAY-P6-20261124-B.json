@@ -1,0 +1,45 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-ROUTER-3WAY-P6-20261124-B",
+ "label": "DIAG-ROUTER-3WAY-P6-20261124-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "B",
+  "--target",
+  "test",
+  "--label",
+  "DIAG-ROUTER-3WAY-P6-20261124-B",
+  "--",
+  "--hypothesis-seed=20261124",
+  "tests/unit/store/test_store_properties.py",
+  "tests/unit/store/test_e4_audit.py",
+  "tests/unit/store/test_fault_kill.py",
+  "tests/unit/store/test_volume.py"
+ ],
+ "before": {
+  "utc": "2026-11-24T08:41:34Z",
+  "head": "aef8ed12193cf4899d7610202198d03992689f5d",
+  "tree": "840507135e3c307422bed55baa24a78bb398f3d0",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2501,
+  "tracked_index_sha256": "781b20821ce6bc6045788e028f13bd3931afcdcf90997b442419552913abe09e"
+ },
+ "after": {
+  "utc": "2026-11-24T08:41:37Z",
+  "head": "aef8ed12193cf4899d7610202198d03992689f5d",
+  "tree": "840507135e3c307422bed55baa24a78bb398f3d0",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2501,
+  "tracked_index_sha256": "781b20821ce6bc6045788e028f13bd3931afcdcf90997b442419552913abe09e"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 2,
+ "result_lines": [],
+ "worktree_lock": "locked",
+ "child_pid": 367944
+}

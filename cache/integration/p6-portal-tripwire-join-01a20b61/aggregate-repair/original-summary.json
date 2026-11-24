@@ -1,0 +1,54 @@
+{
+  "label": "PRE-P6PORTAL-5284-B",
+  "head": "5284c8f038ff469b2bb88ed15a385cbc4ca0495d",
+  "verdict": "RED",
+  "findings": [
+    "step pytest-B failed with exit 1",
+    "failed: tests/architecture/test_tripwires.py::test_portal_disable_method_rows_and_all_original_raw_findings_are_closed"
+  ],
+  "started_utc": "2026-11-24T07:56:04.649750+00:00",
+  "machine": "x86_64",
+  "python": "3.14.8",
+  "max_rss_kib": 463960,
+  "steps": {
+    "snapshot": {
+      "exit": 0,
+      "seconds": 26.2,
+      "tail": "{\"files\": 2579, \"directories\": 208, \"skipped\": 0}",
+      "files": 2579,
+      "directories": 208,
+      "skipped": 0
+    },
+    "install": {
+      "exit": 0,
+      "seconds": 2.1,
+      "tail": ""
+    },
+    "pytest-B": {
+      "exit": 1,
+      "seconds": 2093.1,
+      "tail": "",
+      "report": {
+        "exit_status": 1,
+        "outcomes": {
+          "failed": 1,
+          "passed": 2903
+        },
+        "deselected": 0,
+        "failures": [
+          {
+            "id": "tests/architecture/test_tripwires.py::test_portal_disable_method_rows_and_all_original_raw_findings_are_closed",
+            "kind": "failed",
+            "fingerprint": "704e50384c85d44425d9d9c1509b7bbf0bf69368c7d953470c453a3ced61f73a",
+            "lines": [
+              "E       AssertionError: assert 15 == 14",
+              "E        +  where 15 = len([Violation(path='src/trader_dash/app.py', line=20, rule='SCOPE-NET', detail='imports fastapi'), Violation(path='src/trader_dash/app.py', line=51, rule='SCOPE-NET', detail='imports starlette'), Violation(path='src/trader_dash/app.py', line=485, rule='SCOPE-STREAM', detail='identifier POST'), Violation(path='src/trader_dash/app.py', line=535, rule='SCOPE-STREAM', detail='i"
+            ]
+          }
+        ],
+        "skips": {},
+        "skip_ids": {}
+      }
+    }
+  }
+}

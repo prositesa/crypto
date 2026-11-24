@@ -1,0 +1,359 @@
+{
+  "format": "phase6.independent-source-review.v1",
+  "reviewer": "Codex /root/p6_integrated_review",
+  "recorded_at_utc": "2026-11-24 09:14:13 UTC",
+  "same_integrated_review": true,
+  "status": "SOURCE_CLOSED_0",
+  "findings": [],
+  "scope": {
+    "base_head": "642ebe55f0d17d7c0efd799723084f31f90d700b",
+    "reviewed_source_head": "3820549950656a2511e4c884a321ed96e91540ac",
+    "docs_only_successor": "586da4d173371b64378187d6dc93b03acc31e96a",
+    "successor_source_and_tests_byte_held": true,
+    "delta_files": [
+      {
+        "path": "src/trader_dash/app.py",
+        "before_blob": "37c31c813c58197200d34284b8a497a2d15f8dd9",
+        "after_blob": "2c8a3eedfa510b098ee4f35995ab620c282b5896",
+        "before_sha256": "de073407d832770d42e8b721e0a846e8e0eba661f12aa5bb9cf6c08b74c079a4",
+        "after_sha256": "da58a74c567c21c281b04bf04beeb61f4791e936454f9a72fe35dd45ecf2e0a4",
+        "successor_byte_held": true
+      },
+      {
+        "path": "src/trader_dash/assets.py",
+        "before_blob": "3b2f1a63ecf71633565d10f9ae8a0cee9406ab7b",
+        "after_blob": "ce020be077436d05746d3ab21dcd9984f12587c4",
+        "before_sha256": "c35fbebe0f6efc47be8434c0c363867e8fbd24f58d273878dbb68c3437604931",
+        "after_sha256": "7d1d8333a12bdb1f2c445e208d5a4e711ff02fe468bca0bb6fbbb9535c59af9d",
+        "successor_byte_held": true
+      },
+      {
+        "path": "src/trader_dash/static/PROVENANCE.json",
+        "before_blob": "1ff2420deeffadc7288f996bd480dd948b51164c",
+        "after_blob": "34f8de41d243227f956282ca503ac76e8c5ade41",
+        "before_sha256": "0e6261b0489e0f00bb72b3db23dfcd1bd10ba0393c99ffd5399e8d107e2019c3",
+        "after_sha256": "98a4578e42b467d7f039a15f116705a14dd350d23bdb918e9b70c659f4eb7df2",
+        "successor_byte_held": true
+      },
+      {
+        "path": "src/trader_dash/static/app.css",
+        "before_blob": "5fabf48adac8e83acf21c54546be8e4cb3eca191",
+        "after_blob": "ef0db0baf2c73ed6add1c7a8ca1fa31465b1a6dd",
+        "before_sha256": "b7885fc2d831f1b9bd67822b9e3c6b57f26ba59424461d62cb96ed765d162d86",
+        "after_sha256": "82274458f24d99a0328bdd27e9f42049bac77e4aff548f38d70b50e9d381f5c7",
+        "successor_byte_held": true
+      },
+      {
+        "path": "src/trader_dash/static/index.html",
+        "before_blob": "9272085cf0741759737a10d11ffc60bacd7c3be9",
+        "after_blob": "70d28d8fd1940818f6c42da3061362d9aca89ff1",
+        "before_sha256": "4e1faa185a916083f73c0c19166e6bb31c866d1fd9f7141ac77a5afde4e3a564",
+        "after_sha256": "8c5dd32f5222a2d611b7e035a2531c3d33c1a11322cf10a8f35a120ab61db714",
+        "successor_byte_held": true
+      },
+      {
+        "path": "tests/unit/dash/test_http_static.py",
+        "before_blob": "ad8a020ac8d5981ddaf89426e1359af661e205d5",
+        "after_blob": "99bdceb232c5f662addd2b23a5e81cdcd58294e3",
+        "before_sha256": "0c169bac0169c06eaa1ddeb57d015c6984e3e12052cedf91e03e809238ee5a26",
+        "after_sha256": "7cb1d26d04893c0b2fa980b55a0d85e9535c4aff4d4628dafac91cb81096b977",
+        "successor_byte_held": true
+      }
+    ],
+    "kind": "Portal light Trade theme with existing optional dark mode; fixed asset hash consumers and direct static-route literals only.",
+    "handoff_path": "C:/Users/NSDAA/CRYPTO/.cache/integration/p6-portal-theme-01a20b61/adoption-01/HANDOFF-382.json",
+    "handoff_sha256": "7089d048a586835e9c8c894507c99573b499b5a23acf88736941573023f5e135",
+    "handoff_sha256_verified": true,
+    "prior_utf8_review": "C:/Users/NSDAA/CRYPTO/.cache/integration/p6-portal-default-01a20b61/independent-review-5284.json (separate previously reviewed held source); no re-review of unchanged earlier source or four-file merge packet."
+  },
+  "evidence": [
+    {
+      "area": "Actual product boundary",
+      "result": "CLOSED0",
+      "detail": "Git delta changes Trade color/custom-property references and the exact CSS/index/provenance asset literals. It adds no request, network, process, provider, trading or write behavior. HTML is byte-identical after substituting the one CSS href back. All JS, DOM IDs/structure, disabled fieldset/order/GO LIVE/STOP LIVE controls, pagination/detail/stream logic and responsive layout geometry remain.",
+      "held_source": {
+        "src/trader_dash/static/app.js": true,
+        "src/trader_dash/server.py": true,
+        "src/trader_dash/core.py": true,
+        "src/trader_dash/http_market_stream.py": true,
+        "src/trader_dash/security.py": true,
+        "src/trader/sys/service/server.py": true
+      }
+    },
+    {
+      "area": "Real hash and path consumers",
+      "result": "CLOSED0",
+      "detail": "Independently recomputed SHA256 and lengths for every installed asset in assets.py's six fixed specs. Each payload matches; every applicable PROVENANCE entry matches. app.py's closed _STATIC_ROUTES equals those six spec routes exactly. CSS and provenance routes in the direct GET/HEAD fixture move with the same exact literals. No asset loader, protected file/hash verification, response kind, CSP/header, admission or cleanup function changes.",
+      "asset_contracts": [
+        {
+          "path": "src/trader_dash/static/index.html",
+          "route": "/",
+          "sha256": "8c5dd32f5222a2d611b7e035a2531c3d33c1a11322cf10a8f35a120ab61db714",
+          "bytes": 18272,
+          "payload_hash_size_match": true,
+          "provenance_hash_size_match": true
+        },
+        {
+          "path": "src/trader_dash/static/app.css",
+          "route": "/static/app.82274458f24d99a0328bdd27e9f42049bac77e4aff548f38d70b50e9d381f5c7.css",
+          "sha256": "82274458f24d99a0328bdd27e9f42049bac77e4aff548f38d70b50e9d381f5c7",
+          "bytes": 16771,
+          "payload_hash_size_match": true,
+          "provenance_hash_size_match": true
+        },
+        {
+          "path": "src/trader_dash/static/app.js",
+          "route": "/static/app.d7e06bcc2cabe36e9b82ccd92ed0dd2de613767d17dda2201b3e0370e6e9c065.js",
+          "sha256": "d7e06bcc2cabe36e9b82ccd92ed0dd2de613767d17dda2201b3e0370e6e9c065",
+          "bytes": 40508,
+          "payload_hash_size_match": true,
+          "provenance_hash_size_match": true
+        },
+        {
+          "path": "src/trader_dash/static/fonts/ArabicSans.woff2",
+          "route": "/static/fonts/ArabicSans.ce85091f020920b65762b387b194ef59457ea5b25b760f2dcc35240a94bb8669.woff2",
+          "sha256": "ce85091f020920b65762b387b194ef59457ea5b25b760f2dcc35240a94bb8669",
+          "bytes": 165960,
+          "payload_hash_size_match": true,
+          "provenance_hash_size_match": true
+        },
+        {
+          "path": "src/trader_dash/static/fonts/OFL.txt",
+          "route": "/static/fonts/OFL.07fc70bfeb985cc1a87a8587d0a0c80bab11c86c9dc3fd95b6f0cb332f983e96.txt",
+          "sha256": "07fc70bfeb985cc1a87a8587d0a0c80bab11c86c9dc3fd95b6f0cb332f983e96",
+          "bytes": 4382,
+          "payload_hash_size_match": true,
+          "provenance_hash_size_match": true
+        },
+        {
+          "path": "src/trader_dash/static/PROVENANCE.json",
+          "route": "/static/PROVENANCE.98a4578e42b467d7f039a15f116705a14dd350d23bdb918e9b70c659f4eb7df2.json",
+          "sha256": "98a4578e42b467d7f039a15f116705a14dd350d23bdb918e9b70c659f4eb7df2",
+          "bytes": 7910,
+          "payload_hash_size_match": true
+        }
+      ],
+      "static_route_set_equals_specs": true,
+      "index_only_css_href_changed": true
+    },
+    {
+      "area": "Theme behavior and static contrast",
+      "result": "CLOSED0 source assessment",
+      "detail": "The Trade panel now inherits the existing light root variables and existing explicit data-theme=dark override. The unchanged theme button selects that same dark state. Light positive text uses its own #287a6f (5.117:1 on white;4.540:1 on selected soft rows); normal ink/muted/danger ratios are higher. Dark positive/focus is7.865:1 or higher on the two Trade backgrounds. The light focus/soft ratio4.367 concerns existing chart/outline color, not small Trade text. Grid/border colors remain decorative. This is static color math and source inspection, not a rendered UI or comprehensive accessibility result.",
+      "contrast_method": "sRGB relative luminance with linearized RGB; actual CSS hex literals on surface/soft backgrounds.",
+      "contrast_pairs": [
+        {
+          "theme": "light",
+          "foreground": "ink",
+          "background": "surface",
+          "foreground_hex": "#282c29",
+          "background_hex": "#ffffff",
+          "ratio": 14.165
+        },
+        {
+          "theme": "light",
+          "foreground": "ink",
+          "background": "soft",
+          "foreground_hex": "#282c29",
+          "background_hex": "#f0f2ed",
+          "ratio": 12.566
+        },
+        {
+          "theme": "light",
+          "foreground": "muted",
+          "background": "surface",
+          "foreground_hex": "#656b66",
+          "background_hex": "#ffffff",
+          "ratio": 5.457
+        },
+        {
+          "theme": "light",
+          "foreground": "muted",
+          "background": "soft",
+          "foreground_hex": "#656b66",
+          "background_hex": "#f0f2ed",
+          "ratio": 4.841
+        },
+        {
+          "theme": "light",
+          "foreground": "danger",
+          "background": "surface",
+          "foreground_hex": "#a43c34",
+          "background_hex": "#ffffff",
+          "ratio": 6.413
+        },
+        {
+          "theme": "light",
+          "foreground": "danger",
+          "background": "soft",
+          "foreground_hex": "#a43c34",
+          "background_hex": "#f0f2ed",
+          "ratio": 5.689
+        },
+        {
+          "theme": "light",
+          "foreground": "positive",
+          "background": "surface",
+          "foreground_hex": "#287a6f",
+          "background_hex": "#ffffff",
+          "ratio": 5.117
+        },
+        {
+          "theme": "light",
+          "foreground": "positive",
+          "background": "soft",
+          "foreground_hex": "#287a6f",
+          "background_hex": "#f0f2ed",
+          "ratio": 4.54
+        },
+        {
+          "theme": "light",
+          "foreground": "focus",
+          "background": "surface",
+          "foreground_hex": "#297d71",
+          "background_hex": "#ffffff",
+          "ratio": 4.922
+        },
+        {
+          "theme": "light",
+          "foreground": "focus",
+          "background": "soft",
+          "foreground_hex": "#297d71",
+          "background_hex": "#f0f2ed",
+          "ratio": 4.367
+        },
+        {
+          "theme": "dark",
+          "foreground": "ink",
+          "background": "surface",
+          "foreground_hex": "#eef0eb",
+          "background_hex": "#252b27",
+          "ratio": 12.59
+        },
+        {
+          "theme": "dark",
+          "foreground": "ink",
+          "background": "soft",
+          "foreground_hex": "#eef0eb",
+          "background_hex": "#303830",
+          "ratio": 10.553
+        },
+        {
+          "theme": "dark",
+          "foreground": "muted",
+          "background": "surface",
+          "foreground_hex": "#b7c0b7",
+          "background_hex": "#252b27",
+          "ratio": 7.731
+        },
+        {
+          "theme": "dark",
+          "foreground": "muted",
+          "background": "soft",
+          "foreground_hex": "#b7c0b7",
+          "background_hex": "#303830",
+          "ratio": 6.48
+        },
+        {
+          "theme": "dark",
+          "foreground": "danger",
+          "background": "surface",
+          "foreground_hex": "#ffb0a7",
+          "background_hex": "#252b27",
+          "ratio": 8.27
+        },
+        {
+          "theme": "dark",
+          "foreground": "danger",
+          "background": "soft",
+          "foreground_hex": "#ffb0a7",
+          "background_hex": "#303830",
+          "ratio": 6.932
+        },
+        {
+          "theme": "dark",
+          "foreground": "positive",
+          "background": "surface",
+          "foreground_hex": "#8de0c9",
+          "background_hex": "#252b27",
+          "ratio": 9.383
+        },
+        {
+          "theme": "dark",
+          "foreground": "positive",
+          "background": "soft",
+          "foreground_hex": "#8de0c9",
+          "background_hex": "#303830",
+          "ratio": 7.865
+        },
+        {
+          "theme": "dark",
+          "foreground": "focus",
+          "background": "surface",
+          "foreground_hex": "#8de0c9",
+          "background_hex": "#252b27",
+          "ratio": 9.383
+        },
+        {
+          "theme": "dark",
+          "foreground": "focus",
+          "background": "soft",
+          "foreground_hex": "#8de0c9",
+          "background_hex": "#303830",
+          "ratio": 7.865
+        }
+      ],
+      "rendered_ui_validation": false
+    },
+    {
+      "area": "Direct controls and source containment",
+      "result": "CLOSED0 source assessment",
+      "detail": "The direct static test changes only two expected hashed routes, preserving existing real GET/HEAD/auth/file/response controls. The source/tests of all six paths are identical on docs-only successor586da4d173. The earlier EAB/pre-theme evidence remains bounded to its unchanged inputs and does not qualify the changed CSS/assets."
+    }
+  ],
+  "pregate_and_acceptance": {
+    "full_official_predicate": "RED, not waived",
+    "reported_sole_error": "Held Core service/server.py:484 _public_request expects HealthRequest|SnapshotRequest|SubscribeRequest but receives the current five-variant decoded request union.",
+    "source_of_predicate_record": "Exact hashed HANDOFF-382.json read above; this reviewer did not run the predicate.",
+    "reported_archive_sha256": "0a8ad5461162ecf064af9c2c43c12f400ba0bb26b0fba1ff872ffeaa922a748a",
+    "archive_verification_by_this_reviewer": false,
+    "held_core_server_byte_identity_confirmed": true,
+    "waiver_or_suppression": false,
+    "theme_runtime_jobs_by_reviewer": 0,
+    "new_css_runtime_or_visual_acceptance": false,
+    "native_acceptance": false,
+    "default_service_acceptance": false,
+    "phase_acceptance": false,
+    "release_or_deployment_acceptance": false,
+    "next_boundary": "Actual owned coherent component union must resolve the held Core public request family, then complete the required official pre-gate and graph-selected affected qualification; no source approval is inferred for unseen resolution or native-target deltas."
+  },
+  "current_router_constraints": {
+    "mapping": {
+      "P5": "test3",
+      "P6": "test",
+      "P7": "test2"
+    },
+    "native_capacity": 3,
+    "per_target_limit": 1,
+    "phases_start_independently": true,
+    "deadlines_and_router_load_preserved": true,
+    "authority": "Latest replacement AGENTS.md supplied by the user and current canonical HANDOFF.",
+    "jobs_by_reviewer": 0,
+    "note": "Current measured three-target instruction supersedes older max2 text in historical prepared packets/review records; no historical source proof is rewritten."
+  },
+  "operations": {
+    "source_files_edited": false,
+    "tests_edited": false,
+    "windows_product_tests": false,
+    "docker_or_native_tests": false,
+    "product_imports": false,
+    "static_analysis_only": [
+      "Git object/byte and asset hash/size comparisons",
+      "AST extraction of fixed asset/route DATA",
+      "Color arithmetic from CSS literals"
+    ],
+    "artifact_only": "New independent-review.json under the same theme adoption cache; immutable handoff/delivery/source inputs not changed.",
+    "sync": "Required start sync attempted; any live shared lock is preserved without bypass. Finish status reported separately."
+  }
+}
+

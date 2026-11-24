@@ -1,0 +1,63 @@
+{
+  "status": "ACTUAL_RUFF_FORMAT3_GREEN_MYPY_RED1_MATCHED_BASELINE_RUNTIME_UNRUN",
+  "claim_head": "642ebe55f0d17d7c0efd799723084f31f90d700b",
+  "reports": [
+    {
+      "tool": "ruff-check",
+      "exit": 0,
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--no-cache",
+        "src/trader_dash/assets.py",
+        "src/trader_dash/app.py",
+        "tests/unit/dash/test_http_static.py"
+      ]
+    },
+    {
+      "tool": "ruff-format",
+      "exit": 0,
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "--no-cache",
+        "src/trader_dash/assets.py",
+        "src/trader_dash/app.py",
+        "tests/unit/dash/test_http_static.py"
+      ]
+    },
+    {
+      "tool": "mypy",
+      "exit": 1,
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\mypy.exe",
+        "--strict",
+        "--no-incremental",
+        "src/trader_dash/assets.py",
+        "src/trader_dash/app.py",
+        "tests/unit/dash/test_http_static.py"
+      ]
+    }
+  ],
+  "mypy_errors": [
+    "src\\trader\\sys\\service\\server.py:484: error: Argument 3 to \"_public_request\" of \"CoreServer\" has incompatible type \"HealthRequest | SnapshotRequest | SubscribeRequest | TradeUniverseRequest | TradeDetailRequest\"; expected \"HealthRequest | SnapshotRequest | SubscribeRequest\"  [arg-type]"
+  ],
+  "same_exact_known_public2_baseline_error": true,
+  "baseline_proof_sha256": "d09250765404b7d6a08381660ccc25525007d2d80e9bda73ac1c8329984417a7",
+  "actual_source_files": {
+    "src/trader_dash/static/app.css": "82274458f24d99a0328bdd27e9f42049bac77e4aff548f38d70b50e9d381f5c7",
+    "src/trader_dash/static/index.html": "8c5dd32f5222a2d611b7e035a2531c3d33c1a11322cf10a8f35a120ab61db714",
+    "src/trader_dash/static/PROVENANCE.json": "98a4578e42b467d7f039a15f116705a14dd350d23bdb918e9b70c659f4eb7df2",
+    "src/trader_dash/assets.py": "7d1d8333a12bdb1f2c445e208d5a4e711ff02fe468bca0bb6fbbb9535c59af9d",
+    "src/trader_dash/app.py": "da58a74c567c21c281b04bf04beeb61f4791e936454f9a72fe35dd45ecf2e0a4",
+    "tests/unit/dash/test_http_static.py": "7cb1d26d04893c0b2fa980b55a0d85e9535c4aff4d4628dafac91cb81096b977"
+  },
+  "mypy_accepted": false,
+  "no_suppression_lax_mode_or_upstream_fix": true,
+  "windows_product_tests": false,
+  "linux_jobs": 0,
+  "native_jobs": 0,
+  "parent_documents_or_commit_written": false,
+  "remaining": "Parent records WIP source/result, runs official pre-gate as authorized, and retains unjoined Core public2 dependency and actual UI/runtime acceptance."
+}

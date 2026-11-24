@@ -1,0 +1,625 @@
+{
+  "format": "phase6.independent-source-review-provenance.v1",
+  "recorded_at_utc": "2026-11-24 08:31:09 UTC",
+  "status": "SOURCE_CLOSED_0",
+  "review_identity": {
+    "reviewer": "Codex",
+    "canonical_task": "/root/p6_integrated_review",
+    "same_integrated_review": true,
+    "new_reviewer": false,
+    "purpose": "Durable provenance for this same reviewer's earlier CACHE delivery-v2 Source15 review. This does not create a second source review, a new reviewer or new implementation.",
+    "original_review_utc": null,
+    "original_review_time_note": "The exact original review timestamp is not recovered from retained context. This artifact uses its actual registration time; no historical date is invented."
+  },
+  "basis": {
+    "prior_review_context": "Retained integrated-review context records review of the actual delivery-v2 producer patch and its Hub/ingress/generation/budget/REST/cancellation/units/pagination implementation, with no substantive producer finding. Parent confirms the existing CLOSED0 conclusion and requested its missing durable artifact.",
+    "verification_now": "Recovered exact Git blob and SHA256 containment evidence only: every Source15 adopted byte matches the already reviewed immutable packet; each existing before image matches the original P5 base; all43 direct project callees outside15 match both the mechanical audit and base6b. No scope expansion or product execution.",
+    "parent_audit_is_not_a_new_review": true
+  },
+  "review_packet": {
+    "directory": "C:/Users/NSDAA/CRYPTO/.cache/integration/p6-trade-market-01a20b61/delivery-v2",
+    "manifest_sha256": "943ff761685c3752c7eae725c997c5e19c528095a9624d3fe20fa5232df9cabb",
+    "producer_patch_sha256": "9db10f71fb07637449787fa81ef46bc12b167155c2959ff0784a71860bb91acb",
+    "dto_v2_path": "src/trader_domain/trade_display.py",
+    "dto_v2_sha256": "0e7f7d056e0959d9f0e7c9ca38a58e29c72520fa00ddbbb18321e8112e2654f5",
+    "original_base_head": "6b09955d0baa8c5b7ca8f21f6a10afcd3f44bc5b",
+    "source_files": 15,
+    "existing_source_files": 12,
+    "new_source_files": 3,
+    "direct_test_files_in_packet": 8,
+    "immutable_packet_status": "IMMUTABLE_CACHE_ONLY_SOURCE_IMPLEMENTED_RUNTIME_UNRUN_NONQUALIFYING",
+    "status_note": "The immutable packet's original status is preserved. Actual adoption containment is recorded separately below, without rewriting that history.",
+    "manifest_patch_and_all15_source_hashes_independently_verified": true
+  },
+  "adoption_containment": {
+    "branch": "codex/p6-trade-join-01a20b61",
+    "current_head": "f1302c750eadb61314fa07a046165ceaac1642cb",
+    "mechanical_audit_path": "C:/Users/NSDAA/CRYPTO/.cache/integration/p6-trade-market-01a20b61/source15-adoption-callee-audit.json",
+    "mechanical_audit_sha256": "d6f21489adc9a18115a68b4317ff488e94839e0e56ec14ec6ee737726fd8df6f",
+    "mechanical_audit_head": "6e970949bcbb2a9e371905967dc3d47ef6d9c128",
+    "source_delta_audit_head_to_current": [],
+    "all15_current_bytes_identical_to_review_packet": true,
+    "all12_existing_before_images_match_original_base": true,
+    "source_pins": [
+      {
+        "path": "src/trader/adapters/binance/market_client.py",
+        "base_blob": "6b86debffd1e668ad0647c031ea4d4b7f19d7adb",
+        "base_sha256": "f34b3c20dba0fc8ab8ac18abb25a94b27f4376965cceadc78ba37a61e384d256",
+        "reviewed_and_adopted_blob": "34bd09cd571abc1056363c43a2f57fc17bc6637c",
+        "reviewed_sha256": "8d4f08611cc9b3fd0875814442f9f9c73b147e02b65d5f4da393c2c09cd1d940",
+        "adopted_sha256": "8d4f08611cc9b3fd0875814442f9f9c73b147e02b65d5f4da393c2c09cd1d940",
+        "bytes": 42714,
+        "matches_review_packet": true,
+        "matches_before_image": true
+      },
+      {
+        "path": "src/trader/adapters/binance/market_endpoints.py",
+        "base_blob": "093e70ac381fcfa651c08e7446c65c90b7003b2a",
+        "base_sha256": "8b9accd9e4dcb796df9ff035babd739cdc3b6da4ad772d32b145848e2419b5c1",
+        "reviewed_and_adopted_blob": "5b5d6068dec4001e5fcca2e8e8ab5fdb550d8f23",
+        "reviewed_sha256": "cf75e97ff3a7df8385ccafd5e19b058d99c428bc2672ec1ac5f0e13dd4cac4fe",
+        "adopted_sha256": "cf75e97ff3a7df8385ccafd5e19b058d99c428bc2672ec1ac5f0e13dd4cac4fe",
+        "bytes": 17074,
+        "matches_review_packet": true,
+        "matches_before_image": true
+      },
+      {
+        "path": "src/trader/adapters/binance/parse_market_rest.py",
+        "base_blob": "7ce73ee81a0f4aa9b88ca4db0c397745a6102a2f",
+        "base_sha256": "84b3daea03f0e95a6f55b936b153213550d971d63907e7c7239a9579b462cfde",
+        "reviewed_and_adopted_blob": "372a04295daf4ac6463e35f4eb85b4a112e89f6e",
+        "reviewed_sha256": "974248aa8d2678e52bab81fde6f99c8bab8ed1814ef5217108c57abf83340878",
+        "adopted_sha256": "974248aa8d2678e52bab81fde6f99c8bab8ed1814ef5217108c57abf83340878",
+        "bytes": 35261,
+        "matches_review_packet": true,
+        "matches_before_image": true
+      },
+      {
+        "path": "src/trader/adapters/binance/parse_stream.py",
+        "base_blob": "46fc69257d84d0e2b7143d6214bdbd8f321ea506",
+        "base_sha256": "a157d5bc20632050b8ebb176a556507ba15f209002951b72e4c1dd68a8799c9a",
+        "reviewed_and_adopted_blob": "3041c5a138a9e4c8e17fa1c789246e14fcd2a475",
+        "reviewed_sha256": "7451398cb482a7d438fd7ee40ffb7e486cb107fc26ce543b1564179ca6b38ff1",
+        "adopted_sha256": "7451398cb482a7d438fd7ee40ffb7e486cb107fc26ce543b1564179ca6b38ff1",
+        "bytes": 28448,
+        "matches_review_packet": true,
+        "matches_before_image": true
+      },
+      {
+        "path": "src/trader/adapters/binance/stream_names.py",
+        "base_blob": "6e0d6ee47ee95b258e91608ab52570f0d5ea51ab",
+        "base_sha256": "9d14ef1ad85be6ef293e4f5443a44c3e194f3edd86a439339992e32590a9b10d",
+        "reviewed_and_adopted_blob": "350bfa6c66a6828432920e12809d982452be134b",
+        "reviewed_sha256": "fa080b87cd8512a88e987105e5a64bc031bcbc6e8329ac885190f27f292acb19",
+        "adopted_sha256": "fa080b87cd8512a88e987105e5a64bc031bcbc6e8329ac885190f27f292acb19",
+        "bytes": 19360,
+        "matches_review_packet": true,
+        "matches_before_image": true
+      },
+      {
+        "path": "src/trader/marketdata/events.py",
+        "base_blob": "3f35264a897bb9cff9d6bdc9ed048ff381efcf05",
+        "base_sha256": "a1ac8964a36a3aa25ff99cae424c58fe5a7c294942cfd833d66b4e460e8f11d4",
+        "reviewed_and_adopted_blob": "3a0ac93fc0b6ba0096821933cd1040c0ed7d52cb",
+        "reviewed_sha256": "0d3a66175c126bb544e728dd676c45e25d97aba924869c830d9785bbcc890973",
+        "adopted_sha256": "0d3a66175c126bb544e728dd676c45e25d97aba924869c830d9785bbcc890973",
+        "bytes": 14435,
+        "matches_review_packet": true,
+        "matches_before_image": true
+      },
+      {
+        "path": "src/trader/marketdata/ingest.py",
+        "base_blob": "39cde16f75c6692f165cb17857c0db4194d14f71",
+        "base_sha256": "9946b67686de8fa671d6678f060b25db286903107c4b2b14b4ab7b6e8e1b7cc3",
+        "reviewed_and_adopted_blob": "b82a0bfa4f7f1d35bb235001344f349f8e12b871",
+        "reviewed_sha256": "393794cea5711619238dc7d4101fea9ef79e1bd2f1fe3fb762459bd8e38663a0",
+        "adopted_sha256": "393794cea5711619238dc7d4101fea9ef79e1bd2f1fe3fb762459bd8e38663a0",
+        "bytes": 15845,
+        "matches_review_packet": true,
+        "matches_before_image": true
+      },
+      {
+        "path": "src/trader/marketdata/session.py",
+        "base_blob": "b64b119c49122b4391bf80bdc810708841b8d24f",
+        "base_sha256": "b2e6bd37e4661f1e0c5c52febd785af591eaf3bb2a2f85ae5d9c5c34b3a9bb31",
+        "reviewed_and_adopted_blob": "c74a1158c2a420cc9ae76564258dcbce2a1e4165",
+        "reviewed_sha256": "6946dcebf297326d1504897caf9863ef9ecbfef5d48929a17a617c50e66ba303",
+        "adopted_sha256": "6946dcebf297326d1504897caf9863ef9ecbfef5d48929a17a617c50e66ba303",
+        "bytes": 63059,
+        "matches_review_packet": true,
+        "matches_before_image": true
+      },
+      {
+        "path": "src/trader/marketdata/subscriptions.py",
+        "base_blob": "d6a56e3af14282bfba67c8b8842111645370fbc0",
+        "base_sha256": "77f7c93a271e5cda051e1ff16a62d4e7286b3c8850e5968177398fc5a5ce1cd8",
+        "reviewed_and_adopted_blob": "91979b359e13a5ba1c1699030c599007c77db39c",
+        "reviewed_sha256": "f8f17ffe8cb8e8a0ffea5e04223b7a1ee8e5166e0eee4278af0242bd1d47356f",
+        "adopted_sha256": "f8f17ffe8cb8e8a0ffea5e04223b7a1ee8e5166e0eee4278af0242bd1d47356f",
+        "bytes": 20229,
+        "matches_review_packet": true,
+        "matches_before_image": true
+      },
+      {
+        "path": "src/trader/marketdata/supervisor.py",
+        "base_blob": "705cefbaf375fd8da3f83603c5b3f06b376bcf79",
+        "base_sha256": "c3d1cde2bf6f7a5ae039f973f9233c830246dce6abe20e6cc8085cd7dbff0b44",
+        "reviewed_and_adopted_blob": "d1266a2706559fc3dde095650c50d64a61be051e",
+        "reviewed_sha256": "717bbf41f012e4df6d4831528ccef83963495d1a086fb102ae0b120754974db4",
+        "adopted_sha256": "717bbf41f012e4df6d4831528ccef83963495d1a086fb102ae0b120754974db4",
+        "bytes": 58414,
+        "matches_review_packet": true,
+        "matches_before_image": true
+      },
+      {
+        "path": "src/trader/marketdata/trade_display.py",
+        "base_blob": null,
+        "base_sha256": null,
+        "reviewed_and_adopted_blob": "58500b8d5f2dbda7a26ac19f6dfdc28a6e84e86b",
+        "reviewed_sha256": "1f8cccf1ee033d432d5ab379f2cdf9e2dda2c87d71a6564cb324ab745996e5b4",
+        "adopted_sha256": "1f8cccf1ee033d432d5ab379f2cdf9e2dda2c87d71a6564cb324ab745996e5b4",
+        "bytes": 19517,
+        "matches_review_packet": true,
+        "matches_before_image": true
+      },
+      {
+        "path": "src/trader/marketdata/trade_display_owner.py",
+        "base_blob": null,
+        "base_sha256": null,
+        "reviewed_and_adopted_blob": "7eaab180dd32df394a160aa52c26e3ea39591247",
+        "reviewed_sha256": "edad49a2fb4db351c493a7dc223c782078881a907021fe5c14ea2ac49668124e",
+        "adopted_sha256": "edad49a2fb4db351c493a7dc223c782078881a907021fe5c14ea2ac49668124e",
+        "bytes": 12460,
+        "matches_review_packet": true,
+        "matches_before_image": true
+      },
+      {
+        "path": "src/trader_domain/market_models.py",
+        "base_blob": "b1170544468d265a1b5693956aecb46de7eb00aa",
+        "base_sha256": "e3a8d4cfc617fa4f48db3c6a314665c2e6d285a2fa87c0c46303cf5a5ad11d47",
+        "reviewed_and_adopted_blob": "2773aaed42ccb6ee786861a6ffbdb98fc40b4818",
+        "reviewed_sha256": "c80720104d804cd42b004c525cf2a5c1773c6232c4ea17a2a9543d00674d48ce",
+        "adopted_sha256": "c80720104d804cd42b004c525cf2a5c1773c6232c4ea17a2a9543d00674d48ce",
+        "bytes": 36255,
+        "matches_review_packet": true,
+        "matches_before_image": true
+      },
+      {
+        "path": "src/trader_domain/market_ports.py",
+        "base_blob": "6215540b4d862830d5b50d91832cf43b030ef5c6",
+        "base_sha256": "e193a093453407443a0bc486a812ca75b0418677eda73ba929d1ebdbe761f978",
+        "reviewed_and_adopted_blob": "d6bbf9c4509215a8192f40d083bc7f6785540157",
+        "reviewed_sha256": "7359fe9ef1cb9607582dc991413fdd5a502b5e54d6261483514aa0e64c3aea7c",
+        "adopted_sha256": "7359fe9ef1cb9607582dc991413fdd5a502b5e54d6261483514aa0e64c3aea7c",
+        "bytes": 27828,
+        "matches_review_packet": true,
+        "matches_before_image": true
+      },
+      {
+        "path": "src/trader_domain/trade_display.py",
+        "base_blob": null,
+        "base_sha256": null,
+        "reviewed_and_adopted_blob": "468d37d340c207daa82f9251590f738b2a2fc4b7",
+        "reviewed_sha256": "0e7f7d056e0959d9f0e7c9ca38a58e29c72520fa00ddbbb18321e8112e2654f5",
+        "adopted_sha256": "0e7f7d056e0959d9f0e7c9ca38a58e29c72520fa00ddbbb18321e8112e2654f5",
+        "bytes": 6059,
+        "matches_review_packet": true,
+        "matches_before_image": true
+      }
+    ],
+    "direct_project_callees_outside15": 43,
+    "all43_callees_byte_identical_to_base_and_audit": true,
+    "callee_pins": [
+      {
+        "module": "trader.adapters.base.transport",
+        "path": "src/trader/adapters/base/transport/__init__.py",
+        "base_blob": "6ade712845a19d0b3d08dbf3bb755caf644b9838",
+        "adopted_blob": "6ade712845a19d0b3d08dbf3bb755caf644b9838",
+        "sha256": "4d3796ea5cc7645e9d1e32e69686ad662e7a9da439e1a05ec1a5000d066b92ac",
+        "same_as_base_and_audit": true
+      },
+      {
+        "module": "trader.adapters.binance.adapter",
+        "path": "src/trader/adapters/binance/adapter.py",
+        "base_blob": "9ecf85a5b7c71c72c631492428a6784a94ff8177",
+        "adopted_blob": "9ecf85a5b7c71c72c631492428a6784a94ff8177",
+        "sha256": "bcf2189c55e3ceae34711653d0599d78e7f3c1d48c0af7ac8f722e56d58a16d3",
+        "same_as_base_and_audit": true
+      },
+      {
+        "module": "trader.adapters.binance.budget",
+        "path": "src/trader/adapters/binance/budget.py",
+        "base_blob": "dcebdeecdaee12580523d80ad9d4062c7ecf4510",
+        "adopted_blob": "dcebdeecdaee12580523d80ad9d4062c7ecf4510",
+        "sha256": "3ecf102b83a2faaedbab2379841d34c0fe6545d3d406399d0f57cf95c7285a71",
+        "same_as_base_and_audit": true
+      },
+      {
+        "module": "trader.adapters.binance.client",
+        "path": "src/trader/adapters/binance/client.py",
+        "base_blob": "7547093f0543133c91cb3902e5df4b6f6012fd3f",
+        "adopted_blob": "7547093f0543133c91cb3902e5df4b6f6012fd3f",
+        "sha256": "29515876e06f31025a10e1c086578fca9d4406f1e46317c77d6043f968227ecf",
+        "same_as_base_and_audit": true
+      },
+      {
+        "module": "trader.adapters.binance.endpoints",
+        "path": "src/trader/adapters/binance/endpoints.py",
+        "base_blob": "0dae6a625572dec36403e75aac1f9c02e4df067b",
+        "adopted_blob": "0dae6a625572dec36403e75aac1f9c02e4df067b",
+        "sha256": "c3084b341489e79a79b0a96df594b538bda533dff3c41e4ce2f0f21d460a70b1",
+        "same_as_base_and_audit": true
+      },
+      {
+        "module": "trader.adapters.binance.funding_budget",
+        "path": "src/trader/adapters/binance/funding_budget.py",
+        "base_blob": "a3dbdd4d9c822bfed95d69282605aeee7cda79f9",
+        "adopted_blob": "a3dbdd4d9c822bfed95d69282605aeee7cda79f9",
+        "sha256": "81f262193e3e3a909e6adc9d5fdbf71608c1b507eb0309d763f6ce6fca860900",
+        "same_as_base_and_audit": true
+      },
+      {
+        "module": "trader.adapters.binance.parse_instrument_risk",
+        "path": "src/trader/adapters/binance/parse_instrument_risk.py",
+        "base_blob": "0a868ecec24a9f89b56876debfe70eb3cb9c1152",
+        "adopted_blob": "0a868ecec24a9f89b56876debfe70eb3cb9c1152",
+        "sha256": "995fddbbb5f807e17bfb461b71de30c9c7969e3eb6280e2dd70dfd9429cb68c6",
+        "same_as_base_and_audit": true
+      },
+      {
+        "module": "trader.adapters.binance.parse_mark_price_klines",
+        "path": "src/trader/adapters/binance/parse_mark_price_klines.py",
+        "base_blob": "4a43a15b4fb0a5fbee298c29b61fcdb21b095d74",
+        "adopted_blob": "4a43a15b4fb0a5fbee298c29b61fcdb21b095d74",
+        "sha256": "97e307ff76e84e2bd2038bd756d3c509d55667f4a8f4455c7a7eea54c5c89df0",
+        "same_as_base_and_audit": true
+      },
+      {
+        "module": "trader.adapters.binance.parse_market",
+        "path": "src/trader/adapters/binance/parse_market.py",
+        "base_blob": "72cf53a4d063e5f9a0395e6bcca1c2594a42896e",
+        "adopted_blob": "72cf53a4d063e5f9a0395e6bcca1c2594a42896e",
+        "sha256": "6ed7259e9867388e5b9172c83ca533b1e8527622519ce144e4bc05513272a987",
+        "same_as_base_and_audit": true
+      },
+      {
+        "module": "trader.adapters.binance.parsing",
+        "path": "src/trader/adapters/binance/parsing.py",
+        "base_blob": "713a148d180b89295faf2f9c86b4b026216c3851",
+        "adopted_blob": "713a148d180b89295faf2f9c86b4b026216c3851",
+        "sha256": "cca7814bf41bc11c8cb6a48ad297249f7220309712bcb1b538f960d5e80003c1",
+        "same_as_base_and_audit": true
+      },
+      {
+        "module": "trader.marketdata.book_sync",
+        "path": "src/trader/marketdata/book_sync.py",
+        "base_blob": "d7f019657c009a0e16008e16dc270a80f0187dd0",
+        "adopted_blob": "d7f019657c009a0e16008e16dc270a80f0187dd0",
+        "sha256": "7070fd70db055df5bd30ab9b144f57ad07ab796b3e8d5502aed68db3df59d873",
+        "same_as_base_and_audit": true
+      },
+      {
+        "module": "trader.marketdata.candle_keeper",
+        "path": "src/trader/marketdata/candle_keeper.py",
+        "base_blob": "443f1da166c4d116d2175c211fa364eb254b1eb0",
+        "adopted_blob": "443f1da166c4d116d2175c211fa364eb254b1eb0",
+        "sha256": "54310f1daeaa946a3d57563296870ff92b5c855e88101ca129f015429929efd4",
+        "same_as_base_and_audit": true
+      },
+      {
+        "module": "trader.marketdata.candle_store",
+        "path": "src/trader/marketdata/candle_store.py",
+        "base_blob": "eb7bb3f809d6f808f27994931d581877043944ce",
+        "adopted_blob": "eb7bb3f809d6f808f27994931d581877043944ce",
+        "sha256": "b9329bd9ee1ff2262716e52b3efab446155fa829697e3a0c1079b087e5558b3b",
+        "same_as_base_and_audit": true
+      },
+      {
+        "module": "trader.marketdata.clock_sync",
+        "path": "src/trader/marketdata/clock_sync.py",
+        "base_blob": "00294d19aff609192eb1ddeb1606f34e4e01a266",
+        "adopted_blob": "00294d19aff609192eb1ddeb1606f34e4e01a266",
+        "sha256": "2cee7bd169a37a67f71cf76ae228aadbfc8a89205430909d5a8c85e31d5d996c",
+        "same_as_base_and_audit": true
+      },
+      {
+        "module": "trader.marketdata.feeds",
+        "path": "src/trader/marketdata/feeds.py",
+        "base_blob": "a8a939037362c20e86681c503e4327ccd80aac54",
+        "adopted_blob": "a8a939037362c20e86681c503e4327ccd80aac54",
+        "sha256": "5664c0affd3aa8030981d806b3d1715af423cc716f94fd61d717ef7840f6bc21",
+        "same_as_base_and_audit": true
+      },
+      {
+        "module": "trader.marketdata.health",
+        "path": "src/trader/marketdata/health.py",
+        "base_blob": "53bbb9b1c459304a3675399eea0fd164429116b2",
+        "adopted_blob": "53bbb9b1c459304a3675399eea0fd164429116b2",
+        "sha256": "b7863521111454bcd406b0c510df0f8b21cb8228363144a9a3beaafa49c4f983",
+        "same_as_base_and_audit": true
+      },
+      {
+        "module": "trader.marketdata.history",
+        "path": "src/trader/marketdata/history.py",
+        "base_blob": "6d19550aa8d5ea7cc2093b7cf4d0c7c8ec34cd5e",
+        "adopted_blob": "6d19550aa8d5ea7cc2093b7cf4d0c7c8ec34cd5e",
+        "sha256": "f1f9a91cff6548a45fc0e8d19e9a843e2be80333e855971d9d81a4ffb89d917e",
+        "same_as_base_and_audit": true
+      },
+      {
+        "module": "trader.marketdata.link",
+        "path": "src/trader/marketdata/link.py",
+        "base_blob": "0aad94eb284d52641e6ae5ca9b0a2aa658e1f779",
+        "adopted_blob": "0aad94eb284d52641e6ae5ca9b0a2aa658e1f779",
+        "sha256": "26fd4d655da17cbebebc4afba1fb9d52b5c73f53b4c89dcc326f0954e666cb77",
+        "same_as_base_and_audit": true
+      },
+      {
+        "module": "trader.marketdata.loopmon",
+        "path": "src/trader/marketdata/loopmon.py",
+        "base_blob": "ba2b6550e28ab577c0308b540bcc9921eb7a745d",
+        "adopted_blob": "ba2b6550e28ab577c0308b540bcc9921eb7a745d",
+        "sha256": "ba567d75a5149bafb0ed8e8438f4920ffb2a514c5d087ef6ceefc98ae560de20",
+        "same_as_base_and_audit": true
+      },
+      {
+        "module": "trader.marketdata.publisher",
+        "path": "src/trader/marketdata/publisher.py",
+        "base_blob": "6fd42381b36768b720ddcc88265742a3c2f2d92d",
+        "adopted_blob": "6fd42381b36768b720ddcc88265742a3c2f2d92d",
+        "sha256": "d5580e91c84969b94b865b7a43858ecafaf8467947025d04adc4d06c13ef996c",
+        "same_as_base_and_audit": true
+      },
+      {
+        "module": "trader.marketdata.reconcile",
+        "path": "src/trader/marketdata/reconcile.py",
+        "base_blob": "6c385c2db025a38719d20575ec035dd1527b9606",
+        "adopted_blob": "6c385c2db025a38719d20575ec035dd1527b9606",
+        "sha256": "b60f0141ec1afda1a287b6bfbff6181e43669ad913aa91c36a9c1d79925c3b97",
+        "same_as_base_and_audit": true
+      },
+      {
+        "module": "trader.marketdata.refresh",
+        "path": "src/trader/marketdata/refresh.py",
+        "base_blob": "e88b51e99679b0277f254d9e4accdafc2d2f267e",
+        "adopted_blob": "e88b51e99679b0277f254d9e4accdafc2d2f267e",
+        "sha256": "49871f1016911ceed1d87ed95259dbc59b9849f8f90de115ff60383c1e186433",
+        "same_as_base_and_audit": true
+      },
+      {
+        "module": "trader.marketdata.restmeter",
+        "path": "src/trader/marketdata/restmeter.py",
+        "base_blob": "9f25f030e6b02a86e967a87c8909ee7fffef5893",
+        "adopted_blob": "9f25f030e6b02a86e967a87c8909ee7fffef5893",
+        "sha256": "10832d09867e36d1453b477284fc972bd6e5767832a80721af28373fd43810d6",
+        "same_as_base_and_audit": true
+      },
+      {
+        "module": "trader.marketdata.rotation",
+        "path": "src/trader/marketdata/rotation.py",
+        "base_blob": "6df00092fd455911b3c4cb26a1c7f00dd8d12db0",
+        "adopted_blob": "6df00092fd455911b3c4cb26a1c7f00dd8d12db0",
+        "sha256": "a511e3e4bad43d17fe759dfec0844f32d9a50725fb2a595c9a0b08a83a513eca",
+        "same_as_base_and_audit": true
+      },
+      {
+        "module": "trader.marketdata.settings",
+        "path": "src/trader/marketdata/settings.py",
+        "base_blob": "415680c9769204430d1960c93742b9e8c361d920",
+        "adopted_blob": "415680c9769204430d1960c93742b9e8c361d920",
+        "sha256": "fb49b006b73a701dd267bd7a1b9d81bbe525f83f5cab0e0529b2ee03d340d9f0",
+        "same_as_base_and_audit": true
+      },
+      {
+        "module": "trader.marketdata.snapshots",
+        "path": "src/trader/marketdata/snapshots.py",
+        "base_blob": "8245d157fd648a6fa0a6ce6276ede60e6f677909",
+        "adopted_blob": "8245d157fd648a6fa0a6ce6276ede60e6f677909",
+        "sha256": "1155c721a6701d9c76a783845880d779c396f377b43438db3c535878dc3f91fc",
+        "same_as_base_and_audit": true
+      },
+      {
+        "module": "trader.marketdata.state",
+        "path": "src/trader/marketdata/state.py",
+        "base_blob": "a2257f51a31dd65d24f458be9d148fc68a0e635c",
+        "adopted_blob": "a2257f51a31dd65d24f458be9d148fc68a0e635c",
+        "sha256": "7966079827596d7912e1c37d3ef061696b18f291d41ad6af80d82af963d78782",
+        "same_as_base_and_audit": true
+      },
+      {
+        "module": "trader.marketdata.universe",
+        "path": "src/trader/marketdata/universe.py",
+        "base_blob": "28d19765fadc2b31db783a832ba8525e6ab111ea",
+        "adopted_blob": "28d19765fadc2b31db783a832ba8525e6ab111ea",
+        "sha256": "5b56817c7364ca7eddcda4e6cd24f25e70d954a895f861fc5763775a8d4a70d8",
+        "same_as_base_and_audit": true
+      },
+      {
+        "module": "trader_domain.candles",
+        "path": "src/trader_domain/candles.py",
+        "base_blob": "6ecf65fc13eb195add6480270224ddc1249cc7ef",
+        "adopted_blob": "6ecf65fc13eb195add6480270224ddc1249cc7ef",
+        "sha256": "8159162500f55820d459120e8ea1acbf0ff1798a3bbcc2ed4a0f6a008c13dcd6",
+        "same_as_base_and_audit": true
+      },
+      {
+        "module": "trader_domain.clock",
+        "path": "src/trader_domain/clock.py",
+        "base_blob": "45ab2637d3b31316639b7d8c3350c79d8240c3bc",
+        "adopted_blob": "45ab2637d3b31316639b7d8c3350c79d8240c3bc",
+        "sha256": "4991e63c6277ee19d5a5f71933912b364fe5d3057e9bfcdad61e5fda6ea5d7a0",
+        "same_as_base_and_audit": true
+      },
+      {
+        "module": "trader_domain.clock_service",
+        "path": "src/trader_domain/clock_service.py",
+        "base_blob": "be57bad45d1e316635a93fd50c98f51d1bafc93e",
+        "adopted_blob": "be57bad45d1e316635a93fd50c98f51d1bafc93e",
+        "sha256": "0fdfc54c104e5c7560636420c52ec8f4302a1f831e37a7939a4188dfa411f81f",
+        "same_as_base_and_audit": true
+      },
+      {
+        "module": "trader_domain.contract_family",
+        "path": "src/trader_domain/contract_family.py",
+        "base_blob": "93c89598b864afaa39108850c533b98dcd903231",
+        "adopted_blob": "93c89598b864afaa39108850c533b98dcd903231",
+        "sha256": "495c8b2bfbb78f5347c7a5bfcecc410545cf423d7eeccd304b96188ae881a631",
+        "same_as_base_and_audit": true
+      },
+      {
+        "module": "trader_domain.exchange_models",
+        "path": "src/trader_domain/exchange_models.py",
+        "base_blob": "c8a80140eed1e93a0623b45bda4b5cf4d2e18bd5",
+        "adopted_blob": "c8a80140eed1e93a0623b45bda4b5cf4d2e18bd5",
+        "sha256": "7dd9cdfad17694116ce577d2fb9c51857399c5a33f2a045c63eb30c79fc8fb8a",
+        "same_as_base_and_audit": true
+      },
+      {
+        "module": "trader_domain.funding_history",
+        "path": "src/trader_domain/funding_history.py",
+        "base_blob": "a4fc9cd1a88b5f68d4dba43fbe92bcde70409f15",
+        "adopted_blob": "a4fc9cd1a88b5f68d4dba43fbe92bcde70409f15",
+        "sha256": "86bafb45aceaed70e3a843e315244a4d8b9b82b26b88f527baee51e2af8416b0",
+        "same_as_base_and_audit": true
+      },
+      {
+        "module": "trader_domain.mark_price_klines",
+        "path": "src/trader_domain/mark_price_klines.py",
+        "base_blob": "f62c70991a390333e2bf877b873e36ef590fab90",
+        "adopted_blob": "f62c70991a390333e2bf877b873e36ef590fab90",
+        "sha256": "ee3868b6831b8ee7308187ceefdec92056127f73730c39abd41fc9b911e24270",
+        "same_as_base_and_audit": true
+      },
+      {
+        "module": "trader_domain.market_quality",
+        "path": "src/trader_domain/market_quality.py",
+        "base_blob": "afdcc059edc128c3b46ee539fae88de0ee8029d8",
+        "adopted_blob": "afdcc059edc128c3b46ee539fae88de0ee8029d8",
+        "sha256": "ab36920b7093777ae0d90afe72519cd109f2ede3edcc6712af0f8b9a2b291d97",
+        "same_as_base_and_audit": true
+      },
+      {
+        "module": "trader_domain.market_source",
+        "path": "src/trader_domain/market_source.py",
+        "base_blob": "4f9ed776aef67828cdfd4255016123e3019637ce",
+        "adopted_blob": "4f9ed776aef67828cdfd4255016123e3019637ce",
+        "sha256": "f9b4fcffc7b9dd48363b3d89a491b197c72473f38d1d643b8b29e125b1dd7edc",
+        "same_as_base_and_audit": true
+      },
+      {
+        "module": "trader_domain.order_book",
+        "path": "src/trader_domain/order_book.py",
+        "base_blob": "2c41336f27eaebf853a7285f1e31a70733117d67",
+        "adopted_blob": "2c41336f27eaebf853a7285f1e31a70733117d67",
+        "sha256": "bf0eb6e1287f69fb50f77bde6d65cad7e478c8972916f0b55dca0d58234941db",
+        "same_as_base_and_audit": true
+      },
+      {
+        "module": "trader_domain.outcomes",
+        "path": "src/trader_domain/outcomes.py",
+        "base_blob": "5dce588cc96c771e008e09e3ae7d7591c159d499",
+        "adopted_blob": "5dce588cc96c771e008e09e3ae7d7591c159d499",
+        "sha256": "4d891f64acda2d171994a9b00ee34ca43abf4c5be95617c88db7c8c6b5580985",
+        "same_as_base_and_audit": true
+      },
+      {
+        "module": "trader_domain.risk_inputs",
+        "path": "src/trader_domain/risk_inputs.py",
+        "base_blob": "1eacf537ba8890ca10dd8cb9add33c7dbc1d90f4",
+        "adopted_blob": "1eacf537ba8890ca10dd8cb9add33c7dbc1d90f4",
+        "sha256": "5b2474e314fdd9dce8164f0c338f7f5038ece093d1d594ea177defa74978aac3",
+        "same_as_base_and_audit": true
+      },
+      {
+        "module": "trader_domain.stream_seam",
+        "path": "src/trader_domain/stream_seam.py",
+        "base_blob": "1a4f7674e03661c906d5f9ba9832b333e3ae64e7",
+        "adopted_blob": "1a4f7674e03661c906d5f9ba9832b333e3ae64e7",
+        "sha256": "73c3b37e8a2e6b9d19be3ff381868e2fd52a3793cade4e30a54ced74a9728769",
+        "same_as_base_and_audit": true
+      },
+      {
+        "module": "trader_domain.usdm_funding_history",
+        "path": "src/trader_domain/usdm_funding_history.py",
+        "base_blob": "3552183ab0fb766c5c6738087180c31539aa0ac2",
+        "adopted_blob": "3552183ab0fb766c5c6738087180c31539aa0ac2",
+        "sha256": "4c3cc0e096ed22f87e87bcd082bbf3912a81c48422c0cc06f66bdb5ab4b1dc1a",
+        "same_as_base_and_audit": true
+      },
+      {
+        "module": "trader_domain.venues",
+        "path": "src/trader_domain/venues.py",
+        "base_blob": "bbb41210490f0d85055231eceeb67df734ab639f",
+        "adopted_blob": "bbb41210490f0d85055231eceeb67df734ab639f",
+        "sha256": "42724e112ac71f79f1359830f278c893ebc99cafb17038f83abd12aa5768d4d6",
+        "same_as_base_and_audit": true
+      }
+    ],
+    "callee_limit": "Direct project imports only. This containment check does not certify transitive callees, all affected importers or the independently owned P5 financial/runtime source."
+  },
+  "source_review_evidence": [
+    {
+      "area": "Real serving/ingress generation",
+      "result": "No substantive source finding",
+      "detail": "Actual shared Hub ingress and rotating connection ownership were reviewed: a warm connection does not publish display authority before serving adoption, and loss of an old generation does not clear a newly serving generation. Original frame/body receipt and generation checks remain."
+    },
+    {
+      "area": "Financial priority and shared request budget",
+      "result": "No substantive source finding",
+      "detail": "Display-selected physical watches remain bounded by the existing maximum while the financial watch owner retains priority and its original tracker ABI. Public display seeding/selected open-interest use the actual shared Binance client/request-budget pool; no financial state write, independent poller/client or budget bypass is introduced."
+    },
+    {
+      "area": "REST seed, staleness and selection races",
+      "result": "No substantive source finding",
+      "detail": "REST seeds are joined to their captured serving/selection generation and read clocks; late responses cannot overwrite newer stream observations or a different selected lifetime. Current invalidation/forget/close behavior and observed receipt times remain real facts."
+    },
+    {
+      "area": "Units and external data",
+      "result": "No substantive source finding",
+      "detail": "USD-M base/quote quantities and COIN-M contract/base units are distinct. Aggregate print normal_quantity and venue_tag remain present. Actual external codecs/route/payload validation and closed symbol/venue/measurement scope were reviewed; no own-Code/DATA provenance fence was required."
+    },
+    {
+      "area": "Jobs and cleanup",
+      "result": "No substantive source finding",
+      "detail": "The Hub owns one added display job within the original session. Its bounded local wait tasks are cancelled and joined in the original job lifetime; Hub.live_tasks describes jobs, not an absolute asyncio-task census. Financial ownership and borrowed display-interest cleanup remain separate and retained."
+    },
+    {
+      "area": "Producer pagination and read consistency",
+      "result": "No substantive source finding",
+      "detail": "Producer pages use captured listing revision, observation time and actual ordered symbol cursor; listing changes require a fresh first page. Reads project current retained components without refetching. Native wire byte fitting and public HTTP consumer behavior belong to separately reviewed Root/Portal source and are excluded here."
+    },
+    {
+      "area": "Direct control lineage",
+      "result": "No substantive source finding",
+      "detail": "The packet retains whole test functions. Previously unknown aggTrade classifications are reclassified using the same captured bytes into actual read-only display inputs; other unknown-stream and recognized-payload rejection controls remain. Test/static evidence is not runtime acceptance."
+    }
+  ],
+  "findings": [],
+  "explicit_scope_exclusions": [
+    "Root public Core service/server.py and execution_bootstrap.py display composition are not part of these15 files and remain unadopted in the context supplied for this task.",
+    "Portal/Core public2 consumers, health_wire native encoding and Arabic HTTP/UI consumers do not gain review or adoption credit from this Source15 artifact.",
+    "Root SchemaCBC prerequisite and its financial/metadata boundary controls remain separate; this provenance does not alter their contract or qualify them.",
+    "The earlier complete64-row native byte-cap question was measured and handled by the separately reviewed trade_page_budget helper/caller work. It is not silently folded into Source15 producer approval."
+  ],
+  "runtime_and_acceptance_limits": {
+    "tests_run_by_this_reviewer": false,
+    "native_jobs_run_by_this_reviewer": 0,
+    "router_operations_by_this_reviewer": false,
+    "runtime_receipts_certified_by_this_artifact": false,
+    "qualification_receipts_certified_by_this_artifact": false,
+    "reported_runtime_context": "Parent reports retained raw-ingress, direct mechanisms, actual UM/CM Hub and semantic-mutant Linux evidence. This source-provenance task does not re-execute, invent counts for, or upgrade those separate official receipts.",
+    "current_qualification": "Official affected B/A qualification is starting/pending according to parent; no result is inferred here.",
+    "source_review_is_not_qualification": true,
+    "native_acceptance": false,
+    "default_service_acceptance": false,
+    "phase_acceptance": false,
+    "release_or_deployment_acceptance": false
+  },
+  "operations": {
+    "source_files_edited": false,
+    "tests_edited": false,
+    "artifact_only": "New independent-review-source15.json in the canonical integration parent; immutable delivery inputs and mechanical audit were not changed.",
+    "sync": "Required start sync was attempted; any shared LOCK_HELD refusal is preserved without bypass and reported separately."
+  }
+}
+

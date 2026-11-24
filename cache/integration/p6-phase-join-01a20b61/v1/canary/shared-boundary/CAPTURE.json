@@ -1,0 +1,88 @@
+{
+  "status": "READONLY_ACTUAL_SHARED_CONFLICT_CAPTURE_SOURCE_RESOLUTION_HELD",
+  "before": "332881845fe0ed69e93b2c1ce06f9c9b5101d180",
+  "incoming": "b7f996ed01e01db708905755690ba29aa445e77b",
+  "merge_head": "b7f996ed01e01db708905755690ba29aa445e77b",
+  "paths": {
+    "src/trader/store/runtime.py": {
+      "1": {
+        "blob": "6a51bfc93be9900e2b2900b8889188ef9a1eadf6",
+        "sha256": "f4d471c7590aaa2369df2517d82ba70d57e925fc6c44ede2fd2ab622c8dba805",
+        "bytes": 18922
+      },
+      "2": {
+        "blob": "84690e03795bd76166d9b039e4594c4da50cb4a7",
+        "sha256": "9f40c1fbd88ed8cfa2baa564edaea88968da6ce631c8e03f99c7bc5d0afb26f5",
+        "bytes": 26073
+      },
+      "3": {
+        "blob": "8eeb8546610b044bfa0d6b17a7a4a9b5bd70c51b",
+        "sha256": "eb125c367cf82ab7e6cb7168f78a992ae1db30f0f3a6fb333a8b52ae0172e9bb",
+        "bytes": 21587
+      }
+    },
+    "src/trader/sys/service/app.py": {
+      "1": {
+        "blob": "65c9be894fa9bfd83f65322640b750c50d003d10",
+        "sha256": "fed03744bb28ddff8f4ef9bf95ff1157d1bdc030c097a3b189092cb9785c3c36",
+        "bytes": 26801
+      },
+      "2": {
+        "blob": "f04661b9497bf60e479c0e660420c6ec32fe18b7",
+        "sha256": "620ef683b3cd0e93f49339e0e11b2dd696d98924356636462b05162b93e25562",
+        "bytes": 37907
+      },
+      "3": {
+        "blob": "336ae68506d987467758da6be91704e1621f357e",
+        "sha256": "8b1e012eba4cff19edc096c9bb7126c43cd19b220f4820c1ea0dfb5b1fd929b0",
+        "bytes": 28508
+      }
+    },
+    "tests/unit/service/test_app.py": {
+      "1": {
+        "blob": "11f2aa542fd7ef1d0192f46d1ec6dee0da9fd377",
+        "sha256": "bb4b510079a4c68d99703ef68fdd8da7b3bcdf820bd32fa8ca99433831007566",
+        "bytes": 35080
+      },
+      "2": {
+        "blob": "6b26a410f652f901b93d46b01f8aba3039d3b836",
+        "sha256": "42662a2f1b0f82aea317d634b023d626c44a7c14ae7d205faa5a8368bc1743da",
+        "bytes": 58290
+      },
+      "3": {
+        "blob": "7342c7ea4064f73b9df0d1586381cbe929064f0e",
+        "sha256": "3da561681137c91d6a0e113c946be3d3025d6e1a21410d6ce226ac43dea181b4",
+        "bytes": 42228
+      }
+    }
+  },
+  "source_writes": false,
+  "server": {
+    "before_blob": "d3d84f7cacf8143955ac87daddf4af29526b28b4",
+    "index_blob": "5600c5b9efde9e99c8c9cfc3371b0b805bf76983",
+    "whole_bytes_equal": false,
+    "public_members": {
+      "before": {
+        "CoreServer": "43ad70746240f42fa7c91bf584ea0a16712c6d0cd3b820c2df63ea9dadfa9523",
+        "PublicMarketHub": "229ac4768dbe762b0ced04c65858c3a11b1c2a7502445a680f65e2eaeecae4ff",
+        "AdminHandler": "0d85cdc818f8ca0be9482a20a61e4ec5213f708bc420b3562b18e3e53fb31e3d",
+        "PeerSocket": "f072ce72b51bb95b84a0ea6d0ec386033a4bcfd3c02e5b181e75dad7bf77f0e0",
+        "PeerIdentity": "a541c172b5b4e1d7994566580044e472279da73ac32172b9f46247c9d853274a",
+        "peer_identity": "1a4421b1a61a520464886884c06ae395b32003b6d2374861eb7b4c880acf6e59",
+        "peer_allowed": "cc8193bf7c87dbd64f97dfc677426b545ad654b4d7e2eb2a494ef0158ea16083"
+      },
+      "after": {
+        "CoreServer": "43ad70746240f42fa7c91bf584ea0a16712c6d0cd3b820c2df63ea9dadfa9523",
+        "PublicMarketHub": "229ac4768dbe762b0ced04c65858c3a11b1c2a7502445a680f65e2eaeecae4ff",
+        "AdminHandler": "0d85cdc818f8ca0be9482a20a61e4ec5213f708bc420b3562b18e3e53fb31e3d",
+        "PeerSocket": "f072ce72b51bb95b84a0ea6d0ec386033a4bcfd3c02e5b181e75dad7bf77f0e0",
+        "PeerIdentity": "a541c172b5b4e1d7994566580044e472279da73ac32172b9f46247c9d853274a",
+        "peer_identity": "1a4421b1a61a520464886884c06ae395b32003b6d2374861eb7b4c880acf6e59",
+        "peer_allowed": "cc8193bf7c87dbd64f97dfc677426b545ad654b4d7e2eb2a494ef0158ea16083"
+      }
+    },
+    "all_public_member_bytes_held": true,
+    "delta": "One private CurrentStatusOwner import plus BrainServer current-owner binding, V2 status dispatch and post-HELLO notification; no trade/public request or stream implementation change.",
+    "private_suffix_change_explicit": true
+  }
+}

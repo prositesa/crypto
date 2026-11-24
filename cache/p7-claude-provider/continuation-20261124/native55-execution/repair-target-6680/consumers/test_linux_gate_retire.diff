@@ -1,0 +1,16 @@
+--- a/tests/unit/scaffold/test_linux_gate_retire.py
++++ b/tests/unit/scaffold/test_linux_gate_retire.py
+@@ -100,11 +100,11 @@
+     # public Git objects (_public_source_metadata/_release_public_pack; role cases all_public)
+     # through _role_courier_inputs; metadata recheck before upload; after = the same OIDs'
+     # bytes. A case outside _ROOT_ROLE_CASES (release) refuses at the S2 site before mkrun.
+-    "_router_role_run": "1e0c8d35d76ecacdf9c478edf9c07bf09b1a11d1ae38b938edf23bf1b181bb1e",
++    "_router_role_run": "2992994d76aca270d8f01cbf22acbc489e3ec48fe842a1ec774f9367f3366939",
+     # router_role_inner_main (PR201, was 03040af7): admits RELEASE_NATIVE_CASE, dispatches
+     # through _root_role_case; a case outside _ROOT_ROLE_CASES refuses at the S3 site before
+     # the fence (no reviewed declaration); the PLR0915 noqa is gone (shorter body).
+-    "router_role_inner_main": "316027fa59b12f4df81ab342f3228a0dd4a623c64ad35d4546c51fc91daeb01d",
++    "router_role_inner_main": "22abb091d90c9ffdd4429b8f8e5e16c5f1fdabf67037e1fd264dccb8ff1179a8",
+     "_root_role_remove_marker": "1370e5960b0d28910470892bc98ab0e0e3eeac914c699557fb714b86f66f9f1d",
+     "_root_role_uncertain": "702f1612c2c9da8ac52f5264e2f04bdf38cf820275eec000e2220c8647d6dc94",
+     "_root_role_release": "00e66b452619b202c33fc754ea885b9b07404958c32c0a39215eb9082f5ee09e",

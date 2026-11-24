@@ -1,0 +1,48 @@
+{
+  "format": "p7.native55-selected-target-direct-tests.v1",
+  "source": "6680ffb9fb9031a2554e5178874b230a86728fbf",
+  "status": "CACHE_CANDIDATE_STATIC_ONLY_UNRUN",
+  "path": "tests/unit/scaffold/test_linux_gate_precondition.py",
+  "base_sha256": "a4fa0cff350521963e6b0a4f2dbb0356b916b9b3d20b80a98bc838d7e6cf2697",
+  "candidate_sha256": "2f948853745a5c011d2073b46bd3bd4ba24cac479e42a6fa42210d6bf133b26d",
+  "closed_selector_argv": [
+    "role",
+    "test|test2|test3"
+  ],
+  "census_sha256_literal": "dd8e03dc1100e17c45021d7baba42f121da81f4583051aef31c4bbc24eb83e9c",
+  "s1_five_source_literals": "UNCHANGED",
+  "added_definitions": [
+    "test_census_container_word_is_bound_to_one_selected_hostname",
+    "test_s2_census_binds_the_selected_closed_endpoint_and_native_hostname",
+    "test_s2_mismatched_unknown_or_product_endpoint_refuses_before_remote",
+    "test_s3_record_census_uses_its_selected_target"
+  ],
+  "removed_definitions": [],
+  "new_parameter_cases": {
+    "selected_S2_read_only_command_and_native_hostname": 3,
+    "mismatched_unknown_production_alias_or_bad_port_refused_before_remote": 9,
+    "exact_role_control_program_selected_hostname_and_crossmismatch": 14,
+    "real_S3_record_producer_forwards_selected_target": 3
+  },
+  "existing_contracts_preserved": [
+    "Original full default S2/S3 control-flow, native-field, capability, parent, source, FD retirement and cleanup controls retained",
+    "S2record target HOST/PORT schema unchanged",
+    "Actual callers asserted to pass job.target before mkrun and before fence in existing ordering control",
+    "run_program argv and _Router expected argv adapted to closed selector extra argument",
+    "Invalid program arguments still ARGUMENTS before OS/FD work; no broad host allowlist or actual native pass claim"
+  ],
+  "runtime_tests_run": 0,
+  "product_imports": 0,
+  "actual_source_edits": false,
+  "native_jobs": 0,
+  "static_ruff_final": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\native55-execution\\repair-target-6680\\tests\\static-ruff-final.json",
+    "sha256": "b050e6de4fdb3dbe4354099aa986294d7938b574fd59b334f9665e60c53c5bc6",
+    "green_checks": 2
+  },
+  "initial_static_report": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\native55-execution\\repair-target-6680\\tests\\static-ruff-initial.json",
+    "preserved": true
+  },
+  "limits": "New cases execute exact census text against existing declared FakeLinux DATA and use a fake read-only RouterLink transport when later run on Linux. They grant no actual Root/native/phase evidence."
+}

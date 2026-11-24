@@ -1,0 +1,28 @@
+000, "max_account_age_ns": 10000000000}, "gate_bounds": {"present": true, "depth_snapshot_max_age_ns": 5000000000, "operating_max_age_ns": 3000000000, "instrument_max_age_ns": 3600000000000, "fee_max_age_ns": null, "bracket_max_age_ns": 3600000000000}, "liquidity_source": "MARKET_VIEW", "volume": {"present": true, "as_of_utc_ns": 1795509652677692868}, "top": {"present": true, "as_of_utc_ns": 1795509652621489625}, "depth": {"present": true, "as_of_utc_ns": 1795509652642446787, "band_fraction": "0.005"}}}], "frame_counts": {"require": 43, "fresh": 12, "run": 1}, "errors": [], "valid": true, "limits": "Local original-Code monitoring; overhead, no performance qualification.", "global_events_unchanged": true, "tool_owners_restored": true}
+...................................... [  4%]
+........................................................................ [  9%]
+........................................................................ [ 14%]
+........................................................................ [ 19%]
+........................................................................ [ 24%]
+........................................................................ [ 29%]
+........................................................................ [ 34%]
+........................................................................ [ 39%]
+........................................................................ [ 44%]
+........................................................................ [ 49%]
+........................................................................ [ 54%]
+........................................................................ [ 58%]
+........................................................................ [ 63%]
+........................................................................ [ 68%]
+........................................................................ [ 73%]
+........................................................................ [ 78%]
+........................................................................ [ 83%]
+........................................................................ [ 88%]
+........................................................................ [ 93%]
+........................................................................ [ 98%]
+.........................                                                [100%]
+1465 passed in 381.79s (0:06:21)
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-24T08:40:08.925771+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 327460, "steps": {"snapshot": {"exit": 0, "seconds": 28.1, "tail": "{\"files\": 2611, \"directories\": 209, \"skipped\": 0}", "files": 2611, "directories": 209, "skipped": 0}, "install": {"exit": 0, "seconds": 2.0, "tail": ""}, "pytest-B": {"exit": 0, "seconds": 383.7, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 1465}, "deselected": 0, "failures": [], "skips": {}, "skip_ids": {}}}}}
+GREEN P7-NATIVE55-6680-B-20261124: pytest-B
+RECEIPT PROVEN_CLEAN_AND_UNCHANGED 6680ffb9f P7-NATIVE55-6680-B-20261124
+{"label": "P7-NATIVE55-6680-B-20261124", "head": "6680ffb9fb9031a2554e5178874b230a86728fbf", "base": "b915742b55ee520225fac79697bbd39e7bc05317", "leg": "B", "target": "x86", "source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p7-native55-source-6680-20261124", "frozen": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\P7-NATIVE55-6680-B-20261124", "status": "GREEN", "leg_launched": true, "owner_pid": 170424, "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\P7-NATIVE55-6680-B-20261124.json", "before": {"utc": "2026-11-24T08:38:54Z", "head": "6680ffb9fb9031a2554e5178874b230a86728fbf", "tree": "32203c778ef08cc5b1ba13602d647d3ecda8e702", "detached": true, "status_porcelain": [], "tracked_files": 2610, "tracked_index_sha256": "09b16f1dd132be12efea30ac61a12e46746d85d9b54d99fbca9d9434d6f6631a"}, "pregate_exit": 0, "required": ["tests/architecture", "tests/unit/scaffold/test_linux_cli_install_control.py"], "scope_platform": "x86", "x86_only_mutation_policy": [], "gate_exit": 0, "after": {"utc": "2026-11-24T08:47:03Z", "head": "6680ffb9fb9031a2554e5178874b230a86728fbf", "tree": "32203c778ef08cc5b1ba13602d647d3ecda8e702", "detached": true, "status_porcelain": [], "tracked_files": 2610, "tracked_index_sha256": "09b16f1dd132be12efea30ac61a12e46746d85d9b54d99fbca9d9434d6f6631a"}, "identity": "PROVEN_CLEAN_AND_UNCHANGED", "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\P7-NATIVE55-6680-B-20261124.zip", "archive_sha256": "a25ced0dd062b1ce3793c85c1a6e41aa6b80f58b44911508e57b91e44846e5a3", "worktree_removed": true, "exit": 0}

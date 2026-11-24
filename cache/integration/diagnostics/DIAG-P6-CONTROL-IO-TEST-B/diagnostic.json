@@ -1,0 +1,15 @@
+{
+ "status": "DIAGNOSTIC_NOT_QUALIFYING",
+ "label": "DIAG-P6-CONTROL-IO-TEST-B",
+ "leg": "B",
+ "target": "test",
+ "router_reason": "Real router NVMe/CPU and concurrent prefix-reader STOP durability timing is unresolved: unchanged x86 case measured 133646373ns on first run and 731222965ns/500ms refusal on second. One existing native observation with actual load; retain original deadline and actual refusal.",
+ "head": "b7f996ed01e01db708905755690ba29aa445e77b",
+ "status_before": [],
+ "exit": 0,
+ "result_lines": [
+  "GREEN DIAG-P6-CONTROL-IO-TEST-B: router pytest-B: strict checks passed; pytest-B {'passed': 1}; .cache/linux-gate/DIAG-P6-CONTROL-IO-TEST-B/run-0001; target test (trader-test at root@172.31.0.3)"
+ ],
+ "status_after": [],
+ "head_after": "b7f996ed01e01db708905755690ba29aa445e77b"
+}

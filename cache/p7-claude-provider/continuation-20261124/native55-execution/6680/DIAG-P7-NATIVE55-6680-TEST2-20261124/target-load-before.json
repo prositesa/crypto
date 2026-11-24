@@ -1,0 +1,17 @@
+{
+  "kind": "OUTSIDE_PRODUCT_HORIZON_TARGET_LOAD",
+  "phase": "before",
+  "started_utc": "2026-11-24T08:50:16.296544+00:00",
+  "ended_utc": "2026-11-24T08:50:16.591395+00:00",
+  "target": {
+    "name": "test2",
+    "hostname": "trader-test2",
+    "host": "root@172.31.0.4",
+    "lock": "root@172.31.0.4:/data/test-runs/.runner.lock"
+  },
+  "command": "cat /proc/loadavg",
+  "timeout_s": 15,
+  "exit": 0,
+  "stdout": "1.39 1.31 1.15 2/380 5700\n",
+  "causal_performance_comparison": false
+}

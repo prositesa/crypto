@@ -1,0 +1,84 @@
+{
+  "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+  "head": "57d66684227ca8b552bc533a0035bd820363966a",
+  "production_unchanged_from": "8f55da51f5109742dce1a77ec3530ef75ba65488",
+  "target": "test3",
+  "first_error": "TimeoutError in claim_sent_async/RetainedJob.collect, later physical parent-metadata/lifetime errors retained as consequences",
+  "origin_status": "UNREACHED",
+  "settings": [
+    {
+      "exec.gate.read_timeout_ms": 6000,
+      "exec.gate.write_timeout_ms": 6000,
+      "exec.report_wait_ms": 30000
+    }
+  ],
+  "inclusive_wall_ms": {
+    "handoff_ms": 6000.0,
+    "reserve_async_ms": 4743.564294,
+    "reserve_to_publisher_ms": 587.878071,
+    "publisher_to_presync_ms": 691.536758,
+    "presync_ms": 142.874906,
+    "presync_end_to_full_ms": 794.304492,
+    "full_ms": 788.086442,
+    "full_body_ms": 775.670663,
+    "commit_exit_ms": 12.354673,
+    "post_sync_ms": 1439.618627,
+    "publisher_ms": 4148.860751,
+    "claim_remaining_ms": 1238.215566,
+    "claim_to_publisher_ms": 567.771264,
+    "claim_ms": 1284.933843
+  },
+  "syncs": [
+    {
+      "actual_fingerprint": [
+        27,
+        2
+      ],
+      "actual_incremental": true,
+      "cursor_after": 9,
+      "cursor_before": 9,
+      "end_ns": 242761819437595,
+      "job": 1,
+      "prior_fingerprint": [
+        27,
+        2
+      ],
+      "prior_same_writer": true,
+      "start_ns": 242761676562689
+    },
+    {
+      "actual_fingerprint": [
+        29,
+        2
+      ],
+      "actual_incremental": true,
+      "cursor_after": 10,
+      "cursor_before": 9,
+      "end_ns": 242764874483872,
+      "job": 1,
+      "prior_fingerprint": [
+        29,
+        2
+      ],
+      "prior_same_writer": true,
+      "start_ns": 242763434865245
+    }
+  ],
+  "source_report": "system-boundary-report.json",
+  "native_risk_report": "native-risk-report.json",
+  "load_before": {
+    "target": "test3",
+    "start_utc": "2026-11-24T08:23:46.073058+00:00",
+    "end_utc": "2026-11-24T08:23:47.438162+00:00",
+    "exit": 0,
+    "output": "1.24 1.01 0.94 2/362 4749\n"
+  },
+  "load_after": {
+    "target": "test3",
+    "start_utc": "2026-11-24T08:26:34.540144+00:00",
+    "end_utc": "2026-11-24T08:26:34.673690+00:00",
+    "exit": 0,
+    "output": "1.47 1.20 1.02 4/374 4879\n"
+  },
+  "interpretation": "Both SYSTEM syncs incrementally verified; no full replay established. Metrics are inclusive wall time, not exclusive CPU. No budget/guard/product/source change approved."
+}

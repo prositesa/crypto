@@ -1,0 +1,112 @@
+{
+  "format": "phase6.independent-source-review.v1",
+  "reviewer": "Codex /root/p6_integrated_review",
+  "recorded_at_utc": "2026-11-24 08:36:45 UTC",
+  "same_integrated_review": true,
+  "status": "SOURCE_CLOSED_0",
+  "findings": [],
+  "scope": {
+    "claim_head": "efe58b28cd24b268353f3b0b92315055dcbb60aa",
+    "reviewed_head": "6680ffb9fb9031a2554e5178874b230a86728fbf",
+    "kind": "Exact atime delta only: native installer artifact snapshot identity and its direct controls",
+    "paths": [
+      {
+        "path": "scripts/linux_cli_install_control.py",
+        "before_blob": "7dd3907ea25edcf076935d7f3ed2e25b5a890ff0",
+        "after_blob": "31539a01c1157e7a5bccf72a80afffb107039a7f",
+        "before_sha256": "a17c81f916fdd8abb17bfa461083243aa17b4005e83936e91295cd0884f63d44",
+        "after_sha256": "8bcc23e84254dc8ec82252cec7c1c57bc3116045b241ef791e6382f8aa07c94a"
+      },
+      {
+        "path": "tests/unit/scaffold/test_linux_cli_install_control.py",
+        "before_blob": "cdd760c37c74cf1fe96e0badf6e412b1cd6769b3",
+        "after_blob": "38290caa580e77069cad19f84811cc88a2a507b3",
+        "before_sha256": "371fd1622f3de9ad3079abbe0cebdf9723540c3732d6834ddbc21c4b20fba0c1",
+        "after_sha256": "c8954c0e4e122165de128e2c0742696c7e74b47195d248ebee2896ca08131236"
+      }
+    ],
+    "reused_reviews": [
+      {
+        "path": "../native55-four-repair-20261124/p7-adoption/independent-review.json",
+        "sha256": "b616ea5e1a6e10a58e746d9c171a89dfac4c1b828dd3213052672eb26c274510"
+      },
+      {
+        "path": "../native55-adoption-20261124/independent-review.json",
+        "sha256": "fe720d0a993ce783f6f2dd7d5b3f184dae83e9c8f03d0f8838b7c20f3140d073"
+      }
+    ],
+    "scope_limit": "Earlier b915, Source15 and all unchanged implementation reviews are reused, not repeated. This review covers no P7 driver/glue file beyond the exact adopted source/test delta."
+  },
+  "input_provenance": {
+    "source_package_path": "C:/Users/NSDAA/CRYPTO/.cache/p7-claude-provider/continuation-20261124/native55-execution/repair-atime-b915/source-package.json",
+    "source_package_sha256": "d07a4780c0d18f8493466f81eedae6ece34f3fcef7b6b741438ac289e2b84aa2",
+    "patch_sha256": "a5dd99fe048f99914f66d2689d0c43a2a6618f47f39f315846bdbbc36478b090",
+    "package_and_patch_sha256_independently_verified": true,
+    "both_adopted_files_literal_p7_bytes": true,
+    "actual_adoption_result": "C:/Users/NSDAA/CRYPTO/.cache/integration/p6-version-simplify-01a20b61/native55-atime-adoption-v1/result.json",
+    "reported_static": "Ruff/format/Mypy2 exit0 for exact source8bcc23e8/testc8954c0e. This reviewer read the result and verified source bytes, but did not rerun checks.",
+    "first_cause_context": "The package's first-cause-proof reports analysis of retained wheel observations: pinned hashes and nine stable fields matched while only access time moved. It explicitly performs zero wheel reads and grants no runtime/native result; this reviewer read that proof without upgrading it."
+  },
+  "evidence": [
+    {
+      "area": "Bounded source delta",
+      "result": "CLOSED0",
+      "detail": "Only existing fresh_artifacts changes; one new _artifact_identity helper is added and no existing definitions are removed. The unchanged acquisition sequence still validates source first, uses the same fixed cache path and exact WHEELS set, captures lstat before read, requires a regular single-link bounded-size file, reads its bytes, invokes the real pinned ZIP/hash validator, then checks post-read identity before retaining the artifact."
+    },
+    {
+      "area": "Stable OS identity",
+      "result": "CLOSED0",
+      "stable_fields": [
+        "st_dev",
+        "st_ino",
+        "st_mode",
+        "st_nlink",
+        "st_uid",
+        "st_gid",
+        "st_size",
+        "st_mtime_ns",
+        "st_ctime_ns"
+      ],
+      "excluded_only": "Access time, including its representation in whole os.stat_result equality",
+      "detail": "Device/inode, file type and permissions, link count, ownership, size, modification and change times remain compared. Using explicit nanosecond mtime/ctime preserves write-change precision. A read-only access-time update no longer causes a false identity refusal; no write-change or custody field is intentionally ignored."
+    },
+    {
+      "area": "External input checks and native lifecycle",
+      "result": "CLOSED0",
+      "detail": "validate_source and validate_wheel are unchanged. Closed wheel names and hashes, ZIP structure/member validation, byte/size bounds and source closure remain. No source/hash bypass, path widening, provider action, timer, native process/FD lifetime or cleanup behavior changes in this delta."
+    },
+    {
+      "area": "Five meaningful direct controls",
+      "result": "CLOSED0 source assessment; execution UNRUN",
+      "detail": "The new fixture declares bounded test wheel DATA while still invoking original source and actual ZIP/hash validators. A real read after setting an old atime must change only access time and succeed. Three parametrized interleavings actually replace the inode, chmod the file, or mutate its contents after the original read, and must refuse. A pre-read content change must still fail the real pinned hash. The wrapper calls the original read and creates actual filesystem changes; it does not manufacture an integrity exception or source-authentication requirement."
+    }
+  ],
+  "acceptance_limits": {
+    "source_review_only": true,
+    "new_linux_runtime": "UNRUN",
+    "new_native_runtime": "UNRUN",
+    "tests_run_by_reviewer": false,
+    "source_edits_by_reviewer": false,
+    "native_jobs_by_reviewer": 0,
+    "execution_owner": "P7 owns the next official exact6680 changed-input qualification and any later native run after handoff.",
+    "router_mapping": {
+      "P5": "test3",
+      "P6": "test",
+      "P7": "test2",
+      "global_native_max": 2
+    },
+    "mapping_authority": "Current canonical AGENTS.md rule6 read during this review.",
+    "native_dispatch_by_reviewer": false,
+    "native_default_or_phase_acceptance": false,
+    "release_or_deploy_acceptance": false,
+    "no_passing_result_inferred": "Static or source approval is not a passing Linux/native/default result. All required actual prerequisites, load/ownership checks, official receipts and owned cleanup remain separate."
+  },
+  "operations": {
+    "source_files_edited": false,
+    "tests_edited": false,
+    "product_imports_or_tests": false,
+    "artifact_only": "New independent-review.json in native55-atime-adoption-v1; package, patch and adoption result remain unchanged.",
+    "sync": "Required start sync attempted; shared-lock refusals are preserved without bypass. Finish result is reported separately."
+  }
+}
+

@@ -1,0 +1,16 @@
+[
+  {
+    "path": "tests/unit/scaffold/test_linux_gate_precondition.py",
+    "tool": "check",
+    "exit": 1,
+    "stdout": "loop-variable-overrides-iterator: Loop control variable `name` overrides iterable it iterates\n  --> tests\\unit\\scaffold\\test_linux_gate_precondition.py:43:9\n   |\n41 |     so the S2 census's own literal-target check is still exercised on it (defence in depth).\"\"\"\n42 |     target = object.__new__(RouterTarget)\n43 |     for name, value in ((\"host\", host), (\"port\", port), (\"identity\", \"\"), (\"name\", name)):\n   |         ^^^^\n44 |         object.__setattr__(target, name, value)\n45 |     return target\n   |\n\nredefined-argument-from-local: Redefining argument with the local name `name`\n  --> tests\\unit\\scaffold\\test_linux_gate_precondition.py:43:9\n   |\n41 |     so the S2 census's own literal-target check is still exercised on it (defence in depth).\"\"\"\n42 |     target = object.__new__(RouterTarget)\n43 |     for name, value in ((\"host\", host), (\"port\", port), (\"identity\", \"\"), (\"name\", name)):\n   |         ^^^^\n44 |         object.__setattr__(target, name, value)\n45 |     return target\n   |\n\nreimplemented-container-builtin: [*] Prefer `dict` over useless lambda\n   --> tests\\unit\\scaffold\\test_linux_gate_precondition.py:629:14\n    |\n627 |             \"cli-installed\", {PACKED[1]: Path(control.__file__).read_bytes()}\n628 |         ),\n629 |         bind=lambda: {},\n    |              ^^^^^^^^^^\n630 |         evidence=tmp_path / gate.PRECONDITION_EVIDENCE,\n631 |     )\n    |\nhelp: Replace with `lambda` with `dict`\n    |\n628 |         ),\n    -         bind=lambda: {},\n629 +         bind=dict,\n630 |         evidence=tmp_path / gate.PRECONDITION_EVIDENCE,\n    |\n\nreimplemented-container-builtin: [*] Prefer `dict` over useless lambda\n   --> tests\\unit\\scaffold\\test_linux_gate_precondition.py:677:18\n    |\n675 |                 \"cli-installed\", {PACKED[1]: Path(control.__file__).read_bytes()}\n676 |             ),\n677 |             bind=lambda: {},\n    |                  ^^^^^^^^^^\n678 |             evidence=evidence,\n679 |         )\n    |\nhelp: Replace with `lambda` with `dict`\n    |\n676 |             ),\n    -             bind=lambda: {},\n677 +             bind=dict,\n678 |             evidence=evidence,\n    |\n\nFound 4 errors.\n[*] 2 fixable with the `--fix` option.\n",
+    "stderr": ""
+  },
+  {
+    "path": "tests/unit/scaffold/test_linux_gate_precondition.py",
+    "tool": "format --check",
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  }
+]

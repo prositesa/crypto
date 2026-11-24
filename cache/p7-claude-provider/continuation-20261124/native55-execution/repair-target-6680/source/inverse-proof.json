@@ -1,0 +1,53 @@
+{
+  "format": "p7.native55-selected-target-source-inverse.v1",
+  "source": "6680ffb9fb9031a2554e5178874b230a86728fbf",
+  "status": "CACHE_CANDIDATE_STATIC_ONLY_NO_RUNTIME",
+  "before_sha256": "dc65c384220d559ad4057d69df9f1ec208ec25026d0994bb396cddf86489de97",
+  "candidate_sha256": "80573aaa89a60cacfce724b81ab51e5bfd2367a131a0a85aaadfe106753aae8f",
+  "changed_top_level_nodes": [
+    "_PRECONDITION_CENSUS_SOURCE",
+    "_PRECONDITION_CENSUS_PROGRAM",
+    "target_census_command",
+    "remote_precondition_census",
+    "_precondition_census_program",
+    "_root_role_control_census",
+    "_root_role_precondition_census",
+    "_router_role_run",
+    "router_role_inner_main"
+  ],
+  "added_or_removed_top_level_nodes": [],
+  "inverse_changed_node_replacement_is_byte_exact": true,
+  "unchanged_named_protections": [
+    "RouterTarget",
+    "_router_run",
+    "router_main",
+    "target_command",
+    "target_answer_problems",
+    "check_target",
+    "_ROOT_NATIVE_NAMESPACE_SOURCE",
+    "_ROOT_ROLE_CASES",
+    "_PRECONDITION_ENFORCED",
+    "_PRECONDITION_NATIVE_FIELDS",
+    "_PRECONDITION_ROLE_FIELDS",
+    "_RootRoleFence",
+    "_root_role_inner_retire",
+    "_root_role_host_cleanup",
+    "_root_role_native_words",
+    "_public_source_bytes",
+    "_release_public_pack"
+  ],
+  "all_other_top_level_nodes_held": true,
+  "other_top_level_node_count": 506,
+  "actual_target_binding": "Both actual S2/S3 callers forward job.target. S2 canonical RouterTarget validates explicit selector literal host/int22 and matching link.target.name before any census remote. Native body accepts only test/test2/test3 selector and derives one exact expectedhostname; default remains test.",
+  "container_word": "Selected hostname classification only, no new hardgate: _PRECONDITION_ENFORCED held empty; original this_target_problems(target_hostname(job.target)) before native lock/fence remains held inside router_role_inner_main except explicit forwarded target argument.",
+  "fd_and_deadline": "Only census purpose/selector validation and expectedhostname comparison changed in embedded body; actual OS readers, timer/deadline/cap/FD retirement finally bytes held.",
+  "native_effect_order": "S2 remains after original check_target+publicpack and before mkrun; S3 remains after original targetcheck+RouterLock before _RootRoleFence.",
+  "operations": {
+    "actual_source_edits": false,
+    "product_imports": 0,
+    "tests": 0,
+    "jobs": 0,
+    "SSH": 0,
+    "cleanup": 0
+  }
+}

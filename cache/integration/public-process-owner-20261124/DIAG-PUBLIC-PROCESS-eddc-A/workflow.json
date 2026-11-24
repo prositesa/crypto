@@ -1,0 +1,52 @@
+{
+ "source": "eddcc812ee023fe2551656cbb012bd64bb8df50a",
+ "label": "DIAG-PUBLIC-PROCESS-eddc-A",
+ "receipt": {
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\public-process-owner-20261124\\frozen\\DIAG-PUBLIC-PROCESS-eddc-A",
+  "label": "DIAG-PUBLIC-PROCESS-eddc-A",
+  "command": [
+   "scripts/linux_gate.py",
+   "pytest",
+   "--leg",
+   "A",
+   "--label",
+   "DIAG-PUBLIC-PROCESS-eddc-A",
+   "--",
+   "-rP",
+   "tests/unit/scaffold/test_owned_subprocess.py::test_private_owner_preserves_real_command_capture_utf8_and_explicit_unreaped_root",
+   "tests/unit/scaffold/test_owned_subprocess.py::test_private_owner_reaps_multiple_detached_roots_and_preserves_foreign_session",
+   "tests/unit/scaffold/test_public_market_startup.py::test_partial_handoff_exception_retires_delegated_services_and_preserves_foreign_session[early-cancel]",
+   "tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8",
+   "tests/unit/scaffold/test_public_market_startup.py::test_event_reader_start_failure_retires_the_prelaunch_private_owner"
+  ],
+  "before": {
+   "utc": "2026-11-24T08:33:52Z",
+   "head": "eddcc812ee023fe2551656cbb012bd64bb8df50a",
+   "tree": "3272ff8b6df2b4fcbe42f786fceddae0658d04ce",
+   "detached": true,
+   "status_porcelain": [],
+   "tracked_files": 2518,
+   "tracked_index_sha256": "6b1f299bd2a17296a70c1e124a056f64b79a45de83411ead8cb5472d93c2b88b"
+  },
+  "after": {
+   "utc": "2026-11-24T08:36:08Z",
+   "head": "eddcc812ee023fe2551656cbb012bd64bb8df50a",
+   "tree": "3272ff8b6df2b4fcbe42f786fceddae0658d04ce",
+   "detached": true,
+   "status_porcelain": [],
+   "tracked_files": 2518,
+   "tracked_index_sha256": "6b1f299bd2a17296a70c1e124a056f64b79a45de83411ead8cb5472d93c2b88b"
+  },
+  "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+  "state": "TERMINAL",
+  "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+  "exit": 0,
+  "result_lines": [
+   "GREEN DIAG-PUBLIC-PROCESS-eddc-A: pytest-A"
+  ],
+  "worktree_lock": "locked",
+  "child_pid": 649580
+ },
+ "terminal_proven": true,
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING"
+}

@@ -1,0 +1,63 @@
+{
+  "status": "PREPARED_VALIDATED_R1_NOT_QUALIFYING",
+  "head": "aef8ed12193cf4899d7610202198d03992689f5d",
+  "router_reason": "User-authorized actual simultaneous CPU/SQLite FULL/NVMe capacity, changed concurrency input; not phase qualification.",
+  "selectors": [
+    "tests/unit/store/test_store_properties.py",
+    "tests/unit/store/test_e4_audit.py",
+    "tests/unit/store/test_fault_kill.py",
+    "tests/unit/store/test_volume.py"
+  ],
+  "jobs": [
+    {
+      "phase": 5,
+      "target": "test3",
+      "label": "DIAG-ROUTER-3WAY-P5-20261124-R1-B",
+      "frozen": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-ROUTER-3WAY-P5-20261124-R1-B",
+      "before": {
+        "utc": "2026-11-24T08:44:37Z",
+        "head": "aef8ed12193cf4899d7610202198d03992689f5d",
+        "tree": "840507135e3c307422bed55baa24a78bb398f3d0",
+        "detached": true,
+        "status_porcelain": [],
+        "tracked_files": 2501,
+        "tracked_index_sha256": "781b20821ce6bc6045788e028f13bd3931afcdcf90997b442419552913abe09e"
+      },
+      "output": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\router-three-container-20261124\\DIAG-ROUTER-3WAY-P5-20261124-R1-B"
+    },
+    {
+      "phase": 6,
+      "target": "test",
+      "label": "DIAG-ROUTER-3WAY-P6-20261124-R1-B",
+      "frozen": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-ROUTER-3WAY-P6-20261124-R1-B",
+      "before": {
+        "utc": "2026-11-24T08:44:42Z",
+        "head": "aef8ed12193cf4899d7610202198d03992689f5d",
+        "tree": "840507135e3c307422bed55baa24a78bb398f3d0",
+        "detached": true,
+        "status_porcelain": [],
+        "tracked_files": 2501,
+        "tracked_index_sha256": "781b20821ce6bc6045788e028f13bd3931afcdcf90997b442419552913abe09e"
+      },
+      "output": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\router-three-container-20261124\\DIAG-ROUTER-3WAY-P6-20261124-R1-B"
+    },
+    {
+      "phase": 7,
+      "target": "test2",
+      "label": "DIAG-ROUTER-3WAY-P7-20261124-R1-B",
+      "frozen": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-ROUTER-3WAY-P7-20261124-R1-B",
+      "before": {
+        "utc": "2026-11-24T08:44:50Z",
+        "head": "aef8ed12193cf4899d7610202198d03992689f5d",
+        "tree": "840507135e3c307422bed55baa24a78bb398f3d0",
+        "detached": true,
+        "status_porcelain": [],
+        "tracked_files": 2501,
+        "tracked_index_sha256": "781b20821ce6bc6045788e028f13bd3931afcdcf90997b442419552913abe09e"
+      },
+      "output": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\router-three-container-20261124\\DIAG-ROUTER-3WAY-P7-20261124-R1-B"
+    }
+  ],
+  "hypothesis": "official default; no unsupported seed argument",
+  "preflight": "actual frozen linux_gate.validate_router_pytest_args accepted selected paths; original unsupported option refused"
+}

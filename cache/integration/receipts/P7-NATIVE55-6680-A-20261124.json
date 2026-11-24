@@ -1,0 +1,50 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\P7-NATIVE55-6680-A-20261124",
+ "label": "P7-NATIVE55-6680-A-20261124",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "P7-NATIVE55-6680-A-20261124",
+  "--",
+  "tests/unit/scaffold/test_linux_cli_install_control.py"
+ ],
+ "before": {
+  "utc": "2026-11-24T08:40:26Z",
+  "head": "6680ffb9fb9031a2554e5178874b230a86728fbf",
+  "tree": "32203c778ef08cc5b1ba13602d647d3ecda8e702",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2610,
+  "tracked_index_sha256": "09b16f1dd132be12efea30ac61a12e46746d85d9b54d99fbca9d9434d6f6631a"
+ },
+ "after": {
+  "utc": "2026-11-24T08:41:04Z",
+  "head": "6680ffb9fb9031a2554e5178874b230a86728fbf",
+  "tree": "32203c778ef08cc5b1ba13602d647d3ecda8e702",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2610,
+  "tracked_index_sha256": "09b16f1dd132be12efea30ac61a12e46746d85d9b54d99fbca9d9434d6f6631a"
+ },
+ "scope": {
+  "base": "b915742b55ee520225fac79697bbd39e7bc05317",
+  "delta": true,
+  "leg": "A",
+  "required": [
+   "tests/unit/scaffold/test_linux_cli_install_control.py"
+  ],
+  "platform": "x86",
+  "x86_only_mutation_policy": []
+ },
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 0,
+ "result_lines": [
+  "GREEN P7-NATIVE55-6680-A-20261124: pytest-A"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 601596
+}

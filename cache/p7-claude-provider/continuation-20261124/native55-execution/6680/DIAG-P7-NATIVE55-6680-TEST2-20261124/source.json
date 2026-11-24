@@ -1,0 +1,117 @@
+{
+ "format": "p7.native55-component-orchestration.v1",
+ "head": "6680ffb9fb9031a2554e5178874b230a86728fbf",
+ "source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p7-native55-source-6680-20261124",
+ "frozen": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P7-NATIVE55-6680-TEST2-20261124",
+ "label": "DIAG-P7-NATIVE55-6680-TEST2-20261124",
+ "target": "test2",
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "router_reason": "Actual aarch64 Root UID, native installer physical ownership/cancellation and protected courier; component diagnostic only.",
+ "pytest_leg_accepted": false,
+ "phase_accepted": false,
+ "x86_prerequisites": {
+  "B": {
+   "result": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\P7-NATIVE55-6680-B-20261124\\result.json",
+   "sha256": "6eb0e597f91af0cba93d25e3245cae101e4c44e95b72e81e3a5c4268665b5bd4",
+   "label": "P7-NATIVE55-6680-B-20261124",
+   "base": "b915742b55ee520225fac79697bbd39e7bc05317"
+  },
+  "A_required": [
+   "tests/unit/scaffold/test_linux_cli_install_control.py"
+  ],
+  "A": {
+   "result": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\P7-NATIVE55-6680-A-20261124\\result.json",
+   "sha256": "658128e3ab1bf1fa62af989f69348b327603034752e675bda3f732b0c523f24d",
+   "label": "P7-NATIVE55-6680-A-20261124"
+  }
+ },
+ "payload_inputs": {
+  "status": "PREPARED_INPUTS_NOT_LIVE_VALIDATED",
+  "wheel_directory": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261117\\native-control\\wheels",
+  "expected_pins": [
+   {
+    "name": "pytest-9.1.1-py3-none-any.whl",
+    "sha256": "37a86b45efb9a47a61a36449063e8e18d0cab3161329fc099eb21783169c4f0c"
+   },
+   {
+    "name": "iniconfig-2.3.0-py3-none-any.whl",
+    "sha256": "f631c04d2c48c52b84d0d0549c99ff3859c98df65b3101406327ecc7d53fbf12"
+   },
+   {
+    "name": "packaging-26.3-py3-none-any.whl",
+    "sha256": "d7193f7c8e4e93f444fde0262bf90af30e16fa0ad0ad44cb553c87339b23cd1c"
+   },
+   {
+    "name": "pluggy-1.6.0-py3-none-any.whl",
+    "sha256": "e920276dd6813095e9377c0bc5566d94c932c33b27a3e3945d8389c374dd4746"
+   },
+   {
+    "name": "pygments-2.21.0-py3-none-any.whl",
+    "sha256": "2363c69b61c4a97c838da3b130dcd6468f4848992b21a82f2a63ec34377137d9"
+   }
+  ],
+  "placement_receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\native55-fixed-wheel-placement.json",
+  "placement_receipt_sha256": "d3c50cdc4b62f6d88422e8c777fe637585cb43dc5d9e4da1a62047767c1c7bb3",
+  "placement_status": "FIVE_PINNED_WHEELS_PLACED_NOT_EXECUTED_OR_INSTALLED",
+  "actual_wheel_files_read": 0,
+  "live_wheel_validation_claimed": false,
+  "actual_validation_owner": "official linux_gate courier -> linux_cli_install_control.fresh_artifacts"
+ },
+ "status": "PRESERVED_UNCERTAINTY",
+ "leg_launched": true,
+ "worktree_removed": false,
+ "before": {
+  "utc": "2026-11-24T08:50:15Z",
+  "head": "6680ffb9fb9031a2554e5178874b230a86728fbf",
+  "tree": "32203c778ef08cc5b1ba13602d647d3ecda8e702",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2610,
+  "tracked_index_sha256": "09b16f1dd132be12efea30ac61a12e46746d85d9b54d99fbca9d9434d6f6631a"
+ },
+ "load_before": {
+  "kind": "OUTSIDE_PRODUCT_HORIZON_TARGET_LOAD",
+  "phase": "before",
+  "started_utc": "2026-11-24T08:50:16.296544+00:00",
+  "ended_utc": "2026-11-24T08:50:16.591395+00:00",
+  "target": {
+   "name": "test2",
+   "hostname": "trader-test2",
+   "host": "root@172.31.0.4",
+   "lock": "root@172.31.0.4:/data/test-runs/.runner.lock"
+  },
+  "command": "cat /proc/loadavg",
+  "timeout_s": 15,
+  "exit": 0,
+  "stdout": "1.39 1.31 1.15 2/380 5700\n",
+  "causal_performance_comparison": false
+ },
+ "load_after": {
+  "kind": "OUTSIDE_PRODUCT_HORIZON_TARGET_LOAD",
+  "phase": "after",
+  "started_utc": "2026-11-24T08:56:59.850330+00:00",
+  "ended_utc": "2026-11-24T08:56:59.980496+00:00",
+  "target": {
+   "name": "test2",
+   "hostname": "trader-test2",
+   "host": "root@172.31.0.4",
+   "lock": "root@172.31.0.4:/data/test-runs/.runner.lock"
+  },
+  "command": "cat /proc/loadavg",
+  "timeout_s": 15,
+  "exit": 0,
+  "stdout": "0.93 1.07 1.09 2/363 5710\n",
+  "causal_performance_comparison": false
+ },
+ "error": "RuntimeError: native terminality/source/owned namespace retirement is unproven; preserve",
+ "after": {
+  "utc": "2026-11-24T08:57:00Z",
+  "head": "6680ffb9fb9031a2554e5178874b230a86728fbf",
+  "tree": "32203c778ef08cc5b1ba13602d647d3ecda8e702",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2610,
+  "tracked_index_sha256": "09b16f1dd132be12efea30ac61a12e46746d85d9b54d99fbca9d9434d6f6631a"
+ },
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

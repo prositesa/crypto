@@ -1,0 +1,143 @@
+{
+  "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+  "head": "35e5c1e6b14abad0676c795a3bcf8c84a9572c94",
+  "target": "test3",
+  "result": "RED original claim_sent_async RetainedJob.collect TimeoutError; later physical lifetime errors preserved",
+  "origin_status": "UNREACHED",
+  "metrics_inclusive_wall_ms": {
+    "handoff_ms": 6000.0,
+    "reserve_async_ms": 4273.565439,
+    "reserve_to_publisher_ms": 591.184435,
+    "publisher_to_presync_ms": 711.70003,
+    "presync_ms": 108.317961,
+    "presync_end_to_full_ms": 777.155133,
+    "full_ms": 746.470946,
+    "post_sync_ms": 1074.565556,
+    "publisher_ms": 3676.410579,
+    "claim_remaining_ms": 1707.874811,
+    "claim_to_publisher_ms": 603.057564,
+    "claim_ms": 1752.80878
+  },
+  "by_system_job": [
+    {
+      "job": 1,
+      "phase": "TX1",
+      "job_ms": 3676.410579,
+      "origin_count": 6,
+      "origin_inclusive_ms": 916.392785,
+      "event_decode_count": 2,
+      "event_decode_inclusive_ms": 281.779853,
+      "adapter_count": 132,
+      "adapter_inclusive_ms": 68.753476
+    },
+    {
+      "job": 2,
+      "phase": "TX2",
+      "job_ms": 1165.629079,
+      "origin_count": 0,
+      "origin_inclusive_ms": 0,
+      "event_decode_count": 0,
+      "event_decode_inclusive_ms": 0,
+      "adapter_count": 0,
+      "adapter_inclusive_ms": 0
+    }
+  ],
+  "syncs": [
+    {
+      "actual_fingerprint": [
+        27,
+        2
+      ],
+      "actual_incremental": true,
+      "cursor_after": 9,
+      "cursor_before": 9,
+      "end_ns": 245035190919482,
+      "job": 1,
+      "prior_fingerprint": [
+        27,
+        2
+      ],
+      "prior_same_writer": true,
+      "start_ns": 245035082601521
+    },
+    {
+      "actual_fingerprint": [
+        29,
+        2
+      ],
+      "actual_incremental": true,
+      "cursor_after": 10,
+      "cursor_before": 9,
+      "end_ns": 245037793129063,
+      "job": 1,
+      "prior_fingerprint": [
+        29,
+        2
+      ],
+      "prior_same_writer": true,
+      "start_ns": 245036718563507
+    },
+    {
+      "actual_fingerprint": [
+        29,
+        2
+      ],
+      "actual_incremental": true,
+      "cursor_after": 10,
+      "cursor_before": 10,
+      "end_ns": 245039532232727,
+      "job": 2,
+      "prior_fingerprint": [
+        29,
+        2
+      ],
+      "prior_same_writer": true,
+      "start_ns": 245039454755869
+    }
+  ],
+  "guard": [
+    {
+      "age_ns": 2268803367,
+      "as_of_ns": 1795511024019086195,
+      "ceiling_sha256": "fc0a4316b45684ce966de7cd7b01f6cd8316c9e5f6062f8ce04f7ff9839a5cca",
+      "economic_audit_sequence": 10,
+      "economic_event_id": "5a78ed532a752350717d86d9f7abaeb508b66f42a34919671197af272b3d1e25",
+      "facts_ceiling_sha256": "fc0a4316b45684ce966de7cd7b01f6cd8316c9e5f6062f8ce04f7ff9839a5cca",
+      "max_age_ns": 10000000000,
+      "now_utc_ns": 1795511026287889562,
+      "returned_reason": "",
+      "risk_publication_id": "46da79d73f97faca5c13b94ce2a17082569c935e7917432d9f47043f676b74e2",
+      "risk_revision": 1,
+      "source_version": 2
+    },
+    {
+      "age_ns": 9789763215,
+      "as_of_ns": 1795511024019086195,
+      "ceiling_sha256": "fc0a4316b45684ce966de7cd7b01f6cd8316c9e5f6062f8ce04f7ff9839a5cca",
+      "economic_audit_sequence": 10,
+      "economic_event_id": "5a78ed532a752350717d86d9f7abaeb508b66f42a34919671197af272b3d1e25",
+      "facts_ceiling_sha256": "fc0a4316b45684ce966de7cd7b01f6cd8316c9e5f6062f8ce04f7ff9839a5cca",
+      "max_age_ns": 10000000000,
+      "now_utc_ns": 1795511033808849410,
+      "returned_reason": "",
+      "risk_publication_id": "da9ee98a39bbe0ba6dffc848ec4918bdeaf9e4483c5373c522776e889d4263ca",
+      "risk_revision": 2,
+      "source_version": 2
+    }
+  ],
+  "load_before": {
+    "target": "test3",
+    "start_utc": "2026-11-24T09:01:51.347018+00:00",
+    "end_utc": "2026-11-24T09:01:52.094030+00:00",
+    "exit": 0,
+    "output": "1.64 1.13 1.08 3/364 5064\n"
+  },
+  "load_after": {
+    "target": "test3",
+    "start_utc": "2026-11-24T09:05:33.780810+00:00",
+    "end_utc": "2026-11-24T09:05:34.852750+00:00",
+    "exit": 0,
+    "output": "1.82 1.54 1.26 4/379 5194\n"
+  },
+  "note": "TX2 reached incremental pre-sync, no TX2 FULL recorded. Nested origin/decoder intervals overlap; do not add. No deadline/TTL/cache edit."
+}

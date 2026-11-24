@@ -1,0 +1,89 @@
+{
+  "status": "EXACT_SIX_FILE_SOURCE_ADOPTED_STATIC_PENDING_RUNTIME_UNRUN",
+  "claim_head": "642ebe55f0d17d7c0efd799723084f31f90d700b",
+  "claim_inputs_sha256": "b6984ae5831419fdcd23fc5eda12d007e7f4bd4b824885c1644c95e2c4f32491",
+  "proposal_manifest_sha256": "024feef06b8577c11d9615593d40e8ae21feb24108cee03c96f668ab09d5494b",
+  "patch_sha256": "60f93ccda653a7553762f593717296bc84ab7d7be175eb372f4c208852571bb0",
+  "files": [
+    {
+      "path": "src/trader_dash/static/app.css",
+      "before_sha256": "b7885fc2d831f1b9bd67822b9e3c6b57f26ba59424461d62cb96ed765d162d86",
+      "after_sha256": "82274458f24d99a0328bdd27e9f42049bac77e4aff548f38d70b50e9d381f5c7",
+      "before_blob": "5fabf48adac8e83acf21c54546be8e4cb3eca191",
+      "after_blob": "ef0db0baf2c73ed6add1c7a8ca1fa31465b1a6dd",
+      "inverse_blob": "5fabf48adac8e83acf21c54546be8e4cb3eca191",
+      "inverse_exact": true
+    },
+    {
+      "path": "src/trader_dash/static/index.html",
+      "before_sha256": "4e1faa185a916083f73c0c19166e6bb31c866d1fd9f7141ac77a5afde4e3a564",
+      "after_sha256": "8c5dd32f5222a2d611b7e035a2531c3d33c1a11322cf10a8f35a120ab61db714",
+      "before_blob": "9272085cf0741759737a10d11ffc60bacd7c3be9",
+      "after_blob": "70d28d8fd1940818f6c42da3061362d9aca89ff1",
+      "inverse_blob": "9272085cf0741759737a10d11ffc60bacd7c3be9",
+      "inverse_exact": true
+    },
+    {
+      "path": "src/trader_dash/static/PROVENANCE.json",
+      "before_sha256": "0e6261b0489e0f00bb72b3db23dfcd1bd10ba0393c99ffd5399e8d107e2019c3",
+      "after_sha256": "98a4578e42b467d7f039a15f116705a14dd350d23bdb918e9b70c659f4eb7df2",
+      "before_blob": "1ff2420deeffadc7288f996bd480dd948b51164c",
+      "after_blob": "34f8de41d243227f956282ca503ac76e8c5ade41",
+      "inverse_blob": "1ff2420deeffadc7288f996bd480dd948b51164c",
+      "inverse_exact": true
+    },
+    {
+      "path": "src/trader_dash/assets.py",
+      "before_sha256": "c35fbebe0f6efc47be8434c0c363867e8fbd24f58d273878dbb68c3437604931",
+      "after_sha256": "7d1d8333a12bdb1f2c445e208d5a4e711ff02fe468bca0bb6fbbb9535c59af9d",
+      "before_blob": "3b2f1a63ecf71633565d10f9ae8a0cee9406ab7b",
+      "after_blob": "ce020be077436d05746d3ab21dcd9984f12587c4",
+      "inverse_blob": "3b2f1a63ecf71633565d10f9ae8a0cee9406ab7b",
+      "inverse_exact": true
+    },
+    {
+      "path": "src/trader_dash/app.py",
+      "before_sha256": "de073407d832770d42e8b721e0a846e8e0eba661f12aa5bb9cf6c08b74c079a4",
+      "after_sha256": "da58a74c567c21c281b04bf04beeb61f4791e936454f9a72fe35dd45ecf2e0a4",
+      "before_blob": "37c31c813c58197200d34284b8a497a2d15f8dd9",
+      "after_blob": "2c8a3eedfa510b098ee4f35995ab620c282b5896",
+      "inverse_blob": "37c31c813c58197200d34284b8a497a2d15f8dd9",
+      "inverse_exact": true
+    },
+    {
+      "path": "tests/unit/dash/test_http_static.py",
+      "before_sha256": "0c169bac0169c06eaa1ddeb57d015c6984e3e12052cedf91e03e809238ee5a26",
+      "after_sha256": "7cb1d26d04893c0b2fa980b55a0d85e9535c4aff4d4628dafac91cb81096b977",
+      "before_blob": "ad8a020ac8d5981ddaf89426e1359af661e205d5",
+      "after_blob": "99bdceb232c5f662addd2b23a5e81cdcd58294e3",
+      "inverse_blob": "ad8a020ac8d5981ddaf89426e1359af661e205d5",
+      "inverse_exact": true
+    }
+  ],
+  "all_private_index_inverse_exact": true,
+  "current_held_sources": {
+    "src/trader_dash/static/app.js": "d7e06bcc2cabe36e9b82ccd92ed0dd2de613767d17dda2201b3e0370e6e9c065",
+    "tests/architecture/test_tripwires.py": "34fe8dc9723561a4dc82bda6bcda17a068fb69ce5d54ecfb13480d8f9527ca70",
+    "tests/architecture/rules/scope_portal.py": "415a6806171582cdbacc8424472128ed146f34d0b3bcee918b315d2056d14616",
+    "src/trader_dash/server.py": "6ad31fcbc12e730f9cc1359df636e5afa8502080e868d7e4f5d0d8f6bf4c6cfb",
+    "docs/HANDOFF.md": "0436d6f8b3955d6519ec7f3b13c6d0848dde90f5beec80389694ba0161847396",
+    "docs/spec/mistakes-ledger.md": "519688e094eea9d3caee349e57f38befed3aff8e7f569b4114e19ffd922fc994"
+  },
+  "current_tripwire_old_proposal_hash_superseded": "Old proposal held adb2dbea intentionally replaced by the current proven34fe8dc9 before this theme delta; current34fe bytes stayed unchanged.",
+  "css_prefix_byte_held_sha256": "58c80371f3f77fbd61fad0d635bced6f3459532db9265638efffc88550db9261",
+  "html_controls_and_dom_byte_held_except_required_css_href": true,
+  "javascript_byte_held": true,
+  "hash_metadata_and_catalog": "Actual CSS, shell and provenance bytes/hash/size plus exact routes changed together; original proposal pin graph retained byte-exact.",
+  "tracked_paths_changed": [
+    "src/trader_dash/app.py",
+    "src/trader_dash/assets.py",
+    "src/trader_dash/static/PROVENANCE.json",
+    "src/trader_dash/static/app.css",
+    "src/trader_dash/static/index.html",
+    "tests/unit/dash/test_http_static.py"
+  ],
+  "parent_documents_or_commit_written": false,
+  "product_tests_run": 0,
+  "native_jobs": 0,
+  "sync": "Parent-owned start normalSync11023 invoked after committed claim and before edits; parent handles final sync after source/static custody return."
+}

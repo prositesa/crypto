@@ -1,0 +1,13 @@
+diff --git a/scripts/linux_cli_install_control.py b/scripts/linux_cli_install_control.py
+index 31539a01c1157e7a5bccf72a80afffb107039a7f..58c30c7b40ee8b8df767e80df07d43910ad70621 100644
+--- a/scripts/linux_cli_install_control.py
++++ b/scripts/linux_cli_install_control.py
+@@ -764,7 +764,7 @@
+         require(stat.S_ISREG(info.st_mode) and info.st_nlink == 1 and info.st_size <= MAX_WHEEL)
+         data = path.read_bytes()
+         validate_wheel(name, data)
+-        require(_artifact_identity(path.lstat()) == _artifact_identity(info))
++        require(path.lstat() == info)
+         artifacts[name] = data
+     return artifacts
+ 

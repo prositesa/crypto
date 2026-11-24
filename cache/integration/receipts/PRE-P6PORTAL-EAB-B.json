@@ -1,0 +1,52 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\PRE-P6PORTAL-EAB-B",
+ "label": "PRE-P6PORTAL-EAB-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "PRE-P6PORTAL-EAB-B",
+  "--",
+  "tests/architecture/test_tripwires.py",
+  "tests/hardening/h3/test_tripwire_mutations.py"
+ ],
+ "before": {
+  "utc": "2026-11-24T08:37:18Z",
+  "head": "eab8824041f6229f58a12516f8a3b146b465ef70",
+  "tree": "6071ab8a48edb7e67851417fe08bb60083071b8b",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2578,
+  "tracked_index_sha256": "b2ac9e779421ddcd6938703dcce17c2088d55db4f56eb5f02e3accc78a2afc0d"
+ },
+ "after": {
+  "utc": "2026-11-24T08:44:03Z",
+  "head": "eab8824041f6229f58a12516f8a3b146b465ef70",
+  "tree": "6071ab8a48edb7e67851417fe08bb60083071b8b",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2578,
+  "tracked_index_sha256": "b2ac9e779421ddcd6938703dcce17c2088d55db4f56eb5f02e3accc78a2afc0d"
+ },
+ "scope": {
+  "base": "5284c8f038ff469b2bb88ed15a385cbc4ca0495d",
+  "delta": true,
+  "leg": "B",
+  "required": [
+   "tests/architecture/test_tripwires.py",
+   "tests/hardening/h3/test_tripwire_mutations.py"
+  ],
+  "platform": "x86",
+  "x86_only_mutation_policy": []
+ },
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 0,
+ "result_lines": [
+  "GREEN PRE-P6PORTAL-EAB-B: pytest-B"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 55960
+}

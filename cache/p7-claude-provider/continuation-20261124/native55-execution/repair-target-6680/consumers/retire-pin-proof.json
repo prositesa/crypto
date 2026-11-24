@@ -1,0 +1,67 @@
+{
+  "format": "p7.selected-target-two-retire-pin-repair.v1",
+  "source": "6680ffb9fb9031a2554e5178874b230a86728fbf",
+  "status": "CACHE_CANDIDATE_ONLY_NOT_APPLIED_OR_TESTED",
+  "path": "tests/unit/scaffold/test_linux_gate_retire.py",
+  "base_sha256": "d97903825c56d98def9f1fbcd8d1918a9be23f32bbcf7a4c06626e5b8268dad1",
+  "candidate_sha256": "324abdd5f7f3146606b2cf12681a940dfac3f27d04b7c7fd143e01b4441339bf",
+  "source_candidate_sha256": "95f6041b73facb8379dbd666483c11a7593ed9897641c32effb7c322673f7a1c",
+  "literal_changes": [
+    {
+      "name": "_router_role_run",
+      "old": "1e0c8d35d76ecacdf9c478edf9c07bf09b1a11d1ae38b938edf23bf1b181bb1e",
+      "new": "2992994d76aca270d8f01cbf22acbc489e3ec48fe842a1ec774f9367f3366939",
+      "actual_candidate_segment_matches": true,
+      "source_lines": [
+        8068,
+        8166
+      ]
+    },
+    {
+      "name": "router_role_inner_main",
+      "old": "316027fa59b12f4df81ab342f3228a0dd4a623c64ad35d4546c51fc91daeb01d",
+      "new": "22abb091d90c9ffdd4429b8f8e5e16c5f1fdabf67037e1fd264dccb8ff1179a8",
+      "actual_candidate_segment_matches": true,
+      "source_lines": [
+        8369,
+        8453
+      ]
+    }
+  ],
+  "changed_literal_count": 2,
+  "unchanged_rows": {
+    "_ROOT_NATIVE_NAMESPACE_SOURCE": "691bb052a6a9a01879f8cc46139d45136d2857d76eef98f8328b4658da2e21f5",
+    "_ROOT_ROLE_MKRUN": "aa648ba50640ea9b21beff8d9853575097bceb45c8ff1bc1f8fc06254271a632",
+    "_ROOT_ROLE_START": "855e0c65b495dd7d71662f9c5da0586e86c6d312b4f7bf21f2a48afd57a352f3",
+    "_ROOT_ROLE_CLEAN": "88d9478a100adf39fff02a9ddae8bfe764110534d3f96ce6ced622139c73514d",
+    "root_role_clean_command": "6211364fc9febbe5ebfba1ae688a9664cb271c3cd81e2b85d25546fb33f28fae",
+    "root_role_start_command": "f82d2d54ea7fe34f49cc9ee3922896961ec973e3a5105d9bc1a26ed0f952b7d1",
+    "root_role_mkrun_command": "539e62b53781251261072eb435638a7ffb0ecd3d55b89bd6af2d8ee0c10b097b",
+    "_root_role_host_cleanup": "191685f933deed706efe7ebb162f65ac616865f92cdaa0e33b6ce54a2ab895c5",
+    "_root_role_fetch": "d253b25dc703fbda3472b9f8262371ec83534d131abefe8849550b53ea26b430",
+    "_root_role_remove_marker": "1370e5960b0d28910470892bc98ab0e0e3eeac914c699557fb714b86f66f9f1d",
+    "_root_role_uncertain": "702f1612c2c9da8ac52f5264e2f04bdf38cf820275eec000e2220c8647d6dc94",
+    "_root_role_release": "00e66b452619b202c33fc754ea885b9b07404958c32c0a39215eb9082f5ee09e",
+    "_root_role_namespace_census": "63c7d9425c6661d1d4220f551aba1ede0bd8be65fbd2cbe5dd80b25c004dc0ab",
+    "_root_role_capture_namespace": "18e7d7a582d21fc993d1b4fd8acfb7709851934d4f363c7893fc74877aa89752",
+    "_root_role_inner_retire": "a6f586049ff51b5351de6a74541020c1608cc29ebe4930280f3d9789f0b32f13",
+    "_RootRoleFence": "9dd0c611e88f7fe46c2cf2d5e576e4b57dcdee704813339a15cbb35eec06ecba",
+    "_RootRoleScope": "f56d5f3bc9eb98a0e96077c3ce7162db5a62fe0ff3d8918b4b896e0e758c04b1",
+    "RouterLock": "27858bb76e4cf0bd87f02fd4c4cea4e3f4f22b99f117c602c5c4f19f70fc01c9",
+    "ROUTER_SIDE": "63673f02f7d5e5754c404c722981c6fd610ab67c1c9d2e9c3fd264ae220fe3cc",
+    "validate_root_role_run": "37ed087172771406451025404f6493237df9f8cebf9e8b8cca34f4d2b3dcf48f",
+    "check_target": "3043cd6bfc48060f98e9c790743f11c6d69d3d38eb724a31ddd4fde3dce8ef09"
+  },
+  "unchanged_row_count": 21,
+  "inverse_literal_replacement_restores_original_bytes": true,
+  "all_other_test_bytes_and_cleanup_controls_held": true,
+  "syntax": "AST_PARSE_ONLY_PASS",
+  "pending": "Parent reconfirms exact segment SHAs after source Ruff; this candidate binds current source segments given above, no source code edited.",
+  "operations": {
+    "actual_source_edits": 0,
+    "product_imports": 0,
+    "tests": 0,
+    "jobs": 0,
+    "ssh": 0
+  }
+}

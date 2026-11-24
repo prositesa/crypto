@@ -20,12 +20,15 @@ import logging
 import os
 import re
 import signal
+import stat
 import tempfile
 import time
 import urllib.error
 import urllib.parse
 import urllib.request
+import zlib
 from collections import deque
+from concurrent.futures import Future, ThreadPoolExecutor
 from dataclasses import dataclass
 from decimal import Decimal
 from pathlib import Path
@@ -58,6 +61,10 @@ ID_WINDOW = 100_000
 WS_ARGS_LIMIT = 20_000
 HEARTBEAT_S = 20
 STABLE_STREAM_S = 60
+CATALOGUE_ATTEMPTS = 3
+CATALOGUE_RETRY_S = 5
+COPY_BLOCK = 1024 * 1024
+STREAM_CHUNK = re.compile(r"[0-9a-f]{64}\.jsonl\.gz\Z")
 NIGHT_BEGIN_UTC = 21
 NIGHT_END_UTC = 3
 
@@ -95,9 +102,34 @@ def fsync_directory(folder: Path) -> None:
         os.close(fd)
 
 
+def durable_directory(folder: Path) -> None:
+    """Create each directory only after its parent's link is durable, including retries."""
+    missing: list[Path] = []
+    anchor = folder
+    while True:
+        try:
+            mode = anchor.stat().st_mode
+        except FileNotFoundError:
+            missing.append(anchor)
+            anchor = anchor.parent
+        else:
+            if not stat.S_ISDIR(mode):
+                raise NotADirectoryError(anchor)
+            break
+    # The previous attempt may have created the anchor then failed its parent fsync.
+    fsync_directory(anchor.parent)
+    for child in reversed(missing):
+        try:
+            child.mkdir()
+        except FileExistsError:
+            if not child.is_dir():
+                raise
+        fsync_directory(child.parent)
+
+
 def publish_bytes(path: Path, body: bytes, *, replace: bool = False) -> None:
     """Durable complete publication; an existing archive is never overwritten."""
-    path.parent.mkdir(parents=True, exist_ok=True)
+    durable_directory(path.parent)
     with tempfile.NamedTemporaryFile(dir=path.parent, prefix=".publish-", delete=False) as handle:
         temporary = Path(handle.name)
         try:
@@ -129,7 +161,7 @@ class Journal:
 
     def __init__(self, root: Path) -> None:
         self.root = root
-        root.mkdir(parents=True, exist_ok=True)
+        durable_directory(root)
 
     def publish(self, area: str, rows: list[dict[str, Any]]) -> int:
         if not rows:
@@ -312,89 +344,147 @@ async def bybit_symbols(http: PublicGET) -> list[str]:
     return sorted(symbols)
 
 
-async def ratio_catalogue(http: PublicGET, *, history: bool) -> list[Ratio]:
-    symbols = await bybit_symbols(http)
-    by_periods = ("5min", "15min", "30min", "1h", "4h", "1d") if history else ("5min",)
-    specs = [
-        Ratio("bybit", symbol, "long_short", period)
-        for period in by_periods
-        for symbol in sorted(symbols)
-    ]
-    coins = mapping(await http.get("okx", "/api/v5/rubik/stat/trading-data/support-coin"))["data"][
-        "contract"
-    ]
-    ok_periods = ("5m", "1H", "1D") if history else ("5m",)
-    # Oldest short-retention OKX data first, then Bybit's broader catalogue.
-    return [
-        Ratio("okx", coin, metric, period)
-        for period in ok_periods
-        for coin in sorted(coins)
-        for metric in ("long_short", "taker")
-    ] + specs
+async def ratio_catalogue(
+    http: PublicGET, *, history: bool, venue: str | None = None
+) -> list[Ratio]:
+    specs: list[Ratio] = []
+    if venue in (None, "okx"):
+        response = mapping(await http.get("okx", "/api/v5/rubik/stat/trading-data/support-coin"))
+        coins = sequence(mapping(response["data"])["contract"])
+        periods = ("5m", "1H", "1D") if history else ("5m",)
+        specs.extend(
+            Ratio("okx", coin, metric, period)
+            for period in periods
+            for coin in sorted(coins)
+            for metric in ("long_short", "taker")
+        )
+    if venue in (None, "bybit"):
+        symbols = await bybit_symbols(http)
+        bybit_periods = ("5min", "15min", "30min", "1h", "4h", "1d") if history else ("5min",)
+        specs.extend(
+            Ratio("bybit", symbol, "long_short", period)
+            for period in bybit_periods
+            for symbol in symbols
+        )
+    if venue not in (None, "okx", "bybit"):
+        raise ValueError("unsupported ratio venue")
+    return specs
 
 
-async def ratios(root: Path, *, once: bool, history: bool) -> None:  # noqa: C901, PLR0912 -- One explicit data-write-before-cursor history loop.
-    journal, http = Journal(root), PublicHTTP()
+async def _catalogue_retry(http: PublicGET, *, history: bool, venue: str) -> list[Ratio]:
+    for attempt in range(CATALOGUE_ATTEMPTS):
+        try:
+            return await ratio_catalogue(http, history=history, venue=venue)
+        except (OSError, ValueError, KeyError, TypeError):
+            if attempt + 1 == CATALOGUE_ATTEMPTS:
+                raise
+            await asyncio.sleep(CATALOGUE_RETRY_S * (attempt + 1))
+    raise RuntimeError("catalogue retry exhausted")
+
+
+def _ratio_state(path: Path) -> dict[str, Any]:
+    try:
+        return mapping(json.loads(path.read_bytes()))
+    except FileNotFoundError:
+        return {}
+
+
+async def _record_ratio(journal: Journal, http: PublicGET, spec: Ratio, *, history: bool) -> None:
+    cursor_path = (
+        journal.root / "progress" / ("history" if history else "latest") / (spec.area + ".json")
+    )
+    state = _ratio_state(cursor_path)
+    pending = mapping(state["catchup"]) if "catchup" in state else None
+    catchup = history and (state.get("complete", False) or pending is not None)
+    frontier = state.get("latest", 0)
+    before = (
+        pending.get("before")
+        if pending is not None
+        else state.get("before")
+        if history and not catchup
+        else None
+    )
     while True:
-        specs = await ratio_catalogue(http, history=history)
-        failures = 0
-        for spec in specs:
+        hour = dt.datetime.fromtimestamp(now_ms() / 1000, dt.UTC).hour
+        if history and not (hour >= NIGHT_BEGIN_UTC or hour < NIGHT_END_UTC):
+            return
+        rows = await spec.page(http, before=before)
+        if before is not None and any(row["ts"] > before for row in rows):
+            raise ValueError("history endpoint ignored its end boundary")
+        oldest = min((row["ts"] for row in rows), default=None)
+        kept = rows if history and not catchup else [row for row in rows if row["ts"] >= frontier]
+        await asyncio.to_thread(journal.publish, spec.area, kept)
+        latest = max([frontier, *(row["ts"] for row in rows)])
+        finished = not history
+        if catchup:
+            peak = max(latest, pending.get("latest", frontier) if pending else frontier)
+            if not rows and pending is not None and peak > frontier:
+                state = {
+                    **state,
+                    "checked_ms": now_ms(),
+                    "complete": False,
+                    "gap": "durable_frontier_not_available",
+                }
+                await asyncio.to_thread(publish_bytes, cursor_path, canonical(state), replace=True)
+                raise ValueError("ratio catchup did not reach durable frontier")
+            if oldest is None or oldest <= frontier:
+                state = {**state, "latest": peak, "checked_ms": now_ms(), "complete": True}
+                state.pop("catchup", None)
+                state.pop("gap", None)
+                finished = True
+            else:
+                before = oldest - 1
+                pending = {"frontier": frontier, "before": before, "latest": peak}
+                state = {**state, "catchup": pending, "checked_ms": now_ms(), "complete": False}
+        elif history:
+            if oldest is None:
+                state = {**state, "checked_ms": now_ms(), "complete": True}
+                finished = True
+            else:
+                before = oldest - 1
+                state = {
+                    "before": before,
+                    "latest": latest,
+                    "checked_ms": now_ms(),
+                    "complete": False,
+                }
+                frontier = latest
+        else:
+            state = {**state, "latest": latest, "checked_ms": now_ms()}
+        await asyncio.to_thread(publish_bytes, cursor_path, canonical(state), replace=True)
+        if finished:
+            return
+
+
+async def ratios(root: Path, *, once: bool, history: bool) -> None:
+    journal, http = Journal(root), PublicHTTP()
+
+    async def venue_loop(venue: str) -> int:
+        known: list[Ratio] = []
+        while True:
+            failures = 0
             try:
-                cursor_path = (
-                    root / "progress" / ("history" if history else "latest") / (spec.area + ".json")
-                )
-                state = json.loads(cursor_path.read_bytes()) if cursor_path.exists() else {}
-                catchup = history and state.get("complete", False)
-                before = state.get("before") if history and not catchup else None
-                while True:
-                    hour = dt.datetime.fromtimestamp(now_ms() / 1000, dt.UTC).hour
-                    if history and not (hour >= NIGHT_BEGIN_UTC or hour < NIGHT_END_UTC):
-                        break
-                    rows = await spec.page(http, before=before)
-                    if before is not None and any(row["ts"] > before for row in rows):
-                        raise ValueError("history endpoint ignored its end boundary")  # noqa: TRY301 -- Item failure is recorded and other instruments continue.
-                    # Keep exchange values verbatim, including updates to the current bar.
-                    kept = (
-                        rows
-                        if history and not catchup
-                        else [row for row in rows if row["ts"] >= state.get("latest", 0)]
-                    )
-                    await asyncio.to_thread(journal.publish, spec.area, kept)
-                    if catchup:
-                        state = {
-                            **state,
-                            "checked_ms": now_ms(),
-                            "latest": max([state.get("latest", 0), *(row["ts"] for row in rows)]),
-                        }
-                    elif rows:
-                        oldest, latest = (
-                            min(row["ts"] for row in rows),
-                            max(row["ts"] for row in rows),
-                        )
-                        if before is not None and oldest >= before:
-                            raise ValueError("ratio history page did not advance")  # noqa: TRY301 -- Item failure is recorded and other instruments continue.
-                        state = {
-                            "before": oldest - 1,
-                            "latest": max(latest, state.get("latest", 0)),
-                            "checked_ms": now_ms(),
-                            "complete": False,
-                        }
-                        before = oldest - 1
-                    else:
-                        state = {**state, "checked_ms": now_ms(), "complete": history}
-                    await asyncio.to_thread(
-                        publish_bytes, cursor_path, canonical(state), replace=True
-                    )
-                    if not history or catchup or not rows:
-                        break
+                known = await _catalogue_retry(http, history=history, venue=venue)
             except (OSError, ValueError, KeyError, TypeError):
                 failures += 1
-                LOG.exception("ratio %s failed", spec.area)
-        if once:
-            if failures:
-                raise RuntimeError(f"{failures} public ratio jobs failed")
-            return
-        await asyncio.sleep(300 if not history else 3600)
+                LOG.exception(
+                    "%s ratio catalogue failed; retained %s known jobs", venue, len(known)
+                )
+            for spec in known:
+                try:
+                    await _record_ratio(journal, http, spec, history=history)
+                except (OSError, ValueError, KeyError, TypeError):
+                    failures += 1
+                    LOG.exception("ratio %s failed", spec.area)
+            if once:
+                return failures
+            await asyncio.sleep(300 if not history else 3600)
+
+    async with asyncio.TaskGroup() as group:
+        jobs = [group.create_task(venue_loop(venue)) for venue in ("okx", "bybit")]
+    failures = sum(job.result() for job in jobs)
+    if failures:
+        raise RuntimeError(f"{failures} public ratio jobs failed")
 
 
 class StreamBatch:
@@ -411,6 +501,207 @@ class StreamBatch:
             self.rows.clear()
 
 
+def utc_day(stamp: int) -> str:
+    return dt.datetime.fromtimestamp(stamp / 1000, dt.UTC).strftime("%Y-%m-%d")
+
+
+def gzip_members(path: Path) -> list[tuple[str, str]]:
+    """Stream each member's CRC plus plain/compressed digests with bounded buffers."""
+    members: list[tuple[str, str]] = []
+    decoder = None
+    plain, packed = hashlib.sha256(), hashlib.sha256()
+    with path.open("rb") as source:
+        pending = b""
+        while True:
+            if not pending:
+                pending = source.read(COPY_BLOCK)
+                if not pending:
+                    break
+            if decoder is None:
+                decoder = zlib.decompressobj(31)
+                plain, packed = hashlib.sha256(), hashlib.sha256()
+            body = decoder.decompress(pending, COPY_BLOCK)
+            plain.update(body)
+            rest = decoder.unused_data if decoder.eof else decoder.unconsumed_tail
+            packed.update(pending[: len(pending) - len(rest)])
+            pending = rest
+            if decoder.eof:
+                members.append((plain.hexdigest(), packed.hexdigest()))
+                decoder = None
+    if decoder is not None or not members:
+        raise ValueError(f"incomplete gzip stream: {path}")
+    return members
+
+
+def stream_chunks(folder: Path) -> list[Path]:
+    try:
+        entries = list(folder.iterdir())
+    except FileNotFoundError:
+        return []
+    return sorted(
+        path
+        for path in entries
+        if STREAM_CHUNK.fullmatch(path.name) and stat.S_ISREG(path.lstat().st_mode)
+    )
+
+
+def file_digest(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as source:
+        for block in iter(lambda: source.read(COPY_BLOCK), b""):
+            digest.update(block)
+    return digest.hexdigest()
+
+
+def seal_stream_members(sealed: Path, sources: list[Path], expected: list[tuple[str, str]]) -> None:
+    """Publish one verified member sequence before any source chunk can be retired."""
+    folder = sealed.parent
+    size = sum(path.stat().st_size for path in sources)
+    room = os.statvfs(folder)
+    floor = room.f_blocks * room.f_frsize // 10 + FLOOR_EXTRA_BYTES
+    if room.f_bavail * room.f_frsize - size < floor:
+        raise OSError("disk free-space floor reached; stream chunks retained")
+    with tempfile.NamedTemporaryFile(dir=folder, prefix=".compact-", delete=False) as target:
+        temporary = Path(target.name)
+        digest = hashlib.sha256()
+        try:
+            for path in sources:
+                with path.open("rb") as source:
+                    for block in iter(lambda: source.read(COPY_BLOCK), b""):
+                        target.write(block)
+                        digest.update(block)
+            target.flush()
+            os.fsync(target.fileno())
+        except BaseException:
+            target.close()
+            temporary.unlink()
+            raise
+    try:
+        if gzip_members(temporary) != expected or file_digest(temporary) != digest.hexdigest():
+            raise OSError("compacted stream read-back differs")
+        temporary.replace(sealed)
+        fsync_directory(folder)
+        if file_digest(sealed) != digest.hexdigest():
+            raise OSError("published stream artifact differs")
+    finally:
+        temporary.unlink(missing_ok=True)
+
+
+def compact_stream_day(root: Path, day: str) -> int:
+    """Seal only an owned closed Binance day; incomplete retirement is restartable."""
+    if dt.date.fromisoformat(day).isoformat() != day or day >= utc_day(now_ms()):
+        raise ValueError("only a closed UTC stream day may be compacted")
+    folder = root / "trades" / "binance" / day
+    if any(path.is_symlink() for path in (root / "trades", folder.parent, folder)):
+        raise ValueError("stream compaction directory must not be a symlink")
+    chunks = stream_chunks(folder)
+    if not chunks:
+        return 0
+    sealed = folder / "sealed.jsonl.gz"
+    if sealed.is_symlink():
+        raise ValueError("stream day artifact must not be a symlink")
+    try:
+        old = gzip_members(sealed)
+    except FileNotFoundError:
+        old = []
+    included = set(old)
+    expected = list(old)
+    snapshots: list[tuple[Path, str]] = []
+    additions: list[Path] = []
+    for path in chunks:
+        members = gzip_members(path)
+        if len(members) != 1 or members[0][0] != path.name.split(".", 1)[0]:
+            raise ValueError(f"stream chunk digest differs: {path}")
+        snapshots.append((path, members[0][1]))
+        if members[0] not in included:
+            additions.append(path)
+            expected.extend(members)
+            included.update(members)
+    if additions:
+        seal_stream_members(sealed, ([sealed] if old else []) + additions, expected)
+    # A previous attempt may have renamed the artifact before a failed directory sync.
+    fsync_directory(folder)
+    # The sealed artifact is already verified/durable; a crash after any unlink
+    # leaves either archived bytes or the original chunk, never a missing record.
+    for path, digest in snapshots:
+        if file_digest(path) != digest:
+            raise OSError("stream chunk changed during compaction; retained")
+        path.unlink()
+    fsync_directory(folder)
+    return len(snapshots)
+
+
+class StreamCompactor:
+    """One retained physical worker; only closed trades/binance days are eligible."""
+
+    def __init__(self, root: Path) -> None:
+        self.root = root
+        self.known: set[str] = set()
+        self.finished: set[str] = set()
+        self.failed: set[str] = set()
+        self.pool: ThreadPoolExecutor | None = None
+        self.future: Future[int] | None = None
+        self.day: str | None = None
+        try:
+            for path in (root / "trades" / "binance").iterdir():
+                if path.is_dir() and not path.is_symlink():
+                    try:
+                        if dt.date.fromisoformat(path.name).isoformat() == path.name:
+                            self.known.add(path.name)
+                    except ValueError:
+                        continue
+        except FileNotFoundError:
+            pass
+
+    def _collect(self) -> None:
+        if self.future is None or not self.future.done():
+            return
+        day = self.day
+        if day is None:
+            raise RuntimeError("compaction worker has no day")
+        try:
+            self.future.result()
+            if not stream_chunks(self.root / "trades" / "binance" / day):
+                self.finished.add(day)
+        except (OSError, ValueError, EOFError, zlib.error):
+            self.failed.add(day)
+            LOG.exception("stream day %s compaction failed; recoverable bytes retained", day)
+        finally:
+            self.future, self.day = None, None
+
+    def schedule(self, days: set[str]) -> None:
+        self.known.update(days)
+        self._collect()
+        if self.future is not None:
+            return
+        eligible = sorted(
+            day for day in self.known - self.finished - self.failed if day < utc_day(now_ms())
+        )
+        if eligible:
+            if self.pool is None:
+                self.pool = ThreadPoolExecutor(
+                    max_workers=1, thread_name_prefix="public-stream-seal"
+                )
+            self.day = eligible[0]
+            self.future = self.pool.submit(compact_stream_day, self.root, self.day)
+
+    async def close(self) -> None:
+        try:
+            if self.future is not None:
+                waiting = asyncio.wrap_future(self.future)
+                while not waiting.done():
+                    try:
+                        await asyncio.shield(waiting)
+                    except asyncio.CancelledError:
+                        continue
+                    except (OSError, ValueError, EOFError, zlib.error):
+                        break
+                self._collect()
+        finally:
+            if self.pool is not None:
+                self.pool.shutdown(wait=True)
+
+
 class TakerBuckets:
     """Observed public Bybit fills, not an invented historical ratio endpoint.
 
@@ -424,8 +715,10 @@ class TakerBuckets:
         self.ids: set[tuple[str, str]] = set()
         self.queue: deque[tuple[str, str]] = deque()
 
-    def observe(self, message: dict[str, Any]) -> None:
-        for trade in message["data"]:
+    def observe(self, message: dict[str, Any]) -> bool:
+        parsed = []
+        for item in sequence(message["data"]):
+            trade = mapping(item)
             symbol, side, stamp = trade["s"], trade["S"], trade["T"]
             if (
                 NAME.fullmatch(symbol) is None
@@ -435,11 +728,15 @@ class TakerBuckets:
             ):
                 raise ValueError("invalid Bybit public trade")
             identity = (symbol, trade["i"])
-            if identity in self.ids:
-                continue
+            if not isinstance(trade["i"], str) or not trade["i"]:
+                raise ValueError("public trade identity required")
             quantity, price = Decimal(trade["v"]), Decimal(trade["p"])
             if not quantity.is_finite() or not price.is_finite() or quantity <= 0 or price <= 0:
                 raise ValueError("positive finite public trade values required")
+            parsed.append((symbol, side, stamp, identity, quantity, price))
+        for symbol, side, stamp, identity, quantity, price in parsed:
+            if identity in self.ids:
+                continue
             self.ids.add(identity)
             self.queue.append(identity)
             if len(self.queue) > ID_WINDOW:
@@ -466,6 +763,7 @@ class TakerBuckets:
             row["observed_trades"] += 1
             row["first_trade_ms"] = min(row["first_trade_ms"], stamp)
             row["last_trade_ms"] = max(row["last_trade_ms"], stamp)
+        return bool(parsed)
 
     def flush(self, journal: Journal, *, all_rows: bool = False) -> int:
         latest = 0
@@ -489,17 +787,21 @@ async def stream(root: Path, symbols: list[str], venue: str) -> None:  # noqa: C
     batch = StreamBatch(journal, f"trades/{venue}")
     gaps = StreamBatch(journal, f"gaps/{venue}")
     takers = TakerBuckets() if venue == "bybit" else None
+    compactor = StreamCompactor(root) if venue == "binance" else None
     progress = root / "progress" / "streams" / f"{venue}.json"
     previous = mapping(json.loads(progress.read_bytes())) if progress.exists() else {}
     down_since: int | None = previous.get("latest_ms", now_ms())
 
     def flush(*, final: bool = False) -> None:
         latest = max((row["ts"] for row in batch.rows), default=0)
+        days = {utc_day(row["ts"]) for row in batch.rows}
         batch.flush()
         if takers is not None:
             latest = max(latest, takers.flush(journal, all_rows=final))
         if latest:
             publish_bytes(progress, canonical({"latest_ms": latest}), replace=True)
+        if compactor is not None and not final:
+            compactor.schedule(days)
 
     if venue == "binance":
         url = "wss://fstream.binance.com/market/stream?streams=" + "/".join(
@@ -530,16 +832,19 @@ async def stream(root: Path, symbols: list[str], venue: str) -> None:  # noqa: C
                         except TimeoutError:
                             flush()
                             continue
-                        value = json.loads(message)
+                        value = mapping(json.loads(message))
                         if venue == "binance":
-                            data = value.get("data", value)
+                            data = mapping(value.get("data", value))
                             ready = data.get("e") == "aggTrade" and data.get("s") in symbols
                         else:
-                            ready = str(value.get("topic", "")).startswith("publicTrade.") and bool(
-                                value.get("data")
-                            )
+                            topic = value.get("topic", "")
+                            if not isinstance(topic, str):
+                                raise TypeError("public stream topic must be text")  # noqa: TRY301 -- Reconnect a malformed external frame.
+                            ready = topic.startswith("publicTrade.")
                             if value.get("success") is False:
                                 raise ValueError("Bybit subscription refused")  # noqa: TRY301 -- Reconnect the refused external subscription with backoff.
+                            if ready and takers is not None:
+                                ready = takers.observe(value)
                         if ready:
                             if down_since is not None:
                                 gaps.append({"from_ms": down_since, "to_ms": now_ms()})
@@ -547,8 +852,6 @@ async def stream(root: Path, symbols: list[str], venue: str) -> None:  # noqa: C
                                 down_since = None
                             if takers is None:
                                 batch.append(value)
-                            else:
-                                takers.observe(value)
                         if len(batch.rows) >= REST_PAGE_SIZE or monotonic_s() - flushed >= 1:
                             flush()
                             flushed = monotonic_s()
@@ -569,10 +872,14 @@ async def stream(root: Path, symbols: list[str], venue: str) -> None:  # noqa: C
                 await asyncio.sleep(backoff)
                 backoff = min(backoff * 2, 60)
     finally:
-        flush(final=True)
-        if down_since is not None:
-            gaps.append({"from_ms": down_since, "to_ms": None, "stopped_ms": now_ms()})
-            gaps.flush()
+        try:
+            flush(final=True)
+            if down_since is not None:
+                gaps.append({"from_ms": down_since, "to_ms": None, "stopped_ms": now_ms()})
+                gaps.flush()
+        finally:
+            if compactor is not None:
+                await compactor.close()
 
 
 async def live(root: Path, symbols: list[str]) -> None:
@@ -598,7 +905,7 @@ async def live(root: Path, symbols: list[str]) -> None:
 
 
 def take_lock(root: Path, name: str) -> TextIO:
-    root.mkdir(parents=True, exist_ok=True)
+    durable_directory(root)
     handle = (root / f".{name}.lock").open("a+")
     try:
         fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
@@ -644,6 +951,7 @@ def main() -> int:
         return 0
     with take_lock(args.root, args.mode):
         loop = asyncio.SelectorEventLoop()
+        task: asyncio.Task[None] | None = None
         try:
             job = (
                 live(args.root, inventory(args.inventory))
@@ -655,9 +963,17 @@ def main() -> int:
                 loop.add_signal_handler(sig, task.cancel)
             with contextlib.suppress(asyncio.CancelledError):
                 loop.run_until_complete(task)
-            loop.run_until_complete(loop.shutdown_default_executor(timeout=30))
         finally:
-            loop.close()
+            try:
+                if task is not None and not task.done():
+                    task.cancel()
+                    with contextlib.suppress(asyncio.CancelledError):
+                        loop.run_until_complete(task)
+            finally:
+                try:
+                    loop.run_until_complete(loop.shutdown_default_executor())
+                finally:
+                    loop.close()
     return 0
 
 

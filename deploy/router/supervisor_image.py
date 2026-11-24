@@ -571,7 +571,6 @@ def _portal_command(k: Kernel, argv: tuple[str, ...], directory: Path) -> bytes:
         env=spec.environment(),
         capture_output=True,
         timeout=30,
-        start_new_session=True,
         check=False,
         umask=0o077,
     )

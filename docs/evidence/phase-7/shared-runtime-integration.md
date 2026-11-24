@@ -123,12 +123,22 @@ failures/errors/deselections, clean unchanged receipts and owned freeze removal.
 Archives B707d2f3f03fee9a6b1fd8136e1bfefc07a4430ca807a0f965de3f16af70c1858
 and A30dd9982e4fedcf0951a978dc7130cda16ca40cfd775f5d4d016e61e9ea0f8aa
 are bound in canonical81DD-qualification-summary.json. The repaired official
-DIAG-P7-NATIVE55-81DD-TEST2-20261124 is RUNNING; source-bound glue6b93d9de
-records actual load/memory before/after and delegates real wheels once to the
-original courier. No target change, refusal bypass or native acceptance is inferred.
+DIAG-P7-NATIVE55-81DD-TEST2-20261124 is TERMINAL INFRA/UNQUALIFIED. It
+reached actual Root/native fixture execution and failed at `_native_io_cleanup`
+second branch1949: the intended foreign-file residue note defeats an anchored
+INSTALL_IO regex. Production foreign preservation remains expected. Same-class
+notes3 repair audits all39 reached helper definitions/29 raises and repairs the
+two note-bearing contexts with residue/notes assertions held. Source clean/held,
+archivee4bf5954f2a395c992114b6052362ea2595ad565e505f04ff8ed2b07c1587353.
+Actual cleanup returned ROOT_ROLE_CLEANUP_UNCONFIRMED, so the owned run/freeze
+remain reserved for a new exact official census→RootACK→retirement purpose.
+No repeat of the test, manual deletion or foreign lock clearing is permitted.
+Actual public samples before/during/after are retained (load0.98/0.95/1.20
+one-minute, available memory15265636/15247720/15268764KiB); no peak/causal
+performance claim. The single real wheel boundary and all original logs stay held.
 
 Further original composition gaps are preserved in CACHE brain-role-acceptance/
-(bounded brain CLI-only binding6, prepared/review pending) and activation-producer-plan/
+(bounded brain CLI-only binding6, adopted4177/review0/x86B3065 GREEN, A not required) and activation-producer-plan/
 (original confirmed-slot/start-check/SF1export design only). Native55 does not
 prove the brain release channel or activate the provider. Their physical-channel,
 Root installed-tree and actual signed-release obligations remain OPEN.

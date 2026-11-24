@@ -59,12 +59,19 @@ tool-selected delta; an unchanged input does not receive another historical proo
    review0 and killed causal mutant). Actual target preparation then refused
    before-mkrun at the old .3-only census. The selected-target repair is adopted
    on81dd, review0 and affected x86B2658/A1205 GREEN (one original native-only
-   skip each); its first repaired native55 component is RUNNING. The glue delegates validation
+   skip each); actual native55 then failed at a note-bearing error assertion and
+   is unqualified. Its namespace/freeze are held because cleanup was unconfirmed;
+   qualify the prepared notes3 repair and complete official census/Root-ACKed
+   retirement before another native job. The glue delegates validation
    once to the original courier. New P7 native jobs use dedicated `--target test2`,
    one per target/up to3 concurrently under measured capacity; source ownership
    and full runtime acceptance remain required.
-4. Qualify the actual install, installed-tree measurement, decider pin, activation,
-   restart/recovery and real rollback through the existing release authority.
+4. Actual brain binder4177 is reviewed/qualified x86B3065; A not required. Adopt
+   the prepared physical-channel6 and the measured mode2 consumer repair, then
+   qualify the actual install/tree/restart/reconcile through the original release
+   authority. Original confirmed-slot/start-check/SF1 export and build/web
+   composition are explicit implementation dependencies; actual decider pin,
+   activation and rollback cannot be replaced by an offline candidate digest.
 5. Integrate the Phase6 runner/attestd/helper chain and relevant B7/B8/B9/paired early
    portal producers. Complete S01–S26, genuine security controls and mutations.
 6. DONE: P7 OpenMausBot scoped reference disposition is reconciled against exact6680;

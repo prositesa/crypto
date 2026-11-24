@@ -14,8 +14,9 @@ integration route for shared production files. Six exact P7 files are now
 released to P6 for the actual shared runtime; their released bytes are frozen
 in this lane. The editing candidate and
 completed owned frozen/mutant/native run trees are removed after byte-verified
-archives; the current81dd native component is running in its owned freeze. Needed
-source, receipts, payloads and handoff are preserved.
+archives. The failed81dd native component retains its owned freeze/namespace
+because actual retirement is unconfirmed. Needed source, receipts, payloads and
+handoff are preserved; no retry or deletion bypass is made.
 
 | Qualified affected scope | Result | Exact-source qualification |
 |---|---|---|
@@ -52,23 +53,44 @@ integrated source review0. Official affected x86B2658PASS407.08s and required
 A1205PASS41.74s are GREEN; each has the existing SI5 native-only latency skip,
 zero failures/errors/deselections, clean unchanged receipts and owned freeze
 cleanup. Archives B707d2f3f/A30dd9982 and exact scopes are bound in canonical
-81DD-qualification-summary.json. The first repaired official native55 component
-is RUNNING ontest2; no terminal native result is claimed. The
+81DD-qualification-summary.json. The repaired official native55 component
+terminated INFRA/UNQUALIFIED at the intentional-residue error assertion1949:
+pytest also matches exception notes, so the anchored code regex fails. Actual
+source is clean/held; archivee4bf5954 binds the failure. Router cleanup returned
+ROOT_ROLE_CLEANUP_UNCONFIRMED; its namespace and freeze remain reserved for
+official fresh-census/Root-ACKed retirement. Two note-bearing fixture contexts
+and their direct hash consumers have a prepared repair; no native acceptance is claimed. The
 [shared-runtime record](shared-runtime-integration.md) binds original
 refusals and exact scope. All new P7 native jobs use explicit `--target test2`.
 Current measured capacity is3 concurrent jobs, one per dedicated target; phases
 start independently, with real locks/deadlines/load and acceptance unchanged.
 
+Actual brain CLI-only composition is adopted in4177daafeb: all six supplied bytes
+match; same integrated source review0 and official affected x86B3065 PASS,
+zero other outcomes, archive4d9d35aa, clean unchanged and owned freeze removed.
+Official A=[] is NOT_REQUIRED, no A test. A separate original physical-channel
+fixture is prepared as closed `brain-cli-installed`; it is not yet executed.
+
+Cheap causal Linux evidence now measures another real consumer mismatch before
+native dispatch: exact807cc90d73 (4177 plus one new test only) produced2 expected
+FAIL0.16s, valid IMAGE homes0555 rejected and wrong0644 admitted. The test declares
+platform/file metadata DATA and proves neither Root nor native/aarch64 execution.
+Its clean receipt/archivea2687dc2/frozen cleanup are retained. A minimal Image mode
+selector plus the frozen new test is released to P6 for adoption/review; actual
+Root/hash/path/custody checks remain. Canonical cli-image-mode-causal/mode-repair/
+source-package.json SHAae8c950e binds this pending delta. Do not knowingly rerun
+the bad mode on native after this measured cause.
+
 | Remaining full-phase obligation | State and exact dependency |
 |---|---|
-| Shared Root/release/native55/IMAGE producer and default composition | OPEN; courier/host reader qualified through6680 (B1465/A12, review0, causal mutant killed). The old default-only census guard is repaired/reviewed on81dd, affected x86B2658/A1205 GREEN with one existing native-only skip each. The first repaired native55 component is RUNNING; brain CLI-only binder6 is prepared for P6 adoption, physical-channel witness and original confirmed-slot/SF1 activation producer remain OPEN. Actual Root/default/native acceptance remains required. The [shared-runtime handoff](shared-runtime-integration.md) records exact scope. |
+| Shared Root/release/native55/IMAGE producer and default composition | OPEN; courier/host reader qualified through6680 (B1465/A12, review0, causal mutant killed). The old default-only census guard is repaired/reviewed on81dd, affected x86B2658/A1205 GREEN with one existing native-only skip each. The native55 component is terminal unqualified at its error-with-notes assertion; notes3 repair is prepared and the old namespace/freeze remain held for governed retirement. Actual brain CLI-only binder4177 is now source-reviewed and officially qualified x86B3065, A not required. Physical brain-channel6 and mode2 repair are prepared; original confirmed-slot/SF1 activation remains OPEN. Actual Root/default/native acceptance remains required. The [shared-runtime handoff](shared-runtime-integration.md) records exact scope. |
 | Actual approved CLI installation, measured installed-tree pin and activation | OPEN; an offline candidate digest or DATA intake receipt cannot supply Root-installed truth. |
 | B6 actual runner/attestd/helper S01–S26, OS/no-tools/secret controls, full genuine mutations and restart/recovery/rollback | OPEN; bounded installer unit/property passes do not replace this path. |
 | Paired early portal, official account status/sign-in and first canary | OPEN; prepare the single user-only portal session at the previously approved P7/P8 acceptance point. |
 | B12 actual role/container/read-only prediction-cycle/market-unaffected evidence, including its existing shared Gemini producer | OPEN; prior-phase/source/image/user-only dependencies remain explicit. |
 | P7 OpenMausBot allocated obligation | COMPLETED_REFERENCE_ONLY on exact6680: current12 source observations/11 existing controls, retained quota2PASS/killed mutant and integrated review0 reconciled. [Final disposition](openmausbot-reference.md) binds source/license/archive evidence; actual native/security/activation/account obligations remain in their own OPEN rows. |
 | Prior full Phase5/6 acceptance | OPEN; existing active owners continue their work; no prerequisite gate is waived. |
-| Whole-phase gates/final integrated source review, verified exact-head merge, official release/deploy and exit-name registration | OPEN; PR204 stays Draft. No bounded source result marks the phase accepted. |
+| Whole-phase gates/final integrated source review, verified exact-head merge, official release/deploy and exit-name registration | OPEN; exact4177 still has no registered Phase7 exit entry; PR204 stays Draft. No bounded source result marks the phase accepted. |
 
 
 ## Qualified foundation

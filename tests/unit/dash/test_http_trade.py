@@ -45,6 +45,7 @@ def test_actual_native_trade_pages_and_detail_preserve_external_bounds_and_no_wr
                 assert result.status == 200
                 assert result.headers[b"cache-control"] == b"no-store"
                 assert b"set-cookie" not in result.headers
+                assert wire.MAX_FRAME_BYTES == 262144
                 assert len(result.body) <= wire.MAX_FRAME_BYTES
                 reply = wire.TradeUniverseReply.model_validate_json(result.body, strict=True)
                 page = reply.page

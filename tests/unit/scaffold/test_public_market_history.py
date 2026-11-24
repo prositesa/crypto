@@ -164,20 +164,77 @@ def test_complete_actual_monthly_and_daily_listing_precedes_selection() -> None:
         history.plan_rows(plan, ["BTCUSDT"], "inventory-digest")
 
 
-@pytest.mark.parametrize(
-    ("filename", "classification"),
-    [
-        ("part-00000-0fae7358-a956-4804-a6d4-1682c07a5127-c000.zip", "spark-part"),
-        ("unexplained-export.zip", "unknown-zip"),
-    ],
-)
-def test_noncanonical_zip_is_retained_sized_and_blocks_fetch_until_coverage_resolved(
-    filename: str, classification: str
-) -> None:
+def test_measured_spark_part_is_preserved_without_claiming_dated_coverage() -> None:
     monthly, daily = _row(b"month"), _row(b"new-day", date="2024-02-01")
-    # Spark filename is the actual failed S3 key. Size/version below are explicit fixture values.
+    # Exact official listing/HEAD facts captured by DIAG-PUBLIC-S3PARTS-08e1.
+    part = history.Archive(
+        "data/futures/um/monthly/aggTrades/BTCUSDT/"
+        "part-00000-0fae7358-a956-4804-a6d4-1682c07a5127-c000.zip",
+        417496454,
+        "2023-12-14T17:44:11.000Z",
+        '"f26920d143bf588878fba53f7a2dcc7d-50"',
+    )
+    peer = Peer(small=[_xml([monthly, part]), _xml([daily])])
+    plan = history.build_plan(peer, ["BTCUSDT"], "inventory-digest")
+    rows = history.plan_rows(plan, ["BTCUSDT"], "inventory-digest")
+    assert {row.key for row in rows} == {monthly.key, daily.key, part.key}
+    assert plan["selected_bytes"] == monthly.size + daily.size + part.size
+    assert plan["artifact_bytes"] == part.size
+    assert plan["artifacts"] == [
+        {**part.identity(), "classification": "unpartitioned-spark-part", "dated_coverage": False}
+    ]
+    assert plan["unresolved"] == []
+    assert part.kind == "spark-part"
+    assert part.month is None
+    assert monthly.kind == "monthly"
+    assert monthly.month == "2024-01"
+    assert daily.kind == "daily"
+    assert daily.month == "2024-02"
+    assert len(peer.urls) == 2
+    assert not peer.requests
+    plan["artifacts"][0]["dated_coverage"] = True
+    with pytest.raises(history.RefusedError, match="artifact classification differs"):
+        history.plan_rows(plan, ["BTCUSDT"], "inventory-digest")
+
+
+def test_spark_artifact_alone_cannot_suppress_daily_history() -> None:
+    # The folder says monthly; only a dated canonical monthly object covers a month.
+    part = history.Archive(
+        "data/futures/um/monthly/aggTrades/BTCUSDT/"
+        "part-00000-0fae7358-a956-4804-a6d4-1682c07a5127-c000.zip",
+        417496454,
+        "2023-12-14T17:44:11.000Z",
+        '"f26920d143bf588878fba53f7a2dcc7d-50"',
+    )
+    daily = _row(b"data", date="2024-01-01")
+    plan = history.build_plan(Peer(small=[_xml([part]), _xml([daily])]), ["BTCUSDT"], "pin")
+    assert {row.key for row in history.plan_rows(plan, ["BTCUSDT"], "pin")} == {part.key, daily.key}
+
+
+def test_spark_artifact_uses_same_official_checksum_size_crc_and_immutable_path(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _ready(monkeypatch)
+    body = _zip_bytes()
+    part = history.Archive(
+        "data/futures/um/monthly/aggTrades/BTCUSDT/"
+        "part-00000-0fae7358-a956-4804-a6d4-1682c07a5127-c000.zip",
+        len(body),
+        "2023-12-14T17:44:11.000Z",
+        '"fixture-object"',
+    )
+    peer = Peer(small=[_checksum(body, part)], responses=[_response(body, part)])
+    assert history.Downloader(peer, tmp_path).fetch(part) == "downloaded"
+    assert history.destination(tmp_path, part).read_bytes() == body
+    assert history.unchanged(history.destination(tmp_path, part), part)
+    assert history.Downloader(Peer(), tmp_path).fetch(part) == "unchanged"
+
+
+def test_noncanonical_zip_is_retained_sized_and_blocks_fetch_until_coverage_resolved() -> None:
+    monthly, daily = _row(b"month"), _row(b"new-day", date="2024-02-01")
+    # An unrecognized name remains accounted for, with explicit fixture size/version.
     noncanonical = history.Archive(
-        "data/futures/um/monthly/aggTrades/BTCUSDT/" + filename,
+        "data/futures/um/monthly/aggTrades/BTCUSDT/" + "unexplained-export.zip",
         41,
         "2024-02-05T00:00:00.000Z",
         '"fixture-export-version"',
@@ -193,7 +250,7 @@ def test_noncanonical_zip_is_retained_sized_and_blocks_fetch_until_coverage_reso
     unresolved = plan["unresolved"]
     assert len(unresolved) == 1
     assert all(unresolved[0][key] == value for key, value in noncanonical.identity().items())
-    assert unresolved[0]["classification"] == classification
+    assert unresolved[0]["classification"] == "unknown-zip"
     assert unresolved[0]["disposition"] == "unresolved-coverage"
     assert unresolved[0]["reason"]
     with pytest.raises(history.RefusedError, match="noncanonical ZIP coverage unresolved"):

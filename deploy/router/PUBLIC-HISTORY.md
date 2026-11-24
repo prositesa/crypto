@@ -30,14 +30,30 @@ daily ZIPs only for months without a monthly ZIP. Already stored dailies are kep
 The plan therefore provides full available coverage without downloading duplicate
 daily copies of already available monthly data.
 
-The measured BTC monthly prefix also contains a Spark `part-00000-...-c000.zip`
-outside Binance's dated filename contract. Noncanonical ZIPs are classified and
-retained with key, bytes, ETag, LastModified and reason. They count in complete
-listing totals and `unresolved_bytes`; one such key no longer aborts the remaining
-99 symbol/period listings. The plan records `unresolved` and its digest. `list`
-reports `listed-unresolved` and includes those bytes in capacity; `fetch` refuses
-unresolved coverage. A Spark-looking filename alone never proves duplicate or
-empty history and never permits silent exclusion.
+**PRESERVE-UNPARTITIONED-S3-ARTIFACTS-20261124** preserves the measured Spark
+`part-00000-0fae7358-a956-4804-a6d4-1682c07a5127-c000.zip` as a real source archive.
+Official S3/HEAD measured **417,496,454 bytes**, ETag
+`"f26920d143bf588878fba53f7a2dcc7d-50"`, LastModified
+`2023-12-14T17:44:11.000Z`; its official checksum is
+`5769ccd982374c3a08dafa279cf3f0a4fcdecd2f14a76aaeb07f770dfccc400c`.
+The preserved Linux metadata proof is `DIAG-PUBLIC-S3PARTS-08e1` under the
+canonical public-market evidence directory. Content was not inspected, so this
+worker claims neither emptiness nor duplication nor any particular month.
+
+The measured Spark UUID filename class is accepted only in the same pinned-symbol
+USD-M aggTrades scope. Its actual size is included in selected/preflight bytes;
+it downloads through the normal official SHA256/CRC/resume path and remains an
+immutable ZIP. The plan's `artifacts` index marks it `unpartitioned-spark-part` with
+`dated_coverage: false`. `Archive.kind` exposes `monthly`, `daily` or `spark-part`;
+`Archive.month` returns `None` for a Spark artifact. Only a dated canonical monthly
+object suppresses redundant daily downloads. An artifact never supplies dated
+coverage and never suppresses daily keys. This preserves all available source
+history without an expensive download merely to justify throwing an object away.
+
+Any other unknown ZIP is retained with key/bytes/version/reason in `unresolved`
+and its digest, counted in complete listing/capacity totals, and blocks `fetch`.
+One such object no longer aborts the remaining symbol/period listings. `list`
+reports `listed-unresolved` for unknown coverage; nothing is silently excluded.
 
 `fetch` consumes the saved exact plan, and refuses a missing or changed inventory
 or plan. `dvol` continues only BTC/ETH DVOL. `loop` alternates up to 25 DVOL pages
@@ -95,7 +111,8 @@ State and health live in `/data/archive/manifests/public-history/`:
 - `dvol-<currency>-<resolution>.json`: next end cursor and committed page identity.
 - `dvol-<currency>-<resolution>-tail.json`: mutable overlap, observed bars, missing
   buckets, original sweep target/cursor and explicitly non-final coverage.
-- `status.json`: timestamp, activity, capacity totals, refusal/pause and progress.
+- `status.json`: timestamp, activity, capacity totals, refusal/pause and progress;
+  `asof-pass-complete` carries non-final DVOL tail/gap summaries.
 
 This worker does not send alerts itself. AUTOSTART/health monitor integration is
 owned by Root and must retain the existing SafeBox-only mail route.

@@ -47,7 +47,7 @@ CHUNK = 1024 * 1024
 EXTRA_RESERVE = 20 * 10**9
 SYMBOL = re.compile(r"[A-Z0-9_㐀-䶿一-鿿]+\Z")
 SHA = re.compile(r"[0-9a-f]{64}\Z")
-SPARK_PART = re.compile(r"part-\d{5}-[0-9a-f-]{36}-c\d{3}\.zip\Z")
+SPARK_PART = re.compile(r"part-\d{5}-[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}-c\d{3}\.zip\Z")
 STOP = threading.Event()
 SYMBOL_COUNT = 50
 NIGHT_BEGIN = 21
@@ -286,6 +286,18 @@ class Archive:
     def identity(self) -> dict[str, Any]:
         return asdict(self)
 
+    @property
+    def kind(self) -> str:
+        if SPARK_PART.fullmatch(Path(self.key).name):
+            return "spark-part"
+        return self.key.split("/")[3]
+
+    @property
+    def month(self) -> str | None:
+        if self.kind == "spark-part":
+            return None
+        return self.key.rsplit("-aggTrades-", 1)[1][:7]
+
 
 def archive(value: object, symbols: list[str]) -> Archive:
     row = obj(value)
@@ -298,16 +310,8 @@ def archive(value: object, symbols: list[str]) -> Archive:
     period, dataset, symbol, filename = parts[3:]
     if period not in {"monthly", "daily"} or dataset != "aggTrades" or symbol not in symbols:
         raise RefusedError("archive outside pinned50 aggTrades")
-    date = filename.removeprefix(f"{symbol}-aggTrades-").removesuffix(".zip")
-    try:
-        parsed = dt.datetime.strptime(date, "%Y-%m" if period == "monthly" else "%Y-%m-%d").replace(
-            tzinfo=dt.UTC
-        )
-    except ValueError as exc:
-        raise RefusedError("invalid archive date") from exc
-    expected = parsed.strftime("%Y-%m" if period == "monthly" else "%Y-%m-%d")
-    if filename != f"{symbol}-aggTrades-{expected}.zip":
-        raise RefusedError("invalid archive filename")
+    if SPARK_PART.fullmatch(filename) is None:
+        validate_archive_date(filename, period, symbol)
     size = uint(row.get("size"))
     if not size or not isinstance(row.get("modified"), str) or not isinstance(row.get("etag"), str):
         raise RefusedError("archive size/version required")
@@ -318,6 +322,19 @@ def archive(value: object, symbols: list[str]) -> Archive:
     ):
         raise RefusedError("nonempty archive source version required")
     return Archive(key, size, row["modified"], row["etag"])
+
+
+def validate_archive_date(filename: str, period: str, symbol: str) -> None:
+    date = filename.removeprefix(f"{symbol}-aggTrades-").removesuffix(".zip")
+    try:
+        parsed = dt.datetime.strptime(date, "%Y-%m" if period == "monthly" else "%Y-%m-%d").replace(
+            tzinfo=dt.UTC
+        )
+    except ValueError as exc:
+        raise RefusedError("invalid archive date") from exc
+    expected = parsed.strftime("%Y-%m" if period == "monthly" else "%Y-%m-%d")
+    if filename != f"{symbol}-aggTrades-{expected}.zip":
+        raise RefusedError("invalid archive filename")
 
 
 def list_prefix(http: HTTP, prefix: str) -> list[dict[str, Any]]:
@@ -373,16 +390,12 @@ def build_plan(http: HTTP, symbols: list[str], inventory_sha: str) -> dict[str, 
                     # Preserve and classify actual noncanonical ZIPs; do not let
                     # one export artifact hide the rest of the listing or its size.
                     unresolved.append(noncanonical_zip(row, str(exc)))
-    monthly = {
-        (row.key.split("/")[5], row.key.rsplit("-aggTrades-", 1)[1][:7])
-        for row in all_rows
-        if "/monthly/" in row.key
-    }
+    monthly = {(row.key.split("/")[5], row.month) for row in all_rows if row.kind == "monthly"}
     chosen = [
         row
         for row in all_rows
-        if "/monthly/" in row.key
-        or (row.key.split("/")[5], row.key.rsplit("-aggTrades-", 1)[1][:7]) not in monthly
+        if row.kind in {"monthly", "spark-part"}
+        or (row.key.split("/")[5], row.month) not in monthly
     ]
     chosen.sort(key=lambda row: row.key)
     rows = [row.identity() for row in chosen]
@@ -400,6 +413,16 @@ def build_plan(http: HTTP, symbols: list[str], inventory_sha: str) -> dict[str, 
         },
         "rows_sha256": hashlib.sha256(canonical(rows)).hexdigest(),
         "rows": rows,
+        "artifacts": [
+            {
+                **row.identity(),
+                "classification": "unpartitioned-spark-part",
+                "dated_coverage": False,
+            }
+            for row in chosen
+            if row.kind == "spark-part"
+        ],
+        "artifact_bytes": sum(row.size for row in chosen if row.kind == "spark-part"),
         "unresolved": unresolved,
         "unresolved_bytes": sum(row["size"] for row in unresolved),
         "unresolved_sha256": hashlib.sha256(canonical(unresolved)).hexdigest(),
@@ -407,8 +430,9 @@ def build_plan(http: HTTP, symbols: list[str], inventory_sha: str) -> dict[str, 
 
 
 def noncanonical_zip(row: dict[str, Any], reason: str) -> dict[str, Any]:
-    if not isinstance(row.get("key"), str) or not uint(row.get("size")):
-        raise RefusedError("noncanonical ZIP key/positive listed size required")
+    if not isinstance(row.get("key"), str):
+        raise RefusedError("noncanonical ZIP key required")
+    uint(row.get("size"))  # S3 can list zero-byte placeholders; account for them too.
     if any(not isinstance(row.get(field), str) or not row[field] for field in ("modified", "etag")):
         raise RefusedError("noncanonical ZIP source version required")
     return {
@@ -451,6 +475,15 @@ def plan_rows(
         row.size for row in parsed
     ):
         raise RefusedError("archive plan totals differ")
+    artifacts = [
+        {**row.identity(), "classification": "unpartitioned-spark-part", "dated_coverage": False}
+        for row in parsed
+        if row.kind == "spark-part"
+    ]
+    if plan.get("artifacts", []) != artifacts or plan.get("artifact_bytes", 0) != sum(
+        row["size"] for row in artifacts
+    ):
+        raise RefusedError("archive artifact classification differs from selected source keys")
     return parsed
 
 

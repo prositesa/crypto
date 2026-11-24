@@ -5,6 +5,41 @@ continuing Claude854's released lane and Root's original provider work.
 This report records bounded deliveries and the requirements still needed for full acceptance.
 No Phase 7 phase_gate pass, runtime readiness or router release is claimed.
 
+## Current checkpoint, 2026-11-24
+
+Approved P7-S1–S5 source preparation is qualified on exact isolated candidate
+`5473b3f73be0ce62546a682ea7746266244cd49c`, retained as
+`origin/codex/p7-simplification-candidate-20261124`. The12 P7 hunks remain the
+integration route for held shared production files. The editing candidate and
+all new owned frozen/mutant/native run trees are removed after byte-verified
+archives; the needed source, receipts, payloads and handoff are preserved.
+
+| Qualified affected scope | Result | Exact-source qualification |
+|---|---|---|
+| Linux x86 B,12 selected paths | 2168 passed,470.01s | `P7-SIMPLIFIED-B2-20261124` |
+| Linux x86 file-I/O A,6 paths | 350 passed,20.18s | `P7-SIMPLIFIED-A-20261124` |
+| Native test2 B,12 selected paths | 2168 passed,1494.36s | `P7-SIMPLIFIED-NATIVE-B-20261124` |
+| Native test2 file-I/O A,6 paths | 350 passed,10.23s | `P7-SIMPLIFIED-NATIVE-A-20261124` |
+
+All four receipts are `PROVEN_CLEAN_AND_UNCHANGED`, with zero other outcomes,
+byte-verified archives and owned cleanup proven. This is the affected scope,
+not a whole-suite or full-phase gate. Independent production-source review0
+and all4 new causal mutants are complete. Existing offline build/verifier
+proof is reused only for its original unchanged inputs. Current detail and
+all archive hashes are in canonical continuation-20261124/qualification-summary.json.
+
+| Remaining full-phase obligation | State and exact dependency |
+|---|---|
+| Shared Root/release/native55/IMAGE producer and default composition | OPEN; P6 Codex01a20b61 retains the lease and acknowledged integration work. Five locked payloads and11-row source refresh are prepared in the [shared-runtime handoff](shared-runtime-integration.md). |
+| Actual approved CLI installation, measured installed-tree pin and activation | OPEN; an offline candidate digest or DATA intake receipt cannot supply Root-installed truth. |
+| B6 actual runner/attestd/helper S01–S26, OS/no-tools/secret controls, full genuine mutations and restart/recovery/rollback | OPEN; bounded installer unit/property passes do not replace this path. |
+| Paired early portal, official account status/sign-in and first canary | OPEN; prepare the single user-only portal session at the previously approved P7/P8 acceptance point. |
+| B12 actual role/container/read-only prediction-cycle/market-unaffected evidence, including its existing shared Gemini producer | OPEN; prior-phase/source/image/user-only dependencies remain explicit. |
+| P7 OpenMausBot allocated obligation | Useful REFERENCE_ONLY comparison/control delivered and reviewed; complete phase integration/acceptance disposition remains OPEN. No other future-phase project is silently added or dropped. |
+| Prior full Phase5/6 acceptance | OPEN; existing active owners continue their work; no prerequisite gate is waived. |
+| Whole-phase gates/final integrated source review, verified exact-head merge, official release/deploy and exit-name registration | OPEN; PR204 stays Draft. No bounded source result marks the phase accepted. |
+
+
 ## Qualified foundation
 
 - Existing provider source resumed in PR46 at reviewed `7c1629f52`.
@@ -99,7 +134,7 @@ This is not a B10 tree pin, root-custody proof, sign-in or runtime acceptance.
 
 ## Required before complete Phase 7 acceptance
 
-- Kimi's Phase 6 concrete runner/attestd/helper/sign-in/image chain, with real UID and
+- The shared Phase6 concrete runner/attestd/helper/sign-in/image chain (current owner Codex01a20b61), with real UID and
   process-boundary controls; S01–S26 end to end, security properties and required mutations.
 - PR31 B7/B8/B9 core-cycle integration; L12/B11 paired portal, provider status/enable/sign-in
   views and their audited human actions. Preserve Phase 8 ownership; the shared B12 cycle
@@ -110,7 +145,7 @@ This is not a B10 tree pin, root-custody proof, sign-in or runtime acceptance.
   and read-only prediction-cycle evidence; no emulated arm64 checks.
 - Complete authoritative phase gates, integrated review of the final runtime delivery,
   verified merges, qualified release/deploy through sync_state.py, current shared handoff
-  and memory, and the existing formal user acceptance requirement.
+  and memory, and the required delegated phase acceptance/user-only account and RouterOS acts.
 
 The report will be updated with actual results and exact source identities as these close.
 
@@ -607,3 +642,8 @@ The [shared-runtime handoff](shared-runtime-integration.md) records the actual P
 ### Qualifying native B GREEN
 
 P7-SIMPLIFIED-NATIVE-B-20261124 completed on aarch64/Python3.14.8, test2, exact5473b3f73:2168 passed1494.36s, no other outcomes; complete official native report and PROVEN_CLEAN_AND_UNCHANGED. The tool removed its native run directory, byte-verified archive6f828b0479903efa59914b60b2e6340f6dddfe2489c9deaf159081345988da30 and removed its owned frozen worktree. Router load observations span1.08/1.27/1.36 before qualification,2.38/1.92/1.61 during early run,2.61/2.64/2.23 at39percent, and2.12/2.13/2.15 after terminal. They describe load during this result, not a causal platform or speed comparison. Two120s faulthandler stack dumps were diagnostics in the existing architecture scan; neither was a failure, no test budget changed, and the run completed GREEN. Required native file-I/OA is next. Native-root55/actual image/role/install/activation/account/full-phase acceptance remain OPEN.
+
+
+### Required native file-I/O A GREEN and cleanup complete
+
+P7-SIMPLIFIED-NATIVE-A-20261124 passed350 cases10.23s on exact5473/aarch64/Python3.14.8, no other outcomes, complete strict native report and PROVEN_CLEAN_AND_UNCHANGED. Archive SHA256e286538e6318f3ec67cb04f35ab125d7b7f11b6a45b35561855e1b55af633b00; owned frozen/native run cleanup proven. At03:41:42UTC both exact P7 native run paths were independently absent and the runner lock empty (load0.89/1.21/1.67). This after-run sample is not an in-test A sample or a causal speed comparison. The owned applied source was also removed after verifying clean5473 and its preserved remote branch, with no nested worktree removed. All P7 test slots are released. Full-phase obligations remain in the current table above; shared runtime integration and the approved user-only session are the next executable dependencies, not a new permission request.

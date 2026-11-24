@@ -18,7 +18,7 @@ from trader.adapters.paper.venue import PaperVenue
 from trader.execution import protection as protection_module
 from trader.execution.guard import Guard
 from trader.risk.memory_store import InvalidCommit
-from trader.risk.native_paper import NativePaperSystemPhase, prepare_native_paper_system
+from trader.risk.native_paper import prepare_native_paper_system
 from trader.store.repos import paper as paper_repository_module
 from trader.store.repos.events import read_events
 from trader.store.repos.paper_risk import PaperRiskRepository
@@ -484,19 +484,19 @@ def protection_cause(  # noqa: C901, PLR0915 -- One bounded temporary install/te
         captured = getattr(getattr(work, "_capture", None), "system", None)
         if captured is None or captured.record.key.purpose is not DispatchPurpose.SETTING_LEVERAGE:
             return await runtime_observe(runtime, operation, wait_ms=wait_ms, work=work)
-        phase = captured.phase
-        if phase not in (NativePaperSystemPhase.TX1, NativePaperSystemPhase.TX2):
+        phase = captured.phase.value
+        if phase not in {"TX1", "TX2"}:
             return await runtime_observe(runtime, operation, wait_ms=wait_ms, work=work)
         if initial_runtime is None:
             initial_runtime, initial_key = runtime, captured.record.key
         if (
             runtime is not initial_runtime
             or captured.record.key != initial_key
-            or (phase is NativePaperSystemPhase.TX1 and initial_tx1_seen)
-            or (phase is NativePaperSystemPhase.TX2 and initial_tx2_seen)
+            or (phase == "TX1" and initial_tx1_seen)
+            or (phase == "TX2" and initial_tx2_seen)
         ):
             return await runtime_observe(runtime, operation, wait_ms=wait_ms, work=work)
-        if phase is NativePaperSystemPhase.TX1:
+        if phase == "TX1":
             initial_tx1_seen = True
         else:
             initial_tx2_seen = True
@@ -514,8 +514,8 @@ def protection_cause(  # noqa: C901, PLR0915 -- One bounded temporary install/te
             }
             append(initial_row)
         row = initial_row
-        row["observation_phase"] = phase.value + "_entered"
-        row["phase_deadlines_ns"][phase.value] = captured.deadline_ns
+        row["observation_phase"] = phase + "_entered"
+        row["phase_deadlines_ns"][phase] = captured.deadline_ns
         previous_budget = (
             budget_target,
             budget_place,
@@ -528,7 +528,7 @@ def protection_cause(  # noqa: C901, PLR0915 -- One bounded temporary install/te
         try:
             result = await runtime_observe(runtime, operation, wait_ms=wait_ms, work=work)
         except BaseException as error:
-            row["observation_phase"] = phase.value + "_raised"
+            row["observation_phase"] = phase + "_raised"
             row["original_exception"] = error
             row["original_exception_type"] = type(error).__name__
             row["budget_at_error"] = _failure_budget_facts(error, runtime._job)
@@ -537,7 +537,7 @@ def protection_cause(  # noqa: C901, PLR0915 -- One bounded temporary install/te
                 emit_budget_snapshot(row, "initial_settings_exception")
             raise
         else:
-            row["observation_phase"] = phase.value + "_returned"
+            row["observation_phase"] = phase + "_returned"
             return result
         finally:
             budget_target, budget_place, budget_thread, budget_writer, budget_repository = (

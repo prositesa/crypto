@@ -5261,7 +5261,7 @@ def test_portal_disable_method_rows_and_all_original_raw_findings_are_closed() -
     for path in ("trader_dash/app.py", "trader_dash/core.py", "trader_dash/security.py"):
         source = (SRC_ROOT / path).read_text(encoding="utf-8")
         findings.extend(scan_scope_law(ast.parse(source), "src/" + path))
-    assert len(findings) == 14
+    assert len(findings) == 15
     assert [sum(row.matches(finding) for finding in findings) for row in PORTAL_DISABLE_GRANTS] == [
         3,
         1,

@@ -6,6 +6,8 @@ import platform
 import time
 from pathlib import Path
 
+import pytest
+
 from tests.unit.brain import record_builders as old
 from tests.unit.brain import test_budget as budgets
 from tests.unit.brain import test_canary_verdict_journal as history_data
@@ -17,7 +19,9 @@ from trader_domain.brain_records import AiDispatchRecord
 from trader_domain.clock import ManualClock
 
 
-def test_existing_verified_read_path_observation(tmp_path: Path) -> None:
+def test_existing_verified_read_path_observation(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
     """The setup really appends native records; profiling changes no producer."""
     clock = ManualClock(old.AT_NS)
     rows = 32
@@ -47,20 +51,18 @@ def test_existing_verified_read_path_observation(tmp_path: Path) -> None:
         assert len(facts) == rows
         assert entries == journal.replay()
         assert journal.tip == before
-        print(  # noqa: T201 -- The non-qualifying metric is archived from native stdout.
-            "P6-VERIFIED-JOURNAL-READ-OBSERVATION "
-            + json.dumps(
-                {
-                    "machine": platform.machine(),
-                    "python": platform.python_version(),
-                    "rows": rows,
-                    "records": len(entries),
-                    "elapsed_ns": elapsed,
-                    "codec_calls": counts,
-                    "clock": "perf_counter_ns; ManualClock only creates deterministic input",
-                    "financial_effects": False,
-                    "qualifying": False,
-                },
-                sort_keys=True,
+        observation = {
+            "machine": platform.machine(),
+            "python": platform.python_version(),
+            "rows": rows,
+            "records": len(entries),
+            "elapsed_ns": elapsed,
+            "codec_calls": counts,
+            "clock": "perf_counter_ns; ManualClock only creates deterministic input",
+            "financial_effects": False,
+            "qualifying": False,
+        }
+        with capsys.disabled():
+            print(  # noqa: T201 -- Archive this diagnostic metric even for a passing test.
+                "P6-VERIFIED-JOURNAL-READ-OBSERVATION " + json.dumps(observation, sort_keys=True)
             )
-        )

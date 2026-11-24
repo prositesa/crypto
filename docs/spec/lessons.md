@@ -473,6 +473,8 @@ Literal selector preparation (2026-11-14): validate every supplied parameter ID 
 
 - CLI artifact staging (Phase7, 2026-11-17; simplified by RULES-REVIEW-20261120 #325): write the artifact to a temporary file, then rename it into place, and clean up only our own temporary file. No inode tracking and no HOLD/UNKNOWN states.
 
+- Phase6 coherent fixture boundary repair (2026-11-24): pin observed 1024-byte proc rows, 65536-byte owner records and 32MiB generic census independently in assertions; keep the invoked subject constants and exact approved exception separate. Existing independent-oracle pre-gate caught all four coupled assertions before runtime.
+
 - Independent test oracles (Phase8, 2026-11-17): never derive a fixture, expected row or boundary from the subject constant/function it guards without an independent literal or recomputation and an executed biting control. The shared pre-gate now checks added direct constant/private-size uses through its source-pinned AST helper; explicit enum identity uses are distinct from serialized values. Only reachable collected pins count. This narrow static check supplements integrated review and runtime tests; it does not prove dynamic purity or phase acceptance.
 
 - A static oracle guard must distinguish an actual invocation input from an expected result. Any finite exception binds the exact producer, independent consuming controls, import reference and AST site; a path/name-only or generic control-flow exemption is insufficient. Preserve the refusal and make a changed producer/consumer lose that proof.

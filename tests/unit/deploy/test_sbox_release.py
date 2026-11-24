@@ -169,7 +169,7 @@ def prior_owner_data(
 
         def _read(self, path: str, limit: int) -> tuple[bytes, tuple[int, ...]]:
             assert path == "12345/stat"
-            assert limit == native_supervisor.CONTROL_LIMIT
+            assert limit == 1024
             return prior_proc_data(census, process), ()
 
         def check(self) -> None:
@@ -208,7 +208,7 @@ def prior_owner_data(
         prior["sv"] = "b" * 40
 
     def read(path: Path, maximum: int, mode: int = 0o444) -> bytes:
-        assert maximum == owner.MAX_META
+        assert maximum == 65536
         assert mode == 0o400
         if path.name == owner_name:
             return owner._canonical(prior)

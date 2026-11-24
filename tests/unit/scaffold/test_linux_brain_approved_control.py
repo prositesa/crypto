@@ -148,12 +148,12 @@ def test_only_new_case_pinned_intake_and_elf_leave_the_default_32mib_census_boun
     original = control._ReleasePrefix(fd, prefix, purpose)
     approved = control._ReleasePrefix(fd, prefix, purpose, approved_vendor=True)
     try:
-        assert original.file_limit(relative) == control.ROLE_ARTIFACT_LIMIT
+        assert original.file_limit(relative) == 32 * 1024 * 1024
         with pytest.raises(control.ControlError):
             original.check_size(relative, size)
         assert approved.artifacts == {relative: (size, digest)}
         approved.check_size(relative, size)
-        assert approved.file_limit("unlisted") == control.ROLE_ARTIFACT_LIMIT
+        assert approved.file_limit("unlisted") == 32 * 1024 * 1024
         with pytest.raises(control.ControlError):
             approved.check_size("unlisted", size)
     finally:

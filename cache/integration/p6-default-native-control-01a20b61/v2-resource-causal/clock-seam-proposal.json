@@ -1,0 +1,34 @@
+{
+  "status": "CACHE_STATIC_PROPOSAL_NOT_RUN_NOT_ADOPTED",
+  "base_file": "tests/unit/service/default_ca_native_controls.py",
+  "immutable_v1_sha256": "591d1698a0bf3b377e18d78d3bee8793f7da3e29ad53ebee099c69ee98d63531",
+  "proposed_baseline_clock_seam_sha256": "71f3846bdfb29d516f4ccb167a92dc2d7754beb3498fa0d4327b15ccd2b8cf33",
+  "patch_sha256": "706a3bfa4f37bfe755a7d11763cb98ac70e68032ef2a149c7ae3777d70549635",
+  "test_sha256": "602f9ba4db390eac755df9fd0e15f7129e406c903a012706433bbda5c2d11f33",
+  "baseline_source_changed": true,
+  "whole_module_inverse_AST_exact_original_after_removing_only_factory_and_inlining_calls": true,
+  "changed_existing_functions": [
+    "_budget",
+    "_sleep_tick",
+    "_running",
+    "_ready_handshake"
+  ],
+  "new_function": "_clock",
+  "native_UID_profile_or_NativeClock_implementation_mocks": false,
+  "production17_or_None_budget_edits": false,
+  "default_native_behavior_held": true,
+  "bad_send_budget_and_retry_behavior_intentionally_preserved_for_first_cause": true,
+  "ordinary_cases": 7,
+  "meaningful_healthy_positive": 1,
+  "real_transport": "connected AF_UNIX for every request; DATA time advances only after actual connect/recv",
+  "handshake_dependency": "declared result DATA over actual AF_UNIX; no TLS/native acceptance",
+  "minimal_repair_contract": [
+    "_control(request, *, budget=None): use supplied Budget or original one; fresh remaining before send and after complete reply before accepting",
+    "_running: one Budget on original clock/start+2*WAIT_NS, passed to every _control; no renewal; fresh remaining before accepting RUNNING",
+    "_handshake(ca, portal, *, budget=None): use supplied original Budget throughout actual TLS work and response/read witness",
+    "_ready_handshake: one Budget on original clock/start+WAIT_NS, passed to every _handshake; fresh remaining before accepting",
+    "preserve original outer180 owner, all actual UID/peer/custody/cleanup guards and production17 None budgets"
+  ],
+  "Windows_product_imports_tests": 0,
+  "Docker_native_SSH": 0
+}

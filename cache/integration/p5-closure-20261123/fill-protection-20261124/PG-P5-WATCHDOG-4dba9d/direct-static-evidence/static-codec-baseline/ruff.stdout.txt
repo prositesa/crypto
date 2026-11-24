@@ -1,0 +1,11 @@
+print: `print` found
+  --> tests\unit\execution\test_liquidation_metadata.py:55:9
+   |
+53 |         }
+54 |     with capfd.disabled():
+55 |         print("LIQUIDATION-CODEC-BASELINE " + json.dumps(captured, sort_keys=True), flush=True)
+   |         ^^^^^
+help: Remove `print`
+
+Found 1 error.
+No fixes available (1 hidden fix can be enabled with the `--unsafe-fixes` option).

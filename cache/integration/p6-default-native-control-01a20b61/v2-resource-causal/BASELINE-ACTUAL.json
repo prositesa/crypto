@@ -1,0 +1,90 @@
+{
+  "head": "bb31119821d3a1cec5b44f6357af126ea97340e8",
+  "label": "DIAG-P6-DEFAULT9-CAUSE-B",
+  "verdict": "RED",
+  "outcomes": {
+    "failed": 8,
+    "passed": 8
+  },
+  "first_cause": {
+    "id": "tests/unit/service/test_default_ca_native_controls.py::test_launch_key_pipe_close_failure_retains_actual_kernel_debt",
+    "kind": "failed",
+    "fingerprint": "5cf32de388c41869f11a837fdb49704830b29fce78f7d23da454d8950e426520",
+    "lines": [
+      "E   AssertionError: assert ('fd', 11) in []"
+    ]
+  },
+  "failures": [
+    {
+      "id": "tests/unit/service/test_default_ca_native_controls.py::test_launch_key_pipe_close_failure_retains_actual_kernel_debt",
+      "kind": "failed",
+      "fingerprint": "5cf32de388c41869f11a837fdb49704830b29fce78f7d23da454d8950e426520",
+      "lines": [
+        "E   AssertionError: assert ('fd', 11) in []"
+      ]
+    },
+    {
+      "id": "tests/unit/service/test_default_ca_native_controls.py::test_reported_child_finishes_real_cleanup_before_wait_only_join",
+      "kind": "failed",
+      "fingerprint": "a45396a61501a38099042f966d004cb382533a43e4c0ab49cec0d20e8b8b0f88",
+      "lines": [
+        "E   assert not True",
+        "E    +  where True = wait(0.05)",
+        "E    +    where wait = <threading.Event at 0x?: set>.wait"
+      ]
+    },
+    {
+      "id": "tests/unit/service/test_default_ca_native_controls.py::test_deadline_expiring_after_actual_connect_sends_no_request_bytes",
+      "kind": "failed",
+      "fingerprint": "8c9aa0744396c089d5e2f15f1c4b27a3e54b3eec26ec05da2cfe39d76accb49c",
+      "lines": [
+        "E   AssertionError: assert not [OSError(9, 'Bad file descriptor')]"
+      ]
+    },
+    {
+      "id": "tests/unit/service/test_default_ca_native_controls.py::test_deadline_actual_reply_after_expiry_is_not_accepted",
+      "kind": "failed",
+      "fingerprint": "8bf34355da93429cacfae5114f4eacf968b0fa17a7a663dd9a223f4c9037da0b",
+      "lines": [
+        "E   Failed: DID NOT RAISE any of (PortalTlsError, NativeControlRefusedError)"
+      ]
+    },
+    {
+      "id": "tests/unit/service/test_default_ca_native_controls.py::test_deadline_running_retries_keep_original_outer_horizon[False]",
+      "kind": "failed",
+      "fingerprint": "08aacb1ec53726481c60fb9fb390f0a41336edc6982378e4bd5d9353198ae80c",
+      "lines": [
+        "E   assert 30.0 <= 1.0"
+      ]
+    },
+    {
+      "id": "tests/unit/service/test_default_ca_native_controls.py::test_deadline_running_retries_keep_original_outer_horizon[True]",
+      "kind": "failed",
+      "fingerprint": "8bf34355da93429cacfae5114f4eacf968b0fa17a7a663dd9a223f4c9037da0b",
+      "lines": [
+        "E   Failed: DID NOT RAISE any of (PortalTlsError, NativeControlRefusedError)"
+      ]
+    },
+    {
+      "id": "tests/unit/service/test_default_ca_native_controls.py::test_deadline_handshake_retry_dependency_keeps_original_outer_horizon[False]",
+      "kind": "failed",
+      "fingerprint": "08aacb1ec53726481c60fb9fb390f0a41336edc6982378e4bd5d9353198ae80c",
+      "lines": [
+        "E   assert 30.0 <= 1.0"
+      ]
+    },
+    {
+      "id": "tests/unit/service/test_default_ca_native_controls.py::test_deadline_handshake_retry_dependency_keeps_original_outer_horizon[True]",
+      "kind": "failed",
+      "fingerprint": "8bf34355da93429cacfae5114f4eacf968b0fa17a7a663dd9a223f4c9037da0b",
+      "lines": [
+        "E   Failed: DID NOT RAISE any of (PortalTlsError, NativeControlRefusedError)"
+      ]
+    }
+  ],
+  "masked_fixture_control": "test_deadline_expiring_after_actual_connect_sends_no_request_bytes originallyEbadf notyetproductbyteoracle",
+  "archive_sha256": "c05dc9440e0e6552f155771bad10a062c5704e85373046575fd1c4c38ab7b51a",
+  "own_frozen_removed": true,
+  "source_is_extraction_baseline": true,
+  "nonqualifying": true
+}

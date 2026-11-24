@@ -1,0 +1,151 @@
+{
+  "scope": "PARTIAL_DIAGNOSTIC_DATA_NOT_QUALIFYING",
+  "original": {
+    "budget_job_overflow": 0,
+    "completeness": "PARTIAL_NOT_ATOMIC",
+    "deadline_ns": 192650269875,
+    "error_flags": null,
+    "event_overflow": 0,
+    "first_fill_ns": 187650269875,
+    "jobs": [
+      {
+        "calls": {
+          "collect": {
+            "deadline_ns": 192650269875,
+            "remaining_s": 2.518039353
+          },
+          "start": {
+            "deadline_ns": 192650269875,
+            "remaining_s": 2.518110056
+          },
+          "worker": {
+            "deadline_ns": 192650269875,
+            "remaining_s": 2.517988245
+          }
+        },
+        "original_seconds_error_roles": [],
+        "phase": "worker",
+        "repeated_calls": {},
+        "wait_ms": 30000
+      },
+      {
+        "calls": {
+          "collect": {
+            "deadline_ns": 192650269875,
+            "remaining_s": 1.567725424
+          },
+          "start": {
+            "deadline_ns": 192650269875,
+            "remaining_s": 1.567803545
+          },
+          "worker": {
+            "deadline_ns": 192650269875,
+            "remaining_s": 1.56765755
+          }
+        },
+        "original_seconds_error_roles": [],
+        "phase": "worker",
+        "repeated_calls": {},
+        "wait_ms": 30000
+      },
+      {
+        "calls": {
+          "collect": {
+            "deadline_ns": 192650269875,
+            "remaining_s": 0.597352293
+          },
+          "start": {
+            "deadline_ns": 192650269875,
+            "remaining_s": 0.59740962
+          },
+          "worker": {
+            "deadline_ns": 192650269875,
+            "remaining_s": 0.597254726
+          }
+        },
+        "original_seconds_error_roles": [],
+        "phase": "worker",
+        "repeated_calls": {},
+        "wait_ms": 30000
+      },
+      {
+        "calls": {
+          "collect": {
+            "deadline_ns": 222543337202,
+            "remaining_s": 29.997346854
+          },
+          "start": {
+            "deadline_ns": 222543337202,
+            "remaining_s": 29.997452374
+          },
+          "worker": {
+            "deadline_ns": 222543337202,
+            "remaining_s": 29.996721666
+          }
+        },
+        "original_seconds_error_roles": [],
+        "phase": "worker",
+        "repeated_calls": {},
+        "wait_ms": 30000
+      }
+    ],
+    "original_exception_type": null,
+    "place_phase": "entered",
+    "pre_place_hang": "UNKNOWN_NO_WATCHDOG_BEFORE_FIRST_PLACE",
+    "reason": "first_place_functional_watchdog",
+    "scalar_wait_frames": [],
+    "unobserved": "UNKNOWN",
+    "watchdog_delay_ms": 30000
+  },
+  "derived": [
+    {
+      "index": 0,
+      "deadline_ns": 192650269875,
+      "wait_ms": 30000,
+      "remaining_at_start_s": 2.518110056,
+      "inclusive_retained_submit_to_worker_ms": "0.121811000",
+      "sampled_start_ns": 190132159819,
+      "original_cover_deadline_matches": true,
+      "work_kind_or_system_phase": "UNMEASURED",
+      "pure_body_or_writer_cpu_io_time": "UNMEASURED"
+    },
+    {
+      "index": 1,
+      "deadline_ns": 192650269875,
+      "wait_ms": 30000,
+      "remaining_at_start_s": 1.567803545,
+      "inclusive_retained_submit_to_worker_ms": "0.145995000",
+      "sampled_start_ns": 191082466330,
+      "original_cover_deadline_matches": true,
+      "work_kind_or_system_phase": "UNMEASURED",
+      "pure_body_or_writer_cpu_io_time": "UNMEASURED"
+    },
+    {
+      "index": 2,
+      "deadline_ns": 192650269875,
+      "wait_ms": 30000,
+      "remaining_at_start_s": 0.59740962,
+      "inclusive_retained_submit_to_worker_ms": "0.154894000",
+      "sampled_start_ns": 192052860255,
+      "original_cover_deadline_matches": true,
+      "work_kind_or_system_phase": "UNMEASURED",
+      "pure_body_or_writer_cpu_io_time": "UNMEASURED"
+    },
+    {
+      "index": 3,
+      "deadline_ns": 222543337202,
+      "wait_ms": 30000,
+      "remaining_at_start_s": 29.997452374,
+      "inclusive_retained_submit_to_worker_ms": "0.730708000",
+      "sampled_start_ns": 192545884828,
+      "original_cover_deadline_matches": false,
+      "work_kind_or_system_phase": "UNMEASURED",
+      "pure_body_or_writer_cpu_io_time": "UNMEASURED"
+    }
+  ],
+  "conclusions": [
+    "All four inclusive retained submit-to-worker spans below1ms; these are not Writer queue or CPU measurements.",
+    "First three jobs share original5s cover deadline; fourth uses a different deadline. Its operation/work kind is unknown; do not call it renewal or cleanup without association.",
+    "No overall pytest outcome; controlledprocess-window INFRA/noresult137; no phasecredit."
+  ]
+}

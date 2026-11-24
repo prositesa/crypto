@@ -1,0 +1,67 @@
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> tests\unit\service\test_default_ca_native_controls.py:9:1
+   |
+ 7 |   """
+ 8 |
+ 9 | / from __future__ import annotations
+10 | |
+11 | | # ruff: noqa: SLF001 -- Direct contracts of the new native-fixture helpers, not product authority.
+12 | | import json
+13 | | import socket
+14 | | import threading
+15 | | from contextlib import contextmanager
+16 | | from dataclasses import dataclass, field
+17 | | from typing import TYPE_CHECKING, cast
+18 | |
+19 | | import pytest
+20 | | from deploy.router import portal_tls as tls
+21 | | from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
+22 | | from tests.unit.service import default_ca_native_controls as control
+   | |____________________________________________________________________^
+23 |
+24 |   if TYPE_CHECKING:
+   |
+help: Organize imports
+   |
+20 | from deploy.router import portal_tls as tls
+21 +
+22 | from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
+   |
+
+unused-noqa: [*] Unused `noqa` directive (non-enabled: `SLF001`)
+  --> tests\unit\service\test_default_ca_native_controls.py:11:1
+   |
+ 9 | from __future__ import annotations
+10 |
+11 | # ruff: noqa: SLF001 -- Direct contracts of the new native-fixture helpers, not product authority.
+   | ^^^^^^^^^^^^^^^^^^^^
+12 | import json
+13 | import socket
+   |
+help: Remove unused `noqa` directive
+   |
+10 |
+   - # ruff: noqa: SLF001 -- Direct contracts of the new native-fixture helpers, not product authority.
+11 +
+12 | import json
+   |
+
+suppressible-exception: Use `contextlib.suppress(BrokenPipeError)` instead of `try`-`except`-`pass`
+   --> tests\unit\service\test_default_ca_native_controls.py:103:25
+    |
+101 |                       facts.requests.append(bytes(received))
+102 |                       if received:
+103 | /                         try:
+104 | |                             channel.sendall(reply)
+105 | |                         except BrokenPipeError:
+106 | |                             # An expiry after the actual send can close before
+107 | |                             # the peer's reply. The received bytes remain the oracle.
+108 | |                             pass
+    | |________________________________^
+109 |           except BaseException as failure:  # noqa: BLE001 -- Return actual thread failure to pytest.
+110 |               failures.append(failure)
+    |
+help: Replace `try`-`except`-`pass` with `with contextlib.suppress(BrokenPipeError): ...`
+
+Found 3 errors.
+[*] 2 fixable with the `--fix` option.

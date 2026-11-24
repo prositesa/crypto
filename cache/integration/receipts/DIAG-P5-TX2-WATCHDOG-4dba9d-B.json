@@ -1,0 +1,41 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P5-TX2-WATCHDOG-4dba9d-B",
+ "label": "DIAG-P5-TX2-WATCHDOG-4dba9d-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "DIAG-P5-TX2-WATCHDOG-4dba9d-B",
+  "--",
+  "tests/unit/service/test_native_paper_fill_protection.py::test_delayed_fill_reaches_durable_cover_or_flat"
+ ],
+ "before": {
+  "utc": "2026-11-24T17:52:35Z",
+  "head": "4dba9dfae572c7283265c901977c6f10115ed6b9",
+  "tree": "141d821df6fb7f6f72e513b73aa635c0c82d7d67",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2683,
+  "tracked_index_sha256": "367e7d329248edcf49e5bdadee4e37b8e90ab91b5b328040b4b178e6906d1b74"
+ },
+ "after": {
+  "utc": "2026-11-24T17:57:20Z",
+  "head": "4dba9dfae572c7283265c901977c6f10115ed6b9",
+  "tree": "141d821df6fb7f6f72e513b73aa635c0c82d7d67",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2683,
+  "tracked_index_sha256": "367e7d329248edcf49e5bdadee4e37b8e90ab91b5b328040b4b178e6906d1b74"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 3,
+ "result_lines": [
+  "RED DIAG-P5-TX2-WATCHDOG-4dba9d-B: pytest-B: no result line (exit 137; C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P5-TX2-WATCHDOG-4dba9d-B\\.cache\\linux-gate\\DIAG-P5-TX2-WATCHDOG-4dba9d-B\\run-0001\\pytest-B.log)"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 777948
+}

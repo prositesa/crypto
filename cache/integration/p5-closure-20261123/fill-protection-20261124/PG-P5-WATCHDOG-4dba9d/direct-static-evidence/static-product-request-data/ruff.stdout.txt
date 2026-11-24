@@ -1,0 +1,12 @@
+unused-function-argument: Unused function argument: `request`
+   --> src\trader\sys\service\paper_protection_source.py:457:5
+    |
+455 |     venue: PaperVenue,
+456 |     token: DispatchToken,
+457 |     request: AlgoRequest | OrderRequest | CancelRequest,
+    |     ^^^^^^^
+458 |     deadline_ns: int,
+459 | ) -> bool:
+    |
+
+Found 1 error.

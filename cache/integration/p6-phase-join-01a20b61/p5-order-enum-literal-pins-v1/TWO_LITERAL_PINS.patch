@@ -1,0 +1,11 @@
+--- a/tests/unit/service/test_native_paper_order_records.py
++++ b/tests/unit/service/test_native_paper_order_records.py
+@@ -2114,6 +2114,8 @@
+     records: NativePaperOrderRecords
+ 
+     def occupied(self, _intent: TradeIntent) -> OccupiedInstruments:
++        assert DispatchPurpose.SETTING_MARGIN.value == "SETTING_MARGIN"
++        assert DispatchPurpose.SETTING_LEVERAGE.value == "SETTING_LEVERAGE"
+         owners = {}
+         for key in self.records.load_keys():
+             if key.purpose in (DispatchPurpose.SETTING_MARGIN, DispatchPurpose.SETTING_LEVERAGE):

@@ -1,0 +1,154 @@
+--- a/pregate.py
++++ b/pregate.py
+@@ -17,13 +17,15 @@
+ LEGENDARY-HOME-ROUTER-20261120 its 'unpinned subject constant' finding covers only financial values and hard
+ limits); 9 no new self-tamper fence (P0-NO-NEW-FENCE-GUARD, SIMPLIFY-SELF-TAMPER-FENCES-20261119): fence_guard.py
+ (sha256-pinned, git objects only) is RED on a net-new fence token; its SHIM-UNTIL-S17 count is printed.
++8a known strict Python projection hazards in ADDED src/tests spans are checked by the pinned
++strict_projection_guard.py over the same source/diff inventory.
+ A bootstrap*.toml is never read, hashed or opened: the name is compared before any path is built, and the
+ clean-tree status excludes it by pathspec. Git runs with GIT_OPTIONAL_LOCKS=0 (lesson 79: no index refresh).
+ Exit 0 only when 1-5 and 7-9 pass; it then prints the focused legs (LEGENDARY-HOME-ROUTER-20261120): leg B on
+ the affected tests, and leg A only on the tests reached from changed .py files whose ADDED lines touch text or
+ file I/O (run each with _wf/claude-85437152/run_with_receipt.py); they must be GREEN before the full gate.
+ """
+-import ast, hashlib, json, os, re, shutil, subprocess, sys, tempfile, tomllib
++import ast, hashlib, json, os, re, shutil, subprocess, sys, tempfile, tomllib, types
+ from pathlib import Path
+ 
+ sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+@@ -297,11 +299,71 @@
+     return verdict, [line.strip() for line in lines if line.startswith(" - NET-NEW")], None
+ 
+ 
++PROJECTION_HELPER_SHA256 = "88a43925104dd7a1b6b1494a8f3afded66164623f836db9a13348ab82a6a6210"
++
++
++def load_projection_guard():
++    """Bind the reviewed workflow module once per job, without importing product code."""
++    helper = Path(__file__).with_name("strict_projection_guard.py")
++    raw = helper.read_bytes()
++    if hashlib.sha256(raw).hexdigest() != PROJECTION_HELPER_SHA256:
++        raise RuntimeError("strict projection helper differs from its reviewed bytes")
++    module = types.ModuleType("_pregate_strict_projection_guard")
++    module.__file__ = str(helper)
++    sys.modules[module.__name__] = module
++    exec(compile(raw, str(helper), "exec"), module.__dict__)
++    return module
++
++
++def changed_python_lines(diff):
++    """Reuse one original diff for added-line spans and unchanged I/O classification."""
++    added, io_files = {}, set()
++    current, destination = None, None
++    for line in diff.splitlines():
++        if line.startswith("+++ "):
++            current = line[6:] if line.startswith("+++ b/") else None
++            path = line[4:]
++            if path.startswith('"'):
++                # Git C-quotes names containing whitespace/control/non-ASCII bytes.
++                quoted = path
++                path = ast.literal_eval(quoted)
++                if not isinstance(path, str):
++                    raise RuntimeError("invalid changed-path header")
++                if quoted.isascii():
++                    path = path.encode("latin-1").decode("utf-8", "surrogateescape")
++            destination = path[2:] if path.startswith("b/") else None
++            if destination is not None:
++                added.setdefault(destination, set())
++        elif line.startswith("@@") and destination is not None:
++            spec = line.split("+", 1)[1].split(" ", 1)[0]
++            first, _, count = spec.partition(",")
++            added[destination].update(range(int(first), int(first) + (int(count) if count else 1)))
++        elif line.startswith("+") and current and TEXT_IO.search(line):
++            io_files.add(current)
++    return added, io_files
++
++
++def strict_projection_findings(paths, added_lines, text, guard):
++    """Apply the finite guard only to changed public source/test spans already fetched."""
++    failures = []
++    for path in sorted(paths):
++        added = added_lines.get(path, set())
++        if not added or not path.startswith(("src/", "tests/")):
++            continue
++        try:
++            failures.extend(str(finding) for finding in guard.check_source(text(path), path, changed_lines=added))
++        except SyntaxError as error:
++            failures.append(f"guard: {path} does not parse: {error}")
++    return failures
++
++
+ def main():
+     helper, helper_bytes, oracle_guard = load_oracle_guard()
++    projection_guard = load_projection_guard()
++    print("STRICT-PROJECTION-HELPER-SHA256 " + PROJECTION_HELPER_SHA256)
+     print("SELF-ORACLE-HELPER-SHA256 " + ORACLE_HELPER_SHA256)
+     try:
+-        return _main_with_oracle(oracle_guard)
++        return _main_with_oracle(oracle_guard, projection_guard)
+     finally:
+         if helper.read_bytes() != helper_bytes:
+             raise RuntimeError("self-oracle helper identity changed during pre-gate")
+@@ -333,7 +395,7 @@
+     return findings
+ 
+ 
+-def _main_with_oracle(oracle_guard):
++def _main_with_oracle(oracle_guard, projection_guard):
+     if len(sys.argv) > 1 and sys.argv[1] == "--check-controls":  # lesson 81 on untracked producers/controls
+         bad = []
+         for name in sys.argv[2:]:
+@@ -357,14 +419,16 @@
+     print(f"base {base} merge-base {merge_base[:9]}, HEAD {git(wt, 'rev-parse', '--short=9', 'HEAD').strip()}, {len(changed)} changed files ({len(py)} .py)")
+ 
+     clean = not status.strip()
++    committed_blobs = {}
+ 
+     def blob(path):
+         """Committed bytes: read from the clean tree (identical to HEAD after step 1), else from git."""
+         if PROTECTED_NAME.search(path):
+             raise RuntimeError(f"protected name {path} is never read")
+-        if clean:
+-            return (Path(wt) / path).read_bytes()
+-        return git(wt, "show", f"HEAD:{path}", binary=True)
++        if path not in committed_blobs:
++            committed_blobs[path] = ((Path(wt) / path).read_bytes() if clean else
++                                     git(wt, "show", f"HEAD:{path}", binary=True))
++        return committed_blobs[path]
+ 
+     def text(path):
+         return blob(path).decode("utf-8", errors="replace")
+@@ -526,13 +590,12 @@
+         modules[mod] = p
+     # 6b focused leg A (LEGENDARY-HOME-ROUTER-20261120): only for changed .py files whose ADDED lines touch
+     # text/file I/O, and only on the tests that reach them (the changed test itself or an importer).
+-    io_files, current = set(), None
++    added_lines, io_files = {}, set()
+     if py:
+-        for line in git(wt, "diff", "-U0", "--no-color", merge_base, "HEAD", "--", "*.py").splitlines():
+-            if line.startswith("+++ "):
+-                current = line[6:] if line.startswith("+++ b/") else None
+-            elif line.startswith("+") and current and TEXT_IO.search(line):
+-                io_files.add(current)
++        added_lines, io_files = changed_python_lines(
++            git(wt, "diff", "-U0", "--no-color", merge_base, "HEAD", "--", "*.py")
++        )
++    failures.extend(strict_projection_findings(py, added_lines, text, projection_guard))
+     io_files = sorted(io_files & set(py))
+     io_modules = {m: p for m, p in modules.items() if p in io_files}
+     leg_a = {p for p in io_files if p.startswith("tests/") and Path(p).name.startswith("test_")}
+@@ -564,12 +627,7 @@
+     # 8 golden rule 3 (AUTO-GUARDS-20261109): production clocks, spins and reserved names in ADDED
+     # test lines only (old lines stay theirs). A line may opt out with a '# guard-ok: <reason>' comment.
+     for f in sorted(p for p in changed if p.startswith("tests/") and p.endswith(".py") and p in tracked):
+-        added = set()
+-        for hunk in git(wt, "diff", "-U0", merge_base, "HEAD", "--", f).splitlines():
+-            if hunk.startswith("@@"):
+-                spec = hunk.split("+", 1)[1].split(" ", 1)[0]
+-                first, _, count = spec.partition(",")
+-                added.update(range(int(first), int(first) + (int(count) if count else 1)))
++        added = added_lines.get(f, set())
+         if not added:
+             continue
+         source = text(f)

@@ -1,0 +1,28 @@
+{
+  "status": "STATIC_READY_RUNTIME_UNRUN",
+  "base": "2861f0a7c098f6673dd6b0edc0e08d7bc967f2e6",
+  "claim": "7203f611e10b23259b7795ce4fc2796f491ae82d",
+  "before_sha256": "38851996442bb9b6dae775a55103ecd7b742a78e9e2fd5bda8a4a868ffe749f0",
+  "candidate_sha256": "25754e7580bfa8cf039a343bf37a50d0d521349e7a068a48b95e2671ac5abd57",
+  "all_original_assertion_ASTs_held": 112,
+  "new_assertions": 2,
+  "old_definitions_changed": [
+    "_references",
+    "assert_factory_pinned"
+  ],
+  "all_other_original_definitions_exact": true,
+  "old_imports_and_nondefinition_statements_exact": true,
+  "entire_original_test_and_fixture_suffix_byte_held": true,
+  "all_product_source_unchanged": true,
+  "controls": {
+    "cheap_AST_cases": 26,
+    "integrated_source_mutants": 2,
+    "execution": "UNRUN"
+  },
+  "metadata": "Only direct unaliased imports, simple Name/Attribute/constants/PEP604 annotation syntax and direct-Name Is/IsNot operands; no Subscript/List/Tuple annotation allowance.",
+  "refused": "Actual or qualified constructor calls, qualified runtime class lookups, aliases, defaults, returns/escapes, class bases, type aliases and annotation calls/bindings.",
+  "factory_reference_scan": "ORIGINAL_ALL_REFERENCE_BEHAVIOR_HELD",
+  "phase_acceptance": false,
+  "head": "2a6e6529704d4894d242893cf6341e70d2ee875e",
+  "clean_pushed": true
+}

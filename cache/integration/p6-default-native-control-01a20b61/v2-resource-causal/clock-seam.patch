@@ -1,0 +1,41 @@
+--- a/tests/unit/service/default_ca_native_controls.py
++++ b/tests/unit/service/default_ca_native_controls.py
+@@ -165,13 +165,18 @@
+         close_all((lambda: os.close(descriptor),), sys.exception())
+ 
+ 
++def _clock() -> tls.Clock:
++    """Native by default; ordinary causal controls may supply declared clock DATA."""
++    return kernel.NativeClock()
++
++
+ def _budget() -> tls.Budget:
+-    clock = kernel.NativeClock()
++    clock = _clock()
+     return tls.Budget(clock, clock.mono_ns() + WAIT_NS, lambda: False)
+ 
+ 
+ def _sleep_tick(deadline: int) -> None:
+-    remaining = (deadline - kernel.NativeClock.mono_ns()) / NS
++    remaining = (deadline - _clock().mono_ns()) / NS
+     require(remaining > 0, "FUNCTIONAL_CONTROL_EXPIRED")
+     select.select([], [], [], min(0.01, remaining))
+ 
+@@ -215,7 +220,7 @@
+ def _running(previous: int | None = None) -> int:
+     # Two functional windows include the original real30-second ClockGate; do
+     # not fake readiness or alter its native clock/stability requirement.
+-    deadline = kernel.NativeClock.mono_ns() + 2 * WAIT_NS
++    deadline = _clock().mono_ns() + 2 * WAIT_NS
+     while True:
+         try:
+             services = _control({"verb": "status"})["services"]
+@@ -270,7 +275,7 @@
+ 
+ 
+ def _ready_handshake(ca: str, portal: int) -> str:
+-    deadline = kernel.NativeClock.mono_ns() + WAIT_NS
++    deadline = _clock().mono_ns() + WAIT_NS
+     while True:
+         try:
+             return _handshake(ca, portal)

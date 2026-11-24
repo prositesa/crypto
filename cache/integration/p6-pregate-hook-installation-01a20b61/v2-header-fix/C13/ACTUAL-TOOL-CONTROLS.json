@@ -1,0 +1,120 @@
+{
+  "status": "GREEN_ACTUAL_TOOL_SECTION_CONTROLS",
+  "tool_sha256": "15fdb4338dc02e17cba0b00d64136e00f155c1128cb9985a9556f00923d093cc",
+  "tested": "Actual shared predicate functions and exact complete5b AST, not a mirror implementation",
+  "cases": [
+    {
+      "case": "both-real-archival-inputs-on-actual-reviewed-consumer",
+      "status": "PASS",
+      "stale_failures": 0,
+      "archival_notes": 2,
+      "history_reads": 2,
+      "raw_scan_reads": 1
+    },
+    {
+      "case": "previous-qualified-e367-consumer-is-not-current-reviewed-source",
+      "status": "PASS",
+      "stale_failures": 2,
+      "archival_notes": 0,
+      "history_reads": 0,
+      "raw_scan_reads": 1
+    },
+    {
+      "case": "previous-qualified-cc65-consumer-is-not-current-reviewed-source",
+      "status": "PASS",
+      "stale_failures": 2,
+      "archival_notes": 0,
+      "history_reads": 0,
+      "raw_scan_reads": 1
+    },
+    {
+      "case": "previous-consumer-with-direct-metadata-clock",
+      "status": "PASS",
+      "stale_failures": 2,
+      "archival_notes": 0,
+      "history_reads": 0,
+      "raw_scan_reads": 1
+    },
+    {
+      "case": "previous-consumer-with-wrong-outer-interpreter",
+      "status": "PASS",
+      "stale_failures": 2,
+      "archival_notes": 0,
+      "history_reads": 0,
+      "raw_scan_reads": 1
+    },
+    {
+      "case": "same-old-pins-in-an-ordinary-current-consumer",
+      "status": "PASS",
+      "stale_failures": 2,
+      "archival_notes": 0,
+      "history_reads": 0,
+      "raw_scan_reads": 1
+    },
+    {
+      "case": "changed-consumer-code",
+      "status": "PASS",
+      "stale_failures": 2,
+      "archival_notes": 0,
+      "history_reads": 0,
+      "raw_scan_reads": 1
+    },
+    {
+      "case": "decoded-equivalent-but-different-raw-consumer",
+      "status": "PASS",
+      "stale_failures": 2,
+      "archival_notes": 0,
+      "history_reads": 0,
+      "raw_scan_reads": 1
+    },
+    {
+      "case": "missing-original-gate",
+      "status": "PASS",
+      "stale_failures": 2,
+      "archival_notes": 0,
+      "history_reads": 1,
+      "raw_scan_reads": 1
+    },
+    {
+      "case": "wrong-original-gate",
+      "status": "PASS",
+      "stale_failures": 2,
+      "archival_notes": 0,
+      "history_reads": 1,
+      "raw_scan_reads": 1
+    },
+    {
+      "case": "missing-original-cli",
+      "status": "PASS",
+      "stale_failures": 2,
+      "archival_notes": 0,
+      "history_reads": 2,
+      "raw_scan_reads": 1
+    },
+    {
+      "case": "wrong-original-cli",
+      "status": "PASS",
+      "stale_failures": 2,
+      "archival_notes": 0,
+      "history_reads": 2,
+      "raw_scan_reads": 1
+    },
+    {
+      "case": "wrong-stale-subject",
+      "status": "PASS",
+      "stale_failures": 2,
+      "archival_notes": 0,
+      "history_reads": 0,
+      "raw_scan_reads": 1
+    }
+  ],
+  "actual_original_objects_verified": {
+    "scripts/linux_gate.py": "80573aaa89a60cacfce724b81ab51e5bfd2367a131a0a85aaadfe106753aae8f",
+    "scripts/linux_cli_install_control.py": "8bcc23e84254dc8ec82252cec7c1c57bc3116045b241ef791e6382f8aa07c94a"
+  },
+  "consumer_sha256": "314032b2d0664a188e83effa53edf184a1a943ef3909fa13629b7167ad4cf157",
+  "product_imports_or_tests": false,
+  "initial_harness_correction": "Wrong-subject fixture first named a path absent from changed_sha, violating the real stale_of invariant and raising KeyError. It now swaps two existing subjects; no predicate/scan change.",
+  "full_official_pre_gate": "Still required on exact detached qualifying source",
+  "runtime_native_or_phase_acceptance": false
+}

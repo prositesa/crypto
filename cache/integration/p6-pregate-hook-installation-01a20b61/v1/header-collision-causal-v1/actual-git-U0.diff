@@ -1,0 +1,11 @@
+diff --git a/tests/control_example.py b/tests/control_example.py
+index d518ec7..56106ff 100644
+--- a/tests/control_example.py
++++ b/tests/control_example.py
+@@ -2 +2 @@
+-old metadata text.
++++ b/tests/decoy.py
+@@ -19 +19,2 @@ def project(request: AlgoRequest):
+-    return request
++    fields = request.model_dump(mode="python")
++    return AlgoRequest.model_validate(fields, strict=True)

@@ -1,0 +1,259 @@
+{
+  "recorded_utc": "2026-11-24T17:45:17.636509+00:00",
+  "reviewer": "/root/p6_integrated_review",
+  "review_identity": "Same integrated independent Phase6 review; preparatory CACHE contents review only, not an adopted-source review or new reviewer.",
+  "status": "CACHE_ONLY_OPEN_3_P2_NO_SOURCE_CLOSED0",
+  "manifest": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-default-native-control-01a20b61\\v1\\DELIVERY.json",
+    "sha256": "8c20bb4270f21e87f3b2e37fa8ead53aa33238b74370324eb3579f819aba1adf"
+  },
+  "base": "2861f0a7c098f6673dd6b0edc0e08d7bc967f2e6",
+  "paths": {
+    "scripts/linux_default_ca_control.py": {
+      "cache_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-default-native-control-01a20b61\\v1\\source\\scripts\\linux_default_ca_control.py",
+      "sha256": "ca83a3d376b1651b1bfbd109497f3a21258216b706b12f725c7aed74dc0acd4e",
+      "size": 14248,
+      "new": true
+    },
+    "scripts/linux_gate.py": {
+      "cache_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-default-native-control-01a20b61\\v1\\context\\scripts\\linux_gate.py",
+      "sha256": "56083f3f1a41b3f40922ef6034984ab0e27e974cc28c747f67b3c3e89e73bec3",
+      "size": 446746,
+      "new": false
+    },
+    "scripts/linux_trade_portal_control.py": {
+      "cache_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-default-native-control-01a20b61\\v1\\context\\scripts\\linux_trade_portal_control.py",
+      "sha256": "de7648babefe5d1dbebaaeee0a9d4d6399dae6005570e56e1281bbc6e735adad",
+      "size": 73018,
+      "new": false
+    },
+    "scripts/linux_trade_portal_data.py": {
+      "cache_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-default-native-control-01a20b61\\v1\\context\\scripts\\linux_trade_portal_data.py",
+      "sha256": "b94dc042be5b822f0f7aac3608632ae1c713463cb3af375dea17fc4580fb2a2d",
+      "size": 28358,
+      "new": false
+    },
+    "scripts/native_default_ca.py": {
+      "cache_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-default-native-control-01a20b61\\v1\\source\\scripts\\native_default_ca.py",
+      "sha256": "745a53f942dcccf3b648b52a6045206501ed9d6e80af09701ecae7ee003d7e36",
+      "size": 1342,
+      "new": true
+    },
+    "tests/unit/service/default_ca_native_controls.py": {
+      "cache_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-default-native-control-01a20b61\\v1\\source\\tests\\unit\\service\\default_ca_native_controls.py",
+      "sha256": "591d1698a0bf3b377e18d78d3bee8793f7da3e29ad53ebee099c69ee98d63531",
+      "size": 34006,
+      "new": true
+    },
+    "tests/unit/service/default_ca_native_inputs.py": {
+      "cache_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-default-native-control-01a20b61\\v1\\source\\tests\\unit\\service\\default_ca_native_inputs.py",
+      "sha256": "271050e63085ab2fd99f043d0a53fac76c239fcb42091fede2e6676f37460ca3",
+      "size": 2846,
+      "new": true
+    },
+    "tests/unit/service/default_ca_native_issuer.py": {
+      "cache_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-default-native-control-01a20b61\\v1\\source\\tests\\unit\\service\\default_ca_native_issuer.py",
+      "sha256": "d63c9cc54ed9fe6d3b0682a6a1e7d442081d52715d8dc1bfcdf7122ff30dba64",
+      "size": 8708,
+      "new": true
+    },
+    "tests/unit/service/test_default_ca_native_controls.py": {
+      "cache_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-default-native-control-01a20b61\\v1\\source\\tests\\unit\\service\\test_default_ca_native_controls.py",
+      "sha256": "6d2648ebd0593fae2fe60fcb08b1fa198403c7e5f38cf93e01e4ada80df99ec6",
+      "size": 4762,
+      "new": true
+    }
+  },
+  "context_delta_actual_checks": {
+    "scripts/linux_gate.py": {
+      "before_sha256": "d52f82a70ded3fb8ec044900f429c1c28653d6f8ca2acf3b6839d099d8653182",
+      "after_sha256": "56083f3f1a41b3f40922ef6034984ab0e27e974cc28c747f67b3c3e89e73bec3",
+      "changed_nodes": [
+        "router_role_inner_main",
+        "router_role_main"
+      ],
+      "added_nodes": [],
+      "all_other_AST_held": true
+    },
+    "scripts/linux_trade_portal_control.py": {
+      "before_sha256": "10390cb80e37af9c65cabce74f9a53bf6d566200912b3c3d5caea11c1bd0aaa8",
+      "after_sha256": "de7648babefe5d1dbebaaeee0a9d4d6399dae6005570e56e1281bbc6e735adad",
+      "changed_nodes": [
+        "Name(id='EXPORT_SOURCE', ctx=Store())",
+        "_retire_graph",
+        "findings",
+        "fresh_artifacts",
+        "payload_document",
+        "run"
+      ],
+      "added_nodes": [
+        "_default_module",
+        "payload_pins"
+      ],
+      "all_other_AST_held": true
+    },
+    "scripts/linux_trade_portal_data.py": {
+      "before_sha256": "45bdc98f15e9f6e387146fa5227e981ecf4ef455ea8ddb89297f31c120ea2269",
+      "after_sha256": "b94dc042be5b822f0f7aac3608632ae1c713463cb3af375dea17fc4580fb2a2d",
+      "changed_nodes": [
+        "retire_fresh_prefix"
+      ],
+      "added_nodes": [],
+      "all_other_AST_held": true
+    }
+  },
+  "source_zip": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-default-native-control-01a20b61\\v1\\NATIVE-DEFAULT-DELIVERY.zip",
+    "sha256": "c366a28cfdef56290890cbbd2f66e6815bcc7ae5c4a8583522f0b515e134eaaa",
+    "crc_all_members_verified": true,
+    "members": 175,
+    "all9_manifest_source_members_byte_equal": true
+  },
+  "patch": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-default-native-control-01a20b61\\v1\\native-default-proposal.patch",
+    "sha256": "2f442a33e8ecc442e4207ead7921b8040d2f18941737db7ea862515fb4356327"
+  },
+  "static_only_receipt": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-default-native-control-01a20b61\\v1\\static\\DELIVERY-STATIC.json",
+    "sha256": "23fc588ffe17e80ce6a2ba929e392d83e288a2a157a7b886a2c2d0c41addea4c",
+    "runtime_jobs": 0,
+    "native_jobs": 0
+  },
+  "findings": [
+    {
+      "id": "P2_TEMPORARY_KEY_PIPE_CUSTODY",
+      "priority": "P2",
+      "path": "tests/unit/service/default_ca_native_controls.py",
+      "lines": [
+        626,
+        639,
+        640,
+        642,
+        646,
+        648
+      ],
+      "source_sha256": "591d1698a0bf3b377e18d78d3bee8793f7da3e29ad53ebee099c69ee98d63531",
+      "first_actual_failure": "Runtime UNRUN; concrete source ownership path, no fabricated native result.",
+      "finding": "_launch sets incoming=-1 before os.close(closing). If the actual key-pipe descriptor remains open or closure is unknown when close raises, the child is retired but finally skips that descriptor, and no retained FD/debt owner exists. This is real key-pipe resource custody, not own-DATA authentication.",
+      "causal_oracle": "Ordinary Linux actual FD plus owned child through declared launch/pipe seam; declared close failure while descriptor remains open/uncertain. Require exact initiating error, independent child retirement, and retained uncertain FD ownership/debt without retrying a reused numeric FD. No Root/UID/capability mock or native acceptance.",
+      "minimal_fix": "Retire the temporary pipe before transfer; prove EBADF if closure throws or retain actual uncertainty debt with no further births. Do not clear custody before a successful or physically confirmed close."
+    },
+    {
+      "id": "P2_COMPLETED_CANCEL_CHILD_SIGTERM_RACE",
+      "priority": "P2",
+      "path": "tests/unit/service/default_ca_native_controls.py",
+      "lines": [
+        380,
+        396,
+        485,
+        493,
+        494,
+        495,
+        517,
+        518,
+        540,
+        548,
+        549,
+        562,
+        568,
+        705,
+        708,
+        709
+      ],
+      "source_sha256": "591d1698a0bf3b377e18d78d3bee8793f7da3e29ad53ebee099c69ee98d63531",
+      "first_actual_failure": "Runtime UNRUN; actual native cancel child reports completion before its final cleanup/natural exit.",
+      "finding": "_cancel_owned_worker observes CANCEL_REPORT then close calls stop, sending SIGTERM if pidfd is not yet terminal. owner_role writes the report only after Supervisor.serve returned/restored original signal handlers, then still performs finally cleanup. A healthy child can therefore be SIGTERMed with default disposition during this window, interrupt cleanup and fail expected exit0.",
+      "supporting_original_contract": {
+        "path": "deploy/router/supervisor.py",
+        "lines": [
+          4497,
+          4510,
+          4511,
+          4559,
+          4561
+        ],
+        "sha256": "6be4cdd907fe52eb545dc6dd3cb790f10fa7831f8f8e89d17c639c59d4d05c65",
+        "fact": "Original serve owns signal handlers only during its watch and restores previous handlers on return."
+      },
+      "causal_oracle": "Ordinary real child with default SIGTERM, actual report/cleanup barrier and real pidfd; observe report before releasing cleanup/natural exit. The already-completing join must preserve exit0/cleanup without signaling. No actual native Root or issuer simulation.",
+      "minimal_fix": "Separate bounded natural-exit join for already-completing cancel child from deliberate graceful stop for still-running owner/issuer. Retain original pidfd/outer resource owner and deadlines through uncertain retirement."
+    },
+    {
+      "id": "P2_FUNCTIONAL_HORIZON_REFRESH",
+      "priority": "P2",
+      "path": "tests/unit/service/default_ca_native_controls.py",
+      "lines": [
+        193,
+        194,
+        197,
+        198,
+        199,
+        215,
+        218,
+        221,
+        237,
+        243,
+        245,
+        272,
+        273,
+        276
+      ],
+      "source_sha256": "591d1698a0bf3b377e18d78d3bee8793f7da3e29ad53ebee099c69ee98d63531",
+      "first_actual_failure": "Runtime UNRUN; fixture functional-budget custody mismatch, not a production17 failure or measured native timeout.",
+      "finding": "_control sets timeout before connect and sends without a fresh remaining check, so actual status/restart bytes can be written after that budget expired during connect. _running and _ready_handshake also create fresh inner30s budgets rather than carrying their original outer60s/30s horizon and can accept results after outer expiry.",
+      "causal_oracle": "Ordinary connected socket and declared central/native Clock seam; consume the original horizon during connect/retry, require no bytes after expiry and no success acceptance or renewed deadline. Preserve healthy ordinary socket positive.",
+      "minimal_fix": "Carry one original retry Budget/deadline across the loop and nested operations, fresh remaining before actual send and accepted result. Do not change original outer180s or invent production timing budgets.",
+      "author_contract_corroboration": "Source17 author independently read issuer/inputs/remaining Source17 assumptions and confirmed this same functional seam; this is corroboration, not a second independent integrated review."
+    }
+  ],
+  "simplification_baseline_correction": {
+    "path": "tests/unit/service/default_ca_native_controls.py",
+    "lines": [
+      729,
+      730,
+      731,
+      732
+    ],
+    "issue": "New sys.modules identity authentication of custody is canceled own-Code defining-origin authentication.",
+    "fix": "Remove this redundant check; retain actual Root/UID/caps/original case route/timer/namespace/FD/process ownership. No replacement own-Code/DATA fence requested."
+  },
+  "sound_or_held_boundaries": [
+    "Existing original core-trade-portal case/Phase6 target test/180s/Gate predicates and source_clock held except two explicit companion pin/courier additions; no new public Root command/target interface.",
+    "Original _RoleChildren direct-child wait/subreaper authority retains descendants; default prefixes retire only after all child retirement, failed retirement holds DATA/window and no CLEAN is emitted.",
+    "Literal fixed5 additional prefixes use original held parents and preabsence/OwnedPrefix owners; original6 RolePrefixes/install/hash-locked wheels reused, no production existing state adoption.",
+    "Issuer uses original actual1010 native bootstrap admission, FIFO3 and Root0400 metadata4/5/6, real Bound verifier/FileVault/Ledger/PA1 and complete original retained CA; same-CA reopen does not recreate missing/expired existing CA.",
+    "Root/publicCA request and CSR -> original Root0600 key/readonly sealed0400 FD7 -> actual1002 anonymous TLS loader remain unchanged Source17 mechanisms. Private CA/key is not exported; fixture synthetic intake is explicit DATA.",
+    "Actual issuer STOP/CONT is pidfd-owned, UID/birth/observed at read; in-flight worker socket/UID/birth/original operation deadline is captured before cancellation. These new controls remain native UNRUN.",
+    "Default production budgetsNone/HOLD, actual installed IMAGE/default activation/SF1/calendar renewal/device CA trust/PAPER/fullphase acceptance are explicitly not claimed."
+  ],
+  "other_contract_pass": "Source17 AUTHOR read found no additional issuer/inputs/Source17 constructor/stop/recovery mismatch. All9 inputs and actual original resource/API contracts read independently here.",
+  "remaining_acceptance": [
+    "All3 P2 cause-before-fix controls and minimal repairs; remove canceled module-identity check; preserve immutable8c20/c366 proposal.",
+    "Actual tracked contextual adoption and exact clean head needed for final same-review source matching; CACHE is not source0.",
+    "Current bounded helper9b/c7f2 exact Graph consumer pin and all current source/wheel/Kernel/IMAGE/profile inputs must join; old91c8 dependency remains knowingly unbound in this proposal.",
+    "Shared full pre-gate and affected B/required A after temporary P5 tool custody returns, ordinary driver controls and meaningful cleanup mutant; no known-bad native run.",
+    "Fresh actual Phase6=test native profile/capabilities/listeners/sourceclosure and original180s/router load remain unmeasured; native may honestly refuse before effects.",
+    "Actual installed-image/default/SF1/production timing proposal/device trust/pairing/renewal/whole Phase6/PAPERdurability/restart/finaltrain/release/deploy stay open."
+  ],
+  "review_actions": {
+    "tracked_source_or_tool_edits": false,
+    "product_imports_or_Windows_tests": false,
+    "Docker_native_SSH": false,
+    "keys_modes_ownership_changes": false,
+    "Root_ACK_retire": false,
+    "cache_evidence_only": true
+  },
+  "sync": {
+    "start_session": 27672,
+    "start": "LOCK_HELD exit1, lock preserved",
+    "finish": "normal sync after recording pending"
+  },
+  "acceptance": {
+    "cache_review_complete": true,
+    "actual_source_closed0": false,
+    "runtime_qualification": false,
+    "native": false,
+    "default": false,
+    "phase": false
+  }
+}

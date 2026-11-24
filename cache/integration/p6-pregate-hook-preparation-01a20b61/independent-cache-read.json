@@ -1,0 +1,75 @@
+{
+  "recorded_utc": "2026-11-24T17:58:15.530152+00:00",
+  "reviewer": "/root/p6_integrated_review",
+  "review_identity": "Same integrated Phase6 reviewer; CACHE tool preparation read, not installed-tool closure.",
+  "status": "CACHE_HOOK_OPEN_P2_DIFF_SECTION_STATE",
+  "candidate_sha256": "ec2cb102b49e831368143205541d6f4eb1e7cb9f0e9287754455fd14f15b9408",
+  "module_sha256": "88a43925104dd7a1b6b1494a8f3afded66164623f836db9a13348ab82a6a6210",
+  "before_sha256": "e6e5fadc11c6a72a6a7b4fca14ec96363eb727267b67009c53a0a6696d384628",
+  "manifest": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-pregate-hook-preparation-01a20b61\\DELIVERY.json",
+    "sha256": "79716092425783b4f6616be4fe27c63aee40056332f829c8da7011e9f010d623"
+  },
+  "ownership_note": "DELIVERY P5 temporary-owner text is historical; parent supplies main7b31d44a explicit Root retake/claim after P5 confirmed Sharedpregate unedited/P6 owned. This content review neither changes tool nor grants adoption authority.",
+  "findings": [
+    {
+      "id": "P2_DIFF_CONTENT_HEADER_COLLISION",
+      "priority": "P2",
+      "path": "pregate.py",
+      "function": "changed_python_lines",
+      "finding": "Every line starting +++ is accepted as a destination header, including an added Python source/docstring line whose actual content is ++ b/tests/other.py. Its real unified-diff representation is +++ b/tests/other.py. The parser then assigns later @@ additions to that invented destination instead of the current file. New strict projection and reused Step8 can omit the actual file later hazardous additions; prior Step8 per-file hunk extraction did not lose those spans.",
+      "first_actual_failure": "Source trace only at this record; parent notified before any tool C0. New actual AST-extracted tool-only causal control required; no product runtime or native failure fabricated.",
+      "minimal_causal_diff": "diff --git a/tests/a.py b/tests/a.py\n--- a/tests/a.py\n+++ b/tests/a.py\n@@ -2 +2 @@\n-old docstring text\n+++ b/tests/other.py\n@@ -20 +20,2 @@\n+fields = request.model_dump(mode=\"python\")\n+return AlgoRequest.model_validate(fields, strict=True)\n",
+      "oracle": "Actual valid source puts first content line inside a docstring and later strict model hazard outside it. All added spans2/20/21 must stay attached to tests/a.py, no tests/other.py inventory invented; actual guard must retain later hazard refusal. Add content ---/+++ boundary negatives as appropriate without per-file rescans.",
+      "repair": "Track Git diff file/hunk section state in the existing single pass; recognize file headers only in real header sections, not added content. Preserve protected-name/cache behavior and existing ordinary I/O scope; any intentional edge-case I/O correction must be explicit."
+    }
+  ],
+  "nonblocking_sound_boundaries": [
+    "Pinned module raw bytes read once/registered ModuleType supports dataclasses and no product imports. Module88a is unchanged reviewed finite four-model Python projection helper; JSON wire, unrelated classes and typed restoration remain outside/accepted per63 module controls.",
+    "Actual check_source API receives changed spans, SyntaxError becomes refusal; paths limited to existing src/tests scope.",
+    "Committed raw source cached once, protected-name check before cache lookup or physical read retained.",
+    "All original tool functions except main/_main_with_oracle AST held; original archived currentconsumer314/history80573+8bcc and existing5b guard policy unchanged.",
+    "One global Git diff reused, no per-file replay; quoted space/octal controls test parser additions only, not broader inherited name-only/I/O inventory support."
+  ],
+  "held_original_functions": [
+    "git",
+    "archived_original_pin",
+    "verified_archived_originals",
+    "imports_any",
+    "_scoped_calls",
+    "async_loop_findings",
+    "literal_pass_findings",
+    "load_oracle_guard",
+    "run_fence_guard",
+    "runtime_storage_field_findings"
+  ],
+  "existing_controls": {
+    "hook_report_sha256": "60af4abed8b26bb692383b531e7d96be40110bf609b91af3e98f2c43a5563119",
+    "hook_controls": 27,
+    "historical_controls": 13,
+    "module_controls": 63,
+    "scope": "CACHE text/AST only; current suites omit content/header collision. No actual installed-tool/source0 or product qualification."
+  },
+  "remaining": [
+    "Add measured actual tool-only collision cause before repair and preserve candidateec2cb/27GREEN history.",
+    "Install only under actual Root owner after bounded correction; actual installed bytes plus actual27+newcontrols/C13/module63/readback required for final single integrated tool closure.",
+    "No full pre-gate/product B/A/native/SSH by reviewer; all product/phase gates remain open."
+  ],
+  "actions": {
+    "shared_tool_edits": false,
+    "tracked_source_edits": false,
+    "tool_or_product_test_execution": false,
+    "Docker_native_SSH": false,
+    "cache_record_only": true
+  },
+  "sync": {
+    "start_session": 82474,
+    "terminal": "pending at record; normal lock preserved"
+  },
+  "acceptance": {
+    "installed_tool_CLOSED0": false,
+    "product_qualification": false,
+    "native": false,
+    "phase": false
+  }
+}

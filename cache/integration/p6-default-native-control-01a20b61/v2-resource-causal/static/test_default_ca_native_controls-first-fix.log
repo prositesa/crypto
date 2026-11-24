@@ -1,0 +1,102 @@
+runtime-import-in-type-checking-block: Move import `pathlib.Path` out of type-checking block. Import is used for more than type hinting.
+   --> tests\unit\service\test_default_ca_native_controls.py:25:25
+    |
+ 23 | if TYPE_CHECKING:
+ 24 |     from collections.abc import Iterator
+ 25 |     from pathlib import Path
+    |                         ^^^^
+ 26 |
+ 27 | WAIT = FUNCTIONAL_JOURNAL_WAIT_MS / 1000
+    |
+   ::: tests\unit\service\test_default_ca_native_controls.py:162:44
+    |
+160 |     script = tmp_path / "ordinary-child.py"
+161 |     script.write_text("import os\nassert os.getuid() == " + str(os.getuid()) + "\nos.close(3)\n", encoding="ascii")
+162 |     monkeypatch.setattr(control, "PYTHON", Path(sys.executable))
+    |                                            ---- Used at runtime here
+163 |     monkeypatch.setattr(control, "ENTRY", script)
+164 |     keys = kernel.KeyPayload(bytearray(b"declared ordinary pipe DATA\n"))
+    |
+help: Move out of type-checking block
+
+line-too-long: Line too long (114 > 100)
+   --> tests\unit\service\test_default_ca_native_controls.py:154:101
+    |
+154 | def _ordinary_launch_data(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> tuple[kernel.KeyPayload, list[int]]:
+    |                                                                                                     ^^^^^^^^^^^^^^
+155 |     """Original pipe/fork mechanics with physically ordinary own-UID test DATA.
+    |
+
+line-too-long: Line too long (115 > 100)
+   --> tests\unit\service\test_default_ca_native_controls.py:161:101
+    |
+159 |     """
+160 |     script = tmp_path / "ordinary-child.py"
+161 |     script.write_text("import os\nassert os.getuid() == " + str(os.getuid()) + "\nos.close(3)\n", encoding="ascii")
+    |                                                                                                     ^^^^^^^^^^^^^^^
+162 |     monkeypatch.setattr(control, "PYTHON", Path(sys.executable))
+163 |     monkeypatch.setattr(control, "ENTRY", script)
+    |
+
+line-too-long: Line too long (123 > 100)
+   --> tests\unit\service\test_default_ca_native_controls.py:179:101
+    |
+179 | def test_launch_key_pipe_close_failure_retains_actual_kernel_debt(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^
+180 |     keys, retained = _ordinary_launch_data(tmp_path, monkeypatch)
+181 |     before_debt = tuple(kernel._SPAWN_CLEANUP_DEBT)
+    |
+
+line-too-long: Line too long (101 > 100)
+   --> tests\unit\service\test_default_ca_native_controls.py:211:101
+    |
+209 |             real_close(descriptor)
+210 |         own = {("fd", descriptor) for descriptor in retained}
+211 |         kernel._SPAWN_CLEANUP_DEBT[:] = [row for row in kernel._SPAWN_CLEANUP_DEBT if row not in own]
+    |                                                                                                     ^
+212 |         assert tuple(kernel._SPAWN_CLEANUP_DEBT) == before_debt
+213 |         keys.close()
+    |
+
+line-too-long: Line too long (101 > 100)
+   --> tests\unit\service\test_default_ca_native_controls.py:216:101
+    |
+216 | def test_launch_key_pipe_real_close_healthy(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    |                                                                                                     ^
+217 |     keys, retained = _ordinary_launch_data(tmp_path, monkeypatch)
+218 |     before = tuple(kernel._SPAWN_CLEANUP_DEBT)
+    |
+
+line-too-long: Line too long (125 > 100)
+   --> tests\unit\service\test_default_ca_native_controls.py:231:101
+    |
+231 | def test_reported_child_finishes_real_cleanup_before_wait_only_join(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^
+232 |     report = tmp_path / "reported"
+233 |     release = tmp_path / "release"
+    |
+
+line-too-long: Line too long (121 > 100)
+   --> tests\unit\service\test_default_ca_native_controls.py:248:101
+    |
+246 |         encoding="ascii",
+247 |     )
+248 |     native = kernel._fork_exec((sys.executable, "-I", "-B", str(script)), Path("/"), control.ENV, None, track_pidfd=True)
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^
+249 |     child = control.OwnedChild(native)
+250 |     children = [child]
+    |
+
+blind-except: Do not catch blind exception: `BaseException`
+   --> tests\unit\service\test_default_ca_native_controls.py:258:16
+    |
+256 |         try:
+257 |             control._finish_reported_child(child, children)
+258 |         except BaseException as failure:
+    |                ^^^^^^^^^^^^^
+259 |             result.append(failure)
+260 |         finally:
+    |
+
+Found 13 errors (4 fixed, 9 remaining).
+No fixes available (1 hidden fix can be enabled with the `--unsafe-fixes` option).

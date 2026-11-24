@@ -1,0 +1,193 @@
+diff --git a/tests/hardening/h3/test_write_paths.py b/tests/hardening/h3/test_write_paths.py
+index 4eb0a6f0afb2094c0ef0a0cac220f415eb50058f..540fc2939bf89e21f4abe34c4f007c74c46dc52e 100644
+--- a/tests/hardening/h3/test_write_paths.py
++++ b/tests/hardening/h3/test_write_paths.py
+@@ -262,15 +262,73 @@ def _named(node: ast.AST, names: frozenset[str]) -> bool:
+     return False
+ 
+ 
++def _annotation_transport_references(annotation: ast.expr | None) -> set[ast.AST]:
++    """Plain type syntax does not call or retain a constructor as a runtime value."""
++    if annotation is None:
++        return set()
++    nodes = tuple(ast.walk(annotation))
++    syntax = (
++        ast.Name,
++        ast.Attribute,
++        ast.BinOp,
++        ast.BitOr,
++        ast.Load,
++        ast.Constant,
++    )
++    if not all(isinstance(node, syntax) for node in nodes):
++        return set()
++    return {node for node in nodes if _named(node, TRANSPORT_NAMES)}
++
++
++def _nonconstructing_transport_references(tree: ast.Module) -> set[ast.AST]:
++    """Ignore unaliased imports, plain annotations and direct-name identity classifications.
++
++    Calls, defaults, returned values, class bases and callable bindings remain
++    ordinary references. The factory-reference scan does not use this treatment.
++    """
++    metadata: set[ast.AST] = set()
++    for node in ast.walk(tree):
++        if isinstance(node, ast.ImportFrom):
++            imports = [alias for alias in node.names if alias.name in TRANSPORT_NAMES]
++            if imports and all(alias.asname is None for alias in imports):
++                metadata.add(node)
++        elif isinstance(node, ast.Compare) and all(
++            isinstance(operator, ast.Is | ast.IsNot) for operator in node.ops
++        ):
++            metadata.update(
++                value
++                for value in (node.left, *node.comparators)
++                if isinstance(value, ast.Name) and value.id in TRANSPORT_NAMES
++            )
++        elif isinstance(node, ast.arg | ast.AnnAssign):
++            metadata.update(_annotation_transport_references(node.annotation))
++        elif isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef):
++            metadata.update(_annotation_transport_references(node.returns))
++    return metadata
++
++
++def _has_transport_reference(tree: ast.Module) -> bool:
++    metadata = _nonconstructing_transport_references(tree)
++    return any(node not in metadata and _named(node, TRANSPORT_NAMES) for node in ast.walk(tree))
++
++
+ def _references(names: frozenset[str], mutants: Mapping[str, str] | None = None) -> set[str]:
+-    """Every src file that calls, loads, imports or aliases one of ``names``; ``mutants``
+-    answers a file's text in memory (label -> source) for the mutation below."""
++    """Locate callable uses; transport-only nonconstructing metadata is separate.
++
++    ``mutants`` answers a file's text in memory (label -> source) for the mutation below.
++    Factory references retain their original import/load/alias treatment.
++    """
+     sites: set[str] = set()
+     for path in python_files("src"):
+         label = label_of(path)
+         source = (mutants or {}).get(label)
+         tree = ast.parse(source) if source is not None else parse_source(path.read_bytes(), label)
+-        if any(_named(node, names) for node in ast.walk(tree)):
++        referenced = (
++            _has_transport_reference(tree)
++            if names == TRANSPORT_NAMES
++            else any(_named(node, names) for node in ast.walk(tree))
++        )
++        if referenced:
+             sites.add(label)
+     return sites
+ 
+@@ -291,7 +349,7 @@ def _calls_of(names: frozenset[str]) -> set[str]:
+ 
+ def assert_factory_pinned(mutants: Mapping[str, str] | None = None) -> None:
+     """Only the spied sites name the factory (an alias or an import-time binding included), and
+-    no file outside the transport package names a real transport class at all."""
++    no outside file constructs or binds a real transport class; metadata grants no callable."""
+     assert _references(FACTORY_NAMES, mutants) - {FACTORY_LABEL} == FACTORY_REFERENCES
+     outside = {
+         label
+@@ -1500,3 +1558,102 @@ def test_mutation_emergency_mode_given_a_trade_face_while_locked_acts(
+     with pytest.raises(AssertionError):
+         assert (account.calls, account.listings) == ([], 0)
+     assert log.rows == []
++
++
++@pytest.mark.parametrize(
++    "metadata",
++    [
++        "",
++        "def check(value): return type(value) is Httpx2Transport",
++        "def check(value): return type(value) is not Httpx2Transport",
++        "def check(value): return Httpx2Transport is type(value)",
++        "def check(value): return value is Httpx2Transport",
++        "def borrow(value: Httpx2Transport) -> Httpx2Transport: return value",
++        "borrowed: Httpx2Transport | None = None",
++        "borrowed: Httpx2Transport",
++        'def borrow(value: "Httpx2Transport") -> "Httpx2Transport": return value',
++    ],
++    ids=(
++        "unaliased-import",
++        "identity",
++        "identity-not",
++        "reverse-identity",
++        "value-identity",
++        "annotation",
++        "optional-annotation",
++        "field-annotation",
++        "string-annotation",
++    ),
++)
++def test_transport_metadata_neither_constructs_nor_escapes_a_callable(metadata: str) -> None:
++    source = (
++        "from trader.adapters.base.transport.httpx2_transport import Httpx2Transport\n" + metadata
++    )
++    assert not _has_transport_reference(ast.parse(source))
++
++
++@pytest.mark.parametrize(
++    "use",
++    [
++        "def build(settings, clock): return Httpx2Transport(settings, clock)",
++        "def build(other, settings, clock): return other.Httpx2Transport(settings, clock)",
++        "def check(value): return value is provider.Httpx2Transport",
++        "CAPTURED = Httpx2Transport",
++        "CAPTURED = other.Httpx2Transport",
++        "from trader.adapters.base.transport.httpx2_transport import Httpx2Transport as borrowed",
++        "def borrow(): return Httpx2Transport",
++        "def borrow(factory=Httpx2Transport): return factory",
++        "CALLBACK = lambda: Httpx2Transport",
++        "captured: type = Httpx2Transport",
++        "def borrow(value: Httpx2Transport(settings, clock)): pass",
++        "def borrow(value: capture(Httpx2Transport)): pass",
++        "value: Builder[Httpx2Transport]",
++        "def borrow(value: (captured := Httpx2Transport)): pass",
++        "class Derived(Httpx2Transport): pass",
++        "type Alias = Httpx2Transport",
++        "ALIASES = (Httpx2Transport,)",
++    ],
++    ids=(
++        "constructor",
++        "qualified-constructor",
++        "qualified-runtime-reference",
++        "import-time-binding",
++        "qualified-binding",
++        "aliased-import",
++        "returned-callable",
++        "default-binding",
++        "lambda-escape",
++        "annotated-binding",
++        "annotation-constructor",
++        "annotation-callable-argument",
++        "annotation-subscript-escape",
++        "annotation-named-binding",
++        "class-base",
++        "type-alias",
++        "collection-escape",
++    ),
++)
++def test_transport_callable_uses_still_reach_the_seam_pin(use: str) -> None:
++    source = "from trader.adapters.base.transport.httpx2_transport import Httpx2Transport\n" + use
++    assert _has_transport_reference(ast.parse(source))
++
++
++def test_mutation_borrowed_type_metadata_does_not_hide_an_unspied_constructor() -> None:
++    label = "src/trader/sys/service/paper_service.py"
++    source = (ROOT / label).read_text(encoding="utf-8")
++    source += (
++        "\n\ndef _h3_unspied_transport(settings, clock):\n"
++        "    return Httpx2Transport(settings, clock)\n"
++    )
++    with pytest.raises(AssertionError):
++        assert_factory_pinned({label: source})
++
++
++def test_transport_metadata_treatment_never_exempts_a_factory_reference() -> None:
++    source = (ROOT / RECON_LABEL).read_text(encoding="utf-8")
++    source += (
++        "\nfrom trader.adapters.base.transport.factory import create_transport\n"
++        "def _h3_factory_annotation(value: create_transport): return value\n"
++    )
++    with pytest.raises(AssertionError):
++        assert_factory_pinned({RECON_LABEL: source})

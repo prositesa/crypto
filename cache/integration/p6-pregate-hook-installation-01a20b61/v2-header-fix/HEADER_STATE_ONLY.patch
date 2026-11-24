@@ -1,0 +1,24 @@
+--- a/pregate.py
++++ b/pregate.py
+@@ -319,8 +319,12 @@
+     """Reuse one original diff for added-line spans and unchanged I/O classification."""
+     added, io_files = {}, set()
+     current, destination = None, None
++    in_header = False
+     for line in diff.splitlines():
+-        if line.startswith("+++ "):
++        if line.startswith("diff --git "):
++            current, destination = None, None
++            in_header = True
++        elif in_header and line.startswith("+++ "):
+             current = line[6:] if line.startswith("+++ b/") else None
+             path = line[4:]
+             if path.startswith('"'):
+@@ -335,6 +339,7 @@
+             if destination is not None:
+                 added.setdefault(destination, set())
+         elif line.startswith("@@") and destination is not None:
++            in_header = False
+             spec = line.split("+", 1)[1].split(" ", 1)[0]
+             first, _, count = spec.partition(",")
+             added[destination].update(range(int(first), int(first) + (int(count) if count else 1)))

@@ -1,0 +1,30 @@
+{
+  "status": "STATIC_PREPARATION_NOT_RUNTIME",
+  "source_sha256": "25754e7580bfa8cf039a343bf37a50d0d521349e7a068a48b95e2671ac5abd57",
+  "rows": [
+    {
+      "name": "ruff",
+      "exit": 0,
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--no-cache",
+        "--stdin-filename",
+        "tests/hardening/h3/test_write_paths.py",
+        "-"
+      ]
+    },
+    {
+      "name": "format",
+      "exit": 0,
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "--stdin-filename",
+        "tests/hardening/h3/test_write_paths.py",
+        "-"
+      ]
+    }
+  ]
+}

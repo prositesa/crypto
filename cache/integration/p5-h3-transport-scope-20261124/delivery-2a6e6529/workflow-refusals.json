@@ -1,0 +1,12 @@
+{
+  "scope": "WORKFLOW_PREPARATION_ONLY",
+  "claim_anchor_refusal": {
+    "before_sha256": "9269ba02bd9c1dcf578d131bf0bc0bf62a70fff24dcac12f7dc61bddecd6545d",
+    "reason": "Expected one Phase5 row, actual immutable2861 has two; assert before write/commit so no tracked edit occurred.",
+    "repair": "Use the unique existing Task table header."
+  },
+  "read_inventory_refusal": {
+    "reason": "Broad project-cache filename inventory encountered protected report directories; not treated as absence.",
+    "next": "Use the exact already-found h3-nonconstructor-proposal project path."
+  }
+}

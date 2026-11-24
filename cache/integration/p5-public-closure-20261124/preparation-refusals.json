@@ -1,0 +1,16 @@
+{
+  "source_writes_outside_lease": false,
+  "product_import_or_runtime": false,
+  "refusals": [
+    {
+      "kind": "ZIP_MEMBER_LAYOUT",
+      "actual": "source/ and base6b/ prefixes",
+      "fix": "Explicit member-prefix and hash checks before adoption"
+    },
+    {
+      "kind": "RAW_GIT_PORCELAIN",
+      "actual": "generic text helper strips leading first-status whitespace",
+      "fix": "Raw --porcelain=v1 -z bytes, status-column guard and exact owned-path check"
+    }
+  ]
+}

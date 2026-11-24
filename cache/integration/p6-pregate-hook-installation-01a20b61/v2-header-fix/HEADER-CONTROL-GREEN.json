@@ -1,0 +1,41 @@
+{
+  "recorded_utc": "2026-11-24T18:01:31.078986+00:00",
+  "status": "GREEN",
+  "expected_refusal_control": true,
+  "actual_installed_tool": "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\pregate.py",
+  "actual_tool_sha256": "15fdb4338dc02e17cba0b00d64136e00f155c1128cb9985a9556f00923d093cc",
+  "actual_helper_sha256": "88a43925104dd7a1b6b1494a8f3afded66164623f836db9a13348ab82a6a6210",
+  "extracts_actual_installed_functions": [
+    "changed_python_lines",
+    "load_projection_guard",
+    "strict_projection_findings"
+  ],
+  "real_git_U0": "diff --git a/tests/control_example.py b/tests/control_example.py\nindex d518ec7..56106ff 100644\n--- a/tests/control_example.py\n+++ b/tests/control_example.py\n@@ -2 +2 @@\n-old metadata text.\n+++ b/tests/decoy.py\n@@ -19 +19,2 @@ def project(request: AlgoRequest):\n-    return request\n+    fields = request.model_dump(mode=\"python\")\n+    return AlgoRequest.model_validate(fields, strict=True)\n",
+  "valid_python_before_and_after": true,
+  "actual_added_map": {
+    "tests/control_example.py": [
+      2,
+      19,
+      20
+    ]
+  },
+  "expected_added_map": {
+    "tests/control_example.py": [
+      2,
+      19,
+      20
+    ]
+  },
+  "actual_hook_findings": [
+    "tests/control_example.py:20: strict Python trader_domain.venue_models.AlgoRequest: recursive model_dump loses native dispatch_key, key"
+  ],
+  "matched_positive_findings": [
+    "tests/control_example.py:20: strict Python trader_domain.venue_models.AlgoRequest: recursive model_dump loses native dispatch_key, key"
+  ],
+  "baseline_findings": [],
+  "oracle": "Added docstring content must never change file context; all later additions and their strict projection refusal remain with real destination.",
+  "tool_only": true,
+  "product_imports_execution": false,
+  "full_pregate_qualification_native_ssh": false,
+  "source_script_sha256": "5864de2e36386d46a0f3eda1385e435a82ee1b09003fdb7373c0821996ac60a2"
+}

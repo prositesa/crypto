@@ -3,19 +3,25 @@
   "installer": "pip",
   "targets": {
     "x86_64": {
-      "image": "sha256:cfe2e24a75302a15934d37c2d86412893c0aa934dc3a97cbb439d04c01890ca9",
+      "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
       "python": "3.14.8",
       "pip": "26.2.1",
       "glibc": "2.41"
     },
     "aarch64": {
-      "image": "sha256:7f47c8ffd4e70e88f7326b68e7df95109597ef66023a1052b7d1ec18390d2604",
+      "image": "routeros-config-sha256:f4a9c3f03d727dd705729aacfafead02af33b4f8fa852d17be0f933a43974d47",
       "python": "3.14.8",
       "pip": "26.2.1",
       "glibc": "2.41"
     }
   },
-  "uploaded_prior_to": "2026-10-12T00:00:00Z",
+  "pin_change": {
+    "from": "4.15.1",
+    "name": "anyio",
+    "sha256": "c66ae634e0b8228396b801741beb3294326d4b6102f7bba4041c0dfb58c29026",
+    "to": "4.16.0"
+  },
+  "uploaded_prior_to": "2026-11-09T00:00:00Z",
   "locks": {
     "deps/locks/core.lock": [
       {
@@ -42,11 +48,11 @@
       },
       {
         "name": "anyio",
-        "version": "4.15.1",
+        "version": "4.16.0",
         "wheels": [
           {
-            "wheel": "anyio-4.15.1-py3-none-any.whl",
-            "sha256": "6152fdbbf9a77fdec97731721bebf7c4c44f7c29b424b0065826173efc7ed101",
+            "wheel": "anyio-4.16.0-py3-none-any.whl",
+            "sha256": "c66ae634e0b8228396b801741beb3294326d4b6102f7bba4041c0dfb58c29026",
             "arch": "any"
           }
         ]
@@ -345,11 +351,11 @@
       },
       {
         "name": "anyio",
-        "version": "4.15.1",
+        "version": "4.16.0",
         "wheels": [
           {
-            "wheel": "anyio-4.15.1-py3-none-any.whl",
-            "sha256": "6152fdbbf9a77fdec97731721bebf7c4c44f7c29b424b0065826173efc7ed101",
+            "wheel": "anyio-4.16.0-py3-none-any.whl",
+            "sha256": "c66ae634e0b8228396b801741beb3294326d4b6102f7bba4041c0dfb58c29026",
             "arch": "any"
           }
         ]
@@ -511,11 +517,11 @@
       },
       {
         "name": "anyio",
-        "version": "4.15.1",
+        "version": "4.16.0",
         "wheels": [
           {
-            "wheel": "anyio-4.15.1-py3-none-any.whl",
-            "sha256": "6152fdbbf9a77fdec97731721bebf7c4c44f7c29b424b0065826173efc7ed101",
+            "wheel": "anyio-4.16.0-py3-none-any.whl",
+            "sha256": "c66ae634e0b8228396b801741beb3294326d4b6102f7bba4041c0dfb58c29026",
             "arch": "any"
           }
         ]
@@ -703,67 +709,6 @@
         ]
       }
     ],
-    "deps/locks/safebox.lock": [
-      {
-        "name": "cffi",
-        "version": "2.1.1",
-        "wheels": [
-          {
-            "wheel": "cffi-2.1.1-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
-            "sha256": "b0431303acaea1089ad4b3e9ce4e6518193def1118d4073ca848635ee4ea2e96",
-            "arch": "x86_64"
-          },
-          {
-            "wheel": "cffi-2.1.1-cp314-cp314-manylinux2014_aarch64.manylinux_2_17_aarch64.whl",
-            "sha256": "58acb8ab8e295e6c5ea12f888cbb13cf21511ef2a3303a23f4325c29d17fe5c1",
-            "arch": "aarch64"
-          }
-        ]
-      },
-      {
-        "name": "cryptography",
-        "version": "50.0.2",
-        "wheels": [
-          {
-            "wheel": "cryptography-50.0.2-cp311-abi3-manylinux_2_34_x86_64.whl",
-            "sha256": "9dab55f57c74c3cad24c323bacbbd04be4705ba6eb0d92e920b1fc4837ed5079",
-            "arch": "x86_64"
-          },
-          {
-            "wheel": "cryptography-50.0.2-cp311-abi3-manylinux_2_34_aarch64.whl",
-            "sha256": "87e9ce85beb6b328ba370cc6e6aea483c92617b4c95b1d33a49297eb662bfb04",
-            "arch": "aarch64"
-          }
-        ]
-      },
-      {
-        "name": "pycparser",
-        "version": "3.0",
-        "wheels": [
-          {
-            "wheel": "pycparser-3.0-py3-none-any.whl",
-            "sha256": "b727414169a36b7d524c1c3e31839a521725078d7b2ff038656844266160a992",
-            "arch": "any"
-          }
-        ]
-      },
-      {
-        "name": "websockets",
-        "version": "17.2",
-        "wheels": [
-          {
-            "wheel": "websockets-17.2-cp314-cp314-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl",
-            "sha256": "42cbca10f82a8b2fb1536e8a0830ca6ceeb6bb3d8d64b766e0795369135654a8",
-            "arch": "x86_64"
-          },
-          {
-            "wheel": "websockets-17.2-cp314-cp314-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl",
-            "sha256": "c63ff5a21f26bd0e6a8464b53fadbe174825c8718ac14180df45665eaacdb6af",
-            "arch": "aarch64"
-          }
-        ]
-      }
-    ],
     "deps/locks/shim.lock": [
       {
         "name": "annotated-types",
@@ -778,11 +723,11 @@
       },
       {
         "name": "anyio",
-        "version": "4.15.1",
+        "version": "4.16.0",
         "wheels": [
           {
-            "wheel": "anyio-4.15.1-py3-none-any.whl",
-            "sha256": "6152fdbbf9a77fdec97731721bebf7c4c44f7c29b424b0065826173efc7ed101",
+            "wheel": "anyio-4.16.0-py3-none-any.whl",
+            "sha256": "c66ae634e0b8228396b801741beb3294326d4b6102f7bba4041c0dfb58c29026",
             "arch": "any"
           }
         ]
@@ -1130,11 +1075,11 @@
       },
       {
         "name": "anyio",
-        "version": "4.15.1",
+        "version": "4.16.0",
         "wheels": [
           {
-            "wheel": "anyio-4.15.1-py3-none-any.whl",
-            "sha256": "6152fdbbf9a77fdec97731721bebf7c4c44f7c29b424b0065826173efc7ed101",
+            "wheel": "anyio-4.16.0-py3-none-any.whl",
+            "sha256": "c66ae634e0b8228396b801741beb3294326d4b6102f7bba4041c0dfb58c29026",
             "arch": "any"
           }
         ]
@@ -1834,11 +1779,11 @@
       },
       {
         "name": "anyio",
-        "version": "4.15.1",
+        "version": "4.16.0",
         "wheels": [
           {
-            "wheel": "anyio-4.15.1-py3-none-any.whl",
-            "sha256": "6152fdbbf9a77fdec97731721bebf7c4c44f7c29b424b0065826173efc7ed101",
+            "wheel": "anyio-4.16.0-py3-none-any.whl",
+            "sha256": "c66ae634e0b8228396b801741beb3294326d4b6102f7bba4041c0dfb58c29026",
             "arch": "any"
           }
         ]
@@ -2215,6 +2160,67 @@
           {
             "wheel": "uvicorn-0.54.0-py3-none-any.whl",
             "sha256": "505bdb0f318731d45f1f712071fc781a8981f6847a31c902c9f5e652d4f67faf",
+            "arch": "any"
+          }
+        ]
+      },
+      {
+        "name": "websockets",
+        "version": "17.2",
+        "wheels": [
+          {
+            "wheel": "websockets-17.2-cp314-cp314-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl",
+            "sha256": "42cbca10f82a8b2fb1536e8a0830ca6ceeb6bb3d8d64b766e0795369135654a8",
+            "arch": "x86_64"
+          },
+          {
+            "wheel": "websockets-17.2-cp314-cp314-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl",
+            "sha256": "c63ff5a21f26bd0e6a8464b53fadbe174825c8718ac14180df45665eaacdb6af",
+            "arch": "aarch64"
+          }
+        ]
+      }
+    ],
+    "deps/locks/safebox.lock": [
+      {
+        "name": "cffi",
+        "version": "2.1.1",
+        "wheels": [
+          {
+            "wheel": "cffi-2.1.1-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+            "sha256": "b0431303acaea1089ad4b3e9ce4e6518193def1118d4073ca848635ee4ea2e96",
+            "arch": "x86_64"
+          },
+          {
+            "wheel": "cffi-2.1.1-cp314-cp314-manylinux2014_aarch64.manylinux_2_17_aarch64.whl",
+            "sha256": "58acb8ab8e295e6c5ea12f888cbb13cf21511ef2a3303a23f4325c29d17fe5c1",
+            "arch": "aarch64"
+          }
+        ]
+      },
+      {
+        "name": "cryptography",
+        "version": "50.0.2",
+        "wheels": [
+          {
+            "wheel": "cryptography-50.0.2-cp311-abi3-manylinux_2_34_x86_64.whl",
+            "sha256": "9dab55f57c74c3cad24c323bacbbd04be4705ba6eb0d92e920b1fc4837ed5079",
+            "arch": "x86_64"
+          },
+          {
+            "wheel": "cryptography-50.0.2-cp311-abi3-manylinux_2_34_aarch64.whl",
+            "sha256": "87e9ce85beb6b328ba370cc6e6aea483c92617b4c95b1d33a49297eb662bfb04",
+            "arch": "aarch64"
+          }
+        ]
+      },
+      {
+        "name": "pycparser",
+        "version": "3.0",
+        "wheels": [
+          {
+            "wheel": "pycparser-3.0-py3-none-any.whl",
+            "sha256": "b727414169a36b7d524c1c3e31839a521725078d7b2ff038656844266160a992",
             "arch": "any"
           }
         ]

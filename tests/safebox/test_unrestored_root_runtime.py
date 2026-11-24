@@ -23,6 +23,7 @@ from trader_safebox.gate.admission import AcceptedConnection
 from trader_safebox.gate.server import Listener, Protected, ProtectError, ServerError
 from trader_safebox.vault.clock import SystemClock
 from trader_safebox.vault.import_legacy import ImportOwner
+from trader_safebox.vault.init_owner import InitOwner
 from trader_safebox.vault.vaultkey import KeyIntake, VaultKey
 
 CHILD = """
@@ -651,8 +652,9 @@ def test_retained_import_intake_wipes_both_masters_on_owned_failure(
     monkeypatch.setattr(bootstrap, "read_key_intake", lambda _fd: intake)
     monkeypatch.setattr(sys, "argv", ["bootstrap.py"])
 
-    def fail_maintenance(*, import_owner: ImportOwner) -> int:
+    def fail_maintenance(*, import_owner: ImportOwner, init_owner: InitOwner) -> int:
         assert type(import_owner) is ImportOwner
+        assert type(init_owner) is InitOwner
         observed.append(import_owner)
         assert not current.is_wiped
         assert not following.is_wiped

@@ -2212,3 +2212,429 @@ def test_source_reap_cleanup_failure_retires_numeric_runtime_before_next_tick(  
                         original_close(descriptor)
             if group.pidfd is not None:
                 group.close()
+
+
+# --- ROLE=workshop mount observation (ROOT_BENCH_LEAF_ACK S2.1, Q-B9, Q-B13) ---------------------
+
+
+class _MountCensus:
+    """DATA stand-in of the guarded procfs census: its fixed mountinfo bytes, checked, closed."""
+
+    def __init__(self, mounts: bytes) -> None:
+        self.mounts = mounts
+        self.checked = 0
+        self.closed = 0
+
+    def check(self) -> None:
+        self.checked += 1
+
+    def close(self) -> None:
+        self.closed += 1
+
+
+@dataclass(frozen=True)
+class _Vfs:
+    f_flag: int
+
+
+class _MountOs:
+    """The kernel's view of ``os``: euid and statvfs are DATA; every other name is the real one."""
+
+    def __init__(self, euid: int, readonly: frozenset[bytes]) -> None:
+        self.euid = euid
+        self.readonly = readonly
+
+    def geteuid(self) -> int:
+        return self.euid
+
+    def statvfs(self, path: bytes) -> _Vfs:
+        return _Vfs(os.ST_RDONLY if path in self.readonly else 0)
+
+    def __getattr__(self, name: str) -> object:
+        return getattr(os, name)
+
+
+_ROOT_ID = 24  # the one visible container root mount's kernel mount ID (field 1)
+
+
+def _mount_line(
+    mount_id: int,
+    device: str,
+    root: str,
+    point: str,
+    options: str = "rw",
+    *,
+    parent: int = _ROOT_ID,
+) -> bytes:
+    """One mountinfo line; ``parent`` is field 2, the kernel ID of the mount it sits on."""
+    return (
+        f"{mount_id} {parent} {device} {root} {point} {options},relatime shared:{mount_id} - "
+        "ext4 /dev/nvme1n1 rw"
+    ).encode("ascii")
+
+
+_ROOTFS = f"{_ROOT_ID} 1 0:31 / / rw,relatime - overlay overlay rw".encode("ascii")
+_SI = _mount_line(36, "259:3", "/workshop/data", "/data/si")
+_SI_OUT = _mount_line(37, "259:3", "/si-out", "/data/si-out")
+
+
+def _observe(
+    monkeypatch: pytest.MonkeyPatch,
+    lines: list[bytes],
+    *,
+    euid: int = 0,
+    readonly: frozenset[bytes] = frozenset(),
+) -> tuple[bool, _MountCensus]:
+    census = _MountCensus(b"\n".join(lines) + b"\n")
+    monkeypatch.setattr(sup, "_ProcCensus", lambda: census)
+    monkeypatch.setattr(sup, "os", _MountOs(euid, readonly))
+    return sup.workshop_mount_observation(), census
+
+
+def _with(*extra: bytes) -> list[bytes]:
+    return [_ROOTFS, _SI, _SI_OUT, *extra]
+
+
+_NONE: frozenset[bytes] = frozenset()
+_LAYOUTS: dict[str, tuple[list[bytes], frozenset[bytes], bool]] = {
+    "the-two-leaf-mounts": (_with(), _NONE, True),
+    "the-two-leaf-mounts-in-another-line-order": ([_SI_OUT, _SI, _ROOTFS], _NONE, True),
+    "a-mount-outside-data-is-not-counted": (
+        _with(_mount_line(40, "0:50", "/", "/run/elsewhere")),
+        _NONE,
+        True,
+    ),
+    "si-missing": ([_ROOTFS, _SI_OUT], _NONE, False),
+    "si-twice": (_with(_mount_line(38, "259:4", "/again", "/data/si", parent=36)), _NONE, False),
+    "si-ro-option": (
+        [_ROOTFS, _mount_line(36, "259:3", "/workshop/data", "/data/si", "ro"), _SI_OUT],
+        _NONE,
+        False,
+    ),
+    "si-ro-statvfs": (_with(), frozenset({b"/data/si"}), False),
+    "si-out-missing": ([_ROOTFS, _SI], _NONE, False),
+    "si-out-twice": (
+        _with(_mount_line(39, "259:4", "/again", "/data/si-out", parent=37)),
+        _NONE,
+        False,
+    ),
+    "si-out-ro-option": (
+        [_ROOTFS, _SI, _mount_line(37, "259:3", "/si-out", "/data/si-out", "ro")],
+        _NONE,
+        False,
+    ),
+    "si-out-ro-statvfs": (_with(), frozenset({b"/data/si-out"}), False),
+    "foreign-sb": (_with(_mount_line(40, "259:3", "/sb", "/data/sb")), _NONE, False),
+    "foreign-state": (_with(_mount_line(40, "259:3", "/vps/state", "/data/state")), _NONE, False),
+    "foreign-vault": (_with(_mount_line(40, "259:3", "/vps/vault", "/data/vault")), _NONE, False),
+    "other-data-mount": (_with(_mount_line(40, "259:4", "/brain", "/data/brain")), _NONE, False),
+    "nested-under-si": (
+        _with(_mount_line(40, "259:4", "/x", "/data/si/keys", parent=36)),
+        _NONE,
+        False,
+    ),
+    "nested-alias-under-si-out": (
+        _with(_mount_line(40, "259:3", "/workshop/data", "/data/si-out/alias", parent=37)),
+        _NONE,
+        False,
+    ),
+    "escaped-name-is-not-si": (
+        [_ROOTFS, _mount_line(36, "259:3", "/workshop/data", "/data/si\\040x"), _SI_OUT],
+        _NONE,
+        False,
+    ),
+}
+
+
+@pytest.mark.parametrize("layout", sorted(_LAYOUTS))
+def test_workshop_mount_observation_requires_one_rw_si_one_rw_si_out_and_no_foreign_mount(
+    monkeypatch: pytest.MonkeyPatch, layout: str
+) -> None:
+    lines, readonly, expected = _LAYOUTS[layout]
+    observed, census = _observe(monkeypatch, lines, readonly=readonly)
+    assert observed is expected
+    assert (census.checked, census.closed) == (1, 1)  # the census is rechecked, then retired
+
+
+def test_workshop_mount_observation_requires_root_before_any_census(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    def forbidden() -> object:
+        raise AssertionError("no census without the Root observer")
+
+    monkeypatch.setattr(sup, "_ProcCensus", forbidden)
+    monkeypatch.setattr(sup, "os", _MountOs(1000, _NONE))
+    with pytest.raises(sup.SupervisorError, match=r"^workshop mount observer root required$"):
+        sup.workshop_mount_observation()
+
+
+def _leaves(si_parent: int, out_parent: int) -> list[bytes]:
+    return [
+        _mount_line(36, "259:3", "/workshop/data", "/data/si", parent=si_parent),
+        _mount_line(37, "259:3", "/si-out", "/data/si-out", parent=out_parent),
+    ]
+
+
+_DATA_MOUNT = _mount_line(30, "259:3", "/sb", "/data")  # nvme1/sb mounted at /data, first
+_STACKED_DATA = _mount_line(40, "259:5", "/elsewhere", "/data")  # mounted after the leaves
+_ELSEWHERE = _mount_line(41, "0:50", "/", "/run/elsewhere")
+_STACKED_ROOT = b"50 24 0:60 / / rw,relatime - overlay overlay rw"
+
+# ROOT_BENCH_REVIEW_ACK c00d7001 decision2: no mount at /data at all, exactly one visible
+# container root mount, and each leaf's parent mount ID is exactly that root's mount ID.
+_PROVENANCE: dict[str, tuple[list[bytes], bool]] = {
+    "valid-two-leaf-baseline": ([_ROOTFS, *_leaves(_ROOT_ID, _ROOT_ID)], True),
+    "foreign-private-source-at-data-under-the-leaves": (
+        [_ROOTFS, _DATA_MOUNT, *_leaves(30, 30)],
+        False,
+    ),
+    "docker-data-volume-under-the-leaves": (
+        [_ROOTFS, _mount_line(30, "259:3", "/docker/volume", "/data"), *_leaves(30, 30)],
+        False,
+    ),
+    "data-stacked-over-the-leaves-hides-them": (
+        [_ROOTFS, *_leaves(_ROOT_ID, _ROOT_ID), _STACKED_DATA],
+        False,
+    ),
+    "data-stacked-over-the-leaves-listed-first": (
+        [_ROOTFS, _STACKED_DATA, *_leaves(_ROOT_ID, _ROOT_ID)],
+        False,
+    ),
+    "si-parent-is-an-unlisted-mount": ([_ROOTFS, *_leaves(99, _ROOT_ID)], False),
+    "si-out-parent-is-another-visible-mount": (
+        [_ROOTFS, _ELSEWHERE, *_leaves(_ROOT_ID, 41)],
+        False,
+    ),
+    "si-parent-is-si-out": ([_ROOTFS, *_leaves(37, _ROOT_ID)], False),
+    "si-out-parent-is-the-roots-own-parent": ([_ROOTFS, *_leaves(_ROOT_ID, 1)], False),
+    "root-mount-missing": (_leaves(_ROOT_ID, _ROOT_ID), False),
+    "root-mount-stacked-leaves-on-the-first": (
+        [_ROOTFS, _STACKED_ROOT, *_leaves(_ROOT_ID, _ROOT_ID)],
+        False,
+    ),
+    "root-mount-stacked-leaves-on-the-second": (
+        [_ROOTFS, _STACKED_ROOT, *_leaves(50, 50)],
+        False,
+    ),
+}
+
+
+@pytest.mark.parametrize("layout", sorted(_PROVENANCE))
+def test_workshop_mount_observation_requires_both_leaves_on_the_one_container_root_mount(
+    monkeypatch: pytest.MonkeyPatch, layout: str
+) -> None:
+    """Kernel mount IDs, never line order: a /data mount, hidden parent or second root refuse."""
+    lines, expected = _PROVENANCE[layout]
+    observed, census = _observe(monkeypatch, lines)
+    assert observed is expected
+    assert (census.checked, census.closed) == (1, 1)
+
+
+def _pair(si_device: str, si_root: str, out_device: str, out_root: str) -> list[bytes]:
+    return [
+        _ROOTFS,
+        _mount_line(36, si_device, si_root, "/data/si"),
+        _mount_line(37, out_device, out_root, "/data/si-out"),
+    ]
+
+
+_SEPARATION: dict[str, tuple[list[bytes], bool]] = {
+    "same-source": (_pair("259:3", "/workshop/data", "259:3", "/workshop/data"), False),
+    "si-out-contains-si": (_pair("259:3", "/workshop/data", "259:3", "/workshop"), False),
+    "si-contains-si-out": (_pair("259:3", "/workshop", "259:3", "/workshop/si-out"), False),
+    "si-out-is-the-whole-device": (_pair("259:3", "/workshop/data", "259:3", "/"), False),
+    "si-is-the-whole-device": (_pair("259:3", "/", "259:3", "/si-out"), False),
+    "escaped-equal-roots": (_pair("259:3", "/work\\040shop", "259:3", "/work\\040shop"), False),
+    "disjoint-roots-one-device": (_pair("259:3", "/workshop/data", "259:3", "/si-out"), True),
+    "sibling-roots-sharing-a-prefix": (_pair("259:3", "/si", "259:3", "/si-out"), True),
+    "equal-roots-two-devices": (_pair("259:3", "/x", "259:4", "/x"), True),
+    "escaped-sibling-roots": (_pair("259:3", "/si", "259:3", "/si\\040out"), True),
+}
+
+
+@pytest.mark.parametrize("layout", sorted(_SEPARATION))
+def test_workshop_mount_observation_refuses_si_and_si_out_from_one_or_nested_sources(
+    monkeypatch: pytest.MonkeyPatch, layout: str
+) -> None:
+    """One device: neither root equal to or containing the other, by components, either way."""
+    lines, expected = _SEPARATION[layout]
+    observed, census = _observe(monkeypatch, lines)
+    assert observed is expected
+    assert census.closed == 1
+
+
+@pytest.mark.parametrize(
+    ("raw", "components"),
+    [
+        (b"/", ()),
+        (b"/data", (b"data",)),
+        (b"/data/si-out", (b"data", b"si-out")),
+        (b"/si out", (b"si out",)),
+    ],
+)
+def test_mount_components_are_whole_decoded_path_components(
+    raw: bytes, components: tuple[bytes, ...]
+) -> None:
+    assert sup._mount_components(raw) == components
+    assert sup._mount_within((), components)  # "/" contains every root
+    assert sup._mount_within(components, components)  # a root contains itself (equal roots)
+    assert not sup._mount_within((b"si",), (b"si-out",))  # never a bare string prefix
+
+
+@pytest.mark.parametrize("raw", [b"", b"data/si", b"/data//si", b"/data/./si", b"/data/../sb"])
+def test_a_malformed_mount_path_is_refused_never_normalized(raw: bytes) -> None:
+    with pytest.raises(sup.SupervisorError, match=r"^workshop mount path refused$"):
+        sup._mount_components(raw)
+
+
+@pytest.mark.parametrize("point", ["/data/../data/sb", "/data/./sb", "/data//si"])
+def test_a_malformed_mount_point_line_refuses_the_whole_observation(
+    monkeypatch: pytest.MonkeyPatch, point: str
+) -> None:
+    lines = _with(_mount_line(40, "259:4", "/x", point))
+    with pytest.raises(sup.SupervisorError, match=r"^workshop mount path refused$"):
+        _observe(monkeypatch, lines)
+
+
+@pytest.mark.parametrize("root", ["/workshop/../si-out", "/./si-out"])
+def test_a_malformed_si_out_root_refuses_the_separation_check(
+    monkeypatch: pytest.MonkeyPatch, root: str
+) -> None:
+    with pytest.raises(sup.SupervisorError, match=r"^workshop mount path refused$"):
+        _observe(monkeypatch, _pair("259:3", "/workshop/data", "259:3", root))
+
+
+def _release_control_data() -> dict[str, object]:
+    return {
+        "verb": "release.observe",
+        "operation": "observe",
+        "request_id": "a" * 32,
+        "candidate": "stage-" + "b" * 32,
+        "bundle_sha256": "c" * 64,
+    }
+
+
+def test_release_control_accepts_only_closed_original_purposes_and_candidate_names() -> None:
+    fields = _release_control_data()
+    expected = ("a" * 32, "observe", "stage-" + "b" * 32, "c" * 64)
+    assert sup._release_key(fields) == expected
+    for verb in ("release.observe", "release.poll"):
+        assert sup._release_key({**fields, "verb": verb}) == expected
+    selfcheck = {
+        **fields,
+        "verb": "release.selfcheck",
+        "operation": "selfcheck",
+        "candidate": "0.0.0.dev1",
+    }
+    assert sup._release_key(selfcheck) == ("a" * 32, "selfcheck", "0.0.0.dev1", "c" * 64)
+
+
+@pytest.mark.parametrize(
+    ("field", "value"),
+    [
+        ("verb", "restart"),
+        ("verb", "release.selfcheck"),
+        ("operation", "activate"),
+        ("operation", ["observe"]),
+        ("request_id", "A" * 32),
+        ("request_id", "a" * 31),
+        ("request_id", True),
+        ("candidate", "../escape"),
+        ("candidate", "/data/releases/0.0.0.dev1"),
+        ("candidate", "stage-" + "b" * 31),
+        ("candidate", ["0.0.0.dev1"]),
+        ("bundle_sha256", "C" * 64),
+        ("bundle_sha256", "c" * 63),
+        ("bundle_sha256", None),
+    ],
+)
+def test_release_control_fault_cannot_supply_path_uid_or_arbitrary_command(
+    field: str, value: object
+) -> None:
+    healthy = _release_control_data()
+    assert sup._release_key(healthy)[1] == "observe"
+    with pytest.raises(sup.SupervisorError, match="release frame"):
+        sup._release_key({**healthy, field: value})
+    assert sup._release_key(healthy)[1] == "observe"
+
+
+@pytest.mark.parametrize("field", ["verb", "operation", "request_id", "candidate", "bundle_sha256"])
+def test_release_control_requires_every_binding_and_refuses_additional_authority(
+    field: str,
+) -> None:
+    fields = _release_control_data()
+    assert sup._release_key(fields)[0] == "a" * 32
+    missing = dict(fields)
+    del missing[field]
+    with pytest.raises(sup.SupervisorError, match="release frame"):
+        sup._release_key(missing)
+    for name, value in (("uid", 0), ("argv", ["/bin/sh"]), ("path", "/foreign")):
+        with pytest.raises(sup.SupervisorError, match="release frame"):
+            sup._release_key({**fields, name: value})
+
+
+def test_release_selfcheck_uses_only_original_keyless_l8_argv_and_core_privilege_drop() -> None:
+    name = "stage-" + "b" * 32
+    argv = sup._release_selfcheck_argv(name)
+    assert argv == (
+        "/data/releases/" + name + "/venv/bin/python",
+        "-I",
+        "-B",
+        "-m",
+        "trader.sys.service.selfcheck",
+        "--bootstrap",
+        "/etc/trader/bootstrap.toml",
+    )
+    spec = sup.ServiceSpec("core", argv, Path("/data/releases") / name, (1004,))
+    command = spec.command()
+    assert "--reuid=1001" in command
+    assert "--regid=1001" in command
+    assert "--no-new-privs" in command
+    assert "--bounding-set=-all" in command
+    assert "--inh-caps=-all" in command
+    assert "--ambient-caps=-all" in command
+    assert "--vault-key-fd" not in argv
+    assert not any(key.startswith("TRADER_VAULT_KEY") for key in spec.environment())
+
+
+@pytest.mark.parametrize(
+    "name", ["../escape", "/foreign", "stage-" + "b" * 31, "version", "1.0/child"]
+)
+def test_release_selfcheck_cannot_take_a_source_path_or_foreign_candidate(name: str) -> None:
+    assert sup._release_selfcheck_argv("1.0.0")[4] == "trader.sys.service.selfcheck"
+    with pytest.raises(sup.SupervisorError, match="release candidate"):
+        sup._release_selfcheck_argv(name)
+
+
+@pytest.mark.parametrize("operation", ["observe", "selfcheck"])
+def test_release_finish_does_not_promote_declared_uid_data_to_a_native_observation(
+    operation: str,
+) -> None:
+    # Ordinary official pytest is uid1000. Never patch UID0 or claim this DATA is a child witness.
+    assert os.getresuid() != (0, 0, 0)
+    key = ("a" * 32, operation, "1.0.0", "c" * 64)
+    run = sup._ReleaseRun(key, 0, sup._HelperGroup())
+    run.eof = True
+    run.pending.extend(b'{"state":"PASS"}\n')
+    declared = (0, 0, 0, 0) if operation == "observe" else (1001, 1001, 1001, 1001)
+    answer = sup._release_finish(run, declared, 0)
+    assert answer["state"] == "REFUSED"
+    assert answer["observation"] is None
+    assert answer["reason"] == "NATIVE_OBSERVATION_UNCONFIRMED"
+
+
+@pytest.mark.parametrize(
+    ("eof", "failed", "exit_code"), [(False, False, 0), (True, True, 0), (True, False, -1)]
+)
+def test_release_finish_ordinary_role_refusal_does_not_measure_declared_lifecycle_conditions(
+    eof: bool, failed: bool, exit_code: int
+) -> None:
+    # These three variants exercise the SAME earlier actual UID1000 refusal, not EOF/failure/exit.
+    # Genuine Root/owned-child healthy-first lifecycle controls remain explicit native debt.
+    assert os.getresuid() != (0, 0, 0)
+    run = sup._ReleaseRun(("a" * 32, "observe", "1.0.0", "c" * 64), 0, sup._HelperGroup())
+    run.eof, run.failed = eof, failed
+    run.pending.extend(b"not a native Root observation\n")
+    answer = sup._release_finish(run, (os.geteuid(),) * 4, exit_code)
+    assert answer["state"] == "REFUSED"
+    assert answer["observation"] is None

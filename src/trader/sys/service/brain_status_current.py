@@ -7,19 +7,21 @@ native authority. The fixed installation reader and current Runtime owners do.
 from __future__ import annotations
 
 import hashlib
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import cast
 
 from trader.agent.brain.accounts import AccountBook
 from trader.agent.brain.runtime import BrainRuntime, CurrentStatusIntent, Session, StatusIntent
 from trader.sys.service.brain_account_context import AccountContextPublisher, ContextIdentity
 from trader.sys.service.brain_installation import decode_specs, installed_snapshot
+from trader.sys.service.brain_installation_history import NativeHistory
 from trader_domain.brain_catalog import UID_OF, ProviderId
 from trader_domain.brain_ids import (
     MAX_INT64,
     CurrentStatusOperationData,
     current_status_operation_id_of,
 )
+from trader_domain.brain_records import VersionTransitionData
 from trader_domain.brain_specs import StatusParser
 from trader_domain.brain_wire import AccountStatusCheckV2, RunnerHello
 from trader_domain.canonical_json import canonical_bytes, canonical_sha256, loads_strict
@@ -66,6 +68,14 @@ class StartupStatusSeed:
     @property
     def installation_sha256(self) -> str:
         return hashlib.sha256(self.observed_data).hexdigest()
+
+
+@dataclass(frozen=True, slots=True, repr=False)
+class VersionStatusSeed(StartupStatusSeed):
+    """Original producer's captured native event; DATA alone grants no dispatch."""
+
+    history: NativeHistory
+    transition: VersionTransitionData
 
 
 @dataclass(frozen=True, slots=True, repr=False)
@@ -318,12 +328,78 @@ class CoreStatusCurrentProducer:
             session, operation, release, snapshot.data, cast("int", row["measured_mono_ns"])
         )
 
+    def _observe_version(
+        self,
+        session: Session,
+        history: NativeHistory,
+        transition: VersionTransitionData,
+    ) -> VersionStatusSeed:
+        if (
+            type(history) is not NativeHistory
+            or type(transition) is not VersionTransitionData
+            or history.runtime is not self._runtime
+            or NativeHistory.source_transition(history, session.provider_id) != transition
+        ):
+            raise StatusCurrentUnavailableError
+        original = self._observe_startup(session)
+        if original.operation.stable_installation_sha256 != transition.stable_installation_sha256:
+            raise StatusCurrentUnavailableError
+        if NativeHistory.source_transition(history, session.provider_id) != transition:
+            raise StatusCurrentUnavailableError
+        return VersionStatusSeed(
+            original.session,
+            replace(original.operation, purpose="VERIFIED_VERSION"),
+            original.release,
+            original.observed_data,
+            original.measured_mono_ns,
+            history,
+            transition,
+        )
+
+    def prepare_version(
+        self,
+        session: Session,
+        history: NativeHistory,
+        transition: VersionTransitionData,
+    ) -> VersionStatusSeed:
+        if NativeHistory.transition(history, session.provider_id) != transition:
+            raise StatusCurrentUnavailableError
+        return self._observe_version(session, history, transition)
+
+    def _revalidate_version_seed(self, seed: VersionStatusSeed) -> None:
+        if (
+            type(seed) is not VersionStatusSeed
+            or self._observe_version(seed.session, seed.history, seed.transition) != seed
+        ):
+            raise StatusCurrentUnavailableError
+        current_status_operation_id_of(seed.operation)
+
+    def _check_version_intent(self, session: Session, intent: CurrentStatusIntent) -> None:
+        row = self._startup_bound.get(intent.operation_id)
+        if (
+            row is None
+            or type(row.seed) is not VersionStatusSeed
+            or row.completed
+            or row.intent is not intent
+            or row.seed.session is not session
+            or self._observe_version(session, row.seed.history, row.seed.transition) != row.seed
+        ):
+            raise StatusCurrentUnavailableError
+        NativeHistory.check_operation(row.seed.history, intent)
+        AccountContextPublisher.check_current_status(self._contexts, intent)
+        if self._observe_version(session, row.seed.history, row.seed.transition) != row.seed:
+            raise StatusCurrentUnavailableError
+        NativeHistory.check_operation(row.seed.history, intent)
+
     def prepare_startup(self, session: Session) -> StartupStatusSeed:
         """Read actual initial owners without constructing a sign-in or pending permit."""
         return self._observe_startup(session)
 
     def revalidate_seed(self, seed: StartupStatusSeed) -> None:
-        """Require the same current session, selection and native observation."""
+        """Require the current native session, selection and version history."""
+        if type(seed) is VersionStatusSeed:
+            self._revalidate_version_seed(seed)
+            return
         if type(seed) is not StartupStatusSeed:
             raise StatusCurrentUnavailableError
         current_status_operation_id_of(seed.operation)
@@ -351,6 +427,9 @@ class CoreStatusCurrentProducer:
         if type(intent) is not CurrentStatusIntent:
             raise StatusCurrentUnavailableError
         intent.__post_init__()
+        if intent.operation.purpose == "VERIFIED_VERSION":
+            self._check_version_intent(session, intent)
+            return
         row = self._startup_bound.get(intent.operation_id)
         if (
             row is None
@@ -406,7 +485,12 @@ class CoreStatusCurrentProducer:
             or row.seed.session is not session
         ):
             raise StatusCurrentUnavailableError
-        current = self._observe_startup(session)
+        current: StartupStatusSeed
+        if type(row.seed) is VersionStatusSeed:
+            NativeHistory.check_operation(row.seed.history, intent)
+            current = self._observe_version(session, row.seed.history, row.seed.transition)
+        else:
+            current = self._observe_startup(session)
         if current.operation != row.seed.operation:
             raise StatusCurrentUnavailableError
 
@@ -424,7 +508,7 @@ class CoreStatusCurrentProducer:
             if (
                 type(row) is not _StartupOwned
                 or type(row.intent) is not CurrentStatusIntent
-                or type(row.seed) is not StartupStatusSeed
+                or type(row.seed) not in {StartupStatusSeed, VersionStatusSeed}
             ):
                 raise StatusCurrentUnavailableError
             if not BrainRuntime.current_status_proof_retained(self._runtime, row.intent):

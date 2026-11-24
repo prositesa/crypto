@@ -301,26 +301,30 @@ def _fresh_human_start(
     hello = _hello().model_copy(update={"start_nonce": _NEW_NONCE})
     assert hello.start_nonce != proof["old_nonce"]
     channel = Channel(journal)
-    runtime.attach(1131, hello, channel)
-    mint_tip = journal.tip
-    expected_session = signin_session_id_of(P, account, mint_tip)
-    assert expected_session != old_session
-    reply = service.admin.handle(action(AdminVerb.SIGNIN_START, account=account))
-    document = json.loads(target.read_bytes()) if target.exists() else None
-    return {
-        "outcome": "FRESH_FACTORY_AND_EXPLICIT_START",
-        "no_automatic_start_cancel_or_adoption": no_automatic_action,
-        "old_permit_absent_before_runner_attach": absent_before_attach,
-        "reply_type": type(reply).__name__,
-        "reply_code": reply.code if type(reply) is aw.AdminRefusedV2 else None,
-        "new_session_id": reply.session_id if type(reply) is aw.AdminActionStateV2 else None,
-        "expected_new_session_id": expected_session,
-        "new_signin_admin_hash": _signin_entries(journal)[-1].record_hash,
-        "new_runner_nonce": hello.start_nonce,
-        "new_document": document,
-        "target_after_explicit_start": _snapshot(target) if target.exists() else None,
-        "no_channel_delivery": channel.sent.empty(),
-    }
+    session = runtime.attach(1131, hello, channel)
+    try:
+        mint_tip = journal.tip
+        expected_session = signin_session_id_of(P, account, mint_tip)
+        assert expected_session != old_session
+        reply = service.admin.handle(action(AdminVerb.SIGNIN_START, account=account))
+        document = json.loads(target.read_bytes()) if target.exists() else None
+        return {
+            "outcome": "FRESH_FACTORY_AND_EXPLICIT_START",
+            "no_automatic_start_cancel_or_adoption": no_automatic_action,
+            "old_permit_absent_before_runner_attach": absent_before_attach,
+            "reply_type": type(reply).__name__,
+            "reply_code": reply.code if type(reply) is aw.AdminRefusedV2 else None,
+            "new_session_id": reply.session_id if type(reply) is aw.AdminActionStateV2 else None,
+            "expected_new_session_id": expected_session,
+            "new_signin_admin_hash": _signin_entries(journal)[-1].record_hash,
+            "new_runner_nonce": hello.start_nonce,
+            "new_document": document,
+            "target_after_explicit_start": _snapshot(target) if target.exists() else None,
+            "no_channel_delivery": channel.sent.empty(),
+        }
+    finally:
+        runtime.detach(session)
+        assert runtime._sessions.get(P) is not session
 
 
 def _child_restart(

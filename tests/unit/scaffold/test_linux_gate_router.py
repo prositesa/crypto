@@ -37,6 +37,7 @@ from typing import Any, cast
 
 import pytest
 from scripts import linux_gate as gate
+from scripts import linux_si9_root_control as control
 from scripts import linux_uid_peer_fixture as fixture
 from scripts import sync_state
 from scripts.linux_gate import (
@@ -58,6 +59,7 @@ from scripts.linux_gate import (
 )
 
 from tests.conftest import PROJECT_ROOT
+from tests.unit.scaffold.test_linux_si9_root_control import derivative_fixture
 
 LABEL = "L1"
 RUN = "L1-20261029T101500Z"
@@ -2572,14 +2574,21 @@ def _host_reader_git_data(monkeypatch: pytest.MonkeyPatch) -> None:
         "scripts/deploy/build_image_context.py",
     )
     captured = {name: (PROJECT_ROOT / name).read_bytes() for name in relatives}
+    tree, index, blobs = _public_metadata_data(captured)
 
     def data(*args: str) -> bytes:
-        if args == ("rev-parse", "HEAD"):
-            return head
-        if len(args) == 2 and args[0] == "show":
-            prefix, separator, relative = args[1].partition(":")
-            if prefix == head.decode("ascii") and separator and relative in captured:
-                return captured[relative]
+        records = {
+            ("rev-parse", "HEAD"): head,
+            ("rev-parse", head.decode("ascii") + "^{tree}"): b"b" * 40,
+            ("ls-tree", "-r", "--full-tree", "-z", head.decode("ascii")): tree,
+            ("ls-files", "--stage", "-z"): index,
+            ("ls-files", "--cached", "--ignored", "--exclude-standard", "-z"): b"",
+            ("ls-files", "--others", "--exclude-standard", "-z"): b"",
+        }
+        if args in records:
+            return records[args]
+        if len(args) == 3 and args[:2] == ("cat-file", "blob") and args[2] in blobs:
+            return blobs[args[2]]
         raise AssertionError("UNEXPECTED_UNIT_GIT_DATA_REQUEST")
 
     monkeypatch.setattr(gate, "_role_git_bytes", data)
@@ -3195,3 +3204,1428 @@ def test_the_router_selector_oracles_pin_their_subject_constants() -> None:
     assert EXIT_INFRA == 3
     assert gate.LEGS == ("A", "B")
     assert gate.TARGET_MARKER == "LINUX-GATE-TARGET "
+
+
+def test_adv12_router_job_has_only_closed_distinct_purpose_without_arguments() -> None:
+    parsed = gate._parser().parse_args(
+        ["router-pytest", "--leg", "A", "--root-control", "sbox-installed-adv12"]
+    )
+    job = gate._router_job_of(parsed)
+    assert job == gate.RouterJob("pytest", "A", (), "sbox-installed-adv12")
+    assert job.step == "root-control-sbox-installed-adv12"
+    with pytest.raises(gate.UsageError):
+        gate.RouterJob("pytest", "A", ("tests/unit",), "sbox-installed-adv12")
+    with pytest.raises(gate.UsageError):
+        gate.RouterJob("pytest", "A", (), "sbox-installed-adv12-any-command")
+    with pytest.raises(SystemExit):
+        gate._parser().parse_args(
+            ["router-pytest", "--leg", "A", "--root-control", "sbox-installed-adv12-any-command"]
+        )
+
+
+def test_adv12_outer_dispatch_records_infra_without_accepting_a_pytest_leg(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """DATA failure seam exercises the real outer dispatch and summary writer."""
+    directory = tmp_path / "result"
+    directory.mkdir()
+    monkeypatch.setattr(gate, "_root_role_cache", lambda: tmp_path)
+    monkeypatch.setattr(gate, "new_run_directory", lambda *_args: directory)
+    seen: list[str] = []
+
+    def failed(*_args: object) -> Any:
+        seen.append("installed")
+        raise gate.InfraError("DATA unavailable")
+
+    def ordinary(*_args: object) -> Any:
+        pytest.fail("the ADV-12 Root purpose reached the ordinary UID1000 runner")
+
+    monkeypatch.setattr(gate, "_router_role_run", failed)
+    monkeypatch.setattr(gate, "_router_run", ordinary)
+    # Train56: as its installed-role sibling since the closed selector (PR206), the INFRA summary
+    # names its container, so the link is a real one to TARGET (its runner is never called).
+    link = gate.RouterLink(TARGET, "ssh", "scp", cast("gate.RouterRunner", ordinary))
+    code = gate.router_main("L1", gate.RouterJob("pytest", "A", (), "sbox-installed-adv12"), link)
+    summary = json.loads((directory / "summary.json").read_text(encoding="utf-8"))
+    assert code == gate.EXIT_INFRA
+    assert seen == ["installed"]
+    assert summary == {
+        "verdict": "INFRA",
+        "qualification": "UNQUALIFIED",
+        "error_class": "InfraError",
+        "native_case": "sbox-installed-adv12",
+        "pytest_leg_accepted": False,
+        "phase_accepted": False,
+        "head": gate.git_head(),
+        "target": gate.target_record(TARGET),  # an INFRA result names its container
+    }
+
+
+def _adv12_oracle_observations() -> dict[str, Any]:
+    """The native entry's own closed literals (source DATA), never a native receipt."""
+    tree = ast.parse((gate.ROOT / control.ADV12_SOURCE).read_text(encoding="utf-8"))
+    entry = next(
+        node
+        for node in tree.body
+        if isinstance(node, ast.FunctionDef) and node.name == "_root_adv12_controls"
+    )
+    found: dict[str, Any] = {}
+    for node in ast.walk(entry):
+        if (
+            isinstance(node, ast.Assert)
+            and isinstance(node.test, ast.Compare)
+            and isinstance(node.test.left, ast.Subscript)
+            and isinstance(node.test.left.value, ast.Name)
+            and node.test.left.value.id == "observations"
+            and isinstance(node.test.left.slice, ast.Constant)
+        ):
+            found[str(node.test.left.slice.value)] = ast.literal_eval(node.test.comparators[0])
+    assert tuple(sorted(found)) == control.ADV12_CONTROLS
+    return found
+
+
+def _adv12_data_report(dac: str = "PRESENT") -> tuple[dict[str, Any], dict[str, Any]]:
+    """Closed codec DATA on the role report; never a native peer, receipt or route B fact."""
+    result, inputs = _installed_role_data_report()
+    result["root_control"].update(
+        format=control.ADV12_FORMAT,
+        case=control.ADV12_CASE,
+        oracle_ast_sha256=control.ADV12_ORACLE_AST_SHA256,
+        oracle_assertions=control.ADV12_NATIVE_ASSERTIONS,
+        layout_removed=True,
+        route="A",
+        route_b_claimed=False,
+        controls=list(control.ADV12_CONTROLS),
+        root_init_end_to_end="ROUTE_B_ONLY",
+        root_initial_dac_caps=dac,
+        observations=_adv12_oracle_observations(),
+        literal_data_uncapped_after_oracle=["ABSENT", "ABSENT", "ABSENT"],
+    )
+    return result, inputs
+
+
+_ABSENT_FIELD = object()
+
+
+@pytest.mark.parametrize(
+    ("path", "bad"),
+    [
+        (("case",), "sbox-installed-role"),
+        (("format",), "linux-gate.root-control.sbox-installed-adv12.v2"),
+        (("payload_files",), 8),
+        (("oracle_assertions",), True),
+        (("oracle_assertions",), control.ADV12_NATIVE_ASSERTIONS + 1),
+        (("oracle_ast_sha256",), control.ROLE_ORACLE_AST_SHA256),
+        (("route",), "B"),
+        (("route_b_claimed",), True),
+        (("slot_or_initialization_accepted",), True),
+        (("layout_removed",), False),
+        (("root_init_end_to_end",), "ROUTE_A"),
+        (("controls",), list(control.ADV12_CONTROLS[:-1])),
+        (("root_initial_dac_caps",), "UNKNOWN"),
+        (("root_initial_dac_caps",), True),
+        (("root_initial_dac_caps",), _ABSENT_FIELD),
+        (("approved",), True),
+        (("observations", "C-SB-ADV12-3", "sbgk_key_open"), "OK"),
+        (("observations", "C-SB-ADV12-1", "observers", "1010"), ["OK", "OK", "EACCES", "EACCES"]),
+        # A capped refusal word is never absence, and absence never replaces the measured word.
+        (("observations", "C-SB-ADV12-2", "serve_sbox", "literal_data_sb"), ["ABSENT", "ABSENT"]),
+        (
+            (
+                "observations",
+                "C-SB-ADV12-2",
+                "serve_sbox",
+                "literal_data_sb",
+                "uncapped_before_drop",
+            ),
+            "EACCES",
+        ),
+        (
+            ("observations", "C-SB-ADV12-2", "serve_sbox", "literal_data_sb", "capped"),
+            ["ABSENT", "ABSENT"],
+        ),
+        (("observations", "C-SB-ADV12-2", "mount_table"), "TRADER_TEST_ACTUAL"),
+        (("observations", "C-SB-ADV12-2", "mount_table"), "CHANGED"),
+        (
+            ("observations", "C-SB-ADV12-2", "mount_census", "uncapped_before_drop"),
+            ["REFUSED", "UNMOUNTED"],
+        ),
+        (
+            ("observations", "C-SB-ADV12-2", "mount_census", "capped_after_serve"),
+            ["REFUSED", "UNMOUNTED"],
+        ),
+        (("observations", "C-SB-ADV12-2", "data_parent"), "GRANTED"),
+        (("observations", "C-SB-ADV12-2", "data_parent"), _ABSENT_FIELD),
+        (("observations", "C-SB-ADV12-4", "fd7_observer", "fds"), [0, 1, 2, 3, 7]),
+        (("observations", "C-WS-ADV12-1", "grade"), "C-WS-ADV12-1_PRODUCTION_ACCEPTED"),
+        (("observations", "C-WS-ADV12-5", "placeholder_reported"), True),
+        (("observations", "C-WS-ADV12-5", "literal_data_si", "uncapped_before_drop"), "EACCES"),
+        (("observations", "C-WS-ADV12-5", "literal_data_si_out", "capped"), ["ABSENT", "ABSENT"]),
+        (("observations", "C-WS-ADV12-5", "mount_census"), ["UNMOUNTED", "REFUSED"]),
+        (("observations", "C-WS-ADV12-5", "mount_table"), "CHANGED"),
+        (("observations", "ROOT-INIT-E2E"), {"word": "ROUTE_A_ACCEPTED"}),
+        (("literal_data_uncapped_after_oracle",), ["ABSENT", "EACCES", "ABSENT"]),
+        (("literal_data_uncapped_after_oracle",), ["ABSENT", "ABSENT"]),
+        (("literal_data_uncapped_after_oracle",), _ABSENT_FIELD),
+    ],
+)
+def test_adv12_report_keeps_exact_boundaries_and_never_claims_route_b(
+    path: tuple[str, ...], bad: object
+) -> None:
+    """Codec DATA conformance only; the native receipt and route B stay separately required."""
+    for dac in ("PRESENT", "ABSENT"):
+        result, inputs = _adv12_data_report(dac)
+        assert gate.root_role_findings(result, inputs, adv12=True) == []
+    result, inputs = _adv12_data_report()
+    assert gate.root_role_findings(result, inputs)
+    assert gate.root_role_findings(result, inputs, metadata=True)
+    assert gate.root_role_findings(result, inputs, metadata=True, adv12=True)
+    role, role_inputs = _installed_role_data_report()
+    assert gate.root_role_findings(role, role_inputs, adv12=True)
+    target = result["root_control"]
+    for key in path[:-1]:
+        target = target[key]
+    if bad is _ABSENT_FIELD:
+        del target[path[-1]]
+    else:
+        target[path[-1]] = bad
+    assert gate.root_role_findings(result, inputs, adv12=True)
+
+
+# --- Route B (ROOT_ROUTE_B_Q1_Q15_DISPOSITION Q6): closed root-control cases, DATA only -----------
+
+_ROUTE_B: tuple[str, ...] = ("si9b-prepare", "si9b-observe", "si9b-retire")
+
+
+def _route_b_ack(case: str) -> str:
+    """Outer job codec DATA only; the native issuer separately checks every actual binding."""
+    if case != "si9b-retire":
+        return ""
+    body = dict.fromkeys(
+        (
+            "source",
+            "prepare_sha256",
+            "owned_sha256",
+            "record_sha256",
+            "tar",
+            "stage1_kit_json",
+            "kit_json",
+            "u1_sha256",
+            "transfer",
+            "o6",
+            "pre_retire_json",
+            "cleanup_json",
+        )
+    )
+    return json.dumps(
+        body | {"format": gate.SI9B_ACCEPTANCE_FORMAT, "phase": "RETIRE_O6"},
+        sort_keys=True,
+        separators=(",", ":"),
+    )
+
+
+def _route_b_observation() -> dict[str, Any]:
+    """A closed-schema observation (DATA: no native, RouterOS or state fact)."""
+    words = {
+        "layout": "LAYOUT",
+        "tool": "TOOL",
+        "ws": "EMPTY",
+        "ws-si2": "EMPTY",
+        "wsx-pos": "EMPTY",
+        "wsx": "PREPARED_EMPTY",
+        "fresh": "PRECREATED_UNSAFE",
+        "sb": "EMPTY",
+        "oldvault": "KAT_FIXTURE",
+        "link-sbox": "EMPTY",
+        "link-attest": "EMPTY",
+        "xfer": "TRANSFER_STAGE1",
+        "opaque": "OPAQUE_DIRS_ONLY",
+    }
+    return {
+        "data": [66306, 2, stat.S_IFDIR | 0o750, 1000, 1000, 9, 4096, 3, 3],
+        "uid": [0, 0, 0],
+        "uidmap": "         0      32768 1878523903\n",
+        "mem_available_kb": 9_000_000,
+        "census": {
+            "si9b": {"id": [66306, 7, stat.S_IFDIR | 0o755, 0, 0, 16, 4096, 5, 5], "entries": []},
+            "si9b-xfer": None,
+        },
+        "words": words,
+    }
+
+
+def _route_b_result(case: str) -> dict[str, Any]:
+    """Synthetic Route B report for the judge only; it never grants an execution capability."""
+    pins = {
+        name: hashlib.sha256((gate.ROOT / "scripts" / name).read_bytes()).hexdigest()
+        for name in ("linux_si9_root_control.py", "linux_gate.py")
+    }
+    receipts: dict[str, dict[str, Any]] = {
+        "si9b-prepare": {
+            "outcome": "PREPARED",
+            "stage": "gather",
+            "infra": False,
+            "free_bytes": 1 << 40,
+            "tar": {"sha256": "a" * 64, "size": 168735744, "mib_per_s": 180},
+            "kit": {"01-setup.rsc": "b" * 64},
+            "failure": None,
+            "retained": 0,
+            "observation": _route_b_observation(),
+        },
+        "si9b-observe": {"outcome": "OBSERVED", "observation": _route_b_observation()},
+        "si9b-retire": {
+            "outcome": "RETIRED",
+            "before": _route_b_observation(),
+            "removed": 64,
+            "retained": [],
+            "foreign": [],
+            "absent": [True, True, True],
+        },
+    }
+    source = (gate.ROOT / control.ROUTE_B_SOURCE).read_bytes()
+    kat = (gate.ROOT / control.ROUTE_B_KAT[0]).read_bytes()
+    report = {
+        "format": control.ROUTE_B_FORMAT,
+        "case": case,
+        "qualification": control.ROUTE_B_QUALIFICATION,
+        "source": dict(pins),
+        "oracle_source_sha256": hashlib.sha256(source).hexdigest(),
+        "kat_sha256": hashlib.sha256(kat).hexdigest(),
+        "root_uid": [0, 0, 0],
+        "python_version": "3.14.8",
+        "machine": "aarch64",
+        "oracle_ast_sha256": control.ROUTE_B_ORACLE_AST_SHA256,
+        "oracle_assertions": control.ROUTE_B_NATIVE_ASSERTIONS,
+        "seconds": control.ROUTE_B_SECONDS[case],
+        "elapsed_ns": 1_500_000_000,
+        "child_pid": 4321,
+        "wait_status": 0,
+        "reaped": True,
+        "receipt": {"format": control.ROUTE_B_RECEIPT_FORMAT, "case": case, **receipts[case]},
+        "acceptance_sha256": hashlib.sha256(_route_b_ack(case).encode()).hexdigest()
+        if case == "si9b-retire"
+        else None,
+    }
+    return {
+        "machine": "aarch64",
+        "steps": {name: {"exit": 0} for name in ("snapshot", "root-control", "snapshot-after")},
+        "root_control_source": pins,
+        "root_control": report,
+        "root_control_acceptance_sha256": report["acceptance_sha256"],
+    }
+
+
+@pytest.mark.parametrize("case", _ROUTE_B)
+def test_route_b_cases_are_closed_root_controls_without_pytest_args(
+    tmp_path: Path, case: str
+) -> None:
+    for leg in ("A", "B"):
+        job = RouterJob("pytest", leg, root_control=case, si9b_acceptance_json=_route_b_ack(case))
+        assert job.step == f"pytest-{leg}"
+        document = gate.job_document(LABEL, job, venv=KEY) | {"files": 2}
+        target = tmp_path / f"job-{leg}.json"
+        target.write_text(json.dumps(document), encoding="utf-8")
+        assert gate.load_job(target) == (job, 2, KEY)
+    for mode, leg, args in (
+        ("pytest", "B", ("tests/unit/a.py",)),
+        ("pytest", "", ()),
+        ("arm64", "", ()),
+        ("legs", "", ()),
+    ):
+        with pytest.raises(UsageError):
+            RouterJob(mode, leg, args, case)
+    with pytest.raises(UsageError):
+        RouterJob("pytest", "A", (), case.upper())
+
+
+@pytest.mark.parametrize("case", _ROUTE_B)
+def test_route_b_router_entry_names_each_case_only_with_a_leg(tmp_path: Path, case: str) -> None:
+    argv = ["router-pytest", "--leg", "A", "--root-control", case]
+    if case == "si9b-retire":
+        accepted = tmp_path / "accepted.json"
+        accepted.write_text(_route_b_ack(case), encoding="utf-8")
+        argv += ["--si9b-acceptance", str(accepted)]
+    parsed = gate._parser().parse_args(argv)
+    assert gate._router_job_of(parsed) == RouterJob(
+        "pytest", "A", root_control=case, si9b_acceptance_json=_route_b_ack(case)
+    )
+    with pytest.raises(SystemExit) as refused:
+        gate._parser().parse_args(["router-pytest", "--root-control", case])
+    assert refused.value.code == 2
+
+
+@pytest.mark.skipif(not hasattr(os, "uname"), reason="the router side records os.uname()")
+@pytest.mark.parametrize("case", _ROUTE_B)
+def test_route_b_simple_dispatch_runs_only_the_fixed_root_entry(tmp_path: Path, case: str) -> None:
+    """DATA orchestration: the unchanged simple Root-control path, never the cached venv."""
+    base = tmp_path / "run"
+    scripts = base / "work/scripts"
+    scripts.mkdir(parents=True)
+    for name in ("linux_gate.py", "linux_si9_root_control.py"):
+        (scripts / name).write_bytes(b"# DATA orchestration fixture, never executed\n")
+    calls: list[list[str]] = []
+
+    def child(
+        argv: Sequence[str],
+        _environment: Mapping[str, str],
+        _cwd: Path,
+        _keep_fds: Sequence[int],
+    ) -> tuple[int, dict[str, Any] | None, str]:
+        calls.append(list(argv))
+        return 0, {"root_control": {"DATA": True}}, ""
+
+    def no_build(_target: Path, _work: Path, _environment: Mapping[str, str]) -> tuple[int, str]:
+        pytest.fail("Root control must not touch the cached venv")
+
+    result = gate._router_job(
+        base,
+        (
+            RouterJob("pytest", "A", root_control=case, si9b_acceptance_json=_route_b_ack(case)),
+            2,
+            KEY,
+        ),
+        venvs=tmp_path / "venvs",
+        private=tmp_path / "private",
+        build=no_build,
+        child=child,
+    )
+    assert calls == [[gate.ROUTER_PYTHON, "-I", str(scripts / "linux_si9_root_control.py"), case]]
+    assert set(result["steps"]) == {"snapshot", "root-control", "snapshot-after"}
+    assert gate.root_control_findings(result)  # DATA is never native evidence
+
+
+@pytest.mark.parametrize("case", _ROUTE_B)
+def test_route_b_findings_accept_only_the_exact_closed_observation_report(case: str) -> None:
+    result = _route_b_result(case)
+    job = RouterJob("pytest", "A", root_control=case, si9b_acceptance_json=_route_b_ack(case))
+    assert gate.router_findings(job, result) == []
+    assert gate.root_control_findings(result) == []
+    assert result["root_control"]["qualification"] == "ROUTE_B_NATIVE_OBSERVATION_ONLY"
+    original = json.dumps(result, sort_keys=True)
+    gate.root_control_findings(result)
+    assert json.dumps(result, sort_keys=True) == original  # the judge never mutates its input
+    result["machine"] = "x86_64"
+    assert gate.router_findings(job, result)
+
+
+_ROUTE_B_ABSENT = object()
+
+
+@pytest.mark.parametrize(
+    ("case", "path", "bad"),
+    [
+        ("si9b-observe", ("format",), "linux-gate.root-control.si9b.v2"),
+        ("si9b-observe", ("case",), "si9b-exec"),
+        ("si9b-observe", ("case",), "si9b-prepare"),
+        ("si9b-observe", ("qualification",), "ROUTE_B_NATIVE_ACCEPTANCE"),
+        ("si9b-observe", ("source", "linux_gate.py"), "c" * 64),
+        ("si9b-observe", ("oracle_source_sha256",), "d" * 64),
+        ("si9b-observe", ("kat_sha256",), "e" * 64),
+        ("si9b-observe", ("root_uid",), [1000, 1000, 1000]),
+        ("si9b-observe", ("python_version",), "3.14.6"),
+        ("si9b-observe", ("machine",), "x86_64"),
+        ("si9b-observe", ("oracle_ast_sha256",), "f" * 64),
+        ("si9b-observe", ("oracle_assertions",), 48),
+        ("si9b-observe", ("seconds",), 600),
+        ("si9b-observe", ("elapsed_ns",), 90_000_000_001),
+        ("si9b-observe", ("elapsed_ns",), -1),
+        ("si9b-observe", ("child_pid",), 0),
+        ("si9b-observe", ("child_pid",), True),
+        ("si9b-observe", ("wait_status",), 256),
+        ("si9b-observe", ("reaped",), 1),
+        ("si9b-observe", ("approved",), True),
+        ("si9b-observe", ("receipt",), _ROUTE_B_ABSENT),
+        ("si9b-observe", ("receipt", "outcome"), "SI9B_STATE_UNCLASSIFIED"),
+        ("si9b-observe", ("receipt", "format"), "linux-gate.si9b-receipt.v2"),
+        ("si9b-observe", ("receipt", "case"), "si9b-retire"),
+        ("si9b-observe", ("receipt", "observation", "uid"), [1000, 1000, 1000]),
+        ("si9b-observe", ("receipt", "observation", "words", "sb"), "READY"),
+        ("si9b-observe", ("receipt", "observation", "words", "sb"), "UNCLASSIFIED"),
+        ("si9b-observe", ("receipt", "observation", "words", "brain"), "EMPTY"),
+        ("si9b-observe", ("receipt", "observation", "words", "xfer"), _ROUTE_B_ABSENT),
+        ("si9b-observe", ("receipt", "observation", "census", "si9b", "id"), [1, 2, 3]),
+        ("si9b-observe", ("receipt", "observation", "census", "si9b"), "PRESENT"),
+        ("si9b-observe", ("receipt", "observation", "mem_available_kb"), _ROUTE_B_ABSENT),
+        ("si9b-prepare", ("receipt", "outcome"), "SI9B_PREPARE_REFUSED"),
+        ("si9b-prepare", ("receipt", "observation"), None),
+        ("si9b-prepare", ("seconds",), 90),
+        ("si9b-retire", ("receipt", "outcome"), "SI9B_RETIRE_RETAINED"),
+        ("si9b-retire", ("receipt", "absent"), [True, False]),
+        ("si9b-retire", ("receipt", "retained"), ["si9b/sb"]),
+        ("si9b-retire", ("receipt", "removed"), "64"),
+        ("si9b-retire", ("receipt", "before"), _ROUTE_B_ABSENT),
+    ],
+)
+def test_route_b_findings_refuse_each_one_field_change(
+    case: str, path: tuple[str, ...], bad: object
+) -> None:
+    result = _route_b_result(case)
+    assert gate.root_control_findings(result) == []
+    target = result["root_control"]
+    for key in path[:-1]:
+        target = target[key]
+    if bad is _ROUTE_B_ABSENT:
+        del target[path[-1]]
+    else:
+        target[path[-1]] = bad
+    assert gate.root_control_findings(result)
+
+
+@pytest.mark.parametrize("step", ["snapshot", "root-control", "snapshot-after"])
+def test_route_b_findings_need_every_source_and_native_step(step: str) -> None:
+    result = _route_b_result("si9b-observe")
+    result["steps"][step]["exit"] = 1
+    assert gate.root_control_findings(result)
+    result["steps"].pop(step)
+    assert gate.root_control_findings(result)
+    result = _route_b_result("si9b-observe")
+    result["root_control_source"] = {"linux_gate.py": "a" * 64}
+    assert gate.root_control_findings(result)
+
+
+@pytest.mark.parametrize(
+    "damage", ["missing", "phase", "unknown", "duplicate", "oversize", "prepare"]
+)
+def test_route_b_job_acceptance_is_closed_and_missing_retirement_never_dispatches(
+    damage: str,
+) -> None:
+    raw = _route_b_ack("si9b-retire")
+    assert (
+        RouterJob(
+            "pytest", "A", root_control="si9b-retire", si9b_acceptance_json=raw
+        ).si9b_acceptance_json
+        == raw
+    )
+    case = "si9b-retire"
+    if damage == "missing":
+        raw = ""
+    elif damage == "phase":
+        raw = raw.replace("RETIRE_O6", "READY")
+    elif damage == "unknown":
+        body = json.loads(raw)
+        body["approved"] = True
+        raw = json.dumps(body, sort_keys=True, separators=(",", ":"))
+    elif damage == "duplicate":
+        raw = raw[:-1] + ',"phase":"RETIRE_O6"}'
+    elif damage == "oversize":
+        raw += " " * gate.SI9B_ACCEPTANCE_LIMIT
+    else:
+        case = "si9b-prepare"
+    with pytest.raises(UsageError):
+        RouterJob("pytest", "A", root_control=case, si9b_acceptance_json=raw)
+
+
+def test_route_b_acceptance_file_is_read_once_and_refuses_replaced_path(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    target = tmp_path / "accepted.json"
+    raw = _route_b_ack("si9b-retire")
+    target.write_text(raw, encoding="utf-8")
+    assert gate._read_si9b_acceptance(target, "si9b-retire") == raw
+    original = Path.open
+    reads = 0
+
+    def replaced(path: Path, *args: Any, **kwargs: Any) -> Any:
+        nonlocal reads
+        opened = original(path, *args, **kwargs)
+        if path == target:
+            reads += 1
+            replacement = tmp_path / "replacement.json"
+            replacement.write_text(raw, encoding="utf-8")
+            replacement.replace(target)
+        return opened
+
+    monkeypatch.setattr(Path, "open", replaced)
+    with pytest.raises(UsageError, match="changed during its one read"):
+        gate._read_si9b_acceptance(target, "si9b-retire")
+    assert reads == 1
+
+
+def test_derivative_job_and_local_inputs_roundtrip_without_opening_a_native_path(
+    tmp_path: Path,
+) -> None:
+    raw, _result = derivative_fixture()
+    inputs = tmp_path / "inputs.json"
+    inputs.write_text(raw, encoding="utf-8")
+    parsed = gate._parser().parse_args(
+        [
+            "router-pytest",
+            "--leg",
+            "A",
+            "--root-control",
+            control.DERIVATIVE_CASE,
+            "--si9b-derivative-inputs",
+            str(inputs),
+        ]
+    )
+    job = gate._router_job_of(parsed)
+    assert job is not None
+    assert job == RouterJob(
+        "pytest", "A", root_control=control.DERIVATIVE_CASE, si9b_derivative_json=raw
+    )
+    target = tmp_path / "job.json"
+    target.write_text(
+        json.dumps(gate.job_document(LABEL, job, venv=KEY) | {"files": 2}), encoding="utf-8"
+    )
+    assert gate.load_job(target) == (job, 2, KEY)
+    assert job.si9b_acceptance_json == ""
+
+
+@pytest.mark.parametrize(
+    ("mode", "leg", "args", "case"),
+    [
+        ("pytest", "A", (), "si9b-prepare"),
+        ("pytest", "B", (), "si9b-observe"),
+        ("pytest", "A", ("tests/unit/x.py",), "si9b-nohc-build"),
+        ("arm64", "", (), "si9b-nohc-build"),
+        ("legs", "", (), "si9b-nohc-build"),
+        ("pytest", "A", (), "si9b-nohc-exec"),
+    ],
+)
+def test_derivative_inputs_never_expand_another_job(
+    mode: str, leg: str, args: tuple[str, ...], case: str
+) -> None:
+    raw, _result = derivative_fixture()
+    with pytest.raises(UsageError):
+        RouterJob(mode, leg, args, case, si9b_derivative_json=raw)
+
+
+def test_derivative_requires_inputs_and_refuses_legacy_acceptance() -> None:
+    raw, _result = derivative_fixture()
+    with pytest.raises(UsageError):
+        RouterJob("pytest", "A", root_control=control.DERIVATIVE_CASE)
+    with pytest.raises(UsageError):
+        RouterJob(
+            "pytest",
+            "A",
+            root_control=control.DERIVATIVE_CASE,
+            si9b_acceptance_json=_route_b_ack("si9b-retire"),
+            si9b_derivative_json=raw,
+        )
+    with pytest.raises(UsageError):
+        gate._si9b_derivative_inputs(None, "")  # type: ignore[arg-type]  # hostile job DATA
+
+
+@pytest.mark.skipif(not hasattr(os, "O_NOFOLLOW"), reason="native nofollow input admission")
+def test_derivative_local_symlink_is_refused_before_open(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    raw, _result = derivative_fixture()
+    target, link = tmp_path / "target", tmp_path / "link"
+    target.write_text(raw, encoding="utf-8")
+    link.symlink_to(target)
+
+    def no_open(*_args: object, **_kwargs: object) -> int:
+        pytest.fail("a refused symlink must never be opened")
+
+    with monkeypatch.context() as scoped:
+        scoped.setattr(os, "open", no_open)
+        with pytest.raises(UsageError, match="bounded regular file"):
+            gate._read_si9b_derivative_inputs(link, control.DERIVATIVE_CASE)
+    assert link.is_symlink()
+    assert target.read_text(encoding="utf-8") == raw
+
+
+@pytest.mark.skipif(not hasattr(os, "uname"), reason="native router identity")
+def test_derivative_dispatch_preserves_original_runner_and_never_builds_in_pytest(
+    tmp_path: Path,
+) -> None:
+    raw, _result = derivative_fixture()
+    base = tmp_path / RUN
+    scripts = base / "work/scripts"
+    scripts.mkdir(parents=True)
+    for name in ("linux_gate.py", "linux_si9_root_control.py"):
+        (scripts / name).write_bytes(b"# DATA orchestration only, never executed\n")
+    calls: list[tuple[list[str], dict[str, str], Path, tuple[int, ...]]] = []
+
+    def child(
+        argv: Sequence[str], environment: Mapping[str, str], cwd: Path, keep_fds: Sequence[int]
+    ) -> tuple[int, dict[str, Any], str]:
+        calls.append((list(argv), dict(environment), cwd, tuple(keep_fds)))
+        return 0, {"root_control": {"DATA_ONLY": True}}, ""
+
+    def no_build(_target: Path, _work: Path, _environment: Mapping[str, str]) -> tuple[int, str]:
+        pytest.fail("native image control must never build a cached test venv")
+
+    result = gate._router_job(
+        base,
+        (
+            RouterJob(
+                "pytest", "A", root_control=control.DERIVATIVE_CASE, si9b_derivative_json=raw
+            ),
+            2,
+            KEY,
+        ),
+        venvs=tmp_path / "venvs",
+        private=tmp_path / "private",
+        build=no_build,
+        child=child,
+        keep_fds=(77,),
+    )
+    assert len(calls) == 1
+    argv, environment, cwd, keep_fds = calls[0]
+    assert argv == [
+        gate.ROUTER_PYTHON,
+        "-I",
+        str(scripts / "linux_si9_root_control.py"),
+        control.DERIVATIVE_CASE,
+    ]
+    assert cwd == base
+    assert keep_fds == (77,)
+    assert set(environment) == {"PATH", "LANG", "SI9B_DERIVATIVE_INPUTS", "SI9B_DERIVATIVE_CONTEXT"}
+    assert environment["SI9B_DERIVATIVE_INPUTS"] == raw
+    context = json.loads(environment["SI9B_DERIVATIVE_CONTEXT"])
+    assert context["run"] == RUN
+    assert context["run_id5"] == control._derivative_id(base.lstat(), 5)
+    assert Path(context["destination"]).parent == Path("/data")
+    assert context == result["root_control_derivative_context"]
+    assert set(result["steps"]) == {"snapshot", "root-control", "snapshot-after"}
+    assert gate.root_control_findings(
+        result
+    )  # A DATA transport fixture cannot become image acceptance.
+
+
+def test_derivative_judge_rechecks_current_public_source(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _raw, result = derivative_fixture()
+    paths = (
+        *control.DERIVATIVE_SOURCE_NAMES,
+        "scripts/linux_gate.py",
+        "scripts/linux_si9_root_control.py",
+    )
+    for name in paths:
+        target = tmp_path / name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes((gate.ROOT / name).read_bytes())
+    monkeypatch.setattr(gate, "ROOT", tmp_path)
+    assert gate.root_control_findings(result) == []
+    builder = tmp_path / control.DERIVATIVE_SOURCE_NAMES[0]
+    builder.write_bytes(builder.read_bytes() + b"\n# changed public source\n")
+    assert gate.root_control_findings(result)
+
+
+def test_linux_gate_router_pins_its_subject_constants() -> None:
+    assert control.ADV12_CONTROLS == (
+        "C-SB-ADV12-1",
+        "C-SB-ADV12-2",
+        "C-SB-ADV12-3",
+        "C-SB-ADV12-4",
+        "C-WS-ADV12-1",
+        "C-WS-ADV12-3",
+        "C-WS-ADV12-5",
+    )
+    assert control.ADV12_NATIVE_ASSERTIONS == 53
+    assert control.DERIVATIVE_CASE == "si9b-nohc-build"
+    assert control.DERIVATIVE_SOURCE_NAMES == (
+        "scripts/deploy/build_si9b_no_healthcheck.py",
+        "scripts/container_checks.py",
+        "scripts/router_test_image.py",
+        "scripts/deploy/build_image_context.py",
+        "scripts/deploy/build_sbox_bootstrap.py",
+        "deploy/router/release_manifest.py",
+    )
+    assert (
+        control.ROLE_ORACLE_AST_SHA256
+        == "07a7a861a418065e879f5a7c1c8f50dcc9a96dff03025d51a324c12ea3911de3"
+    )
+    assert control.ROUTE_B_FORMAT == "linux-gate.root-control.si9b.v1"
+    assert control.ROUTE_B_NATIVE_ASSERTIONS == 135
+    assert (
+        control.ROUTE_B_ORACLE_AST_SHA256
+        == "70b99d093c8a77e5de3b569a56967779d326575c9141ac0cc14b69b676c64257"
+    )
+    assert control.ROUTE_B_QUALIFICATION == "ROUTE_B_NATIVE_OBSERVATION_ONLY"
+    assert control.ROUTE_B_RECEIPT_FORMAT == "linux-gate.si9b-receipt.v1"
+    assert control.ROUTE_B_SECONDS == {"si9b-prepare": 600, "si9b-observe": 90, "si9b-retire": 180}
+    assert gate.ROUTER_PYTHON == "/usr/local/bin/python3.14"
+
+
+def _public_metadata_data(names: Mapping[str, bytes]) -> tuple[bytes, bytes, dict[str, bytes]]:
+    """Artificial metadata only; denied path names never become files or blobs."""
+    tree, index, blobs = bytearray(), bytearray(), {}
+    for name, data in names.items():
+        oid = hashlib.sha1(
+            b"blob " + str(len(data)).encode("ascii") + b"\0" + data, usedforsecurity=False
+        ).hexdigest()
+        tree.extend(f"100644 blob {oid}\t{name}\0".encode("ascii"))
+        index.extend(f"100644 {oid} 0\t{name}\0".encode("ascii"))
+        blobs[oid] = data
+    return bytes(tree), bytes(index), blobs
+
+
+@pytest.mark.parametrize("reverse", [False, True])
+def test_public_metadata_excludes_denied_oid_alias_before_any_content(reverse: bool) -> None:
+    names = {
+        "public/alias.py": b"opaque DATA",
+        "deploy/router/bootstrap.toml": b"opaque DATA",
+        "scripts/public.py": b"admitted DATA",
+    }
+    if reverse:
+        names = dict(reversed(list(names.items())))
+    raw, index, _blobs = _public_metadata_data(names)
+    rows = gate._public_metadata_rows(raw)
+    assert rows == gate._public_metadata_rows(index, index=True)
+    assert [row[0] for row in gate._public_metadata_filter(rows, b"")] == ["scripts/public.py"]
+
+
+def test_public_metadata_known_denied_oid_without_private_leaf_is_excluded() -> None:
+    raw, _index, _blobs = _public_metadata_data({"public/alias": b"opaque", "public/keep": b"keep"})
+    rows = gate._public_metadata_rows(raw)
+    denied = frozenset({rows[0][2]})
+    assert [row[0] for row in gate._public_metadata_filter(rows, b"", denied_oids=denied)] == [
+        "public/keep"
+    ]
+
+
+@pytest.mark.parametrize(
+    "entry",
+    [
+        b"120000 blob " + b"a" * 40 + b"\tpublic/link\0",
+        b"160000 commit " + b"a" * 40 + b"\tpublic/module\0",
+        b"100644 blob --help\tpublic/oid\0",
+        b"100644 blob " + b"a" * 40 + b"\t../escape\0",
+        b"100644 blob " + b"a" * 40 + b"\tpublic\\alias\0",
+        b"100644 blob " + b"a" * 40 + b"\tpublic/NUL.txt\0",
+        b"100644 blob " + b"a" * 40 + b"\tpublic/trailing.\0",
+        b"100644 blob " + b"a" * 40 + b"\tpublic/control\nname\0",
+        b"100644 blob " + b"a" * 40 + b"\t--option\0",
+        b"100644 blob " + b"a" * 40 + b"\tpublic/missing-nul",
+    ],
+)
+def test_public_metadata_malformed_records_refuse_without_blob_or_path_reads(entry: bytes) -> None:
+    with pytest.raises(gate.InfraError):
+        gate._public_metadata_rows(entry)
+
+
+@pytest.mark.parametrize("names", [("public/a", "PUBLIC/A"), ("public/a", "public/a/child")])
+def test_public_metadata_host_or_prefix_collisions_refuse(names: tuple[str, str]) -> None:
+    tree, _index, _blobs = _public_metadata_data(dict.fromkeys(names, b"DATA"))
+    with pytest.raises(gate.InfraError):
+        gate._public_metadata_rows(tree)
+
+
+def _public_git_data(
+    monkeypatch: pytest.MonkeyPatch, names: Mapping[str, bytes], *, ignored: bytes = b""
+) -> tuple[list[tuple[str, ...]], dict[str, bytes]]:
+    tree, index, blobs = _public_metadata_data(names)
+    seen: list[tuple[str, ...]] = []
+
+    def data(*args: str) -> bytes:
+        seen.append(args)
+        records = {
+            ("rev-parse", "HEAD"): b"a" * 40,
+            ("rev-parse", "a" * 40 + "^{tree}"): b"b" * 40,
+            ("ls-tree", "-r", "--full-tree", "-z", "a" * 40): tree,
+            ("ls-files", "--stage", "-z"): index,
+            ("ls-files", "--cached", "--ignored", "--exclude-standard", "-z"): ignored,
+            ("ls-files", "--others", "--exclude-standard", "-z"): b"",
+        }
+        if args in records:
+            return records[args]
+        if args == ("show", "-s", "--format=%ct", "a" * 40):
+            return b"1794643200\n"  # Commit-metadata DATA only, never an observed build time.
+        if len(args) == 3 and args[:2] == ("cat-file", "blob") and args[2] in blobs:
+            return blobs[args[2]]
+        raise AssertionError("DATA_UNEXPECTED_GIT_OR_ARCHIVE_DISPATCH")
+
+    monkeypatch.setattr(gate, "_role_git_bytes", data)
+    return seen, blobs
+
+
+def test_old_full_archive_guard_refuses_denied_metadata_before_any_content(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    seen, _blobs = _public_git_data(
+        monkeypatch, {"public/alias": b"opaque", "deploy/router/bootstrap.toml": b"opaque"}
+    )
+    with pytest.raises(gate.InfraError, match="entirely public"):
+        gate._router_role_run(
+            RouterLink(
+                TARGET, "ssh", "scp", lambda *_args, **_kwargs: pytest.fail("NO_REMOTE_DATA")
+            ),
+            LABEL,
+            RouterJob("pytest", "A", root_control="sbox-installed-role"),
+            tmp_path,
+        )
+    assert not (tmp_path / "courier").exists()
+    assert not any(args[0] in {"archive", "cat-file", "show"} for args in seen)
+
+
+def test_public_loader_uses_only_admitted_literal_oids_and_checks_final_metadata(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    names = {
+        "public/alias": b"opaque",
+        "deploy/router/bootstrap.toml": b"opaque",
+        "scripts/public.py": b"current public DATA",
+    }
+    seen, _blobs = _public_git_data(monkeypatch, names)
+    sealed = gate._public_source_metadata()
+    assert gate._public_source_bytes(sealed) == {"scripts/public.py": b"current public DATA"}
+    loads = [args for args in seen if args[0] == "cat-file"]
+    assert loads == [("cat-file", "blob", sealed.public[0][2])]
+    assert not any(args[0] == "archive" for args in seen)
+
+
+def test_public_loader_refuses_oid_mismatch_and_metadata_drift(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _seen, _blobs = _public_git_data(monkeypatch, {"public/keep": b"DATA"})
+    sealed = gate._public_source_metadata()
+    original = gate._role_git_bytes
+
+    def changed(*args: str) -> bytes:
+        if args[:2] == ("cat-file", "blob"):
+            return b"changed"
+        return original(*args)
+
+    monkeypatch.setattr(gate, "_role_git_bytes", changed)
+    with pytest.raises(gate.InfraError, match="immutable OID"):
+        gate._public_source_bytes(sealed)
+    monkeypatch.setattr(gate, "_role_git_bytes", original)
+    monkeypatch.setattr(gate, "_public_source_metadata", lambda: replace(sealed, tree="c" * 40))
+    with pytest.raises(gate.InfraError, match="metadata changed"):
+        gate._public_source_bytes(sealed)
+
+
+def test_release_public_pack_reuses_original_writer_with_exact_public_members(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    names = {
+        "public/alias": b"opaque",
+        "deploy/router/bootstrap.toml": b"opaque",
+        "scripts/public.py": b"actual public DATA",
+        "requirements.lock": b"lock DATA",
+        "requirements-dev.lock": b"dev lock DATA",
+    }
+    seen, _blobs = _public_git_data(monkeypatch, names)
+    pack = tmp_path / "router-pack.tar.gz"
+    counts, sealed, source = gate._release_public_pack(
+        tmp_path, pack, LABEL, RouterJob("pytest", "A", root_control="sbox-installed-role")
+    )
+    captured, _rows = gate._role_pack_inputs(pack)
+    assert (
+        captured
+        == source
+        == {
+            name: data
+            for name, data in names.items()
+            if name not in {"public/alias", "deploy/router/bootstrap.toml"}
+        }
+    )
+    assert counts["files"] == len(sealed.public) == 3
+    assert counts["skipped"] == 0
+    assert counts["refused"] == {}
+    assert not list(tmp_path.glob("release-public-*"))
+    assert not any(args[0] in {"archive", "show"} for args in seen)
+
+
+def test_actual_public_loader_retains_trusted_denied_oid_without_private_leaf(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    seen, _blobs = _public_git_data(
+        monkeypatch, {"public/alias": b"opaque", "public/keep": b"keep"}
+    )
+    original = gate._role_git_bytes
+    alias_oid = _public_metadata_data({"public/alias": b"opaque"})[2].popitem()[0]
+    denied = next(iter(gate._PUBLIC_DENIED_OIDS))
+
+    def metadata(*arguments: str) -> bytes:
+        raw = original(*arguments)
+        if arguments[0] in {"ls-tree", "ls-files"}:
+            return raw.replace(alias_oid.encode("ascii"), denied.encode("ascii"))
+        return raw
+
+    monkeypatch.setattr(gate, "_role_git_bytes", metadata)
+    sealed = gate._public_source_metadata()
+    assert [row[0] for row in sealed.public] == ["public/keep"]
+    assert gate._public_source_bytes(sealed) == {"public/keep": b"keep"}
+    assert not any(arguments == ("cat-file", "blob", denied) for arguments in seen)
+    with pytest.raises(gate.InfraError, match="entirely public"):
+        gate._public_source_metadata(all_public=True)
+
+
+@pytest.mark.parametrize("edge", ["head", "index"])
+def test_public_loader_identity_drift_refuses_before_first_blob(
+    monkeypatch: pytest.MonkeyPatch,
+    edge: str,
+) -> None:
+    seen, _blobs = _public_git_data(monkeypatch, {"public/keep": b"keep"})
+    sealed = gate._public_source_metadata()
+    original = gate._role_git_bytes
+
+    def changed(*arguments: str) -> bytes:
+        if edge == "head" and arguments == ("rev-parse", "HEAD"):
+            return b"c" * 40
+        if edge == "index" and arguments == ("ls-files", "--stage", "-z"):
+            return original(*arguments).replace(b" 0\t", b" 1\t")
+        return original(*arguments)
+
+    monkeypatch.setattr(gate, "_role_git_bytes", changed)
+    with pytest.raises(gate.InfraError):
+        gate._public_source_bytes(sealed)
+    assert not any(arguments[0] == "cat-file" for arguments in seen)
+
+
+def test_old_entry_uses_immutable_public_snapshot_after_target_window(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    seen, _blobs = _public_git_data(
+        monkeypatch,
+        {
+            "requirements.lock": b"lock DATA",
+            "requirements-dev.lock": b"dev DATA",
+            "public/keep": b"keep",
+        },
+    )
+    original = gate._role_git_bytes
+    changed = False
+    effects: list[str] = []
+
+    def target_window(*_arguments: object) -> None:
+        nonlocal changed
+        changed = True
+
+    def metadata(*arguments: str) -> bytes:
+        raw = original(*arguments)
+        if changed and arguments[0] == "ls-tree":
+            return (
+                raw
+                + b"100644 blob "
+                + next(iter(gate._PUBLIC_DENIED_OIDS)).encode("ascii")
+                + b"\tpublic/alias\0"
+            )
+        if changed and arguments == ("ls-files", "--stage", "-z"):
+            return (
+                raw
+                + b"100644 "
+                + next(iter(gate._PUBLIC_DENIED_OIDS)).encode("ascii")
+                + b" 0\tpublic/alias\0"
+            )
+        return raw
+
+    def no_content(*_arguments: object) -> None:
+        effects.append("FORBIDDEN_CONTENT")
+        pytest.fail("old entry must refuse denied metadata before physical pack/venv")
+
+    monkeypatch.setattr(gate, "_role_git_bytes", metadata)
+    monkeypatch.setattr(gate, "check_target", target_window)
+    monkeypatch.setattr(gate, "write_pack", no_content)
+    monkeypatch.setattr(gate, "venv_key", no_content)
+    with pytest.raises(gate.InfraError, match="entirely public"):
+        gate._router_role_run(
+            RouterLink(
+                TARGET, "ssh", "scp", lambda *_args, **_kwargs: pytest.fail("NO_REMOTE_DATA")
+            ),
+            LABEL,
+            RouterJob("pytest", "A", root_control="sbox-installed-role"),
+            tmp_path,
+        )
+    assert effects == []
+    assert not any(arguments[0] in {"cat-file", "archive"} for arguments in seen)
+
+
+def test_new_native_courier_has_dedicated_public_provenance_and_never_old_archive(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    names = {
+        "requirements.lock": b"lock",
+        "requirements-dev.lock": b"dev",
+        "scripts/linux_gate.py": b"public script DATA",
+        "scripts/linux_si9_root_control.py": b"public control DATA",
+        "deploy/router/bootstrap.example.toml": b"public template DATA",
+    }
+    seen, _blobs = _public_git_data(monkeypatch, names)
+    pack = tmp_path / "router-pack.tar.gz"
+    _counts, sealed, source = gate._release_public_pack(
+        tmp_path, pack, LABEL, RouterJob("pytest", "A", root_control=gate.RELEASE_NATIVE_CASE)
+    )
+    monkeypatch.setattr(gate, "_role_prepare_courier", lambda *_args: pytest.fail("OLD_COURIER"))
+    monkeypatch.setattr(gate, "_role_fresh_artifacts", lambda *_args: pytest.fail("OLD_ARCHIVE"))
+    inputs = gate._release_prepare_courier(tmp_path, pack, sealed, source)
+    document = json.loads((tmp_path / "role-payload.json").read_bytes())
+    binding = json.loads((tmp_path / "binding.json").read_bytes())
+    assert document["format"] == "linux-gate.release-native-payload.v1"
+    assert document["case"] == "release-native-observe-hold"
+    assert binding["format"] == "linux-gate.release-native-bootstrap-binding.v1"
+    assert inputs["current_producer"]["native_bundle"] == "UNBUILT_UNOBSERVED"
+    assert inputs["root_control_source"] == {
+        name: hashlib.sha256(names["scripts/" + name]).hexdigest()
+        for name in ("linux_gate.py", "linux_si9_root_control.py")
+    }
+    assert not any(arguments[0] == "archive" for arguments in seen)
+
+
+def test_native_release_job_accepts_only_one_exact_case_and_no_arguments() -> None:
+    parsed = gate._parser().parse_args(
+        ["router-pytest", "--leg", "A", "--root-control", "release-native-observe-hold"]
+    )
+    assert gate._router_job_of(parsed) == RouterJob("pytest", "A", (), gate.RELEASE_NATIVE_CASE)
+    job = gate._router_job_of(parsed)
+    assert job is not None
+    assert job.step == "root-control-release-native-observe-hold"
+    for case, args in (
+        (gate.RELEASE_NATIVE_CASE, ("tests/unit",)),
+        (gate.RELEASE_NATIVE_CASE + "-selfcheck", ()),
+    ):
+        with pytest.raises(UsageError):
+            RouterJob("pytest", "A", args, case)
+
+
+def _native_release_report_data() -> tuple[dict[str, Any], dict[str, Any], str]:
+    """Strict report grammar DATA only; no native Root/build/UID result is asserted."""
+    run = "L1--role-" + "f" * 32
+    inputs = {
+        "head": "a" * 40,
+        "source_sha256": "b" * 64,
+        "source_files": 7,
+        "root_control_source": {"linux_gate.py": "c" * 64, "linux_si9_root_control.py": "d" * 64},
+    }
+
+    def child(pid: int, uid: int, gid: int) -> dict[str, Any]:
+        return {
+            "pid": pid,
+            "start_ticks": pid * 2,
+            "uid": [uid] * 4,
+            "gid": [gid] * 4,
+            "groups": [],
+            "caps": dict.fromkeys(("CapInh", "CapPrm", "CapEff", "CapBnd", "CapAmb"), 0),
+            "no_new_privs": True,
+            "wait_status": 0,
+        }
+
+    reply = {
+        "format": "trader.native-release.v1",
+        "request_id": "e" * 32,
+        "operation": "observe",
+        "candidate": "stage-" + "f" * 32,
+        "bundle_sha256": "1" * 64,
+        "state": "HOLD",
+        "reason": "SCHEMA_EXPORTS_UNAVAILABLE",
+        "observation": {
+            "bundle_sha256": "1" * 64,
+            "image": "0.2.1",
+            "target": {"python": "cp314", "platform": "manylinux_2_41_aarch64"},
+            "python_sha256": "2" * 64,
+            "live_authorized": None,
+            "schemas": None,
+            "reason": "SCHEMA_EXPORTS_UNAVAILABLE",
+        },
+    }
+    report = {
+        "format": "linux-gate.root-control.release-native-observe-hold.v1",
+        "case": "release-native-observe-hold",
+        "root_uid": [0, 0, 0],
+        "root_gid": [0, 0, 0],
+        "root_pid": 10,
+        "machine": "aarch64",
+        "python_version": "3.14.8",
+        "source_head": inputs["head"],
+        "source_sha256": inputs["source_sha256"],
+        "source_files": 7,
+        "source_before_after_held": True,
+        "declared_candidate_schemas": {"core.db": [0, 0], "market.db": [0, 0]},
+        "observed_schemas": None,
+        "root_reply": reply,
+        "build_child": child(11, 1000, 1000),
+        "consumer_child": child(12, 1003, 1004),
+        "image_child": {
+            "pid": 13,
+            "start_ticks": 26,
+            "uid": [0] * 4,
+            "wait_status": 0,
+            "eof": True,
+            "reaped": True,
+        },
+        "bundle_sha256": "1" * 64,
+        "context_sha256": "3" * 64,
+        "cleanup": "COMPLETE",
+        "removed_prefixes": [
+            "/scratch/release-native-observe-hold-" + "f" * 32,
+            "/data/releases",
+            "/run/trader-vps",
+            "/opt/trader",
+            "/usr/local/lib/python3.14/site-packages/deploy",
+            "/usr/local/lib/trader-vps",
+        ],
+        "platform_facts_constructed": False,
+        "selfcheck_accepted": False,
+        "activation_accepted": False,
+        "full_native_image_accepted": False,
+        "phase_accepted": False,
+    }
+    result = {
+        "machine": "aarch64",
+        "complete": True,
+        "root_control": report,
+        "root_control_source": inputs["root_control_source"],
+        "steps": {
+            "snapshot": {"exit": 0, "files": 7},
+            "root-control": {"exit": 0},
+            "snapshot-after": {"exit": 0, "files": 7},
+        },
+    }
+    return result, inputs, run
+
+
+@pytest.mark.parametrize(
+    "field",
+    [
+        "observed_schemas",
+        "root_reply",
+        "build_child",
+        "consumer_child",
+        "image_child",
+        "cleanup",
+        "source_before_after_held",
+        "platform_facts_constructed",
+        "selfcheck_accepted",
+        "activation_accepted",
+        "full_native_image_accepted",
+        "phase_accepted",
+    ],
+)
+def test_native_release_report_never_promotes_declared_schema_or_unqualified_facts(
+    field: str,
+) -> None:
+    result, inputs, run = _native_release_report_data()
+    assert gate.release_native_findings(result, inputs, run) == []
+    report = result["root_control"]
+    report[field] = (
+        {"core.db": 0, "market.db": 0}
+        if field == "observed_schemas"
+        else not report[field]
+        if type(report[field]) is bool
+        else True
+    )
+    assert gate.release_native_findings(result, inputs, run)
+
+
+@pytest.mark.parametrize("field", ["head", "source_sha256", "source_files", "root_control_source"])
+def test_native_release_report_requires_complete_current_source_bindings(field: str) -> None:
+    result, inputs, run = _native_release_report_data()
+    inputs[field] = None
+    assert gate.release_native_findings(result, inputs, run)
+
+
+def test_native_release_declared_ranges_never_become_original_root_observations() -> None:
+    result, inputs, run = _native_release_report_data()
+    assert result["root_control"]["declared_candidate_schemas"] == {
+        "core.db": [0, 0],
+        "market.db": [0, 0],
+    }
+    assert result["root_control"]["root_reply"]["observation"]["schemas"] is None
+    result["root_control"]["root_reply"]["observation"]["schemas"] = {"core.db": 0, "market.db": 0}
+    assert gate.release_native_findings(result, inputs, run)
+
+
+def test_native_cleanup_large_limits_are_only_exact_source_qualified_leaves(tmp_path: Path) -> None:
+    control = cast("ModuleType", gate._root_role_module())
+    parent = os.open(tmp_path, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+    try:
+        prefix = control._ReleasePrefix(parent, "DATA", "build")
+        try:
+            prefix.admit("spot/bundle.tar", b"bundle DATA", bundle=True)
+            prefix.admit("spot/runtime-wheels/public.whl", b"member DATA")
+            prefix.check_size("spot/bundle.tar", control.RELEASE_BUNDLE_LIMIT)
+            prefix.check_size("spot/runtime-wheels/public.whl", control.RELEASE_MEMBER_LIMIT)
+            with pytest.raises(control.ControlError):
+                prefix.check_size("spot/bundle.tar", control.RELEASE_BUNDLE_LIMIT + 1)
+            with pytest.raises(control.ControlError):
+                prefix.check_size("spot/other.tar", control.ROLE_ARTIFACT_LIMIT + 1)
+            with pytest.raises(control.ControlError):
+                prefix.admit("spot/unrelated/bundle.tar", b"DATA", bundle=True)
+        finally:
+            prefix.close()
+        other = control._ReleasePrefix(parent, "OTHER", "other")
+        try:
+            with pytest.raises(control.ControlError):
+                other.admit("spot/bundle.tar", b"DATA", bundle=True)
+        finally:
+            other.close()
+    finally:
+        os.close(parent)
+
+
+@pytest.mark.parametrize("replacement", ["renamed", "symlink"])
+def test_native_fixture_anchor_refuses_changed_ancestry_without_foreign_touch(
+    tmp_path: Path,
+    replacement: str,
+) -> None:
+    """Ordinary FD identity DATA only; never a Root constructor/UID acceptance."""
+    control = cast("ModuleType", gate._root_role_module())
+    owned, foreign = tmp_path / "owned", tmp_path / "foreign"
+    owned.mkdir()
+    foreign.mkdir()
+    sentinel = foreign / "sentinel"
+    sentinel.write_bytes(b"foreign untouched")
+    root = os.open(tmp_path, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+    child = os.open("owned", os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW, dir_fd=root)
+    anchor = control._ReleaseAnchor.__new__(control._ReleaseAnchor)
+    anchor.fds = [root, child]
+    anchor.root = anchor.identity(os.fstat(root))
+    anchor.edges = [(root, "owned", child, anchor.identity(os.fstat(child)))]
+    anchor.fd = child
+    try:
+        anchor.check()
+        owned.rename(tmp_path / "retained-owned")
+        if replacement == "symlink":
+            owned.symlink_to(foreign, target_is_directory=True)
+        else:
+            owned.mkdir()
+        with pytest.raises(control.ControlError):
+            anchor.check()
+        assert sentinel.read_bytes() == b"foreign untouched"
+        assert list(foreign.iterdir()) == [sentinel]
+    finally:
+        anchor.close()
+
+
+@pytest.mark.parametrize("change", ["version", "hash", "missing"])
+def test_root_qualification_rechecks_original_backend_lock_without_trusting_stage(
+    change: str,
+) -> None:
+    control = cast("ModuleType", gate._root_role_module())
+    source = {"requirements-dev.lock": (PROJECT_ROOT / "requirements-dev.lock").read_bytes()}
+    verifier = gate._role_captured_helper(
+        "deploy/router/release_manifest.py",
+        (PROJECT_ROOT / "deploy/router/release_manifest.py").read_bytes(),
+    )
+    control._release_backend(verifier, source)
+    original = source["requirements-dev.lock"]
+    if change == "version":
+        source["requirements-dev.lock"] = original.replace(
+            b"setuptools==84.0.0", b"setuptools==83.0.0"
+        )
+    elif change == "hash":
+        source["requirements-dev.lock"] = original.replace(
+            control.RELEASE_BACKEND_SHA.encode("ascii"), b"0" * 64
+        )
+    else:
+        source["requirements-dev.lock"] = (
+            b"--only-binary=:all:\n--require-hashes\nother==1.0 --hash=sha256:" + b"0" * 64 + b"\n"
+        )
+    with pytest.raises(control.ControlError):
+        control._release_backend(verifier, source)
+
+
+def test_native_artifact_copy_enforces_aggregate_budget_before_next_read(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Ordinary small public files, no Root role/large input/artifact qualification claim."""
+    control = cast("ModuleType", gate._root_role_module())
+    source = {
+        "requirements.lock": (
+            b"--only-binary=:all:\n--require-hashes\ndata-dep==1.0 --hash=sha256:"
+            + b"0" * 64
+            + b"\n"
+        ),
+        "requirements-dev.lock": (PROJECT_ROOT / "requirements-dev.lock").read_bytes(),
+        "pyproject.toml": b'[project]\nname="data-project"\nversion="1.0"\n',
+    }
+    verifier = gate._role_captured_helper(
+        "deploy/router/release_manifest.py",
+        (PROJECT_ROOT / "deploy/router/release_manifest.py").read_bytes(),
+    )
+    build = tmp_path / "DATA"
+    spot = build / "spot"
+    names = {
+        "runtime-wheels": "data_dep-1.0-py3-none-any.whl",
+        "backend-wheels": "setuptools-84.0.0-py3-none-any.whl",
+        "project-wheel": "data_project-1.0-py3-none-any.whl",
+    }
+    for directory, name in names.items():
+        leaf = spot / directory
+        leaf.mkdir(parents=True)
+        (leaf / name).write_bytes(b"xx")
+    (spot / "bundle.tar").write_bytes(b"xx")
+    parent = os.open(tmp_path, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+    prefix = control._ReleasePrefix(parent, "DATA", "build")
+    prefix.fd = os.open(build, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+    prefix.identity = os.fstat(prefix.fd).st_dev, os.fstat(prefix.fd).st_ino
+    trees = control._ReleaseTrees.__new__(control._ReleaseTrees)
+    trees.build = str(build)
+    trees.prefixes = {str(build): prefix}
+    trees.anchors = {}
+    reads: list[int] = []
+    original_read = os.pread
+
+    def read(fd: int, size: int, offset: int) -> bytes:
+        reads.append(size)
+        return original_read(fd, size, offset)
+
+    monkeypatch.setattr(control, "RELEASE_STAGE_LIMIT", 3)  # Narrow finite DATA budget only.
+    monkeypatch.setattr(os, "pread", read)
+    try:
+        with pytest.raises(control.ControlError):
+            control._release_copy_artifacts(trees, -1, -1, source, verifier)
+        assert reads == [3]
+        assert sorted(spot.iterdir()) == sorted(
+            [spot / name for name in names] + [spot / "bundle.tar"]
+        )
+    finally:
+        prefix.close()
+        os.close(parent)
+
+
+def test_windows_artifact_reader_refuses_known_oid_alias_before_helper_blob_or_import(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    names = {
+        "scripts/deploy/build_image_context.py": b"public context DATA",
+        "scripts/deploy/build_sbox_bootstrap.py": b"public builder DATA",
+        "deploy/router/release_manifest.py": b"public verifier DATA",
+    }
+    seen, _blobs = _public_git_data(monkeypatch, names)
+    original = gate._role_git_bytes
+    alias = next(
+        iter(
+            _public_metadata_data(
+                {
+                    "scripts/deploy/build_image_context.py": names[
+                        "scripts/deploy/build_image_context.py"
+                    ]
+                }
+            )[2]
+        )
+    )
+    denied = next(iter(gate._PUBLIC_DENIED_OIDS))
+    imports: list[str] = []
+
+    def metadata(*arguments: str) -> bytes:
+        raw = original(*arguments)
+        if arguments[0] in {"ls-tree", "ls-files"}:
+            return raw.replace(alias.encode("ascii"), denied.encode("ascii"))
+        return raw
+
+    def no_import(*_args: object, **_kwargs: object) -> None:
+        imports.append("FORBIDDEN_IMPORT")
+        pytest.fail("refused helper alias must not be loaded")
+
+    monkeypatch.setattr(gate, "_role_git_bytes", metadata)
+    monkeypatch.setattr(gate, "_role_captured_helper", no_import)
+    with pytest.raises(gate.InfraError, match="Git identity changed"):
+        gate._role_windows_artifact_reader()
+    assert imports == []
+    assert not any(arguments[0] in {"cat-file", "show", "archive"} for arguments in seen)
+
+
+def test_new_native_case_missing_admitted_public_template_refuses_before_any_blob_or_build(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    seen, _blobs = _public_git_data(monkeypatch, {"public/keep": b"DATA"})
+    with pytest.raises(gate.InfraError, match="required public template unavailable"):
+        gate._release_public_pack(
+            tmp_path,
+            tmp_path / "pack.tar.gz",
+            LABEL,
+            RouterJob("pytest", "A", root_control=gate.RELEASE_NATIVE_CASE),
+        )
+    assert not any(arguments[0] in {"cat-file", "show", "archive"} for arguments in seen)
+    assert list(tmp_path.iterdir()) == []

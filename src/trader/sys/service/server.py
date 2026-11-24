@@ -27,6 +27,7 @@ from trader.sys.service.brain_current_status import CurrentStatusOwner
 from trader_domain import admin_wire
 from trader_domain import brain_adminwire as aw
 from trader_domain import brain_wire as bw
+from trader_domain.brain_catalog import ProviderId
 from trader_domain.brain_records import SecurityEventKind
 from trader_domain.health_wire import (
     FRAME_HEADER_BYTES,
@@ -800,6 +801,23 @@ class BrainServer(CoreServer):
             raise RuntimeRefusedError("CORE_INSTALLATION_OWNER_REQUIRED")
         records = tuple(self._owned_connection(session) for session in sessions)
         return all(not channel.lock.locked() for _session, channel, _task in records)
+
+    def installation_retired(
+        self, providers: frozenset[ProviderId], *, owner: "BrainServer.InstallationOwner"
+    ) -> bool:
+        """Exact target native registries; an empty Runtime map is insufficient."""
+        if self._installation is None or owner is not self._installation:
+            raise RuntimeRefusedError("CORE_INSTALLATION_OWNER_REQUIRED")
+        return not (
+            self._retirements
+            or self._cleanups
+            or any(
+                session.provider_id in providers
+                for session, _channel, _task in self._connections.values()
+            )
+            or any(RUNNER_UID_OF[provider] in self._peers for provider in providers)
+            or any(provider in self.runtime._sessions for provider in providers)  # noqa: SLF001 -- Same constructor-bound native owner, never caller DATA.
+        )
 
     async def _retire_connection(
         self, record: tuple[Session, _BrainChannel, asyncio.Task[None]]

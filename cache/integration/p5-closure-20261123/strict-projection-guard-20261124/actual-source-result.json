@@ -1,0 +1,215 @@
+{
+  "source_commit": "19865dcb0cab745557d66605db1129079c2c27fe",
+  "status": "GREEN_TOOL_CONTROLS",
+  "rows": [
+    {
+      "path": "src/trader/sys/service/paper_protection_source.py",
+      "source_sha256": "65f620e047a8257d53578ab8e075205cbaa9a26a3e482ad60c75e81b9f700688",
+      "before": [
+        {
+          "path": "src/trader/sys/service/paper_protection_source.py",
+          "line": 484,
+          "model": "trader_domain.venue_models.AlgoRequest",
+          "missing_fields": [
+            "dispatch_key",
+            "key"
+          ],
+          "causal_lines": [
+            41,
+            478,
+            482,
+            483,
+            484
+          ]
+        },
+        {
+          "path": "src/trader/sys/service/paper_protection_source.py",
+          "line": 497,
+          "model": "trader_domain.venue_models.OrderRequest",
+          "missing_fields": [
+            "dispatch_key",
+            "key"
+          ],
+          "causal_lines": [
+            41,
+            491,
+            495,
+            496,
+            497
+          ]
+        }
+      ],
+      "corrected_text_only_count": 0
+    },
+    {
+      "path": "tests/unit/sim/test_venue_core.py",
+      "source_sha256": "20f91acf51ddb75873d98e720d9cd9860e9d759d92ecadd9ad6952f89294423d",
+      "before": [
+        {
+          "path": "tests/unit/sim/test_venue_core.py",
+          "line": 303,
+          "model": "trader_domain.venue_profile.VenueProfile",
+          "missing_fields": [
+            "key"
+          ],
+          "causal_lines": [
+            9,
+            27,
+            286,
+            303,
+            304,
+            305
+          ]
+        }
+      ],
+      "corrected_text_only_count": 0
+    },
+    {
+      "path": "tests/unit/execution/test_plan.py",
+      "source_sha256": "d4883d5099cee13e873b54ca1492eb254d0c91b8dd6886e0b25cb60ebcfef20c",
+      "before": [
+        {
+          "path": "tests/unit/execution/test_plan.py",
+          "line": 594,
+          "model": "trader_domain.venue_models.VenuePosition",
+          "missing_fields": [
+            "key"
+          ],
+          "causal_lines": [
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46,
+            47,
+            594,
+            595,
+            596,
+            597,
+            598,
+            599,
+            600,
+            601
+          ]
+        },
+        {
+          "path": "tests/unit/execution/test_plan.py",
+          "line": 632,
+          "model": "trader_domain.venue_models.VenuePosition",
+          "missing_fields": [
+            "key"
+          ],
+          "causal_lines": [
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46,
+            47,
+            632,
+            633,
+            634
+          ]
+        },
+        {
+          "path": "tests/unit/execution/test_plan.py",
+          "line": 659,
+          "model": "trader_domain.venue_models.VenuePosition",
+          "missing_fields": [
+            "key"
+          ],
+          "causal_lines": [
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46,
+            47,
+            659,
+            660,
+            661
+          ]
+        },
+        {
+          "path": "tests/unit/execution/test_plan.py",
+          "line": 671,
+          "model": "trader_domain.venue_models.VenuePosition",
+          "missing_fields": [
+            "key"
+          ],
+          "causal_lines": [
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46,
+            47,
+            671,
+            672,
+            673
+          ]
+        }
+      ],
+      "corrected_text_only_count": 0
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_fill_protection.py",
+      "source_sha256": "67ac8d7366c3fdf0cf29393f4924ce111f3039e76cca7c031e4f87c4214b894d",
+      "before": [
+        {
+          "path": "tests/unit/service/test_native_paper_fill_protection.py",
+          "line": 368,
+          "model": "trader_domain.venue_models.OrderRequest",
+          "missing_fields": [
+            "dispatch_key",
+            "key"
+          ],
+          "causal_lines": [
+            27,
+            363,
+            365,
+            367,
+            368
+          ]
+        },
+        {
+          "path": "tests/unit/service/test_native_paper_fill_protection.py",
+          "line": 371,
+          "model": "trader_domain.venue_models.AlgoRequest",
+          "missing_fields": [
+            "dispatch_key",
+            "key"
+          ],
+          "causal_lines": [
+            27,
+            363,
+            365,
+            367,
+            370,
+            371
+          ]
+        }
+      ],
+      "corrected_text_only_count": 0
+    }
+  ],
+  "elapsed_seconds": 0.3156946999952197,
+  "product_imports": 0,
+  "product_execution": 0
+}

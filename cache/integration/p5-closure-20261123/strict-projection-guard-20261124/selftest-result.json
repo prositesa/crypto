@@ -1,0 +1,444 @@
+{
+  "status": "GREEN",
+  "control_count": 63,
+  "elapsed_seconds": 0.016988099785521626,
+  "product_imports": 0,
+  "product_execution": 0,
+  "cases": [
+    {
+      "name": "actual_before_algo",
+      "expected_findings": 1,
+      "actual_findings": 1,
+      "findings": [
+        "vectors/actual_before_algo.py:7: strict Python trader_domain.venue_models.AlgoRequest: recursive model_dump loses native dispatch_key, key"
+      ]
+    },
+    {
+      "name": "actual_before_order",
+      "expected_findings": 1,
+      "actual_findings": 1,
+      "findings": [
+        "vectors/actual_before_order.py:7: strict Python trader_domain.venue_models.OrderRequest: recursive model_dump loses native dispatch_key, key"
+      ]
+    },
+    {
+      "name": "actual_before_profile",
+      "expected_findings": 1,
+      "actual_findings": 1,
+      "findings": [
+        "vectors/actual_before_profile.py:3: strict Python trader_domain.venue_profile.VenueProfile: recursive model_dump loses native key"
+      ]
+    },
+    {
+      "name": "actual_before_position",
+      "expected_findings": 1,
+      "actual_findings": 1,
+      "findings": [
+        "vectors/actual_before_position.py:3: strict Python trader_domain.venue_models.VenuePosition: recursive model_dump loses native key"
+      ]
+    },
+    {
+      "name": "actual_before_posthorizon",
+      "expected_findings": 2,
+      "actual_findings": 2,
+      "findings": [
+        "vectors/actual_before_posthorizon.py:7: strict Python trader_domain.venue_models.OrderRequest: recursive model_dump loses native dispatch_key, key",
+        "vectors/actual_before_posthorizon.py:10: strict Python trader_domain.venue_models.AlgoRequest: recursive model_dump loses native dispatch_key, key"
+      ]
+    },
+    {
+      "name": "corrected_shallow_algo",
+      "expected_findings": 0,
+      "actual_findings": 0,
+      "findings": []
+    },
+    {
+      "name": "corrected_shallow_order",
+      "expected_findings": 0,
+      "actual_findings": 0,
+      "findings": []
+    },
+    {
+      "name": "corrected_shallow_profile",
+      "expected_findings": 0,
+      "actual_findings": 0,
+      "findings": []
+    },
+    {
+      "name": "corrected_shallow_position",
+      "expected_findings": 0,
+      "actual_findings": 0,
+      "findings": []
+    },
+    {
+      "name": "corrected_shallow_posthorizon",
+      "expected_findings": 0,
+      "actual_findings": 0,
+      "findings": []
+    },
+    {
+      "name": "direct_",
+      "expected_findings": 1,
+      "actual_findings": 1,
+      "findings": [
+        "vectors/direct_.py:3: strict Python trader_domain.venue_models.AlgoRequest: recursive model_dump loses native dispatch_key, key"
+      ]
+    },
+    {
+      "name": "direct_mode=\"python\"",
+      "expected_findings": 1,
+      "actual_findings": 1,
+      "findings": [
+        "vectors/direct_mode=\"python\".py:3: strict Python trader_domain.venue_models.AlgoRequest: recursive model_dump loses native dispatch_key, key"
+      ]
+    },
+    {
+      "name": "direct_mode=\"json\"",
+      "expected_findings": 1,
+      "actual_findings": 1,
+      "findings": [
+        "vectors/direct_mode=\"json\".py:3: strict Python trader_domain.venue_models.AlgoRequest: recursive model_dump loses native dispatch_key, key"
+      ]
+    },
+    {
+      "name": "explicit_restore",
+      "expected_findings": 0,
+      "actual_findings": 0,
+      "findings": []
+    },
+    {
+      "name": "partial_restore",
+      "expected_findings": 1,
+      "actual_findings": 1,
+      "findings": [
+        "vectors/partial_restore.py:5: strict Python trader_domain.venue_models.AlgoRequest: recursive model_dump loses native dispatch_key"
+      ]
+    },
+    {
+      "name": "inline_restore",
+      "expected_findings": 0,
+      "actual_findings": 0,
+      "findings": []
+    },
+    {
+      "name": "update_restore",
+      "expected_findings": 0,
+      "actual_findings": 0,
+      "findings": []
+    },
+    {
+      "name": "union_restore",
+      "expected_findings": 0,
+      "actual_findings": 0,
+      "findings": []
+    },
+    {
+      "name": "union_overwrites_restoration",
+      "expected_findings": 1,
+      "actual_findings": 1,
+      "findings": [
+        "vectors/union_overwrites_restoration.py:3: strict Python trader_domain.venue_models.VenuePosition: recursive model_dump loses native key"
+      ]
+    },
+    {
+      "name": "nested_unpack_restore",
+      "expected_findings": 0,
+      "actual_findings": 0,
+      "findings": []
+    },
+    {
+      "name": "untyped_key_is_not_restoration",
+      "expected_findings": 1,
+      "actual_findings": 1,
+      "findings": [
+        "vectors/untyped_key_is_not_restoration.py:5: strict Python trader_domain.venue_models.VenuePosition: recursive model_dump loses native key"
+      ]
+    },
+    {
+      "name": "dump_update_of_clean_mapping",
+      "expected_findings": 1,
+      "actual_findings": 1,
+      "findings": [
+        "vectors/dump_update_of_clean_mapping.py:5: strict Python trader_domain.venue_models.VenuePosition: recursive model_dump loses native key"
+      ]
+    },
+    {
+      "name": "restoration_then_dump_update",
+      "expected_findings": 1,
+      "actual_findings": 1,
+      "findings": [
+        "vectors/restoration_then_dump_update.py:6: strict Python trader_domain.venue_models.VenuePosition: recursive model_dump loses native key"
+      ]
+    },
+    {
+      "name": "unknown_helper_replacement_outside_claim",
+      "expected_findings": 0,
+      "actual_findings": 0,
+      "findings": []
+    },
+    {
+      "name": "unknown_attribute_replacement_outside_claim",
+      "expected_findings": 0,
+      "actual_findings": 0,
+      "findings": []
+    },
+    {
+      "name": "literal_alias_is_not_restoration",
+      "expected_findings": 1,
+      "actual_findings": 1,
+      "findings": [
+        "vectors/literal_alias_is_not_restoration.py:6: strict Python trader_domain.venue_models.VenuePosition: recursive model_dump loses native key"
+      ]
+    },
+    {
+      "name": "dump_key_is_not_restoration",
+      "expected_findings": 1,
+      "actual_findings": 1,
+      "findings": [
+        "vectors/dump_key_is_not_restoration.py:5: strict Python trader_domain.venue_models.VenuePosition: recursive model_dump loses native key"
+      ]
+    },
+    {
+      "name": "aliased_mapping_restore",
+      "expected_findings": 0,
+      "actual_findings": 0,
+      "findings": []
+    },
+    {
+      "name": "chained_assignment_restore",
+      "expected_findings": 0,
+      "actual_findings": 0,
+      "findings": []
+    },
+    {
+      "name": "restored_key_variable",
+      "expected_findings": 0,
+      "actual_findings": 0,
+      "findings": []
+    },
+    {
+      "name": "known_native_types",
+      "expected_findings": 0,
+      "actual_findings": 0,
+      "findings": []
+    },
+    {
+      "name": "annotated_native_key",
+      "expected_findings": 0,
+      "actual_findings": 0,
+      "findings": []
+    },
+    {
+      "name": "json_validation",
+      "expected_findings": 0,
+      "actual_findings": 0,
+      "findings": []
+    },
+    {
+      "name": "json_transport",
+      "expected_findings": 0,
+      "actual_findings": 0,
+      "findings": []
+    },
+    {
+      "name": "non_target",
+      "expected_findings": 0,
+      "actual_findings": 0,
+      "findings": []
+    },
+    {
+      "name": "foreign_same_name",
+      "expected_findings": 0,
+      "actual_findings": 0,
+      "findings": []
+    },
+    {
+      "name": "relative_foreign_same_name",
+      "expected_findings": 0,
+      "actual_findings": 0,
+      "findings": []
+    },
+    {
+      "name": "local_same_name",
+      "expected_findings": 0,
+      "actual_findings": 0,
+      "findings": []
+    },
+    {
+      "name": "shadowed_parameter",
+      "expected_findings": 0,
+      "actual_findings": 0,
+      "findings": []
+    },
+    {
+      "name": "symbol_alias",
+      "expected_findings": 1,
+      "actual_findings": 1,
+      "findings": [
+        "vectors/symbol_alias.py:2: strict Python trader_domain.venue_models.AlgoRequest: recursive model_dump loses native dispatch_key, key"
+      ]
+    },
+    {
+      "name": "module_alias",
+      "expected_findings": 1,
+      "actual_findings": 1,
+      "findings": [
+        "vectors/module_alias.py:2: strict Python trader_domain.venue_models.OrderRequest: recursive model_dump loses native dispatch_key, key"
+      ]
+    },
+    {
+      "name": "package_module_alias",
+      "expected_findings": 1,
+      "actual_findings": 1,
+      "findings": [
+        "vectors/package_module_alias.py:2: strict Python trader_domain.venue_models.VenuePosition: recursive model_dump loses native key"
+      ]
+    },
+    {
+      "name": "fully_qualified_import",
+      "expected_findings": 1,
+      "actual_findings": 1,
+      "findings": [
+        "vectors/fully_qualified_import.py:2: strict Python trader_domain.venue_profile.VenueProfile: recursive model_dump loses native key"
+      ]
+    },
+    {
+      "name": "type_annotated",
+      "expected_findings": 1,
+      "actual_findings": 1,
+      "findings": [
+        "vectors/type_annotated.py:4: strict Python trader_domain.venue_models.AlgoRequest: recursive model_dump loses native dispatch_key, key"
+      ]
+    },
+    {
+      "name": "string_annotated",
+      "expected_findings": 1,
+      "actual_findings": 1,
+      "findings": [
+        "vectors/string_annotated.py:4: strict Python trader_domain.venue_models.AlgoRequest: recursive model_dump loses native dispatch_key, key"
+      ]
+    },
+    {
+      "name": "constructor_restore",
+      "expected_findings": 0,
+      "actual_findings": 0,
+      "findings": []
+    },
+    {
+      "name": "constructor_red",
+      "expected_findings": 1,
+      "actual_findings": 1,
+      "findings": [
+        "vectors/constructor_red.py:3: strict Python trader_domain.venue_models.AlgoRequest: recursive model_dump loses native dispatch_key, key"
+      ]
+    },
+    {
+      "name": "dict_keyword_restore",
+      "expected_findings": 0,
+      "actual_findings": 0,
+      "findings": []
+    },
+    {
+      "name": "new_target_import",
+      "expected_findings": 1,
+      "actual_findings": 1,
+      "findings": [
+        "vectors/new_target_import.py:7: strict Python trader_domain.venue_models.AlgoRequest: recursive model_dump loses native dispatch_key, key"
+      ]
+    },
+    {
+      "name": "new_type_annotation",
+      "expected_findings": 1,
+      "actual_findings": 1,
+      "findings": [
+        "vectors/new_type_annotation.py:4: strict Python trader_domain.venue_models.AlgoRequest: recursive model_dump loses native dispatch_key, key"
+      ]
+    },
+    {
+      "name": "reassigned_shallow",
+      "expected_findings": 0,
+      "actual_findings": 0,
+      "findings": []
+    },
+    {
+      "name": "reassigned_dump",
+      "expected_findings": 1,
+      "actual_findings": 1,
+      "findings": [
+        "vectors/reassigned_dump.py:5: strict Python trader_domain.venue_models.VenuePosition: recursive model_dump loses native key"
+      ]
+    },
+    {
+      "name": "restoration_both_branches",
+      "expected_findings": 0,
+      "actual_findings": 0,
+      "findings": []
+    },
+    {
+      "name": "restoration_one_branch",
+      "expected_findings": 1,
+      "actual_findings": 1,
+      "findings": [
+        "vectors/restoration_one_branch.py:6: strict Python trader_domain.venue_models.VenuePosition: recursive model_dump loses native key"
+      ]
+    },
+    {
+      "name": "loop_may_not_execute",
+      "expected_findings": 1,
+      "actual_findings": 1,
+      "findings": [
+        "vectors/loop_may_not_execute.py:6: strict Python trader_domain.venue_models.VenuePosition: recursive model_dump loses native key"
+      ]
+    },
+    {
+      "name": "baseline_empty_changes",
+      "expected_findings": 0,
+      "actual_findings": 0,
+      "findings": []
+    },
+    {
+      "name": "baseline_unrelated_line",
+      "expected_findings": 0,
+      "actual_findings": 0,
+      "findings": []
+    },
+    {
+      "name": "new_producer",
+      "expected_findings": 1,
+      "actual_findings": 1,
+      "findings": [
+        "vectors/new_producer.py:7: strict Python trader_domain.venue_models.AlgoRequest: recursive model_dump loses native dispatch_key, key"
+      ]
+    },
+    {
+      "name": "new_carrier",
+      "expected_findings": 1,
+      "actual_findings": 1,
+      "findings": [
+        "vectors/new_carrier.py:7: strict Python trader_domain.venue_models.AlgoRequest: recursive model_dump loses native dispatch_key, key"
+      ]
+    },
+    {
+      "name": "new_sink",
+      "expected_findings": 1,
+      "actual_findings": 1,
+      "findings": [
+        "vectors/new_sink.py:7: strict Python trader_domain.venue_models.AlgoRequest: recursive model_dump loses native dispatch_key, key"
+      ]
+    },
+    {
+      "name": "explicit_non_strict",
+      "expected_findings": 0,
+      "actual_findings": 0,
+      "findings": []
+    },
+    {
+      "name": "syntax_refusal_preserved",
+      "actual": "SyntaxError"
+    },
+    {
+      "name": "git_added_lines_and_deletion",
+      "actual": "GREEN"
+    }
+  ]
+}

@@ -1,0 +1,73 @@
+{
+  "format": "p7.original-qualifier-selected-scope-archive-abi.v1",
+  "source": {
+    "qualify.py": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\qualify.py",
+      "sha256": "50c090b87961a9316973973c723ccec509547ec99db4bb364457ba24c5ad6144",
+      "functions": {
+        "collected_logs": {
+          "line": 102,
+          "source_sha256": "4e7dc8660a433fcb8bd65443b32f930f0b68de9e019682fb5aa0140ee1842f93"
+        },
+        "archive_logs": {
+          "line": 123,
+          "source_sha256": "db0db6b71b9b346906ee7f735ce51f6d77a06f6370457d5222cf1e5de59720e3"
+        }
+      }
+    },
+    "run_with_receipt.py": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\run_with_receipt.py",
+      "sha256": "379f315c7b9e48f7474166dace0b93d35c2c16c32ac22312f81b2e899151aec0",
+      "functions": {
+        "selected_scope": {
+          "line": 90,
+          "source_sha256": "d9972cffcefbf67b16defd79e3bf8c23c79f57f579ab2c25bab20dcbd67ffdbc"
+        },
+        "run_receipted": {
+          "line": 164,
+          "source_sha256": "a260cdd5793d72d908b420d3736d5d6c4a769e0bc5eae87860acab2a89e94649"
+        }
+      }
+    }
+  },
+  "actual_existing_artifacts": [
+    {
+      "leg": "B",
+      "result": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\P7-CLI-DISPOSITION-DCD6-B-20261124\\result.json",
+      "result_sha256": "2e7e3f835422162b52b1f79d09543a6b6b8c1311c0934052111832f0ad7f9b00",
+      "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\P7-CLI-DISPOSITION-DCD6-B-20261124.zip",
+      "archive_sha256": "a9b0f827339ab039b9cc5a61218a7b0286ef7c7cd4491686f6758182776c672b",
+      "actual_member_names": [
+        "workflow/pregate.stdout.txt",
+        "receipts/P7-CLI-DISPOSITION-DCD6-B-20261124.json"
+      ],
+      "unique_original_prefix": "PREGATE-AFFECTED ",
+      "selected": [
+        "tests/architecture",
+        "tests/unit/scaffold/test_linux_cli_incident_lock_contract.py",
+        "tests/unit/scaffold/test_linux_cli_incident_retire.py"
+      ],
+      "archived_receipt_sha256": "502d971d756da52ea86347fc7b2692295cdbe51c02a9573daa1cd4835b2bc8f4",
+      "scope": "READ_ONLY_EXISTING_ARTIFACT_NOT_CURRENT_COHORT_QUALIFICATION"
+    },
+    {
+      "leg": "A",
+      "result": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\P7-CLI-DISPOSITION-DCD6-A-20261124\\result.json",
+      "result_sha256": "ca1b894706982d695b8d7c530929c40fb5fa195c54f2bd80ea223e96cd82702a",
+      "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\P7-CLI-DISPOSITION-DCD6-A-20261124.zip",
+      "archive_sha256": "611e70872e00640d6590e03d84c967ec527848614940bc7a7b43e582c0ce1028",
+      "actual_member_names": [
+        "workflow/pregate.stdout.txt",
+        "receipts/P7-CLI-DISPOSITION-DCD6-A-20261124.json"
+      ],
+      "unique_original_prefix": "PREGATE-LEG-A ",
+      "selected": [
+        "tests/unit/scaffold/test_linux_cli_incident_lock_contract.py"
+      ],
+      "archived_receipt_sha256": "dd366bea7d6578cf44af43de28d8c8db5447a5341eb5733ebf754b7970159695",
+      "scope": "READ_ONLY_EXISTING_ARTIFACT_NOT_CURRENT_COHORT_QUALIFICATION"
+    }
+  ],
+  "current_cohort_review_contract": "UNBOUND_NO_ARTIFACT_SUPPLIED",
+  "controls_runtime_review_executed": false
+}

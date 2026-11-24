@@ -1,0 +1,81 @@
+{
+  "format": 1,
+  "reviewer": "Existing single Phase5 integrated reviewer p5_financial_review",
+  "status": "CLOSED0_WORKFLOW_SOURCE_REVIEW_ONLY",
+  "module": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-closure-20261123\\strict-projection-guard-20261124\\strict_projection_guard.py",
+  "module_sha256": "88a43925104dd7a1b6b1494a8f3afded66164623f836db9a13348ab82a6a6210",
+  "control_source_sha256": "96ab0e223750c999ae280de4a7f216cdca38ef84d09acacef863af206942b079",
+  "findings": [],
+  "resolved_findings": [
+    {
+      "id": "WF1",
+      "priority": "P2",
+      "initial_module_sha256": "393ca96d155f2eccef8c0431720e919030d4981c9b0300a84535989a7524dfb7",
+      "title": "Chained assignment must share one evaluated RHS map fact",
+      "cause": "The old Assign loop recomputed distinct abstract maps for a=b=request.model_dump(); restoring b.key then left a falsely tainted, although a/b reference the same dictionary. This was a genuine false positive inside the documented simple alias/assignment scope.",
+      "first_red_evidence": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-closure-20261123\\strict-projection-guard-20261124\\chained-first-error.log",
+      "first_red_sha256": "7c4b6dbd4e6d7c62cbca8e1ee55a0dbf9160bcdd8edac4369bc4cb245b434415",
+      "resolution": "Successor evaluates RHS map/path/type dependencies once against pre-binding state and shares the same map fact across every target, preserving real Python assignment alias semantics. It adds no case-name exemption or origin/authentication rule.",
+      "resolved_module_sha256": "88a43925104dd7a1b6b1494a8f3afded66164623f836db9a13348ab82a6a6210",
+      "new_textual_control": "chained_assignment_restore expected0/actual0",
+      "state": "CLOSED"
+    }
+  ],
+  "scope": [
+    "Pure check_source AST API for exactly AlgoRequest/OrderRequest native key+dispatch_key, VenuePosition/VenueProfile native key, through exact absolute import resolution.",
+    "Changed causal lines include supported producer/carrier/sink/import/annotation spans. None scans all supported constructions; an empty changed set retains baseline debt. SyntaxError propagates.",
+    "Direct/default-strict Python reconstruction, ordinary symbol/module aliases, local mapping aliases, chained Assign, dict unpack/union/copies, explicit field updates, supported branches/loops, and single resolved annotated type(parameter) forms.",
+    "The optional CLI uses one bounded read-only Git diff, no external diff, exact40hex base, explicit UTF8 reads and nonzero refusal. It is a diagnostic alternative; the shared pre-gate must reuse its own source/diff inventory rather than launch this CLI."
+  ],
+  "assessment": [
+    "No product import/execution, filesystem/network/credential access or subprocess occurs in the pure module. It returns findings; it neither rewrites product code nor bypasses existing strict constructors/tests.",
+    "It is not a blanket dump ban: shallow model dictionaries, restored native fields, unrelated/foreign same-name classes, ordinary JSON wire encoding and model_validate_json are admitted or outside the Python rule.",
+    "The approved unknown replacement/helper boundary remains explicit; no key-origin proof, issued-DATA registry, module/code identity, runtime authentication fence or donor-subject product test is introduced. AST symbol/field-flow recognition is development error detection only.",
+    "The original relative-import correction remains: relative paths do not resolve to exact absolute target symbols; foreign same-name control is preserved. WF1 shared-RHS fix was reviewed on the final frozen bytes."
+  ],
+  "evidence_reused_not_rerun": {
+    "textual_controls": {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-closure-20261123\\strict-projection-guard-20261124\\selftest-result.json",
+      "sha256": "57ecc4727bc2631f6b86e29385dce01cd2b812f569c6f156aaf9e0e837063887",
+      "status": "GREEN",
+      "count": 63,
+      "elapsed_seconds": 0.016988099785521626
+    },
+    "actual_immutable_source": {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-closure-20261123\\strict-projection-guard-20261124\\actual-source-result.json",
+      "sha256": "ba1e05a94fe719d736a1a5cba212bf46d22b0e6e5d8655af14591fb1f7fa8468",
+      "head": "19865dcb0cab745557d66605db1129079c2c27fe",
+      "hazards_by_file": [
+        2,
+        1,
+        4,
+        2
+      ],
+      "corrected_text_only_findings": 0,
+      "elapsed_seconds": 0.3156946999952197
+    },
+    "readme_sha256": "0f8f8c2babb978b44a6448bd88e30631c7a35caa8a2af7151a883999beeea1ec",
+    "cli_sha256": "eeaa034d9c6d31d7dbc8e1336a59a7c74a94b169a3399a67a7e56dd0f5620e56",
+    "scope_of_actual_scan": "Original Git source bytes and in-memory textual shallow-dict correction only; no product file modified or executed."
+  },
+  "limits": [
+    "Finite four-model/native-field development guard, not a complete typechecker, interpreter, security boundary or proof of valid money inputs. A GREEN result only means no supported changed hazard was found.",
+    "Arbitrary helper/factory returns, relative/wildcard/dynamic imports, method aliases, attribute flow, reflective mutation, comprehension bindings, match/TryStar, branch reachability, alias correlations after joins and interprocedural map mutation remain outside the documented claim.",
+    "Explicit strict=False is outside this strict-construction rule; this does not authorize relaxing any required product validation. Normal strict typing, real model/financial tests and source review remain authoritative.",
+    "CLI untracked files are outside its Git diff. Official clean/frozen-tree requirements and parse/refusal handling remain; do not reinterpret a refusal as absence."
+  ],
+  "not_closed_by_this_review": [
+    "P6-owned shared pre-gate hook integration and its official-tool control debt.",
+    "Root packaging/canonical publication, delivery manifest refresh and exact final artifact byte verification.",
+    "Any product/runtime/native gate, phase acceptance, merge/release/deployment or current Phase5 TX2-timeout debt."
+  ],
+  "product_review_unchanged": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-closure-20261123\\review\\p5-financial-8314.json",
+    "sha256": "a713706858114c9ae444e98877faee38e11c74f155e100d3364644de90936af6",
+    "head": "1b6f8efa639002eb262e15287c3481e97032db7b"
+  },
+  "reviewer_product_imports": 0,
+  "reviewer_product_test_runs": 0,
+  "reviewer_passed_selftest_replays": 0,
+  "reviewer_source_edits": 0
+}

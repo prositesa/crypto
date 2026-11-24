@@ -1,0 +1,29 @@
+{
+  "head": "950fe93850eb3d9f0fc892f4267dcc178c6a78e7",
+  "base": "ee05750bfe1078b8bce462c4900438214456d9d4",
+  "incoming": "59016bd750c82c31467cf7a4bf73207fda908a67",
+  "owner_manifest_sha256": "8e43a0e40b86faa54ddb7377655d63337ec6b924e970cc6c4082c422a5e231de",
+  "patch_sha256": "b92f9cd78ec98b0819fcb8bd89ebe63a3cdf8abd400a2d0a27b10595fdf14f19",
+  "paths": [
+    "src/trader/store/market_schema.py",
+    "src/trader/store/migrate.py",
+    "src/trader/store/migrations/0005_market.sql",
+    "src/trader/store/runtime.py",
+    "src/trader/sys/service/admin_composition.py",
+    "src/trader/sys/service/admin_reads.py",
+    "src/trader/sys/service/app.py",
+    "src/trader/sys/service/execution_bootstrap.py",
+    "src/trader/sys/service/server.py",
+    "src/trader_domain/admin_wire.py",
+    "tests/unit/service/test_admin_composition.py",
+    "tests/unit/service/test_admin_reads.py",
+    "tests/unit/service/test_admin_wire.py",
+    "tests/unit/service/test_app.py",
+    "tests/unit/service/test_production_execution_inputs.py",
+    "tests/unit/service/test_server_admin.py",
+    "tests/unit/service/test_trade_core_dispatch.py",
+    "tests/unit/service/trade_core_native_controls.py",
+    "tests/unit/store/test_market_schema.py"
+  ],
+  "excluded": "Every other P6 path, including Gate/helper/Kernel/activeSource17/IMAGE/watch."
+}

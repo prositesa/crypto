@@ -1,0 +1,90 @@
+{
+  "status": "STATIC_ONLY",
+  "head": "7012e6137ef057a649a981dd97112153398c6283",
+  "rows": [
+    {
+      "file": "scripts/linux_default_ca_control.py",
+      "step": "ruff",
+      "exit_code": 0
+    },
+    {
+      "file": "scripts/linux_default_ca_control.py",
+      "step": "format",
+      "exit_code": 0
+    },
+    {
+      "file": "scripts/native_default_ca.py",
+      "step": "ruff",
+      "exit_code": 0
+    },
+    {
+      "file": "scripts/native_default_ca.py",
+      "step": "format",
+      "exit_code": 0
+    },
+    {
+      "file": "tests/unit/service/default_ca_native_controls.py",
+      "step": "ruff",
+      "exit_code": 0
+    },
+    {
+      "file": "tests/unit/service/default_ca_native_controls.py",
+      "step": "format",
+      "exit_code": 0
+    },
+    {
+      "file": "tests/unit/service/default_ca_native_inputs.py",
+      "step": "ruff",
+      "exit_code": 0
+    },
+    {
+      "file": "tests/unit/service/default_ca_native_inputs.py",
+      "step": "format",
+      "exit_code": 0
+    },
+    {
+      "file": "tests/unit/service/default_ca_native_issuer.py",
+      "step": "ruff",
+      "exit_code": 0
+    },
+    {
+      "file": "tests/unit/service/default_ca_native_issuer.py",
+      "step": "format",
+      "exit_code": 0
+    },
+    {
+      "file": "tests/unit/service/test_default_ca_native_controls.py",
+      "step": "ruff",
+      "exit_code": 0
+    },
+    {
+      "file": "tests/unit/service/test_default_ca_native_controls.py",
+      "step": "format",
+      "exit_code": 0
+    },
+    {
+      "step": "mypy",
+      "files": 6,
+      "exit_code": 0
+    }
+  ],
+  "all_green": true,
+  "peer_normalization": [
+    {
+      "file": "default_ca_native_issuer.py",
+      "original_sha256": "e94ecd00f3eae8a9507d7b5fb7b74b2c73b0f64b2173c2cb0038009d863624bf",
+      "proposal_sha256": "d63c9cc54ed9fe6d3b0682a6a1e7d442081d52715d8dc1bfcdf7122ff30dba64",
+      "ast_unchanged": true,
+      "change": "configured actual-path unused noqa comments only"
+    },
+    {
+      "file": "default_ca_native_inputs.py",
+      "original_sha256": "1e591460870b33419c4e46f76fa617a22616333103602c7961128bc90e9c37d9",
+      "proposal_sha256": "271050e63085ab2fd99f043d0a53fac76c239fcb42091fede2e6676f37460ca3",
+      "ast_unchanged": true,
+      "change": "configured actual-path unused noqa comments only"
+    }
+  ],
+  "runtime_jobs": 0,
+  "native_jobs": 0
+}

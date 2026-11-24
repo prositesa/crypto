@@ -1,0 +1,77 @@
+{
+  "status": "READY_FOR_SAME_REVIEW_AND_P6_OWNER_HOOK",
+  "claim": "STRICT-PYTHON-PROJECTION-META-GUARD-20261124",
+  "claim_root_commit": "3a85bf7560f865c2abaf3fb5af1becf111519077",
+  "module_sha256": "393ca96d155f2eccef8c0431720e919030d4981c9b0300a84535989a7524dfb7",
+  "selftest_controls": 62,
+  "selftest_seconds": 0.020233599934726954,
+  "actual_source_commit": "19865dcb0cab745557d66605db1129079c2c27fe",
+  "actual_source_findings": [
+    2,
+    1,
+    4,
+    2
+  ],
+  "actual_source_text_correction_findings": 0,
+  "actual_read_and_ast_seconds": 0.2978043998591602,
+  "ruff_rules": "isolated E,F,I,UP,B,RUF; line-length100",
+  "ruff_exit": 0,
+  "ruff_wall_seconds": 0.1513669,
+  "cli_base": "6a54305544a7a45ebfd22f3b00eb234e7c1099b1",
+  "cli_exit": 0,
+  "product_imports": 0,
+  "product_execution": 0,
+  "shared_file_edits": 0,
+  "canonical_destination": "C:/Users/NSDAA/CRYPTO/.cache/integration/p5-closure-20261123/strict-projection-guard-20261124/",
+  "canonical_publication": "ROOT_TO_COPY_AND_BYTE_VERIFY",
+  "review": "PENDING_SAME_INTEGRATED_REVIEWER",
+  "shared_hook": "PENDING_P6_OWNER",
+  "normal_sync": "start LOCK_HELD without bypass; normal finish attempt reported separately",
+  "artifacts": [
+    {
+      "name": "actual-source-result.json",
+      "bytes": 5254,
+      "sha256": "a679c8047eb347669f9f8485cbd44a93b547b23558862bb70d4848c64d02b123"
+    },
+    {
+      "name": "check_projection_cli.py",
+      "bytes": 2662,
+      "sha256": "eeaa034d9c6d31d7dbc8e1336a59a7c74a94b169a3399a67a7e56dd0f5620e56"
+    },
+    {
+      "name": "preparation-refusals.json",
+      "bytes": 1412,
+      "sha256": "d17c05fb2e39366d9ba0a12eaad4533394eee88616e8348848b9b954d7373bba"
+    },
+    {
+      "name": "README.md",
+      "bytes": 5159,
+      "sha256": "0f8f8c2babb978b44a6448bd88e30631c7a35caa8a2af7151a883999beeea1ec"
+    },
+    {
+      "name": "scan_actual_source.py",
+      "bytes": 2800,
+      "sha256": "df482a90e3fdba8e16f65201ef3bf6c9e7fc0829c7ef0f5460bb5cf61b842113"
+    },
+    {
+      "name": "selftest-result.json",
+      "bytes": 13286,
+      "sha256": "fd906bf0a80a2d81b5a7c3f20eef3e60bd92b438abaf37bc967388020934040d"
+    },
+    {
+      "name": "selftest.py",
+      "bytes": 12876,
+      "sha256": "dd3670c8a8e7c7b16aa19e137fda8f40865203adceccc3b9f49a3f3158f4f6fc"
+    },
+    {
+      "name": "strict_projection_guard.before-relative-import-8e3.py.txt",
+      "bytes": 16860,
+      "sha256": "8e3a5a33a9a392a441b90b649444449c69bfbc7e092341b5cb661bc4b3b40804"
+    },
+    {
+      "name": "strict_projection_guard.py",
+      "bytes": 16894,
+      "sha256": "393ca96d155f2eccef8c0431720e919030d4981c9b0300a84535989a7524dfb7"
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+Traceback (most recent call last):
+  File "C:\Users\NSDAA\.codex\worktrees\d4ff\CRYPTO\.cache\p5-closure-20261123\strict-projection-guard-20261124\selftest.py", line 438, in <module>
+    main()
+    ~~~~^^
+  File "C:\Users\NSDAA\.codex\worktrees\d4ff\CRYPTO\.cache\p5-closure-20261123\strict-projection-guard-20261124\selftest.py", line 226, in main
+        check("chained_assignment_restore", """a = b = request.model_dump()
+        ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    b['key'] = request.key
+    ^^^^^^^^^^^^^^^^^^^^^^
+    VenuePosition.model_validate(a)
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    """, 0)
+    ^^^^^^^
+  File "C:\Users\NSDAA\.codex\worktrees\d4ff\CRYPTO\.cache\p5-closure-20261123\strict-projection-guard-20261124\selftest.py", line 75, in check
+    assert len(findings) == expected, (name, expected, findings)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ('chained_assignment_restore', 0, [Finding(path='vectors/chained_assignment_restore.py', line=5, model='trader_domain.venue_models.VenuePosition', missing_fields=('key',), causal_lines=(1, 3, 5))])

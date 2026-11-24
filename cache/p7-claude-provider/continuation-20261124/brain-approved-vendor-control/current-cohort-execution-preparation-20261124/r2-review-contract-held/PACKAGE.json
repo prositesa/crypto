@@ -1,0 +1,41 @@
+{
+  "format": "p7.current-cohort-brain-courier-cache-driver.v2",
+  "status": "FROZEN_STATIC_REVIEW_CONTRACT_UNBOUND_EXECUTE_REFUSED",
+  "supersedes": {
+    "package": "../PACKAGE.json",
+    "package_sha256": "6d8384632a76ec42fa40802ebb925e5108c71a7e36e3466afc8148932f8fc812",
+    "driver_sha256": "ccf41faf0b62a347c4caaf956766af97fa4b06df32511cb190d4f431f4651da2",
+    "reason": "DCD review grammar did not establish actual current cohort review authority; remove inferred codec, preserve old packet"
+  },
+  "observed_cohort_head": "2861f0a7c098f6673dd6b0edc0e08d7bc967f2e6",
+  "current_review_artifact": null,
+  "current_review_producer_schema": "UNBOUND",
+  "execution_review_adapter_unconditionally_refuses_AST": true,
+  "official_B": null,
+  "required_A": "ACTUAL_CURRENT_SELECTOR_PENDING",
+  "native55_actual_terminal": {
+    "result_sha256": "aab277f87fddc10086373c66b663d31ff327bd92acfa511b5dd60e36b7ea38a9",
+    "parent_inspection_sha256": "fa264dcca00d80d30aebb75e888ff77fbc315cad1c9d99e667fe679fb5c098f3",
+    "archive_sha256": "ffd1874660c6446d514a84ea4f41af3206996652ed30deb5b80a8d0f829bd9c8",
+    "archive_members": 18,
+    "archived_receipt_summary_contract": "PASS_READ_ONLY",
+    "old_worktree_required": false,
+    "CRC18": "Parent verified; reused unchanged, not rerun"
+  },
+  "finite_cases": [
+    "brain-cli-approved-installed",
+    "brain-cli-installed"
+  ],
+  "default": "PLANONLY",
+  "driver_sha256": "7af3e98159d4a1055f5dde2ccdbe500c6df85eaa8425bc7d2fe7d666253046c6",
+  "files": {
+    "run_approved_native.py": "7af3e98159d4a1055f5dde2ccdbe500c6df85eaa8425bc7d2fe7d666253046c6",
+    "PLAN.md": "b2fa7077b924b2123236c015fd7fb9653116ba66b681c81dbc49d057dab3621b",
+    "STATIC.json": "a43feeddb74eb6e542078974c13686ded67c5e3dff783e5841ceadd188ed679c",
+    "ABI_PROOF.json": "6f405164b7581de6deb7d60166b34a91dd989b67be47b53675716bf02d1294e7"
+  },
+  "static": "AST/Ruff/format/strictMypy1 GREEN",
+  "old_packet_immutable_verified": true,
+  "driver_or_plan_executed": false,
+  "source_runtime_product_imports_tests_SSH_native_review_controls": false
+}

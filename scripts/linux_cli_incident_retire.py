@@ -855,7 +855,7 @@ def command(phase: str, *, census_sha256: str | None, source_head: str) -> str:
     return shlex.join(
         (
             "exec",
-            "/usr/local/bin/python3",
+            "/usr/local/bin/python3.14",
             "-I",
             "-S",
             "-B",

@@ -346,7 +346,9 @@ class PackedRows:
         self.check = check
         self.handle = tempfile.NamedTemporaryFile(dir=folder, prefix=".rows-", delete=False)  # noqa: SIM115 -- Retained stream, closed by the enclosing transaction ExitStack.
         self.temporary = Path(self.handle.name)
-        self.gzip = gzip.GzipFile(fileobj=self.handle, mode="wb", compresslevel=1, mtime=0)
+        self.gzip = gzip.GzipFile(
+            filename="", fileobj=self.handle, mode="wb", compresslevel=1, mtime=0
+        )
         self.digest = hashlib.sha256()
         self.count = 0
         self.pending_bytes = 0

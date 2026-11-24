@@ -108,6 +108,9 @@ def test_actual_fields_match_without_decimal_rounding_and_preserve_originals(
     assert result["scope"] == "explicit_input_snapshot"
     assert result["official_day_rows"] == result["matched_day_rows"] == 1
     assert result["counts"]["matched"] == 1
+    for kind in ("missing", "issues"):
+        artifact = Path(result["receipt"]).parent / result["artifacts"][kind]["path"]
+        assert artifact.read_bytes()[3] & 0x08 == 0  # No random temporary filename in gzip FNAME.
     assert _artifact(result, "missing") == _artifact(result, "issues") == []
     assert {path: path.read_bytes() for path in originals} == originals
     assert reconcile.same_business(

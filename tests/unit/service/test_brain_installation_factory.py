@@ -47,6 +47,7 @@ if TYPE_CHECKING:
     from collections.abc import Mapping
     from pathlib import Path
 
+    from trader.agent.brain.runtime import Session
     from trader.config.settings import Settings
     from trader_domain.clock import Clock
 
@@ -167,6 +168,16 @@ def _status(service: brain.BrainService) -> aw.AdminStateV2:
     return result
 
 
+def _assert_factory_locks(service: brain.BrainService, settings: Settings, clock: Clock) -> None:
+    directory = settings.bootstrap.data_path() / "brain"
+    with pytest.raises(BlockingIOError):
+        PackStore(directory / "packs")
+    with pytest.raises(JournalBrokenError):
+        BrainJournal.open(directory / "journal", clock, state_digest=provider_state_digest)
+    with pytest.raises(BlockingIOError):
+        SettingsFile(directory, service.runtime.journal, settings)
+
+
 @pytest.mark.usefixtures("account_context_files")
 def test_factory_uses_owned_clock_ceiling_and_only_observed_hello_with_real_owners(
     tmp_path: Path,
@@ -185,6 +196,7 @@ def test_factory_uses_owned_clock_ceiling_and_only_observed_hello_with_real_owne
     reads = projection_leaves(clock, monkeypatch, tmp_path / "installation-leaves")
     service = brain.production_brain(settings, clock, log)
     directory = settings.bootstrap.data_path() / "brain"
+    session: Session | None = None
     try:
         assert len(calls) == 1
         assert calls[0][0] is clock
@@ -207,14 +219,12 @@ def test_factory_uses_owned_clock_ceiling_and_only_observed_hello_with_real_owne
         with pytest.raises(RuntimeRefusedError, match="INSTALLATION_UNAVAILABLE"):
             service.runtime.attach(UID_OF[missing] + 30, _hello(missing), NoSendChannel())
         assert service.runtime.forecast_routes() == ()
-        with pytest.raises(BlockingIOError):
-            PackStore(directory / "packs")
-        with pytest.raises(JournalBrokenError):
-            BrainJournal.open(directory / "journal", clock, state_digest=provider_state_digest)
-        with pytest.raises(BlockingIOError):
-            SettingsFile(directory, service.runtime.journal, settings)
+        _assert_factory_locks(service, settings, clock)
         assert not log.events
     finally:
+        if session is not None:
+            service.runtime.detach(session)
+            assert service.runtime._sessions.get(_P) is not session
         asyncio.run(service.close())
     assert service.runtime.available is False
     with PackStore(directory / "packs") as packs:

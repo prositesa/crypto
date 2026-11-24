@@ -63,6 +63,7 @@ if TYPE_CHECKING:
     from collections.abc import Mapping
     from pathlib import Path
 
+    from trader.agent.brain.runtime import Session
     from trader.config.settings import Settings
     from trader_domain.brain_catalog import ProviderId
     from trader_domain.brain_specs import ProviderSpec
@@ -318,6 +319,7 @@ def test_actual_admin_fsync_context_then_relay_and_durable_reopen(
         settings, clock, measured = _factory_inputs(tmp_path, monkeypatch)
         service = brain.production_brain(settings, clock, Log())
         journal = service.runtime.journal
+        session: Session | None = None
         witness = FsyncWitness(service, files)
         monkeypatch.setattr(os, "fsync", witness.sync)
         monkeypatch.setattr(journal_module, "_sync", witness.sync)
@@ -328,7 +330,7 @@ def test_actual_admin_fsync_context_then_relay_and_durable_reopen(
             row = AccountBook.of(journal).account(P, account)
             assert row is not None
             channel = PublishedBeforeChannel(journal, files, witness.phases)
-            service.runtime.attach(1131, _hello(), channel)
+            session = service.runtime.attach(1131, _hello(), channel)
             mint_tip = journal.tip
             if rollover:
                 clock.advance_ns(86400 * NS_PER_S)
@@ -349,6 +351,9 @@ def test_actual_admin_fsync_context_then_relay_and_durable_reopen(
             service.runtime.signin_cancel(P, reply.session_id)
             assert not path.exists()
         finally:
+            if session is not None:
+                service.runtime.detach(session)  # This fixture owns the direct synthetic borrower.
+                assert service.runtime._sessions.get(P) is not session
             await service.close()
         _restored(settings, clock, entry, account)
         _released(settings, clock)
@@ -368,11 +373,12 @@ def test_fsynced_admin_publication_refusal_has_zero_start_and_retains_exact_line
         settings, clock, _measured = _factory_inputs(tmp_path, monkeypatch)
         service = brain.production_brain(settings, clock, Log())
         journal = service.runtime.journal
+        session: Session | None = None
         try:
             assert type(service.admin) is BrainAdmin
             account = add(service.admin)
             channel = Channel(journal)
-            service.runtime.attach(1131, _hello(), channel)
+            session = service.runtime.attach(1131, _hello(), channel)
             mint_tip = journal.tip
 
             def unavailable_domain() -> str:
@@ -411,6 +417,9 @@ def test_fsynced_admin_publication_refusal_has_zero_start_and_retains_exact_line
             )
             assert not service.runtime.available
         finally:
+            if session is not None:
+                service.runtime.detach(session)  # This fixture owns the direct synthetic borrower.
+                assert service.runtime._sessions.get(P) is not session
             await service.close()
         with BrainJournal.open(
             settings.bootstrap.data_path() / "brain/journal",
@@ -435,7 +444,7 @@ def test_actual_unlink_retirement_debt_relays_cancel_but_never_applied_and_relea
         assert type(service.admin) is BrainAdmin
         account = add(service.admin)
         channel = Channel(service.runtime.journal)
-        service.runtime.attach(1131, _hello(), channel)
+        session = service.runtime.attach(1131, _hello(), channel)
         started = applied(service.admin.handle(action(AdminVerb.SIGNIN_START, account=account)))
         assert started.session_id is not None
         await service.runtime._flush()  # Actual START delivery precedes cleanup fault.
@@ -469,6 +478,9 @@ def test_actual_unlink_retirement_debt_relays_cancel_but_never_applied_and_relea
                 ):
                     service.runtime.check_context_retirement()
         finally:
+            service.runtime.detach(session)
+            assert service.runtime._sessions.get(P) is not session
+            assert service.runtime._login_context_failed is True
             with pytest.raises(RuntimeRefusedError, match="LOGIN_CONTEXT_RETIREMENT_UNCONFIRMED"):
                 await service.close()
         # Real cleanup was retried by close after the injected I/O fault was removed;

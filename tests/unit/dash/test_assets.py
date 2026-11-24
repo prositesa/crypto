@@ -125,16 +125,6 @@ def _attempt_read(
     return body, None
 
 
-def _attempt_check(
-    owner: assets.PortalAssets, value: assets.PortalAsset
-) -> assets.PortalAssetsHeldError | None:
-    try:
-        owner.check(value)
-    except assets.PortalAssetsHeldError as error:
-        return error
-    return None
-
-
 def _attempt_select(
     owner: assets.PortalAssets, path: str
 ) -> tuple[assets.PortalAsset | None, assets.PortalAssetsHeldError | None]:
@@ -163,7 +153,6 @@ def test_original_package_owner_selects_the_exact_six_current_public_assets() ->
         route = _expected_route(row.relative, digest)
         value = owner.select(route)
         assert type(value) is assets.PortalAsset
-        owner.check(value)
         observed.append((row, value, expected, digest, route, owner.select(route) is value))
     after = _fd_state()
     assert len(observed) == 6
@@ -227,58 +216,7 @@ def test_original_select_rejects_nonnative_text_before_route_comparison(path_dat
     assert value is None
     assert type(error) is assets.PortalAssetsHeldError
     assert type(healthy) is assets.PortalAsset
-    owner.check(healthy)
     assert before == after
-
-
-class _TextData(str):
-    __slots__ = ()
-
-
-class _BytesData(bytes):
-    __slots__ = ()
-
-
-class _IntData(int):
-    __slots__ = ()
-
-
-def _changed_field(original: object, field: str) -> object:
-    if field == "body":
-        assert type(original) is bytes
-        return _BytesData(original)
-    if field == "size":
-        assert type(original) is int
-        return _IntData(original)
-    if field == "kind":
-        assert type(original) is ResponseKind
-        return original.value
-    assert type(original) is str
-    return _TextData(original)
-
-
-@pytest.mark.parametrize("field", ["path", "body", "media_type", "sha256", "size", "kind"])
-def test_original_owned_entry_checks_native_fields_again_at_check_and_select(field: str) -> None:
-    owner = assets.PortalAssets()
-    value = owner.select("/")
-    assert type(value) is assets.PortalAsset
-    original: object = getattr(value, field)
-    before = _fd_state()
-    object.__setattr__(value, field, _changed_field(original, field))
-    try:
-        check_error = _attempt_check(owner, value)
-        selected, select_error = _attempt_select(owner, "/")
-        after_failure = _fd_state()
-    finally:
-        object.__setattr__(value, field, original)
-    owner.check(value)
-    healthy = owner.select("/")
-    after_restored = _fd_state()
-    assert type(check_error) is assets.PortalAssetsHeldError
-    assert selected is None
-    assert type(select_error) is assets.PortalAssetsHeldError
-    assert healthy is value
-    assert before == after_failure == after_restored
 
 
 def test_actual_temporary_rootfd_reads_original_rows_without_consuming_caller_fd(
@@ -420,110 +358,6 @@ def test_original_reader_checks_fd_against_same_path_after_actual_read(tmp_path:
     assert before == after_failure == after_restored
 
 
-def test_original_entry_ownership_refuses_equal_copies_and_another_actual_owner() -> None:
-    owner, other = assets.PortalAssets(), assets.PortalAssets()
-    value, foreign = owner.select("/"), other.select("/")
-    assert type(value) is assets.PortalAsset
-    assert type(foreign) is assets.PortalAsset
-    copied = assets.PortalAsset(
-        path=value.path,
-        body=value.body,
-        media_type=value.media_type,
-        sha256=value.sha256,
-        size=value.size,
-        kind=value.kind,
-    )
-    copied_error = _attempt_check(owner, copied)
-    foreign_error = _attempt_check(owner, foreign)
-    owner.check(value)
-    assert copied == value
-    assert copied is not value
-    assert type(copied_error) is assets.PortalAssetsHeldError
-    assert type(foreign_error) is assets.PortalAssetsHeldError
-
-
-def test_reader_refuses_a_copied_spec_before_any_actual_open(tmp_path: Path) -> None:
-    row = _spec(("app.js",))
-    with _asset_files(tmp_path) as files:
-        original_open = os.open
-        called: list[str] = []
-        previous = sys.getprofile()
-        before = _fd_state()
-
-        def observe(_frame: FrameType, event: str, argument: object) -> None:
-            if event == "c_call" and argument is original_open:
-                called.append("ACTUAL_OPEN")
-
-        sys.setprofile(observe)
-        try:
-            body, error = _attempt_read(files.descriptor, row._replace())
-        finally:
-            sys.setprofile(previous)
-        after_failure = _fd_state()
-        healthy = assets._read(files.descriptor, row)
-        after_restored = _fd_state()
-    assert body is None
-    assert type(error) is assets.PortalAssetsHeldError
-    assert called == []
-    assert healthy == _package_root().joinpath(*row.relative).read_bytes()
-    assert before == after_failure == after_restored
-
-
-def _foreign_read(_descriptor: int, _row: assets._Spec) -> bytes:
-    return b"foreign source DATA must never be called"
-
-
-@pytest.mark.parametrize("mutation", ["namespace", "same-function-code"])
-def test_original_constructor_rejects_changed_helper_before_foreign_code_or_io(
-    monkeypatch: pytest.MonkeyPatch, mutation: str
-) -> None:
-    owner = assets.PortalAssets()
-    value = owner.select("/")
-    assert type(value) is assets.PortalAsset
-    original = assets._read
-    original_open = os.open
-    foreign_code = _foreign_read.__code__
-    foreign: list[str] = []
-    opened: list[str] = []
-    errors: list[assets.PortalAssetsHeldError | None] = []
-    previous = sys.getprofile()
-    before = _fd_state()
-
-    def observe(frame: FrameType, event: str, argument: object) -> None:
-        if event == "call" and frame.f_code is foreign_code:
-            foreign.append("FOREIGN_HELPER_CALLED")
-        if event == "c_call" and argument is original_open:
-            opened.append("ACTUAL_OPEN")
-
-    sys.setprofile(observe)
-    try:
-        with monkeypatch.context() as changed:
-            if mutation == "namespace":
-                changed.setattr(assets, "_read", _foreign_read)
-            else:
-                changed.setattr(original, "__code__", foreign_code)
-            try:
-                assets.PortalAssets()
-            except assets.PortalAssetsHeldError as error:
-                errors.append(error)
-            else:
-                errors.append(None)
-            errors.append(_attempt_check(owner, value))
-    finally:
-        sys.setprofile(previous)
-
-    after_failure = _fd_state()
-    healthy = assets.PortalAssets().select("/")
-    owner.check(value)
-    after_restored = _fd_state()
-    assert all(type(error) is assets.PortalAssetsHeldError for error in errors)
-    assert foreign == []
-    assert opened == []
-    assert type(healthy) is assets.PortalAsset
-    assert healthy.body == value.body
-    assert before == after_failure == after_restored
-
-
 def _original_build_copy(path: Path) -> tuple[Path, Path]:
     original = Path(__file__).resolve().parents[3]
     scratch, wheels = path / "original-project", path / "wheels"
@@ -605,7 +439,6 @@ static = pathlib.Path(source.__file__).with_name('static')
 for spec in _SPECS:
     entry = owner.select(spec.route)
     assert entry is not None
-    owner.check(entry)
     expected = static.joinpath(*spec.relative).read_bytes()
     assert entry.body == expected
 print(len(_SPECS))
@@ -618,9 +451,8 @@ print(len(_SPECS))
     assert imported.stdout == b"6\n"
 
 
-# These controls interpose only in the current thread at the exact original
-# defining/native operation. Synthetic exceptions are DATA, never real OOM or
-# deployed/native ownership qualification. Earlier 39 cases remain unchanged.
+# These controls inject failures in actual descriptor acquisition/read/retirement.
+# Synthetic exceptions are DATA, never real OOM or deployed/native qualification.
 
 
 def _repair_cleanup_extras(
@@ -637,171 +469,6 @@ def _repair_cleanup_extras(
             else:
                 if (current.st_dev, current.st_ino, current.st_mode) == identity:
                     os.close(descriptor)
-
-
-def _repair_foreign(*_args: object, **_kwargs: object) -> None:
-    return None
-
-
-@pytest.mark.parametrize("via_owner", [False, True])
-@pytest.mark.parametrize("interpose", ["read", "close"])
-@pytest.mark.parametrize(
-    "mutation",
-    [
-        "_CLOSE",
-        "_FSTAT",
-        "_identity",
-        "_finish",
-        "_close_owned_descriptors",
-        "finish-code",
-        "close-code",
-        "field",
-    ],
-)
-def test_actual_read_source_hold_uses_only_retained_original_retirement(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, via_owner: bool, interpose: str, mutation: str
-) -> None:
-    assets.PortalAssets()
-    row = _spec(("app.js",))
-    foreign: list[str] = []
-    owned: dict[int, tuple[int, int, int]] = {}
-    with _asset_files(tmp_path) as files:
-        before = _fd_state()
-        with monkeypatch.context() as patch:
-            with _repair_source_observer(patch, mutation, owned, foreign, interpose) as changed:
-                try:
-                    if via_owner:
-                        assets.PortalAssets()
-                    else:
-                        assets._read(files.descriptor, row)
-                except assets.PortalAssetsHeldError as error:
-                    outcome: assets.PortalAssetsHeldError | None = error
-                else:
-                    outcome = None
-            after_failure = _fd_state()
-            _repair_cleanup_extras(before, owned)
-        healthy_value = assets.PortalAssets().select("/")
-        restored = assets._read(files.descriptor, row)
-        after_restore = _fd_state()
-    assert changed == ["CHANGED"]
-    assert type(outcome) is assets.PortalAssetsHeldError
-    assert foreign == []
-    assert owned
-    assert before == after_failure == after_restore
-    assert type(healthy_value) is assets.PortalAsset
-    assert restored == _package_root().joinpath(*row.relative).read_bytes()
-
-
-@pytest.mark.parametrize("kind", ["handle", "asset"])
-@pytest.mark.parametrize("raises", [False, True])
-def test_internal_constructor_new_is_refused_before_any_foreign_hook_or_native_open(
-    tmp_path: Path, kind: str, raises: bool
-) -> None:
-    # The child owns the native __new__ slot mutation; the parent stays pristine.
-    script = """import errno, hashlib, inspect, json, os, pathlib, sys
-import pytest
-from trader_dash import assets
-
-expected_path, expected_sha, kind, raw_raises = sys.argv[1:]
-raises = {"False": False, "True": True}[raw_raises]
-source = pathlib.Path(assets.__file__).resolve()
-assert str(source) == expected_path
-assert hashlib.sha256(source.read_bytes()).hexdigest() == expected_sha
-
-def fd_state():
-    result = {}
-    for path in pathlib.Path("/proc/self/fd").iterdir():
-        descriptor = int(path.name)
-        try:
-            info = os.fstat(descriptor)
-        except OSError as error:
-            if error.errno != errno.EBADF:
-                raise
-        else:
-            result[descriptor] = (info.st_dev, info.st_ino, info.st_mode)
-    return result
-
-healthy = assets.PortalAssets().select("/")
-owner = assets._Handle if kind == "handle" else assets.PortalAsset
-original_new = inspect.getattr_static(owner, "__new__")
-foreign, opened = [], []
-original_open = os.open
-previous = sys.getprofile()
-before = fd_state()
-
-def donor(cls, *_args, **_kwargs):
-    foreign.append("FOREIGN_NEW")
-    if raises:
-        raise LookupError("synthetic constructor DATA")
-    return object.__new__(cls)
-
-def observe(_frame, event, argument):
-    if event == "c_call" and argument is original_open:
-        opened.append("OPEN")
-
-with pytest.MonkeyPatch.context() as patch:
-    patch.setattr(owner, "__new__", staticmethod(donor))
-    sys.setprofile(observe)
-    try:
-        try:
-            assets.PortalAssets()
-        except assets.PortalAssetsHeldError as error:
-            outcome = error
-        else:
-            outcome = None
-    finally:
-        sys.setprofile(previous)
-after_failure = fd_state()
-print(json.dumps({
-    "format": "assets-constructor-mutation/v1", "kind": kind, "raises": raises,
-    "source_path": str(source),
-    "source_sha256": hashlib.sha256(source.read_bytes()).hexdigest(),
-    "healthy": type(healthy) is assets.PortalAsset,
-    "held": type(outcome) is assets.PortalAssetsHeldError,
-    "foreign": foreign, "opened": opened, "same_fds": before == after_failure,
-    "namespace_restored": inspect.getattr_static(owner, "__new__") is original_new,
-    "profile_restored": sys.getprofile() is previous,
-}, sort_keys=True))
-"""
-    assets.PortalAssets()
-    before = _fd_state()
-    source = Path(assets.__file__).resolve()
-    source_sha = hashlib.sha256(source.read_bytes()).hexdigest()
-    command = [sys.executable, "-I", "-c", script, str(source), source_sha, kind, str(raises)]
-    done = _asset_command(command, cwd=tmp_path, logs=tmp_path / "constructor-mutation")
-    observed = json.loads(done.stdout)
-    after_failure = _fd_state()
-    restored = assets.PortalAssets().select("/")
-    after_restore = _fd_state()
-    assert type(observed) is dict
-    assert set(observed) == {
-        "format",
-        "kind",
-        "raises",
-        "source_path",
-        "source_sha256",
-        "healthy",
-        "held",
-        "foreign",
-        "opened",
-        "same_fds",
-        "namespace_restored",
-        "profile_restored",
-    }
-    assert observed["format"] == "assets-constructor-mutation/v1"
-    assert observed["kind"] == kind
-    assert observed["raises"] is raises
-    assert observed["source_path"] == str(source)
-    assert observed["source_sha256"] == source_sha
-    assert observed["healthy"] is True
-    assert observed["held"] is True
-    assert observed["foreign"] == []
-    assert observed["opened"] == []
-    assert observed["same_fds"] is True
-    assert observed["namespace_restored"] is True
-    assert observed["profile_restored"] is True
-    assert type(restored) is assets.PortalAsset
-    assert before == after_failure == after_restore
 
 
 @pytest.mark.parametrize("at", ["constructor", "receipt"])
@@ -885,54 +552,6 @@ def test_open_allocation_primary_keeps_native_close_secondary_and_owned_debt(
     assert set(after_failure) - set(before) == set(owned)
     assert before == after_restore
     assert healthy == _package_root().joinpath(*row.relative).read_bytes()
-
-
-@contextmanager
-def _repair_source_observer(
-    patch: pytest.MonkeyPatch,
-    mutation: str,
-    owned: dict[int, tuple[int, int, int]],
-    foreign: list[str],
-    interpose: str,
-) -> Iterator[list[str]]:
-    read_code = assets._read_bytes.__code__
-    init_code = assets._Handle.__init__.__code__
-    native_read, native_stat, native_close = os.read, os.fstat, os.close
-    retire_code = next(
-        item
-        for item in assets._close_owned_descriptors.__code__.co_consts
-        if isinstance(item, CodeType) and item.co_name == "retire"
-    )
-    foreign_code = _repair_foreign.__code__
-    changed: list[str] = []
-    previous = sys.getprofile()
-
-    def observe(frame: FrameType, event: str, argument: object) -> None:
-        if event == "call" and frame.f_code is foreign_code:
-            foreign.append("FOREIGN")
-        if event == "call" and frame.f_code is init_code:
-            descriptor = frame.f_locals["descriptor"]
-            info = native_stat(descriptor)
-            owned[descriptor] = (info.st_dev, info.st_ino, info.st_mode)
-        read = interpose == "read" and frame.f_code is read_code and argument is native_read
-        close = interpose == "close" and frame.f_code is retire_code and argument is native_close
-        if event == "c_call" and (read or close) and not changed:
-            changed.append("CHANGED")
-            if mutation == "field":
-                patch.setattr(assets._Handle, "descriptor", property(_repair_foreign))
-            elif mutation in {"finish-code", "close-code"}:
-                target = (
-                    assets._finish if mutation == "finish-code" else assets._close_owned_descriptors
-                )
-                patch.setattr(target, "__code__", foreign_code)
-            else:
-                patch.setattr(assets, mutation, _repair_foreign)
-
-    sys.setprofile(observe)
-    try:
-        yield changed
-    finally:
-        sys.setprofile(previous)
 
 
 @contextmanager
@@ -1022,169 +641,6 @@ def test_actual_read_primary_and_close_secondary_retire_all_other_parent_descrip
     assert outstanding <= set(owned)
     assert before == after_restore
     assert type(healthy) is assets.PortalAsset
-
-
-@pytest.mark.parametrize("via_owner", [False, True])
-@pytest.mark.parametrize("native_event", ["c_call", "c_return"])
-def test_first_actual_root_stat_never_adopts_a_changed_cleanup_alias(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, via_owner: bool, native_event: str
-) -> None:
-    assets.PortalAssets()
-    row = _spec(("app.js",))
-    owned: dict[int, tuple[int, int, int]] = {}
-    foreign: list[str] = []
-    with _asset_files(tmp_path) as files:
-        before = _fd_state()
-        with monkeypatch.context() as patch:
-            with _boundary_observer(patch, "root-stat", native_event, owned, foreign) as reached:
-                try:
-                    if via_owner:
-                        assets.PortalAssets()
-                    else:
-                        assets._read(files.descriptor, row)
-                except assets.PortalAssetsHeldError as error:
-                    outcome: assets.PortalAssetsHeldError | None = error
-                else:
-                    outcome = None
-            after_failure = _fd_state()
-            _repair_cleanup_extras(before, owned)
-        healthy = assets.PortalAssets().select("/")
-        restored = assets._read(files.descriptor, row)
-        after_restore = _fd_state()
-    assert reached == ["SOURCE_CHANGED"]
-    assert type(outcome) is assets.PortalAssetsHeldError
-    assert foreign == []
-    if via_owner:
-        assert len(owned) > 1
-    else:
-        assert owned == {}
-    assert before == after_failure == after_restore
-    assert type(healthy) is assets.PortalAsset
-    assert restored == _package_root().joinpath(*row.relative).read_bytes()
-
-
-def test_open_entry_checks_originals_before_capture_and_any_native_acquire(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    row = _spec(("app.js",))
-    owned: dict[int, tuple[int, int, int]] = {}
-    foreign: list[str] = []
-    native_open, native_stat = os.open, os.fstat
-    opened: list[str] = []
-    previous = sys.getprofile()
-
-    def donor(descriptor: int) -> None:
-        foreign.append("FOREIGN")
-        info = native_stat(descriptor)
-        owned[descriptor] = (info.st_dev, info.st_ino, info.st_mode)
-
-    def observe(_frame: FrameType, event: str, argument: object) -> None:
-        if event == "c_call" and argument is native_open:
-            opened.append("OPEN")
-
-    with _asset_files(tmp_path) as files:
-        baseline = assets._read(files.descriptor, row)
-        before = _fd_state()
-        with monkeypatch.context() as patch:
-            patch.setattr(assets, "_CLOSE", donor)
-            sys.setprofile(observe)
-            try:
-                try:
-                    assets._open(row.relative[-1], assets._FILE, [], files.descriptor)
-                except assets.PortalAssetsHeldError as error:
-                    outcome: assets.PortalAssetsHeldError | None = error
-                else:
-                    outcome = None
-            finally:
-                sys.setprofile(previous)
-            after_failure = _fd_state()
-            _repair_cleanup_extras(before, owned)
-        restored = assets._read(files.descriptor, row)
-        after_restore = _fd_state()
-    assert type(outcome) is assets.PortalAssetsHeldError
-    assert foreign == []
-    assert opened == []
-    assert before == after_failure == after_restore
-    assert baseline == restored
-    assert restored == _package_root().joinpath(*row.relative).read_bytes()
-
-
-def test_later_anchor_open_entry_refuses_drift_and_retires_all_original_anchors(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    assets.PortalAssets()
-    owned: dict[int, tuple[int, int, int]] = {}
-    foreign: list[str] = []
-    before = _fd_state()
-    with monkeypatch.context() as patch:
-        with _boundary_observer(patch, "later-open", "call", owned, foreign) as reached:
-            try:
-                assets.PortalAssets()
-            except assets.PortalAssetsHeldError as error:
-                outcome: assets.PortalAssetsHeldError | None = error
-            else:
-                outcome = None
-        after_failure = _fd_state()
-        _repair_cleanup_extras(before, owned)
-    healthy = assets.PortalAssets().select("/")
-    after_restore = _fd_state()
-    assert reached == ["SOURCE_CHANGED"]
-    assert type(outcome) is assets.PortalAssetsHeldError
-    assert foreign == []
-    assert len(owned) == 2
-    assert before == after_failure == after_restore
-    assert type(healthy) is assets.PortalAsset
-
-
-@contextmanager
-def _boundary_observer(
-    patch: pytest.MonkeyPatch,
-    boundary: str,
-    native_event: str,
-    owned: dict[int, tuple[int, int, int]],
-    foreign: list[str],
-) -> Iterator[list[str]]:
-    read_code, open_code = assets._read.__code__, assets._open.__code__
-    init_code = assets._Handle.__init__.__code__
-    native_stat = os.fstat
-    reached: list[str] = []
-    opening = 0
-    previous = sys.getprofile()
-
-    def donor(descriptor: int) -> None:
-        foreign.append("FOREIGN")
-        info = native_stat(descriptor)
-        owned[descriptor] = (info.st_dev, info.st_ino, info.st_mode)
-
-    def observe(frame: FrameType, event: str, argument: object) -> None:
-        nonlocal opening
-        if event == "call" and frame.f_code is init_code:
-            descriptor = frame.f_locals["descriptor"]
-            info = native_stat(descriptor)
-            owned[descriptor] = (info.st_dev, info.st_ino, info.st_mode)
-        if event == "call" and frame.f_code is open_code:
-            opening += 1
-        root_stat = (
-            boundary == "root-stat"
-            and frame.f_code is read_code
-            and argument is native_stat
-            and event == native_event
-        )
-        later_open = (
-            boundary == "later-open"
-            and frame.f_code is open_code
-            and event == "call"
-            and opening == 3
-        )
-        if (root_stat or later_open) and not reached:
-            reached.append("SOURCE_CHANGED")
-            patch.setattr(assets, "_CLOSE", donor)
-
-    sys.setprofile(observe)
-    try:
-        yield reached
-    finally:
-        sys.setprofile(previous)
 
 
 def _asset_command(

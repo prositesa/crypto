@@ -8,19 +8,14 @@ The actual HealthState and an unstarted real MarketHub produce every positive.
 from __future__ import annotations
 
 import asyncio
-import inspect
 import json
 import os
 import sys
-from collections.abc import Mapping
 from contextlib import asynccontextmanager, contextmanager
 from dataclasses import dataclass, field
-from pathlib import Path
-from typing import TYPE_CHECKING, cast
+from typing import TYPE_CHECKING
 
 import pytest
-from pydantic import BaseModel
-from pydantic_core import SchemaValidator
 
 from tests.unit.dash import test_http_reads as reads
 from tests.unit.marketdata.hubrig import HubRig, make_hub
@@ -28,17 +23,15 @@ from tests.unit.service.test_app import make_ports
 from trader.marketdata.session import MarketHub
 from trader.sys.service import app as service_app
 from trader.sys.service import server
-from trader_dash import app, core
-from trader_dash.devices import CustodyHeldError
-from trader_dash.security import AdmissionRefusedError, PortalSecurity
-from trader_domain import canonical_json as canonical_source
+from trader_dash import core
 from trader_domain import health_wire as wire
 from trader_domain.canonical_json import canonical_bytes
 from trader_domain.market_quality import aggregate_global, excluded_verdict
 
 if TYPE_CHECKING:
     from collections.abc import AsyncIterator, Callable, Iterator
-    from types import CodeType, FrameType, FunctionType
+    from pathlib import Path
+    from types import FrameType
 
     from starlette.types import Message, Receive, Scope, Send
 
@@ -429,226 +422,7 @@ def test_real_health_producer_error_is_empty503_and_genuine_producer_restores(
     asyncio.run(run())
 
 
-@pytest.mark.parametrize("target", ["health_http_request", "health_http_state", "decode_reply"])
-def test_changed_defining_health_source_refuses_with_zero_foreign_calls_then_restores(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, target: str
-) -> None:
-    rig, state = health_producers()
-    state.service_state = "RUNNING"
-
-    async def run() -> None:
-        async with health_data(tmp_path, monkeypatch, rig, state) as value:
-            empty_health(await probe(value), 200)
-            calls: list[str] = []
-            before = value.http.observation()
-
-            def foreign(*_args: object, **_kwargs: object) -> str:
-                calls.append("FOREIGN_HEALTH_SOURCE_DATA")
-                return "RUNNING"
-
-            with monkeypatch.context() as changed:
-                changed.setattr(wire, target, foreign)
-                with original_health_trace(value) as trace:
-                    reply = await probe(value)
-            empty_health(reply, 503)
-            assert calls == []
-            assert trace.requests == []
-            assert trace.health_calls == trace.hub_calls == 0
-            assert value.http.observation() == before
-            empty_health(await probe(value), 200)
-
-    asyncio.run(run())
-
-
-async def original_health_frame(value: HealthData) -> tuple[bytes, str]:
-    frames: list[bytes] = []
-    code = wire.encode_reply.__code__
-
-    def encoded(frame: FrameType, event: str, result: object) -> None:
-        if frame.f_code is not code or event != "return" or type(result) is not bytes:
-            return
-        if type(frame.f_locals.get("value")) is wire.HealthReply:
-            frames.append(result)
-
-    with original_health_trace(value, encoded) as trace:
-        empty_health(await probe(value), 200)
-    assert trace.health_calls == trace.hub_calls == len(trace.requests) == 1
-    assert len(frames) == 1
-    reply = wire.decode_reply(frames[0])
-    assert type(reply) is wire.HealthReply
-    assert wire.health_http_state(frames[0], reply.request_id) == "RUNNING"
-    return frames[0], reply.request_id
-
-
-@pytest.mark.parametrize("adapter_kind", ["reply", "request"])
-def test_same_adapter_cannot_execute_replaced_native_validator_before_source_refusal(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, adapter_kind: str
-) -> None:
-    rig, state = health_producers()
-    state.service_state = "RUNNING"
-
-    async def run() -> None:
-        async with health_data(tmp_path, monkeypatch, rig, state) as value:
-            raw, request_id = await original_health_frame(value)
-            before = value.http.observation()
-            request_frame = wire.health_http_request(request_id)
-            adapter = wire._REPLY if adapter_kind == "reply" else wire._REQUEST
-            original = inspect.getattr_static(adapter, "validator")
-            assert type(original) is SchemaValidator
-            decode = cast("Callable[..., object]", original.validate_json)
-            validate = cast("Callable[..., object]", original.validate_python)
-            calls: list[str] = []
-
-            class DelegatingValidator:
-                def validate_json(self, *arguments: object, **keywords: object) -> object:
-                    calls.append("FOREIGN_NATIVE_VALIDATOR_DATA")
-                    return decode(*arguments, **keywords)
-
-                def validate_python(self, *arguments: object, **keywords: object) -> object:
-                    calls.append("FOREIGN_NATIVE_VALIDATOR_DATA")
-                    return validate(*arguments, **keywords)
-
-            with monkeypatch.context() as changed:
-                changed.setattr(adapter, "validator", DelegatingValidator())
-                assert (wire._REPLY if adapter_kind == "reply" else wire._REQUEST) is adapter
-                if adapter_kind == "reply":
-                    with pytest.raises(ValueError, match=r"^invalid message$"):
-                        wire.health_http_state(raw, request_id)
-                else:
-                    with pytest.raises(ValueError, match=r"^invalid message$"):
-                        wire.health_http_request(request_id)
-            assert calls == []
-            assert inspect.getattr_static(adapter, "validator") is original
-            assert wire.health_http_state(raw, request_id) == "RUNNING"
-            assert wire.health_http_request(request_id) == request_frame
-            assert value.http.observation() == before
-            empty_health(await probe(value), 200)
-
-    asyncio.run(run())
-
-
-@pytest.mark.parametrize("target", ["constructor", "getattribute", "metaclass"])
-def test_inherited_model_constructor_sources_refuse_before_donor_and_restore_original(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, target: str
-) -> None:
-    rig, state = health_producers()
-    state.service_state = "RUNNING"
-
-    async def run() -> None:
-        async with health_data(tmp_path, monkeypatch, rig, state) as value:
-            empty_health(await probe(value), 200)
-            request_id = "f" * 32
-            raw = wire.health_http_request(request_id)
-            before = value.http.observation()
-            owner: object = type(wire.HealthRequest) if target == "metaclass" else BaseModel
-            name = {
-                "constructor": "__init__",
-                "getattribute": "__getattribute__",
-                "metaclass": "__call__",
-            }[target]
-            original = inspect.getattr_static(owner, name)
-            delegate = cast("Callable[..., object]", original)
-            calls: list[str] = []
-
-            def foreign(*arguments: object, **keywords: object) -> object:
-                calls.append("FOREIGN_MODEL_CONSTRUCTION_DATA")
-                return delegate(*arguments, **keywords)
-
-            with monkeypatch.context() as changed:
-                changed.setattr(owner, name, foreign, raising=False)
-                with pytest.raises(ValueError, match=r"^invalid message$"):
-                    wire.health_http_request(request_id)
-            assert calls == []
-            assert inspect.getattr_static(owner, name) is original
-            assert wire.health_http_request(request_id) == raw
-            assert value.http.observation() == before
-            empty_health(await probe(value), 200)
-
-    asyncio.run(run())
-
-
-def test_source_changed_after_original_cleanup_never_calls_foreign_state_decoder(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    rig, state = health_producers()
-    state.service_state = "RUNNING"
-
-    async def run() -> None:
-        async with health_data(tmp_path, monkeypatch, rig, state) as value:
-            empty_health(await probe(value), 200)
-            before = value.http.observation()
-            calls: list[str] = []
-            closed: list[str] = []
-            code = core._Endpoint.close.__code__
-
-            def foreign(*_args: object, **_kwargs: object) -> str:
-                calls.append("FOREIGN_AFTER_CLEANUP_DATA")
-                return "RUNNING"
-
-            with monkeypatch.context() as changed:
-
-                def at_close(frame: FrameType, event: str, _result: object) -> None:
-                    if event != "return" or frame.f_code is not code or closed:
-                        return
-                    endpoint = frame.f_locals.get("self")
-                    assert type(endpoint) is core._Endpoint
-                    assert endpoint.path == value.http.native.path
-                    assert endpoint.directories == []
-                    closed.append("ACTUAL_OWNED_FDS_CLOSED")
-                    changed.setattr(wire, "health_http_state", foreign)
-
-                with original_health_trace(value, at_close) as trace:
-                    reply = await probe(value)
-            empty_health(reply, 503)
-            assert closed == ["ACTUAL_OWNED_FDS_CLOSED"]
-            assert calls == []
-            assert trace.states == ["RUNNING"]
-            assert value.http.observation() == before
-            empty_health(await probe(value), 200)
-
-    asyncio.run(run())
-
-
-@pytest.mark.parametrize("target", ["wire", "security"])
-def test_drift_at_actual_response_start_stops_without_second_start_or_foreign_body(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, target: str
-) -> None:
-    rig, state = health_producers()
-    state.service_state = "RUNNING"
-
-    async def run() -> None:
-        async with health_data(tmp_path, monkeypatch, rig, state) as value:
-            empty_health(await probe(value), 200)
-            before = value.http.observation()
-            delivered: list[Message] = []
-            calls: list[str] = []
-
-            def foreign(*_args: object, **_kwargs: object) -> str:
-                calls.append("FOREIGN_AFTER_SEND_DATA")
-                return "RUNNING"
-
-            with monkeypatch.context() as changed:
-
-                async def drift(message: Message) -> None:
-                    delivered.append(message)
-                    if message["type"] == "http.response.start":
-                        if target == "wire":
-                            changed.setattr(wire, "health_http_state", foreign)
-                        else:
-                            changed.setattr(PortalSecurity, "_health_current", foreign)
-
-                with pytest.raises((app.PortalHTTPHeldError, AdmissionRefusedError, ValueError)):
-                    await probe(value, delivery=drift)
-            assert calls == []
-            assert [row["type"] for row in delivered] == ["http.response.start"]
-            assert delivered[0]["status"] == 200
-            assert value.http.observation() == before
-            empty_health(await probe(value), 200)
-
-    asyncio.run(run())
-
-
-def test_health_send_primary_survives_current_security_failure_after_cleanup(
+def test_health_send_primary_survives_after_actual_owned_cleanup(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     rig, state = health_producers()
@@ -659,18 +433,19 @@ def test_health_send_primary_survives_current_security_failure_after_cleanup(
             empty_health(await probe(value), 200)
             before = value.http.observation()
             primary = LookupError("synthetic original health send DATA")
+            delivered: list[Message] = []
 
-            with monkeypatch.context() as changed:
+            async def failed_send(message: Message) -> None:
+                assert value.http.native.client._cleanup is None
+                assert message["type"] == "http.response.start"
+                delivered.append(message)
+                raise primary
 
-                async def failed_send(_message: Message) -> None:
-                    assert value.http.native.client._cleanup is None
-                    changed.setattr(value.http.security, "_policy_values", ("held-DATA", ()))
-                    raise primary
-
-                with pytest.raises(LookupError) as caught:
-                    await probe(value, delivery=failed_send)
+            with pytest.raises(LookupError) as caught:
+                await probe(value, delivery=failed_send)
             assert caught.value is primary
-            assert "PORTAL_HEALTH_POSTCHECK_HELD" in primary.__notes__
+            assert [message["type"] for message in delivered] == ["http.response.start"]
+            assert delivered[0]["status"] == 200
             assert value.http.observation() == before
             empty_health(await probe(value), 200)
 
@@ -841,111 +616,7 @@ def test_health_role_expectation_refuses_before_native_path_without_uid_credit(
     asyncio.run(run())
 
 
-FRESH_CONSUMER = r"""
-import asyncio
-import json
-import os
-from pathlib import Path
-import sys
-
-sys.path.insert(0, sys.argv[1])
-from trader_domain import health_wire as wire
-
-target = sys.argv[3]
-original = getattr(wire, target)
-calls = []
-
-def foreign(*args, **kwargs):
-    calls.append("FOREIGN_BEFORE_CONSUMER_DATA")
-    return "RUNNING"
-
-setattr(wire, target, foreign)
-from trader_dash import core
-
-# Expected ordinary UID DATA only, never a1001/1002 role assertion.
-core._PORTAL_UID = core._CORE_UID = os.geteuid()
-client = core.PortalCoreClient(Path(sys.argv[2]))
-opened = []
-open_code = core._Endpoint.open.__code__
-
-def observe(frame, event, result):
-    if frame.f_code is open_code and event == "call":
-        opened.append("NATIVE_PATH_OPEN")
-
-async def run():
-    sys.setprofile(observe)
-    try:
-        try:
-            await client.health()
-        except ValueError:
-            pass
-        else:
-            raise AssertionError("changed defining source accepted")
-    finally:
-        sys.setprofile(None)
-        setattr(wire, target, original)
-    assert calls == [] and opened == []
-    state = await client.health()
-    await client.close()
-    assert state == "RUNNING"
-    print(json.dumps({
-        "foreign_calls": len(calls),
-        "opened_before_refusal": len(opened),
-        "restored": state,
-    }))
-
-asyncio.run(run())
-"""
-
-
-@pytest.mark.parametrize("target", ["health_http_request", "health_http_state", "decode_reply"])
-def test_declaring_source_changed_before_fresh_consumer_import_never_executes_donor(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, target: str
-) -> None:
-    rig, state = health_producers()
-    state.service_state = "RUNNING"
-    source_directory = Path(__file__).resolve().parents[3] / "src"
-
-    async def run() -> None:
-        async with health_data(tmp_path, monkeypatch, rig, state) as value:
-            empty_health(await probe(value), 200)
-            before = value.http.observation()
-            with original_health_trace(value) as trace:
-                child = await asyncio.create_subprocess_exec(
-                    sys.executable,
-                    "-I",
-                    "-c",
-                    FRESH_CONSUMER,
-                    str(source_directory),
-                    str(value.http.native.path),
-                    target,
-                    stdout=asyncio.subprocess.PIPE,
-                    stderr=asyncio.subprocess.PIPE,
-                )
-                try:
-                    # Only the observer process has a15s cleanup envelope; its
-                    # unchanged native Core exchange still owns the original5s.
-                    async with asyncio.timeout(15):
-                        output, errors = await child.communicate()
-                finally:
-                    if child.returncode is None:
-                        child.kill()
-                        await child.communicate()
-            assert child.returncode == 0, errors.decode("utf-8", errors="replace")
-            assert json.loads(output) == {
-                "foreign_calls": 0,
-                "opened_before_refusal": 0,
-                "restored": "RUNNING",
-            }
-            assert trace.health_calls == trace.hub_calls == len(trace.requests) == 1
-            assert trace.states == ["RUNNING"]
-            assert value.http.observation() == before
-            empty_health(await probe(value), 200)
-
-    asyncio.run(run())
-
-
-def test_foreign_market_family_is_refused_before_unowned_union_validator_dispatch(
+def test_correlated_market_family_is_refused_as_public_health_reply(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     rig, state = health_producers()
@@ -960,28 +631,17 @@ def test_foreign_market_family_is_refused_before_unowned_union_validator_dispatc
     )
     original_frame = wire.encode_reply(other)
     assert wire.decode_reply(original_frame) == other
-    original_callback = wire.SnapshotReply.unique_rows
-    original_code = original_callback.__code__
     payload = json.loads(original_frame[wire.FRAME_HEADER_BYTES :])
-
-    def foreign(_self: wire.SnapshotReply) -> wire.SnapshotReply:
-        raise AssertionError("FOREIGN_MARKET_VALIDATOR")
-
-    assert foreign.__code__.co_freevars == original_code.co_freevars == ()
 
     async def run() -> None:
         async with health_data(tmp_path, monkeypatch, rig, state) as value:
             empty_health(await probe(value), 200)
             before = value.http.observation()
             installed: list[str] = []
-            foreign_calls: list[str] = []
             send_code = server.CoreServer._send.__code__
             with monkeypatch.context() as changed:
-                changed.setattr(original_callback, "__code__", foreign.__code__)
 
                 def at_send(frame: FrameType, event: str, _result: object) -> None:
-                    if event == "call" and frame.f_code is foreign.__code__:
-                        foreign_calls.append("UNOWNED_MARKET_VALIDATOR")
                     if event != "call" or frame.f_code is not send_code or installed:
                         return
                     if frame.f_locals.get("self") is not value.http.native.service:
@@ -1004,270 +664,9 @@ def test_foreign_market_family_is_refused_before_unowned_union_validator_dispatc
                     reply = await probe(value)
             empty_health(reply, 503)
             assert installed == ["CORRELATED_ORIGINAL_MARKET_FAMILY"]
-            assert foreign_calls == []
             assert trace.health_calls == trace.hub_calls == len(trace.requests) == 1
             assert value.http.observation() == before
-            assert original_callback.__code__ is original_code
             assert wire.decode_reply(original_frame) == other
-            empty_health(await probe(value), 200)
-
-    asyncio.run(run())
-
-
-@contextmanager
-def callback_dispatch_trace(code: CodeType) -> Iterator[list[str]]:
-    previous = sys.getprofile()
-    calls: list[str] = []
-
-    def observe(frame: FrameType, event: str, _result: object) -> None:
-        if event == "call" and frame.f_code is code:
-            calls.append("CHANGED_CALLBACK_DISPATCH")
-
-    sys.setprofile(observe)
-    try:
-        yield calls
-    finally:
-        sys.setprofile(previous)
-
-
-@pytest.mark.parametrize("target", ["_plain", "_unique_keys"])
-def test_same_project_json_callback_code_refuses_before_dispatch_and_restores_health(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, target: str
-) -> None:
-    rig, state = health_producers()
-    state.service_state = "RUNNING"
-
-    def foreign(*_args: object, **_kwargs: object) -> object:
-        raise AssertionError("FOREIGN_PROJECT_JSON_CALLBACK")
-
-    async def run() -> None:
-        async with health_data(tmp_path, monkeypatch, rig, state) as value:
-            empty_health(await probe(value), 200)
-            wire.health_http_check()
-            before = value.http.observation()
-            callback = cast("FunctionType", inspect.getattr_static(canonical_source, target))
-            original_code = callback.__code__
-            assert original_code.co_freevars == foreign.__code__.co_freevars == ()
-            with monkeypatch.context() as changed:
-                changed.setattr(callback, "__code__", foreign.__code__)
-                with callback_dispatch_trace(foreign.__code__) as calls:
-                    reply = await probe(value)
-            empty_health(reply, 503)
-            assert calls == []
-            assert callback.__code__ is original_code
-            assert value.http.observation() == before
-            wire.health_http_check()
-            empty_health(await probe(value), 200)
-
-    asyncio.run(run())
-
-
-def test_actual_mapping_instancecheck_code_is_checked_before_project_json_dispatch(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    rig, state = health_producers()
-    state.service_state = "RUNNING"
-
-    def foreign(_cls: type[object], _value: object) -> bool:
-        raise AssertionError("FOREIGN_MAPPING_INSTANCECHECK")
-
-    async def run() -> None:
-        async with health_data(tmp_path, monkeypatch, rig, state) as value:
-            empty_health(await probe(value), 200)
-            wire.health_http_check()
-            before = value.http.observation()
-            callback = cast(
-                "FunctionType",
-                inspect.getattr_static(type(Mapping), "__instancecheck__"),
-            )
-            assert inspect.getattr_static(canonical_source, "Mapping") is Mapping
-            original_code = callback.__code__
-            assert callback.__closure__ is None
-            assert original_code.co_freevars == foreign.__code__.co_freevars == ()
-            refused = False
-            # This stdlib method is shared by unrelated ASGI ABCs. Only the
-            # synchronous health source check runs during its temporary fault.
-            with callback_dispatch_trace(foreign.__code__) as calls:
-                callback.__code__ = foreign.__code__
-                try:
-                    try:
-                        wire.health_http_check()
-                    except ValueError:
-                        refused = True
-                finally:
-                    callback.__code__ = original_code
-            assert refused
-            assert calls == []
-            assert value.http.observation() == before
-            wire.health_http_check()
-            empty_health(await probe(value), 200)
-
-    asyncio.run(run())
-
-
-def getter_donor_code(*, has_cell: bool) -> CodeType:
-    def foreign(_self: object, _name: str) -> object:
-        raise AssertionError("FOREIGN_MODEL_GETTER")
-
-    captured: object = None
-
-    def foreign_cell(_self: object, _name: str) -> object:
-        if captured is None:
-            raise AssertionError("FOREIGN_MODEL_GETTER_CELL")
-        raise AssertionError("FOREIGN_MODEL_GETTER_CELL_VALUE")
-
-    return foreign_cell.__code__ if has_cell else foreign.__code__
-
-
-@pytest.mark.parametrize(
-    "fault", ["base_code", "meta_code", "base_cell_replaced", "base_cell_empty"]
-)
-def test_inherited_python_getter_code_and_closure_refuse_before_dispatch_and_restore(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, fault: str
-) -> None:
-    rig, state = health_producers()
-    state.service_state = "RUNNING"
-
-    async def run() -> None:
-        async with health_data(tmp_path, monkeypatch, rig, state) as value:
-            empty_health(await probe(value), 200)
-            wire.health_http_check()
-            before = value.http.observation()
-            owner = type(wire.HealthRequest) if fault == "meta_code" else BaseModel
-            callback = cast("FunctionType", inspect.getattr_static(owner, "__getattr__"))
-            original_code = callback.__code__
-            closure = callback.__closure__
-            original_content: object = None
-            changed_code = getter_donor_code(has_cell=fault != "meta_code")
-            if fault != "meta_code":
-                assert closure is not None
-                assert len(closure) == 1
-                original_content = closure[0].cell_contents
-                assert original_content is BaseModel
-            if fault.endswith("_code"):
-                assert len(changed_code.co_freevars) == len(original_code.co_freevars)
-            trace_code = changed_code if fault.endswith("_code") else original_code
-            refused = False
-            with callback_dispatch_trace(trace_code) as calls:
-                try:
-                    if fault.endswith("_code"):
-                        callback.__code__ = changed_code
-                    else:
-                        assert closure is not None
-                        if fault == "base_cell_empty":
-                            del closure[0].cell_contents
-                        else:
-                            closure[0].cell_contents = object()
-                    try:
-                        wire.health_http_check()
-                    except ValueError:
-                        refused = True
-                finally:
-                    callback.__code__ = original_code
-                    if closure is not None:
-                        closure[0].cell_contents = original_content
-            assert refused
-            assert calls == []
-            assert value.http.observation() == before
-            wire.health_http_check()
-            empty_health(await probe(value), 200)
-
-    asyncio.run(run())
-
-
-def changed_health_delegate(*_args: object, **_kwargs: object) -> None:
-    """A donor whose entry is counted by the existing original profile observer."""
-
-
-def install_health_delegate_fault(
-    patch: pytest.MonkeyPatch, security: PortalSecurity, target: str, placement: str
-) -> None:
-    if placement == "code":
-        original = cast("FunctionType", inspect.getattr_static(PortalSecurity, target))
-        assert original.__code__.co_freevars == changed_health_delegate.__code__.co_freevars == ()
-        patch.setattr(original, "__code__", changed_health_delegate.__code__)
-    elif placement == "instance":
-        patch.setitem(vars(security), target, changed_health_delegate)
-    else:
-        owner = PortalSecurity if placement == "class" else security
-        patch.setattr(owner, target, changed_health_delegate)
-    if target == "_refuse":
-        # Reach the original held-refusal branch as well as the origin fence.
-        # This is the same owner-field refusal trigger as the existing primary test.
-        patch.setattr(security, "_policy_values", ("HELD-DATA", ()))
-
-
-@pytest.mark.parametrize("target", ["_check", "_refuse"])
-@pytest.mark.parametrize("placement", ["class", "instance", "code"])
-def test_health_post_start_nested_delegate_drift_refuses_without_foreign_dispatch(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, target: str, placement: str
-) -> None:
-    rig, state = health_producers()
-    state.service_state = "RUNNING"
-
-    async def run() -> None:
-        async with health_data(tmp_path, monkeypatch, rig, state) as value:
-            empty_health(await probe(value), 200)
-            before = value.http.observation()
-            delivered: list[Message] = []
-            with monkeypatch.context() as changed:
-
-                async def drift(message: Message) -> None:
-                    delivered.append(message)
-                    if message["type"] == "http.response.start":
-                        assert value.http.native.client._cleanup is None
-                        install_health_delegate_fault(
-                            changed, value.http.security, target, placement
-                        )
-
-                with (
-                    callback_dispatch_trace(changed_health_delegate.__code__) as calls,
-                    pytest.raises((AdmissionRefusedError, CustodyHeldError)),
-                ):
-                    await probe(value, delivery=drift)
-            assert calls == []
-            assert [message["type"] for message in delivered] == ["http.response.start"]
-            assert delivered[0]["status"] == 200
-            assert value.http.observation() == before
-            empty_health(await probe(value), 200)
-
-    asyncio.run(run())
-
-
-@pytest.mark.parametrize("target", ["_check", "_refuse"])
-@pytest.mark.parametrize("placement", ["class", "instance", "code"])
-def test_health_primary_send_failure_survives_nested_delegate_drift(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, target: str, placement: str
-) -> None:
-    rig, state = health_producers()
-    state.service_state = "RUNNING"
-
-    async def run() -> None:
-        async with health_data(tmp_path, monkeypatch, rig, state) as value:
-            empty_health(await probe(value), 200)
-            before = value.http.observation()
-            primary = LookupError("original health send primary DATA")
-            delivered: list[Message] = []
-            with monkeypatch.context() as changed:
-
-                async def failed_send(message: Message) -> None:
-                    delivered.append(message)
-                    assert message["type"] == "http.response.start"
-                    assert value.http.native.client._cleanup is None
-                    install_health_delegate_fault(changed, value.http.security, target, placement)
-                    raise primary
-
-                with (
-                    callback_dispatch_trace(changed_health_delegate.__code__) as calls,
-                    pytest.raises(LookupError) as caught,
-                ):
-                    await probe(value, delivery=failed_send)
-            assert caught.value is primary
-            assert "PORTAL_HEALTH_POSTCHECK_HELD" in primary.__notes__
-            assert calls == []
-            assert [message["type"] for message in delivered] == ["http.response.start"]
-            assert delivered[0]["status"] == 200
-            assert value.http.observation() == before
             empty_health(await probe(value), 200)
 
     asyncio.run(run())

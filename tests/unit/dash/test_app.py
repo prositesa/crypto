@@ -23,8 +23,6 @@ from trader_dash import app, core
 from trader_dash._device_files import _DeviceFiles
 from trader_dash.devices import PORTAL_UID, CustodyHeldError
 from trader_dash.pairing import PortalPairingServer
-from trader_dash.security import AdmissionReason
-from trader_domain import portal_security as original_policy
 
 if TYPE_CHECKING:
     from collections.abc import Iterator
@@ -336,8 +334,7 @@ def test_runtime_retires_actual_http_before_original_custody_close(
             cookie, _csrf = await value.pair()
             entered, release = asyncio.Event(), asyncio.Event()
             facts: list[tuple[object, ...]] = []
-            previous = sys.getprofile()
-            origin = app._Operation.original.__code__
+            original_close = _DeviceFiles.close
             reading: asyncio.Task[object] | None = None
 
             async def receive() -> Message:
@@ -350,12 +347,8 @@ def test_runtime_retires_actual_http_before_original_custody_close(
                     entered.set()
                     await release.wait()
 
-            def at_original_close(frame: FrameType, event: str, _result: object) -> None:
-                if (
-                    event == "return"
-                    and frame.f_code is origin
-                    and frame.f_locals.get("self") is app._CUSTODY_CLOSE
-                ):
+            def at_original_close(custody: _DeviceFiles) -> None:
+                if custody is value.custody:
                     facts.append(
                         (
                             reading is not None and reading.done(),
@@ -364,10 +357,12 @@ def test_runtime_retires_actual_http_before_original_custody_close(
                             value.native.client._busy,
                         )
                     )
+                original_close(custody)
+
+            monkeypatch.setattr(_DeviceFiles, "close", at_original_close)
 
             hooks = ASGIHooks(receive=receive) if boundary == "body" else ASGIHooks(send=send)
             closing = None
-            sys.setprofile(at_original_close)
             try:
                 reading = asyncio.create_task(
                     exchange(value.application, cookie=cookie, delivery=hooks)
@@ -383,7 +378,6 @@ def test_runtime_retires_actual_http_before_original_custody_close(
                     await asyncio.gather(reading, return_exceptions=True)
                 if closing is not None:
                     await asyncio.gather(closing, return_exceptions=True)
-                sys.setprofile(previous)
             closed = (runtime._operation, value.custody._closed, value.native.client._cleanup)
             assert facts == [(True, True, True, False)]
             assert closed == (None, True, None)
@@ -498,232 +492,25 @@ def test_runtime_cleanup_uses_retained_originals_and_leaves_foreign_owners_untou
     asyncio.run(run())
 
 
-@pytest.mark.parametrize("target", ["client", "error", "headers"])
-def test_runtime_source_hold_uses_original_fixed_headers_without_foreign_delegate(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, target: str
-) -> None:
-    async def run() -> None:
-        async with http_data(tmp_path, monkeypatch) as original:
-            runtime, value = runtime_data(original)
-            cookie, _csrf = await value.pair()
-            first = await exchange(value.application, cookie=cookie)
-            calls: list[str] = []
-            sent: list[Message] = []
-            failure = None
-
-            async def changed(*_args: object) -> None:
-                calls.append("FOREIGN_DELEGATE_DATA")
-
-            def headers(_kind: object) -> tuple[tuple[str, str], ...]:
-                calls.append("FOREIGN_HEADERS_DATA")
-                return ()
-
-            async def capture(message: Message) -> None:
-                sent.append(message)
-
-            before = value.observation()
-            with monkeypatch.context() as mutation:
-                if target == "client":
-                    mutation.setattr(core.PortalCoreClient, "read", changed)
-                elif target == "error":
-                    mutation.setattr(app, "_error", changed)
-                else:
-                    mutation.setattr(original_policy, "response_headers", headers)
-                try:
-                    await exchange(value.application, cookie=cookie, delivery=capture)
-                except app.PortalHTTPHeldError as error:
-                    failure = error
-                after = value.observation()
-            restored = await exchange(value.application, cookie=cookie)
-            start = next(row for row in sent if row["type"] == "http.response.start")
-            assert failure is None
-            assert start["status"] == 503
-            assert dict(start["headers"])[b"cache-control"] == b"no-store"
-            assert (
-                dict(start["headers"])[b"content-security-policy"]
-                == original_policy.CONTENT_SECURITY_POLICY.encode()
-            )
-            assert calls == []
-            assert before == after
-            assert value.security.events()[-1].status == 503
-            assert restored.body == first.body
-            assert runtime._operation is None
-
-    asyncio.run(run())
-
-
-@pytest.mark.parametrize("operand", ["headers", "body"])
-def test_runtime_source_hold_never_consumes_replaced_safe_response_operands(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, operand: str
-) -> None:
-    async def run() -> None:
-        async with http_data(tmp_path, monkeypatch) as original:
-            runtime, value = runtime_data(original)
-            cookie, _csrf = await value.pair()
-            first = await exchange(value.application, cookie=cookie)
-            expected_headers, expected_body = app._SAFE_HEADERS, app._SAFE_BODY
-            substituted_headers = ((b"x-foreign-data", b"PUBLIC-DATA"),)
-            substituted_body = b"X" * len(expected_body)
-            calls: list[str] = []
-            sent: list[Message] = []
-            previous = sys.getprofile()
-            read_code = core.PortalCoreClient.read.__code__
-
-            def observe(frame: FrameType, event: str, _arg: object) -> None:
-                if (
-                    event == "call"
-                    and frame.f_code is read_code
-                    and frame.f_locals.get("self") is value.native.client
-                ):
-                    calls.append("ORIGINAL_PRIVATE_CORE_READ")
-
-            async def capture(message: Message) -> None:
-                sent.append(message)
-
-            before, events_before = value.observation(), value.security.events()
-            with monkeypatch.context() as mutation:
-                if operand == "headers":
-                    mutation.setattr(app, "_SAFE_HEADERS", substituted_headers)
-                else:
-                    mutation.setattr(app, "_SAFE_BODY", substituted_body)
-                sys.setprofile(observe)
-                try:
-                    outcome = await asyncio.gather(
-                        exchange(value.application, cookie=cookie, delivery=capture),
-                        return_exceptions=True,
-                    )
-                    after, events_after = value.observation(), value.security.events()
-                    ownership = (runtime._operation, value.native.client._cleanup)
-                finally:
-                    sys.setprofile(previous)
-            restored = await exchange(value.application, cookie=cookie)
-            await runtime.close()
-            closed = (value.custody._closed, value.native.client._closed)
-        assert_retained_safe_response(sent, expected_headers, expected_body, substituted_body)
-        assert len(outcome) == 1
-        assert not isinstance(outcome[0], BaseException)
-        assert calls == []
-        assert before == after
-        assert len(events_after) == len(events_before) + 1
-        assert events_after[-1].code is AdmissionReason.OWNER_HELD
-        assert events_after[-1].status == 503
-        assert ownership == (None, None)
-        assert restored.status == first.status == 200
-        assert restored.body == first.body
-        assert closed == (True, True)
-        assert sys.getprofile() is previous
-
-    asyncio.run(run())
-
-
-def assert_retained_safe_response(
-    sent: list[Message],
-    expected_headers: tuple[tuple[bytes, bytes], ...],
-    expected_body: bytes,
-    substituted_body: bytes,
-) -> None:
-    starts = [row for row in sent if row["type"] == "http.response.start"]
-    bodies = [row for row in sent if row["type"] == "http.response.body"]
-    assert len(substituted_body) == len(expected_body)
-    assert len(starts) == len(bodies) == 1
-    assert starts[0]["status"] == 503
-    assert tuple(starts[0]["headers"]) == expected_headers
-    assert bodies[0]["body"] == expected_body
-    assert b"x-foreign-data" not in dict(starts[0]["headers"])
-    assert bodies[0]["body"] != substituted_body
-
-
-def test_owner_initialization_refuses_changed_header_donor_before_foreign_call(
+def test_runtime_closing_uses_fixed_redacted_public_response(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    calls: list[str] = []
-    native: list[str] = []
-    owners: list[app._Runtime] = []
-    constructor = app._Runtime.__init__.__code__
-    effects = (_DeviceFiles.__init__.__code__, core._Endpoint.open.__code__)
-    previous = sys.getprofile()
+    async def run() -> None:
+        async with http_data(tmp_path, monkeypatch) as original:
+            runtime, value = runtime_data(original)
+            cookie, _csrf = await value.pair()
+            before = value.observation()
+            runtime._closing = True
+            try:
+                reply = await exchange(value.application, cookie=cookie)
+            finally:
+                runtime._closing = False
+            assert reply.status == 503
+            assert reply.body == b'{"code":"PORTAL_REQUEST_REFUSED"}'
+            assert reply.headers[b"cache-control"] == b"no-store"
+            assert b"set-cookie" not in reply.headers
+            assert value.observation() == before
+            assert runtime._operation is None
+            await runtime.close()
 
-    def foreign(_kind: object) -> tuple[tuple[str, str], ...]:
-        calls.append("FOREIGN_HEADER_DATA")
-        return (("X-Foreign-Data", "PUBLIC-DATA"),)
-
-    def observe(frame: FrameType, event: str, _result: object) -> None:
-        if event == "call" and frame.f_code in effects:
-            native.append("NATIVE_OWNER_EFFECT")
-        if event == "call" and frame.f_code is constructor:
-            owner = frame.f_locals["self"]
-            assert type(owner) is app._Runtime
-            owners.append(owner)
-
-    with monkeypatch.context() as mutation:
-        mutation.setattr(original_policy, "response_headers", foreign)
-        sys.setprofile(observe)
-        try:
-            with pytest.raises(CustodyHeldError, match="PORTAL_HTTP_DECLARATIONS_HELD"):
-                app.create_app(tmp_path / "core.sock")
-        finally:
-            sys.setprofile(previous)
-    restored = app.create_app(tmp_path / "core.sock")
-    mount = restored.router.routes[0]
-    assert isinstance(mount, Mount)
-    assert type(mount.app) is app._Runtime
-    assert mount.app._custody is None
-    assert calls == []
-    assert native == []
-    assert len(owners) == 1
-    assert vars(owners[0]) == {}
-    assert sys.getprofile() is previous
-
-
-@pytest.mark.parametrize("operand", ["headers", "body"])
-def test_owner_initialization_rejects_operand_drift_during_original_header_return(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, operand: str
-) -> None:
-    retained = app._SAFE_RESPONSE
-    constructor = app._Runtime.__init__.__code__
-    original = original_policy.response_headers.__code__
-    effects = (_DeviceFiles.__init__.__code__, core._Endpoint.open.__code__)
-    previous = sys.getprofile()
-    observed: list[str] = []
-    native: list[str] = []
-    owners: list[app._Runtime] = []
-
-    with monkeypatch.context() as mutation:
-
-        def at_return(frame: FrameType, event: str, result: object) -> None:
-            if event == "call" and frame.f_code in effects:
-                native.append("NATIVE_OWNER_EFFECT")
-            if event == "call" and frame.f_code is constructor:
-                owner = frame.f_locals["self"]
-                assert type(owner) is app._Runtime
-                owners.append(owner)
-            if event != "return" or frame.f_code is not original or observed:
-                return
-            assert type(result) is tuple
-            observed.append("ORIGINAL_HEADER_RETURN")
-            function, code, headers, body = retained
-            changed_headers: tuple[tuple[bytes, bytes], ...] = headers
-            if operand == "headers":
-                changed_headers = ((b"x-foreign-data", b"PUBLIC-DATA"),)
-            else:
-                body = b"X" * len(body)
-            # Fault DATA only: no foreign function or current source is adopted.
-            mutation.setattr(app, "_SAFE_RESPONSE", (function, code, changed_headers, body))
-
-        sys.setprofile(at_return)
-        try:
-            with pytest.raises(app.PortalHTTPHeldError):
-                app.create_app(tmp_path / "core.sock")
-        finally:
-            sys.setprofile(previous)
-    restored = app.create_app(tmp_path / "core.sock")
-    mount = restored.router.routes[0]
-    assert isinstance(mount, Mount)
-    assert type(mount.app) is app._Runtime
-    assert mount.app._custody is None
-    assert app._SAFE_RESPONSE is retained
-    assert observed == ["ORIGINAL_HEADER_RETURN"]
-    assert native == []
-    assert len(owners) == 1
-    assert vars(owners[0]) == {}
-    assert sys.getprofile() is previous
+    asyncio.run(run())

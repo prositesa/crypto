@@ -27,6 +27,8 @@
 
 - **P6-PORTAL-WIRE-TESTS-20261124:** Consumer helper delegates disjoint test_core_market.py/test_http_healthz.py to named portal_wire_tests helper; direct actual wire/FD/peer/correlation/cancellation controls stay, cancelled source-capsule/donor subjects retire with original node hashes. Source app/core/security and every other HTTP/architecture test remain with p6_status_simplify. No helper Docker/native run or commit; one integrated source/ledger/HANDOFF commit after all deliveries.
 
+- **P6-PORTAL-SIMPLIFY source preparation20261124:** integrated assets/wire and app/core/security actual direct consumers, no callable/Code/capsule compatibility checker; actual native resource, CSRF/current-account, frame/correlation/deadline/cleanup guards retained. Ruff/format16+strictMypy5 GREEN; exact retired/mixed original-node inventories and source hashes .cache/integration/p6-portal-simplify-20261124/consumer-source-preparation.json. Prior005c baseline473PASS is bounded DIAG only. NEXT frozen changed-source whole portal+architecture x86 DIAG, measured fixes/mutant, integrated review then tool-selected qualification; no native/phase/deploy credit. Source helpers now RELEASED after delivery, Root01a20b61/p6_status_simplify owns integrated carrier. All11 P6 exits OPEN.
+
 ## Open work board
 
 | Task | Owner | Current status and next step |

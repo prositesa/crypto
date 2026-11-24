@@ -9,10 +9,15 @@ import os
 from typing import TYPE_CHECKING, Any
 
 import pytest
+import websockets
 from scripts import public_market_recorder as recorder
+
+from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 
 if TYPE_CHECKING:
     from pathlib import Path
+
+    from websockets.asyncio.server import ServerConnection
 
 
 def _room(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -225,9 +230,11 @@ def test_cursor_never_advances_when_actual_data_publication_refuses(
 ) -> None:
     peer = PublicPeer([{"data": [["1630425600000", "1.25"]]}])
 
-    async def catalogue(_http: object, *, history: bool) -> list[recorder.Ratio]:
+    async def catalogue(
+        _http: object, *, history: bool, venue: str | None = None
+    ) -> list[recorder.Ratio]:
         assert history is False
-        return [recorder.Ratio("okx", "BTC", "long_short", "5m")]
+        return [] if venue == "bybit" else [recorder.Ratio("okx", "BTC", "long_short", "5m")]
 
     def refused(*_args: object) -> int:
         raise OSError("controlled data publication failure")
@@ -260,3 +267,93 @@ def test_gzip_serialization_failure_keeps_buffer_for_retry(
     buffer.flush()
     assert not buffer.rows
     assert _rows(tmp_path)[0]["data"]["a"] == 123
+
+
+def test_real_websocket_reconnects_malformed_frame_and_recovers_durable_gap(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _room(monkeypatch)
+    old_stamp = 1_600_000_000_000
+    recorder.Journal(tmp_path).publish(
+        "trades/binance", [{"ts": old_stamp, "data": {"archived": True}}]
+    )
+    recorder.publish_bytes(
+        tmp_path / "progress/streams/binance.json", recorder.canonical({"latest_ms": old_stamp})
+    )
+
+    async def run() -> None:
+        saved = asyncio.Event()
+        connections = 0
+        original_publish = recorder.Journal.publish
+
+        def observed_publish(owner: recorder.Journal, area: str, rows: list[dict[str, Any]]) -> int:
+            count = original_publish(owner, area, rows)
+            if area == "trades/binance":
+                saved.set()
+            return count
+
+        monkeypatch.setattr(recorder.Journal, "publish", observed_publish)
+
+        async def peer(ws: ServerConnection) -> None:
+            nonlocal connections
+            connections += 1
+            if connections == 1:
+                await ws.send("[]")
+            else:
+                for aggregate_id in range(500):
+                    await ws.send(
+                        json.dumps(
+                            {
+                                "stream": "btcusdt@aggTrade",
+                                "data": {
+                                    "e": "aggTrade",
+                                    "s": "BTCUSDT",
+                                    "a": aggregate_id,
+                                    "p": "100.01",
+                                    "q": "0.001",
+                                    "f": aggregate_id,
+                                    "l": aggregate_id,
+                                    "T": 1_700_000_000_000,
+                                    "m": False,
+                                },
+                            }
+                        )
+                    )
+            await ws.wait_closed()
+
+        real_connect = websockets.connect
+        async with websockets.serve(peer, "127.0.0.1", 0) as server:
+            address = server.sockets[0].getsockname()
+            local_url = f"ws://127.0.0.1:{address[1]}"
+
+            def connect(url: str, **kwargs: Any) -> Any:
+                assert url == "wss://fstream.binance.com/market/stream?streams=btcusdt@aggTrade"
+                return real_connect(local_url, **kwargs)
+
+            monkeypatch.setattr(websockets, "connect", connect)
+            stream = asyncio.create_task(recorder.stream(tmp_path, ["BTCUSDT"], "binance"))
+            observer = asyncio.create_task(saved.wait())
+            try:
+                done, _pending = await asyncio.wait(
+                    {stream, observer},
+                    timeout=FUNCTIONAL_JOURNAL_WAIT_MS / 1000,
+                    return_when=asyncio.FIRST_COMPLETED,
+                )
+                if stream in done:
+                    await stream
+                    pytest.fail("stream ended before a durable aggregate batch")
+                assert observer in done
+            finally:
+                stream.cancel()
+                observer.cancel()
+                await asyncio.gather(stream, observer, return_exceptions=True)
+        assert connections == 2
+
+    asyncio.run(run())
+    rows = _rows(tmp_path / "trades/binance")
+    actual = [row["data"]["data"]["a"] for row in rows if "archived" not in row["data"]]
+    assert sorted(actual) == list(range(500))
+    gaps = _rows(tmp_path / "gaps/binance")
+    assert len(gaps) == 1
+    assert gaps[0]["data"]["from_ms"] == old_stamp
+    assert gaps[0]["data"]["to_ms"] >= old_stamp

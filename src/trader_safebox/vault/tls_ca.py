@@ -29,6 +29,7 @@ if TYPE_CHECKING:
     from cryptography import x509
     from cryptography.hazmat.primitives.asymmetric import ec
 
+    from trader_safebox.gate.portal import Leaf
     from trader_safebox.vault.clock import Clock
     from trader_safebox.vault.filevault import FileVault
 
@@ -103,6 +104,14 @@ class TlsCertificates:
     not_after_ns: int
     vault_generation: int
     created: bool
+
+
+@dataclass(frozen=True, slots=True)
+class CaCertificateInfo:
+    """Validated public policy facts, never transport or trust authority."""
+
+    ca_sha256: str
+    not_after_ns: int
 
 
 @dataclass(frozen=True, slots=True)
@@ -309,7 +318,16 @@ def _not_number(_text: str) -> NoReturn:
     raise TlsCaError(_REFUSED)
 
 
-def _record(raw: bytes, request: TlsInitRequest, csr_sha256: str) -> tuple[int, str]:
+@dataclass(frozen=True, slots=True)
+class _PublicRecord:
+    state_id: str
+    intent_sha256: str
+    csr_sha256: str
+    created_utc_ns: int
+    leaf_pem: str
+
+
+def _public_record(raw: bytes) -> _PublicRecord:
     try:
         value: object = json.loads(
             raw.decode("ascii"),
@@ -321,9 +339,13 @@ def _record(raw: bytes, request: TlsInitRequest, csr_sha256: str) -> tuple[int, 
             not isinstance(value, dict)
             or set(value) != _RECORD_FIELDS
             or value["format"] != _RECORD_FORMAT
-            or value["state_id"] != request.state_id
-            or value["intent_sha256"] != request.intent_sha256
-            or value["csr_sha256"] != csr_sha256
+            or type(value["state_id"]) is not str
+            or _STATE_ID.fullmatch(value["state_id"]) is None
+            or value["state_id"] == "0" * 32
+            or type(value["intent_sha256"]) is not str
+            or _SHA256.fullmatch(value["intent_sha256"]) is None
+            or type(value["csr_sha256"]) is not str
+            or _SHA256.fullmatch(value["csr_sha256"]) is None
             or type(value["created_utc_ns"]) is not int
             or not 0 <= value["created_utc_ns"] <= _MAX_UTC_NS
             or type(value["leaf_pem"]) is not str
@@ -331,10 +353,27 @@ def _record(raw: bytes, request: TlsInitRequest, csr_sha256: str) -> tuple[int, 
             or not 0 < len(value["leaf_pem"]) <= CERTIFICATE_MAX_BYTES
             or _canonical(cast("dict[str, str | int]", value)) != raw
         ):
-            raise TlsCaError(_REFUSED)  # noqa: TRY301 -- External stored input has one fixed refusal.
-    except Exception:  # noqa: BLE001 -- Authenticated record bytes still require a strict schema.
+            raise TlsCaError(_REFUSED)  # noqa: TRY301 -- Closed authenticated DATA schema.
+    except Exception:  # noqa: BLE001 -- Never expose stored DATA or backend text.
         raise TlsCaError(_REFUSED) from None
-    return value["created_utc_ns"], value["leaf_pem"]
+    return _PublicRecord(
+        value["state_id"],
+        value["intent_sha256"],
+        value["csr_sha256"],
+        value["created_utc_ns"],
+        value["leaf_pem"],
+    )
+
+
+def _record(raw: bytes, request: TlsInitRequest, csr_sha256: str) -> tuple[int, str]:
+    value = _public_record(raw)
+    if (
+        value.state_id != request.state_id
+        or value.intent_sha256 != request.intent_sha256
+        or value.csr_sha256 != csr_sha256
+    ):
+        raise TlsCaError(_REFUSED)
+    return value.created_utc_ns, value.leaf_pem
 
 
 def _pem(secret: Secret, limit: int) -> str:
@@ -484,6 +523,40 @@ def validate_public_certificates(
         raise TlsCaError(_REFUSED) from None
 
 
+def validate_public_ca(ca_pem: str, now_ns: int) -> CaCertificateInfo:
+    """Validate public CA policy; transport authentication is independent native IO.
+
+    This does not install or grant trust. Root uses it only after the original
+    image-pinned native1010 channel authenticated, before leaf-key/CSR effects.
+    """
+    from cryptography.hazmat.primitives import hashes  # noqa: PLC0415 -- Public operation boundary.
+    from cryptography.hazmat.primitives.asymmetric import ec  # noqa: PLC0415 -- Public operation boundary.
+    from cryptography.hazmat.primitives.serialization import Encoding  # noqa: PLC0415 -- Public operation boundary.
+
+    try:
+        ca = _parse_certificate(ca_pem)
+        public = ca.public_key()
+        if type(now_ns) is not int or not 0 <= now_ns <= _MAX_UTC_NS:
+            raise TlsCaError(_REFUSED)  # noqa: TRY301 -- Bound actual clock DATA before conversion.
+        now = datetime.datetime.fromtimestamp(now_ns // _NS_PER_S, tz=datetime.UTC)
+        if (
+            not isinstance(public, ec.EllipticCurvePublicKey)
+            or not isinstance(public.curve, ec.SECP256R1)
+            or ca.subject != _subject(CA_COMMON_NAME)
+            or ca.issuer != ca.subject
+            or not isinstance(ca.signature_hash_algorithm, hashes.SHA256)
+            or ca.not_valid_after_utc != _twenty_years(ca.not_valid_before_utc)
+            or not ca.not_valid_before_utc <= now < ca.not_valid_after_utc
+        ):
+            raise TlsCaError(_REFUSED)  # noqa: TRY301 -- Same fixed existing SI9 public CA policy.
+        _profile(ca, _ca_profile())
+        public.verify(ca.signature, ca.tbs_certificate_bytes, ec.ECDSA(hashes.SHA256()))
+        digest = hashlib.sha256(ca.public_bytes(Encoding.DER)).hexdigest()
+    except Exception:  # noqa: BLE001 -- No foreign public input/backend details escape.
+        raise TlsCaError(_REFUSED) from None
+    return CaCertificateInfo(digest, int(ca.not_valid_after_utc.timestamp()) * _NS_PER_S)
+
+
 class TlsCa:
     """Opaque vault-owned CA; explicit initialization returns only public certificates."""
 
@@ -552,6 +625,118 @@ class TlsCa:
             generation,
             created,
         )
+
+    def issue_portal_leaf(self, csr_pem: str, now_ns: int) -> Leaf:
+        """Use the already initialized CA inside its vault owner; return only a leaf.
+
+        The native bound bootstrap composes this method into the original root-only
+        PortalLeaf handler. No initializer, CA export, private holder, publication,
+        approval, state write or clock/deadline authority is introduced here.
+        """
+        from cryptography.hazmat.primitives.asymmetric import ec  # noqa: PLC0415 -- Explicit operation only.
+        from cryptography.hazmat.primitives.serialization import load_der_private_key  # noqa: PLC0415 -- Explicit operation only.
+
+        from trader_safebox.gate.portal import (  # noqa: PLC0415 -- Preserve the original CSR/profile builder.
+            PortalCa,
+            PortalCaUnavailableError,
+            _csr_key,
+            build_leaf,
+        )
+
+        # Reject a foreign public CSR before opening any private material.
+        _csr_key(csr_pem)
+        key = None
+        signer = None
+        try:
+            if type(now_ns) is not int or not 0 <= now_ns <= _MAX_UTC_NS:
+                raise TlsCaError(_REFUSED)  # noqa: TRY301 -- Original handler supplies its captured clock DATA.
+            now = datetime.datetime.fromtimestamp(now_ns // _NS_PER_S, tz=datetime.UTC)
+            generation = self._vault.generation()
+            binding = read_binding(self._vault)
+            if binding is None or not all(self._vault.exists(name) for name in ENTRIES):
+                raise TlsCaError(_REFUSED)  # noqa: TRY301 -- Never create missing CA material at ordinary start.
+            with self._vault.fetch(PUBLIC_RECORD_ENTRY) as held_record:
+                if not 0 < held_record.byte_length <= RECORD_MAX_BYTES:
+                    raise TlsCaError(_REFUSED)  # noqa: TRY301 -- Keep the Secret context through refusal.
+                with held_record.view() as value:
+                    record = _public_record(bytes(value))
+            if record.state_id != binding.state_id:
+                raise TlsCaError(_REFUSED)  # noqa: TRY301 -- Reuse only this authenticated bound state.
+            with self._vault.fetch(CA_CERTIFICATE_ENTRY) as certificate:
+                ca = _parse_certificate(_pem(certificate, CERTIFICATE_MAX_BYTES))
+            old_leaf = _parse_certificate(record.leaf_pem)
+            old_public = old_leaf.public_key()
+            if not isinstance(old_public, ec.EllipticCurvePublicKey):
+                raise TlsCaError(_REFUSED)  # noqa: TRY301 -- The stored SI9 profile remains fixed.
+            created = datetime.datetime.fromtimestamp(
+                record.created_utc_ns // _NS_PER_S, tz=datetime.UTC
+            )
+            with self._vault.fetch(CA_PRIVATE_ENTRY) as private:
+                # Check the original complete profile at its actual issuance time.
+                # sbweb leaf expiry is not a new authority to recreate the CA.
+                _verify(ca, old_leaf, private, old_public, record.created_utc_ns, created)
+                if (
+                    not ca.not_valid_before_utc <= now < ca.not_valid_after_utc
+                    or now - BACKDATE + LEAF_VALIDITY > ca.not_valid_after_utc
+                    or self._vault.generation() != generation
+                ):
+                    raise TlsCaError(_REFUSED)  # noqa: TRY301 -- Read one authenticated CA generation.
+                with private.view() as value:
+                    key = load_der_private_key(value, password=None)
+                if not isinstance(key, ec.EllipticCurvePrivateKey):
+                    raise TlsCaError(_REFUSED)  # noqa: TRY301 -- Never export a backend private holder.
+                signer = PortalCa(key, ca)
+                leaf = build_leaf(csr_pem, signer, now_ns)
+                if self._vault.generation() != generation:
+                    raise TlsCaError(_REFUSED)  # noqa: TRY301 -- Recheck after signing, before returning public output.
+        except Exception:  # noqa: BLE001 -- No private/backend context crosses this operation.
+            raise PortalCaUnavailableError("TLS_CA_UNAVAILABLE") from None
+        else:
+            return leaf
+        finally:
+            signer = None
+            key = None
+
+    def public_certificate(self) -> dict[str, str]:
+        """Read the existing complete authenticated CA, without issuance or writes.
+
+        The same original root-only PortalLeaf verb exposes this public response.
+        A caller never supplies the CA, a private signer, initialization or trust.
+        """
+        from cryptography.hazmat.primitives.asymmetric import ec  # noqa: PLC0415 -- Public read boundary.
+
+        from trader_safebox.gate.portal import PortalCaUnavailableError  # noqa: PLC0415 -- Fixed secret-free handler refusal.
+
+        try:
+            now_ns, _now_value = _now(self._clock)
+            generation = self._vault.generation()
+            binding = read_binding(self._vault)
+            if binding is None or not all(self._vault.exists(name) for name in ENTRIES):
+                raise TlsCaError(_REFUSED)  # noqa: TRY301 -- Missing never initializes.
+            with self._vault.fetch(PUBLIC_RECORD_ENTRY) as held:
+                if not 0 < held.byte_length <= RECORD_MAX_BYTES:
+                    raise TlsCaError(_REFUSED)  # noqa: TRY301 -- Every private handle still retires.
+                with held.view() as value:
+                    record = _public_record(bytes(value))
+            if record.state_id != binding.state_id:
+                raise TlsCaError(_REFUSED)  # noqa: TRY301 -- Existing native bound state only.
+            with self._vault.fetch(CA_CERTIFICATE_ENTRY) as certificate:
+                pem = _pem(certificate, CERTIFICATE_MAX_BYTES)
+            info = validate_public_ca(pem, now_ns)
+            ca, leaf = _parse_certificate(pem), _parse_certificate(record.leaf_pem)
+            public = leaf.public_key()
+            if not isinstance(public, ec.EllipticCurvePublicKey):
+                raise TlsCaError(_REFUSED)  # noqa: TRY301 -- Preserve the stored original initialization profile.
+            created = datetime.datetime.fromtimestamp(
+                record.created_utc_ns // _NS_PER_S, tz=datetime.UTC
+            )
+            with self._vault.fetch(CA_PRIVATE_ENTRY) as private:
+                _verify(ca, leaf, private, public, record.created_utc_ns, created)
+            if self._vault.generation() != generation:
+                raise TlsCaError(_REFUSED)  # noqa: TRY301 -- One authenticated complete generation.
+        except Exception:  # noqa: BLE001 -- No private holder/bytes/backend context escape.
+            raise PortalCaUnavailableError("TLS_CA_UNAVAILABLE") from None
+        return {"ca_pem": pem, "ca_sha256": info.ca_sha256}
 
     def initialize(self, request: TlsInitRequest) -> TlsCertificates:
         """Missing-all creates once; complete-identical resumes; every partial/difference refuses.

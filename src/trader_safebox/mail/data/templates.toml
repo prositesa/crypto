@@ -200,3 +200,22 @@ lines = ["ملخص الأسبوع."]
 link = ""
 condition = []
 fields = { proposals = "INT", deployed = "INT", rollbacks = "INT", summary = "AI_TEXT" }
+
+
+[template.RECEIPT_PORTAL_LEAF]
+source = "SBOX"
+urgent = false
+subject = "[الصندوق الآمن] إيصال شهادة البوابة"
+lines = ["أصدر الصندوق الآمن شهادة البوابة المرفقة بصمتها وموعد انتهائها."]
+link = ""
+condition = []
+fields = { sha256 = "SHA256", not_after_ns = "UTC_NS" }
+
+[template.PORTAL_LEAF_DUE]
+source = "SBOX"
+urgent = true
+subject = "[الصندوق الآمن] عاجل: تجديد شهادة البوابة"
+lines = ["لم تُجدّد شهادة البوابة وبقي على انتهائها ٢١ يوماً أو أقل."]
+link = ""
+condition = ["not_after_ns"]
+fields = { not_after_ns = "UTC_NS" }

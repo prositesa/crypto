@@ -1,0 +1,130 @@
+too-many-return-statements: Too many return statements (7 > 6)
+   --> src\trader_safebox\gate\portal.py:171:9
+    |
+169 |             return self._issue_once(payload)
+170 |
+171 |     def _issue_once(self, payload: Mapping[str, object]) -> Mapping[str, object] | None:
+    |         ^^^^^^^^^^^
+172 |         csr = payload.get("csr_pem")
+173 |         if set(payload) != {"csr_pem"} or type(csr) is not str:
+    |
+
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> src\trader_safebox\vault\tls_ca.py:29:5
+   |
+28 |   if TYPE_CHECKING:
+29 | /     from cryptography import x509
+30 | |
+31 | |     from trader_safebox.gate.portal import Leaf
+32 | |     from cryptography.hazmat.primitives.asymmetric import ec
+33 | |
+34 | |     from trader_safebox.vault.clock import Clock
+35 | |     from trader_safebox.vault.filevault import FileVault
+   | |________________________________________________________^
+36 |
+37 |   CA_PRIVATE_ENTRY: Final = "si9_tls_ca_private_v1"
+   |
+help: Organize imports
+   |
+29 |     from cryptography import x509
+   -
+   -     from trader_safebox.gate.portal import Leaf
+30 |     from cryptography.hazmat.primitives.asymmetric import ec
+31 |
+32 +     from trader_safebox.gate.portal import Leaf
+33 |     from trader_safebox.vault.clock import Clock
+   |
+
+line-too-long: Line too long (106 > 100)
+   --> src\trader_safebox\vault\tls_ca.py:625:101
+    |
+623 |             if not isinstance(old_public, ec.EllipticCurvePublicKey):
+624 |                 raise TlsCaError(_REFUSED)  # noqa: TRY301 -- The stored SI9 profile remains fixed.
+625 |             created = datetime.datetime.fromtimestamp(record.created_utc_ns // _NS_PER_S, tz=datetime.UTC)
+    |                                                                                                     ^^^^^^
+626 |             with self._vault.fetch(CA_PRIVATE_ENTRY) as private:
+627 |                 # Check the original complete profile at its actual issuance time.
+    |
+
+try-consider-else: Consider moving this statement to an `else` block
+   --> src\trader_safebox\vault\tls_ca.py:644:13
+    |
+642 |                 if self._vault.generation() != generation:
+643 |                     raise TlsCaError(_REFUSED)  # noqa: TRY301 -- Recheck after signing, before returning public output.
+644 |             return leaf
+    |             ^^^^^^^^^^^
+645 |         except Exception:  # noqa: BLE001 -- No private/backend context crosses this operation.
+646 |             raise PortalCaUnavailableError("TLS_CA_UNAVAILABLE") from None
+    |
+
+line-too-long: Line too long (109 > 100)
+  --> tests\unit\safebox\test_default_portal_ca.py:62:101
+   |
+60 |     san = certificate.extensions.get_extension_for_class(x509.SubjectAlternativeName)
+61 |     assert list(san.value) == [x509.IPAddress(ipaddress.ip_address("172.31.0.2"))]
+62 |     assert certificate.not_valid_after_utc - certificate.not_valid_before_utc == datetime.timedelta(days=365)
+   |                                                                                                     ^^^^^^^^^
+63 |     assert certificate.not_valid_before_utc == datetime.datetime.fromtimestamp(NOW / NS_PER_SECOND, tz=datetime.UTC) - datetime.timede…
+64 |     assert image(store) == before
+   |
+
+line-too-long: Line too long (148 > 100)
+  --> tests\unit\safebox\test_default_portal_ca.py:63:101
+   |
+61 | …_address("172.31.0.2"))]
+62 | …ot_valid_before_utc == datetime.timedelta(days=365)
+63 | …tetime.fromtimestamp(NOW / NS_PER_SECOND, tz=datetime.UTC) - datetime.timedelta(minutes=5)
+   |                                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+64 | …
+65 | …
+   |
+
+line-too-long: Line too long (111 > 100)
+  --> tests\unit\safebox\test_default_portal_ca.py:69:101
+   |
+68 | @pytest.mark.parametrize("missing", [None, *ENTRIES])
+69 | def test_missing_or_partial_ca_never_initializes_or_changes_state(tmp_path: Path, missing: str | None) -> None:
+   |                                                                                                     ^^^^^^^^^^^
+70 |     clock = ManualClock(NOW)
+71 |     store = make_store(tmp_path / "vault", clock)
+   |
+
+line-too-long: Line too long (129 > 100)
+   --> tests\unit\safebox\test_default_portal_ca.py:99:101
+    |
+ 99 | def test_default_bound_composes_only_opaque_vault_issuer_without_new_ca(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+100 |     clock = ManualClock(NOW)
+101 |     store = make_store(tmp_path / "vault", clock)
+    |
+
+line-too-long: Line too long (105 > 100)
+   --> tests\unit\safebox\test_default_portal_ca.py:125:101
+    |
+125 | def test_lost_reply_recovered_from_same_csr_after_ledger_reopen_without_issuance(tmp_path: Path) -> None:
+    |                                                                                                     ^^^^^
+126 |     clock = ManualClock(NOW)
+127 |     store = make_store(tmp_path / "vault", clock)
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\safebox\test_default_portal_ca.py:136:9
+    |
+134 |         csr = public_csr()
+135 |         first = handler(lease, {"csr_pem": csr})
+136 |         assert first is not None and "leaf_pem" in first
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+137 |         ledger.close()
+138 |         ledger = Ledger(tmp_path / "public.db", clock=clock, create=False)
+    |
+help: Break down assertion into multiple parts
+    |
+135 |         first = handler(lease, {"csr_pem": csr})
+    -         assert first is not None and "leaf_pem" in first
+136 +         assert first is not None
+137 +         assert "leaf_pem" in first
+138 |         ledger.close()
+    |
+
+Found 10 errors.
+[*] 2 fixable with the `--fix` option.

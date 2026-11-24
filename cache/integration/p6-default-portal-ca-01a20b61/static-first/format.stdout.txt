@@ -1,0 +1,87 @@
+unformatted: File would be reformatted
+   --> src\trader_safebox\gate\portal.py:198:39
+    |
+197 |             {
+    -                 "sha256": leaf.sha256, "not_after_ns": leaf.not_after_ns,
+    -                 "csr_sha256": csr_sha256, "leaf_pem": leaf.pem,
+198 +                 "sha256": leaf.sha256,
+199 +                 "not_after_ns": leaf.not_after_ns,
+200 +                 "csr_sha256": csr_sha256,
+201 +                 "leaf_pem": leaf.pem,
+202 |             },
+    |
+
+unformatted: File would be reformatted
+   --> src\trader_safebox\vault\tls_ca.py:326:33
+    |
+325 |         value: object = json.loads(
+    -             raw.decode("ascii"), object_pairs_hook=_pairs,
+    -             parse_float=_not_number, parse_constant=_not_number,
+326 +             raw.decode("ascii"),
+327 +             object_pairs_hook=_pairs,
+328 +             parse_float=_not_number,
+329 +             parse_constant=_not_number,
+330 |         )
+--------------------------------------------------------------------------------
+352 |     return _PublicRecord(
+    -         value["state_id"], value["intent_sha256"], value["csr_sha256"],
+    -         value["created_utc_ns"], value["leaf_pem"],
+353 +         value["state_id"],
+354 +         value["intent_sha256"],
+355 +         value["csr_sha256"],
+356 +         value["created_utc_ns"],
+357 +         value["leaf_pem"],
+358 |     )
+--------------------------------------------------------------------------------
+629 |                 raise TlsCaError(_REFUSED)  # noqa: TRY301 -- The stored SI9 profile remains fixed.
+    -             created = datetime.datetime.fromtimestamp(record.created_utc_ns // _NS_PER_S, tz=datetime.UTC)
+630 +             created = datetime.datetime.fromtimestamp(
+631 +                 record.created_utc_ns // _NS_PER_S, tz=datetime.UTC
+632 +             )
+633 |             with self._vault.fetch(CA_PRIVATE_ENTRY) as private:
+    |
+
+unformatted: File would be reformatted
+   --> tests\unit\safebox\test_default_portal_ca.py:62:101
+    |
+61  |     assert list(san.value) == [x509.IPAddress(ipaddress.ip_address("172.31.0.2"))]
+    -     assert certificate.not_valid_after_utc - certificate.not_valid_before_utc == datetime.timedelta(days=365)
+    -     assert certificate.not_valid_before_utc == datetime.datetime.fromtimestamp(NOW / NS_PER_SECOND, tz=datetime.UTC) - datetime.timedelta(minutes=5)
+62  +     assert certificate.not_valid_after_utc - certificate.not_valid_before_utc == datetime.timedelta(
+63  +         days=365
+64  +     )
+65  +     assert certificate.not_valid_before_utc == datetime.datetime.fromtimestamp(
+66  +         NOW / NS_PER_SECOND, tz=datetime.UTC
+67  +     ) - datetime.timedelta(minutes=5)
+68  |     assert image(store) == before
+--------------------------------------------------------------------------------
+72  | @pytest.mark.parametrize("missing", [None, *ENTRIES])
+    - def test_missing_or_partial_ca_never_initializes_or_changes_state(tmp_path: Path, missing: str | None) -> None:
+73  + def test_missing_or_partial_ca_never_initializes_or_changes_state(
+74  +     tmp_path: Path, missing: str | None
+75  + ) -> None:
+76  |     clock = ManualClock(NOW)
+--------------------------------------------------------------------------------
+100 |     certificate = x509.load_pem_x509_certificate(leaf.pem.encode("ascii"))
+    -     certificate.verify_directly_issued_by(x509.load_pem_x509_certificate(first.ca_pem.encode("ascii")))
+101 +     certificate.verify_directly_issued_by(
+102 +         x509.load_pem_x509_certificate(first.ca_pem.encode("ascii"))
+103 +     )
+104 |     assert image(store) == before
+105 |
+106 |
+    - def test_default_bound_composes_only_opaque_vault_issuer_without_new_ca(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+107 + def test_default_bound_composes_only_opaque_vault_issuer_without_new_ca(
+108 +     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+109 + ) -> None:
+110 |     clock = ManualClock(NOW)
+--------------------------------------------------------------------------------
+134 |
+    - def test_lost_reply_recovered_from_same_csr_after_ledger_reopen_without_issuance(tmp_path: Path) -> None:
+135 + def test_lost_reply_recovered_from_same_csr_after_ledger_reopen_without_issuance(
+136 +     tmp_path: Path,
+137 + ) -> None:
+138 |     clock = ManualClock(NOW)
+    |
+
+3 files would be reformatted, 1 file already formatted

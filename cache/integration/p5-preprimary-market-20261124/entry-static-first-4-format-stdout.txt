@@ -1,0 +1,13 @@
+--- tests/unit/risk/test_entry_predecessor.py
++++ tests/unit/risk/test_entry_predecessor.py
+@@ -206,8 +206,7 @@
+     parent = next(
+         receipt
+         for receipt in receipts.values()
+-        if receipt.answer.approval is not None
+-        and receipt.answer.approval.reservation_id in old_ids
++        if receipt.answer.approval is not None and receipt.answer.approval.reservation_id in old_ids
+     )
+     assert parent.answer.approval is not None
+     assert parent.answer.approval.reservation_id != approval.reservation_id
+

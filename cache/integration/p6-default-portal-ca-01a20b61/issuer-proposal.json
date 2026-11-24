@@ -1,0 +1,40 @@
+{
+  "base": "3a1850653ae8427754d727727fb45229eefcfbbb",
+  "status": "CACHE_PROPOSAL_ONLY_RUNTIME_UNRUN",
+  "first_actual_missing_boundary": {
+    "path": "deploy/router/supervisor_image.py",
+    "sha256": "2046619428b1fe1f75d688e7c02ce6da0649d0a17bc08c01c899b09d2d2f4bce",
+    "line": 583,
+    "self_signed_days": "3650",
+    "seams_original_portal_issuer_absent": true,
+    "bound_original_portal_ca_absent": true
+  },
+  "source": [
+    {
+      "path": "src/trader_safebox/gate/portal.py",
+      "before_sha256": "a16112056f6442991b7bf683a74411e3b74d62bd6f1ed224c0e52d432a051edf",
+      "candidate_sha256": "17b07955ac1cfe1a7235005b72068440ccdabef5be431f74fe4bf52085576699"
+    },
+    {
+      "path": "src/trader_safebox/vault/tls_ca.py",
+      "before_sha256": "db308a544ccf408bd29329c8e5c914f48761d9cd6ece33b3a13ef430852be0dd",
+      "candidate_sha256": "430955aae4a68eafe8b0b39eadb7698791b277bc29aef79a9b9d158c6d1d4cc9"
+    },
+    {
+      "path": "src/trader_safebox/sbx.py",
+      "before_sha256": "f9880791b04a221b21c9036bcff263febc5772f9996b85663a7d5b9be6eb1b93",
+      "candidate_sha256": "a2af44f8908abb897fcaced967eb8ccc289991a9cf24a46f19eafd92afab6bf8"
+    }
+  ],
+  "tracked_writes": 0,
+  "runtime_jobs": 0,
+  "remaining": [
+    "Root native CSR/public reply/pair publication/FD7 transport/renewal/reload",
+    "same-head integrated review",
+    "all manifest/build/image/helper consumers",
+    "Linux causal before/after",
+    "whole B/required A",
+    "native1010/1002/default timing/trust/pairing",
+    "phase acceptance/release/deploy"
+  ]
+}

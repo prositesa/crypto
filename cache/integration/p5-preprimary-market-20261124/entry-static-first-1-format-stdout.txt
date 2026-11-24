@@ -1,0 +1,14 @@
+--- src/trader/risk/engine.py
++++ src/trader/risk/engine.py
+@@ -500,9 +500,7 @@
+     return root, repository._current(root, book)  # noqa: SLF001 - scalar coordinates, no graph read
+ 
+ 
+-def _seen(
+-    repository: NativeRiskRepository, book: RiskBook
+-) -> tuple[_Root, AdmissionStamp, object]:
++def _seen(repository: NativeRiskRepository, book: RiskBook) -> tuple[_Root, AdmissionStamp, object]:
+     """One attempt's Root, stamp and the view a later moment of the attempt must still see.
+ 
+     Native PAPER: the book stamp and the durable financial coordinate, so only a real financial
+

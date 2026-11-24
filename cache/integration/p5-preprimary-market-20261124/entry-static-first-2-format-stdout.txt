@@ -1,0 +1,15 @@
+--- src/trader/risk/native_paper.py
++++ src/trader/risk/native_paper.py
+@@ -812,10 +812,7 @@
+         ):
+             return False
+         own = frozenset()
+-    return (
+-        _entry_engines_unchanged(then, now)
+-        and _entry_pools_hold(then, now, own)
+-    )
++    return _entry_engines_unchanged(then, now) and _entry_pools_hold(then, now, own)
+ 
+ 
+ def prepare_native_paper_entry(
+

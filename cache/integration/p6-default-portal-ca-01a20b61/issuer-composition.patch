@@ -1,0 +1,311 @@
+--- a/src/trader_safebox/gate/portal.py
++++ b/src/trader_safebox/gate/portal.py
+@@ -18,7 +18,8 @@
+ import hashlib
+ import ipaddress
+ import secrets
+-from collections.abc import Mapping
++import threading
++from collections.abc import Callable, Mapping
+ from dataclasses import dataclass
+ from typing import TYPE_CHECKING, Final
+ 
+@@ -43,6 +44,10 @@
+ 
+ class PortalLeafError(ValueError):
+     """A fixed refusal of a CSR or of the issuance rate; it never echoes the CSR."""
++
++
++class PortalCaUnavailableError(PortalLeafError):
++    """The existing in-vault CA cannot issue; never initialize or repair it here."""
+ 
+ 
+ @dataclass(frozen=True, slots=True)
+@@ -130,10 +135,23 @@
+ class PortalLeaf:
+     """The tls.portal_leaf handler (root only by the matrix) and the notAfter watch."""
+ 
+-    def __init__(self, ca: PortalCa, ledger: Ledger, clock: Clock) -> None:
+-        self._ca = ca
++    def __init__(
++        self,
++        ca: PortalCa | None,
++        ledger: Ledger,
++        clock: Clock,
++        *,
++        issuer: Callable[[str, int], Leaf] | None = None,
++    ) -> None:
++        if (ca is None) == (issuer is None):
++            raise ValueError("exactly one portal issuer is required")
++        if ca is not None:
++            self._issue: Callable[[str, int], Leaf] = lambda csr, now: build_leaf(csr, ca, now)
++        elif issuer is not None:
++            self._issue = issuer
+         self._ledger = ledger
+         self._clock = clock
++        self._issuance = threading.Lock()
+ 
+     def _last_issue(self) -> tuple[int, int] | None:
+         rows = self._ledger.rows(LedgerKind.PORTAL_LEAF)
+@@ -147,19 +165,42 @@
+         self, lease: AcceptedConnection, payload: Mapping[str, object]
+     ) -> Mapping[str, object] | None:
+         del lease
++        with self._issuance:
++            return self._issue_once(payload)
++
++    def _issue_once(self, payload: Mapping[str, object]) -> Mapping[str, object] | None:
+         csr = payload.get("csr_pem")
+-        if set(payload) != {"csr_pem"} or type(csr) is not str:
++        if (
++            set(payload) != {"csr_pem"}
++            or type(csr) is not str
++            or not csr.isascii()
++            or not 0 < len(csr) <= CSR_MAX_BYTES
++        ):
+             return None
++        csr_sha256 = hashlib.sha256(csr.encode("ascii")).hexdigest()
+         now = self._clock.now_utc_ns()
+-        last = self._last_issue()
+-        if last is not None and now - last[0] < ISSUE_EVERY_NS:
++        rows = self._ledger.rows(LedgerKind.PORTAL_LEAF)
++        if rows and now - rows[-1][0] < ISSUE_EVERY_NS:
++            previous = rows[-1][1]
++            if (
++                previous.get("csr_sha256") == csr_sha256
++                and type(previous.get("leaf_pem")) is str
++                and type(previous.get("sha256")) is str
++            ):
++                return {"leaf_pem": previous["leaf_pem"], "sha256": previous["sha256"]}
+             return {"refused": "RATE"}
+         try:
+-            leaf = build_leaf(csr, self._ca, now)
++            leaf = self._issue(csr, now)
++        except PortalCaUnavailableError:
++            return {"refused": "CA"}
+         except PortalLeafError:
+             return {"refused": "CSR"}
+         self._ledger.record(
+-            LedgerKind.PORTAL_LEAF, {"sha256": leaf.sha256, "not_after_ns": leaf.not_after_ns}
++            LedgerKind.PORTAL_LEAF,
++            {
++                "sha256": leaf.sha256, "not_after_ns": leaf.not_after_ns,
++                "csr_sha256": csr_sha256, "leaf_pem": leaf.pem,
++            },
+         )
+         return {"leaf_pem": leaf.pem, "sha256": leaf.sha256}
+ 
+--- a/src/trader_safebox/vault/tls_ca.py
++++ b/src/trader_safebox/vault/tls_ca.py
+@@ -29,6 +29,7 @@
+     from cryptography import x509
+     from cryptography.hazmat.primitives.asymmetric import ec
+ 
++    from trader_safebox.gate.portal import Leaf
+     from trader_safebox.vault.clock import Clock
+     from trader_safebox.vault.filevault import FileVault
+ 
+@@ -309,21 +310,32 @@
+     raise TlsCaError(_REFUSED)
+ 
+ 
+-def _record(raw: bytes, request: TlsInitRequest, csr_sha256: str) -> tuple[int, str]:
++@dataclass(frozen=True, slots=True)
++class _PublicRecord:
++    state_id: str
++    intent_sha256: str
++    csr_sha256: str
++    created_utc_ns: int
++    leaf_pem: str
++
++
++def _public_record(raw: bytes) -> _PublicRecord:
+     try:
+         value: object = json.loads(
+-            raw.decode("ascii"),
+-            object_pairs_hook=_pairs,
+-            parse_float=_not_number,
+-            parse_constant=_not_number,
++            raw.decode("ascii"), object_pairs_hook=_pairs,
++            parse_float=_not_number, parse_constant=_not_number,
+         )
+         if (
+             not isinstance(value, dict)
+             or set(value) != _RECORD_FIELDS
+             or value["format"] != _RECORD_FORMAT
+-            or value["state_id"] != request.state_id
+-            or value["intent_sha256"] != request.intent_sha256
+-            or value["csr_sha256"] != csr_sha256
++            or type(value["state_id"]) is not str
++            or _STATE_ID.fullmatch(value["state_id"]) is None
++            or value["state_id"] == "0" * 32
++            or type(value["intent_sha256"]) is not str
++            or _SHA256.fullmatch(value["intent_sha256"]) is None
++            or type(value["csr_sha256"]) is not str
++            or _SHA256.fullmatch(value["csr_sha256"]) is None
+             or type(value["created_utc_ns"]) is not int
+             or not 0 <= value["created_utc_ns"] <= _MAX_UTC_NS
+             or type(value["leaf_pem"]) is not str
+@@ -331,10 +343,24 @@
+             or not 0 < len(value["leaf_pem"]) <= CERTIFICATE_MAX_BYTES
+             or _canonical(cast("dict[str, str | int]", value)) != raw
+         ):
+-            raise TlsCaError(_REFUSED)  # noqa: TRY301 -- External stored input has one fixed refusal.
+-    except Exception:  # noqa: BLE001 -- Authenticated record bytes still require a strict schema.
+-        raise TlsCaError(_REFUSED) from None
+-    return value["created_utc_ns"], value["leaf_pem"]
++            raise TlsCaError(_REFUSED)  # noqa: TRY301 -- Closed authenticated DATA schema.
++    except Exception:  # noqa: BLE001 -- Never expose stored DATA or backend text.
++        raise TlsCaError(_REFUSED) from None
++    return _PublicRecord(
++        value["state_id"], value["intent_sha256"], value["csr_sha256"],
++        value["created_utc_ns"], value["leaf_pem"],
++    )
++
++
++def _record(raw: bytes, request: TlsInitRequest, csr_sha256: str) -> tuple[int, str]:
++    value = _public_record(raw)
++    if (
++        value.state_id != request.state_id
++        or value.intent_sha256 != request.intent_sha256
++        or value.csr_sha256 != csr_sha256
++    ):
++        raise TlsCaError(_REFUSED)
++    return value.created_utc_ns, value.leaf_pem
+ 
+ 
+ def _pem(secret: Secret, limit: int) -> str:
+@@ -552,6 +578,75 @@
+             generation,
+             created,
+         )
++
++    def issue_portal_leaf(self, csr_pem: str, now_ns: int) -> Leaf:
++        """Use the already initialized CA inside its vault owner; return only a leaf.
++
++        The native bound bootstrap composes this method into the original root-only
++        PortalLeaf handler. No initializer, CA export, private holder, publication,
++        approval, state write or clock/deadline authority is introduced here.
++        """
++        from cryptography.hazmat.primitives.asymmetric import ec  # noqa: PLC0415 -- Explicit operation only.
++        from cryptography.hazmat.primitives.serialization import load_der_private_key  # noqa: PLC0415 -- Explicit operation only.
++
++        from trader_safebox.gate.portal import (  # noqa: PLC0415 -- Preserve the original CSR/profile builder.
++            PortalCa,
++            PortalCaUnavailableError,
++            _csr_key,
++            build_leaf,
++        )
++
++        # Reject a foreign public CSR before opening any private material.
++        _csr_key(csr_pem)
++        key = None
++        signer = None
++        try:
++            if type(now_ns) is not int or not 0 <= now_ns <= _MAX_UTC_NS:
++                raise TlsCaError(_REFUSED)  # noqa: TRY301 -- Original handler supplies its captured clock DATA.
++            now = datetime.datetime.fromtimestamp(now_ns // _NS_PER_S, tz=datetime.UTC)
++            generation = self._vault.generation()
++            binding = read_binding(self._vault)
++            if binding is None or not all(self._vault.exists(name) for name in ENTRIES):
++                raise TlsCaError(_REFUSED)  # noqa: TRY301 -- Never create missing CA material at ordinary start.
++            with self._vault.fetch(PUBLIC_RECORD_ENTRY) as held_record:
++                if not 0 < held_record.byte_length <= RECORD_MAX_BYTES:
++                    raise TlsCaError(_REFUSED)  # noqa: TRY301 -- Keep the Secret context through refusal.
++                with held_record.view() as value:
++                    record = _public_record(bytes(value))
++            if record.state_id != binding.state_id:
++                raise TlsCaError(_REFUSED)  # noqa: TRY301 -- Reuse only this authenticated bound state.
++            with self._vault.fetch(CA_CERTIFICATE_ENTRY) as certificate:
++                ca = _parse_certificate(_pem(certificate, CERTIFICATE_MAX_BYTES))
++            old_leaf = _parse_certificate(record.leaf_pem)
++            old_public = old_leaf.public_key()
++            if not isinstance(old_public, ec.EllipticCurvePublicKey):
++                raise TlsCaError(_REFUSED)  # noqa: TRY301 -- The stored SI9 profile remains fixed.
++            created = datetime.datetime.fromtimestamp(record.created_utc_ns // _NS_PER_S, tz=datetime.UTC)
++            with self._vault.fetch(CA_PRIVATE_ENTRY) as private:
++                # Check the original complete profile at its actual issuance time.
++                # sbweb leaf expiry is not a new authority to recreate the CA.
++                _verify(ca, old_leaf, private, old_public, record.created_utc_ns, created)
++                if (
++                    not ca.not_valid_before_utc <= now < ca.not_valid_after_utc
++                    or now - BACKDATE + LEAF_VALIDITY > ca.not_valid_after_utc
++                    or self._vault.generation() != generation
++                ):
++                    raise TlsCaError(_REFUSED)  # noqa: TRY301 -- Read one authenticated CA generation.
++                with private.view() as value:
++                    key = load_der_private_key(value, password=None)
++                if not isinstance(key, ec.EllipticCurvePrivateKey):
++                    raise TlsCaError(_REFUSED)  # noqa: TRY301 -- Never export a backend private holder.
++                signer = PortalCa(key, ca)
++                leaf = build_leaf(csr_pem, signer, now_ns)
++                if self._vault.generation() != generation:
++                    raise TlsCaError(_REFUSED)  # noqa: TRY301 -- Recheck after signing, before returning public output.
++        except Exception:  # noqa: BLE001 -- No private/backend context crosses this operation.
++            raise PortalCaUnavailableError("TLS_CA_UNAVAILABLE") from None
++        else:
++            return leaf
++        finally:
++            signer = None
++            key = None
+ 
+     def initialize(self, request: TlsInitRequest) -> TlsCertificates:
+         """Missing-all creates once; complete-identical resumes; every partial/difference refuses.
+--- a/src/trader_safebox/sbx.py
++++ b/src/trader_safebox/sbx.py
+@@ -66,7 +66,7 @@
+ from trader_safebox.gate.journal import BOOT_ID, Journal
+ from trader_safebox.gate.peerauth import PEER_AUTH, PinTable, load_pins
+ from trader_safebox.gate.peers import socket_policy
+-from trader_safebox.gate.portal import PortalCa, PortalLeaf
++from trader_safebox.gate.portal import Leaf, PortalCa, PortalLeaf
+ from trader_safebox.gate.relay import Relay, VerbHandler, serve_sbox
+ from trader_safebox.gate.rootsock import (
+     ATTEST_SOCKET,
+@@ -136,6 +136,7 @@
+ from trader_safebox.vault.import_legacy import ImportOwner
+ from trader_safebox.vault.init_owner import BoundState, InitOwner
+ from trader_safebox.vault.keys import KeyManager
++from trader_safebox.vault.tls_ca import TlsCa
+ from trader_safebox.vault.tls_owner import TlsInitOwner
+ from trader_safebox.wire import CeilingView, PermissionState, Venue
+ 
+@@ -228,6 +229,7 @@
+     context: TlsContext | None = None
+     move_guard: MoveGuard = field(default_factory=MoveGuard)
+     portal_ca: PortalCa | None = None
++    portal_issuer: Callable[[str, int], Leaf] | None = None
+     attest_handlers: Mapping[str, TableHandler] = field(default_factory=dict)
+     pass_freeze: Callable[[], None] = lambda: None
+     """si.freeze's hand-off to sbgk over gk.sock (the gatekeeper's task)."""
+@@ -387,8 +389,10 @@
+         "ceilings.get": CeilingsGet(consent),
+         "mail.send": MailSend(consent, ledger),
+     }
+-    if seams.portal_ca is not None:
+-        table["tls.portal_leaf"] = PortalLeaf(seams.portal_ca, ledger, clock)
++    if seams.portal_ca is not None or seams.portal_issuer is not None:
++        table["tls.portal_leaf"] = PortalLeaf(
++            seams.portal_ca, ledger, clock, issuer=seams.portal_issuer
++        )
+     return table
+ 
+ 
+@@ -861,6 +865,9 @@
+                 ticks += 1
+                 if ticks % STATUS_EVERY_TICKS == 0:
+                     _write_status(layout, word(), clock)
++                    portal = verbs.get("tls.portal_leaf")
++                    if isinstance(portal, PortalLeaf):
++                        portal.due()
+                     _consent_tick(consent, shell, mailer)
+         finally:
+             for listener in reversed(started):
+@@ -1019,6 +1026,7 @@
+     seams = replace(
+         production_seams(),
+         keys=VaultKeys(KeyManager(bound.vault, clock)),
++        portal_issuer=TlsCa(bound.vault, clock).issue_portal_leaf,
+         bound_state=bound,
+         tls_owner=tls_owner,
+         held_pins=bound.table,

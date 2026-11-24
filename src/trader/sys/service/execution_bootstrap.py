@@ -42,12 +42,12 @@ from trader.admin.ctl.market_real_wiring import (
 from trader.admin.ctl.market_source import BinanceMarketSource, build_binance_market_source
 from trader.admin.ctl.market_wiring import MarketConfig, MarketRuntime
 from trader.admin.ctl.public_settings import production_read_settings
+from trader.admin.native_configuration import ConfigurationHistoryAbsentError
 from trader.config.keys import (
     REGISTERED_KEYS,
     RUNTIME_DB_BUSY_TIMEOUT_MS,
     RUNTIME_DB_WAL_AUTOCHECKPOINT_PAGES,
 )
-from trader.config.native_runtime import ConfigurationHistoryAbsentError
 from trader.config.settings import Settings
 from trader.marketdata.session import (
     HubConfig,

@@ -142,7 +142,7 @@ from trader_domain.risk_stats import BarClock, CoinSeries
 from trader_domain.venues import BINANCE_SEGMENTS, InstrumentKey, VenueId
 
 if TYPE_CHECKING:
-    from trader.config.native_runtime import NativeConfigurationOwner
+    from trader.admin.native_configuration import NativeConfigurationOwner
     from trader_domain.market_models import SymbolSnapshot
 
 
@@ -293,7 +293,7 @@ class BinanceMarketSource:
         ] = {}
 
     def bind_configuration(self, owner: "NativeConfigurationOwner") -> None:
-        from trader.config.native_runtime import NativeConfigurationOwner  # noqa: PLC0415 -- Avoid configured source import cycle.
+        from trader.admin.native_configuration import NativeConfigurationOwner  # noqa: PLC0415 -- Avoid configured source import cycle.
 
         if (
             type(owner) is not NativeConfigurationOwner
@@ -1305,7 +1305,7 @@ def _live_configuration(
     book: RiskBook,
     live: "NativeConfigurationOwner | None",
 ) -> tuple[RiskMethod, Settings]:
-    from trader.config.native_runtime import NativeConfigurationOwner  # noqa: PLC0415 -- Actual optional LIVE owner, never a virtual registration.
+    from trader.admin.native_configuration import NativeConfigurationOwner  # noqa: PLC0415 -- Actual optional LIVE owner, never a virtual registration.
 
     if type(live) is not NativeConfigurationOwner:
         raise NativeStageAUnavailable("native LIVE configuration is unavailable")

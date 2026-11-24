@@ -8,7 +8,7 @@ from tests.unit.config.test_static_rules import PACKAGE, native_history_contract
 
 
 def _original() -> str:
-    return (PACKAGE / "native_runtime.py").read_text(encoding="utf-8")
+    return (PACKAGE.parent / "admin" / "native_configuration.py").read_text(encoding="utf-8")
 
 
 def test_original_retained_history_matches_positive_contract() -> None:

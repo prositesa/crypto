@@ -98,7 +98,6 @@ if TYPE_CHECKING:
     from _typeshed import DataclassInstance
     from pydantic import BaseModel
 
-    from trader.config.settings import Settings
     from trader.risk.memory_store import (
         DecisionReceipt,
         MemoryRiskRepository,
@@ -1381,6 +1380,21 @@ def _prepare_config_activation(owner: PaperConfigurationOwner) -> _Prepared:
 _NATIVE_CONFIGURATION_INPUTS = 2
 
 
+class _HistoricalSettings(Protocol):
+    """Read-only history port; composition retains the actual registry Key.
+
+    The callable leaves its higher-layer key argument opaque. It does not prove
+    arbitrary argument compatibility; Risk only passes the same selected Key.
+    """
+
+    @property
+    def values(self) -> Mapping[str, object]: ...
+    @property
+    def versions(self) -> Mapping[str, int]: ...
+    @property
+    def get(self) -> Callable[..., object]: ...
+
+
 class _NativeConfigurationSource(Protocol):
     def check_capture(self) -> None: ...
     def check_generation(self, *, deadline_ns: int) -> None: ...
@@ -1391,7 +1405,7 @@ class _NativeConfigurationSource(Protocol):
     def check_historical_origin(
         self, sequence: int, row_hash: str, *, deadline_ns: int
     ) -> None: ...
-    def historical_settings(self) -> Settings: ...
+    def historical_settings(self) -> _HistoricalSettings: ...
 
 
 def _native_configuration_source(source: object) -> _NativeConfigurationSource:

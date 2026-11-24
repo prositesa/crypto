@@ -123,6 +123,9 @@ class NativePaperRuntime:
             or report_wait <= 0
         ):
             raise ValueError("PAPER_RUNTIME_REGISTERED_WAITS_REQUIRED")
+        from trader.risk.paper_prepared import _RuntimeMetadata  # noqa: PLC0415 -- Compose the actual already-selected Key without a Risk-to-config dependency.
+
+        self._preparation_metadata = _RuntimeMetadata(reads[0])
         self._settings = settings
         self._clock_config = clock_config
         self._read_wait, self._report_wait = read_wait, report_wait

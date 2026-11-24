@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from trader.config.native_runtime import NativeConfigurationOwner
+from trader.admin.native_configuration import NativeConfigurationOwner
 from trader.store.repos.configuration import ConfigurationUnavailableError
 from trader.sys.service.risk_wiring import DurableRiskPublication
 

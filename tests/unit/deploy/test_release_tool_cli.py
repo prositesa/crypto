@@ -413,6 +413,7 @@ def test_main_cli_install_reads_bounded_stdin_and_exits_78_pending(
         **record(),
         "installed": "UNKNOWN",
         "intake": "RECEIVED",
+        "native_reason": "NATIVE_CLI_INSTALL_UNCONFIRMED",
     }
     assert (target(root) / "bundle.tar.gz").read_bytes() == PAYLOAD
 

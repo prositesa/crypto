@@ -273,7 +273,7 @@ def test_release_declares_ssh_first_then_actual_l8_core_entry(
     )
     declared = image.release_services(K, strict_modes_no=strict)
     assert declared is not None
-    sshd, core = declared.specs
+    sshd, core, _portal = declared.specs
     assert sshd == kernel.ServiceSpec("sshd", image._ssh_argv(strict_modes_no=strict), Path("/"))
     # The fixture binds coresock to the test gid; the image uses 1004 for both roles.
     assert core == kernel.core_service(
@@ -289,7 +289,7 @@ def test_release_declares_ssh_first_then_actual_l8_core_entry(
         "--vault-key-fd",
         "3",
     )
-    assert [spec.name for spec in declared.specs] == ["sshd", "core"]  # Portal never declared.
+    assert [spec.name for spec in declared.specs] == ["sshd", "core", "portal"]
     assert declared.watchdog_poll_s == 5
     manifest = rm.parse_manifest((installed / rm.MANIFEST_NAME).read_bytes())
     assert declared.built_utc_ns == manifest.spec.source_date_epoch * image.NS

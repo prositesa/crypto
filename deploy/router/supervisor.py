@@ -2819,13 +2819,7 @@ class Supervisor:
             return _release_answer(key, "PENDING", "OWNED_CHILD_PENDING", None)
         prior = self._release_result
         if prior is not None and prior["request_id"] == key[0]:
-            if (
-                tuple(
-                    prior[name]
-                    for name in ("request_id", "operation", "candidate", "bundle_sha256")
-                )
-                != key
-            ):
+            if tuple(prior.get(name) for name in _release_identity_names(key[1])) != key:
                 raise SupervisorError("release request collision")
             return prior.copy()
         if fields["verb"] == "release.poll":
@@ -4823,11 +4817,14 @@ def take_root_key(descriptor: int = KEY_FD) -> KeyPayload:
 
 
 # L10 closed native release transport. None of these frames supplies a UID, argv or path.
-_RELEASE_VERBS: Final = frozenset({"release.observe", "release.selfcheck", "release.poll"})
+_RELEASE_VERBS: Final = frozenset(
+    {"release.observe", "release.selfcheck", "release.cli-install", "release.poll"}
+)
 _RELEASE_SECONDS: Final = 120
 _RELEASE_OUTPUT: Final = 65536
 _RELEASE_CHECK_LINES: Final = 2
 _RELEASE_MAX_EXIT: Final = 255
+_RELEASE_CLI_REFUSED_EXIT: Final = 78
 _RELEASE_ID_FIELDS: Final = 9
 _RELEASE_NAME: Final = re.compile(r"(?:stage-[0-9a-f]{32}|[0-9][A-Za-z0-9.!+_]{0,99})")
 
@@ -4856,25 +4853,35 @@ class _ReleaseRun:
         self.previous = self.started
 
 
-def _release_key(fields: dict[str, object]) -> tuple[str, str, str, str]:
-    if set(fields) != {"verb", "request_id", "operation", "candidate", "bundle_sha256"}:
-        raise SupervisorError("release frame refused")
-    verb, operation, request_id, name, digest = (
-        fields[key] for key in ("verb", "operation", "request_id", "candidate", "bundle_sha256")
+def _release_identity_names(operation: object) -> tuple[str, str, str, str]:
+    return (
+        ("request_id", "operation", "provider", "version")
+        if operation == "cli-install"
+        else ("request_id", "operation", "candidate", "bundle_sha256")
     )
+
+
+def _release_key(fields: dict[str, object]) -> tuple[str, str, str, str]:
+    names = _release_identity_names(fields.get("operation"))
+    if set(fields) != {"verb", *names}:
+        raise SupervisorError("release frame refused")
+    verb, request_id, operation, name, digest = (fields[key] for key in ("verb", *names))
     if (
         type(verb) is not str
         or verb not in _RELEASE_VERBS
         or type(operation) is not str
-        or operation not in {"observe", "selfcheck"}
+        or operation not in {"observe", "selfcheck", "cli-install"}
         or (verb != "release.poll" and verb != "release." + operation)
         or type(request_id) is not str
         or re.fullmatch(r"[0-9a-f]{32}", request_id) is None
         or type(name) is not str
-        or _RELEASE_NAME.fullmatch(name) is None
         or type(digest) is not str
-        or re.fullmatch(r"[0-9a-f]{64}", digest) is None
     ):
+        raise SupervisorError("release frame refused")
+    if operation == "cli-install":
+        if name != "claude_cli" or re.fullmatch(r"[0-9][A-Za-z0-9.!+_]{0,99}", digest) is None:
+            raise SupervisorError("release CLI frame refused")
+    elif _RELEASE_NAME.fullmatch(name) is None or re.fullmatch(r"[0-9a-f]{64}", digest) is None:
         raise SupervisorError("release frame refused")
     return request_id, operation, name, digest
 
@@ -4882,9 +4889,7 @@ def _release_key(fields: dict[str, object]) -> tuple[str, str, str, str]:
 def _release_answer(
     key: tuple[str, str, str, str], state: str, reason: str, observation: object
 ) -> dict[str, object]:
-    return dict(
-        zip(("request_id", "operation", "candidate", "bundle_sha256"), key, strict=True)
-    ) | {
+    return dict(zip(_release_identity_names(key[1]), key, strict=True)) | {
         "format": "trader.native-release.v1",
         "state": state,
         "reason": reason,
@@ -4931,12 +4936,72 @@ def _release_observed_answer(
     return _release_answer(key, "PASS", "NATIVE_FACTS_OBSERVED", observed)
 
 
+def _release_cli_answer(
+    key: tuple[str, str, str, str], observed: dict[str, object], exit_code: int
+) -> dict[str, object]:
+    """Only original Root child/reap proof calls this closed CLI metadata projection."""
+    refused = _release_answer(key, "REFUSED", "NATIVE_CLI_INSTALL_UNCONFIRMED", None)
+    if observed.get("provider") != key[2] or observed.get("version") != key[3]:
+        return refused
+    if observed.get("status") == "CLI_INSTALL_REFUSED":
+        reason = observed.get("reason")
+        if (
+            exit_code != _RELEASE_CLI_REFUSED_EXIT
+            or set(observed) != {"provider", "version", "status", "reason", "cleanup_debt"}
+            or type(reason) is not str
+            or re.fullmatch(r"[A-Z][A-Z0-9_]{0,63}", reason) is None
+            or type(observed["cleanup_debt"]) is not bool
+        ):
+            return refused
+        return _release_answer(key, "REFUSED", reason, observed)
+    if (
+        exit_code != 0
+        or set(observed)
+        != {
+            "status",
+            "provider",
+            "version",
+            "target_root",
+            "tar_sha256",
+            "installed_tree_format",
+            "installed_tree_sha256",
+            "installed_tree_measured",
+            "activated",
+            "executed",
+        }
+        or type(observed["status"]) is not str
+        or observed["status"] not in {"CLI_TREE_INSTALLED", "CLI_TREE_ALREADY_INSTALLED"}
+        or observed["target_root"] != "/data/bin/" + key[2] + "/" + key[3]
+        or observed["installed_tree_format"] != "brain.cli.tree.v1"
+        or observed["installed_tree_measured"] is not True
+        or observed["activated"] is not False
+        or observed["executed"] is not False
+        or any(
+            type(digest) is not str or re.fullmatch(r"[0-9a-f]{64}", digest) is None
+            for digest in (observed["tar_sha256"], observed["installed_tree_sha256"])
+        )
+    ):
+        return refused
+    return _release_answer(key, "PASS", str(observed["status"]), observed)
+
+
 def _release_finish(run: _ReleaseRun, uids: tuple[int, ...], exit_code: int) -> dict[str, object]:  # noqa: PLR0911 -- Closed mutually exclusive native result variants.
-    refused = _release_answer(run.key, "REFUSED", "NATIVE_OBSERVATION_UNCONFIRMED", None)
+    refused = _release_answer(
+        run.key,
+        "REFUSED",
+        "NATIVE_CLI_INSTALL_UNCONFIRMED"
+        if run.key[1] == "cli-install"
+        else "NATIVE_OBSERVATION_UNCONFIRMED",
+        None,
+    )
     if os.getresuid() != (0, 0, 0) or run.failed or not run.eof or exit_code < 0:
         return refused
     lines = bytes(run.pending).splitlines()
     try:
+        if run.key[1] == "cli-install":
+            if uids != (0, 0, 0, 0) or len(lines) != 1:
+                return refused
+            return _release_cli_answer(run.key, _object(lines[0]), exit_code)
         if run.key[1] == "observe":
             if uids != (0, 0, 0, 0) or exit_code != 0 or len(lines) != 1:
                 return refused

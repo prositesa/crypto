@@ -42,6 +42,7 @@ from trader_domain.venue_models import (
     Tif,
     VenueCapabilities,
     VenueFill,
+    VenuePosition,
     VenueScope,
 )
 from trader_domain.venues import venue_of
@@ -578,6 +579,105 @@ def test_stale_or_unbound_position_cannot_make_a_protection_plan() -> None:
             caps,
         ),
         plan.Refusal,
+    )
+
+
+def _no_root_protection_context(
+    side: Side,
+) -> tuple[plan.ProtectionContext, tuple[VenueFill, ...], VenueCapabilities]:
+    context, fills, caps = protection_context()
+    trigger = D(90) if side is Side.BUY else D(110)
+    stop = type(context.trade.stop).model_validate(
+        {**dict(context.trade.stop), "trigger_price": trigger}, strict=True
+    )
+    quantity = abs(context.position.signed_quantity)
+    position = VenuePosition.model_validate(
+        {
+            **dict(context.position),
+            "signed_quantity": quantity if side is Side.BUY else -quantity,
+            "liquidation_price": None,
+        },
+        strict=True,
+    )
+    supplied_fills = tuple(
+        VenueFill.model_validate({**dict(fill), "side": side}, strict=True) for fill in fills
+    )
+    return (
+        replace(
+            context,
+            trade=replace(context.trade, entry_side=side, stop=stop),
+            position=position,
+            envelope=replace(context.envelope, declared_stop=trigger),
+            liquidation_status=LiquidationStatus.NONE,
+        ),
+        supplied_fills,
+        caps,
+    )
+
+
+@pytest.mark.parametrize("side", [Side.BUY, Side.SELL])
+def test_protection_known_no_root_keeps_the_mark_and_declared_stop_bounds(side: Side) -> None:
+    context, fills, caps = _no_root_protection_context(side)
+    valid = plan.plan_protection(context, fills, caps)
+    assert isinstance(valid, plan.ProtectionPlan)
+    assert valid.stop.side is (Side.SELL if side is Side.BUY else Side.BUY)
+    assert valid.stop.trigger_price == context.trade.stop.trigger_price
+    assert valid.deadline_mono_ns == context.trade.protection_deadline_mono_ns
+    assert valid.stop.close_position
+    assert valid.stop.quantity is None
+    trigger = context.trade.stop.trigger_price
+    crossed = trigger - context.spec.tick if side is Side.BUY else trigger + context.spec.tick
+    for mark in (None, trigger, crossed):
+        position = VenuePosition.model_validate(
+            {**dict(context.position), "mark_price": mark}, strict=True
+        )
+        assert plan.plan_protection(
+            replace(context, position=position), fills, caps
+        ) == plan.Refusal(RiskCode.CALC_FAILURE)
+    tighter = trigger + context.spec.tick if side is Side.BUY else trigger - context.spec.tick
+    assert plan.plan_protection(
+        replace(context, envelope=replace(context.envelope, declared_stop=tighter)), fills, caps
+    ) == plan.Refusal(RiskCode.CALC_FAILURE)
+
+
+@pytest.mark.parametrize(
+    ("status", "price"),
+    [
+        (None, None),
+        (LiquidationStatus.NONE, D(80)),
+        (LiquidationStatus.PRICE, None),
+        (LiquidationStatus.PRICE, D(0)),
+        (LiquidationStatus.IMMEDIATE, None),
+        (LiquidationStatus.CALC_FAILURE, None),
+    ],
+)
+def test_protection_missing_or_contradictory_liquidation_refuses(
+    status: LiquidationStatus | None, price: Decimal | None
+) -> None:
+    context, fills, caps = _no_root_protection_context(Side.BUY)
+    position = VenuePosition.model_validate(
+        {**dict(context.position), "liquidation_price": price}, strict=True
+    )
+    assert plan.plan_protection(
+        replace(context, position=position, liquidation_status=status), fills, caps
+    ) == plan.Refusal(RiskCode.CALC_FAILURE)
+
+
+@pytest.mark.parametrize("side", [Side.BUY, Side.SELL])
+def test_protection_explicit_numeric_status_preserves_legacy_bounds(side: Side) -> None:
+    context, fills, caps = _no_root_protection_context(side)
+    boundary = D(80) if side is Side.BUY else D(120)
+    position = VenuePosition.model_validate(
+        {**dict(context.position), "liquidation_price": boundary}, strict=True
+    )
+    legacy = replace(context, position=position, liquidation_status=None)
+    expected = plan.plan_protection(legacy, fills, caps)
+    assert isinstance(expected, plan.ProtectionPlan)
+    assert (
+        plan.plan_protection(
+            replace(legacy, liquidation_status=LiquidationStatus.PRICE), fills, caps
+        )
+        == expected
     )
 
 

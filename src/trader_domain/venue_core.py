@@ -27,6 +27,7 @@ from trader_domain.exec_ids import Ownership
 from trader_domain.paper_native_flat import NativePaperAllocation, pristine_native_allocation
 from trader_domain.risk_inputs import BracketBasis
 from trader_domain.risk_intent import OrderKind, RiskBook, WorkingType
+from trader_domain.risk_money import LiquidationStatus
 from trader_domain.venue_models import AlgoRequest, AlgoType, CapabilityStatus, OrderRequest
 from trader_domain.venue_profile import VenueProfile
 
@@ -596,11 +597,21 @@ class VenueCore:
             return amount / price if self.inverse else amount
 
     def liquidation_price(self) -> Decimal | None:
+        return self.liquidation_result()[1]
+
+    def liquidation_result(self) -> tuple[LiquidationStatus | None, Decimal | None]:
+        """The current synthetic boundary, distinguishing a proven absent root from unknown.
+
+        The numeric calculation is the same one used by the price-only facade. An exhausted
+        tier search alone is not NONE: only a supported, nonflat, fully observed and fully
+        collateralized position with a consistent entry tier and no positive candidate has it.
+        """
         if not self.quantity or self.entry_price is None:
-            return None
+            return None, None
         with localcontext(_MATH):
             magnitude = abs(self.quantity) * self.profile.contract_value
             sign = _ONE if self.quantity > 0 else -_ONE
+            no_positive_root = True
             for tier in self.profile.brackets.tiers:
                 rate, cum = tier.maint_margin_ratio, tier.cum
                 if self.inverse:
@@ -615,14 +626,29 @@ class VenueCore:
                     ) / denominator
                 if price <= 0:
                     continue
+                no_positive_root = False
                 size = (
                     self.notional(self.quantity, price)
                     if self.profile.brackets.basis is BracketBasis.NOTIONAL
                     else abs(self.quantity)
                 )
                 if tier.floor <= size < tier.cap:
-                    return price
-            return None
+                    return LiquidationStatus.PRICE, price
+            supported_none = (self.inverse and sign < 0) or (not self.inverse and sign > 0)
+            if (
+                no_positive_root
+                and supported_none
+                and self.frame is not None
+                and self.collateral >= self.margin_value(self.quantity, self.entry_price)
+            ):
+                entry_size = (
+                    self.notional(self.quantity, self.entry_price)
+                    if self.profile.brackets.basis is BracketBasis.NOTIONAL
+                    else abs(self.quantity)
+                )
+                if any(tier.floor <= entry_size < tier.cap for tier in self.profile.brackets.tiers):
+                    return LiquidationStatus.NONE, None
+            return None, None
 
     def _check_request(self, request: OrderRequest) -> None:
         if (

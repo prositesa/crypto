@@ -479,7 +479,7 @@ def protection_algo_data(
     deadline_ns: int,
 ) -> AlgoRequest:
     require_protection_envelope(source, venue, token, request, deadline_ns)
-    expected = request.model_dump(mode="python")
+    expected = dict(request)
     expected["envelope"] = None
     return AlgoRequest.model_validate(expected, strict=True)
 
@@ -492,7 +492,7 @@ def protection_order_data(
     deadline_ns: int,
 ) -> OrderRequest:
     require_protection_envelope(source, venue, token, request, deadline_ns)
-    expected = request.model_dump(mode="python")
+    expected = dict(request)
     expected["envelope"] = None
     return OrderRequest.model_validate(expected, strict=True)
 

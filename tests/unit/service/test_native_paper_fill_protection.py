@@ -4,12 +4,14 @@ from __future__ import annotations
 
 import asyncio
 import json
+import sys
 import traceback
 from typing import TYPE_CHECKING, Any
 
 import pytest
 
 from tests.unit.service import test_native_paper_market_delivery as delivery
+from trader.adapters.paper.venue import PaperVenue
 from trader.execution import protection as protection_module
 from trader.execution.guard import Guard
 from trader.risk.memory_store import InvalidCommit
@@ -17,9 +19,11 @@ from trader.sys.service import paper_protection_records as records_module
 from trader.sys.service import paper_protection_source as source_module
 from trader_domain import exec_plan as plan_module
 from trader_domain.canonical_json import loads_strict
+from trader_domain.exec_ids import DispatchPurpose
 from trader_domain.exec_journal import DispatchRecord
-from trader_domain.exec_plan import plan_protection
+from trader_domain.exec_plan import ProtectionPlan, plan_protection
 from trader_domain.outcomes import OutcomeClass
+from trader_domain.risk_money import LiquidationStatus
 from trader_domain.venue_models import AlgoRequest, OrderRequest
 
 if TYPE_CHECKING:
@@ -143,6 +147,7 @@ def protection_cause(  # noqa: C901, PLR0915 -- One bounded temporary install/te
     rows: list[dict[str, Any]] = []
     plan = plan_protection
     build = plan_module._build_protection
+    answer = PaperVenue._venue_answer
     place = protection_module.ProtectionDesk._place_stop_once
     run_job = Guard._run
     run_due = Guard.run_due
@@ -177,6 +182,13 @@ def protection_cause(  # noqa: C901, PLR0915 -- One bounded temporary install/te
         except (ValueError, TypeError, AttributeError, ArithmeticError) as error:
             append({"kind": "original_build_exception", "original_exception": error})
             raise
+
+    def observed_answer(
+        venue: Any, cause: str, snapshot: Any = None, *, code: int | None = None
+    ) -> Any:
+        if cause == "invalid_request_or_market_state":
+            append({"kind": "original_venue_refusal", "original_exception": sys.exception()})
+        return answer(venue, cause, snapshot, code=code)
 
     async def observed_place(desk: Any, cover: Any) -> None:
         row: dict[str, Any] = {
@@ -271,6 +283,7 @@ def protection_cause(  # noqa: C901, PLR0915 -- One bounded temporary install/te
 
     monkeypatch.setattr(protection_module, "plan_protection", observed_plan)
     monkeypatch.setattr(plan_module, "_build_protection", observed_build)
+    monkeypatch.setattr(PaperVenue, "_venue_answer", observed_answer)
     monkeypatch.setattr(protection_module.ProtectionDesk, "_place_stop_once", observed_place)
     monkeypatch.setattr(protection_module.ProtectionDesk, "_now", observed_now)
     monkeypatch.setattr(Guard, "_run", observed_job)
@@ -300,6 +313,9 @@ def protection_cause(  # noqa: C901, PLR0915 -- One bounded temporary install/te
                 signed_quantity=str(context.position.signed_quantity),
                 mark_price=str(context.position.mark_price),
                 liquidation_price=str(context.position.liquidation_price),
+                liquidation_status=None
+                if context.liquidation_status is None
+                else context.liquidation_status.value,
                 reference_price=str(context.trade.reference_price),
                 stop=repr(context.trade.stop),
             )
@@ -346,7 +362,7 @@ def protection_cause(  # noqa: C901, PLR0915 -- One bounded temporary install/te
 def _wrong_money_request(
     request: AlgoRequest | OrderRequest, origin: PaperProtectionOrigin
 ) -> AlgoRequest | OrderRequest:
-    data = request.model_dump(mode="python")
+    data = dict(request)
     if isinstance(request, OrderRequest):
         data["quantity"] = request.quantity + request.quantity
         return OrderRequest.model_validate(data, strict=True)
@@ -389,6 +405,24 @@ def _assert_durable_reducing_bindings(rows: list[dict[str, Any]]) -> None:
     assert accepted > 0, "the real safety write must complete its original paired economic commit"
 
 
+def _assert_normal_cover(rows: list[dict[str, Any]]) -> None:
+    plans = [row for row in rows if row["kind"] == "plan"]
+    assert plans
+    assert isinstance(plans[0]["result"], ProtectionPlan)
+    assert plans[0]["context"].position.liquidation_price is None
+    assert plans[0]["context"].liquidation_status is LiquidationStatus.NONE
+    assert all(
+        row["kind"] != "submit" or row["purpose"] is not DispatchPurpose.EMERGENCY for row in rows
+    ), "this normal-cover control must not pass through an emergency flattening"
+    assert any(
+        row["kind"] == "submit"
+        and row["purpose"] is DispatchPurpose.PROTECT_STOP
+        and row.get("_result") is not None
+        and row["_result"].outcome.outcome_class is OutcomeClass.ACCEPTED
+        for row in rows
+    )
+
+
 def test_delayed_fill_reaches_durable_cover_or_flat(
     initial_inputs: InitialInputs,
     monkeypatch: pytest.MonkeyPatch,
@@ -399,4 +433,5 @@ def test_delayed_fill_reaches_durable_cover_or_flat(
     delivery.test_delayed_primary_fill_is_observed_and_protected_before_market_ack(
         initial_inputs, monkeypatch, crossing_peer
     )
+    _assert_normal_cover(protection_cause)
     _assert_durable_reducing_bindings(protection_cause)

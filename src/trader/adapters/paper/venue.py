@@ -10,7 +10,7 @@ from contextlib import asynccontextmanager
 from dataclasses import dataclass, replace
 from decimal import Context, Decimal, localcontext
 from hashlib import sha256
-from typing import TYPE_CHECKING, Protocol, cast
+from typing import TYPE_CHECKING, Literal, Protocol, cast, overload
 
 from trader.adapters.paper.market import PaperMarket
 from trader.adapters.paper.settings import PaperSettings
@@ -100,6 +100,7 @@ if TYPE_CHECKING:
     from trader_domain.paper_financial import PaperFinancialStore
     from trader_domain.paper_ports import Operation, ReplyKind
     from trader_domain.risk_inputs import BracketTable
+    from trader_domain.risk_money import LiquidationStatus
     from trader_domain.venue_profile import VenueProfile
 
 _ZERO = Decimal(0)
@@ -809,7 +810,11 @@ class PaperVenue:
         self, deadline_ns: int
     ) -> tuple[PaperState, PaperOperationClock, WirePlan]:
         try:
-            before = await self._genesis(self._clock())
+            initial_clock = self._clock()
+        except ValueError as error:
+            raise _LocalRefusalError("exchange_time_unavailable") from error
+        try:
+            before = await self._genesis(initial_clock)
         except ValueError as error:
             raise _LocalRefusalError("genesis_refused") from error
         # The Store load above yields to live market producers. Capture the operation
@@ -1326,8 +1331,30 @@ class PaperVenue:
             self._profile(key)
         return tuple(cores) if key is None else (key,)
 
+    @overload
     async def _read[T](
-        self, deadline_ns: int, fetch: Callable[[dict[InstrumentKey, VenueCore]], T]
+        self,
+        deadline_ns: int,
+        fetch: Callable[[dict[InstrumentKey, VenueCore]], T],
+        *,
+        position_facts: Literal[False] = False,
+    ) -> VenueResult[T]: ...
+
+    @overload
+    async def _read[T](
+        self,
+        deadline_ns: int,
+        fetch: Callable[[dict[InstrumentKey, VenueCore]], tuple[T, LiquidationStatus | None]],
+        *,
+        position_facts: Literal[True],
+    ) -> VenueResult[T]: ...
+
+    async def _read[T](
+        self,
+        deadline_ns: int,
+        fetch: Callable[[dict[InstrumentKey, VenueCore]], T | tuple[T, LiquidationStatus | None]],
+        *,
+        position_facts: bool = False,
     ) -> VenueResult[T]:
         if type(deadline_ns) is not int or deadline_ns < 0:
             raise ValueError("native monotonic deadline required")
@@ -1336,8 +1363,15 @@ class PaperVenue:
             if clock.monotonic_ns() >= deadline_ns:
                 return VenueResult(ClassifiedOutcome(OutcomeClass.NOT_SENT, "paper:deadline"), None)
             state = await self._genesis(clock)
+            liquidation_status = None
             try:
-                snapshot = fetch(self._cores(state, clock))
+                fetched = fetch(self._cores(state, clock))
+                if position_facts:
+                    snapshot, liquidation_status = cast(
+                        "tuple[T, LiquidationStatus | None]", fetched
+                    )
+                else:
+                    snapshot = cast("T", fetched)
             except KeyError:
                 # Binance -2013 "Order does not exist" through E1: STATE_CONFLICT, the only
                 # form the E2 absence rule and the E3 recon rule accept as not found.
@@ -1346,7 +1380,9 @@ class PaperVenue:
                     None,
                 )
             return VenueResult(
-                ClassifiedOutcome(OutcomeClass.ACCEPTED, "paper:committed_read"), snapshot
+                ClassifiedOutcome(OutcomeClass.ACCEPTED, "paper:committed_read"),
+                snapshot,
+                liquidation_status=liquidation_status,
             )
 
     def _find_order(self, core: VenueCore, client_id: str) -> VenueOrder:
@@ -1401,28 +1437,39 @@ class PaperVenue:
     async def positions(
         self, key: InstrumentKey | None, *, deadline_ns: int
     ) -> VenueResult[tuple[VenuePosition, ...]]:
-        def fetch(cores: dict[InstrumentKey, VenueCore]) -> tuple[VenuePosition, ...]:
-            return tuple(
-                VenuePosition(
-                    scope=self.scope,
-                    key=k,
-                    family=c.profile.family,
-                    signed_quantity=c.quantity,
-                    qty_unit=c.profile.qty_unit,
-                    entry_price=c.entry_price,
-                    mark_price=None if c.frame is None else c.frame.mark_price,
-                    liquidation_price=c.liquidation_price(),
-                    leverage=c.leverage,
-                    margin_type=MarginType.ISOLATED,
-                    margin_asset=c.profile.margin_asset,
-                    unrealized_pnl=None if c.frame is None else c.unrealized(c.frame.mark_price),
-                    update_time_ms=None if c.frame is None else c.frame.utc_ns // 1_000_000,
+        def fetch(
+            cores: dict[InstrumentKey, VenueCore],
+        ) -> tuple[tuple[VenuePosition, ...], LiquidationStatus | None]:
+            keys = self._keys(cores, key)
+            positions = []
+            liquidation_status = None
+            for k in keys:
+                c = cores[k]
+                status, price = c.liquidation_result()
+                positions.append(
+                    VenuePosition(
+                        scope=self.scope,
+                        key=k,
+                        family=c.profile.family,
+                        signed_quantity=c.quantity,
+                        qty_unit=c.profile.qty_unit,
+                        entry_price=c.entry_price,
+                        mark_price=None if c.frame is None else c.frame.mark_price,
+                        liquidation_price=price,
+                        leverage=c.leverage,
+                        margin_type=MarginType.ISOLATED,
+                        margin_asset=c.profile.margin_asset,
+                        unrealized_pnl=None
+                        if c.frame is None
+                        else c.unrealized(c.frame.mark_price),
+                        update_time_ms=None if c.frame is None else c.frame.utc_ns // 1_000_000,
+                    )
                 )
-                for k in self._keys(cores, key)
-                for c in (cores[k],)
-            )
+                if key is not None and len(keys) == 1:
+                    liquidation_status = status
+            return tuple(positions), liquidation_status
 
-        return await self._read(deadline_ns, fetch)
+        return await self._read(deadline_ns, fetch, position_facts=True)
 
     async def balances(self, *, deadline_ns: int) -> VenueResult[tuple[VenueBalance, ...]]:
         def fetch(cores: dict[InstrumentKey, VenueCore]) -> tuple[VenueBalance, ...]:

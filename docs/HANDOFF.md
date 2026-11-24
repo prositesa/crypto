@@ -49,3 +49,6 @@ Phases6–20 and their saved PRs/obligations remain OPEN and preserved. CODEX-OR
 
 
 - **TO P6/shared runtime owner — P7-S3/B10 integration:** P7 owns only its saved hunks/new tests/evidence. Root installer invocation, role/release transport, official native55 selector/payload pins, image and decider activation remain held shared paths. Integrate/release them after their current coherent source; the cached UNKNOWN_HELD proposal is superseded by approved P7-S3 and must not be imported wholesale. Current main has no reachable cli-install/list/native55 path and Claude tree pin is empty. P7 continues isolated candidate qualification; no shared production source was overwritten.
+
+
+P7 ISOLATED LATER-INTEGRATION CANDIDATE ONLY: applies the12 saved/approved hunks from PR20435c8128dd for exact-source Linux qualification. This temporary source does not merge or release shared P5/6 files and does not overwrite any other owner worktree. Installed Root invocation/native55/activation/prior-phase acceptance remain OPEN.

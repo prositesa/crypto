@@ -204,7 +204,7 @@ def read_settings(path: Path) -> ServerSettings:
     settings = ServerSettings(host, port, core_path)
     # Match the real kernel ephemeral-port exclusion of the existing Core bootstrap reader.
     low, high = map(
-        int, Path("/proc/sys/net/ipv4/ip_local_port_range").read_text(encoding="ascii").split()
+        int, Path("/proc/sys/net/ipv4/ip_local_port_range").read_text(encoding="utf-8").split()
     )
     _require(condition=not low <= settings.port <= high)
     return settings

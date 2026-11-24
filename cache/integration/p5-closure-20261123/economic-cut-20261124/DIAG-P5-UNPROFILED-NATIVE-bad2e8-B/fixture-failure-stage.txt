@@ -1,0 +1,17 @@
+75:         original, case = actual.original, active.case
+76:         assert original.intent.origin is IntentOrigin.MANUAL
+77:         deadline = case.paper.owner.clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
+78:         # NativePaperExecution observes through the real Source before first intake.
+79:         await actor_cases._observe_market_as_production(original, deadline)
+80:         intake = await original.intake.evaluate(
+81:             original.intent,
+82:             actor_cases._ActualPaperOccupancy(actual.records).occupied(original.intent),
+83:         )
+84:         assert intake.answer is not None, ("BEFORE_MARKET_P4", intake.refusal)
+85:         assert intake.answer.approval is not None
+86:         intake.answer.approval.verify()
+87:         setting = await actual.coordinator.prepare(original.intent, deadline_ns=deadline)
+88:         assert setting.verdict is SettingsVerdict.READY
+89:         report = await actual.engine.submit(original.intent, deadline_ns=deadline)
+90:         assert report.status is ExecStatus.RECORDED, (report.status, report.code)
+91:         assert report.order_state is OrderState.ACKED

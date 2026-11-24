@@ -1,0 +1,156 @@
+{
+  "format": "p7.sbweb-tls-native-join.v1",
+  "status": "CACHE_PROPOSAL_RUNTIME_UNRUN",
+  "base_head": "4177daafeb8bc5ec4c1b5c1b890641a857508b29",
+  "prepared_at_utc": "2026-11-24T11:28:27.096977+00:00",
+  "web_packet_patch_sha256": "b5b4ae10c17aecb339d4e4177c8f0b62993f81f26f790c52edc59e4218e0945a",
+  "ownership": {
+    "this_packet": "new3modulepaths+newcausaltestonly",
+    "pipeline_join_owner": "p7_external_disposition via Parent; existing Root/bootstrap/framing/normal lifecycle",
+    "actual_source_owner": "P6/SI9 retained; no actual source edits by this task"
+  },
+  "production_inputs_current": "UNKNOWN; no actual TLS files, trust state, keys or runtime acceptance asserted",
+  "native_request": {
+    "socket": "existing root.sock",
+    "outer_verb": "vault",
+    "closed_operation": "tls.initialize",
+    "format": "trader.sbweb-tls-init-request.v1",
+    "exact_payload_fields": [
+      "format",
+      "operation",
+      "state_id",
+      "intent_sha256",
+      "csr_pem"
+    ],
+    "descriptors": {
+      "count": 3,
+      "order": [
+        "/data/sb/releases/INIT_INTENT",
+        "/data/sb/trust/pins.json",
+        "/data/sb/releases/INIT_BASIS"
+      ],
+      "custody": "original Root0400 readonly singlelink held descriptors; only first frame; originals retained by Root and received copies closed by framing owner"
+    },
+    "private_material": "NONE; CSR is exact canonical public P256 CSR only",
+    "transport_change": "bounded descriptor_operations {(vault,tls.initialize)}; generic vault+FD still refused; cap stays3; no new listener"
+  },
+  "native_owner": {
+    "module": "src/trader_safebox/vault/tls_owner.py",
+    "constructor": "TlsInitOwner(intake:KeyIntake,clock:Clock)",
+    "handler": "handle(lease:AcceptedConnection,payload:Mapping[str,object],descriptors:tuple[int,...])->Mapping[str,object]",
+    "dispatch_key": "tls.initialize",
+    "authorization": "actual admitted Root uid0/pid and vault verb; actual native1010 process; same held intent; original verify_bound_state actual existing authenticated vault+whole existing ledger/genesis+held pins; no DB creation",
+    "lifecycle": "same original native1010 setup-maintenance/normal owner as composed by pipeline, retained intake, one request at a time, close waits own active request; no separate worker/controller/key bridge"
+  },
+  "root_api": {
+    "module": "deploy/router/safebox_tls.py",
+    "signature": "initialize(exchange:Exchange,descriptors:tuple[int,...],*,deadline_ns:int)->TlsSetupResult",
+    "exchange_signature": "initialize(payload:Mapping[str,object],descriptors:tuple[int,...],*,deadline_ns:int)->Mapping[str,object]",
+    "execution": "authenticated IMAGE/selected isolated SafeBox interpreter in existing original Root wrapper; actualLinuxRoot, original Root slot/session/concurrency ownership retained; caller supplies fresh bounded setup-action deadline",
+    "original_key_custody": "helper never acquires/copies/reads original Root FD3 credentials; helper creates only independent server TLS key; public CSR only crosses1010 transport"
+  },
+  "native_result": {
+    "format": "trader.sbweb-tls-init-result.v1",
+    "result": "PROVISIONED",
+    "exact_fields": [
+      "format",
+      "result",
+      "state_id",
+      "intent_sha256",
+      "csr_sha256",
+      "ca_pem",
+      "certificate_pem",
+      "ca_sha256",
+      "certificate_sha256",
+      "not_after_ns",
+      "vault_generation"
+    ],
+    "meaning": "public correlation only; not READY/slot health/phase acceptance"
+  },
+  "opaque_ca": {
+    "module": "src/trader_safebox/vault/tls_ca.py",
+    "api": "TlsCa(existingFileVault,clock).initialize(TlsInitRequest(state_id,intent_sha256,csr_pem))->TlsCertificates",
+    "entries": [
+      "si9_tls_ca_private_v1",
+      "si9_tls_ca_certificate_v1",
+      "si9_tls_public_v1"
+    ],
+    "transaction": "one original generation-CAS for all3 encrypted records, then authenticated readback/privateCApair/fullpublicprofile/currentvalidity checks; no compensating deletion after uncertain commit",
+    "bound_state_required": true,
+    "CA_private_key": "generated only inside vault module1010; Secret DER buffer wiped; rawSDK private object never returned; no ApprovalKey/PortalCa reuse; immutable backend copies cannot be promised erased",
+    "public_reply_boundary": "validate_public_certificates(ca_pem,certificate_pem,csr_pem,clock)->CertificateInfo; same fixed policy reused without private holder"
+  },
+  "root_files": {
+    "directory": "/data/sb/trust/sbweb-tls",
+    "directory_owner": "root:root0700",
+    "key.pem": "root:root0600, independentP256serverkey",
+    "cert.pem": "root:root0400 publicfixedsbwebcertificate",
+    "ca.pem": "root:root0400 publicCA",
+    "csr.pem": "root:root0400 publicCSR persisted before vault request, avoids ECDSA signature changes on retry",
+    "setup.json": "root:root0400 canonical public same-state/intent correlation",
+    "publication": "exclusive fixed pending file, fsyncfile+directory, no-overwrite hardlink publication, remove only byte-identical verified samepending inode, require finalsinglelink; full nofollow ancestry and retained9field fileidentity excludingatime"
+  },
+  "recovery": {
+    "missing_all": "explicit setup creates Rootsetuprecord/serverkey/CSR once then actual bound-vault CA/leaf CAS and public file publication",
+    "complete_same": "same state/intent/CSR verifies/returns same existing CA/leaf; no generation/key/cert rotation",
+    "valid_partial_same": "Root key+CSR retained and public ca/cert absent, or lost reply after vault commit, resumes identical stored leaf; known pending/final sameinode2link interruption is safely retired tofinalsinglelink",
+    "refused_preserved": [
+      "foreign state/intent/CSR",
+      "unbound or different vault/genesis/pins",
+      "any partial3row vault state (atomic CAS cannot legitimately publish a subset)",
+      "unknown/foreign files/symlinks/hardlinks/mode/UID changes",
+      "missing previously persisted privatekey/CSR",
+      "incomplete or different pending write; no overwrite/delete repairs uncertainty",
+      "expired certificate/invalid actualpublicprofile"
+    ],
+    "none_of_these": "normal startup does not create, rotate, overwrite or silently initialize"
+  },
+  "profiles": {
+    "source": "SI plan4.8/512/818 and Q25 answer1577",
+    "CA": "new insideSafeBox,20calendar years, critical permittedIP172.31.0.0/16+10.77.0.0/24, noDNS; engineeringP256,CNtrader-sbox private CA,pathlen0, Feb29+20yearsâ†’Feb28 if needed",
+    "leaf": "P256,SANexactIP172.31.2.2, noDNS, criticalCAfalse, criticaldigitalSignatureonlyKU,serverAuthEKU, notBefore now-5min,365daysfromnotBefore",
+    "engineering_literals_not_new_name_authority": [
+      "CA CN trader-sbox private CA",
+      "leaf CN trader-sbweb",
+      "CA P256/pathlen0",
+      "20calendar-year leap handling"
+    ],
+    "browser_mtls": false,
+    "client_enrollment_added": false,
+    "renewal_scope": "original30dayrenewal/21dayalarm obligations preserved but no implicit renewal operation in initialization"
+  },
+  "explicit_setup_sequence": [
+    "Original Root read-only setup eligibility retains private original1010 setup-maintenance/root.sock withoutSTATE/pending/tries/web/confirmation/export or keyauto-create.",
+    "Within original native Root admitted lifecycle, original InitOwner explicit transaction reaches BOUND using same intake and3 retained metadataFDs.",
+    "Explicit Root TLS action invokes this initialize through authenticated selected interpreter, existing bounded transport and Root ownership. It creates independent serverkey and publicCSR;1010 returns publicCA/leaf only after authenticated vaultCAS/readback.",
+    "Root validates actual publicprofile/signatures/CSR/hash and existing key custody; publishes only missing matching fixedfiles with durable readback. Outputpublicreceipt only.",
+    "Original owned setup child fully reaps; normal pipeline uses a fresh startup deadline and unchanged safebox_web.validate_setup beforeSTATE/start/normalweb. Missing/unprovisioned staysWebHeld.",
+    "User installs onlypublicCA on phone/laptop, compares publicfingerprint and removesoldCA; originaldevicepairing/anti-phishingphrase stayslocal user action. This task never asks for privatekey/credentials/phrase in chat."
+  ],
+  "image_pack_join_proposal": {
+    "new_IMAGE_library": "safebox_tls.py Root0644, matching actual existing Root _module loader and frozen Dockerfile modes; parent adds exact final row to combined packet, no loader relaxation/blind overwrite",
+    "new_package_sources": [
+      "trader_safebox/vault/tls_ca.py",
+      "trader_safebox/vault/tls_owner.py"
+    ],
+    "owner_action": "pipeline owner updates only affected source/IMAGE rows in combined packet and extends existing integrated review once; original full gates/nativephase acceptance remain required"
+  },
+  "user_only_actions_without_question": [
+    "publicnewCA deviceTrust install/removeoldCA/iOSfulltrust",
+    "originaldevicepairing approval and localanti-phishingphrase",
+    "anyrequiredRouterOSenvironment/mount/network setup in originalSI9kit"
+  ],
+  "no_user_private_tls_input_required": true,
+  "runtime": {
+    "imports": false,
+    "product_tests": false,
+    "SSH": false,
+    "key_generation": false,
+    "provider_calls": false,
+    "RouterOS": false,
+    "Linux_causal_tests": "PREPARED_NOT_RUN",
+    "native_setup": "UNRUN",
+    "phase_acceptance": "NOT_CLAIMED"
+  },
+  "source_runtime_boundary": "23 original agent nodes plus10 meaningful integrated nodes =33 prepared cases; static only"
+}

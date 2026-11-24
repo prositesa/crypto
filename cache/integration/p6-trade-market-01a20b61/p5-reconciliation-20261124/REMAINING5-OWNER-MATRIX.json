@@ -1,0 +1,350 @@
+{
+  "status": "CACHE_ONLY_STATIC_RECONCILIATION_NO_RUNTIME_CREDIT",
+  "created_utc": "2026-11-24T11:25:59.128806+00:00",
+  "head_snapshot": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-trade-market-01a20b61\\p5-reconciliation-20261124\\fresh-owner-heads.json",
+  "p5_requested_base": "adddf797be1b2bf61068be92aa4ebbc73fc69c63",
+  "p5_current_checked": "61f7674f17d0d6925c5bd3f273431f48fcaaad7d",
+  "main_checked": "3721587b746134784043e6b46c6fdbcc9dd12ec8",
+  "latest_helper_heads_checked": {
+    "core_owner": "bbae83bd5acb98d0607281b487e366265af080c7",
+    "inputs_owner": "1e4eca2cc501fe289331f4f9f4af0195421197a4",
+    "store_owner": "b86d1cd2989fd1ad0da746456a2640144f042faa",
+    "preprimary_owner": "d2626c9e253c928ff9598dfefb6980263db2efe1"
+  },
+  "five_rows": [
+    {
+      "id": "P5-CLIENT-ABI",
+      "nodes": [
+        "tests/unit/binance_market/test_market_client.py::test_the_public_surface_of_the_client_is_the_seven_reads_and_the_diagnostics"
+      ],
+      "source_files": [
+        "src/trader/adapters/binance/market_client.py"
+      ],
+      "test_file": "tests/unit/binance_market/test_market_client.py",
+      "symbols": [
+        "BinanceMarketClient.fetch_usdm_funding_history",
+        "BinanceMarketClient.fetch_usdm_funding_history_observed",
+        "BinanceMarketClient.fetch_usdm_quote_statistics_24h_observed"
+      ],
+      "finding": "Current P5 has these three additional unsigned read methods; its golden public set still equals the f130 twelve-name oracle. P6 joined source also carries its two already-admitted Trade methods. None of the checked committed owner heads repairs the golden.",
+      "owner": "P5 Root Codex01a20925; coordinate the same-file P6 display importer slice with Root01a20b61",
+      "ready_action": "Metadata-only: add exactly the three current P5 method names to the strict expected set in the named test, preserving P6 fetch_trade_tickers_24h/fetch_trade_open_interest and not write_names. Keep equality, no subset/skip; no product change.",
+      "preserve": [
+        "exact public set equality",
+        "no write_names",
+        "all shared weight, quota, receipt, numeric and symbol correlation controls"
+      ],
+      "measured_failures": [
+        {
+          "id": "tests/unit/binance_market/test_market_client.py::test_the_public_surface_of_the_client_is_the_seven_reads_and_the_diagnostics",
+          "kind": "failed",
+          "fingerprint": "0d528bf17aa80d6ba4d560fa9d16f19d33668c7039ab991497416bb70f2ed371",
+          "lines": [
+            "E   AssertionError: assert {'fetch_trade_open_interest', 'fetch_usdm_funding_history_observed', 'fetch_mark_price_klines', 'fetch_coin_m_funding_history_observed', 'fetch_coin_m_funding_history', 'fetch_book_tickers', 'fetch_server_time', 'fetch_trade_tickers_24h', 'fetch_trading_schedule', 'fetch_listing', 'diagnostics', 'fetch_usdm_funding_history', 'fetch_depth', 'fetch_klines', 'fetch_mark_pri",
+            "E",
+            "E     Extra items in the left set:",
+            "E     'fetch_usdm_quote_statistics_24h_observed'",
+            "E     'fetch_usdm_funding_history_observed'",
+            "E     'fetch_usdm_funding_history'",
+            "E",
+            "E     Full diff:",
+            "E       {",
+            "E           'diagnostics',",
+            "E           'fetch_book_tickers',",
+            "E           'fetch_coin_m_funding_history',",
+            "E           'fetch_coin_m_funding_history_observed',",
+            "E           'fetch_depth',",
+            "E           'fetch_instrument_risk',",
+            "E           'fetch_klines',",
+            "E           'fetch_listing',",
+            "E           'fetch_mark_price_klines',",
+            "E           'fetch_mark_prices',",
+            "E           'fetch_server_time',",
+            "E           'fetch_trade_open_interest',",
+            "E           'fetch_trade_tickers_24h',",
+            "E           'fetch_trading_schedule',",
+            "E     +     'fetch_usdm_funding_history',",
+            "E     +     'fetch_usdm_funding_history_observed',",
+            "E     +     'fetch_usdm_quote_statistics_24h_observed',",
+            "E       }"
+          ]
+        }
+      ],
+      "committed_fix_found": false,
+      "runtime_on_latest_p5": "NOT_RUN_READ_ONLY_TASK"
+    },
+    {
+      "id": "P5-FUNDING-SOURCE-PATH",
+      "nodes": [
+        "tests/unit/binance_read/test_scope_law.py::test_no_file_of_the_package_names_a_write_path_method_or_stream[market_endpoints.py]"
+      ],
+      "source_files": [
+        "src/trader/adapters/binance/market_endpoints.py"
+      ],
+      "test_file": "tests/unit/binance_read/test_scope_law.py",
+      "symbols": [
+        "USD_M_FUNDING_HISTORY",
+        "MARKET_PATHS",
+        "ALLOWED_PATHS",
+        "_constant_findings"
+      ],
+      "finding": "667 narrow actual residual is only /fapi/v1/fundingRate. The current P5 source retains that exact unsigned DATA read; ScopeLaw source remains old f130. Current pre-P6 P5 also needs its existing /fapi/v1/ticker/24hr path reconciled, already admitted by the four P6 paths on667.",
+      "owner": "P5 Root01a20925 for its route; Root01a20b61 retains current P6 four-path hunk",
+      "ready_action": "Add only /fapi/v1/fundingRate to the current joined MARKET_PATHS. Preserve all four P6 routes, Phase2 exact17, GET-only, signed/keyed/write-path refusals. Do not copy the old whole ScopeLaw file or broaden prefix matching.",
+      "preserve": [
+        "PHASE_2_PATHS exact17",
+        "FORBIDDEN_METHOD_TEXTS",
+        "KNOWN_WRITE_PATHS",
+        "full scanner negative controls",
+        "unsigned DATA-lane endpoint constraints"
+      ],
+      "measured_failures": [
+        {
+          "id": "tests/unit/binance_read/test_scope_law.py::test_no_file_of_the_package_names_a_write_path_method_or_stream[market_endpoints.py]",
+          "kind": "failed",
+          "fingerprint": "dfbd53948f5712dd9280921bd44c3c9aba03cbffc9d034a1766de7e7bab58cf1",
+          "lines": [
+            "E   AssertionError: assert ['path /fapi/v1/fundingRate'] == []",
+            "E",
+            "E     Left contains one more item: 'path /fapi/v1/fundingRate'",
+            "E",
+            "E     Full diff:",
+            "E     - []",
+            "E     + [",
+            "E     +     'path /fapi/v1/fundingRate',",
+            "E     + ]"
+          ]
+        }
+      ],
+      "committed_fix_found": false,
+      "runtime_on_latest_p5": "NOT_RUN_READ_ONLY_TASK"
+    },
+    {
+      "id": "P5-FUNDING-TABLE",
+      "nodes": [
+        "tests/unit/binance_read/test_scope_law.py::test_the_market_table_is_exactly_the_documented_market_list"
+      ],
+      "source_files": [
+        "src/trader/adapters/binance/market_endpoints.py"
+      ],
+      "test_file": "tests/unit/binance_read/test_scope_law.py",
+      "symbols": [
+        "MARKET_ENDPOINTS",
+        "MARKET_PATHS",
+        "test_the_market_table_is_exactly_the_documented_market_list"
+      ],
+      "finding": "Same route cause as preceding row, not another production defect; both independent expected path sets omit the admitted P5 funding read.",
+      "owner": "P5 Root01a20925, same bounded ScopeLaw action as preceding row",
+      "ready_action": "Pin /fapi/v1/fundingRate in BOTH the global expected MARKET_PATHS and the independent non-Phase2 market-only literal set. Keep equality to the actual endpoint table and all P6 four paths.",
+      "preserve": [
+        "actual endpoint table equality",
+        "independent literal oracle",
+        "no added POST/PUT/DELETE/PATCH or trade tape REST routes"
+      ],
+      "measured_failures": [
+        {
+          "id": "tests/unit/binance_read/test_scope_law.py::test_the_market_table_is_exactly_the_documented_market_list",
+          "kind": "failed",
+          "fingerprint": "3eac935e64d3d588ae54f165e9278a6a776db689af01933ae1bc13b7b9fa61d5",
+          "lines": [
+            "E   AssertionError: assert {'/fapi/v1/fundingRate', '/dapi/v1/ticker/bookTicker', '/fapi/v1/openInterest', '/fapi/v1/ticker/24hr', '/fapi/v1/tradingSchedule', '/dapi/v1/markPriceKlines', '/dapi/v1/exchangeInfo', '/fapi/v1/exchangeInfo', '/fapi/v1/time', '/fapi/v1/depth', '/fapi/v1/markPriceKlines', '/fapi/v1/premiumIndex', '/dapi/v1/openInterest', '/dapi/v1/depth', '/dapi/v1/klines', '/dapi/v1/tic",
+            "E",
+            "E     Extra items in the left set:",
+            "E     '/fapi/v1/fundingRate'",
+            "E",
+            "E     Full diff:",
+            "E     - frozenset({",
+            "E     + {",
+            "E           '/dapi/v1/depth',",
+            "E           '/dapi/v1/exchangeInfo',",
+            "E           '/dapi/v1/fundingRate',",
+            "E           '/dapi/v1/klines',",
+            "E           '/dapi/v1/markPriceKlines',",
+            "E           '/dapi/v1/openInterest',",
+            "E           '/dapi/v1/premiumIndex',",
+            "E           '/dapi/v1/ticker/24hr',",
+            "E           '/dapi/v1/ticker/bookTicker',",
+            "E           '/fapi/v1/depth',",
+            "E           '/fapi/v1/exchangeInfo',",
+            "E     +     '/fapi/v1/fundingRate',",
+            "E           '/fapi/v1/klines',",
+            "E           '/fapi/v1/markPriceKlines',",
+            "E           '/fapi/v1/openInterest',",
+            "E           '/fapi/v1/premiumIndex',",
+            "E           '/fapi/v1/ticker/24hr',",
+            "E           '/fapi/v1/ticker/bookTicker',",
+            "E           '/fapi/v1/time',",
+            "E           '/fapi/v1/tradingSchedule',",
+            "E     - })",
+            "E     + }"
+          ]
+        }
+      ],
+      "committed_fix_found": false,
+      "runtime_on_latest_p5": "NOT_RUN_READ_ONLY_TASK"
+    },
+    {
+      "id": "P5-FACE-ABI",
+      "nodes": [
+        "tests/unit/binance_read/test_scope_law.py::test_no_class_that_does_io_has_a_write_name"
+      ],
+      "source_files": [
+        "src/trader/adapters/binance/trade_face.py",
+        "src/trader/sys/service/order_records.py",
+        "src/trader/adapters/base/gate_face.py"
+      ],
+      "test_file": "tests/unit/binance_read/test_scope_law.py",
+      "symbols": [
+        "BinanceTradeFace.bind_native_data",
+        "E8_WRITE_CLASSES",
+        "NativeGateData"
+      ],
+      "finding": "P5 trade_face is byte-identical to f130. bind_native_data at230 binds the SAME actual gate/Clock/exclusive face before use; real order_records invokes it at126/314. The exact class surface omits this real retained binding method.",
+      "owner": "P5 Root01a20925 owns NativeGateData/face/order_records; metadata-only test release can go to Root01a20b61",
+      "ready_action": "After owner confirms the retained public binding contract, add ONLY bind_native_data to E8_WRITE_CLASSES[trader.adapters.binance.trade_face.BinanceTradeFace]. Preserve exact equality, all original methods and the separate one-RPC GateWriter.write check. No generic bind-name or I/O-class exemption; no runtime guard removal.",
+      "preserve": [
+        "same gate/Clock/exclusive face ownership",
+        "one native channel lifetime",
+        "exact class-qualified write surface",
+        "GateWriter.write only RPC",
+        "other I/O classes remain under read-only guard"
+      ],
+      "measured_failures": [
+        {
+          "id": "tests/unit/binance_read/test_scope_law.py::test_no_class_that_does_io_has_a_write_name",
+          "kind": "failed",
+          "fingerprint": "fbc4f5a51756f5e3fa434bfbaa8a0c659abebc175c4fbdbdb0f65643bec0de94",
+          "lines": [
+            "E   AssertionError: trader.adapters.binance.trade_face.BinanceTradeFace",
+            "E   assert {'cancel_algo', 'submit_algo', 'cancel_order', 'scope', 'bind_native_data', 'set_margin_type', 'submit_order', 'amend_order', 'set_leverage'} == frozenset({'cancel_algo', 'submit_algo', 'cancel_order', 'scope', 'set_margin_type', 'submit_order', 'amend_order', 'set_leverage'})",
+            "E",
+            "E     Extra items in the left set:",
+            "E     'bind_native_data'",
+            "E",
+            "E     Full diff:",
+            "E     - frozenset({",
+            "E     + {",
+            "E           'amend_order',",
+            "E     +     'bind_native_data',",
+            "E           'cancel_algo',",
+            "E           'cancel_order',",
+            "E           'scope',",
+            "E           'set_leverage',",
+            "E           'set_margin_type',",
+            "E           'submit_algo',",
+            "E           'submit_order',",
+            "E     - })",
+            "E     + }"
+          ]
+        }
+      ],
+      "committed_fix_found": false,
+      "runtime_on_latest_p5": "NOT_RUN_READ_ONLY_TASK"
+    },
+    {
+      "id": "P5-FUNDING-IMPORTS",
+      "nodes": [
+        "tests/unit/binance_read/test_scope_law.py::test_the_package_imports_nothing_outside_its_allow_list[funding_budget.py]"
+      ],
+      "source_files": [
+        "src/trader/adapters/binance/funding_budget.py",
+        "src/trader/adapters/binance/market_client.py"
+      ],
+      "test_file": "tests/unit/binance_read/test_scope_law.py",
+      "symbols": [
+        "threading.Lock",
+        "weakref.WeakKeyDictionary",
+        "reserve_funding_request",
+        "allowed_import_roots_for_file",
+        "ALLOWED_IMPORT_ROOTS"
+      ],
+      "finding": "P5 funding_budget is exactly f130. Lock protects the real shared rolling500/300s admission and samples Clock inside the lock; WeakKeyDictionary keys the quota by the actual WeightBudget lifetime across clients. This is real concurrency/quota protection, not a cancelled DATA-auth table.",
+      "owner": "P5 Root01a20925; narrow file/import-use metadata release to Root01a20b61 if desired",
+      "ready_action": "Keep global ALLOWED_IMPORT_ROOTS unchanged. Give ONLY the exact funding_budget.py path a named-use grant for unaliased threading.Lock and weakref.WeakKeyDictionary, following the existing source-specific grant pattern. Reject alias/star/bare module escapes, threading.Thread and unrelated socket/os/network imports; retain the funding quota positive/negative tests unchanged.",
+      "preserve": [
+        "500 attempts / 300000000000ns",
+        "one actual shared budget/Clock",
+        "atomic no-I/O admission",
+        "no refund after cancel/rejection",
+        "negative import controls in every other file"
+      ],
+      "measured_failures": [
+        {
+          "id": "tests/unit/binance_read/test_scope_law.py::test_the_package_imports_nothing_outside_its_allow_list[funding_budget.py]",
+          "kind": "failed",
+          "fingerprint": "e257d84c3e91de0a5d0a54c5b15d425e45156054700c1fcf7faa143a603f6874",
+          "lines": [
+            "E   AssertionError: assert {'collections', 'weakref', 'trader_domain', 'typing', 'trader', 'threading', 'dataclasses'} <= frozenset({'collections', 'pathlib', 're', 'enum', 'trader_domain', 'pydantic', 'decimal', 'types', 'typing', 'trader', 'dataclasses', 'json'})",
+            "E",
+            "E     Extra items in the left set:",
+            "E     'weakref'",
+            "E     'threading'"
+          ]
+        }
+      ],
+      "committed_fix_found": false,
+      "runtime_on_latest_p5": "NOT_RUN_READ_ONLY_TASK"
+    }
+  ],
+  "extra_original89_rows": [
+    {
+      "id": "P5-COLLECTION-LEGACY-METADATA",
+      "node": "tests/unit/risk/test_paper_guard_source.py",
+      "first_trace": "line368 config_custody._NativeIdentityLink -> AttributeError",
+      "measured_fingerprint": "bddd6a3cf6d487d9fdb9677814640e31e372549e3d663d07642381feeb405653",
+      "test_sha256": "241f3acaf292f3808a621306f7761e4be74a5b97873bfbba618b096849f0a587",
+      "test_held_on_all9_heads": true,
+      "source_files": [
+        "src/trader/risk/paper_config.py",
+        "src/trader/risk/paper_guard.py"
+      ],
+      "missing_current_symbols": [
+        "paper_config._NativeIdentityLink",
+        "paper_config._NativeStorage",
+        "paper_guard._NativeBinding",
+        "paper_guard._NativeGuardCompositionSeal",
+        "paper_guard._copy_guard_view"
+      ],
+      "remaining_symbol": "paper_guard._PreparedAssociation",
+      "fixture_function": "test_private_diagnostic_metadata_repr_never_traverses_opaque_payload",
+      "owner": "P5 Root01a20925; old STATIC-CLOSURE helper leases explicitly released in mainHF69/currentP5HF66",
+      "finding": "The test file is unchanged despite actual source simplification. Current paper_config _match_record optimization changes neither missing metadata names nor this decorator. Main retains older own-source metadata classes, not a repair to restore.",
+      "ready_action": "Reconcile the named diagnostic parametrization against actual retained metadata; classify the retired private diagnostic/donor subjects under the shared baseline, preserve the actual opaque-repr property on retained subjects and every mathematical/leverage/freshness/owner/durable assertion elsewhere. Do not restore counterfeit metadata classes/aliases, remove the module, skip collection, or label this whole file GREEN after only one removed reference. Other listed missing helper consumers require exact owner classification before a broader gate.",
+      "committed_fix_found": false
+    },
+    {
+      "id": "P6-H3-SCHEMA-READ-FIXTURE",
+      "node": "tests/hardening/h3/test_write_paths.py::test_every_admin_verb_on_the_composed_admin_api_leaves_no_byte",
+      "measured_fingerprint": "237c34e91b47aabca4cc930335348bfe2c8703dded6d69804feda87abb647a50",
+      "first_trace": "ReadReply release_schema_rows refuses generic ACKED single row: release schemas needs the exact database pair",
+      "test_file": "tests/hardening/h3/test_write_paths.py",
+      "shared_fixture": "tests/unit/service/test_admin_api.py::Ports.read",
+      "codec_fixture": "tests/unit/service/test_admin_wire.py::_release_rows / _release_payload",
+      "source_files": [
+        "src/trader_domain/admin_wire.py",
+        "src/trader/sys/service/admin_reads.py"
+      ],
+      "owner": "P6 Root01a20b61 owns the released metadata adapter; obtain P5 Root01a20925 narrow H3/shared-fixture release before edits",
+      "finding": "H3 and Ports.read remain unchanged on current P5. P6 added release.schemas to REQUESTS/strict reply pair; H3 iterates every request but Ports.read always returns the same ACKED read_result. Newest P5 lacks the P6 verb, so its apparent avoidance of this path is not a composed-source fix.",
+      "ready_action": "In the H3 fixture only, answer release.schemas using the existing explicitly closed codec DATA pair taw._release_rows() with its matching as_of13; preserve other port answers. Or narrowly extend Ports.read for that verb after owner claim. Keep the existing full six-field core.db+market.db codec, root-only peer matrix, answered==all AdminVerb, log.rows==[] and assert_contained. Do not drop the request, change the production codec/pair, or claim fake DATA is installed/native schema evidence.",
+      "committed_fix_found": false
+    }
+  ],
+  "source_matrix": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-trade-market-01a20b61\\p5-reconciliation-20261124\\bounded-source-matrix.json",
+  "source_matrix_sha256": "b16423c399dc935dc22ab94c4991207e71d3e54afe3524521b7898d5c7c78785",
+  "ownership": "Current mainHF and P5HF explicitly release former STATIC-CLOSURE helper source leases; P5 Root01a20925 owns current P5 source. P6 main e049 claim preserves all five old P5 assertions and authorizes only P6 four-path importers. No new edit lease is inferred.",
+  "main_is_not_fix": "Main older market client/face/budget omit the retained P5 features; do not downgrade source or call their absence a repair.",
+  "p5_selected_working_diff": "Empty for the exact11 inspected target paths at observation; no uncommitted repair found there.",
+  "limits": [
+    "No tracked source/test/docs edits or commits",
+    "No product tests/imports, native, Docker, SSH, RouterOS or app-thread messages",
+    "No bootstrap*.toml file read or hash",
+    "Only these five outcomes plus the original collection/H3 fixture were reconciled; other original89 outcomes not requalified",
+    "Actual Linux focus then official current-input pre-gate/toolscope remain required after owner repair"
+  ],
+  "start_sync": {
+    "exit": 1,
+    "result": "LOCK_HELD",
+    "lock_preserved": true
+  }
+}

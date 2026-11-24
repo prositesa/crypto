@@ -1,0 +1,26 @@
+{
+  "status": "CACHE_ONLY_ONE_CLOSED_OFFICIAL_INTERPRETER_CORRECTION_RUNTIME_UNRUN",
+  "base": "bf5a53f5c4c49368203296eec7c5d4f1e86b4d9d",
+  "path": "scripts/linux_cli_incident_retire.py",
+  "before_sha256": "eab404e238b4a3d0db66ac2b388b177f5f1eec970aff5095914bc76fff5d878e",
+  "after_sha256": "9d66cd9080058bdaad971532f7891b4c36a3938662c49f04125f1b3045bd89c1",
+  "patch_sha256": "7b1c31e617a244dc97efb52f780d8c8fac0d6fce8d0d36b5b65586804e2460fb",
+  "actual_failure": {
+    "label": "P7-CLI-DISPOSITION-BF5A-R1-A-20261124",
+    "outcomes": {
+      "passed": 45,
+      "failed": 2
+    },
+    "pytest_seconds": 0.29,
+    "archive_sha256": "77d8f5161a3e5af8b4eccd1d864b0ad7b4c42aa5f4b931e4ab257e08dd5a62d2"
+  },
+  "cause": "Outer closed transport selects python3 while original official RouterTarget and unchanged direct contract require fixed /usr/local/bin/python3.14. Correct transport, retain both causal assertions.",
+  "held": [
+    "Complete _NATIVE byte-identical: original scope/fence/locks/deadowner/census/order/CLEAN/deadlines/actualPython3.14.8 guards",
+    "All47 direct cases and all legacy source unchanged",
+    "Historical80573/8bcc literals unchanged",
+    "No SSH/census/ACK/retire/native accepted"
+  ],
+  "owner_action": "P6 adopts one-line actualsource, extends same privileged review to exacthead; Root bounded pregate consumerSHA policy must explicitly move to reviewed new consumer bytes; keep both original historical Git pins and every stale-current guard. Then exact official affected B/requiredA; preserve old RED archives.",
+  "preparation_note": "First static metadata probe expected plain Assign but official ROUTER_PYTHON is annotated; stopped before any source/cache candidate write; corrected AST lookup handles both declaration forms. No runtime/product test."
+}

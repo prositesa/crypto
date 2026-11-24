@@ -1,0 +1,115 @@
+{
+  "format": "p7.brain-approved-vendor.gate-registration.v1",
+  "status": "FROZEN_CACHE_SOURCE_ONLY_STATIC_GREEN_RUNTIME_UNRUN",
+  "base_head": "4177daafeb8bc5ec4c1b5c1b890641a857508b29",
+  "base_projection_dependency": {
+    "patch": "C:/Users/NSDAA/CRYPTO/.cache/p7-claude-provider/continuation-20261124/brain-role-native-control/brain-role-native-control.full-index.patch",
+    "sha256": "d79c31a752ca7d1cd2f481a3720891277f5bdf7d9488b942d4166c98a396687e",
+    "gate_before_sha256": "1c531700311ac4fd05a718af02fdf4a2d24a2c9a783e09335a7ebdbbda93e9b6",
+    "notice": "Apply immutable six-file original brain native packet first; its four gate/scaffold target files equal these before bytes. Exact4177 projection apply verified without worktree mutation."
+  },
+  "patch": "gate-registration.patch",
+  "patch_sha256": "72e7e57d4130e4ae6803e9ea684b342c87e7e2cbce35d2e9e88c4e0ddcf4393b",
+  "files": [
+    {
+      "path": "scripts/linux_gate.py",
+      "before_sha256": "1c531700311ac4fd05a718af02fdf4a2d24a2c9a783e09335a7ebdbbda93e9b6",
+      "candidate_sha256": "8bb56d94ab9aaf433439188c171b4af2a0f532b5bf7d35efab112931bd3ca6e5",
+      "before_blob": "6dae8a065fed0a83b1ebac33001102b4974f3a1f",
+      "candidate_blob": "06dfb68f70632d5f5813e0517aff41cd78572f03",
+      "before_bytes": 429742,
+      "candidate_bytes": 435706
+    },
+    {
+      "path": "tests/unit/scaffold/test_linux_gate_router.py",
+      "before_sha256": "953e87351ae155874efb24e67d00f13c3b06b59652c172e25c7b26a13908c57b",
+      "candidate_sha256": "0629a03255a4c929edf49e73e3bc6b20c123037efb21cd79f11ce784fd3513b7",
+      "before_blob": "35c679cb50406ce32461d9e98d1919ead126de92",
+      "candidate_blob": "439b1e6a2881c5f67ec9fb5ea41531ee55b37f2b",
+      "before_bytes": 214467,
+      "candidate_bytes": 225168
+    },
+    {
+      "path": "tests/unit/scaffold/test_linux_gate_precondition.py",
+      "before_sha256": "083a841628c589426f5882c1d3e8ec00608dea106c92f7952aed49b01c462775",
+      "candidate_sha256": "4715a011b495e77dcac57f9ef7c44d5249609e96085c01328571f43159481282",
+      "before_blob": "92bd0d90bde900aa113857647b0bdc8fde4a1c13",
+      "candidate_blob": "402995d210308c4c72c671f838002056a27bd4d8",
+      "before_bytes": 104662,
+      "candidate_bytes": 106911
+    },
+    {
+      "path": "tests/unit/scaffold/test_linux_gate_retire.py",
+      "before_sha256": "190df20de1f943460f54e55315b62e1422fb2997b0b27b44eec1bc8a1715e31b",
+      "candidate_sha256": "891607b4dc32fbdb0d241ea8062804a106fcab7ca8f4bd07b25d31ac95ba7946",
+      "before_blob": "440903702936bd9720730ed38fdbaedeaf76d80e",
+      "candidate_blob": "71f67820022a34ffb39e6523cbedf63b1475e3bf",
+      "before_bytes": 70679,
+      "candidate_bytes": 70696
+    }
+  ],
+  "case": "brain-cli-approved-installed",
+  "leg": "B only, no caller pytest args or commands",
+  "protocol": "_InstalledRoleControl.run_brain_cli_approved_install()",
+  "finding_entry": "brain_cli_approved_native_findings(result, inputs, run)",
+  "courier": "Same public source pack/recipe/binding and fixed two-artifact payload. Fresh existing _role_host_artifact read only at execution from canonical newcache approved-payload/claude-cli-2.1.292-approved.tar.gz. Missing input fails before payload publication, no fallback.",
+  "courier_input_row": {
+    "approved_vendor_bundle": {
+      "file": "claude-cli-2.1.292-approved.tar.gz",
+      "size": 110318926,
+      "sha256": "aa1cb6e9662c6b91bf9a9ba39195f0d5905f69c61762fa4e785a3944f5a69568"
+    }
+  },
+  "report_contract": {
+    "format": "linux-gate.root-control.brain-cli-approved-installed.v1",
+    "additions": [
+      "actual_approved_vendor=true",
+      "approval_data_overridden=false",
+      "namespace_test_only=true",
+      "installed_installer_sha256 equals original captured installer SHA",
+      "bundle_bytes/bundle_sha256 exact approved gzip",
+      "tar_bytes/tar_sha256 exact original USTAR",
+      "artifact_bytes/artifact_sha256 exact original ELF",
+      "context_sha256 actual IMAGE context hash"
+    ],
+    "synthetic_keys_omitted": [
+      "fixture_approval_only",
+      "fixture_artifact_bytes",
+      "derived_installer_sha256",
+      "fixture_tar_sha256",
+      "fixture_context_sha256",
+      "approval_row_replacements"
+    ],
+    "common": "Old actual unbound/install/restart lifecycle, 2Root replies,2consumers+baseline third,2Root UID witnesses EOF+wait0+reap, duplicate/foreign/physical-tree/source/cleanup and all false production/tree-pin/activation/execution/phase fields preserved; Root tar and measured installed tree match production pins.",
+    "resource_observations": "optional diagnostic, unavailable remains non-refusing"
+  },
+  "bootstrap": "Exact new manifest case+format, authenticated payload-binding table agreement, exact leaf/size/hash exception only on payload unpack. Default/source/wheel32MiB and wholepayload128MiB unchanged. Root namespace CLEAN remains byte-identical and metadata-only.",
+  "deadlines_unchanged": {
+    "native_bootstrap_seconds": 180,
+    "root_installer_seconds": 120,
+    "namespace_cleanup_seconds": 2
+  },
+  "source_hash_consumers": "GATE_HASH_CONSUMERS.json: four exact source-anchor rows updated with no pin removal;13 other protected programs/target/lock/cleanup anchors byte-identical. Bootstrap AST proof isolates only intended metadata/call edits.",
+  "static": {
+    "AST4": "PASS",
+    "Ruff4": "PASS",
+    "strict_Mypy4": "PASS exact final byte SHA held before/after",
+    "projection_patch_apply": "PASS isolated index after exact4177+immutable original packet"
+  },
+  "runtime": "UNRUN. No product imports/pytest/native/SSH/jobs, actual artifact open/hash/copy/download, actual checkout edits, commits, or cache cleanup. Old packets preserved.",
+  "artifact_audit": {
+    "path": "ARTIFACT_CONTRACT_AUDIT.json",
+    "sha256": "17fe3f72e96a09ecbf0d686181a52a25bf3c51faaeddab373c4a90e7f39b3a16",
+    "note": "Metadata/source-only audit. Canonical compressed carrier not found in qualified filename search scope; separate materialization owner is preparing one Linux original producer placement. No synthetic fallback or claim that old receipt proves current inode."
+  },
+  "causal_tests": [
+    "B-only finite registry selectors",
+    "source/default32MiB preserved; one exact approved payload row admitted via pure metadata definitions only",
+    "wrong case/name/hash/size/format/table agreement rejected without huge byte fixtures",
+    "missing fixed artifact fails closed before payload publication",
+    "original report remains accepted only by original finder",
+    "real vendor/override/namespace/installer/gzip/tar/ELF/tree/production flags strict",
+    "actual input row and Root reply digest bound",
+    "native declaration before fence/one runner; new scratch+data/bin absence"
+  ]
+}

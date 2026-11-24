@@ -1,0 +1,74 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/scaffold/test_linux_cli_incident_retire.py
+..................................F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/scaffold/test_linux_cli_incident_retire.py::test_closed_command_uses_only_fixed_python_entry_and_bound_arguments[census-None]", "kind": "failed", "fingerprint": "d2df7f3f1a43b6abe9a2b925e06de957694b7647c22bf561bb7bfc4430eb346a", "lines": ["E       AssertionError: assert ['exec', '/usr/local/bin/python3', '-I', '-S', '-B', '-c'] == ['exec', '/usr/local/bin/python3.14', '-I', '-S', '-B', '-c']", "E", "E         At index 1 diff: '/usr/local/bin/python3' != '/usr/local/bin/python3.14'", "E", "E         Full diff:", "E           [", "E               'exec',", "E         -     '/usr/local/bin/python3.14',", "E         ?                            ---", "E         +     '/usr/local/bin/python3',", "E               '-I',", "E               '-S',", "E               '-B',", "E               '-c',", "E           ]"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/scaffold/test_linux_cli_incident_retire.py::test_closed_command_uses_only_fixed_python_entry_and_bound_arguments[retire-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa]", "kind": "failed", "fingerprint": "d2df7f3f1a43b6abe9a2b925e06de957694b7647c22bf561bb7bfc4430eb346a", "lines": ["E       AssertionError: assert ['exec', '/usr/local/bin/python3', '-I', '-S', '-B', '-c'] == ['exec', '/usr/local/bin/python3.14', '-I', '-S', '-B', '-c']", "E", "E         At index 1 diff: '/usr/local/bin/python3' != '/usr/local/bin/python3.14'", "E", "E         Full diff:", "E           [", "E               'exec',", "E         -     '/usr/local/bin/python3.14',", "E         ?                            ---", "E         +     '/usr/local/bin/python3',", "E               '-I',", "E               '-S',", "E               '-B',", "E               '-c',", "E           ]"]}
+...........                          [100%]
+=================================== FAILURES ===================================
+_ test_closed_command_uses_only_fixed_python_entry_and_bound_arguments[census-None] _
+
+phase = 'census', digest = None
+
+    @pytest.mark.parametrize(("phase", "digest"), [("census", None), ("retire", CENSUS_SHA)])
+    def test_closed_command_uses_only_fixed_python_entry_and_bound_arguments(
+        phase: str, digest: str | None
+    ) -> None:
+        words = shlex.split(incident.command(phase, census_sha256=digest, source_head=SOURCE_HEAD))
+>       assert words[:6] == ["exec", gate.ROUTER_PYTHON, "-I", "-S", "-B", "-c"]
+E       AssertionError: assert ['exec', '/usr/local/bin/python3', '-I', '-S', '-B', '-c'] == ['exec', '/usr/local/bin/python3.14', '-I', '-S', '-B', '-c']
+E         
+E         At index 1 diff: '/usr/local/bin/python3' != '/usr/local/bin/python3.14'
+E         
+E         Full diff:
+E           [
+E               'exec',
+E         -     '/usr/local/bin/python3.14',
+E         ?                            ---
+E         +     '/usr/local/bin/python3',
+E               '-I',
+E               '-S',
+E               '-B',
+E               '-c',
+E           ]
+
+tests/unit/scaffold/test_linux_cli_incident_retire.py:200: AssertionError
+_ test_closed_command_uses_only_fixed_python_entry_and_bound_arguments[retire-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa] _
+
+phase = 'retire'
+digest = 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'
+
+    @pytest.mark.parametrize(("phase", "digest"), [("census", None), ("retire", CENSUS_SHA)])
+    def test_closed_command_uses_only_fixed_python_entry_and_bound_arguments(
+        phase: str, digest: str | None
+    ) -> None:
+        words = shlex.split(incident.command(phase, census_sha256=digest, source_head=SOURCE_HEAD))
+>       assert words[:6] == ["exec", gate.ROUTER_PYTHON, "-I", "-S", "-B", "-c"]
+E       AssertionError: assert ['exec', '/usr/local/bin/python3', '-I', '-S', '-B', '-c'] == ['exec', '/usr/local/bin/python3.14', '-I', '-S', '-B', '-c']
+E         
+E         At index 1 diff: '/usr/local/bin/python3' != '/usr/local/bin/python3.14'
+E         
+E         Full diff:
+E           [
+E               'exec',
+E         -     '/usr/local/bin/python3.14',
+E         ?                            ---
+E         +     '/usr/local/bin/python3',
+E               '-I',
+E               '-S',
+E               '-B',
+E               '-c',
+E           ]
+
+tests/unit/scaffold/test_linux_cli_incident_retire.py:200: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/scaffold/test_linux_cli_incident_retire.py::test_closed_command_uses_only_fixed_python_entry_and_bound_arguments[census-None]
+FAILED tests/unit/scaffold/test_linux_cli_incident_retire.py::test_closed_command_uses_only_fixed_python_entry_and_bound_arguments[retire-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa]
+2 failed, 45 passed in 0.29s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-24T11:44:55.712299+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 64112, "steps": {"snapshot": {"exit": 0, "seconds": 40.4, "tail": "{\"files\": 2613, \"directories\": 209, \"skipped\": 0}", "files": 2613, "directories": 209, "skipped": 0}, "install": {"exit": 0, "seconds": 3.5, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 3.6, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 2, "passed": 45}, "deselected": 0, "failures": [{"id": "tests/unit/scaffold/test_linux_cli_incident_retire.py::test_closed_command_uses_only_fixed_python_entry_and_bound_arguments[census-None]", "kind": "failed", "fingerprint": "d2df7f3f1a43b6abe9a2b925e06de957694b7647c22bf561bb7bfc4430eb346a", "lines": ["E       AssertionError: assert ['exec', '/usr/local/bin/python3', '-I', '-S', '-B', '-c'] == ['exec', '/usr/local/bin/python3.14', '-I', '-S', '-B', '-c']", "E", "E         At index 1 diff: '/usr/local/bin/python3' != '/usr/local/bin/python3.14'", "E", "E         Full diff:", "E           [", "E               'exec',", "E         -     '/usr/local/bin/python3.14',", "E         ?                            ---", "E         +     '/usr/local/bin/python3',", "E               '-I',", "E               '-S',", "E               '-B',", "E               '-c',", "E           ]"]}, {"id": "tests/unit/scaffold/test_linux_cli_incident_retire.py::test_closed_command_uses_only_fixed_python_entry_and_bound_arguments[retire-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa]", "kind": "failed", "fingerprint": "d2df7f3f1a43b6abe9a2b925e06de957694b7647c22bf561bb7bfc4430eb346a", "lines": ["E       AssertionError: assert ['exec', '/usr/local/bin/python3', '-I', '-S', '-B', '-c'] == ['exec', '/usr/local/bin/python3.14', '-I', '-S', '-B', '-c']", "E", "E         At index 1 diff: '/usr/local/bin/python3' != '/usr/local/bin/python3.14'", "E", "E         Full diff:", "E           [", "E               'exec',", "E         -     '/usr/local/bin/python3.14',", "E         ?                            ---", "E         +     '/usr/local/bin/python3',", "E               '-I',", "E               '-S',", "E               '-B',", "E               '-c',", "E           ]"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-A failed with exit 1
+  - failed: tests/unit/scaffold/test_linux_cli_incident_retire.py::test_closed_command_uses_only_fixed_python_entry_and_bound_arguments[census-None]
+  - failed: tests/unit/scaffold/test_linux_cli_incident_retire.py::test_closed_command_uses_only_fixed_python_entry_and_bound_arguments[retire-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa]
+RED P7-CLI-DISPOSITION-BF5A-R1-A-20261124: pytest-A: 3 finding(s)

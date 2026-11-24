@@ -1,0 +1,9 @@
+{
+  "target": "test3",
+  "command": "ps -eo pid,ppid,etimes,comm,args",
+  "start_utc": "2026-11-24T11:24:46.879835+00:00",
+  "end_utc": "2026-11-24T11:24:47.020204+00:00",
+  "exit": 0,
+  "output": "  PID  PPID ELAPSED COMMAND         COMMAND\n    1     0     687 trader-vps-entr /bin/sh /usr/local/sbin/trader-vps-entrypoint\n   68     1     687 sed             sed -u s/\\r$//\n   69     1     687 sshd            sshd: /usr/sbin/sshd -D -e [listener] 0 of 10-60 startups\n  335    69     231 sshd-session    sshd-session: trader [priv]\n  337   335     231 sshd-session    sshd-session: trader@notty\n  339    69       0 sshd-session    sshd-session: root [priv]\n  341   339       0 sshd-session    sshd-session: root@notty\n  345    69       0 sshd-session    sshd-session: root [priv]\n  347   345       0 sshd-session    sshd-session: root@notty\n  349    69       0 sshd-session    sshd-session: root [priv]\n  351   349       0 sshd-session    sshd-session: root@notty\n  352   351       0 ps              ps -eo pid,ppid,etimes,comm,args\n",
+  "python_processes": []
+}

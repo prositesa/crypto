@@ -1,0 +1,24 @@
+--- a/tests/hardening/h3/test_write_paths.py
++++ b/tests/hardening/h3/test_write_paths.py
+@@ -148,7 +148,7 @@
+ from trader.adapters.binance.recon_reads import BinanceReconReads
+ from trader.adapters.binance.trade_endpoints import WRITE_TABLE
+ from trader.adapters.binance.trade_face import BinanceTradeFace
+-from trader.admin.api.api import AdminApi, AdminPorts
++from trader.admin.api.api import AdminApi, AdminPorts, ReadResult
+ from trader.admin.ctl import app, core, risk_wiring
+ from trader.admin.ctl.exit_codes import EXIT_CHECK_FAILED, EXIT_OK, EXIT_UNVERIFIED
+ from trader.admin.ctl.market_real_wiring import PRODUCTION_STREAM_ORIGINS, BinanceMarketWiring
+@@ -675,6 +675,12 @@
+     for request in taw.REQUESTS:
+         peers = VERB_RULES[AdminVerb(request.verb)].peers
+         assert peers, request.verb
++        # Closed codec DATA for this metadata verb; every other port answer stays unchanged.
++        ports.read_result = (
++            ReadResult(13, taw._release_rows())
++            if request.verb == "release.schemas"
++            else ReadResult(7, ((("state", "ACKED"),),))
++        )
+         reply = asyncio.run(admin.handle(min(peers), request))
+         assert reply is not None
+         answered.add(request.verb)

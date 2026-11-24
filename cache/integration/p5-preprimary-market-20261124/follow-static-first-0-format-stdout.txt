@@ -1,0 +1,55 @@
+--- tests/unit/service/test_native_paper_market_refresh.py
++++ tests/unit/service/test_native_paper_market_refresh.py
+@@ -703,26 +703,31 @@
+     for pool in cut.pools:
+         old_margin = defining_source._reserved_margin(cut.inputs.reservation_ledger, pool)
+         current_margin = defining_source._reserved_margin(projection.reservation_ledger, pool)
+-        pools.append({
+-            "segment": pool.segment.value,
+-            "asset": pool.asset,
+-            "undispatched_margin": str(pool.undispatched_reservation_margin),
+-            "old_reserved_margin": str(old_margin),
+-            "current_reserved_margin": str(current_margin),
+-            "segment_ok": pool.segment.value == "USD_M",
+-            "asset_ok": pool.asset == "USDT",
+-            "margin_matches_cut": pool.undispatched_reservation_margin == old_margin,
+-            "zero_economic_margins": all(
+-                amount == 0
+-                for amount in (
+-                    pool.posted_margin, pool.pending_margin, pool.isolated_debt, pool.unrealized_pnl
+-                )
+-            ),
+-            "posted_margin": str(pool.posted_margin),
+-            "pending_margin": str(pool.pending_margin),
+-            "isolated_debt": str(pool.isolated_debt),
+-            "unrealized_pnl": str(pool.unrealized_pnl),
+-        })
++        pools.append(
++            {
++                "segment": pool.segment.value,
++                "asset": pool.asset,
++                "undispatched_margin": str(pool.undispatched_reservation_margin),
++                "old_reserved_margin": str(old_margin),
++                "current_reserved_margin": str(current_margin),
++                "segment_ok": pool.segment.value == "USD_M",
++                "asset_ok": pool.asset == "USDT",
++                "margin_matches_cut": pool.undispatched_reservation_margin == old_margin,
++                "zero_economic_margins": all(
++                    amount == 0
++                    for amount in (
++                        pool.posted_margin,
++                        pool.pending_margin,
++                        pool.isolated_debt,
++                        pool.unrealized_pnl,
++                    )
++                ),
++                "posted_margin": str(pool.posted_margin),
++                "pending_margin": str(pool.pending_margin),
++                "isolated_debt": str(pool.isolated_debt),
++                "unrealized_pnl": str(pool.unrealized_pnl),
++            }
++        )
+     return {
+         "reason": reason,
+         "utc_ns": cut.inputs.utc_ns,
+

@@ -1,0 +1,38 @@
+{
+  "command": [
+    "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+    "-I",
+    "-m",
+    "mypy",
+    "--strict",
+    "--no-incremental",
+    "--cache-dir",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\brain-approved-vendor-control\\mypy-cache",
+    "--shadow-file",
+    "scripts/linux_gate.py",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\brain-approved-vendor-control\\candidate\\scripts\\linux_gate.py",
+    "--shadow-file",
+    "tests/unit/scaffold/test_linux_gate_router.py",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\brain-approved-vendor-control\\candidate\\tests\\unit\\scaffold\\test_linux_gate_router.py",
+    "--shadow-file",
+    "tests/unit/scaffold/test_linux_gate_precondition.py",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\brain-approved-vendor-control\\candidate\\tests\\unit\\scaffold\\test_linux_gate_precondition.py",
+    "--shadow-file",
+    "tests/unit/scaffold/test_linux_gate_retire.py",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\brain-approved-vendor-control\\candidate\\tests\\unit\\scaffold\\test_linux_gate_retire.py",
+    "scripts/linux_gate.py",
+    "tests/unit/scaffold/test_linux_gate_router.py",
+    "tests/unit/scaffold/test_linux_gate_precondition.py",
+    "tests/unit/scaffold/test_linux_gate_retire.py"
+  ],
+  "cwd": "C:/Users/NSDAA/CRYPTO/.cache/integration/p7-brain-cli-source-4177-20261124",
+  "exact_candidate_sha256": {
+    "scripts/linux_gate.py": "8bb56d94ab9aaf433439188c171b4af2a0f532b5bf7d35efab112931bd3ca6e5",
+    "tests/unit/scaffold/test_linux_gate_router.py": "0629a03255a4c929edf49e73e3bc6b20c123037efb21cd79f11ce784fd3513b7",
+    "tests/unit/scaffold/test_linux_gate_precondition.py": "4715a011b495e77dcac57f9ef7c44d5249609e96085c01328571f43159481282",
+    "tests/unit/scaffold/test_linux_gate_retire.py": "891607b4dc32fbdb0d241ea8062804a106fcab7ca8f4bd07b25d31ac95ba7946"
+  },
+  "exit_code": 0,
+  "stdout": "Success: no issues found in 4 source files\n",
+  "stderr": ""
+}

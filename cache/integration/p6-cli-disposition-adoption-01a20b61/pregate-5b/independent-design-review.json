@@ -1,0 +1,199 @@
+{
+  "format": "phase6.independent-workflow-design-review.v1",
+  "reviewer": "/root/p6_integrated_review",
+  "recorded_at_utc": "2026-11-24T11:31:49Z",
+  "same_integrated_review": true,
+  "status": "DESIGN_RECOMMENDED_ACTUAL_TOOL_DELTA_UNREVIEWED",
+  "findings": [],
+  "scope": {
+    "shared_tool": "C:/Users/NSDAA/CRYPTO/_wf/claude-85437152/pregate.py",
+    "inspected_tool_sha256": "9109a1cbe471a3da69a2c637888e4ac1c0270afb9792c3265e616862a631ca85",
+    "step": "5b format-free earlier whole-file SHA detection, current line475",
+    "owner_lease": "5d8dc3035f77d70c551a9d056df5e1d48d2480a4",
+    "source_owner": "Root only",
+    "writes": "This CACHE design artifact only; shared workflow/controller/product files remain unchanged."
+  },
+  "measured_failure": {
+    "head": "38dc1c03c40dce3b2a6711bf06ab07b3023fd698",
+    "base": "1b840f3e65ce0aea406ccbe8e527936cc9a8e796",
+    "label": "P6-DISPOSITION-JOIN-38DC-B",
+    "status": "PREGATE_RED",
+    "first_actual_refusal": "stale pin scripts/linux_cli_incident_retire.py:221: holds earlier scripts/linux_gate.py SHA80573 instead of current45546",
+    "leg_launched": false,
+    "archive_sha256": "1932d4be6ed94cbe592306e5a73e924918cfccad98da3c8132c0f1907dc86bb2",
+    "source_identity": "Owner result and raw pregate stdout read: PROVEN_CLEAN_AND_UNCHANGED, owned frozen removed. Original refusal remains RED.",
+    "P7_same_cause": "Read official BF5A pregate stdout: original80573 classified stale against854626. No second Root B/A should be launched; P7 is sole disposition B/requiredA execution owner."
+  },
+  "causal_analysis": {
+    "defect": "5b has no historical external-input category: it treats any64hex matching an earlier blob SHA of a changed file as a current pin. The controller intentionally reads and checks archived81dd files bound to the immutable original incident, so that literal is not a stale current-file reference.",
+    "existing_mechanism": "Step5 pin_kind handles non-whole-file digest ambiguity at merge-base, but does not apply to this named historical constant and cannot safely resolve5b. There is no existing general archived-input mechanism in the inspected tool.",
+    "recommendation": "Add one finite closed policy for this exact reviewed consumer and its two historical inputs, only at the existing5b stale-candidate branch. Preserve original literal values and controller bytes."
+  },
+  "policy": {
+    "consumer_path": "scripts/linux_cli_incident_retire.py",
+    "consumer_sha256": "eab404e238b4a3d0db66ac2b388b177f5f1eec970aff5095914bc76fff5d878e",
+    "historical_head": "81dd5fdb01092ad4d593bc51253680e5f6a1044a",
+    "inputs": [
+      {
+        "path": "scripts/linux_gate.py",
+        "sha256": "80573aaa89a60cacfce724b81ab51e5bfd2367a131a0a85aaadfe106753aae8f",
+        "actual_git_sha256": "80573aaa89a60cacfce724b81ab51e5bfd2367a131a0a85aaadfe106753aae8f",
+        "bytes": 420467
+      },
+      {
+        "path": "scripts/linux_cli_install_control.py",
+        "sha256": "8bcc23e84254dc8ec82252cec7c1c57bc3116045b241ef791e6382f8aa07c94a",
+        "actual_git_sha256": "8bcc23e84254dc8ec82252cec7c1c57bc3116045b241ef791e6382f8aa07c94a",
+        "bytes": 34496
+      }
+    ],
+    "original_external_archive_sha256": "e4bf5954f2a395c992114b6052362ea2595ad565e505f04ff8ed2b07c1587353",
+    "original_external_binding_sha256": "bff815900604e1080339e076ee323160f849edfc1f2e4b01f03bb97b0945e151",
+    "independently_reviewed_original_binding": {
+      "path": "../v1/independent-review.json",
+      "sha256": "20675b9897b8a635c8916f0b966ff0fc5590b99eb63d1f8e0b5d9fadfc19913a"
+    },
+    "actual_consumer_source_head": "38dc1c03c40dce3b2a6711bf06ab07b3023fd698",
+    "note": "Policy describes immutable historical artifact inputs. It does not grant current router, Root, cleanup, namespace or acceptance authority."
+  },
+  "required_implementation_constraints": [
+    "Keep original step5, hex64 regex, stale_of/current computation, manifest checks and all other consumers unchanged.",
+    "Enter the exception only for a literal already classified as an old non-current candidate by the existing5b condition. Require exact repository consumer path, SHA256 of the same raw committed consumer byte snapshot being scanned, exact stale subject path and exact literal.",
+    "Do not hash decoded/re-encoded text or reread the consumer separately after scanning. Reuse one raw blob(f) snapshot for UTF8-replace scanning and exact bytes hash; preserve current text decoding semantics.",
+    "Resolve the fixed full81dd Git commit plus each fixed .py path with existing Git APIs and binary output, and SHA256-check BOTH complete historical blob byte strings against the policy before classifying either input. Missing commit/path, Git failure or mismatch must return to unchanged5b RED, never an exemption.",
+    "Verify/cache those two immutable Git inputs lazily once per policy per job. No protected bootstrap file, repository-wide history census, product import or arbitrary caller-supplied historical reference is needed.",
+    "Emit an auditable ARCHIVED_ORIGINAL_INPUT note naming the exact consumer, historical head/path and digest. Classification is visible, not a silent blanket skip.",
+    "A changed controller, a different consumer/path/value or an ordinary current-file pin cannot inherit the exception. Future legitimate controller bytes require an explicit new scoped review/policy revision.",
+    "Do not alter historical80573/8bcc pins to current files, split hex strings, accept generic comments, skip a whole module, ignore all _NATIVE strings, widen file/path patterns or relax current-file stale guards."
+  ],
+  "reference_model": {
+    "source": "def archived_original_input(consumer_path, consumer_bytes, stale_path, literal, historical_bytes):\n    if consumer_path != CONSUMER or sha(consumer_bytes) != CONSUMER_SHA:\n        return False\n    if (stale_path, literal) not in INPUTS:\n        return False\n    for original_path, expected_sha in INPUTS:\n        original = historical_bytes.get((HISTORICAL_HEAD, original_path))\n        if original is None or sha(original) != expected_sha:\n            return False\n    return True\n",
+    "sha256": "2d4865140ac7ac0fcda4bb26458907327da53a1b943a43f0530475292f38f719",
+    "globals": {
+      "CONSUMER": "scripts/linux_cli_incident_retire.py",
+      "CONSUMER_SHA": "eab404e238b4a3d0db66ac2b388b177f5f1eec970aff5095914bc76fff5d878e",
+      "HISTORICAL_HEAD": "81dd5fdb01092ad4d593bc51253680e5f6a1044a",
+      "INPUTS": [
+        [
+          "scripts/linux_gate.py",
+          "80573aaa89a60cacfce724b81ab51e5bfd2367a131a0a85aaadfe106753aae8f"
+        ],
+        [
+          "scripts/linux_cli_install_control.py",
+          "8bcc23e84254dc8ec82252cec7c1c57bc3116045b241ef791e6382f8aa07c94a"
+        ]
+      ]
+    },
+    "meaning": "Pure tool-policy eligibility model executed in memory with real Git-loaded bytes and controlled byte/mapping changes. It is not an implementation imported into shared pregate."
+  },
+  "model_controls": {
+    "count": 12,
+    "passed": true,
+    "cases": [
+      {
+        "case": "exact_archived_gate",
+        "actual": "ARCHIVED_ORIGINAL_INPUT",
+        "expected": "ARCHIVED_ORIGINAL_INPUT",
+        "passed": true
+      },
+      {
+        "case": "exact_archived_cli",
+        "actual": "ARCHIVED_ORIGINAL_INPUT",
+        "expected": "ARCHIVED_ORIGINAL_INPUT",
+        "passed": true
+      },
+      {
+        "case": "changed_consumer_whitespace",
+        "actual": "REFUSE",
+        "expected": "REFUSE",
+        "passed": true
+      },
+      {
+        "case": "changed_consumer_code",
+        "actual": "REFUSE",
+        "expected": "REFUSE",
+        "passed": true
+      },
+      {
+        "case": "wrong_consumer_path",
+        "actual": "REFUSE",
+        "expected": "REFUSE",
+        "passed": true
+      },
+      {
+        "case": "ordinary_current_pin_other_consumer",
+        "actual": "REFUSE",
+        "expected": "REFUSE",
+        "passed": true
+      },
+      {
+        "case": "same_consumer_wrong_current_literal",
+        "actual": "REFUSE",
+        "expected": "REFUSE",
+        "passed": true
+      },
+      {
+        "case": "same_literal_wrong_subject_path",
+        "actual": "REFUSE",
+        "expected": "REFUSE",
+        "passed": true
+      },
+      {
+        "case": "wrong_historical_gate_blob",
+        "actual": "REFUSE",
+        "expected": "REFUSE",
+        "passed": true
+      },
+      {
+        "case": "wrong_historical_cli_blob_even_for_gate_literal",
+        "actual": "REFUSE",
+        "expected": "REFUSE",
+        "passed": true
+      },
+      {
+        "case": "missing_historical_cli_blob",
+        "actual": "REFUSE",
+        "expected": "REFUSE",
+        "passed": true
+      },
+      {
+        "case": "wrong_historical_commit",
+        "actual": "REFUSE",
+        "expected": "REFUSE",
+        "passed": true
+      }
+    ],
+    "scope_note": "REFUSE means no ARCHIVED_ORIGINAL_INPUT classification. For an already-triggered existing5b stale candidate, original RED therefore remains. Unknown/nonstale values still follow unchanged original step5/5b policy; this model is not a new general pin validator.",
+    "actual_product_tests": 0,
+    "actual_shared_tool_runs": 0
+  },
+  "remaining_validation": [
+    "Root implements the bounded tool-only delta under the existing lease, with actual sharedtool before/after pins and source diff.",
+    "Extend the same integrated review to the exact actual tool implementation; no actual changed sharedtool has been reviewed or approved by this proposal.",
+    "Run tool-only controls against the actual integrated5b path: approved historical pair produces visible classification; changed consumer/hash/code/path, wrong/missing historical Gate/CLI blob and ordinary current-file stale pins still RED. Keep a valid current pin accepted by its unchanged ordinary rule.",
+    "Preserve original measured38dc/BF5A PREGATE_RED archives. P7 alone resumes official exact-source full pregate/tool-selected B/requiredA after the workflow correction; do not duplicate Root B/A."
+  ],
+  "acceptance_limits": {
+    "actual_tool_source_review": "PENDING",
+    "actual_tool_negativecontrols": "PENDING Root implementation; model12 are not those actual tests",
+    "qualifying_runtime_or_native_acceptance": false,
+    "P7_notes_e0c": "Parent reports B1598/A133 GREEN with archives1c0e04a8/b8634044, separate unchanged scope; not re-certified here.",
+    "current_native_facts": "UNKNOWN; no fresh census or Root ACK",
+    "test2_namespace_frozen_and_reservation": "HELD; no SSH/census/ACK/retire/cleanup performed",
+    "phase_default_activation_release_deploy_acceptance": false
+  },
+  "operations": {
+    "shared_tool_edits": false,
+    "controller_or_product_edits": false,
+    "product_imports_or_tests": false,
+    "Docker_or_native": false,
+    "SSH": false,
+    "census": false,
+    "Root_ACK": false,
+    "cleanup": false,
+    "metadata_only_model12": true,
+    "artifact_only": true,
+    "start_sync": "49839 exit1 shared LOCK_HELD, preserved",
+    "finish_sync": "Will be attempted and reported separately"
+  }
+}

@@ -1,0 +1,96 @@
+{
+  "format": "p7.tls-initialization.packet.v1",
+  "prepared_at_utc": "2026-11-24T11:35:02.858469+00:00",
+  "status": "CACHE_ONLY_REVIEWABLE_SOURCE_AND_TESTS_RUNTIME_UNRUN",
+  "base_head": "4177daafeb8bc5ec4c1b5c1b890641a857508b29",
+  "web_packet_sha256": "b5b4ae10c17aecb339d4e4177c8f0b62993f81f26f790c52edc59e4218e0945a",
+  "web_source_sha256": "db991f48395561f3938e65d42fbd442af58e9278ecbfcd5fd2aa2ad3c7f4de14",
+  "files": [
+    {
+      "path": "deploy/router/safebox_tls.py",
+      "source_file": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\activation-tls-initialization\\source\\deploy\\router\\safebox_tls.py",
+      "sha256": "b9cf4177a155d0f8844c3356207dcd9562561cb45f9b2f831b2ca80a75a4097e",
+      "git_blob": "b7e0c62f86c1f27e6b497c11207a9dfb2c72dda4",
+      "bytes": 20623,
+      "base_status": "ABSENT_VERIFIED_EXACT_BASE",
+      "mode": "100644"
+    },
+    {
+      "path": "src/trader_safebox/vault/tls_ca.py",
+      "source_file": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\activation-tls-initialization\\source\\src\\trader_safebox\\vault\\tls_ca.py",
+      "sha256": "db308a544ccf408bd29329c8e5c914f48761d9cd6ece33b3a13ef430852be0dd",
+      "git_blob": "8c72be2507fe18941cbcbe37543396411f8d95ae",
+      "bytes": 23649,
+      "base_status": "ABSENT_VERIFIED_EXACT_BASE",
+      "mode": "100644"
+    },
+    {
+      "path": "src/trader_safebox/vault/tls_owner.py",
+      "source_file": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\activation-tls-initialization\\source\\src\\trader_safebox\\vault\\tls_owner.py",
+      "sha256": "e17c15e8c2b2303ce91cfeaebb907aa1a8c921feb7ea0dffdb0858ab717d3ffe",
+      "git_blob": "6844cb9baffdf5b34cf97eac6303dcc7c1250d23",
+      "bytes": 5067,
+      "base_status": "ABSENT_VERIFIED_EXACT_BASE",
+      "mode": "100644"
+    },
+    {
+      "path": "tests/unit/safebox/test_tls_initialization.py",
+      "source_file": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\activation-tls-initialization\\source\\tests\\unit\\safebox\\test_tls_initialization.py",
+      "sha256": "a61230920e1b2c43bdba055eda7bfd3e850c402d467795906f3f7ecaffe0b83f",
+      "git_blob": "a56d1071a6c05316aafa0b6afd8e236e5250c749",
+      "bytes": 19594,
+      "base_status": "ABSENT_VERIFIED_EXACT_BASE",
+      "mode": "100644"
+    }
+  ],
+  "patch": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\activation-tls-initialization\\TLS_INITIALIZATION.full-index.patch",
+    "sha256": "f19bed2cc07fa8b12bd584a91a0de7c4f3edb3ed2c2b6f1bef3964ca333528c8",
+    "git_apply_check": {
+      "returncode": 0,
+      "stdout": "",
+      "stderr": "",
+      "location": "exclusive empty cache projection; check-only, no source/index mutation"
+    }
+  },
+  "join": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\activation-tls-initialization\\TLS_NATIVE_JOIN.json",
+    "sha256": "d1b90d9cdaf843802db9962015c307c50c82e255a42c3625aca457f09ad2b893"
+  },
+  "static": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\activation-tls-initialization\\STATIC_CHECKS.json",
+    "sha256": "7652b8e9b1c7b9d4329fc6aaa0e69479d3cc97fbe0e1d189674badd23cc56514",
+    "AST": 4,
+    "Ruff_check_and_format": 4,
+    "Mypy_strict_files": 4,
+    "result": "GREEN_STATIC_ONLY"
+  },
+  "causal_tests": {
+    "path": "tests/unit/safebox/test_tls_initialization.py",
+    "functions": 11,
+    "parametrized_nodes": 33,
+    "executed": false,
+    "coverage": [
+      "original20calendar-yearCA/365dayfixedleaf/profile/noMTLS",
+      "oneCAS/existingboundvault/authenticatedreadback/identicalresume",
+      "malformed/wrongcurveCSR/foreignstate/unbound/partialvaultrefusal",
+      "actualRootDATAfiletransactionlostreply_after_realCAcommit/samepersistedCSR",
+      "missingpublicfiles/samependinginode2linkrecovery",
+      "foreignentry/state/certificate/hardlink/mode/missingkey/missingCSR/trailingCSR/incompletependingrefusal",
+      "actualnofollowsymlinkrefusal_noexchange",
+      "sixchangedpublicreplycases_notpublished_then_realcommittedsame-state_resume"
+    ]
+  },
+  "actual_source_changes": false,
+  "commits": false,
+  "Windows_product_imports": false,
+  "runtime_tests": false,
+  "SSH": false,
+  "generated_actual_keys": false,
+  "provider_calls": false,
+  "RouterOS": false,
+  "production_tls_inputs": "UNKNOWN",
+  "device_trust": "UNKNOWN",
+  "independent_review": "existing integrated owner/reviewer must extend exact combined adoptedsource; no sourceclosed/native/phaseacceptance claim here",
+  "next_owner_action": "pipeline owner overlays exact4newfiles, shipsRoothelpers0644 via actualexistingloader/MANIFEST rowjoin, preserves3FD finite vault/tls.initialize framing and original setup/normal lifecycle; P6 actualowneradopts, parentqualifies selectedLinuxB/A and actualnativeRootTLS lifecycle only through officialworkflow after locks. Devicepublictrust/pairing remainuser-only."
+}

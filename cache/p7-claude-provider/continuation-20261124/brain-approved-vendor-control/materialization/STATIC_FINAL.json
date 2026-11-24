@@ -1,0 +1,46 @@
+{
+  "format": "p7.materialization-static.v1",
+  "files": [
+    {
+      "path": "build_once_linux.py",
+      "sha256": "8e395d9c0cf41ce1196130a1187e14a053682a5fe654688eaa402db6505aa43b"
+    },
+    {
+      "path": "run_materialization.py",
+      "sha256": "ba6806b136f54e5d8129c0388c9c8247c57ecea3170635cba7eadea7587e7aef"
+    }
+  ],
+  "checks": [
+    {
+      "path": "build_once_linux.py",
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "path": "run_materialization.py",
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "kind": "strict-mypy-source-only",
+      "path": "build_once_linux.py",
+      "platform": "linux",
+      "exit": 0,
+      "stdout": "Success: no issues found in 1 source file\r\n",
+      "stderr": ""
+    },
+    {
+      "kind": "strict-mypy-source-only",
+      "path": "run_materialization.py",
+      "platform": "win32",
+      "exit": 0,
+      "stdout": "Success: no issues found in 1 source file\r\n",
+      "stderr": ""
+    }
+  ],
+  "runtime_imports_or_tests_executed": false,
+  "materialization_executed": false,
+  "artifact_content_opened_or_hashed": false
+}

@@ -1,0 +1,9 @@
+{
+  "target": "test3",
+  "command": "ps -eo pid,ppid,etimes,comm,args",
+  "start_utc": "2026-11-24T11:28:13.753806+00:00",
+  "end_utc": "2026-11-24T11:28:13.906490+00:00",
+  "exit": 0,
+  "output": "  PID  PPID ELAPSED COMMAND         COMMAND\n    1     0     894 trader-vps-entr /bin/sh /usr/local/sbin/trader-vps-entrypoint\n   68     1     894 sed             sed -u s/\\r$//\n   69     1     894 sshd            sshd: /usr/sbin/sshd -D -e [listener] 0 of 10-60 startups\n  339    69     207 sshd-session    sshd-session: root [priv]\n  341   339     207 sshd-session    sshd-session: root@notty\n  345    69     207 sshd-session    sshd-session: root [priv]\n  347   345     207 sshd-session    sshd-session: root@notty\n  349    69     206 sshd-session    sshd-session: root [priv]\n  351   349     206 sshd-session    sshd-session: root@notty\n  353    69     179 sshd-session    sshd-session: root [priv]\n  355   353     179 sshd-session    sshd-session: root@notty\n  359    69     124 sshd-session    sshd-session: root [priv]\n  361   359     124 sshd-session    sshd-session: root@notty\n  366    69     124 sshd-session    sshd-session: root [priv]\n  368   366     124 sshd-session    sshd-session: root@notty\n  473    69      32 sshd-session    sshd-session: root [priv]\n  475   473      32 sshd-session    sshd-session: root@notty\n  477    69      31 sshd-session    sshd-session: root [priv]\n  479   477      31 sshd-session    sshd-session: root@notty\n  481    69       0 sshd-session    sshd-session: root [priv]\n  483   481       0 sshd-session    sshd-session: root@notty\n  487    69       0 sshd-session    sshd-session: root [priv]\n  489   487       0 sshd-session    sshd-session: root@notty\n  491    69       0 sshd-session    sshd-session: root [priv]\n  493   491       0 sshd-session    sshd-session: root@notty\n  494   493       0 ps              ps -eo pid,ppid,etimes,comm,args\n",
+  "python_processes": []
+}

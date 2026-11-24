@@ -1,0 +1,286 @@
+{
+  "format": "p6.integrated-independent-review.v1",
+  "recorded_at_utc": "2026-11-24T11:55:02.658010+00:00",
+  "reviewer": "/root/p6_integrated_review",
+  "logical_review": "Same continuing integrated independent Phase6 source review; no second reviewer or qualification run",
+  "status": "SOURCE_OPEN_FINDINGS_AT_F7",
+  "scope": {
+    "head": "f7e33d38ccfdae2ef12a49d930464aa85691e3a7",
+    "branch": "codex/p6-activation-pipeline-01a20b61",
+    "parent_claim": "f117aa7865138fcfa005559eb55981fce5250ddc",
+    "source_count": 35,
+    "source_pins": [
+      {
+        "path": "deploy/router/.dockerignore",
+        "git_blob": "94d40fced90dd25391c400d3470ecdeb17358e8d",
+        "sha256": "01f332137cdd7987be833608a0933b51716f19f7b852eea2edc122eb7e42293e"
+      },
+      {
+        "path": "deploy/router/Dockerfile",
+        "git_blob": "cb3e178c70d3dc99a17e4afa48dd1c5286838852",
+        "sha256": "fdb0405e1a8b9f16344cbd3de4ec592e48bc34ecd8f9f81438b04e5c39d61f45"
+      },
+      {
+        "path": "deploy/router/brain_release.py",
+        "git_blob": "18b6030ccfa03c4cbff271762e0de3b472a8f0b8",
+        "sha256": "57425bd2ff4d96076a3df5a947d25d26695b3dde6f69cd617e284e9e3b3f951e"
+      },
+      {
+        "path": "deploy/router/safebox_state.py",
+        "git_blob": "d217fc7a831f7cbd6c8939aaa8634889bfd9dfe8",
+        "sha256": "4d3c3b1f698ee4455ee3b7bde9f22a7cc21d40905eb85dcd89c56acd840a117c"
+      },
+      {
+        "path": "deploy/router/safebox_web.py",
+        "git_blob": "43c08cb15c6ebafbc6323e1743e186f736e15f1a",
+        "sha256": "db991f48395561f3938e65d42fbd442af58e9278ecbfcd5fd2aa2ad3c7f4de14"
+      },
+      {
+        "path": "deploy/router/sbox_release.py",
+        "git_blob": "876f5ffdbbb125ee5d6232b8e82aa041b1124015",
+        "sha256": "c9880ba42ae36a7b5679762fa7f82e21b81cf99d158da4dcaff605f67cbc5da1"
+      },
+      {
+        "path": "deploy/router/supervisor.py",
+        "git_blob": "f56476bf24b2d5dd05e813447f153f2fe993c2cd",
+        "sha256": "0b4af163ab42eb1615d37b48fbe542123d8c631662635cd8fee6ec6d77e2db41"
+      },
+      {
+        "path": "deploy/router/supervisor_image.py",
+        "git_blob": "ab176f28083f68b1bd84ed669c7e3fd4f01c0418",
+        "sha256": "f68345880e0a26374abe7b35b8d0cb14db0b2b9478164f39e4ef36b23589bba7"
+      },
+      {
+        "path": "scripts/container_checks.py",
+        "git_blob": "fd4000e893ef01c2983ca232868b8fc54faae873",
+        "sha256": "3e73062d294ba9fbc8fa9f1ae14ac3cf7b8aff84eadc2623bb1c32477a9f5913"
+      },
+      {
+        "path": "scripts/deploy/build_image_context.py",
+        "git_blob": "ffb3fc216168aa80e652877405854a835ce80b27",
+        "sha256": "cc62524451a28372d134b9e59165ef9fc5d534b24d59356138afa21ccecf4833"
+      },
+      {
+        "path": "scripts/deploy/build_sbox_bootstrap.py",
+        "git_blob": "0de384e60328f4bd28220e629bc468c5eda90c25",
+        "sha256": "9a540000757c914623cb0e55022f30c524186c27ff6efda1d69d5b6d05b06cc3"
+      },
+      {
+        "path": "scripts/deploy/build_si9b_no_healthcheck.py",
+        "git_blob": "dccf7a9798dd4562c251df4d0640c3205c033a95",
+        "sha256": "c7551eadfa6222e83d59b5c50abbb25db39f204242061437c82021260c48bfbd"
+      },
+      {
+        "path": "src/trader_safebox/attestd/confirmed_slot.py",
+        "git_blob": "e55799b6209d4a334502255449a3b7a8752aae3a",
+        "sha256": "ef5d7975f730fcacb8810ceb469fcd6a314849d3adf2cd1e47cec73b52adefd5"
+      },
+      {
+        "path": "src/trader_safebox/attestd/export_owner.py",
+        "git_blob": "d52f2ad33078016190d9b6e0e20823686a0e40a5",
+        "sha256": "4e617cf736565a726eb64a27cf984cb960aa33b5185afc3ccc9cfea9abcc3b52"
+      },
+      {
+        "path": "src/trader_safebox/attestd/root_publish.py",
+        "git_blob": "0dba0f8444118fef926da547a329b6cc9d9b5f57",
+        "sha256": "4ab0952436a764b6ce84bb7a2bb1329fdfdc01e0b1cdf31be0439ceb669676b0"
+      },
+      {
+        "path": "src/trader_safebox/attestd/start_health.py",
+        "git_blob": "b0144e230205995c69ef67b9e1dc8272be67e4fb",
+        "sha256": "44201e9a4744ac9ebd6b622e94a6af887a3aec4e70db08f20ff83220beadd246"
+      },
+      {
+        "path": "src/trader_safebox/data/MANIFEST.toml",
+        "git_blob": "3a7f6f4094d0313a50e965563b4fc2815a7da3b9",
+        "sha256": "aa3d094ac04cc981de6ee4459dd55489fe4b82007cb524d3bf4e9cc8b4e9e5cd"
+      },
+      {
+        "path": "src/trader_safebox/data/peers.toml",
+        "git_blob": "6cd94465c7079792a53d62b712a530d37f46e60c",
+        "sha256": "168ebf787d7b992b2a74c5e48068191b83cfa43f876730845d79c22a96264579"
+      },
+      {
+        "path": "src/trader_safebox/gate/conn.py",
+        "git_blob": "d05108bd4430709b6119c4fcd91e1f39ff36e513",
+        "sha256": "b86bbd06fae5401e803006bd20c54dc317253391991b786d9a4b068a904a1e6e"
+      },
+      {
+        "path": "src/trader_safebox/gate/peers.py",
+        "git_blob": "67481e826c83380bf6bdeced249dcfe6d41d1e37",
+        "sha256": "362e6303e8596f412e3a34301cf0fd915520310f33865c5b77b1bec92678cfa3"
+      },
+      {
+        "path": "src/trader_safebox/gate/rootsock.py",
+        "git_blob": "5327ff04ae0beffa1f070dc7e3e72974f421a784",
+        "sha256": "406dbff33d09aec34e3ab95cd52789d7f54193c6b09415292c323f8a9572d7e7"
+      },
+      {
+        "path": "src/trader_safebox/gate/server.py",
+        "git_blob": "8040d7cd32f65432257fa22384e00007f6d6843e",
+        "sha256": "0fd76a22ddeaaeae75e66355924cf707e9b823103640105c3c13c9c09adf00f0"
+      },
+      {
+        "path": "src/trader_safebox/ledger.py",
+        "git_blob": "765c96d427d4434e3edb0d2e2f4ae06e4d88ff2f",
+        "sha256": "c58fca2c25f6fb309256b053f7c4008c1b0073b73a91c65f7313977d41ae1176"
+      },
+      {
+        "path": "src/trader_safebox/sbx.py",
+        "git_blob": "36163784b1eccee9449142eb0a88af00d0d03156",
+        "sha256": "113691206cd9f44af51ee47192efc4d4ea33ccac6c284f8fb058e38d32e6754e"
+      },
+      {
+        "path": "tests/safebox/attestd/test_export_owner.py",
+        "git_blob": "0e425edca9b3a2c828ac7d6352dca14b3e0dc443",
+        "sha256": "72594911b0c1259f0706fefabeb75dcfb5f0d13a89e9c598fd285e4f94ba557b"
+      },
+      {
+        "path": "tests/safebox/attestd/test_root_publish.py",
+        "git_blob": "7614e0fd67f74bf593ca18621b60a04efff4e428",
+        "sha256": "aa91f6f06b016937478018d0b2c7c5b79b234549c0c6e49d0edf9e8e1fd764b9"
+      },
+      {
+        "path": "tests/safebox/gate/test_peers.py",
+        "git_blob": "18d7657090a2877d3b1b3b1b86a6bfed6a5b2097",
+        "sha256": "8ca5cf8532e056e6caf6d2d677e64ecf227420f5ff7d662c781e0cc00319b493"
+      },
+      {
+        "path": "tests/unit/deploy/test_container_checks.py",
+        "git_blob": "45aa915e0801c8e83d2fc347b0f2844b9a155f68",
+        "sha256": "4d4d64d22981345d6ef29f6de5eddc3b8ffd7eab7cea3ae549743f9c77033921"
+      },
+      {
+        "path": "tests/unit/deploy/test_entrypoint_static.py",
+        "git_blob": "82b11b6cdf386e5e0616148de57cbe15815140f5",
+        "sha256": "99078e5ce71694dc052e2836c86bda450fbbd45479bcde50bc0dbc5e46814610"
+      },
+      {
+        "path": "tests/unit/deploy/test_image_context.py",
+        "git_blob": "28567143f8866e775d81a5e6cb3475c43e5ae522",
+        "sha256": "e2f437e9418d5e4f05fabe3613bea4a91b46eecb360a99aa243b49cb886a1f93"
+      },
+      {
+        "path": "tests/unit/deploy/test_image_registry_metadata.py",
+        "git_blob": "7df80f70123f62dc99793c13b7f3506453db23c0",
+        "sha256": "ee0fda6ca69e06595584a91a54ffb8157b41798b65f4f211aeb872b59d476a6e"
+      },
+      {
+        "path": "tests/unit/deploy/test_safebox_bootstrap_context.py",
+        "git_blob": "7c4c65cd58fe3ab3bbaee961b586d1a76df45520",
+        "sha256": "9abcb002d9df570e3a3849e937518f61a176dccc402b98dfe2951999c1d45586"
+      },
+      {
+        "path": "tests/unit/deploy/test_safebox_web.py",
+        "git_blob": "4deb9293bb5ab8f60bd3d854190092fea8884268",
+        "sha256": "544bd5c3539ff1a90b73586bcfcf05780869a522bacf945cc3b13aa2fcb0e7bd"
+      },
+      {
+        "path": "tests/unit/deploy/test_sbox_release.py",
+        "git_blob": "c4ed43cc28691ff51c3f13f704e55858155016dd",
+        "sha256": "a8f4603f0b8042306d499d1b25372149399b0a775cf1c78884b72e9234085b7e"
+      },
+      {
+        "path": "tests/unit/deploy/test_si9b_no_healthcheck.py",
+        "git_blob": "edcb3ce39003be0e0c797c2b976a6fbb23df241c",
+        "sha256": "6b216957192604ee33f6fb283c6567425b9357c5c816f7963ad6d960757e464e"
+      }
+    ],
+    "artifact_sha256": {
+      "SOURCE-DELIVERY.json": "3f7aa1b2f4eac84db71e7e714a7a4950252b14f529db885f4ecd72816c55aa7e",
+      "source-guard.json": "537eb9393f938f39170df96670c4fe0158be79d1e0d1d288702ae5c8f48f2589",
+      "adoption-result.json": "3af8375ea3c74a4dfdb80d9d9c4141480007e09e0896ff7123322661bbbf2484",
+      "actual-source35.full-index.patch": "5db6be709a2695e9daea672ceb51cec6917d362595c63d63b1eaac9b46a00fea"
+    }
+  },
+  "static_observations": {
+    "all35_delivery_pins_match_actual_git_blobs": true,
+    "manifest_rows": 339,
+    "manifest_hash_mismatches": [],
+    "actual_kernel_sha256": "0b4af163ab42eb1615d37b48fbe542123d8c631662635cd8fee6ec6d77e2db41",
+    "image_kernel_literal": "d61734851ed3dad679f34b7b9d215c7e301adaac7550e8746023a5b030ae3258"
+  },
+  "findings": [
+    {
+      "id": "ACTIVATION-01",
+      "priority": "P1",
+      "state": "OPEN_AT_F7",
+      "path": "deploy/router/supervisor_image.py",
+      "line": 50,
+      "cause": "Actual IMAGE Kernel pin is d61734851ed3dad679f34b7b9d215c7e301adaac7550e8746023a5b030ae3258 but actual supervisor.py hashes to 0b4af163ab42eb1615d37b48fbe542123d8c631662635cd8fee6ec6d77e2db41. Original load_kernel therefore refuses healthy startup.",
+      "bounded_fix": "After final Kernel repairs, refresh real IMAGE pin and actual relay consumer under the released one-row lease.",
+      "causal_oracle": "Original IMAGE physical hash check must accept exact final Kernel bytes; no reviewer runtime executed."
+    },
+    {
+      "id": "ACTIVATION-02",
+      "priority": "P2",
+      "state": "OPEN_AT_F7",
+      "path": "deploy/router/sbox_release.py",
+      "line": 634,
+      "cause": "All OSError/SupervisorError observations become absent; malformed boot grammar can become different-boot absence; leader death or reused birth does not prove original PGID/session empty.",
+      "bounded_fix": "Strict record grammar; accept only genuine disappearance, refuse EIO/EACCES/malformed uncertainty; bounded native full-group/session census before modifying STATE/current or permissions, no numeric prior PID signaling.",
+      "causal_oracle": "EIO/malformed record and dead-leader/live-group controls refuse before mutation; genuinely absent empty owner remains admissible."
+    },
+    {
+      "id": "ACTIVATION-03",
+      "priority": "P1",
+      "state": "OPEN_AT_F7",
+      "path": "deploy/router/sbox_release.py",
+      "line": 377,
+      "cause": "Actual group is retained in Activation.jobs only after _fork_exec returns. Original partial-spawn rollback leaves group/leader owned for central cleanup; if physical reap also refuses, parent can lose debt and release lock. WebOwner.start similarly can fail before Activation.web assignment while its close cannot confirm retirement.",
+      "bounded_fix": "Retain actual job group and WebOwner before child birth/factory failure; release only on proven physical retirement, preserve primary plus cleanup debt.",
+      "causal_oracle": "Partial-birth and failed WebOwner factory with refused retirement retain actual group/owner and lock until confirmed cleanup.",
+      "related": {
+        "path": "deploy/router/safebox_web.py",
+        "line": 482
+      }
+    },
+    {
+      "id": "ACTIVATION-04",
+      "priority": "P2",
+      "state": "OPEN_AT_F7",
+      "path": "src/trader_safebox/gate/server.py",
+      "line": 1221,
+      "cause": "Owned listening FD and current same-UID socket pathname are checked separately; original bound pathname inode is not retained. A replaced pathname can be reported healthy while the original unlinked listener still listens.",
+      "bounded_fix": "Capture actual bound pathname identity at original bind and compare at read/recheck while retaining existing native FD and ownership checks.",
+      "causal_oracle": "Real AF_UNIX replacement path refuses; original bound listener remains healthy."
+    },
+    {
+      "id": "ACTIVATION-05",
+      "priority": "P2",
+      "state": "OPEN_AT_F7",
+      "path": "deploy/router/sbox_release.py",
+      "line": 481,
+      "cause": "Pre-connect timeout/cancellation sample is reused by sendmsg/sendall after connect and peer checks; deadline expiry or cancellation after connect can still send request bytes/SCM_RIGHTS.",
+      "bounded_fix": "Sample cancellation and remaining absolute budget, set current timeout before EACH sendmsg/sendall without deadline renewal.",
+      "causal_oracle": "After-connect cancellation/clock expiry sends zero request bytes/descriptors; normal exchange preserves one absolute budget."
+    }
+  ],
+  "notes": [
+    "Source owner separately reported measured cleanup339 primary/independent-close cases. Exact raw evidence and repaired controls remain pending; this artifact does not invent their counts or a causal path.",
+    "Initial Source35 safety/healthy-path audit is complete. No additional concrete finding identified beyond reported groups; repaired actual source and future actual TLS43 join need changed-input review.",
+    "Ledger.first_row verifies its full chain in the same transaction; no metadata/financial audit scope expansion is requested.",
+    "Original keys, peer credentials, real OS/FD ownership, physical IMAGE hashes, deadlines and cleanup stay; cancelled own-Code/DATA/donor fences are not requested."
+  ],
+  "acceptance_limits": {
+    "reviewer_product_tests": "NOT_RUN",
+    "reviewer_Docker_native_SSH_ACK_cleanup": "NOT_PERFORMED",
+    "production_timing": "UNQUALIFIED_NONE",
+    "actual_TLS_inputs_device_trust": "UNKNOWN",
+    "actual_1010_1012_confirmed_STATE_SF1": "OPEN",
+    "default_PAPER_durable_restart_recovery": "OPEN",
+    "whole_B_requiredA_native_finaltrain_release_deploy_phase": "OPEN",
+    "future_TLS43": "NOT_YET_REVIEWED_OR_CLOSED"
+  },
+  "coordination": {
+    "source_owner": "/root/p6_activation_pipeline",
+    "native_targets": {
+      "P5": "test3",
+      "P6": "test",
+      "P7": "test2"
+    },
+    "capacity": 3,
+    "reviewer_native_jobs": 0
+  },
+  "sync": "Start sync terminal LOCK_HELD observed, lock preserved; finish sync reported separately."
+}

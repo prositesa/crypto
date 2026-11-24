@@ -1,0 +1,32 @@
+{
+  "format": "p7.image-mode.first-measured-failure.v1",
+  "at_utc": "2026-11-24T11:44:50.489987+00:00",
+  "job": "P7-IMAGE-MODE-ADF1-B-20261124",
+  "job_terminal": false,
+  "source_head": "adf1d79d57c4456325b4d75fc44669e63951fe5f",
+  "base": "7d1c5a55c670b3092b1f8d0a6ffc86f82388e922",
+  "first_failed_node": "tests/architecture/test_ctl_risk_scope.py::test_actual_public_risk_check_loads_no_credentials_in_a_cold_interpreter",
+  "actual_cause": "cold subprocess fails in risk_gate_observer._original_codes at source SHA equality before actual public risk call",
+  "literal_expected_sha256": "fd69452270433d1a975246f19382b153bb6388289cb83e6520359be2d9102b8f",
+  "provenance": [
+    {
+      "path": "tests/unit/ctl/risk_gate_observer.py",
+      "head_sha256": "fb5549181b1f21e3576a35df38f58338cbb1e46ddf67e022705e4e456ba6efb8",
+      "base_sha256": "fb5549181b1f21e3576a35df38f58338cbb1e46ddf67e022705e4e456ba6efb8",
+      "byte_identical_to_base": true
+    },
+    {
+      "path": "tests/architecture/test_ctl_risk_scope.py",
+      "head_sha256": "bd625d570199a459f9fa4687ee5239a87f3b0529167def6f38e2aadfcee86bb1",
+      "base_sha256": "bd625d570199a459f9fa4687ee5239a87f3b0529167def6f38e2aadfcee86bb1",
+      "byte_identical_to_base": true
+    },
+    {
+      "path": "src/trader_domain/risk_evaluate.py",
+      "head_sha256": "fbe20ba3a789b245ffd440cb35d115d57511eb6a2a4ad85ae9148ded4cb83aca",
+      "base_sha256": "fbe20ba3a789b245ffd440cb35d115d57511eb6a2a4ad85ae9148ded4cb83aca",
+      "byte_identical_to_base": true
+    }
+  ],
+  "limit": "Read-only source/hash diagnosis, no baseline runtime rerun; no source edit, exclusion, retry or native/phase acceptance."
+}

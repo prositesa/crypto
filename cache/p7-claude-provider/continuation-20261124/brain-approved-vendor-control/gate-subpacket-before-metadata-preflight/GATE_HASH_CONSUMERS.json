@@ -1,0 +1,152 @@
+{
+  "base_projection": "4177daafeb8bc5ec4c1b5c1b890641a857508b29 + immutable brain-role-native-control.full-index.patch",
+  "protected_byte_identical": [
+    "_ROOT_ROLE_CLEAN",
+    "_ROOT_ROLE_MKRUN",
+    "_ROOT_NATIVE_NAMESPACE_SOURCE",
+    "RouterLock",
+    "_RootRoleScope",
+    "_root_role_inner_retire",
+    "_root_role_host_cleanup",
+    "root_role_clean_command",
+    "root_role_start_command",
+    "root_role_mkrun_command",
+    "check_target",
+    "target_command",
+    "target_answer_problems"
+  ],
+  "changed_source_segments": [
+    {
+      "name": "RouterJob",
+      "before_sha256": "8809aff1110c2cb55c28139e3930ce79d3c89e9a413836bed73458b650616db8",
+      "after_sha256": "512cfd37193c185657969dc20758392b129f29a505bde3fdbf58ed63e6061bd4",
+      "consumers": []
+    },
+    {
+      "name": "_InstalledRoleControl",
+      "before_sha256": "e8aae0fda2b1ee9177b6ba452f9e0e72f00bfcde1ae89690c07ac10148584af4",
+      "after_sha256": "4cdbabe277e08494731ed0e150429505e1bd90a96f106f43d60568eb84b5960c",
+      "consumers": []
+    },
+    {
+      "name": "_PUBLIC_NATIVE_CASES",
+      "before_sha256": "bae0bdd8f4580a0ee93cb6e30ed2955e601517981cf0475be02bcf9251a99656",
+      "after_sha256": "28a432de3a109a8e74fdd4f5462b6d2bbe0da7379b7becb21902b48fb6432ffe",
+      "consumers": []
+    },
+    {
+      "name": "_ROOT_ROLE_CASES",
+      "before_sha256": "160943f16127bc58c65015eb7662eef4bd6650a435e62667a9a71b32875d0220",
+      "after_sha256": "571f4cd63347d5be88544fb09894f4b95be33379b0ef07bb3750704b6e6e02f1",
+      "consumers": []
+    },
+    {
+      "name": "_ROOT_ROLE_START",
+      "before_sha256": "855e0c65b495dd7d71662f9c5da0586e86c6d312b4f7bf21f2a48afd57a352f3",
+      "after_sha256": "ddcde7441df7326944c1a47d65bbf219e9111cab5c39b3993d99ac20fa786835",
+      "consumers": [
+        {
+          "path": "tests/unit/scaffold/test_linux_gate_retire.py",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "_RootRoleFence",
+      "before_sha256": "351f236926082c6a780387767d1c0e4af0bedcf67c28d3496f8af23f43dd444e",
+      "after_sha256": "a85ce7526d98fd4b074bf6929d33808ec600e277863eca346280adf62338def4",
+      "consumers": [
+        {
+          "path": "tests/unit/scaffold/test_linux_gate_retire.py",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "_parser",
+      "before_sha256": "bc3f291b29cb346de838fb26328850a2aeb81935e250185da9593ef1d875294c",
+      "after_sha256": "2c36583138743a2b81e750a639ae2eb2d8a4d38e0a04f7f58a04402b420cd472",
+      "consumers": []
+    },
+    {
+      "name": "_release_prefix_absence",
+      "before_sha256": "278ce2a2b81bc004523a459598c8e37af197419bde9c013f46cae42edc1a028e",
+      "after_sha256": "016daaa07e516f5bab97b8f109605e5dbf0ee4163ec3a3cd4a3eed55ddef54a4",
+      "consumers": []
+    },
+    {
+      "name": "_release_prepare_courier",
+      "before_sha256": "18993313bc81a63d6fc34a5db158e08cb43d785348d626f7a95ba672895f64b8",
+      "after_sha256": "41e12175ca05a602a6f31df83de0d2e5ff06d7a6c302180739ac71df65b6aa28",
+      "consumers": []
+    },
+    {
+      "name": "_release_public_pack",
+      "before_sha256": "d62e573d7ae1e6a1dde3ca9ffc39e8894fab45a390ce28cca52f3e8b1b0dec71",
+      "after_sha256": "1f9765d245a0da654c717ac752f9305a73123e3d0fdad9c66beb7db31359efd0",
+      "consumers": []
+    },
+    {
+      "name": "_root_role_case",
+      "before_sha256": "b3e7817646152384413e940f68d7212a8fe17f5bd9909e303ec6f86d9da22d4b",
+      "after_sha256": "d8488b377159c3438177eea0664fbec77200130ae1a1bb68b6321a7bfdac1cd3",
+      "consumers": []
+    },
+    {
+      "name": "brain_cli_native_findings",
+      "before_sha256": "392a3b915d30157c5bc3a21ed50013aa689fd114b772f9c09bf31097909be445",
+      "after_sha256": "57fdec01d842f5b4466b5bbc82d623d8c0782458a08f3ed9bdccd9e94c84ca32",
+      "consumers": []
+    },
+    {
+      "name": "router_main",
+      "before_sha256": "7e68ca4ba75d9af2e730efa2c46119a4173bc17ed5ca37a27418ae2d82cf706a",
+      "after_sha256": "f9d6f7aba29f3432dc430d887384148ff3e10e3fdbe38fe8fcace3073d7eee14",
+      "consumers": [
+        {
+          "path": "tests/unit/scaffold/test_linux_gate_precondition.py",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "router_role_inner_main",
+      "before_sha256": "63b8bf2afcd5a287912339593e89619af220d32dda2d6e56d0cba6e7f92a56ad",
+      "after_sha256": "b9077b9f273c5a7591fa2a0cfed61ca3d4755ae1f8364cd599f90b6b5ae4ec07",
+      "consumers": [
+        {
+          "path": "tests/unit/scaffold/test_linux_gate_retire.py",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "router_role_main",
+      "before_sha256": "d7ac764c0cf8c04cefcd4092452af5daecc4d2aa081fe8b2c9136640fb08031c",
+      "after_sha256": "1b0422d598abf84ef7d6c9f6976559e9f96fa005b0713ad4015d6b4df5fd07ce",
+      "consumers": []
+    }
+  ],
+  "bootstrap_ast_proof": {
+    "parses": true,
+    "only_added_definition": "approved_payload_rows",
+    "only_changed_definitions": [
+      "rows_ok",
+      "unpack"
+    ],
+    "all_other_definitions_byte_equivalent_ast": [
+      "_native_namespace_view",
+      "check_timer",
+      "close_owned",
+      "identity",
+      "pairs",
+      "path_ok",
+      "read",
+      "refuse"
+    ],
+    "only_other_change": "payload unpack receives approved metadata decision; source unpack unchanged",
+    "native180_seconds_unchanged": true,
+    "payload_pack128MiB_unchanged": true,
+    "source_member32MiB_default_unchanged": true
+  }
+}

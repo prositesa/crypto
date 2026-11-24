@@ -1,0 +1,26 @@
+{
+  "decision": "PUBLIC-SESSION-CLEANUP-FULL-RECHECK-20261124",
+  "head": "654a9acf81603ea25c2e8361561ce9ef74d70dc0",
+  "old_source": "6d2cc2f86d69ca88bdee832cd83d2179f5131562",
+  "delta_affected_paths": [
+    "tests/unit/scaffold/test_owned_subprocess.py",
+    "tests/unit/scaffold/test_public_market_reconcile.py",
+    "tests/unit/scaffold/test_public_market_reconcile_loop.py",
+    "tests/unit/scaffold/test_public_market_startup.py"
+  ],
+  "outside_delta_recorded_failure": [
+    {
+      "id": "tests/unit/scaffold/test_public_market_recorder_recovery.py::test_interrupted_catchup_keeps_frontier_and_resumes_actual_saved_page[before_cursor]",
+      "kind": "failed",
+      "fingerprint": "80215ae6472d718892f3004ca8ed0586ac03298d43a990766dc8b21554265f0a",
+      "lines": [
+        "E           ResourceWarning: subprocess 9438 is still running",
+        "E                   pytest.PytestUnraisableExceptionWarning: Exception ignored while calling deallocator <function Popen.__del__ at 0x?>: None"
+      ]
+    }
+  ],
+  "measured_reason": "Kernel child-census failure leaked Popen objects/processes; deferred ResourceWarning failed an unrelated recorder_recovery case outside the four import-graph paths. A passing focused owner control alone does not prove a whole-session warning/cleanup repair.",
+  "plan": "Keep every original6d result unchanged (fullx86A516/B1740GREEN, nativeBRED1651/11/17). Final new four shared qualifications use PR merge-base3721 full affected set, not just delta4; first nativeA still required. This is a concrete unresolved cross-module resource concern, not repetition due only to a moved Git head.",
+  "business_payload_changed": false,
+  "phase_acceptance": false
+}

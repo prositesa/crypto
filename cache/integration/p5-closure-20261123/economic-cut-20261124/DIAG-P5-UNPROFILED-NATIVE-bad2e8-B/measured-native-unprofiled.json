@@ -1,0 +1,131 @@
+{
+  "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+  "head": "bad2e8c042dda4d12256462b649c0e1522725446",
+  "label": "DIAG-P5-UNPROFILED-NATIVE-bad2e8-B",
+  "target": "test3",
+  "verdict": "RED",
+  "outcomes": {
+    "failed": 1
+  },
+  "pytest_seconds": 76.63,
+  "runner_pytest_seconds": 80.8,
+  "first_observed_failure": {
+    "stage": "engine.submit return / fixture market_refresh.py90",
+    "status": "REFUSED",
+    "code": "RISK.CALC_FAILURE",
+    "assertion": "Expected RECORDED; actual REFUSED/CALC_FAILURE"
+  },
+  "earlier_genuine_path": [
+    "initial intake answer and approval; approval.verify()",
+    "actual SETTING_LEVERAGE write ACCEPTED and dispatch OBSERVED/SENT",
+    "coordinator.prepare returned SettingsVerdict.READY"
+  ],
+  "handoff_forwarder_rows": [
+    {
+      "cutoff": 253641223086657,
+      "deadline": 253647223086657,
+      "key": "DispatchKey(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', purpose=<DispatchPurpose.SETTING_LEVERAGE: 'SETTING_LEVERAGE'>, attempt=0, slice=0)",
+      "latest_sign": 253647223086657,
+      "now": 253638170700365,
+      "stage": "dispatch-enter",
+      "state": "CREATED",
+      "uncertainty_limit": 1000000000
+    },
+    {
+      "outcome": "ClassifiedWriteOutcome(outcome_class=<OutcomeClass.ACCEPTED: 'ACCEPTED'>, rule='write:accepted:paper:durable_reply', http_status=200, exchange_code=None, retry_after_s=None, segment=<ContractVenue.USD_M: 'USD_M'>, reason_code=None, needs_clock_resync=False, guard_code=None, refusal_kind=None, retry_after_ms=None, not_ready=None)",
+      "snapshot": "scope=VenueScope(book=<RiskBook.PAPER: 'PAPER'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>) kind=<ConfigKind.SYMBOL_CONFIG: 'SYMBOL_CONFIG'> key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT') leverage=1 margin_type=<MarginType.ISOLATED: 'ISOLATED'> dual_side_position=None multi_assets_margin=None trading_status=None brackets=None maker_commission=None taker_commission=None",
+      "stage": "write-result"
+    },
+    {
+      "dispatch_stage": "OBSERVED",
+      "key": "DispatchKey(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', purpose=<DispatchPurpose.SETTING_LEVERAGE: 'SETTING_LEVERAGE'>, attempt=0, slice=0)",
+      "now": 253643601393924,
+      "result": "VenueResult(outcome=ClassifiedWriteOutcome(outcome_class=<OutcomeClass.ACCEPTED: 'ACCEPTED'>, rule='write:accepted:paper:durable_reply', http_status=200, exchange_code=None, retry_after_s=None, segment=<ContractVenue.USD_M: 'USD_M'>, reason_code=None, needs_clock_resync=False, guard_code=None, refusal_kind=None, retry_after_ms=None, not_ready=None), snapshot=VenueConfig(scope=VenueScope(book=<RiskBook.PAPER: 'PAPER'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), kind=<ConfigKind.SYMBOL_CONFIG: 'SYMBOL_CONFIG'>, key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), leverage=1, margin_type=<MarginType.ISOLATED: 'ISOLATED'>, dual_side_position=None, multi_assets_margin=None, trading_status=None, brackets=None, maker_commission=None, taker_commission=None), native_code=None)",
+      "stage": "dispatch-result",
+      "state": "SENT"
+    }
+  ],
+  "system_dispatch_coordinates": {
+    "start_ns": 253638170700365,
+    "cutoff_ns": 253641223086657,
+    "effective_reply_deadline_ns": 253647223086657,
+    "observed_return_ns": 253643601393924,
+    "start_remaining_to_cutoff_ms": 3052.386292,
+    "dispatch_inclusive_ms": 5430.693559,
+    "observed_return_remaining_to_reply_deadline_ms": 3621.692733,
+    "meaning": "Unchanged dispatch.py292-327 awaits actual claim before cutoff and checks actual now again before _write; the actual ACCEPTED write therefore demonstrates that sending claim/window was passed. Reply can complete later under the separate existing effective reply deadline. Exact TX1/TX2 phase durations were not instrumented."
+  },
+  "measurement_prefix_counts": {
+    "SYSTEM-COMPONENT-COST-DIAG": 0,
+    "SYSTEM-BOUNDARY-DIAG": 0,
+    "SETTING-ORIGIN-COST-DIAG": 0,
+    "NATIVE-RISK-FIRST-CAUSE-DIAG": 0,
+    "ORIGIN-CALL-DIAG": 0
+  },
+  "what_is_not_proven": [
+    "No PRIMARY handoff row/protection horizon was reached; root cause of returned CALC_FAILURE is unknown from these first-error dispatch forwarders.",
+    "Saved faulthandler stack places one Writer snapshot in configuration check_executable/risk replay strict model decode/hash; counts/cost/causal association to returned refusal are unmeasured.",
+    "No inference that instrumentation caused previous57ms native handoff overrun; actual test3 user reset and lower before load are additional environmental differences. No whole PAPER/native acceptance.",
+    "Future full action/retry facade and prePRIMARY producer work are separate, absent from this exact source."
+  ],
+  "correction": "A preliminary first100-line stdout excerpt missed later captured HANDOFF output. Complete original raw reports contain all3 SYSTEM rows; the earlier no-HANDOFF/no-SYSTEM statement was explicitly corrected to Root before final receipt. Original logs/archive were never altered.",
+  "limits_unchanged": {
+    "system_handoff_ms": 6000,
+    "protection_read_ms": 5000
+  },
+  "before_load": {
+    "target": "test3",
+    "command": "cat /proc/loadavg",
+    "start_utc": "2026-11-24T11:24:46.738017+00:00",
+    "end_utc": "2026-11-24T11:24:46.879173+00:00",
+    "exit": 0,
+    "output": "0.73 0.88 0.97 1/342 348\n"
+  },
+  "after_load": {
+    "target": "test3",
+    "command": "cat /proc/loadavg",
+    "start_utc": "2026-11-24T11:28:13.598655+00:00",
+    "end_utc": "2026-11-24T11:28:13.753125+00:00",
+    "exit": 0,
+    "output": "1.23 1.09 1.04 2/356 490\n"
+  },
+  "before_processes": {
+    "target": "test3",
+    "command": "ps -eo pid,ppid,etimes,comm,args",
+    "start_utc": "2026-11-24T11:24:46.879835+00:00",
+    "end_utc": "2026-11-24T11:24:47.020204+00:00",
+    "exit": 0,
+    "output": "  PID  PPID ELAPSED COMMAND         COMMAND\n    1     0     687 trader-vps-entr /bin/sh /usr/local/sbin/trader-vps-entrypoint\n   68     1     687 sed             sed -u s/\\r$//\n   69     1     687 sshd            sshd: /usr/sbin/sshd -D -e [listener] 0 of 10-60 startups\n  335    69     231 sshd-session    sshd-session: trader [priv]\n  337   335     231 sshd-session    sshd-session: trader@notty\n  339    69       0 sshd-session    sshd-session: root [priv]\n  341   339       0 sshd-session    sshd-session: root@notty\n  345    69       0 sshd-session    sshd-session: root [priv]\n  347   345       0 sshd-session    sshd-session: root@notty\n  349    69       0 sshd-session    sshd-session: root [priv]\n  351   349       0 sshd-session    sshd-session: root@notty\n  352   351       0 ps              ps -eo pid,ppid,etimes,comm,args\n",
+    "python_processes": []
+  },
+  "after_processes": {
+    "target": "test3",
+    "command": "ps -eo pid,ppid,etimes,comm,args",
+    "start_utc": "2026-11-24T11:28:13.753806+00:00",
+    "end_utc": "2026-11-24T11:28:13.906490+00:00",
+    "exit": 0,
+    "output": "  PID  PPID ELAPSED COMMAND         COMMAND\n    1     0     894 trader-vps-entr /bin/sh /usr/local/sbin/trader-vps-entrypoint\n   68     1     894 sed             sed -u s/\\r$//\n   69     1     894 sshd            sshd: /usr/sbin/sshd -D -e [listener] 0 of 10-60 startups\n  339    69     207 sshd-session    sshd-session: root [priv]\n  341   339     207 sshd-session    sshd-session: root@notty\n  345    69     207 sshd-session    sshd-session: root [priv]\n  347   345     207 sshd-session    sshd-session: root@notty\n  349    69     206 sshd-session    sshd-session: root [priv]\n  351   349     206 sshd-session    sshd-session: root@notty\n  353    69     179 sshd-session    sshd-session: root [priv]\n  355   353     179 sshd-session    sshd-session: root@notty\n  359    69     124 sshd-session    sshd-session: root [priv]\n  361   359     124 sshd-session    sshd-session: root@notty\n  366    69     124 sshd-session    sshd-session: root [priv]\n  368   366     124 sshd-session    sshd-session: root@notty\n  473    69      32 sshd-session    sshd-session: root [priv]\n  475   473      32 sshd-session    sshd-session: root@notty\n  477    69      31 sshd-session    sshd-session: root [priv]\n  479   477      31 sshd-session    sshd-session: root@notty\n  481    69       0 sshd-session    sshd-session: root [priv]\n  483   481       0 sshd-session    sshd-session: root@notty\n  487    69       0 sshd-session    sshd-session: root [priv]\n  489   487       0 sshd-session    sshd-session: root@notty\n  491    69       0 sshd-session    sshd-session: root [priv]\n  493   491       0 sshd-session    sshd-session: root@notty\n  494   493       0 ps              ps -eo pid,ppid,etimes,comm,args\n",
+    "python_processes": []
+  },
+  "receipt": {
+    "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+    "state": "TERMINAL",
+    "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+    "exit": 1
+  },
+  "archive": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P5-UNPROFILED-NATIVE-bad2e8-B.zip",
+    "sha256": "a7bee7947a8a02d4d55bb793ca6520c6ab313fee28ace7f9ff99dcf82de51d04",
+    "terminal_summary": true
+  },
+  "cleanup": {
+    "frozen": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P5-UNPROFILED-NATIVE-bad2e8-B",
+    "removed": true,
+    "native_removed": true,
+    "post_target_python_processes": [],
+    "terminal_exit": 1,
+    "scope": "DIAGNOSTIC_NOT_QUALIFYING"
+  },
+  "raw_reports_sha256": "a7abc4355d0474faad67ab8e06d015a681cdd875a4ce291c6843c04f7c9678ec",
+  "resource_release": "Explicit test3 release sent to Root for Data nativeA after terminal archive/removal and actual zero-Python postprocess snapshot; no further Core native queued"
+}

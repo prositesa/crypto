@@ -1,0 +1,1554 @@
+diff --git a/deploy/router/.dockerignore b/deploy/router/.dockerignore
+index 94d40fced90dd25391c400d3470ecdeb17358e8d..d81acd619fae759681d588dd045924bc2314dde2 100644
+--- a/deploy/router/.dockerignore
++++ b/deploy/router/.dockerignore
+@@ -22,8 +22,10 @@
+ !brain_runtime_policy.py
+ !brain_account_operations.py
+ !safebox_state.py
++!safebox_tls.py
+ !safebox_web.py
+ !sbox_release.py
++!sbox_tls_control.py
+ !release_manifest.py
+ !trader_release.py
+ !context-manifest.json
+diff --git a/deploy/router/Dockerfile b/deploy/router/Dockerfile
+index cb3e178c70d3dc99a17e4afa48dd1c5286838852..ef8926bf8382669e1244762502ba8c73b8436e71 100644
+--- a/deploy/router/Dockerfile
++++ b/deploy/router/Dockerfile
+@@ -100,7 +100,7 @@ RUN set -eux; \
+     done
+ COPY --chmod=0644 brain_spawn_helper.py brain_root_policy.py brain_release.py /usr/local/lib/trader-vps/
+ COPY --chmod=0644 brain_account_operations.py /usr/local/lib/trader-vps/
+-COPY --chmod=0644 safebox_state.py safebox_web.py sbox_release.py /usr/local/lib/trader-vps/
++COPY --chmod=0644 safebox_state.py safebox_tls.py safebox_web.py sbox_release.py sbox_tls_control.py /usr/local/lib/trader-vps/
+ # SI9 ADV-12 first-start key owners (sbgk 1011, bench 1210) and Root's init step-0 pin publication.
+ COPY --chmod=0644 adv12_keyowner.py adv12_pins.py /usr/local/lib/trader-vps/
+ COPY --chown=0:0 --chmod=0555 brain_account_homes.py brain_clock_probe.py /usr/local/lib/trader-vps/
+diff --git a/deploy/router/sbox_release.py b/deploy/router/sbox_release.py
+index 876f5ffdbbb125ee5d6232b8e82aa041b1124015..a028bb1376d7a932d15ca169b70f40a64c566896 100644
+--- a/deploy/router/sbox_release.py
++++ b/deploy/router/sbox_release.py
+@@ -553,9 +553,14 @@ def _request(  # noqa: C901 -- One actual bounded native owner/framing transacti
+ class Activation:
+     """One Root transaction inside the original sbox child owner, not another supervisor."""
+ 
+-    def __init__(self, kernel: object, timing: Timing) -> None:
++    def __init__(self, kernel: object, timing: Timing | None) -> None:
+         self.kernel = cast("ModuleType", kernel)
+-        self.timing = timing
++        self._timing = timing
++        self.setup_only = True
++        self.restart_requested = False
++        self.metadata: tuple[int, int, int] | None = None
++        self.setup_inputs: tuple[tuple[int, ...] | None, ...] | None = None
++        self.setup_reason = "SBOX_SETUP_UNQUALIFIED"
+         self.lock = -1
+         self.web: WebOwner | None = None
+         self.jobs: list[tuple[object, object]] = []
+@@ -577,11 +582,28 @@ class Activation:
+     def is_cancelled(self) -> bool:
+         return self.cancelled
+ 
++    @property
++    def timing(self) -> Timing:
++        if self._timing is None:
++            raise SboxReleaseError("SBOX_ACTIVATION_TIMING_UNQUALIFIED")
++        return self._timing
++
+     def retirement_deadline(self, now: int) -> int:
+-        return now + self.timing.retire_ms * NS
++        # The setup stage owns no web/helper job; original child retirement stays
++        # with the original supervisor purpose-specific grace.
++        return now if self._timing is None else now + self._timing.retire_ms * NS
+ 
+     @property
+     def command(self) -> tuple[str, ...]:
++        if self.setup_only:
++            return (
++                str(IMAGE / "venv/bin/python"),
++                "-I",
++                "-B",
++                "-m",
++                "trader_safebox.bootstrap",
++                "--tls-setup",
++            )
+         return (
+             str(ROOT / self.sv / "venv/bin/python"),
+             "-I",
+@@ -594,10 +616,102 @@ class Activation:
+     def fds(self) -> tuple[int, ...]:
+         return () if self.web is None else tuple(self.web.fds)
+ 
++    def _close_metadata(self) -> None:
++        held, self.metadata = self.metadata, None
++        failure: OSError | None = None
++        for descriptor in held or ():
++            try:
++                os.close(descriptor)
++            except OSError as error:
++                failure = failure or error
++        if failure is not None:
++            raise failure
++
++    def _setup_snapshot(self) -> tuple[tuple[int, ...] | None, ...]:
++        # Cheap actual configuration identities. Expensive TLS/ledger setup is
++        # never retried until a real input changes or a fresh Root start occurs.
++        paths = (
++            tuple(
++                Path("/data/sb/trust/sbweb-tls") / name
++                for name in ("key.pem", "cert.pem", "ca.pem", "setup.json")
++            )
++            + tuple(ROOT / name for name in ("INIT_RESULT", "INIT_INTENT", "INIT_BASIS"))
++            + (Path("/data/sb/trust/pins.json"),)
++        )
++        rows: list[tuple[int, ...] | None] = []
++        for path in paths:
++            try:
++                rows.append(_snapshot(path.lstat()))
++            except FileNotFoundError:
++                rows.append(None)
++        return tuple(rows)
++
++    def _eligible(self) -> bool:
++        self._close_metadata()
++        held = None
++        try:
++            web_setup = _module("safebox_web")
++            web_setup.validate_setup(web_setup.TlsFiles())
++            state = _module("safebox_state")
++            held = state.open_init_metadata()
++            if held is None:
++                raise SboxReleaseError("SBOX_SETUP_BINDING_UNFINALIZED")
++            if self._timing is None:
++                self._timing = Timing.production()
++        except (OSError, ValueError, RuntimeError) as error:
++            text = str(error)
++            self.setup_reason = (
++                text
++                if re.fullmatch(r"SBOX_[A-Z0-9_]+", text)
++                else "SBOX_SETUP_CONFIGURATION_UNQUALIFIED"
++            )
++            sys.stderr.write(self.setup_reason + "\n")
++            return False
++        else:
++            self.metadata = cast("tuple[int, int, int]", held)
++            held = None
++            return True
++        finally:
++            for descriptor in held or ():
++                os.close(descriptor)
++
+     def prepare(self) -> None:
+         _root()
+-        web_setup = _module("safebox_web")
+-        web_setup.validate_setup(web_setup.TlsFiles())
++        self._check_prior_owners()
++        self.restart_requested = False
++        self.setup_inputs = self._setup_snapshot()
++        if not self._eligible():
++            self.setup_only = True
++            self._setup_runtime_directory()
++            return
++        # This invocation starts AFTER the old setup group was fully retired.
++        # Fresh preflight/metadata precede every STATE/slot effect and capture a
++        # new startup deadline; an operator's idle setup time is never borrowed.
++        self.setup_only = False
++        self.began = None
++        self._prepare_active()
++
++    def _setup_runtime_directory(self) -> None:
++        runtime = Path("/run/sbox-local")
++        descriptor = os.open(runtime, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC)
++        try:
++            before = os.fstat(descriptor)
++            if not stat.S_ISDIR(before.st_mode) or (
++                before.st_uid,
++                before.st_gid,
++                stat.S_IMODE(before.st_mode),
++            ) not in {(SBOX_UID, SBOX_UID, 0o700), (SBOX_UID, WEB_UID, 0o750)}:
++                raise SboxReleaseError("SBOX_SETUP_LOCAL_DIRECTORY_REFUSED")
++            os.fchown(descriptor, SBOX_UID, SBOX_UID)
++            os.fchmod(descriptor, 0o700)
++            os.fsync(descriptor)
++            after = runtime.lstat()
++            if (after.st_dev, after.st_ino) != (before.st_dev, before.st_ino):
++                raise SboxReleaseError("SBOX_SETUP_LOCAL_DIRECTORY_CHANGED")
++        finally:
++            os.close(descriptor)
++
++    def _prepare_active(self) -> None:
+         raw_mounts = Path("/proc/self/mountinfo").read_bytes()
+         if len(raw_mounts) > 1024 * 1024:
+             raise SboxReleaseError("SBOX_ACTIVATION_MOUNT_REFUSED")
+@@ -737,6 +851,9 @@ class Activation:
+             or self.kernel._proc_group_record(pid)[3] != start
+         ):
+             raise SboxReleaseError("SBOX_ACTIVATION_CHILD_NOT_LIVE")
++        if self.setup_only:
++            self._setup_tick()
++            return
+         if not self.owner_written:
+             _atomic(
+                 "STARTUP_OWNER",
+@@ -780,6 +897,13 @@ class Activation:
+             return
+         self._export_current(pid, health)
+ 
++    def _setup_tick(self) -> None:
++        inputs = self._setup_snapshot()
++        if inputs != self.setup_inputs:
++            self.setup_inputs = inputs
++            if self._eligible():
++                self.restart_requested = True
++
+     def _provision_web_access(self, pid: int, start: int, deadline: int) -> bool:
+         for address in (
+             "/run/trader-sbox/sbox.sock",
+@@ -1019,11 +1143,12 @@ class Activation:
+         if self.lock >= 0:
+             os.close(self.lock)
+             self.lock = -1
++        self._close_metadata()
+ 
+ 
+ def prepare(kernel: object, *, timing: Timing | None = None) -> Activation:
+     """Construct the transaction; the original signal-owning loop calls .prepare."""
+-    return Activation(kernel, Timing.production() if timing is None else timing)
++    return Activation(kernel, timing)
+ 
+ 
+ def approval_key_init(kernel: object, live_role: Mapping[str, object]) -> dict[str, object]:
+diff --git a/deploy/router/sbox_tls_control.py b/deploy/router/sbox_tls_control.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..6ff7631c990f710735633e55f160017f300bd9dc
+--- /dev/null
++++ b/deploy/router/sbox_tls_control.py
+@@ -0,0 +1,214 @@
++#!/usr/local/bin/python3
++# ruff: noqa: SLF001 -- This fixed Root composition reuses the original held metadata/peer/framing contracts.
++"""Explicit Root TLS action in the authenticated IMAGE interpreter, never startup.
++
++No vault credential is obtained by this wrapper. The existing Root-owned1010
++setup worker retains its original opaque intake; only CSR/certificates cross.
++"""
++
++from __future__ import annotations
++
++import array
++import importlib.util
++import json
++import os
++import socket
++import stat
++import sys
++from pathlib import Path
++from typing import TYPE_CHECKING, Final, cast
++
++if TYPE_CHECKING:
++    from collections.abc import Callable, Mapping
++    from types import ModuleType
++
++LIB: Final = Path("/usr/local/lib/trader-vps")
++TLS_INIT_MS: Final[int | None] = None  # Actual Linux/native measurement must qualify this job.
++_LIMIT: Final = 65_536
++_HELD_DESCRIPTORS: Final = 3
++
++
++class TlsControlError(ValueError):
++    """Fixed secret-free explicit action refusal."""
++
++
++def _release() -> ModuleType:
++    path = LIB / "sbox_release.py"
++    directory = LIB.lstat()
++    if (
++        not stat.S_ISDIR(directory.st_mode)
++        or (directory.st_uid, directory.st_gid, stat.S_IMODE(directory.st_mode)) != (0, 0, 0o755)
++        or LIB.resolve(strict=True) != LIB
++    ):
++        raise TlsControlError("TLS_CONTROL_IMAGE_REFUSED")
++    descriptor = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC)
++
++    def identity(info: os.stat_result) -> tuple[int, ...]:
++        return (
++            info.st_dev,
++            info.st_ino,
++            info.st_mode,
++            info.st_uid,
++            info.st_gid,
++            info.st_nlink,
++            info.st_size,
++            info.st_mtime_ns,
++            info.st_ctime_ns,
++        )
++
++    try:
++        before = os.fstat(descriptor)
++        if (
++            not stat.S_ISREG(before.st_mode)
++            or (before.st_uid, before.st_gid, before.st_nlink, stat.S_IMODE(before.st_mode))
++            != (0, 0, 1, 0o644)
++            or not 0 < before.st_size <= 4 * 1024 * 1024
++        ):
++            raise TlsControlError("TLS_CONTROL_IMAGE_REFUSED")
++        raw = os.read(descriptor, 4 * 1024 * 1024 + 1)
++        if (
++            len(raw) != before.st_size
++            or identity(os.fstat(descriptor)) != identity(before)
++            or identity(path.lstat()) != identity(before)
++        ):
++            raise TlsControlError("TLS_CONTROL_IMAGE_CHANGED")
++    finally:
++        os.close(descriptor)
++    spec = importlib.util.spec_from_file_location("_tls_sbox_release", path)
++    if spec is None:
++        raise TlsControlError("TLS_CONTROL_IMAGE_REFUSED")
++    result = importlib.util.module_from_spec(spec)
++    sys.modules[spec.name] = result
++    exec(compile(raw, str(path), "exec"), result.__dict__)  # noqa: S102 -- Fixed held Root-owned IMAGE helper only.
++    return result
++
++
++class NativeTlsExchange:
++    def __init__(
++        self,
++        kernel: ModuleType,
++        state: ModuleType,
++        release: ModuleType,
++        live_role: Callable[[], Mapping[str, object]],
++    ) -> None:
++        self.kernel, self.state, self.release, self.live_role = kernel, state, release, live_role
++
++    def initialize(
++        self, payload: Mapping[str, object], descriptors: tuple[int, ...], *, deadline_ns: int
++    ) -> Mapping[str, object]:
++        if len(descriptors) != _HELD_DESCRIPTORS or payload.get("operation") != "tls.initialize":
++            raise TlsControlError("TLS_CONTROL_REQUEST_REFUSED")
++        role = dict(self.live_role())
++        clock = self.kernel.NativeClock
++
++        def remaining() -> float:
++            left = deadline_ns - cast("int", clock.mono_ns())
++            if left <= 0:
++                raise TlsControlError("TLS_CONTROL_DEADLINE")
++            return left / 1_000_000_000
++
++        body = self.release._canonical({"v": 1, "verb": "vault", "payload": dict(payload)})[:-1]
++        frame = len(body).to_bytes(4, "big") + body
++        with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as channel:
++            channel.settimeout(remaining())
++            channel.connect(self.state.ADDRESS)
++            daemon = self.state._peer(channel, role)
++            count = channel.sendmsg(
++                [frame[:1]], [(socket.SOL_SOCKET, socket.SCM_RIGHTS, array.array("i", descriptors))]
++            )
++            if count != 1:
++                raise TlsControlError("TLS_CONTROL_DESCRIPTOR_SEND_REFUSED")
++            channel.settimeout(remaining())
++            channel.sendall(frame[1:])
++
++            def exact(size: int) -> bytes:
++                answer = bytearray()
++                while len(answer) < size:
++                    channel.settimeout(remaining())
++                    part = self.state._reply_piece(channel, size - len(answer))
++                    if not part:
++                        raise TlsControlError("TLS_CONTROL_REPLY_INCOMPLETE")
++                    answer.extend(part)
++                return bytes(answer)
++
++            size = int.from_bytes(exact(4), "big")
++            if not 0 < size <= _LIMIT:
++                raise TlsControlError("TLS_CONTROL_REPLY_SIZE")
++            answer = self.release._json(exact(size) + b"\n")
++            if (
++                set(answer) != {"v", "verb", "payload"}
++                or type(answer["v"]) is not int
++                or answer["v"] != 1
++                or answer["verb"] != "vault"
++                or type(answer["payload"]) is not dict
++            ):
++                raise TlsControlError("TLS_CONTROL_REPLY_REFUSED")
++            channel.settimeout(remaining())
++            if self.state._reply_piece(channel, 1):
++                raise TlsControlError("TLS_CONTROL_TRAILING_REPLY")
++            if self.state._peer(channel, self.live_role()) != daemon:
++                raise TlsControlError("TLS_CONTROL_DAEMON_CHANGED")
++            remaining()
++            return cast("Mapping[str, object]", answer["payload"])
++
++
++def initialize(*, deadline_ns: int) -> Mapping[str, object]:
++    """Native-only functional qualification may supply its own explicit test budget."""
++    if sys.platform != "linux" or os.getresuid() != (0,) * 3 or os.getresgid() != (0,) * 3:
++        raise TlsControlError("TLS_CONTROL_ROOT_REQUIRED")
++    release = _release()
++    image = release._module("supervisor_image")
++    kernel = image.load_kernel()
++    live = image._sbox_live_role(kernel)
++    live()
++    image._sbox_program()
++    state = release._module("safebox_state")
++    tls = release._module("safebox_tls")
++    descriptors = state.open_init_metadata()
++    if descriptors is None:
++        raise TlsControlError("TLS_CONTROL_INIT_BOUND_REQUIRED")
++    try:
++        result = tls.initialize(
++            NativeTlsExchange(kernel, state, release, live), descriptors, deadline_ns=deadline_ns
++        )
++        live()
++        return {
++            "format": "trader.sbweb-tls-setup-receipt.v1",
++            "state_id": result.state_id,
++            "intent_sha256": result.intent_sha256,
++            "ca_sha256": result.ca_sha256,
++            "certificate_sha256": result.certificate_sha256,
++            "not_after_ns": result.not_after_ns,
++            "vault_generation": result.vault_generation,
++        }
++    finally:
++        primary = sys.exception()
++        failure: OSError | None = None
++        for descriptor in descriptors:
++            try:
++                os.close(descriptor)
++            except OSError as error:
++                failure = failure or error
++        if failure is not None:
++            if primary is None:
++                raise failure
++            primary.add_note("TLS_CONTROL_METADATA_RETIREMENT_FAILED")
++
++
++def main() -> int:
++    try:
++        if len(sys.argv) != 1 or TLS_INIT_MS is None:
++            sys.stderr.write("TLS_CONTROL_TIMING_UNQUALIFIED\n")
++            return 78
++        release = _release()
++        kernel = release._module("supervisor").NativeClock
++        result = initialize(deadline_ns=kernel.mono_ns() + TLS_INIT_MS * 1_000_000)
++        sys.stdout.write(json.dumps(dict(result), sort_keys=True, separators=(",", ":")) + "\n")
++    except Exception:  # noqa: BLE001 -- No key, native error or caller content is printed.
++        sys.stderr.write("TLS_SETUP_UNCONFIRMED\n")
++        return 78
++    return 0
++
++
++if __name__ == "__main__":
++    raise SystemExit(main())
+diff --git a/deploy/router/supervisor.py b/deploy/router/supervisor.py
+index f56476bf24b2d5dd05e813447f153f2fe993c2cd..e6d1709b1a7c2307011ffec667513803a9ac6b6e 100644
+--- a/deploy/router/supervisor.py
++++ b/deploy/router/supervisor.py
+@@ -4743,6 +4743,10 @@ class SboxActivation(Protocol):
+     def command(self) -> tuple[str, ...]: ...
+     @property
+     def fds(self) -> tuple[int, ...]: ...
++    @property
++    def metadata(self) -> tuple[int, int, int] | None: ...
++    @property
++    def restart_requested(self) -> bool: ...
+     def prepare(self) -> None: ...
+     def request_stop(self) -> None: ...
+     def retirement_deadline(self, now: int) -> int: ...
+@@ -4750,31 +4754,23 @@ class SboxActivation(Protocol):
+     def close(self, deadline: int) -> None: ...
+ 
+ 
+-def run_sbox_bootstrap(  # noqa: C901, PLR0912, PLR0915 -- One native child/group/key owner with explicit cleanup paths.
++def run_sbox_bootstrap(  # noqa: C901, PLR0912, PLR0915 -- One original native child/key owner; each setup child fully retires before the next run.
+     keys: KeyPayload,
+     metadata: tuple[int, ...] | None = None,
+     *,
+     activation: SboxActivation | None = None,
+ ) -> int:
+-    """Actual IMAGE-only child owner; no Core runtime, slot or initialization authority.
++    """One Root/key owner across technical setup and a fresh normal child start.
+ 
+-    ``metadata`` (SI9 C3): the caller-owned Root-held INIT_INTENT, pins.json and INIT_BASIS
+-    read-only descriptors handed to the uid1010 child as 4/5/6 beside the sole key FD3. They
+-    stay the caller's; the child only proves an existing binding with them, never READY.
++    No setup reply confirms a slot. The actual old child/session/pidfd retires
++    before fresh TLS preflight, STATE or a new key-pipe/normal child exists.
+     """
+     if os.geteuid() != 0:
+         raise SupervisorError("sbox supervisor root required")
+-    spec = ServiceSpec(
+-        "sbox",
+-        ("/opt/sbox-bootstrap/venv/bin/python", "-I", "-B", "-m", "trader_safebox.bootstrap"),
+-        Path("/"),
+-    )
+-    group = _HelperGroup()
+-    child = None
+     stopping = _SboxStop()
+     previous: dict[int, Callable[[int, FrameType | None], object] | int | None] = {}
+-    until = None
+     last_clock = NativeClock.mono_ns()
++    all_retired = True
+ 
+     def stop(_signum: int, _frame: object) -> None:
+         stopping.requested = True
+@@ -4782,87 +4778,115 @@ def run_sbox_bootstrap(  # noqa: C901, PLR0912, PLR0915 -- One native child/grou
+             activation.request_stop()
+ 
+     try:
+-        held = _sbox_metadata(metadata)  # Before any signal, key pipe or child.
++        old_metadata = _sbox_metadata(metadata)
+         for signum in (signal.SIGTERM, signal.SIGINT, signal.SIGHUP):
+             previous[signum] = signal.signal(signum, stop)
+-        if activation is not None:
+-            activation.prepare()
+-            spec = ServiceSpec("sbox", activation.command, Path("/"))
+-        if stopping.is_requested():
+-            return EXIT_CONFIG
+-        incoming = keys.pipe(uid=1010)
+-        try:
++        while not stopping.is_requested():
++            if activation is not None:
++                activation.prepare()
+             if stopping.is_requested():
+                 return EXIT_CONFIG
+-            child = _fork_exec(
+-                spec.command(),
+-                spec.cwd,
+-                spec.environment(),
+-                incoming,
+-                helper_group=group,
+-                metadata=held,
+-            )
+-        finally:
+-            os.close(incoming)
+-        while not group.observe_terminal():
+-            last_clock = _sbox_now(last_clock)
+-            if group.pid is None:
+-                raise SupervisorError("sbox child ownership unavailable")
+-            record = _proc_group_record(group.pid)
+-            if record[1:3] == (group.pid, group.pid):
+-                group.bind()
+-            if stopping.is_requested() and until is None:
+-                if group.bound:
+-                    _signal_group(group.pid, signal.SIGTERM)
+-                elif group.pidfd is not None:
+-                    signal.pidfd_send_signal(group.pidfd, signal.SIGTERM)
+-                until = last_clock + APPLICATION_GRACE * NS
+-            if until is not None and last_clock >= until:
+-                group.kill()
+-                raise SupervisorError("sbox cleanup unconfirmed")
+-            if activation is not None and group.bound and not stopping.is_requested():
+-                if group.start is None:
+-                    raise SupervisorError("sbox activation birth unavailable")
+-                activation.tick(last_clock, group.pid, group.start, group.pidfd)
+-            ready, _, _ = select.select(
+-                [child.log_fd, *(() if activation is None else activation.fds)], [], [], 0.1
++            command = (
++                (
++                    "/opt/sbox-bootstrap/venv/bin/python",
++                    "-I",
++                    "-B",
++                    "-m",
++                    "trader_safebox.bootstrap",
++                )
++                if activation is None
++                else activation.command
+             )
+-            if child.log_fd in ready:
+-                # Fixed bounded drain only; never print child bytes, payload or secrets.
+-                os.read(child.log_fd, READ_BYTES)
+-        return EXIT_CONFIG if activation is None or not stopping.is_requested() else 0
++            held = old_metadata if activation is None else _sbox_metadata(activation.metadata)
++            spec = ServiceSpec("sbox", command, Path("/"))
++            group = _HelperGroup()
++            child = None
++            until = None
++            restarting = False
++            retired = False
++            try:
++                incoming = keys.pipe(uid=1010)
++                try:
++                    child = _fork_exec(
++                        spec.command(),
++                        spec.cwd,
++                        spec.environment(),
++                        incoming,
++                        helper_group=group,
++                        metadata=held,
++                    )
++                finally:
++                    os.close(incoming)
++                while not group.observe_terminal():
++                    last_clock = _sbox_now(last_clock)
++                    if group.pid is None:
++                        raise SupervisorError("sbox child ownership unavailable")
++                    record = _proc_group_record(group.pid)
++                    if record[1:3] == (group.pid, group.pid):
++                        group.bind()
++                    if (
++                        activation is not None
++                        and group.bound
++                        and not stopping.is_requested()
++                        and until is None
++                    ):
++                        if group.start is None:
++                            raise SupervisorError("sbox activation birth unavailable")
++                        activation.tick(last_clock, group.pid, group.start, group.pidfd)
++                        restarting = activation.restart_requested
++                    if (stopping.is_requested() or restarting) and until is None:
++                        if group.bound:
++                            _signal_group(group.pid, signal.SIGTERM)
++                        elif group.pidfd is not None:
++                            signal.pidfd_send_signal(group.pidfd, signal.SIGTERM)
++                        # This is the original native sbox child retirement purpose.
++                        until = last_clock + APPLICATION_GRACE * NS
++                    if until is not None and last_clock >= until:
++                        group.kill()
++                        raise SupervisorError("sbox cleanup unconfirmed")
++                    ready, _, _ = select.select(
++                        [child.log_fd, *(() if activation is None else activation.fds)], [], [], 0.1
++                    )
++                    if child.log_fd in ready:
++                        os.read(child.log_fd, READ_BYTES)
++            finally:
++                primary = sys.exception()
++                try:
++                    if group.pid is not None:
++                        _sbox_group_reap(group, child, until, last_clock)
++                    retired = True
++                except BaseException:
++                    all_retired = False
++                    if primary is None:
++                        raise
++                    primary.add_note("SBOX_CHILD_RETIREMENT_FAILED")
++                finally:
++                    if child is not None and retired:
++                        try:
++                            os.close(child.log_fd)
++                        except BaseException:
++                            if primary is None:
++                                raise
++                            primary.add_note("SBOX_LOG_RETIREMENT_FAILED")
++            if not restarting or stopping.is_requested():
++                return 0 if activation is not None and stopping.is_requested() else EXIT_CONFIG
++        return 0
+     finally:
+         primary = sys.exception()
+         try:
+-            try:
+-                if group.pid is not None:
+-                    _sbox_group_reap(group, child, until, last_clock)
+-            except BaseException:
+-                if primary is None:
+-                    raise
+-                primary.add_note("SBOX_CHILD_RETIREMENT_FAILED")
+-            else:
+-                if activation is not None:
+-                    try:
+-                        activation.close(activation.retirement_deadline(_sbox_now(last_clock)))
+-                    except BaseException:
+-                        if primary is None:
+-                            raise
+-                        primary.add_note("SBOX_ACTIVATION_RETIREMENT_FAILED")
++            if activation is not None and all_retired:
++                try:
++                    activation.close(activation.retirement_deadline(_sbox_now(last_clock)))
++                except BaseException:
++                    if primary is None:
++                        raise
++                    primary.add_note("SBOX_ACTIVATION_RETIREMENT_FAILED")
+         finally:
+             try:
+-                if child is not None:
+-                    os.close(child.log_fd)
+-            except BaseException:
+-                if primary is None:
+-                    raise
+-                primary.add_note("SBOX_LOG_RETIREMENT_FAILED")
++                keys.close()
+             finally:
+-                try:
+-                    keys.close()
+-                finally:
+-                    for number, handler in previous.items():
+-                        signal.signal(number, handler)
++                for number, handler in previous.items():
++                    signal.signal(number, handler)
+ 
+ 
+ def take_root_key(descriptor: int = KEY_FD) -> KeyPayload:
+diff --git a/deploy/router/supervisor_image.py b/deploy/router/supervisor_image.py
+index ecafef130be178d1f7f0ca70d2095ca20eaa56bf..d59f3351ce45d7200c16fdee684f0f444db10084 100644
+--- a/deploy/router/supervisor_image.py
++++ b/deploy/router/supervisor_image.py
+@@ -3506,6 +3506,19 @@ def _sbox_pair(arguments: Sequence[str]) -> int:
+ def _wrapper(kind: Literal["vault", "ctl", "safebox"], arguments: Sequence[str]) -> int:
+     """Run the fixed Root SBOX import/init or the activated receipt-consistent VPS wrapper."""
+     if kind == "safebox":
++        if tuple(arguments) == ("tls-init",):
++            kernel = load_kernel()
++            _sbox_live_role(kernel)()
++            _sbox_program()
++            # Exec the existing wrapper process: no second key-bearing owner,
++            # credential read, subprocess or caller-provided budget/path.
++            command = (
++                "/opt/sbox-bootstrap/venv/bin/python",
++                "-I",
++                "-B",
++                str(LIB / "sbox_tls_control.py"),
++            )
++            os.execve(command[0], command, _ENV)  # noqa: S606 -- Fixed authenticated IMAGE interpreter/helper.
+         if tuple(arguments) == ("approval-key-init",):
+             kernel = load_kernel()
+             live = _sbox_live_role(kernel)
+@@ -4015,20 +4028,14 @@ def _serve_sbox() -> int:
+     ):
+         raise ImageError("IMAGE sbox runtime refused")
+     keys = k.take_root_key(3)
+-    metadata = None
+     try:
+-        metadata = _sbox_metadata(k, mounted=mounted)
+-        if metadata is None:
+-            return k.run_sbox_bootstrap(keys)
++        # The same Root/key owner stays in root-only technical setup until
++        # explicit InitOwner/TLS actions and real preflight permit a fresh start.
+         release_owner = _image_module(LIB / "sbox_release.py", "_trader_sbox_release")
+         activation = release_owner.prepare(k)
+-        return k.run_sbox_bootstrap(keys, metadata, activation=activation)
++        return k.run_sbox_bootstrap(keys, activation=activation)
+     finally:
+-        try:
+-            keys.close()
+-        finally:
+-            for descriptor in metadata or ():
+-                os.close(descriptor)
++        keys.close()
+ 
+ 
+ def _bench_identity(k: Kernel) -> str | None:
+diff --git a/scripts/container_checks.py b/scripts/container_checks.py
+index fd4000e893ef01c2983ca232868b8fc54faae873..33b1a1a4ccfc8eea725d52ec0b7132109a3b8e62 100644
+--- a/scripts/container_checks.py
++++ b/scripts/container_checks.py
+@@ -86,8 +86,10 @@ SOURCE_FILES: Final = (
+     "deploy/router/release_manifest.py",
+     "deploy/router/trader_release.py",
+     "deploy/router/safebox_state.py",
++    "deploy/router/safebox_tls.py",
+     "deploy/router/safebox_web.py",
+     "deploy/router/sbox_release.py",
++    "deploy/router/sbox_tls_control.py",
+     "deploy/router/sbox_health.py",
+     "deploy/router/adv12_keyowner.py",
+     "deploy/router/adv12_pins.py",
+@@ -131,8 +133,10 @@ BAKED_FILES: Final = {
+     # measured from the complete context and is never written back into that manifest.
+     "/opt/trader/context-manifest.json": "deploy/router/context-manifest.json",
+     "/usr/local/lib/trader-vps/safebox_state.py": "deploy/router/safebox_state.py",
++    "/usr/local/lib/trader-vps/safebox_tls.py": "deploy/router/safebox_tls.py",
+     "/usr/local/lib/trader-vps/safebox_web.py": "deploy/router/safebox_web.py",
+     "/usr/local/lib/trader-vps/sbox_release.py": "deploy/router/sbox_release.py",
++    "/usr/local/lib/trader-vps/sbox_tls_control.py": "deploy/router/sbox_tls_control.py",
+     "/usr/local/bin/trader-sbox-health": "deploy/router/sbox_health.py",
+     "/usr/local/lib/trader-vps/adv12_keyowner.py": "deploy/router/adv12_keyowner.py",
+     "/usr/local/lib/trader-vps/adv12_pins.py": "deploy/router/adv12_pins.py",
+diff --git a/scripts/deploy/build_image_context.py b/scripts/deploy/build_image_context.py
+index ffb3fc216168aa80e652877405854a835ce80b27..c989ca0c4a7c2384846714393d3e205c7990b82d 100644
+--- a/scripts/deploy/build_image_context.py
++++ b/scripts/deploy/build_image_context.py
+@@ -68,9 +68,11 @@ ROUTER_FILES: Final = (
+     "profile.sh",
+     "release_manifest.py",
+     "safebox_state.py",
++    "safebox_tls.py",
+     "safebox_web.py",
+     "sbox_health.py",
+     "sbox_release.py",
++    "sbox_tls_control.py",
+     "sshd_config",
+     "supervisor.py",
+     "supervisor_image.py",
+diff --git a/scripts/deploy/build_si9b_no_healthcheck.py b/scripts/deploy/build_si9b_no_healthcheck.py
+index dccf7a9798dd4562c251df4d0640c3205c033a95..39ffece917fedd4cac276b1d4bc8cd8cccabc03c 100644
+--- a/scripts/deploy/build_si9b_no_healthcheck.py
++++ b/scripts/deploy/build_si9b_no_healthcheck.py
+@@ -50,13 +50,13 @@ PARENT_HEALTHCHECK: Final = {
+ }
+ READER_PINS: Final = {
+     "scripts/container_checks.py": (
+-        "3e73062d294ba9fbc8fa9f1ae14ac3cf7b8aff84eadc2623bb1c32477a9f5913"
++        "b971a451d041970f469243b2a8a851cc84ecd648e501ac85e8cbf26ccc540d33"
+     ),
+     "scripts/router_test_image.py": (
+         "c59f724005ffc32374ff5da3ebea2792d19a105749cb84ea628797b0157c2525"
+     ),
+     "scripts/deploy/build_image_context.py": (
+-        "cc62524451a28372d134b9e59165ef9fc5d534b24d59356138afa21ccecf4833"
++        "6a838de13dae4e6bed71401b27d514639afe8c498bc5d33d9c233a5b86cc25bc"
+     ),
+     "scripts/deploy/build_sbox_bootstrap.py": (
+         "9a540000757c914623cb0e55022f30c524186c27ff6efda1d69d5b6d05b06cc3"
+diff --git a/src/trader_safebox/bootstrap.py b/src/trader_safebox/bootstrap.py
+index 7e2fd14a6f8a26f7421088d65ef6ca53b8239577..3f143d9d0314b7fbdb74cee01f15f6ba6f8489ce 100644
+--- a/src/trader_safebox/bootstrap.py
++++ b/src/trader_safebox/bootstrap.py
+@@ -30,6 +30,7 @@ from trader_safebox.vault.init_owner import (
+     InitOwner,
+     verify_bound_state,
+ )
++from trader_safebox.vault.tls_owner import TlsInitOwner
+ from trader_safebox.vault.vaultkey import KeyIntake, read_key_intake
+ 
+ _UID = 1010
+@@ -129,22 +130,49 @@ def _start(
+     metadata: tuple[int, int, int] | None,
+     owner: ImportOwner,
+     initializer: InitOwner,
++    tls_owner: TlsInitOwner | None = None,
++    *,
++    setup_only: bool = False,
+ ) -> int:
+     """Normal serve only with a verified binding; every other start is the maintenance path."""
++    if setup_only:
++        for descriptor in metadata or ():
++            os.close(descriptor)
++        return sbx.bootstrap_maintenance(
++            import_owner=owner, init_owner=initializer, tls_owner=tls_owner
++        )
+     if metadata is not None:
+         bound = _bound(intake, metadata)
+         if bound is not None:
+-            return sbx.bootstrap_bound(bound)
+-    return sbx.bootstrap_maintenance(import_owner=owner, init_owner=initializer)
++            return sbx.bootstrap_bound(bound, tls_owner=tls_owner)
++    return sbx.bootstrap_maintenance(
++        import_owner=owner, init_owner=initializer, tls_owner=tls_owner
++    )
++
++
++def _close_owners(
++    tls_owner: TlsInitOwner | None, initializer: InitOwner | None, owner: ImportOwner | None
++) -> None:
++    try:
++        if tls_owner is not None:
++            tls_owner.close()
++    finally:
++        try:
++            if initializer is not None:
++                initializer.close()
++        finally:
++            if owner is not None:
++                owner.close()
+ 
+ 
+ def main() -> int:
+     intake = None
+     owner = None
+     initializer = None
++    tls_owner = None
+     owned_fd = True
+     try:
+-        if len(sys.argv) != 1:
++        if tuple(sys.argv[1:]) not in {(), ("--tls-setup",)}:
+             return 78
+         metadata = _native_process()
+         owned_fd = False  # The existing parser owns/closes this exact descriptor on every path.
+@@ -152,17 +180,20 @@ def main() -> int:
+         # Missing/malformed keys never authorize normal mode or private state creation.
+         owner = ImportOwner(intake, SystemClock())
+         initializer = InitOwner(intake, SystemClock())
+-        return _start(intake, metadata, owner, initializer)
++        tls_owner = TlsInitOwner(intake, SystemClock())
++        return _start(
++            intake,
++            metadata,
++            owner,
++            initializer,
++            tls_owner,
++            setup_only=tuple(sys.argv[1:]) == ("--tls-setup",),
++        )
+     except (OSError, ValueError):
+         return 78
+     finally:
+         try:
+-            try:
+-                if initializer is not None:
+-                    initializer.close()
+-            finally:
+-                if owner is not None:
+-                    owner.close()
++            _close_owners(tls_owner, initializer, owner)
+         finally:
+             if intake is not None:
+                 for key in (intake.current, intake.next):
+diff --git a/src/trader_safebox/data/MANIFEST.toml b/src/trader_safebox/data/MANIFEST.toml
+index 98cb46a8ddf4fc496061c1df6d484bf1e18b9127..e9204c47f95bf78cc80d659f6c576c000ddfaef4 100644
+--- a/src/trader_safebox/data/MANIFEST.toml
++++ b/src/trader_safebox/data/MANIFEST.toml
+@@ -994,7 +994,7 @@ sha256 = "0d1b1b087d97a09b8c789b58dd370f2a01d74a3572806336b42a6b169b2320ef"
+ [[file]]
+ path = "src/trader_safebox/gate/conn.py"
+ kind = "FILE"
+-sha256 = "b86bbd06fae5401e803006bd20c54dc317253391991b786d9a4b068a904a1e6e"
++sha256 = "6c4a40738fe6995a9cc2acff4da656900c4f49939fc6e624543e5076925c8cc0"
+ 
+ 
+ [[file]]
+@@ -1072,13 +1072,13 @@ sha256 = "c807a8c03d551460be68cc5b2227b7953ad36c2079f565f2d1b7bc234596d723"
+ [[file]]
+ path = "src/trader_safebox/gate/rootsock.py"
+ kind = "FILE"
+-sha256 = "406dbff33d09aec34e3ab95cd52789d7f54193c6b09415292c323f8a9572d7e7"
++sha256 = "de6e220e590adf0c784bb17942bbfb823053fb8f40fa67e1730e609585826d39"
+ 
+ 
+ [[file]]
+ path = "src/trader_safebox/gate/server.py"
+ kind = "FILE"
+-sha256 = "0fd76a22ddeaaeae75e66355924cf707e9b823103640105c3c13c9c09adf00f0"
++sha256 = "c25076fc1b3fe45f81ad64569843fa137913cd369f0df01a1d356ee7fa1be398"
+ 
+ 
+ [[file]]
+@@ -1096,7 +1096,7 @@ sha256 = "c58fca2c25f6fb309256b053f7c4008c1b0073b73a91c65f7313977d41ae1176"
+ [[file]]
+ path = "src/trader_safebox/sbx.py"
+ kind = "FILE"
+-sha256 = "113691206cd9f44af51ee47192efc4d4ea33ccac6c284f8fb058e38d32e6754e"
++sha256 = "f9880791b04a221b21c9036bcff263febc5772f9996b85663a7d5b9be6eb1b93"
+ 
+ 
+ [[file]]
+@@ -1827,7 +1827,7 @@ sha256 = "132847fb7a163d85392272a212161d3e9575ff9ff9e64e88218878346f48902b"
+ [[file]]
+ path = "src/trader_safebox/bootstrap.py"
+ kind = "FILE"
+-sha256 = "207f02e8d980f92c378689964e902b5c1deed6455e6bd4ca7214087560c49cb2"
++sha256 = "48c76216698c2914da166926e7de23ccfd54556891a1b52d257d0634a6cb49d5"
+ 
+ 
+ [[file]]
+@@ -2068,3 +2068,18 @@ sha256 = "44201e9a4744ac9ebd6b622e94a6af887a3aec4e70db08f20ff83220beadd246"
+ path = "tests/safebox/attestd/test_root_publish.py"
+ kind = "FILE"
+ sha256 = "aa91f6f06b016937478018d0b2c7c5b79b234549c0c6e49d0edf9e8e1fd764b9"
++
++[[file]]
++path = "src/trader_safebox/vault/tls_ca.py"
++kind = "FILE"
++sha256 = "db308a544ccf408bd29329c8e5c914f48761d9cd6ece33b3a13ef430852be0dd"
++
++[[file]]
++path = "src/trader_safebox/vault/tls_owner.py"
++kind = "FILE"
++sha256 = "e17c15e8c2b2303ce91cfeaebb907aa1a8c921feb7ea0dffdb0858ab717d3ffe"
++
++[[file]]
++path = "tests/safebox/gate/test_root_export_tls_frame.py"
++kind = "FILE"
++sha256 = "1167120c2b1f53ff46f90deeaa76ed954e5e5d3782b32b723fd7ae968c579572"
+diff --git a/src/trader_safebox/gate/conn.py b/src/trader_safebox/gate/conn.py
+index d05108bd4430709b6119c4fcd91e1f39ff36e513..257f55b075aa3d0c87c6ca8368c41113323dd15a 100644
+--- a/src/trader_safebox/gate/conn.py
++++ b/src/trader_safebox/gate/conn.py
+@@ -30,6 +30,7 @@ _ROOT_IMPORT_DESCRIPTORS: Final = 3
+ _ROOT_IMPORT_VERB: Final = "vault.import_legacy"
+ _ROOT_INIT_VERB: Final = "init"
+ _ROOT_DESCRIPTOR_VERBS: Final = frozenset({_ROOT_IMPORT_VERB, _ROOT_INIT_VERB, "release.export"})
++_ROOT_DESCRIPTOR_OPERATIONS: Final = frozenset({("vault", "tls.initialize")})
+ """The only root.sock verbs whose first frame may carry exactly three read-only metadata FDs
+ (the ciphertext import and the SI9 explicit init, supplement 1c5aa56b C2/C5)."""
+ _WRITE_PREFIX: Final = b'{"payload":'
+@@ -319,15 +320,20 @@ class _ImportFrameReader:
+         connection: AcceptedConnection,
+         clock: Clock,
+         descriptor_verbs: frozenset[str] = frozenset({_ROOT_IMPORT_VERB}),
++        *,
++        descriptor_operations: frozenset[tuple[str, str]] = frozenset(),
+     ) -> None:
+         if (
+             type(descriptor_verbs) is not frozenset
+             or not descriptor_verbs <= _ROOT_DESCRIPTOR_VERBS
++            or type(descriptor_operations) is not frozenset
++            or not descriptor_operations <= _ROOT_DESCRIPTOR_OPERATIONS
+         ):
+             raise FrameError("root descriptor verbs refused")
+         self.connection = connection
+         self.clock = clock
+         self.descriptor_verbs = descriptor_verbs
++        self.descriptor_operations = descriptor_operations
+         self.descriptors: tuple[int, ...] = ()
+         self.previous = self.deadline = 0
+ 
+@@ -372,6 +378,16 @@ class _ImportFrameReader:
+         elif request.verb == _ROOT_INIT_VERB and request.verb in self.descriptor_verbs:
+             if len(self.descriptors) != _ROOT_IMPORT_DESCRIPTORS:
+                 raise FrameError("root init needs three descriptors")
++        elif request.verb == "release.export" and request.verb in self.descriptor_verbs:
++            if len(self.descriptors) != _ROOT_IMPORT_DESCRIPTORS:
++                raise FrameError("root export needs three descriptors")
++        elif (
++            request.verb == "vault"
++            and request.payload.get("operation") == "tls.initialize"
++            and ("vault", "tls.initialize") in self.descriptor_operations
++        ):
++            if len(self.descriptors) != _ROOT_IMPORT_DESCRIPTORS:
++                raise FrameError("root TLS needs three descriptors")
+         elif self.descriptors:
+             raise FrameError("root import control verb refused")
+         return request
+@@ -382,6 +398,7 @@ def read_import_request(
+     *,
+     clock: Clock,
+     descriptor_verbs: frozenset[str] = frozenset({_ROOT_IMPORT_VERB}),
++    descriptor_operations: frozenset[tuple[str, str]] = frozenset(),
+ ) -> tuple[Request, tuple[int, ...]]:
+     """Native root maintenance frame; rights only on its first byte, before effects.
+ 
+@@ -390,7 +407,9 @@ def read_import_request(
+     """
+     if type(connection) is not AcceptedConnection:
+         raise AdmissionError("native admitted connection required")
+-    reader = _ImportFrameReader(connection, clock, descriptor_verbs)
++    reader = _ImportFrameReader(
++        connection, clock, descriptor_verbs, descriptor_operations=descriptor_operations
++    )
+     try:
+         request = reader.request()
+     except BaseException:
+diff --git a/src/trader_safebox/gate/rootsock.py b/src/trader_safebox/gate/rootsock.py
+index 5327ff04ae0beffa1f070dc7e3e72974f421a784..f1bee203c74f88c79bfe3a6a4180e634ca2fcc5f 100644
+--- a/src/trader_safebox/gate/rootsock.py
++++ b/src/trader_safebox/gate/rootsock.py
+@@ -180,11 +180,14 @@ def serve_root_owned(  # noqa: C901 -- Keep the old Root acts and the finite nat
+     plain = root_handlers(handlers)
+     native = MappingProxyType(dict(native_handlers))
+     owners = MappingProxyType(dict(descriptor_handlers))
+-    if set(native) != {"release.health", "approval.initialize"} or set(owners) != {
+-        "release.export"
+-    }:
++    if set(native) != {"release.health", "approval.initialize"} or set(owners) not in (
++        {"release.export"},
++        {"release.export", "tls.initialize"},
++    ):
+         raise ServerError("native Root production table refused")
+-    if (set(native) | set(owners)) & set(plain) or not (set(native) | set(owners)) <= root_verbs():
++    if (set(native) | set(owners)) & set(plain) or not (
++        set(native) | (set(owners) - {"tls.initialize"})
++    ) <= root_verbs():
+         raise ServerError("native Root verb unavailable")
+ 
+     def handle(lease: AcceptedConnection) -> None:  # noqa: PLR0912 -- Each branch preserves one actual received-FD owner/cleanup boundary.
+@@ -194,10 +197,21 @@ def serve_root_owned(  # noqa: C901 -- Keep the old Root acts and the finite nat
+             answer: Mapping[str, object] | None
+             try:
+                 request, owned = read_import_request(
+-                    lease, clock=clock, descriptor_verbs=frozenset(owners)
++                    lease,
++                    clock=clock,
++                    descriptor_verbs=frozenset(owners) - {"tls.initialize"},
++                    descriptor_operations=frozenset({("vault", "tls.initialize")})
++                    if "tls.initialize" in owners
++                    else frozenset(),
+                 )
+-                if request.verb in owners:
+-                    answer = owners[request.verb](lease, request.payload, owned)
++                operation = (
++                    "tls.initialize"
++                    if request.verb == "vault"
++                    and request.payload.get("operation") == "tls.initialize"
++                    else request.verb
++                )
++                if operation in owners:
++                    answer = owners[operation](lease, request.payload, owned)
+                 elif request.verb in native:
+                     answer = native[request.verb](lease, request.payload)
+                     if answer is None:
+@@ -210,7 +224,7 @@ def serve_root_owned(  # noqa: C901 -- Keep the old Root acts and the finite nat
+                 closing, owned = owned, ()
+                 close_import_descriptors(closing)
+                 send_answer(lease, request.verb, answer)
+-                if request.verb in owners:
++                if operation in owners:
+                     return
+             except (FrameError, AdmissionError):
+                 return
+@@ -234,6 +248,7 @@ def serve_root_init(
+     clock: Clock,
+     *,
+     importer: RootDescriptorOwner | None = None,
++    tls_initializer: RootDescriptorOwner | None = None,
+ ) -> ConnectionHandler:
+     """The explicit SI9 init verb (and the import verb when composed); nothing else.
+ 
+@@ -251,14 +266,24 @@ def serve_root_init(
+         owners["vault.import_legacy"] = importer
+     table = MappingProxyType(owners)
+     descriptor_verbs = frozenset(table)
++    operations = (
++        frozenset({("vault", "tls.initialize")}) if tls_initializer is not None else frozenset()
++    )
+ 
+     def handle(lease: AcceptedConnection) -> None:
+         owned: tuple[int, ...] = ()
+         try:
+             request, owned = read_import_request(
+-                lease, clock=clock, descriptor_verbs=descriptor_verbs
++                lease,
++                clock=clock,
++                descriptor_verbs=descriptor_verbs,
++                descriptor_operations=operations,
++            )
++            owner = (
++                tls_initializer
++                if request.verb == "vault" and request.payload.get("operation") == "tls.initialize"
++                else table.get(request.verb)
+             )
+-            owner = table.get(request.verb)
+             if owner is None:
+                 return
+             answer = owner(lease, request.payload, owned)
+diff --git a/src/trader_safebox/gate/server.py b/src/trader_safebox/gate/server.py
+index 8040d7cd32f65432257fa22384e00007f6d6843e..a88b6e115e4028c3f51134165cfcafee0682708f 100644
+--- a/src/trader_safebox/gate/server.py
++++ b/src/trader_safebox/gate/server.py
+@@ -75,6 +75,7 @@ from trader_safebox.guard.rules import Lane
+ from trader_safebox.vault.clock import Clock
+ from trader_safebox.vault.import_legacy import ImportOwner
+ from trader_safebox.vault.init_owner import InitOwner
++from trader_safebox.vault.tls_owner import TlsInitOwner
+ from trader_safebox.venues.common import ParamType
+ from trader_safebox.wire import FaultPhase, GateEffect, GateOutcomeKind, NotReadyReason, Venue
+ 
+@@ -1272,6 +1273,7 @@ class Listener:
+         *,
+         import_owner: ImportOwner | None = None,
+         init_owner: InitOwner | None = None,
++        tls_owner: TlsInitOwner | None = None,
+     ) -> None:
+         """SI9 STUCK root-only ownership, never a protected gate capability.
+ 
+@@ -1308,6 +1310,7 @@ class Listener:
+                 init_owner.handle,
+                 clock,
+                 importer=None if import_owner is None else import_owner.handle,
++                tls_initializer=None if tls_owner is None else tls_owner.handle,
+             )
+         else:
+             self._handler = (
+diff --git a/src/trader_safebox/sbx.py b/src/trader_safebox/sbx.py
+index 36163784b1eccee9449142eb0a88af00d0d03156..8a221b42940083a9bc6ff6d62565addc97193451 100644
+--- a/src/trader_safebox/sbx.py
++++ b/src/trader_safebox/sbx.py
+@@ -136,6 +136,7 @@ from trader_safebox.vault.clock import Clock, SystemClock
+ from trader_safebox.vault.import_legacy import ImportOwner
+ from trader_safebox.vault.init_owner import BoundState, InitOwner
+ from trader_safebox.vault.keys import KeyManager
++from trader_safebox.vault.tls_owner import TlsInitOwner
+ from trader_safebox.wire import CeilingView, PermissionState, Venue
+ 
+ COMMANDS: Final = ("selftest", "serve")
+@@ -248,6 +249,7 @@ class Seams:
+     """The active safe-box release (recorded with GO LIVE as his approved baseline, ADV-12); an
+     empty or malformed one refuses GO LIVE."""
+     bound_state: BoundState | None = None
++    tls_owner: TlsInitOwner | None = None
+     """The actual native bound bootstrap context; never a release confirmation."""
+     held_pins: PinTable | None = None
+     """SI9: Root's held pin table from its read-only descriptor (the daemon never opens the Root
+@@ -725,7 +727,14 @@ def _listeners(  # noqa: PLR0913 - every part explicit
+                 "release.health": local.health,
+                 "approval.initialize": local.initialize_approval,
+             },
+-            descriptor_handlers={"release.export": export.handle},
++            descriptor_handlers={
++                "release.export": export.handle,
++                **(
++                    {"tls.initialize": seams.tls_owner.handle}
++                    if seams.tls_owner is not None
++                    else {}
++                ),
++            },
+         )
+     listeners.extend(
+         [
+@@ -879,6 +888,7 @@ def serve_unrestored(
+     stop: threading.Event,
+     import_owner: ImportOwner | None = None,
+     init_owner: InitOwner | None = None,
++    tls_owner: TlsInitOwner | None = None,
+ ) -> int:
+     """Run only the native root listener; leave every private state byte alone.
+ 
+@@ -908,7 +918,9 @@ def serve_unrestored(
+     )
+     try:
+         if init_owner is not None:
+-            listener.start_root_maintenance(clock, import_owner=import_owner, init_owner=init_owner)
++            listener.start_root_maintenance(
++                clock, import_owner=import_owner, init_owner=init_owner, tls_owner=tls_owner
++            )
+         elif import_owner is None:
+             listener.start_root_maintenance(clock)
+         else:
+@@ -928,6 +940,7 @@ def _unrestored_main(
+     *,
+     import_owner: ImportOwner | None = None,
+     init_owner: InitOwner | None = None,
++    tls_owner: TlsInitOwner | None = None,
+ ) -> int:
+     resource.setrlimit(resource.RLIMIT_NOFILE, (selftest.NOFILE, selftest.NOFILE))
+     sys.setswitchinterval(SWITCH_INTERVAL_S)
+@@ -942,7 +955,12 @@ def _unrestored_main(
+     try:
+         if init_owner is not None:
+             return serve_unrestored(
+-                layout, clock=clock, stop=stop, import_owner=import_owner, init_owner=init_owner
++                layout,
++                clock=clock,
++                stop=stop,
++                import_owner=import_owner,
++                init_owner=init_owner,
++                tls_owner=tls_owner,
+             )
+         if import_owner is None:
+             return serve_unrestored(layout, clock=clock, stop=stop)
+@@ -953,12 +971,19 @@ def _unrestored_main(
+ 
+ 
+ def bootstrap_maintenance(
+-    *, import_owner: ImportOwner | None = None, init_owner: InitOwner | None = None
++    *,
++    import_owner: ImportOwner | None = None,
++    init_owner: InitOwner | None = None,
++    tls_owner: TlsInitOwner | None = None,
+ ) -> int:
+     """The existing root-only path, never normal serve (the explicit acts' only listener)."""
+     if init_owner is not None:
+         return _unrestored_main(
+-            production_layout(), SystemClock(), import_owner=import_owner, init_owner=init_owner
++            production_layout(),
++            SystemClock(),
++            import_owner=import_owner,
++            init_owner=init_owner,
++            tls_owner=tls_owner,
+         )
+     if import_owner is None:
+         return _unrestored_main(production_layout(), SystemClock())
+@@ -980,7 +1005,7 @@ def _serve_main(layout: Layout, clock: Clock, seams: Seams) -> int:
+     return serve(layout, clock=clock, boot_id=read_boot_id(), stop=stop, seams=seams)
+ 
+ 
+-def bootstrap_bound(bound: BoundState) -> int:
++def bootstrap_bound(bound: BoundState, *, tls_owner: TlsInitOwner | None = None) -> int:
+     """SI9 default start once the bootstrap proved the binding: normal serve, never READY.
+ 
+     Only ``trader_safebox.bootstrap`` reaches this, with the BoundState that
+@@ -995,6 +1020,7 @@ def bootstrap_bound(bound: BoundState) -> int:
+         production_seams(),
+         keys=VaultKeys(KeyManager(bound.vault, clock)),
+         bound_state=bound,
++        tls_owner=tls_owner,
+         held_pins=bound.table,
+     )
+     return _serve_main(production_layout(), clock, seams)
+diff --git a/tests/safebox/gate/test_root_export_tls_frame.py b/tests/safebox/gate/test_root_export_tls_frame.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..e60986ec5029f66c28f0e4c1f982bf82fc99e4d0
+--- /dev/null
++++ b/tests/safebox/gate/test_root_export_tls_frame.py
+@@ -0,0 +1,110 @@
++"""Closed framing DATA controls; no Stub grants native Root or slot authority.
++
++Positive three-FD/UID1010 custody remains an actual native acceptance obligation.
++These controls distinguish the parser's composed operation cases from generic vault.
++"""
++
++from __future__ import annotations
++
++import json
++from typing import TYPE_CHECKING
++
++import pytest
++
++from trader_safebox.gate.conn import FrameError, Request, _ImportFrameReader
++
++if TYPE_CHECKING:
++    from collections.abc import Mapping
++
++FDS = (101, 102, 103)
++
++
++class Clock:
++    def __init__(self) -> None:
++        self.now = 0
++
++    def monotonic_ns(self) -> int:
++        self.now += 1
++        return self.now
++
++    def now_utc_ns(self) -> int:
++        return self.now
++
++
++class FrameData:
++    max_frame_bytes = 65_536
++    frame_deadline_ms = 1000
++    idle_close_s = 300
++
++    def __init__(
++        self, verb: str, payload: Mapping[str, object], descriptors: tuple[int, ...]
++    ) -> None:
++        raw = json.dumps(
++            {"payload": dict(payload), "v": 1, "verb": verb}, sort_keys=True, separators=(",", ":")
++        ).encode()
++        self.raw = len(raw).to_bytes(4, "big") + raw
++        self.descriptors = descriptors
++        self.first = True
++
++    def receive_import_piece(self, count: int, _timeout_s: float) -> tuple[bytes, tuple[int, ...]]:
++        part, self.raw = self.raw[:count], self.raw[count:]
++        if self.first:
++            self.first = False
++            return part, self.descriptors
++        return part, ()
++
++    def require_verb(self, _verb: str) -> None:
++        pass  # DATA parser fixture only; actual native admission is never claimed.
++
++
++def read(
++    verb: str, payload: Mapping[str, object], descriptors: tuple[int, ...], *, tls: bool = True
++) -> Request:
++    reader = _ImportFrameReader(
++        FrameData(verb, payload, descriptors),  # type: ignore[arg-type]  # Deliberate DATA mechanics only.
++        Clock(),
++        frozenset({"init", "vault.import_legacy", "release.export"}),
++        descriptor_operations=frozenset({("vault", "tls.initialize")}) if tls else frozenset(),
++    )
++    return reader.request()
++
++
++def test_export_exact_three_reaches_its_composed_descriptor_case() -> None:
++    assert read("release.export", {}, FDS).verb == "release.export"
++
++
++def test_tls_exact_three_reaches_only_the_explicit_composed_vault_operation() -> None:
++    answer = read("vault", {"operation": "tls.initialize"}, FDS)
++    assert answer.verb == "vault"
++    assert answer.payload == {"operation": "tls.initialize"}
++
++
++@pytest.mark.parametrize(
++    ("verb", "payload"), [("release.export", {}), ("vault", {"operation": "tls.initialize"})]
++)
++@pytest.mark.parametrize("count", [0, 1, 2, 4])
++def test_export_and_tls_refuse_every_non_three_descriptor_count(
++    verb: str, payload: Mapping[str, object], count: int
++) -> None:
++    with pytest.raises(FrameError, match=r"^root (export|TLS) needs three descriptors$"):
++        read(verb, payload, (*FDS, 104)[:count])
++
++
++@pytest.mark.parametrize(
++    "payload", [{}, {"operation": "other"}, {"operation": "tls.initialize.extra"}]
++)
++def test_generic_vault_cannot_receive_any_descriptors(payload: Mapping[str, object]) -> None:
++    with pytest.raises(FrameError, match=r"^root import control verb refused$"):
++        read("vault", payload, FDS)
++    assert read("vault", payload, ()).payload == payload
++
++
++def test_uncomposed_tls_owner_does_not_enable_descriptor_delivery() -> None:
++    with pytest.raises(FrameError, match=r"^root import control verb refused$"):
++        read("vault", {"operation": "tls.initialize"}, FDS, tls=False)
++
++
++def test_explicit_approval_key_initialization_remains_a_plain_no_descriptor_action() -> None:
++    assert read("approval.initialize", {}, ()).verb == "approval.initialize"
++    with pytest.raises(FrameError, match=r"^root import control verb refused$"):
++        read("approval.initialize", {}, FDS)
+diff --git a/tests/unit/deploy/test_entrypoint_static.py b/tests/unit/deploy/test_entrypoint_static.py
+index ed9996f948aa525e04ef11bd7b5bf681dc8b24a4..94e293bba8aeb8e97ccda3fae32622344abb0d81 100644
+--- a/tests/unit/deploy/test_entrypoint_static.py
++++ b/tests/unit/deploy/test_entrypoint_static.py
+@@ -126,8 +126,10 @@ def test_image_identities_groups_directory_modes_and_closed_build_context() -> N
+         "brain_runtime_policy.py",
+         "brain_account_operations.py",
+         "safebox_state.py",
++        "safebox_tls.py",
+         "safebox_web.py",
+         "sbox_release.py",
++        "sbox_tls_control.py",
+         "release_manifest.py",
+         "trader_release.py",
+         "context-manifest.json",
+@@ -695,8 +697,10 @@ def test_entrypoint_static_pins_its_subject_constants() -> None:
+         "profile.sh",
+         "release_manifest.py",
+         "safebox_state.py",
++        "safebox_tls.py",
+         "safebox_web.py",
+         "sbox_release.py",
++        "sbox_tls_control.py",
+         "sbox_health.py",
+         "sshd_config",
+         "supervisor.py",
+diff --git a/tests/unit/deploy/test_image_context.py b/tests/unit/deploy/test_image_context.py
+index d17841cd9805c97692e4f6515f237fadac48a74e..53aaea27a49760fd053a4ecb3090b472b999a38d 100644
+--- a/tests/unit/deploy/test_image_context.py
++++ b/tests/unit/deploy/test_image_context.py
+@@ -243,8 +243,10 @@ def test_account_modules_enter_closed_context_with_original_pins_and_wheels(
+         "profile.sh",
+         "release_manifest.py",
+         "safebox_state.py",
++        "safebox_tls.py",
+         "safebox_web.py",
+         "sbox_release.py",
++        "sbox_tls_control.py",
+         "sbox_health.py",
+         "sshd_config",
+         "supervisor.py",
+@@ -253,7 +255,7 @@ def test_account_modules_enter_closed_context_with_original_pins_and_wheels(
+         "wrappers.sh",
+     }
+     assert set(build.ROUTER_FILES) == router
+-    assert len(router) == 28
++    assert len(router) == 30
+     assert set(output) == router | {
+         build.MANIFEST,
+         "safe-box-wheels/safebox.lock",
+diff --git a/tests/unit/deploy/test_sbox_release.py b/tests/unit/deploy/test_sbox_release.py
+index c4ed43cc28691ff51c3f13f704e55858155016dd..7a809fa1f8a9b858a30e1867bf89d64b75d059a4 100644
+--- a/tests/unit/deploy/test_sbox_release.py
++++ b/tests/unit/deploy/test_sbox_release.py
+@@ -29,8 +29,12 @@ def kernel() -> SimpleNamespace:
+ 
+ def test_unqualified_production_timing_cannot_start_or_modify_state(tmp_path: Path) -> None:
+     before = list(tmp_path.iterdir())
++    transaction = owner.prepare(kernel())
++    assert transaction.setup_only
++    assert transaction.metadata is None
++    assert transaction.state == {}
+     with pytest.raises(owner.SboxReleaseError, match="SBOX_ACTIVATION_TIMING_UNQUALIFIED"):
+-        owner.prepare(kernel())
++        owner.Timing.production()
+     assert list(tmp_path.iterdir()) == before
+ 
+ 
+diff --git a/tests/unit/deploy/test_sbox_tls_control.py b/tests/unit/deploy/test_sbox_tls_control.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..1fecfd2852d014826c5f919d20e4421e241b6259
+--- /dev/null
++++ b/tests/unit/deploy/test_sbox_tls_control.py
+@@ -0,0 +1,89 @@
++"""Linux wrong actual peer/deadline controls; no Root or setup success is simulated."""
++
++from __future__ import annotations
++
++# ruff: noqa: INP001 -- Existing standalone deployment test namespace.
++import fcntl
++import os
++import socket
++from typing import TYPE_CHECKING
++
++import pytest
++from deploy.router import safebox_state, sbox_release, sbox_tls_control, supervisor
++from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
++
++if TYPE_CHECKING:
++    from pathlib import Path
++
++WAIT = FUNCTIONAL_JOURNAL_WAIT_MS / 1000
++
++
++def test_wrong_actual_uid_peer_never_receives_csr_or_metadata_descriptors(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    if os.getresuid() == (1010, 1010, 1010):
++        pytest.skip("This control requires an actual peer other than UID1010")
++    address = tmp_path / "root.sock"
++    monkeypatch.setattr(safebox_state, "ADDRESS", str(address))
++    exchange = sbox_tls_control.NativeTlsExchange(
++        supervisor, safebox_state, sbox_release, lambda: {"pid": os.getpid()}
++    )
++    descriptors = tuple(os.memfd_create("public-metadata", os.MFD_CLOEXEC) for _ in range(3))
++    try:
++        for descriptor in descriptors:
++            os.write(descriptor, b"synthetic public metadata DATA")
++        with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as listener:
++            listener.bind(str(address))
++            listener.listen(1)
++            listener.settimeout(WAIT)
++            with pytest.raises(
++                safebox_state.ImportControlError, match="import native daemon refused"
++            ):
++                exchange.initialize(
++                    {"operation": "tls.initialize"},
++                    descriptors,
++                    deadline_ns=supervisor.NativeClock.mono_ns()
++                    + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000,
++                )
++            connection, _ = listener.accept()
++            with connection:
++                connection.settimeout(WAIT)
++                raw, rights, _, _ = connection.recvmsg(128, socket.CMSG_SPACE(12))
++                assert raw == b""
++                assert rights == []
++            for descriptor in descriptors:
++                assert os.pread(descriptor, 64, 0) == b"synthetic public metadata DATA"
++                assert fcntl.fcntl(descriptor, fcntl.F_GETFD) & fcntl.FD_CLOEXEC
++    finally:
++        for descriptor in descriptors:
++            os.close(descriptor)
++
++
++def test_expired_tls_action_has_no_connection_and_creates_no_files(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    address = tmp_path / "root.sock"
++    monkeypatch.setattr(safebox_state, "ADDRESS", str(address))
++    exchange = sbox_tls_control.NativeTlsExchange(
++        supervisor, safebox_state, sbox_release, lambda: {"pid": os.getpid()}
++    )
++    with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as listener:
++        listener.bind(str(address))
++        listener.listen(1)
++        listener.setblocking(False)  # noqa: FBT003 -- Native socket API.
++        with pytest.raises(sbox_tls_control.TlsControlError, match="TLS_CONTROL_DEADLINE"):
++            exchange.initialize(
++                {"operation": "tls.initialize"},
++                (4, 5, 6),
++                deadline_ns=supervisor.NativeClock.mono_ns(),
++            )
++        with pytest.raises(BlockingIOError):
++            listener.accept()
++    assert sorted(path.name for path in tmp_path.iterdir()) == ["root.sock"]
++
++
++def test_non_root_native_entry_never_imports_vault_or_creates_tls_files() -> None:
++    if os.getresuid() == (0, 0, 0):
++        pytest.skip("This negative requires an actual non-Root process")
++    with pytest.raises(sbox_tls_control.TlsControlError, match="TLS_CONTROL_ROOT_REQUIRED"):
++        sbox_tls_control.initialize(deadline_ns=supervisor.NativeClock.mono_ns())
+diff --git a/tests/unit/deploy/test_si9b_no_healthcheck.py b/tests/unit/deploy/test_si9b_no_healthcheck.py
+index edcb3ce39003be0e0c797c2b976a6fbb23df241c..9465a0b59d8972d6af236d9dba310aaf3294efe5 100644
+--- a/tests/unit/deploy/test_si9b_no_healthcheck.py
++++ b/tests/unit/deploy/test_si9b_no_healthcheck.py
+@@ -728,13 +728,13 @@ def test_si9b_no_healthcheck_pins_its_subject_constants() -> None:
+     assert subject.LAYER_COUNT == 31
+     assert subject.READER_PINS == {
+         "scripts/container_checks.py": (
+-            "3e73062d294ba9fbc8fa9f1ae14ac3cf7b8aff84eadc2623bb1c32477a9f5913"
++            "b971a451d041970f469243b2a8a851cc84ecd648e501ac85e8cbf26ccc540d33"
+         ),
+         "scripts/router_test_image.py": (
+             "c59f724005ffc32374ff5da3ebea2792d19a105749cb84ea628797b0157c2525"
+         ),
+         "scripts/deploy/build_image_context.py": (
+-            "cc62524451a28372d134b9e59165ef9fc5d534b24d59356138afa21ccecf4833"
++            "6a838de13dae4e6bed71401b27d514639afe8c498bc5d33d9c233a5b86cc25bc"
+         ),
+         "scripts/deploy/build_sbox_bootstrap.py": (
+             "9a540000757c914623cb0e55022f30c524186c27ff6efda1d69d5b6d05b06cc3"

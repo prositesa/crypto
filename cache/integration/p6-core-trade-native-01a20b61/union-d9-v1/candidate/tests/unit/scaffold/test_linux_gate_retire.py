@@ -100,11 +100,11 @@ UNCHANGED = {
     # public Git objects (_public_source_metadata/_release_public_pack; role cases all_public)
     # through _role_courier_inputs; metadata recheck before upload; after = the same OIDs'
     # bytes. A case outside _ROOT_ROLE_CASES (release) refuses at the S2 site before mkrun.
-    "_router_role_run": "83e0edc38012b304c81d5ba2eed512f51edd8aed9a1509969b80c007a13f23ed",
+    "_router_role_run": "082757909d774ed993b406935046065d6d53aa0b6abd7b0bb4ffd2dfef9bd581",
     # router_role_inner_main (PR201, was 03040af7): admits RELEASE_NATIVE_CASE, dispatches
     # through _root_role_case; a case outside _ROOT_ROLE_CASES refuses at the S3 site before
     # the fence (no reviewed declaration); the PLR0915 noqa is gone (shorter body).
-    "router_role_inner_main": "63b8bf2afcd5a287912339593e89619af220d32dda2d6e56d0cba6e7f92a56ad",
+    "router_role_inner_main": "1f7c7d0f4218421c7a1f86cb3b1152041c1aebd7dd4ac18f9341e2c2c9ae7680",
     "_root_role_remove_marker": "1370e5960b0d28910470892bc98ab0e0e3eeac914c699557fb714b86f66f9f1d",
     "_root_role_uncertain": "702f1612c2c9da8ac52f5264e2f04bdf38cf820275eec000e2220c8647d6dc94",
     "_root_role_release": "00e66b452619b202c33fc754ea885b9b07404958c32c0a39215eb9082f5ee09e",
@@ -117,7 +117,7 @@ UNCHANGED = {
     "_root_role_inner_retire": "a6f586049ff51b5351de6a74541020c1608cc29ebe4930280f3d9789f0b32f13",
     # _RootRoleFence (PR201, was 88d1272e): retire() gains release=False; release=True adds
     # _release_prefix_absence(self.run) before the final verify; nothing else changed.
-    "_RootRoleFence": "351f236926082c6a780387767d1c0e4af0bedcf67c28d3496f8af23f43dd444e",
+    "_RootRoleFence": "3da93e56e746539ffccf9a0cb4c424613a1de8db50795f6b4a4a7221cd55d872",
     "_RootRoleScope": "f56d5f3bc9eb98a0e96077c3ce7162db5a62fe0ff3d8918b4b896e0e758c04b1",
     "RouterLock": "27858bb76e4cf0bd87f02fd4c4cea4e3f4f22b99f117c602c5c4f19f70fc01c9",
     "ROUTER_SIDE": "63673f02f7d5e5754c404c722981c6fd610ab67c1c9d2e9c3fd264ae220fe3cc",

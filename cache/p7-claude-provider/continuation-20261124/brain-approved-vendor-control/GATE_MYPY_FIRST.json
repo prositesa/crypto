@@ -1,0 +1,31 @@
+{
+  "command": [
+    "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+    "-I",
+    "-m",
+    "mypy",
+    "--strict",
+    "--no-incremental",
+    "--cache-dir",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\brain-approved-vendor-control\\mypy-cache",
+    "--shadow-file",
+    "scripts/linux_gate.py",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\brain-approved-vendor-control\\candidate\\scripts\\linux_gate.py",
+    "--shadow-file",
+    "tests/unit/scaffold/test_linux_gate_router.py",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\brain-approved-vendor-control\\candidate\\tests\\unit\\scaffold\\test_linux_gate_router.py",
+    "--shadow-file",
+    "tests/unit/scaffold/test_linux_gate_precondition.py",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\brain-approved-vendor-control\\candidate\\tests\\unit\\scaffold\\test_linux_gate_precondition.py",
+    "--shadow-file",
+    "tests/unit/scaffold/test_linux_gate_retire.py",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\brain-approved-vendor-control\\candidate\\tests\\unit\\scaffold\\test_linux_gate_retire.py",
+    "scripts/linux_gate.py",
+    "tests/unit/scaffold/test_linux_gate_router.py",
+    "tests/unit/scaffold/test_linux_gate_precondition.py",
+    "tests/unit/scaffold/test_linux_gate_retire.py"
+  ],
+  "exit_code": 1,
+  "stdout": "tests\\unit\\scaffold\\test_linux_gate_router.py:4996: error: Module \"scripts.linux_gate\" does not explicitly export attribute \"re\"  [attr-defined]\ntests\\unit\\scaffold\\test_linux_gate_router.py:4998: error: Argument \"body\" to \"Module\" has incompatible type \"list[FunctionDef]\"; expected \"list[stmt]\"  [arg-type]\ntests\\unit\\scaffold\\test_linux_gate_router.py:4998: note: \"list\" is invariant -- see https://mypy.readthedocs.io/en/stable/common_issues.html#variance\ntests\\unit\\scaffold\\test_linux_gate_router.py:4998: note: Consider using \"Sequence\" instead, which is covariant\nFound 2 errors in 1 file (checked 4 source files)\n",
+  "stderr": ""
+}

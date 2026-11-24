@@ -1,0 +1,14 @@
+SELF-ORACLE-HELPER-SHA256 5aff8559cd87590efde3e560037cbec1d1a07af75e038e86ea2b70b329d54585
+base e0c10669109c7e1dc6a8dc187b2ff7910f46bac0 merge-base e0c106691, HEAD bf5a53f5c, 6 changed files (4 .py)
+MYPY-COMPLETE-REPORT C:\Users\NSDAA\CRYPTO\.cache\integration\pregate-reports\mypy-bf5a53f5c4-skq7mspd
+FENCE-GUARD-SHIM 0 (merge-base 0)
+FENCE-GUARD GREEN net_new=0 files_red=0 shim=0 (base 0) real=0 head=bf5a53f5c4
+note: ARCHIVED_ORIGINAL_INPUT scripts/linux_cli_incident_retire.py:221: scripts/linux_gate.py at 81dd5fdb01092ad4d593bc51253680e5f6a1044a sha256=80573aaa89a60cacfce724b81ab51e5bfd2367a131a0a85aaadfe106753aae8f; exact reviewed consumer, not a current-file pin
+PREGATE-AFFECTED ["tests/architecture", "tests/safebox/gate/test_si5c_system.py", "tests/unit/scaffold/test_linux_cli_incident_retire.py", "tests/unit/scaffold/test_linux_cli_install_control.py", "tests/unit/scaffold/test_linux_gate.py", "tests/unit/scaffold/test_linux_gate_precondition.py", "tests/unit/scaffold/test_linux_gate_retire.py", "tests/unit/scaffold/test_linux_gate_retire_program.py", "tests/unit/scaffold/test_linux_gate_router.py", "tests/unit/scaffold/test_linux_gate_serial.py", "tests/unit/scaffold/test_linux_si9_root_control.py", "tests/unit/scaffold/test_root_namespace_view.py"]
+PREGATE-LEG-A ["tests/unit/scaffold/test_linux_cli_incident_retire.py"]
+PREGATE GREEN (static). Focused legs (LEGENDARY-HOME-ROUTER-20261120), GREEN before any full gate:
+  (from a DEDICATED DETACHED worktree: git worktree add --detach <path> <sha>; lesson 73)
+  leg B on the 12 affected paths:
+  C:/Python314/python.exe -I _wf/claude-85437152/run_with_receipt.py <detached-worktree> PRE-<label>-B pytest --leg B --label PRE-<label>-B -- tests/architecture tests/safebox/gate/test_si5c_system.py tests/unit/scaffold/test_linux_cli_incident_retire.py tests/unit/scaffold/test_linux_cli_install_control.py tests/unit/scaffold/test_linux_gate.py tests/unit/scaffold/test_linux_gate_precondition.py tests/unit/scaffold/test_linux_gate_retire.py tests/unit/scaffold/test_linux_gate_retire_program.py tests/unit/scaffold/test_linux_gate_router.py tests/unit/scaffold/test_linux_gate_serial.py tests/unit/scaffold/test_linux_si9_root_control.py tests/unit/scaffold/test_root_namespace_view.py
+  leg A as well, on 1 paths, only because these changed files touch text/file I/O: scripts/linux_cli_incident_retire.py, tests/unit/scaffold/test_linux_cli_incident_retire.py
+  C:/Python314/python.exe -I _wf/claude-85437152/run_with_receipt.py <detached-worktree> PRE-<label>-A pytest --leg A --label PRE-<label>-A -- tests/unit/scaffold/test_linux_cli_incident_retire.py

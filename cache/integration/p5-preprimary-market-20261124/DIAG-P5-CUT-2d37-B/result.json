@@ -1,0 +1,53 @@
+{
+ "source": "2d378adcc69fac6e2993653c0de0dfd0069f795e",
+ "label": "DIAG-P5-CUT-2d37-B",
+ "receipt": {
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-preprimary-market-20261124\\frozen\\DIAG-P5-CUT-2d37-B",
+  "label": "DIAG-P5-CUT-2d37-B",
+  "command": [
+   "scripts/linux_gate.py",
+   "pytest",
+   "--leg",
+   "B",
+   "--label",
+   "DIAG-P5-CUT-2d37-B",
+   "--",
+   "-rP",
+   "tests/unit/service/test_native_paper_market_refresh.py::test_actual_never_primary_flat_market_full_keeps_legacy_refusal_and_pairs_guard_account",
+   "tests/unit/service/test_native_paper_market_refresh.py::test_actual_market_refresh_refuses_another_real_runtime_and_keeps_saved",
+   "tests/unit/service/test_native_paper_market_refresh.py::test_actual_preprimary_market_original_failure_cut_diagnostic"
+  ],
+  "before": {
+   "utc": "2026-11-24T11:38:04Z",
+   "head": "2d378adcc69fac6e2993653c0de0dfd0069f795e",
+   "tree": "2192bed8732194846698c11193424d06a2ef4a13",
+   "detached": true,
+   "status_porcelain": [],
+   "tracked_files": 2661,
+   "tracked_index_sha256": "4ad245e24662cd48ecb46a749d540aa3fff8cfa2f8971e7bf20619dda6f6d9c8"
+  },
+  "after": {
+   "utc": "2026-11-24T11:41:12Z",
+   "head": "2d378adcc69fac6e2993653c0de0dfd0069f795e",
+   "tree": "2192bed8732194846698c11193424d06a2ef4a13",
+   "detached": true,
+   "status_porcelain": [],
+   "tracked_files": 2661,
+   "tracked_index_sha256": "4ad245e24662cd48ecb46a749d540aa3fff8cfa2f8971e7bf20619dda6f6d9c8"
+  },
+  "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+  "state": "TERMINAL",
+  "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+  "exit": 1,
+  "result_lines": [
+   "RED DIAG-P5-CUT-2d37-B: pytest-B: 2 finding(s)"
+  ],
+  "worktree_lock": "locked",
+  "child_pid": 393012
+ },
+ "terminal_proven": true,
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P5-CUT-2d37-B.zip",
+ "archive_sha256": "07ac00e8e34408fc9694184e26e62c0cca903d39de2d55873df372987b4901e6",
+ "frozen_removed": true
+}

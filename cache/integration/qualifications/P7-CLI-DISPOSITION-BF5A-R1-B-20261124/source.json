@@ -1,0 +1,50 @@
+{
+ "label": "P7-CLI-DISPOSITION-BF5A-R1-B-20261124",
+ "head": "bf5a53f5c4c49368203296eec7c5d4f1e86b4d9d",
+ "base": "e0c10669109c7e1dc6a8dc187b2ff7910f46bac0",
+ "leg": "B",
+ "target": "x86",
+ "source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p7-cli-disposition-source-bf5a-20261124",
+ "frozen": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\P7-CLI-DISPOSITION-BF5A-R1-B-20261124",
+ "status": "RED",
+ "leg_launched": true,
+ "owner_pid": 464496,
+ "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\P7-CLI-DISPOSITION-BF5A-R1-B-20261124.json",
+ "before": {
+  "utc": "2026-11-24T11:38:37Z",
+  "head": "bf5a53f5c4c49368203296eec7c5d4f1e86b4d9d",
+  "tree": "b49e1bcafecb68c98ba9e3133bc3fec696bb53e2",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2612,
+  "tracked_index_sha256": "5a04b9590ee4a34ad28caa330c3d03cb49c328eb6c49bd75a204f4b861462c6d"
+ },
+ "pregate_exit": 0,
+ "required": [
+  "tests/architecture",
+  "tests/safebox/gate/test_si5c_system.py",
+  "tests/unit/scaffold/test_linux_cli_incident_retire.py",
+  "tests/unit/scaffold/test_linux_cli_install_control.py",
+  "tests/unit/scaffold/test_linux_gate.py",
+  "tests/unit/scaffold/test_linux_gate_precondition.py",
+  "tests/unit/scaffold/test_linux_gate_retire.py",
+  "tests/unit/scaffold/test_linux_gate_retire_program.py",
+  "tests/unit/scaffold/test_linux_gate_router.py",
+  "tests/unit/scaffold/test_linux_gate_serial.py",
+  "tests/unit/scaffold/test_linux_si9_root_control.py",
+  "tests/unit/scaffold/test_root_namespace_view.py"
+ ],
+ "scope_platform": "x86",
+ "x86_only_mutation_policy": [],
+ "gate_exit": 1,
+ "after": {
+  "utc": "2026-11-24T11:54:46Z",
+  "head": "bf5a53f5c4c49368203296eec7c5d4f1e86b4d9d",
+  "tree": "b49e1bcafecb68c98ba9e3133bc3fec696bb53e2",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2612,
+  "tracked_index_sha256": "5a04b9590ee4a34ad28caa330c3d03cb49c328eb6c49bd75a204f4b861462c6d"
+ },
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

@@ -1,0 +1,1763 @@
+diff --git a/deploy/router/safebox_tls.py b/deploy/router/safebox_tls.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..b7e0c62f86c1f27e6b497c11207a9dfb2c72dda4
+--- /dev/null
++++ b/deploy/router/safebox_tls.py
+@@ -0,0 +1,536 @@
++"""Explicit one-time Root sbweb TLS setup; normal startup never calls this module.
++
++The Root initialization command supplies its existing held metadata and bounded
++root.sock exchange. Server private material is created and retained only here;
++the 1010 owner receives a public CSR and returns public certificates. Root's web
++child loads key.pem through a held FD before dropping to1012 (safebox_web ABI).
++"""
++
++from __future__ import annotations
++
++# ruff: noqa: INP001 -- Fixed IMAGE helper, composed only by the explicit Root initialization command.
++import json
++import os
++import stat
++import sys
++from dataclasses import dataclass
++from pathlib import Path
++from typing import TYPE_CHECKING, Final, Protocol
++
++if TYPE_CHECKING:
++    from collections.abc import Mapping
++
++TLS_ROOT: Final = Path("/data/sb/trust/sbweb-tls")
++_LIMIT: Final = 65_536
++_KEY_LIMIT: Final = 4096
++_CSR_LIMIT: Final = 4096
++_DIRECTORY_MODE: Final = 0o700
++_PENDING_LINKS: Final = 2
++_NAMES: Final = frozenset(
++    {
++        "setup.json",
++        "setup.json.pending",
++        "key.pem",
++        "key.pem.pending",
++        "csr.pem",
++        "csr.pem.pending",
++        "cert.pem",
++        "cert.pem.pending",
++        "ca.pem",
++        "ca.pem.pending",
++    }
++)
++_SETUP_FORMAT: Final = "trader.sbweb-tls-files.v1"
++_REQUEST_FORMAT: Final = "trader.sbweb-tls-init-request.v1"
++_RESULT_FORMAT: Final = "trader.sbweb-tls-init-result.v1"
++
++
++class TlsSetupRefused(ValueError):  # noqa: N818 -- Fixed explicit Root setup caller ABI.
++    """Fixed, secret-free explicit setup refusal; never a readiness claim."""
++
++
++class Exchange(Protocol):
++    def initialize(
++        self,
++        payload: Mapping[str, object],
++        descriptors: tuple[int, ...],
++        *,
++        deadline_ns: int,
++    ) -> Mapping[str, object]: ...
++
++
++@dataclass(frozen=True, slots=True)
++class TlsSetupResult:
++    state_id: str
++    intent_sha256: str
++    ca_sha256: str
++    certificate_sha256: str
++    not_after_ns: int
++    vault_generation: int
++
++
++def _identity(info: os.stat_result) -> tuple[int, ...]:
++    return (
++        info.st_dev,
++        info.st_ino,
++        info.st_mode,
++        info.st_uid,
++        info.st_gid,
++        info.st_nlink,
++        info.st_size,
++        info.st_mtime_ns,
++        info.st_ctime_ns,
++    )
++
++
++def _directory_identity(info: os.stat_result) -> tuple[int, ...]:
++    # Our own child publications change directory times; ownership and object do not.
++    return (info.st_dev, info.st_ino, info.st_mode, info.st_uid, info.st_gid)
++
++
++def _deadline(deadline_ns: int) -> None:
++    from trader_safebox.vault.clock import SystemClock  # noqa: PLC0415 -- The explicit setup runs only in the selected isolated SafeBox interpreter.
++
++    if type(deadline_ns) is not int or SystemClock().monotonic_ns() >= deadline_ns:
++        raise TlsSetupRefused("TLS_SETUP_DEADLINE")
++
++
++class _Directory:
++    """Held no-follow ancestry and final directory, no pathname-based secret opens."""
++
++    def __init__(self, path: Path, *, owner: tuple[int, int]) -> None:
++        self.fds: list[int] = []
++        self.entries: list[tuple[int, str, int, tuple[int, ...]]] = []
++        self.owner = owner
++        try:
++            parent = os.open("/", os.O_RDONLY | os.O_DIRECTORY | os.O_CLOEXEC)
++            self.fds.append(parent)
++            for index, part in enumerate(path.parts[1:]):
++                last = index == len(path.parts) - 2
++                if last:
++                    try:
++                        os.mkdir(part, 0o700, dir_fd=parent)
++                        os.fsync(parent)
++                    except FileExistsError:
++                        pass
++                descriptor = os.open(
++                    part,
++                    os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC,
++                    dir_fd=parent,
++                )
++                self.fds.append(descriptor)
++                info = os.fstat(descriptor)
++                if (
++                    not stat.S_ISDIR(info.st_mode)
++                    or info.st_uid not in {0, owner[0]}
++                    or info.st_mode & 0o022
++                    or (
++                        last
++                        and (
++                            (info.st_uid, info.st_gid) != owner
++                            or stat.S_IMODE(info.st_mode) != _DIRECTORY_MODE
++                        )
++                    )
++                ):
++                    raise TlsSetupRefused("TLS_SETUP_DIRECTORY")  # noqa: TRY301 -- Independently close every already-held ancestor FD.
++                self.entries.append((parent, part, descriptor, _directory_identity(info)))
++                parent = descriptor
++            self.fd = parent
++            self.anchor = _directory_identity(os.fstat(parent))
++            self.check()
++        except BaseException:
++            self.close()
++            raise
++
++    @classmethod
++    def from_fd(cls, descriptor: int, *, owner: tuple[int, int]) -> _Directory:
++        """Private held-directory transaction seam; Linux tests use owned DATA FDs.
++
++        Production never selects this seam: initialize opens the complete fixed
++        ancestry. It exercises the same actual no-follow file publication code,
++        not a replacement OS or a claim about native Root path authorization.
++        """
++        info = os.fstat(descriptor)
++        if (
++            not stat.S_ISDIR(info.st_mode)
++            or (info.st_uid, info.st_gid) != owner
++            or stat.S_IMODE(info.st_mode) != _DIRECTORY_MODE
++        ):
++            raise TlsSetupRefused("TLS_SETUP_DIRECTORY")
++        result = cls.__new__(cls)
++        result.owner = owner
++        result.fd = os.dup(descriptor)
++        result.fds = [result.fd]
++        result.entries = []
++        result.anchor = _directory_identity(info)
++        try:
++            result.check()
++        except BaseException:
++            result.close()
++            raise
++        return result
++
++    def check(self) -> None:
++        if _directory_identity(os.fstat(self.fd)) != self.anchor:
++            raise TlsSetupRefused("TLS_SETUP_DIRECTORY_CHANGED")
++        for parent, name, descriptor, before in self.entries:
++            if (
++                _directory_identity(os.fstat(descriptor)) != before
++                or _directory_identity(os.stat(name, dir_fd=parent, follow_symlinks=False))
++                != before
++            ):
++                raise TlsSetupRefused("TLS_SETUP_DIRECTORY_CHANGED")
++        if set(os.listdir(self.fd)) - _NAMES:  # noqa: PTH208 -- An actual held directory FD, never a pathname reopen.
++            raise TlsSetupRefused("TLS_SETUP_FOREIGN_ENTRY")
++
++    def close(self) -> None:
++        primary = sys.exception()
++        errors: list[OSError] = []
++        for descriptor in reversed(self.fds):
++            try:
++                os.close(descriptor)
++            except OSError as error:
++                errors.append(error)
++        self.fds.clear()
++        if errors:
++            debt = BaseExceptionGroup("TLS_SETUP_FD_RETIREMENT", errors)
++            if primary is not None:
++                raise primary from debt
++            raise TlsSetupRefused("TLS_SETUP_FD_RETIREMENT") from debt
++
++    def read(self, name: str, *, mode: int, links: tuple[int, ...] = (1,)) -> bytes | None:
++        self.check()
++        try:
++            descriptor = os.open(
++                name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC, dir_fd=self.fd
++            )
++        except FileNotFoundError:
++            return None
++        try:
++            before = os.fstat(descriptor)
++            if (
++                not stat.S_ISREG(before.st_mode)
++                or before.st_nlink not in links
++                or (before.st_uid, before.st_gid) != self.owner
++                or stat.S_IMODE(before.st_mode) != mode
++                or not 0 < before.st_size <= _LIMIT
++            ):
++                raise TlsSetupRefused("TLS_SETUP_FILE")
++            raw = os.pread(descriptor, _LIMIT + 1, 0)
++            if (
++                len(raw) != before.st_size
++                or _identity(os.fstat(descriptor)) != _identity(before)
++                or _identity(os.stat(name, dir_fd=self.fd, follow_symlinks=False))
++                != _identity(before)
++            ):
++                raise TlsSetupRefused("TLS_SETUP_FILE_CHANGED")
++            return raw
++        finally:
++            os.close(descriptor)
++
++    def publish(self, name: str, raw: bytes, *, mode: int) -> None:
++        """Publish without overwrite; resume only a byte-identical fixed pending inode.
++
++        A crash after link but before pending-name removal is recognized by the
++        actual common inode and exact two-link count. Unknown/partial writes stay
++        refused and retained; no deletion/rotation repairs an uncertain key.
++        """
++        pending = name + ".pending"
++        current = self.read(name, mode=mode, links=(1, 2))
++        staged = self.read(pending, mode=mode, links=(1, 2))
++        if (current is not None and current != raw) or (staged is not None and staged != raw):
++            raise TlsSetupRefused("TLS_SETUP_EXISTS_DIFFERENT")
++        if current is None and staged is None:
++            descriptor = os.open(
++                pending,
++                os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW | os.O_CLOEXEC,
++                mode,
++                dir_fd=self.fd,
++            )
++            try:
++                os.fchmod(descriptor, mode)
++                offset = 0
++                while offset < len(raw):
++                    count = os.write(descriptor, raw[offset:])
++                    if count <= 0:
++                        raise TlsSetupRefused("TLS_SETUP_WRITE")
++                    offset += count
++                os.fsync(descriptor)
++            finally:
++                os.close(descriptor)
++            os.fsync(self.fd)
++            staged = self.read(pending, mode=mode)
++            if staged != raw:
++                raise TlsSetupRefused("TLS_SETUP_WRITE")
++        if current is None:
++            os.link(pending, name, src_dir_fd=self.fd, dst_dir_fd=self.fd, follow_symlinks=False)
++            os.fsync(self.fd)
++        if staged is not None:
++            one = os.stat(pending, dir_fd=self.fd, follow_symlinks=False)
++            two = os.stat(name, dir_fd=self.fd, follow_symlinks=False)
++            if _identity(one) != _identity(two) or one.st_nlink != _PENDING_LINKS:
++                raise TlsSetupRefused("TLS_SETUP_PENDING_CHANGED")
++            os.unlink(pending, dir_fd=self.fd)
++            os.fsync(self.fd)
++        if self.read(name, mode=mode) != raw:
++            raise TlsSetupRefused("TLS_SETUP_READBACK")
++        # Also complete directory durability on a same-state retry after the
++        # prior process disappeared between its final unlink and directory fsync.
++        os.fsync(self.fd)
++
++
++def _key_and_csr(directory: _Directory) -> tuple[bytes, str]:
++    from cryptography import x509  # noqa: PLC0415 -- Explicit Root setup operation only; no crypto/key work at import.
++    from cryptography.hazmat.primitives import hashes, serialization  # noqa: PLC0415
++    from cryptography.hazmat.primitives.asymmetric import ec  # noqa: PLC0415
++
++    raw = directory.read("key.pem", mode=0o600, links=(1, 2))
++    pending = directory.read("key.pem.pending", mode=0o600, links=(1, 2))
++    key: object = None
++    try:
++        if raw is None and pending is None:
++            if set(os.listdir(directory.fd)) - {  # noqa: PTH208 -- Actual held directory census before creating a private key.
++                "setup.json",
++                "setup.json.pending",
++            }:
++                raise TlsSetupRefused("TLS_SETUP_KEY_MISSING")
++            key = ec.generate_private_key(ec.SECP256R1())
++            raw = key.private_bytes(
++                serialization.Encoding.PEM,
++                serialization.PrivateFormat.PKCS8,
++                serialization.NoEncryption(),
++            )
++        else:
++            raw = raw if raw is not None else pending
++            if raw is None or len(raw) > _KEY_LIMIT:
++                raise TlsSetupRefused("TLS_SETUP_KEY")
++            key = serialization.load_pem_private_key(raw, password=None)
++        if not isinstance(key, ec.EllipticCurvePrivateKey) or not isinstance(
++            key.curve, ec.SECP256R1
++        ):
++            raise TlsSetupRefused("TLS_SETUP_KEY")
++        if (
++            key.private_bytes(
++                serialization.Encoding.PEM,
++                serialization.PrivateFormat.PKCS8,
++                serialization.NoEncryption(),
++            )
++            != raw
++        ):
++            raise TlsSetupRefused("TLS_SETUP_KEY")
++        directory.publish("key.pem", raw, mode=0o600)
++        csr_raw = directory.read("csr.pem", mode=0o400, links=(1, 2))
++        csr_pending = directory.read("csr.pem.pending", mode=0o400, links=(1, 2))
++        if csr_raw is None and csr_pending is None:
++            if set(os.listdir(directory.fd)) & {  # noqa: PTH208 -- Losing a previously published CSR cannot silently create a new transaction.
++                "ca.pem",
++                "ca.pem.pending",
++                "cert.pem",
++                "cert.pem.pending",
++            }:
++                raise TlsSetupRefused("TLS_SETUP_CSR_MISSING")
++            # Empty subject: authority is the CA's fixed IP SAN profile, not CSR names.
++            csr = (
++                x509.CertificateSigningRequestBuilder()
++                .subject_name(x509.Name([]))
++                .sign(key, hashes.SHA256())
++            )
++            csr_raw = csr.public_bytes(serialization.Encoding.PEM)
++        else:
++            csr_raw = csr_raw if csr_raw is not None else csr_pending
++            if csr_raw is None or len(csr_raw) > _CSR_LIMIT:
++                raise TlsSetupRefused("TLS_SETUP_CSR")
++            csr = x509.load_pem_x509_csr(csr_raw)
++        shape = (serialization.Encoding.DER, serialization.PublicFormat.SubjectPublicKeyInfo)
++        if (
++            csr.public_bytes(serialization.Encoding.PEM) != csr_raw
++            or not csr.is_signature_valid
++            or csr.public_key().public_bytes(*shape) != key.public_key().public_bytes(*shape)
++        ):
++            raise TlsSetupRefused("TLS_SETUP_CSR")
++        # ECDSA signatures vary: retain this public CSR before the vault commit so
++        # a lost reply resumes the same authenticated request, never a new leaf.
++        directory.publish("csr.pem", csr_raw, mode=0o400)
++        return raw, csr_raw.decode("ascii")
++    finally:
++        key = None
++
++
++def _answer(
++    value: Mapping[str, object], *, state_id: str, intent_sha256: str, csr: str
++) -> tuple[bytes, bytes, TlsSetupResult]:
++    from trader_safebox.vault.clock import SystemClock  # noqa: PLC0415 -- Explicit selected-interpreter operation only.
++    from trader_safebox.vault.tls_ca import (  # noqa: PLC0415 -- Public fixed-profile validation; no private CA capability is exported.
++        TlsCaError,
++        validate_public_certificates,
++    )
++
++    fields = {
++        "format",
++        "result",
++        "state_id",
++        "intent_sha256",
++        "csr_sha256",
++        "ca_pem",
++        "certificate_pem",
++        "ca_sha256",
++        "certificate_sha256",
++        "not_after_ns",
++        "vault_generation",
++    }
++    if (
++        set(value) != fields
++        or value["format"] != _RESULT_FORMAT
++        or value["result"] != "PROVISIONED"
++        or value["state_id"] != state_id
++        or value["intent_sha256"] != intent_sha256
++        or type(value["ca_pem"]) is not str
++        or type(value["certificate_pem"]) is not str
++        or type(value["ca_sha256"]) is not str
++        or type(value["certificate_sha256"]) is not str
++        or type(value["not_after_ns"]) is not int
++        or type(value["vault_generation"]) is not int
++        or value["vault_generation"] < 0
++    ):
++        raise TlsSetupRefused("TLS_SETUP_REPLY")
++    try:
++        info = validate_public_certificates(
++            value["ca_pem"], value["certificate_pem"], csr, SystemClock()
++        )
++    except TlsCaError:
++        raise TlsSetupRefused("TLS_SETUP_REPLY") from None
++    if (
++        info.ca_sha256 != value["ca_sha256"]
++        or info.certificate_sha256 != value["certificate_sha256"]
++        or info.csr_sha256 != value["csr_sha256"]
++        or info.not_after_ns != value["not_after_ns"]
++    ):
++        raise TlsSetupRefused("TLS_SETUP_REPLY")
++    result = TlsSetupResult(
++        state_id,
++        intent_sha256,
++        info.ca_sha256,
++        info.certificate_sha256,
++        info.not_after_ns,
++        value["vault_generation"],
++    )
++    return value["ca_pem"].encode("ascii"), value["certificate_pem"].encode("ascii"), result
++
++
++def _initialize_held(
++    directory: _Directory,
++    exchange: Exchange,
++    descriptors: tuple[int, ...],
++    *,
++    state_id: str,
++    intent_sha256: str,
++    deadline_ns: int,
++) -> TlsSetupResult:
++    """Filesystem transaction; tests use a temporary declared DATA directory only."""
++    _deadline(deadline_ns)
++    key_pem = None
++    try:
++        binding = (
++            json.dumps(
++                {"format": _SETUP_FORMAT, "state_id": state_id, "intent_sha256": intent_sha256},
++                sort_keys=True,
++                separators=(",", ":"),
++                ensure_ascii=True,
++            ).encode("ascii")
++            + b"\n"
++        )
++        # No existing key/cert is adopted without this identical Root intent.
++        present = set(os.listdir(directory.fd))  # noqa: PTH208 -- Retained directory FD custody.
++        if present and "setup.json" not in present and "setup.json.pending" not in present:
++            raise TlsSetupRefused("TLS_SETUP_UNBOUND_FILES")
++        directory.publish("setup.json", binding, mode=0o400)
++        _deadline(deadline_ns)
++        key_pem, csr = _key_and_csr(directory)
++        _deadline(deadline_ns)
++        answer = exchange.initialize(
++            {
++                "format": _REQUEST_FORMAT,
++                "operation": "tls.initialize",
++                "state_id": state_id,
++                "intent_sha256": intent_sha256,
++                "csr_pem": csr,
++            },
++            descriptors,
++            deadline_ns=deadline_ns,
++        )
++        _deadline(deadline_ns)
++        ca_pem, cert_pem, result = _answer(
++            answer,
++            state_id=state_id,
++            intent_sha256=intent_sha256,
++            csr=csr,
++        )
++        if directory.read("key.pem", mode=0o600) != key_pem:
++            raise TlsSetupRefused("TLS_SETUP_KEY_CHANGED")
++        directory.publish("ca.pem", ca_pem, mode=0o400)
++        directory.publish("cert.pem", cert_pem, mode=0o400)
++        directory.check()
++        _deadline(deadline_ns)
++        return result
++    finally:
++        key_pem = None
++
++
++def _initialize_at(
++    directory_path: Path,
++    exchange: Exchange,
++    descriptors: tuple[int, ...],
++    *,
++    state_id: str,
++    intent_sha256: str,
++    owner: tuple[int, int],
++    deadline_ns: int,
++) -> TlsSetupResult:
++    """Production's full held-path opening, followed by the common transaction."""
++    _deadline(deadline_ns)
++    directory = _Directory(directory_path, owner=owner)
++    try:
++        return _initialize_held(
++            directory,
++            exchange,
++            descriptors,
++            state_id=state_id,
++            intent_sha256=intent_sha256,
++            deadline_ns=deadline_ns,
++        )
++    finally:
++        directory.close()
++
++
++def initialize(
++    exchange: Exchange, descriptors: tuple[int, ...], *, deadline_ns: int
++) -> TlsSetupResult:
++    """Only the explicit original native Root command calls this, before normal prepare.
++
++    It does not write STATE, initialize the database, start a listener, rotate
++    certificates, or mark any phase/slot healthy. Successful setup is followed
++    by the unchanged safebox_web.validate_setup at normal startup.
++    """
++    from trader_safebox.vault.init_owner import held_metadata  # noqa: PLC0415 -- The selected verified SafeBox interpreter supplies the original held-record codec.
++
++    if sys.platform != "linux" or os.getresuid() != (0,) * 3 or os.getresgid() != (0,) * 3:
++        raise TlsSetupRefused("TLS_SETUP_NATIVE_ROOT")
++    held = held_metadata(descriptors)
++    try:
++        result = _initialize_at(
++            TLS_ROOT,
++            exchange,
++            descriptors,
++            state_id=held.intent.state_id,
++            intent_sha256=held.intent_sha256,
++            owner=(0, 0),
++            deadline_ns=deadline_ns,
++        )
++        if held_metadata(descriptors) != held:
++            raise TlsSetupRefused("TLS_SETUP_METADATA_CHANGED")  # noqa: TRY301 -- All external native exceptions share one data-free refusal boundary.
++    except TlsSetupRefused:
++        raise
++    except (OSError, ValueError, TypeError):
++        raise TlsSetupRefused("TLS_SETUP_REFUSED") from None
++    else:
++        return result
+diff --git a/src/trader_safebox/vault/tls_ca.py b/src/trader_safebox/vault/tls_ca.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..8c72be2507fe18941cbcbe37543396411f8d95ae
+--- /dev/null
++++ b/src/trader_safebox/vault/tls_ca.py
+@@ -0,0 +1,595 @@
++"""Explicit SI9 TLS CA initialization in the authenticated SafeBox vault.
++
++The admitted Root owner verifies the existing SI9 binding and three held metadata
++FDs before calling this module. Root creates/retains the server private key; only
++its public P-256 CSR arrives here. This module never exports a CA private holder,
++creates a server key, publishes files, grants admission or runs on ordinary start.
++
++The CA subject and path length are fixed engineering literals. Trust constraints,
++20 calendar years, and the fixed sbweb 365-day profile come from SI design 4.8.
++Atomic storage precedes Root's no-overwrite publication. A same-state retry uses
++identical stored public certificates; a different request or partial vault rows
++refuse. Rotation and renewal are separate operations, never implicit repair here.
++"""
++
++from __future__ import annotations
++
++import datetime
++import hashlib
++import ipaddress
++import json
++import re
++from dataclasses import dataclass
++from typing import TYPE_CHECKING, Final, NoReturn, cast
++
++from trader_safebox.vault.secret import Secret
++from trader_safebox.vault.state_binding import read_binding
++
++if TYPE_CHECKING:
++    from cryptography import x509
++    from cryptography.hazmat.primitives.asymmetric import ec
++
++    from trader_safebox.vault.clock import Clock
++    from trader_safebox.vault.filevault import FileVault
++
++CA_PRIVATE_ENTRY: Final = "si9_tls_ca_private_v1"
++CA_CERTIFICATE_ENTRY: Final = "si9_tls_ca_certificate_v1"
++PUBLIC_RECORD_ENTRY: Final = "si9_tls_public_v1"
++ENTRIES: Final = (CA_PRIVATE_ENTRY, CA_CERTIFICATE_ENTRY, PUBLIC_RECORD_ENTRY)
++CA_COMMON_NAME: Final = "trader-sbox private CA"
++SBWEB_COMMON_NAME: Final = "trader-sbweb"
++PERMITTED_NETWORKS: Final = (
++    ipaddress.IPv4Network("172.31.0.0/16"),
++    ipaddress.IPv4Network("10.77.0.0/24"),
++)
++SBWEB_IP: Final = ipaddress.IPv4Address("172.31.2.2")
++CA_YEARS: Final = 20
++LEAF_VALIDITY: Final = datetime.timedelta(days=365)
++BACKDATE: Final = datetime.timedelta(minutes=5)
++CSR_MAX_BYTES: Final = 4096
++RECORD_MAX_BYTES: Final = 16384
++CERTIFICATE_MAX_BYTES: Final = 65536
++PRIVATE_MAX_BYTES: Final = 4096
++_NS_PER_S: Final = 1_000_000_000
++_MAX_UTC_NS: Final = 2**64 - 1
++_FEBRUARY: Final = 2
++_LEAP_DAY: Final = 29
++_FEBRUARY_END: Final = 28
++_SHA256: Final = re.compile(r"[0-9a-f]{64}", re.ASCII)
++_STATE_ID: Final = re.compile(r"[0-9a-f]{32}", re.ASCII)
++_RECORD_FORMAT: Final = "trader.sbox-tls-public.v1"
++_RECORD_FIELDS: Final = frozenset(
++    {"format", "state_id", "intent_sha256", "csr_sha256", "created_utc_ns", "leaf_pem"}
++)
++_REFUSED: Final = "TLS_CA_REFUSED"
++_NO_EXPORT: Final = "TLS CA owner cannot be copied or pickled"
++
++
++class TlsCaError(ValueError):
++    """A fixed refusal, never a secret, backend error, CSR or initialization receipt."""
++
++
++@dataclass(frozen=True, slots=True)
++class TlsInitRequest:
++    """Public correlated DATA; the actual admitted Root/binding owner supplies authority."""
++
++    state_id: str
++    intent_sha256: str
++    csr_pem: str
++
++    def __post_init__(self) -> None:
++        if (
++            type(self.state_id) is not str
++            or _STATE_ID.fullmatch(self.state_id) is None
++            or self.state_id == "0" * 32
++            or type(self.intent_sha256) is not str
++            or _SHA256.fullmatch(self.intent_sha256) is None
++            or type(self.csr_pem) is not str
++            or not self.csr_pem.isascii()
++            or not 0 < len(self.csr_pem) <= CSR_MAX_BYTES
++        ):
++            raise TlsCaError(_REFUSED)
++
++
++@dataclass(frozen=True, slots=True)
++class TlsCertificates:
++    """Public output only; never a private key, signer, READY word or slot approval."""
++
++    ca_pem: str
++    certificate_pem: str
++    ca_sha256: str
++    certificate_sha256: str
++    csr_sha256: str
++    not_after_ns: int
++    vault_generation: int
++    created: bool
++
++
++@dataclass(frozen=True, slots=True)
++class CertificateInfo:
++    """Verified public response facts for Root's no-overwrite publication boundary."""
++
++    ca_sha256: str
++    certificate_sha256: str
++    csr_sha256: str
++    not_after_ns: int
++
++
++def _now(clock: Clock) -> tuple[int, datetime.datetime]:
++    value = clock.now_utc_ns()
++    if type(value) is not int or not 0 <= value <= _MAX_UTC_NS:
++        raise TlsCaError(_REFUSED)
++    try:
++        result = datetime.datetime.fromtimestamp(value // _NS_PER_S, tz=datetime.UTC)
++    except (OverflowError, OSError, ValueError):
++        raise TlsCaError(_REFUSED) from None
++    return value, result
++
++
++def _twenty_years(value: datetime.datetime) -> datetime.datetime:
++    try:
++        return value.replace(year=value.year + CA_YEARS)
++    except ValueError:
++        # The only valid-date exception within the admitted range is February 29.
++        if value.month != _FEBRUARY or value.day != _LEAP_DAY:
++            raise TlsCaError(_REFUSED) from None
++        return value.replace(year=value.year + CA_YEARS, day=_FEBRUARY_END)
++
++
++def _public_der(key: ec.EllipticCurvePublicKey) -> bytes:
++    from cryptography.hazmat.primitives.serialization import (  # noqa: PLC0415 -- Crypto loads only for this explicit operation.
++        Encoding,
++        PublicFormat,
++    )
++
++    return key.public_bytes(Encoding.DER, PublicFormat.SubjectPublicKeyInfo)
++
++
++def _csr(csr_pem: str) -> tuple[ec.EllipticCurvePublicKey, str]:
++    from cryptography import x509  # noqa: PLC0415 -- Explicit operation boundary.
++    from cryptography.hazmat.primitives.asymmetric import ec  # noqa: PLC0415 -- Explicit operation boundary.
++    from cryptography.hazmat.primitives.serialization import Encoding  # noqa: PLC0415 -- Explicit operation boundary.
++
++    try:
++        csr = x509.load_pem_x509_csr(csr_pem.encode("ascii"))
++        key = csr.public_key()
++        if (
++            not csr.is_signature_valid
++            or csr.public_bytes(Encoding.PEM).decode("ascii") != csr_pem
++            or not isinstance(key, ec.EllipticCurvePublicKey)
++            or not isinstance(key.curve, ec.SECP256R1)
++        ):
++            raise TlsCaError(_REFUSED)  # noqa: TRY301 -- Foreign crypto failures share a fixed refusal.
++        digest = hashlib.sha256(csr.public_bytes(Encoding.DER)).hexdigest()
++    except Exception:  # noqa: BLE001 -- Never render a CSR or backend error.
++        raise TlsCaError(_REFUSED) from None
++    return key, digest
++
++
++def _usage(*, ca: bool) -> x509.KeyUsage:
++    from cryptography import x509  # noqa: PLC0415 -- Explicit operation boundary.
++
++    return x509.KeyUsage(
++        digital_signature=not ca,
++        content_commitment=False,
++        key_encipherment=False,
++        data_encipherment=False,
++        key_agreement=False,
++        key_cert_sign=ca,
++        crl_sign=ca,
++        encipher_only=False,
++        decipher_only=False,
++    )
++
++
++def _ca_profile() -> tuple[tuple[x509.ExtensionType, bool], ...]:
++    from cryptography import x509  # noqa: PLC0415 -- Explicit operation boundary.
++
++    return (
++        (x509.BasicConstraints(ca=True, path_length=0), True),
++        (_usage(ca=True), True),
++        (
++            x509.NameConstraints(
++                permitted_subtrees=[x509.IPAddress(net) for net in PERMITTED_NETWORKS],
++                excluded_subtrees=None,
++            ),
++            True,
++        ),
++    )
++
++
++def _leaf_profile() -> tuple[tuple[x509.ExtensionType, bool], ...]:
++    from cryptography import x509  # noqa: PLC0415 -- Explicit operation boundary.
++    from cryptography.x509.oid import ExtendedKeyUsageOID  # noqa: PLC0415 -- Explicit operation boundary.
++
++    return (
++        (x509.SubjectAlternativeName([x509.IPAddress(SBWEB_IP)]), False),
++        (x509.BasicConstraints(ca=False, path_length=None), True),
++        (_usage(ca=False), True),
++        (x509.ExtendedKeyUsage([ExtendedKeyUsageOID.SERVER_AUTH]), False),
++    )
++
++
++def _subject(common_name: str) -> x509.Name:
++    from cryptography import x509  # noqa: PLC0415 -- Explicit operation boundary.
++    from cryptography.x509.oid import NameOID  # noqa: PLC0415 -- Explicit operation boundary.
++
++    return x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, common_name)])
++
++
++def _certificate(
++    key: ec.EllipticCurvePrivateKey,
++    public: ec.EllipticCurvePublicKey,
++    *,
++    now: datetime.datetime,
++    ca: bool,
++) -> x509.Certificate:
++    from cryptography import x509  # noqa: PLC0415 -- Explicit operation boundary.
++    from cryptography.hazmat.primitives import hashes  # noqa: PLC0415 -- Explicit operation boundary.
++
++    before = now - BACKDATE
++    after = _twenty_years(before) if ca else before + LEAF_VALIDITY
++    builder = (
++        x509.CertificateBuilder()
++        .subject_name(_subject(CA_COMMON_NAME if ca else SBWEB_COMMON_NAME))
++        .issuer_name(_subject(CA_COMMON_NAME))
++        .public_key(public)
++        .serial_number(x509.random_serial_number())
++        .not_valid_before(before)
++        .not_valid_after(after)
++    )
++    for extension, critical in _ca_profile() if ca else _leaf_profile():
++        builder = builder.add_extension(extension, critical=critical)
++    return builder.sign(key, hashes.SHA256())
++
++
++def _canonical(value: dict[str, str | int]) -> bytes:
++    return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=True).encode(
++        "ascii"
++    )
++
++
++def _new_material(
++    request: TlsInitRequest,
++    public: ec.EllipticCurvePublicKey,
++    csr_sha256: str,
++    now_ns: int,
++    now: datetime.datetime,
++) -> tuple[Secret, Secret, Secret]:
++    from cryptography.hazmat.primitives.asymmetric import ec  # noqa: PLC0415 -- Explicit operation boundary.
++    from cryptography.hazmat.primitives.serialization import (  # noqa: PLC0415 -- Explicit operation boundary.
++        Encoding,
++        NoEncryption,
++        PrivateFormat,
++    )
++
++    key = None
++    private = certificate = record = None
++    complete = False
++    try:
++        key = ec.generate_private_key(ec.SECP256R1())
++        ca = _certificate(key, key.public_key(), now=now, ca=True)
++        leaf = _certificate(key, public, now=now, ca=False)
++        private = Secret(key.private_bytes(Encoding.DER, PrivateFormat.PKCS8, NoEncryption()))
++        certificate = Secret(ca.public_bytes(Encoding.PEM))
++        record = Secret(
++            _canonical(
++                {
++                    "format": _RECORD_FORMAT,
++                    "state_id": request.state_id,
++                    "intent_sha256": request.intent_sha256,
++                    "csr_sha256": csr_sha256,
++                    "created_utc_ns": now_ns,
++                    "leaf_pem": leaf.public_bytes(Encoding.PEM).decode("ascii"),
++                }
++            )
++        )
++        complete = True
++    except Exception:  # noqa: BLE001 -- Never retain a private backend error or render key material.
++        raise TlsCaError(_REFUSED) from None
++    finally:
++        key = None
++        if not complete:
++            for secret in (private, certificate, record):
++                if secret is not None:
++                    secret.wipe()
++    return private, certificate, record
++
++
++def _pairs(pairs: list[tuple[str, object]]) -> dict[str, object]:
++    value: dict[str, object] = {}
++    for name, item in pairs:
++        if name in value:
++            raise TlsCaError(_REFUSED)
++        value[name] = item
++    return value
++
++
++def _not_number(_text: str) -> NoReturn:
++    raise TlsCaError(_REFUSED)
++
++
++def _record(raw: bytes, request: TlsInitRequest, csr_sha256: str) -> tuple[int, str]:
++    try:
++        value: object = json.loads(
++            raw.decode("ascii"),
++            object_pairs_hook=_pairs,
++            parse_float=_not_number,
++            parse_constant=_not_number,
++        )
++        if (
++            not isinstance(value, dict)
++            or set(value) != _RECORD_FIELDS
++            or value["format"] != _RECORD_FORMAT
++            or value["state_id"] != request.state_id
++            or value["intent_sha256"] != request.intent_sha256
++            or value["csr_sha256"] != csr_sha256
++            or type(value["created_utc_ns"]) is not int
++            or not 0 <= value["created_utc_ns"] <= _MAX_UTC_NS
++            or type(value["leaf_pem"]) is not str
++            or not value["leaf_pem"].isascii()
++            or not 0 < len(value["leaf_pem"]) <= CERTIFICATE_MAX_BYTES
++            or _canonical(cast("dict[str, str | int]", value)) != raw
++        ):
++            raise TlsCaError(_REFUSED)  # noqa: TRY301 -- External stored input has one fixed refusal.
++    except Exception:  # noqa: BLE001 -- Authenticated record bytes still require a strict schema.
++        raise TlsCaError(_REFUSED) from None
++    return value["created_utc_ns"], value["leaf_pem"]
++
++
++def _pem(secret: Secret, limit: int) -> str:
++    if not 0 < secret.byte_length <= limit:
++        raise TlsCaError(_REFUSED)
++    with secret.view() as value:
++        return bytes(value).decode("ascii")
++
++
++def _profile(
++    certificate: x509.Certificate, extensions: tuple[tuple[x509.ExtensionType, bool], ...]
++) -> None:
++    actual = tuple((extension.value, extension.critical) for extension in certificate.extensions)
++    if actual != extensions:
++        raise TlsCaError(_REFUSED)
++
++
++def _verify_public(
++    ca: x509.Certificate,
++    leaf: x509.Certificate,
++    public: ec.EllipticCurvePublicKey,
++    created_ns: int,
++    now: datetime.datetime,
++) -> None:
++    """The one fixed CA/leaf policy, shared by vault readback and Root's public reply."""
++    from cryptography.hazmat.primitives import hashes  # noqa: PLC0415 -- Explicit operation boundary.
++    from cryptography.hazmat.primitives.asymmetric import ec  # noqa: PLC0415 -- Explicit operation boundary.
++
++    try:
++        ca_public, leaf_public = ca.public_key(), leaf.public_key()
++        created = datetime.datetime.fromtimestamp(created_ns // _NS_PER_S, tz=datetime.UTC)
++        before = created - BACKDATE
++        if (
++            type(created_ns) is not int
++            or not 0 <= created_ns <= _MAX_UTC_NS
++            or not isinstance(ca_public, ec.EllipticCurvePublicKey)
++            or not isinstance(ca_public.curve, ec.SECP256R1)
++            or not isinstance(leaf_public, ec.EllipticCurvePublicKey)
++            or not isinstance(leaf_public.curve, ec.SECP256R1)
++            or _public_der(leaf_public) != _public_der(public)
++            or ca.subject != _subject(CA_COMMON_NAME)
++            or ca.issuer != ca.subject
++            or leaf.subject != _subject(SBWEB_COMMON_NAME)
++            or leaf.issuer != ca.subject
++            or ca.not_valid_before_utc != before
++            or ca.not_valid_after_utc != _twenty_years(before)
++            or leaf.not_valid_before_utc != before
++            or leaf.not_valid_after_utc != before + LEAF_VALIDITY
++            or not before <= now < leaf.not_valid_after_utc <= ca.not_valid_after_utc
++            or not isinstance(ca.signature_hash_algorithm, hashes.SHA256)
++            or not isinstance(leaf.signature_hash_algorithm, hashes.SHA256)
++        ):
++            raise TlsCaError(_REFUSED)  # noqa: TRY301 -- Every invalid public profile has one fixed refusal.
++        _profile(ca, _ca_profile())
++        _profile(leaf, _leaf_profile())
++        ca_public.verify(ca.signature, ca.tbs_certificate_bytes, ec.ECDSA(hashes.SHA256()))
++        ca_public.verify(leaf.signature, leaf.tbs_certificate_bytes, ec.ECDSA(hashes.SHA256()))
++    except Exception:  # noqa: BLE001 -- Never render certificates, a CSR or backend details.
++        raise TlsCaError(_REFUSED) from None
++
++
++def _verify(
++    ca: x509.Certificate,
++    leaf: x509.Certificate,
++    private: Secret,
++    public: ec.EllipticCurvePublicKey,
++    created_ns: int,
++    now: datetime.datetime,
++) -> None:
++    from cryptography.hazmat.primitives.asymmetric import ec  # noqa: PLC0415 -- Explicit operation boundary.
++    from cryptography.hazmat.primitives.serialization import load_der_private_key  # noqa: PLC0415 -- Explicit operation boundary.
++
++    _verify_public(ca, leaf, public, created_ns, now)
++    key = None
++    try:
++        if not 0 < private.byte_length <= PRIVATE_MAX_BYTES:
++            raise TlsCaError(_REFUSED)  # noqa: TRY301 -- The Secret always retires through its owning context.
++        with private.view() as value:
++            key = load_der_private_key(value, password=None)
++        ca_public = ca.public_key()
++        if (
++            not isinstance(key, ec.EllipticCurvePrivateKey)
++            or not isinstance(key.curve, ec.SECP256R1)
++            or not isinstance(ca_public, ec.EllipticCurvePublicKey)
++            or _public_der(key.public_key()) != _public_der(ca_public)
++        ):
++            raise TlsCaError(_REFUSED)  # noqa: TRY301 -- Private references clear before the fixed refusal escapes.
++    except Exception:  # noqa: BLE001 -- Never leak private SDK objects or backend details.
++        raise TlsCaError(_REFUSED) from None
++    finally:
++        key = None
++
++
++def _parse_certificate(pem: str) -> x509.Certificate:
++    from cryptography import x509  # noqa: PLC0415 -- Explicit operation boundary.
++    from cryptography.hazmat.primitives.serialization import Encoding  # noqa: PLC0415 -- Explicit operation boundary.
++
++    try:
++        if type(pem) is not str or not pem.isascii() or not 0 < len(pem) <= CERTIFICATE_MAX_BYTES:
++            raise TlsCaError(_REFUSED)  # noqa: TRY301 -- One bounded external PEM boundary.
++        certificate = x509.load_pem_x509_certificate(pem.encode("ascii"))
++        if certificate.public_bytes(Encoding.PEM).decode("ascii") != pem:
++            raise TlsCaError(_REFUSED)  # noqa: TRY301 -- Refuse trailing objects or noncanonical material.
++    except Exception:  # noqa: BLE001 -- No foreign certificate or backend text escapes.
++        raise TlsCaError(_REFUSED) from None
++    return certificate
++
++
++def _certificate_info(
++    ca: x509.Certificate, leaf: x509.Certificate, csr_sha256: str
++) -> CertificateInfo:
++    from cryptography.hazmat.primitives.serialization import Encoding  # noqa: PLC0415 -- Explicit operation boundary.
++
++    return CertificateInfo(
++        hashlib.sha256(ca.public_bytes(Encoding.DER)).hexdigest(),
++        hashlib.sha256(leaf.public_bytes(Encoding.DER)).hexdigest(),
++        csr_sha256,
++        int(leaf.not_valid_after_utc.timestamp()) * _NS_PER_S,
++    )
++
++
++def validate_public_certificates(
++    ca_pem: str, certificate_pem: str, csr_pem: str, clock: Clock
++) -> CertificateInfo:
++    """Validate Root's public TLS reply before any permanent certificate publication.
++
++    This operation uses no secret, private SDK key, vault or admission object.
++    Creation time is derived from the leaf's fixed backdated validity profile;
++    both certificates must obey that same creation time and the original policy.
++    Returned hashes are computed from the actual DER, never copied from a reply.
++    """
++    try:
++        if (
++            type(csr_pem) is not str
++            or not csr_pem.isascii()
++            or not 0 < len(csr_pem) <= CSR_MAX_BYTES
++        ):
++            raise TlsCaError(_REFUSED)  # noqa: TRY301 -- Bound public input before parsing.
++        public, csr_sha256 = _csr(csr_pem)
++        ca, leaf = _parse_certificate(ca_pem), _parse_certificate(certificate_pem)
++        _now_ns, now = _now(clock)
++        created = leaf.not_valid_before_utc + BACKDATE
++        created_ns = int(created.timestamp()) * _NS_PER_S
++        _verify_public(ca, leaf, public, created_ns, now)
++        return _certificate_info(ca, leaf, csr_sha256)
++    except Exception:  # noqa: BLE001 -- This external reply boundary exposes only a fixed refusal.
++        raise TlsCaError(_REFUSED) from None
++
++
++class TlsCa:
++    """Opaque vault-owned CA; explicit initialization returns only public certificates."""
++
++    __slots__ = ("_clock", "_vault")
++
++    def __init__(self, vault: FileVault, clock: Clock) -> None:
++        self._vault, self._clock = vault, clock
++
++    def __repr__(self) -> str:
++        return "***"
++
++    def __str__(self) -> str:
++        return "***"
++
++    def __format__(self, format_spec: str) -> str:
++        del format_spec
++        return "***"
++
++    def __copy__(self) -> NoReturn:
++        raise TypeError(_NO_EXPORT)
++
++    def __deepcopy__(self, memo: dict[int, object]) -> NoReturn:
++        del memo
++        raise TypeError(_NO_EXPORT)
++
++    def __reduce__(self) -> NoReturn:
++        raise TypeError(_NO_EXPORT)
++
++    def __reduce_ex__(self, protocol: object) -> NoReturn:
++        del protocol
++        raise TypeError(_NO_EXPORT)
++
++    def _read(
++        self,
++        request: TlsInitRequest,
++        public: ec.EllipticCurvePublicKey,
++        csr_sha256: str,
++        *,
++        generation: int,
++        created: bool,
++        now: datetime.datetime,
++    ) -> TlsCertificates:
++        try:
++            with self._vault.fetch(CA_CERTIFICATE_ENTRY) as certificate:
++                ca_pem = _pem(certificate, CERTIFICATE_MAX_BYTES)
++            with self._vault.fetch(PUBLIC_RECORD_ENTRY) as record:
++                if not 0 < record.byte_length <= RECORD_MAX_BYTES:
++                    raise TlsCaError(_REFUSED)  # noqa: TRY301 -- Every fetched Secret still retires.
++                with record.view() as value:
++                    created_ns, leaf_pem = _record(bytes(value), request, csr_sha256)
++            ca, leaf = _parse_certificate(ca_pem), _parse_certificate(leaf_pem)
++            with self._vault.fetch(CA_PRIVATE_ENTRY) as private:
++                _verify(ca, leaf, private, public, created_ns, now)
++            if self._vault.generation() != generation:
++                raise TlsCaError(_REFUSED)  # noqa: TRY301 -- Do not join records from different authenticated generations.
++        except Exception:  # noqa: BLE001 -- No private/CSR/record or backend details reach Root.
++            raise TlsCaError(_REFUSED) from None
++        info = _certificate_info(ca, leaf, csr_sha256)
++        return TlsCertificates(
++            ca_pem,
++            leaf_pem,
++            info.ca_sha256,
++            info.certificate_sha256,
++            info.csr_sha256,
++            info.not_after_ns,
++            generation,
++            created,
++        )
++
++    def initialize(self, request: TlsInitRequest) -> TlsCertificates:
++        """Missing-all creates once; complete-identical resumes; every partial/difference refuses.
++
++        The Root owner calls only after actual admission and verify_bound_state. Checking
++        the authenticated binding again prevents creating records for a different state.
++        The intent hash is correlated by that owner, never accepted as admission here.
++        """
++        request = TlsInitRequest(request.state_id, request.intent_sha256, request.csr_pem)
++        public, csr_sha256 = _csr(request.csr_pem)
++        now_ns, now = _now(self._clock)
++        generation = self._vault.generation()
++        binding = read_binding(self._vault)
++        if binding is None or binding.state_id != request.state_id:
++            raise TlsCaError(_REFUSED)
++        present = tuple(self._vault.exists(name) for name in ENTRIES)
++        if self._vault.generation() != generation or (any(present) and not all(present)):
++            raise TlsCaError(_REFUSED)
++        if all(present):
++            return self._read(
++                request, public, csr_sha256, generation=generation, created=False, now=now
++            )
++        private, certificate, record = _new_material(request, public, csr_sha256, now_ns, now)
++        try:
++            # This is the only publication. No compensating deletion after uncertainty.
++            receipt = self._vault.batch(
++                generation,
++                stores=(
++                    (CA_PRIVATE_ENTRY, private),
++                    (CA_CERTIFICATE_ENTRY, certificate),
++                    (PUBLIC_RECORD_ENTRY, record),
++                ),
++                deletes=(),
++            )
++        finally:
++            private.wipe()
++            certificate.wipe()
++            record.wipe()
++        return self._read(
++            request, public, csr_sha256, generation=receipt.generation, created=True, now=now
++        )
+diff --git a/src/trader_safebox/vault/tls_owner.py b/src/trader_safebox/vault/tls_owner.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..6844cb9baffdf5b34cf97eac6303dcc7c1250d23
+--- /dev/null
++++ b/src/trader_safebox/vault/tls_owner.py
+@@ -0,0 +1,129 @@
++"""Explicit native Root TLS bootstrap on the existing root.sock, never normal start.
++
++The framing owner must compose the single vault/tls.initialize descriptor case.
++Only public CSR/certificates cross this boundary. The CA private key stays in
++tls_ca; the independent Root server key is never delivered to this process.
++"""
++
++from __future__ import annotations
++
++import os
++import threading
++from typing import TYPE_CHECKING, Final
++
++from trader_safebox.gate.admission import AcceptedConnection
++from trader_safebox.vault.filekeys import derive_intake
++from trader_safebox.vault.import_legacy import ImportRefusedError, _native_runtime
++from trader_safebox.vault.init_owner import (
++    ROOT_UID,
++    SBOX_UID,
++    TARGET,
++    held_metadata,
++    verify_bound_state,
++)
++from trader_safebox.vault.tls_ca import TlsCa, TlsCaError, TlsCertificates, TlsInitRequest
++
++if TYPE_CHECKING:
++    from collections.abc import Mapping
++
++    from trader_safebox.vault.clock import Clock
++    from trader_safebox.vault.vaultkey import KeyIntake
++
++REQUEST_FORMAT: Final = "trader.sbweb-tls-init-request.v1"
++RESULT_FORMAT: Final = "trader.sbweb-tls-init-result.v1"
++OPERATION: Final = "tls.initialize"
++
++
++def decode_request(payload: Mapping[str, object]) -> TlsInitRequest:
++    """Closed public DATA codec; authorization is the native lease and held FDs."""
++    if (
++        set(payload) != {"format", "operation", "state_id", "intent_sha256", "csr_pem"}
++        or payload["format"] != REQUEST_FORMAT
++        or payload["operation"] != OPERATION
++        or type(payload["state_id"]) is not str
++        or type(payload["intent_sha256"]) is not str
++        or type(payload["csr_pem"]) is not str
++    ):
++        raise TlsCaError("TLS_INIT_REQUEST")
++    return TlsInitRequest(payload["state_id"], payload["intent_sha256"], payload["csr_pem"])
++
++
++def encode_result(request: TlsInitRequest, result: TlsCertificates) -> Mapping[str, object]:
++    """Public correlation receipt only, never READY or an activation/slot result."""
++    return {
++        "format": RESULT_FORMAT,
++        "result": "PROVISIONED",
++        "state_id": request.state_id,
++        "intent_sha256": request.intent_sha256,
++        "csr_sha256": result.csr_sha256,
++        "ca_pem": result.ca_pem,
++        "certificate_pem": result.certificate_pem,
++        "ca_sha256": result.ca_sha256,
++        "certificate_sha256": result.certificate_sha256,
++        "not_after_ns": result.not_after_ns,
++        "vault_generation": result.vault_generation,
++    }
++
++
++class TlsInitOwner:
++    """Retained bootstrap intake; one actual TLS initialization at a time."""
++
++    def __init__(self, intake: KeyIntake, clock: Clock) -> None:
++        self._intake: KeyIntake | None = intake
++        self._clock = clock
++        self._state = threading.Condition()
++        self._jobs: set[threading.Thread] = set()
++        self._closed = False
++
++    def close(self) -> None:
++        with self._state:
++            if threading.current_thread() in self._jobs:
++                raise TlsCaError("TLS_INIT_OWNER_SELF_CLOSE")
++            self._closed = True
++            while self._jobs:
++                self._state.wait()
++            self._intake = None
++
++    def handle(
++        self, lease: AcceptedConnection, payload: Mapping[str, object], descriptors: tuple[int, ...]
++    ) -> Mapping[str, object]:
++        thread = threading.current_thread()
++        with self._state:
++            if self._closed or self._intake is None or self._jobs:
++                raise TlsCaError("TLS_INIT_OWNER_UNAVAILABLE")
++            self._jobs.add(thread)
++            intake = self._intake
++        keys = None
++        try:
++            if not isinstance(lease, AcceptedConnection):
++                raise TlsCaError("TLS_INIT_NATIVE_LEASE")
++            try:
++                _native_runtime()
++            except ImportRefusedError:
++                raise TlsCaError("TLS_INIT_NATIVE_PROCESS") from None
++            lease.require_verb("vault")
++            if lease.uid != ROOT_UID or lease.pid <= 0 or os.getresuid() != (SBOX_UID,) * 3:
++                raise TlsCaError("TLS_INIT_NATIVE_OWNER")
++            request = decode_request(payload)
++            held = held_metadata(descriptors)
++            if (
++                held.intent.state_id != request.state_id
++                or held.intent_sha256 != request.intent_sha256
++            ):
++                raise TlsCaError("TLS_INIT_INTENT")
++            keys = derive_intake(intake)
++            bound = verify_bound_state(
++                descriptors, keys, state=TARGET, uid=SBOX_UID, clock=self._clock
++            )
++            result = TlsCa(bound.vault, self._clock).initialize(request)
++            # Root retains/rechecks its own three descriptors through publication.
++            held_after = held_metadata(descriptors)
++            if held_after != held:
++                raise TlsCaError("TLS_INIT_METADATA_CHANGED")
++            return encode_result(request, result)
++        finally:
++            keys = None
++            del intake
++            with self._state:
++                self._jobs.remove(thread)
++                self._state.notify_all()
+diff --git a/tests/unit/safebox/test_tls_initialization.py b/tests/unit/safebox/test_tls_initialization.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..a56d1071a6c05316aafa0b6afd8e236e5250c749
+--- /dev/null
++++ b/tests/unit/safebox/test_tls_initialization.py
+@@ -0,0 +1,479 @@
++"""Linux synthetic DATA through real vault, certificates and held-directory IO.
++
++The private held-FD seam exercises the shared filesystem transaction without
++claiming Root admission, production ancestry, device trust or native activation.
++Every key made here belongs only to this isolated synthetic test dataset.
++"""
++
++from __future__ import annotations
++
++# ruff: noqa: INP001 -- Existing standalone deployment test namespace.
++import datetime
++import errno
++import hashlib
++import ipaddress
++import json
++import os
++import ssl
++import stat
++from dataclasses import dataclass
++from typing import TYPE_CHECKING
++
++import pytest
++from cryptography import x509
++from cryptography.hazmat.primitives import hashes, serialization
++from cryptography.hazmat.primitives.asymmetric import ec
++from cryptography.x509.oid import ExtendedKeyUsageOID, NameOID
++from deploy.router import safebox_tls as files
++from tests.safebox.vault.writer_support import ManualClock
++from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
++
++from trader_safebox.approve import web
++from trader_safebox.ledger import Ledger, LedgerKind
++from trader_safebox.vault.clock import SystemClock
++from trader_safebox.vault.filekeys import FileKeys
++from trader_safebox.vault.filevault import FileVault
++from trader_safebox.vault.secret import Secret
++from trader_safebox.vault.state_binding import InitIntent, genesis_fields, write_binding
++from trader_safebox.vault.subkeys import derive
++from trader_safebox.vault.tls_ca import ENTRIES, TlsCa, TlsCaError, TlsInitRequest
++from trader_safebox.vault.tls_owner import decode_request, encode_result
++from trader_safebox.vault.vaultkey import VaultKey
++
++if TYPE_CHECKING:
++    from collections.abc import Mapping
++    from pathlib import Path
++
++    from trader_safebox.vault.clock import Clock
++
++STATE_ID = "0123456789abcdef0123456789abcdef"
++INTENT_SHA = hashlib.sha256(b"synthetic held Root TLS intent DATA").hexdigest()
++WAIT_NS = FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
++NS_PER_SECOND = 1_000_000_000
++
++
++@dataclass
++class Store:
++    directory: Path
++    material: FileKeys
++    clock: Clock
++    vault: FileVault
++
++
++def make_store(path: Path, clock: Clock, *, bound: bool = True) -> Store:
++    """Build the original authenticated binding through its real ledger writer."""
++    path.mkdir(mode=0o700)
++    with VaultKey(b"T" * 32) as master:
++        material = FileKeys(derive(master), None, ())
++    vault = FileVault.create(
++        str(path), material, expected_uid=os.getuid(), namespace="trader", clock=clock
++    )
++    with Secret(b"synthetic imported prior entry DATA") as value:
++        vault.store("example", value)
++    if bound:
++        intent = InitIntent(STATE_ID, "1" * 64, "2" * 64)
++        ledger = Ledger(path / "sbox.db", clock=clock)
++        try:
++            ledger.record(LedgerKind.SBOX_INIT, genesis_fields(intent))
++            write_binding(vault, ledger, intent)
++        finally:
++            ledger.close()
++    return Store(path, material, clock, vault)
++
++
++@pytest.fixture
++def store(tmp_path: Path) -> Store:
++    return make_store(tmp_path / "vault", SystemClock())
++
++
++@pytest.fixture
++def directory(tmp_path: Path) -> Path:
++    target = tmp_path / "synthetic-root-tls"
++    target.mkdir(mode=0o700)
++    return target
++
++
++def public_csr(*, wrong_curve: bool = False) -> str:
++    curve = ec.SECP384R1() if wrong_curve else ec.SECP256R1()
++    key = ec.generate_private_key(curve)
++    # Hostile subject/extensions are public request DATA, never issuance policy.
++    csr = (
++        x509.CertificateSigningRequestBuilder()
++        .subject_name(x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, "foreign.example")]))
++        .add_extension(x509.BasicConstraints(ca=True, path_length=None), critical=True)
++        .add_extension(
++            x509.SubjectAlternativeName([x509.DNSName("foreign.example")]), critical=False
++        )
++        .sign(key, hashes.SHA256())
++    )
++    return csr.public_bytes(serialization.Encoding.PEM).decode("ascii")
++
++
++def request(csr: str) -> TlsInitRequest:
++    return TlsInitRequest(STATE_ID, INTENT_SHA, csr)
++
++
++def image(store: Store) -> bytes:
++    return (store.directory / "vault.tv1").read_bytes()
++
++
++def test_ca_and_sbweb_have_original_fixed_profile_and_calendar_lifetime(tmp_path: Path) -> None:
++    issued = datetime.datetime(2080, 2, 29, 12, tzinfo=datetime.UTC)
++    clock = ManualClock(int(issued.timestamp()) * NS_PER_SECOND)
++    owned = make_store(tmp_path / "vault", clock)
++    csr = public_csr()
++    result = TlsCa(owned.vault, clock).initialize(request(csr))
++    ca = x509.load_pem_x509_certificate(result.ca_pem.encode("ascii"))
++    leaf = x509.load_pem_x509_certificate(result.certificate_pem.encode("ascii"))
++    before = issued - datetime.timedelta(minutes=5)
++    assert ca.not_valid_before_utc == leaf.not_valid_before_utc == before
++    assert ca.not_valid_after_utc == before.replace(year=2100, day=28)
++    assert leaf.not_valid_after_utc - before == datetime.timedelta(days=365)
++    ca.verify_directly_issued_by(ca)
++    leaf.verify_directly_issued_by(ca)
++    constraints = ca.extensions.get_extension_for_class(x509.NameConstraints)
++    assert constraints.critical
++    assert constraints.value.permitted_subtrees == [
++        x509.IPAddress(ipaddress.ip_network("172.31.0.0/16")),
++        x509.IPAddress(ipaddress.ip_network("10.77.0.0/24")),
++    ]
++    assert constraints.value.excluded_subtrees is None
++    san = leaf.extensions.get_extension_for_class(x509.SubjectAlternativeName)
++    assert list(san.value) == [x509.IPAddress(ipaddress.ip_address("172.31.2.2"))]
++    basic = leaf.extensions.get_extension_for_class(x509.BasicConstraints)
++    assert basic.critical
++    assert not basic.value.ca
++    usage = leaf.extensions.get_extension_for_class(x509.KeyUsage)
++    assert usage.critical
++    assert usage.value.digital_signature
++    assert not usage.value.key_cert_sign
++    assert not usage.value.key_encipherment
++    eku = leaf.extensions.get_extension_for_class(x509.ExtendedKeyUsage)
++    assert list(eku.value) == [ExtendedKeyUsageOID.SERVER_AUTH]
++    assert (
++        result.csr_sha256
++        == hashlib.sha256(
++            x509.load_pem_x509_csr(csr.encode("ascii")).public_bytes(serialization.Encoding.DER)
++        ).hexdigest()
++    )
++
++
++def test_one_vault_cas_then_identical_resume_preserves_leaf_and_ciphertext(store: Store) -> None:
++    asked = request(public_csr())
++    generation = store.vault.generation()
++    first = TlsCa(store.vault, store.clock).initialize(asked)
++    assert first.created
++    assert first.vault_generation == generation + 1
++    assert all(store.vault.exists(name) for name in ENTRIES)
++    before = image(store)
++    reopened = FileVault.open(
++        str(store.directory),
++        store.material,
++        expected_uid=os.getuid(),
++        namespace="trader",
++        clock=store.clock,
++    )
++    resumed = TlsCa(reopened, store.clock).initialize(asked)
++    assert not resumed.created
++    assert resumed.vault_generation == first.vault_generation
++    assert resumed.ca_pem == first.ca_pem
++    assert resumed.certificate_pem == first.certificate_pem
++    assert resumed.csr_sha256 == first.csr_sha256
++    assert image(store) == before
++
++
++@pytest.mark.parametrize("case", ["malformed", "wrong_curve", "foreign_state", "unbound"])
++def test_invalid_or_unbound_first_request_refuses_without_vault_write(
++    tmp_path: Path, case: str
++) -> None:
++    owned = make_store(tmp_path / "vault", SystemClock(), bound=case != "unbound")
++    csr = (
++        "SYNTHETIC MALFORMED CSR DATA"
++        if case == "malformed"
++        else public_csr(wrong_curve=case == "wrong_curve")
++    )
++    asked = TlsInitRequest("f" * 32 if case == "foreign_state" else STATE_ID, INTENT_SHA, csr)
++    before, generation = image(owned), owned.vault.generation()
++    with pytest.raises(TlsCaError, match=r"^TLS_CA_REFUSED$"):
++        TlsCa(owned.vault, owned.clock).initialize(asked)
++    assert image(owned) == before
++    assert owned.vault.generation() == generation
++    assert not any(owned.vault.exists(name) for name in ENTRIES)
++
++
++@pytest.mark.parametrize("changed", ["state", "intent", "csr"])
++def test_complete_vault_never_reissues_for_a_changed_request(store: Store, changed: str) -> None:
++    asked = request(public_csr())
++    TlsCa(store.vault, store.clock).initialize(asked)
++    other = TlsInitRequest(
++        "f" * 32 if changed == "state" else asked.state_id,
++        "e" * 64 if changed == "intent" else asked.intent_sha256,
++        public_csr() if changed == "csr" else asked.csr_pem,
++    )
++    before, generation = image(store), store.vault.generation()
++    with pytest.raises(TlsCaError, match=r"^TLS_CA_REFUSED$"):
++        TlsCa(store.vault, store.clock).initialize(other)
++    assert image(store) == before
++    assert store.vault.generation() == generation
++
++
++@pytest.mark.parametrize("missing", ENTRIES)
++def test_partial_authenticated_vault_refuses_without_recreation(store: Store, missing: str) -> None:
++    asked = request(public_csr())
++    TlsCa(store.vault, store.clock).initialize(asked)
++    store.vault.delete(missing)
++    before, generation = image(store), store.vault.generation()
++    with pytest.raises(TlsCaError, match=r"^TLS_CA_REFUSED$"):
++        TlsCa(store.vault, store.clock).initialize(asked)
++    assert image(store) == before
++    assert store.vault.generation() == generation
++    assert not store.vault.exists(missing)
++
++
++class DataExchange:
++    """Public DATA adapter into real crypto/vault, never native admission evidence."""
++
++    def __init__(self, store: Store, directory: Path, *, lose_reply: bool = False) -> None:
++        self.store, self.directory, self.lose_reply = store, directory, lose_reply
++        self.payloads: list[dict[str, object]] = []
++        self.replies: list[Mapping[str, object]] = []
++
++    def initialize(
++        self, payload: Mapping[str, object], descriptors: tuple[int, ...], *, deadline_ns: int
++    ) -> Mapping[str, object]:
++        assert descriptors == ()  # No artificial Root metadata/admission is manufactured.
++        assert deadline_ns > SystemClock().monotonic_ns()
++        asked = decode_request(payload)
++        # The persisted CSR precedes even the first real vault effect.
++        assert (self.directory / "csr.pem").read_text(encoding="ascii") == asked.csr_pem
++        self.payloads.append(dict(payload))
++        result = TlsCa(self.store.vault, self.store.clock).initialize(asked)
++        reply = encode_result(asked, result)
++        self.replies.append(reply)
++        if self.lose_reply:
++            self.lose_reply = False
++            raise ConnectionError("SYNTHETIC_REPLY_LOST")
++        return reply
++
++
++def run_files(
++    directory: Path, exchange: DataExchange, *, state_id: str = STATE_ID
++) -> files.TlsSetupResult:
++    """Own actual directory FDs below pytest DATA; production opens its fixed ancestry."""
++    descriptor = os.open(directory, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC)
++    try:
++        held = files._Directory.from_fd(descriptor, owner=(os.getuid(), os.getgid()))
++    finally:
++        os.close(descriptor)
++    try:
++        return files._initialize_held(
++            held,
++            exchange,
++            (),
++            state_id=state_id,
++            intent_sha256=INTENT_SHA,
++            deadline_ns=SystemClock().monotonic_ns() + WAIT_NS,
++        )
++    finally:
++        held.close()
++
++
++def census(directory: Path) -> dict[str, tuple[tuple[int, ...], bytes | str]]:
++    observed: dict[str, tuple[tuple[int, ...], bytes | str]] = {}
++    for path in directory.iterdir():
++        info = path.lstat()
++        observed[path.name] = (
++            (
++                info.st_dev,
++                info.st_ino,
++                info.st_mode,
++                info.st_uid,
++                info.st_gid,
++                info.st_nlink,
++                info.st_size,
++                info.st_mtime_ns,
++                info.st_ctime_ns,
++            ),
++            path.read_bytes() if stat.S_ISREG(info.st_mode) else str(path.readlink()),
++        )
++    return observed
++
++
++def test_lost_reply_resumes_same_persisted_csr_key_leaf_and_one_vault_commit(
++    store: Store, directory: Path, capsys: pytest.CaptureFixture[str]
++) -> None:
++    exchange = DataExchange(store, directory, lose_reply=True)
++    generation = store.vault.generation()
++    with pytest.raises(ConnectionError, match=r"^SYNTHETIC_REPLY_LOST$"):
++        run_files(directory, exchange)
++    assert {path.name for path in directory.iterdir()} == {"setup.json", "key.pem", "csr.pem"}
++    before = census(directory)
++    committed = image(store)
++    assert store.vault.generation() == generation + 1
++    result = run_files(directory, exchange)
++    assert image(store) == committed
++    assert store.vault.generation() == generation + 1
++    assert exchange.payloads[0] == exchange.payloads[1]
++    assert exchange.replies[0] == exchange.replies[1]
++    assert all(census(directory)[name] == value for name, value in before.items())
++    assert result.certificate_sha256 == exchange.replies[0]["certificate_sha256"]
++    assert {path.name: stat.S_IMODE(path.stat().st_mode) for path in directory.iterdir()} == {
++        "setup.json": 0o400,
++        "key.pem": 0o600,
++        "csr.pem": 0o400,
++        "ca.pem": 0o400,
++        "cert.pem": 0o400,
++    }
++    context = web.server_context(directory / "cert.pem", directory / "key.pem")
++    assert context.verify_mode == ssl.CERT_NONE  # Original sbweb is server TLS, not browser mTLS.
++    captured = capsys.readouterr()
++    public_output = json.dumps(exchange.payloads + list(exchange.replies)) + repr(result)
++    assert "PRIVATE KEY" not in public_output + captured.out + captured.err
++    assert (directory / "key.pem").read_text(encoding="ascii") not in public_output
++
++
++@pytest.mark.parametrize("missing", [("cert.pem",), ("ca.pem",), ("ca.pem", "cert.pem")])
++def test_missing_public_files_resume_identical_vault_material(
++    store: Store, directory: Path, missing: tuple[str, ...]
++) -> None:
++    exchange = DataExchange(store, directory)
++    result = run_files(directory, exchange)
++    preserved = {name: (directory / name).read_bytes() for name in ("key.pem", "csr.pem")}
++    certificates = {name: (directory / name).read_bytes() for name in ("ca.pem", "cert.pem")}
++    before = image(store)
++    for name in missing:
++        (directory / name).unlink()
++    assert run_files(directory, exchange) == result
++    assert image(store) == before
++    assert all((directory / name).read_bytes() == raw for name, raw in preserved.items())
++    assert all((directory / name).read_bytes() == raw for name, raw in certificates.items())
++
++
++def test_interrupted_pending_link_of_the_same_inode_resumes(store: Store, directory: Path) -> None:
++    exchange = DataExchange(store, directory)
++    result = run_files(directory, exchange)
++    key = directory / "key.pem"
++    identity = (key.stat().st_dev, key.stat().st_ino, key.read_bytes())
++    os.link(key, directory / "key.pem.pending")
++    before = image(store)
++    assert key.stat().st_nlink == 2
++    assert run_files(directory, exchange) == result
++    assert (key.stat().st_dev, key.stat().st_ino, key.read_bytes()) == identity
++    assert key.stat().st_nlink == 1
++    assert not (directory / "key.pem.pending").exists()
++    assert image(store) == before
++
++
++@pytest.mark.parametrize(
++    "foreign",
++    [
++        "entry",
++        "state",
++        "certificate",
++        "hardlink",
++        "mode",
++        "key_missing",
++        "csr_missing",
++        "csr_trailing",
++        "incomplete_pending",
++    ],
++)
++def test_foreign_or_changed_files_refuse_without_overwrite(
++    store: Store, directory: Path, tmp_path: Path, foreign: str
++) -> None:
++    exchange = DataExchange(store, directory)
++    run_files(directory, exchange)
++    if foreign == "entry":
++        (directory / "unknown").write_bytes(b"foreign public DATA")
++    elif foreign == "certificate":
++        certificate = directory / "cert.pem"
++        certificate.chmod(0o600)
++        certificate.write_bytes(b"foreign certificate DATA")
++        certificate.chmod(0o400)
++    elif foreign == "hardlink":
++        os.link(directory / "key.pem", tmp_path / "unknown-key-link")
++    elif foreign == "mode":
++        (directory / "key.pem").chmod(0o644)
++    elif foreign == "key_missing":
++        (directory / "key.pem").unlink()
++    elif foreign == "csr_missing":
++        (directory / "csr.pem").unlink()
++    elif foreign == "csr_trailing":
++        public = directory / "csr.pem"
++        public.chmod(0o600)
++        public.write_bytes(public.read_bytes() + b"TRAILING_SYNTHETIC_PUBLIC_DATA")
++        public.chmod(0o400)
++    elif foreign == "incomplete_pending":
++        pending = directory / "key.pem.pending"
++        pending.write_bytes(b"INCOMPLETE_SYNTHETIC_WRITE_DATA")
++        pending.chmod(0o600)
++    before, stored = census(directory), image(store)
++    calls = len(exchange.payloads)
++    with pytest.raises(files.TlsSetupRefused):
++        run_files(directory, exchange, state_id="f" * 32 if foreign == "state" else STATE_ID)
++    assert census(directory) == before
++    assert image(store) == stored
++    if foreign != "certificate":
++        assert len(exchange.payloads) == calls
++
++
++def test_key_symlink_is_refused_by_actual_nofollow_open_without_touching_target(
++    store: Store, directory: Path, tmp_path: Path
++) -> None:
++    exchange = DataExchange(store, directory)
++    run_files(directory, exchange)
++    key = directory / "key.pem"
++    target = tmp_path / "foreign-key"
++    target.write_bytes(key.read_bytes())
++    target.chmod(0o600)
++    key.unlink()
++    key.symlink_to(target)
++    before, stored, target_bytes = census(directory), image(store), target.read_bytes()
++    calls = len(exchange.payloads)
++    with pytest.raises(OSError, match=r"\[Errno 40\]") as caught:
++        run_files(directory, exchange)
++    assert caught.value.errno == errno.ELOOP
++    assert len(exchange.payloads) == calls
++    assert census(directory) == before
++    assert image(store) == stored
++    assert target.read_bytes() == target_bytes
++
++
++@pytest.mark.parametrize(
++    "field",
++    ["csr_sha256", "ca_sha256", "certificate_sha256", "not_after_ns", "ca_pem", "certificate_pem"],
++)
++def test_bad_public_reply_is_not_published_and_same_real_commit_can_resume(
++    store: Store, directory: Path, field: str
++) -> None:
++    class ChangedPublicReply(DataExchange):
++        def initialize(
++            self, payload: Mapping[str, object], descriptors: tuple[int, ...], *, deadline_ns: int
++        ) -> Mapping[str, object]:
++            good = super().initialize(payload, descriptors, deadline_ns=deadline_ns)
++            changed = dict(good)
++            if field in {"ca_pem", "certificate_pem"}:
++                value = changed[field]
++                assert isinstance(value, str)
++                changed[field] = value + "TRAILING_SYNTHETIC_PUBLIC_DATA"
++            elif field == "not_after_ns":
++                value = changed[field]
++                assert isinstance(value, int)
++                changed[field] = value + NS_PER_SECOND
++            else:
++                changed[field] = "0" * 64
++            return changed
++
++    bad = ChangedPublicReply(store, directory)
++    generation = store.vault.generation()
++    with pytest.raises(files.TlsSetupRefused, match=r"^TLS_SETUP_REPLY$"):
++        run_files(directory, bad)
++    assert {path.name for path in directory.iterdir()} == {"setup.json", "key.pem", "csr.pem"}
++    assert store.vault.generation() == generation + 1
++    committed = image(store)
++    good = DataExchange(store, directory)
++    result = run_files(directory, good)
++    assert result.certificate_sha256 == good.replies[0]["certificate_sha256"]
++    assert good.payloads[0] == bad.payloads[0]
++    assert store.vault.generation() == generation + 1
++    assert image(store) == committed

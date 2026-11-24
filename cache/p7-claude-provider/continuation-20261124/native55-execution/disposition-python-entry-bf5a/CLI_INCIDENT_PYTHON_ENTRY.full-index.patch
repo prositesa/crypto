@@ -1,0 +1,13 @@
+diff --git a/scripts/linux_cli_incident_retire.py b/scripts/linux_cli_incident_retire.py
+index a0338bb8c583f8b597a162ae6e76a10473e2e6bf..c9258f584e4e37aaadbc35bc4660b0cab9f5a650 100644
+--- a/scripts/linux_cli_incident_retire.py
++++ b/scripts/linux_cli_incident_retire.py
+@@ -855,7 +855,7 @@
+     return shlex.join(
+         (
+             "exec",
+-            "/usr/local/bin/python3",
++            "/usr/local/bin/python3.14",
+             "-I",
+             "-S",
+             "-B",

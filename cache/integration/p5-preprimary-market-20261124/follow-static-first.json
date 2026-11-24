@@ -1,0 +1,78 @@
+[
+  {
+    "command": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "format",
+      "--check",
+      "--diff",
+      "--no-cache",
+      "--stdin-filename",
+      "tests/unit/service/test_native_paper_market_refresh.py",
+      "-"
+    ],
+    "path": "tests/unit/service/test_native_paper_market_refresh.py",
+    "sha256": "9d9687b74ecb3d2f08d5389e7f6b3c62a0065a86757ca1792c05141e33c8b0ce",
+    "exit": 1
+  },
+  {
+    "command": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "check",
+      "--output-format",
+      "concise",
+      "--no-cache",
+      "--stdin-filename",
+      "tests/unit/service/test_native_paper_market_refresh.py",
+      "-"
+    ],
+    "path": "tests/unit/service/test_native_paper_market_refresh.py",
+    "sha256": "9d9687b74ecb3d2f08d5389e7f6b3c62a0065a86757ca1792c05141e33c8b0ce",
+    "exit": 0
+  },
+  {
+    "command": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "format",
+      "--check",
+      "--diff",
+      "--no-cache",
+      "--stdin-filename",
+      "tests/unit/service/test_native_paper_primary_effect_receiver.py",
+      "-"
+    ],
+    "path": "tests/unit/service/test_native_paper_primary_effect_receiver.py",
+    "sha256": "4281fa54f55a9a5a1260c7e08b4c1959c5d2da5bf793a9095d0c09103d348f7a",
+    "exit": 0
+  },
+  {
+    "command": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "check",
+      "--output-format",
+      "concise",
+      "--no-cache",
+      "--stdin-filename",
+      "tests/unit/service/test_native_paper_primary_effect_receiver.py",
+      "-"
+    ],
+    "path": "tests/unit/service/test_native_paper_primary_effect_receiver.py",
+    "sha256": "4281fa54f55a9a5a1260c7e08b4c1959c5d2da5bf793a9095d0c09103d348f7a",
+    "exit": 0
+  },
+  {
+    "command": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+      "-I",
+      "-X",
+      "utf8",
+      "-m",
+      "mypy",
+      "--strict",
+      "--cache-dir",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\pregate-cache\\p5-preprimary-market-follow-first",
+      "tests/unit/service/test_native_paper_market_refresh.py",
+      "tests/unit/service/test_native_paper_primary_effect_receiver.py"
+    ],
+    "exit": 0
+  }
+]

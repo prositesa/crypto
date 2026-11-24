@@ -1,0 +1,145 @@
+{
+  "format": "phase6.independent-workflow-source-review.v1",
+  "reviewer": "/root/p6_integrated_review",
+  "recorded_at_utc": "2026-11-24T11:34:23Z",
+  "same_integrated_review": true,
+  "status": "TOOL_SOURCE_CLOSED_0_ACTUAL_5B_CONTROLS_9",
+  "findings": [],
+  "scope": {
+    "path": "C:/Users/NSDAA/CRYPTO/_wf/claude-85437152/pregate.py",
+    "before_sha256": "9109a1cbe471a3da69a2c637888e4ac1c0270afb9792c3265e616862a631ca85",
+    "reviewed_sha256": "2e5932679f6664bd079cbfca23aeab05f415bd5ad8eb67bacb07d6fc1c1834ff",
+    "source_owner": "Root under main5d8dc3035f77d70c551a9d056df5e1d48d2480a4",
+    "limit": "Actual workflow5b finite historical-input correction only. No controller/product change or whole qualifier execution."
+  },
+  "design_reused": {
+    "path": "../pregate-5b/independent-design-review.json",
+    "sha256": "799707663742ca8c186ac9d6c5125aebdfe7a2ad4be60c236792660333c8d069",
+    "meaning": "Proposal model12 was earlier evidence; this separate review covers actual sharedtool2e593 and actual complete5b AST controls9, not an invented sum of independent execution evidence."
+  },
+  "actual_source_evidence": {
+    "changed_existing_functions": [
+      "_main_with_oracle"
+    ],
+    "added_functions": [
+      "archived_original_pin",
+      "verified_archived_originals"
+    ],
+    "held_existing_functions": 9,
+    "detail": "Read the complete three-hunk before/after diff: only finite policy constants, two predicates and the actual5b candidate branch change. Existing step5, regex/current/stale lookup, protected bootstrap exclusion, clean/blob metadata, manifest/async/fence/oracle/affected scope and all other functions are held."
+  },
+  "review_evidence": [
+    "Only scripts/linux_cli_incident_retire.py with full raw-byte SHAeab404 can qualify, for its exact Gate80573 orCLI8bcc subject/literal. The fixed81dd full commit and both historical Git blobs must verify before either candidate is classified.",
+    "5b reads each scanned raw blob once, uses those same bytes for the consumer digest and the original UTF8-replace text scan. There is no decoded-equivalence or separate-read exception.",
+    "Both original Git bytes are verified lazily once per job through binary git show at the fixed commit. Any missing/changed object or source mismatch leaves the original stale-pin failure append reachable; no failure is suppressed generically.",
+    "The policy hook is inside the unchanged old-digest/not-current candidate condition only and produces explicit ARCHIVED_ORIGINAL_INPUT notes. Ordinary current pins and other consumers retain the original5b rejection.",
+    "No historical literal is changed to current code, split, inferred from a comment, accepted by broad path pattern or treated as runtime/Root authority."
+  ],
+  "actual_tool_controls": {
+    "artifact": "ACTUAL-TOOL-CONTROLS.json",
+    "sha256": "228544722adcfe178bba832660f3b84d664fc0010b8758d9b5bf623ab7360953",
+    "report_tool_matches_actual": true,
+    "exerciser": "C:/Users/NSDAA/CRYPTO/_wf/codex-01a20b61/check_historical_pin_tool.py",
+    "exerciser_sha256": "9b86987d31201075bc43018ee7cf175aa983f6aae1519d28358b083572d2f316",
+    "reviewed_method": "The exerciser compiles the actual two predicate definitions and complete actual5b scan AST from the installed tool. It supplies real38dc controller/81dd Git objects and controlled tool DATA changes; no product imports.",
+    "cases": [
+      {
+        "case": "both-real-archival-inputs-on-actual-reviewed-consumer",
+        "status": "PASS",
+        "stale_failures": 0,
+        "archival_notes": 2,
+        "history_reads": 2,
+        "raw_scan_reads": 1
+      },
+      {
+        "case": "same-old-pins-in-an-ordinary-current-consumer",
+        "status": "PASS",
+        "stale_failures": 2,
+        "archival_notes": 0,
+        "history_reads": 0,
+        "raw_scan_reads": 1
+      },
+      {
+        "case": "changed-consumer-code",
+        "status": "PASS",
+        "stale_failures": 2,
+        "archival_notes": 0,
+        "history_reads": 0,
+        "raw_scan_reads": 1
+      },
+      {
+        "case": "decoded-equivalent-but-different-raw-consumer",
+        "status": "PASS",
+        "stale_failures": 2,
+        "archival_notes": 0,
+        "history_reads": 0,
+        "raw_scan_reads": 1
+      },
+      {
+        "case": "missing-original-gate",
+        "status": "PASS",
+        "stale_failures": 2,
+        "archival_notes": 0,
+        "history_reads": 1,
+        "raw_scan_reads": 1
+      },
+      {
+        "case": "wrong-original-gate",
+        "status": "PASS",
+        "stale_failures": 2,
+        "archival_notes": 0,
+        "history_reads": 1,
+        "raw_scan_reads": 1
+      },
+      {
+        "case": "missing-original-cli",
+        "status": "PASS",
+        "stale_failures": 2,
+        "archival_notes": 0,
+        "history_reads": 2,
+        "raw_scan_reads": 1
+      },
+      {
+        "case": "wrong-original-cli",
+        "status": "PASS",
+        "stale_failures": 2,
+        "archival_notes": 0,
+        "history_reads": 2,
+        "raw_scan_reads": 1
+      },
+      {
+        "case": "wrong-stale-subject",
+        "status": "PASS",
+        "stale_failures": 2,
+        "archival_notes": 0,
+        "history_reads": 0,
+        "raw_scan_reads": 1
+      }
+    ],
+    "original_objects": {
+      "scripts/linux_gate.py": "80573aaa89a60cacfce724b81ab51e5bfd2367a131a0a85aaadfe106753aae8f",
+      "scripts/linux_cli_install_control.py": "8bcc23e84254dc8ec82252cec7c1c57bc3116045b241ef791e6382f8aa07c94a"
+    },
+    "result": "All9 actual section cases PASS. Positive gives2 archival notes/0stale failures/2history reads/1raw scan read. Every ordinary-current/changed-code/raw-CRLF/wrong-subject/missing-or-wrong-history case gives the original2 stale failures and zero archival notes.",
+    "initial_harness_correction": "Wrong-subject fixture first named a path absent from changed_sha, violating the real stale_of invariant and raising KeyError. It now swaps two existing subjects; no predicate/scan change.",
+    "independent_actions": "Read actual tool, preimage, control report and complete exerciser; independently verified their hashes and exact tool2e593 binding. Reused the reported9 controls without rerunning them."
+  },
+  "acceptance_limits": {
+    "full_official_frozen_pregate_B_required_A": "Still required; P7 is sole BF5A disposition B/requiredA owner, no duplicate Root run.",
+    "old38dc_and_BF5A_refusals": "Remain PREGATE_RED original archives; this review does not rewrite history.",
+    "native_census_Root_ACK_disposition": "NOT PERFORMED/NOT AUTHORED",
+    "test2_namespace_frozen_reservation": "HELD",
+    "phase_default_activation_release_deploy_acceptance": false
+  },
+  "operations": {
+    "shared_tool_edits_by_reviewer": false,
+    "controller_or_product_edits": false,
+    "product_imports_or_tests": false,
+    "qualifier_runs": false,
+    "Docker_or_native": false,
+    "SSH": false,
+    "Root_ACK": false,
+    "cleanup": false,
+    "artifact_only": true
+  }
+}

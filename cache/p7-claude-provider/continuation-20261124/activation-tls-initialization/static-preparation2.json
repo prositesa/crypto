@@ -1,0 +1,26 @@
+[
+  {
+    "file": "src/trader_safebox/vault/tls_ca.py",
+    "kind": "ruff",
+    "returncode": 1,
+    "stderr": "typing-only-first-party-import: Move application import `trader_safebox.vault.filevault.FileVault` into a type-checking block\n  --> src\\trader_safebox\\vault\\tls_ca.py:25:44\n   |\n23 | from typing import TYPE_CHECKING, Final, NoReturn, cast\n24 |\n25 | from trader_safebox.vault.filevault import FileVault\n   |                                            ^^^^^^^^^\n26 | from trader_safebox.vault.secret import Secret\n27 | from trader_safebox.vault.state_binding import read_binding\n   |\nhelp: Move into type-checking block\n\nFound 1 error.\nNo fixes available (1 hidden fix can be enabled with the `--unsafe-fixes` option).\n"
+  },
+  {
+    "file": "src/trader_safebox/vault/tls_owner.py",
+    "kind": "ruff",
+    "returncode": 0,
+    "stderr": "All checks passed!\n"
+  },
+  {
+    "file": "deploy/router/safebox_tls.py",
+    "kind": "ruff",
+    "returncode": 0,
+    "stderr": "Found 2 errors (2 fixed, 0 remaining).\n"
+  },
+  {
+    "kind": "mypy",
+    "returncode": 1,
+    "stdout": "deploy\\router\\safebox_tls.py:263: error: Incompatible types in assignment (expression has type \"DHPrivateKey | Ed25519PrivateKey | Ed448PrivateKey | MLDSA44PrivateKey | MLDSA65PrivateKey | <8 more items>\", variable has type \"EllipticCurvePrivateKey | None\")  [assignment]\r\ndeploy\\router\\safebox_tls.py:263: note: Items in the first union not in the second: \"DHPrivateKey\", \"Ed25519PrivateKey\", \"Ed448PrivateKey\", \"MLDSA44PrivateKey\", \"MLDSA65PrivateKey\", \"MLDSA87PrivateKey\", \"MLKEM768PrivateKey\", \"MLKEM1024PrivateKey\", \"RSAPrivateKey\", \"DSAPrivateKey\", \"X25519PrivateKey\", \"X448PrivateKey\"\r\ndeploy\\router\\safebox_tls.py:347: error: Incompatible types in assignment (expression has type \"None\", variable has type \"DHPrivateKey | Ed25519PrivateKey | Ed448PrivateKey | MLDSA44PrivateKey | MLDSA65PrivateKey | <8 more items>\")  [assignment]\r\nFound 2 errors in 1 file (checked 3 source files)\r\n",
+    "stderr": ""
+  }
+]

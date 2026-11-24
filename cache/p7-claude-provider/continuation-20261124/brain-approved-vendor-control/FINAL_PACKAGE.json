@@ -1,0 +1,77 @@
+{
+  "format": "p7.brain-approved-vendor.source-package.v1",
+  "status": "FROZEN_CACHE_STATIC_ONLY_RUNTIME_UNRUN",
+  "base_commit": "4177daafeb8bc5ec4c1b5c1b890641a857508b29",
+  "dependency_patch": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\brain-role-native-control\\brain-role-native-control.full-index.patch",
+    "sha256": "d79c31a752ca7d1cd2f481a3720891277f5bdf7d9488b942d4166c98a396687e"
+  },
+  "runtime_prerequisites": {
+    "original_cli_only_binder_sha256": "2b9fe6b6792811b7d0a422df6fa34eefa74a13d70177e8b18e643d6724b4aa20",
+    "measured_IMAGE_mode_repair_sha256": "e381e7e1f8c312b101b38a90f52a54743f87029f6aae2a7f46d79de550c72697",
+    "actual_source_owner": "P6",
+    "native_target": "test2, only after official existing incident disposition"
+  },
+  "patch": "BRAIN_APPROVED_VENDOR.full-index.patch",
+  "patch_sha256": "9fb6daddc1785bc926779abd659d719f3928e5d386601cbe972acad75d296bc7",
+  "paths": [
+    {
+      "path": "scripts/linux_gate.py",
+      "new_file": false,
+      "base_blob": "6dae8a065fed0a83b1ebac33001102b4974f3a1f",
+      "target_blob": "7fdde877805f50aaa21bc6e10d74276ca3a9d7e3",
+      "base_sha256": "1c531700311ac4fd05a718af02fdf4a2d24a2c9a783e09335a7ebdbbda93e9b6",
+      "target_sha256": "e48c66b444c5f67c6d0aff871b690796634faf6ae2ec709bda0804ef95dcec23"
+    },
+    {
+      "path": "scripts/linux_si9_root_control.py",
+      "new_file": false,
+      "base_blob": "35445714d0ba44b21ffe8401de45f2f4fe716efd",
+      "target_blob": "191a12af9de0b705916815f1f290f6cfd419dca8",
+      "base_sha256": "5f5a66cc55cab9daf411151261a5cc9b6945e8d9a518fe2b4c33a7b0dcccb7d5",
+      "target_sha256": "509057b3c30c842fccdac724571218de0418871876e7c10101601ee3e91e2002"
+    },
+    {
+      "path": "tests/unit/scaffold/test_linux_brain_approved_control.py",
+      "new_file": true,
+      "base_blob": "0000000000000000000000000000000000000000",
+      "target_blob": "8ef76dbe31f6b7a9876757262dfcc1f8600d0894",
+      "base_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "target_sha256": "10277bc9b2c16da4854a682f90b0210956098f40a889e6e729046eb4cc65cebb"
+    },
+    {
+      "path": "tests/unit/scaffold/test_linux_gate_precondition.py",
+      "new_file": false,
+      "base_blob": "92bd0d90bde900aa113857647b0bdc8fde4a1c13",
+      "target_blob": "0c9c590cb0e5fe0e66f672bb89d317ebe7653863",
+      "base_sha256": "083a841628c589426f5882c1d3e8ec00608dea106c92f7952aed49b01c462775",
+      "target_sha256": "fa4dcaaeda6939f8a9ef79362f011732fbe68fec7b502c60b7d573f0e1f6d41f"
+    },
+    {
+      "path": "tests/unit/scaffold/test_linux_gate_retire.py",
+      "new_file": false,
+      "base_blob": "440903702936bd9720730ed38fdbaedeaf76d80e",
+      "target_blob": "2e24da505ca41263b96177e65266771475469d9e",
+      "base_sha256": "190df20de1f943460f54e55315b62e1422fb2997b0b27b44eec1bc8a1715e31b",
+      "target_sha256": "31398122a05a24c00dfd374ca4f5c8ba0814de0be6e5274150c16aaf2b644afe"
+    },
+    {
+      "path": "tests/unit/scaffold/test_linux_gate_router.py",
+      "new_file": false,
+      "base_blob": "35c679cb50406ce32461d9e98d1919ead126de92",
+      "target_blob": "728d9385fcbf8f693bd77b53316395dddbe0cdb5",
+      "base_sha256": "953e87351ae155874efb24e67d00f13c3b06b59652c172e25c7b26a13908c57b",
+      "target_sha256": "1c97c726c5fe1daceffb809cd04a93652169d30ba852bc4706ea8f788133b4e7"
+    }
+  ],
+  "artifact_audit_sha256": "17fe3f72e96a09ecbf0d686181a52a25bf3c51faaeddab373c4a90e7f39b3a16",
+  "gate_subpacket_sha256": "b621a03b59e6ae53fbadbad94b67d998a0bc00d7a62495dc62269b7577e35d4c",
+  "materialization_package_sha256": "6b54e3e5ffbb5bcd5267c17920cc2ab894e2997c4d1f85e60eed47056587aceb",
+  "vendor_artifact_content_read": false,
+  "product_imports_or_tests": false,
+  "artifact_materialization_executed": false,
+  "ssh_or_native_jobs": false,
+  "actual_source_checkout_or_normal_index_modified": false,
+  "production_release_accepted": false,
+  "phase_accepted": false
+}

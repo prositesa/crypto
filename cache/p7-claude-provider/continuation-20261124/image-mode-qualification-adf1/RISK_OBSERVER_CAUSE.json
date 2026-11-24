@@ -1,0 +1,129 @@
+{
+  "format": "p7.image-mode.risk-observer-cause.v1",
+  "at_utc": "2026-11-24T11:47:59.570447+00:00",
+  "status": "READ_ONLY_CAUSE_PACKET_SOURCE_UNCHANGED_JOBS_CONTINUE",
+  "source_head": "adf1d79d57c4456325b4d75fc44669e63951fe5f",
+  "base": "7d1c5a55c670b3092b1f8d0a6ffc86f82388e922",
+  "first_failure": {
+    "id": "tests/architecture/test_ctl_risk_scope.py::test_actual_public_risk_check_loads_no_credentials_in_a_cold_interpreter",
+    "kind": "failed",
+    "fingerprint": "4c34acab3e76907b2a428d24a056f50bd2e33f1521568b6968d452ee840a3ac7",
+    "lines": [
+      "E   AssertionError: Traceback (most recent call last):",
+      "E       File \"<string>\", line N, in <module>",
+      "E         with observe_risk_gates() as observations:",
+      "E              ~~~~~~~~~~~~~~~~~~^^",
+      "E       File \"/usr/local/lib/python3.14/contextlib.py\", line N, in __enter__",
+      "E         return next(self.gen)",
+      "E       File \"/work/tests/unit/ctl/risk_gate_observer.py\", line N, in observe_risk_gates",
+      "E         codes = _original_codes()",
+      "E       File \"/work/tests/unit/ctl/risk_gate_observer.py\", line N, in _original_codes",
+      "E         raise ValueError(\"original risk source identity changed\")",
+      "E     ValueError: original risk source identity changed",
+      "E",
+      "E   assert 1 == 0",
+      "E    +  where 1 = CompletedProcess(args=['/opt/venv/bin/python', '-I', '-c', \"import json, sys\\nsys.path[:0] = ['/work/src', '/work']\\nresult_code = 0\\nfrom pathlib import Path\\nfrom tempfile import TemporaryDirectory\\nfrom tests.unit.ctl.risk_support import ScenarioRiskWiring,run_risk_check,scenario_intent\\nfrom tests.unit.ctl.risk_gate_observer import observe_risk_gates\\nwith TemporaryDirectory("
+    ]
+  },
+  "first_stack": {
+    "path": "tests/unit/ctl/risk_gate_observer.py",
+    "function": "_original_codes",
+    "lines": [
+      83,
+      93
+    ],
+    "returns": "dict[str,types.CodeType]",
+    "failure": "sha256(Path(risk_evaluate.__file__).read_bytes()) != _SOURCE_SHA256 -> ValueError before real risk check",
+    "later_obsolete_guards": "compile own source + _nested exact declarations + FunctionType + __globals__ and __code__ equivalence",
+    "genuine_observer": "actual loaded CodeType references used for sys.monitoring.set_local_events, frame.f_code correlation, same-thread observation, bounded rows, cleanup/restoredtools/counts; retain"
+  },
+  "exactbase_proof": [
+    {
+      "path": "tests/unit/ctl/risk_gate_observer.py",
+      "head_sha256": "fb5549181b1f21e3576a35df38f58338cbb1e46ddf67e022705e4e456ba6efb8",
+      "base_sha256": "fb5549181b1f21e3576a35df38f58338cbb1e46ddf67e022705e4e456ba6efb8",
+      "byte_identical_to_base": true
+    },
+    {
+      "path": "tests/architecture/test_ctl_risk_scope.py",
+      "head_sha256": "bd625d570199a459f9fa4687ee5239a87f3b0529167def6f38e2aadfcee86bb1",
+      "base_sha256": "bd625d570199a459f9fa4687ee5239a87f3b0529167def6f38e2aadfcee86bb1",
+      "byte_identical_to_base": true
+    },
+    {
+      "path": "src/trader_domain/risk_evaluate.py",
+      "head_sha256": "fbe20ba3a789b245ffd440cb35d115d57511eb6a2a4ad85ae9148ded4cb83aca",
+      "base_sha256": "fbe20ba3a789b245ffd440cb35d115d57511eb6a2a4ad85ae9148ded4cb83aca",
+      "byte_identical_to_base": true
+    }
+  ],
+  "current_p5_owner": {
+    "at_utc": "2026-11-24T11:47:03.342537+00:00",
+    "worktree": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO",
+    "head": "d72a8f297b1639d0d4831e1684824c49d9ff7349",
+    "branch": "claude/p5-path-merge",
+    "files": [
+      {
+        "path": "tests/unit/ctl/risk_gate_observer.py",
+        "working_sha256": null,
+        "working_present": false,
+        "HEAD_tree_row": "",
+        "status": ""
+      },
+      {
+        "path": "tests/architecture/test_ctl_risk_scope.py",
+        "working_sha256": "c1e41a8b67c1c15c89d5ee0d4a3108a320484a4ca1c8599fbf2bad204c372bb1",
+        "working_present": true,
+        "HEAD_tree_row": "100644 blob f7cb6499c9fa4910ac6288147742f0a2581dca09\ttests/architecture/test_ctl_risk_scope.py",
+        "status": ""
+      },
+      {
+        "path": "src/trader_domain/risk_evaluate.py",
+        "working_sha256": "fbe20ba3a789b245ffd440cb35d115d57511eb6a2a4ad85ae9148ded4cb83aca",
+        "working_present": true,
+        "HEAD_tree_row": "100644 blob 282d2c676b50665bafe8e7848df453af8282fc68\tsrc/trader_domain/risk_evaluate.py",
+        "status": ""
+      }
+    ]
+  },
+  "contrast_parent_BF5": {
+    "source_head": "bf5a53f5c4c49368203296eec7c5d4f1e86b4d9d",
+    "risk_source_sha256": "fd69452270433d1a975246f19382b153bb6388289cb83e6520359be2d9102b8f",
+    "source": "readonly Gitobject check + parent reports actualcoldtestPASS in separate official BF5job",
+    "not_equivalent_to_adf1": true
+  },
+  "inventory41853d4f": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-trade-market-01a20b61\\qualified-B-f130-failures.json",
+    "sha256": "41853d4fd2538d5218749b36ac644313e0bfb5661609156a4537d7fb9ca086b1",
+    "outcomes": 89,
+    "public_risk_first_failure_present": false,
+    "public_risk_first_fingerprint_present": false,
+    "other_current_matches": [
+      {
+        "id": "tests/architecture/test_exec_static.py::test_inherited_read_signers_are_explicit_frozen_migration_debt",
+        "fingerprint": "9efb6fec49165c95e3c4894aaaaf4a23cbf27194dd7f8fc7d28831393cf67c60"
+      },
+      {
+        "id": "tests/architecture/test_exec_static.py::test_the_real_core_has_no_new_signer_or_secret_header_builder",
+        "fingerprint": "c157a3e465c3b3c01dd09f983cba6056db8ab38b559e1c1c6700b65ce72e83e8"
+      }
+    ]
+  },
+  "classification": "New integration observer/source incompatibility of canceled own-code source/recompile/defining-origin checks; not an actual credential load and not grounds to discard cold subprocess/no-secret test. Current P5risk bytes match adf1 and7d1; P5owner does not yet carry this observation helper. Two EXC8 architecture failures are exact already-inventoried fingerprints, separate owner debt.",
+  "minimal_owner_action": [
+    "In the existing observation helper, select the three actual loaded _GateRun method CodeType objects directly; remove sourceSHA refusal/recompile/nested-declaration/globals/function-equivalence fences rather than updating a stalepin.",
+    "Retain real CodeType monitoring registration/frame correlation, same-thread bounded observations, actual gate values/results and event/tool retirement. CodeType as a tracing handle is not itself the canceled defining-origin fence.",
+    "Keep the actual cold subprocess risk invocation, successful dry_run/durable result assertions, no live_tasks/hub ownership checks and final absence of all forbidden credential modules. Do not drop/skip the architecture test.",
+    "The literal source_sha256 report must not keep claiming obsoletefd694; remove its authority or replace it only with truthful non-authoritative actual provenance. No donor/self-code tests or financial/root/risk logic change.",
+    "Reconcile through current P5owner and P6 join after actualsourceadoption; run only official affected qualification once inputs change. Current IMAGE jobs finish/archive unchanged; no retry/exclusion."
+  ],
+  "operations": {
+    "source_edits": false,
+    "tests_run_extra": false,
+    "baseline_runtime_reproduced": false,
+    "protectedrisk_repair": false,
+    "jobs_interrupted": false,
+    "native_jobs": 0
+  },
+  "limits": "No fixPASS or phase/native acceptance inferred; actual legitimate no-secret assertion remains mandatory."
+}

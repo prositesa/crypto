@@ -1,0 +1,45 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/deploy/test_sbox_release.py::test_data_activation_primary_survives_each_cleanup_failure_and_all_handlers_restore
+.F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/deploy/test_sbox_release.py::test_data_activation_primary_survives_each_cleanup_failure_and_all_handlers_restore[keys]", "kind": "failed", "fingerprint": "5ff6c4473f45aad234083e18aef0feaede6a81d4865c573a67625ce23f3c1e22", "lines": ["E   ValueError: public first activation failure", "E   OSError: public key retirement failure"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/deploy/test_sbox_release.py::test_data_activation_primary_survives_each_cleanup_failure_and_all_handlers_restore[signals]", "kind": "failed", "fingerprint": "b50e265d6781780d1455106f242566fed9d87c14dc2472838cde73e3fa73add2", "lines": ["E   ValueError: public first activation failure", "E   OSError: public signal retirement failure"]}
+                                                                      [100%]
+=================================== FAILURES ===================================
+_ test_data_activation_primary_survives_each_cleanup_failure_and_all_handlers_restore[keys] _
+tests/unit/deploy/test_sbox_release.py:58: in prepare
+    raise primary
+E   ValueError: public first activation failure
+
+During handling of the above exception, another exception occurred:
+tests/unit/deploy/test_sbox_release.py:79: in test_data_activation_primary_survives_each_cleanup_failure_and_all_handlers_restore
+    native_supervisor.run_sbox_bootstrap(keys, activation=FailedActivation())
+deploy/router/supervisor.py:4862: in run_sbox_bootstrap
+    keys.close()
+tests/unit/deploy/test_sbox_release.py:44: in close_keys
+    raise OSError("public key retirement failure")
+E   OSError: public key retirement failure
+_ test_data_activation_primary_survives_each_cleanup_failure_and_all_handlers_restore[signals] _
+tests/unit/deploy/test_sbox_release.py:58: in prepare
+    raise primary
+E   ValueError: public first activation failure
+
+During handling of the above exception, another exception occurred:
+tests/unit/deploy/test_sbox_release.py:79: in test_data_activation_primary_survives_each_cleanup_failure_and_all_handlers_restore
+    native_supervisor.run_sbox_bootstrap(keys, activation=FailedActivation())
+deploy/router/supervisor.py:4865: in run_sbox_bootstrap
+    signal.signal(number, handler)
+tests/unit/deploy/test_sbox_release.py:50: in handlers
+    raise OSError("public signal retirement failure")
+E   OSError: public signal retirement failure
+=========================== short test summary info ============================
+FAILED tests/unit/deploy/test_sbox_release.py::test_data_activation_primary_survives_each_cleanup_failure_and_all_handlers_restore[keys]
+FAILED tests/unit/deploy/test_sbox_release.py::test_data_activation_primary_survives_each_cleanup_failure_and_all_handlers_restore[signals]
+2 failed, 1 passed in 0.50s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-24T11:37:44.947470+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 81840, "steps": {"snapshot": {"exit": 0, "seconds": 104.1, "tail": "{\"files\": 2818, \"directories\": 212, \"skipped\": 0}", "files": 2818, "directories": 212, "skipped": 0}, "install": {"exit": 0, "seconds": 3.3, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 3.1, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 2, "passed": 1}, "deselected": 0, "failures": [{"id": "tests/unit/deploy/test_sbox_release.py::test_data_activation_primary_survives_each_cleanup_failure_and_all_handlers_restore[keys]", "kind": "failed", "fingerprint": "5ff6c4473f45aad234083e18aef0feaede6a81d4865c573a67625ce23f3c1e22", "lines": ["E   ValueError: public first activation failure", "E   OSError: public key retirement failure"]}, {"id": "tests/unit/deploy/test_sbox_release.py::test_data_activation_primary_survives_each_cleanup_failure_and_all_handlers_restore[signals]", "kind": "failed", "fingerprint": "b50e265d6781780d1455106f242566fed9d87c14dc2472838cde73e3fa73add2", "lines": ["E   ValueError: public first activation failure", "E   OSError: public signal retirement failure"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/deploy/test_sbox_release.py::test_data_activation_primary_survives_each_cleanup_failure_and_all_handlers_restore[keys]
+  - failed: tests/unit/deploy/test_sbox_release.py::test_data_activation_primary_survives_each_cleanup_failure_and_all_handlers_restore[signals]
+RED DIAG-P6-ACT-CLEANUP-339-B: pytest-B: 3 finding(s)

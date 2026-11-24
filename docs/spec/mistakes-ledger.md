@@ -2470,3 +2470,8 @@ Exact capture revealed old builder2/new adapter4 ABI mismatch. There is no dual 
 ## 2026-11-24: independent coherent fixture bounds
 
 Four expected bounds reused subject constants in two deployment/scaffold tests. Exact e900 full pre-gate refused before runtime (archive1db2e7d0). Four independent literal assertions now bind 1024-byte proc rows, 65536-byte owner records and 32MiB generic census while preserving original calls, approved closed exception and every product source byte. Existing automated independent-oracle guard retained; source/component checks never replace the coherent pre-gate. Proof: literal-oracle-repair-v1/SOURCE-PROOF.json.
+
+
+## 2026-11-24: fork return escaped ownership through failing finally
+
+Actual Kernelda03 ownUID1000-child baseline2RED/1PASS proves first closeEIO after successfulreturn leaves5actualFDs andunreturnedchild, while body+closeEIO replaces the initiatingOSError. OriginalCRCarchiveabc9b519 ispreserved. Close-all now precedes handback, failure rollsbackactualbirth andretainedchannels; preservefirsterror andsecondarynotes, actual EBADF-only absence, persistent realresource debt blocksnextfork. Success Child/inputABI andallotherKernelAST held. NewactualopenFD/debt control joins original3; static2GREEN, changed-sourceLinux/review stillrequired. ProductionIMAGE/relay pins remain finalSource16owner task, no intermediateacceptance.

@@ -561,8 +561,10 @@ def retirement_capabilities() -> None:
 def retire_fresh_prefix(prefix: Any, custody: Any, timer: int, original_uid: int) -> None:  # noqa: ANN401, PLR0915 -- One held, freshly born prefix; one metadata-only retirement boundary.
     """Metadata-only deletion of one freshly born, held prefix after ALL children reaped.
 
-    No existing /data entry is visited here. Only the four successfully created
-    case prefixes are eligible. No payload hashes or own-DATA authenticity census.
+    No existing /data entry is visited here. Only successfully born prefixes
+    retained by this same protected case are eligible: its original four Graph
+    prefixes plus the five literal DEFAULT fixture prefixes in NativeDefaultLayout.
+    No payload hashes or own-DATA authenticity census.
     Unknown kind/link/device/UID or named replacement holds the prefix and fence.
     """
     prefix.check_root()

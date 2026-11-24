@@ -343,7 +343,7 @@ def _directory(kernel: NativeKernel, path: Path) -> kernel_types.SafeDirectory:
         if info.st_gid != 0 or stat.S_IMODE(info.st_mode) != _DIRECTORY_MODE:
             raise PortalTlsError("PORTAL_TLS_DIRECTORY")  # noqa: TRY301 -- Retire the already opened actual directory on refusal.
     except BaseException:
-        _close_actions((directory.close,))
+        directory.close()
         raise
     return directory
 

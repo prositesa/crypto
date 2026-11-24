@@ -71,6 +71,7 @@ from trader_domain.risk_intent import (
     OrderKind as OrderType,
 )
 from trader_domain.risk_limits import LeverageCap
+from trader_domain.risk_money import LiquidationStatus
 from trader_domain.venues import InstrumentKey, VenueId, venue_of
 
 __all__ = (
@@ -713,6 +714,10 @@ class VenueResult[T]:
     outcome: ClassifiedOutcome
     snapshot: T | None
     native_code: int | str | None = field(default=None, kw_only=True)
+    # Supplementary current planning DATA, never a durable result/snapshot schema field.
+    liquidation_status: Annotated[LiquidationStatus | None, Field(exclude=True)] = field(
+        default=None, kw_only=True
+    )
 
     def __post_init__(self) -> None:
         outcome = _copy_outcome(self.outcome)

@@ -57,6 +57,7 @@ from trader_domain.market_ports import (
     SessionEvent,
     UnknownEvent,
 )
+from trader_domain.trade_display import AggregateTradeEvent, Ticker24hEvents
 
 DECODER = BinanceStreamDecoder()
 REASON_NO_EVENT_TYPE_TEXT = "event type is missing"
@@ -68,6 +69,8 @@ SESSION = "session_EquityUpdate"
 WRONG_TYPES: list[Any] = [True, 0, 1.5, [], {}]
 """Values of a type no field of a frame has (a bool, a number, an array, an object)."""
 ALL_KINDS = (
+    AggregateTradeEvent,
+    Ticker24hEvents,
     BookTopEvent,
     ControlReply,
     DepthEvent,

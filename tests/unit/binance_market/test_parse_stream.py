@@ -463,6 +463,7 @@ def test_an_acknowledgement_proves_nothing_so_it_is_not_a_data_event() -> None:
 EXPECTED_TYPE_BY_MARKER = (
     ("ctl_get_property", MalformedFrame),
     ("ctl_", ControlReply),
+    ("unknown_agg_trade_", AggregateTradeEvent),
     ("unknown_", UnknownEvent),
     ("chinese_partial", UnknownEvent),
     ("session_", SessionEvent),

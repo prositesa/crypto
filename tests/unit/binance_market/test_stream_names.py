@@ -106,6 +106,8 @@ def test_the_catalog_is_a_stream_catalog_for_the_type_checker_and_at_run_time() 
 def test_the_public_surface_builds_and_answers_and_never_sends() -> None:
     public = {name for name in dir(BinanceStreamCatalog) if not name.startswith("_")}
     assert public == {
+        "build_all_tickers",
+        "build_aggregate_trade",
         "build_book_ticker",
         "build_all_book_tickers",
         "build_depth",
@@ -367,7 +369,7 @@ def test_kind_of_names_the_kind_of_every_name_a_template_builds() -> None:
         "!bookTicker@x",
         "!markPrice@arr@3s",
         "!markPrice",
-        "!ticker@arr",
+        "!ticker@arr@1s",
         "!forceOrder@arr",
         "/public/stream",
         "/private/ws/abc",
@@ -394,7 +396,13 @@ def test_kind_of_is_exact_and_everything_else_is_none(name: Any) -> None:
 def test_per_symbol_kinds_are_the_kinds_whose_name_starts_with_a_symbol() -> None:
     assert (
         frozenset(
-            {StreamKind.BOOK_TICKER, StreamKind.DEPTH, StreamKind.MARK_PRICE, StreamKind.KLINE}
+            {
+                StreamKind.BOOK_TICKER,
+                StreamKind.DEPTH,
+                StreamKind.MARK_PRICE,
+                StreamKind.KLINE,
+                StreamKind.AGGREGATE_TRADE,
+            }
         )
         == PER_SYMBOL_KINDS
     )

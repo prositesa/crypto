@@ -9,7 +9,7 @@ from __future__ import annotations
 
 # ruff: noqa: SLF001 -- Same-package original PAPER replay, on its owned Writer.
 from bisect import bisect_right
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from decimal import Decimal
 from fractions import Fraction
 from hashlib import sha256
@@ -54,7 +54,7 @@ from trader_domain.paper_financial import encode_financial
 from trader_domain.paper_ports import PaperSaved, encode_transition
 from trader_domain.paper_protection import protection_journal_data
 from trader_domain.risk_inputs import InstrumentRiskSpec
-from trader_domain.risk_intent import NEW_TRADE, RiskBook, WorkingType
+from trader_domain.risk_intent import RiskBook, WorkingType
 from trader_domain.risk_verdict import ApprovedOrderIntent
 from trader_domain.user_events import AlgoEvent, OrderEvent
 from trader_domain.venue_models import AlgoType, CancelRequest, OrderRequest, VenueFill
@@ -428,9 +428,11 @@ def _protection_origin_at(  # noqa: C901, PLR0912, PLR0915 -- Replay calls only 
         item.spec.original
         for item in read_items(writer, journal._risk_graph.ledger().items)
         if item.spec.original.intent_id == dispatch.key.intent_id
+        and item.spec.original.reservation_id == approval.reservation_id
     )
-    if len(original_intents) != 1 or original_intents[0].trade_ref != NEW_TRADE:
-        # An ADD needs the original existing trade/checkpoint; never start a new one.
+    if len(original_intents) != 1 or original_intents[0].trade_ref is not None:
+        # ReservationView normalizes raw NEW to None before a trade id exists.
+        # An ADD retains its named trade/checkpoint; never start a new one.
         raise RepositoryConflictError("PAPER_PROTECTION_NEW_TRADE_ORIGINAL_RESERVATION_REQUIRED")
     current_saves = tuple(
         paper._saved_at(writer, chain, bisect_right(chain.sequences, limit) - 1)
@@ -1207,6 +1209,7 @@ def publish_checkpoint(  # noqa: PLR0915 -- Terminal checkpoint and delivery/eff
         if payload["previous_cover_sha256"] != (None if previous is None else previous[0]):
             raise RepositoryConflictError("PAPER_PROTECTION_CHECKPOINT_CURRENT_PREDECESSOR_CHANGED")
         before = paper._fingerprint(writer)
+        trusted = paper._trust
     with writer.transaction():
         with writer.read_budget(budget):
             if (
@@ -1283,8 +1286,20 @@ def publish_checkpoint(  # noqa: PLR0915 -- Terminal checkpoint and delivery/eff
                 consumption_payload,
                 consumption_audit.sequence,
             )
+    still_trusted = paper._trust is trusted
     paper._trust = None
     with writer.read_budget(budget):
+        # CHECKPOINT-INCREMENTAL-AFTER-OWN-FULL-20261124: retain the verified
+        # prefix after this known FULL; unchanged sync still verifies new rows.
+        after = paper._fingerprint(writer)
+        if (
+            still_trusted
+            and trusted is not None
+            and trusted.writer() is writer
+            and trusted.fingerprint == before
+            and after[1] == before[1]
+        ):
+            paper._trust = replace(trusted, fingerprint=after)
         paper._sync(writer, paper._financial_scopes)
     # Actual caller joins the original return and a subsequent physical barrier.
     digest = payload["cover_sha256"]
@@ -1332,26 +1347,25 @@ def check_system_origin(paper: PaperRepository, writer: WriterConnection, text: 
     current = paper._risk_publication
     if current is None:
         raise AuditIntegrityError("PAPER_PROTECTION_NATIVE_HISTORY_REQUIRED")
-    origin = _protection_origin_at(
-        paper, writer, data.primary_publication_id, data.event_ordinal, current
-    )
-    if data.plan_json != origin.plan_json or data.boot_id != origin.original_boot_id:
-        raise AuditIntegrityError("PAPER_PROTECTION_ACTUAL_SYSTEM_PARENT_CHANGED")
-    check_checkpoint(
+    # SYSTEM-ORIGIN-SINGLE-READ-20261124: this strict checkpoint read also
+    # returns the same current origin needed for the plan/boot association.
+    origin = check_checkpoint(
         paper,
         writer,
         {
             "format": "trader.native-paper-protection-checkpoint.v1",
-            "primary_publication_id": origin.publication_id,
-            "event_ordinal": origin.event_ordinal,
-            "source_publication_id": origin.current_publication_id,
-            "trade_id": origin.trade_id,
-            "boot_id": origin.original_boot_id,
+            "primary_publication_id": data.primary_publication_id,
+            "event_ordinal": data.event_ordinal,
+            "source_publication_id": current.event_id,
+            "trade_id": data.record.trade_id,
+            "boot_id": data.boot_id,
             "cover_json": data.cover_json,
             "cover_sha256": sha256(data.cover_json.encode("ascii")).hexdigest(),
             "previous_cover_sha256": None,
         },
     )
+    if data.plan_json != origin.plan_json or data.boot_id != origin.original_boot_id:
+        raise AuditIntegrityError("PAPER_PROTECTION_ACTUAL_SYSTEM_PARENT_CHANGED")
     if data.outcome_json is not None:
         outcome = loads_strict(data.outcome_json.encode("ascii"))
         fields = {

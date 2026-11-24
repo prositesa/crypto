@@ -75,6 +75,8 @@ async def _actual_primary(
         original, case = actual.original, active.case
         assert original.intent.origin is IntentOrigin.MANUAL
         deadline = case.paper.owner.clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
+        # NativePaperExecution observes through the real Source before first intake.
+        await actor_cases._observe_market_as_production(original, deadline)
         intake = await original.intake.evaluate(
             original.intent,
             actor_cases._ActualPaperOccupancy(actual.records).occupied(original.intent),

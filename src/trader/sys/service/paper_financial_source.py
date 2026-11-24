@@ -2452,13 +2452,17 @@ class NativePaperFinancialSource:
             pending.binding.market_pending.pop(task, None)
 
     def setting_operation_clock(self, venue: PaperVenue) -> PaperOperationClock | None:
+        """The read-time funding/clock pair for every actual economic write.
+
+        The existing method name remains the venue's call ABI. PRIMARY and
+        PROTECTION use the same pair as SYSTEM, after the awaited Store load.
+        Durable duplicates return before this reader and need no new observation.
+        """
         operation = _economic_operation_current(self, venue)
-        if operation.setting is None:
-            return None
         origin = _CHECK_SOURCE(self)
         if operation.phase.funding is not None or operation.phase.clock is not None:
             raise NativePaperFinancialUnavailableError(
-                "PAPER_SETTING_ORIGINAL_FUNDING_CUT_REQUIRED"
+                "PAPER_ECONOMIC_ORIGINAL_FUNDING_CUT_REQUIRED"
             )
         # Pair the actual funding cut with the synchronous venue market read, after
         # the awaited operation lookup and Store load, as for MARKET refresh.
@@ -3710,11 +3714,6 @@ class NativePaperFinancialSource:
         actual_result = proof.result
         if type(actual_result) is not VenueResult or type(evidence.result) is not VenueResult:
             return None
-        if (
-            evidence.result.outcome is not actual_result.outcome
-            or evidence.result.snapshot is not actual_result.snapshot
-        ):
-            raise NativePaperFinancialUnavailableError("PAPER_PRIMARY_ORIGINAL_RETURN_CHANGED")
         machine = owner.repository.machine_snapshot()
         if dict(machine.dispatches).get(record.key) != proof.record_json.decode("ascii"):
             raise NativePaperFinancialUnavailableError("PAPER_PRIMARY_CURRENT_RECORD_CHANGED")
@@ -3962,14 +3961,13 @@ class NativePaperFinancialSource:
         )
         if existing and existing != (financial,):
             raise NativePaperFinancialUnavailableError("PAPER_ECONOMIC_ORIGINAL_INTENT_CHANGED")
-        cut = (
-            origin.funding.capture(max_age_ns=origin.max_age_ns)
-            if operation.setting is None
-            else operation.phase.funding
-        )
-        if cut is None or (operation.setting is not None and cut.utc_ns != proposed.utc_ns):
+        # ECONOMIC-WRITE-PAIR-AT-READ-20261124: the venue's synchronous read
+        # captured this cut with its operation clock. A later capture would mix
+        # funding from a different instant with the proposed transition's time.
+        cut = operation.phase.funding
+        if cut is None or cut.utc_ns != proposed.utc_ns:
             raise NativePaperFinancialUnavailableError(
-                "PAPER_SETTING_ORIGINAL_OPERATION_CUT_CHANGED"
+                "PAPER_ECONOMIC_ORIGINAL_OPERATION_CUT_CHANGED"
             )
         origin.funding.validate(cut, max_age_ns=origin.max_age_ns)
         inputs = PaperFinancialInputs(

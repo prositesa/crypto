@@ -569,7 +569,9 @@ class VerifiedPrimaryQuery:
 
 
 def _primary_event_data(event: UserEvent) -> bytes:
-    value = loads_strict(TypeAdapter[UserEvent](UserEvent).dump_json(event))
+    # The normal evidence codec may change Decimal scale. Canonicalize its
+    # typed values, preserving every actual amount and all non-receiver fields.
+    value = TypeAdapter[UserEvent](UserEvent).dump_python(event, mode="python")
     if type(value) is not dict or type(value.get("stamp")) is not dict:
         raise AuditIntegrityError("PAPER_PRIMARY_ORIGINAL_EVENT_DATA_REQUIRED")
     stamp = value["stamp"]

@@ -43,7 +43,6 @@ from trader_domain.paper_ports import encode_transition
 from trader_domain.risk_ceilings import native_paper_guard_facts
 from trader_domain.risk_intent import IntentOrigin, RiskBook
 from trader_domain.risk_state import StateStatus
-from trader_domain.venue_write_binding import WriteOperation
 
 if TYPE_CHECKING:
     from collections.abc import AsyncIterator, Callable, Iterator
@@ -805,7 +804,7 @@ def test_actual_confirmed_leverage_market_keeps_original_provenance_and_undispat
             approval.verify()
             setting = await actual.coordinator.prepare(original.intent, deadline_ns=deadline)
             assert setting.verdict is SettingsVerdict.READY
-            assert setting.writes == (WriteOperation.LEVERAGE,)
+            assert tuple(row.value for row in setting.writes) == ("LEVERAGE",)
             assert setting.leverage is not None
             key = DispatchKey(original.intent.intent_id, DispatchPurpose.SETTING_LEVERAGE, 0, 0)
             machine = case.owner.machine_snapshot()

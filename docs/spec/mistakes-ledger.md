@@ -223,6 +223,7 @@ Key: L<n> means lesson n in AGENTS.md section 4. Two different lessons are both 
 
 | Date | Who | Mistake | Cost | Cause | Prevention now | Source |
 |---|---|---|---|---|---|---|
+| 2026-11-24 | Codex public_history | Cache-only shared pre-gate Ruff stdin adapter sent decoded source with text=True on Windows | Actual cheapPG falsely reported all four already-formatted sources; no Linux run launched | Windows text stdin translated actual CRLF bytes; exact same source binary stdin returned0, text stdin returned1 with whole-file newline diff | Send exact source bytes to Ruff and decode only its returned output; adapter enforces binary stdin while every shared guard/scope and strict Mypy stays active. Preserve causal raw transport control and initial RED | p5-preprimary-market-20261124/ruff-transport-control.json; unchanged source SHA392d50dd binary0/text1 |
 | 2026-10-17 | Claude | Committed HANDOFF with a garbled Arabic summary | Repair commit one minute later | No explicit UTF-8 | AGENTS "UTF-8 on Windows" | 9dccbfe17, 507a043de |
 | 2026-10-19 | unknown | The roadmap and deployment docs still named a Windows installer as the final step | The user objected; headings corrected | Old text left after the Linux amendment | RULES-PRECEDENCE M§79; AGENTS Linux ONLY; RA 2026-10-19 | 2d220b441 |
 | 2026-10-23 | Claude | sync_state.py called plain `ssh`, which is Git Bash's build and cannot reach the Windows ssh-agent | "Permission denied (publickey)" | ssh path not given in full | AGENTS "Router SSH from the laptop" | c8c8b2756 |

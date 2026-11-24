@@ -48,6 +48,8 @@ EXTRA_RESERVE = 20 * 10**9
 SYMBOL = re.compile(r"[A-Z0-9_㐀-䶿一-鿿]+\Z")
 SHA = re.compile(r"[0-9a-f]{64}\Z")
 SPARK_PART = re.compile(r"part-\d{5}-[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}-c\d{3}\.zip\Z")
+UNSORTED_MONTH = re.compile(r"(?P<symbol>[^/]+)-aggTrades-(?P<month>\d{4}-\d{2})-unsort\.zip\Z")
+ARTIFACT_KINDS = frozenset({"spark-part", "unsorted-month"})
 STOP = threading.Event()
 SYMBOL_COUNT = 50
 NIGHT_BEGIN = 21
@@ -290,11 +292,15 @@ class Archive:
     def kind(self) -> str:
         if SPARK_PART.fullmatch(Path(self.key).name):
             return "spark-part"
-        return self.key.split("/")[3]
+        parts = self.key.split("/")
+        unsorted = UNSORTED_MONTH.fullmatch(parts[-1])
+        if parts[3] == "daily" and unsorted and unsorted["symbol"] == parts[5]:
+            return "unsorted-month"
+        return parts[3]
 
     @property
     def month(self) -> str | None:
-        if self.kind == "spark-part":
+        if self.kind in ARTIFACT_KINDS:
             return None
         return self.key.rsplit("-aggTrades-", 1)[1][:7]
 
@@ -311,7 +317,12 @@ def archive(value: object, symbols: list[str]) -> Archive:
     if period not in {"monthly", "daily"} or dataset != "aggTrades" or symbol not in symbols:
         raise RefusedError("archive outside pinned50 aggTrades")
     if SPARK_PART.fullmatch(filename) is None:
-        validate_archive_date(filename, period, symbol)
+        unsorted = UNSORTED_MONTH.fullmatch(filename)
+        if period == "daily" and unsorted and unsorted["symbol"] == symbol:
+            # This measured export's month is a name, not dated coverage.
+            validate_archive_date(f"{symbol}-aggTrades-{unsorted['month']}.zip", "monthly", symbol)
+        else:
+            validate_archive_date(filename, period, symbol)
     size = uint(row.get("size"))
     if not size or not isinstance(row.get("modified"), str) or not isinstance(row.get("etag"), str):
         raise RefusedError("archive size/version required")
@@ -394,7 +405,7 @@ def build_plan(http: HTTP, symbols: list[str], inventory_sha: str) -> dict[str, 
     chosen = [
         row
         for row in all_rows
-        if row.kind in {"monthly", "spark-part"}
+        if row.kind == "monthly" or row.kind in ARTIFACT_KINDS
         or (row.key.split("/")[5], row.month) not in monthly
     ]
     chosen.sort(key=lambda row: row.key)
@@ -413,16 +424,8 @@ def build_plan(http: HTTP, symbols: list[str], inventory_sha: str) -> dict[str, 
         },
         "rows_sha256": hashlib.sha256(canonical(rows)).hexdigest(),
         "rows": rows,
-        "artifacts": [
-            {
-                **row.identity(),
-                "classification": "unpartitioned-spark-part",
-                "dated_coverage": False,
-            }
-            for row in chosen
-            if row.kind == "spark-part"
-        ],
-        "artifact_bytes": sum(row.size for row in chosen if row.kind == "spark-part"),
+        "artifacts": artifact_rows(chosen),
+        "artifact_bytes": sum(row.size for row in chosen if row.kind in ARTIFACT_KINDS),
         "unresolved": unresolved,
         "unresolved_bytes": sum(row["size"] for row in unresolved),
         "unresolved_sha256": hashlib.sha256(canonical(unresolved)).hexdigest(),
@@ -443,6 +446,11 @@ def noncanonical_zip(row: dict[str, Any], reason: str) -> dict[str, Any]:
         "disposition": "unresolved-coverage",
         "reason": reason,
     }
+
+
+def artifact_rows(rows: list[Archive]) -> list[dict[str, Any]]:
+    return [{**row.identity(), "classification": f"unpartitioned-{row.kind}",
+             "dated_coverage": False} for row in rows if row.kind in ARTIFACT_KINDS]
 
 
 def plan_rows(
@@ -475,16 +483,50 @@ def plan_rows(
         row.size for row in parsed
     ):
         raise RefusedError("archive plan totals differ")
-    artifacts = [
-        {**row.identity(), "classification": "unpartitioned-spark-part", "dated_coverage": False}
-        for row in parsed
-        if row.kind == "spark-part"
-    ]
+    artifacts = artifact_rows(parsed)
     if plan.get("artifacts", []) != artifacts or plan.get("artifact_bytes", 0) != sum(
         row["size"] for row in artifacts
     ):
         raise RefusedError("archive artifact classification differs from selected source keys")
     return parsed
+
+
+def reclassify_plan(plan: dict[str, Any], symbols: list[str], inventory_sha: str) -> dict[str, Any]:
+    """Reuse a completed listing; promote only newly understood raw artifacts."""
+    rows = plan_rows(plan, symbols, inventory_sha, allow_unresolved=True)
+    remaining = []
+    promoted = 0
+    for raw in plan.get("unresolved", []):
+        try:
+            row = archive(raw, symbols)
+        except RefusedError:
+            remaining.append(raw)
+            continue
+        if row.kind not in ARTIFACT_KINDS:
+            remaining.append(raw)
+            continue
+        if any(previous.key == row.key for previous in rows):
+            raise RefusedError("cached unresolved artifact duplicates a selected key")
+        rows.append(row)
+        promoted += 1
+    if not promoted:
+        return plan
+    rows.sort(key=lambda row: row.key)
+    identities = [row.identity() for row in rows]
+    updated = {**plan, "rows": identities,
+               "rows_sha256": hashlib.sha256(canonical(identities)).hexdigest(),
+               "selected_files": len(rows), "selected_bytes": sum(row.size for row in rows),
+               "per_symbol_bytes": {symbol: sum(row.size for row in rows
+                                                if row.key.split("/")[5] == symbol)
+                                    for symbol in symbols},
+               "artifacts": artifact_rows(rows),
+               "artifact_bytes": sum(row.size for row in rows if row.kind in ARTIFACT_KINDS),
+               "unresolved": remaining, "unresolved_bytes": sum(row["size"] for row in remaining),
+               "unresolved_sha256": hashlib.sha256(canonical(remaining)).hexdigest(),
+               "reclassified_at_ms": utc_ms(),
+               "reclassified_from_sha256": hashlib.sha256(canonical(plan)).hexdigest()}
+    plan_rows(updated, symbols, inventory_sha, allow_unresolved=True)
+    return updated
 
 
 def destination(root: Path, row: Archive) -> Path:
@@ -1025,7 +1067,12 @@ class DVOL:
         # never its last backwards page or an assumed request-time frontier.
         start, target = uint(state["start"]), uint(state["target"])
         first = self.root / "public-dvol" / currency / self.resolution / f"{start}-{target}.json.gz"
-        stored = obj(json.loads(gzip.decompress(first.read_bytes())))
+        legacy = False
+        try:
+            stored = obj(json.loads(gzip.decompress(first.read_bytes())))
+        except FileNotFoundError:
+            start, target, stored = self.legacy_previous_first(currency, state)
+            legacy = True
         params = obj(stored.get("request"))
         if params != {
             "currency": currency,
@@ -1035,7 +1082,37 @@ class DVOL:
         }:
             raise RefusedError("DVOL first-page migration request differs")
         rows, _ = validate_dvol(stored.get("response"), start, target, resolution=self.resolution)
+        if legacy:
+            checkpoint = self.state / f"dvol-{currency}-{self.resolution}.json"
+            original = checkpoint.read_bytes()
+            digest = hashlib.sha256(original).hexdigest()
+            publish(self.state / f"dvol-{currency}-{self.resolution}-legacy-{digest}.json", original)
         self.seed_tail(currency, target, rows)
+
+    def legacy_previous_first(
+        self, currency: str, state: dict[str, Any]
+    ) -> tuple[int, int, dict[str, Any]]:
+        """Recover 5d's published new interval before its first response validated."""
+        start, target = uint(state["start"]), uint(state["target"])
+        if not start or state["complete"] is not False or uint(state["next_end"]) != target:
+            raise RefusedError("missing first page is not an old pre-first catchup checkpoint")
+        last = Path(state["last_page"])
+        stored = obj(json.loads(gzip.decompress(last.read_bytes())))
+        request = obj(stored.get("request"))
+        old_start, old_end = uint(request.get("start_timestamp")), uint(request.get("end_timestamp"))
+        if (request.get("currency") != currency or request.get("resolution") != self.resolution
+                or not old_start <= old_end < start):
+            raise RefusedError("legacy retained page does not belong to the preceding interval")
+        _, cursor = validate_dvol(stored.get("response"), old_start, old_end,
+                                  resolution=self.resolution)
+        if cursor is not None:
+            raise RefusedError("legacy retained interval was not exhausted")
+        old_target = start - 1  # Exact old writer: new start = completed target + 1.
+        first = (self.root / "public-dvol" / currency / self.resolution /
+                 f"{old_start}-{old_target}.json.gz")
+        if first != last:
+            stored = obj(json.loads(gzip.decompress(first.read_bytes())))
+        return old_start, old_target, stored
 
     def page(
         self, path: Path, params: dict[str, Any], *, sample: bool = False
@@ -1243,11 +1320,20 @@ def load_plan(
     args: argparse.Namespace, http: HTTP, state: Path, symbols: list[str], inventory_sha: str
 ) -> tuple[dict[str, Any], list[Archive], str]:
     path = state / "aggTrades-plan.json"
-    if not path.exists():
+    try:
+        original = path.read_bytes()
+    except FileNotFoundError:
         if args.command == "fetch":
             raise RefusedError("list actual archive sizes before fetch")
-        publish(path, canonical(build_plan(http, symbols, inventory_sha)), replace=True)
-    plan = read_json(path)
+        original = canonical(build_plan(http, symbols, inventory_sha))
+        publish(path, original, replace=True)
+    plan = obj(json.loads(original))
+    reclassified = reclassify_plan(plan, symbols, inventory_sha)
+    if reclassified is not plan:
+        digest = hashlib.sha256(original).hexdigest()
+        publish(state / f"aggTrades-plan-before-classification-{digest}.json", original)
+        publish(path, canonical(reclassified), replace=True)
+        plan = reclassified
     complete_path = state / "aggTrades-complete.json"
     complete = read_json(complete_path) if complete_path.exists() else {}
     digest = hashlib.sha256(canonical(plan)).hexdigest()

@@ -1555,57 +1555,81 @@ async def _exercise_genuine_system_source_error(
     initial_inputs: InitialInputs,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    body_error: BaseException | None = None
-    body_complete = False
+    body_error, active = None, None
     observed: _PostFullSourceObservation | None = None
-    active: read_cases._Active | None = None
+    body_complete, expected_cleanup, original_close = False, 0, NativePaperEntryAdmission.close
+
+    def close(admission: NativePaperEntryAdmission) -> None:
+        nonlocal expected_cleanup
+        if admission is actual.original.admission and body_complete:
+            assert observed is not None
+            assert expected_cleanup == 0
+            assert actual.original.active.case.close_error is observed.error
+            assert actual.original.active.case.runtime._failure is observed.error
+            with pytest.raises(RuntimeError, match=r"^PAPER_RUNTIME_LIFETIME_CHANGED$") as refused:
+                original_close(admission)
+            assert type(refused.value) is RuntimeError
+            assert refused.value.args == ("PAPER_RUNTIME_LIFETIME_CHANGED",)
+            expected_cleanup += 1
+        else:
+            original_close(admission)
+
     try:
-        async with (
-            read_cases._active_case(initial_inputs, monkeypatch) as active,
-            _actual_setting_chain(active, initial_inputs) as actual,
-        ):
-            try:
-                original = actual.original
-                deadline = active.case.paper.owner.clock.monotonic_ns() + FUNCTIONAL_NS
-                intake = await original.intake.evaluate(
-                    original.intent,
-                    actor_cases._ActualPaperOccupancy(actual.records).occupied(original.intent),
-                )
-                assert intake.answer is not None, ("BEFORE_SYSTEM_P4", intake.refusal)
-                assert intake.answer.approval is not None, intake.answer.verdict
-                intake.answer.approval.verify()
-                with _fail_actual_post_full_source(active.case, "system") as observed:
-                    with pytest.raises(_PostFullSourceError) as caught:
-                        await actual.coordinator.prepare(original.intent, deadline_ns=deadline)
-                    await _assert_failed_full_retirement(observed, caught.value)
-                key = DispatchKey(original.intent.intent_id, DispatchPurpose.SETTING_LEVERAGE, 0, 0)
-                machine = active.case.owner.machine_snapshot()
-                assert dict(machine.dispatch_states)[key] == "CREATED"
-                assert key not in dict(machine.orders)
-                events = await actor_cases._actual_paper_risk_events(active)
-                assert _actual_setting_phases(events) == ("TX1",)
-                assert machine.publication_id == events[-1][0]
-            except BaseException as primary:
-                body_error = primary
-                raise
-            else:
-                body_complete = True
+        with monkeypatch.context() as patch:
+            async with (
+                read_cases._active_case(initial_inputs, monkeypatch) as active,
+                _actual_setting_chain(active, initial_inputs) as actual,
+            ):
+                patch.setattr(NativePaperEntryAdmission, "close", close)
+                try:
+                    original = actual.original
+                    deadline = active.case.paper.owner.clock.monotonic_ns() + FUNCTIONAL_NS
+                    intake = await original.intake.evaluate(
+                        original.intent,
+                        actor_cases._ActualPaperOccupancy(actual.records).occupied(original.intent),
+                    )
+                    assert intake.answer is not None, ("BEFORE_SYSTEM_P4", intake.refusal)
+                    assert intake.answer.approval is not None, intake.answer.verdict
+                    intake.answer.approval.verify()
+                    with _fail_actual_post_full_source(active.case, "system") as observed:
+                        with pytest.raises(_PostFullSourceError) as caught:
+                            await actual.coordinator.prepare(original.intent, deadline_ns=deadline)
+                        await _assert_failed_full_retirement(observed, caught.value)
+                    key = DispatchKey(
+                        original.intent.intent_id, DispatchPurpose.SETTING_LEVERAGE, 0, 0
+                    )
+                    machine = active.case.owner.machine_snapshot()
+                    assert dict(machine.dispatch_states)[key] == "CREATED"
+                    assert key not in dict(machine.orders)
+                    events = await actor_cases._actual_paper_risk_events(active)
+                    assert _actual_setting_phases(events) == ("TX1",)
+                    assert machine.publication_id == events[-1][0]
+                except BaseException as primary:
+                    body_error = primary
+                    raise
+                else:
+                    body_complete = True
+        assert (expected_cleanup, actual.original.cycle.phases[-1]) == (1, "COMPLETED")
     except BaseException as cleanup:
-        case = None if active is None else active.case
-        snapshot = {
-            "body_complete": body_complete,
-            "body_error_type": None if body_error is None else type(body_error).__name__,
-            "injected_work": observed is not None and observed.work is not None,
-            "accounted": None if observed is None else observed.accounted,
-            "retired": None if observed is None else observed.retired,
-            "runtime_failure_is_injected": case is not None
-            and observed is not None
-            and case.runtime._failure is observed.error,
-            "close_error_is_injected": case is not None
-            and observed is not None
-            and case.close_error is observed.error,
-        }
-        cleanup.add_note("SYSTEM-SOURCE-ERROR-CONTROL " + repr(snapshot))
+        cleanup.add_note(
+            "SYSTEM-SOURCE-ERROR-CONTROL "
+            + repr(
+                {
+                    "body_complete": body_complete,
+                    "expected_admission_cleanup": expected_cleanup,
+                    "body_error_type": None if body_error is None else type(body_error).__name__,
+                    "injected_work": observed is not None and observed.work is not None,
+                    "accounted": None if observed is None else observed.accounted,
+                    "retired": None if observed is None else observed.retired,
+                    "runtime_failure_is_injected": active is not None
+                    and observed is not None
+                    and active.case.runtime._failure is observed.error,
+                    "close_error_is_injected": active is not None
+                    and observed is not None
+                    and active.case.close_error is observed.error,
+                }
+            )
+        )
         if body_error is not None and cleanup is not body_error:
             raise BaseExceptionGroup(
                 "SYSTEM source-error control body then cleanup", [body_error, cleanup]

@@ -16,16 +16,20 @@ import datetime as dt
 import fcntl
 import gzip
 import hashlib
+import importlib.util
 import json
 import os
 import re
 import shutil
+import signal
 import sqlite3
 import stat
+import sys
 import tempfile
 import urllib.parse
 import urllib.request
 import zipfile
+import zlib
 from dataclasses import asdict, dataclass
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
@@ -33,6 +37,7 @@ from typing import TYPE_CHECKING, Any, Protocol
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterator
+    from types import FrameType
 
 OWNER = "public-market-reconcile-v1"
 HISTORY_OWNER = "public-market-history-v1"
@@ -44,10 +49,15 @@ MAX_FILES = 100_000
 MAX_ROWS = 1_000_000_000
 CAPACITY_ROWS = 1000
 CHECKSUM_FIELDS = 2
+SYMBOL_COUNT = 50
+NIGHT_BEGIN = 21
+NIGHT_END = 3
+DEFAULT_POLL_SECONDS = 60
 EXTRA_RESERVE = 20 * 10**9
 CSV_FIELDS = 7
 SHA = re.compile(r"[0-9a-f]{64}\Z")
 SYMBOL = re.compile(r"[A-Z0-9_㐀-䶿一-鿿]+\Z")
+SPARK_PART = re.compile(r"part-\d{5}-[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}-c\d{3}\.zip\Z")
 HEADER = [
     "agg_trade_id",
     "price",
@@ -61,6 +71,10 @@ HEADER = [
 
 class RefusedError(Exception):
     """Invalid/changed source or unavailable durable publication; bytes retained."""
+
+
+class PausedError(Exception):
+    """A worker checkpoint paused heavy work; no input/result is discarded."""
 
 
 def continue_job() -> None:
@@ -214,7 +228,7 @@ def file_sha(path: Path, check: Callable[[], None] = continue_job) -> str:
     return digest.hexdigest()
 
 
-def publish(path: Path, body: bytes) -> None:
+def publish(path: Path, body: bytes, *, replace: bool = False) -> None:
     mkdir(path.parent)
     capacity(path.parent, len(body))
     with tempfile.NamedTemporaryFile(dir=path.parent, prefix=".reconcile-", delete=False) as handle:
@@ -230,7 +244,13 @@ def publish(path: Path, body: bytes) -> None:
     try:
         if temporary.read_bytes() != body:
             raise RefusedError("publication read-back differs")
-        link(temporary, path)
+        if replace:
+            if path.is_symlink():
+                raise RefusedError("symlink mutable publication refused")
+            temporary.replace(path)
+            fsync_dir(path.parent)
+        else:
+            link(temporary, path)
     finally:
         temporary.unlink(missing_ok=True)
 
@@ -441,15 +461,8 @@ def load_archive(
     return count, duplicates
 
 
-def load_live(
-    db: sqlite3.Connection,
-    paths: list[Path],
-    symbol: str,
-    day: str,
-    issues: PackedRows,
-    check: Callable[[], None],
-) -> tuple[dict[str, int], list[dict[str, Any]]]:
-    counts = dict.fromkeys(
+def live_counts() -> dict[str, int]:
+    return dict.fromkeys(
         (
             "matched",
             "conflicting",
@@ -461,6 +474,82 @@ def load_live(
         ),
         0,
     )
+
+
+@dataclass(frozen=True)
+class LiveRecord:
+    source: Path
+    symbol: str
+    trade: list[object]
+    receive: int
+    raw: bytes
+
+
+@dataclass(frozen=True)
+class IndexedLive:
+    snapshots: list[dict[str, Any]]
+    rows: Callable[[], Iterator[LiveRecord]]
+
+
+def observe_live(
+    db: sqlite3.Connection,
+    row: LiveRecord,
+    symbol: str,
+    day: str,
+    issues: PackedRows,
+    counts: dict[str, int],
+) -> None:
+    if row.symbol != symbol:
+        counts["other_symbol"] += 1
+        return
+    trade_day = utc_day(uint(row.trade[5]))
+    if trade_day != utc_day(row.receive):
+        counts["receive_day_crossover"] += 1
+    old = db.execute(
+        "SELECT business,seen FROM official WHERE id=?", (str(row.trade[0]),)
+    ).fetchone()
+    if old and same_business(json.loads(old[0]), row.trade):
+        counts["matched"] += 1
+        counts["duplicates"] += int(old[1] > 0)
+        db.execute("UPDATE official SET seen=seen+1 WHERE id=?", (str(row.trade[0]),))
+    else:
+        kind = "conflicting" if old else "extra" if trade_day == day else "outside_day"
+        counts[kind] += 1
+        issues.append(
+            {
+                "kind": kind,
+                "source": str(row.source),
+                "recorded": json.loads(row.raw),
+                "official": json.loads(old[0]) if old else None,
+            }
+        )
+
+
+def load_indexed_live(
+    db: sqlite3.Connection,
+    indexed: IndexedLive,
+    symbol: str,
+    day: str,
+    issues: PackedRows,
+    check: Callable[[], None],
+) -> tuple[dict[str, int], list[dict[str, Any]]]:
+    counts = live_counts()
+    for index, row in enumerate(indexed.rows()):
+        if index % CAPACITY_ROWS == 0:
+            check()
+        observe_live(db, row, symbol, day, issues, counts)
+    return counts, indexed.snapshots
+
+
+def load_live(
+    db: sqlite3.Connection,
+    paths: list[Path],
+    symbol: str,
+    day: str,
+    issues: PackedRows,
+    check: Callable[[], None],
+) -> tuple[dict[str, int], list[dict[str, Any]]]:
+    counts = live_counts()
     snapshots: list[dict[str, Any]] = []
     for path in paths:
         before = fingerprint(path)
@@ -472,30 +561,14 @@ def load_live(
                     check()
                 plain_digest.update(body)
                 current_symbol, record, receive = live_record(body)
-                if current_symbol != symbol:
-                    counts["other_symbol"] += 1
-                    continue
-                trade_day = utc_day(uint(record[5]))
-                if trade_day != utc_day(receive):
-                    counts["receive_day_crossover"] += 1
-                old = db.execute(
-                    "SELECT business,seen FROM official WHERE id=?", (str(record[0]),)
-                ).fetchone()
-                if old and same_business(json.loads(old[0]), record):
-                    counts["matched"] += 1
-                    counts["duplicates"] += int(old[1] > 0)
-                    db.execute("UPDATE official SET seen=seen+1 WHERE id=?", (str(record[0]),))
-                else:
-                    kind = "conflicting" if old else "extra" if trade_day == day else "outside_day"
-                    counts[kind] += 1
-                    issues.append(
-                        {
-                            "kind": kind,
-                            "source": str(path),
-                            "recorded": json.loads(body),
-                            "official": json.loads(old[0]) if old else None,
-                        }
-                    )
+                observe_live(
+                    db,
+                    LiveRecord(path, current_symbol, record, receive, body),
+                    symbol,
+                    day,
+                    issues,
+                    counts,
+                )
         chunk_name = path.name.removesuffix(".jsonl.gz")
         if SHA.fullmatch(chunk_name) and plain_digest.hexdigest() != chunk_name:
             raise RefusedError("original live journal chunk digest differs")
@@ -515,9 +588,10 @@ class Request:
     output_root: Path
     observed_ms: int
     check: Callable[[], None] = continue_job
+    indexed_live: IndexedLive | None = None
 
 
-def reconcile_day(request: Request) -> dict[str, Any]:  # noqa: PLR0915 -- Transactional publication lifetime, with cleanup on every exit.
+def reconcile_day(request: Request) -> dict[str, Any]:  # noqa: C901, PLR0912, PLR0915 -- Transactional publication lifetime, with cleanup on every exit.
     """Compare actual fields/IDs and publish an additive, immutable snapshot receipt.
 
     Pass every relevant retained live file, including any late receive partition.
@@ -570,7 +644,22 @@ def reconcile_day(request: Request) -> dict[str, Any]:  # noqa: PLR0915 -- Trans
                     stack.callback(additions.close)
                     issues = PackedRows(folder, "issues", r.check)
                     stack.callback(issues.close)
-                    counts, snapshots = load_live(db, paths, r.symbol, r.day, issues, r.check)
+                    if r.indexed_live is None:
+                        counts, snapshots = load_live(db, paths, r.symbol, r.day, issues, r.check)
+                    else:
+                        snapshots = r.indexed_live.snapshots
+                        if sorted(Path(item["path"]) for item in snapshots) != paths or any(
+                            fingerprint(Path(item["path"])) != item["stat"] for item in snapshots
+                        ):
+                            raise RefusedError("indexed source snapshot changed")
+                        counts, snapshots = load_indexed_live(
+                            db,
+                            r.indexed_live,
+                            r.symbol,
+                            r.day,
+                            issues,
+                            r.check,
+                        )
                     for (wire,) in db.execute(
                         "SELECT wire FROM official WHERE day=? AND seen=0 ORDER BY length(id),id",
                         (r.day,),
@@ -619,6 +708,9 @@ def reconcile_day(request: Request) -> dict[str, Any]:  # noqa: PLR0915 -- Trans
                         "schema": 1,
                         "owner": OWNER,
                         "scope": "explicit_input_snapshot",
+                        "live_scope": "symbol_business_day_projection"
+                        if r.indexed_live is not None
+                        else "whole_input_files",
                         "observed_ms": r.observed_ms,
                         "symbol": r.symbol,
                         "business_day": r.day,
@@ -652,18 +744,574 @@ def reconcile_day(request: Request) -> dict[str, Any]:  # noqa: PLR0915 -- Trans
                 db.close()
 
 
+@dataclass(frozen=True)
+class LoopConfig:
+    live_root: Path
+    archive_root: Path
+    output_root: Path
+    symbols: tuple[str, ...]
+    max_jobs: int = SYMBOL_COUNT
+
+
+def night(stamp: int) -> bool:
+    hour = (uint(stamp) // 3_600_000) % 24
+    return hour >= NIGHT_BEGIN or hour < NIGHT_END
+
+
+def live_files(root: Path) -> list[Path]:
+    folder = root / "trades" / "binance"
+    try:
+        folder.lstat()
+    except FileNotFoundError:
+        return []
+    if folder.is_symlink() or any(parent.is_symlink() for parent in folder.parents):
+        raise RefusedError("live root symlink refused")
+    paths: list[Path] = []
+    for receive_folder in sorted(folder.iterdir()):
+        if receive_folder.name.startswith("."):
+            continue
+        if receive_folder.is_symlink() or not receive_folder.is_dir():
+            raise RefusedError("unexpected live receive partition")
+        if dt.date.fromisoformat(receive_folder.name).isoformat() != receive_folder.name:
+            raise RefusedError("invalid receive partition name")
+        for path in sorted(receive_folder.iterdir()):
+            if path.name.startswith("."):
+                continue
+            if path.name != "sealed.jsonl.gz" and not (
+                path.name.endswith(".jsonl.gz")
+                and SHA.fullmatch(path.name.removesuffix(".jsonl.gz"))
+            ):
+                raise RefusedError(f"unknown published live file, preserved: {path}")
+            fingerprint(path)
+            paths.append(path)
+            if len(paths) > MAX_FILES:
+                raise RefusedError("live file inventory exceeds bounded job size")
+    return paths
+
+
+def dated_archive(row: Archive, symbols: tuple[str, ...]) -> tuple[str, str, str] | None:
+    parts = row.key.split("/")
+    if (
+        len(parts) != CSV_FIELDS
+        or parts[:3] != ["data", "futures", "um"]
+        or parts[4] != "aggTrades"
+    ):
+        raise RefusedError("archive catalogue outside USD-M aggTrades")
+    period, symbol, filename = parts[3], parts[5], parts[6]
+    if symbol not in symbols or period not in {"daily", "monthly"}:
+        raise RefusedError("archive catalogue outside pinned inventory")
+    if SPARK_PART.fullmatch(filename):
+        return None
+    if period == "daily" and re.fullmatch(
+        re.escape(symbol) + r"-aggTrades-\d{4}-\d{2}-unsort\.zip", filename
+    ):
+        dt.date.fromisoformat(
+            filename.removeprefix(f"{symbol}-aggTrades-").removesuffix("-unsort.zip") + "-01"
+        )
+        return None
+    date = filename.removeprefix(f"{symbol}-aggTrades-").removesuffix(".zip")
+    try:
+        day = date if period == "daily" else date + "-01"
+        if dt.date.fromisoformat(day).isoformat() != day:
+            raise ValueError("noncanonical archive date")  # noqa: TRY301 -- Add one contextual external-catalogue refusal below.
+        row.period(symbol, day)
+    except (ValueError, RefusedError) as exc:
+        raise RefusedError("unknown or undated catalogue ZIP cannot supply coverage") from exc
+    return symbol, period, date
+
+
+class Scheduler:
+    """Current file summaries + job signatures are durable; decoded rows are temporary.
+
+    A changed source is decoded once per poll, shared by every affected symbol/day.
+    Unchanged polls read metadata only. Removed recorder chunks retire derived
+    cache rows after rediscovery; no original file is ever unlinked by this worker.
+    """
+
+    def __init__(
+        self,
+        config: LoopConfig,
+        *,
+        archives: Callable[[], list[Archive]],
+        clock: Callable[[], int],
+        check: Callable[[], None] = continue_job,
+    ) -> None:
+        if (
+            len(config.symbols) != SYMBOL_COUNT
+            or len(set(config.symbols)) != SYMBOL_COUNT
+            or any(SYMBOL.fullmatch(symbol) is None for symbol in config.symbols)
+            or config.max_jobs <= 0
+            or config.max_jobs > MAX_FILES
+        ):
+            raise RefusedError("bounded scheduler and the SAME pinned fifty symbols required")
+        self.config, self.archives, self.clock, self.external_check = config, archives, clock, check
+        self.root = config.output_root / "reconciliation"
+        mkdir(self.root)
+        capacity(self.root)
+        lock_path = self.root / "scheduler.lock"
+        if lock_path.is_symlink():
+            raise RefusedError("scheduler lock symlink refused")
+        self.lock = lock_path.open("a+b")
+        try:
+            fcntl.flock(self.lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            index_path = self.root / "index.sqlite"
+            if index_path.is_symlink():
+                raise RefusedError("reconciliation index symlink refused")  # noqa: TRY301 -- Physical ownership cleanup remains in this constructor.
+            self.db = sqlite3.connect(index_path)
+            self.db.execute("PRAGMA synchronous=FULL")
+            self.db.execute("PRAGMA cache_size=-2048")
+            self.db.execute("CREATE TABLE IF NOT EXISTS meta(owner TEXT NOT NULL)")
+            owner = self.db.execute("SELECT owner FROM meta").fetchall()
+            if owner and owner != [(OWNER,)]:
+                raise RefusedError("existing reconciliation index owner/schema differs")  # noqa: TRY301 -- Constructor closes its physical DB/lock on every failure.
+            if not owner:
+                self.db.execute("INSERT INTO meta VALUES(?)", (OWNER,))
+            self.db.execute(
+                "CREATE TABLE IF NOT EXISTS files("
+                "path TEXT PRIMARY KEY,stat TEXT,sha TEXT,error TEXT)"
+            )
+            self.db.execute(
+                "CREATE TABLE IF NOT EXISTS members("
+                "file TEXT,symbol TEXT,day TEXT,rows INTEGER,PRIMARY KEY(file,symbol,day))"
+            )
+            self.db.execute("CREATE INDEX IF NOT EXISTS members_group ON members(symbol,day,file)")
+            self.db.execute(
+                "CREATE TABLE IF NOT EXISTS jobs(symbol TEXT,day TEXT,input TEXT,"
+                "status TEXT,receipt TEXT,error TEXT,PRIMARY KEY(symbol,day))"
+            )
+            self.db.execute("CREATE TEMP TABLE current_files(path TEXT PRIMARY KEY)")
+            self.db.commit()
+            fsync_dir(self.root)
+        except BaseException:
+            if hasattr(self, "db"):
+                self.db.close()
+            self.lock.close()
+            raise
+
+    def close(self) -> None:
+        self.db.close()
+        self.lock.close()
+
+    def _check(self) -> None:
+        self.external_check()
+        if not night(self.clock()):
+            raise PausedError("heavy reconciliation paused outside 21:00-03:00 UTC")
+        try:
+            capacity(self.root)
+        except RefusedError as exc:
+            raise PausedError(str(exc)) from exc
+
+    def _decode(
+        self,
+        path: Path,
+        before: list[int],
+        scratch: sqlite3.Connection,
+    ) -> tuple[str, dict[tuple[str, str], int]]:
+        self._check()
+        digest = file_sha(path, self._check)
+        plain = hashlib.sha256()
+        groups: dict[tuple[str, str], int] = {}
+        with gzip.open(path, "rb") as source:
+            for index, body in enumerate(lines(source)):
+                if index % CAPACITY_ROWS == 0:
+                    self._check()
+                plain.update(body)
+                symbol, trade, receive = live_record(body)
+                if symbol not in self.config.symbols:
+                    raise RefusedError("live payload outside the SAME pinned inventory")
+                day = utc_day(uint(trade[5]))
+                groups[symbol, day] = groups.get((symbol, day), 0) + 1
+                scratch.execute(
+                    "INSERT INTO records VALUES(?,?,?,?,?,?)",
+                    (
+                        str(path),
+                        symbol,
+                        day,
+                        canonical(trade).decode(),
+                        receive,
+                        body,
+                    ),
+                )
+        chunk_name = path.name.removesuffix(".jsonl.gz")
+        if SHA.fullmatch(chunk_name) and plain.hexdigest() != chunk_name:
+            raise RefusedError("original live journal chunk digest differs")
+        if fingerprint(path) != before:
+            raise PausedError("live file changed during indexing; rediscover next poll")
+        return digest, groups
+
+    def _refresh(self, scratch: sqlite3.Connection) -> tuple[set[str], int]:
+        paths = live_files(self.config.live_root)
+        self.db.execute("DELETE FROM current_files")
+        self.db.executemany("INSERT INTO current_files VALUES(?)", ((str(path),) for path in paths))
+        self.db.commit()
+        decoded: set[str] = set()
+        changed = 0
+        for path in paths:
+            self._check()
+            before = fingerprint(path)
+            old = self.db.execute("SELECT stat FROM files WHERE path=?", (str(path),)).fetchone()
+            if old and old[0] == canonical(before).decode():
+                continue
+            changed += 1
+            error, digest = "", ""
+            groups: dict[tuple[str, str], int] = {}
+            try:
+                digest, groups = self._decode(path, before, scratch)
+                decoded.add(str(path))
+            except (RefusedError, gzip.BadGzipFile, EOFError, ValueError, zlib.error) as exc:
+                error = f"{type(exc).__name__}: {exc}"
+                scratch.execute("DELETE FROM records WHERE source=?", (str(path),))
+            self.db.execute("DELETE FROM members WHERE file=?", (str(path),))
+            self.db.executemany(
+                "INSERT INTO members VALUES(?,?,?,?)",
+                ((str(path), symbol, day, count) for (symbol, day), count in groups.items()),
+            )
+            self.db.execute(
+                "INSERT OR REPLACE INTO files VALUES(?,?,?,?)",
+                (
+                    str(path),
+                    canonical(before).decode(),
+                    digest,
+                    error,
+                ),
+            )
+            self.db.commit()
+        # These are disposable derived summaries, never retained original bytes.
+        self.db.execute("DELETE FROM members WHERE file NOT IN (SELECT path FROM current_files)")
+        self.db.execute("DELETE FROM files WHERE path NOT IN (SELECT path FROM current_files)")
+        self.db.execute(
+            "DELETE FROM jobs WHERE NOT EXISTS(SELECT 1 FROM members m "
+            "WHERE m.symbol=jobs.symbol AND m.day=jobs.day)"
+        )
+        self.db.commit()
+        return decoded, changed
+
+    def _catalogue(self) -> tuple[dict[tuple[str, str, str], Archive], int]:
+        rows: dict[tuple[str, str, str], Archive] = {}
+        undated = 0
+        for row in self.archives():
+            key = dated_archive(row, self.config.symbols)
+            if key is None:
+                undated += 1
+            elif key in rows:
+                raise RefusedError("duplicate dated archive catalogue entry")
+            else:
+                rows[key] = row
+        return rows, undated
+
+    def _source(
+        self,
+        symbol: str,
+        day: str,
+        catalogue: dict[tuple[str, str, str], Archive],
+    ) -> tuple[Archive, Path, dict[str, Any]] | None:
+        for period, date in (("daily", day), ("monthly", day[:7])):
+            row = catalogue.get((symbol, period, date))
+            if row is None:
+                continue
+            path = self.config.archive_root / row.key
+            try:
+                before = fingerprint(path)
+            except FileNotFoundError:
+                continue
+            mark_path = path.with_name(path.name + ".public-history.ok.json")
+            try:
+                mark = read_json(mark_path)
+            except FileNotFoundError:
+                continue
+            digest = mark.get("sha256")
+            if (
+                mark.get("owner") != HISTORY_OWNER
+                or mark.get("archive") != row.identity()
+                or not (isinstance(digest, str) and SHA.fullmatch(digest))
+            ):
+                raise RefusedError("archive verification receipt identity differs")
+            return (
+                row,
+                path,
+                {"stat": before, "mark_stat": fingerprint(mark_path), "sha256": digest},
+            )
+        return None
+
+    def _snapshots(self, symbol: str, day: str) -> list[dict[str, Any]]:
+        return [
+            {"path": path, "stat": json.loads(info), "sha256": digest}
+            for path, info, digest in self.db.execute(
+                "SELECT f.path,f.stat,f.sha FROM files f JOIN members m ON m.file=f.path "
+                "WHERE m.symbol=? AND m.day=? ORDER BY f.path",
+                (symbol, day),
+            )
+        ]
+
+    @staticmethod
+    def _indexed(
+        scratch: sqlite3.Connection,
+        symbol: str,
+        day: str,
+        snapshots: list[dict[str, Any]],
+    ) -> IndexedLive:
+        def rows() -> Iterator[LiveRecord]:
+            for source, trade, receive, raw in scratch.execute(
+                "SELECT source,business,receive,raw FROM records "
+                "WHERE symbol=? AND day=? ORDER BY rowid",
+                (symbol, day),
+            ):
+                yield LiveRecord(Path(source), symbol, json.loads(trade), receive, raw)
+
+        return IndexedLive(snapshots, rows)
+
+    def _run_jobs(
+        self,
+        scratch: sqlite3.Connection,
+        decoded: set[str],
+        catalogue: dict[tuple[str, str, str], Archive],
+    ) -> list[dict[str, Any]]:
+        processed: list[dict[str, Any]] = []
+        groups = self.db.execute(
+            "SELECT DISTINCT symbol,day FROM members ORDER BY day,symbol"
+        ).fetchall()
+        for symbol, day in groups:
+            if day >= utc_day(self.clock()):
+                continue
+            self._check()
+            snapshots = self._snapshots(symbol, day)
+            selected = self._source(symbol, day, catalogue)
+            key = hashlib.sha256(
+                canonical(
+                    {
+                        "live": snapshots,
+                        "archive": selected[0].identity() if selected else None,
+                        "verification": selected[2] if selected else None,
+                    }
+                )
+            ).hexdigest()
+            old = self.db.execute(
+                "SELECT input,status FROM jobs WHERE symbol=? AND day=?", (symbol, day)
+            ).fetchone()
+            if old and old[0] == key:
+                continue
+            status, receipt, error = "WAITING_ARCHIVE", "", ""
+            if selected is not None:
+                if len(processed) >= self.config.max_jobs:
+                    continue
+                for snapshot in snapshots:
+                    path = Path(snapshot["path"])
+                    if str(path) not in decoded:
+                        digest, groups_now = self._decode(path, snapshot["stat"], scratch)
+                        previous = {
+                            (s, d): n
+                            for s, d, n in self.db.execute(
+                                "SELECT symbol,day,rows FROM members WHERE file=?", (str(path),)
+                            )
+                        }
+                        if digest != snapshot["sha256"] or groups_now != previous:
+                            raise PausedError("indexed source changed; rediscover next poll")
+                        decoded.add(str(path))
+                try:
+                    result = reconcile_day(
+                        Request(
+                            selected[1],
+                            selected[0],
+                            tuple(Path(item["path"]) for item in snapshots),
+                            symbol,
+                            day,
+                            self.config.output_root,
+                            self.clock(),
+                            self._check,
+                            self._indexed(scratch, symbol, day, snapshots),
+                        )
+                    )
+                    status, receipt = result["status"], result["receipt"]
+                except RefusedError as exc:
+                    status, error = "REFUSED", str(exc)
+                processed.append(
+                    {
+                        "symbol": symbol,
+                        "day": day,
+                        "status": status,
+                        "receipt": receipt,
+                        "error": error,
+                    }
+                )
+            self.db.execute(
+                "INSERT OR REPLACE INTO jobs VALUES(?,?,?,?,?,?)",
+                (
+                    symbol,
+                    day,
+                    key,
+                    status,
+                    receipt,
+                    error,
+                ),
+            )
+            self.db.commit()
+        return processed
+
+    def poll(self) -> dict[str, Any]:
+        changed = 0
+        processed: list[dict[str, Any]] = []
+        undated = 0
+        try:
+            self._check()
+            catalogue, undated = self._catalogue()
+            with (
+                tempfile.TemporaryDirectory(dir=self.root, prefix=".poll-") as temporary,
+                contextlib.closing(sqlite3.connect(Path(temporary) / "records.sqlite")) as scratch,
+            ):
+                scratch.execute("PRAGMA cache_size=-2048")
+                scratch.execute(
+                    "CREATE TABLE records(source TEXT,symbol TEXT,day TEXT,"
+                    "business TEXT,receive INTEGER,raw BLOB)"
+                )
+                scratch.execute("CREATE INDEX record_group ON records(symbol,day)")
+                decoded, changed = self._refresh(scratch)
+                errors = self.db.execute(
+                    "SELECT path,error FROM files WHERE error!='' ORDER BY path LIMIT ?",
+                    (self.config.max_jobs,),
+                ).fetchall()
+                if errors:
+                    raise RefusedError(f"live input index refused: {errors}")  # noqa: TRY301 -- Persist a visible poll refusal; unchanged invalid sources remain cached.
+                processed = self._run_jobs(scratch, decoded, catalogue)
+            status, error = "OK", ""
+        except PausedError as exc:
+            status, error = "PAUSED", str(exc)
+        except (RefusedError, ValueError) as exc:
+            status, error = "REFUSED", str(exc)
+        except FileNotFoundError as exc:
+            status, error = "PAUSED", f"input unavailable or changed; rediscover next poll: {exc}"
+        except PermissionError as exc:
+            status, error = "REFUSED", str(exc)
+        counts = dict(self.db.execute("SELECT status,count(*) FROM jobs GROUP BY status"))
+        attention = [
+            {"symbol": symbol, "day": day, "status": state, "receipt": receipt, "error": detail}
+            for symbol, day, state, receipt, detail in self.db.execute(
+                "SELECT symbol,day,status,receipt,error FROM jobs "
+                "WHERE status IN ('MISMATCH','REVIEW_REQUIRED','REFUSED') "
+                "ORDER BY day,symbol LIMIT ?",
+                (self.config.max_jobs,),
+            )
+        ]
+        if status == "OK" and attention:
+            status = "ATTENTION"
+        elif status == "OK" and counts.get("WAITING_ARCHIVE"):
+            status = "WAITING_ARCHIVE"
+        report = {
+            "owner": OWNER,
+            "at_ms": self.clock(),
+            "scope": "observed_live_business_days",
+            "status": status,
+            "error": error,
+            "changed_files": changed,
+            "indexed_files": self.db.execute("SELECT count(*) FROM files").fetchone()[0],
+            "unpartitioned_archives": undated,
+            "processed": processed,
+            "job_counts": counts,
+            "attention": attention,
+        }
+        try:
+            publish(
+                self.config.output_root / "progress" / "reconciliation.json",
+                canonical(report),
+                replace=True,
+            )
+        except RefusedError as exc:
+            report["status_publication_error"] = str(exc)
+        return report
+
+
+def loop_cli(args: argparse.Namespace) -> int:
+    """Only this CLI loads the existing installed stdlib history worker helpers."""
+    path = Path(__file__).with_name("public_market_history.py")
+    spec = importlib.util.spec_from_file_location("public_reconcile_history", path)
+    if spec is None or spec.loader is None:
+        raise RefusedError("installed public history helper unavailable")
+    history = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = history
+    spec.loader.exec_module(history)
+    symbols, inventory_sha = history.inventory(args.inventory)
+    plan_path = (
+        args.history_plan
+        or args.archive_root / "manifests" / "public-history" / "aggTrades-plan.json"
+    )
+    cache_key: tuple[list[int], list[int]] | None = None
+    cached: list[Archive] = []
+
+    def catalogue() -> list[Archive]:
+        nonlocal cache_key, cached
+        current = fingerprint(args.inventory), fingerprint(plan_path)
+        if current != cache_key:
+            current_symbols, current_sha = history.inventory(args.inventory)
+            if current_symbols != symbols or current_sha != inventory_sha:
+                raise RefusedError("pinned inventory changed; restart with its actual catalogue")
+            plan = history.read_json(plan_path)
+            rows = history.plan_rows(plan, symbols, inventory_sha)
+            cached = [Archive(**row.identity()) for row in rows]
+            cache_key = current
+        return cached
+
+    def stop(_signum: int, _frame: FrameType | None) -> None:
+        history.STOP.set()
+
+    def checkpoint() -> None:
+        if history.STOP.is_set():
+            raise PausedError("reconciliation shutdown requested")
+
+    for signum in (signal.SIGTERM, signal.SIGINT):
+        signal.signal(signum, stop)
+    with contextlib.closing(
+        Scheduler(
+            LoopConfig(
+                args.live_root, args.archive_root, args.output_root, tuple(symbols), args.max_jobs
+            ),
+            archives=catalogue,
+            clock=history.utc_ms,
+            check=checkpoint,
+        )
+    ) as scheduler:
+        while not history.STOP.is_set():
+            result = scheduler.poll()
+            print(canonical(result).decode(), flush=True)
+            if args.poll_once:
+                return int(result["status"] in {"REFUSED", "ATTENTION"})
+            try:
+                history.wait(args.poll_seconds)
+            except history.PausedError:
+                break
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--archive", type=Path, required=True)
-    parser.add_argument(
-        "--identity", type=Path, required=True, help="JSON with key,size,modified,etag"
-    )
+    parser.add_argument("command", choices=("once", "loop"), nargs="?", default="once")
+    parser.add_argument("--archive", type=Path)
+    parser.add_argument("--identity", type=Path, help="JSON with key,size,modified,etag")
     parser.add_argument("--live", type=Path, action="append", default=[])
-    parser.add_argument("--symbol", required=True)
-    parser.add_argument("--day", required=True)
+    parser.add_argument("--symbol")
+    parser.add_argument("--day")
     parser.add_argument("--output-root", type=Path, required=True)
-    parser.add_argument("--observed-ms", type=int, required=True)
+    parser.add_argument("--observed-ms", type=int)
+    parser.add_argument("--live-root", type=Path)
+    parser.add_argument("--archive-root", type=Path)
+    parser.add_argument("--inventory", type=Path)
+    parser.add_argument("--history-plan", type=Path)
+    parser.add_argument("--poll-seconds", type=int, default=DEFAULT_POLL_SECONDS)
+    parser.add_argument("--max-jobs", type=int, default=SYMBOL_COUNT)
+    parser.add_argument("--poll-once", action="store_true")
     args = parser.parse_args(argv)
+    if args.command == "loop":
+        if (
+            any(item is None for item in (args.live_root, args.archive_root, args.inventory))
+            or args.poll_seconds <= 0
+        ):
+            parser.error(
+                "loop requires --live-root --archive-root --inventory and positive --poll-seconds"
+            )
+        return loop_cli(args)
+    if any(
+        item is None
+        for item in (args.archive, args.identity, args.symbol, args.day, args.observed_ms)
+    ):
+        parser.error("once requires --archive --identity --symbol --day --observed-ms")
     value = read_json(args.identity)
     row = Archive(value["key"], uint(value["size"]), value["modified"], value["etag"])
     report = reconcile_day(

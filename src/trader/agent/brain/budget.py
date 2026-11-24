@@ -63,11 +63,6 @@ def _time(value: object) -> int:
     return value
 
 
-def _replay(journal: BrainJournal) -> tuple[JournalEntry, ...]:
-    # Native owner's replay, then fresh validators; instance callbacks cannot replace it.
-    return tuple(read_entry(entry.line()) for entry in BrainJournal.replay(journal))
-
-
 def _debits(
     entries: tuple[JournalEntry, ...],
 ) -> tuple[dict[str, AiDispatchRecord], dict[str, AiCallRecord]]:
@@ -256,7 +251,7 @@ class CallBudget:
     def _ledger(
         self, now: int
     ) -> tuple[tuple[JournalEntry, ...], dict[str, AiDispatchRecord], dict[str, AiCallRecord]]:
-        entries = _replay(self._journal)
+        entries = self._journal.replay()
         if any(entry.record.at_utc_ns > now for entry in entries):
             raise BudgetRefusedError(BrainReason.STALE_RESPONSE)
         dispatches, completed = _debits(entries)

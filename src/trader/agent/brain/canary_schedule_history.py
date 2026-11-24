@@ -7,7 +7,7 @@ hash chain. Missing verdicts remain UNKNOWN, including expired attempts.
 
 from dataclasses import dataclass
 
-from trader.agent.brain.canary_history import CanaryFact, CanaryHistory, _native_entries
+from trader.agent.brain.canary_history import CanaryFact, _project
 from trader.agent.brain.journal import BrainJournal, JournalBrokenError
 from trader_domain.brain_canary import CANARY_SCHEMA_ID, canary_schema_bytes
 from trader_domain.brain_canary_schedule import (
@@ -250,8 +250,10 @@ class CanaryScheduleHistory:
     """Fresh immutable projection over the exact held journal; no independent state."""
 
     def __init__(self, journal: BrainJournal) -> None:
-        self.entries = _native_entries(journal)
-        native = {fact.dispatch.record_hash: fact for fact in CanaryHistory(journal).snapshot()}
+        if type(journal) is not BrainJournal:
+            raise JournalBrokenError
+        self.entries = journal.replay()
+        native = {fact.dispatch.record_hash: fact for fact in _project(self.entries)}
         attempts: list[CanaryAttempt] = []
         for index, row in enumerate(self.entries):
             debit = row.record

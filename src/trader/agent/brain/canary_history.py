@@ -12,7 +12,6 @@ from trader_domain.brain_catalog import Role
 from trader_domain.brain_ids import canary_scope_id_of, signin_canary_scope_id_of
 from trader_domain.brain_invocation import InvocationKind
 from trader_domain.brain_records import (
-    RECORD_PAIRS,
     AdminVerb,
     AiCallRecord,
     AiDispatchRecord,
@@ -22,9 +21,6 @@ from trader_domain.brain_records import (
     CanaryVerdictRecordV1,
     CheckStatus,
     JournalEntry,
-    JournalRecord,
-    RecordKind,
-    verify_chain,
 )
 from trader_domain.brain_wire import CallOutcome, CallPurpose
 from trader_domain.canonical_json import canonical_sha256, loads_strict
@@ -39,28 +35,6 @@ class CanaryFact:
     call: JournalEntry
     invocation: JournalEntry | None
     source: JournalEntry | None
-
-
-def _native_line(entry: object) -> bytes:
-    if type(entry) is not JournalEntry or not isinstance(entry.record, JournalRecord):
-        raise JournalBrokenError
-    record = entry.record
-    if (
-        type(record.kind) is not RecordKind
-        or type(record.v) is not int
-        or type(record) is not RECORD_PAIRS.get((record.kind, record.v))
-    ):
-        raise JournalBrokenError
-    return entry.line()
-
-
-def _native_entries(journal: BrainJournal) -> tuple[JournalEntry, ...]:
-    if type(journal) is not BrainJournal:
-        raise JournalBrokenError
-    try:
-        return verify_chain(tuple(_native_line(entry) for entry in BrainJournal.replay(journal)))
-    except (TypeError, ValueError):
-        raise JournalBrokenError from None
 
 
 def _call_facts(debit: AiDispatchRecord, call: AiCallRecord) -> None:
@@ -233,7 +207,7 @@ class CanaryHistory:
         if self._broken:
             raise JournalBrokenError
         try:
-            facts = _project(_native_entries(self._journal))
+            facts = _project(self._journal.replay())
         except JournalBrokenError:
             self._broken = True
             raise
@@ -242,5 +216,5 @@ class CanaryHistory:
     def snapshot(self) -> tuple[CanaryFact, ...]:
         if self._broken:
             raise JournalBrokenError
-        BrainJournal.replay(self._journal)
+        _ = self._journal.tip  # The actual held owner must still be open and healthy.
         return self._facts

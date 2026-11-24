@@ -2,6 +2,12 @@
 
 Status: OPEN. Owner: Codex01a20b61 / win-naji. Source carrier: claude/p6-canary. This report records bounded delivery and preserves the whole phase obligations; no current production release or full-phase acceptance is claimed.
 
+## Verified journal reads
+
+The actual original97-record/32-verdict reader profile on production98632/a8 counted388 line serializations,194 read_entry calls and one chain verification after the owner had already validated its durable rows. The same observation was GREEN1 on x86 (87.89ms) and official native test2 (426.16ms, fresh load0.55/0.90/0.93 to0.58/0.90/0.93). Frozen test sourcebb4adfbe77 is preserved on codex/diag-p6-journal-load-01a20b61-never-merge; byte archives385ce86c and09a5eb1a retain actual logs/metadata, with native and owned frozen cleanup verified. These are non-qualifying profiled read costs, not production latency or phase acceptance.
+
+Seven consumers now use the verified journal snapshot directly, without the cancelled native-row reserialization helpers. The raw journal open/append codecs and genuine semantic/reference, budget/currentness/closed-owner/deadline/abort guards remain. Static Ruff/format/strict Mypy7 GREEN; changed-source functional/native comparison and integrated review/qualification remain pending.
+
 ## Effective exit scope
 
 The retained effective audit is `.cache/p6-full-closure/canary-schedule-20261113/startup-vertical-source-lease-v1/phase6-effective-exit-audit-20261117-v1/RESULT.json`, SHA256 `36aefa1ac9ddf3b595385b6735850cfee26a74204c4af1b2dd5c6a8ac6ae1c11`. Its eleven requirements remain applicable under the later shared simplification baseline. Historical status text is not a current result.

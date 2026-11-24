@@ -66,7 +66,6 @@ from trader_domain.brain_records import (
     ProviderStateRecord,
     SecurityEventKind,
     SecurityEventRecord,
-    read_entry,
 )
 from trader_domain.brain_specs import ProviderSpec, model_accepted, paste_code_accepted
 from trader_domain.brain_wire import (
@@ -464,7 +463,7 @@ class CoreInvocationProducer:
         self._publisher = publisher
 
     def _entries(self) -> tuple[JournalEntry, ...]:
-        return tuple(read_entry(entry.line()) for entry in self.journal.replay())
+        return self.journal.replay()
 
     @staticmethod
     def _intent(job: BrainJob) -> InvocationIntent:
@@ -2931,7 +2930,7 @@ class BrainRuntime:
         its primary error. Original financial/result/debt records stay intact.
         """
         try:
-            entries = tuple(read_entry(row.line()) for row in BrainJournal.replay(self.journal))
+            entries = self.journal.replay()
             dispatches = [
                 row
                 for row in entries

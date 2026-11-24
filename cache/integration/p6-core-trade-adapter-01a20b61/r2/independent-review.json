@@ -1,0 +1,83 @@
+{
+  "format": "phase6.independent-source-review.v1",
+  "reviewer": "Codex /root/p6_integrated_review",
+  "reviewed_at_utc": "2026-11-24 06:20:22 UTC",
+  "status": "OPEN_FINDING_CACHE_ONLY_RUNTIME_UNRUN",
+  "scope": {
+    "logical_path": "src/trader/sys/service/server.py",
+    "cache_path": "C:/Users/NSDAA/CRYPTO/.cache/integration/p6-core-trade-adapter-01a20b61/r2/src/trader/sys/service/server.py",
+    "base_head": "6b09955d0baa8c5b7ca8f21f6a10afcd3f44bc5b",
+    "base_sha256": "8281cd990f350e08105e23fa6e879de133d087b7910c5901b37eb1a175984084",
+    "proposal_head": null,
+    "proposal_sha256": "7462879a7f0cec060aa9bef6e6ad12b2108f16fa9bda25a9b7e12ca75bf32ba0",
+    "adoption": "Not tracked or adopted; existing P5 source lease remains authoritative.",
+    "independent_actions": "Read actual proposal and Git base/consumer objects; static byte/hash comparison only. No source edits or product tests."
+  },
+  "input_evidence": {
+    "producer_manifest_sha256": "943ff761685c3752c7eae725c997c5e19c528095a9624d3fe20fa5232df9cabb",
+    "consumer_head": "16732e66448214042d1fd4c8aad155b402985760",
+    "dto_source": "src/trader_domain/health_wire.py from the exact consumer head",
+    "page_budget_head": "7199ce179dd07f99a7b2a889dd6ae715e57195c7",
+    "page_budget_sha256": "aa834852e913ed3331323ba461329074aa2a405526580a07c4ac11aac9324a71",
+    "private_brain_suffix_marker": "BRAIN_PARENT_MODE: Final = 0o710",
+    "private_brain_suffix_byte_held": true,
+    "private_brain_suffix_sha256": "f0e27155b81e34168485abd7c39c10cfd9472bf483a7e65396d1623a4e26822d",
+    "reported_static_result": "static-first/results.json: Ruff, format, strict Mypy all exit 0; source hash matches proposal. Reviewer did not rerun.",
+    "synchronization": "Required initial sync refused with existing shared LOCK_HELD; lock preserved."
+  },
+  "findings": [
+    {
+      "id": "P6-ROOT-TRADE-R2-UNIVERSE-SCOPE",
+      "priority": "P2",
+      "status": "OPEN",
+      "title": "Relay listing changes for unselected contracts to the full-universe consumer",
+      "location": {
+        "path": "src/trader/sys/service/server.py",
+        "start_line": 727,
+        "end_line": 743
+      },
+      "evidence": [
+        "The first real feed includes UNIVERSE but is filtered to request.symbols (lines 729-730).",
+        "The all-symbol second feed accepts DISPLAY only (lines 737-738).",
+        "Actual Hub _on_listing emits UNIVERSE with symbol=change.symbol: base session.py lines 1124-1138; delivery-v2 preserves that producer and increments the listing revision.",
+        "The actual Portal consumer subscribes only its selected symbol (app.js line 665), reloads the universe on UNIVERSE/INVALIDATED (line 661), and merely replaces ticker24h for an existing row on trade.ticker, including null (line 655)."
+      ],
+      "consequence": "With a healthy no-loss stream selecting BTC, removing or reclassifying an already listed unselected ETH row produces no relayed UNIVERSE event. A ticker-clear DISPLAY, if present, only clears its ticker. The UI can indefinitely retain the removed row or obsolete family until some unrelated reload or manual refresh.",
+      "suggested_fix": "Carry all-symbol UNIVERSE through the second actual feed, avoiding duplicate selected UNIVERSE notifications, while preserving selected-only TOP/MARK/VERDICT behavior and the existing two-feed bounds, summed loss counters, sequence and cleanup.",
+      "causal_oracle": {
+        "runtime_executed": false,
+        "scenario": "Open a details=True native/Portal stream selecting BTC while ETH is in the listing. Remove or reclassify ETH with no queue loss. Require one correlated sequential UNIVERSE update for ETH and a refreshed universe matching the new listing revision.",
+        "negative_controls": "An unrelated unselected TOP/MARK/VERDICT still stays filtered; selected details and all-symbol ticker updates remain available; normal scalar continuation retains its captured page/revision/cursor."
+      }
+    }
+  ],
+  "reviewed_contracts": [
+    {
+      "area": "Scalar pagination and error family",
+      "result": "No additional source finding",
+      "evidence": "Lines 557-577 capture one actual Hub page, map only the exact TRADE_PAGE_REVISION_CHANGED ValueError to the correlated PAGE_REVISION_CHANGED wire family, and send the measured fitting-prefix reply through the ordinary codec. Other errors retain the existing refusal paths; no refetch or frame-cap relaxation."
+    },
+    {
+      "area": "Two feeds, sequence and loss",
+      "result": "P2 above remains open; no additional source finding",
+      "evidence": "The two real bounded feed counters are summed for every sent update; one emitted sequence advances across both feeds. Fresh Hub health observation time is captured with current retained row/global data before the send await. No hidden reconnect or replacement source."
+    },
+    {
+      "area": "Cancellation, partial acquisition and borrow retirement",
+      "result": "No additional source finding",
+      "evidence": "Lines 679-848 close both subscriptions, cancel/join pending/disconnect tasks, then release every retained borrow in reverse order. Partial list.extend acquisition stays in the finalizer. Repeated caller cancellation shields and joins the actual cleanup task; first/secondary failures are retained."
+    },
+    {
+      "area": "External peer/deadline and private boundaries",
+      "result": "No additional source finding",
+      "evidence": "Base native peer authorization before frame reads and existing request/write/close deadlines are unchanged. The private Brain suffix from the marker is byte-identical to the exact base."
+    }
+  ],
+  "limits": [
+    "Source review only; no runtime, Linux DIAG, qualifying gate, mutation, native or default/phase acceptance is granted.",
+    "The proposal remains CACHE-only and unadopted pending the existing P5 lease.",
+    "The page-budget caller was reviewed here, separately from the earlier standalone-helper review; that earlier result alone did not approve this caller.",
+    "All unrelated Phase6 and Phase5 acceptance obligations remain open."
+  ]
+}
+

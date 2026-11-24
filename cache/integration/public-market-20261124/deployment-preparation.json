@@ -1,7 +1,7 @@
 {
   "status": "PREPARED_NOT_INSTALLED",
   "original_manifest_sha256": "31f9a1d26ad9aeceaab1f04351b2f213017d6e0ccbde8626328946f531bf8f9c",
-  "pending_manifest_sha256": "8e2f0cee83948b49edff7589ea8e0d69ae14357c780dfc207bfb03e1460a9225",
+  "pending_manifest_sha256": "3b4dab7c4f626bb9cfd4c4b7df5f6d378eb794499511fd29ce9caf8a8a775d46",
   "pending_manifest": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\public-market-20261124\\manifest.public.pending.json",
   "only": [
     "market_symbols",
@@ -16,7 +16,7 @@
   "entries": [
     {
       "name": "market_symbols",
-      "src": "repo/deploy/router/market-symbols.json",
+      "src": "cache/integration/public-market-20261124/pinned-market-symbols.json",
       "dst": "/data/recorder/market-symbols.json",
       "mode": "0644",
       "test": {
@@ -193,5 +193,6 @@
   "activation": "parent installed last, self-check sh -n, official restart calls same parent; existing locks retain legacy workers",
   "eligibility": "all shared full x86/native A/B GREEN + final integrated review + exact merged main + eight file hashes; reuse verifier is official manifest test",
   "seed": "immutable632517byte plan; runtime plan is never source-managed",
-  "router_write": false
+  "router_write": false,
+  "inventory_transport": "Exact canonical pinned bytes equal qualified Git blob; physical Windows checkout is CRLF-only variant, original left unchanged"
 }

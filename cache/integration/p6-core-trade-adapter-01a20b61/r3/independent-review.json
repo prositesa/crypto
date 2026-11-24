@@ -1,0 +1,65 @@
+{
+  "format": "phase6.independent-source-review.v1",
+  "reviewer": "Codex /root/p6_integrated_review",
+  "reviewed_at_utc": "2026-11-24 06:23:26 UTC",
+  "status": "SOURCE_CLOSED_0_RUNTIME_CAUSAL_UNRUN_CACHE_ONLY",
+  "scope": {
+    "logical_path": "src/trader/sys/service/server.py",
+    "cache_path": "C:/Users/NSDAA/CRYPTO/.cache/integration/p6-core-trade-adapter-01a20b61/r3/src/trader/sys/service/server.py",
+    "base_head": "6b09955d0baa8c5b7ca8f21f6a10afcd3f44bc5b",
+    "base_sha256": "8281cd990f350e08105e23fa6e879de133d087b7910c5901b37eb1a175984084",
+    "proposal_head": null,
+    "proposal_sha256": "f50194f237cfd348a53f202ef786707b9041def2642abc506fef4acf98c5b30a",
+    "previous_review_path": "../r2/independent-review.json",
+    "previous_review_sha256": "6524af7f73d9956453e699acb0d3a04d0ea0259232a08332062ea70db9edc348",
+    "prior_r2_source_sha256": "7462879a7f0cec060aa9bef6e6ad12b2108f16fa9bda25a9b7e12ca75bf32ba0",
+    "adoption": "CACHE-only; no tracked adoption or P5 source lease release is asserted.",
+    "independent_actions": "Read actual r2/r3 files and exact prior Git producer/consumer objects; static diff/hash review only. Only these independent-review artifacts were written; no source edits or product tests."
+  },
+  "input_evidence": {
+    "producer_manifest_sha256": "943ff761685c3752c7eae725c997c5e19c528095a9624d3fe20fa5232df9cabb",
+    "consumer_head": "16732e66448214042d1fd4c8aad155b402985760",
+    "dto_source": "src/trader_domain/health_wire.py from the exact consumer head",
+    "page_budget_head": "7199ce179dd07f99a7b2a889dd6ae715e57195c7",
+    "page_budget_sha256": "aa834852e913ed3331323ba461329074aa2a405526580a07c4ac11aac9324a71",
+    "actual_r2_to_r3_diff": "Exactly two subscription-kind expressions at unchanged line numbers 729 and 737.",
+    "static_evidence": "r3/static-first/results.json reports check/format/mypy exit 0 and this exact f50194f2 source SHA. Reviewer did not rerun.",
+    "inherited_byte_proof": "r2 private Brain suffix after BRAIN_PARENT_MODE is byte-identical to base, SHA f0e27155b81e34168485abd7c39c10cfd9472bf483a7e65396d1623a4e26822d; exact r3 delta precedes that marker and changes only the two feed-kind expressions."
+  },
+  "findings": [],
+  "resolved_source_findings": [
+    {
+      "id": "P6-ROOT-TRADE-R2-UNIVERSE-SCOPE",
+      "priority": "P2",
+      "status": "SOURCE_CLOSED_RUNTIME_CAUSAL_UNRUN",
+      "location": {
+        "path": "src/trader/sys/service/server.py",
+        "lines": [
+          729,
+          737
+        ]
+      },
+      "evidence": [
+        "The selected feed now uses _SUBSCRIBED_KINDS - {MarketEventKind.UNIVERSE}.",
+        "The all-symbol second feed now uses (MarketEventKind.DISPLAY, MarketEventKind.UNIVERSE).",
+        "An unselected ETH listing event therefore reaches the existing non-DISPLAY projection and yields one correlated sequential UNIVERSE update, while selected BTC does not receive a duplicate UNIVERSE notification.",
+        "The existing native DTO allows a matching ETH MarketRow for UNIVERSE without selected-symbol scope restriction; the reviewed Portal market handler reloads its complete universe on that event.",
+        "Unselected TOP/MARK/VERDICT remain excluded by the selected feed's existing symbols filter; the all-symbol feed admits only DISPLAY/UNIVERSE.",
+        "Both original queues, summed loss counters, one sequence, bounded send, pending-task/disconnect join and retained borrow cleanup are unchanged."
+      ],
+      "causal_oracle": {
+        "runtime_executed": false,
+        "required": "Select BTC with ETH in the initial universe, then remove or reclassify ETH with no queue loss. Require exactly one correlated sequential UNIVERSE update for ETH and the refreshed actual listing revision.",
+        "negative_controls": "Unselected TOP/MARK/VERDICT stay filtered; selected detail and all-symbol tickers still relay; no duplicate selected UNIVERSE; both subscriptions/tasks/borrows retire on disconnect/cancel."
+      }
+    }
+  ],
+  "integrated_result": "The r3 two-line correction closes the only r2 source finding. The inherited full r2 review of the page-budget caller, scalar error family, two-feed sequence/loss mechanics, cancellation/borrow cleanup and unchanged native peer/deadline/private boundaries remains applicable; no further source finding.",
+  "limits": [
+    "Runtime causal control remains UNRUN; source closure is not runtime closure.",
+    "No Linux DIAG, qualifying gates, mutations, native/default service acceptance, deployment, phase closure or release is granted.",
+    "The full actual Root server caller is included by inherited r2 review plus this exact delta; the earlier standalone page-helper review alone was not used as caller approval.",
+    "Existing P5 ownership and all unfulfilled Phase6 integration/acceptance obligations remain in force."
+  ]
+}
+

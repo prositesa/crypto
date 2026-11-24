@@ -1,0 +1,266 @@
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> tests\unit\service\trade_core_native_controls.py:13:1
+   |
+11 |   """
+12 |
+13 | / from __future__ import annotations
+14 | |
+15 | | import asyncio
+16 | | import json
+17 | | import os
+18 | | import socket
+19 | | from collections.abc import AsyncIterator, Collection
+20 | | from contextlib import asynccontextmanager
+21 | | from dataclasses import dataclass, replace
+22 | | from decimal import Decimal
+23 | | from pathlib import Path
+24 | |
+25 | | import pytest
+26 | |
+27 | | from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
+28 | | from tests.unit.service.test_trade_wire import _detail as captured_detail
+29 | | from tests.unit.service.test_trade_wire_page_capacity import _healthy_page as captured_page
+30 | | from trader.marketdata.events import EventBroker, EventSubscription, MarketEvent, MarketEventKind
+31 | | from trader.marketdata.feeds import FeedPolicy
+32 | | from trader.marketdata.health import HubHealth, StoreCounters
+33 | | from trader.marketdata.universe import UniverseChange, UniverseChangeKind
+34 | | from trader.sys.service import server
+35 | | from trader_domain import health_wire as wire
+36 | | from trader_domain import trade_display as td
+37 | | from trader_domain.contract_family import ContractFamily, ContractVenue
+38 | | from trader_domain.market_models import SymbolSnapshot
+39 | | from trader_domain.market_quality import GlobalVerdict, SymbolVerdict, aggregate_global, excluded_verdict
+40 | | from trader_domain.order_book import BookView
+   | |_____________________________________________^
+41 |
+42 |   _WAIT = FUNCTIONAL_JOURNAL_WAIT_MS / 1000
+   |
+help: Organize imports
+   |
+38 | from trader_domain.market_models import SymbolSnapshot
+   - from trader_domain.market_quality import GlobalVerdict, SymbolVerdict, aggregate_global, excluded_verdict
+39 + from trader_domain.market_quality import (
+40 +     GlobalVerdict,
+41 +     SymbolVerdict,
+42 +     aggregate_global,
+43 +     excluded_verdict,
+44 + )
+45 | from trader_domain.order_book import BookView
+   |
+
+typing-only-standard-library-import: Move standard library import `collections.abc.AsyncIterator` into a type-checking block
+  --> tests\unit\service\trade_core_native_controls.py:19:29
+   |
+17 | import os
+18 | import socket
+19 | from collections.abc import AsyncIterator, Collection
+   |                             ^^^^^^^^^^^^^
+20 | from contextlib import asynccontextmanager
+21 | from dataclasses import dataclass, replace
+   |
+help: Move into type-checking block
+
+typing-only-standard-library-import: Move standard library import `collections.abc.Collection` into a type-checking block
+  --> tests\unit\service\trade_core_native_controls.py:19:44
+   |
+17 | import os
+18 | import socket
+19 | from collections.abc import AsyncIterator, Collection
+   |                                            ^^^^^^^^^^
+20 | from contextlib import asynccontextmanager
+21 | from dataclasses import dataclass, replace
+   |
+help: Move into type-checking block
+
+typing-only-standard-library-import: Move standard library import `pathlib.Path` into a type-checking block
+  --> tests\unit\service\trade_core_native_controls.py:23:21
+   |
+21 | from dataclasses import dataclass, replace
+22 | from decimal import Decimal
+23 | from pathlib import Path
+   |                     ^^^^
+24 |
+25 | import pytest
+   |
+help: Move into type-checking block
+
+typing-only-first-party-import: Move application import `trader.marketdata.feeds.FeedPolicy` into a type-checking block
+  --> tests\unit\service\trade_core_native_controls.py:31:37
+   |
+29 | from tests.unit.service.test_trade_wire_page_capacity import _healthy_page as captured_page
+30 | from trader.marketdata.events import EventBroker, EventSubscription, MarketEvent, MarketEventKind
+31 | from trader.marketdata.feeds import FeedPolicy
+   |                                     ^^^^^^^^^^
+32 | from trader.marketdata.health import HubHealth, StoreCounters
+33 | from trader.marketdata.universe import UniverseChange, UniverseChangeKind
+   |
+help: Move into type-checking block
+
+line-too-long: Line too long (105 > 100)
+  --> tests\unit\service\trade_core_native_controls.py:39:101
+   |
+37 | from trader_domain.contract_family import ContractFamily, ContractVenue
+38 | from trader_domain.market_models import SymbolSnapshot
+39 | from trader_domain.market_quality import GlobalVerdict, SymbolVerdict, aggregate_global, excluded_verdict
+   |                                                                                                     ^^^^^
+40 | from trader_domain.order_book import BookView
+   |
+
+typing-only-first-party-import: Move application import `trader_domain.order_book.BookView` into a type-checking block
+  --> tests\unit\service\trade_core_native_controls.py:40:38
+   |
+38 | from trader_domain.market_models import SymbolSnapshot
+39 | from trader_domain.market_quality import GlobalVerdict, SymbolVerdict, aggregate_global, excluded_verdict
+40 | from trader_domain.order_book import BookView
+   |                                      ^^^^^^^^
+41 |
+42 | _WAIT = FUNCTIONAL_JOURNAL_WAIT_MS / 1000
+   |
+help: Move into type-checking block
+
+line-too-long: Line too long (102 > 100)
+   --> tests\unit\service\trade_core_native_controls.py:130:101
+    |
+128 |         if revision is not None and revision != self.page.revision:
+129 |             raise ValueError("TRADE_PAGE_REVISION_CHANGED")
+130 |         remaining = tuple(row for row in self.page.rows if after is None or row.record.symbol > after)
+    |                                                                                                     ^^
+131 |         rows = remaining[:limit]
+132 |         return replace(
+    |
+
+unused-noqa: [*] Unused `noqa` directive (non-enabled: `SLF001`)
+   --> tests\unit\service\trade_core_native_controls.py:230:54
+    |
+228 |     # The actual service owns these native clients; await those jobs rather than spin.
+229 |     async with asyncio.timeout(_WAIT):
+230 |         await asyncio.gather(*tuple(actual._tasks))  # noqa: SLF001 -- Observe/join real owner jobs only.
+    |                                                      ^^^^^^^^^^^^^^
+help: Remove unused `noqa` directive
+    |
+229 |     async with asyncio.timeout(_WAIT):
+    -         await asyncio.gather(*tuple(actual._tasks))  # noqa: SLF001 -- Observe/join real owner jobs only.
+230 +         await asyncio.gather(*tuple(actual._tasks))
+231 |
+    |
+
+pytest-raises-too-broad: `pytest.raises(ValueError)` is too broad, set the `match` parameter or use a more specific exception
+   --> tests\unit\service\trade_core_native_controls.py:308:36
+    |
+306 |                     wire.trade_universe_state(frame, "same-id")
+307 |             else:
+308 |                 with pytest.raises(ValueError) as refused:
+    |                                    ^^^^^^^^^^
+309 |                     wire.trade_universe_state(frame, "same-id")
+310 |                 assert not isinstance(refused.value, wire.TradePageChangedError)
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\service\trade_core_native_controls.py:378:13
+    |
+376 |             assert second.display is not None
+377 |             assert second.display.kind is td.TradeDisplayKind.BOOK
+378 |             assert second.row is not None and second.row.symbol == "BTCUSDT"
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+379 |             assert inputs.detail_calls == ["BTCUSDT"]
+380 |             inputs.broker.publish(MarketEvent(
+    |
+help: Break down assertion into multiple parts
+    |
+377 |             assert second.display.kind is td.TradeDisplayKind.BOOK
+    -             assert second.row is not None and second.row.symbol == "BTCUSDT"
+378 +             assert second.row is not None
+379 +             assert second.row.symbol == "BTCUSDT"
+380 |             assert inputs.detail_calls == ["BTCUSDT"]
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\service\trade_core_native_controls.py:391:13
+    |
+389 |             assert third.sequence == 3
+390 |             assert third.kind == "UNIVERSE"
+391 |             assert third.row is not None and third.row.symbol == "ETHUSDT"
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+392 |             assert third.row.snapshot is None
+393 |             assert (third.dropped, third.conflated, third.rejected) == (0, 0, 0)
+    |
+help: Break down assertion into multiple parts
+    |
+390 |             assert third.kind == "UNIVERSE"
+    -             assert third.row is not None and third.row.symbol == "ETHUSDT"
+391 +             assert third.row is not None
+392 +             assert third.row.symbol == "ETHUSDT"
+393 |             assert third.row.snapshot is None
+    |
+
+line-too-long: Line too long (103 > 100)
+   --> tests\unit\service\trade_core_native_controls.py:419:101
+    |
+417 |             assert tuple(item.sequence for item in updates) == (1, 2, 3, 4)
+418 |             assert {item.kind for item in updates} == {"GLOBAL", "DISPLAY"}
+419 |             assert all((item.dropped, item.conflated, item.rejected) == (18, 0, 0) for item in updates)
+    |                                                                                                     ^^^
+420 |             assert all(item.as_of_mono_ns == 20 for item in updates)
+421 |         finally:
+    |
+
+line-too-long: Line too long (101 > 100)
+   --> tests\unit\service\trade_core_native_controls.py:444:101
+    |
+442 |             assert all(item.closed for item in inputs.opened)
+443 |             assert all(value == 0 for value in inputs.held.values())
+444 |             assert inputs.retired == (["BTCUSDT"] if failure == "borrow" else ["ETHUSDT", "BTCUSDT"])
+    |                                                                                                     ^
+
+too-many-statements: Too many statements (52 > 50)
+   --> tests\unit\service\trade_core_native_controls.py:463:11
+    |
+463 | async def blocked_native_writer_stops_pulling_and_retires(tmp_path: Path) -> None:
+    |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+464 |     """Actual OS output pressure, without replacing Core's send/drain operations."""
+465 |     inputs = DisplayInputs()
+    |
+
+unused-unpacked-variable: Unpacked variable `reader` is never used
+   --> tests\unit\service\trade_core_native_controls.py:475:9
+    |
+473 |     inputs.details["BTCUSDT"] = replace(detail, ticker24h=ticker)
+474 |     async with running(tmp_path, inputs) as actual:
+475 |         reader, writer = await _stream(actual)
+    |         ^^^^^^
+476 |         try:
+477 |             transport = writer.transport
+    |
+help: Prefix it with an underscore or any other dummy variable pattern
+
+unused-noqa: [*] Unused `noqa` directive (non-enabled: `SLF001`)
+   --> tests\unit\service\trade_core_native_controls.py:483:56
+    |
+481 |             native.setsockopt(socket.SOL_SOCKET, socket.SO_RCVBUF, 4096)
+482 |             # Existing native writer is an owned OS resource, not a fake transport.
+483 |             peer_writer = next(iter(actual._writers))  # noqa: SLF001 -- Observe actual accepted writer.
+    |                                                        ^^^^^^^^^^^^^^
+484 |             peer_socket = peer_writer.get_extra_info("socket")
+485 |             assert peer_socket is not None
+    |
+help: Remove unused `noqa` directive
+    |
+482 |             # Existing native writer is an owned OS resource, not a fake transport.
+    -             peer_writer = next(iter(actual._writers))  # noqa: SLF001 -- Observe actual accepted writer.
+483 +             peer_writer = next(iter(actual._writers))
+484 |             peer_socket = peer_writer.get_extra_info("socket")
+    |
+
+line-too-long: Line too long (104 > 100)
+   --> tests\unit\service\trade_core_native_controls.py:510:101
+    |
+508 |                 if handle is not None:
+509 |                     handle.cancel()
+510 |             display_feed = next(item for item in inputs.opened if MarketEventKind.DISPLAY in item.kinds)
+    |                                                                                                     ^^^^
+511 |             assert display_feed.counters.delivered <= 2
+512 |             assert display_feed.pending >= 254
+    |
+
+Found 18 errors.
+[*] 5 fixable with the `--fix` option (6 hidden fixes can be enabled with the `--unsafe-fixes` option).

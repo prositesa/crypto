@@ -19,6 +19,7 @@ from typing import TYPE_CHECKING, Any
 import pytest
 
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
+from tests.support.owned_subprocess import run_owned
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterator
@@ -40,6 +41,7 @@ parser.add_argument("--live-root", type=Path)
 parser.add_argument("--archive-root", type=Path)
 parser.add_argument("--output-root", type=Path)
 parser.add_argument("--inventory", type=Path)
+parser.add_argument("--initial-plan", type=Path)
 args = parser.parse_args()
 if Path(__file__).name == "public_market_reconcile.py":
     mode = "reconcile"
@@ -146,9 +148,17 @@ class Workers:
 
     def observe(self, predicate: Callable[[list[dict[str, Any]]], bool]) -> list[dict[str, Any]]:
         with self.condition:
-            assert self.condition.wait_for(
+            observed = self.condition.wait_for(
                 lambda: self.error is not None or predicate(self.events), WAIT_S
             )
+            diagnostics: dict[str, Any] = {"events": list(self.events)}
+            if not observed:
+                diagnostics["logs"] = {
+                    str(path): path.read_text(encoding="utf-8", errors="replace")[-6000:]
+                    for path in self.run.glob("*.log")
+                    if not path.is_symlink()
+                }
+            assert observed, diagnostics
             assert self.error is None
             return list(self.events)
 
@@ -168,14 +178,11 @@ class Workers:
         self.handles[pid] = descriptor
 
     def start(self) -> subprocess.CompletedProcess[str]:
-        result = subprocess.run(
+        result = run_owned(
             ["/bin/sh", str(SCRIPT), "start"],
             env=self.env,
-            capture_output=True,
-            text=True,
-            check=False,
-            timeout=WAIT_S,
-            start_new_session=True,
+            timeout_s=WAIT_S,
+            wait_for_handoff=True,
         )
         for line in result.stdout.splitlines():
             if " pid=" in line:
@@ -280,6 +287,10 @@ def test_default_start_is_idempotent_for_all_actual_cli_modes_with_private_logs(
             assert args[args.index("--root") + 1] == str(expected_root)
         if row["mode"] != "deribit":
             assert args[args.index("--inventory") + 1] == str(workers.inventory)
+        if row["mode"] == "archive":
+            assert args[args.index("--initial-plan") + 1] == str(
+                workers.recorder / "aggTrades-seed-plan.json"
+            )
         assert_held(workers.run / f"{row['mode']}.launcher.lock")
         assert stat.S_IMODE((workers.run / f"{row['mode']}.log").stat().st_mode) == PRIVATE_FILE
     second = workers.start()
@@ -377,13 +388,11 @@ def test_bad_mode_and_unowned_foreground_session_refuse_before_worker_start(
     stdout, stderr = bad.communicate(timeout=WAIT_S)
     assert bad.returncode == 1
     assert "unknown mode" in stdout + stderr
-    unowned = subprocess.run(
+    unowned = run_owned(
         ["/bin/sh", str(SCRIPT), "run", "live"],
         env=workers.env,
-        capture_output=True,
-        text=True,
-        check=False,
-        timeout=WAIT_S,
+        timeout_s=WAIT_S,
+        as_session_leader=False,
     )
     assert unowned.returncode == 1
     assert "owned setsid session" in unowned.stderr
@@ -391,13 +400,9 @@ def test_bad_mode_and_unowned_foreground_session_refuse_before_worker_start(
 
 
 def test_linux_shell_syntax_is_valid() -> None:
-    checked = subprocess.run(
+    checked = run_owned(
         ["/bin/sh", "-n", str(SCRIPT)],
-        capture_output=True,
-        text=True,
-        check=False,
-        timeout=WAIT_S,
-        start_new_session=True,
+        timeout_s=WAIT_S,
     )
     assert checked.returncode == 0, checked.stderr
 

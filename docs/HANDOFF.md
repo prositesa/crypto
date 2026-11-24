@@ -1,5 +1,7 @@
 # HANDOFF: current work
 
+- **DIAG-P6-TRADE6B-B owner:** Codex01a20b61 / win-naji / session01a20b61-2815-7c51-a5d5-1665b95fbec3. Dedicated detached snapshot on6b09955d0b; test-only four UM/CM actual decoder cases measure the missing ticker/aggregate-print route. Product source stays byte-held. This is light NON-QUALIFYING Linux x86 diagnosis, native0, no provider/network/account effects. Canonical normal claim sync624944 is active; no lock bypass. Source and terminal logs will be preserved/archived before owned cleanup.
+
 ## Now — Root Codex01a20925 / win-naji (2026-11-23)
 
 - **P5-FULL-CLOSURE-SOLE-CODEX-20261123:** all FOUR workstreams owned: full Phase5, WaveB, SPEEDUP13, AUTOSTART. No Claude dependency. P5 carrier claude/p5-path-merge, exact source recorded per run; actual Linux path still RED, full acceptance/all18 exits OPEN. Furthest native proof remains8-pass start/order TX1/TX2/restart/recovery on6c383c937c; no phase closure inferred.

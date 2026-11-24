@@ -1,0 +1,86 @@
+{
+  "grade": "STATIC_PREPARATION_RUNTIME_UNRUN",
+  "base_head": "10253b2e360bee0812e1ab4ed85dbddd8a1b6b3b",
+  "source_tree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-portal-01a20b61",
+  "static": {
+    "ruff_check16": "GREEN",
+    "format16": "GREEN",
+    "strict_mypy5": "GREEN",
+    "diff_check": "GREEN"
+  },
+  "files": {
+    "src/trader_dash/app.py": {
+      "sha256": "0d68151e90f56c9ae452c79286afb33315664478709b3ba3d34023bbd474aeaa",
+      "bytes": 38158
+    },
+    "src/trader_dash/assets.py": {
+      "sha256": "1a91c82b337af40d4499bef9c53607d3a31a3f5f2597c6a5d7dca6b510a85b1b",
+      "bytes": 11434
+    },
+    "src/trader_dash/core.py": {
+      "sha256": "1c8ebe64a5d518ecd048b5e51153c83b333f807901d85eaef3c6ba3be3371eaa",
+      "bytes": 25713
+    },
+    "src/trader_dash/security.py": {
+      "sha256": "16a2adbdf616dc4ae0caadde6eabb3d8f2b429485c26b0afbf2a2da39cd0f205",
+      "bytes": 16796
+    },
+    "src/trader_domain/health_wire.py": {
+      "sha256": "a2544d61ee2051db495957ef36fa239ea7f1d0de8ae90132f9356e850d14569f",
+      "bytes": 10700
+    },
+    "tests/architecture/test_tripwires.py": {
+      "sha256": "82aade21aeca977aa17b02c24f0cf21174c2176db1c324f0066bdc476f1ee95e",
+      "bytes": 272166
+    },
+    "tests/unit/dash/test_app.py": {
+      "sha256": "db509d1cd4ded9cb7e64e555367da5e72fc3c656ceb70bf37af4e9d9ef783105",
+      "bytes": 21625
+    },
+    "tests/unit/dash/test_assets.py": {
+      "sha256": "452247a00d9f5be0bec4a7bfdaf98f435d2ef3fbdc641ebf5538f447cf1c8b46",
+      "bytes": 31012
+    },
+    "tests/unit/dash/test_core.py": {
+      "sha256": "7a0ae4f3324df597948ad1ad15d09d796e87afc4de190b6999f1542f619aab44",
+      "bytes": 16358
+    },
+    "tests/unit/dash/test_core_market.py": {
+      "sha256": "65081a24468f92614e79f4b2ba19099a5f138add26f509c8547e549f6c383115",
+      "bytes": 44887
+    },
+    "tests/unit/dash/test_http_disable.py": {
+      "sha256": "ed63e8efc26a2126bbac9e185c84335fee020ddf5a332702a46b3328e27227cf",
+      "bytes": 19435
+    },
+    "tests/unit/dash/test_http_healthz.py": {
+      "sha256": "e147e1459c27fe7e8e494cc808bc654a40fea9d49349efbac2a5b9e12a23ac9f",
+      "bytes": 26107
+    },
+    "tests/unit/dash/test_http_reads.py": {
+      "sha256": "fee42257176e700ef1d27392eed2752c5d39bdcd00968cb991c05695c5ec5873",
+      "bytes": 20261
+    },
+    "tests/unit/dash/test_http_static.py": {
+      "sha256": "f0e87559bfa9024e3a7b711f99d3a05b48b23a764dde1ae12f4d1e73ce478c5a",
+      "bytes": 22903
+    },
+    "tests/unit/dash/test_security.py": {
+      "sha256": "6656786c845f6be06e78e9c73ac78a1b05d4e5fb33594fa9584b92097afe54b5",
+      "bytes": 25140
+    },
+    "tests/unit/service/test_health_wire.py": {
+      "sha256": "a6e5bcee6e8eee6c4fcf657e4359314cca25f8c396de0ef236bbbbe321194eb5",
+      "bytes": 9524
+    }
+  },
+  "inventories": {
+    "architecture-retirements.json": "1a4338311605d6c6daa4dfcd7ff59bf8ec2c92cc55f5c6a0ec86861fa271df3a",
+    "assets-retirements.json": "0e4f7cfc4f8a84116db28c270ce0c5cb0e943e4920f5e249ebf819b914278440",
+    "consumer-retirements.json": "946f930791104fdf23fa6eba405fc6239ff7a94479b7ae3de23132c404b3cddd",
+    "consumer-wire-test-retirements.json": "d24be9510c7a471fdd1a05552be45cee405049c3501fc66cc33b9b99eba59c1b",
+    "wire-retirements.json": "bfbd315c5b13648c440bd6a40faee6bf9c31b2e774ff0b071ab1854492b69082"
+  },
+  "runtime": "UNRUN on changed integrated source; prior005c GREEN473 diagnostic only",
+  "next": "Official frozen Linux x86 DIAG; fix measured product/fixture integration failures, one causal external-boundary mutant; full scope/gates/review remain open"
+}

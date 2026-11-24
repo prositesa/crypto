@@ -1,0 +1,59 @@
+{
+  "grade": "SOURCE_READY_STATIC_ONLY_RUNTIME_PENDING",
+  "owner": "Codex01a20b61/p6_canary_delivery",
+  "carrier": "claude/p6-portal",
+  "baseline_head": "005c986cb629ede84a9423727c4d4948357e9787",
+  "baseline_diag": "DIAG-P6-PORTAL-CURRENT-B",
+  "baseline_outcomes": {
+    "passed": 473
+  },
+  "baseline_scope": [
+    "tests/unit/dash/test_assets.py",
+    "tests/architecture/test_tripwires.py"
+  ],
+  "baseline_archive_sha256": "a9ead124bc6f22b9428e64a073d4097228695cbd1bdfda3f73965676961a5870",
+  "baseline_qualification": false,
+  "changed_paths": {
+    "src/trader_dash/assets.py": "1a91c82b337af40d4499bef9c53607d3a31a3f5f2597c6a5d7dca6b510a85b1b",
+    "tests/unit/dash/test_assets.py": "452247a00d9f5be0bec4a7bfdaf98f435d2ef3fbdc641ebf5538f447cf1c8b46",
+    "src/trader_domain/health_wire.py": "a2544d61ee2051db495957ef36fa239ea7f1d0de8ae90132f9356e850d14569f",
+    "tests/unit/service/test_health_wire.py": "a6e5bcee6e8eee6c4fcf657e4359314cca25f8c396de0ef236bbbbe321194eb5"
+  },
+  "real_asset_controls_preserved": [
+    "O_NOFOLLOW anchored directory/open paths",
+    "file device/inode/mode/linkcount and before/after path/fstat identities",
+    "declared size and SHA256 of all six files at load",
+    "all actual descriptor ownership and reverse cleanup",
+    "allocation/read primary error and close secondary precedence",
+    "independent process session bounds and reaping",
+    "public file wheel packaging exact bytes"
+  ],
+  "real_wire_controls_preserved": [
+    "strict version/schema/closed family/tag",
+    "canonical JSON, duplicate/extra/missing field refusal",
+    "frame length/cap before body allocation",
+    "request correlation",
+    "market field relationships and symbol limits",
+    "reply/update sequence left transport-owned"
+  ],
+  "cancelled_removed": [
+    "asset function/Code/global/descriptor/table self-authentication",
+    "immutable asset issued-object/mirror identity checks",
+    "health and market model/MRO/class/adapter/function witness catalogues",
+    "duplicate raw __dict__ shape checks after validated external decode"
+  ],
+  "new_wire_controls": [
+    "test_http_health_wire_preserves_closed_family_and_request_correlation",
+    "test_market_wire_preserves_symbol_filter_and_correlated_ack_update_families"
+  ],
+  "static_checks": [
+    "ruff owned files GREEN",
+    "mypy strict assets.py GREEN",
+    "mypy strict health_wire.py GREEN"
+  ],
+  "retirement_inventory_files": [
+    "assets-retirements.json",
+    "wire-retirements.json"
+  ],
+  "dependency": "Shared canonical_json/market_quality WaveB is P5-owned; final train consumes actual shared interfaces. No edits here."
+}

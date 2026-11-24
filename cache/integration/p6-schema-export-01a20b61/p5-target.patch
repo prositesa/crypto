@@ -1,0 +1,613 @@
+--- a/src/trader/store/runtime.py
++++ b/src/trader/store/runtime.py
+@@ -18,6 +18,9 @@
+ from trader.store.audit_db import AuditContext, AuditLog
+ from trader.store.errors import StoreError, StoreRefusal
+ from trader.store.journal_db import DbJournal
++from trader.store.market_schema import MarketSchemaOwner, validate_market_settings
++from trader.store.market_schema import _Failures as _MarketCloseFailures
++from trader.store.migrate import SchemaFact, observe_schema
+ from trader.store.repos.amendments import AmendmentRepository
+ from trader.store.repos.events import Outbox
+ from trader.store.repos.execution import IntentRepository
+@@ -27,14 +30,14 @@
+ from trader.store.repos.risk import RiskAuditSink, SqlRiskStore
+ from trader.store.settings import DatabaseSettings, SynchronousMode
+ from trader.store.writer_thread import WriterClosedError, WriterThread
++from trader_domain.clock import NS_PER_MS
+ from trader_domain.risk_intent import RiskBook
+ 
+ if TYPE_CHECKING:
+     from collections.abc import Callable, Iterator
+ 
+-    from trader.store.connection import WriterConnection
++    from trader.store.connection import ReaderConnection, WriterConnection
+     from trader.store.grade import SqliteGradeRecord
+-    from trader.store.migrate import SchemaFact
+     from trader_domain.clock import Clock
+     from trader_domain.paper_financial import PaperFinancialPolicy, PaperFinancialSource
+ 
+@@ -94,7 +97,7 @@
+ 
+     open_writer/grade/close structurally implement the existing service StorePort.
+     Core startup returns an observed checksum-bearing schema fact. An unopened
+-    paper file and the unsupported market migration remain None, never version 0.
++    paper and market files remain None until explicitly opened, never version 0.
+     No getter creates a writer, mints a dispatch token or restores LIVE authority.
+     """
+ 
+@@ -125,6 +128,9 @@
+         self._store: Store | None = None
+         self._core: WriterThread | None = None
+         self._paper: WriterThread | None = None
++        self._market: MarketSchemaOwner | None = None
++        self._close_failure: BaseException | None = None
++        self._market_retirement_failure: BaseException | None = None
+         self._generation: object | None = None
+         self._paper_repository_claimed = False
+ 
+@@ -402,15 +408,125 @@
+         with self._lock:
+             return self._core_owner().schema_fact()
+ 
++    def schema_read_context(
++        self,
++    ) -> tuple[Clock, WriterThread, MarketSchemaOwner | None, object, int] | None:
++        """Current resource lifetime; no file, Writer job or authority is created."""
++        with self._lifetime:
++            core, token = self._core, self._generation
++            budget = self.journal_timeout_ms
++            if (
++                self._closed
++                or core is None
++                or core.closed
++                or core.clock is not self.clock
++                or token is None
++                or type(budget) is not int
++                or budget <= 0
++            ):
++                return None
++            market = self._market
++            if market is not None and market.clock is not self.clock:
++                return None
++            return self.clock, core, market, token, budget
++
++    async def read_core_schema(self, *, deadline_ns: int) -> SchemaFact | None:
++        """Read the actual core.db in the existing asynchronous read-only worker.
++
++        One caller deadline bounds the result. Cancellation retains the original
++        ReaderThread work under its Writer lifetime until normal close joins it.
++        """
++        context = self.schema_read_context()
++        if context is None:
++            return None
++        clock, owner, market, generation, budget = context
++        started = clock.monotonic_ns()
++        if (
++            type(started) is not int
++            or started < 0
++            or type(deadline_ns) is not int
++            or not started < deadline_ns <= started + budget * NS_PER_MS
++            or deadline_ns - started < NS_PER_MS
++        ):
++            return None
++        remaining_ms = (deadline_ns - started) // NS_PER_MS
++        last = started
++
++        def current() -> None:
++            nonlocal last
++            observed = self.schema_read_context()
++            now = clock.monotonic_ns()
++            if (
++                observed is None
++                or observed[0] is not clock
++                or observed[1] is not owner
++                or observed[2] is not market
++                or observed[3] is not generation
++                or observed[4] != budget
++                or type(now) is not int
++                or not last <= now < deadline_ns
++            ):
++                raise TimeoutError("SCHEMA_READ_CONTEXT_REVOKED")
++            last = now
++
++        def capture(reader: ReaderConnection, check: Callable[[], None]) -> SchemaFact | None:
++            check()
++            current()
++            fact = observe_schema(reader, clock)
++            check()
++            current()
++            return fact
++
++        result = await owner.read_snapshot(capture, timeout_ms=remaining_ms)
++        current()
++        return result if type(result) is SchemaFact and result.database_name == "core.db" else None
++
+     def paper_schema_fact(self) -> SchemaFact | None:
+         with self._lock:
+             self._core_owner()
+             return None if self._paper is None else self._paper.schema_fact()
+ 
++    def open_market_schema(
++        self, settings: DatabaseSettings, *, wait_for_dead_holder: bool
++    ) -> SchemaFact:
++        """Explicit S1 metadata startup; a getter never provisions or opens this lifetime."""
++        checked = validate_market_settings(settings)
++        if wait_for_dead_holder is not True:
++            raise ValueError("MARKET_RECOVERY_WAIT_REQUIRED")
++        with self._lock:
++            core = self._core_owner()
++            if checked.path.parent != core.settings.path.parent:
++                raise ValueError("MARKET_DATABASE_HOME_REFUSED")
++            if self._market is not None:
++                if self._market.settings != checked:
++                    raise ValueError("MARKET_DATABASE_LIFETIME_CHANGED")
++                observed = self._market.schema_fact()
++                if observed is None:
++                    raise WriterClosedError("MARKET_SCHEMA_UNAVAILABLE")
++                return observed
++            owner = MarketSchemaOwner(checked, self.clock, wait_timeout_ms=self.journal_timeout_ms)
++            with self._lifetime:
++                self._market = owner
++            try:
++                return owner.open(wait_for_dead_holder=True)
++            except BaseException as primary:
++                try:
++                    owner.close()
++                except BaseException as cleanup:
++                    with self._lifetime:
++                        self._market_retirement_failure = cleanup
++                    if cleanup is primary:
++                        raise
++                    raise primary from cleanup
++                else:
++                    with self._lifetime:
++                        self._market = None
++                raise
++
+     def market_schema_fact(self) -> SchemaFact | None:
+         with self._lock:
+             self._core_owner()
+-            return None
++            return None if self._market is None else self._market.schema_fact()
+ 
+     @property
+     def amendments(self) -> AmendmentRepository:
+@@ -456,21 +572,31 @@
+         with self._lock:
+             with self._lifetime:
+                 if self._closed:
++                    if self._close_failure is not None:
++                        raise self._close_failure
+                     return
+-                # Set before any Writer wait: a queued startup or paper job then refuses.
++                # Revoke jobs before any native owner wait, retaining actual cleanup debt.
+                 self._closed = True
+-            try:
+-                if self._paper is not None:
+-                    self._paper.close()
+-            finally:
+-                try:
+-                    if self._core is not None:
+-                        self._core.close()
+-                finally:
++            failures = _MarketCloseFailures()
++            for name in ("_paper", "_market", "_core"):
++                owner = getattr(self, name)
++                if owner is None:
++                    continue
++                if name == "_market" and self._market_retirement_failure is not None:
++                    failures.record("prior market retirement debt", self._market_retirement_failure)
++                    continue
++                attempt = failures.capture("execution Store " + name)
++                with attempt:
++                    owner.close()
++                if attempt.error is None:
+                     with self._lifetime:
+-                        self._paper = self._core = None
+-                        self._store = None
+-                        self._generation = None
++                        setattr(self, name, None)
++            with self._lifetime:
++                if self._core is None:
++                    self._store = None
++                self._generation = None
++                self._close_failure = failures.primary
++            failures.finish()
+ 
+ 
+ # SHIM-UNTIL-S17: paper_configuration and paper_financial_source still import these operations.
+--- a/src/trader/sys/service/admin_composition.py
++++ b/src/trader/sys/service/admin_composition.py
+@@ -32,7 +32,7 @@
+ from trader.store.runtime import ExecutionStoreRuntime
+ from trader.sys.control.actions import ControlDesk
+ from trader.sys.control.authority import AuthorityState, VoidReason
+-from trader.sys.service.admin_reads import IntegrityObserver, StoreAdminReads
++from trader.sys.service.admin_reads import IntegrityObserver, SchemaReads, StoreAdminReads
+ from trader.sys.service.admin_wiring import StoreControlAudit
+ from trader.sys.service.execution_bootstrap import ProductionExecutionBootstrap
+ from trader.sys.service.native_risk_reads import NativeRiskReads
+@@ -101,6 +101,7 @@
+     publication: DurableRiskPublication | None = None,
+     integrity: IntegrityObserver | None = None,
+     controls: AdminControls | None = None,
++    schemas: SchemaReads | None = None,
+ ) -> AdminApi:
+     """Compose only after open_writer; no LVA/run id or effect port is fabricated.
+ 
+@@ -109,6 +110,8 @@
+     """
+     if type(store) is not ExecutionStoreRuntime:
+         raise ValueError("Admin composition needs the actual execution Store runtime")
++    if schemas is not None and schemas.runtime is not store:
++        raise AdminApiError("ADMIN_SCHEMA_RUNTIME_REQUIRED")
+     if controls is not None and type(controls) is not AdminControls:
+         raise ValueError("Admin composition needs exact AdminControls")
+     if (
+@@ -128,6 +131,7 @@
+                 authority=authority,
+                 risk=risk,
+                 integrity=integrity,
++                schemas=schemas,
+             ),
+             audit=StoreControlAudit(owner, timeout_ms=store.journal_timeout_ms),
+             desk=None if controls is None else controls.desk,
+@@ -177,6 +181,7 @@
+         self._safety_owner: SafetyRuntime | None = None
+         self._withdrawn = self._closing = self._integrity_failed = False
+         self._jobs: list[RetainedJob[object]] = []
++        self._schemas = SchemaReads(store)
+         self._retirement: asyncio.Task[None] | None = None
+         self._startup = asyncio.create_task(self._prepare())
+         self._startup.add_done_callback(self._observed)
+@@ -227,6 +232,7 @@
+                 self._store,
+                 publication=self._publication,
+                 integrity=self.integrity_failed,
++                schemas=self._schemas,
+             )
+ 
+         result = await self._native(initial_snapshot)
+@@ -274,6 +280,7 @@
+                         authority=authority,
+                         publication=self._publication,
+                         integrity=self.integrity_failed,
++                        schemas=self._schemas,
+                     )
+                     return _SafetySnapshot(safety, authority, api)
+ 
+@@ -302,7 +309,13 @@
+     def integrity_failed(self, verb: str) -> None:
+         # Called by the original read verifier, on this service loop. This is
+         # immediate restrictive withdrawal, NOT durable void or physical reap.
+-        if verb not in ("orders.list", "fills.list", "journal.tail", "risk.status"):
++        if verb not in (
++            "orders.list",
++            "fills.list",
++            "journal.tail",
++            "risk.status",
++            "release.schemas",
++        ):
+             raise ValueError("ADMIN_INTEGRITY_VERB_REFUSED")
+         self._integrity_failed = self._withdrawn = True
+         self._api = None
+@@ -369,7 +382,8 @@
+                 await self._native(retire_safety)
+             except BaseException as error:  # noqa: BLE001 -- Attempt independent physical retirements and preserve every failure.
+                 failures.append(error)
+-        for job in self._jobs:
++        retirees: tuple[SchemaReads | RetainedJob[object], ...] = (self._schemas, *self._jobs)
++        for job in retirees:
+             try:
+                 await job.reap()
+             except BaseException as error:  # noqa: BLE001 -- Attempt independent physical retirements and preserve every failure.
+--- a/src/trader/sys/service/app.py
++++ b/src/trader/sys/service/app.py
+@@ -32,7 +32,12 @@
+     RUNTIME_HEARTBEAT_INTERVAL_S,
+ )
+ from trader.config.settings import Settings, load_settings
+-from trader.store import DatabaseSettings, SqliteGradeRecord, core_database_settings
++from trader.store import (
++    DatabaseSettings,
++    SqliteGradeRecord,
++    core_database_settings,
++    market_database_settings,
++)
+ from trader.store.errors import StoreError
+ from trader.store.migrate import MigrationError, SchemaFact
+ from trader.store.runtime import ExecutionStoreRuntime
+@@ -70,6 +75,10 @@
+     """The real Store lifetime; tests may supply an explicit isolated port."""
+ 
+     def open_writer(self, settings: DatabaseSettings, *, wait_for_dead_holder: bool) -> object: ...
++    def open_market_schema(
++        self, settings: DatabaseSettings, *, wait_for_dead_holder: bool
++    ) -> object: ...
++
+     def grade(self) -> SqliteGradeRecord: ...
+     def close(self) -> None: ...
+ 
+@@ -649,6 +658,14 @@
+         if ports.bootstrap is None:
+             schema = ports.store.open_writer(
+                 core_database_settings(
++                    settings.bootstrap.data_path(),
++                    busy_timeout_ms=settings.get(RUNTIME_DB_BUSY_TIMEOUT_MS),
++                    wal_autocheckpoint_pages=settings.get(RUNTIME_DB_WAL_AUTOCHECKPOINT_PAGES),
++                ),
++                wait_for_dead_holder=True,
++            )
++            ports.store.open_market_schema(
++                market_database_settings(
+                     settings.bootstrap.data_path(),
+                     busy_timeout_ms=settings.get(RUNTIME_DB_BUSY_TIMEOUT_MS),
+                     wal_autocheckpoint_pages=settings.get(RUNTIME_DB_WAL_AUTOCHECKPOINT_PAGES),
+--- a/src/trader/sys/service/execution_bootstrap.py
++++ b/src/trader/sys/service/execution_bootstrap.py
+@@ -56,7 +56,7 @@
+     _require_native_paper_hub_reads,
+ )
+ from trader.risk.durable_state import decode_state
+-from trader.store import SqliteGradeRecord, core_database_settings
++from trader.store import SqliteGradeRecord, core_database_settings, market_database_settings
+ from trader.store.repos.risk_publication import RiskPublicationRepository
+ from trader.store.runtime import ExecutionStoreRuntime
+ from trader.sys.service import paper_service
+@@ -523,6 +523,19 @@
+                     wait_for_dead_holder=True,
+                 )
+                 grade = self._store.grade()
++                # Metadata shares this same retained S1 worker and actual Store.
++                # A later release read never provisions a missing owner.
++                if grade.grade.value != "BLOCKER" and not self.closed_now():
++                    self._store.open_market_schema(
++                        market_database_settings(
++                            self._settings.bootstrap.data_path(),
++                            busy_timeout_ms=self._settings.get(RUNTIME_DB_BUSY_TIMEOUT_MS),
++                            wal_autocheckpoint_pages=self._settings.get(
++                                RUNTIME_DB_WAL_AUTOCHECKPOINT_PAGES
++                            ),
++                        ),
++                        wait_for_dead_holder=True,
++                    )
+                 # Revocation cannot consume a fresh key descriptor after the
+                 # original Store open has physically completed.
+                 state = "UNKNOWN" if self.closed_now() else vault.state()
+--- a/tests/unit/service/test_admin_composition.py
++++ b/tests/unit/service/test_admin_composition.py
+@@ -22,17 +22,17 @@
+ from tests.unit.execution.test_journal_model import make_record
+ from tests.unit.service.test_execution_store import configured
+ from tests.unit.service.test_server import FakePublicHub, health
+-from trader.admin.api.api import AdminApi
++from trader.admin.api.api import AdminApi, AdminApiError
+ from trader.config import build_settings
+ from trader.config.keys import PHASE_5_JOURNAL_KEYS
+ from trader.config.settings import Settings
+-from trader.store import core_database_settings
++from trader.store import DatabaseSettings, SynchronousMode, core_database_settings
+ from trader.store.audit_db import AuditLog
+ from trader.store.runtime import ExecutionStoreRuntime
+ from trader.store.writer_thread import WriterClosedError
+ from trader.sys.service import admin_composition as composition
+ from trader.sys.service import app
+-from trader.sys.service.admin_reads import StoreAdminReads
++from trader.sys.service.admin_reads import SchemaReads, StoreAdminReads
+ from trader.sys.service.admin_wiring import StoreControlAudit
+ from trader.sys.service.execution_bootstrap import ProductionExecutionBootstrap
+ from trader.sys.service.runtime_inputs import RuntimeInputsPendingError
+@@ -48,6 +48,7 @@
+     ReadReply,
+     RefusalCode,
+     RefusedReply,
++    ReleaseSchemasRequest,
+     RiskStatusRequest,
+ )
+ from trader_domain.clock import ManualClock, SystemClock
+@@ -935,3 +936,170 @@
+         asyncio.run(case())
+     finally:
+         store.close()
++
++
++def _open_release_market(store: ExecutionStoreRuntime) -> None:
++    """Explicit fixture startup only; neither composition nor a read provisions a database."""
++    data_dir = store.core_writer.settings.path.parent
++    store.open_market_schema(
++        DatabaseSettings(
++            path=data_dir / "market.db",
++            synchronous=SynchronousMode.NORMAL,
++            busy_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
++        ),
++        wait_for_dead_holder=True,
++    )
++
++
++def _release_command() -> ReleaseSchemasRequest:
++    return ReleaseSchemasRequest(v=1, request_id="composed-schemas", verb="release.schemas")
++
++
++def test_release_schema_composition_without_explicit_source_is_unavailable(
++    runtime: ExecutionStoreRuntime,
++) -> None:
++    _open_release_market(runtime)
++    before = sequence(runtime)
++    api = composition.compose_admin(runtime)
++
++    async def scenario() -> None:
++        reply = await api.handle(0, _release_command())
++        assert reply == RefusedReply(
++            v=1,
++            request_id="composed-schemas",
++            verb="refused",
++            code=RefusalCode.UNAVAILABLE,
++        )
++        assert isinstance(await api.handle(1002, orders()), ReadReply)
++
++    asyncio.run(scenario())
++    assert sequence(runtime) == before
++
++
++def test_release_schema_composition_exposes_only_same_actual_runtime_metadata_to_root(
++    runtime: ExecutionStoreRuntime,
++) -> None:
++    """Direct UID calls are policy DATA, not authenticated native Root/Core proof."""
++    _open_release_market(runtime)
++    before = sequence(runtime)
++
++    async def scenario() -> None:
++        source = SchemaReads(runtime)
++        try:
++            api = await asyncio.to_thread(composition.compose_admin, runtime, schemas=source)
++            first = await api.handle(0, _release_command())
++            assert type(first) is ReadReply
++            assert tuple(dict(row)["database_name"] for row in first.rows) == (
++                "core.db",
++                "market.db",
++            )
++            for uid in (1002, 1003):
++                denied = await api.handle(uid, _release_command())
++                assert type(denied) is RefusedReply
++                assert denied.code is RefusalCode.PEER_REFUSED
++            again = await api.handle(0, _release_command())
++            assert type(again) is ReadReply
++            assert again.rows == first.rows
++            assert api._ports.desk is None
++            assert api._ports.limits is None
++            assert api._ports.resumer is None
++            assert api._ports.recon is None
++            assert api._ports.run_id is None
++        finally:
++            await source.reap()
++
++    asyncio.run(scenario())
++    assert sequence(runtime) == before
++
++
++def test_release_schema_composition_rejects_another_real_runtime_source(
++    runtime: ExecutionStoreRuntime, tmp_path: Path
++) -> None:
++    _open_release_market(runtime)
++    other_settings = configured(tmp_path / "other-real-runtime")
++    other = ExecutionStoreRuntime(
++        ManualClock(1_800_000_000_000_000_000), journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS
++    )
++    try:
++        other.open_writer(
++            core_database_settings(other_settings.bootstrap.data_path()), wait_for_dead_holder=True
++        )
++        _open_release_market(other)
++        before = sequence(runtime), sequence(other)
++
++        async def scenario() -> None:
++            source, foreign = SchemaReads(runtime), SchemaReads(other)
++            try:
++                api = await asyncio.to_thread(composition.compose_admin, runtime, schemas=source)
++                assert isinstance(await api.handle(0, _release_command()), ReadReply)
++                assert await foreign.read() is not None
++                with pytest.raises(AdminApiError, match=r"^ADMIN_SCHEMA_RUNTIME_REQUIRED$"):
++                    await asyncio.to_thread(composition.compose_admin, runtime, schemas=foreign)
++                assert isinstance(await api.handle(0, _release_command()), ReadReply)
++                assert await foreign.read() is not None
++            finally:
++                await source.reap()
++                await foreign.reap()
++
++        asyncio.run(scenario())
++        assert (sequence(runtime), sequence(other)) == before
++    finally:
++        other.close()
++
++
++def test_native_factory_owns_one_schema_source_and_reaps_before_store_disposal(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    """Genuine factory/Store DATA; no installed schema, authority or native UID proof."""
++    settings = native_admin_settings(tmp_path)
++    store = ExecutionStoreRuntime(SystemClock(), journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
++    store.open_writer(
++        core_database_settings(settings.bootstrap.data_path()), wait_for_dead_holder=True
++    )
++    _open_release_market(store)
++    owner = store.core_writer
++    monkeypatch.setattr(composition, "EMERGENCY_DIRECTORY", tmp_path / "absent-schema-safety")
++    bootstrap = ProductionExecutionBootstrap(settings, store)
++    factory = composition.AdminServerFactory(store, settings=settings, bootstrap=bootstrap)
++
++    async def scenario() -> None:
++        factory.bind_lifetime(asyncio.Event())
++        server = factory(
++            FakePublicHub(),
++            health,
++            path=tmp_path / "schema-native.sock",
++            socket_gid=os.getgid(),
++            allowed_uids=frozenset({0, 1002, 1003}),
++        )
++        lifetime = factory._lifetime
++        assert type(lifetime) is composition._AdminLifetime
++        try:
++            await asyncio.shield(lifetime._startup)
++            api = current_admin(lifetime)
++            assert type(api) is AdminApi
++            source = lifetime._schemas
++            assert type(source) is SchemaReads
++            reads = api._ports.reads
++            assert type(reads) is StoreAdminReads
++            assert reads._schemas is source
++            reply = await lifetime.handle(0, _release_command())
++            assert type(reply) is ReadReply
++            assert tuple(dict(value)["database_name"] for value in reply.rows) == (
++                "core.db",
++                "market.db",
++            )
++            await factory.reap()
++            assert source._closed
++            assert source._job is None
++            assert source._core_task is None
++            assert not owner.closed
++            assert isinstance(await lifetime.handle(0, _release_command()), RefusedReply)
++        finally:
++            await server.close()
++            await factory.reap()
++            await bootstrap.reap()
++
++    try:
++        asyncio.run(scenario())
++    finally:
++        store.close()
+--- a/tests/unit/service/test_app.py
++++ b/tests/unit/service/test_app.py
+@@ -121,6 +121,14 @@
+         self.database, self.waited = settings, wait_for_dead_holder
+         self.events.append("store.open")
+         return object()
++
++    def open_market_schema(
++        self, settings: DatabaseSettings, *, wait_for_dead_holder: bool
++    ) -> object:
++        # Existing isolated service DATA port, never a native SchemaFact healthy witness.
++        if settings.path.name != "market.db" or wait_for_dead_holder is not True:
++            raise ValueError("isolated market startup contract refused")
++        return None
+ 
+     def grade(self) -> SqliteGradeRecord:
+         return SqliteGradeRecord(
+--- a/tests/unit/service/test_production_execution_inputs.py
++++ b/tests/unit/service/test_production_execution_inputs.py
+@@ -184,6 +184,14 @@
+         assert result.vault_state == "KEY_MISSING"
+         assert vault.calls == 1
+         assert store.core_writer.clock is clock
++        market = await asyncio.to_thread(store.market_schema_fact)
++        assert market is not None
++        assert market.database_name == "market.db"
++        assert market.version > 0
++        market_owner = store._market
++        assert market_owner is not None
++        assert await owner.prepare(vault) is result
++        assert store._market is market_owner
+         await owner.reap()
+         assert owner.workers_retired
+ 

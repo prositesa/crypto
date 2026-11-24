@@ -298,8 +298,12 @@ def main(argv: list[str] | None = None) -> int:  # noqa: C901, PLR0912, PLR0915 
         if pre.returncode:
             data["status"], code, can_remove = "PREGATE_RED", pre.returncode, True
         else:
-            paths = receipt.selected_scope(pre.stdout, args.leg)
+            paths = receipt.selected_scope(pre.stdout, args.leg, native=args.target != "x86")
             data["required"] = paths
+            data["scope_platform"] = "x86" if args.target == "x86" else "native"
+            data["x86_only_mutation_policy"] = (
+                [] if args.target == "x86" else sorted(receipt.X86_ONLY_MUTATION_TESTS)
+            )
             if not any(line.startswith("PREGATE GREEN ") for line in pre.stdout.splitlines()):
                 raise RuntimeError("missing official pre-gate GREEN marker")  # noqa: TRY301 -- Preserve the raw malformed pre-gate result.
             if not paths and args.leg == "A":

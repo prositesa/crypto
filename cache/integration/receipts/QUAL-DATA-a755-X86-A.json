@@ -1,0 +1,56 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\QUAL-DATA-a755-X86-A",
+ "label": "QUAL-DATA-a755-X86-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "QUAL-DATA-a755-X86-A",
+  "--",
+  "tests/architecture/test_tripwires.py",
+  "tests/hardening/h3/test_tripwire_mutations.py",
+  "tests/unit/scaffold/test_public_market_history.py",
+  "tests/unit/scaffold/test_public_market_recorder.py",
+  "tests/unit/scaffold/test_public_market_recorder_recovery.py"
+ ],
+ "before": {
+  "utc": "2026-11-24T02:49:32Z",
+  "head": "a755ef69c38724dd1af53935d1f8ba356a7eb7e3",
+  "tree": "15cdc7d789328dc9a5b6362b4ec7d6d490fb8b49",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2508,
+  "tracked_index_sha256": "53ebc2c0d337566836e03a6ead91f76cd404d0d2cfaf3e4b1e1a2d9c2b582414"
+ },
+ "after": {
+  "utc": "2026-11-24T02:57:06Z",
+  "head": "a755ef69c38724dd1af53935d1f8ba356a7eb7e3",
+  "tree": "15cdc7d789328dc9a5b6362b4ec7d6d490fb8b49",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2508,
+  "tracked_index_sha256": "53ebc2c0d337566836e03a6ead91f76cd404d0d2cfaf3e4b1e1a2d9c2b582414"
+ },
+ "scope": {
+  "base": "d9e4644fa7f29c8724fede2acc3dec10de14e74c",
+  "delta": true,
+  "leg": "A",
+  "required": [
+   "tests/architecture/test_tripwires.py",
+   "tests/hardening/h3/test_tripwire_mutations.py",
+   "tests/unit/scaffold/test_public_market_history.py",
+   "tests/unit/scaffold/test_public_market_recorder.py",
+   "tests/unit/scaffold/test_public_market_recorder_recovery.py"
+  ]
+ },
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 0,
+ "result_lines": [
+  "GREEN QUAL-DATA-a755-X86-A: pytest-A"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 273432
+}

@@ -1,0 +1,44 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/deploy/test_brain_cli_install.py::test_intake_job_refuses_changed_bundle_before_installation
+F                                                                        [100%]
+=================================== FAILURES ===================================
+__________ test_intake_job_refuses_changed_bundle_before_installation __________
+
+built = Built(bundle=b'\x1f\x8b\x08\x00\x00\x00\x00\x00\x02\xff\xed\x95\xcdn\xdb8\x10\xc7\x9d\xdd[\x9fb\xa1\xb3c\xf3S\x1f>5h\x...88d107ed8ef67d', 'installed_tree_measured': False, 'signature_verified': False, 'executed': False, 'installed': False})
+tmp_path = PosixPath('/scratch/basetemp/test_intake_job_refuses_change0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x76c1ad8aa2c0>
+
+    def test_intake_job_refuses_changed_bundle_before_installation(
+        built: Built, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        content = bytearray(built.content)
+        content[-1] ^= 1
+        changed = builder._gzip(_artifact_archive(built, bytes(content)))
+        assert changed != built.bundle
+        bin_root = tmp_path / "bin"
+        calls: list[str] = []
+        monkeypatch.setattr(install, "_root", lambda: None)
+        monkeypatch.setattr(install, "_BIN_ROOT", bin_root)
+        monkeypatch.setattr(install, "_read_intake", lambda _provider, _version, _row: changed)
+        for name in _EFFECTS:
+            monkeypatch.setattr(os, name, _recorder(calls, name, getattr(os, name)))
+        # Mutant: remove the tar hash comparison; the later artifact failure has another code.
+        with pytest.raises(install.CliInstallError) as caught:
+            install.install_from_intake(PROVIDER, VERSION)
+>       assert caught.value.code == "TAR_DIGEST"
+E       AssertionError: assert 'ARTIFACT_DIGEST' == 'TAR_DIGEST'
+E         
+E         - TAR_DIGEST
+E         + ARTIFACT_DIGEST
+
+tests/unit/deploy/test_brain_cli_install.py:665: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/deploy/test_brain_cli_install.py::test_intake_job_refuses_changed_bundle_before_installation
+1 failed in 0.48s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-24T03:05:44.836954+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 82512, "steps": {"snapshot": {"exit": 0, "seconds": 61.7, "tail": "{\"files\": 2532, \"directories\": 206, \"skipped\": 0}", "files": 2532, "directories": 206, "skipped": 0}, "install": {"exit": 0, "seconds": 2.2, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 2.2, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/unit/deploy/test_brain_cli_install.py::test_intake_job_refuses_changed_bundle_before_installation", "kind": "failed", "fingerprint": "3c6681699078efd39918ed46474bea63571d7564e6ad2dbf9f149e74fbb90c67", "lines": ["E       AssertionError: assert 'ARTIFACT_DIGEST' == 'TAR_DIGEST'", "E", "E         - TAR_DIGEST", "E         + ARTIFACT_DIGEST"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through
+  - failed: tests/unit/deploy/test_brain_cli_install.py::test_intake_job_refuses_changed_bundle_before_installation
+RED DIAG-P7-S2-DROP-TAR-B-20261124: pytest-B: 3 finding(s)

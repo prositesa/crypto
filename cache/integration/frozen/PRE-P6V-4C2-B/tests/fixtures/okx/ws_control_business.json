@@ -1,0 +1,50 @@
+{
+ "header": {
+  "source_url": "wss://ws.okx.com:443/ws/v5/business",
+  "params": [
+   {
+    "id": "cdl1",
+    "op": "subscribe",
+    "args": [
+     {
+      "channel": "candle1m",
+      "instId": "BTC-USDT-SWAP"
+     }
+    ]
+   },
+   "ping"
+  ],
+  "captured_utc": "2026-10-15T23:09:05.975Z",
+  "http_status": 101,
+  "response_headers_subset": {
+   "Date": "Thu, 15 Oct 2026 23:09:04 GMT",
+   "Connection": "upgrade",
+   "upgrade": "websocket",
+   "Ok-Push-Connection-Id": "ef641a70",
+   "sec-websocket-extensions": "permessage-deflate",
+   "cf-cache-status": "DYNAMIC",
+   "Server": "cloudflare",
+   "CF-RAY": "a4b27d44cfb7809b-JED"
+  },
+  "trimmed": false,
+  "note": "Business endpoint: candle1m subscribe event and the text ping/pong. The first candle DATA frame arrived BEFORE the subscribe event (see first_data_frame_local_ms vs the event).",
+  "keyless": true,
+  "window_s": 58.0,
+  "connect_local_ms": 1792105745975,
+  "end_local_ms": 1792105804221,
+  "close": null,
+  "frame_time_field": "t = local PC receive (or send) clock in ms; the PC clock ran about 1.0-1.1 s AHEAD of the venue clocks during this capture (see time.json)",
+  "frames_in_total": 71,
+  "data_frames_by_channel": {
+   "candle1m": 69
+  },
+  "first_data_frame_local_ms": 1792105747329,
+  "frames_not_byte_identical_after_reserialise": 0
+ },
+ "frames": [
+  {"t":1792105747088,"dir":"out","msg":{"id":"cdl1","op":"subscribe","args":[{"channel":"candle1m","instId":"BTC-USDT-SWAP"}]}},
+  {"t":1792105747329,"msg":{"id":"cdl1","event":"subscribe","arg":{"channel":"candle1m","instId":"BTC-USDT-SWAP"},"connId":"ef641a70"}},
+  {"t":1792105761983,"dir":"out","msg":"ping"},
+  {"t":1792105762223,"msg":"pong"}
+ ]
+}

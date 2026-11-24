@@ -1,0 +1,58 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\P7-SIMPLIFIED-A-20261124",
+ "label": "P7-SIMPLIFIED-A-20261124",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "P7-SIMPLIFIED-A-20261124",
+  "--",
+  "tests/unit/deploy/test_brain_cli_bundle_properties.py",
+  "tests/unit/deploy/test_brain_cli_install.py",
+  "tests/unit/deploy/test_brain_runner_release_access.py",
+  "tests/unit/deploy/test_image_release_coupling.py",
+  "tests/unit/deploy/test_release_tool.py",
+  "tests/unit/deploy/test_release_tool_cli.py"
+ ],
+ "before": {
+  "utc": "2026-11-24T03:01:30Z",
+  "head": "5473b3f73be0ce62546a682ea7746266244cd49c",
+  "tree": "41c94cba7165da791a2106bbf8c4c891972f2861",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2531,
+  "tracked_index_sha256": "235886ed33c42b0111382a7c91d172e5de8fe0bf26cd8c01c565595bbdc92966"
+ },
+ "after": {
+  "utc": "2026-11-24T03:02:32Z",
+  "head": "5473b3f73be0ce62546a682ea7746266244cd49c",
+  "tree": "41c94cba7165da791a2106bbf8c4c891972f2861",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2531,
+  "tracked_index_sha256": "235886ed33c42b0111382a7c91d172e5de8fe0bf26cd8c01c565595bbdc92966"
+ },
+ "scope": {
+  "base": "ccc24be4164b6a45f3baac0a545bc8dcf9c90665",
+  "delta": true,
+  "leg": "A",
+  "required": [
+   "tests/unit/deploy/test_brain_cli_bundle_properties.py",
+   "tests/unit/deploy/test_brain_cli_install.py",
+   "tests/unit/deploy/test_brain_runner_release_access.py",
+   "tests/unit/deploy/test_image_release_coupling.py",
+   "tests/unit/deploy/test_release_tool.py",
+   "tests/unit/deploy/test_release_tool_cli.py"
+  ]
+ },
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 0,
+ "result_lines": [
+  "GREEN P7-SIMPLIFIED-A-20261124: pytest-A"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 67676
+}

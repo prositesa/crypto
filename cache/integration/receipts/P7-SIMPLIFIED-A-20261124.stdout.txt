@@ -1,0 +1,12 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/deploy/test_brain_cli_bundle_properties.py tests/unit/deploy/test_brain_cli_install.py tests/unit/deploy/test_brain_runner_release_access.py tests/unit/deploy/test_image_release_coupling.py tests/unit/deploy/test_release_tool.py tests/unit/deploy/test_release_tool_cli.py
+........................................................................ [ 20%]
+........................................................................ [ 41%]
+........................................................................ [ 61%]
+........................................................................ [ 82%]
+..............................................................           [100%]
+350 passed in 20.18s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-24T03:01:37.822093+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 99960, "steps": {"snapshot": {"exit": 0, "seconds": 29.2, "tail": "{\"files\": 2532, \"directories\": 206, \"skipped\": 0}", "files": 2532, "directories": 206, "skipped": 0}, "install": {"exit": 0, "seconds": 2.3, "tail": ""}, "pytest-A": {"exit": 0, "seconds": 21.9, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 350}, "deselected": 0, "failures": [], "skips": {}, "skip_ids": {}}}}}
+GREEN P7-SIMPLIFIED-A-20261124: pytest-A

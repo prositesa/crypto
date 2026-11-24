@@ -1,0 +1,36 @@
+{
+  "qualified_head": "a755ef69c38724dd1af53935d1f8ba356a7eb7e3",
+  "current_documentation_head": "5a0bc3d811e0e4de6c672b5b8f39c04a451fe6a1",
+  "only_changed_files": [
+    "docs/HANDOFF.md"
+  ],
+  "runtime_and_test_inputs_byte_identical": true,
+  "receipts": {
+    "A": {
+      "result": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\QUAL-DATA-a755-X86-A\\result.json",
+      "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\QUAL-DATA-a755-X86-A.zip",
+      "archive_sha256": "941a1a19d30923297ba712330ea6b36ad46890b298996bfc291c35cc114d8117",
+      "required": [
+        "tests/architecture/test_tripwires.py",
+        "tests/hardening/h3/test_tripwire_mutations.py",
+        "tests/unit/scaffold/test_public_market_history.py",
+        "tests/unit/scaffold/test_public_market_recorder.py",
+        "tests/unit/scaffold/test_public_market_recorder_recovery.py"
+      ]
+    },
+    "B": {
+      "result": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\QUAL-DATA-a755-X86-B\\result.json",
+      "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\QUAL-DATA-a755-X86-B.zip",
+      "archive_sha256": "e66eabccc88691c697e1c0f75630cb62d9f01d2154c516b4fbaaac69b092b6ff",
+      "required": [
+        "tests/architecture",
+        "tests/hardening/h3/test_tripwire_mutations.py",
+        "tests/unit/scaffold/test_public_market_history.py",
+        "tests/unit/scaffold/test_public_market_recorder.py",
+        "tests/unit/scaffold/test_public_market_recorder_recovery.py"
+      ]
+    }
+  },
+  "independent_review": "CLOSED0_SOURCE_REVIEW_ONLY a755",
+  "native": "PENDING shared native scope policy correction; no required hardware check waived"
+}

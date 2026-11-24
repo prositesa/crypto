@@ -1,0 +1,125 @@
+[
+  {
+    "name": "s1-late-created",
+    "source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\mutant-sources\\s1-late-created",
+    "branch": "codex/p7-s1-late-created-mutant-never-merge-20261124",
+    "head": "fc3dc17ff7ac40ec130e308a384d95449d18ffa9",
+    "target": "deploy/router/trader_release.py",
+    "source_sha256": "a098bb95846daf1b145b48c16348d39288df38b4323277a35358a25761ad3e1d",
+    "selector": "tests/unit/deploy/test_release_tool_cli.py::test_cli_stage_first_metadata_failure_cleans_its_own_empty_stage",
+    "runtime": "MUTANT_KILLED_EXPECTED_RED",
+    "label": "DIAG-P7-S1-LATE-CREATED-B-20261124",
+    "report": {
+      "exit_status": 1,
+      "outcomes": {
+        "failed": 1
+      },
+      "deselected": 0,
+      "failures": [
+        {
+          "id": "tests/unit/deploy/test_release_tool_cli.py::test_cli_stage_first_metadata_failure_cleans_its_own_empty_stage",
+          "kind": "failed",
+          "fingerprint": "39232e9eed8fb24299791a709cff4ad372e85e52daba9c504d25790f7be03d6f",
+          "lines": [
+            "E       AssertionError: assert [PosixPath('<tmp>')] == []",
+            "E",
+            "E         Left contains one more item: PosixPath('<tmp>')",
+            "E",
+            "E         Full diff:",
+            "E         - []",
+            "E         + [",
+            "E         +     PosixPath('<tmp>'),",
+            "E         + ]"
+          ]
+        }
+      ],
+      "skips": {},
+      "skip_ids": {}
+    }
+  },
+  {
+    "name": "s2-extra-hash",
+    "source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\mutant-sources\\s2-extra-hash",
+    "branch": "codex/p7-s2-extra-hash-mutant-never-merge-20261124",
+    "head": "48f1a7f8416ba0904bb9e6fcd5f0ee20423b6d2f",
+    "target": "deploy/router/brain_cli_install.py",
+    "source_sha256": "0848902062221121efd64187f55052e92cbc48c23126bd9f1e82eb734f01e76c",
+    "selector": "tests/unit/deploy/test_brain_cli_install.py::test_intake_job_hashes_approved_artifact_once",
+    "runtime": "MUTANT_KILLED_EXPECTED_RED",
+    "label": "DIAG-P7-S2-EXTRA-HASH-B-20261124",
+    "report": {
+      "exit_status": 1,
+      "outcomes": {
+        "failed": 1
+      },
+      "deselected": 0,
+      "failures": [
+        {
+          "id": "tests/unit/deploy/test_brain_cli_install.py::test_intake_job_hashes_approved_artifact_once",
+          "kind": "failed",
+          "fingerprint": "0dfc4171ec6bc6491d597a765c937ae9ec758448fe918d561be432397b0dfb32",
+          "lines": [
+            "E       AssertionError: assert [b'\\x7fELF\\x02\\x01\\x01\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x03\\x00\\xb7\\x00\\x01\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00@\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x",
+            "E",
+            "E         Left contains one more item: b'\\x7fELF\\x02\\x01\\x01\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x03\\x00\\xb7\\x00\\x01\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\...00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00'",
+            "E",
+            "E         Full diff:",
+            "E           [",
+            "E               b'\\x7fELF\\x02\\x01\\x01\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x03\\x00\\xb7\\x00'",
+            "E               b'\\x01\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00'",
+            "E               b'\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00'",
+            "E               b'@\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00'",
+            "E               b'\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00'",
+            "E               b'\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00'",
+            "E               b'\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00'",
+            "E               b'\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00',",
+            "E         +     b'\\x7fELF\\x02\\x01\\x01\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x03\\x00\\xb7\\x00'",
+            "E         +     b'\\x01\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00'",
+            "E         +     b'\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00'",
+            "E         +     b'@\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00'",
+            "E         +     b'\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00'",
+            "E         +     b'\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00'",
+            "E         +     b'\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00'",
+            "E         +     b'\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00',",
+            "E           ]"
+          ]
+        }
+      ],
+      "skips": {},
+      "skip_ids": {}
+    }
+  },
+  {
+    "name": "s2-drop-tar",
+    "source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\mutant-sources\\s2-drop-tar",
+    "branch": "codex/p7-s2-drop-tar-mutant-never-merge-20261124",
+    "head": "22b761ca05832203e7770a008198a0f22b50d713",
+    "target": "deploy/router/brain_cli_install.py",
+    "source_sha256": "07053faa43e00b031700e1e486fcad0a4b9ed6575e64d40357c05f34230cf0d7",
+    "selector": "tests/unit/deploy/test_brain_cli_install.py::test_intake_job_refuses_changed_bundle_before_installation",
+    "runtime": "MUTANT_KILLED_EXPECTED_RED",
+    "label": "DIAG-P7-S2-DROP-TAR-B-20261124",
+    "report": {
+      "exit_status": 1,
+      "outcomes": {
+        "failed": 1
+      },
+      "deselected": 0,
+      "failures": [
+        {
+          "id": "tests/unit/deploy/test_brain_cli_install.py::test_intake_job_refuses_changed_bundle_before_installation",
+          "kind": "failed",
+          "fingerprint": "3c6681699078efd39918ed46474bea63571d7564e6ad2dbf9f149e74fbb90c67",
+          "lines": [
+            "E       AssertionError: assert 'ARTIFACT_DIGEST' == 'TAR_DIGEST'",
+            "E",
+            "E         - TAR_DIGEST",
+            "E         + ARTIFACT_DIGEST"
+          ]
+        }
+      ],
+      "skips": {},
+      "skip_ids": {}
+    }
+  }
+]

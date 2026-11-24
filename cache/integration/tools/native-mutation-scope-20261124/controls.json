@@ -1,0 +1,36 @@
+{
+  "grade": "WORKFLOW_CONTROL_TESTS; NO PRODUCT WINDOWS TESTS",
+  "checks": [
+    "x86-unchanged-A",
+    "native-only-reviewed-mutation-omitted-A",
+    "native-required-functional-paths-covered-A",
+    "native-missing-path-refused-A-tests/architecture",
+    "native-missing-path-refused-A-tests/unit/scaffold/test_public_market_history.py",
+    "x86-mutation-still-required-A",
+    "ambiguous-native-broad-scope-refused-A",
+    "x86-unchanged-B",
+    "native-only-reviewed-mutation-omitted-B",
+    "native-required-functional-paths-covered-B",
+    "native-missing-path-refused-B-tests/architecture",
+    "native-missing-path-refused-B-tests/unit/scaffold/test_public_market_history.py",
+    "x86-mutation-still-required-B",
+    "ambiguous-native-broad-scope-refused-B",
+    "invalid-scope-refused-[\"tests/../other\"]",
+    "invalid-scope-refused-[\"outside/test.py\"]",
+    "invalid-scope-refused-[\"tests/file.py::one\"]",
+    "invalid-scope-refused-[42]",
+    "filter-flag-still-refused"
+  ],
+  "status": "GREEN",
+  "before_sha256": {
+    "run_with_receipt.py": "5ff4771c8d37f1097ed174d05de9c32751880047a6df0ff1d8bd2c99da085ae1",
+    "qualify.py": "487853cb6196f603da58e3ce423c3cba0b4410ec1d0ea6caf2e043839c14de46"
+  },
+  "after_sha256": {
+    "run_with_receipt.py": "00ed83c37d445834ca68bdeeb7643dce9e291e67ed00e22e037a0abe64711fd1",
+    "qualify.py": "50c090b87961a9316973973c723ccec509547ec99db4bb364457ba24c5ad6144"
+  },
+  "policy": "AGENTS7 mutations x86 except router-specific; reviewed H3 file only",
+  "native_qualifications_launched": false,
+  "independent_review": "PENDING"
+}

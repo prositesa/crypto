@@ -1,0 +1,220 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/scaffold/test_public_market_reconcile.py
+........F..F......F....F..                                               [100%]
+=================================== FAILURES ===================================
+___________ test_extra_and_outside_day_are_never_silently_discarded ____________
+
+tmp_path = PosixPath('/scratch/basetemp/test_extra_and_outside_day_are0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7308a5899c70>
+
+    def test_extra_and_outside_day_are_never_silently_discarded(
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        r = _request(tmp_path, monkeypatch, rows=[_live(), _live(2), _live(3, STAMP - 1)])
+        result = reconcile.reconcile_day(r)
+        assert result["status"] == "MISMATCH"
+        assert result["counts"]["extra"] == result["counts"]["outside_day"] == 1
+        assert [row["kind"] for row in _artifact(result, "issues")] == ["extra", "outside_day"]
+        _journal(r.live_paths[0], [_live(), _live(3, STAMP - 1)])
+>       outside = reconcile.reconcile_day(r)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/scaffold/test_public_market_reconcile.py:167: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+scripts/public_market_reconcile.py:609: in reconcile_day
+    artifacts = {"missing": additions.finish(), "issues": issues.finish()}
+                            ^^^^^^^^^^^^^^^^^^
+scripts/public_market_reconcile.py:378: in finish
+    link(self.temporary, path)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+temporary = PosixPath('/scratch/basetemp/test_extra_and_outside_day_are0/out/reconciliation/binance/BTCUSDT/2024-01-01/.rows-cxgx9zpo')
+path = PosixPath('/scratch/basetemp/test_extra_and_outside_day_are0/out/reconciliation/binance/BTCUSDT/2024-01-01/missing-e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855.jsonl.gz')
+
+    def link(temporary: Path, path: Path) -> None:
+        try:
+            os.link(temporary, path)
+        except FileExistsError:
+            fingerprint(path)
+            if path.stat().st_size != temporary.stat().st_size or file_sha(path) != file_sha(temporary):
+>               raise RefusedError(f"immutable reconciliation differs, retained: {path}") from None
+E               scripts.public_market_reconcile.RefusedError: immutable reconciliation differs, retained: /scratch/basetemp/test_extra_and_outside_day_are0/out/reconciliation/binance/BTCUSDT/2024-01-01/missing-e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855.jsonl.gz
+
+scripts/public_market_reconcile.py:244: RefusedError
+_____ test_verified_unchanged_history_receipt_avoids_large_archive_rehash ______
+
+tmp_path = PosixPath('/scratch/basetemp/test_verified_unchanged_histor0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7308a6504120>
+
+    def test_verified_unchanged_history_receipt_avoids_large_archive_rehash(
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        r = _request(tmp_path, monkeypatch)
+        mark = r.archive_path.with_name(r.archive_path.name + ".public-history.ok.json")
+        mark.write_bytes(
+            reconcile.canonical(
+                {
+                    "owner": reconcile.HISTORY_OWNER,
+                    "archive": r.archive.identity(),
+                    "stat": reconcile.fingerprint(r.archive_path),
+                    "sha256": hashlib.sha256(r.archive_path.read_bytes()).hexdigest(),
+                }
+            )
+        )
+    
+        def no_network(_row: reconcile.Archive) -> str:
+            raise AssertionError("unchanged verified archive must reuse receipt")
+    
+        original_sha = reconcile.file_sha
+    
+        def observed_sha(path: Path, check: Any = None) -> str:
+            assert path != r.archive_path
+            return original_sha(path) if check is None else original_sha(path, check)
+    
+        monkeypatch.setattr(reconcile, "official_checksum", no_network)
+        monkeypatch.setattr(reconcile, "file_sha", observed_sha)
+        result = reconcile.reconcile_day(r)
+        assert result["status"] == "MATCHED"
+        mark.unlink()
+>       assert reconcile.reconcile_day(r)["receipt"] == result["receipt"]
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/scaffold/test_public_market_reconcile.py:239: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+scripts/public_market_reconcile.py:609: in reconcile_day
+    artifacts = {"missing": additions.finish(), "issues": issues.finish()}
+                            ^^^^^^^^^^^^^^^^^^
+scripts/public_market_reconcile.py:378: in finish
+    link(self.temporary, path)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+temporary = PosixPath('/scratch/basetemp/test_verified_unchanged_histor0/out/reconciliation/binance/BTCUSDT/2024-01-01/.rows-9hzut7u2')
+path = PosixPath('/scratch/basetemp/test_verified_unchanged_histor0/out/reconciliation/binance/BTCUSDT/2024-01-01/missing-e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855.jsonl.gz')
+
+    def link(temporary: Path, path: Path) -> None:
+        try:
+            os.link(temporary, path)
+        except FileExistsError:
+            fingerprint(path)
+            if path.stat().st_size != temporary.stat().st_size or file_sha(path) != file_sha(temporary):
+>               raise RefusedError(f"immutable reconciliation differs, retained: {path}") from None
+E               scripts.public_market_reconcile.RefusedError: immutable reconciliation differs, retained: /scratch/basetemp/test_verified_unchanged_histor0/out/reconciliation/binance/BTCUSDT/2024-01-01/missing-e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855.jsonl.gz
+
+scripts/public_market_reconcile.py:244: RefusedError
+_____ test_restart_after_artifact_publication_before_receipt_is_idempotent _____
+
+tmp_path = PosixPath('/scratch/basetemp/test_restart_after_artifact_pu0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7308a58fe0f0>
+
+    def test_restart_after_artifact_publication_before_receipt_is_idempotent(
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        r = _request(tmp_path, monkeypatch, rows=[])
+        original = reconcile.publish
+    
+        def power_cut(path: Path, body: bytes) -> None:
+            if path.name.startswith("receipt-"):
+                raise OSError("power loss before receipt")
+            original(path, body)
+    
+        monkeypatch.setattr(reconcile, "publish", power_cut)
+        with pytest.raises(OSError, match="power loss"):
+            reconcile.reconcile_day(r)
+        additions = list(r.output_root.rglob("missing-*.jsonl.gz"))
+        assert len(additions) == 1
+        before = additions[0].read_bytes()
+        assert not list(r.output_root.rglob("receipt-*.json"))
+        monkeypatch.setattr(reconcile, "publish", original)
+>       result = reconcile.reconcile_day(r)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/scaffold/test_public_market_reconcile.py:319: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+scripts/public_market_reconcile.py:609: in reconcile_day
+    artifacts = {"missing": additions.finish(), "issues": issues.finish()}
+                            ^^^^^^^^^^^^^^^^^^
+scripts/public_market_reconcile.py:378: in finish
+    link(self.temporary, path)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+temporary = PosixPath('/scratch/basetemp/test_restart_after_artifact_pu0/out/reconciliation/binance/BTCUSDT/2024-01-01/.rows-l2zpvjyc')
+path = PosixPath('/scratch/basetemp/test_restart_after_artifact_pu0/out/reconciliation/binance/BTCUSDT/2024-01-01/missing-6e2b05359eefce64436b4911acd6e023392182dec4579c2f064fb54fb935a56b.jsonl.gz')
+
+    def link(temporary: Path, path: Path) -> None:
+        try:
+            os.link(temporary, path)
+        except FileExistsError:
+            fingerprint(path)
+            if path.stat().st_size != temporary.stat().st_size or file_sha(path) != file_sha(temporary):
+>               raise RefusedError(f"immutable reconciliation differs, retained: {path}") from None
+E               scripts.public_market_reconcile.RefusedError: immutable reconciliation differs, retained: /scratch/basetemp/test_restart_after_artifact_pu0/out/reconciliation/binance/BTCUSDT/2024-01-01/missing-6e2b05359eefce64436b4911acd6e023392182dec4579c2f064fb54fb935a56b.jsonl.gz
+
+scripts/public_market_reconcile.py:244: RefusedError
+_ test_directory_fsync_failure_after_link_restarts_without_losing_the_artifact _
+
+tmp_path = PosixPath('/scratch/basetemp/test_directory_fsync_failure_a0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7308a575b070>
+
+    def test_directory_fsync_failure_after_link_restarts_without_losing_the_artifact(
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        r = _request(tmp_path, monkeypatch, rows=[])
+        original = reconcile.fsync_dir
+        failed = False
+    
+        def failing(folder: Path) -> None:
+            nonlocal failed
+            if not failed and folder.name == DAY and list(folder.glob("missing-*.jsonl.gz")):
+                failed = True
+                raise OSError("directory sync interrupted")
+            original(folder)
+    
+        monkeypatch.setattr(reconcile, "fsync_dir", failing)
+        with pytest.raises(OSError, match="directory sync interrupted"):
+            reconcile.reconcile_day(r)
+        assert len(list(r.output_root.rglob("missing-*.jsonl.gz"))) == 1
+        assert not list(r.output_root.rglob("receipt-*.json"))
+>       result = reconcile.reconcile_day(r)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/scaffold/test_public_market_reconcile.py:412: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+scripts/public_market_reconcile.py:609: in reconcile_day
+    artifacts = {"missing": additions.finish(), "issues": issues.finish()}
+                            ^^^^^^^^^^^^^^^^^^
+scripts/public_market_reconcile.py:378: in finish
+    link(self.temporary, path)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+temporary = PosixPath('/scratch/basetemp/test_directory_fsync_failure_a0/out/reconciliation/binance/BTCUSDT/2024-01-01/.rows-kq9d56aw')
+path = PosixPath('/scratch/basetemp/test_directory_fsync_failure_a0/out/reconciliation/binance/BTCUSDT/2024-01-01/missing-5935798906f47c52db7c905073b407ceb7c1f808a97eadc007fe5875d121fd00.jsonl.gz')
+
+    def link(temporary: Path, path: Path) -> None:
+        try:
+            os.link(temporary, path)
+        except FileExistsError:
+            fingerprint(path)
+            if path.stat().st_size != temporary.stat().st_size or file_sha(path) != file_sha(temporary):
+>               raise RefusedError(f"immutable reconciliation differs, retained: {path}") from None
+E               scripts.public_market_reconcile.RefusedError: immutable reconciliation differs, retained: /scratch/basetemp/test_directory_fsync_failure_a0/out/reconciliation/binance/BTCUSDT/2024-01-01/missing-5935798906f47c52db7c905073b407ceb7c1f808a97eadc007fe5875d121fd00.jsonl.gz
+
+scripts/public_market_reconcile.py:244: RefusedError
+=========================== short test summary info ============================
+FAILED tests/unit/scaffold/test_public_market_reconcile.py::test_extra_and_outside_day_are_never_silently_discarded
+FAILED tests/unit/scaffold/test_public_market_reconcile.py::test_verified_unchanged_history_receipt_avoids_large_archive_rehash
+FAILED tests/unit/scaffold/test_public_market_reconcile.py::test_restart_after_artifact_publication_before_receipt_is_idempotent
+FAILED tests/unit/scaffold/test_public_market_reconcile.py::test_directory_fsync_failure_after_link_restarts_without_losing_the_artifact
+4 failed, 22 passed in 8.98s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-24T03:12:22.673968+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 65368, "steps": {"snapshot": {"exit": 0, "seconds": 72.9, "tail": "{\"files\": 2511, \"directories\": 205, \"skipped\": 0}", "files": 2511, "directories": 205, "skipped": 0}, "install": {"exit": 0, "seconds": 2.3, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 10.4, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 4, "passed": 22}, "deselected": 0, "failures": [{"id": "tests/unit/scaffold/test_public_market_reconcile.py::test_extra_and_outside_day_are_never_silently_discarded", "kind": "failed", "fingerprint": "1bc46c33aea3497b69cdb5066429c1c5551dfd3408ce8e54d19c95d0191f1d78", "lines": ["E               scripts.public_market_reconcile.RefusedError: immutable reconciliation differs, retained: <tmp>"]}, {"id": "tests/unit/scaffold/test_public_market_reconcile.py::test_verified_unchanged_history_receipt_avoids_large_archive_rehash", "kind": "failed", "fingerprint": "1bc46c33aea3497b69cdb5066429c1c5551dfd3408ce8e54d19c95d0191f1d78", "lines": ["E               scripts.public_market_reconcile.RefusedError: immutable reconciliation differs, retained: <tmp>"]}, {"id": "tests/unit/scaffold/test_public_market_reconcile.py::test_restart_after_artifact_publication_before_receipt_is_idempotent", "kind": "failed", "fingerprint": "1bc46c33aea3497b69cdb5066429c1c5551dfd3408ce8e54d19c95d0191f1d78", "lines": ["E               scripts.public_market_reconcile.RefusedError: immutable reconciliation differs, retained: <tmp>"]}, {"id": "tests/unit/scaffold/test_public_market_reconcile.py::test_directory_fsync_failure_after_link_restarts_without_losing_the_artifact", "kind": "failed", "fingerprint": "1bc46c33aea3497b69cdb5066429c1c5551dfd3408ce8e54d19c95d0191f1d78", "lines": ["E               scripts.public_market_reconcile.RefusedError: immutable reconciliation differs, retained: <tmp>"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/scaffold/test_public_market_reconcile.py::test_extra_and_outside_day_are_never_silently_discarded
+  - failed: tests/unit/scaffold/test_public_market_reconcile.py::test_verified_unchanged_history_receipt_avoids_large_archive_rehash
+  - failed: tests/unit/scaffold/test_public_market_reconcile.py::test_restart_after_artifact_publication_before_receipt_is_idempotent
+  - failed: tests/unit/scaffold/test_public_market_reconcile.py::test_directory_fsync_failure_after_link_restarts_without_losing_the_artifact
+RED DIAG-PUBLIC-RECONCILE-6d24-B: pytest-B: 5 finding(s)

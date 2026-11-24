@@ -1,0 +1,12 @@
+diff --git a/src/trader/sys/service/brain_installation_history.py b/src/trader/sys/service/brain_installation_history.py
+index c1c3d81a43..2e15b4f7dc 100644
+--- a/src/trader/sys/service/brain_installation_history.py
++++ b/src/trader/sys/service/brain_installation_history.py
+@@ -338,7 +338,7 @@ class NativeHistory:
+ 
+     def transition(self, provider: ProviderId) -> VersionTransitionData | None:
+         transition = NativeHistory.source_transition(self, provider)
+-        if transition is None or transition.event_id() in self._prefix.consumed:
++        if transition is None:
+             return None
+         return transition

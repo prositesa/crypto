@@ -1,0 +1,31 @@
+{
+  "grade": "STATIC_ONLY_RUNTIME_UNRUN",
+  "owner": "PORTAL-CONSUMER-WIRE-TESTS helper",
+  "source_head": "10253b2e360bee0812e1ab4ed85dbddd8a1b6b3b",
+  "files": {
+    "tests/unit/dash/test_core_market.py": {
+      "sha256": "65081a24468f92614e79f4b2ba19099a5f138add26f509c8547e549f6c383115",
+      "bytes": 44887
+    },
+    "tests/unit/dash/test_http_healthz.py": {
+      "sha256": "e147e1459c27fe7e8e494cc808bc654a40fea9d49349efbac2a5b9e12a23ac9f",
+      "bytes": 26107
+    }
+  },
+  "retirements": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-portal-simplify-20261124\\consumer-wire-test-retirements.json",
+    "sha256": "d24be9510c7a471fdd1a05552be45cee405049c3501fc66cc33b9b99eba59c1b",
+    "rows": 29
+  },
+  "static": {
+    "ruff_check": "GREEN2",
+    "ruff_format": "GREEN2",
+    "git_diff_check": "GREEN"
+  },
+  "runtime": "UNRUN",
+  "preserved": "Actual protocol/schema/family/ID corruption; native path/peer/role/exclusive subscription/FD ownership; sequence/loss counters; cancellation/idle read/partial-frame deadlines; physical cleanup with honest debt and original errors; actual current lifecycle and disconnect; unchanged effects and real positive restoration",
+  "selectors": [
+    "tests/unit/dash/test_core_market.py",
+    "tests/unit/dash/test_http_healthz.py"
+  ]
+}

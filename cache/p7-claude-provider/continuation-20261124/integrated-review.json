@@ -1,0 +1,23 @@
+{
+  "status": "CLOSED0_SOURCE_ONLY",
+  "reviewer": "independent /root/p7_acceptance_audit",
+  "candidate_head": "ee23d99ca21aa64f7051d2bc6d038ed509006f64",
+  "lane_head": "35c8128ddbe541cab81d986242e5c32c785378f1",
+  "baseline": "10e4d2f89a342df962dc9592c120db443d112292",
+  "scope": [
+    "S1 intake staging source/tests",
+    "S2 once-per-job bundle verification source/tests",
+    "quota reference test/control",
+    "property refusal cross-impact",
+    "all12 patch/applied hashes and current records"
+  ],
+  "findings": [],
+  "retained": [
+    "external approval/tar/artifact/ELF validation and bounds",
+    "no-follow UID/mode real locks no-replace fsync",
+    "exclusive owned staging collision/cleanup/cancellation/first-error/close-once",
+    "native helper ASTs/native55 unchanged"
+  ],
+  "limits": "source review only; actual Linux/native/root/runtime/gates/merge/deploy acceptance remains OPEN",
+  "subsequent_delta": "5473b3f73 test-only explicit stdlib secrets import, production bytes unchanged; strictMypy repair requires qualification, no new source review required under core10"
+}

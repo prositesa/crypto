@@ -1,0 +1,159 @@
+{
+  "grade": "CACHE_SOURCE_PREPARATION_ONLY_TRACKED_WRITES_FORBIDDEN_PENDING_OWNER_RELEASE",
+  "base_head": "98632d9da499b2ce39e69dac3a424396fcd31a38",
+  "p5_head": "6b09955d0baa8c5b7ca8f21f6a10afcd3f44bc5b",
+  "startup_contract": "Explicit ports open metadata alongside original core open; native default opens market inside the existing retained bootstrap.prepare worker. Final join must not double-open or introduce an app worker.",
+  "abi": {
+    "request": {
+      "v": 1,
+      "request_id": "existing closed admin id",
+      "verb": "release.schemas"
+    },
+    "peer_uid": 0,
+    "reply_fields": [
+      "v",
+      "request_id",
+      "verb",
+      "as_of_utc_ns",
+      "rows"
+    ],
+    "row_databases": [
+      "core.db",
+      "market.db"
+    ],
+    "row_fields": [
+      "database_name",
+      "version",
+      "migration_name",
+      "checksum",
+      "schema_sha256",
+      "observed_utc_ns"
+    ]
+  },
+  "canary-target": {
+    "src/trader/store/runtime.py": {
+      "base_sha256": "eb125c367cf82ab7e6cb7168f78a992ae1db30f0f3a6fb333a8b52ae0172e9bb",
+      "target_sha256": "a01b0efd5efd8726de93bf6e2ab8bc18f9bd09ff0186bbc6fd41edf647e66bda",
+      "base_bytes": 21587,
+      "target_bytes": 24455
+    },
+    "src/trader/sys/service/admin_composition.py": {
+      "base_sha256": "5e17e8784c53358ea205f0fe20f323075b79f189ab6069aa52307986520da95d",
+      "target_sha256": "9891bb934fdd7967ddd63214a024ef9a3555da8575bb01c424f77e0197080e19",
+      "base_bytes": 7685,
+      "target_bytes": 7893
+    },
+    "src/trader/sys/service/admin_reads.py": {
+      "base_sha256": "82040b7e9d7c4af122f0abe782883780af15c510c70957eea637a3ecfd3d48f7",
+      "target_sha256": "ccf2dfe1220de2324e29b21cef9cc63ebf262a43e299518cf1d0c428a63a7a1b",
+      "base_bytes": 12518,
+      "target_bytes": 19848
+    },
+    "src/trader_domain/admin_wire.py": {
+      "base_sha256": "30bab49b698e45d309315c4bb7076cd1048b0dd90cb3a414caa9be6ec2d83b40",
+      "target_sha256": "b8020b4b9f1f7347025551c80e9d22483d5da74b5325fe5085942880444cf335",
+      "base_bytes": 21392,
+      "target_bytes": 23883
+    },
+    "tests/unit/service/test_admin_reads.py": {
+      "base_sha256": "a75bfd0f0fc28f4bd2c67886b13aff3d0953e649b6d0ccfb7850e57c6cd66d53",
+      "target_sha256": "20d2372c082277892b850425bd2904279b9c14b0dd6dae8ca18e007875076c06",
+      "base_bytes": 16836,
+      "target_bytes": 28129
+    },
+    "tests/unit/service/test_admin_wire.py": {
+      "base_sha256": "6436ad3884f5d5e9e6509674e10e84cac3daae7c50c5030be1a95f0db6ef0331",
+      "target_sha256": "fac1501d2e29ddfdab3ee8fd3eb0a68484b889c58803fd158fe5aaeea55b7d73",
+      "base_bytes": 9842,
+      "target_bytes": 15242
+    },
+    "tests/unit/service/test_server_admin.py": {
+      "base_sha256": "e88cc40936b615913cac0d3a9551815a5cd3854b0057c4726785bc06dc17eb03",
+      "target_sha256": "715baf109ff4c25fbccd0d2439d73841eaba6232c63ed702b44b704eb979a0ce",
+      "base_bytes": 7633,
+      "target_bytes": 11702
+    }
+  },
+  "p5-target": {
+    "src/trader/store/runtime.py": {
+      "base_sha256": "b131bacece574e0bbf45ee48468f9574d9e5da6fe76aa4fa26f3bfde31f29204",
+      "target_sha256": "9f40c1fbd88ed8cfa2baa564edaea88968da6ce631c8e03f99c7bc5d0afb26f5",
+      "base_bytes": 20540,
+      "target_bytes": 26073
+    },
+    "src/trader/sys/service/admin_composition.py": {
+      "base_sha256": "bb643920a623fefd482c30d5b46bd982007e7d0e912c5a9cfcbfd8ac12867063",
+      "target_sha256": "4d416c76fb99d2c4d3f3a17cef39b4173603f17570e59c470eb1b81a2a0bb33a",
+      "base_bytes": 21142,
+      "target_bytes": 21662
+    },
+    "src/trader/sys/service/app.py": {
+      "base_sha256": "b2deadbf1cccbb2d463ce562a091461150ec6122ffa4adfdf0113e1bb056db75",
+      "target_sha256": "620ef683b3cd0e93f49339e0e11b2dd696d98924356636462b05162b93e25562",
+      "base_bytes": 37350,
+      "target_bytes": 37907
+    },
+    "src/trader/sys/service/execution_bootstrap.py": {
+      "base_sha256": "6aa7a21b1861f5f55f2805bf9d8a07fb1ba6f109a5467a783e1175f439b2c79f",
+      "target_sha256": "fab87b5ac0c2c0cec71787fe36f6c82d112102660883cce40e10f2a5c877eb9b",
+      "base_bytes": 40199,
+      "target_bytes": 40988
+    },
+    "tests/unit/service/test_admin_composition.py": {
+      "base_sha256": "54ef8b51348c2cdf212547e64ebaaed3bff492edcd5a2d3819453939db12ee22",
+      "target_sha256": "2a777070c0d0c8c46b20d5e6b816d35d668967a25a8f81435d934d3dcd65c5e8",
+      "base_bytes": 37389,
+      "target_bytes": 44001
+    },
+    "tests/unit/service/test_app.py": {
+      "base_sha256": "9a46964b7257fccb1eea4bcdb02f525d16241a562f6b204e2ee5511052d22692",
+      "target_sha256": "42662a2f1b0f82aea317d634b023d626c44a7c14ae7d205faa5a8368bc1743da",
+      "base_bytes": 57907,
+      "target_bytes": 58290
+    },
+    "tests/unit/service/test_production_execution_inputs.py": {
+      "base_sha256": "7e371b8f377e162556ccce2d5d1c86be8dd2e35ad0f70586ded9d9c3eebcc993",
+      "target_sha256": "2dc77ae9c1a02ba0b58844dd1e21aea718a5bb3274b7198c05e26eae8abfb858",
+      "base_bytes": 7045,
+      "target_bytes": 7405
+    }
+  },
+  "ruff_shadow": {
+    "findings": 0,
+    "files": 14,
+    "original_module_paths": true
+  },
+  "runtime": "UNRUN: cache proposal only; owner release/adoption/current-source Linux/native/default/final-train acceptance pending",
+  "initial_draft_files": {
+    "src/trader_domain/admin_wire.py": {
+      "base_sha256": "30bab49b698e45d309315c4bb7076cd1048b0dd90cb3a414caa9be6ec2d83b40",
+      "target_sha256": "7c45af1c30e39f1a5717a987b6d841fad3547e83a0fb0d59e66814a996061fa0"
+    },
+    "src/trader/store/runtime.py": {
+      "base_sha256": "eb125c367cf82ab7e6cb7168f78a992ae1db30f0f3a6fb333a8b52ae0172e9bb",
+      "target_sha256": "6aca2791727cfe81457e7454a8fbce27653cdd5482f897e100290ef7da234a53"
+    },
+    "src/trader/sys/service/admin_reads.py": {
+      "base_sha256": "82040b7e9d7c4af122f0abe782883780af15c510c70957eea637a3ecfd3d48f7",
+      "target_sha256": "efa4588fdbe0c3abd773f2ff316ad4a37e21ee43595b20363bea5d215a916d73"
+    },
+    "src/trader/sys/service/admin_composition.py": {
+      "base_sha256": "5e17e8784c53358ea205f0fe20f323075b79f189ab6069aa52307986520da95d",
+      "target_sha256": "9891bb934fdd7967ddd63214a024ef9a3555da8575bb01c424f77e0197080e19"
+    }
+  },
+  "initial_draft_p5_adoption_files": {
+    "src/trader/sys/service/admin_composition.py": {
+      "base_sha256": "bb643920a623fefd482c30d5b46bd982007e7d0e912c5a9cfcbfd8ac12867063",
+      "target_sha256": "d36330376243f165a1e8f3d24a0b4c298ad03639134d2c02f514082caa7eb232"
+    },
+    "src/trader/sys/service/app.py": {
+      "base_sha256": "b2deadbf1cccbb2d463ce562a091461150ec6122ffa4adfdf0113e1bb056db75",
+      "target_sha256": "f12afb85fe11aa4e133aff4926da386c9876078502679e25ccb6b24fdf1c0a15"
+    },
+    "src/trader/sys/service/execution_bootstrap.py": {
+      "base_sha256": "6aa7a21b1861f5f55f2805bf9d8a07fb1ba6f109a5467a783e1175f439b2c79f",
+      "target_sha256": "fab87b5ac0c2c0cec71787fe36f6c82d112102660883cce40e10f2a5c877eb9b"
+    }
+  }
+}

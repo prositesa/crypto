@@ -1,0 +1,65 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/deploy/test_release_tool_cli.py::test_cli_stage_first_metadata_failure_cleans_its_own_empty_stage
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_______ test_cli_stage_first_metadata_failure_cleans_its_own_empty_stage _______
+
+root = <deploy.router.trader_release.Directory object at 0x7e89783792b0>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7e89780cd220>
+
+    def test_cli_stage_first_metadata_failure_cleans_its_own_empty_stage(
+        root: release.Directory, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        failure = OSError(errno.EIO, "synthetic first stage metadata")
+        original_child = release._CliDirectory.child
+        original_fstat = os.fstat
+        checking_stage = False
+        failed = False
+    
+        def fstat(fd: int) -> os.stat_result:
+            nonlocal failed
+            if checking_stage and not failed:
+                failed = True
+                raise failure
+            return original_fstat(fd)
+    
+        def child(
+            directory: release._CliDirectory, name: str, *, group: int | None = None
+        ) -> release._CliDirectory:
+            nonlocal checking_stage
+            checking_stage = name.startswith("stage-")
+            try:
+                return original_child(directory, name, group=group)
+            finally:
+                checking_stage = False
+    
+        # Causal control: the first metadata error occurs AFTER mkdir, before any stage identity.
+        # Mutant: setting created only after versions.child(name) leaves this owned stage behind.
+        monkeypatch.setattr(os, "fstat", fstat)
+        monkeypatch.setattr(release._CliDirectory, "child", child)
+        with pytest.raises(OSError, match="synthetic first stage metadata") as caught:
+            release.Receiver(root, NoCommands(), None, None).cli_install(PROVIDER, VERSION, PAYLOAD)
+        assert failed
+        assert caught.value is failure
+>       assert list(target(root).parent.iterdir()) == []
+E       AssertionError: assert [PosixPath('/scratch/basetemp/test_cli_stage_first_metadata_0/releases/cli-intake/claude_cli/stage-f9f4a290ad62c099dd32623fbbf5669a')] == []
+E         
+E         Left contains one more item: PosixPath('/scratch/basetemp/test_cli_stage_first_metadata_0/releases/cli-intake/claude_cli/stage-f9f4a290ad62c099dd32623fbbf5669a')
+E         
+E         Full diff:
+E         - []
+E         + [
+E         +     PosixPath('/scratch/basetemp/test_cli_stage_first_metadata_0/releases/cli-intake/claude_cli/stage-f9f4a290ad62c099dd32623fbbf5669a'),
+E         + ]
+
+tests/unit/deploy/test_release_tool_cli.py:930: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/deploy/test_release_tool_cli.py::test_cli_stage_first_metadata_failure_cleans_its_own_empty_stage
+1 failed in 0.27s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-24T03:03:04.783936+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 67936, "steps": {"snapshot": {"exit": 0, "seconds": 71.6, "tail": "{\"files\": 2532, \"directories\": 206, \"skipped\": 0}", "files": 2532, "directories": 206, "skipped": 0}, "install": {"exit": 0, "seconds": 2.5, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 2.0, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/unit/deploy/test_release_tool_cli.py::test_cli_stage_first_metadata_failure_cleans_its_own_empty_stage", "kind": "failed", "fingerprint": "39232e9eed8fb24299791a709cff4ad372e85e52daba9c504d25790f7be03d6f", "lines": ["E       AssertionError: assert [PosixPath('<tmp>')] == []", "E", "E         Left contains one more item: PosixPath('<tmp>')", "E", "E         Full diff:", "E         - []", "E         + [", "E         +     PosixPath('<tmp>'),", "E         + ]"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through
+  - failed: tests/unit/deploy/test_release_tool_cli.py::test_cli_stage_first_metadata_failure_cleans_its_own_empty_stage
+RED DIAG-P7-S1-LATE-CREATED-B-20261124: pytest-B: 3 finding(s)

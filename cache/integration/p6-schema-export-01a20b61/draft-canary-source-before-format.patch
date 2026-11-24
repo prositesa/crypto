@@ -1,0 +1,503 @@
+--- a/src/trader_domain/admin_wire.py
++++ b/src/trader_domain/admin_wire.py
+@@ -90,6 +90,7 @@
+     RISK_RESUME = "risk.resume"
+     LIMITS_SET = "limits.set"
+     RECON_RESOLVE = "recon.resolve"
++    RELEASE_SCHEMAS = "release.schemas"
+ 
+ 
+ @dataclass(frozen=True, slots=True)
+@@ -102,9 +103,11 @@
+ _HUMAN: Final = frozenset({ROOT_UID, PORTAL_UID})
+ _WITH_DEPLOY: Final = frozenset({ROOT_UID, PORTAL_UID, DEPLOY_UID})
+ _READ: Final = VerbRule(VerbKind.READ, _HUMAN, Confirmation.NONE)
++_RELEASE_READ: Final = VerbRule(VerbKind.READ, frozenset({ROOT_UID}), Confirmation.NONE)
+ 
+ VERB_RULES: Final = MappingProxyType(
+     {
++        AdminVerb.RELEASE_SCHEMAS: _RELEASE_READ,
+         AdminVerb.ACCOUNT_SNAPSHOT: _READ,
+         AdminVerb.ACCOUNT_SUBSCRIBE: _READ,
+         AdminVerb.ORDERS_LIST: _READ,
+@@ -164,6 +167,50 @@
+ Row = Annotated[tuple[tuple[_FieldName, Scalar], ...], Field(min_length=1, max_length=MAX_FIELDS)]
+ 
+ 
++_RELEASE_DATABASES: Final = ("core.db", "market.db")
++_RELEASE_SCHEMA_FIELDS: Final = (
++    "database_name",
++    "version",
++    "migration_name",
++    "checksum",
++    "schema_sha256",
++    "observed_utc_ns",
++)
++
++
++def _schema_integer(value: Scalar, minimum: int) -> bool:
++    return type(value) is int and minimum <= value <= 2**63 - 1
++
++
++def _schema_hash(value: Scalar) -> bool:
++    return type(value) is str and re.fullmatch(r"[0-9a-f]{64}", value) is not None
++
++
++def _schema_migration(value: Scalar, version: Scalar) -> bool:
++    if type(value) is not str or type(version) is not int:
++        return False
++    return (
++        value.startswith(f"{version:04d}_")
++        and re.fullmatch(r"[0-9]{4}_[a-z][a-z0-9_]*\.sql", value) is not None
++    )
++
++
++def _release_schema_row(row: Row, database_name: str) -> None:
++    if tuple(field for field, _ in row) != _RELEASE_SCHEMA_FIELDS:
++        raise ValueError("release schema fields differ")
++    database, version, migration, checksum, schema_hash, observed = (value for _, value in row)
++    if type(database) is not str or database != database_name:
++        raise ValueError("release schema database differs")
++    if not _schema_integer(version, 1):
++        raise ValueError("release schema version must be a native positive integer")
++    if not _schema_migration(migration, version):
++        raise ValueError("release schema migration name differs")
++    if not _schema_hash(checksum) or not _schema_hash(schema_hash):
++        raise ValueError("release schema digest differs")
++    if not _schema_integer(observed, 0):
++        raise ValueError("release schema time must be a native nonnegative integer")
++
++
+ class _Wire(BaseModel):
+     model_config = ConfigDict(
+         frozen=True, strict=True, extra="forbid", revalidate_instances="always", allow_inf_nan=False
+@@ -226,6 +273,12 @@
+ 
+ class SafeboxStatusRequest(_Request):
+     verb: Literal["safebox.status"]
++
++
++class ReleaseSchemasRequest(_Request):
++    """L10 metadata read: the current Core owns the fixed database pair and Clock."""
++
++    verb: Literal["release.schemas"]
+ 
+ 
+ class LiveStopRequest(_Request):
+@@ -296,6 +349,7 @@
+         "live.status",
+         "risk.status",
+         "safebox.status",
++        "release.schemas",
+     ]
+     as_of_utc_ns: _Nat
+     rows: Annotated[tuple[Row, ...], Field(max_length=MAX_ROWS)]
+@@ -306,6 +360,17 @@
+             names = [name for name, _ in row]
+             if len(set(names)) != len(names):
+                 raise ValueError("duplicate field in a row")
++        return self
++
++
++    @model_validator(mode="after")
++    def release_schema_rows(self) -> Self:
++        if self.verb != "release.schemas":
++            return self
++        if len(self.rows) != len(_RELEASE_DATABASES):
++            raise ValueError("release schemas needs the exact database pair")
++        for row, name in zip(self.rows, _RELEASE_DATABASES, strict=True):
++            _release_schema_row(row, name)
+         return self
+ 
+ 
+@@ -350,6 +415,7 @@
+     | LiveStatusRequest
+     | RiskStatusRequest
+     | SafeboxStatusRequest
++    | ReleaseSchemasRequest
+     | LiveStopRequest
+     | EmergencyStopRequest
+     | EmergencyCloseOutRequest
+--- a/src/trader/store/runtime.py
++++ b/src/trader/store/runtime.py
+@@ -19,6 +19,7 @@
+ from trader.store.errors import StoreError, StoreRefusal
+ from trader.store.journal_db import DbJournal
+ from trader.store.market_schema import MarketSchemaOwner, validate_market_settings
++from trader.store.migrate import SchemaFact, observe_schema
+ from trader.store.market_schema import _Failures as _MarketCloseFailures
+ from trader.store.repos.amendments import AmendmentRepository
+ from trader.store.repos.events import Outbox
+@@ -29,14 +30,14 @@
+ from trader.store.repos.risk import RiskAuditSink, SqlRiskStore
+ from trader.store.settings import DatabaseSettings, SynchronousMode
+ from trader.store.writer_thread import WriterClosedError, WriterThread
++from trader_domain.clock import NS_PER_MS
+ from trader_domain.risk_intent import RiskBook
+ 
+ if TYPE_CHECKING:
+     from collections.abc import Callable, Iterator
+ 
+-    from trader.store.connection import WriterConnection
++    from trader.store.connection import ReaderConnection, WriterConnection
+     from trader.store.grade import SqliteGradeRecord
+-    from trader.store.migrate import SchemaFact
+     from trader_domain.clock import Clock
+     from trader_domain.paper_financial import PaperFinancialPolicy, PaperFinancialSource
+ 
+@@ -375,6 +376,79 @@
+     def core_schema_fact(self) -> SchemaFact:
+         with self._lock:
+             return self._core_owner().schema_fact()
++
++    def schema_read_context(
++        self,
++    ) -> tuple[Clock, WriterThread, MarketSchemaOwner | None, object, int] | None:
++        """Current resource lifetime; no file, Writer job or authority is created."""
++        with self._lifetime:
++            core, token = self._core, self._generation
++            budget = self.journal_timeout_ms
++            if (
++                self._closed
++                or core is None
++                or core.closed
++                or core.clock is not self.clock
++                or token is None
++                or type(budget) is not int
++                or budget <= 0
++            ):
++                return None
++            market = self._market
++            if market is not None and market.clock is not self.clock:
++                return None
++            return self.clock, core, market, token, budget
++
++    async def read_core_schema(self, *, deadline_ns: int) -> SchemaFact | None:
++        """Read the actual core.db in the existing asynchronous read-only worker.
++
++        One caller deadline bounds the result. Cancellation retains the original
++        ReaderThread work under its Writer lifetime until normal close joins it.
++        """
++        context = self.schema_read_context()
++        if context is None:
++            return None
++        clock, owner, market, generation, budget = context
++        started = clock.monotonic_ns()
++        if (
++            type(started) is not int
++            or started < 0
++            or type(deadline_ns) is not int
++            or not started < deadline_ns <= started + budget * NS_PER_MS
++            or deadline_ns - started < NS_PER_MS
++        ):
++            return None
++        remaining_ms = (deadline_ns - started) // NS_PER_MS
++        last = started
++
++        def current() -> None:
++            nonlocal last
++            observed = self.schema_read_context()
++            now = clock.monotonic_ns()
++            if (
++                observed is None
++                or observed[0] is not clock
++                or observed[1] is not owner
++                or observed[2] is not market
++                or observed[3] is not generation
++                or observed[4] != budget
++                or type(now) is not int
++                or not last <= now < deadline_ns
++            ):
++                raise TimeoutError("SCHEMA_READ_CONTEXT_REVOKED")
++            last = now
++
++        def capture(reader: ReaderConnection, check: Callable[[], None]) -> SchemaFact | None:
++            check()
++            current()
++            fact = observe_schema(reader, clock)
++            check()
++            current()
++            return fact
++
++        result = await owner.read_snapshot(capture, timeout_ms=remaining_ms)
++        current()
++        return result if type(result) is SchemaFact and result.database_name == "core.db" else None
+ 
+     def paper_schema_fact(self) -> SchemaFact | None:
+         with self._lock:
+--- a/src/trader/sys/service/admin_reads.py
++++ b/src/trader/sys/service/admin_reads.py
+@@ -18,11 +18,13 @@
+ from trader.admin.api.api import ReadResult
+ from trader.store.audit_db import AuditIntegrityError, now
+ from trader.store.errors import StoreError
+-from trader.store.migrate import MigrationError
++from trader.store.migrate import MigrationError, SchemaFact
+ from trader.store.repos.admin import AdminReadError, AdminReadRepository
+ from trader.store.repos.base import RepositoryError
+ from trader.store.writer_thread import WriterClosedError
++from trader.store.runtime import ExecutionStoreRuntime
+ from trader.sys.control.authority import AuthorityState
++from trader.sys.service.retained_job import RetainedJob
+ from trader_domain.admin_wire import (
+     MAX_ROWS,
+     MAX_TEXT,
+@@ -32,6 +34,7 @@
+     LiveStatusRequest,
+     OrdersListRequest,
+     ReadReply,
++    ReleaseSchemasRequest,
+     RiskStatusRequest,
+     Row,
+     Scalar,
+@@ -39,6 +42,7 @@
+     encode_reply,
+     encode_request,
+ )
++from trader_domain.clock import NS_PER_MS
+ from trader_domain.contract_family import decimal_text
+ from trader_domain.exchange_models import OrderKind, Side
+ from trader_domain.exec_ids import Ownership
+@@ -220,6 +224,150 @@
+     )
+ 
+ 
++_SCHEMA_STAGE_COUNT = 3
++
++
++class SchemaReads:
++    """Same-runtime schema observations and their retained native retirement."""
++
++    def __init__(self, runtime: ExecutionStoreRuntime) -> None:
++        if type(runtime) is not ExecutionStoreRuntime:
++            raise AdminReadError("SCHEMA_RUNTIME_REQUIRED")
++        context = runtime.schema_read_context()
++        if context is None:
++            raise AdminReadError("SCHEMA_CORE_OWNER_REQUIRED")
++        self.runtime, self.core_owner = runtime, context[1]
++        self._context = context
++        self._admission = asyncio.Lock()
++        self._closed = self._failed = False
++        self._job: RetainedJob[SchemaFact | None] | None = None
++        self._cleanup: asyncio.Task[None] | None = None
++        self._core_task: asyncio.Task[SchemaFact | None] | None = None
++
++    def _previous_retired(self) -> bool:
++        if self._core_task is not None:
++            if not self._core_task.done():
++                return False
++            self._failed |= self._core_task.cancelled()
++            if not self._core_task.cancelled():
++                self._core_task.exception()
++            self._core_task = None
++        if self._cleanup is not None:
++            if not self._cleanup.done():
++                return False
++            self._failed |= self._cleanup.cancelled()
++            if not self._cleanup.cancelled():
++                self._cleanup.exception()
++            self._failed |= self._job is None or not self._job.physical_reaped
++            if not self._failed:
++                self._job = self._cleanup = None
++        return not self._failed
++
++    def _check_context(self, last: int, deadline: int) -> int:
++        clock, owner, market, generation, budget = self._context
++        current = self.runtime.schema_read_context()
++        now = clock.monotonic_ns()
++        if (
++            current is None
++            or current[0] is not clock
++            or current[1] is not owner
++            or current[2] is not market
++            or current[3] is not generation
++            or current[4] != budget
++            or market is None
++            or self._closed
++            or type(now) is not int
++            or not last <= now < deadline
++        ):
++            raise AdminReadError("SCHEMA_READ_CONTEXT_REVOKED")
++        return now
++
++    async def _market(self, deadline: int) -> SchemaFact | None:
++        clock, _owner, _market, _generation, budget = self._context
++        job = RetainedJob[SchemaFact | None](clock, wait_ms=budget)
++        self._job = job
++        try:
++            job.start(self.runtime.market_schema_fact, deadline_ns=deadline)
++            result = await job.collect(deadline_ns=deadline)
++            if self._cleanup is None:
++                self._cleanup = asyncio.create_task(job.reap())
++            try:
++                await asyncio.shield(self._cleanup)
++            except (StoreError, MigrationError, WriterClosedError, TimeoutError, ValueError):
++                if not job.physical_reaped:
++                    raise
++            self._job = self._cleanup = None
++            return result
++        finally:
++            if self._job is job and self._cleanup is None:
++                # Result timeout/cancellation leaves one actual native cleanup
++                # retained. No late result is recycled into another request.
++                self._cleanup = asyncio.create_task(self._job.reap())
++
++    async def _pair(self, started: int, deadline: int) -> tuple[SchemaFact, SchemaFact] | None:
++        core_fact: SchemaFact | None = None
++        market_fact: SchemaFact | None = None
++        last = started
++        for stage in range(_SCHEMA_STAGE_COUNT):
++            last = self._check_context(last, deadline)
++            if stage == 0:
++                self._core_task = asyncio.create_task(
++                    self.runtime.read_core_schema(deadline_ns=deadline)
++                )
++                core_fact = await asyncio.shield(self._core_task)
++                self._core_task = None
++                if core_fact is None:
++                    return None
++            elif stage == 1:
++                market_fact = await self._market(deadline)
++        if (
++            type(core_fact) is not SchemaFact
++            or core_fact.database_name != "core.db"
++            or type(market_fact) is not SchemaFact
++            or market_fact.database_name != "market.db"
++        ):
++            return None
++        return core_fact, market_fact
++
++    async def read(self) -> tuple[SchemaFact, SchemaFact] | None:
++        if self._closed or self._failed or self._admission.locked():
++            return None
++        async with self._admission:
++            if not self._previous_retired():
++                return None
++            clock, _owner, _market, _generation, budget = self._context
++            started = clock.monotonic_ns()
++            if type(started) is not int or started < 0:
++                return None
++            try:
++                return await self._pair(started, started + budget * NS_PER_MS)
++            except (StoreError, MigrationError, WriterClosedError, TimeoutError, ValueError):
++                return None
++
++    async def reap(self) -> None:
++        self._closed = True
++        if self._core_task is not None:
++            try:
++                await asyncio.shield(self._core_task)
++            except (StoreError, MigrationError, WriterClosedError, TimeoutError, ValueError):
++                # An actual read refusal is not physical retirement failure:
++                # the exact reader await has now finished, without data reuse.
++                self._failed = True
++            self._core_task = None
++        job = self._job
++        if job is not None:
++            if self._cleanup is None:
++                self._cleanup = asyncio.create_task(job.reap())
++            try:
++                await asyncio.shield(self._cleanup)
++            except (StoreError, MigrationError, WriterClosedError, TimeoutError, ValueError):
++                if not job.physical_reaped:
++                    raise
++            if not job.physical_reaped:
++                raise AdminReadError("SCHEMA_RETIREMENT_UNCONFIRMED")
++            self._job = self._cleanup = None
++
++
+ class StoreAdminReads:
+     def __init__(
+         self,
+@@ -229,6 +377,7 @@
+         authority: AuthorityState | None = None,
+         risk: RiskReadPort | None = None,
+         integrity: IntegrityObserver | None = None,
++        schemas: SchemaReads | None = None,
+     ) -> None:
+         if type(timeout_ms) is not int or timeout_ms <= 0:
+             raise AdminReadError("ADMIN_READ_WAIT_REQUIRED")
+@@ -239,6 +388,9 @@
+             raise AdminReadError("ADMIN_RISK_OWNER_REQUIRED")
+         if integrity is not None and not callable(integrity):
+             raise AdminReadError("ADMIN_INTEGRITY_OBSERVER_REQUIRED")
++        if schemas is not None and schemas.core_owner is not owner:
++            raise AdminReadError("ADMIN_SCHEMA_OWNER_REQUIRED")
++        self._schemas = schemas
+         self._repository = AdminReadRepository(owner, timeout_ms=timeout_ms)
+         self._timeout_ms = timeout_ms
+         self._clock = owner.clock
+@@ -253,7 +405,29 @@
+             with contextlib.suppress(Exception):
+                 observer(verb)
+ 
++    async def _schemas_status(self) -> ReadResult | None:
++        source = self._schemas
++        if source is None:
++            return None
++        facts = await source.read()
++        if facts is None:
++            return None
++        rows = tuple(
++            _row(
++                database_name=fact.database_name,
++                version=fact.version,
++                migration_name=fact.migration_name,
++                checksum=fact.checksum,
++                schema_sha256=fact.schema_sha256,
++                observed_utc_ns=fact.observed_utc_ns,
++            )
++            for fact in facts
++        )
++        return ReadResult(now(self._clock), rows)
++
+     async def _status(self, checked: AdminRequest) -> ReadResult | None:
++        if isinstance(checked, ReleaseSchemasRequest):
++            return await self._schemas_status()
+         if isinstance(checked, LiveStatusRequest) and self._authority is not None:
+             row = _authority(self._authority)
+             return None if row is None else ReadResult(now(self._clock), (row,))
+@@ -286,6 +460,7 @@
+                     JournalTailRequest,
+                     LiveStatusRequest,
+                     RiskStatusRequest,
++                    ReleaseSchemasRequest,
+                 ),
+             ):
+                 return None
+--- a/src/trader/sys/service/admin_composition.py
++++ b/src/trader/sys/service/admin_composition.py
+@@ -27,7 +27,7 @@
+ from trader.store.runtime import ExecutionStoreRuntime
+ from trader.sys.control.actions import ControlDesk
+ from trader.sys.control.authority import AuthorityState
+-from trader.sys.service.admin_reads import IntegrityObserver, StoreAdminReads
++from trader.sys.service.admin_reads import IntegrityObserver, SchemaReads, StoreAdminReads
+ from trader.sys.service.admin_wiring import StoreControlAudit
+ from trader.sys.service.native_risk_reads import NativeRiskReads
+ from trader.sys.service.risk_wiring import DurableRiskPublication
+@@ -82,6 +82,7 @@
+     publication: DurableRiskPublication | None = None,
+     integrity: IntegrityObserver | None = None,
+     controls: AdminControls | None = None,
++    schemas: SchemaReads | None = None,
+ ) -> AdminApi:
+     """Compose only after open_writer; no LVA/run id or effect port is fabricated.
+ 
+@@ -90,6 +91,8 @@
+     """
+     if type(store) is not ExecutionStoreRuntime:
+         raise ValueError("Admin composition needs the actual execution Store runtime")
++    if schemas is not None and schemas.runtime is not store:
++        raise AdminApiError("ADMIN_SCHEMA_RUNTIME_REQUIRED")
+     if controls is not None and type(controls) is not AdminControls:
+         raise ValueError("Admin composition needs exact AdminControls")
+     if (
+@@ -109,6 +112,7 @@
+                 authority=authority,
+                 risk=risk,
+                 integrity=integrity,
++                schemas=schemas,
+             ),
+             audit=StoreControlAudit(owner, timeout_ms=store.journal_timeout_ms),
+             desk=None if controls is None else controls.desk,

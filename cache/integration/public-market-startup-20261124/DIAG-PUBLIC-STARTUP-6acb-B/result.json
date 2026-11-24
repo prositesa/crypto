@@ -1,0 +1,51 @@
+{
+ "label": "DIAG-PUBLIC-STARTUP-6acb-B",
+ "source": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\public-market-startup-20261124",
+ "frozen": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\public-market-startup-20261124\\frozen\\DIAG-PUBLIC-STARTUP-6acb-B",
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "native": false,
+ "exit": 0,
+ "receipt": {
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\public-market-startup-20261124\\frozen\\DIAG-PUBLIC-STARTUP-6acb-B",
+  "label": "DIAG-PUBLIC-STARTUP-6acb-B",
+  "command": [
+   "scripts/linux_gate.py",
+   "pytest",
+   "--leg",
+   "B",
+   "--label",
+   "DIAG-PUBLIC-STARTUP-6acb-B",
+   "--",
+   "tests/unit/scaffold/test_public_market_startup.py"
+  ],
+  "before": {
+   "utc": "2026-11-24T03:15:45Z",
+   "head": "6acbf71b93a0ea4ddee3640f28ed46fc65d6421b",
+   "tree": "6cdced8286c7d462b0426f1141fb394aebc85567",
+   "detached": true,
+   "status_porcelain": [],
+   "tracked_files": 2510,
+   "tracked_index_sha256": "a051741b52a2677625203187bf2039f0120386d5ef1af9236aca8e6a1d8dc788"
+  },
+  "after": {
+   "utc": "2026-11-24T03:17:02Z",
+   "head": "6acbf71b93a0ea4ddee3640f28ed46fc65d6421b",
+   "tree": "6cdced8286c7d462b0426f1141fb394aebc85567",
+   "detached": true,
+   "status_porcelain": [],
+   "tracked_files": 2510,
+   "tracked_index_sha256": "a051741b52a2677625203187bf2039f0120386d5ef1af9236aca8e6a1d8dc788"
+  },
+  "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+  "state": "TERMINAL",
+  "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+  "exit": 0,
+  "result_lines": [
+   "GREEN DIAG-PUBLIC-STARTUP-6acb-B: pytest-B"
+  ],
+  "worktree_lock": "locked",
+  "child_pid": 581808
+ },
+ "error": "AttributeError: 'Namespace' object has no attribute 'label'",
+ "frozen_removed": false
+}

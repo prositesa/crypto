@@ -382,20 +382,29 @@ docs/spec/readme-answers.md.
   after the current 5/6 input and role qualification. That answer releases no auto-merge,
   native window, provider execution or phase acceptance.
 
-## Native route, as measured in scripts/linux_gate.py
+## Native route, current approved continuation (2026-11-24)
 
-Source rechecked at origin/main `273df2b858` on 2026-11-17. `router-pytest` takes
-`--leg A|B`, `--label`, `--root-control` (si9-fd3, sbox-installed-role or
-sbox-installed-metadata) and its validated test arguments; `router-gate` takes `--label`.
-There is no target selector or native CLI-installer root control. The target is the
-configured throwaway `trader-test` container (172.31.0.3), and the runner rejects the
-product container. One native job runs at a time. Root-P6 currently owns that queue;
-P7 submits no native job under the present claim. Historical test2/test3 proposals are
-not an available route. Read the current HANDOFF for image/version and capacity facts.
+The closed `scripts/linux_gate.py` target selector is now available:
+`router-pytest --target test|test2|test3 --leg B --label <label> -- <tests>`.
+The shared `qualify.py` freezes exact source, runs the full pre-gate, chooses every
+required affected importer, records the receipt, byte-verifies its archive and
+cleans its owned frozen tree. Use full B plus the tool-selected file-I/O A subset.
+Native jobs run only in the throwaway targets, with at most two globally; measure
+the router load with timing. Never use trader-vps or ARM emulation. The current
+user assignment releases Phase7 test capacity subject to those shared limits and
+P5's first ready real-path priority. Current ownership is in HANDOFF.
+
+The existing native Root-control choices remain `si9-fd3`, `sbox-installed-role`
+and `sbox-installed-metadata`; they do not supply the still-unintegrated P7
+native55 installer route. Normal affected-scope native pytest proves only its
+actual controls, not Root installation, role deployment or B12 acceptance.
+The shared P6 owner retains that runner/transport/image integration and has
+acknowledged the current P7 request. The former no-target-selector/one-native-job
+paragraph described the 2026-11-17 source and is superseded by this observation.
 
 | Plan rehearsal item | Native route today | State |
 |---|---|---|
-| brain-role pytest and container-check tests | router-pytest / router-gate on trader-test | tool exists; no lane job until Root releases capacity |
+| brain-role pytest and container-check tests | official closed test/test2/test3 runner; shared qualify.py | Phase7 capacity released; source-specific qualification in progress, actual role/container acceptance remains OPEN |
 | two-container layout: shared link folder, vps without then with the vault key, brain from a fake CLI bundle, stop/start within budget, rollback of the brain only | none: a container from the B10 image is the user's RouterOS act | OPEN, no route; needs a user-created throwaway pair or a later recorded decision |
 | VmHWM of both containers; BR5 numbers (plan: memory-high=3221225472, memory-max=4294967296) | needs that running pair | OPEN |
 | portal sign-in with the fake login; one cycle with fake runners | native tests once the B6-B11 producers are on main | blocked by the producers below |
@@ -447,8 +456,10 @@ Exact blockers, rechecked at origin/main `273df2b858` (2026-11-17):
   measured installed tree and its Root-accepted publication are OPEN (HELD file; hunk route).
 - Brain services stay HELD_SIGNED_SAFEBOX_RELEASE_UNAVAILABLE until the signed SAFE_BOX release
   producers and qualified CLI pins exist (section "Brain role (B10, AMENDMENT6)").
-- A Linux build of the Claude bundle compared by tar_sha256 is OPEN; the earlier Windows
-  two-build runs are historical, not evidence (NO-WINDOWS-TESTS-20261112).
+- The Linux two-build item is qualified on unchanged builder/verifier source0eb40fd6b:
+  two builds and offline verifications agreed (2026-11-17). Preserve its exact artifact,
+  tar/gzip and source receipts in the Phase7 report; installed-tree measurement remains OPEN.
+  Earlier Windows two-build runs remain historical, not evidence.
 - HB1-HB5 hardening (B12 depends on HB5); account custody, official sign-in and canary through
   the actual call path; authoritative phase gates, integrated review, verified merges and a
   qualified release and deploy.

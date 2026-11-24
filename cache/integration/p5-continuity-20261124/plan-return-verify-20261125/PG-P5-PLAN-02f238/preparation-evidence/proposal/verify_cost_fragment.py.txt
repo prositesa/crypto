@@ -1,0 +1,96 @@
+    def measure_verify_child[T](name: str, operation: Callable[[], T]) -> T:
+        context = getattr(cost_scope, "current", None)
+        if (
+            context is None
+            or not getattr(cost_scope, "verify_depth", 0)
+            or threading.get_ident() != context[1]._owner
+        ):
+            return operation()
+        current = context[0]
+        span = current["performance"]["spans"][name]
+        if span["started"] >= 64:
+            current["performance"]["verify_sample_drops"][name] += 1
+            return operation()
+        started = _begin_cost(current, name)
+        failed = True
+        try:
+            result = operation()
+            failed = False
+            return result
+        finally:
+            _finish_cost(current, name, started, failed=failed)
+
+    def observed_verify(  # noqa: PLR0913 -- Preserve the unchanged journal verify signature and every optional association.
+        journal: PaperRiskRepository,
+        writer: WriterConnection,
+        event: OutboxEvent,
+        cut: PaperFinancialCut,
+        previous: PaperRiskPublication | None,
+        *,
+        economic_saved: PaperSaved | None = None,
+        observed_saved: PaperSaved | None = None,
+        query_served: PaperSaved | None = None,
+    ) -> PaperRiskPublication:
+        def original() -> PaperRiskPublication:
+            return journal_verify(
+                journal,
+                writer,
+                event,
+                cut,
+                previous,
+                economic_saved=economic_saved,
+                observed_saved=observed_saved,
+                query_served=query_served,
+            )
+
+        context = getattr(cost_scope, "current", None)
+        if context is None or journal is not context[2]._risk or writer is not context[1]._writer:
+            return original()
+        current = context[0]
+        if current["performance"]["spans"]["journal_verify"]["started"] >= 16:
+            current["performance"]["verify_sample_drops"]["journal_verify"] += 1
+            return original()
+        depth = getattr(cost_scope, "verify_depth", 0)
+        cost_scope.verify_depth = depth + 1
+        started = _begin_cost(current, "journal_verify")
+        failed = True
+        try:
+            result = original()
+            failed = False
+            return result
+        finally:
+            _finish_cost(current, "journal_verify", started, failed=failed)
+            cost_scope.verify_depth = depth
+
+    def observed_event_decode[T: PaperRiskEvent](cls: type[T], data: bytes) -> T:
+        def original() -> T:
+            # Normal classmethod forwarding preserves its cls and exact input bytes.
+            value: T = event_decode(cls, data)
+            return value
+
+        return measure_verify_child("journal_verify.from_bytes", original)
+
+    def observed_verify_economic(
+        journal: PaperRiskRepository, writer: WriterConnection, value: PaperRiskEvent, cut: PaperFinancialCut
+    ) -> OutboxEvent:
+        context = getattr(cost_scope, "current", None)
+        if context is None or journal is not context[2]._risk or writer is not context[1]._writer:
+            return verify_economic(journal, writer, value, cut)
+        return measure_verify_child(
+            "journal_verify.economic", lambda: verify_economic(journal, writer, value, cut)
+        )
+
+    def observed_next_machine(value: PaperRiskEvent, before: _PaperMachineState) -> _PaperMachineState:
+        return measure_verify_child("journal_verify.next_machine", lambda: next_machine(value, before))
+
+    def observed_advance_risk(
+        journal: PaperRiskRepository, value: PaperRiskEvent, *, query_served: PaperSaved | None = None
+    ) -> None:
+        context = getattr(cost_scope, "current", None)
+        if context is None or journal is not context[2]._risk:
+            return advance_risk(journal, value, query_served=query_served)
+        return measure_verify_child(
+            "journal_verify.advance_risk",
+            lambda: advance_risk(journal, value, query_served=query_served),
+        )
+

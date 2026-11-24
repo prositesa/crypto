@@ -1,0 +1,11 @@
+{
+  "stage": "STATIC_HELPER_BOOTSTRAP_BEFORE_ANY_RUFF_MYPY",
+  "exit": 1,
+  "error": "FileNotFoundError WinError3",
+  "unintended_out": "C:/Users/NSDAA/.codex/worktrees/d4ff/CRYPTO/.cache/p5-workers/core/.cache/plan-return-verify-20261125/static-actual-first",
+  "cause": "Copied helper ROOT replacement used platform-backslash string while literal used forward slashes",
+  "checks_executed": false,
+  "source_file_checks_or_mutation_by_static_helper": false,
+  "guard_fix": "Derive worker from helper __file__.parents[2] and require exact cwd before all reads/mutations",
+  "current_test_sha256": "3f493fa9daa82d576838814a5107947704e5a273982ff91a0c85b558c2b968bd"
+}

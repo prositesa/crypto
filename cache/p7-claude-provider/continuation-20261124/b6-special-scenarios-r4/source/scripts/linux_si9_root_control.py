@@ -5080,11 +5080,38 @@ def run_brain_cli_approved_install() -> dict[str, Any]:
 
 B6_CASE = "brain-b6-composed"
 B6_FORMAT = "linux-gate.root-control.brain-b6-composed.v3"
-B6_SCENARIOS = ('S01', 'S02', 'S03', 'S04', 'S05', 'S06', 'S07', 'S08', 'S09', 'S10', 'S11', 'S12', 'S13', 'S14', 'S15', 'S16', 'S17', 'S18', 'S19', 'S20', 'S21', 'S22', 'S23', 'S24', 'S25', 'S26')
+B6_SCENARIOS = (
+    "S01",
+    "S02",
+    "S03",
+    "S04",
+    "S05",
+    "S06",
+    "S07",
+    "S08",
+    "S09",
+    "S10",
+    "S11",
+    "S12",
+    "S13",
+    "S14",
+    "S15",
+    "S16",
+    "S17",
+    "S18",
+    "S19",
+    "S20",
+    "S21",
+    "S22",
+    "S23",
+    "S24",
+    "S25",
+    "S26",
+)
 B6_PREFIXES = ("/run/brain", "/data/bin", "/home/ai")
 B6_UIDS = frozenset({1000, 1001, 1101, 1120, 1131})
 B6_FIXTURE = "tests/unit/deploy/test_brain_spawn_helper.py"
-B6_FIXTURE_SHA256 = "b86d0e729b7e870dad6987279a67f4011075ac11a643447d9f1dd7fcff457d1b"
+B6_FIXTURE_SHA256 = "dbdd6f54eb5e818539cbffb632dbdcd87ce66495ec3065e0bafd86e968a90cd5"
 B6_WHEELS = {
     "annotated_types-0.8.0-py3-none-any.whl": (
         "f072f4d804ea359e4eaf198b1af7a8b0943881a87f31bb764f8bf219bb9419e0"
@@ -5173,14 +5200,14 @@ def _b6_export(source: dict[str, bytes], packages: dict[str, bytes], timer: int)
         "tests/fixtures/brain/claude_cli/s23-crash-signal.json",
         "tests/fixtures/brain/claude_cli/s24-invalid-flag.json",
         "tests/fixtures/brain/claude_cli/s26-unknown-error.json",
-        'tests/fixtures/brain/claude_cli/s11-signed-out-status.json',
-        'tests/fixtures/brain/claude_cli/s16-model-refused.json',
-        'tests/fixtures/brain/claude_cli/s18-deadline-stop.json',
-        'tests/fixtures/brain/claude_cli/s19-cancelled.json',
-        'tests/fixtures/brain/claude_cli/s20-memory-cap.json',
-        'tests/fixtures/brain/claude_cli/s21-output-cap.json',
-        'tests/fixtures/brain/claude_cli/s22-not-executable.json',
-        'tests/fixtures/brain/claude_cli/s25-auth-method-refused.json',
+        "tests/fixtures/brain/claude_cli/s11-signed-out-status.json",
+        "tests/fixtures/brain/claude_cli/s16-model-refused.json",
+        "tests/fixtures/brain/claude_cli/s18-deadline-stop.json",
+        "tests/fixtures/brain/claude_cli/s19-cancelled.json",
+        "tests/fixtures/brain/claude_cli/s20-memory-cap.json",
+        "tests/fixtures/brain/claude_cli/s21-output-cap.json",
+        "tests/fixtures/brain/claude_cli/s22-not-executable.json",
+        "tests/fixtures/brain/claude_cli/s25-auth-method-refused.json",
         "tests/unit/deploy/brain_call_scenarios.py",
         "tests/unit/deploy/brain_special_process.py",
         "tests/unit/deploy/brain_special_status.py",

@@ -1,7 +1,7 @@
 from pathlib import Path
 import ast,collections,copy,hashlib,json,subprocess
 R=Path(__file__).resolve().parent;S=R/'shadow';B=R/'before';P=R.parent
-paths=json.loads((R/'SOURCE_PATHS_PENDING.json').read_text())['paths'];base='e191dd12a31089c465ce56c54016e378a58c9b56'
+paths=[row['path'] for row in json.loads((R/'SOURCE_PATHS.json').read_text())];base='e191dd12a31089c465ce56c54016e378a58c9b56'
 h=lambda b:hashlib.sha256(b).hexdigest();dump=lambda n:ast.dump(n,include_attributes=False)
 def text(root,rel):return (root/rel).read_text(encoding='utf-8')
 def tree(root,rel):return ast.parse((root/rel).read_bytes(),filename=rel)

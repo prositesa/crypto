@@ -1,0 +1,80 @@
+{
+  "decision": "P5-PLAN-RETURN-AND-VERIFY-COST-20261124",
+  "scope": "CACHE_ONLY_PENDING_SOURCE_AUTHORIZATION_NOT_QUALIFIED",
+  "base_head": "ec2d3cea04b76ebaba0b2b26d5803f04dc272741",
+  "base_test_sha256": "76af610bc06ca5810a8dc1d1e307f83ef8bd163a4fcee8fac17ff27cf0b44fdf",
+  "candidate_sha256": "3f493fa9daa82d576838814a5107947704e5a273982ff91a0c85b558c2b968bd",
+  "tracked_tree_clean": true,
+  "worker_head": "b6de3da30760ae695fe598418b95d9b6d1ca0b9f",
+  "changed_tracked_paths": [],
+  "proposed_path_only": "tests/unit/service/test_native_paper_fill_protection.py",
+  "held_original_top_level_defs": [
+    "_error",
+    "_scope_facts",
+    "_engine_facts",
+    "_saved_engine_basis",
+    "_failure_budget_facts",
+    "_uncapped_budget_interval",
+    "_begin_cost",
+    "_finish_cost",
+    "_retained_budget_report",
+    "_partial_budget_snapshot",
+    "_wrong_money_request",
+    "_assert_durable_reducing_bindings",
+    "_assert_normal_cover",
+    "test_delayed_fill_reaches_durable_cover_or_flat"
+  ],
+  "old_task_timer_worker_creation_ast_held": true,
+  "plan_probe": {
+    "actual_none_return_sites_in_base": 13,
+    "local_code_objects": 3,
+    "event": "PY_RETURN_ONLY",
+    "await_yield_events": false,
+    "none_rows_cap": 12,
+    "callbacks_cap": 24,
+    "only_existing_scalar_locals": true,
+    "compound_or_missing_term": "UNKNOWN_NOT_REEVALUATED",
+    "repository_routing": "held owner.repository vs existing captured Work.repository; diagnostic only",
+    "local_own_tool_cleanup": "local0/unregister/free own ID only",
+    "callback_body_overhead": "perf_counter_ns only; excludes VM dispatch and not isolated",
+    "diagnostic_faults": "UNKNOWN; no source calls in diagnostic handlers"
+  },
+  "cost_probe": {
+    "maximum_actual_jobs_total": 4,
+    "existing_categories_held": 10,
+    "new_categories": [
+      "journal_verify",
+      "journal_verify.from_bytes",
+      "journal_verify.economic",
+      "journal_verify.next_machine",
+      "journal_verify.advance_risk"
+    ],
+    "verify_samples_per_job_cap": 16,
+    "each_child_samples_per_job_cap": 64,
+    "drops": "explicit counters; unsampled cost UNKNOWN",
+    "scope": "existing actual Writer/job/repository TLS + active verify only",
+    "semantics": "inclusive nonadditive; no JSONCPU or purequeue claim; overhead NOT_ISOLATED",
+    "classmethod_binding": "normal bound method __func__ forwarding keeps original cls/data; typing cast only, no origin/auth check"
+  },
+  "windows_execution": "AST/compile/Ruff/mypy shadow only; no product/helper/monitor/runtime execution",
+  "static_source_caveat": "Shadow used worker imports; all8 subject ASTs equal actualec2 per source-contract-proof; full current-source PG still required after Root claim/authorization",
+  "preserved_preparation_failures": [
+    "static-first Ruff14",
+    "static-second Ruff3",
+    "static-third mypy4 optional Positions"
+  ],
+  "doc_extract_host_fault": {
+    "type": "UnicodeEncodeError",
+    "codec": "cp1256",
+    "text": "charmap cannot encode U+2192; docs extraction retried with ASCII JSON/UTF8, no product consequence"
+  },
+  "file_sha256": {
+    "candidate_test.py": "3f493fa9daa82d576838814a5107947704e5a273982ff91a0c85b558c2b968bd",
+    "observer.patch": "260bcf66563fd16715663aa92de2e97e3d49c7d169df35525d8058c585e07c6e",
+    "plan_return_helper.py": "cf57cae550a65e7629fc2deb97eedb7c2def83322d849138b831fa6cf9807e0e",
+    "verify_cost_fragment.py.txt": "858a42db0c86680f2fb76f61ea4538a345b2c01cd6b19b646d791e0ad2df5b5f",
+    "source-contract-proof.json": "55eca0ff012843fef04fe670d0c47ed72b60e85a193aa67376966e527f720c56",
+    "static-fourth/results.json": "caf9c0f43a880c2457c7bfa8c8fac0cb3298c63bc7d20bd5639aa115ae32cf3a",
+    "static-fourth/mypy.json": "649e8def91310dd3f3e08cd60a8374418b401340e0dd97aa6e5b46419a11effe"
+  }
+}

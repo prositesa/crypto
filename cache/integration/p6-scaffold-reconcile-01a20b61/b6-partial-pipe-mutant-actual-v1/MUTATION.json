@@ -1,0 +1,22 @@
+{
+  "HF_after_sha256": "d6ea57761962befc88088a03840fb36525b58e45c7136d24424f4c09b79c56d9",
+  "HF_before_sha256": "1efab0388b12dc2ba1a53e3c295b44edb6cc76f5d73c59373d24c7182a1655f1",
+  "HF_entry": "- **P6-B6-PIPE-MUTANT-ACTUAL-NEVER-MERGE-20261125:** Root-a175 authorized isolated branch codex/p6-b6-pipe-mutant-01a20b61-never-merge; docs-only claim5a6b36 committed/pushed and own postclaim sync61231 TERMINAL preceded mutation without lock override. ONLY _b6_start_worker body restored from preserved CACHE patcha8850a21; actual fixture96f1e554, allothercode/scaffold oracle/current22/default/Kernel/55/Gate byte-held. Nativepin a3e4 unchanged makes this intentionally NOTnativeeligible. One original x86 DIAG-P6-B6-PIPE-MUTANT-20261125 is authorized for exact existing partial-pipe oracle; runtime UNRUN at this commit, expected actual FD identity assertion before fork. Existing fixed21/a5ae reused; no native/SSH/Rootcase/fullqual/provider/phase/deploy. NEVER MERGE; no source authority or safety waiver.\n\n",
+  "claim_head": "5a6b36d204b3b9393d946b786c92ecef643c0031",
+  "claim_sync": {
+    "claim_commit_already_pushed": "5a6b36d204b3b9393d946b786c92ecef643c0031",
+    "exit": 1,
+    "lock_override": false,
+    "observed": "sync: the sync lock is held (C:\\Users\\NSDAA\\CRYPTO\\.git\\sync-state\\lock)",
+    "result": "LOCK_HELD_PRESERVED",
+    "session": 61231,
+    "terminal": true
+  },
+  "mutant_sha256": "96f1e554126d0e386b236665d32e16872a1cfba900aa6a98332be03d9be365e2",
+  "native_eligible": false,
+  "never_merge": true,
+  "only_source_path": "tests/unit/deploy/test_brain_spawn_helper.py",
+  "oracle_sha256": "9b1812b21d17d343f07953179d3f907ecd74aeeda5cef59eb3c09a4ce16bf565",
+  "runtime": "UNRUN",
+  "source_base": "e191dd12a31089c465ce56c54016e378a58c9b56"
+}

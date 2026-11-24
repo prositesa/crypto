@@ -1,0 +1,368 @@
+{
+  "format": "p7.b6.security-calls-union-r23.cache-source.v1",
+  "recorded_utc": "2026-11-24T21:36:06.229825+00:00",
+  "status": "CACHE_ONLY_STATIC_GREEN_RUNTIME_UNRUN",
+  "base_git": "e191dd12a31089c465ce56c54016e378a58c9b56",
+  "base_tree": "5b50bd5a0e42523b1f9c01eeffc019661fb93e3c",
+  "actual_source_delivery": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\b6-actual-adoption-01a20b62\\SOURCE_DELIVERY.json",
+  "actual_source_delivery_sha256": "8fa9fcb845bb0da6f7cbe267fa47cfb8bdd0dd277259b3fbf2b2a03744d5f6ec",
+  "frozen_parent_manifests": {
+    "b6-security-controls-r2": {
+      "manifest": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\b6-security-controls-r2\\MANIFEST.json",
+      "sha256": "91b8ee00a2f94322c3859857454573266b0257ffdb3aacc14c4cd5401def5ddb"
+    },
+    "b6-call-scenarios-r3": {
+      "manifest": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\b6-call-scenarios-r3\\MANIFEST.json",
+      "sha256": "0e1388397941076167835db68be3ecd2c223e5dba584616001b7e55a17dc8d4d"
+    }
+  },
+  "source_paths": [
+    {
+      "path": "scripts/linux_gate.py",
+      "new_file": false,
+      "before_blob": "db8bfc2d2a833f3f73e46bb3f2358bf273e4eca6",
+      "after_blob": "2403321624fa88f0de68ae4a013baddd02e9b8ba",
+      "before_sha256": "0b4e6e3cf1d7bada4f80ab2c1e6b256580a2eb7ec18e1d0eef8910802ddff35e",
+      "after_sha256": "14b68e9f97751079bde8accc27ce47fa3964797492fb29eeb46957fb0ed470a7",
+      "bytes": 479150
+    },
+    {
+      "path": "scripts/linux_si9_root_control.py",
+      "new_file": false,
+      "before_blob": "fca6463f714a6867fe6d86cd0cf86cb7adb837a7",
+      "after_blob": "372f165be8b0694188752055ac4a5c2be1b6cb38",
+      "before_sha256": "5ce41e13460f5b2ff311919ee85a0d1cceea7c19172eec73a331a14547dcad27",
+      "after_sha256": "4164bd849520eaa35c0a444a955abe4db917ed9653b09a5ffe94c025c75b0349",
+      "bytes": 224759
+    },
+    {
+      "path": "tests/unit/deploy/test_brain_spawn_helper.py",
+      "new_file": false,
+      "before_blob": "df1e05dca951e6e7283a1b0042591a773f87fd4d",
+      "after_blob": "e815bce1298a3842aa2e722fabda11803fe9c545",
+      "before_sha256": "a3e4e3c91d3b8215c5f0a1ac91ded90f35477cece1f39fb8068663e55142ada2",
+      "after_sha256": "ee4b4f992547a11e36957606633aa1301f05efba4cbc135fca985c19cdc2a7df",
+      "bytes": 133063
+    },
+    {
+      "path": "tests/unit/brain/fakecli/__init__.py",
+      "new_file": false,
+      "before_blob": "e0bf3e6a0be95b6eba626ffdb5f27c4416d68b65",
+      "after_blob": "3765598c7ec80aa837d361cde952b742027c3073",
+      "before_sha256": "0e6c6b127af0bd5b9666c9805877f62f57603d289b6caed0342fa451ad68c7a7",
+      "after_sha256": "258c6aa5f6fa31060aaa2d9bf0b17cd6e7900d6f0fab0d8ab30c448848cd29a3",
+      "bytes": 10346
+    },
+    {
+      "path": "tests/unit/brain/fakecli/fake_cli.py",
+      "new_file": false,
+      "before_blob": "f6b4ead4e02c5de058cb0556e93f6de1f351797a",
+      "after_blob": "b0c54235f54ef1af037138d07f05c895e748177e",
+      "before_sha256": "c5573d058a211b532851ac3525cd71756d4970446bbb47c800464ad6e9007818",
+      "after_sha256": "98950eb0e143506b9b5b190132c4ef50064cd108854b0ff1c025c2a67bee62d7",
+      "bytes": 16919
+    },
+    {
+      "path": "tests/unit/brain/test_fakecli.py",
+      "new_file": false,
+      "before_blob": "e5972f520250a16f471b6290534c77235b39d170",
+      "after_blob": "075b635f86a1ea0bb0ded28c182dff1cd61b015c",
+      "before_sha256": "e9557ad92dc2597677d6cbc2713157814b10af12ef41654fc9567db0a04c8f65",
+      "after_sha256": "230b3ac0c99c11d256a5889e20bc1ebdeddf542f87338eedbea5769bcefe73e7",
+      "bytes": 25967
+    },
+    {
+      "path": "tests/unit/deploy/brain_security_controls.py",
+      "new_file": true,
+      "before_blob": "0000000000000000000000000000000000000000",
+      "after_blob": "fbdd98a67c43a6e11d0414dc09f367235e4c4c8e",
+      "before_sha256": null,
+      "after_sha256": "a344ff7c4119a58a398ac715f226648eecbac466af8a92bf4bab91addd050479",
+      "bytes": 8047
+    },
+    {
+      "path": "tests/unit/deploy/test_brain_security_controls.py",
+      "new_file": true,
+      "before_blob": "0000000000000000000000000000000000000000",
+      "after_blob": "bbc4c3461a89a72cc03c909bcdbd29ced4094978",
+      "before_sha256": null,
+      "after_sha256": "21b51d63e7e82fe5565b37e55b8357193fff2efdaa7348bf541aab0bf5aa7862",
+      "bytes": 2387
+    },
+    {
+      "path": "tests/unit/scaffold/test_linux_gate_brain_composed.py",
+      "new_file": false,
+      "before_blob": "5d56acde2f528250fe1bc5945ba5de0eb30f4e17",
+      "after_blob": "e91cdc534d1a061571c2241cdf6cf2f5665f6acc",
+      "before_sha256": "9b1812b21d17d343f07953179d3f907ecd74aeeda5cef59eb3c09a4ce16bf565",
+      "after_sha256": "cd6de80b63f94075e9d06bac6bd57357b17f00fab6f7468cf2a95e0693dfa332",
+      "bytes": 29658
+    },
+    {
+      "path": "tests/unit/deploy/brain_call_scenarios.py",
+      "new_file": true,
+      "before_blob": "0000000000000000000000000000000000000000",
+      "after_blob": "b03d2985826fdd48eaed99b0010b8ee13066ccdb",
+      "before_sha256": null,
+      "after_sha256": "7ecd103b4b0a6c1f7009afb5eb7c0efac8b823dc4d9e049f14b5fd113172db3f",
+      "bytes": 5596
+    }
+  ],
+  "source_union_complete": true,
+  "source_paths_count": 10,
+  "new_paths_count": 3,
+  "old_outside_AST_and_bytes": {
+    "file": "AST_CONTRACT_PROOF.json",
+    "sha256": "9da812ea9cf6cd15b9640927cde7224e5966d089bdb6cbdf0413016da758ec81",
+    "all_2848_base_paths_measured": true,
+    "only_ten_paths_changed": true,
+    "e191_Role22_Source_required_precondition_oracle_pins_180s_held": true,
+    "actual_start_worker_finally_detaches_held": true,
+    "actual_case_retirement_inverse_held_except_added_logFDs": true,
+    "actual_real_pipe_fault_regression_AST_held": true,
+    "all_old39_fakecli_test_definitions_held": true,
+    "frozen_R2_and_R3_control_definitions_AST_held": true,
+    "static_proof_not_runtime_own_code_fence": true
+  },
+  "composition": {
+    "case": "brain-b6-composed",
+    "entry_courier_RootFence_original_namespace": "UNCHANGED",
+    "receipt_format": "linux-gate.root-control.brain-b6-composed.v2",
+    "ordinary_scenarios": [
+      "S01",
+      "S02",
+      "S03",
+      "S04",
+      "S05",
+      "S06",
+      "S07",
+      "S08",
+      "S09",
+      "S10",
+      "S12",
+      "S13",
+      "S14",
+      "S15",
+      "S17",
+      "S23",
+      "S24",
+      "S26"
+    ],
+    "special_open": [
+      "S11",
+      "S16",
+      "S18",
+      "S19",
+      "S20",
+      "S21",
+      "S22",
+      "S25"
+    ],
+    "ready_guard_client_runner_before_proc_probe_and_UTC_run_bracket": true,
+    "T-S1_full_actual_result_before_summary": true,
+    "S12_actual_result_type_union": "BrainCallResult or exact actual AdmissionRefusal(reason,detail_code), no manufactured CLI fields",
+    "S13": "actual UTC reads around run, literal reset retained, expired=None and bracket-crossing refusal",
+    "S23": "actual generic fake SIG4, original helper.Exit/raw wait status matches runner",
+    "T-S7": "distinct actual sameUID1131 attacker, open-only, held live target pidfd/native birth before+after, only EACCES13, no content reads",
+    "security_scope_limitations": "SCOPE.md; no broader secret/provider/log/cwd coverage inferred",
+    "image_exit_and_security": "parallel actual per-case fields",
+    "Root_fixture_sha256": "ee4b4f992547a11e36957606633aa1301f05efba4cbc135fca985c19cdc2a7df"
+  },
+  "static": {
+    "file": "STATIC.json",
+    "sha256": "52f260178ed5509c14c27b32084fc0b03bbc326676a8d48c53b87a22de72e555",
+    "AST_files": 10,
+    "Ruff_checked_files": 10,
+    "format_checked_files": 10,
+    "normal_strict_Mypy_checked_files": 10,
+    "actual_tool_invocations": 3,
+    "all_exit_zero": true,
+    "source_before_after_held": true,
+    "project_imports_or_tests_executed": false
+  },
+  "current_dependency_closure": {
+    "file": "NATIVE_EXPORT_CLOSURE.json",
+    "sha256": "3748d84cd55d15a338ba02de74a79240ec9ee52fc88165d3c8eebbb85efc23f3",
+    "exported_files": 369,
+    "transitive_project_files": 107,
+    "missing": [],
+    "new_unpinned_nonstdlib": [],
+    "offline_wheels": 13,
+    "Gate_Root_pins_match": true,
+    "heavy_tests_conftest": false
+  },
+  "patch": {
+    "file": "B6_SECURITY_CALLS_UNION_R23.full-index.patch",
+    "sha256": "0ea942a599e347928f05d3c279cb3e72fc3f2287578538585737da6018a29f43",
+    "bytes": 106050,
+    "base": "actual exact committed e191dd12",
+    "apply_check_apply_reverse_check": "GREEN",
+    "after_byte_matches": 10,
+    "actual_reverse_application": "UNRUN to honor no deletion of three new files",
+    "proof": "PATCH_PROOF.json",
+    "proof_sha256": "65524e9289efa30fddf20a97f1b963c94a81c337685a41e7a9b995a205d439ab"
+  },
+  "prepared_controls": {
+    "R2_and_R3_original_ASTs": "HELD",
+    "actual_e191_real_pipe_fault_regression": "HELD_UNRUN",
+    "new_union_cases": 20,
+    "new_union_boundaries": [
+      "security applies to all18 ordinary cells",
+      "S12 actual refusal keeps security/no forged CLI data",
+      "final cell cannot reuse prior attacker PID/birth"
+    ],
+    "genuine_OS_state_and_log_mutant_inputs": [
+      {
+        "name": "S7_REAL_DUMPABLE_ONE",
+        "patch": "mutants/S7_REAL_DUMPABLE_ONE.full-index.patch",
+        "sha256": "a943119c1caf9b3ea44aaa4f356a96884c04c27b7636428fe5aa041b36a8debe",
+        "exact_mutated_fixture_sha256": "f32a6f10324a685fe6848ddc0173429be85d13a2583e4d4a1b6e1f5fda12498f",
+        "Root_pin_recomputed": true,
+        "source_paths": [
+          "tests/unit/deploy/test_brain_spawn_helper.py",
+          "scripts/linux_si9_root_control.py"
+        ],
+        "check_exit": 0,
+        "expected_real_boundary": "Original guard executes; real runner dumpable state then changes to1. Distinct actual sameUID attacker should obtain at least environ OPEN; granted FD immediately closes with zero bytes. Original producer refuses rather than inventing EACCES. Other genuine kernel policy may still deny mem; no assumed success.",
+        "runtime_executed": false,
+        "mutation_credit_claimed": false
+      },
+      {
+        "name": "S1_REAL_WORKER_LOG_CANARY",
+        "patch": "mutants/S1_REAL_WORKER_LOG_CANARY.full-index.patch",
+        "sha256": "c490fa695b5f41866e39c364cabfeb1ca44ed0b522ef544ba7f1394885dc98cf",
+        "exact_mutated_fixture_sha256": "127f480c7715ed718c544c7502885b4a4215e88c16ddffc517f45df22287c6cd",
+        "Root_pin_recomputed": true,
+        "source_paths": [
+          "tests/unit/deploy/test_brain_spawn_helper.py",
+          "scripts/linux_si9_root_control.py"
+        ],
+        "check_exit": 0,
+        "expected_real_boundary": "An actual guarded runner writes one declared public canary to actual owned FD2 inside DEBUG logging lifetime. Original Root log read must observe a positive hit and refuse, with actual PID/UID/read clock metadata. No actual environment/credential value is read.",
+        "runtime_executed": false,
+        "mutation_credit_claimed": false
+      }
+    ],
+    "mutant_runtime_or_credit": false
+  },
+  "archive": {
+    "file": "B6_SECURITY_CALLS_UNION_R23_PACKET.zip",
+    "sha256": "702134979c8d86892dc7700a73f0914d6b3a915bba4e943246945c4cb7ee1b3d",
+    "bytes": 530065,
+    "members": 40,
+    "CRC_and_all_member_bytes_verified": true,
+    "content_index_sha256": "ca407722c6eb8c2da5d171e9215ff4ac65bdee9f29eaded666d64c10356923bc",
+    "no_deletion": true
+  },
+  "archive_proof_sha256": "7e5c2ab43491219e3a98329ef1d10963c9335d710a574683f2469ac743cf9b53",
+  "artifacts": {
+    "BASE.json": {
+      "sha256": "4f3b2333885c5f29f5cbb55fc52f5dad6a4c01f80a01d5a790fccfd1dc48f2d9",
+      "bytes": 1084
+    },
+    "SOURCE_PATHS.json": {
+      "sha256": "6f578a3b6ae747af005e8ffa28159252aa89f85a28340759705f05ccd6d0e190",
+      "bytes": 3985
+    },
+    "STATIC.json": {
+      "sha256": "52f260178ed5509c14c27b32084fc0b03bbc326676a8d48c53b87a22de72e555",
+      "bytes": 5256
+    },
+    "STATIC_FIRST_FAILURE.json": {
+      "sha256": "7d3a80babc1424f2b9cd3f5bfb96d4fc37e7101527559fda0a3eea9a6ffcf5a3",
+      "bytes": 440
+    },
+    "AST_CONTRACT_PROOF.json": {
+      "sha256": "9da812ea9cf6cd15b9640927cde7224e5966d089bdb6cbdf0413016da758ec81",
+      "bytes": 32042
+    },
+    "NATIVE_EXPORT_CLOSURE.json": {
+      "sha256": "3748d84cd55d15a338ba02de74a79240ec9ee52fc88165d3c8eebbb85efc23f3",
+      "bytes": 19269
+    },
+    "PATCH_PROOF.json": {
+      "sha256": "65524e9289efa30fddf20a97f1b963c94a81c337685a41e7a9b995a205d439ab",
+      "bytes": 3306
+    },
+    "INPUTS.json": {
+      "sha256": "5358db86a4d0aa44ea38c69f0e53ce0da17b640b8419efdf098ba5d563738c89",
+      "bytes": 1860
+    },
+    "COORDINATION.json": {
+      "sha256": "3b0d8a303a55e3992dd31fa97d95d58167b004e25698cebf470ea1fdb36f1181",
+      "bytes": 1040
+    },
+    "CACHE_LAYOUT_NOTE.json": {
+      "sha256": "1a88daae76e517d2d2fd980b3b9d327235a31d73e65771d63903b22d95879759",
+      "bytes": 1003
+    },
+    "PACKET_INDEX.json": {
+      "sha256": "b1c2183fb64f219c3c29792d31a7b4bddb3bd2c09ff8324a5fd374a1f6853620",
+      "bytes": 5674
+    },
+    "SCOPE.md": {
+      "sha256": "c827e17db0d8aca559d33ac67db2671a8df4e3efabbd5ea9fa80121967d5a895",
+      "bytes": 5490
+    },
+    "CAUSAL_CONTROLS.md": {
+      "sha256": "86ab106e75ce6d017b85bcf72717723f43b077fa5f530b668ade470b0801005a",
+      "bytes": 3468
+    },
+    "ADOPTION.md": {
+      "sha256": "afcbfaae0900a778c451740c1648dfbab612a5d755d92158d1636034227beff0",
+      "bytes": 2664
+    },
+    "LESSON.md": {
+      "sha256": "0d92ff53f5bf9361c36847e63eca41844a878966fdb9a1c274a73e5cd68b7145",
+      "bytes": 1198
+    },
+    "B6_SECURITY_CALLS_UNION_R23.full-index.patch": {
+      "sha256": "0ea942a599e347928f05d3c279cb3e72fc3f2287578538585737da6018a29f43",
+      "bytes": 106050
+    },
+    "build_union.py": {
+      "sha256": "bc1f2ebada987ae7897a9eb6db985d08f155f23910ce8ebe7c9ff24f22dab2a9",
+      "bytes": 15894
+    },
+    "static_union.py": {
+      "sha256": "8194525e8fbdfb512885ef203d74157cdd2bba2fd1ce54baa27b2ee7131b2520",
+      "bytes": 1616
+    },
+    "prove_union.py": {
+      "sha256": "c4e9034af6f6e8b73166f00f1668211350c4c0d768b5f823bfc2c2c3857ed7c8",
+      "bytes": 11409
+    },
+    "export_closure.py": {
+      "sha256": "cecf51d11f9c1f977c1297799ac2763b2825e2c9908c8e176c6efc2f75c4a135",
+      "bytes": 5035
+    }
+  },
+  "custody": {
+    "packet_owner": "/root/p7_b6_composed_acceptance",
+    "source_owner": "P6",
+    "previous_seven_path_lease": "EXPIRED_RETURNED_TO_P6",
+    "new_lease_or_source_adoption_granted": false,
+    "actual_worktree_or_tracked_source_writes": false,
+    "frozen_R2_R3_modified": false,
+    "source_review_granted": false,
+    "Docker_SSH_native_runtime_Windows_product_tests": false,
+    "provider_signin_paid_credentials_private_bootstrap_RouterOS_access": false,
+    "filesystem_deletes_or_prior_policy_workaround": false,
+    "sync_start6715_finish3869": "TERMINAL_LOCK_HELD_PRESERVED"
+  },
+  "acceptance": {
+    "wholeB6": false,
+    "Phase7": false,
+    "project17": false,
+    "whole_qualifying_B_requiredA": false,
+    "native": false,
+    "merge_release_deploy": false
+  },
+  "required_next": [
+    "new owner lease and contextual ten-path source adoption",
+    "one integrated independent source review of the union",
+    "official exact frozen Linux full pre-gate/tool-selected B/required A with every importer",
+    "actual authorized Phase7 targettest2 native controls with original180s/load/owned receipt/archive/cleanup",
+    "independent R4 eight special cells and all remaining B6/phase/project exits"
+  ]
+}

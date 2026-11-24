@@ -49,6 +49,7 @@ BEHAVIOUR_KEYS: Final = frozenset(
         "read_stdin",
         "raise_signal",
         "rss_allocate_bytes",
+        "hold_on_stdout_close",
     }
 )
 PROCESS_KINDS: Final = frozenset({"call", "watch", "status", "version"})
@@ -58,7 +59,9 @@ CONFIG_SUFFIX: Final = ".json"
 LAUNCHER_MODE: Final = 0o755
 SHEBANG_MAX_BYTES: Final = 256
 """Linux 5.1 and later read at most 256 bytes of a ``#!`` line (BINPRM_BUF_SIZE)."""
-_BOOLEAN_KEYS: Final = frozenset({"ignore_sigterm", "grandchild_setsid", "read_stdin"})
+_BOOLEAN_KEYS: Final = frozenset(
+    {"ignore_sigterm", "grandchild_setsid", "read_stdin", "hold_on_stdout_close"}
+)
 _COUNT_KEYS: Final = frozenset({"stderr_flood_bytes", "stdout_flood_bytes", "rss_allocate_bytes"})
 RSS_ALLOCATION_MAX_BYTES: Final = 1537 * 1024 * 1024
 
@@ -182,7 +185,7 @@ def write_fake(
                 "behaviour": chosen,
                 "env_allow": list(env_allow(provider)),
                 "ready_fd": ready_fd,
-                "ready_path": None if ready_path is None else str(ready_path),
+                **({"ready_path": str(ready_path)} if ready_path is not None else {}),
             },
             sort_keys=True,
         ),

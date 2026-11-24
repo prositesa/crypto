@@ -1,0 +1,109 @@
+{
+  "head": "ec2d3cea04b76ebaba0b2b26d5803f04dc272741",
+  "scope": "CACHE_ONLY_NO_TRACKED_WRITES_NO_RUNTIME",
+  "inputs": {
+    "tests/unit/service/test_native_paper_fill_protection.py": {
+      "sha256": "76af610bc06ca5810a8dc1d1e307f83ef8bd163a4fcee8fac17ff27cf0b44fdf",
+      "bytes": 47797
+    },
+    "src/trader/sys/service/paper_plans.py": {
+      "sha256": "6b32f8fc52d99663b50aca78ceba6ce82bbceee67b95d3002142df040f013ebf",
+      "bytes": 34098
+    },
+    "src/trader/store/repos/paper_risk.py": {
+      "sha256": "af7b07144f028c1e82a2862ade0128dd697f5da2336adbe3b62bb59a9a2e871a",
+      "bytes": 168052
+    }
+  },
+  "return_none_sites": [
+    {
+      "function": "_prices",
+      "return_lineno": 496,
+      "return_source": "return None"
+    },
+    {
+      "function": "_prices",
+      "return_lineno": 500,
+      "return_source": "return None"
+    },
+    {
+      "function": "_prices",
+      "return_lineno": 511,
+      "return_source": "return None"
+    },
+    {
+      "function": "_build_planned",
+      "return_lineno": 525,
+      "return_source": "return None"
+    },
+    {
+      "function": "_build_planned",
+      "return_lineno": 532,
+      "return_source": "return None"
+    },
+    {
+      "function": "_build_planned",
+      "return_lineno": 540,
+      "return_source": "return None"
+    },
+    {
+      "function": "_build_planned",
+      "return_lineno": 543,
+      "return_source": "return None"
+    },
+    {
+      "function": "_build_planned",
+      "return_lineno": 552,
+      "return_source": "return None"
+    },
+    {
+      "function": "inputs",
+      "return_lineno": 250,
+      "return_source": "return None"
+    },
+    {
+      "function": "inputs",
+      "return_lineno": 260,
+      "return_source": "return None"
+    },
+    {
+      "function": "inputs",
+      "return_lineno": 266,
+      "return_source": "return None"
+    },
+    {
+      "function": "inputs",
+      "return_lineno": 284,
+      "return_source": "return None"
+    },
+    {
+      "function": "inputs",
+      "return_lineno": 287,
+      "return_source": "return None"
+    }
+  ],
+  "monitoring_contract": {
+    "docs": "C:/Python314/Doc/html/library/sys.monitoring.html",
+    "docs_sha256": "41bb7581f3a110ad10fbf31f2b9bce21fd1c0ab569a0e3480eba8a00a4d57d17",
+    "PY_RETURN": "immediately before return; callee frame on stack; args code,offset,retval",
+    "PY_YIELD": "distinct event, disabled",
+    "registration": "own one free0..5 ID, no global events, exactly3 local PY_RETURN masks",
+    "retirement": "local0/unregister/free onlyownedID; Python3.14 free_tool_id calls clear_tool_id",
+    "no_actual_monitor_or_product_execution_on_windows": true
+  },
+  "cache_static_worker_import_compatibility": {
+    "src/trader/sys/service/paper_plans.py": {
+      "_prices": true,
+      "_build_planned": true,
+      "inputs": true
+    },
+    "src/trader/store/repos/paper_risk.py": {
+      "verify": true,
+      "_economic": true,
+      "from_bytes": true,
+      "_next_machine": true,
+      "_advance_risk": true
+    }
+  },
+  "tracked_status": ""
+}

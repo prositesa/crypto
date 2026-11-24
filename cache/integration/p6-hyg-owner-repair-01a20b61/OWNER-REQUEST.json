@@ -1,0 +1,102 @@
+{
+  "P5_contextual_patch": {
+    "base": "ec2d3cea04b76ebaba0b2b26d5803f04dc272741",
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-hyg-owner-repair-01a20b61\\assembly-v1\\p5\\HYG_SEVEN_OWNER_REPAIR.patch",
+    "sha256": "d89f899af8253a0bae060b9ec415026ffd78004070e045c5f47dc63a46870c50"
+  },
+  "P5_current_active_performance_product": "0959cfdaa493e63b5fed248ef076b3b6b8840f4c",
+  "Root_contextual_patch": {
+    "base": "c7c1ca418cb48260afd7052e2ec0f19489d58fee",
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-hyg-owner-repair-01a20b61\\assembly-v1\\root\\HYG_SEVEN_OWNER_REPAIR.patch",
+    "sha256": "1baa6471aa180ec034a63eac3a81506032d2c63a5f83c4bb93fb10e593961168"
+  },
+  "active_performance_source_context_proof": {
+    "exact4_paths": [
+      "src/trader/store/repos/paper.py",
+      "src/trader/store/repos/paper_risk.py",
+      "tests/unit/service/test_native_paper_system_journal.py",
+      "tests/unit/store/test_system_incremental_after_own_full.py"
+    ],
+    "overlap_with_requested8": [],
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-system-source-reuse-20261124\\source-contract-proof-ec2.json",
+    "sha256": "9b7a9c6d226db1ff3f88efe13ab727d6a2b5cf159d4035130a07d01a18b6320f"
+  },
+  "actual_before_contexts": {
+    "src/trader/admin/ctl/paper_clock_binding.py": {
+      "P5_ec2d3_before_sha256": "03e5339bb3a0eb7a2719cbb89557d6163a34499e79e6c2e203695a0d5f1d723d",
+      "Root_c7c_before_sha256": "03e5339bb3a0eb7a2719cbb89557d6163a34499e79e6c2e203695a0d5f1d723d",
+      "same_bytes": true
+    },
+    "src/trader/risk/native_paper.py": {
+      "P5_ec2d3_before_sha256": "9b55b102b31c83884e3e161c525e9218863d13eb6e6b3f22d4d4eb650f1458b6",
+      "Root_c7c_before_sha256": "aa7e176dbeaacfb456cc5391b93c71c86e5bd55e967bad43e2487e3fa791ee6c",
+      "same_bytes": false
+    },
+    "src/trader/risk/paper_protection.py": {
+      "P5_ec2d3_before_sha256": "3f044720b18c6f207eda684e45f42d47e291d912ea1da5ed4c9dbe2d621a2774",
+      "Root_c7c_before_sha256": "3f044720b18c6f207eda684e45f42d47e291d912ea1da5ed4c9dbe2d621a2774",
+      "same_bytes": true
+    },
+    "src/trader/sys/service/paper_clock.py": {
+      "P5_ec2d3_before_sha256": "4ee2d60f995573e3fdb550b5e49af2fdd068f88cc87c1e9d46eb6c8d90a2cec5",
+      "Root_c7c_before_sha256": "4ee2d60f995573e3fdb550b5e49af2fdd068f88cc87c1e9d46eb6c8d90a2cec5",
+      "same_bytes": true
+    },
+    "src/trader/sys/service/paper_financial_source.py": {
+      "P5_ec2d3_before_sha256": "e36b143140c2b467b2744f0d874eaca27996682a1d4592c005d22567e8ea38b9",
+      "Root_c7c_before_sha256": "d0d3d18bbe3e77e0eabb5414dc02618cef7a43be831d070eec503183398c4ae3",
+      "same_bytes": false
+    },
+    "src/trader/sys/service/paper_protection_source.py": {
+      "P5_ec2d3_before_sha256": "00679fb86e4d7a7d85101075528799f9f20c875c65afc9452b0dc9e23271aac5",
+      "Root_c7c_before_sha256": "2dbe182847af1ab5b6b31261a94b0a07bf1ea85daad244224cfec3688ecfe334",
+      "same_bytes": false
+    },
+    "tests/unit/service/test_native_paper_market_clock.py": {
+      "P5_ec2d3_before_sha256": "89a8bcbaca1ee99101fe2e15dbf59312e8f72eb0c26f3d6e3787c14fcd45c634",
+      "Root_c7c_before_sha256": "89a8bcbaca1ee99101fe2e15dbf59312e8f72eb0c26f3d6e3787c14fcd45c634",
+      "same_bytes": true
+    },
+    "tests/unit/service/test_native_paper_receiver_reads.py": {
+      "P5_ec2d3_before_sha256": "70bed626d336aeeb1c8e8a39b37ded2c32f94c36363122c010192594943c4ab4",
+      "Root_c7c_before_sha256": "70bed626d336aeeb1c8e8a39b37ded2c32f94c36363122c010192594943c4ab4",
+      "same_bytes": true
+    }
+  },
+  "actual_head_review_required_after_adoption": true,
+  "actual_source_same3_other3_difference": "clock_binding/paper_protection/paper_clock equal Root/P5; native_paper/paper_financial_source/paper_protection_source differ and retain separate contextual hunks/inverses",
+  "exact8_paths": [
+    "src/trader/admin/ctl/paper_clock_binding.py",
+    "src/trader/sys/service/paper_clock.py",
+    "src/trader/risk/native_paper.py",
+    "src/trader/risk/paper_protection.py",
+    "src/trader/sys/service/paper_financial_source.py",
+    "src/trader/sys/service/paper_protection_source.py",
+    "tests/unit/service/test_native_paper_market_clock.py",
+    "tests/unit/service/test_native_paper_receiver_reads.py"
+  ],
+  "frozen_manifest": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-hyg-owner-repair-01a20b61\\assembly-v1\\MANIFEST.json",
+    "sha256": "cb6c95aae99abfcba0e9d964627b41dbdd7f50fe0dea03377adaaeb783a39e11"
+  },
+  "frozen_source_guard_sha256": "4bf5aa8aee12fc0c5155d6b678aa635dbe4a70a239601d1cb512b2d430ba70f4",
+  "genuine_Linux_controls": {
+    "Clock": "genuine held-reader identity; closed value/reader; retained-session cancellation and real close failure",
+    "Dispatcher": "actual manual P4 setting FULL/outcome and observer cancellation after FULL, preserving actual Task/lease callbacks",
+    "Receiver": "same actual issued-loan/Task duplicate scope refusal; genuine wrong-source rejection remains; captured map empties only in original finally",
+    "Receiver_followups_proposed_only": "held-read caller withdrawal, source revocation/finally, pending-map quiescence/READY/S9/reopen. No implementation/pass of these three claimed.",
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-hyg-owner-repair-01a20b61\\assembly-v1\\LINUX-CONTROLS.json",
+    "sha256": "edd3b606d94f606da9721e2010230a3229cd91c0a844ae8fc557181f7485bce4"
+  },
+  "old_actual7_context_proof": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-risk-config-cycle-context-01a20b61\\tracked-adoption-v1\\HYG-UNTOUCHED-SUBJECT-CONTEXT.json",
+    "sha256": "3a3194a7e4c888801101796305723758b2bbf78ca613d4220ce08a06a1184fa6"
+  },
+  "ordinary_lookup_owner_question": "P5 approves exact existing Sys immutable callback table ownership and constructor/import availability behavior; no new permission marker/seal/actor id map. This is a proposal, not a release.",
+  "package_bytes_frozen": true,
+  "release_order": "Independent clock3 can be released/adopted separately; other exact regions need P5 explicit release. No whole financial-file substitution.",
+  "shared_rule_ignore_grant_or_waiver": false,
+  "short_HANDOFF_evidence_row": "P6 HYG8 CACHE owner request: manifest cb6c95aa, Root patch 1baa6471, P5 patch d89f899a; combined static8 in both contexts GREEN. Six protected subjects and two existing tests only; no lease or runtime. Preserve real Clock/Task/loan/Writer/FULL. P5 bounded release, SAME review and genuine Linux lifetime controls remain required; exact paths and disjoint proof: p6-hyg-owner-repair-01a20b61/OWNER-REQUEST.json.",
+  "status": "FROZEN_CACHE_PROPOSAL_OWNER_RELEASE_REQUEST_NO_SOURCE_GRANT",
+  "tracked_source_branch_lease_or_runtime": false
+}

@@ -53,7 +53,7 @@ STDERR_FD: Final = 2
 READY: Final = b"R"
 """The one byte a fake writes to its ``ready_fd`` once every output byte is written."""
 CONFIG_KEYS: Final = frozenset(
-    {"format", "fixture", "observe", "behaviour", "env_allow", "ready_fd", "ready_path"}
+    {"format", "fixture", "observe", "behaviour", "env_allow", "ready_fd"}
 )
 BEHAVIOUR_KEYS: Final = frozenset(
     {
@@ -65,6 +65,7 @@ BEHAVIOUR_KEYS: Final = frozenset(
         "read_stdin",
         "raise_signal",
         "rss_allocate_bytes",
+        "hold_on_stdout_close",
     }
 )
 PROCESS_KINDS: Final = frozenset({"call", "watch", "status", "version"})
@@ -244,7 +245,7 @@ def _config(argv: list[str]) -> _Plan:
     if len(argv) < 3 or argv[1] != "--config":
         raise FakeConfigError("usage: fake_cli.py --config <config.json> [arguments ...]")
     config = _json(argv[2])
-    if set(config) != CONFIG_KEYS or config["format"] != FORMAT:
+    if set(config) not in (CONFIG_KEYS, CONFIG_KEYS | {"ready_path"}) or config["format"] != FORMAT:
         raise FakeConfigError("the config is not the one write_fake writes")
     behaviour, env_allow = config["behaviour"], config["env_allow"]
     observe, ready_fd = config["observe"], config["ready_fd"]
@@ -254,8 +255,10 @@ def _config(argv: list[str]) -> _Plan:
         raise FakeConfigError("env_allow must be a list of names")
     if observe is not None and not isinstance(observe, str):
         raise FakeConfigError("observe must be a path or null")
-    ready_path = config["ready_path"]
-    if ready_path is not None and (type(ready_path) is not str or not Path(ready_path).is_absolute()):
+    ready_path = config.get("ready_path")
+    if ready_path is not None and (
+        type(ready_path) is not str or not Path(ready_path).is_absolute()
+    ):
         raise FakeConfigError("ready_path must be an absolute public test notice or null")
     if ready_fd is not None and (type(ready_fd) is not int or ready_fd <= STDERR_FD):
         raise FakeConfigError("ready_fd must be a descriptor above the standard streams")
@@ -266,7 +269,19 @@ def _config(argv: list[str]) -> _Plan:
     given = fixture["input"]
     if not isinstance(given, dict) or given.get("kind") not in PROCESS_KINDS:
         raise FakeConfigError("only call, watch, status and version fixtures are processes")
-    return _Plan(fixture, given, argv[3:], behaviour, frozenset(env_allow), observe, ready_fd, ready_path)
+    return _Plan(
+        fixture, given, argv[3:], behaviour, frozenset(env_allow), observe, ready_fd, ready_path
+    )
+
+
+def _stdout_flood(behaviour: dict[str, object]) -> None:
+    try:
+        _flood(1, _count(behaviour, "stdout_flood_bytes"))
+    except BrokenPipeError:
+        if not _flag(behaviour, "hold_on_stdout_close"):
+            raise
+        # S21 remains alive after the REAL drainer closes its capped pipe, so
+        # the original session cancellation/IMAGE termination owns its ending.
 
 
 def main(argv: list[str]) -> int:
@@ -291,7 +306,7 @@ def main(argv: list[str]) -> int:
         )
     _flood(2, _count(behaviour, "stderr_flood_bytes"))
     _write_all(1, "".join(f"{line}\n" for line in stdout_lines).encode("utf-8"))
-    _flood(1, _count(behaviour, "stdout_flood_bytes"))
+    _stdout_flood(behaviour)
     _write_all(2, "".join(f"{line}\n" for line in stderr_lines).encode("utf-8"))
     ready_fd = plan.ready_fd
     if ready_fd is not None:

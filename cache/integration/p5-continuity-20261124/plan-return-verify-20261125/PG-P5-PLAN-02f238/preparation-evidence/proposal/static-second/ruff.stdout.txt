@@ -1,0 +1,37 @@
+complex-structure: `start` is too complex (13 > 12)
+   --> tests\unit\service\test_native_paper_fill_protection.py:157:9
+    |
+155 |             self._availability = "UNKNOWN_DISASSEMBLY"
+156 |
+157 |     def start(self) -> bool:
+    |         ^^^^^
+158 |         """Reserve one free monitoring ID; failure leaves diagnostics UNKNOWN."""
+159 |         if self._attempted:
+    |
+
+unused-variable: Local variable `local_values` is assigned to but never used
+   --> tests\unit\service\test_native_paper_fill_protection.py:243:21
+    |
+241 |             self._callback_faults += 1
+242 |         finally:
+243 |             frame = local_values = owner = None
+    |                     ^^^^^^^^^^^^
+244 |             if self._callbacks >= 24 or len(self._rows) >= 12:
+245 |                 reason = "CALLBACK_BUDGET" if self._callbacks >= 24 else "NONE_ROW_BUDGET"
+    |
+help: Remove assignment to unused variable `local_values`
+
+unused-variable: Local variable `owner` is assigned to but never used
+   --> tests\unit\service\test_native_paper_fill_protection.py:243:36
+    |
+241 |             self._callback_faults += 1
+242 |         finally:
+243 |             frame = local_values = owner = None
+    |                                    ^^^^^
+244 |             if self._callbacks >= 24 or len(self._rows) >= 12:
+245 |                 reason = "CALLBACK_BUDGET" if self._callbacks >= 24 else "NONE_ROW_BUDGET"
+    |
+help: Remove assignment to unused variable `owner`
+
+Found 3 errors.
+No fixes available (2 hidden fixes can be enabled with the `--unsafe-fixes` option).

@@ -1,0 +1,45 @@
+{
+  "CRC_and_every_archived_member_byte_verified": true,
+  "all_other_code_oracle_nativepins_held": true,
+  "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P6-B6-PIPE-MUTANT-20261125.zip",
+  "archive_sha256": "6a37a43d291ed00c16ef7f84a6ef14f181efc98f858470bef3108151253c3bb0",
+  "attached_source_retained": true,
+  "causal_reason": "Second pipe constructor raises EMFILE before the restored pre-fix try/finally. The genuine first pipe FD birth identity remains live, so the unchanged original test fails its FD identity assertion before any fork or Root-role effects.",
+  "failure": {
+    "fingerprint": "95287869b91b08999d2334f4e8a849316ac65d72e228f3288650428c1799e501",
+    "id": "tests/unit/scaffold/test_linux_gate_brain_composed.py::test_partial_worker_pipe_acquisition_retires_the_first_owned_pair",
+    "kind": "failed",
+    "lines": [
+      "E   assert (14, 9398) != (14, 9398)",
+      "E    +  where (14, 9398) = _descriptor_identity(12)"
+    ]
+  },
+  "fixed21_green_reused_archive": "a5ae227256483dae52c245a52b38da890903a9d4cbf647e17abf5565d26dad8f",
+  "fixed21_replayed": false,
+  "literal_failure_location": "tests/unit/scaffold/test_linux_gate_brain_composed.py:64",
+  "native_SSH_Rootcase_fullqual_or_Windows_producttests": false,
+  "native_eligible": false,
+  "never_merge": true,
+  "oracle_owned_cleanup": "Existing identity-checked finally closes only the two measured own-pipe births; socket context owns listener. No secondary cleanup failure appears as the terminal failure. No global FD/process cleanup was used.",
+  "outcomes": {
+    "failed": 1
+  },
+  "owned_containers_remaining": [],
+  "owned_freeze_created": false,
+  "phase_release_deploy": "OPEN",
+  "pytest_process_seconds": 2.6,
+  "runtime_source_head": "eb527d60096a482acb9ea8157c6b66c28e8cbef3",
+  "scope": "ONE original DIAG selector, NOT qualifying",
+  "selector": "tests/unit/scaffold/test_linux_gate_brain_composed.py::test_partial_worker_pipe_acquisition_retires_the_first_owned_pair",
+  "source_before_after_clean_and_exact": true,
+  "status": "CAUSAL_MUTANT_KILLED_BY_GENUINE_OWNED_FD_IDENTITY_ASSERTION",
+  "stderr": "",
+  "target": "x86",
+  "underlying_tool_findings_preserved": [
+    "step pytest-B failed with exit 1",
+    "step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+    "failed: tests/unit/scaffold/test_linux_gate_brain_composed.py::test_partial_worker_pipe_acquisition_retires_the_first_owned_pair"
+  ],
+  "underlying_tool_verdict": "RED",
+  "unique_archive_members": 6
+}

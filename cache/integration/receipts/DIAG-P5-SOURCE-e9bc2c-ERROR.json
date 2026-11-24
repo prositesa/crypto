@@ -1,0 +1,41 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P5-SOURCE-e9bc2c-ERROR",
+ "label": "DIAG-P5-SOURCE-e9bc2c-ERROR",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "DIAG-P5-SOURCE-e9bc2c-ERROR",
+  "--",
+  "tests/unit/service/test_native_paper_system_journal.py::test_genuine_system_post_full_source_error_accounts_and_retires_original_work"
+ ],
+ "before": {
+  "utc": "2026-11-24T21:39:17Z",
+  "head": "e9bc2c027613fd8de95976f004ea70d20537808b",
+  "tree": "39423692213b4eeb239e64c02d5fc18fc726ad7a",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2698,
+  "tracked_index_sha256": "c0373856a669626415e58328233fbb565a13c5be55ed772a88414149050a5f9e"
+ },
+ "after": {
+  "utc": "2026-11-24T21:40:52Z",
+  "head": "e9bc2c027613fd8de95976f004ea70d20537808b",
+  "tree": "39423692213b4eeb239e64c02d5fc18fc726ad7a",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2698,
+  "tracked_index_sha256": "c0373856a669626415e58328233fbb565a13c5be55ed772a88414149050a5f9e"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 0,
+ "result_lines": [
+  "GREEN DIAG-P5-SOURCE-e9bc2c-ERROR: pytest-B"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 240836
+}

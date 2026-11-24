@@ -89,6 +89,7 @@ _PTY_READY: Final = b"P"
 _REFUSAL: Final = b"F"
 _ACK_UID: Final = b"A"
 _FAILED: Final = b"E"
+_EXEC_FAILED: Final = b"X"
 _CANCEL: Final = b"C"
 _NANOSECONDS: Final = 1_000_000_000
 _MILLISECONDS: Final = 1_000_000
@@ -1220,7 +1221,13 @@ def _bridge_main(context: int, notice: int) -> None:
         _close_except({0, 1, 2, notice})
         os.write(notice, _READY)
         # This exact plan came from the root-owned sealed descriptor, not request argv.
-        os.execve(plan.binary, (plan.binary, *plan.argv), plan.env)  # noqa: S606
+        try:
+            os.execve(plan.binary, (plan.binary, *plan.argv), plan.env)  # noqa: S606
+        except OSError:
+            # Only an actual target execve syscall failure gets this private marker.
+            # Identity/context/wrapper/clock/preparation failures retain _FAILED.
+            os.write(notice, _EXEC_FAILED)
+            os._exit(127)
     except BaseException:  # noqa: BLE001 - fork/exec child must exit without root traceback/data.
         try:
             os.write(notice, _FAILED)
@@ -1244,7 +1251,7 @@ def _ready(child: _Child, connection: socket.socket, clock: ClockPort) -> None:
         if not part:
             break
         data.extend(part)
-        if data == _READY + _FAILED:
+        if data == _READY + _EXEC_FAILED:
             raise SpawnFailedError(child)
         if len(data) > len(_READY):
             raise HelperError("restricted exec failed")

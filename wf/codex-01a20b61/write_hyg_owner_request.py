@@ -1,0 +1,22 @@
+from __future__ import annotations
+import hashlib
+import json
+from pathlib import Path
+
+REPO=Path('C:/Users/NSDAA/CRYPTO');AREA=REPO/'.cache/integration/p6-hyg-owner-repair-01a20b61';PACK=AREA/'assembly-v1'
+SHA=lambda raw:hashlib.sha256(raw).hexdigest()
+assert SHA((PACK/'MANIFEST.json').read_bytes())=='cb6c95aae99abfcba0e9d964627b41dbdd7f50fe0dea03377adaaeb783a39e11'
+manifest=json.loads((PACK/'MANIFEST.json').read_bytes());guard=json.loads((PACK/'SOURCE-GUARD.json').read_bytes())
+context_path=REPO/'.cache/integration/p6-risk-config-cycle-context-01a20b61/tracked-adoption-v1/HYG-UNTOUCHED-SUBJECT-CONTEXT.json'
+context=json.loads(context_path.read_bytes())
+active_path=REPO/'.cache/integration/p5-system-source-reuse-20261124/source-contract-proof-ec2.json'
+active=json.loads(active_path.read_bytes());requested=[row['path'] for row in manifest['eight_regions']]
+assert len(requested)==8 and not (set(requested)&set(active))
+before={}
+for path in requested:
+    root=manifest['variants']['root']['exact8_paths'][path]['before_sha256'];p5=manifest['variants']['p5']['exact8_paths'][path]['before_sha256']
+    before[path]={'Root_c7c_before_sha256':root,'P5_ec2d3_before_sha256':p5,'same_bytes':root==p5}
+row='P6 HYG8 CACHE owner request: manifest cb6c95aa, Root patch 1baa6471, P5 patch d89f899a; combined static8 in both contexts GREEN. Six protected subjects and two existing tests only; no lease or runtime. Preserve real Clock/Task/loan/Writer/FULL. P5 bounded release, SAME review and genuine Linux lifetime controls remain required; exact paths and disjoint proof: p6-hyg-owner-repair-01a20b61/OWNER-REQUEST.json.'
+record={'status':'FROZEN_CACHE_PROPOSAL_OWNER_RELEASE_REQUEST_NO_SOURCE_GRANT','short_HANDOFF_evidence_row':row,'frozen_manifest':{'path':str(PACK/'MANIFEST.json'),'sha256':SHA((PACK/'MANIFEST.json').read_bytes())},'frozen_source_guard_sha256':SHA((PACK/'SOURCE-GUARD.json').read_bytes()),'exact8_paths':requested,'Root_contextual_patch':{'path':manifest['variants']['root']['combined_patch_path'],'sha256':manifest['variants']['root']['combined_patch_sha256'],'base':manifest['variants']['root']['base_head']},'P5_contextual_patch':{'path':manifest['variants']['p5']['combined_patch_path'],'sha256':manifest['variants']['p5']['combined_patch_sha256'],'base':manifest['variants']['p5']['base_head']},'actual_before_contexts':before,'actual_source_same3_other3_difference':'clock_binding/paper_protection/paper_clock equal Root/P5; native_paper/paper_financial_source/paper_protection_source differ and retain separate contextual hunks/inverses','P5_current_active_performance_product':guard['P5_active_product'],'active_performance_source_context_proof':{'path':str(active_path),'sha256':SHA(active_path.read_bytes()),'exact4_paths':list(active),'overlap_with_requested8':[]},'old_actual7_context_proof':{'path':str(context_path),'sha256':SHA(context_path.read_bytes())},'genuine_Linux_controls':{'path':str(PACK/'LINUX-CONTROLS.json'),'sha256':SHA((PACK/'LINUX-CONTROLS.json').read_bytes()),'Clock':'genuine held-reader identity; closed value/reader; retained-session cancellation and real close failure','Dispatcher':'actual manual P4 setting FULL/outcome and observer cancellation after FULL, preserving actual Task/lease callbacks','Receiver':'same actual issued-loan/Task duplicate scope refusal; genuine wrong-source rejection remains; captured map empties only in original finally','Receiver_followups_proposed_only':'held-read caller withdrawal, source revocation/finally, pending-map quiescence/READY/S9/reopen. No implementation/pass of these three claimed.'},'ordinary_lookup_owner_question':'P5 approves exact existing Sys immutable callback table ownership and constructor/import availability behavior; no new permission marker/seal/actor id map. This is a proposal, not a release.','release_order':'Independent clock3 can be released/adopted separately; other exact regions need P5 explicit release. No whole financial-file substitution.','package_bytes_frozen':True,'shared_rule_ignore_grant_or_waiver':False,'tracked_source_branch_lease_or_runtime':False,'actual_head_review_required_after_adoption':True}
+target=AREA/'OWNER-REQUEST.json';assert not target.exists();target.write_bytes((json.dumps(record,indent=2,sort_keys=True)+'\n').encode())
+print(json.dumps({'owner_request_path':str(target),'owner_request_sha256':SHA(target.read_bytes()),'frozen_manifest_sha256':SHA((PACK/'MANIFEST.json').read_bytes()),'paths':len(requested),'active_P5_overlap':False}))

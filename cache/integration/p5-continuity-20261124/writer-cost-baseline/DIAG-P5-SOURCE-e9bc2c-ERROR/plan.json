@@ -1,0 +1,60 @@
+{
+  "config": {
+    "head": "e9bc2c027613fd8de95976f004ea70d20537808b",
+    "context_reference": "7e2838cc6e33be51d3b06f397e8c8be823f7d04d",
+    "source": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\system-source-reuse",
+    "test_sha256": "76af610bc06ca5810a8dc1d1e307f83ef8bd163a4fcee8fac17ff27cf0b44fdf",
+    "review_path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-closure-20261123\\review\\p5-system-error-fixture-e9bc2c.json",
+    "review_sha256": "d643a11f890cde74d2dc0bedff6109ff75141693028635e7700591c7c1e3c14b",
+    "pg_result": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-system-source-reuse-20261124\\PG-P5-ERROR-INPUT-e9bc2c\\result.json",
+    "expected_source_changes": [
+      "src/trader/store/repos/paper.py",
+      "src/trader/store/repos/paper_risk.py"
+    ],
+    "expected_test_changes": [
+      "tests/unit/service/test_native_paper_system_journal.py",
+      "tests/unit/store/test_system_incremental_after_own_full.py"
+    ],
+    "label": "DIAG-P5-SOURCE-e9bc2c-ERROR",
+    "target": "x86",
+    "nodes": [
+      "tests/unit/service/test_native_paper_system_journal.py::test_genuine_system_post_full_source_error_accounts_and_retires_original_work"
+    ]
+  },
+  "config_sha256": "fa85d639698f65c8937178436d9ef8ac100cf1d24ea819ef19781d55e0cb1ef2",
+  "head": "e9bc2c027613fd8de95976f004ea70d20537808b",
+  "label": "DIAG-P5-SOURCE-e9bc2c-ERROR",
+  "target": "x86",
+  "before": {
+    "utc": "2026-11-24T21:39:01Z",
+    "head": "e9bc2c027613fd8de95976f004ea70d20537808b",
+    "tree": "39423692213b4eeb239e64c02d5fc18fc726ad7a",
+    "detached": true,
+    "status_porcelain": [],
+    "tracked_files": 2698,
+    "tracked_index_sha256": "c0373856a669626415e58328233fbb565a13c5be55ed772a88414149050a5f9e"
+  },
+  "source": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\system-source-reuse",
+  "source_state": {
+    "utc": "2026-11-24T21:38:59Z",
+    "head": "e9bc2c027613fd8de95976f004ea70d20537808b",
+    "tree": "39423692213b4eeb239e64c02d5fc18fc726ad7a",
+    "detached": false,
+    "status_porcelain": [],
+    "tracked_files": 2698,
+    "tracked_index_sha256": "c0373856a669626415e58328233fbb565a13c5be55ed772a88414149050a5f9e"
+  },
+  "source_code_equals_frozen_head": true,
+  "frozen": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P5-SOURCE-e9bc2c-ERROR",
+  "tools": {
+    "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\qualify.py": "50c090b87961a9316973973c723ccec509547ec99db4bb364457ba24c5ad6144",
+    "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\pregate.py": "15fdb4338dc02e17cba0b00d64136e00f155c1128cb9985a9556f00923d093cc",
+    "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\run_with_receipt.py": "379f315c7b9e48f7474166dace0b93d35c2c16c32ac22312f81b2e899151aec0"
+  },
+  "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+  "node": "tests/unit/service/test_native_paper_fill_protection.py::test_delayed_fill_reaches_durable_cover_or_flat",
+  "nodes": [
+    "tests/unit/service/test_native_paper_system_journal.py::test_genuine_system_post_full_source_error_accounts_and_retires_original_work"
+  ],
+  "router_reason": "Root-authorized exact-source changed controls or before/after performance measurement with actual router load. Explicit source/test delta pinned; original5s/6s and bounded observer overhead NOT_ISOLATED. No phase/native qualification."
+}

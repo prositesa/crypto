@@ -2,7 +2,7 @@ from pathlib import Path
 import ast,hashlib,json,subprocess
 R=Path(__file__).resolve().parent
 S=R/'shadow'
-paths=json.loads((R/'SOURCE_PATHS_PENDING.json').read_text())['paths']
+paths=[row['path'] for row in json.loads((R/'SOURCE_PATHS.json').read_text())]
 h=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
 before={p:h(S/p) for p in paths}
 parsed={p:len(ast.parse((S/p).read_bytes(),filename=p).body) for p in paths}

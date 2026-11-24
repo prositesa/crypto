@@ -1,0 +1,32 @@
+{
+  "all_other_code_source_paths_byteheld": true,
+  "claim_sync": {
+    "claim_commit_already_pushed": "5a6b36d204b3b9393d946b786c92ecef643c0031",
+    "exit": 1,
+    "lock_override": false,
+    "observed": "sync: the sync lock is held (C:\\Users\\NSDAA\\CRYPTO\\.git\\sync-state\\lock)",
+    "result": "LOCK_HELD_PRESERVED",
+    "session": 61231,
+    "terminal": true
+  },
+  "expected_cause": {
+    "cause": "First actual own-UID pipe succeeds, second constructor raises EMFILE before pre-fix try; original first two FD identities remain live. Outer test catches expected EMFILE, then detects leaked identity. Its existing finally closes only the same measured own-FD births; listener context owns its socket.",
+    "expression": "assert _descriptor_identity(descriptor) != identity",
+    "line": 64,
+    "not_acceptable_as_biting": "collection/import/source-pin refusal/Root UID or cap rejection/fork/native gate/deadline failure",
+    "path": "tests/unit/scaffold/test_linux_gate_brain_composed.py",
+    "type": "AssertionError"
+  },
+  "expected_head": "5a6b36d204b3b9393d946b786c92ecef643c0031",
+  "fixture_sha256": "96f1e554126d0e386b236665d32e16872a1cfba900aa6a98332be03d9be365e2",
+  "native_eligible": false,
+  "native_fixture_pin_unmodified": "a3e4e3c91d3b8215c5f0a1ac91ded90f35477cece1f39fb8068663e55142ada2",
+  "never_merge": true,
+  "oracle_entire_file_byteheld_sha256": "9b1812b21d17d343f07953179d3f907ecd74aeeda5cef59eb3c09a4ce16bf565",
+  "prepared_function_AST_inverse_guard_sha256": "8cba819bf8ec1218cc40beec2acc4b0c3fee9126b556f63a16f860cb5a046277",
+  "root_claim": "a175cf06a1ff80b498b13eb3f48ba39403c6755c",
+  "runtime": "UNRUN_BEFORE_THIS_COMMIT",
+  "selector": "tests/unit/scaffold/test_linux_gate_brain_composed.py::test_partial_worker_pipe_acquisition_retires_the_first_owned_pair",
+  "source_base": "e191dd12a31089c465ce56c54016e378a58c9b56",
+  "status": "ACTUAL_NEVER_MERGE_MUTANT_EXACT_FUNCTION_ONLY"
+}

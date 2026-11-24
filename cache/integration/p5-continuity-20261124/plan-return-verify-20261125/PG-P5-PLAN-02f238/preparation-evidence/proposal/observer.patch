@@ -1,0 +1,619 @@
+--- a/tests/unit/service/test_native_paper_fill_protection.py
++++ b/tests/unit/service/test_native_paper_fill_protection.py
+@@ -3,12 +3,15 @@
+ from __future__ import annotations
+ 
+ import asyncio
++import dis
+ import json
++import math
+ import sys
+ import threading
+ import traceback
++from decimal import Decimal
+ from time import perf_counter_ns, thread_time_ns
+-from typing import TYPE_CHECKING, Any
++from typing import TYPE_CHECKING, Any, cast
+ 
+ import pytest
+ 
+@@ -20,9 +23,11 @@
+ from trader.risk.memory_store import InvalidCommit
+ from trader.risk.native_paper import prepare_native_paper_system
+ from trader.store.repos import paper as paper_repository_module
++from trader.store.repos import paper_risk as risk_repository_module
+ from trader.store.repos.events import read_events
+-from trader.store.repos.paper_risk import PaperRiskRepository
++from trader.store.repos.paper_risk import PaperRiskEvent, PaperRiskRepository
+ from trader.store.writer_thread import WriterThread
++from trader.sys.service import paper_plans as plans_module
+ from trader.sys.service import paper_protection_records as records_module
+ from trader.sys.service import paper_protection_source as source_module
+ from trader.sys.service.paper_runtime import NativePaperRuntime
+@@ -38,6 +43,7 @@
+ 
+ if TYPE_CHECKING:
+     from collections.abc import Callable, Iterable, Iterator
++    from types import MethodType
+ 
+     from tests.unit.service.test_native_paper_initial_state import InitialInputs
+     from trader.risk.native_paper import (
+@@ -50,7 +56,7 @@
+     from trader.store.connection import ReaderConnection, WriterConnection
+     from trader.store.repos.events import OutboxEvent
+     from trader.store.repos.paper_protection import PaperProtectionOrigin
+-    from trader.store.repos.paper_risk import PaperRiskEvent
++    from trader.store.repos.paper_risk import PaperRiskPublication, _PaperMachineState
+     from trader_domain.paper_financial import PaperFinancialCut
+     from trader_domain.paper_ports import PaperEngineRecord, PaperSaved
+     from trader_domain.risk_inputs import NativePaperSourceV2
+@@ -59,6 +65,323 @@
+ initial_inputs = delivery.initial_inputs
+ crossing_peer = delivery.crossing_peer
+ __all__ = ["crossing_peer", "initial_inputs"]
++
++
++if TYPE_CHECKING:
++    from types import CodeType, FrameType
++
++
++type _PlanProbeTarget = tuple[CodeType, str, tuple[str, ...]]
++
++
++type _PlanProbeScalar = bool | int | float | str | Decimal | None
++
++
++type _PlanProbePosition = tuple[str, int | None, int | None, int | None, int | None]
++
++
++type _PlanProbeRow = tuple[int, int, int, dict[str, _PlanProbeScalar], tuple[str, ...]]
++
++
++_PLAN_PROBE_SCALARS = (type(None), bool, int, float, str, Decimal)
++
++
++_PLAN_PROBE_ERRORS = (
++    AttributeError,
++    LookupError,
++    TypeError,
++    ValueError,
++    RuntimeError,
++    OSError,
++    MemoryError,
++    ArithmeticError,
++)
++
++
++_PLAN_PROBE_ABSENT = object()
++
++
++class _PlanReturnProbe:
++    """Three local PY_RETURN subscriptions with bounded passive scalar capture."""
++
++    def __init__(self, targets: tuple[_PlanProbeTarget, ...]) -> None:
++        self.repository: object | None = None
++        self._targets = targets
++        self._monitor: Any = None
++        self._tool_id: int | None = None
++        self._reserved_id: int | None = None
++        self._index: dict[CodeType, int] = {}
++        self._positions: list[dict[int, _PlanProbePosition]] = [{}, {}, {}]
++        self._rows: list[_PlanProbeRow] = []
++        self._success_returns = [0, 0, 0]
++        self._none_returns = [0, 0, 0]
++        self._scope_skips = [0, 0, 0]
++        self._callbacks = 0
++        self._post_disable_callbacks = 0
++        self._observed_drops = 0
++        self._callback_faults = 0
++        self._registration_faults = 0
++        self._disable_faults = 0
++        self._cleanup_faults = 0
++        self._timer_faults = 0
++        self._callback_body_ns = 0
++        self._callback_body_max_ns = 0
++        self._disabled = False
++        self._disable_reason: str | None = None
++        self._availability = "NOT_STARTED"
++        self._cleanup = "NOT_REQUIRED"
++        self._configuration_known = False
++        self._attempted = False
++        try:
++            if len(targets) != 3:
++                self._availability = "UNKNOWN_TARGET_CONFIGURATION"
++                return
++            for index, (code, _label, _names) in enumerate(targets):
++                self._index[code] = index
++                for instruction in dis.get_instructions(code, show_caches=True):
++                    position = instruction.positions
++                    self._positions[index][instruction.offset] = (
++                        instruction.opname,
++                        None if position is None else position.lineno,
++                        None if position is None else position.end_lineno,
++                        None if position is None else position.col_offset,
++                        None if position is None else position.end_col_offset,
++                    )
++            self._configuration_known = len(self._index) == 3
++            if not self._configuration_known:
++                self._availability = "UNKNOWN_DUPLICATE_TARGET"
++        except _PLAN_PROBE_ERRORS:
++            self._registration_faults += 1
++            self._availability = "UNKNOWN_DISASSEMBLY"
++
++    def start(self) -> bool:
++        """Reserve one free monitoring ID; failure leaves diagnostics UNKNOWN."""
++        if self._attempted:
++            return False
++        self._attempted = True
++        if not self._configuration_known:
++            return False
++        try:
++            self._monitor = getattr(sys, "monitoring", None)
++            if self._monitor is None:
++                self._availability = "UNKNOWN_MONITORING_UNAVAILABLE"
++                return False
++            if not self._reserve_id():
++                self._availability = "UNKNOWN_NO_FREE_TOOL_ID"
++                return False
++            self._cleanup = "PENDING"
++            self._monitor.register_callback(
++                self._tool_id, self._monitor.events.PY_RETURN, self._callback
++            )
++            for code, _label, _names in self._targets:
++                if self._disabled:
++                    break
++                self._monitor.set_local_events(self._tool_id, code, self._monitor.events.PY_RETURN)
++            if self._disabled:
++                # A concurrent return can exhaust the budget while registration finishes.
++                self._disable_local("REGISTRATION_BUDGET", retry=True)
++        except Exception:  # noqa: BLE001 -- This block calls only the optional diagnostic registration API.
++            self._registration_faults += 1
++            self._availability = "UNKNOWN_REGISTRATION"
++            self.stop()
++            return False
++        else:
++            self._availability = "ACTIVE"
++            return True
++
++    def _reserve_id(self) -> bool:
++        for candidate in range(6):
++            if self._monitor.get_tool(candidate) is not None:
++                continue
++            try:
++                self._monitor.use_tool_id(candidate, "p5-plan-return-probe")
++            except ValueError:
++                # Another actual tool may reserve the previously free ID first.
++                continue
++            self._tool_id = self._reserved_id = candidate
++            return True
++        return False
++
++    def _disable_local(self, reason: str, *, retry: bool = False) -> None:
++        if self._disabled and not retry:
++            return
++        self._disabled = True
++        if self._disable_reason is None:
++            self._disable_reason = reason
++        tool_id = self._tool_id
++        if tool_id is None:
++            return
++        for code, _label, _names in self._targets:
++            try:
++                self._monitor.set_local_events(tool_id, code, 0)
++            except _PLAN_PROBE_ERRORS:
++                self._disable_faults += 1
++
++    def _callback(self, code: CodeType, offset: int, retval: object) -> None:
++        # PY_RETURN frame-stack behavior is documented by CPython's frame_stack test.
++        frame: FrameType | None = None
++        started: int | None = None
++        try:
++            if self._disabled:
++                self._post_disable_callbacks += 1
++                self._observed_drops += 1
++                return
++            self._callbacks += 1
++            try:
++                started = perf_counter_ns()
++            except _PLAN_PROBE_ERRORS:
++                self._timer_faults += 1
++            index = self._index.get(code)
++            if index is None:
++                self._observed_drops += 1
++                return
++            frame = sys._getframe(1)
++            self._capture_return(index, offset, frame, retval)
++        except _PLAN_PROBE_ERRORS:
++            # Only this instrumentation's reads/cache/counters can raise here.
++            self._callback_faults += 1
++        finally:
++            frame = None
++            if self._callbacks >= 24 or len(self._rows) >= 12:
++                reason = "CALLBACK_BUDGET" if self._callbacks >= 24 else "NONE_ROW_BUDGET"
++                self._disable_local(reason)
++            if started is not None:
++                try:
++                    elapsed = perf_counter_ns() - started
++                    self._callback_body_ns += elapsed
++                    self._callback_body_max_ns = max(self._callback_body_max_ns, elapsed)
++                except _PLAN_PROBE_ERRORS:
++                    self._timer_faults += 1
++
++    def _capture_return(self, index: int, offset: int, frame: FrameType, retval: object) -> None:
++        local_values = frame.f_locals
++        owner = local_values.get("owner", _PLAN_PROBE_ABSENT)
++        if self.repository is None or owner is _PLAN_PROBE_ABSENT:
++            self._scope_skips[index] += 1
++            return
++        try:
++            # The three actual owners retain repository as a plain slots field.
++            same_repository = owner.repository is self.repository
++        except AttributeError:
++            self._scope_skips[index] += 1
++            return
++        if not same_repository:
++            self._scope_skips[index] += 1
++            return
++        if retval is not None:
++            self._success_returns[index] += 1
++            return
++        self._none_returns[index] += 1
++        if len(self._rows) >= 12:
++            self._observed_drops += 1
++            return
++        scalars: dict[str, _PlanProbeScalar] = {}
++        unknown: list[str] = []
++        for name in self._targets[index][2]:
++            value = local_values.get(name, _PLAN_PROBE_ABSENT)
++            if type(value) in _PLAN_PROBE_SCALARS:
++                scalars[name] = value
++            else:
++                unknown.append(name)
++        self._rows.append((index, offset, frame.f_lineno, scalars, tuple(unknown)))
++
++    def stop(self) -> None:
++        """Clear only this reserved ID, preserving any original source exception."""
++        tool_id = self._tool_id
++        if tool_id is None:
++            return
++        self._disable_local("STOP", retry=True)
++        try:
++            self._monitor.register_callback(tool_id, self._monitor.events.PY_RETURN, None)
++        except Exception:  # noqa: BLE001 -- Only our monitoring callback unregister call can fail here.
++            self._cleanup_faults += 1
++        try:
++            # CPython3.14 free_tool_id first clears this ID's callbacks/local events.
++            self._monitor.free_tool_id(tool_id)
++        except Exception:  # noqa: BLE001 -- Only our diagnostic tool-ID release call can fail here.
++            self._cleanup_faults += 1
++            self._cleanup = "UNKNOWN_FREE_TOOL_ID"
++        else:
++            self._tool_id = None
++            self._cleanup = "OWNED_ID_FREED_AND_CLEARED"
++            if self._availability == "ACTIVE":
++                self._availability = "STOPPED"
++
++    @staticmethod
++    def _json_scalar(value: _PlanProbeScalar) -> object:
++        if type(value) is Decimal:
++            text = str(value)
++            if len(text) > 512:
++                return {"state": "TRUNCATED_DECIMAL", "prefix": text[:512], "characters": len(text)}
++            return text
++        if type(value) is float and not math.isfinite(value):
++            return {"state": "UNKNOWN_NONFINITE_FLOAT", "observed_text": str(value)}
++        if type(value) is str and len(value) > 512:
++            return {"state": "TRUNCATED_SCALAR", "prefix": value[:512], "characters": len(value)}
++        return value
++
++    def report(self) -> dict[str, object]:
++        """Decompose only after the horizon; no source object appears in output."""
++        try:
++            rows: list[dict[str, object]] = []
++            for index, offset, line, scalars, unknown in self._rows:
++                position = self._positions[index].get(offset)
++                values = {name: self._json_scalar(value) for name, value in scalars.items()}
++                values.update({name: {"state": "UNKNOWN_ABSENT_OR_COMPOUND"} for name in unknown})
++                rows.append(
++                    {
++                        "target": self._targets[index][1],
++                        "instruction_offset": offset,
++                        "actual_frame_line": line,
++                        "cached_instruction_position": position,
++                        "locals": values,
++                        "compound_guard_terms": "UNKNOWN_NOT_EVALUATED",
++                    }
++                )
++            return {
++                "scope": "DIAGNOSTIC_NOT_QUALIFYING",
++                "availability": self._availability,
++                "repository_bound": self.repository is not None,
++                "reserved_tool_id": self._reserved_id,
++                "target_labels": [
++                    self._targets[index][1] if index < len(self._targets) else "UNKNOWN"
++                    for index in range(3)
++                ],
++                "cleanup": self._cleanup,
++                "events": "THREE_LOCAL_PY_RETURN_ONLY",
++                "callbacks_observed_before_disable": self._callbacks,
++                "none_rows": rows,
++                "success_returns": list(self._success_returns),
++                "none_returns": list(self._none_returns),
++                "scope_skips": list(self._scope_skips),
++                "observed_drops": self._observed_drops,
++                "post_disable_callbacks_observed": self._post_disable_callbacks,
++                "future_returns_after_disable": "UNKNOWN_NOT_OBSERVED",
++                "disable_reason": self._disable_reason,
++                "callback_faults": self._callback_faults,
++                "registration_faults": self._registration_faults,
++                "disable_faults": self._disable_faults,
++                "cleanup_faults": self._cleanup_faults,
++                "timer_faults": self._timer_faults,
++                "callback_body_perf_counter_ns": self._callback_body_ns,
++                "callback_body_max_perf_counter_ns": self._callback_body_max_ns,
++                "caveats": [
++                    "Non-None success counters do not imply business approval or authority.",
++                    "Offsets locate actual returns; absent and compound terms remain UNKNOWN.",
++                    "Missing, dropped or disabled observations do not prove absent returns.",
++                    "Callback-body timing excludes VM dispatch and isolated business cost.",
++                    "Only whitelisted exact scalars are retained; no frame/owner/DTO is retained.",
++                    "Report runs after the horizon; functional clocks remain untouched.",
++                ],
++            }
++        except _PLAN_PROBE_ERRORS:
++            return {
++                "scope": "DIAGNOSTIC_NOT_QUALIFYING",
++                "availability": "UNKNOWN_REPORT_FAULT",
++                "callback_faults": self._callback_faults,
++                "cleanup": self._cleanup,
++                "future_returns_after_disable": "UNKNOWN_NOT_OBSERVED",
++            }
+ 
+ 
+ def _error(error: BaseException) -> dict[str, object]:
+@@ -218,6 +541,17 @@
+         "semantics": "HIERARCHICAL_INCLUSIVE_NONADDITIVE",
+         "clock_role": "DIAGNOSTIC_ONLY_NOT_CONTROL",
+         "diagnostic_overhead": "NOT_ISOLATED",
++        "verify_sample_caps": {"journal_verify": 16, "each_direct_child": 64},
++        "verify_sample_drops": dict.fromkeys(
++            (
++                "journal_verify",
++                "journal_verify.from_bytes",
++                "journal_verify.economic",
++                "journal_verify.next_machine",
++                "journal_verify.advance_risk",
++            ),
++            0,
++        ),
+         "late_physical_body_may_outlive_call": True,
+         "pure_executor_queue_ns": "UNKNOWN",
+         "json_cpu_ns": "UNMEASURED",
+@@ -242,6 +576,11 @@
+                 "journal_capture_source",
+                 "journal_publish_pending",
+                 "prepare_native_paper_system",
++                "journal_verify",
++                "journal_verify.from_bytes",
++                "journal_verify.economic",
++                "journal_verify.next_machine",
++                "journal_verify.advance_risk",
+             )
+         },
+     }
+@@ -267,6 +606,7 @@
+     return {
+         **{name: value for name, value in cost.items() if name != "spans"},
+         "spans": {name: span.copy() for name, span in cost["spans"].items()},
++        "verify_sample_drops": cost["verify_sample_drops"].copy(),
+     }
+ 
+ 
+@@ -408,6 +748,12 @@
+     journal_publish_pending = PaperRiskRepository.publish_pending
+     prepare_system = prepare_native_paper_system
+     runtime_observe = NativePaperRuntime._observe
++    journal_verify = PaperRiskRepository.verify
++    # Preserve cls and data when timing the original classmethod.
++    event_decode = cast("MethodType", PaperRiskEvent.from_bytes).__func__
++    verify_economic = PaperRiskRepository._economic
++    next_machine = risk_repository_module._next_machine
++    advance_risk = PaperRiskRepository._advance_risk
+     # paper.py binds this exact defining function; patch only its local callsite alias.
+     repository_read_events = read_events
+     cost_scope = threading.local()
+@@ -425,6 +771,25 @@
+     initial_key: Any = None
+     initial_tx1_seen = initial_tx2_seen = False
+     job_slots_used = job_overflow_total = 0
++    plan_returns = _PlanReturnProbe(
++        (
++            (
++                plans_module.NativePaperPlans.inputs.__code__,
++                "plans.inputs",
++                ("now_mono", "deadline_ns"),
++            ),
++            (
++                plans_module._build_planned.__code__,
++                "plans.build",
++                ("before", "end", "deadline_ns", "cap"),
++            ),
++            (
++                plans_module._prices.__code__,
++                "plans.prices",
++                ("mono_ns", "now", "mark_at", "top_at", "top_age"),
++            ),
++        )
++    )
+     overflow = 0
+ 
+     def append(row: dict[str, Any]) -> None:
+@@ -489,6 +854,7 @@
+             return await runtime_observe(runtime, operation, wait_ms=wait_ms, work=work)
+         if initial_runtime is None:
+             initial_runtime, initial_key = runtime, captured.record.key
++            plan_returns.repository = captured.repository
+         if (
+             runtime is not initial_runtime
+             or captured.record.key != initial_key
+@@ -581,7 +947,8 @@
+         def measured_operation(writer: WriterConnection) -> T:
+             previous = getattr(cost_scope, "current", None)
+             previous_depth = getattr(cost_scope, "sync_depth", 0)
+-            cost_scope.current, cost_scope.sync_depth = context, 0
++            previous_verify_depth = getattr(cost_scope, "verify_depth", 0)
++            cost_scope.current, cost_scope.sync_depth, cost_scope.verify_depth = context, 0, 0
+             body_started = _begin_cost(current, "writer_operation")
+             # Original _work invokes this after require_full: this is not pure queue.
+             elapsed = body_started[0] - started[0]
+@@ -597,7 +964,11 @@
+                 return result
+             finally:
+                 _finish_cost(current, "writer_operation", body_started, failed=failed)
+-                cost_scope.current, cost_scope.sync_depth = previous, previous_depth
++                cost_scope.current, cost_scope.sync_depth, cost_scope.verify_depth = (
++                    previous,
++                    previous_depth,
++                    previous_verify_depth,
++                )
+ 
+         failed = True
+         try:
+@@ -728,6 +1099,112 @@
+         finally:
+             if current is not None and started is not None:
+                 _finish_cost(current, "prepare_native_paper_system", started, failed=failed)
++
++    def measure_verify_child[T](name: str, operation: Callable[[], T]) -> T:
++        context = getattr(cost_scope, "current", None)
++        if (
++            context is None
++            or not getattr(cost_scope, "verify_depth", 0)
++            or threading.get_ident() != context[1]._owner
++        ):
++            return operation()
++        current = context[0]
++        span = current["performance"]["spans"][name]
++        if span["started"] >= 64:
++            current["performance"]["verify_sample_drops"][name] += 1
++            return operation()
++        started = _begin_cost(current, name)
++        failed = True
++        try:
++            result = operation()
++            failed = False
++            return result
++        finally:
++            _finish_cost(current, name, started, failed=failed)
++
++    def observed_verify(  # noqa: PLR0913 -- Preserve the unchanged journal verify signature and every optional association.
++        journal: PaperRiskRepository,
++        writer: WriterConnection,
++        event: OutboxEvent,
++        cut: PaperFinancialCut,
++        previous: PaperRiskPublication | None,
++        *,
++        economic_saved: PaperSaved | None = None,
++        observed_saved: PaperSaved | None = None,
++        query_served: PaperSaved | None = None,
++    ) -> PaperRiskPublication:
++        def original() -> PaperRiskPublication:
++            return journal_verify(
++                journal,
++                writer,
++                event,
++                cut,
++                previous,
++                economic_saved=economic_saved,
++                observed_saved=observed_saved,
++                query_served=query_served,
++            )
++
++        context = getattr(cost_scope, "current", None)
++        if context is None or journal is not context[2]._risk or writer is not context[1]._writer:
++            return original()
++        current = context[0]
++        if current["performance"]["spans"]["journal_verify"]["started"] >= 16:
++            current["performance"]["verify_sample_drops"]["journal_verify"] += 1
++            return original()
++        depth = getattr(cost_scope, "verify_depth", 0)
++        cost_scope.verify_depth = depth + 1
++        started = _begin_cost(current, "journal_verify")
++        failed = True
++        try:
++            result = original()
++            failed = False
++            return result
++        finally:
++            _finish_cost(current, "journal_verify", started, failed=failed)
++            cost_scope.verify_depth = depth
++
++    def observed_event_decode[T: PaperRiskEvent](cls: type[T], data: bytes) -> T:
++        def original() -> T:
++            # Normal classmethod forwarding preserves its cls and exact input bytes.
++            value: T = event_decode(cls, data)
++            return value
++
++        return measure_verify_child("journal_verify.from_bytes", original)
++
++    def observed_verify_economic(
++        journal: PaperRiskRepository,
++        writer: WriterConnection,
++        value: PaperRiskEvent,
++        cut: PaperFinancialCut,
++    ) -> OutboxEvent:
++        context = getattr(cost_scope, "current", None)
++        if context is None or journal is not context[2]._risk or writer is not context[1]._writer:
++            return verify_economic(journal, writer, value, cut)
++        return measure_verify_child(
++            "journal_verify.economic", lambda: verify_economic(journal, writer, value, cut)
++        )
++
++    def observed_next_machine(
++        value: PaperRiskEvent, before: _PaperMachineState
++    ) -> _PaperMachineState:
++        return measure_verify_child(
++            "journal_verify.next_machine", lambda: next_machine(value, before)
++        )
++
++    def observed_advance_risk(
++        journal: PaperRiskRepository,
++        value: PaperRiskEvent,
++        *,
++        query_served: PaperSaved | None = None,
++    ) -> None:
++        context = getattr(cost_scope, "current", None)
++        if context is None or journal is not context[2]._risk:
++            return advance_risk(journal, value, query_served=query_served)
++        return measure_verify_child(
++            "journal_verify.advance_risk",
++            lambda: advance_risk(journal, value, query_served=query_served),
++        )
+ 
+     def observed_seconds(job: Any, deadline_ns: int) -> float:
+         nonlocal job_slots_used, job_overflow_total
+@@ -935,9 +1412,16 @@
+     monkeypatch.setattr(
+         paper_repository_module, "prepare_native_paper_system", observed_prepare_system
+     )
++    monkeypatch.setattr(PaperRiskRepository, "verify", observed_verify)
++    monkeypatch.setattr(PaperRiskEvent, "from_bytes", classmethod(observed_event_decode))
++    monkeypatch.setattr(PaperRiskRepository, "_economic", observed_verify_economic)
++    monkeypatch.setattr(risk_repository_module, "_next_machine", observed_next_machine)
++    monkeypatch.setattr(PaperRiskRepository, "_advance_risk", observed_advance_risk)
++    plan_returns.start()
+     try:
+         yield rows
+     finally:
++        plan_returns.stop()
+         if watchdog is not None:
+             # A TimerHandle owns no Task/thread to join and never calls the product.
+             watchdog.cancel()
+@@ -1013,6 +1497,7 @@
+             + json.dumps(
+                 {
+                     "events": report,
++                    "plan_return_probe": plan_returns.report(),
+                     "overflow": overflow,
+                     "total_job_slots_used": job_slots_used,
+                     "total_job_overflow": job_overflow_total,

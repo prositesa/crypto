@@ -1,0 +1,38 @@
+{
+  "all_other_code_byte_held": true,
+  "argv": [
+    "C:/Python314/python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\_wf\\codex-01a20b61\\run_named_diagnostic.py",
+    "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-b6-pipe-mutant-01a20b61-never-merge",
+    "DIAG-P6-B6-PIPE-MUTANT-20261125",
+    "--head",
+    "eb527d60096a482acb9ea8157c6b66c28e8cbef3",
+    "tests/unit/scaffold/test_linux_gate_brain_composed.py::test_partial_worker_pipe_acquisition_retires_the_first_owned_pair"
+  ],
+  "claim_before_mutation_sync": {
+    "claim_commit_already_pushed": "5a6b36d204b3b9393d946b786c92ecef643c0031",
+    "exit": 1,
+    "lock_override": false,
+    "observed": "sync: the sync lock is held (C:\\Users\\NSDAA\\CRYPTO\\.git\\sync-state\\lock)",
+    "result": "LOCK_HELD_PRESERVED",
+    "session": 61231,
+    "terminal": true
+  },
+  "label": "DIAG-P6-B6-PIPE-MUTANT-20261125",
+  "native_eligible": false,
+  "never_merge": true,
+  "remote_exact_head": true,
+  "scope": "ONE original DIAG, explicitly NOT qualifying; fixed21 NOT repeated",
+  "selectors": [
+    "tests/unit/scaffold/test_linux_gate_brain_composed.py::test_partial_worker_pipe_acquisition_retires_the_first_owned_pair"
+  ],
+  "source_base": "e191dd12a31089c465ce56c54016e378a58c9b56",
+  "source_clean": true,
+  "source_fixture_sha256": "96f1e554126d0e386b236665d32e16872a1cfba900aa6a98332be03d9be365e2",
+  "source_guard_sha256": "b21804368f9a9ebb4d2e31aedb766a1a49f7bf2d0740da38cbeb6eb706f8093a",
+  "source_head": "eb527d60096a482acb9ea8157c6b66c28e8cbef3",
+  "target": "x86",
+  "whole_oracle_sha256": "9b1812b21d17d343f07953179d3f907ecd74aeeda5cef59eb3c09a4ce16bf565",
+  "windows_product_tests_or_imports": false
+}

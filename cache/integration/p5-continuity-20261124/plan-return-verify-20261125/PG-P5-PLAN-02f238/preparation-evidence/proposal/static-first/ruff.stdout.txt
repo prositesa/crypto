@@ -1,0 +1,178 @@
+none-not-at-end-of-union: `None` not at the end of the type union.
+  --> tests\unit\service\test_native_paper_fill_protection.py:77:25
+   |
+77 | type _PlanProbeScalar = None | bool | int | float | str | Decimal
+   |                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+help: Move `None` to the end of the type union
+
+try-consider-else: Consider moving this statement to an `else` block
+   --> tests\unit\service\test_native_paper_fill_protection.py:194:13
+    |
+192 |                 self._disable_local("REGISTRATION_BUDGET", retry=True)
+193 |             self._availability = "ACTIVE"
+194 |             return True
+    |             ^^^^^^^^^^^
+195 |         except Exception:  # Only this method's monitoring API registration, never a source call.
+196 |             self._registration_faults += 1
+    |
+
+blind-except: Do not catch blind exception: `Exception`
+   --> tests\unit\service\test_native_paper_fill_protection.py:195:16
+    |
+193 |             self._availability = "ACTIVE"
+194 |             return True
+195 |         except Exception:  # Only this method's monitoring API registration, never a source call.
+    |                ^^^^^^^^^
+196 |             self._registration_faults += 1
+197 |             self._availability = "UNKNOWN_REGISTRATION"
+    |
+
+complex-structure: `_callback` is too complex (15 > 12)
+   --> tests\unit\service\test_native_paper_fill_protection.py:216:9
+    |
+214 |                 self._disable_faults += 1
+215 |
+216 |     def _callback(self, code: CodeType, offset: int, retval: object) -> None:
+    |         ^^^^^^^^^
+217 |         # PY_RETURN frame-stack behavior is documented by CPython's frame_stack test.
+218 |         frame: FrameType | None = None
+    |
+
+too-many-return-statements: Too many return statements (7 > 6)
+   --> tests\unit\service\test_native_paper_fill_protection.py:216:9
+    |
+214 |                 self._disable_faults += 1
+215 |
+216 |     def _callback(self, code: CodeType, offset: int, retval: object) -> None:
+    |         ^^^^^^^^^
+217 |         # PY_RETURN frame-stack behavior is documented by CPython's frame_stack test.
+218 |         frame: FrameType | None = None
+    |
+
+too-many-branches: Too many branches (16 > 12)
+   --> tests\unit\service\test_native_paper_fill_protection.py:216:9
+    |
+214 |                 self._disable_faults += 1
+215 |
+216 |     def _callback(self, code: CodeType, offset: int, retval: object) -> None:
+    |         ^^^^^^^^^
+217 |         # PY_RETURN frame-stack behavior is documented by CPython's frame_stack test.
+218 |         frame: FrameType | None = None
+    |
+
+too-many-statements: Too many statements (55 > 50)
+   --> tests\unit\service\test_native_paper_fill_protection.py:216:9
+    |
+214 |                 self._disable_faults += 1
+215 |
+216 |     def _callback(self, code: CodeType, offset: int, retval: object) -> None:
+    |         ^^^^^^^^^
+217 |         # PY_RETURN frame-stack behavior is documented by CPython's frame_stack test.
+218 |         frame: FrameType | None = None
+    |
+
+blind-except: Do not catch blind exception: `Exception`
+   --> tests\unit\service\test_native_paper_fill_protection.py:291:16
+    |
+289 |         try:
+290 |             self._monitor.register_callback(tool_id, self._monitor.events.PY_RETURN, None)
+291 |         except Exception:  # Only unregistering our callback; never suppress a source exception.
+    |                ^^^^^^^^^
+292 |             self._cleanup_faults += 1
+293 |         try:
+    |
+
+blind-except: Do not catch blind exception: `Exception`
+   --> tests\unit\service\test_native_paper_fill_protection.py:296:16
+    |
+294 |             # CPython3.14 free_tool_id first clears this ID's callbacks/local events.
+295 |             self._monitor.free_tool_id(tool_id)
+296 |         except Exception:  # Only freeing our reserved monitoring resource.
+    |                ^^^^^^^^^
+297 |             self._cleanup_faults += 1
+298 |             self._cleanup = "UNKNOWN_FREE_TOOL_ID"
+    |
+
+line-too-long: Line too long (101 > 100)
+   --> tests\unit\service\test_native_paper_fill_protection.py:365:101
+    |
+363 |                 "caveats": [
+364 |                     "Non-None success counters do not imply business approval or authority.",
+365 |                     "Offsets locate actual returns; absent/compound predicate terms remain UNKNOWN.",
+    |                                                                                                     ^
+366 |                     "Disabled/dropped/unavailable/faulted observations cannot prove absence of returns.",
+367 |                     "perf_counter_ns covers callback body only, not VM dispatch or isolated business cost.",
+    |
+
+line-too-long: Line too long (105 > 100)
+   --> tests\unit\service\test_native_paper_fill_protection.py:366:101
+    |
+364 |                     "Non-None success counters do not imply business approval or authority.",
+365 |                     "Offsets locate actual returns; absent/compound predicate terms remain UNKNOWN.",
+366 |                     "Disabled/dropped/unavailable/faulted observations cannot prove absence of returns.",
+    |                                                                                                     ^^^^^
+367 |                     "perf_counter_ns covers callback body only, not VM dispatch or isolated business cost.",
+368 |                     "Only whitelisted exact scalars are retained; no frame/owner/DTO is retained.",
+    |
+
+line-too-long: Line too long (108 > 100)
+   --> tests\unit\service\test_native_paper_fill_protection.py:367:101
+    |
+365 |                     "Offsets locate actual returns; absent/compound predicate terms remain UNKNOWN.",
+366 |                     "Disabled/dropped/unavailable/faulted observations cannot prove absence of returns.",
+367 |                     "perf_counter_ns covers callback body only, not VM dispatch or isolated business cost.",
+    |                                                                                                     ^^^^^^^^
+368 |                     "Only whitelisted exact scalars are retained; no frame/owner/DTO is retained.",
+369 |                     "report is for after the horizon; all functional/product clocks remain untouched.",
+    |
+
+line-too-long: Line too long (103 > 100)
+   --> tests\unit\service\test_native_paper_fill_protection.py:369:101
+    |
+367 |                     "perf_counter_ns covers callback body only, not VM dispatch or isolated business cost.",
+368 |                     "Only whitelisted exact scalars are retained; no frame/owner/DTO is retained.",
+369 |                     "report is for after the horizon; all functional/product clocks remain untouched.",
+    |                                                                                                     ^^^
+370 |                 ],
+371 |             }
+    |
+
+unnecessary-dict-comprehension-for-iterable: [*] Unnecessary dict comprehension for iterable; use `dict.fromkeys` instead
+   --> tests\unit\service\test_native_paper_fill_protection.py:540:32
+    |
+538 |           "diagnostic_overhead": "NOT_ISOLATED",
+539 |           "verify_sample_caps": {"journal_verify": 16, "each_direct_child": 64},
+540 |           "verify_sample_drops": {
+    |  ________________________________^
+541 | |             name: 0
+542 | |             for name in (
+543 | |                 "journal_verify",
+544 | |                 "journal_verify.from_bytes",
+545 | |                 "journal_verify.economic",
+546 | |                 "journal_verify.next_machine",
+547 | |                 "journal_verify.advance_risk",
+548 | |             )
+549 | |         },
+    | |_________^
+550 |           "late_physical_body_may_outlive_call": True,
+551 |           "pure_executor_queue_ns": "UNKNOWN",
+    |
+help: Replace with `dict.fromkeys(iterable)`)
+    |
+539 |         "verify_sample_caps": {"journal_verify": 16, "each_direct_child": 64},
+    -         "verify_sample_drops": {
+    -             name: 0
+    -             for name in (
+    -                 "journal_verify",
+    -                 "journal_verify.from_bytes",
+    -                 "journal_verify.economic",
+    -                 "journal_verify.next_machine",
+    -                 "journal_verify.advance_risk",
+    -             )
+    -         },
+540 +         "verify_sample_drops": dict.fromkeys(("journal_verify", "journal_verify.from_bytes", "journal_verify.economic", "journal_verify.next_machine", "journal_verify.advance_risk"), 0),
+541 |         "late_physical_body_may_outlive_call": True,
+    |
+
+Found 14 errors.
+[*] 1 fixable with the `--fix` option (1 hidden fix can be enabled with the `--unsafe-fixes` option).

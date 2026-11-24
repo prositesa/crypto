@@ -1,0 +1,119 @@
+{
+  "label": "DIAG-P5-CURRENT-7e2838-NB",
+  "initial_system_jobs": [
+    {
+      "phase": "TX1",
+      "remaining_s": 5.926069445,
+      "spans": {
+        "journal_capture_source": {
+          "wall_ms": 533.302359,
+          "cpu_ms": 499.382579,
+          "completed": 2
+        },
+        "journal_publish_pending": {
+          "wall_ms": 577.075062,
+          "cpu_ms": 431.644224,
+          "completed": 1
+        },
+        "prepare_native_paper_system": {
+          "wall_ms": 35.169358,
+          "cpu_ms": 33.945318,
+          "completed": 1
+        },
+        "repository_consume": {
+          "wall_ms": 1223.90418,
+          "cpu_ms": 992.570932,
+          "completed": 2
+        },
+        "repository_sync": {
+          "wall_ms": 1236.700625,
+          "cpu_ms": 1004.832157,
+          "completed": 2
+        },
+        "repository_sync.read_events": {
+          "wall_ms": 9.303565,
+          "cpu_ms": 7.687373,
+          "completed": 3
+        },
+        "retained_worker": {
+          "wall_ms": 2959.432559,
+          "cpu_ms": 167.57384,
+          "completed": 1
+        },
+        "writer_admission_queue_prelude": {
+          "wall_ms": 29.594258,
+          "cpu_ms": null,
+          "completed": 5
+        },
+        "writer_call": {
+          "wall_ms": 2761.096642,
+          "cpu_ms": 0.517774,
+          "completed": 5
+        },
+        "writer_operation": {
+          "wall_ms": 2729.982262,
+          "cpu_ms": 2293.347583,
+          "completed": 5
+        }
+      }
+    },
+    {
+      "phase": "TX2",
+      "remaining_s": 2.888435844,
+      "spans": {
+        "journal_capture_source": {
+          "wall_ms": 661.553214,
+          "cpu_ms": 492.578961,
+          "completed": 2
+        },
+        "journal_publish_pending": {
+          "wall_ms": 592.218141,
+          "cpu_ms": 451.107466,
+          "completed": 1
+        },
+        "prepare_native_paper_system": {
+          "wall_ms": 35.39069,
+          "cpu_ms": 34.841452,
+          "completed": 1
+        },
+        "repository_consume": {
+          "wall_ms": 1067.649297,
+          "cpu_ms": 929.010294,
+          "completed": 2
+        },
+        "repository_sync": {
+          "wall_ms": 1078.229959,
+          "cpu_ms": 939.58472,
+          "completed": 2
+        },
+        "repository_sync.read_events": {
+          "wall_ms": 7.4923,
+          "cpu_ms": 7.493041,
+          "completed": 3
+        },
+        "retained_worker": {
+          "wall_ms": 2917.574722,
+          "cpu_ms": 169.491801,
+          "completed": 1
+        },
+        "writer_admission_queue_prelude": {
+          "wall_ms": 14.609162,
+          "cpu_ms": null,
+          "completed": 4
+        },
+        "writer_call": {
+          "wall_ms": 2732.972144,
+          "cpu_ms": 0.440932,
+          "completed": 4
+        },
+        "writer_operation": {
+          "wall_ms": 2714.93057,
+          "cpu_ms": 2249.731435,
+          "completed": 4
+        }
+      }
+    }
+  ],
+  "overflow": 0,
+  "total_job_slots_used": 2
+}

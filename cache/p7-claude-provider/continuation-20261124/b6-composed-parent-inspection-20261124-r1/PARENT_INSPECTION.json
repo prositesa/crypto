@@ -1,0 +1,122 @@
+{
+  "format": "p7.b6.parent-cache-inspection.v1",
+  "read_utc": "2026-11-24T20:06:48.877598+00:00",
+  "manifest_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\b6-composed-acceptance\\MANIFEST.json",
+  "manifest_sha256": "d833af9424d2fcff733771436a54714d7bbe8019546030241daa7491006793e6",
+  "verified_artifacts": 33,
+  "static_results_read_not_replayed": 15,
+  "source_paths_verified": [
+    {
+      "path": "scripts/linux_si9_root_control.py",
+      "sha256": "3babb6ae87524f04c72e4d17ef4ec577aa3022c3e79cc2e30983dbf4c4433d6f",
+      "changed_old_definitions": [
+        "_release_drop",
+        "_release_native_child",
+        "_release_payload",
+        "_release_recipe"
+      ],
+      "added_definitions": [
+        "_b6_export",
+        "_b6_module",
+        "_b6_worker_drop",
+        "run_brain_composed_fixture"
+      ]
+    },
+    {
+      "path": "tests/unit/deploy/test_brain_spawn_helper.py",
+      "sha256": "f10ce059c0fac2a538f7188eca37c3f7e68f028e1d7da3488cf390bbe3e02c9f",
+      "changed_old_definitions": [
+        "_root_fixture"
+      ],
+      "added_definitions": [
+        "CorpusCase",
+        "CorpusPolicy",
+        "FixtureAccounts",
+        "FixtureCharter",
+        "NoAttestation",
+        "_b6_read_one",
+        "_b6_start_worker",
+        "_b6_worker",
+        "attestd_worker",
+        "helper_connection",
+        "native_composed_case",
+        "prepare_case",
+        "runner_worker"
+      ]
+    },
+    {
+      "path": "tests/unit/brain/cli_fixtures.py",
+      "sha256": "0a9f88d7abf5c756b220e0da378c651b7e8d3e797133f397aa358841ed3bc795",
+      "changed_old_definitions": [],
+      "added_definitions": []
+    },
+    {
+      "path": "tests/unit/brain/owned_fault_fixture.py",
+      "sha256": "a717536eb8110b25093508dbcb301d1f4ee2041e6ac12d5a6c20473b9a8aad1c",
+      "changed_old_definitions": [],
+      "added_definitions": []
+    },
+    {
+      "path": "scripts/linux_gate.py",
+      "sha256": "0b4e6e3cf1d7bada4f80ab2c1e6b256580a2eb7ec18e1d0eef8910802ddff35e",
+      "changed_old_definitions": [
+        "RouterJob",
+        "_InstalledRoleControl",
+        "_RootRoleFence",
+        "_parser",
+        "_release_prepare_courier",
+        "_release_public_pack",
+        "_root_role_case",
+        "router_main",
+        "router_role_inner_main",
+        "router_role_main"
+      ],
+      "added_definitions": [
+        "_brain_composed_artifacts",
+        "_brain_composed_observation_refused",
+        "_brain_composed_prefix_absence",
+        "_brain_composed_source_closure",
+        "_brain_composed_worker_refused",
+        "brain_composed_native_findings"
+      ]
+    },
+    {
+      "path": "tests/unit/scaffold/test_linux_gate_brain_composed.py",
+      "sha256": "8001d7d6c2d2e715c75e7a624d25dd324b51ffc75a26e136ffa04c41ee6686ce",
+      "changed_old_definitions": [],
+      "added_definitions": [
+        "_grammar_data",
+        "_worker",
+        "test_changed_process_result_or_cleanup_fact_cannot_qualify",
+        "test_composed_case_has_the_same_packed_and_loaded_declaration",
+        "test_composed_selector_is_closed_to_phase7_b_without_arguments",
+        "test_missing_original_composition_input_refuses_before_artifacts",
+        "test_receipt_grammar_accepts_only_the_two_bounded_original_cases"
+      ]
+    },
+    {
+      "path": "tests/unit/scaffold/test_linux_gate_precondition.py",
+      "sha256": "9d347199f2c73080559f42e5867311491ff41214a27aa95e9ca64f2f61a31aa6",
+      "changed_old_definitions": [
+        "test_declarations_are_closed_literals_read_from_the_packed_bytes",
+        "test_every_dispatched_root_case_is_declared_or_refused_before_its_effects",
+        "test_linux_gate_precondition_pins_its_subject_constants"
+      ],
+      "added_definitions": []
+    }
+  ],
+  "archive_sha256": "21dcd5f3ec4397a2c47f41ded0f62640174a165f1f2dbb9fce717b919cff95fe",
+  "archive_members_crc_byte_verified": 32,
+  "contextual_read": "Original fixed dispatch, real worker FD/UID/caps/session lifetime and bounded cleanup read against original contracts; P6 Role22 and scaffold094 changes must be retained contextually.",
+  "formal_independent_source_review": false,
+  "tracked_adoption": false,
+  "runtime_executed": false,
+  "qualifying": false,
+  "whole_B6_or_phase_accepted": false,
+  "scope": [
+    "S01",
+    "S09"
+  ],
+  "delivery": "Sent exact manifest/patch/archive to human-authorized P6 thread for contextual adoption or bounded lease.",
+  "cleanup": "apply-proof retained after automatic approval review rejected Remove-Item as blocked by policy; no bypass."
+}

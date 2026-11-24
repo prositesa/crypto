@@ -1,0 +1,149 @@
+{
+  "scope": "STATIC_CURRENT_SOURCE_IMPORTER_PIN_SERIALIZATION_CONTRACT_AUDIT",
+  "base": "66c41697261b75bc448963fbf715cef07573b12e",
+  "protected_bootstrap_names_excluded_before_path_construction": true,
+  "old_module_importers": [],
+  "actual_six_new_import_sites": [
+    {
+      "path": "src/trader/admin/ctl/market_source.py",
+      "line": 145,
+      "statement": "from trader.admin.native_configuration import NativeConfigurationOwner"
+    },
+    {
+      "path": "src/trader/admin/ctl/market_source.py",
+      "line": 1308,
+      "statement": "from trader.admin.native_configuration import NativeConfigurationOwner"
+    },
+    {
+      "path": "src/trader/admin/ctl/market_source.py",
+      "line": 296,
+      "statement": "from trader.admin.native_configuration import NativeConfigurationOwner"
+    },
+    {
+      "path": "src/trader/sys/service/execution_bootstrap.py",
+      "line": 45,
+      "statement": "from trader.admin.native_configuration import ConfigurationHistoryAbsentError"
+    },
+    {
+      "path": "src/trader/sys/service/runtime_config.py",
+      "line": 7,
+      "statement": "from trader.admin.native_configuration import NativeConfigurationOwner"
+    },
+    {
+      "path": "tests/unit/service/test_runtime_config.py",
+      "line": 13,
+      "statement": "from trader.admin.native_configuration import ConfigurationHistoryAbsentError"
+    }
+  ],
+  "old_path_mentions": [
+    {
+      "path": "tests/unit/config/test_static_rules.py",
+      "line": 181,
+      "value": "native_history = path.name == \"native_runtime.py\""
+    }
+  ],
+  "old_path_mention_classification": "Retained per-config test selector branch becomes dormant; untouched pure-loader assertions and finite moved-owner hostile contract remain active at actual reader.",
+  "literal_old_body_hash_pin_consumers": [],
+  "source_metadata_and_serialization_search": [
+    {
+      "path": "src/trader/admin/ctl/market_source.py",
+      "line": 1995,
+      "value": "_NQ_SOURCE_DICT = vars(BinanceMarketSource)[\"__dict__\"]"
+    },
+    {
+      "path": "src/trader/admin/ctl/market_source.py",
+      "line": 2055,
+      "value": "vars(source),"
+    },
+    {
+      "path": "src/trader/admin/ctl/market_source.py",
+      "line": 2056,
+      "value": "vars(hub),"
+    },
+    {
+      "path": "src/trader/admin/ctl/market_source.py",
+      "line": 2058,
+      "value": "vars(repository),"
+    },
+    {
+      "path": "src/trader/risk/native_paper.py",
+      "line": 2813,
+      "value": "_RuntimeMetadata,"
+    },
+    {
+      "path": "src/trader/risk/native_paper.py",
+      "line": 2816,
+      "value": "return _RuntimeMetadata, _runtime_capture, _runtime_storage, _RuntimeMetadata.check"
+    },
+    {
+      "path": "src/trader/risk/paper_prepared.py",
+      "line": 60,
+      "value": "class _RuntimeMetadata:"
+    },
+    {
+      "path": "src/trader/risk/paper_prepared.py",
+      "line": 67,
+      "value": "def _runtime_storage(metadata: _RuntimeMetadata, runtime: object) -> dict[str, Any]:"
+    },
+    {
+      "path": "src/trader/risk/paper_prepared.py",
+      "line": 90,
+      "value": "metadata: _RuntimeMetadata"
+    },
+    {
+      "path": "src/trader/risk/paper_prepared.py",
+      "line": 213,
+      "value": "metadata: _RuntimeMetadata,"
+    },
+    {
+      "path": "src/trader/risk/paper_prepared.py",
+      "line": 247,
+      "value": "_RuntimeMetadata,"
+    },
+    {
+      "path": "src/trader/risk/paper_prepared.py",
+      "line": 260,
+      "value": "metadata: _RuntimeMetadata = runtime._preparation_metadata"
+    },
+    {
+      "path": "src/trader/sys/service/paper_financial_source.py",
+      "line": 204,
+      "value": "from trader.risk.paper_prepared import _RuntimeMetadata"
+    },
+    {
+      "path": "src/trader/sys/service/paper_financial_source.py",
+      "line": 491,
+      "value": "metadata: _RuntimeMetadata"
+    },
+    {
+      "path": "src/trader/sys/service/paper_runtime.py",
+      "line": 126,
+      "value": "from trader.risk.paper_prepared import _RuntimeMetadata  # noqa: PLC0415 -- Compose the actual already-selected Key without a Risk-to-config dependency."
+    },
+    {
+      "path": "src/trader/sys/service/paper_runtime.py",
+      "line": 128,
+      "value": "self._preparation_metadata = _RuntimeMetadata(reads[0])"
+    }
+  ],
+  "metadata_lifetime": "Runtime holds its own metadata carrying the same already-selected reads[0] actual Key. Only capture/lease/recovery private consumers, no new durable schema/JSON/DTO. Existing actual root/task/clock/writer/deadline/lifetime checks unchanged.",
+  "constructor_inverse_byte_exact": true,
+  "held_current_paths": {
+    "src/trader/config/keys.py": "b59f8338d121e212d474de840848b42b57f1e134379a4e11d900b1841485a77c",
+    "src/trader/config/settings.py": "ac97430864bc334b22387a365083dc9db964c43103aa1af2b37856f55c0d6163",
+    "src/trader/config/registry.py": "63f8165ec37da740c81d07c13b03847cc4ddcd8b6596e0bf9f61fcff0fef9874",
+    "src/trader/risk/native_paper.py": "9b55b102b31c83884e3e161c525e9218863d13eb6e6b3f22d4d4eb650f1458b6",
+    "src/trader/sys/service/paper_financial_source.py": "e36b143140c2b467b2744f0d874eaca27996682a1d4592c005d22567e8ea38b9",
+    "src/trader_domain/venue_models.py": "3f8fa52335557e0d0f5038ddda15c0c16c640a75442075a9d39a477f191c9fee",
+    "src/trader_domain/exec_plan.py": "e197cd08e128b11d5953da0637c27a2107ed6638162e168ed8075738b56b515b",
+    "tests/unit/config/test_static_rules.py": "a3a8e484fedd18e847fe5cab73439236dc618414bb831e142eb28f0e7a277dc3",
+    "pyproject.toml": "ce02eb06e15eae0fc13ccdeddf2e5b074dcd758a3b50f54a63b60c698d5673fe",
+    "tests/architecture/rules/contracts.py": "51c95b8cf84f590b993abe680917a15b4a4917a13e1bf003748c7ab8ec154596",
+    "tests/unit/service/test_native_paper_fill_protection.py": "765c5c38e9070b33b0eebb13c24f127f31e9a7784e124a3a7ed287c19a35d64d"
+  },
+  "final_risk_to_config_edges": [],
+  "limits": [
+    "AST and structural typing do not prove arbitrary callable arguments or runtime acceptance.",
+    "No ImportLinter/product/runtime/native execution on Windows. Root must run tool-selected Linux affected scope and review."
+  ]
+}

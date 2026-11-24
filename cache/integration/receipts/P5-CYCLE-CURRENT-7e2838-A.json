@@ -1,0 +1,50 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\P5-CYCLE-CURRENT-7e2838-A",
+ "label": "P5-CYCLE-CURRENT-7e2838-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "P5-CYCLE-CURRENT-7e2838-A",
+  "--",
+  "tests/unit/config/test_native_history_architecture.py"
+ ],
+ "before": {
+  "utc": "2026-11-24T20:16:17Z",
+  "head": "7e2838cc6e33be51d3b06f397e8c8be823f7d04d",
+  "tree": "42bf515a4f39f0a39c2eef34223d0a5f6e7ddc24",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2698,
+  "tracked_index_sha256": "7ce68cc79754dc230166ce5898f97379aee83ac1df374f8d9935f68fbe202142"
+ },
+ "after": {
+  "utc": "2026-11-24T20:16:54Z",
+  "head": "7e2838cc6e33be51d3b06f397e8c8be823f7d04d",
+  "tree": "42bf515a4f39f0a39c2eef34223d0a5f6e7ddc24",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2698,
+  "tracked_index_sha256": "7ce68cc79754dc230166ce5898f97379aee83ac1df374f8d9935f68fbe202142"
+ },
+ "scope": {
+  "base": "66c41697261b75bc448963fbf715cef07573b12e",
+  "delta": true,
+  "leg": "A",
+  "required": [
+   "tests/unit/config/test_native_history_architecture.py"
+  ],
+  "platform": "x86",
+  "x86_only_mutation_policy": []
+ },
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 0,
+ "result_lines": [
+  "GREEN P5-CYCLE-CURRENT-7e2838-A: pytest-A"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 618512
+}

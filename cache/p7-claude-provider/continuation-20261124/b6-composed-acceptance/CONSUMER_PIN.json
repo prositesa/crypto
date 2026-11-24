@@ -1,157 +1,84 @@
 {
-  "format": "p7.b6.original-consumer-pin.v1",
+  "format": "p7.b6.original-consumer-pin.v2",
   "base": "4c2399027f0b965601146b8a547e6bbeddbb40fd",
-  "status": "NO_OFFICIAL_B6_CONSUMER",
-  "current_source_effect": "NONE",
-  "existing_native_protocol_entry": "--root-native-protocol (supplemental fixture, not an official root-control case)",
-  "original_main_entry_changed": false,
-  "original_test_definitions_changed": false,
-  "candidate_callable_edges": [
-    "prepare_case -> original write_fake + immutable IMAGE tree hash + actual raw call codecs",
-    "attestd_worker -> original relisten -> AttestServer -> HelperExecution -> HelperClient",
-    "runner_worker -> original AttestCallClient -> original invocation._WorkPort -> BrainRunner",
-    "helper_connection -> original test module protected helper global.serve_connection -> original IMAGE spawn/FD/cleanup"
+  "status": "WIRED_IN_CACHE_SOURCE_PROPOSAL_ONLY",
+  "source_adopted": false,
+  "runtime": "UNRUN",
+  "one_existing_Root_fixture_for_two_cases": true,
+  "original_test_CLI_entries_unchanged": true,
+  "original_approved_installer_case_held": true,
+  "finite_case": "brain-b6-composed",
+  "scope": [
+    "S01",
+    "S09"
   ],
-  "missing_owner_edge": "P6 original closed Root role/courier has no B6 consumer or worker-lifetime hook; this proposal does not fabricate that edge.",
-  "forbidden_shortcuts": [
-    "Do not add a callback to approved install-only case",
-    "Do not execute supplemental root mode outside official workflow",
-    "Do not replace peer UID, clocks, start_call, sealed pipe or cleanup receipt",
-    "Do not pass asyncio.Event across fork: create local Events inside UID1120 worker and bind them to original owner IPC"
-  ],
-  "source_pin_rows": [
-    {
-      "path": "tests/unit/deploy/test_brain_spawn_helper.py",
-      "blob": "cc7f9811174e5fd65ec0c0896c69d3e733b715a8",
-      "sha256": "e84b412438e6a7ba422f76e0d91dee93496304989941869638c2f331f1a1054d",
-      "definitions": [
-        {
-          "name": "_root_fixture",
-          "line": 317,
-          "end_line": 366,
-          "ast_sha256": "e98fd398b6a0586d595054103226ac037f751872bb2db05162c5e8c570009f48"
-        },
-        {
-          "name": "_native_protocol_client",
-          "line": 1983,
-          "end_line": 2042,
-          "ast_sha256": "ab8405b1434b5fcdf07f64697e212708a456aff24da857978bc41df066d098fa"
-        },
-        {
-          "name": "_native_protocol_case",
-          "line": 2054,
-          "end_line": 2102,
-          "ast_sha256": "4b7e93345f7eb0b9f49e6555b89911cbee3c519445110fa17a5b81eb27527cff"
-        },
-        {
-          "name": "_native_protocol_main",
-          "line": 2498,
-          "end_line": 2532,
-          "ast_sha256": "e93c699f43c18ef0ddd3de294bcbf98ff1cc2ef7cee60b9b7598087ebf49ff86"
-        }
-      ]
-    },
-    {
-      "path": "src/trader_harness/supervisor/invocation.py",
-      "blob": "cd8ca9b0fef487a8dc8d965ecff6639efb4376b5",
-      "sha256": "dc42f192eca29f696c0812e40481bf1c241c340318694b10e404d5ac05369928",
-      "definitions": [
-        {
-          "name": "_WorkPort",
-          "line": 203,
-          "end_line": 215,
-          "ast_sha256": "dae1bda6a6bc513f90cbf507da346f8a0e78f341ddd24195315c7d3738c80b52"
-        },
-        {
-          "name": "InvocationSession",
-          "line": 226,
-          "end_line": 474,
-          "ast_sha256": "bdcc88319bcabf271a53bc525fb9b361b3412fc07816091241b3a5372c4c4b23"
-        }
-      ]
-    },
-    {
-      "path": "src/trader_safebox/attestd/runtime.py",
-      "blob": "c4afc6a8c20599b935c5cbe3af8ee950f959028a",
-      "sha256": "f53e567ea1f4d51509f07996cc6dc3544f68d86a5dad641837d99a3c8a995929",
-      "definitions": [
-        {
-          "name": "relisten",
-          "line": 441,
-          "end_line": 470,
-          "ast_sha256": "45d4a3997d4c6776e88e0acadd36f76ec3025acd594503a98349c93bffa70253"
-        },
-        {
-          "name": "require_identity",
-          "line": 204,
-          "end_line": 221,
-          "ast_sha256": "d32a69e07df448a94d86bf76b65a4d1d765841d7adf95cc044de3f784ba0f1f0"
-        }
-      ]
-    },
-    {
-      "path": "src/trader_safebox/attestd/execution.py",
-      "blob": "4423b218028fa6dfa912a827ac50868570be20e9",
-      "sha256": "b48595501555483087a28c0e53f52217dab4cf899d3551478b69fcfbe2494520",
-      "definitions": [
-        {
-          "name": "HelperExecution",
-          "line": 146,
-          "end_line": 289,
-          "ast_sha256": "06803a92630f068844b557d1b96289096c7153340ecd694eeca33aed738e3684"
-        }
-      ]
-    },
-    {
-      "path": "src/trader_safebox/attestd/helper_client.py",
-      "blob": "17ac2d61873cc371adb9538cd22170acc1df7854",
-      "sha256": "8ff2b41baa61665cc66f040421539e9939a478042ab54310689965f3fce84828",
-      "definitions": [
-        {
-          "name": "HelperClient",
-          "line": 930,
-          "end_line": 1607,
-          "ast_sha256": "4f78f51ef53e9aa6f80931237e1cc208fc4a7f495ea2e80f66cde4fd15bd365c"
-        }
-      ]
-    },
+  "ast_call_edges_checked": true,
+  "source_rows": [
     {
       "path": "scripts/linux_gate.py",
-      "blob": "844676133c2b429998c763355a41009122bedb7e",
-      "sha256": "56083f3f1a41b3f40922ef6034984ab0e27e974cc28c747f67b3c3e89e73bec3",
-      "definitions": [
-        {
-          "name": "_root_role_case",
-          "line": 8652,
-          "end_line": 8687,
-          "ast_sha256": "a029e1405d67b91a470e570b8e9fb023be2d88e9cf9b39ded0ea47f811e82240"
-        }
-      ]
+      "name": "_root_role_case",
+      "line": 8827,
+      "end_line": 8865,
+      "file_sha256": "0b4e6e3cf1d7bada4f80ab2c1e6b256580a2eb7ec18e1d0eef8910802ddff35e",
+      "ast_sha256": "3dffdfda2708da0bd0d759cb04d0c0650fead52f7507be3f49973871614836b0"
     },
     {
       "path": "scripts/linux_si9_root_control.py",
-      "blob": "5e7a66947ffd10e532cc39a65cc7e3e431ce5373",
-      "sha256": "afcaaae1d9bb9da620464ce581d4713ccf679f8ca125c0686ad36539b5c032f7",
-      "definitions": [
-        {
-          "name": "run_brain_cli_approved_install",
-          "line": 5047,
-          "end_line": 5049,
-          "ast_sha256": "8bb7b2fe0c7b3816b093ac1654c02a078f4a13ec802e080bec877e28298dd64d"
-        },
-        {
-          "name": "run_brain_cli_install",
-          "line": 5042,
-          "end_line": 5044,
-          "ast_sha256": "41a6ccc0184a0d4c96cae11993a54d3a67688c70e5ade67b770e7938d989dd75"
-        },
-        {
-          "name": "_run_brain_cli",
-          "line": 4757,
-          "end_line": 4947,
-          "ast_sha256": "532d14166623bf1efeebf538230beeb93158b979d2b2408147a0cde79880d4e6"
-        }
-      ]
+      "name": "run_brain_composed_fixture",
+      "line": 5198,
+      "end_line": 5380,
+      "file_sha256": "3babb6ae87524f04c72e4d17ef4ec577aa3022c3e79cc2e30983dbf4c4433d6f",
+      "ast_sha256": "e2edc2bc83d2a3241655e753c72f0d0d19cd9bcd736c948d979b23556fba46d5"
+    },
+    {
+      "path": "tests/unit/deploy/test_brain_spawn_helper.py",
+      "name": "native_composed_case",
+      "line": 3000,
+      "end_line": 3099,
+      "file_sha256": "f10ce059c0fac2a538f7188eca37c3f7e68f028e1d7da3488cf390bbe3e02c9f",
+      "ast_sha256": "e31fbb8994350d2f96b14029f3e099202f2fc826e7b94a0370c6f87cfdaa929d"
+    },
+    {
+      "path": "tests/unit/deploy/test_brain_spawn_helper.py",
+      "name": "_b6_start_worker",
+      "line": 2964,
+      "end_line": 2997,
+      "file_sha256": "f10ce059c0fac2a538f7188eca37c3f7e68f028e1d7da3488cf390bbe3e02c9f",
+      "ast_sha256": "3b8120e5b9bba71f799c3d78dec17fb1609705cdf5223719cc1253bf6f6d3ef7"
+    },
+    {
+      "path": "tests/unit/deploy/test_brain_spawn_helper.py",
+      "name": "_b6_worker",
+      "line": 2907,
+      "end_line": 2961,
+      "file_sha256": "f10ce059c0fac2a538f7188eca37c3f7e68f028e1d7da3488cf390bbe3e02c9f",
+      "ast_sha256": "c71f1e145f9941381bae3e65261626a1b78aca824d35ca3f7add1aea0d3a7065"
+    },
+    {
+      "path": "tests/unit/deploy/test_brain_spawn_helper.py",
+      "name": "attestd_worker",
+      "line": 2705,
+      "end_line": 2749,
+      "file_sha256": "f10ce059c0fac2a538f7188eca37c3f7e68f028e1d7da3488cf390bbe3e02c9f",
+      "ast_sha256": "9f547797313c185a0487d78022a3131a84302609b9acbfdd9ee70f3d6af84a63"
+    },
+    {
+      "path": "tests/unit/deploy/test_brain_spawn_helper.py",
+      "name": "runner_worker",
+      "line": 2752,
+      "end_line": 2784,
+      "file_sha256": "f10ce059c0fac2a538f7188eca37c3f7e68f028e1d7da3488cf390bbe3e02c9f",
+      "ast_sha256": "2ef26dd7d0499163a2b4bd0afedfccb1ce9e311150945d01a407887ba353512a"
+    },
+    {
+      "path": "tests/unit/deploy/test_brain_spawn_helper.py",
+      "name": "helper_connection",
+      "line": 2848,
+      "end_line": 2888,
+      "file_sha256": "f10ce059c0fac2a538f7188eca37c3f7e68f028e1d7da3488cf390bbe3e02c9f",
+      "ast_sha256": "845e7ee5e8ec2e344abca8671295822e3013c75294699ab4a3ee488c2ad6e142"
     }
-  ]
+  ],
+  "lifecycle_document": "ADOPTION.md",
+  "P6_context": "P6_CONTEXT.json"
 }

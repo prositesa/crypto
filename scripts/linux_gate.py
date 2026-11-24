@@ -131,8 +131,9 @@ Every gate run writes ``observed-results.json`` (actual failure, mypy and skip o
 rule, GLOSSARY 0.5): the run directory is numbered, and the durations and the start time come
 from ``trader_domain.clock`` inside the container. The closed CLI incident
 census/retire command separately uses the same central Clock for before/finally-after
-remote-read development metadata; invoke that one qualified command with the existing
-repository .venv interpreter. It never runs the trading product or tests on Windows.
+remote-read development metadata. Windows may read its already existing repository
+development dependencies without processing .pth files or writing package bytecode.
+The transport retains the selected interpreter; this is not Windows product runtime.
 
 Exit codes: 0 GREEN, 1 RED, 2 usage error, 3 infrastructure (Docker, image, timeout, no result).
 
@@ -1439,15 +1440,30 @@ def pytest_sessionfinish(session: object, exitstatus: int) -> None:
 def source_clock(source: Path) -> "Clock":
     """Compose the original central Clock from the selected source, only when needed.
 
-    Container statistics retain their original dependency. The closed CLI incident
-    command also uses this Clock solely for development-tool read metadata; on the
-    laptop that one command requires the existing repository .venv interpreter
-    (including Pydantic), not the plain stdlib interpreter. It is not product runtime.
+    Container statistics retain their original dependency. Windows development
+    metadata can use the existing public repository dependencies read-only while
+    keeping the selected transport interpreter and original central Clock.
     """
     sys.path.insert(0, str(source / "src"))
-    from trader_domain.clock import SystemClock  # noqa: PLC0415 - lazy central clock composition
+    dependencies: str | None = None
+    bytecode = sys.dont_write_bytecode
+    if os.name == "nt" and importlib.util.find_spec("pydantic") is None:
+        _, common = _git_dirs(source)
+        dependencies = str(common.resolve().parent / ".venv" / "Lib" / "site-packages")
+        # Ordinary path lookup never executes .pth files. Keep stdlib/global
+        # lookup first and expose only this existing development environment.
+        sys.path.append(dependencies)
+        sys.dont_write_bytecode = True
+    try:
+        from trader_domain.clock import SystemClock  # noqa: PLC0415 - lazy central clock composition
 
-    return SystemClock()
+        return SystemClock()
+    finally:
+        if dependencies is not None:
+            try:
+                sys.path.remove(dependencies)
+            finally:
+                sys.dont_write_bytecode = bytecode
 
 
 class _Stopwatch:

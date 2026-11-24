@@ -2501,3 +2501,7 @@ Exact capture revealed old builder2/new adapter4 ABI mismatch. There is no dual 
 ## 2026-11-24: independent coherent fixture bounds
 
 Four expected bounds reused subject constants in two deployment/scaffold tests. Exact e900 full pre-gate refused before runtime (archive1db2e7d0). Four independent literal assertions now bind 1024-byte proc rows, 65536-byte owner records and 32MiB generic census while preserving original calls, approved closed exception and every product source byte. Existing automated independent-oracle guard retained; source/component checks never replace the coherent pre-gate. Proof: literal-oracle-repair-v1/SOURCE-PROOF.json.
+
+## 2026-11-24: compose existing Clock dependencies read-only
+
+P7 measured venv Low-integrity SSH-agent pipe failure and plain C314 missingPydantic. Root hash-pinned global dependency route was refused at first protected directory; no retry/ACL/integrity change. Actual C314 -I -B ordinary read of the existing five public venv packages succeeds (Pydantic2.13.5/core2.46.5), without .pth processing or product imports. The bounded Gate source_clock repair composes that original Clock through temporary read-only public dependency lookup, preserves helper72f/native5053/47controls and all other Gate AST. Raw native time_ns proposal was independently OPEN for clock-boundary mismatch, not adopted. Sourceguard readonly-development-profile-v1 records static1 GREEN; actualsource review/official affected Linux and real metadata transport remain required before acceptance.

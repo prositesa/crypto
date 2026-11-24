@@ -1,6 +1,6 @@
 {
-  "base": "17602f4fb46584996fac36f7438878afb70c86d4",
-  "export_files": 343,
+  "base": "59016bd750c82c31467cf7a4bf73207fda908a67",
+  "export_files": 348,
   "external_roots": [
     "_typeshed",
     "cryptography",
@@ -14,7 +14,7 @@
     "websockets"
   ],
   "method": "static import closure including TYPE_CHECKING + exact declared assets/market fixture JSON",
-  "python_modules": 311,
+  "python_modules": 316,
   "runtime": "UNRUN",
   "source_sha256": {
     "src/trader/__init__.py": "56ce153960e967d0814a32f1d1a758a4fe64eb56a13384cc80799686dcf21559",
@@ -319,8 +319,13 @@
     "tests/support/__init__.py": "30b4020cbd6ec73a2cf7372f0bc2bfb10362897ff822eb76de165fe851784cb5",
     "tests/support/journal_wait.py": "504cf0f16d05a226ad214ed830d2ee1439030100145ed4c1ceb69f074e9dc418",
     "tests/unit/__init__.py": "d85fdd55a40ec70780469255dea64976c6f2d02a77b1db9db22b48680f73834a",
+    "tests/unit/binance_market/__init__.py": "d5290ef1ea3149a944b0cee87ba927dcd0c6cc28ee1e3fb24ce5c412ed876717",
+    "tests/unit/binance_market/rest_support.py": "ccb6199d5c46ae6bb31f91dd8706ac9eabd5bcf21996c6db7191bac3f6cd19c7",
+    "tests/unit/binance_market/test_trade_display_rest.py": "f3819dfb6a8796f40d6b0e256eb8e21f003fd5c0e220abf458878a12933a8076",
     "tests/unit/binance_read/__init__.py": "ae81936e33b92c9d6ffaa9d4c5d5aa6661c69ebeb9c0ac70efe35860c5276bf8",
+    "tests/unit/binance_read/fake_exchange.py": "97f61ebf3aff11b9e582c69151ece5ab9f8dc9f0b80b6001e028aa5d765fa62d",
     "tests/unit/binance_read/fixtures.py": "e814fd4a90e20c0daacada555146b25492f5264c8fbfd9f3f8a64527f97eeb15",
+    "tests/unit/binance_read/rig.py": "7fa581d6eb3458685b7edcc6525f8ce33a8fbcbaa0e5c8ff344d2ebc94bf0530",
     "tests/unit/binance_read/scripted.py": "63a327a8a829a013cd7941a71c50c6f836492547c629d64e177873c9537bf2b8",
     "tests/unit/domain/__init__.py": "8dd40069e07d295bf582cea02ca9de997953c55b6e7c44d338da8689985dbfbc",
     "tests/unit/domain/data/README.md": "b8e2fd3a26849748329b135dd165bc02d886611ccdfabe798493a5cf92b83d23",
@@ -358,7 +363,7 @@
     "tests/unit/marketdata/test_trade_display.py": "a0b268574e8fafb1520fb275a4211db9c20bcb1f711b1816580457b35f67eec9",
     "tests/unit/marketdata/test_trade_display_owner.py": "146a10bd900ea0ec2ba06232e5ded1b228627a39ab214ce1e64721046b804acb",
     "tests/unit/service/__init__.py": "d312131c077feb24e2147ac0f0f0b7cd2ad2b3d34eec474a3ceae96fa206617b",
-    "tests/unit/service/trade_portal_native_controls.py": "51bd0fc1e0dc7838e43b9b164aaf09ffe9331f6a5ab4c7800f956c27e1c87eae"
+    "tests/unit/service/trade_portal_native_controls.py": "e1404051c647ea78e55da6815c0434544b3003e67251c6bfaf9c068c68cdee6c"
   },
   "unresolved_dynamic_import_limit": "official exact Linux run remains necessary; no static closure is runtime credit"
 }

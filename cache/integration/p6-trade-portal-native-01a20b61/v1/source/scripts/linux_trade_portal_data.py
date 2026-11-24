@@ -24,6 +24,8 @@ from pathlib import Path
 from typing import Any, Literal, cast
 
 MAX_ENTRIES = 256
+ENTRY_FIELDS = 6
+BEFORE_MODE = 0o444
 MAX_METADATA = 128 * 1024
 MAX_PROC = 65536
 TIMER = 3
@@ -37,7 +39,9 @@ def require(value: object) -> None:
 
 
 def canonical(value: object) -> bytes:
-    return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=True, allow_nan=False).encode("ascii")
+    return json.dumps(
+        value, sort_keys=True, separators=(",", ":"), ensure_ascii=True, allow_nan=False
+    ).encode("ascii")
 
 
 def _pairs(rows: list[tuple[str, object]]) -> dict[str, object]:
@@ -52,7 +56,36 @@ def _constant(_text: str) -> object:
     raise RuntimeError("TRADE_PORTAL_DATA_NONFINITE_REFUSED")
 
 
-def data_disposition(uid: int, gid: int, mode: int, xattr_names: tuple[str, ...]) -> Literal["ROOT_SAFE", "LEGACY"]:
+def close_descriptors(
+    descriptors: tuple[int, ...],
+    *,
+    peers: tuple[socket.socket, ...] = (),
+    primary: BaseException | None = None,
+) -> None:
+    """Attempt every actually owned close once, with the initiating error retained."""
+    errors: list[OSError] = []
+    for descriptor in descriptors:
+        if descriptor >= 0:
+            try:
+                os.close(descriptor)
+            except OSError as error:
+                errors.append(error)
+    for peer in peers:
+        try:
+            peer.close()
+        except OSError as error:
+            errors.append(error)
+    if errors:
+        cleanup = BaseExceptionGroup("data descriptor retirement", errors)
+        if primary is not None:
+            primary.add_note("DATA_DESCRIPTOR_RETIREMENT_UNCONFIRMED")
+            raise primary from cleanup
+        raise cleanup
+
+
+def data_disposition(
+    uid: int, gid: int, mode: int, xattr_names: tuple[str, ...]
+) -> Literal["ROOT_SAFE", "LEGACY"]:
     require(type(uid) is type(gid) is type(mode) is int)
     require(type(xattr_names) is tuple and not xattr_names)
     if (uid, gid, mode) == (0, 0, stat.S_IFDIR | 0o755):
@@ -63,8 +96,14 @@ def data_disposition(uid: int, gid: int, mode: int, xattr_names: tuple[str, ...]
 
 
 def _record(info: os.stat_result) -> dict[str, int]:
-    return {"dev": info.st_dev, "ino": info.st_ino, "uid": info.st_uid, "gid": info.st_gid,
-            "mode": info.st_mode, "ctime_ns": info.st_ctime_ns}
+    return {
+        "dev": info.st_dev,
+        "ino": info.st_ino,
+        "uid": info.st_uid,
+        "gid": info.st_gid,
+        "mode": info.st_mode,
+        "ctime_ns": info.st_ctime_ns,
+    }
 
 
 def _inventory(fd: int, *, absent_portal: bool = True) -> dict[str, object]:
@@ -131,7 +170,7 @@ def _reader_child(channel: int, anchor: int, parent: int) -> None:
     duplicates = [fcntl.fcntl(fd, fcntl.F_DUPFD_CLOEXEC, 16) for fd in (channel, anchor)]
     for original, target in zip(duplicates, (4, 5), strict=True):
         os.dup2(original, target, inheritable=False)
-    for name in os.listdir("/proc/self/fd"):
+    for name in os.listdir("/proc/self/fd"):  # noqa: PTH208 -- Transient FD enumerator; no Path resolution.
         fd = int(name)
         if fd not in {0, 1, 2, 4, 5}:
             try:
@@ -148,20 +187,19 @@ def _reader_child(channel: int, anchor: int, parent: int) -> None:
         document = canonical(_inventory(held))
         require(len(document) <= MAX_METADATA)
         for name in NAMESPACES:
-            namespaces.append(os.open("/proc/self/ns/" + name, os.O_RDONLY | os.O_CLOEXEC))
+            # Retain each FD immediately so a later open failure cannot lose ownership.
+            namespaces.append(os.open("/proc/self/ns/" + name, os.O_RDONLY | os.O_CLOEXEC))  # noqa: PERF401
         rights = array.array("i", [held, *namespaces])
-        require(peer.sendmsg([document], [(socket.SOL_SOCKET, socket.SCM_RIGHTS, rights)]) == len(document))
+        require(
+            peer.sendmsg([document], [(socket.SOL_SOCKET, socket.SCM_RIGHTS, rights)])
+            == len(document)
+        )
         require(peer.recv(1) == b"A")
     finally:
-        if held >= 0:
-            os.close(held)
-        for fd in namespaces:
-            os.close(fd)
-        os.close(5)
-        peer.close()
+        close_descriptors((held, *namespaces, 5), peers=(peer,), primary=sys.exception())
 
 
-def _reader(custody: Any, anchor: int) -> tuple[int, dict[str, object], dict[str, object]]:
+def _reader(custody: Any, anchor: int) -> tuple[int, dict[str, object], dict[str, object]]:  # noqa: ANN401, C901, PLR0912, PLR0915 -- One bounded child/SCM-FD lifetime with a single cleanup path.
     """Existing Root child owner/timer governs an actual UID1000 FD handoff."""
     require(custody is not None)
     left, right = socket.socketpair(socket.AF_UNIX, socket.SOCK_SEQPACKET)
@@ -169,7 +207,7 @@ def _reader(custody: Any, anchor: int) -> tuple[int, dict[str, object], dict[str
     if child == 0:
         try:
             _reader_child(right.fileno(), anchor, os.getppid())
-        except BaseException:
+        except BaseException:  # noqa: BLE001 -- Forked fixed child must never resume the Root broker.
             os._exit(1)
         os._exit(0)
     right.close()
@@ -178,10 +216,10 @@ def _reader(custody: Any, anchor: int) -> tuple[int, dict[str, object], dict[str
     received: list[int] = []
     try:
         pidfd = os.pidfd_open(child, 0)
-        custody._ready(left.fileno(), TIMER)
+        custody._ready(left.fileno(), TIMER)  # noqa: SLF001 -- Original protected Root resource owner.
         require(left.recv(1) == b"R")
         proc = os.open("/proc", DIR_FLAGS)
-        parent, birth = custody._RoleChildren._record(proc, child)
+        parent, birth = custody._RoleChildren._record(proc, child)  # noqa: SLF001 -- Original protected Root resource owner.
         require(parent == os.getpid() and birth > 0)
         fields = _proc_fields(child)
         require([int(x) for x in fields["Uid"].split()] == [1000] * 4)
@@ -189,11 +227,15 @@ def _reader(custody: Any, anchor: int) -> tuple[int, dict[str, object], dict[str
         require(not fields["Groups"] and fields["NoNewPrivs"] == "1")
         require(all(int(value, 16) == 0 for key, value in fields.items() if key.startswith("Cap")))
         require(os.getsid(child) == child == os.getpgid(child))
-        require(custody._RoleChildren._record(proc, child) == (parent, birth))
+        require(custody._RoleChildren._record(proc, child) == (parent, birth))  # noqa: SLF001 -- Original protected Root resource owner.
         require(not select.select([pidfd], [], [], 0)[0])
         require(left.send(b"G") == 1)
-        custody._ready(left.fileno(), TIMER)
-        body, messages, flags, _address = left.recvmsg(MAX_METADATA + 1, socket.CMSG_SPACE(array.array("i").itemsize * (1 + len(NAMESPACES))), socket.MSG_CMSG_CLOEXEC)
+        custody._ready(left.fileno(), TIMER)  # noqa: SLF001 -- Original protected Root resource owner.
+        body, messages, flags, _address = left.recvmsg(
+            MAX_METADATA + 1,
+            socket.CMSG_SPACE(array.array("i").itemsize * (1 + len(NAMESPACES))),
+            socket.MSG_CMSG_CLOEXEC,
+        )
         foreign = False
         for level, kind, value in messages:
             if level == socket.SOL_SOCKET and kind == socket.SCM_RIGHTS:
@@ -210,21 +252,35 @@ def _reader(custody: Any, anchor: int) -> tuple[int, dict[str, object], dict[str
         for name, descriptor in zip(NAMESPACES, received[1:], strict=True):
             child_namespace = os.fstat(descriptor)
             parent_namespace = Path("/proc/self/ns/" + name).stat()
-            require((child_namespace.st_dev, child_namespace.st_ino) == (parent_namespace.st_dev, parent_namespace.st_ino))
+            require(
+                (child_namespace.st_dev, child_namespace.st_ino)
+                == (parent_namespace.st_dev, parent_namespace.st_ino)
+            )
             namespace_view[name] = [child_namespace.st_dev, child_namespace.st_ino]
         result = json.loads(body, object_pairs_hook=_pairs, parse_constant=_constant)
         require(type(result) is dict and set(result) == {"stat", "xattr_names", "entries"})
         require(body == canonical(result))
         require(_record(os.fstat(received[0])) == _record(os.fstat(anchor)) == result["stat"])
-        require(left.send(b"A") == 1 and custody._wait(child, TIMER) == 0)
+        require(left.send(b"A") == 1 and custody._wait(child, TIMER) == 0)  # noqa: SLF001 -- Original protected Root resource owner.
         descriptor = received.pop(0)
         outgoing = descriptor
-        return descriptor, cast("dict[str, object]", result), {
-            "pid": child, "start_ticks": birth, "uid": [1000] * 4, "gid": [1000] * 4,
-            "groups": [], "nnp": 1, "session_owned": True,
-            "caps": {key: int(value, 16) for key, value in fields.items() if key.startswith("Cap")},
-            "namespaces": namespace_view,
-        }
+        return (
+            descriptor,
+            cast("dict[str, object]", result),
+            {
+                "pid": child,
+                "start_ticks": birth,
+                "uid": [1000] * 4,
+                "gid": [1000] * 4,
+                "groups": [],
+                "nnp": 1,
+                "session_owned": True,
+                "caps": {
+                    key: int(value, 16) for key, value in fields.items() if key.startswith("Cap")
+                },
+                "namespaces": namespace_view,
+            },
+        )
     finally:
         primary = sys.exception()
         errors = []
@@ -265,23 +321,27 @@ class DataWindow:
         self.after: dict[str, int] | None = None
 
     @classmethod
-    def fixed(cls, custody: Any) -> DataWindow:
-        require(sys.platform == "linux" and os.getresuid() == (0,) * 3 and os.getresgid() == (0,) * 3)
-        parent = custody._role_parent(Path("/"))
+    def fixed(cls, custody: Any) -> DataWindow:  # noqa: ANN401 -- Original protected dynamically loaded Root owner.
+        require(
+            sys.platform == "linux" and os.getresuid() == (0,) * 3 and os.getresgid() == (0,) * 3
+        )
+        parent = custody._role_parent(Path("/"))  # noqa: SLF001 -- Original protected Root resource owner.
         try:
             return cls._owned(parent, "data", custody=custody)
         finally:
             os.close(parent)
 
     @classmethod
-    def _owned(cls, parent: int, name: str, *, custody: Any = None) -> DataWindow:
+    def _owned(cls, parent: int, name: str, *, custody: Any = None) -> DataWindow:  # noqa: ANN401 -- Same protected Root owner or an actually owned test directory.
         require(sys.platform == "linux" and os.geteuid() == 0)
         require(name not in {"", ".", ".."} and "/" not in name and "\\" not in name)
         value = cls()
         try:
             value.parent, value.name = os.dup(parent), name
             value.custody = custody
-            value.anchor = os.open(name, os.O_PATH | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC, dir_fd=value.parent)
+            value.anchor = os.open(
+                name, os.O_PATH | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC, dir_fd=value.parent
+            )
             before = os.fstat(value.anchor)
             value.disposition = data_disposition(before.st_uid, before.st_gid, before.st_mode, ())
             require(value._named() == _record(before))
@@ -296,19 +356,29 @@ class DataWindow:
             raw_attrs = metadata["xattr_names"]
             require(type(raw_attrs) is list and not raw_attrs)
             attrs = cast("list[str]", raw_attrs)
-            require(data_disposition(before.st_uid, before.st_gid, before.st_mode, tuple(attrs)) == value.disposition)
+            require(
+                data_disposition(before.st_uid, before.st_gid, before.st_mode, tuple(attrs))
+                == value.disposition
+            )
             raw_entries = metadata["entries"]
             require(type(raw_entries) is list)
             entries = cast("list[list[object]]", raw_entries)
             require(len(entries) <= MAX_ENTRIES)
-            require(all(type(row) is list and len(row) == 6 and type(row[0]) is str
-                        and row[0] not in {"", ".", "..", "portal"} and "/" not in row[0]
-                        and all(type(number) is int and number >= 0 for number in row[1:])
-                        for row in entries))
+            require(
+                all(
+                    type(row) is list
+                    and len(row) == ENTRY_FIELDS
+                    and type(row[0]) is str
+                    and row[0] not in {"", ".", "..", "portal"}
+                    and "/" not in row[0]
+                    and all(type(number) is int and number >= 0 for number in row[1:])
+                    for row in entries
+                )
+            )
             names = [cast("str", row[0]) for row in entries]
             require(names == sorted(set(names)))
             value.before, value.entries = _record(before), cast("list[object]", entries)
-            return value
+            return value  # noqa: TRY300 -- Keep all capture failures within the common FD retirement boundary.
         except BaseException as primary:
             try:
                 value.close()
@@ -329,13 +399,18 @@ class DataWindow:
         return current
 
     def before_record(self) -> dict[str, object]:
-        return {"stat": self.before, "disposition": self.disposition, "xattr_names": [],
-                "entry_count": len(self.entries), "entry_metadata_sha256": hashlib.sha256(canonical(self.entries)).hexdigest(),
-                "reader_witness": self.reader_witness}
+        return {
+            "stat": self.before,
+            "disposition": self.disposition,
+            "xattr_names": [],
+            "entry_count": len(self.entries),
+            "entry_metadata_sha256": hashlib.sha256(canonical(self.entries)).hexdigest(),
+            "reader_witness": self.reader_witness,
+        }
 
     def _active(self, timer: int = TIMER) -> None:
         if self.custody is not None:
-            self.custody._role_active(timer)
+            self.custody._role_active(timer)  # noqa: SLF001 -- Original protected Root resource owner.
 
     def activate(self) -> None:
         self._active()
@@ -385,9 +460,14 @@ class DataWindow:
         after = self.after
         if after is None:
             raise RuntimeError("TRADE_PORTAL_DATA_RESTORE_UNOBSERVED")
-        return {"before": self.before_record(), "after": after, "ownership_window_applied": self.started,
-                "entries_preserved": True, "restored": True,
-                "ctime_changed": self.before["ctime_ns"] != after["ctime_ns"]}
+        return {
+            "before": self.before_record(),
+            "after": after,
+            "ownership_window_applied": self.started,
+            "entries_preserved": True,
+            "restored": True,
+            "ctime_changed": self.before["ctime_ns"] != after["ctime_ns"],
+        }
 
     def close(self) -> None:
         failures = []
@@ -427,7 +507,7 @@ def retirement_capabilities() -> None:
     require(ctypes.get_errno() == errno.EBADF)
 
 
-def retire_fresh_prefix(prefix: Any, custody: Any, timer: int, original_uid: int) -> None:
+def retire_fresh_prefix(prefix: Any, custody: Any, timer: int, original_uid: int) -> None:  # noqa: ANN401, PLR0915 -- One held, freshly born prefix; one metadata-only retirement boundary.
     """Metadata-only deletion of one freshly born, held prefix after ALL children reaped.
 
     No existing /data entry is visited here. Only the four successfully created
@@ -447,14 +527,18 @@ def retire_fresh_prefix(prefix: Any, custody: Any, timer: int, original_uid: int
 
     def clear(directory: int) -> None:
         for name in os.listdir(directory):
-            custody._role_active(timer)
+            custody._role_active(timer)  # noqa: SLF001 -- Original protected Root resource owner.
             before = os.stat(name, dir_fd=directory, follow_symlinks=False)
             require(before.st_dev == device and before.st_uid in allowed_uids)
             identity = before.st_dev, before.st_ino, before.st_mode, before.st_uid, before.st_gid
             if stat.S_ISDIR(before.st_mode):
                 anchor = child = -1
                 try:
-                    anchor = os.open(name, os.O_PATH | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC, dir_fd=directory)
+                    anchor = os.open(
+                        name,
+                        os.O_PATH | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC,
+                        dir_fd=directory,
+                    )
                     require(_record(os.fstat(anchor)) == _record(before))
                     _chown_held_directory(anchor)
                     child = os.open(".", DIR_FLAGS, dir_fd=anchor)
@@ -478,9 +562,21 @@ def retire_fresh_prefix(prefix: Any, custody: Any, timer: int, original_uid: int
                             raise BaseExceptionGroup("fresh directory FDs", failures)
                         primary.add_note("FRESH_DIRECTORY_FD_RETIREMENT_UNCONFIRMED")
             else:
-                require((stat.S_ISREG(before.st_mode) or stat.S_ISSOCK(before.st_mode)) and before.st_nlink == 1)
+                require(
+                    (stat.S_ISREG(before.st_mode) or stat.S_ISSOCK(before.st_mode))
+                    and before.st_nlink == 1
+                )
                 current = os.stat(name, dir_fd=directory, follow_symlinks=False)
-                require((current.st_dev, current.st_ino, current.st_mode, current.st_uid, current.st_gid) == identity)
+                require(
+                    (
+                        current.st_dev,
+                        current.st_ino,
+                        current.st_mode,
+                        current.st_uid,
+                        current.st_gid,
+                    )
+                    == identity
+                )
                 os.unlink(name, dir_fd=directory)
             os.fsync(directory)
 
@@ -501,8 +597,10 @@ def prove_restored(directory: int) -> None:
     fd = os.open(BEFORE_NAME, os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC, dir_fd=directory)
     try:
         info = os.fstat(fd)
-        require(stat.S_ISREG(info.st_mode) and (info.st_uid, info.st_gid, info.st_nlink) == (0, 0, 1))
-        require(stat.S_IMODE(info.st_mode) == 0o444 and 0 < info.st_size <= MAX_METADATA)
+        require(
+            stat.S_ISREG(info.st_mode) and (info.st_uid, info.st_gid, info.st_nlink) == (0, 0, 1)
+        )
+        require(stat.S_IMODE(info.st_mode) == BEFORE_MODE and 0 < info.st_size <= MAX_METADATA)
         raw = os.read(fd, MAX_METADATA + 1)
         require(len(raw) == info.st_size and not os.read(fd, 1))
         require(_record(os.fstat(fd)) == _record(info))

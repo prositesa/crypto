@@ -1,0 +1,585 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/scaffold/test_linux_gate_precondition.py::test_linux_gate_precondition_pins_its_subject_constants tests/unit/scaffold/test_linux_trade_portal_control.py tests/unit/service/test_trade_portal_native_controls.py
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_linux_gate_precondition_pins_its_subject_constants", "kind": "failed", "fingerprint": "da79f7a69ee7500f591d70ff0129c54801bd72b29eaedcd48392c22f14b1b307", "lines": ["E   AssertionError: assert {'core-trade-portal': (('caps_drop', ('PRESENT',)), ('caps_required', ('PRESENT',)), ('container', ('TRADER_TEST',)), ('credentials', ('ROOT',)), ('prefix_parents', ('ROOT_SAFE',))), 'core-trade': (('caps_drop', ('PRESENT',)), ('caps_required', ('PRESENT',)), ('container', ('TRADER_TEST',)), ('credentials', ('ROOT',)), ('prefix_parents', ('ROOT_SAFE',))), 'brain-cli-appr", "E", "E     Common items:", "E     {'brain-cli-approved-installed': (('caps_drop', ('PRESENT',)),", "E                                       ('caps_required', ('PRESENT',)),", "E                                       ('container', ('TRADER_TEST',)),", "E                                       ('credentials', ('ROOT',)),", "E                                       ('prefix_parents', ('ROOT_SAFE',)),", "E                                       ('prefixes', ('ABSENT',))),", "E      'brain-cli-installed': (('caps_drop', ('PRESENT',)),", "E                              ('caps_required', ('PRESENT',)),", "E                              ('container', ('TRADER_TEST',)),", "E                              ('credentials', ('ROOT',)),", "E                              ('prefix_parents', ('ROOT_SAFE',)),", "E                              ('prefixes', ('ABSENT',))),", "E      'cli-installed': (('caps_required', ('PRESENT',)),", "E                        ('container', ('TRADER_TEST',)),", "E                        ('credentials', ('ROOT',)),", "E                        ('prefix_parents', ('ROOT_SAFE',))),", "E      'core-trade-portal': (('caps_drop', ('PRESENT',)),", "E                            ('caps_required', ('PRESENT',)),", "E                            ('container', ('TRADER_TEST',)),", "E                            ('credentials', ('ROOT',)),", "E                            ('prefix_parents', ('ROOT_SAFE',))),", "E      'sbox-installed-adv12': (('adv12_mounts', ('ABSENT',)),", "E                               ('adv12_production', ('ABSENT',)),", "E                               ('caps_drop', ('PRESENT',)),", "E                               ('caps_required', ('PRESENT',)),", "E                               ('container', ('TRADER_TEST',)),", "E                               ('credentials', ('ROOT',)),", "E                               ('data_acl', ('ABSENT', 'UNSUPPORTED')),", "E                               ('data_search_capped', ('DENIED',)),", "E                               ('groups', ('ROOT_ONLY',)),", "E                               ('prefix_parents', ('ROOT_SAFE',)),", "E                               ('prefixes', ('ABSENT',)),", "E                               ('uids_adv12', ('ABSENT',))),", "E      'sbox-installed-metadata': (('caps_required', ('PRESENT',)),", "E                                  ('container', ('TRADER_TEST',)),", "E                                  ('credentials', ('ROOT',)),", "E                                  ('prefix_metadata', ('ABSENT',)),", "E                                  ('prefix_parents', ('ROOT_SAFE',)),", "E                                  ('prefixes', ('ABSENT',)),", "E                                  ('uids_role', ('ABSENT',))),", "E      'sbox-installed-role': (('caps_drop', ('PRESENT',)),", "E                              ('caps_required', ('PRESENT',)),", "E                              ('container', ('TRADER_TEST',)),", "E                              ('credentials', ('ROOT',)),", "E                              ('prefix_parents', ('ROOT_SAFE',)),", "E                              ('prefixes', ('ABSENT',)),", "E                              ('uids_role', ('ABSENT',)))}", "E     Left contains 1 more item:", "E     {'core-trade': (('caps_drop', ('PRESENT',)),", "E                     ('caps_required', ('PRESENT',)),", "E                     ('container', ('TRADER_TEST',)),", "E                     ('credentials', ('ROOT',)),", "E                     ('prefix_parents', ('ROOT_SAFE',)))}", "E", "E     Full diff:", "E       {", "E           'core-trade-portal': (", "E               (", "E                   'caps_drop',", "E                   (", "E                       'PRESENT',", "E                   ),", "E               ),", "E               (", "E                   'caps_required',", "E                   (", "E                       'PRESENT',", "E                   ),", "E               ),", "E               (", "E                   'container',", "E                   (", "E                       'TRADER_TEST',", "E                   ),", "E               ),", "E               (", "E                   'credentials',"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/scaffold/test_linux_trade_portal_control.py::test_new_graph_case_is_admitted_only_by_original_fixed_b_test_registry", "kind": "failed", "fingerprint": "6f2c4d57b1b5161010a8b760d949e1d1f7e57176c87f637d50aae826373c1cf1", "lines": ["E   argparse.ArgumentError: the following arguments are required: --leg", "E   SystemExit: 2"]}
+........................................F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/service/test_trade_portal_native_controls.py::test_incomplete_sse_record_cannot_be_reported_as_clean_eof[event: trade.ticker\\n]", "kind": "failed", "fingerprint": "64893ee73de42dd73eefeb46a2cd45bbd2629abfcf5d374222e9c1c6ccfddff4", "lines": ["E   AssertionError: Regex pattern did not match.", "E     Expected regex: 'SSE_FRAME_REFUSED'", "E     Actual message: 'SSE_FRAME_TRUNCATED'"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/service/test_trade_portal_native_controls.py::test_incomplete_sse_record_cannot_be_reported_as_clean_eof[event: trade.ticker\\ndata: {}\\n]", "kind": "failed", "fingerprint": "64893ee73de42dd73eefeb46a2cd45bbd2629abfcf5d374222e9c1c6ccfddff4", "lines": ["E   AssertionError: Regex pattern did not match.", "E     Expected regex: 'SSE_FRAME_REFUSED'", "E     Actual message: 'SSE_FRAME_TRUNCATED'"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/service/test_trade_portal_native_controls.py::test_incomplete_sse_record_cannot_be_reported_as_clean_eof[data: {}\\n\\n]", "kind": "failed", "fingerprint": "64893ee73de42dd73eefeb46a2cd45bbd2629abfcf5d374222e9c1c6ccfddff4", "lines": ["E   AssertionError: Regex pattern did not match.", "E     Expected regex: 'SSE_FRAME_REFUSED'", "E     Actual message: 'SSE_FRAME_TRUNCATED'"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/service/test_trade_portal_native_controls.py::test_incomplete_sse_record_cannot_be_reported_as_clean_eof[event: trade.ticker\\n\\n]", "kind": "failed", "fingerprint": "64893ee73de42dd73eefeb46a2cd45bbd2629abfcf5d374222e9c1c6ccfddff4", "lines": ["E   AssertionError: Regex pattern did not match.", "E     Expected regex: 'SSE_FRAME_REFUSED'", "E     Actual message: 'SSE_FRAME_TRUNCATED'"]}
+.......                    [100%]
+=================================== FAILURES ===================================
+___________ test_linux_gate_precondition_pins_its_subject_constants ____________
+tests/unit/scaffold/test_linux_gate_precondition.py:2580: in test_linux_gate_precondition_pins_its_subject_constants
+    assert dict(control.ROLE_PRECONDITIONS) == {
+E   AssertionError: assert {'core-trade-portal': (('caps_drop', ('PRESENT',)), ('caps_required', ('PRESENT',)), ('container', ('TRADER_TEST',)), ('credentials', ('ROOT',)), ('prefix_parents', ('ROOT_SAFE',))), 'core-trade': (('caps_drop', ('PRESENT',)), ('caps_required', ('PRESENT',)), ('container', ('TRADER_TEST',)), ('credentials', ('ROOT',)), ('prefix_parents', ('ROOT_SAFE',))), 'brain-cli-approved-installed': (('caps_drop', ('PRESENT',)), ('caps_required', ('PRESENT',)), ('container', ('TRADER_TEST',)), ('credentials', ('ROOT',)), ('prefix_parents', ('ROOT_SAFE',)), ('prefixes', ('ABSENT',))), 'brain-cli-installed': (('caps_drop', ('PRESENT',)), ('caps_required', ('PRESENT',)), ('container', ('TRADER_TEST',)), ('credentials', ('ROOT',)), ('prefix_parents', ('ROOT_SAFE',)), ('prefixes', ('ABSENT',))), 'cli-installed': (('caps_required', ('PRESENT',)), ('container', ('TRADER_TEST',)), ('credentials', ('ROOT',)), ('prefix_parents', ('ROOT_SAFE',))), 'sbox-installed-role': (('caps_drop', ('PRESENT',)), ('caps_required', ('PRESENT',)), ('container', ('TRADER_TEST',)), ('credentials', ('ROOT',)), ('prefix_parents', ('ROOT_SAFE',)), ('prefixes', ('ABSENT',)), ('uids_role', ('ABSENT',))), 'sbox-installed-metadata': (('caps_required', ('PRESENT',)), ('container', ('TRADER_TEST',)), ('credentials', ('ROOT',)), ('prefix_metadata', ('ABSENT',)), ('prefix_parents', ('ROOT_SAFE',)), ('prefixes', ('ABSENT',)), ('uids_role', ('ABSENT',))), 'sbox-installed-adv12': (('adv12_mounts', ('ABSENT',)), ('adv12_production', ('ABSENT',)), ('caps_drop', ('PRESENT',)), ('caps_required', ('PRESENT',)), ('container', ('TRADER_TEST',)), ('credentials', ('ROOT',)), ('data_acl', ('ABSENT', 'UNSUPPORTED')), ('data_search_capped', ('DENIED',)), ('groups', ('ROOT_ONLY',)), ('prefix_parents', ('ROOT_SAFE',)), ('prefixes', ('ABSENT',)), ('uids_adv12', ('ABSENT',)))} == {'core-trade-portal': (('caps_drop', ('PRESENT',)), ('caps_required', ('PRESENT',)), ('container', ('TRADER_TEST',)), ('credentials', ('ROOT',)), ('prefix_parents', ('ROOT_SAFE',))), 'brain-cli-installed': (('caps_drop', ('PRESENT',)), ('caps_required', ('PRESENT',)), ('container', ('TRADER_TEST',)), ('credentials', ('ROOT',)), ('prefix_parents', ('ROOT_SAFE',)), ('prefixes', ('ABSENT',))), 'brain-cli-approved-installed': (('caps_drop', ('PRESENT',)), ('caps_required', ('PRESENT',)), ('container', ('TRADER_TEST',)), ('credentials', ('ROOT',)), ('prefix_parents', ('ROOT_SAFE',)), ('prefixes', ('ABSENT',))), 'cli-installed': (('caps_required', ('PRESENT',)), ('container', ('TRADER_TEST',)), ('credentials', ('ROOT',)), ('prefix_parents', ('ROOT_SAFE',))), 'sbox-installed-role': (('caps_drop', ('PRESENT',)), ('caps_required', ('PRESENT',)), ('container', ('TRADER_TEST',)), ('credentials', ('ROOT',)), ('prefix_parents', ('ROOT_SAFE',)), ('prefixes', ('ABSENT',)), ('uids_role', ('ABSENT',))), 'sbox-installed-metadata': (('caps_required', ('PRESENT',)), ('container', ('TRADER_TEST',)), ('credentials', ('ROOT',)), ('prefix_metadata', ('ABSENT',)), ('prefix_parents', ('ROOT_SAFE',)), ('prefixes', ('ABSENT',)), ('uids_role', ('ABSENT',))), 'sbox-installed-adv12': (('adv12_mounts', ('ABSENT',)), ('adv12_production', ('ABSENT',)), ('caps_drop', ('PRESENT',)), ('caps_required', ('PRESENT',)), ('container', ('TRADER_TEST',)), ('credentials', ('ROOT',)), ('data_acl', ('ABSENT', 'UNSUPPORTED')), ('data_search_capped', ('DENIED',)), ('groups', ('ROOT_ONLY',)), ('prefix_parents', ('ROOT_SAFE',)), ('prefixes', ('ABSENT',)), ('uids_adv12', ('ABSENT',)))}
+E     
+E     Common items:
+E     {'brain-cli-approved-installed': (('caps_drop', ('PRESENT',)),
+E                                       ('caps_required', ('PRESENT',)),
+E                                       ('container', ('TRADER_TEST',)),
+E                                       ('credentials', ('ROOT',)),
+E                                       ('prefix_parents', ('ROOT_SAFE',)),
+E                                       ('prefixes', ('ABSENT',))),
+E      'brain-cli-installed': (('caps_drop', ('PRESENT',)),
+E                              ('caps_required', ('PRESENT',)),
+E                              ('container', ('TRADER_TEST',)),
+E                              ('credentials', ('ROOT',)),
+E                              ('prefix_parents', ('ROOT_SAFE',)),
+E                              ('prefixes', ('ABSENT',))),
+E      'cli-installed': (('caps_required', ('PRESENT',)),
+E                        ('container', ('TRADER_TEST',)),
+E                        ('credentials', ('ROOT',)),
+E                        ('prefix_parents', ('ROOT_SAFE',))),
+E      'core-trade-portal': (('caps_drop', ('PRESENT',)),
+E                            ('caps_required', ('PRESENT',)),
+E                            ('container', ('TRADER_TEST',)),
+E                            ('credentials', ('ROOT',)),
+E                            ('prefix_parents', ('ROOT_SAFE',))),
+E      'sbox-installed-adv12': (('adv12_mounts', ('ABSENT',)),
+E                               ('adv12_production', ('ABSENT',)),
+E                               ('caps_drop', ('PRESENT',)),
+E                               ('caps_required', ('PRESENT',)),
+E                               ('container', ('TRADER_TEST',)),
+E                               ('credentials', ('ROOT',)),
+E                               ('data_acl', ('ABSENT', 'UNSUPPORTED')),
+E                               ('data_search_capped', ('DENIED',)),
+E                               ('groups', ('ROOT_ONLY',)),
+E                               ('prefix_parents', ('ROOT_SAFE',)),
+E                               ('prefixes', ('ABSENT',)),
+E                               ('uids_adv12', ('ABSENT',))),
+E      'sbox-installed-metadata': (('caps_required', ('PRESENT',)),
+E                                  ('container', ('TRADER_TEST',)),
+E                                  ('credentials', ('ROOT',)),
+E                                  ('prefix_metadata', ('ABSENT',)),
+E                                  ('prefix_parents', ('ROOT_SAFE',)),
+E                                  ('prefixes', ('ABSENT',)),
+E                                  ('uids_role', ('ABSENT',))),
+E      'sbox-installed-role': (('caps_drop', ('PRESENT',)),
+E                              ('caps_required', ('PRESENT',)),
+E                              ('container', ('TRADER_TEST',)),
+E                              ('credentials', ('ROOT',)),
+E                              ('prefix_parents', ('ROOT_SAFE',)),
+E                              ('prefixes', ('ABSENT',)),
+E                              ('uids_role', ('ABSENT',)))}
+E     Left contains 1 more item:
+E     {'core-trade': (('caps_drop', ('PRESENT',)),
+E                     ('caps_required', ('PRESENT',)),
+E                     ('container', ('TRADER_TEST',)),
+E                     ('credentials', ('ROOT',)),
+E                     ('prefix_parents', ('ROOT_SAFE',)))}
+E     
+E     Full diff:
+E       {
+E           'core-trade-portal': (
+E               (
+E                   'caps_drop',
+E                   (
+E                       'PRESENT',
+E                   ),
+E               ),
+E               (
+E                   'caps_required',
+E                   (
+E                       'PRESENT',
+E                   ),
+E               ),
+E               (
+E                   'container',
+E                   (
+E                       'TRADER_TEST',
+E                   ),
+E               ),
+E               (
+E                   'credentials',
+E                   (
+E                       'ROOT',
+E                   ),
+E               ),
+E               (
+E                   'prefix_parents',
+E                   (
+E                       'ROOT_SAFE',
+E                   ),
+E               ),
+E           ),
+E     +     'core-trade': (
+E     +         (
+E     +             'caps_drop',
+E     +             (
+E     +                 'PRESENT',
+E     +             ),
+E     +         ),
+E     +         (
+E     +             'caps_required',
+E     +             (
+E     +                 'PRESENT',
+E     +             ),
+E     +         ),
+E     +         (
+E     +             'container',
+E     +             (
+E     +                 'TRADER_TEST',
+E     +             ),
+E     +         ),
+E     +         (
+E     +             'credentials',
+E     +             (
+E     +                 'ROOT',
+E     +             ),
+E     +         ),
+E     +         (
+E     +             'prefix_parents',
+E     +             (
+E     +                 'ROOT_SAFE',
+E     +             ),
+E     +         ),
+E     +     ),
+E     +     'brain-cli-approved-installed': (
+E     +         (
+E     +             'caps_drop',
+E     +             (
+E     +                 'PRESENT',
+E     +             ),
+E     +         ),
+E     +         (
+E     +             'caps_required',
+E     +             (
+E     +                 'PRESENT',
+E     +             ),
+E     +         ),
+E     +         (
+E     +             'container',
+E     +             (
+E     +                 'TRADER_TEST',
+E     +             ),
+E     +         ),
+E     +         (
+E     +             'credentials',
+E     +             (
+E     +                 'ROOT',
+E     +             ),
+E     +         ),
+E     +         (
+E     +             'prefix_parents',
+E     +             (
+E     +                 'ROOT_SAFE',
+E     +             ),
+E     +         ),
+E     +         (
+E     +             'prefixes',
+E     +             (
+E     +                 'ABSENT',
+E     +             ),
+E     +         ),
+E     +     ),
+E           'brain-cli-installed': (
+E               (
+E                   'caps_drop',
+E                   (
+E                       'PRESENT',
+E                   ),
+E               ),
+E               (
+E                   'caps_required',
+E                   (
+E                       'PRESENT',
+E                   ),
+E               ),
+E               (
+E                   'container',
+E                   (
+E                       'TRADER_TEST',
+E                   ),
+E               ),
+E               (
+E                   'credentials',
+E                   (
+E                       'ROOT',
+E                   ),
+E               ),
+E               (
+E                   'prefix_parents',
+E                   (
+E                       'ROOT_SAFE',
+E                   ),
+E               ),
+E               (
+E                   'prefixes',
+E                   (
+E                       'ABSENT',
+E                   ),
+E               ),
+E           ),
+E     -     'brain-cli-approved-installed': (
+E     -         (
+E     -             'caps_drop',
+E     -             (
+E     -                 'PRESENT',
+E     -             ),
+E     -         ),
+E     -         (
+E     -             'caps_required',
+E     -             (
+E     -                 'PRESENT',
+E     -             ),
+E     -         ),
+E     -         (
+E     -             'container',
+E     -             (
+E     -                 'TRADER_TEST',
+E     -             ),
+E     -         ),
+E     -         (
+E     -             'credentials',
+E     -             (
+E     -                 'ROOT',
+E     -             ),
+E     -         ),
+E     -         (
+E     -             'prefix_parents',
+E     -             (
+E     -                 'ROOT_SAFE',
+E     -             ),
+E     -         ),
+E     -         (
+E     -             'prefixes',
+E     -             (
+E     -                 'ABSENT',
+E     -             ),
+E     -         ),
+E     -     ),
+E           'cli-installed': (
+E               (
+E                   'caps_required',
+E                   (
+E                       'PRESENT',
+E                   ),
+E               ),
+E               (
+E                   'container',
+E                   (
+E                       'TRADER_TEST',
+E                   ),
+E               ),
+E               (
+E                   'credentials',
+E                   (
+E                       'ROOT',
+E                   ),
+E               ),
+E               (
+E                   'prefix_parents',
+E                   (
+E                       'ROOT_SAFE',
+E                   ),
+E               ),
+E           ),
+E           'sbox-installed-role': (
+E               (
+E                   'caps_drop',
+E                   (
+E                       'PRESENT',
+E                   ),
+E               ),
+E               (
+E                   'caps_required',
+E                   (
+E                       'PRESENT',
+E                   ),
+E               ),
+E               (
+E                   'container',
+E                   (
+E                       'TRADER_TEST',
+E                   ),
+E               ),
+E               (
+E                   'credentials',
+E                   (
+E                       'ROOT',
+E                   ),
+E               ),
+E               (
+E                   'prefix_parents',
+E                   (
+E                       'ROOT_SAFE',
+E                   ),
+E               ),
+E               (
+E                   'prefixes',
+E                   (
+E                       'ABSENT',
+E                   ),
+E               ),
+E               (
+E                   'uids_role',
+E                   (
+E                       'ABSENT',
+E                   ),
+E               ),
+E           ),
+E           'sbox-installed-metadata': (
+E               (
+E                   'caps_required',
+E                   (
+E                       'PRESENT',
+E                   ),
+E               ),
+E               (
+E                   'container',
+E                   (
+E                       'TRADER_TEST',
+E                   ),
+E               ),
+E               (
+E                   'credentials',
+E                   (
+E                       'ROOT',
+E                   ),
+E               ),
+E               (
+E                   'prefix_metadata',
+E                   (
+E                       'ABSENT',
+E                   ),
+E               ),
+E               (
+E                   'prefix_parents',
+E                   (
+E                       'ROOT_SAFE',
+E                   ),
+E               ),
+E               (
+E                   'prefixes',
+E                   (
+E                       'ABSENT',
+E                   ),
+E               ),
+E               (
+E                   'uids_role',
+E                   (
+E                       'ABSENT',
+E                   ),
+E               ),
+E           ),
+E           'sbox-installed-adv12': (
+E               (
+E                   'adv12_mounts',
+E                   (
+E                       'ABSENT',
+E                   ),
+E               ),
+E               (
+E                   'adv12_production',
+E                   (
+E                       'ABSENT',
+E                   ),
+E               ),
+E               (
+E                   'caps_drop',
+E                   (
+E                       'PRESENT',
+E                   ),
+E               ),
+E               (
+E                   'caps_required',
+E                   (
+E                       'PRESENT',
+E                   ),
+E               ),
+E               (
+E                   'container',
+E                   (
+E                       'TRADER_TEST',
+E                   ),
+E               ),
+E               (
+E                   'credentials',
+E                   (
+E                       'ROOT',
+E                   ),
+E               ),
+E               (
+E                   'data_acl',
+E                   (
+E                       'ABSENT',
+E                       'UNSUPPORTED',
+E                   ),
+E               ),
+E               (
+E                   'data_search_capped',
+E                   (
+E                       'DENIED',
+E                   ),
+E               ),
+E               (
+E                   'groups',
+E                   (
+E                       'ROOT_ONLY',
+E                   ),
+E               ),
+E               (
+E                   'prefix_parents',
+E                   (
+E                       'ROOT_SAFE',
+E                   ),
+E               ),
+E               (
+E                   'prefixes',
+E                   (
+E                       'ABSENT',
+E                   ),
+E               ),
+E               (
+E                   'uids_adv12',
+E                   (
+E                       'ABSENT',
+E                   ),
+E               ),
+E           ),
+E       }
+____ test_new_graph_case_is_admitted_only_by_original_fixed_b_test_registry ____
+/usr/local/lib/python3.14/argparse.py:2047: in _parse_known_args2
+    namespace, args = self._parse_known_args(args, namespace, intermixed)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/argparse.py:2344: in _parse_known_args
+    raise ArgumentError(None, _('the following arguments are required: %s') %
+E   argparse.ArgumentError: the following arguments are required: --leg
+
+During handling of the above exception, another exception occurred:
+tests/unit/scaffold/test_linux_trade_portal_control.py:38: in test_new_graph_case_is_admitted_only_by_original_fixed_b_test_registry
+    parsed = gate._parser().parse_args(
+/usr/local/lib/python3.14/argparse.py:2008: in parse_args
+    args, argv = self.parse_known_args(args, namespace)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/argparse.py:2018: in parse_known_args
+    return self._parse_known_args2(args, namespace, intermixed=False)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/argparse.py:2047: in _parse_known_args2
+    namespace, args = self._parse_known_args(args, namespace, intermixed)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/argparse.py:2279: in _parse_known_args
+    positionals_end_index = consume_positionals(start_index)
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/argparse.py:2254: in consume_positionals
+    take_action(action, args)
+/usr/local/lib/python3.14/argparse.py:2123: in take_action
+    action(self, namespace, argument_values, option_string)
+/usr/local/lib/python3.14/argparse.py:1318: in __call__
+    subnamespace, arg_strings = subparser.parse_known_args(arg_strings, None)
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/argparse.py:2018: in parse_known_args
+    return self._parse_known_args2(args, namespace, intermixed=False)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/argparse.py:2049: in _parse_known_args2
+    self.error(str(err))
+/usr/local/lib/python3.14/argparse.py:2785: in error
+    self.exit(2, _('%(prog)s: error: %(message)s\n') % args)
+/usr/local/lib/python3.14/argparse.py:2772: in exit
+    _sys.exit(status)
+E   SystemExit: 2
+----------------------------- Captured stderr call -----------------------------
+usage: python -m pytest router-pytest [-h] --leg {A,B} [--label LABEL]
+                                      [--root-control {si9-fd3,sbox-installed-role,sbox-installed-metadata,cli-installed,core-trade,core-trade-portal,sbox-installed-adv12,si9b-prepare,si9b-observe,si9b-retire,si9b-nohc-build,release-native-observe-hold,brain-cli-installed,brain-cli-approved-installed}]
+                                      [--si9b-acceptance SI9B_ACCEPTANCE]
+                                      [--si9b-derivative-inputs SI9B_DERIVATIVE_INPUTS]
+                                      [--target {test,test2,test3}]
+                                      ...
+python -m pytest router-pytest: error: the following arguments are required: --leg
+_ test_incomplete_sse_record_cannot_be_reported_as_clean_eof[event: trade.ticker\n] _
+tests/unit/service/test_trade_portal_native_controls.py:405: in test_incomplete_sse_record_cannot_be_reported_as_clean_eof
+    asyncio.run(scenario())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_trade_portal_native_controls.py:402: in scenario
+    with pytest.raises(ValueError, match="SSE_FRAME_REFUSED"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: Regex pattern did not match.
+E     Expected regex: 'SSE_FRAME_REFUSED'
+E     Actual message: 'SSE_FRAME_TRUNCATED'
+_ test_incomplete_sse_record_cannot_be_reported_as_clean_eof[event: trade.ticker\ndata: {}\n] _
+tests/unit/service/test_trade_portal_native_controls.py:405: in test_incomplete_sse_record_cannot_be_reported_as_clean_eof
+    asyncio.run(scenario())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_trade_portal_native_controls.py:402: in scenario
+    with pytest.raises(ValueError, match="SSE_FRAME_REFUSED"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: Regex pattern did not match.
+E     Expected regex: 'SSE_FRAME_REFUSED'
+E     Actual message: 'SSE_FRAME_TRUNCATED'
+___ test_incomplete_sse_record_cannot_be_reported_as_clean_eof[data: {}\n\n] ___
+tests/unit/service/test_trade_portal_native_controls.py:405: in test_incomplete_sse_record_cannot_be_reported_as_clean_eof
+    asyncio.run(scenario())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_trade_portal_native_controls.py:402: in scenario
+    with pytest.raises(ValueError, match="SSE_FRAME_REFUSED"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: Regex pattern did not match.
+E     Expected regex: 'SSE_FRAME_REFUSED'
+E     Actual message: 'SSE_FRAME_TRUNCATED'
+_ test_incomplete_sse_record_cannot_be_reported_as_clean_eof[event: trade.ticker\n\n] _
+tests/unit/service/test_trade_portal_native_controls.py:405: in test_incomplete_sse_record_cannot_be_reported_as_clean_eof
+    asyncio.run(scenario())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_trade_portal_native_controls.py:402: in scenario
+    with pytest.raises(ValueError, match="SSE_FRAME_REFUSED"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: Regex pattern did not match.
+E     Expected regex: 'SSE_FRAME_REFUSED'
+E     Actual message: 'SSE_FRAME_TRUNCATED'
+=========================== short test summary info ============================
+FAILED tests/unit/scaffold/test_linux_gate_precondition.py::test_linux_gate_precondition_pins_its_subject_constants
+FAILED tests/unit/scaffold/test_linux_trade_portal_control.py::test_new_graph_case_is_admitted_only_by_original_fixed_b_test_registry
+FAILED tests/unit/service/test_trade_portal_native_controls.py::test_incomplete_sse_record_cannot_be_reported_as_clean_eof[event: trade.ticker\n]
+FAILED tests/unit/service/test_trade_portal_native_controls.py::test_incomplete_sse_record_cannot_be_reported_as_clean_eof[event: trade.ticker\ndata: {}\n]
+FAILED tests/unit/service/test_trade_portal_native_controls.py::test_incomplete_sse_record_cannot_be_reported_as_clean_eof[data: {}\n\n]
+FAILED tests/unit/service/test_trade_portal_native_controls.py::test_incomplete_sse_record_cannot_be_reported_as_clean_eof[event: trade.ticker\n\n]
+6 failed, 47 passed in 3.69s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-24T14:22:26.575178+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 183904, "steps": {"snapshot": {"exit": 0, "seconds": 84.4, "tail": "{\"files\": 2833, \"directories\": 213, \"skipped\": 0}", "files": 2833, "directories": 213, "skipped": 0}, "install": {"exit": 0, "seconds": 2.5, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 6.2, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 6, "passed": 47}, "deselected": 0, "failures": [{"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_linux_gate_precondition_pins_its_subject_constants", "kind": "failed", "fingerprint": "da79f7a69ee7500f591d70ff0129c54801bd72b29eaedcd48392c22f14b1b307", "lines": ["E   AssertionError: assert {'core-trade-portal': (('caps_drop', ('PRESENT',)), ('caps_required', ('PRESENT',)), ('container', ('TRADER_TEST',)), ('credentials', ('ROOT',)), ('prefix_parents', ('ROOT_SAFE',))), 'core-trade': (('caps_drop', ('PRESENT',)), ('caps_required', ('PRESENT',)), ('container', ('TRADER_TEST',)), ('credentials', ('ROOT',)), ('prefix_parents', ('ROOT_SAFE',))), 'brain-cli-appr", "E", "E     Common items:", "E     {'brain-cli-approved-installed': (('caps_drop', ('PRESENT',)),", "E                                       ('caps_required', ('PRESENT',)),", "E                                       ('container', ('TRADER_TEST',)),", "E                                       ('credentials', ('ROOT',)),", "E                                       ('prefix_parents', ('ROOT_SAFE',)),", "E                                       ('prefixes', ('ABSENT',))),", "E      'brain-cli-installed': (('caps_drop', ('PRESENT',)),", "E                              ('caps_required', ('PRESENT',)),", "E                              ('container', ('TRADER_TEST',)),", "E                              ('credentials', ('ROOT',)),", "E                              ('prefix_parents', ('ROOT_SAFE',)),", "E                              ('prefixes', ('ABSENT',))),", "E      'cli-installed': (('caps_required', ('PRESENT',)),", "E                        ('container', ('TRADER_TEST',)),", "E                        ('credentials', ('ROOT',)),", "E                        ('prefix_parents', ('ROOT_SAFE',))),", "E      'core-trade-portal': (('caps_drop', ('PRESENT',)),", "E                            ('caps_required', ('PRESENT',)),", "E                            ('container', ('TRADER_TEST',)),", "E                            ('credentials', ('ROOT',)),", "E                            ('prefix_parents', ('ROOT_SAFE',))),", "E      'sbox-installed-adv12': (('adv12_mounts', ('ABSENT',)),", "E                               ('adv12_production', ('ABSENT',)),", "E                               ('caps_drop', ('PRESENT',)),", "E                               ('caps_required', ('PRESENT',)),", "E                               ('container', ('TRADER_TEST',)),", "E                               ('credentials', ('ROOT',)),", "E                               ('data_acl', ('ABSENT', 'UNSUPPORTED')),", "E                               ('data_search_capped', ('DENIED',)),", "E                               ('groups', ('ROOT_ONLY',)),", "E                               ('prefix_parents', ('ROOT_SAFE',)),", "E                               ('prefixes', ('ABSENT',)),", "E                               ('uids_adv12', ('ABSENT',))),", "E      'sbox-installed-metadata': (('caps_required', ('PRESENT',)),", "E                                  ('container', ('TRADER_TEST',)),", "E                                  ('credentials', ('ROOT',)),", "E                                  ('prefix_metadata', ('ABSENT',)),", "E                                  ('prefix_parents', ('ROOT_SAFE',)),", "E                                  ('prefixes', ('ABSENT',)),", "E                                  ('uids_role', ('ABSENT',))),", "E      'sbox-installed-role': (('caps_drop', ('PRESENT',)),", "E                              ('caps_required', ('PRESENT',)),", "E                              ('container', ('TRADER_TEST',)),", "E                              ('credentials', ('ROOT',)),", "E                              ('prefix_parents', ('ROOT_SAFE',)),", "E                              ('prefixes', ('ABSENT',)),", "E                              ('uids_role', ('ABSENT',)))}", "E     Left contains 1 more item:", "E     {'core-trade': (('caps_drop', ('PRESENT',)),", "E                     ('caps_required', ('PRESENT',)),", "E                     ('container', ('TRADER_TEST',)),", "E                     ('credentials', ('ROOT',)),", "E                     ('prefix_parents', ('ROOT_SAFE',)))}", "E", "E     Full diff:", "E       {", "E           'core-trade-portal': (", "E               (", "E                   'caps_drop',", "E                   (", "E                       'PRESENT',", "E                   ),", "E               ),", "E               (", "E                   'caps_required',", "E                   (", "E                       'PRESENT',", "E                   ),", "E               ),", "E               (", "E                   'container',", "E                   (", "E                       'TRADER_TEST',", "E                   ),", "E               ),", "E               (", "E                   'credentials',"]}, {"id": "tests/unit/scaffold/test_linux_trade_portal_control.py::test_new_graph_case_is_admitted_only_by_original_fixed_b_test_registry", "kind": "failed", "fingerprint": "6f2c4d57b1b5161010a8b760d949e1d1f7e57176c87f637d50aae826373c1cf1", "lines": ["E   argparse.ArgumentError: the following arguments are required: --leg", "E   SystemExit: 2"]}, {"id": "tests/unit/service/test_trade_portal_native_controls.py::test_incomplete_sse_record_cannot_be_reported_as_clean_eof[event: trade.ticker\\n]", "kind": "failed", "fingerprint": "64893ee73de42dd73eefeb46a2cd45bbd2629abfcf5d374222e9c1c6ccfddff4", "lines": ["E   AssertionError: Regex pattern did not match.", "E     Expected regex: 'SSE_FRAME_REFUSED'", "E     Actual message: 'SSE_FRAME_TRUNCATED'"]}, {"id": "tests/unit/service/test_trade_portal_native_controls.py::test_incomplete_sse_record_cannot_be_reported_as_clean_eof[event: trade.ticker\\ndata: {}\\n]", "kind": "failed", "fingerprint": "64893ee73de42dd73eefeb46a2cd45bbd2629abfcf5d374222e9c1c6ccfddff4", "lines": ["E   AssertionError: Regex pattern did not match.", "E     Expected regex: 'SSE_FRAME_REFUSED'", "E     Actual message: 'SSE_FRAME_TRUNCATED'"]}, {"id": "tests/unit/service/test_trade_portal_native_controls.py::test_incomplete_sse_record_cannot_be_reported_as_clean_eof[data: {}\\n\\n]", "kind": "failed", "fingerprint": "64893ee73de42dd73eefeb46a2cd45bbd2629abfcf5d374222e9c1c6ccfddff4", "lines": ["E   AssertionError: Regex pattern did not match.", "E     Expected regex: 'SSE_FRAME_REFUSED'", "E     Actual message: 'SSE_FRAME_TRUNCATED'"]}, {"id": "tests/unit/service/test_trade_portal_native_controls.py::test_incomplete_sse_record_cannot_be_reported_as_clean_eof[event: trade.ticker\\n\\n]", "kind": "failed", "fingerprint": "64893ee73de42dd73eefeb46a2cd45bbd2629abfcf5d374222e9c1c6ccfddff4", "lines": ["E   AssertionError: Regex pattern did not match.", "E     Expected regex: 'SSE_FRAME_REFUSED'", "E     Actual message: 'SSE_FRAME_TRUNCATED'"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/scaffold/test_linux_gate_precondition.py::test_linux_gate_precondition_pins_its_subject_constants
+  - failed: tests/unit/scaffold/test_linux_trade_portal_control.py::test_new_graph_case_is_admitted_only_by_original_fixed_b_test_registry
+  - failed: tests/unit/service/test_trade_portal_native_controls.py::test_incomplete_sse_record_cannot_be_reported_as_clean_eof[event: trade.ticker\n]
+  - failed: tests/unit/service/test_trade_portal_native_controls.py::test_incomplete_sse_record_cannot_be_reported_as_clean_eof[event: trade.ticker\ndata: {}\n]
+  - failed: tests/unit/service/test_trade_portal_native_controls.py::test_incomplete_sse_record_cannot_be_reported_as_clean_eof[data: {}\n\n]
+  - failed: tests/unit/service/test_trade_portal_native_controls.py::test_incomplete_sse_record_cannot_be_reported_as_clean_eof[event: trade.ticker\n\n]
+RED DIAG-P6-GRAPH9EC3-B: pytest-B: 7 finding(s)

@@ -2292,7 +2292,9 @@ class RouterJob:
             raise UsageError(f"the router job {self.mode} takes no leg and no pytest arguments")
         if self.root_control in {"cli-installed", *_BRAIN_CLI_NATIVE_CASES} and self.leg != "B":
             raise UsageError("native installer accepts exactly one closed B-labelled job")
-        if self.root_control in {"core-trade", "core-trade-portal"} and (self.leg != "B" or self.target != "test"):
+        if self.root_control in {"core-trade", "core-trade-portal"} and (
+            self.leg != "B" or self.target != "test"
+        ):
             raise UsageError("Core Trade accepts only one closed B job on Phase6 target test")
         validate_router_pytest_args(self.args)
         _si9b_job_acceptance(self.si9b_acceptance_json, self.root_control)
@@ -2305,7 +2307,7 @@ class RouterJob:
                 "sbox-installed-metadata",
                 "cli-installed",
                 "core-trade",
-        "core-trade-portal",
+                "core-trade-portal",
                 "sbox-installed-adv12",
                 "si9b-prepare",
                 "si9b-observe",
@@ -2328,7 +2330,7 @@ class RouterJob:
             "sbox-installed-metadata",
             "cli-installed",
             "core-trade",
-        "core-trade-portal",
+            "core-trade-portal",
             "sbox-installed-adv12",
             RELEASE_NATIVE_CASE,
             BRAIN_CLI_NATIVE_CASE,
@@ -2814,7 +2816,7 @@ class _RootRoleFence:
         ):
             raise InfraError("installed-role uncertainty marker changed")
 
-    def retire(  # noqa: C901, PLR0912 -- One native fence/retirement scope for the closed cases.
+    def retire(  # noqa: C901, PLR0912, PLR0913 -- One native fence/retirement scope for the closed cases.
         self,
         scope: _RootRoleScope,
         *,
@@ -3784,7 +3786,9 @@ def _public_metadata_filter(
     return tuple(row for row in rows if row[0] not in refused and row[2] not in blocked)
 
 
-def _public_source_metadata(*, all_public: bool = False, omit_bootstrap: bool = False) -> _PublicSource:
+def _public_source_metadata(
+    *, all_public: bool = False, omit_bootstrap: bool = False
+) -> _PublicSource:
     """Fixed metadata commands finish before archive, cat-file, stat or source reads."""
     head = _role_git_bytes("rev-parse", "HEAD").decode("ascii").strip()
     if re.fullmatch(r"[0-9a-f]{40}", head) is None:
@@ -3799,8 +3803,12 @@ def _public_source_metadata(*, all_public: bool = False, omit_bootstrap: bool = 
     rows = _public_metadata_rows(raw)
     if _public_metadata_rows(index, index=True) != rows or untracked:
         raise InfraError("public source index or name inventory drift")
-    excluded = frozenset(oid for name, _mode, oid in rows
-                         if omit_bootstrap and fnmatch.fnmatchcase(name.rsplit("/", 1)[-1].lower(), "bootstrap*.toml"))
+    excluded = frozenset(
+        oid
+        for name, _mode, oid in rows
+        if omit_bootstrap
+        and fnmatch.fnmatchcase(name.rsplit("/", 1)[-1].lower(), "bootstrap*.toml")
+    )
     public = _public_metadata_filter(rows, ignored, denied_oids=_PUBLIC_DENIED_OIDS | excluded)
     admissible = tuple(row for row in rows if row[2] not in excluded)
     if not public or (all_public and public != admissible):
@@ -3836,7 +3844,9 @@ def _release_public_pack(
     staging: Path, pack: Path, label: str, job: RouterJob, *, all_public: bool = False
 ) -> tuple[dict[str, Any], _PublicSource, dict[str, bytes]]:
     """Original pack writer over a fresh public-only immutable-OID snapshot."""
-    sealed = _public_source_metadata(all_public=all_public, omit_bootstrap=job.root_control == "core-trade-portal")
+    sealed = _public_source_metadata(
+        all_public=all_public, omit_bootstrap=job.root_control == "core-trade-portal"
+    )
     if job.root_control == RELEASE_NATIVE_CASE and "deploy/router/bootstrap.example.toml" not in {
         row[0] for row in sealed.public
     }:
@@ -4413,9 +4423,13 @@ def _role_prepare_courier(
     source, rows = _role_pack_inputs(pack)
     if trade_portal:
         try:
-            artifacts = _trade_portal_control_module().fresh_artifacts(source, cache, read=_role_host_artifact)
+            artifacts = _trade_portal_control_module().fresh_artifacts(
+                source, cache, read=_role_host_artifact
+            )
         except (RuntimeError, ValueError, KeyError, TypeError) as error:
-            raise InfraError("closed native Trade Portal source or wheel payload refused") from error
+            raise InfraError(
+                "closed native Trade Portal source or wheel payload refused"
+            ) from error
     elif core_trade:
         try:
             artifacts = _core_trade_control_module().fresh_artifacts(source, cache)
@@ -4545,7 +4559,10 @@ def _release_prepare_courier(
     if case in _BRAIN_CLI_NATIVE_CASES and not _BRAIN_CLI_REQUIRED_SOURCE.issubset(source):
         raise InfraError("brain CLI required public source closure unavailable")
     captured, rows = _role_pack_inputs(pack)
-    if captured != source or _public_source_metadata(omit_bootstrap=sealed.omit_bootstrap) != sealed:
+    if (
+        captured != source
+        or _public_source_metadata(omit_bootstrap=sealed.omit_bootstrap) != sealed
+    ):
         raise InfraError("native release public source binding refused")
     pins = {name: hashlib.sha256(data).hexdigest() for name, data in sorted(source.items())}
     recipe = _role_canonical(
@@ -8338,7 +8355,9 @@ def _router_role_run(  # noqa: PLR0915 -- One original native lifetime plus the 
         raise InfraError("native courier closed case refused")
     if job.root_control == BRAIN_CLI_APPROVED_NATIVE_CASE:
         _brain_cli_approved_preflight()
-    sealed = _public_source_metadata(all_public=not release, omit_bootstrap=job.root_control == "core-trade-portal")  # BEFORE any source content.
+    sealed = _public_source_metadata(
+        all_public=not release, omit_bootstrap=job.root_control == "core-trade-portal"
+    )  # BEFORE any source content.
     staging = run_dir / "courier"
     staging.mkdir()
     check_target(link, staging)
@@ -8372,7 +8391,12 @@ def _router_role_run(  # noqa: PLR0915 -- One original native lifetime plus the 
     result: dict[str, Any] | None = None
     removed = False
     try:
-        if _public_source_metadata(all_public=not release, omit_bootstrap=job.root_control == "core-trade-portal") != sealed:
+        if (
+            _public_source_metadata(
+                all_public=not release, omit_bootstrap=job.root_control == "core-trade-portal"
+            )
+            != sealed
+        ):
             raise InfraError("native courier metadata changed before upload")
         code, output = link.remote(root_role_mkrun_command(run), cwd=staging)
         if code != 0:
@@ -8647,7 +8671,7 @@ def _root_role_case(
     return report
 
 
-def router_role_inner_main(run: str) -> int:  # noqa: PLR0915 -- One original native custody/dispatch/cleanup lifetime.
+def router_role_inner_main(run: str) -> int:  # noqa: C901, PLR0912, PLR0915 -- One original native custody/dispatch/cleanup lifetime.
     """Only the protected initial bootstrap can reach this fixed stdlib Root purpose."""
     run = validate_root_role_run(run)
     base = Path(ROOT_ROLE_RUNS) / run
@@ -8661,7 +8685,7 @@ def router_role_inner_main(run: str) -> int:  # noqa: PLR0915 -- One original na
             "sbox-installed-metadata",
             "cli-installed",
             "core-trade",
-        "core-trade-portal",
+            "core-trade-portal",
             "sbox-installed-adv12",
             RELEASE_NATIVE_CASE,
             BRAIN_CLI_NATIVE_CASE,
@@ -9823,8 +9847,15 @@ def router_role_main(label: str, job: RouterJob, link: RouterLink | None = None)
         _trade_portal_control_module().findings(
             result or {},
             counts["role_inputs"],
-            {name: hashlib.sha256((ROOT / "scripts" / name).read_bytes()).hexdigest()
-             for name in ("linux_gate.py", "linux_si9_root_control.py", "linux_trade_portal_control.py", "linux_trade_portal_data.py")},
+            {
+                name: hashlib.sha256((ROOT / "scripts" / name).read_bytes()).hexdigest()
+                for name in (
+                    "linux_gate.py",
+                    "linux_si9_root_control.py",
+                    "linux_trade_portal_control.py",
+                    "linux_trade_portal_data.py",
+                )
+            },
         )
         if job.root_control == "core-trade-portal"
         else _core_trade_control_module().findings(
@@ -10023,7 +10054,7 @@ def _parser() -> argparse.ArgumentParser:
             "sbox-installed-metadata",
             "cli-installed",
             "core-trade",
-        "core-trade-portal",
+            "core-trade-portal",
             "sbox-installed-adv12",
             "si9b-prepare",
             "si9b-observe",

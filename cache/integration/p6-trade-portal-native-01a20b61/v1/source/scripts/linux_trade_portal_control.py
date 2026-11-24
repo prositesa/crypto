@@ -33,8 +33,11 @@ CASE = "core-trade-portal"
 FORMAT = "linux-gate.root-control.core-trade-portal.v1"
 PAYLOAD_FORMAT = "linux-gate.core-trade-portal-payload.v1"
 FIXTURE = "tests/unit/service/trade_portal_native_controls.py"
-FIXTURE_SHA256 = "PENDING_FINAL_FIXTURE_PIN"
+SOURCE16_FIXTURE = "tests/unit/dash/test_server_inherited_tls.py"
+SOURCE16_FIXTURE_SHA256 = "UNBOUND_OWNER_DELIVERY_REVIEW_X86_REQUIRED"
+FIXTURE_SHA256 = "e1404051c647ea78e55da6815c0434544b3003e67251c6bfaf9c068c68cdee6c"
 REPORT_FD = 4
+GO_FD = 8
 TIMER_FD = 3
 CHILD_ARG_COUNT = 2
 PROC_STATUS_LIMIT = 65536
@@ -467,8 +470,13 @@ EXPORT_SOURCE = (
     "tests/support/__init__.py",
     "tests/support/journal_wait.py",
     "tests/unit/__init__.py",
+    "tests/unit/binance_market/__init__.py",
+    "tests/unit/binance_market/rest_support.py",
+    "tests/unit/binance_market/test_trade_display_rest.py",
     "tests/unit/binance_read/__init__.py",
+    "tests/unit/binance_read/fake_exchange.py",
     "tests/unit/binance_read/fixtures.py",
+    "tests/unit/binance_read/rig.py",
     "tests/unit/binance_read/scripted.py",
     "tests/unit/domain/__init__.py",
     "tests/unit/domain/data/README.md",
@@ -618,6 +626,11 @@ def _caps() -> dict[str, int]:
 
 
 def validate_source(source: dict[str, bytes]) -> None:
+    if (
+        re.fullmatch(r"[0-9a-f]{64}", SOURCE16_FIXTURE_SHA256) is None
+        or SOURCE16_FIXTURE not in source
+    ):
+        raise RuntimeError("TRADE_PORTAL_SOURCE16_FD7_DEPENDENCY_UNAVAILABLE")
     require(hashlib.sha256(source.get(FIXTURE, b"")).hexdigest() == FIXTURE_SHA256)
     for name in (
         "scripts/linux_trade_portal_control.py",
@@ -744,10 +757,10 @@ def _child(role: str) -> None:
     require(os.getgroups() == list(groups))
     require(os.getsid(0) == os.getpid() == os.getpgrp())
     caps = _caps()
-    require(_fds() == ({0, 1, 2, 4, 5, 6, 7} if role == "deploy" else {0, 1, 2, 4, 5, 7}))
+    require(_fds() == ({0, 1, 2, 4, 5, 6, GO_FD} if role == "deploy" else {0, 1, 2, 4, 5, GO_FD}))
     require(os.write(REPORT_FD, b"R") == 1)
-    require(os.read(7, 1) == b"G")
-    os.close(7)
+    require(os.read(GO_FD, 1) == b"G")
+    os.close(GO_FD)
     sys.path[:0] = [
         str(PUBLIC_PREFIX / "packages"),
         str(PUBLIC_PREFIX / "source/src"),
@@ -832,7 +845,7 @@ def _launch(
             duplicates = [
                 fcntl.fcntl(fd, fcntl.F_DUPFD_CLOEXEC, 16) for fd in (writer, *controls, go_reader)
             ]
-            targets = (4, 5, 6, 7) if role == "deploy" else (4, 5, 7)
+            targets = (4, 5, 6, GO_FD) if role == "deploy" else (4, 5, GO_FD)
             for original, target in zip(duplicates, targets, strict=True):
                 os.dup2(original, target, inheritable=True)
             for fd in _fds() - {0, 1, 2, *targets}:
@@ -989,7 +1002,9 @@ def run() -> dict[str, Any]:  # noqa: PLR0912, PLR0915, C901 -- One protected na
             else:
                 raise RuntimeError("TRADE_PORTAL_PREFIX_ALREADY_EXISTS")
         window = data.DataWindow.fixed(custody)
-        custody._role_write(directory, data.BEFORE_NAME, canonical(window.before_record()), 0o444, 3)  # noqa: SLF001 -- Before the first metadata write, under the original Root fence.
+        custody._role_write(  # noqa: SLF001 -- Original Root fence writes the before witness.
+            directory, data.BEFORE_NAME, canonical(window.before_record()), 0o444, 3
+        )
         custody._role_uid_preabsence(frozenset({1000, 1001, 1002, 1003}))  # noqa: SLF001 -- Reader has been genuinely reaped; recheck custody before mutation.
         window.activate()
         # Complete preabsence before creating any fixed prefix.
@@ -1082,7 +1097,9 @@ def run() -> dict[str, Any]:  # noqa: PLR0912, PLR0915, C901 -- One protected na
                 errors.append(error)
         # Never seal/unlink fixed state while descendant retirement remains uncertain.
         if not errors:
-            for prefix, (_raw, uid, _gid, _mode) in reversed(list(zip(prefixes, PREFIXES, strict=True))):
+            for prefix, (_raw, uid, _gid, _mode) in reversed(
+                list(zip(prefixes, PREFIXES, strict=True))
+            ):
                 if prefix.created:
                     try:
                         data.retire_fresh_prefix(prefix, custody, cleanup, uid)
@@ -1175,6 +1192,8 @@ def findings(result: dict[str, Any], inputs: dict[str, Any], pins: dict[str, str
         return failure
     if result.get("root_control_source") != pins:
         return failure
+    if not valid_data_window(report.get("data_window")):
+        return failure
     expected = {
         "format": FORMAT,
         "case": CASE,
@@ -1184,6 +1203,7 @@ def findings(result: dict[str, Any], inputs: dict[str, Any], pins: dict[str, str
         "fixture_sha256": FIXTURE_SHA256,
         "payload_files": len(WHEELS),
         "roles": {role: _expected_child(role) for role in ROLES},
+        "data_window": report["data_window"],
         "cleanup": "COMPLETE",
         "source_before_after_held": True,
         "production_release_accepted": False,
@@ -1229,6 +1249,107 @@ def findings(result: dict[str, Any], inputs: dict[str, Any], pins: dict[str, str
     ):
         return failure
     return [] if canonical(report) == canonical(expected) else failure
+
+
+DATA_ENTRY_LIMIT = 256
+NAMESPACE_ID_FIELDS = 2
+
+
+def valid_data_window(value: object) -> bool:  # noqa: C901, PLR0911, PLR0912 -- Fail closed on each external receipt field.
+    """External receipt grammar only; DATA decoding establishes no live native fact."""
+    if type(value) is not dict or set(value) != {
+        "before",
+        "after",
+        "ownership_window_applied",
+        "entries_preserved",
+        "restored",
+        "ctime_changed",
+    }:
+        return False
+    if value["entries_preserved"] is not True or value["restored"] is not True:
+        return False
+    before, after = value["before"], value["after"]
+    if type(before) is not dict or set(before) != {
+        "stat",
+        "disposition",
+        "xattr_names",
+        "entry_count",
+        "entry_metadata_sha256",
+        "reader_witness",
+    }:
+        return False
+    first = before["stat"]
+    fields = {"dev", "ino", "uid", "gid", "mode", "ctime_ns"}
+    for row in (first, after):
+        if type(row) is not dict or set(row) != fields:
+            return False
+        if any(type(number) is not int or number < 0 for number in row.values()):
+            return False
+    if any(first[key] != after[key] for key in fields - {"ctime_ns"}):
+        return False
+    disposition = before["disposition"]
+    states = {
+        "ROOT_SAFE": (0, 0, stat.S_IFDIR | 0o755),
+        "LEGACY": (1000, 1000, stat.S_IFDIR | 0o750),
+    }
+    if type(disposition) is not str or disposition not in states:
+        return False
+    if (first["uid"], first["gid"], first["mode"]) != states[disposition]:
+        return False
+    if value["ownership_window_applied"] is not (disposition == "LEGACY"):
+        return False
+    if value["ctime_changed"] is not (first["ctime_ns"] != after["ctime_ns"]):
+        return False
+    if type(before["xattr_names"]) is not list or before["xattr_names"]:
+        return False
+    if type(before["entry_count"]) is not int or not 0 <= before["entry_count"] <= DATA_ENTRY_LIMIT:
+        return False
+    pin = before["entry_metadata_sha256"]
+    if type(pin) is not str or re.fullmatch(r"[0-9a-f]{64}", pin) is None:
+        return False
+    reader = before["reader_witness"]
+    if reader is None:
+        return True
+    if type(reader) is not dict or set(reader) != {
+        "pid",
+        "start_ticks",
+        "uid",
+        "gid",
+        "groups",
+        "nnp",
+        "session_owned",
+        "caps",
+        "namespaces",
+    }:
+        return False
+    if any(type(reader[key]) is not int or reader[key] <= 0 for key in ("pid", "start_ticks")):
+        return False
+    if reader["uid"] != [1000] * 4 or reader["gid"] != [1000] * 4 or reader["groups"] != []:
+        return False
+    if type(reader["nnp"]) is not int or reader["nnp"] != 1 or reader["session_owned"] is not True:
+        return False
+    caps = reader["caps"]
+    if type(caps) is not dict or set(caps) != {"CapInh", "CapPrm", "CapEff", "CapBnd", "CapAmb"}:
+        return False
+    if any(type(number) is not int or number != 0 for number in caps.values()):
+        return False
+    namespaces = reader["namespaces"]
+    if type(namespaces) is not dict or set(namespaces) != {
+        "user",
+        "mnt",
+        "pid",
+        "net",
+        "ipc",
+        "uts",
+        "cgroup",
+    }:
+        return False
+    return all(
+        type(row) is list
+        and len(row) == NAMESPACE_ID_FIELDS
+        and all(type(number) is int and number >= 0 for number in row)
+        for row in namespaces.values()
+    )
 
 
 if __name__ == "__main__":

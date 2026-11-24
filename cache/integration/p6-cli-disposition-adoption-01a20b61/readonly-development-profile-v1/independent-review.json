@@ -1,0 +1,63 @@
+{
+  "format": "phase6.integrated-independent-source-review.v1",
+  "recorded_utc": "2026-11-24T14:18:22.620176+00:00",
+  "reviewer": "/root/p6_integrated_review",
+  "same_integrated_review": true,
+  "status": "ACTUAL_SOURCE_CLOSED0",
+  "open_findings": [],
+  "base": "b9f4383aabb7d1e8dd11b2e149edb893a3632bf4",
+  "head": "cc65b761f283a0f2f3a05a7db52199abe2ef1ab7",
+  "path": "scripts/linux_gate.py",
+  "git_blob": "a2bc782239e02ec63326d332cb1e9070e86ab0bc",
+  "before_sha256": "782cf76be863e3fa76eb08ad04811605edd650f3910e7dd0ec73b64ac4380ce4",
+  "after_sha256": "2bf9b53635dbb0963e90693bf1766290fd3c020c7fb2aef5f2da304c7c4e4b45",
+  "changed_function": {
+    "name": "source_clock",
+    "line": 1393
+  },
+  "source_guard_sha256": "6ab483fe6e8c1c47310d6edd8fa1c15743852ccf7b65501b9b21ebba35874ba9",
+  "independent_static_proof": {
+    "only_Gate_executable_delta_is_source_clock": true,
+    "all_other_Gate_AST_exact_including_gitdirs_and_transport": true,
+    "helper72f_byteheld": true,
+    "native_program5053_byteheld": true,
+    "original_47_control_test_file_byteheld": true,
+    "test_file_sha256": "3931531c7e01903b5abcb74450c712243fd7073b0f60d9eab392cb59b0f86d20",
+    "installed_shared_pregate43acd_byteheld": true,
+    "no_controller_native_wire_or_raw_clock_change": true,
+    "method": "stdlib-only exact Git bytes/AST/literal/SHA256; no controller/product imports or tests"
+  },
+  "source_conclusions": [
+    "The function still imports and constructs the selected source original trader_domain.clock.SystemClock, then the original incident helper samples it before/finally-after remote transport. Existing Stopwatch uses the same source_clock constructor; no new provider, raw clock or timestamp RPC is added.",
+    "The additional dependency lookup applies only on Windows when Pydantic is unavailable to the current interpreter. It uses original _git_dirs selected-source/common-directory interpretation and the existing repository .venv/Lib/site-packages; no arbitrary path/environment/command option or global package installation is introduced.",
+    "Ordinary sys.path append exposes existing public development dependencies without site.addsitedir/.pth processing, preserving earlier lookup order. The added dependency entry is removed in finally; nested finally restores the prior sys.dont_write_bytecode flag on successful construction or import failure.",
+    "The selected-source src path insertion remains original behavior. Suppression covers bytecode during the extra-dependency import. The selected transport interpreter, SSH identity selection, real remote bounds/deadlines, canonical census/ACK, all native ownership and retirement guards remain unchanged.",
+    "This actual delta avoids the separate rejected CACHE raw-time proposal entirely; it does not approve or adopt that proposal, infer a new clock exception, add redundant code/DATA authentication fences, or weaken the one-centralClock rule."
+  ],
+  "prior_reviews_reused": [
+    {
+      "scope": "b9 original central Clock composition and helper72f",
+      "sha256": "07f076f4045b39cfc9a7310c1137bc1d9ed35576eb9015bf51fcc753ce929699"
+    },
+    {
+      "scope": "unchanged installed43acd finite archival pin policy and11 actual5b controls",
+      "sha256": "0bc5a2bf7b5979af0afbf79dd4eb3f8ac88c4312cb7dc1256793cf22388d8985"
+    },
+    {
+      "scope": "separate unadopted raw-clock CACHE proposal remains OPEN",
+      "sha256": "3f1b1f901cfcee9cb8ec5813302d3c3f2001f78be2f51a36a7d8639e60d2d9b7"
+    }
+  ],
+  "evidence_limits": {
+    "author_static_report": "Ruff/format/normalstrictMypy1 GREEN; SOURCE-GUARD read",
+    "author_host_probe": "Parent reports C314-I-B read of existing five dependencies GREEN, Pydantic2.13.5/core2.46.5; reviewer did not repeat/import packages on Windows.",
+    "runtime": "P7 sole official affected B/tool-required A and actual selected read profile/SSH/census remain required; not executed by reviewer.",
+    "native_census_ACK_retire_cleanup_default_phase": "OPEN_UNPERFORMED"
+  },
+  "acceptance_limits": [
+    "Source review only, actual exact cc65 Gate function plus documentation.",
+    "No Windows product test/import, Docker/native/router/SSH/key access, ACK, cleanup or tracked source/shared-tool edit was performed by reviewer.",
+    "No native/default/whole phase/release/deploy acceptance is granted."
+  ],
+  "sync": "Start session42265 pending; preceding finish session75648 terminal LOCK_HELD/exit1 preserved."
+}

@@ -1,0 +1,53 @@
+{
+  "pins": {
+    "tests/unit/scaffold/test_linux_gate_precondition.py": "87ab5c279fd81350c196830363354272be1f37ec4e614309f7e36897cc81022f",
+    "tests/unit/scaffold/test_linux_trade_portal_control.py": "8726f58277f4e32fc41945fd16be8d8419684c6fb2f73ac6667f2f7b98d6c335",
+    "tests/unit/service/test_trade_portal_native_controls.py": "8f18e8896db3d23a0d14719e2714bd9e221181a151ecd61e2504311b48c297a7"
+  },
+  "stable": true,
+  "commands": [
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "check",
+        "tests/unit/scaffold/test_linux_gate_precondition.py",
+        "tests/unit/scaffold/test_linux_trade_portal_control.py",
+        "tests/unit/service/test_trade_portal_native_controls.py"
+      ],
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "format",
+        "--check",
+        "tests/unit/scaffold/test_linux_gate_precondition.py",
+        "tests/unit/scaffold/test_linux_trade_portal_control.py",
+        "tests/unit/service/test_trade_portal_native_controls.py"
+      ],
+      "exit": 0,
+      "stdout": "3 files already formatted\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/mypy.exe",
+        "--strict",
+        "--platform",
+        "linux",
+        "--follow-imports=silent",
+        "--explicit-package-bases",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-trade-portal-native-01a20b61\\v1\\mypy-cache",
+        "tests/unit/scaffold/test_linux_gate_precondition.py",
+        "tests/unit/scaffold/test_linux_trade_portal_control.py",
+        "tests/unit/service/test_trade_portal_native_controls.py"
+      ],
+      "exit": 0,
+      "stdout": "Success: no issues found in 3 source files\n",
+      "stderr": ""
+    }
+  ]
+}

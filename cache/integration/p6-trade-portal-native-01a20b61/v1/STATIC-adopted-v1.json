@@ -1,0 +1,74 @@
+{
+  "pins": {
+    "scripts/linux_trade_portal_control.py": "6bbff59e36b4092af813a71b3e414db6f81a032221664582b298c8fa9cf129b2",
+    "scripts/linux_trade_portal_data.py": "2b876d567736b55734ff93f7f0e6a9ff37b964d8d92f7128e1a73f229f96fbf3",
+    "scripts/linux_gate.py": "413a12b631b65ee7a6237397ff2a0d221a54bd5066f2b4d65223c268c9684b3f",
+    "scripts/linux_si9_root_control.py": "afcaaae1d9bb9da620464ce581d4713ccf679f8ca125c0686ad36539b5c032f7",
+    "tests/unit/service/trade_portal_native_controls.py": "e1404051c647ea78e55da6815c0434544b3003e67251c6bfaf9c068c68cdee6c",
+    "tests/unit/service/test_trade_portal_native_controls.py": "a89a0c2e863d75a74c83d70c2042d85489d5acf16878502b6ca6f39ee0e592d3",
+    "tests/unit/scaffold/test_linux_trade_portal_control.py": "fde43b0627d15f1d4043f9ec0d1045cbb9c6e3745b1dc37437531fc49524d17c",
+    "tests/unit/scaffold/test_linux_gate_precondition.py": "4911be8e0983688106e1c910d30d9d2e6d843e0a0c52f4288d7e75610d426d87"
+  },
+  "stable": true,
+  "MYPYPATH": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-trade-portal-native-01a20b61;C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-trade-portal-native-01a20b61\\src",
+  "commands": [
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "check",
+        "scripts/linux_trade_portal_control.py",
+        "scripts/linux_trade_portal_data.py",
+        "scripts/linux_gate.py",
+        "scripts/linux_si9_root_control.py",
+        "tests/unit/service/trade_portal_native_controls.py",
+        "tests/unit/service/test_trade_portal_native_controls.py",
+        "tests/unit/scaffold/test_linux_trade_portal_control.py",
+        "tests/unit/scaffold/test_linux_gate_precondition.py"
+      ],
+      "exit": 1,
+      "stdout": "too-many-arguments: Too many arguments in function definition (8 > 7)\n    --> scripts\\linux_gate.py:2819:9\n     |\n2817 |             raise InfraError(\"installed-role uncertainty marker changed\")\n2818 |\n2819 |     def retire(  # noqa: C901, PLR0912 -- One native fence/retirement scope for the closed cases.\n     |         ^^^^^^\n2820 |         self,\n2821 |         scope: _RootRoleScope,\n     |\nhelp: Consider adding `@typing.override` if changing the function signature would violate the Liskov Substitution Principle\n\ntoo-many-branches: Too many branches (14 > 12)\n    --> scripts\\linux_gate.py:8674:5\n     |\n8674 | def router_role_inner_main(run: str) -> int:  # noqa: PLR0915 -- One original native custody/dispatch/cleanup lifetime.\n     |     ^^^^^^^^^^^^^^^^^^^^^^\n8675 |     \"\"\"Only the protected initial bootstrap can reach this fixed stdlib Root purpose.\"\"\"\n8676 |     run = validate_root_role_run(run)\n     |\n\ncomplex-structure: `router_role_inner_main` is too complex (13 > 12)\n    --> scripts\\linux_gate.py:8674:5\n     |\n8674 | def router_role_inner_main(run: str) -> int:  # noqa: PLR0915 -- One original native custody/dispatch/cleanup lifetime.\n     |     ^^^^^^^^^^^^^^^^^^^^^^\n8675 |     \"\"\"Only the protected initial bootstrap can reach this fixed stdlib Root purpose.\"\"\"\n8676 |     run = validate_root_role_run(run)\n     |\n\nimport-outside-top-level: `import` should be at the top-level of a file\n   --> tests\\unit\\scaffold\\test_linux_trade_portal_control.py:318:5\n    |\n317 | def test_window_receipt_decodes_real_shape_without_claiming_native_facts() -> None:\n318 |     from scripts import linux_trade_portal_control as control\n    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n319 |\n320 |     assert control.valid_data_window(_window_receipt()) is True\n    |\n\nimport-outside-top-level: `import` should be at the top-level of a file\n   --> tests\\unit\\scaffold\\test_linux_trade_portal_control.py:339:5\n    |\n337 | )\n338 | def test_window_receipt_rejects_unrestored_foreign_or_unmeasured_fields(field: str) -> None:\n339 |     from scripts import linux_trade_portal_control as control\n    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n340 |\n341 |     receipt = _window_receipt()\n    |\n\nFound 5 errors.\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "format",
+        "--check",
+        "scripts/linux_trade_portal_control.py",
+        "scripts/linux_trade_portal_data.py",
+        "scripts/linux_gate.py",
+        "scripts/linux_si9_root_control.py",
+        "tests/unit/service/trade_portal_native_controls.py",
+        "tests/unit/service/test_trade_portal_native_controls.py",
+        "tests/unit/scaffold/test_linux_trade_portal_control.py",
+        "tests/unit/scaffold/test_linux_gate_precondition.py"
+      ],
+      "exit": 0,
+      "stdout": "8 files already formatted\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/mypy.exe",
+        "--strict",
+        "--platform",
+        "linux",
+        "--follow-imports=silent",
+        "--explicit-package-bases",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-trade-portal-native-01a20b61\\v1\\mypy-cache",
+        "scripts/linux_trade_portal_control.py",
+        "scripts/linux_trade_portal_data.py",
+        "scripts/linux_gate.py",
+        "scripts/linux_si9_root_control.py",
+        "tests/unit/service/trade_portal_native_controls.py",
+        "tests/unit/service/test_trade_portal_native_controls.py",
+        "tests/unit/scaffold/test_linux_trade_portal_control.py",
+        "tests/unit/scaffold/test_linux_gate_precondition.py"
+      ],
+      "exit": 0,
+      "stdout": "Success: no issues found in 8 source files\n",
+      "stderr": ""
+    }
+  ]
+}

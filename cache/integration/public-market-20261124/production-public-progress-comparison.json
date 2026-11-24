@@ -1,0 +1,110 @@
+{
+  "first_utc": "2026-11-24T14:19:23.432636+00:00",
+  "second_utc": "2026-11-24T14:23:48.183021+00:00",
+  "changed_progress": [
+    {
+      "path": "/data/tape/public-market/progress/reconciliation.json",
+      "before": {
+        "at_ms": 1795529943303,
+        "attention": [],
+        "changed_files": 0,
+        "error": "heavy reconciliation paused outside 21:00-03:00 UTC",
+        "indexed_files": 0,
+        "job_counts": {},
+        "owner": "public-market-reconcile-v1",
+        "processed": [],
+        "scope": "observed_live_business_days",
+        "status": "PAUSED",
+        "unpartitioned_archives": 0
+      },
+      "after": {
+        "at_ms": 1795530183314,
+        "attention": [],
+        "changed_files": 0,
+        "error": "heavy reconciliation paused outside 21:00-03:00 UTC",
+        "indexed_files": 0,
+        "job_counts": {},
+        "owner": "public-market-reconcile-v1",
+        "processed": [],
+        "scope": "observed_live_business_days",
+        "status": "PAUSED",
+        "unpartitioned_archives": 0
+      }
+    },
+    {
+      "path": "/data/tape/public-market/progress/latest/ratios/bybit/long_short/GPROUSDT/5min.json",
+      "before": {
+        "checked_ms": 1795529003747,
+        "latest": 1795528800000
+      },
+      "after": {
+        "checked_ms": 1795530139032,
+        "latest": 1795530000000
+      }
+    },
+    {
+      "path": "/data/tape/public-market/progress/latest/ratios/bybit/long_short/INTWUSDT/5min.json",
+      "before": {
+        "checked_ms": 1795529053834,
+        "latest": 1795528800000
+      },
+      "after": {
+        "checked_ms": 1795530189093,
+        "latest": 1795530000000
+      }
+    },
+    {
+      "path": "/data/tape/public-market/progress/latest/ratios/bybit/long_short/CONLUSDT/5min.json",
+      "before": {
+        "checked_ms": 1795528876623,
+        "latest": 1795528800000
+      },
+      "after": {
+        "checked_ms": 1795530011871,
+        "latest": 1795529700000
+      }
+    },
+    {
+      "path": "/data/tape/public-market/progress/latest/ratios/bybit/long_short/CRWVUSDT/5min.json",
+      "before": {
+        "checked_ms": 1795528892629,
+        "latest": 1795528800000
+      },
+      "after": {
+        "checked_ms": 1795530027896,
+        "latest": 1795530000000
+      }
+    },
+    {
+      "path": "/data/tape/public-market/progress/latest/ratios/bybit/long_short/KSMUSDT/5min.json",
+      "before": {
+        "checked_ms": 1795529089797,
+        "latest": 1795528800000
+      },
+      "after": {
+        "checked_ms": 1795530225136,
+        "latest": 1795530000000
+      }
+    },
+    {
+      "path": "/data/tape/public-market/progress/streams/binance.json",
+      "before": {
+        "latest_ms": 1795529962950
+      },
+      "after": {
+        "latest_ms": 1795530228016
+      }
+    },
+    {
+      "path": "/data/tape/public-market/progress/streams/bybit.json",
+      "before": {
+        "latest_ms": 1795529699999
+      },
+      "after": {
+        "latest_ms": 1795529999980
+      }
+    }
+  ],
+  "bybit_semantics": "source stream uses TakerBuckets, onlycompleted5minbucket frontier; not rawtrade freshness policy",
+  "historical_catchup_complete": false
+}

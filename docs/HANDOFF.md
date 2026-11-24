@@ -1,5 +1,10 @@
 # HANDOFF: current work
 
+## NEVER MERGE: P6 page cursor mutant lease
+
+Owner Codex /root/p6_canary_delivery session01a20b61, Windows development only. Branch codex/mut-p6-page-cursor-01a20b61-never-merge is an experiment, never product/train input. Exclusive one-line mutation in NEW src/trader_domain/trade_page_budget.py; test bytes stay exact7199ce179d. Target actual captured continuation node after GREEN49 repaired control. Product runtime only official clean detached/locked x86 diagnostic on reserved one Docker slot.
+
+
 ## Bounded helper lease: P6 Trade page capacity (2026-11-24)
 
 - Owner: Codex `/root/p6_canary_delivery`, session `01a20b61`, Windows development machine NSDAA; product measurements only official Linux x86 qualifier.

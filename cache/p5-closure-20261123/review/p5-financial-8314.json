@@ -1,103 +1,11 @@
 {
   "format": 1,
   "reviewer": "Root independent helper p5_financial_review",
-  "head": "30b9211b9bba0162f1fcb179df5a1dbf6ede08f6",
+  "head": "f3ce3f5745ca217412a2c58c6e9a9eb92570ee2e",
   "base": "51e369e5f6da25544026febd063f760ae6e16540",
-  "status": "RED_CONTEXTUAL_INTEGRATION_F3_F4_OPEN",
-  "production_source_findings": [
-    {
-      "id": "F3",
-      "priority": "P1",
-      "status": "OPEN",
-      "path": "src/trader/sys/service/server.py",
-      "line": 26,
-      "title": "Whole-server adoption imports unreleased private Brain STATUS dependencies",
-      "evidence": [
-        "Exact30b unconditionally imports trader.sys.service.brain_current_status.CurrentStatusOwner; that module does not exist in this commit. Static immutable-source inspection establishes the missing import without running/importing the product.",
-        "Relative to both actual parent950fe9 and inherited1b6, private Brain suffix additionally changes current-status binding, installation_retired, AccountStatusReportV2/account_current_status and notify_startup. This is not an unchanged private suffix.",
-        "Actual30b brain_wire.py has no AccountStatusReportV2 declaration, and agent/brain/runtime.py has no account_current_status method. Exact matching whole incoming server bytes do not establish compatible Root context."
-      ],
-      "impact": "CoreServer/service import is blocked before the public/PAPER listener can start. Later private branches also reference absent producer contracts.",
-      "repair_boundary": "Root owns contextual restoration of every unreleased private Brain/STATUS suffix/import to950, preserving only explicitly released public R3. Do not adopt new private dependencies to make the whole-file copy import."
-    },
-    {
-      "id": "F4",
-      "priority": "P1",
-      "status": "OPEN",
-      "path": "src/trader/sys/service/server.py",
-      "line": 30,
-      "related_locations": [
-        {
-          "path": "src/trader/sys/service/server.py",
-          "line": 49
-        },
-        {
-          "path": "src/trader/sys/service/server.py",
-          "line": 58
-        },
-        {
-          "path": "src/trader/sys/service/execution_bootstrap.py",
-          "line": 655
-        }
-      ],
-      "title": "Public R3 and display_rest require unavailable public producer/DTO contracts",
-      "evidence": [
-        "At exact30b src/trader_domain/trade_display.py and trade_page_budget.py do not exist. server.py imports both unconditionally.",
-        "Actual30b health_wire.py does not define TradeDetailReply, TradeDetailRequest or TradeUniverseRequest, imported by server.py49-51.",
-        "Actual MarketHub has no trade_universe,trade_detail,borrow_trade_detail methods; actual HubParts dataclass has no display_rest field. Bootstrap655 therefore passes an unsupported constructor keyword if earlier imports are repaired.",
-        "The prior P6 contextual C0 explicitly depended on matching marketdata/session,trade_display,health_wire,trade_page_budget and Portal producer/consumer pins. That contextual premise is false in Root30b."
-      ],
-      "impact": "Public service cannot import and independent PAPER HubParts construction cannot accept display_rest. Byte equality of the released19 paths is insufficient integration readiness.",
-      "repair_boundary": "Root/P6 owner must release a finite exact compatible public prerequisite cohort before contextual integration and renewed exact-source review/gates. No reviewer source expansion, fallback, fabricated DTO or broad old590 adoption is authorized."
-    }
-  ],
-  "findings": [
-    {
-      "id": "F3",
-      "priority": "P1",
-      "status": "OPEN",
-      "path": "src/trader/sys/service/server.py",
-      "line": 26,
-      "title": "Whole-server adoption imports unreleased private Brain STATUS dependencies",
-      "evidence": [
-        "Exact30b unconditionally imports trader.sys.service.brain_current_status.CurrentStatusOwner; that module does not exist in this commit. Static immutable-source inspection establishes the missing import without running/importing the product.",
-        "Relative to both actual parent950fe9 and inherited1b6, private Brain suffix additionally changes current-status binding, installation_retired, AccountStatusReportV2/account_current_status and notify_startup. This is not an unchanged private suffix.",
-        "Actual30b brain_wire.py has no AccountStatusReportV2 declaration, and agent/brain/runtime.py has no account_current_status method. Exact matching whole incoming server bytes do not establish compatible Root context."
-      ],
-      "impact": "CoreServer/service import is blocked before the public/PAPER listener can start. Later private branches also reference absent producer contracts.",
-      "repair_boundary": "Root owns contextual restoration of every unreleased private Brain/STATUS suffix/import to950, preserving only explicitly released public R3. Do not adopt new private dependencies to make the whole-file copy import."
-    },
-    {
-      "id": "F4",
-      "priority": "P1",
-      "status": "OPEN",
-      "path": "src/trader/sys/service/server.py",
-      "line": 30,
-      "related_locations": [
-        {
-          "path": "src/trader/sys/service/server.py",
-          "line": 49
-        },
-        {
-          "path": "src/trader/sys/service/server.py",
-          "line": 58
-        },
-        {
-          "path": "src/trader/sys/service/execution_bootstrap.py",
-          "line": 655
-        }
-      ],
-      "title": "Public R3 and display_rest require unavailable public producer/DTO contracts",
-      "evidence": [
-        "At exact30b src/trader_domain/trade_display.py and trade_page_budget.py do not exist. server.py imports both unconditionally.",
-        "Actual30b health_wire.py does not define TradeDetailReply, TradeDetailRequest or TradeUniverseRequest, imported by server.py49-51.",
-        "Actual MarketHub has no trade_universe,trade_detail,borrow_trade_detail methods; actual HubParts dataclass has no display_rest field. Bootstrap655 therefore passes an unsupported constructor keyword if earlier imports are repaired.",
-        "The prior P6 contextual C0 explicitly depended on matching marketdata/session,trade_display,health_wire,trade_page_budget and Portal producer/consumer pins. That contextual premise is false in Root30b."
-      ],
-      "impact": "Public service cannot import and independent PAPER HubParts construction cannot accept display_rest. Byte equality of the released19 paths is insufficient integration readiness.",
-      "repair_boundary": "Root/P6 owner must release a finite exact compatible public prerequisite cohort before contextual integration and renewed exact-source review/gates. No reviewer source expansion, fallback, fabricated DTO or broad old590 adoption is authorized."
-    }
-  ],
+  "status": "CLOSED0_SOURCE_REVIEW_ONLY",
+  "production_source_findings": [],
+  "findings": [],
   "scope": [
     "src/trader/risk/engine.py",
     "src/trader/risk/native_paper.py",
@@ -116,7 +24,63 @@
     "tests/unit/execution/test_liquidation_metadata.py",
     "tests/unit/execution/test_plan.py",
     "tests/unit/paper/test_venue.py",
-    "tests/unit/sim/test_venue_core.py"
+    "tests/unit/sim/test_venue_core.py",
+    "src/trader/adapters/binance/market_client.py",
+    "src/trader/adapters/binance/market_endpoints.py",
+    "src/trader/adapters/binance/parse_market_rest.py",
+    "src/trader/adapters/binance/parse_stream.py",
+    "src/trader/adapters/binance/stream_names.py",
+    "src/trader/marketdata/events.py",
+    "src/trader/marketdata/ingest.py",
+    "src/trader/marketdata/session.py",
+    "src/trader/marketdata/subscriptions.py",
+    "src/trader/marketdata/supervisor.py",
+    "src/trader/marketdata/trade_display.py",
+    "src/trader/marketdata/trade_display_owner.py",
+    "src/trader/store/market_schema.py",
+    "src/trader/store/migrate.py",
+    "src/trader/store/migrations/0005_market.sql",
+    "src/trader/store/runtime.py",
+    "src/trader/sys/service/admin_composition.py",
+    "src/trader/sys/service/admin_reads.py",
+    "src/trader/sys/service/app.py",
+    "src/trader/sys/service/execution_bootstrap.py",
+    "src/trader/sys/service/server.py",
+    "src/trader_domain/admin_wire.py",
+    "src/trader_domain/health_wire.py",
+    "src/trader_domain/market_models.py",
+    "src/trader_domain/market_ports.py",
+    "src/trader_domain/trade_display.py",
+    "src/trader_domain/trade_page_budget.py",
+    "tests/architecture/test_venue_static.py",
+    "tests/hardening/h3/test_write_paths.py",
+    "tests/unit/binance_market/test_market_client.py",
+    "tests/unit/binance_market/test_parse_stream.py",
+    "tests/unit/binance_market/test_parse_stream_rejections.py",
+    "tests/unit/binance_market/test_stream_names.py",
+    "tests/unit/binance_market/test_trade_display_gap.py",
+    "tests/unit/binance_market/test_trade_display_rest.py",
+    "tests/unit/binance_read/test_scope_law.py",
+    "tests/unit/domain/test_market_models.py",
+    "tests/unit/domain/test_market_ports.py",
+    "tests/unit/marketdata/test_events.py",
+    "tests/unit/marketdata/test_ingest.py",
+    "tests/unit/marketdata/test_static_rules.py",
+    "tests/unit/marketdata/test_supervisor_core.py",
+    "tests/unit/marketdata/test_trade_display.py",
+    "tests/unit/marketdata/test_trade_display_owner.py",
+    "tests/unit/service/test_admin_composition.py",
+    "tests/unit/service/test_admin_reads.py",
+    "tests/unit/service/test_admin_wire.py",
+    "tests/unit/service/test_app.py",
+    "tests/unit/service/test_production_execution_inputs.py",
+    "tests/unit/service/test_server.py",
+    "tests/unit/service/test_server_admin.py",
+    "tests/unit/service/test_trade_core_dispatch.py",
+    "tests/unit/service/test_trade_wire.py",
+    "tests/unit/service/test_trade_wire_page_capacity.py",
+    "tests/unit/service/trade_core_native_controls.py",
+    "tests/unit/store/test_market_schema.py"
   ],
   "reviewed_contracts": [
     "memory_store.py: EvaluationRequest/RecheckRequest184, DecisionReceipt313, _Root449, _recheck_key702, _request, _prior_receipt729, _supersession743, _decision_parts1687 and _decision_candidate",
@@ -156,7 +120,13 @@
     "The three test corrections retain typed constructor inputs. In the real durable negative, a strict valid Order clone changes quantity only; a whole-position Algo clone preserves quantity=None/close_position/native keys/envelope and changes the positive trigger by one original tick. The constructor is outside pytest.raises; only the unchanged check_reducing_dispatch is inside the expected IMMUTABLE_WIRE_CHANGED assertion, so a constructor failure cannot count as a passing money predicate. Actual execution remains the owner-run diagnostic obligation.",
     "30b metadata: explicit S1 market owner provisioning; FULL migration then retained NORMAL metadata owner; fresh readonly observations; closed generation/core/clock/market association, one schema request admission lock and nonrenewed shared deadline; physical read/job retirement and first cleanup cause retained. Six schema fields describe DDL/migration metadata, not audited money/order health.",
     "30b release.schemas native peer admission precedes decode/admin delivery; strict wire request and ROOT_UID-only READ rule; exact ordered actual core.db/market.db facts; core0005_order_machine and every non19 financial/protection product/test/script blob remain held from1b6.",
-    "30b public R3 source retains two bounded selected/all-symbol feeds, single sequence/summed loss counters, retained tasks/borrows and normal send deadlines, but its real Hub/DTO/page-budget prerequisites are absent; inherited P6 contextual C0 cannot be reused as Root context closure."
+    "30b public R3 source retains two bounded selected/all-symbol feeds, single sequence/summed loss counters, retained tasks/borrows and normal send deadlines, but its real Hub/DTO/page-budget prerequisites are absent; inherited P6 contextual C0 cannot be reused as Root context closure.",
+    "2a44 exactserver publicR3 f501 uses actual native health_wire Trade request/reply codecs, request-correlated universe/detail scopes and page fitter; matching v3 producer17 supplies HubParts.display_rest, actual retained MarketHub Trade projection and borrow methods. Private Brain suffix and priorimports are restored to950; unreleased CurrentStatusOwner/STATUS V2 contracts are not adopted.",
+    "2a44 public Source15 and semantic foreign-listing repair reuse exact prior review pins. Financial kline reception/mirror is the same original try/finally path extracted to _kline; display errors are counted/withdrawn after financial ingest and cannot terminate its link. Actual serving connection/generation and original receipt clocks/budget are preserved. Physical detail interests are refcounted behind financial watch priority and retire through the original Hub/session/socket cleanup.",
+    "2a44 retained metadata pair owner, explicit S1 startup, read-only schema observation, ROOT_UID rule, strict six-field core/market schema rows, nonrenewed read deadline/admission and physical cleanup remain as inspected at30b; other18 metadata paths are byte-identical. Schema metadata is not an audit/money health attestation, and no financial replay is added to it.",
+    "H3 only genuine unaliased imports, simple passive annotation grammar and direct Name Is/IsNot operands are classified as metadata. Any constructor Call, callable/qualified reference, alias, default, returned value, class base, named expression, Subscript/collection escape remains in the original seam pin; the factory-reference scan is unchanged. Actual no-output request fixture changes only release.schemas to real ReadResult13 rows; all112 prior assertions and original definitions remain.",
+    "2a44 diagnostic observer calls the original RetainedJob._seconds once and forwards its original return/exception. It records at most4 native jobs, consumes existing scalar values and uses one TimerHandle after the fixed5s subject horizon at the existing30s FUNCTIONAL_JOURNAL_WAIT. Original place/venue/Guard/submit calls, deadlines, assertions and product bytes stay held; partial queue timings do not establish CPU/Writer/body cause or qualification.",
+    "f3ce changes only the existing diagnostic partial snapshot and scalar capture. Work type/kind/SYSTEM phase/purpose/deadline/origin_json length are read only when reason is first_place_functional_watchdog, scheduled using the existing30s functional wait beyond the original5s subject horizon. The original work-argument-presence boolean is recorded at the same existing caller-frame capture. The same runtime RetainedJob handle/current Future flags are explicitly not attributed to one captured operation; early exception operation association remainsNone. No JSON body decode, extra clock/query/worker/task, new product call, deadline renewal, assertion or result substitution occurs."
   ],
   "production_review_conclusions": [
     "The new SETTINGS route admits only nonempty confirmed LEVERAGE/OUTCOME history with no PRIMARY orders; legacy FLAT and PRIMARY refusals remain intact and use the same retained original MARKET publisher.",
@@ -173,7 +143,9 @@
     "b20 removes only the premature protection funding capture and initializes the existing phase with resources alone. The unchanged read-time producer now performs the first capture/validation after the awaited Store load and the unchanged commit consumes that same pair. No refresh, freshness, Task/stage/token/lease/admission/lock, original5s/6s deadline, real durable wire/model/role or FULL/cleanup check is removed or renewed.",
     "b31 introduces a conservative transient distinction between a calculated supported no-positive root and an unknown price. It does not declare NONE from an exhausted tier loop alone, does not replace unknown data with0/NONE, does not change the original numeric liquidation formulas, and preserves the original planner numeric/mark/declared-stop protections.",
     "The metadata is same-read ordinary planning DATA, excluded from result serialization rather than a durable schema/authority token. The producer/consumer uses the existing original fetch/position selection/observation boundary; no DATA authenticity witness, registry, donor test, model-origin or code-identity fence is introduced. At b31 the earlier financial and b20 protection product bytes were held; the current1b6 extension changes only the two typed protection projection transports and initial-clock refusal classification.",
-    "At30b no new financial/protection source change is reviewed or required: inherit the archived1b6 C0. Exact19 P6 byte adoption is proven but current integration is RED for actual missing private/public contracts F3/F4; no C0, merged readiness, runtime/gate/native or phase acceptance is granted to30b."
+    "At30b no new financial/protection source change is reviewed or required: inherit the archived1b6 C0. Exact19 P6 byte adoption is proven but current integration is RED for actual missing private/public contracts F3/F4; no C0, merged readiness, runtime/gate/native or phase acceptance is granted to30b.",
+    "The exact2a44 contextual union closes the actual30b F3/F4 source findings with restored privateBrain and finite owner-released public dependencies. No new concrete source finding remains in this reviewed union. All prior financial/protection C0 is reused unchanged, and actual runtime/qualification/phase obligations stay OPEN.",
+    "The f3ce diagnostic-only successor introduces no product source change and no new source finding. Exact2a44 integrated source closure and inherited financial/protection C0 remain applicable; future flags/work metadata provide diagnostic association only, not a performance cause, native/gate result or phase acceptance."
   ],
   "evidence_reused_not_rerun": [
     "Root-approved DESIGN-v3-one-committed-recheck.md SHA256 b6f9edd90b8eb760f4998e5f992da22eb0d015ab76a381944f831bb66c5200ba",
@@ -182,15 +154,15 @@
   ],
   "runtime_or_phase_qualification": false,
   "remaining": [
-    "F3: contextual restoration of unreleased private Brain/STATUS suffix/imports by Root.",
-    "F4: finite exact owner-released compatible public Hub/DTO/page-budget prerequisite cohort, then continued same integrated review on its immutable clean successor.",
-    "Current Root full pre-gate is owner-run, not reviewed or predicted here; no duplicate tests were run.",
-    "Normal protection/TX2 timeout remains OPEN. Whole combined qualification, mutations, native PAPER/restart/recovery, all phase exits, final train/release/deploy and canonical memory remain Root-owned and OPEN."
+    "Actual official f3ce changed-delta pre-gate and any required affected Linux B/file-I/O A controls through Root; reuse unchanged2a44 GREEN evidence where exactscope permits.",
+    "All18 phase exits, original normalcover/TX2 failure and actual operation/Writer/CPU cause, PAPER durable/restart/recovery, required mutations/native acceptance/final train/release/deploy/memory remain OPEN.",
+    "No inference that the fourth30s deadline is a renewal or any particular operation until the original bounded diagnostic produces actual Work association; no product repair or safety decision is justified by the existing partial queue spans alone.",
+    "Unreleased P6 private Brain/Source17/Kernel/Gate/default/IMAGE/watch cohorts and standalone strict projection tool5fe remain outside this bounded source review."
   ],
   "reviewer_test_runs": 0,
   "product_edits": 0,
-  "sync_start": "LOCK_HELD; original lock preserved",
-  "production_source_head": "30b9211b9bba0162f1fcb179df5a1dbf6ede08f6",
+  "sync_start": "LOCK_HELD terminal exit1; lock preserved",
+  "production_source_head": "f3ce3f5745ca217412a2c58c6e9a9eb92570ee2e",
   "resolved_findings": [
     {
       "id": "F1",
@@ -218,192 +190,88 @@
       "resolved_head": "634681ee84171f5f25f93b18555f028cfca7c7cd",
       "resolved_file_sha256": "0896a8422f736e9b1032fe8e2e44df8aa35a11418ddc24f7c50a687fdf175863",
       "resolution": "The exact existing test helper captures original owner._capture_root().receipts once and passes its actual first DecisionReceipt as argument3 and those receipts as argument5. The original decided/current economic sources, current ledger and negative assertion plus every other setting assertion remain byte-held. No default, fabricated receipt or new production capture was added."
+    },
+    {
+      "id": "F3",
+      "priority": "P1",
+      "status": "CLOSED_SOURCE_ON_2A44_RUNTIME_UNQUALIFIED",
+      "path": "src/trader/sys/service/server.py",
+      "line": 26,
+      "title": "Whole-server adoption imports unreleased private Brain STATUS dependencies",
+      "evidence": [
+        "Exact30b unconditionally imports trader.sys.service.brain_current_status.CurrentStatusOwner; that module does not exist in this commit. Static immutable-source inspection establishes the missing import without running/importing the product.",
+        "Relative to both actual parent950fe9 and inherited1b6, private Brain suffix additionally changes current-status binding, installation_retired, AccountStatusReportV2/account_current_status and notify_startup. This is not an unchanged private suffix.",
+        "Actual30b brain_wire.py has no AccountStatusReportV2 declaration, and agent/brain/runtime.py has no account_current_status method. Exact matching whole incoming server bytes do not establish compatible Root context."
+      ],
+      "impact": "CoreServer/service import is blocked before the public/PAPER listener can start. Later private branches also reference absent producer contracts.",
+      "repair_boundary": "Root owns contextual restoration of every unreleased private Brain/STATUS suffix/import to950, preserving only explicitly released public R3. Do not adopt new private dependencies to make the whole-file copy import.",
+      "resolved_head": "2a44faba679ae37af3bc3a85a484b4a00cb02b7f",
+      "resolution": "Private suffix/imports restored exactly to950, public server exact reviewedR3f501, and actual finite public40 producer/DTO/page-budget inputs adopted with matching hashes."
+    },
+    {
+      "id": "F4",
+      "priority": "P1",
+      "status": "CLOSED_SOURCE_ON_2A44_RUNTIME_UNQUALIFIED",
+      "path": "src/trader/sys/service/server.py",
+      "line": 30,
+      "related_locations": [
+        {
+          "path": "src/trader/sys/service/server.py",
+          "line": 49
+        },
+        {
+          "path": "src/trader/sys/service/server.py",
+          "line": 58
+        },
+        {
+          "path": "src/trader/sys/service/execution_bootstrap.py",
+          "line": 655
+        }
+      ],
+      "title": "Public R3 and display_rest require unavailable public producer/DTO contracts",
+      "evidence": [
+        "At exact30b src/trader_domain/trade_display.py and trade_page_budget.py do not exist. server.py imports both unconditionally.",
+        "Actual30b health_wire.py does not define TradeDetailReply, TradeDetailRequest or TradeUniverseRequest, imported by server.py49-51.",
+        "Actual MarketHub has no trade_universe,trade_detail,borrow_trade_detail methods; actual HubParts dataclass has no display_rest field. Bootstrap655 therefore passes an unsupported constructor keyword if earlier imports are repaired.",
+        "The prior P6 contextual C0 explicitly depended on matching marketdata/session,trade_display,health_wire,trade_page_budget and Portal producer/consumer pins. That contextual premise is false in Root30b."
+      ],
+      "impact": "Public service cannot import and independent PAPER HubParts construction cannot accept display_rest. Byte equality of the released19 paths is insufficient integration readiness.",
+      "repair_boundary": "Root/P6 owner must release a finite exact compatible public prerequisite cohort before contextual integration and renewed exact-source review/gates. No reviewer source expansion, fallback, fabricated DTO or broad old590 adoption is authorized.",
+      "resolved_head": "2a44faba679ae37af3bc3a85a484b4a00cb02b7f",
+      "resolution": "Private suffix/imports restored exactly to950, public server exact reviewedR3f501, and actual finite public40 producer/DTO/page-budget inputs adopted with matching hashes."
     }
   ],
   "extension": {
-    "current_component": "p6_metadata_public19_contextual_adoption",
-    "head": "30b9211b9bba0162f1fcb179df5a1dbf6ede08f6",
-    "actual_parent": "950fe93850eb3d9f0fc892f4267dcc178c6a78e7",
-    "inherited_product_base": "1b6f8efa639002eb262e15287c3481e97032db7b",
-    "owner_source": "59016bd750c82c31467cf7a4bf73207fda908a67",
-    "boundary_manifest": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-phase-join-01a20b61\\p5-current-boundaries-v2\\SOURCE-BOUNDARIES.json",
-    "boundary_manifest_sha256": "8e43a0e40b86faa54ddb7377655d63337ec6b924e970cc6c4082c422a5e231de",
-    "paths": [
-      {
-        "path": "src/trader/store/market_schema.py",
-        "git_blob": "2df9e7fd848eb07e751b8f68175d109a3e855630",
-        "sha256": "ae2926b3c0f51fd844c6c6b278807eadd46ef7c3af38a38845ec73353bedcb2f",
-        "bytes": 20125,
-        "owner_exact": true
-      },
-      {
-        "path": "src/trader/store/migrate.py",
-        "git_blob": "72bb7755309de6f3284ad4f0a75c16dc75520d6f",
-        "sha256": "6cbc321a2c8feb525bf84c0f22bb909492709033734f05da8b66d4a893524c1e",
-        "bytes": 7422,
-        "owner_exact": true
-      },
-      {
-        "path": "src/trader/store/migrations/0005_market.sql",
-        "git_blob": "8297d111d4c9e92166bce020ee84e5cd13fa0444",
-        "sha256": "f2fbfa4fca37872131f92186441700d6e050e750b04934fe0245e0f71a5693e9",
-        "bytes": 785,
-        "owner_exact": true
-      },
-      {
-        "path": "src/trader/store/runtime.py",
-        "git_blob": "84690e03795bd76166d9b039e4594c4da50cb4a7",
-        "sha256": "9f40c1fbd88ed8cfa2baa564edaea88968da6ce631c8e03f99c7bc5d0afb26f5",
-        "bytes": 26073,
-        "owner_exact": true
-      },
-      {
-        "path": "src/trader/sys/service/admin_composition.py",
-        "git_blob": "08a5a4a4ab8c6b97cbc6a50916949a26f571c5f4",
-        "sha256": "4d416c76fb99d2c4d3f3a17cef39b4173603f17570e59c470eb1b81a2a0bb33a",
-        "bytes": 21662,
-        "owner_exact": true
-      },
-      {
-        "path": "src/trader/sys/service/admin_reads.py",
-        "git_blob": "87ca809df4b8c21aabf4212ac8599bfd02075f2a",
-        "sha256": "18ced7b376969e8d818601bfc5daf258afd44fc2cd7887d088301a1c65314ac9",
-        "bytes": 20238,
-        "owner_exact": true
-      },
-      {
-        "path": "src/trader/sys/service/app.py",
-        "git_blob": "c92c0863c2589ce760a5937c680af67450905e48",
-        "sha256": "8f442b02507bb180d09e39e2c7f9d728f3b657f6c47109d9fb8f7b1b22daea1e",
-        "bytes": 39539,
-        "owner_exact": true
-      },
-      {
-        "path": "src/trader/sys/service/execution_bootstrap.py",
-        "git_blob": "0dc8c7df5d926d0d9fb5330035d8b763f2bee6ad",
-        "sha256": "35954dd1b837865352e339848e0a84c925d52be2b87abcc23886e185f1d19577",
-        "bytes": 41036,
-        "owner_exact": true
-      },
-      {
-        "path": "src/trader/sys/service/server.py",
-        "git_blob": "e920189d56265c2b90a529eec53f9efdbd326e46",
-        "sha256": "76a44bed390b40e874f455b7d4a964a5a2ffffcaab414ead0d728c96a5152770",
-        "bytes": 52618,
-        "owner_exact": true
-      },
-      {
-        "path": "src/trader_domain/admin_wire.py",
-        "git_blob": "34f1c4801281f946f84e4c9a307fb3e87b336dda",
-        "sha256": "b8020b4b9f1f7347025551c80e9d22483d5da74b5325fe5085942880444cf335",
-        "bytes": 23883,
-        "owner_exact": true
-      },
-      {
-        "path": "tests/unit/service/test_admin_composition.py",
-        "git_blob": "fff277abc1a204ffe585f52a4dd103cca6f0dcdf",
-        "sha256": "753062fb3bdd6b9d0b0b8ee4ca29fc955764bdeb1c7997e7a60c305e7c3fa457",
-        "bytes": 46338,
-        "owner_exact": true
-      },
-      {
-        "path": "tests/unit/service/test_admin_reads.py",
-        "git_blob": "00d36172943440f8dfb726cd69cd6d80cb1bb488",
-        "sha256": "f3cb45c6999c4543190bdf875571af7d9cd41a9a057ed813d12a5d17bbe7e42d",
-        "bytes": 32340,
-        "owner_exact": true
-      },
-      {
-        "path": "tests/unit/service/test_admin_wire.py",
-        "git_blob": "2d99fb097e07aa3989e335e7afe3175102609403",
-        "sha256": "fac1501d2e29ddfdab3ee8fd3eb0a68484b889c58803fd158fe5aaeea55b7d73",
-        "bytes": 15242,
-        "owner_exact": true
-      },
-      {
-        "path": "tests/unit/service/test_app.py",
-        "git_blob": "6895e54c095eb9167460c350b9dea0d4be344efd",
-        "sha256": "2625bf3a29ef8233630e9ae0346b44878bc5d7a5599df572b8525e0fb774c90b",
-        "bytes": 65055,
-        "owner_exact": true
-      },
-      {
-        "path": "tests/unit/service/test_production_execution_inputs.py",
-        "git_blob": "718028988597cf732d85479c4586ac5472014231",
-        "sha256": "2dc77ae9c1a02ba0b58844dd1e21aea718a5bb3274b7198c05e26eae8abfb858",
-        "bytes": 7405,
-        "owner_exact": true
-      },
-      {
-        "path": "tests/unit/service/test_server_admin.py",
-        "git_blob": "3f3d816a2fe15497eab33145ca5ab0b13fdbca2d",
-        "sha256": "715baf109ff4c25fbccd0d2439d73841eaba6232c63ed702b44b704eb979a0ce",
-        "bytes": 11702,
-        "owner_exact": true
-      },
-      {
-        "path": "tests/unit/service/test_trade_core_dispatch.py",
-        "git_blob": "5fec29f62f08d4f1627fc1012162ef19068a508e",
-        "sha256": "0822c2aca96ca9048fa7aa6925fe91cf78ce7596f2a60c23340a87ac087eaa19",
-        "bytes": 2241,
-        "owner_exact": true
-      },
-      {
-        "path": "tests/unit/service/trade_core_native_controls.py",
-        "git_blob": "b41599e9001a1d566430852e94f0ee2a2fd492aa",
-        "sha256": "9bdd0135d628176c6373a390d9d37d8e90e2cafb59ca1acc9a6b9696fcdd1933",
-        "bytes": 36050,
-        "owner_exact": true
-      },
-      {
-        "path": "tests/unit/store/test_market_schema.py",
-        "git_blob": "ee928b8c5940e717831bb67b373958d8d54fcd50",
-        "sha256": "e8d3ba3c72dd35df25314c1883536a7565ecfd1ad2a89ec56e63a6a3fbf70320",
-        "bytes": 29450,
-        "owner_exact": true
-      }
+    "current_component": "post_subject_horizon_actual_work_association_diagnostic_only",
+    "head": "f3ce3f5745ca217412a2c58c6e9a9eb92570ee2e",
+    "base": "2a44faba679ae37af3bc3a85a484b4a00cb02b7f",
+    "test": "tests/unit/service/test_native_paper_fill_protection.py",
+    "test_sha256": "f387d2f3372cc8db8db6b6cc2f853e1be2ee886893dc09a626fe75c04cfde212",
+    "changed_functions": [
+      "_partial_budget_snapshot",
+      "protection_cause"
     ],
-    "all_other_src_tests_scripts_unchanged_from_1b6": true,
-    "core0005_order_machine_byte_held": true,
-    "private_brain_suffix_held": false,
-    "all19_owner_bytes_exact": true,
+    "all_product_src_scripts_other_tests_byte_held2a44": true,
+    "original_subject5s_and_functional30s_waits_held": true,
+    "original_calls_returns_exceptions_and_assertions_held": true,
+    "no_new_clock_SQL_query_task_worker_or_product_predicate": true,
+    "association_only_after_firstplace_functional_watchdog": true,
+    "early_exception_operation_association": null,
+    "current_future_flags_label": "same runtime job handle; captured operation not inferred",
     "reviewer_test_runs": 0,
     "product_edits": 0,
-    "immutable_git_objects_only": true,
-    "workflow_guard_report_5fe_unchanged": true,
-    "prior_P6_review_inputs": [
-      {
-        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-trade-adapter-01a20b61\\r3\\independent-review.json",
-        "sha256": "e2652be9ff6a71a59f0b0f37ed13e458ba48525a68380788ab915694b82b1058",
-        "limit": "Source contract evidence only; prior runtime/native mapping and broader cohorts are not inherited."
-      },
-      {
-        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-trade-adapter-01a20b61\\actual-cohort-adoption-v2-current\\independent-review.json",
-        "sha256": "6ff1beb90029fae27f50fad489b55a23a14a912331dba3aa352da4844de6e474",
-        "limit": "Source contract evidence only; prior runtime/native mapping and broader cohorts are not inherited."
-      },
-      {
-        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-schema-export-01a20b61\\registered-static-v1\\independent-review.json",
-        "sha256": "f0c02e272015cf2161ba7d226aaf35f85d5eb73d8e6e0bbe9085bfc8299bb4dc",
-        "limit": "Source contract evidence only; prior runtime/native mapping and broader cohorts are not inherited."
-      },
-      {
-        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-schema-export-01a20b61\\release-schema-boundary-review-eb84.json",
-        "sha256": "483809fbfd106cf7b578e918b4b711cf02191f0d609ce6220d54b7b8eb1c4e4e",
-        "limit": "Source contract evidence only; prior runtime/native mapping and broader cohorts are not inherited."
-      }
-    ]
+    "runtime_or_phase_credit": false
   },
-  "source_extension_base": "950fe93850eb3d9f0fc892f4267dcc178c6a78e7",
+  "source_extension_base": "2a44faba679ae37af3bc3a85a484b4a00cb02b7f",
   "previous_closed_review": {
     "path": ".cache/p5-closure-20261123/review/p5-financial-8314.closed-b31a1f-efbc1798.json",
     "head": "b31a1f97aa7291c262ecbdee6ebd470485021ed0",
     "sha256": "efbc1798ebe4adef403a7f03bcb4a18d1197202815e03bccdaeb7df0a8099a7b"
   },
   "previous_review": {
-    "path": ".cache/p5-closure-20261123/review/p5-financial-8314.closed-1b6f8e-a7137068.json",
-    "head": "1b6f8efa639002eb262e15287c3481e97032db7b",
-    "sha256": "a713706858114c9ae444e98877faee38e11c74f155e100d3364644de90936af6",
+    "path": ".cache/p5-closure-20261123/review/p5-financial-8314.closed-2a44fa-0681c9ab.json",
+    "head": "2a44faba679ae37af3bc3a85a484b4a00cb02b7f",
+    "sha256": "0681c9ab28315d38df6a8d1790e67258a4036cb1f62a7a5ee7e28e916b8d9317",
     "status": "CLOSED0_SOURCE_REVIEW_ONLY"
   },
   "fixture_transport_resolution": {
@@ -412,8 +280,8 @@
     "detail": "The earlier direct model_dump and typed-dict approaches could encounter strict proxy serialization before reaching the intended negative guard. The current fixture uses the existing proxy-aware financial codec to produce a complete canonical document, updates the narrow financial values, and constructs NativePaperSource normally. Existing genuine receipt/map/ledger associations and all negative assertions remain; production and F2 importer are byte-held.",
     "runtime_credit_from_review": false
   },
-  "review_scope_kind": "Same integrated review; exact released19 contextual adoption over inherited unchanged1b6 financial/protection components",
-  "combined_source_review_complete": false,
+  "review_scope_kind": "Same integrated contextual source review: inherited1b6 financial/protection plus exact metadata/public/H3 integration and bounded diagnostic fixture",
+  "combined_source_review_complete": true,
   "components": {
     "financial_recheck": {
       "head": "9615cbd6b75d95ee028d145960230a5864ae071c",
@@ -499,13 +367,314 @@
         "archive": "p5-financial-8314.closed-1b6f8e-a7137068.json",
         "product_files_outside19_unchanged": true
       }
+    },
+    "current_metadata_public_H3_union": {
+      "head": "2a44faba679ae37af3bc3a85a484b4a00cb02b7f",
+      "status": "CLOSED0_SOURCE_REVIEW_ONLY",
+      "resolved": [
+        "F3",
+        "F4"
+      ],
+      "runtime_or_gate_credit": false,
+      "full_phase_acceptance": false
+    },
+    "post_horizon_diagnostic_work_association": {
+      "head": "f3ce3f5745ca217412a2c58c6e9a9eb92570ee2e",
+      "status": "CLOSED0_SOURCE_DELTA_ONLY",
+      "all_product_source_identical_to_reviewed2a44": true,
+      "runtime_or_phase_acceptance": false
     }
   },
   "runtime_limitations": [
     "Current C0 is component source review only. New serialization/producer/planner/native positive controls and official current-head qualification still require actual owner-run Linux results; no new runtime/native/full-phase GREEN is inferred from static review or literal baseline equality.",
     "The native positive is required to demonstrate normal PROTECT_STOP with actual calculated NONE; emergency flattening cannot substitute. The separately observed emergency REJECTED inner cause remains unproven until the original bounded forwarder records it.",
     "Final combined Root/dependency source review, authoritative gates/native recovery/mutations, release/deploy and every phase exit remain required.",
-    "Root reports official fullPG1b6 GREEN0/strictMypy11/fence0 with46B/A1 selection, archive04f0b22e4307b7cc1029b4141a42f1b92d726a54c9c919bc5053693492089837. The separate official diagnostic14 is running under Root; this reviewer ran no duplicate test and does not infer runtime/native/full-phase acceptance. The separate development META guard remains Root-owned and is not replaced by a product runtime fence."
+    "Root reports official fullPG1b6 GREEN0/strictMypy11/fence0 with46B/A1 selection, archive04f0b22e4307b7cc1029b4141a42f1b92d726a54c9c919bc5053693492089837. The separate official diagnostic14 is running under Root; this reviewer ran no duplicate test and does not infer runtime/native/full-phase acceptance. The separate development META guard remains Root-owned and is not replaced by a product runtime fence.",
+    "Root reports actual official fullsharedPG2a44 GREEN0 with66B/A65, byteverified archive3ca0f3f91ea3480b90a62656aad9638913c4d999771b7f206339ed443ab4e890 and ownedfreeze removed. This is owner-run evidence, not a reviewer rerun. f3ce test-only delta officialPG/actual diagnostic remain owner-owned pending; no runtime prediction or phase credit."
   ],
-  "recorded_at_utc": "2026-11-24T17:13:31.245929+00:00"
+  "recorded_at_utc": "2026-11-24T18:17:22.514794+00:00",
+  "combined_source_review_scope_limit": "Exact immutable2a44 source and released metadata/public/H3 boundaries only. This does not close any whole-phase exit, runtime/gate/native/mutation/deploy obligation or unreleased P6/Brain/Source17/Kernel/Gate cohort.",
+  "previous_full_context_extension": {
+    "current_component": "current_metadata_public_H3_union_with_bounded_diagnostic_observer",
+    "head": "2a44faba679ae37af3bc3a85a484b4a00cb02b7f",
+    "ordinary_parents": [
+      "5cec6bc3201e3aec181ec845bcb05c2768697f59",
+      "a439be7a4e6dcfdd7fd468b7a3066ee3956466fc"
+    ],
+    "previous_RED": {
+      "head": "30b9211b9bba0162f1fcb179df5a1dbf6ede08f6",
+      "sha256": "0ed681fdd8f549b8e575bb206381b14f3e16cc9a6f9bb2e996b9013da1e670d6",
+      "archive": "p5-financial-8314.red-30b921-0ed681fd.json"
+    },
+    "inherited_financial_protection_C0": {
+      "head": "1b6f8efa639002eb262e15287c3481e97032db7b",
+      "sha256": "a713706858114c9ae444e98877faee38e11c74f155e100d3364644de90936af6",
+      "archive": "p5-financial-8314.closed-1b6f8e-a7137068.json"
+    },
+    "public_manifest": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-phase-join-01a20b61\\p5-public-closure-v3\\MANIFEST.json",
+      "sha256": "b137f6974080648e5d147ae7e52e1ad863f8a4ccea3640a6a7920d1e251d0e20",
+      "exact_inputs": 40,
+      "remaining41st_input": "H3 intentionally superseded by separately authorized final25754"
+    },
+    "public_inputs": [
+      {
+        "path": "src/trader/adapters/binance/market_client.py",
+        "sha256": "8d4f08611cc9b3fd0875814442f9f9c73b147e02b65d5f4da393c2c09cd1d940",
+        "git_blob": "34bd09cd571abc1056363c43a2f57fc17bc6637c"
+      },
+      {
+        "path": "src/trader/adapters/binance/market_endpoints.py",
+        "sha256": "cf75e97ff3a7df8385ccafd5e19b058d99c428bc2672ec1ac5f0e13dd4cac4fe",
+        "git_blob": "5b5d6068dec4001e5fcca2e8e8ab5fdb550d8f23"
+      },
+      {
+        "path": "src/trader/adapters/binance/parse_market_rest.py",
+        "sha256": "788144b45c56ba0db1a07cef3c34e0ab46caf52baec138f72acbccf61ff186a5",
+        "git_blob": "bbfe278888216319afe869de1cddaba86e163e67"
+      },
+      {
+        "path": "src/trader/adapters/binance/parse_stream.py",
+        "sha256": "7451398cb482a7d438fd7ee40ffb7e486cb107fc26ce543b1564179ca6b38ff1",
+        "git_blob": "3041c5a138a9e4c8e17fa1c789246e14fcd2a475"
+      },
+      {
+        "path": "src/trader/adapters/binance/stream_names.py",
+        "sha256": "fa080b87cd8512a88e987105e5a64bc031bcbc6e8329ac885190f27f292acb19",
+        "git_blob": "350bfa6c66a6828432920e12809d982452be134b"
+      },
+      {
+        "path": "src/trader/marketdata/events.py",
+        "sha256": "0d3a66175c126bb544e728dd676c45e25d97aba924869c830d9785bbcc890973",
+        "git_blob": "3a0ac93fc0b6ba0096821933cd1040c0ed7d52cb"
+      },
+      {
+        "path": "src/trader/marketdata/ingest.py",
+        "sha256": "cd0ed2647f97c84310e5b8aec9441354007ca633901c4aac511eec624a255b0b",
+        "git_blob": "74fa30eb5d819cc6ef847cc4507fff3f969d04d5"
+      },
+      {
+        "path": "src/trader/marketdata/session.py",
+        "sha256": "6946dcebf297326d1504897caf9863ef9ecbfef5d48929a17a617c50e66ba303",
+        "git_blob": "c74a1158c2a420cc9ae76564258dcbce2a1e4165"
+      },
+      {
+        "path": "src/trader/marketdata/subscriptions.py",
+        "sha256": "f8f17ffe8cb8e8a0ffea5e04223b7a1ee8e5166e0eee4278af0242bd1d47356f",
+        "git_blob": "91979b359e13a5ba1c1699030c599007c77db39c"
+      },
+      {
+        "path": "src/trader/marketdata/supervisor.py",
+        "sha256": "717bbf41f012e4df6d4831528ccef83963495d1a086fb102ae0b120754974db4",
+        "git_blob": "d1266a2706559fc3dde095650c50d64a61be051e"
+      },
+      {
+        "path": "src/trader/marketdata/trade_display.py",
+        "sha256": "cd7dafa87deb7f919b148fe2b48d1128eb5a29d01b685ed75650b338545f4f54",
+        "git_blob": "002e27ea676cb71bea4786da14d356e2ca13f7d1"
+      },
+      {
+        "path": "src/trader/marketdata/trade_display_owner.py",
+        "sha256": "ca01acea46df5a7a2d3e34d1c15cb7dd1e88686b841e25d43cd177436d1edc63",
+        "git_blob": "6c194f224d1dbf7f4b48428bb1203b1664cfe9b4"
+      },
+      {
+        "path": "src/trader_domain/health_wire.py",
+        "sha256": "e1e637118a993e153da90ea40ecf55b79ee7a96c4936026cc1564f395d7d94a7",
+        "git_blob": "79a8444c92331056989b8ddc2cf56632d99dd44c"
+      },
+      {
+        "path": "src/trader_domain/market_models.py",
+        "sha256": "c80720104d804cd42b004c525cf2a5c1773c6232c4ea17a2a9543d00674d48ce",
+        "git_blob": "2773aaed42ccb6ee786861a6ffbdb98fc40b4818"
+      },
+      {
+        "path": "src/trader_domain/market_ports.py",
+        "sha256": "7359fe9ef1cb9607582dc991413fdd5a502b5e54d6261483514aa0e64c3aea7c",
+        "git_blob": "d6bbf9c4509215a8192f40d083bc7f6785540157"
+      },
+      {
+        "path": "src/trader_domain/trade_display.py",
+        "sha256": "0e7f7d056e0959d9f0e7c9ca38a58e29c72520fa00ddbbb18321e8112e2654f5",
+        "git_blob": "468d37d340c207daa82f9251590f738b2a2fc4b7"
+      },
+      {
+        "path": "src/trader_domain/trade_page_budget.py",
+        "sha256": "aa834852e913ed3331323ba461329074aa2a405526580a07c4ac11aac9324a71",
+        "git_blob": "072a85e7e77949218a6d63d40ac148f71a54b8dd"
+      },
+      {
+        "path": "tests/architecture/test_venue_static.py",
+        "sha256": "5fc8d2af37279d2ed797e0945a859884fca71f50192c27490b3f0bdecaa09c8e",
+        "git_blob": "fdd308e6e9c73b01779931fee445816618239502"
+      },
+      {
+        "path": "tests/unit/binance_market/test_market_client.py",
+        "sha256": "23ead47ded232c12d1137ddadea37cc5f197c21c9f844efc02540181c379e6fe",
+        "git_blob": "903e04e330855ce28e4cf1fbf47bbb10324c10fb"
+      },
+      {
+        "path": "tests/unit/binance_market/test_parse_stream.py",
+        "sha256": "5ad1d4b2ad010c0a42316a5c46215a19eede35e9f9c7564d52a7eb9d2b169f5a",
+        "git_blob": "7e8932fbfc3fadfbc95a4aeba6f71988119b0267"
+      },
+      {
+        "path": "tests/unit/binance_market/test_parse_stream_rejections.py",
+        "sha256": "c8d276dc66d90d007c03316a61f7b6cd2fc491684f5eed147d13da585b7084d9",
+        "git_blob": "a40aec416229c882575e20e0918fa777530e4ff2"
+      },
+      {
+        "path": "tests/unit/binance_market/test_stream_names.py",
+        "sha256": "6e52587d249ca4514e6bf75f6109d0b581fa0346828e376983657b2f703c30d1",
+        "git_blob": "387bd3bfaa1cf9533b105db88b09ecf5f5eecd74"
+      },
+      {
+        "path": "tests/unit/binance_market/test_trade_display_gap.py",
+        "sha256": "b4224e681e8f9285a6fd91ea55d4b9abee477d85fb66dfb2dbc10bcfa7c79469",
+        "git_blob": "1b65f2cf7de5f249eeca548e99a124be4408a8d9"
+      },
+      {
+        "path": "tests/unit/binance_market/test_trade_display_rest.py",
+        "sha256": "f3819dfb6a8796f40d6b0e256eb8e21f003fd5c0e220abf458878a12933a8076",
+        "git_blob": "8e2b2ba10d0e76f9f9a31d479ba36a0d07c0459b"
+      },
+      {
+        "path": "tests/unit/binance_read/test_scope_law.py",
+        "sha256": "14195cdb992100125a9f3b93b9f0230afcd083ee2140a6f18aa554f11637d07a",
+        "git_blob": "a48b661be40c893ba592d8eaf45baa6347783442"
+      },
+      {
+        "path": "tests/unit/domain/candle_support.py",
+        "sha256": "1671ca242ddcd5c97e0ac37de13a7e334882fc7bf2d5f8cbd02a1437b01afa8f",
+        "git_blob": "a2c0e16c4046dc4b166f9fd021ac44d6c486a4f5"
+      },
+      {
+        "path": "tests/unit/domain/market_support.py",
+        "sha256": "db3c8369434803491d93db75c6a14d30c5ca415e05b88656e09644c2dfcb4894",
+        "git_blob": "d6b8d72cdb23f6c38e11090283eb281d2eb95c18"
+      },
+      {
+        "path": "tests/unit/domain/test_market_models.py",
+        "sha256": "2ed35888c2cb2be7e1576bcd0251d82b9935b9111898c2ab183584bc9e3b378d",
+        "git_blob": "e410a29166893700f8a00cc3b1540e9119306dcd"
+      },
+      {
+        "path": "tests/unit/domain/test_market_ports.py",
+        "sha256": "c54ff1287dd09f4ed9b00b1d311e878bb95b89569c1e480748cf65747d4fee96",
+        "git_blob": "f56c7a936e022411ce744315f55a0bfb6e2813e1"
+      },
+      {
+        "path": "tests/unit/marketdata/hubrig.py",
+        "sha256": "e64b213104c392dc7f96786e8388a528c3a663a2747927828c8e08598996a54d",
+        "git_blob": "795047f28e862d996b674c862ae96715a381ad7d"
+      },
+      {
+        "path": "tests/unit/marketdata/support.py",
+        "sha256": "da3a5a8b58096fbd0a695ce56942c4ab3e93469112e2929e009e854de248cffe",
+        "git_blob": "1b53f095301a42ed19fa3b1496799dffebdfbc51"
+      },
+      {
+        "path": "tests/unit/marketdata/test_events.py",
+        "sha256": "28f79a7ce9010b0f116714f4c70a41fee83e51287dbe4a17aa9ac4cb8cd62c37",
+        "git_blob": "30a35d8413b47438e458d4bc3a0be8306f065d68"
+      },
+      {
+        "path": "tests/unit/marketdata/test_ingest.py",
+        "sha256": "9d830bc3daf1d66fec5ce5db23635229bc78ec325ce155941460be180253175c",
+        "git_blob": "efa7b9af7b777856ca9e1a906d644892d57e17f5"
+      },
+      {
+        "path": "tests/unit/marketdata/test_static_rules.py",
+        "sha256": "0e41dd858b148c72e508be490c26088bcc68a95e64443a10a69ad596c21c2db8",
+        "git_blob": "084434032faf86e27a51b8856868ce12ccc3990a"
+      },
+      {
+        "path": "tests/unit/marketdata/test_supervisor_core.py",
+        "sha256": "e099fc196ae557d469e3aa617238ea104cd8a43a01395dd643b15a0834c7b2e8",
+        "git_blob": "f10afcc7d06296c9c81aa8a26961f7597e194f0a"
+      },
+      {
+        "path": "tests/unit/marketdata/test_trade_display.py",
+        "sha256": "a0b268574e8fafb1520fb275a4211db9c20bcb1f711b1816580457b35f67eec9",
+        "git_blob": "fbddae0b1e7abf8db0685b8df53d8cec167ce265"
+      },
+      {
+        "path": "tests/unit/marketdata/test_trade_display_owner.py",
+        "sha256": "146a10bd900ea0ec2ba06232e5ded1b228627a39ab214ce1e64721046b804acb",
+        "git_blob": "fb13d065b18c5735e9c77ed93730ac2987c70258"
+      },
+      {
+        "path": "tests/unit/service/test_trade_wire.py",
+        "sha256": "83b895e8dc72cf36fe4d8b32eb632efabf55777fbc726e082cc479b4897c4f48",
+        "git_blob": "e9d6411e23adf1afae2f46957e1f5cf769ad1908"
+      },
+      {
+        "path": "tests/unit/service/test_trade_wire_page_capacity.py",
+        "sha256": "5b9baefd3ccdd13e450c500f35f7d28505008082505ae40cd246b1a422c1acd6",
+        "git_blob": "ba76e1121f2f5dd3f21848f0260b14fb9c19396b"
+      },
+      {
+        "path": "tests/unit/service/trade_core_native_controls.py",
+        "sha256": "9bdd0135d628176c6373a390d9d37d8e90e2cafb59ca1acc9a6b9696fcdd1933",
+        "git_blob": "b41599e9001a1d566430852e94f0ee2a2fd492aa"
+      }
+    ],
+    "prior_evidence_reused": [
+      {
+        "name": "current_test_literal_pin_guard",
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-phase-join-01a20b61\\broad-static-repair-v1\\SOURCE-GUARD.json",
+        "sha256": "5b7714b58aa4eccbd26f8b22b92c20a7598c3cd8037ae8bf349891ddec06cb86"
+      },
+      {
+        "name": "fixture3_delivery",
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-fixture3-reconciliation-01a20b61\\SOURCE-DELIVERY.json",
+        "sha256": "5cae068d26f8b6e3a9bff0ac585c53ad783d3a70a3bbe1cf02f670e6bd4dde63"
+      },
+      {
+        "name": "producer15_review",
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-trade-market-01a20b61\\independent-review-source15.json",
+        "sha256": "894455cfbfc75fefc62ccd0cd86d1a07a1aa01844f9f20bccc036be763dcd9ad"
+      },
+      {
+        "name": "producer_semantic_repair_review",
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-trade-market-01a20b61\\ven-repair-independent-review.json",
+        "sha256": "05293c27fb56dcdb67926b7813fe57254bffd6c936b295628af7f865c071ff3d"
+      },
+      {
+        "name": "r3_contextual_review",
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-trade-adapter-01a20b61\\actual-cohort-adoption-v2-current\\independent-review.json",
+        "sha256": "6ff1beb90029fae27f50fad489b55a23a14a912331dba3aa352da4844de6e474"
+      }
+    ],
+    "contextual_source_proofs": [
+      {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-continuity-20261124\\public-closure-v3-union\\source-proof.json",
+        "sha256": "dd7d36a89450e81160e5ac961760b62ddf3b59faade1826451bccf92898934a8"
+      },
+      {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-continuity-20261124\\h3-scanner-union\\source-proof.json",
+        "sha256": "d737183f6e19bf5f5d3d0dc84ee97d0c5a0457ece87f812b7fe0c2884985adab"
+      },
+      {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-public-closure-20261124\\adoption-proof.json",
+        "sha256": "87a47d90427e5294d2f429fcad48717c66d33a22b41a58cf65ef22528e1634f3"
+      }
+    ],
+    "metadata_other18_held_from30b": true,
+    "server_exact_R3_sha256": "f50194f237cfd348a53f202ef786707b9041def2642abc506fef4acf98c5b30a",
+    "private_Brain_suffix_exact950": true,
+    "core0005_held": true,
+    "unrelated_financial_protection_code_held1b6": true,
+    "FakePublicHub_legacy_module_AST_held_except3methods_and_td_import": true,
+    "H3_final_sha256": "25754e7580bfa8cf039a343bf37a50d0d521349e7a068a48b95e2671ac5abd57",
+    "H3_original112_assertion_ASTs_held": true,
+    "H3_original_definitions_held_except_intended_references_and_docstring": true,
+    "diagnostic_fixture_sha256": "a0c584aceff3cc556f571df928c8143131d89597099b0e05b8f6dad7d10312a3",
+    "diagnostic_fixture_only_vs5cec": true,
+    "diagnostic_fixture_qualification_credit": false,
+    "immutable_git_objects_only": true,
+    "reviewer_test_runs": 0,
+    "product_edits": 0,
+    "workflow_guard5fe_readonly_unchanged": true
+  }
 }

@@ -1,0 +1,46 @@
+{
+  "scope": "STATIC_PREPARATION_NOT_RUNTIME",
+  "sha256": "f387d2f3372cc8db8db6b6cc2f853e1be2ee886893dc09a626fe75c04cfde212",
+  "ast": "GREEN",
+  "results": [
+    {
+      "check": "ruff",
+      "args": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "check",
+        "--no-cache",
+        "--stdin-filename",
+        "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\tests\\unit\\service\\test_native_paper_fill_protection.py",
+        "-"
+      ],
+      "exit": 0
+    },
+    {
+      "check": "format",
+      "args": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "format",
+        "--check",
+        "--stdin-filename",
+        "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\tests\\unit\\service\\test_native_paper_fill_protection.py",
+        "-"
+      ],
+      "exit": 0
+    },
+    {
+      "check": "strictMypy1",
+      "args": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-m",
+        "mypy",
+        "--strict",
+        "--show-traceback",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\pregate-cache\\mypy-p5-association-mqrl3z8z",
+        "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\tests\\unit\\service\\test_native_paper_fill_protection.py"
+      ],
+      "exit": 0
+    }
+  ],
+  "exit": 0
+}

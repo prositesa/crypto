@@ -1,0 +1,16 @@
+{
+  "baseline": "70c3f0e20ac8c2d78c2e03e6d4f7d6adde9acbc4",
+  "claim": "c296222ef42eb93f3a87667b0ded107fe25a00ed",
+  "pre_mutation_sync": {
+    "session": 98991,
+    "terminal": "LOCK_HELD"
+  },
+  "subject": "tests/unit/service/default_ca_native_controls.py::_launch",
+  "semantic_change": "drop real close-uncertainty tracking, leaving only raw OS close",
+  "before_sha256": "d9f187fdeb91a9b66eeee56ff203597f51389d87fbf992f509265652f77b8f83",
+  "mutant_sha256": "d8d7f813bb2c59eb752765b4c620aded2101ed750be56baa1eac91dc43cd6461",
+  "exact_inverse_bytes_and_allother_ast_held": true,
+  "baseline_healthy_reused": "673e9242f40e7996cd2032bd1a512116baf62ab06a10c297d71e2cbac5459afa",
+  "tests_byte_held": true,
+  "never_merge": true
+}

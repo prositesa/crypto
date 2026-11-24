@@ -1,0 +1,41 @@
+{
+  "scope": "AUTHORITATIVE_AFFECTED_DELTA_H3_ONLY_NOT_PHASE",
+  "head": "5cec6bc3201e3aec181ec845bcb05c2768697f59",
+  "base": "5f2f43fae104b652704340d786996909d59f6284",
+  "label": "P5-H3-CURRENT-5cec6b-A",
+  "leg": "A",
+  "target": "x86",
+  "before": {
+    "utc": "2026-11-24T18:21:48Z",
+    "head": "5cec6bc3201e3aec181ec845bcb05c2768697f59",
+    "tree": "409bd500d3e8876b5f07bdab7ad02cea5948a079",
+    "detached": true,
+    "status_porcelain": [],
+    "tracked_files": 2698,
+    "tracked_index_sha256": "b163c1df471f8ef1c42ce905b9c5f12db76df11c23899fd2edb2bad4d39638b4"
+  },
+  "required": [
+    "tests/hardening/h3/test_gate_adversary.py",
+    "tests/hardening/h3/test_secret_canary.py",
+    "tests/hardening/h3/test_write_paths.py"
+  ],
+  "full_static_reused": {
+    "head": "2a44faba679ae37af3bc3a85a484b4a00cb02b7f",
+    "exit": 0,
+    "product_scripts_and_all_H3_inputs_byte_identical": true,
+    "only_out_of_scope_difference": "new diagnostic fixture",
+    "tool_hashes_equal": true,
+    "archive": "3ca0f3f91ea3480b90a62656aad9638913c4d999771b7f206339ed443ab4e890"
+  },
+  "pre_args": [
+    "C:/Python314/python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\pregate.py",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\P5-H3-CURRENT-5cec6b-B",
+    "--base",
+    "5f2f43fae104b652704340d786996909d59f6284",
+    "--affected-only"
+  ],
+  "identical_tree_scope_reused": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-continuity-20261124\\h3-current-qualification\\P5-H3-CURRENT-5cec6b-B\\scope.stdout.txt",
+  "phase_acceptance": false
+}

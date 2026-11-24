@@ -4,7 +4,7 @@ from pathlib import Path
 a=argparse.ArgumentParser();a.add_argument("head");a.add_argument("label");a.add_argument("--branch",required=True);a.add_argument("--tests",nargs="+");o=a.parse_args()
 r=Path("C:/Users/NSDAA/CRYPTO");f=r/".cache/integration/frozen"/o.label;meta=r/".cache/integration/diagnostics"/o.label
 def g(*v):return subprocess.run(["git","-C",str(r),*v],check=True,stdout=subprocess.PIPE).stdout
-assert re.fullmatch(r"DIAG-P6-[A-Za-z0-9-]+",o.label) and re.fullmatch(r"[0-9a-f]{40}",o.head)
+assert re.fullmatch(r"(?:DIAG|MUT)-P6-[A-Za-z0-9-]+",o.label) and re.fullmatch(r"[0-9a-f]{40}",o.head)
 assert f.parent.resolve()==(r/".cache/integration/frozen").resolve()
 assert not f.exists() and not meta.exists()
 assert g("rev-parse","refs/remotes/origin/"+o.branch).decode().strip()==o.head

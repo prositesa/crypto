@@ -1,0 +1,322 @@
+{
+  "recorded_utc": "2026-11-24T18:19:59.960772+00:00",
+  "reviewer": "/root/p6_integrated_review",
+  "review_identity": "SAME integrated independent Phase6 review. Actual tracked DEFAULT9 adoption plus mechanical causal extraction and finite repair of prior CACHE3P2; unchanged Source17/Graph reviewed inputs reused.",
+  "status": "ACTUAL_DEFAULT9_SOURCE_CLOSED0_NATIVE_DEFAULT_WHOLE_OPEN",
+  "head": "70c3f0e20ac8c2d78c2e03e6d4f7d6adde9acbc4",
+  "base": "7a7cf63af09fe13a52a1790fda259612ccc02dd8",
+  "tree": "d37e7e931d7d5aaa45ddda2e1aacb403c150a228",
+  "actual_changed_source_test_paths": [
+    "scripts/linux_default_ca_control.py",
+    "scripts/linux_gate.py",
+    "scripts/linux_trade_portal_control.py",
+    "scripts/linux_trade_portal_data.py",
+    "scripts/native_default_ca.py",
+    "tests/unit/service/default_ca_native_controls.py",
+    "tests/unit/service/default_ca_native_inputs.py",
+    "tests/unit/service/default_ca_native_issuer.py",
+    "tests/unit/service/test_default_ca_native_controls.py"
+  ],
+  "source9": {
+    "scripts/linux_default_ca_control.py": {
+      "sha256": "ca83a3d376b1651b1bfbd109497f3a21258216b706b12f725c7aed74dc0acd4e",
+      "git_blob": "d591caee8e50d65c06051372afdd4bcd4401f633"
+    },
+    "scripts/native_default_ca.py": {
+      "sha256": "745a53f942dcccf3b648b52a6045206501ed9d6e80af09701ecae7ee003d7e36",
+      "git_blob": "4444b06b6a92d14dea6d833dd0c618e9ea8876fb"
+    },
+    "scripts/linux_trade_portal_control.py": {
+      "sha256": "b90bbc9203cdbff13433f418621520cdaca9c2202f4828c84c2950c2ddffd88b",
+      "git_blob": "4503b680e649618bd1ecfcf3f1474cac061e1259"
+    },
+    "scripts/linux_gate.py": {
+      "sha256": "56083f3f1a41b3f40922ef6034984ab0e27e974cc28c747f67b3c3e89e73bec3",
+      "git_blob": "844676133c2b429998c763355a41009122bedb7e"
+    },
+    "scripts/linux_trade_portal_data.py": {
+      "sha256": "b94dc042be5b822f0f7aac3608632ae1c713463cb3af375dea17fc4580fb2a2d",
+      "git_blob": "ede9cec09ded48bdd9a23be65ac691a5d305f7f3"
+    },
+    "tests/unit/service/default_ca_native_controls.py": {
+      "sha256": "d9f187fdeb91a9b66eeee56ff203597f51389d87fbf992f509265652f77b8f83",
+      "git_blob": "928bef60fd9765e0d841f668a898df03232f8436"
+    },
+    "tests/unit/service/default_ca_native_issuer.py": {
+      "sha256": "d63c9cc54ed9fe6d3b0682a6a1e7d442081d52715d8dc1bfcdf7122ff30dba64",
+      "git_blob": "1981d49cdfe12fc9e572e3c1d1f9bfeb2ae3a979"
+    },
+    "tests/unit/service/default_ca_native_inputs.py": {
+      "sha256": "271050e63085ab2fd99f043d0a53fac76c239fcb42091fede2e6676f37460ca3",
+      "git_blob": "d1222b410fee1c3a09600512a28154ede5fda261"
+    },
+    "tests/unit/service/test_default_ca_native_controls.py": {
+      "sha256": "39edaca0d1b35e9256c684cff58e4c5fa36f146cd2c644187701729204d02d25",
+      "git_blob": "5d0b36c1e95b6dc0d1436b3499d2e215224d67df"
+    }
+  },
+  "previous_CACHE_review_sha256": "b95fa9088650d16235419b2dfbb04462009d7c8a9ab1b6ea5bf3a8b973994d87",
+  "new_findings": [],
+  "closed_findings": [
+    {
+      "id": "P2_TEMPORARY_KEY_PIPE_CUSTODY",
+      "fix": "_launch reuses unchanged original Kernel._close_spawn_owned. Actual EBADF alone proves closure after syscall error; still-open/unknown descriptor is retained in _SPAWN_CLEANUP_DEBT and original error, preventing later fork effects. Original child retirement/independent cleanup continue; no numeric retry or new debt API.",
+      "causal": "Real ordinary KeyPayload pipe/fork/owned child; declared close refusal before syscall leaves actual FD live. Baseline debt missing then final retained Kernel debt, primary identity and healthy actual-close positive."
+    },
+    {
+      "id": "P2_COMPLETED_CANCEL_CHILD_SIGTERM_RACE",
+      "fix": "Separate OwnedChild.join calls bounded _wait_terminal(terminate=False). _finish_reported_child waits actual report then naturally joins child cleanup/exit0 without sending SIGTERM. close remains intentional graceful stop of live owner/issuer. Original pidfd/outer subreaper/cleanup authority held.",
+      "causal": "Actual ordinary child default signal disposition, real published report and post-report cleanup barrier. Baseline completed prematurely; final waits until actual cleanup release and verifies exit/cleanup."
+    },
+    {
+      "id": "P2_FUNCTIONAL_HORIZON_REFRESH",
+      "fix": "One Budget for _running original2WAIT and _ready_handshake originalWAIT; same object passed through nested attempts. Fresh remaining before actual send/recv/TLS handshake/result acceptance. No original outer180 or production Source17 budget change.",
+      "causal": "Actual connected AF_UNIX transport and Clock DATA advances only after actual connect/recv; original-time remaining1s versus renewed30s, postexpiry request/reply and late result acceptance witnessed. Final16 controls pass; handshake result seam carries no actual TLS/native credit."
+    }
+  ],
+  "cancelled_identity_check": "New sys.modules defining-origin auth removed without replacement. Actual Root/caps/UID/original route/180s/namespace/process/FD custody remain.",
+  "honest_baseline_proof": {
+    "baseline_head": "bb31119821d3a1cec5b44f6357af126ea97340e8",
+    "fixture_corrected_head": "89b8a0e35313bcdf07a9c6185ef865657cc92f98",
+    "whole_module_inverse_AST_exact_original591d": true,
+    "reconstruction": "Remove only _clock factory and inline actual factory calls to original NativeClock spellings; inline unchanged report wait/drain/remove/close helper with original parameter spelling. Complete module AST equals immutable initial591d cache source.",
+    "original_behavior_preserved_before_measurement": true,
+    "fixture_correction": "Initial connect-expiry row had genuine fixture listener-close-before-accept EBADF. Test-only89b8 joins real peer before independent listener close; product module byte-held. Narrow2fda then proved actual forbidden postexpiry bytes. Neither bad receipt is relabeled GREEN.",
+    "final_other8_bytes_and_all16_test_AST_held89b8": true
+  },
+  "adoption_context_proof": {
+    "actual9pins_and_Gitblobs_verified": true,
+    "cache_Graph_only_context_change": "Exact final helper source pin91c8\u2192reviewed c7f2, raw inverse yields original CACHE context.",
+    "c7f2_helper_actual_Git_digest_verified": true,
+    "original_Source17_src_deploy_bytes_held": {
+      "deploy/router/Dockerfile": "852cc2a59befd1a8fa01d71c486856e5a2f42a50438577502e7a91162a578726",
+      "deploy/router/portal_tls.py": "52d0bed394d6e7f300d49fe28299f8e3bedcbbd18406ce4bbf3b2a07929068d4",
+      "deploy/router/supervisor.py": "6be4cdd907fe52eb545dc6dd3cb790f10fa7831f8f8e89d17c639c59d4d05c65",
+      "deploy/router/supervisor_image.py": "582ccd7eb011a3248f7b78ee3d4311f7bac83e210898829a2c9f9063b5ab50af",
+      "src/trader_dash/server.py": "de5b7237aa46909de4dd02c85a6afa40b44f342a9f1b6e025f9bbed83d76f950",
+      "src/trader_safebox/data/MANIFEST.toml": "feec74bf8ecde43186b0e1a28fc7da2b07bd2bbce245d925c6c16ccebca1ba3e",
+      "src/trader_safebox/gate/portal.py": "563fba29232bfbfd7a3a88f4869d1f494c5d4326f4850d9df2261c8d19d5ddf0",
+      "src/trader_safebox/mail/data/templates.toml": "018dbeaa7f036d89fed455f5c55a4b96e4231cc02a718a1ee88fc00888b9b50b",
+      "src/trader_safebox/sbx.py": "85992a0d779551641110763ce6424e5deac5dce70238348a52bc21ac15390686",
+      "src/trader_safebox/vault/tls_ca.py": "751bb4818b554964a0f019abde7193bfb34336be86f437ee14c6e003b2d77e47"
+    },
+    "original_Gate_sourceClock_target_timer_real_OS_guards": "Only previously reviewed companion courier/pin changes from9; no target/UID/command/namespace/deadline/capability broadening.",
+    "original_wheel_payload_inputs": "Existing27+current3 references0667 read as reference metadata, not rebuilt or rehashed. Native source/wheel/ABI/layout acceptance still required."
+  },
+  "raw_runtime_evidence": [
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\p6-default-native-control-01a20b61\\DIAG-P6-DEFAULT9-CAUSE-B.zip",
+      "sha256": "c05dc9440e0e6552f155771bad10a062c5704e85373046575fd1c4c38ab7b51a",
+      "crc6_verified": true,
+      "head": "bb31119821d3a1cec5b44f6357af126ea97340e8",
+      "verdict": "RED",
+      "pytest_report": {
+        "exit_status": 1,
+        "outcomes": {
+          "failed": 8,
+          "passed": 8
+        },
+        "deselected": 0,
+        "failures": [
+          {
+            "id": "tests/unit/service/test_default_ca_native_controls.py::test_launch_key_pipe_close_failure_retains_actual_kernel_debt",
+            "kind": "failed",
+            "fingerprint": "5cf32de388c41869f11a837fdb49704830b29fce78f7d23da454d8950e426520",
+            "lines": [
+              "E   AssertionError: assert ('fd', 11) in []"
+            ]
+          },
+          {
+            "id": "tests/unit/service/test_default_ca_native_controls.py::test_reported_child_finishes_real_cleanup_before_wait_only_join",
+            "kind": "failed",
+            "fingerprint": "a45396a61501a38099042f966d004cb382533a43e4c0ab49cec0d20e8b8b0f88",
+            "lines": [
+              "E   assert not True",
+              "E    +  where True = wait(0.05)",
+              "E    +    where wait = <threading.Event at 0x?: set>.wait"
+            ]
+          },
+          {
+            "id": "tests/unit/service/test_default_ca_native_controls.py::test_deadline_expiring_after_actual_connect_sends_no_request_bytes",
+            "kind": "failed",
+            "fingerprint": "8c9aa0744396c089d5e2f15f1c4b27a3e54b3eec26ec05da2cfe39d76accb49c",
+            "lines": [
+              "E   AssertionError: assert not [OSError(9, 'Bad file descriptor')]"
+            ]
+          },
+          {
+            "id": "tests/unit/service/test_default_ca_native_controls.py::test_deadline_actual_reply_after_expiry_is_not_accepted",
+            "kind": "failed",
+            "fingerprint": "8bf34355da93429cacfae5114f4eacf968b0fa17a7a663dd9a223f4c9037da0b",
+            "lines": [
+              "E   Failed: DID NOT RAISE any of (PortalTlsError, NativeControlRefusedError)"
+            ]
+          },
+          {
+            "id": "tests/unit/service/test_default_ca_native_controls.py::test_deadline_running_retries_keep_original_outer_horizon[False]",
+            "kind": "failed",
+            "fingerprint": "08aacb1ec53726481c60fb9fb390f0a41336edc6982378e4bd5d9353198ae80c",
+            "lines": [
+              "E   assert 30.0 <= 1.0"
+            ]
+          },
+          {
+            "id": "tests/unit/service/test_default_ca_native_controls.py::test_deadline_running_retries_keep_original_outer_horizon[True]",
+            "kind": "failed",
+            "fingerprint": "8bf34355da93429cacfae5114f4eacf968b0fa17a7a663dd9a223f4c9037da0b",
+            "lines": [
+              "E   Failed: DID NOT RAISE any of (PortalTlsError, NativeControlRefusedError)"
+            ]
+          },
+          {
+            "id": "tests/unit/service/test_default_ca_native_controls.py::test_deadline_handshake_retry_dependency_keeps_original_outer_horizon[False]",
+            "kind": "failed",
+            "fingerprint": "08aacb1ec53726481c60fb9fb390f0a41336edc6982378e4bd5d9353198ae80c",
+            "lines": [
+              "E   assert 30.0 <= 1.0"
+            ]
+          },
+          {
+            "id": "tests/unit/service/test_default_ca_native_controls.py::test_deadline_handshake_retry_dependency_keeps_original_outer_horizon[True]",
+            "kind": "failed",
+            "fingerprint": "8bf34355da93429cacfae5114f4eacf968b0fa17a7a663dd9a223f4c9037da0b",
+            "lines": [
+              "E   Failed: DID NOT RAISE any of (PortalTlsError, NativeControlRefusedError)"
+            ]
+          }
+        ],
+        "skips": {},
+        "skip_ids": {}
+      }
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\p6-default-native-control-01a20b61\\DIAG-P6-DEFAULT9-CONNECT-B.zip",
+      "sha256": "2fda130337a13b30c517803daa6d6544c3186a54dfbf1ab3dfb6c6af8518387d",
+      "crc6_verified": true,
+      "head": "89b8a0e35313bcdf07a9c6185ef865657cc92f98",
+      "verdict": "RED",
+      "pytest_report": {
+        "exit_status": 1,
+        "outcomes": {
+          "failed": 1,
+          "passed": 1
+        },
+        "deselected": 0,
+        "failures": [
+          {
+            "id": "tests/unit/service/test_default_ca_native_controls.py::test_deadline_expiring_after_actual_connect_sends_no_request_bytes",
+            "kind": "failed",
+            "fingerprint": "82a4cc8bf79dc6743bbd0ff0178067d72cd7fbd408605386f26718eb66a54bf6",
+            "lines": [
+              "E   assert [b'{\"verb\":\"status\"}\\n'] == [b'']",
+              "E",
+              "E     At index 0 diff: b'{\"verb\":\"status\"}\\n' != b''",
+              "E",
+              "E     Full diff:",
+              "E       [",
+              "E     -     b'',",
+              "E     +     b'{\"verb\":\"status\"}\\n',",
+              "E       ]"
+            ]
+          }
+        ],
+        "skips": {},
+        "skip_ids": {}
+      }
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\p6-default-native-control-01a20b61\\DIAG-P6-DEFAULT9-REPAIR-B.zip",
+      "sha256": "673e9242f40e7996cd2032bd1a512116baf62ab06a10c297d71e2cbac5459afa",
+      "crc6_verified": true,
+      "head": "70c3f0e20ac8c2d78c2e03e6d4f7d6adde9acbc4",
+      "verdict": "GREEN",
+      "pytest_report": {
+        "exit_status": 0,
+        "outcomes": {
+          "passed": 16
+        },
+        "deselected": 0,
+        "failures": [],
+        "skips": {},
+        "skip_ids": {}
+      }
+    }
+  ],
+  "runtime_limits": {
+    "actual_final": "16PASS/no skips/deselect/findings, diagnostic only; owned frozen removal reported by receipts, no reviewer cleanup.",
+    "first_baseline": "8FAIL8PASS contains one honest EBADF fixture problem; other7 direct cause failures and corrected narrowconnect1FAIL1PASS retained.",
+    "native_Root_issuer1010_FD7_Portal1002": "UNRUN; ordinary tests never mock native UID/caps/PA1 to claim acceptance.",
+    "safety_mutant": "Owner pending independent ordinary FD mutation at recording; no mutation acceptance claimed here."
+  },
+  "reused_contracts": [
+    "Original _RoleChildren waitpid/subreaper authority owns all descendants until actual retirement before prefix/window cleanup.",
+    "Source17 original1010 FIFO3/Root0400 metadata4-6 Bound verifier/TlsCa retained generation+PA1/root-only publicCA+CSR and root0600 leaf/readonly sealed0400 FD7 anonymous1002 loader unchanged.",
+    "Original Rootwatch/stop/cancellation/worker registration/deadline/debt and None production budgets unchanged; no second supervisor, private CA export, key chown or provider/paid/LIVE operation."
+  ],
+  "public_profile": {
+    "operation_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-default-native-control-01a20b61\\public-profile-test-7a7-20261124\\OPERATION.json",
+    "operation_sha256": "69e625947bc44363750af2901be9db3a2d28bdc5ffc79c2837be0094454ace8b",
+    "observed_at": "2026-11-24T17:46:23.445692+00:00",
+    "facts": "Read-only Root0/aarch64/trader-test/DAC_OVERRIDE and Root0755 sshd file+directory observed; no duplicate probe by reviewer.",
+    "fresh_native_profile_required": true
+  },
+  "evidence_files": {
+    "adoption": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-default-native-control-01a20b61\\v2-resource-causal\\INITIAL9-ADOPTION.json",
+      "sha256": "931c83f25a31adab383a5ce0dee2a3dfa23479500774df8bf926796514563d40"
+    },
+    "report_extraction": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-default-native-control-01a20b61\\v2-resource-causal\\REPORT-BLOCK-EXTRACTION.json",
+      "sha256": "f3396d7b78129b1ac38a3c4251211f79f8c396713e54331f62404774a7252487"
+    },
+    "clock_seam": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-default-native-control-01a20b61\\v2-resource-causal\\clock-seam-proposal.json",
+      "sha256": "dee8a1825d06242aaf05a1d03ff2ee71387898e80a4c28cb6d0814018eebe9f5"
+    },
+    "actual_guard": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-default-native-control-01a20b61\\v2-resource-causal\\ACTUAL70C-SOURCE-GUARD.json",
+      "sha256": "8c96970884eb13975cbf0778890f5446d0679d72130277aebc6b29ba48d6b14d"
+    },
+    "static9": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-default-native-control-01a20b61\\v2-resource-causal\\static\\REPAIR-STATIC.json",
+      "sha256": "8682eafa813bce43637402be48171c506f720db9b65a6c0ace3800ad30e5e98a"
+    },
+    "payload_references": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-default-native-control-01a20b61\\v2-resource-causal\\PAYLOAD-REFERENCE-INPUTS.json",
+      "sha256": "066717b693ee6bafcd0d78cb9391f3b15d5019a2f36a0a77c90c4e5de60d609e"
+    },
+    "baseline_first_actual": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-default-native-control-01a20b61\\v2-resource-causal\\BASELINE-ACTUAL.json",
+      "sha256": "bb7de91160ae58442a8fd51f222b3c7a9d48c5d777a2ff784293901934db39f1"
+    }
+  },
+  "remaining_acceptance": [
+    "Actual coherent Root adoption and exact-head source-context readback; no stale whole-file replacement.",
+    "Official full pre-gate and tool-selected full affected B/required A on current coherent source, under source-closed tool15fdb/guard88 and returned custody. Ordinary16 DIAG is not qualification.",
+    "Meaningful independent ordinary cleanup mutation and exact input evidence reuse; no native mutant/native qualification from component controls.",
+    "Fresh official Phase6=test samecase native source/wheel/Kernel/IMAGE/ELF/role/180s/load/listener/profile/CA/FD7/STOP-CONT/cancel/recovery measurements. No borrowing phase targets.",
+    "Actual installed IMAGE/default initialization/confirmation/SF1/calendarrenewal/device trust and pairing/qualified production timing budgets remain open; budgetsNone/HOLD.",
+    "Whole start\u2192PAPERorder\u2192durable result\u2192restart/recovery/all exit17 obligations/finaltrain/release/deploy/memory/phase remain open; existing P5H3/financial duties not waived."
+  ],
+  "review_actions": {
+    "manual_tracked_source_or_tool_edits": false,
+    "product_imports_or_Windows_tests": false,
+    "Docker_native_SSH": false,
+    "Root_ACK_retire": false,
+    "cache_evidence_only": true,
+    "normal_required_sync_separate": true
+  },
+  "sync": {
+    "previous_tool_finish27177": "terminal0 normal sync integrated origin/main daad14f5; refused124392 local deletions, no allow-deletions retry; separate1050a310 sidecar.",
+    "start_session": 39323,
+    "current_result": "pending at recording; lock preserved",
+    "finish": "normal sync after record pending"
+  },
+  "acceptance": {
+    "scoped_actual_DEFAULT9_source_closed0": true,
+    "whole_source_qualification": false,
+    "native": false,
+    "default": false,
+    "phase": false
+  }
+}

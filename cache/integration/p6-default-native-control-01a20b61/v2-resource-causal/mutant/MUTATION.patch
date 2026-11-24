@@ -1,0 +1,13 @@
+diff --git a/tests/unit/service/default_ca_native_controls.py b/tests/unit/service/default_ca_native_controls.py
+index 928bef60fd..44a4ac65cd 100644
+--- a/tests/unit/service/default_ca_native_controls.py
++++ b/tests/unit/service/default_ca_native_controls.py
+@@ -665,7 +665,7 @@ def _launch(mode: str, keys: kernel.KeyPayload, metadata: tuple[int, ...] = ())
+             )
+         )
+         closing, incoming = incoming, -1
+-        kernel._close_spawn_owned([closing])  # Preserve actual live-FD uncertainty before handoff.
++        os.close(closing)  # Preserve actual live-FD uncertainty before handoff.
+         return owned  # noqa: TRY300 -- Transfer only after temporary close succeeds.
+     except BaseException:
+         if owned is not None:

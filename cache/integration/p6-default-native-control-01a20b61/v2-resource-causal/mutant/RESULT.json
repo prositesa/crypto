@@ -1,0 +1,28 @@
+{
+  "head": "9e174ed390cb264009061f9737278bedd73e1dd1",
+  "never_merge_branch": "codex/mut-p6-default-input-debt-70c3-01a20b61-never-merge",
+  "baseline_reused": "673e9242f40e7996cd2032bd1a512116baf62ab06a10c297d71e2cbac5459afa",
+  "label": "MUT-P6-DEFAULT9-INPUT-B",
+  "killed": true,
+  "outcomes": {
+    "failed": 1,
+    "passed": 1
+  },
+  "healthy_positive": "test_launch_key_pipe_real_close_healthy",
+  "causal_negative": "test_launch_key_pipe_close_failure_retains_actual_kernel_debt",
+  "exact_actual_cause": "('fd',11) notin[] actualretainedFD debt lost",
+  "fingerprint": "5cf32de388c41869f11a837fdb49704830b29fce78f7d23da454d8950e426520",
+  "step_seconds": 1.9,
+  "all_findings_preserved": 2,
+  "archive_sha256": "6fba4dc9dc749ff45217e3c2b5da57c4be215413290db641b71255b98605b3b3",
+  "archive_files_crc_bytes": 6,
+  "guard_sha256": "16ff409c912a7a3536db1cb30f9f1a6d4b337da414e4ed325a31cfc88b710dbe",
+  "patch_sha256": "413b3770dea01da46048c8ba7de5a9be91817f049cb8a1ca996d722a4f2b915f",
+  "owned_frozen_removed": true,
+  "named_worktree_cleanup_pending": false,
+  "candidate_source_unchanged": true,
+  "native": 0,
+  "named_worktree_removed": true,
+  "never_merge_remote_final_head": "cc151ee476f1c13cce1e4ca66eab0063450e192a",
+  "cleanup": "clean exactHEAD/branch/remote/nested/markers verified, ordinary worktree remove; no force"
+}

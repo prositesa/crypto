@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "C:\Users\NSDAA\CRYPTO\.cache\p7-claude-provider\continuation-20261124\native55-execution\disposition-runtime-b9f4-r1-20261124\run_census.py", line 64, in <module>
+    observation(gate,"before")
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^
+  File "C:\Users\NSDAA\CRYPTO\.cache\p7-claude-provider\continuation-20261124\native55-execution\disposition-runtime-b9f4-r1-20261124\run_census.py", line 26, in observation
+    require(code==0,"Read-only load observation failed")
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\NSDAA\CRYPTO\.cache\p7-claude-provider\continuation-20261124\native55-execution\disposition-runtime-b9f4-r1-20261124\run_census.py", line 14, in require
+    if not ok: raise RuntimeError(message)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: Read-only load observation failed

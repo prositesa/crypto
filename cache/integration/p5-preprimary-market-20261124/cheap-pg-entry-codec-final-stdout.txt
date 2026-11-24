@@ -1,0 +1,13 @@
+SELF-ORACLE-HELPER-SHA256 5aff8559cd87590efde3e560037cbec1d1a07af75e038e86ea2b70b329d54585
+base 634681ee84171f5f25f93b18555f028cfca7c7cd merge-base 634681ee8, HEAD 9615cbd6b, 3 changed files (1 .py)
+MYPY-COMPLETE-REPORT C:\Users\NSDAA\CRYPTO\.cache\integration\pregate-reports\mypy-9615cbd6b7-8pdtcbch
+FENCE-GUARD-SHIM 0 (merge-base 0)
+FENCE-GUARD GREEN net_new=0 files_red=0 shim=0 (base 0) real=0 head=9615cbd6b7
+PREGATE-AFFECTED ["tests/unit/risk/test_entry_predecessor.py", "tests/unit/service/test_native_paper_market_refresh.py"]
+PREGATE-LEG-A ["tests/unit/risk/test_entry_predecessor.py", "tests/unit/service/test_native_paper_market_refresh.py"]
+PREGATE GREEN (static). Focused legs (LEGENDARY-HOME-ROUTER-20261120), GREEN before any full gate:
+  (from a DEDICATED DETACHED worktree: git worktree add --detach <path> <sha>; lesson 73)
+  leg B on the 2 affected paths:
+  C:/Python314/python.exe -I _wf/claude-85437152/run_with_receipt.py <detached-worktree> PRE-<label>-B pytest --leg B --label PRE-<label>-B -- tests/unit/risk/test_entry_predecessor.py tests/unit/service/test_native_paper_market_refresh.py
+  leg A as well, on 2 paths, only because these changed files touch text/file I/O: tests/unit/risk/test_entry_predecessor.py
+  C:/Python314/python.exe -I _wf/claude-85437152/run_with_receipt.py <detached-worktree> PRE-<label>-A pytest --leg A --label PRE-<label>-A -- tests/unit/risk/test_entry_predecessor.py tests/unit/service/test_native_paper_market_refresh.py

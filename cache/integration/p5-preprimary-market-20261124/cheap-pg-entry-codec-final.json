@@ -1,0 +1,48 @@
+{
+  "source": "9615cbd6b75d95ee028d145960230a5864ae071c",
+  "scope": "actual shared full cheap pre-gate; Ruff exact-file stdin transport only",
+  "tool_sha256": "43acd2a3a42f065b7f58a4a67131df703f1803f7ab1e8a388523cd448d292247",
+  "exit": 0,
+  "ruff_requests": [
+    {
+      "requested": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--no-cache",
+        "tests/unit/risk/test_entry_predecessor.py"
+      ],
+      "actual": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--no-cache",
+        "--stdin-filename",
+        "tests/unit/risk/test_entry_predecessor.py",
+        "-"
+      ],
+      "path": "tests/unit/risk/test_entry_predecessor.py",
+      "sha256": "488d9c28cc20242116be368021444f5303d2b4fd1301b0fc8115ea80bd1ba5da",
+      "exit": 0
+    },
+    {
+      "requested": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "--no-cache",
+        "tests/unit/risk/test_entry_predecessor.py"
+      ],
+      "actual": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "--no-cache",
+        "--stdin-filename",
+        "tests/unit/risk/test_entry_predecessor.py",
+        "-"
+      ],
+      "path": "tests/unit/risk/test_entry_predecessor.py",
+      "sha256": "488d9c28cc20242116be368021444f5303d2b4fd1301b0fc8115ea80bd1ba5da",
+      "exit": 0
+    }
+  ]
+}

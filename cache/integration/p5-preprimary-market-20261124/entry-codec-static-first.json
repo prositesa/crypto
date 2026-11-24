@@ -1,0 +1,47 @@
+[
+  {
+    "command": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "format",
+      "--check",
+      "--diff",
+      "--no-cache",
+      "--stdin-filename",
+      "tests/unit/risk/test_entry_predecessor.py",
+      "-"
+    ],
+    "path": "tests/unit/risk/test_entry_predecessor.py",
+    "sha256": "e14cf4c4b3d8e82f61e2141c2808aaeca146d78c62892229dec8591ca5569494",
+    "exit": 0
+  },
+  {
+    "command": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "check",
+      "--output-format",
+      "concise",
+      "--no-cache",
+      "--stdin-filename",
+      "tests/unit/risk/test_entry_predecessor.py",
+      "-"
+    ],
+    "path": "tests/unit/risk/test_entry_predecessor.py",
+    "sha256": "e14cf4c4b3d8e82f61e2141c2808aaeca146d78c62892229dec8591ca5569494",
+    "exit": 0
+  },
+  {
+    "command": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+      "-I",
+      "-X",
+      "utf8",
+      "-m",
+      "mypy",
+      "--strict",
+      "--cache-dir",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\pregate-cache\\p5-native-entry-codec-first",
+      "tests/unit/risk/test_entry_predecessor.py"
+    ],
+    "exit": 0
+  }
+]

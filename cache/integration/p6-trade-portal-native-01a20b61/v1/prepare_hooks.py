@@ -3,11 +3,16 @@
 import ast
 import difflib
 import json
+import subprocess
 from pathlib import Path
 
 PACKET = Path(__file__).parent
-CARRIER = Path("C:/Users/NSDAA/CRYPTO/.claude/worktrees/p6-native-case-union-01a20b61")
-original = (CARRIER / "scripts/linux_gate.py").read_text()
+CARRIER = Path("C:/Users/NSDAA/CRYPTO/.claude/worktrees/p6-trade-portal-native-01a20b61")
+BASE = "59016bd750c82c31467cf7a4bf73207fda908a67"
+
+def source(name: str) -> str:
+    return subprocess.run(["git", "-C", str(CARRIER), "show", BASE + ":" + name], check=True, capture_output=True).stdout.decode()
+original = source("scripts/linux_gate.py")
 text = original
 edits = []
 
@@ -39,9 +44,9 @@ change('    return (\n        _role_prepare_courier(staging, pack, _root_role_ca
 change('    if case == "core-trade":\n',
        '    if case == "core-trade-portal":\n        report = cast("dict[str, Any]", _trade_portal_control_module().run())\n        fence.retire(scope, trade_portal=True)\n        return report\n    if case == "core-trade":\n')
 change('        if job.root_control == "core-trade":\n',
-       '        if job.root_control == "core-trade-portal":\n            pins["linux_trade_portal_control.py"] = hashlib.sha256(\n                (ROOT / "scripts/linux_trade_portal_control.py").read_bytes()\n            ).hexdigest()\n        if job.root_control == "core-trade":\n')
+       '        if job.root_control == "core-trade-portal":\n            for name in ("linux_trade_portal_control.py", "linux_trade_portal_data.py"):\n                pins[name] = hashlib.sha256((ROOT / "scripts" / name).read_bytes()).hexdigest()\n        if job.root_control == "core-trade":\n')
 change('    findings = (\n        _core_trade_control_module().findings(',
-       '    findings = (\n        _trade_portal_control_module().findings(\n            result or {},\n            counts["role_inputs"],\n            {name: hashlib.sha256((ROOT / "scripts" / name).read_bytes()).hexdigest()\n             for name in ("linux_gate.py", "linux_si9_root_control.py", "linux_trade_portal_control.py")},\n        )\n        if job.root_control == "core-trade-portal"\n        else _core_trade_control_module().findings(')
+       '    findings = (\n        _trade_portal_control_module().findings(\n            result or {},\n            counts["role_inputs"],\n            {name: hashlib.sha256((ROOT / "scripts" / name).read_bytes()).hexdigest()\n             for name in ("linux_gate.py", "linux_si9_root_control.py", "linux_trade_portal_control.py", "linux_trade_portal_data.py")},\n        )\n        if job.root_control == "core-trade-portal"\n        else _core_trade_control_module().findings(')
 change('                "NATIVE_CORE_TRADE_COMPONENT_ONLY"\n',
        '                "NATIVE_TRADE_PORTAL_CONTROL_ONLY"\n                if job.root_control == "core-trade-portal"\n                else "NATIVE_CORE_TRADE_COMPONENT_ONLY"\n')
 change('def _core_trade_control_module() -> Any:', '''def _trade_portal_control_module() -> Any:  # noqa: ANN401 -- Protected fixed workflow helper.
@@ -76,7 +81,7 @@ change('    sealed = _public_source_metadata(all_public=all_public)\n',
 change('_public_source_metadata(all_public=not release)',
        '_public_source_metadata(all_public=not release, omit_bootstrap=job.root_control == "core-trade-portal")',
        text.count('_public_source_metadata(all_public=not release)'))
-si9 = (CARRIER / "scripts/linux_si9_root_control.py").read_text()
+si9 = source("scripts/linux_si9_root_control.py")
 needle = '        # Core Trade owns only its protected nonce subtree, not global role prefixes.\n'
 addition = '''        "core-trade-portal": (
             ("caps_drop", ("PRESENT",)),

@@ -129,7 +129,10 @@ Every gate run writes ``observed-results.json`` (actual failure, mypy and skip o
 ``failures.json`` (the normalised lines behind each fingerprint) and
 ``summary.json`` under ``.cache/linux-gate/<label>/run-NNNN/``. No clock is read here (the clock
 rule, GLOSSARY 0.5): the run directory is numbered, and the durations and the start time come
-from ``trader_domain.clock`` inside the container.
+from ``trader_domain.clock`` inside the container. The closed CLI incident
+census/retire command separately uses the same central Clock for before/finally-after
+remote-read development metadata; invoke that one qualified command with the existing
+repository .venv interpreter. It never runs the trading product or tests on Windows.
 
 Exit codes: 0 GREEN, 1 RED, 2 usage error, 3 infrastructure (Docker, image, timeout, no result).
 
@@ -169,7 +172,10 @@ from dataclasses import dataclass, field, replace
 from datetime import datetime
 from pathlib import Path
 from types import MappingProxyType, ModuleType
-from typing import IO, Any, Final, Protocol, Self, cast
+from typing import IO, TYPE_CHECKING, Any, Final, Protocol, Self, cast
+
+if TYPE_CHECKING:
+    from trader_domain.clock import Clock
 
 ROOT: Final = Path(__file__).resolve().parent.parent
 DOCKERFILE: Final = ROOT / "scripts" / "linux-runner.Dockerfile"
@@ -1430,15 +1436,25 @@ def pytest_sessionfinish(session: object, exitstatus: int) -> None:
 # =================================================================================================
 
 
+def source_clock(source: Path) -> "Clock":
+    """Compose the original central Clock from the selected source, only when needed.
+
+    Container statistics retain their original dependency. The closed CLI incident
+    command also uses this Clock solely for development-tool read metadata; on the
+    laptop that one command requires the existing repository .venv interpreter
+    (including Pydantic), not the plain stdlib interpreter. It is not product runtime.
+    """
+    sys.path.insert(0, str(source / "src"))
+    from trader_domain.clock import SystemClock  # noqa: PLC0415 - lazy central clock composition
+
+    return SystemClock()
+
+
 class _Stopwatch:
-    """Durations and the start time from trader_domain.clock, the one module that reads the host
-    clock (GLOSSARY 0.5). Imported from the read-only tree; runs only inside the container."""
+    """Original container durations/start time from the shared central Clock."""
 
     def __init__(self, source: Path) -> None:
-        sys.path.insert(0, str(source / "src"))
-        from trader_domain.clock import SystemClock  # noqa: PLC0415 - container only
-
-        self._clock = SystemClock()
+        self._clock = source_clock(source)
         self.started_utc = self._clock.now_utc().isoformat()
 
     def now_ns(self) -> int:
@@ -4397,7 +4413,7 @@ def _role_prepare_courier(
     source, rows = _role_pack_inputs(pack)
     if trade_portal:
         try:
-            artifacts = _trade_portal_control_module().fresh_artifacts(source, cache)
+            artifacts = _trade_portal_control_module().fresh_artifacts(source, cache, read=_role_host_artifact)
         except (RuntimeError, ValueError, KeyError, TypeError) as error:
             raise InfraError("closed native Trade Portal source or wheel payload refused") from error
     elif core_trade:
@@ -8681,9 +8697,8 @@ def router_role_inner_main(run: str) -> int:  # noqa: PLR0915 -- One original na
             for name in ("linux_gate.py", "linux_si9_root_control.py")
         }
         if job.root_control == "core-trade-portal":
-            pins["linux_trade_portal_control.py"] = hashlib.sha256(
-                (ROOT / "scripts/linux_trade_portal_control.py").read_bytes()
-            ).hexdigest()
+            for name in ("linux_trade_portal_control.py", "linux_trade_portal_data.py"):
+                pins[name] = hashlib.sha256((ROOT / "scripts" / name).read_bytes()).hexdigest()
         if job.root_control == "core-trade":
             pins["linux_core_trade_control.py"] = hashlib.sha256(
                 (ROOT / "scripts/linux_core_trade_control.py").read_bytes()
@@ -9809,7 +9824,7 @@ def router_role_main(label: str, job: RouterJob, link: RouterLink | None = None)
             result or {},
             counts["role_inputs"],
             {name: hashlib.sha256((ROOT / "scripts" / name).read_bytes()).hexdigest()
-             for name in ("linux_gate.py", "linux_si9_root_control.py", "linux_trade_portal_control.py")},
+             for name in ("linux_gate.py", "linux_si9_root_control.py", "linux_trade_portal_control.py", "linux_trade_portal_data.py")},
         )
         if job.root_control == "core-trade-portal"
         else _core_trade_control_module().findings(

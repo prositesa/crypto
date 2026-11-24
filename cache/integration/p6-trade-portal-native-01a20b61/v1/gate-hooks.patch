@@ -1,6 +1,6 @@
 --- a/scripts/linux_gate.py
 +++ b/scripts/linux_gate.py
-@@ -2276,7 +2276,7 @@
+@@ -2292,7 +2292,7 @@
              raise UsageError(f"the router job {self.mode} takes no leg and no pytest arguments")
          if self.root_control in {"cli-installed", *_BRAIN_CLI_NATIVE_CASES} and self.leg != "B":
              raise UsageError("native installer accepts exactly one closed B-labelled job")
@@ -9,7 +9,7 @@
              raise UsageError("Core Trade accepts only one closed B job on Phase6 target test")
          validate_router_pytest_args(self.args)
          _si9b_job_acceptance(self.si9b_acceptance_json, self.root_control)
-@@ -2289,6 +2289,7 @@
+@@ -2305,6 +2305,7 @@
                  "sbox-installed-metadata",
                  "cli-installed",
                  "core-trade",
@@ -17,7 +17,7 @@
                  "sbox-installed-adv12",
                  "si9b-prepare",
                  "si9b-observe",
-@@ -2311,6 +2312,7 @@
+@@ -2327,6 +2328,7 @@
              "sbox-installed-metadata",
              "cli-installed",
              "core-trade",
@@ -25,7 +25,7 @@
              "sbox-installed-adv12",
              RELEASE_NATIVE_CASE,
              BRAIN_CLI_NATIVE_CASE,
-@@ -2805,6 +2807,7 @@
+@@ -2821,6 +2823,7 @@
          cli: bool = False,
          brain_cli: bool = False,
          core_trade: bool = False,
@@ -33,7 +33,7 @@
          brain_cli_approved: bool = False,
      ) -> None:
          self.verify(scope)
-@@ -2814,6 +2817,10 @@
+@@ -2830,6 +2833,10 @@
              pass
          else:
              raise InfraError("installed-role descendants are not proven retired")
@@ -44,7 +44,7 @@
          if core_trade:
              if scope.directory is None:
                  raise InfraError("Core Trade scope retired")
-@@ -2824,7 +2831,7 @@
+@@ -2840,7 +2847,7 @@
              _cli_control_module().prove_removed(scope.directory)
          for raw in (
              ()
@@ -53,7 +53,7 @@
              else (
                  "/usr/local/lib/trader-vps",
                  "/opt/wheels",
-@@ -3673,6 +3680,7 @@
+@@ -3689,6 +3696,7 @@
      public: tuple[tuple[str, str, str], ...]
      index: bytes
      ignored: bytes
@@ -61,7 +61,7 @@
  
  
  def _public_source_name(name: str) -> None:
-@@ -3760,7 +3768,7 @@
+@@ -3776,7 +3784,7 @@
      return tuple(row for row in rows if row[0] not in refused and row[2] not in blocked)
  
  
@@ -70,7 +70,7 @@
      """Fixed metadata commands finish before archive, cat-file, stat or source reads."""
      head = _role_git_bytes("rev-parse", "HEAD").decode("ascii").strip()
      if re.fullmatch(r"[0-9a-f]{40}", head) is None:
-@@ -3775,19 +3783,22 @@
+@@ -3791,19 +3799,22 @@
      rows = _public_metadata_rows(raw)
      if _public_metadata_rows(index, index=True) != rows or untracked:
          raise InfraError("public source index or name inventory drift")
@@ -97,7 +97,7 @@
          raise InfraError("public source metadata changed before content capture")
      source: dict[str, bytes] = {}
      size = 0
-@@ -3800,7 +3811,7 @@
+@@ -3816,7 +3827,7 @@
          if hashlib.sha1(blob, usedforsecurity=False).hexdigest() != oid:
              raise InfraError("public source immutable OID changed")
          source[name] = data
@@ -106,7 +106,7 @@
          raise InfraError("public source metadata changed after content capture")
      return source
  
-@@ -3809,7 +3820,7 @@
+@@ -3825,7 +3836,7 @@
      staging: Path, pack: Path, label: str, job: RouterJob, *, all_public: bool = False
  ) -> tuple[dict[str, Any], _PublicSource, dict[str, bytes]]:
      """Original pack writer over a fresh public-only immutable-OID snapshot."""
@@ -115,7 +115,7 @@
      if job.root_control == RELEASE_NATIVE_CASE and "deploy/router/bootstrap.example.toml" not in {
          row[0] for row in sealed.public
      }:
-@@ -3835,7 +3846,7 @@
+@@ -3851,7 +3862,7 @@
          or counts["files"] != len(source)
          or counts["skipped"] != 0
          or counts["refused"]
@@ -124,7 +124,7 @@
      ):
          raise InfraError("release public pack identity refused")
      return counts, sealed, source
-@@ -4380,10 +4391,16 @@
+@@ -4396,10 +4407,16 @@
      metadata: bool = False,
      cli: bool = False,
      core_trade: bool = False,
@@ -135,14 +135,14 @@
 -    if core_trade:
 +    if trade_portal:
 +        try:
-+            artifacts = _trade_portal_control_module().fresh_artifacts(source, cache)
++            artifacts = _trade_portal_control_module().fresh_artifacts(source, cache, read=_role_host_artifact)
 +        except (RuntimeError, ValueError, KeyError, TypeError) as error:
 +            raise InfraError("closed native Trade Portal source or wheel payload refused") from error
 +    elif core_trade:
          try:
              artifacts = _core_trade_control_module().fresh_artifacts(source, cache)
          except (RuntimeError, ValueError, KeyError, TypeError) as error:
-@@ -4419,7 +4436,9 @@
+@@ -4435,7 +4452,9 @@
      if re.fullmatch(r"[0-9a-f]{40}", head) is None:
          raise InfraError("installed-role actual Git identity refused")
      document = {
@@ -153,7 +153,7 @@
          if core_trade
          else "linux-gate.cli-installed-payload.v1"
          if cli
-@@ -4510,7 +4529,7 @@
+@@ -4526,7 +4545,7 @@
      if case in _BRAIN_CLI_NATIVE_CASES and not _BRAIN_CLI_REQUIRED_SOURCE.issubset(source):
          raise InfraError("brain CLI required public source closure unavailable")
      captured, rows = _role_pack_inputs(pack)
@@ -162,7 +162,7 @@
          raise InfraError("native release public source binding refused")
      pins = {name: hashlib.sha256(data).hexdigest() for name, data in sorted(source.items())}
      recipe = _role_canonical(
-@@ -4535,7 +4554,7 @@
+@@ -4551,7 +4570,7 @@
          ):
              raise InfraError("approved brain CLI fixed artifact refused")
          artifacts[_BRAIN_APPROVED_LEAF] = approved_bundle
@@ -171,7 +171,7 @@
              raise InfraError("approved brain CLI source binding changed during artifact capture")
      artifact_rows = {
          name: {"sha256": hashlib.sha256(data).hexdigest(), "size": len(data)}
-@@ -7153,6 +7172,7 @@
+@@ -7169,6 +7188,7 @@
          "sbox-installed-adv12",
          "cli-installed",
          "core-trade",
@@ -179,7 +179,7 @@
          BRAIN_CLI_NATIVE_CASE,
          BRAIN_CLI_APPROVED_NATIVE_CASE,
      }
-@@ -8271,7 +8291,9 @@
+@@ -8287,7 +8307,9 @@
      if job.root_control in _PUBLIC_NATIVE_CASES:
          return _release_prepare_courier(staging, pack, sealed, captured, case=job.root_control)
      return (
@@ -190,7 +190,7 @@
          if job.root_control == "core-trade"
          else _role_prepare_courier(staging, pack, _root_role_cache(), cli=True)
          if job.root_control == "cli-installed"
-@@ -8294,12 +8316,13 @@
+@@ -8310,12 +8332,13 @@
          "sbox-installed-metadata",
          "cli-installed",
          "core-trade",
@@ -205,7 +205,7 @@
      staging = run_dir / "courier"
      staging.mkdir()
      check_target(link, staging)
-@@ -8333,7 +8356,7 @@
+@@ -8349,7 +8372,7 @@
      result: dict[str, Any] | None = None
      removed = False
      try:
@@ -214,7 +214,7 @@
              raise InfraError("native courier metadata changed before upload")
          code, output = link.remote(root_role_mkrun_command(run), cwd=staging)
          if code != 0:
-@@ -8573,6 +8596,10 @@
+@@ -8589,6 +8612,10 @@
  def _root_role_case(
      module: _InstalledRoleControl, case: str, fence: _RootRoleFence, scope: _RootRoleScope
  ) -> dict[str, Any]:
@@ -225,7 +225,7 @@
      if case == "core-trade":
          report = cast("dict[str, Any]", _core_trade_control_module().run())
          fence.retire(scope, core_trade=True)
-@@ -8618,6 +8645,7 @@
+@@ -8634,6 +8661,7 @@
              "sbox-installed-metadata",
              "cli-installed",
              "core-trade",
@@ -233,18 +233,17 @@
              "sbox-installed-adv12",
              RELEASE_NATIVE_CASE,
              BRAIN_CLI_NATIVE_CASE,
-@@ -8652,6 +8680,10 @@
+@@ -8668,6 +8696,9 @@
              name: hashlib.sha256((ROOT / "scripts" / name).read_bytes()).hexdigest()
              for name in ("linux_gate.py", "linux_si9_root_control.py")
          }
 +        if job.root_control == "core-trade-portal":
-+            pins["linux_trade_portal_control.py"] = hashlib.sha256(
-+                (ROOT / "scripts/linux_trade_portal_control.py").read_bytes()
-+            ).hexdigest()
++            for name in ("linux_trade_portal_control.py", "linux_trade_portal_data.py"):
++                pins[name] = hashlib.sha256((ROOT / "scripts" / name).read_bytes()).hexdigest()
          if job.root_control == "core-trade":
              pins["linux_core_trade_control.py"] = hashlib.sha256(
                  (ROOT / "scripts/linux_core_trade_control.py").read_bytes()
-@@ -9773,7 +9805,14 @@
+@@ -9789,7 +9820,14 @@
          )
          return EXIT_INFRA
      findings = (
@@ -253,14 +252,14 @@
 +            result or {},
 +            counts["role_inputs"],
 +            {name: hashlib.sha256((ROOT / "scripts" / name).read_bytes()).hexdigest()
-+             for name in ("linux_gate.py", "linux_si9_root_control.py", "linux_trade_portal_control.py")},
++             for name in ("linux_gate.py", "linux_si9_root_control.py", "linux_trade_portal_control.py", "linux_trade_portal_data.py")},
 +        )
 +        if job.root_control == "core-trade-portal"
 +        else _core_trade_control_module().findings(
              result or {},
              counts["role_inputs"],
              {
-@@ -9823,7 +9862,9 @@
+@@ -9839,7 +9877,9 @@
              "qualification": "UNQUALIFIED"
              if findings
              else (
@@ -271,7 +270,7 @@
                  if job.root_control == "core-trade"
                  else "NATIVE_INSTALLER_COMPONENT_ONLY"
                  if job.root_control == "cli-installed"
-@@ -9867,6 +9908,7 @@
+@@ -9883,6 +9923,7 @@
          "sbox-installed-metadata",
          "cli-installed",
          "core-trade",
@@ -279,7 +278,7 @@
          "sbox-installed-adv12",
          RELEASE_NATIVE_CASE,
          BRAIN_CLI_NATIVE_CASE,
-@@ -9966,6 +10008,7 @@
+@@ -9982,6 +10023,7 @@
              "sbox-installed-metadata",
              "cli-installed",
              "core-trade",
@@ -287,7 +286,7 @@
              "sbox-installed-adv12",
              "si9b-prepare",
              "si9b-observe",
-@@ -10137,6 +10180,19 @@
+@@ -10153,6 +10195,19 @@
          return EXIT_INFRA
  
  

@@ -1,0 +1,92 @@
+{
+  "head": "e90035b750811f209dc832ced8363d22e07390c2",
+  "fixture_actual_equals_declared": "9bdd0135d628176c6373a390d9d37d8e90e2cafb59ca1acc9a6b9696fcdd1933",
+  "native_control_sources": {
+    "scripts/linux_core_trade_control.py": {
+      "sha256": "edf5621d875ad1ad51319bf468b5fe6cb020fe87e1ff06e8f24a2f39c1e2e44b",
+      "blob": "ce0db487fc264f258ab5c70f4850c7e54b1d9b0a"
+    },
+    "scripts/linux_gate.py": {
+      "sha256": "1a67d652404a29d049de6763081dad8c5ff55db97203862594a209d56c91c7f6",
+      "blob": "82a804367bfd272d2b75b3cd2be06739e60bbb45"
+    },
+    "scripts/linux_si9_root_control.py": {
+      "sha256": "b0c9a8eaa6d3c8658a224b786900dd5b59d462008472fcf9a9f67a5ae30a8d35",
+      "blob": "c4435aa34f1eeccf99facead65e833adf22f3dbe"
+    }
+  },
+  "kernel_actual_sha256": "da03a2552c1423131cc5c983b9c3965e68202e2d11a859edadaac2be51b1970d",
+  "IMAGE_Kernel_pin": "da03a2552c1423131cc5c983b9c3965e68202e2d11a859edadaac2be51b1970d",
+  "approved_native_context": {
+    "format": "trader.image-context.v1",
+    "image": {
+      "version": "0.2.1"
+    },
+    "target": {
+      "python": "cp314",
+      "platform": "manylinux_2_41_aarch64"
+    },
+    "source": {
+      "head": "e90035b750811f209dc832ced8363d22e07390c2",
+      "files": 8
+    },
+    "lock_sha256": "3543514eb79cd5cc7a8631efc1b71f93b0e33c3cee69e63886ca13f76944f98d",
+    "files": {
+      "supervisor.py": {
+        "sha256": "da03a2552c1423131cc5c983b9c3965e68202e2d11a859edadaac2be51b1970d",
+        "size": 218606
+      },
+      "supervisor_image.py": {
+        "sha256": "2046619428b1fe1f75d688e7c02ce6da0649d0a17bc08c01c899b09d2d2f4bce",
+        "size": 200281
+      },
+      "trader_release.py": {
+        "sha256": "18fa2f70f7ccbbe121882b379676633b6b994a434497131da4cdcce76eefd678",
+        "size": 72463
+      },
+      "release_manifest.py": {
+        "sha256": "6cda1dd2ead52f852dfda20119e8307bddb205f0b1cdda5cb6bfc227be4d10bb",
+        "size": 30915
+      },
+      "brain_cli_install.py": {
+        "sha256": "00c29b13e4c6425e1fa4fd2ea0d2003cf543d35e92d07a7b9929c10036da271a",
+        "size": 39128
+      },
+      "brain_root_policy.py": {
+        "sha256": "d767df33e093fedd70660a5eacad77f2ef79f5e374dfa4beebb5dc2c2362087c",
+        "size": 78305
+      },
+      "brain_spawn_helper.py": {
+        "sha256": "5b73edeac54c39e81d887bdaf482088a9c28ceb31f57070aa8a95f6ca2da21d8",
+        "size": 119127
+      },
+      "brain_account_homes.py": {
+        "sha256": "1764b7a80251c7f4c377bcf7128c2201ee29dfbf349fc2fe5c4cd714a9aac9e8",
+        "size": 44009
+      }
+    }
+  },
+  "approved_context_sha256": "e2ae9c04b3ac494a7548ae5887c9a438ffee8c8c8091644156b826f9d6272edc",
+  "approved_original_table": {
+    "artifact_member": "artifact/claude_linux_arm64",
+    "binary_name": "claude",
+    "artifact_bytes": 250798072,
+    "artifact_sha256": "24caa9e6ff13bf227049a2626f1c816fc895023050f0ec3b12dbf14d897367e0",
+    "tar_bytes": 250808320,
+    "tar_sha256": "ba65b816a32aa7538de48768295524650b886cb50a55d8c74c52438d0285d576",
+    "installed_tree_sha256": "4e07572b4c67375cb0821c15dd042fcc62e9f2102a02c0113c0e035830725238"
+  },
+  "approved_original_table_matches_native_constants": true,
+  "approved_LIBRARY_MODES": {
+    "supervisor.py": 420,
+    "supervisor_image.py": 420,
+    "trader_release.py": 420,
+    "release_manifest.py": 420,
+    "brain_cli_install.py": 420,
+    "brain_root_policy.py": 420,
+    "brain_spawn_helper.py": 420,
+    "brain_account_homes.py": 365
+  },
+  "approved_artifact_access": "No vendor archive/ELF read; fixed artifact metadata checked separately, no synthetic/candidate promotion",
+  "runtime": "UNRUN"
+}

@@ -1,0 +1,106 @@
+magic-value-comparison: Magic value used in comparison, consider replacing `0o400` with a constant variable
+   --> src\trader_dash\server.py:254:51
+    |
+252 |                 and info.st_uid == 0
+253 |                 and info.st_gid == 0
+254 |                 and stat.S_IMODE(info.st_mode) == 0o400
+    |                                                   ^^^^^
+255 |                 and info.st_nlink == 0
+256 |                 and 0 < info.st_size <= _MAX_FILE_BYTES
+    |
+
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> tests\unit\dash\test_server_inherited_tls.py:7:1
+   |
+ 5 |   """
+ 6 |
+ 7 | / from __future__ import annotations
+ 8 | |
+ 9 | | import fcntl
+10 | | import json
+11 | | import os
+12 | | import selectors
+13 | | import signal
+14 | | import socket
+15 | | import ssl
+16 | | import subprocess
+17 | | import sys
+18 | | from contextlib import contextmanager
+19 | | from typing import TYPE_CHECKING
+20 | |
+21 | | import pytest
+22 | | from tests.contract.transport.tls_material import loopback_names, make_ca, make_server_certificate
+23 | | from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
+   | |_________________________________________________________________^
+24 |
+25 |   if TYPE_CHECKING:
+   |
+help: Organize imports
+   |
+21 | import pytest
+22 +
+23 | from tests.contract.transport.tls_material import loopback_names, make_ca, make_server_certificate
+   |
+
+unused-noqa: [*] Unused `noqa` directive (non-enabled: `S603`)
+   --> tests\unit\dash\test_server_inherited_tls.py:145:38
+    |
+143 |     material = tls.cert_file.read_bytes() + key.read_bytes()
+144 |     with bundle(material) as descriptor:
+145 |         process = subprocess.Popen(  # noqa: S603 -- Fixed native synthetic UID/FD boundary, never input code.
+    |                                      ^^^^^^^^^^^^
+146 |             command(descriptor, "healthy", key),
+147 |             pass_fds=(descriptor,),
+    |
+help: Remove unused `noqa` directive
+    |
+144 |     with bundle(material) as descriptor:
+    -         process = subprocess.Popen(  # noqa: S603 -- Fixed native synthetic UID/FD boundary, never input code.
+145 +         process = subprocess.Popen(
+146 |             command(descriptor, "healthy", key),
+    |
+
+multiple-with-statements: Use a single `with` statement with multiple contexts instead of nested `with` statements
+   --> tests\unit\dash\test_server_inherited_tls.py:162:13
+    |
+160 |               client = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
+161 |               client.load_verify_locations(cafile=tls.ca_file)
+162 | /             with socket.create_connection(("127.0.0.1", facts["port"]), timeout=WAIT_S) as raw:
+163 | |                 with client.wrap_socket(raw, server_hostname="127.0.0.1") as channel:
+    | |_____________________________________________________________________________________^
+164 |                       channel.sendall(b"ok")
+165 |                       assert channel.recv(3) == b"yes"
+    |
+help: Combine `with` statements
+
+unused-noqa: [*] Unused `noqa` directive (non-enabled: `S603`)
+   --> tests\unit\dash\test_server_inherited_tls.py:190:35
+    |
+188 |         material = material[:10]
+189 |     with bundle(material, sealed=mode != "unsealed", readonly=mode != "write-open") as descriptor:
+190 |         result = subprocess.run(  # noqa: S603 -- Fixed native synthetic role, no private input/credential source.
+    |                                   ^^^^^^^^^^^^
+191 |             command(descriptor, "held", tmp_path / "absent"),
+192 |             pass_fds=(descriptor,),
+    |
+help: Remove unused `noqa` directive
+    |
+189 |     with bundle(material, sealed=mode != "unsealed", readonly=mode != "write-open") as descriptor:
+    -         result = subprocess.run(  # noqa: S603 -- Fixed native synthetic role, no private input/credential source.
+190 +         result = subprocess.run(
+191 |             command(descriptor, "held", tmp_path / "absent"),
+    |
+
+pytest-raises-too-broad: `pytest.raises(OSError)` is too broad, set the `match` parameter or use a more specific exception
+   --> tests\unit\safebox\test_default_portal_ca.py:267:28
+    |
+265 |     try:
+266 |         handler = PortalLeaf(None, ledger, clock, issuer=owner.issue_portal_leaf, outbox=outbox)
+267 |         with pytest.raises(OSError) as caught:
+    |                            ^^^^^^^
+268 |             handler(lease, {"csr_pem": public_csr()})
+269 |         assert caught.value is primary
+    |
+
+Found 6 errors.
+[*] 3 fixable with the `--fix` option.

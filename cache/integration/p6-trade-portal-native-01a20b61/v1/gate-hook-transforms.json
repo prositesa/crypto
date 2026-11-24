@@ -31,7 +31,7 @@
   },
   {
     "old": "    if core_trade:\n        try:\n            artifacts = _core_trade_control_module().fresh_artifacts(source, cache)",
-    "new": "    if trade_portal:\n        try:\n            artifacts = _trade_portal_control_module().fresh_artifacts(source, cache)\n        except (RuntimeError, ValueError, KeyError, TypeError) as error:\n            raise InfraError(\"closed native Trade Portal source or wheel payload refused\") from error\n    elif core_trade:\n        try:\n            artifacts = _core_trade_control_module().fresh_artifacts(source, cache)",
+    "new": "    if trade_portal:\n        try:\n            artifacts = _trade_portal_control_module().fresh_artifacts(source, cache, read=_role_host_artifact)\n        except (RuntimeError, ValueError, KeyError, TypeError) as error:\n            raise InfraError(\"closed native Trade Portal source or wheel payload refused\") from error\n    elif core_trade:\n        try:\n            artifacts = _core_trade_control_module().fresh_artifacts(source, cache)",
     "matches": 1
   },
   {
@@ -51,12 +51,12 @@
   },
   {
     "old": "        if job.root_control == \"core-trade\":\n",
-    "new": "        if job.root_control == \"core-trade-portal\":\n            pins[\"linux_trade_portal_control.py\"] = hashlib.sha256(\n                (ROOT / \"scripts/linux_trade_portal_control.py\").read_bytes()\n            ).hexdigest()\n        if job.root_control == \"core-trade\":\n",
+    "new": "        if job.root_control == \"core-trade-portal\":\n            for name in (\"linux_trade_portal_control.py\", \"linux_trade_portal_data.py\"):\n                pins[name] = hashlib.sha256((ROOT / \"scripts\" / name).read_bytes()).hexdigest()\n        if job.root_control == \"core-trade\":\n",
     "matches": 1
   },
   {
     "old": "    findings = (\n        _core_trade_control_module().findings(",
-    "new": "    findings = (\n        _trade_portal_control_module().findings(\n            result or {},\n            counts[\"role_inputs\"],\n            {name: hashlib.sha256((ROOT / \"scripts\" / name).read_bytes()).hexdigest()\n             for name in (\"linux_gate.py\", \"linux_si9_root_control.py\", \"linux_trade_portal_control.py\")},\n        )\n        if job.root_control == \"core-trade-portal\"\n        else _core_trade_control_module().findings(",
+    "new": "    findings = (\n        _trade_portal_control_module().findings(\n            result or {},\n            counts[\"role_inputs\"],\n            {name: hashlib.sha256((ROOT / \"scripts\" / name).read_bytes()).hexdigest()\n             for name in (\"linux_gate.py\", \"linux_si9_root_control.py\", \"linux_trade_portal_control.py\", \"linux_trade_portal_data.py\")},\n        )\n        if job.root_control == \"core-trade-portal\"\n        else _core_trade_control_module().findings(",
     "matches": 1
   },
   {

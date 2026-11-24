@@ -1,0 +1,667 @@
+{
+  "format": "p6.current-coherent-p5-integration-delivery.v1",
+  "status": "CLEAN_PUSHED_CURRENT_RELEASED_SOURCE_INPUTS_NOT_FINAL_TRAIN_OR_PHASE_ACCEPTANCE",
+  "owner": "Root Codex01a20b61 / win-naji",
+  "head": "59016bd750c82c31467cf7a4bf73207fda908a67",
+  "branch": "codex/p6-phase-join-01a20b61",
+  "tree": "5bd85afe714f732d8b5f4040e9758a186d07417f",
+  "shared_p5_source_base": "6b09955d0baa8c5b7ca8f21f6a10afcd3f44bc5b",
+  "qualified_static_source": "a4ab09c10644d54434e234ac699ab24e96ff8d07",
+  "delivery_product_and_tests_identical_to_static_source": true,
+  "groups": {
+    "released_bounded_metadata": [
+      "src/trader/store/market_schema.py",
+      "src/trader/store/migrate.py",
+      "src/trader/store/migrations/0005_market.sql",
+      "src/trader/store/runtime.py",
+      "src/trader/sys/service/admin_composition.py",
+      "src/trader/sys/service/admin_reads.py",
+      "src/trader/sys/service/app.py",
+      "src/trader/sys/service/execution_bootstrap.py",
+      "src/trader_domain/admin_wire.py",
+      "tests/unit/service/test_admin_composition.py",
+      "tests/unit/service/test_admin_reads.py",
+      "tests/unit/service/test_admin_wire.py",
+      "tests/unit/service/test_app.py",
+      "tests/unit/service/test_production_execution_inputs.py",
+      "tests/unit/service/test_server_admin.py",
+      "tests/unit/store/test_market_schema.py"
+    ],
+    "released_public_r3": [
+      "src/trader/sys/service/execution_bootstrap.py",
+      "src/trader/sys/service/server.py",
+      "tests/unit/service/test_trade_core_dispatch.py",
+      "tests/unit/service/trade_core_native_controls.py"
+    ],
+    "actual_activation_source43_plus_relay": [
+      "deploy/router/.dockerignore",
+      "deploy/router/Dockerfile",
+      "deploy/router/brain_release.py",
+      "deploy/router/safebox_state.py",
+      "deploy/router/safebox_tls.py",
+      "deploy/router/safebox_web.py",
+      "deploy/router/sbox_release.py",
+      "deploy/router/sbox_tls_control.py",
+      "deploy/router/supervisor.py",
+      "deploy/router/supervisor_image.py",
+      "scripts/container_checks.py",
+      "scripts/deploy/build_image_context.py",
+      "scripts/deploy/build_sbox_bootstrap.py",
+      "scripts/deploy/build_si9b_no_healthcheck.py",
+      "src/trader_safebox/attestd/confirmed_slot.py",
+      "src/trader_safebox/attestd/export_owner.py",
+      "src/trader_safebox/attestd/root_publish.py",
+      "src/trader_safebox/attestd/start_health.py",
+      "src/trader_safebox/bootstrap.py",
+      "src/trader_safebox/data/MANIFEST.toml",
+      "src/trader_safebox/data/peers.toml",
+      "src/trader_safebox/gate/conn.py",
+      "src/trader_safebox/gate/peers.py",
+      "src/trader_safebox/gate/rootsock.py",
+      "src/trader_safebox/gate/server.py",
+      "src/trader_safebox/ledger.py",
+      "src/trader_safebox/sbx.py",
+      "src/trader_safebox/vault/tls_ca.py",
+      "src/trader_safebox/vault/tls_owner.py",
+      "tests/safebox/attestd/test_export_owner.py",
+      "tests/safebox/attestd/test_root_publish.py",
+      "tests/safebox/gate/test_peers.py",
+      "tests/safebox/gate/test_root_export_tls_frame.py",
+      "tests/unit/deploy/test_brain_clock_daemon_relay.py",
+      "tests/unit/deploy/test_container_checks.py",
+      "tests/unit/deploy/test_entrypoint_static.py",
+      "tests/unit/deploy/test_image_context.py",
+      "tests/unit/deploy/test_image_registry_metadata.py",
+      "tests/unit/deploy/test_safebox_bootstrap_context.py",
+      "tests/unit/deploy/test_safebox_web.py",
+      "tests/unit/deploy/test_sbox_release.py",
+      "tests/unit/deploy/test_sbox_tls_control.py",
+      "tests/unit/deploy/test_si9b_no_healthcheck.py",
+      "tests/unit/safebox/test_tls_initialization.py"
+    ],
+    "actual_native_case_union_source8": [
+      "scripts/linux_core_trade_control.py",
+      "scripts/linux_gate.py",
+      "scripts/linux_si9_root_control.py",
+      "tests/unit/scaffold/test_linux_brain_approved_control.py",
+      "tests/unit/scaffold/test_linux_brain_cli_control.py",
+      "tests/unit/scaffold/test_linux_gate_precondition.py",
+      "tests/unit/scaffold/test_linux_gate_retire.py",
+      "tests/unit/scaffold/test_linux_gate_router.py"
+    ],
+    "actual_disposition_clock_and_observer": [
+      "scripts/linux_cli_incident_retire.py",
+      "scripts/linux_gate.py",
+      "tests/unit/scaffold/test_linux_cli_incident_retire.py",
+      "tests/unit/ctl/risk_gate_observer.py"
+    ]
+  },
+  "current_git_object_file_pins": {
+    "deploy/router/.dockerignore": {
+      "git_blob": "d81acd619fae759681d588dd045924bc2314dde2",
+      "bytes": 1032,
+      "sha256": "779c5375e635fbd82b85775541970a4e5f008a4db4cbe425df9b060aca54406a"
+    },
+    "deploy/router/Dockerfile": {
+      "git_blob": "ef8926bf8382669e1244762502ba8c73b8436e71",
+      "bytes": 11816,
+      "sha256": "de5d82ea3e14e98e8ea4879d4ccad3c658648d1a56f5f1dc6a8d190b271ae761"
+    },
+    "deploy/router/brain_release.py": {
+      "git_blob": "18b6030ccfa03c4cbff271762e0de3b472a8f0b8",
+      "bytes": 58091,
+      "sha256": "57425bd2ff4d96076a3df5a947d25d26695b3dde6f69cd617e284e9e3b3f951e"
+    },
+    "deploy/router/safebox_state.py": {
+      "git_blob": "d217fc7a831f7cbd6c8939aaa8634889bfd9dfe8",
+      "bytes": 69371,
+      "sha256": "4d3c3b1f698ee4455ee3b7bde9f22a7cc21d40905eb85dcd89c56acd840a117c"
+    },
+    "deploy/router/safebox_tls.py": {
+      "git_blob": "b7e0c62f86c1f27e6b497c11207a9dfb2c72dda4",
+      "bytes": 20623,
+      "sha256": "b9cf4177a155d0f8844c3356207dcd9562561cb45f9b2f831b2ca80a75a4097e"
+    },
+    "deploy/router/safebox_web.py": {
+      "git_blob": "04bb24bc3c0d082a4a4e09f8044dd0048cd6bd47",
+      "bytes": 29230,
+      "sha256": "2fce7f842fb56d0b5ae62d1f4391a3a0a313e3fe6b9b36b26879c4e619f61c82"
+    },
+    "deploy/router/sbox_release.py": {
+      "git_blob": "baf497f1f43277e3ae48bfe04b489687333e8159",
+      "bytes": 51183,
+      "sha256": "32ade35405494e774052adb244e78be40c08db176b180250b0aaa9dfc4735c78"
+    },
+    "deploy/router/sbox_tls_control.py": {
+      "git_blob": "ad15e50ee67760871c84822b70c7e1d253519334",
+      "bytes": 8256,
+      "sha256": "b97b3c954a763d554b3c53a9b090f8152e5fcc3d3e3eed9a51b03626f88b2bd6"
+    },
+    "deploy/router/supervisor.py": {
+      "git_blob": "bfa5574875ce4e5116abb7c9c06cd5fb6d462544",
+      "bytes": 218606,
+      "sha256": "da03a2552c1423131cc5c983b9c3965e68202e2d11a859edadaac2be51b1970d"
+    },
+    "deploy/router/supervisor_image.py": {
+      "git_blob": "e46add7665555fe78521d0735bde889193c5404c",
+      "bytes": 200281,
+      "sha256": "2046619428b1fe1f75d688e7c02ce6da0649d0a17bc08c01c899b09d2d2f4bce"
+    },
+    "scripts/container_checks.py": {
+      "git_blob": "33b1a1a4ccfc8eea725d52ec0b7132109a3b8e62",
+      "bytes": 106085,
+      "sha256": "b971a451d041970f469243b2a8a851cc84ecd648e501ac85e8cbf26ccc540d33"
+    },
+    "scripts/deploy/build_image_context.py": {
+      "git_blob": "c989ca0c4a7c2384846714393d3e205c7990b82d",
+      "bytes": 29803,
+      "sha256": "6a838de13dae4e6bed71401b27d514639afe8c498bc5d33d9c233a5b86cc25bc"
+    },
+    "scripts/deploy/build_sbox_bootstrap.py": {
+      "git_blob": "0de384e60328f4bd28220e629bc468c5eda90c25",
+      "bytes": 11310,
+      "sha256": "9a540000757c914623cb0e55022f30c524186c27ff6efda1d69d5b6d05b06cc3"
+    },
+    "scripts/deploy/build_si9b_no_healthcheck.py": {
+      "git_blob": "39ffece917fedd4cac276b1d4bc8cd8cccabc03c",
+      "bytes": 24009,
+      "sha256": "3902a2acb32352aee2d392395eeddac9a000632ecc91a846a6d4687ac31456f8"
+    },
+    "scripts/linux_cli_incident_retire.py": {
+      "git_blob": "29ff5c1688a3d0a30a12b387e8a6402ac77e5c34",
+      "bytes": 33957,
+      "sha256": "72f14ef8d78515c004adccf66977c97ca4754ee09f553a6261d841564e9def5b"
+    },
+    "scripts/linux_core_trade_control.py": {
+      "git_blob": "ce0db487fc264f258ab5c70f4850c7e54b1d9b0a",
+      "bytes": 27915,
+      "sha256": "edf5621d875ad1ad51319bf468b5fe6cb020fe87e1ff06e8f24a2f39c1e2e44b"
+    },
+    "scripts/linux_gate.py": {
+      "git_blob": "82a804367bfd272d2b75b3cd2be06739e60bbb45",
+      "bytes": 442250,
+      "sha256": "1a67d652404a29d049de6763081dad8c5ff55db97203862594a209d56c91c7f6"
+    },
+    "scripts/linux_si9_root_control.py": {
+      "git_blob": "c4435aa34f1eeccf99facead65e833adf22f3dbe",
+      "bytes": 208222,
+      "sha256": "b0c9a8eaa6d3c8658a224b786900dd5b59d462008472fcf9a9f67a5ae30a8d35"
+    },
+    "src/trader/store/market_schema.py": {
+      "git_blob": "2df9e7fd848eb07e751b8f68175d109a3e855630",
+      "bytes": 20125,
+      "sha256": "ae2926b3c0f51fd844c6c6b278807eadd46ef7c3af38a38845ec73353bedcb2f"
+    },
+    "src/trader/store/migrate.py": {
+      "git_blob": "72bb7755309de6f3284ad4f0a75c16dc75520d6f",
+      "bytes": 7422,
+      "sha256": "6cbc321a2c8feb525bf84c0f22bb909492709033734f05da8b66d4a893524c1e"
+    },
+    "src/trader/store/migrations/0005_market.sql": {
+      "git_blob": "8297d111d4c9e92166bce020ee84e5cd13fa0444",
+      "bytes": 785,
+      "sha256": "f2fbfa4fca37872131f92186441700d6e050e750b04934fe0245e0f71a5693e9"
+    },
+    "src/trader/store/runtime.py": {
+      "git_blob": "84690e03795bd76166d9b039e4594c4da50cb4a7",
+      "bytes": 26073,
+      "sha256": "9f40c1fbd88ed8cfa2baa564edaea88968da6ce631c8e03f99c7bc5d0afb26f5"
+    },
+    "src/trader/sys/service/admin_composition.py": {
+      "git_blob": "08a5a4a4ab8c6b97cbc6a50916949a26f571c5f4",
+      "bytes": 21662,
+      "sha256": "4d416c76fb99d2c4d3f3a17cef39b4173603f17570e59c470eb1b81a2a0bb33a"
+    },
+    "src/trader/sys/service/admin_reads.py": {
+      "git_blob": "87ca809df4b8c21aabf4212ac8599bfd02075f2a",
+      "bytes": 20238,
+      "sha256": "18ced7b376969e8d818601bfc5daf258afd44fc2cd7887d088301a1c65314ac9"
+    },
+    "src/trader/sys/service/app.py": {
+      "git_blob": "c92c0863c2589ce760a5937c680af67450905e48",
+      "bytes": 39539,
+      "sha256": "8f442b02507bb180d09e39e2c7f9d728f3b657f6c47109d9fb8f7b1b22daea1e"
+    },
+    "src/trader/sys/service/execution_bootstrap.py": {
+      "git_blob": "0dc8c7df5d926d0d9fb5330035d8b763f2bee6ad",
+      "bytes": 41036,
+      "sha256": "35954dd1b837865352e339848e0a84c925d52be2b87abcc23886e185f1d19577"
+    },
+    "src/trader/sys/service/server.py": {
+      "git_blob": "e920189d56265c2b90a529eec53f9efdbd326e46",
+      "bytes": 52618,
+      "sha256": "76a44bed390b40e874f455b7d4a964a5a2ffffcaab414ead0d728c96a5152770"
+    },
+    "src/trader_domain/admin_wire.py": {
+      "git_blob": "34f1c4801281f946f84e4c9a307fb3e87b336dda",
+      "bytes": 23883,
+      "sha256": "b8020b4b9f1f7347025551c80e9d22483d5da74b5325fe5085942880444cf335"
+    },
+    "src/trader_safebox/attestd/confirmed_slot.py": {
+      "git_blob": "e55799b6209d4a334502255449a3b7a8752aae3a",
+      "bytes": 9172,
+      "sha256": "ef5d7975f730fcacb8810ceb469fcd6a314849d3adf2cd1e47cec73b52adefd5"
+    },
+    "src/trader_safebox/attestd/export_owner.py": {
+      "git_blob": "d52f2ad33078016190d9b6e0e20823686a0e40a5",
+      "bytes": 9829,
+      "sha256": "4e617cf736565a726eb64a27cf984cb960aa33b5185afc3ccc9cfea9abcc3b52"
+    },
+    "src/trader_safebox/attestd/root_publish.py": {
+      "git_blob": "0dba0f8444118fef926da547a329b6cc9d9b5f57",
+      "bytes": 6731,
+      "sha256": "4ab0952436a764b6ce84bb7a2bb1329fdfdc01e0b1cdf31be0439ceb669676b0"
+    },
+    "src/trader_safebox/attestd/start_health.py": {
+      "git_blob": "b0144e230205995c69ef67b9e1dc8272be67e4fb",
+      "bytes": 6212,
+      "sha256": "44201e9a4744ac9ebd6b622e94a6af887a3aec4e70db08f20ff83220beadd246"
+    },
+    "src/trader_safebox/bootstrap.py": {
+      "git_blob": "3f143d9d0314b7fbdb74cee01f15f6ba6f8489ce",
+      "bytes": 7043,
+      "sha256": "48c76216698c2914da166926e7de23ccfd54556891a1b52d257d0634a6cb49d5"
+    },
+    "src/trader_safebox/data/MANIFEST.toml": {
+      "git_blob": "a5c8db1212dfc783252eb52f73976948a171d25b",
+      "bytes": 52691,
+      "sha256": "16065f20a7c76fac991c6e34b89b19c3ef26bb7b362f551bda135522aaba5ca4"
+    },
+    "src/trader_safebox/data/peers.toml": {
+      "git_blob": "6cd94465c7079792a53d62b712a530d37f46e60c",
+      "bytes": 5324,
+      "sha256": "168ebf787d7b992b2a74c5e48068191b83cfa43f876730845d79c22a96264579"
+    },
+    "src/trader_safebox/gate/conn.py": {
+      "git_blob": "257f55b075aa3d0c87c6ca8368c41113323dd15a",
+      "bytes": 17007,
+      "sha256": "6c4a40738fe6995a9cc2acff4da656900c4f49939fc6e624543e5076925c8cc0"
+    },
+    "src/trader_safebox/gate/peers.py": {
+      "git_blob": "67481e826c83380bf6bdeced249dcfe6d41d1e37",
+      "bytes": 4015,
+      "sha256": "362e6303e8596f412e3a34301cf0fd915520310f33865c5b77b1bec92678cfa3"
+    },
+    "src/trader_safebox/gate/rootsock.py": {
+      "git_blob": "f1bee203c74f88c79bfe3a6a4180e634ca2fcc5f",
+      "bytes": 12165,
+      "sha256": "de6e220e590adf0c784bb17942bbfb823053fb8f40fa67e1730e609585826d39"
+    },
+    "src/trader_safebox/gate/server.py": {
+      "git_blob": "93093ba67acff90f257a28269047a42500f25b3d",
+      "bytes": 58940,
+      "sha256": "366e5bbce946f5706dc6f44e8d3150054d95890fa341d5707eb4eaac5f9ef856"
+    },
+    "src/trader_safebox/ledger.py": {
+      "git_blob": "765c96d427d4434e3edb0d2e2f4ae06e4d88ff2f",
+      "bytes": 26510,
+      "sha256": "c58fca2c25f6fb309256b053f7c4008c1b0073b73a91c65f7313977d41ae1176"
+    },
+    "src/trader_safebox/sbx.py": {
+      "git_blob": "8a221b42940083a9bc6ff6d62565addc97193451",
+      "bytes": 39686,
+      "sha256": "f9880791b04a221b21c9036bcff263febc5772f9996b85663a7d5b9be6eb1b93"
+    },
+    "src/trader_safebox/vault/tls_ca.py": {
+      "git_blob": "8c72be2507fe18941cbcbe37543396411f8d95ae",
+      "bytes": 23649,
+      "sha256": "db308a544ccf408bd29329c8e5c914f48761d9cd6ece33b3a13ef430852be0dd"
+    },
+    "src/trader_safebox/vault/tls_owner.py": {
+      "git_blob": "6844cb9baffdf5b34cf97eac6303dcc7c1250d23",
+      "bytes": 5067,
+      "sha256": "e17c15e8c2b2303ce91cfeaebb907aa1a8c921feb7ea0dffdb0858ab717d3ffe"
+    },
+    "tests/safebox/attestd/test_export_owner.py": {
+      "git_blob": "0e425edca9b3a2c828ac7d6352dca14b3e0dc443",
+      "bytes": 12910,
+      "sha256": "72594911b0c1259f0706fefabeb75dcfb5f0d13a89e9c598fd285e4f94ba557b"
+    },
+    "tests/safebox/attestd/test_root_publish.py": {
+      "git_blob": "7614e0fd67f74bf593ca18621b60a04efff4e428",
+      "bytes": 1859,
+      "sha256": "aa91f6f06b016937478018d0b2c7c5b79b234549c0c6e49d0edf9e8e1fd764b9"
+    },
+    "tests/safebox/gate/test_peers.py": {
+      "git_blob": "18d7657090a2877d3b1b3b1b86a6bfed6a5b2097",
+      "bytes": 2575,
+      "sha256": "8ca5cf8532e056e6caf6d2d677e64ecf227420f5ff7d662c781e0cc00319b493"
+    },
+    "tests/safebox/gate/test_root_export_tls_frame.py": {
+      "git_blob": "e60986ec5029f66c28f0e4c1f982bf82fc99e4d0",
+      "bytes": 3842,
+      "sha256": "1167120c2b1f53ff46f90deeaa76ed954e5e5d3782b32b723fd7ae968c579572"
+    },
+    "tests/unit/ctl/risk_gate_observer.py": {
+      "git_blob": "239f5d6f84384f481e28148ef662f340dfb20e48",
+      "bytes": 8575,
+      "sha256": "41b3dacdf8e6cdc45a636e91f53864e2557f1ea6c0ecdaea496fd990e16149ba"
+    },
+    "tests/unit/deploy/test_brain_clock_daemon_relay.py": {
+      "git_blob": "53561a7a09f17952e621d8f052cd99c2b140fd94",
+      "bytes": 44271,
+      "sha256": "d7c801688225002f12a2ef937d086a4612a46f4eafac793249c593c92f8779b5"
+    },
+    "tests/unit/deploy/test_container_checks.py": {
+      "git_blob": "45aa915e0801c8e83d2fc347b0f2844b9a155f68",
+      "bytes": 56182,
+      "sha256": "4d4d64d22981345d6ef29f6de5eddc3b8ffd7eab7cea3ae549743f9c77033921"
+    },
+    "tests/unit/deploy/test_entrypoint_static.py": {
+      "git_blob": "6be775a55e43696fbd1c5778629ad3e6ded45041",
+      "bytes": 28520,
+      "sha256": "13a24e0c8ec8ec32068d1215a80db975fc0c9e6e677c3d9181e2603b12b7f748"
+    },
+    "tests/unit/deploy/test_image_context.py": {
+      "git_blob": "5e756fabd4af76d39124508f20c261e4ea89950f",
+      "bytes": 38480,
+      "sha256": "d6ef9e44c84a81d7fac754878a32bac68ba3b8320f18b30fe209087fdc050418"
+    },
+    "tests/unit/deploy/test_image_registry_metadata.py": {
+      "git_blob": "7df80f70123f62dc99793c13b7f3506453db23c0",
+      "bytes": 22823,
+      "sha256": "ee0fda6ca69e06595584a91a54ffb8157b41798b65f4f211aeb872b59d476a6e"
+    },
+    "tests/unit/deploy/test_safebox_bootstrap_context.py": {
+      "git_blob": "7c4c65cd58fe3ab3bbaee961b586d1a76df45520",
+      "bytes": 10420,
+      "sha256": "9abcb002d9df570e3a3849e937518f61a176dccc402b98dfe2951999c1d45586"
+    },
+    "tests/unit/deploy/test_safebox_web.py": {
+      "git_blob": "4deb9293bb5ab8f60bd3d854190092fea8884268",
+      "bytes": 10831,
+      "sha256": "544bd5c3539ff1a90b73586bcfcf05780869a522bacf945cc3b13aa2fcb0e7bd"
+    },
+    "tests/unit/deploy/test_sbox_release.py": {
+      "git_blob": "f2db27e04ccb2417707856662358b27b909a86ee",
+      "bytes": 40658,
+      "sha256": "155b8c47efb19684975d6c8a6e2d42f12d46f733339335ebabf3053698c52d4b"
+    },
+    "tests/unit/deploy/test_sbox_tls_control.py": {
+      "git_blob": "9c23a811a6bdd83895e167da9407ca36956d4710",
+      "bytes": 7784,
+      "sha256": "3b371376d04971fe55b859e9b26c7db85199468510ee2929486a40e28cead58b"
+    },
+    "tests/unit/deploy/test_si9b_no_healthcheck.py": {
+      "git_blob": "9465a0b59d8972d6af236d9dba310aaf3294efe5",
+      "bytes": 28979,
+      "sha256": "39c712e57bdba5b915db770ca8da1e025f31ffb7eed74d5ebac9e25c42585dd7"
+    },
+    "tests/unit/safebox/test_tls_initialization.py": {
+      "git_blob": "a56d1071a6c05316aafa0b6afd8e236e5250c749",
+      "bytes": 19594,
+      "sha256": "a61230920e1b2c43bdba055eda7bfd3e850c402d467795906f3f7ecaffe0b83f"
+    },
+    "tests/unit/scaffold/test_linux_brain_approved_control.py": {
+      "git_blob": "942e096d09056bc12c9ae3bb34a86e0bd1cfb641",
+      "bytes": 6460,
+      "sha256": "253a8180e80a287d4a39c2dcae9ac623fedcd718be1b67ded33adf0b3fe7c2b1"
+    },
+    "tests/unit/scaffold/test_linux_brain_cli_control.py": {
+      "git_blob": "68f8240b863c5fed94b134722e52b07f53dbf136",
+      "bytes": 4622,
+      "sha256": "f5180617b94aab6fad0fae585bb1fc269a9f42abf1348d46b600884f92270de6"
+    },
+    "tests/unit/scaffold/test_linux_cli_incident_retire.py": {
+      "git_blob": "ce7c29071b9ff7e1250efe21e7ad6db33bcaed1a",
+      "bytes": 9507,
+      "sha256": "3931531c7e01903b5abcb74450c712243fd7073b0f60d9eab392cb59b0f86d20"
+    },
+    "tests/unit/scaffold/test_linux_gate_precondition.py": {
+      "git_blob": "f619411d06f5f4979e8d6d36cadfc1e9a7bc48fb",
+      "bytes": 108238,
+      "sha256": "78f04456de897c50b4d5579dcaadb331720d71348109ec50dce8309d00230501"
+    },
+    "tests/unit/scaffold/test_linux_gate_retire.py": {
+      "git_blob": "f1577221bb216aa340e4ec93c1ff512255094ab4",
+      "bytes": 70914,
+      "sha256": "edb8bd26def5c40f3b92804cf72f09c4bef86e0a75cfdf8706d6ab7480958ee3"
+    },
+    "tests/unit/scaffold/test_linux_gate_router.py": {
+      "git_blob": "e37cce9540612f54e39ffbf88f2d6eb6767488ff",
+      "bytes": 231590,
+      "sha256": "a48187650242258f02b1221d340f2fdf67e8fd80d851bab80d10c3da4d352e5f"
+    },
+    "tests/unit/service/test_admin_composition.py": {
+      "git_blob": "fff277abc1a204ffe585f52a4dd103cca6f0dcdf",
+      "bytes": 46338,
+      "sha256": "753062fb3bdd6b9d0b0b8ee4ca29fc955764bdeb1c7997e7a60c305e7c3fa457"
+    },
+    "tests/unit/service/test_admin_reads.py": {
+      "git_blob": "00d36172943440f8dfb726cd69cd6d80cb1bb488",
+      "bytes": 32340,
+      "sha256": "f3cb45c6999c4543190bdf875571af7d9cd41a9a057ed813d12a5d17bbe7e42d"
+    },
+    "tests/unit/service/test_admin_wire.py": {
+      "git_blob": "2d99fb097e07aa3989e335e7afe3175102609403",
+      "bytes": 15242,
+      "sha256": "fac1501d2e29ddfdab3ee8fd3eb0a68484b889c58803fd158fe5aaeea55b7d73"
+    },
+    "tests/unit/service/test_app.py": {
+      "git_blob": "6895e54c095eb9167460c350b9dea0d4be344efd",
+      "bytes": 65055,
+      "sha256": "2625bf3a29ef8233630e9ae0346b44878bc5d7a5599df572b8525e0fb774c90b"
+    },
+    "tests/unit/service/test_production_execution_inputs.py": {
+      "git_blob": "718028988597cf732d85479c4586ac5472014231",
+      "bytes": 7405,
+      "sha256": "2dc77ae9c1a02ba0b58844dd1e21aea718a5bb3274b7198c05e26eae8abfb858"
+    },
+    "tests/unit/service/test_server_admin.py": {
+      "git_blob": "3f3d816a2fe15497eab33145ca5ab0b13fdbca2d",
+      "bytes": 11702,
+      "sha256": "715baf109ff4c25fbccd0d2439d73841eaba6232c63ed702b44b704eb979a0ce"
+    },
+    "tests/unit/service/test_trade_core_dispatch.py": {
+      "git_blob": "5fec29f62f08d4f1627fc1012162ef19068a508e",
+      "bytes": 2241,
+      "sha256": "0822c2aca96ca9048fa7aa6925fe91cf78ce7596f2a60c23340a87ac087eaa19"
+    },
+    "tests/unit/service/trade_core_native_controls.py": {
+      "git_blob": "b41599e9001a1d566430852e94f0ee2a2fd492aa",
+      "bytes": 36050,
+      "sha256": "9bdd0135d628176c6373a390d9d37d8e90e2cafb59ca1acc9a6b9696fcdd1933"
+    },
+    "tests/unit/store/test_market_schema.py": {
+      "git_blob": "ee928b8c5940e717831bb67b373958d8d54fcd50",
+      "bytes": 29450,
+      "sha256": "e8d3ba3c72dd35df25314c1883536a7565ecfd1ad2a89ec56e63a6a3fbf70320"
+    }
+  },
+  "evidence": {
+    "activation_terminal": {
+      "path": ".cache/integration/p6-activation-pipeline-01a20b61/MILESTONE-TERMINAL-RECEIPT.json",
+      "sha256": "2bd3ee765a594b59af387cd6c46a516260e2d561dddce38898bf7ea67bd5c924",
+      "bytes": 10993
+    },
+    "activation_review": {
+      "path": ".cache/integration/p6-activation-pipeline-01a20b61/final43-followup-repair-v1/independent-review.json",
+      "sha256": "e449603b91789983c837884925b18f98b4e4bb828009836bf9f38641fc4779dc",
+      "bytes": 19844
+    },
+    "native_source8_review": {
+      "path": ".cache/integration/p6-core-trade-native-01a20b61/union-vendor-v2/independent-review.json",
+      "sha256": "750b325e6b05f5869060b6e208a2a5bbd43c520ad0cec6dcc20085f39927ab60",
+      "bytes": 15740
+    },
+    "current_native_binding": {
+      "path": ".cache/integration/p6-core-trade-native-01a20b61/e900-binding-audit-v1/REPORT.json",
+      "sha256": "b27bdb283472d06f9ef6d3e00f9d05a6780ab7bec43faa56ef1e69287963c422",
+      "bytes": 6305
+    },
+    "native_binding_manifest": {
+      "path": ".cache/integration/p6-core-trade-native-01a20b61/e900-binding-audit-v1/MANIFEST.json",
+      "sha256": "a86745d7db5108723ed2b16705e79432ec98b6ec69c785b23eeb6f7ff5ab5217",
+      "bytes": 1798
+    },
+    "actual_clock_review": {
+      "path": ".cache/integration/p6-cli-disposition-adoption-01a20b61/central-clock-v1/independent-review.json",
+      "sha256": "07f076f4045b39cfc9a7310c1137bc1d9ed35576eb9015bf51fcc753ce929699",
+      "bytes": 4166
+    },
+    "literal_repair_proof": {
+      "path": ".cache/integration/p6-phase-join-01a20b61/literal-oracle-repair-v1/SOURCE-PROOF.json",
+      "sha256": "e9127dff2786b4e52053b7fbcbdc2b0901c61fa3c60de6e8e58f810156816946",
+      "bytes": 762
+    },
+    "frozen_full_static_terminal": {
+      "path": ".cache/integration/p6-phase-join-01a20b61/a4ab-static-v1/TERMINAL.json",
+      "sha256": "5ba4c1d73793aba6d6cf4a6fa65fc3b21f96f7db89dd986743c1992c75c44743",
+      "bytes": 637
+    },
+    "light_oracle_diagnostic_archive": {
+      "path": ".cache/integration/diagnostics/DIAG-P6-A4AB-ORACLES-B/archive-proof.json",
+      "sha256": "aca97bc6d1a99ee1cb567c8ab11dd158e5e0fbab964f4c4872714f072419c43e",
+      "bytes": 594
+    }
+  },
+  "full_current_selected_scope": {
+    "B": [
+      "tests/architecture",
+      "tests/hardening",
+      "tests/safebox/approve",
+      "tests/safebox/attestd/test_export_owner.py",
+      "tests/safebox/attestd/test_root_publish.py",
+      "tests/safebox/consent",
+      "tests/safebox/frozen",
+      "tests/safebox/gate",
+      "tests/safebox/guard",
+      "tests/safebox/test_bound_start.py",
+      "tests/safebox/test_charter.py",
+      "tests/safebox/test_existing_state_startup.py",
+      "tests/safebox/test_ledger_genesis.py",
+      "tests/safebox/test_root_initialization_transport.py",
+      "tests/safebox/test_unrestored_root_runtime.py",
+      "tests/safebox/vault/test_init_owner.py",
+      "tests/safebox/vault/test_state_binding.py",
+      "tests/safebox/vault/test_state_binding_custody.py",
+      "tests/unit/adapters/binance/test_recon_reads.py",
+      "tests/unit/adapters/binance/test_user_stream.py",
+      "tests/unit/deploy/test_account_operation_policy_projection.py",
+      "tests/unit/deploy/test_adv12_keyowner.py",
+      "tests/unit/deploy/test_adv12_pins.py",
+      "tests/unit/deploy/test_brain_child_census.py",
+      "tests/unit/deploy/test_brain_clock_daemon_relay.py",
+      "tests/unit/deploy/test_brain_clock_observer.py",
+      "tests/unit/deploy/test_brain_clock_observer_lifecycle.py",
+      "tests/unit/deploy/test_brain_helper_barrier.py",
+      "tests/unit/deploy/test_brain_image.py",
+      "tests/unit/deploy/test_brain_installation_owner.py",
+      "tests/unit/deploy/test_brain_native_census_diagnostic.py",
+      "tests/unit/deploy/test_brain_offline_release.py",
+      "tests/unit/deploy/test_brain_release.py",
+      "tests/unit/deploy/test_brain_runner_release_access.py",
+      "tests/unit/deploy/test_brain_runtime_policy.py",
+      "tests/unit/deploy/test_brain_status_cancel_native.py",
+      "tests/unit/deploy/test_brain_version_cold_start.py",
+      "tests/unit/deploy/test_brain_version_startup.py",
+      "tests/unit/deploy/test_cli_image_file_modes.py",
+      "tests/unit/deploy/test_cli_release_transport.py",
+      "tests/unit/deploy/test_container_checks.py",
+      "tests/unit/deploy/test_entrypoint_static.py",
+      "tests/unit/deploy/test_image_channel_profile.py",
+      "tests/unit/deploy/test_image_context.py",
+      "tests/unit/deploy/test_image_portal_bootstrap.py",
+      "tests/unit/deploy/test_image_registry_metadata.py",
+      "tests/unit/deploy/test_image_release_coupling.py",
+      "tests/unit/deploy/test_image_role_kernel_view.py",
+      "tests/unit/deploy/test_image_supervisor.py",
+      "tests/unit/deploy/test_release_schema_observation.py",
+      "tests/unit/deploy/test_safebox_bootstrap_context.py",
+      "tests/unit/deploy/test_safebox_init_custody.py",
+      "tests/unit/deploy/test_safebox_init_root.py",
+      "tests/unit/deploy/test_safebox_initialization.py",
+      "tests/unit/deploy/test_safebox_pair_client.py",
+      "tests/unit/deploy/test_safebox_proc_metadata.py",
+      "tests/unit/deploy/test_safebox_role.py",
+      "tests/unit/deploy/test_safebox_web.py",
+      "tests/unit/deploy/test_sbox_health.py",
+      "tests/unit/deploy/test_sbox_release.py",
+      "tests/unit/deploy/test_sbox_source_preparation_kit.py",
+      "tests/unit/deploy/test_sbox_tls_control.py",
+      "tests/unit/deploy/test_si9_route_b_controls.py",
+      "tests/unit/deploy/test_si9b_no_healthcheck.py",
+      "tests/unit/deploy/test_supervisor.py",
+      "tests/unit/safebox/test_tls_initialization.py",
+      "tests/unit/scaffold/test_linux_brain_approved_control.py",
+      "tests/unit/scaffold/test_linux_brain_cli_control.py",
+      "tests/unit/scaffold/test_linux_cli_incident_retire.py",
+      "tests/unit/scaffold/test_linux_cli_install_control.py",
+      "tests/unit/scaffold/test_linux_gate.py",
+      "tests/unit/scaffold/test_linux_gate_precondition.py",
+      "tests/unit/scaffold/test_linux_gate_retire.py",
+      "tests/unit/scaffold/test_linux_gate_retire_program.py",
+      "tests/unit/scaffold/test_linux_gate_router.py",
+      "tests/unit/scaffold/test_linux_gate_serial.py",
+      "tests/unit/scaffold/test_linux_si9_root_control.py",
+      "tests/unit/scaffold/test_root_namespace_view.py",
+      "tests/unit/service/test_brain_installation.py"
+    ],
+    "A": [
+      "tests/safebox/attestd/test_export_owner.py",
+      "tests/safebox/attestd/test_root_publish.py",
+      "tests/safebox/gate/test_root_export_tls_frame.py",
+      "tests/safebox/gate/test_si5c_system.py",
+      "tests/unit/deploy/test_adv12_keyowner.py",
+      "tests/unit/deploy/test_adv12_pins.py",
+      "tests/unit/deploy/test_image_context.py",
+      "tests/unit/deploy/test_safebox_bootstrap_context.py",
+      "tests/unit/deploy/test_safebox_init_custody.py",
+      "tests/unit/deploy/test_safebox_init_root.py",
+      "tests/unit/deploy/test_safebox_initialization.py",
+      "tests/unit/deploy/test_safebox_pair_client.py",
+      "tests/unit/deploy/test_safebox_proc_metadata.py",
+      "tests/unit/deploy/test_safebox_web.py",
+      "tests/unit/deploy/test_sbox_release.py",
+      "tests/unit/deploy/test_sbox_tls_control.py",
+      "tests/unit/deploy/test_si9_route_b_controls.py",
+      "tests/unit/safebox/test_tls_initialization.py",
+      "tests/unit/scaffold/test_linux_brain_approved_control.py",
+      "tests/unit/scaffold/test_linux_brain_cli_control.py",
+      "tests/unit/scaffold/test_linux_cli_incident_retire.py",
+      "tests/unit/scaffold/test_linux_cli_install_control.py",
+      "tests/unit/scaffold/test_linux_gate.py",
+      "tests/unit/scaffold/test_linux_gate_precondition.py",
+      "tests/unit/scaffold/test_linux_gate_retire.py",
+      "tests/unit/scaffold/test_linux_gate_retire_program.py",
+      "tests/unit/scaffold/test_linux_gate_router.py",
+      "tests/unit/scaffold/test_linux_gate_serial.py",
+      "tests/unit/scaffold/test_linux_si9_root_control.py",
+      "tests/unit/scaffold/test_root_namespace_view.py"
+    ]
+  },
+  "accepted_here": {
+    "full_static_python_files": 49,
+    "light_diagnostic_passed": 64,
+    "source43_final_focused_passed": 8,
+    "source43_mutants_killed": 6,
+    "current_native_input_static_binding_only": true
+  },
+  "not_accepted": {
+    "whole_affected_B_A": true,
+    "whole_native": true,
+    "default_portal_ca": true,
+    "whole_hub_core_portal": true,
+    "PAPER_durable_restart": true,
+    "phase_exits_11": true,
+    "release_or_deployment": true
+  },
+  "adoption_contract": [
+    "Ordinary exact-source merges/contextual ownership review only; no stale whole-file copy over current P5 financial or private Brain source.",
+    "Current public server preserves original private Brain/peer suffix; execution_bootstrap changes only released current metadata composition plus ONE display_rest=bundle.market join.",
+    "Market schema 0005_market is separately registered; keep current core0005_order_machine and existing financial guards.",
+    "Current native55/current closed cases preserve original historical80573/8bcc, Clock2 helper72f, original vendor approval, generic limits/deadlines/targets and actual ownership cleanup.",
+    "Artifact file pins describe the actual source inputs; they do not grant permission to overwrite other active owners or imply runtime acceptance."
+  ],
+  "true_remaining_dependencies": [
+    "P5 current2142/source8314 financial presend native predecessor/recheck repair and actual PAPER order/durability/restart/recovery remain P5-owned; reconcile latest actual carrier before final qualification.",
+    "Protected five market/scope assertions, original paper_guard_source collection and H3 schema fixture need P5 adoption/bounded release. Concrete remaining5/H3 cache proposals are already delivered, not adopted.",
+    "Protected P5 same-five-edge native_configuration import-cycle candidate requires P5 ownership/independent financial typing review and every real affected importer/PAPER gate; do not copy into older VERSION.",
+    "Source16 original DEFAULT Portal CA/Root0600 CSR/privateFD7/renewal/urgent Outbox implementation active on separate owner branch; NOT in this carrier.",
+    "Graph8 actual Hub/Core1001/Portal1002/deploy1003 native case/profile/metadata window implementation active separately; NOT in this carrier.",
+    "P7 sole actualb9 B2705/skip1 GREEN/A[] not required; incident transport identity profile failed before census, test2 HELD; no Root ACK/retire or borrowing. P6 test remains independently assigned.",
+    "Do not replay current full selected scope while original architecture/hardening known causes remain unfixed. Reuse unchanged GREEN, rerun changed inputs and required final whole gates/native after coherent current P5/P6 source.",
+    "All11 phase exits and applicable17-project obligations remain; final integrated review/one train/exact accepted image/release/deploy/startup verification required. Provider live user acts keep P7/P8 timing."
+  ],
+  "runtime_launched_by_delivery": false
+}

@@ -1,0 +1,21 @@
+{
+  "scope": "SAME_FIXED_TEST2_OFFICIAL_TARGET_COMMAND_AND_SOURCE_AND_IDENTITY/CWD; ONLY_HOST_INTERPRETER_DIFFERS",
+  "observations": [
+    {
+      "read_started_utc": "2026-11-24T13:31:09.834282+00:00",
+      "read_ended_utc": "2026-11-24T13:31:10.136309+00:00",
+      "process_exit": 0,
+      "stdout": "{\"python\": \"C:\\\\Python314\\\\python.exe\", \"ssh\": \"C:\\\\WINDOWS\\\\System32\\\\OpenSSH\\\\ssh.exe\", \"identity_reference\": \"C:\\\\Users\\\\NSDAA\\\\.ssh\\\\trader_vps_ed25519\", \"exit\": 0, \"stdout\": \"LINUX-GATE-TARGET trader-test2 0\\n\", \"census_dispatched\": false}\n",
+      "stderr": ""
+    },
+    {
+      "read_started_utc": "2026-11-24T13:31:10.136328+00:00",
+      "read_ended_utc": "2026-11-24T13:31:10.380512+00:00",
+      "process_exit": 0,
+      "stdout": "{\"python\": \"C:\\\\Users\\\\NSDAA\\\\CRYPTO\\\\.venv\\\\Scripts\\\\python.exe\", \"ssh\": \"C:\\\\WINDOWS\\\\System32\\\\OpenSSH\\\\ssh.exe\", \"identity_reference\": \"C:\\\\Users\\\\NSDAA\\\\.ssh\\\\trader_vps_ed25519\", \"exit\": 255, \"stdout\": \"root@172.31.0.4: Permission denied (publickey).\\n\", \"census_dispatched\": false}\n",
+      "stderr": ""
+    }
+  ],
+  "credential_material_read_or_copied": false,
+  "census_or_effects": false
+}

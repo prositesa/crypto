@@ -1,0 +1,181 @@
+949, in _native_io_cleanup
+    with pytest.raises(install.CliInstallError, match=r"^INSTALL_IO$") as caught:
+         ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/scratch/linux-gate-installed-role/DIAG-P7-NATIVE55-81DD-TEST2-20261124--role-f6ead8741072da43ee8fa67593c4c2c4/payload/pytest-9.1.1-py3-none-any.whl/_pytest/raises.py", line 711, in __exit__
+    raise AssertionError(self._fail_reason) from None
+AssertionError: 
+- INSTALL_IO
+?           -
++ INSTALL_IO
+- CLI_INSTALL_CLEANUP_RESIDUE:["claude","bin",".staging-2.1.292-68a4c8fd53c08a43160bd88f40230fc8"]
+Traceback (most recent call last):
+  File "/scratch/linux-gate-installed-role/DIAG-P7-NATIVE55-81DD-TEST2-20261124--role-f6ead8741072da43ee8fa67593c4c2c4/source/work/scripts/linux_gate.py", line 9661, in <module>
+    raise SystemExit(main())
+                     ~~~~^^
+  File "/scratch/linux-gate-installed-role/DIAG-P7-NATIVE55-81DD-TEST2-20261124--role-f6ead8741072da43ee8fa67593c4c2c4/source/work/scripts/linux_gate.py", line 9638, in main
+    return _dispatch(args)
+  File "/scratch/linux-gate-installed-role/DIAG-P7-NATIVE55-81DD-TEST2-20261124--role-f6ead8741072da43ee8fa67593c4c2c4/source/work/scripts/linux_gate.py", line 9569, in _dispatch
+    return handler(args)
+  File "/scratch/linux-gate-installed-role/DIAG-P7-NATIVE55-81DD-TEST2-20261124--role-f6ead8741072da43ee8fa67593c4c2c4/source/work/scripts/linux_gate.py", line 9549, in <lambda>
+    "router-role-inner": lambda args: router_role_inner_main(args.run),
+                                      ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "/scratch/linux-gate-installed-role/DIAG-P7-NATIVE55-81DD-TEST2-20261124--role-f6ead8741072da43ee8fa67593c4c2c4/source/work/scripts/linux_gate.py", line 8435, in router_role_inner_main
+    report = _root_role_case(module, job.root_control, fence, scope)
+  File "/scratch/linux-gate-installed-role/DIAG-P7-NATIVE55-81DD-TEST2-20261124--role-f6ead8741072da43ee8fa67593c4c2c4/source/work/scripts/linux_gate.py", line 8366, in _root_role_case
+    report = module.run_cli_install()
+  File "/scratch/linux-gate-installed-role/DIAG-P7-NATIVE55-81DD-TEST2-20261124--role-f6ead8741072da43ee8fa67593c4c2c4/source/work/scripts/linux_si9_root_control.py", line 4252, in run_cli_install
+    return cast("dict[str, Any]", module.run())
+                                  ~~~~~~~~~~^^
+  File "/scratch/linux-gate-installed-role/DIAG-P7-NATIVE55-81DD-TEST2-20261124--role-f6ead8741072da43ee8fa67593c4c2c4/source/work/scripts/linux_cli_install_control.py", line 655, in run
+    require(custody._wait(child, timer) == 0)  # noqa: SLF001 - original owned native wait
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/scratch/linux-gate-installed-role/DIAG-P7-NATIVE55-81DD-TEST2-20261124--role-f6ead8741072da43ee8fa67593c4c2c4/source/work/scripts/linux_cli_install_control.py", line 158, in require
+    raise RuntimeError("CLI_NATIVE_CONTROL_REFUSED")
+RuntimeError: CLI_NATIVE_CONTROL_REFUSED
+ROOT_ROLE_CLEANUP_UNCONFIRMED
+RECEIPT PROVEN_CLEAN_AND_UNCHANGED 81dd5fdb0 DIAG-P7-NATIVE55-81DD-TEST2-20261124
+{
+  "format": "p7.native55-component-orchestration.v1",
+  "head": "81dd5fdb01092ad4d593bc51253680e5f6a1044a",
+  "source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p7-native55-source-81dd-20261124",
+  "frozen": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P7-NATIVE55-81DD-TEST2-20261124",
+  "label": "DIAG-P7-NATIVE55-81DD-TEST2-20261124",
+  "target": "test2",
+  "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+  "router_reason": "Actual aarch64 Root UID, native installer physical ownership/cancellation and protected courier; component diagnostic only.",
+  "pytest_leg_accepted": false,
+  "phase_accepted": false,
+  "x86_prerequisites": {
+    "B": {
+      "result": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\P7-NATIVE55-81DD-B-20261124\\result.json",
+      "sha256": "8f88c58d87ce436ed38232cfaf6f03ab60261d58019852da4b89002ed29834da",
+      "label": "P7-NATIVE55-81DD-B-20261124",
+      "base": "6680ffb9fb9031a2554e5178874b230a86728fbf"
+    },
+    "A_required": [
+      "tests/safebox/gate/test_si5c_system.py",
+      "tests/unit/scaffold/test_linux_cli_install_control.py",
+      "tests/unit/scaffold/test_linux_gate.py",
+      "tests/unit/scaffold/test_linux_gate_precondition.py",
+      "tests/unit/scaffold/test_linux_gate_retire.py",
+      "tests/unit/scaffold/test_linux_gate_retire_program.py",
+      "tests/unit/scaffold/test_linux_gate_router.py",
+      "tests/unit/scaffold/test_linux_gate_serial.py",
+      "tests/unit/scaffold/test_linux_si9_root_control.py",
+      "tests/unit/scaffold/test_root_namespace_view.py"
+    ],
+    "A": {
+      "result": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\P7-NATIVE55-81DD-A-20261124\\result.json",
+      "sha256": "0de0a576593b73f02be006decb4e1569704892ccfb174176626187f7aa9cdd37",
+      "label": "P7-NATIVE55-81DD-A-20261124"
+    }
+  },
+  "payload_inputs": {
+    "status": "PREPARED_INPUTS_NOT_LIVE_VALIDATED",
+    "wheel_directory": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261117\\native-control\\wheels",
+    "expected_pins": [
+      {
+        "name": "pytest-9.1.1-py3-none-any.whl",
+        "sha256": "37a86b45efb9a47a61a36449063e8e18d0cab3161329fc099eb21783169c4f0c"
+      },
+      {
+        "name": "iniconfig-2.3.0-py3-none-any.whl",
+        "sha256": "f631c04d2c48c52b84d0d0549c99ff3859c98df65b3101406327ecc7d53fbf12"
+      },
+      {
+        "name": "packaging-26.3-py3-none-any.whl",
+        "sha256": "d7193f7c8e4e93f444fde0262bf90af30e16fa0ad0ad44cb553c87339b23cd1c"
+      },
+      {
+        "name": "pluggy-1.6.0-py3-none-any.whl",
+        "sha256": "e920276dd6813095e9377c0bc5566d94c932c33b27a3e3945d8389c374dd4746"
+      },
+      {
+        "name": "pygments-2.21.0-py3-none-any.whl",
+        "sha256": "2363c69b61c4a97c838da3b130dcd6468f4848992b21a82f2a63ec34377137d9"
+      }
+    ],
+    "placement_receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\native55-fixed-wheel-placement.json",
+    "placement_receipt_sha256": "d3c50cdc4b62f6d88422e8c777fe637585cb43dc5d9e4da1a62047767c1c7bb3",
+    "placement_status": "FIVE_PINNED_WHEELS_PLACED_NOT_EXECUTED_OR_INSTALLED",
+    "actual_wheel_files_read": 0,
+    "live_wheel_validation_claimed": false,
+    "actual_validation_owner": "official linux_gate courier -> linux_cli_install_control.fresh_artifacts"
+  },
+  "status": "PRESERVED_UNCERTAINTY",
+  "leg_launched": true,
+  "worktree_removed": false,
+  "before": {
+    "utc": "2026-11-24T09:28:49Z",
+    "head": "81dd5fdb01092ad4d593bc51253680e5f6a1044a",
+    "tree": "cdd215517623bdd1e467bec8ebb1cdd3c2f51b12",
+    "detached": true,
+    "status_porcelain": [],
+    "tracked_files": 2610,
+    "tracked_index_sha256": "3db67ec3c067707d4d7caf09f1f8f10d4a401149e4f85c34bfe68694741f519a"
+  },
+  "load_before": {
+    "kind": "OUTSIDE_PRODUCT_HORIZON_TARGET_LOAD_AND_MEMORY",
+    "phase": "before",
+    "started_utc": "2026-11-24T09:28:50.286455+00:00",
+    "ended_utc": "2026-11-24T09:28:50.878818+00:00",
+    "target": {
+      "name": "test2",
+      "hostname": "trader-test2",
+      "host": "root@172.31.0.4",
+      "lock": "root@172.31.0.4:/data/test-runs/.runner.lock"
+    },
+    "command": "cat /proc/loadavg /proc/meminfo",
+    "timeout_s": 15,
+    "exit": 0,
+    "stdout": "0.98 1.06 1.15 2/365 5714\nMemTotal:       16409944 kB\nMemFree:         1071904 kB\nMemAvailable:   15265636 kB\nBuffers:         1479648 kB\nCached:         10741596 kB\nSwapCached:            0 kB\nActive:          6916468 kB\nInactive:        5713304 kB\nActive(anon):     410152 kB\nInactive(anon):      304 kB\nActive(file):    6506316 kB\nInactive(file):  5713000 kB\nUnevictable:         168 kB\nMlocked:               0 kB\nSwapTotal:             0 kB\nSwapFree:              0 kB\nDirty:               400 kB\nWriteback:             0 kB\nAnonPages:        399264 kB\nMapped:            49720 kB\nShmem:              1676 kB\nKReclaimable:    2258928 kB\nSlab:            2564552 kB\nSReclaimable:    2258928 kB\nSUnreclaim:       305624 kB\nKernelStack:        6032 kB\nPageTables:         3040 kB\nNFS_Unstable:          0 kB\nBounce:                0 kB\nWritebackTmp:          0 kB\nCommitLimit:     8204972 kB\nCommitted_AS:     637708 kB\nVmallocTotal:   135290290112 kB\nVmallocUsed:       18268 kB\nVmallocChunk:          0 kB\nPercpu:             4992 kB\nAnonHugePages:    212992 kB\nShmemHugePages:        0 kB\nShmemPmdMapped:        0 kB\nFileHugePages:         0 kB\nFilePmdMapped:         0 kB\n",
+    "loadavg_line": "0.98 1.06 1.15 2/365 5714",
+    "memory_source": "/proc/meminfo",
+    "memory_kib": {
+      "MemTotal": 16409944,
+      "MemFree": 1071904,
+      "MemAvailable": 15265636
+    },
+    "memory_scope": "Public kernel proc memory metadata; no cgroup limit claim",
+    "causal_performance_comparison": false
+  },
+  "load_after": {
+    "kind": "OUTSIDE_PRODUCT_HORIZON_TARGET_LOAD_AND_MEMORY",
+    "phase": "after",
+    "started_utc": "2026-11-24T09:46:06.374085+00:00",
+    "ended_utc": "2026-11-24T09:46:06.534229+00:00",
+    "target": {
+      "name": "test2",
+      "hostname": "trader-test2",
+      "host": "root@172.31.0.4",
+      "lock": "root@172.31.0.4:/data/test-runs/.runner.lock"
+    },
+    "command": "cat /proc/loadavg /proc/meminfo",
+    "timeout_s": 15,
+    "exit": 0,
+    "stdout": "1.20 1.07 1.05 3/362 5767\nMemTotal:       16409944 kB\nMemFree:          922416 kB\nMemAvailable:   15268764 kB\nBuffers:         1483072 kB\nCached:         10882164 kB\nSwapCached:            0 kB\nActive:          6932456 kB\nInactive:        5842768 kB\nActive(anon):     411596 kB\nInactive(anon):      304 kB\nActive(file):    6520860 kB\nInactive(file):  5842464 kB\nUnevictable:         168 kB\nMlocked:               0 kB\nSwapTotal:             0 kB\nSwapFree:              0 kB\nDirty:               112 kB\nWriteback:             0 kB\nAnonPages:        400188 kB\nMapped:            47632 kB\nShmem:              1676 kB\nKReclaimable:    2267536 kB\nSlab:            2573628 kB\nSReclaimable:    2267536 kB\nSUnreclaim:       306092 kB\nKernelStack:        5984 kB\nPageTables:         2936 kB\nNFS_Unstable:          0 kB\nBounce:                0 kB\nWritebackTmp:          0 kB\nCommitLimit:     8204972 kB\nCommitted_AS:     637628 kB\nVmallocTotal:   135290290112 kB\nVmallocUsed:       18220 kB\nVmallocChunk:          0 kB\nPercpu:             4992 kB\nAnonHugePages:    215040 kB\nShmemHugePages:        0 kB\nShmemPmdMapped:        0 kB\nFileHugePages:         0 kB\nFilePmdMapped:         0 kB\n",
+    "loadavg_line": "1.20 1.07 1.05 3/362 5767",
+    "memory_source": "/proc/meminfo",
+    "memory_kib": {
+      "MemTotal": 16409944,
+      "MemFree": 922416,
+      "MemAvailable": 15268764
+    },
+    "memory_scope": "Public kernel proc memory metadata; no cgroup limit claim",
+    "causal_performance_comparison": false
+  },
+  "error": "RuntimeError: native terminality/source/owned namespace retirement is unproven; preserve",
+  "after": {
+    "utc": "2026-11-24T09:46:06Z",
+    "head": "81dd5fdb01092ad4d593bc51253680e5f6a1044a",
+    "tree": "cdd215517623bdd1e467bec8ebb1cdd3c2f51b12",
+    "detached": true,
+    "status_porcelain": [],
+    "tracked_files": 2610,
+    "tracked_index_sha256": "3db67ec3c067707d4d7caf09f1f8f10d4a401149e4f85c34bfe68694741f519a"
+  },
+  "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+  "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P7-NATIVE55-81DD-TEST2-20261124.zip",
+  "archive_sha256": "e4bf5954f2a395c992114b6052362ea2595ad565e505f04ff8ed2b07c1587353",
+  "exit": 3
+}

@@ -1,0 +1,49 @@
+--- tests/unit/service/test_native_paper_order_records.py
++++ tests/unit/service/test_native_paper_order_records.py
+@@ -2065,8 +2065,7 @@
+     ) -> _Read:
+         if book is RiskBook.PAPER:
+             deadline = (
+-                self.market_reads.clock.monotonic_ns()
+-                + FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS
++                self.market_reads.clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS
+             )
+             await _refresh_native_reads_as_production(self.market_reads, keys, deadline)
+         return await super()._read(book, keys, accounts)
+@@ -3095,7 +3094,9 @@
+             case = active.case
+             key = chain.intent.instrument_key
+             previous_statistics = chain.reads.statistics[key]
+-            deadline = case.paper.owner.clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS
++            deadline = (
++                case.paper.owner.clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS
++            )
+             latest: dict[str, object] = {}
+             await _observe_market_as_production(chain, deadline, latest)
+             await _observe_market_unless_current_as_production(chain, deadline, latest)
+@@ -3119,12 +3120,20 @@
+                 previous_statistics = reading
+             requests = peer.requests_for(path)[before_requests:]
+             assert len(requests) == 2
+-            assert all(request.method == "GET" and not request.has_api_key_header for request in requests)
+-            assert observations[1].observation.body_available_mono_ns > observations[0].observation.body_available_mono_ns
++            assert all(
++                request.method == "GET" and not request.has_api_key_header for request in requests
++            )
++            assert (
++                observations[1].observation.body_available_mono_ns
++                > observations[0].observation.body_available_mono_ns
++            )
+             quote = chain.reads.quote(key)
+             assert quote is not None
+             assert quote.volume is not None
+-            assert quote.volume.as_of_utc_ns == observations[-1].observation.statistics.close_ms * NS_PER_MS
++            assert (
++                quote.volume.as_of_utc_ns
++                == observations[-1].observation.statistics.close_ms * NS_PER_MS
++            )
+             assert len(peer.requests_for(path)) == before_requests + 2
+             route = peer.routes[path]
+             try:
+
+

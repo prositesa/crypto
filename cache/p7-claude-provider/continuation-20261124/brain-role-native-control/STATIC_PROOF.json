@@ -1,0 +1,252 @@
+{
+  "format": "p7.cache-static-proof.v1",
+  "patch_sha256": "d79c31a752ca7d1cd2f481a3720891277f5bdf7d9488b942d4166c98a396687e",
+  "checks": [
+    {
+      "kind": "ast-logical-ruff",
+      "path": "scripts/linux_gate.py",
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "kind": "ast-logical-ruff",
+      "path": "scripts/linux_si9_root_control.py",
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "kind": "ast-logical-ruff",
+      "path": "tests/unit/scaffold/test_linux_brain_cli_control.py",
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "kind": "ast-logical-ruff",
+      "path": "tests/unit/scaffold/test_linux_gate_precondition.py",
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "kind": "ast-logical-ruff",
+      "path": "tests/unit/scaffold/test_linux_gate_retire.py",
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "kind": "ast-logical-ruff",
+      "path": "tests/unit/scaffold/test_linux_gate_router.py",
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "kind": "strict-mypy-shadow",
+      "dependency_checkout_head": "4177daafeb8bc5ec4c1b5c1b890641a857508b29",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\mypy.exe",
+        "--strict",
+        "--no-incremental",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\brain-role-native-control\\mypy-cache",
+        "--shadow-file",
+        "scripts/linux_gate.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\brain-role-native-control\\candidate\\scripts\\linux_gate.py",
+        "--shadow-file",
+        "scripts/linux_si9_root_control.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\brain-role-native-control\\candidate\\scripts\\linux_si9_root_control.py",
+        "--shadow-file",
+        "tests/unit/scaffold/test_linux_gate_precondition.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\brain-role-native-control\\candidate\\tests\\unit\\scaffold\\test_linux_gate_precondition.py",
+        "--shadow-file",
+        "tests/unit/scaffold/test_linux_gate_retire.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\brain-role-native-control\\candidate\\tests\\unit\\scaffold\\test_linux_gate_retire.py",
+        "--shadow-file",
+        "tests/unit/scaffold/test_linux_gate_router.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\brain-role-native-control\\candidate\\tests\\unit\\scaffold\\test_linux_gate_router.py",
+        "scripts/linux_gate.py",
+        "scripts/linux_si9_root_control.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\brain-role-native-control\\candidate\\tests\\unit\\scaffold\\test_linux_brain_cli_control.py",
+        "tests/unit/scaffold/test_linux_gate_precondition.py",
+        "tests/unit/scaffold/test_linux_gate_retire.py",
+        "tests/unit/scaffold/test_linux_gate_router.py"
+      ],
+      "exit": 0,
+      "stdout": "Success: no issues found in 6 source files\r\n",
+      "stderr": ""
+    },
+    {
+      "kind": "original-control-source-segments",
+      "changed_original_segments": [
+        "_ReleaseTrees",
+        "_release_payload",
+        "_release_recipe"
+      ],
+      "all_other_original_segment_count": 105,
+      "all_other_original_segments_byte_identical": true,
+      "protected_sha256": {
+        "ControlError": "dc4e253f4c5e7cbc756a199a63414f5a8a15114c14ac41d097f398b28a324216",
+        "require": "c950c8864febd122bb270903a959e50513a0f1fcc24fa8f05b767975ba70ac04",
+        "protected_hash": "5d7385f4bef1e512bb979c2793c93fece0eee6fc554cf0ab953e4804f9a28bf5",
+        "_role_hex": "eaeb7feec2d97da2078d43409fa8c32a00cbb0c582f1ce6b0139f03c37e50bc4",
+        "_role_source_name": "d4ae2137359090c72a6b943a6f250b0e5cadbe9a875fcfdacb1c95ad4baf4d2b",
+        "_role_pairs": "bd0aab897db47c0a10ca4c34e0ad5511f136d0f3019d92bbb53d41b750cf1ef3",
+        "role_payload_document": "4dfb28d0625bc4b8fa72ca6639677bf905ec902013c0e2c77e5206c7f9e0ef0f",
+        "_role_file_bytes": "bc5725753c55af4c0e4be07eaafaa2f17c8cbccc6aee2ae0ce9bcb7a0f2971b8",
+        "_OwnedPrefix": "a3e85bec95c7adbe5be5bee967ba196c33c01b5d4275d7c585f0de6880b6b3d5",
+        "_role_close": "b0fa31a589de08a8ee20b7f45a1532cad955813384189301391aa88195206eeb",
+        "_role_parent": "6836567615c5b1938e5b3c04dff184e0308084e91ee332228df1b153002e3082",
+        "_role_write": "195b35af7f90eeed6dc03421599b035de02641e8437bbe75770bd9fe1e3c8929",
+        "_RolePrefixes": "8ba5b067eb56c4ed7905fed7e8d07ea714a71474c82bf01fcdc71628b827c57d",
+        "_RoleChildren": "e6afba6d53aa907336d17e8d883e9519041146647117ee6e06a738d155d91443",
+        "_role_active": "e6d658354cf56fcc8409b44cc57699361970c1939b270a7c22ba0d643e455242",
+        "_role_source_data": "add60b546fb87d474e5c158a1c55b4e71df3b8d63b352891c94f815a1c9a45d9",
+        "_role_source_census": "666a657825a7ab9dbcc1fb4e3038b8613ccaf96624b7e21f3c1da827641bfc30",
+        "_role_package_census": "5e3f55736c2556fe22eed02b98538acc535e31ef7308022d794dd5606eb1310f",
+        "_role_directory_entries": "1cc492c23e89f0d1957252ea7e8d931c22baee2e263a97dcc852cac3d30a01e3",
+        "_role_retire_prefixes": "a43eb115e93f601decc6614ba988f42ff9aa28ed7cd52b41de3f00b22576fcf3",
+        "_role_environment": "fc3c09da055b4da2c057d3d0740592a6ee0a772ffe416c2c31317d2a1a9c414c",
+        "_role_execute": "70269747f4a3bda8d9608d30cdc8a25faf9248c1ced421edeaa65f8bf909fa57",
+        "_role_copy_cohort": "cfdb36bf169f27c375736bfd5c9fea9d63e9041e0df0150e2657192af68e45ae",
+        "_role_readonly": "0e5e13c95b98b85079c94faefc3384d53bd7e0f12c00c986130f1c849f5c3824",
+        "_role_install": "e51affb8c63811ec47bd2af1637043a23d6a098a75f1ce831081660129626ca4",
+        "_metadata_read": "3e2ce3abcd4a1533e16487e1a428700d735e8e94f4dc4e9f94f2d2931a893ab4",
+        "_metadata_retirement": "aeeb1b88a88b4493e4c2865c809001c8ffd77038f0be26b9ed6372db2cfa7285",
+        "_metadata_oracle_case": "1f26bdb2b33e080a96c44316c73b419bebe28f85a48fde6760edbd42a0e340c5",
+        "_metadata_oracle": "27531ce41f66cdb31fffc749d48df75bd9eeea08a3d3e3fa1b7d585e7d062d2e",
+        "_role_oracle": "619d7d7931a59fe3387a3eeb6bb1a6a41fc457fd1da1a220d2003c90f46a1cea",
+        "_adv12_receipt": "0b3a0ce685b161af789f4977d5301b3689e00e8a8902efa0b34493e482de91e3",
+        "_adv12_oracle": "aab604180907c7b8ec60baba75a17a54ef2afc83584ab639578374fa8c0061dc",
+        "_adv12_production_words": "4c7aec1a71b49a9c06e51b6e8720effeb594835115918ee6f5702d21c41714cf",
+        "_adv12_layout_record": "fb060b44cd886bcc4742f9c6181c7539c2a49bad6f7d01b4e735ca422e52d67f",
+        "_adv12_layout_retire": "5cb6d1e5ad861065105b29ff078bd99ab5d3c52f31b4048df2fc590099730f12",
+        "_RoleSignals": "f5086488d7861a29fa6bae326bc7e03805f1963799f2b66687b168b0f03c3a36",
+        "_role_uid_preabsence": "52aac57a1aa0b694f645a7107a2a298f8e4b7aeef269fcde92ee87db0a086b49",
+        "_role_retirement_record": "fab6265a7760fb4ba5c1fae0b2e38b8ff29648072788ca2ca9c8d06d0a669039",
+        "_adv12_layout_cleanup": "8eb9410a3b77e02a6f9ead2638aaf7f37a4c8771d4385ed684beea8bcd7090b0",
+        "_role_cleanup": "602d9b73d6b4a027c243fe00a4b881d54b648e2d6eac1346b55507de7a3f3fb9",
+        "run_installed_role": "1bb363765ec106be5fef675e16e9f60ee3f86d20c2a0ddee80ea10074e7313df",
+        "_ReleaseClock": "798e962bc77a303680d13b0ae26bb96783221abcb0775338bfff1ee54d06b341",
+        "_ReleaseSupervisor": "4a4f47b34984b7abd9162acfb38825d3a2f09b438ec668dcf57871c31d48d772",
+        "_ReleasePrefix": "eb5063547c4497b7b7256a163b95fa24a7f56bde401efe95a194431e6719b9d5",
+        "_ReleaseAnchor": "6fcdccc823fd83e914d8abebcf254b19dd10eea73ee6f83b8c611b2126fd9e8d",
+        "_release_gate": "23980cb615ef8586312cce35349f7ad361fa140c6f92e5f1f2f9fb97eea981a2",
+        "_release_modules": "69d50fd93e11b6983854f9a5c11d481e0c41c96d82d9431c16b1b2ee46e318b3",
+        "_release_pack_source": "e9cd46f2708713ba6b18cf0ac5d58e85d23956fd931ac1242ca1ea861896017e",
+        "_release_build_command": "4b3985ce5ad6f2e78a13c1db84ae8732a975c8c50677c9cbcf18f8ecdf066694",
+        "_release_backend": "414fe8534ee5e2bb8d266f4757944efb6077a5894c550ddd921860707d733037",
+        "_release_native_build": "77b644428cac7b6d640890b6b66758532305fbe1b4c4577abc428973ac8704e8",
+        "_release_stage_bytes": "4919b2e9067d5ef3ea026319a5bf98729176518aed5ebbdc9445a191cbd8291a",
+        "_release_stage_directory": "1537ce0606b68c26fe46bb73beb748356d27757c7977ee49744bff6cd7f5fbba",
+        "_release_drop": "ba7dfed35929cb7b44e7ac924f9f9ba15998ea59484e1458686a4fa92cef93b0",
+        "_release_native_child": "7c0ac17a0c1f4c63ddd903723181dcdf3d6be7bfb64638b5d916290d447bd783",
+        "_release_build_child": "05f48b3ea6f6eab0f6b590324dbf4668482cc6395e8a0d8aa94d4f2897535d4d",
+        "_release_build_start": "38bf4bb26d72fec89596138583816fa482d808011041944015325e2c067d77c8",
+        "_release_artifact_names": "6d20168a42157e1be430eae1549be48318c36a98faaea5bfdc0922c7db39ba65",
+        "_release_copy_artifacts": "8febd0749f7e395ba4bbd89767447b79a87a1a854447fe29c5e43fccc73ac181",
+        "_release_qualify": "8be7e27b1e53fa7c34735b2dc872a2ecba6a8a7b2d803e834905cdf9ed06b4cc",
+        "_release_register_build": "668278ef3717d179a3daaab64d8441d05b816a56f26f138cf03c66ecf3250b6a",
+        "_release_install_context": "a35a55b4de08c7975b111d19918ae566b5165c8531980d79c3176af41a862c18",
+        "_release_image": "8d88fe6a5482805d6cad2cbb59ffadad040644cfee8a7690e2b78b47224c44ce",
+        "_release_consumer_child": "09c9de7b24e8398271e22520a2073172ec4af80c47e953129e157fd6e78f122c",
+        "_release_consumer_start": "27401eb9059271d6ace3f46e36b393c167b19836747195e62d73aa57aab410df",
+        "_release_poll_observe": "b0ee88b3f8b06f6ff1eb0e75d770d133649720e3fb47becb820c9a7b54528fda",
+        "_release_observe": "7705640cb067115dee1ea1f94faed14942d1496ade1678f9d6846683c034e915",
+        "_release_cleanup": "bba87b5b711f566b42a3eb2e3cbb9839c19332e48c52daf3357758ef8e592df7",
+        "_release_entry": "c7683c84b52852423da1ea30cf4d19431b03b18bd7d7ca81ccc68bef4de3bca5",
+        "run_native_release": "c78cea652dd606b84285229aaa65337f89b50b8a6c4323088496fc38179a59dd",
+        "_child": "a18c732114cc9e6a37ac83368a19f57ffa2fbb997e4693324a3770ee249d6e75",
+        "_timer": "f36eaf4cea086f6b9362fe09aba94b6b0b9bf1a62564e3d8919cd2f0cdd4b16b",
+        "_ready": "d4235542e31393d40afb574d7b00377cde394e6fb1549a82a0a768d1ce97db4d",
+        "_wait": "cde9fb9c87c4af5e88619fcceeae721a08fde1cb320df6f217fd2c26c1e54ba3",
+        "_contain": "7b5354cc5f49518c5a112cb12c87ef5ba118a0ab2d36baa8665012c7dcae39d1",
+        "_retire": "657482861aaf1230d5a64e544dd13411db6b0b075447e6fddf85dc0a166b86a9",
+        "run": "bc9011756754c947b8df724cd932b711f47fc3f6c6abf0a64238a32ddfba7254",
+        "_route_b_tables_pinned": "4b6cdb30a57a7ba9942c18f0ee8e356a4af8171dae72278e4d7f947fad100e88",
+        "_route_b_oracle": "1dfde810ec1ed5a0b0336e6b9193a25d4617075d21d5570a9497ad892ded0bff",
+        "_route_b_receipt": "ad9904354f4618487aa7e14787d05ba862ea76c4f3faaa75c1292dd63f7f4b56",
+        "_route_b_drain": "3212dfd65d767fd313545c3e02095f70945dde4dbe31e533e0299eae7d48ebc6",
+        "run_route_b": "5b2b8cb014a127132cb0b8347549443061a5657805561118bb679fc90af93cdf",
+        "_derivative_canonical": "6c2cccb1c8fbf24869e544b4c605d094064f20365ede6dbd47358a5ac9c2319d",
+        "_derivative_id": "dccb493829d60cee8a89b748692a57421ef4583ff6cb7fdbb92b613acdad8612",
+        "_derivative_identity": "4aa6868e49977d581540a8572333877451706ab0624a10c02f90c3c83d462fcb",
+        "derivative_inputs": "c68a02b279634883a001c1892571d64653ba3ab1d7745cfe94f6921496f86f80",
+        "derivative_context": "2cfc454a352d11c6e2ac1505930bd5e794898624fbfe503d25887ccb011c8fd9",
+        "_derivative_live": "7e24864e180627b78b8d82fc6c7200f0a1f009ec49e060c86e6067165b60efde",
+        "_derivative_hash": "ffc6003b0e630765fc8de734e3d937bc652e4226ea871416cb731f16144643ed",
+        "_DerivativeFiles": "ca0bb86befa98607c5ab59e4d933f64f2e48d42996642c2d8097c29329d232b3",
+        "_derivative_sources": "9af80c82580b50ec9cce71bb27279bd1a5e714449b160f1617c615a57808d076",
+        "_derivative_source_hashes": "ce6ebbbdc5c8b07b3422275a154ef552ae12e2bd6597193a1c666764d79926c7",
+        "_derivative_child": "dc757460aee898483ced1a0f17f1a989000cea73e2f833a47c4fe1e036735ddd",
+        "_derivative_data": "d8f224af5bc5d17c696c54eb45a3c75e5a5af72e506a862a56ab218d5d647640",
+        "_derivative_output_data": "ff987b955544feaf69fefbc3d07e00f261be6015e1f29ff9834ec637daca6f0c",
+        "_derivative_output": "fc6bac1ff353b23152c5528bba42971729131a0c193ec9c1d945b1226c234110",
+        "_derivative_builder_valid": "8b581888cdd2f040c3931f8e44f2224f6155f035146e7c660fd7cac9b24bcc67",
+        "_derivative_output_valid": "2da917f243a658f3ba6addee3215792da2234d1f8b96be393e37b0d69e0fc432",
+        "derivative_findings": "0fce81f451980a827109126625d2e6dde7c60fea178169d5367f1d8a65966af0",
+        "_derivative_parent": "4d0b49f86316080b56ebea5222cd8b1c125d59ca7272560c7cb6f79f07924af8",
+        "_derivative_fork_entry": "29d1f3866bfc10ee4056b756191e1d95bba33433be56aa7ab547f10c1babca04",
+        "_derivative_retire": "ec30d85a9dfc233fc3cbd3706c8ef13077b680fe7d5f43f96597199debf39a86",
+        "run_derivative": "7d8d26b9f479decda23a0edf2e6ca7245f6e171053cab40cfb8e7c14b83116ea",
+        "main": "3734f2415bbd2364038fdca1ed7aa2ee3036a719b424445a1affa29cd541be29",
+        "run_cli_install": "a804bbea1dcd2fd67f3274229245339d767efc7c4e33d04fcf04bdf82379850a"
+      }
+    },
+    {
+      "kind": "native-on-exact-base",
+      "commands": [
+        {
+          "command": [
+            "git",
+            "apply",
+            "--check",
+            "--cached",
+            "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\brain-role-native-control\\brain-role-native-control.full-index.patch"
+          ],
+          "exit": 0,
+          "stdout": "",
+          "stderr": ""
+        }
+      ]
+    },
+    {
+      "kind": "binder-then-native-on-exact-base",
+      "commands": [
+        {
+          "command": [
+            "git",
+            "apply",
+            "--cached",
+            "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\brain-role-acceptance\\brain-role-cli-only.full-index.patch"
+          ],
+          "exit": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        {
+          "command": [
+            "git",
+            "apply",
+            "--check",
+            "--cached",
+            "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\brain-role-native-control\\brain-role-native-control.full-index.patch"
+          ],
+          "exit": 0,
+          "stdout": "",
+          "stderr": ""
+        }
+      ]
+    },
+    {
+      "kind": "actual-worktree-scope",
+      "tracked_source_changed": false,
+      "normal_git_index_changed": false,
+      "product_imports_or_tests_executed": false,
+      "ssh_or_native_jobs_started": false
+    }
+  ]
+}

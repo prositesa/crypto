@@ -1,0 +1,15 @@
+{
+  "utc": "2026-11-24T09:52:55.320692+00:00",
+  "source": "8a9fbaa6362605822bbd039cea93d5e175074291",
+  "source_changed": false,
+  "preparation_created": false,
+  "original_error": "R3 archive inventory/CRC changed",
+  "actual_cause": "Workflow expected14 manifest member rows to equal15 ZIP members, omitting embedded MANIFEST.json itself. CRC valid, exact original archive501e173a and all14 expected rows preserved.",
+  "repair": "Require exact14 rows plus one MANIFEST.json, verify embedded manifest byte-identical to pinned physical manifest before every row hash.",
+  "private_boundary_refusal": {
+    "source_changed": false,
+    "preparation_created": false,
+    "cause": "Unanchored BRAIN_PARENT_MODE: also matched the actual if comparison ending in colon. Exact line-declared constant exists; no product change.",
+    "repair": "Require newline-anchored BRAIN_PARENT_MODE: declaration, same on before/after, retain current private suffix bytes."
+  }
+}

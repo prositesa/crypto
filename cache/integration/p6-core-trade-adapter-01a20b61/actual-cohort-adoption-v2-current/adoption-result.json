@@ -1,0 +1,31 @@
+{
+  "status": "ACTUAL_PUBLIC_R3_AND_BOOTSTRAP_ADOPTED_RUFF_GREEN_INHERITED_MYPY_RED2",
+  "source_before": "8a9fbaa6362605822bbd039cea93d5e175074291",
+  "rows": {
+    "src/trader/sys/service/server.py": {
+      "before": "66e9eb0859b70832a0bdefb9b37b3db9387eb4390104526236a0d40138e4b62f",
+      "after": "76a44bed390b40e874f455b7d4a964a5a2ffffcaab414ead0d728c96a5152770"
+    },
+    "src/trader/sys/service/execution_bootstrap.py": {
+      "before": "fab87b5ac0c2c0cec71787fe36f6c82d112102660883cce40e10f2a5c877eb9b",
+      "after": "35954dd1b837865352e339848e0a84c925d52be2b87abcc23886e185f1d19577"
+    },
+    "tests/unit/service/trade_core_native_controls.py": {
+      "before": "NEW_PATH",
+      "after": "366a6a4fede9f106eca45c9987640df1583134f945c1dcff91c7ce2dcdf26f05"
+    },
+    "tests/unit/service/test_trade_core_dispatch.py": {
+      "before": "NEW_PATH",
+      "after": "0822c2aca96ca9048fa7aa6925fe91cf78ce7596f2a60c23340a87ac087eaa19"
+    }
+  },
+  "private_suffix_sha256": "2b6bbf68adf8959e957e5334e38e0849fe37e907e93080c668004b3166ab872b",
+  "bootstrap_inverse_byte_exact": true,
+  "peer_helpers_and_closed_uids_held": true,
+  "all_three_public_class_bodies_exact_reviewed_R3": true,
+  "patch_context_only_adaptation": "One existing ProviderId import was added as unchanged context and first hunk counts adjusted; every reviewed added/deleted line held. Current private CurrentStatusOwner/installation-retired additions retained.",
+  "earlier_preparation_refusals": "../actual-adoption-preflight-refusal.json and ../actual-cohort-adoption-v1/server.patch preserved: embedded manifest inventory, unanchored private delimiter, then old import context; no source changes before actual context adaptation.",
+  "runtime": "UNRUN; normal unit10 below peer-admission seam plus actual UID1000 denial, official allowed-UID native10 adapter prepared separately, full Hub/Portal/default integration still required",
+  "remaining_mypy": "Two inherited cancelled self-auth imports only; prior Core public3-vs5 error is gone, not a whole pre-gate GREEN.",
+  "phase_accepted": false
+}

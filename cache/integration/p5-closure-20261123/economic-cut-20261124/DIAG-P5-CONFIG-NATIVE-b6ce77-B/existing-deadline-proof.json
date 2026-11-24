@@ -1,0 +1,48 @@
+{
+  "scope": "EXISTING_BUFFERED_EVIDENCE_ONLY_NO_NEW_RUN",
+  "head": "b6ce771eb9a2afc8f7453c1c98895a6abaf089ef",
+  "deadline_ns": 248223520086807,
+  "claim_deadline_equals_physical_work_deadline": true,
+  "transaction_body_start_ns": 248223378899074,
+  "check_start_ns": 248223378927007,
+  "check_end_ns": 248223580889245,
+  "stage_start_ns": 248223379024406,
+  "stage_end_ns": 248223565447581,
+  "stage_returned": true,
+  "stage_exception": null,
+  "check_entry_remaining_ms": 141.1598,
+  "stage_return_past_deadline_ms": 45.360774,
+  "check_error_past_deadline_ms": 60.802438,
+  "descendants": [
+    {
+      "kind": "setting_parent",
+      "start_ns": 248223379043926,
+      "end_ns": 248223542413646,
+      "returned": true,
+      "exception": null
+    },
+    {
+      "kind": "configuration_current",
+      "start_ns": 248223379057513,
+      "end_ns": 248223379076819,
+      "returned": true,
+      "exception": null
+    },
+    {
+      "kind": "match_record",
+      "start_ns": 248223379083313,
+      "end_ns": 248223538729222,
+      "returned": true,
+      "exception": null
+    },
+    {
+      "kind": "activation_decode",
+      "start_ns": 248223379092593,
+      "end_ns": 248223500991577,
+      "returned": true,
+      "exception": null
+    }
+  ],
+  "interpretation": "Check entry precedes deadline. _system_stage returned normally after the physical deadline; original source then evaluates the four-predicate currentness block. Its actual monotonic deadline condition is independently sufficient by that point. This does not identify which earlier short-circuit predicates also changed; no financial/machine/lease movement is inferred.",
+  "input_raw_reports_sha256": "59b006950f120ac0dff33b424c452501d030a7b59f46108269785315463f26a6"
+}

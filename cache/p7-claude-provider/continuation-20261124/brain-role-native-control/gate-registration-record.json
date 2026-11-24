@@ -1,0 +1,114 @@
+{
+  "base": "81dd5fdb01092ad4d593bc51253680e5f6a1044a",
+  "owned_files": [
+    "scripts/linux_gate.py",
+    "tests/unit/scaffold/test_linux_gate_precondition.py",
+    "tests/unit/scaffold/test_linux_gate_router.py",
+    "tests/unit/scaffold/test_linux_gate_retire.py"
+  ],
+  "state": "FROZEN_SOURCE_ONLY_READY_FOR_OWNER_INTEGRATION",
+  "files": [
+    {
+      "path": "scripts/linux_gate.py",
+      "before_sha256": "80573aaa89a60cacfce724b81ab51e5bfd2367a131a0a85aaadfe106753aae8f",
+      "sha256": "1c531700311ac4fd05a718af02fdf4a2d24a2c9a783e09335a7ebdbbda93e9b6",
+      "before_lines": 9661,
+      "lines": 9908
+    },
+    {
+      "path": "tests/unit/scaffold/test_linux_gate_precondition.py",
+      "before_sha256": "cd9e3a429e151c8fb0610a3a1cb09600bb7c43afedf80ef7fe462dfc70090dd6",
+      "sha256": "083a841628c589426f5882c1d3e8ec00608dea106c92f7952aed49b01c462775",
+      "before_lines": 2496,
+      "lines": 2577
+    },
+    {
+      "path": "tests/unit/scaffold/test_linux_gate_router.py",
+      "before_sha256": "b4c071356467641f3f27ffdb0f291ac9c98224c5c2890cd371c740762647f2bd",
+      "sha256": "953e87351ae155874efb24e67d00f13c3b06b59652c172e25c7b26a13908c57b",
+      "before_lines": 4603,
+      "lines": 4922
+    },
+    {
+      "path": "tests/unit/scaffold/test_linux_gate_retire.py",
+      "before_sha256": "324abdd5f7f3146606b2cf12681a940dfac3f27d04b7c7fd143e01b4441339bf",
+      "sha256": "190df20de1f943460f54e55315b62e1422fb2997b0b27b44eec1bc8a1715e31b",
+      "before_lines": 1806,
+      "lines": 1806
+    }
+  ],
+  "patch_sha256": "b59c5d66b8f70e080526508c4887eae76fc7bd74311ae23c18b243eb26da93c5",
+  "new_gate_functions": [
+    "_brain_cli_image_refused",
+    "_brain_cli_reply_refused",
+    "brain_cli_native_findings"
+  ],
+  "report_fields_match_current_control": true,
+  "report_fields": [
+    "activated",
+    "approval_row_replacements",
+    "artifact_sha256",
+    "baseline_consumer",
+    "baseline_unbound",
+    "case",
+    "cleanup",
+    "consumer_children",
+    "derived_installer_sha256",
+    "duplicate_same_job",
+    "executed",
+    "fixture_approval_only",
+    "fixture_artifact_bytes",
+    "fixture_context_sha256",
+    "fixture_tar_sha256",
+    "foreign_operations_refused",
+    "format",
+    "image_children",
+    "installed_tree_sha256",
+    "machine",
+    "original_installer_sha256",
+    "phase_accepted",
+    "physical_tree_unchanged",
+    "production_release_accepted",
+    "python_version",
+    "removed_prefixes",
+    "resource_observations",
+    "restart_without_install",
+    "root_gid",
+    "root_pid",
+    "root_replies",
+    "root_uid",
+    "source_before_after_held",
+    "source_files",
+    "source_head",
+    "source_sha256",
+    "tree_pin_published"
+  ],
+  "static": {
+    "AST": "GREEN4",
+    "Ruff": "GREEN4",
+    "strict_mypy": "GREEN4 shadow-file, no-incremental",
+    "runtime": "UNRUN-PENDING-LINUX",
+    "mutations": "UNRUN-PENDING-LINUX"
+  },
+  "base_courier_semantics": "all_public=False permits existing denied/ignored filtering; all admitted public blobs remain, required13 is inclusion only",
+  "historical_release_case": "still absent from declarations and refused before S2/S3 effects",
+  "native55": "all source pins unchanged",
+  "test_or_mutant_recipes": [
+    {
+      "test": "test_brain_cli_job_is_one_closed_b_case_on_its_explicit_target",
+      "mutant": "remove BRAIN_CLI_NATIVE_CASE from the B-only leg check; A must be incorrectly admitted"
+    },
+    {
+      "test": "test_brain_cli_retirement_proves_data_bin_absent",
+      "mutant": "remove /data/bin from brain cleanup absence verification"
+    },
+    {
+      "test": "test_brain_cli_missing_public_closure_refuses_before_any_blob",
+      "mutant": "remove the required source metadata closure check; missing homes/verifier/lock reaches source reads"
+    },
+    {
+      "test": "test_brain_cli_native_report_rejects_unproven_native_or_promoted_facts",
+      "mutant": "skip one corresponding closed report/native witness relation"
+    }
+  ]
+}

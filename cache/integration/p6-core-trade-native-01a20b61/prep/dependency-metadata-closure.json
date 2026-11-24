@@ -1,0 +1,149 @@
+{
+  "kind": "static wheel METADATA evaluated for Linux aarch64 CPython3.14.8, no extras",
+  "distributions": {
+    "annotated-types": "0.8.0",
+    "anyio": "4.16.0",
+    "cffi": "2.1.1",
+    "cryptography": "50.0.2",
+    "h11": "0.16.0",
+    "httpcore2": "2.13.1",
+    "httpx2": "2.13.1",
+    "idna": "3.20",
+    "iniconfig": "2.3.0",
+    "packaging": "26.3",
+    "pluggy": "1.6.0",
+    "pycparser": "3.0",
+    "pydantic": "2.13.5",
+    "pydantic-core": "2.46.5",
+    "pygments": "2.21.0",
+    "pytest": "9.1.1",
+    "truststore": "0.10.4",
+    "typing-extensions": "4.16.0",
+    "typing-inspection": "0.4.4",
+    "websockets": "17.2"
+  },
+  "rows": [
+    {
+      "from": "anyio",
+      "requires": "idna>=2.8",
+      "present_version": "3.20",
+      "satisfied": true
+    },
+    {
+      "from": "anyio",
+      "requires": "typing_extensions>=4.16.0; python_version < \"3.15\"",
+      "present_version": "4.16.0",
+      "satisfied": true
+    },
+    {
+      "from": "cffi",
+      "requires": "pycparser; implementation_name != \"PyPy\"",
+      "present_version": "3.0",
+      "satisfied": true
+    },
+    {
+      "from": "cryptography",
+      "requires": "cffi>=2.0.0; platform_python_implementation != \"PyPy\"",
+      "present_version": "2.1.1",
+      "satisfied": true
+    },
+    {
+      "from": "httpcore2",
+      "requires": "h11>=0.16",
+      "present_version": "0.16.0",
+      "satisfied": true
+    },
+    {
+      "from": "httpcore2",
+      "requires": "truststore>=0.10",
+      "present_version": "0.10.4",
+      "satisfied": true
+    },
+    {
+      "from": "httpx2",
+      "requires": "anyio>=4.10; sys_platform != \"emscripten\"",
+      "present_version": "4.16.0",
+      "satisfied": true
+    },
+    {
+      "from": "httpx2",
+      "requires": "httpcore2==2.13.1; sys_platform != \"emscripten\"",
+      "present_version": "2.13.1",
+      "satisfied": true
+    },
+    {
+      "from": "httpx2",
+      "requires": "idna>=3.18",
+      "present_version": "3.20",
+      "satisfied": true
+    },
+    {
+      "from": "httpx2",
+      "requires": "truststore>=0.10; sys_platform != \"emscripten\"",
+      "present_version": "0.10.4",
+      "satisfied": true
+    },
+    {
+      "from": "pydantic",
+      "requires": "annotated-types>=0.6.0",
+      "present_version": "0.8.0",
+      "satisfied": true
+    },
+    {
+      "from": "pydantic",
+      "requires": "pydantic-core==2.46.5",
+      "present_version": "2.46.5",
+      "satisfied": true
+    },
+    {
+      "from": "pydantic",
+      "requires": "typing-extensions>=4.14.1",
+      "present_version": "4.16.0",
+      "satisfied": true
+    },
+    {
+      "from": "pydantic",
+      "requires": "typing-inspection>=0.4.2",
+      "present_version": "0.4.4",
+      "satisfied": true
+    },
+    {
+      "from": "pydantic-core",
+      "requires": "typing-extensions>=4.14.1",
+      "present_version": "4.16.0",
+      "satisfied": true
+    },
+    {
+      "from": "pytest",
+      "requires": "iniconfig>=1.0.1",
+      "present_version": "2.3.0",
+      "satisfied": true
+    },
+    {
+      "from": "pytest",
+      "requires": "packaging>=22",
+      "present_version": "26.3",
+      "satisfied": true
+    },
+    {
+      "from": "pytest",
+      "requires": "pluggy<2,>=1.5",
+      "present_version": "1.6.0",
+      "satisfied": true
+    },
+    {
+      "from": "pytest",
+      "requires": "pygments>=2.7.2",
+      "present_version": "2.21.0",
+      "satisfied": true
+    },
+    {
+      "from": "typing-inspection",
+      "requires": "typing-extensions>=4.15.0",
+      "present_version": "4.16.0",
+      "satisfied": true
+    }
+  ],
+  "failures": [],
+  "runtime": "UNRUN"
+}

@@ -1,0 +1,136 @@
+{
+  "kind": "STATIC_AST_AND_BYTES_ONLY",
+  "files": [
+    {
+      "path": "scripts/linux_gate.py",
+      "before_sha256": "80573aaa89a60cacfce724b81ab51e5bfd2367a131a0a85aaadfe106753aae8f",
+      "after_sha256": "e48605cdf27e5273cac84316a3ebb421331592863057dc46f2ce9a5e4d3a578d",
+      "after_bytes": 423201
+    },
+    {
+      "path": "scripts/linux_si9_root_control.py",
+      "before_sha256": "b5d08f5ece9842f2f72d81b4b98644ed771d97712d1ad021139949ff759e1ee8",
+      "after_sha256": "f1f016f71c5bc16396c8ef2c02c7782662c14b742c373f097070d6c7379edc04",
+      "after_bytes": 173660
+    },
+    {
+      "path": "scripts/linux_core_trade_control.py",
+      "before_sha256": "NEW_PATH",
+      "after_sha256": "6b7c46cac2a6e47898f4e8d67a423b194725d635f9053e1d6f6417390512e99c",
+      "after_bytes": 27915
+    }
+  ],
+  "changes": [
+    {
+      "path": "scripts/linux_gate.py",
+      "modified_functions": [
+        "RouterJob.__post_init__",
+        "RouterJob.step",
+        "_RootRoleFence.retire",
+        "_role_prepare_courier",
+        "_role_courier_inputs",
+        "_router_role_run",
+        "_root_role_case",
+        "router_role_inner_main",
+        "router_role_main",
+        "router_main",
+        "_parser"
+      ],
+      "added_functions": [
+        "_core_trade_control_module"
+      ],
+      "reader_source_before_after_held": true,
+      "all_existing_large_closed_program_strings_unchanged": [
+        "_PRECONDITION_CENSUS_SOURCE",
+        "_ROOT_NATIVE_NAMESPACE_SOURCE",
+        "_ROOT_ROLE_MKRUN"
+      ]
+    },
+    {
+      "path": "scripts/linux_si9_root_control.py",
+      "modified_functions": [],
+      "added_functions": [],
+      "reader_source_before_after_held": true,
+      "all_existing_large_closed_program_strings_unchanged": []
+    }
+  ],
+  "scenarios": [
+    "scalar_pages_and_detail",
+    "exact_page_revision_refusal",
+    "legacy_stream_is_unchanged",
+    "selected_details_all_tickers_and_global_listing",
+    "two_feed_loss_counts_and_contiguous_sequence",
+    "selected_listing_change_is_not_duplicated",
+    "selected_print_candle_interest_and_unavailable",
+    "partial_admission_retires_actual_acquired_resources",
+    "service_cancel_joins_feeds_and_borrows",
+    "blocked_native_writer_stops_pulling_and_retires"
+  ],
+  "scenario_count": 10,
+  "same_existing_scenarios_native_true": true,
+  "runtime": "UNRUN",
+  "readers": [
+    {
+      "base": "81dd5fdb01092ad4d593bc51253680e5f6a1044a",
+      "path": "scripts/linux_gate.py",
+      "sha256": "80573aaa89a60cacfce724b81ab51e5bfd2367a131a0a85aaadfe106753aae8f",
+      "current_same_reader_sha256": "80573aaa89a60cacfce724b81ab51e5bfd2367a131a0a85aaadfe106753aae8f"
+    },
+    {
+      "base": "81dd5fdb01092ad4d593bc51253680e5f6a1044a",
+      "path": "scripts/linux_si9_root_control.py",
+      "sha256": "b5d08f5ece9842f2f72d81b4b98644ed771d97712d1ad021139949ff759e1ee8",
+      "current_same_reader_sha256": "b5d08f5ece9842f2f72d81b4b98644ed771d97712d1ad021139949ff759e1ee8"
+    },
+    {
+      "base": "81dd5fdb01092ad4d593bc51253680e5f6a1044a",
+      "path": "scripts/linux_cli_install_control.py",
+      "sha256": "8bcc23e84254dc8ec82252cec7c1c57bc3116045b241ef791e6382f8aa07c94a",
+      "current_same_reader_sha256": "8bcc23e84254dc8ec82252cec7c1c57bc3116045b241ef791e6382f8aa07c94a"
+    },
+    {
+      "base": "81dd5fdb01092ad4d593bc51253680e5f6a1044a",
+      "path": "scripts/linux_uid_peer_fixture.py",
+      "sha256": "44a7202045b0c8c972800c9c0592c81477a38a9a11fdf42a5533fc9402b9c496",
+      "current_same_reader_sha256": "44a7202045b0c8c972800c9c0592c81477a38a9a11fdf42a5533fc9402b9c496"
+    },
+    {
+      "base": "81dd5fdb01092ad4d593bc51253680e5f6a1044a",
+      "path": "deps/locks/core.lock",
+      "sha256": "e3d5eaa542291557f7114ed200d28d1e321290fc54a366906751f6d1e041b06b",
+      "current_same_reader_sha256": "e3d5eaa542291557f7114ed200d28d1e321290fc54a366906751f6d1e041b06b"
+    },
+    {
+      "base": "81dd5fdb01092ad4d593bc51253680e5f6a1044a",
+      "path": "requirements-dev.lock",
+      "sha256": "abad368d815a2376cf3f04a07d92cac0a0616903ddd42aef41b867a2a43fe3a9",
+      "current_same_reader_sha256": "abad368d815a2376cf3f04a07d92cac0a0616903ddd42aef41b867a2a43fe3a9"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-trade-adapter-01a20b61\\directtests-v1\\tests\\unit\\service\\trade_core_native_controls.py",
+      "sha256": "366a6a4fede9f106eca45c9987640df1583134f945c1dcff91c7ce2dcdf26f05",
+      "reader_only": true
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-trade-adapter-01a20b61\\directtests-v1\\tests\\unit\\service\\test_trade_wire_page_capacity.py",
+      "sha256": "e2dedb134f622ad14151e0adefae9f45753207786ed3432857412705c5cc7655",
+      "reader_only": true
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-trade-adapter-01a20b61\\r3\\src\\trader\\sys\\service\\server.py",
+      "sha256": "f50194f237cfd348a53f202ef786707b9041def2642abc506fef4acf98c5b30a",
+      "reader_only": true
+    }
+  ],
+  "legacy_cli_module_held_sha256": "8bcc23e84254dc8ec82252cec7c1c57bc3116045b241ef791e6382f8aa07c94a",
+  "active_P7_packet": "NOT_OPENED_OR_MODIFIED",
+  "root_role_programs_and_constants_all_byteheld": [
+    "_ROOT_ROLE_CLEAN",
+    "_ROOT_ROLE_MKRUN",
+    "_ROOT_ROLE_RETIRE",
+    "_ROOT_ROLE_RUN_RE",
+    "_ROOT_ROLE_START"
+  ],
+  "static_merged_wheel_files": 1028,
+  "static_merged_expanded_bytes": 31340505
+}

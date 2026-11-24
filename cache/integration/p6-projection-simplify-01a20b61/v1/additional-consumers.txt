@@ -1,0 +1,30 @@
+8a9fbaa6362605822bbd039cea93d5e175074291:src/trader_domain/canonical_json.py:248:def health_canonical_check() -> None:
+8a9fbaa6362605822bbd039cea93d5e175074291:src/trader_domain/canonical_json.py:250:    if HEALTH_CANONICAL_ORIGINALS is not _HEALTH_CANONICAL_ORIGINALS:
+8a9fbaa6362605822bbd039cea93d5e175074291:src/trader_domain/canonical_json.py:346:_HEALTH_CANONICAL_ORIGINALS: Final = (
+8a9fbaa6362605822bbd039cea93d5e175074291:src/trader_domain/canonical_json.py:347:    health_canonical_check,
+8a9fbaa6362605822bbd039cea93d5e175074291:src/trader_domain/canonical_json.py:348:    health_canonical_check.__code__,
+8a9fbaa6362605822bbd039cea93d5e175074291:src/trader_domain/canonical_json.py:349:    health_canonical_check.__globals__,
+8a9fbaa6362605822bbd039cea93d5e175074291:src/trader_domain/canonical_json.py:351:        (key, health_canonical_check.__globals__.get(key, _HEALTH_CANONICAL_ABSENT))
+8a9fbaa6362605822bbd039cea93d5e175074291:src/trader_domain/canonical_json.py:352:        for key in health_canonical_check.__code__.co_names
+8a9fbaa6362605822bbd039cea93d5e175074291:src/trader_domain/canonical_json.py:353:        if key not in ("_HEALTH_CANONICAL_ORIGINALS", "HEALTH_CANONICAL_ORIGINALS")
+8a9fbaa6362605822bbd039cea93d5e175074291:src/trader_domain/canonical_json.py:355:    health_canonical_check.__closure__,
+8a9fbaa6362605822bbd039cea93d5e175074291:src/trader_domain/canonical_json.py:356:    tuple(cell.cell_contents for cell in health_canonical_check.__closure__ or ()),
+8a9fbaa6362605822bbd039cea93d5e175074291:src/trader_domain/canonical_json.py:359:HEALTH_CANONICAL_ORIGINALS: Final = _HEALTH_CANONICAL_ORIGINALS
+8a9fbaa6362605822bbd039cea93d5e175074291:src/trader_domain/contract_family.py:66:    MARKET_EXCHANGE_MODELS_ORIGINALS,
+8a9fbaa6362605822bbd039cea93d5e175074291:src/trader_domain/contract_family.py:714:def market_contract_family_check() -> None:
+8a9fbaa6362605822bbd039cea93d5e175074291:src/trader_domain/contract_family.py:763:_MARKET_CONTRACT_FAMILY_DEPENDENCIES: Final = (MARKET_EXCHANGE_MODELS_ORIGINALS,)
+8a9fbaa6362605822bbd039cea93d5e175074291:src/trader_domain/contract_family.py:802:        market_contract_family_check,
+8a9fbaa6362605822bbd039cea93d5e175074291:src/trader_domain/contract_family.py:809:MARKET_CONTRACT_FAMILY_ORIGINALS: Final = (
+8a9fbaa6362605822bbd039cea93d5e175074291:src/trader_domain/contract_family.py:810:    market_contract_family_check,
+8a9fbaa6362605822bbd039cea93d5e175074291:src/trader_domain/contract_family.py:811:    market_contract_family_check.__code__,
+8a9fbaa6362605822bbd039cea93d5e175074291:src/trader_domain/contract_family.py:812:    market_contract_family_check.__globals__,
+8a9fbaa6362605822bbd039cea93d5e175074291:src/trader_domain/contract_family.py:814:        (key, market_contract_family_check.__globals__.get(key, _MARKET_CONTRACT_FAMILY_ABSENT))
+8a9fbaa6362605822bbd039cea93d5e175074291:src/trader_domain/contract_family.py:815:        for key in market_contract_family_check.__code__.co_names
+8a9fbaa6362605822bbd039cea93d5e175074291:src/trader_domain/exchange_models.py:846:def market_exchange_models_check() -> None:
+8a9fbaa6362605822bbd039cea93d5e175074291:src/trader_domain/exchange_models.py:917:        market_exchange_models_check,
+8a9fbaa6362605822bbd039cea93d5e175074291:src/trader_domain/exchange_models.py:926:MARKET_EXCHANGE_MODELS_ORIGINALS: Final = (
+8a9fbaa6362605822bbd039cea93d5e175074291:src/trader_domain/exchange_models.py:927:    market_exchange_models_check,
+8a9fbaa6362605822bbd039cea93d5e175074291:src/trader_domain/exchange_models.py:928:    market_exchange_models_check.__code__,
+8a9fbaa6362605822bbd039cea93d5e175074291:src/trader_domain/exchange_models.py:929:    market_exchange_models_check.__globals__,
+8a9fbaa6362605822bbd039cea93d5e175074291:src/trader_domain/exchange_models.py:931:        (key, market_exchange_models_check.__globals__.get(key, _MARKET_EXCHANGE_MODELS_ABSENT))
+8a9fbaa6362605822bbd039cea93d5e175074291:src/trader_domain/exchange_models.py:932:        for key in market_exchange_models_check.__code__.co_names

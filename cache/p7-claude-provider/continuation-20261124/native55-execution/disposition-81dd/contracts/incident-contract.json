@@ -1,0 +1,126 @@
+{
+  "format": "p7.cli-incident-81dd-disposition-contract-audit.v1",
+  "status": "STATIC_CONTRACT_ONLY_NO_CENSUS_OR_EFFECT",
+  "source": "81dd5fdb01092ad4d593bc51253680e5f6a1044a",
+  "incident": {
+    "run": "DIAG-P7-NATIVE55-81DD-TEST2-20261124--role-f6ead8741072da43ee8fa67593c4c2c4",
+    "creation": {
+      "dev": 27,
+      "ino": 36966953
+    },
+    "target": {
+      "name": "test2",
+      "host": "root@172.31.0.4",
+      "port": 22,
+      "hostname": "trader-test2"
+    },
+    "failure_archive_sha256": "e4bf5954f2a395c992114b6052362ea2595ad565e505f04ff8ed2b07c1587353",
+    "current_remote_state": "UNOBSERVED_BY_THIS_TASK; original namespace/frozen MUST_PRESERVE"
+  },
+  "why_existing_clean_refuses": {
+    "case_flow": "linux_gate.py8362-8368: module.run_cli_install raises before fence.retire(cli=True). router_role_inner_main finally8269-8295 closes markerFD and releases ownflock without clearing unresolved record. result.json/namespace-census publication8451-8468 is skipped.",
+    "normal_clean": "_ROOT_ROLE_CLEAN5148-5153 refuses any uncertainty.json;5154 onward requires success namespace-census. Host cleanup5715-5732 substitutes allzero censusSHA when local census absent, so cleanup refusal is expected protection.",
+    "no_new_proof": "Fixture finally shutil.rmtree(root) is intended cleanup, not proof; fresh prove_removed required."
+  },
+  "reusable_primitives": [
+    {
+      "name": "_RootRoleScope",
+      "location": "scripts/linux_gate.py2574-2643",
+      "contract": "No-follow heldRoot ancestry /\u2192scratch\u2192linux-gate-installed-role\u2192exactrun; RootUID/GID, nongroup/otherwrite, private0700; verify named/held dev/ino/mode/uid/gid at everyedge. Fresh scope must equal known creation dev27/ino36966953."
+    },
+    {
+      "name": "_RootRoleFence.stat_identity / _root_role_remove_marker",
+      "location": "scripts/linux_gate.py2646-2672,2719-2730",
+      "contract": "Ninefields dev,ino,mode,uid,gid,nlink,size,mtime_ns,ctime_ns; before unlink marker must match heldFD+named ninefieldidentity and exactcanonical format/run bytes. Unlink+fsync only after whole preflight. ConstructorO_EXCL cannotadopt existingmarker; useprimitive withfreshheldFD, no fakeinstance."
+    },
+    {
+      "name": "require_retired_owner",
+      "location": "scripts/linux_gate.py5059-5091 unchangedCLEAN helper; copiedverbatimlegacy5963-5995",
+      "contract": "Rootowned0444 singlelink canonical bootstrap-owner keys format/run/dev/ino/pid/pgid/session/start_ticks/boot_id/namespaces; exactknownrun/rootidentity; pid=pgid=session, notcurrentprobe; freshboot and _native_namespace_view equality. pidfd_openESRCH or readableterminatedpidfd only; live/unknownrefuse. Parentowner absence isnot initialownerproof."
+    },
+    {
+      "name": "owner.json relationship",
+      "location": "scripts/linux_gate.py8198-8266",
+      "contract": "bootstrap-owner was rootinitialprocess before exec; actual inner exec matches it then writes owner.json {run,pid,pgid,leader_start}. Recovery should read both fresh, require canonical Root444singlelink and exact owner/start/pgrp relationship, then dead proof; do not use ownerabsence asdead."
+    },
+    {
+      "name": "fresh ownedgroup/session scan",
+      "location": "legacyfixedRETIRE6103-6124 pattern only; do not calllegacyhandler",
+      "contract": "After trustedinitialownerdead, bounded /proc UID/stat scan refuses any remaining original PGID/session, unreadable/malformedunknown. No signalling/killing/adopting. Leaderabsence alone cannotreplace original success ECHILD proof on failedcase."
+    },
+    {
+      "name": "CLI read_intent/read_created/prove_removed",
+      "location": "scripts/linux_cli_install_control.py292-408",
+      "contract": "Root0444singlelink no-follow bounded canonical intent andcreated journals with ninefield held/namechecks; same brain-cli-install-fixture-[a-f0-9]{8} name, createddev/ino positive. prove_removed requires actual /run/<journalname> lstat FileNotFoundError; existing/foreign/unknown/error refuseretirement, neverdeleteprefix basedonlyname."
+    },
+    {
+      "name": "_root_role_capture_namespace",
+      "location": "scripts/linux_gate.py8298-8331",
+      "contract": "Recursivenofollow metadata capture RootUID/GID; onlydirs, singlelinkregularfiles or singlelinksymlinks; linktargetrecorded; fullidentity checked aroundreads. Existing namespace-census presence refuses. Mustadd exact allowedlayout derivedfrom original immutable courier binding, not automaticallyauthorise arbitrary capturedforeignentries."
+    },
+    {
+      "name": "namespacecensus-before-marker pattern",
+      "location": "legacyfixedRETIRE6240-6287; _ROOT_ROLE_CLEAN5154-5213",
+      "contract": "While uncertainty stillblocks, capture all remaining namespace identities, remove exact markerrow from canonical expectednamespaceentries, write/fsync original linux-gate.role-namespace-census.v1 exclusively0444; only then conditionally retire marker. This is cleanup evidence, never casePASS. UnchangedCLEAN can consume fetched verifiedcensus SHA and exactcreation for bottomup conditional owneddeletion."
+    }
+  ],
+  "legacy_must_remain_byte_held": {
+    "entry": "router_role_retire_main6911-6934",
+    "refusal": "Only literal _RETIRE_RUN d856 ADV12 on defaulttest. Do not broaden run/target, repurpose command, change literal refusal, or call it with81dd.",
+    "new_case": "Separate one closedincident officiallinux_gate purpose dedicated to this literalrun/creation/test2."
+  },
+  "fresh_census_required_checks": [
+    "Current Root resuid/resgid, expectedtest2 hostname/aarch64/python native ABI, safe heldancestor/root identity; actual current boot/native namespace view equals trusted bootstrap.",
+    "Read exact staging.json canonical knowncreation; read initialbootstrap +owner +marker canonical bytes and stable ninefields; initial/owner must be provablydead and no oldgroup/session member mayremain.",
+    "Read both CLI journals fresh and call original prove_removed; record actualjournal name/dev/ino and actualabsence. Missing/unreadable/malformed journals areunknown, notabsence.",
+    "Originalbinding/snapshot/payload/role-manifest hashes must match retained originalcourier evidence. Source/payload subtree names must equal originalbinding allowedrows; rejectextra/missing/type/link/owner/metadata changes. Root-owned alone doesnot establish incidentownership.",
+    "Check fixed role/release globalprefixes and production/data prefixes required byoriginalpurpose asabsence withoutreading privateproductionbytes; neverdelete/reuse anyglobalprefix. Any live/foreign/changed/unknown state refuses.",
+    "Capture allownednamespace identities including marker; result.json and successnamespacecensus muststillbeabsent for this failedincident; any alternate completedlayout refuses thispurpose.",
+    "Freshread-onlycensus canonicalbytes+SHA must be recorded now. Current initial PID/boot/ns/marker/CLI journalname/namespace entries are UNKNOWN until that actualcensus; oldmetadata is not a new proof."
+  ],
+  "actual_concurrency_contract": {
+    "ordinary_RouterLock": "acquire2846-2887 always refuses unresolved marker. Neverrelax it or clear oldlockrecord asworkaround.",
+    "new_closed_recovery_admission": "Open existing native runnerlock with no-create/nofollow and take nonblockingflock only after validating exact retainedincidentrecord vsbootstrap/owner; refuseheld/live/foreign/changed. Preserve recordbytes/inode. Keep nativeconcurrency custody through retiring effects/cleanup or retain phase7reservation; do notrelease target until actual namespace cleanup terminalproof."
+  },
+  "proposed_root_ack_schema": {
+    "format": "linux-gate.cli-incident-root-ack.v1",
+    "purpose": "retire-cli-81dd-notes",
+    "run": "DIAG-P7-NATIVE55-81DD-TEST2-20261124--role-f6ead8741072da43ee8fa67593c4c2c4",
+    "target": {
+      "name": "test2",
+      "host": "root@172.31.0.4",
+      "port": 22,
+      "hostname": "trader-test2"
+    },
+    "creation": {
+      "dev": 27,
+      "ino": 36966953
+    },
+    "census_sha256": "ROOT_FILLS_ONLY_AFTER_FRESH_ACTUAL_CENSUS",
+    "recovery_source": {
+      "head": "ACTUAL_CURRENT_REVIEWED_TOOL_HEAD",
+      "tree": "ACTUAL_TREE",
+      "linux_gate_sha256": "ACTUAL_SOURCE_SHA",
+      "program_sha256": "ACTUAL_FIXED_INCIDENT_PROGRAM_SHA"
+    },
+    "decision": "RETIRE_EXACT_CENSUS"
+  },
+  "proposed_host_protocol": [
+    "Official newclosed census command: exacttargettest2/literalrun/knowncreation, fresh evidence directory, current reviewedsourceidentity; no mutation and no tool-created RootACK.",
+    "Root inspects actualcanonical census/refusals and writes exactACK schema only if fresh complete admissible. No sourceold81dd/currentnamespace identities are guessed.",
+    "Official retirecommand rechecks samecurrentsource/program and RootACKcensusSHA, reacquiresnativecustody, regeneratesfullfreshcensus and requiresbyteidentical/shaexact prior tofirstunlink; changed state =>refuse untouched.",
+    "Bounded conditionaltransition: alloriginalCLI effects provedretired; create/fsync namespacecensus while markerremains; conditional markerretirement; unchanged originalCLEAN exactcreation+census performs ownednamespace removal. Emitprogress on anyeffect/failure; FD retirementuncertainty staysfailure and retains evidence.",
+    "Host fetch/archive verifiedreports then only actual ROOT-ROLE-NAMESPACE-REMOVED + no unknowncleanup/FD state canrelease test2. Failedfixture/rootcomponent/phase acceptance remainsfalse."
+  ],
+  "deadlines_and_FD": "Reuse original bounded native2s timer/read limits/close-owned discipline; do notborrow production deadlines or busy-spin. Any FD-close uncertainty wins after all independent known closes; no numericFD retry.",
+  "operations": {
+    "source_edits": false,
+    "SSH": 0,
+    "jobs": 0,
+    "product_imports": 0,
+    "product_tests": 0,
+    "cleanup": 0,
+    "current_remote_census": false
+  },
+  "limit": "Contract proposal only, not a source implementation or approval to delete. Parent/P6 retains exactsourceownership/adoption/current integratedreview; RootACK follows actualfreshcensus only."
+}

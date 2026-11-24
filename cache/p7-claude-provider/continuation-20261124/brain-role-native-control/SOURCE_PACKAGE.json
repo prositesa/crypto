@@ -1,0 +1,70 @@
+{
+  "format": "p7.cache-source-proposal.v1",
+  "name": "original-brain-cli-native-channel-component",
+  "base_commit": "81dd5fdb01092ad4d593bc51253680e5f6a1044a",
+  "source_owner": "P6 original VERSION/shared IMAGE/linux_gate owner",
+  "external_dependency": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\brain-role-acceptance\\brain-role-cli-only.full-index.patch",
+    "sha256": "2b9fe6b6792811b7d0a422df6fa34eefa74a13d70177e8b18e643d6724b4aa20",
+    "notice": "55655ca3a5406c16fa869589e3321756f988237f",
+    "immutable": true
+  },
+  "paths": [
+    {
+      "path": "scripts/linux_gate.py",
+      "new_file": false,
+      "base_blob": "66efcfc23f37bcbd3e4f97271a8a59b1a5b436cd",
+      "target_blob": "6dae8a065fed0a83b1ebac33001102b4974f3a1f",
+      "base_sha256": "80573aaa89a60cacfce724b81ab51e5bfd2367a131a0a85aaadfe106753aae8f",
+      "target_sha256": "1c531700311ac4fd05a718af02fdf4a2d24a2c9a783e09335a7ebdbbda93e9b6"
+    },
+    {
+      "path": "scripts/linux_si9_root_control.py",
+      "new_file": false,
+      "base_blob": "15738d5d985604bd478580e90076fe75bc1c9031",
+      "target_blob": "35445714d0ba44b21ffe8401de45f2f4fe716efd",
+      "base_sha256": "b5d08f5ece9842f2f72d81b4b98644ed771d97712d1ad021139949ff759e1ee8",
+      "target_sha256": "5f5a66cc55cab9daf411151261a5cc9b6945e8d9a518fe2b4c33a7b0dcccb7d5"
+    },
+    {
+      "path": "tests/unit/scaffold/test_linux_brain_cli_control.py",
+      "new_file": true,
+      "base_blob": "0000000000000000000000000000000000000000",
+      "target_blob": "68f8240b863c5fed94b134722e52b07f53dbf136",
+      "base_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "target_sha256": "f5180617b94aab6fad0fae585bb1fc269a9f42abf1348d46b600884f92270de6"
+    },
+    {
+      "path": "tests/unit/scaffold/test_linux_gate_precondition.py",
+      "new_file": false,
+      "base_blob": "250de17d13147768e4d697bec888b11bcce593e7",
+      "target_blob": "92bd0d90bde900aa113857647b0bdc8fde4a1c13",
+      "base_sha256": "cd9e3a429e151c8fb0610a3a1cb09600bb7c43afedf80ef7fe462dfc70090dd6",
+      "target_sha256": "083a841628c589426f5882c1d3e8ec00608dea106c92f7952aed49b01c462775"
+    },
+    {
+      "path": "tests/unit/scaffold/test_linux_gate_retire.py",
+      "new_file": false,
+      "base_blob": "01023339f44cbdf810c6f701ec32594f90244dec",
+      "target_blob": "440903702936bd9720730ed38fdbaedeaf76d80e",
+      "base_sha256": "324abdd5f7f3146606b2cf12681a940dfac3f27d04b7c7fd143e01b4441339bf",
+      "target_sha256": "190df20de1f943460f54e55315b62e1422fb2997b0b27b44eec1bc8a1715e31b"
+    },
+    {
+      "path": "tests/unit/scaffold/test_linux_gate_router.py",
+      "new_file": false,
+      "base_blob": "36b717c969d93c54649dc56234ec516040944653",
+      "target_blob": "35c679cb50406ce32461d9e98d1919ead126de92",
+      "base_sha256": "b4c071356467641f3f27ffdb0f291ac9c98224c5c2890cd371c740762647f2bd",
+      "target_sha256": "953e87351ae155874efb24e67d00f13c3b06b59652c172e25c7b26a13908c57b"
+    }
+  ],
+  "patch": "brain-role-native-control.full-index.patch",
+  "patch_sha256": "d79c31a752ca7d1cd2f481a3720891277f5bdf7d9488b942d4166c98a396687e",
+  "qualification": "CACHE_STATIC_ONLY_PRODUCT_TESTS_UNRUN",
+  "known_unrepaired_gap": "Actual Dockerfile brain_account_homes.py=0555, while original _release_image_identity requires0644 for all CLI helper files; retain first actual Linux/native refusal before owner repair.",
+  "native_case": "brain-cli-installed",
+  "actual_runtime_accepted": false,
+  "production_release_accepted": false,
+  "phase_accepted": false
+}

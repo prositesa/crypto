@@ -1,0 +1,15 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/architecture/test_tripwires.py tests/hardening/h3/test_tripwire_mutations.py tests/unit/scaffold/test_owned_subprocess.py tests/unit/scaffold/test_public_deribit_recorder.py tests/unit/scaffold/test_public_market_history.py tests/unit/scaffold/test_public_market_reconcile.py tests/unit/scaffold/test_public_market_reconcile_loop.py tests/unit/scaffold/test_public_market_recorder.py tests/unit/scaffold/test_public_market_recorder_recovery.py tests/unit/scaffold/test_public_market_startup.py
+........................................................................ [ 13%]
+........................................................................ [ 27%]
+........................................................................ [ 41%]
+........................................................................ [ 55%]
+........................................................................ [ 69%]
+........................................................................ [ 83%]
+........................................................................ [ 97%]
+............                                                             [100%]
+516 passed in 436.83s (0:07:16)
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-24T09:44:23.922178+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 174952, "steps": {"snapshot": {"exit": 0, "seconds": 28.3, "tail": "{\"files\": 2520, \"directories\": 205, \"skipped\": 0}", "files": 2520, "directories": 205, "skipped": 0}, "install": {"exit": 0, "seconds": 3.0, "tail": ""}, "pytest-A": {"exit": 0, "seconds": 438.7, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 516}, "deselected": 0, "failures": [], "skips": {}, "skip_ids": {}}}}}
+GREEN QUAL-PUBLIC-6D2C-X86-A: pytest-A

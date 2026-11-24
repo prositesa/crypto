@@ -1,0 +1,321 @@
+{
+  "format": "p7.native55-notes-fixture-repair.v1",
+  "source": "81dd5fdb01092ad4d593bc51253680e5f6a1044a",
+  "status": "CACHE_CANDIDATE_ONLY_NOT_APPLIED_OR_TESTED",
+  "path": "tests/unit/deploy/test_brain_cli_install.py",
+  "base_sha256": "7bd0214e41b8e3ad9a8002bdebf060d812e4552b93e64769a3ea2e9f1e30e432",
+  "candidate_sha256": "217ed2a8853946409038fe65463619f2020697c0be2ca7aaad9220cff618e34e",
+  "error_contract": {
+    "path": "deploy/router/brain_cli_install.py",
+    "class_sha256": "5da210ce9619d0222afd63097173b6f82c37956829ba27b01c50131a6358123c",
+    "contract": "CliInstallError(ValueError) calls super(code), sets .code, .residue; .args==(code,), str(error)==code. Cleanup notes are independent BaseException notes; pytest.raises(match=...) includes those notes and is not the code-only contract.",
+    "source_changed": false
+  },
+  "measured_first_failure": {
+    "label": "DIAG-P7-NATIVE55-81DD-TEST2-20261124",
+    "site": "_native_io_cleanup second branch, original line1949",
+    "code": "INSTALL_IO",
+    "note": "CLI_INSTALL_CLEANUP_RESIDUE:[claude,bin,.staging-...]",
+    "actual_foreign_preservation": "expected; not a production defect",
+    "first_io_empty_debt_branch": "already reached and passed before measured failure; unchanged"
+  },
+  "changed_existing_definitions": [
+    "_native_io_cleanup",
+    "_native_creation_metadata_debt"
+  ],
+  "added_definitions": [
+    "test_native_cleanup_helpers_keep_code_and_notes_on_actual_private_files"
+  ],
+  "removed_definitions": [],
+  "inverse_is_byte_exact": true,
+  "original_other_definition_count_held": 118,
+  "previous_four_ordinary_repairs_and_firsterror_checks_held": [
+    "test_intake_job_refuses_changed_bundle_before_installation",
+    "test_close_all_refuses_success_after_close_failure",
+    "test_successful_publish_with_failed_retirement_is_not_success",
+    "test_walk_retires_following_when_previous_close_fails",
+    "_native_cli_install_main",
+    "_native_cancel_cleanup",
+    "_native_postrename_cancellation",
+    "_native_close_failure_retirement"
+  ],
+  "native_control_return_expressions": "byte/AST held in both changed helpers",
+  "native_main_and_55_controls": "native main byte-held; original55 controller names unchanged; no new native acceptance claims or invocation",
+  "reachable_native_helper_functions_audited": [
+    "_assert_deploy_entry",
+    "_assert_directory",
+    "_assert_intake",
+    "_assert_root_directory",
+    "_build",
+    "_cleanup_debt",
+    "_elf",
+    "_intake_paths",
+    "_intake_refused",
+    "_intake_stamps",
+    "_listing_row",
+    "_native_busy_and_digest",
+    "_native_cancel_cleanup",
+    "_native_cli_install_main",
+    "_native_close_failure_retirement",
+    "_native_creation_metadata_debt",
+    "_native_exact_parent_mode",
+    "_native_existing_target",
+    "_native_install_and_measure",
+    "_native_intake_file_refusals",
+    "_native_intake_install",
+    "_native_intake_parent_refusals",
+    "_native_intake_read_refusals",
+    "_native_intake_record_size",
+    "_native_intermediate_ancestors",
+    "_native_io_cleanup",
+    "_native_parent_refusals",
+    "_native_postrename_cancellation",
+    "_native_produce_intake",
+    "_native_race",
+    "_native_regular_file_parents",
+    "_native_reinstall",
+    "_open_watchdog",
+    "_parent_refused",
+    "_record_bytes",
+    "_record_fields",
+    "_row",
+    "_set_row",
+    "_stamp_fields"
+  ],
+  "all_native_pytest_raises_audit": [
+    {
+      "helper": "_native_exact_parent_mode",
+      "line_before": 1588,
+      "exception": "install.CliInstallError",
+      "match_before": "^INSTALL_PARENT$",
+      "audit": "EXPECTED_NO_NOTES: ordinary/root precondition, clean cleanup or read-only intake; no close/residue fault injected"
+    },
+    {
+      "helper": "_native_exact_parent_mode",
+      "line_before": 1591,
+      "exception": "install.CliInstallError",
+      "match_before": "^LIST_PARENT$",
+      "audit": "EXPECTED_NO_NOTES: ordinary/root precondition, clean cleanup or read-only intake; no close/residue fault injected"
+    },
+    {
+      "helper": "_native_exact_parent_mode",
+      "line_before": 1600,
+      "exception": "install.CliInstallError",
+      "match_before": "^INSTALL_PARENT$",
+      "audit": "EXPECTED_NO_NOTES: ordinary/root precondition, clean cleanup or read-only intake; no close/residue fault injected"
+    },
+    {
+      "helper": "_parent_refused",
+      "line_before": 1625,
+      "exception": "install.CliInstallError",
+      "match_before": "^INSTALL_PARENT$",
+      "audit": "EXPECTED_NO_NOTES: ordinary/root precondition, clean cleanup or read-only intake; no close/residue fault injected"
+    },
+    {
+      "helper": "_parent_refused",
+      "line_before": 1628,
+      "exception": "install.CliInstallError",
+      "match_before": "^LIST_PARENT$",
+      "audit": "EXPECTED_NO_NOTES: ordinary/root precondition, clean cleanup or read-only intake; no close/residue fault injected"
+    },
+    {
+      "helper": "_native_regular_file_parents",
+      "line_before": 1698,
+      "exception": "install.CliInstallError",
+      "match_before": "^INSTALL_PARENT$",
+      "audit": "EXPECTED_NO_NOTES: ordinary/root precondition, clean cleanup or read-only intake; no close/residue fault injected"
+    },
+    {
+      "helper": "_native_regular_file_parents",
+      "line_before": 1701,
+      "exception": "install.CliInstallError",
+      "match_before": "^LIST_PARENT$",
+      "audit": "EXPECTED_NO_NOTES: ordinary/root precondition, clean cleanup or read-only intake; no close/residue fault injected"
+    },
+    {
+      "helper": "_native_regular_file_parents",
+      "line_before": 1710,
+      "exception": "install.CliInstallError",
+      "match_before": "^INSTALL_PARENT$",
+      "audit": "EXPECTED_NO_NOTES: ordinary/root precondition, clean cleanup or read-only intake; no close/residue fault injected"
+    },
+    {
+      "helper": "_native_parent_refusals",
+      "line_before": 1733,
+      "exception": "install.CliInstallError",
+      "match_before": "^INSTALL_PARENT$",
+      "audit": "EXPECTED_NO_NOTES: ordinary/root precondition, clean cleanup or read-only intake; no close/residue fault injected"
+    },
+    {
+      "helper": "_native_parent_refusals",
+      "line_before": 1740,
+      "exception": "install.CliInstallError",
+      "match_before": "^INSTALL_PARENT$",
+      "audit": "EXPECTED_NO_NOTES: ordinary/root precondition, clean cleanup or read-only intake; no close/residue fault injected"
+    },
+    {
+      "helper": "_native_parent_refusals",
+      "line_before": 1742,
+      "exception": "install.CliInstallError",
+      "match_before": "^LIST_PARENT$",
+      "audit": "EXPECTED_NO_NOTES: ordinary/root precondition, clean cleanup or read-only intake; no close/residue fault injected"
+    },
+    {
+      "helper": "_native_parent_refusals",
+      "line_before": 1745,
+      "exception": "install.CliInstallError",
+      "match_before": "^INSTALL_PARENT$",
+      "audit": "EXPECTED_NO_NOTES: ordinary/root precondition, clean cleanup or read-only intake; no close/residue fault injected"
+    },
+    {
+      "helper": "_native_parent_refusals",
+      "line_before": 1753,
+      "exception": "install.CliInstallError",
+      "match_before": "^INSTALL_PARENT$",
+      "audit": "EXPECTED_NO_NOTES: ordinary/root precondition, clean cleanup or read-only intake; no close/residue fault injected"
+    },
+    {
+      "helper": "_native_parent_refusals",
+      "line_before": 1761,
+      "exception": "install.CliInstallError",
+      "match_before": "^INSTALL_PARENT$",
+      "audit": "EXPECTED_NO_NOTES: ordinary/root precondition, clean cleanup or read-only intake; no close/residue fault injected"
+    },
+    {
+      "helper": "_native_existing_target",
+      "line_before": 1840,
+      "exception": "install.CliInstallError",
+      "match_before": "^INSTALL_TARGET_DIFFERS$",
+      "audit": "EXPECTED_NO_NOTES: ordinary/root precondition, clean cleanup or read-only intake; no close/residue fault injected"
+    },
+    {
+      "helper": "_native_existing_target",
+      "line_before": 1849,
+      "exception": "install.CliInstallError",
+      "match_before": "^INSTALL_TARGET_DIFFERS$",
+      "audit": "EXPECTED_NO_NOTES: ordinary/root precondition, clean cleanup or read-only intake; no close/residue fault injected"
+    },
+    {
+      "helper": "_native_busy_and_digest",
+      "line_before": 1868,
+      "exception": "install.CliInstallError",
+      "match_before": "^INSTALL_BUSY$",
+      "audit": "EXPECTED_NO_NOTES: ordinary/root precondition, clean cleanup or read-only intake; no close/residue fault injected"
+    },
+    {
+      "helper": "_native_busy_and_digest",
+      "line_before": 1875,
+      "exception": "install.CliInstallError",
+      "match_before": "^INSTALL_TREE_DIGEST$",
+      "audit": "EXPECTED_NO_NOTES: ordinary/root precondition, clean cleanup or read-only intake; no close/residue fault injected"
+    },
+    {
+      "helper": "_native_busy_and_digest",
+      "line_before": 1887,
+      "exception": "install.CliInstallError",
+      "match_before": "^INSTALL_TREE_DIGEST$",
+      "audit": "EXPECTED_NO_NOTES: ordinary/root precondition, clean cleanup or read-only intake; no close/residue fault injected"
+    },
+    {
+      "helper": "_native_race",
+      "line_before": 1911,
+      "exception": "install.CliInstallError",
+      "match_before": "^INSTALL_TARGET_RACE$",
+      "audit": "EXPECTED_NO_NOTES: ordinary/root precondition, clean cleanup or read-only intake; no close/residue fault injected"
+    },
+    {
+      "helper": "_native_io_cleanup",
+      "line_before": 1932,
+      "exception": "install.CliInstallError",
+      "match_before": "^INSTALL_IO$",
+      "audit": "EXPECTED_NO_NOTES: ordinary/root precondition, clean cleanup or read-only intake; no close/residue fault injected"
+    },
+    {
+      "helper": "_native_io_cleanup",
+      "line_before": 1949,
+      "exception": "install.CliInstallError",
+      "match_before": "^INSTALL_IO$",
+      "audit": "REPAIRED_NOTE_BEARING_CODE_ASSERTION: .code/.args independently; residue and cleanup note content preserved"
+    },
+    {
+      "helper": "_native_cancel_cleanup",
+      "line_before": 1984,
+      "exception": "_Cancelled",
+      "match_before": null,
+      "audit": "UNCHANGED_FIRST_ERROR_IDENTITY: cancellation identity and independent note/debt/FD assertions; no anchored code match"
+    },
+    {
+      "helper": "_native_creation_metadata_debt",
+      "line_before": 2036,
+      "exception": "install.CliInstallError",
+      "match_before": "^INSTALL_IO$",
+      "audit": "REPAIRED_NOTE_BEARING_CODE_ASSERTION: .code/.args independently; residue and cleanup note content preserved"
+    },
+    {
+      "helper": "_native_postrename_cancellation",
+      "line_before": 2082,
+      "exception": "_Cancelled",
+      "match_before": null,
+      "audit": "UNCHANGED_FIRST_ERROR_IDENTITY: cancellation identity and independent note/debt/FD assertions; no anchored code match"
+    },
+    {
+      "helper": "_native_close_failure_retirement",
+      "line_before": 2124,
+      "exception": "_Cancelled",
+      "match_before": null,
+      "audit": "UNCHANGED_FIRST_ERROR_IDENTITY: cancellation identity and independent note/debt/FD assertions; no anchored code match"
+    },
+    {
+      "helper": "_native_close_failure_retirement",
+      "line_before": 2130,
+      "exception": "OSError",
+      "match_before": "Bad file descriptor",
+      "audit": "UNCHANGED_FIRST_ERROR_IDENTITY: cancellation identity and independent note/debt/FD assertions; no anchored code match"
+    },
+    {
+      "helper": "_intake_refused",
+      "line_before": 2230,
+      "exception": "install.CliInstallError",
+      "match_before": null,
+      "audit": "EXPECTED_NO_NOTES: ordinary/root precondition, clean cleanup or read-only intake; no close/residue fault injected"
+    },
+    {
+      "helper": "_native_intake_read_refusals",
+      "line_before": 2382,
+      "exception": "install.CliInstallError",
+      "match_before": "^INTAKE_CHANGED$",
+      "audit": "EXPECTED_NO_NOTES: ordinary/root precondition, clean cleanup or read-only intake; no close/residue fault injected"
+    }
+  ],
+  "note_bearing_sites_fixed": 2,
+  "new_ordinary_control": {
+    "name": "test_native_cleanup_helpers_keep_code_and_notes_on_actual_private_files",
+    "cases": [
+      "_native_io_cleanup",
+      "_native_creation_metadata_debt"
+    ],
+    "mechanism": "Actual helper bodies and original installer/write/inode cleanup/note/first-error code run on real Linux uid1000 private temporary files. Root/ancestor/directory-owner input leaves are explicitly declared ordinary DATA: _root, _walk, _check_directory and _same_inode. Directory leaves assert actual UID1000/type/mode, and inode leaf asserts actual dev/ino equality plus UID1000; no fabricated UID0, alternate installer, mocked report or native main execution.",
+    "physical_effects": "IO helper verifies foreign bytes and residue-note equality; metadata-debt helper verifies its real created directories/files, explicit residue and note content. Expected helper returns remain original control names.",
+    "causal_failure_before_repair": "Old helper code tries anchored INSTALL_IO regex against code plus expected cleanup note and raises pytest AssertionError. Both currently native-only note-bearing variants are executed by ordinary Linux B/A before another native job.",
+    "status": "UNRUN",
+    "declared_root_owner_seam_correction": "Static caller inspection caught _new_directory->_same_inode RootUID guard before tests; completed explicit UID1000/dev/ino DATA leaf. Earlier c675 candidate not final and was not run."
+  },
+  "static_validation": {
+    "AST": "PASS_ONLY",
+    "Ruff_report": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\native55-execution\\repair-notes-81dd\\fixture\\static-ruff-final.json",
+    "Ruff_report_sha256": "e11751c6b4887e9ae1be61134d0c27ecf55c5a9ec76d76b31415195a20e602b8",
+    "Ruff_check_format": "2GREEN",
+    "Mypy": "Parent performs coordinated shadow Mypy with dependent pin consumers; not duplicated here."
+  },
+  "operations": {
+    "actual_source_edits": false,
+    "commits": 0,
+    "product_imports": 0,
+    "product_tests": 0,
+    "native_jobs": 0,
+    "SSH": 0
+  },
+  "sync_start": "LOCK_HELD; preserved without bypass",
+  "sync_finish": "pending normal attempt",
+  "superseded_candidate_sha256": "c675a9584869aa51a0d736e7ad43bdf36f7422f05990d73c2ea9ed80d8f66ce9"
+}

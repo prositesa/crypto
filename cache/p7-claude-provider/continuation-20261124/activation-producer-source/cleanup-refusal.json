@@ -1,0 +1,46 @@
+{
+  "status": "PRESERVED_AUTOMATIC_REVIEW_REFUSAL_NO_CLEANUP_EXECUTED",
+  "action": "Remove only owned disposable static typing projection and private Mypy cache after verified archive/inventory",
+  "attempts": [
+    {
+      "method": "Native PowerShell Remove-Item -LiteralPath -Recurse after archive hash, absolute target, reparse-point and nested Git checks",
+      "outcome": "Tool refused CreateProcess before execution",
+      "stated_reason": "blocked by policy"
+    },
+    {
+      "method": "Safer native PowerShell per-file nonrecursive Remove-Item -LiteralPath after every inventory path/size/SHA256 and ancestor check; empty-directory removal only",
+      "outcome": "Tool refused CreateProcess before execution",
+      "stated_reason": "blocked by policy"
+    }
+  ],
+  "preserved_paths": [
+    {
+      "path": "C:/Users/NSDAA/CRYPTO/.cache/p7-claude-provider/continuation-20261124/activation-producer-source/typing-projection",
+      "files": 2612,
+      "bytes": 49489952,
+      "purpose": "Exact-base plus candidate static source projection only; no Git worktree or product runtime"
+    },
+    {
+      "path": "C:/Users/NSDAA/CRYPTO/.cache/p7-claude-provider/continuation-20261124/activation-producer-source/mypy-cache",
+      "files": 18,
+      "bytes": 17137893,
+      "purpose": "Private static type-analysis cache for this component only"
+    }
+  ],
+  "archive": {
+    "path": "C:/Users/NSDAA/CRYPTO/.cache/p7-claude-provider/continuation-20261124/activation-producer-source/static-source-evidence.zip",
+    "sha256": "fa7d0737071f15d68ae5620317a8b176855ec9d7c130ac7647013b059225750c",
+    "crc_and_all14_member_bytes_verified": true,
+    "receipt": "static-archive.json",
+    "inventory": "projection-inventory.json",
+    "inventory_sha256": "7799e8fb3e0e28345415d7972da611eabc735848b9de8679d8013cbcb562c5ad"
+  },
+  "source_packet": {
+    "patch": "export-owner-81dd.full-index.patch",
+    "patch_sha256": "7abab5b4f68e8f64326efcfd5bc3e26b9f3872902af845b8787b906f66c2b63e",
+    "manifest": "source-package.json",
+    "manifest_sha256": "bdd426e284db941c207c7c6660991e12438defb7f9cc05dba07de77d29c2460c"
+  },
+  "disposition": "Stop cleanup retries. No alternate shell/tool deletion, escalation, override or permission question. Preserve this small temporary cleanup debt separately; actual source adoption and authorized Linux/runtime work can continue.",
+  "live_resources": "No native, Docker, provider, install or deployment job created by this component preparation"
+}

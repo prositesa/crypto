@@ -1,0 +1,22 @@
+{
+  "status": "STATIC_ONLY",
+  "results": [
+    {
+      "name": "ruff-check",
+      "exit": 0
+    },
+    {
+      "name": "ruff-format",
+      "exit": 0
+    },
+    {
+      "name": "mypy-page2",
+      "exit": 1
+    }
+  ],
+  "source": {
+    "src/trader_domain/trade_page_budget.py": "aa834852e913ed3331323ba461329074aa2a405526580a07c4ac11aac9324a71",
+    "tests/unit/service/test_trade_wire_page_capacity.py": "e2dedb134f622ad14151e0adefae9f45753207786ed3432857412705c5cc7655"
+  },
+  "jobs": 0
+}

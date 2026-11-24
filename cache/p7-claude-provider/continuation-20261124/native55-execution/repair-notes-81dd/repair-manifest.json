@@ -1,0 +1,117 @@
+{
+  "format": "p7.native55-native-fixture-code-notes-repair.v1",
+  "status": "CACHE_CANDIDATE_READY_NOT_APPLIED_OR_RUNTIME_TESTED",
+  "source": "81dd5fdb01092ad4d593bc51253680e5f6a1044a",
+  "actual_source_owner": "P6, no actual source or worktree changes by this task",
+  "patch": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\native55-execution\\repair-notes-81dd\\native55-notes-81dd.full-index.patch",
+  "patch_sha256": "3388451e26a067d63b1456c584f1d84892f1be5b308744c1308d72ecdc3237ef",
+  "files": [
+    {
+      "path": "tests/unit/deploy/test_brain_cli_install.py",
+      "base_blob": "6fafbe772d7b956d3bbe748fed2d4c6fd26b7409",
+      "candidate_blob": "7e88d5beb0e715cfab776570167fadf64bddb2c8",
+      "base_sha256": "7bd0214e41b8e3ad9a8002bdebf060d812e4552b93e64769a3ea2e9f1e30e432",
+      "candidate_sha256": "217ed2a8853946409038fe65463619f2020697c0be2ca7aaad9220cff618e34e",
+      "candidate": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\native55-execution\\repair-notes-81dd\\candidate\\tests\\unit\\deploy\\test_brain_cli_install.py"
+    },
+    {
+      "path": "scripts/linux_cli_install_control.py",
+      "base_blob": "31539a01c1157e7a5bccf72a80afffb107039a7f",
+      "candidate_blob": "57f8fa2fb99295e5bc29eb8660d9cc8436263e2d",
+      "base_sha256": "8bcc23e84254dc8ec82252cec7c1c57bc3116045b241ef791e6382f8aa07c94a",
+      "candidate_sha256": "794a403cae8f1c20b0d2c1b7de3aa6cbc1f5961f9f94beeb8172ce9d3d0c6fef",
+      "candidate": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\native55-execution\\repair-notes-81dd\\candidate\\scripts\\linux_cli_install_control.py"
+    },
+    {
+      "path": "tests/unit/scaffold/test_linux_cli_install_control.py",
+      "base_blob": "38290caa580e77069cad19f84811cc88a2a507b3",
+      "candidate_blob": "7e7eb2a90c741e9e05899a67ae764d0afa78a547",
+      "base_sha256": "c8954c0e4e122165de128e2c0742696c7e74b47195d248ebee2896ca08131236",
+      "candidate_sha256": "7d669d8ed4f5bd7b55acbde1f49db5c5b3f49a040a3a2606db6a417e4bbe17fa",
+      "candidate": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\native55-execution\\repair-notes-81dd\\candidate\\tests\\unit\\scaffold\\test_linux_cli_install_control.py"
+    }
+  ],
+  "first_actual_failure": {
+    "label": "DIAG-P7-NATIVE55-81DD-TEST2-20261124",
+    "site": "test_brain_cli_install.py1949 _native_io_cleanup secondbranch",
+    "class": "pytest.raises anchored regex compares exception notes; legitimate INSTALL_IO plus CLI_INSTALL_CLEANUP_RESIDUE note fails formatting matcher",
+    "evidence": "canonical .cache/linux-gate/DIAG-P7-NATIVE55-81DD-TEST2-20261124/run-0001/root-role.log",
+    "native_prerequisites": "Actual selectedtargetS2/S3 and Rootfixture executed; firstbranch cleanup noresidue passed; foreignfile preservation is expected production behavior."
+  },
+  "terminal_original": {
+    "status": "INFRA_UNQUALIFIED",
+    "identity": "EXACT_CLEAN_81DD_PARENT_REPORTED",
+    "archive_sha256": "e4bf5954f2a395c992114b6052362ea2595ad565e505f04ff8ed2b07c1587353",
+    "cleanup": "ROOT_ROLE_CLEANUP_UNCONFIRMED",
+    "owned_namespace_and_frozen": "MUST_PRESERVE",
+    "test2_released": false,
+    "retry": "FORBIDDEN_UNTIL_PARENT_OFFICIAL_OWNED_DISPOSITION",
+    "this_package_cleanup_actions": 0
+  },
+  "repair": {
+    "native_contexts_changed": [
+      "_native_io_cleanup second note-bearing INSTALL_IO branch",
+      "_native_creation_metadata_debt INSTALL_IO directory/file loop"
+    ],
+    "exception_contract": "CliInstallError.code is exact code and args==(code,); cleanup notes remain independent. Replace only2 anchored match contexts with explicitcode/args assertions; foreignbranch additionally asserts parsed residue note equals residue. All existing foreignfile/residue/primaryidentity/cancellation/FD assertions retained.",
+    "audit": "29pytest.raises over39native-reachablehelpers; no other note-bearing anchoredCliInstallError contexts. No blanket regex weakening and no removal of expectednotes.",
+    "reused": "Previous4ordinary code/args repairs and all unaffected helper bodies, nativeMain/55controls held. No production installer logic change.",
+    "causal_control": "New2case ordinaryLinux test executes actual io_cleanup/creation_metadata_debt helper bodies and originalinstaller/realtempFS; only Root/ancestry/ordinaryUID input leaves declared as DATA with actualuid1000/dev/ino checks. No alternateinstaller/fabricatedRoot/nativePASS. Controls UNRUN here."
+  },
+  "dependent_pins": {
+    "fixture_sha256": "217ed2a8853946409038fe65463619f2020697c0be2ca7aaad9220cff618e34e",
+    "moves": 3,
+    "helper_SOURCE_PINS": 1,
+    "scaffold_result_DATA_and_independent_literal": 2,
+    "other_source_pins_held": 10,
+    "wheel_pins_held": 5,
+    "controls_held": 55,
+    "new_pin_census": false,
+    "inverse_other_bytes": "exact forhelper andscaffold"
+  },
+  "proofs": [
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\native55-execution\\repair-notes-81dd\\fixture\\proof.json",
+      "sha256": "ce8abe67d665541a7cbe6ca1ff99a5ef77004e0e5aec96f349ddce61d90b62c2"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\native55-execution\\repair-notes-81dd\\pin-inverse-proof.json",
+      "sha256": "2fe35fbbe48024e2107226611be0a88bcbab93953ebdd7145372fe5a62402942"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\native55-execution\\repair-notes-81dd\\consumers\\consumer-contract.json",
+      "sha256": "67edac39baf367bdf1447e4712f61a8b7680bcf73341c96d528c776c62d1e688"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\native55-execution\\repair-notes-81dd\\fixture\\static-ruff-initial.json",
+      "sha256": "e11751c6b4887e9ae1be61134d0c27ecf55c5a9ec76d76b31415195a20e602b8"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\native55-execution\\repair-notes-81dd\\consumer-static-ruff.json",
+      "sha256": "1c8a2be4ed5584935cd8140cf9794d0e2cb6532e50b44fac1a520d25c1b14584"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\native55-execution\\repair-notes-81dd\\static-mypy.json",
+      "sha256": "ed5612dc0133aa9ced72979432c175949421c9ce1fd5725b613ea59d0c2ab2d2"
+    }
+  ],
+  "static_validation": {
+    "AST3": "PASS",
+    "Ruff6": "GREEN",
+    "strict_Mypy3_shadow_files": "GREEN",
+    "Mypy_stdout": "Success: no issues found in 3 source files",
+    "runtime_tests": 0,
+    "product_imports": 0
+  },
+  "operations": {
+    "actual_source_edits": false,
+    "commits": 0,
+    "product_tests": 0,
+    "product_imports": 0,
+    "native_jobs": 0,
+    "manual_SSH_commands": 0,
+    "cleanup": 0,
+    "prescribed_workflow_sync_conflicts": "Consumer start30835 and fixture finish75754 both normalterminal exit1LOCK_HELD; preserved/no retry/unlock/interrupt. Root was informed."
+  },
+  "next_action": "Parent hands exact3path package to currentP6owner foradoption and sameintegrated review/update. Parent runs official Linux qualifiers and causalcontrol onadoptedsource. Preserve original81ddfailure/archive; no native retry or test2 release before original official owned disposition confirms cleanup."
+}

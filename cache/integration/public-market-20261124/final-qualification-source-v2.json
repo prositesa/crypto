@@ -1,0 +1,46 @@
+{
+  "status": "X86_A_B_GREEN_NATIVE_PENDING",
+  "head": "6d2cc2f86d69ca88bdee832cd83d2179f5131562",
+  "base": "e2acdd4a9d9459f09990b6cb58e00fa6bb648538",
+  "source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualification-sources\\public-release-6d2cc2f8",
+  "identity": {
+    "utc": "2026-11-24T09:41:23Z",
+    "head": "6d2cc2f86d69ca88bdee832cd83d2179f5131562",
+    "tree": "2a4e472be616ef8ed119b9587ffe07569fcdaf1e",
+    "detached": true,
+    "status_porcelain": [],
+    "tracked_files": 2519,
+    "tracked_index_sha256": "86c03011cbf4a853633a2be57ffc3e96036cc053860904c6788bed228b28059d"
+  },
+  "labels": {
+    "x86_B": "QUAL-PUBLIC-6D2C-X86-B",
+    "x86_A": "QUAL-PUBLIC-6D2C-X86-A",
+    "native_B": "QUAL-PUBLIC-6D2C-NATIVE-B",
+    "native_A": "QUAL-PUBLIC-6D2C-NATIVE-A"
+  },
+  "native_target": "test3",
+  "review": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-closure-20261123\\review\\public-market-final-review-6d2c.json",
+    "sha256": "e1efd4ea4e20f1bdf442331ceb2d958597067033dc81e76b57b4b5df511bb5e7"
+  },
+  "input_archive": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualification-sources\\public-release-6d2cc2f8.zip",
+    "sha256": "becaa632669408dde34754fc67dea530d41682f8436442449d763ff667754775",
+    "readback_files": 2519
+  },
+  "reuse": "Prior e0ce actual positives preserved. These four changed-helper qualifications use separate frozen runs of this one input.",
+  "x86_results": {
+    "A": {
+      "status": "GREEN",
+      "passed": 516,
+      "archive_sha256": "339fdfd1b4ca9116de1b48d46e69a78af543f2a768d2a0c649cb81a8bcb623fd",
+      "worktree_removed": true
+    },
+    "B": {
+      "status": "GREEN",
+      "passed": 1740,
+      "archive_sha256": "7f42427c01065749ed46ddbb02768490f251e59536fa4dd0a9c743042e9c3dda",
+      "worktree_removed": true
+    }
+  }
+}

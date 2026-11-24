@@ -1,0 +1,52 @@
+{
+  "format": "p7.native55-first-real-fixture-failure.v1",
+  "label": "DIAG-P7-NATIVE55-81DD-TEST2-20261124",
+  "head": "81dd5fdb01092ad4d593bc51253680e5f6a1044a",
+  "status": "TERMINAL_INFRA_UNQUALIFIED",
+  "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+  "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P7-NATIVE55-81DD-TEST2-20261124.zip",
+  "archive_sha256": "e4bf5954f2a395c992114b6052362ea2595ad565e505f04ff8ed2b07c1587353",
+  "first_failure": "_native_io_cleanup second branch1949 expected INSTALL_IO plus intentional foreign replacement residue; pytest anchored regex also includes __notes__, raises AssertionError before residue assertions. First no-debt branch reached and passed; no full55acceptance claimed.",
+  "production_change_needed_for_first_failure": false,
+  "source_guard_held": true,
+  "cleanup": "ROOT_ROLE_CLEANUP_UNCONFIRMED",
+  "creation": {
+    "dev": 27,
+    "format": "linux-gate.role-staging.v1",
+    "ino": 36966953,
+    "run": "DIAG-P7-NATIVE55-81DD-TEST2-20261124--role-f6ead8741072da43ee8fa67593c4c2c4"
+  },
+  "namespace_and_frozen": "PRESERVE_FOR_OFFICIAL_GOVERNED_DISPOSITION",
+  "target": "test2_RESERVED_NOT_RELEASED",
+  "native_jobs_running": 0,
+  "owned_frozen_removed": false,
+  "logs_sha256": {
+    "creation.json": "f8bd01a50b426c1f88963415a6de3d0e6f73f32d259ef95ff8dd9d74885bdde6",
+    "precondition-census.json": "d1464b835ded30596a21d1e93437a584c3bd19c4fb5586a1e57f8d1aea104be0",
+    "root-role-cleanup.log": "ebfccf7b65ea3905f3df696ee1db59662fbda9a1672c330053cde364275ad0de",
+    "root-role.log": "c2ceb0c675e1afea47f983f97b2840901db736099abf2f51114eec928e3f1093",
+    "source-guard.json": "d014f12d2fd4e144394391c606b45be37c2006ee1e035a1e06d2d549fd8fc500",
+    "summary.json": "2fc651227928fe2528fa522befbf8b20c4d0617329339552d230ae00212e10d6"
+  },
+  "public_before": {
+    "started_utc": "2026-11-24T09:28:50.286455+00:00",
+    "ended_utc": "2026-11-24T09:28:50.878818+00:00",
+    "loadavg_line": "0.98 1.06 1.15 2/365 5714",
+    "memory_kib": {
+      "MemTotal": 16409944,
+      "MemFree": 1071904,
+      "MemAvailable": 15265636
+    }
+  },
+  "public_after": {
+    "started_utc": "2026-11-24T09:46:06.374085+00:00",
+    "ended_utc": "2026-11-24T09:46:06.534229+00:00",
+    "loadavg_line": "1.20 1.07 1.05 3/362 5767",
+    "memory_kib": {
+      "MemTotal": 16409944,
+      "MemFree": 922416,
+      "MemAvailable": 15268764
+    }
+  },
+  "resource_limit": "No peak/causal comparison; standalone during sample retained."
+}

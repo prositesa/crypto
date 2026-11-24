@@ -1,0 +1,537 @@
+{
+  "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+  "head": "b6ce771eb9a2afc8f7453c1c98895a6abaf089ef",
+  "target": "x86",
+  "outcomes": {
+    "exit_status": 1,
+    "outcomes": {
+      "failed": 1,
+      "passed": 7
+    },
+    "deselected": 0,
+    "failures": [
+      {
+        "id": "tests/unit/service/test_native_paper_market_delivery.py::test_delayed_primary_fill_is_observed_and_protected_before_market_ack",
+        "kind": "failed",
+        "fingerprint": "7e0bb2a16ec9f7f87a536bc368cbd81387467c61b19d781097c973c4a41d9eb8",
+        "lines": [
+          "+ Exception Group Traceback (most recent call last):",
+          "  |   File \"/work/tests/unit/service/test_native_paper_market_delivery.py\", line N, in test_delayed_primary_fill_is_observed_and_protected_before_market_ack",
+          "  |     asyncio.run(run())",
+          "  |     ~~~~~~~~~~~^^^^^^^",
+          "  |   File \"/usr/local/lib/python3.14/asyncio/runners.py\", line N, in run",
+          "  |     return runner.run(main)",
+          "  |            ~~~~~~~~~~^^^^^^",
+          "  |   File \"/usr/local/lib/python3.14/asyncio/runners.py\", line N, in run",
+          "  |     return self._loop.run_until_complete(task)",
+          "  |            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^",
+          "  |   File \"/usr/local/lib/python3.14/asyncio/base_events.py\", line N, in run_until_complete",
+          "  |     return future.result()",
+          "  |            ~~~~~~~~~~~~~^^",
+          "  |   File \"/work/tests/unit/service/test_native_paper_market_delivery.py\", line N, in run",
+          "  |     async with market_cases._actual_primary(",
+          "  |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^",
+          "  |         initial_inputs, monkeypatch, observe_cost=False",
+          "  |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+          "  |     ) as actual:",
+          "  |     ^",
+          "  |   File \"/usr/local/lib/python3.14/contextlib.py\", line N, in __aexit__",
+          "  |     await self.gen.athrow(value)",
+          "  |   File \"/work/tests/unit/service/test_native_paper_market_refresh.py\", line N, in _actual_primary",
+          "  |     read_cases._active_case(inputs, monkeypatch) as active,",
+          "  |     ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^",
+          "  |   File \"/usr/local/lib/python3.14/contextlib.py\", line N, in __aexit__",
+          "  |     await self.gen.athrow(value)",
+          "  |   File \"/work/tests/unit/service/test_native_paper_read_data.py\", line N, in _active_case",
+          "  |     async with actual_initial_case(initial, monkeypatch) as case:",
+          "  |                ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^",
+          "  |   File \"/usr/local/lib/python3.14/contextlib.py\", line N, in __aexit__",
+          "  |     await self.gen.athrow(value)",
+          "  |   File \"/work/tests/unit/service/test_native_paper_initial_state.py\", line N, in actual_initial_case",
+          "  |     await runtime.close()",
+          "  |   File \"/work/src/trader/sys/service/paper_runtime.py\", line N, in close",
+          "  |     await asyncio.shield(self._begin_retirement())",
+          "  |   File \"/work/src/trader/sys/service/paper_runtime.py\", line N, in _retire",
+          "  |     raise BaseExceptionGroup(",
+          "  |         \"PAPER runtime protection retirement held\", [self._failure, cleanup]",
+          "  |     ) from None",
+          "  | ExceptionGroup: PAPER runtime protection retirement held (2 sub-exceptions)",
+          "  +-+---------------- 1 ----------------",
+          "    | Traceback (most recent call last):",
+          "    |   File \"/work/src/trader/sys/service/paper_runtime.py\", line N, in _run",
+          "    |     return _Outcome(value=operation())",
+          "    |                           ~~~~~~~~~^^",
+          "    |   File \"/work/src/trader/sys/service/paper_runtime.py\", line N, in <lambda>",
+          "    |     lambda: backend.publish(work),",
+          "    |             ~~~~~~~~~~~~~~~^^^^^^",
+          "    |   File \"/work/src/trader/risk/native_paper.py\", line N, in publish",
+          "    |     result = self._publish(work)",
+          "    |   File \"/work/src/trader/store/repos/paper.py\", line N, in _publish_native_decision",
+          "    |     system_result = self._publish_native_system(work)",
+          "    |   File \"/work/tests/unit/service/test_native_paper_market_delivery.py\", line N, in publish",
+          "    |     return original(paper, work)",
+          "    |   File \"/work/src/trader/store/repos/paper.py\", line N, in _publish_native_system",
+          "    |     result = owner.call(_native_system_context(publish))",
+          "    |   File \"/work/src/trader/store/writer_thread.py\", line N, in call",
+          "    |     return future.result(timeout=None if wait_timeout_ms is None else wait_timeout_ms / 1000)",
+          "    |            ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+          "    |   File \"/usr/local/lib/python3.14/concurrent/futures/_base.py\", line N, in result",
+          "    |     return self.__get_result()",
+          "    |            ~~~~~~~~~~~~~~~~~^^",
+          "    |   File \"/usr/local/lib/python3.14/concurrent/futures/_base.py\", line N, in __get_result",
+          "    |     raise self._exception",
+          "    |   File \"/usr/local/lib/python3.14/concurrent/futures/thread.py\", line N, in run",
+          "    |     result = ctx.run(self.task)",
+          "    |   File \"/usr/local/lib/python3.14/concurrent/futures/thread.py\", line N, in run",
+          "    |     return fn(*args, **kwargs)",
+          "    |   File \"/work/src/trader/store/writer_thread.py\", line N, in _admitted_work",
+          "    |     return self._work(operation)",
+          "    |            ~~~~~~~~~~^^^^^^^^^^^",
+          "    |   File \"/work/src/trader/store/writer_thread.py\", line N, in _work",
+          "    |     return operation(self._writer)",
+          "    |   File \"/work/src/trader/store/repos/paper.py\", line N, in <lambda>",
+          "    |     return lambda writer: context.run(publish, writer)",
+          "    |                           ~~~~~~~~~~~^^^^^^^^^^^^^^^^^",
+          "    |   File \"/work/src/trader/store/repos/paper.py\", line N, in publish",
+          "    |     paper_protection.check_system_origin(self, writer, origin_json)",
+          "    |     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^"
+        ]
+      }
+    ],
+    "skips": {},
+    "skip_ids": {}
+  },
+  "by_system_job": [
+    {
+      "job": 1,
+      "phase": "TX1",
+      "job_ms": 822.677916,
+      "components": {
+        "check_system": {
+          "count": 5,
+          "inclusive_ms": 177.082758
+        },
+        "system_stage": {
+          "count": 5,
+          "inclusive_ms": 176.768302
+        },
+        "setting_parent": {
+          "count": 5,
+          "inclusive_ms": 167.45138500000002
+        },
+        "configuration_current": {
+          "count": 5,
+          "inclusive_ms": 0.035358
+        },
+        "match_record": {
+          "count": 5,
+          "inclusive_ms": 162.39092499999998
+        },
+        "activation_decode": {
+          "count": 5,
+          "inclusive_ms": 136.493594
+        }
+      },
+      "before_first_sync_ms": 108.219707,
+      "before_first_sync_components": {
+        "check_system": {
+          "count": 3,
+          "inclusive_ms": 105.22285600000001
+        },
+        "system_stage": {
+          "count": 3,
+          "inclusive_ms": 105.04553
+        },
+        "setting_parent": {
+          "count": 3,
+          "inclusive_ms": 99.436201
+        },
+        "configuration_current": {
+          "count": 3,
+          "inclusive_ms": 0.021508
+        },
+        "match_record": {
+          "count": 3,
+          "inclusive_ms": 96.40138199999998
+        },
+        "activation_decode": {
+          "count": 3,
+          "inclusive_ms": 80.14495299999999
+        }
+      }
+    },
+    {
+      "job": 2,
+      "phase": "TX2",
+      "job_ms": 745.82197,
+      "components": {
+        "check_system": {
+          "count": 5,
+          "inclusive_ms": 193.865286
+        },
+        "system_stage": {
+          "count": 5,
+          "inclusive_ms": 193.53528100000003
+        },
+        "setting_parent": {
+          "count": 5,
+          "inclusive_ms": 182.421293
+        },
+        "configuration_current": {
+          "count": 9,
+          "inclusive_ms": 0.06627000000000001
+        },
+        "match_record": {
+          "count": 5,
+          "inclusive_ms": 177.340883
+        },
+        "activation_decode": {
+          "count": 5,
+          "inclusive_ms": 145.806487
+        }
+      },
+      "before_first_sync_ms": 133.587774,
+      "before_first_sync_components": {
+        "check_system": {
+          "count": 3,
+          "inclusive_ms": 120.418125
+        },
+        "system_stage": {
+          "count": 3,
+          "inclusive_ms": 120.22772800000001
+        },
+        "setting_parent": {
+          "count": 3,
+          "inclusive_ms": 114.407297
+        },
+        "configuration_current": {
+          "count": 5,
+          "inclusive_ms": 0.031847
+        },
+        "match_record": {
+          "count": 3,
+          "inclusive_ms": 111.452282
+        },
+        "activation_decode": {
+          "count": 3,
+          "inclusive_ms": 91.546993
+        }
+      }
+    },
+    {
+      "job": 3,
+      "phase": "SETTING_OUTCOME",
+      "job_ms": 1137.150421,
+      "components": {
+        "check_system": {
+          "count": 5,
+          "inclusive_ms": 182.48158899999999
+        },
+        "system_stage": {
+          "count": 6,
+          "inclusive_ms": 215.802592
+        },
+        "setting_parent": {
+          "count": 6,
+          "inclusive_ms": 204.047757
+        },
+        "configuration_current": {
+          "count": 6,
+          "inclusive_ms": 0.0446
+        },
+        "match_record": {
+          "count": 6,
+          "inclusive_ms": 197.764558
+        },
+        "activation_decode": {
+          "count": 6,
+          "inclusive_ms": 166.682086
+        }
+      },
+      "before_first_sync_ms": 106.01471,
+      "before_first_sync_components": {
+        "check_system": {
+          "count": 3,
+          "inclusive_ms": 103.73558
+        },
+        "system_stage": {
+          "count": 3,
+          "inclusive_ms": 103.55853100000002
+        },
+        "setting_parent": {
+          "count": 3,
+          "inclusive_ms": 97.80127399999999
+        },
+        "configuration_current": {
+          "count": 3,
+          "inclusive_ms": 0.021407000000000002
+        },
+        "match_record": {
+          "count": 3,
+          "inclusive_ms": 94.729732
+        },
+        "activation_decode": {
+          "count": 3,
+          "inclusive_ms": 79.058726
+        }
+      }
+    },
+    {
+      "job": 4,
+      "phase": "TX1",
+      "job_ms": 1249.271986,
+      "components": {
+        "check_system": {
+          "count": 5,
+          "inclusive_ms": 0.18716
+        }
+      },
+      "before_first_sync_ms": 0.880003,
+      "before_first_sync_components": {
+        "check_system": {
+          "count": 3,
+          "inclusive_ms": 0.069053
+        }
+      }
+    },
+    {
+      "job": 5,
+      "phase": "TX2",
+      "job_ms": 207.657029,
+      "components": {
+        "check_system": {
+          "count": 4,
+          "inclusive_ms": 0.168847
+        },
+        "configuration_current": {
+          "count": 2,
+          "inclusive_ms": 0.031677
+        }
+      },
+      "before_first_sync_ms": 1.855355,
+      "before_first_sync_components": {
+        "check_system": {
+          "count": 3,
+          "inclusive_ms": 0.103037
+        },
+        "configuration_current": {
+          "count": 2,
+          "inclusive_ms": 0.031677
+        }
+      }
+    }
+  ],
+  "origin_calls": [
+    {
+      "at_sequence": null,
+      "call": 1,
+      "callers": [
+        {
+          "line": 524,
+          "name": "_capture_protection_origin"
+        },
+        {
+          "line": 311,
+          "name": "capture_protection_origin"
+        },
+        {
+          "line": 2676,
+          "name": "_read_native_protection_origin"
+        },
+        {
+          "line": 407,
+          "name": "<lambda>"
+        }
+      ],
+      "current_publication_id": "b480fc27449d25db4badf17d53c85d440904464e77a22ff390d5b163c741316d",
+      "end_ns": 8905700934911,
+      "event_ordinal": 0,
+      "first_fill_mono_ns": 8904108463687,
+      "inclusive_ns": 427038899,
+      "publication_id": "b480fc27449d25db4badf17d53c85d440904464e77a22ff390d5b163c741316d",
+      "source_publication_id": null,
+      "start_ns": 8905273896012
+    },
+    {
+      "at_sequence": 26,
+      "call": 2,
+      "callers": [
+        {
+          "line": 563,
+          "name": "check_checkpoint"
+        },
+        {
+          "line": 1200,
+          "name": "publish_checkpoint"
+        },
+        {
+          "line": 2731,
+          "name": "_publish_native_protection_checkpoint"
+        },
+        {
+          "line": 888,
+          "name": "<lambda>"
+        }
+      ],
+      "current_publication_id": "b480fc27449d25db4badf17d53c85d440904464e77a22ff390d5b163c741316d",
+      "end_ns": 8906216990588,
+      "event_ordinal": 0,
+      "first_fill_mono_ns": 8904108463687,
+      "inclusive_ns": 459631145,
+      "publication_id": "b480fc27449d25db4badf17d53c85d440904464e77a22ff390d5b163c741316d",
+      "source_publication_id": "b480fc27449d25db4badf17d53c85d440904464e77a22ff390d5b163c741316d",
+      "start_ns": 8905757359443
+    },
+    {
+      "at_sequence": 26,
+      "call": 3,
+      "callers": [
+        {
+          "line": 563,
+          "name": "check_checkpoint"
+        },
+        {
+          "line": 1323,
+          "name": "consume_checkpoint"
+        },
+        {
+          "line": 2804,
+          "name": "_consume"
+        },
+        {
+          "line": 2644,
+          "name": "_sync"
+        }
+      ],
+      "current_publication_id": "b480fc27449d25db4badf17d53c85d440904464e77a22ff390d5b163c741316d",
+      "end_ns": 8906623268028,
+      "event_ordinal": 0,
+      "first_fill_mono_ns": 8904108463687,
+      "inclusive_ns": 365288533,
+      "publication_id": "b480fc27449d25db4badf17d53c85d440904464e77a22ff390d5b163c741316d",
+      "source_publication_id": "b480fc27449d25db4badf17d53c85d440904464e77a22ff390d5b163c741316d",
+      "start_ns": 8906257979495
+    },
+    {
+      "at_sequence": 26,
+      "call": 4,
+      "callers": [
+        {
+          "line": 563,
+          "name": "check_checkpoint"
+        },
+        {
+          "line": 1200,
+          "name": "publish_checkpoint"
+        },
+        {
+          "line": 2731,
+          "name": "_publish_native_protection_checkpoint"
+        },
+        {
+          "line": 888,
+          "name": "<lambda>"
+        }
+      ],
+      "current_publication_id": "b480fc27449d25db4badf17d53c85d440904464e77a22ff390d5b163c741316d",
+      "end_ns": 8907120042171,
+      "event_ordinal": 0,
+      "first_fill_mono_ns": 8904108463687,
+      "inclusive_ns": 377906117,
+      "publication_id": "b480fc27449d25db4badf17d53c85d440904464e77a22ff390d5b163c741316d",
+      "source_publication_id": "b480fc27449d25db4badf17d53c85d440904464e77a22ff390d5b163c741316d",
+      "start_ns": 8906742136054
+    },
+    {
+      "at_sequence": 26,
+      "call": 5,
+      "callers": [
+        {
+          "line": 563,
+          "name": "check_checkpoint"
+        },
+        {
+          "line": 1323,
+          "name": "consume_checkpoint"
+        },
+        {
+          "line": 2804,
+          "name": "_consume"
+        },
+        {
+          "line": 2644,
+          "name": "_sync"
+        }
+      ],
+      "current_publication_id": "b480fc27449d25db4badf17d53c85d440904464e77a22ff390d5b163c741316d",
+      "end_ns": 8907625460195,
+      "event_ordinal": 0,
+      "first_fill_mono_ns": 8904108463687,
+      "inclusive_ns": 398886500,
+      "publication_id": "b480fc27449d25db4badf17d53c85d440904464e77a22ff390d5b163c741316d",
+      "source_publication_id": "b480fc27449d25db4badf17d53c85d440904464e77a22ff390d5b163c741316d",
+      "start_ns": 8907226573695
+    },
+    {
+      "at_sequence": 26,
+      "call": 6,
+      "callers": [
+        {
+          "line": 563,
+          "name": "check_checkpoint"
+        },
+        {
+          "line": 1352,
+          "name": "check_system_origin"
+        },
+        {
+          "line": 2050,
+          "name": "publish"
+        },
+        {
+          "line": 4328,
+          "name": "<lambda>"
+        }
+      ],
+      "current_publication_id": "b480fc27449d25db4badf17d53c85d440904464e77a22ff390d5b163c741316d",
+      "end_ns": 8908211054137,
+      "event_ordinal": 0,
+      "first_fill_mono_ns": 8904108463687,
+      "inclusive_ns": 404607337,
+      "publication_id": "b480fc27449d25db4badf17d53c85d440904464e77a22ff390d5b163c741316d",
+      "source_publication_id": "b480fc27449d25db4badf17d53c85d440904464e77a22ff390d5b163c741316d",
+      "start_ns": 8907806446800
+    },
+    {
+      "at_sequence": 26,
+      "call": 7,
+      "callers": [
+        {
+          "line": 563,
+          "name": "check_checkpoint"
+        },
+        {
+          "line": 1352,
+          "name": "check_system_origin"
+        },
+        {
+          "line": 2780,
+          "name": "_consume"
+        },
+        {
+          "line": 2644,
+          "name": "_sync"
+        }
+      ],
+      "current_publication_id": "b480fc27449d25db4badf17d53c85d440904464e77a22ff390d5b163c741316d",
+      "end_ns": 8908680641240,
+      "event_ordinal": 0,
+      "first_fill_mono_ns": 8904108463687,
+      "inclusive_ns": 380881446,
+      "publication_id": "b480fc27449d25db4badf17d53c85d440904464e77a22ff390d5b163c741316d",
+      "source_publication_id": "b480fc27449d25db4badf17d53c85d440904464e77a22ff390d5b163c741316d",
+      "start_ns": 8908299759794
+    }
+  ],
+  "note": "Same buffered component instrumentation as434; only approved own activation reencode predicate removed. Inclusive intervals overlap; no clock/guard/compiler weakening."
+}

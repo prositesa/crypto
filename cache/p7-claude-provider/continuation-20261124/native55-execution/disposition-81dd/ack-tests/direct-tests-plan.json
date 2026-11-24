@@ -1,0 +1,76 @@
+{
+  "format": "p7.cli-incident-direct-tests-plan.v1",
+  "status": "AWAITING_PARENT_CONCRETE_NEW_HANDLER_API",
+  "scope": "One closed81dd disposition only; protected d856 legacy handlers/controls reused unchanged. No runtime or native acceptance supplied by unit DATA.",
+  "schema": "root-ack.schema.json",
+  "cases": [
+    {
+      "name": "exact_canonical_ack_accepts_only_current_census_and_source",
+      "kind": "parser",
+      "expect": "Accept complete exact closedrun/test2/27/36966953 and actual currentcensus/program/head hashes; no remote/effect from parser."
+    },
+    {
+      "name": "ack_refuses_missing_extra_duplicate_noncanonical_bool_or_wrong_fields",
+      "kind": "parameterized parser",
+      "expect": "ROOT_ACK refusal for unknown/missing keys, duplicateJSONkeys, noncanonicalbytes, booldev/ino, wrongrun,target,dev/ino, malformedhashes."
+    },
+    {
+      "name": "old_archive_creation_or_ack_is_not_fresh_native_census",
+      "kind": "phase precondition",
+      "expect": "No retireeffect for historical creation/sourceguard alone, missingnewcensus, wrongcensusSHA or staleotherincidentACK."
+    },
+    {
+      "name": "selected_target_root_boot_and_namespace_must_match",
+      "kind": "nativeprogram declaredDATA",
+      "expect": "test2actualhostname+Root+sameboot/ns accepted asmetadata; test/default/production/mismatched/live/unknown refuses beforeeffect. No fake nativePASS."
+    },
+    {
+      "name": "initial_and_published_owner_dead_checks_are_required",
+      "kind": "pidfd declaredDATA",
+      "expect": "Live/reusedlive/unknown pidfd owner refuses; bootstrapmissing/malformed or candidateownerabsence cannotgrant retirement; no kills."
+    },
+    {
+      "name": "intent_created_and_original_fixture_absence_use_actual_original_readers",
+      "kind": "real privateLinuxFS / declaredRoot inputs",
+      "expect": "Same validintentcreated + actualtempabsence canproceed; present/replaced/malformed/unknowntemp refuses and preserves files."
+    },
+    {
+      "name": "marker_birth_and_complete_namespace_custody_are_exact",
+      "kind": "LinuxphysicalFS / declaredRootinputs",
+      "expect": "Wrongmarkerbytes/devino/mode/link/owner or changed/unknownnamespace entry refuses; no newmarker is authored to hide prioruncertainty."
+    },
+    {
+      "name": "source_payload_layout_foreign_content_refuses_before_unlink",
+      "kind": "LinuxphysicalFS",
+      "expect": "Known original source/payload digests and fullclosedlayoutrequired; addedRoot-ownedforeignname/symlink/hardlink/content mutation rejected beforeeffects."
+    },
+    {
+      "name": "changed_native_fact_between_ack_and_retire_preserves_everything",
+      "kind": "phase-recheck injection",
+      "expect": "Any owner/boot/ns/fixture/layout/marker change afterACK refuses beforefirstunlink; atime-only read movement alone doesnotrefuse."
+    },
+    {
+      "name": "reuse_original_real_fence_prove_removed_namespace_census_and_cleanup",
+      "kind": "directcall / boundedLinuxDATA",
+      "expect": "Existing ordered primitives called exactlyonce at necessaryboundaries; markercleared only after real prerequisites, namespace success reported only after verifiedremoval."
+    },
+    {
+      "name": "partial_effect_or_FD_retirement_failure_never_marks_clean",
+      "kind": "fault injection",
+      "expect": "Preserve knownremaining namespace/progress and return uncertainty; no retry/unlock/blanketdelete. Existing unchanged FD failure controls reused where possible."
+    },
+    {
+      "name": "legacy_d856_handlers_are_byte_held_and_still_reject_otherincident",
+      "kind": "static inverse + existingdirecttests reuse",
+      "expect": "No change to oldliteralrun/handler/refusal. New closedentry doesnot call legacyretirewith alternate incident."
+    }
+  ],
+  "implementation_note": "Do not write mirrored generic schema tests before parent settles actual parser/handler API. Implement these against the actual new closed handler and original primitives once supplied, with DATA fixtures clearly distinguished from actualRoot/native proof.",
+  "operations": {
+    "source_edits": false,
+    "product_imports": 0,
+    "tests_run": 0,
+    "SSH": 0,
+    "cleanup": 0
+  }
+}

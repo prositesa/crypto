@@ -1,0 +1,38 @@
+{
+ "label": "QUAL-PUBLIC-6D2C-NATIVE-B",
+ "head": "6d2cc2f86d69ca88bdee832cd83d2179f5131562",
+ "base": "e2acdd4a9d9459f09990b6cb58e00fa6bb648538",
+ "leg": "B",
+ "target": "test3",
+ "source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualification-sources\\public-release-6d2cc2f8",
+ "frozen": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\QUAL-PUBLIC-6D2C-NATIVE-B",
+ "status": "LEG_RUNNING",
+ "leg_launched": "POSSIBLE_UNTIL_RECEIPT",
+ "owner_pid": 773740,
+ "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\QUAL-PUBLIC-6D2C-NATIVE-B\\source.json",
+ "before": {
+  "utc": "2026-11-24T09:59:34Z",
+  "head": "6d2cc2f86d69ca88bdee832cd83d2179f5131562",
+  "tree": "2a4e472be616ef8ed119b9587ffe07569fcdaf1e",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2519,
+  "tracked_index_sha256": "86c03011cbf4a853633a2be57ffc3e96036cc053860904c6788bed228b28059d"
+ },
+ "pregate_exit": 0,
+ "required": [
+  "tests/architecture",
+  "tests/unit/scaffold/test_owned_subprocess.py",
+  "tests/unit/scaffold/test_public_deribit_recorder.py",
+  "tests/unit/scaffold/test_public_market_history.py",
+  "tests/unit/scaffold/test_public_market_reconcile.py",
+  "tests/unit/scaffold/test_public_market_reconcile_loop.py",
+  "tests/unit/scaffold/test_public_market_recorder.py",
+  "tests/unit/scaffold/test_public_market_recorder_recovery.py",
+  "tests/unit/scaffold/test_public_market_startup.py"
+ ],
+ "scope_platform": "native",
+ "x86_only_mutation_policy": [
+  "tests/hardening/h3/test_tripwire_mutations.py"
+ ]
+}

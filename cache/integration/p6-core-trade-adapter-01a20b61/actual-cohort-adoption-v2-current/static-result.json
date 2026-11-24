@@ -1,0 +1,41 @@
+{
+  "status": "ACTUAL_CURRENT_COHORT_PATCHED_STATIC_PENDING_RUNTIME_UNRUN",
+  "before_head": "8a9fbaa6362605822bbd039cea93d5e175074291",
+  "owner_release": "P5-RELEASE-P6-PUBLIC-R3-20261124 / main943f25611d",
+  "rows": {
+    "src/trader/sys/service/server.py": {
+      "before": "66e9eb0859b70832a0bdefb9b37b3db9387eb4390104526236a0d40138e4b62f",
+      "after": "76a44bed390b40e874f455b7d4a964a5a2ffffcaab414ead0d728c96a5152770"
+    },
+    "src/trader/sys/service/execution_bootstrap.py": {
+      "before": "fab87b5ac0c2c0cec71787fe36f6c82d112102660883cce40e10f2a5c877eb9b",
+      "after": "35954dd1b837865352e339848e0a84c925d52be2b87abcc23886e185f1d19577"
+    },
+    "tests/unit/service/trade_core_native_controls.py": {
+      "before": "NEW_PATH",
+      "after": "366a6a4fede9f106eca45c9987640df1583134f945c1dcff91c7ce2dcdf26f05"
+    },
+    "tests/unit/service/test_trade_core_dispatch.py": {
+      "before": "NEW_PATH",
+      "after": "0822c2aca96ca9048fa7aa6925fe91cf78ce7596f2a60c23340a87ac087eaa19"
+    }
+  },
+  "private_brain_suffix_before_after_sha256": "2b6bbf68adf8959e957e5334e38e0849fe37e907e93080c668004b3166ab872b",
+  "bootstrap_inverse_byte_exact": true,
+  "actual_peer_helpers_and_closed_uids_held": true,
+  "windows_product_tests_run": false,
+  "reports": [
+    {
+      "tool": "check",
+      "exit": 0
+    },
+    {
+      "tool": "format",
+      "exit": 0
+    },
+    {
+      "tool": "mypy",
+      "exit": 1
+    }
+  ]
+}

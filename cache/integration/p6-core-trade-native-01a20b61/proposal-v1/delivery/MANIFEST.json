@@ -1,0 +1,168 @@
+{
+  "status": "PREPARED_NOT_ADOPTABLE_UNTIL_CLEAN_COHORT_PINS",
+  "owner": "Codex /root/p6_trade_server_controls; session01a20b61 win-naji",
+  "infrastructure_base": "81dd5fdb01092ad4d593bc51253680e5f6a1044a",
+  "target_cohort_head": null,
+  "target_public_source_sha256": null,
+  "case": "core-trade",
+  "scenario_count": 10,
+  "scenarios": [
+    "scalar_pages_and_detail",
+    "exact_page_revision_refusal",
+    "legacy_stream_is_unchanged",
+    "selected_details_all_tickers_and_global_listing",
+    "two_feed_loss_counts_and_contiguous_sequence",
+    "selected_listing_change_is_not_duplicated",
+    "selected_print_candle_interest_and_unavailable",
+    "partial_admission_retires_actual_acquired_resources",
+    "service_cancel_joins_feeds_and_borrows",
+    "blocked_native_writer_stops_pulling_and_retires"
+  ],
+  "scenario_module_sha256": "366a6a4fede9f106eca45c9987640df1583134f945c1dcff91c7ce2dcdf26f05",
+  "source_files": [
+    {
+      "path": "scripts/linux_gate.py",
+      "before_sha256": "80573aaa89a60cacfce724b81ab51e5bfd2367a131a0a85aaadfe106753aae8f",
+      "after_sha256": "e48605cdf27e5273cac84316a3ebb421331592863057dc46f2ce9a5e4d3a578d",
+      "after_bytes": 423201
+    },
+    {
+      "path": "scripts/linux_si9_root_control.py",
+      "before_sha256": "b5d08f5ece9842f2f72d81b4b98644ed771d97712d1ad021139949ff759e1ee8",
+      "after_sha256": "f1f016f71c5bc16396c8ef2c02c7782662c14b742c373f097070d6c7379edc04",
+      "after_bytes": 173660
+    },
+    {
+      "path": "scripts/linux_core_trade_control.py",
+      "before_sha256": "NEW_PATH",
+      "after_sha256": "6b7c46cac2a6e47898f4e8d67a423b194725d635f9053e1d6f6417390512e99c",
+      "after_bytes": 27915
+    }
+  ],
+  "patch": {
+    "path": "core-trade-native-prebinding.patch",
+    "sha256": "78c670177c701737c51583d7cdeb312ec19b899534ee29f0cbd1f0123c46b41e",
+    "git_apply_check_and_byte_roundtrip": "CACHE-PATCH-ROUNDTRIP.json"
+  },
+  "static": {
+    "ruff_and_format": "GREEN3",
+    "strict_mypy": "GREEN3 with normal imports; MYPYPATH exact81dd reader",
+    "wheel_zip_elf": "20 exact hashes; static data only;1028 merged members;31340505 expanded bytes",
+    "wheel_metadata": "Linux aarch64 CPython3.14.8 dependency closure complete for20 pinned distributions; no extras",
+    "target_import_closure": "UNBOUND; provisional245 reader modules are not final joined-source acceptance",
+    "root_programs_byteheld": [
+      "_ROOT_ROLE_CLEAN",
+      "_ROOT_ROLE_MKRUN",
+      "_ROOT_ROLE_RETIRE",
+      "_ROOT_ROLE_RUN_RE",
+      "_ROOT_ROLE_START"
+    ],
+    "legacy_cli_module_byteheld_sha256": "8bcc23e84254dc8ec82252cec7c1c57bc3116045b241ef791e6382f8aa07c94a",
+    "product_tests_windows": false,
+    "runtime_runs": 0
+  },
+  "resources": {
+    "target": "test /172.31.0.3 only",
+    "leg": "B only",
+    "public_args": "none",
+    "child_uid_gid": [
+      0,
+      0,
+      0
+    ],
+    "peer_admission": "actual CoreServer.start/_serve/SO_PEERCRED; default allowset unchanged",
+    "caps": [
+      "CapInh=0",
+      "CapPrm=0",
+      "CapEff=0",
+      "CapBnd=0",
+      "CapAmb=0",
+      "NNP=1",
+      "groups=[]"
+    ],
+    "parent": "PDEATHSIG SIGKILL + observed parent PID/starttime from existing bootstrap owner",
+    "process": "single owned child session + existing Root subreaper, wait/reap before removal",
+    "fds": "existing outer timer3; child stdio+report4 only; actual per-scenario FD equality",
+    "deadline": "existing kernel180s + existing cleanup2s unchanged; functional waits existing30s only",
+    "namespace": "protected nonce/core-trade-native/{packages,run}; held root directory identity; no global role prefix",
+    "report_bound": 32768,
+    "wheel_bound": 33554432,
+    "expanded_bound": 134217728,
+    "cleanup": "all descendants retired before held owned subtree unlink; uncertainty keeps fence"
+  },
+  "adoption_requirements": [
+    "exact clean joined cohort head/publicR3 and all required fixture/data/importer pins",
+    "re-evaluate actual joined import closure and ABI source contracts",
+    "adopt unchanged existing directtests-v1 after own source claims/sync",
+    "reconcile only exact additive gate hunks against newer shared infra; no whole-file replacement",
+    "one integrated independent exact source review and official selected qualifying gates",
+    "official Phase6 targettest runtime only after allocated capacity"
+  ],
+  "active_P7_packet": "NOT_OPENED_OR_MODIFIED",
+  "runtime_acceptance": {
+    "core_component": "UNRUN",
+    "production_cross_UID_role_split": "UNRUN",
+    "real_Hub": "UNRUN",
+    "full_Portal_default_UI": "UNRUN",
+    "PAPER_durable_restart_recovery": "UNRUN",
+    "whole_phase": "UNRUN",
+    "release_deploy": "UNRUN"
+  },
+  "proof_files": [
+    {
+      "path": "CACHE-PATCH-ROUNDTRIP.json",
+      "sha256": "9a190642853bf9ca76bf6ada920406d082aff12cd62d13aec29f6b349550dac3",
+      "bytes": 636
+    },
+    {
+      "path": "core-trade-native-prebinding.patch",
+      "sha256": "78c670177c701737c51583d7cdeb312ec19b899534ee29f0cbd1f0123c46b41e",
+      "bytes": 39123
+    },
+    {
+      "path": "INITIAL-ERRORS.json",
+      "sha256": "71cf0e2ab995bedd56db4625e1a7ab069710bd6d85a944ec6ba6cff496f869b4",
+      "bytes": 1505
+    },
+    {
+      "path": "README.txt",
+      "sha256": "20ae53abe17e528376da5261e011265e0df01624374931d9d3f5440be59c793b",
+      "bytes": 3513
+    },
+    {
+      "path": "static/PROVISIONAL-import-readers-81dd.json",
+      "sha256": "0cfd92494de6b63525ce9684db656efa010d01f49fa5910a1e91797104544510",
+      "bytes": 75953
+    },
+    {
+      "path": "static/ruff-format-final3.json",
+      "sha256": "994a86c7f771df44009354f0e3d93fab260325919abccbae93502b0dfbbf795b",
+      "bytes": 277
+    },
+    {
+      "path": "static/strict-mypy-final3.txt",
+      "sha256": "281a094c39385b4d7b53e5db635f52158036861433c2a4975b9039e77a627a24",
+      "bytes": 44
+    },
+    {
+      "path": "static/wheel-metadata-closure.json",
+      "sha256": "b297c6e632806150c5056f64ff402857c1291496cfd9318953f4351d6caa5a18",
+      "bytes": 3759
+    },
+    {
+      "path": "static/wheel-provenance.json",
+      "sha256": "da3e3f3ca881d14ee129ce445fb4ffde3744d077f603ee1fe1715d7bd7f3f56a",
+      "bytes": 8464
+    },
+    {
+      "path": "static/wheel-zip-elf-data.json",
+      "sha256": "6fa7eb5c9ae9e4f5fea2efa0727537109b7055d81091265dc7bd68b65c478146",
+      "bytes": 3350
+    },
+    {
+      "path": "STATIC-SOURCE-PROOF.json",
+      "sha256": "14b005cef654da5920537a32fdc57b475f118fd4438146cd10defd5fc14c84f4",
+      "bytes": 5579
+    }
+  ]
+}

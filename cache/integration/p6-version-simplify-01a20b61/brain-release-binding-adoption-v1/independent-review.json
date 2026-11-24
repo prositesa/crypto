@@ -1,0 +1,307 @@
+{
+  "format": "phase6.independent-source-review.v1",
+  "reviewer": "/root/p6_integrated_review",
+  "recorded_at_utc": "2026-11-24T09:56:55Z",
+  "same_integrated_review": true,
+  "status": "SOURCE_CLOSED_0",
+  "findings": [],
+  "scope": {
+    "base_head": "81dd5fdb01092ad4d593bc51253680e5f6a1044a",
+    "reviewed_head": "4177daafeb8bc5ec4c1b5c1b890641a857508b29",
+    "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/p6-version-01a20b61",
+    "branch": "claude/p6-version",
+    "paths": [
+      {
+        "path": "deploy/router/supervisor.py",
+        "base_blob": "3a45ca2cb6363742cb5725ad8803cd32ddf0ab7a",
+        "target_blob": "b328ce4f8db01c72ec64be3e4c7ea2b73b13a475",
+        "base_sha256": "451d0d9889f42418ae6c72f4cdd15e00f14da5708accd74842bff56e4a58926b",
+        "target_sha256": "d61734851ed3dad679f34b7b9d215c7e301adaac7550e8746023a5b030ae3258",
+        "actual_base_sha256": "451d0d9889f42418ae6c72f4cdd15e00f14da5708accd74842bff56e4a58926b",
+        "actual_head_sha256": "d61734851ed3dad679f34b7b9d215c7e301adaac7550e8746023a5b030ae3258",
+        "base_and_head_match_manifest": true,
+        "candidate_exact": true,
+        "before_exact": true,
+        "actual_before_blob": "3a45ca2cb6363742cb5725ad8803cd32ddf0ab7a",
+        "actual_after_blob": "b328ce4f8db01c72ec64be3e4c7ea2b73b13a475"
+      },
+      {
+        "path": "deploy/router/supervisor_image.py",
+        "base_blob": "a9d66f72b9011594053f139a22bffb9ab8036af2",
+        "target_blob": "2c250fbd0572dfda6818ef5af9b589fe45f30720",
+        "base_sha256": "f87af5a61b432f7c9a454d398d4cf073dbef54aa4722802330553f712c289729",
+        "target_sha256": "63a143a8ee5d7c827fe2429e5217aecea219e81adc3f60f5b70ebf80cadbd901",
+        "actual_base_sha256": "f87af5a61b432f7c9a454d398d4cf073dbef54aa4722802330553f712c289729",
+        "actual_head_sha256": "63a143a8ee5d7c827fe2429e5217aecea219e81adc3f60f5b70ebf80cadbd901",
+        "base_and_head_match_manifest": true,
+        "candidate_exact": true,
+        "before_exact": true,
+        "actual_before_blob": "a9d66f72b9011594053f139a22bffb9ab8036af2",
+        "actual_after_blob": "2c250fbd0572dfda6818ef5af9b589fe45f30720"
+      },
+      {
+        "path": "tests/unit/deploy/test_cli_release_transport.py",
+        "base_blob": "9daf55490dca6c4fb232443159c48f3c9b743007",
+        "target_blob": "3476e0c7bf05a07c3e1d0df0a276e7d020a2ffd5",
+        "base_sha256": "4bc88763f6e38861ee93055819973cf8caef19ebe5c237e122c2d6979d7f5a20",
+        "target_sha256": "d25dd4aa601693377fa510726cd22b0374e25de9ed1bde8d1d993d7adcd617c2",
+        "actual_base_sha256": "4bc88763f6e38861ee93055819973cf8caef19ebe5c237e122c2d6979d7f5a20",
+        "actual_head_sha256": "d25dd4aa601693377fa510726cd22b0374e25de9ed1bde8d1d993d7adcd617c2",
+        "base_and_head_match_manifest": true,
+        "candidate_exact": true,
+        "before_exact": true,
+        "actual_before_blob": "9daf55490dca6c4fb232443159c48f3c9b743007",
+        "actual_after_blob": "3476e0c7bf05a07c3e1d0df0a276e7d020a2ffd5"
+      },
+      {
+        "path": "tests/unit/deploy/test_brain_helper_barrier.py",
+        "base_blob": "8d4f86695a51cf6aa41683e886af2e51669eb93c",
+        "target_blob": "31e84e511b758568b5602abc880b86e5dc9cbd60",
+        "base_sha256": "b2b149fd0b5b3f769ae9549aa724ace908592c45eaba6c7981f28f1d287b955e",
+        "target_sha256": "00533a331b1b9379f3cf2b79143e38333cd8e0e67bdde51dde55cb31c59d2fe4",
+        "actual_base_sha256": "b2b149fd0b5b3f769ae9549aa724ace908592c45eaba6c7981f28f1d287b955e",
+        "actual_head_sha256": "00533a331b1b9379f3cf2b79143e38333cd8e0e67bdde51dde55cb31c59d2fe4",
+        "base_and_head_match_manifest": true,
+        "candidate_exact": true,
+        "before_exact": true,
+        "actual_before_blob": "8d4f86695a51cf6aa41683e886af2e51669eb93c",
+        "actual_after_blob": "31e84e511b758568b5602abc880b86e5dc9cbd60"
+      },
+      {
+        "path": "tests/unit/deploy/test_brain_runtime_policy.py",
+        "base_blob": "b3cbf0d2b7938910fb7d049ff42db072511a2f81",
+        "target_blob": "628b8c8fcb6ab5da941c0c0a058ee8e1b6bfe074",
+        "base_sha256": "850037811700f5b743e5aec429d107d36fcd2f4567d5d22f8e9ecca880d56f23",
+        "target_sha256": "f6936f5e99b35ffba5857452b20327377d72ad09b319f2718ccc175ebe58314c",
+        "actual_base_sha256": "850037811700f5b743e5aec429d107d36fcd2f4567d5d22f8e9ecca880d56f23",
+        "actual_head_sha256": "f6936f5e99b35ffba5857452b20327377d72ad09b319f2718ccc175ebe58314c",
+        "base_and_head_match_manifest": true,
+        "candidate_exact": true,
+        "before_exact": true,
+        "actual_before_blob": "b3cbf0d2b7938910fb7d049ff42db072511a2f81",
+        "actual_after_blob": "628b8c8fcb6ab5da941c0c0a058ee8e1b6bfe074"
+      },
+      {
+        "path": "tests/unit/deploy/test_brain_clock_daemon_relay.py",
+        "base_blob": "a75bce2ab725483ca5a97c55508f2cb8716246e7",
+        "target_blob": "8ba6d6ac97d895b038f4ccf7485c3c69b4139969",
+        "base_sha256": "186bcc082d0a5cd58ab6038271218ea01ede8b3654eb1aa75747dccd21c7e89c",
+        "target_sha256": "d22cc379f1497d96d64aafe335c4f75e549041bd8cd222243d95eca65e276bd4",
+        "actual_base_sha256": "186bcc082d0a5cd58ab6038271218ea01ede8b3654eb1aa75747dccd21c7e89c",
+        "actual_head_sha256": "d22cc379f1497d96d64aafe335c4f75e549041bd8cd222243d95eca65e276bd4",
+        "base_and_head_match_manifest": true,
+        "candidate_exact": true,
+        "before_exact": true,
+        "actual_before_blob": "a75bce2ab725483ca5a97c55508f2cb8716246e7",
+        "actual_after_blob": "8ba6d6ac97d895b038f4ccf7485c3c69b4139969"
+      }
+    ],
+    "scope_limit": "Only the newly adopted six-path brain original-release binding delta. Unchanged81dd selected-target, atime, b915 and earlier source evidence is reused without a second review. Public Core R3/default/signed activation work is separately owned and is not approved here.",
+    "clean_source_observed": true
+  },
+  "provenance": {
+    "packet": "C:/Users/NSDAA/CRYPTO/.cache/p7-claude-provider/continuation-20261124/brain-role-acceptance/SOURCE_PACKAGE.json",
+    "manifest_sha256": "5c21dc83feeb79547c217a248e9f916865e2b60c3fd935f9c8a41355fc907f49",
+    "patch_sha256": "2b9fe6b6792811b7d0a422df6fa34eefa74a13d70177e8b18e643d6724b4aa20",
+    "adoption_result": "adoption-result.json",
+    "adoption_result_sha256": "6f34459d38a7924d4080202d9b0898270fe6368ae4d2be314ac04c352df583b7",
+    "all_six_before_and_candidate_bytes_and_git_blobs_independently_verified": true,
+    "source_units": {
+      "deploy/router/supervisor.py": {
+        "changed_units": [
+          "Supervisor.__init__",
+          "Supervisor.bind_release_channel",
+          "Supervisor._release_request"
+        ],
+        "unit_count": 301,
+        "unchanged_units": 298,
+        "names_identical": true,
+        "byte_inverse_exact": true
+      },
+      "deploy/router/supervisor_image.py": {
+        "changed_units": [
+          "KERNEL_SHA",
+          "run_brain_services"
+        ],
+        "unit_count": 260,
+        "unchanged_units": 258,
+        "names_identical": true,
+        "byte_inverse_exact": true
+      }
+    },
+    "inverse_scope_note": "The static source-segment inventory covers module functions/annotated data and direct class methods. Replacing only its named changed segments byte-restores the entire production file, proving all other source bytes held; this is review evidence, not a runtime own-code guard.",
+    "native55_consumed_source_inputs_independently_verified": [
+      {
+        "path": "tests/unit/deploy/test_brain_cli_install.py",
+        "sha256": "7bd0214e41b8e3ad9a8002bdebf060d812e4552b93e64769a3ea2e9f1e30e432",
+        "actual_byte_held": true,
+        "record_sha_matches": true
+      },
+      {
+        "path": "deploy/router/brain_cli_install.py",
+        "sha256": "00c29b13e4c6425e1fa4fd2ea0d2003cf543d35e92d07a7b9929c10036da271a",
+        "actual_byte_held": true,
+        "record_sha_matches": true
+      },
+      {
+        "path": "deploy/router/brain_root_policy.py",
+        "sha256": "d767df33e093fedd70660a5eacad77f2ef79f5e374dfa4beebb5dc2c2362087c",
+        "actual_byte_held": true,
+        "record_sha_matches": true
+      },
+      {
+        "path": "deploy/router/brain_spawn_helper.py",
+        "sha256": "5b73edeac54c39e81d887bdaf482088a9c28ceb31f57070aa8a95f6ca2da21d8",
+        "actual_byte_held": true,
+        "record_sha_matches": true
+      },
+      {
+        "path": "deploy/router/trader_release.py",
+        "sha256": "18fa2f70f7ccbbe121882b379676633b6b994a434497131da4cdcce76eefd678",
+        "actual_byte_held": true,
+        "record_sha_matches": true
+      },
+      {
+        "path": "deploy/router/brain_account_homes.py",
+        "sha256": "1764b7a80251c7f4c377bcf7128c2201ee29dfbf349fc2fe5c4cd714a9aac9e8",
+        "actual_byte_held": true,
+        "record_sha_matches": true
+      },
+      {
+        "path": "deploy/router/release_manifest.py",
+        "sha256": "6cda1dd2ead52f852dfda20119e8307bddb205f0b1cdda5cb6bfc227be4d10bb",
+        "actual_byte_held": true,
+        "record_sha_matches": true
+      },
+      {
+        "path": "scripts/deploy/build_claude_bundle.py",
+        "sha256": "bc758690a3ecc75e810e8436bd288501e59a83c6d6b0ec2ebd7d86a269d318ef",
+        "actual_byte_held": true,
+        "record_sha_matches": true
+      },
+      {
+        "path": "scripts/deploy/verify_claude_bundle.py",
+        "sha256": "7df1eac3f6ffe53c398053ec51b0b9a34b5bc867dbaef2b442d4edb8a41a5a1a",
+        "actual_byte_held": true,
+        "record_sha_matches": true
+      },
+      {
+        "path": "scripts/__init__.py",
+        "sha256": "b708347552eaa646de67072dc9a3eaf1a09eb0e7c0126f6df12729bc02fcca67",
+        "actual_byte_held": true,
+        "record_sha_matches": true
+      },
+      {
+        "path": "scripts/deploy/__init__.py",
+        "sha256": "892eddaa42539ae499ab91404b3048b823b2a1a1262fbd6ea768072b1c51ad85",
+        "actual_byte_held": true,
+        "record_sha_matches": true
+      }
+    ],
+    "native55_reuse_limit": "These eleven original installer-component input files are byte-held. This is not evidence for the newly connected physical supervisor channel; its own changed-input qualification and native/restart witness remain open."
+  },
+  "first_actual_gap": {
+    "kind": "Source composition gap, not a product execution failure measured by this reviewer",
+    "evidence": [
+      {
+        "file": "deploy/router/supervisor_image.py",
+        "base_head": "81dd5fdb01092ad4d593bc51253680e5f6a1044a",
+        "detail": "run_brain_services created Supervisor then listened/served without bind_release_channel."
+      },
+      {
+        "file": "deploy/router/supervisor.py",
+        "base_head": "81dd5fdb01092ad4d593bc51253680e5f6a1044a",
+        "detail": "Existing binder admitted only VPS sshd/core/portal graphs. Thus the existing brain role could not expose its already implemented Root CLI installer through the original supervisor channel."
+      }
+    ]
+  },
+  "review_evidence": [
+    {
+      "area": "Original composition and bounded role admission",
+      "result": "CLOSED0",
+      "references": [
+        "deploy/router/supervisor.py:2794",
+        "deploy/router/supervisor.py:2162",
+        "deploy/router/supervisor_image.py:1996"
+      ],
+      "detail": "The same existing binder now accepts explicit cli_only=True for the existing validated brain service graph, including SSH-only held composition. Root real/saved/effective UID0, pre-listen, unbound and no-live-service-child conditions plus native run-directory custody remain. IMAGE binds it before the original listen/serve, adding no listener, controller or provider invocation."
+    },
+    {
+      "area": "Closed CLI operation and original request/poll slot",
+      "result": "CLOSED0",
+      "references": [
+        "deploy/router/supervisor.py:2812",
+        "deploy/router/supervisor.py:4871",
+        "deploy/router/supervisor_image.py:4626"
+      ],
+      "detail": "Existing external wire parsing/provider/version/request-id validation runs first. In brain mode observe/selfcheck and their polls refuse before slot lookup or child effects. CLI install and same-key poll retain one original _ReleaseRun; mismatched key is busy, completed same-request identity is checked, unknown poll cannot launch, fixed IMAGE argv carries no supplied path/UID/deadline. New _release_cli_only is internal IMAGE composition state, not external authority. Default cli_only=False retains VPS observe/selfcheck behavior."
+    },
+    {
+      "area": "Native peer, one budget and owned-child cleanup",
+      "result": "CLOSED0 unchanged contracts",
+      "references": [
+        "deploy/router/supervisor.py:1910",
+        "deploy/router/supervisor.py:4044",
+        "deploy/router/trader_release.py:1549",
+        "deploy/router/trader_release.py:1626",
+        "deploy/router/supervisor.py:2862",
+        "deploy/router/supervisor.py:2956",
+        "deploy/router/supervisor.py:4995"
+      ],
+      "detail": "Root/deploy server peer admission, actual UID0 responder and pidfd/endpoint continuity, bounded frame/EOF, the original single native timer across request/poll, child PID/group/start/UID, 120-second nonrenewed deadline, descendants, reap and uncertain retirement retention are unchanged. Generic reap still excludes the held release owner. Root CLI IMAGE hash/approved-intake/lock/final-tree measurement stays with the existing installer; channel binding neither installs automatically nor fabricates installed state. Restart has no automatic resend/watcher; original installed-state/idempotence witness is still required."
+    },
+    {
+      "area": "Actual source/hash consumers",
+      "result": "CLOSED0",
+      "references": [
+        "deploy/router/supervisor_image.py:50",
+        "tests/unit/deploy/test_brain_clock_daemon_relay.py:58"
+      ],
+      "detail": "Actual kernel SHA d61734851ed3dad679f34b7b9d215c7e301adaac7550e8746023a5b030ae3258 matches IMAGE and native relay test consumers. Search of current deploy/scripts/tests Python source finds no stale full prior-kernel hash. No image/OS/secret/code-custody boundary is relaxed."
+    },
+    {
+      "area": "Direct causal controls and test meaning",
+      "result": "CLOSED0 source assessment; not executed",
+      "references": [
+        "tests/unit/deploy/test_cli_release_transport.py:294",
+        "tests/unit/deploy/test_brain_runtime_policy.py:304",
+        "tests/unit/deploy/test_brain_helper_barrier.py:987"
+      ],
+      "detail": "Four new test functions prepare six parameter cases: both declared and SSH-only brain graphs reach the original fixed fork boundary, VPS graph refuses CLI-only binding, both non-CLI operations refuse before any fork, and existing same-key pending/poll shares one owner while another request is busy. Existing policy ordering control now expects CLI-only binding before listen, including held publication/listener paths. Composition spies add the newly required method; the relay pin follows the actual kernel. Existing Root/UID/EOF/result/deadline/cleanup/installer controls remain. Admission DATA/mocks are explicitly not native Root, real IMAGE, installed-state or activation proof."
+    }
+  ],
+  "static_evidence": {
+    "owner_reported": "Ruff/format and strict Mypy six files GREEN",
+    "adoption_result_hash_verified": true,
+    "reviewer_reran_tools": false,
+    "product_tests_run_by_reviewer": false
+  },
+  "acceptance_limits": {
+    "actual_changed_input_linux_B_and_required_A": "OPEN; P7 owns official exact4177 workflow vs81dd",
+    "original_physical_brain_channel_and_restart_witness": "OPEN",
+    "native55": "No replay justified by this binder alone because original11 consumed sources are byte-held; prior actual native55 findings/cleanup are not erased or accepted by this review.",
+    "default_service_acceptance": false,
+    "activation_acceptance": false,
+    "installed_state_acceptance": false,
+    "whole_phase_acceptance": false,
+    "release_or_deployment_acceptance": false,
+    "reviewer_native_jobs": 0,
+    "mapping": {
+      "P5": "test3",
+      "P6": "test",
+      "P7": "test2"
+    },
+    "capacity": 3,
+    "one_per_dedicated_target": true,
+    "real_deadlines_and_router_load_required": true
+  },
+  "operations": {
+    "source_edits": false,
+    "test_edits": false,
+    "product_imports_or_tests": false,
+    "Docker_or_native": false,
+    "writes": "This new independent-review.json only; immutable packet/adoption/static evidence untouched.",
+    "start_sync": "Refused exit1: existing shared sync lock held; preserved without bypass.",
+    "finish_sync": "Will be attempted and reported separately; lock refusal is not absence."
+  }
+}

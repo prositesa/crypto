@@ -1,0 +1,26 @@
+{
+  "status": "ORDINARY_PORTAL_COMPONENT_MERGE_PUSHED_CLEAN_WIP_MYPY_RED3",
+  "head": "a8d647519b5f0957adbb6cd3e6213e1fe92a01d5",
+  "parents": [
+    "d0ece57f9e2ce47a9abb0c42632dd497bba1d29c",
+    "586da4d173371b64378187d6dc93b03acc31e96a"
+  ],
+  "staged_paths": 39,
+  "actual_static": [
+    {
+      "check": "ruff-check",
+      "exit": 0
+    },
+    {
+      "check": "ruff-format",
+      "exit": 0
+    },
+    {
+      "check": "mypy-8",
+      "exit": 1
+    }
+  ],
+  "licensed_asset_whitespace_path_only": true,
+  "phase_acceptance": false,
+  "jobs": 0
+}

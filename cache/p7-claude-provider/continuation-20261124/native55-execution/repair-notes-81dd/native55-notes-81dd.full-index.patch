@@ -1,0 +1,137 @@
+diff --git a/tests/unit/deploy/test_brain_cli_install.py b/tests/unit/deploy/test_brain_cli_install.py
+index 6fafbe772d7b956d3bbe748fed2d4c6fd26b7409..7e88d5beb0e715cfab776570167fadf64bddb2c8 100644
+--- a/tests/unit/deploy/test_brain_cli_install.py
++++ b/tests/unit/deploy/test_brain_cli_install.py
+@@ -1946,14 +1946,17 @@
+ 
+     with pytest.MonkeyPatch.context() as inner:
+         inner.setattr(install, "_write_all", replace_then_fail)
+-        with pytest.raises(install.CliInstallError, match=r"^INSTALL_IO$") as caught:
++        with pytest.raises(install.CliInstallError) as caught:
+             install.install_tree(verified)
++    assert caught.value.code == "INSTALL_IO"
++    assert caught.value.args == ("INSTALL_IO",)
+     residue = caught.value.residue
+     assert residue[:2] == ("claude", "bin")
+     assert len(residue) == 3
+     assert residue[2].startswith(".staging-" + VERSION + "-")
+     stage = provider / residue[2]
+     assert (stage / "bin/claude").read_bytes() == b"foreign"
++    assert _cleanup_debt(caught.value) == list(residue)
+     shutil.rmtree(stage)
+     assert list(provider.iterdir()) == []
+     return [
+@@ -2033,8 +2036,10 @@
+             patch.setattr(os, "stat", stat_name)
+             patch.setattr(os, "fstat", stat_fd)
+             patch.setattr(os, "open", opening)
+-            with pytest.raises(install.CliInstallError, match=r"^INSTALL_IO$") as caught:
++            with pytest.raises(install.CliInstallError) as caught:
+                 install.install_tree(verified)
++        assert caught.value.code == "INSTALL_IO"
++        assert caught.value.args == ("INSTALL_IO",)
+         debt = caught.value.residue
+         assert debt
+         assert debt[-1].startswith(".staging-" + VERSION + "-")
+@@ -2050,6 +2055,66 @@
+         shutil.rmtree(stage)
+         assert list(provider.iterdir()) == []
+     return ["actual_post_mkdir_unknown_identity_debt", "actual_post_create_unknown_identity_debt"]
++
++
++@pytest.mark.parametrize(
++    ("native_control", "expected"),
++    [
++        (
++            _native_io_cleanup,
++            [
++                "actual_io_failure_removes_every_recorded_name_including_created_provider",
++                "actual_replaced_name_never_removed_and_reported_as_residue",
++            ],
++        ),
++        (
++            _native_creation_metadata_debt,
++            ["actual_post_mkdir_unknown_identity_debt", "actual_post_create_unknown_identity_debt"],
++        ),
++    ],
++)
++def test_native_cleanup_helpers_keep_code_and_notes_on_actual_private_files(
++    built: Built,
++    tmp_path: Path,
++    monkeypatch: pytest.MonkeyPatch,
++    native_control: Callable[[Path, install.VerifiedBundle], list[str]],
++    expected: list[str],
++) -> None:
++    """Real cleanup-helper IO under declared ordinary-UID directory inputs, not Root proof."""
++    assert os.geteuid() == 1000
++    bin_root = tmp_path / "native-helper-bin"
++    bin_root.mkdir(mode=0o755)
++    bin_root.chmod(0o755)
++    provider = bin_root / PROVIDER
++    provider.mkdir(mode=0o755)
++    provider.chmod(0o755)
++    verified = install.verify_bundle(built.bundle, PROVIDER, VERSION)
++
++    def walk(path: Path, *, code: str) -> int:
++        assert path == bin_root
++        assert code == "INSTALL_PARENT"
++        return os.open(path, install._DIRECTORY_FLAGS)
++
++    def directory(descriptor: int, modes: frozenset[int], *, code: str) -> None:
++        details = os.fstat(descriptor)
++        assert code == "INSTALL_PARENT"
++        assert stat.S_ISDIR(details.st_mode)
++        assert details.st_uid == os.geteuid()
++        assert stat.S_IMODE(details.st_mode) in modes
++
++    def inode(held: os.stat_result, recorded: install._Created) -> None:
++        assert held.st_uid == os.geteuid()
++        assert (held.st_dev, held.st_ino) == (recorded.device, recorded.inode)
++
++    # Only Root/ancestry/owner input leaves are declared ordinary test DATA. Actual
++    # dev/ino, file writes, inode cleanup, notes and first-error handling all run.
++    monkeypatch.setattr(install, "_BIN_ROOT", bin_root)
++    monkeypatch.setattr(install, "_root", lambda: None)
++    monkeypatch.setattr(install, "_walk", walk)
++    monkeypatch.setattr(install, "_check_directory", directory)
++    monkeypatch.setattr(install, "_same_inode", inode)
++    assert native_control(bin_root, verified) == expected
++    assert list(provider.iterdir()) == []
+ 
+ 
+ def _native_postrename_cancellation(
+diff --git a/scripts/linux_cli_install_control.py b/scripts/linux_cli_install_control.py
+index 31539a01c1157e7a5bccf72a80afffb107039a7f..57f8fa2fb99295e5bc29eb8660d9cc8436263e2d 100644
+--- a/scripts/linux_cli_install_control.py
++++ b/scripts/linux_cli_install_control.py
+@@ -37,7 +37,7 @@
+ FIXTURE = "tests/unit/deploy/test_brain_cli_install.py"
+ SOURCE_PINS = {
+     "tests/unit/deploy/test_brain_cli_install.py": (
+-        "7bd0214e41b8e3ad9a8002bdebf060d812e4552b93e64769a3ea2e9f1e30e432"
++        "217ed2a8853946409038fe65463619f2020697c0be2ca7aaad9220cff618e34e"
+     ),
+     "deploy/router/brain_cli_install.py": (
+         "00c29b13e4c6425e1fa4fd2ea0d2003cf543d35e92d07a7b9929c10036da271a"
+diff --git a/tests/unit/scaffold/test_linux_cli_install_control.py b/tests/unit/scaffold/test_linux_cli_install_control.py
+index 38290caa580e77069cad19f84811cc88a2a507b3..7e7eb2a90c741e9e05899a67ae764d0afa78a547 100644
+--- a/tests/unit/scaffold/test_linux_cli_install_control.py
++++ b/tests/unit/scaffold/test_linux_cli_install_control.py
+@@ -37,7 +37,7 @@
+         "source_sha256": inputs["source_sha256"],
+         "source_files": 11,
+         "payload_files": 5,
+-        "fixture_sha256": "7bd0214e41b8e3ad9a8002bdebf060d812e4552b93e64769a3ea2e9f1e30e432",
++        "fixture_sha256": "217ed2a8853946409038fe65463619f2020697c0be2ca7aaad9220cff618e34e",
+         "controls": [
+             "actual_bin_root_0711_refused_for_install_and_list",
+             "actual_provider_directory_0711_refused",
+@@ -314,7 +314,7 @@
+     assert control.FIXTURE == "tests/unit/deploy/test_brain_cli_install.py"
+     assert control.SOURCE_PINS == {
+         "tests/unit/deploy/test_brain_cli_install.py": (
+-            "7bd0214e41b8e3ad9a8002bdebf060d812e4552b93e64769a3ea2e9f1e30e432"
++            "217ed2a8853946409038fe65463619f2020697c0be2ca7aaad9220cff618e34e"
+         ),
+         "deploy/router/brain_cli_install.py": (
+             "00c29b13e4c6425e1fa4fd2ea0d2003cf543d35e92d07a7b9929c10036da271a"

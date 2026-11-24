@@ -1,0 +1,305 @@
+{
+  "status": "CLEAN_PUSHED_ORDINARY_JOIN_WIP_ROOT_CUSTODY_HANDOFF",
+  "head": "8a9fbaa6362605822bbd039cea93d5e175074291",
+  "tree": "8c9718ee71423c794428676d2bacf717ab785c17",
+  "branch": "codex/p6-phase-join-01a20b61",
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-phase-join-01a20b61",
+  "inputs": {
+    "producer": "f1302c750eadb61314fa07a046165ceaac1642cb",
+    "canary": "b7f996ed01e01db708905755690ba29aa445e77b",
+    "version": "81dd5fdb01092ad4d593bc51253680e5f6a1044a",
+    "portal": "586da4d173371b64378187d6dc93b03acc31e96a",
+    "page": "7199ce179dd07f99a7b2a889dd6ae715e57195c7"
+  },
+  "merge_heads": {
+    "canary": "c504652c29af0958ca1552a7e4f0931a238891db",
+    "version": "d0ece57f9e2ce47a9abb0c42632dd497bba1d29c",
+    "portal": "a8d647519b5f0957adbb6cd3e6213e1fe92a01d5",
+    "page": "8a9fbaa6362605822bbd039cea93d5e175074291"
+  },
+  "financial_and_bootstrap_blob_holds": [
+    {
+      "path": "src/trader/execution/__init__.py",
+      "blob": "2411a6267e7dc8b949a8e31ca490603bb675db98"
+    },
+    {
+      "path": "src/trader/execution/dispatch.py",
+      "blob": "627c3a6301e6c0cd6982702ddd221cd82983cbe9"
+    },
+    {
+      "path": "src/trader/execution/ejournal.py",
+      "blob": "7fb64946eea6b81ad56a2a2a5f84202df3e2f280"
+    },
+    {
+      "path": "src/trader/execution/emergency.py",
+      "blob": "061ae45ab3cfef461ba727bacf83fc2d3ee673e2"
+    },
+    {
+      "path": "src/trader/execution/emergency_config.py",
+      "blob": "4525ae82fa51b01fd2f188a6fc3f776f016f50e6"
+    },
+    {
+      "path": "src/trader/execution/engine.py",
+      "blob": "9126dc12e3e5aa361ccb5451cda349123bbf3ed1"
+    },
+    {
+      "path": "src/trader/execution/guard.py",
+      "blob": "b1ef6558e17c8aa5da4c51f330743489db0ebc24"
+    },
+    {
+      "path": "src/trader/execution/intake.py",
+      "blob": "9651a83be07d58c1f7f331b1a78253d24a253bbb"
+    },
+    {
+      "path": "src/trader/execution/oms.py",
+      "blob": "d5686e49f8f72542c59fde0bb2422cf75799f3ef"
+    },
+    {
+      "path": "src/trader/execution/protection.py",
+      "blob": "b8f1375183d0837be4535d423c7dd2a05ee693aa"
+    },
+    {
+      "path": "src/trader/execution/rate.py",
+      "blob": "effa8bf5722a8e15ca5aee0eec02832504944987"
+    },
+    {
+      "path": "src/trader/execution/settings_writes.py",
+      "blob": "91f666e669e01b67fb85e12e245706dae80ab9f3"
+    },
+    {
+      "path": "src/trader/execution/system.py",
+      "blob": "0b466943f6324bb9eb3490a87860ad3cca7ad417"
+    },
+    {
+      "path": "src/trader/execution/tools.py",
+      "blob": "bea15a03b5a1f0070f984313b937964b70dcec97"
+    },
+    {
+      "path": "src/trader/execution/two_leg.py",
+      "blob": "a6548df0c5cbcd34324481813d611c541cabb0a8"
+    },
+    {
+      "path": "src/trader/execution/volatile.py",
+      "blob": "a4f5a4faa4f8b15005395673bc6f3e1f5eba3f5b"
+    },
+    {
+      "path": "src/trader/risk/__init__.py",
+      "blob": "25906098108b37a2dfe4d6742c8af58f03128b99"
+    },
+    {
+      "path": "src/trader/risk/cash.py",
+      "blob": "33392001a19df6d36d624b4832837b67c80f573b"
+    },
+    {
+      "path": "src/trader/risk/clock_source.py",
+      "blob": "9d08773c3e6befd47ba6a2d18570bad6e37d0d07"
+    },
+    {
+      "path": "src/trader/risk/commit_admission.py",
+      "blob": "df9c0f62cbbaeb7a500835a8a0f2b5e62f39c6c4"
+    },
+    {
+      "path": "src/trader/risk/durable_repository.py",
+      "blob": "99720c6317f936d2acf4248e446deaaedc131048"
+    },
+    {
+      "path": "src/trader/risk/durable_state.py",
+      "blob": "e7698bac39c4e93d89be1b10f3314ba1cf950c62"
+    },
+    {
+      "path": "src/trader/risk/engine.py",
+      "blob": "dea94fe12813ab751a284da3e063e58b4cd5f645"
+    },
+    {
+      "path": "src/trader/risk/inputs.py",
+      "blob": "41d9883897851e434c6f08603cf391453ea42211"
+    },
+    {
+      "path": "src/trader/risk/market_source.py",
+      "blob": "8dc5b7b6ef09ad03b4038884e3b75a79d8d6982a"
+    },
+    {
+      "path": "src/trader/risk/memory_store.py",
+      "blob": "5ea4eab795d1d057fa0720f36588ad1b0ade2610"
+    },
+    {
+      "path": "src/trader/risk/native_paper.py",
+      "blob": "c73030610d060f879aee0433a8b82d63f6f8730e"
+    },
+    {
+      "path": "src/trader/risk/paper_config.py",
+      "blob": "001ade88982169b5442a8c5c2e7025e0b654e637"
+    },
+    {
+      "path": "src/trader/risk/paper_financial.py",
+      "blob": "b6eb505fc6d18538f4652d0739a3a00b82b27d18"
+    },
+    {
+      "path": "src/trader/risk/paper_guard.py",
+      "blob": "d6a74114733814744ef1138a04805ab2ab252cf4"
+    },
+    {
+      "path": "src/trader/risk/paper_leverage.py",
+      "blob": "3e8602b1ec7c7a9f64e62eb029127cf3a0bedee0"
+    },
+    {
+      "path": "src/trader/risk/paper_prepared.py",
+      "blob": "76d81be3f4038b459a330f0926acb715c5e76cec"
+    },
+    {
+      "path": "src/trader/risk/paper_protection.py",
+      "blob": "9d0c69f01d513c4ffb2ccad68e18376014879df2"
+    },
+    {
+      "path": "src/trader/risk/portfolio.py",
+      "blob": "d98fff70f03499d409bdc5c4aad66bcab10f7428"
+    },
+    {
+      "path": "src/trader/risk/prepared.py",
+      "blob": "615eff335da49c28279f5cb83cb3d604603c0be8"
+    },
+    {
+      "path": "src/trader/risk/replay_scope.py",
+      "blob": "bdb3ffa555cdd6b3534631d359596d56874f459b"
+    },
+    {
+      "path": "src/trader/risk/reservations.py",
+      "blob": "341ade87dbb1346830eef97b8fe2f8bc96228a40"
+    },
+    {
+      "path": "src/trader/risk/resume.py",
+      "blob": "3cce5017af4f406fceb8be8f33f5440b9625fa1f"
+    },
+    {
+      "path": "src/trader/risk/settlement.py",
+      "blob": "1f50b9d4d3a5ab5dfb86d2b9d954ea612c39a342"
+    },
+    {
+      "path": "src/trader/risk/slices.py",
+      "blob": "44dc3377344eb9ca5637863b731d37a31cfe3d89"
+    },
+    {
+      "path": "src/trader/risk/stage_a.py",
+      "blob": "e8b036995c243d336faea15f35b77bbd7a1690ba"
+    },
+    {
+      "path": "src/trader/risk/virtual_account.py",
+      "blob": "780a27cd52164c053bac480803af54bc84450380"
+    },
+    {
+      "path": "src/trader/sys/service/execution_bootstrap.py",
+      "blob": "afc04b7d013dc242829c5a9e2e439b34e90883be"
+    },
+    {
+      "path": "src/trader/sys/service/financial_owner.py",
+      "blob": "6a0b04f7404351d4ed93ee142afc567e47ee4713"
+    },
+    {
+      "path": "src/trader/sys/service/oms_publication.py",
+      "blob": "c3e97c318b88dde523ad187bb2a306230c868ec5"
+    },
+    {
+      "path": "src/trader/sys/service/oms_runtime.py",
+      "blob": "c1d70e0c5b40ccac849a7c2176f6c99d202ba55e"
+    },
+    {
+      "path": "src/trader/sys/service/operating_reader.py",
+      "blob": "c710210e2406aff1eb044138a4017e774f06fe06"
+    },
+    {
+      "path": "src/trader/sys/service/paper_clock.py",
+      "blob": "c1b6be40281b4a9463027f113d602ff38e4a98e5"
+    },
+    {
+      "path": "src/trader/sys/service/paper_configuration.py",
+      "blob": "6da3c3e27cf3c0f1aa768e0ff13e9f00527f8b6f"
+    },
+    {
+      "path": "src/trader/sys/service/paper_contract_prices.py",
+      "blob": "393d4775ea244eb05b64e6d2a46ccc35fd2e820f"
+    },
+    {
+      "path": "src/trader/sys/service/paper_entry.py",
+      "blob": "7d4035fad397ac4a451976d958b3d25696744ee8"
+    },
+    {
+      "path": "src/trader/sys/service/paper_entry_publication.py",
+      "blob": "6a6f91f079070680209ad010eab802efe23aa5a0"
+    },
+    {
+      "path": "src/trader/sys/service/paper_execution.py",
+      "blob": "d5df05113c236c1308728f33d6d91f2a4daa4b36"
+    },
+    {
+      "path": "src/trader/sys/service/paper_financial_source.py",
+      "blob": "be1fc853e3e3e2c9b93e5bbde9dc21ed8b2ec851"
+    },
+    {
+      "path": "src/trader/sys/service/paper_funding.py",
+      "blob": "2d47b5b2cb3f13c626bdad496505177e0badfc17"
+    },
+    {
+      "path": "src/trader/sys/service/paper_inputs.py",
+      "blob": "adda341ec77a91e9efc25a8a25dac32bc8be58ba"
+    },
+    {
+      "path": "src/trader/sys/service/paper_order_records.py",
+      "blob": "5332529123b378c7238d08e494fa0eea2d1b991e"
+    },
+    {
+      "path": "src/trader/sys/service/paper_plans.py",
+      "blob": "1ac072f045d0a681b8bb5e8e1f5bdb9f12b32717"
+    },
+    {
+      "path": "src/trader/sys/service/paper_primary_effects.py",
+      "blob": "827cb7dd03e1e28ce827e1348d10fb3117fcf1d3"
+    },
+    {
+      "path": "src/trader/sys/service/paper_profiles.py",
+      "blob": "861a021976169a5c58ec168afc76e1d2de01133c"
+    },
+    {
+      "path": "src/trader/sys/service/paper_protection.py",
+      "blob": "3880744f08d0efd20db49826b4b225c65c2624fd"
+    },
+    {
+      "path": "src/trader/sys/service/paper_protection_records.py",
+      "blob": "87d3d5deb73235ea08c4220218436eefe6ed8c12"
+    },
+    {
+      "path": "src/trader/sys/service/paper_protection_source.py",
+      "blob": "3b8036479adcf3b9ec6c23de185ab35a026034f8"
+    },
+    {
+      "path": "src/trader/sys/service/paper_recovery.py",
+      "blob": "a8175bf94913b6ba13e1ce0f868eb583aaf91953"
+    },
+    {
+      "path": "src/trader/sys/service/paper_runtime.py",
+      "blob": "e5f82d787533f1070be8b8cce9ee7421b18aa9a4"
+    },
+    {
+      "path": "src/trader/sys/service/paper_service.py",
+      "blob": "5ea63d3df44497069ac522b65be9d2b9a2fdf648"
+    },
+    {
+      "path": "src/trader/sys/service/paper_settings.py",
+      "blob": "778d596daee59c81a7985bda3feb5a1cee8bd4eb"
+    }
+  ],
+  "Core_public_whole_class_byte_holds": {
+    "CoreServer": "43ad70746240f42fa7c91bf584ea0a16712c6d0cd3b820c2df63ea9dadfa9523",
+    "PublicMarketHub": "229ac4768dbe762b0ced04c65858c3a11b1c2a7502445a680f65e2eaeecae4ff"
+  },
+  "Brain_private_delta": "Intentional owned CANARY current STATUS binding+VERSION installation retirement; never claim whole private suffix unchanged.",
+  "actual_static": "joined8 Ruff/format GREEN; Mypy RED3 preserved; page2 Ruff/format GREEN, repeats inherited market_quality RED1 only",
+  "remaining_exact_refusals": [
+    "market_quality.py88 missing canceled MARKET_MARKET_MODELS_ORIGINALS",
+    "brain_portal_view.py294 retired FunctionType capsule",
+    "server.py485 old public3 vs Trade5 union; Root released r3 adoption next"
+  ],
+  "jobs_dispatched": 0,
+  "no_native_docker_product_tests": true,
+  "phase_acceptance": false,
+  "root_next": "Adopt released bounded public2, separately owned canceled-auth repair, integrated exact source review and official tool-selected qualification. New VERSION4177 intentionally not merged by this owner."
+}

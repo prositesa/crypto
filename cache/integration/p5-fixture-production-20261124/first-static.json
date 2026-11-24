@@ -1,0 +1,74 @@
+[
+  {
+    "command": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "format",
+      "--check",
+      "--no-cache",
+      "--stdin-filename",
+      "tests/unit/service/test_native_paper_order_records.py",
+      "-"
+    ],
+    "exit": 1,
+    "path": "tests/unit/service/test_native_paper_order_records.py",
+    "sha256": "5d4349d2a29be3a095137b736338632f563472659b2f48a787555b47c25f81a1"
+  },
+  {
+    "command": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "check",
+      "--output-format",
+      "concise",
+      "--no-cache",
+      "--stdin-filename",
+      "tests/unit/service/test_native_paper_order_records.py",
+      "-"
+    ],
+    "exit": 1,
+    "path": "tests/unit/service/test_native_paper_order_records.py",
+    "sha256": "5d4349d2a29be3a095137b736338632f563472659b2f48a787555b47c25f81a1"
+  },
+  {
+    "command": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "format",
+      "--check",
+      "--no-cache",
+      "--stdin-filename",
+      "tests/unit/service/test_native_paper_system_journal.py",
+      "-"
+    ],
+    "exit": 0,
+    "path": "tests/unit/service/test_native_paper_system_journal.py",
+    "sha256": "2e063cb0f0207ab40ca4846c797f3815d57db81d03b88240453bfde6807e5406"
+  },
+  {
+    "command": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "check",
+      "--output-format",
+      "concise",
+      "--no-cache",
+      "--stdin-filename",
+      "tests/unit/service/test_native_paper_system_journal.py",
+      "-"
+    ],
+    "exit": 0,
+    "path": "tests/unit/service/test_native_paper_system_journal.py",
+    "sha256": "2e063cb0f0207ab40ca4846c797f3815d57db81d03b88240453bfde6807e5406"
+  },
+  {
+    "command": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+      "-I",
+      "-m",
+      "mypy",
+      "--strict",
+      "--cache-dir",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\pregate-cache\\p5-fixture-production-first",
+      "tests/unit/service/test_native_paper_order_records.py",
+      "tests/unit/service/test_native_paper_system_journal.py"
+    ],
+    "exit": 0
+  }
+]

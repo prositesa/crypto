@@ -1,0 +1,21 @@
+multiple-with-statements: Use a single `with` statement with multiple contexts instead of nested `with` statements
+   --> tests\unit\service\test_brain_portal_view.py:507:5
+    |
+505 |       first.mkdir(mode=0o700)
+506 |       second.mkdir(mode=0o700)
+507 | /     with native.owners(first) as (_base, _clock, journal, runtime, files, controller):
+508 | |         with native.owners(second) as (
+509 | |             _other_base,
+510 | |             _other_clock,
+511 | |             other_journal,
+512 | |             other_runtime,
+513 | |             other_files,
+514 | |             _other_controller,
+515 | |         ):
+    | |__________^
+516 |               foreign = BrainPortalProjection(other_runtime, other_files)
+517 |               before = (_disk(tmp_path), journal.tip, other_journal.tip)
+    |
+help: Combine `with` statements
+
+Found 1 error.

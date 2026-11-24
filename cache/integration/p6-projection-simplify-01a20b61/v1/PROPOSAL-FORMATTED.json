@@ -1,0 +1,74 @@
+{
+  "status": "CACHE_ONLY_MINIMUM_PROJECTION_QUALITY_SAME_AST_FORMAT",
+  "source_base": "8a9fbaa6362605822bbd039cea93d5e175074291",
+  "files": [
+    {
+      "path": "src/trader/sys/service/brain_admin.py",
+      "sha256": "66e202a19828a568dae19550b0bd48e7afd87997320b0726db24deac20d1f400",
+      "all_other_BrainAdmin_methods_AST_exact": true,
+      "read_primary_exception_postcheck_envelope_AST_exact_after_call_substitution": true,
+      "retained_actual_owner_checks": [
+        "runtime",
+        "files",
+        "journal",
+        "clock",
+        "projection._check",
+        "single_bind"
+      ],
+      "removed_only": "retained Code/globals/class/descriptor/method authentication; bind self class seal",
+      "v1_sha256": "3887af6e855a7e6dc4429b786e225cacd6261fa717cd54f6eba71491c02d03f4",
+      "format_same_AST": true
+    },
+    {
+      "path": "src/trader/sys/service/brain_portal_view.py",
+      "sha256": "32f8973b2a5e1aab9dc41c90d54f05d88801b29042ae828dfaeff1899e1f6805",
+      "entire_projection_class_and_function_AST_exact": true,
+      "removed_only": "_FIELD_SOURCES Code/globals tuple",
+      "v1_sha256": "9c5bfe35ef42a829d8ccdbc0f50f05062552a93e638696107dbec049fc20adcf",
+      "format_same_AST": true
+    },
+    {
+      "path": "src/trader_domain/market_quality.py",
+      "sha256": "ab36920b7093777ae0d90afe72519cd109f2ede3edcc6712af0f8b9a2b291d97",
+      "all_actual_quality_classes_functions_AST_exact": 90,
+      "current_UTF8_prose_held": true,
+      "removed_only": "unused own-Code/globals/closure authentication tail and its imports",
+      "v1_sha256": "3f1a1f68ca473076a3bdda84e8d5bbc069a812fb04999a0dbaaccbff5fbe55c3",
+      "format_same_AST": true
+    }
+  ],
+  "source_writes": false,
+  "product_tests": 0,
+  "static": [
+    {
+      "path": "src/trader/sys/service/brain_admin.py",
+      "operation": "check",
+      "exit": 0
+    },
+    {
+      "path": "src/trader/sys/service/brain_admin.py",
+      "operation": "format",
+      "exit": 0
+    },
+    {
+      "path": "src/trader/sys/service/brain_portal_view.py",
+      "operation": "check",
+      "exit": 0
+    },
+    {
+      "path": "src/trader/sys/service/brain_portal_view.py",
+      "operation": "format",
+      "exit": 0
+    },
+    {
+      "path": "src/trader_domain/market_quality.py",
+      "operation": "check",
+      "exit": 0
+    },
+    {
+      "path": "src/trader_domain/market_quality.py",
+      "operation": "format",
+      "exit": 0
+    }
+  ]
+}

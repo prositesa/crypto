@@ -1,0 +1,334 @@
+{
+  "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+  "head": "b6ce771eb9a2afc8f7453c1c98895a6abaf089ef",
+  "target": "test3",
+  "metrics_inclusive_wall_ms": {
+    "reserve_async_ms": 4067.746626,
+    "claim_ms": 1979.335282,
+    "claim_remaining_ms": 1914.845901,
+    "claim_to_publisher_ms": 421.108711
+  },
+  "by_system_job": [
+    {
+      "job": 1,
+      "phase": "TX1",
+      "job_ms": 3563.052971,
+      "components": {
+        "check_system": {
+          "count": 5,
+          "inclusive_ms": 877.1232339999999
+        },
+        "system_stage": {
+          "count": 5,
+          "inclusive_ms": 876.4853459999999
+        },
+        "setting_parent": {
+          "count": 5,
+          "inclusive_ms": 823.8875419999999
+        },
+        "configuration_current": {
+          "count": 5,
+          "inclusive_ms": 0.09827899999999999
+        },
+        "match_record": {
+          "count": 5,
+          "inclusive_ms": 797.378606
+        },
+        "activation_decode": {
+          "count": 5,
+          "inclusive_ms": 670.938231
+        }
+      },
+      "exception": null,
+      "before_first_sync_ms": 463.573824,
+      "before_first_sync_components": {
+        "check_system": {
+          "count": 3,
+          "inclusive_ms": 452.44296599999996
+        },
+        "system_stage": {
+          "count": 3,
+          "inclusive_ms": 452.078316
+        },
+        "setting_parent": {
+          "count": 3,
+          "inclusive_ms": 428.441719
+        },
+        "configuration_current": {
+          "count": 3,
+          "inclusive_ms": 0.058239
+        },
+        "match_record": {
+          "count": 3,
+          "inclusive_ms": 416.729105
+        },
+        "activation_decode": {
+          "count": 3,
+          "inclusive_ms": 352.97898799999996
+        }
+      }
+    },
+    {
+      "job": 2,
+      "phase": "TX2",
+      "job_ms": 1573.399517,
+      "components": {
+        "check_system": {
+          "count": 5,
+          "inclusive_ms": 955.7271130000001
+        },
+        "system_stage": {
+          "count": 5,
+          "inclusive_ms": 939.713815
+        },
+        "setting_parent": {
+          "count": 5,
+          "inclusive_ms": 884.817213
+        },
+        "configuration_current": {
+          "count": 7,
+          "inclusive_ms": 0.135398
+        },
+        "match_record": {
+          "count": 5,
+          "inclusive_ms": 862.6644709999999
+        },
+        "activation_decode": {
+          "count": 5,
+          "inclusive_ms": 732.583777
+        }
+      },
+      "exception": {
+        "message": "PAPER_SYSTEM_CURRENT_CAPTURE_CHANGED",
+        "trace": [
+          {
+            "line": 127,
+            "name": "_work",
+            "path": "/data/test-runs/DIAG-P5-CONFIG-NATIVE-b6ce77-B-20261124T095549Z/B/work/src/trader/store/writer_thread.py"
+          },
+          {
+            "line": 4328,
+            "name": "<lambda>",
+            "path": "/data/test-runs/DIAG-P5-CONFIG-NATIVE-b6ce77-B-20261124T095549Z/B/work/src/trader/store/repos/paper.py"
+          },
+          {
+            "line": 2052,
+            "name": "publish",
+            "path": "/data/test-runs/DIAG-P5-CONFIG-NATIVE-b6ce77-B-20261124T095549Z/B/work/src/trader/store/repos/paper.py"
+          },
+          {
+            "line": 3175,
+            "name": "check",
+            "path": "/data/test-runs/DIAG-P5-CONFIG-NATIVE-b6ce77-B-20261124T095549Z/B/work/src/trader/risk/native_paper.py"
+          },
+          {
+            "line": 3123,
+            "name": "_check_lifetime",
+            "path": "/data/test-runs/DIAG-P5-CONFIG-NATIVE-b6ce77-B-20261124T095549Z/B/work/src/trader/risk/native_paper.py"
+          },
+          {
+            "line": 1074,
+            "name": "measured",
+            "path": "/data/test-runs/DIAG-P5-CONFIG-NATIVE-b6ce77-B-20261124T095549Z/B/work/tests/unit/service/test_native_paper_market_delivery.py"
+          },
+          {
+            "line": 1236,
+            "name": "_check_native_paper_system",
+            "path": "/data/test-runs/DIAG-P5-CONFIG-NATIVE-b6ce77-B-20261124T095549Z/B/work/src/trader/risk/native_paper.py"
+          },
+          {
+            "line": 1127,
+            "name": "_system_capture_current",
+            "path": "/data/test-runs/DIAG-P5-CONFIG-NATIVE-b6ce77-B-20261124T095549Z/B/work/src/trader/sys/service/paper_order_records.py"
+          }
+        ],
+        "type": "InvalidCommit"
+      },
+      "before_first_sync_ms": 536.252749,
+      "before_first_sync_components": {
+        "check_system": {
+          "count": 3,
+          "inclusive_ms": 529.161006
+        },
+        "system_stage": {
+          "count": 3,
+          "inclusive_ms": 528.821556
+        },
+        "setting_parent": {
+          "count": 3,
+          "inclusive_ms": 504.634535
+        },
+        "configuration_current": {
+          "count": 5,
+          "inclusive_ms": 0.09742599999999998
+        },
+        "match_record": {
+          "count": 3,
+          "inclusive_ms": 489.917427
+        },
+        "activation_decode": {
+          "count": 3,
+          "inclusive_ms": 423.342972
+        }
+      }
+    }
+  ],
+  "fulls": [
+    {
+      "body_end_ns": 248220169909738,
+      "body_start_ns": 248219453676135,
+      "committed": true,
+      "end_ns": 248220171465285,
+      "job": 1,
+      "start_ns": 248219453510150,
+      "transaction_active": false
+    },
+    {
+      "body_start_ns": 248223378899074,
+      "end_ns": 248223586851103,
+      "exception": {
+        "message": "PAPER_SYSTEM_CURRENT_CAPTURE_CHANGED",
+        "trace": [
+          {
+            "line": 850,
+            "name": "transaction",
+            "path": "/data/test-runs/DIAG-P5-CONFIG-NATIVE-b6ce77-B-20261124T095549Z/B/work/tests/unit/service/test_native_paper_market_delivery.py"
+          },
+          {
+            "line": 2052,
+            "name": "publish",
+            "path": "/data/test-runs/DIAG-P5-CONFIG-NATIVE-b6ce77-B-20261124T095549Z/B/work/src/trader/store/repos/paper.py"
+          },
+          {
+            "line": 3175,
+            "name": "check",
+            "path": "/data/test-runs/DIAG-P5-CONFIG-NATIVE-b6ce77-B-20261124T095549Z/B/work/src/trader/risk/native_paper.py"
+          },
+          {
+            "line": 3123,
+            "name": "_check_lifetime",
+            "path": "/data/test-runs/DIAG-P5-CONFIG-NATIVE-b6ce77-B-20261124T095549Z/B/work/src/trader/risk/native_paper.py"
+          },
+          {
+            "line": 1074,
+            "name": "measured",
+            "path": "/data/test-runs/DIAG-P5-CONFIG-NATIVE-b6ce77-B-20261124T095549Z/B/work/tests/unit/service/test_native_paper_market_delivery.py"
+          },
+          {
+            "line": 1236,
+            "name": "_check_native_paper_system",
+            "path": "/data/test-runs/DIAG-P5-CONFIG-NATIVE-b6ce77-B-20261124T095549Z/B/work/src/trader/risk/native_paper.py"
+          },
+          {
+            "line": 1127,
+            "name": "_system_capture_current",
+            "path": "/data/test-runs/DIAG-P5-CONFIG-NATIVE-b6ce77-B-20261124T095549Z/B/work/src/trader/sys/service/paper_order_records.py"
+          }
+        ],
+        "type": "InvalidCommit"
+      },
+      "job": 2,
+      "start_ns": 248223378836461,
+      "transaction_active": false
+    }
+  ],
+  "syncs": [
+    {
+      "actual_fingerprint": [
+        27,
+        2
+      ],
+      "actual_incremental": true,
+      "cursor_after": 9,
+      "cursor_before": 9,
+      "end_ns": 248218563681270,
+      "job": 1,
+      "prior_fingerprint": [
+        27,
+        2
+      ],
+      "prior_same_writer": true,
+      "start_ns": 248218494715368
+    },
+    {
+      "actual_fingerprint": [
+        29,
+        2
+      ],
+      "actual_incremental": true,
+      "cursor_after": 10,
+      "cursor_before": 9,
+      "end_ns": 248221271102286,
+      "job": 1,
+      "prior_fingerprint": [
+        29,
+        2
+      ],
+      "prior_same_writer": true,
+      "start_ns": 248220175528999
+    },
+    {
+      "actual_fingerprint": [
+        29,
+        2
+      ],
+      "actual_incremental": true,
+      "cursor_after": 10,
+      "cursor_before": 10,
+      "end_ns": 248222635988032,
+      "job": 2,
+      "prior_fingerprint": [
+        29,
+        2
+      ],
+      "prior_same_writer": true,
+      "start_ns": 248222562602366
+    }
+  ],
+  "guard": [
+    {
+      "age_ns": 2247394038,
+      "as_of_ns": 1795514208258368819,
+      "ceiling_sha256": "fc0a4316b45684ce966de7cd7b01f6cd8316c9e5f6062f8ce04f7ff9839a5cca",
+      "economic_audit_sequence": 10,
+      "economic_event_id": "58b949baa80cc9bd00e3a30f3ba3ef9a095c4f30ca827909b34e151b23aca5e6",
+      "facts_ceiling_sha256": "fc0a4316b45684ce966de7cd7b01f6cd8316c9e5f6062f8ce04f7ff9839a5cca",
+      "max_age_ns": 10000000000,
+      "now_utc_ns": 1795514210505762857,
+      "returned_reason": "",
+      "risk_publication_id": "97b6be2e33860f682b0e7f090b0dec0ad9d8b724640a5beae2cde76ab4f59716",
+      "risk_revision": 1,
+      "source_version": 2
+    },
+    {
+      "age_ns": 9474204439,
+      "as_of_ns": 1795514208258368819,
+      "ceiling_sha256": "fc0a4316b45684ce966de7cd7b01f6cd8316c9e5f6062f8ce04f7ff9839a5cca",
+      "economic_audit_sequence": 10,
+      "economic_event_id": "58b949baa80cc9bd00e3a30f3ba3ef9a095c4f30ca827909b34e151b23aca5e6",
+      "facts_ceiling_sha256": "fc0a4316b45684ce966de7cd7b01f6cd8316c9e5f6062f8ce04f7ff9839a5cca",
+      "max_age_ns": 10000000000,
+      "now_utc_ns": 1795514217732573258,
+      "returned_reason": "",
+      "risk_publication_id": "3ef574b8528ce633d76c6cc11ce1b25d4ca5de6e91289fde77a31a9e145b3435",
+      "risk_revision": 2,
+      "source_version": 2
+    }
+  ],
+  "origin_calls": [],
+  "load_before": {
+    "target": "test3",
+    "start_utc": "2026-11-24T09:54:48.769179+00:00",
+    "end_utc": "2026-11-24T09:54:48.888045+00:00",
+    "exit": 0,
+    "output": "1.49 1.25 1.12 2/364 5351\n"
+  },
+  "load_after": {
+    "target": "test3",
+    "start_utc": "2026-11-24T09:58:47.090860+00:00",
+    "end_utc": "2026-11-24T09:58:47.212182+00:00",
+    "exit": 0,
+    "output": "1.01 1.27 1.16 2/379 5478\n"
+  },
+  "note": "Original async TimeoutError and physical current-capture/lifetime consequences preserved. Only classified own activation reencode predicate removed; first decoder/compiler calls still run. Inclusive intervals overlap."
+}

@@ -1,0 +1,53 @@
+{
+  "status": "CACHE_ADDITIONAL3_TAILS_EXACT_REAL_PREFIX_PROVEN",
+  "claim": "91d8579faf6b5519dbafa6454e6a3a22d13b0fd2",
+  "files": [
+    {
+      "path": "src/trader_domain/canonical_json.py",
+      "sha256": "f4e5109d6e6227e8ccf7413b0cead39f0d07d9c87def73b58acd9f1b80b13138",
+      "all_actual_prefix_classes_functions_AST_exact": 14,
+      "removed_only_auth_check": "health_canonical_check",
+      "removed_auth_only_imports": [],
+      "no_actual_validation_or_financial_change": true
+    },
+    {
+      "path": "src/trader_domain/contract_family.py",
+      "sha256": "495c8b2bfbb78f5347c7a5bfcecc410545cf423d7eeccd304b96188ae881a631",
+      "all_actual_prefix_classes_functions_AST_exact": 18,
+      "removed_only_auth_check": "market_contract_family_check",
+      "removed_auth_only_imports": [
+        [
+          "trader_domain.exchange_models",
+          "MARKET_EXCHANGE_MODELS_ORIGINALS",
+          null
+        ],
+        [
+          "types",
+          "FunctionType",
+          null
+        ],
+        [
+          "typing",
+          "cast",
+          null
+        ]
+      ],
+      "no_actual_validation_or_financial_change": true
+    },
+    {
+      "path": "src/trader_domain/exchange_models.py",
+      "sha256": "f469f0ddd68b34e658d1b2b1e829f8dde4443ebe6a6ee18e0c7af48fae5248a7",
+      "all_actual_prefix_classes_functions_AST_exact": 40,
+      "removed_only_auth_check": "market_exchange_models_check",
+      "removed_auth_only_imports": [
+        [
+          "typing",
+          "cast",
+          null
+        ]
+      ],
+      "no_actual_validation_or_financial_change": true
+    }
+  ],
+  "product_tests": 0
+}

@@ -1,0 +1,35 @@
+{
+  "ruff": [
+    {
+      "path": "scripts/linux_gate.py",
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "path": "tests/unit/scaffold/test_linux_gate_precondition.py",
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "path": "tests/unit/scaffold/test_linux_gate_router.py",
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "path": "tests/unit/scaffold/test_linux_gate_retire.py",
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    }
+  ],
+  "mypy": {
+    "exit": 0,
+    "stdout": "Success: no issues found in 4 source files",
+    "mode": "strict/no-incremental/shadow-file source analysis only"
+  },
+  "AST": true,
+  "runtime": "UNRUN-PENDING-LINUX"
+}

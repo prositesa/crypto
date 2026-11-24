@@ -1,0 +1,25 @@
+{
+  "status": "CACHE_ONLY_MEANINGFUL_ADMIN_FUNCTIONAL_CONTROLS_PREPARED_NOT_RUN",
+  "path": "tests/unit/service/test_brain_portal_view.py",
+  "sha256": "120c122e098c4e76c4c06e7cea2ea5129a59e990adf58a7d84eeefcffd0e653a",
+  "all_existing_functional_test_AST_held": true,
+  "new_tests": [
+    "test_actual_admin_private_read_preserves_native_scope_and_read_only_state",
+    "test_actual_admin_refuses_binding_another_runtime_and_settings_owner"
+  ],
+  "reason": "Existing projection tests never enter actual AdminPortalReadV2 dispatch/bind; guard current native scope/correlation/read-only state and genuinely different runtime/settings resources, without own-Code/donor assertions.",
+  "causal_mutant_plan": "Omit only value.check(runtime, files) from _PortalBinding.of in isolated x86 mutation source; real foreign-resource binding negative must fail.",
+  "source_writes": false,
+  "product_tests": 0,
+  "formatted_sha256": "b612ffca8981e1a9e024664d86066e3e305fdcc8bb913ead06f92820d80ad8ce",
+  "static": [
+    {
+      "name": "ruff-check",
+      "exit": 1
+    },
+    {
+      "name": "ruff-format",
+      "exit": 0
+    }
+  ]
+}

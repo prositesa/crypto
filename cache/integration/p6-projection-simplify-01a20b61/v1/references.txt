@@ -1,0 +1,20 @@
+src\trader_domain\market_quality.py:88:from trader_domain.market_models import MARKET_MARKET_MODELS_ORIGINALS, BookTop, MarkPriceTick
+src\trader_domain\market_quality.py:2578:def market_market_quality_check() -> None:
+src\trader_domain\market_quality.py:2627:_MARKET_MARKET_QUALITY_DEPENDENCIES: Final = (MARKET_MARKET_MODELS_ORIGINALS,)
+src\trader_domain\market_quality.py:2678:        market_market_quality_check,
+src\trader_domain\market_quality.py:2687:    market_market_quality_check,
+src\trader_domain\market_quality.py:2688:    market_market_quality_check.__code__,
+src\trader_domain\market_quality.py:2689:    market_market_quality_check.__globals__,
+src\trader_domain\market_quality.py:2691:        (key, market_market_quality_check.__globals__.get(key, _MARKET_MARKET_QUALITY_ABSENT))
+src\trader_domain\market_quality.py:2692:        for key in market_market_quality_check.__code__.co_names
+src\trader\sys\service\brain_portal_view.py:139:                BaseException.add_note(primary, "PRIVATE_SOURCE_POSTCHECK_REFUSED")
+src\trader\sys\service\brain_portal_view.py:170:                BaseException.add_note(primary, "PRIVATE_SOURCE_POSTCHECK_REFUSED")
+src\trader\sys\service\brain_portal_view.py:285:_FIELD_SOURCES: Final = tuple(
+src\trader\sys\service\brain_admin.py:693:class _PortalBinding:
+src\trader\sys\service\brain_admin.py:704:    ) -> _PortalBinding:
+src\trader\sys\service\brain_admin.py:706:            _FIELD_SOURCES,
+src\trader\sys\service\brain_admin.py:731:        value = cls(projection, BrainPortalProjection, tuple(sources), _FIELD_SOURCES)
+src\trader\sys\service\brain_admin.py:796:                BaseException.add_note(primary, "PRIVATE_SOURCE_POSTCHECK_REFUSED")
+src\trader\sys\service\brain_admin.py:832:        self._portal: _PortalBinding | None = None
+src\trader\sys\service\brain_admin.py:855:        self._portal = _PortalBinding.of(projection, self._runtime, self._files)
+tests\unit\service\test_brain_portal_view.py:455:            ("ORIGINAL_PRIMARY_NOTE_DATA", "PRIVATE_SOURCE_POSTCHECK_REFUSED")

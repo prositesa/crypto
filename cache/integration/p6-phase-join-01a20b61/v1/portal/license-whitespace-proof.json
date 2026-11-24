@@ -1,0 +1,56 @@
+{
+  "status": "EXACT_UPSTREAM_LICENSE_PATH_ATTRIBUTE_ONLY",
+  "licensed_bytes_and_all_hash_pins_unchanged": true,
+  "license_sha256": "07fc70bfeb985cc1a87a8587d0a0c80bab11c86c9dc3fd95b6f0cb332f983e96",
+  "existing_gitattributes_prefix_byteexact": true,
+  "attribute": "src/trader_dash/static/fonts/OFL.txt whitespace=-blank-at-eol",
+  "original_commit_refusal": "commit-whitespace-refusal.json preserved",
+  "default_source_trailing_space_control_refused": true,
+  "control_actual_exit": 3,
+  "probes": [
+    {
+      "args": [
+        "check-attr",
+        "whitespace",
+        "--",
+        "src/trader_dash/static/fonts/OFL.txt",
+        "src/trader_dash/app.py"
+      ],
+      "exit": 0,
+      "stdout": "src/trader_dash/static/fonts/OFL.txt: whitespace: -blank-at-eol\nsrc/trader_dash/app.py: whitespace: unspecified\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "diff",
+        "--cached",
+        "--check"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "diff",
+        "--cached",
+        "--check",
+        "--",
+        ".",
+        ":(exclude)src/trader_dash/static/fonts/OFL.txt"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "diff",
+        "--check"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    }
+  ]
+}

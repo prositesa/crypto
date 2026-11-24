@@ -1,0 +1,46 @@
+[
+  {
+    "args": [
+      "check-attr",
+      "whitespace",
+      "--",
+      "src/trader_dash/static/fonts/OFL.txt",
+      "src/trader_dash/app.py"
+    ],
+    "exit": 0,
+    "stdout": "src/trader_dash/static/fonts/OFL.txt: whitespace: -blank-at-eol\nsrc/trader_dash/app.py: whitespace: unspecified\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "diff",
+      "--cached",
+      "--check"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "diff",
+      "--cached",
+      "--check",
+      "--",
+      ".",
+      ":(exclude)src/trader_dash/static/fonts/OFL.txt"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "diff",
+      "--check"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  }
+]

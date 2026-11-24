@@ -1,0 +1,124 @@
+{
+  "protected_byte_identical": [
+    "_ROOT_ROLE_START",
+    "_ROOT_ROLE_CLEAN",
+    "_ROOT_ROLE_MKRUN",
+    "_ROOT_NATIVE_NAMESPACE_SOURCE",
+    "RouterLock",
+    "_RootRoleScope",
+    "_root_role_inner_retire",
+    "_root_role_host_cleanup",
+    "root_role_clean_command",
+    "root_role_start_command",
+    "root_role_mkrun_command",
+    "check_target",
+    "target_command",
+    "target_answer_problems"
+  ],
+  "changed_source_segments": [
+    {
+      "name": "RouterJob",
+      "before_sha256": "87698aa0766678c6b8e8f9625b896e1844420031902826f5138f9cb67c541dd4",
+      "after_sha256": "8809aff1110c2cb55c28139e3930ce79d3c89e9a413836bed73458b650616db8",
+      "consumers": []
+    },
+    {
+      "name": "_InstalledRoleControl",
+      "before_sha256": "a1441c9c36a11cc5a464aeba730ba28e91e53e5ceeffa388d9ce809b7bc1b5a1",
+      "after_sha256": "e8aae0fda2b1ee9177b6ba452f9e0e72f00bfcde1ae89690c07ac10148584af4",
+      "consumers": []
+    },
+    {
+      "name": "_ROOT_ROLE_CASES",
+      "before_sha256": "d5d8096871c68fae0d815c9a32acdbf8eeb8c86363e38b0f8ca72f106b7a3b21",
+      "after_sha256": "160943f16127bc58c65015eb7662eef4bd6650a435e62667a9a71b32875d0220",
+      "consumers": []
+    },
+    {
+      "name": "_RootRoleFence",
+      "before_sha256": "9dd0c611e88f7fe46c2cf2d5e576e4b57dcdee704813339a15cbb35eec06ecba",
+      "after_sha256": "351f236926082c6a780387767d1c0e4af0bedcf67c28d3496f8af23f43dd444e",
+      "consumers": [
+        {
+          "path": "tests/unit/scaffold/test_linux_gate_retire.py",
+          "replaced": 1
+        }
+      ]
+    },
+    {
+      "name": "_parser",
+      "before_sha256": "bfb00deae1b737a5817273194ae18a32a939f34e3301553444342d5b63e4c9b8",
+      "after_sha256": "bc3f291b29cb346de838fb26328850a2aeb81935e250185da9593ef1d875294c",
+      "consumers": []
+    },
+    {
+      "name": "_release_prefix_absence",
+      "before_sha256": "a3e63d91c31f07fb186d3daf8d1e94f1af23898ce76265816b1488d5f199a737",
+      "after_sha256": "278ce2a2b81bc004523a459598c8e37af197419bde9c013f46cae42edc1a028e",
+      "consumers": []
+    },
+    {
+      "name": "_release_prepare_courier",
+      "before_sha256": "f21c0a6628145fbf692ff6320bc6dba25cbcc94b32dc932f2110c2885deb3b6d",
+      "after_sha256": "18993313bc81a63d6fc34a5db158e08cb43d785348d626f7a95ba672895f64b8",
+      "consumers": []
+    },
+    {
+      "name": "_release_public_pack",
+      "before_sha256": "5a1775651a3d5c29b95717d3b4059637804f73f605c3c0753923a54cb2c4b6bd",
+      "after_sha256": "d62e573d7ae1e6a1dde3ca9ffc39e8894fab45a390ce28cca52f3e8b1b0dec71",
+      "consumers": []
+    },
+    {
+      "name": "_role_courier_inputs",
+      "before_sha256": "18213b30903894ad1c4444ae109581faf56e0e1be83d5b068ce06da52309cfb1",
+      "after_sha256": "17e0ac751edec8ff8c2a109b06a2ad3344f9f46f07e26d00037b2fad47155466",
+      "consumers": []
+    },
+    {
+      "name": "_root_role_case",
+      "before_sha256": "50f8e1014918ae30fcf396e9149bc7d43381293f3a157d856968844e80209287",
+      "after_sha256": "b3e7817646152384413e940f68d7212a8fe17f5bd9909e303ec6f86d9da22d4b",
+      "consumers": []
+    },
+    {
+      "name": "_router_role_run",
+      "before_sha256": "2992994d76aca270d8f01cbf22acbc489e3ec48fe842a1ec774f9367f3366939",
+      "after_sha256": "83e0edc38012b304c81d5ba2eed512f51edd8aed9a1509969b80c007a13f23ed",
+      "consumers": [
+        {
+          "path": "tests/unit/scaffold/test_linux_gate_retire.py",
+          "replaced": 1
+        }
+      ]
+    },
+    {
+      "name": "router_main",
+      "before_sha256": "13c08299da87c448a4ddf65b4971ef3fec6262d563db6759e475476b656c01e6",
+      "after_sha256": "7e68ca4ba75d9af2e730efa2c46119a4173bc17ed5ca37a27418ae2d82cf706a",
+      "consumers": [
+        {
+          "path": "tests/unit/scaffold/test_linux_gate_precondition.py",
+          "replaced": 1
+        }
+      ]
+    },
+    {
+      "name": "router_role_inner_main",
+      "before_sha256": "22abb091d90c9ffdd4429b8f8e5e16c5f1fdabf67037e1fd264dccb8ff1179a8",
+      "after_sha256": "63b8bf2afcd5a287912339593e89619af220d32dda2d6e56d0cba6e7f92a56ad",
+      "consumers": [
+        {
+          "path": "tests/unit/scaffold/test_linux_gate_retire.py",
+          "replaced": 1
+        }
+      ]
+    },
+    {
+      "name": "router_role_main",
+      "before_sha256": "8766e8cdfc936cbdbdb465d9064762bd6f77687c615cc0599de2c9091fd6799e",
+      "after_sha256": "d7ac764c0cf8c04cefcd4092452af5daecc4d2aa081fe8b2c9136640fb08031c",
+      "consumers": []
+    }
+  ]
+}

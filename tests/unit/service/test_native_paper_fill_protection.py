@@ -11,6 +11,7 @@ from typing import TYPE_CHECKING, Any
 
 import pytest
 
+from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.service import test_native_paper_market_delivery as delivery
 from trader.adapters.paper.venue import PaperVenue
 from trader.execution import protection as protection_module
@@ -220,6 +221,58 @@ def _retained_budget_report(jobs: list[dict[str, Any]]) -> list[dict[str, Any]]:
     return report
 
 
+def _partial_budget_snapshot(
+    row: dict[str, Any], event_overflow: int, reason: str
+) -> dict[str, Any]:
+    """Copy bounded recorded scalars only; concurrent worker updates remain partial."""
+    jobs = []
+    for job in row["_budget_jobs"][:4]:
+        calls = job["calls"].copy()
+        jobs.append(
+            {
+                "wait_ms": job["wait_ms"],
+                "phase": job.get("last_phase", "UNKNOWN"),
+                "calls": {
+                    role: calls[role].copy()
+                    for role in ("start", "worker", "collect")
+                    if role in calls
+                },
+                "repeated_calls": job["repeated_calls"].copy(),
+                "original_seconds_error_roles": list(job.get("_errors", {}).copy()),
+            }
+        )
+    failure = row.get("budget_at_error")
+    return {
+        "reason": reason,
+        "completeness": "PARTIAL_NOT_ATOMIC",
+        "unobserved": "UNKNOWN",
+        "pre_place_hang": "UNKNOWN_NO_WATCHDOG_BEFORE_FIRST_PLACE",
+        "watchdog_delay_ms": FUNCTIONAL_JOURNAL_WAIT_MS,
+        "place_phase": row["observation_phase"],
+        "first_fill_ns": row["first_fill_ns"],
+        "deadline_ns": row["deadline_ns"],
+        "event_overflow": event_overflow,
+        "budget_job_overflow": row["budget_job_overflow"],
+        "jobs": jobs,
+        "original_exception_type": row.get("original_exception_type"),
+        "error_flags": None
+        if failure is None
+        else {
+            name: failure[name]
+            for name in (
+                "flags_observed_at",
+                "native_present",
+                "native_running",
+                "native_done",
+                "pending",
+                "uncollected",
+                "physical_receipt_present",
+            )
+        },
+        "scalar_wait_frames": [] if failure is None else failure["scalar_frames"][:4],
+    }
+
+
 @pytest.fixture
 def protection_cause(  # noqa: C901, PLR0915 -- One bounded temporary install/teardown; all original returns/exceptions forwarded unchanged.
     monkeypatch: pytest.MonkeyPatch, capfd: pytest.CaptureFixture[str]
@@ -238,6 +291,8 @@ def protection_cause(  # noqa: C901, PLR0915 -- One bounded temporary install/te
     budget_target: Any = None
     budget_place: dict[str, Any] | None = None
     budget_thread: int | None = None
+    watchdog: asyncio.TimerHandle | None = None
+    exception_snapshot_emitted = False
     overflow = 0
 
     def append(row: dict[str, Any]) -> None:
@@ -246,6 +301,14 @@ def protection_cause(  # noqa: C901, PLR0915 -- One bounded temporary install/te
             rows.append(row)
         else:
             overflow += 1
+
+    def emit_budget_snapshot(row: dict[str, Any], reason: str) -> None:
+        snapshot = _partial_budget_snapshot(row, overflow, reason)
+        with capfd.disabled():
+            print(  # noqa: T201 -- One small partial snapshot must survive outer cleanup hangs.
+                "FILL-PROTECTION-BUDGET-PARTIAL " + json.dumps(snapshot, sort_keys=True),
+                flush=True,
+            )
 
     def observed_now(desk: Any) -> int:
         value = now(desk)
@@ -303,6 +366,8 @@ def protection_cause(  # noqa: C901, PLR0915 -- One bounded temporary install/te
                 jobs.append(current)
                 place_row["_budget_current"] = current
         current = place_row["_budget_current"]
+        if current is not None:
+            current["last_phase"] = role
         try:
             value = seconds(job, deadline_ns)
         except BaseException as error:
@@ -322,9 +387,10 @@ def protection_cause(  # noqa: C901, PLR0915 -- One bounded temporary install/te
             return value
 
     async def observed_place(desk: Any, cover: Any) -> None:
-        nonlocal budget_target, budget_place, budget_thread
+        nonlocal budget_target, budget_place, budget_thread, watchdog, exception_snapshot_emitted
         row: dict[str, Any] = {
             "kind": "place",
+            "observation_phase": "entered",
             "deadline_ns": cover.deadline_mono_ns,
             "first_fill_ns": cover.trade.first_fill_mono_ns,
             "attempt": cover.attempt,
@@ -333,6 +399,15 @@ def protection_cause(  # noqa: C901, PLR0915 -- One bounded temporary install/te
             "budget_job_overflow": 0,
         }
         append(row)
+        if watchdog is None:
+            # The fixed 5s subject horizon precedes this existing 30s functional wait.
+            # Hold only this first row, even if another place later owns a new horizon.
+            watchdog = asyncio.get_running_loop().call_later(
+                FUNCTIONAL_JOURNAL_WAIT_MS / 1000,
+                emit_budget_snapshot,
+                row,
+                "first_place_functional_watchdog",
+            )
         previous = active_place.get(id(desk))
         active_place[id(desk)] = row
         previous_budget = budget_target, budget_place, budget_thread
@@ -343,9 +418,16 @@ def protection_cause(  # noqa: C901, PLR0915 -- One bounded temporary install/te
         try:
             await place(desk, cover)
         except BaseException as error:
+            row["observation_phase"] = "raised"
             row["original_exception"] = error
+            row["original_exception_type"] = type(error).__name__
             row["budget_at_error"] = _failure_budget_facts(error, budget_target)
+            if not exception_snapshot_emitted:
+                exception_snapshot_emitted = True
+                emit_budget_snapshot(row, "original_place_exception")
             raise
+        else:
+            row["observation_phase"] = "returned"
         finally:
             budget_target, budget_place, budget_thread = previous_budget
             row.update(
@@ -432,7 +514,12 @@ def protection_cause(  # noqa: C901, PLR0915 -- One bounded temporary install/te
     monkeypatch.setattr(Guard, "run_due", observed_due)
     monkeypatch.setattr(source_module, "submit_protection", observed_submit)
     monkeypatch.setattr(RetainedJob, "_seconds", observed_seconds)
-    yield rows
+    try:
+        yield rows
+    finally:
+        if watchdog is not None:
+            # A TimerHandle owns no Task/thread to join and never calls the product.
+            watchdog.cancel()
     report = []
     plan_context = next((row["context"] for row in rows if row["kind"] == "plan"), None)
     for captured in rows:

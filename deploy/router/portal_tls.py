@@ -576,6 +576,27 @@ def _pair(directory: kernel_types.SafeDirectory, clock: Clock) -> tuple[bytes, P
     return leaf + ca + key, info
 
 
+def _pending_generation(base: kernel_types.SafeDirectory, budget: Budget) -> str:
+    pending = pointer(base.read("pending.json", META_LIMIT))
+    if pending is None:
+        current = pointer(base.read("current.json", META_LIMIT))
+        previous = pointer(base.read("previous.json", META_LIMIT))
+        known = {"renewal.lock", "current.json", "previous.json", "generations.json"}
+        known.update(_generations(base.read("generations.json", FRAME_LIMIT)))
+        known.update(value for value in (current, previous) if value is not None)
+        if set(os.listdir(base.fd)) - known:
+            raise PortalTlsError("PORTAL_TLS_CANDIDATE_UNCONFIRMED")
+        generation = secrets.token_hex(16)
+        budget.remaining()
+        os.mkdir(generation, 0o700, dir_fd=base.fd)
+        os.fsync(base.fd)
+        budget.remaining()
+        _publish(base, "pending.json", pointer_bytes(generation), mode=_PRIVATE_MODE, budget=budget)
+    else:
+        generation = pending
+    return generation
+
+
 def worker(kernel: NativeKernel, budget: Budget) -> PairInfo:  # noqa: PLR0915 -- One held flock/publication transaction, no second controller.
     """One bounded job; no second event loop, CA creation, Approval or STATE."""
     if os.getresuid() != (0, 0, 0):
@@ -602,25 +623,7 @@ def worker(kernel: NativeKernel, budget: Budget) -> PairInfo:  # noqa: PLR0915 -
         ):
             raise PortalTlsError("PORTAL_TLS_LOCK")
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        pending = pointer(base.read("pending.json", META_LIMIT))
-        if pending is None:
-            current = pointer(base.read("current.json", META_LIMIT))
-            previous = pointer(base.read("previous.json", META_LIMIT))
-            known = {"renewal.lock", "current.json", "previous.json", "generations.json"}
-            known.update(_generations(base.read("generations.json", FRAME_LIMIT)))
-            known.update(value for value in (current, previous) if value is not None)
-            if set(os.listdir(base.fd)) - known:
-                raise PortalTlsError("PORTAL_TLS_CANDIDATE_UNCONFIRMED")
-            generation = secrets.token_hex(16)
-            budget.remaining()
-            os.mkdir(generation, 0o700, dir_fd=base.fd)
-            os.fsync(base.fd)
-            budget.remaining()
-            _publish(
-                base, "pending.json", pointer_bytes(generation), mode=_PRIVATE_MODE, budget=budget
-            )
-        else:
-            generation = pending
+        generation = _pending_generation(base, budget)
         directory = _directory(kernel, ROOT / generation)
         _key, csr = key_and_csr(directory, budget)
         del _key

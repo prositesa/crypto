@@ -244,9 +244,8 @@ def test_manifest_detects_changed_source_and_changed_build_artifact(
 ) -> None:
     path = pinned_manifest(tmp_path, monkeypatch)
     files, artifacts = checks.manifest(path, IMAGE)
-    # 25 = SOURCE_FILES: PR201 added deploy/router/trader_release.py (the trader-release COPY
-    # source) to the 24 train56 router inputs; the manifest pins every source file.
-    assert len(files) == 25
+    # Current25 IMAGE sources plus the original Root CLI installer.
+    assert len(files) == 26
     assert artifacts[0][2] == "BUILD_LOG"
     artifacts[0][0].write_text("changed", encoding="utf-8")
     with pytest.raises(checks.ControlError, match="ARTIFACT_CHANGED"):

@@ -50,6 +50,7 @@ ROUTER_FILES: Final = (
     "bootstrap.example.toml",
     "brain_account_homes.py",
     "brain_account_operations.py",
+    "brain_cli_install.py",
     "brain_clock_probe.py",
     "brain_release.py",
     "brain_root_policy.py",

@@ -4,6 +4,7 @@
 
 from __future__ import annotations
 
+import ast
 import fnmatch
 import hashlib
 import json
@@ -116,6 +117,7 @@ def test_image_identities_groups_directory_modes_and_closed_build_context() -> N
         "bootstrap.example.toml",
         "brain_spawn_helper.py",
         "brain_root_policy.py",
+        "brain_cli_install.py",
         "brain_account_homes.py",
         "brain_clock_probe.py",
         "brain_release.py",
@@ -386,6 +388,45 @@ def test_entrypoint_workshop_without_a_vault_key_prepares_its_role_first(tmp_pat
     ]
 
 
+def test_cli_installer_copy_sits_beside_its_by_path_siblings_without_group_or_other_write() -> None:
+    """B10 census: one exact 0644 COPY row for the root CLI bundle installer.
+
+    brain_cli_install.py loads the helper and policy by path; the policy's _load_accounts
+    loads brain_account_homes.py from the same directory. Source contract only: COPY's
+    default owner is 0:0; no image build, installed mode or native load is measured here.
+    Mutants: another installer mode/owner/target/row, missing or writable sibling, a changed
+    account-owner path, or a non-root/writable library ancestor turns this control RED.
+    """
+    dockerfile = source("Dockerfile")
+    assert "install -d -m 0755 -o root -g root /usr/local/lib/trader-vps /etc/trader; \\" in (
+        line.strip() for line in dockerfile.splitlines()
+    )
+    policy = source("brain_root_policy.py")
+    load_accounts = next(
+        node
+        for node in ast.parse(policy).body
+        if isinstance(node, ast.FunctionDef) and node.name == "_load_accounts"
+    )
+    account_loader = ast.get_source_segment(policy, load_accounts)
+    assert account_loader is not None
+    assert 'Path(__file__).absolute().with_name("brain_account_homes.py")' in account_loader
+    assert "helper._root_file(path)" in account_loader
+    copies = [shlex.split(line) for line in dockerfile.splitlines() if line.startswith("COPY ")]
+    library = "/usr/local/lib/trader-vps/"
+    installer = [parts for parts in copies if "brain_cli_install.py" in parts]
+    assert installer == [["COPY", "--chmod=0644", "brain_cli_install.py", library]]
+    for sibling in ("brain_spawn_helper.py", "brain_root_policy.py", "brain_account_homes.py"):
+        rows = [parts for parts in copies if sibling in parts]
+        assert len(rows) == 1
+        assert rows[0][-1] == library
+        modes = [
+            int(word.removeprefix("--chmod="), 8) for word in rows[0] if word.startswith("--chmod=")
+        ]
+        assert len(modes) == 1
+        assert modes[0] & 0o022 == 0
+        assert all(word == "--chown=0:0" for word in rows[0] if word.startswith("--chown="))
+
+
 def test_ssh_deploy_forcecommand_preserves_every_012_hardening_directive() -> None:
     text = source("sshd_config")
     assert "AllowUsers trader deploy\n" in text
@@ -590,6 +631,7 @@ def test_entrypoint_static_pins_its_subject_constants() -> None:
         "bootstrap.example.toml",
         "brain_account_homes.py",
         "brain_account_operations.py",
+        "brain_cli_install.py",
         "brain_clock_probe.py",
         "brain_release.py",
         "brain_root_policy.py",

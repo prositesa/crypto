@@ -75,6 +75,7 @@ SOURCE_FILES: Final = (
     "deploy/router/bootstrap.example.toml",
     "deploy/router/brain_spawn_helper.py",
     "deploy/router/brain_root_policy.py",
+    "deploy/router/brain_cli_install.py",
     "deploy/router/brain_release.py",
     "deploy/router/brain_account_homes.py",
     "deploy/router/brain_account_operations.py",
@@ -101,6 +102,7 @@ BAKED_FILES: Final = {
     "/etc/trader/bootstrap.toml": "deploy/router/bootstrap.example.toml",
     "/usr/local/lib/trader-vps/brain_spawn_helper.py": "deploy/router/brain_spawn_helper.py",
     "/usr/local/lib/trader-vps/brain_root_policy.py": "deploy/router/brain_root_policy.py",
+    "/usr/local/lib/trader-vps/brain_cli_install.py": "deploy/router/brain_cli_install.py",
     "/usr/local/lib/trader-vps/brain_release.py": "deploy/router/brain_release.py",
     "/usr/local/lib/trader-vps/brain_account_homes.py": "deploy/router/brain_account_homes.py",
     "/usr/local/lib/trader-vps/brain_account_operations.py": (

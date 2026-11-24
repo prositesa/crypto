@@ -191,6 +191,7 @@ def test_account_modules_enter_exact_closed25_context_with_original_pins_and_whe
         "bootstrap.example.toml",
         "brain_account_homes.py",
         "brain_account_operations.py",
+        "brain_cli_install.py",
         "brain_clock_probe.py",
         "brain_release.py",
         "brain_root_policy.py",
@@ -211,7 +212,7 @@ def test_account_modules_enter_exact_closed25_context_with_original_pins_and_whe
         "wrappers.sh",
     }
     assert set(build.ROUTER_FILES) == router
-    assert len(router) == 25
+    assert len(router) == 26
     assert set(output) == router | {
         build.MANIFEST,
         "safe-box-wheels/safebox.lock",
@@ -219,7 +220,7 @@ def test_account_modules_enter_exact_closed25_context_with_original_pins_and_whe
         "sbox-bootstrap/source.json",
         build.CORE_SUBSETS,
     } | {"safe-box-wheels/" + name for name in WHEEL_NAMES}
-    assert len(output) == 34
+    assert len(output) == 35
     document = json.loads(output[build.MANIFEST])
     for name, expected in pins.items():
         assert output[name] == source["deploy/router/" + name]
@@ -237,6 +238,25 @@ def test_account_factory_module_cannot_be_missing_from_frozen_context(
 ) -> None:
     source = dict(synthetic.source)
     del source["deploy/router/" + name]
+    with pytest.raises(build.ContextError, match="missing"):
+        build.context_files(source, synthetic.wheels, TARGET, source_head=HEAD)
+
+
+def test_cli_installer_module_is_a_required_router_context_input(
+    synthetic: SyntheticData,
+) -> None:
+    """B10 census: the root CLI installer enters the context, and its absence refuses.
+
+    Synthetic bytes only, never the reviewed module, an image build or a native install.
+    Mutant: drop "brain_cli_install.py" from ROUTER_FILES; the complete context then has
+    no such entry (KeyError) and the reduced source assembles without ContextError.
+    """
+    name = "deploy/router/brain_cli_install.py"
+    source = dict(synthetic.source)
+    source[name] = b"synthetic installer DATA\n"
+    output = build.context_files(source, synthetic.wheels, TARGET, source_head=HEAD)
+    assert output["brain_cli_install.py"] == source[name]
+    del source[name]
     with pytest.raises(build.ContextError, match="missing"):
         build.context_files(source, synthetic.wheels, TARGET, source_head=HEAD)
 

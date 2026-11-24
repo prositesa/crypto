@@ -1,9 +1,9 @@
 diff --git a/tests/unit/deploy/test_brain_cli_install.py b/tests/unit/deploy/test_brain_cli_install.py
 new file mode 100644
-index 0000000000000000000000000000000000000000..7f010679b04a6a238c4b6f453ded37a19a7ab19e
+index 0000000000000000000000000000000000000000..6fafbe772d7b956d3bbe748fed2d4c6fd26b7409
 --- /dev/null
 +++ b/tests/unit/deploy/test_brain_cli_install.py
-@@ -0,0 +1,2491 @@
+@@ -0,0 +1,2539 @@
 +# ruff: noqa: INP001 - standalone deploy-test namespace, no new package marker.
 +"""IMAGE CLI bundle verifier and tree installer controls (B10).
 +
@@ -609,25 +609,68 @@ index 0000000000000000000000000000000000000000..7f010679b04a6a238c4b6f453ded37a1
 +    assert measured == [target] * 6
 +
 +
-+def test_install_rechecks_the_verified_bundle_before_any_effect(
++def test_intake_job_hashes_approved_artifact_once(
++    built: Built, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    # Count verification hashes separately from the retained installed-tree measurements.
++    # Mutant: restore the old install_tree artifact re-hash; this count becomes two.
++    hash_bytes = hashlib.sha256
++    artifact_hashes: list[bytes] = []
++    installed: list[install.VerifiedBundle] = []
++
++    def digest(data: bytes = b"") -> Any:
++        if data == built.content:
++            artifact_hashes.append(data)
++        return hash_bytes(data)
++
++    def publish(
++        _root: int,
++        verified: install.VerifiedBundle,
++        row: install.ApprovedBundle,
++        _state: install._Run,
++    ) -> tuple[str, str]:
++        installed.append(verified)
++        return "CLI_TREE_INSTALLED", row.installed_tree_sha256
++
++    def retire(_descriptors: object, *, original: BaseException | None) -> None:
++        assert original is None
++
++    monkeypatch.setattr(hashlib, "sha256", digest)
++    monkeypatch.setattr(install, "_root", lambda: None)
++    monkeypatch.setattr(install, "_read_intake", lambda _provider, _version, _row: built.bundle)
++    monkeypatch.setattr(install, "_directory", lambda _path, *, code: 31 if code else 0)
++    monkeypatch.setattr(install, "_lock", lambda _descriptor: None)
++    monkeypatch.setattr(install, "_publish", publish)
++    monkeypatch.setattr(install, "_close_all", retire)
++    report = install.install_from_intake(PROVIDER, VERSION)
++    assert artifact_hashes == [built.content]
++    assert len(installed) == 1
++    assert installed[0].artifact == built.content
++    assert installed[0].tar_sha256 == built.report["tar_sha256"]
++    assert report["status"] == "CLI_TREE_INSTALLED"
++    assert report["installed_tree_sha256"] == built.report["candidate_installed_tree_sha256"]
++
++
++def test_intake_job_refuses_changed_bundle_before_installation(
 +    built: Built, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 +) -> None:
-+    verified = install.verify_bundle(built.bundle, PROVIDER, VERSION)
++    content = bytearray(built.content)
++    content[-1] ^= 1
++    changed = builder._gzip(_artifact_archive(built, bytes(content)))
++    assert changed != built.bundle
 +    bin_root = tmp_path / "bin"
++    calls: list[str] = []
++    monkeypatch.setattr(install, "_root", lambda: None)
 +    monkeypatch.setattr(install, "_BIN_ROOT", bin_root)
-+    changed = bytearray(verified.artifact)
-+    changed[-1] ^= 1
-+    forged = [
-+        dataclasses.replace(verified, artifact=bytes(changed)),
-+        dataclasses.replace(verified, artifact=verified.artifact + b"\0"),
-+        dataclasses.replace(verified, tar_sha256=ZERO_DIGEST),
-+        dataclasses.replace(verified, version="2.1.293"),
-+        dataclasses.replace(verified, provider="agy_cli"),
-+        cast("install.VerifiedBundle", built),
-+    ]
-+    for candidate in forged:
-+        with pytest.raises(install.CliInstallError, match=r"^INSTALL_INPUT$"):
-+            install.install_tree(candidate)
++    monkeypatch.setattr(install, "_read_intake", lambda _provider, _version, _row: changed)
++    for name in _EFFECTS:
++        monkeypatch.setattr(os, name, _recorder(calls, name, getattr(os, name)))
++    # Mutant: remove the tar hash comparison; the later artifact failure has another code.
++    with pytest.raises(install.CliInstallError) as caught:
++        install.install_from_intake(PROVIDER, VERSION)
++    assert caught.value.code == "TAR_DIGEST"
++    assert caught.value.args == ("TAR_DIGEST",)
++    assert calls == []
 +    assert not bin_root.exists()
 +
 +
@@ -737,8 +780,10 @@ index 0000000000000000000000000000000000000000..7f010679b04a6a238c4b6f453ded37a1
 +
 +    with monkeypatch.context() as patch:
 +        patch.setattr(os, "close", close)
-+        with pytest.raises(install.CliInstallError, match=r"^INSTALL_IO$") as caught:
++        with pytest.raises(install.CliInstallError) as caught:
 +            install._close_all((descriptor,))
++    assert caught.value.code == "INSTALL_IO"
++    assert caught.value.args == ("INSTALL_IO",)
 +    assert caught.value.__notes__ == ["CLI_INSTALL_CLOSE_FAILED"]
 +    with pytest.raises(OSError, match="Bad file descriptor"):
 +        os.fstat(descriptor)
@@ -827,8 +872,10 @@ index 0000000000000000000000000000000000000000..7f010679b04a6a238c4b6f453ded37a1
 +        patch.setattr(install, "_publish", publish)
 +        patch.setattr(os, "close", close)
 +        verified = install.verify_bundle(built.bundle, PROVIDER, VERSION)
-+        with pytest.raises(install.CliInstallError, match=r"^INSTALL_IO$") as caught:
++        with pytest.raises(install.CliInstallError) as caught:
 +            install.install_tree(verified)
++    assert caught.value.code == "INSTALL_IO"
++    assert caught.value.args == ("INSTALL_IO",)
 +    assert closed == [33, 32, 31]
 +    assert caught.value.residue == (VERSION,)
 +    assert _cleanup_debt(caught.value) == [VERSION]
@@ -866,8 +913,10 @@ index 0000000000000000000000000000000000000000..7f010679b04a6a238c4b6f453ded37a1
 +        patch.setattr(os, "open", opening)
 +        patch.setattr(os, "close", close)
 +        patch.setattr(install, "_check_directory", lambda _fd, _modes, *, code: bool(code))
-+        with pytest.raises(install.CliInstallError, match=r"^LIST_PARENT$") as caught:
++        with pytest.raises(install.CliInstallError) as caught:
 +            install._walk(Path("/child"), code="LIST_PARENT")
++    assert caught.value.code == "LIST_PARENT"
++    assert caught.value.args == ("LIST_PARENT",)
 +    assert len(opened) == 1
 +    assert closed == [parent, opened[0]]
 +    assert caught.value.__notes__ == ["CLI_INSTALL_CLOSE_FAILED"] * (
@@ -1466,7 +1515,6 @@ index 0000000000000000000000000000000000000000..7f010679b04a6a238c4b6f453ded37a1
 +    "ELF_TARGET": "test_elf_header_is_read_even_for_an_approved_artifact",
 +    "MANIFEST_INVALID": "test_manifest_mutation_is_refused_with_its_own_code",
 +    "MANIFEST_BINDING": "test_manifest_mutation_is_refused_with_its_own_code",
-+    "INSTALL_INPUT": "test_install_rechecks_the_verified_bundle_before_any_effect",
 +    "INSTALL_NOT_ROOT": "test_install_refuses_nonroot_before_any_filesystem_effect",
 +    "INSTALL_PARENT": "_native_parent_refusals",
 +    "INSTALL_BUSY": "_native_busy_and_digest",

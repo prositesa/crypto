@@ -29,3 +29,6 @@ Terminal pre-gate session96523 exit0, raw SHA256 `41ea29727c387d5cddaee3555b4da5
 Exact12 patch target bytes were separately proven equal to the frozen source;
 all-patches-proof.json preserves the optional pathspec proof-command failure and
 its corrected completion. No patch, product or frozen source changed for that retry.
+
+
+2026-11-24 supersession: the former current source/count/hash rows above are historical. Approved P7-S1/S2 and the property refusal-set cross-impact now use the exact identities and retained-control accounting in [README.md](README.md). Original source review and GREEN proof stay bound to their original bytes; new runtime remains pending its receipt.

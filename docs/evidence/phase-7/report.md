@@ -571,3 +571,10 @@ is claimed. Full Phase7 remains OPEN and work continues without routine handover
 ## Current continuation, 2026-11-24
 
 Owner Codex01a20b62 / win-naji resumes the same PR204/lane under P7-FULL-CLOSURE-20261124. Current main4b309b43db is ordinary-integrated with existing Phase7 evidence preserved. The reviewable [closure plan](closure-plan.md) revises the Phase7-only canonical brain PLAN appendix under the shared simplification baseline. The user explicitly APPROVED P7-S1–S5; measured implementation starts from the saved source without repeating unchanged proof. Saved GREEN proof is reused only for its original scope. Actual repaired installer/intake/root-native/runtime, P7 OpenMausBot disposition, earlier5/6 acceptance and user-only official account/canary acceptance remain OPEN. Initial sync/status returned LOCK_HELD; the lock and cache/workflow sync debt are preserved.
+
+
+### Approved simplification source delivery and measured first RED
+
+S1/S2 are delivered as P7-owned hunks with current exact hashes in hunks/README.md and separate RECORD-p7-s1/s2-20261124.md. Staging source1452→1383 lines/resources9→3; installer1032→1013 and source-traced artifact verification hashes2→1 per job. External validation, real races/Root/FS ownership, hashes/durability and native55 behavior remain. These are source/operation counts, not measured elapsed-time gains. The old10e4 Linux diagnostic measured215PASS/4FAIL5.45s; the measured exception-code-vs-notes test defect is fixed without removing diagnostic notes. Runtime of the new applied source and mutations is next.
+
+The [P7 OpenMausBot reference delivery](openmausbot-reference.md) adds a real synthetic rejected-quota/valid-answer control and paired failed-call control; x86B2PASS0.43s on d307a65f38 with clean receipt, byte-verified archive and automatic owned frozen cleanup. Its mutation is running. This is bounded reference evidence, not whole-phase/native/runtime acceptance.

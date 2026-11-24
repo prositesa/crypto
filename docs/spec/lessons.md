@@ -476,3 +476,6 @@ Literal selector preparation (2026-11-14): validate every supplied parameter ID 
 - Concurrency, cancellation and cleanup (RULES-REVIEW-20261120 #333, user 2026-11-20; replaces lessons (14) short-lock part, (25), (26) retry part, (29), (37), (41) fixture part, (61) retire-before-register part, (62) Writer self-wait and getter Writer-call parts, (64) startup-task parts, (71), the Owned helper cleanup note and the 2026-11-17 async fixture drain): (1) No lock is held while waiting on the database or other I/O. (2) Cancellation finishes its cleanup and never loses a result that already completed. (3) Errors are never swallowed, SystemExit and KeyboardInterrupt included. (4) Every child process is closed, its pipes in a finally on every path.
 
 - Performance (RULES-REVIEW-20261120 #334, user 2026-11-20; replaces lessons (3), (29) and (63)): measure on the router at real size before saying 'faster', and never hold a lock while waiting for the database.
+
+
+- P7 exception notes (2026-11-24): pytest.raises(match=...) includes __notes__ in its input. For a structured refusal, assert exact exception code/args and diagnostic notes separately, preserving first-error and cleanup evidence; never remove useful product notes to satisfy an anchored message regex. Measured baseline215passed/4failed5.45s on10e4d2f89a, DIAG-P7-BASE-10E4-B1-20261124.

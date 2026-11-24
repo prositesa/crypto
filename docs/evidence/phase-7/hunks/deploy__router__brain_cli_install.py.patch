@@ -1,9 +1,9 @@
 diff --git a/deploy/router/brain_cli_install.py b/deploy/router/brain_cli_install.py
 new file mode 100644
-index 0000000000000000000000000000000000000000..c7079fa0a96d0b6c6faf35642fddb54e21e57acb
+index 0000000000000000000000000000000000000000..f2f6284f4e7f55e5564af5dce33ec9b2ae050eeb
 --- /dev/null
 +++ b/deploy/router/brain_cli_install.py
-@@ -0,0 +1,1032 @@
+@@ -0,0 +1,1013 @@
 +# IMAGE is a protected standalone script namespace, never a product import path.
 +# ruff: noqa: INP001
 +"""IMAGE root verifier and tree installer of an approved CLI bundle (B10).
@@ -142,7 +142,6 @@ index 0000000000000000000000000000000000000000..c7079fa0a96d0b6c6faf35642fddb54e
 +        "ELF_TARGET",
 +        "MANIFEST_INVALID",
 +        "MANIFEST_BINDING",
-+        "INSTALL_INPUT",
 +        "INSTALL_NOT_ROOT",
 +        "INSTALL_PARENT",
 +        "INSTALL_BUSY",
@@ -242,7 +241,7 @@ index 0000000000000000000000000000000000000000..c7079fa0a96d0b6c6faf35642fddb54e
 +
 +@dataclass(frozen=True, slots=True)
 +class VerifiedBundle:
-+    """Issued by verify_bundle; install_tree rechecks it against the same pinned row."""
++    """Validated bytes returned by verify_bundle for this job's tree installation."""
 +
 +    provider: str
 +    version: str
@@ -456,24 +455,6 @@ index 0000000000000000000000000000000000000000..c7079fa0a96d0b6c6faf35642fddb54e
 +    _artifact(content, row)
 +    _binding(manifest, row, provider, version)
 +    return VerifiedBundle(provider, version, tar_sha256, content)
-+
-+
-+def _issued(verified: object) -> ApprovedBundle:
-+    """Recheck a VerifiedBundle against the pinned row; pure, before any filesystem effect."""
-+    if type(verified) is not VerifiedBundle:
-+        raise CliInstallError("INSTALL_INPUT")
-+    try:
-+        row = _approved(verified.provider, verified.version)
-+    except CliInstallError:
-+        raise CliInstallError("INSTALL_INPUT") from None
-+    if (
-+        type(verified.artifact) is not bytes
-+        or len(verified.artifact) != row.artifact_bytes
-+        or verified.tar_sha256 != row.tar_sha256
-+        or hashlib.sha256(verified.artifact).hexdigest() != row.artifact_sha256
-+    ):
-+        raise CliInstallError("INSTALL_INPUT")
-+    return row
 +
 +
 +def _root() -> None:
@@ -789,8 +770,8 @@ index 0000000000000000000000000000000000000000..c7079fa0a96d0b6c6faf35642fddb54e
 +
 +def install_tree(verified: VerifiedBundle) -> dict[str, object]:
 +    """Install one immutable root tree; preserve the first failure and all cleanup debt."""
-+    row = _issued(verified)
 +    _root()
++    row = _APPROVED[(verified.provider, verified.version)]
 +    bin_root = _directory(_BIN_ROOT, code="INSTALL_PARENT")
 +    state = _Run()
 +    primary: BaseException | None = None

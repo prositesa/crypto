@@ -1,9 +1,9 @@
 diff --git a/tests/unit/deploy/test_brain_cli_bundle_properties.py b/tests/unit/deploy/test_brain_cli_bundle_properties.py
 new file mode 100644
-index 0000000000000000000000000000000000000000..d36c5c06b840f9e9b3e905e36501c8e36df0500a
+index 0000000000000000000000000000000000000000..3cd8b06731b4c66136d6ed9bdc86cf66883fedb2
 --- /dev/null
 +++ b/tests/unit/deploy/test_brain_cli_bundle_properties.py
-@@ -0,0 +1,298 @@
+@@ -0,0 +1,297 @@
 +# ruff: noqa: INP001 - standalone deploy-test namespace, no new package marker.
 +"""Bounded byte properties for the IMAGE verifier; synthetic approvals only.
 +
@@ -257,7 +257,6 @@ index 0000000000000000000000000000000000000000..d36c5c06b840f9e9b3e905e36501c8e3
 +    assert (
 +        frozenset(
 +            {
-+                "INSTALL_INPUT",
 +                "MANIFEST_BINDING",
 +                "TAR_TRUNCATED",
 +                "ELF_TARGET",

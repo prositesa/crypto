@@ -11,7 +11,21 @@ probe or product code was run on the Windows host. The only checks behind this i
 `git apply --check`, ruff, ruff format and mypy. Nothing here releases a PR, a merge to main, a
 native window, a provider run, a sign-in or phase acceptance.
 
-## Patches (rounds 4 and 5)
+## Current approved simplification, 2026-11-24
+
+P7-S1/S2 supersede the older current-hunk counts/hashes below. The source/test changes and preserved controls are in [RECORD-p7-s1-20261124.md](RECORD-p7-s1-20261124.md) and [RECORD-p7-s2-20261124.md](RECORD-p7-s2-20261124.md). The older records remain historical evidence of their exact source; they are not qualification for these new bytes. Shared held production files remain untouched on this lane. Apply/qualify in an isolated later-integration candidate and obtain shared-owner integration before release. Repaired runtime is still UNRUN until its exact receipt.
+
+| Patch | Current patch SHA256 | Current applied SHA256 |
+|---|---|---|
+| `deploy__router__trader_release.py.patch` | `36730893fa45919da3b4b27ca2db3e6c84db778a8972e1d87329d1d1a69d0c1e` | `91e64dcd11db4664537ddde3777cf2140236365cb59f0a52fe38c4a45257e55e` |
+| `tests__unit__deploy__test_release_tool_cli.py.patch` | `9f8ae7d8c4b0d4ff0e2d6a3eedcf5fda7295ffa7a8905393254dca981e87ba60` | `bfbade44d6caf651a4bb1d8d33eb854b144f72ef31e23d9cd34962c3732866bc` |
+| `deploy__router__brain_cli_install.py.patch` | `838112ea9e73e2d35f93ed2b31bb33591a4ddd0e76ae843367dcef4cfd7ba726` | `00c29b13e4c6425e1fa4fd2ea0d2003cf543d35e92d07a7b9929c10036da271a` |
+| `tests__unit__deploy__test_brain_cli_install.py.patch` | `97bf950f5d73db25a4da3d23ab03c80f577ca100919e951e8405b6365b67f352` | `7bd0214e41b8e3ad9a8002bdebf060d812e4552b93e64769a3ea2e9f1e30e432` |
+| `tests__unit__deploy__test_brain_cli_bundle_properties.py.patch` | `ce2a7705e3f8d0bcb6997ec28f36ebaa41a1f1978bded389b4789cf993c4c4d1` | `adeaab72a381785b6681ae48f7f408225b34798e894fc87625d53df61d4111d6` |
+
+The properties patch changes only the canceled INSTALL_INPUT refusal-set entry, preserving all genuine invalid-input properties. Native21 helper ASTs/native55 remain unchanged; their fixed runner/payload/source pins must be integrated by the shared owner before native-root acceptance. The release patch still uses `git apply --unidiff-zero`; all other patches use ordinary apply.
+
+## Patches (rounds 4 and 5; historical identities)
 
 | Patch | Target path | Base commit | Blob on base | Open branches changing the file | Covering tests | Slice |
 |---|---|---|---|---|---|---|

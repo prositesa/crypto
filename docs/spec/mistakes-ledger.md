@@ -502,3 +502,8 @@ SPEEDUP13 explicitly authorizes a12-rule core and current short HANDOFF, with ar
 ### AUTOSTART production configuration observation (Root,2026-11-24)
 
 A broad RouterOS container detail request also emitted env-current; existing lesson432 already forbids that observation shape. The production kit now uses only named getters, no-detail state census and explicit user-observed S transitions, with no unsupported status getter. User-only env/mount lists are copied by reference without printing values. Actual independent mountinfo and named executable hashes proved the six CLIs remain on the shared home and required system executables match the image. Preserve old root/layers rather than claiming a complete writable-root equality from that bounded measurement. No credentials are read or stored in evidence.
+
+
+### P7 exception-code assertions accidentally matched cleanup notes (2026-11-24)
+
+Official Linux x86B DIAG-P7-BASE-10E4-B1-20261124 on exact10e4d2f89a measured215passed/4failed in5.45s. Three test functions used anchored pytest.raises(match=...) on INSTALL_IO/LIST_PARENT; pytest includes exception __notes__ in that regex input, so valid CLI_INSTALL_CLOSE_FAILED/residue notes made four cases fail. The repair checks the exact CliInstallError.code and args separately and retains all original notes/cleanup/descriptor assertions; product error reporting is unchanged. Rule: match a stable exception contract through its code/args when notes carry additional diagnostic or cleanup evidence; assert those notes separately. The original RED and byte-verified archive remain in .cache/p7-claude-provider/continuation-20261124/baseline.json. Repaired runtime qualification remains pending until its exact Linux receipt.

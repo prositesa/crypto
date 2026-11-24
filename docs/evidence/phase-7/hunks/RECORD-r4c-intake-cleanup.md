@@ -155,3 +155,6 @@ Current applied test (1118 lines): `260dd50a1307a55d4df147ba332b9793355bffcb0f14
 Current new-file patch: `087613cb553bc2ad753ffb64044cce8b5a6a5cd10a291ac2ade1f24b80d4387c`.
 Qualification source: `10e4d2f89a342df962dc9592c120db443d112292`; tree `3eaaee21f8809d335fb97ecd2d8f406454349420`.
 Current pre-gate completed GREEN (static); no Linux/native execution is claimed here.
+
+
+2026-11-24 supersession: the former current source/count/hash rows above are historical. Approved P7-S1/S2 and the property refusal-set cross-impact now use the exact identities and retained-control accounting in [RECORD-p7-s1-20261124.md](RECORD-p7-s1-20261124.md). Original source review and GREEN proof stay bound to their original bytes; new runtime remains pending its receipt.

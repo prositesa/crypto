@@ -53,7 +53,7 @@ counted and skipped (at most three samples are kept) and the frame survives, unl
 allowed share of its elements failed: then the frame is ``MalformedFrame``.
 
 Only a stream that a template of ``BinanceStreamCatalog`` names gets a typed event. A payload on any
-other stream (``aggTrade``, ``forceOrder``, a partial depth stream, a speed this program never asks
+other stream (``forceOrder``, a partial depth stream, a speed this program never asks
 for) is an ``UnknownEvent``. On a stream the catalog names, an event whose type does not match the
 stream, or whose symbol is not the symbol in the stream name, is a ``MalformedFrame``.
 """
@@ -95,6 +95,12 @@ from trader_domain.market_ports import (
 )
 from trader_domain.order_book import DepthDelta, Level
 from trader_domain.stream_seam import MAX_PARAM_CHARS
+from trader_domain.trade_display import (
+    AggregateTrade,
+    AggregateTradeEvent,
+    Ticker24hEvents,
+    Ticker24hTick,
+)
 
 MAX_REJECTED_FRACTION: Final = 0.5
 """Engineering bound, no document id: the share of the elements of a mark price array that may fail
@@ -136,6 +142,8 @@ _BOOK_EVENT: Final = "bookTicker"
 _DEPTH_EVENT: Final = "depthUpdate"
 _MARK_EVENT: Final = "markPriceUpdate"
 _KLINE_EVENT: Final = "kline"
+_TICKER_EVENT: Final = "24hrTicker"
+_AGGREGATE_EVENT: Final = "aggTrade"
 _LEVEL_FIELDS: Final = 2
 _NUMBER: Final = re.compile(r"[0-9]+(?:\.[0-9]+)?(?:[eE][+-]?[0-9]{1,2})?")
 _SIGNED_NUMBER: Final = re.compile(r"-?[0-9]+(?:\.[0-9]+)?(?:[eE][+-]?[0-9]{1,2})?")
@@ -151,6 +159,8 @@ _EVENT_OF_KIND: Final = MappingProxyType(
         StreamKind.MARK_PRICE: _MARK_EVENT,
         StreamKind.ALL_MARK_PRICES: _MARK_EVENT,
         StreamKind.KLINE: _KLINE_EVENT,
+        StreamKind.ALL_TICKERS: _TICKER_EVENT,
+        StreamKind.AGGREGATE_TRADE: _AGGREGATE_EVENT,
     }
 )
 """The event type (``e``) that the stream kinds with a fixed event type carry."""
@@ -358,6 +368,56 @@ def _kline_event(stream: str, data: Mapping[str, object]) -> DecodedFrame:
     )
 
 
+def _ticker_tick(data: Mapping[str, object]) -> Ticker24hTick:
+    opened, closed = _int(data, "O"), _int(data, "C")
+    if closed < opened:
+        _reject("24h window closes before it opens")
+    return Ticker24hTick(
+        symbol=_text(data, "s"),
+        event_ms=_int(data, "E"),
+        price_change=_price(data, "p", signed=True),
+        price_change_percent=_price(data, "P", signed=True),
+        weighted_average_price=_price(data, "w"),
+        last_price=_price(data, "c"),
+        last_quantity=_price(data, "Q"),
+        open_price=_price(data, "o"),
+        high_price=_price(data, "h"),
+        low_price=_price(data, "l"),
+        volume=_price(data, "v"),
+        counter_volume=_price(data, "q"),
+        open_time_ms=opened,
+        close_time_ms=closed,
+        first_trade_id=_int(data, "F"),
+        last_trade_id=_int(data, "L"),
+        trade_count=_int(data, "n"),
+        pair=_optional_text(data, "ps"),
+        venue_tag=_optional_tag(data),
+    )
+
+
+def _aggregate_event(stream: str, data: Mapping[str, object]) -> DecodedFrame:
+    maker = data.get("m")
+    if type(maker) is not bool:
+        _reject("m is not a bool")
+    first, last = _int(data, "f"), _int(data, "l")
+    if last < first:
+        _reject("aggregate trade ids are reversed")
+    trade = AggregateTrade(
+        symbol=_text(data, "s"),
+        event_ms=_int(data, "E"),
+        trade_ms=_int(data, "T"),
+        aggregate_id=_int(data, "a"),
+        price=_price(data, "p"),
+        quantity=_price(data, "q"),
+        first_trade_id=first,
+        last_trade_id=last,
+        buyer_maker=maker,
+        normal_quantity=_optional_price(data, "nq"),
+        venue_tag=_optional_tag(data),
+    )
+    return AggregateTradeEvent(stream=stream, trade=trade)
+
+
 def _session_event(stream: str, data: Mapping[str, object]) -> DecodedFrame:
     group = _SESSION_GROUPS[str(data["e"])]
     session_text = data.get("S")
@@ -380,6 +440,7 @@ _OBJECT_HANDLERS: Final[Mapping[str, _Handler]] = MappingProxyType(
         _DEPTH_EVENT: _depth_event,
         _MARK_EVENT: _mark_event,
         _KLINE_EVENT: _kline_event,
+        _AGGREGATE_EVENT: _aggregate_event,
     }
 )
 """The builder of each event type of a stream kind that has ONE event type (session has six)."""
@@ -535,6 +596,8 @@ class BinanceStreamDecoder:
             return UnknownEvent(stream=stream, event_type=_event_label(event_type))
         if type(event_type) is not str:
             _reject(REASON_NO_EVENT_TYPE)
+        if kind is StreamKind.ALL_TICKERS:
+            _reject("all-market ticker payload is not an array")
         if kind is StreamKind.TRADING_SESSION:
             if event_type not in _SESSION_GROUPS:
                 return UnknownEvent(stream=stream, event_type=_event_label(event_type))
@@ -553,6 +616,8 @@ class BinanceStreamDecoder:
             first = items[0] if items else None
             first_type = first.get("e") if isinstance(first, dict) else None
             return UnknownEvent(stream=stream, event_type=_event_label(first_type))
+        if kind is StreamKind.ALL_TICKERS:
+            return self._ticker_array(stream, items, text)
         if kind is not StreamKind.ALL_MARK_PRICES:
             _reject(REASON_ARRAY_SHAPE)
         return self._mark_array(stream, items, text)
@@ -578,4 +643,28 @@ class BinanceStreamDecoder:
             is_array=True,
             rejected=rejected,
             samples=tuple(samples),
+        )
+
+    def _ticker_array(self, stream: str, items: list[object], text: str) -> DecodedFrame:
+        ticks: list[Ticker24hTick] = []
+        seen: set[str] = set()
+        samples: list[str] = []
+        rejected = 0
+        for element in items:
+            try:
+                if not isinstance(element, dict) or element.get("e") != _TICKER_EVENT:
+                    _reject("row is not a rolling 24h ticker")
+                tick = _ticker_tick(element)
+                if tick.symbol in seen:
+                    _reject("duplicate ticker symbol")
+                seen.add(tick.symbol)
+                ticks.append(tick)
+            except ValueError as problem:
+                rejected += 1
+                if len(samples) < MAX_SAMPLES:
+                    samples.append(safe_sample(f"{problem}: {_row_label(element)}"))
+        if rejected > self._max_rejected_fraction * len(items):
+            return _malformed(stream, REASON_TOO_MANY_REJECTED, text)
+        return Ticker24hEvents(
+            stream=stream, ticks=tuple(ticks), rejected=rejected, samples=tuple(samples)
         )

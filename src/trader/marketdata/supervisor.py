@@ -60,6 +60,7 @@ from trader.marketdata.health import SampleTally, StreamHealth
 from trader.marketdata.ingest import (
     BookTopSink,
     DepthSink,
+    DisplaySink,
     FrameIngest,
     IngestSource,
     LinkCounters,
@@ -249,6 +250,7 @@ class SupervisorParts:
     book_top_sink: BookTopSink | None = None
     sink_failure: SinkFailureHook | None = None
     malformed_sink: MalformedSink | None = None
+    display: DisplaySink | None = None
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -546,6 +548,11 @@ class _LinkRunner:
                 "listener.link_lost",
                 lambda: parts.listener.link_lost(self.name, self._last_generation, failure),
             )
+            display = parts.display
+            if display is not None:
+                self._notify(
+                    "display.lost", lambda: display.lost(self.name, self._last_generation, now)
+                )
             delay = decision.delay_ns
             if decision.report_status is not None:
                 delay = max(delay, self._report_throttle(decision) * NS_PER_S)
@@ -602,6 +609,12 @@ class _LinkRunner:
             self._notify(
                 "listener.link_stopped", lambda: self._s.parts.listener.link_stopped(self.name)
             )
+            display = self._s.parts.display
+            if display is not None:
+                self._notify(
+                    "display.stopped",
+                    lambda: display.stopped(self.name, self._clock.monotonic_ns()),
+                )
         except BaseException:
             self._s.source_operations._abort(source_operation)  # noqa: SLF001 - fixed native producer/controller private protocol
             raise
@@ -746,7 +759,7 @@ class _LinkRunner:
             except StreamClosedError:
                 return LinkFailure(LinkFailureKind.LOCAL_CLOSE, "the session was closed")
             try:
-                handled = ingest.handle(frame, conn.source)
+                handled = ingest.handle(frame, conn.source, display_serving=self._current is conn)
                 now = frame.received_mono_ns
                 if handled.canary:
                     watch.canary_seen(now)
@@ -812,6 +825,12 @@ class _LinkRunner:
                     "listener.link_live",
                     lambda: self._s.parts.listener.link_live(self.name, conn.generation),
                 )
+                display = self._s.parts.display
+                if display is not None:
+                    self._notify(
+                        "display.adopted",
+                        lambda: display.adopted(self.name, conn.generation, now_mono_ns),
+                    )
             conn.listed.set()
             self._complete_source_connection(source_operation, conn)
         except BaseException:
@@ -984,6 +1003,12 @@ class _LinkRunner:
             self.policy.adopt(new.watch)
             self._current = new
             self._last_generation = new.generation
+            display = parts.display
+            if display is not None:
+                now = self._clock.monotonic_ns()
+                self._notify(
+                    "display.adopted", lambda: display.adopted(self.name, new.generation, now)
+                )
             # Wake ``_serve`` at once: it still waits on the OLD connection. Until the old
             # close deadline, a NEW connection failure would go unnoticed (review F4).
             self._signal.set()
@@ -1097,6 +1122,7 @@ class ConnectionSupervisor:
                 parts.book_top_sink,
                 parts.sink_failure,
                 parts.malformed_sink,
+                parts.display,
             ),
             budget=ReconnectBudget(link_settings.reconnect_max_per_hour),
             spawn=self._spawn,

@@ -106,6 +106,8 @@ def test_the_catalog_is_a_stream_catalog_for_the_type_checker_and_at_run_time() 
 def test_the_public_surface_builds_and_answers_and_never_sends() -> None:
     public = {name for name in dir(BinanceStreamCatalog) if not name.startswith("_")}
     assert public == {
+        "build_all_tickers",
+        "build_aggregate_trade",
         "build_book_ticker",
         "build_all_book_tickers",
         "build_depth",
@@ -327,6 +329,8 @@ def test_kind_of_names_the_kind_of_every_name_a_template_builds() -> None:
     expected = {
         "btcusdt@bookTicker": StreamKind.BOOK_TICKER,
         "!bookTicker": StreamKind.ALL_BOOK_TICKERS,
+        "!ticker@arr": StreamKind.ALL_TICKERS,
+        "btcusdt@aggTrade": StreamKind.AGGREGATE_TRADE,
         "btcusdt@depth": StreamKind.DEPTH,
         "btcusdt@depth@100ms": StreamKind.DEPTH,
         "btcusdt@depth@500ms": StreamKind.DEPTH,
@@ -357,7 +361,6 @@ def test_kind_of_names_the_kind_of_every_name_a_template_builds() -> None:
         "btcusdt@kline_1s",
         "btcusdt@kline_1M",
         "btcusdt@kline_2m",
-        "btcusdt@aggTrade",
         "btcusdt@depth5@500ms",
         "btcusdt@depth20@100ms",
         "btcusdt@ticker",
@@ -366,7 +369,7 @@ def test_kind_of_names_the_kind_of_every_name_a_template_builds() -> None:
         "!bookTicker@x",
         "!markPrice@arr@3s",
         "!markPrice",
-        "!ticker@arr",
+        "!ticker@arr@1s",
         "!forceOrder@arr",
         "/public/stream",
         "/private/ws/abc",
@@ -391,9 +394,16 @@ def test_kind_of_is_exact_and_everything_else_is_none(name: Any) -> None:
 
 
 def test_per_symbol_kinds_are_the_kinds_whose_name_starts_with_a_symbol() -> None:
+    assert StreamKind.MARK_PRICE.value == "MARK_PRICE"
     assert (
         frozenset(
-            {StreamKind.BOOK_TICKER, StreamKind.DEPTH, StreamKind.MARK_PRICE, StreamKind.KLINE}
+            {
+                StreamKind.BOOK_TICKER,
+                StreamKind.DEPTH,
+                StreamKind.MARK_PRICE,
+                StreamKind.KLINE,
+                StreamKind.AGGREGATE_TRADE,
+            }
         )
         == PER_SYMBOL_KINDS
     )
@@ -407,6 +417,8 @@ EXPECTED_ROUTES = {
     StreamKind.DEPTH: StreamRoute.PUBLIC,
     StreamKind.MARK_PRICE: StreamRoute.MARKET,
     StreamKind.ALL_MARK_PRICES: StreamRoute.MARKET,
+    StreamKind.ALL_TICKERS: StreamRoute.MARKET,
+    StreamKind.AGGREGATE_TRADE: StreamRoute.MARKET,
     StreamKind.KLINE: StreamRoute.MARKET,
     StreamKind.TRADING_SESSION: StreamRoute.MARKET,
 }
@@ -424,7 +436,12 @@ def test_every_rule_names_the_day_it_was_verified_and_its_evidence() -> None:
     day = datetime.date.fromisoformat(ROUTES_VERIFIED_ON)
     assert day == datetime.date(2026, 10, 10)
     for rule in ROUTE_RULES:
-        assert datetime.date.fromisoformat(rule.verified_on) == day
+        expected_day = (
+            datetime.date(2026, 11, 24)
+            if rule.kind in {StreamKind.ALL_TICKERS, StreamKind.AGGREGATE_TRADE}
+            else day
+        )
+        assert datetime.date.fromisoformat(rule.verified_on) == expected_day
         assert rule.evidence
     undocumented = [rule for rule in ROUTE_RULES if "UNDOCUMENTED" in rule.evidence]
     assert [rule.kind for rule in undocumented] == [StreamKind.TRADING_SESSION]
@@ -608,7 +625,6 @@ def test_a_name_twice_in_one_plan_is_refused() -> None:
         "btcusdt@depth@250ms",
         "btcusdt@markPrice@3s",
         "btcusdt@kline_1s",
-        "btcusdt@aggTrade",
         "/private/ws/abc",
         "/public/stream",
         "",
@@ -738,3 +754,14 @@ def test_every_canary_gap_of_the_captures_fits_under_the_silence_limit_its_speed
     ]
     assert len(gaps) == 4  # one gap for each of the four connections
     assert max(gaps) < silence_limit_ms
+
+
+def test_readonly_display_names_plan_on_existing_market_route() -> None:
+    ticker = CATALOG.build_all_tickers()
+    trade = CATALOG.build_aggregate_trade("BTCUSDT")
+    assert ticker == "!ticker@arr"
+    assert trade == "btcusdt@aggTrade"
+    assert CATALOG.plan_frames((ticker, trade)) == ((ticker, trade),)
+    for host in StreamHost:
+        assert CATALOG.route_for(host, StreamKind.ALL_TICKERS) is StreamRoute.MARKET
+        assert CATALOG.route_for(host, StreamKind.AGGREGATE_TRADE) is StreamRoute.MARKET

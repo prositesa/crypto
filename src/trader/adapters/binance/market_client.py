@@ -90,6 +90,8 @@ from trader.adapters.binance.market_endpoints import (
     klines_endpoint,
     mark_price_klines_endpoint,
     premium_index_endpoint,
+    trade_open_interest_endpoint,
+    trade_ticker24h_endpoint,
 )
 from trader.adapters.binance.parse_instrument_risk import parse_instrument_risk
 from trader.adapters.binance.parse_mark_price_klines import parse_mark_price_klines
@@ -102,6 +104,8 @@ from trader.adapters.binance.parse_market_rest import (
     parse_klines,
     parse_listing,
     parse_mark_prices,
+    parse_trade_open_interest,
+    parse_trade_tickers_24h,
     parse_trading_schedule,
     parse_usdm_funding_history,
     parse_usdm_quote_statistics_24h,
@@ -144,6 +148,7 @@ from trader_domain.market_source import (
 from trader_domain.order_book import DepthSnapshot
 from trader_domain.outcomes import HTTP_TEAPOT_BAN, ExchangeReadError, OutcomeClass
 from trader_domain.risk_inputs import InstrumentRiskListing
+from trader_domain.trade_display import OpenInterestRead, Ticker24hPageRead
 from trader_domain.usdm_funding_history import (
     UsdFundingHistoryObservation,
     UsdFundingHistoryPage,
@@ -500,6 +505,29 @@ class BinanceMarketClient:
         """The exchange clock in milliseconds (``GET /fapi/v1/time``, weight 1)."""
         payload = await self._get(SERVER_TIME)
         return self._whole(SERVER_TIME, lambda: parse_server_time(payload))
+
+    async def fetch_trade_tickers_24h(self, *, venue: ContractVenue) -> Ticker24hPageRead:
+        """One actual all-symbol public seed through the existing shared ReadClient/budget."""
+        endpoint = self._local("trade_tickers_24h", lambda: trade_ticker24h_endpoint(venue))
+        observed = await self._get_observed(endpoint, ())
+        ticks = self._rows(endpoint, lambda: parse_trade_tickers_24h(venue, observed.payload))
+        return Ticker24hPageRead(
+            venue=venue, ticks=ticks, body_available_mono_ns=observed.body_available_mono_ns
+        )
+
+    async def fetch_trade_open_interest(
+        self, *, venue: ContractVenue, symbol: str
+    ) -> OpenInterestRead:
+        """One bounded selected-symbol public read with the original body receipt."""
+        endpoint = self._local("trade_open_interest", lambda: trade_open_interest_endpoint(venue))
+        name = self._local(endpoint.name, lambda: _checked_symbol(symbol))
+        observed = await self._get_observed(endpoint, ((SYMBOL_PARAM, name),))
+        interest = self._whole(
+            endpoint, lambda: parse_trade_open_interest(venue, observed.payload, symbol=name)
+        )
+        return OpenInterestRead(
+            interest=interest, body_available_mono_ns=observed.body_available_mono_ns
+        )
 
     async def fetch_usdm_quote_statistics_24h_observed(
         self, *, symbol: str

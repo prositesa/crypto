@@ -57,6 +57,7 @@ from trader_domain.market_ports import (
     SessionEvent,
     UnknownEvent,
 )
+from trader_domain.trade_display import AggregateTradeEvent, Ticker24hEvents
 
 DECODER = BinanceStreamDecoder()
 REASON_NO_EVENT_TYPE_TEXT = "event type is missing"
@@ -68,6 +69,8 @@ SESSION = "session_EquityUpdate"
 WRONG_TYPES: list[Any] = [True, 0, 1.5, [], {}]
 """Values of a type no field of a frame has (a bool, a number, an array, an object)."""
 ALL_KINDS = (
+    AggregateTradeEvent,
+    Ticker24hEvents,
     BookTopEvent,
     ControlReply,
     DepthEvent,
@@ -714,7 +717,7 @@ def test_the_aggregate_streams_take_any_symbol() -> None:
 
 def test_a_stream_the_catalog_does_not_name_gives_an_unknown_event_whatever_the_payload() -> None:
     book = data_object(text_of(BOOK))
-    for stream in ("btcusdt@aggTrade", "btcusdt@depth5@500ms", "BTCUSDT@bookTicker", "btcusdt@x"):
+    for stream in ("btcusdt@depth5@500ms", "BTCUSDT@bookTicker", "btcusdt@x"):
         assert decoded(envelope(stream, book)) == UnknownEvent(
             stream=stream, event_type="bookTicker"
         )

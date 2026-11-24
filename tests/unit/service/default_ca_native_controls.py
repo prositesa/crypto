@@ -665,7 +665,7 @@ def _launch(mode: str, keys: kernel.KeyPayload, metadata: tuple[int, ...] = ()) 
             )
         )
         closing, incoming = incoming, -1
-        kernel._close_spawn_owned([closing])  # Preserve actual live-FD uncertainty before handoff.
+        os.close(closing)  # Preserve actual live-FD uncertainty before handoff.
         return owned  # noqa: TRY300 -- Transfer only after temporary close succeeds.
     except BaseException:
         if owned is not None:

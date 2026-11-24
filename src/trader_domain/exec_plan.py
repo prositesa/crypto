@@ -134,6 +134,7 @@ class ProtectionContext:
     position_observed_mono_ns: int
     max_position_age_ns: int
     remainder_policy: RemainderPolicy
+    liquidation_status: LiquidationStatus | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -648,14 +649,25 @@ def _build_protection(
     long = position.signed_quantity > 0
     trigger = _rounded(owned.stop.trigger_price, spec.tick, up=long)
     mark, liquidation = position.mark_price, position.liquidation_price
+    liquidation_status = trade.liquidation_status
     declared = trade.envelope.declared_stop
     if (
         mark is None
-        or liquidation is None
+        or liquidation_status not in {None, LiquidationStatus.PRICE, LiquidationStatus.NONE}
+        or (liquidation_status is LiquidationStatus.NONE and liquidation is not None)
+        or (
+            liquidation_status is LiquidationStatus.PRICE
+            and (liquidation is None or liquidation <= 0)
+        )
+        or (liquidation is None and liquidation_status is not LiquidationStatus.NONE)
         or not (
-            liquidation < trigger < mark and trigger >= declared
+            trigger < mark
+            and trigger >= declared
+            and (liquidation is None or liquidation < trigger)
             if long
-            else mark < trigger < liquidation and trigger <= declared
+            else mark < trigger
+            and trigger <= declared
+            and (liquidation is None or trigger < liquidation)
         )
     ):
         raise ValueError("E2_INVALID_PROTECTION_TRIGGER")

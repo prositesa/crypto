@@ -18,6 +18,7 @@ import urllib.request
 import zipfile
 from email.message import Message
 from pathlib import Path
+from types import SimpleNamespace
 from typing import TYPE_CHECKING, Any
 
 import pytest
@@ -98,6 +99,28 @@ def _ready(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(history, "utc_ms", lambda: 21 * 3_600_000)
     monkeypatch.setattr(history, "wait", lambda _seconds: None)
     monkeypatch.setattr(history, "STOP", threading.Event())
+
+
+def test_public_pacing_joins_shutdown_through_its_stop_event(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    waits: list[float | None] = []
+
+    class Interrupt(threading.Event):
+        def wait(self, timeout: float | None = None) -> bool:
+            waits.append(timeout)
+            self.set()
+            return super().wait(0)
+
+    def blocking_sleep(_seconds: float) -> None:
+        raise AssertionError("pacing must join the shutdown event")
+
+    monkeypatch.setattr(history, "STOP", Interrupt())
+    monkeypatch.setattr(history, "monotonic_s", lambda: 0.0)
+    monkeypatch.setattr(history, "time", SimpleNamespace(sleep=blocking_sleep))
+    with pytest.raises(history.PausedError, match="shutdown requested"):
+        history.wait(600)
+    assert waits == [1.0]
 
 
 def _xml(rows: list[history.Archive], *, truncated: bool = False, marker: str = "") -> bytes:

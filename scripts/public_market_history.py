@@ -219,7 +219,7 @@ def retry_after(value: str | None, at_ms: int) -> float:
 def wait(seconds: float) -> None:
     end = monotonic_s() + seconds
     while not STOP.is_set() and (remaining := end - monotonic_s()) > 0:
-        time.sleep(min(remaining, 1.0))  # noqa: TID251 -- Interruptible public-HTTP pacing, no trading synchronization.
+        STOP.wait(min(remaining, 1.0))
     if STOP.is_set():
         raise PausedError("shutdown requested")
 

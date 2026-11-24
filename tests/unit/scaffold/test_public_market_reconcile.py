@@ -7,6 +7,7 @@ import fcntl
 import gzip
 import hashlib
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -214,12 +215,15 @@ def test_verified_unchanged_history_receipt_avoids_large_archive_rehash(
 ) -> None:
     r = _request(tmp_path, monkeypatch)
     mark = r.archive_path.with_name(r.archive_path.name + ".public-history.ok.json")
+    before = reconcile.fingerprint(r.archive_path)
+    barrier = reconcile.verification_barrier(r.archive_path, before, reconcile.continue_job)
     mark.write_bytes(
         reconcile.canonical(
             {
                 "owner": reconcile.HISTORY_OWNER,
                 "archive": r.archive.identity(),
-                "stat": reconcile.fingerprint(r.archive_path),
+                "stat": before,
+                "verified_after_ctime_ns": barrier,
                 "sha256": hashlib.sha256(r.archive_path.read_bytes()).hexdigest(),
             }
         )
@@ -306,10 +310,10 @@ def test_restart_after_artifact_publication_before_receipt_is_idempotent(
     r = _request(tmp_path, monkeypatch, rows=[])
     original = reconcile.publish
 
-    def power_cut(path: Path, body: bytes) -> None:
+    def power_cut(path: Path, body: bytes, **kwargs: Any) -> None:
         if path.name.startswith("receipt-"):
             raise OSError("power loss before receipt")
-        original(path, body)
+        original(path, body, **kwargs)
 
     monkeypatch.setattr(reconcile, "publish", power_cut)
     with pytest.raises(OSError, match="power loss"):
@@ -452,3 +456,96 @@ def test_changed_published_artifact_is_preserved_and_refused_on_restart(
         reconcile.reconcile_day(dataclasses.replace(r, observed_ms=r.observed_ms + 1))
     assert path.read_bytes() == foreign
     assert len(list(r.output_root.rglob("receipt-*.json"))) == 1
+
+
+def test_final_artifact_sha_observes_the_actual_job_checkpoint(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(reconcile, "capacity", lambda *_args: None)
+    hashing = False
+    original = reconcile.file_sha
+
+    def observed(path: Path, check: Any = reconcile.continue_job) -> str:
+        nonlocal hashing
+        hashing = True
+        return original(path, check)
+
+    def checkpoint() -> None:
+        if hashing:
+            raise reconcile.PausedError("stop during final artifact SHA")
+
+    monkeypatch.setattr(reconcile, "file_sha", observed)
+    writer = reconcile.PackedRows(tmp_path, "missing", checkpoint)
+    try:
+        writer.append({"row": "actual file bytes"})
+        with pytest.raises(reconcile.PausedError, match="final artifact SHA"):
+            writer.finish()
+        assert len(list(tmp_path.glob("missing-*.jsonl.gz"))) == 1
+    finally:
+        writer.close()
+
+
+def test_collision_reuse_checks_both_full_hashes_with_the_job_callback(tmp_path: Path) -> None:
+    body = b"a" * (reconcile.BLOCK + 1)
+    published, temporary = tmp_path / "published", tmp_path / "temporary"
+    published.write_bytes(body)
+    temporary.write_bytes(body)
+    calls = 0
+
+    def checkpoint() -> None:
+        nonlocal calls
+        calls += 1
+        if calls == 4:  # Link admission, two existing-file blocks, first temporary-file block.
+            raise reconcile.PausedError("stop during collision temporary SHA")
+
+    with pytest.raises(reconcile.PausedError, match="collision temporary SHA"):
+        reconcile.link(temporary, published, checkpoint)
+    assert calls == 4
+    assert published.read_bytes() == body
+    assert temporary.read_bytes() == body
+
+
+def test_history_barrier_accepts_an_injected_checker_without_changing_history_globals(
+    tmp_path: Path,
+) -> None:
+    path = tmp_path / "source"
+    path.write_bytes(b"retained")
+    helper = reconcile.history_helpers()
+    stop = helper.STOP
+    calls = 0
+
+    def checkpoint() -> None:
+        nonlocal calls
+        calls += 1
+        raise reconcile.PausedError("injected barrier stop")
+
+    with pytest.raises(reconcile.PausedError, match="injected barrier stop"):
+        reconcile.verification_barrier(path, reconcile.fingerprint(path), checkpoint)
+    assert calls == 1
+    assert helper.STOP is stop
+    assert path.read_bytes() == b"retained"
+
+
+def test_sealed_source_consumer_rejects_physical_same_size_restored_mtime_writes(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    r = _request(tmp_path, monkeypatch)
+    original = r.archive_path.read_bytes()
+    changed = original.replace(b"100.2500", b"100.2600")
+    assert len(changed) == len(original)
+    observations: list[dict[str, Any]] = []
+    for _ in range(32):
+        r.archive_path.write_bytes(original)
+        result = reconcile.reconcile_day(r)
+        before = r.archive_path.stat()
+        assert result["archive_verified_after_ctime_ns"] > before.st_ctime_ns
+        r.archive_path.write_bytes(changed)
+        os.utime(r.archive_path, ns=(before.st_atime_ns, before.st_mtime_ns))
+        after = reconcile.fingerprint(r.archive_path)
+        observations.append({"before_ctime": before.st_ctime_ns, "after_stat": after})
+        with pytest.raises(reconcile.RefusedError, match="official archive SHA"):
+            reconcile.reconcile_day(r)
+    assert all(item["after_stat"][-1] > item["before_ctime"] for item in observations), observations
+    assert r.archive_path.read_bytes() == changed

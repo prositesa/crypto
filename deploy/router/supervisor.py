@@ -2787,26 +2787,33 @@ class Supervisor:
         self._installation_held = False
         self._source_migration: _SourceMigration | None = None
         self._release_enabled = False
+        self._release_cli_only = False
         self._release_run: _ReleaseRun | None = None
         self._release_result: dict[str, object] | None = None
 
-    def bind_release_channel(self) -> None:
-        """IMAGE binds one closed L10 purpose before this original listener starts."""
+    def bind_release_channel(self, *, cli_only: bool = False) -> None:
+        """IMAGE binds the original VPS channel or a brain CLI-only channel."""
         if (
             os.getresuid() != (0, 0, 0)
             or self.control is not None
             or self._release_enabled
-            or set(self.services) - {"sshd", "core", "portal"}
+            or (
+                not _brain_role_shape(tuple(row.spec for row in self.services.values()))
+                if cli_only
+                else bool(set(self.services) - {"sshd", "core", "portal"})
+            )
             or any(row.child is not None for row in self.services.values())
         ):
             raise SupervisorError("release binding stage refused")
         self.run_dir.check()
         self._release_enabled = True
+        self._release_cli_only = cli_only
 
     def _release_request(self, fields: dict[str, object], now: int) -> dict[str, object]:
         key = _release_key(fields)
         if (
             not self._release_enabled
+            or (self._release_cli_only and key[1] != "cli-install")
             or self.stopping_at is not None
             or (self._source_migration is not None and self._source_migration.latched)
         ):

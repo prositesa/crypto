@@ -47,7 +47,7 @@ LIB: Final = Path("/usr/local/lib/trader-vps")
 ADV12_KEYOWNER: Final = LIB / "adv12_keyowner.py"
 ADV12_PINS: Final = LIB / "adv12_pins.py"
 KERNEL: Final = LIB / "supervisor.py"
-KERNEL_SHA: Final = "451d0d9889f42418ae6c72f4cdd15e00f14da5708accd74842bff56e4a58926b"
+KERNEL_SHA: Final = "d61734851ed3dad679f34b7b9d215c7e301adaac7550e8746023a5b030ae3258"
 _SAFEBOX_PAIR_DISPLAY: Final = re.compile(
     r"[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{3}-[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{3}\Z"
 )
@@ -1993,6 +1993,7 @@ def run_brain_services(k: Kernel, declarations: Services | None) -> None:
             helper_cleanup_timeout_ms=configuration.helper_cleanup_timeout_ms,
             installation_owner=configuration.installation_owner,
         )
+        instance.bind_release_channel(cli_only=True)
         instance.listen(SUPCTL_GID)
         instance.serve()
     finally:

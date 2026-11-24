@@ -37,6 +37,14 @@ with socket.socket(socket.AF_UNIX,socket.SOCK_STREAM) as peer:
     peer.connect(sys.argv[1]);peer.sendall(b'r')
     signal.pause()
 """
+NO_TASK_CHILDREN = """from pathlib import Path
+_actual_read_text=Path.read_text
+def _without_task_children(self,*args,**kwargs):
+    if str(self).startswith('/proc/') and self.name=='children':
+        raise FileNotFoundError(2,'task children interface unavailable',str(self))
+    return _actual_read_text(self,*args,**kwargs)
+Path.read_text=_without_task_children
+"""
 FORKING = """import json,os,signal,sys
 read,write=os.pipe()
 child=os.fork()
@@ -176,10 +184,15 @@ def test_private_owner_preserves_real_command_capture_utf8_and_explicit_unreaped
 
 
 @pytest.mark.parametrize("terminal", ["close", "eof", "kill"])
+@pytest.mark.parametrize("missing_children", [False, True])
 def test_private_owner_reaps_multiple_detached_roots_and_preserves_foreign_session(
     tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
     terminal: str,
+    missing_children: bool,
 ) -> None:
+    if missing_children:
+        monkeypatch.setattr(owned, "_OWNER_BOOTSTRAP", NO_TASK_CHILDREN + owned._OWNER_BOOTSTRAP)
     foreign = subprocess.Popen(
         [sys.executable, "-I", "-c", "import signal;signal.pause()"],
         stdin=subprocess.DEVNULL,
@@ -227,6 +240,167 @@ def test_private_owner_reaps_multiple_detached_roots_and_preserves_foreign_sessi
             signal.pidfd_send_signal(foreign_fd, signal.SIGKILL)
         foreign.wait(timeout=WAIT_S)
         os.close(foreign_fd)
+
+
+def test_root_exit_during_discovery_rescans_its_new_actual_adopted_child(  # noqa: PLR0915 -- One genuine fork/adoption race retains all peers and native identities through cleanup.
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    gate_path, worker_path = tmp_path / "census.sock", tmp_path / "fork.sock"
+    gate = """import socket
+_actual_iterdir=Path.iterdir
+_census_paused=False
+def _gated_entries(self):
+    global _census_paused
+    entries=list(_actual_iterdir(self))
+    if str(self)=='/proc' and not _census_paused:
+        _census_paused=True
+        with socket.socket(socket.AF_UNIX,socket.SOCK_STREAM) as peer:
+            peer.settimeout(GATE_WAIT)
+            peer.connect(GATE_PATH)
+            peer.sendall(b's')
+            assert peer.recv(1)==b'r'
+    return iter(entries)
+Path.iterdir=_gated_entries
+""".replace("GATE_PATH", json.dumps(str(gate_path), ensure_ascii=True)).replace(
+        "GATE_WAIT", repr(WAIT_S)
+    )
+    monkeypatch.setattr(owned, "_OWNER_BOOTSTRAP", NO_TASK_CHILDREN + gate + owned._OWNER_BOOTSTRAP)
+    command = """import json,os,signal,socket,sys
+with socket.socket(socket.AF_UNIX,socket.SOCK_STREAM) as peer:
+    peer.connect(sys.argv[1])
+    peer.sendall((json.dumps({'root':os.getpid()})+'\\n').encode('utf-8'))
+    assert peer.recv(1)==b'f'
+    child=os.fork()
+    if child:os._exit(0)
+    os.setsid()
+    peer.sendall((json.dumps({'child':os.getpid()})+'\\n').encode('utf-8'))
+    signal.pause()
+"""
+    foreign = subprocess.Popen(
+        [sys.executable, "-I", "-c", "import signal;signal.pause()"],
+        stdin=subprocess.DEVNULL,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+        start_new_session=True,
+    )
+    foreign_fd = os.pidfd_open(foreign.pid)
+    owner = owned.DescendantOwner()
+    retained: list[int] = []
+    try:
+        with (
+            socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as gate_server,
+            socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as worker_server,
+            ThreadPoolExecutor(max_workers=2) as executor,
+        ):
+            for server, path in ((gate_server, gate_path), (worker_server, worker_path)):
+                server.settimeout(WAIT_S)
+                server.bind(str(path))
+                server.listen(1)
+            launch = executor.submit(
+                owned.run_owned,
+                [sys.executable, "-I", "-c", command, str(worker_path)],
+                owner=owner,
+                wait_for_handoff=True,
+            )
+            worker, _address = worker_server.accept()
+            with worker:
+                worker.settimeout(WAIT_S)
+                with worker.makefile("rb") as reader:
+                    root = json.loads(reader.readline())
+                    root_fd = os.pidfd_open(root["root"])
+                    retained.append(root_fd)
+                    stopping = executor.submit(owner.stop)
+                    census, _address = gate_server.accept()
+                    with census:
+                        census.settimeout(WAIT_S)
+                        try:
+                            assert census.recv(1) == b"s"
+                            worker.sendall(b"f")
+                            child = json.loads(reader.readline())
+                            child_fd = os.pidfd_open(child["child"])
+                            retained.append(child_fd)
+                            assert select.select([root_fd], [], [], WAIT_S)[0]
+                            assert not select.select([child_fd], [], [], 0)[0]
+                        finally:
+                            census.sendall(b"r")
+                    stopping.result(timeout=WAIT_S)
+                    assert launch.result(timeout=WAIT_S).returncode == 0
+                    # The child was absent from the first /proc snapshot, while
+                    # its retained root was already a zombie before readiness.
+                    assert select.select([child_fd], [], [], 0)[0] == [child_fd]
+                    assert not owner.handles()
+                    assert foreign.poll() is None
+                    assert not select.select([foreign_fd], [], [], 0)[0]
+    finally:
+        try:
+            owner.close()
+        finally:
+            for descriptor in retained:
+                os.close(descriptor)
+            with contextlib.suppress(ProcessLookupError):
+                signal.pidfd_send_signal(foreign_fd, signal.SIGKILL)
+            foreign.wait(timeout=WAIT_S)
+            os.close(foreign_fd)
+
+
+def test_direct_child_discovery_permission_refusal_is_not_empty_ownership(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    refused = PermissionError(13, "kernel child inspection refused")
+
+    def unavailable(_kind: int, _pid: int, _options: int) -> None:
+        raise refused
+
+    monkeypatch.setattr(os, "waitid", unavailable)
+    with pytest.raises(PermissionError) as failure, owned._direct_children():
+        pytest.fail("refused child discovery was accepted")
+    assert failure.value is refused
+
+
+def test_partial_direct_child_native_binding_refusal_closes_acquired_handles(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    children: list[tuple[subprocess.Popen[bytes], int]] = []
+    acquired: list[int] = []
+    refused = PermissionError(13, "kernel child binding refused")
+    actual_pidfd_open = os.pidfd_open
+    try:
+        for _index in range(2):
+            process = subprocess.Popen(
+                [sys.executable, "-I", "-c", "import signal;signal.pause()"],
+                stdin=subprocess.DEVNULL,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+                start_new_session=True,
+            )
+            children.append((process, actual_pidfd_open(process.pid)))
+        actual_children = {process.pid for process, _descriptor in children}
+
+        def bind(pid: int, flags: int = 0) -> int:
+            if pid in actual_children and acquired:
+                raise refused
+            descriptor = actual_pidfd_open(pid, flags)
+            if pid in actual_children:
+                acquired.append(descriptor)
+            return descriptor
+
+        monkeypatch.setattr(os, "pidfd_open", bind)
+        with pytest.raises(PermissionError) as failure, owned._direct_children():
+            pytest.fail("refused native child binding was accepted")
+        assert failure.value is refused
+        assert len(acquired) == 1
+        for descriptor in acquired:
+            with pytest.raises(OSError, match=r"\[Errno 9\]") as closed:
+                os.fstat(descriptor)
+            assert closed.value.errno == 9
+    finally:
+        for process, descriptor in children:
+            try:
+                with contextlib.suppress(ProcessLookupError):
+                    signal.pidfd_send_signal(descriptor, signal.SIGKILL)
+                process.wait(timeout=WAIT_S)
+            finally:
+                os.close(descriptor)
 
 
 def test_private_owner_eof_cleans_actual_spawn_cancelled_before_reply(

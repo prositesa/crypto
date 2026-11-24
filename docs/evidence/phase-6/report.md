@@ -1,10 +1,14 @@
 # Phase 6 evidence and remaining acceptance
 
-Status: OPEN. Owner: Codex01a20b61 / win-naji. Current source carrier is clean/pushed `8fc49877567ebf9f05362be66a931586be0b91ba`, branch `codex/p6-phase-join-01a20b61`. Three ordinary returned-component joins add exactly20 code/test paths to4c; every other product/test byte is held. This documentation update does not change those code bytes. Current whole-phase/native/default/release acceptance is not claimed.
+Status: OPEN. Owner: Codex01a20b61 / win-naji. Current source carrier is clean/pushed `c7c1ca418cb48260afd7052e2ec0f19489d58fee`, branch `codex/p6-phase-join-01a20b61`. It retains the exact20-path8fc repair union and ordinarily adds the reviewed10-path P5 dependency migration (including one byte-exact107-line rename); every unrelated product/test byte is held. This documentation update does not change those code bytes. Current whole-phase/native/default/release acceptance is not claimed.
 
 ## Current results and actual blockers — 2026-11-24
 
 These current records supersede stale pending-work descriptions below only for the stated inputs. All eleven phase exits and every applicable project obligation remain OPEN pending actual combined acceptance.
+
+The current post-cycle combined pre-gate on exactc7c/base4c is static GREEN:33changedfiles/29Python/fence0, tool-selected B87/A5. It is not a qualifying runtime pass. Exact Root-context cycle controls are29PASS43.3s, archive473c2812c46004dd1e2e6adacd53ada6a51feb9e62fe2dc936347d1a58fbd2da (original complete import contracts,23metadata readers,4runtime-config controls and healthy actual configuration activation/read lifecycle). Additional changed-rule importer/H3 write-confinement mutations are56PASS78s on exactc7c, archive7919543064d825767bc4ee7339d9b758714b8e110a53f539be217291b206e2a8. All are DIAG only, source clean/unchanged and owned containers absent.
+
+Actual B6 seven-path sourcee191 is returned from P7 after contextual Role22 adoption and an additional real partial-FD-acquisition repair; it awaits the SAME privileged/source-tool-input review and original affected Linux controls. It covers only the declared S01/S09 link, not full B6/vendor/account/phase acceptance. The concrete Phase6 exit-name registration proposal is11 existing effective rows plus unchanged common3, CACHE4c75 only pending protected-key owner release; no result/approval/default or LIVE19 change. Seven untouched HYG findings remain owner-bound; their CACHE repairs preserve real clock/Task/loan lifetimes rather than waive the guard.
 
 | Current slice | Actual evidence | Remaining boundary |
 |---|---|---|

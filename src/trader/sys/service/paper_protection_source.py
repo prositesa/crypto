@@ -738,8 +738,7 @@ async def submit_protection(
         )
         await resources.enter_async_context(venue._lock)
         _stage_current(stage)
-        funding = source_module._FUNDING["capture"](origin.funding, max_age_ns=origin.max_age_ns)
-        phase = source_module._EconomicPhase(resources=resources, funding=funding)
+        phase = source_module._EconomicPhase(resources=resources)
         operation = source_module._EconomicOperation(
             weakref.ref(source),
             economic,

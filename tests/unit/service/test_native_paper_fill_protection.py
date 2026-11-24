@@ -18,6 +18,7 @@ from trader.sys.service import paper_protection_source as source_module
 from trader_domain.canonical_json import loads_strict
 from trader_domain.exec_journal import DispatchRecord
 from trader_domain.exec_plan import plan_protection
+from trader_domain.outcomes import OutcomeClass
 from trader_domain.venue_models import AlgoRequest, OrderRequest
 
 if TYPE_CHECKING:
@@ -151,7 +152,7 @@ def protection_cause(  # noqa: C901, PLR0915 -- One bounded temporary install/te
             )
         append(row)
         try:
-            return await submit(source, venue, token, request, **kwargs)
+            result = await submit(source, venue, token, request, **kwargs)
         except BaseException as error:
             row["original_exception"] = error
             if binding is not None:
@@ -163,6 +164,9 @@ def protection_cause(  # noqa: C901, PLR0915 -- One bounded temporary install/te
                     "operating_cuts": len(binding.owners.binding.operating_cuts),
                 }
             raise
+        else:
+            row["_result"] = result
+            return result
 
     monkeypatch.setattr(protection_module, "plan_protection", observed_plan)
     monkeypatch.setattr(protection_module.ProtectionDesk, "_place_stop_once", observed_place)
@@ -200,6 +204,8 @@ def protection_cause(  # noqa: C901, PLR0915 -- One bounded temporary install/te
             stage = row.pop("_stage")
             task = row.pop("_task")
             request = row.pop("_request")
+            result = row.pop("_result", None)
+            row["returned_outcome"] = None if result is None else result.outcome.outcome_class.value
             row["purpose"] = row["purpose"].value
             row["stage_present"] = stage is not None
             row["token_key_matches"] = row.pop("_token_key") == row.pop("_request_key")
@@ -245,6 +251,7 @@ def _wrong_money_request(
 
 def _assert_durable_reducing_bindings(rows: list[dict[str, Any]]) -> None:
     checked = 0
+    accepted = 0
     for row in rows:
         if row["kind"] != "submit" or not isinstance(row["_request"], (AlgoRequest, OrderRequest)):
             continue
@@ -256,6 +263,10 @@ def _assert_durable_reducing_bindings(rows: list[dict[str, Any]]) -> None:
         body = dict(machine.dispatches).get(request.dispatch_key)
         assert body is not None
         record = DispatchRecord.from_body(loads_strict(body.encode("ascii")))
+        result = row.get("_result")
+        accepted += int(
+            result is not None and result.outcome.outcome_class is OutcomeClass.ACCEPTED
+        )
         # This exact real TX2 row permits its actual request, including a rebuilt bound DTO.
         records_module.check_reducing_dispatch(record, request, origin)
         # A valid external request with different money is not the command this FULL stored.
@@ -269,6 +280,7 @@ def _assert_durable_reducing_bindings(rows: list[dict[str, Any]]) -> None:
             records_module.check_reducing_dispatch(origin.dispatch, request, origin)
         checked += 1
     assert checked > 0
+    assert accepted > 0, "the real safety write must complete its original paired economic commit"
 
 
 def test_delayed_fill_reaches_durable_cover_or_flat(

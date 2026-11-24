@@ -1,0 +1,233 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/deploy/test_sbox_release.py::test_data_unknown_or_live_prior_owner_never_becomes_proven_retirement tests/unit/deploy/test_sbox_release.py::test_data_prior_leader_absence_needs_an_empty_complete_group_and_session_view tests/unit/deploy/test_sbox_release.py::test_data_remaining_group_session_or_unknown_proc_view_cannot_be_ignored tests/unit/deploy/test_sbox_release.py::test_data_prior_owner_grammar_is_checked_before_any_obsolescence_or_proc_lookup tests/unit/deploy/test_sbox_release.py::test_data_valid_different_boot_owner_is_obsolete_without_adopting_its_pid tests/unit/deploy/test_sbox_release.py::test_data_partial_fork_group_stays_owned_until_its_retirement_is_proven tests/unit/deploy/test_sbox_release.py::test_data_partial_web_fork_remains_reachable_from_activation_after_uncertain_cleanup tests/unit/deploy/test_sbox_release.py::test_actual_same_uid_socket_path_replacement_cannot_report_local_listener_health tests/unit/deploy/test_sbox_release.py::test_image_pin_matches_the_actual_current_shipped_kernel_bytes tests/unit/deploy/test_sbox_release.py::test_data_connected_peer_never_sends_after_absolute_deadline_or_cancel
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/deploy/test_sbox_release.py::test_data_unknown_or_live_prior_owner_never_becomes_proven_retirement[io]", "kind": "failed", "fingerprint": "6df44ee04000c104ed774b0da04d3d257e90f35b1495dd6454000d5c1cc0feee", "lines": ["E   Failed: DID NOT RAISE SboxReleaseError"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/deploy/test_sbox_release.py::test_data_unknown_or_live_prior_owner_never_becomes_proven_retirement[denied]", "kind": "failed", "fingerprint": "6df44ee04000c104ed774b0da04d3d257e90f35b1495dd6454000d5c1cc0feee", "lines": ["E   Failed: DID NOT RAISE SboxReleaseError"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/deploy/test_sbox_release.py::test_data_unknown_or_live_prior_owner_never_becomes_proven_retirement[malformed]", "kind": "failed", "fingerprint": "6df44ee04000c104ed774b0da04d3d257e90f35b1495dd6454000d5c1cc0feee", "lines": ["E   Failed: DID NOT RAISE SboxReleaseError"]}
+...F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/deploy/test_sbox_release.py::test_data_remaining_group_session_or_unknown_proc_view_cannot_be_ignored[group]", "kind": "failed", "fingerprint": "6df44ee04000c104ed774b0da04d3d257e90f35b1495dd6454000d5c1cc0feee", "lines": ["E   Failed: DID NOT RAISE SboxReleaseError"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/deploy/test_sbox_release.py::test_data_remaining_group_session_or_unknown_proc_view_cannot_be_ignored[session]", "kind": "failed", "fingerprint": "6df44ee04000c104ed774b0da04d3d257e90f35b1495dd6454000d5c1cc0feee", "lines": ["E   Failed: DID NOT RAISE SboxReleaseError"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/deploy/test_sbox_release.py::test_data_remaining_group_session_or_unknown_proc_view_cannot_be_ignored[unreadable]", "kind": "failed", "fingerprint": "6df44ee04000c104ed774b0da04d3d257e90f35b1495dd6454000d5c1cc0feee", "lines": ["E   Failed: DID NOT RAISE SboxReleaseError"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/deploy/test_sbox_release.py::test_data_remaining_group_session_or_unknown_proc_view_cannot_be_ignored[malformed]", "kind": "failed", "fingerprint": "6df44ee04000c104ed774b0da04d3d257e90f35b1495dd6454000d5c1cc0feee", "lines": ["E   Failed: DID NOT RAISE SboxReleaseError"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/deploy/test_sbox_release.py::test_data_prior_owner_grammar_is_checked_before_any_obsolescence_or_proc_lookup[JOB_OWNER-missing-boot]", "kind": "failed", "fingerprint": "6df44ee04000c104ed774b0da04d3d257e90f35b1495dd6454000d5c1cc0feee", "lines": ["E   Failed: DID NOT RAISE SboxReleaseError"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/deploy/test_sbox_release.py::test_data_prior_owner_grammar_is_checked_before_any_obsolescence_or_proc_lookup[JOB_OWNER-malformed-boot]", "kind": "failed", "fingerprint": "6df44ee04000c104ed774b0da04d3d257e90f35b1495dd6454000d5c1cc0feee", "lines": ["E   Failed: DID NOT RAISE SboxReleaseError"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/deploy/test_sbox_release.py::test_data_prior_owner_grammar_is_checked_before_any_obsolescence_or_proc_lookup[JOB_OWNER-wrong-boot-type]", "kind": "failed", "fingerprint": "6df44ee04000c104ed774b0da04d3d257e90f35b1495dd6454000d5c1cc0feee", "lines": ["E   Failed: DID NOT RAISE SboxReleaseError"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/deploy/test_sbox_release.py::test_data_prior_owner_grammar_is_checked_before_any_obsolescence_or_proc_lookup[JOB_OWNER-wrong-format]", "kind": "failed", "fingerprint": "6df44ee04000c104ed774b0da04d3d257e90f35b1495dd6454000d5c1cc0feee", "lines": ["E   Failed: DID NOT RAISE SboxReleaseError"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/deploy/test_sbox_release.py::test_data_prior_owner_grammar_is_checked_before_any_obsolescence_or_proc_lookup[JOB_OWNER-missing-root]", "kind": "failed", "fingerprint": "6df44ee04000c104ed774b0da04d3d257e90f35b1495dd6454000d5c1cc0feee", "lines": ["E   Failed: DID NOT RAISE SboxReleaseError"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/deploy/test_sbox_release.py::test_data_prior_owner_grammar_is_checked_before_any_obsolescence_or_proc_lookup[JOB_OWNER-extra]", "kind": "failed", "fingerprint": "6df44ee04000c104ed774b0da04d3d257e90f35b1495dd6454000d5c1cc0feee", "lines": ["E   Failed: DID NOT RAISE SboxReleaseError"]}
+.F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/deploy/test_sbox_release.py::test_data_prior_owner_grammar_is_checked_before_any_obsolescence_or_proc_lookup[JOB_OWNER-negative-birth]", "kind": "failed", "fingerprint": "6df44ee04000c104ed774b0da04d3d257e90f35b1495dd6454000d5c1cc0feee", "lines": ["E   Failed: DID NOT RAISE SboxReleaseError"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/deploy/test_sbox_release.py::test_data_prior_owner_grammar_is_checked_before_any_obsolescence_or_proc_lookup[STARTUP_OWNER-wrong-sv]", "kind": "failed", "fingerprint": "6df44ee04000c104ed774b0da04d3d257e90f35b1495dd6454000d5c1cc0feee", "lines": ["E   Failed: DID NOT RAISE SboxReleaseError"]}
+.F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/deploy/test_sbox_release.py::test_data_partial_fork_group_stays_owned_until_its_retirement_is_proven[False]", "kind": "failed", "fingerprint": "a0a083d415a76d97967436ffa7bb609d3e7bf110cec420022282cc23232594b7", "lines": ["E   assert False is not False", "E    +  where False = bool([])", "E    +    where [] = <deploy.router.sbox_release.Activation object at 0x?>.jobs"]}
+.F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/deploy/test_sbox_release.py::test_data_partial_web_fork_remains_reachable_from_activation_after_uncertain_cleanup", "kind": "failed", "fingerprint": "1dfadfbd97446c028a991c8d284be796703ebcb029646f1147ff0d09f1676d03", "lines": ["E   assert None is not None", "E    +  where None = <deploy.router.sbox_release.Activation object at 0x?>.web"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/deploy/test_sbox_release.py::test_actual_same_uid_socket_path_replacement_cannot_report_local_listener_health", "kind": "failed", "fingerprint": "a2fb083c1af6e1e38c3636d37b2a69d395282ebeda27ac6342c3f04e827a30db", "lines": ["E   trader_safebox.gate.journal.JournalError: journal directory unavailable"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/deploy/test_sbox_release.py::test_image_pin_matches_the_actual_current_shipped_kernel_bytes", "kind": "failed", "fingerprint": "2f63cb72ab0bc7524fa048f4ba12ca829c1f586ccea3b53c6893e0a51d89fd0d", "lines": ["E   AssertionError: assert '0b4af163ab42eb1615d37b48fbe542123d8c631662635cd8fee6ec6d77e2db41' == 'd61734851ed3dad679f34b7b9d215c7e301adaac7550e8746023a5b030ae3258'", "E", "E     - d61734851ed3dad679f34b7b9d215c7e301adaac7550e8746023a5b030ae3258", "E     + 0b4af163ab42eb1615d37b48fbe542123d8c631662635cd8fee6ec6d77e2db41"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/deploy/test_sbox_release.py::test_data_connected_peer_never_sends_after_absolute_deadline_or_cancel[connect-plain-expired]", "kind": "failed", "fingerprint": "ae95df551b0b5b33097a53ad307aaa290bd9579054f8437326e3f96d4a63ad78", "lines": ["E   AssertionError: assert not [BrokenPipeError(32, 'Broken pipe')]"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/deploy/test_sbox_release.py::test_data_connected_peer_never_sends_after_absolute_deadline_or_cancel[connect-rights-expired]", "kind": "failed", "fingerprint": "ae95df551b0b5b33097a53ad307aaa290bd9579054f8437326e3f96d4a63ad78", "lines": ["E   AssertionError: assert not [BrokenPipeError(32, 'Broken pipe')]"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/deploy/test_sbox_release.py::test_data_connected_peer_never_sends_after_absolute_deadline_or_cancel[first-rights-expired]", "kind": "failed", "fingerprint": "ae95df551b0b5b33097a53ad307aaa290bd9579054f8437326e3f96d4a63ad78", "lines": ["E   AssertionError: assert not [BrokenPipeError(32, 'Broken pipe')]"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/deploy/test_sbox_release.py::test_data_connected_peer_never_sends_after_absolute_deadline_or_cancel[connect-plain-cancelled]", "kind": "failed", "fingerprint": "ae95df551b0b5b33097a53ad307aaa290bd9579054f8437326e3f96d4a63ad78", "lines": ["E   AssertionError: assert not [BrokenPipeError(32, 'Broken pipe')]"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/deploy/test_sbox_release.py::test_data_connected_peer_never_sends_after_absolute_deadline_or_cancel[connect-rights-cancelled]", "kind": "failed", "fingerprint": "ae95df551b0b5b33097a53ad307aaa290bd9579054f8437326e3f96d4a63ad78", "lines": ["E   AssertionError: assert not [BrokenPipeError(32, 'Broken pipe')]"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/deploy/test_sbox_release.py::test_data_connected_peer_never_sends_after_absolute_deadline_or_cancel[first-rights-cancelled]", "kind": "failed", "fingerprint": "ae95df551b0b5b33097a53ad307aaa290bd9579054f8437326e3f96d4a63ad78", "lines": ["E   AssertionError: assert not [BrokenPipeError(32, 'Broken pipe')]"]}
+..                                        [100%]
+=================================== FAILURES ===================================
+__ test_data_unknown_or_live_prior_owner_never_becomes_proven_retirement[io] ___
+tests/unit/deploy/test_sbox_release.py:210: in test_data_unknown_or_live_prior_owner_never_becomes_proven_retirement
+    with pytest.raises(
+E   Failed: DID NOT RAISE SboxReleaseError
+_ test_data_unknown_or_live_prior_owner_never_becomes_proven_retirement[denied] _
+tests/unit/deploy/test_sbox_release.py:210: in test_data_unknown_or_live_prior_owner_never_becomes_proven_retirement
+    with pytest.raises(
+E   Failed: DID NOT RAISE SboxReleaseError
+_ test_data_unknown_or_live_prior_owner_never_becomes_proven_retirement[malformed] _
+tests/unit/deploy/test_sbox_release.py:210: in test_data_unknown_or_live_prior_owner_never_becomes_proven_retirement
+    with pytest.raises(
+E   Failed: DID NOT RAISE SboxReleaseError
+_ test_data_remaining_group_session_or_unknown_proc_view_cannot_be_ignored[group] _
+tests/unit/deploy/test_sbox_release.py:234: in test_data_remaining_group_session_or_unknown_proc_view_cannot_be_ignored
+    with pytest.raises(
+E   Failed: DID NOT RAISE SboxReleaseError
+_ test_data_remaining_group_session_or_unknown_proc_view_cannot_be_ignored[session] _
+tests/unit/deploy/test_sbox_release.py:234: in test_data_remaining_group_session_or_unknown_proc_view_cannot_be_ignored
+    with pytest.raises(
+E   Failed: DID NOT RAISE SboxReleaseError
+_ test_data_remaining_group_session_or_unknown_proc_view_cannot_be_ignored[unreadable] _
+tests/unit/deploy/test_sbox_release.py:234: in test_data_remaining_group_session_or_unknown_proc_view_cannot_be_ignored
+    with pytest.raises(
+E   Failed: DID NOT RAISE SboxReleaseError
+_ test_data_remaining_group_session_or_unknown_proc_view_cannot_be_ignored[malformed] _
+tests/unit/deploy/test_sbox_release.py:234: in test_data_remaining_group_session_or_unknown_proc_view_cannot_be_ignored
+    with pytest.raises(
+E   Failed: DID NOT RAISE SboxReleaseError
+_ test_data_prior_owner_grammar_is_checked_before_any_obsolescence_or_proc_lookup[JOB_OWNER-missing-boot] _
+tests/unit/deploy/test_sbox_release.py:276: in test_data_prior_owner_grammar_is_checked_before_any_obsolescence_or_proc_lookup
+    with pytest.raises(owner.SboxReleaseError, match="SBOX_ACTIVATION_OWNER_RECORD_REFUSED"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE SboxReleaseError
+_ test_data_prior_owner_grammar_is_checked_before_any_obsolescence_or_proc_lookup[JOB_OWNER-malformed-boot] _
+tests/unit/deploy/test_sbox_release.py:276: in test_data_prior_owner_grammar_is_checked_before_any_obsolescence_or_proc_lookup
+    with pytest.raises(owner.SboxReleaseError, match="SBOX_ACTIVATION_OWNER_RECORD_REFUSED"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE SboxReleaseError
+_ test_data_prior_owner_grammar_is_checked_before_any_obsolescence_or_proc_lookup[JOB_OWNER-wrong-boot-type] _
+tests/unit/deploy/test_sbox_release.py:276: in test_data_prior_owner_grammar_is_checked_before_any_obsolescence_or_proc_lookup
+    with pytest.raises(owner.SboxReleaseError, match="SBOX_ACTIVATION_OWNER_RECORD_REFUSED"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE SboxReleaseError
+_ test_data_prior_owner_grammar_is_checked_before_any_obsolescence_or_proc_lookup[JOB_OWNER-wrong-format] _
+tests/unit/deploy/test_sbox_release.py:276: in test_data_prior_owner_grammar_is_checked_before_any_obsolescence_or_proc_lookup
+    with pytest.raises(owner.SboxReleaseError, match="SBOX_ACTIVATION_OWNER_RECORD_REFUSED"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE SboxReleaseError
+_ test_data_prior_owner_grammar_is_checked_before_any_obsolescence_or_proc_lookup[JOB_OWNER-missing-root] _
+tests/unit/deploy/test_sbox_release.py:276: in test_data_prior_owner_grammar_is_checked_before_any_obsolescence_or_proc_lookup
+    with pytest.raises(owner.SboxReleaseError, match="SBOX_ACTIVATION_OWNER_RECORD_REFUSED"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE SboxReleaseError
+_ test_data_prior_owner_grammar_is_checked_before_any_obsolescence_or_proc_lookup[JOB_OWNER-extra] _
+tests/unit/deploy/test_sbox_release.py:276: in test_data_prior_owner_grammar_is_checked_before_any_obsolescence_or_proc_lookup
+    with pytest.raises(owner.SboxReleaseError, match="SBOX_ACTIVATION_OWNER_RECORD_REFUSED"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE SboxReleaseError
+_ test_data_prior_owner_grammar_is_checked_before_any_obsolescence_or_proc_lookup[JOB_OWNER-negative-birth] _
+tests/unit/deploy/test_sbox_release.py:276: in test_data_prior_owner_grammar_is_checked_before_any_obsolescence_or_proc_lookup
+    with pytest.raises(owner.SboxReleaseError, match="SBOX_ACTIVATION_OWNER_RECORD_REFUSED"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE SboxReleaseError
+_ test_data_prior_owner_grammar_is_checked_before_any_obsolescence_or_proc_lookup[STARTUP_OWNER-wrong-sv] _
+tests/unit/deploy/test_sbox_release.py:276: in test_data_prior_owner_grammar_is_checked_before_any_obsolescence_or_proc_lookup
+    with pytest.raises(owner.SboxReleaseError, match="SBOX_ACTIVATION_OWNER_RECORD_REFUSED"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE SboxReleaseError
+_ test_data_partial_fork_group_stays_owned_until_its_retirement_is_proven[False] _
+tests/unit/deploy/test_sbox_release.py:330: in test_data_partial_fork_group_stays_owned_until_its_retirement_is_proven
+    assert bool(transaction.jobs) is not retired
+E   assert False is not False
+E    +  where False = bool([])
+E    +    where [] = <deploy.router.sbox_release.Activation object at 0x755900680210>.jobs
+_ test_data_partial_web_fork_remains_reachable_from_activation_after_uncertain_cleanup _
+tests/unit/deploy/test_sbox_release.py:382: in test_data_partial_web_fork_remains_reachable_from_activation_after_uncertain_cleanup
+    assert transaction.web is not None
+E   assert None is not None
+E    +  where None = <deploy.router.sbox_release.Activation object at 0x755900680830>.web
+_ test_actual_same_uid_socket_path_replacement_cannot_report_local_listener_health _
+tests/unit/deploy/test_sbox_release.py:415: in test_actual_same_uid_socket_path_replacement_cannot_report_local_listener_health
+    journal = Journal(tmp_path / "journal", boot_id=BOOT_A, clock=clock)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_safebox/gate/journal.py:487: in __init__
+    days = _scan(directory)
+           ^^^^^^^^^^^^^^^^
+src/trader_safebox/gate/journal.py:317: in _scan
+    _directory(directory)
+src/trader_safebox/gate/journal.py:301: in _directory
+    raise JournalError("journal directory unavailable") from None
+E   trader_safebox.gate.journal.JournalError: journal directory unavailable
+________ test_image_pin_matches_the_actual_current_shipped_kernel_bytes ________
+tests/unit/deploy/test_sbox_release.py:440: in test_image_pin_matches_the_actual_current_shipped_kernel_bytes
+    assert (
+E   AssertionError: assert '0b4af163ab42eb1615d37b48fbe542123d8c631662635cd8fee6ec6d77e2db41' == 'd61734851ed3dad679f34b7b9d215c7e301adaac7550e8746023a5b030ae3258'
+E     
+E     - d61734851ed3dad679f34b7b9d215c7e301adaac7550e8746023a5b030ae3258
+E     + 0b4af163ab42eb1615d37b48fbe542123d8c631662635cd8fee6ec6d77e2db41
+_ test_data_connected_peer_never_sends_after_absolute_deadline_or_cancel[connect-plain-expired] _
+tests/unit/deploy/test_sbox_release.py:739: in test_data_connected_peer_never_sends_after_absolute_deadline_or_cancel
+    assert not errors
+E   AssertionError: assert not [BrokenPipeError(32, 'Broken pipe')]
+_ test_data_connected_peer_never_sends_after_absolute_deadline_or_cancel[connect-rights-expired] _
+tests/unit/deploy/test_sbox_release.py:739: in test_data_connected_peer_never_sends_after_absolute_deadline_or_cancel
+    assert not errors
+E   AssertionError: assert not [BrokenPipeError(32, 'Broken pipe')]
+_ test_data_connected_peer_never_sends_after_absolute_deadline_or_cancel[first-rights-expired] _
+tests/unit/deploy/test_sbox_release.py:739: in test_data_connected_peer_never_sends_after_absolute_deadline_or_cancel
+    assert not errors
+E   AssertionError: assert not [BrokenPipeError(32, 'Broken pipe')]
+_ test_data_connected_peer_never_sends_after_absolute_deadline_or_cancel[connect-plain-cancelled] _
+tests/unit/deploy/test_sbox_release.py:739: in test_data_connected_peer_never_sends_after_absolute_deadline_or_cancel
+    assert not errors
+E   AssertionError: assert not [BrokenPipeError(32, 'Broken pipe')]
+_ test_data_connected_peer_never_sends_after_absolute_deadline_or_cancel[connect-rights-cancelled] _
+tests/unit/deploy/test_sbox_release.py:739: in test_data_connected_peer_never_sends_after_absolute_deadline_or_cancel
+    assert not errors
+E   AssertionError: assert not [BrokenPipeError(32, 'Broken pipe')]
+_ test_data_connected_peer_never_sends_after_absolute_deadline_or_cancel[first-rights-cancelled] _
+tests/unit/deploy/test_sbox_release.py:739: in test_data_connected_peer_never_sends_after_absolute_deadline_or_cancel
+    assert not errors
+E   AssertionError: assert not [BrokenPipeError(32, 'Broken pipe')]
+=========================== short test summary info ============================
+FAILED tests/unit/deploy/test_sbox_release.py::test_data_unknown_or_live_prior_owner_never_becomes_proven_retirement[io]
+FAILED tests/unit/deploy/test_sbox_release.py::test_data_unknown_or_live_prior_owner_never_becomes_proven_retirement[denied]
+FAILED tests/unit/deploy/test_sbox_release.py::test_data_unknown_or_live_prior_owner_never_becomes_proven_retirement[malformed]
+FAILED tests/unit/deploy/test_sbox_release.py::test_data_remaining_group_session_or_unknown_proc_view_cannot_be_ignored[group]
+FAILED tests/unit/deploy/test_sbox_release.py::test_data_remaining_group_session_or_unknown_proc_view_cannot_be_ignored[session]
+FAILED tests/unit/deploy/test_sbox_release.py::test_data_remaining_group_session_or_unknown_proc_view_cannot_be_ignored[unreadable]
+FAILED tests/unit/deploy/test_sbox_release.py::test_data_remaining_group_session_or_unknown_proc_view_cannot_be_ignored[malformed]
+FAILED tests/unit/deploy/test_sbox_release.py::test_data_prior_owner_grammar_is_checked_before_any_obsolescence_or_proc_lookup[JOB_OWNER-missing-boot]
+FAILED tests/unit/deploy/test_sbox_release.py::test_data_prior_owner_grammar_is_checked_before_any_obsolescence_or_proc_lookup[JOB_OWNER-malformed-boot]
+FAILED tests/unit/deploy/test_sbox_release.py::test_data_prior_owner_grammar_is_checked_before_any_obsolescence_or_proc_lookup[JOB_OWNER-wrong-boot-type]
+FAILED tests/unit/deploy/test_sbox_release.py::test_data_prior_owner_grammar_is_checked_before_any_obsolescence_or_proc_lookup[JOB_OWNER-wrong-format]
+FAILED tests/unit/deploy/test_sbox_release.py::test_data_prior_owner_grammar_is_checked_before_any_obsolescence_or_proc_lookup[JOB_OWNER-missing-root]
+FAILED tests/unit/deploy/test_sbox_release.py::test_data_prior_owner_grammar_is_checked_before_any_obsolescence_or_proc_lookup[JOB_OWNER-extra]
+FAILED tests/unit/deploy/test_sbox_release.py::test_data_prior_owner_grammar_is_checked_before_any_obsolescence_or_proc_lookup[JOB_OWNER-negative-birth]
+FAILED tests/unit/deploy/test_sbox_release.py::test_data_prior_owner_grammar_is_checked_before_any_obsolescence_or_proc_lookup[STARTUP_OWNER-wrong-sv]
+FAILED tests/unit/deploy/test_sbox_release.py::test_data_partial_fork_group_stays_owned_until_its_retirement_is_proven[False]
+FAILED tests/unit/deploy/test_sbox_release.py::test_data_partial_web_fork_remains_reachable_from_activation_after_uncertain_cleanup
+FAILED tests/unit/deploy/test_sbox_release.py::test_actual_same_uid_socket_path_replacement_cannot_report_local_listener_health
+FAILED tests/unit/deploy/test_sbox_release.py::test_image_pin_matches_the_actual_current_shipped_kernel_bytes
+FAILED tests/unit/deploy/test_sbox_release.py::test_data_connected_peer_never_sends_after_absolute_deadline_or_cancel[connect-plain-expired]
+FAILED tests/unit/deploy/test_sbox_release.py::test_data_connected_peer_never_sends_after_absolute_deadline_or_cancel[connect-rights-expired]
+FAILED tests/unit/deploy/test_sbox_release.py::test_data_connected_peer_never_sends_after_absolute_deadline_or_cancel[first-rights-expired]
+FAILED tests/unit/deploy/test_sbox_release.py::test_data_connected_peer_never_sends_after_absolute_deadline_or_cancel[connect-plain-cancelled]
+FAILED tests/unit/deploy/test_sbox_release.py::test_data_connected_peer_never_sends_after_absolute_deadline_or_cancel[connect-rights-cancelled]
+FAILED tests/unit/deploy/test_sbox_release.py::test_data_connected_peer_never_sends_after_absolute_deadline_or_cancel[first-rights-cancelled]
+25 failed, 8 passed in 1.35s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-24T11:59:29.489016+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 81976, "steps": {"snapshot": {"exit": 0, "seconds": 104.8, "tail": "{\"files\": 2818, \"directories\": 212, \"skipped\": 0}", "files": 2818, "directories": 212, "skipped": 0}, "install": {"exit": 0, "seconds": 3.4, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 3.8, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 25, "passed": 8}, "deselected": 0, "failures": [{"id": "tests/unit/deploy/test_sbox_release.py::test_data_unknown_or_live_prior_owner_never_becomes_proven_retirement[io]", "kind": "failed", "fingerprint": "6df44ee04000c104ed774b0da04d3d257e90f35b1495dd6454000d5c1cc0feee", "lines": ["E   Failed: DID NOT RAISE SboxReleaseError"]}, {"id": "tests/unit/deploy/test_sbox_release.py::test_data_unknown_or_live_prior_owner_never_becomes_proven_retirement[denied]", "kind": "failed", "fingerprint": "6df44ee04000c104ed774b0da04d3d257e90f35b1495dd6454000d5c1cc0feee", "lines": ["E   Failed: DID NOT RAISE SboxReleaseError"]}, {"id": "tests/unit/deploy/test_sbox_release.py::test_data_unknown_or_live_prior_owner_never_becomes_proven_retirement[malformed]", "kind": "failed", "fingerprint": "6df44ee04000c104ed774b0da04d3d257e90f35b1495dd6454000d5c1cc0feee", "lines": ["E   Failed: DID NOT RAISE SboxReleaseError"]}, {"id": "tests/unit/deploy/test_sbox_release.py::test_data_remaining_group_session_or_unknown_proc_view_cannot_be_ignored[group]", "kind": "failed", "fingerprint": "6df44ee04000c104ed774b0da04d3d257e90f35b1495dd6454000d5c1cc0feee", "lines": ["E   Failed: DID NOT RAISE SboxReleaseError"]}, {"id": "tests/unit/deploy/test_sbox_release.py::test_data_remaining_group_session_or_unknown_proc_view_cannot_be_ignored[session]", "kind": "failed", "fingerprint": "6df44ee04000c104ed774b0da04d3d257e90f35b1495dd6454000d5c1cc0feee", "lines": ["E   Failed: DID NOT RAISE SboxReleaseError"]}, {"id": "tests/unit/deploy/test_sbox_release.py::test_data_remaining_group_session_or_unknown_proc_view_cannot_be_ignored[unreadable]", "kind": "failed", "fingerprint": "6df44ee04000c104ed774b0da04d3d257e90f35b1495dd6454000d5c1cc0feee", "lines": ["E   Failed: DID NOT RAISE SboxReleaseError"]}, {"id": "tests/unit/deploy/test_sbox_release.py::test_data_remaining_group_session_or_unknown_proc_view_cannot_be_ignored[malformed]", "kind": "failed", "fingerprint": "6df44ee04000c104ed774b0da04d3d257e90f35b1495dd6454000d5c1cc0feee", "lines": ["E   Failed: DID NOT RAISE SboxReleaseError"]}, {"id": "tests/unit/deploy/test_sbox_release.py::test_data_prior_owner_grammar_is_checked_before_any_obsolescence_or_proc_lookup[JOB_OWNER-missing-boot]", "kind": "failed", "fingerprint": "6df44ee04000c104ed774b0da04d3d257e90f35b1495dd6454000d5c1cc0feee", "lines": ["E   Failed: DID NOT RAISE SboxReleaseError"]}, {"id": "tests/unit/deploy/test_sbox_release.py::test_data_prior_owner_grammar_is_checked_before_any_obsolescence_or_proc_lookup[JOB_OWNER-malformed-boot]", "kind": "failed", "fingerprint": "6df44ee04000c104ed774b0da04d3d257e90f35b1495dd6454000d5c1cc0feee", "lines": ["E   Failed: DID NOT RAISE SboxReleaseError"]}, {"id": "tests/unit/deploy/test_sbox_release.py::test_data_prior_owner_grammar_is_checked_before_any_obsolescence_or_proc_lookup[JOB_OWNER-wrong-boot-type]", "kind": "failed", "fingerprint": "6df44ee04000c104ed774b0da04d3d257e90f35b1495dd6454000d5c1cc0feee", "lines": ["E   Failed: DID NOT RAISE SboxReleaseError"]}, {"id": "tests/unit/deploy/test_sbox_release.py::test_data_prior_owner_grammar_is_checked_before_any_obsolescence_or_proc_lookup[JOB_OWNER-wrong-format]", "kind": "failed", "fingerprint": "6df44ee04000c104ed774b0da04d3d257e90f35b1495dd6454000d5c1cc0feee", "lines": ["E   Failed: DID NOT RAISE SboxReleaseError"]}, {"id": "tests/unit/deploy/test_sbox_release.py::test_data_prior_owner_grammar_is_checked_before_any_obsolescence_or_proc_lookup[JOB_OWNER-missing-root]", "kind": "failed", "fingerprint": "6df44ee04000c104ed774b0da04d3d257e90f35b1495dd6454000d5c1cc0feee", "lines": ["E   Failed: DID NOT RAISE SboxReleaseError"]}, {"id": "tests/unit/deploy/test_sbox_release.py::test_data_prior_owner_grammar_is_checked_before_any_obsolescence_or_proc_lookup[JOB_OWNER-extra]", "kind": "failed", "fingerprint": "6df44ee04000c104ed774b0da04d3d257e90f35b1495dd6454000d5c1cc0feee", "lines": ["E   Failed: DID NOT RAISE SboxReleaseError"]}, {"id": "tests/unit/deploy/test_sbox_release.py::test_data_prior_owner_grammar_is_checked_before_any_obsolescence_or_proc_lookup[JOB_OWNER-negative-birth]", "kind": "failed", "fingerprint": "6df44ee04000c104ed774b0da04d3d257e90f35b1495dd6454000d5c1cc0feee", "lines": ["E   Failed: DID NOT RAISE SboxReleaseError"]}, {"id": "tests/unit/deploy/test_sbox_release.py::test_data_prior_owner_grammar_is_checked_before_any_obsolescence_or_proc_lookup[STARTUP_OWNER-wrong-sv]", "kind": "failed", "fingerprint": "6df44ee04000c104ed774b0da04d3d257e90f35b1495dd6454000d5c1cc0feee", "lines": ["E   Failed: DID NOT RAISE SboxReleaseError"]}, {"id": "tests/unit/deploy/test_sbox_release.py::test_data_partial_fork_group_stays_owned_until_its_retirement_is_proven[False]", "kind": "failed", "fingerprint": "a0a083d415a76d97967436ffa7bb609d3e7bf110cec420022282cc23232594b7", "lines": ["E   assert False is not False", "E    +  where False = bool([])", "E    +    where [] = <deploy.router.sbox_release.Activation object at 0x?>.jobs"]}, {"id": "tests/unit/deploy/test_sbox_release.py::test_data_partial_web_fork_remains_reachable_from_activation_after_uncertain_cleanup", "kind": "failed", "fingerprint": "1dfadfbd97446c028a991c8d284be796703ebcb029646f1147ff0d09f1676d03", "lines": ["E   assert None is not None", "E    +  where None = <deploy.router.sbox_release.Activation object at 0x?>.web"]}, {"id": "tests/unit/deploy/test_sbox_release.py::test_actual_same_uid_socket_path_replacement_cannot_report_local_listener_health", "kind": "failed", "fingerprint": "a2fb083c1af6e1e38c3636d37b2a69d395282ebeda27ac6342c3f04e827a30db", "lines": ["E   trader_safebox.gate.journal.JournalError: journal directory unavailable"]}, {"id": "tests/unit/deploy/test_sbox_release.py::test_image_pin_matches_the_actual_current_shipped_kernel_bytes", "kind": "failed", "fingerprint": "2f63cb72ab0bc7524fa048f4ba12ca829c1f586ccea3b53c6893e0a51d89fd0d", "lines": ["E   AssertionError: assert '0b4af163ab42eb1615d37b48fbe542123d8c631662635cd8fee6ec6d77e2db41' == 'd61734851ed3dad679f34b7b9d215c7e301adaac7550e8746023a5b030ae3258'", "E", "E     - d61734851ed3dad679f34b7b9d215c7e301adaac7550e8746023a5b030ae3258", "E     + 0b4af163ab42eb1615d37b48fbe542123d8c631662635cd8fee6ec6d77e2db41"]}, {"id": "tests/unit/deploy/test_sbox_release.py::test_data_connected_peer_never_sends_after_absolute_deadline_or_cancel[connect-plain-expired]", "kind": "failed", "fingerprint": "ae95df551b0b5b33097a53ad307aaa290bd9579054f8437326e3f96d4a63ad78", "lines": ["E   AssertionError: assert not [BrokenPipeError(32, 'Broken pipe')]"]}, {"id": "tests/unit/deploy/test_sbox_release.py::test_data_connected_peer_never_sends_after_absolute_deadline_or_cancel[connect-rights-expired]", "kind": "failed", "fingerprint": "ae95df551b0b5b33097a53ad307aaa290bd9579054f8437326e3f96d4a63ad78", "lines": ["E   AssertionError: assert not [BrokenPipeError(32, 'Broken pipe')]"]}, {"id": "tests/unit/deploy/test_sbox_release.py::test_data_connected_peer_never_sends_after_absolute_deadline_or_cancel[first-rights-expired]", "kind": "failed", "fingerprint": "ae95df551b0b5b33097a53ad307aaa290bd9579054f8437326e3f96d4a63ad78", "lines": ["E   AssertionError: assert not [BrokenPipeError(32, 'Broken pipe')]"]}, {"id": "tests/unit/deploy/test_sbox_release.py::test_data_connected_peer_never_sends_after_absolute_deadline_or_cancel[connect-plain-cancelled]", "kind": "failed", "fingerprint": "ae95df551b0b5b33097a53ad307aaa290bd9579054f8437326e3f96d4a63ad78", "lines": ["E   AssertionError: assert not [BrokenPipeError(32, 'Broken pipe')]"]}, {"id": "tests/unit/deploy/test_sbox_release.py::test_data_connected_peer_never_sends_after_absolute_deadline_or_cancel[connect-rights-cancelled]", "kind": "failed", "fingerprint": "ae95df551b0b5b33097a53ad307aaa290bd9579054f8437326e3f96d4a63ad78", "lines": ["E   AssertionError: assert not [BrokenPipeError(32, 'Broken pipe')]"]}, {"id": "tests/unit/deploy/test_sbox_release.py::test_data_connected_peer_never_sends_after_absolute_deadline_or_cancel[first-rights-cancelled]", "kind": "failed", "fingerprint": "ae95df551b0b5b33097a53ad307aaa290bd9579054f8437326e3f96d4a63ad78", "lines": ["E   AssertionError: assert not [BrokenPipeError(32, 'Broken pipe')]"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/deploy/test_sbox_release.py::test_data_unknown_or_live_prior_owner_never_becomes_proven_retirement[io]
+  - failed: tests/unit/deploy/test_sbox_release.py::test_data_unknown_or_live_prior_owner_never_becomes_proven_retirement[denied]
+  - failed: tests/unit/deploy/test_sbox_release.py::test_data_unknown_or_live_prior_owner_never_becomes_proven_retirement[malformed]
+  - failed: tests/unit/deploy/test_sbox_release.py::test_data_remaining_group_session_or_unknown_proc_view_cannot_be_ignored[group]
+  - failed: tests/unit/deploy/test_sbox_release.py::test_data_remaining_group_session_or_unknown_proc_view_cannot_be_ignored[session]
+  - failed: tests/unit/deploy/test_sbox_release.py::test_data_remaining_group_session_or_unknown_proc_view_cannot_be_ignored[unreadable]
+  - failed: tests/unit/deploy/test_sbox_release.py::test_data_remaining_group_session_or_unknown_proc_view_cannot_be_ignored[malformed]
+  - failed: tests/unit/deploy/test_sbox_release.py::test_data_prior_owner_grammar_is_checked_before_any_obsolescence_or_proc_lookup[JOB_OWNER-missing-boot]
+  - failed: tests/unit/deploy/test_sbox_release.py::test_data_prior_owner_grammar_is_checked_before_any_obsolescence_or_proc_lookup[JOB_OWNER-malformed-boot]
+  - failed: tests/unit/deploy/test_sbox_release.py::test_data_prior_owner_grammar_is_checked_before_any_obsolescence_or_proc_lookup[JOB_OWNER-wrong-boot-type]
+  - failed: tests/unit/deploy/test_sbox_release.py::test_data_prior_owner_grammar_is_checked_before_any_obsolescence_or_proc_lookup[JOB_OWNER-wrong-format]
+  - failed: tests/unit/deploy/test_sbox_release.py::test_data_prior_owner_grammar_is_checked_before_any_obsolescence_or_proc_lookup[JOB_OWNER-missing-root]
+  - failed: tests/unit/deploy/test_sbox_release.py::test_data_prior_owner_grammar_is_checked_before_any_obsolescence_or_proc_lookup[JOB_OWNER-extra]
+  - failed: tests/unit/deploy/test_sbox_release.py::test_data_prior_owner_grammar_is_checked_before_any_obsolescence_or_proc_lookup[JOB_OWNER-negative-birth]
+  - failed: tests/unit/deploy/test_sbox_release.py::test_data_prior_owner_grammar_is_checked_before_any_obsolescence_or_proc_lookup[STARTUP_OWNER-wrong-sv]
+  - failed: tests/unit/deploy/test_sbox_release.py::test_data_partial_fork_group_stays_owned_until_its_retirement_is_proven[False]
+  - failed: tests/unit/deploy/test_sbox_release.py::test_data_partial_web_fork_remains_reachable_from_activation_after_uncertain_cleanup
+  - failed: tests/unit/deploy/test_sbox_release.py::test_actual_same_uid_socket_path_replacement_cannot_report_local_listener_health
+  - failed: tests/unit/deploy/test_sbox_release.py::test_image_pin_matches_the_actual_current_shipped_kernel_bytes
+  - failed: tests/unit/deploy/test_sbox_release.py::test_data_connected_peer_never_sends_after_absolute_deadline_or_cancel[connect-plain-expired]
+  - failed: tests/unit/deploy/test_sbox_release.py::test_data_connected_peer_never_sends_after_absolute_deadline_or_cancel[connect-rights-expired]
+  - failed: tests/unit/deploy/test_sbox_release.py::test_data_connected_peer_never_sends_after_absolute_deadline_or_cancel[first-rights-expired]
+  - failed: tests/unit/deploy/test_sbox_release.py::test_data_connected_peer_never_sends_after_absolute_deadline_or_cancel[connect-plain-cancelled]
+  - failed: tests/unit/deploy/test_sbox_release.py::test_data_connected_peer_never_sends_after_absolute_deadline_or_cancel[connect-rights-cancelled]
+  - failed: tests/unit/deploy/test_sbox_release.py::test_data_connected_peer_never_sends_after_absolute_deadline_or_cancel[first-rights-cancelled]
+RED DIAG-P6-ACT-REVIEW-39B-B: pytest-B: 26 finding(s)

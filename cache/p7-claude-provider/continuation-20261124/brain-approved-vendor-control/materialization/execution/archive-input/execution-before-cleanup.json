@@ -1,0 +1,118 @@
+{
+ "format": "p7.approved-vendor-materialization-execution.v1",
+ "label": "MATERIALIZE-P7-CLAUDE-4177-20261124",
+ "head": "4177daafeb8bc5ec4c1b5c1b890641a857508b29",
+ "observed_host_process_exit": 0,
+ "host_status": "MATERIALIZED_AND_BYTE_VERIFIED_ONLY",
+ "source_unchanged": true,
+ "input_source_unchanged": true,
+ "host_terminal_container_absence": true,
+ "host_image_unchanged": true,
+ "scope": "MATERIALIZATION_ONLY_NOT_QUALIFYING_PYTEST_OR_PHASE",
+ "provider_executed": false,
+ "installed": false,
+ "installed_tree_measured": false,
+ "production_release_accepted": false,
+ "phase_accepted": false,
+ "large_gzip_archived": false,
+ "original_export_retained": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\brain-approved-vendor-control\\materialization\\runs\\MATERIALIZE-P7-CLAUDE-4177-20261124\\export",
+ "publication": {
+  "bytes": 110318926,
+  "copied_other_artifacts": false,
+  "export_bytes_verified": true,
+  "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\brain-approved-vendor-control\\approved-payload\\claude-cli-2.1.292-approved.tar.gz",
+  "sha256": "aa1cb6e9662c6b91bf9a9ba39195f0d5905f69c61762fa4e785a3944f5a69568"
+ },
+ "owned_worktree_removed": false,
+ "cleanup_attempted": false,
+ "result": {
+  "artifact": {
+   "bytes": 110318926,
+   "name": "claude-cli-2.1.292-approved.tar.gz",
+   "sha256": "aa1cb6e9662c6b91bf9a9ba39195f0d5905f69c61762fa4e785a3944f5a69568"
+  },
+  "build_count": 1,
+  "format": "p7.approved-vendor-materialization.v1",
+  "image_id": "sha256:8115a2d27ad5d3fed6c9a045a9c211ca300af0f0626e59289692a39449a03cce",
+  "installed": false,
+  "installed_tree_measured": false,
+  "machine": "x86_64",
+  "phase_accepted": false,
+  "producer": {
+   "bundle_bytes": 110318926,
+   "bundle_sha256": "aa1cb6e9662c6b91bf9a9ba39195f0d5905f69c61762fa4e785a3944f5a69568",
+   "candidate_installed_tree_sha256": "4e07572b4c67375cb0821c15dd042fcc62e9f2102a02c0113c0e035830725238",
+   "executed": false,
+   "format": "trader.cli-bundle.v1",
+   "installed": false,
+   "installed_tree_format": "brain.cli.tree.v1",
+   "installed_tree_measured": false,
+   "provider": "claude_cli",
+   "signature_verified": false,
+   "status": "BUNDLE_BUILT_RUNTIME_OPEN",
+   "tar_bytes": 250808320,
+   "tar_sha256": "ba65b816a32aa7538de48768295524650b886cb50a55d8c74c52438d0285d576",
+   "tree_sha256": "d7cf1ba0b64490b1e8a918db40eb8c17f701c858a4ec35fe0b53ba109e71c144",
+   "version": "2.1.292"
+  },
+  "production_release_accepted": false,
+  "provider_executed": false,
+  "python": "3.14.8",
+  "reproducibility_replayed": false,
+  "source": {
+   "detached": true,
+   "head": "4177daafeb8bc5ec4c1b5c1b890641a857508b29",
+   "status_porcelain": [],
+   "tracked_files": 2610,
+   "tracked_index_sha256": "efe8621a1a8495829ad492c9cacdb843d7b579c13a582142344e9d944ccdb73b",
+   "tree": "f81abf4173920ef9edbb379b7f43f8496c18be7d",
+   "utc": "2026-11-24T11:48:53Z"
+  },
+  "status": "MATERIALIZED_VENDOR_DATA_ONLY",
+  "verification_count": 1,
+  "verifier": {
+   "artifact_bytes": 250798072,
+   "artifact_sha256": "24caa9e6ff13bf227049a2626f1c816fc895023050f0ec3b12dbf14d897367e0",
+   "bundle_bytes": 110318926,
+   "bundle_sha256": "aa1cb6e9662c6b91bf9a9ba39195f0d5905f69c61762fa4e785a3944f5a69568",
+   "candidate_installed_tree_sha256": "4e07572b4c67375cb0821c15dd042fcc62e9f2102a02c0113c0e035830725238",
+   "executed": false,
+   "format": "trader.cli-bundle.v1",
+   "install_plan": {
+    "effects_performed": false,
+    "owner_gid": 0,
+    "owner_uid": 0,
+    "rows": [
+     {
+      "bytes": 0,
+      "kind": "dir",
+      "mode": "0755",
+      "path": "bin",
+      "sha256": null
+     },
+     {
+      "bytes": 250798072,
+      "kind": "file",
+      "mode": "0555",
+      "path": "bin/claude",
+      "sha256": "24caa9e6ff13bf227049a2626f1c816fc895023050f0ec3b12dbf14d897367e0",
+      "source_member": "artifact/claude_linux_arm64"
+     }
+    ],
+    "target_root": "/data/bin/claude_cli/2.1.292"
+   },
+   "installed": false,
+   "installed_tree_format": "brain.cli.tree.v1",
+   "installed_tree_measured": false,
+   "provider": "claude_cli",
+   "signature_verified": false,
+   "source_manifest_sha256": "64f5abe05a43151810acf8c25169872e41293c96d3ae73d6508733a8b336e2b1",
+   "status": "BUNDLE_VERIFIED_RUNTIME_OPEN",
+   "tar_bytes": 250808320,
+   "tar_sha256": "ba65b816a32aa7538de48768295524650b886cb50a55d8c74c52438d0285d576",
+   "tree_sha256": "d7cf1ba0b64490b1e8a918db40eb8c17f701c858a4ec35fe0b53ba109e71c144",
+   "version": "2.1.292"
+  }
+ },
+ "status": "MATERIALIZED_AND_ARCHIVING"
+}

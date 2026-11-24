@@ -1,0 +1,17 @@
+{
+  "head": "14997b33720e5d29772d8706671a775ccb4f5d4b",
+  "label": "DIAG-P6-ACT-REVIEW-CORR-B",
+  "ref": "codex/diag-p6-act-review-corr-01a20b61-never-merge",
+  "same_product_as": "f7e33d38ccfdae2ef12a49d930464aa85691e3a7",
+  "selectors": [
+    "tests/unit/deploy/test_sbox_release.py::test_actual_same_uid_socket_path_replacement_cannot_report_local_listener_health",
+    "tests/unit/deploy/test_sbox_release.py::test_data_owned_job_refuses_before_fork_when_its_own_budget_or_stop_has_ended",
+    "tests/unit/deploy/test_sbox_release.py::test_data_connected_peer_never_sends_after_absolute_deadline_or_cancel[connect-plain-expired]",
+    "tests/unit/deploy/test_sbox_release.py::test_data_connected_peer_never_sends_after_absolute_deadline_or_cancel[connect-rights-expired]",
+    "tests/unit/deploy/test_sbox_release.py::test_data_connected_peer_never_sends_after_absolute_deadline_or_cancel[first-rights-expired]",
+    "tests/unit/deploy/test_sbox_release.py::test_data_connected_peer_never_sends_after_absolute_deadline_or_cancel[connect-plain-cancelled]",
+    "tests/unit/deploy/test_sbox_release.py::test_data_connected_peer_never_sends_after_absolute_deadline_or_cancel[connect-rights-cancelled]",
+    "tests/unit/deploy/test_sbox_release.py::test_data_connected_peer_never_sends_after_absolute_deadline_or_cancel[first-rights-cancelled]"
+  ],
+  "scope": "Narrow9 corrected causal cases on unchanged product: real same-UID AF_UNIX replacement and late bytes/rights, declared peer/clock/fork DATA only; no native Root or phase credit."
+}

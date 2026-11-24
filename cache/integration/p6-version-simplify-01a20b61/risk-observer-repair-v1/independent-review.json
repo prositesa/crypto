@@ -1,0 +1,70 @@
+{
+  "format": "p6.integrated-independent-review.v1",
+  "recorded_at_utc": "2026-11-24T12:08:06.294895+00:00",
+  "reviewer": "/root/p6_integrated_review",
+  "logical_review": "Bounded continuation of same integrated independent Phase6 review; cancellation baseline applied to test observer",
+  "status": "SOURCE_CLOSED_0",
+  "scope": {
+    "base": "adf1d79d57c4456325b4d75fc44669e63951fe5f",
+    "head": "0deb7402e9674979b0cffec2c5c7603ca84ed48b",
+    "path": "tests/unit/ctl/risk_gate_observer.py",
+    "before_sha256": "fb5549181b1f21e3576a35df38f58338cbb1e46ddf67e022705e4e456ba6efb8",
+    "after_sha256": "41b3dacdf8e6cdc45a636e91f53864e2557f1ea6c0ecdaea496fd990e16149ba",
+    "before_git_blob": "534d2c8eac18589fe26463121fbe501c902ac261",
+    "after_git_blob": "239f5d6f84384f481e28148ef662f340dfb20e48",
+    "source_guard_sha256": "62e68f3606bf348f1a8f78e82c5208cf165c64f8b036a76461053dcb90930960",
+    "actual_patch_sha256": "e6fe6844911b4857be80267d2f50478b89f403caa014dc7194e1f7fd9ab97caa",
+    "changed_paths": [
+      "docs/HANDOFF.md",
+      "docs/spec/mistakes-ledger.md",
+      "tests/unit/ctl/risk_gate_observer.py"
+    ]
+  },
+  "observations": {
+    "product_src_tree_exact_held": "ed8415730c1988c4a2bff3ce29b908912e5603c2",
+    "real_monitor_functions_byte_held": [
+      {
+        "name": "_Observer",
+        "sha256": "c34b0f31b9d0e34da0f1b88c818087224d776636eb67b5f6503f89e36e0c239f"
+      },
+      {
+        "name": "_caller",
+        "sha256": "428c8ce22fc2eb43540b34ff51f0ae7bd1e335b8c584f1b63ed82e91150a8703"
+      },
+      {
+        "name": "_consumed",
+        "sha256": "306c643043b4378d881e9618e45531c191292120bfe9e049169802e08fd2ecb1"
+      },
+      {
+        "name": "_field",
+        "sha256": "bbd662c40b64cd10739d358f5f23298e57434e2b7f9171da6b84d9d88881ebb6"
+      },
+      {
+        "name": "_fields",
+        "sha256": "172867970002e44ef4edfe8c7a7c752bb4666713b5fd9a85d23ccd243ccdd3df"
+      },
+      {
+        "name": "_scalar",
+        "sha256": "31c0488836dd0fdfa66578ebf3ea5dfdb881ca878938155d86c0b60bf2016a29"
+      }
+    ],
+    "context_manager_AST_exact_except_removed_source_hash_report": true,
+    "architecture_no_secret_cold_assertion_entire_file_byte_held": {
+      "path": "tests/architecture/test_ctl_risk_scope.py",
+      "sha256": "bd625d570199a459f9fa4687ee5239a87f3b0529167def6f38e2aadfcee86bb1"
+    },
+    "loaded_code_handles": "Actual loaded _GateRun.require/fresh/run.__code__ are local tracing handles; no source pin, recompile, globals equivalence or donor checks.",
+    "retained": "Actual sys.monitoring registration and local event selection; exact frame CodeType and owner thread; caller and consumed DATA; finite64 row/count/report correlation; exception/result preservation; callback/tool cleanup; complete cold command dry-run result and zero live tasks; real no-secret cold-import assertion.",
+    "removed": "Cancelled source SHA/file read/recompilation/FunctionType+globals/code equivalence/_nested/source_sha256 report only."
+  },
+  "findings": [],
+  "acceptance_limits": {
+    "reviewer_product_runtime_tests": "NOT_RUN",
+    "official_qualification": "P7 owns actual effective IMAGE plus architecture/dynamic cold importer scope; helper-only passing result is not sufficient",
+    "original_P7_full_B_failure": "Historical cold observer pin mismatch retained, no invented whole GREEN",
+    "financial_source_changes": false,
+    "native_default_phase_release_deploy": "OPEN",
+    "SSH_ACK_retire": "NOT_PERFORMED",
+    "Source35_TLS43": "SEPARATE_OPEN_SCOPE"
+  }
+}

@@ -1,0 +1,142 @@
+too-many-statements: Too many statements (60 > 50)
+   --> deploy\router\sbox_release.py:386:5
+    |
+386 | def _owned_job(  # noqa: C901, PLR0912, PLR0913 -- One actual bounded native owner/framing transaction retains its cleanup paths.
+    |     ^^^^^^^^^^
+387 |     kernel: object,
+388 |     argv: tuple[str, ...],
+    |
+
+line-too-long: Line too long (104 > 100)
+   --> deploy\router\sbox_release.py:806:101
+    |
+804 |             set(value) != expected
+805 |             or value.get("format")
+806 |             != ("trader.sbox.start-owner.v1" if name == "STARTUP_OWNER" else "trader.sbox.job-owner.v1")
+    |                                                                                                     ^^^^
+807 |             or type(boot) is not str
+808 |             or _BOOT.fullmatch(boot) is None
+    |
+
+line-too-long: Line too long (136 > 100)
+   --> deploy\router\sbox_release.py:809:101
+    |
+807 | …
+808 | …
+809 | …t 0 < cast("int", value[key]) <= (1 << 31) - 1 for key in ("root_pid", "child_pid"))
+    |                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+810 | …ot int
+811 | …]) < 0
+    |
+
+line-too-long: Line too long (126 > 100)
+   --> deploy\router\sbox_release.py:812:101
+    |
+810 |             or type(value["child_start_ticks"]) is not int
+811 |             or cast("int", value["child_start_ticks"]) < 0
+812 |             or (name == "STARTUP_OWNER" and (type(value["sv"]) is not str or _SV.fullmatch(cast("str", value["sv"])) is None))
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^
+813 |         ):
+814 |             raise SboxReleaseError("SBOX_ACTIVATION_OWNER_RECORD_REFUSED")
+    |
+
+complex-structure: `_prior_group_absent` is too complex (14 > 12)
+   --> deploy\router\sbox_release.py:816:9
+    |
+814 |             raise SboxReleaseError("SBOX_ACTIVATION_OWNER_RECORD_REFUSED")
+815 |
+816 |     def _prior_group_absent(self, old_pid: int) -> None:
+    |         ^^^^^^^^^^^^^^^^^^^
+817 |         # Same retirement purpose, never a borrowed startup or provider deadline.
+818 |         began = self.kernel.NativeClock.mono_ns()
+    |
+
+too-many-branches: Too many branches (14 > 12)
+   --> deploy\router\sbox_release.py:816:9
+    |
+814 |             raise SboxReleaseError("SBOX_ACTIVATION_OWNER_RECORD_REFUSED")
+815 |
+816 |     def _prior_group_absent(self, old_pid: int) -> None:
+    |         ^^^^^^^^^^^^^^^^^^^
+817 |         # Same retirement purpose, never a borrowed startup or provider deadline.
+818 |         began = self.kernel.NativeClock.mono_ns()
+    |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `10` with a constant variable
+   --> deploy\router\sbox_release.py:833:36
+    |
+831 |                     if self.cancelled or now < began or now >= deadline:
+832 |                         raise SboxReleaseError("SBOX_ACTIVATION_PRIOR_CHILD_RETIREMENT_UNCONFIRMED")
+833 |                     if len(name) > 10:
+    |                                    ^^
+834 |                         raise SboxReleaseError("SBOX_ACTIVATION_PRIOR_CHILD_RETIREMENT_UNCONFIRMED")
+835 |                     pid = int(name)
+    |
+
+blind-except: Do not catch blind exception: `BaseException`
+    --> deploy\router\supervisor.py:4880:16
+     |
+4878 |             if activation is not None and all_retired:
+4879 |                 activation.close(activation.retirement_deadline(_sbox_now(last_clock)))
+4880 |         except BaseException as error:
+     |                ^^^^^^^^^^^^^
+4881 |             if failure is None:
+4882 |                 failure = error
+     |
+
+blind-except: Do not catch blind exception: `BaseException`
+    --> deploy\router\supervisor.py:4887:16
+     |
+4885 |         try:
+4886 |             keys.close()
+4887 |         except BaseException as error:
+     |                ^^^^^^^^^^^^^
+4888 |             if failure is None:
+4889 |                 failure = error
+     |
+
+blind-except: Do not catch blind exception: `BaseException`
+    --> deploy\router\supervisor.py:4895:20
+     |
+4893 |             try:
+4894 |                 signal.signal(number, handler)
+4895 |             except BaseException as error:
+     |                    ^^^^^^^^^^^^^
+4896 |                 if failure is None:
+4897 |                     failure = error
+     |
+
+complex-structure: `test_data_activation_primary_survives_each_cleanup_failure_and_all_handlers_restore` is too complex (15 > 12)
+  --> tests\unit\deploy\test_sbox_release.py:38:5
+   |
+37 | @pytest.mark.parametrize("fault", ["activation", "keys", "signals", "combined"])
+38 | def test_data_activation_primary_survives_each_cleanup_failure_and_all_handlers_restore(
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+39 |     monkeypatch: pytest.MonkeyPatch, fault: str
+40 | ) -> None:
+   |
+
+pytest-raises-ambiguous-pattern: Pattern passed to `match=` contains metacharacters but is neither escaped nor raw
+  --> tests\unit\deploy\test_sbox_release.py:94:46
+   |
+92 |     monkeypatch.setattr(native_supervisor.KeyPayload, "close", close_keys)
+93 |     monkeypatch.setattr(signal, "signal", handlers)
+94 |     with pytest.raises(type(expected), match="public (first activation|activation retirement) failure") as caught:
+   |                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+95 |         native_supervisor.run_sbox_bootstrap(keys, activation=FailedActivation())
+96 |     assert caught.value is expected
+   |
+help: Use a raw string or `re.escape()` to make the intention explicit
+
+line-too-long: Line too long (114 > 100)
+  --> tests\unit\deploy\test_sbox_release.py:94:101
+   |
+92 |     monkeypatch.setattr(native_supervisor.KeyPayload, "close", close_keys)
+93 |     monkeypatch.setattr(signal, "signal", handlers)
+94 |     with pytest.raises(type(expected), match="public (first activation|activation retirement) failure") as caught:
+   |                                                                                                     ^^^^^^^^^^^^^^
+95 |         native_supervisor.run_sbox_bootstrap(keys, activation=FailedActivation())
+96 |     assert caught.value is expected
+   |
+
+Found 13 errors.

@@ -1,0 +1,138 @@
+{
+  "state": "CACHE_CONTEXTUAL_SOURCE_UNION_STATIC_ONLY",
+  "coherent_source_head": "f7e33d38ccfdae2ef12a49d930464aa85691e3a7",
+  "actual_source_base_before_activation": "d9e9a9a04cc279dba4cfe2236d7296b07044f8e4",
+  "all7_preimages_equal_d9_f7": true,
+  "files": [
+    {
+      "path": "scripts/linux_core_trade_control.py",
+      "before_sha256": "NEW_PATH",
+      "after_sha256": "edf5621d875ad1ad51319bf468b5fe6cb020fe87e1ff06e8f24a2f39c1e2e44b",
+      "after_bytes": 27915
+    },
+    {
+      "path": "scripts/linux_gate.py",
+      "before_sha256": "45546cf9d12b9622b1c1be7c278afc85ba70569d5ecaf487f044c4a116b9c646",
+      "after_sha256": "73dc420636b899e88ccb439fe97412398dca9bdf75d174ba5db836696c79fab7",
+      "after_bytes": 434801
+    },
+    {
+      "path": "scripts/linux_si9_root_control.py",
+      "before_sha256": "2eed1b037d24ec33dbf799c3fe978ca0cb3468e44c34dca55c25705a020ae09c",
+      "after_sha256": "c82336dcf3e8f57d326b16145471980bb023df780ed5156084cb2fb1e0aa9f6f",
+      "after_bytes": 200827
+    },
+    {
+      "path": "tests/unit/scaffold/test_linux_brain_cli_control.py",
+      "before_sha256": "NEW_PATH",
+      "after_sha256": "f5180617b94aab6fad0fae585bb1fc269a9f42abf1348d46b600884f92270de6",
+      "after_bytes": 4622
+    },
+    {
+      "path": "tests/unit/scaffold/test_linux_gate_precondition.py",
+      "before_sha256": "cd9e3a429e151c8fb0610a3a1cb09600bb7c43afedf80ef7fe462dfc70090dd6",
+      "after_sha256": "62117a813397b0e21b15c8283852148f738d4dce11526ea7979f4ca456abc1c4",
+      "after_bytes": 105731
+    },
+    {
+      "path": "tests/unit/scaffold/test_linux_gate_retire.py",
+      "before_sha256": "a3321264d98dc2d65a144b9074462942b683b4d09f4e1672d22c241650d3f75e",
+      "after_sha256": "b2fc514e17528524ca6037cda93325acaeef32072c2491074fbb6171ecebd35e",
+      "after_bytes": 70709
+    },
+    {
+      "path": "tests/unit/scaffold/test_linux_gate_router.py",
+      "before_sha256": "f76c275ab1b4ef028b413326d03b4132ea8f449bfc4697b412f9bba0b889a776",
+      "after_sha256": "840a6d5826b24b4f114491d892661819d705e7e0abb28e4c2c0019d70d512cf5",
+      "after_bytes": 217068
+    }
+  ],
+  "protected_gate_nodes_all_byte_held": [
+    "_ROOT_ROLE_RUN_RE",
+    "_ROOT_ROLE_MKRUN",
+    "_ROOT_ROLE_START",
+    "_ROOT_ROLE_CLEAN",
+    "_ROOT_ROLE_RETIRE",
+    "_ROOT_NATIVE_NAMESPACE_SOURCE",
+    "RouterLock",
+    "_RootRoleScope",
+    "_root_role_inner_retire",
+    "_root_role_host_cleanup",
+    "root_role_clean_command",
+    "root_role_start_command",
+    "root_role_mkrun_command",
+    "check_target",
+    "target_command",
+    "target_answer_problems",
+    "_root_role_boot_id",
+    "router_cli_incident_retire_main",
+    "_LAPTOP_UNLABELLED",
+    "_PRECONDITION_CENSUS_SOURCE",
+    "_PRECONDITION_ENFORCED"
+  ],
+  "retained_native55_and_incident_files": [
+    {
+      "path": "scripts/linux_cli_install_control.py",
+      "sha256": "794a403cae8f1c20b0d2c1b7de3aa6cbc1f5961f9f94beeb8172ce9d3d0c6fef",
+      "byte_held": true
+    },
+    {
+      "path": "scripts/linux_cli_incident_retire.py",
+      "sha256": "eab404e238b4a3d0db66ac2b388b177f5f1eec970aff5095914bc76fff5d878e",
+      "byte_held": true
+    }
+  ],
+  "historical80573_8bcc": "UNCHANGED; not reclassified or repinned",
+  "current_hash_consumers": [
+    {
+      "consumer": "tests/unit/scaffold/test_linux_gate_retire.py",
+      "node": "_RootRoleFence",
+      "before_sha256": "351f236926082c6a780387767d1c0e4af0bedcf67c28d3496f8af23f43dd444e",
+      "after_sha256": "3da93e56e746539ffccf9a0cb4c424613a1de8db50795f6b4a4a7221cd55d872"
+    },
+    {
+      "consumer": "tests/unit/scaffold/test_linux_gate_retire.py",
+      "node": "_router_role_run",
+      "before_sha256": "83e0edc38012b304c81d5ba2eed512f51edd8aed9a1509969b80c007a13f23ed",
+      "after_sha256": "082757909d774ed993b406935046065d6d53aa0b6abd7b0bb4ffd2dfef9bd581"
+    },
+    {
+      "consumer": "tests/unit/scaffold/test_linux_gate_retire.py",
+      "node": "router_role_inner_main",
+      "before_sha256": "63b8bf2afcd5a287912339593e89619af220d32dda2d6e56d0cba6e7f92a56ad",
+      "after_sha256": "1f7c7d0f4218421c7a1f86cb3b1152041c1aebd7dd4ac18f9341e2c2c9ae7680"
+    },
+    {
+      "consumer": "tests/unit/scaffold/test_linux_gate_precondition.py",
+      "node": "router_main",
+      "before_sha256": "7e68ca4ba75d9af2e730efa2c46119a4173bc17ed5ca37a27418ae2d82cf706a",
+      "after_sha256": "1f1391d0c90f0e4aae6d02c48025ac98c534ea140c0985aa28633567c975594f"
+    }
+  ],
+  "activation_adapter_sha256": "a32ad111d5a702796549203ee6daa6fec20cfc9deb1011c945d0b340e6af4b2c",
+  "adapter_requires_actual_activation35_builder4": true,
+  "case_registry": [
+    "sbox-installed-role",
+    "sbox-installed-metadata",
+    "sbox-installed-adv12",
+    "cli-installed",
+    "brain-cli-installed",
+    "core-trade"
+  ],
+  "historical_release_case": "still undeclared and refused before S2/S3 effects",
+  "Core_fixture_sha256": "9bdd0135d628176c6373a390d9d37d8e90e2cafb59ca1acc9a6b9696fcdd1933",
+  "Core_cases": 10,
+  "Core_closure_modules": 293,
+  "Core_wheels": 20,
+  "runtime": "UNRUN",
+  "source_adopted": false,
+  "Root_main_joined": false,
+  "patch_sha256": "b691fab790f7e9bb7763094c0c7c12d3be3190b05857fbba4f752b3b8ccfe14c",
+  "root_control_existing_nodes_changed": [
+    "ROLE_PRECONDITIONS",
+    "_ReleaseTrees",
+    "_release_payload",
+    "_release_recipe"
+  ],
+  "root_control_change_scope": "ROLE_PRECONDITIONS adds P7+Core; three release machinery nodes change only by exact P7 source package"
+}

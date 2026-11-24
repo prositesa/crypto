@@ -1,0 +1,15 @@
+{
+  "base": "bf5a53f5c4c49368203296eec7c5d4f1e86b4d9d",
+  "paths": [
+    {
+      "path": "scripts/linux_cli_incident_retire.py",
+      "before_sha256": "eab404e238b4a3d0db66ac2b388b177f5f1eec970aff5095914bc76fff5d878e"
+    },
+    {
+      "path": "scripts/linux_gate.py",
+      "before_sha256": "854626655ce5b20df837f6f60978be718eb6f5bace1d22dfb8b11cffb626844c"
+    }
+  ],
+  "changes": "one original central clock constructor reused lazily at actual read; official outer RouterPython3.14; no tests/native payload/guards changed",
+  "runtime": "UNRUN_STATIC_ONLY"
+}

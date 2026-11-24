@@ -1,0 +1,55 @@
+--- tests/unit/service/test_native_paper_market_refresh.py
++++ tests/unit/service/test_native_paper_market_refresh.py
+@@ -649,8 +649,6 @@
+                 sys.stdout.write(f"PAPER-STACK-UNKNOWN output_error {type(error).__name__}\n")
+ 
+ 
+-
+-
+ @asynccontextmanager
+ async def _actual_never_primary_flat(
+     inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
+@@ -885,7 +883,9 @@
+         RiskScope.of_venue(VenueId.BINANCE),
+     )
+     cut = reserve(empty_ledger(RiskBook.PAPER), original).ledger
+-    retired = expire(cut, 200).ledger if case == "natural-expiry" else revoke(cut, "prior", 100).ledger
++    retired = (
++        expire(cut, 200).ledger if case == "natural-expiry" else revoke(cut, "prior", 100).ledger
++    )
+     if case == "no-replacement":
+         return cut, retired
+     fields: dict[str, object] = {"reservation_id": "replacement", "valid_until_utc_ns": 400}
+@@ -937,11 +937,26 @@
+     assert (cut, current) == before
+ 
+ 
+-@pytest.mark.parametrize("case", [
+-    "natural-expiry", "no-replacement", "different-intent", "different-scope", "different-key",
+-    "different-asset", "different-quantity", "different-entry", "different-stop", "different-margin",
+-    "bound", "consumed", "conflict", "removed-original", "unrelated-change",
+-])
++@pytest.mark.parametrize(
++    "case",
++    [
++        "natural-expiry",
++        "no-replacement",
++        "different-intent",
++        "different-scope",
++        "different-key",
++        "different-asset",
++        "different-quantity",
++        "different-entry",
++        "different-stop",
++        "different-margin",
++        "bound",
++        "consumed",
++        "conflict",
++        "removed-original",
++        "unrelated-change",
++    ],
++)
+ def test_presend_recheck_financial_boundary_refuses_nonconserving_changes(case: str) -> None:
+     cut, current = _pure_recheck_ledgers(case)
+     before = (cut, current)
+

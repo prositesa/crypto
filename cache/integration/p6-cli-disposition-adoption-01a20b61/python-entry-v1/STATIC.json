@@ -1,0 +1,45 @@
+{
+  "status": "GREEN",
+  "rows": [
+    {
+      "name": "ruff",
+      "exit": 0,
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-m",
+        "ruff",
+        "check",
+        "--no-cache",
+        "scripts/linux_cli_incident_retire.py"
+      ]
+    },
+    {
+      "name": "format",
+      "exit": 0,
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "--no-cache",
+        "scripts/linux_cli_incident_retire.py"
+      ]
+    },
+    {
+      "name": "mypy",
+      "exit": 0,
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-m",
+        "mypy",
+        "--strict",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-cli-disposition-adoption-01a20b61\\python-entry-v1\\mypy-cache",
+        "scripts/linux_cli_incident_retire.py"
+      ]
+    }
+  ],
+  "kind": "STATIC_ONLY_WINDOWS_DEVELOPMENT",
+  "product_runtime_or_tests": false
+}

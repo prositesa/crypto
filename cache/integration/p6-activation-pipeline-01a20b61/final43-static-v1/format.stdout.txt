@@ -1,0 +1,41 @@
+unformatted: File would be reformatted
+   --> deploy\router\sbox_release.py:806:17
+    |
+805 |             or value.get("format")
+    -             != ("trader.sbox.start-owner.v1" if name == "STARTUP_OWNER" else "trader.sbox.job-owner.v1")
+806 +             != (
+807 +                 "trader.sbox.start-owner.v1"
+808 +                 if name == "STARTUP_OWNER"
+809 +                 else "trader.sbox.job-owner.v1"
+810 +             )
+811 |             or type(boot) is not str
+812 |             or _BOOT.fullmatch(boot) is None
+    -             or any(type(value[key]) is not int or not 0 < cast("int", value[key]) <= (1 << 31) - 1 for key in ("root_pid", "child_pid"))
+813 +             or any(
+814 +                 type(value[key]) is not int or not 0 < cast("int", value[key]) <= (1 << 31) - 1
+815 +                 for key in ("root_pid", "child_pid")
+816 +             )
+817 |             or type(value["child_start_ticks"]) is not int
+818 |             or cast("int", value["child_start_ticks"]) < 0
+    -             or (name == "STARTUP_OWNER" and (type(value["sv"]) is not str or _SV.fullmatch(cast("str", value["sv"])) is None))
+819 +             or (
+820 +                 name == "STARTUP_OWNER"
+821 +                 and (
+822 +                     type(value["sv"]) is not str or _SV.fullmatch(cast("str", value["sv"])) is None
+823 +                 )
+824 +             )
+825 |         ):
+    |
+
+unformatted: File would be reformatted
+   --> tests\unit\deploy\test_sbox_release.py:94:24
+   |
+93 |     monkeypatch.setattr(signal, "signal", handlers)
+   -     with pytest.raises(type(expected), match="public (first activation|activation retirement) failure") as caught:
+94 +     with pytest.raises(
+95 +         type(expected), match="public (first activation|activation retirement) failure"
+96 +     ) as caught:
+97 |         native_supervisor.run_sbox_bootstrap(keys, activation=FailedActivation())
+   |
+
+2 files would be reformatted, 37 files already formatted

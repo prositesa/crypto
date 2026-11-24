@@ -1,0 +1,480 @@
+{
+  "format": "p7.risk-config-cycle.contract-ownership-audit.v1",
+  "prepared_at_utc": "2026-11-24T12:15:07.577295+00:00",
+  "status": "READ_ONLY_CACHE_AUDIT_NO_SOURCE_OR_RUNTIME_ACTION",
+  "scope": "Existing measured AR-D-01-ACYC / AR-P-04-RISK failure only; no repository map or new grant",
+  "heads_observed": {
+    "main": "e6cc781ad879221a7468870daea7043519b44012",
+    "p5_path_merge": "d72a8f297b1639d0d4831e1684824c49d9ff7349",
+    "p5_simplify_next": "4b5cf921a2c3b4e22e9d50dd9358299949cbdfe6",
+    "p6_version": "f2402b80f09f614f7b59023e8e8e858cf2ea6e44"
+  },
+  "measured_head": "adf1d79d57c4456325b4d75fc44669e63951fe5f",
+  "conclusion": {
+    "still_violates_active_contract": true,
+    "legitimate_layering_amendment_found": false,
+    "independent_financial_authority_added_by_import_alone": "NOT_PROVEN; import coupling is an active development architecture violation, not by itself proof that a second RiskEngine exists",
+    "master_requires_direct_config_import": false,
+    "source_repair_authority": "P5 source owner Root01a20925 retains risk/financial/config paths. This audit and P7 cache implementation grant no tracked-source lease.",
+    "recommended_direction": "Preserve the one existing risk/financial authority and move configuration/store composition to its documented original composition root; pass existing L0 values/ports or minimally typed own-package interfaces into risk. No ignored import, sys.modules dependency concealment, indirect waiver, new default or secondary risk engine."
+  },
+  "measured_evidence": {
+    "prior": {
+      "path": ".cache/integration/p6-trade-market-01a20b61/qualified-B-f130-failures.json",
+      "sha256": "41853d4fd2538d5218749b36ac644313e0bfb5661609156a4537d7fb9ca086b1",
+      "head": "f1302c750eadb61314fa07a046165ceaac1642cb",
+      "base": "6b09955d0baa8c5b7ca8f21f6a10afcd3f44bc5b",
+      "label": "P6-TRADE-F130-B",
+      "fingerprint": "46cd8f7bc624193b5702482746ffc18fd64d7bbc47161252295219db32d1eb25",
+      "status": "ACTUAL_RED_NO_ACCEPTANCE",
+      "relevant_edges": [
+        "E     - .config -> .risk (2 imports)",
+        "E     - .config -> .store (2 imports)",
+        "E     -   trader.risk.paper_config -> trader.config.settings (l.101)",
+        "E     -   trader.risk.paper_prepared -> trader.config.keys (l.23)",
+        "E     -   trader.risk.paper_prepared -> trader.config.registry (l.50)"
+      ]
+    },
+    "current": {
+      "path": ".cache/p7-claude-provider/continuation-20261124/image-mode-qualification-adf1/QUALIFICATION_SUMMARY.json",
+      "sha256": "5b4e2a768668d66dfb28a6c5ee7891d3391a6df4ba77ff13e075e978b56d2b6c",
+      "head": "adf1d79d57c4456325b4d75fc44669e63951fe5f",
+      "label": "P7-IMAGE-MODE-ADF1-B-20261124",
+      "fingerprint": "bfb0846fb36c2736ba03b9becdee77dc6ee69c55c7a63f24904684f59abea712",
+      "status": "B_RED_A_GREEN_NOT_QUALIFIED",
+      "relevant_edges": [
+        "E     - .config -> .risk (2 imports)",
+        "E     - .config -> .store (2 imports)",
+        "E     -   trader.risk.paper_config -> trader.config.settings (l.101)",
+        "E     -   trader.risk.paper_prepared -> trader.config.keys (l.23)",
+        "E     -   trader.risk.paper_prepared -> trader.config.registry (l.50)"
+      ]
+    },
+    "relevant_broken_edges_equal": true,
+    "fingerprint_limit": "The exact failure ID and five reported dependency lines match. Provenance, analyzed files/dependency counts and output prefix differ, so a new fingerprint does not establish a new coupling or an accepted exception. Neither existing RED is acceptance."
+  },
+  "authority": [
+    {
+      "path": "docs/spec/RULES-PRECEDENCE.md",
+      "lines": [
+        3,
+        7,
+        11
+      ],
+      "statement": "Master/later user answers take precedence. Hard limits and RiskEngine authority stay; an architectural import grant is not implied by configurable limits."
+    },
+    {
+      "path": "docs/spec/master-prompt.md",
+      "lines": [
+        78,
+        79,
+        177,
+        178
+      ],
+      "statement": "M25 configurable hard limits; M58 existing AI→Intent→RiskEngine→Execution→Exchange authority. These require configuration data and one authority, not a concrete Python config import inside risk."
+    },
+    {
+      "path": ".cache/p4-design/PLAN.md",
+      "lines": [
+        243,
+        258
+      ],
+      "statement": "Accepted Phase4 implementation architecture: pure risk L0 modules, thin trader.risk imports trader_domain only; original composition root trader.admin.ctl, later core service reads/assembles dependencies."
+    },
+    {
+      "path": ".cache/p4-design/PLAN.md",
+      "lines": [
+        387,
+        410
+      ],
+      "statement": "Explicit AR-P-04 forbidden every other core package and satellite, indirect imports false; import trader.config is the violating fixture/mutation."
+    },
+    {
+      "path": ".cache/p5-design/PLAN.md",
+      "lines": [
+        349,
+        369
+      ],
+      "statement": "P5 composition root trader.sys.service builds components; risk-increasing intents still use existing Phase4RiskEngine, Guard uses independent reduce_only_valid."
+    },
+    {
+      "path": "pyproject.toml",
+      "lines": [
+        408,
+        414,
+        479,
+        487
+      ],
+      "statement": "Active acyclic_siblings ancestors trader/trader.adapters depth0; active risk forbidden config/store/other packages includes indirect routes. Guidance explicitly directs settings/market/account into composition→L0ports."
+    },
+    {
+      "path": "tests/architecture/rules/contracts.py",
+      "lines": [
+        68,
+        72,
+        294,
+        306,
+        352,
+        364
+      ],
+      "statement": "Independent literal contract scope and violating fixtures remain active."
+    },
+    {
+      "path": "tests/architecture/rules/contracts.py",
+      "lines": [
+        635,
+        656
+      ],
+      "statement": "Only the complete package-to-layer map is deferred; acyclic graph and risk-only-L0 answers are already enforced, not deferred to P6."
+    },
+    {
+      "path": "tests/architecture/test_import_contracts.py",
+      "lines": [
+        1,
+        11,
+        55,
+        94,
+        145,
+        159
+      ],
+      "statement": "Every contract must remain active/no ignored imports; all actual contracts are judged on real tree, each has a separate violating fixture."
+    },
+    {
+      "path": "docs/spec/simplification-baseline.md",
+      "lines": [
+        7,
+        24
+      ],
+      "statement": "Canceled self-tamper/code/DATA fences do not authorize a forbidden inter-package dependency or alteration of real financial/durable/ownership/deadline behavior."
+    },
+    {
+      "path": "docs/spec/lessons.md",
+      "lines": [
+        91,
+        91,
+        426,
+        426
+      ],
+      "statement": "Qualify actual import source, not cwd. EOF imports and dynamic lookup remain dependencies; do not hide forbidden higher-Core edges or relax rule."
+    }
+  ],
+  "current_head_differences": {
+    "p5_path_merge": {
+      "head": "d72a8f297b1639d0d4831e1684824c49d9ff7349",
+      "precise_imports": [
+        {
+          "path": "src/trader/risk/paper_config.py",
+          "line": 100,
+          "import": "trader.config.settings.Settings",
+          "scope": "TYPE_CHECKING annotation"
+        },
+        {
+          "path": "src/trader/risk/paper_prepared.py",
+          "line": 23,
+          "import": "trader.config.keys.PHASE_5_JOURNAL_KEYS",
+          "scope": "runtime"
+        },
+        {
+          "path": "src/trader/risk/paper_prepared.py",
+          "line": 50,
+          "import": "trader.config.registry.Key",
+          "scope": "TYPE_CHECKING annotation"
+        }
+      ],
+      "cycle_composition": "src/trader/config/native_runtime.py imports risk.durable_repository17,store.repos.configuration18,store.runtime22 and risk.memory_store27. This composition lives in config while reverse graph edges reach config."
+    },
+    "p5_simplify_next": {
+      "head": "4b5cf921a2c3b4e22e9d50dd9358299949cbdfe6",
+      "three_measured_config_imports_removed": true,
+      "complete_repair_or_qualification_claim": false,
+      "different_active_forbidden_edge": {
+        "path": "src/trader/risk/paper_prepared.py",
+        "line": 38,
+        "import": "from trader.store import runtime as _collector_store",
+        "scope": "unconditional runtime import, forbidden by unchanged AR-P-04-RISK"
+      },
+      "copy_limit": "Different source lineage includes old self-tamper code and cannot be whole-copied into current P5/P6 as a proven repair. No exact-source GREEN/release for this dependency repair found in current HANDOFF."
+    },
+    "p6_version": {
+      "head": "f2402b80f09f614f7b59023e8e8e858cf2ea6e44",
+      "paper_config_settings_import_present": false,
+      "paper_prepared_present": false,
+      "config_native_runtime_present": false,
+      "limit": "Different older risk lineage with absent files is not proof that measured P5 joined source is repaired."
+    }
+  },
+  "existing_safe_seams": [
+    {
+      "path": ".cache/p4-design/PLAN.md",
+      "lines": [
+        253,
+        258
+      ],
+      "statement": "Actual config loading belongs in trader.admin.ctl/core service, not inside trader.risk."
+    },
+    {
+      "path": "src/trader_domain/paper_config.py",
+      "lines": [
+        93,
+        126,
+        225,
+        258,
+        272,
+        361,
+        401
+      ],
+      "statement": "Existing immutable configuration origins, fee/risk selections, controls and activation/view DATA can preserve settings history and finance semantics without importing config implementation."
+    },
+    {
+      "path": "src/trader_domain/risk_ports.py",
+      "lines": [
+        98,
+        167,
+        240,
+        280,
+        395,
+        401
+      ],
+      "statement": "Existing risk input/repository/audit/native-paper reader ports separate risk consumption from external producer composition."
+    },
+    {
+      "path": "src/trader/risk/paper_config.py",
+      "lines": [
+        1384,
+        1400,
+        1740,
+        1747
+      ],
+      "statement": "Existing _NativeConfigurationSource own-package protocol is already an injection seam; historical_settings currently returns forbidden Settings. Preserve actual history/value/versions/refusal behavior if changing its type boundary."
+    },
+    {
+      "path": "src/trader/risk/paper_prepared.py",
+      "lines": [
+        63,
+        78,
+        243,
+        253,
+        274,
+        290
+      ],
+      "statement": "Existing exact registered exec.journal.db_timeout_ms is consumed as real wait and checked against historical settings; removing import must retain the same registered value/versions/lifetime, not invent an independent timeout/default."
+    },
+    {
+      "path": "src/trader/config/native_runtime.py",
+      "lines": [
+        34,
+        65,
+        69,
+        82
+      ],
+      "statement": "Actual same writer/financial/clock/history binding is real behavior. Moving composition must retain those original owner checks, absent-history refusal and cleanup, not make detached historical Settings current-LIVE authority."
+    }
+  ],
+  "ownership_evidence": [
+    {
+      "path": "docs/HANDOFF.md",
+      "lines": [
+        13,
+        13
+      ],
+      "statement": "P6 observer claim explicitly excludes P5financialsource edits."
+    },
+    {
+      "path": "docs/HANDOFF.md",
+      "lines": [
+        25,
+        25,
+        45,
+        45
+      ],
+      "statement": "Full89 inventory authoritative; P5/risk/financial/default/H3 protected causes remain with P5 current source owner; P6 handles only its display/readonly scope."
+    },
+    {
+      "path": "docs/HANDOFF.md",
+      "lines": [
+        31,
+        31,
+        43,
+        43,
+        60,
+        62,
+        111,
+        112
+      ],
+      "statement": "P6 actual releases are bounded metadata/public/display/IMAGE scopes. None supplies a blanket risk/config source lease. Parent must route candidate via actual P5 owner or exact explicit released blocks."
+    }
+  ],
+  "source_identity": [
+    {
+      "head": "adf1d79d57c4456325b4d75fc44669e63951fe5f",
+      "path": "src/trader/risk/paper_config.py",
+      "present": true,
+      "sha256": "8bc957476e137cb207feab679bda707fc133a54dba31c6eac3e50645baaec5b0"
+    },
+    {
+      "head": "adf1d79d57c4456325b4d75fc44669e63951fe5f",
+      "path": "src/trader/risk/paper_prepared.py",
+      "present": true,
+      "sha256": "831d98f74ea7c5ab7db8474d29126515edcb3c9d2488a225ccc921b18418dacc"
+    },
+    {
+      "head": "adf1d79d57c4456325b4d75fc44669e63951fe5f",
+      "path": "src/trader/config/native_runtime.py",
+      "present": true,
+      "sha256": "a2f4f59cbe689b71bbfc604b26bd7213581b4f8584927540ccd5b03c17bca276"
+    },
+    {
+      "head": "adf1d79d57c4456325b4d75fc44669e63951fe5f",
+      "path": "pyproject.toml",
+      "present": true,
+      "sha256": "02bddcca7694300816f8cf8e2c46b48908ad34c3ecdc8db3a4a392c4ac0c9314"
+    },
+    {
+      "head": "adf1d79d57c4456325b4d75fc44669e63951fe5f",
+      "path": "tests/architecture/rules/contracts.py",
+      "present": true,
+      "sha256": "51c95b8cf84f590b993abe680917a15b4a4917a13e1bf003748c7ab8ec154596"
+    },
+    {
+      "head": "d72a8f297b1639d0d4831e1684824c49d9ff7349",
+      "path": "src/trader/risk/paper_config.py",
+      "present": true,
+      "sha256": "00211968ae10cf23b9b238164f4cd0a35c05ee6f663947a7b42f972be85a181b"
+    },
+    {
+      "head": "d72a8f297b1639d0d4831e1684824c49d9ff7349",
+      "path": "src/trader/risk/paper_prepared.py",
+      "present": true,
+      "sha256": "831d98f74ea7c5ab7db8474d29126515edcb3c9d2488a225ccc921b18418dacc"
+    },
+    {
+      "head": "d72a8f297b1639d0d4831e1684824c49d9ff7349",
+      "path": "src/trader/config/native_runtime.py",
+      "present": true,
+      "sha256": "a2f4f59cbe689b71bbfc604b26bd7213581b4f8584927540ccd5b03c17bca276"
+    },
+    {
+      "head": "d72a8f297b1639d0d4831e1684824c49d9ff7349",
+      "path": "pyproject.toml",
+      "present": true,
+      "sha256": "ce02eb06e15eae0fc13ccdeddf2e5b074dcd758a3b50f54a63b60c698d5673fe"
+    },
+    {
+      "head": "d72a8f297b1639d0d4831e1684824c49d9ff7349",
+      "path": "tests/architecture/rules/contracts.py",
+      "present": true,
+      "sha256": "51c95b8cf84f590b993abe680917a15b4a4917a13e1bf003748c7ab8ec154596"
+    },
+    {
+      "head": "4b5cf921a2c3b4e22e9d50dd9358299949cbdfe6",
+      "path": "src/trader/risk/paper_config.py",
+      "present": true,
+      "sha256": "2f3799d2be0f05881c3ffdcf4e2c8291d3ca09923db2b7fb3d288c0ac23816d8"
+    },
+    {
+      "head": "4b5cf921a2c3b4e22e9d50dd9358299949cbdfe6",
+      "path": "src/trader/risk/paper_prepared.py",
+      "present": true,
+      "sha256": "25428a9349f2d44d636d7f44096c8e5b677ea87917e841278ae2d1eaf46cc2c7"
+    },
+    {
+      "head": "4b5cf921a2c3b4e22e9d50dd9358299949cbdfe6",
+      "path": "src/trader/config/native_runtime.py",
+      "present": true,
+      "sha256": "a2f4f59cbe689b71bbfc604b26bd7213581b4f8584927540ccd5b03c17bca276"
+    },
+    {
+      "head": "4b5cf921a2c3b4e22e9d50dd9358299949cbdfe6",
+      "path": "pyproject.toml",
+      "present": true,
+      "sha256": "ce02eb06e15eae0fc13ccdeddf2e5b074dcd758a3b50f54a63b60c698d5673fe"
+    },
+    {
+      "head": "4b5cf921a2c3b4e22e9d50dd9358299949cbdfe6",
+      "path": "tests/architecture/rules/contracts.py",
+      "present": true,
+      "sha256": "51c95b8cf84f590b993abe680917a15b4a4917a13e1bf003748c7ab8ec154596"
+    },
+    {
+      "head": "f2402b80f09f614f7b59023e8e8e858cf2ea6e44",
+      "path": "src/trader/risk/paper_config.py",
+      "present": true,
+      "sha256": "15b94bea74b9f4ec0d05a5d90031eefe72e0f70490e8d782e978c7ed27646461"
+    },
+    {
+      "head": "f2402b80f09f614f7b59023e8e8e858cf2ea6e44",
+      "path": "src/trader/risk/paper_prepared.py",
+      "present": false,
+      "sha256": null
+    },
+    {
+      "head": "f2402b80f09f614f7b59023e8e8e858cf2ea6e44",
+      "path": "src/trader/config/native_runtime.py",
+      "present": false,
+      "sha256": null
+    },
+    {
+      "head": "f2402b80f09f614f7b59023e8e8e858cf2ea6e44",
+      "path": "pyproject.toml",
+      "present": true,
+      "sha256": "ce02eb06e15eae0fc13ccdeddf2e5b074dcd758a3b50f54a63b60c698d5673fe"
+    },
+    {
+      "head": "f2402b80f09f614f7b59023e8e8e858cf2ea6e44",
+      "path": "tests/architecture/rules/contracts.py",
+      "present": true,
+      "sha256": "51c95b8cf84f590b993abe680917a15b4a4917a13e1bf003748c7ab8ec154596"
+    }
+  ],
+  "local_documents": [
+    {
+      "path": "docs/HANDOFF.md",
+      "sha256": "ac32397642c2f4166fbbf5d923c7a61aac4d70c5e78d8394a884f2de4f5d2ac2"
+    },
+    {
+      "path": "docs/spec/RULES-PRECEDENCE.md",
+      "sha256": "9cb4eddf6ec34f08a154b584663ab52f2c5c0ce9e5e9d56f77183e2247e2a265"
+    },
+    {
+      "path": "docs/spec/master-prompt.md",
+      "sha256": "1b97197631665b24bd62efd53eac1ab99544165871b3dead8a54a0ccf2365c87"
+    },
+    {
+      "path": "docs/spec/readme-answers.md",
+      "sha256": "0543425e41e3c2da8f4c227ea850f2fffec762aa4a02fbbf643d428f9a891c3c"
+    },
+    {
+      "path": "docs/spec/lessons.md",
+      "sha256": "036b3caca9b182add6b9c84790d6242d670cfdeb5b2eef509c69ccc39b08d560"
+    },
+    {
+      "path": "docs/spec/simplification-baseline.md",
+      "sha256": "ca828c5367cc5431f5f929a4390071c9c45c40803ce343b15d08440a37f9bd7f"
+    },
+    {
+      "path": ".cache/p4-design/PLAN.md",
+      "sha256": "e2b89ffaa86f7a725ac9f8722cb40acba716f0dfcf86495fc7923485ae02d164"
+    },
+    {
+      "path": ".cache/p5-design/PLAN.md",
+      "sha256": "d89bdc11cbe75db335600f370718db711addc1f9de7547673d20bbfba7db30b2"
+    }
+  ],
+  "preserve": [
+    "single original RiskEngine and financial writer",
+    "all actual ceilings/working limits/kill/freshness/slippage/NO_TRADE semantics",
+    "authenticated history and actual registered journal wait",
+    "same-root/task/writer/clock ownership and physical retirement",
+    "durable FULL/recovery and external validation",
+    "all current import contract rows/negative fixtures and phase gates"
+  ],
+  "actions": {
+    "source_edits": false,
+    "product_imports": false,
+    "tests_or_gates": false,
+    "SSH_or_native": false,
+    "sync_or_commits": false,
+    "cache_json_only": true
+  },
+  "next_action": "Parent may prepare minimal cache proposal against the actual chosen source head, preserving measured behavior; P5 owner controls any real source adoption. Current changing source requires exact-head binding and normal review/official affected qualification, not another contract waiver."
+}

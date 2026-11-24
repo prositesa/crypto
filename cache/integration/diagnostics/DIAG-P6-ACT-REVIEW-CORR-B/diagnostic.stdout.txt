@@ -1,0 +1,109 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/deploy/test_sbox_release.py::test_actual_same_uid_socket_path_replacement_cannot_report_local_listener_health tests/unit/deploy/test_sbox_release.py::test_data_owned_job_refuses_before_fork_when_its_own_budget_or_stop_has_ended tests/unit/deploy/test_sbox_release.py::test_data_connected_peer_never_sends_after_absolute_deadline_or_cancel[connect-plain-expired] tests/unit/deploy/test_sbox_release.py::test_data_connected_peer_never_sends_after_absolute_deadline_or_cancel[connect-rights-expired] tests/unit/deploy/test_sbox_release.py::test_data_connected_peer_never_sends_after_absolute_deadline_or_cancel[first-rights-expired] tests/unit/deploy/test_sbox_release.py::test_data_connected_peer_never_sends_after_absolute_deadline_or_cancel[connect-plain-cancelled] tests/unit/deploy/test_sbox_release.py::test_data_connected_peer_never_sends_after_absolute_deadline_or_cancel[connect-rights-cancelled] tests/unit/deploy/test_sbox_release.py::test_data_connected_peer_never_sends_after_absolute_deadline_or_cancel[first-rights-cancelled]
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/deploy/test_sbox_release.py::test_actual_same_uid_socket_path_replacement_cannot_report_local_listener_health", "kind": "failed", "fingerprint": "cfd5f6a9ea3b61f08f029bc1be5d78fc2910605082cde9ade8a462e28b731cb4", "lines": ["E   Failed: DID NOT RAISE ServerError"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/deploy/test_sbox_release.py::test_data_owned_job_refuses_before_fork_when_its_own_budget_or_stop_has_ended[expired]", "kind": "failed", "fingerprint": "c942e0582f23928cdb910be0c26f05c03fde8cd221dc56ff691e25a733fc5bd8", "lines": ["E   RuntimeError: public forbidden fork effect"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/deploy/test_sbox_release.py::test_data_owned_job_refuses_before_fork_when_its_own_budget_or_stop_has_ended[cancelled]", "kind": "failed", "fingerprint": "c942e0582f23928cdb910be0c26f05c03fde8cd221dc56ff691e25a733fc5bd8", "lines": ["E   RuntimeError: public forbidden fork effect"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/deploy/test_sbox_release.py::test_data_connected_peer_never_sends_after_absolute_deadline_or_cancel[connect-plain-expired]", "kind": "failed", "fingerprint": "17a3464d5a4f18d5af9d6abb17004656325041e32334bdf2077d1351a08c3ff5", "lines": ["E   assert not bytearray(b'\\x00\\x00\\x00,{\"payload\":{},\"v\":1,\"verb\":\"release.health\"}')"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/deploy/test_sbox_release.py::test_data_connected_peer_never_sends_after_absolute_deadline_or_cancel[connect-rights-expired]", "kind": "failed", "fingerprint": "17a3464d5a4f18d5af9d6abb17004656325041e32334bdf2077d1351a08c3ff5", "lines": ["E   assert not bytearray(b'\\x00\\x00\\x00,{\"payload\":{},\"v\":1,\"verb\":\"release.health\"}')"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/deploy/test_sbox_release.py::test_data_connected_peer_never_sends_after_absolute_deadline_or_cancel[first-rights-expired]", "kind": "failed", "fingerprint": "f23ab33b9a637d289ecdb58468bf7b64c76b9b43505706d72527eb264eec1ca8", "lines": ["E   assert 48 == 1", "E    +  where 48 = len(bytearray(b'\\x00\\x00\\x00,{\"payload\":{},\"v\":1,\"verb\":\"release.health\"}'))"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/deploy/test_sbox_release.py::test_data_connected_peer_never_sends_after_absolute_deadline_or_cancel[connect-plain-cancelled]", "kind": "failed", "fingerprint": "17a3464d5a4f18d5af9d6abb17004656325041e32334bdf2077d1351a08c3ff5", "lines": ["E   assert not bytearray(b'\\x00\\x00\\x00,{\"payload\":{},\"v\":1,\"verb\":\"release.health\"}')"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/deploy/test_sbox_release.py::test_data_connected_peer_never_sends_after_absolute_deadline_or_cancel[connect-rights-cancelled]", "kind": "failed", "fingerprint": "17a3464d5a4f18d5af9d6abb17004656325041e32334bdf2077d1351a08c3ff5", "lines": ["E   assert not bytearray(b'\\x00\\x00\\x00,{\"payload\":{},\"v\":1,\"verb\":\"release.health\"}')"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/deploy/test_sbox_release.py::test_data_connected_peer_never_sends_after_absolute_deadline_or_cancel[first-rights-cancelled]", "kind": "failed", "fingerprint": "f23ab33b9a637d289ecdb58468bf7b64c76b9b43505706d72527eb264eec1ca8", "lines": ["E   assert 48 == 1", "E    +  where 48 = len(bytearray(b'\\x00\\x00\\x00,{\"payload\":{},\"v\":1,\"verb\":\"release.health\"}'))"]}
+                                                                [100%]
+=================================== FAILURES ===================================
+_ test_actual_same_uid_socket_path_replacement_cannot_report_local_listener_health _
+tests/unit/deploy/test_sbox_release.py:467: in test_actual_same_uid_socket_path_replacement_cannot_report_local_listener_health
+    with pytest.raises(ServerError, match="local listener identity differs"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ServerError
+_ test_data_owned_job_refuses_before_fork_when_its_own_budget_or_stop_has_ended[expired] _
+tests/unit/deploy/test_sbox_release.py:365: in test_data_owned_job_refuses_before_fork_when_its_own_budget_or_stop_has_ended
+    owner._owned_job(
+deploy/router/sbox_release.py:395: in _owned_job
+    child = k._fork_exec(argv, Path("/"), _ENV, incoming, helper_group=group, metadata=metadata)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/deploy/test_sbox_release.py:348: in forbidden_fork
+    raise RuntimeError("public forbidden fork effect")
+E   RuntimeError: public forbidden fork effect
+_ test_data_owned_job_refuses_before_fork_when_its_own_budget_or_stop_has_ended[cancelled] _
+tests/unit/deploy/test_sbox_release.py:365: in test_data_owned_job_refuses_before_fork_when_its_own_budget_or_stop_has_ended
+    owner._owned_job(
+deploy/router/sbox_release.py:395: in _owned_job
+    child = k._fork_exec(argv, Path("/"), _ENV, incoming, helper_group=group, metadata=metadata)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/deploy/test_sbox_release.py:348: in forbidden_fork
+    raise RuntimeError("public forbidden fork effect")
+E   RuntimeError: public forbidden fork effect
+_ test_data_connected_peer_never_sends_after_absolute_deadline_or_cancel[connect-plain-expired] _
+tests/unit/deploy/test_sbox_release.py:780: in test_data_connected_peer_never_sends_after_absolute_deadline_or_cancel
+    assert_wire_data(window, fault, received, rights)
+tests/unit/deploy/test_sbox_release.py:693: in assert_wire_data
+    assert not received
+E   assert not bytearray(b'\x00\x00\x00,{"payload":{},"v":1,"verb":"release.health"}')
+_ test_data_connected_peer_never_sends_after_absolute_deadline_or_cancel[connect-rights-expired] _
+tests/unit/deploy/test_sbox_release.py:780: in test_data_connected_peer_never_sends_after_absolute_deadline_or_cancel
+    assert_wire_data(window, fault, received, rights)
+tests/unit/deploy/test_sbox_release.py:693: in assert_wire_data
+    assert not received
+E   assert not bytearray(b'\x00\x00\x00,{"payload":{},"v":1,"verb":"release.health"}')
+_ test_data_connected_peer_never_sends_after_absolute_deadline_or_cancel[first-rights-expired] _
+tests/unit/deploy/test_sbox_release.py:780: in test_data_connected_peer_never_sends_after_absolute_deadline_or_cancel
+    assert_wire_data(window, fault, received, rights)
+tests/unit/deploy/test_sbox_release.py:690: in assert_wire_data
+    assert len(received) == 1
+E   assert 48 == 1
+E    +  where 48 = len(bytearray(b'\x00\x00\x00,{"payload":{},"v":1,"verb":"release.health"}'))
+_ test_data_connected_peer_never_sends_after_absolute_deadline_or_cancel[connect-plain-cancelled] _
+tests/unit/deploy/test_sbox_release.py:780: in test_data_connected_peer_never_sends_after_absolute_deadline_or_cancel
+    assert_wire_data(window, fault, received, rights)
+tests/unit/deploy/test_sbox_release.py:693: in assert_wire_data
+    assert not received
+E   assert not bytearray(b'\x00\x00\x00,{"payload":{},"v":1,"verb":"release.health"}')
+_ test_data_connected_peer_never_sends_after_absolute_deadline_or_cancel[connect-rights-cancelled] _
+tests/unit/deploy/test_sbox_release.py:780: in test_data_connected_peer_never_sends_after_absolute_deadline_or_cancel
+    assert_wire_data(window, fault, received, rights)
+tests/unit/deploy/test_sbox_release.py:693: in assert_wire_data
+    assert not received
+E   assert not bytearray(b'\x00\x00\x00,{"payload":{},"v":1,"verb":"release.health"}')
+_ test_data_connected_peer_never_sends_after_absolute_deadline_or_cancel[first-rights-cancelled] _
+tests/unit/deploy/test_sbox_release.py:780: in test_data_connected_peer_never_sends_after_absolute_deadline_or_cancel
+    assert_wire_data(window, fault, received, rights)
+tests/unit/deploy/test_sbox_release.py:690: in assert_wire_data
+    assert len(received) == 1
+E   assert 48 == 1
+E    +  where 48 = len(bytearray(b'\x00\x00\x00,{"payload":{},"v":1,"verb":"release.health"}'))
+=========================== short test summary info ============================
+FAILED tests/unit/deploy/test_sbox_release.py::test_actual_same_uid_socket_path_replacement_cannot_report_local_listener_health
+FAILED tests/unit/deploy/test_sbox_release.py::test_data_owned_job_refuses_before_fork_when_its_own_budget_or_stop_has_ended[expired]
+FAILED tests/unit/deploy/test_sbox_release.py::test_data_owned_job_refuses_before_fork_when_its_own_budget_or_stop_has_ended[cancelled]
+FAILED tests/unit/deploy/test_sbox_release.py::test_data_connected_peer_never_sends_after_absolute_deadline_or_cancel[connect-plain-expired]
+FAILED tests/unit/deploy/test_sbox_release.py::test_data_connected_peer_never_sends_after_absolute_deadline_or_cancel[connect-rights-expired]
+FAILED tests/unit/deploy/test_sbox_release.py::test_data_connected_peer_never_sends_after_absolute_deadline_or_cancel[first-rights-expired]
+FAILED tests/unit/deploy/test_sbox_release.py::test_data_connected_peer_never_sends_after_absolute_deadline_or_cancel[connect-plain-cancelled]
+FAILED tests/unit/deploy/test_sbox_release.py::test_data_connected_peer_never_sends_after_absolute_deadline_or_cancel[connect-rights-cancelled]
+FAILED tests/unit/deploy/test_sbox_release.py::test_data_connected_peer_never_sends_after_absolute_deadline_or_cancel[first-rights-cancelled]
+9 failed in 0.92s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-24T12:09:37.818853+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 81672, "steps": {"snapshot": {"exit": 0, "seconds": 95.3, "tail": "{\"files\": 2818, \"directories\": 212, \"skipped\": 0}", "files": 2818, "directories": 212, "skipped": 0}, "install": {"exit": 0, "seconds": 2.0, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 2.4, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 9}, "deselected": 0, "failures": [{"id": "tests/unit/deploy/test_sbox_release.py::test_actual_same_uid_socket_path_replacement_cannot_report_local_listener_health", "kind": "failed", "fingerprint": "cfd5f6a9ea3b61f08f029bc1be5d78fc2910605082cde9ade8a462e28b731cb4", "lines": ["E   Failed: DID NOT RAISE ServerError"]}, {"id": "tests/unit/deploy/test_sbox_release.py::test_data_owned_job_refuses_before_fork_when_its_own_budget_or_stop_has_ended[expired]", "kind": "failed", "fingerprint": "c942e0582f23928cdb910be0c26f05c03fde8cd221dc56ff691e25a733fc5bd8", "lines": ["E   RuntimeError: public forbidden fork effect"]}, {"id": "tests/unit/deploy/test_sbox_release.py::test_data_owned_job_refuses_before_fork_when_its_own_budget_or_stop_has_ended[cancelled]", "kind": "failed", "fingerprint": "c942e0582f23928cdb910be0c26f05c03fde8cd221dc56ff691e25a733fc5bd8", "lines": ["E   RuntimeError: public forbidden fork effect"]}, {"id": "tests/unit/deploy/test_sbox_release.py::test_data_connected_peer_never_sends_after_absolute_deadline_or_cancel[connect-plain-expired]", "kind": "failed", "fingerprint": "17a3464d5a4f18d5af9d6abb17004656325041e32334bdf2077d1351a08c3ff5", "lines": ["E   assert not bytearray(b'\\x00\\x00\\x00,{\"payload\":{},\"v\":1,\"verb\":\"release.health\"}')"]}, {"id": "tests/unit/deploy/test_sbox_release.py::test_data_connected_peer_never_sends_after_absolute_deadline_or_cancel[connect-rights-expired]", "kind": "failed", "fingerprint": "17a3464d5a4f18d5af9d6abb17004656325041e32334bdf2077d1351a08c3ff5", "lines": ["E   assert not bytearray(b'\\x00\\x00\\x00,{\"payload\":{},\"v\":1,\"verb\":\"release.health\"}')"]}, {"id": "tests/unit/deploy/test_sbox_release.py::test_data_connected_peer_never_sends_after_absolute_deadline_or_cancel[first-rights-expired]", "kind": "failed", "fingerprint": "f23ab33b9a637d289ecdb58468bf7b64c76b9b43505706d72527eb264eec1ca8", "lines": ["E   assert 48 == 1", "E    +  where 48 = len(bytearray(b'\\x00\\x00\\x00,{\"payload\":{},\"v\":1,\"verb\":\"release.health\"}'))"]}, {"id": "tests/unit/deploy/test_sbox_release.py::test_data_connected_peer_never_sends_after_absolute_deadline_or_cancel[connect-plain-cancelled]", "kind": "failed", "fingerprint": "17a3464d5a4f18d5af9d6abb17004656325041e32334bdf2077d1351a08c3ff5", "lines": ["E   assert not bytearray(b'\\x00\\x00\\x00,{\"payload\":{},\"v\":1,\"verb\":\"release.health\"}')"]}, {"id": "tests/unit/deploy/test_sbox_release.py::test_data_connected_peer_never_sends_after_absolute_deadline_or_cancel[connect-rights-cancelled]", "kind": "failed", "fingerprint": "17a3464d5a4f18d5af9d6abb17004656325041e32334bdf2077d1351a08c3ff5", "lines": ["E   assert not bytearray(b'\\x00\\x00\\x00,{\"payload\":{},\"v\":1,\"verb\":\"release.health\"}')"]}, {"id": "tests/unit/deploy/test_sbox_release.py::test_data_connected_peer_never_sends_after_absolute_deadline_or_cancel[first-rights-cancelled]", "kind": "failed", "fingerprint": "f23ab33b9a637d289ecdb58468bf7b64c76b9b43505706d72527eb264eec1ca8", "lines": ["E   assert 48 == 1", "E    +  where 48 = len(bytearray(b'\\x00\\x00\\x00,{\"payload\":{},\"v\":1,\"verb\":\"release.health\"}'))"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through
+  - failed: tests/unit/deploy/test_sbox_release.py::test_actual_same_uid_socket_path_replacement_cannot_report_local_listener_health
+  - failed: tests/unit/deploy/test_sbox_release.py::test_data_owned_job_refuses_before_fork_when_its_own_budget_or_stop_has_ended[expired]
+  - failed: tests/unit/deploy/test_sbox_release.py::test_data_owned_job_refuses_before_fork_when_its_own_budget_or_stop_has_ended[cancelled]
+  - failed: tests/unit/deploy/test_sbox_release.py::test_data_connected_peer_never_sends_after_absolute_deadline_or_cancel[connect-plain-expired]
+  - failed: tests/unit/deploy/test_sbox_release.py::test_data_connected_peer_never_sends_after_absolute_deadline_or_cancel[connect-rights-expired]
+  - failed: tests/unit/deploy/test_sbox_release.py::test_data_connected_peer_never_sends_after_absolute_deadline_or_cancel[first-rights-expired]
+  - failed: tests/unit/deploy/test_sbox_release.py::test_data_connected_peer_never_sends_after_absolute_deadline_or_cancel[connect-plain-cancelled]
+  - failed: tests/unit/deploy/test_sbox_release.py::test_data_connected_peer_never_sends_after_absolute_deadline_or_cancel[connect-rights-cancelled]
+  - failed: tests/unit/deploy/test_sbox_release.py::test_data_connected_peer_never_sends_after_absolute_deadline_or_cancel[first-rights-cancelled]
+RED DIAG-P6-ACT-REVIEW-CORR-B: pytest-B: 11 finding(s)

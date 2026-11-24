@@ -1,0 +1,110 @@
+{
+  "format": "p7.native55-e0c1-command-plan.v1",
+  "status": "PREPARED_ONLY_TEST2_HELD_AWAIT_ACTUAL_TERMINAL_RETIREMENT",
+  "head": "e0c10669109c7e1dc6a8dc187b2ff7910f46bac0",
+  "base": "4177daafeb8bc5ec4c1b5c1b890641a857508b29",
+  "source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p7-native55-source-e0c1-20261124",
+  "label": "DIAG-P7-NATIVE55-E0C1-TEST2-20261124",
+  "driver": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\native55-execution\\e0c1-prepared-20261124\\run_native55.py",
+  "driver_sha256": "0e7ff17eeb239c3b26b1c2873a2b9f021aa955c0e896f8d5b0a2db2a8e5e54df",
+  "template": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\native55-execution\\81dd\\run_native55.py",
+  "template_sha256": "6b93d9de472f17de343151236c5252a5df620bd5581a9c0c09d4983c4dc9025e",
+  "prerequisite_audit": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\native55-execution\\e0c1-prepared-20261124\\PREREQUISITE_AUDIT.json",
+  "prerequisite_audit_sha256": "3d059c12c54a5db88f21b44e47c6b1f94b25244e40aec5904f64995dcaf018af",
+  "static_proof": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\native55-execution\\e0c1-prepared-20261124\\STATIC_PROOF.json",
+  "static_proof_sha256": "ab319720e14f800812e87ae7358c682cc4f14b6e179dfd29ad8f57f75f2b3422",
+  "x86": {
+    "B": {
+      "passed": 1598,
+      "archive_sha256": "1c0e04a8abfc973a8320b2a8ec8842dd08fcf9935c73aba693427ff26701ed77",
+      "result": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\P7-NATIVE55-E0C1-B-20261124\\result.json"
+    },
+    "A": {
+      "passed": 133,
+      "archive_sha256": "b8634044c0ccad8f70cc6a9b97e547d853462cb051ea7eb4f8b18fba1d66b1f6",
+      "result": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\P7-NATIVE55-E0C1-A-20261124\\result.json"
+    }
+  },
+  "existing_review": {
+    "sha256": "4ed8c12286f143610ea089b3f985630d91051673b901d89c477093d0b14b0be3",
+    "status": "SOURCE_CLOSED_0_BOUNDED_FIXTURE_PIN_EXTENSION",
+    "scope": "Existing same integrated review extends fixture pin/helper-contract only; original native main/production installer/other ten source pins unchanged, inherited CLOSED0 reused. No fresh full-source-review claim."
+  },
+  "official_command": [
+    "router-pytest",
+    "--leg",
+    "B",
+    "--root-control",
+    "cli-installed",
+    "--target",
+    "test2",
+    "--label",
+    "DIAG-P7-NATIVE55-E0C1-TEST2-20261124"
+  ],
+  "parent_execution_argv_after_actual_retirement_only": [
+    "C:/Python314/python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\native55-execution\\e0c1-prepared-20261124\\run_native55.py",
+    "--label",
+    "DIAG-P7-NATIVE55-E0C1-TEST2-20261124",
+    "--x86-b-result",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\P7-NATIVE55-E0C1-B-20261124\\result.json",
+    "--x86-a-result",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\P7-NATIVE55-E0C1-A-20261124\\result.json",
+    "--retirement-evidence",
+    "<actual-parent-owned-disposition-area>/evidence",
+    "--retirement-archive",
+    "<actual-official-retirement-archive.zip>",
+    "--retirement-archive-sha256",
+    "<actual-byte-verified-retirement-archive-sha256>",
+    "--retirement-source-head",
+    "<actual-qualified-adopted-retirement-repair-40hex-head>",
+    "--execute"
+  ],
+  "retirement": {
+    "status": "ACTUAL_TERMINAL_PROOF_NOT_AVAILABLE",
+    "required_files": [
+      "evidence/census.json",
+      "evidence/retire-report.json",
+      "evidence/retire.log"
+    ],
+    "require_actual_retire_report": "RETIRED, exact historical run/test2/dev27/ino36966953, namespace_removed=true, census SHA and same actual repair head/native program",
+    "require_actual_native_output": [
+      "ROOT-ROLE-NAMESPACE-REMOVED",
+      "CLI-INCIDENT-RETIRED <exact canonical actual expected record>"
+    ],
+    "require_archive": "Parent-supplied actual byte-verified official archive; unique members ending evidence/{census.json,retire-report.json,retire.log}, exact bytes equal live saved evidence",
+    "wrapper_authority": false,
+    "manual_release_flag": false,
+    "old_creation_or_census_only_sufficient": false,
+    "new_census_or_recovery_by_driver": false
+  },
+  "preserved_contracts": {
+    "Root_UID_capabilities": true,
+    "closed_target": "test2",
+    "target_mapping": {
+      "P5": "test3",
+      "P6": "test",
+      "P7": "test2"
+    },
+    "live_target_and_lock_admission": "Original official courier remains authority, never proof wrapper or stale census",
+    "native_product_deadlines": "Original exact e0c1 controller unchanged",
+    "official_receipt_freeze_archive_cleanup": true,
+    "archive_owner": "Canonical .cache/linux-gate/<label> via original qualify.archive_logs(output,CANON,label)",
+    "cleanup": "Original qualify.cleanup only after proven terminal component, namespace removed, unchanged clean frozen source. Preserve uncertainty/old INFRA.",
+    "public_load_memory": "Original fixed cat /proc/loadavg /proc/meminfo before/after, UTC at reads, timeout15s, outside product horizon, no peak/causal performance claim",
+    "wheels": "Reuse fixed-placement metadata; no wheel content/hash read here. Original courier validates actual live inputs once."
+  },
+  "native_jobs_requested_when_parent_dispatches": 1,
+  "native_jobs_launched": 0,
+  "ssh_calls": 0,
+  "wheel_content_reads": 0,
+  "source_edits": false,
+  "product_imports": 0,
+  "product_tests": 0,
+  "production_release_accepted": false,
+  "pytest_leg_accepted": false,
+  "phase_accepted": false,
+  "runtime": "UNRUN",
+  "dispatch_allowed": false
+}

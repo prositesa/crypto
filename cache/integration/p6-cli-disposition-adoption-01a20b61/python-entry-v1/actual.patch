@@ -1,0 +1,13 @@
+diff --git a/scripts/linux_cli_incident_retire.py b/scripts/linux_cli_incident_retire.py
+index a0338bb8c5..c9258f584e 100644
+--- a/scripts/linux_cli_incident_retire.py
++++ b/scripts/linux_cli_incident_retire.py
+@@ -855,7 +855,7 @@ def command(phase: str, *, census_sha256: str | None, source_head: str) -> str:
+     return shlex.join(
+         (
+             "exec",
+-            "/usr/local/bin/python3",
++            "/usr/local/bin/python3.14",
+             "-I",
+             "-S",
+             "-B",

@@ -1,0 +1,67 @@
+{
+  "format": "p6.integrated-independent-review.v1",
+  "recorded_at_utc": "2026-11-24T12:06:53.447663+00:00",
+  "reviewer": "/root/p6_integrated_review",
+  "logical_review": "Bounded continuation of same independent integrated Phase6 privileged source review",
+  "status": "SOURCE_CLOSED_0",
+  "scope": {
+    "base": "bf5a53f5c4c49368203296eec7c5d4f1e86b4d9d",
+    "head": "f2402b80f09f614f7b59023e8e8e858cf2ea6e44",
+    "path": "scripts/linux_cli_incident_retire.py",
+    "before_sha256": "eab404e238b4a3d0db66ac2b388b177f5f1eec970aff5095914bc76fff5d878e",
+    "after_sha256": "9d66cd9080058bdaad971532f7891b4c36a3938662c49f04125f1b3045bd89c1",
+    "before_git_blob": "a0338bb8c583f8b597a162ae6e76a10473e2e6bf",
+    "after_git_blob": "c9258f584e4e37aaadbc35bc4660b0cab9f5a650",
+    "actual_changed_paths": [
+      "docs/HANDOFF.md",
+      "docs/spec/mistakes-ledger.md",
+      "scripts/linux_cli_incident_retire.py"
+    ],
+    "guard_sha256": "5f683c5216d5c5a1d7559f006264b8bce6e9b60aee88fdd494414edfb6951eff",
+    "patch_sha256": "298e71d8e0fd97f3d70c72c6cadfb328caef034f76f87fe523afe827e991f3fb"
+  },
+  "observations": {
+    "raw_inverse_exact_one_literal": true,
+    "command_line": 858,
+    "outer_interpreter": "/usr/local/bin/python3.14",
+    "official_gate_ROUTER_PYTHON": "/usr/local/bin/python3.14",
+    "native_program_sha256": "5053bb040b0557e1dd5036fa86471a6a1b1f3ef6938c069f9a3be2fb1164150d",
+    "native_program_bytes": 21192,
+    "complete_native_payload_exact_held": true,
+    "historical80573_8bcc_archive_binding_held": true,
+    "other3_disposition_files_exact": [
+      {
+        "path": "scripts/linux_gate.py",
+        "sha256": "854626655ce5b20df837f6f60978be718eb6f5bace1d22dfb8b11cffb626844c",
+        "git_blob": "a9a01011caa685821ee15d7b33755fbe770a1c97"
+      },
+      {
+        "path": "tests/unit/scaffold/test_linux_cli_incident_retire.py",
+        "sha256": "3931531c7e01903b5abcb74450c712243fd7073b0f60d9eab392cb59b0f86d20",
+        "git_blob": "ce7c29071b9ff7e1250efe21e7ad6db33bcaed1a"
+      },
+      {
+        "path": "tests/unit/scaffold/test_linux_gate_retire.py",
+        "sha256": "a3321264d98dc2d65a144b9074462942b683b4d09f4e1672d22c241650d3f75e",
+        "git_blob": "2f2184f352e24ca0bd58a30be90d454d0a0b3679"
+      }
+    ],
+    "original_closed_test2_purpose_and_all_phase_census_ACK_freshness_FD_PID_namespace_lock_deadline_marker_ordering_guards_held": true
+  },
+  "prior_review": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-cli-disposition-adoption-01a20b61\\v1\\independent-review.json",
+    "sha256": "20675b9897b8a635c8916f0b966ff0fc5590b99eb63d1f8e0b5d9fadfc19913a",
+    "reuse": "All unmodified privileged program and official gate/test contracts from bf5 source review reused; original actual archive verification remains historical evidence."
+  },
+  "findings": [],
+  "acceptance_limits": {
+    "reviewer_runtime_producttests_native_SSH_census_ACK_retire": "NOT_PERFORMED",
+    "P7_reported_original_A": "45PASS_2FAIL preserved; not current GREEN and not independently rerun here",
+    "shared_pregate_policy": "Old exact consumer SHA must fail closed for new bytes; subsequent actual policy update and actual negative controls require same-review continuation",
+    "current_native_facts": "UNKNOWN",
+    "test2": "HELD",
+    "Root_ACK": "NOT_GIVEN",
+    "native_default_phase_release_deploy": "OPEN",
+    "Source35_and_actual_TLS43": "SEPARATE_OPEN_SCOPE"
+  }
+}

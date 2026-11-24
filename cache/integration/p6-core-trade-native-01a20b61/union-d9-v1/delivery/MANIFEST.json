@@ -1,0 +1,180 @@
+{
+  "status": "CACHE_ONLY_CONTEXTUAL_UNION_PREPARED_STATIC_GREEN_RUNTIME_UNRUN",
+  "source_adopted": false,
+  "root_main_joined": false,
+  "source_owner_lease": "PENDING_ROOT_DURABLE_SIGNAL",
+  "coherent_context_head": "f7e33d38ccfdae2ef12a49d930464aa85691e3a7",
+  "context_base": "d9e9a9a04cc279dba4cfe2236d7296b07044f8e4",
+  "docs_source_equivalent": "38dc1c03c40dce3b2a6711bf06ab07b3023fd698",
+  "all7_preimages_equal_d9_f7": true,
+  "files": [
+    {
+      "path": "scripts/linux_core_trade_control.py",
+      "before_sha256": "NEW_PATH",
+      "after_sha256": "edf5621d875ad1ad51319bf468b5fe6cb020fe87e1ff06e8f24a2f39c1e2e44b",
+      "after_bytes": 27915
+    },
+    {
+      "path": "scripts/linux_gate.py",
+      "before_sha256": "45546cf9d12b9622b1c1be7c278afc85ba70569d5ecaf487f044c4a116b9c646",
+      "after_sha256": "73dc420636b899e88ccb439fe97412398dca9bdf75d174ba5db836696c79fab7",
+      "after_bytes": 434801
+    },
+    {
+      "path": "scripts/linux_si9_root_control.py",
+      "before_sha256": "2eed1b037d24ec33dbf799c3fe978ca0cb3468e44c34dca55c25705a020ae09c",
+      "after_sha256": "c82336dcf3e8f57d326b16145471980bb023df780ed5156084cb2fb1e0aa9f6f",
+      "after_bytes": 200827
+    },
+    {
+      "path": "tests/unit/scaffold/test_linux_brain_cli_control.py",
+      "before_sha256": "NEW_PATH",
+      "after_sha256": "f5180617b94aab6fad0fae585bb1fc269a9f42abf1348d46b600884f92270de6",
+      "after_bytes": 4622
+    },
+    {
+      "path": "tests/unit/scaffold/test_linux_gate_precondition.py",
+      "before_sha256": "cd9e3a429e151c8fb0610a3a1cb09600bb7c43afedf80ef7fe462dfc70090dd6",
+      "after_sha256": "62117a813397b0e21b15c8283852148f738d4dce11526ea7979f4ca456abc1c4",
+      "after_bytes": 105731
+    },
+    {
+      "path": "tests/unit/scaffold/test_linux_gate_retire.py",
+      "before_sha256": "a3321264d98dc2d65a144b9074462942b683b4d09f4e1672d22c241650d3f75e",
+      "after_sha256": "b2fc514e17528524ca6037cda93325acaeef32072c2491074fbb6171ecebd35e",
+      "after_bytes": 70709
+    },
+    {
+      "path": "tests/unit/scaffold/test_linux_gate_router.py",
+      "before_sha256": "f76c275ab1b4ef028b413326d03b4132ea8f449bfc4697b412f9bba0b889a776",
+      "after_sha256": "840a6d5826b24b4f114491d892661819d705e7e0abb28e4c2c0019d70d512cf5",
+      "after_bytes": 217068
+    }
+  ],
+  "patch": "native-case-union-F7.full.patch",
+  "patch_sha256": "b691fab790f7e9bb7763094c0c7c12d3be3190b05857fbba4f752b3b8ccfe14c",
+  "inputs": {
+    "Core183d_manifest_sha256": "183d13bf1001e53202db3c76c5e2067248c38fdc8c218e954c689fd95d6082e5",
+    "P7_SOURCE_PACKAGE_sha256": "a73a284de1ff1fe7df15536ba0bd4fb31eafdb04d02540a54c1daef9bea4d56e",
+    "P7_patch_sha256": "d79c31a752ca7d1cd2f481a3720891277f5bdf7d9488b942d4166c98a396687e",
+    "activation_import_adapter_sha256": "a32ad111d5a702796549203ee6daa6fec20cfc9deb1011c945d0b340e6af4b2c",
+    "activation35_actual_source_guard_sha256": "537eb9393f938f39170df96670c4fe0158be79d1e0d1d288702ae5c8f48f2589",
+    "actual_controls_sha256": "9bdd0135d628176c6373a390d9d37d8e90e2cafb59ca1acc9a6b9696fcdd1933"
+  },
+  "static": {
+    "Ruff": "GREEN7",
+    "format": "GREEN7",
+    "strict_Mypy": "GREEN7 normal imports, no incremental, actual f7 shadow",
+    "Case_registry": [
+      "sbox-installed-role",
+      "sbox-installed-metadata",
+      "sbox-installed-adv12",
+      "cli-installed",
+      "brain-cli-installed",
+      "core-trade"
+    ],
+    "protected_gate_nodes_byteheld": 21,
+    "current_source_hash_consumers": 4,
+    "historical80573_8bcc": "UNCHANGED",
+    "actual_closure_modules": 293,
+    "wheels": 20,
+    "native_ELF_data_members": 4,
+    "metadata_dependency_missing": 0,
+    "Windows_product_tests": 0
+  },
+  "native": {
+    "Core_scenarios": 10,
+    "target": "test only /172.31.0.3",
+    "leg": "B only",
+    "args": "none",
+    "UID_GID": [
+      0,
+      0,
+      0
+    ],
+    "caps": "all0, groups=[], NNP1",
+    "peer": "actual default CoreServer allowset and SO_PEERCRED; no patch",
+    "lifetime": "existing native180s +2s owned retirement; own child session/PDEATHSIG/reportFD4",
+    "runtime": "UNRUN",
+    "whole_Hub_Portal_phase_accepted": false
+  },
+  "adoption_requires": [
+    "Root durable source lease, local claim/normal sync and exact clean head preflight",
+    "actual activation35 plus exact four-name adapter must remain coherent",
+    "guard all before hashes, preserve incident/disposition and current independent source changes",
+    "integrated independent review and official affected x86 B/A before native",
+    "actual closed native job on dedicated phase target, native timing/router load and owned cleanup"
+  ],
+  "proofs": [
+    {
+      "path": "CACHE-PATCH-ROUNDTRIP.json",
+      "sha256": "ce41024294e29712dd2d55428ded0847953ef565f7575ed014303d378bf6db54",
+      "bytes": 282
+    },
+    {
+      "path": "native-case-union-F7.full.patch",
+      "sha256": "b691fab790f7e9bb7763094c0c7c12d3be3190b05857fbba4f752b3b8ccfe14c",
+      "bytes": 116305
+    },
+    {
+      "path": "README.txt",
+      "sha256": "76168727ab94ce7d9b8a7ad7b9dd268bb071c25dd5eab17ce769367f26e589d9",
+      "bytes": 3281
+    },
+    {
+      "path": "SOURCE-GUARD-PROOF.json",
+      "sha256": "901ca5dc8e4e8e5f2163c59844d6346fba4e4335b3eb07bdfb6d1e84033088ba",
+      "bytes": 5584
+    },
+    {
+      "path": "static/ACTUAL-WHEELS-CLOSURE.json",
+      "sha256": "d61931b003af03b77d6b4958937ded1bb023554f2b898b91f0cf13c84c0d2b82",
+      "bytes": 6359
+    },
+    {
+      "path": "static/CONTEXT-F7.json",
+      "sha256": "f47cf54512315578bea1d2f592237bffd747b3f65d141dc11c5a8d9d5f6e034a",
+      "bytes": 389
+    },
+    {
+      "path": "static/CONTEXT.json",
+      "sha256": "2bb5cf3387441962aaf5eafd1269b2afd474a3930009f208742c6191e299340b",
+      "bytes": 2322
+    },
+    {
+      "path": "static/CORE-ACTUAL-CLOSURE-F7.json",
+      "sha256": "d555d7e30dbd01422dbf13fd7d415883fd59c96a06d5cb89e8d3e56b315ce6e4",
+      "bytes": 66170
+    },
+    {
+      "path": "static/CORE-PUBLIC-METADATA-CHECK.json",
+      "sha256": "03815616cc31daf5e20a59ccb637ed8d376e7ce0d7c589320fbec46fc5470973",
+      "bytes": 291
+    },
+    {
+      "path": "static/FIRST-CONTEXT-REFUSAL.json",
+      "sha256": "8806b2df2197ff3aa21024b7078f09425242c858c510b63f6dc91df379b15abe",
+      "bytes": 353
+    },
+    {
+      "path": "static/FIRST-CORE-CONTEXT-REFUSAL.txt",
+      "sha256": "d4fd0893f793237a64eb13436d5d2da23711cd1c06178497abeea6cd678d9a5f",
+      "bytes": 509
+    },
+    {
+      "path": "static/MYPY-FINAL-F7.txt",
+      "sha256": "e2702f9afc4c0f80ff1e8624f77af7a7d2689ca184512114aae5967a76229ba8",
+      "bytes": 44
+    },
+    {
+      "path": "static/MYPY-FIRST-F7.txt",
+      "sha256": "e2702f9afc4c0f80ff1e8624f77af7a7d2689ca184512114aae5967a76229ba8",
+      "bytes": 44
+    },
+    {
+      "path": "static/STATIC-FIRST-F7.json",
+      "sha256": "e504b8f76bcbd3fe0246dc2796d1cf218b573c0061c980832b5212d12fc82603",
+      "bytes": 734
+    }
+  ]
+}

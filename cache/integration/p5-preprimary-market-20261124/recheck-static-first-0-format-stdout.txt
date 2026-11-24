@@ -1,0 +1,72 @@
+--- src/trader/sys/service/paper_financial_source.py
++++ src/trader/sys/service/paper_financial_source.py
+@@ -887,9 +887,10 @@
+         or at is None
+         or at >= original.spec.original.valid_until_utc_ns
+         or retired.spec != original.spec
+-        or any(item.binding is not None or item.events or item.conflicts for item in (
+-            original, retired, replacement
+-        ))
++        or any(
++            item.binding is not None or item.events or item.conflicts
++            for item in (original, retired, replacement)
++        )
+         or not _same_presend_hold(original, replacement)
+     ):
+         return None
+@@ -899,11 +900,27 @@
+ def _same_presend_hold(before: ReservationItem, after: ReservationItem) -> bool:
+     old, new = before.spec.original, after.spec.original
+     return before.spec.scope == after.spec.scope and (
+-        old.book, old.intent_id, old.key, old.trade_ref, old.direction, old.quantity,
+-        old.entry_price, old.stop_price, old.margin_asset, old.margin,
++        old.book,
++        old.intent_id,
++        old.key,
++        old.trade_ref,
++        old.direction,
++        old.quantity,
++        old.entry_price,
++        old.stop_price,
++        old.margin_asset,
++        old.margin,
+     ) == (
+-        new.book, new.intent_id, new.key, new.trade_ref, new.direction, new.quantity,
+-        new.entry_price, new.stop_price, new.margin_asset, new.margin,
++        new.book,
++        new.intent_id,
++        new.key,
++        new.trade_ref,
++        new.direction,
++        new.quantity,
++        new.entry_price,
++        new.stop_price,
++        new.margin_asset,
++        new.margin,
+     )
+ 
+ 
+@@ -919,7 +936,8 @@
+     original, retired, replacement = items
+     old = original.spec.original
+     parents = [
+-        receipt for receipt in receipts.values()
++        receipt
++        for receipt in receipts.values()
+         if receipt.answer.approval is not None
+         and receipt.answer.approval.reservation_id == old.reservation_id
+     ]
+@@ -2381,9 +2399,9 @@
+             source, machine, projection, "PAPER_SETTINGS_MARKET_COMPLETE_UNEXPOSED_CUT_REQUIRED"
+         )
+         old, current = projection.cut.inputs.reservation_ledger, projection.reservation_ledger
+-        if not _cut_reservations_still_reserved(old, current) and not _one_committed_presend_recheck(
+-            old, current, root.receipts
+-        ):
++        if not _cut_reservations_still_reserved(
++            old, current
++        ) and not _one_committed_presend_recheck(old, current, root.receipts):
+             raise NativePaperFinancialUnavailableError(
+                 "PAPER_SETTINGS_MARKET_COMPLETE_UNEXPOSED_CUT_REQUIRED"
+             )
+

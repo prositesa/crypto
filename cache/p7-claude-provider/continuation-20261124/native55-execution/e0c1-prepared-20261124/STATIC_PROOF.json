@@ -1,0 +1,102 @@
+{
+  "format": "p7.native55-e0c1-hostdriver.static-proof.v1",
+  "recorded_at_utc": "2026-11-24T11:58:28.694660+00:00",
+  "status": "AST_FULL_REPOSITORY_RUFF_STRICT_MYPY_AND_PLAN_ONLY_GREEN_TARGET_HELD",
+  "driver_sha256": "0e7ff17eeb239c3b26b1c2873a2b9f021aa955c0e896f8d5b0a2db2a8e5e54df",
+  "original_driver_sha256": "6b93d9de472f17de343151236c5252a5df620bd5581a9c0c09d4983c4dc9025e",
+  "prerequisite_audit_sha256": "3d059c12c54a5db88f21b44e47c6b1f94b25244e40aec5904f64995dcaf018af",
+  "ast_parse": true,
+  "original_official_api_calls_held": {
+    "run_receipted": true,
+    "archive_logs": true,
+    "cleanup": true
+  },
+  "original_component_terminal_predicate_held": true,
+  "checks": [
+    {
+      "name": "ruff",
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "check",
+        "--no-cache",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\pyproject.toml",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\native55-execution\\e0c1-prepared-20261124\\run_native55.py"
+      ],
+      "cwd": "C:\\Users\\NSDAA\\CRYPTO",
+      "exit": 0,
+      "stdout": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\native55-execution\\e0c1-prepared-20261124\\ruff.stdout.txt",
+      "stderr": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\native55-execution\\e0c1-prepared-20261124\\ruff.stderr.txt"
+    },
+    {
+      "name": "ruff-format",
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "format",
+        "--no-cache",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\pyproject.toml",
+        "--check",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\native55-execution\\e0c1-prepared-20261124\\run_native55.py"
+      ],
+      "cwd": "C:\\Users\\NSDAA\\CRYPTO",
+      "exit": 0,
+      "stdout": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\native55-execution\\e0c1-prepared-20261124\\ruff-format.stdout.txt",
+      "stderr": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\native55-execution\\e0c1-prepared-20261124\\ruff-format.stderr.txt"
+    },
+    {
+      "name": "mypy",
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-I",
+        "-m",
+        "mypy",
+        "--config-file",
+        "C:\\Users\\NSDAA\\CRYPTO\\pyproject.toml",
+        "--strict",
+        "--follow-imports",
+        "skip",
+        "--no-incremental",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\native55-execution\\e0c1-prepared-20261124\\mypy-cache",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\native55-execution\\e0c1-prepared-20261124\\run_native55.py"
+      ],
+      "cwd": "C:\\Users\\NSDAA\\CRYPTO",
+      "exit": 0,
+      "stdout": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\native55-execution\\e0c1-prepared-20261124\\mypy.stdout.txt",
+      "stderr": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\native55-execution\\e0c1-prepared-20261124\\mypy.stderr.txt"
+    },
+    {
+      "name": "plan-only",
+      "argv": [
+        "C:/Python314/python.exe",
+        "-I",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\native55-execution\\e0c1-prepared-20261124\\run_native55.py",
+        "--label",
+        "DIAG-P7-NATIVE55-E0C1-TEST2-20261124"
+      ],
+      "cwd": "C:\\Users\\NSDAA\\CRYPTO",
+      "exit": 0,
+      "stdout": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\native55-execution\\e0c1-prepared-20261124\\plan-only.stdout.txt",
+      "stderr": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\native55-execution\\e0c1-prepared-20261124\\plan-only.stderr.txt"
+    }
+  ],
+  "product_imports": 0,
+  "product_tests": 0,
+  "native_jobs_launched": 0,
+  "ssh_calls": 0,
+  "wheel_content_reads": 0,
+  "source_edits": false,
+  "new_source_review": false,
+  "actual_target_retirement_proof_available": false,
+  "dispatch_allowed": false,
+  "phase_accepted": false,
+  "runtime_acceptance": "UNRUN",
+  "retained_static_cache": "No cleanup attempted; preserve prior automatic cleanup refusal."
+}

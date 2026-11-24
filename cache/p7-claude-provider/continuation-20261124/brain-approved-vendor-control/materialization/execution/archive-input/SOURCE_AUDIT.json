@@ -1,0 +1,66 @@
+{
+  "format": "p7.approved-vendor-materialization-source-audit.v1",
+  "base": "4177daafeb8bc5ec4c1b5c1b890641a857508b29",
+  "old_qualified_source": "0eb40fd6b48ab87676304630aea007ffb550fb2f",
+  "rows": [
+    {
+      "path": "scripts/deploy/build_claude_bundle.py",
+      "old_qualified_sha256": "bc758690a3ecc75e810e8436bd288501e59a83c6d6b0ec2ebd7d86a269d318ef",
+      "base_sha256": "bc758690a3ecc75e810e8436bd288501e59a83c6d6b0ec2ebd7d86a269d318ef",
+      "byte_identical": true
+    },
+    {
+      "path": "scripts/deploy/verify_claude_bundle.py",
+      "old_qualified_sha256": "7df1eac3f6ffe53c398053ec51b0b9a34b5bc867dbaef2b442d4edb8a41a5a1a",
+      "base_sha256": "7df1eac3f6ffe53c398053ec51b0b9a34b5bc867dbaef2b442d4edb8a41a5a1a",
+      "byte_identical": true
+    },
+    {
+      "path": "scripts/linux-runner.Dockerfile",
+      "old_qualified_sha256": "23fd6428b283d635ec0d2557a2231a0419b03d392de72be14613f2bec2161edf",
+      "base_sha256": "23fd6428b283d635ec0d2557a2231a0419b03d392de72be14613f2bec2161edf",
+      "byte_identical": true
+    },
+    {
+      "path": "requirements.lock",
+      "old_qualified_sha256": "ec4bc709a410eb7d62fd3779f85a9c3cbaae0246374cb531a15d6f5f1bc7fbb9",
+      "base_sha256": "b663b6f78c2a4c0d600ac08ed1e01e3e50d8010188611d9dfdbc56aa45f66f98",
+      "byte_identical": false
+    },
+    {
+      "path": "requirements-dev.lock",
+      "old_qualified_sha256": "33182bebdb2df06c289e6d806a95e1340d0b76b96901b54ff1b6f7ae449cfa46",
+      "base_sha256": "abad368d815a2376cf3f04a07d92cac0a0616903ddd42aef41b867a2a43fe3a9",
+      "byte_identical": false
+    }
+  ],
+  "old_driver": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261117\\two_build.py",
+    "sha256": "6e3ba82e5e8499dccaec33b590499da993aac097e8a849efedc5a2c8d93f07c1",
+    "recorded_sha256": "6e3ba82e5e8499dccaec33b590499da993aac097e8a849efedc5a2c8d93f07c1"
+  },
+  "old_raw_log": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261117\\two-build-raw.log",
+    "sha256": "4164631675d1b3bf68fac09dfa0126c066390d26b6a6261867afb9aa36bd996d",
+    "recorded_sha256": "4164631675d1b3bf68fac09dfa0126c066390d26b6a6261867afb9aa36bd996d"
+  },
+  "receipt": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\P7-LINUX-TWO-BUILD-20261117.json",
+    "sha256": "a6329b4d6f379cfdc95556de4c443ddb83aadc10da80c88b6aac1cbd61eec190",
+    "recorded_sha256": "a6329b4d6f379cfdc95556de4c443ddb83aadc10da80c88b6aac1cbd61eec190"
+  },
+  "retained_inputs_metadata_only": [
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261108\\artifact\\claude-linux-arm64",
+      "bytes": 250798072,
+      "green_sha256": "24caa9e6ff13bf227049a2626f1c816fc895023050f0ec3b12dbf14d897367e0"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261108\\artifact\\manifest.json",
+      "bytes": 2093,
+      "green_sha256": "64f5abe05a43151810acf8c25169872e41293c96d3ae73d6508733a8b336e2b1"
+    }
+  ],
+  "artifact_content_opened_or_hashed": false,
+  "materialization_executed": false
+}

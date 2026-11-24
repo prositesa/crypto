@@ -1,0 +1,78 @@
+[
+  {
+    "command": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "format",
+      "--check",
+      "--diff",
+      "--no-cache",
+      "--stdin-filename",
+      "src/trader/sys/service/paper_financial_source.py",
+      "-"
+    ],
+    "path": "src/trader/sys/service/paper_financial_source.py",
+    "sha256": "2af30fb8371468b5cd5a761db2f5985d8b4cbdca3e0b0807dfe483422c0de5b7",
+    "exit": 1
+  },
+  {
+    "command": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "check",
+      "--output-format",
+      "concise",
+      "--no-cache",
+      "--stdin-filename",
+      "src/trader/sys/service/paper_financial_source.py",
+      "-"
+    ],
+    "path": "src/trader/sys/service/paper_financial_source.py",
+    "sha256": "2af30fb8371468b5cd5a761db2f5985d8b4cbdca3e0b0807dfe483422c0de5b7",
+    "exit": 1
+  },
+  {
+    "command": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "format",
+      "--check",
+      "--diff",
+      "--no-cache",
+      "--stdin-filename",
+      "tests/unit/service/test_native_paper_market_refresh.py",
+      "-"
+    ],
+    "path": "tests/unit/service/test_native_paper_market_refresh.py",
+    "sha256": "9a824ab58eb70032ed1bd0845b5cab95aad2617de5a95963ab0b8c4a99b8f41f",
+    "exit": 1
+  },
+  {
+    "command": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "check",
+      "--output-format",
+      "concise",
+      "--no-cache",
+      "--stdin-filename",
+      "tests/unit/service/test_native_paper_market_refresh.py",
+      "-"
+    ],
+    "path": "tests/unit/service/test_native_paper_market_refresh.py",
+    "sha256": "9a824ab58eb70032ed1bd0845b5cab95aad2617de5a95963ab0b8c4a99b8f41f",
+    "exit": 1
+  },
+  {
+    "command": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+      "-I",
+      "-X",
+      "utf8",
+      "-m",
+      "mypy",
+      "--strict",
+      "--cache-dir",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\pregate-cache\\p5-preprimary-recheck-first",
+      "src/trader/sys/service/paper_financial_source.py",
+      "tests/unit/service/test_native_paper_market_refresh.py"
+    ],
+    "exit": 0
+  }
+]

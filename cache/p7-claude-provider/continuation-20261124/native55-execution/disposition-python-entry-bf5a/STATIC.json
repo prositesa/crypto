@@ -1,0 +1,15 @@
+{
+  "command": [
+    "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+    "check",
+    "--stdin-filename",
+    "scripts/linux_cli_incident_retire.py",
+    "-"
+  ],
+  "source": "exact candidate bytes through actual tracked filename; use existing project per-file policy",
+  "exit": 0,
+  "stdout": "All checks passed!\n",
+  "stderr": "",
+  "format_check": "exit0 one file already formatted",
+  "first_static_path_note": "Direct CACHE filesystem path did not inherit actual scripts per-file config, flagging existing INP001/T201. No code or ignores changed; canonical tracked filename used."
+}

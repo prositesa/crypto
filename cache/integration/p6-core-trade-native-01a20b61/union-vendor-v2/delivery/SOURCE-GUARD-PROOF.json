@@ -1,0 +1,194 @@
+{
+  "head": "dde7b12f63bcd83596d5a313bbd1c0f40c79659b",
+  "base": "17602f4fb46584996fac36f7438878afb70c86d4",
+  "claim": "6ac9401867890706226fbd825fd5aa7dd8f728e9",
+  "lease": "ca2e408c818610af95f49dc588c4399b3992f4e5",
+  "tracked_source_paths": [
+    {
+      "path": "scripts/linux_core_trade_control.py",
+      "before_sha256": "NEW_PATH",
+      "after_sha256": "edf5621d875ad1ad51319bf468b5fe6cb020fe87e1ff06e8f24a2f39c1e2e44b",
+      "bytes": 27915
+    },
+    {
+      "path": "scripts/linux_gate.py",
+      "before_sha256": "45546cf9d12b9622b1c1be7c278afc85ba70569d5ecaf487f044c4a116b9c646",
+      "after_sha256": "ae44c4faf6cf09a1f1084809de30335e66295ad25c2f3e35b1e92cebcab8db70",
+      "bytes": 441492
+    },
+    {
+      "path": "scripts/linux_si9_root_control.py",
+      "before_sha256": "2eed1b037d24ec33dbf799c3fe978ca0cb3468e44c34dca55c25705a020ae09c",
+      "after_sha256": "b0c9a8eaa6d3c8658a224b786900dd5b59d462008472fcf9a9f67a5ae30a8d35",
+      "bytes": 208222
+    },
+    {
+      "path": "tests/unit/scaffold/test_linux_brain_approved_control.py",
+      "before_sha256": "NEW_PATH",
+      "after_sha256": "10277bc9b2c16da4854a682f90b0210956098f40a889e6e729046eb4cc65cebb",
+      "bytes": 6482
+    },
+    {
+      "path": "tests/unit/scaffold/test_linux_brain_cli_control.py",
+      "before_sha256": "NEW_PATH",
+      "after_sha256": "f5180617b94aab6fad0fae585bb1fc269a9f42abf1348d46b600884f92270de6",
+      "bytes": 4622
+    },
+    {
+      "path": "tests/unit/scaffold/test_linux_gate_precondition.py",
+      "before_sha256": "cd9e3a429e151c8fb0610a3a1cb09600bb7c43afedf80ef7fe462dfc70090dd6",
+      "after_sha256": "78f04456de897c50b4d5579dcaadb331720d71348109ec50dce8309d00230501",
+      "bytes": 108238
+    },
+    {
+      "path": "tests/unit/scaffold/test_linux_gate_retire.py",
+      "before_sha256": "a3321264d98dc2d65a144b9074462942b683b4d09f4e1672d22c241650d3f75e",
+      "after_sha256": "edb8bd26def5c40f3b92804cf72f09c4bef86e0a75cfdf8706d6ab7480958ee3",
+      "bytes": 70914
+    },
+    {
+      "path": "tests/unit/scaffold/test_linux_gate_router.py",
+      "before_sha256": "f76c275ab1b4ef028b413326d03b4132ea8f449bfc4697b412f9bba0b889a776",
+      "after_sha256": "a48187650242258f02b1221d340f2fdf67e8fd80d851bab80d10c3da4d352e5f",
+      "bytes": 231590
+    }
+  ],
+  "all_changed_paths": [
+    "docs/HANDOFF.md",
+    "docs/spec/mistakes-ledger.md",
+    "scripts/linux_core_trade_control.py",
+    "scripts/linux_gate.py",
+    "scripts/linux_si9_root_control.py",
+    "tests/unit/scaffold/test_linux_brain_approved_control.py",
+    "tests/unit/scaffold/test_linux_brain_cli_control.py",
+    "tests/unit/scaffold/test_linux_gate_precondition.py",
+    "tests/unit/scaffold/test_linux_gate_retire.py",
+    "tests/unit/scaffold/test_linux_gate_router.py"
+  ],
+  "src_tree_before": "ed8415730c1988c4a2bff3ce29b908912e5603c2",
+  "src_tree_after": "ed8415730c1988c4a2bff3ce29b908912e5603c2",
+  "protected_gate_nodes_byteheld": [
+    {
+      "node": "_ROOT_ROLE_RUN_RE",
+      "sha256": "a36ef9d36efeb5aba16d5131c3c91d90c180d8d8401c5b977e5e2e460d6bc657"
+    },
+    {
+      "node": "_ROOT_ROLE_MKRUN",
+      "sha256": "aa648ba50640ea9b21beff8d9853575097bceb45c8ff1bc1f8fc06254271a632"
+    },
+    {
+      "node": "_ROOT_ROLE_CLEAN",
+      "sha256": "88d9478a100adf39fff02a9ddae8bfe764110534d3f96ce6ced622139c73514d"
+    },
+    {
+      "node": "_ROOT_ROLE_RETIRE",
+      "sha256": "f1f75292f34936dfe9d804b6c4b58e11d5d2449fdc3da48d81f0f6d3f1d264b6"
+    },
+    {
+      "node": "_ROOT_NATIVE_NAMESPACE_SOURCE",
+      "sha256": "691bb052a6a9a01879f8cc46139d45136d2857d76eef98f8328b4658da2e21f5"
+    },
+    {
+      "node": "RouterLock",
+      "sha256": "27858bb76e4cf0bd87f02fd4c4cea4e3f4f22b99f117c602c5c4f19f70fc01c9"
+    },
+    {
+      "node": "_RootRoleScope",
+      "sha256": "f56d5f3bc9eb98a0e96077c3ce7162db5a62fe0ff3d8918b4b896e0e758c04b1"
+    },
+    {
+      "node": "_root_role_inner_retire",
+      "sha256": "a6f586049ff51b5351de6a74541020c1608cc29ebe4930280f3d9789f0b32f13"
+    },
+    {
+      "node": "_root_role_host_cleanup",
+      "sha256": "191685f933deed706efe7ebb162f65ac616865f92cdaa0e33b6ce54a2ab895c5"
+    },
+    {
+      "node": "root_role_clean_command",
+      "sha256": "6211364fc9febbe5ebfba1ae688a9664cb271c3cd81e2b85d25546fb33f28fae"
+    },
+    {
+      "node": "root_role_start_command",
+      "sha256": "f82d2d54ea7fe34f49cc9ee3922896961ec973e3a5105d9bc1a26ed0f952b7d1"
+    },
+    {
+      "node": "root_role_mkrun_command",
+      "sha256": "539e62b53781251261072eb435638a7ffb0ecd3d55b89bd6af2d8ee0c10b097b"
+    },
+    {
+      "node": "check_target",
+      "sha256": "3043cd6bfc48060f98e9c790743f11c6d69d3d38eb724a31ddd4fde3dce8ef09"
+    },
+    {
+      "node": "target_command",
+      "sha256": "13ee5a0df51e9388769f5d271d90cd17b205715655b61fb24f08ae2eaa00ba6d"
+    },
+    {
+      "node": "target_answer_problems",
+      "sha256": "4eb4278c1e2fcaffa3db79908e38c486332804ed875d54d58191a125c799f06c"
+    },
+    {
+      "node": "_root_role_boot_id",
+      "sha256": "165475416d3a989057c58c39bc97e05e3e089a03f82029d3aade293f3d0285f3"
+    },
+    {
+      "node": "router_cli_incident_retire_main",
+      "sha256": "c7a889de4944317d3bcb3cdd81cb9e38c727797fe14af13986d670ba0505bcc9"
+    },
+    {
+      "node": "_LAPTOP_UNLABELLED",
+      "sha256": "739f1361373761ad0c0f196a681167d97e67381f7c58a4dbaf4b28102638c7d0"
+    },
+    {
+      "node": "_PRECONDITION_CENSUS_SOURCE",
+      "sha256": "f8d90c8eba09c6c04709be1a80e69bd2e0dd0951c5c7e2286a83f08c00de469e"
+    },
+    {
+      "node": "_PRECONDITION_ENFORCED",
+      "sha256": "9d400b8c484bec9ef411f1b7c9f1b17540831fe0869e7fcf12e1807e63e22771"
+    }
+  ],
+  "root_start_exception": {
+    "node": "_ROOT_ROLE_START",
+    "exact_approved_vendor_candidate": true,
+    "sha256": "ddcde7441df7326944c1a47d65bbf219e9111cab5c39b3993d99ac20fa786835",
+    "Root180s_timer_literal_held": true,
+    "scope": "fixed approved gzip intake only; generic32MiB otherwise unchanged"
+  },
+  "generic_root_limits_byteheld": [
+    {
+      "node": "ROLE_MANIFEST_LIMIT",
+      "sha256": "8f1187c2545ce0e64db79624d9cf349a2b62b214daa93ecb8c60009304fcaed7"
+    },
+    {
+      "node": "ROLE_ARTIFACT_LIMIT",
+      "sha256": "e31fe6e86dd458109a9b67a432c2352eadd3ffa7926be6f674673226abb86293"
+    },
+    {
+      "node": "ROLE_FILE_COUNT_LIMIT",
+      "sha256": "56d59626028281455e9b207bea7d4c5649866b23363acea2d96757b6f13f23b2"
+    },
+    {
+      "node": "ROLE_FILE_MODE",
+      "sha256": "87ce31aad22aeb9399fbe5af149248af9c54177e9d1c0b66a7839777dd681e22"
+    }
+  ],
+  "held_files": [
+    {
+      "path": "scripts/linux_cli_install_control.py",
+      "sha256": "794a403cae8f1c20b0d2c1b7de3aa6cbc1f5961f9f94beeb8172ce9d3d0c6fef",
+      "byte_held_to_base": true
+    },
+    {
+      "path": "scripts/linux_cli_incident_retire.py",
+      "sha256": "eab404e238b4a3d0db66ac2b388b177f5f1eec970aff5095914bc76fff5d878e",
+      "byte_held_to_base": true
+    }
+  ],
+  "historical80573_8bcc": "UNCHANGED_HISTORICAL_NOT_REPINNED",
+  "current_hash_consumers_proof": "HASH-CONSUMERS.json",
+  "root_latest_incidentcontroller": "Parent owns later9d66 transport fix outside8; ordinary join must preserve it. This branch holds its base eab.",
+  "runtime": "UNRUN",
+  "vendor_bytes_accessed": false
+}

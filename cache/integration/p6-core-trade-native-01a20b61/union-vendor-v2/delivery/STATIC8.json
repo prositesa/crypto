@@ -1,0 +1,49 @@
+{
+  "head": "dde7b12f63bcd83596d5a313bbd1c0f40c79659b",
+  "Ruff_format": [
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--no-cache",
+        "scripts/linux_core_trade_control.py",
+        "scripts/linux_gate.py",
+        "scripts/linux_si9_root_control.py",
+        "tests/unit/scaffold/test_linux_brain_approved_control.py",
+        "tests/unit/scaffold/test_linux_brain_cli_control.py",
+        "tests/unit/scaffold/test_linux_gate_precondition.py",
+        "tests/unit/scaffold/test_linux_gate_retire.py",
+        "tests/unit/scaffold/test_linux_gate_router.py"
+      ],
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--no-cache",
+        "--check",
+        "scripts/linux_core_trade_control.py",
+        "scripts/linux_gate.py",
+        "scripts/linux_si9_root_control.py",
+        "tests/unit/scaffold/test_linux_brain_approved_control.py",
+        "tests/unit/scaffold/test_linux_brain_cli_control.py",
+        "tests/unit/scaffold/test_linux_gate_precondition.py",
+        "tests/unit/scaffold/test_linux_gate_retire.py",
+        "tests/unit/scaffold/test_linux_gate_router.py"
+      ],
+      "exit": 0,
+      "stdout": "8 files already formatted\n",
+      "stderr": ""
+    }
+  ],
+  "strict_Mypy": {
+    "status": "GREEN8",
+    "proof": "MYPY8-ACTUAL-WT.txt",
+    "source_pins_match_committed": true
+  },
+  "Windows_product_tests": 0,
+  "runtime": "UNRUN"
+}

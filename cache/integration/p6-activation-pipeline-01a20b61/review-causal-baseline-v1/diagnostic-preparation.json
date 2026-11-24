@@ -1,0 +1,23 @@
+{
+  "label": "DIAG-P6-ACT-REVIEW-39B-B",
+  "head": "39bb443ccf4ad63252c9952081d83e2124771dc7",
+  "frozen": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P6-ACT-REVIEW-39B-B",
+  "saved_tracking_ref": "refs/remotes/origin/codex/diag-p6-act-review-39b-01a20b61-never-merge",
+  "selectors": [
+    "tests/unit/deploy/test_sbox_release.py::test_data_unknown_or_live_prior_owner_never_becomes_proven_retirement",
+    "tests/unit/deploy/test_sbox_release.py::test_data_prior_leader_absence_needs_an_empty_complete_group_and_session_view",
+    "tests/unit/deploy/test_sbox_release.py::test_data_remaining_group_session_or_unknown_proc_view_cannot_be_ignored",
+    "tests/unit/deploy/test_sbox_release.py::test_data_prior_owner_grammar_is_checked_before_any_obsolescence_or_proc_lookup",
+    "tests/unit/deploy/test_sbox_release.py::test_data_valid_different_boot_owner_is_obsolete_without_adopting_its_pid",
+    "tests/unit/deploy/test_sbox_release.py::test_data_partial_fork_group_stays_owned_until_its_retirement_is_proven",
+    "tests/unit/deploy/test_sbox_release.py::test_data_partial_web_fork_remains_reachable_from_activation_after_uncertain_cleanup",
+    "tests/unit/deploy/test_sbox_release.py::test_actual_same_uid_socket_path_replacement_cannot_report_local_listener_health",
+    "tests/unit/deploy/test_sbox_release.py::test_image_pin_matches_the_actual_current_shipped_kernel_bytes",
+    "tests/unit/deploy/test_sbox_release.py::test_data_connected_peer_never_sends_after_absolute_deadline_or_cancel"
+  ],
+  "target": "x86",
+  "native_jobs": 0,
+  "grade": "DIAGNOSTIC_NOT_QUALIFYING",
+  "production_source_unchanged_from": "f7e33d38ccfdae2ef12a49d930464aa85691e3a7",
+  "scope": "Complete source-review causal batch: declared persisted/proc/partial-fork/UID metadata and real AF_UNIX path/bytes/SCM_RIGHTS; no native Root, activation, production timing or phase acceptance."
+}

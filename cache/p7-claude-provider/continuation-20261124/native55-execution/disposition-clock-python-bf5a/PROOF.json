@@ -1,0 +1,52 @@
+{
+  "base_reference": "bf5a53f5c4c49368203296eec7c5d4f1e86b4d9d",
+  "actual_adopted_base": "f2402b80f09f614f7b59023e8e8e858cf2ea6e44",
+  "paths": [
+    {
+      "path": "scripts/linux_cli_incident_retire.py",
+      "bf5_sha256": "eab404e238b4a3d0db66ac2b388b177f5f1eec970aff5095914bc76fff5d878e",
+      "actual_f240_sha256": "9d66cd9080058bdaad971532f7891b4c36a3938662c49f04125f1b3045bd89c1",
+      "target_sha256": "72f14ef8d78515c004adccf66977c97ca4754ee09f553a6261d841564e9def5b",
+      "target_blob": "29ff5c1688a3d0a30a12b387e8a6402ac77e5c34"
+    },
+    {
+      "path": "scripts/linux_gate.py",
+      "bf5_sha256": "854626655ce5b20df837f6f60978be718eb6f5bace1d22dfb8b11cffb626844c",
+      "actual_f240_sha256": "854626655ce5b20df837f6f60978be718eb6f5bace1d22dfb8b11cffb626844c",
+      "target_sha256": "782cf76be863e3fa76eb08ad04811605edd650f3910e7dd0ec73b64ac4380ce4",
+      "target_blob": "88e195e2a0c11b9337cc2470f468da80b4f11ce2"
+    }
+  ],
+  "native_value_sha256": "5053bb040b0557e1dd5036fa86471a6a1b1f3ef6938c069f9a3be2fb1164150d",
+  "native_literal_source_sha256": "ca3a2a3ea70f1b2cf3da1d4fa726c72b01ac7ad3425300940efd52968d9ce1b0",
+  "native_literal_and_value_byte_held": true,
+  "other_helper_functions_and_all_main_guards_exact_AST_held": true,
+  "read_clock_lazy_before_actual_remote_and_finally_after": true,
+  "existing_Stopwatch_constructor_reused_and_methods_held": true,
+  "all47_controls_byte_held_sha256": "3931531c7e01903b5abcb74450c712243fd7073b0f60d9eab392cb59b0f86d20",
+  "both_original_outer_entry_causal_assertions_held": true,
+  "supersedes_one_line_patch_sha256": "7b1c31e617a244dc97efb52f780d8c8fac0d6fce8d0d36b5b65586804e2460fb",
+  "one_line_command_AST_contained": true,
+  "typed_projection_equivalence_bf5_to_f240": {
+    "all_changed_paths": [
+      "docs/HANDOFF.md",
+      "docs/spec/mistakes-ledger.md",
+      "scripts/linux_cli_incident_retire.py"
+    ],
+    "only_Python_difference_is_absorbed_helper_line": true
+  },
+  "clock_only_apply_actual_f240": "PASS",
+  "combined_reference_apply_bf5": "PASS",
+  "Mypy2": "PASS",
+  "Ruff2_AST2": "PASS",
+  "host_dependency": {
+    "future_interpreter": "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+    "venv_python_exists": true,
+    "venv_pydantic_exists": true,
+    "plain_C314_has_pydantic": false,
+    "imports_or_install_performed": false
+  },
+  "runtime": "UNRUN_WINDOWS_STATIC_ONLY",
+  "new_reviewed_consumer_sha256_for_Root_policy": "72f14ef8d78515c004adccf66977c97ca4754ee09f553a6261d841564e9def5b",
+  "actual_source_or_shared_workflow_modified": false
+}

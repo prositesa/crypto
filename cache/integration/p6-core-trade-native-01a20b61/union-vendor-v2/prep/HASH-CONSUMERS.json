@@ -1,0 +1,50 @@
+{
+  "mode": "actual AST-segment source consumers only; no wholefile/historical pin rewrite",
+  "cases": 7,
+  "changed_hash_consumers": [
+    {
+      "path": "tests/unit/scaffold/test_linux_gate_precondition.py",
+      "rows": [
+        {
+          "before": "1f1391d0c90f0e4aae6d02c48025ac98c534ea140c0985aa28633567c975594f",
+          "after": "83afb1eb6d7dbeb953c6b95d80afc60127bdabdde8f9feed51026cfc8fcb34af",
+          "occurrences": 1,
+          "source_path": "scripts/linux_gate.py",
+          "source_node": "router_main",
+          "known_origin": "coherent7"
+        }
+      ]
+    },
+    {
+      "path": "tests/unit/scaffold/test_linux_gate_retire.py",
+      "rows": [
+        {
+          "before": "3da93e56e746539ffccf9a0cb4c424613a1de8db50795f6b4a4a7221cd55d872",
+          "after": "b555062ad6672ed6ba800f7c95a4148b24ad36748fe7e0486517c808bd01846d",
+          "occurrences": 1,
+          "source_path": "scripts/linux_gate.py",
+          "source_node": "_RootRoleFence",
+          "known_origin": "coherent7"
+        },
+        {
+          "before": "082757909d774ed993b406935046065d6d53aa0b6abd7b0bb4ffd2dfef9bd581",
+          "after": "a51864af6442fd05c540b52a7bbfe1f059810d7cadcdfecbea8d1051c6761d08",
+          "occurrences": 1,
+          "source_path": "scripts/linux_gate.py",
+          "source_node": "_router_role_run",
+          "known_origin": "coherent7"
+        },
+        {
+          "before": "1f7c7d0f4218421c7a1f86cb3b1152041c1aebd7dd4ac18f9341e2c2c9ae7680",
+          "after": "0cf2c0d42bf8b8eb8042e137bf0a706113d73c23cde9b711f4b2945b79296a1c",
+          "occurrences": 1,
+          "source_path": "scripts/linux_gate.py",
+          "source_node": "router_role_inner_main",
+          "known_origin": "coherent7"
+        }
+      ]
+    }
+  ],
+  "historical_incident80573_8bcc": "HELD_UNCHANGED; incidentcontroller not in ownedpaths",
+  "runtime": "UNRUN"
+}

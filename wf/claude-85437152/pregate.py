@@ -36,6 +36,16 @@ PIN = re.compile(r"""["']([\w./-]+\.(?:py|toml|json|lock|txt|sh|cfg|ini|md|yaml|
 # Hard rule: a bootstrap*.toml is never read, hashed or opened; the NAME is compared before any path is built.
 PROTECTED_NAME = re.compile(r"(?:^|/)bootstrap[^/]*\.toml$")
 STATUS_PATHSPEC = (".", ":(exclude,glob)**/bootstrap*.toml")
+# The reviewed incident disposer loads the ORIGINAL archived code, not current checkout code.
+# This is a closed classification of two external-artifact inputs, never a general pin waiver.
+# Source review20675b98/actual-join25823faa verified archivee4bf5954 and these81dd Git objects.
+ARCHIVED_PIN_CONSUMER = "scripts/linux_cli_incident_retire.py"
+ARCHIVED_PIN_CONSUMER_SHA = "9d66cd9080058bdaad971532f7891b4c36a3938662c49f04125f1b3045bd89c1"
+ARCHIVED_PIN_HEAD = "81dd5fdb01092ad4d593bc51253680e5f6a1044a"
+ARCHIVED_ORIGINAL_PINS = {
+    "scripts/linux_gate.py": "80573aaa89a60cacfce724b81ab51e5bfd2367a131a0a85aaadfe106753aae8f",
+    "scripts/linux_cli_install_control.py": "8bcc23e84254dc8ec82252cec7c1c57bc3116045b241ef791e6382f8aa07c94a",
+}
 # LEGENDARY-HOME-ROUTER-20261120 (1): leg A keeps only an encoding/file-I/O subset, so a focused leg A is
 # printed only when an ADDED line of a changed .py file touches text or file I/O.
 TEXT_IO = re.compile(
@@ -48,6 +58,26 @@ TEXT_IO = re.compile(
 def git(wt, *args, binary=False):
     r = subprocess.run(["git", "-C", wt, *args], capture_output=True, check=True, env={**os.environ, "GIT_OPTIONAL_LOCKS": "0"})
     return r.stdout if binary else r.stdout.decode("utf-8", errors="replace")
+
+
+def archived_original_pin(consumer, raw, target, literal):
+    """Only exact reviewed bytes may name their two immutable archived input hashes."""
+    return (
+        consumer == ARCHIVED_PIN_CONSUMER
+        and ARCHIVED_ORIGINAL_PINS.get(target) == literal
+        and hashlib.sha256(raw).hexdigest() == ARCHIVED_PIN_CONSUMER_SHA
+    )
+
+
+def verified_archived_originals(read_original):
+    """Verify both historical Git objects once per job; any missing/changed input is RED."""
+    try:
+        return all(
+            hashlib.sha256(read_original(path)).hexdigest() == expected
+            for path, expected in ARCHIVED_ORIGINAL_PINS.items()
+        )
+    except (OSError, subprocess.CalledProcessError):
+        return False
 
 
 def imports_any(path, body, modules):
@@ -465,13 +495,23 @@ def _main_with_oracle(oracle_guard):
                 stale_of[digest] = path
     current = set(changed_sha.values())
     hex64 = re.compile(r"(?<![0-9a-f])[0-9a-f]{64}(?![0-9a-f])")
+    archived_valid = None
     for f in sorted(p for p in tracked if p.endswith((".py", ".toml", ".json")) and not p.startswith(".cache") and not PROTECTED_NAME.search(p)):
         if f == MANIFEST:
             continue
-        for n, line in enumerate(text(f).splitlines(), 1):
+        raw = blob(f)
+        for n, line in enumerate(raw.decode("utf-8", errors="replace").splitlines(), 1):
             for m in hex64.finditer(line):
                 value = m.group(0)
                 if value in stale_of and value not in current:
+                    if archived_original_pin(f, raw, stale_of[value], value):
+                        if archived_valid is None:
+                            archived_valid = verified_archived_originals(
+                                lambda path: git(wt, "show", f"{ARCHIVED_PIN_HEAD}:{path}", binary=True)
+                            )
+                        if archived_valid:
+                            notes.append(f"ARCHIVED_ORIGINAL_INPUT {f}:{n}: {stale_of[value]} at {ARCHIVED_PIN_HEAD} sha256={value}; exact reviewed consumer, not a current-file pin")
+                            continue
                     failures.append(f"stale pin {f}:{n}: holds an earlier sha256 of {stale_of[value]} ({value[:12]}...), committed is {changed_sha[stale_of[value]][:12]}...")
     # 6 affected tests
     affected = {p for p in changed if p.startswith("tests/") and Path(p).name.startswith("test_")}

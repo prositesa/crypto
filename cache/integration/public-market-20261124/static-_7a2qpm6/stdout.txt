@@ -1,0 +1,17 @@
+scripts\public_market_recorder.py:654: error: Unexpected keyword argument "timeout" for "shutdown_default_executor" of "AbstractEventLoop"  [call-arg]
+scripts\public_market_recorder.py:654: note: "shutdown_default_executor" defined in "asyncio.events"
+tests\unit\scaffold\test_public_market_recorder.py:23: error: Module "scripts.public_market_recorder" does not explicitly export attribute "os"  [attr-defined]
+tests\unit\scaffold\test_public_market_recorder.py:67: error: Module "scripts.public_market_recorder" does not explicitly export attribute "os"  [attr-defined]
+tests\unit\scaffold\test_public_market_recorder.py:83: error: Module "scripts.public_market_recorder" does not explicitly export attribute "os"  [attr-defined]
+tests\unit\scaffold\test_public_market_recorder.py:121: error: Argument 1 to "page" of "Ratio" has incompatible type "PublicPeer"; expected "PublicHTTP"  [arg-type]
+tests\unit\scaffold\test_public_market_recorder.py:122: error: Invalid "type: ignore" comment  [syntax]
+tests\unit\scaffold\test_public_market_recorder.py:123: error: Argument 1 to "page" of "Ratio" has incompatible type "PublicPeer"; expected "PublicHTTP"  [arg-type]
+tests\unit\scaffold\test_public_market_recorder.py:123: error: Invalid "type: ignore" comment  [syntax]
+tests\unit\scaffold\test_public_market_recorder.py:177: error: Argument 1 to "select_symbols" has incompatible type "PublicPeer"; expected "PublicHTTP"  [arg-type]
+tests\unit\scaffold\test_public_market_recorder.py:177: error: Invalid "type: ignore" comment  [syntax]
+tests\unit\scaffold\test_public_market_recorder.py:191: error: Argument 1 to "bybit_symbols" has incompatible type "PublicPeer"; expected "PublicHTTP"  [arg-type]
+tests\unit\scaffold\test_public_market_recorder.py:191: error: Invalid "type: ignore" comment  [syntax]
+tests\unit\scaffold\test_public_market_recorder.py:248: error: Module "scripts.public_market_recorder" does not explicitly export attribute "gzip"  [attr-defined]
+tests\unit\scaffold\test_public_market_recorder.py:253: error: Module "scripts.public_market_recorder" does not explicitly export attribute "gzip"  [attr-defined]
+tests\unit\scaffold\test_public_market_recorder.py:258: error: Module "scripts.public_market_recorder" does not explicitly export attribute "gzip"  [attr-defined]
+Found 15 errors in 2 files (checked 2 source files)

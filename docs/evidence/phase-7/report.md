@@ -183,6 +183,21 @@ The original clock/transport repair is qualified, while P6 owns the measured LOC
 cause/actual metadata and any reviewed source repair. No retry, chmod/chown,
 lock clearing or native55 dispatch follows from this partial progress.
 
+A subsequent single read-only public metadata observation through the qualified
+Gatecc65/test2 resolves the missing ownership facts (archive91789e7cdb6c1b31b20528b389adf9fea90052666c0610e81df274d91d741017):
+/data/test-runs is1000:1000/0700, dev66304/ino35656865; .runner.lock is0:0/0600,
+nlink1, dev66304/ino35656920. The observation read no lock contents, took no flock,
+changed no metadata/namespace, and proved the selected source unchanged. It is
+diagnostic metadata, not Census, a native test or acceptance. The actual first
+refusal is therefore the parent owner predicate. The measured-parent-only CACHE
+packet (MANIFESTf987f7a5/patch57508f9d/helper4d686033/nativeb31f9eb4) changes that
+one predicate and preserves the Root lockfile guard byte-for-byte. Nine DATA
+functions/25 cases are prepared, with AST/Ruff/Mypy2/apply/inverse GREEN and runtime
+UNRUN. The earlier two-predicate899/tool899 proposals remain immutable and held.
+The replacement finite-consumer tool patch4bebce98 is also preparation only;
+actual P6 adoption/same privileged review/tool controls/review and new-source
+affected B/requiredA precede another Census. No source lease or ACK is inferred.
+
 | Remaining full-phase obligation | State and exact dependency |
 |---|---|
 | Shared Root/release/native55/IMAGE producer and default composition | OPEN; courier/host reader qualified through6680 (B1465/A12, review0, causal mutant killed). The old default-only census guard is repaired/reviewed on81dd, affected x86B2658/A1205 GREEN with one existing native-only skip each. The native55 component is terminal unqualified at its error-with-notes assertion; notes3 repair is adopted/qualified x86B1598/A133 and the old namespace/freeze remain held for governed retirement; disposition A has a measured official-interpreter mismatch pending its one-line transport repair. Actual brain CLI-only binder4177 is now source-reviewed and officially qualified x86B3065, A not required. Physical brain-channel/approved-vendor controls remain prepared; mode2 is adopted/reviewed with official A2 GREEN and affected B6FAIL/2846PASS, its architecture causes still open. Original confirmed-slot/SF1/TLS source43 is delivered for contextual adoption and actual acceptance, which remains OPEN. Actual Root/default/native acceptance remains required. The [shared-runtime handoff](shared-runtime-integration.md) records exact scope. |

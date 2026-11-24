@@ -263,3 +263,14 @@ Archive9a9acded/terminal childexit3/clean receipt retain the first failure. New
 metadata freeze plus old81dd remain held; no census record/ACK/retire/native55.
 Root source owner has the actual cause and preserved proof; investigate/repair the
 original contract without chmod/chown, manual unlock or a known-bad replay.
+
+One subsequent qualified-Gate public metadata read (archive91789e7c, source
+unchanged) measures parent1000:1000/0700 and lockfile0:0/0600/nlink1. No lock
+content/flock/mutation or Census/acceptance credit. This identifies the parent-only
+cause; CACHE MANIFESTf987f7a5/patch57508f9d/helper4d686033/nativeb31f9eb4 preserves
+the original Root lockfile guard and changes only the parent owner predicate.
+AST/Ruff/Mypy2/apply/inverse GREEN, new25 DATA cases runtimeUNRUN; old47 held.
+Source adoption/review remains P6-owned, then actual finite policy/tool controls
+and P7 sole official affected qualification before another Census. Old899/tool899
+and the raw-native-clock proposal stay held/unadopted. Request for the two source
+paths to be released to P7 is pending; no ownership is assumed while awaiting it.

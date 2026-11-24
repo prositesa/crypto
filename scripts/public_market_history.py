@@ -556,6 +556,26 @@ def fingerprint(path: Path) -> list[int]:
     return [st.st_dev, st.st_ino, st.st_size, st.st_mtime_ns, st.st_ctime_ns]
 
 
+def verification_barrier(path: Path, before: list[int]) -> int:
+    """Start the byte read after this filesystem has left the file's ctime tick."""
+    deadline = monotonic_s() + 1.0
+    with tempfile.TemporaryFile(dir=path.parent) as probe:
+        while True:
+            heavy_allowed()
+            stamp = os.fstat(probe.fileno())
+            if stamp.st_dev != before[0]:
+                raise RefusedError("verification probe is on another filesystem")
+            if stamp.st_ctime_ns > before[-1]:
+                return stamp.st_ctime_ns
+            if monotonic_s() >= deadline:
+                raise RefusedError("filesystem ctime did not advance before verification")
+            # Actual router measurements have ~10ms ctime ticks. Observe a real
+            # transition rather than assuming any particular kernel resolution.
+            if STOP.wait(0.002):
+                raise PausedError("shutdown requested")
+            os.utime(probe.fileno(), None)
+
+
 def mark_path(path: Path) -> Path:
     return path.with_name(path.name + ".public-history.ok.json")
 
@@ -569,6 +589,8 @@ def unchanged(path: Path, row: Archive) -> bool:
             mark.get("owner") == OWNER
             and mark.get("archive") == row.identity()
             and mark.get("stat") == fingerprint(path)
+            and type(mark.get("verified_after_ctime_ns")) is int
+            and mark["verified_after_ctime_ns"] > mark["stat"][-1]
             and path.stat().st_size == row.size
             and isinstance(mark.get("sha256"), str)
             and SHA.fullmatch(mark["sha256"]) is not None
@@ -738,14 +760,18 @@ class Downloader:
             checkpoint(part, row, sha, digest, 0)
         if offset < row.size:
             self.transfer(part, row, sha, digest, offset)
-        self.verify(part, row, sha, mark=False)
+        if part.stat().st_size != row.size or digest.hexdigest() != sha:
+            raise RefusedError(f"official SHA256/size mismatch; partial preserved: {part}")
+        # CRC must pass before publication. The SHA read follows our final
+        # link/unlink, so its receipt covers the final inode metadata as well.
+        verify_zip(part)
         # Linking instead of replacing keeps existing user history immutable on a race.
         os.link(part, path)
         fsync_dir(path.parent)
         part.unlink()
         partial_state(part).unlink()
         fsync_dir(path.parent)
-        self.mark(path, row, sha)
+        self.verify(path, row, sha, zip_verified=True)
         return "downloaded"
 
     def cleanup_partial(self, path: Path, row: Archive, sha: str) -> None:
@@ -762,7 +788,9 @@ class Downloader:
             part.unlink(missing_ok=True)
             partial_state(part).unlink()
             fsync_dir(path.parent)
-            self.mark(path, row, sha)
+            # Removing our old hardlink changes ctime. This rare crash recovery
+            # must establish a new read barrier before caching the final inode.
+            self.verify(path, row, sha)
 
     def transfer(self, part: Path, row: Archive, sha: str, digest: Digest, offset: int) -> None:
         headers = {"Accept-Encoding": "identity"}
@@ -808,7 +836,7 @@ class Downloader:
             raise RefusedError("HTTP body exceeds listed expected size")
 
     @staticmethod
-    def mark(path: Path, row: Archive, sha: str) -> None:
+    def mark(path: Path, row: Archive, sha: str, barrier: int) -> None:
         publish(
             mark_path(path),
             canonical(
@@ -817,21 +845,26 @@ class Downloader:
                     "archive": row.identity(),
                     "sha256": sha,
                     "stat": fingerprint(path),
+                    "verified_after_ctime_ns": barrier,
                     "verified_at_ms": utc_ms(),
                 }
             ),
             replace=True,
         )
 
-    def verify(self, path: Path, row: Archive, sha: str, *, mark: bool = True) -> None:
+    def verify(
+        self, path: Path, row: Archive, sha: str, *, mark: bool = True, zip_verified: bool = False
+    ) -> None:
         before = fingerprint(path)
+        barrier = verification_barrier(path, before)
         if path.stat().st_size != row.size or file_sha(path) != sha:
             raise RefusedError(f"official SHA256/size mismatch; existing bytes preserved: {path}")
-        verify_zip(path)
+        if not zip_verified:
+            verify_zip(path)
         if fingerprint(path) != before:
             raise RefusedError("archive changed during verification")
         if mark:
-            self.mark(path, row, sha)
+            self.mark(path, row, sha, barrier)
 
 
 def dvol_interval(resolution: str) -> int:

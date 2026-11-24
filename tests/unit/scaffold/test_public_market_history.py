@@ -808,8 +808,10 @@ def test_receipt_stat_change_or_provider_version_change_requires_full_verificati
     assert not peer.requests
 
 
-def test_native_archive_stat_measurement(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """Diagnostic: record actual foreign-byte changes and kernel stat resolution."""
+def test_same_size_foreign_write_after_verification_never_reuses_receipt(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The physical kernel's coarse timestamp window must not hide changed bytes."""
     _ready(monkeypatch)
     body = _zip_bytes()
     changed = body.replace(b"100.25", b"100.26", 1)
@@ -849,6 +851,51 @@ def test_native_archive_stat_measurement(tmp_path: Path, monkeypatch: pytest.Mon
             }
         )
     assert not any(item["cache_accepted"] for item in observations), json.dumps(observations)
+
+
+def test_legacy_unsealed_receipt_requires_one_full_recheck(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _ready(monkeypatch)
+    body = _zip_bytes()
+    row = _row(body)
+    path = history.destination(tmp_path, row)
+    path.parent.mkdir(parents=True)
+    path.write_bytes(body)
+    history.Downloader(Peer(), tmp_path).verify(path, row, hashlib.sha256(body).hexdigest())
+    receipt = history.read_json(history.mark_path(path))
+    receipt.pop("verified_after_ctime_ns")
+    history.publish(history.mark_path(path), history.canonical(receipt), replace=True)
+    assert not history.unchanged(path, row)
+    peer = Peer(small=[_checksum(body, row)])
+    assert history.Downloader(peer, tmp_path).fetch(row) == "rechecked"
+    assert history.unchanged(path, row)
+    assert history.Downloader(Peer(), tmp_path).fetch(row) == "unchanged"
+
+
+def test_filesystem_barrier_is_bounded_and_joins_shutdown(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _ready(monkeypatch)
+    path = tmp_path / "archive.zip"
+    path.write_bytes(b"retained")
+    before = history.fingerprint(path)
+    real_fstat = os.fstat
+
+    def stalled(fd: int) -> SimpleNamespace:
+        actual = real_fstat(fd)
+        return SimpleNamespace(st_dev=actual.st_dev, st_ctime_ns=before[-1])
+
+    monkeypatch.setattr(history.os, "fstat", stalled)
+    ticks = iter([0.0, 0.0, 1.0])
+    monkeypatch.setattr(history, "monotonic_s", lambda: next(ticks))
+    with pytest.raises(history.RefusedError, match="ctime did not advance"):
+        history.verification_barrier(path, before)
+    assert path.read_bytes() == b"retained"
+    monkeypatch.setattr(history, "monotonic_s", lambda: 0.0)
+    monkeypatch.setattr(history.STOP, "wait", lambda _seconds: True)
+    with pytest.raises(history.PausedError, match="shutdown requested"):
+        history.verification_barrier(path, before)
 
 
 def test_capacity_floor_accounts_for_same_filesystem_reserve_without_deleting(

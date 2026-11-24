@@ -34,7 +34,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any, BinaryIO, Protocol
 
 if TYPE_CHECKING:
-    from collections.abc import Iterator
+    from collections.abc import Callable, Iterator
 
 LOG = logging.getLogger("public-history")
 LIST_URL = "https://s3-ap-northeast-1.amazonaws.com/data.binance.vision"
@@ -556,12 +556,14 @@ def fingerprint(path: Path) -> list[int]:
     return [st.st_dev, st.st_ino, st.st_size, st.st_mtime_ns, st.st_ctime_ns]
 
 
-def verification_barrier(path: Path, before: list[int]) -> int:
+def verification_barrier(
+    path: Path, before: list[int], *, check: Callable[[], None] = heavy_allowed
+) -> int:
     """Start the byte read after this filesystem has left the file's ctime tick."""
     deadline = monotonic_s() + 1.0
     with tempfile.TemporaryFile(dir=path.parent) as probe:
         while True:
-            heavy_allowed()
+            check()
             stamp = os.fstat(probe.fileno())
             if stamp.st_dev != before[0]:
                 raise RefusedError("verification probe is on another filesystem")

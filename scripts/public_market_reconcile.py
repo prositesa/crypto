@@ -13,6 +13,7 @@ import argparse
 import contextlib
 import csv
 import datetime as dt
+import errno
 import fcntl
 import gzip
 import hashlib
@@ -32,15 +33,17 @@ import zipfile
 import zlib
 from dataclasses import asdict, dataclass
 from decimal import Decimal, InvalidOperation
+from functools import cache
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Protocol
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterator
-    from types import FrameType
+    from types import FrameType, ModuleType
 
 OWNER = "public-market-reconcile-v1"
 HISTORY_OWNER = "public-market-history-v1"
+CACHE_POLICY = "sealed-ctime-v2"
 DAY_MS = 86_400_000
 BLOCK = 1024 * 1024
 MAX_LINE = 64 * 1024
@@ -73,12 +76,50 @@ class RefusedError(Exception):
     """Invalid/changed source or unavailable durable publication; bytes retained."""
 
 
+class RetryableError(RefusedError):
+    """Concrete ownership/resource availability changed; retry the same inputs."""
+
+
+class PublicationConflictError(RefusedError):
+    """An immutable destination already contains different bytes."""
+
+
+class SealedReadError(RefusedError):
+    def __init__(self, message: str, barrier: int) -> None:
+        super().__init__(message)
+        self.barrier = barrier
+
+
 class PausedError(Exception):
     """A worker checkpoint paused heavy work; no input/result is discarded."""
 
 
 def continue_job() -> None:
     """Default checkpoint; workers can inject shutdown/night/deadline admission."""
+
+
+@cache
+def history_helpers() -> ModuleType:
+    """Load the adjacent standalone helper once; API and CLI share its STOP event."""
+    path = Path(__file__).with_name("public_market_history.py")
+    spec = importlib.util.spec_from_file_location("public_reconcile_history", path)
+    if spec is None or spec.loader is None:
+        raise RefusedError("installed public history helper unavailable")
+    history = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = history
+    spec.loader.exec_module(history)
+    return history
+
+
+def verification_barrier(path: Path, before: list[int], check: Callable[[], None]) -> int:
+    history = history_helpers()
+    try:
+        result: int = history.verification_barrier(path, before, check=check)
+    except history.PausedError as exc:
+        raise PausedError(str(exc)) from exc
+    except history.RefusedError as exc:
+        raise RetryableError(f"verification proof unavailable: {exc}") from exc
+    return result
 
 
 def canonical(value: object) -> bytes:
@@ -216,7 +257,7 @@ def mkdir(path: Path) -> None:
 def capacity(root: Path, needed: int = 0) -> None:
     usage = shutil.disk_usage(root)
     if usage.free - needed < usage.total // 10 + EXTRA_RESERVE:
-        raise RefusedError("disk free-space floor reached; all originals retained")
+        raise RetryableError("disk free-space floor reached; all originals retained")
 
 
 def file_sha(path: Path, check: Callable[[], None] = continue_job) -> str:
@@ -228,12 +269,19 @@ def file_sha(path: Path, check: Callable[[], None] = continue_job) -> str:
     return digest.hexdigest()
 
 
-def publish(path: Path, body: bytes, *, replace: bool = False) -> None:
+def publish(
+    path: Path,
+    body: bytes,
+    *,
+    replace: bool = False,
+    check: Callable[[], None] = continue_job,
+) -> None:
     mkdir(path.parent)
     capacity(path.parent, len(body))
     with tempfile.NamedTemporaryFile(dir=path.parent, prefix=".reconcile-", delete=False) as handle:
         temporary = Path(handle.name)
         try:
+            check()
             handle.write(body)
             handle.flush()
             os.fsync(handle.fileno())
@@ -242,26 +290,39 @@ def publish(path: Path, body: bytes, *, replace: bool = False) -> None:
             temporary.unlink()
             raise
     try:
-        if temporary.read_bytes() != body:
-            raise RefusedError("publication read-back differs")
+        with temporary.open("rb") as source:
+            offset = 0
+            for block in iter(lambda: source.read(BLOCK), b""):
+                check()
+                if block != body[offset : offset + len(block)]:
+                    raise RefusedError("publication read-back differs")
+                offset += len(block)
+            if offset != len(body):
+                raise RefusedError("publication read-back size differs")
+        check()
         if replace:
             if path.is_symlink():
                 raise RefusedError("symlink mutable publication refused")
             temporary.replace(path)
             fsync_dir(path.parent)
         else:
-            link(temporary, path)
+            link(temporary, path, check)
     finally:
         temporary.unlink(missing_ok=True)
 
 
-def link(temporary: Path, path: Path) -> None:
+def link(temporary: Path, path: Path, check: Callable[[], None] = continue_job) -> None:
+    check()
     try:
         os.link(temporary, path)
     except FileExistsError:
         fingerprint(path)
-        if path.stat().st_size != temporary.stat().st_size or file_sha(path) != file_sha(temporary):
-            raise RefusedError(f"immutable reconciliation differs, retained: {path}") from None
+        if path.stat().st_size != temporary.stat().st_size or file_sha(path, check) != file_sha(
+            temporary, check
+        ):
+            raise PublicationConflictError(
+                f"immutable reconciliation differs, retained: {path}"
+            ) from None
     fsync_dir(path.parent)
 
 
@@ -290,7 +351,7 @@ def source_sha(
     before: list[int],
     marks: list[Path],
     check: Callable[[], None],
-) -> str:
+) -> tuple[str, int]:
     for mark in marks:
         try:
             value = read_json(mark)
@@ -301,15 +362,76 @@ def source_sha(
             value.get("owner") in {OWNER, HISTORY_OWNER}
             and value.get("archive") == row.identity()
             and value.get("stat") == before
+            and sealed(value, before)
             and before[2] == row.size
             and isinstance(digest, str)
             and SHA.fullmatch(digest)
         ):
-            return digest
+            return digest, uint(value["verified_after_ctime_ns"])
     expected = official_checksum(row)
+    barrier = verification_barrier(path, before, check)
     if before[2] != row.size or file_sha(path, check) != expected or fingerprint(path) != before:
         raise RefusedError("official archive SHA/size differs; original retained")
-    return expected
+    return expected, barrier
+
+
+def sealed(value: dict[str, Any], before: list[int]) -> bool:
+    stamp = value.get("verified_after_ctime_ns")
+    return type(stamp) is int and stamp > before[-1] and value.get("stat") == before
+
+
+def source_mark_path(root: Path, row: Archive, before: list[int]) -> Path:
+    key = hashlib.sha256(canonical({"archive": row.identity(), "stat": before})).hexdigest()
+    return root / "reconciliation" / "sources" / CACHE_POLICY / f"{key}.json"
+
+
+def source_mark(
+    path: Path,
+    row: Archive,
+    before: list[int],
+    digest: str,
+    barrier: int,
+    check: Callable[[], None],
+) -> int:
+    def existing() -> int | None:
+        try:
+            value = read_json(path)
+        except FileNotFoundError:
+            return None
+        if (
+            value.get("owner") == OWNER
+            and value.get("archive") == row.identity()
+            and value.get("sha256") == digest
+            and sealed(value, before)
+            and value.get("cache_policy") == CACHE_POLICY
+        ):
+            return uint(value["verified_after_ctime_ns"])
+        raise RefusedError("existing sealed source mark differs, preserved")
+
+    previous = existing()
+    if previous is not None:
+        return previous
+    body = canonical(
+        {
+            "owner": OWNER,
+            "archive": row.identity(),
+            "stat": before,
+            "sha256": digest,
+            "crc_replayed": True,
+            "cache_policy": CACHE_POLICY,
+            "verified_after_ctime_ns": barrier,
+        }
+    )
+    try:
+        publish(path, body, check=check)
+    except PublicationConflictError:
+        # Concurrent independent days may complete different valid barriers for
+        # this same immutable archive. Retain and consume the first real proof.
+        previous = existing()
+        if previous is None:
+            raise
+        return previous
+    return barrier
 
 
 class LineReader(Protocol):
@@ -397,11 +519,11 @@ class PackedRows:
         if digest.hexdigest() != self.digest.hexdigest():
             raise RefusedError("gzip artifact read-back differs")
         path = self.folder / f"{self.kind}-{digest.hexdigest()}.jsonl.gz"
-        link(self.temporary, path)
+        link(self.temporary, path, self.check)
         return {
             "path": path.name,
             "rows": self.count,
-            "sha256": file_sha(path),
+            "sha256": file_sha(path, self.check),
             "plain_sha256": digest.hexdigest(),
         }
 
@@ -553,6 +675,7 @@ def load_live(
     snapshots: list[dict[str, Any]] = []
     for path in paths:
         before = fingerprint(path)
+        barrier = verification_barrier(path, before, check)
         digest = file_sha(path, check)
         plain_digest = hashlib.sha256()
         with gzip.open(path, "rb") as source:
@@ -574,7 +697,14 @@ def load_live(
             raise RefusedError("original live journal chunk digest differs")
         if fingerprint(path) != before:
             raise RefusedError("live file changed while reading; reconcile a fresh snapshot")
-        snapshots.append({"path": str(path), "stat": before, "sha256": digest})
+        snapshots.append(
+            {
+                "path": str(path),
+                "stat": before,
+                "sha256": digest,
+                "verified_after_ctime_ns": barrier,
+            }
+        )
     return counts, snapshots
 
 
@@ -617,16 +747,13 @@ def reconcile_day(request: Request) -> dict[str, Any]:  # noqa: C901, PLR0912, P
         try:
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError as exc:
-            raise RefusedError("reconciliation day already owned") from exc
-        source_key = hashlib.sha256(
-            canonical({"archive": r.archive.identity(), "stat": before})
-        ).hexdigest()
-        source_mark = r.output_root / "reconciliation" / "sources" / f"{source_key}.json"
+            raise RetryableError("reconciliation day already owned") from exc
+        mark = source_mark_path(r.output_root, r.archive, before)
         marks = [
+            mark,
             r.archive_path.with_name(r.archive_path.name + ".public-history.ok.json"),
-            source_mark,
         ]
-        digest = source_sha(r.archive_path, r.archive, before, marks, r.check)
+        digest, barrier = source_sha(r.archive_path, r.archive, before, marks, r.check)
         with tempfile.TemporaryDirectory(dir=folder, prefix=".join-") as scratch:
             db = sqlite3.connect(Path(scratch) / "join.sqlite")
             try:
@@ -649,7 +776,9 @@ def reconcile_day(request: Request) -> dict[str, Any]:  # noqa: C901, PLR0912, P
                     else:
                         snapshots = r.indexed_live.snapshots
                         if sorted(Path(item["path"]) for item in snapshots) != paths or any(
-                            fingerprint(Path(item["path"])) != item["stat"] for item in snapshots
+                            fingerprint(Path(item["path"])) != item["stat"]
+                            or not sealed(item, item["stat"])
+                            for item in snapshots
                         ):
                             raise RefusedError("indexed source snapshot changed")
                         counts, snapshots = load_indexed_live(
@@ -685,18 +814,7 @@ def reconcile_day(request: Request) -> dict[str, Any]:  # noqa: C901, PLR0912, P
                     for snapshot in snapshots:
                         if fingerprint(Path(snapshot["path"])) != snapshot["stat"]:
                             raise RefusedError("live snapshot changed before publication")
-                    publish(
-                        source_mark,
-                        canonical(
-                            {
-                                "owner": OWNER,
-                                "archive": r.archive.identity(),
-                                "stat": before,
-                                "sha256": digest,
-                                "crc_replayed": True,
-                            }
-                        ),
-                    )
+                    barrier = source_mark(mark, r.archive, before, digest, barrier, r.check)
                     artifacts = {"missing": additions.finish(), "issues": issues.finish()}
                     r.check()
                     if fingerprint(r.archive_path) != before or any(
@@ -717,6 +835,8 @@ def reconcile_day(request: Request) -> dict[str, Any]:  # noqa: C901, PLR0912, P
                         "archive": r.archive.identity(),
                         "archive_stat": before,
                         "archive_sha256": digest,
+                        "cache_policy": CACHE_POLICY,
+                        "archive_verified_after_ctime_ns": barrier,
                         "archive_rows": archive_count,
                         "archive_duplicate_rows": duplicate_count,
                         "official_day_rows": expected,
@@ -738,7 +858,7 @@ def reconcile_day(request: Request) -> dict[str, Any]:  # noqa: C901, PLR0912, P
                     receipt = (
                         folder / f"receipt-{hashlib.sha256(canonical(report)).hexdigest()}.json"
                     )
-                    publish(receipt, canonical(report))
+                    publish(receipt, canonical(report), check=r.check)
                     return {**report, "receipt": str(receipt)}
             finally:
                 db.close()
@@ -854,7 +974,7 @@ class Scheduler:
         self.lock = lock_path.open("a+b")
         try:
             fcntl.flock(self.lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-            index_path = self.root / "index.sqlite"
+            index_path = self.root / f"index-{CACHE_POLICY}.sqlite"
             if index_path.is_symlink():
                 raise RefusedError("reconciliation index symlink refused")  # noqa: TRY301 -- Physical ownership cleanup remains in this constructor.
             self.db = sqlite3.connect(index_path)
@@ -868,7 +988,8 @@ class Scheduler:
                 self.db.execute("INSERT INTO meta VALUES(?)", (OWNER,))
             self.db.execute(
                 "CREATE TABLE IF NOT EXISTS files("
-                "path TEXT PRIMARY KEY,stat TEXT,sha TEXT,error TEXT)"
+                "path TEXT PRIMARY KEY,stat TEXT,sha TEXT,error TEXT,"
+                "verified_after_ctime_ns INTEGER)"
             )
             self.db.execute(
                 "CREATE TABLE IF NOT EXISTS members("
@@ -906,8 +1027,23 @@ class Scheduler:
         path: Path,
         before: list[int],
         scratch: sqlite3.Connection,
-    ) -> tuple[str, dict[tuple[str, str], int]]:
+    ) -> tuple[str, dict[tuple[str, str], int], int]:
         self._check()
+        barrier = verification_barrier(path, before, self._check)
+        try:
+            digest, groups = self._decode_rows(path, before, scratch)
+        except RetryableError:
+            raise
+        except (RefusedError, gzip.BadGzipFile, EOFError, ValueError, zlib.error) as exc:
+            raise SealedReadError(f"{type(exc).__name__}: {exc}", barrier) from exc
+        return digest, groups, barrier
+
+    def _decode_rows(
+        self,
+        path: Path,
+        before: list[int],
+        scratch: sqlite3.Connection,
+    ) -> tuple[str, dict[tuple[str, str], int]]:
         digest = file_sha(path, self._check)
         plain = hashlib.sha256()
         groups: dict[tuple[str, str], int] = {}
@@ -949,17 +1085,26 @@ class Scheduler:
         for path in paths:
             self._check()
             before = fingerprint(path)
-            old = self.db.execute("SELECT stat FROM files WHERE path=?", (str(path),)).fetchone()
-            if old and old[0] == canonical(before).decode():
+            old = self.db.execute(
+                "SELECT stat,verified_after_ctime_ns FROM files WHERE path=?", (str(path),)
+            ).fetchone()
+            if (
+                old
+                and old[0] == canonical(before).decode()
+                and type(old[1]) is int
+                and old[1] > before[-1]
+            ):
                 continue
             changed += 1
-            error, digest = "", ""
+            error, digest, barrier = "", "", 0
             groups: dict[tuple[str, str], int] = {}
             try:
-                digest, groups = self._decode(path, before, scratch)
+                digest, groups, barrier = self._decode(path, before, scratch)
                 decoded.add(str(path))
-            except (RefusedError, gzip.BadGzipFile, EOFError, ValueError, zlib.error) as exc:
-                error = f"{type(exc).__name__}: {exc}"
+            except RetryableError as exc:
+                raise PausedError(str(exc)) from exc
+            except SealedReadError as exc:
+                error, barrier = str(exc), exc.barrier
                 scratch.execute("DELETE FROM records WHERE source=?", (str(path),))
             self.db.execute("DELETE FROM members WHERE file=?", (str(path),))
             self.db.executemany(
@@ -967,12 +1112,13 @@ class Scheduler:
                 ((str(path), symbol, day, count) for (symbol, day), count in groups.items()),
             )
             self.db.execute(
-                "INSERT OR REPLACE INTO files VALUES(?,?,?,?)",
+                "INSERT OR REPLACE INTO files VALUES(?,?,?,?,?)",
                 (
                     str(path),
                     canonical(before).decode(),
                     digest,
                     error,
+                    barrier,
                 ),
             )
             self.db.commit()
@@ -1026,18 +1172,44 @@ class Scheduler:
                 or not (isinstance(digest, str) and SHA.fullmatch(digest))
             ):
                 raise RefusedError("archive verification receipt identity differs")
+            proof = 0
+            for candidate in (source_mark_path(self.config.output_root, row, before), mark_path):
+                try:
+                    value = read_json(candidate)
+                except FileNotFoundError:
+                    continue
+                if (
+                    value.get("archive") == row.identity()
+                    and value.get("sha256") == digest
+                    and value.get("owner") in {OWNER, HISTORY_OWNER}
+                    and sealed(value, before)
+                ):
+                    proof = uint(value["verified_after_ctime_ns"])
+                    break
             return (
                 row,
                 path,
-                {"stat": before, "mark_stat": fingerprint(mark_path), "sha256": digest},
+                {
+                    "stat": before,
+                    "mark_stat": fingerprint(mark_path),
+                    "sha256": digest,
+                    "verified_after_ctime_ns": proof,
+                    "cache_policy": CACHE_POLICY,
+                },
             )
         return None
 
     def _snapshots(self, symbol: str, day: str) -> list[dict[str, Any]]:
         return [
-            {"path": path, "stat": json.loads(info), "sha256": digest}
-            for path, info, digest in self.db.execute(
-                "SELECT f.path,f.stat,f.sha FROM files f JOIN members m ON m.file=f.path "
+            {
+                "path": path,
+                "stat": json.loads(info),
+                "sha256": digest,
+                "verified_after_ctime_ns": barrier,
+            }
+            for path, info, digest, barrier in self.db.execute(
+                "SELECT f.path,f.stat,f.sha,f.verified_after_ctime_ns "
+                "FROM files f JOIN members m ON m.file=f.path "
                 "WHERE m.symbol=? AND m.day=? ORDER BY f.path",
                 (symbol, day),
             )
@@ -1060,7 +1232,7 @@ class Scheduler:
 
         return IndexedLive(snapshots, rows)
 
-    def _run_jobs(
+    def _run_jobs(  # noqa: C901, PLR0912 -- One job's actual durable retry/terminal checkpoint lifetime.
         self,
         scratch: sqlite3.Connection,
         decoded: set[str],
@@ -1076,19 +1248,11 @@ class Scheduler:
             self._check()
             snapshots = self._snapshots(symbol, day)
             selected = self._source(symbol, day, catalogue)
-            key = hashlib.sha256(
-                canonical(
-                    {
-                        "live": snapshots,
-                        "archive": selected[0].identity() if selected else None,
-                        "verification": selected[2] if selected else None,
-                    }
-                )
-            ).hexdigest()
+            key = self._job_key(snapshots, selected)
             old = self.db.execute(
                 "SELECT input,status FROM jobs WHERE symbol=? AND day=?", (symbol, day)
             ).fetchone()
-            if old and old[0] == key:
+            if old and old[0] == key and old[1] != "RETRY_PENDING":
                 continue
             status, receipt, error = "WAITING_ARCHIVE", "", ""
             if selected is not None:
@@ -1097,7 +1261,7 @@ class Scheduler:
                 for snapshot in snapshots:
                     path = Path(snapshot["path"])
                     if str(path) not in decoded:
-                        digest, groups_now = self._decode(path, snapshot["stat"], scratch)
+                        digest, groups_now, _barrier = self._decode(path, snapshot["stat"], scratch)
                         previous = {
                             (s, d): n
                             for s, d, n in self.db.execute(
@@ -1122,8 +1286,22 @@ class Scheduler:
                         )
                     )
                     status, receipt = result["status"], result["receipt"]
+                    current = self._source(symbol, day, catalogue)
+                    if (
+                        current is None
+                        or current[0] != selected[0]
+                        or current[2]["stat"] != selected[2]["stat"]
+                    ):
+                        raise PausedError("archive changed before job checkpoint")
+                    key = self._job_key(snapshots, current)
+                except RetryableError as exc:
+                    status, error = "RETRY_PENDING", str(exc)
                 except RefusedError as exc:
                     status, error = "REFUSED", str(exc)
+                except OSError as exc:
+                    if exc.errno not in {errno.ENOSPC, errno.EDQUOT}:
+                        raise
+                    status, error = "RETRY_PENDING", str(exc)
                 processed.append(
                     {
                         "symbol": symbol,
@@ -1146,6 +1324,22 @@ class Scheduler:
             )
             self.db.commit()
         return processed
+
+    @staticmethod
+    def _job_key(
+        snapshots: list[dict[str, Any]],
+        selected: tuple[Archive, Path, dict[str, Any]] | None,
+    ) -> str:
+        return hashlib.sha256(
+            canonical(
+                {
+                    "cache_policy": CACHE_POLICY,
+                    "live": snapshots,
+                    "archive": selected[0].identity() if selected else None,
+                    "verification": selected[2] if selected else None,
+                }
+            )
+        ).hexdigest()
 
     def poll(self) -> dict[str, Any]:
         changed = 0
@@ -1186,7 +1380,7 @@ class Scheduler:
             {"symbol": symbol, "day": day, "status": state, "receipt": receipt, "error": detail}
             for symbol, day, state, receipt, detail in self.db.execute(
                 "SELECT symbol,day,status,receipt,error FROM jobs "
-                "WHERE status IN ('MISMATCH','REVIEW_REQUIRED','REFUSED') "
+                "WHERE status IN ('MISMATCH','REVIEW_REQUIRED','REFUSED','RETRY_PENDING') "
                 "ORDER BY day,symbol LIMIT ?",
                 (self.config.max_jobs,),
             )
@@ -1221,13 +1415,7 @@ class Scheduler:
 
 def loop_cli(args: argparse.Namespace) -> int:
     """Only this CLI loads the existing installed stdlib history worker helpers."""
-    path = Path(__file__).with_name("public_market_history.py")
-    spec = importlib.util.spec_from_file_location("public_reconcile_history", path)
-    if spec is None or spec.loader is None:
-        raise RefusedError("installed public history helper unavailable")
-    history = importlib.util.module_from_spec(spec)
-    sys.modules[spec.name] = history
-    spec.loader.exec_module(history)
+    history = history_helpers()
     symbols, inventory_sha = history.inventory(args.inventory)
     plan_path = (
         args.history_plan

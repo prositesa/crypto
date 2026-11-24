@@ -5,23 +5,23 @@ from __future__ import annotations
 import contextlib
 import dataclasses
 import datetime as dt
+import fcntl
 import gzip
 import hashlib
 import json
+import os
 import shutil
+import sqlite3
 import subprocess
 import sys
 import zipfile
 from pathlib import Path
-from typing import TYPE_CHECKING, Any
+from typing import Any
 
 import pytest
 from scripts import public_market_reconcile as reconcile
 
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
-
-if TYPE_CHECKING:
-    import sqlite3
 
 STAMP = 1_704_067_200_000
 DAY = "2024-01-01"
@@ -105,12 +105,15 @@ def _archive(
 
 
 def _mark(path: Path, row: reconcile.Archive) -> None:
+    before = reconcile.fingerprint(path)
+    barrier = reconcile.verification_barrier(path, before, reconcile.continue_job)
     path.with_name(path.name + ".public-history.ok.json").write_bytes(
         reconcile.canonical(
             {
                 "owner": reconcile.HISTORY_OWNER,
                 "archive": row.identity(),
-                "stat": reconcile.fingerprint(path),
+                "stat": before,
+                "verified_after_ctime_ns": barrier,
                 "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
             }
         )
@@ -527,3 +530,158 @@ def test_bounded_job_budget_resumes_remaining_groups_without_repeating_done_job(
         assert second["job_counts"] == {"MATCHED": 2}
         assert first["processed"][0]["symbol"] != second["processed"][0]["symbol"]
         assert worker.poll()["processed"] == []
+
+
+def test_held_day_lock_retries_identical_inputs_after_the_real_owner_releases(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    config, archives, clock = _setup(tmp_path, monkeypatch)
+    archives.append(_archive(config))
+    _chunk(config, [_live()])
+    folder = config.output_root / "reconciliation" / "binance" / "BTCUSDT" / DAY
+    folder.mkdir(parents=True)
+    with contextlib.closing(
+        reconcile.Scheduler(config, archives=lambda: archives, clock=lambda: clock[0])
+    ) as worker:
+        with (folder / ".lock").open("a+b") as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            held = worker.poll()
+            assert held["job_counts"] == {"RETRY_PENDING": 1}
+            assert "already owned" in held["attention"][0]["error"]
+        recovered = worker.poll()
+        assert recovered["job_counts"] == {"MATCHED": 1}
+        assert len(recovered["processed"]) == 1
+        assert worker.poll()["processed"] == []
+
+
+def test_late_publication_floor_pause_recovers_without_input_changes(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    actual_capacity = reconcile.capacity
+    config, archives, clock = _setup(tmp_path, monkeypatch)
+    archives.append(_archive(config))
+    _chunk(config, [_live()])
+    low = False
+    triggered = False
+
+    def usage(_path: object) -> Any:
+        return shutil._ntuple_diskusage(1000 * 10**9, 200 * 10**9, 1 if low else 800 * 10**9)
+
+    monkeypatch.setattr(shutil, "disk_usage", usage)
+    monkeypatch.setattr(reconcile, "capacity", actual_capacity)
+    original = reconcile.publish
+
+    def publication(path: Path, body: bytes, **kwargs: Any) -> None:
+        nonlocal low, triggered
+        if path.parent.name == reconcile.CACHE_POLICY and not triggered:
+            low, triggered = True, True
+        original(path, body, **kwargs)
+
+    monkeypatch.setattr(reconcile, "publish", publication)
+    with contextlib.closing(
+        reconcile.Scheduler(config, archives=lambda: archives, clock=lambda: clock[0])
+    ) as worker:
+        paused = worker.poll()
+        assert triggered
+        assert paused["job_counts"] == {"RETRY_PENDING": 1}
+        assert "floor" in paused["attention"][0]["error"]
+        low = False
+        recovered = worker.poll()
+        assert recovered["job_counts"] == {"MATCHED": 1}
+        assert worker.poll()["processed"] == []
+
+
+def test_legacy_index_jobs_and_source_marks_upgrade_once_with_old_bytes_preserved(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    config, archives, clock = _setup(tmp_path, monkeypatch)
+    row = _archive(config)
+    archives.append(row)
+    path = config.archive_root / row.key
+    live = _chunk(config, [_live()])
+    history_mark = path.with_name(path.name + ".public-history.ok.json")
+    value = json.loads(history_mark.read_bytes())
+    value.pop("verified_after_ctime_ns")
+    history_mark.write_bytes(reconcile.canonical(value))
+    key = hashlib.sha256(
+        reconcile.canonical({"archive": row.identity(), "stat": reconcile.fingerprint(path)})
+    ).hexdigest()
+    legacy_mark = config.output_root / "reconciliation" / "sources" / f"{key}.json"
+    legacy_mark.parent.mkdir(parents=True)
+    legacy_mark.write_bytes(reconcile.canonical({**value, "owner": reconcile.OWNER}))
+    legacy_index = legacy_mark.parent.parent / "index.sqlite"
+    with contextlib.closing(sqlite3.connect(legacy_index)) as old:
+        old.execute("CREATE TABLE meta(owner TEXT NOT NULL)")
+        old.execute("INSERT INTO meta VALUES(?)", (reconcile.OWNER,))
+        old.execute("CREATE TABLE files(path TEXT PRIMARY KEY,stat TEXT,sha TEXT,error TEXT)")
+        old.execute(
+            "INSERT INTO files VALUES(?,?,?,?)",
+            (
+                str(live),
+                reconcile.canonical(reconcile.fingerprint(live)).decode(),
+                hashlib.sha256(live.read_bytes()).hexdigest(),
+                "",
+            ),
+        )
+        old.execute(
+            "CREATE TABLE jobs(symbol TEXT,day TEXT,input TEXT,status TEXT,receipt TEXT,"
+            "error TEXT,PRIMARY KEY(symbol,day))"
+        )
+        old.execute(
+            "INSERT INTO jobs VALUES(?,?,?,?,?,?)",
+            ("BTCUSDT", DAY, "legacy-input", "MATCHED", "legacy-receipt", ""),
+        )
+        old.commit()
+    preserved = {item: item.read_bytes() for item in (legacy_mark, legacy_index, history_mark)}
+    calls = []
+
+    def checksum(archive: reconcile.Archive) -> str:
+        calls.append(archive.key)
+        digest: str = value["sha256"]
+        return digest
+
+    monkeypatch.setattr(reconcile, "official_checksum", checksum)
+    with contextlib.closing(
+        reconcile.Scheduler(config, archives=lambda: archives, clock=lambda: clock[0])
+    ) as worker:
+        assert worker.poll()["job_counts"] == {"MATCHED": 1}
+        assert calls == [row.key]
+        assert worker.poll()["processed"] == []
+        assert calls == [row.key]
+        proof = json.loads(
+            reconcile.source_mark_path(
+                config.output_root, row, reconcile.fingerprint(path)
+            ).read_bytes()
+        )
+        assert proof["verified_after_ctime_ns"] > proof["stat"][-1]
+    assert {item: item.read_bytes() for item in preserved} == preserved
+
+
+def test_live_index_seal_rechecks_same_size_restored_mtime_physical_rewrite(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    config, archives, clock = _setup(tmp_path, monkeypatch)
+    archives.append(_archive(config))
+    path = _chunk(config, [_live()], sealed=True)
+    good = gzip.compress(reconcile.canonical(_live()) + b"\n", compresslevel=0, mtime=0)
+    changed = gzip.compress(
+        reconcile.canonical(_live(p="100.26")) + b"\n", compresslevel=0, mtime=0
+    )
+    assert len(good) == len(changed)
+    with contextlib.closing(
+        reconcile.Scheduler(config, archives=lambda: archives, clock=lambda: clock[0])
+    ) as worker:
+        for _ in range(8):
+            path.write_bytes(good)
+            assert worker.poll()["job_counts"] == {"MATCHED": 1}
+            before = path.stat()
+            path.write_bytes(changed)
+            os.utime(path, ns=(before.st_atime_ns, before.st_mtime_ns))
+            result = worker.poll()
+            assert result["changed_files"] == 1
+            assert result["job_counts"] == {"MISMATCH": 1}
+            assert path.stat().st_ctime_ns > before.st_ctime_ns

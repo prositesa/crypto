@@ -942,6 +942,107 @@ def _data_module() -> Any:  # noqa: ANN401 -- Fixed protected native resource he
     return module
 
 
+def _retire_graph(  # noqa: C901, PLR0912, PLR0913, PLR0915 -- One finite retirement lifetime mechanically extracted from run.
+    custody: Any,  # noqa: ANN401 -- Original protected resource module/owner interface.
+    data: Any,  # noqa: ANN401 -- Original protected resource module/owner interface.
+    *,
+    signals: Any,  # noqa: ANN401 -- Original protected resource module/owner interface.
+    owner: Any,  # noqa: ANN401 -- Original protected resource module/owner interface.
+    window: Any,  # noqa: ANN401 -- Original protected resource module/owner interface.
+    prefixes: list[Any],
+    children: list[tuple[str, int, int, int, dict[str, object]]],
+    sockets: list[socket.socket],
+    parents: dict[str, int],
+    payload: int,
+    directory: int,
+    primary: BaseException | None,
+) -> dict[str, object] | None:
+    cleanup = -1
+    window_report = None
+    errors: list[BaseException] = []
+    if signals is not None:
+        signals.retiring = True
+    try:
+        cleanup = 3 if primary is None else custody._timer(2)  # noqa: SLF001 -- Original protected native FD/child/prefix custody primitive.
+    except BaseException as error:  # noqa: BLE001 -- Attempt all owned cleanup and preserve the actual primary.
+        errors.append(error)
+    if owner is not None:
+        try:
+            owner.retire(cleanup)
+        except BaseException as error:  # noqa: BLE001 -- Attempt all owned cleanup and preserve the actual primary.
+            errors.append(error)
+    # Never seal/unlink fixed state while descendant retirement remains uncertain.
+    if not errors:
+        for prefix, (_raw, uid, _gid, _mode) in reversed(
+            list(zip(prefixes, PREFIXES, strict=True))
+        ):
+            if prefix.created:
+                try:
+                    data.retire_fresh_prefix(prefix, custody, cleanup, uid)
+                except BaseException as error:  # noqa: BLE001 -- Attempt all owned cleanup and preserve the actual primary.
+                    errors.append(error)
+    for peer in sockets:
+        try:
+            peer.close()
+        except BaseException as error:  # noqa: BLE001 -- Attempt all owned cleanup and preserve the actual primary.
+            errors.append(error)
+    for prefix in prefixes:
+        try:
+            prefix.close()
+        except BaseException as error:  # noqa: BLE001 -- Attempt all owned cleanup and preserve the actual primary.
+            errors.append(error)
+    descriptors = [fd for _role, _pid, reader, go, _witness in children for fd in (reader, go)]
+    for fd in (
+        *descriptors,
+        *parents.values(),
+        payload,
+        directory,
+    ):
+        if fd >= 0:
+            try:
+                os.close(fd)
+            except BaseException as error:  # noqa: BLE001 -- Attempt all owned cleanup and preserve the actual primary.
+                errors.append(error)
+    # Retain the original data inode FD until restoration. All case children,
+    # prefix FDs, report FDs and temporary parent FDs have retired first.
+    if window is not None:
+        if not errors:
+            try:
+                window.restore(timer=cleanup)
+                window_report = window.report()
+            except BaseException as error:  # noqa: BLE001 -- Unknown restore remains debt under the Root fence.
+                errors.append(error)
+        try:
+            window.close()
+        except BaseException as error:  # noqa: BLE001 -- Never retry an ambiguous numeric FD close.
+            errors.append(error)
+    if cleanup >= 0 and cleanup != TIMER_FD:
+        try:
+            os.close(cleanup)
+        except BaseException as error:  # noqa: BLE001 -- Close the owned restoration timer once, retaining unknown debt.
+            errors.append(error)
+    if signals is not None:
+        try:
+            signals.close()
+        except BaseException as error:  # noqa: BLE001 -- Attempt all owned cleanup and preserve the actual primary.
+            errors.append(error)
+    if errors:
+        if primary is None:
+            raise RuntimeError("TRADE_PORTAL_RETIREMENT_UNCONFIRMED") from BaseExceptionGroup(
+                "retirement", errors
+            )
+        primary.add_note("TRADE_PORTAL_RETIREMENT_UNCONFIRMED")
+        for cleanup_error in errors:
+            primary.add_note(type(cleanup_error).__name__)
+    return cast("dict[str, object] | None", window_report)
+
+
+def _control_socketpairs() -> tuple[socket.socket, socket.socket, socket.socket, socket.socket]:
+    core, deploy_core = socket.socketpair()
+    portal, deploy_portal = socket.socketpair()
+    return core, deploy_core, portal, deploy_portal
+
+
 def run() -> dict[str, Any]:  # noqa: PLR0912, PLR0915, C901 -- One protected native ownership and retirement lifetime.
     """Protected original Gate only; no Root CLI entry or replacement native timer."""
     custody = cast("Any", sys.modules.get("_governed_installed_role_control"))
@@ -954,7 +1055,8 @@ def run() -> dict[str, Any]:  # noqa: PLR0912, PLR0915, C901 -- One protected na
     require(work == Path.cwd() / "work" and work == base / "source/work")
     require(base.parent == Path("/scratch/linux-gate-installed-role"))
     require(re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}--role-[0-9a-f]{32}", base.name))
-    directory = payload = cleanup = -1
+    directory = payload = -1
+    data = None
     signals = owner = window = None
     window_report = None
     parents: dict[str, int] = {}
@@ -1037,8 +1139,7 @@ def run() -> dict[str, Any]:  # noqa: PLR0912, PLR0915, C901 -- One protected na
             prefix.root_attributes = info.st_mode, info.st_uid, info.st_gid
             prefix.check_root()
         _export(custody, source, packages)
-        core, deploy_core = socket.socketpair()
-        portal, deploy_portal = socket.socketpair()
+        core, deploy_core, portal, deploy_portal = _control_socketpairs()
         sockets.extend((core, deploy_core, portal, deploy_portal))
         for role, controls in (
             ("core", (core.fileno(),)),
@@ -1082,82 +1183,20 @@ def run() -> dict[str, Any]:  # noqa: PLR0912, PLR0915, C901 -- One protected na
             == raw_document
         )
     finally:
-        primary = sys.exception()
-        errors: list[BaseException] = []
-        if signals is not None:
-            signals.retiring = True
-        try:
-            cleanup = 3 if primary is None else custody._timer(2)  # noqa: SLF001 -- Original protected native FD/child/prefix custody primitive.
-        except BaseException as error:  # noqa: BLE001 -- Attempt all owned cleanup and preserve the actual primary.
-            errors.append(error)
-        if owner is not None:
-            try:
-                owner.retire(cleanup)
-            except BaseException as error:  # noqa: BLE001 -- Attempt all owned cleanup and preserve the actual primary.
-                errors.append(error)
-        # Never seal/unlink fixed state while descendant retirement remains uncertain.
-        if not errors:
-            for prefix, (_raw, uid, _gid, _mode) in reversed(
-                list(zip(prefixes, PREFIXES, strict=True))
-            ):
-                if prefix.created:
-                    try:
-                        data.retire_fresh_prefix(prefix, custody, cleanup, uid)
-                    except BaseException as error:  # noqa: BLE001 -- Attempt all owned cleanup and preserve the actual primary.
-                        errors.append(error)
-        for peer in sockets:
-            try:
-                peer.close()
-            except BaseException as error:  # noqa: BLE001 -- Attempt all owned cleanup and preserve the actual primary.
-                errors.append(error)
-        for prefix in prefixes:
-            try:
-                prefix.close()
-            except BaseException as error:  # noqa: BLE001 -- Attempt all owned cleanup and preserve the actual primary.
-                errors.append(error)
-        descriptors = [fd for _role, _pid, reader, go, _witness in children for fd in (reader, go)]
-        for fd in (
-            *descriptors,
-            *parents.values(),
-            payload,
-            directory,
-        ):
-            if fd >= 0:
-                try:
-                    os.close(fd)
-                except BaseException as error:  # noqa: BLE001 -- Attempt all owned cleanup and preserve the actual primary.
-                    errors.append(error)
-        # Retain the original data inode FD until restoration. All case children,
-        # prefix FDs, report FDs and temporary parent FDs have retired first.
-        if window is not None:
-            if not errors:
-                try:
-                    window.restore(timer=cleanup)
-                    window_report = window.report()
-                except BaseException as error:  # noqa: BLE001 -- Unknown restore remains debt under the Root fence.
-                    errors.append(error)
-            try:
-                window.close()
-            except BaseException as error:  # noqa: BLE001 -- Never retry an ambiguous numeric FD close.
-                errors.append(error)
-        if cleanup >= 0 and cleanup != TIMER_FD:
-            try:
-                os.close(cleanup)
-            except BaseException as error:  # noqa: BLE001 -- Close the owned restoration timer once, retaining unknown debt.
-                errors.append(error)
-        if signals is not None:
-            try:
-                signals.close()
-            except BaseException as error:  # noqa: BLE001 -- Attempt all owned cleanup and preserve the actual primary.
-                errors.append(error)
-        if errors:
-            if primary is None:
-                raise RuntimeError("TRADE_PORTAL_RETIREMENT_UNCONFIRMED") from BaseExceptionGroup(
-                    "retirement", errors
-                )
-            primary.add_note("TRADE_PORTAL_RETIREMENT_UNCONFIRMED")
-            for cleanup_error in errors:
-                primary.add_note(type(cleanup_error).__name__)
+        window_report = _retire_graph(
+            custody,
+            data,
+            signals=signals,
+            owner=owner,
+            window=window,
+            prefixes=prefixes,
+            children=children,
+            sockets=sockets,
+            parents=parents,
+            payload=payload,
+            directory=directory,
+            primary=sys.exception(),
+        )
     require(signals is not None and not signals.interrupted)
     custody._role_active(3)  # noqa: SLF001 -- Original protected native FD/child/prefix custody primitive.
     require(window_report is not None)

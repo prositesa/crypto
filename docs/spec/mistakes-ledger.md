@@ -1,5 +1,10 @@
 # Mistakes ledger: what went wrong, what it cost, what now prevents it
 
+## 2026-11-24 - Acquire and retire each real native descriptor under one primary-preserving lifetime
+
+Same integrated review of Graph9ec found both real acquisition leaks and a strict zip in finally that masks any zero/partial-prefix initiating error. Do not hide a missing privileged test profile: mechanically extract only the original cleanup/socket/parent-capture expressions, label that source change honestly, then measure one cause batch with actual Linux pipes/socketpairs/pidfds and an ordinary owned-directory callback. The callback proves inode/mode/FD/primary cleanup ordering, not Root CAP_CHOWN/native acceptance. Keep four genuine Root directory controls as native obligations, and retain full four-prefix success requirements. Test fork/second-pipe/second-socketpair refusal and independent close-EIO outcomes, every owned close attempt, original primary plus cleanup debt, healthy two-channel and full-custody positives. Original static refusals and exact9ec OPEN2P2 review remain immutable; source repair follows measured failures.
+
+
 ## 2026-11-24 - Check actual closed CLI and EOF contracts before fixture assertions
 
 Graph9ec3 official clean frozen diagnostic preserved RED6/47PASS (archive5cb87919). The oldest literal pin genuinely omitted the previously adopted Core10 row; add only that literal alongside the separately leased new Graph row, holding six historical rows and four numeric/hash oracles. The new registry causal positive reached parser admission but supplied a positional label before argparse REMAINDER: use the original --label option. Four socket-backed SSE negatives genuinely raised SSE_FRAME_TRUNCATED; their expected SSE_FRAME_REFUSED was wrong. Correct the exact refusal oracle, never widen to any error or alter the stricter EOF decoder. Original raw failure IDs/fingerprints are retained. Before native, exercise the same actual Hub/ClockBundle/raw public DATA/selected borrower fixture on Linux x86 so constructor/producer errors appear at the cheapest genuine boundary. No UID mock, extra CAP, skip credit or default/native acceptance.

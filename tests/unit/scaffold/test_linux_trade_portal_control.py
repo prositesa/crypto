@@ -4,12 +4,17 @@ from __future__ import annotations
 
 import errno
 import os
+import socket
 import stat
+import subprocess
 import sys
+from types import SimpleNamespace
 from typing import TYPE_CHECKING
 
 import pytest
 from scripts import linux_gate as gate
+
+from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -359,3 +364,301 @@ def test_window_receipt_rejects_unrestored_foreign_or_unmeasured_fields(field: s
     else:
         receipt["extra"] = True
     assert control.valid_data_window(receipt) is False
+
+
+@pytest.fixture
+def control() -> ModuleType:
+    from scripts import linux_trade_portal_control  # noqa: PLC0415 -- Original baseline registry must still collect lazily.
+
+    return linux_trade_portal_control
+
+
+def _retire_test_fds(rows: list[int]) -> None:
+    for fd in rows:
+        try:
+            os.close(fd)
+        except OSError as error:
+            if error.errno != errno.EBADF:
+                raise
+
+
+def test_reader_fork_refusal_closes_both_actual_socketpair_descriptors(
+    data: ModuleType, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    anchor = os.open(tmp_path, data.DIR_FLAGS)
+    before = _fds()
+    peers: list[socket.socket] = []
+    pair = data.socket.socketpair
+    primary = OSError(errno.EAGAIN, "declared fork refusal")
+
+    def sockets(*args: object) -> tuple[socket.socket, socket.socket]:
+        left, right = pair(*args)
+        peers.extend((left, right))
+        return left, right
+
+    def refuse() -> int:
+        raise primary
+
+    try:
+        with monkeypatch.context() as patch:
+            patch.setattr(data.socket, "socketpair", sockets)
+            patch.setattr(data.os, "fork", refuse)
+            with pytest.raises(OSError, match="declared fork refusal") as refused:
+                data._reader(object(), anchor)  # No child/UID/namespace operation can begin.
+        assert refused.value is primary
+        assert _fds() == before
+    finally:
+        for peer in peers:
+            assert isinstance(peer, socket.socket)
+            peer.close()
+        os.close(anchor)
+
+
+@pytest.mark.parametrize("where", ["second-pipe", "fork"])
+def test_launch_acquisition_refusal_retires_all_actual_pipes(
+    control: ModuleType, monkeypatch: pytest.MonkeyPatch, where: str
+) -> None:
+    reader, writer = os.pipe()
+    before = _fds()
+    held: list[int] = []
+    pipe = os.pipe2
+    primary = OSError(errno.EMFILE, "declared acquisition refusal")
+    calls = 0
+
+    def pipes(flags: int) -> tuple[int, int]:
+        nonlocal calls
+        calls += 1
+        if calls == 2 and where == "second-pipe":
+            raise primary
+        result = pipe(flags)
+        held.extend(result)
+        return result
+
+    def refuse() -> int:
+        raise primary
+
+    try:
+        with monkeypatch.context() as patch:
+            patch.setattr(control.os, "pipe2", pipes)
+            patch.setattr(control.os, "fork", refuse)
+            with pytest.raises(OSError, match="declared acquisition refusal") as refused:
+                control._launch(object(), "core", (reader,))
+        assert refused.value is primary
+        assert _fds() == before
+    finally:
+        _retire_test_fds([*held, reader, writer])
+
+
+def test_second_control_socketpair_refusal_retires_first_actual_pair(
+    control: ModuleType, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    before = _fds()
+    held: list[socket.socket] = []
+    pair = socket.socketpair
+    primary = OSError(errno.EMFILE, "declared second socketpair refusal")
+    calls = 0
+
+    def sockets() -> tuple[socket.socket, socket.socket]:
+        nonlocal calls
+        calls += 1
+        if calls == 2:
+            raise primary
+        result = pair()
+        held.extend(result)
+        return result
+
+    try:
+        with monkeypatch.context() as patch:
+            patch.setattr(control.socket, "socketpair", sockets)
+            with pytest.raises(OSError, match="declared second socketpair refusal") as refused:
+                control._control_socketpairs()
+        assert refused.value is primary
+        assert _fds() == before
+    finally:
+        for peer in held:
+            peer.close()
+
+
+def test_captured_parent_close_eio_retains_capture_primary_and_actual_fd_closes(
+    data: ModuleType, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    before = _fds()
+    parent = os.open(tmp_path, data.DIR_FLAGS)
+    primary = ValueError("declared capture failure")
+    close = os.close
+
+    def refuse() -> None:
+        raise primary
+
+    def closes(fd: int) -> None:
+        close(fd)
+        if fd == parent:
+            raise OSError(errno.EIO, "declared parent close outcome")
+
+    try:
+        with monkeypatch.context() as patch:
+            patch.setattr(data.os, "close", closes)
+            with pytest.raises((ValueError, OSError)) as refused:
+                data._capture_parent(parent, refuse)
+        assert refused.value is primary
+        assert _fds() == before
+        assert primary.__cause__ is not None
+    finally:
+        _retire_test_fds([parent])
+
+
+@pytest.mark.parametrize("where", ["reader", "pidfd"])
+def test_launch_close_failure_keeps_primary_and_retires_other_actual_descriptors(
+    control: ModuleType, monkeypatch: pytest.MonkeyPatch, where: str
+) -> None:
+    # A genuine same-UID owned process is stopped BEFORE any native witness/UID path.
+    process = subprocess.Popen(
+        [sys.executable, "-I", "-c", "import sys; sys.stdin.buffer.read(1)"],
+        stdin=subprocess.PIPE,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+        start_new_session=True,
+    )
+    source, other = os.pipe()
+    before = _fds()
+    held: list[int] = []
+    pidfds: list[int] = []
+    pipe, pidfd_open, close = os.pipe2, os.pidfd_open, os.close
+    primary = ValueError("declared readiness failure")
+    failed = False
+
+    def pipes(flags: int) -> tuple[int, int]:
+        result = pipe(flags)
+        held.extend(result)
+        return result
+
+    def pidfd(pid: int, flags: int) -> int:
+        result = pidfd_open(pid, flags)
+        pidfds.append(result)
+        return result
+
+    def closes(fd: int) -> None:
+        nonlocal failed
+        close(fd)
+        target = held[0] if where == "reader" else pidfds[0] if pidfds else -1
+        if fd == target and not failed:
+            failed = True
+            raise OSError(errno.EIO, "declared close outcome")
+
+    def ready(_fd: int, _timer: int) -> None:
+        raise primary
+
+    try:
+        with monkeypatch.context() as patch:
+            patch.setattr(control.os, "pipe2", pipes)
+            patch.setattr(control.os, "fork", lambda: process.pid)
+            patch.setattr(control.os, "pidfd_open", pidfd)
+            patch.setattr(control.os, "close", closes)
+            with pytest.raises((ValueError, OSError)) as refused:
+                control._launch(SimpleNamespace(_ready=ready), "core", (source,))
+        assert refused.value is primary
+        assert _fds() == before
+        assert primary.__cause__ is not None
+    finally:
+        _retire_test_fds([*held, *pidfds, source, other])
+        if process.stdin is not None:
+            process.stdin.close()
+        try:
+            process.wait(timeout=FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
+        finally:
+            if process.poll() is None:
+                process.kill()
+                process.wait(timeout=FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
+
+
+@pytest.mark.parametrize("retained", [0, 1, 4])
+def test_partial_prefix_retirement_preserves_primary_and_restores_actual_owned_directory(
+    control: ModuleType, data: ModuleType, tmp_path: Path, retained: int
+) -> None:
+    from scripts import linux_si9_root_control as original  # noqa: PLC0415 -- Actual original timer primitive, no Root impersonation.
+
+    before = _fds()
+    target = tmp_path / "ordinary-window"
+    target.mkdir(mode=0o700)
+    captured = target.stat()
+    window_fd = os.open(target, data.DIR_FLAGS)
+    os.fchmod(window_fd, 0o755)
+    held = [os.open(tmp_path, data.DIR_FLAGS) for _ in range(3 + retained)]
+    primary = ValueError("declared partial acquisition failure")
+    restored: list[bool] = []
+
+    class Window:
+        def restore(self, *, timer: int) -> None:
+            original._role_active(timer)
+            for fd in held:
+                with pytest.raises(OSError, match=r"\[Errno 9\]"):
+                    os.fstat(fd)
+            fresh = os.fstat(window_fd)
+            named = target.stat()
+            assert (fresh.st_dev, fresh.st_ino) == (captured.st_dev, captured.st_ino)
+            assert (named.st_dev, named.st_ino) == (fresh.st_dev, fresh.st_ino)
+            os.fchmod(window_fd, stat.S_IMODE(captured.st_mode))
+            restored.append(True)
+
+        def report(self) -> dict[str, bool]:
+            assert restored == [True]
+            return {"ordinary_owned_callback_only": True}
+
+        def close(self) -> None:
+            os.close(window_fd)
+
+    prefixes = [SimpleNamespace(created=False, close=lambda fd=fd: os.close(fd)) for fd in held[3:]]
+
+    def fail_body() -> None:
+        try:
+            raise primary
+        finally:
+            control._retire_graph(
+                SimpleNamespace(_timer=original._timer),
+                data,
+                signals=None,
+                owner=None,
+                window=Window(),
+                prefixes=prefixes,
+                children=[],
+                sockets=[],
+                parents={"ordinary": held[0]},
+                payload=held[1],
+                directory=held[2],
+                primary=sys.exception(),
+            )
+
+    try:
+        with pytest.raises((ValueError, OSError)) as refused:
+            fail_body()
+        assert refused.value is primary
+        fresh = target.stat()
+        assert (fresh.st_dev, fresh.st_ino, fresh.st_uid, fresh.st_gid, fresh.st_mode) == (
+            captured.st_dev,
+            captured.st_ino,
+            captured.st_uid,
+            captured.st_gid,
+            captured.st_mode,
+        )
+        assert restored == [True]
+        assert _fds() == before
+    finally:
+        _retire_test_fds([window_fd, *held])
+        target.chmod(stat.S_IMODE(captured.st_mode))
+
+
+def test_healthy_two_control_socketpairs_keep_channels_distinct_and_all_descriptors_retire(
+    control: ModuleType,
+) -> None:
+    before = _fds()
+    peers = control._control_socketpairs()
+    try:
+        core, deploy_core, portal, deploy_portal = peers
+        assert core.send(b"c") == 1
+        assert deploy_core.recv(1) == b"c"
+        assert portal.send(b"p") == 1
+        assert deploy_portal.recv(1) == b"p"
+    finally:
+        for peer in peers:
+            peer.close()
+    assert _fds() == before

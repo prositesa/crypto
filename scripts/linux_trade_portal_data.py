@@ -21,7 +21,10 @@ import socket
 import stat
 import sys
 from pathlib import Path
-from typing import Any, Literal, cast
+from typing import TYPE_CHECKING, Any, Literal, cast
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
 
 MAX_ENTRIES = 256
 ENTRY_FIELDS = 6
@@ -305,6 +308,14 @@ def _reader(custody: Any, anchor: int) -> tuple[int, dict[str, object], dict[str
             primary.add_note("DATA_READER_FD_RETIREMENT_UNCONFIRMED")
 
 
+def _capture_parent(parent: int, capture: Callable[[], DataWindow]) -> DataWindow:
+    """Mechanical extraction: acquisition stays under fixed()'s unchanged Root guard."""
+    try:
+        return capture()
+    finally:
+        os.close(parent)
+
+
 class DataWindow:
     """One held directory; mutation is only the two explicitly permitted metadata states."""
 
@@ -326,10 +337,7 @@ class DataWindow:
             sys.platform == "linux" and os.getresuid() == (0,) * 3 and os.getresgid() == (0,) * 3
         )
         parent = custody._role_parent(Path("/"))  # noqa: SLF001 -- Original protected Root resource owner.
-        try:
-            return cls._owned(parent, "data", custody=custody)
-        finally:
-            os.close(parent)
+        return _capture_parent(parent, lambda: cls._owned(parent, "data", custody=custody))
 
     @classmethod
     def _owned(cls, parent: int, name: str, *, custody: Any = None) -> DataWindow:  # noqa: ANN401 -- Same protected Root owner or an actually owned test directory.

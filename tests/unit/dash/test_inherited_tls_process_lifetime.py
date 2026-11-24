@@ -10,6 +10,8 @@ import sys
 import threading
 from pathlib import Path
 
+import pytest
+
 from tests.unit.dash import test_server_inherited_tls as subject
 
 TIMEOUT_SUBJECT_S = 0.2
@@ -113,4 +115,24 @@ def test_timeout_retires_stdout_holding_descendant_before_external_release() -> 
         for descriptor in (ready_r, ready_w, release_r, release_w):
             os.close(descriptor)
     assert not worker.is_alive()
+    assert _fds() == before
+
+
+def test_interactive_readiness_body_failure_keeps_primary_and_reaps_real_child() -> None:
+    before = _fds()
+    primary = RuntimeError("declared TLS interaction failure")
+    code = "import os,signal;os.write(1,b'{\"ready\":true}\\n');signal.pause()"
+    with (  # noqa: PT012 -- The real interactive body is the failure/cleanup subject.
+        pytest.raises(RuntimeError) as caught,
+        subject._owned_process([sys.executable, "-I", "-B", "-c", code], pass_fds=()) as process,
+    ):
+        assert json.loads(subject._ready_line(process)) == {"ready": True}
+        raise primary
+    assert caught.value is primary
+    assert process.returncode is not None
+    assert process.stdout is not None
+    assert process.stdout.closed
+    assert process.stderr is not None
+    assert process.stderr.closed
+    assert not Path(f"/proc/{process.pid}").exists()
     assert _fds() == before

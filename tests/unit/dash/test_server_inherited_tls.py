@@ -16,7 +16,7 @@ import socket
 import ssl
 import subprocess
 import sys
-from contextlib import contextmanager
+from contextlib import contextmanager, suppress
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -24,12 +24,14 @@ from deploy.router import supervisor as kernel
 
 from tests.contract.transport.tls_material import loopback_names, make_ca, make_server_certificate
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
+from trader_domain.clock import SystemClock
 
 if TYPE_CHECKING:
     from collections.abc import Iterator
 
 WAIT_S = FUNCTIONAL_JOURNAL_WAIT_MS / 1000
 SEALS = fcntl.F_SEAL_SEAL | fcntl.F_SEAL_WRITE | fcntl.F_SEAL_GROW | fcntl.F_SEAL_SHRINK
+_PROCESS_CLEANUP_DEBT: list[object] = []
 SCRIPT = r"""
 import fcntl, json, os, socket, ssl, sys
 # Original fixed native graph dependency export. -I never inherits parent paths.
@@ -156,6 +158,92 @@ def command(descriptor: int, mode: str, key_path: Path) -> list[str]:
     return list(spec.command())
 
 
+def _retire_process(process: subprocess.Popen[bytes]) -> list[BaseException]:
+    """Terminate this still-unreaped child's session, then drain/reap and close all pipes."""
+    failures: list[BaseException] = []
+    if process.returncode is None:
+        try:
+            # WNOWAIT keeps the real direct child as the non-reusable group anchor.
+            # An exited leader may still own a live descendant's captured pipes.
+            os.waitid(os.P_PID, process.pid, os.WEXITED | os.WNOHANG | os.WNOWAIT)
+            if os.getpgid(process.pid) != process.pid or os.getsid(process.pid) != process.pid:
+                raise RuntimeError("TLS child session ownership unconfirmed")  # noqa: TRY301
+            with suppress(ProcessLookupError):
+                os.killpg(process.pid, signal.SIGKILL)
+        except BaseException as failure:  # noqa: BLE001 -- Retain custody and continue other cleanup.
+            failures.append(failure)
+            _PROCESS_CLEANUP_DEBT.append(process)
+        try:
+            process.communicate(timeout=WAIT_S)
+        except BaseException as failure:  # noqa: BLE001 -- Every independent pipe still needs a close.
+            failures.append(failure)
+            _PROCESS_CLEANUP_DEBT.append(process)
+    for stream in (process.stdout, process.stderr):
+        if stream is not None:
+            try:
+                stream.close()
+            except BaseException as failure:  # noqa: BLE001 -- Never replace the initiating failure.
+                failures.append(failure)
+                _PROCESS_CLEANUP_DEBT.append(stream)
+    return failures
+
+
+@contextmanager
+def _owned_process(
+    arguments: list[str], *, pass_fds: tuple[int, ...]
+) -> Iterator[subprocess.Popen[bytes]]:
+    """One fixed helper launch; uncertainty keeps owners and blocks later births."""
+    if _PROCESS_CLEANUP_DEBT:
+        raise RuntimeError("TLS test child retirement unconfirmed")
+    process = subprocess.Popen(
+        arguments,
+        pass_fds=pass_fds,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        stdin=subprocess.DEVNULL,
+        start_new_session=True,
+        cwd="/",
+    )
+    primary: BaseException | None = None
+    try:
+        yield process
+    except BaseException as failure:
+        primary = failure
+        raise
+    finally:
+        failures = _retire_process(process)
+        if failures:
+            first = primary if primary is not None else failures[0]
+            for cleanup_failure in failures:
+                if cleanup_failure is not first:
+                    first.add_note("TLS child cleanup: " + type(cleanup_failure).__name__)
+            if _PROCESS_CLEANUP_DEBT:
+                first.add_note(
+                    "TLS child/resource custody retained; further helper launches refused"
+                )
+            if primary is None:
+                raise first
+
+
+def _ready_line(process: subprocess.Popen[bytes]) -> bytes:
+    """Read a bounded readiness record without an unbounded buffered readline."""
+    assert process.stdout is not None
+    clock = SystemClock()
+    deadline = clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
+    result = bytearray()
+    with selectors.DefaultSelector() as selection:
+        selection.register(process.stdout, selectors.EVENT_READ)
+        while b"\n" not in result:
+            remaining = (deadline - clock.monotonic_ns()) / 1_000_000_000
+            if remaining <= 0 or not selection.select(remaining):
+                raise TimeoutError("TLS child readiness expired")
+            part = os.read(process.stdout.fileno(), 4096 - len(result))
+            if not part or len(result) + len(part) >= 4096:
+                raise RuntimeError("TLS child readiness framing refused")
+            result.extend(part)
+    return bytes(result)
+
+
 def native_uid1002_tls(
     tmp_path: Path,
 ) -> None:
@@ -165,37 +253,22 @@ def native_uid1002_tls(
     key.chmod(0o600)
     before = key.stat()
     material = tls.cert_file.read_bytes() + key.read_bytes()
-    with bundle(material) as descriptor:
-        process = subprocess.Popen(
-            command(descriptor, "healthy", key),
-            pass_fds=(descriptor,),
-            stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE,
-            stdin=subprocess.DEVNULL,
-            start_new_session=True,
-            cwd="/",
-        )
-        try:
-            assert process.stdout is not None
-            with selectors.DefaultSelector() as selection:
-                selection.register(process.stdout, selectors.EVENT_READ)
-                assert selection.select(WAIT_S)
-                facts = json.loads(process.stdout.readline())
-            assert facts["uid"] == 1002
-            client = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
-            client.load_verify_locations(cafile=tls.ca_file)
-            with (
-                socket.create_connection(("127.0.0.1", facts["port"]), timeout=WAIT_S) as raw,
-                client.wrap_socket(raw, server_hostname="127.0.0.1") as channel,
-            ):
-                channel.sendall(b"ok")
-                assert channel.recv(3) == b"yes"
-            process.communicate(timeout=WAIT_S)
-            assert process.returncode == 0
-        finally:
-            if process.poll() is None:
-                os.killpg(process.pid, signal.SIGKILL)
-            process.communicate(timeout=WAIT_S)
+    with (
+        bundle(material) as descriptor,
+        _owned_process(command(descriptor, "healthy", key), pass_fds=(descriptor,)) as process,
+    ):
+        facts = json.loads(_ready_line(process))
+        assert facts["uid"] == 1002
+        client = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
+        client.load_verify_locations(cafile=tls.ca_file)
+        with (
+            socket.create_connection(("127.0.0.1", facts["port"]), timeout=WAIT_S) as raw,
+            client.wrap_socket(raw, server_hostname="127.0.0.1") as channel,
+        ):
+            channel.sendall(b"ok")
+            assert channel.recv(3) == b"yes"
+        process.communicate(timeout=WAIT_S)
+        assert process.returncode == 0
     after = key.stat()
     assert (before.st_ino, before.st_uid, before.st_mode, before.st_size) == (
         after.st_ino,
@@ -219,17 +292,10 @@ def native_fd_refusal(tmp_path: Path, mode: str) -> None:
 def _capture(
     arguments: list[str], *, pass_fds: tuple[int, ...], timeout_s: float = WAIT_S
 ) -> subprocess.CompletedProcess[bytes]:
-    """Original captured-pipe boundary, extracted unchanged for ordinary Linux causality."""
-    return subprocess.run(
-        arguments,
-        pass_fds=pass_fds,
-        capture_output=True,
-        stdin=subprocess.DEVNULL,
-        timeout=timeout_s,
-        start_new_session=True,
-        cwd="/",
-        check=False,
-    )
+    """Capture the same binary result within an owned, bounded session lifetime."""
+    with _owned_process(arguments, pass_fds=pass_fds) as process:
+        output, errors = process.communicate(timeout=timeout_s)
+        return subprocess.CompletedProcess(arguments, process.returncode, output, errors)
 
 
 def run_native_fd7_controls(directory: Path) -> dict[str, str | int]:

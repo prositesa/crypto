@@ -61,6 +61,8 @@ Root SYSTEM constructor-cost measurement authorization (2026-11-24): unchanged p
 
 PAPER-RISK-DECODE-ONCE-20261124 (Root coordinator/claim before edit): exclusive CORE lease extends ONLY PaperRiskEvent.from_bytes in src/trader/store/repos/paper_risk.py plus directly needed existing codec/causal controls and own docs. Original strict model_validate_json remains; replace its subsequent to_bytes second validation with SAME canonical_bytes(value.model_dump(mode="json")) exact comparison and unchanged PAPER_RISK_EVENT_CANONICAL_BYTES_REQUIRED refusal. to_bytes/other callers/schema/origin/semantic checks/money/deadlines unchanged; no result cache/adapters/TTL/class-MRO-donor fences. Five-adapter prebuild explicitly rejected by actual0.1% phase cost. Commit claim+normal sync before edit, static then existing codec controls/one changed x86 actual case with same buffered before/after origin counts/cost, retaining original RED; native only after genuine x86 path and formal capacity release/test3 proof.
 
+PAPER-RISK-DECODE-ONCE implementation: only from_bytes comparison changed; first strict validation/to_bytes/error unchanged. Existing risk codec external controls cover canonical roundtrip/newline/wrong integer type/hash/legacy/extra fields. Ruff/stdin-format/AST/strict mypy2 GREEN; pre-edit normal sync LOCK_HELD preserved. Official affected selector and one changed x86 causal/codec run pending, no runtime/phase claim.
+
 ## Open work board
 
 | Task | Owner | Current status and next step |

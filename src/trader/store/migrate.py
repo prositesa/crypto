@@ -33,6 +33,7 @@ _MIGRATIONS: Final = {
         (5, "0005_order_machine.sql"),
     ),
     "paper.db": ((2, "0002_paper.sql"),),
+    "market.db": ((5, "0005_market.sql"),),
 }
 _SQL_OBJECTS: Final = (
     "SELECT type,name,tbl_name,sql FROM sqlite_schema WHERE name NOT L"
@@ -47,6 +48,7 @@ class MigrationError(ValueError):
 class SchemaKind(StrEnum):
     CORE = "core.db"
     PAPER = "paper.db"
+    MARKET = "market.db"
 
 
 @dataclass(frozen=True, slots=True)

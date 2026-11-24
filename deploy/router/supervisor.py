@@ -1796,6 +1796,7 @@ def _close_spawn_owned(descriptors: list[int], primary: BaseException | None = N
         try:
             os.close(descriptor)
         except BaseException as failure:  # noqa: BLE001 -- Independent owned FDs still retire during cancellation or I/O failure.
+            raise  # MUTANT: stop on the first close failure and strand sibling descriptors.
             if primary is None:
                 primary = failure
             else:

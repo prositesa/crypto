@@ -1351,6 +1351,24 @@ def _cli_native_result(root: Directory, words: tuple[str, ...]) -> dict[str, obj
         receiver = Receiver(root, NativeCommands(), None, None)
         if words[0] == "cli-install":
             result = receiver.cli_install(words[1], words[2], read_bundle(sys.stdin.buffer))
+            try:
+                native = NativeReleasePorts(root).cli_install(words[1], words[2])
+            except (OSError, ValueError):
+                result = {**result, "native_reason": "NATIVE_CLI_INSTALL_UNCONFIRMED"}
+            else:
+                observed = native["observation"]
+                if native["state"] == "PASS":
+                    measured = _native_cli_installation(observed, words[1], words[2])
+                    result = {**result, "state": measured["status"], "installed": measured}
+                elif type(observed) is dict and observed.get("status") == "CLI_INSTALL_REFUSED":
+                    result = {
+                        **result,
+                        "state": "CLI_INSTALL_REFUSED",
+                        "native_reason": native["reason"],
+                        "cleanup_debt": observed["cleanup_debt"],
+                    }
+                else:
+                    result = {**result, "native_reason": "NATIVE_CLI_INSTALL_UNCONFIRMED"}
         else:
             result = receiver.cli_listing()
     except BaseException as error:  # noqa: BLE001 - preserve first failure through root close.
@@ -1392,8 +1410,9 @@ def main() -> int:
         if len(output.encode("utf-8")) > rm.MAX_MANIFEST:
             raise ReleaseError("RESULT_LIMIT")
         sys.stdout.write(output)
-        if result.get("state") == CLI_PENDING:
-            return 78
+        final_state = result.get("state")
+        if final_state in {CLI_PENDING, "CLI_INSTALL_REFUSED"}:
+            return 78 if final_state == CLI_PENDING else 1
         return 78 if result.get("state") in {"STAGED", "HOLD"} else 0
     except (OSError, ValueError, subprocess.SubprocessError):
         sys.stdout.write(_command_failure())
@@ -1437,13 +1456,26 @@ def _native_object(payload: bytes) -> dict[str, object]:
     return value
 
 
+def _native_identity_names(operation: str) -> tuple[str, str, str, str]:
+    return (
+        ("request_id", "operation", "provider", "version")
+        if operation == "cli-install"
+        else ("request_id", "operation", "candidate", "bundle_sha256")
+    )
+
+
 def _native_reply(payload: bytes, key: tuple[str, str, str, str]) -> dict[str, object]:
     value = _native_object(payload)
+    names = _native_identity_names(key[1])
+    expected = (
+        _NATIVE_RESPONSE_KEYS
+        if key[1] != "cli-install"
+        else (_NATIVE_RESPONSE_KEYS - {"candidate", "bundle_sha256"} | {"provider", "version"})
+    )
     if (
-        set(value) != _NATIVE_RESPONSE_KEYS
+        set(value) != expected
         or value["format"] != "trader.native-release.v1"
-        or tuple(value[name] for name in ("request_id", "operation", "candidate", "bundle_sha256"))
-        != key
+        or tuple(value[name] for name in names) != key
         or type(value["state"]) is not str
         or value["state"] not in {"PENDING", "HOLD", "PASS", "REFUSED"}
         or type(value["reason"]) is not str
@@ -1589,11 +1621,12 @@ class NativeReleasePorts:
             raise ReleaseError("NATIVE_OPERATION_REFUSED")
         name = self._candidate(bundle_sha256)
         _native_instance_check(self)
-        key = secrets.token_hex(16), operation, name, bundle_sha256
-        fields: dict[str, object] = dict(
-            zip(("request_id", "operation", "candidate", "bundle_sha256"), key, strict=True)
-        )
-        fields["verb"] = "release." + operation
+        return self._exchange_key((secrets.token_hex(16), operation, name, bundle_sha256))
+
+    def _exchange_key(self, key: tuple[str, str, str, str]) -> dict[str, object]:
+        _native_instance_check(self)
+        fields: dict[str, object] = dict(zip(_native_identity_names(key[1]), key, strict=True))
+        fields["verb"] = "release." + key[1]
         timer = os.timerfd_create(time.CLOCK_MONOTONIC, flags=os.TFD_CLOEXEC | os.TFD_NONBLOCK)
         result: dict[str, object] | None = None
         primary: BaseException | None = None
@@ -1626,6 +1659,31 @@ class NativeReleasePorts:
         if result is None:
             raise ReleaseError("NATIVE_REPLY_UNAVAILABLE")
         _native_instance_check(self)
+        return result
+
+    def cli_install(self, provider: str, version: str) -> dict[str, object]:
+        _native_instance_check(self)
+        provider, version = _cli_provider(provider), _version(version)
+        result = self._exchange_key((secrets.token_hex(16), "cli-install", provider, version))
+        _native_instance_check(self)
+        if result["state"] == "PASS":
+            measured = _native_cli_installation(result["observation"], provider, version)
+            if result["reason"] != measured["status"]:
+                raise ReleaseError("NATIVE_CLI_INSTALL_UNCONFIRMED")
+        elif result["state"] == "REFUSED":
+            observed = result["observation"]
+            if observed is not None and (
+                type(observed) is not dict
+                or set(observed) != {"provider", "version", "status", "reason", "cleanup_debt"}
+                or observed["provider"] != provider
+                or observed["version"] != version
+                or observed["status"] != "CLI_INSTALL_REFUSED"
+                or observed["reason"] != result["reason"]
+                or type(observed["cleanup_debt"]) is not bool
+            ):
+                raise ReleaseError("NATIVE_CLI_INSTALL_UNCONFIRMED")
+        else:
+            raise ReleaseError("NATIVE_CLI_INSTALL_UNCONFIRMED")
         return result
 
     def observe(self, bundle_sha256: str) -> object:
@@ -1670,6 +1728,41 @@ class NativeReleasePorts:
         ):
             raise ReleaseError("NATIVE_CHECK_BINDING_REFUSED")
         return check
+
+
+def _native_cli_installation(observed: object, provider: str, version: str) -> dict[str, object]:
+    """Closed measured-install DATA only after the original authenticated Root exchange."""
+    if (
+        type(observed) is not dict
+        or set(observed)
+        != {
+            "status",
+            "provider",
+            "version",
+            "target_root",
+            "tar_sha256",
+            "installed_tree_format",
+            "installed_tree_sha256",
+            "installed_tree_measured",
+            "activated",
+            "executed",
+        }
+        or observed["provider"] != provider
+        or observed["version"] != version
+        or type(observed["status"]) is not str
+        or observed["status"] not in {"CLI_TREE_INSTALLED", "CLI_TREE_ALREADY_INSTALLED"}
+        or observed["target_root"] != "/data/bin/" + provider + "/" + version
+        or observed["installed_tree_format"] != "brain.cli.tree.v1"
+        or observed["installed_tree_measured"] is not True
+        or observed["activated"] is not False
+        or observed["executed"] is not False
+        or any(
+            type(observed[name]) is not str or re.fullmatch(r"[0-9a-f]{64}", observed[name]) is None
+            for name in ("tar_sha256", "installed_tree_sha256")
+        )
+    ):
+        raise ReleaseError("NATIVE_CLI_INSTALL_UNCONFIRMED")
+    return observed
 
 
 def _native_observed_facts(

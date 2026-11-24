@@ -49,7 +49,7 @@ SOURCE_PINS = {
         "5b73edeac54c39e81d887bdaf482088a9c28ceb31f57070aa8a95f6ca2da21d8"
     ),
     "deploy/router/trader_release.py": (
-        "3312a8206d41d69b159658b18c8e0e89fca0c43d89378ac02fc70ef3eb2487f1"
+        "18fa2f70f7ccbbe121882b379676633b6b994a434497131da4cdcce76eefd678"
     ),
     "deploy/router/brain_account_homes.py": (
         "1764b7a80251c7f4c377bcf7128c2201ee29dfbf349fc2fe5c4cd714a9aac9e8"

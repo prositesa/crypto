@@ -8,8 +8,9 @@ release only after its installed receipt (INSTALLED/VERIFIED, manifest digest,
 version) is consistent, and the watchdog polls at the release's own registry
 heartbeat interval, read exactly as Core reads it. The selector checks
 consistency of deploy-written records; it does not authenticate the producer,
-activate a release or grant authority. Portal is never declared here: no portal
-listener exists. No new manifest/environment knob is invented.
+activate a release or grant authority. Portal uses the same selected release and its
+original bootstrap; the image
+prepares only existing private TLS/device/PairUnix custody before its native role starts.
 """
 
 from __future__ import annotations
@@ -46,7 +47,7 @@ LIB: Final = Path("/usr/local/lib/trader-vps")
 ADV12_KEYOWNER: Final = LIB / "adv12_keyowner.py"
 ADV12_PINS: Final = LIB / "adv12_pins.py"
 KERNEL: Final = LIB / "supervisor.py"
-KERNEL_SHA: Final = "aa3d586eac495b022cbd9c6bf0aaf033229d4ae40629045e315c3280feebf812"
+KERNEL_SHA: Final = "451d0d9889f42418ae6c72f4cdd15e00f14da5708accd74842bff56e4a58926b"
 _SAFEBOX_PAIR_DISPLAY: Final = re.compile(
     r"[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{3}-[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{3}\Z"
 )
@@ -56,6 +57,15 @@ CORE_RUN: Final = Path("/run/trader-core")
 STATE: Final = Path("/data/state")
 LOGS: Final = Path("/data/logs")
 PORTAL: Final = Path("/data/portal")
+PORTAL_RUN: Final = Path("/run/trader-portal")
+_PORTAL_RUN_MODE: Final = 0o750
+_PORTAL_DEVICE_FILES: Final = ("devices.json", "devices.lock")
+_PORTAL_DEVICE_INIT: Final = (
+    "from trader_dash.devices import create_portal_devices\n"
+    "from trader_domain.clock import SystemClock\n"
+    "with create_portal_devices(SystemClock()):\n"
+    "    pass\n"
+)
 RELEASES: Final = Path("/data/releases")
 # L10 activation's atomic symlink flip (linux-design PLAN L10); never created here.
 CURRENT: Final = "current"
@@ -555,12 +565,13 @@ def execute_wrapper(
 
 def _portal_command(k: Kernel, argv: tuple[str, ...], directory: Path) -> bytes:
     spec = k.ServiceSpec("portal", argv, directory)
-    result = subprocess.run(  # noqa: S603 -- Fixed local openssl through declared uid/cap drop.
+    result = subprocess.run(  # noqa: S603 -- Fixed local portal bootstrap/OpenSSL through declared uid/cap drop.
         spec.command(),
         cwd=directory,
         env=spec.environment(),
         capture_output=True,
         timeout=30,
+        start_new_session=True,
         check=False,
         umask=0o077,
     )
@@ -2017,8 +2028,132 @@ def core_groups() -> tuple[int, ...]:
     return (CORESOCK_GID, BRAINRUN_GID)
 
 
+def _portal_runtime_directory(k: Kernel) -> None:
+    """Create only the fixed absent PairUnix directory; existing foreign custody refuses."""
+    parent = k.SafeDirectory(PORTAL_RUN.parent, 0)
+    descriptor = -1
+    primary: BaseException | None = None
+    try:
+        try:
+            os.stat(PORTAL_RUN.name, dir_fd=parent.fd, follow_symlinks=False)
+        except FileNotFoundError:
+            parent.check()
+            os.mkdir(PORTAL_RUN.name, mode=_PORTAL_RUN_MODE, dir_fd=parent.fd)
+            descriptor = os.open(
+                PORTAL_RUN.name,
+                os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC,
+                dir_fd=parent.fd,
+            )
+            os.fchown(descriptor, PORTAL_UID, CORESOCK_GID)
+            os.fchmod(descriptor, _PORTAL_RUN_MODE)
+            os.fsync(descriptor)
+            os.fsync(parent.fd)
+        if descriptor < 0:
+            descriptor = os.open(
+                PORTAL_RUN.name,
+                os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC,
+                dir_fd=parent.fd,
+            )
+        info = os.fstat(descriptor)
+        parent.check()
+        current = os.stat(PORTAL_RUN.name, dir_fd=parent.fd, follow_symlinks=False)
+        if (
+            not stat.S_ISDIR(info.st_mode)
+            or (info.st_uid, info.st_gid, stat.S_IMODE(info.st_mode))
+            != (PORTAL_UID, CORESOCK_GID, _PORTAL_RUN_MODE)
+            or (current.st_dev, current.st_ino, current.st_uid, current.st_gid, current.st_mode)
+            != (info.st_dev, info.st_ino, info.st_uid, info.st_gid, info.st_mode)
+        ):
+            raise ImageError("IMAGE portal run custody refused")  # noqa: TRY301 -- Preserve the first failure through native descriptor retirement.
+    except BaseException as failure:
+        primary = failure
+        raise
+    finally:
+        errors: list[tuple[str, BaseException]] = []
+        closing, descriptor = descriptor, -1
+        if closing >= 0:
+            try:
+                os.close(closing)
+            except BaseException as failure:  # noqa: BLE001 -- Retire all owned descriptors while preserving cancellation/first failure.
+                errors.append(("runtime directory", failure))
+        try:
+            parent.close()
+        except BaseException as failure:  # noqa: BLE001 -- Retire all owned descriptors while preserving cancellation/first failure.
+            errors.append(("runtime parent", failure))
+        if errors:
+            if primary is None:
+                primary = errors[0][1]
+            for label, cleanup_failure in errors:
+                if primary is not cleanup_failure:
+                    primary.add_note("IMAGE portal cleanup unconfirmed: " + label)
+            vars(primary)["portal_cleanup_errors"] = tuple(errors)
+            raise primary
+
+
+def _portal_device_presence(root: kernel_types.SafeDirectory) -> list[bool]:
+    present = []
+    for name in _PORTAL_DEVICE_FILES:
+        try:
+            leaf = os.stat(name, dir_fd=root.fd, follow_symlinks=False)
+        except FileNotFoundError:
+            present.append(False)
+        else:
+            if not stat.S_ISREG(leaf.st_mode) or (
+                leaf.st_uid,
+                leaf.st_gid,
+                leaf.st_nlink,
+                stat.S_IMODE(leaf.st_mode),
+            ) != (PORTAL_UID, PORTAL_UID, 1, 0o600):
+                raise ImageError("IMAGE portal state custody refused")
+            present.append(True)
+    return present
+
+
+def _portal_device_inputs(k: Kernel, spec: kernel_types.ServiceSpec) -> None:
+    """Only a new empty private state is initialized; existing state belongs to the portal."""
+    release = active_release(k)
+    if release is None or spec.cwd != release.path:
+        raise ImageError("IMAGE portal release changed")
+    root = k.SafeDirectory(PORTAL, PORTAL_UID)
+    primary: BaseException | None = None
+    try:
+        info = os.fstat(root.fd)
+        if (info.st_uid, info.st_gid, stat.S_IMODE(info.st_mode)) != (
+            PORTAL_UID,
+            PORTAL_UID,
+            0o700,
+        ):
+            raise ImageError("IMAGE portal state custody refused")  # noqa: TRY301 -- Keep the first failure through actual native retirement.
+        present = _portal_device_presence(root)
+        if any(present) and not all(present):
+            raise ImageError("IMAGE portal partial state refused")  # noqa: TRY301 -- Never reset partial durable state; retire the owned descriptor.
+        if not any(present):
+            root.check()
+            _portal_command(
+                k,
+                (str(release.path / "venv/bin/python"), "-I", "-B", "-c", _PORTAL_DEVICE_INIT),
+                release.path,
+            )
+            root.check()
+            if not all(_portal_device_presence(root)):
+                raise ImageError("IMAGE portal initialization unconfirmed")  # noqa: TRY301 -- Keep the first failure through actual native retirement.
+    except BaseException as failure:
+        primary = failure
+        raise
+    finally:
+        try:
+            root.close()
+        except BaseException as failure:  # noqa: BLE001 -- Native cleanup cannot replace cancellation/first failure.
+            if primary is None:
+                primary = failure
+            elif primary is not failure:
+                primary.add_note("IMAGE portal state cleanup unconfirmed")
+            vars(primary)["portal_cleanup_errors"] = (("state directory", failure),)
+            raise primary  # noqa: B904 -- Preserve exact original exception/cause; secondary close debt is attached.
+
+
 def release_services(k: Kernel, *, strict_modes_no: bool) -> Services | None:
-    """SSH plus Core from the selected release; None (HELD) without an activation."""
+    """SSH, Core and portal from one selected release; None (HELD) without activation."""
     release = active_release(k)
     if release is None:
         return None
@@ -2026,6 +2161,20 @@ def release_services(k: Kernel, *, strict_modes_no: bool) -> Services | None:
         (
             k.ServiceSpec("sshd", _ssh_argv(strict_modes_no=strict_modes_no), Path("/")),
             k.core_service(release.path, BOOTSTRAP, core_groups()),
+            k.ServiceSpec(
+                "portal",
+                (
+                    str(release.path / "venv/bin/python"),
+                    "-I",
+                    "-B",
+                    "-m",
+                    "trader_dash",
+                    "--bootstrap",
+                    str(BOOTSTRAP),
+                ),
+                release.path,
+                (CORESOCK_GID,),
+            ),
         ),
         release.built_utc_ns,
         watchdog_poll(k, release),
@@ -3096,12 +3245,26 @@ def run_services(  # noqa: C901, PLR0912, PLR0915 -- One native constructor, SSH
         elif not maintenance:
             sys.stdout.write('{"event":"image","state":"' + held + '"}\n')
             sys.stdout.flush()
+        tls_ready = False
         try:
             fingerprint = ensure_tls(k)
         except (OSError, ValueError, subprocess.SubprocessError):
             sys.stdout.write('{"event":"image","state":"TLS_UNAVAILABLE"}\n')
         else:
+            tls_ready = True
             sys.stdout.write("trader-vps: TLS SHA256 fingerprint " + fingerprint + "\n")
+        portal = next((spec for spec in specs if spec.name == "portal"), None)
+        if portal is not None:
+            try:
+                if not tls_ready:
+                    raise ImageError("IMAGE portal TLS unavailable")
+                _portal_runtime_directory(k)
+                _portal_device_inputs(k, portal)
+            except (OSError, ValueError, subprocess.SubprocessError) as failure:
+                if getattr(failure, "portal_cleanup_errors", ()):
+                    raise
+                specs = tuple(spec for spec in specs if spec.name != "portal")
+                sys.stdout.write('{"event":"image","state":"PORTAL_UNAVAILABLE"}\n')
         _, _, ticks = _proc(os.getpid())
         # A failed retirement means the Root control store itself is unavailable.
         run.retire_supervisor_pid()
@@ -4054,7 +4217,7 @@ def _release_bytes(path: Path, maximum: int, *, mode: int | None = None) -> byte
             raise primary from None
 
 
-def _release_image_identity() -> dict[str, object]:
+def _release_image_identity(extra_files: tuple[str, ...] = ()) -> dict[str, object]:
     require_root()
     document = _object(_release_bytes(_RELEASE_CONTEXT, MAX_ENV, mode=0o444))
     if (
@@ -4077,6 +4240,7 @@ def _release_image_identity() -> dict[str, object]:
         "supervisor_image.py",
         "trader_release.py",
         "release_manifest.py",
+        *extra_files,
     ):
         record = pins.get(name)
         if type(record) is not dict or set(record) != {"sha256", "size"}:
@@ -4413,12 +4577,65 @@ def _release_metadata(k: Kernel) -> tuple[bool | None, tuple[tuple[str, int], ..
     return authority.live, tuple((fact.database_name, fact.version) for fact in schema.schemas)
 
 
+class _ReleaseCliInstaller(Protocol):
+    CliInstallError: type[ValueError]
+    REFUSALS: frozenset[str]
+
+    def install_from_intake(self, provider: str, version: str) -> dict[str, object]: ...
+
+
+def _release_cli_job(provider: str, version: str) -> int:
+    """Original owned Root child invokes only the actual IMAGE-approved intake installer."""
+    require_root()
+    _release_image_identity(
+        (
+            "brain_cli_install.py",
+            "brain_root_policy.py",
+            "brain_spawn_helper.py",
+            "brain_account_homes.py",
+        )
+    )
+    installer = cast(
+        "_ReleaseCliInstaller",
+        _image_module(LIB / "brain_cli_install.py", "_release_cli_installer"),
+    )
+    try:
+        answer = installer.install_from_intake(provider, version)
+    except installer.CliInstallError as failure:
+        reason = str(failure)
+        if reason not in installer.REFUSALS:
+            raise ImageError("IMAGE CLI refusal unavailable") from None
+        answer = {
+            "provider": provider,
+            "version": version,
+            "status": "CLI_INSTALL_REFUSED",
+            "reason": reason,
+            "cleanup_debt": bool(
+                getattr(failure, "residue", ()) or getattr(failure, "__notes__", ())
+            ),
+        }
+        exit_code = 78
+    else:
+        exit_code = 0
+    sys.stdout.write(json.dumps(answer, separators=(",", ":"), sort_keys=True) + "\n")
+    sys.stdout.flush()
+    return exit_code
+
+
 def _release_job(k: Kernel, words: tuple[str, ...]) -> int:  # noqa: C901, PLR0912, PLR0915 -- One original Root-to-Core same-birth exec boundary.
     """One fixed IMAGE child, then exec Core in that SAME owned birth/group for selfcheck."""
     require_root()
     if len(words) != _RELEASE_JOB_WORDS:
         raise ImageError("IMAGE release arguments refused")
     operation, name, digest, request_id = words
+    if operation == "cli-install":
+        if (
+            name != "claude_cli"
+            or re.fullmatch(r"[0-9][A-Za-z0-9.!+_]{0,99}", digest) is None
+            or re.fullmatch(r"[0-9a-f]{32}", request_id) is None
+        ):
+            raise ImageError("IMAGE CLI arguments refused")
+        return _release_cli_job(name, digest)
     if (
         operation not in {"observe", "selfcheck"}
         or _RELEASE_DIGEST.fullmatch(digest) is None

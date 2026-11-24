@@ -26,6 +26,7 @@ from trader.risk.memory_store import (
     bound_decision_context,
 )
 from trader.risk.native_paper import _entry_economic_predecessor_holds
+from trader.store.repos import paper_protection as protection_journal
 from trader.store.repos import paper_risk as journal_module
 from trader.store.repos.paper import _native_event_cursor_pending
 from trader.store.repos.paper_protection import PROTECTION_CONSUMPTION_KIND
@@ -265,6 +266,50 @@ async def _received_rows(actual: _ActualSettingChain) -> list[Row]:
     )
 
 
+def _measure_protection_association(monkeypatch: pytest.MonkeyPatch) -> None:
+    protection_origin = protection_journal._protection_origin_at
+
+    def observed_protection_origin(*args: Any, **kwargs: Any) -> Any:
+        try:
+            return protection_origin(*args, **kwargs)
+        except Exception as exc:
+            if str(exc) == "PAPER_PROTECTION_NEW_TRADE_ORIGINAL_RESERVATION_REQUIRED":
+                trace = exc.__traceback__
+                assert trace is not None
+                while trace.tb_next is not None:
+                    trace = trace.tb_next
+                local = trace.tb_frame.f_locals
+                approved, dispatch = local["approval"], local["dispatch"]
+                ledger = local["journal"]._risk_graph.ledger()
+                print(  # noqa: T201 -- Temporary actual stored reservation association operands.
+                    "PROTECTION-RESERVATION-DIAG "
+                    + json.dumps(
+                        {
+                            "approved_reservation_id": approved.reservation_id,
+                            "approved_intent_id": approved.intent_id,
+                            "dispatch_intent_id": dispatch.key.intent_id,
+                            "candidate_count": len(local["original_intents"]),
+                            "candidates": [
+                                {
+                                    "reservation_id": item.spec.original.reservation_id,
+                                    "phase": item.phase.value,
+                                    "trade_ref": item.spec.original.trade_ref,
+                                    "matches_plan": item.spec.original.reservation_id
+                                    == approved.reservation_id,
+                                }
+                                for item in ledger.items
+                                if item.spec.original.intent_id == dispatch.key.intent_id
+                            ],
+                        },
+                        default=str,
+                        sort_keys=True,
+                    )
+                )
+            raise
+
+    monkeypatch.setattr(protection_journal, "_protection_origin_at", observed_protection_origin)
+
+
 def _measure_economic_predecessor(monkeypatch: pytest.MonkeyPatch) -> None:
     """Observe the actual post-recheck handoff without changing its operations."""
     dispatch = dispatch_module.dispatch
@@ -379,6 +424,7 @@ def _measure_economic_predecessor(monkeypatch: pytest.MonkeyPatch) -> None:
                 )
             raise
 
+    _measure_protection_association(monkeypatch)
     monkeypatch.setattr(
         journal_module.PaperRiskRepository, "_check_primary_observed_economic", observed_audit
     )

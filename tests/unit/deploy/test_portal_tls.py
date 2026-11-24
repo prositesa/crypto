@@ -463,3 +463,58 @@ def test_temporary_observation_uncertainty_cannot_replace_original_write_failure
         assert len(list(tmp_path.iterdir())) == 1
     finally:
         directory.close()
+
+
+def test_opened_temporary_fd_is_retired_when_first_native_fstat_fails(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    directory = kernel.SafeDirectory(tmp_path, os.geteuid())
+    original_open, original_close, original_fstat = os.open, os.close, os.fstat
+    opened: list[int] = []
+    attempts: list[int] = []
+    primary = OSError(errno.EIO, "synthetic native fstat uncertainty DATA")
+
+    def allocate(path: str, flags: int, mode: int, *, dir_fd: int) -> int:
+        descriptor = original_open(path, flags, mode, dir_fd=dir_fd)
+        opened.append(descriptor)
+        return descriptor
+
+    def observe(descriptor: int) -> os.stat_result:
+        if descriptor in opened:
+            raise primary
+        return original_fstat(descriptor)
+
+    def close(descriptor: int) -> None:
+        if descriptor in opened:
+            attempts.append(descriptor)
+        original_close(descriptor)
+
+    try:
+        with monkeypatch.context() as patch:
+            patch.setattr(os, "open", allocate)
+            patch.setattr(os, "fstat", observe)
+            patch.setattr(os, "close", close)
+            with pytest.raises(OSError, match="native fstat uncertainty") as caught:
+                tls._publish(
+                    directory,
+                    "current.json",
+                    b"synthetic public pointer DATA",
+                    mode=0o600,
+                    budget=budget(ClockData()),
+                )
+        assert caught.value is primary
+        assert len(opened) == 1
+        assert attempts == opened
+        with pytest.raises(OSError, match="Bad file descriptor") as retired:
+            original_fstat(opened[0])
+        assert retired.value.errno == errno.EBADF
+    finally:
+        for descriptor in opened:
+            try:
+                original_fstat(descriptor)
+            except OSError as error:
+                if error.errno != errno.EBADF:
+                    raise
+            else:
+                original_close(descriptor)
+        directory.close()

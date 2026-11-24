@@ -4,6 +4,8 @@ Decision LEGENDARY-HOME-ROUTER-20261120 (docs/spec/readme-answers.md) made the r
 
 Lesson 82 (NO TEST RUNS ON WINDOWS, user 2026-11-12) stays in AGENTS.md section 4 as a core testing rule; its neighbour 83 (receipt worktree lock) is below. Where a lesson below says 'both legs', 'A/B' or 'both complete suites', the AGENTS.md 'Test legs' rule applies: the full suite runs in leg B, leg A runs only the encoding/file-I/O subset. New lessons are added here (not to AGENTS.md), in the same commit as their fix.
 
+- P6 Root Portal renewal/IO (2026-11-24): advance the observed certificate generation only after the original Runtime accepts its native reload signal, so EIO leaves a retryable transition. Register every allocated FD before its first fstat, and preserve the initiating write error when temporary-file observation also fails. Actual978 Linux causal RED2/PASS16, archive7add30b3; retain unknown resources and cover real own-child signalling and real opened-FD cleanup, without UID mocks.
+
 - Dependency integration checks: unchanged test/function AST is not unchanged behaviour when its
   package/grant/doc/config inputs changed. Qualify those inputs explicitly after a dependency merge and
   run the affected architecture checks before an expensive authoritative gate. Preserve failed or

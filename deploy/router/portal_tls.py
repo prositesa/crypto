@@ -387,7 +387,7 @@ def _write_new(
         os.fsync(directory.fd)
 
 
-def _publish(  # noqa: PLR0912 -- One atomic commit and independent native cleanup paths.
+def _publish(  # noqa: C901, PLR0912, PLR0915 -- One atomic commit and independent native cleanup paths.
     directory: kernel_types.SafeDirectory,
     name: str,
     value: bytes,
@@ -405,8 +405,9 @@ def _publish(  # noqa: PLR0912 -- One atomic commit and independent native clean
         mode,
         dir_fd=directory.fd,
     )
-    opened = os.fstat(descriptor)
+    opened: os.stat_result | None = None
     try:
+        opened = os.fstat(descriptor)
         os.fchmod(descriptor, mode)
         view = memoryview(value)
         try:
@@ -434,8 +435,16 @@ def _publish(  # noqa: PLR0912 -- One atomic commit and independent native clean
             remaining = os.stat(temporary, dir_fd=directory.fd, follow_symlinks=False)
         except FileNotFoundError:
             pass
+        except OSError as error:
+            if failure is None:
+                failure = error
+            else:
+                failure.add_note("portal TLS temporary observation unconfirmed")
         else:
-            if (remaining.st_dev, remaining.st_ino) != (opened.st_dev, opened.st_ino):
+            if opened is None or (remaining.st_dev, remaining.st_ino) != (
+                opened.st_dev,
+                opened.st_ino,
+            ):
                 if failure is None:
                     failure = PortalTlsError("PORTAL_TLS_TEMPORARY_CHANGED")
             else:
@@ -841,12 +850,14 @@ class Owner:
             return
         generation, info = current
         previous = self.generation
-        self.generation, self.info, self.held = generation, info, ""
         if previous is not None and previous != generation:
             runtime = self.supervisor.services.get("portal")
             if runtime is not None and runtime.child is not None:
                 # The original Runtime owner signals/reaps exactly its own child.
                 self.supervisor._terminate(runtime, self.clock.mono_ns())
+        # A failed native signal must retain the old generation so the next read
+        # retries the original Runtime's reload rather than declaring it complete.
+        self.generation, self.info, self.held = generation, info, ""
         self.supervisor.logs.emit("portal", "TLS SHA256 " + info.sha256, self.clock.mono_ns())
 
     def tick(self, now: int, wall: int, *, stopping: bool) -> None:

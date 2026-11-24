@@ -338,6 +338,13 @@ class Workers:
         self.own(process.pid)
         return process
 
+    def restart_archive(self) -> subprocess.CompletedProcess[str]:
+        return run_owned(
+            ["/bin/sh", str(SCRIPT), "restart", "archive"],
+            env=self.env,
+            timeout_s=WAIT_S,
+        )
+
     def stop(self) -> None:
         # PID descriptors bind actual processes, including detached launcher candidates.
         # Never infer ownership from pgrep or signal a PID record after it is reused.
@@ -566,6 +573,123 @@ def test_one_worker_failure_retries_without_stopping_other_actual_workers(worker
     log = (workers.run / "ratios.log").read_text(encoding="utf-8")
     assert "status=7 retry_seconds=1" in log
     assert "status=7 retry_seconds=2" in log
+
+
+def test_archive_restart_joins_old_worker_and_keeps_every_other_mode_and_supervisor(
+    workers: Workers,
+) -> None:
+    workers.install()
+    workers.start()
+    original = workers.ready()
+    archive = next(row for row in original if row["mode"] == "archive")
+    old_worker = os.pidfd_open(archive["pid"])
+    try:
+        result = workers.restart_archive()
+        assert result.returncode == 0, result.stderr
+        assert "worker retired" in result.stdout
+        assert select.select([old_worker], [], [], 0)[0]
+        rows = workers.observe(
+            lambda events: any(
+                row["event"] == "ready" and row["mode"] == "archive" and row["attempt"] == 2
+                for row in events
+            )
+        )
+        replacement = next(
+            row
+            for row in rows
+            if row["event"] == "ready" and row["mode"] == "archive" and row["attempt"] == 2
+        )
+        assert replacement["pid"] != archive["pid"]
+        assert replacement["parent"] == archive["parent"]
+        assert {row["mode"]: row["pid"] for row in rows if row["event"] == "ready"} == {
+            row["mode"]: replacement["pid"] if row["mode"] == "archive" else row["pid"]
+            for row in original
+        }
+        assert not any(row["event"] == "duplicate" for row in rows)
+        assert_held(workers.run / "archive.launcher.lock")
+        assert_held(workers.data / "archive/manifests/public-history/history.lock")
+    finally:
+        os.close(old_worker)
+
+
+def test_concurrent_archive_restart_requests_preserve_one_real_worker(workers: Workers) -> None:
+    workers.install()
+    workers.foreground("archive")
+    original = workers.ready(frozenset({"archive"}))[0]
+    with ThreadPoolExecutor(max_workers=2) as executor:
+        requests = [executor.submit(workers.restart_archive) for _ in range(2)]
+        results = [request.result(timeout=WAIT_S) for request in requests]
+    assert all(result.returncode == 0 for result in results), [
+        (result.stdout, result.stderr) for result in results
+    ]
+    def active_replacement(events: list[dict[str, Any]]) -> bool:
+        stopped = {row["pid"] for row in events if row["event"] == "stopped"}
+        active = [row for row in events if row["event"] == "ready" and row["pid"] not in stopped]
+        return len(active) == 1 and active[0]["attempt"] >= 2
+
+    rows = workers.observe(active_replacement)
+    assert all(row["parent"] == original["parent"] for row in rows if row["event"] == "ready")
+    assert not any(row["event"] == "duplicate" for row in rows)
+    assert_held(workers.run / "archive.launcher.lock")
+    assert_held(workers.data / "archive/manifests/public-history/history.lock")
+    workers.stop()
+    assert_free(workers.data / "archive/manifests/public-history/history.lock")
+
+
+def test_archive_restart_refuses_foreign_history_lock_holder_without_signalling_it(
+    workers: Workers,
+) -> None:
+    workers.install()
+    lock = workers.data / "archive/manifests/public-history/history.lock"
+    lock.parent.mkdir(parents=True)
+    code = """import fcntl,signal,sys
+with open(sys.argv[1], 'a', encoding='utf-8') as handle:
+    fcntl.flock(handle,fcntl.LOCK_EX)
+    print('held',flush=True)
+    signal.pause()
+"""
+    foreign = subprocess.Popen(
+        [sys.executable, "-I", "-c", code, str(lock)],
+        stdin=subprocess.DEVNULL,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
+        encoding="utf-8",
+        start_new_session=True,
+    )
+    foreign_fd = os.pidfd_open(foreign.pid)
+    try:
+        assert foreign.stdout is not None
+        assert select.select([foreign.stdout], [], [], WAIT_S)[0]
+        assert foreign.stdout.readline() == "held\n"
+        workers.foreground("archive")
+        workers.observe(lambda rows: any(row["event"] == "duplicate" for row in rows))
+        result = workers.restart_archive()
+        assert result.returncode == 1
+        assert "outside the owned supervisor session" in result.stderr
+        assert foreign.poll() is None
+        assert not select.select([foreign_fd], [], [], 0)[0]
+        workers.stop()
+    finally:
+        with contextlib.suppress(ProcessLookupError):
+            signal.pidfd_send_signal(foreign_fd, signal.SIGKILL)
+        foreign.communicate(timeout=WAIT_S)
+        os.close(foreign_fd)
+
+
+def test_restart_rejects_other_modes_before_touching_their_workers(workers: Workers) -> None:
+    workers.install()
+    workers.foreground("live")
+    original = workers.ready(frozenset({"live"}))[0]
+    result = run_owned(
+        ["/bin/sh", str(SCRIPT), "restart", "live"],
+        env=workers.env,
+        timeout_s=WAIT_S,
+    )
+    assert result.returncode == 1
+    assert "supports only archive" in result.stderr
+    assert (workers.counters / "live").read_text(encoding="utf-8") == "1"
+    assert workers.events == [original]
 
 
 def test_missing_collector_exec_does_not_block_archive_and_recovers_when_file_arrives(

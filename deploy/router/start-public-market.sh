@@ -2,6 +2,7 @@
 # Public-data startup only. Parent start-recorder.sh calls this as trader (uid1000).
 # No arguments requests all six independent supervisors and returns immediately.
 # "run MODE" is the foreground form; invoke it in a new session (setsid).
+# "restart archive" retires only the owned history worker; its supervisor reloads it.
 # Runtime path overrides support relocated data volumes and isolated Linux tests.
 set -uf
 umask 077
@@ -46,6 +47,106 @@ own_session() {
     [ "$3" = "$$" ] && [ "$4" = "$$" ] || fail 'run MODE requires an owned setsid session'
 }
 
+restart_archive() {
+    private_file "$RUN/archive.restart.lock"
+    "$PY" -I -c '
+import contextlib, fcntl, os, select, signal, stat, sys
+from pathlib import Path
+
+recorder, data, run, script = map(Path, sys.argv[1:])
+launcher = run / "archive.launcher.lock"
+history = data / "archive/manifests/public-history/history.lock"
+
+def holds(pid, path):
+    target = path.stat()
+    if not stat.S_ISREG(target.st_mode):
+        raise RuntimeError("archive ownership lock is not a regular file")
+    for descriptor in (Path("/proc") / str(pid) / "fd").iterdir():
+        try:
+            opened = descriptor.stat()
+            if (opened.st_dev, opened.st_ino) != (target.st_dev, target.st_ino):
+                continue
+            info = (descriptor.parent.parent / "fdinfo" / descriptor.name).read_text(encoding="utf-8")
+            for line in info.splitlines():
+                fields = line.split()
+                if (len(fields) >= 6 and fields[0] == "lock:"
+                        and fields[2:5] == ["FLOCK", "ADVISORY", "WRITE"]
+                        and fields[5] == str(pid)):
+                    return True
+        except (FileNotFoundError, ProcessLookupError):
+            continue
+    return False
+
+def owners(path):
+    if not path.exists():
+        return []
+    found = []
+    for process in Path("/proc").iterdir():
+        if not process.name.isdecimal():
+            continue
+        try:
+            if process.stat().st_uid == os.getuid() and holds(int(process.name), path):
+                found.append(int(process.name))
+        except (FileNotFoundError, ProcessLookupError):
+            continue
+    return found
+
+def command(pid):
+    return (Path("/proc") / str(pid) / "cmdline").read_bytes().split(b"\0")[:-1]
+
+def alive(descriptor):
+    return not select.select([descriptor], [], [], 0)[0]
+
+def restart():
+    with (run / "archive.restart.lock").open("a", encoding="utf-8") as request:
+        try:
+            fcntl.flock(request, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            print("public-market archive restart already requested")
+            return
+        parent_owners = owners(launcher)
+        if len(parent_owners) != 1:
+            raise RuntimeError("one active archive supervisor is required")
+        parent = parent_owners[0]
+        with contextlib.ExitStack() as bound:
+            parent_fd = os.pidfd_open(parent)
+            bound.callback(os.close, parent_fd)
+            if (command(parent) != [b"/bin/sh", os.fsencode(script), b"run", b"archive"]
+                    or os.getsid(parent) != parent or os.getpgid(parent) != parent
+                    or not holds(parent, launcher) or not alive(parent_fd)):
+                raise RuntimeError("archive supervisor ownership changed")
+            worker_owners = owners(history)
+            if not worker_owners:
+                print("public-market archive supervisor is between workers; next launch reloads source")
+                return
+            if len(worker_owners) != 1:
+                raise RuntimeError("one owned archive worker is required")
+            worker = worker_owners[0]
+            worker_fd = os.pidfd_open(worker)
+            bound.callback(os.close, worker_fd)
+            args = command(worker)
+            expected = [b"-I", os.fsencode(recorder / "public_market_history.py"), b"loop",
+                        b"--root", os.fsencode(data / "archive"), b"--inventory",
+                        os.fsencode(recorder / "market-symbols.json"), b"--initial-plan",
+                        os.fsencode(recorder / "aggTrades-seed-plan.json")]
+            fields = (Path("/proc") / str(worker) / "stat").read_text(encoding="utf-8").rsplit(") ", 1)[1].split()
+            if (args[1:] != expected or fields[1:4] != [str(parent)] * 3
+                    or not holds(worker, history) or not holds(parent, launcher)
+                    or not alive(parent_fd) or not alive(worker_fd)):
+                raise RuntimeError("archive worker is outside the owned supervisor session")
+            signal.pidfd_send_signal(worker_fd, signal.SIGTERM)
+            if not select.select([worker_fd], [], [], 60)[0]:
+                raise RuntimeError("archive worker did not retire within 60 seconds; no forced kill")
+            print("public-market archive worker retired; supervisor reloads source")
+
+try:
+    restart()
+except (OSError, ValueError, RuntimeError) as error:
+    print("public-market archive restart refused: " + str(error), file=sys.stderr)
+    raise SystemExit(1) from None
+' "$RECORDER" "$DATA" "$RUN" "$SELF"
+}
+
 case ${1:-start} in
     start)
         [ "$#" -le 1 ] || fail 'usage: start-public-market.sh [start | run MODE]'
@@ -58,6 +159,11 @@ case ${1:-start} in
             printf 'public-market startup requested: %s pid=%s\n' "$mode" "$!"
         done
         exit 0
+        ;;
+    restart)
+        [ "$#" = 2 ] && [ "$2" = archive ] || fail 'restart supports only archive'
+        restart_archive
+        exit "$?"
         ;;
     run)
         [ "$#" = 2 ] || fail 'run requires one closed-set mode'

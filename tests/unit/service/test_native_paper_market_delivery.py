@@ -1138,10 +1138,7 @@ def _system_component_report(
                 getattr(NativePaperConfigurationOwner, attribute),
             ),
         )
-    for attribute, name in (
-        ("native_paper_configuration_from_bytes", "activation_decode"),
-        ("native_paper_configuration_bytes", "activation_encode"),
-    ):
+    for attribute, name in (("native_paper_configuration_bytes", "activation_encode"),):
         monkeypatch.setattr(
             paper_config_module,
             attribute,

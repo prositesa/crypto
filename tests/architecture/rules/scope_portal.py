@@ -221,6 +221,6 @@ PORTAL_MARKET_HTTP_GRANTS: tuple[Grant, ...] = (
         EARLY_PORTAL_PLANS[0] + " L12 paired SSE; " + EARLY_PORTAL_PLANS[1] + " B11",
         "TYPE_CHECKING Message/Receive/Send only; actual market bytes use the existing owned "
         "Core channel with current device metadata, idle revocation, disconnect, bounded pull "
-        "and awaited physical cleanup; no new socket/client/reconnect or write authority.",
+        "and awaited physical cleanup; no new network transport, reconnect or write authority.",
     ),
 )

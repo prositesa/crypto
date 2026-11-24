@@ -55,10 +55,10 @@ _STATIC_ROUTES: Final = frozenset(
     {
         "/",
         "/static/app.b7885fc2d831f1b9bd67822b9e3c6b57f26ba59424461d62cb96ed765d162d86.css",
-        "/static/app.2de22222f19ebd87768b085ce6d86668d52fd85f838c23ae82ac4582c4d71fa1.js",
+        "/static/app.d7e06bcc2cabe36e9b82ccd92ed0dd2de613767d17dda2201b3e0370e6e9c065.js",
         "/static/fonts/ArabicSans.ce85091f020920b65762b387b194ef59457ea5b25b760f2dcc35240a94bb8669.woff2",
         "/static/fonts/OFL.07fc70bfeb985cc1a87a8587d0a0c80bab11c86c9dc3fd95b6f0cb332f983e96.txt",
-        "/static/PROVENANCE.527d9b97ecef5c1a201aa300788e3e473cab114ebdf9f8929382a3b5bd8f8133.json",
+        "/static/PROVENANCE.0e6261b0489e0f00bb72b3db23dfcd1bd10ba0393c99ffd5399e8d107e2019c3.json",
     }
 )
 _STATIC_OK: Final = 200

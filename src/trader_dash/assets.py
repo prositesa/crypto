@@ -51,7 +51,7 @@ _SPECS: Final = (
     _Spec(
         ("index.html",),
         "/",
-        "76a436882e3ae6a235d75c12cefbaa9a72d5236d45223849bb33f85689109760",
+        "4e1faa185a916083f73c0c19166e6bb31c866d1fd9f7141ac77a5afde4e3a564",
         18272,
         "text/html; charset=utf-8",
         ResponseKind.SHELL,
@@ -66,9 +66,9 @@ _SPECS: Final = (
     ),
     _Spec(
         ("app.js",),
-        "/static/app.2de22222f19ebd87768b085ce6d86668d52fd85f838c23ae82ac4582c4d71fa1.js",
-        "2de22222f19ebd87768b085ce6d86668d52fd85f838c23ae82ac4582c4d71fa1",
-        40319,
+        "/static/app.d7e06bcc2cabe36e9b82ccd92ed0dd2de613767d17dda2201b3e0370e6e9c065.js",
+        "d7e06bcc2cabe36e9b82ccd92ed0dd2de613767d17dda2201b3e0370e6e9c065",
+        40508,
         "text/javascript; charset=utf-8",
         ResponseKind.HASHED_STATIC,
     ),
@@ -90,8 +90,8 @@ _SPECS: Final = (
     ),
     _Spec(
         ("PROVENANCE.json",),
-        "/static/PROVENANCE.527d9b97ecef5c1a201aa300788e3e473cab114ebdf9f8929382a3b5bd8f8133.json",
-        "527d9b97ecef5c1a201aa300788e3e473cab114ebdf9f8929382a3b5bd8f8133",
+        "/static/PROVENANCE.0e6261b0489e0f00bb72b3db23dfcd1bd10ba0393c99ffd5399e8d107e2019c3.json",
+        "0e6261b0489e0f00bb72b3db23dfcd1bd10ba0393c99ffd5399e8d107e2019c3",
         7910,
         "application/json",
         ResponseKind.HASHED_STATIC,

@@ -15,6 +15,7 @@
   const ACCOUNT_ID = /^acc_[0-9A-HJKMNP-TV-Z]{26}$/;
   const CSRF = /^[A-Za-z0-9_-]{43}$/;
   const FRAME_BYTES = 256 * 1024;
+  const SSE_FRAME_BYTES = FRAME_BYTES + 64;
   const PAGE_ROWS = 128;
   const state = {
     provider: "codex_cli", account: "", view: null, csrf: null,
@@ -679,12 +680,14 @@
         let end;
         while ((end = buffer.indexOf("\n\n")) >= 0) {
           const frame = buffer.slice(0, end); buffer = buffer.slice(end+2);
-          if (frame.length > FRAME_BYTES) throw new RequestRefused();
+          if (frame.length > SSE_FRAME_BYTES) throw new RequestRefused();
           const lines = frame.split("\n");
           if (lines.length !== 2 || !lines[0].startsWith("event: ") || !lines[1].startsWith("data: ")) throw new RequestRefused();
-          marketEvent(lines[0].slice(7), exactMarketJson(lines[1].slice(6)));
+          const payload = lines[1].slice(6);
+          if (new TextEncoder().encode(payload).byteLength > FRAME_BYTES) throw new RequestRefused();
+          marketEvent(lines[0].slice(7), exactMarketJson(payload));
         }
-        if (buffer.length > FRAME_BYTES) throw new RequestRefused();
+        if (buffer.length > SSE_FRAME_BYTES) throw new RequestRefused();
       }
     } finally {
       try { await reader.cancel(); } catch { /* The original disconnect already ended this reader. */ }

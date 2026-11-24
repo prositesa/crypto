@@ -53,6 +53,7 @@ CASES = (
     control.ADV12_CASE,
     "cli-installed",
     "core-trade",
+    "core-trade-portal",
     gate.BRAIN_CLI_NATIVE_CASE,
     gate.BRAIN_CLI_APPROVED_NATIVE_CASE,
 )
@@ -773,6 +774,7 @@ def test_declarations_are_closed_literals_read_from_the_packed_bytes() -> None:
         control.ADV12_CASE,
         gate.BRAIN_CLI_NATIVE_CASE,
         "core-trade",
+        "core-trade-portal",
         gate.BRAIN_CLI_APPROVED_NATIVE_CASE,
     }
     declared, digest = gate._precondition_declared_role(control.ADV12_CASE, {PACKED[1]: source})
@@ -1566,7 +1568,12 @@ def _main(s2: _S2, case: str = control.ROLE_CASE) -> tuple[int, dict[str, Any]]:
             "pytest",
             "B"
             if case
-            in {gate.BRAIN_CLI_NATIVE_CASE, gate.BRAIN_CLI_APPROVED_NATIVE_CASE, "core-trade"}
+            in {
+                gate.BRAIN_CLI_NATIVE_CASE,
+                gate.BRAIN_CLI_APPROVED_NATIVE_CASE,
+                "core-trade",
+                "core-trade-portal",
+            }
             else "A",
             (),
             case,
@@ -1867,16 +1874,25 @@ def _core_trade_fixture_run(events: list[str]) -> dict[str, object]:
     return {"unit_dispatch_only": True}
 
 
+def _trade_portal_fixture_run(events: list[str]) -> dict[str, object]:
+    """Dispatch bookkeeping only; no native/UID acceptance."""
+    events.append("run_trade_portal")
+    return {"unit_dispatch_only": True}
+
+
 def _fixture_retirement_label(
     *,
     metadata: bool,
     cli: bool,
     brain_cli: bool,
     core_trade: bool,
+    trade_portal: bool,
     brain_cli_approved: bool = False,
 ) -> str:
     if brain_cli_approved:
         return "retire brain_cli_approved=True"
+    if trade_portal:
+        return "retire trade_portal=True"
     if core_trade:
         return "retire core_trade=True"
     if brain_cli:
@@ -1897,6 +1913,10 @@ def s3_env(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Callable[..., _S3
             *PACKED,
             *{
                 "core-trade": ("scripts/linux_core_trade_control.py",),
+                "core-trade-portal": (
+                    "scripts/linux_trade_portal_control.py",
+                    "scripts/linux_trade_portal_data.py",
+                ),
                 "cli-installed": ("scripts/linux_cli_install_control.py",),
             }.get(case, ()),
         )
@@ -1923,6 +1943,7 @@ def s3_env(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Callable[..., _S3
                 brain_cli: bool = False,
                 brain_cli_approved: bool = False,
                 core_trade: bool = False,
+                trade_portal: bool = False,
             ) -> None:
                 events.append(
                     _fixture_retirement_label(
@@ -1931,6 +1952,7 @@ def s3_env(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Callable[..., _S3
                         brain_cli=brain_cli,
                         brain_cli_approved=brain_cli_approved,
                         core_trade=core_trade,
+                        trade_portal=trade_portal,
                     )
                 )
 
@@ -1952,6 +1974,11 @@ def s3_env(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Callable[..., _S3
             "_core_trade_control_module",
             lambda: SimpleNamespace(run=partial(_core_trade_fixture_run, events)),
         )
+        monkeypatch.setattr(
+            gate,
+            "_trade_portal_control_module",
+            lambda: SimpleNamespace(run=partial(_trade_portal_fixture_run, events)),
+        )
         monkeypatch.setattr(gate, "ROOT_ROLE_RUNS", str(runs))
         monkeypatch.setattr(gate, "ROOT", work)
         monkeypatch.setattr(os, "getresuid", lambda: (0, 0, 0), raising=False)
@@ -1971,6 +1998,7 @@ def s3_env(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Callable[..., _S3
                     {
                         "cli-installed": "B",
                         "core-trade": "B",
+                        "core-trade-portal": "B",
                         gate.BRAIN_CLI_NATIVE_CASE: "B",
                         gate.BRAIN_CLI_APPROVED_NATIVE_CASE: "B",
                     }.get(case, "A"),
@@ -2203,7 +2231,9 @@ def test_s3_reads_only_the_declared_native_fields(
     )
     assert env.events.index("module") < env.events.index("fence")
     expected_run = (
-        "run_core_trade"
+        "run_trade_portal"
+        if case == "core-trade-portal"
+        else "run_core_trade"
         if case == "core-trade"
         else "run_brain_cli_approved_install"
         if case == gate.BRAIN_CLI_APPROVED_NATIVE_CASE
@@ -2214,6 +2244,9 @@ def test_s3_reads_only_the_declared_native_fields(
         else "run_installed_role"
     )
     assert env.events.index("fence") < env.events.index(expected_run)
+    if case == "core-trade-portal":
+        assert env.events.count("run_trade_portal") == 1
+        assert env.events.count("retire trade_portal=True") == 1
     if case == "core-trade":
         assert env.events.count("run_core_trade") == 1
         assert env.events.count("retire core_trade=True") == 1
@@ -2545,6 +2578,20 @@ def test_linux_gate_precondition_pins_its_subject_constants() -> None:
         == control.ADV12_UIDS
     )
     assert dict(control.ROLE_PRECONDITIONS) == {
+        "core-trade": (
+            ("caps_drop", ("PRESENT",)),
+            ("caps_required", ("PRESENT",)),
+            ("container", ("TRADER_TEST",)),
+            ("credentials", ("ROOT",)),
+            ("prefix_parents", ("ROOT_SAFE",)),
+        ),
+        "core-trade-portal": (
+            ("caps_drop", ("PRESENT",)),
+            ("caps_required", ("PRESENT",)),
+            ("container", ("TRADER_TEST",)),
+            ("credentials", ("ROOT",)),
+            ("prefix_parents", ("ROOT_SAFE",)),
+        ),
         "brain-cli-installed": (
             ("caps_drop", ("PRESENT",)),
             ("caps_required", ("PRESENT",)),

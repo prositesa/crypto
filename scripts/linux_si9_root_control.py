@@ -239,6 +239,13 @@ ADV12_NAMESPACE = frozenset(
 # refuses. Pure DATA: run_installed_role and its post-fence checks are unchanged.
 ROLE_PRECONDITIONS = types.MappingProxyType(
     {
+        "core-trade-portal": (
+            ("caps_drop", ("PRESENT",)),
+            ("caps_required", ("PRESENT",)),
+            ("container", ("TRADER_TEST",)),
+            ("credentials", ("ROOT",)),
+            ("prefix_parents", ("ROOT_SAFE",)),
+        ),
         # Core Trade owns only its protected nonce subtree, not global role prefixes.
         "core-trade": (
             ("caps_drop", ("PRESENT",)),

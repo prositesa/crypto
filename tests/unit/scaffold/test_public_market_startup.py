@@ -426,9 +426,7 @@ def test_default_start_is_idempotent_for_all_actual_cli_modes_with_private_logs(
 
 def test_one_worker_failure_retries_without_stopping_other_actual_workers(workers: Workers) -> None:
     workers.install()
-    workers.env.update(
-        FAKE_PUBLIC_FAIL_MODE="ratios", FAKE_PUBLIC_FAIL_COUNT="2"
-    )
+    workers.env.update(FAKE_PUBLIC_FAIL_MODE="ratios", FAKE_PUBLIC_FAIL_COUNT="2")
     workers.start()
     healthy = workers.ready(frozenset({"live", "history", "archive", "reconcile", "deribit"}))
     first_pids = {row["mode"]: row["pid"] for row in healthy}

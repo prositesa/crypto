@@ -47,6 +47,8 @@
 
 - **P6-PORTAL BOOTSTRAP CONTRACT DELTA:** source inspection of actual BootstrapConfig._socket_context permits a canonical descendant socket below run_dir, not only its direct child. Listener subset now follows that existing contract while retaining absolute/core.sock/no-parent-traversal/sun_path bounds and actual Core FD/peer checks. Changed server test covers nested selected endpoint, foreign-root refusal and paired valid-cookie X-Forwarded-For client spoof denial/restoration. Ruff/format+strictMypy2 GREEN; this changed server-input result is UNRUN, prior6874 GREEN40 remains preserved only for unchanged inputs. No new Docker dispatched.
 
+- **P6-PORTAL TRADE DTO/WIRE LEASE01a20b61:** Root explicitly permits byte-exact adoption of markethelper frozen new trader_domain/trade_display.py DTOv1 SHA256bff63432a88ecd076def979880b5c3816609cb15ef6bb70a179c05de85bf9450 with portal-owned health_wire/Coreclient/HTTP consumer. Immutable producer definitions stay with helper; no portal edit to DTO bytes. Strict optional subscribe details=False preserves existing readers; only paired Trade details=True acquires exact bounded borrow with financial priority, actual selection/capacity/unavailable states. Root owns actual Core server.py dispatch/subscription join under pending P5 lease; helper owns actual Hub/store/ingress, no concurrent health_wire writer. All-market DISPLAY/TICKER24H carries actual observed ticker or genuine availability-clear None; no per-row scalar poller. New scalar trade.universe page/revision and trade.detail use the same native FD/peer/clock/current-device boundaries. Shared tripwires remain held; minimal patch is canonical cache only, no source edit to that path.
+
 ## Open work board
 
 | Task | Owner | Current status and next step |

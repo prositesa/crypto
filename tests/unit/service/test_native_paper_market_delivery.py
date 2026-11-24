@@ -1220,8 +1220,8 @@ def _current_collection_reads(
                 }
                 _native_risk_cause_report["reads"].append(row)
                 try:
-                    await actor_cases._refresh_reads_as_production(actual.original, deadline)
-                    row["refresh_end_mono_ns"] = clock.monotonic_ns()
+                    # The shared positive collector owns refresh at this actual read boundary.
+                    row["read_start_mono_ns"] = clock.monotonic_ns()
                     result = await read(book, keys, accounts)
                 except BaseException as exc:
                     row["exception"] = _native_risk_exception(exc)

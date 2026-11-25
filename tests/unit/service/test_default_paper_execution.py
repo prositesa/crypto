@@ -993,36 +993,38 @@ def test_original_pre_s9_recovery_keeps_staged_owner_private_until_publication(
 async def _leave_original_restart_row(
     directory: Path, monkeypatch: pytest.MonkeyPatch, state: str, saved: dict[str, object]
 ) -> None:
-    retired: BaseExceptionGroup | None = None
-    try:
-        async with _owner_case(directory, monkeypatch, declared=True, healthy_brain=True) as (
-            service,
-            owner,
+    retired: asyncio.CancelledError | None = None
+    async with AsyncExitStack() as contexts:
+        service, owner = await contexts.enter_async_context(
+            _owner_case(directory, monkeypatch, declared=True, healthy_brain=True)
+        )
+        await service.start_execution()
+        intent = _actual_new_intent(owner, risk_fraction="0.0003")
+        key = DispatchKey(intent.intent_id, DispatchPurpose.PRIMARY, 0, 0)
+        deadline = owner._clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
+        with (
+            _stop_original_primary_boundary(owner, state) as hits,
+            pytest.raises(asyncio.CancelledError),
         ):
-            await service.start_execution()
-            intent = _actual_new_intent(owner, risk_fraction="0.0003")
-            key = DispatchKey(intent.intent_id, DispatchPurpose.PRIMARY, 0, 0)
-            deadline = owner._clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
-            with (
-                _stop_original_primary_boundary(owner, state) as hits,
-                pytest.raises(asyncio.CancelledError),
-            ):
-                await service.submit(intent, deadline_ns=deadline)
-            assert len(hits) == 1
-            assert owner._records.dispatch_state(key) == state
-            order = owner._records.order(key)
-            assert order is not None
-            assert order.state is (OrderState.CREATED if state == "CREATED" else OrderState.SENT)
-            saved.update(
-                key=key,
-                order=order,
-                owner=owner,
-                record=owner._records.record(key),
-                machine=owner._repository.machine_snapshot(),
-                events=await _actual_system_events(owner),
-            )
-    except BaseExceptionGroup as failure:
-        retired = failure
+            await service.submit(intent, deadline_ns=deadline)
+        assert len(hits) == 1
+        assert owner._records.dispatch_state(key) == state
+        order = owner._records.order(key)
+        assert order is not None
+        assert order.state is (OrderState.CREATED if state == "CREATED" else OrderState.SENT)
+        saved.update(
+            key=key,
+            order=order,
+            owner=owner,
+            record=owner._records.record(key),
+            machine=owner._repository.machine_snapshot(),
+            events=await _actual_system_events(owner),
+        )
+        with _actual_retirement_returns(service, owner) as returned:
+            # Only original Service teardown may report this retained cancellation.
+            with pytest.raises(asyncio.CancelledError) as closed:
+                await contexts.aclose()
+            retired = closed.value
     assert retired is not None
     assert any(isinstance(error, asyncio.CancelledError) for error in _exception_leaves(retired))
     prior_owner = saved["owner"]
@@ -1030,6 +1032,30 @@ async def _leave_original_restart_row(
     assert prior_owner._closing is not None
     assert prior_owner._closing.done()
     assert not prior_owner._requests
+
+    assert [label for label, _value in returned] == [
+        "execution",
+        "hub",
+        "contexts",
+        "clock",
+        "runtime",
+    ]
+    job = service._runtime_job
+    assert type(job) is RetainedJob
+    assert job.physical_reaped
+    errors = prior_owner._closing.result()
+    assert len(errors) == 1
+    assert type(errors[0]) is asyncio.CancelledError
+    assert returned[0][1] is errors
+    retirement = service._retirement
+    assert retirement is not None
+    assert retirement.done()
+    assert retirement.cancelled()
+    # shield cancels its outer Future without consuming the inner Task's error.
+    # This first result() retrieves the exact error; repeated reads need not do so.
+    with pytest.raises(asyncio.CancelledError) as original:
+        retirement.result()
+    assert original.value is errors[0]
 
 
 async def _check_original_recovery_result(

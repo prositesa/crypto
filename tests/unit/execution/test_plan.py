@@ -29,6 +29,7 @@ from trader_domain.risk_codes import RiskCode
 from trader_domain.risk_intent import (
     IntentAction,
     IntentOrigin,
+    OrderKind,
     RiskBook,
     TimeInForce,
     trade_intent_id,
@@ -173,14 +174,19 @@ def test_expired_approval_and_cross_family_spec_refuse_before_request() -> None:
     )
 
 
-def test_price_cap_rounds_inward_and_refuses_opposite_price_outside_it() -> None:
+def test_price_cap_rounds_inward_and_keeps_non_crossing_ioc_within_it() -> None:
     spec = make_spec()
 
     assert plan.cap_price(Side.BUY, D(100), D(15), spec) == D("100.1")
     assert plan.cap_price(Side.SELL, D(100), D(15), spec) == D("99.9")
     native = approval()
-    result = plan.plan_dispatch(native, spec, replace(facts(native), best_opposite=D(90_000)))
-    assert result == plan.Refusal(RiskCode.EXCESSIVE_SLIPPAGE)
+    inputs = replace(facts(native), best_opposite=D(90_000))
+    result = plan.plan_dispatch(native, spec, inputs)
+    assert isinstance(result, plan.DispatchPlan)
+    assert result.request.price == native.entry_price
+    assert result.request.price is not None
+    assert result.request.price <= plan.cap_price(Side.BUY, inputs.reference_price, D(15), spec)
+    assert result.request.price < inputs.best_opposite
 
 
 def test_stop_cannot_be_looser_or_beyond_actual_liquidation() -> None:
@@ -859,3 +865,95 @@ def test_financial_wire_literals_are_independently_pinned() -> None:
     assert LiquidationStatus.IMMEDIATE.value == "IMMEDIATE"
     assert LiquidationStatus.NONE.value == "NONE"
     assert LiquidationStatus.PRICE.value == "PRICE"
+
+
+@pytest.mark.parametrize("side", [Side.BUY, Side.SELL])
+@pytest.mark.parametrize("tif", [TimeInForce.IOC, TimeInForce.FOK])
+def test_immediate_limit_keeps_non_crossing_price_for_real_venue_expiry(
+    side: Side, tif: TimeInForce
+) -> None:
+    native = sided(side).model_copy(update={"time_in_force": tif}).sealed()
+    original = native.model_dump()
+    assert native.entry_price is not None
+    spec = make_spec()
+    direction = D(1) if side is Side.BUY else D(-1)
+    inputs = replace(
+        facts(native),
+        best_opposite=native.entry_price + direction * spec.tick,
+        liquidation_price=D(80_000) if side is Side.BUY else D(90_000),
+    )
+    result = plan.plan_dispatch(native, spec, inputs)
+    assert isinstance(result, plan.DispatchPlan)
+    assert native.model_dump() == original
+    assert result.request.price == native.entry_price
+    assert result.request.quantity == native.quantity
+    assert result.request.side is side
+    assert result.request.tif is (Tif.IOC if tif is TimeInForce.IOC else Tif.FOK)
+    assert result.request.good_till_date_ms is None
+    assert result.entry_cancel_due_mono_ns is None
+    assert result.request.envelope is not None
+    assert result.request.envelope.worst_entry_price == native.entry_price
+    assert result.protection.stop.trigger_price == native.stop.trigger_price
+
+
+@pytest.mark.parametrize("side", [Side.BUY, Side.SELL])
+@pytest.mark.parametrize("tif", [TimeInForce.IOC, TimeInForce.FOK])
+def test_non_crossing_immediate_limit_keeps_directional_slippage_cap(
+    side: Side, tif: TimeInForce
+) -> None:
+    native = sided(side).model_copy(update={"time_in_force": tif}).sealed()
+    assert native.entry_price is not None
+    spec = make_spec()
+    direction = D(1) if side is Side.BUY else D(-1)
+    inputs = replace(
+        facts(native),
+        reference_price=native.entry_price - direction * D(160),
+        best_opposite=D(90_000) if side is Side.BUY else D(70_000),
+        liquidation_price=D(80_000) if side is Side.BUY else D(90_000),
+    )
+    cap = plan.cap_price(side, inputs.reference_price, inputs.max_slippage_bps, spec)
+    assert direction * (cap - native.entry_price) < 0
+    result = plan.plan_dispatch(native, spec, inputs)
+    assert isinstance(result, plan.DispatchPlan)
+    assert result.request.price == cap
+    assert result.request.price % spec.tick == 0
+    assert result.request.quantity == native.quantity
+    assert result.request.tif is (Tif.IOC if tif is TimeInForce.IOC else Tif.FOK)
+
+
+@pytest.mark.parametrize("side", [Side.BUY, Side.SELL])
+@pytest.mark.parametrize("tif", [TimeInForce.IOC, TimeInForce.FOK])
+def test_non_crossing_immediate_limit_outside_actual_venue_band_is_refused(
+    side: Side, tif: TimeInForce
+) -> None:
+    native = sided(side).model_copy(update={"time_in_force": tif}).sealed()
+    assert native.entry_price is not None
+    spec = make_spec()
+    direction = D(1) if side is Side.BUY else D(-1)
+    inputs = replace(
+        facts(native),
+        mark_price=D(100_000) if side is Side.BUY else D(50_000),
+        best_opposite=native.entry_price + direction * spec.tick,
+        liquidation_price=D(80_000) if side is Side.BUY else D(90_000),
+    )
+    assert plan.plan_dispatch(native, spec, inputs) == plan.Refusal(RiskCode.EXCESSIVE_SLIPPAGE)
+
+
+@pytest.mark.parametrize("side", [Side.BUY, Side.SELL])
+@pytest.mark.parametrize("crossing", [False, True], ids=["not_crossing", "equal_quote"])
+def test_market_quote_matching_still_requires_crossing(side: Side, crossing: bool) -> None:
+    # Genuine schema-valid MARKET DATA tests only this pure price predicate.
+    # It has no provenance and is never offered as public dispatch authority.
+    native = make_approval(
+        order_kind=OrderKind.MARKET, entry_price=None, time_in_force=None, side=side
+    )
+    priced = sided(side)
+    assert priced.entry_price is not None
+    direction = D(1) if side is Side.BUY else D(-1)
+    inputs = replace(
+        facts(priced),
+        best_opposite=priced.entry_price
+        if crossing
+        else priced.entry_price + direction * make_spec().tick,
+    )
+    assert plan._entry_quote_matches(native, inputs, priced.entry_price) is crossing

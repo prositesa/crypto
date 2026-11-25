@@ -2649,3 +2649,8 @@ Actual listing-fixed five-case diagnostic still refused SIZE_BELOW_MINIMUM (0PAS
 ### P5-FUTURE-CONTROL-NEEDS-FRESH-PRECEDING-INPUTS-20261125
 
 Actual B33 causal run3PASS2FAIL exposed two later fixture assumptions. The future-event negative followed deliberate ageing, so the earlier real age guard correctly refused before the later future guard. Wait for original public receipts and prove all three actual receipt ages/current owned clock before sending/judging the real future frame; keep both original exact rejection oracles and bounds. Retirement correctly drains the same financial Source at two distinct owner intervals, execution then preview, before providers; keep both actual barriers and fix only expected trace. No unmeasured cleanup optimisation or broader exception/message acceptance.
+
+
+### P5-IOC-EXPIRY-AND-RETIRED-CANCELLATION-CUSTODY-20261125
+
+Measured positive controls2PASS3FAIL exposed actual IOC planning refusal plus two fixture teardown mismatches. A nonmarketable LIMIT IOC/FOK is valid and may expire; requiring crossing incorrectly rejects it before the real venue. Keep MARKET crossing, GTX noncrossing, directional price caps, tick/band limits and the original unchanged physical expiry/restart assertions. Sixteen meaningful BUY/SELL IOC/FOK/cap/band/MARKET controls guard this correction. Original service retirement retains cancellation after all actual cleanup: scope acknowledgment to AsyncExitStack.aclose, prove all resource returns/job reap/empty ledger, then compare only the first cancelled Task result with the sole actual drained error. No blanket cancellation catch or forged success. Reuse original two positive passes; new runtime and integrated review remain required.

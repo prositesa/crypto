@@ -2836,6 +2836,8 @@ Actual EX18 archive4fec6cac reached the retained economic handoff and real cance
 
 ### P5-DOC-MERGE-SINGLE-CURRENT-LEASE-20261126
 
+Follow-up: the publisher also refused five exact duplicate Root-owned status lines before mutating main. Their original bytes are retained; remove only identical repeats. The ordinary merge helper now checks every current publisher prefix before commit, extending the same automated singleton guard rather than adding another text-only rule.
+
 An ordinary documentation-only main merge retained an older Root P5 recovery lease in an automatically merged region while keeping the newer returned lease. The next unique-prefix update refused before committing; no source writer ran under an ambiguous claim. Preserve both originals in Git/raw merge stages, replace the two Root-owned entries with one actual current lease, and assert singleton current lease before future documentation merge commits. Non-P5 owners remain unchanged.
 
 
@@ -2847,3 +2849,8 @@ The new genuine zero-fill cancellation produced its real economic FULL and the o
 ### P5-READ-ONE-FILE-PACKET-SCHEMA-BEFORE-COPY-20261126
 
 Root assumed the prior plural files schema for an actual immutable one-file packet. The copier refused before copying any packet or editing tracked source. Read the manifest first; the same copier now normalizes the observed singular file row in memory through its existing whole-packet hash/confinement validation, retaining original manifest bytes. No packet rewrite or validation bypass.
+
+
+### P5-DECLARED-SCHEMA-CONTENT-LIMIT-POLICY-AND-ACTUAL-MUTATION-PINS-20261126
+
+The original required B15 reported3273 passes and6 failures. Rebuilt fixed Annotated declarations missed an identity-only compiler lookup, constructing three extra adapters before the required final root validation; reuse equal declaration content while retaining all fresh value and strict JSON checks. Runtime model/schema replacement tests are explicitly canceled by the user, so remove those six definitions instead of adding self-tamper fences. The original E14/H5 baseline still required rejection solely because a quote moved beyond an unchanged bounded LIMIT, contrary to PRICE-MOVES-LIMIT-ORDERS; align the real helper and existing whole/TWAP test while preserving actual limit/cap/venue-band and uncapped MARKET refusals. Move the existing M5-91a/b pins with those files. M5-60 must mutate the actual current peer expression while retaining its real UID type check. Preserve all original failures; one current integrated review and changed failed controls precede one final whole train, rather than replaying H5 after each small repair. Native6d23 then captured the original deadline predicate true at218164ns late; that is a real original Clock comparison, not an isolated performance estimate or permission to relax the protection deadline.

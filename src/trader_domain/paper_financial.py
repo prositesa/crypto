@@ -2219,7 +2219,7 @@ def _codec_schema_templates() -> tuple[tuple[object, TypeAdapter[object]], ...]:
 
 def _codec_schema_adapter(annotation: object) -> TypeAdapter[object]:
     for original, adapter in _CODEC_SCHEMA_ADAPTERS:
-        if annotation is original:
+        if annotation == original:
             return adapter
     return TypeAdapter(annotation)
 

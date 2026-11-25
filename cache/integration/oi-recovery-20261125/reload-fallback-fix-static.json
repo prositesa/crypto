@@ -1,0 +1,19 @@
+{
+ "status": "STATIC_SOURCE_FIX_READY_RUNTIME_PENDING",
+ "original_helper_sha256": "625f741e396584f44f80a61a0654d4d79e3579f04b8a35118a4b572c057086e9",
+ "source_sha256": "6e6cd76abae781222dbb9e011f61652b1bd0f9a916573bbff8ab9044dbd85434",
+ "tests_sha256": "3b4a8c6a7765ab0f93550493d69a9b36c09914edefffee34bd7c5241388d1fb8",
+ "tests_held_exact_root_old_negative": true,
+ "old_root_head": "6638457477",
+ "root_reported_old_negative": "1 failed/.27s; real same-SID different-PG child pidfd remained live; no teardown error",
+ "repair": "Remove leaderFD-missing group-only early return; acquire actual same-SID child pidfds before signalling/reaping, terminate own admitted unreaped leader by reserved PID, then share bounded real child join and final session recheck. Real child-FD acquisition refusal remains a cleanup error, not a fake free/success. No FD headroom framework.",
+ "scope": "Only existing helper source changed; unchanged8tests; no author runtime/SSH/deploy/commit",
+ "static": [
+  "Ruff --no-cache GREEN2",
+  "approved Ruff stdinformat/C314copyback",
+  "strictMypy explicit canonical cache GREEN2",
+  "Python compile helper GREEN",
+  "git diff --check GREEN"
+ ],
+ "custody": "RETURNED_TO_ROOT"
+}

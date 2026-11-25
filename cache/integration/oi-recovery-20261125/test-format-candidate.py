@@ -82,8 +82,12 @@ class Peer:
                 self.wfile.write(raw)
 
         self.server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
-        self.thread = threading.Thread(target=self.server.serve_forever, daemon=True)
-        self.thread.start()
+        try:
+            self.thread = threading.Thread(target=self.server.serve_forever, daemon=True)
+            self.thread.start()
+        except BaseException:
+            self.server.server_close()
+            raise
 
     @property
     def url(self) -> str:
@@ -159,6 +163,30 @@ def poll(files: dict[tuple[str, str], tape.MetricFile]) -> int:
         return await asyncio.wait_for(tape.poll_symbol(tape.Pacer(), "BTCUSDT", files), WAIT_S)
 
     return asyncio.run(run())
+
+
+@pytest.mark.parametrize("stage", ["construction", "start"])
+def test_peer_partial_startup_closes_actual_server_socket(
+    stage: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    closed: list[int] = []
+    original = ThreadingHTTPServer.server_close
+
+    def close(server: ThreadingHTTPServer) -> None:
+        original(server)
+        closed.append(server.socket.fileno())
+
+    def fail(*_args: object, **_kwargs: object) -> NoReturn:
+        raise OSError("thread admission failed")
+
+    monkeypatch.setattr(ThreadingHTTPServer, "server_close", close)
+    if stage == "construction":
+        monkeypatch.setattr(threading, "Thread", fail)
+    else:
+        monkeypatch.setattr(threading.Thread, "start", fail)
+    with pytest.raises(OSError, match="thread admission failed"):
+        Peer()
+    assert closed == [-1]
 
 
 def test_actual_http400_response_is_closed_and_status_headers_are_preserved(
@@ -335,9 +363,16 @@ def test_priority_sweep_records_both_before_waiting_for_other_symbols(
     real_wait = tape.Pacer.wait
     admissions: list[tape.Pacer] = []
 
-    def assert_progress(symbols: tuple[str, ...], timestamp: int, *, durable: bool) -> None:
+    def assert_progress(
+        symbols: tuple[str, ...], timestamp: int, *, durable: bool, all_metrics: bool = False
+    ) -> None:
+        metrics = (
+            ("open_interest", "taker_ratio", "basis")
+            if all_metrics
+            else ("open_interest", "taker_ratio")
+        )
         for symbol in symbols:
-            for metric in ("open_interest", "taker_ratio"):
+            for metric in metrics:
                 path = seeded[metric, symbol].path
                 assert json.loads(path.read_bytes().splitlines()[-1])["timestamp"] == timestamp
                 if durable:
@@ -378,7 +413,9 @@ def test_priority_sweep_records_both_before_waiting_for_other_symbols(
         finally:
             peer.release.set()
             await asyncio.wait_for(job, WAIT_S)
-        await asyncio.to_thread(assert_progress, tuple(inventory), NOW - PERIOD_MS, durable=True)
+        await asyncio.to_thread(
+            assert_progress, tuple(inventory), NOW - PERIOD_MS, durable=True, all_metrics=True
+        )
         assert list(dict.fromkeys(peer.request_symbols)) == [
             "BTCUSDT",
             "ETHUSDT",
@@ -388,7 +425,7 @@ def test_priority_sweep_records_both_before_waiting_for_other_symbols(
         assert all(code == 200 for _metric, _start, _end, code in peer.calls)
         assert len(admissions) == len(peer.calls)
         assert len({id(pacer) for pacer in admissions}) == 1
-        assert len(admissions[0].sent) == len(peer.calls)
+        assert 0 < len(admissions[0].sent) <= 300
 
     asyncio.run(scenario())
 

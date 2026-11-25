@@ -1,0 +1,75 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/deploy/test_tape_recorder_restart.py::test_initial_start_pidfd_failure_joins_real_same_session_different_group_child
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_ test_initial_start_pidfd_failure_joins_real_same_session_different_group_child _
+
+rig = <tests.unit.deploy.test_tape_recorder_restart.Rig object at 0x7be0ff0592b0>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7be0fefd2b10>
+
+    def test_initial_start_pidfd_failure_joins_real_same_session_different_group_child(
+        rig: Rig, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        pid = rig.tape()
+        code = """import json,os,signal,socket
+    child=os.fork()
+    if child==0:
+        os.setpgid(0,0)
+        with socket.socket(socket.AF_UNIX,socket.SOCK_DGRAM) as channel:
+            channel.sendto(json.dumps({'event':'different-pgrp-ready','mode':'held',
+                'pid':os.getpid()}).encode('utf-8'),os.environ['FAKE_PUBLIC_ENDPOINT'])
+    while True:signal.pause()
+    """
+        compile(code, "<actual-different-pgrp-child>", "exec")
+        (rig.paths.recorder / "start-recorder.sh").write_text(
+            f"#!/bin/sh\nexec {shlex.quote(str(rig.python))} -I -c {shlex.quote(code)}\n",
+            encoding="utf-8",
+        )
+        actual_pidfd_open = os.pidfd_open
+        retained: list[int] = []
+        failed = False
+    
+        def refuse_initial(command_pid: int, flags: int = 0) -> int:
+            nonlocal failed
+            if command_pid in rig.command_pids and not failed:
+                failed = True
+                rows = rig.workers.observe(
+                    lambda events: any(row["event"] == "different-pgrp-ready" for row in events)
+                )
+                child = next(row["pid"] for row in rows if row["event"] == "different-pgrp-ready")
+                descriptor = actual_pidfd_open(child)
+                retained.append(descriptor)
+                assert os.getsid(child) == command_pid
+                assert os.getpgid(child) == child
+                assert child != command_pid
+                raise OSError(errno.EMFILE, "initial startup pidfd allocation refused")
+            return actual_pidfd_open(command_pid, flags)
+    
+        monkeypatch.setattr(os, "pidfd_open", refuse_initial)
+        try:
+            with pytest.raises(OSError, match="initial startup pidfd allocation refused"):
+                helper.restart(pid, rig.paths, wait_s=WAIT_S)
+            assert failed
+            assert len(retained) == 1
+>           assert select.select(retained, [], [], 0)[0] == retained
+E           assert [] == [22]
+E             
+E             Right contains one more item: 22
+E             
+E             Full diff:
+E             + []
+E             - [
+E             -     22,
+E             - ]
+
+tests/unit/deploy/test_tape_recorder_restart.py:342: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/deploy/test_tape_recorder_restart.py::test_initial_start_pidfd_failure_joins_real_same_session_different_group_child
+1 failed in 0.27s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-25T06:58:14.068198+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 67896, "steps": {"snapshot": {"exit": 0, "seconds": 25.1, "tail": "{\"files\": 2526, \"directories\": 205, \"skipped\": 0}", "files": 2526, "directories": 205, "skipped": 0}, "install": {"exit": 0, "seconds": 2.3, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 1.8, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/unit/deploy/test_tape_recorder_restart.py::test_initial_start_pidfd_failure_joins_real_same_session_different_group_child", "kind": "failed", "fingerprint": "92d0f2a747c07d4499b16fd837f327d93934483a9a4822b8f6a998f765178502", "lines": ["E           assert [] == [22]", "E", "E             Right contains one more item: 22", "E", "E             Full diff:", "E             + []", "E             - [", "E             -     22,", "E             - ]"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through
+  - failed: tests/unit/deploy/test_tape_recorder_restart.py::test_initial_start_pidfd_failure_joins_real_same_session_different_group_child
+RED DIAG-OI-RELOAD-PIDFD-OLD-20261125-X86: pytest-B: 3 finding(s)

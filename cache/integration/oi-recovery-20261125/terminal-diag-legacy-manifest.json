@@ -1,0 +1,278 @@
+{
+ "status": "VERIFIED_TERMINAL_EVIDENCE_ONLY_NOT_QUALIFICATION",
+ "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\OI-RECOVERY-TERMINAL-DIAG-LEGACY-20261125.zip",
+ "archive_sha256": "07fd80759829537032abd2d32ee3b6dc5d3029c420fc29dfc5e043a9068844e7",
+ "verified_member_count": 44,
+ "crc_byte_and_source_recheck": true,
+ "facts": {
+  "scope": "Owned terminal OI diagnostics and legacy/statics only; no final qualification/deployment claim",
+  "diagnostics": [
+   {
+    "label": "DIAG-OI-RECOVERY-20261125-X86",
+    "source": "C:\\Users\\NSDAA\\.codex\\worktrees\\binance-oi-recovery-20261125\\CRYPTO",
+    "head": "45892c1f57beb6cbd30b0fce55e37b255397a9a3",
+    "exit": 0,
+    "verdict": "GREEN",
+    "status_before": [
+     "?? deploy/router/restart_tape_recorder.py",
+     "?? tests/unit/deploy/test_tape_recorder_restart.py"
+    ],
+    "status_after": [
+     " M deploy/router/tape_recorder.py",
+     "?? deploy/router/restart_tape_recorder.py",
+     "?? tests/unit/deploy/test_tape_recorder_restart.py"
+    ],
+    "host_source_changed": true,
+    "host_source_clean_unchanged": false,
+    "qualification": "CHANGED_HOST_SOURCE_NONQUALIFYING",
+    "outcomes": {
+     "passed": 11
+    },
+    "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-OI-RECOVERY-20261125-X86.zip",
+    "archive_sha256": "7d5aa14b5a651f7aba1b174ad880b0400f356e84e6ff8d14efd9f6d2297d6030",
+    "verified_members": 6,
+    "findings": []
+   },
+   {
+    "label": "DIAG-OI-STALE-NEGATIVE-20261125-X86",
+    "source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\inputs\\oi-stale-negative-20261125",
+    "head": "fa47aa2f75c023f0e76e76d29b030aaa7e5644b3",
+    "exit": 1,
+    "verdict": "RED",
+    "status_before": [],
+    "status_after": [],
+    "host_source_changed": false,
+    "host_source_clean_unchanged": true,
+    "qualification": "DIAGNOSTIC_ONLY_NOT_QUALIFYING",
+    "outcomes": {
+     "error": 1,
+     "failed": 1
+    },
+    "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-OI-STALE-NEGATIVE-20261125-X86.zip",
+    "archive_sha256": "f28d025b8c47c5231f7fc758e8dff07cfa15729d08a618f328ba3127bbd4227a",
+    "verified_members": 6,
+    "findings": [
+     "step pytest-B failed with exit 1",
+     "step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+     "failed: tests/unit/scaffold/test_tape_statistics_recovery.py::test_actual_http_stale_recovery_preserves_prefix_gap_order_and_reopen",
+     "error: tests/unit/scaffold/test_tape_statistics_recovery.py::test_actual_http_stale_recovery_preserves_prefix_gap_order_and_reopen"
+    ]
+   }
+  ],
+  "legacy": [
+   {
+    "label": "binance-oi-legacy-45892c1f57be",
+    "head": "45892c1f57beb6cbd30b0fce55e37b255397a9a3",
+    "exit": 1,
+    "status": "RED",
+    "ran": 90,
+    "explicit_variant": null,
+    "stage_source_sha256": "5844a7bd06670cc7d510b4143e87efb1be2e115613ec61bd4182815ab4c54d40",
+    "owned_container_removed": true,
+    "scope": "SUPPLEMENTAL_NOT_QUALIFICATION",
+    "original_receipt_sha256": "83957b3e1737dbb642db53a6ca005a8ea9b005f02249fc25295f8ff54e4ab1ad"
+   },
+   {
+    "label": "binance-oi-legacy-f8ffadc8ea25-word-ban-variant",
+    "head": "f8ffadc8ea25609897d96b88293d136ab1b99bd4",
+    "exit": 0,
+    "status": "SUPPLEMENTAL_LEXICAL_VARIANT_GREEN_NOT_ORIGINAL_OR_QUALIFICATION",
+    "ran": 90,
+    "explicit_variant": {
+     "original_test_sha256": "0047060113ce3dd2d3e3a11066f8a528268199797dfd3f69418f7d181cb40050",
+     "variant_test_sha256": "b1bd3a1e341adcd6f46c592423e9f67cdd44fa163acfca5e33b4ea3b75f41196",
+     "only_removed_assertion": "self.assertNotIn(\"retention\", source.lower())",
+     "kept": "all400day/count400/oldestgzip/KEEP_DAYS and every other legacy assertion",
+     "original_RED_is_preserved": true,
+     "not_original_suite_GREEN": true
+    },
+    "stage_source_sha256": "ef58136082d44249dc85a5c06437abfddc0f85b03897fb11519d32dff610f0c7",
+    "owned_container_removed": true,
+    "scope": "SUPPLEMENTAL_NOT_QUALIFICATION",
+    "original_receipt_sha256": "d6cc49b53ef6497554acc5d0170ede998e15c4b24e6e12d9af7bc7cf8b2b63e3"
+   }
+  ],
+  "excluded": [
+   "all worktree/source edits or cleanup",
+   "Mypy caches",
+   "chat/session/private-bootstrap material",
+   "live/final qualifiers and later deployment packet"
+  ],
+  "legacy_source_comparison": "Original and variant producer stage SHA differ (5844a7bd vs ef581360); the variant removes only the stated test assertion but is not a same-producer-only paired causal run. Original RED remains RED."
+ },
+ "members": {
+  "diagnostic-archives/DIAG-OI-RECOVERY-20261125-X86.zip": {
+   "sha256": "7d5aa14b5a651f7aba1b174ad880b0400f356e84e6ff8d14efd9f6d2297d6030",
+   "bytes": 2736
+  },
+  "diagnostic-archives/DIAG-OI-STALE-NEGATIVE-20261125-X86.zip": {
+   "sha256": "f28d025b8c47c5231f7fc758e8dff07cfa15729d08a618f328ba3127bbd4227a",
+   "bytes": 8081
+  },
+  "legacy-receipts/binance-oi-legacy-45892c1f57be.json": {
+   "sha256": "83957b3e1737dbb642db53a6ca005a8ea9b005f02249fc25295f8ff54e4ab1ad",
+   "bytes": 1374
+  },
+  "legacy-receipts/binance-oi-legacy-45892c1f57be.stdout.txt": {
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "bytes": 0
+  },
+  "legacy-receipts/binance-oi-legacy-45892c1f57be.stderr.txt": {
+   "sha256": "1d3c29145f6687258a7a990a211f5571edc970d2ea25e9164b9ef10e80882d4b",
+   "bytes": 97110
+  },
+  "legacy-receipts/binance-oi-legacy-45892c1f57be.cid": {
+   "sha256": "abed6f1863ab3545401c16633758932d089aa07ac9020fc5c41c99af34687a5c",
+   "bytes": 64
+  },
+  "legacy-stages/legacy-stage-45892c1f57be/tests/__init__.py": {
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "bytes": 0
+  },
+  "legacy-stages/legacy-stage-45892c1f57be/tests/test_tape_recorder.py": {
+   "sha256": "691b84300689f2d73684753f96f1cc530f371d055a9cbb73ad1631a390044cf5",
+   "bytes": 57815
+  },
+  "legacy-stages/legacy-stage-45892c1f57be/tests/test_tape_recorder_rev.py": {
+   "sha256": "0047060113ce3dd2d3e3a11066f8a528268199797dfd3f69418f7d181cb40050",
+   "bytes": 36852
+  },
+  "legacy-stages/legacy-stage-45892c1f57be/tests/stub/websockets.py": {
+   "sha256": "83789251df261adeb5e0adfa7af34d57383bebbd79eed671a96038f108695876",
+   "bytes": 290
+  },
+  "legacy-stages/legacy-stage-45892c1f57be/tape_recorder.py": {
+   "sha256": "5844a7bd06670cc7d510b4143e87efb1be2e115613ec61bd4182815ab4c54d40",
+   "bytes": 93540
+  },
+  "legacy-receipts/binance-oi-legacy-f8ffadc8ea25-word-ban-variant.json": {
+   "sha256": "d6cc49b53ef6497554acc5d0170ede998e15c4b24e6e12d9af7bc7cf8b2b63e3",
+   "bytes": 1917
+  },
+  "legacy-receipts/binance-oi-legacy-f8ffadc8ea25-word-ban-variant.stdout.txt": {
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "bytes": 0
+  },
+  "legacy-receipts/binance-oi-legacy-f8ffadc8ea25-word-ban-variant.stderr.txt": {
+   "sha256": "feaca30ec20a5dc5c8cea134e1694545136094308f0aea693bb0f4f674628742",
+   "bytes": 747
+  },
+  "legacy-receipts/binance-oi-legacy-f8ffadc8ea25-word-ban-variant.cid": {
+   "sha256": "6c64409265e7f848079798c52f7cafe1cf5353c900c843dc7d0e76183e8bddff",
+   "bytes": 64
+  },
+  "legacy-stages/legacy-stage-f8ffadc8ea25-word-ban-variant/tests/__init__.py": {
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "bytes": 0
+  },
+  "legacy-stages/legacy-stage-f8ffadc8ea25-word-ban-variant/tests/test_tape_recorder.py": {
+   "sha256": "691b84300689f2d73684753f96f1cc530f371d055a9cbb73ad1631a390044cf5",
+   "bytes": 57815
+  },
+  "legacy-stages/legacy-stage-f8ffadc8ea25-word-ban-variant/tests/test_tape_recorder_rev.py": {
+   "sha256": "b1bd3a1e341adcd6f46c592423e9f67cdd44fa163acfca5e33b4ea3b75f41196",
+   "bytes": 36798
+  },
+  "legacy-stages/legacy-stage-f8ffadc8ea25-word-ban-variant/tests/stub/websockets.py": {
+   "sha256": "83789251df261adeb5e0adfa7af34d57383bebbd79eed671a96038f108695876",
+   "bytes": 290
+  },
+  "legacy-stages/legacy-stage-f8ffadc8ea25-word-ban-variant/tape_recorder.py": {
+   "sha256": "ef58136082d44249dc85a5c06437abfddc0f85b03897fb11519d32dff610f0c7",
+   "bytes": 93628
+  },
+  "baseline-and-statics/baseline-tape_recorder.py": {
+   "sha256": "adc6e05314d3438db1e571e75fa71ae3ec87edfdca39ef09b07961525dc2ceca",
+   "bytes": 76596
+  },
+  "baseline-and-statics/legacy-format-diagnostic.txt": {
+   "sha256": "6f9aed5bd144bfcd435df86f2e058dcfaf5011bddf68622333eed6114d226b4c",
+   "bytes": 54890
+  },
+  "baseline-and-statics/legacy-mypy-diagnostic.txt": {
+   "sha256": "3ad5bcc7c9fc5413135c48be2c40f53683eff50e3c976a245dbfe367ed5c8ef8",
+   "bytes": 12316
+  },
+  "baseline-and-statics/legacy-mypy-status.json": {
+   "sha256": "88479f046a483feff6b5ec73328303d521820dd043ee92ec46366ca1aa057d49",
+   "bytes": 95
+  },
+  "baseline-and-statics/legacy-ruff-diagnostic.json": {
+   "sha256": "b742476afe1d54656da863009a7a0f928ca6be4c2fdd0099298a5681ad874f1b",
+   "bytes": 183286
+  },
+  "baseline-and-statics/legacy-ruff-status.json": {
+   "sha256": "8418ba7ba674d9a292d836c3b55d92063ce0656815ad5acd9faf9f96f762c70c",
+   "bytes": 116
+  },
+  "baseline-and-statics/first-safe-ruff-cache.txt": {
+   "sha256": "cd4cabb81005c7ec6fb1601379a4dd80c18fe78cf00acf2477e00b823695e507",
+   "bytes": 204163
+  },
+  "baseline-and-statics/first-safe-ruff.txt": {
+   "sha256": "f58626aed32d94d2142e29ff1ba208a1d38642f5be0295d2b9e2dab11c27e111",
+   "bytes": 136
+  },
+  "baseline-and-statics/promoted-mypy-after-format.txt": {
+   "sha256": "f6483a6d76649441eb7429e8f9b1ce1f26ce9e67ba6a4aa4013971fbc671c146",
+   "bytes": 12577
+  },
+  "baseline-and-statics/promoted-mypy-round2.txt": {
+   "sha256": "62c63c6e8badbac4c80872089ba14f323702800b803d7fe3e6a5d5bffe65bc93",
+   "bytes": 2666
+  },
+  "baseline-and-statics/promoted-mypy-round3.txt": {
+   "sha256": "5c6c40cb17d2e56642b348222850aab77fc2712ca04dea956503592cf337a9d5",
+   "bytes": 399
+  },
+  "baseline-and-statics/promoted-mypy-round4.txt": {
+   "sha256": "8e63ae22e8213e327a5e9cbd584067681681bd8ef7f25c869877887ccdcfc4ff",
+   "bytes": 43
+  },
+  "baseline-and-statics/promoted-ruff-after-format.json": {
+   "sha256": "e0f376c5288295fa1873cb045702891c4dc887ce73c08bea9a315178060368c2",
+   "bytes": 131968
+  },
+  "baseline-and-statics/promoted-ruff-round2.json": {
+   "sha256": "627ce215263743414b247b24bd270b3232751f82ab56e2da99ecc23042b2ecaf",
+   "bytes": 113046
+  },
+  "baseline-and-statics/ruff-safe-round2.txt": {
+   "sha256": "5e4cc4ee7fb2a86c1d510238e2e3eb268c3c34fe0b8821b67ce5e417778f30e3",
+   "bytes": 10896
+  },
+  "baseline-and-statics/ruff-safe-round3.txt": {
+   "sha256": "aac3a0503d8b95052cc85fb9f1717dc82b74aa55853a5aa9749b41e30275d472",
+   "bytes": 38
+  },
+  "baseline-and-statics/test-safe-ruff.txt": {
+   "sha256": "9a4d1a710bc28168d96d16724f97a45fe9d1235d945f41ccbd1c702778749cd1",
+   "bytes": 24553
+  },
+  "baseline-and-statics/source-reconciliation-audit.json": {
+   "sha256": "15053a9d1a47533078659a137acac7b0ecc6470d3a884ce20679ccf544b5087a",
+   "bytes": 3930
+  },
+  "baseline-and-statics/producer-tests-static-ready.json": {
+   "sha256": "dced3842e1629a2781f60e408e18680a41f22402eabf1ea15a90ff619be6284b",
+   "bytes": 1338
+  },
+  "baseline-and-statics/reload-design.json": {
+   "sha256": "e05d305cc027861606b087160ce7c5c3e7e817fde41d53755730d6df2c4f9d8f",
+   "bytes": 6808
+  },
+  "baseline-and-statics/reload-source-delivery.json": {
+   "sha256": "9e7d10d57bbc1ee972b4e3446b740a78d3386a72b3bbbf4505e54e1eb894d39a",
+   "bytes": 2064
+  },
+  "tool/oi_legacy_regression.py": {
+   "sha256": "e52976f2ef9b427da5291cdc3b6eac51b03cb016b5b7bf36a6bbbf40f59ca354",
+   "bytes": 6021
+  },
+  "tool/docker_unittest.py": {
+   "sha256": "3e981bf8579a9b0cf212d443b7c4b6837041a86d3e07dc1d2126a8a47fe280c0",
+   "bytes": 1305
+  }
+ },
+ "no_source_test_restart_deploy_or_cleanup": true
+}

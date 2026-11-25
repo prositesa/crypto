@@ -1,0 +1,51 @@
+{
+  "kind": "STATIC_ONLY_AND_READONLY_ORACLE_IDENTITY_NOT_RUNTIME_OR_QUALIFICATION",
+  "recorded_utc": "2026-11-25T06:55:09.124390+00:00",
+  "base_commit": "f8ffadc8ea",
+  "files": [
+    {
+      "path": "deploy/router/tape_recorder.py",
+      "sha256": "047530bbe3e5764120ac1c31f3d379ffed1cf2f40c8ce1d779c80d43e9d5fc65",
+      "bytes": 93650
+    },
+    {
+      "path": "tests/unit/scaffold/test_tape_statistics_recovery.py",
+      "sha256": "7533a1019729dfd4bac8fdb5b004ae10794e4583c43ef8818df2b13f60f32bba",
+      "bytes": 17590
+    }
+  ],
+  "actual_static_observation": {
+    "tool_chunk": "0897f4",
+    "exec_exit": 0,
+    "ruff_check_exit": 0,
+    "ruff_format_check_exit": 0,
+    "strict_mypy_exit": 0,
+    "stdout": [
+      "All checks passed!",
+      "2 files already formatted",
+      "Success: no issues found in 2 source files"
+    ]
+  },
+  "existing_other_oracle_AST_held": [
+    "test_actual_http_stale_recovery_preserves_prefix_gap_order_and_reopen",
+    "test_gap_fsync_failure_admits_no_http_or_new_rows",
+    "test_reserve_refusal_cannot_admit_stale_recovery_request",
+    "test_metric_fsync_failure_holds_progress_and_actual_reopen_deduplicates",
+    "test_current_cursor_does_not_publish_a_recovery_gap",
+    "test_pacer_keeps_rate_limit_pause_before_admission",
+    "test_existing_lifetime_lock_refuses_second_owner_without_rewriting",
+    "test_actual_help_cli_creates_no_recorder_data"
+  ],
+  "replaced_oracle": [
+    "test_priority_sweep_records_both_before_waiting_for_other_symbols"
+  ],
+  "new_oracles": [
+    "test_actual_http400_response_is_closed_and_status_headers_are_preserved",
+    "test_peer_partial_startup_closes_actual_server_socket"
+  ],
+  "priority_control": "Actual poll_statistics -> original poll_symbol -> real local HTTP peer -> MetricFile+real fsync; blockAAAfirstOIrequest; before release actualBTC+ETHOI/takerfilelatest+reopen+postseedfsyncevidence, AAA/ZZZold; release thenall4symbols/all3metricsfresh, stablecompletephysicalrequestorder and everyHTTPcallbackedbyoneadmissionthroughoriginalPacer.wait. No source clock/window duration assumption.",
+  "http400_repair": "Producer ONLYchangesHTTPErrorexcept: with exc: return unchangedcode,None,headers. RealHTTP400newcontrolcapturesactualerrorfromrealurlopen and assertsclosed/status/headers; finallyclosekeepsnegativecontrolresource-clean.",
+  "fixture_repair": "Close real ThreadingHTTPServer socket ifThreadallocation/startfails; actualclosedFDnegativecontrolsforbothpartialstartstages.",
+  "runtime": "NOT_RUN_BY_HELPER; Root final officialLinuxgates required, no extraDIAG launched.",
+  "source_custody": "READY; no independentcommit; Root ownsHF/docs/coherentcommit. OtherhelperpathsandRootdocumentationmergeleftuntouched."
+}

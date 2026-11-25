@@ -1,0 +1,27 @@
+{
+  "purpose": "Small Root numeric process coverage observation; no effects",
+  "baseline_probe_sha256": "7c4f52de2e0e7c72418683a6d839cbc661b6086dec6aeb2ef6b297931b83490d",
+  "unchanged_original_defs": [
+    "ObservationRefusedError",
+    "active",
+    "canonical",
+    "close_all",
+    "identity",
+    "optional_record",
+    "pairs",
+    "pidfd_number",
+    "proc_numbers",
+    "proc_record",
+    "process_from_held",
+    "public_projection",
+    "read_record",
+    "require",
+    "runner_lock",
+    "stat_leaf"
+  ],
+  "changed_original_defs": [
+    "capture"
+  ],
+  "added_def": "observer_ancestry",
+  "private_content_or_signal_or_cleanup": false
+}

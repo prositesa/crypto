@@ -1,0 +1,47 @@
+{
+  "base": "526c0c6748faaeadd15f01533ee0355ecf78a90c",
+  "head": "59a039a5976ee72dd6b93c0a6d474bbe8cbb4f99",
+  "only_four_code_paths": true,
+  "no_product_or_test_execution": true,
+  "paths": {
+    "src/trader/store/repos/paper_risk.py": {
+      "sha256": "7a60df8b125170b0f5488b611b8b47bbb3c83927c7e343653b95258e8fd0e771",
+      "base_sha256": "40439b77e14b0132149905ebd0e638499c35e600f4bbd1a1b450200590da0c0c",
+      "changed_or_added_definitions": [
+        "PaperRiskRepository",
+        "PaperRiskRepository._complete_primary_effects_with_query_pending"
+      ]
+    },
+    "src/trader/store/repos/paper_protection.py": {
+      "sha256": "656c035328e47e139b1d0c5071c9c61d1de6674c14d1a74b1cc7301899445153",
+      "base_sha256": "59dcf8b07e41ab6acbd4e196f325c2bca4997ce1609e9ebfa01feaecbf9240b5",
+      "changed_or_added_definitions": [
+        "_checkpoint_before_query",
+        "_checkpoint_effect_completion",
+        "completion_proof",
+        "publish_checkpoint"
+      ]
+    },
+    "src/trader/sys/service/paper_financial_source.py": {
+      "sha256": "d7cfd90efe7fc57c68f8f8874ba2035baa37b0c0b94137c75012a31f8fde951a",
+      "base_sha256": "e36b143140c2b467b2744f0d874eaca27996682a1d4592c005d22567e8ea38b9",
+      "changed_or_added_definitions": [
+        "NativePaperFinancialSource",
+        "NativePaperFinancialSource.check_primary_observed_capture"
+      ],
+      "whole_file_inverse_exact_one_removed_current_DATA_recapture_block": true,
+      "initial_capture_definition_byte_AST_held": true
+    },
+    "tests/unit/service/test_native_paper_fill_protection.py": {
+      "sha256": "9e12c502c866709d426ce206fb15bc266f7ee9678b7dbfb41cd773e5d35c4be3",
+      "base_sha256": "2cd265308406091b7fce631d48ee32e0fc34f432966623a6dabd874375c826ec",
+      "changed_or_added_definitions": [
+        "protection_cause"
+      ],
+      "whole_file_inverse_exact_four_observer_edits": true,
+      "all_original_assertion_ASTs_held": true
+    }
+  },
+  "all_other_src_scripts_tests_exact526c": true,
+  "status": "IMMUTABLE_SOURCE_HASH_AST_INSPECTION_ONLY"
+}

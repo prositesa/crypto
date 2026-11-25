@@ -62,13 +62,15 @@ assignment = next(node for node in ast.parse(candidate).body if isinstance(node,
                   and any(isinstance(target, ast.Name) and target.id == "PAYLOAD"
                           for target in node.targets))
 lines = candidate.splitlines(keepends=True)
-lines[assignment.lineno - 1:assignment.end_lineno] = ["PAYLOAD = " + repr(set(payload)) + "\n"]
+lines[assignment.lineno - 1:assignment.end_lineno] = [
+    "PAYLOAD = {" + ", ".join(repr(name) for name in sorted(payload)) + "}\n"]
 candidate = "".join(lines)
 assert [ast.dump(node) for node in tree.body if isinstance(node, ast.FunctionDef)] == [
     ast.dump(node) for node in ast.parse(candidate).body if isinstance(node, ast.FunctionDef)]
 
 manifest_path = CANON / ".cache/sync-router/manifest.json"
-original = json.loads(manifest_path.read_bytes())
+manifest_body = manifest_path.read_bytes()
+original = json.loads(manifest_body)
 manifest = copy.deepcopy(original)
 entries = manifest["entries"]
 by_name = {entry["name"]: entry for entry in entries}
@@ -102,6 +104,9 @@ files = []
 for relative in payload:
     source_root = CANON if relative.startswith(".cache/") else args.source
     files.append({"path": relative, "sha256": sha(source_root / relative)})
+old_hashes = {item["path"]: item["sha256"] for item in old["files"]}
+assert all(item["sha256"] == old_hashes[item["path"]]
+           for item in files if item["path"] in old_hashes), "previously qualified public payload changed"
 config = {"format": 1, "status": "PREPARED_ONLY_NOT_DEPLOYABLE_UNTIL_ALL4_GREEN_AND_MERGED",
           "qualified_head": args.head, "merged_commit": None,
           "qualifications": [f".cache/integration/qualifications/{args.prefix}{target}-{leg}/result.json"
@@ -109,11 +114,12 @@ config = {"format": 1, "status": "PREPARED_ONLY_NOT_DEPLOYABLE_UNTIL_ALL4_GREEN_
           "review": {"path": review_path.relative_to(CANON).as_posix(), "sha256": sha(review_path)},
           "files": files}
 assert sha(guard_path) == hashlib.sha256(guard_body).hexdigest()
+assert sha(manifest_path) == hashlib.sha256(manifest_body).hexdigest()
 write("public_release_receipts.candidate.py", candidate.encode())
 write("manifest.candidate.json", manifest)
 write("qualified-release.pending.json", config)
-proof = {"head": args.head, "original_guard_sha256": sha(guard_path),
-         "original_manifest_sha256": sha(manifest_path),
+proof = {"head": args.head, "original_guard_sha256": hashlib.sha256(guard_body).hexdigest(),
+         "original_manifest_sha256": hashlib.sha256(manifest_body).hexdigest(),
          "candidate_guard_sha256": sha(AREA / "public_release_receipts.candidate.py"),
          "candidate_manifest_sha256": sha(AREA / "manifest.candidate.json"),
          "pending_release_sha256": sha(AREA / "qualified-release.pending.json"),

@@ -1,0 +1,40 @@
+{
+  "label": "DIAG-P5-PAIR-59a039-NEW4",
+  "head": "59a039a5976ee72dd6b93c0a6d474bbe8cbb4f99",
+  "verdict": "GREEN",
+  "findings": [],
+  "started_utc": "2026-11-25T06:59:43.586626+00:00",
+  "machine": "x86_64",
+  "python": "3.14.8",
+  "max_rss_kib": 337780,
+  "steps": {
+    "snapshot": {
+      "exit": 0,
+      "seconds": 91.6,
+      "tail": "{\"files\": 2700, \"directories\": 205, \"skipped\": 0}",
+      "files": 2700,
+      "directories": 205,
+      "skipped": 0
+    },
+    "install": {
+      "exit": 0,
+      "seconds": 1.8,
+      "tail": ""
+    },
+    "pytest-B": {
+      "exit": 0,
+      "seconds": 102.8,
+      "tail": "",
+      "report": {
+        "exit_status": 0,
+        "outcomes": {
+          "passed": 4
+        },
+        "deselected": 0,
+        "failures": [],
+        "skips": {},
+        "skip_ids": {}
+      }
+    }
+  }
+}

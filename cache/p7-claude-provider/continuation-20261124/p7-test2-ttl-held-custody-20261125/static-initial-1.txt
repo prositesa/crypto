@@ -1,0 +1,12 @@
+magic-value-comparison: Magic value used in comparison, consider replacing `3` with a constant variable
+  --> C:\Users\NSDAA\CRYPTO\.cache\p7-claude-provider\continuation-20261124\p7-test2-ttl-held-custody-20261125\capture_once.py:71:36
+   |
+69 |     if (
+70 |         incident.get("state") != "TERMINAL"
+71 |         or incident.get("exit") != 3
+   |                                    ^
+72 |         or incident.get("identity") != "PROVEN_CLEAN_AND_UNCHANGED"
+73 |         or incident.get("before", {}).get("head") != HEAD
+   |
+
+Found 1 error.

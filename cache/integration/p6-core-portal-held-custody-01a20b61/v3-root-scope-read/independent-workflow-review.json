@@ -1,0 +1,95 @@
+{
+  "schema": "bounded_cache_workflow_review_v1",
+  "recorded_at_utc": "2026-11-25T07:02:49.103613+00:00",
+  "reviewer": "/root/p6_integrated_review",
+  "review_identity": "SAME_INTEGRATED_REVIEW_CHEAP_ROOT_NUMERIC_SCOPE_FACT_EXTENSION",
+  "status": "ROOT_SCOPE_READONLY_DELTA_READ_COMPLETE_NO_OPEN_WORKFLOW_FINDINGS_V4_EFFECT_STILL_OPEN",
+  "workflow_read_complete_in_stated_scope": true,
+  "findings": [],
+  "scope": "Only small V3 numeric Root0 process coverage/observer ancestry extension and host label change. No new signal/retirement/private-process classification, product source, whole-phase or Root permission certificate. This record does not close V4P1 before actual facts or grant effects.",
+  "manifest": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-held-custody-01a20b61\\v3-root-scope-read\\MANIFEST.json",
+    "sha256": "6c4ed3ea0ef54dc850ce1c3e1f63bb5af52cdaaa0f1fb48226f19e9e12af2aa8",
+    "bytes": 1216
+  },
+  "files": {
+    "native_readonly_probe.py": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-held-custody-01a20b61\\v3-root-scope-read\\native_readonly_probe.py",
+      "sha256": "8aefd811237026869604318e8427b59661ed316b60a89c1fa7b764f637774b77",
+      "bytes": 24937
+    },
+    "capture_once.py": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-held-custody-01a20b61\\v3-root-scope-read\\capture_once.py",
+      "sha256": "8f648935220395d9b473cdb18ecb7cc3c51f33fccc197a765e2874a6140d371a",
+      "bytes": 7905
+    }
+  },
+  "original_namespace": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-held-custody-01a20b61\\v3-root-scope-read\\original_namespace_source.txt",
+    "sha256": "b7519fe93791142f15030c8dac57ca589a842decf7725d8e305e118bc2cfca84",
+    "bytes": 6385
+  },
+  "assembled": {
+    "sha256": "9e312a5544eff639f8edcb7376e98809c1078e1d05a2f80fb97ba60b2e9b653b",
+    "bytes": 31323,
+    "manifest_match": true,
+    "reviewer_metadata_assembly_only_not_executed": true
+  },
+  "fixed_scope": {
+    "head": "66488808ed24257d6cdec9c03cad1c82d576f023",
+    "target": "test",
+    "run": "DIAG-P6-CORE-PORTAL-6648-TEST-20261125--role-e694271f3aa3007d33c21f979a0425bc",
+    "dev": 19,
+    "ino": 23074372,
+    "label": "READ-P6-ROOT-SCOPE-E694-20261125"
+  },
+  "actual_delta_read": {
+    "process_set": "Adds only UID0 to existing actor UID set; original role UIDs and original PID/PGID/session selection remain. New process records contain only existing numeric PID/PPID/PGID/session/start_ticks, UID/GID/groups and held-pidfd state.",
+    "observer_ancestry": "New <=64-step loop uses actual os.getpid and existing real proc_record/pidfd association and fast timer per step; stops at PID1 boundary. PID<=1/cycle/vanishing/unstable/limit cases return explicit unobserved chain state; no synthesized parent relation.",
+    "stable_exclusion": "Captures exact before/after whole ancestry arrays. It treats chain as stable only when both equal and OBSERVED_AT_READ. A Root record is excluded from the unresolved-root list only if the entire sampled numeric record equals the matching actual ancestor record, including birth/PPID/session/credentials. Otherwise it remains unresolved.",
+    "raw_actor_records_retained": "The original selected actor_group_session array now includes UID0, including observer ancestors; the separate root_processes_outside_observer_ancestry field is a conservative projection. This is not a wholesale actors-absent flag and must not be fed to old effect assumptions without the later fresh Root-aware barrier.",
+    "lifetime": "Every new ancestry sample uses unchanged proc_record/process_from_held/pidfd_number ownership; no new persistent FD or child owner. Same actual2s timer and final active check bracket all fixed reads. Unstable chains never authorize cleanup.",
+    "host": "Exact byte inverse after replacing the one new READ label gives prior reviewed V3R2 host. Rootsource664/targettest/oldrecords/record and archive/error-cause semantics are held; original namespaceb751 remains byte-held.",
+    "retained_defs": "All16 original noncapture top-level definitions are AST-exact; only capture changes and observer_ancestry is added. No exe, argv, env, fd/socket targets/contents, raw backend data or process signals/flock/effects are introduced."
+  },
+  "evidence": {
+    "source_delta": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-held-custody-01a20b61\\v3-root-scope-read\\SOURCE-DELTA.json",
+      "sha256": "8f4a1bcd017de0d78858d909f4e07ddbe76a0ab9d74e43ec08aaef067b9e2ccf",
+      "bytes": 679
+    },
+    "static": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-held-custody-01a20b61\\v3-root-scope-read\\STATIC.json",
+      "sha256": "2d39d99b0a99505d537a59c59b103df8af31509630336119bd12d9392391f211",
+      "bytes": 3091
+    },
+    "static_scope": "Actual AST/Ruff/format/normal strict Mypy GREEN for new read2 plus separate P2 sibling. No product/native capture or PLAN invoked.",
+    "reused_prior_workflow_review": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-held-custody-01a20b61\\v3-r2-worker\\independent-workflow-review.json",
+      "sha256": "99af72dbd02d96f2c2428f5262c94a6634f3992b81af0bf41fd121a43d937deb",
+      "bytes": 11373
+    },
+    "reused_original_PID_mechanics_archive_sha256": "2dfc5d1d6f6b67ac04aff74446827a7d32bc3218ec508b7cf0269913e70eda0c",
+    "runtime_precision": "Existing13 Linux physical pidfd/FD/timer/error/readiness controls are reused at unchanged definitions. New observer_ancestry runtime is UNRUN; no new getter-only/mirror controls or replay by reviewer."
+  },
+  "related_P2_observation": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-held-custody-01a20b61\\v4-r2-disposition\\native_disposition.py",
+    "sha256": "90418a3ceb9268a679eb14b5c83d063442216988a1a666a6f126bf66bb031a04",
+    "actual_delta": "Independently read only two self.fast calls immediately before marker unlink and namespace rmdir; inverse recovers original84c09974. Full effect package/current binding and P1 fresh facts still pending; no effect approval inferred."
+  },
+  "limits_and_remaining_facts": {
+    "new_Root_facts_observed_by_reviewer": false,
+    "new_read_runtime": "UNRUN. Root decides the one bounded read after consuming this actual review; this record is not that decision.",
+    "V4_P1": "OPEN until actual Root process facts and a suitable fresh effect barrier establish case-child/descendant absence. Unknown non-observer Root processes remain unresolved/HOLD; no invented old birth record is required.",
+    "V4_original_OPEN": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-held-custody-01a20b61\\v4-disposition\\independent-workflow-review.json",
+      "sha256": "407801a536764b7d4dcaaf6e1619c216799c5265918d302b1e841ef3277ed972",
+      "bytes": 12567
+    },
+    "Root_unknown_kill_or_namespace_cleanup_granted": false,
+    "Source0_QA_native_phase_or_deploy_granted": false,
+    "reviewer_product_imports_tests_Windows_runtime_Docker_SSH_source_edits": false,
+    "other_target_or_P7facts_used": false,
+    "sync": "No parallel finish sync; Root normal finish includes artifact."
+  }
+}

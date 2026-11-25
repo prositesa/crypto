@@ -1,0 +1,43 @@
+{
+  "label": "DIAG-P7-NAMESPACE-BATCHED-COST-E919-X86-20261125",
+  "scope": "SIX_BATCHED_COST_WINDOWS_PLUS_EIGHT_GUARDS_OWN_UID1000_NOT_NATIVE_OR_EFFECT",
+  "files": {
+    "test_namespace_batched_cost.py": "6c83aebb1392a4687ffa38617ef7a503357aa31a734a1d2c7940c5abec4fa359",
+    "native_disposition.py": "15a31889814e861840ace1adaa659c7153e9fcddd4db33c96779dcf85611e979",
+    "namespace_mechanics.py": "91fe33760a78b36754f558f4b5f21259924eba0657d59a3ecdfb6ff004ebdd13",
+    "native_readonly_probe.py": "364175c3330a08c80804552c7c0f10f411aba5f341fa91eba0d7e7693ff56a41"
+  },
+  "runner_sha256": "27f87d2dc9bfccc83096d97197133906b028dd7488b5f560a76ddbfbd7725a03",
+  "static": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\p7-test2-namespace-cost-repair-20261125\\candidate-r1\\static-r1\\STATIC.json",
+  "static_sha256": "1772910a28eaf2ca1894ee47c06649d667843326e6a46869c1ccc3cb15858e73",
+  "source_head": "e9193b3aa05e3ac92cb2c5996b29f3cded987c67",
+  "source_tree": "c08ab20cdc1a8afe336ac069735cddf2f414b6b2",
+  "selector": "/src/.cache/p7_namespace_batched_cost/test_namespace_batched_cost.py",
+  "expected_cases": 14,
+  "collected_functions": [
+    "test_exact_old_cost",
+    "test_boundary_replaced_leaf_refuses_before_delete",
+    "test_parent_swap_in_active_preserves_both_trees",
+    "test_actual_original_expired_timer_refuses_no_mutation",
+    "test_real_fd_failure_keeps_primary_and_retires_other_fd",
+    "test_last_child_sync_before_parent_rmdir_and_root_before_marker",
+    "test_first_directory_sync_failure_preserves_primary_and_marker",
+    "test_named_parent_swap_at_directory_sync_boundary_refuses",
+    "test_original_timer_expires_at_directory_sync_boundary_without_flush"
+  ],
+  "no_filters": true,
+  "network": false,
+  "baseline_official_archive_sha256": "fe089f798ac862974985f2c6f0470fdfbd5f0c9542497558b20aac17e9e49241",
+  "baseline_manifest_sha256": "7e5475470f8f7a57eafe5128afcc51e60f9bf88f757bc273594e5beef63ce1c8",
+  "original_deadlines_ns": {
+    "resource": 30000000000,
+    "namespace": 2000000000
+  },
+  "causal_adapters": [
+    "OwnUID1000 actual syscalls/timer/namedFD/flock, originalcorefast6edges.",
+    "Negative core.run fsyncfault uses explicit UNIT owner/retention adapter; real own unlink followed by injected EIO at first fsync, no fabricatedRootOSpositive.",
+    "Actual own caller marker removed only after root fsync; no native effect proof."
+  ],
+  "no_raw_profile_or_locals": true,
+  "native_timing_claim": false
+}

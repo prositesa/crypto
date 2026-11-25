@@ -1,0 +1,103 @@
+{
+  "status": "ACTUAL_N1_PARTIAL_NAMESPACE_DEADLINE_NOT_SUCCESS",
+  "RootONE_ea5_consumed": true,
+  "operation": {
+    "purpose": "MANUAL_ROOT_DISPOSITION_NOT_NATIVE_CASE_ACCEPTANCE",
+    "started_utc": "2026-11-25T12:25:32.130200+00:00",
+    "ended_utc": "2026-11-25T12:25:47.848199+00:00",
+    "exit": 1,
+    "source_held": true,
+    "tool_source_held": true,
+    "incident_head": "66488808ed24257d6cdec9c03cad1c82d576f023",
+    "tool_head": "53273bd3d0af12ccabe84f97cc61ba5d7d422948",
+    "witness_sha256": "75764475593226e8b4424addfd8372163007366b4d8d3e4afabfbe9a1340ed40",
+    "transport_codec": "stdlib-zlib9-b85",
+    "transport_chars": 29357,
+    "native_invocation": "RETURNED",
+    "native_template_sha256": "812e8f54b95a13360e102b874bdf7d162fc0c6f4e42f1157beb565d97ab69051",
+    "assembled_payload_sha256": "e6dc372ffbb74b5620120f9d654c569333fa64b06ab11d76056dcaf57ae561ee",
+    "native_case_or_phase_GREEN": false,
+    "error_type": null
+  },
+  "all5_prefixes_removed_by_this_invocation": [
+    {
+      "dev": 66304,
+      "entries": 20,
+      "ino": 23994380,
+      "path": "/data/sb",
+      "removed": true
+    },
+    {
+      "dev": 66304,
+      "entries": 0,
+      "ino": 22550796,
+      "path": "/data/portal",
+      "removed": true
+    },
+    {
+      "dev": 19,
+      "entries": 1,
+      "ino": 22550795,
+      "path": "/run/trader-portal",
+      "removed": true
+    },
+    {
+      "dev": 19,
+      "entries": 0,
+      "ino": 22550794,
+      "path": "/run/trader-core",
+      "removed": true
+    },
+    {
+      "dev": 19,
+      "entries": 2322,
+      "ino": 22550793,
+      "path": "/run/trader-trade-portal-control",
+      "removed": true
+    }
+  ],
+  "DATA_same_inode_restored": {
+    "after": {
+      "ctime_ns": 1795609544246593883,
+      "dev": 66304,
+      "gid": 1000,
+      "ino": 22549396,
+      "mode": 16872,
+      "uid": 1000
+    },
+    "ctime_massaged": false,
+    "legacy": {
+      "entry_count": 4,
+      "entry_metadata_sha256": "74f9c1b133ea5cea53d498581448b4b64d351040b94c4ebb8c10aca3ec856c11",
+      "xattr_names": []
+    },
+    "restored": true
+  },
+  "partial": {
+    "error": "DISPOSITION_DEADLINE",
+    "error_type": "ValueError",
+    "failed_phase": "NAMESPACE_ENTRIES",
+    "namespace_progress": {
+      "all_required_directory_syncs_confirmed": false,
+      "confirmed_directory_syncs": 197,
+      "confirmed_mutation_return_lower_bound": 1727,
+      "in_flight": "NONE",
+      "pending_durability": true
+    },
+    "namespace_removed": false,
+    "phase": "PARTIAL_OR_REFUSED",
+    "purpose": "EXPLICIT_FAILED_CASE_DISPOSITION_NOT_CASE_GREEN",
+    "run": "DIAG-P6-CORE-PORTAL-6648-TEST-20261125--role-e694271f3aa3007d33c21f979a0425bc",
+    "uncertainty": "PRESENT"
+  },
+  "namespace_preflight_entries": 4184,
+  "namespace_removed": false,
+  "current_remaining_namespace_geometry": "UNMEASURED after 1727 confirmedmutations; no inventedremainingcensus",
+  "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DISPOSE-P6-CORE-PORTAL-E694-N1-20261125.zip",
+  "archive_sha256": "1d20c193121d92a46bb1a4304e1224281ebc349973e8587d7968c8965b0e013d",
+  "unique_crc_byte_members": 11,
+  "no_extra_SSH_read_retry_or_effect": true,
+  "later_CorePortal_native": "NOT_LAUNCHED_TARGET_HELD",
+  "failure_cause_attribution": "Real2s expiration; native syscall/cpu/load cost attribution UNMEASURED",
+  "both_source_identities_held": true
+}

@@ -1,0 +1,36 @@
+--- held5f203
++++ P6namespace-progress-only
+@@ -220,6 +220,7 @@
+         self.resources: Any = None
+         self.namespace_removed = self.marker_removed = False
+         self.phase = "PRECHECK"
++        self.namespace_progress = namespace.NamespaceProgress()
+         require(
+             expected["run"] == RUN
+             and (expected["dev"], expected["ino"]) == (DEV, INO)
+@@ -501,7 +502,8 @@
+         arm_namespace_timer(self.timer, self.fast)
+         self.phase = "NAMESPACE_ENTRIES"
+         removed = self.namespace.remove_entries(
+-            self.base, namespace_plan, uid=0, gid=0, active=self.fast
++            self.base, namespace_plan, uid=0, gid=0, active=self.fast,
++            progress=self.namespace_progress,
+         )
+         self.kernel_guard()
+         marker = self.probe.read_record(
+@@ -538,6 +540,7 @@
+             "namespace_removed": True,
+             "data_and_prefixes": final,
+             "namespace_entries_removed": removed,
++            "namespace_progress": self.namespace_progress.public(),
+             "runner_lock_record_unchanged": True,
+             "original_case_is_still_INFRA": True,
+         }
+@@ -623,6 +626,7 @@
+                 error=str(error),
+                 namespace_removed=owner.namespace_removed,
+                 uncertainty=marker,
++                namespace_progress=owner.namespace_progress.public(),
+             )
+         except BaseException as secondary:  # noqa: BLE001 -- Evidence failure cannot replace the original P6 primary.
+             prior = error.__cause__

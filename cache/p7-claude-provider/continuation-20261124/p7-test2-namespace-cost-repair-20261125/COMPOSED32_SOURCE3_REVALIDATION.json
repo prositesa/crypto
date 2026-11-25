@@ -1,0 +1,180 @@
+{
+  "format": "p7.composed32.source3.bounded-revalidation.v1",
+  "recorded_utc": "2026-11-25T12:32:23.035681+00:00",
+  "state": "EXACT_SOURCE_CONTRACT_REVALIDATED_WAIT_CURRENT_TTL_TERMINAL_ARCHIVE_OWNED_CLEANUP_ROOT_GO",
+  "existing_readiness_immutable": {
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\p7-composed-source3-readiness-20261125\\MANIFEST.json": "547ceb3b5081dbdb02aa36aa0ab40389e9b2cb2a7808ccf2c0bd9157c7f87b5b",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\p7-composed-source3-readiness-20261125\\READINESS.json": "26336c728dcc05c43e1a5addd1facfe73a6c747ff6cbde5d31a39fd4195d2320",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\p7-composed-source3-readiness-20261125\\COMPOSED_SOURCE3_READINESS.zip": "ca475d83a3bb9dd017dbed3f02e95ea2e69a54f0229794a03ae44e2e6d6d42bd",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\composed-source7-nextcase-readonly-20261125\\MANIFEST.json": "c19867cae2675abef10c4eb7e0d646e805bfa399f115a1a96dc87d2bb29b118c",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\p7-ttl-source3-readiness-20261125\\CHANGED_INPUT_APPLICABILITY.json": "468914760fd088db0830a9e1d79779291b74815f7d11008699914542713f0236",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\p7-b6-startup-diagnostic-proposal-20261125\\independent-source-review.json": "6485d4432b76645c1bfb3169bbbd5eeaec224a39a40334068eebf51d07fbcc84",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\composed-source7-nextcase-readonly-20261125\\NEXTCASE_APPLICABILITY.json": "f701bde71ababf3a82193bedb108e47dd026943e61e4b60451e8498922420651",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\ttl-source7-readonly-applicability-20261125\\APPLICABILITY.json": "51234506d5fc9d1e2f6779a22256ab26b5341bcd6cbdb50946c46a83a099f2a0",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-b6-startup-diagnostic-adoption-01a20b61\\v1\\SOURCE_DELIVERY.json": "76284e8896808e79543ab482fa3b25cd20ab3c8a92e2deaf13929a9d2c9f2eb8"
+  },
+  "source": {
+    "HEAD": "e9193b3aa05e3ac92cb2c5996b29f3cded987c67",
+    "TREE": "c08ab20cdc1a8afe336ac069735cddf2f414b6b2",
+    "CODE": "1c6ce335f957223713717f71166d114ab99835e5",
+    "CODE_tree": "befba4cfb4528bc00ba4ea30d8fd3ef01f78bc7d",
+    "CODE_to_HEAD_docs_only": [
+      "docs/HANDOFF.md"
+    ],
+    "actual_changed_paths_since737_match_existing_delta": true,
+    "existing_required73_proof_reused_held71_changed2_no_new_map": true,
+    "source3_exact_three_byte_pins": [
+      {
+        "path": "scripts/linux_si9_root_control.py",
+        "sha256": "0c831813e80164bc5ba0a127c0c1d6ba6ec6011d3721660c366ce28a2149b566",
+        "bytes": 228560
+      },
+      {
+        "path": "tests/unit/deploy/test_brain_b6_worker_failure_report.py",
+        "sha256": "ecaa678e4cef744f53542d74cb2ef4ff930d5cb5aa5ec3296fecdfb6cc277da7",
+        "bytes": 5285
+      },
+      {
+        "path": "tests/unit/deploy/test_brain_spawn_helper.py",
+        "sha256": "3c29d843d83d5e1c83fd9e933c2c21f139e863c0f77c17ea811b8e5834d19a66",
+        "bytes": 173013
+      }
+    ],
+    "Root_script_AST_delta_only": [
+      "B6_FIXTURE_SHA256"
+    ],
+    "original_wheel13_AST_and_original_Root_budget_runner_held": true,
+    "existing15_definition_AST_held": 14,
+    "existing15_changed": [
+      {
+        "path": "tests/unit/deploy/test_brain_spawn_helper.py",
+        "definition": "_b6_worker",
+        "saved": "a83df4f7533df688c14fb7d9b45e0ab958954f9910524d3f4ba34e57962c33d1",
+        "actual": "23eaad00c86335eb05372e374c8e18f1efafe4747f5a179e34987eb6dec705b6"
+      }
+    ],
+    "same_source3_review_sha256": "6485d4432b76645c1bfb3169bbbd5eeaec224a39a40334068eebf51d07fbcc84"
+  },
+  "original_scope": {
+    "scenarios": [
+      "S01",
+      "S02",
+      "S03",
+      "S04",
+      "S05",
+      "S06",
+      "S07",
+      "S08",
+      "S09",
+      "S10",
+      "S11",
+      "S12",
+      "S13",
+      "S14",
+      "S15",
+      "S16",
+      "S17",
+      "S18",
+      "S19",
+      "S20",
+      "S21",
+      "S22",
+      "S23",
+      "S24",
+      "S25",
+      "S26"
+    ],
+    "signin_scenarios": [
+      "SIGNIN_SUCCESS",
+      "SIGNIN_DEVICE",
+      "SIGNIN_PHISH",
+      "SIGNIN_PASSWORD"
+    ],
+    "R8_process_controls": [
+      "CONTROL_GRANDCHILD_SURVIVOR",
+      "CONTROL_STDERR_10MIB"
+    ],
+    "SIGNIN_TTL_in_this_case": false,
+    "fake_cli_only": true,
+    "vendor_executed": false,
+    "attestation_submissions": 0
+  },
+  "original_freeze_argv_PREPARATION_ONLY": [
+    "git",
+    "-C",
+    "C:\\Users\\NSDAA\\CRYPTO",
+    "worktree",
+    "add",
+    "--detach",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P7-B6-COMPOSED-E9193B3-TEST2-20261125",
+    "e9193b3aa05e3ac92cb2c5996b29f3cded987c67"
+  ],
+  "original_receipt_argv_PREPARATION_ONLY": [
+    "C:/Python314/python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\run_with_receipt.py",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P7-B6-COMPOSED-E9193B3-TEST2-20261125",
+    "DIAG-P7-B6-COMPOSED-E9193B3-TEST2-20261125",
+    "--diagnostic",
+    "router-pytest",
+    "--leg",
+    "B",
+    "--target",
+    "test2",
+    "--root-control",
+    "brain-b6-composed",
+    "--label",
+    "DIAG-P7-B6-COMPOSED-E9193B3-TEST2-20261125"
+  ],
+  "current_label_unused": "NOT_RECHECKED_MUST_BE_FRESH_AT_LATER_ROOT_LAUNCH",
+  "constraints": {
+    "Root_s": 180,
+    "host_s": 480,
+    "margin_s": 300,
+    "functional_wait_ms": 30000,
+    "TERM_s": 5,
+    "S20": {
+      "actual_UID": 1101,
+      "RSS_cap_bytes": 1610612736,
+      "allocation_bytes": 1611661312,
+      "headroom_bytes": 1073741824,
+      "capacity_budget": "min(actual finite numeric cgroup limit,4294967296)",
+      "current_max_exclusive_if_4GiB": 1609564160,
+      "MemAvailable_min_exclusive": 2685403136,
+      "read": "actual memory_preflight immediately before existing S20; no capacity assumption or lowered allocation",
+      "TERM": "actual SIG_IGN, kill.started minus TERM.completed >= original5s, actual SIGKILL waitstatus; Root owned pidfds closed"
+    },
+    "UID_roles": {
+      "Core": 1001,
+      "CLI": 1101,
+      "attestd": 1120,
+      "runner": 1131
+    },
+    "native32_missing_coverage_reused": [
+      "S01\u2013S26 composed through real runner/attestd/IMAGE",
+      "S20 live capacity/allocation/TERM escalation",
+      "R8 successful nativeUID1101 pidfd/orphan branches",
+      "attestd1120 actual cap drain + runner1131 actual sealed read",
+      "four fake sign-in native cases"
+    ]
+  },
+  "unchanged_inputs": [
+    "Immutable e919/c08 CODE1c6 source3 bytes and SAME6485 review remain exactly applicable.",
+    "Existing26+4+2 scope and validators; all14 saved unchanged definitions still held; worker diagnostic change source-reviewed.",
+    "Original32 Root180/host480/TERM5/S20/UID/image/source/wheel/profile/FD/children/DATAWindow contracts remain intact.",
+    "Separate Tool_SOURCE5327/own staging cleanup CACHE code does not change this immutable composed e919 input."
+  ],
+  "changed_live_context_ROOT_REPORTED_NOT_TARGET_REOBSERVED": [
+    "Previous737 staging batching succeeded; Root reports fullabsence and old officialcleanup361, replacing oldreadiness held-debt premise.",
+    "Root current originalTTL labelDIAG-P7-SIGNIN-TTL-E9193B3-TEST2-20261125 session22757 RUNNING at task handoff; test2 remains solely reserved. No polling or target access performed."
+  ],
+  "first_real_missing_obligation": "Actual currentTTL terminal receipt plus bytearchive and verified owned target/prefix/UID/DATAWindow/namespace/FD/children cleanup; only then Root release/GO and new contemporaneous router load/memory; later S20 live preflight still decides.",
+  "no_static_missing_input": true,
+  "future_actual_native32_result": "UNRUN_NOT_CREDITED",
+  "excluded": [
+    "No source/cachecode edits, new source map/census/package, native/SSH/freeze/tests/query/effect/claim/sync.",
+    "No old55/21/34 replay, Source0, new reviewer or wholeP5 gate on this independent DIAG.",
+    "No globalmain/clock-market applicability loop or TTL budget borrowing."
+  ],
+  "only_new_metadata_sidecar": true
+}

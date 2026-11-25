@@ -1,0 +1,30 @@
+{
+  "head": "4344ad828cddda6e42608fc4c7492efad494cfdf",
+  "merged_commit": "06c8843f86eea5faaaa8defa3f8185dd6c1112e4",
+  "runtime_sha256": "99048a011e58f8721cebea1d53daf09e16ad1fee2392c45d76d92021d4b92274",
+  "ssh_status_sha256": "5856853de8fb8949ae2f3b2113eabf50509494fc742aee77824bd46261b58a9b",
+  "old_loop_pid": 88,
+  "selected_deploy_order": [
+    "venues"
+  ],
+  "official_command": [
+    "deploy",
+    "--yes",
+    "--only",
+    "venues"
+  ],
+  "resumes_actual_failed_result_sha256": "efe0c293ca12a7bc41cf7a3428c7adc0f45ae85e6fcb2284679808dd4143e8a1",
+  "code": 1,
+  "lines": [
+    "plan: repo/deploy/router/venues.py -> trader@172.31.0.2:/data/archive/venues.py (0644)",
+    "venues: deployed to /data/archive/venues.py",
+    "sync win-naji: main at e9cd567a",
+    "code: integrated origin/main e9cd567a; pushed nothing; wip 3; backup 136",
+    "state: up 400, down 0, conflicts 0, skipped 54410",
+    "router: reachable, drift 5 files",
+    "skipped: 35272 excluded suffix, 9775 possible secret (private key), 7862 possible secret (secret assignment), 933 excluded directory, 475 secret name, 38 extracted archive copy, 23 unsafe name, 10 too large, 9 ChangedWhileReadingError, 2 possible secret (slack token), 2 possible secret (aws key), 2 case collision, 1 symlink, 1 secret directory, 1 possible secret (anthropic key), 1 possible secret (github token), 1 possible secret (google key), 1 possible secret (openai key), 1 possible secret (wireguard key)",
+    "failed: wip of C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P7-NAMESPACE-OLD-COST-E919-X86-20261125: git status failed: fatal: cannot change to 'C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P7-NAMESPACE-OLD-COST-E919-X86-20261125': No such file or directory",
+    "refused 181980 local deletions (more than 100); run sync --allow-deletions to propagate them"
+  ],
+  "official_call_returned": true
+}

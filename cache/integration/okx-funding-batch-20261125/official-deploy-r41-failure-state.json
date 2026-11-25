@@ -1,0 +1,234 @@
+{
+  "kind": "ACTUAL_POST_R41_STATE_AFTER_OVERALL_CODE1",
+  "status": "QUALIFIED_DEPLOYED_ENTRY_AND_NEW_LOOP_OBSERVED_OVERALL_ORIGINAL_POSTSYNC_FAILED",
+  "official_machine_code": 1,
+  "official_call_returned": true,
+  "literal_venues_deployed": true,
+  "post_capture_actual_tool": {
+    "chunk_id": "b4a176",
+    "exit_code": 0,
+    "session_id": 15872
+  },
+  "post_observed_ms": 1795609550092,
+  "source": {
+    "venues.py": {
+      "path": "/data/archive/venues.py",
+      "bytes": 146564,
+      "sha256": "956880684144cd7294a88d22c4cb163d503a843bbd702b3f637b7abdb6a8afc0",
+      "dev": 66304,
+      "ino": 46662514,
+      "mtime_ns": 1795607978889103175,
+      "stable_at_read": true
+    },
+    "start-venues.sh": {
+      "path": "/data/archive/start-venues.sh",
+      "bytes": 2622,
+      "sha256": "685b46ca56df8166c77b7b4e7aa51bb86b8e14ab9219072994e1caa88e9cd7ac",
+      "dev": 66304,
+      "ino": 46662517,
+      "mtime_ns": 1792290985224821536,
+      "stable_at_read": true
+    },
+    "restart-venues.sh": {
+      "path": "/data/archive/restart-venues.sh",
+      "bytes": 8551,
+      "sha256": "34b8861e13d8b3a64563f6cb281fb19657a402e416d55ad8c9d6b2201c6f869f",
+      "dev": 66304,
+      "ino": 46662515,
+      "mtime_ns": 1792290984794825406,
+      "stable_at_read": true
+    }
+  },
+  "venues_enabled": {
+    "path": "/data/archive/venues.enabled",
+    "bytes": 17,
+    "sha256": "9b7a7bd863194d84a583abb2ceebe5aea9835516e49296dc515b1bf3618f191c",
+    "dev": 66304,
+    "ino": 46662454,
+    "mtime_ns": 1792290985644817755,
+    "stable_at_read": true,
+    "text": "okx,bybit,kraken\n",
+    "known_enabled": [
+      "bybit",
+      "okx",
+      "kraken"
+    ],
+    "unknown_tokens": []
+  },
+  "new_loop": {
+    "lock_dev": 66304,
+    "standalone_session": true,
+    "known_full_argv": true,
+    "process": {
+      "pid": 15970,
+      "uid": 1000,
+      "ppid": 1,
+      "pgrp": 15970,
+      "sid": 15970,
+      "birth_ticks": 34197984,
+      "argv": [
+        "/data/recorder/venv/bin/python",
+        "-I",
+        "/data/archive/venues.py",
+        "loop"
+      ],
+      "locks": [
+        {
+          "path": "/data/archive/.venues-loop.lock",
+          "fd": "4",
+          "dev": 66304,
+          "ino": 46662467,
+          "flock_write": true
+        }
+      ],
+      "same_birth_at_recheck": true
+    },
+    "lock_ino": 46662467,
+    "status": "POSITIVE_CURRENT_OWNER",
+    "lock_path": "/data/archive/.venues-loop.lock"
+  },
+  "known_old_loop_pid": 88,
+  "known_old_pid_read": {
+    "pid": 88,
+    "error": "FileNotFoundError",
+    "detail": "[Errno 2] No such file or directory: '/proc/88/stat'"
+  },
+  "work_lock_status": "UNVERIFIED_STALE_OR_IDLE_NO_FREE_CLAIM",
+  "known_workers": {
+    "slots": 13,
+    "all_preserved": true,
+    "rows": [
+      {
+        "status": "PRESERVED",
+        "pid": 14050,
+        "name": "tape",
+        "birth_ticks": 33163344
+      },
+      {
+        "status": "PRESERVED",
+        "pid": 4774,
+        "name": "public:live",
+        "birth_ticks": 26154024
+      },
+      {
+        "status": "PRESERVED",
+        "pid": 4775,
+        "name": "public:ratios",
+        "birth_ticks": 26154024
+      },
+      {
+        "status": "PRESERVED",
+        "pid": 4771,
+        "name": "public:history",
+        "birth_ticks": 26154024
+      },
+      {
+        "status": "PRESERVED",
+        "pid": 10789,
+        "name": "public:archive",
+        "birth_ticks": 30596899
+      },
+      {
+        "status": "PRESERVED",
+        "pid": 4772,
+        "name": "public:reconcile",
+        "birth_ticks": 26154024
+      },
+      {
+        "status": "PRESERVED",
+        "pid": 4766,
+        "name": "public:deribit",
+        "birth_ticks": 26154023
+      },
+      {
+        "status": "PRESERVED",
+        "pid": 11505,
+        "name": "public:liquidations",
+        "birth_ticks": 31059432
+      },
+      {
+        "status": "PRESERVED",
+        "pid": 103,
+        "name": "xv:binance",
+        "birth_ticks": 22064877
+      },
+      {
+        "status": "PRESERVED",
+        "pid": 120,
+        "name": "xv:bybit",
+        "birth_ticks": 22065086
+      },
+      {
+        "status": "PRESERVED",
+        "pid": 127,
+        "name": "xv:okx",
+        "birth_ticks": 22065296
+      },
+      {
+        "status": "PRESERVED",
+        "pid": 134,
+        "name": "xv:kraken-btc-eth",
+        "birth_ticks": 22065506
+      },
+      {
+        "status": "PRESERVED",
+        "pid": 142,
+        "name": "xv:kraken-other",
+        "birth_ticks": 22065716
+      }
+    ]
+  },
+  "funding_log": "NOT_OBSERVED_IN_OWNER_PREFLIGHT",
+  "targeted_fetch": "NOT_INVOKED",
+  "new_activation_continuation_restart": "NOT_INVOKED_AFTER_R41",
+  "remaining_limits": [
+    "Machine and actual tool remain code1 due original post-sync missing unrelated frozen E919 directory; no overall code0 claim.",
+    "Source hash and positive new owner are actual bounded postread, not funding/download proof.",
+    "Known old88 stat read returned FileNotFoundError at this observation; no physical pidfd join or global absence census.",
+    "Work lock stale PID text is not proof the resource is free.",
+    "All13 rows are preservation of known observed workers at the bounded read; no global process census or continuous-health claim.",
+    "Await explicit reviewed next direction before any fetch or effects."
+  ],
+  "bindings": [
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\okx-funding-batch-20261125\\official-deploy-r41-deployment-result.json",
+      "sha256": "6540860418a6ce448f652ca37c8840b64df73bfb33a65cbab8b2a458533f51cf",
+      "bytes": 1931
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\okx-funding-batch-20261125\\official-deploy-r41-terminal.json",
+      "sha256": "ac14373abfc6d6653a3524608c0e3cf53892822456aa92fc8af20526a67f177d",
+      "bytes": 397
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\okx-funding-batch-20261125\\official-deploy-r41-tool-terminal-receipt.json",
+      "sha256": "906715ee581ee4550871973dc4ca786d43f92eae4ab67c5db0f75e4656e98872",
+      "bytes": 1945
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\okx-funding-batch-20261125\\runtime-observations\\official-deploy-r41.json",
+      "sha256": "99048a011e58f8721cebea1d53daf09e16ad1fee2392c45d76d92021d4b92274",
+      "bytes": 15134
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\okx-funding-batch-20261125\\runtime-observations\\official-deploy-r41-ssh-status.json",
+      "sha256": "5856853de8fb8949ae2f3b2113eabf50509494fc742aee77824bd46261b58a9b",
+      "bytes": 1633
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\okx-funding-batch-20261125\\runtime-observations\\official-deploy-r41-post1.json",
+      "sha256": "da3f315a1af287a093a26a9a41695801283335dd417cd8f4cfe8f12fde4828f8",
+      "bytes": 14751
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\okx-funding-batch-20261125\\runtime-observations\\official-deploy-r41-post1-ssh-status.json",
+      "sha256": "5c295c3b49a6e2cf0df763e2bd08db0099c5f67f331b9f3441ad0885479ccf4a",
+      "bytes": 1639
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\okx-funding-batch-20261125\\official-deploy-r41-post1-terminal.json",
+      "sha256": "584adfd3332488e5bb0f556fc6cd0759636ab5963a0a38aabddb8252efc5ae12",
+      "bytes": 355
+    }
+  ]
+}

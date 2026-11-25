@@ -1,0 +1,213 @@
+{
+  "head": "4344ad828cddda6e42608fc4c7492efad494cfdf",
+  "merged_commit": "06c8843f86eea5faaaa8defa3f8185dd6c1112e4",
+  "status": "CLOSED0_COMPONENT_DEPLOYMENT_REVIEW_ONLY",
+  "findings": [],
+  "reviewed_utc": "2026-11-25T12:28:21.565464+00:00",
+  "scope": "Same integrated operational reviewer; actual r41 per-entry deployment result and actual approved owner-only postread, with bounded original public-fetch continuation assessment. No new source/test/gate or workflow execution.",
+  "files": [
+    {
+      "path": "scripts/sync_state.py",
+      "sha256": "3e8c85a88a46addb1671972b2d8a698e30fab47166196ae8c44b9c8751b3ba73",
+      "bytes": 155278
+    },
+    {
+      "path": ".cache/integration/okx-funding-batch-20261125/official-deploy-r41-deployment-result.json",
+      "sha256": "6540860418a6ce448f652ca37c8840b64df73bfb33a65cbab8b2a458533f51cf",
+      "bytes": 1931
+    },
+    {
+      "path": ".cache/integration/okx-funding-batch-20261125/official-deploy-r41-tool-terminal-receipt.json",
+      "sha256": "906715ee581ee4550871973dc4ca786d43f92eae4ab67c5db0f75e4656e98872",
+      "bytes": 1945
+    },
+    {
+      "path": ".cache/integration/okx-funding-batch-20261125/official-deploy-r41-terminal.json",
+      "sha256": "ac14373abfc6d6653a3524608c0e3cf53892822456aa92fc8af20526a67f177d",
+      "bytes": 397
+    },
+    {
+      "path": ".cache/integration/okx-funding-batch-20261125/official-deploy-r41-failure-state.json",
+      "sha256": "bd6918028306b9dd5844d46bfcb07bce53f4e4846c747abe63316e2a15443946",
+      "bytes": 7630
+    },
+    {
+      "path": ".cache/integration/okx-funding-batch-20261125/runtime-observations/official-deploy-r41-post1.json",
+      "sha256": "da3f315a1af287a093a26a9a41695801283335dd417cd8f4cfe8f12fde4828f8",
+      "bytes": 14751
+    },
+    {
+      "path": ".cache/integration/okx-funding-batch-20261125/runtime-observations/official-deploy-r41-post1-ssh-status.json",
+      "sha256": "5c295c3b49a6e2cf0df763e2bd08db0099c5f67f331b9f3441ad0885479ccf4a",
+      "bytes": 1639
+    },
+    {
+      "path": ".cache/integration/okx-funding-batch-20261125/official-deploy-r41-post1-terminal.json",
+      "sha256": "584adfd3332488e5bb0f556fc6cd0759636ab5963a0a38aabddb8252efc5ae12",
+      "bytes": 355
+    },
+    {
+      "path": ".cache/integration/okx-funding-batch-20261125/qualified-release.json",
+      "sha256": "4e7886543961df10e063a357210bf35eade15a09702db77cdd482a47779a35a4",
+      "bytes": 2581
+    },
+    {
+      "path": ".cache/integration/okx-funding-batch-20261125/review-4344ad8.json",
+      "sha256": "078f99f0a3b755b7309d823eb103a9260abbdb90bcf20ae5ace87b9bce478867",
+      "bytes": 10111
+    },
+    {
+      "path": ".cache/integration/okx-funding-batch-20261125/metadata-activation-review.json",
+      "sha256": "f755f1f15ad9112e2a21c997118213dfd8efaf36784aa13ff0f487f6947b93cd",
+      "bytes": 10557
+    },
+    {
+      "path": "_wf/recorder-health-20261125/venues-legacy-20261125/existing-cli-repair-plan.json",
+      "sha256": "3d022a9cef608f9ff0696c8cd780b7da4a3157db8f9848f9e2d08f5754d86c97",
+      "bytes": 6525
+    },
+    {
+      "path": ".cache/integration/okx-funding-batch-20261125/owner-preflight-recovery-review-r23.json",
+      "sha256": "afec600c966cc48a5fb179f8b1bd963dd9642b879b11050593f43dc27000ec00",
+      "bytes": 8210
+    },
+    {
+      "path": ".cache/integration/okx-funding-batch-20261125/funding-observer-review-r23.json",
+      "sha256": "d91b009f9cfe3cf406618b999328a542ffa0a62c626b09ae8ea40158dac266e1",
+      "bytes": 8581
+    }
+  ],
+  "reused_qualifications": [
+    {
+      "path": ".cache/integration/qualifications/QUAL-OKX-4344AD-X86-A/result.json",
+      "sha256": "d8937c882e84a0647e6fd663af10aa01ff268244e29c225a4c31a83f9fe7ca5e",
+      "target": "x86",
+      "leg": "A",
+      "status": "GREEN",
+      "archive_sha256": "85db25d0c59087112c0fc38dd0a304c2c7d3be54faf81970d6eba5b7134b7932"
+    },
+    {
+      "path": ".cache/integration/qualifications/QUAL-OKX-4344AD-X86-B/result.json",
+      "sha256": "bc9811e2540699eac0309902ce7546626dddc28628d5e0b700b0d21cb63606ef",
+      "target": "x86",
+      "leg": "B",
+      "status": "GREEN",
+      "archive_sha256": "92afbdb9cf8648c936ba811c17da3d37c2fa86b7efd783aea018f5f28a8bf2f3"
+    },
+    {
+      "path": ".cache/integration/qualifications/QUAL-OKX-4344AD-NATIVE-A/result.json",
+      "sha256": "cdf79d6677989ba40eb44c6ece936cb0ca8010b1379a33d1ad6386af2ff218d2",
+      "target": "test3",
+      "leg": "A",
+      "status": "GREEN",
+      "archive_sha256": "5233653eecc0520ce43bf25545607d4e5b045474e0abb46d90cb8a1a9527e481"
+    },
+    {
+      "path": ".cache/integration/qualifications/QUAL-OKX-4344AD-NATIVE-B/result.json",
+      "sha256": "3caaece53ffbaafa50d18c82d4fcbab97fe2ade8dbf47c157b0760430e0f1b7b",
+      "target": "test3",
+      "leg": "B",
+      "status": "GREEN",
+      "archive_sha256": "f21525d56ca4afd229f2b20bb4525ed676501b2ce399b9fc0bc2d1e3bc6529ab"
+    }
+  ],
+  "official_result": {
+    "actual_tool_exit": 1,
+    "official_machine_code": 1,
+    "official_call_returned": true,
+    "actual_tool_session": 18213,
+    "actual_tool_chunk": "154542",
+    "per_entry_line": "venues: deployed to /data/archive/venues.py",
+    "engine_ordering": "Original deploy_entry emits this success line only after SCP, install, qualified SHA+compile after-check and unchanged original restart all returned success. Original deploy then calls run_sync and returns EXIT_FAILED for report.failures even when all entry results succeeded.",
+    "observed_later_failure": "failed: wip of C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P7-NAMESPACE-OLD-COST-E919-X86-20261125: git status failed: directory does not exist",
+    "recorded_refused_local_deletions": 181980,
+    "recorded_router_drift_files": 5,
+    "overall_zero_claim": false,
+    "sync_obligation": "OPEN",
+    "whole_phase_acceptance": "OPEN"
+  },
+  "actual_bounded_postproof": {
+    "ssh_exit": 0,
+    "valid_packet": true,
+    "packet_status_hash_bound": true,
+    "source": {
+      "sha256": "956880684144cd7294a88d22c4cb163d503a843bbd702b3f637b7abdb6a8afc0",
+      "bytes": 146564,
+      "stable_at_read": true,
+      "dev": 66304,
+      "inode": 46662514
+    },
+    "original_scripts": {
+      "start_sha256": "685b46ca56df8166c77b7b4e7aa51bb86b8e14ab9219072994e1caa88e9cd7ac",
+      "restart_sha256": "34b8861e13d8b3a64563f6cb281fb19657a402e416d55ad8c9d6b2201c6f869f",
+      "both_stable": true
+    },
+    "enabled": [
+      "okx",
+      "bybit",
+      "kraken"
+    ],
+    "unknown_enabled_tokens": [],
+    "new_loop": {
+      "pid": 15970,
+      "birth_ticks": 34197984,
+      "uid": 1000,
+      "ppid": 1,
+      "sid": 15970,
+      "pgrp": 15970,
+      "argv": [
+        "/data/recorder/venv/bin/python",
+        "-I",
+        "/data/archive/venues.py",
+        "loop"
+      ],
+      "same_birth_at_recheck": true,
+      "matching_FD_FLOCK": {
+        "dev": 66304,
+        "ino": 46662467,
+        "fd": "4",
+        "write": true
+      }
+    },
+    "known_workers": {
+      "preserved": 13,
+      "changed": 0,
+      "unverified": 0,
+      "including_tape_pid": 14050,
+      "scope": "Known tape+7public+5XV observations, not process census or continuous health."
+    },
+    "old_pid_fact": "Known /proc/88/stat returned FileNotFoundError at this read; no pidfd physical join or global absence claim.",
+    "work_lock": "Text88 remains; UNVERIFIED_STALE_OR_IDLE_NO_FREE_CLAIM. No free resource is inferred from text or missing old PID.",
+    "funding": "NOT_OBSERVED_IN_OWNER_PREFLIGHT",
+    "log": "NOT_OBSERVED_IN_OWNER_PREFLIGHT",
+    "component_conclusion": "Qualified source is actually installed and a genuinely new positive loop owns its lifetime resource. Component delivery/reload is established within this bounded evidence. Overall command/sync remains1/OPEN; data repair is still pending."
+  },
+  "authorized_component_operational_continuation": {
+    "supported": true,
+    "basis": "Existing user authorization to collect public data plus exact qualified component/source review/all4 GREEN/official per-entry success/current bounded new-owner proof. The unrelated later WIP sync failure is preserved as OPEN, not used as an invented data/runtime fence.",
+    "sole_executor": "Root-designated health executor",
+    "reviewed_existing_argv": [
+      "timeout",
+      "-k",
+      "2",
+      "1800",
+      "/data/recorder/venv/bin/python",
+      "-I",
+      "/data/archive/venues.py",
+      "fetch",
+      "okx"
+    ],
+    "bounds": "Previously reviewed remote1800s soft/2s kill-after and proposed host1860s/connect20; no extension or new runtime controller.",
+    "runtime_protections": "Original .venues.lock is the real concurrency admission at fetch; original rate/pacer/retry/HTTP/free-space/resume/hash/ZIP/atomic-durability protections remain. A busy original lock code0/no actual fetch is a refusal, not success; do not spawn a second writer.",
+    "not_required_or_supported": "No replay of old-cb4-only continuation/metadata activation, forced source/remote hash, cosmetic no-op deploy0, fabricated receipt or unowned E919 cleanup is needed to continue this already deployed component.",
+    "actual_execution_not_performed_by_reviewer": true
+  },
+  "remaining_obligations": [
+    "Preserve actual r41 EXIT1, machine result, tool receipt, later sync failure/deletion refusals/drift facts. Global sync/whole-phase acceptance remains OPEN and must be resolved through its actual owner; no unowned artifact removal/restore or waived obligation.",
+    "Root must record actual bounded targeted fetch start/end/stdout/stderr/exit. Exit124 means pending/interrupted; code0 alone, complete markers or absence of a sampled50025 log do not establish repair.",
+    "Use preserved fullr16 baseline and separately reviewed normal funding/log reader to assess real new monthly manifest/file/ledger/checkpoint outcomes, old sampled-prefix/full-small-file-MD5 preservation and truncation/stability/error facts. Owner-only postread is not data evidence.",
+    "Retain separate actual source/owner/known13 observations alongside data packets. No whole-history100%, all provider publication, continuous/current freshness or whole-file/archive preservation from bounded samples is claimed.",
+    "Original restarter success and current new loop are lock-based restart proof, not pidfd physical joining of old88. Do not promote /proc88 ENOENT into a broader physical join or process census claim.",
+    "Reviewer only inspected local source and immutable/current receipts and wrote this cache report. No official helper, fetch, test/gate, SSH/probe/provider request, signal, active metadata or tracked-source edit was performed."
+  ]
+}

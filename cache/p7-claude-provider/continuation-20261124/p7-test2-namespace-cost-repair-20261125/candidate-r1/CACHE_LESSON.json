@@ -1,0 +1,12 @@
+{
+  "measured_trigger": "Old ea3 helper perentry fsync confirmed once permutation; large3131 ownfixtures actual2s refusals. Native a830 partialcount/routerload UNKNOWN.",
+  "rule": "Directory durability batches may reduce syncs only if each modified child directory is synced before its rmdir and namespace root before marker removal. Every delayed flush must recheck original deadline/anchor and named parent.",
+  "diagnostic_debt_guard": "Never infer removed count after uncertain syscall. Increment lowerbound only after syscall returns; keep in-flight if call raises, pendingdurability true until confirmed directory sync. Primary/prior cause and marker retention remain independent.",
+  "automated_guards": [
+    "test_last_child_sync_before_parent_rmdir_and_root_before_marker",
+    "test_first_directory_sync_failure_preserves_primary_and_marker",
+    "test_named_parent_swap_at_directory_sync_boundary_refuses",
+    "test_original_timer_expires_at_directory_sync_boundary_without_flush"
+  ],
+  "native_or_effect_acceptance": false
+}

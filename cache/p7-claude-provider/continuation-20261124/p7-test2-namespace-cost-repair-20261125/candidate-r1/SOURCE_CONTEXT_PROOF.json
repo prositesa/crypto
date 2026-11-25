@@ -1,0 +1,58 @@
+{
+  "status": "AST_SOURCE_CONTEXT_PROOF_ONLY_NOT_RUNTIME",
+  "old_helper_unchanged_definitions": [
+    "NamespaceRefusedError",
+    "require",
+    "identity",
+    "close_all",
+    "capture"
+  ],
+  "old_helper_changed_definitions": [
+    "remove_entries"
+  ],
+  "only_new_helper_definition": "NamespaceProgress",
+  "core_unchanged_methods": [
+    "own",
+    "open",
+    "fast",
+    "association",
+    "capabilities",
+    "data_guard",
+    "check_context",
+    "check_samples",
+    "kernel_guard",
+    "guard",
+    "retain_marker",
+    "close"
+  ],
+  "core_changed_methods": [
+    "__init__",
+    "execute"
+  ],
+  "core_top_level_run_delta": "closed namespace_progress payload only",
+  "host_changed_top_level_AST_rows": [
+    21
+  ],
+  "host_label_only": true,
+  "baseline_guard_bodies_unchanged": [
+    "test_boundary_replaced_leaf_refuses_before_delete",
+    "test_parent_swap_in_active_preserves_both_trees",
+    "test_actual_original_expired_timer_refuses_no_mutation",
+    "test_real_fd_failure_keeps_primary_and_retires_other_fd"
+  ],
+  "old_test_utilities_unchanged": [
+    "load",
+    "Anchor",
+    "anchored",
+    "filesystem",
+    "populate",
+    "Counts",
+    "counted",
+    "test_boundary_replaced_leaf_refuses_before_delete",
+    "test_parent_swap_in_active_preserves_both_trees",
+    "test_actual_original_expired_timer_refuses_no_mutation",
+    "test_real_fd_failure_keeps_primary_and_retires_other_fd"
+  ],
+  "all_original_scope_deadlines_and_no_native_source_claim": true,
+  "baseline_manifest_sha256": "7e5475470f8f7a57eafe5128afcc51e60f9bf88f757bc273594e5beef63ce1c8"
+}

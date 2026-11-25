@@ -1,0 +1,738 @@
+{
+  "status": "STATIC_GREEN4_ONE_X86_GREEN14_SAME_FINAL_EFFECT_REVIEW_PENDING",
+  "actual_archive": {
+    "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P7-NAMESPACE-BATCHED-COST-E919-X86-20261125.zip",
+    "sha256": "64ac3b702a4a5acf57d0a17791857039cc951f09f4e2aefd1df9a9beba89e8f4",
+    "members": [
+      "workflow/COMMAND.json",
+      "workflow/docker.stderr.txt",
+      "workflow/docker.stdout.txt",
+      "workflow/OWNED_DOCKER.json",
+      "workflow/RESULT.json",
+      "linux-gate/receipt.json",
+      "linux-gate/run-0001/pytest-B.log",
+      "linux-gate/run-0001/summary.json",
+      "receipts/DIAG-P7-NAMESPACE-BATCHED-COST-E919-X86-20261125.json",
+      "receipts/DIAG-P7-NAMESPACE-BATCHED-COST-E919-X86-20261125.stderr.txt",
+      "receipts/DIAG-P7-NAMESPACE-BATCHED-COST-E919-X86-20261125.stdout.txt"
+    ],
+    "actual_gate_leaves": [
+      "linux-gate/receipt.json",
+      "linux-gate/run-0001/pytest-B.log",
+      "linux-gate/run-0001/summary.json"
+    ],
+    "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\DIAG-P7-NAMESPACE-BATCHED-COST-E919-X86-20261125.json"
+  },
+  "original_archive_members_byte_verified": {
+    "workflow/COMMAND.json": {
+      "bytes": 1723,
+      "sha256": "8fea2a27586af52e68f879016877b19e8ce55157774ace4220a32e4032275df1"
+    },
+    "workflow/docker.stderr.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "workflow/docker.stdout.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "workflow/OWNED_DOCKER.json": {
+      "bytes": 177,
+      "sha256": "1cd71610a1ad085dbc3f85cc7657920302bbad0353ded2fe20e85e6b07af28a9"
+    },
+    "workflow/RESULT.json": {
+      "bytes": 1999,
+      "sha256": "9422dcff9775cab4fbc4e1c222ea745be574f3720ed73bc864d026d21d96a0e4"
+    },
+    "linux-gate/receipt.json": {
+      "bytes": 1350,
+      "sha256": "95941d3f7f29e8391b8ba89ea2a0aa0e22355a802dac624951faae827be8f887"
+    },
+    "linux-gate/run-0001/pytest-B.log": {
+      "bytes": 10745,
+      "sha256": "b9187a793cd99617194b938bbb01d7d3df29c023b00684a44e4a0c2abed3726f"
+    },
+    "linux-gate/run-0001/summary.json": {
+      "bytes": 811,
+      "sha256": "48e48b013ec0f8db23d93266dbc360729c7ed02fbd5aaf171a87258565417a98"
+    },
+    "receipts/DIAG-P7-NAMESPACE-BATCHED-COST-E919-X86-20261125.json": {
+      "bytes": 1350,
+      "sha256": "95941d3f7f29e8391b8ba89ea2a0aa0e22355a802dac624951faae827be8f887"
+    },
+    "receipts/DIAG-P7-NAMESPACE-BATCHED-COST-E919-X86-20261125.stderr.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "receipts/DIAG-P7-NAMESPACE-BATCHED-COST-E919-X86-20261125.stdout.txt": {
+      "bytes": 10811,
+      "sha256": "dd608049e779545677878b7c52f24ea58b91936aed1afccb2fff32e4b253f455"
+    }
+  },
+  "raw_summary": {
+    "label": "DIAG-P7-NAMESPACE-BATCHED-COST-E919-X86-20261125",
+    "head": "e9193b3aa05e3ac92cb2c5996b29f3cded987c67",
+    "verdict": "GREEN",
+    "findings": [],
+    "started_utc": "2026-11-25T12:10:37.581258+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 72668,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 105.7,
+        "tail": "{\"files\": 2891, \"directories\": 213, \"skipped\": 0}",
+        "files": 2891,
+        "directories": 213,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 2.1,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 0,
+        "seconds": 10.4,
+        "tail": "",
+        "report": {
+          "exit_status": 0,
+          "outcomes": {
+            "passed": 14
+          },
+          "deselected": 0,
+          "failures": [],
+          "skips": {},
+          "skip_ids": {}
+        }
+      }
+    }
+  },
+  "raw_receipt": {
+    "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P7-NAMESPACE-BATCHED-COST-E919-X86-20261125",
+    "label": "DIAG-P7-NAMESPACE-BATCHED-COST-E919-X86-20261125",
+    "command": [
+      "scripts/linux_gate.py",
+      "pytest",
+      "--leg",
+      "B",
+      "--label",
+      "DIAG-P7-NAMESPACE-BATCHED-COST-E919-X86-20261125",
+      "--",
+      "-c",
+      "/work/pyproject.toml",
+      "-s",
+      "/src/.cache/p7_namespace_batched_cost/test_namespace_batched_cost.py"
+    ],
+    "before": {
+      "utc": "2026-11-25T12:10:27Z",
+      "head": "e9193b3aa05e3ac92cb2c5996b29f3cded987c67",
+      "tree": "c08ab20cdc1a8afe336ac069735cddf2f414b6b2",
+      "detached": true,
+      "status_porcelain": [],
+      "tracked_files": 2890,
+      "tracked_index_sha256": "0f3c98996f54b4ea7675a0695a3683f7373de448a9e14c540448e02a88fcf719"
+    },
+    "after": {
+      "utc": "2026-11-25T12:12:36Z",
+      "head": "e9193b3aa05e3ac92cb2c5996b29f3cded987c67",
+      "tree": "c08ab20cdc1a8afe336ac069735cddf2f414b6b2",
+      "detached": true,
+      "status_porcelain": [],
+      "tracked_files": 2890,
+      "tracked_index_sha256": "0f3c98996f54b4ea7675a0695a3683f7373de448a9e14c540448e02a88fcf719"
+    },
+    "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+    "state": "TERMINAL",
+    "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+    "exit": 0,
+    "result_lines": [
+      "GREEN DIAG-P7-NAMESPACE-BATCHED-COST-E919-X86-20261125: pytest-B"
+    ],
+    "worktree_lock": "locked",
+    "child_pid": 727728
+  },
+  "derived_rows_from": {
+    "member": "linux-gate/run-0001/pytest-B.log",
+    "sha256": "b9187a793cd99617194b938bbb01d7d3df29c023b00684a44e4a0c2abed3726f"
+  },
+  "cost_rows": [
+    {
+      "actual_native_router_load": "UNOBSERVED",
+      "confirmed_fsync_returns": null,
+      "confirmed_mutation_return_lower_bound": null,
+      "control": "BATCHED_COST",
+      "declared_synthetic_entries": 127,
+      "failure_locus": null,
+      "filesystem": {
+        "label": "EXT_FAMILY_NOT_EXT4_ASSERTION",
+        "mount_or_format_changed": false,
+        "observed_block_size": 4096,
+        "observed_f_type_hex": "0xef53"
+      },
+      "helper_boundary_capture_ns": null,
+      "mutation_in_flight": null,
+      "namespace_progress": {
+        "all_required_directory_syncs_confirmed": true,
+        "confirmed_directory_syncs": 7,
+        "confirmed_mutation_return_lower_bound": 126,
+        "in_flight": "NONE",
+        "pending_durability": false
+      },
+      "native_timing_or_winner_claim": false,
+      "not_actual_target_geometry": true,
+      "original_namespace_ns": 2000000000,
+      "original_resource_ns": 30000000000,
+      "outcome": "COMPLETE",
+      "phase_ns": {
+        "caller_capture1": 2699246,
+        "caller_capture2": 2600792,
+        "namespace_remove": 128909817
+      },
+      "reason": null,
+      "returned_removed": 126,
+      "scope": "OWN_UID1000_BATCHED_HELPER_CANDIDATE_NOT_NATIVE_OR_EFFECT",
+      "shape": "small127",
+      "synthetic_names_sha256": "fd308b145c32e9ba3fc81e9e7b1a0e4a9b09ece561f3cdad5dd3eabc15f719b6",
+      "syscalls": {},
+      "syscalls_by_phase": {},
+      "window": "uninstrumented"
+    },
+    {
+      "actual_native_router_load": "UNOBSERVED",
+      "confirmed_fsync_returns": null,
+      "confirmed_mutation_return_lower_bound": null,
+      "control": "BATCHED_COST",
+      "declared_synthetic_entries": 3131,
+      "failure_locus": null,
+      "filesystem": {
+        "label": "EXT_FAMILY_NOT_EXT4_ASSERTION",
+        "mount_or_format_changed": false,
+        "observed_block_size": 4096,
+        "observed_f_type_hex": "0xef53"
+      },
+      "helper_boundary_capture_ns": null,
+      "mutation_in_flight": null,
+      "namespace_progress": {
+        "all_required_directory_syncs_confirmed": true,
+        "confirmed_directory_syncs": 1,
+        "confirmed_mutation_return_lower_bound": 3130,
+        "in_flight": "NONE",
+        "pending_durability": false
+      },
+      "native_timing_or_winner_claim": false,
+      "not_actual_target_geometry": true,
+      "original_namespace_ns": 2000000000,
+      "original_resource_ns": 30000000000,
+      "outcome": "COMPLETE",
+      "phase_ns": {
+        "caller_capture1": 63793525,
+        "caller_capture2": 66289694,
+        "namespace_remove": 234930771
+      },
+      "reason": null,
+      "returned_removed": 3130,
+      "scope": "OWN_UID1000_BATCHED_HELPER_CANDIDATE_NOT_NATIVE_OR_EFFECT",
+      "shape": "shallow3131",
+      "synthetic_names_sha256": "9dd50853b9971323e09f579467f8eaaddf8a9907ea6395ebb9f1f141ba8f3bb7",
+      "syscalls": {},
+      "syscalls_by_phase": {},
+      "window": "uninstrumented"
+    },
+    {
+      "actual_native_router_load": "UNOBSERVED",
+      "confirmed_fsync_returns": null,
+      "confirmed_mutation_return_lower_bound": null,
+      "control": "BATCHED_COST",
+      "declared_synthetic_entries": 3131,
+      "failure_locus": null,
+      "filesystem": {
+        "label": "EXT_FAMILY_NOT_EXT4_ASSERTION",
+        "mount_or_format_changed": false,
+        "observed_block_size": 4096,
+        "observed_f_type_hex": "0xef53"
+      },
+      "helper_boundary_capture_ns": null,
+      "mutation_in_flight": null,
+      "namespace_progress": {
+        "all_required_directory_syncs_confirmed": true,
+        "confirmed_directory_syncs": 51,
+        "confirmed_mutation_return_lower_bound": 3130,
+        "in_flight": "NONE",
+        "pending_durability": false
+      },
+      "native_timing_or_winner_claim": false,
+      "not_actual_target_geometry": true,
+      "original_namespace_ns": 2000000000,
+      "original_resource_ns": 30000000000,
+      "outcome": "COMPLETE",
+      "phase_ns": {
+        "caller_capture1": 62790173,
+        "caller_capture2": 63654509,
+        "namespace_remove": 1222245570
+      },
+      "reason": null,
+      "returned_removed": 3130,
+      "scope": "OWN_UID1000_BATCHED_HELPER_CANDIDATE_NOT_NATIVE_OR_EFFECT",
+      "shape": "nested3131",
+      "synthetic_names_sha256": "5a03634f8b1183e79b6fec66f5ac4d735db234720278222f83f4abde0912b670",
+      "syscalls": {},
+      "syscalls_by_phase": {},
+      "window": "uninstrumented"
+    },
+    {
+      "actual_native_router_load": "UNOBSERVED",
+      "confirmed_fsync_returns": 7,
+      "confirmed_mutation_return_lower_bound": 126,
+      "control": "BATCHED_COST",
+      "declared_synthetic_entries": 127,
+      "failure_locus": null,
+      "filesystem": {
+        "label": "EXT_FAMILY_NOT_EXT4_ASSERTION",
+        "mount_or_format_changed": false,
+        "observed_block_size": 4096,
+        "observed_f_type_hex": "0xef53"
+      },
+      "helper_boundary_capture_ns": 3492203,
+      "mutation_in_flight": false,
+      "namespace_progress": {
+        "all_required_directory_syncs_confirmed": true,
+        "confirmed_directory_syncs": 7,
+        "confirmed_mutation_return_lower_bound": 126,
+        "in_flight": "NONE",
+        "pending_durability": false
+      },
+      "native_timing_or_winner_claim": false,
+      "not_actual_target_geometry": true,
+      "original_namespace_ns": 2000000000,
+      "original_resource_ns": 30000000000,
+      "outcome": "COMPLETE",
+      "phase_ns": {
+        "caller_capture1": 4577982,
+        "caller_capture2": 4524213,
+        "namespace_remove": 106638666
+      },
+      "reason": null,
+      "returned_removed": 126,
+      "scope": "OWN_UID1000_BATCHED_HELPER_CANDIDATE_NOT_NATIVE_OR_EFFECT",
+      "shape": "small127",
+      "synthetic_names_sha256": "fd308b145c32e9ba3fc81e9e7b1a0e4a9b09ece561f3cdad5dd3eabc15f719b6",
+      "syscalls": {
+        "close": 261,
+        "flock": 644,
+        "fstat": 5270,
+        "fsync": 7,
+        "listdir": 22,
+        "open": 261,
+        "rmdir": 6,
+        "select": 644,
+        "stat": 5891,
+        "unlink": 120
+      },
+      "syscalls_by_phase": {
+        "caller_capture1": {
+          "close": 6,
+          "flock": 128,
+          "fstat": 904,
+          "listdir": 7,
+          "open": 6,
+          "select": 128,
+          "stat": 1150
+        },
+        "caller_capture2": {
+          "close": 6,
+          "flock": 129,
+          "fstat": 911,
+          "listdir": 7,
+          "open": 6,
+          "select": 129,
+          "stat": 1157
+        },
+        "helper_boundary_capture": {
+          "close": 6,
+          "flock": 128,
+          "fstat": 904,
+          "listdir": 7,
+          "open": 6,
+          "select": 128,
+          "stat": 1150
+        },
+        "namespace_remove": {
+          "close": 243,
+          "flock": 259,
+          "fstat": 2551,
+          "fsync": 7,
+          "listdir": 1,
+          "open": 243,
+          "rmdir": 6,
+          "select": 259,
+          "stat": 2434,
+          "unlink": 120
+        }
+      },
+      "window": "counted"
+    },
+    {
+      "actual_native_router_load": "UNOBSERVED",
+      "confirmed_fsync_returns": 1,
+      "confirmed_mutation_return_lower_bound": 3130,
+      "control": "BATCHED_COST",
+      "declared_synthetic_entries": 3131,
+      "failure_locus": null,
+      "filesystem": {
+        "label": "EXT_FAMILY_NOT_EXT4_ASSERTION",
+        "mount_or_format_changed": false,
+        "observed_block_size": 4096,
+        "observed_f_type_hex": "0xef53"
+      },
+      "helper_boundary_capture_ns": 84586610,
+      "mutation_in_flight": false,
+      "namespace_progress": {
+        "all_required_directory_syncs_confirmed": true,
+        "confirmed_directory_syncs": 1,
+        "confirmed_mutation_return_lower_bound": 3130,
+        "in_flight": "NONE",
+        "pending_durability": false
+      },
+      "native_timing_or_winner_claim": false,
+      "not_actual_target_geometry": true,
+      "original_namespace_ns": 2000000000,
+      "original_resource_ns": 30000000000,
+      "outcome": "COMPLETE",
+      "phase_ns": {
+        "caller_capture1": 82378889,
+        "caller_capture2": 85209731,
+        "namespace_remove": 298184851
+      },
+      "reason": null,
+      "returned_removed": 3130,
+      "scope": "OWN_UID1000_BATCHED_HELPER_CANDIDATE_NOT_NATIVE_OR_EFFECT",
+      "shape": "shallow3131",
+      "synthetic_names_sha256": "9dd50853b9971323e09f579467f8eaaddf8a9907ea6395ebb9f1f141ba8f3bb7",
+      "syscalls": {
+        "flock": 15658,
+        "fstat": 109612,
+        "fsync": 1,
+        "listdir": 4,
+        "select": 15658,
+        "stat": 131522,
+        "unlink": 3130
+      },
+      "syscalls_by_phase": {
+        "caller_capture1": {
+          "flock": 3132,
+          "fstat": 21926,
+          "listdir": 1,
+          "select": 3132,
+          "stat": 28186
+        },
+        "caller_capture2": {
+          "flock": 3133,
+          "fstat": 21933,
+          "listdir": 1,
+          "select": 3133,
+          "stat": 28193
+        },
+        "helper_boundary_capture": {
+          "flock": 3132,
+          "fstat": 21926,
+          "listdir": 1,
+          "select": 3132,
+          "stat": 28186
+        },
+        "namespace_remove": {
+          "flock": 6261,
+          "fstat": 43827,
+          "fsync": 1,
+          "listdir": 1,
+          "select": 6261,
+          "stat": 46957,
+          "unlink": 3130
+        }
+      },
+      "window": "counted"
+    },
+    {
+      "actual_native_router_load": "UNOBSERVED",
+      "confirmed_fsync_returns": 51,
+      "confirmed_mutation_return_lower_bound": 3130,
+      "control": "BATCHED_COST",
+      "declared_synthetic_entries": 3131,
+      "failure_locus": null,
+      "filesystem": {
+        "label": "EXT_FAMILY_NOT_EXT4_ASSERTION",
+        "mount_or_format_changed": false,
+        "observed_block_size": 4096,
+        "observed_f_type_hex": "0xef53"
+      },
+      "helper_boundary_capture_ns": 87628441,
+      "mutation_in_flight": false,
+      "namespace_progress": {
+        "all_required_directory_syncs_confirmed": true,
+        "confirmed_directory_syncs": 51,
+        "confirmed_mutation_return_lower_bound": 3130,
+        "in_flight": "NONE",
+        "pending_durability": false
+      },
+      "native_timing_or_winner_claim": false,
+      "not_actual_target_geometry": true,
+      "original_namespace_ns": 2000000000,
+      "original_resource_ns": 30000000000,
+      "outcome": "COMPLETE",
+      "phase_ns": {
+        "caller_capture1": 86307177,
+        "caller_capture2": 86360393,
+        "namespace_remove": 1444534721
+      },
+      "reason": null,
+      "returned_removed": 3130,
+      "scope": "OWN_UID1000_BATCHED_HELPER_CANDIDATE_NOT_NATIVE_OR_EFFECT",
+      "shape": "nested3131",
+      "synthetic_names_sha256": "5a03634f8b1183e79b6fec66f5ac4d735db234720278222f83f4abde0912b670",
+      "syscalls": {
+        "close": 15650,
+        "flock": 15708,
+        "fstat": 156762,
+        "fsync": 51,
+        "listdir": 154,
+        "open": 15650,
+        "rmdir": 50,
+        "select": 15708,
+        "stat": 163022,
+        "unlink": 3080
+      },
+      "syscalls_by_phase": {
+        "caller_capture1": {
+          "close": 50,
+          "flock": 3132,
+          "fstat": 21976,
+          "listdir": 51,
+          "open": 50,
+          "select": 3132,
+          "stat": 28186
+        },
+        "caller_capture2": {
+          "close": 50,
+          "flock": 3133,
+          "fstat": 21983,
+          "listdir": 51,
+          "open": 50,
+          "select": 3133,
+          "stat": 28193
+        },
+        "helper_boundary_capture": {
+          "close": 50,
+          "flock": 3132,
+          "fstat": 21976,
+          "listdir": 51,
+          "open": 50,
+          "select": 3132,
+          "stat": 28186
+        },
+        "namespace_remove": {
+          "close": 15500,
+          "flock": 6311,
+          "fstat": 90827,
+          "fsync": 51,
+          "listdir": 1,
+          "open": 15500,
+          "rmdir": 50,
+          "select": 6311,
+          "stat": 78457,
+          "unlink": 3080
+        }
+      },
+      "window": "counted"
+    }
+  ],
+  "causal_rows": [
+    {
+      "control": "DIRECTORY_THEN_ROOT_DURABILITY_BEFORE_OWN_UNIT_MARKER",
+      "scope": "OWN_UID1000_BATCHED_HELPER_CANDIDATE_NOT_NATIVE_OR_EFFECT",
+      "verified": true
+    },
+    {
+      "control": "INJECTED_FIRST_FSYNC_ERROR_REAL_OWN_UNLINKS_PRIMARY_CAUSE_MARKER",
+      "scope": "OWN_UID1000_BATCHED_HELPER_CANDIDATE_NOT_NATIVE_OR_EFFECT",
+      "verified": true
+    },
+    {
+      "control": "NAMED_PARENT_SWAP_BEFORE_DELAYED_FSYNC_REFUSED",
+      "scope": "OWN_UID1000_BATCHED_HELPER_CANDIDATE_NOT_NATIVE_OR_EFFECT",
+      "verified": true
+    },
+    {
+      "control": "ORIGINAL_TIMER_NATURAL_EXPIRY_BEFORE_DIRECTORY_FSYNC",
+      "scope": "OWN_UID1000_BATCHED_HELPER_CANDIDATE_NOT_NATIVE_OR_EFFECT",
+      "verified": true
+    }
+  ],
+  "baseline": {
+    "manifest": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\p7-test2-namespace-cost-repair-20261125\\MANIFEST.json",
+    "manifest_sha256": "7e5475470f8f7a57eafe5128afcc51e60f9bf88f757bc273594e5beef63ce1c8",
+    "packet_sha256": "06fdee1a1fe1e55e6cdc0c7f3c00b954864f1874d29b1fffec7ea9e34e0d9922",
+    "official_archive_sha256": "fe089f798ac862974985f2c6f0470fdfbd5f0c9542497558b20aac17e9e49241"
+  },
+  "comparison": [
+    {
+      "shape": "small127",
+      "window": "uninstrumented",
+      "names_sha256": "fd308b145c32e9ba3fc81e9e7b1a0e4a9b09ece561f3cdad5dd3eabc15f719b6",
+      "baseline_outcome": "COMPLETE",
+      "baseline_namespace_ns": 1502171328,
+      "baseline_confirmed_mutation_lower_bound": null,
+      "baseline_confirmed_fsync_returns": null,
+      "candidate_outcome": "COMPLETE",
+      "candidate_namespace_ns": 128909817,
+      "candidate_returned_removed": 126,
+      "candidate_progress": {
+        "all_required_directory_syncs_confirmed": true,
+        "confirmed_directory_syncs": 7,
+        "confirmed_mutation_return_lower_bound": 126,
+        "in_flight": "NONE",
+        "pending_durability": false
+      },
+      "no_ratio": true
+    },
+    {
+      "shape": "shallow3131",
+      "window": "uninstrumented",
+      "names_sha256": "9dd50853b9971323e09f579467f8eaaddf8a9907ea6395ebb9f1f141ba8f3bb7",
+      "baseline_outcome": "DEADLINE_REFUSAL",
+      "baseline_namespace_ns": 2007667959,
+      "baseline_confirmed_mutation_lower_bound": null,
+      "baseline_confirmed_fsync_returns": null,
+      "candidate_outcome": "COMPLETE",
+      "candidate_namespace_ns": 234930771,
+      "candidate_returned_removed": 3130,
+      "candidate_progress": {
+        "all_required_directory_syncs_confirmed": true,
+        "confirmed_directory_syncs": 1,
+        "confirmed_mutation_return_lower_bound": 3130,
+        "in_flight": "NONE",
+        "pending_durability": false
+      },
+      "no_ratio": true
+    },
+    {
+      "shape": "nested3131",
+      "window": "uninstrumented",
+      "names_sha256": "5a03634f8b1183e79b6fec66f5ac4d735db234720278222f83f4abde0912b670",
+      "baseline_outcome": "DEADLINE_REFUSAL",
+      "baseline_namespace_ns": 2010002857,
+      "baseline_confirmed_mutation_lower_bound": null,
+      "baseline_confirmed_fsync_returns": null,
+      "candidate_outcome": "COMPLETE",
+      "candidate_namespace_ns": 1222245570,
+      "candidate_returned_removed": 3130,
+      "candidate_progress": {
+        "all_required_directory_syncs_confirmed": true,
+        "confirmed_directory_syncs": 51,
+        "confirmed_mutation_return_lower_bound": 3130,
+        "in_flight": "NONE",
+        "pending_durability": false
+      },
+      "no_ratio": true
+    },
+    {
+      "shape": "small127",
+      "window": "counted",
+      "names_sha256": "fd308b145c32e9ba3fc81e9e7b1a0e4a9b09ece561f3cdad5dd3eabc15f719b6",
+      "baseline_outcome": "COMPLETE",
+      "baseline_namespace_ns": 1748673740,
+      "baseline_confirmed_mutation_lower_bound": 126,
+      "baseline_confirmed_fsync_returns": 126,
+      "candidate_outcome": "COMPLETE",
+      "candidate_namespace_ns": 106638666,
+      "candidate_returned_removed": 126,
+      "candidate_progress": {
+        "all_required_directory_syncs_confirmed": true,
+        "confirmed_directory_syncs": 7,
+        "confirmed_mutation_return_lower_bound": 126,
+        "in_flight": "NONE",
+        "pending_durability": false
+      },
+      "no_ratio": true
+    },
+    {
+      "shape": "shallow3131",
+      "window": "counted",
+      "names_sha256": "9dd50853b9971323e09f579467f8eaaddf8a9907ea6395ebb9f1f141ba8f3bb7",
+      "baseline_outcome": "DEADLINE_REFUSAL",
+      "baseline_namespace_ns": 2016315175,
+      "baseline_confirmed_mutation_lower_bound": 187,
+      "baseline_confirmed_fsync_returns": 187,
+      "candidate_outcome": "COMPLETE",
+      "candidate_namespace_ns": 298184851,
+      "candidate_returned_removed": 3130,
+      "candidate_progress": {
+        "all_required_directory_syncs_confirmed": true,
+        "confirmed_directory_syncs": 1,
+        "confirmed_mutation_return_lower_bound": 3130,
+        "in_flight": "NONE",
+        "pending_durability": false
+      },
+      "no_ratio": true
+    },
+    {
+      "shape": "nested3131",
+      "window": "counted",
+      "names_sha256": "5a03634f8b1183e79b6fec66f5ac4d735db234720278222f83f4abde0912b670",
+      "baseline_outcome": "DEADLINE_REFUSAL",
+      "baseline_namespace_ns": 2001544490,
+      "baseline_confirmed_mutation_lower_bound": 173,
+      "baseline_confirmed_fsync_returns": 173,
+      "candidate_outcome": "COMPLETE",
+      "candidate_namespace_ns": 1444534721,
+      "candidate_returned_removed": 3130,
+      "candidate_progress": {
+        "all_required_directory_syncs_confirmed": true,
+        "confirmed_directory_syncs": 51,
+        "confirmed_mutation_return_lower_bound": 3130,
+        "in_flight": "NONE",
+        "pending_durability": false
+      },
+      "no_ratio": true
+    }
+  ],
+  "cleanup": {
+    "owned_frozen_removed": true,
+    "owned_docker": [],
+    "archive_sha256": "64ac3b702a4a5acf57d0a17791857039cc951f09f4e2aefd1df9a9beba89e8f4",
+    "old_incident737_and_source2_branches_untouched": true
+  },
+  "source": {
+    "template_changed_top_level_ast_rows_zero_based": [
+      5,
+      7
+    ],
+    "only_embedded_exact_helper_core_bytes_changed": true,
+    "other_embedded_sources_expected_json_and_wiring_ast_unchanged": true,
+    "old_helper": "ea3eba0ba26309281bd9457aad488e3701ece1f900dafb10375143b11eb6c034",
+    "helper": "91fe33760a78b36754f558f4b5f21259924eba0657d59a3ecdfb6ff004ebdd13",
+    "old_core": "f8056907075070946cc52dce31797bfa184383ef9341f17b99b169bb539daeaa",
+    "core": "15a31889814e861840ace1adaa659c7153e9fcddd4db33c96779dcf85611e979",
+    "template": "364c7ea9d2a69207ac0a80f5de70a3334e86ddfd2f1e4f0aad9d570101f5997a",
+    "old_host": "653612c3f0f202401da02210418f63f927ebdaaca750aa6e6234f4839569d7f2",
+    "host": "06bf20cceaaf89ff3198e873db1952ef6203d17bb5264fc5c6f047c9f8b13fd0",
+    "host_delta": "Fresh LABEL literal only",
+    "no_target_or_import_execution": true,
+    "baseline_manifest_held": "7e5475470f8f7a57eafe5128afcc51e60f9bf88f757bc273594e5beef63ce1c8"
+  },
+  "static_sha256": "1772910a28eaf2ca1894ee47c06649d667843326e6a46869c1ccc3cb15858e73",
+  "control_sha256": "6c83aebb1392a4687ffa38617ef7a503357aa31a734a1d2c7940c5abec4fa359",
+  "control_manifest_sha256": "18b89bd4f2c7e53359569ae16d41283307668fbdba65985fb6533ba2464e80df",
+  "future_effect_label": "DISPOSE-P7-BATCHED-5327-737-20261125",
+  "limits": [
+    "One ownUID1000 Linuxx86 DIAG only; exact original guarded fast6edge/flock/timer adapter, not whole Root effect or phase qualification.",
+    "Native/SSH/read/effect not invoked. Actual remaining target tree, deletion count/public-record presence UNKNOWN. No missing-record relaxation.",
+    "Separate fresh synthetic clones; target geometry UNKNOWN. Observed f_type0xef53/4096 only, no ext4 assertion/mount change.",
+    "No ratios for old partial rows, no per-syscall latency/dominance/native winner claim. Router load from original a830 remains UNOBSERVED.",
+    "One extra fast plus held/named edge recheck before delayed fsync; all old guards/captures/caller2 depthsort retained.",
+    "Progress is namespace-helper only. In-flight errors preserve lowerbounds and pending durability; caller final marker/namespace failure remains separate original phase/retention evidence.",
+    "First-fsync fault uses explicit UNIT EIO adapter after real own unlinks; core.run owner/retention adapter is negative-only, no fabricated Root positive.",
+    "Original30s/2s andhost35 held; original kernel operations remain non-atomic at timer boundaries.",
+    "No new effect grant: SAME full delta review and Root ONE decision remain required."
+  ]
+}

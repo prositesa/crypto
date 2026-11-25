@@ -1,0 +1,201 @@
+--- a/tests/unit/service/test_native_paper_fill_protection.py
++++ b/tests/unit/service/test_native_paper_fill_protection.py
+@@ -30,6 +30,7 @@
+ from trader.risk.memory_store import InvalidCommit
+ from trader.risk.native_paper import prepare_native_paper_system
+ from trader.store.repos import paper as paper_repository_module
++from trader.store.repos import paper_protection as protection_repository_module
+ from trader.store.repos import paper_risk as risk_repository_module
+ from trader.store.repos.events import read_events
+ from trader.store.repos.paper_risk import PaperRiskEvent, PaperRiskRepository
+@@ -54,7 +55,6 @@
+ 
+ if TYPE_CHECKING:
+     from collections.abc import Callable, Iterable, Iterator
+-    from types import MethodType
+ 
+     from tests.unit.service.test_native_paper_initial_state import InitialInputs
+     from trader.risk.native_paper import (
+@@ -67,7 +67,7 @@
+     from trader.store.connection import ReaderConnection, WriterConnection
+     from trader.store.repos.events import OutboxEvent
+     from trader.store.repos.paper_protection import PaperProtectionOrigin
+-    from trader.store.repos.paper_risk import PaperRiskPublication, _PaperMachineState
++    from trader.store.repos.paper_risk import PaperRiskPublication
+     from trader_domain.paper_financial import PaperFinancialCut
+     from trader_domain.paper_ports import PaperEngineRecord, PaperSaved
+     from trader_domain.risk_inputs import NativePaperSourceV2
+@@ -979,14 +979,17 @@
+         "semantics": "HIERARCHICAL_INCLUSIVE_NONADDITIVE",
+         "clock_role": "DIAGNOSTIC_ONLY_NOT_CONTROL",
+         "diagnostic_overhead": "NOT_ISOLATED",
+-        "verify_sample_caps": {"journal_verify": 16, "each_direct_child": 64},
++        "verify_sample_caps": {"journal_verify": 16, "each_consume_part": 64},
++        "partition_scope": "ACTIVE_EXISTING_CONSUME_SPAN_ON_ORIGINAL_WRITER",
++        "unreached_or_capped_partition": "UNKNOWN",
+         "verify_sample_drops": dict.fromkeys(
+             (
+                 "journal_verify",
+-                "journal_verify.from_bytes",
++                "consume.full_decode",
+                 "journal_verify.economic",
+-                "journal_verify.next_machine",
++                "consume.detached",
+                 "journal_verify.advance_risk",
++                "consume.check_system_origin",
+             ),
+             0,
+         ),
+@@ -1015,10 +1018,11 @@
+                 "journal_publish_pending",
+                 "prepare_native_paper_system",
+                 "journal_verify",
+-                "journal_verify.from_bytes",
++                "consume.full_decode",
+                 "journal_verify.economic",
+-                "journal_verify.next_machine",
++                "consume.detached",
+                 "journal_verify.advance_risk",
++                "consume.check_system_origin",
+             )
+         },
+     }
+@@ -1276,10 +1280,12 @@
+     query_check = PaperRiskRepository._check_primary_query
+     query_pairs: list[tuple[VenueResult[VenueOrder], VenueResult[VenueOrder]]] = []
+     query_failures = query_drops = 0
+-    # Preserve cls and data when timing the original classmethod.
+-    event_decode = cast("MethodType", PaperRiskEvent.from_bytes).__func__
++    full_decode: Callable[..., replay_scope_module._Pair] = getattr(  # noqa: B009 -- Runtime alias is not a mypy re-export.
++        replay_scope_module, "_full_decode"
++    )
+     verify_economic = PaperRiskRepository._economic
+-    next_machine = risk_repository_module._next_machine
++    detached = replay_scope_module._detached
++    check_system_origin = protection_repository_module.check_system_origin
+     advance_risk = PaperRiskRepository._advance_risk
+     # paper.py binds this exact defining function; patch only its local callsite alias.
+     repository_read_events = read_events
+@@ -2030,15 +2036,15 @@
+             if current is not None and started is not None:
+                 _finish_cost(current, "prepare_native_paper_system", started, failed=failed)
+ 
+-    def measure_verify_child[T](name: str, operation: Callable[[], T]) -> T:
++    def measure_consume_child[T](name: str, operation: Callable[[], T]) -> T:
+         context = getattr(cost_scope, "current", None)
+-        if (
+-            context is None
+-            or not getattr(cost_scope, "verify_depth", 0)
+-            or threading.get_ident() != context[1]._owner
+-        ):
++        if context is None or threading.get_ident() != context[1]._owner:
+             return operation()
+         current = context[0]
++        consume = current["performance"]["spans"]["repository_consume"]
++        # Read existing observer counters only; never change a Context/Task or product predicate.
++        if consume["started"] <= consume["completed"]:
++            return operation()
+         span = current["performance"]["spans"][name]
+         if span["started"] >= 64:
+             current["performance"]["verify_sample_drops"][name] += 1
+@@ -2079,6 +2085,9 @@
+         if context is None or journal is not context[2]._risk or writer is not context[1]._writer:
+             return original()
+         current = context[0]
++        consume = current["performance"]["spans"]["repository_consume"]
++        if consume["started"] <= consume["completed"]:
++            return original()
+         if current["performance"]["spans"]["journal_verify"]["started"] >= 16:
+             current["performance"]["verify_sample_drops"]["journal_verify"] += 1
+             return original()
+@@ -2121,13 +2130,22 @@
+                             query_pairs.append(pair)
+             raise
+ 
+-    def observed_event_decode[T: PaperRiskEvent](cls: type[T], data: bytes) -> T:
+-        def original() -> T:
+-            # Normal classmethod forwarding preserves its cls and exact input bytes.
+-            value: T = event_decode(cls, data)
+-            return value
+-
+-        return measure_verify_child("journal_verify.from_bytes", original)
++    def observed_replay_full(
++        data: bytes,
++        *,
++        expected_context_hash: str,
++        expected_release_sha256: str,
++        expected_record_bytes: bytes,
++    ) -> replay_scope_module._Pair:
++        return measure_consume_child(
++            "consume.full_decode",
++            lambda: full_decode(
++                data,
++                expected_context_hash=expected_context_hash,
++                expected_release_sha256=expected_release_sha256,
++                expected_record_bytes=expected_record_bytes,
++            ),
++        )
+ 
+     def observed_verify_economic(
+         journal: PaperRiskRepository,
+@@ -2138,16 +2156,14 @@
+         context = getattr(cost_scope, "current", None)
+         if context is None or journal is not context[2]._risk or writer is not context[1]._writer:
+             return verify_economic(journal, writer, value, cut)
+-        return measure_verify_child(
++        return measure_consume_child(
+             "journal_verify.economic", lambda: verify_economic(journal, writer, value, cut)
+         )
+ 
+-    def observed_next_machine(
+-        value: PaperRiskEvent, before: _PaperMachineState
+-    ) -> _PaperMachineState:
+-        return measure_verify_child(
+-            "journal_verify.next_machine", lambda: next_machine(value, before)
+-        )
++    def observed_detached(
++        pair: replay_scope_module._Pair,
++    ) -> replay_scope_module._Pair | None:
++        return measure_consume_child("consume.detached", lambda: detached(pair))
+ 
+     def observed_advance_risk(
+         journal: PaperRiskRepository,
+@@ -2158,9 +2174,21 @@
+         context = getattr(cost_scope, "current", None)
+         if context is None or journal is not context[2]._risk:
+             return advance_risk(journal, value, query_served=query_served)
+-        return measure_verify_child(
++        return measure_consume_child(
+             "journal_verify.advance_risk",
+             lambda: advance_risk(journal, value, query_served=query_served),
++        )
++
++    def observed_check_system_origin(
++        paper: paper_repository_module.PaperRepository,
++        writer: WriterConnection,
++        text: str,
++    ) -> None:
++        context = getattr(cost_scope, "current", None)
++        if context is None or paper is not context[2] or writer is not context[1]._writer:
++            return check_system_origin(paper, writer, text)
++        return measure_consume_child(
++            "consume.check_system_origin", lambda: check_system_origin(paper, writer, text)
+         )
+ 
+     def observed_seconds(job: Any, deadline_ns: int) -> float:
+@@ -2372,10 +2400,13 @@
+         paper_repository_module, "prepare_native_paper_system", observed_prepare_system
+     )
+     monkeypatch.setattr(PaperRiskRepository, "verify", observed_verify)
+-    monkeypatch.setattr(PaperRiskEvent, "from_bytes", classmethod(observed_event_decode))
++    monkeypatch.setattr(replay_scope_module, "_full_decode", observed_replay_full)
+     monkeypatch.setattr(PaperRiskRepository, "_economic", observed_verify_economic)
+-    monkeypatch.setattr(risk_repository_module, "_next_machine", observed_next_machine)
++    monkeypatch.setattr(replay_scope_module, "_detached", observed_detached)
+     monkeypatch.setattr(PaperRiskRepository, "_advance_risk", observed_advance_risk)
++    monkeypatch.setattr(
++        protection_repository_module, "check_system_origin", observed_check_system_origin
++    )
+     # Separate finite post-fill measurement, never a cache or an execution grant.
+     step_tls = threading.local()
+     step_samples = _StepReconstructionSamples()

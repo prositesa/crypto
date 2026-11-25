@@ -1,0 +1,37 @@
+--- sealed-original/native_disposition.py
++++ candidate-r1/native_disposition.py
+@@ -183,6 +183,7 @@
+         self.base = self.stage_parent = self.lock = self.timer = -1
+         self.namespace_removed = self.marker_removed = False
+         self.phase = "PRECHECK"
++        self.namespace_progress = namespace.NamespaceProgress()
+         require(
+             expected["run"] == RUN
+             and (expected["dev"], expected["ino"]) == (DEV, INO)
+@@ -476,7 +477,9 @@
+         self.fast()
+         os.timerfd_settime_ns(self.timer, initial=NAMESPACE_NS, interval=0)
+         self.phase = "NAMESPACE_ENTRIES"
+-        count = self.namespace.remove_entries(self.base, plan, uid=0, gid=0, active=self.fast)
++        count = self.namespace.remove_entries(
++            self.base, plan, uid=0, gid=0, active=self.fast, progress=self.namespace_progress
++        )
+         self.kernel_guard()
+         marker = self.probe.read_record(
+             self.base, "uncertainty.json", frozenset({"format", "run"}), uid=0
+@@ -509,6 +512,7 @@
+         return {
+             "namespace_removed": True,
+             "namespace_entries_removed": count,
++            "namespace_progress": self.namespace_progress.public(),
+             "prefixes_modified": False,
+             "DATA_modified": False,
+             "runner_lock_record_unchanged": True,
+@@ -598,6 +602,7 @@
+                 namespace_removed=owner.namespace_removed,
+                 uncertainty=marker,
+                 retention_error=retention_error,
++                namespace_progress=owner.namespace_progress.public(),
+             )
+         except BaseException as output_error:  # noqa: BLE001 -- Evidence output is secondary to the initiating effect refusal.
+             prior = error.__cause__

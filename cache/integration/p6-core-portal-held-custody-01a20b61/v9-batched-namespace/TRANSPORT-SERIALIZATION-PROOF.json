@@ -1,0 +1,40 @@
+{
+  "status": "STATIC_SERIALIZATION_MEASURED_WITHIN_ORIGINAL_BOUND",
+  "template_sha256": "812e8f54b95a13360e102b874bdf7d162fc0c6f4e42f1157beb565d97ab69051",
+  "template_bytes": 96178,
+  "historical_W_capacity_only_payload_bytes": 97002,
+  "historical_W_capacity_only_transport_chars": 29357,
+  "original_limit": 32000,
+  "within_original_limit": true,
+  "serializer": "stdlib ast.parse/unparse with exact AST comparison; comments/layout only",
+  "transport": "stdlib-zlib9-b85",
+  "no_runtime_authority_from_historical_W": true,
+  "actual_call_still_checks_original_bound": true,
+  "source_subjects_unchanged": {
+    "native_prefix_retirement.py": {
+      "original_sha256": "881af10331b9c68ecee8300ac0a0d1c0cceac6c2155860c91fb5347a9fd9a08e",
+      "serialized_sha256": "ca9913e8c0426b638da843454f4702b81742f82c3af2d7ac7bb3810efa01e4a1",
+      "full_AST_roundtrip_exact": true,
+      "compile_only_no_module_exec": true
+    },
+    "namespace_mechanics.py": {
+      "original_sha256": "91fe33760a78b36754f558f4b5f21259924eba0657d59a3ecdfb6ff004ebdd13",
+      "serialized_sha256": "eabdc1a4b1c4bce65853e73905b2cae64c66cc61878ea7c4a742d1fc600cc1fa",
+      "full_AST_roundtrip_exact": true,
+      "compile_only_no_module_exec": true
+    },
+    "native_disposition.py": {
+      "original_sha256": "194847fa664017aff4810c521fd08e2d9f4d267a74bdb9df12c24de901bc647c",
+      "serialized_sha256": "4450d2006e99615626524df3db00be40380d3dd80e47acb442b49345cfbf531f",
+      "full_AST_roundtrip_exact": true,
+      "compile_only_no_module_exec": true
+    },
+    "native_readonly_probe.py": {
+      "original_sha256": "8aefd811237026869604318e8427b59661ed316b60a89c1fa7b764f637774b77",
+      "serialized_sha256": "1a00e298c63a98d7752df0835cbd1b3719ab87643e76413b3ae5854cc71714d4",
+      "full_AST_roundtrip_exact": true,
+      "compile_only_no_module_exec": true
+    }
+  },
+  "no_product_or_native_execution": true
+}

@@ -1,0 +1,829 @@
+{
+  "head": "2a847f89ff6b03e3377d32b62cac8965a816bc2d",
+  "receipt_exit": 1,
+  "pytest_seconds": 96.78,
+  "archive_sha256": "2798f84db3067943ae03ba767833c423db55ba7c9d8c369f5569af2f4b843571",
+  "owned_cleanup": true,
+  "observed_counts": {
+    "physical_calls": 15,
+    "physical_drops": 0,
+    "retained_jobs": 4,
+    "budget_job_overflow": 0
+  },
+  "jobs": [
+    {
+      "scope_id": 2,
+      "kind": "JOURNAL",
+      "phase": null,
+      "remaining_s": 27.081794657,
+      "performance": {
+        "clock_role": "DIAGNOSTIC_ONLY_NOT_CONTROL",
+        "diagnostic_overhead": "NOT_ISOLATED",
+        "inline_writer_calls_unmeasured": 0,
+        "json_cpu_ns": "UNMEASURED",
+        "late_physical_body_may_outlive_call": true,
+        "partition_scope": "ACTIVE_EXISTING_CONSUME_SPAN_ON_ORIGINAL_WRITER",
+        "pure_executor_queue_ns": "UNKNOWN",
+        "semantics": "HIERARCHICAL_INCLUSIVE_NONADDITIVE",
+        "spans": {
+          "consume.check_system_origin": {
+            "completed": 0,
+            "exceptions": 0,
+            "max_wall_ns_inclusive": 0,
+            "started": 0,
+            "thread_cpu_ns_inclusive": 0,
+            "wall_ns_inclusive": 0
+          },
+          "consume.detached": {
+            "completed": 0,
+            "exceptions": 0,
+            "max_wall_ns_inclusive": 0,
+            "started": 0,
+            "thread_cpu_ns_inclusive": 0,
+            "wall_ns_inclusive": 0
+          },
+          "consume.full_decode": {
+            "completed": 0,
+            "exceptions": 0,
+            "max_wall_ns_inclusive": 0,
+            "started": 0,
+            "thread_cpu_ns_inclusive": 0,
+            "wall_ns_inclusive": 0
+          },
+          "journal_capture_source": {
+            "completed": 1,
+            "exceptions": 0,
+            "max_wall_ns_inclusive": 170501009,
+            "started": 1,
+            "thread_cpu_ns_inclusive": 117469978,
+            "wall_ns_inclusive": 170501009
+          },
+          "journal_publish_pending": {
+            "completed": 1,
+            "exceptions": 0,
+            "max_wall_ns_inclusive": 390523929,
+            "started": 1,
+            "thread_cpu_ns_inclusive": 293914558,
+            "wall_ns_inclusive": 390523929
+          },
+          "journal_verify": {
+            "completed": 1,
+            "exceptions": 0,
+            "max_wall_ns_inclusive": 121279056,
+            "started": 1,
+            "thread_cpu_ns_inclusive": 103365569,
+            "wall_ns_inclusive": 121279056
+          },
+          "journal_verify.advance_risk": {
+            "completed": 1,
+            "exceptions": 0,
+            "max_wall_ns_inclusive": 19325246,
+            "started": 1,
+            "thread_cpu_ns_inclusive": 17442813,
+            "wall_ns_inclusive": 19325246
+          },
+          "journal_verify.economic": {
+            "completed": 2,
+            "exceptions": 0,
+            "max_wall_ns_inclusive": 3596318,
+            "started": 2,
+            "thread_cpu_ns_inclusive": 7124346,
+            "wall_ns_inclusive": 7123303
+          },
+          "prepare_native_paper_system": {
+            "completed": 0,
+            "exceptions": 0,
+            "max_wall_ns_inclusive": 0,
+            "started": 0,
+            "thread_cpu_ns_inclusive": 0,
+            "wall_ns_inclusive": 0
+          },
+          "repository_consume": {
+            "completed": 2,
+            "exceptions": 0,
+            "max_wall_ns_inclusive": 218162054,
+            "started": 2,
+            "thread_cpu_ns_inclusive": 274032168,
+            "wall_ns_inclusive": 297447753
+          },
+          "repository_sync": {
+            "completed": 2,
+            "exceptions": 0,
+            "max_wall_ns_inclusive": 220711967,
+            "started": 2,
+            "thread_cpu_ns_inclusive": 277483141,
+            "wall_ns_inclusive": 300901632
+          },
+          "repository_sync.read_events": {
+            "completed": 3,
+            "exceptions": 0,
+            "max_wall_ns_inclusive": 1207724,
+            "started": 3,
+            "thread_cpu_ns_inclusive": 1410374,
+            "wall_ns_inclusive": 1410416
+          },
+          "retained_worker": {
+            "completed": 1,
+            "exceptions": 0,
+            "max_wall_ns_inclusive": 1045791792,
+            "started": 1,
+            "thread_cpu_ns_inclusive": 1403668,
+            "wall_ns_inclusive": 1045791792
+          },
+          "writer_admission_queue_prelude": {
+            "completed": 6,
+            "exceptions": 0,
+            "max_wall_ns_inclusive": 11032352,
+            "started": 6,
+            "thread_cpu_ns_inclusive": null,
+            "wall_ns_inclusive": 13900090
+          },
+          "writer_call": {
+            "completed": 6,
+            "exceptions": 0,
+            "max_wall_ns_inclusive": 1028085467,
+            "started": 6,
+            "thread_cpu_ns_inclusive": 460842,
+            "wall_ns_inclusive": 1044845668
+          },
+          "writer_operation": {
+            "completed": 6,
+            "exceptions": 0,
+            "max_wall_ns_inclusive": 1027268580,
+            "started": 6,
+            "thread_cpu_ns_inclusive": 855724835,
+            "wall_ns_inclusive": 1029781106
+          }
+        },
+        "unreached_or_capped_partition": "UNKNOWN",
+        "verify_sample_caps": {
+          "each_consume_part": 64,
+          "journal_verify": 16
+        },
+        "verify_sample_drops": {
+          "consume.check_system_origin": 0,
+          "consume.detached": 0,
+          "consume.full_decode": 0,
+          "journal_verify": 0,
+          "journal_verify.advance_risk": 0,
+          "journal_verify.economic": 0
+        }
+      }
+    },
+    {
+      "scope_id": 3,
+      "kind": "SYSTEM",
+      "phase": "TX1",
+      "remaining_s": 2.522514077,
+      "performance": {
+        "clock_role": "DIAGNOSTIC_ONLY_NOT_CONTROL",
+        "diagnostic_overhead": "NOT_ISOLATED",
+        "inline_writer_calls_unmeasured": 3,
+        "json_cpu_ns": "UNMEASURED",
+        "late_physical_body_may_outlive_call": true,
+        "partition_scope": "ACTIVE_EXISTING_CONSUME_SPAN_ON_ORIGINAL_WRITER",
+        "pure_executor_queue_ns": "UNKNOWN",
+        "semantics": "HIERARCHICAL_INCLUSIVE_NONADDITIVE",
+        "spans": {
+          "consume.check_system_origin": {
+            "completed": 1,
+            "exceptions": 0,
+            "max_wall_ns_inclusive": 79538217,
+            "started": 1,
+            "thread_cpu_ns_inclusive": 70153720,
+            "wall_ns_inclusive": 79538217
+          },
+          "consume.detached": {
+            "completed": 0,
+            "exceptions": 0,
+            "max_wall_ns_inclusive": 0,
+            "started": 0,
+            "thread_cpu_ns_inclusive": 0,
+            "wall_ns_inclusive": 0
+          },
+          "consume.full_decode": {
+            "completed": 0,
+            "exceptions": 0,
+            "max_wall_ns_inclusive": 0,
+            "started": 0,
+            "thread_cpu_ns_inclusive": 0,
+            "wall_ns_inclusive": 0
+          },
+          "journal_capture_source": {
+            "completed": 1,
+            "exceptions": 0,
+            "max_wall_ns_inclusive": 174685296,
+            "started": 1,
+            "thread_cpu_ns_inclusive": 120737630,
+            "wall_ns_inclusive": 174685296
+          },
+          "journal_publish_pending": {
+            "completed": 1,
+            "exceptions": 0,
+            "max_wall_ns_inclusive": 28807436,
+            "started": 1,
+            "thread_cpu_ns_inclusive": 28712133,
+            "wall_ns_inclusive": 28807436
+          },
+          "journal_verify": {
+            "completed": 1,
+            "exceptions": 0,
+            "max_wall_ns_inclusive": 32451433,
+            "started": 1,
+            "thread_cpu_ns_inclusive": 27080600,
+            "wall_ns_inclusive": 32451433
+          },
+          "journal_verify.advance_risk": {
+            "completed": 1,
+            "exceptions": 0,
+            "max_wall_ns_inclusive": 14760,
+            "started": 1,
+            "thread_cpu_ns_inclusive": 11987,
+            "wall_ns_inclusive": 14760
+          },
+          "journal_verify.economic": {
+            "completed": 1,
+            "exceptions": 0,
+            "max_wall_ns_inclusive": 3968115,
+            "started": 1,
+            "thread_cpu_ns_inclusive": 3780667,
+            "wall_ns_inclusive": 3968115
+          },
+          "prepare_native_paper_system": {
+            "completed": 1,
+            "exceptions": 0,
+            "max_wall_ns_inclusive": 41215950,
+            "started": 1,
+            "thread_cpu_ns_inclusive": 41052480,
+            "wall_ns_inclusive": 41215950
+          },
+          "repository_consume": {
+            "completed": 2,
+            "exceptions": 0,
+            "max_wall_ns_inclusive": 142201396,
+            "started": 2,
+            "thread_cpu_ns_inclusive": 206993427,
+            "wall_ns_inclusive": 275331184
+          },
+          "repository_sync": {
+            "completed": 2,
+            "exceptions": 0,
+            "max_wall_ns_inclusive": 146154271,
+            "started": 2,
+            "thread_cpu_ns_inclusive": 212230200,
+            "wall_ns_inclusive": 280697688
+          },
+          "repository_sync.read_events": {
+            "completed": 3,
+            "exceptions": 0,
+            "max_wall_ns_inclusive": 2135236,
+            "started": 3,
+            "thread_cpu_ns_inclusive": 2434201,
+            "wall_ns_inclusive": 2433887
+          },
+          "retained_worker": {
+            "completed": 1,
+            "exceptions": 0,
+            "max_wall_ns_inclusive": 778025468,
+            "started": 1,
+            "thread_cpu_ns_inclusive": 1023747,
+            "wall_ns_inclusive": 778025468
+          },
+          "writer_admission_queue_prelude": {
+            "completed": 5,
+            "exceptions": 0,
+            "max_wall_ns_inclusive": 765621,
+            "started": 5,
+            "thread_cpu_ns_inclusive": null,
+            "wall_ns_inclusive": 3082163
+          },
+          "writer_call": {
+            "completed": 5,
+            "exceptions": 0,
+            "max_wall_ns_inclusive": 771970023,
+            "started": 5,
+            "thread_cpu_ns_inclusive": 403668,
+            "wall_ns_inclusive": 777400925
+          },
+          "writer_operation": {
+            "completed": 5,
+            "exceptions": 0,
+            "max_wall_ns_inclusive": 771079297,
+            "started": 5,
+            "thread_cpu_ns_inclusive": 578726019,
+            "wall_ns_inclusive": 773185878
+          }
+        },
+        "unreached_or_capped_partition": "UNKNOWN",
+        "verify_sample_caps": {
+          "each_consume_part": 64,
+          "journal_verify": 16
+        },
+        "verify_sample_drops": {
+          "consume.check_system_origin": 0,
+          "consume.detached": 0,
+          "consume.full_decode": 0,
+          "journal_verify": 0,
+          "journal_verify.advance_risk": 0,
+          "journal_verify.economic": 0
+        }
+      }
+    },
+    {
+      "scope_id": 4,
+      "kind": "SYSTEM",
+      "phase": "TX2",
+      "remaining_s": 1.711961843,
+      "performance": {
+        "clock_role": "DIAGNOSTIC_ONLY_NOT_CONTROL",
+        "diagnostic_overhead": "NOT_ISOLATED",
+        "inline_writer_calls_unmeasured": 3,
+        "json_cpu_ns": "UNMEASURED",
+        "late_physical_body_may_outlive_call": true,
+        "partition_scope": "ACTIVE_EXISTING_CONSUME_SPAN_ON_ORIGINAL_WRITER",
+        "pure_executor_queue_ns": "UNKNOWN",
+        "semantics": "HIERARCHICAL_INCLUSIVE_NONADDITIVE",
+        "spans": {
+          "consume.check_system_origin": {
+            "completed": 1,
+            "exceptions": 0,
+            "max_wall_ns_inclusive": 74967374,
+            "started": 1,
+            "thread_cpu_ns_inclusive": 72719266,
+            "wall_ns_inclusive": 74967374
+          },
+          "consume.detached": {
+            "completed": 0,
+            "exceptions": 0,
+            "max_wall_ns_inclusive": 0,
+            "started": 0,
+            "thread_cpu_ns_inclusive": 0,
+            "wall_ns_inclusive": 0
+          },
+          "consume.full_decode": {
+            "completed": 0,
+            "exceptions": 0,
+            "max_wall_ns_inclusive": 0,
+            "started": 0,
+            "thread_cpu_ns_inclusive": 0,
+            "wall_ns_inclusive": 0
+          },
+          "journal_capture_source": {
+            "completed": 1,
+            "exceptions": 0,
+            "max_wall_ns_inclusive": 123208508,
+            "started": 1,
+            "thread_cpu_ns_inclusive": 120581984,
+            "wall_ns_inclusive": 123208508
+          },
+          "journal_publish_pending": {
+            "completed": 1,
+            "exceptions": 0,
+            "max_wall_ns_inclusive": 63421186,
+            "started": 1,
+            "thread_cpu_ns_inclusive": 38312401,
+            "wall_ns_inclusive": 63421186
+          },
+          "journal_verify": {
+            "completed": 1,
+            "exceptions": 0,
+            "max_wall_ns_inclusive": 99604657,
+            "started": 1,
+            "thread_cpu_ns_inclusive": 84589719,
+            "wall_ns_inclusive": 99604657
+          },
+          "journal_verify.advance_risk": {
+            "completed": 1,
+            "exceptions": 0,
+            "max_wall_ns_inclusive": 2479513,
+            "started": 1,
+            "thread_cpu_ns_inclusive": 2480627,
+            "wall_ns_inclusive": 2479513
+          },
+          "journal_verify.economic": {
+            "completed": 1,
+            "exceptions": 0,
+            "max_wall_ns_inclusive": 3663610,
+            "started": 1,
+            "thread_cpu_ns_inclusive": 3663160,
+            "wall_ns_inclusive": 3663610
+          },
+          "prepare_native_paper_system": {
+            "completed": 1,
+            "exceptions": 0,
+            "max_wall_ns_inclusive": 42630525,
+            "started": 1,
+            "thread_cpu_ns_inclusive": 42468320,
+            "wall_ns_inclusive": 42630525
+          },
+          "repository_consume": {
+            "completed": 2,
+            "exceptions": 0,
+            "max_wall_ns_inclusive": 210489689,
+            "started": 2,
+            "thread_cpu_ns_inclusive": 276584852,
+            "wall_ns_inclusive": 308321199
+          },
+          "repository_sync": {
+            "completed": 2,
+            "exceptions": 0,
+            "max_wall_ns_inclusive": 214307992,
+            "started": 2,
+            "thread_cpu_ns_inclusive": 281740105,
+            "wall_ns_inclusive": 313479692
+          },
+          "repository_sync.read_events": {
+            "completed": 3,
+            "exceptions": 0,
+            "max_wall_ns_inclusive": 2191036,
+            "started": 3,
+            "thread_cpu_ns_inclusive": 2500707,
+            "wall_ns_inclusive": 2500474
+          },
+          "retained_worker": {
+            "completed": 1,
+            "exceptions": 0,
+            "max_wall_ns_inclusive": 882082448,
+            "started": 1,
+            "thread_cpu_ns_inclusive": 1296922,
+            "wall_ns_inclusive": 882082448
+          },
+          "writer_admission_queue_prelude": {
+            "completed": 5,
+            "exceptions": 0,
+            "max_wall_ns_inclusive": 735527,
+            "started": 5,
+            "thread_cpu_ns_inclusive": null,
+            "wall_ns_inclusive": 3043989
+          },
+          "writer_call": {
+            "completed": 5,
+            "exceptions": 0,
+            "max_wall_ns_inclusive": 874644921,
+            "started": 5,
+            "thread_cpu_ns_inclusive": 387709,
+            "wall_ns_inclusive": 879828894
+          },
+          "writer_operation": {
+            "completed": 5,
+            "exceptions": 0,
+            "max_wall_ns_inclusive": 873736022,
+            "started": 5,
+            "thread_cpu_ns_inclusive": 680076584,
+            "wall_ns_inclusive": 875704660
+          }
+        },
+        "unreached_or_capped_partition": "UNKNOWN",
+        "verify_sample_caps": {
+          "each_consume_part": 64,
+          "journal_verify": 16
+        },
+        "verify_sample_drops": {
+          "consume.check_system_origin": 0,
+          "consume.detached": 0,
+          "consume.full_decode": 0,
+          "journal_verify": 0,
+          "journal_verify.advance_risk": 0,
+          "journal_verify.economic": 0
+        }
+      }
+    },
+    {
+      "scope_id": 5,
+      "kind": "READ",
+      "phase": null,
+      "remaining_s": 0.811592047,
+      "performance": {
+        "clock_role": "DIAGNOSTIC_ONLY_NOT_CONTROL",
+        "diagnostic_overhead": "NOT_ISOLATED",
+        "inline_writer_calls_unmeasured": 0,
+        "json_cpu_ns": "UNMEASURED",
+        "late_physical_body_may_outlive_call": true,
+        "partition_scope": "ACTIVE_EXISTING_CONSUME_SPAN_ON_ORIGINAL_WRITER",
+        "pure_executor_queue_ns": "UNKNOWN",
+        "semantics": "HIERARCHICAL_INCLUSIVE_NONADDITIVE",
+        "spans": {
+          "consume.check_system_origin": {
+            "completed": 0,
+            "exceptions": 0,
+            "max_wall_ns_inclusive": 0,
+            "started": 0,
+            "thread_cpu_ns_inclusive": 0,
+            "wall_ns_inclusive": 0
+          },
+          "consume.detached": {
+            "completed": 0,
+            "exceptions": 0,
+            "max_wall_ns_inclusive": 0,
+            "started": 0,
+            "thread_cpu_ns_inclusive": 0,
+            "wall_ns_inclusive": 0
+          },
+          "consume.full_decode": {
+            "completed": 0,
+            "exceptions": 0,
+            "max_wall_ns_inclusive": 0,
+            "started": 0,
+            "thread_cpu_ns_inclusive": 0,
+            "wall_ns_inclusive": 0
+          },
+          "journal_capture_source": {
+            "completed": 1,
+            "exceptions": 0,
+            "max_wall_ns_inclusive": 118691916,
+            "started": 1,
+            "thread_cpu_ns_inclusive": 118270610,
+            "wall_ns_inclusive": 118691916
+          },
+          "journal_publish_pending": {
+            "completed": 0,
+            "exceptions": 0,
+            "max_wall_ns_inclusive": 0,
+            "started": 0,
+            "thread_cpu_ns_inclusive": 0,
+            "wall_ns_inclusive": 0
+          },
+          "journal_verify": {
+            "completed": 0,
+            "exceptions": 0,
+            "max_wall_ns_inclusive": 0,
+            "started": 0,
+            "thread_cpu_ns_inclusive": 0,
+            "wall_ns_inclusive": 0
+          },
+          "journal_verify.advance_risk": {
+            "completed": 0,
+            "exceptions": 0,
+            "max_wall_ns_inclusive": 0,
+            "started": 0,
+            "thread_cpu_ns_inclusive": 0,
+            "wall_ns_inclusive": 0
+          },
+          "journal_verify.economic": {
+            "completed": 0,
+            "exceptions": 0,
+            "max_wall_ns_inclusive": 0,
+            "started": 0,
+            "thread_cpu_ns_inclusive": 0,
+            "wall_ns_inclusive": 0
+          },
+          "prepare_native_paper_system": {
+            "completed": 0,
+            "exceptions": 0,
+            "max_wall_ns_inclusive": 0,
+            "started": 0,
+            "thread_cpu_ns_inclusive": 0,
+            "wall_ns_inclusive": 0
+          },
+          "repository_consume": {
+            "completed": 1,
+            "exceptions": 0,
+            "max_wall_ns_inclusive": 99487564,
+            "started": 1,
+            "thread_cpu_ns_inclusive": 78356251,
+            "wall_ns_inclusive": 99487564
+          },
+          "repository_sync": {
+            "completed": 1,
+            "exceptions": 0,
+            "max_wall_ns_inclusive": 100693981,
+            "started": 1,
+            "thread_cpu_ns_inclusive": 79561971,
+            "wall_ns_inclusive": 100693981
+          },
+          "repository_sync.read_events": {
+            "completed": 1,
+            "exceptions": 0,
+            "max_wall_ns_inclusive": 203265,
+            "started": 1,
+            "thread_cpu_ns_inclusive": 204000,
+            "wall_ns_inclusive": 203265
+          },
+          "retained_worker": {
+            "completed": 1,
+            "exceptions": 0,
+            "max_wall_ns_inclusive": 250843286,
+            "started": 1,
+            "thread_cpu_ns_inclusive": 527854,
+            "wall_ns_inclusive": 250843286
+          },
+          "writer_admission_queue_prelude": {
+            "completed": 2,
+            "exceptions": 0,
+            "max_wall_ns_inclusive": 642154,
+            "started": 2,
+            "thread_cpu_ns_inclusive": null,
+            "wall_ns_inclusive": 1218509
+          },
+          "writer_call": {
+            "completed": 2,
+            "exceptions": 0,
+            "max_wall_ns_inclusive": 247829230,
+            "started": 2,
+            "thread_cpu_ns_inclusive": 157053,
+            "wall_ns_inclusive": 249192659
+          },
+          "writer_operation": {
+            "completed": 2,
+            "exceptions": 0,
+            "max_wall_ns_inclusive": 246993330,
+            "started": 2,
+            "thread_cpu_ns_inclusive": 225920435,
+            "wall_ns_inclusive": 247484700
+          }
+        },
+        "unreached_or_capped_partition": "UNKNOWN",
+        "verify_sample_caps": {
+          "each_consume_part": 64,
+          "journal_verify": 16
+        },
+        "verify_sample_drops": {
+          "consume.check_system_origin": 0,
+          "consume.detached": 0,
+          "consume.full_decode": 0,
+          "journal_verify": 0,
+          "journal_verify.advance_risk": 0,
+          "journal_verify.economic": 0
+        }
+      }
+    }
+  ],
+  "errors": [
+    {
+      "kind": "place",
+      "type": "InvalidCommit",
+      "message": "PAPER_PROTECTION_STAGE_HORIZON_EXPIRED",
+      "trace": [
+        {
+          "line": 2319,
+          "name": "observed_job",
+          "path": "/data/test-runs/DIAG-P5-CONSUME-2a847f-NB-20261125T122539Z/B/work/tests/unit/service/test_native_paper_fill_protection.py"
+        },
+        {
+          "line": 323,
+          "name": "_run",
+          "path": "/data/test-runs/DIAG-P5-CONSUME-2a847f-NB-20261125T122539Z/B/work/src/trader/execution/guard.py"
+        },
+        {
+          "line": 740,
+          "name": "protect",
+          "path": "/data/test-runs/DIAG-P5-CONSUME-2a847f-NB-20261125T122539Z/B/work/src/trader/execution/protection.py"
+        },
+        {
+          "line": 761,
+          "name": "_protect",
+          "path": "/data/test-runs/DIAG-P5-CONSUME-2a847f-NB-20261125T122539Z/B/work/src/trader/execution/protection.py"
+        },
+        {
+          "line": 805,
+          "name": "_place_stop",
+          "path": "/data/test-runs/DIAG-P5-CONSUME-2a847f-NB-20261125T122539Z/B/work/src/trader/execution/protection.py"
+        },
+        {
+          "line": 2291,
+          "name": "observed_place",
+          "path": "/data/test-runs/DIAG-P5-CONSUME-2a847f-NB-20261125T122539Z/B/work/tests/unit/service/test_native_paper_fill_protection.py"
+        },
+        {
+          "line": 871,
+          "name": "_place_stop_once",
+          "path": "/data/test-runs/DIAG-P5-CONSUME-2a847f-NB-20261125T122539Z/B/work/src/trader/execution/protection.py"
+        },
+        {
+          "line": 133,
+          "name": "submit_system",
+          "path": "/data/test-runs/DIAG-P5-CONSUME-2a847f-NB-20261125T122539Z/B/work/src/trader/sys/service/paper_protection.py"
+        },
+        {
+          "line": 1163,
+          "name": "finish_dispatch",
+          "path": "/data/test-runs/DIAG-P5-CONSUME-2a847f-NB-20261125T122539Z/B/work/src/trader/sys/service/paper_protection_source.py"
+        },
+        {
+          "line": 260,
+          "name": "_stage_current",
+          "path": "/data/test-runs/DIAG-P5-CONSUME-2a847f-NB-20261125T122539Z/B/work/src/trader/sys/service/paper_protection_source.py"
+        }
+      ]
+    },
+    {
+      "kind": "submit",
+      "type": "NativePaperFinancialUnavailableError",
+      "message": "PAPER_ECONOMIC_OPERATION_REVOKED",
+      "trace": [
+        {
+          "line": 3962,
+          "name": "_run_economic",
+          "path": "/data/test-runs/DIAG-P5-CONSUME-2a847f-NB-20261125T122539Z/B/work/src/trader/sys/service/paper_financial_source.py"
+        },
+        {
+          "line": 549,
+          "name": "dispatch_economic",
+          "path": "/data/test-runs/DIAG-P5-CONSUME-2a847f-NB-20261125T122539Z/B/work/src/trader/sys/service/paper_protection_source.py"
+        },
+        {
+          "line": 241,
+          "name": "_write",
+          "path": "/data/test-runs/DIAG-P5-CONSUME-2a847f-NB-20261125T122539Z/B/work/src/trader/execution/dispatch.py"
+        },
+        {
+          "line": 1114,
+          "name": "submit_algo",
+          "path": "/data/test-runs/DIAG-P5-CONSUME-2a847f-NB-20261125T122539Z/B/work/src/trader/adapters/paper/venue.py"
+        },
+        {
+          "line": 1003,
+          "name": "_write",
+          "path": "/data/test-runs/DIAG-P5-CONSUME-2a847f-NB-20261125T122539Z/B/work/src/trader/adapters/paper/venue.py"
+        },
+        {
+          "line": 667,
+          "name": "_persist",
+          "path": "/data/test-runs/DIAG-P5-CONSUME-2a847f-NB-20261125T122539Z/B/work/src/trader/adapters/paper/venue.py"
+        },
+        {
+          "line": 3882,
+          "name": "commit",
+          "path": "/data/test-runs/DIAG-P5-CONSUME-2a847f-NB-20261125T122539Z/B/work/src/trader/store/repos/paper.py"
+        },
+        {
+          "line": 4103,
+          "name": "economic_commit_operation",
+          "path": "/data/test-runs/DIAG-P5-CONSUME-2a847f-NB-20261125T122539Z/B/work/src/trader/sys/service/paper_financial_source.py"
+        },
+        {
+          "line": 6596,
+          "name": "_physical_operation_current",
+          "path": "/data/test-runs/DIAG-P5-CONSUME-2a847f-NB-20261125T122539Z/B/work/src/trader/sys/service/paper_financial_source.py"
+        },
+        {
+          "line": 6454,
+          "name": "_economic_operation_current",
+          "path": "/data/test-runs/DIAG-P5-CONSUME-2a847f-NB-20261125T122539Z/B/work/src/trader/sys/service/paper_financial_source.py"
+        }
+      ]
+    },
+    {
+      "kind": "guard_exception",
+      "type": "InvalidCommit",
+      "message": "PAPER_PROTECTION_STAGE_HORIZON_EXPIRED",
+      "trace": [
+        {
+          "line": 2319,
+          "name": "observed_job",
+          "path": "/data/test-runs/DIAG-P5-CONSUME-2a847f-NB-20261125T122539Z/B/work/tests/unit/service/test_native_paper_fill_protection.py"
+        },
+        {
+          "line": 323,
+          "name": "_run",
+          "path": "/data/test-runs/DIAG-P5-CONSUME-2a847f-NB-20261125T122539Z/B/work/src/trader/execution/guard.py"
+        },
+        {
+          "line": 740,
+          "name": "protect",
+          "path": "/data/test-runs/DIAG-P5-CONSUME-2a847f-NB-20261125T122539Z/B/work/src/trader/execution/protection.py"
+        },
+        {
+          "line": 761,
+          "name": "_protect",
+          "path": "/data/test-runs/DIAG-P5-CONSUME-2a847f-NB-20261125T122539Z/B/work/src/trader/execution/protection.py"
+        },
+        {
+          "line": 805,
+          "name": "_place_stop",
+          "path": "/data/test-runs/DIAG-P5-CONSUME-2a847f-NB-20261125T122539Z/B/work/src/trader/execution/protection.py"
+        },
+        {
+          "line": 2291,
+          "name": "observed_place",
+          "path": "/data/test-runs/DIAG-P5-CONSUME-2a847f-NB-20261125T122539Z/B/work/tests/unit/service/test_native_paper_fill_protection.py"
+        },
+        {
+          "line": 871,
+          "name": "_place_stop_once",
+          "path": "/data/test-runs/DIAG-P5-CONSUME-2a847f-NB-20261125T122539Z/B/work/src/trader/execution/protection.py"
+        },
+        {
+          "line": 133,
+          "name": "submit_system",
+          "path": "/data/test-runs/DIAG-P5-CONSUME-2a847f-NB-20261125T122539Z/B/work/src/trader/sys/service/paper_protection.py"
+        },
+        {
+          "line": 1163,
+          "name": "finish_dispatch",
+          "path": "/data/test-runs/DIAG-P5-CONSUME-2a847f-NB-20261125T122539Z/B/work/src/trader/sys/service/paper_protection_source.py"
+        },
+        {
+          "line": 260,
+          "name": "_stage_current",
+          "path": "/data/test-runs/DIAG-P5-CONSUME-2a847f-NB-20261125T122539Z/B/work/src/trader/sys/service/paper_protection_source.py"
+        }
+      ]
+    }
+  ],
+  "source_replay_alias_unreached_only_inside_consume": true,
+  "outside_consume_replay_cost": "UNKNOWN",
+  "nested_spans": "INCLUSIVE_NONADDITIVE",
+  "overhead": "NOT_ISOLATED",
+  "qualification": false
+}

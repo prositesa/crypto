@@ -1,0 +1,74 @@
+[
+  [
+    "from trader.store.repos import paper as paper_repository_module\n",
+    "from trader.store.repos import paper as paper_repository_module\nfrom trader.store.repos import paper_protection as protection_repository_module\n"
+  ],
+  [
+    "    from types import MethodType\n",
+    ""
+  ],
+  [
+    "    from trader.store.repos.paper_risk import PaperRiskPublication, _PaperMachineState\n",
+    "    from trader.store.repos.paper_risk import PaperRiskPublication\n"
+  ],
+  [
+    "\"journal_verify.from_bytes\"",
+    "\"consume.full_decode\""
+  ],
+  [
+    "\"journal_verify.next_machine\"",
+    "\"consume.detached\""
+  ],
+  [
+    "                \"journal_verify.advance_risk\",\n",
+    "                \"journal_verify.advance_risk\",\n                \"consume.check_system_origin\",\n"
+  ],
+  [
+    "        \"verify_sample_caps\": {\"journal_verify\": 16, \"each_direct_child\": 64},\n",
+    "        \"verify_sample_caps\": {\"journal_verify\": 16, \"each_consume_part\": 64},\n        \"partition_scope\": \"ACTIVE_EXISTING_CONSUME_SPAN_ON_ORIGINAL_WRITER\",\n        \"unreached_or_capped_partition\": \"UNKNOWN\",\n"
+  ],
+  [
+    "    # Preserve cls and data when timing the original classmethod.\n    event_decode = cast(\"MethodType\", PaperRiskEvent.from_bytes).__func__\n",
+    "    full_decode: Callable[..., replay_scope_module._Pair] = getattr(  # noqa: B009 -- Runtime alias is not a mypy re-export.\n        replay_scope_module, \"_full_decode\"\n    )\n"
+  ],
+  [
+    "    next_machine = risk_repository_module._next_machine\n",
+    "    detached = replay_scope_module._detached\n    check_system_origin = protection_repository_module.check_system_origin\n"
+  ],
+  [
+    "    def measure_verify_child[T](name: str, operation: Callable[[], T]) -> T:\n        context = getattr(cost_scope, \"current\", None)\n        if (\n            context is None\n            or not getattr(cost_scope, \"verify_depth\", 0)\n            or threading.get_ident() != context[1]._owner\n        ):\n            return operation()\n        current = context[0]\n        span = current[\"performance\"][\"spans\"][name]\n        if span[\"started\"] >= 64:\n            current[\"performance\"][\"verify_sample_drops\"][name] += 1\n            return operation()\n        started = _begin_cost(current, name)\n        failed = True\n        try:\n            result = operation()\n            failed = False\n            return result\n        finally:\n            _finish_cost(current, name, started, failed=failed)\n",
+    "    def measure_consume_child[T](name: str, operation: Callable[[], T]) -> T:\n        context = getattr(cost_scope, \"current\", None)\n        if context is None or threading.get_ident() != context[1]._owner:\n            return operation()\n        current = context[0]\n        consume = current[\"performance\"][\"spans\"][\"repository_consume\"]\n        # Read existing observer counters only; never change a Context/Task or product predicate.\n        if consume[\"started\"] <= consume[\"completed\"]:\n            return operation()\n        span = current[\"performance\"][\"spans\"][name]\n        if span[\"started\"] >= 64:\n            current[\"performance\"][\"verify_sample_drops\"][name] += 1\n            return operation()\n        started = _begin_cost(current, name)\n        failed = True\n        try:\n            result = operation()\n            failed = False\n            return result\n        finally:\n            _finish_cost(current, name, started, failed=failed)\n"
+  ],
+  [
+    "        current = context[0]\n        if current[\"performance\"][\"spans\"][\"journal_verify\"][\"started\"] >= 16:\n",
+    "        current = context[0]\n        consume = current[\"performance\"][\"spans\"][\"repository_consume\"]\n        if consume[\"started\"] <= consume[\"completed\"]:\n            return original()\n        if current[\"performance\"][\"spans\"][\"journal_verify\"][\"started\"] >= 16:\n"
+  ],
+  [
+    "return measure_verify_child(\n",
+    "return measure_consume_child(\n"
+  ],
+  [
+    "    def observed_event_decode[T: PaperRiskEvent](cls: type[T], data: bytes) -> T:\n        def original() -> T:\n            # Normal classmethod forwarding preserves its cls and exact input bytes.\n            value: T = event_decode(cls, data)\n            return value\n\n        return measure_verify_child(\"consume.full_decode\", original)\n",
+    "    def observed_replay_full(\n        data: bytes,\n        *,\n        expected_context_hash: str,\n        expected_release_sha256: str,\n        expected_record_bytes: bytes,\n    ) -> replay_scope_module._Pair:\n        return measure_consume_child(\n            \"consume.full_decode\",\n            lambda: full_decode(\n                data,\n                expected_context_hash=expected_context_hash,\n                expected_release_sha256=expected_release_sha256,\n                expected_record_bytes=expected_record_bytes,\n            ),\n        )\n"
+  ],
+  [
+    "    def observed_next_machine(\n        value: PaperRiskEvent, before: _PaperMachineState\n    ) -> _PaperMachineState:\n        return measure_consume_child(\n            \"consume.detached\", lambda: next_machine(value, before)\n        )\n",
+    "    def observed_detached(\n        pair: replay_scope_module._Pair,\n    ) -> replay_scope_module._Pair | None:\n        return measure_consume_child(\"consume.detached\", lambda: detached(pair))\n"
+  ],
+  [
+    "    def observed_seconds(job: Any, deadline_ns: int) -> float:\n",
+    "    def observed_check_system_origin(\n        paper: paper_repository_module.PaperRepository,\n        writer: WriterConnection,\n        text: str,\n    ) -> None:\n        context = getattr(cost_scope, \"current\", None)\n        if context is None or paper is not context[2] or writer is not context[1]._writer:\n            return check_system_origin(paper, writer, text)\n        return measure_consume_child(\n            \"consume.check_system_origin\", lambda: check_system_origin(paper, writer, text)\n        )\n\n    def observed_seconds(job: Any, deadline_ns: int) -> float:\n"
+  ],
+  [
+    "    monkeypatch.setattr(PaperRiskEvent, \"from_bytes\", classmethod(observed_event_decode))\n",
+    "    monkeypatch.setattr(replay_scope_module, \"_full_decode\", observed_replay_full)\n"
+  ],
+  [
+    "    monkeypatch.setattr(risk_repository_module, \"_next_machine\", observed_next_machine)\n",
+    "    monkeypatch.setattr(replay_scope_module, \"_detached\", observed_detached)\n"
+  ],
+  [
+    "    monkeypatch.setattr(PaperRiskRepository, \"_advance_risk\", observed_advance_risk)\n",
+    "    monkeypatch.setattr(PaperRiskRepository, \"_advance_risk\", observed_advance_risk)\n    monkeypatch.setattr(\n        protection_repository_module, \"check_system_origin\", observed_check_system_origin\n    )\n"
+  ]
+]

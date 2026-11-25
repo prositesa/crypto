@@ -1,0 +1,21 @@
+from pathlib import Path
+import subprocess
+root=Path('C:/Users/NSDAA/CRYPTO')
+assert subprocess.check_output(['git','status','--porcelain'],cwd=root,text=True)==''
+p=root/'docs/HANDOFF.md';old=p.read_bytes()
+entry='''- **P7 EXISTING COMPONENT CONTRACT COMPLETE / JOURNAL REPAIR ADVANCES, 2026-11-25:** R6b manifest253cbbcd/ZIP1828c51822/Rootparent7713b5c8 uses raw b21/31bd/24e/858 published component applicability, not a new Source0 producer or whole-phase certificate. Existing13/inherited Source17/package/dependency coverage is explicit; SAME workflow reviewde8b1814 finds0 on exactfc65. Nine named original helpers plus renamed legacy codec are AST-held; delivery's source-review adapter changes, while its entire original B/A verification block is AST-held. Root PLANONLY launches no job and reports the real exact-head qualifyingB/requiredA gap. OldR5/R6 stay frozen; R6's unpublished-producer condition is superseded. R12 actualx86 profile2PASS39.82s/officialf44e/DELIVERY385f/ZIP376824/parentc8c63 proves1159 C-level fsync calls/18.407424s self in its account window; no router timing/floor/causal speed claim, overheadUNKNOWN and parent times overlap. Owned R12 worktree/freeze/containers retired, refs/evidence retained. Subsequent contract audit R13 source6704 found private own-seal reparse after strict public validation. Old actual5ae test1PASS1FAIL onlyatcost3vs1 afterdurablewrite/checkpoint/close/recovery; externalcorruptbytes casePASS, REDarchive61eb7afe preserved. Packet6940cc40/ZIP98344cfc60 includes only one production assignment candidate0bf7 plus genuine testc37, scalar/size/alias proof; candidate/mutant UNRUN at publication. P6 explicit release3ff360f2 frome6da23e769 grants only that assignment; same existing writer now claims a NEW isolated context before production work, leaving Domain/otherprivate methods/IO/clock/budgets untouched. Current native E6DA results remain immutable, no3s gain inferred. One preparation refusal misclassified a closed P6 native control as implicit whole pytest; it is preserved, that job terminated naturally, and the original guard recheck then admitted R13's firstactualruntime without any guard edit. Formal5/6closure is not a blanket pause; all real currentQA/HYG8/wholecase/phase/finaltrain/deploy obligations remain.
+
+'''.encode()
+assert b'P7 EXISTING COMPONENT CONTRACT COMPLETE / JOURNAL REPAIR ADVANCES' not in old
+assert p.read_bytes()==old;p.write_bytes(entry+old)
+m=Path('C:/Users/NSDAA/.claude/projects/C--Users-NSDAA-CRYPTO/memory/project_ai-trader-desktop.md');before=m.read_bytes()
+note='''
+
+### P7-COMPONENT-REVIEW-APPLICABILITY-20261125
+Read the original accepted component contract before adding a certificate/schema prerequisite. The approved courier Source0 was component10 plus inherited Source17, not whole-phase acceptance. Existing actual31 review is b6-ttl-actual-adoption-01a20b62/independent-integrated-review-24aff.json (31bd616d); actual34 is canonical integration/p6-phase-join-01a20b61/primary-runtime-final-join-v1/independent-integrated-review-cbb98980.json (24e56215). Together with858 and exact current input binding they cover the prepared component13; whole source/phase/native readiness is not implied. Preserve exact-head official B/requiredA and archive/selector checks. R6b's delivery adapter changes to consume raw858; nine other helpers plus renamed legacy codec stay AST-held. Verify actual AST scope before claiming an entire function unchanged. Current status and source ownership remain in HANDOFF.
+
+In an x86 property profile, C-level fsync elapsed wait dominated; it is neither a router measurement nor an unprofiled timing floor. Keep direct edges separate from overlapping cumulative parents. A subsequent private own-seal roundtrip is distinguished from strict public ingress and external recovery parsing; its potential removal needs constructor/size/alias proof and a real durable/recovery control before cost assertions. Preserve every fsync and real error/ownership guard. No source optimization or three-second result follows from profiling alone.
+'''.encode()
+assert b'### P7-COMPONENT-REVIEW-APPLICABILITY-20261125' not in before
+assert m.read_bytes()==before;m.write_bytes(before+note)
+print('Published exact independent progress and technical lessons')

@@ -1,0 +1,39 @@
+linux-gate-installed-role/DIAG-P6-CORE-PORTAL-6648-TEST-20261125--role-e694271f3aa3007d33c21f979a0425bc/source/work/scripts/linux_gate.py", line 9022, in _root_role_case
+    report = cast("dict[str, Any]", _trade_portal_control_module().run())
+                                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/scratch/linux-gate-installed-role/DIAG-P6-CORE-PORTAL-6648-TEST-20261125--role-e694271f3aa3007d33c21f979a0425bc/source/work/scripts/linux_trade_portal_control.py", line 1497, in run
+    window_report = _retire_graph(
+        custody,
+    ...<11 lines>...
+        default_layout=default_layout,
+    )
+  File "/scratch/linux-gate-installed-role/DIAG-P6-CORE-PORTAL-6648-TEST-20261125--role-e694271f3aa3007d33c21f979a0425bc/source/work/scripts/linux_trade_portal_control.py", line 1270, in _retire_graph
+    raise primary from BaseExceptionGroup("retirement", errors)
+  File "/scratch/linux-gate-installed-role/DIAG-P6-CORE-PORTAL-6648-TEST-20261125--role-e694271f3aa3007d33c21f979a0425bc/source/work/scripts/linux_trade_portal_control.py", line 1199, in _retire_graph
+    default_layout.retire(owner, cleanup)
+    ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "/scratch/linux-gate-installed-role/DIAG-P6-CORE-PORTAL-6648-TEST-20261125--role-e694271f3aa3007d33c21f979a0425bc/source/work/scripts/linux_default_ca_control.py", line 163, in retire
+    self.control.close_all(actions, sys.exception())
+    ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/run/trader-trade-portal-control/source/tests/unit/service/default_ca_native_controls.py", line 82, in close_all
+    raise primary from debt
+  File "/scratch/linux-gate-installed-role/DIAG-P6-CORE-PORTAL-6648-TEST-20261125--role-e694271f3aa3007d33c21f979a0425bc/source/work/scripts/linux_trade_portal_control.py", line 1447, in run
+    default_report = default_layout.run()
+  File "/scratch/linux-gate-installed-role/DIAG-P6-CORE-PORTAL-6648-TEST-20261125--role-e694271f3aa3007d33c21f979a0425bc/source/work/scripts/linux_default_ca_control.py", line 148, in run
+    return self.control.run_controls(self.custody)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+  File "/run/trader-trade-portal-control/source/tests/unit/service/default_ca_native_controls.py", line 799, in run_controls
+    first_leaf = _ready_handshake(ca, first_pid)
+  File "/run/trader-trade-portal-control/source/tests/unit/service/default_ca_native_controls.py", line 293, in _ready_handshake
+    result = _handshake(ca, portal, budget=budget)
+  File "/run/trader-trade-portal-control/source/tests/unit/service/default_ca_native_controls.py", line 256, in _handshake
+    budget.remaining()
+    ~~~~~~~~~~~~~~~~^^
+  File "/run/trader-trade-portal-control/source/deploy/router/portal_tls.py", line 107, in remaining
+    raise PortalTlsError("PORTAL_TLS_DEADLINE")
+deploy.router.portal_tls.PortalTlsError: PORTAL_TLS_DEADLINE
+DEFAULT_CA_NATIVE_RETIREMENT_UNCONFIRMED
+TRADE_PORTAL_RETIREMENT_UNCONFIRMED
+PortalTlsError
+ROOT_ROLE_CLEANUP_UNCONFIRMED
+RECEIPT PROVEN_CLEAN_AND_UNCHANGED 66488808e DIAG-P6-CORE-PORTAL-6648-TEST-20261125

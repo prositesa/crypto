@@ -1,0 +1,45 @@
+magic-value-comparison: Magic value used in comparison, consider replacing `2` with a constant variable
+  --> .cache\integration\p6-core-portal-host-import-01a20b61\v1\terminal-inspection\inspect_terminal.py:70:26
+   |
+68 |         return RECEIPTS / parts[-1]
+69 |     if parts[:1] == ("workflow",):
+70 |         if len(parts) == 2 and (
+   |                          ^
+71 |             parts[1] in WORKFLOW or re.fullmatch(r"during-unmeasured-[1-9][0-9]*\.json", parts[1])
+72 |         ):
+   |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `4` with a constant variable
+  --> .cache\integration\p6-core-portal-host-import-01a20b61\v1\terminal-inspection\inspect_terminal.py:75:27
+   |
+73 |             return OUTPUT / parts[1]
+74 |         if (
+75 |             len(parts) == 4
+   |                           ^
+76 |             and parts[1] == "native-raw"
+77 |             and re.fullmatch(r"run-[0-9]+", parts[2])
+   |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `2` with a constant variable
+  --> .cache\integration\p6-core-portal-host-import-01a20b61\v1\terminal-inspection\inspect_terminal.py:82:26
+   |
+80 |             return OUTPUT.joinpath(*parts[1:])
+81 |     if parts[:1] == ("linux-gate",):
+82 |         if len(parts) == 2 and parts[1] == "receipt.json":
+   |                          ^
+83 |             return FROZEN / ".cache/linux-gate" / LABEL / parts[1]
+84 |         if len(parts) == 3 and re.fullmatch(r"run-[0-9]+", parts[1]) and parts[2] in LEAVES:
+   |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `3` with a constant variable
+  --> .cache\integration\p6-core-portal-host-import-01a20b61\v1\terminal-inspection\inspect_terminal.py:84:26
+   |
+82 |         if len(parts) == 2 and parts[1] == "receipt.json":
+83 |             return FROZEN / ".cache/linux-gate" / LABEL / parts[1]
+84 |         if len(parts) == 3 and re.fullmatch(r"run-[0-9]+", parts[1]) and parts[2] in LEAVES:
+   |                          ^
+85 |             return FROZEN.joinpath(".cache/linux-gate", LABEL, *parts[1:])
+86 |     return None
+   |
+
+Found 4 errors.

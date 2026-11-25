@@ -1,0 +1,555 @@
+{
+  "head": "f808ca3d8984d5fab41b70da134597673d59ca99",
+  "records": {
+    "B": {
+      "label": "DIAG-P5-JOB-f808ca-B",
+      "exit": 1,
+      "archive_sha256": "6e26201d04bbe32c962c1c5b55f30da883a04fb5fff41f092abcc60f1e405196",
+      "outcomes": {
+        "failed": 1
+      },
+      "runner_seconds": 32.6,
+      "failures": [
+        {
+          "id": "tests/unit/service/test_native_paper_fill_protection.py::test_delayed_fill_reaches_durable_cover_or_flat",
+          "kind": "failed",
+          "fingerprint": "a33b4687319057acd6cae9408278f0456a3c949f1092aec792fa6d31a7a27727",
+          "lines": [
+            "E   trader.risk.memory_store.InvalidCommit: PAPER_PROTECTION_VERIFIED_COVER_OR_FLAT_STILL_OWED"
+          ]
+        }
+      ],
+      "owned_frozen_removed": true,
+      "async_spans": {
+        "begin_stage": {
+          "completed": 1,
+          "errors": 0,
+          "started": 1,
+          "thread_cpu_ns": "UNKNOWN_ASYNC",
+          "wall_ns_inclusive": 16323668
+        },
+        "commit_primary_observed": {
+          "completed": 1,
+          "errors": 0,
+          "started": 1,
+          "thread_cpu_ns": "UNKNOWN_ASYNC",
+          "wall_ns_inclusive": 629605068
+        },
+        "protect_primary": {
+          "completed": 1,
+          "errors": 1,
+          "started": 1,
+          "thread_cpu_ns": "UNKNOWN_ASYNC",
+          "wall_ns_inclusive": 4375646402
+        },
+        "read_origin": {
+          "completed": 1,
+          "errors": 0,
+          "started": 1,
+          "thread_cpu_ns": "UNKNOWN_ASYNC",
+          "wall_ns_inclusive": 277231337
+        },
+        "retire_stage": {
+          "completed": 1,
+          "errors": 0,
+          "started": 1,
+          "thread_cpu_ns": "UNKNOWN_ASYNC",
+          "wall_ns_inclusive": 421856
+        },
+        "trade_reception": {
+          "completed": 1,
+          "errors": 1,
+          "started": 1,
+          "thread_cpu_ns": "UNKNOWN_ASYNC",
+          "wall_ns_inclusive": 5006333891
+        }
+      },
+      "errors": [
+        {
+          "kind": "place",
+          "type": "RepositoryConflictError",
+          "message": "PAPER_PROTECTION_PHYSICAL_READ_DEADLINE_EXPIRED",
+          "trace": [
+            {
+              "line": 127,
+              "name": "_work",
+              "path": "/work/src/trader/store/writer_thread.py"
+            },
+            {
+              "line": 859,
+              "name": "<lambda>",
+              "path": "/work/src/trader/sys/service/paper_protection_source.py"
+            },
+            {
+              "line": 2779,
+              "name": "_publish_native_protection_checkpoint",
+              "path": "/work/src/trader/store/repos/paper.py"
+            },
+            {
+              "line": 1304,
+              "name": "publish_checkpoint",
+              "path": "/work/src/trader/store/repos/paper_protection.py"
+            },
+            {
+              "line": 1823,
+              "name": "observed_sync",
+              "path": "/work/tests/unit/service/test_native_paper_fill_protection.py"
+            },
+            {
+              "line": 2668,
+              "name": "_sync",
+              "path": "/work/src/trader/store/repos/paper.py"
+            },
+            {
+              "line": 2639,
+              "name": "_fingerprint",
+              "path": "/work/src/trader/store/repos/paper.py"
+            },
+            {
+              "line": 655,
+              "name": "query",
+              "path": "/work/src/trader/store/connection.py"
+            },
+            {
+              "line": 574,
+              "name": "check_read_budget",
+              "path": "/work/src/trader/store/connection.py"
+            },
+            {
+              "line": 133,
+              "name": "check",
+              "path": "/work/src/trader/store/repos/paper_protection.py"
+            }
+          ]
+        },
+        {
+          "kind": "guard_exception",
+          "type": "RepositoryConflictError",
+          "message": "PAPER_PROTECTION_PHYSICAL_READ_DEADLINE_EXPIRED",
+          "trace": [
+            {
+              "line": 127,
+              "name": "_work",
+              "path": "/work/src/trader/store/writer_thread.py"
+            },
+            {
+              "line": 859,
+              "name": "<lambda>",
+              "path": "/work/src/trader/sys/service/paper_protection_source.py"
+            },
+            {
+              "line": 2779,
+              "name": "_publish_native_protection_checkpoint",
+              "path": "/work/src/trader/store/repos/paper.py"
+            },
+            {
+              "line": 1304,
+              "name": "publish_checkpoint",
+              "path": "/work/src/trader/store/repos/paper_protection.py"
+            },
+            {
+              "line": 1823,
+              "name": "observed_sync",
+              "path": "/work/tests/unit/service/test_native_paper_fill_protection.py"
+            },
+            {
+              "line": 2668,
+              "name": "_sync",
+              "path": "/work/src/trader/store/repos/paper.py"
+            },
+            {
+              "line": 2639,
+              "name": "_fingerprint",
+              "path": "/work/src/trader/store/repos/paper.py"
+            },
+            {
+              "line": 655,
+              "name": "query",
+              "path": "/work/src/trader/store/connection.py"
+            },
+            {
+              "line": 574,
+              "name": "check_read_budget",
+              "path": "/work/src/trader/store/connection.py"
+            },
+            {
+              "line": 133,
+              "name": "check",
+              "path": "/work/src/trader/store/repos/paper_protection.py"
+            }
+          ]
+        }
+      ]
+    },
+    "NB": {
+      "label": "DIAG-P5-JOB-f808ca-NB",
+      "exit": 1,
+      "archive_sha256": "3c10a1f37599e23c79cd145941bc927931da5bc90fa782626fb8bfa69a15da4d",
+      "outcomes": {
+        "failed": 1
+      },
+      "runner_seconds": 104.2,
+      "failures": [
+        {
+          "id": "tests/unit/service/test_native_paper_fill_protection.py::test_delayed_fill_reaches_durable_cover_or_flat",
+          "kind": "failed",
+          "fingerprint": "a33b4687319057acd6cae9408278f0456a3c949f1092aec792fa6d31a7a27727",
+          "lines": [
+            "E   trader.risk.memory_store.InvalidCommit: PAPER_PROTECTION_VERIFIED_COVER_OR_FLAT_STILL_OWED"
+          ]
+        }
+      ],
+      "owned_frozen_removed": true,
+      "async_spans": {
+        "begin_stage": {
+          "completed": 1,
+          "errors": 0,
+          "started": 1,
+          "thread_cpu_ns": "UNKNOWN_ASYNC",
+          "wall_ns_inclusive": 157673512
+        },
+        "commit_primary_observed": {
+          "completed": 1,
+          "errors": 0,
+          "started": 1,
+          "thread_cpu_ns": "UNKNOWN_ASYNC",
+          "wall_ns_inclusive": 2534429294
+        },
+        "protect_primary": {
+          "completed": 1,
+          "errors": 1,
+          "started": 1,
+          "thread_cpu_ns": "UNKNOWN_ASYNC",
+          "wall_ns_inclusive": 2638670046
+        },
+        "read_origin": {
+          "completed": 1,
+          "errors": 0,
+          "started": 1,
+          "thread_cpu_ns": "UNKNOWN_ASYNC",
+          "wall_ns_inclusive": 1366158562
+        },
+        "retire_stage": {
+          "completed": 1,
+          "errors": 0,
+          "started": 1,
+          "thread_cpu_ns": "UNKNOWN_ASYNC",
+          "wall_ns_inclusive": 1396402
+        },
+        "trade_reception": {
+          "completed": 1,
+          "errors": 1,
+          "started": 1,
+          "thread_cpu_ns": "UNKNOWN_ASYNC",
+          "wall_ns_inclusive": 5177558518
+        }
+      },
+      "errors": [
+        {
+          "kind": "guard_exception",
+          "type": "RepositoryConflictError",
+          "message": "PAPER_PROTECTION_PHYSICAL_READ_DEADLINE_EXPIRED",
+          "trace": [
+            {
+              "line": 859,
+              "name": "<lambda>",
+              "path": "/data/test-runs/DIAG-P5-JOB-f808ca-NB-20261125T044359Z/B/work/src/trader/sys/service/paper_protection_source.py"
+            },
+            {
+              "line": 2779,
+              "name": "_publish_native_protection_checkpoint",
+              "path": "/data/test-runs/DIAG-P5-JOB-f808ca-NB-20261125T044359Z/B/work/src/trader/store/repos/paper.py"
+            },
+            {
+              "line": 1201,
+              "name": "publish_checkpoint",
+              "path": "/data/test-runs/DIAG-P5-JOB-f808ca-NB-20261125T044359Z/B/work/src/trader/store/repos/paper_protection.py"
+            },
+            {
+              "line": 564,
+              "name": "check_checkpoint",
+              "path": "/data/test-runs/DIAG-P5-JOB-f808ca-NB-20261125T044359Z/B/work/src/trader/store/repos/paper_protection.py"
+            },
+            {
+              "line": 391,
+              "name": "_protection_origin_at",
+              "path": "/data/test-runs/DIAG-P5-JOB-f808ca-NB-20261125T044359Z/B/work/src/trader/store/repos/paper_protection.py"
+            },
+            {
+              "line": 2378,
+              "name": "_event",
+              "path": "/data/test-runs/DIAG-P5-JOB-f808ca-NB-20261125T044359Z/B/work/src/trader/store/repos/paper_risk.py"
+            },
+            {
+              "line": 75,
+              "name": "read_events",
+              "path": "/data/test-runs/DIAG-P5-JOB-f808ca-NB-20261125T044359Z/B/work/src/trader/store/repos/events.py"
+            },
+            {
+              "line": 655,
+              "name": "query",
+              "path": "/data/test-runs/DIAG-P5-JOB-f808ca-NB-20261125T044359Z/B/work/src/trader/store/connection.py"
+            },
+            {
+              "line": 574,
+              "name": "check_read_budget",
+              "path": "/data/test-runs/DIAG-P5-JOB-f808ca-NB-20261125T044359Z/B/work/src/trader/store/connection.py"
+            },
+            {
+              "line": 133,
+              "name": "check",
+              "path": "/data/test-runs/DIAG-P5-JOB-f808ca-NB-20261125T044359Z/B/work/src/trader/store/repos/paper_protection.py"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "all_terminal_archived_owned_cleanup": true,
+  "native_load": {
+    "complete": false,
+    "successful_samples": 5,
+    "timeout_incomplete": true,
+    "attribution": "UNKNOWN",
+    "original_samples": [
+      {
+        "utc": "2026-11-25T04:43:46.763455+00:00",
+        "phase": "running_receipt",
+        "exit": 0,
+        "ssh_host": "trader@172.31.0.2",
+        "scope": "READ_ONLY_PRODUCTION_VIEW_OF_SHARED_ROUTER_LOAD_NO_TESTS_OR_WRITES",
+        "loadavg_semantics": "shared host view; not attribution to the target test",
+        "cgroup_semantics": "production container cgroup only; not a whole-router CPU measure",
+        "observation": {
+          "machine": "aarch64",
+          "cpu_count": 16,
+          "samples": {
+            "/proc/loadavg": {
+              "status": "READ",
+              "text": "1.30 1.86 1.99 2/376 12175\n"
+            },
+            "/proc/uptime": {
+              "status": "READ",
+              "text": "315825.05 4873579.73\n"
+            },
+            "/proc/pressure/cpu": {
+              "status": "UNAVAILABLE",
+              "error_type": "FileNotFoundError",
+              "errno": 2
+            },
+            "/proc/pressure/io": {
+              "status": "UNAVAILABLE",
+              "error_type": "FileNotFoundError",
+              "errno": 2
+            },
+            "/sys/fs/cgroup/cpu.stat": {
+              "status": "READ",
+              "text": "usage_usec 108452036310\nuser_usec 97302971496\nsystem_usec 11149064813\nnr_periods 0\nnr_throttled 0\nthrottled_usec 0\n"
+            },
+            "/sys/fs/cgroup/memory.current": {
+              "status": "READ",
+              "text": "12846321664\n"
+            },
+            "/proc/meminfo": {
+              "status": "READ",
+              "text": "MemTotal:       16409944 kB\nMemAvailable:   13940296 kB\nSwapTotal:             0 kB\nSwapFree:              0 kB"
+            }
+          }
+        }
+      },
+      {
+        "utc": "2026-11-25T04:43:57.233098+00:00",
+        "phase": "running_receipt",
+        "exit": 0,
+        "ssh_host": "trader@172.31.0.2",
+        "scope": "READ_ONLY_PRODUCTION_VIEW_OF_SHARED_ROUTER_LOAD_NO_TESTS_OR_WRITES",
+        "loadavg_semantics": "shared host view; not attribution to the target test",
+        "cgroup_semantics": "production container cgroup only; not a whole-router CPU measure",
+        "observation": {
+          "machine": "aarch64",
+          "cpu_count": 16,
+          "samples": {
+            "/proc/loadavg": {
+              "status": "READ",
+              "text": "1.84 1.92 2.01 3/390 12183\n"
+            },
+            "/proc/uptime": {
+              "status": "READ",
+              "text": "315853.07 4873980.18\n"
+            },
+            "/proc/pressure/cpu": {
+              "status": "UNAVAILABLE",
+              "error_type": "FileNotFoundError",
+              "errno": 2
+            },
+            "/proc/pressure/io": {
+              "status": "UNAVAILABLE",
+              "error_type": "FileNotFoundError",
+              "errno": 2
+            },
+            "/sys/fs/cgroup/cpu.stat": {
+              "status": "READ",
+              "text": "usage_usec 108479257300\nuser_usec 97325704863\nsystem_usec 11153552436\nnr_periods 0\nnr_throttled 0\nthrottled_usec 0\n"
+            },
+            "/sys/fs/cgroup/memory.current": {
+              "status": "READ",
+              "text": "12546973696\n"
+            },
+            "/proc/meminfo": {
+              "status": "READ",
+              "text": "MemTotal:       16409944 kB\nMemAvailable:   13797584 kB\nSwapTotal:             0 kB\nSwapFree:              0 kB"
+            }
+          }
+        }
+      },
+      {
+        "utc": "2026-11-25T04:44:25.252977+00:00",
+        "phase": "running_receipt",
+        "exit": 0,
+        "ssh_host": "trader@172.31.0.2",
+        "scope": "READ_ONLY_PRODUCTION_VIEW_OF_SHARED_ROUTER_LOAD_NO_TESTS_OR_WRITES",
+        "loadavg_semantics": "shared host view; not attribution to the target test",
+        "cgroup_semantics": "production container cgroup only; not a whole-router CPU measure",
+        "observation": {
+          "machine": "aarch64",
+          "cpu_count": 16,
+          "samples": {
+            "/proc/loadavg": {
+              "status": "READ",
+              "text": "1.94 1.94 2.02 4/392 12188\n"
+            },
+            "/proc/uptime": {
+              "status": "READ",
+              "text": "315863.93 4874127.03\n"
+            },
+            "/proc/pressure/cpu": {
+              "status": "UNAVAILABLE",
+              "error_type": "FileNotFoundError",
+              "errno": 2
+            },
+            "/proc/pressure/io": {
+              "status": "UNAVAILABLE",
+              "error_type": "FileNotFoundError",
+              "errno": 2
+            },
+            "/sys/fs/cgroup/cpu.stat": {
+              "status": "READ",
+              "text": "usage_usec 108490435454\nuser_usec 97334113925\nsystem_usec 11156321529\nnr_periods 0\nnr_throttled 0\nthrottled_usec 0\n"
+            },
+            "/sys/fs/cgroup/memory.current": {
+              "status": "READ",
+              "text": "12743221248\n"
+            },
+            "/proc/meminfo": {
+              "status": "READ",
+              "text": "MemTotal:       16409944 kB\nMemAvailable:   13719628 kB\nSwapTotal:             0 kB\nSwapFree:              0 kB"
+            }
+          }
+        }
+      },
+      {
+        "utc": "2026-11-25T04:44:36.115338+00:00",
+        "phase": "running_receipt",
+        "exit": 0,
+        "ssh_host": "trader@172.31.0.2",
+        "scope": "READ_ONLY_PRODUCTION_VIEW_OF_SHARED_ROUTER_LOAD_NO_TESTS_OR_WRITES",
+        "loadavg_semantics": "shared host view; not attribution to the target test",
+        "cgroup_semantics": "production container cgroup only; not a whole-router CPU measure",
+        "observation": {
+          "machine": "aarch64",
+          "cpu_count": 16,
+          "samples": {
+            "/proc/loadavg": {
+              "status": "READ",
+              "text": "2.52 2.08 2.06 3/404 12193\n"
+            },
+            "/proc/uptime": {
+              "status": "READ",
+              "text": "315890.92 4874506.65\n"
+            },
+            "/proc/pressure/cpu": {
+              "status": "UNAVAILABLE",
+              "error_type": "FileNotFoundError",
+              "errno": 2
+            },
+            "/proc/pressure/io": {
+              "status": "UNAVAILABLE",
+              "error_type": "FileNotFoundError",
+              "errno": 2
+            },
+            "/sys/fs/cgroup/cpu.stat": {
+              "status": "READ",
+              "text": "usage_usec 108512130410\nuser_usec 97351810330\nsystem_usec 11160320079\nnr_periods 0\nnr_throttled 0\nthrottled_usec 0\n"
+            },
+            "/sys/fs/cgroup/memory.current": {
+              "status": "READ",
+              "text": "12637134848\n"
+            },
+            "/proc/meminfo": {
+              "status": "READ",
+              "text": "MemTotal:       16409944 kB\nMemAvailable:   13649592 kB\nSwapTotal:             0 kB\nSwapFree:              0 kB"
+            }
+          }
+        }
+      },
+      {
+        "utc": "2026-11-25T04:45:03.106030+00:00",
+        "phase": "running_receipt",
+        "exit": 0,
+        "ssh_host": "trader@172.31.0.2",
+        "scope": "READ_ONLY_PRODUCTION_VIEW_OF_SHARED_ROUTER_LOAD_NO_TESTS_OR_WRITES",
+        "loadavg_semantics": "shared host view; not attribution to the target test",
+        "cgroup_semantics": "production container cgroup only; not a whole-router CPU measure",
+        "observation": {
+          "machine": "aarch64",
+          "cpu_count": 16,
+          "samples": {
+            "/proc/loadavg": {
+              "status": "READ",
+              "text": "2.52 2.09 2.06 2/403 12200\n"
+            },
+            "/proc/uptime": {
+              "status": "READ",
+              "text": "315901.63 4874649.76\n"
+            },
+            "/proc/pressure/cpu": {
+              "status": "UNAVAILABLE",
+              "error_type": "FileNotFoundError",
+              "errno": 2
+            },
+            "/proc/pressure/io": {
+              "status": "UNAVAILABLE",
+              "error_type": "FileNotFoundError",
+              "errno": 2
+            },
+            "/sys/fs/cgroup/cpu.stat": {
+              "status": "READ",
+              "text": "usage_usec 108523856098\nuser_usec 97360819197\nsystem_usec 11163036901\nnr_periods 0\nnr_throttled 0\nthrottled_usec 0\n"
+            },
+            "/sys/fs/cgroup/memory.current": {
+              "status": "READ",
+              "text": "12837134336\n"
+            },
+            "/proc/meminfo": {
+              "status": "READ",
+              "text": "MemTotal:       16409944 kB\nMemAvailable:   13626328 kB\nSwapTotal:             0 kB\nSwapFree:              0 kB"
+            }
+          }
+        }
+      },
+      {
+        "utc": "2026-11-25T04:45:13.813380+00:00",
+        "phase": "running_receipt",
+        "exit": null,
+        "status": "TIMEOUT_INCOMPLETE",
+        "error_type": "TimeoutExpired",
+        "timeout_s": 25,
+        "ssh_host": "trader@172.31.0.2",
+        "observation": "UNKNOWN_NO_COMPLETE_SSH_RESPONSE",
+        "retried": false,
+        "original_timeout_re_raised": true
+      }
+    ]
+  },
+  "phase_acceptance": false
+}

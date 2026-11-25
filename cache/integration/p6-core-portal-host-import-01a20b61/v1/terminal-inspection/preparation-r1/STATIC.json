@@ -1,0 +1,47 @@
+{
+  "status": "TOOL_STATIC_RED",
+  "inspector_sha256": "dbf22b76e11a3565be1d5052ff80a529eabe5f04c31d382c8f9b1e6afb236e58",
+  "checks": [
+    {
+      "tool": "format",
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\pyproject.toml",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-host-import-01a20b61\\v1\\terminal-inspection\\inspect_terminal.py"
+      ],
+      "exit": 0
+    },
+    {
+      "tool": "ruff",
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\pyproject.toml",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-host-import-01a20b61\\v1\\terminal-inspection\\inspect_terminal.py"
+      ],
+      "exit": 1
+    },
+    {
+      "tool": "mypy",
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "mypy",
+        "--strict",
+        "--config-file",
+        "C:\\Users\\NSDAA\\CRYPTO\\pyproject.toml",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-host-import-01a20b61\\v1\\terminal-inspection\\mypy-cache",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-host-import-01a20b61\\v1\\terminal-inspection\\inspect_terminal.py"
+      ],
+      "exit": 0
+    }
+  ],
+  "AST_compile_only": true,
+  "inspector_or_active_job_read_or_product_runtime_execution": false,
+  "preparation_failure_preserved": "First direct Ruff commands used inherited inaccessible worktree cache; rerun here uses normal canonical cwd/config without rule waiver."
+}

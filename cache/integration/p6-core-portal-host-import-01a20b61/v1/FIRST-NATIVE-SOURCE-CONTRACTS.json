@@ -1,0 +1,28 @@
+{
+  "status": "READ_ONLY_FIRST_NATIVE_FAILURE_CONTRACT_FACTS_NOT_CAUSE_PROOF",
+  "head": "66488808ed24257d6cdec9c03cad1c82d576f023",
+  "first_trace": "run_controls799 -> _ready_handshake293 -> _handshake256 initial budget.remaining -> PortalTlsError PORTAL_TLS_DEADLINE",
+  "constructors": {
+    "WAIT_NS": "FUNCTIONAL_JOURNAL_WAIT_MS(30000) * 1000000",
+    "_budget": "Creates fresh actual kernel.NativeClock then tls.Budget(clock, clock.mono_ns()+duration_ns, lambda:False)",
+    "_ready_handshake": "Creates its own fresh _budget() after _running() returns; reuses same Budget across attempts",
+    "_running": "Separate2*WAIT_NS budget; RUNNING PID is original Supervisor fork witness, distinct from listener readiness",
+    "NativeClock": "Original standalone IMAGE boundary time.monotonic_ns/time.time_ns",
+    "tls.Budget.remaining": "PORTAL_TLS_DEADLINE covers invalid/negative/backward current mono, invalid deadline, now>=deadline or cancellation; actual numeric values were not recorded in failure",
+    "Owner": "Original unqualified None instance checked before effects; actual finite native control then creates existing tls.Owner with operation_timeout_ns=WAIT_NS and retirement_timeout_ns=WAIT_NS; no production default changed",
+    "NativeDefaultLayout": "Original Gate RolePrefixes/OwnedPrefix/children own staging and retirement; no new owner or cleanup route"
+  },
+  "actual_numeric_creation_elapsed_deadline_facts": "UNRECORDED; cannot derive latency/load/clock/listener root cause from generic refusal",
+  "child_backend_output_policy": "OwnedChild.drain intentionally discards arbitrary issuer/helper backend bytes rather than exposing private material; do not dump these buffers for diagnosis",
+  "first_source_contract_candidate": "Read/record only public numeric Budget creation/read/deadline/previous and existing public readiness/status/child terminal phase at native failure boundary, retaining first exception and every deadline; no source edit or new observation executed here",
+  "retirement": "Original log contains unconfirmed notes; original host receipt/sourceguard/cleanup disposition still pending finalization",
+  "source_sha256": {
+    "tests/unit/service/default_ca_native_controls.py": "d9f187fdeb91a9b66eeee56ff203597f51389d87fbf992f509265652f77b8f83",
+    "deploy/router/portal_tls.py": "52d0bed394d6e7f300d49fe28299f8e3bedcbbd18406ce4bbf3b2a07929068d4",
+    "deploy/router/supervisor.py": "6be4cdd907fe52eb545dc6dd3cb790f10fa7831f8f8e89d17c639c59d4d05c65",
+    "tests/support/journal_wait.py": "504cf0f16d05a226ad214ed830d2ee1439030100145ed4c1ceb69f074e9dc418",
+    "scripts/linux_default_ca_control.py": "ff1ad9d32ad85504339611143b874a46b97fbd0f44c5b41c4d5b24b98a8bf482",
+    "scripts/native_default_ca.py": "745a53f942dcccf3b648b52a6045206501ed9d6e80af09701ecae7ee003d7e36"
+  },
+  "SSH_or_runtime_or_tracked_change": false
+}

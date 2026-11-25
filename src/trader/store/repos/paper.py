@@ -140,6 +140,7 @@ from trader.store.repos.paper_risk import (
     PaperRiskPublication,
     PaperRiskRepository,
     VerifiedPrimaryQuery,
+    _dispatch_record_from_json,
     _native_system_journal_value,
     _PrimaryQueryFullData,
 )
@@ -706,6 +707,10 @@ class PaperRepository:
         self._risk: PaperRiskRepository | None = None
         self._risk_publication: PaperRiskPublication | None = None
         self._configuration_publication: PaperConfigurationPublication | None = None
+        self._protection_history: dict[
+            DispatchKey, list[tuple[int, paper_protection._ProtectionHistory]]
+        ] = {}
+        self._protection_history_head: str | None = None
         self._native_binding_lock = Lock()
         self._primary_query_deliveries: dict[NativePaperWork, _PrimaryQueryDelivery] = {}
         self._native_backend: NativePaperBackend | None = None
@@ -2690,6 +2695,8 @@ class PaperRepository:
         self._known = {}
         self._risk_publication = None
         self._configuration_publication = None
+        self._protection_history = {}
+        self._protection_history_head = None
 
     def _scopes(self, scope: VenueScope) -> tuple[VenueScope, ...]:
         return (scope, *self._financial_scopes)
@@ -2726,6 +2733,44 @@ class PaperRepository:
             if self._risk is not None:
                 self._risk.invalidate_primary_effect_index()
             raise
+
+    def _index_protection_history(
+        self, event: OutboxEvent, publication: PaperRiskPublication
+    ) -> None:
+        """Project only after the original physical Risk verifier accepted this row."""
+        value = publication.value
+        if value.dispatch_json is not None:
+            record = _dispatch_record_from_json(value.dispatch_json.encode("ascii"))
+            if record.key.purpose is DispatchPurpose.PRIMARY:
+                rows = self._protection_history.setdefault(record.key, [])
+                before = rows[-1][1] if rows else paper_protection._ProtectionHistory()
+                state = paper_protection._fold_protection_history(before, value)
+                if state != before:
+                    rows.append((event.sequence, state))
+        self._protection_history_head = event.event_id
+
+    def _protection_history_at(
+        self, writer: WriterConnection, key: DispatchKey, limit: int
+    ) -> paper_protection._ProtectionHistory | None:
+        current, journal = self._risk_publication, self._risk
+        if (
+            self._trust is None
+            or current is None
+            or journal is None
+            or current is not journal._publication
+            or current.event_id != self._protection_history_head
+            or self._after < limit
+        ):
+            return None
+        rows = self._protection_history.get(key, ())
+        index = bisect_right(rows, limit, key=lambda row: row[0]) - 1
+        state = rows[index][1] if index >= 0 else paper_protection._ProtectionHistory()
+        if state.error is not None:
+            return None
+        # Autocommit/read_budget does not pin a snapshot. Recheck at the reuse read.
+        if not self._trusted(writer, self._fingerprint(writer)):
+            return None
+        return state
 
     def _configuration_event(self, writer: WriterConnection, event: OutboxEvent) -> None:
         if self._risk is None or self.financial is None or self._financial_cut is None:
@@ -2837,6 +2882,7 @@ class PaperRepository:
             while events := read_events(writer, after=self._after, limit=_BATCH):
                 for event in events:
                     writer.check_read_budget()
+                    risk_publication: PaperRiskPublication | None = None
                     with (
                         nullcontext()
                         if journal is None
@@ -2862,7 +2908,7 @@ class PaperRepository:
                                     paper_protection.check_system_origin(
                                         self, writer, protection_text
                                     )
-                            self._risk_publication = self._risk.verify(
+                            risk_publication = self._risk.verify(
                                 writer,
                                 event,
                                 self._financial_cut,
@@ -2873,6 +2919,7 @@ class PaperRepository:
                                 observed_saved=self._primary_observed_saved(writer, event.payload),
                                 query_served=self._primary_query_saved(writer, event.payload),
                             )
+                            self._risk_publication = risk_publication
                         elif event.kind in {
                             PAPER_PRIMARY_EFFECT_COMPLETION_KIND,
                             PAPER_PRIMARY_EFFECT_COMPLETION_V2_KIND,
@@ -2889,6 +2936,8 @@ class PaperRepository:
                         elif event.kind == PAPER_CONFIGURATION_EVENT_KIND:
                             self._configuration_event(writer, event)
                         self._after = event.sequence
+                    if risk_publication is not None:
+                        self._index_protection_history(event, risk_publication)
             if self._risk is not None:
                 self._risk.check_complete(writer)
             if self.financial is not None and self._unpublished:

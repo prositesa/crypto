@@ -348,6 +348,39 @@ def _protection_observation_at(
     return observed, dispatch
 
 
+@dataclass(frozen=True, slots=True)
+class _ProtectionHistory:
+    """A fold of verified historical DATA, never current protection authority."""
+
+    plan: str | None = None
+    first: int | None = None
+    order: str | None = None
+    error: str | None = None
+
+
+def _fold_protection_history(
+    before: _ProtectionHistory, value: PaperRiskEvent
+) -> _ProtectionHistory:
+    state = before if value.order_json is None else replace(before, order=value.order_json)
+    if state.error is not None or value.plan_origin_json is None:
+        return state
+    document = loads_strict(value.plan_origin_json.encode("ascii"))
+    if type(document) is not dict:
+        return replace(state, error="PAPER_PROTECTION_ORIGINAL_PLAN_REQUIRED")
+    if document.get("format") == "trader.native-plan-origin.v1":
+        if state.plan is not None and state.plan != value.plan_origin_json:
+            return replace(state, error="PAPER_PROTECTION_ORIGINAL_PLAN_CHANGED")
+        return replace(state, plan=value.plan_origin_json)
+    if document.get("format") == "trader.native-paper-primary-observed.v1":
+        origin = _native_primary_observed_origin(value, document)
+        if state.first is None and loads_strict(origin["fill_ids_json"].encode("ascii")):
+            evidence = TypeAdapter(OrderEvidence).validate_json(
+                origin["evidence_json"], strict=True
+            )
+            return replace(state, first=evidence.observed_mono_ns)
+    return state
+
+
 def _protection_origin_at(  # noqa: C901, PLR0912, PLR0915 -- Replay calls only after original journal predecessors are installed.
     paper: PaperRepository,
     writer: WriterConnection,
@@ -382,40 +415,46 @@ def _protection_origin_at(  # noqa: C901, PLR0912, PLR0915 -- Replay calls only 
     limit = head.sequence if at_sequence is None else at_sequence
     if limit > head.sequence:
         raise AuditIntegrityError("PAPER_PROTECTION_FUTURE_SOURCE_REFUSED")
-    rows = writer.query(
-        "SELECT event_id FROM event_outbox WHERE kind=? AND seq<=? ORDER BY seq",
-        (PAPER_RISK_EVENT_KIND, limit),
-    )
-    plan: str | None = None
-    first: int | None = None
-    for row in read_items(writer, rows):
-        if len(row) != 1 or type(row[0]) is not str:
-            raise AuditIntegrityError("PAPER_PROTECTION_ORIGINAL_EVENT_REQUIRED")
-        prior_event = journal._event(writer, row[0])
-        prior = PaperRiskEvent.from_bytes(canonical_bytes(prior_event.payload))
-        if prior.dispatch_json is None:
-            continue
-        previous = _dispatch_record_from_json(prior.dispatch_json.encode("ascii"))
-        if previous.key != dispatch.key:
-            continue
-        if prior.order_json is not None:
-            order = TypeAdapter(OrderRecord).validate_json(prior.order_json, strict=True)
-        if prior.plan_origin_json is None:
-            continue
-        document = loads_strict(prior.plan_origin_json.encode("ascii"))
-        if type(document) is not dict:
-            raise AuditIntegrityError("PAPER_PROTECTION_ORIGINAL_PLAN_REQUIRED")
-        if document.get("format") == "trader.native-plan-origin.v1":
-            if plan is not None and plan != prior.plan_origin_json:
-                raise AuditIntegrityError("PAPER_PROTECTION_ORIGINAL_PLAN_CHANGED")
-            plan = prior.plan_origin_json
-        elif document.get("format") == "trader.native-paper-primary-observed.v1":
-            origin = _native_primary_observed_origin(prior, document)
-            if first is None and loads_strict(origin["fill_ids_json"].encode("ascii")):
-                evidence = TypeAdapter(OrderEvidence).validate_json(
-                    origin["evidence_json"], strict=True
-                )
-                first = evidence.observed_mono_ns
+    history = paper._protection_history_at(writer, dispatch.key, limit)
+    if history is None:
+        rows = writer.query(
+            "SELECT event_id FROM event_outbox WHERE kind=? AND seq<=? ORDER BY seq",
+            (PAPER_RISK_EVENT_KIND, limit),
+        )
+        plan: str | None = None
+        first: int | None = None
+        for row in read_items(writer, rows):
+            if len(row) != 1 or type(row[0]) is not str:
+                raise AuditIntegrityError("PAPER_PROTECTION_ORIGINAL_EVENT_REQUIRED")
+            prior_event = journal._event(writer, row[0])
+            prior = PaperRiskEvent.from_bytes(canonical_bytes(prior_event.payload))
+            if prior.dispatch_json is None:
+                continue
+            previous = _dispatch_record_from_json(prior.dispatch_json.encode("ascii"))
+            if previous.key != dispatch.key:
+                continue
+            if prior.order_json is not None:
+                order = TypeAdapter(OrderRecord).validate_json(prior.order_json, strict=True)
+            if prior.plan_origin_json is None:
+                continue
+            document = loads_strict(prior.plan_origin_json.encode("ascii"))
+            if type(document) is not dict:
+                raise AuditIntegrityError("PAPER_PROTECTION_ORIGINAL_PLAN_REQUIRED")
+            if document.get("format") == "trader.native-plan-origin.v1":
+                if plan is not None and plan != prior.plan_origin_json:
+                    raise AuditIntegrityError("PAPER_PROTECTION_ORIGINAL_PLAN_CHANGED")
+                plan = prior.plan_origin_json
+            elif document.get("format") == "trader.native-paper-primary-observed.v1":
+                origin = _native_primary_observed_origin(prior, document)
+                if first is None and loads_strict(origin["fill_ids_json"].encode("ascii")):
+                    evidence = TypeAdapter(OrderEvidence).validate_json(
+                        origin["evidence_json"], strict=True
+                    )
+                    first = evidence.observed_mono_ns
+    else:
+        plan, first = history.plan, history.first
+        if history.order is not None:
+            order = TypeAdapter(OrderRecord).validate_json(history.order, strict=True)
     if plan is None or first is None:
         raise AuditIntegrityError("PAPER_PROTECTION_ORIGINAL_PLAN_FIRST_FILL_REQUIRED")
     document = loads_strict(plan.encode("ascii"))

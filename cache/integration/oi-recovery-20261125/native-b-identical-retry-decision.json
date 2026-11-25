@@ -1,0 +1,20 @@
+{
+  "format": 1,
+  "source_head": "e379c2d07905d1d5e20f5fb135d6d48e434e78cc",
+  "failed_label": "QUAL-OI-E379C2-NATIVE-B",
+  "failed_archive_sha256": "417a44bd20c0838f53cf085073cfffd053fd12661794528f81d246cd6a9491ce",
+  "actual_pytest_exit": -11,
+  "actual_pytest_seconds": 1196.1,
+  "pytest_report": null,
+  "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+  "frozen_worktree_removed": true,
+  "official_router_owned_run_removed": true,
+  "scope": ["tests/architecture", "tests/unit/deploy/test_tape_recorder_restart.py", "tests/unit/scaffold/test_tape_statistics_recovery.py"],
+  "target": "test3",
+  "decision": "ONE_IDENTICAL_OFFICIAL_FAILED_LEG_RETRY_WITH_CAUSE_UNCERTAIN",
+  "basis": "Actual SIGSEGV, not a judged test failure. Prior full GREEN native jobs on the same Python3.14.8/aarch64/venv key and comparable RSS had the same120s AST timeout/invalid-frame diagnostics. They do not excuse current RED; they support one unchanged retry after confirmed terminal cleanup.",
+  "retry_label": "QUAL-OI-E379C2-NATIVE-B-R2",
+  "source_scope_deadlines_image_or_target_changed": false,
+  "other_three_GREEN_legs_reused": true,
+  "production_deployment_still_blocked_until_actual_required_GREEN": true
+}

@@ -25,7 +25,10 @@ for target in ("X86", "NATIVE"):
                         summary = json.loads(archive.read(names[0]))
                         step = summary.get("steps", {}).get("pytest-" + leg, {})
                         row["seconds"] = step.get("seconds")
-                        row["outcomes"] = step.get("report", {}).get("outcomes")
+                        report = step.get("report")
+                        row["outcomes"] = report.get("outcomes") if report is not None else None
+                        row["pytest_exit"] = step.get("exit")
+                        row["report_written"] = report is not None
             output["legs"][label] = row
         else:
             log = CANON / ".cache/integration/receipts" / (label + ".stdout.txt")

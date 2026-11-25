@@ -1,0 +1,23 @@
+ambiguous-unicode-character-comment: Comment contains ambiguous `’` (RIGHT SINGLE QUOTATION MARK). Did you mean ``` (GRAVE ACCENT)?
+   --> src\trader\sys\service\paper_financial_source.py:501:44
+    |
+499 | @dataclass(frozen=True, slots=True)
+500 | class _EconomicBinding:
+501 |     # Do not create global weak-key valueâ†’Sourceâ†’actor/plan/price-key cycles.
+    |                                            ^
+502 |     # Actual operation loans retain these owners strongly only through reap.
+503 |     records_ref: weakref.ReferenceType[object]
+    |
+
+ambiguous-unicode-character-comment: Comment contains ambiguous `’` (RIGHT SINGLE QUOTATION MARK). Did you mean ``` (GRAVE ACCENT)?
+   --> src\trader\sys\service\paper_financial_source.py:501:53
+    |
+499 | @dataclass(frozen=True, slots=True)
+500 | class _EconomicBinding:
+501 |     # Do not create global weak-key valueâ†’Sourceâ†’actor/plan/price-key cycles.
+    |                                                     ^
+502 |     # Actual operation loans retain these owners strongly only through reap.
+503 |     records_ref: weakref.ReferenceType[object]
+    |
+
+Found 2 errors.

@@ -1,0 +1,12 @@
+blind-except: Do not catch blind exception: `BaseException`
+    --> src\trader\sys\service\paper_financial_source.py:3671:20
+     |
+3669 |                 _origin, binding = _bound(self)
+3670 |                 await self._quiesce_primary_stage(binding)
+3671 |             except BaseException as cleanup:
+     |                    ^^^^^^^^^^^^^
+3672 |                 completed.operation.binding.failures.append(cleanup)
+3673 |                 error.add_note("PAPER_PRIMARY_DELIVERY_QUERY_RETIREMENT: " + type(cleanup).__name__)
+     |
+
+Found 1 error.

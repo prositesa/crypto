@@ -2727,3 +2727,8 @@ Official pre-gate caught a new child fixture copying a500ms product Store wait a
 ### P5-CONSTRUCTED-EVENT-SAME-JOB-REPLAY-20261125
 
 The actual SYSTEM/JOURNAL job constructs a validated18-required-field event, serializes it, commits FULL and then reads those exact physical bytes back in the same existing job. Prime only the existing pure-byte decode entry with an independent constructed-model copy; no original mutable effects/fields-set is retained as a shared return. All physical/current/FULL/graph checks and external strict parsing remain. Same-module inverse and genuine SQL/audit/rollback/copy/invalid-raw control accompany it. Two first scoped copies/one hit copy/one outside serializer copy are real costs; no isolated saving or5s acceptance is inferred. Original nativeRED remains.
+
+
+### P5-FUNCTIONAL-WAIT-LAYOUT-20261125
+
+Replacing a short copied500ms literal with the correct functional constant made one child-call line116columns. The official pre-gate correctly rejected only Ruff E501/format; Mypy/FENCE/other10files passed. Use its exact two-line formatting proposal and prove whole-module AST equality before the next current check. No runtime or original product limit changed; never label the original RED as GREEN.

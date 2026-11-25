@@ -30,7 +30,7 @@ def test_default_paper_campaign_refuses_live_before_dispatch_or_external_write(
                 initial = case.runtime.require_started_repository().machine_snapshot()
                 intent = execution_cases._actual_new_intent(case.execution)
                 document = dict(intent)
-                document["book"] = RiskBook.LIVE
+                document["book"] = RiskBook("LIVE")
                 live = TradeIntent.model_validate(document, strict=True)
                 with pytest.raises(
                     NativePaperExecutionUnavailable,

@@ -40,7 +40,7 @@ def test_ioc_same_files_recovery_preserves_terminal_and_never_resends_primary(
                     terminal.intent, deadline_ns=restored.deadline()
                 )
                 assert report.status is ExecStatus.DUPLICATE
-                assert report.code is RiskCode.DUPLICATE_INTENT
+                assert report.code is RiskCode("RISK.DUPLICATE_INTENT")
                 await assert_same_primary(restored, terminal)
             assert_public_loopback_only(actual.trace)
 

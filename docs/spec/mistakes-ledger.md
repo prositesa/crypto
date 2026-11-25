@@ -2717,3 +2717,8 @@ The real Writer authorizer correctly refused the new audit binding test UPDATE b
 ### P5-E19-REAL-PROCESS-WITNESS-AND-HONEST-COVERAGE-20261125
 
 An in-process SimulatedCrash or Store-only child is not original E19 real child-Core/venue acceptance. New original fixtures keep actual parent FakeBinance/TLS/request-log outside both killed/restarted child processes, real pidfd SIGKILL, FULL/native Risk/DbJournal/OMS and physical same-file identities with no duplicate/false-not-sent oracles. Separate default PAPER scenarios assert physical concurrency/terminal/containment, not renamed unit-test calls. Five crash boundaries and isolated20/200 same-file pairs do not close missing CP4/4s/repair/filled Guard/protect-first/full campaign/switch/golden/shared-DB200/power-clock obligations; all remain explicit OPEN and no skip/xfail erases known S9 failure. New runtime is required before any credit.
+
+
+### P5-E19-SETUP-WAIT-AND-INDEPENDENT-INPUTS-20261125
+
+Official pre-gate caught a new child fixture copying a500ms product Store wait and four new unpinned enum subject constants. New real-process setup uses FUNCTIONAL_JOURNAL_WAIT_MS, while original product/handoff/protection limits remain unchanged. Construct IOC/LIVE/RISK.DUPLICATE_INTENT from independent literal schema values in new fixture/oracles; preserve every expected result. Existing automated pre-gate guards refused before runtime; original RED1ee4f43f retained.

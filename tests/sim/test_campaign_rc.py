@@ -37,7 +37,7 @@ def test_rc_ft20_concurrent_duplicate_keeps_one_physical_primary(
                     case.bootstrap.submit_paper(terminal.intent, deadline_ns=deadline),
                     case.bootstrap.submit_paper(terminal.intent, deadline_ns=deadline),
                 )
-                expected = (ExecStatus.DUPLICATE, RiskCode.DUPLICATE_INTENT)
+                expected = (ExecStatus.DUPLICATE, RiskCode("RISK.DUPLICATE_INTENT"))
                 assert (first.status, first.code) == expected
                 assert (second.status, second.code) == expected
                 await assert_same_primary(case, terminal)

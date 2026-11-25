@@ -115,7 +115,7 @@ def open_risk(directory: Path, serial: int, *, restore: bool) -> Iterator[Handof
     runtime = ExecutionStoreRuntime(clock, journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
     try:
         runtime.open_writer(
-            core_database_settings(directory, busy_timeout_ms=500), wait_for_dead_holder=True
+            core_database_settings(directory, busy_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS), wait_for_dead_holder=True
         )
         durable = DurableRiskPublication(
             runtime.journal.owner,

@@ -206,7 +206,7 @@ async def submit_ioc(case: Campaign) -> Terminal:
     # Same genuine positive sizing as the current default fixture: Risk still sizes/clips.
     intent = execution_cases._actual_new_intent(case.execution, risk_fraction="0.0003")
     document = dict(intent)
-    document["time_in_force"] = TimeInForce.IOC
+    document["time_in_force"] = TimeInForce("IOC")
     intent = TradeIntent.model_validate(document, strict=True)
     # One first caller deadline covers settings, submit and terminal wait.
     deadline = case.deadline()

@@ -522,3 +522,11 @@ The original Gate marks fixed privileged component cases as component-only, pyte
 
 
 P6-PRECHECK-NUMERIC-EVIDENCE-20261125: A refusal before destructive cleanup must retain the bounded numeric PID/birth/relations that caused it, before raising the unchanged safety predicate. Preserve primary failure if evidence output fails. A precheck-only observation must have no execute/resource/marker path; recording an unknown process grants no ownership or cleanup permission.
+- Provider runtime request bounds (2026-11-25): a provider may enforce a smaller batch than its current public documentation. Preserve the observed error and doc discrepancy, use the smaller compatible batch, and prove all-family coverage through the remainder with a real transport/verified-file/reopen control. A daily pass completion does not erase a separately logged repair failure.
+
+
+- Causal-control preparation (2026-11-25): a refused metadata mutation followed by a shell newline can accidentally run an unmutated positive under a negative label. Check the builder exit before launching and bind the actual clean head/source/oracle in the diagnostic. Preserve the mislabeled positive with no causal credit; select batch AST nodes by their range/slice role rather than all matching integers. Assert the complete repaired output before checking the requested batch shape.
+
+- Provider aggregate timestamp semantics (2026-11-25): read the field contract before judging stored freshness. Binance taker timestamp is period START, OI timestamp is period END. Actual taker08:55 covers through09:00 and therefore has the same6m08.530s interval age as OI09:00 at pre09:06:08.530. Original raw-time checker failed honestly by68.530s and stays immutable. A separate reviewed metadata checker derives takerEND using the qualified5m period, retains the same600000ms window and checks derived future bounds; it does not claim current-time freshness, alter producer requests or invent publication latency. Real long/short and1ms end-cutoff controls distinguish bucket semantics from page truncation.
+
+- Public metadata serialization boundaries: use the real reader and JSON roundtrip in causal controls; tuples become lists. Normalize representation before exact comparison and retain all identity/hash/held-FD guards. In-memory fixtures alone cannot validate this boundary (P7 JSONSTAT6, 2026-11-25).

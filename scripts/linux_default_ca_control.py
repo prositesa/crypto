@@ -232,6 +232,17 @@ def _observation_shape(value: object, fields: str) -> dict[str, Any] | None:
     return _shape({key: item for key, item in value.items() if key != "observations"}, fields)
 
 
+def _valid_budgets(value: object) -> bool:
+    policy = _shape(value, "operation_timeout_ns retirement_timeout_ns")
+    return policy is not None and all(
+        type(policy[name]) is int and policy[name] == expected
+        for name, expected in (
+            ("operation_timeout_ns", 5_000_000_000),
+            ("retirement_timeout_ns", 1_000_000_000),
+        )
+    )
+
+
 def _valid_cancel(value: object) -> bool:
     envelope = _shape(value, "control issuer_stop issuer_continue")
     if envelope is None:
@@ -243,13 +254,16 @@ def _valid_cancel(value: object) -> bool:
             "owner_cleanup_complete root_tls_absent terminal_mono_ns production_budgets"
         ),
     )
-    if cancelled is None or any(
-        cancelled[k] is not expected
-        for k, expected in (
-            ("worker_reaped_sigkill", True),
-            ("owner_cleanup_complete", True),
-            ("root_tls_absent", True),
-            ("production_budgets", None),
+    if (
+        cancelled is None
+        or not _valid_budgets(cancelled["production_budgets"])
+        or any(
+            cancelled[k] is not expected
+            for k, expected in (
+                ("worker_reaped_sigkill", True),
+                ("owner_cleanup_complete", True),
+                ("root_tls_absent", True),
+            )
         )
     ):
         return False
@@ -301,15 +315,18 @@ def valid_report(value: object) -> bool:
             " native_inflight_cancel_accepted inflight_cancel"
         ),
     )
-    if report is None or any(
-        report[name] is not expected
-        for name, expected in (
-            ("retained_ca_restart", True),
-            ("portal_original_watch_restart", True),
-            ("production_budgets", None),
-            ("installed_image_accepted", False),
-            ("native_renewal_calendar_accepted", False),
-            ("native_inflight_cancel_accepted", False),
+    if (
+        report is None
+        or not _valid_budgets(report["production_budgets"])
+        or any(
+            report[name] is not expected
+            for name, expected in (
+                ("retained_ca_restart", True),
+                ("portal_original_watch_restart", True),
+                ("installed_image_accepted", False),
+                ("native_renewal_calendar_accepted", False),
+                ("native_inflight_cancel_accepted", False),
+            )
         )
     ):
         return False
@@ -330,20 +347,23 @@ def valid_report(value: object) -> bool:
     owner = _observation_shape(
         report["owner"],
         (
-            "scope default_none_held original_supervisor_watch owner_cleanup_complete "
+            "scope explicit_none_held original_supervisor_watch owner_cleanup_complete "
             "generation leaf_sha256 not_after_ns started_mono_ns terminal_mono_ns caps "
             "calendar_not_elapsed production_budgets installed_image_accepted"
         ),
     )
-    if owner is None or any(
-        owner[name] is not expected
-        for name, expected in (
-            ("default_none_held", True),
-            ("original_supervisor_watch", True),
-            ("owner_cleanup_complete", True),
-            ("calendar_not_elapsed", True),
-            ("production_budgets", None),
-            ("installed_image_accepted", False),
+    if (
+        owner is None
+        or not _valid_budgets(owner["production_budgets"])
+        or any(
+            owner[name] is not expected
+            for name, expected in (
+                ("explicit_none_held", True),
+                ("original_supervisor_watch", True),
+                ("owner_cleanup_complete", True),
+                ("calendar_not_elapsed", True),
+                ("installed_image_accepted", False),
+            )
         )
     ):
         return False

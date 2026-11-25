@@ -20,6 +20,7 @@ from typing import TYPE_CHECKING, cast
 import pytest
 from deploy.router import portal_tls as tls
 from deploy.router import supervisor as kernel
+from scripts import linux_default_ca_control as grammar
 
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.service import default_ca_native_controls as control
@@ -542,3 +543,37 @@ def test_deadline_handshake_retry_dependency_keeps_original_outer_horizon(
         _STATUS_REQUEST,
         b"" if expires_on_second_connect else _STATUS_REQUEST,
     ]
+
+
+def test_actual_owner_budget_report_roundtrip_and_closed_policy_rejection() -> None:
+    """Metadata only: actual Owner defaults/producer through the host wire grammar."""
+
+    class MetadataSupervisor:
+        clock = kernel.NativeClock()
+
+    owner = tls.Owner(
+        cast("tls.NativeKernel", kernel), cast("kernel.Supervisor", MetadataSupervisor())
+    )
+    assert not owner.owns_job()
+    policy = control._production_budgets(owner)
+    assert policy["operation_timeout_ns"] == owner.operation_ns == tls.OPERATION_TIMEOUT_NS
+    assert policy["retirement_timeout_ns"] == owner.retirement_ns == tls.RETIREMENT_TIMEOUT_NS
+    decoded = json.loads(json.dumps(policy))
+    assert grammar._valid_budgets(decoded)
+    for malformed in (
+        None,
+        {**decoded, "operation_timeout_ns": None},
+        {**decoded, "retirement_timeout_ns": True},
+        {**decoded, "operation_timeout_ns": control.WAIT_NS},
+        {**decoded, "unapproved": 1},
+    ):
+        assert not grammar._valid_budgets(malformed)
+    explicit_none = tls.Owner(
+        cast("tls.NativeKernel", kernel),
+        cast("kernel.Supervisor", MetadataSupervisor()),
+        operation_timeout_ns=None,
+        retirement_timeout_ns=None,
+    )
+    assert not grammar._valid_budgets(control._production_budgets(explicit_none))
+    assert not owner.owns_job()
+    assert not explicit_none.owns_job()

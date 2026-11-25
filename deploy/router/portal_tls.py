@@ -51,8 +51,10 @@ _WORKER_ARGUMENTS: Final = 2
 _DEADLINE_DIGITS: Final = 20
 RENEW_BEFORE_NS: Final = 30 * 24 * 3600 * NS
 RECHECK_NS: Final = 60 * NS  # Scheduling cadence; never an operation/retirement deadline.
-OPERATION_TIMEOUT_NS: Final[int | None] = None
-RETIREMENT_TIMEOUT_NS: Final[int | None] = None
+# Fail-closed engineering margins informed by native observations, not measured
+# maxima, SLOs or renewal-calendar intervals; explicit None still holds.
+OPERATION_TIMEOUT_NS: Final[int | None] = 5_000_000_000
+RETIREMENT_TIMEOUT_NS: Final[int | None] = 1_000_000_000
 _GENERATION: Final = re.compile(r"[0-9a-f]{32}", re.ASCII)
 _CURRENT_FORMAT: Final = "trader.portal-tls-generation.v1"
 _VERB: Final = "tls.portal_leaf"

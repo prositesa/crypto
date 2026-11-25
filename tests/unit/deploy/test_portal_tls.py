@@ -251,7 +251,7 @@ def test_root_write_close_uncertainty_preserves_primary_and_attempts_temporary_r
         directory.close()
 
 
-def test_default_unmeasured_root_owner_holds_without_file_network_or_fork_effects() -> None:
+def test_explicit_none_root_owner_holds_without_file_network_or_fork_effects() -> None:
     class MetadataSupervisor:
         clock = ClockData()
 
@@ -260,7 +260,10 @@ def test_default_unmeasured_root_owner_holds_without_file_network_or_fork_effect
             raise AssertionError("unqualified Root policy caused effect: " + name)
 
     owner = tls.Owner(
-        cast("tls.NativeKernel", NoEffects()), cast("kernel.Supervisor", MetadataSupervisor())
+        cast("tls.NativeKernel", NoEffects()),
+        cast("kernel.Supervisor", MetadataSupervisor()),
+        operation_timeout_ns=None,
+        retirement_timeout_ns=None,
     )
     owner.tick(1, NOW, stopping=False)
     assert not owner.qualified()
@@ -289,13 +292,14 @@ def test_public_generation_pointer_roundtrip() -> None:
     assert tls.pointer(None) is None
 
 
-def test_original_30day_renewal_boundary_does_not_supply_an_operation_budget() -> None:
+def test_original_30day_renewal_boundary_is_independent_of_finite_operation_policy() -> None:
     info = tls.PairInfo("1" * 64, "2" * 64, NOW + tls.RENEW_BEFORE_NS)
     assert not tls.renewal_due(info, NOW - 1)
     assert tls.renewal_due(info, NOW)
     assert tls.renewal_due(None, NOW)
-    assert tls.OPERATION_TIMEOUT_NS is None
-    assert tls.RETIREMENT_TIMEOUT_NS is None
+    assert tls.OPERATION_TIMEOUT_NS == 5_000_000_000
+    assert tls.RETIREMENT_TIMEOUT_NS == 1_000_000_000
+    assert tls.RENEW_BEFORE_NS > tls.OPERATION_TIMEOUT_NS > tls.RETIREMENT_TIMEOUT_NS
 
 
 @pytest.mark.parametrize("cancel", [False, True])

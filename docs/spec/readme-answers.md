@@ -2336,3 +2336,15 @@ User: «جيب مسجل التصفيه اكل المنصات NAJI Albalawi.» af
 ## HISTORY-DAILY-FULLSPEED-20261125 — تنزيل التاريخ يوميًا بكامل السرعة
 
 User: «خلها تحمل الان بكامل السرعه»، then confirmed router destination and «يوميا يحمل بكامل السرعه يجيب البيانات». The existing free public history download on the router must run now and daily at the full available network speed. This supersedes the earlier night-only / 1MB-per-second ZIP policy for this history worker. Persist all-hours operation with no artificial ZIP bandwidth cap; preserve endpoint request pacing/backoff, disk reserve, one real owner, durable checkpoints, exact archive hashes and recovery, and official reviewed/qualified deployment. No LIVE, paid data, credentials or RouterOS changes are authorized. Actual resulting throughput must be measured rather than promised.
+
+
+### 2026-11-25 — Continue approved actions through temporary sync locks
+
+AUTO-RETRY-APPROVED-OPERATIONS-20261125. The user supplied the intended status and explicitly required the corresponding action:
+
+> إجراء النشر المعتمد ينتظر مزامنة أخرى تمسك القفل الآن. سأكمل المحاولات آليًا،
+> المفروض تقولي كذ أو وتسوي كذا
+
+When an already-authorized operation is blocked only by a temporary synchronization lock, report that actual blocker, retry through the original official tool automatically, and continue independent authorized work in parallel. A status question or a temporary lock is not a stop request or a reason to ask again for routine permission. Preserve the live owner and lock; no force, lock deletion or credential/RouterOS change is inferred. A different substantive failure must be inspected rather than blindly retried.
+
+This is an operational continuation instruction, not a new deployment target, an early Phase6 acceptance, or a waiver of exact-source GREEN gates and user-only acts. The current implementation runs a bounded series of original one-shot sync attempts with recorded results and backoff; its live state belongs in HANDOFF and the retry evidence directory.

@@ -1,0 +1,62 @@
+{
+  "config": {
+    "head": "f0889d90ded887f698960fea8edbcf5a1926bc21",
+    "context_reference": "6ed1a24b9fba143f3e8d5c1564e31baff15b7349",
+    "source": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO",
+    "test_sha256": "09cf1184c0b376addea4c4b0f24f5af615bc46755e6df918f7fc573f2692e8f4",
+    "review_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-closure-20261123\\review\\p5-financial-f0889d.json",
+    "review_sha256": "78b9711950532464a3fe2c7c2a487b4b406e9cf5f3c2121ada536b7644bfad59",
+    "review_scope_note": "ActualSAME currentSource1 compiler-onlyC0/78b971, wholemoduleinverse6ed; tests4 Rootread/olddefinitionsheld. Actual saved toolA selects entire campaign_ex module; EX18 executes ONCE there plus its required older IOC case, never manually narrowed. This diagnostic runs only RC2 and changed failedfilled1, notEX18. No unchanged passes repeated as optional diagnostics.",
+    "pg_result": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-continuity-20261124\\integrated-p5-current\\PG-P5-COVER-CAMPAIGNS-f0889d\\result.json",
+    "expected_source_changes": [
+      "src/trader/store/repos/paper_protection.py"
+    ],
+    "expected_test_changes": [
+      "tests/integration/execution/filled_core.py",
+      "tests/sim/campaign_support.py",
+      "tests/sim/test_campaign_ex.py",
+      "tests/sim/test_campaign_rc.py"
+    ],
+    "label": "DIAG-P5-COVER-CAMPAIGNS-f0889d-NB",
+    "target": "test3",
+    "nodes": [
+      "tests/unit/service/test_native_paper_fill_protection.py::test_delayed_fill_reaches_durable_cover_or_flat"
+    ]
+  },
+  "config_sha256": "bfd98fa791d8b81f84b89014a8988b76c152e7cdc822dcc8eb76d636e25af29c",
+  "head": "f0889d90ded887f698960fea8edbcf5a1926bc21",
+  "label": "DIAG-P5-COVER-CAMPAIGNS-f0889d-NB",
+  "target": "test3",
+  "before": {
+    "utc": "2026-11-25T20:13:55Z",
+    "head": "f0889d90ded887f698960fea8edbcf5a1926bc21",
+    "tree": "56b9bbc80b608e8e4bd76bebc2e7942e1c3a4dcd",
+    "detached": true,
+    "status_porcelain": [],
+    "tracked_files": 2727,
+    "tracked_index_sha256": "8c5e2c017929e50fc46a0376ecaf54fc039282fdf55a55c9879ec2035446f495"
+  },
+  "source": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO",
+  "source_state": {
+    "utc": "2026-11-25T20:13:49Z",
+    "head": "f0889d90ded887f698960fea8edbcf5a1926bc21",
+    "tree": "56b9bbc80b608e8e4bd76bebc2e7942e1c3a4dcd",
+    "detached": false,
+    "status_porcelain": [],
+    "tracked_files": 2727,
+    "tracked_index_sha256": "8c5e2c017929e50fc46a0376ecaf54fc039282fdf55a55c9879ec2035446f495"
+  },
+  "source_code_equals_frozen_head": true,
+  "frozen": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P5-COVER-CAMPAIGNS-f0889d-NB",
+  "tools": {
+    "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\qualify.py": "50c090b87961a9316973973c723ccec509547ec99db4bb364457ba24c5ad6144",
+    "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\pregate.py": "15fdb4338dc02e17cba0b00d64136e00f155c1128cb9985a9556f00923d093cc",
+    "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\run_with_receipt.py": "379f315c7b9e48f7474166dace0b93d35c2c16c32ac22312f81b2e899151aec0"
+  },
+  "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+  "node": "tests/unit/service/test_native_paper_fill_protection.py::test_delayed_fill_reaches_durable_cover_or_flat",
+  "nodes": [
+    "tests/unit/service/test_native_paper_fill_protection.py::test_delayed_fill_reaches_durable_cover_or_flat"
+  ],
+  "router_reason": "Root-authorized exact-source changed controls or before/after performance measurement with actual router load. Explicit source/test delta pinned; original5s/6s and bounded observer overhead NOT_ISOLATED. No phase/native qualification."
+}

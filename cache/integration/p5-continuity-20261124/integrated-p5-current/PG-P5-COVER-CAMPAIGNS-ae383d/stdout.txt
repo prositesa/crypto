@@ -1,0 +1,31 @@
+STRICT-PROJECTION-HELPER-SHA256 88a43925104dd7a1b6b1494a8f3afded66164623f836db9a13348ab82a6a6210
+SELF-ORACLE-HELPER-SHA256 5aff8559cd87590efde3e560037cbec1d1a07af75e038e86ea2b70b329d54585
+base 6ed1a24b9fba143f3e8d5c1564e31baff15b7349 merge-base 6ed1a24b9, HEAD ae383d57b, 8 changed files (5 .py)
+MYPY-COMPLETE-REPORT C:\Users\NSDAA\CRYPTO\.cache\integration\pregate-reports\mypy-ae383d57bd-9k3gpba9
+FENCE-GUARD-SHIM 0 (merge-base 0)
+FENCE-GUARD GREEN net_new=0 files_red=0 shim=0 (base 0) real=0 head=ae383d57bd
+PREGATE RED:
+ - ruff check --no-cache:
+  126 |         except Exception:  # noqa: BLE001 -- Observer errors precede actual write normalization.
+      |                            ^^^^^^^^^^^^^^
+  127 |             traceback.print_exc(file=sys.stderr)
+  128 |             raise
+      |
+  help: Remove unused `noqa` directive
+      |
+  125 |             await commit_actual_fill(risk, observed, transition, deadline_ns)
+      -         except Exception:  # noqa: BLE001 -- Observer errors precede actual write normalization.
+  126 +         except Exception:
+  127 |             traceback.print_exc(file=sys.stderr)
+      |
+  
+  Found 1 error.
+  [*] 1 fixable with the `--fix` option.
+ - mypy --strict:
+  src\trader\store\repos\paper_protection.py:688: error: Argument 1 to "__call__" of "_lru_cache_wrapper" has incompatible type "type[object]"; expected "Hashable"  [arg-type]
+  src\trader\store\repos\paper_protection.py:688: note: Following member(s) of "object" have conflicts:
+  src\trader\store\repos\paper_protection.py:688: note:     Expected:
+  src\trader\store\repos\paper_protection.py:688: note:         def __hash__() -> int
+  src\trader\store\repos\paper_protection.py:688: note:     Got:
+  src\trader\store\repos\paper_protection.py:688: note:         def __hash__(self: object) -> int
+  Found 1 error in 1 file (checked 5 source files)

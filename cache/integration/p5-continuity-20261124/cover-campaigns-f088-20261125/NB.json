@@ -1,0 +1,24 @@
+{
+  "head": "f0889d90ded887f698960fea8edbcf5a1926bc21",
+  "context_reference": "6ed1a24b9fba143f3e8d5c1564e31baff15b7349",
+  "source": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO",
+  "test_sha256": "09cf1184c0b376addea4c4b0f24f5af615bc46755e6df918f7fc573f2692e8f4",
+  "review_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-closure-20261123\\review\\p5-financial-f0889d.json",
+  "review_sha256": "78b9711950532464a3fe2c7c2a487b4b406e9cf5f3c2121ada536b7644bfad59",
+  "review_scope_note": "ActualSAME currentSource1 compiler-onlyC0/78b971, wholemoduleinverse6ed; tests4 Rootread/olddefinitionsheld. Actual saved toolA selects entire campaign_ex module; EX18 executes ONCE there plus its required older IOC case, never manually narrowed. This diagnostic runs only RC2 and changed failedfilled1, notEX18. No unchanged passes repeated as optional diagnostics.",
+  "pg_result": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-continuity-20261124\\integrated-p5-current\\PG-P5-COVER-CAMPAIGNS-f0889d\\result.json",
+  "expected_source_changes": [
+    "src/trader/store/repos/paper_protection.py"
+  ],
+  "expected_test_changes": [
+    "tests/integration/execution/filled_core.py",
+    "tests/sim/campaign_support.py",
+    "tests/sim/test_campaign_ex.py",
+    "tests/sim/test_campaign_rc.py"
+  ],
+  "label": "DIAG-P5-COVER-CAMPAIGNS-f0889d-NB",
+  "target": "test3",
+  "nodes": [
+    "tests/unit/service/test_native_paper_fill_protection.py::test_delayed_fill_reaches_durable_cover_or_flat"
+  ]
+}

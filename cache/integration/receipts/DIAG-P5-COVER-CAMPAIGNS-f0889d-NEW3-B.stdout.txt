@@ -1,0 +1,211 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/sim/test_campaign_rc.py::test_rc_ft20_twenty_fresh_concurrent_submits_create_one_physical_primary tests/sim/test_campaign_rc.py::test_rc_ft28_external_depth_gap_refuses_entry_without_any_dispatch tests/integration/execution/test_filled_kill.py::test_actual_parent_fill_committed_full_survives_real_sigkill_before_protection
+FFF                                                                      [100%]
+=================================== FAILURES ===================================
+___ test_rc_ft20_twenty_fresh_concurrent_submits_create_one_physical_primary ___
+tests/sim/test_campaign_rc.py:68: in test_rc_ft20_twenty_fresh_concurrent_submits_create_one_physical_primary
+    asyncio.run(scenario())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/sim/test_campaign_rc.py:64: in scenario
+    terminal = await fresh_ioc_race(case)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/sim/campaign_support.py:296: in fresh_ioc_race
+    assert before.dispatches == before.orders == before.dispatch_states == ()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError
+______ test_rc_ft28_external_depth_gap_refuses_entry_without_any_dispatch ______
+tests/sim/test_campaign_rc.py:90: in scenario
+    evaluated = await case.bootstrap.evaluate_paper(
+src/trader/sys/service/execution_bootstrap.py:330: in evaluate_paper
+    return await service.evaluate(intent, deadline_ns=deadline_ns)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_service.py:432: in evaluate
+    return await owner.evaluate(intent, deadline_ns=deadline_ns)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_execution.py:543: in evaluate
+    return await self._retain(self._evaluate(intent, deadline_ns))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_execution.py:505: in _retain
+    result = await asyncio.shield(task)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_execution.py:548: in _evaluate
+    await self._observe_market(deadline_ns)
+src/trader/sys/service/paper_execution.py:443: in _observe_market
+    result = await self._financial.observe_flat_market(
+src/trader/sys/service/paper_financial_source.py:2211: in observe_flat_market
+    return await self._observe_market(runtime, deadline_ns=deadline_ns, route="FLAT")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_financial_source.py:2292: in _observe_market
+    raise outcome.error
+src/trader/sys/service/paper_financial_source.py:2524: in _run_market
+    outcome.value = await operation.binding.venue.refresh()
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/adapters/paper/venue.py:744: in refresh
+    cores, records = self._prepare(before, clock, plan)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/adapters/paper/venue.py:684: in _prepare
+    observation = self.market.observation(
+src/trader/adapters/paper/market.py:62: in observation
+    raise ValueError("exact listing snapshot and book are required")
+E   ValueError: exact listing snapshot and book are required
+
+During handling of the above exception, another exception occurred:
+tests/sim/test_campaign_rc.py:113: in test_rc_ft28_external_depth_gap_refuses_entry_without_any_dispatch
+    asyncio.run(scenario())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/sim/test_campaign_rc.py:78: in scenario
+    async with started(actual.initial, monkeypatch, exchange=actual.exchange) as case:
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:235: in __aexit__
+    await self.gen.athrow(value)
+tests/sim/campaign_support.py:159: in started
+    async with full_cases._default_runtime(initial, monkeypatch) as (bootstrap, _public):
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:235: in __aexit__
+    await self.gen.athrow(value)
+tests/unit/service/test_default_paper_full_path.py:170: in _default_runtime
+    await context.__aexit__(None, None, None)
+/usr/local/lib/python3.14/contextlib.py:221: in __aexit__
+    await anext(self.gen)
+src/trader/sys/service/execution_bootstrap.py:721: in runtime
+    await self.reap()
+src/trader/sys/service/execution_bootstrap.py:880: in reap
+    await asyncio.shield(self._reaping)
+src/trader/sys/service/execution_bootstrap.py:846: in _reap
+    cancelled_start = await self._retire_paper()
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/execution_bootstrap.py:458: in _retire_paper
+    await asyncio.shield(self._paper_close)
+src/trader/sys/service/paper_service.py:512: in close
+    await asyncio.shield(self._retirement)
+src/trader/sys/service/paper_service.py:499: in _close
+    raise errors[0]
+src/trader/sys/service/paper_execution.py:432: in _market_events
+    await self._observe_market(self._clock.monotonic_ns() + self._wait_ns)
+src/trader/sys/service/paper_execution.py:443: in _observe_market
+    result = await self._financial.observe_flat_market(
+src/trader/sys/service/paper_financial_source.py:2211: in observe_flat_market
+    return await self._observe_market(runtime, deadline_ns=deadline_ns, route="FLAT")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_financial_source.py:2292: in _observe_market
+    raise outcome.error
+src/trader/sys/service/paper_financial_source.py:2524: in _run_market
+    outcome.value = await operation.binding.venue.refresh()
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/adapters/paper/venue.py:744: in refresh
+    cores, records = self._prepare(before, clock, plan)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/adapters/paper/venue.py:684: in _prepare
+    observation = self.market.observation(
+src/trader/adapters/paper/market.py:62: in observation
+    raise ValueError("exact listing snapshot and book are required")
+E   ValueError: exact listing snapshot and book are required
+_ test_actual_parent_fill_committed_full_survives_real_sigkill_before_protection _
+tests/integration/execution/test_filled_kill.py:100: in test_actual_parent_fill_committed_full_survives_real_sigkill_before_protection
+    committed = _document(first.read_line())
+                          ^^^^^^^^^^^^^^^^^
+tests/unit/store/support.py:307: in read_line
+    raise AssertionError(message)
+E   AssertionError: child ended its output before answering (exit code 1): Traceback (most recent call last):
+E     File "/work/tests/integration/execution/filled_core.py", line 125, in after_ack
+E       await commit_actual_fill(risk, observed, transition, deadline_ns)
+E     File "/work/tests/integration/execution/filled_core.py", line 245, in commit_actual_fill
+E       filled = observed.publication.fill(key, observed.latest, evidence)
+E     File "/work/src/trader/sys/service/oms_publication.py", line 45, in fill
+E       prepared = self._oms.prepare_fill(key, order, evidence)
+E     File "/work/src/trader/execution/oms.py", line 473, in prepare_fill
+E       raise OmsEffectError(effects)
+E   trader.execution.oms.OmsEffectError: OMS_EFFECT_HANDLER_REQUIRED
+E   Traceback (most recent call last):
+E     File "/work/tests/integration/execution/filled_core.py", line 326, in <module>
+E       main()
+E       ~~~~^^
+E     File "/work/tests/integration/execution/filled_core.py", line 320, in main
+E       asyncio.run(run_entry(risk, engine))
+E       ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+E     File "/usr/local/lib/python3.14/asyncio/runners.py", line 205, in run
+E       return runner.run(main)
+E              ~~~~~~~~~~^^^^^^
+E     File "/usr/local/lib/python3.14/asyncio/runners.py", line 128, in run
+E       return self._loop.run_until_complete(task)
+E              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+E     File "/usr/local/lib/python3.14/asyncio/base_events.py", line 720, in run_until_complete
+E       return future.result()
+E              ~~~~~~~~~~~~~^^
+E     File "/work/tests/integration/execution/filled_core.py", line 301, in run_entry
+E       await engine.submit(intent, deadline_ns=DEADLINE)
+E     File "/work/src/trader/execution/engine.py", line 670, in submit
+E       return await self._submit(intent, deadline_ns=deadline_ns)
+E              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E     File "/work/src/trader/execution/engine.py", line 746, in _submit
+E       first = await self._handoff_committed(stored)
+E               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E     File "/work/src/trader/execution/engine.py", line 759, in _handoff_committed
+E       return await self._handoff(stored)
+E              ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E     File "/work/src/trader/execution/engine.py", line 1136, in _handoff
+E       return await self._settle_observed(record, observation)
+E              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E     File "/work/src/trader/execution/engine.py", line 1502, in _settle_observed
+E       return self._observed(record, observation)
+E              ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+E     File "/work/src/trader/execution/engine.py", line 1565, in _observed
+E       state = self._outcomes.outcome(record.key, order, evidence).order.state
+E               ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E     File "/work/tests/integration/execution/filled_core.py", line 101, in outcome
+E       return self.publication.outcome(key, order, evidence)
+E              ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+E     File "/work/src/trader/sys/service/oms_publication.py", line 73, in outcome
+E       prepared = self._oms.prepare_order_outcome(key, order, evidence)
+E     File "/work/src/trader/execution/oms.py", line 699, in prepare_order_outcome
+E       data = original_writer.call(read, wait_timeout_ms=wait)
+E     File "/work/src/trader/store/writer_thread.py", line 323, in call
+E       return future.result(timeout=None if wait_timeout_ms is None else wait_timeout_ms / 1000)
+E              ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E     File "/usr/local/lib/python3.14/concurrent/futures/_base.py", line 454, in result
+E       return self.__get_result()
+E              ~~~~~~~~~~~~~~~~~^^
+E     File "/usr/local/lib/python3.14/concurrent/futures/_base.py", line 396, in __get_result
+E       raise self._exception
+E     File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 86, in run
+E       result = ctx.run(self.task)
+E     File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 73, in run
+E       return fn(*args, **kwargs)
+E     File "/work/src/trader/store/writer_thread.py", line 146, in _admitted_work
+E       return self._work(operation)
+E              ~~~~~~~~~~^^^^^^^^^^^
+E     File "/work/src/trader/store/writer_thread.py", line 127, in _work
+E       return operation(self._writer)
+E     File "/work/src/trader/execution/oms.py", line 657, in read
+E       raise OmsConflictError("OMS_STALE_OR_FOREIGN_ORDER")
+E   trader.execution.oms.OmsConflictError: OMS_STALE_OR_FOREIGN_ORDER
+=========================== short test summary info ============================
+FAILED tests/sim/test_campaign_rc.py::test_rc_ft20_twenty_fresh_concurrent_submits_create_one_physical_primary
+FAILED tests/sim/test_campaign_rc.py::test_rc_ft28_external_depth_gap_refuses_entry_without_any_dispatch
+FAILED tests/integration/execution/test_filled_kill.py::test_actual_parent_fill_committed_full_survives_real_sigkill_before_protection
+3 failed in 31.17s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-25T20:16:00.103266+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 321720, "steps": {"snapshot": {"exit": 0, "seconds": 74.9, "tail": "{\"files\": 2728, \"directories\": 206, \"skipped\": 0}", "files": 2728, "directories": 206, "skipped": 0}, "install": {"exit": 0, "seconds": 1.7, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 33.2, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 3}, "deselected": 0, "failures": [{"id": "tests/sim/test_campaign_rc.py::test_rc_ft20_twenty_fresh_concurrent_submits_create_one_physical_primary", "kind": "failed", "fingerprint": "fe5266e4b3c321b4d70d4538a0c612c27bed7b9eaa9680b11b433520d2ffc574", "lines": ["E   AssertionError"]}, {"id": "tests/sim/test_campaign_rc.py::test_rc_ft28_external_depth_gap_refuses_entry_without_any_dispatch", "kind": "failed", "fingerprint": "507f92085349f516d6fcb0ce9fbb7c2c187063430dbebd28cc3006fe4beb0155", "lines": ["E   ValueError: exact listing snapshot and book are required", "E   ValueError: exact listing snapshot and book are required"]}, {"id": "tests/integration/execution/test_filled_kill.py::test_actual_parent_fill_committed_full_survives_real_sigkill_before_protection", "kind": "failed", "fingerprint": "eb05c717d81af110544bb3641907600a8855036a18291a0c015a470664a4f8ff", "lines": ["E   AssertionError: child ended its output before answering (exit code 1): Traceback (most recent call last):", "E     File \"/work/tests/integration/execution/filled_core.py\", line N, in after_ack", "E       await commit_actual_fill(risk, observed, transition, deadline_ns)", "E     File \"/work/tests/integration/execution/filled_core.py\", line N, in commit_actual_fill", "E       filled = observed.publication.fill(key, observed.latest, evidence)", "E     File \"/work/src/trader/sys/service/oms_publication.py\", line N, in fill", "E       prepared = self._oms.prepare_fill(key, order, evidence)", "E     File \"/work/src/trader/execution/oms.py\", line N, in prepare_fill", "E       raise OmsEffectError(effects)", "E   trader.execution.oms.OmsEffectError: OMS_EFFECT_HANDLER_REQUIRED", "E   Traceback (most recent call last):", "E     File \"/work/tests/integration/execution/filled_core.py\", line N, in <module>", "E       main()", "E       ~~~~^^", "E     File \"/work/tests/integration/execution/filled_core.py\", line N, in main", "E       asyncio.run(run_entry(risk, engine))", "E       ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^", "E     File \"/usr/local/lib/python3.14/asyncio/runners.py\", line N, in run", "E       return runner.run(main)", "E              ~~~~~~~~~~^^^^^^", "E     File \"/usr/local/lib/python3.14/asyncio/runners.py\", line N, in run", "E       return self._loop.run_until_complete(task)", "E              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^", "E     File \"/usr/local/lib/python3.14/asyncio/base_events.py\", line N, in run_until_complete", "E       return future.result()", "E              ~~~~~~~~~~~~~^^", "E     File \"/work/tests/integration/execution/filled_core.py\", line N, in run_entry", "E       await engine.submit(intent, deadline_ns=DEADLINE)", "E     File \"/work/src/trader/execution/engine.py\", line N, in submit", "E       return await self._submit(intent, deadline_ns=deadline_ns)", "E              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "E     File \"/work/src/trader/execution/engine.py\", line N, in _submit", "E       first = await self._handoff_committed(stored)", "E               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "E     File \"/work/src/trader/execution/engine.py\", line N, in _handoff_committed", "E       return await self._handoff(stored)", "E              ^^^^^^^^^^^^^^^^^^^^^^^^^^^", "E     File \"/work/src/trader/execution/engine.py\", line N, in _handoff", "E       return await self._settle_observed(record, observation)", "E              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "E     File \"/work/src/trader/execution/engine.py\", line N, in _settle_observed", "E       return self._observed(record, observation)", "E              ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^", "E     File \"/work/src/trader/execution/engine.py\", line N, in _observed", "E       state = self._outcomes.outcome(record.key, order, evidence).order.state", "E               ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "E     File \"/work/tests/integration/execution/filled_core.py\", line N, in outcome", "E       return self.publication.outcome(key, order, evidence)", "E              ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^", "E     File \"/work/src/trader/sys/service/oms_publication.py\", line N, in outcome", "E       prepared = self._oms.prepare_order_outcome(key, order, evidence)", "E     File \"/work/src/trader/execution/oms.py\", line N, in prepare_order_outcome", "E       data = original_writer.call(read, wait_timeout_ms=wait)", "E     File \"/work/src/trader/store/writer_thread.py\", line N, in call", "E       return future.result(timeout=None if wait_timeout_ms is None else wait_timeout_ms / 1000)", "E              ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "E     File \"/usr/local/lib/python3.14/concurrent/futures/_base.py\", line N, in result", "E       return self.__get_result()", "E              ~~~~~~~~~~~~~~~~~^^", "E     File \"/usr/local/lib/python3.14/concurrent/futures/_base.py\", line N, in __get_result", "E       raise self._exception", "E     File \"/usr/local/lib/python3.14/concurrent/futures/thread.py\", line N, in run", "E       result = ctx.run(self.task)", "E     File \"/usr/local/lib/python3.14/concurrent/futures/thread.py\", line N, in run", "E       return fn(*args, **kwargs)", "E     File \"/work/src/trader/store/writer_thread.py\", line N, in _admitted_work", "E       return self._work(operation)", "E              ~~~~~~~~~~^^^^^^^^^^^", "E     File \"/work/src/trader/store/writer_thread.py\", line N, in _work", "E       return operation(self._writer)", "E     File \"/work/src/trader/execution/oms.py\", line N, in read", "E       raise OmsConflictError(\"OMS_STALE_OR_FOREIGN_ORDER\")", "E   trader.execution.oms.OmsConflictError: OMS_STALE_OR_FOREIGN_ORDER"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through
+  - failed: tests/sim/test_campaign_rc.py::test_rc_ft20_twenty_fresh_concurrent_submits_create_one_physical_primary
+  - failed: tests/sim/test_campaign_rc.py::test_rc_ft28_external_depth_gap_refuses_entry_without_any_dispatch
+  - failed: tests/integration/execution/test_filled_kill.py::test_actual_parent_fill_committed_full_survives_real_sigkill_before_protection
+RED DIAG-P5-COVER-CAMPAIGNS-f0889d-NEW3-B: pytest-B: 5 finding(s)

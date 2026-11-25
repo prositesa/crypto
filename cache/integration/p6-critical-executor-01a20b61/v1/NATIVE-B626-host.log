@@ -1,0 +1,21 @@
+Traceback (most recent call last):
+  File "C:\Users\NSDAA\CRYPTO\.cache\integration\p6-source17-observations-01a20b61\v1\native-current\run_current_diagnostic.py", line 65, in <module>
+    main()
+    ~~~~^^
+  File "C:\Users\NSDAA\CRYPTO\.cache\integration\p6-source17-observations-01a20b61\v1\native-current\run_current_diagnostic.py", line 61, in main
+    print(json.dumps(run(args.label)))
+                     ~~~^^^^^^^^^^^^
+  File "C:\Users\NSDAA\CRYPTO\.cache\integration\p6-source17-observations-01a20b61\v1\native-current\run_current_diagnostic.py", line 40, in run
+    result: dict[str, object] = courier.run(
+                                ~~~~~~~~~~~^
+        q,
+        ^^
+    ...<4 lines>...
+        project_timing=adapter.project_timing,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\NSDAA\CRYPTO\.cache\integration\p6-default-native-control-01a20b61\v11-current-tls-preparation\native_courier.py", line 141, in run
+    if hold["actual_retirement_result_supplied"] is not True:
+       ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+KeyError: 'actual_retirement_result_supplied'

@@ -1,0 +1,17 @@
+{
+  "scope": "OWN_COMMIT_CHEAP_RUFF_NOT_QUALIFYING",
+  "argv": [
+    "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+    "-I",
+    "-m",
+    "ruff",
+    "format",
+    "--check",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\src\\trader\\store\\repos\\paper_protection.py",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\tests\\integration\\execution\\filled_core.py"
+  ],
+  "cwd": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO",
+  "exit": 2,
+  "stdout": "",
+  "stderr": "error: Failed to initialize cache at C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\ruff: Access is denied. (os error 5)\nruff failed\n  Cause: Failed to create temporary file\n  Cause: The system cannot find the path specified. (os error 3) at path \"C:\\\\Users\\\\NSDAA\\\\.codex\\\\worktrees\\\\d4ff\\\\CRYPTO\\\\.cache\\\\ruff\\\\0.16.10\\\\.tmpTRYalm\"\n"
+}

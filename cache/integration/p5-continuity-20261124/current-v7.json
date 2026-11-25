@@ -1,5 +1,5 @@
 {
-  "p5_root_head": "ae383d57bd55c9114227fe2f7b2d935ec9d5e7c0",
+  "p5_root_head": "f0889d90ded887f698960fea8edbcf5a1926bc21",
   "data_owner_head": "dec6305e791170b097dbfa04de80a59f1baac929",
   "data_qualified_source": "654a9acf81603ea25c2e8361561ce9ef74d70dc0",
   "data_input_archive": "73b4cf74645a174d1f89c226904d118a77e9bfbe5d1b69d6ba1d063bbb3d4d4e",
@@ -118,7 +118,7 @@
   "p5_carrier_pr": {
     "number": 216,
     "url": "https://github.com/prositesa/crypto/pull/216",
-    "head": "ae383d57bd55c9114227fe2f7b2d935ec9d5e7c0",
+    "head": "f0889d90ded887f698960fea8edbcf5a1926bc21",
     "draft": true,
     "merged": false,
     "mergeable_observed": false,
@@ -605,7 +605,7 @@
     "author_runtime": false,
     "phase_acceptance": false
   },
-  "p5_current_root_code_head": "ae383d57bd55c9114227fe2f7b2d935ec9d5e7c0",
+  "p5_current_root_code_head": "f0889d90ded887f698960fea8edbcf5a1926bc21",
   "p5_observed_runtime_combined": {
     "head": "42f4ef4a2380ee73d932efedc0b7679f1ddf64e0",
     "base": "984f1fa54a4bea4e3cca2d83b976cfbcf1527e27",
@@ -18080,12 +18080,12 @@
     }
   },
   "p5_current_source_review": {
-    "status": "OPEN_COVER_COMPILER_ONLY_DELTA",
-    "current_head": "ae383d57bd55c9114227fe2f7b2d935ec9d5e7c0",
+    "status": "CLOSED0_SOURCE_REVIEW_ONLY",
+    "current_head": "f0889d90ded887f698960fea8edbcf5a1926bc21",
     "previous_head": "f58ae3cadc809f6586c96d9dd856d0670b557c0f",
     "previous_report_sha256": "3f34239501605f895d50434782a5616d810baa20a7db953881b7e72cfdcc1593",
-    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-closure-20261123\\review\\p5-financial-6ed1a2.json",
-    "sha256": "2e35b6aaa5bcbc04350e91d2d3146788fbc04a7e7ae27cb878ff6e875b32ccb5",
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-closure-20261123\\review\\p5-financial-f0889d.json",
+    "sha256": "78b9711950532464a3fe2c7c2a487b4b406e9cf5f3c2121ada536b7644bfad59",
     "runtime": false
   },
   "p5_owner11_disposition": {
@@ -19167,5 +19167,29 @@
     "per_call_kind_selection_and_raw_validation_held": true,
     "runtime": false,
     "phase_acceptance": false
+  },
+  "p5_schema_key_lint_fix_union": {
+    "base": "ae383d57bd55c9114227fe2f7b2d935ec9d5e7c0",
+    "head": "f0889d90ded887f698960fea8edbcf5a1926bc21",
+    "clean": true,
+    "paths": [
+      {
+        "path": "src/trader/store/repos/paper_protection.py",
+        "sha256": "f09d214be5bdc285d3512666876a26f8f5dcfa649d77f94c8c33b9564a231374"
+      },
+      {
+        "path": "tests/integration/execution/filled_core.py",
+        "sha256": "d55256fdaeeee148c3bed921c206f457b61049cc5932f5c7ecd111958ee457d8"
+      }
+    ],
+    "schema_key_inverse_AST_exact": true,
+    "filled_whole_AST_equal": true,
+    "cheap_staged_Ruff_enforced": true,
+    "runtime": false
+  },
+  "p5_f088_runs": {
+    "source_head": "f0889d90ded887f698960fea8edbcf5a1926bc21",
+    "new3_native1": "PREPARED_NOT_DISPATCHED",
+    "official_A1": "UNRUN"
   }
 }

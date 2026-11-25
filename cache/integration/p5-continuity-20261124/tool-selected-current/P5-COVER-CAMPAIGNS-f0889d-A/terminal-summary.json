@@ -1,0 +1,53 @@
+{
+  "label": "P5-COVER-CAMPAIGNS-f0889d-A",
+  "head": "f0889d90ded887f698960fea8edbcf5a1926bc21",
+  "verdict": "RED",
+  "findings": [
+    "step pytest-A failed with exit 1",
+    "failed: tests/sim/test_campaign_ex.py::test_ex_t18_closed_market_gate_cancels_own_resting_entry_by_id"
+  ],
+  "started_utc": "2026-11-25T20:13:57.896616+00:00",
+  "machine": "x86_64",
+  "python": "3.14.8",
+  "max_rss_kib": 385388,
+  "steps": {
+    "snapshot": {
+      "exit": 0,
+      "seconds": 78.6,
+      "tail": "{\"files\": 2728, \"directories\": 206, \"skipped\": 0}",
+      "files": 2728,
+      "directories": 206,
+      "skipped": 0
+    },
+    "install": {
+      "exit": 0,
+      "seconds": 2.1,
+      "tail": ""
+    },
+    "pytest-A": {
+      "exit": 1,
+      "seconds": 67.3,
+      "tail": "",
+      "report": {
+        "exit_status": 1,
+        "outcomes": {
+          "failed": 1,
+          "passed": 1
+        },
+        "deselected": 0,
+        "failures": [
+          {
+            "id": "tests/sim/test_campaign_ex.py::test_ex_t18_closed_market_gate_cancels_own_resting_entry_by_id",
+            "kind": "failed",
+            "fingerprint": "fe5266e4b3c321b4d70d4538a0c612c27bed7b9eaa9680b11b433520d2ffc574",
+            "lines": [
+              "E   AssertionError"
+            ]
+          }
+        ],
+        "skips": {},
+        "skip_ids": {}
+      }
+    }
+  }
+}

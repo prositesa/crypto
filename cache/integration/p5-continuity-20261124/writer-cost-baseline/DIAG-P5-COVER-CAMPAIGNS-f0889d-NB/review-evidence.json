@@ -1,0 +1,116 @@
+{
+  "format": "p5-integrated-source-review-delta-v1",
+  "reviewer": "/root/p5_financial_review",
+  "created_utc": "2026-11-25T20:11:23.210030+00:00",
+  "head": "f0889d90ded887f698960fea8edbcf5a1926bc21",
+  "base": "6ed1a24b9fba143f3e8d5c1564e31baff15b7349",
+  "pull_request": 216,
+  "status": "CLOSED0_SOURCE_REVIEW_ONLY",
+  "findings": [],
+  "combined_source_review_complete": true,
+  "scope": "Same integrated review, bounded actual one-source compiler-only successor; unchanged 6ed product and review are inherited. Four Source0 test paths are inventoried, with Root direct review/runtime ownership, not independent campaign qualification.",
+  "previous_review": {
+    "head": "6ed1a24b9fba143f3e8d5c1564e31baff15b7349",
+    "root_path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-closure-20261123\\review\\p5-financial-6ed1a2.json",
+    "canonical_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-closure-20261123\\review\\p5-financial-6ed1a2.json",
+    "sha256": "2e35b6aaa5bcbc04350e91d2d3146788fbc04a7e7ae27cb878ff6e875b32ccb5",
+    "preserved_untouched": true
+  },
+  "actual_non_doc_paths": [
+    {
+      "path": "src/trader/store/repos/paper_protection.py",
+      "sha256": "f09d214be5bdc285d3512666876a26f8f5dcfa649d77f94c8c33b9564a231374",
+      "git_blob": "9b6c0661af2058f7669be5f3f622439f23025f3f"
+    },
+    {
+      "path": "tests/integration/execution/filled_core.py",
+      "sha256": "d55256fdaeeee148c3bed921c206f457b61049cc5932f5c7ecd111958ee457d8",
+      "git_blob": "a7c6d4281f7c3844b6596655ab18295d059ec8c0"
+    },
+    {
+      "path": "tests/sim/campaign_support.py",
+      "sha256": "758314a6300142b3845447b8a1d15947d10815bcbd3ec84ea2c5f169ae8fc6d0",
+      "git_blob": "dae0b5fb34e15f5998ab6d47f73c398f3ee869a5"
+    },
+    {
+      "path": "tests/sim/test_campaign_ex.py",
+      "sha256": "774025c19a2d1c1936f6b511bbb020b08530a5d965b61f6ad7b79b60ab527036",
+      "git_blob": "47f1d188c24085af453cc0b39149ea1f18002c06"
+    },
+    {
+      "path": "tests/sim/test_campaign_rc.py",
+      "sha256": "46212a8057af3dfef8db0a7ba7a72bb7e5dfab6d874d0490163ed3d81ecbaa76",
+      "git_blob": "3558f54e97ac6a42c325ac6a0eff8500106a7307"
+    }
+  ],
+  "source_evidence": {
+    "canonical_adoption_proof": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-continuity-20261124\\cover-schema-reuse-20261125\\typed-key-source-proof.json",
+    "proof_sha256": "a6576995df904ecdf0584bf49c16d44640f494447cb3856202e8c8e9c18a3a49",
+    "before_sha256": "fd89e3089079ab8d75c565831594962dd9272e0d8893dc839bd0225894478c2f",
+    "after_sha256": "f09d214be5bdc285d3512666876a26f8f5dcfa649d77f94c8c33b9564a231374",
+    "independent_whole_module_inverse_ast_exact": true,
+    "inverse": "Remove one functools import, the one bounded factory, and restore its sole singleton-tuple call to original TypeAdapter(kind). Complete original module AST is identical.",
+    "all_other_src_scripts_deploy_bytes_held": true,
+    "typed_key_successor": {
+      "superseded_head": "ae383d57bd55c9114227fe2f7b2d935ec9d5e7c0",
+      "original_proof_sha256": "98a51583a7e50d744ba8dfbd805446b62006c8792364f546957379ffe038bcdc",
+      "changes": "Factory parameter tuple[type[object]], TypeAdapter(kinds[0]), caller _cover_schema((kind,)); otherwise original schema-kind and strict-parse semantics held. Filled observer removes unused noqa only, complete module AST identical to ae.",
+      "previous_full_pregate": "ae terminal RED3ac5cc03: typeshed Hashable descriptor mismatch plus unused noqa; preserved, not runtime evidence"
+    }
+  },
+  "reviewed_contracts": [
+    {
+      "path": "src/trader/store/repos/paper_protection.py",
+      "lines": "305-310, 676-717, 727-739",
+      "assessment": "Each checkpoint image still checks original Writer read budget, obtains the actual source and kind, requires the original ordinary class type, validates each raw with strict=True, parses canonical JSON, compares the original adapter dump, checks the second budget and reconstructs the same image. Physical checkpoint event/audit, origin, fill, quantity, deadline and currentness code is unchanged."
+    },
+    {
+      "path": "src/trader/sys/service/paper_financial_source.py",
+      "lines": "2680-2681",
+      "assessment": "Actual source delegates each kind read through the existing protection operation. It is not cached by the compiler helper."
+    },
+    {
+      "path": "src/trader/sys/service/paper_protection_source.py",
+      "lines": "312-313",
+      "assessment": "Original per-call kind selection delegates to records.protection_cover_type."
+    },
+    {
+      "path": "src/trader/sys/service/paper_protection_records.py",
+      "lines": "17-21, 74-79",
+      "assessment": "The actual declared Cover class comes from execution.protection; the existing module already constructs its TypeAdapter. The new helper introduces no unresolved caller-local type namespace dependency."
+    },
+    {
+      "path": "src/trader/execution/protection.py",
+      "lines": "344-370",
+      "assessment": "Cover is the existing declared dataclass with ordinary typed binding/trade/fill/debt fields. Mutable parsed Cover values are never cached by this factory."
+    }
+  ],
+  "compiler_lifetime_assessment": [
+    "functools.lru_cache(maxsize=1) retains one type-keyed TypeAdapter, not raw bytes, parsed DATA, Store state, Writer authority, a deadline or a venue outcome.",
+    "The existing type(kind) is type check means the actual supported singleton tuple key contains an ordinary class. Wrapping that class makes Hashable visible to Python3.14 typeshed without Any/cast/ignore. A different selected class misses and evicts the old compiler. No cache miss or eviction changes a refusal predicate.",
+    "Cache bookkeeping is thread coherent; simultaneous initial misses may construct equivalent compilers, which does not skip validation. The returned compiled validator/serializer is reused without per-call mutation; every validate_json and dump_json call receives the original arguments.",
+    "No new read, SQL, task, clock, lock, authority cache, parsed-result cache, test framework or runtime counterfeit fence is introduced."
+  ],
+  "source0_test_delta": {
+    "paths": [
+      "tests/integration/execution/filled_core.py",
+      "tests/sim/campaign_support.py",
+      "tests/sim/test_campaign_ex.py",
+      "tests/sim/test_campaign_rc.py"
+    ],
+    "scope": "Root-supplied own-error traceback and original E19 simulation subjects; Source0 only. No runtime or phase credit is asserted from inventory or this source review."
+  },
+  "limits_and_open_obligations": [
+    "Reviewer ran no product/import/runtime/native tests, profiler, SSH, gates or new agents; only exact Git bytes, source reads, hashes and stdlib AST inversion.",
+    "Root actual 6ed native RED94.40/4a46 and reused original monitor current RED95.80/8d5640b4 remain failures. A post-failure deadline -31ms is non-atomic and does not identify the original failing operand.",
+    "Reported CPU origin .286/check .268/publish .419 seconds are nonadditive with unisolated observer overhead; no savings, cause attribution or 5-second acceptance is inferred.",
+    "Actual successor full pre-gate, required selected scopes, genuine changed-source runtime, native router-load measurements, all18 phase exits, final qualification/train/merge/release/deploy remain Root-owned OPEN until exact evidence.",
+    "The zero-fill cancel Source cohort remains CACHE-only and is outside f0889d and this review."
+  ],
+  "coordination": {
+    "no_product_docs_or_shared_handoff_edits": true,
+    "start_sync_initial_sandbox_refusal": "git canonical safe.directory/config access; no global Git change or bypass",
+    "start_sync_normal_user_retry": "Normal sync reported LOCK_HELD; subsequent gh pr list succeeded and confirmed PR216 draft. Combined shell exit0 is the gh exit, not a GREEN sync. No lock override or watcher.",
+    "end_sync": "To be dispatched normally after publication; any refusal remains explicit and does not alter source-review disposition"
+  }
+}

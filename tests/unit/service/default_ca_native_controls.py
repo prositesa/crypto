@@ -300,6 +300,17 @@ def _ready_handshake(ca: str, portal: int) -> str:
             return result
 
 
+def portal_init_role() -> int:
+    """One fresh native1002 initialization before the first original TLS watch."""
+    from trader_dash.devices import create_portal_devices  # noqa: PLC0415 -- Only the actual1002 initializer opens fresh device custody.
+    from trader_domain.clock import SystemClock  # noqa: PLC0415 -- Original native device-clock producer.
+
+    _native_leaf_profile()
+    with create_portal_devices(SystemClock()):
+        pass
+    return 0
+
+
 def portal_role() -> int:
     """Actual1002 leaf-only inherited loader, explicit public fixture settings."""
     from trader_dash.app import create_app  # noqa: PLC0415 -- Only actual1002 imports product application.
@@ -676,6 +687,16 @@ def _launch(mode: str, keys: kernel.KeyPayload, metadata: tuple[int, ...] = ()) 
             close_all((partial(os.close, incoming),), sys.exception())
 
 
+def _initialize_portal_devices() -> None:
+    """Use the original portal drop/child owner, with no incoming key or TLS FD."""
+    command = kernel.ServiceSpec(
+        "portal", (str(PYTHON), "-I", "-B", str(ENTRY), "--portal-init"), Path("/"), (1004,)
+    ).command()
+    initializer = OwnedChild(kernel._fork_exec(command, Path("/"), ENV, None, track_pidfd=True))
+    # Original PIDFD wait/retirement; outer RoleChildren retains uncertainty.
+    initializer.join()
+
+
 def prepare_fixed_data() -> None:
     """Fresh case-owned descendants only; outer original prefixes already held."""
     from cryptography.hazmat.primitives import serialization  # noqa: PLC0415 -- Only admitted Root fixture initializes test SSH key.
@@ -780,6 +801,10 @@ def run_controls(custody: Any) -> dict[str, object]:  # noqa: PLR0915 -- Protect
     try:
         for name in HELD_PATHS:
             metadata.append(os.open(name, os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC))  # noqa: PERF401 -- Retain each FD before a later open can refuse.
+        # The custom finite Supervisor bypasses IMAGE.run_services and its
+        # _portal_device_inputs. Initialize through the same native factory once;
+        # TLS restarts and the later Graph open this retained custody unchanged.
+        _initialize_portal_devices()
         issuer = _launch("issuer", keys, tuple(metadata))
         children.append(issuer)
         deadline = kernel.NativeClock.mono_ns() + WAIT_NS

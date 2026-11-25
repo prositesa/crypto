@@ -1,5 +1,10 @@
 # Mistakes ledger: what went wrong, what it cost, what now prevents it
 
+## 2026-11-25 - Supply original device initialization before existing-only Portal lifespan
+
+the custom DefaultCA Supervisor directly bypasses IMAGE.run_services/_portal_device_inputs, while its real ASGI lifespan opens existing device custody. Root staging creates only an empty private /data/portal and Graph initialization was later, so source ordering cannot supply the required device files. Use one fixed native1002 ServiceSpec initializer with no incoming key/CSR/leaf FD and the original create_portal_devices/Clock plus _fork_exec/OwnedChild lifetime before the first owner; restart and Graph then open that retained custody. Never reset missing/partial state on restart or duplicate initialization; keep IMAGE/product guards and original deadlines. Ordinary actual-UID DeviceCustody lifecycle controls and explicit source-wiring proof are distinct from actual native cause/acceptance, which requires the original held-target path.
+
+
 ## 2026-11-25 - Keep native-only fcntl out of original Windows courier preparation
 
 Original DIAG-P6-CORE-PORTAL-E6DA-TEST-20261125 failed on Windows while _trade_portal_control_module loaded scripts/linux_trade_portal_control.py, before fresh_artifacts, native run-token, precondition census or mkrun/start. Raw receipt TERMINAL/PROVEN_CLEAN_AND_UNCHANGED/child1 and byte-verified archive40ad7136 are immutable; own input remains retained. Source-order/sole-use proof fc0e014a establishes one actual fcntl use in native _launch. Under pushed claim b38da3f53d and terminal normal sync12871 LOCK_HELD, move only the real import from module level into _launch before all FD work; no fallback, fake module, UID/role/profile/180s/FD duplication change. Whole inverse and every other source AST are checked. Verify the exact original host metadata importer and actual real-path static before clean source return/SAME scoped review; fresh affected Linux and original native retry need their own current-source evidence. The completed old x86130 remains bounded to e6da and is never relabelled.

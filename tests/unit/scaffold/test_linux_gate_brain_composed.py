@@ -366,6 +366,172 @@ def _signin_grammar_data(scenario: str, index: int) -> dict[str, Any]:
     return row
 
 
+def _process_identity_grammar(pid: int, started: int, *, ignored: int = 0) -> dict[str, Any]:
+    return {
+        "pid": pid,
+        "start_ticks": pid + 100,
+        "parent_pid": 650,
+        "pgid": pid,
+        "sid": pid,
+        "uid": [1101] * 4,
+        "sig_ign": ignored,
+        "started_mono_ns": started,
+        "finished_mono_ns": started + 1,
+    }
+
+
+def _kernel_process_grammar(case: dict[str, Any]) -> dict[str, Any]:
+    """Synthetic external parser data only; never a kernel cleanup/timing witness."""
+    pid = case["observation"]["pid"]
+    grandchild = case["scenario"] == gate._B6_PROCESS_IDS[0]
+    ignored = 0 if grandchild else 1 << 14
+    kill_start = 30 if grandchild else 5_000_000_023
+    value: dict[str, Any] = {
+        "cell": case["scenario"],
+        "root_pid": 650,
+        "leader": _process_identity_grammar(pid, 10, ignored=ignored),
+        "leader_exit": {
+            "reason": case["image_exit"]["reason"],
+            "wait_status": case["image_exit"]["wait_status"],
+            "pidfd_ready": True,
+            "read_mono_ns": kill_start + 10,
+        },
+        "group_signals": [
+            {
+                "signal": 15,
+                "identity": _process_identity_grammar(pid, 21, ignored=ignored),
+                "started_mono_ns": 20,
+                "completed_mono_ns": 23,
+                "original_call_returned": True,
+            },
+            {
+                "signal": 9,
+                "identity": _process_identity_grammar(pid, kill_start + 1, ignored=ignored),
+                "started_mono_ns": kill_start,
+                "completed_mono_ns": kill_start + 3,
+                "original_call_returned": True,
+            },
+        ],
+        "observer_pidfds_closed": True,
+        "leader_pidfd_ready_before_monitor": False,
+    }
+    if grandchild:
+        orphan = _process_identity_grammar(pid + 8, 50)
+        value.update(
+            orphan=orphan,
+            orphan_pidfd_ready_before_sweep=False,
+            final_absence={
+                "pid": pid + 8,
+                "state": "ABSENT_ENOENT_OR_ESRCH",
+                "started_mono_ns": 90,
+                "finished_mono_ns": 91,
+            },
+            orphan_signals=[
+                {
+                    "pid": pid + 8,
+                    "uid": 1101,
+                    "start_ticks": pid + 108,
+                    "signal": 15,
+                    "started_mono_ns": 52,
+                    "completed_mono_ns": 53,
+                    "original_signal_returned": True,
+                }
+            ],
+            reap={
+                "producer": "_reap_uid",
+                "before": _process_identity_grammar(pid + 8, 61),
+                "started_mono_ns": 60,
+                "finished_mono_ns": 70,
+                "proc_absence": "ENOENT_OR_ESRCH",
+                "pidfd_ready_after": True,
+                "wait_status": None,
+                "wait_status_observation": "NOT_RETURNED_BY_ORIGINAL_REAP_API",
+            },
+            sweep={
+                "started_mono_ns": 45,
+                "finished_mono_ns": 80,
+                "original_sweep_returned": True,
+                "uid_absence_confirmed": True,
+                "proc_absence": "ENOENT_OR_ESRCH",
+                "pidfd_ready_after": True,
+            },
+        )
+    else:
+        value.update(term_to_kill_ns=5_000_000_000, original_term_grace_ns=5_000_000_000)
+    return value
+
+
+def _process_control_grammar(base: dict[str, Any], index: int) -> dict[str, Any]:
+    """Additional control IDs keep fixtureS01 and independent expected-templateS21."""
+    row = copy.deepcopy(base)
+    control_id = gate._B6_PROCESS_IDS[index]
+    pid = 3000 + index * 10
+    row.update(
+        scenario=control_id,
+        control_id=control_id,
+        fixture_scenario="S01",
+        workers=[_worker("attestd", 1120, pid + 1), _worker("runner", 1131, pid + 2)],
+    )
+    row["observation"].update(pid=pid, pgid=pid, sid=pid)
+    if index == 0:
+        row["grandchild_cleanup"] = _kernel_process_grammar(row)
+    else:
+        digest = hashlib.sha256(b"x" * (256 * 1024)).hexdigest()
+        row["runner"]["stderr_sha256"] = digest
+
+        def sealed(actor: int, uid: int) -> dict[str, Any]:
+            return {
+                "dev": 1,
+                "ino": 99,
+                "bytes": 256 * 1024,
+                "flags": 0,
+                "seals": 15,
+                "reader_pid": actor,
+                "reader_uid": uid,
+                "started_mono_ns": 90,
+                "finished_mono_ns": 91,
+            }
+
+        output = {
+            "result_type": "CallOutput",
+            "stop": "OUTPUT_LIMIT",
+            "stdout_bytes": 0,
+            "stdout_sha256": hashlib.sha256(b"").hexdigest(),
+            "stderr_bytes": 256 * 1024,
+            "stderr_sha256": digest,
+            "exit_code": row["runner"]["exit_code"],
+            "signal": row["runner"]["signal"],
+            "sealed": sealed(pid + 1, 1120),
+        }
+        row["stderr_flood"] = {
+            "configured_attempt_bytes": 10 * 1024 * 1024,
+            "writer_total_bytes": None,
+            "writer_completion": "UNOBSERVED_NOT_CLAIMED",
+            "attestd": {
+                "drain": {
+                    "actual_stderr_buffer_max": 256 * 1024 + 1,
+                    "actual_stdout_buffer_max": 0,
+                    "both_pipe_buffers_owned": True,
+                    "output_limit_observed": True,
+                    "callbacks": 5,
+                    "started_mono_ns": 40,
+                    "finished_mono_ns": 80,
+                },
+                "call_output": output,
+            },
+            "runner_sealed_read": {
+                "stdout_bytes": 0,
+                "stderr_bytes": 256 * 1024,
+                "stderr_sha256": digest,
+                "sealed": sealed(pid + 2, 1131),
+                "original_read_sealed_returned": True,
+            },
+        }
+    row["security"] = _security_grammar_data(row)
+    row["credential_audit"] = _audit_grammar_data(row)
+    return row
+
+
 def _grammar_data() -> tuple[dict[str, Any], dict[str, Any]]:
     """Only the external receipt grammar; no measured state or native process is supplied."""
     inputs = {
@@ -562,6 +728,8 @@ def _grammar_data() -> tuple[dict[str, Any], dict[str, Any]]:
     for case in cases:
         case["security"] = _security_grammar_data(case)
         case["credential_audit"] = _audit_grammar_data(case)
+        if case["scenario"] == "S20":
+            case["term_escalation"] = _kernel_process_grammar(case)
     before = {"dev": 1, "ino": 2, "uid": 0, "gid": 0, "mode": stat.S_IFDIR | 0o755, "ctime_ns": 3}
     window = {
         "before": {
@@ -579,7 +747,7 @@ def _grammar_data() -> tuple[dict[str, Any], dict[str, Any]]:
         "ctime_changed": False,
     }
     report = {
-        "format": "linux-gate.root-control.brain-b6-composed.v4",
+        "format": "linux-gate.root-control.brain-b6-composed.v5",
         "case": CASE,
         "root_uid": [0, 0, 0],
         "root_gid": [0, 0, 0],
@@ -592,6 +760,11 @@ def _grammar_data() -> tuple[dict[str, Any], dict[str, Any]]:
         "source_before_after_held": True,
         "scenarios": list(SCENARIOS),
         "cases": cases,
+        "process_control_ids": list(gate._B6_PROCESS_IDS),
+        "process_controls": [
+            _process_control_grammar(cases[0], 0),
+            _process_control_grammar(next(row for row in cases if row["scenario"] == "S21"), 1),
+        ],
         "signin_scenarios": list(gate._B6_SIGNIN_SCENARIOS),
         "signin_cases": [
             _signin_grammar_data(scenario, index)
@@ -1415,6 +1588,8 @@ def _ttl_grammar_data() -> tuple[dict[str, Any], dict[str, Any]]:
     """External parser DATA only; never timer/kill/native evidence."""
     result, inputs = _grammar_data()
     report = result["root_control"]
+    report.pop("process_control_ids")
+    report.pop("process_controls")
     report.update(
         format="linux-gate.root-control.brain-b6-signin-ttl.v1",
         case=gate.BRAIN_SIGNIN_TTL_NATIVE_CASE,
@@ -1471,3 +1646,27 @@ def test_ttl_external_grammar_requires_subject_cleanup_clocks_not_late_read_only
     subject = result["root_control"]["signin_cases"][0]["signin_pty"]["ttl_subject"]
     subject["close_started_mono_ns"] -= 400_000_000_000
     assert gate.brain_signin_ttl_native_findings(result, inputs, RUN)
+
+
+def test_external_process_controls_require_real_orphan_reap_and_capped_stderr_facts() -> None:
+    result, inputs = _grammar_data()
+    assert gate.brain_composed_native_findings(result, inputs, RUN) == []
+    result["root_control"]["process_controls"][0]["grandchild_cleanup"]["sweep"]["proc_absence"] = (
+        "REFUSED"
+    )
+    assert gate.brain_composed_native_findings(result, inputs, RUN)
+
+
+def test_external_stderr_attempt_does_not_claim_ten_mib_written() -> None:
+    result, inputs = _grammar_data()
+    result["root_control"]["process_controls"][1]["stderr_flood"]["writer_total_bytes"] = (
+        10 * 1024 * 1024
+    )
+    assert gate.brain_composed_native_findings(result, inputs, RUN)
+
+
+def test_external_s20_requires_original_five_second_escalation() -> None:
+    result, inputs = _grammar_data()
+    cell = next(row for row in result["root_control"]["cases"] if row["scenario"] == "S20")
+    cell["term_escalation"]["term_to_kill_ns"] = 0
+    assert gate.brain_composed_native_findings(result, inputs, RUN)

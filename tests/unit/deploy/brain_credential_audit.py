@@ -40,6 +40,8 @@ _CASES: Final = frozenset(
         "SIGNIN_PHISH",
         "SIGNIN_PASSWORD",
         "SIGNIN_TTL",
+        "CONTROL_GRANDCHILD_SURVIVOR",
+        "CONTROL_STDERR_10MIB",
     )
 )
 _active: CredentialAudit | None = None

@@ -2836,6 +2836,8 @@ Actual EX18 archive4fec6cac reached the retained economic handoff and real cance
 
 ### P5-DOC-MERGE-SINGLE-CURRENT-LEASE-20261126
 
+Follow-up: the publisher also refused five exact duplicate Root-owned status lines before mutating main. Their original bytes are retained; remove only identical repeats. The ordinary merge helper now checks every current publisher prefix before commit, extending the same automated singleton guard rather than adding another text-only rule.
+
 An ordinary documentation-only main merge retained an older Root P5 recovery lease in an automatically merged region while keeping the newer returned lease. The next unique-prefix update refused before committing; no source writer ran under an ambiguous claim. Preserve both originals in Git/raw merge stages, replace the two Root-owned entries with one actual current lease, and assert singleton current lease before future documentation merge commits. Non-P5 owners remain unchanged.
 
 

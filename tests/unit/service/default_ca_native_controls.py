@@ -138,31 +138,69 @@ def _write_new(path: Path, value: bytes, mode: int) -> None:
         close_all((lambda: os.close(descriptor),), sys.exception())
 
 
+class _PublicReportReplacedError(NativeControlRefusedError):
+    """An old public snapshot was superseded; its FD is already closed."""
+
+
 def _read_public(path: Path, expected_uid: int, mode: int) -> dict[str, object]:
+    def custody(info: os.stat_result, links: int) -> bool:
+        return (
+            stat.S_ISREG(info.st_mode)
+            and (info.st_uid, info.st_gid) == (expected_uid,) * 2
+            and stat.S_IMODE(info.st_mode) == mode
+            and info.st_nlink == links
+            and info.st_size <= REPORT_LIMIT
+        )
+
+    def replaced(info: os.stat_result) -> bool:
+        if not custody(info, 0):
+            return False
+        named = path.stat(follow_symlinks=False)
+        return custody(named, 1) and (info.st_dev, info.st_ino) != (named.st_dev, named.st_ino)
+
     descriptor = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC)
+    result: dict[str, object] | None = None
     try:
         before = os.fstat(descriptor)
-        require(
-            stat.S_ISREG(before.st_mode)
-            and (before.st_uid, before.st_gid) == (expected_uid,) * 2
-            and stat.S_IMODE(before.st_mode) == mode
-            and before.st_nlink == 1
-            and before.st_size <= REPORT_LIMIT,
-            "PUBLIC_REPORT_CUSTODY",
-        )
-        raw = os.pread(descriptor, REPORT_LIMIT + 1, 0)
-        after = os.fstat(descriptor)
-        require(
-            (before.st_dev, before.st_ino, before.st_size, before.st_mtime_ns, before.st_ctime_ns)
-            == (after.st_dev, after.st_ino, after.st_size, after.st_mtime_ns, after.st_ctime_ns)
-            and len(raw) == before.st_size,
-            "PUBLIC_REPORT_CHANGED",
-        )
-        value = json.loads(raw)
-        require(type(value) is dict, "PUBLIC_REPORT_TYPE")
-        return cast("dict[str, object]", value)
+        if not replaced(before):
+            require(custody(before, 1), "PUBLIC_REPORT_CUSTODY")
+            raw = os.pread(descriptor, REPORT_LIMIT + 1, 0)
+            after = os.fstat(descriptor)
+            unchanged_content = (
+                before.st_dev,
+                before.st_ino,
+                before.st_size,
+                before.st_mtime_ns,
+            ) == (after.st_dev, after.st_ino, after.st_size, after.st_mtime_ns)
+            if not (unchanged_content and replaced(after)):
+                require(
+                    (
+                        before.st_dev,
+                        before.st_ino,
+                        before.st_size,
+                        before.st_mtime_ns,
+                        before.st_ctime_ns,
+                    )
+                    == (
+                        after.st_dev,
+                        after.st_ino,
+                        after.st_size,
+                        after.st_mtime_ns,
+                        after.st_ctime_ns,
+                    )
+                    and len(raw) == before.st_size,
+                    "PUBLIC_REPORT_CHANGED",
+                )
+                value = json.loads(raw)
+                require(type(value) is dict, "PUBLIC_REPORT_TYPE")
+                result = cast("dict[str, object]", value)
     finally:
         close_all((lambda: os.close(descriptor),), sys.exception())
+    # Never retry a publication until FD retirement has succeeded. A close error
+    # propagates above rather than disappearing under the retryable event.
+    if result is None:
+        raise _PublicReportReplacedError("PUBLIC_REPORT_REPLACED")
+    return result
 
 
 def _clock() -> tls.Clock:
@@ -892,7 +930,11 @@ def run_controls(custody: Any) -> dict[str, object]:  # noqa: PLR0915 -- Protect
         deadline = kernel.NativeClock.mono_ns() + WAIT_NS
         while True:
             issuer.drain()
-            reopened = _read_public(ISSUER_REPORT, SBOX_UID, 0o644)
+            try:
+                reopened = _read_public(ISSUER_REPORT, SBOX_UID, 0o644)
+            except _PublicReportReplacedError:
+                _sleep_tick(deadline)
+                continue
             if reopened.get("terminal") is False and reopened.get("fresh_fixture_setup") is False:
                 break
             _sleep_tick(deadline)

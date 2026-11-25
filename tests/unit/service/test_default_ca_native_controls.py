@@ -577,3 +577,119 @@ def test_actual_owner_budget_report_roundtrip_and_closed_policy_rejection() -> N
     assert not grammar._valid_budgets(control._production_budgets(explicit_none))
     assert not owner.owns_job()
     assert not explicit_none.owns_job()
+
+
+@pytest.mark.parametrize("boundary", ["open", "after_stat"])
+def test_public_report_real_atomic_replace_discards_closed_old_snapshot(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, boundary: str
+) -> None:
+    report, staging = tmp_path / "report", tmp_path / "staging"
+    control._write_new(report, b'{"terminal":true}', 0o644)
+    control._write_new(staging, b'{"terminal":false}', 0o644)
+    original_open, original_stat = os.open, os.fstat
+    opened: list[int] = []
+    published: list[int] = []
+
+    def publish(descriptor: int) -> None:
+        staging.replace(report)
+        published.append(original_stat(descriptor).st_nlink)
+        assert published == [0]
+
+    def open_report(path: Path, flags: int, mode: int = 0o777, *, dir_fd: int | None = None) -> int:
+        descriptor = original_open(path, flags, mode, dir_fd=dir_fd)
+        if path == report:
+            opened.append(descriptor)
+            if boundary == "open" and not published:
+                publish(descriptor)
+        return descriptor
+
+    def stat_report(descriptor: int) -> os.stat_result:
+        info = original_stat(descriptor)
+        if descriptor in opened and boundary == "after_stat" and not published:
+            assert info.st_nlink == 1
+            publish(descriptor)
+        return info
+
+    monkeypatch.setattr(os, "open", open_report)
+    monkeypatch.setattr(os, "fstat", stat_report)
+    with pytest.raises(control.NativeControlRefusedError, match=r"^PUBLIC_REPORT_REPLACED$"):
+        control._read_public(report, os.getuid(), 0o644)
+    assert len(opened) == 1
+    _closed(opened[0])
+    assert control._read_public(report, os.getuid(), 0o644) == {"terminal": False}
+    _closed(opened[-1])
+
+
+@pytest.mark.parametrize(
+    "invalid", ["old_mode", "new_mode", "new_links", "new_size", "new_symlink", "uid"]
+)
+def test_public_report_replacement_never_retries_invalid_metadata(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, invalid: str
+) -> None:
+    report, staging = tmp_path / "report", tmp_path / "staging"
+    control._write_new(report, b'{"terminal":true}', 0o644)
+    control._write_new(
+        staging,
+        b"x" * (control.REPORT_LIMIT + 1) if invalid == "new_size" else b'{"terminal":false}',
+        0o644,
+    )
+    if invalid == "old_mode":
+        report.chmod(0o600)
+    if invalid == "new_mode":
+        staging.chmod(0o600)
+    if invalid == "new_links":
+        os.link(staging, tmp_path / "other-alias")
+    if invalid == "new_symlink":
+        staging.unlink()
+        staging.symlink_to(tmp_path / "never-open-this-target")
+    original_open, original_stat = os.open, os.fstat
+    opened: list[int] = []
+
+    def open_report(path: Path, flags: int, mode: int = 0o777, *, dir_fd: int | None = None) -> int:
+        descriptor = original_open(path, flags, mode, dir_fd=dir_fd)
+        if path == report:
+            opened.append(descriptor)
+            staging.replace(report)
+            assert original_stat(descriptor).st_nlink == 0
+        return descriptor
+
+    monkeypatch.setattr(os, "open", open_report)
+    expected_uid = os.getuid() + 1 if invalid == "uid" else os.getuid()
+    with pytest.raises(control.NativeControlRefusedError, match=r"^PUBLIC_REPORT_CUSTODY$"):
+        control._read_public(report, expected_uid, 0o644)
+    assert len(opened) == 1
+    _closed(opened[0])
+
+
+def test_public_report_replacement_close_failure_is_not_a_retry_event(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    report, staging = tmp_path / "report", tmp_path / "staging"
+    control._write_new(report, b'{"terminal":true}', 0o644)
+    control._write_new(staging, b'{"terminal":false}', 0o644)
+    original_open, original_close = os.open, os.close
+    opened: list[int] = []
+    failed_close = OSError("declared actual FD close-result uncertainty")
+
+    def open_report(path: Path, flags: int, mode: int = 0o777, *, dir_fd: int | None = None) -> int:
+        descriptor = original_open(path, flags, mode, dir_fd=dir_fd)
+        if path == report:
+            opened.append(descriptor)
+            staging.replace(report)
+        return descriptor
+
+    def close_report(descriptor: int) -> None:
+        original_close(descriptor)
+        if descriptor in opened:
+            raise failed_close
+
+    monkeypatch.setattr(os, "open", open_report)
+    monkeypatch.setattr(os, "close", close_report)
+    with pytest.raises(
+        control.NativeControlRefusedError, match=r"^DEFAULT_CA_NATIVE_RETIREMENT_UNCONFIRMED$"
+    ) as caught:
+        control._read_public(report, os.getuid(), 0o644)
+    assert isinstance(caught.value.__cause__, ExceptionGroup)
+    assert caught.value.__cause__.exceptions == (failed_close,)
+    assert len(opened) == 1
+    _closed(opened[0])

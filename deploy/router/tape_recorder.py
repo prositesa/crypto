@@ -573,7 +573,7 @@ class BackgroundDayFiles(DayFiles):
 def join_gzip_workers(timeout: float | None = None) -> None:
     """Wait for the gzip workers started so far (main before it returns and lets go of the lock;
     tests)."""
-    for worker in GZIP_WORKERS:
+    for worker in list(GZIP_WORKERS):  # noqa: PERF101 -- Preserve the original admitted-worker snapshot while joining.
         worker.join(timeout)
 
 

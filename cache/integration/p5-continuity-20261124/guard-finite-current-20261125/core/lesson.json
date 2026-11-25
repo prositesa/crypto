@@ -1,0 +1,7 @@
+{
+  "decision": "P5-GUARD-FINITE-MONITOR-20261125",
+  "measured_trigger": "Guard752 cProfile setup produced ValueError and invalid cross-thread CPU output; getprofile was incorrectly used as ownership API under CPython3.14 monitoring. Impossible2778s/5.27wall costs cannot justify a product repair.",
+  "repair": "Remove cProfile/TPE/Future wrapping entirely. Use one bounded local-code monitoring tool with atomic free-slot claim and own-only teardown; keep timer pairs on the same actual thread, active async segments only, inclusive overlaps and uncaptured tails explicit. Validate the observer on real two-thread/tool-busy/cap/error/cleanup control before expensive native.",
+  "limits": "Diagnostic overhead NOT_ISOLATED. No args/locals/messages, product clocks, deadlines, authority or outcome changes. No pure queue/JSON cost or acceptance claim. Preserve actual two fixed proc snapshots only as kernel metadata, not causal load/speed evidence.",
+  "verification": "Direct stdin Ruff/format and strict mypy2 GREEN; whole original module inverse after diagnostic-only wiring exact; permanent four helpers/subject and original captures held. One Linux unit+changed native remain Root-owned UNRUN."
+}

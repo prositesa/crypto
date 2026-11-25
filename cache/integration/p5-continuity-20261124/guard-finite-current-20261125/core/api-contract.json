@@ -1,0 +1,7 @@
+{
+  "sources": [
+    "https://raw.githubusercontent.com/python/cpython/v3.14.8/Modules/_lsprof.c",
+    "https://docs.python.org/3.14/library/sys.monitoring.html"
+  ],
+  "verified_contract": "CPython3.14 cProfile owns sys.monitoring events, not a getprofile identity. This candidate has no cProfile. use_tool_id atomically refuses busy IDs. START/RESUME/RETURN/YIELD are local events; UNWIND/THROW are not, so they are deliberately unobserved and tails UNKNOWN. free_tool_id clears own events/callbacks in3.14. No global set_events or foreign callback replacement."
+}

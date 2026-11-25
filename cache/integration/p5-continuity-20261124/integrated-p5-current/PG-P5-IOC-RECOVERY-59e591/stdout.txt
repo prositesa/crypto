@@ -1,0 +1,14 @@
+STRICT-PROJECTION-HELPER-SHA256 88a43925104dd7a1b6b1494a8f3afded66164623f836db9a13348ab82a6a6210
+SELF-ORACLE-HELPER-SHA256 5aff8559cd87590efde3e560037cbec1d1a07af75e038e86ea2b70b329d54585
+base 8166414b4d4d80fe9ef0064132182c0451d115cb merge-base 8166414b4, HEAD 59e59172b, 6 changed files (3 .py)
+MYPY-COMPLETE-REPORT C:\Users\NSDAA\CRYPTO\.cache\integration\pregate-reports\mypy-59e59172b8-hst87a94
+FENCE-GUARD-SHIM 0 (merge-base 0)
+FENCE-GUARD GREEN net_new=0 files_red=0 shim=0 (base 0) real=0 head=59e59172b8
+PREGATE RED:
+ - tests/unit/execution/test_plan.py:871: unpinned subject constant trader_domain.risk_intent.TimeInForce.FOK in fixture/row/oracle
+ - tests/unit/execution/test_plan.py:871: unpinned subject constant trader_domain.risk_intent.TimeInForce.IOC in fixture/row/oracle
+ - tests/unit/execution/test_plan.py:900: unpinned subject constant trader_domain.risk_intent.TimeInForce.FOK in fixture/row/oracle
+ - tests/unit/execution/test_plan.py:900: unpinned subject constant trader_domain.risk_intent.TimeInForce.IOC in fixture/row/oracle
+ - tests/unit/execution/test_plan.py:925: unpinned subject constant trader_domain.risk_intent.TimeInForce.FOK in fixture/row/oracle
+ - tests/unit/execution/test_plan.py:925: unpinned subject constant trader_domain.risk_intent.TimeInForce.IOC in fixture/row/oracle
+ - tests/unit/execution/test_plan.py:939: unpinned subject constant trader_domain.risk_codes.RiskCode.EXCESSIVE_SLIPPAGE in fixture/row/oracle

@@ -1,0 +1,79 @@
+--- a/tests/unit/service/test_native_paper_contract_prices.py
++++ b/tests/unit/service/test_native_paper_contract_prices.py
+@@ -976,17 +976,62 @@
+                                 market_reader.capture_clock(),
+                                 max_age_ns=maximum_age,
+                             )
++                        # The previous control intentionally aged its retained price.
++                        # Wait for genuine public mark/top receipts before asking the
++                        # later future-event guard to decide this separate control.
++                        public_deadline = clock.monotonic_ns() + FUNCTIONAL_NS
++                        while True:
++                            public_snapshot = runtime.hub.view.symbol(BTC.symbol)
++                            public_clock = market_reader.capture_clock()
++                            public_stamps = (
++                                ()
++                                if public_snapshot is None
++                                or public_snapshot.mark is None
++                                or public_snapshot.top is None
++                                else (
++                                    public_snapshot.mark_received_mono_ns,
++                                    public_snapshot.top_received_mono_ns,
++                                )
++                            )
++                            if public_stamps and all(
++                                stamp is not None
++                                and 0 <= public_clock.monotonic_ns() - stamp <= maximum_age
++                                for stamp in public_stamps
++                            ):
++                                break
++                            assert clock.monotonic_ns() < public_deadline, (
++                                "original public receipts did not recover before future control"
++                            )
++                            await asyncio.sleep(0.02)
+                         peer.frozen_event_ms = clock.now_utc_ns() // NS_PER_MS + 60_000
+                         peer.mode = "forming"
+                         future = await _fresh(clock, prices, recovered.event_ms)
+                         peer.mode = "quiet"
+                         await asyncio.sleep(2 * exchange_peer.PUSH_EVERY_S)
+                         assert future.event_ms * NS_PER_MS > clock.now_utc_ns()
++                        future_snapshot = runtime.hub.view.symbol(BTC.symbol)
++                        assert future_snapshot is not None
++                        assert future_snapshot.mark is not None
++                        assert future_snapshot.top is not None
++                        future_stamps = (
++                            future_snapshot.mark_received_mono_ns,
++                            future_snapshot.top_received_mono_ns,
++                            future.received_mono_ns,
++                        )
++                        # Capture the owned operation point after reading the actual
++                        # receipts; no Clock, receipt or freshness limit is replaced.
++                        future_clock = market_reader.capture_clock()
++                        assert all(
++                            stamp is not None
++                            and 0 <= future_clock.monotonic_ns() - stamp <= maximum_age
++                            for stamp in future_stamps
++                        ), "future control requires actual current native receipts"
++                        assert future.event_ms * NS_PER_MS > future_clock.now_utc_ns()
+                         with pytest.raises(ValueError, match=r"^future native market event$"):
+                             market_reader.observation(
+                                 prior.profile,
+                                 prior,
+-                                market_reader.capture_clock(),
++                                future_clock,
+                                 max_age_ns=maximum_age,
+                             )
+                         # Reset the actual lineage through its original history invalidation.
+--- a/tests/unit/service/test_native_paper_service.py
++++ b/tests/unit/service/test_native_paper_service.py
+@@ -428,7 +428,10 @@
+                 "__init__",
+             ]
+             assert calls.rows[0][1] != calls.rows[2][1]
++            # Execution-owned Tasks drain first. The second Source drain follows
++            # independent preview collection retirement, before borrowed providers.
+             assert [name for name, _thread in retirement.rows] == [
++                "quiesce_economic",
+                 "quiesce_economic",
+                 "stop",
+                 "quiesce",

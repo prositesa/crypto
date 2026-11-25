@@ -1,0 +1,41 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P6-S17-0DC4-X86-20261125",
+ "label": "DIAG-P6-S17-0DC4-X86-20261125",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "DIAG-P6-S17-0DC4-X86-20261125",
+  "--",
+  "tests/unit/deploy/test_portal_tls_observations.py"
+ ],
+ "before": {
+  "utc": "2026-11-25T17:40:18Z",
+  "head": "0dc41d6861db6ada731f9b7fc7fab8c919c6bf1d",
+  "tree": "1430b12fd4b58d342d6f8009d64258fee6fde52a",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2895,
+  "tracked_index_sha256": "10786158ff27af9ea19379c6f8147c67d335d37558d7d79971aacbb3f9e027c9"
+ },
+ "after": {
+  "utc": "2026-11-25T17:42:06Z",
+  "head": "0dc41d6861db6ada731f9b7fc7fab8c919c6bf1d",
+  "tree": "1430b12fd4b58d342d6f8009d64258fee6fde52a",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2895,
+  "tracked_index_sha256": "10786158ff27af9ea19379c6f8147c67d335d37558d7d79971aacbb3f9e027c9"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 1,
+ "result_lines": [
+  "RED DIAG-P6-S17-0DC4-X86-20261125: pytest-B: 2 finding(s)"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 668988
+}

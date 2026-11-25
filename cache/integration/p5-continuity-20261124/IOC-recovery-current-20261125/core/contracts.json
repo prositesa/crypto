@@ -1,0 +1,182 @@
+{
+  "base": "c39ccbd355f1a3addbefb26d859b5259b7bc166a",
+  "contracts": [
+    {
+      "path": "src/trader/sys/service/paper_service.py",
+      "before_sha256": "7ba8d3750733a08f954fa61ce43f2f9987772fef7079016e0a0f7954a87ec2dd",
+      "excerpts": [
+        {
+          "subject": "_observed",
+          "line": 135,
+          "end_line": 137,
+          "source": "def _observed[T](task: asyncio.Task[T]) -> None:\n    if not task.cancelled():\n        task.exception()\n"
+        },
+        {
+          "subject": "NativePaperService._close",
+          "line": 446,
+          "end_line": 494,
+          "source": "    async def _close(self) -> None:\n        errors: list[BaseException] = []\n        task = self._startup\n        if task is not None:\n            try:\n                await asyncio.shield(task)\n            except BaseException as failure:  # noqa: BLE001 -- Startup failure remains observable while its physical preparation is drained.\n                errors.append(failure)\n        try:\n            financial = await self._preparation.quiesce()\n            if financial is not None and self._financial is None:\n                self._financial = financial\n        except BaseException as failure:  # noqa: BLE001 -- Retire the real preparation even when its result failed.\n            errors.append(failure)\n        await self._preparation.reap()\n        await _close_service_execution(self, errors)\n        quotes = await _quiesce_service_preview_inputs(self)\n        if self._financial is not None:\n            # The Source owns retained work before Runtime._job exists too.\n            # A failed drain keeps all borrowed clocks, contexts and HTTP alive.\n            await self._financial.quiesce_economic()\n        try:\n            if quotes is not None:\n                await quotes.quiesce()\n            # This context owns Hub/streams and borrows the native Clock/Runtime.\n            # Retire those consumers before their borrowed providers.\n            await self._contexts.aclose()\n        except BaseException as failure:\n            errors.append(failure)\n            raise BaseExceptionGroup(\n                \"PAPER service market retirement unconfirmed\", errors\n            ) from failure\n        if self._clock is not None:\n            try:\n                await self._clock.quiesce()\n            except BaseException as failure:\n                errors.append(failure)\n                # An unretired clock loan still borrows Runtime/HTTP. Keeping\n                # this failed retirement and its references is physical debt.\n                raise BaseExceptionGroup(\n                    \"PAPER service clock retirement unconfirmed\", errors\n                ) from failure\n        # A failure never permits premature release of borrowed Store/HTTP. The\n        # native Runtime.close itself retains and joins its actual physical job.\n        await self._close_runtime(errors)\n        if len(errors) == 1:\n            raise errors[0]\n        if errors:\n            raise BaseExceptionGroup(\"PAPER service retirement failures\", errors)\n"
+        },
+        {
+          "subject": "NativePaperService.close",
+          "line": 496,
+          "end_line": 505,
+          "source": "    async def close(self) -> None:\n        \"\"\"Retain actual retirement when its observer is cancelled.\"\"\"\n        inputs = self._inputs\n        if asyncio.get_running_loop() is not inputs.loop:\n            raise NativePaperServiceUnavailableError(\"PAPER_SERVICE_LOOP_CHANGED\")\n        self._closed = True\n        if self._retirement is None:\n            self._retirement = asyncio.create_task(self._close())\n            self._retirement.add_done_callback(_observed)\n        await asyncio.shield(self._retirement)\n"
+        },
+        {
+          "subject": "_close_service_execution",
+          "line": 596,
+          "end_line": 604,
+          "source": "async def _close_service_execution(owner: NativePaperService, errors: list[BaseException]) -> None:\n    staged = _staged_service_inputs(owner, retiring=True)\n    execution = owner._execution if staged is None else staged[2]  # noqa: SLF001\n    if execution is not None:\n        try:\n            errors.extend(await execution.drain())\n        except BaseException as failure:\n            errors.append(failure)\n            raise BaseExceptionGroup(\"PAPER execution retirement unconfirmed\", errors) from failure\n"
+        }
+      ]
+    },
+    {
+      "path": "src/trader/sys/service/paper_execution.py",
+      "before_sha256": "392d50dd92ea9ad9fd034e03875a8225691cb7d159eee8f7ccdc165ee5dae991",
+      "excerpts": [
+        {
+          "subject": "NativePaperExecution._retain",
+          "line": 497,
+          "end_line": 514,
+          "source": "    async def _retain[T](self, operation: Coroutine[object, object, T]) -> T:\n        requests = self._requests\n        task = self._loop.create_task(operation)\n        requests.add(task)\n        # Observe logging only. The SAME ledger retains the actual Task/result\n        # until the waiting caller receives it or physical retirement drains it.\n        task.add_done_callback(_task_finished)\n        try:\n            result = await asyncio.shield(task)\n        except asyncio.CancelledError:\n            raise\n        except BaseException:\n            if task.done():\n                requests.discard(task)\n            raise\n        else:\n            requests.discard(task)\n            return result\n"
+        },
+        {
+          "subject": "NativePaperExecution.drain",
+          "line": 593,
+          "end_line": 603,
+          "source": "    async def drain(self) -> tuple[BaseException, ...]:\n        \"\"\"Return prior errors only after this owner's original physical retirement.\"\"\"\n        self._current(retiring=True)\n        closing = self._closing\n        if closing is None:\n            self._closed = True\n            closing = self._loop.create_task(self._close(self._requests))\n            self._closing = closing\n            self._requests.add(closing)\n            closing.add_done_callback(_task_finished)\n        return await asyncio.shield(closing)\n"
+        },
+        {
+          "subject": "NativePaperExecution._close",
+          "line": 605,
+          "end_line": 639,
+          "source": "    async def _close(self, requests: set[asyncio.Task[object]]) -> tuple[BaseException, ...]:\n        errors: list[BaseException] = []\n        # This Task is the one retirement Task (self._closing); it never joins itself.\n        retirement = asyncio.current_task()\n        self._wake.set()\n        if self._subscription is not None:\n            self._subscription.close()\n        tasks = tuple(\n            dict.fromkeys(\n                task\n                for task in (self._startup, self._events, self._market, *requests)\n                if task is not None and task is not retirement\n            )\n        )\n        if tasks:\n            outcomes = await asyncio.gather(\n                *(asyncio.shield(task) for task in tasks), return_exceptions=True\n            )\n            errors.extend(value for value in outcomes if isinstance(value, BaseException))\n        # A request observer can finish while its Source still owns a retained\n        # MARKET/receiver child. Drain the physical owner even with no request\n        # Tasks left in this facade.\n        try:\n            await self._financial.quiesce_economic()\n        except BaseException as failure:\n            if errors:\n                raise BaseExceptionGroup(\n                    \"PAPER execution physical retirement held\", [*errors, failure]\n                ) from None\n            raise\n        requests.clear()\n        self._admission.close()\n        self._settings.close()\n        self._prices.close()\n        return tuple(errors)\n"
+        }
+      ]
+    },
+    {
+      "path": "src/trader_domain/exec_plan.py",
+      "before_sha256": "e197cd08e128b11d5953da0637c27a2107ed6638162e168ed8075738b56b515b",
+      "excerpts": [
+        {
+          "subject": "_entry_quote_matches",
+          "line": 437,
+          "end_line": 448,
+          "source": "def _entry_quote_matches(approved: ApprovedOrderIntent, facts: PlanFacts, price: Decimal) -> bool:\n    crossing = (\n        price >= facts.best_opposite if approved.side is Side.BUY else price <= facts.best_opposite\n    )\n    if approved.time_in_force is TimeInForce.GTX and approved.order_kind is not OrderKind.MARKET:\n        return not crossing\n    if approved.order_kind is OrderKind.MARKET or approved.time_in_force in {\n        TimeInForce.IOC,\n        TimeInForce.FOK,\n    }:\n        return crossing\n    return True\n"
+        },
+        {
+          "subject": "_dispatch_price",
+          "line": 451,
+          "end_line": 489,
+          "source": "def _dispatch_price(\n    approved: ApprovedOrderIntent,\n    spec: InstrumentRiskSpec,\n    facts: PlanFacts,\n    envelope: GateEnvelope,\n) -> Decimal | Refusal:\n    cap = cap_price(approved.side, facts.reference_price, facts.max_slippage_bps, spec)\n    worst = envelope.worst_entry_price\n    if worst is None:\n        raise ValueError(\"E2_MISSING_WORST_ENTRY\")\n    with localcontext(_MATH):\n        upper = (\n            facts.mark_price * spec.percent_price_up\n            if spec.percent_price_up is not None\n            else Decimal(\"Infinity\")\n        )\n        lower = (\n            facts.mark_price * spec.percent_price_down\n            if spec.percent_price_down is not None\n            else Decimal(0)\n        )\n        if spec.market_take_bound is not None:\n            upper = min(upper, facts.mark_price * (1 + spec.market_take_bound))\n            lower = max(lower, facts.mark_price * (1 - spec.market_take_bound))\n    if approved.side is Side.BUY:\n        price = min(cap, upper, worst)\n        if approved.entry_price is not None:\n            price = min(price, approved.entry_price)\n        price = _rounded(price, spec.tick, up=False)\n        if price < lower or not _entry_quote_matches(approved, facts, price):\n            return Refusal(RiskCode.EXCESSIVE_SLIPPAGE)\n    else:\n        price = max(cap, lower, worst)\n        if approved.entry_price is not None:\n            price = max(price, approved.entry_price)\n        price = _rounded(price, spec.tick, up=True)\n        if price > upper or not _entry_quote_matches(approved, facts, price):\n            return Refusal(RiskCode.EXCESSIVE_SLIPPAGE)\n    return price\n"
+        },
+        {
+          "subject": "cap_price",
+          "line": 202,
+          "end_line": 213,
+          "source": "def cap_price(side: Side, reference: Decimal, bps: Decimal, spec: InstrumentRiskSpec) -> Decimal:\n    if (\n        type(side) is not Side\n        or side not in {Side.BUY, Side.SELL}\n        or (not _money(reference) or not _money(bps, zero=True) or bps >= _BPS)\n    ):\n        raise ValueError(\"E2_INVALID_PRICE_CAP\")\n    spec = InstrumentRiskSpec.model_validate(spec, strict=True)\n    with localcontext(_MATH):\n        fraction = bps / Decimal(10_000)\n        cap = reference * (1 + fraction if side is Side.BUY else 1 - fraction)\n    return _rounded(cap, spec.tick, up=side is Side.SELL)\n"
+        },
+        {
+          "subject": "_build_dispatch",
+          "line": 506,
+          "end_line": 579,
+          "source": "def _build_dispatch(\n    approved: ApprovedOrderIntent,\n    spec: InstrumentRiskSpec,\n    facts: PlanFacts,\n) -> DispatchPlan | Refusal:\n    if type(approved) is not ApprovedOrderIntent or type(spec) is not InstrumentRiskSpec:\n        raise ValueError(\"E2_INVALID_PLAN_INPUT\")\n    approved.verify()\n    approved = ApprovedOrderIntent.model_validate(approved, strict=True)\n    spec = InstrumentRiskSpec.model_validate(spec, strict=True)\n    _facts(approved, spec, facts)\n    refusal = _initial_refusal(approved, spec, facts)\n    if refusal is not None:\n        return refusal\n    envelope = _envelope(approved)\n    price = _dispatch_price(approved, spec, facts, envelope)\n    if isinstance(price, Refusal):\n        return price\n    if not _quantity(\n        approved.quantity, price, spec, market=approved.order_kind is OrderKind.MARKET\n    ):\n        return Refusal(RiskCode.SIZE_BELOW_MINIMUM)\n    tif, good_till, cancel_due = _entry_tif(approved, facts)\n    request = OrderRequest(\n        scope=facts.scope,\n        key=approved.key,\n        dispatch_key=facts.dispatch_key,\n        envelope=envelope,\n        client_id=client_id(\n            facts.dispatch_key, facts.role, _BOOKS[approved.book], approved.venue, facts.revision\n        ),\n        side=approved.side,\n        stp=StpMode.EXPIRE_TAKER,\n        resp_type=RespType.RESULT,\n        order_type=OrderKind.LIMIT,\n        quantity=approved.quantity,\n        price=price,\n        tif=tif,\n        good_till_date_ms=good_till,\n        reduce_only=False,\n    )\n    stop = _entry_stop(approved, spec, facts, envelope)\n    if facts.remainder_policy is RemainderPolicy.KEEP_UNTIL_EXPIRY and not stop.close_position:\n        return Refusal(RiskCode.CALC_FAILURE)\n    take_profits = []\n    for index, level in enumerate(approved.take_profits):\n        dispatch = DispatchKey(\n            approved.intent_id,\n            DispatchPurpose.PROTECT_TP,\n            facts.dispatch_key.attempt,\n            facts.dispatch_key.slice * MAX_TAKE_PROFITS + index,\n        )\n        tp = stop.model_copy(\n            update={\n                \"dispatch_key\": dispatch,\n                \"client_id\": client_id(\n                    dispatch,\n                    ClientIdRole.TKP,\n                    _BOOKS[approved.book],\n                    approved.venue,\n                    facts.revision,\n                ),\n                \"algo_type\": AlgoType.TAKE_PROFIT_MARKET,\n                \"trigger_price\": level.trigger_price,\n                \"quantity\": level.quantity,\n                \"reduce_only\": True,\n                \"close_position\": False,\n            }\n        )\n        take_profits.append(AlgoRequest.model_validate(tp, strict=True))\n    protection = ProtectionPlan(\n        stop, tuple(take_profits), None, facts.protection_deadline_mono_ns, facts.remainder_policy\n    )\n    return DispatchPlan(approved, request, protection, cancel_due)\n"
+        }
+      ]
+    },
+    {
+      "path": "src/trader_domain/risk_verdict.py",
+      "before_sha256": "c99ee2c772b9a28fa822f4d90a9fd05317f4aad2593c63aae283391227cad1d6",
+      "excerpts": [
+        {
+          "subject": "ApprovedOrderIntent._identity_problems",
+          "line": 427,
+          "end_line": 438,
+          "source": "    def _identity_problems(self) -> list[str]:\n        problems: list[str] = []\n        if not self.family.is_known:\n            problems.append(\"an approved entry has a known family\")\n        if self.side not in _ORDER_SIDES:\n            problems.append(\"an approved entry buys or sells\")\n        limit = self.order_kind is OrderKind.LIMIT\n        if (self.entry_price is not None) != limit or (self.time_in_force is not None) != limit:\n            problems.append(\"a LIMIT entry has a price and a time in force, a MARKET one neither\")\n        if len(set(self.preconditions)) != len(self.preconditions):\n            problems.append(\"a precondition is listed once\")\n        return problems\n"
+        },
+        {
+          "subject": "ApprovedOrderIntent._provenance_problems",
+          "line": 440,
+          "end_line": 458,
+          "source": "    def _provenance_problems(self) -> list[str]:\n        provenance = self.provenance\n        if provenance is None:\n            # R2 records predate the ceiling guard; R9's independent verifier requires it.\n            return []\n        problems = []\n        if self.order_kind is not OrderKind.LIMIT:\n            problems.append(\"an approval with guard provenance is a priced LIMIT\")\n        if self.target_margin_type is not MarginType.ISOLATED:\n            problems.append(\"an approval with guard provenance uses isolated margin\")\n        if self.entry_price != provenance.worst_entry_price:\n            problems.append(\"the approved entry price matches its provenance\")\n        sign = 1 if self.side is Side.BUY else -1\n        declared = Fraction(provenance.declared_stop)\n        if sign * (Fraction(provenance.worst_entry_price) - declared) <= 0:\n            problems.append(\"the declared stop is on the loss side of the entry\")\n        if sign * (Fraction(self.stop.trigger_price) - declared) < 0:\n            problems.append(\"the attached stop is at least as tight as the declared stop\")\n        return problems\n"
+        }
+      ]
+    },
+    {
+      "path": "tests/unit/service/test_default_paper_execution.py",
+      "before_sha256": "b4945b1f47828d8bad279ceabbb11a979e648234f6c25ca9ebf10033450fcbf5",
+      "excerpts": [
+        {
+          "subject": "_actual_retirement_returns",
+          "line": 1313,
+          "end_line": 1348,
+          "source": "@contextmanager\ndef _actual_retirement_returns(\n    service: NativePaperService, owner: NativePaperExecution\n) -> Iterator[list[tuple[str, object]]]:\n    \"\"\"Observe only completed original cleanup, never a mutable closed flag.\"\"\"\n    targets = (\n        (\"execution\", NativePaperExecution._close.__code__, owner),\n        (\"hub\", MarketHub.stop.__code__, owner._hub),\n        (\"contexts\", AsyncExitStack.aclose.__code__, service._contexts),\n        (\"clock\", NativePaperClockBundle.quiesce.__code__, service._clock),\n        (\"runtime\", NativePaperRuntime.close.__code__, service._runtime),\n    )\n    monitor = sys.monitoring\n    tools = tuple(monitor.get_tool(index) for index in range(6))\n    tool = next(index for index, name in enumerate(tools) if name is None)\n    local = tuple((code, monitor.get_local_events(tool, code)) for _, code, _ in targets)\n    rows: list[tuple[str, object]] = []\n\n    def returned(actual: object, _offset: int, value: object) -> None:\n        instance = sys._getframe(1).f_locals.get(\"self\")\n        for label, code, expected in targets:\n            if actual is code and instance is expected:\n                assert len(rows) < len(targets)\n                rows.append((label, value))\n\n    monitor.use_tool_id(tool, \"actual-native-retirement-returns\")\n    previous = monitor.register_callback(tool, monitor.events.PY_RETURN, returned)\n    try:\n        for _label, code, _expected in targets:\n            monitor.set_local_events(tool, code, monitor.events.PY_RETURN)\n        yield rows\n    finally:\n        for code, events in local:\n            monitor.set_local_events(tool, code, events)\n        monitor.register_callback(tool, monitor.events.PY_RETURN, previous)\n        monitor.free_tool_id(tool)\n        assert tuple(monitor.get_tool(index) for index in range(6)) == tools\n"
+        },
+        {
+          "subject": "_stop_original_primary_boundary",
+          "line": 875,
+          "end_line": 905,
+          "source": "@contextmanager\ndef _stop_original_primary_boundary(\n    owner: NativePaperExecution, state: str\n) -> Iterator[list[object]]:\n    \"\"\"Cancel the real owned request after TX1 or TX2, without replacing a port.\"\"\"\n    function = ExecEngine._handoff_committed if state == \"CREATED\" else original_dispatch._write\n    code = function.__code__\n    monitor = sys.monitoring\n    before = tuple(monitor.get_tool(index) for index in range(6))\n    tool = next(index for index, value in enumerate(before) if value is None)\n    hits: list[object] = []\n\n    def entered(actual: object, _offset: int) -> None:\n        assert actual is code\n        task = asyncio.current_task()\n        assert task in owner._requests\n        hits.append(task)\n        assert len(hits) == 1\n        raise asyncio.CancelledError\n\n    monitor.use_tool_id(tool, \"original-service-restart-boundary\")\n    previous = monitor.register_callback(tool, monitor.events.PY_START, entered)\n    local = monitor.get_local_events(tool, code)\n    try:\n        monitor.set_local_events(tool, code, monitor.events.PY_START)\n        yield hits\n    finally:\n        monitor.set_local_events(tool, code, local)\n        monitor.register_callback(tool, monitor.events.PY_START, previous)\n        monitor.free_tool_id(tool)\n        assert function.__code__ is code\n        assert tuple(monitor.get_tool(index) for index in range(6)) == before\n"
+        }
+      ]
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_order_records.py",
+      "before_sha256": "f6db1c7d83a90a197bcf474c2efc4bcf4cc31d9395d80c0c7daac56312c95ca2",
+      "excerpts": [
+        {
+          "subject": "_declared_native_book",
+          "line": 809,
+          "end_line": 819,
+          "source": "def _declared_native_book(\n    captured: dict[str, object], path: _DeclaredPricePath\n) -> _DeclaredNativeBook:\n    tops = json.loads(raw_body(\"book_tickers_fapi.json\"))\n    btc = next(row for row in tops if row[\"symbol\"] == \"BTCUSDT\")\n    baseline = max(int(cast(\"int\", captured[\"lastUpdateId\"])), int(btc[\"lastUpdateId\"])) + 1\n    bids = cast(\"list[list[str]]\", captured[\"bids\"])\n    asks = cast(\"list[list[str]]\", captured[\"asks\"])\n    return _DeclaredNativeBook(\n        baseline, (bids[0][0], bids[0][1]), (asks[0][0], asks[0][1]), captured, path\n    )\n"
+        },
+        {
+          "subject": "_DeclaredNativeBook.top",
+          "line": 739,
+          "end_line": 752,
+          "source": "    def top(self, now_ms: int) -> dict[str, object]:\n        return {\n            \"e\": \"bookTicker\",\n            \"u\": self.baseline + self.revision,\n            \"s\": self.symbol,\n            \"ps\": self.pair,\n            \"b\": self.bid[0],\n            \"B\": self.bid[1],\n            \"a\": self.ask[0],\n            \"A\": self.ask[1],\n            \"T\": now_ms,\n            \"E\": now_ms,\n            \"st\": self.tag,\n        }\n"
+        }
+      ]
+    },
+    {
+      "path": "src/trader/risk/paper_guard.py",
+      "before_sha256": "cca4916a6b5f8433af96ff8815c5f298652033121e1e16426acf0737fd25de27",
+      "excerpts": [
+        {
+          "line": 320,
+          "source": "                zip(\n                    families,\n                    (decimal(15), decimal(25), decimal(30), decimal(20), decimal(20)),\n                    strict=True,\n                )"
+        }
+      ]
+    },
+    {
+      "path": "tests/unit/ctl/test_market_loopback_hub.py",
+      "before_sha256": "b6bf5915483ace02cdf47723590c5b84e3eb8bf99525799eb09706be1aaeb4d0",
+      "excerpts": [
+        {
+          "line": 93,
+          "source": "        data = [\n            {\n                \"e\": \"markPriceUpdate\", \"E\": now_ms, \"s\": \"BTCUSDT\", \"p\": \"82786.24\",\n                \"ap\": \"82786.24\", \"P\": \"82779.56\", \"i\": \"82830.84\", \"r\": \"-0.00000500\",\n                \"T\": now_ms + HOUR_MS, \"st\": 1,"
+        }
+      ]
+    },
+    {
+      "path": "tests/unit/binance_market/rest_data/depth_btcusdt_l100.json",
+      "before_sha256": "827164492b5beaf9d7ab08fe6409aa80fde03e6bf06da1281f05d60cd2d0c458",
+      "bid": "82763.80",
+      "ask": "82763.90"
+    }
+  ],
+  "IOC_arithmetic": {
+    "limit": "82760",
+    "actual_stable_peer_bid": "82763.80",
+    "actual_stable_peer_ask": "82763.90",
+    "native_mark": "82786.24",
+    "cap_bps": "15",
+    "tick": "0.1",
+    "rounded_BUY_cap": "82910.4",
+    "ask_minus_limit_usd": "3.90",
+    "ask_gap_bps": "0.4712199400946547951461929658",
+    "cause": "Price 82760 is within unchanged cap and band; source wrongly refused noncross IOC/FOK regardless of distance. Moving limit one tick below ask would still fail original crossing predicate; making it marketable would destroy original expiry subject.",
+    "corrected_behavior": "Permit original nonmarketable LIMIT IOC/FOK through unchanged clipped price and quantity to actual venue; expiry is judged by original E2E test, not assigned here."
+  }
+}

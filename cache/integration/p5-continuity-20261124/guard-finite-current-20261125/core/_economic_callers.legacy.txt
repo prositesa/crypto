@@ -1,0 +1,33 @@
+def _economic_callers(self, source: Any, venue: Any) -> None:
+        callers: list[tuple[str, int, str]] = []
+        frame: FrameType | None = sys._getframe(1)  # Names only, never locals.
+        try:
+            while frame is not None and len(callers) < 14:
+                code = frame.f_code
+                callers.append(
+                    (
+                        code.co_filename.replace("\\", "/").rsplit("/", 1)[-1],
+                        frame.f_lineno,
+                        code.co_name,
+                    )
+                )
+                frame = frame.f_back
+        finally:
+            del frame
+        task = asyncio.current_task()
+        binding = source_module._BINDINGS.get(source, {}).get(venue.scope)
+        stage = None if binding is None or task is None else binding.stages.get(task)
+        request = None if stage is None else stage.request
+        purpose = (
+            request.dispatch_key.purpose.value
+            if isinstance(request, (AlgoRequest, OrderRequest, CancelRequest))
+            else None
+        )
+        self._append(
+            {
+                "kind": "first_economic_caller_context",
+                "stage_present": stage is not None,
+                "purpose": purpose,
+                "callers": callers,
+            }
+        )

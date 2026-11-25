@@ -1,0 +1,52 @@
+{
+  "base": "c39ccbd355f1a3addbefb26d859b5259b7bc166a",
+  "stdout": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\DIAG-P5-POSITIVE-SIZE-c39ccb-FAILED5-B.stdout.txt",
+  "sha256": "719f169345e7491e52333d6d8c2476d99393e2b9440ad22e9eb8c63724c401ea",
+  "bytes": 7981,
+  "result": "2PASS3FAIL/79.45s DIAG only; prior two positives unchanged and not rerun by author",
+  "archive_sha256": "3d55d1398774220bf76138d5628b187932ec98111fc8a57ddfbd331672b6a674",
+  "failures": [
+    {
+      "id": "test_original_service_recovers_same_file_created_and_holds_sent_before_s9[CREATED]",
+      "character_span": [
+        1180,
+        2574
+      ],
+      "errors": [
+        "tests/unit/service/test_default_paper_execution.py:1102: in test_original_service_recovers_same_file_created_and_holds_sent_before_s9",
+        "tests/unit/marketdata/support.py:150: in run_async",
+        "tests/unit/service/test_default_paper_execution.py:998: in _leave_original_restart_row",
+        "tests/unit/service/test_default_paper_execution.py:119: in _owner_case",
+        "E   asyncio.exceptions.CancelledError"
+      ]
+    },
+    {
+      "id": "test_original_service_recovers_same_file_created_and_holds_sent_before_s9[SENT]",
+      "character_span": [
+        2574,
+        3965
+      ],
+      "errors": [
+        "tests/unit/service/test_default_paper_execution.py:1102: in test_original_service_recovers_same_file_created_and_holds_sent_before_s9",
+        "tests/unit/marketdata/support.py:150: in run_async",
+        "tests/unit/service/test_default_paper_execution.py:998: in _leave_original_restart_row",
+        "tests/unit/service/test_default_paper_execution.py:119: in _owner_case",
+        "E   asyncio.exceptions.CancelledError"
+      ]
+    },
+    {
+      "id": "test_default_paper_ioc_expiry_restores_same_physical_terminal_state",
+      "character_span": [
+        3965,
+        7981
+      ],
+      "errors": [
+        "tests/unit/service/test_default_paper_full_path.py:321: in test_default_paper_ioc_expiry_restores_same_physical_terminal_state",
+        "tests/unit/marketdata/support.py:150: in run_async",
+        "tests/unit/service/test_default_paper_full_path.py:305: in scenario",
+        "E   AssertionError: assert <RiskCode.EXCESSIVE_SLIPPAGE: 'NTC.EXCESSIVE_SLIPPAGE'> is None",
+        "E    +  where <RiskCode.EXCESSIVE_SLIPPAGE: 'NTC.EXCESSIVE_SLIPPAGE'> = ExecutionReport(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', status=<ExecStatus.REFUSED: 'REFUSED'>, client_id=None, order_state=None, code=<RiskCode.EXCESSIVE_SLIPPAGE: 'NTC.EXCESSIVE_SLIPPAGE'>).code"
+      ]
+    }
+  ]
+}

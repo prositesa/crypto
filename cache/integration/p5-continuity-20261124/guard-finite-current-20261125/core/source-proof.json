@@ -1,0 +1,56 @@
+{
+  "base": "8b5fde8cabbc0b6d086f7b3a01d29a2e659b8fe8",
+  "mode": "DIAGNOSTIC_ONLY_NEVER_ACCEPTANCE_MERGE",
+  "whole_module_inverse_exact": true,
+  "permanent_original_helper_and_subject_asts_held": [
+    "_wrong_money_request",
+    "_assert_durable_reducing_bindings",
+    "_assert_normal_cover",
+    "test_delayed_fill_reaches_durable_cover_or_flat"
+  ],
+  "original_plan_submit_nested_delegates_and_registration_order_held": true,
+  "legacy_safe_scalar_method_asts_exact": [
+    "sample_native",
+    "_economic_callers",
+    "_engine_result"
+  ],
+  "legacy_reference": "752ca78836f9b648b33beb37575df144816e53b3 only these nonprofile methods; its profiler cost remains invalid/UNKNOWN",
+  "targets": [
+    "source_module.read_origin.__code__: source.read_origin",
+    "source_module.begin_stage.__code__: source.begin_stage",
+    "records_module.initial_binding.__code__: records.initial_binding",
+    "Guard._run.__code__: guard.run",
+    "source_module.finish_dispatch.__code__: source.finish_dispatch",
+    "PaperRepository._read_native_protection_checkpoint.__code__: writer.read_checkpoint",
+    "PaperRepository._sync.__code__: repository.sync",
+    "PaperRepository._consume.__code__: repository.consume",
+    "PaperRiskRepository.verify.__code__: risk.verify",
+    "journal_module.publish_checkpoint.__code__: journal.publish_checkpoint",
+    "journal_module.check_checkpoint.__code__: journal.check_checkpoint",
+    "journal_module._protection_origin_at.__code__: journal.origin_history",
+    "journal_module._checkpoint_image.__code__: journal.checkpoint_image",
+    "records_module.cover_bytes.__code__: records.cover_encode",
+    "journal_codec.protection_journal_data.__code__: journal.decode",
+    "journal_codec._protection_journal_data_full.__code__: journal.decode_full"
+  ],
+  "caps": {
+    "codes": 16,
+    "threads": 4,
+    "callback_events": 1024,
+    "stack_depth_per_code_thread": 16,
+    "result_rows": 12,
+    "native_proc_samples": 2
+  },
+  "timing": "Only START/RESUME -> RETURN/YIELD active segments. Timer endpoints are on the same actual callback thread via TLS stack and unique observer thread sequence. Await gaps excluded; nested phases inclusive/nonadditive. Other Tasks using same codes possible; no Task attribution. Unmatched/exceptional/late tails remain UNKNOWN, never completed cost. No queue/JSON CPU inference.",
+  "lifetime": "Atomic free-ID use_tool_id acquisition; invalid/busy never register or replace. Disable only own local events, free only own name/id. On3.14 free clears own callbacks/events. Closure is rechecked under the collection lock before mutation, so late callbacks cannot recreate cleared stacks. Separate getter preserves actual cross-thread read despite mypy single-thread field narrowing. No global events/restart_events/getprofile inference.",
+  "original_calls": "Guard/engine/economic forwarders original exactly once, same args/result/error; no TPE/worker/Future wrapper, new Task, context manipulation, query, product clock/deadline or outcome change. Monitor captures no args/results/locals/messages; inherited first economic caller uses only bounded original names/enums and releases temporary frame.",
+  "unit": {
+    "name": "test_finite_guard_monitor_keeps_thread_and_tool_lifetimes_separate",
+    "status": "STATIC_ONLY_NOT_RUN",
+    "coverage": "two actual bounded Threads/target CPU calls, original returns/error, same-thread nonnegative bounded times; busy/invalid slot cannot replace foreign tool; foreign callback survives own cap and cleanup; unknown unwind tail explicit"
+  },
+  "invalid_old_cost": "Guard752 profiler costs discarded. The two fixed proc snapshots remain valid metadata only, no peak/load/speed attribution.",
+  "overhead": "NOT_ISOLATED",
+  "runtime": "ROOT_UNIT_FIRST_THEN_ONE_CHANGED_NATIVE",
+  "phase": "OPEN"
+}

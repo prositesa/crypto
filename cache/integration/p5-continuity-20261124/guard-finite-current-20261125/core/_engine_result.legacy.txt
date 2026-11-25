@@ -1,0 +1,26 @@
+def _engine_result(self, result: SystemReport) -> None:
+        value = result.result
+        outcome = None if value is None else value.outcome
+        snapshot = None if value is None else value.snapshot
+        status = snapshot.status.value if isinstance(snapshot, (VenueOrder, VenueAlgo)) else None
+        write = outcome if isinstance(outcome, ClassifiedWriteOutcome) else None
+        self._append(
+            {
+                "kind": "system_report_before_finish",
+                "status": result.status.value,
+                "purpose": result.key.purpose.value,
+                "code": None if result.code is None else result.code.value,
+                "has_result": value is not None,
+                "venue_outcome_class": None if outcome is None else outcome.outcome_class.value,
+                "venue_snapshot_status": status,
+                "venue_guard_code": None
+                if write is None or write.guard_code is None
+                else write.guard_code.value,
+                "venue_refusal_kind": None
+                if write is None or write.refusal_kind is None
+                else write.refusal_kind.value,
+                "venue_not_ready": None
+                if write is None or write.not_ready is None
+                else write.not_ready.value,
+            }
+        )

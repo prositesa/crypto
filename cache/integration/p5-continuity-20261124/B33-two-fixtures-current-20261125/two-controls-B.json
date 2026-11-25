@@ -1,0 +1,21 @@
+{
+  "head": "8166414b4d4d80fe9ef0064132182c0451d115cb",
+  "context_reference": "c39ccbd355f1a3addbefb26d859b5259b7bc166a",
+  "source": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO",
+  "test_sha256": "09cf1184c0b376addea4c4b0f24f5af615bc46755e6df918f7fc573f2692e8f4",
+  "review_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-closure-20261123\\review\\p5-financial-f58ae3.json",
+  "review_sha256": "3f34239501605f895d50434782a5616d810baa20a7db953881b7e72cfdcc1593",
+  "review_scope_note": "Prior C0 reused only for unchanged source; Root read actual two fixture corrections. One final combined review pending. Diagnostic only.",
+  "pg_result": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-continuity-20261124\\integrated-p5-current\\PG-P5-B33-TWO-816641\\result.json",
+  "expected_source_changes": [],
+  "expected_test_changes": [
+    "tests/unit/service/test_native_paper_contract_prices.py",
+    "tests/unit/service/test_native_paper_service.py"
+  ],
+  "label": "DIAG-P5-B33-TWO-816641-CAUSAL-B",
+  "target": "x86",
+  "nodes": [
+    "tests/unit/service/test_native_paper_contract_prices.py::test_actual_raw_price_reuses_maximum_closed_history_and_keeps_native_lineage",
+    "tests/unit/service/test_native_paper_service.py::test_genuine_fresh_core_opens_paper_once_before_loader_and_returns_original_active_graph"
+  ]
+}

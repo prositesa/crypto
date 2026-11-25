@@ -1,0 +1,126 @@
+{
+  "decision_consumed": true,
+  "partial": {
+    "error": "DISPOSITION_DEADLINE",
+    "error_type": "ValueError",
+    "failed_phase": "NAMESPACE_ENTRIES",
+    "historical_debt_elapsed_ns": 982882876,
+    "namespace_progress": {
+      "all_required_directory_syncs_confirmed": false,
+      "confirmed_directory_syncs": 317,
+      "confirmed_mutation_return_lower_bound": 2382,
+      "in_flight": "NONE",
+      "pending_durability": true
+    },
+    "namespace_removed": false,
+    "no_prefix_or_DATA_effects_in_this_recovery": true,
+    "phase": "PARTIAL_OR_REFUSED",
+    "previous_cleanup_unconfirmed": true,
+    "purpose": "EXPLICIT_FAILED_CASE_DISPOSITION_NOT_CASE_GREEN",
+    "run": "DIAG-P6-CORE-PORTAL-F99D-TEST-20261125--role-ddb6617e36a6b92077e15b69b4721373",
+    "uncertainty": "PRESENT"
+  },
+  "fresh_preflight": {
+    "namespace_entries": 2694,
+    "phase": "RESTORED_REMAINING_PREFLIGHT_COMPLETE",
+    "purpose": "EXPLICIT_FAILED_CASE_DISPOSITION_NOT_CASE_GREEN",
+    "restored_context": {
+      "prefixes_absent": {
+        "/data/portal": {
+          "state": "ABSENT"
+        },
+        "/data/root-control": {
+          "state": "ABSENT"
+        },
+        "/data/sb": {
+          "state": "ABSENT"
+        },
+        "/opt/bootstrap": {
+          "state": "ABSENT"
+        },
+        "/opt/sbox-bootstrap": {
+          "state": "ABSENT"
+        },
+        "/opt/wheels": {
+          "state": "ABSENT"
+        },
+        "/run/sbox-local": {
+          "state": "ABSENT"
+        },
+        "/run/trader-attest": {
+          "state": "ABSENT"
+        },
+        "/run/trader-core": {
+          "state": "ABSENT"
+        },
+        "/run/trader-image-control": {
+          "state": "ABSENT"
+        },
+        "/run/trader-portal": {
+          "state": "ABSENT"
+        },
+        "/run/trader-sbox": {
+          "state": "ABSENT"
+        },
+        "/run/trader-trade-portal-control": {
+          "state": "ABSENT"
+        },
+        "/run/trader-trade-portal-control/default-ca": {
+          "state": "ABSENT"
+        },
+        "/usr/local/lib/trader-vps": {
+          "state": "ABSENT"
+        }
+      },
+      "restored_DATA": {
+        "legacy": {
+          "entry_count": 4,
+          "entry_metadata_sha256": "74f9c1b133ea5cea53d498581448b4b64d351040b94c4ebb8c10aca3ec856c11",
+          "xattr_names": []
+        },
+        "metadata_write": false,
+        "payload_read": false,
+        "stat_after": [
+          66304,
+          22549396,
+          16872,
+          1000,
+          1000,
+          6,
+          4096,
+          1795627558849055314,
+          1795628821996431832
+        ],
+        "stat_before": [
+          66304,
+          22549396,
+          16872,
+          1000,
+          1000,
+          6,
+          4096,
+          1795627558849055314,
+          1795628821996431832
+        ],
+        "state": "OBSERVED_RESTORED_ATTRIBUTES_AND_ORIGINAL_LEGACY_HASH"
+      }
+    },
+    "run": "DIAG-P6-CORE-PORTAL-F99D-TEST-20261125--role-ddb6617e36a6b92077e15b69b4721373"
+  },
+  "result": {
+    "decision_consumed": true,
+    "exit": 1,
+    "native_invocation": "RETURNED",
+    "source_held": true,
+    "tool_source_held": true,
+    "head": "f99d808823af9dee0fb42087750a4c61468a75c6",
+    "run": "DIAG-P6-CORE-PORTAL-F99D-TEST-20261125--role-ddb6617e36a6b92077e15b69b4721373"
+  },
+  "archive": {
+    "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\RECOVER-P6-CORE-PORTAL-F99D-DDB-R1-20261125.zip",
+    "sha256": "856739bfe7113d1841c48c181b0a22149a5314e7282aa73b6fa4ae200e40edf0"
+  },
+  "remaining": "UNOBSERVED_NOT_SUBTRACTION",
+  "postfacts": "UNREACHED",
+  "no_prefix_or_DATAeffects": true
+}

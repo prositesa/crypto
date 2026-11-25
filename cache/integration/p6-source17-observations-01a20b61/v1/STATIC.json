@@ -1,0 +1,56 @@
+{
+  "checks": [
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "check",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-source17-observations-01a20b61\\v1\\ruff-cache",
+        "deploy/router/portal_tls.py",
+        "tests/unit/service/default_ca_native_controls.py",
+        "tests/unit/deploy/test_portal_tls_observations.py",
+        "scripts/linux_default_ca_control.py"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "format",
+        "--check",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-source17-observations-01a20b61\\v1\\ruff-cache",
+        "deploy/router/portal_tls.py",
+        "tests/unit/service/default_ca_native_controls.py",
+        "tests/unit/deploy/test_portal_tls_observations.py",
+        "scripts/linux_default_ca_control.py"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-I",
+        "-m",
+        "mypy",
+        "--strict",
+        "--config-file",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-source17-observations-01a20b61\\pyproject.toml",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-source17-observations-01a20b61\\v1\\mypy-cache",
+        "deploy/router/portal_tls.py",
+        "tests/unit/service/default_ca_native_controls.py",
+        "tests/unit/deploy/test_portal_tls_observations.py",
+        "scripts/linux_default_ca_control.py"
+      ],
+      "exit": 0
+    }
+  ],
+  "ast4": true,
+  "pins": {
+    "deploy/router/portal_tls.py": "0bdb2cb5ad9147efdd9820c86023b97f2d6f0da1daaa0b7663a59808602135cf",
+    "tests/unit/service/default_ca_native_controls.py": "421b6cc945ce9652413f9a5c363eff467e2357399cf7c234ac0992fd47223981",
+    "tests/unit/deploy/test_portal_tls_observations.py": "c3e45fe922781058aaa983529335d387f6870ae37beb5ac634c665fcf8c0771a",
+    "scripts/linux_default_ca_control.py": "2d906549c8868495795a47fc4fd7ec22108b6ba2bac4c814b73db2a430583d5a"
+  }
+}

@@ -1,0 +1,45 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P5-POSITIVE-SIZE-c39ccb-FAILED5-B",
+ "label": "DIAG-P5-POSITIVE-SIZE-c39ccb-FAILED5-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "DIAG-P5-POSITIVE-SIZE-c39ccb-FAILED5-B",
+  "--",
+  "tests/unit/service/test_default_paper_execution.py::test_actual_service_primary_submit_has_original_answer_and_unchanged_parent",
+  "tests/unit/service/test_default_paper_execution.py::test_original_settings_preparation_uses_same_retained_intake_parent",
+  "tests/unit/service/test_default_paper_execution.py::test_original_service_recovers_same_file_created_and_holds_sent_before_s9[CREATED]",
+  "tests/unit/service/test_default_paper_execution.py::test_original_service_recovers_same_file_created_and_holds_sent_before_s9[SENT]",
+  "tests/unit/service/test_default_paper_full_path.py::test_default_paper_ioc_expiry_restores_same_physical_terminal_state"
+ ],
+ "before": {
+  "utc": "2026-11-25T17:28:26Z",
+  "head": "c39ccbd355f1a3addbefb26d859b5259b7bc166a",
+  "tree": "f94163c0926f2cac9928fa48e852cca76af3735b",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2710,
+  "tracked_index_sha256": "d9d87e2d439e48cffc264d8f20734d1ed0b527b6ea89c4e98e8297c59747827f"
+ },
+ "after": {
+  "utc": "2026-11-25T17:31:17Z",
+  "head": "c39ccbd355f1a3addbefb26d859b5259b7bc166a",
+  "tree": "f94163c0926f2cac9928fa48e852cca76af3735b",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2710,
+  "tracked_index_sha256": "d9d87e2d439e48cffc264d8f20734d1ed0b527b6ea89c4e98e8297c59747827f"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 1,
+ "result_lines": [
+  "RED DIAG-P5-POSITIVE-SIZE-c39ccb-FAILED5-B: pytest-B: 4 finding(s)"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 169616
+}

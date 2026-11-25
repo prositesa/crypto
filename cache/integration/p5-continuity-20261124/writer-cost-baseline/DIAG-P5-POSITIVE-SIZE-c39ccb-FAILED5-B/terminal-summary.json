@@ -1,0 +1,72 @@
+{
+  "label": "DIAG-P5-POSITIVE-SIZE-c39ccb-FAILED5-B",
+  "head": "c39ccbd355f1a3addbefb26d859b5259b7bc166a",
+  "verdict": "RED",
+  "findings": [
+    "step pytest-B failed with exit 1",
+    "failed: tests/unit/service/test_default_paper_execution.py::test_original_service_recovers_same_file_created_and_holds_sent_before_s9[CREATED]",
+    "failed: tests/unit/service/test_default_paper_execution.py::test_original_service_recovers_same_file_created_and_holds_sent_before_s9[SENT]",
+    "failed: tests/unit/service/test_default_paper_full_path.py::test_default_paper_ioc_expiry_restores_same_physical_terminal_state"
+  ],
+  "started_utc": "2026-11-25T17:28:30.982955+00:00",
+  "machine": "x86_64",
+  "python": "3.14.8",
+  "max_rss_kib": 414944,
+  "steps": {
+    "snapshot": {
+      "exit": 0,
+      "seconds": 82.0,
+      "tail": "{\"files\": 2711, \"directories\": 205, \"skipped\": 0}",
+      "files": 2711,
+      "directories": 205,
+      "skipped": 0
+    },
+    "install": {
+      "exit": 0,
+      "seconds": 2.3,
+      "tail": ""
+    },
+    "pytest-B": {
+      "exit": 1,
+      "seconds": 81.9,
+      "tail": "",
+      "report": {
+        "exit_status": 1,
+        "outcomes": {
+          "failed": 3,
+          "passed": 2
+        },
+        "deselected": 0,
+        "failures": [
+          {
+            "id": "tests/unit/service/test_default_paper_execution.py::test_original_service_recovers_same_file_created_and_holds_sent_before_s9[CREATED]",
+            "kind": "failed",
+            "fingerprint": "000c396334307ca951775ace744c69d3d7fdda68d22f2ffb0a100f4e0d224ccf",
+            "lines": [
+              "E   asyncio.exceptions.CancelledError"
+            ]
+          },
+          {
+            "id": "tests/unit/service/test_default_paper_execution.py::test_original_service_recovers_same_file_created_and_holds_sent_before_s9[SENT]",
+            "kind": "failed",
+            "fingerprint": "000c396334307ca951775ace744c69d3d7fdda68d22f2ffb0a100f4e0d224ccf",
+            "lines": [
+              "E   asyncio.exceptions.CancelledError"
+            ]
+          },
+          {
+            "id": "tests/unit/service/test_default_paper_full_path.py::test_default_paper_ioc_expiry_restores_same_physical_terminal_state",
+            "kind": "failed",
+            "fingerprint": "2a2dfae442bbeb5927025ea6a5c3739e5808c721a736ccabc5618b6e9dd56fd2",
+            "lines": [
+              "E   AssertionError: assert <RiskCode.EXCESSIVE_SLIPPAGE: 'NTC.EXCESSIVE_SLIPPAGE'> is None",
+              "E    +  where <RiskCode.EXCESSIVE_SLIPPAGE: 'NTC.EXCESSIVE_SLIPPAGE'> = ExecutionReport(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', status=<ExecStatus.REFUSED: 'REFUSED'>, client_id=None, order_state=None, code=<RiskCode.EXCESSIVE_SLIPPAGE: 'NTC.EXCESSIVE_SLIPPAGE'>).code"
+            ]
+          }
+        ],
+        "skips": {},
+        "skip_ids": {}
+      }
+    }
+  }
+}

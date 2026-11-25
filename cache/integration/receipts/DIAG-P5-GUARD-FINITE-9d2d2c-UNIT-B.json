@@ -1,0 +1,41 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P5-GUARD-FINITE-9d2d2c-UNIT-B",
+ "label": "DIAG-P5-GUARD-FINITE-9d2d2c-UNIT-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "DIAG-P5-GUARD-FINITE-9d2d2c-UNIT-B",
+  "--",
+  "tests/unit/service/test_p5_guard_finite_observer.py::test_finite_guard_monitor_keeps_thread_and_tool_lifetimes_separate"
+ ],
+ "before": {
+  "utc": "2026-11-25T17:41:11Z",
+  "head": "9d2d2c5402a8456d0fbffcb92c61dd109268018d",
+  "tree": "b08d920fa97665ee183fe6dcd2b4af2875b03399",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2711,
+  "tracked_index_sha256": "eb9aa35b32a3f09e46163ac89ec8ac4dbaa34f4a28c48895a4cdcb03d860b2c5"
+ },
+ "after": {
+  "utc": "2026-11-25T17:42:50Z",
+  "head": "9d2d2c5402a8456d0fbffcb92c61dd109268018d",
+  "tree": "b08d920fa97665ee183fe6dcd2b4af2875b03399",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2711,
+  "tracked_index_sha256": "eb9aa35b32a3f09e46163ac89ec8ac4dbaa34f4a28c48895a4cdcb03d860b2c5"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 0,
+ "result_lines": [
+  "GREEN DIAG-P5-GUARD-FINITE-9d2d2c-UNIT-B: pytest-B"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 124748
+}

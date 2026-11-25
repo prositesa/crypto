@@ -1,0 +1,64 @@
+{
+ "label": "DIAG-P6-S17-BEBB-FAILED1-X86-20261125",
+ "tested_head": "bebb12f5d5296680c9a626ddf09d1d2892b50e29",
+ "tested_files": {
+  "deploy/router/portal_tls.py": "0bdb2cb5ad9147efdd9820c86023b97f2d6f0da1daaa0b7663a59808602135cf",
+  "tests/unit/service/default_ca_native_controls.py": "421b6cc945ce9652413f9a5c363eff467e2357399cf7c234ac0992fd47223981",
+  "tests/unit/deploy/test_portal_tls_observations.py": "0e552f04bbdb84ab9c5d372725064568599d0678e4a2363985330afcd992b5e8",
+  "scripts/linux_default_ca_control.py": "2d906549c8868495795a47fc4fd7ec22108b6ba2bac4c814b73db2a430583d5a"
+ },
+ "scope": "SOURCE17_DIAGNOSTIC_NOT_QUALIFYING_NO_TARGET_OR_NATIVE",
+ "created": true,
+ "owned_frozen_removed": false,
+ "exit": 0,
+ "receipt": {
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P6-S17-BEBB-FAILED1-X86-20261125",
+  "label": "DIAG-P6-S17-BEBB-FAILED1-X86-20261125",
+  "command": [
+   "scripts/linux_gate.py",
+   "pytest",
+   "--leg",
+   "B",
+   "--label",
+   "DIAG-P6-S17-BEBB-FAILED1-X86-20261125",
+   "--",
+   "tests/unit/deploy/test_portal_tls_observations.py::test_actual_worker_endpoints_follow_reap_drain_and_fd_retirement[False]"
+  ],
+  "before": {
+   "utc": "2026-11-25T17:44:13Z",
+   "head": "bebb12f5d5296680c9a626ddf09d1d2892b50e29",
+   "tree": "c5e3bb2825d0b49cf4382f6f461f6e9d826d8ac6",
+   "detached": true,
+   "status_porcelain": [],
+   "tracked_files": 2895,
+   "tracked_index_sha256": "d2256689fd2f94d5467b2b3a56b1f5bb3e4c75e45833c77a7d61d02111d4c0d2"
+  },
+  "after": {
+   "utc": "2026-11-25T17:45:50Z",
+   "head": "bebb12f5d5296680c9a626ddf09d1d2892b50e29",
+   "tree": "c5e3bb2825d0b49cf4382f6f461f6e9d826d8ac6",
+   "detached": true,
+   "status_porcelain": [],
+   "tracked_files": 2895,
+   "tracked_index_sha256": "d2256689fd2f94d5467b2b3a56b1f5bb3e4c75e45833c77a7d61d02111d4c0d2"
+  },
+  "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+  "state": "TERMINAL",
+  "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+  "exit": 0,
+  "result_lines": [
+   "GREEN DIAG-P6-S17-BEBB-FAILED1-X86-20261125: pytest-B"
+  ],
+  "worktree_lock": "locked",
+  "child_pid": 469340
+ },
+ "after": {
+  "utc": "2026-11-25T17:45:51Z",
+  "head": "bebb12f5d5296680c9a626ddf09d1d2892b50e29",
+  "tree": "c5e3bb2825d0b49cf4382f6f461f6e9d826d8ac6",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2895,
+  "tracked_index_sha256": "d2256689fd2f94d5467b2b3a56b1f5bb3e4c75e45833c77a7d61d02111d4c0d2"
+ }
+}

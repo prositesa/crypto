@@ -1,0 +1,24 @@
+{
+  "head": "c39ccbd355f1a3addbefb26d859b5259b7bc166a",
+  "context_reference": "c6652ad0784cea67af22badef76c611ebaf85f16",
+  "source": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO",
+  "test_sha256": "09cf1184c0b376addea4c4b0f24f5af615bc46755e6df918f7fc573f2692e8f4",
+  "review_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-closure-20261123\\review\\p5-financial-f58ae3.json",
+  "review_sha256": "3f34239501605f895d50434782a5616d810baa20a7db953881b7e72cfdcc1593",
+  "review_scope_note": "Prior integrated source C0 retained for unchanged scope; Root exact current product1/test8 deltas read, one final combined review pending. Diagnostic five failed cases only, not qualification.",
+  "pg_result": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-continuity-20261124\\integrated-p5-current\\PG-P5-POSITIVE-SIZE-c39ccb\\result.json",
+  "expected_source_changes": [],
+  "expected_test_changes": [
+    "tests/unit/service/test_default_paper_execution.py",
+    "tests/unit/service/test_default_paper_full_path.py"
+  ],
+  "label": "DIAG-P5-POSITIVE-SIZE-c39ccb-FAILED5-B",
+  "target": "x86",
+  "nodes": [
+    "tests/unit/service/test_default_paper_execution.py::test_actual_service_primary_submit_has_original_answer_and_unchanged_parent",
+    "tests/unit/service/test_default_paper_execution.py::test_original_settings_preparation_uses_same_retained_intake_parent",
+    "tests/unit/service/test_default_paper_execution.py::test_original_service_recovers_same_file_created_and_holds_sent_before_s9[CREATED]",
+    "tests/unit/service/test_default_paper_execution.py::test_original_service_recovers_same_file_created_and_holds_sent_before_s9[SENT]",
+    "tests/unit/service/test_default_paper_full_path.py::test_default_paper_ioc_expiry_restores_same_physical_terminal_state"
+  ]
+}

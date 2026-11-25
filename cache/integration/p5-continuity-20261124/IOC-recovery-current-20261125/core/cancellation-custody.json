@@ -1,0 +1,39 @@
+{
+  "native_primary_source": "https://raw.githubusercontent.com/python/cpython/3.14/Modules/_asynciomodule.c",
+  "native_C_anchors": {
+    "679-687": "First cancellation-result retrieval transfers stored exception and clears its slot.",
+    "2971-2980": "A Task exiting with CancelledError stores that exception before cancellation."
+  },
+  "local_stdlib": [
+    {
+      "path": "C:/Python314/Lib/asyncio/futures.py",
+      "sha256": "e61980d8d9db428f3c17d73349fe0995b350465833443bc80e1a60049aa9e39d",
+      "subjects": [
+        {
+          "subject": "Future._make_cancelled_error",
+          "line": 135,
+          "end_line": 150
+        },
+        {
+          "subject": "Future.result",
+          "line": 195,
+          "end_line": 209
+        }
+      ]
+    },
+    {
+      "path": "C:/Python314/Lib/asyncio/tasks.py",
+      "sha256": "3dc29324a51ba1d7a08b17c03a778b72dbb2921e66ee491f68cf6505837bc552",
+      "subjects": [
+        {
+          "subject": "shield",
+          "line": 932,
+          "end_line": 1006
+        }
+      ]
+    }
+  ],
+  "actual_service_sequence": "Service creates retirement Task once. shield inner-cancel path cancels outer Future without consuming inner result. _observed skips cancelled Tasks. Fixture acknowledges only scoped aclose outer CancelledError, proves all original physical retirement and empty ledger, then reads inner retirement.result once to compare exact original drained error. It does not compare shield outer identity or repeat cancelledTask result.",
+  "original_boundary_exception": "No identity claimed between monitor-raised cancellation and gather-generated cancellation result. Error identity is the actual sole drained error raised by Service._close after reap, not an invented exception.",
+  "runtime": "UNRUN; native C contract and real product/fixture source read, no product tests on Windows"
+}

@@ -1,0 +1,41 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P6-S17-BEBB-FAILED1-X86-20261125",
+ "label": "DIAG-P6-S17-BEBB-FAILED1-X86-20261125",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "DIAG-P6-S17-BEBB-FAILED1-X86-20261125",
+  "--",
+  "tests/unit/deploy/test_portal_tls_observations.py::test_actual_worker_endpoints_follow_reap_drain_and_fd_retirement[False]"
+ ],
+ "before": {
+  "utc": "2026-11-25T17:44:13Z",
+  "head": "bebb12f5d5296680c9a626ddf09d1d2892b50e29",
+  "tree": "c5e3bb2825d0b49cf4382f6f461f6e9d826d8ac6",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2895,
+  "tracked_index_sha256": "d2256689fd2f94d5467b2b3a56b1f5bb3e4c75e45833c77a7d61d02111d4c0d2"
+ },
+ "after": {
+  "utc": "2026-11-25T17:45:50Z",
+  "head": "bebb12f5d5296680c9a626ddf09d1d2892b50e29",
+  "tree": "c5e3bb2825d0b49cf4382f6f461f6e9d826d8ac6",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2895,
+  "tracked_index_sha256": "d2256689fd2f94d5467b2b3a56b1f5bb3e4c75e45833c77a7d61d02111d4c0d2"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 0,
+ "result_lines": [
+  "GREEN DIAG-P6-S17-BEBB-FAILED1-X86-20261125: pytest-B"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 469340
+}

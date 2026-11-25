@@ -1,0 +1,95 @@
+{
+  "status": "SOURCE4_RETURNED_NATIVE_TIMING_UNMEASURED",
+  "return_head": "22f81120b8a34f7a959a61b81cba4aec0a732ff0",
+  "return_tree": "efca5b9ffea3570be81ed7a2b90a38af5a4e29e3",
+  "branch": "codex/p6-source17-observations-01a20b61",
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-source17-observations-01a20b61",
+  "code_head": "bebb12f5d5296680c9a626ddf09d1d2892b50e29",
+  "docs_only_return_successor": true,
+  "clean": true,
+  "pushed": true,
+  "source_sha256": {
+    "deploy/router/portal_tls.py": "0bdb2cb5ad9147efdd9820c86023b97f2d6f0da1daaa0b7663a59808602135cf",
+    "tests/unit/service/default_ca_native_controls.py": "421b6cc945ce9652413f9a5c363eff467e2357399cf7c234ac0992fd47223981",
+    "tests/unit/deploy/test_portal_tls_observations.py": "0e552f04bbdb84ab9c5d372725064568599d0678e4a2363985330afcd992b5e8",
+    "scripts/linux_default_ca_control.py": "2d906549c8868495795a47fc4fd7ec22108b6ba2bac4c814b73db2a430583d5a"
+  },
+  "custody_returned": [
+    "deploy/router/portal_tls.py",
+    "tests/unit/service/default_ca_native_controls.py",
+    "tests/unit/deploy/test_portal_tls_observations.py",
+    "scripts/linux_default_ca_control.py"
+  ],
+  "source_writer_active": false,
+  "actual_results": {
+    "first_code": "0dc41d6861db6ada731f9b7fc7fab8c919c6bf1d",
+    "first_raw": "5PASS/1FAIL .33s canonical DATA mismatch",
+    "changed_code": "bebb12f5d5296680c9a626ddf09d1d2892b50e29",
+    "changed_raw": "1PASS .26s failed-selector only",
+    "unchanged_five_replayed": false,
+    "archive_first": "c1605ece585bc5d1c96ea766a20e631af0126d8c4a58c87d7915c81b08034788",
+    "archive_changed": "184f231f1839ed2f8a23526357c3081175c026e932bd0248088f95504869aa3e",
+    "both_clean_archived_owned_removed": true
+  },
+  "source17": "None/HOLD until actual native observations and contract; no budget selection",
+  "qualification": "full B5 known-HYG HOLD and requiredA1 OPEN; DIAG not qualifying",
+  "integrated_review": "PENDING_FINAL_TRAIN_SCOPE_NO_PER_SLICE_ACK_GATE",
+  "refs": {
+    "SOURCE-GUARD.json": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-source17-observations-01a20b61\\v1\\SOURCE-GUARD.json",
+      "sha256": "9ca157277e3c864ced3e6281a25e8f0822a15d7bf251290bdd7cc97998396512"
+    },
+    "SOURCE-CONTEXT.json": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-source17-observations-01a20b61\\v1\\SOURCE-CONTEXT.json",
+      "sha256": "cb6f9b559aac25944a3fd5efee2131723d2f3682299c8ae330974f21bc1a8cdf"
+    },
+    "STATIC.json": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-source17-observations-01a20b61\\v1\\STATIC.json",
+      "sha256": "8052c2ddeac9077f8ee4220c26a3807d51a2dbf729d88c4b9b577ebc6546dc71"
+    },
+    "REPAIR-STATIC.json": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-source17-observations-01a20b61\\v1\\REPAIR-STATIC.json",
+      "sha256": "e907e00b73aa1a9f778c27e55e26b0b9367b75c10fb7aafe5e2ca674736de2eb"
+    },
+    "BUILD-INPUT-APPLICABILITY.json": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-source17-observations-01a20b61\\v1\\BUILD-INPUT-APPLICABILITY.json",
+      "sha256": "599a128a4ea73ce7810bacb2ee58b20d0ae266ca862265b550102a98219bd43d"
+    },
+    "PG-COMMAND.json": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-source17-observations-01a20b61\\v1\\PG-COMMAND.json",
+      "sha256": "9a5e78748b77177b9a6816642c37a8dec441b85204f12e22877f36c01f584a95"
+    },
+    "pregate.stdout.txt": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-source17-observations-01a20b61\\v1\\pregate.stdout.txt",
+      "sha256": "faae0bc6ec99066b8ae858b00ebc01b16a9a80c65d06316972878ab396270a5a"
+    },
+    "pregate.stderr.txt": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-source17-observations-01a20b61\\v1\\pregate.stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "pregate.exit.txt": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-source17-observations-01a20b61\\v1\\pregate.exit.txt",
+      "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354"
+    },
+    "CLAIM-SYNC.stdout.txt": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-source17-observations-01a20b61\\v1\\CLAIM-SYNC.stdout.txt",
+      "sha256": "d154ac15b0675fcc0cfec045f67cbccbd44971f3f16f115bc053222457c53790"
+    },
+    "CLAIM-SYNC.stderr.txt": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-source17-observations-01a20b61\\v1\\CLAIM-SYNC.stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "CLAIM-SYNC.exit.txt": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-source17-observations-01a20b61\\v1\\CLAIM-SYNC.exit.txt",
+      "sha256": "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b"
+    },
+    "observations-control/FINAL.json": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-source17-observations-01a20b61\\v1\\observations-control\\FINAL.json",
+      "sha256": "96f5dab433608baa010dde58da6fc0337a500114a445235437ee0c2d95d67535"
+    },
+    "failed1-control/FINAL.json": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-source17-observations-01a20b61\\v1\\failed1-control\\FINAL.json",
+      "sha256": "3222795a094cd019b7d1d16d7a55bb2bf12ce5f8652db7ccf0f0f228ec0d1617"
+    }
+  }
+}

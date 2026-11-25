@@ -1,0 +1,39 @@
+ SBOX_ROLE_DEADLINE_EXPIRED
+    +------------------------------------
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/scratch/linux-gate-installed-role/DIAG-P6-CORE-PORTAL-F99D-TEST-20261125--role-ddb6617e36a6b92077e15b69b4721373/source/work/scripts/linux_gate.py", line 12849, in <module>
+    raise SystemExit(main())
+                     ~~~~^^
+  File "/scratch/linux-gate-installed-role/DIAG-P6-CORE-PORTAL-F99D-TEST-20261125--role-ddb6617e36a6b92077e15b69b4721373/source/work/scripts/linux_gate.py", line 12800, in main
+    return _dispatch(args)
+  File "/scratch/linux-gate-installed-role/DIAG-P6-CORE-PORTAL-F99D-TEST-20261125--role-ddb6617e36a6b92077e15b69b4721373/source/work/scripts/linux_gate.py", line 12731, in _dispatch
+    return handler(args)
+  File "/scratch/linux-gate-installed-role/DIAG-P6-CORE-PORTAL-F99D-TEST-20261125--role-ddb6617e36a6b92077e15b69b4721373/source/work/scripts/linux_gate.py", line 12708, in <lambda>
+    "router-role-inner": lambda args: router_role_inner_main(args.run),
+                                      ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "/scratch/linux-gate-installed-role/DIAG-P6-CORE-PORTAL-F99D-TEST-20261125--role-ddb6617e36a6b92077e15b69b4721373/source/work/scripts/linux_gate.py", line 9436, in router_role_inner_main
+    report = _root_role_case(module, job.root_control, fence, scope)
+  File "/scratch/linux-gate-installed-role/DIAG-P6-CORE-PORTAL-F99D-TEST-20261125--role-ddb6617e36a6b92077e15b69b4721373/source/work/scripts/linux_gate.py", line 9330, in _root_role_case
+    report = cast("dict[str, Any]", _trade_portal_control_module().run())
+                                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/scratch/linux-gate-installed-role/DIAG-P6-CORE-PORTAL-F99D-TEST-20261125--role-ddb6617e36a6b92077e15b69b4721373/source/work/scripts/linux_trade_portal_control.py", line 1497, in run
+    window_report = _retire_graph(
+        custody,
+    ...<11 lines>...
+        default_layout=default_layout,
+    )
+  File "/scratch/linux-gate-installed-role/DIAG-P6-CORE-PORTAL-F99D-TEST-20261125--role-ddb6617e36a6b92077e15b69b4721373/source/work/scripts/linux_trade_portal_control.py", line 1270, in _retire_graph
+    raise primary from BaseExceptionGroup("retirement", errors)
+  File "/scratch/linux-gate-installed-role/DIAG-P6-CORE-PORTAL-F99D-TEST-20261125--role-ddb6617e36a6b92077e15b69b4721373/source/work/scripts/linux_trade_portal_control.py", line 1448, in run
+    require(_default_module().valid_report(default_report))
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/scratch/linux-gate-installed-role/DIAG-P6-CORE-PORTAL-F99D-TEST-20261125--role-ddb6617e36a6b92077e15b69b4721373/source/work/scripts/linux_trade_portal_control.py", line 716, in require
+    raise RuntimeError("TRADE_PORTAL_NATIVE_REFUSED")
+RuntimeError: TRADE_PORTAL_NATIVE_REFUSED
+TRADE_PORTAL_RETIREMENT_UNCONFIRMED
+ControlError
+ROOT_ROLE_CLEANUP_UNCONFIRMED
+RECEIPT PROVEN_CLEAN_AND_UNCHANGED f99d80882 DIAG-P6-CORE-PORTAL-F99D-TEST-20261125

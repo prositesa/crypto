@@ -1,0 +1,374 @@
+{
+  "decision_consumed": true,
+  "result": {
+    "decision_consumed": true,
+    "exit": 1,
+    "native_invocation": "RETURNED",
+    "source_held": true,
+    "tool_source_held": true,
+    "head": "f99d808823af9dee0fb42087750a4c61468a75c6",
+    "run": "DIAG-P6-CORE-PORTAL-F99D-TEST-20261125--role-ddb6617e36a6b92077e15b69b4721373"
+  },
+  "partial": {
+    "error": "DISPOSITION_DEADLINE",
+    "error_type": "ValueError",
+    "failed_phase": "NAMESPACE_ENTRIES",
+    "historical_debt_elapsed_ns": 1555322671,
+    "namespace_progress": {
+      "all_required_directory_syncs_confirmed": false,
+      "confirmed_directory_syncs": 441,
+      "confirmed_mutation_return_lower_bound": 1497,
+      "in_flight": "NONE",
+      "pending_durability": true
+    },
+    "namespace_removed": false,
+    "no_absent_prefix_creation_or_deletion": true,
+    "phase": "PARTIAL_OR_REFUSED",
+    "previous_cleanup_unconfirmed": true,
+    "purpose": "EXPLICIT_FAILED_CASE_DISPOSITION_NOT_CASE_GREEN",
+    "run": "DIAG-P6-CORE-PORTAL-F99D-TEST-20261125--role-ddb6617e36a6b92077e15b69b4721373",
+    "uncertainty": "PRESENT"
+  },
+  "prepared_actual": {
+    "namespace_entries": 4191,
+    "phase": "CURRENT_RESOURCES_AND_NAMESPACE_PREPARED",
+    "prefixes_and_DATA": {
+      "after_preparation": {
+        "prefixes_absent": {
+          "/data/portal": {
+            "state": "ABSENT"
+          },
+          "/data/root-control": {
+            "state": "ABSENT"
+          },
+          "/data/sb": {
+            "state": "ABSENT"
+          },
+          "/opt/bootstrap": {
+            "state": "ABSENT"
+          },
+          "/opt/sbox-bootstrap": {
+            "state": "ABSENT"
+          },
+          "/opt/wheels": {
+            "state": "ABSENT"
+          },
+          "/run/sbox-local": {
+            "state": "ABSENT"
+          },
+          "/run/trader-attest": {
+            "state": "ABSENT"
+          },
+          "/run/trader-core": {
+            "state": "ABSENT"
+          },
+          "/run/trader-image-control": {
+            "state": "ABSENT"
+          },
+          "/run/trader-portal": {
+            "state": "ABSENT"
+          },
+          "/run/trader-sbox": {
+            "state": "ABSENT"
+          },
+          "/run/trader-trade-portal-control": {
+            "state": "ABSENT"
+          },
+          "/run/trader-trade-portal-control/default-ca": {
+            "state": "ABSENT"
+          },
+          "/usr/local/lib/trader-vps": {
+            "state": "ABSENT"
+          }
+        },
+        "restored_DATA": {
+          "legacy": {
+            "entry_count": 4,
+            "entry_metadata_sha256": "74f9c1b133ea5cea53d498581448b4b64d351040b94c4ebb8c10aca3ec856c11",
+            "xattr_names": []
+          },
+          "metadata_write": false,
+          "payload_read": false,
+          "stat_after": [
+            66304,
+            22549396,
+            16872,
+            1000,
+            1000,
+            6,
+            4096,
+            1795627558849055314,
+            1795628821996431832
+          ],
+          "stat_before": [
+            66304,
+            22549396,
+            16872,
+            1000,
+            1000,
+            6,
+            4096,
+            1795627558849055314,
+            1795628821996431832
+          ],
+          "state": "OBSERVED_RESTORED_ATTRIBUTES_AND_ORIGINAL_LEGACY_HASH"
+        }
+      },
+      "before_preparation": {
+        "prefixes_absent": {
+          "/data/portal": {
+            "state": "ABSENT"
+          },
+          "/data/root-control": {
+            "state": "ABSENT"
+          },
+          "/data/sb": {
+            "state": "ABSENT"
+          },
+          "/opt/bootstrap": {
+            "state": "ABSENT"
+          },
+          "/opt/sbox-bootstrap": {
+            "state": "ABSENT"
+          },
+          "/opt/wheels": {
+            "state": "ABSENT"
+          },
+          "/run/sbox-local": {
+            "state": "ABSENT"
+          },
+          "/run/trader-attest": {
+            "state": "ABSENT"
+          },
+          "/run/trader-core": {
+            "state": "ABSENT"
+          },
+          "/run/trader-image-control": {
+            "state": "ABSENT"
+          },
+          "/run/trader-portal": {
+            "state": "ABSENT"
+          },
+          "/run/trader-sbox": {
+            "state": "ABSENT"
+          },
+          "/run/trader-trade-portal-control": {
+            "state": "ABSENT"
+          },
+          "/run/trader-trade-portal-control/default-ca": {
+            "state": "ABSENT"
+          },
+          "/usr/local/lib/trader-vps": {
+            "state": "ABSENT"
+          }
+        },
+        "restored_DATA": {
+          "legacy": {
+            "entry_count": 4,
+            "entry_metadata_sha256": "74f9c1b133ea5cea53d498581448b4b64d351040b94c4ebb8c10aca3ec856c11",
+            "xattr_names": []
+          },
+          "metadata_write": false,
+          "payload_read": false,
+          "stat_after": [
+            66304,
+            22549396,
+            16872,
+            1000,
+            1000,
+            6,
+            4096,
+            1795627558849055314,
+            1795628821996431832
+          ],
+          "stat_before": [
+            66304,
+            22549396,
+            16872,
+            1000,
+            1000,
+            6,
+            4096,
+            1795627558849055314,
+            1795628821996431832
+          ],
+          "state": "OBSERVED_RESTORED_ATTRIBUTES_AND_ORIGINAL_LEGACY_HASH"
+        }
+      },
+      "confirmed_DATA_restore": {
+        "ctime_ns": 1795628821996431832,
+        "dev": 66304,
+        "gid": 1000,
+        "ino": 22549396,
+        "mode": 16872,
+        "uid": 1000
+      },
+      "confirmed_prefix_retirement": {
+        "dev": 19,
+        "entries": 727,
+        "ino": 25963283,
+        "path": "/run/trader-trade-portal-control",
+        "removed": true
+      },
+      "current_final_resources": {
+        "all_prefixes_absent": {
+          "/data/portal": {
+            "state": "ABSENT"
+          },
+          "/data/root-control": {
+            "state": "ABSENT"
+          },
+          "/data/sb": {
+            "state": "ABSENT"
+          },
+          "/opt/bootstrap": {
+            "state": "ABSENT"
+          },
+          "/opt/sbox-bootstrap": {
+            "state": "ABSENT"
+          },
+          "/opt/wheels": {
+            "state": "ABSENT"
+          },
+          "/run/sbox-local": {
+            "state": "ABSENT"
+          },
+          "/run/trader-attest": {
+            "state": "ABSENT"
+          },
+          "/run/trader-core": {
+            "state": "ABSENT"
+          },
+          "/run/trader-image-control": {
+            "state": "ABSENT"
+          },
+          "/run/trader-portal": {
+            "state": "ABSENT"
+          },
+          "/run/trader-sbox": {
+            "state": "ABSENT"
+          },
+          "/run/trader-trade-portal-control": {
+            "state": "ABSENT"
+          },
+          "/run/trader-trade-portal-control/default-ca": {
+            "state": "ABSENT"
+          },
+          "/usr/local/lib/trader-vps": {
+            "state": "ABSENT"
+          }
+        },
+        "legacy": {
+          "entry_count": 4,
+          "entry_metadata_sha256": "74f9c1b133ea5cea53d498581448b4b64d351040b94c4ebb8c10aca3ec856c11",
+          "xattr_names": []
+        },
+        "restored_DATA_stat": [
+          66304,
+          22549396,
+          16872,
+          1000,
+          1000,
+          6,
+          4096,
+          1795627558849055314,
+          1795628821996431832
+        ]
+      },
+      "current_resource_preflight": {
+        "absent_prefixes": {
+          "/data/portal": {
+            "state": "ABSENT"
+          },
+          "/data/root-control": {
+            "state": "ABSENT"
+          },
+          "/data/sb": {
+            "state": "ABSENT"
+          },
+          "/opt/bootstrap": {
+            "state": "ABSENT"
+          },
+          "/opt/sbox-bootstrap": {
+            "state": "ABSENT"
+          },
+          "/opt/wheels": {
+            "state": "ABSENT"
+          },
+          "/run/sbox-local": {
+            "state": "ABSENT"
+          },
+          "/run/trader-attest": {
+            "state": "ABSENT"
+          },
+          "/run/trader-core": {
+            "state": "ABSENT"
+          },
+          "/run/trader-image-control": {
+            "state": "ABSENT"
+          },
+          "/run/trader-portal": {
+            "state": "ABSENT"
+          },
+          "/run/trader-sbox": {
+            "state": "ABSENT"
+          },
+          "/run/trader-trade-portal-control/default-ca": {
+            "state": "ABSENT"
+          },
+          "/usr/local/lib/trader-vps": {
+            "state": "ABSENT"
+          }
+        },
+        "legacy": {
+          "entry_count": 4,
+          "entry_metadata_sha256": "74f9c1b133ea5cea53d498581448b4b64d351040b94c4ebb8c10aca3ec856c11",
+          "xattr_names": []
+        },
+        "present_prefix": {
+          "dev": 19,
+          "entries": 727,
+          "ino": 25963283,
+          "private_content_read": false
+        }
+      },
+      "historical_debt_elapsed_ns": 1555322671,
+      "historical_directory_syncs_confirmed": 349,
+      "limits_before_resource_effects": {
+        "RLIMIT_NOFILE": {
+          "hard": 500000,
+          "infinity_constant": -1,
+          "soft": 500000
+        },
+        "fd_counts": {
+          "enumerated_then_closed_count": 1,
+          "open_fd_observed_count": 12,
+          "scope": "OWN_NUMERIC_FDS_AT_READ_NOT_ATOMIC_OR_PEAK_NO_TARGETS",
+          "unknown_reads": []
+        },
+        "no_peak_or_cost_causality_claim": true,
+        "public_load": {
+          "state": "OBSERVED_AT_READ",
+          "values": [
+            2.57666015625,
+            3.109375,
+            3.28271484375
+          ]
+        },
+        "read_ended_monotonic_ns": 362816102004126,
+        "read_started_monotonic_ns": 362816100134612
+      }
+    },
+    "previous_cleanup_unconfirmed": true,
+    "purpose": "EXPLICIT_FAILED_CASE_DISPOSITION_NOT_CASE_GREEN",
+    "run": "DIAG-P6-CORE-PORTAL-F99D-TEST-20261125--role-ddb6617e36a6b92077e15b69b4721373"
+  },
+  "archive": {
+    "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DISPOSE-P6-CORE-PORTAL-F99D-DDB-COMPACT-20261125.zip",
+    "sha256": "6be6229fa2e05e070fd46cfc6c7d4fc3069793dda6382ca9ccea782a974201dc"
+  },
+  "archive_q_original_byte_verified": true,
+  "remaining_count": "UNOBSERVED_NOT_SUBTRACTION",
+  "finalpostfacts": "UNREACHED",
+  "new_case": "ddb6617e36a6b92077e15b69b4721373"
+}

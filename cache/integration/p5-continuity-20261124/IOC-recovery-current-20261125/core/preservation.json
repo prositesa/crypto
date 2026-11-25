@@ -1,0 +1,62 @@
+{
+  "base": "c39ccbd355f1a3addbefb26d859b5259b7bc166a",
+  "proofs": [
+    {
+      "path": "tests/unit/service/test_default_paper_execution.py",
+      "before_sha256": "b4945b1f47828d8bad279ceabbb11a979e648234f6c25ca9ebf10033450fcbf5",
+      "candidate_sha256": "30e07ba1e647a04be83f40d35b75763aefb23370998dd5c957a2b2f0b7d3a95d",
+      "changed": true,
+      "changed_definitions": [
+        "_leave_original_restart_row"
+      ],
+      "all_other_definitions_bytes_held": true,
+      "outside_definition_bytes_held": true,
+      "all_original_recovery_assertions_held": 10,
+      "original_submit_boundary_and_durable_save_body_AST_identical": true,
+      "original_reopen_functions_and_two_passed_positive_bodies_bytes_held": true,
+      "sole_acknowledgment": "pytest.raises(CancelledError) only around original AsyncExitStack.aclose; all physical returns, job reap, drained errors and first cancelled retirement Task result checked"
+    },
+    {
+      "path": "tests/unit/service/test_default_paper_full_path.py",
+      "before_sha256": "68377b2e18e6158e3b454ba4ac9d4a35a901ab5e4cf9fb73ce09e7c5692d5e70",
+      "candidate_sha256": "68377b2e18e6158e3b454ba4ac9d4a35a901ab5e4cf9fb73ce09e7c5692d5e70",
+      "changed": false,
+      "original_IOC_expiry_and_restart_oracle_bytes_held": true
+    },
+    {
+      "path": "src/trader_domain/exec_plan.py",
+      "before_sha256": "e197cd08e128b11d5953da0637c27a2107ed6638162e168ed8075738b56b515b",
+      "candidate_sha256": "2481d494784541381c6f170427bf594c3f9a6d8ce6aefe91555c6d6dd3c8a362",
+      "changed": true,
+      "changed_definitions": [
+        "_entry_quote_matches"
+      ],
+      "whole_file_inverse_exact": true,
+      "GTX_non_cross_body_AST_held": true,
+      "MARKET_cross_return_AST_held": true,
+      "all_other_source_bytes_held": true
+    },
+    {
+      "path": "tests/unit/execution/test_plan.py",
+      "before_sha256": "610f93d7cba2b5bea2f75166bbbb4ad3f35649046d24b51c5f541b58d6cd43e4",
+      "candidate_sha256": "de8224bbb0f1f043533d90733f07b7e49db05ffc453b3ba96ec10eb0482f675e",
+      "changed": true,
+      "revised_obsolete_oracle": "test_price_cap_rounds_inward_and_refuses_opposite_price_outside_it",
+      "new_name": "test_price_cap_rounds_inward_and_keeps_non_crossing_ioc_within_it",
+      "removed_assertion": "result == Refusal(EXCESSIVE_SLIPPAGE) solely because opposite quote is beyond nonmarketable IOC limit",
+      "decision": "D-P5-IOC-LIMIT-EXPIRY-SEMANTICS-20261125",
+      "original_directional_cap_rounding_assertions_AST_held": true,
+      "all_other_original_definitions_bytes_held": true,
+      "added_definitions": [
+        "test_immediate_limit_keeps_non_crossing_price_for_real_venue_expiry",
+        "test_market_quote_matching_still_requires_crossing",
+        "test_non_crossing_immediate_limit_keeps_directional_slippage_cap",
+        "test_non_crossing_immediate_limit_outside_actual_venue_band_is_refused"
+      ],
+      "declared_meaningful_parameter_cases": 16,
+      "unchanged_GTX_equal_and_crossing_negative_cases": 4
+    }
+  ],
+  "runtime": "UNRUN",
+  "review": "Root owns one integrated independent review of actual union, required because source changes"
+}

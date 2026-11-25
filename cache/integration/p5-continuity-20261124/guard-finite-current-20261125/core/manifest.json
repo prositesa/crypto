@@ -1,0 +1,246 @@
+{
+  "task": "P5-GUARD-FINITE-MONITOR-20261125",
+  "mode": "IMMUTABLE_CACHE_DIAGNOSTIC_OVERLAY_NEVER_ACCEPTANCE_MERGE",
+  "base": "8b5fde8cabbc0b6d086f7b3a01d29a2e659b8fe8",
+  "frozen_at": "2026-11-25T17:22:58.738942+00:00",
+  "files_to_adopt": [
+    {
+      "path": "tests/unit/service/test_native_paper_fill_protection.py",
+      "candidate": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-guard-finite-current-20261125\\fill.candidate.v3.py",
+      "sha256": "0b50898f5c94522f5f258bc6a0c97ed25464c27dd1c8621f346438975e533d83",
+      "before_sha256": "09cf1184c0b376addea4c4b0f24f5af615bc46755e6df918f7fc573f2692e8f4"
+    },
+    {
+      "path": "tests/unit/service/test_p5_guard_finite_observer.py",
+      "candidate": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-guard-finite-current-20261125\\unit.candidate.py",
+      "sha256": "525f714de05c30118bba4275c4bb2b572c901f67578712afdf02d1256b253d6e",
+      "before_sha256": null
+    }
+  ],
+  "patch": {
+    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-guard-finite-current-20261125\\candidate-final.patch",
+    "sha256": "3bb6c8aa6358ebef9251f608169c9456a8d4742e8bdea25bce40729f450ded05"
+  },
+  "proof": {
+    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-guard-finite-current-20261125\\source-proof.json",
+    "sha256": "ca68f35bb978db476044f000f3972dfd131865c382089654897a949b5ebca91b",
+    "whole_original_module_inverse_exact": true
+  },
+  "api": {
+    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-guard-finite-current-20261125\\api-contract.json",
+    "sha256": "fdbf3003485a5285bca09e58b28aa5d385798a861f2d7e68ec68f5e5a5930091"
+  },
+  "static": {
+    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-guard-finite-current-20261125\\static-result.json",
+    "sha256": "6542ac9e95bddba4b370d42b18ce3f409a2b046674e8f2785d220f39ce417b47",
+    "stdin_ruff_format": "GREEN2",
+    "strict_mypy": "GREEN2",
+    "fresh_canonical_cache_removed": true,
+    "prior_preparation_errors_preserved": true
+  },
+  "lesson": {
+    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-guard-finite-current-20261125\\lesson.json",
+    "sha256": "bf961dc4caae2291d429b353f054b288fb7ec544ead586f3441835345d40268c"
+  },
+  "root_first_run_selector": "tests/unit/service/test_p5_guard_finite_observer.py::test_finite_guard_monitor_keeps_thread_and_tool_lifetimes_separate",
+  "root_native_after_control_only": "ONE original Fill diagnostic/test3 on current source; authoritative gates/locks/load and cleanup Root-owned",
+  "invalid_previous_profile_archive": "b1e81debf38fb93c6d0b235f346a8b415b8b4b4d13a1926b8ef52e5489360890",
+  "business_source_and_default_fixtures": "UNCHANGED",
+  "author_runtime": "NONE",
+  "lease": "RETURNED_DIAGNOSTIC_AND_NEW_UNIT_TO_ROOT",
+  "versions": "v1 d4df and v2 preserved UNADOPTED; final v3 includes actual synchronized close re-read via getter (mypy single-thread narrowing does not model foreign-thread close)",
+  "packet_files": {
+    "api-contract.json": {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-guard-finite-current-20261125\\api-contract.json",
+      "sha256": "fdbf3003485a5285bca09e58b28aa5d385798a861f2d7e68ec68f5e5a5930091"
+    },
+    "build_proof.py": {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-guard-finite-current-20261125\\build_proof.py",
+      "sha256": "8deac5e57215d1abdf9554ce6a62217f7d3e98577298c67307587d41c20a4c0a"
+    },
+    "candidate-final.patch": {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-guard-finite-current-20261125\\candidate-final.patch",
+      "sha256": "3bb6c8aa6358ebef9251f608169c9456a8d4742e8bdea25bce40729f450ded05"
+    },
+    "candidate.patch": {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-guard-finite-current-20261125\\candidate.patch",
+      "sha256": "cc682a5e3aa314879bd60de17d6b77ff900c5448b3445416a99ce2d737086ee6"
+    },
+    "fill.before.py": {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-guard-finite-current-20261125\\fill.before.py",
+      "sha256": "09cf1184c0b376addea4c4b0f24f5af615bc46755e6df918f7fc573f2692e8f4"
+    },
+    "fill.candidate.py": {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-guard-finite-current-20261125\\fill.candidate.py",
+      "sha256": "d4df49c7e46e6400e27d2cf19c44fd55a168a0953ff43f9341d98a6c0b1a67e2"
+    },
+    "fill.candidate.py.check.stderr": {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-guard-finite-current-20261125\\fill.candidate.py.check.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "fill.candidate.py.check.stdout": {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-guard-finite-current-20261125\\fill.candidate.py.check.stdout",
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    "fill.candidate.py.format.stderr": {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-guard-finite-current-20261125\\fill.candidate.py.format.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "fill.candidate.py.format.stdout": {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-guard-finite-current-20261125\\fill.candidate.py.format.stdout",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "fill.candidate.v2.py": {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-guard-finite-current-20261125\\fill.candidate.v2.py",
+      "sha256": "02f560c260f5499f72461ffb936ee8bf64c1758d40a134f29c226e1706f9b2db"
+    },
+    "fill.candidate.v2.py.check.stderr": {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-guard-finite-current-20261125\\fill.candidate.v2.py.check.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "fill.candidate.v2.py.check.stdout": {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-guard-finite-current-20261125\\fill.candidate.v2.py.check.stdout",
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    "fill.candidate.v2.py.format.stderr": {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-guard-finite-current-20261125\\fill.candidate.v2.py.format.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "fill.candidate.v2.py.format.stdout": {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-guard-finite-current-20261125\\fill.candidate.v2.py.format.stdout",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "fill.candidate.v3.py": {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-guard-finite-current-20261125\\fill.candidate.v3.py",
+      "sha256": "0b50898f5c94522f5f258bc6a0c97ed25464c27dd1c8621f346438975e533d83"
+    },
+    "fill.candidate.v3.py.check.stderr": {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-guard-finite-current-20261125\\fill.candidate.v3.py.check.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "fill.candidate.v3.py.check.stdout": {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-guard-finite-current-20261125\\fill.candidate.v3.py.check.stdout",
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    "fill.candidate.v3.py.format.stderr": {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-guard-finite-current-20261125\\fill.candidate.v3.py.format.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "fill.candidate.v3.py.format.stdout": {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-guard-finite-current-20261125\\fill.candidate.v3.py.format.stdout",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "frozen-code.json": {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-guard-finite-current-20261125\\frozen-code.json",
+      "sha256": "50d13205a51ec8fd1bf0fd1a3f394720e1a0c97c45000884c8325ced2cfab272"
+    },
+    "lesson.json": {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-guard-finite-current-20261125\\lesson.json",
+      "sha256": "bf961dc4caae2291d429b353f054b288fb7ec544ead586f3441835345d40268c"
+    },
+    "monitor.fragment.py": {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-guard-finite-current-20261125\\monitor.fragment.py",
+      "sha256": "9fd1e647571cefd44bbd2ea552ccf3206ddcd8511fdf852afd01d46d7a067bde"
+    },
+    "mypy.stderr.txt": {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-guard-finite-current-20261125\\mypy.stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "mypy.stdout.txt": {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-guard-finite-current-20261125\\mypy.stdout.txt",
+      "sha256": "0c37c4158c91ef55c724ba017bf6465f26018199badb08e3ff13f98acdf056c2"
+    },
+    "prepare_static.py": {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-guard-finite-current-20261125\\prepare_static.py",
+      "sha256": "6de66978cfb7b53e653d9b5e29b6cf84e5889164a8f501592163368e1748b25f"
+    },
+    "prepare_static_v2.py": {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-guard-finite-current-20261125\\prepare_static_v2.py",
+      "sha256": "3dbdef3c42a6c95fd6cbaf876378aadd6b21774a32ce6230b6f105082ee0b592"
+    },
+    "prepare_static_v3.py": {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-guard-finite-current-20261125\\prepare_static_v3.py",
+      "sha256": "6dd0ee58c37b5af6028f501068c94cd725435716a7b3ec09ee27ed4c5132e13e"
+    },
+    "sample_native.legacy.txt": {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-guard-finite-current-20261125\\sample_native.legacy.txt",
+      "sha256": "b04a5ad15d99c8e94cebf45f475d2ed7d78bea6c8201424c60498051df4abf9d"
+    },
+    "source-proof.json": {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-guard-finite-current-20261125\\source-proof.json",
+      "sha256": "ca68f35bb978db476044f000f3972dfd131865c382089654897a949b5ebca91b"
+    },
+    "static-02-fill.candidate.py.check.stdout": {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-guard-finite-current-20261125\\static-02-fill.candidate.py.check.stdout",
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    "static-02-static-01-fill.candidate.py.check.stdout": {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-guard-finite-current-20261125\\static-02-static-01-fill.candidate.py.check.stdout",
+      "sha256": "49e8c1d3b8e41df3e8d641a7f33fed1641098464f42b86f32c41539c9b2d5b3f"
+    },
+    "static-02-unit.candidate.py.check.stdout": {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-guard-finite-current-20261125\\static-02-unit.candidate.py.check.stdout",
+      "sha256": "ef9a22171c4161635ecc93a9509783a63858433559fd41350c8bea0a3dbee957"
+    },
+    "static-result.json": {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-guard-finite-current-20261125\\static-result.json",
+      "sha256": "6542ac9e95bddba4b370d42b18ce3f409a2b046674e8f2785d220f39ce417b47"
+    },
+    "unit.candidate.py": {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-guard-finite-current-20261125\\unit.candidate.py",
+      "sha256": "525f714de05c30118bba4275c4bb2b572c901f67578712afdf02d1256b253d6e"
+    },
+    "unit.candidate.py.check.stderr": {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-guard-finite-current-20261125\\unit.candidate.py.check.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "unit.candidate.py.check.stdout": {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-guard-finite-current-20261125\\unit.candidate.py.check.stdout",
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    "unit.candidate.py.format.stderr": {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-guard-finite-current-20261125\\unit.candidate.py.format.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "unit.candidate.py.format.stdout": {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-guard-finite-current-20261125\\unit.candidate.py.format.stdout",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "v1-mypy.stderr.txt": {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-guard-finite-current-20261125\\v1-mypy.stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "v1-mypy.stdout.txt": {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-guard-finite-current-20261125\\v1-mypy.stdout.txt",
+      "sha256": "0c37c4158c91ef55c724ba017bf6465f26018199badb08e3ff13f98acdf056c2"
+    },
+    "v1-static-result.json": {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-guard-finite-current-20261125\\v1-static-result.json",
+      "sha256": "d3b067571348e27ceaa23974727c74d4a0af16bc1fad08dacc0755d6860c6729"
+    },
+    "v2-mypy.stderr.txt": {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-guard-finite-current-20261125\\v2-mypy.stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "v2-mypy.stdout.txt": {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-guard-finite-current-20261125\\v2-mypy.stdout.txt",
+      "sha256": "b2a540f774052107afdfdddab2421a32b0228aef9c9a8c46c0b293cf1266cb0e"
+    },
+    "v2-static-result.json": {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-guard-finite-current-20261125\\v2-static-result.json",
+      "sha256": "e5a38246602e25dce2cba2386c5a6f067feb2dccd549908640f416c60cd62d68"
+    },
+    "whole-module.inverse-ast.txt": {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-guard-finite-current-20261125\\whole-module.inverse-ast.txt",
+      "sha256": "f1e2f836d13eff90b2127832703a7f15ec1ecd93aca2a445b08edbd83e19c612"
+    },
+    "_economic_callers.legacy.txt": {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-guard-finite-current-20261125\\_economic_callers.legacy.txt",
+      "sha256": "d36592f92f4943ddef14007ce46a8066055861b963095ef5109b0da04920a112"
+    },
+    "_engine_result.legacy.txt": {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-guard-finite-current-20261125\\_engine_result.legacy.txt",
+      "sha256": "9e019a70ea9d36c484d1b1e0735290f7a202179e87a4eedbff48383e1c28f32d"
+    }
+  }
+}

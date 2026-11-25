@@ -1,0 +1,25 @@
+{
+  "head": "9d2d2c5402a8456d0fbffcb92c61dd109268018d",
+  "context_reference": "c39ccbd355f1a3addbefb26d859b5259b7bc166a",
+  "source": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\guard-finite-current-20261125",
+  "test_sha256": "0b50898f5c94522f5f258bc6a0c97ed25464c27dd1c8621f346438975e533d83",
+  "review_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-closure-20261123\\review\\p5-financial-f58ae3.json",
+  "review_sha256": "3f34239501605f895d50434782a5616d810baa20a7db953881b7e72cfdcc1593",
+  "review_scope_note": "Prior unchanged source C0 retained; Root exact finite monitoring/lifecycle diagnostic read, no independent instrumentation/phase credit",
+  "pg_result": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-continuity-20261124\\integrated-p5-current\\PG-P5-GUARD-FINITE-9d2d2c\\result.json",
+  "expected_source_changes": [],
+  "expected_test_changes": [
+    "tests/unit/service/test_native_paper_fill_protection.py",
+    "tests/unit/service/test_p5_guard_finite_observer.py"
+  ],
+  "label": "DIAG-P5-GUARD-FINITE-9d2d2c-NB",
+  "target": "test3",
+  "nodes": [
+    "tests/unit/service/test_native_paper_fill_protection.py::test_delayed_fill_reaches_durable_cover_or_flat"
+  ],
+  "required_unit_archive": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P5-GUARD-FINITE-9d2d2c-UNIT-B.zip",
+    "sha256": "77b04dabc26c7ae291864625f9d4a5e33ea9d3af201f261bb56e7c6a33ee5daa"
+  },
+  "unit_control_green": true
+}

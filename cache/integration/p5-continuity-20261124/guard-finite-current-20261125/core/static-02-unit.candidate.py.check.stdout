@@ -1,0 +1,29 @@
+complex-structure: `test_finite_guard_monitor_keeps_thread_and_tool_lifetimes_separate` is too complex (15 > 12)
+  --> tests\unit\service\test_p5_guard_finite_observer.py:18:5
+   |
+18 | def test_finite_guard_monitor_keeps_thread_and_tool_lifetimes_separate() -> None:
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+19 |     monitor_api = sys.monitoring
+20 |     foreign = None
+   |
+
+too-many-statements: Too many statements (90 > 50)
+  --> tests\unit\service\test_p5_guard_finite_observer.py:18:5
+   |
+18 | def test_finite_guard_monitor_keeps_thread_and_tool_lifetimes_separate() -> None:
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+19 |     monitor_api = sys.monitoring
+20 |     foreign = None
+   |
+
+blind-except: Do not catch blind exception: `BaseException`
+  --> tests\unit\service\test_p5_guard_finite_observer.py:48:16
+   |
+46 |             gate.wait()
+47 |             results.append(work())
+48 |         except BaseException as error:
+   |                ^^^^^^^^^^^^^
+49 |             failures.append(error)
+   |
+
+Found 3 errors.

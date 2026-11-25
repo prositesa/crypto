@@ -1,0 +1,30 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/deploy/test_portal_tls_observations.py
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/deploy/test_portal_tls_observations.py::test_actual_worker_endpoints_follow_reap_drain_and_fd_retirement[False]", "kind": "failed", "fingerprint": "a430d610b391582d40d4d7ad8bd29d849ef8c6c375cd61e6e43d735718365d46", "lines": ["E   AssertionError: assert ['worker_fork_returned_upper', 'worker_reap_drain_fd_complete'] == ['worker_reap_drain_fd_complete', 'durable_pair_readback_confirmed']", "E", "E     At index 0 diff: 'worker_fork_returned_upper' != 'worker_reap_drain_fd_complete'", "E", "E     Full diff:", "E       [", "E     +     'worker_fork_returned_upper',", "E           'worker_reap_drain_fd_complete',", "E     -     'durable_pair_readback_confirmed',", "E       ]"]}
+.....                                                                   [100%]
+=================================== FAILURES ===================================
+___ test_actual_worker_endpoints_follow_reap_drain_and_fd_retirement[False] ____
+tests/unit/deploy/test_portal_tls_observations.py:122: in test_actual_worker_endpoints_follow_reap_drain_and_fd_retirement
+    _assert_worker_trace(events, operation.wait_status, cancel)
+tests/unit/deploy/test_portal_tls_observations.py:141: in _assert_worker_trace
+    assert names[-2:] == [
+E   AssertionError: assert ['worker_fork_returned_upper', 'worker_reap_drain_fd_complete'] == ['worker_reap_drain_fd_complete', 'durable_pair_readback_confirmed']
+E     
+E     At index 0 diff: 'worker_fork_returned_upper' != 'worker_reap_drain_fd_complete'
+E     
+E     Full diff:
+E       [
+E     +     'worker_fork_returned_upper',
+E           'worker_reap_drain_fd_complete',
+E     -     'durable_pair_readback_confirmed',
+E       ]
+=========================== short test summary info ============================
+FAILED tests/unit/deploy/test_portal_tls_observations.py::test_actual_worker_endpoints_follow_reap_drain_and_fd_retirement[False]
+1 failed, 5 passed in 0.33s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-25T17:40:38.167782+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 76820, "steps": {"snapshot": {"exit": 0, "seconds": 82.8, "tail": "{\"files\": 2896, \"directories\": 213, \"skipped\": 0}", "files": 2896, "directories": 213, "skipped": 0}, "install": {"exit": 0, "seconds": 2.0, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 1.9, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 5}, "deselected": 0, "failures": [{"id": "tests/unit/deploy/test_portal_tls_observations.py::test_actual_worker_endpoints_follow_reap_drain_and_fd_retirement[False]", "kind": "failed", "fingerprint": "a430d610b391582d40d4d7ad8bd29d849ef8c6c375cd61e6e43d735718365d46", "lines": ["E   AssertionError: assert ['worker_fork_returned_upper', 'worker_reap_drain_fd_complete'] == ['worker_reap_drain_fd_complete', 'durable_pair_readback_confirmed']", "E", "E     At index 0 diff: 'worker_fork_returned_upper' != 'worker_reap_drain_fd_complete'", "E", "E     Full diff:", "E       [", "E     +     'worker_fork_returned_upper',", "E           'worker_reap_drain_fd_complete',", "E     -     'durable_pair_readback_confirmed',", "E       ]"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/deploy/test_portal_tls_observations.py::test_actual_worker_endpoints_follow_reap_drain_and_fd_retirement[False]
+RED DIAG-P6-S17-0DC4-X86-20261125: pytest-B: 2 finding(s)

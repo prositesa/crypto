@@ -1,0 +1,27 @@
+{
+ "verdict": "INFRA",
+ "qualification": "UNQUALIFIED",
+ "error_class": "InfraError",
+ "native_case": "core-trade-portal",
+ "pytest_leg_accepted": false,
+ "phase_accepted": false,
+ "head": "f99d808823af9dee0fb42087750a4c61468a75c6",
+ "target": {
+  "name": "test",
+  "hostname": "trader-test",
+  "host": "root@172.31.0.3",
+  "lock": "root@172.31.0.3:/data/test-runs/.runner.lock"
+ },
+ "precondition_census_before_mkrun": {
+  "file": "precondition-census.json",
+  "sha256": "f81239ca6aadf8b8450d811ea83e56428e0d0aa905724b0c4731a4eb9d90d156",
+  "mode": "RECORD_ONLY",
+  "verdict": "ADMITTED",
+  "refusals": [],
+  "recorded_refusals": [
+   "MARKER:markers"
+  ]
+ },
+ "precondition_refusals": [],
+ "precondition_control_sha256": "450d647dc94473e9b5f8de1e0e63c76bac5bb257461336913646de389c864a39"
+}

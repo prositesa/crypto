@@ -1,0 +1,24 @@
+{
+  "base": "c39ccbd355f1a3addbefb26d859b5259b7bc166a",
+  "paths": [
+    "tests/unit/service/test_native_paper_contract_prices.py",
+    "tests/unit/service/test_native_paper_service.py"
+  ],
+  "changes": {
+    "tests/unit/service/test_native_paper_contract_prices.py": {
+      "before_sha256": "24d246f56877084653cc6258677fdddbf564edfc5568558dff8b6cb3cefca678",
+      "candidate_before_format_sha256": "77257f714c5bd905bc233e1145444fc87a5804ffdf4c53e906af3883eee25665",
+      "scopes": [
+        "test_actual_raw_price_reuses_maximum_closed_history_and_keeps_native_lineage"
+      ]
+    },
+    "tests/unit/service/test_native_paper_service.py": {
+      "before_sha256": "8dafeaedd3b819747c44e33e4da37ad97a9388ee2a4972c328c8918b689a69ec",
+      "candidate_before_format_sha256": "49469f0d1eb8bc14f462457e638c854deef3234aada1c06c4072cbb0016fd169",
+      "scopes": [
+        "test_genuine_fresh_core_opens_paper_once_before_loader_and_returns_original_active_graph"
+      ]
+    }
+  },
+  "scope": "CACHE_TEST_ONLY_NO_PRODUCT_RUNTIME_GATES"
+}

@@ -1,0 +1,56 @@
+{
+  "label": "DIAG-P5-B33-TWO-816641-CAUSAL-B",
+  "head": "8166414b4d4d80fe9ef0064132182c0451d115cb",
+  "verdict": "RED",
+  "findings": [
+    "step pytest-B failed with exit 1",
+    "failed: tests/unit/service/test_native_paper_contract_prices.py::test_actual_raw_price_reuses_maximum_closed_history_and_keeps_native_lineage"
+  ],
+  "started_utc": "2026-11-25T17:51:11.294403+00:00",
+  "machine": "x86_64",
+  "python": "3.14.8",
+  "max_rss_kib": 245260,
+  "steps": {
+    "snapshot": {
+      "exit": 0,
+      "seconds": 78.7,
+      "tail": "{\"files\": 2711, \"directories\": 205, \"skipped\": 0}",
+      "files": 2711,
+      "directories": 205,
+      "skipped": 0
+    },
+    "install": {
+      "exit": 0,
+      "seconds": 2.6,
+      "tail": ""
+    },
+    "pytest-B": {
+      "exit": 1,
+      "seconds": 55.2,
+      "tail": "",
+      "report": {
+        "exit_status": 1,
+        "outcomes": {
+          "failed": 1,
+          "passed": 1
+        },
+        "deselected": 0,
+        "failures": [
+          {
+            "id": "tests/unit/service/test_native_paper_contract_prices.py::test_actual_raw_price_reuses_maximum_closed_history_and_keeps_native_lineage",
+            "kind": "failed",
+            "fingerprint": "ec5f1a789c9f18d26c508f81ac400bb00e1307df3652d4ca61b4629a2147521f",
+            "lines": [
+              "E   AssertionError: original public receipts did not recover before future control",
+              "E   assert 775283607820 < 775270318416",
+              "E    +  where 775283607820 = monotonic_ns()",
+              "E    +    where monotonic_ns = <trader_domain.clock.SystemClock object at 0x?>.monotonic_ns"
+            ]
+          }
+        ],
+        "skips": {},
+        "skip_ids": {}
+      }
+    }
+  }
+}

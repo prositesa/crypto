@@ -1,0 +1,31 @@
+{
+  "base": "f99d808823af9dee0fb42087750a4c61468a75c6",
+  "claim_head": "1d554826541a6303c31800a0986ea5ad5564cf86",
+  "scope": [
+    "deploy/router/portal_tls.py",
+    "tests/unit/service/default_ca_native_controls.py",
+    "tests/unit/deploy/test_portal_tls_observations.py",
+    "scripts/linux_default_ca_control.py"
+  ],
+  "source_pins": {
+    "deploy/router/portal_tls.py": "0bdb2cb5ad9147efdd9820c86023b97f2d6f0da1daaa0b7663a59808602135cf",
+    "tests/unit/service/default_ca_native_controls.py": "421b6cc945ce9652413f9a5c363eff467e2357399cf7c234ac0992fd47223981",
+    "tests/unit/deploy/test_portal_tls_observations.py": "c3e45fe922781058aaa983529335d387f6870ae37beb5ac634c665fcf8c0771a",
+    "scripts/linux_default_ca_control.py": "2d906549c8868495795a47fc4fd7ec22108b6ba2bac4c814b73db2a430583d5a"
+  },
+  "owner_original_ast_inverse_exact": true,
+  "old_validator_ast_exact_except_optional_wrapper": true,
+  "issuer_transition_all_original_guards_and_order_ast_exact": true,
+  "signal_bug_separate": "Signals IntEnum is normalized by actual public row constructor before direct strict validation; not measured first F99 clause",
+  "measurement_limits": [
+    "raw native monotonic endpoints only",
+    "transfer entry is after-fork upper endpoint, not exact birth",
+    "confirmed durable readback is after original worker reap/drain/FD retirement, not child fsync instant",
+    "owner watch span is not TLS issuance",
+    "observer overhead unisolated; absent or failure explicit UNMEASURED",
+    "production operation and retirement budgets remain None"
+  ],
+  "runtime": "UNRUN",
+  "sync_exit": 1,
+  "new_test_base_absent": true
+}

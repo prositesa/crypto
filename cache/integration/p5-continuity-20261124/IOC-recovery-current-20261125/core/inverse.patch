@@ -1,0 +1,244 @@
+--- a/tests/unit/service/test_default_paper_execution.py
++++ b/tests/unit/service/test_default_paper_execution.py
+@@ -993,38 +993,36 @@
+ async def _leave_original_restart_row(
+     directory: Path, monkeypatch: pytest.MonkeyPatch, state: str, saved: dict[str, object]
+ ) -> None:
+-    retired: asyncio.CancelledError | None = None
+-    async with AsyncExitStack() as contexts:
+-        service, owner = await contexts.enter_async_context(
+-            _owner_case(directory, monkeypatch, declared=True, healthy_brain=True)
+-        )
+-        await service.start_execution()
+-        intent = _actual_new_intent(owner, risk_fraction="0.0003")
+-        key = DispatchKey(intent.intent_id, DispatchPurpose.PRIMARY, 0, 0)
+-        deadline = owner._clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
+-        with (
+-            _stop_original_primary_boundary(owner, state) as hits,
+-            pytest.raises(asyncio.CancelledError),
++    retired: BaseExceptionGroup | None = None
++    try:
++        async with _owner_case(directory, monkeypatch, declared=True, healthy_brain=True) as (
++            service,
++            owner,
+         ):
+-            await service.submit(intent, deadline_ns=deadline)
+-        assert len(hits) == 1
+-        assert owner._records.dispatch_state(key) == state
+-        order = owner._records.order(key)
+-        assert order is not None
+-        assert order.state is (OrderState.CREATED if state == "CREATED" else OrderState.SENT)
+-        saved.update(
+-            key=key,
+-            order=order,
+-            owner=owner,
+-            record=owner._records.record(key),
+-            machine=owner._repository.machine_snapshot(),
+-            events=await _actual_system_events(owner),
+-        )
+-        with _actual_retirement_returns(service, owner) as returned:
+-            # Only original Service teardown may report this retained cancellation.
+-            with pytest.raises(asyncio.CancelledError) as closed:
+-                await contexts.aclose()
+-            retired = closed.value
++            await service.start_execution()
++            intent = _actual_new_intent(owner, risk_fraction="0.0003")
++            key = DispatchKey(intent.intent_id, DispatchPurpose.PRIMARY, 0, 0)
++            deadline = owner._clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
++            with (
++                _stop_original_primary_boundary(owner, state) as hits,
++                pytest.raises(asyncio.CancelledError),
++            ):
++                await service.submit(intent, deadline_ns=deadline)
++            assert len(hits) == 1
++            assert owner._records.dispatch_state(key) == state
++            order = owner._records.order(key)
++            assert order is not None
++            assert order.state is (OrderState.CREATED if state == "CREATED" else OrderState.SENT)
++            saved.update(
++                key=key,
++                order=order,
++                owner=owner,
++                record=owner._records.record(key),
++                machine=owner._repository.machine_snapshot(),
++                events=await _actual_system_events(owner),
++            )
++    except BaseExceptionGroup as failure:
++        retired = failure
+     assert retired is not None
+     assert any(isinstance(error, asyncio.CancelledError) for error in _exception_leaves(retired))
+     prior_owner = saved["owner"]
+@@ -1032,30 +1030,6 @@
+     assert prior_owner._closing is not None
+     assert prior_owner._closing.done()
+     assert not prior_owner._requests
+-
+-    assert [label for label, _value in returned] == [
+-        "execution",
+-        "hub",
+-        "contexts",
+-        "clock",
+-        "runtime",
+-    ]
+-    job = service._runtime_job
+-    assert type(job) is RetainedJob
+-    assert job.physical_reaped
+-    errors = prior_owner._closing.result()
+-    assert len(errors) == 1
+-    assert type(errors[0]) is asyncio.CancelledError
+-    assert returned[0][1] is errors
+-    retirement = service._retirement
+-    assert retirement is not None
+-    assert retirement.done()
+-    assert retirement.cancelled()
+-    # shield cancels its outer Future without consuming the inner Task's error.
+-    # This first result() retrieves the exact error; repeated reads need not do so.
+-    with pytest.raises(asyncio.CancelledError) as original:
+-        retirement.result()
+-    assert original.value is errors[0]
+ 
+ 
+ async def _check_original_recovery_result(
+--- a/src/trader_domain/exec_plan.py
++++ b/src/trader_domain/exec_plan.py
+@@ -440,7 +440,10 @@
+     )
+     if approved.time_in_force is TimeInForce.GTX and approved.order_kind is not OrderKind.MARKET:
+         return not crossing
+-    if approved.order_kind is OrderKind.MARKET:
++    if approved.order_kind is OrderKind.MARKET or approved.time_in_force in {
++        TimeInForce.IOC,
++        TimeInForce.FOK,
++    }:
+         return crossing
+     return True
+ 
+--- a/tests/unit/execution/test_plan.py
++++ b/tests/unit/execution/test_plan.py
+@@ -29,7 +29,6 @@
+ from trader_domain.risk_intent import (
+     IntentAction,
+     IntentOrigin,
+-    OrderKind,
+     RiskBook,
+     TimeInForce,
+     trade_intent_id,
+@@ -174,19 +173,14 @@
+     )
+ 
+ 
+-def test_price_cap_rounds_inward_and_keeps_non_crossing_ioc_within_it() -> None:
++def test_price_cap_rounds_inward_and_refuses_opposite_price_outside_it() -> None:
+     spec = make_spec()
+ 
+     assert plan.cap_price(Side.BUY, D(100), D(15), spec) == D("100.1")
+     assert plan.cap_price(Side.SELL, D(100), D(15), spec) == D("99.9")
+     native = approval()
+-    inputs = replace(facts(native), best_opposite=D(90_000))
+-    result = plan.plan_dispatch(native, spec, inputs)
+-    assert isinstance(result, plan.DispatchPlan)
+-    assert result.request.price == native.entry_price
+-    assert result.request.price is not None
+-    assert result.request.price <= plan.cap_price(Side.BUY, inputs.reference_price, D(15), spec)
+-    assert result.request.price < inputs.best_opposite
++    result = plan.plan_dispatch(native, spec, replace(facts(native), best_opposite=D(90_000)))
++    assert result == plan.Refusal(RiskCode.EXCESSIVE_SLIPPAGE)
+ 
+ 
+ def test_stop_cannot_be_looser_or_beyond_actual_liquidation() -> None:
+@@ -865,95 +859,3 @@
+     assert LiquidationStatus.IMMEDIATE.value == "IMMEDIATE"
+     assert LiquidationStatus.NONE.value == "NONE"
+     assert LiquidationStatus.PRICE.value == "PRICE"
+-
+-
+-@pytest.mark.parametrize("side", [Side.BUY, Side.SELL])
+-@pytest.mark.parametrize("tif", [TimeInForce.IOC, TimeInForce.FOK])
+-def test_immediate_limit_keeps_non_crossing_price_for_real_venue_expiry(
+-    side: Side, tif: TimeInForce
+-) -> None:
+-    native = sided(side).model_copy(update={"time_in_force": tif}).sealed()
+-    original = native.model_dump()
+-    assert native.entry_price is not None
+-    spec = make_spec()
+-    direction = D(1) if side is Side.BUY else D(-1)
+-    inputs = replace(
+-        facts(native),
+-        best_opposite=native.entry_price + direction * spec.tick,
+-        liquidation_price=D(80_000) if side is Side.BUY else D(90_000),
+-    )
+-    result = plan.plan_dispatch(native, spec, inputs)
+-    assert isinstance(result, plan.DispatchPlan)
+-    assert native.model_dump() == original
+-    assert result.request.price == native.entry_price
+-    assert result.request.quantity == native.quantity
+-    assert result.request.side is side
+-    assert result.request.tif is (Tif.IOC if tif is TimeInForce.IOC else Tif.FOK)
+-    assert result.request.good_till_date_ms is None
+-    assert result.entry_cancel_due_mono_ns is None
+-    assert result.request.envelope is not None
+-    assert result.request.envelope.worst_entry_price == native.entry_price
+-    assert result.protection.stop.trigger_price == native.stop.trigger_price
+-
+-
+-@pytest.mark.parametrize("side", [Side.BUY, Side.SELL])
+-@pytest.mark.parametrize("tif", [TimeInForce.IOC, TimeInForce.FOK])
+-def test_non_crossing_immediate_limit_keeps_directional_slippage_cap(
+-    side: Side, tif: TimeInForce
+-) -> None:
+-    native = sided(side).model_copy(update={"time_in_force": tif}).sealed()
+-    assert native.entry_price is not None
+-    spec = make_spec()
+-    direction = D(1) if side is Side.BUY else D(-1)
+-    inputs = replace(
+-        facts(native),
+-        reference_price=native.entry_price - direction * D(160),
+-        best_opposite=D(90_000) if side is Side.BUY else D(70_000),
+-        liquidation_price=D(80_000) if side is Side.BUY else D(90_000),
+-    )
+-    cap = plan.cap_price(side, inputs.reference_price, inputs.max_slippage_bps, spec)
+-    assert direction * (cap - native.entry_price) < 0
+-    result = plan.plan_dispatch(native, spec, inputs)
+-    assert isinstance(result, plan.DispatchPlan)
+-    assert result.request.price == cap
+-    assert result.request.price % spec.tick == 0
+-    assert result.request.quantity == native.quantity
+-    assert result.request.tif is (Tif.IOC if tif is TimeInForce.IOC else Tif.FOK)
+-
+-
+-@pytest.mark.parametrize("side", [Side.BUY, Side.SELL])
+-@pytest.mark.parametrize("tif", [TimeInForce.IOC, TimeInForce.FOK])
+-def test_non_crossing_immediate_limit_outside_actual_venue_band_is_refused(
+-    side: Side, tif: TimeInForce
+-) -> None:
+-    native = sided(side).model_copy(update={"time_in_force": tif}).sealed()
+-    assert native.entry_price is not None
+-    spec = make_spec()
+-    direction = D(1) if side is Side.BUY else D(-1)
+-    inputs = replace(
+-        facts(native),
+-        mark_price=D(100_000) if side is Side.BUY else D(50_000),
+-        best_opposite=native.entry_price + direction * spec.tick,
+-        liquidation_price=D(80_000) if side is Side.BUY else D(90_000),
+-    )
+-    assert plan.plan_dispatch(native, spec, inputs) == plan.Refusal(RiskCode.EXCESSIVE_SLIPPAGE)
+-
+-
+-@pytest.mark.parametrize("side", [Side.BUY, Side.SELL])
+-@pytest.mark.parametrize("crossing", [False, True], ids=["not_crossing", "equal_quote"])
+-def test_market_quote_matching_still_requires_crossing(side: Side, crossing: bool) -> None:
+-    # Genuine schema-valid MARKET DATA tests only this pure price predicate.
+-    # It has no provenance and is never offered as public dispatch authority.
+-    native = make_approval(
+-        order_kind=OrderKind.MARKET, entry_price=None, time_in_force=None, side=side
+-    )
+-    priced = sided(side)
+-    assert priced.entry_price is not None
+-    direction = D(1) if side is Side.BUY else D(-1)
+-    inputs = replace(
+-        facts(priced),
+-        best_opposite=priced.entry_price
+-        if crossing
+-        else priced.entry_price + direction * make_spec().tick,
+-    )
+-    assert plan._entry_quote_matches(native, inputs, priced.entry_price) is crossing

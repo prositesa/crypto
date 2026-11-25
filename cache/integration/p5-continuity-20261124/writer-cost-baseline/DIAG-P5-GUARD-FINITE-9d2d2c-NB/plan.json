@@ -1,0 +1,63 @@
+{
+  "config": {
+    "head": "9d2d2c5402a8456d0fbffcb92c61dd109268018d",
+    "context_reference": "c39ccbd355f1a3addbefb26d859b5259b7bc166a",
+    "source": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\guard-finite-current-20261125",
+    "test_sha256": "0b50898f5c94522f5f258bc6a0c97ed25464c27dd1c8621f346438975e533d83",
+    "review_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-closure-20261123\\review\\p5-financial-f58ae3.json",
+    "review_sha256": "3f34239501605f895d50434782a5616d810baa20a7db953881b7e72cfdcc1593",
+    "review_scope_note": "Prior unchanged source C0 retained; Root exact finite monitoring/lifecycle diagnostic read, no independent instrumentation/phase credit",
+    "pg_result": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-continuity-20261124\\integrated-p5-current\\PG-P5-GUARD-FINITE-9d2d2c\\result.json",
+    "expected_source_changes": [],
+    "expected_test_changes": [
+      "tests/unit/service/test_native_paper_fill_protection.py",
+      "tests/unit/service/test_p5_guard_finite_observer.py"
+    ],
+    "label": "DIAG-P5-GUARD-FINITE-9d2d2c-NB",
+    "target": "test3",
+    "nodes": [
+      "tests/unit/service/test_native_paper_fill_protection.py::test_delayed_fill_reaches_durable_cover_or_flat"
+    ],
+    "required_unit_archive": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P5-GUARD-FINITE-9d2d2c-UNIT-B.zip",
+      "sha256": "77b04dabc26c7ae291864625f9d4a5e33ea9d3af201f261bb56e7c6a33ee5daa"
+    },
+    "unit_control_green": true
+  },
+  "config_sha256": "9335e4693f188e4f21dd68e08d40d390c5b2b08fa075e8dde24bd81cbd07e093",
+  "head": "9d2d2c5402a8456d0fbffcb92c61dd109268018d",
+  "label": "DIAG-P5-GUARD-FINITE-9d2d2c-NB",
+  "target": "test3",
+  "before": {
+    "utc": "2026-11-25T17:44:25Z",
+    "head": "9d2d2c5402a8456d0fbffcb92c61dd109268018d",
+    "tree": "b08d920fa97665ee183fe6dcd2b4af2875b03399",
+    "detached": true,
+    "status_porcelain": [],
+    "tracked_files": 2711,
+    "tracked_index_sha256": "eb9aa35b32a3f09e46163ac89ec8ac4dbaa34f4a28c48895a4cdcb03d860b2c5"
+  },
+  "source": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\guard-finite-current-20261125",
+  "source_state": {
+    "utc": "2026-11-25T17:44:18Z",
+    "head": "9d2d2c5402a8456d0fbffcb92c61dd109268018d",
+    "tree": "b08d920fa97665ee183fe6dcd2b4af2875b03399",
+    "detached": false,
+    "status_porcelain": [],
+    "tracked_files": 2711,
+    "tracked_index_sha256": "eb9aa35b32a3f09e46163ac89ec8ac4dbaa34f4a28c48895a4cdcb03d860b2c5"
+  },
+  "source_code_equals_frozen_head": true,
+  "frozen": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P5-GUARD-FINITE-9d2d2c-NB",
+  "tools": {
+    "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\qualify.py": "50c090b87961a9316973973c723ccec509547ec99db4bb364457ba24c5ad6144",
+    "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\pregate.py": "15fdb4338dc02e17cba0b00d64136e00f155c1128cb9985a9556f00923d093cc",
+    "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\run_with_receipt.py": "379f315c7b9e48f7474166dace0b93d35c2c16c32ac22312f81b2e899151aec0"
+  },
+  "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+  "node": "tests/unit/service/test_native_paper_fill_protection.py::test_delayed_fill_reaches_durable_cover_or_flat",
+  "nodes": [
+    "tests/unit/service/test_native_paper_fill_protection.py::test_delayed_fill_reaches_durable_cover_or_flat"
+  ],
+  "router_reason": "Root-authorized exact-source changed controls or before/after performance measurement with actual router load. Explicit source/test delta pinned; original5s/6s and bounded observer overhead NOT_ISOLATED. No phase/native qualification."
+}

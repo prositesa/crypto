@@ -1,0 +1,10 @@
+Traceback (most recent call last):
+  File "C:\Users\NSDAA\CRYPTO\.cache\integration\p6-critical-executor-01a20b61\v1\cleanup_ddb_once.py", line 91, in <module>
+    command,codec=transport.transport(program,gate.ROUTER_PYTHON)
+                  ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\NSDAA\CRYPTO\.cache\integration\p6-core-portal-12ff-custody-01a20b61\v5-distinct-current-recovery\dispose_once.py", line 124, in transport
+    require(len(command) < TRANSPORT_LIMIT, "Original transport command length refused")
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\NSDAA\CRYPTO\.cache\integration\p6-core-portal-12ff-custody-01a20b61\v5-distinct-current-recovery\dispose_once.py", line 53, in require
+    raise RuntimeError(reason)
+RuntimeError: Original transport command length refused

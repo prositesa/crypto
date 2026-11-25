@@ -1,0 +1,43 @@
+{
+  "checks": [
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "check",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-source17-observations-01a20b61\\v1\\ruff-cache",
+        "tests/unit/deploy/test_portal_tls_observations.py"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "format",
+        "--check",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-source17-observations-01a20b61\\v1\\ruff-cache",
+        "tests/unit/deploy/test_portal_tls_observations.py"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-I",
+        "-m",
+        "mypy",
+        "--strict",
+        "--config-file",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-source17-observations-01a20b61\\pyproject.toml",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-source17-observations-01a20b61\\v1\\mypy-cache",
+        "tests/unit/deploy/test_portal_tls_observations.py"
+      ],
+      "exit": 0
+    }
+  ],
+  "sha256": "0e552f04bbdb84ab9c5d372725064568599d0678e4a2363985330afcd992b5e8",
+  "only_synthetic_worker_JSON_program_changed": true,
+  "production_three_held": true
+}

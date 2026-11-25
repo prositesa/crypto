@@ -1,0 +1,35 @@
+{
+  "base": "c39ccbd355f1a3addbefb26d859b5259b7bc166a",
+  "files": [
+    {
+      "path": "tests/unit/service/test_default_paper_execution.py",
+      "before_sha256": "b4945b1f47828d8bad279ceabbb11a979e648234f6c25ca9ebf10033450fcbf5",
+      "candidate_sha256": "68697093ed45a7e252ff9585e87729e236cc9ffb0543661170b9598deb1a5872",
+      "changed": true
+    },
+    {
+      "path": "tests/unit/service/test_default_paper_full_path.py",
+      "before_sha256": "68377b2e18e6158e3b454ba4ac9d4a35a901ab5e4cf9fb73ce09e7c5692d5e70",
+      "candidate_sha256": "68377b2e18e6158e3b454ba4ac9d4a35a901ab5e4cf9fb73ce09e7c5692d5e70",
+      "changed": false
+    },
+    {
+      "path": "src/trader_domain/exec_plan.py",
+      "before_sha256": "e197cd08e128b11d5953da0637c27a2107ed6638162e168ed8075738b56b515b",
+      "candidate_sha256": "2481d494784541381c6f170427bf594c3f9a6d8ce6aefe91555c6d6dd3c8a362",
+      "changed": true
+    },
+    {
+      "path": "tests/unit/execution/test_plan.py",
+      "before_sha256": "610f93d7cba2b5bea2f75166bbbb4ad3f35649046d24b51c5f541b58d6cd43e4",
+      "candidate_sha256": "7871ce95b5070fa6a56851969a0c2c7da9f83b8a373b3882708d0d9fb4cbf7dd",
+      "changed": true
+    }
+  ],
+  "runtime": "UNRUN",
+  "product_edits": [
+    "src/trader_domain/exec_plan.py::_entry_quote_matches"
+  ],
+  "IOC": "Original E2E fixture byte-held; minimal planner correction and 16 new meaningful controls require Root runtime/review",
+  "decision": "D-P5-IOC-LIMIT-EXPIRY-SEMANTICS-20261125"
+}

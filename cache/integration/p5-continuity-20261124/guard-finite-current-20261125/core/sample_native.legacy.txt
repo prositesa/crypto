@@ -1,0 +1,44 @@
+def sample_native(self, label: str) -> None:
+        start = perf_counter_ns()
+        with Path("/proc/loadavg").open(encoding="utf-8") as handle:
+            load = handle.readline(512).split()
+        running, total = load[3].split("/")
+        with Path("/proc/stat").open(encoding="utf-8") as handle:
+            cpu = handle.readline(512).split()
+        names = (
+            "user",
+            "nice",
+            "system",
+            "idle",
+            "iowait",
+            "irq",
+            "softirq",
+            "steal",
+            "guest",
+            "guest_nice",
+        )
+        ticks = {name: int(value) for name, value in zip(names, cpu[1:11], strict=False)}
+        wanted = {"MemTotal", "MemAvailable", "SwapTotal", "SwapFree"}
+        memory: dict[str, int] = {}
+        with Path("/proc/meminfo").open(encoding="utf-8") as handle:
+            for _ in range(128):
+                line = handle.readline(256)
+                if not line:
+                    break
+                key, _, value = line.partition(":")
+                if key in wanted:
+                    memory[key] = int(value.split()[0])
+        row: dict[str, object] = {
+            "label": label,
+            "observed_perf_counter_ns": start,
+            "sample_wall_ns": perf_counter_ns() - start,
+            "load_1_5_15": [float(value) for value in load[:3]],
+            "runnable_tasks": int(running),
+            "total_tasks": int(total),
+            "cpu_ticks": ticks,
+            "meminfo_kib": memory,
+            "scope": "KERNEL_PROC_METADATA_NOT_ISOLATED",
+        }
+        with self._lock:
+            if len(self._native) < 2:
+                self._native.append(row)

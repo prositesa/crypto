@@ -1,0 +1,34 @@
+try-consider-else: Consider moving this statement to an `else` block
+   --> tests\unit\service\test_native_paper_fill_protection.py:121:13
+    |
+119 |                 sys.monitoring.set_local_events(self.tool, code, mask)
+120 |             self.status = "OBSERVING_LOCAL_SEGMENTS"
+121 |             return True
+    |             ^^^^^^^^^^^
+122 |         except BaseException:  # noqa: BLE001 -- Observer setup only; no product call here.
+123 |             self.errors += 1
+    |
+
+complex-structure: `_record` is too complex (13 > 12)
+   --> tests\unit\service\test_native_paper_fill_protection.py:157:9
+    |
+155 |                 self.errors += 1
+156 |
+157 |     def _record(self, code: CodeType, kind: str) -> None:
+    |         ^^^^^^^
+158 |         if self._closed:
+159 |             return
+    |
+
+too-many-branches: Too many branches (16 > 12)
+   --> tests\unit\service\test_native_paper_fill_protection.py:157:9
+    |
+155 |                 self.errors += 1
+156 |
+157 |     def _record(self, code: CodeType, kind: str) -> None:
+    |         ^^^^^^^
+158 |         if self._closed:
+159 |             return
+    |
+
+Found 3 errors.

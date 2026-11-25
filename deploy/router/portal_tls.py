@@ -288,12 +288,6 @@ def validate_reply(
                 True,
             ),
             (x509.ExtendedKeyUsage([ExtendedKeyUsageOID.SERVER_AUTH]), False),
-            (
-                x509.AuthorityKeyIdentifier.from_issuer_subject_key_identifier(
-                    ca.extensions.get_extension_for_class(x509.SubjectKeyIdentifier).value
-                ),
-                False,
-            ),
         )
         if tuple((row.value, row.critical) for row in leaf.extensions) != expected:
             raise PortalTlsError("PORTAL_TLS_PUBLIC_REPLY")  # noqa: TRY301 -- Fixed external extension refusal.

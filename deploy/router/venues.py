@@ -2113,9 +2113,7 @@ def okx_families(rows: list[dict[str, Any]]) -> set[str] | None:
     return families
 
 
-def okx_funding_patch(
-    ctx: Ctx, candle_rows: list[dict[str, Any]], funding_rows: list[dict[str, Any]]
-) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+def okx_funding_patch(ctx: Ctx, candle_rows: list[dict[str, Any]], funding_rows: list[dict[str, Any]]) -> tuple[list[dict[str, Any]], dict[str, Any]]:
     """Days with a candle file but no daily funding file (2022-01 and around): the monthly
     per-family
     funding files of those months (only months that ended at least OKX_PUBLISH_LAG_DAYS ago),
@@ -2126,52 +2124,31 @@ def okx_funding_patch(
     are in
     the funding manifest (a crash in between lists them again).
     """
-    state = load_json(mfile("okx", "funding-patch", ".json"))
+    state = load_json(mfile('okx', 'funding-patch', '.json'))
     state = state if isinstance(state, dict) else {}
     settled = (utc8_today() - dt.timedelta(days=OKX_PUBLISH_LAG_DAYS)).isoformat()[:7]
-    funded = {r["period"] for r in funding_rows if "/ALLSWAP/" in r["key"]}
-    gaps = sorted(
-        {
-            r["period"][:7]
-            for r in candle_rows
-            if r["period"] not in funded and r["period"][:7] < settled
-        }
-    )
+    funded = {r['period'] for r in funding_rows if '/ALLSWAP/' in r['key']}
+    gaps = sorted({r['period'][:7] for r in candle_rows if r['period'] not in funded and r['period'][:7] < settled})
     found: list[dict[str, Any]] = []
     listed: dict[str, dict[str, Any]] = {}
     for month in gaps:
         if month in state:
             continue
-        families = okx_families([r for r in candle_rows if r["period"].startswith(month)])
+        families = okx_families([r for r in candle_rows if r['period'].startswith(month)])
         if families is None:
             log.info("okx funding patch %s: waits for that month's candle files", month)
             continue
         begin = utc8_ms(dt.date(int(month[:4]), int(month[5:7]), 1))
         rows: list[dict[str, Any]] = []
         ordered = sorted(families)
-        # Actual server code50025 rejects more than5; docs still publish10.
-        # Keep batches within the stricter observed limit.
-        for i in range(0, len(ordered), 5):
-            params = {
-                "module": "3",
-                "instType": "SWAP",
-                "instFamilyList": ",".join(ordered[i : i + 5]),
-                "dateAggrType": "monthly",
-                "begin": begin,
-                "end": begin,
-            }
-            rows += okx_parse_listing(
-                api_get(ctx, ctx.okx_list, "/api/v5/public/market-data-history", params),
-                OKX_FUNDING.name,
-                monthly=True,
-            )
-        rows = [r for r in rows if r["period"] == month]
+        for i in range(0, len(ordered), 10):
+            params = {'module': '3', 'instType': 'SWAP', 'instFamilyList': ','.join(ordered[i:i + 10]), 'dateAggrType': 'monthly', 'begin': begin, 'end': begin}
+            rows += okx_parse_listing(api_get(ctx, ctx.okx_list, '/api/v5/public/market-data-history', params), OKX_FUNDING.name, monthly=True)
+        rows = [r for r in rows if r['period'] == month]
         found += rows
-        listed[month] = {"families": len(families), "files": len(rows), "listed_at": utc_now()}
-        log.info(
-            "okx funding patch %s: %d families, %d monthly files", month, len(families), len(rows)
-        )
-    return found, listed
+        listed[month] = {'families': len(families), 'files': len(rows), 'listed_at': utc_now()}
+        log.info('okx funding patch %s: %d families, %d monthly files', month, len(families), len(rows))
+    return (found, listed)
 
 
 def okx_oi(period: str, step: int) -> Callable[[Ctx, str, int, int], list[str]]:

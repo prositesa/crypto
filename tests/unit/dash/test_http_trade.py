@@ -13,6 +13,7 @@ from urllib.parse import urlencode
 
 import httpx2 as httpx
 import pytest
+from pydantic import ValidationError
 
 from tests.contract.transport.tls_material import loopback_names, make_ca, make_server_certificate
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
@@ -191,7 +192,7 @@ async def _wire_preceding_requests(
     ).status_code == 403
 
 
-async def _wire_report(security: PortalSecurity | None, phase: dict[str, bool]) -> None:
+async def _wire_report(security: PortalSecurity | None, phase: dict[str, bool | int | str]) -> None:
     events = (
         []
         if security is None
@@ -211,7 +212,7 @@ async def _wire_scenario(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
     rig: hubrig.HubRig,
-    phase: dict[str, bool],
+    phase: dict[str, bool | int | str],
     request_entered: Callable[[httpx.Request], Awaitable[None]],
 ) -> None:
     wait = FUNCTIONAL_JOURNAL_WAIT_MS / 1000
@@ -268,13 +269,50 @@ async def _wire_scenario(
             )
 
 
+def _wire_query_observer(
+    phase: dict[str, bool | int | str],
+) -> Callable[[portal_app._Input], wire.TradeUniverseRequest | wire.TradeDetailRequest]:
+    actual_query = portal_app._trade_query
+
+    def observe_query(
+        value: portal_app._Input,
+    ) -> wire.TradeUniverseRequest | wire.TradeDetailRequest:
+        if phase["page_started"]:
+            phase["query_entered"] = True
+        try:
+            query = actual_query(value)
+        except (ValueError, TypeError, UnicodeError, TimeoutError) as error:
+            family = {
+                ValueError: "VALUE_ERROR",
+                TypeError: "TYPE_ERROR",
+                TimeoutError: "TIMEOUT_ERROR",
+            }.get(type(error), "UNRECORDED")
+            if isinstance(error, ValidationError):
+                family = "VALIDATION_ERROR"
+            elif isinstance(error, UnicodeError):
+                family = "UNICODE_ERROR"
+            if phase["page_started"]:
+                phase["query_failure_family"] = family
+                trace = error.__traceback__
+                while trace is not None:
+                    if trace.tb_frame.f_code is actual_query.__code__:
+                        phase["query_failure_line"] = trace.tb_lineno
+                    trace = trace.tb_next
+            raise
+        if phase["page_started"]:
+            phase["query_complete"] = True
+        return query
+
+    return observe_query
+
+
 def test_native_httpx_paired_trade_sequence_over_real_tls_h11(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """Actual wire/HTTP mechanics; own-UID DATA, not native1002/PairUnix/FD7 acceptance."""
     wait = FUNCTIONAL_JOURNAL_WAIT_MS / 1000
     rig, http_data = native._rig()
-    phase = dict.fromkeys(
+    phase: dict[str, bool | int | str] = dict.fromkeys(
         (
             "page_started",
             "page_complete",
@@ -285,7 +323,16 @@ def test_native_httpx_paired_trade_sequence_over_real_tls_h11(
         ),
         False,
     )
-    actual_body, actual_query = (portal_app._body, portal_app._trade_query)
+    phase.update(
+        page_iteration=0,
+        query_failure_line=0,
+        query_failure_family="UNRECORDED",
+        after_present=False,
+        revision_present=False,
+        limit_present=False,
+    )
+    iteration = 0
+    actual_body = portal_app._body
 
     async def observe_body(receive: Receive, limit: int) -> bytes:
         if phase["page_started"]:
@@ -295,23 +342,22 @@ def test_native_httpx_paired_trade_sequence_over_real_tls_h11(
             phase["body_complete"] = True
         return value
 
-    def observe_query(
-        value: portal_app._Input,
-    ) -> wire.TradeUniverseRequest | wire.TradeDetailRequest:
-        if phase["page_started"]:
-            phase["query_entered"] = True
-        query = actual_query(value)
-        if phase["page_started"]:
-            phase["query_complete"] = True
-        return query
-
     async def request_entered(_request: httpx.Request) -> None:
+        nonlocal iteration
         if phase["page_started"]:
+            iteration += 1
+            phase["page_iteration"] = iteration
+            fields = _request.url.params.keys()
+            phase["after_present"] = "after" in fields
+            phase["revision_present"] = "revision" in fields
+            phase["limit_present"] = "limit" in fields
+            phase["query_failure_line"] = 0
+            phase["query_failure_family"] = "UNRECORDED"
             for name in ("body_entered", "body_complete", "query_entered", "query_complete"):
                 phase[name] = False
 
     monkeypatch.setattr(portal_app, "_body", observe_body)
-    monkeypatch.setattr(portal_app, "_trade_query", observe_query)
+    monkeypatch.setattr(portal_app, "_trade_query", _wire_query_observer(phase))
 
     async def run() -> None:
         try:

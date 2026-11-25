@@ -146,16 +146,26 @@ def observation(
 async def joined[T](call: Awaitable[T]) -> T:
     """Keep the real filesystem/HTTP owner until an admitted I/O call finishes."""
     task = asyncio.ensure_future(call)
-    try:
-        return await asyncio.shield(task)
-    except asyncio.CancelledError as cancelled:
+    cancelled: asyncio.CancelledError | None = None
+    while not task.done():
         try:
-            await task
-        except BaseException as error:  # noqa: BLE001 -- Retain every admitted I/O outcome alongside cancellation.
+            await asyncio.shield(task)
+        except asyncio.CancelledError as error:
+            if cancelled is None:
+                cancelled = error
+        except BaseException:  # noqa: BLE001 -- Retrieve the actual terminal I/O failure below.
+            break
+    try:
+        result = task.result()
+    except BaseException as error:
+        if cancelled is not None:
             raise BaseExceptionGroup(
                 "I/O failed while joining cancellation", [cancelled, error]
             ) from None
         raise
+    if cancelled is not None:
+        raise cancelled
+    return result
 
 
 class Buffer:
@@ -489,9 +499,12 @@ async def session(spec: Subscription, socket: Socket, emit: Emit, clock: Clock) 
                     raise ValueError("unexpected OKX subscription acknowledgement")  # noqa: TRY301 -- Retain the malformed external acknowledgement below.
                 acknowledged.add(arg["instType"])
             else:
-                if acknowledged != needed:
+                product = (
+                    "bybit" if spec.venue == "bybit" else mapping(frame.get("arg")).get("instType")
+                )
+                if product not in acknowledged:
                     raise ValueError(  # noqa: TRY301 -- Retain unacknowledged external data as an observed gap.
-                        "liquidation data preceded complete subscription acknowledgement"
+                        "liquidation data preceded its subscription acknowledgement"
                     )
                 timestamps = liquidation_frame(spec, frame)
                 await emit(
@@ -576,39 +589,47 @@ async def stream(
 
 async def bybit(category: str, http: GET, connect: Connect, emit: Emit, clock: Clock) -> None:
     catalogue_spec = Subscription("bybit", category)
-    while True:
-        try:
-            symbols = await bybit_catalogue(http, category)
-            subscriptions = bybit_subscriptions(category, symbols)
-            await emit(
-                catalogue_spec.area,
-                observation(
-                    clock,
-                    catalogue_spec,
-                    "catalogue",
-                    {"symbols": symbols, "connections": len(subscriptions)},
-                ),
-            )
-            async with asyncio.TaskGroup() as group:
-                workers = [
-                    group.create_task(stream(spec, connect, emit, clock)) for spec in subscriptions
-                ]
-                await asyncio.sleep(CATALOGUE_INTERVAL_S)
-                for task in workers:
+    active: dict[Subscription, asyncio.Task[None]] = {}
+    async with asyncio.TaskGroup() as group:
+        while True:
+            delay = CATALOGUE_INTERVAL_S
+            try:
+                symbols = await bybit_catalogue(http, category)
+                subscriptions = bybit_subscriptions(category, symbols)
+            except (OSError, ValueError, TypeError, KeyError) as error:
+                await emit(
+                    catalogue_spec.area,
+                    observation(
+                        clock,
+                        catalogue_spec,
+                        "catalogue_failure",
+                        {"retained_connections": len(active)},
+                        error=str(error),
+                        observed_gap=True,
+                    ),
+                )
+                delay = MAX_BACKOFF_S
+            else:
+                current = set(subscriptions)
+                retired = [active.pop(spec) for spec in list(active) if spec not in current]
+                for task in retired:
                     task.cancel()
-        except (OSError, ValueError, TypeError, KeyError) as error:
-            await emit(
-                catalogue_spec.area,
-                observation(
-                    clock,
-                    catalogue_spec,
-                    "catalogue_failure",
-                    None,
-                    error=str(error),
-                    observed_gap=True,
-                ),
-            )
-            await asyncio.sleep(MAX_BACKOFF_S)
+                for task in retired:
+                    with contextlib.suppress(asyncio.CancelledError):
+                        await task
+                for spec in subscriptions:
+                    if spec not in active:
+                        active[spec] = group.create_task(stream(spec, connect, emit, clock))
+                await emit(
+                    catalogue_spec.area,
+                    observation(
+                        clock,
+                        catalogue_spec,
+                        "catalogue",
+                        {"symbols": symbols, "connections": len(active)},
+                    ),
+                )
+            await asyncio.sleep(delay)
 
 
 def connect(spec: Subscription) -> AbstractAsyncContextManager[Socket]:

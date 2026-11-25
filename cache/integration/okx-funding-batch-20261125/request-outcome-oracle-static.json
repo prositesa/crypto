@@ -1,0 +1,50 @@
+{
+  "observed_utc": "2026-11-25T09:07:42.033116+00:00",
+  "scope": "Windows static metadata only, no product execution",
+  "sha256": {
+    "deploy/router/venues.py": "956880684144cd7294a88d22c4cb163d503a843bbd702b3f637b7abdb6a8afc0",
+    "tests/unit/scaffold/test_venues_okx_funding_patch.py": "d9d5c2ca0765a86ff3a7012b399ed2c6b8a098db33b5b00dc3e03ea492b78762"
+  },
+  "checks": [
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "check",
+        "--no-cache",
+        "deploy/router/venues.py",
+        "tests/unit/scaffold/test_venues_okx_funding_patch.py"
+      ],
+      "code": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "format",
+        "--no-cache",
+        "--check",
+        "deploy/router/venues.py",
+        "tests/unit/scaffold/test_venues_okx_funding_patch.py"
+      ],
+      "code": 0,
+      "stdout": "2 files already formatted\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-m",
+        "mypy",
+        "--strict",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\okx-funding-batch-20261125\\mypy-oracle-delta",
+        "deploy/router/venues.py",
+        "tests/unit/scaffold/test_venues_okx_funding_patch.py"
+      ],
+      "code": 0,
+      "stdout": "Success: no issues found in 2 source files\n",
+      "stderr": ""
+    }
+  ]
+}

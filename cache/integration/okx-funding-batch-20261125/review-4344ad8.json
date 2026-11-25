@@ -1,0 +1,124 @@
+{
+  "head": "4344ad828cddda6e42608fc4c7492efad494cfdf",
+  "base": "e29cd00d7bd73ebff726339ec1003a06850c1916",
+  "tree": "6062985fc6eedeac57ef0be29a61bebcdcc5b7ae",
+  "status": "CLOSED0_SOURCE_REVIEW_ONLY",
+  "findings": [],
+  "recorded_utc": "2026-11-25T09:12:27.816068+00:00",
+  "reviewer": "/root/fullspeed_integrated_review",
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\inputs\\okx-funding-batch-20261125",
+  "clean_source_verified": true,
+  "files": {
+    "deploy/router/venues.py": {
+      "sha256": "956880684144cd7294a88d22c4cb163d503a843bbd702b3f637b7abdb6a8afc0",
+      "blob": "0720994de0b3a752bd25d8d336db0ec504fd87c2"
+    },
+    "tests/unit/scaffold/test_venues_okx_funding_patch.py": {
+      "sha256": "d9d5c2ca0765a86ff3a7012b399ed2c6b8a098db33b5b00dc3e03ea492b78762",
+      "blob": "ef30e55bc195e299d8bb9432d8d4d3e5acda8e14"
+    }
+  },
+  "review_scope": [
+    "One integrated whole-source review of the promoted venues downloader, changed OKX funding batching and actual external-input/durability/concurrency contracts; independent final-delta review after ordinary current-main join.",
+    "Independent de-annotated/cast/same-value-constant AST difference inventory and manual runtime reconciliation against immutable actually deployed legacy cb4dd729 (127374bytes/2698lines). Author's174-definition/module inventory was inspected as supporting metadata, not treated as formal semantic or runtime proof.",
+    "Reviewed TLS transport/retry and API50025 handling, URL/path validation, unchanged request/byte pacing, MD5 and ZIP/CRC validation, atomic destination/manifest/checkpoint and ledger order, reserve refusal, retry/resume, writer lifetime locks, normal thread/executor joins and CLI completion semantics.",
+    "Four meaningful real loopback TLS tests cover twelve candle-derived families including retired-family suffix normalization, exact request module3/SWAP/monthly and UTC+8 month, all-family physical verified files/manifest/ledger/checkpoint, replay, interrupted checkpoint publication, disk reserve and corrupt archive retry."
+  ],
+  "production_delta": {
+    "functional_change": "Only the okx_funding_patch range step and ordered-family slice bound change10 to5. Sorted full family coverage and every existing provider/pacing/retry/storage/clock/lock contract remain.",
+    "static_reconciliation": "Type annotations/casts, future annotations unused for behavior, fifteen same-value numeric aliases, formatter/import changes, Path.open/replace aliases, existing positional flags passed by name, explicit zip strict=False, nonescaping loop-variable names, equivalent numeric comparison and offline self-check binding syntax were individually reconciled. MD5 usedforsecurity=False retains the provider integrity digest and explicitly remains nonsecurity use.",
+    "suppressions": "Inspected the64 local existing-ABI/archival-clock/CLI/nonsecurity-MD5/jitter/complexity compatibility reasons. No acceptance waiver, new runtime origin/DATA census fence or removed real validation/deadline was found.",
+    "final_delta_from_prepass": "Producer956880 byte identity held. The TLS peer now rejects a wrong module/instType/dateAggrType tuple with400; primary test checks actual12-file output before batch-shape assertions. No code conflict in the ordinary main join."
+  },
+  "causal_evidence": {
+    "diagnostics": {
+      "DIAG-OKX-FUNDING-OUTCOME-POSITIVE-20261125-X86": {
+        "head": "4344ad828cddda6e42608fc4c7492efad494cfdf",
+        "exit": 0,
+        "diagnostic_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\diagnostics\\DIAG-OKX-FUNDING-OUTCOME-POSITIVE-20261125-X86\\diagnostic.json",
+        "diagnostic_sha256": "60d524fc928058c19b9743a5eba53c41baae441adddc94c14dcebc4022714a44",
+        "stdout_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\diagnostics\\DIAG-OKX-FUNDING-OUTCOME-POSITIVE-20261125-X86\\diagnostic.stdout.txt",
+        "stdout_sha256": "2d3d035d29f55438aa60826c1629f7c99a7cae485f60509e230a24aa4d21073c",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "outcomes": {
+          "passed": 4
+        },
+        "official_step_seconds": 8.2,
+        "qualifying": false
+      },
+      "DIAG-OKX-FUNDING-OUTCOME-TEN-NEGATIVE-20261125-X86": {
+        "head": "b9f7b500450d9655aac10183875eae06f09c4a87",
+        "exit": 1,
+        "diagnostic_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\diagnostics\\DIAG-OKX-FUNDING-OUTCOME-TEN-NEGATIVE-20261125-X86\\diagnostic.json",
+        "diagnostic_sha256": "540449e540c9f4aef1779e352eb54ffca29b4bc66c77f7537a9957c2f773dc03",
+        "stdout_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\diagnostics\\DIAG-OKX-FUNDING-OUTCOME-TEN-NEGATIVE-20261125-X86\\diagnostic.stdout.txt",
+        "stdout_sha256": "2d41bdfac8cc57e88d9ae9a3adf75b69cb888b1ba4f1469c26f520c230020e76",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "outcomes": {
+          "failed": 1
+        },
+        "official_step_seconds": 2.4,
+        "qualifying": false
+      }
+    },
+    "positive_actual": "Root's exact4344 clean positive whole module:4passed in6.47s, official step8.2s.",
+    "negative_actual": "Root's proper old10 control b9f7b5, same d9d5 oracle, failed in0.98s at actual funding manifest coverage0 vs12 after local HTTP200/code50025. No teardown failure. Legacy stdout still says okx:complete; that text alone is not funding-gap completion evidence.",
+    "independent_control_AST_diff": [
+      [
+        "$.body[203].body[8].body[6].iter.args[2].value",
+        5,
+        10
+      ],
+      [
+        "$.body[203].body[8].body[6].body[0].value.values[2].args[0].slice.upper.right.value",
+        5,
+        10
+      ]
+    ],
+    "same_oracle_bytes_verified": true,
+    "earlier_mislabeled_control": "The earlier builder refused its over-broad three-integer selection before mutation. Its unchanged-positive run is preserved and receives no causal-negative credit.",
+    "negative_scope": "The control proves rejection at the reproduced observed5-family boundary. It does not establish that public documentation promises5, test live provider availability, or qualify production deployment."
+  },
+  "contract_sources": [
+    {
+      "url": "https://www.okx.com/docs-v5/en/#public-data-rest-api-get-historical-market-data",
+      "assessment": "Official page inspected: module3 funding; SWAP/nonspot family listing; monthly and begin/end contract; documented instFamilyList maximum10. Batching5 is compatible with that upper bound and the actual observed stricter50025 error."
+    }
+  ],
+  "operational_assessment": [
+    "Replacing the file does not reload the existing daily loop. Use the original official deployment/restart path only after exact-head qualification, ordinary merge and actual fresh known loop/work lock-owner evidence.",
+    "Unchanged restart-venues.sh waits for the actual lifetime locks to become free and checks expected startup. It does not provide pidfd physical-join proof; do not label it that way. No new restart framework is introduced by this source change.",
+    "Normal run_venues thread joins and ThreadPoolExecutor exits precede normal work-lock release. DefaultTERM ends the whole process and its native threads; interrupted part/tmp data remains subject to the original recovery rules.",
+    "The existing targeted fetch okx CLI has no internal overall budget; an explicit operational timeout1800/kill-after2 can bound that run. Exit124, missing actual repair progress, or lock-refusal stdout even with exit0 is pending/refusal, never completed historical repair.",
+    "Month checkpoint means the monthly listing plan was durably published before checkpoint, not that every archive was downloaded. File verification/ledger and actual resulting funding files must substantiate repair completion separately."
+  ],
+  "evidence": {
+    "merge_resolution": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\okx-funding-batch-20261125\\merge-main-e29cd00d\\resolution.json",
+      "sha256": "b97c2f8e061fd6fd03b6273f458c7d79a0ccfd111c1d0924a996fc86fc3a61df"
+    },
+    "author_AST_inventory": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\oi-recovery-20261125\\venues-promotion-ast-audit.json",
+      "sha256": "c7410eac9f95a4963667febe750ad68d23d35a6d5101f1707b6e2aec0012c539",
+      "independent_runtime_review_also_performed": true
+    },
+    "final_test_static_receipt": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\okx-funding-batch-20261125\\request-outcome-oracle-static.json",
+      "sha256": "01bcff80b034fc058a8cbe278fc427e1e5d396c515374c5b4b36a53c28ca9137"
+    },
+    "control_source_receipt": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\okx-funding-batch-20261125\\outcome-ten-family-negative-source.json",
+      "sha256": "a2df451d7ca0bf4677f7d5ab3a65002500da6870fc8acd4a497dadd08ee2e184"
+    },
+    "refused_control_preparation": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\okx-funding-batch-20261125\\negative-preparation-refusal.json",
+      "sha256": "f72a5a5ad2bb105bb527186009cfc093be910a3549cf3abd8c7494c56d62adc1"
+    }
+  },
+  "limitations": [
+    "Reviewer performed source/AST/hash/receipt inspection only: no product imports, tests/gates, SSH, provider API requests, restart, deployment or tracked source edits.",
+    "Root's actual diagnostics are nonqualifying. Full shared exact-head pre-gate/selectedB/requiredA and required native acceptance remain Root's obligation; source review does not supply those results.",
+    "Local12-family coverage is fixture evidence, not proof that every live provider family/month is available. Full-history, all-platform coverage and whole-phase acceptance are not claimed.",
+    "Deployment metadata/after-check/restart/fresh-runtime packet and actual repair results require their own concrete bindings before use; OI activation metadata was not touched."
+  ]
+}

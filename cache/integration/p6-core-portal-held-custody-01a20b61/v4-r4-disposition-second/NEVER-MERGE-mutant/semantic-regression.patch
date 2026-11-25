@@ -1,0 +1,41 @@
+--- fixed/native_disposition.py
++++ NEVER-MERGE/native_disposition_mutant.py
+@@ -103,8 +103,8 @@
+ 
+ def arm_namespace_timer(timer: int, fresh: Callable[[], None]) -> None:
+     """Never renew an expired resource lifetime into the original final2s phase."""
++    os.timerfd_settime_ns(timer, initial=NAMESPACE_NS, interval=0)
+     fresh()
+-    os.timerfd_settime_ns(timer, initial=NAMESPACE_NS, interval=0)
+ 
+ 
+ class FixedDisposition:
+@@ -477,20 +477,14 @@
+             error.__cause__ = BaseExceptionGroup(
+                 "marker retention", ([prior] if prior else []) + [marker_error]
+             )
+-        try:
+-            emit(
+-                "PARTIAL_OR_REFUSED",
+-                failed_phase=owner.phase,
+-                error_type=type(error).__name__,
+-                error=str(error),
+-                namespace_removed=owner.namespace_removed,
+-                uncertainty=marker,
+-            )
+-        except BaseException as secondary:  # noqa: BLE001 -- Evidence failure cannot replace the original P6 primary.
+-            prior = error.__cause__
+-            error.__cause__ = BaseExceptionGroup(
+-                "partial disposition evidence", ([prior] if prior else []) + [secondary]
+-            )
++        emit(
++            "PARTIAL_OR_REFUSED",
++            failed_phase=owner.phase,
++            error_type=type(error).__name__,
++            error=str(error),
++            namespace_removed=owner.namespace_removed,
++            uncertainty=marker,
++        )
+     finally:
+         owner.close(primary)
+     if primary is not None:

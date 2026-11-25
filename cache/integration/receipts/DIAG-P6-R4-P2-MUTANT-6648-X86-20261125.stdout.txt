@@ -1,0 +1,32 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+{"actual_uid": 1000, "scope": "Two real timerfd/own-file/BrokenPipe controls; no native Root profile", "subject": "/src/.cache/p6-custody-workflow/subject.py"}
+test_expired_timer_refuses_namespace_rearm (__main__.P2OrdinaryFDControls.test_expired_timer_refuses_namespace_rearm) ... FAIL
+test_real_broken_pipe_preserves_primary_after_owned_fd_close (__main__.P2OrdinaryFDControls.test_real_broken_pipe_preserves_primary_after_owned_fd_close) ... FAIL
+
+======================================================================
+FAIL: test_expired_timer_refuses_namespace_rearm (__main__.P2OrdinaryFDControls.test_expired_timer_refuses_namespace_rearm)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/src/.cache/p6-custody-workflow/p2_selfcheck.py", line 137, in test_expired_timer_refuses_namespace_rearm
+    with self.assertRaisesRegex(ValueError, "ACTUAL_OWN_TIMER_ALREADY_EXPIRED"):
+         ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_real_broken_pipe_preserves_primary_after_owned_fd_close (__main__.P2OrdinaryFDControls.test_real_broken_pipe_preserves_primary_after_owned_fd_close)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/src/.cache/p6-custody-workflow/p2_selfcheck.py", line 158, in test_real_broken_pipe_preserves_primary_after_owned_fd_close
+    self.assertIs(raised.exception, owner.primary)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: BrokenPipeError(32, 'Broken pipe') is not OSError(9, 'Bad file descriptor')
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.013s
+
+FAILED (failures=2)
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-25T09:06:51.143995+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 62272, "steps": {"snapshot": {"exit": 0, "seconds": 80.6, "tail": "{\"files\": 2888, \"directories\": 213, \"skipped\": 0}", "files": 2888, "directories": 213, "skipped": 0}, "install": {"exit": 0, "seconds": 2.4, "tail": ""}, "run": {"exit": 1, "seconds": 0.3, "tail": ""}}}
+  - step run failed with exit 1
+RED DIAG-P6-R4-P2-MUTANT-6648-X86-20261125: run: 1 finding(s)

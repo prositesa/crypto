@@ -1,0 +1,110 @@
+{
+ "status": "P2_LOCAL_REPAIR_STATIC7_GREEN_CHANGED_CAUSAL2_GREEN_SAME_REVIEW_PENDING_NO_EFFECT_GRANT",
+ "recorded_utc": "2026-11-25T08:51:45Z",
+ "source_head": "73768959738008a3ae79e310128c6d67f3198fbf",
+ "core_sha256": "92835f363c2dcf25daa14bdc907e6291a1223d0b5a2f41d234fadc5a8e7a453e",
+ "host_unchanged_sha256": "8ccc150b82de2dc1dff8ed8953b5c30ab2655fb3d4894f3c5d65cdb10279b45f",
+ "source_diff_sha256": "396e8e62876e01f36a6ab87133d728a1abb46bc2664bb504677fa9335ae0ac4c",
+ "open_review_preserved_sha256": "132cd648df7b18c18838fa9dcc8b5235629ca91ba37ca988e11092996716c5dc",
+ "original_manifest_preserved_sha256": "4be9c2ca90148227f42d65687177ebe4ec2bfb4440f28791a70b4ce172675546",
+ "original_packet_preserved_sha256": "433ae58fdbfcb08162bd211ee9d75fda1f0c4cd8f17799228191f0891d30465f",
+ "static": {
+  "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\p7-test2-ttl-disposition-20261125\\static-p2-r1\\STATIC.json",
+  "sha256": "46dc3830df07935944c911c7ea00324316c87fec5baf862515f442ae8747fe0e",
+  "status": "AST_COMPOSED_COMPILE_RUFF_FORMAT_MYPY_GREEN7"
+ },
+ "causal_run": {
+  "tests": 2,
+  "label": "DIAG-P7-P2CAUSE2-7376895-X86-20261125",
+  "input_pins": {
+   "p2_causal_selfcheck.py": "d2afee9402563c3c3635f1d9cef26f2195420d8f99a16edfaee5bb5003af5e70",
+   "native_disposition.py": "92835f363c2dcf25daa14bdc907e6291a1223d0b5a2f41d234fadc5a8e7a453e",
+   "p2_before/native_disposition.py": "7583f127394bc6edd204e903a9720acf3233d9242c044b80ca8b59249c71ba07"
+  },
+  "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\DIAG-P7-P2CAUSE2-7376895-X86-20261125.json",
+  "receipt_sha256": "4d1b246d283e4477f4d9102ae9b92b8dcddca4fb1048c27e5270908830904615",
+  "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+  "before_utc": "2026-11-25T08:48:30Z",
+  "after_utc": "2026-11-25T08:50:12Z",
+  "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P7-P2CAUSE2-7376895-X86-20261125.zip",
+  "archive_sha256": "3bba16419d66315fe48a72ad660fbda20208db233c27c2e6510cfe18780cf3de",
+  "actual_gate_leaves": [
+   "linux-gate/receipt.json",
+   "linux-gate/run-0001/run.log",
+   "linux-gate/run-0001/summary.json"
+  ],
+  "actual_archive_members": [
+   "workflow/COMMAND.json",
+   "workflow/RESULT.json",
+   "linux-gate/receipt.json",
+   "linux-gate/run-0001/run.log",
+   "linux-gate/run-0001/summary.json",
+   "receipts/DIAG-P7-P2CAUSE2-7376895-X86-20261125.json",
+   "receipts/DIAG-P7-P2CAUSE2-7376895-X86-20261125.stderr.txt",
+   "receipts/DIAG-P7-P2CAUSE2-7376895-X86-20261125.stdout.txt"
+  ],
+  "owned_frozen_removed": true,
+  "incident_source_held": true,
+  "before_after_observations": [
+   {
+    "control": "REAL_BROKEN_PIPE_PRIMARY",
+    "before": {
+     "exit": null,
+     "escaped_type": "BrokenPipeError",
+     "same_primary_received_by_close": true,
+     "primary_reason": "UNIT_INITIATING_REFUSAL",
+     "primary_type": "DispositionRefusedError",
+     "prior_cause_held": true,
+     "secondary_types": [],
+     "actual_closed_reader_pipe": true,
+     "native_or_incident_effect": false
+    },
+    "after": {
+     "exit": 3,
+     "escaped_type": null,
+     "same_primary_received_by_close": true,
+     "primary_reason": "UNIT_INITIATING_REFUSAL",
+     "primary_type": "DispositionRefusedError",
+     "prior_cause_held": true,
+     "secondary_types": [
+      "BrokenPipeError"
+     ],
+     "actual_closed_reader_pipe": true,
+     "native_or_incident_effect": false
+    }
+   },
+   {
+    "control": "REAL_TIMER_TRANSITION",
+    "before": {
+     "outcome": "OWN_EFFECT_BOUNDARY_REACHED",
+     "reason": null,
+     "capture_calls": 2,
+     "own_leaf_present": false,
+     "same_timer_expiry_still_readable": false,
+     "timer_remaining_ns": 1999953548,
+     "native_open_or_guard_or_incident_effect": false,
+     "fault": "OWN_REAL_SAME_TIMERFD_EXPIRED_AFTER_SECOND_CAPTURE_NOT_30S_WALL_MEASUREMENT"
+    },
+    "after": {
+     "outcome": "DispositionRefusedError",
+     "reason": "DISPOSITION_DEADLINE",
+     "capture_calls": 2,
+     "own_leaf_present": true,
+     "same_timer_expiry_still_readable": true,
+     "timer_remaining_ns": 0,
+     "native_open_or_guard_or_incident_effect": false,
+     "fault": "OWN_REAL_SAME_TIMERFD_EXPIRED_AFTER_SECOND_CAPTURE_NOT_30S_WALL_MEASUREMENT"
+    }
+   }
+  ]
+ },
+ "old9_and_unknown3_reuse_proof_sha256": "21ad55c8ac05afc1ed532bd82faf8b1b8fbc253d3fbafd3537388bd935dbccca",
+ "native_or_network_or_incident_effect_executed": false,
+ "source0_or_case_or_native_or_phase_acceptance": false,
+ "limits": [
+  "Own real SAME timerfd starts with RESOURCE_NS30s; test-only expiry injection1ns after second capture proves expiry preservation, not native30s elapsed timing.",
+  "Own pipe read end really closed; refusal harness exercises actual run and emit, with no native open/marker/profile/effects.",
+  "Native full postdelete kernel_guard completion within2s remains UNRUN; actual30s/2s budgets/refusal retained without widening."
+ ],
+ "next": "SAME reviewer closes exact2 successor; Root alone decides any real effect under existing human authority."
+}

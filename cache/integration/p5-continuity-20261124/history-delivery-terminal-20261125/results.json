@@ -1,0 +1,563 @@
+{
+  "head": "cf152a666254f2d51489c06dfbedaf1c640097a9",
+  "records": {
+    "NEW4": {
+      "label": "DIAG-P5-HD-cf152a-NEW4",
+      "exit": 0,
+      "archive_sha256": "52d618efc36e8e89da799362cf53b63533fc46b87fb648ef4a9d5495f5289cdd",
+      "step": {
+        "exit": 0,
+        "seconds": 107.6,
+        "tail": "",
+        "report": {
+          "exit_status": 0,
+          "outcomes": {
+            "passed": 4
+          },
+          "deselected": 0,
+          "failures": [],
+          "skips": {},
+          "skip_ids": {}
+        }
+      },
+      "owned_frozen_removed": true
+    },
+    "B": {
+      "label": "DIAG-P5-HD-cf152a-B",
+      "exit": 1,
+      "archive_sha256": "5e6c683f0c3e42f63d7663c23f63a657ad1ce93e1838c161ac2c69a4e6ea198c",
+      "step": {
+        "exit": 1,
+        "seconds": 31.3,
+        "tail": "",
+        "report": {
+          "exit_status": 1,
+          "outcomes": {
+            "failed": 1
+          },
+          "deselected": 0,
+          "failures": [
+            {
+              "id": "tests/unit/service/test_native_paper_fill_protection.py::test_delayed_fill_reaches_durable_cover_or_flat",
+              "kind": "failed",
+              "fingerprint": "85fb103f09dc32391774afcb00cf197ac10f47fb6ea06975aab43c551478c092",
+              "lines": [
+                "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_PRIMARY_STAGE_PHYSICAL_OR_FAILURE_DEBT",
+                "E   trader.sys.service.paper_financial_source.NativePaperPrimaryOutcomeUnknownError: PAPER_PRIMARY_QUERY_OUTCOME_UNKNOWN",
+                "E   PAPER_PRIMARY_DELIVERY_QUERY_RETIREMENT: NativePaperFinancialUnavailableError",
+                "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_PRIMARY_STAGE_PHYSICAL_OR_FAILURE_DEBT",
+                "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_PRIMARY_STAGE_PHYSICAL_OR_FAILURE_DEBT",
+                "E   RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED",
+                "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for PaperRiskEvent",
+                "E     Value error, PAPER_RISK_ORIGINAL_EVIDENCE_REQUIRED [type=value_error, input_value={'format': 'trader.paper-...da61e0a6a084b0190ace\"}'}, input_type=dict]",
+                "E       For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+              ]
+            }
+          ],
+          "skips": {},
+          "skip_ids": {}
+        }
+      },
+      "owned_frozen_removed": true,
+      "measured": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-continuity-20261124\\writer-cost-baseline\\DIAG-P5-HD-cf152a-B\\after-measured.json"
+    },
+    "NB": {
+      "label": "DIAG-P5-HD-cf152a-NB",
+      "exit": 1,
+      "archive_sha256": "cef83d0589b51a823c5adcc30c4e7cca7ba2fe400114ce7b99a937bf39499cc1",
+      "step": {
+        "exit": 1,
+        "seconds": 100.6,
+        "tail": "",
+        "report": {
+          "exit_status": 1,
+          "outcomes": {
+            "failed": 1
+          },
+          "deselected": 0,
+          "failures": [
+            {
+              "id": "tests/unit/service/test_native_paper_fill_protection.py::test_delayed_fill_reaches_durable_cover_or_flat",
+              "kind": "failed",
+              "fingerprint": "a611015027b72ceeb35658c1c508e7473682c133e60deff53c12b77ca85e231a",
+              "lines": [
+                "+ Exception Group Traceback (most recent call last):",
+                "  |   File \"<tmp>\", line N, in test_delayed_fill_reaches_durable_cover_or_flat",
+                "  |     delivery.test_delayed_primary_fill_is_observed_and_protected_before_market_ack(",
+                "  |     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^",
+                "  |         initial_inputs, monkeypatch, crossing_peer",
+                "  |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+                "  |     )",
+                "  |     ^",
+                "  |   File \"<tmp>\", line N, in test_delayed_primary_fill_is_observed_and_protected_before_market_ack",
+                "  |     asyncio.run(run())",
+                "  |     ~~~~~~~~~~~^^^^^^^",
+                "  |   File \"/usr/local/lib/python3.14/asyncio/runners.py\", line N, in run",
+                "  |     return runner.run(main)",
+                "  |            ~~~~~~~~~~^^^^^^",
+                "  |   File \"/usr/local/lib/python3.14/asyncio/runners.py\", line N, in run",
+                "  |     return self._loop.run_until_complete(task)",
+                "  |            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^",
+                "  |   File \"/usr/local/lib/python3.14/asyncio/base_events.py\", line N, in run_until_complete",
+                "  |     return future.result()",
+                "  |            ~~~~~~~~~~~~~^^",
+                "  |   File \"<tmp>\", line N, in run",
+                "  |     async with market_cases._actual_primary(",
+                "  |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^",
+                "  |         initial_inputs, monkeypatch, observe_cost=False",
+                "  |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+                "  |     ) as actual:",
+                "  |     ^",
+                "  |   File \"/usr/local/lib/python3.14/contextlib.py\", line N, in __aexit__",
+                "  |     await self.gen.athrow(value)",
+                "  |   File \"<tmp>\", line N, in _actual_primary",
+                "  |     read_cases._active_case(inputs, monkeypatch) as active,",
+                "  |     ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^",
+                "  |   File \"/usr/local/lib/python3.14/contextlib.py\", line N, in __aexit__",
+                "  |     await self.gen.athrow(value)",
+                "  |   File \"<tmp>\", line N, in _active_case",
+                "  |     async with actual_initial_case(initial, monkeypatch) as case:",
+                "  |                ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^",
+                "  |   File \"/usr/local/lib/python3.14/contextlib.py\", line N, in __aexit__",
+                "  |     await self.gen.athrow(value)",
+                "  |   File \"<tmp>\", line N, in actual_initial_case",
+                "  |     await runtime.close()",
+                "  |   File \"<tmp>\", line N, in close",
+                "  |     await asyncio.shield(self._begin_retirement())",
+                "  |   File \"<tmp>\", line N, in _retire",
+                "  |     raise BaseExceptionGroup(",
+                "  |         \"PAPER runtime protection retirement held\", [self._failure, cleanup]",
+                "  |     ) from None",
+                "  | ExceptionGroup: PAPER runtime protection retirement held (2 sub-exceptions)",
+                "  +-+---------------- 1 ----------------",
+                "    | Traceback (most recent call last):",
+                "    |   File \"<tmp>\", line N, in _run",
+                "    |     return _Outcome(value=operation())",
+                "    |                           ~~~~~~~~~^^",
+                "    |   File \"<tmp>\", line N, in retained_operation",
+                "    |     return operation()",
+                "    |   File \"<tmp>\", line N, in <lambda>",
+                "    |     lambda: backend.publish(work),",
+                "    |             ~~~~~~~~~~~~~~~^^^^^^",
+                "    |   File \"<tmp>\", line N, in publish",
+                "    |     result = self._publish(work)",
+                "    |   File \"<tmp>\", line N, in _publish_native_decision",
+                "    |     system_result = self._publish_native_system(work)",
+                "    |   File \"<tmp>\", line N, in _publish_native_system",
+                "    |     result = owner.call(_native_system_context(_in_job_scope(publish)))",
+                "    |   File \"<tmp>\", line N, in step_writer_call",
+                "    |     return observed_writer_call(owner, physical, wait_timeout_ms=wait_timeout_ms)",
+                "    |   File \"<tmp>\", line N, in observed_writer_call",
+                "    |     return writer_call(owner, operation, wait_timeout_ms=wait_timeout_ms)",
+                "    |   File \"<tmp>\", line N, in call",
+                "    |     return future.result(timeout=None if wait_timeout_ms is None else wait_timeout_ms / 1000)",
+                "    |            ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+                "    |   File \"/usr/local/lib/python3.14/concurrent/futures/_base.py\", line N, in result",
+                "    |     return self.__get_result()",
+                "    |            ~~~~~~~~~~~~~~~~~^^",
+                "    |   File \"/usr/local/lib/python3.14/concurrent/futures/_base.py\", line N, in __get_result",
+                "    |     raise self._exception",
+                "    |   File \"/usr/local/lib/python3.14/concurrent/futures/thread.py\", line N, in run",
+                "    |     result = ctx.run(self.task)",
+                "    |   File \"/usr/local/lib/python3.14/concurrent/futures/thread.py\", line N, in run",
+                "    |     return fn(*args, **kwargs)"
+              ]
+            }
+          ],
+          "skips": {},
+          "skip_ids": {}
+        }
+      },
+      "owned_frozen_removed": true,
+      "measured": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-continuity-20261124\\writer-cost-baseline\\DIAG-P5-HD-cf152a-NB\\after-measured.json"
+    }
+  },
+  "all_terminal_archived_owned_cleanup": true,
+  "load": {
+    "samples": [
+      {
+        "index": 0,
+        "started_utc": "2026-11-25T08:42:55.541308+00:00",
+        "receipt_state": "RUNNING",
+        "exit": 0,
+        "status": "COMPLETE_RAW",
+        "finished_utc": "2026-11-25T08:43:01.855615+00:00",
+        "seconds": 6.314302099868655,
+        "loadavg": "3.48 2.66 2.83 2/373 13787",
+        "uptime": "330179.60 5082852.22",
+        "production_cgroup_memory_bytes": 12884119552,
+        "production_cgroup_cpu": {
+          "usage_usec": 124627500201,
+          "user_usec": 111384917449,
+          "system_usec": 13242582752,
+          "nr_periods": 0,
+          "nr_throttled": 0,
+          "throttled_usec": 0
+        },
+        "host_cpu_counters": [
+          13346974,
+          3815771,
+          1284302,
+          508285222,
+          241391,
+          0,
+          1313715,
+          0,
+          0,
+          0
+        ],
+        "host_memory": {
+          "MemTotal": "16409944 kB",
+          "MemAvailable": "13952064 kB",
+          "SwapTotal": "0 kB",
+          "SwapFree": "0 kB"
+        }
+      },
+      {
+        "index": 1,
+        "started_utc": "2026-11-25T08:43:06.856983+00:00",
+        "receipt_state": "RUNNING",
+        "exit": 0,
+        "status": "COMPLETE_RAW",
+        "finished_utc": "2026-11-25T08:43:15.304192+00:00",
+        "seconds": 8.44721270003356,
+        "loadavg": "3.56 2.70 2.84 3/386 13792",
+        "uptime": "330193.04 5083040.74",
+        "production_cgroup_memory_bytes": 12884303872,
+        "production_cgroup_cpu": {
+          "usage_usec": 124640112355,
+          "user_usec": 111395685272,
+          "system_usec": 13244427083,
+          "nr_periods": 0,
+          "nr_throttled": 0,
+          "throttled_usec": 0
+        },
+        "host_cpu_counters": [
+          13348192,
+          3816691,
+          1284614,
+          508304074,
+          241428,
+          0,
+          1313880,
+          0,
+          0,
+          0
+        ],
+        "host_memory": {
+          "MemTotal": "16409944 kB",
+          "MemAvailable": "13832720 kB",
+          "SwapTotal": "0 kB",
+          "SwapFree": "0 kB"
+        }
+      },
+      {
+        "index": 2,
+        "started_utc": "2026-11-25T08:43:20.306785+00:00",
+        "receipt_state": "RUNNING",
+        "exit": 0,
+        "status": "COMPLETE_RAW",
+        "finished_utc": "2026-11-25T08:43:30.833033+00:00",
+        "seconds": 10.526252000126988,
+        "loadavg": "3.60 2.75 2.85 4/388 13800",
+        "uptime": "330208.57 5083257.71",
+        "production_cgroup_memory_bytes": 12883951616,
+        "production_cgroup_cpu": {
+          "usage_usec": 124654559828,
+          "user_usec": 111408000638,
+          "system_usec": 13246559189,
+          "nr_periods": 0,
+          "nr_throttled": 0,
+          "throttled_usec": 0
+        },
+        "host_cpu_counters": [
+          13349423,
+          3818209,
+          1284758,
+          508325771,
+          241473,
+          0,
+          1314093,
+          0,
+          0,
+          0
+        ],
+        "host_memory": {
+          "MemTotal": "16409944 kB",
+          "MemAvailable": "13722684 kB",
+          "SwapTotal": "0 kB",
+          "SwapFree": "0 kB"
+        }
+      },
+      {
+        "index": 3,
+        "started_utc": "2026-11-25T08:43:35.833950+00:00",
+        "receipt_state": "RUNNING",
+        "exit": 0,
+        "status": "COMPLETE_RAW",
+        "finished_utc": "2026-11-25T08:43:42.403181+00:00",
+        "seconds": 6.569228200009093,
+        "loadavg": "3.85 2.85 2.88 4/388 13805",
+        "uptime": "330220.14 5083418.46",
+        "production_cgroup_memory_bytes": 12883980288,
+        "production_cgroup_cpu": {
+          "usage_usec": 124666404604,
+          "user_usec": 111418192821,
+          "system_usec": 13248211783,
+          "nr_periods": 0,
+          "nr_throttled": 0,
+          "throttled_usec": 0
+        },
+        "host_cpu_counters": [
+          13350435,
+          3819352,
+          1284859,
+          508341846,
+          241508,
+          0,
+          1314239,
+          0,
+          0,
+          0
+        ],
+        "host_memory": {
+          "MemTotal": "16409944 kB",
+          "MemAvailable": "13687804 kB",
+          "SwapTotal": "0 kB",
+          "SwapFree": "0 kB"
+        }
+      },
+      {
+        "index": 4,
+        "started_utc": "2026-11-25T08:43:47.404408+00:00",
+        "receipt_state": "RUNNING",
+        "exit": 0,
+        "status": "COMPLETE_RAW",
+        "finished_utc": "2026-11-25T08:43:53.755300+00:00",
+        "seconds": 6.350887299980968,
+        "loadavg": "3.94 2.90 2.90 3/399 13809",
+        "uptime": "330231.50 5083578.92",
+        "production_cgroup_memory_bytes": 12884115456,
+        "production_cgroup_cpu": {
+          "usage_usec": 124676366564,
+          "user_usec": 111426630242,
+          "system_usec": 13249736321,
+          "nr_periods": 0,
+          "nr_throttled": 0,
+          "throttled_usec": 0
+        },
+        "host_cpu_counters": [
+          13351296,
+          3820384,
+          1284948,
+          508357892,
+          241516,
+          0,
+          1314379,
+          0,
+          0,
+          0
+        ],
+        "host_memory": {
+          "MemTotal": "16409944 kB",
+          "MemAvailable": "13666296 kB",
+          "SwapTotal": "0 kB",
+          "SwapFree": "0 kB"
+        }
+      },
+      {
+        "index": 5,
+        "started_utc": "2026-11-25T08:43:58.757165+00:00",
+        "receipt_state": "RUNNING",
+        "exit": 0,
+        "status": "COMPLETE_RAW",
+        "finished_utc": "2026-11-25T08:44:09.210900+00:00",
+        "seconds": 10.453721900004894,
+        "loadavg": "4.11 2.99 2.93 2/401 13814",
+        "uptime": "330246.95 5083796.32",
+        "production_cgroup_memory_bytes": 12883881984,
+        "production_cgroup_cpu": {
+          "usage_usec": 124690643132,
+          "user_usec": 111438963460,
+          "system_usec": 13251679671,
+          "nr_periods": 0,
+          "nr_throttled": 0,
+          "throttled_usec": 0
+        },
+        "host_cpu_counters": [
+          13352577,
+          3821743,
+          1285096,
+          508379632,
+          241528,
+          0,
+          1314559,
+          0,
+          0,
+          0
+        ],
+        "host_memory": {
+          "MemTotal": "16409944 kB",
+          "MemAvailable": "13625936 kB",
+          "SwapTotal": "0 kB",
+          "SwapFree": "0 kB"
+        }
+      },
+      {
+        "index": 6,
+        "started_utc": "2026-11-25T08:44:14.212072+00:00",
+        "receipt_state": "RUNNING",
+        "exit": 0,
+        "status": "COMPLETE_RAW",
+        "finished_utc": "2026-11-25T08:44:24.736558+00:00",
+        "seconds": 10.524483799934387,
+        "loadavg": "4.15 3.06 2.95 3/403 13819",
+        "uptime": "330262.48 5084011.98",
+        "production_cgroup_memory_bytes": 12884348928,
+        "production_cgroup_cpu": {
+          "usage_usec": 124706204451,
+          "user_usec": 111452566207,
+          "system_usec": 13253638244,
+          "nr_periods": 0,
+          "nr_throttled": 0,
+          "throttled_usec": 0
+        },
+        "host_cpu_counters": [
+          13353946,
+          3823274,
+          1285242,
+          508401198,
+          241551,
+          0,
+          1314772,
+          0,
+          0,
+          0
+        ],
+        "host_memory": {
+          "MemTotal": "16409944 kB",
+          "MemAvailable": "13618520 kB",
+          "SwapTotal": "0 kB",
+          "SwapFree": "0 kB"
+        }
+      },
+      {
+        "index": 7,
+        "started_utc": "2026-11-25T08:44:29.737616+00:00",
+        "receipt_state": "RUNNING",
+        "exit": 0,
+        "status": "COMPLETE_RAW",
+        "finished_utc": "2026-11-25T08:44:40.237825+00:00",
+        "seconds": 10.500210599973798,
+        "loadavg": "3.98 3.07 2.96 2/405 13826",
+        "uptime": "330277.98 5084230.35",
+        "production_cgroup_memory_bytes": 12884160512,
+        "production_cgroup_cpu": {
+          "usage_usec": 124719146992,
+          "user_usec": 111463600453,
+          "system_usec": 13255546539,
+          "nr_periods": 0,
+          "nr_throttled": 0,
+          "throttled_usec": 0
+        },
+        "host_cpu_counters": [
+          13355056,
+          3824798,
+          1285377,
+          508423035,
+          241571,
+          0,
+          1314946,
+          0,
+          0,
+          0
+        ],
+        "host_memory": {
+          "MemTotal": "16409944 kB",
+          "MemAvailable": "13595500 kB",
+          "SwapTotal": "0 kB",
+          "SwapFree": "0 kB"
+        }
+      },
+      {
+        "index": 8,
+        "started_utc": "2026-11-25T08:44:45.239066+00:00",
+        "receipt_state": "RUNNING",
+        "exit": 0,
+        "status": "COMPLETE_RAW",
+        "finished_utc": "2026-11-25T08:44:53.607463+00:00",
+        "seconds": 8.368390399962664,
+        "loadavg": "3.91 3.10 2.97 2/398 13831",
+        "uptime": "330291.35 5084418.53",
+        "production_cgroup_memory_bytes": 12884283392,
+        "production_cgroup_cpu": {
+          "usage_usec": 124730075571,
+          "user_usec": 111472782988,
+          "system_usec": 13257292583,
+          "nr_periods": 0,
+          "nr_throttled": 0,
+          "throttled_usec": 0
+        },
+        "host_cpu_counters": [
+          13356027,
+          3826088,
+          1285502,
+          508441853,
+          241581,
+          0,
+          1315124,
+          0,
+          0,
+          0
+        ],
+        "host_memory": {
+          "MemTotal": "16409944 kB",
+          "MemAvailable": "13602964 kB",
+          "SwapTotal": "0 kB",
+          "SwapFree": "0 kB"
+        }
+      },
+      {
+        "index": 9,
+        "started_utc": "2026-11-25T08:44:58.631897+00:00",
+        "receipt_state": "TERMINAL",
+        "exit": 0,
+        "status": "COMPLETE_RAW",
+        "finished_utc": "2026-11-25T08:45:09.124407+00:00",
+        "seconds": 10.49251120002009,
+        "loadavg": "4.09 3.18 3.00 1/398 13836",
+        "uptime": "330306.86 5084646.30",
+        "production_cgroup_memory_bytes": 12883951616,
+        "production_cgroup_cpu": {
+          "usage_usec": 124744672321,
+          "user_usec": 111484648750,
+          "system_usec": 13260023570,
+          "nr_periods": 0,
+          "nr_throttled": 0,
+          "throttled_usec": 0
+        },
+        "host_cpu_counters": [
+          13357429,
+          3826206,
+          1285700,
+          508464630,
+          241671,
+          0,
+          1315355,
+          0,
+          0,
+          0
+        ],
+        "host_memory": {
+          "MemTotal": "16409944 kB",
+          "MemAvailable": "13915996 kB",
+          "SwapTotal": "0 kB",
+          "SwapFree": "0 kB"
+        }
+      }
+    ],
+    "complete": true,
+    "isolated_performance_attribution": false
+  },
+  "phase_acceptance": false
+}

@@ -1,0 +1,32 @@
+{
+  "after_result": "HOLD pending actual facts and further decision; no effect permission",
+  "authority": "Existing user-authorized Root work in dedicated Phase6 test container; AGENTS6/12 and ROOT-IN-TEST-CONTAINERS-20261123",
+  "case_run": "DIAG-P6-CORE-PORTAL-6648-TEST-20261125--role-e694271f3aa3007d33c21f979a0425bc",
+  "classification_ownership_or_cleanup_granted": false,
+  "command": [
+    "C:/Python314/python.exe",
+    "-I",
+    "-B",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-held-custody-01a20b61\\v5-two-pid-provenance-read\\capture_once.py",
+    "--execute"
+  ],
+  "decision": "ONE_FIXED_PUBLIC_TWO_PID_PROVENANCE_READ_ONLY",
+  "manifest_sha256": "997155a0c994e55d3474cdd9143592b5c55c121971a42ffd9dde5cd4c54ddd22",
+  "on_unknown": "RETAIN_UNKNOWN; no inference from missing or denied read",
+  "processes": [
+    {
+      "expected_birth": 32703047,
+      "pid": 5645
+    },
+    {
+      "birth": "FRESH_OBSERVATION_NOT_ASSUMED",
+      "pid": 69
+    }
+  ],
+  "program_sha256": "f89d1ca87d582cae4f8b7e5585eb58afda921c3d3ec466866dd56ad9481fcbff",
+  "review_sha256": "6a5b9c5b7e0403219b0ebed7727c9ad3c5b07d8097c6a4f336ea047fe45cea50",
+  "scope": "Executable metadata and stable socket inode/local22-or22022/state associations only; no privateFD targets/payload/peer addresses/argv/env/cwd/networkconnections",
+  "signals_capschanges_RouterOS_or_native_retry": false,
+  "source_head": "66488808ed24257d6cdec9c03cad1c82d576f023",
+  "target": "test/172.31.0.3"
+}

@@ -1,0 +1,15 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+test_real_broken_pipe_before_escapes_after_preserves_primary_cause (__main__.CausalControls.test_real_broken_pipe_before_escapes_after_preserves_primary_cause) ... ok
+test_real_expired_transition_before_effect_after_refuses (__main__.CausalControls.test_real_expired_transition_before_effect_after_refuses) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.003s
+
+OK
+{"scope": "P2_ONLY_ACTUAL_OWN_TIMERFD_AND_CLOSED_PIPE_BEFORE_AFTER", "actual_uid": 1000, "native_or_incident_effect": false}
+{"control": "REAL_BROKEN_PIPE_PRIMARY", "before": {"exit": null, "escaped_type": "BrokenPipeError", "same_primary_received_by_close": true, "primary_reason": "UNIT_INITIATING_REFUSAL", "primary_type": "DispositionRefusedError", "prior_cause_held": true, "secondary_types": [], "actual_closed_reader_pipe": true, "native_or_incident_effect": false}, "after": {"exit": 3, "escaped_type": null, "same_primary_received_by_close": true, "primary_reason": "UNIT_INITIATING_REFUSAL", "primary_type": "DispositionRefusedError", "prior_cause_held": true, "secondary_types": ["BrokenPipeError"], "actual_closed_reader_pipe": true, "native_or_incident_effect": false}}
+{"control": "REAL_TIMER_TRANSITION", "before": {"outcome": "OWN_EFFECT_BOUNDARY_REACHED", "reason": null, "capture_calls": 2, "own_leaf_present": false, "same_timer_expiry_still_readable": false, "timer_remaining_ns": 1999953548, "native_open_or_guard_or_incident_effect": false, "fault": "OWN_REAL_SAME_TIMERFD_EXPIRED_AFTER_SECOND_CAPTURE_NOT_30S_WALL_MEASUREMENT"}, "after": {"outcome": "DispositionRefusedError", "reason": "DISPOSITION_DEADLINE", "capture_calls": 2, "own_leaf_present": true, "same_timer_expiry_still_readable": true, "timer_remaining_ns": 0, "native_open_or_guard_or_incident_effect": false, "fault": "OWN_REAL_SAME_TIMERFD_EXPIRED_AFTER_SECOND_CAPTURE_NOT_30S_WALL_MEASUREMENT"}}
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-25T08:48:33.836538+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 62412, "steps": {"snapshot": {"exit": 0, "seconds": 94.2, "tail": "{\"files\": 2890, \"directories\": 213, \"skipped\": 0}", "files": 2890, "directories": 213, "skipped": 0}, "install": {"exit": 0, "seconds": 2.8, "tail": ""}, "run": {"exit": 0, "seconds": 0.5, "tail": ""}}}
+GREEN DIAG-P7-P2CAUSE2-7376895-X86-20261125: run

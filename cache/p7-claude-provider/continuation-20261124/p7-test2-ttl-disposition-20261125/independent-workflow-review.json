@@ -1,0 +1,83 @@
+{
+  "schema": "bounded-independent-effect-workflow-review-v1",
+  "recorded_at_utc": "2026-11-25T08:42:09.187050+00:00",
+  "reviewer": "/root/p6_integrated_review",
+  "continuity": "Same integrated reviewer, whole specific P7 effect workflow read; not just mechanics/readonly review. This OPEN record is published immediately so exact two source corrections can proceed in parallel.",
+  "status": "OPEN_TWO_P2_SOURCE_FINDINGS_NO_EFFECT_GRANT",
+  "scope": "Fixed test2/run28065 namespace/staging retirement only; no prefix deletion/DATA restoration, no P6 process/facts or another incident. Whole coordinator500lines, host228lines, exact namespace helper and actualP7 fact schema/lifetimes read.",
+  "manifest": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\p7-test2-ttl-disposition-20261125\\MANIFEST.json",
+    "sha256": "4be9c2ca90148227f42d65687177ebe4ec2bfb4440f28791a70b4ce172675546"
+  },
+  "source_pins": {
+    "native_disposition.py": "7583f127394bc6edd204e903a9720acf3233d9242c044b80ca8b59249c71ba07",
+    "dispose_once.py": "8ccc150b82de2dc1dff8ed8953b5c30ab2655fb3d4894f3c5d65cdb10279b45f",
+    "namespace_mechanics.py": "ea3eba0ba26309281bd9457aad488e3701ece1f900dafb10375143b11eb6c034",
+    "native_readonly_probe.py": "364175c3330a08c80804552c7c0f10f411aba5f341fa91eba0d7e7693ff56a41",
+    "actual-p7-public-facts.json": "51c51b962d071594ddd59ffa33b724593a11bc5dc9643ff6bae00ead473f9b01"
+  },
+  "fixed_case": {
+    "head": "73768959738008a3ae79e310128c6d67f3198fbf",
+    "target": "test2",
+    "run": "DIAG-P7-SIGNIN-TTL-7376895-TEST2-20261125--role-28065dcd445a89c8064e3ddf842a396e",
+    "dev_ino": [
+      27,
+      36966953
+    ],
+    "owner_pid_birth": [
+      6380,
+      32238773
+    ],
+    "previous_unknowns_require_actual_absence": [
+      [
+        6394,
+        32675876
+      ],
+      [
+        6396,
+        32675885
+      ]
+    ]
+  },
+  "findings": [
+    {
+      "id": "P7-DISPOSITION-P2-RESOURCE-TRANSITION",
+      "priority": "P2",
+      "file": "native_disposition.py",
+      "line": 381,
+      "function": "FixedDisposition.execute",
+      "summary": "Rearming namespace timer can erase expiry of the original resource30s horizon.",
+      "causal_source_evidence": "execute calls namespace.capture and compares the full returned dictionary at377-380, then timerfd_settime_ns(initial=NAMESPACE_NS) at381 without a fresh fast check. capture last active() occurs BEFORE final fstat/root identity check and return (namespace_mechanics.py90-92). Expiry/descheduling during final fstat/return/dictionary comparison is therefore cleared by settime, and staging deletion can start under a new2s timer after resource horizon expired.",
+      "bounded_correction": "Call the original self.fast() immediately before timerfd_settime_ns; preserve distinct original30s and finalnamespace2s and all current physical association guards. Do not widen/borrow budgets.",
+      "causal_runtime": "Not run by reviewer. A real timerfd expiry at this transition can distinguish before/after; old namespace helper controls do not alone prove coordinator transition."
+    },
+    {
+      "id": "P7-DISPOSITION-P2-REFUSAL-OUTPUT-PRIMARY",
+      "priority": "P2",
+      "file": "native_disposition.py",
+      "line": 486,
+      "function": "run",
+      "summary": "Failure writing PARTIAL_OR_REFUSED replaces initiating refusal with evidence-output error.",
+      "causal_source_evidence": "The except block saves primary=error and preserves marker-retention failures, then calls emit at486-494 unguarded. A real BrokenPipeError/OSError raised by this output escapes as the active exception; finally owner.close(primary) runs but successful close does not restore initiating primary. The intended primary exit3 path is bypassed.",
+      "bounded_correction": "Guard terminal evidence output and preserve initiating primary/its prior cause with the output error as secondary using the existing local aggregation pattern. Retain closed public reason/facts; do not expose raw private messages or change effect/cleanup order.",
+      "causal_runtime": "Not run by reviewer. Actual failing output stream with initiating refusal distinguishes loss; no Root/native profile needs to be fabricated."
+    }
+  ],
+  "no_other_substantive_source_findings_in_full_read": true,
+  "verified_source_boundaries": [
+    "Fixed readonly no-create/nontuncating flock and held parent/namespace/lock associations; whole staging metadata preflight before delete.",
+    "Sameboot/ns, owner6380 absent, actual previous6394/6396 require ABSENT rather than same-birth/SSHD exceptions, all new unknown Root/nonRoot actors refuse.",
+    "DATA original same inode/attributes/current9field identity and legacy2 inventory SHA/xattrs preserved with no DATA effect; three prefixes must remain absent.",
+    "Namespace entries removal keeps marker last; kernel/process/DATA guard rechecks after entries removed; marker and final namespace identity/timer checks present; recovery only own removed marker under retained same held/named birth; no prefix deletion or chown/chmod restoration.",
+    "Host fixed source/incident/creation/test2 and fresh label/defaultHOLD; original Clock/transport/archive/independent evidence attempts and raw reply not promoted to caseGREEN."
+  ],
+  "verification_limits": {
+    "actual_source_read": "Complete critical native effect/host/helper and actualP7 metadata source read and exact final4be9/7583/8ccc pins verified; findings are source-proven contract defects, not claimed measured runtime failures.",
+    "raw_control_read": "Full inspection of oldLinux9 and changedLinux3 raw archives NOT YET performed when this urgent OPEN record was published. Manifest identifies oldb42dd and current8def, but this review grants no raw control/pass applicability credit beyond metadata seen; no old9 or readonly pass is promoted to complete effect safety.",
+    "reviewer_execution": "No target code import/PLAN/Windows product test/Docker/Linux/native/SSH/effect/kill/cleanup by reviewer."
+  },
+  "effect_grant": false,
+  "source0_native_qualifying_or_phase_acceptance": false,
+  "next": "Preserve original4be9 packet/source and this immutable OPEN artifact. Same owner fixes the two bounded paths; same reviewer checks only actual successor delta plus relevant original raw controls/fresh causal evidence before any effect closure. RootP7 alone decides any actual effect after exact closure; no new human approval flow.",
+  "sync": "No parallel synchronization; parent publishes raw review link and handles normal coordination."
+}

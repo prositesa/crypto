@@ -1,0 +1,41 @@
+--- native_disposition.REVIEWED-7583f127.py
++++ native_disposition.P2-92835f36.py
+@@ -378,6 +378,7 @@
+             self.namespace.capture(self.base, uid=0, gid=0, active=self.fast) == plan,
+             "STAGING_CHANGED",
+         )
++        self.fast()
+         os.timerfd_settime_ns(self.timer, initial=NAMESPACE_NS, interval=0)
+         self.phase = "NAMESPACE_ENTRIES"
+         count = self.namespace.remove_entries(self.base, plan, uid=0, gid=0, active=self.fast)
+@@ -483,15 +484,21 @@
+             error.__cause__ = BaseExceptionGroup(
+                 "marker retention", ([prior] if prior else []) + [marker_error]
+             )
+-        emit(
+-            "PARTIAL_OR_REFUSED",
+-            failed_phase=owner.phase,
+-            error_type=type(error).__name__,
+-            errno=getattr(error, "errno", None),
+-            facts=getattr(error, "facts", None),
+-            namespace_removed=owner.namespace_removed,
+-            uncertainty=marker,
+-        )
++        try:
++            emit(
++                "PARTIAL_OR_REFUSED",
++                failed_phase=owner.phase,
++                error_type=type(error).__name__,
++                errno=getattr(error, "errno", None),
++                facts=getattr(error, "facts", None),
++                namespace_removed=owner.namespace_removed,
++                uncertainty=marker,
++            )
++        except BaseException as output_error:  # noqa: BLE001 -- Evidence output is secondary to the initiating effect refusal.
++            prior = error.__cause__
++            error.__cause__ = BaseExceptionGroup(
++                "refusal evidence output", ([prior] if prior else []) + [output_error]
++            )
+     finally:
+         owner.close(primary)
+     if primary is not None:

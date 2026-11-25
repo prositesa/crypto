@@ -1,0 +1,52 @@
+{
+ "head": "66488808ed24257d6cdec9c03cad1c82d576f023",
+ "kind": "mutant",
+ "label": "DIAG-P6-R4-P2-MUTANT-6648-X86-20261125",
+ "exit": 1,
+ "receipt": {
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P6-R4-P2-MUTANT-6648-X86-20261125",
+  "label": "DIAG-P6-R4-P2-MUTANT-6648-X86-20261125",
+  "command": [
+   "scripts/linux_gate.py",
+   "run",
+   "--label",
+   "DIAG-P6-R4-P2-MUTANT-6648-X86-20261125",
+   "--",
+   "/opt/venv/bin/python",
+   "-I",
+   "-B",
+   "/src/.cache/p6-custody-workflow/p2_selfcheck.py",
+   "--subject",
+   "/src/.cache/p6-custody-workflow/subject.py"
+  ],
+  "before": {
+   "utc": "2026-11-25T09:06:40Z",
+   "head": "66488808ed24257d6cdec9c03cad1c82d576f023",
+   "tree": "d7aab2ffee5aa658d8e09a8a3f2db4a027f85304",
+   "detached": true,
+   "status_porcelain": [],
+   "tracked_files": 2887,
+   "tracked_index_sha256": "cc20be8e05bb7bebac7e6c2c378de634b15b2cf5fe1e83b5a99e6486b7683ffe"
+  },
+  "after": {
+   "utc": "2026-11-25T09:08:15Z",
+   "head": "66488808ed24257d6cdec9c03cad1c82d576f023",
+   "tree": "d7aab2ffee5aa658d8e09a8a3f2db4a027f85304",
+   "detached": true,
+   "status_porcelain": [],
+   "tracked_files": 2887,
+   "tracked_index_sha256": "cc20be8e05bb7bebac7e6c2c378de634b15b2cf5fe1e83b5a99e6486b7683ffe"
+  },
+  "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+  "state": "TERMINAL",
+  "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+  "exit": 1,
+  "result_lines": [
+   "RED DIAG-P6-R4-P2-MUTANT-6648-X86-20261125: run: 1 finding(s)"
+  ],
+  "worktree_lock": "locked",
+  "child_pid": 194344
+ },
+ "workflow_only": true,
+ "native_or_phase": false
+}

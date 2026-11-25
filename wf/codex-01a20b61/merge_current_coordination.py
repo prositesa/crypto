@@ -2,6 +2,7 @@
 import ast
 import json
 from pathlib import Path
+import re
 import subprocess
 import zipfile
 
@@ -12,6 +13,27 @@ O = C / '.cache/integration/p6-coordination-ordinary-merges-01a20b61'
 
 def git(*args):
     return subprocess.check_output(['git', '-C', str(R), *args], stderr=subprocess.STDOUT)
+
+
+def check_documentation_eof(folder):
+    try:
+        git('diff', '--cached', '--check')
+        return
+    except subprocess.CalledProcessError as error:
+        lines = error.output.decode('utf-8', 'replace').splitlines()
+        matches = [re.fullmatch(r'(docs/[^:]+):\d+: new blank line at EOF\.', line) for line in lines]
+        if not lines or not all(matches):
+            raise
+        names = sorted({match.group(1) for match in matches})
+        if any(not name.endswith('.md') or '..' in Path(name).parts for name in names):
+            raise
+        with zipfile.ZipFile(folder / 'RAW-DOC-EOF.zip', 'x', compression=zipfile.ZIP_DEFLATED) as saved:
+            for name in names:
+                raw = (R / name).read_bytes()
+                saved.writestr(name, raw)
+                (R / name).write_bytes(raw.rstrip(b'\r\n') + b'\n')
+                git('add', '--', name)
+        git('diff', '--cached', '--check')
 
 
 def main():
@@ -46,7 +68,7 @@ def main():
         if not marker.is_absolute():
             marker = R / marker
         if marker.exists():
-            git('diff', '--cached', '--check')
+            check_documentation_eof(folder)
             git('commit', '-m', 'docs: preserve concurrent phase coordination histories')
         push = subprocess.run(['git', '-C', str(R), 'push', 'origin', 'HEAD:main'], capture_output=True)
         (folder / 'push.stdout.txt').write_bytes(push.stdout)

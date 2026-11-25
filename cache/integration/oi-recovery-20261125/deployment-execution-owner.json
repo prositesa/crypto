@@ -1,0 +1,15 @@
+{
+  "task": "BINANCE-OI-RETENTION-RECOVERY-20261125",
+  "sole_execution_owner": "/root/recorder_health_review",
+  "delegated_by": "/root",
+  "source_head": "e379c2d07905d1d5e20f5fb135d6d48e434e78cc",
+  "ordinary_merged_commit": "41a8c5707a3997a47f04f4f3bcf727e7d921acb5",
+  "required_four_legs": "ALL_GREEN_INCLUDING_ACTUAL_NATIVE_B_R2",
+  "approved_entrypoint": "_wf/recorder-health-20261125/activate_oi_metadata.py through standard owned exec tool sessions only",
+  "selected": ["restart_tape_recorder", "tape_recorder"],
+  "start_attempt": 4,
+  "previous_attempts_terminal": {"1": "readonly SSH124 no activation", "2": "originalLockBusy no activation", "3": "originalLockBusy no activation"},
+  "retry_only": ["readonly SSH124/255 before activation", "original LockBusy with original metadata baselines held and no activation"],
+  "forbidden": ["parallel activation", "lock break", "deletion override", "unreviewed retry wrapper", "production tests", "RouterOS changes", "source modifications"],
+  "root_will_not_launch_another_attempt_while_delegated_owner_active": true
+}

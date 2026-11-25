@@ -1,0 +1,65 @@
+line-too-long: Line too long (102 > 100)
+ --> tests\unit\service\test_native_paper_query_lifecycle.py:5:101
+  |
+3 | The loopback exchange peer supplies synthetic market DATA. P4, records/engine,
+4 | Source, kernel boot, NativeWork, Writer transaction, markers and debt are the
+5 | original producers. Delivery holds delegate original operations; no native DATA or registry is seeded.
+  |                                                                                                     ^^
+6 | """
+  |
+
+unused-import: [*] `trader.store.connection.WriterConnection` imported but unused
+   --> tests\unit\service\test_native_paper_query_lifecycle.py:211:45
+    |
+210 |     if TYPE_CHECKING:
+211 |         from trader.store.connection import WriterConnection  # noqa: PLC0415 -- Exact two-function lease.
+    |                                             ^^^^^^^^^^^^^^^^
+212 |
+213 |     type DebtRows = tuple[tuple[native_paper.PaperPrimaryEffectDebt, OutboxEvent], ...]
+    |
+help: Remove unused import: `trader.store.connection.WriterConnection`
+    |
+210 |     if TYPE_CHECKING:
+    -         from trader.store.connection import WriterConnection  # noqa: PLC0415 -- Exact two-function lease.
+211 +         pass  # noqa: PLC0415 -- Exact two-function lease.
+212 |
+    |
+
+pytest-raises-ambiguous-pattern: Pattern passed to `match=` contains metacharacters but is neither escaped nor raw
+   --> tests\unit\service\test_native_paper_query_lifecycle.py:701:19
+    |
+699 |         with pytest.raises(
+700 |             source_module.NativePaperFinancialUnavailableError,
+701 |             match="^PAPER_RECOVERY_ORIGINAL_CAPTURE_REQUIRED$",
+    |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+702 |         ):
+703 |             source._primary_admit_s9()
+    |
+help: Use a raw string or `re.escape()` to make the intention explicit
+
+pytest-raises-ambiguous-pattern: Pattern passed to `match=` contains metacharacters but is neither escaped nor raw
+   --> tests\unit\service\test_native_paper_query_lifecycle.py:866:23
+    |
+864 |             with pytest.raises(
+865 |                 source_module.NativePaperFinancialUnavailableError,
+866 |                 match="^PAPER_PRIMARY_STAGE_ORIGINAL_OPEN_REQUIRED$",
+    |                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+867 |             ):
+868 |                 await receiver.open(deadline_ns=market_cases._deadline(run.actual))
+    |
+help: Use a raw string or `re.escape()` to make the intention explicit
+
+pytest-raises-ambiguous-pattern: Pattern passed to `match=` contains metacharacters but is neither escaped nor raw
+   --> tests\unit\service\test_native_paper_query_lifecycle.py:871:23
+    |
+869 |             with pytest.raises(
+870 |                 source_module.NativePaperFinancialUnavailableError,
+871 |                 match="^PAPER_PRIMARY_RETAINED_DELIVERY_TASK_REQUIRED$",
+    |                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+872 |             ):
+873 |                 await source._verify_protected_primary_delivery(*args)
+    |
+help: Use a raw string or `re.escape()` to make the intention explicit
+
+Found 5 errors.
+[*] 1 fixable with the `--fix` option.

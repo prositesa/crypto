@@ -1,0 +1,38 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/scaffold/test_venues_okx_funding_patch.py::test_actual50025_boundary_produces_complete12_family_files_and_resumes
+F                                                                        [100%]
+=================================== FAILURES ===================================
+____ test_actual50025_boundary_produces_complete12_family_files_and_resumes ____
+
+peer = <tests.unit.scaffold.test_venues_okx_funding_patch.Peer object at 0x79449774dd30>
+
+    def test_actual50025_boundary_produces_complete12_family_files_and_resumes(peer: Peer) -> None:
+        assert venues.main(["fetch", "okx"]) == 0
+>       assert_funding_files(peer)
+
+tests/unit/scaffold/test_venues_okx_funding_patch.py:333: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+peer = <tests.unit.scaffold.test_venues_okx_funding_patch.Peer object at 0x79449774dd30>
+
+    def assert_funding_files(peer: Peer) -> None:
+        manifest = venues.read_manifest("okx", "funding")
+        assert manifest is not None
+>       assert len(manifest) == 12
+E       assert 0 == 12
+E        +  where 0 = len([])
+
+tests/unit/scaffold/test_venues_okx_funding_patch.py:299: AssertionError
+----------------------------- Captured stdout call -----------------------------
+okx: complete
+------------------------------ Captured log call -------------------------------
+INFO     venues:venues.py:2020 okx candles_1m: 1/1 files {'skip': 1}, 0.00 GB so far, 0 s
+WARNING  venues:venues.py:2354 okx funding patch: okx code 50025 (Maximum5 families) for https://www.okx.com/api/v5/public/market-data-history?module=3&instType=SWAP&instFamilyList=AAPL-USDT%2CANC-USDT%2CBTC-USDT%2CC0-USDT%2CC1-USDT%2CC2-USDT%2CC3-USDT%2CC4-USDT%2CC5-USDT%2CC6-USDT&dateAggrType=monthly&begin=1640966400000&end=1640966400000; tried again next run
+INFO     venues:venues.py:3119 okx fetch finished in 0 s: {'candles_1m': {'skip': 1}, 'funding': {}, 'open_interest_1d': {}, 'open_interest_1h': {}}; 1 requests, 0.00 GB
+INFO     venues:venues.py:3135 okx: complete (okx.complete)
+=========================== short test summary info ============================
+FAILED tests/unit/scaffold/test_venues_okx_funding_patch.py::test_actual50025_boundary_produces_complete12_family_files_and_resumes
+1 failed in 0.98s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-25T09:09:20.492802+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 78428, "steps": {"snapshot": {"exit": 0, "seconds": 71.3, "tail": "{\"files\": 2528, \"directories\": 205, \"skipped\": 0}", "files": 2528, "directories": 205, "skipped": 0}, "install": {"exit": 0, "seconds": 1.8, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 2.4, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/unit/scaffold/test_venues_okx_funding_patch.py::test_actual50025_boundary_produces_complete12_family_files_and_resumes", "kind": "failed", "fingerprint": "d2041d5b001869664defcceee6d9a0749cb8ae8211f4ed468774cfc1835135fb", "lines": ["E       assert 0 == 12", "E        +  where 0 = len([])"]}], "skips": {}, "skip_ids": {}}}}}

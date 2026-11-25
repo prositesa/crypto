@@ -1,0 +1,36 @@
+{
+ "header": {
+  "source_url": "https://api.bybit.com/v5/market/mark-price-kline?category=linear&symbol=BTCUSDT&interval=1&limit=5",
+  "params": {
+   "category": "linear",
+   "symbol": "BTCUSDT",
+   "interval": "1",
+   "limit": "5"
+  },
+  "captured_utc": "2026-10-15T23:07:06.542Z",
+  "http_status": 200,
+  "response_headers_subset": {
+   "Content-Type": "application/json",
+   "Content-Length": "419",
+   "Connection": "close",
+   "Date": "Thu, 15 Oct 2026 23:07:05 GMT",
+   "x-cld-src": "Loc-A",
+   "Ret_code": "0",
+   "Traceid": "31b529553bbca88744194953bc04ba7b",
+   "Timenow": "1792105625544",
+   "Server": "Openresty",
+   "X-Cache": "Miss from cloudfront",
+   "X-Amz-Cf-Pop": "JED50-P4"
+  },
+  "trimmed": false,
+  "note": "GET mark-price-kline interval=1 limit=5: rows [start, open, high, low, close] only (no volume).",
+  "method": "GET",
+  "keyless": true,
+  "local_send_ms": 1792105626542,
+  "local_recv_ms": 1792105626819,
+  "rtt_ms": 276.9,
+  "original_body_bytes": 419,
+  "body_vs_wire": "identical except insignificant JSON whitespace on the wire"
+ },
+ "body": {"retCode":0,"retMsg":"OK","result":{"symbol":"BTCUSDT","category":"linear","list":[["1792105620000","82262.74","82263.16","82262.74","82263.16"],["1792105560000","82316","82316","82262.5","82262.74"],["1792105500000","82297.32","82322.5","82297.32","82316"],["1792105440000","82301.66","82306.1","82297.1","82297.32"],["1792105380000","82312.7","82326.6","82301.51","82301.66"]]},"retExtInfo":{},"time":1792105625543}
+}

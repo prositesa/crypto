@@ -1,0 +1,50 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/scaffold/test_venues_okx_funding_patch.py::test_actual50025_boundary_produces_complete12_family_files_and_resumes
+F                                                                        [100%]
+=================================== FAILURES ===================================
+____ test_actual50025_boundary_produces_complete12_family_files_and_resumes ____
+
+peer = <tests.unit.scaffold.test_venues_okx_funding_patch.Peer object at 0x7542e5b75d30>
+
+    def test_actual50025_boundary_produces_complete12_family_files_and_resumes(peer: Peer) -> None:
+        assert venues.main(["fetch", "okx"]) == 0
+>       assert_batches(peer)
+
+tests/unit/scaffold/test_venues_okx_funding_patch.py:329: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+peer = <tests.unit.scaffold.test_venues_okx_funding_patch.Peer object at 0x7542e5b75d30>
+offset = 0
+
+    def assert_batches(peer: Peer, *, offset: int = 0) -> None:
+        calls = peer.listings[offset:]
+>       assert [len(families) for families, _at, _begin, _end, _code in calls] == [5, 5, 2]
+E       assert [10] == [5, 5, 2]
+E         
+E         At index 0 diff: 10 != 5
+E         Right contains 2 more items, first extra item: 5
+E         
+E         Full diff:
+E           [
+E         -     5,
+E         ?     ^
+E         +     10,
+E         ?     ^^
+E         -     5,
+E         -     2,
+E           ]
+
+tests/unit/scaffold/test_venues_okx_funding_patch.py:281: AssertionError
+----------------------------- Captured stdout call -----------------------------
+okx: complete
+------------------------------ Captured log call -------------------------------
+INFO     venues:venues.py:2020 okx candles_1m: 1/1 files {'skip': 1}, 0.00 GB so far, 0 s
+WARNING  venues:venues.py:2354 okx funding patch: okx code 50025 (Maximum5 families) for https://www.okx.com/api/v5/public/market-data-history?module=3&instType=SWAP&instFamilyList=AAPL-USDT%2CANC-USDT%2CBTC-USDT%2CC0-USDT%2CC1-USDT%2CC2-USDT%2CC3-USDT%2CC4-USDT%2CC5-USDT%2CC6-USDT&dateAggrType=monthly&begin=1640966400000&end=1640966400000; tried again next run
+INFO     venues:venues.py:3119 okx fetch finished in 0 s: {'candles_1m': {'skip': 1}, 'funding': {}, 'open_interest_1d': {}, 'open_interest_1h': {}}; 1 requests, 0.00 GB
+INFO     venues:venues.py:3135 okx: complete (okx.complete)
+=========================== short test summary info ============================
+FAILED tests/unit/scaffold/test_venues_okx_funding_patch.py::test_actual50025_boundary_produces_complete12_family_files_and_resumes
+1 failed in 1.01s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-25T08:59:21.685800+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 77772, "steps": {"snapshot": {"exit": 0, "seconds": 31.2, "tail": "{\"files\": 2524, \"directories\": 205, \"skipped\": 0}", "files": 2524, "directories": 205, "skipped": 0}, "install": {"exit": 0, "seconds": 2.1, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 2.5, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/unit/scaffold/test_venues_okx_funding_patch.py::test_actual50025_boundary_produces_complete12_family_files_and_resumes", "kind": "failed", "fingerprint": "ccb12e4b12abba19c954e0cfbc315c5fc4c5ec2bcd448743c5403a58a52ffeb0", "lines": ["E       assert [10] == [5, 5, 2]", "E", "E         At index 0 diff: 10 != 5", "E         Right contains 2 more items, first extra item: 5", "E", "E         Full diff:", "E           [", "E         -     5,", "E         ?     ^", "E         +     10,", "E         ?     ^^", "E         -     5,", "E         -     2,", "E           ]"]}], "skips": {}, "skip_ids": {}}}}}

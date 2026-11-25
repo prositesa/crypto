@@ -1,0 +1,54 @@
+{
+ "label": "DIAG-OKX-FUNDING-OUTCOME-TEN-NEGATIVE-20261125-X86",
+ "head": "b9f7b500450d9655aac10183875eae06f09c4a87",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+  "failed: tests/unit/scaffold/test_venues_okx_funding_patch.py::test_actual50025_boundary_produces_complete12_family_files_and_resumes"
+ ],
+ "started_utc": "2026-11-25T09:09:20.492802+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 78428,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 71.3,
+   "tail": "{\"files\": 2528, \"directories\": 205, \"skipped\": 0}",
+   "files": 2528,
+   "directories": 205,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 1.8,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 2.4,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/scaffold/test_venues_okx_funding_patch.py::test_actual50025_boundary_produces_complete12_family_files_and_resumes",
+      "kind": "failed",
+      "fingerprint": "d2041d5b001869664defcceee6d9a0749cb8ae8211f4ed468774cfc1835135fb",
+      "lines": [
+       "E       assert 0 == 12",
+       "E        +  where 0 = len([])"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

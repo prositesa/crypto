@@ -1,0 +1,12 @@
+private-member-access: Private member accessed: `_run_owned`
+   --> .cache\integration\p6-core-portal-held-custody-01a20b61\v4-r4-disposition-second\p2_selfcheck.py:157:21
+    |
+155 |                 writer = RealBrokenPipeWriter(write_end)
+156 |                 with contextlib.redirect_stdout(writer), self.assertRaises(OSError) as raised:
+157 |                     subject._run_owned(owner)
+    |                     ^^^^^^^^^^^^^^^^^^
+158 |                 self.assertIs(raised.exception, owner.primary)
+159 |                 self.assertEqual(raised.exception.errno, errno.EBADF)
+    |
+
+Found 1 error.

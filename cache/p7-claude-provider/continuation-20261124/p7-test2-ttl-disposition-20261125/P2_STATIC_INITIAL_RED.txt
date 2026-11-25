@@ -1,0 +1,64 @@
+unused-noqa: [*] Unused `noqa` directive (unused: `PT027`)
+ --> .cache\p7-claude-provider\continuation-20261124\p7-test2-ttl-disposition-20261125\p2_causal_selfcheck.py:5:1
+  |
+3 | from __future__ import annotations
+4 |
+5 | # ruff: noqa: INP001, PT009, PT027 -- Stdlib causal controls over own FDs and fixed coordinator paths.
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+6 | import importlib.util
+7 | import io
+  |
+help: Remove unused `noqa` directive
+  |
+4 |
+  - # ruff: noqa: INP001, PT009, PT027 -- Stdlib causal controls over own FDs and fixed coordinator paths.
+5 + # ruff: noqa: INP001, PT009 -- Stdlib causal controls over own FDs and fixed coordinator paths.
+6 | import importlib.util
+  |
+
+any-type: Dynamically typed expressions (typing.Any) are disallowed in `**_options`
+  --> .cache\p7-claude-provider\continuation-20261124\p7-test2-ttl-disposition-20261125\p2_causal_selfcheck.py:67:54
+   |
+65 |             captures = 0
+66 |
+67 |             def capture(_directory: int, **_options: Any) -> dict[str, tuple[int, ...]]:
+   |                                                      ^^^
+68 |                 nonlocal captures
+69 |                 captures += 1
+   |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `2` with a constant variable
+  --> .cache\p7-claude-provider\continuation-20261124\p7-test2-ttl-disposition-20261125\p2_causal_selfcheck.py:70:32
+   |
+68 |                 nonlocal captures
+69 |                 captures += 1
+70 |                 if captures == 2:
+   |                                ^
+71 |                     # Inject real expiry after the capture callback's last possible active().
+72 |                     os.timerfd_settime_ns(timer, initial=EXPIRED_CONTROL_NS, interval=0)
+   |
+
+any-type: Dynamically typed expressions (typing.Any) are disallowed in `**options`
+  --> .cache\p7-claude-provider\continuation-20261124\p7-test2-ttl-disposition-20261125\p2_causal_selfcheck.py:77:67
+   |
+75 |                 return {}
+76 |
+77 |             def remove(_directory: int, _plan: object, **options: Any) -> int:
+   |                                                                   ^^^
+78 |                 options["active"]()
+79 |                 os.unlink("own-leaf", dir_fd=directory)
+   |
+
+line-too-long: Line too long (103 > 100)
+   --> .cache\p7-claude-provider\continuation-20261124\p7-test2-ttl-disposition-20261125\p2_causal_selfcheck.py:117:101
+    |
+115 |                 "timer_remaining_ns": os.timerfd_gettime_ns(timer)[0],
+116 |                 "native_open_or_guard_or_incident_effect": False,
+117 |                 "fault": "OWN_REAL_SAME_TIMERFD_EXPIRED_AFTER_SECOND_CAPTURE_NOT_30S_WALL_MEASUREMENT",
+    |                                                                                                     ^^^
+118 |             }
+119 |         finally:
+    |
+
+Found 5 errors.
+[*] 1 fixable with the `--fix` option.

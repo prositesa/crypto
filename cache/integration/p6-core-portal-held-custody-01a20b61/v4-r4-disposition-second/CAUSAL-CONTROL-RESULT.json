@@ -1,0 +1,59 @@
+{
+  "status": "ACTUAL_TWO_P2_CONTROLS_FIXED2PASS_GENUINE_SEMANTIC_MUTANT2CAUSALFAIL_RAWRED_PRESERVED",
+  "results": {
+    "fixed": {
+      "label": "DIAG-P6-R4-P2-FIXED-6648-X86-20261125",
+      "source_head": "66488808ed24257d6cdec9c03cad1c82d576f023",
+      "actual_uid": 1000,
+      "tests": 2,
+      "exit": 0,
+      "verdict": "GREEN",
+      "actual_test_seconds": 0.002,
+      "run_seconds": 0.3,
+      "receipt_identity": "PROVEN_CLEAN_AND_UNCHANGED",
+      "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\DIAG-P6-R4-P2-FIXED-6648-X86-20261125.json",
+      "subject_sha256": "d91f0ddd358de511b7646137df9cc4fc1bf345e37771fa368dc05c5715c84b3a",
+      "unchanged_oracle_sha256": "aaafb850ae5a0ae4fe2f799d85ddd64fc306ff4a6c0511cc1e18bcd172aaec5d",
+      "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P6-R4-P2-FIXED-6648-X86-20261125.zip",
+      "archive_sha256": "b76a01c61962c02c313ff9491d44f2047ec0fe7b20cd84340e9cf59ff27fcd5d",
+      "CRC_unique_members": 9,
+      "owned_frozen_removed": true,
+      "owned_containers": []
+    },
+    "mutant": {
+      "label": "DIAG-P6-R4-P2-MUTANT-6648-X86-20261125",
+      "source_head": "66488808ed24257d6cdec9c03cad1c82d576f023",
+      "actual_uid": 1000,
+      "tests": 2,
+      "exit": 1,
+      "verdict": "RED",
+      "actual_test_seconds": 0.013,
+      "run_seconds": 0.3,
+      "receipt_identity": "PROVEN_CLEAN_AND_UNCHANGED",
+      "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\DIAG-P6-R4-P2-MUTANT-6648-X86-20261125.json",
+      "subject_sha256": "480a8394ac6574e436be4b15ba8d51e154c23f7fa407799782fb4b1126641069",
+      "unchanged_oracle_sha256": "aaafb850ae5a0ae4fe2f799d85ddd64fc306ff4a6c0511cc1e18bcd172aaec5d",
+      "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P6-R4-P2-MUTANT-6648-X86-20261125.zip",
+      "archive_sha256": "7bd53235858d01aed99138effe32d32bf5cf69e8130112f7b7f79dd4e0275f39",
+      "CRC_unique_members": 9,
+      "owned_frozen_removed": true,
+      "owned_containers": []
+    }
+  },
+  "causal_mutant_failures": [
+    {
+      "test": "test_expired_timer_refuses_namespace_rearm",
+      "actual_assertion": "ValueError not raised",
+      "measured_cause": "Fresh check after rearm hides originalexpiredtimerfd"
+    },
+    {
+      "test": "test_real_broken_pipe_preserves_primary_after_owned_fd_close",
+      "actual_assertion": "BrokenPipeError(32, 'Broken pipe') is not OSError(9, 'Bad file descriptor')",
+      "measured_cause": "Unprotectedpartialemit raisessecondaryinplaceofactualoriginalprimary"
+    }
+  ],
+  "scope": "RealordinaryownUIDtimerfd/fileFD/closedpipe only; no fakeRootUID/profile or nativecase",
+  "mutant_NEVER_MERGE": true,
+  "no_28_13_7_2_replays": true,
+  "no_target_SSH_or_effect": true
+}

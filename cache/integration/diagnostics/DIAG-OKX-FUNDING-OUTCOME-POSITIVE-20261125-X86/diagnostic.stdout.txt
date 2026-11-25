@@ -1,0 +1,8 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/scaffold/test_venues_okx_funding_patch.py
+....                                                                     [100%]
+4 passed in 6.47s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-25T09:09:20.134320+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 78032, "steps": {"snapshot": {"exit": 0, "seconds": 30.8, "tail": "{\"files\": 2528, \"directories\": 205, \"skipped\": 0}", "files": 2528, "directories": 205, "skipped": 0}, "install": {"exit": 0, "seconds": 3.0, "tail": ""}, "pytest-B": {"exit": 0, "seconds": 8.2, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 4}, "deselected": 0, "failures": [], "skips": {}, "skip_ids": {}}}}}
+GREEN DIAG-OKX-FUNDING-OUTCOME-POSITIVE-20261125-X86: pytest-B

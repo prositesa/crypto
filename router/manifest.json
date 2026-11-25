@@ -136,27 +136,50 @@
       "restart": null
     },
     {
+      "name": "restart_tape_recorder",
+      "src": "repo/deploy/router/restart_tape_recorder.py",
+      "dst": "/data/recorder/restart_tape_recorder.py",
+      "mode": "0644",
+      "test": {
+        "argv": [
+          "{python}",
+          "-I",
+          "public_release_receipts.py"
+        ],
+        "cwd": "cache/sync-router"
+      },
+      "after": [
+        "/data/recorder/venv/bin/python",
+        "-I",
+        "/data/recorder/restart_tape_recorder.py",
+        "--help"
+      ],
+      "restart": null
+    },
+    {
       "name": "tape_recorder",
-      "src": "cache/recorder/tape_recorder.py",
+      "src": "repo/deploy/router/tape_recorder.py",
       "dst": "/data/recorder/tape_recorder.py",
       "mode": "0644",
       "test": {
         "argv": [
           "{python}",
           "-I",
-          "../sync-router/docker_unittest.py"
+          "public_release_receipts.py"
         ],
-        "cwd": "cache/recorder"
+        "cwd": "cache/sync-router"
       },
       "after": [
         "/data/recorder/venv/bin/python",
         "-I",
         "/data/recorder/tape_recorder.py",
-        "--selftest"
+        "--help"
       ],
       "restart": [
-        "sh",
-        "/data/recorder/restart-recorder.sh"
+        "/data/recorder/venv/bin/python",
+        "-I",
+        "/data/recorder/restart_tape_recorder.py",
+        "84"
       ]
     },
     {

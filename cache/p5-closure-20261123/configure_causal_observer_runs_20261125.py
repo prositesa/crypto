@@ -23,6 +23,7 @@ BASE, union_area, directory_prefix, label_prefix = {
     '--physical-observer': ('526c0c6748faaeadd15f01533ee0355ecf78a90c', 'physical-observer-coverage-20261125', 'p5-physical-observer-runs-', 'DIAG-P5-PHYSICAL-'),
     '--query-capture': ('ccbbcf527bf7faf95067929e08065534214b885a', 'causal-query-observed-capture-20261125', 'p5-query-capture-runs-', 'DIAG-P5-PAIR-'),
     '--checkpoint-own-full': ('59a039a5976ee72dd6b93c0a6d474bbe8cbb4f99', 'checkpoint-own-full-20261125', 'p5-checkpoint-own-full-runs-', 'DIAG-P5-OWN-'),
+    '--history-delivery': ('76bcee2c7f081e849f8bc66247e1505c9fa92fee', 'history-delivery-20261125', 'p5-history-delivery-runs-', 'DIAG-P5-HD-'),
 }[mode]
 spec = importlib.util.spec_from_file_location('causal_config_git', R / '.cache/p5-closure-20261123/checked_git_evidence.py')
 g = importlib.util.module_from_spec(spec)

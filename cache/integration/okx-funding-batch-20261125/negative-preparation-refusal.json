@@ -1,0 +1,11 @@
+{
+  "phase": "CONTROL_PREPARATION_BEFORE_MUTATION",
+  "source_head": "2304f3333164d23570dc33333ce5093e2cd0a126",
+  "cause": "Over-broad constant selection found three integer5 nodes, including month[5:7], instead of just range step and ordered-slice batch size; safety assertion refused before any source write.",
+  "unmutated_diagnostic": "DIAG-OKX-FUNDING-TEN-NEGATIVE-20261125-X86",
+  "actual_diagnostic_exit": 0,
+  "actual_input": "unchanged repaired positive source at2304",
+  "causal_negative_credit": false,
+  "correction": "Select exactly the range third argument and ordered slice upper bound; preserve month indexing. Fail fast before dispatch if builder refuses.",
+  "production_effect": false
+}

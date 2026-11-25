@@ -550,7 +550,6 @@ async def core_role() -> dict[str, object]:  # noqa: C901, PLR0915 -- Finite com
 
 
 def _listen(listener: socket.socket) -> None:
-    listener.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
     listener.bind((HOST, PORT))
     listener.listen(16)
 

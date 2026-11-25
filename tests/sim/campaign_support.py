@@ -191,6 +191,8 @@ async def started(
                 except BaseException:
                     # Retirement may fail separately; retain the actual scenario error first.
                     traceback.print_exc(limit=30)
+                    if execution._last_error is not None:
+                        traceback.print_exception(execution._last_error, limit=30)
                     raise
     assert runtime._primary_physical_reaped()
     assert not execution._requests

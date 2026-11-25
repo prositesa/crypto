@@ -32,6 +32,7 @@ from trader.risk.paper_config import NativePaperConfigurationOwner
 from trader.risk.paper_leverage import PaperLeverageBound
 from trader_domain.ai_health import AiHealthPort, UnknownAiHealth
 from trader_domain.clock import NS_PER_MS
+from trader_domain.market_ports import MarketRestError
 from trader_domain.paper_financial import native_paper_projection
 from trader_domain.risk_inputs import (
     DEPTH_BAND_FRACTION,
@@ -246,7 +247,14 @@ class _NativePorts:
             if state.closed[0]:
                 raise CollectorUnavailable("PAPER_INPUTS_LIFETIME_ENDED")
             context = _context(parts)
-            reading = await context.source["_hub"].depth_snapshot(key.symbol, _DEPTH_LIMIT)
+            try:
+                reading = await context.source["_hub"].depth_snapshot(key.symbol, _DEPTH_LIMIT)
+            except MarketRestError:
+                if state.closed[0]:
+                    raise CollectorUnavailable("PAPER_INPUTS_LIFETIME_ENDED") from None
+                _context(parts)
+                depths[key] = None
+                continue
             if state.closed[0]:
                 raise CollectorUnavailable("PAPER_INPUTS_LIFETIME_ENDED")
             _context(parts)

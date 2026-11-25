@@ -1,0 +1,28 @@
+{
+  "head": "03daab15d358931a7eb8a314e5e0e6aaa2547bab",
+  "context_reference": "f934771a5f56900618d49d471c6befb02a48e98b",
+  "source": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO",
+  "test_sha256": "09cf1184c0b376addea4c4b0f24f5af615bc46755e6df918f7fc573f2692e8f4",
+  "review_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-closure-20261123\\review\\p5-financial-06f5f7.json",
+  "review_sha256": "3ee750707de155f56d472e6c1b00cfb515555ab729903536be2dc3d457713f73",
+  "review_scope_note": "Previousproduct06 C0 reused for unchanged inputs; Root directly read complete measured recovery Source3/fixture1 +wire2; SAME new source review in progress, no qualifying credit.",
+  "pg_result": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-continuity-20261124\\integrated-p5-current\\PG-P5-RECOVERY-WIRE-03daab\\result.json",
+  "expected_source_changes": [
+    "src/trader/sys/service/paper_financial_source.py",
+    "src/trader/sys/service/paper_recovery.py",
+    "src/trader/sys/service/paper_service.py"
+  ],
+  "expected_test_changes": [
+    "tests/sim/campaign_support.py",
+    "tests/sim/test_exit_keys.py",
+    "tests/unit/service/test_default_paper_full_path.py"
+  ],
+  "target": "x86",
+  "label": "DIAG-P5-RECOVERY-03daab-CP4-B",
+  "nodes": [
+    "tests/integration/execution/test_crash_kill.py::test_real_sigkill_reopens_same_full_db_without_resending[CP-1]",
+    "tests/integration/execution/test_crash_kill.py::test_real_sigkill_reopens_same_full_db_without_resending[CP-2a]",
+    "tests/integration/execution/test_crash_kill.py::test_real_sigkill_reopens_same_full_db_without_resending[CP-3]",
+    "tests/integration/execution/test_crash_kill.py::test_real_sigkill_reopens_same_full_db_without_resending[CP-C]"
+  ]
+}

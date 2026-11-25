@@ -1,0 +1,12 @@
+complex-structure: `_start` is too complex (13 > 12)
+   --> src\trader\sys\service\paper_service.py:278:15
+    |
+276 |         await staged[2].recover_before_s9()
+277 |
+278 |     async def _start(self) -> NativePaperRuntime | None:
+    |               ^^^^^^
+279 |         inputs = self._current()
+280 |         if self._financial is None:
+    |
+
+Found 1 error.

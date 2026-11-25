@@ -1,0 +1,59 @@
+{
+  "label": "DIAG-P5-CODEC-E19-f93477-NEW3-B",
+  "head": "f934771a5f56900618d49d471c6befb02a48e98b",
+  "verdict": "RED",
+  "findings": [
+    "step pytest-B failed with exit 1",
+    "failed: tests/sim/test_exit_keys.py::test_default_paper_campaign_refuses_live_before_dispatch_or_external_write"
+  ],
+  "started_utc": "2026-11-25T18:56:14.402010+00:00",
+  "machine": "x86_64",
+  "python": "3.14.8",
+  "max_rss_kib": 273752,
+  "steps": {
+    "snapshot": {
+      "exit": 0,
+      "seconds": 76.3,
+      "tail": "{\"files\": 2724, \"directories\": 206, \"skipped\": 0}",
+      "files": 2724,
+      "directories": 206,
+      "skipped": 0
+    },
+    "install": {
+      "exit": 0,
+      "seconds": 2.0,
+      "tail": ""
+    },
+    "pytest-B": {
+      "exit": 1,
+      "seconds": 23.7,
+      "tail": "",
+      "report": {
+        "exit_status": 1,
+        "outcomes": {
+          "failed": 1,
+          "passed": 2
+        },
+        "deselected": 0,
+        "failures": [
+          {
+            "id": "tests/sim/test_exit_keys.py::test_default_paper_campaign_refuses_live_before_dispatch_or_external_write",
+            "kind": "failed",
+            "fingerprint": "b5e36044c696a7fbbb443d507f7c07bbcb05dea771f3eb05d76a620909bbde10",
+            "lines": [
+              "E   pydantic_core._pydantic_core.ValidationError: 2 validation errors for TradeIntent",
+              "E   entry_price",
+              "E     Value error, a price, quantity or fraction is a decimal string such as \"0.25\" [type=value_error, input_value=Decimal('82760'), input_type=Decimal]",
+              "E       For further information visit https://errors.pydantic.dev/2.13/v/value_error",
+              "E   invalidation_price",
+              "E     Value error, a price, quantity or fraction is a decimal string such as \"0.25\" [type=value_error, input_value=Decimal('81000'), input_type=Decimal]",
+              "E       For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+            ]
+          }
+        ],
+        "skips": {},
+        "skip_ids": {}
+      }
+    }
+  }
+}

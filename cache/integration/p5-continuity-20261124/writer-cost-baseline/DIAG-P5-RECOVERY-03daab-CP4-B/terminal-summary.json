@@ -1,0 +1,56 @@
+{
+  "label": "DIAG-P5-RECOVERY-03daab-CP4-B",
+  "head": "03daab15d358931a7eb8a314e5e0e6aaa2547bab",
+  "verdict": "RED",
+  "findings": [
+    "step pytest-B failed with exit 1",
+    "failed: tests/integration/execution/test_crash_kill.py::test_real_sigkill_reopens_same_full_db_without_resending[CP-C]"
+  ],
+  "started_utc": "2026-11-25T19:16:01.425790+00:00",
+  "machine": "x86_64",
+  "python": "3.14.8",
+  "max_rss_kib": 168724,
+  "steps": {
+    "snapshot": {
+      "exit": 0,
+      "seconds": 74.8,
+      "tail": "{\"files\": 2724, \"directories\": 206, \"skipped\": 0}",
+      "files": 2724,
+      "directories": 206,
+      "skipped": 0
+    },
+    "install": {
+      "exit": 0,
+      "seconds": 2.8,
+      "tail": ""
+    },
+    "pytest-B": {
+      "exit": 1,
+      "seconds": 31.4,
+      "tail": "",
+      "report": {
+        "exit_status": 1,
+        "outcomes": {
+          "failed": 1,
+          "passed": 3
+        },
+        "deselected": 0,
+        "failures": [
+          {
+            "id": "tests/integration/execution/test_crash_kill.py::test_real_sigkill_reopens_same_full_db_without_resending[CP-C]",
+            "kind": "failed",
+            "fingerprint": "9a4b3ec6e4e8db8afdee539dc3b5591a03e697add212dc81b6f09d6bc01df229",
+            "lines": [
+              "E   AssertionError: assert 'UNKNOWN' == 'ACKED'",
+              "E",
+              "E     - ACKED",
+              "E     + UNKNOWN"
+            ]
+          }
+        ],
+        "skips": {},
+        "skip_ids": {}
+      }
+    }
+  }
+}

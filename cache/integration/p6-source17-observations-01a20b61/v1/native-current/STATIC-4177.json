@@ -1,0 +1,63 @@
+{
+  "checks": [
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "check",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-source17-observations-01a20b61\\v1\\ruff-cache",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-source17-observations-01a20b61\\v1\\native-current\\current_binding.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-source17-observations-01a20b61\\v1\\native-current\\run_current_diagnostic.py"
+      ],
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "format",
+        "--check",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-source17-observations-01a20b61\\v1\\ruff-cache",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-source17-observations-01a20b61\\v1\\native-current\\current_binding.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-source17-observations-01a20b61\\v1\\native-current\\run_current_diagnostic.py"
+      ],
+      "exit": 0,
+      "stdout": "2 files already formatted\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-I",
+        "-m",
+        "mypy",
+        "--strict",
+        "--config-file",
+        "C:/Users/NSDAA/CRYPTO/pyproject.toml",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-source17-observations-01a20b61\\v1\\native-mypy-cache",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-source17-observations-01a20b61\\v1\\native-current\\current_binding.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-source17-observations-01a20b61\\v1\\native-current\\run_current_diagnostic.py"
+      ],
+      "exit": 0,
+      "stdout": "Success: no issues found in 2 source files\n",
+      "stderr": ""
+    }
+  ],
+  "AST2": true,
+  "head": "4177bbdd76ff12f96cd73d9d571ddc1b2375c95e",
+  "tree": "9cf991e3a7fbbd5875aa0098c56062c074709343",
+  "files": {
+    "current_binding.py": "3eb79f8d0a53a206315a96a4db5cf7e3e66db4c70b680a51fa43e09a0485c1d7",
+    "run_current_diagnostic.py": "55f80989079e89cf5779195d19bfdfb74720ee5343960ecf936b3b56da56ec2f"
+  },
+  "actual_host_metadata_verify_ready_passed": true,
+  "no_freeze_observer_PLAN_producttest_target_by_writer": true,
+  "old_D8_source_preserved": "before-4177",
+  "reused_V11_functions_bodies_unchanged": true,
+  "current_qualified_A": "actual2files58PASS/archivecc6a",
+  "old_bootstrap_build": "actual2d850 unchanged not retagged",
+  "custody_returned_to_executor": true
+}

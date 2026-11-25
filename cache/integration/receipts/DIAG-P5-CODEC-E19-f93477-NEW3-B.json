@@ -1,0 +1,43 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P5-CODEC-E19-f93477-NEW3-B",
+ "label": "DIAG-P5-CODEC-E19-f93477-NEW3-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "DIAG-P5-CODEC-E19-f93477-NEW3-B",
+  "--",
+  "tests/unit/store/test_paper_risk_constructed_replay.py",
+  "tests/integration/execution/test_crash_kill.py::test_real_sigkill_reopens_same_full_db_without_resending[CP-2b]",
+  "tests/sim/test_exit_keys.py::test_default_paper_campaign_refuses_live_before_dispatch_or_external_write"
+ ],
+ "before": {
+  "utc": "2026-11-25T18:56:10Z",
+  "head": "f934771a5f56900618d49d471c6befb02a48e98b",
+  "tree": "eed50b6835ed392c37c3ec10645bc0ebd7b0a644",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2723,
+  "tracked_index_sha256": "e643c28c7a9fb9176050184d7ed4a9bbb8ec521f885f034e68458c13e4ffc60d"
+ },
+ "after": {
+  "utc": "2026-11-25T18:57:57Z",
+  "head": "f934771a5f56900618d49d471c6befb02a48e98b",
+  "tree": "eed50b6835ed392c37c3ec10645bc0ebd7b0a644",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2723,
+  "tracked_index_sha256": "e643c28c7a9fb9176050184d7ed4a9bbb8ec521f885f034e68458c13e4ffc60d"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 1,
+ "result_lines": [
+  "RED DIAG-P5-CODEC-E19-f93477-NEW3-B: pytest-B: 2 finding(s)"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 308228
+}

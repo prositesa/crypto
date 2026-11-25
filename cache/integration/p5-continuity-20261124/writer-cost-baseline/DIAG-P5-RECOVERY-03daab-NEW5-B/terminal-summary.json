@@ -1,0 +1,62 @@
+{
+  "label": "DIAG-P5-RECOVERY-03daab-NEW5-B",
+  "head": "03daab15d358931a7eb8a314e5e0e6aaa2547bab",
+  "verdict": "RED",
+  "findings": [
+    "step pytest-B failed with exit 1",
+    "failed: tests/unit/service/test_default_paper_full_path.py::test_default_paper_ioc_expiry_restores_same_physical_terminal_state",
+    "failed: tests/sim/test_campaign_ex.py::test_ioc_same_files_recovery_preserves_terminal_and_never_resends_primary"
+  ],
+  "started_utc": "2026-11-25T19:16:00.282402+00:00",
+  "machine": "x86_64",
+  "python": "3.14.8",
+  "max_rss_kib": 474696,
+  "steps": {
+    "snapshot": {
+      "exit": 0,
+      "seconds": 75.9,
+      "tail": "{\"files\": 2724, \"directories\": 206, \"skipped\": 0}",
+      "files": 2724,
+      "directories": 206,
+      "skipped": 0
+    },
+    "install": {
+      "exit": 0,
+      "seconds": 2.8,
+      "tail": ""
+    },
+    "pytest-B": {
+      "exit": 1,
+      "seconds": 149.0,
+      "tail": "",
+      "report": {
+        "exit_status": 1,
+        "outcomes": {
+          "failed": 2,
+          "passed": 3
+        },
+        "deselected": 0,
+        "failures": [
+          {
+            "id": "tests/unit/service/test_default_paper_full_path.py::test_default_paper_ioc_expiry_restores_same_physical_terminal_state",
+            "kind": "failed",
+            "fingerprint": "3f709691e5bb800237f47e0055b79f3adfbdf1d594f95fbf4e16884a363ffb43",
+            "lines": [
+              "E   ValueError: book identity regressed"
+            ]
+          },
+          {
+            "id": "tests/sim/test_campaign_ex.py::test_ioc_same_files_recovery_preserves_terminal_and_never_resends_primary",
+            "kind": "failed",
+            "fingerprint": "3f709691e5bb800237f47e0055b79f3adfbdf1d594f95fbf4e16884a363ffb43",
+            "lines": [
+              "E   ValueError: book identity regressed"
+            ]
+          }
+        ],
+        "skips": {},
+        "skip_ids": {}
+      }
+    }
+  }
+}

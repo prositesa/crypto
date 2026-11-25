@@ -1,0 +1,239 @@
+{
+  "format": "p5-integrated-source-review-delta-v1",
+  "reviewer": "/root/p5_financial_review",
+  "created_utc": "2026-11-25T19:11:01.023826+00:00",
+  "head": "03daab15d358931a7eb8a314e5e0e6aaa2547bab",
+  "base": "06f5f7571efe6b2f43aa79e7240175fef363fb2f",
+  "pull_request": 216,
+  "status": "CLOSED0_SOURCE_REVIEW_ONLY",
+  "findings": [],
+  "combined_source_review_complete": true,
+  "scope": "Same integrated actual recovery source3 plus full-path helper and two campaign JSON-wire fixture corrections; child-core formatting only. Inherit unchanged06 constructed-event/outbox and older source reviews; no old source remap or runtime replay.",
+  "previous_review": {
+    "head": "06f5f7571efe6b2f43aa79e7240175fef363fb2f",
+    "root_path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-closure-20261123\\review\\p5-financial-06f5f7.json",
+    "canonical_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-closure-20261123\\review\\p5-financial-06f5f7.json",
+    "sha256": "3ee750707de155f56d472e6c1b00cfb515555ab729903536be2dc3d457713f73",
+    "preserved_untouched": true
+  },
+  "all_prior_report_hashes_preserved": {
+    "p5-financial-06f5f7.json": "3ee750707de155f56d472e6c1b00cfb515555ab729903536be2dc3d457713f73",
+    "p5-financial-1d82ea.json": "6eb4f364abed75cff6fde26a666de7a7f5eeaf0c4ab520eeae4d2e3bdf209120",
+    "p5-financial-59e591.json": "cfc4c17f712348f05d563dd4646839327b1d6a576f227c1bdb735870a0bfec73",
+    "p5-financial-59e591.closed-6e54a70c.json": "6e54a70c44c56b1f388b67ceedfdc9da3bd9ae8c294500c51bc1f5387d843c72",
+    "p5-financial-f58ae3.json": "3f34239501605f895d50434782a5616d810baa20a7db953881b7e72cfdcc1593",
+    "p5-financial-23badc.json": "f284a2cf2cafe44dd288b93eaf74d1ea4fb6cf69a95d71db169dae9486ae0fd5",
+    "p5-financial-c1af57.json": "744f0efd4fce719242feef5664e2cdce2be6e2afa98a37297256f41b9ca2c688",
+    "p5-financial-002cfd.json": "e6a4f0b0318fe41119a83c9941f93fdbe5adf214ebc7baeb664e5b1677360c5e",
+    "p5-financial-8314.json": "42391d73ba291cbd732486a4a868c1c8276198d4b0260aab3f69f71fc5e9b86c"
+  },
+  "adoption_proof": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-continuity-20261124\\recovery-join-repair-current-20261125\\adopted-union-source-proof.json",
+    "sha256": "27ea71ae824f81f126853b8256adb34e849535f2e16c0ce30a6a4c5b12379ac4"
+  },
+  "author_manifest": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-continuity-20261124\\recovery-join-repair-current-20261125\\core\\manifest.json",
+    "sha256": "07f69fd7d23ac66e811fc75f0dd732a649bc13674a79c5e6dfae57c53ca7a7e3"
+  },
+  "all_changed_non_doc_files": [
+    {
+      "path": "src/trader/sys/service/paper_financial_source.py",
+      "sha256": "e91cdde34b65c9a35505499a2c78482d0b793940a8b8f10de1e9263539efbc21"
+    },
+    {
+      "path": "src/trader/sys/service/paper_recovery.py",
+      "sha256": "c4abfc7d3394f7056d2029c52b2e8911c49eae2b8c786c139dd1e70307775499"
+    },
+    {
+      "path": "src/trader/sys/service/paper_service.py",
+      "sha256": "02c038ed5118ecea0650d16feb54ae2adaf3f0ae6364bc6313431f3af62f5267"
+    },
+    {
+      "path": "tests/integration/execution/child_core.py",
+      "sha256": "156e9aae45011bb08271894f6e356925ee90f038347896ab70880afe99022465"
+    },
+    {
+      "path": "tests/sim/campaign_support.py",
+      "sha256": "6d0af67b5d7aed538d04d5531295ae74c3bfbc99a219c029e78ffceaba8e0694"
+    },
+    {
+      "path": "tests/sim/test_exit_keys.py",
+      "sha256": "58985c81b71d2618cddd18bd23cdc9b242398f8b4282be25543466b2905ec22c"
+    },
+    {
+      "path": "tests/unit/service/test_default_paper_full_path.py",
+      "sha256": "21662acb9128698b4f37d0ba2015d77388e3cb560531a37d150208a96fe362d1"
+    }
+  ],
+  "independent_identity_checks": {
+    "exact_7_non_doc_paths": true,
+    "source_paths": 3,
+    "test_paths": 4,
+    "scripts_deploy_and_other_product_byte_held": true,
+    "source_module_ast_inverses": [
+      {
+        "path": "src/trader/sys/service/paper_financial_source.py",
+        "whole_module_ast_inverse": true
+      },
+      {
+        "path": "src/trader/sys/service/paper_recovery.py",
+        "whole_module_ast_inverse": true
+      },
+      {
+        "path": "src/trader/sys/service/paper_service.py",
+        "whole_module_ast_inverse": true
+      }
+    ],
+    "original8_structural_join_predicates_and_order_held": true,
+    "moved3_debt_predicates_exact": true,
+    "all_original_full_path_assertion_ast_and_order_preserved": true,
+    "original_full_path_assertion_count": 74,
+    "full_path_main_and_restart_bodies_held_only_terminal_helper_changed": true,
+    "child_core_whole_module_AST_held": true
+  },
+  "reviewed_actual_contracts": [
+    {
+      "path": "src/trader/sys/service/paper_recovery.py",
+      "sha256": "c4abfc7d3394f7056d2029c52b2e8911c49eae2b8c786c139dd1e70307775499",
+      "reviewed_locations": {
+        "_joined_flat_census": [
+          123
+        ],
+        "_require_closed_obligations": [
+          117
+        ]
+      }
+    },
+    {
+      "path": "src/trader/sys/service/paper_service.py",
+      "sha256": "02c038ed5118ecea0650d16feb54ae2adaf3f0ae6364bc6313431f3af62f5267",
+      "reviewed_locations": {
+        "_start": [
+          278
+        ]
+      }
+    },
+    {
+      "path": "src/trader/sys/service/paper_financial_source.py",
+      "sha256": "e91cdde34b65c9a35505499a2c78482d0b793940a8b8f10de1e9263539efbc21",
+      "reviewed_locations": {
+        "_observe_reception": [
+          3758
+        ],
+        "_primary_delivery_query_stage": [
+          3652
+        ],
+        "_verify_protected_primary_delivery": [
+          3711
+        ],
+        "_complete_primary_observed": [
+          3854
+        ],
+        "_run_market": [
+          2493
+        ],
+        "_open_primary_stage_owned": [
+          1331
+        ],
+        "verify_primary_stage_key": [
+          1389
+        ],
+        "_read_primary_key_owned": [
+          1417
+        ],
+        "finish_primary_stage": [
+          1870
+        ]
+      }
+    },
+    {
+      "path": "src/trader/store/repos/paper.py",
+      "sha256": "2de72da70ddf66c95768b98d2b2c3758a5638a53f4b9aba8ccaebf705d6f1465",
+      "reviewed_locations": {
+        "_read_native_primary_stage": [
+          1706
+        ],
+        "_complete_primary_effects_with_query": [
+          4198
+        ],
+        "_publish_native_primary_query": [
+          4223
+        ]
+      }
+    },
+    {
+      "path": "src/trader/store/repos/paper_risk.py",
+      "sha256": "d015d6ad1bf58ee01983059328f5c5d4ada20f9b924bf83a9518a91a730c15d7",
+      "reviewed_locations": {
+        "_primary_effect_discharge_v2": [
+          1682
+        ]
+      }
+    },
+    {
+      "path": "src/trader_domain/user_events.py",
+      "sha256": "03b8cb22a839e4e6d7caba70d1b61c39cc287cd2a59f28956f5073e37ae85a8f",
+      "reviewed_locations": {
+        "OrderEvent": [
+          127
+        ]
+      }
+    },
+    {
+      "path": "src/trader_domain/exchange_models.py",
+      "sha256": "7dd9cdfad17694116ce577d2fb9c51857399c5a33f2a045c63eb30c79fc8fb8a",
+      "reviewed_locations": {
+        "OrderStatus": [
+          199
+        ]
+      }
+    }
+  ],
+  "assessment": [
+    {
+      "component": "Actual recovery debt classification",
+      "conclusion": "The original typed physical/history checks and first8 current financial/publication/revision/head/book/time/unpublished predicates retain their order and generic refusal. Only the original pending_effects/unresolved_dispatches/cash_holds predicates move to a dedicated RecoveryHeld subclass with the same message. They do not disappear, supply empty debt or create recovery authority. Remaining accounting/Saved/flat/nonflat checks and all state/cash math are unchanged."
+    },
+    {
+      "component": "Narrow service failure handling",
+      "conclusion": "Service catches only that dedicated RecoveryHeld type plus the unchanged narrow FinancialUnavailable allowlist. Generic structural RecoveryUnavailable remains uncaught. The original exception is preserved as cause and a ServiceRecoveryHeld error is raised before configuration activation or staged graph publication. No S9, GENESIS, alternate restore, approval, fake READY or broader string-based join catch is introduced."
+    },
+    {
+      "component": "Real terminal no-trade QUERY closure",
+      "conclusion": "The added branch requires an actual matching PRIMARY OrderEvent, actual applied observed commit, non-TRADE execution and the original OrderStatus enum terminal CANCELED/EXPIRED/EXPIRED_IN_MATCH/REJECTED. It calls the already existing retained delivery QUERY helper. Positive TRADE fill/protection processing and all other reception branches are unchanged. The original completion awaits this helper before delivery permission/hash/ordinal progress; a failure retains error/debt rather than advancing delivery."
+    },
+    {
+      "component": "Deadline, ownership and whole-effect proof",
+      "conclusion": "The reused helper binds the actual reception/completion/operation, caller Task, runtime/loop/engine/boot and exact original completed.deadline. Market admission resources are already closed before _complete_primary_observed, so the new QUERY reuses the existing separate admission/read-loan/task/lock lifetime. The actual Store selector includes terminal SENT keys with VERIFY_ORDER debt. Original query FULL delivery and V2 completion require a later real checked QUERY, original records/financial source, same actual Writer and whole-effect proof; older NEW VERIFY debt is not closed by V1 or a terminal label alone. Fresh census/current-publication debt and original owned failure quiescence/join checks remain."
+    },
+    {
+      "component": "Readonly full-path wait",
+      "conclusion": "The fixture still requires actual EXPIRED of the same zero-fill client/order, then under public PAPER admission reads actual pending_primary_effects until empty, using the SAME first deadline with only its remaining timeout. It issues no QUERY, market refresh, private progress mutation or renewed budget. All original full-path assertions/order and main restart bodies remain. This makes success depend on automatic production effect closure and does not merely accept a terminal order label."
+    },
+    {
+      "component": "Campaign JSON and formatting corrections",
+      "conclusion": "The two fixtures export the existing intent in JSON mode, change only their declared IOC or LIVE field, canonicalize and strict-parse through the ordinary TradeIntent constructor. This preserves Decimal wire types without model_construct or tolerance; the LIVE refusal remains the expected real no-dispatch check. Child-core change is formatting only and AST-identical. Existing E19 runtime/hardening obligations remain separate."
+    }
+  ],
+  "limitations": {
+    "source_only": true,
+    "reviewer_runtime_or_test_runs": 0,
+    "reviewer_tracked_source_or_docs_edits": 0,
+    "runtime_acceptance": false,
+    "qualification_acceptance": false,
+    "phase_acceptance": false,
+    "measured_cause": "Root actual prior valid diagnostic7113: SENT unresolved1/cash1 and IOC pending2 with all structural/currentness flags false. It motivated the repair but does not prove current runtime success.",
+    "preserved_runtime": "Root reports prior f934 CP2b/recovery+constructedFULL PASS2/archive569f40af; native cover remains RED95.78/archive8b2a6433. No saving, 5s success or current-source acceptance inferred.",
+    "additional_QUERY_cost": "Mandatory real QUERY read/FULL work is added for matching terminal receptions; original5s/protection and completed deadlines are unchanged and must still pass actual controls.",
+    "owner_static": "Current official fullPG and the changed original failed cases/campaigns are Root-owned; no pending result inferred.",
+    "open": [
+      "Changed actual Linux tests including original SENT/IOC failures and full tool-selected B/A scopes",
+      "E19/H2 real-child campaigns, containment/concurrency, hardening and mutations",
+      "Current original native protection/recovery acceptance with actual router load",
+      "All eighteen exits, final exact merged source train, verified merge/release/official deployment and whole-phase closure"
+    ]
+  },
+  "coordination": {
+    "start_sync": "Terminal exit1 LOCK_HELD; canonical lock preserved without watcher/bypass."
+  }
+}

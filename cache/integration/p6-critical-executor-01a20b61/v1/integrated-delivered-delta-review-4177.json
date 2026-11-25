@@ -1,0 +1,140 @@
+{
+  "format": "one-integrated-review-delta-record.v1",
+  "status": "INTEGRATED_4177_DELIVERED_DELTA_REVIEW_COMPLETE_FINDINGS0_WITH_FINAL_TRAIN_DEBT",
+  "reviewer": "/root/p6_integrated_review",
+  "reviewed_utc": "2026-11-25T18:59:17.926459+00:00",
+  "actual_head": "4177bbdd76ff12f96cd73d9d571ddc1b2375c95e",
+  "actual_tree": "9cf991e3a7fbbd5875aa0098c56062c074709343",
+  "base": "d8cb624bfdff848db595d3443a4a5ab5972a046c",
+  "findings": [],
+  "scope": "Actual delivered4-path delta since d8cb, closed birth-admission finding72d5, protected fixed-file helper loading/public diagnostic, exact current qualifying evidence and source/build applicability. Also actual excess CACHE Root-birth-census correction and own cleanup evidence. Part of ONE integrated review before final merge, not a per-slice source/execution approval gate.",
+  "source_sha256": {
+    "scripts/linux_trade_portal_control.py": "8ff2e6474c28d7cccb1ca406d6509a233096a23c5d7c8a3f71d118b8ef1eff49",
+    "tests/unit/scaffold/test_linux_trade_portal_control.py": "604618248c59da93ddb0adcddffec755626a33c33840fdef141ecf6833a30192",
+    "deploy/router/portal_tls.py": "64b609b1c6de193912c053025510dfa25ab884aae34328f8c143fa3595c730ca",
+    "tests/unit/deploy/test_portal_tls_observations.py": "7d53b263e45e585a69d7dbf8409b6298009204bd342f585d558d45fcf1f0e4dc"
+  },
+  "return_heads": {
+    "budget": "dbf70c93af0690eed87fdfeb61fcb109116962ac",
+    "loader": "0d25533c20d54c08ffe41f82e05abd7a1c11c916"
+  },
+  "outside4_nonDocs_held": true,
+  "closed_findings": [
+    {
+      "id": "P6-S17-OBSERVE-SPAWN-FRESH-DEADLINE-01",
+      "prior_artifact": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-source17-observations-01a20b61\\v1\\independent-source-review.json",
+      "prior_sha256": "72d5003baad067f02bb928482534c9fb674ef5f0939f0b34d129a9869ba43988",
+      "fix": "Moves passive worker_launch_entered observation before the original fresh Budget.remaining and its original stop predicate immediately before realfork. Operation registration/primary/cancellation/worker deadline and every other product AST independently held.",
+      "actual_real_clock_control": {
+        "head": "b4dc6adfc20cd59507d208d4a38cfccc2712f3c3",
+        "passed": 1,
+        "pytest_seconds": 30.29,
+        "archive_sha256": "bd9bc2ebd64f23beceb95708475ddc765000272d69295154edbdd18415c6ba7f",
+        "CRC_unique_members": 8,
+        "receipt": "TERMINAL/PROVEN_CLEAN_AND_UNCHANGED",
+        "owned_freeze_absence_checked": true,
+        "natural_FUNCTIONAL_JOURNAL_WAIT_MS_expiry_before_any_osfork": true,
+        "old_ordering_runtime_inverse": "UNRUN/source-proven, no false RED credit"
+      },
+      "native_failure_attribution": "Not attributed to the separate earlier d8 cached partial-package import failure."
+    }
+  ],
+  "loader_and_diagnostic_assessment": [
+    "Actual _auxiliary_modules has only two literal protected file paths relative to the captured helper __file__; spec_from_file_location + ModuleType/sys.modules registration supports real modules/dataclasses. No arbitrary path/caller API, package cache reset, tests.__path__ rewrite, export/install change or own-code defining-origin authority fence.",
+    "The genuine partial regular tests package control first proves ordinary package imports fail despite sys.path restoration, then loads both actual protected helper modules and validates functions/file locations while original package __path__ is unchanged. It calls no Root positive native control.",
+    "Current test wrapper uses existing run_owned with FUNCTIONAL_JOURNAL_WAIT_MS. The import is function-local so the protected scaffold module gains no import-time dependency unavailable in public export. Actual original import control60f is retained honestly; wrapper-only cf404 static/PG is not relabelled that run.",
+    "Validated public defaultReport is emitted only after original closed valid_report succeeds, before auxiliary controls. Strict grammar prevents private key/CSR/backend data fields. Original role3 active is refreshed after fixed imports and the bounded public output, before next effect frontier.",
+    "All other native product guards, fixture codecs, real data/FD/lifetime/Root profiles/namespace/180s and Source17 defaultNone budgets remain held. Passive endpoints remain raw; owner-watch span, isolated CPU/time, exact child birth and budget acceptance are not inferred."
+  ],
+  "actual_loader_control": {
+    "head": "60f6cdc304ab9bbecf1ab9338b42563c061954ea",
+    "current_product_exact": true,
+    "current_test_wrapper_head": "cf40461b0be76e038f33332b6628890ee42cdab8",
+    "passed": 1,
+    "pytest_seconds": 1.1,
+    "archive_sha256": "852f82b64c4055004efbc516eb4a7673df50706016619dc9f584cad4fb7f6948",
+    "members_CRC": 8,
+    "receipt_CLEAN_ownedfreezeAbsent": true,
+    "no_Root_positive": true
+  },
+  "actual_current_required_A": {
+    "result_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\QUAL-P6-NATIVE-REPAIRS-4177-A-20261125\\result.json",
+    "result_sha256": "2d37a76046ea4e221d5f38756496ee49d31a43843b5eacf760d076615eadb966",
+    "head": "4177bbdd76ff12f96cd73d9d571ddc1b2375c95e",
+    "base": "d8cb624bfdff848db595d3443a4a5ab5972a046c",
+    "required_paths": [
+      "tests/unit/deploy/test_portal_tls_observations.py",
+      "tests/unit/scaffold/test_linux_trade_portal_control.py"
+    ],
+    "passed": 58,
+    "other_outcomes": 0,
+    "deselected": 0,
+    "Gate_pytest_seconds": 34.2,
+    "archive_sha256": "cc6a2ade892b593344a1538b90eb0367620cb91ba4d40ed925ee87e3c5063021",
+    "members_CRC": 12,
+    "raw_report_receipt_read_once": true,
+    "receipt": "TERMINAL/PROVEN_CLEAN_AND_UNCHANGED exact4177/tree/index/status",
+    "owned_freeze_absence_checked": true,
+    "full_original_PG": 0,
+    "normal_strict_mypy4": 0,
+    "fence_findings": 0,
+    "whole_B6": "Known architecture/HYG HOLD, not run; no whole qualification credit."
+  },
+  "build_context": {
+    "proof_sha256": "4f7ea283b07411c493257a858fec1791027f3217c3aff911b574007d8831a918",
+    "actual_build_head": "2d850c3e4bd4969f5de2d05129fb5c458cdfa300",
+    "selected348_and_build174_held": true,
+    "consumer_source_current4177": "No rebuild/retag; wheel26282/source255bd/schemaNoHEADpredicate remain actual priorbuild evidence.",
+    "retained_reviews": [
+      "TLS917cdbd0",
+      "keys49797b37",
+      "Source1 4697b80e",
+      "BUILD88fe176d",
+      "V11e4bf85d4"
+    ],
+    "no_held_body_replay": true
+  },
+  "actual_CACHE_root_census_correction": {
+    "original_source": "Tool5327 scripts/linux_gate.py require_retired_owner5942-5974",
+    "original_contract": "Real original case-owner retirement + boot/ns/source/path/namespace/ownership guards; no requirement that every noncase Root birth predates case owner. Ordinary success-census requirements and manual failed-case scope remain distinct.",
+    "removed": "Only added global start_ticks<OWNER_BIRTH condition after real case/UID/unobserved/ancestry checks.",
+    "actual_used_programs": [
+      "dac-original-contract-cleanup/native-program.py.txt",
+      "dac-remaining-recovery-r2/native-program.py.txt"
+    ],
+    "source_operational_proof_sha256": "f32d862c9fcc2aae5a8d1b9ef42a32eb581f7e52f25a641a9e5343ed320c2f49",
+    "both_boundary_argument_proof_sha256": "307bdc58cd8b10d4008a81cbc8fa4adcefca511a97e4bcb05504de09d57bd6a8",
+    "actual_program_read": true,
+    "all_other_nontelemetry_coordinator_AST_exact_to_prior_wired": true,
+    "preserved": [
+      "original owner retired check",
+      "case PGID/session + nonRoot actor UID rejection",
+      "unobserved/current metadata/held pidfd refusal",
+      "current W/observer ancestry/boot/ns",
+      "namedFD/real flock/DATAlegacy/marker/debt/30->2 guards"
+    ],
+    "remaining_unmatched_Root_label": "UNATTRIBUTED_NONCASE_ROOT under observed_noncase_root_metadata; not benign/owned/terminal/infrastructure claim.",
+    "no_PID_age_name_exception_or_signal": true,
+    "own_actual_cleanup": {
+      "success_sha256": "e4d72c68094e6a38bef3c1ebbb40fc52b9bc15d017b5b87530ddce05aed0da43",
+      "archive_sha256": "6d2aa621a15fe5d0b6beb8efad48e32838f6eed14b84c7b4aa203dcb9c74b786",
+      "namespace_removed": true,
+      "pending_durability": false,
+      "official_owned_cleanup_record_read": true,
+      "failed_original_case_stays_failed": true
+    }
+  },
+  "remaining_integrated_debt": [
+    "Final exact train/P5 context association before merge remains pending, with all retained reviews reusable by actual input identity.",
+    "Current native4177 outcome is not credited here; authoritative original native results/load/custody and Source17 contract/budgets still need actual evidence.",
+    "Source17 production budgetsNone/HOLD, applicable whole gates/E2E PAPER/durable restart-recovery/mutations/exits/release/deploy/final merge remain OPEN."
+  ],
+  "existing_rule_application": "Actual agent-working-rules239-246: no per-slice independent-review blocking; one integrated batch before finalmerge. No new user decision, approval format or RootONE produced by this record.",
+  "reviewer_operations": {
+    "source_metadata_AST_zip_only": true,
+    "source_edits": false,
+    "product_import_or_runtime_tests": false,
+    "target_network_signals": false,
+    "sync": false
+  }
+}

@@ -1,0 +1,120 @@
+{
+  "status": "FROZEN_CACHE_SOURCE3_FIXTURE1_STATIC_GREEN_RUNTIME_UNRUN",
+  "base": "f934771a5f56900618d49d471c6befb02a48e98b",
+  "measured_base": "1d82eaff175cf505d899b628ccb53b8a254f3c1a",
+  "claim": "a20aadea3d71b21a8c4e0c8345d861dabd6e3eae",
+  "proposed_paths": [
+    "src/trader/sys/service/paper_recovery.py",
+    "src/trader/sys/service/paper_financial_source.py",
+    "src/trader/sys/service/paper_service.py",
+    "tests/unit/service/test_default_paper_full_path.py"
+  ],
+  "proofs": [
+    {
+      "path": "src/trader/sys/service/paper_recovery.py",
+      "before_sha256": "0d2561ee317690b2b9c0393685e2d76bf550240ac221c392a5432619f7791678",
+      "candidate_sha256": "c4abfc7d3394f7056d2029c52b2e8911c49eae2b8c786c139dd1e70307775499",
+      "changed": true,
+      "new_definitions": [
+        "NativePaperRecoveryHeldError",
+        "_require_closed_obligations"
+      ],
+      "changed_definitions": [
+        "_joined_flat_census"
+      ],
+      "whole_module_inverse_AST_identical": true,
+      "original_eleven_predicates_held": true,
+      "classification": "Dedicated subtype only for actual pending/unresolved/cash after all first8 current structural/cut predicates pass; identical original message. No debt can pass S9."
+    },
+    {
+      "path": "src/trader/sys/service/paper_financial_source.py",
+      "before_sha256": "d149ccc8e488d2c6760a57c69e5d4e0c4754571a81ff862a29b92b77596557d4",
+      "candidate_sha256": "e91cdde34b65c9a35505499a2c78482d0b793940a8b8f10de1e9263539efbc21",
+      "changed": true,
+      "changed_definitions": [
+        "NativePaperFinancialSource._observe_reception"
+      ],
+      "whole_module_inverse_AST_identical": true,
+      "original_positive_TRADE_protect_query_body_AST_identical": true,
+      "existing_owned_query_loan_task_lock_budget_FULL_methods_bytes_held": true,
+      "new_branch": "Only applied non-TRADE CANCELED/EXPIRED/EXPIRED_IN_MATCH/REJECTED receptions reuse existing retained genuine QUERY + V2 whole-effect completion, before cursor advance and under the original completed.deadline_ns. Initial NEW path unchanged."
+    },
+    {
+      "path": "src/trader/sys/service/paper_service.py",
+      "before_sha256": "7ba8d3750733a08f954fa61ce43f2f9987772fef7079016e0a0f7954a87ec2dd",
+      "candidate_sha256": "02c038ed5118ecea0650d16feb54ae2adaf3f0ae6364bc6313431f3af62f5267",
+      "changed": true,
+      "changed_definitions": [
+        "NativePaperService._start",
+        "NativePaperServiceRecoveryHeldError docstring"
+      ],
+      "whole_module_inverse_AST_identical": true,
+      "narrow_category": "Existing NativeFinancial allowlist unchanged; only new dedicated true-debt subtype joins that known-held handler, same original failure as explicit cause. Generic invalid recovery/cut exceptions remain uncaught. No activation/GENESIS/S9 publication on held."
+    },
+    {
+      "path": "tests/unit/service/test_default_paper_full_path.py",
+      "before_sha256": "fc5022decba4b19ae54a6b4e8436dc2e2a0e54ad907bc5bf8b35362006d49951",
+      "candidate_sha256": "21662acb9128698b4f37d0ba2015d77388e3cb560531a37d150208a96fe362d1",
+      "changed": true,
+      "changed_definitions": [
+        "_actual_ioc_terminal"
+      ],
+      "whole_module_inverse_AST_identical": true,
+      "all_original_assertions_held": 74,
+      "original_main_E2E_and_restart_bodies_bytes_held": true,
+      "new_subject": "Wait for same actual EXPIRED record AND actual empty pending-primary-effects read under public financial admission, with timeout derived solely from remaining original first deadline. Read only; no progress method, cursor ACK or completion supplied by test."
+    },
+    {
+      "path": "tests/unit/service/test_default_paper_execution.py",
+      "before_sha256": "a3ddeccb7f3f2357d30b2bfe45779a6482483f239265ce9ed1cf60a7f522c329",
+      "candidate_sha256": "a3ddeccb7f3f2357d30b2bfe45779a6482483f239265ce9ed1cf60a7f522c329",
+      "changed": false,
+      "all_original_recovery_and_safety_oracles_bytes_held": true
+    }
+  ],
+  "static": "Ruff4 PASS, strict Mypy4 PASS; two measured complexity findings fixed by cohesive debt helper and narrow tuple catch, no nosec/noqa/broader error suppression. Unchanged PFS/fixture Ruff reused.",
+  "runtime": "UNRUN. Root owns same integrated review, exact failed2 genuine regression, affected importer gates and native/full phase obligations. Do not replay unchanged CREATED/peer/92 planner/Store controls without changed input.",
+  "diagnostic": "Never merge temporary probe; immutable diagnostic-v1 is evidence only.",
+  "patch_sha256": "cc904c298ea47552b7e89664b0b68878459c6bf624853d907013dd4a7dfb5060",
+  "inverse_sha256": "e8ec96237b40a95c1112d185253fafa18e7e8eb5490dff8cbbcfb34615975716",
+  "files": {
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-recovery-join-predicate-20261125\\repair-v1\\before\\src\\trader\\sys\\service\\paper_financial_source.py": "d149ccc8e488d2c6760a57c69e5d4e0c4754571a81ff862a29b92b77596557d4",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-recovery-join-predicate-20261125\\repair-v1\\before\\src\\trader\\sys\\service\\paper_recovery.py": "0d2561ee317690b2b9c0393685e2d76bf550240ac221c392a5432619f7791678",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-recovery-join-predicate-20261125\\repair-v1\\before\\src\\trader\\sys\\service\\paper_service.py": "7ba8d3750733a08f954fa61ce43f2f9987772fef7079016e0a0f7954a87ec2dd",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-recovery-join-predicate-20261125\\repair-v1\\before\\tests\\unit\\service\\test_default_paper_execution.py": "a3ddeccb7f3f2357d30b2bfe45779a6482483f239265ce9ed1cf60a7f522c329",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-recovery-join-predicate-20261125\\repair-v1\\before\\tests\\unit\\service\\test_default_paper_full_path.py": "fc5022decba4b19ae54a6b4e8436dc2e2a0e54ad907bc5bf8b35362006d49951",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-recovery-join-predicate-20261125\\repair-v1\\candidate\\src\\trader\\sys\\service\\paper_financial_source.py": "e91cdde34b65c9a35505499a2c78482d0b793940a8b8f10de1e9263539efbc21",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-recovery-join-predicate-20261125\\repair-v1\\candidate\\src\\trader\\sys\\service\\paper_recovery.py": "c4abfc7d3394f7056d2029c52b2e8911c49eae2b8c786c139dd1e70307775499",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-recovery-join-predicate-20261125\\repair-v1\\candidate\\src\\trader\\sys\\service\\paper_service.py": "02c038ed5118ecea0650d16feb54ae2adaf3f0ae6364bc6313431f3af62f5267",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-recovery-join-predicate-20261125\\repair-v1\\candidate\\tests\\unit\\service\\test_default_paper_execution.py": "a3ddeccb7f3f2357d30b2bfe45779a6482483f239265ce9ed1cf60a7f522c329",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-recovery-join-predicate-20261125\\repair-v1\\candidate\\tests\\unit\\service\\test_default_paper_full_path.py": "21662acb9128698b4f37d0ba2015d77388e3cb560531a37d150208a96fe362d1",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-recovery-join-predicate-20261125\\repair-v1\\candidate.patch": "cc904c298ea47552b7e89664b0b68878459c6bf624853d907013dd4a7dfb5060",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-recovery-join-predicate-20261125\\repair-v1\\candidates.json": "b9102857487e3a10f73f50dae777d06f92ecbb5ffeb0a4460586c74c5aa8851d",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-recovery-join-predicate-20261125\\repair-v1\\contracts.json": "95db9ab861e4d9207833645fede8988c5c101574ad70bc9a505d0e34033306f1",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-recovery-join-predicate-20261125\\repair-v1\\freeze.py": "62b813836f7f9070ad5b7da52735d3730202b3aa10578acedbaf4b8829f2d469",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-recovery-join-predicate-20261125\\repair-v1\\inverse.patch": "e8ec96237b40a95c1112d185253fafa18e7e8eb5490dff8cbbcfb34615975716",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-recovery-join-predicate-20261125\\repair-v1\\lesson.txt": "946368e9c630f2a3752cc70258bff7fd17842d4b8c83c22dbbb4c2b10c68b828",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-recovery-join-predicate-20261125\\repair-v1\\measured-causes.json": "7cdf93089b9c056ceee71a5024010fd37cf09c830f892db78bb59c67280e56f9",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-recovery-join-predicate-20261125\\repair-v1\\prepare.py": "2367bfc3fe9ac43af7c08231fe9b9ff5dfd8ee691f3a113c3d2d5d49f7c0a891",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-recovery-join-predicate-20261125\\repair-v1\\prepare02.py": "5bcbeb1507fb28a1754788fb3e31628bfb9faae1fdeacf39f7ef5679d15a0ee8",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-recovery-join-predicate-20261125\\repair-v1\\preservation.json": "a75e0aebc849a5f3c831d8ce3da0a5f8e17c96943849d33c25896b20a42cfcd6",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-recovery-join-predicate-20261125\\repair-v1\\static01\\paper_financial_source.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-recovery-join-predicate-20261125\\repair-v1\\static01\\paper_financial_source.stdout": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-recovery-join-predicate-20261125\\repair-v1\\static01\\paper_recovery.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-recovery-join-predicate-20261125\\repair-v1\\static01\\paper_recovery.stdout": "cd103418b05d98503e7ec598c145b1ca17508c4a80e796f3771a02370e33a1d6",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-recovery-join-predicate-20261125\\repair-v1\\static01\\paper_service.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-recovery-join-predicate-20261125\\repair-v1\\static01\\paper_service.stdout": "46fb5d3b46322c194ce2c40feb8b4d49cc23cd5872a6b4462591e6eddcaf9fc2",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-recovery-join-predicate-20261125\\repair-v1\\static01\\ruff.json": "1ec82964d75163e3c472a70e7af55f73f3cb3f8adcedb0bd2b363eccfc727e19",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-recovery-join-predicate-20261125\\repair-v1\\static01\\test_default_paper_full_path.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-recovery-join-predicate-20261125\\repair-v1\\static01\\test_default_paper_full_path.stdout": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-recovery-join-predicate-20261125\\repair-v1\\static02\\mypy-plan.json": "bf78ead6f0de087213732f4b02c0866ed89b18dd3fd29407b3a59aed107de427",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-recovery-join-predicate-20261125\\repair-v1\\static02\\mypy.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-recovery-join-predicate-20261125\\repair-v1\\static02\\mypy.stdout": "d9a5631f7d87a741fbecc3236286d1792d22d349ff13846d71cdc9217307bb76",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-recovery-join-predicate-20261125\\repair-v1\\static02\\paper_recovery.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-recovery-join-predicate-20261125\\repair-v1\\static02\\paper_recovery.stdout": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-recovery-join-predicate-20261125\\repair-v1\\static02\\paper_service.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-recovery-join-predicate-20261125\\repair-v1\\static02\\paper_service.stdout": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-recovery-join-predicate-20261125\\repair-v1\\static02\\result.json": "2385286abdd7db7063957345323b822457c2105138b6dd8f842cf81a5a687328",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-recovery-join-predicate-20261125\\repair-v1\\static02\\ruff.json": "a125744baddba8a2843c381f5096449a0bfbc903d638d28594aec261813c2afe"
+  }
+}

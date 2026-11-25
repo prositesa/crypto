@@ -1,0 +1,62 @@
+{
+  "head": "03daab15d358931a7eb8a314e5e0e6aaa2547bab",
+  "records": {
+    "NEW5-B": {
+      "head": "03daab15d358931a7eb8a314e5e0e6aaa2547bab",
+      "label": "DIAG-P5-RECOVERY-03daab-NEW5-B",
+      "exit": 1,
+      "outcomes": {
+        "failed": 2,
+        "passed": 3
+      },
+      "failures": [
+        {
+          "id": "tests/unit/service/test_default_paper_full_path.py::test_default_paper_ioc_expiry_restores_same_physical_terminal_state",
+          "kind": "failed",
+          "fingerprint": "3f709691e5bb800237f47e0055b79f3adfbdf1d594f95fbf4e16884a363ffb43",
+          "lines": [
+            "E   ValueError: book identity regressed"
+          ]
+        },
+        {
+          "id": "tests/sim/test_campaign_ex.py::test_ioc_same_files_recovery_preserves_terminal_and_never_resends_primary",
+          "kind": "failed",
+          "fingerprint": "3f709691e5bb800237f47e0055b79f3adfbdf1d594f95fbf4e16884a363ffb43",
+          "lines": [
+            "E   ValueError: book identity regressed"
+          ]
+        }
+      ],
+      "runner_seconds": 149.0,
+      "archive_sha256": "ffa7e3a8028583202f79844c8af460cd48d4521ecc190ed61701dcfd15d36802",
+      "owned_cleanup": true
+    },
+    "CP4-B": {
+      "head": "03daab15d358931a7eb8a314e5e0e6aaa2547bab",
+      "label": "DIAG-P5-RECOVERY-03daab-CP4-B",
+      "exit": 1,
+      "outcomes": {
+        "failed": 1,
+        "passed": 3
+      },
+      "failures": [
+        {
+          "id": "tests/integration/execution/test_crash_kill.py::test_real_sigkill_reopens_same_full_db_without_resending[CP-C]",
+          "kind": "failed",
+          "fingerprint": "9a4b3ec6e4e8db8afdee539dc3b5591a03e697add212dc81b6f09d6bc01df229",
+          "lines": [
+            "E   AssertionError: assert 'UNKNOWN' == 'ACKED'",
+            "E",
+            "E     - ACKED",
+            "E     + UNKNOWN"
+          ]
+        }
+      ],
+      "runner_seconds": 31.4,
+      "archive_sha256": "d34b3bef64f6296df8f8587c98a6bd8d0dcb3b2cf7f0870a6d22e7eb2ed5b8a4",
+      "owned_cleanup": true
+    }
+  },
+  "source_review_sha256": "d9166f92a8d7eb60a8541332387c5a4cb7f768296024e17ba9881a332b4d6ea1",
+  "phase_acceptance": false
+}

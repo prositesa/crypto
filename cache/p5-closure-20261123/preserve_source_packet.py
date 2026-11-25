@@ -15,6 +15,16 @@ assert hashlib.sha256(raw).hexdigest() == expected
 value = json.loads(raw)
 if 'files' in value:
     rows = value['files']
+    if isinstance(rows, list):
+        # Observed E19 campaign schema: target/candidate/hash rows plus artifact rows.
+        assert rows and all(isinstance(row, dict) and 'candidate' in row and 'sha256' in row for row in rows)
+        source_rows = [{'path': row['candidate'], 'sha256': row['sha256']} for row in rows]
+        artifacts = value.get('artifacts', [])
+        assert isinstance(artifacts, list)
+        assert all(isinstance(row, dict) and set(row) == {'path', 'sha256'} for row in artifacts)
+        source_rows += artifacts
+        rows = {row['path']: row for row in source_rows}
+        assert len(rows) == len(source_rows)
 elif 'packet_files' in value:
     rows = value['packet_files']
 elif 'artifacts' in value:
@@ -31,6 +41,12 @@ elif 'artifacts' in value:
 else:
     # Observed frozen ZIP manifest: relative names map to size and SHA rows.
     rows = value['members']
+    if isinstance(rows, list):
+        # Observed real-child ZIP schema: relative member path, byte count and hash.
+        assert rows and all(isinstance(row, dict) and set(row) == {'path', 'sha256', 'bytes'} for row in rows)
+        converted = {row['path']: {'sha256': row['sha256'], 'bytes': row['bytes']} for row in rows}
+        assert len(converted) == len(rows)
+        rows = converted
 assert isinstance(rows, dict) and rows
 pending = []
 names = set()

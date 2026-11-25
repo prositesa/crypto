@@ -1,0 +1,147 @@
+--- a/src/trader/sys/service/paper_recovery.py
++++ b/src/trader/sys/service/paper_recovery.py
+@@ -70,6 +70,10 @@
+     """A real recovery input/lineage is missing; existing state stays held."""
+ 
+ 
++class NativePaperRecoveryHeldError(NativePaperRecoveryUnavailableError):
++    """A current physical census has outstanding obligations; no S9 is published."""
++
++
+ @dataclass(frozen=True, slots=True, eq=False)
+ class NativePaperRecoveryObservation:
+     """One Source-checked read image, not the proof that the read happened.
+@@ -110,6 +114,12 @@
+     deadline_ns: int
+ 
+ 
++def _require_closed_obligations(observed: NativePaperRecoveryObservation) -> None:
++    """Actual outstanding debt holds startup without granting S9 recovery."""
++    if observed.pending_effects or observed.unresolved_dispatches or observed.cash_holds:
++        raise NativePaperRecoveryHeldError("PAPER_RECOVERY_CURRENT_COMPLETE_JOIN_REQUIRED")
++
++
+ def _joined_flat_census(observed: NativePaperRecoveryObservation) -> None:
+     """Refusal-only DATA checks after Source's physical/owner authentication."""
+     history, machine = observed.history, observed.machine
+@@ -146,11 +156,9 @@
+         or type(observed.corrected_now_ns) is not int
+         or observed.corrected_now_ns < cut.inputs.utc_ns
+         or cut.unpublished_scopes
+-        or observed.pending_effects
+-        or observed.unresolved_dispatches
+-        or observed.cash_holds
+     ):
+         raise NativePaperRecoveryUnavailableError("PAPER_RECOVERY_CURRENT_COMPLETE_JOIN_REQUIRED")
++    _require_closed_obligations(observed)
+     try:
+         _ = (*(require_binance_segment(pool.segment) for pool in cut.pools),)
+     except ValueError:
+--- a/src/trader/sys/service/paper_financial_source.py
++++ b/src/trader/sys/service/paper_financial_source.py
+@@ -115,6 +115,7 @@
+ from trader_domain.canonical_json import canonical_bytes, loads_strict
+ from trader_domain.clock import NS_PER_MS, NS_PER_S, SystemClock
+ from trader_domain.contract_family import ContractFamily, ContractVenue
++from trader_domain.exchange_models import OrderStatus
+ from trader_domain.exec_ids import DispatchKey, DispatchPurpose
+ from trader_domain.exec_journal import DispatchRecord, note_payload
+ from trader_domain.exec_machine import (
+@@ -3799,6 +3800,21 @@
+                 await self._verify_protected_primary_delivery(
+                     completed, primary.key, machine.publication_id
+                 )
++            elif (
++                applied
++                and event.execution_type != "TRADE"
++                and event.status
++                in {
++                    OrderStatus.CANCELED,
++                    OrderStatus.EXPIRED,
++                    OrderStatus.EXPIRED_IN_MATCH,
++                    OrderStatus.REJECTED,
++                }
++            ):
++                # Terminal receipts without a new fill still owe real QUERY/effect closure.
++                await self._verify_protected_primary_delivery(
++                    completed, primary.key, machine.publication_id
++                )
+         elif isinstance(event, (OrderEvent, AlgoEvent)):
+             runtime = _CHECK_SOURCE(self).bound[0].runtime()
+             if runtime is None:
+--- a/src/trader/sys/service/paper_service.py
++++ b/src/trader/sys/service/paper_service.py
+@@ -28,6 +28,7 @@
+     paper_clock,
+     paper_execution,
+     paper_financial_source,
++    paper_recovery,
+     paper_runtime,
+ )
+ from trader.sys.service.paper_financial_source import (
+@@ -74,7 +75,7 @@
+ 
+ 
+ class NativePaperServiceRecoveryHeldError(NativePaperServiceUnavailableError):
+-    """The original pristine adapter cannot qualify this persisted history."""
++    """Original persisted obligations keep startup private and unavailable."""
+ 
+ 
+ @dataclass(frozen=True, slots=True, eq=False)
+@@ -317,8 +318,14 @@
+         try:
+             deadline = inputs.clock.monotonic_ns() + self._report_wait * NS_PER_MS
+             await runtime.restore_startup_risk(deadline_ns=deadline)
+-        except NativePaperFinancialUnavailableError as failure:
+-            if str(failure) not in _PRISTINE_HOLDS:
++        except (
++            NativePaperFinancialUnavailableError,
++            paper_recovery.NativePaperRecoveryHeldError,
++        ) as failure:
++            if (
++                isinstance(failure, NativePaperFinancialUnavailableError)
++                and str(failure) not in _PRISTINE_HOLDS
++            ):
+                 raise
+             # Preserve the original refusal and stored history. No alternate
+             # restore, GENESIS, reset, synthetic facts or old approval is issued.
+--- a/tests/unit/service/test_default_paper_full_path.py
++++ b/tests/unit/service/test_default_paper_full_path.py
+@@ -33,7 +33,7 @@
+ )
+ from trader.sys.service.paper_service import NativePaperService
+ from trader_domain.canonical_json import canonical_bytes
+-from trader_domain.clock import NS_PER_MS, SystemClock
++from trader_domain.clock import NS_PER_MS, NS_PER_S, SystemClock
+ from trader_domain.exec_ids import DispatchKey, DispatchPurpose
+ from trader_domain.risk_intent import RiskBook, TradeIntent
+ from trader_domain.risk_records import plain_object
+@@ -267,6 +267,9 @@
+     # arrivals drive the original receiver to its durable terminal state.
+     execution = service._execution
+     assert execution is not None
++    runtime = service.runtime
++    assert runtime is not None
++    repository = runtime.require_started_repository()
+     key = DispatchKey(intent.intent_id, DispatchPurpose("PRIMARY"), 0, 0)
+     initial_order = execution._records.order(key)
+     assert initial_order is not None
+@@ -283,8 +286,16 @@
+         assert terminal.cumulative_quantity == 0
+         assert terminal.state is not None
+         if terminal.state.value == "EXPIRED":
+-            break
+-        assert terminal.state.value == "ACKED"
++            # Same first deadline; read actual whole-debt closure without driving progress.
++            async with asyncio.timeout((deadline_ns - clock.monotonic_ns()) / NS_PER_S):
++                async with repository.admission(RiskBook.PAPER):
++                    debts = await execution._records.pending_primary_effects(
++                        deadline_ns=deadline_ns
++                    )
++            if not debts:
++                break
++        else:
++            assert terminal.state.value == "ACKED"
+         await asyncio.sleep(0.01)
+     assert terminal.state.value == "EXPIRED"
+     return terminal

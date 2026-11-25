@@ -1,0 +1,10 @@
+complex-structure: `_joined_flat_census` is too complex (13 > 12)
+   --> src\trader\sys\service\paper_recovery.py:117:5
+    |
+117 | def _joined_flat_census(observed: NativePaperRecoveryObservation) -> None:
+    |     ^^^^^^^^^^^^^^^^^^^
+118 |     """Refusal-only DATA checks after Source's physical/owner authentication."""
+119 |     history, machine = observed.history, observed.machine
+    |
+
+Found 1 error.

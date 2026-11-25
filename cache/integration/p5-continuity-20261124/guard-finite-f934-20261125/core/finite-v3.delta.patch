@@ -1,0 +1,120 @@
+--- finite-v3.reference.py
++++ fill.candidate.py
+@@ -18,13 +18,13 @@
+ from trader.execution.engine import ExecEngine
+ from trader.execution.guard import Guard, GuardJob, GuardResult
+ from trader.risk.memory_store import InvalidCommit
++from trader.store.repos import events as events_module
+ from trader.store.repos import paper_protection as journal_module
+ from trader.store.repos.paper import PaperRepository
+-from trader.store.repos.paper_risk import PaperRiskRepository
++from trader.store.repos.paper_risk import PaperRiskEvent, PaperRiskRepository
+ from trader.sys.service import paper_financial_source as financial_module
+ from trader.sys.service import paper_protection_records as records_module
+ from trader.sys.service import paper_protection_source as source_module
+-from trader_domain import paper_protection as journal_codec
+ from trader_domain.canonical_json import loads_strict
+ from trader_domain.exec_ids import DispatchPurpose
+ from trader_domain.exec_journal import DispatchRecord
+@@ -277,24 +277,24 @@
+ 
+ 
+ def _guard_phase_codes() -> dict[CodeType, str]:
+-    """The 16 actual reached source phases; matching only, never code authentication."""
++    """Sixteen fixed current targets; matching only, never code authentication."""
+     return {
+         source_module.read_origin.__code__: "source.read_origin",
+         source_module.begin_stage.__code__: "source.begin_stage",
+-        records_module.initial_binding.__code__: "records.initial_binding",
++        events_module._outbox_payload.__code__: "events.outbox_payload",
+         Guard._run.__code__: "guard.run",
+         source_module.finish_dispatch.__code__: "source.finish_dispatch",
+-        PaperRepository._read_native_protection_checkpoint.__code__: "writer.read_checkpoint",
++        PaperRiskEvent.from_bytes.__code__: "event.from_bytes",
+         PaperRepository._sync.__code__: "repository.sync",
+         PaperRepository._consume.__code__: "repository.consume",
+         PaperRiskRepository.verify.__code__: "risk.verify",
+         journal_module.publish_checkpoint.__code__: "journal.publish_checkpoint",
+         journal_module.check_checkpoint.__code__: "journal.check_checkpoint",
+         journal_module._protection_origin_at.__code__: "journal.origin_history",
+-        journal_module._checkpoint_image.__code__: "journal.checkpoint_image",
+-        records_module.cover_bytes.__code__: "records.cover_encode",
+-        journal_codec.protection_journal_data.__code__: "journal.decode",
+-        journal_codec._protection_journal_data_full.__code__: "journal.decode_full",
++        PaperRiskEvent.to_bytes.__code__: "event.to_bytes",
++        PaperRiskRepository._advance_risk.__code__: "risk.advance",
++        PaperRiskRepository._check_risk.__code__: "risk.check",
++        PaperRiskRepository._check_setting_economic.__code__: "risk.check_setting_economic",
+     }
+ 
+ 
+@@ -454,13 +454,68 @@
+         self.observe(lambda: self._engine_result(result))
+         return result
+ 
++    def _economic_after_failure(self, error: Exception) -> None:
++        row: dict[str, object] = {
++            "kind": "first_economic_after_failure",
++            "sampling": "READ_AFTER_FAILURE_NOT_ORIGINAL_GUARD_SAMPLE",
++            "original_failed_operand": "UNKNOWN_NOT_OBSERVED",
++            "sampling_atomic": False,
++            "status": "UNKNOWN_SOURCE_FRAME",
++            "phase_task_matches": None,
++            "phase_revoked": None,
++            "caller_done": None,
++            "caller_cancelling": None,
++            "venue_locked": None,
++            "deadline_delta_ns": None,
++        }
++        traceback = error.__traceback__
++        frame: FrameType | None = None
++        values: Any = None
++        operation: Any = None
++        origin: Any = None
++        actual_task: Any = None
++        actual_venue: Any = None
++        try:
++            for _ in range(16):
++                if traceback is None:
++                    break
++                if traceback.tb_frame.f_code is self.original_economic.__code__:
++                    frame = traceback.tb_frame
++                    break
++                traceback = traceback.tb_next
++            if frame is not None:
++                values = frame.f_locals
++                operation = values.get("operation")
++                origin = values.get("origin")
++                actual_task = values.get("task")
++                actual_venue = values.get("venue")
++                row["status"] = "UNKNOWN_MISSING_LOCALS"
++                if all(
++                    value is not None for value in (operation, origin, actual_task, actual_venue)
++                ):
++                    row["phase_task_matches"] = operation.phase.task is actual_task
++                    row["phase_revoked"] = operation.phase.revoked
++                    row["caller_done"] = operation.caller.done()
++                    row["caller_cancelling"] = operation.caller.cancelling()
++                    row["venue_locked"] = actual_venue._lock.locked()
++                    # Exactly one new product Clock read, only after the original error.
++                    row["deadline_delta_ns"] = operation.deadline_ns - origin.clock.monotonic_ns()
++                    row["status"] = "COMPLETE_POST_FAILURE_SAMPLE"
++        except Exception as observation_error:  # noqa: BLE001 -- Diagnostic sample only; original error still re-raised.
++            row["status"] = "PARTIAL_SAMPLE_ERROR"
++            row["observation_error_type"] = type(observation_error).__name__
++        finally:
++            del actual_venue, actual_task, origin, operation, values, frame, traceback
++        self._append(row)
++
+     def economic(self, source: Any, venue: Any) -> Any:
+         try:
+             return self.original_economic(source, venue)
+-        except Exception:
++        except Exception as error:
+             if not self.economic_fault_seen:
+                 self.economic_fault_seen = True
+                 self.observe(lambda: self._economic_callers(source, venue))
++                self.observe(self._economic_after_failure, error)
+             raise
+ 
+     def emit(self) -> None:

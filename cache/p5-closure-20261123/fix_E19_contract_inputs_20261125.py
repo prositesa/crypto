@@ -1,0 +1,21 @@
+from pathlib import Path
+from datetime import datetime,timezone
+import hashlib,importlib.util,json
+R=Path('C:/Users/NSDAA/.codex/worktrees/d4ff/CRYPTO');C=Path('C:/Users/NSDAA/CRYPTO');A=C/'.cache/integration/p5-continuity-20261124';BASE='9c053b5e158a2eeeb8c54e23922afce2dc473b67'
+def mod(name,path):
+ s=importlib.util.spec_from_file_location(name,path);o=importlib.util.module_from_spec(s);s.loader.exec_module(o);return o
+g=mod('e19_contract_git',R/'.cache/p5-closure-20261123/checked_git_evidence.py');c=mod('e19_contract_commit',C/'_wf/codex-01a20b61/checked_commit.py')
+assert g.git(R,'rev-parse','HEAD')==BASE and not g.git(R,'status','--porcelain')
+changes={'tests/integration/execution/child_core.py':[('busy_timeout_ms=500','busy_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS')],'tests/sim/campaign_support.py':[('document["time_in_force"] = TimeInForce.IOC','document["time_in_force"] = TimeInForce("IOC")')],'tests/sim/test_campaign_ex.py':[('report.code is RiskCode.DUPLICATE_INTENT','report.code is RiskCode("RISK.DUPLICATE_INTENT")')],'tests/sim/test_campaign_rc.py':[('(ExecStatus.DUPLICATE, RiskCode.DUPLICATE_INTENT)','(ExecStatus.DUPLICATE, RiskCode("RISK.DUPLICATE_INTENT"))')],'tests/sim/test_exit_keys.py':[('document["book"] = RiskBook.LIVE','document["book"] = RiskBook("LIVE")')]}
+pending={}
+for n,rows in changes.items():
+ old=(R/n).read_text(encoding='utf-8');new=old
+ for before,after in rows:assert new.count(before)==1;new=new.replace(before,after)
+ pending[n]=new.encode('utf-8')
+for n,b in pending.items():(R/n).write_bytes(b)
+for rel,prefix in [('docs/HANDOFF.md','- **Current P5 source:**'),('docs/evidence/phase-5/report.md','Current checkpoint (')]:
+ p=R/rel;t=p.read_text(encoding='utf-8');rows=t.splitlines(keepends=True);i,=[i for i,r in enumerate(rows) if r.startswith(prefix)];rows[i]=rows[i].rstrip()+' Actual E19 static9c RED1ee4f43f preserved: one borrowed500ms Store setup wait and4 unpinned subject constants. Root changes only functional wait to existingFJW and literal enum constructors IOC/LIVE/RISK.DUPLICATE_INTENT; no product bound/expected outcome/oracle change. One assembled recheck follows upcoming measured codec source packet.\n';p.write_text(''.join(rows),encoding='utf-8',newline='\n')
+p=R/'docs/spec/mistakes-ledger.md';t=p.read_text(encoding='utf-8');t+='\n\n### P5-E19-SETUP-WAIT-AND-INDEPENDENT-INPUTS-20261125\n\nOfficial pre-gate caught a new child fixture copying a500ms product Store wait and four new unpinned enum subject constants. New real-process setup uses FUNCTIONAL_JOURNAL_WAIT_MS, while original product/handoff/protection limits remain unchanged. Construct IOC/LIVE/RISK.DUPLICATE_INTENT from independent literal schema values in new fixture/oracles; preserve every expected result. Existing automated pre-gate guards refused before runtime; original RED1ee4f43f retained.\n';p.write_text(t,encoding='utf-8',newline='\n')
+c.pipeline(R,'test: use functional child waits and independent campaign literals',[*pending,'docs/HANDOFF.md','docs/evidence/phase-5/report.md','docs/spec/mistakes-ledger.md'],None,g.runner,expected_head=BASE)
+head=g.git(R,'rev-parse','HEAD');proof={'base':BASE,'head':head,'clean':not g.git(R,'status','--porcelain'),'paths':[{'path':n,'sha256':hashlib.sha256(b).hexdigest()} for n,b in pending.items()],'product_unchanged':True,'runtime':False,'phase_acceptance':False};(A/'E19-real-child-current-20261125/contract-fixture-source-proof.json').write_text(json.dumps(proof,indent=2)+'\n')
+p=A/'current-v7.json';v=json.loads(p.read_text());assert v['p5_current_root_code_head']==BASE;v.update(p5_root_head=head,p5_current_root_code_head=head,p5_E19_contract_fixture_union=proof,updated_utc=datetime.now(timezone.utc).isoformat());v['p5_current_diagnostics'].update(all_terminal=False,recovery_join_probe={'head':'6b71ff2abf367cef6274363591c2fd23e9456198','state':'RUNNING','label':'DIAG-P5-RECOVERY-JOIN-6b71ff-FAILED2-B','source_unchanged':True});v['p5_carrier_pr'].update(head=head,push_state='COMMITTED_PUSH_PENDING');p.write_text(json.dumps(v,indent=2)+'\n');g.runner(['git','-C',str(R),'push','origin','HEAD:claude/p5-path-merge']);v=json.loads(p.read_text());v['p5_carrier_pr']['push_state']='PUSHED';p.write_text(json.dumps(v,indent=2)+'\n');print(json.dumps({'head':head,'test_paths':len(pending),'product_unchanged':True}))

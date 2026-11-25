@@ -1,0 +1,66 @@
+{
+ "label": "DIAG-P6-NATIVE-CLOSURE-7FFC-X86-20261125",
+ "tested_head": "7ffcb6346b83e25a8b8a05a65c8736aa604eb284",
+ "tested_files": {
+  "tests/unit/service/trade_portal_native_controls.py": "adcc24a03937cd4d52b2a10dd2258b75c03b419285dfcb14b744c8707eb58b40",
+  "scripts/linux_trade_portal_control.py": "52efd5e6218c63b01262a204eb36b4e71d80b6f5baf5c4b9f96c7ab424d0f5ab",
+  "tests/unit/scaffold/test_linux_trade_portal_control.py": "0e12051657c74ae9f5fe0466e8eb4db950746ae70ac44aa0029c87b90c5d5531"
+ },
+ "scope": "NATIVE_DECLARED_EXPORT_IMPORT_DOMAIN_DATA_NO_ROOT_OR_TARGET",
+ "created": true,
+ "owned_frozen_removed": true,
+ "exit": 0,
+ "receipt": {
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P6-NATIVE-CLOSURE-7FFC-X86-20261125",
+  "label": "DIAG-P6-NATIVE-CLOSURE-7FFC-X86-20261125",
+  "command": [
+   "scripts/linux_gate.py",
+   "pytest",
+   "--leg",
+   "B",
+   "--label",
+   "DIAG-P6-NATIVE-CLOSURE-7FFC-X86-20261125",
+   "--",
+   "tests/unit/scaffold/test_linux_trade_portal_control.py::test_native_fixture_imports_from_exact_declared_export_without_rest_dataset"
+  ],
+  "before": {
+   "utc": "2026-11-25T19:19:28Z",
+   "head": "7ffcb6346b83e25a8b8a05a65c8736aa604eb284",
+   "tree": "456a7278083afa8881d2b819449c5c349c0ceb46",
+   "detached": true,
+   "status_porcelain": [],
+   "tracked_files": 2895,
+   "tracked_index_sha256": "18b71f037c5d76ccde7e76e17e3699c0c786cf976206703dbb9dcf21bb6b79df"
+  },
+  "after": {
+   "utc": "2026-11-25T19:21:43Z",
+   "head": "7ffcb6346b83e25a8b8a05a65c8736aa604eb284",
+   "tree": "456a7278083afa8881d2b819449c5c349c0ceb46",
+   "detached": true,
+   "status_porcelain": [],
+   "tracked_files": 2895,
+   "tracked_index_sha256": "18b71f037c5d76ccde7e76e17e3699c0c786cf976206703dbb9dcf21bb6b79df"
+  },
+  "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+  "state": "TERMINAL",
+  "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+  "exit": 0,
+  "result_lines": [
+   "GREEN DIAG-P6-NATIVE-CLOSURE-7FFC-X86-20261125: pytest-B"
+  ],
+  "worktree_lock": "locked",
+  "child_pid": 335384
+ },
+ "after": {
+  "utc": "2026-11-25T19:21:44Z",
+  "head": "7ffcb6346b83e25a8b8a05a65c8736aa604eb284",
+  "tree": "456a7278083afa8881d2b819449c5c349c0ceb46",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2895,
+  "tracked_index_sha256": "18b71f037c5d76ccde7e76e17e3699c0c786cf976206703dbb9dcf21bb6b79df"
+ },
+ "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P6-NATIVE-CLOSURE-7FFC-X86-20261125.zip",
+ "archive_sha256": "bfbddff0f1057a5fabec5e8829d3a3cdd37a0349541ee00ae4b85f2d89de0ae5",
+ "archive_members": 8
+}

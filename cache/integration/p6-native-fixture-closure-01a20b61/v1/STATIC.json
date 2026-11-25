@@ -1,0 +1,58 @@
+{
+  "checks": [
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "check",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-native-fixture-closure-01a20b61\\v1\\ruff-cache",
+        "tests/unit/service/trade_portal_native_controls.py",
+        "scripts/linux_trade_portal_control.py",
+        "tests/unit/scaffold/test_linux_trade_portal_control.py"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "format",
+        "--check",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-native-fixture-closure-01a20b61\\v1\\ruff-cache",
+        "tests/unit/service/trade_portal_native_controls.py",
+        "scripts/linux_trade_portal_control.py",
+        "tests/unit/scaffold/test_linux_trade_portal_control.py"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-I",
+        "-m",
+        "mypy",
+        "--strict",
+        "--config-file",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-native-fixture-closure-01a20b61\\pyproject.toml",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-native-fixture-closure-01a20b61\\v1\\mypy-cache",
+        "tests/unit/service/trade_portal_native_controls.py",
+        "scripts/linux_trade_portal_control.py",
+        "tests/unit/scaffold/test_linux_trade_portal_control.py"
+      ],
+      "exit": 0
+    }
+  ],
+  "AST3": true,
+  "constructor_original_AST_and_values_exact": true,
+  "all_other_fixture_AST_inverse_exact": true,
+  "control_whole_byte_inverse_fixture_pin_only": true,
+  "all_old_test_AST_held": true,
+  "without_payload_test_import_closure_modules": 16,
+  "rest_support_unreachable_after_cut": true,
+  "pins": {
+    "tests/unit/service/trade_portal_native_controls.py": "adcc24a03937cd4d52b2a10dd2258b75c03b419285dfcb14b744c8707eb58b40",
+    "scripts/linux_trade_portal_control.py": "52efd5e6218c63b01262a204eb36b4e71d80b6f5baf5c4b9f96c7ab424d0f5ab",
+    "tests/unit/scaffold/test_linux_trade_portal_control.py": "0e12051657c74ae9f5fe0466e8eb4db950746ae70ac44aa0029c87b90c5d5531"
+  }
+}

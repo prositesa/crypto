@@ -1,0 +1,22 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/integration/execution/test_crash_kill.py::test_real_sigkill_reopens_same_full_db_without_resending[CP-1] tests/integration/execution/test_crash_kill.py::test_real_sigkill_reopens_same_full_db_without_resending[CP-2a] tests/integration/execution/test_crash_kill.py::test_real_sigkill_reopens_same_full_db_without_resending[CP-3] tests/integration/execution/test_crash_kill.py::test_real_sigkill_reopens_same_full_db_without_resending[CP-C]
+...F                                                                     [100%]
+=================================== FAILURES ===================================
+________ test_real_sigkill_reopens_same_full_db_without_resending[CP-C] ________
+tests/integration/execution/test_crash_kill.py:215: in test_real_sigkill_reopens_same_full_db_without_resending
+    run_real_case(tmp_path / "core", venue, point, serial=0)
+tests/integration/execution/test_crash_kill.py:177: in run_real_case
+    assert before["order_state"] == ("ACKED" if point is CrashPoint.CPC else before["state"])
+E   AssertionError: assert 'UNKNOWN' == 'ACKED'
+E     
+E     - ACKED
+E     + UNKNOWN
+=========================== short test summary info ============================
+FAILED tests/integration/execution/test_crash_kill.py::test_real_sigkill_reopens_same_full_db_without_resending[CP-C]
+1 failed, 3 passed in 28.07s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-25T19:16:01.425790+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 168724, "steps": {"snapshot": {"exit": 0, "seconds": 74.8, "tail": "{\"files\": 2724, \"directories\": 206, \"skipped\": 0}", "files": 2724, "directories": 206, "skipped": 0}, "install": {"exit": 0, "seconds": 2.8, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 31.4, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 3}, "deselected": 0, "failures": [{"id": "tests/integration/execution/test_crash_kill.py::test_real_sigkill_reopens_same_full_db_without_resending[CP-C]", "kind": "failed", "fingerprint": "9a4b3ec6e4e8db8afdee539dc3b5591a03e697add212dc81b6f09d6bc01df229", "lines": ["E   AssertionError: assert 'UNKNOWN' == 'ACKED'", "E", "E     - ACKED", "E     + UNKNOWN"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/integration/execution/test_crash_kill.py::test_real_sigkill_reopens_same_full_db_without_resending[CP-C]
+RED DIAG-P5-RECOVERY-03daab-CP4-B: pytest-B: 2 finding(s)

@@ -1,0 +1,71 @@
+{
+  "config": {
+    "head": "03daab15d358931a7eb8a314e5e0e6aaa2547bab",
+    "context_reference": "f934771a5f56900618d49d471c6befb02a48e98b",
+    "source": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO",
+    "test_sha256": "09cf1184c0b376addea4c4b0f24f5af615bc46755e6df918f7fc573f2692e8f4",
+    "review_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-closure-20261123\\review\\p5-financial-06f5f7.json",
+    "review_sha256": "3ee750707de155f56d472e6c1b00cfb515555ab729903536be2dc3d457713f73",
+    "review_scope_note": "Previousproduct06 C0 reused for unchanged inputs; Root directly read complete measured recovery Source3/fixture1 +wire2; SAME new source review in progress, no qualifying credit.",
+    "pg_result": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-continuity-20261124\\integrated-p5-current\\PG-P5-RECOVERY-WIRE-03daab\\result.json",
+    "expected_source_changes": [
+      "src/trader/sys/service/paper_financial_source.py",
+      "src/trader/sys/service/paper_recovery.py",
+      "src/trader/sys/service/paper_service.py"
+    ],
+    "expected_test_changes": [
+      "tests/sim/campaign_support.py",
+      "tests/sim/test_exit_keys.py",
+      "tests/unit/service/test_default_paper_full_path.py"
+    ],
+    "target": "x86",
+    "label": "DIAG-P5-RECOVERY-03daab-NEW5-B",
+    "nodes": [
+      "tests/unit/service/test_default_paper_execution.py::test_original_service_recovers_same_file_created_and_holds_sent_before_s9[SENT]",
+      "tests/unit/service/test_default_paper_full_path.py::test_default_paper_ioc_expiry_restores_same_physical_terminal_state",
+      "tests/sim/test_exit_keys.py::test_default_paper_campaign_refuses_live_before_dispatch_or_external_write",
+      "tests/sim/test_campaign_rc.py::test_rc_ft20_concurrent_duplicate_keeps_one_physical_primary",
+      "tests/sim/test_campaign_ex.py::test_ioc_same_files_recovery_preserves_terminal_and_never_resends_primary"
+    ]
+  },
+  "config_sha256": "b05d750fa4ff985743fc5c47ad11d5e7a6c9ed1e4f704bc2d1a38ce322c4208b",
+  "head": "03daab15d358931a7eb8a314e5e0e6aaa2547bab",
+  "label": "DIAG-P5-RECOVERY-03daab-NEW5-B",
+  "target": "x86",
+  "before": {
+    "utc": "2026-11-25T19:10:31Z",
+    "head": "03daab15d358931a7eb8a314e5e0e6aaa2547bab",
+    "tree": "1cbcf76b22282aa00c3f13b54c93c255afe309da",
+    "detached": true,
+    "status_porcelain": [],
+    "tracked_files": 2723,
+    "tracked_index_sha256": "0e5067fac32a5efb2b6e938492babe91a585a60b5088be3a90af781fa9f720d2"
+  },
+  "source": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO",
+  "source_state": {
+    "utc": "2026-11-25T19:10:20Z",
+    "head": "03daab15d358931a7eb8a314e5e0e6aaa2547bab",
+    "tree": "1cbcf76b22282aa00c3f13b54c93c255afe309da",
+    "detached": false,
+    "status_porcelain": [],
+    "tracked_files": 2723,
+    "tracked_index_sha256": "0e5067fac32a5efb2b6e938492babe91a585a60b5088be3a90af781fa9f720d2"
+  },
+  "source_code_equals_frozen_head": true,
+  "frozen": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P5-RECOVERY-03daab-NEW5-B",
+  "tools": {
+    "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\qualify.py": "50c090b87961a9316973973c723ccec509547ec99db4bb364457ba24c5ad6144",
+    "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\pregate.py": "15fdb4338dc02e17cba0b00d64136e00f155c1128cb9985a9556f00923d093cc",
+    "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\run_with_receipt.py": "379f315c7b9e48f7474166dace0b93d35c2c16c32ac22312f81b2e899151aec0"
+  },
+  "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+  "node": "tests/unit/service/test_native_paper_fill_protection.py::test_delayed_fill_reaches_durable_cover_or_flat",
+  "nodes": [
+    "tests/unit/service/test_default_paper_execution.py::test_original_service_recovers_same_file_created_and_holds_sent_before_s9[SENT]",
+    "tests/unit/service/test_default_paper_full_path.py::test_default_paper_ioc_expiry_restores_same_physical_terminal_state",
+    "tests/sim/test_exit_keys.py::test_default_paper_campaign_refuses_live_before_dispatch_or_external_write",
+    "tests/sim/test_campaign_rc.py::test_rc_ft20_concurrent_duplicate_keeps_one_physical_primary",
+    "tests/sim/test_campaign_ex.py::test_ioc_same_files_recovery_preserves_terminal_and_never_resends_primary"
+  ],
+  "router_reason": "Root-authorized exact-source changed controls or before/after performance measurement with actual router load. Explicit source/test delta pinned; original5s/6s and bounded observer overhead NOT_ISOLATED. No phase/native qualification."
+}

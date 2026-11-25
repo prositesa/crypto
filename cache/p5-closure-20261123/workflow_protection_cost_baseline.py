@@ -64,7 +64,7 @@ def main():
         state=wf.receipt.ident(source)
         assert not state['status_porcelain']
         guard.runner(['git','-C',str(source),'merge-base','--is-ancestor',head,state['head']])
-        assert not guard.git(source,'diff',head,state['head'],'--','src','tests','scripts'),'Source successor changes code, not only documentation'
+        assert not guard.git(source,'diff',head,state['head'],'--','.',':(exclude)docs/**'),'Source successor changes tracked non-documentation inputs'
         context_reference=config.get('context_reference',BASE)
         assert re.fullmatch('[0-9a-f]{40}',context_reference)
         guard.runner(['git','-C',str(source),'rev-parse','--verify',context_reference+'^{commit}'])
@@ -72,6 +72,9 @@ def main():
         expected_test_changes=config.get('expected_test_changes',[NODE.split('::')[0]])
         assert guard.git(source,'diff','--name-only',context_reference,head,'--','src','scripts').splitlines()==sorted(expected_source_changes)
         assert guard.git(source,'diff','--name-only',context_reference,head,'--','tests').splitlines()==sorted(expected_test_changes)
+        actual_non_docs=guard.git(source,'diff','--name-only',context_reference,head,'--','.',':(exclude)docs/**').splitlines()
+        expected_non_docs=sorted(expected_source_changes+expected_test_changes+config.get('expected_other_tracked_changes',[]))
+        assert actual_non_docs==expected_non_docs,'Whole tracked delta includes undeclared deploy/config/instruction inputs'
         assert hashlib.sha256((source/NODE.split('::')[0]).read_bytes()).hexdigest()==config['test_sha256']
         review=Path(config['review_path'])
         review_bytes=review.read_bytes()

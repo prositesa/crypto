@@ -1,0 +1,11 @@
+from pathlib import Path
+import hashlib,importlib.util,json,subprocess,sys
+R=Path('C:/Users/NSDAA/.codex/worktrees/d4ff/CRYPTO');C=Path('C:/Users/NSDAA/CRYPTO');A=C/'.cache/integration/p5-continuity-20261124';H='f934771a5f56900618d49d471c6befb02a48e98b';BASE='a20aadea3d71b21a8c4e0c8345d861dabd6e3eae';D=A/'codec-E19-current-f93477-20261125';D.mkdir(exist_ok=False)
+s=importlib.util.spec_from_file_location('codec_e19_config_git',R/'.cache/p5-closure-20261123/checked_git_evidence.py');g=importlib.util.module_from_spec(s);s.loader.exec_module(g)
+review=C/'.cache/p5-closure-20261123/review/p5-financial-06f5f7.json';sha=hashlib.sha256(review.read_bytes()).hexdigest();assert sha=='3ee750707de155f56d472e6c1b00cfb515555ab729903536be2dc3d457713f73'
+tests=g.git(R,'diff','--name-only',BASE,H,'--','tests').splitlines();assert len(tests)==10
+common={'head':H,'context_reference':BASE,'source':str(R),'test_sha256':hashlib.sha256((R/'tests/unit/service/test_native_paper_fill_protection.py').read_bytes()).hexdigest(),'review_path':str(review),'review_sha256':sha,'review_scope_note':'Exact product06f5 C0 retained; only AST-identical child layout successor afterward. Root directread nine E19test-only paths; wholecampaignreview/runtime pending. Diagnostic only.','pg_result':str(A/'integrated-p5-current/PG-P5-E19-CODEC-f93477/result.json'),'expected_source_changes':['src/trader/store/repos/paper_risk.py'],'expected_test_changes':tests}
+nodes=['tests/unit/store/test_paper_risk_constructed_replay.py','tests/integration/execution/test_crash_kill.py::test_real_sigkill_reopens_same_full_db_without_resending[CP-2b]','tests/sim/test_exit_keys.py::test_default_paper_campaign_refuses_live_before_dispatch_or_external_write']
+for suffix,target,paths in [('NEW3-B','x86',nodes),('NB','test3',['tests/unit/service/test_native_paper_fill_protection.py::test_delayed_fill_reaches_durable_cover_or_flat'])]:
+ value=dict(common,label='DIAG-P5-CODEC-E19-f93477-'+suffix,target=target,nodes=paths);p=D/(suffix+'.json');p.write_text(json.dumps(value,indent=2)+'\n');subprocess.run([sys.executable,'-I',str(R/'.cache/p5-closure-20261123/workflow_protection_cost_baseline.py'),'prepare',str(p)],check=True)
+print(json.dumps({'head':H,'x86_new_cases':3,'known_S9_dependent_RC_EX_not_replayed':True,'native':'original unprofiled5s cover'}))

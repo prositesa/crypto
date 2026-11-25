@@ -1,0 +1,132 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/service/test_default_paper_execution.py::test_original_service_recovers_same_file_created_and_holds_sent_before_s9[SENT] tests/unit/service/test_default_paper_full_path.py::test_default_paper_ioc_expiry_restores_same_physical_terminal_state tests/sim/test_exit_keys.py::test_default_paper_campaign_refuses_live_before_dispatch_or_external_write tests/sim/test_campaign_rc.py::test_rc_ft20_concurrent_duplicate_keeps_one_physical_primary tests/sim/test_campaign_ex.py::test_ioc_same_files_recovery_preserves_terminal_and_never_resends_primary
+.F..F                                                                    [100%]
+=================================== FAILURES ===================================
+_____ test_default_paper_ioc_expiry_restores_same_physical_terminal_state ______
+tests/unit/service/test_default_paper_full_path.py:390: in test_default_paper_ioc_expiry_restores_same_physical_terminal_state
+    run_async(scenario())
+tests/unit/marketdata/support.py:150: in run_async
+    return asyncio.run(coroutine)
+           ^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_default_paper_full_path.py:388: in scenario
+    await _restart_same_files(initial, monkeypatch, before_close, machine)
+tests/unit/service/test_default_paper_full_path.py:233: in _restart_same_files
+    restored = await restart.start_paper()
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/execution_bootstrap.py:310: in start_paper
+    return await asyncio.shield(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/execution_bootstrap.py:423: in _start_paper
+    return await self._observe_paper_service(service, deadline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/execution_bootstrap.py:442: in _observe_paper_service
+    await service.start_execution()
+src/trader/sys/service/paper_service.py:422: in start_execution
+    await owner.start()
+src/trader/sys/service/paper_execution.py:317: in start
+    await asyncio.shield(self._startup)
+src/trader/sys/service/paper_execution.py:334: in _start
+    await self._start_market(deadline)
+src/trader/sys/service/paper_execution.py:366: in _start_market
+    await self._observe_market(deadline)
+src/trader/sys/service/paper_execution.py:447: in _observe_market
+    result = await self._financial.refresh_market(self._runtime, deadline_ns=deadline_ns)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_financial_source.py:2200: in refresh_market
+    return await self._observe_market(runtime, deadline_ns=deadline_ns, route="PRIMARY")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_financial_source.py:2292: in _observe_market
+    raise outcome.error
+src/trader/sys/service/paper_financial_source.py:2524: in _run_market
+    outcome.value = await operation.binding.venue.refresh()
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/adapters/paper/venue.py:744: in refresh
+    cores, records = self._prepare(before, clock, plan)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/adapters/paper/venue.py:684: in _prepare
+    observation = self.market.observation(
+src/trader/adapters/paper/market.py:115: in observation
+    raise ValueError("book identity regressed")
+E   ValueError: book identity regressed
+__ test_ioc_same_files_recovery_preserves_terminal_and_never_resends_primary ___
+tests/sim/test_campaign_ex.py:47: in test_ioc_same_files_recovery_preserves_terminal_and_never_resends_primary
+    asyncio.run(scenario())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/sim/test_campaign_ex.py:37: in scenario
+    async with reopened(actual, monkeypatch) as restored:
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:214: in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+tests/sim/campaign_support.py:175: in reopened
+    async with started((rig, streams, settings, store), monkeypatch) as case:
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:214: in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+tests/sim/campaign_support.py:144: in started
+    runtime = await bootstrap.start_paper()
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/execution_bootstrap.py:310: in start_paper
+    return await asyncio.shield(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/execution_bootstrap.py:423: in _start_paper
+    return await self._observe_paper_service(service, deadline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/execution_bootstrap.py:442: in _observe_paper_service
+    await service.start_execution()
+src/trader/sys/service/paper_service.py:422: in start_execution
+    await owner.start()
+src/trader/sys/service/paper_execution.py:317: in start
+    await asyncio.shield(self._startup)
+src/trader/sys/service/paper_execution.py:334: in _start
+    await self._start_market(deadline)
+src/trader/sys/service/paper_execution.py:366: in _start_market
+    await self._observe_market(deadline)
+src/trader/sys/service/paper_execution.py:447: in _observe_market
+    result = await self._financial.refresh_market(self._runtime, deadline_ns=deadline_ns)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_financial_source.py:2200: in refresh_market
+    return await self._observe_market(runtime, deadline_ns=deadline_ns, route="PRIMARY")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_financial_source.py:2292: in _observe_market
+    raise outcome.error
+src/trader/sys/service/paper_financial_source.py:2524: in _run_market
+    outcome.value = await operation.binding.venue.refresh()
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/adapters/paper/venue.py:744: in refresh
+    cores, records = self._prepare(before, clock, plan)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/adapters/paper/venue.py:684: in _prepare
+    observation = self.market.observation(
+src/trader/adapters/paper/market.py:115: in observation
+    raise ValueError("book identity regressed")
+E   ValueError: book identity regressed
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_default_paper_full_path.py::test_default_paper_ioc_expiry_restores_same_physical_terminal_state
+FAILED tests/sim/test_campaign_ex.py::test_ioc_same_files_recovery_preserves_terminal_and_never_resends_primary
+2 failed, 3 passed in 144.83s (0:02:24)
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-25T19:16:00.282402+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 474696, "steps": {"snapshot": {"exit": 0, "seconds": 75.9, "tail": "{\"files\": 2724, \"directories\": 206, \"skipped\": 0}", "files": 2724, "directories": 206, "skipped": 0}, "install": {"exit": 0, "seconds": 2.8, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 149.0, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 2, "passed": 3}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_default_paper_full_path.py::test_default_paper_ioc_expiry_restores_same_physical_terminal_state", "kind": "failed", "fingerprint": "3f709691e5bb800237f47e0055b79f3adfbdf1d594f95fbf4e16884a363ffb43", "lines": ["E   ValueError: book identity regressed"]}, {"id": "tests/sim/test_campaign_ex.py::test_ioc_same_files_recovery_preserves_terminal_and_never_resends_primary", "kind": "failed", "fingerprint": "3f709691e5bb800237f47e0055b79f3adfbdf1d594f95fbf4e16884a363ffb43", "lines": ["E   ValueError: book identity regressed"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/service/test_default_paper_full_path.py::test_default_paper_ioc_expiry_restores_same_physical_terminal_state
+  - failed: tests/sim/test_campaign_ex.py::test_ioc_same_files_recovery_preserves_terminal_and_never_resends_primary
+RED DIAG-P5-RECOVERY-03daab-NEW5-B: pytest-B: 3 finding(s)

@@ -1,0 +1,172 @@
+LINUX-GATE-PRECONDITION-RECORD {"case":"core-trade-portal","census":{"format":"linux-gate.precondition-census.v1","purpose":"control","raw":{"adv12":{"mounted":[],"production":["ABSENT","ABSENT","ABSENT"]},"caps":{"CapAmb":0,"CapBnd":274877906943,"CapEff":274877906943,"CapInh":0,"CapPrm":274877906943,"NoNewPrivs":0},"container":{"boot_id":"bf5edb1e-b251-441e-b85f-64aefc464634","machine":"aarch64","namespaces":{"format":"linux-gate.native-namespace-view.v1","mandatory":{"mnt":{"dev":4,"ino":4026533653},"pid":{"dev":4,"ino":4026533655},"user":{"dev":4,"ino":4026533305}},"time_interface":{"paths":["ns/time","ns/time_for_children","timens_offsets"],"state":"LSTAT_ABSENT"}},"nodename":"trader-test"},"credentials":{"gid":[0,0,0],"group_count":1,"groups":[0],"uid":[0,0,0]},"paths":{"/":["d",0,0,493],"/data":["d",1000,1000,488,"ABSENT"],"/opt":["d",0,0,493],"/run":["d",0,0,493],"/usr":["d",0,0,493],"/usr/local":["d",0,0,493],"/usr/local/lib":["d",0,0,493]},"prefixes":{"/opt/bootstrap":"ABSENT","/opt/sbox-bootstrap":"ABSENT","/opt/wheels":"ABSENT","/run/sbox-local":"ABSENT","/run/trader-image-control":"ABSENT","/run/trader-sbox-channel":"ABSENT","/usr/local/lib/trader-vps":"ABSENT"},"uids":[]},"words":{"adv12_mounts":"ABSENT","adv12_production":"ABSENT","caps_drop":"PRESENT","caps_required":"PRESENT","container":"TRADER_TEST","credentials":"ROOT","data_acl":"ABSENT","data_search_capped":"DENIED","groups":"ROOT_ONLY","prefix_metadata":"ABSENT","prefix_parents":"ROOT_SAFE","prefixes":"ABSENT","uids_adv12":"ABSENT","uids_role":"ABSENT"}},"census_sha256":"b059ce53331f250407246ba12a515ec95b44e999a139570020959ede5a65998e","control_sha256":"c6dd052026b5c95a349cb15540ec9ff5f98cbc9b9fb201a440478c5b220d0930","declaration_sha256":"43739c7fb906949e4cb5f2526764fd7688cf4d6f95e6128b2d452b885305a6b1","declared":{"caps_drop":["PRESENT"],"caps_required":["PRESENT"],"container":["TRADER_TEST"],"credentials":["ROOT"],"prefix_parents":["ROOT_SAFE"]},"enforced":[],"format":"linux-gate.precondition-record.v1","linux_gate_sha256":"5861c7f2d0528943258f99a015deb18ed8f0c94f1a08a4d5d1fc2f47737f8d96","mode":"RECORD_ONLY","native":{"adv12_production":"UNSAMPLED","prefix_parents":"ROOT_SAFE","uids_adv12":"UNSAMPLED","uids_role":"UNSAMPLED"},"program_sha256":"dd8e03dc1100e17c45021d7baba42f121da81f4583051aef31c4bbc24eb83e9c","purpose":"control","recorded_refusals":[],"refusals":[],"run":"DIAG-P6-CORE-PORTAL-4177-TEST-20261125--role-a6bda98a39fe0c1385dd7139926728f4","site":"control-before-fence","verdict":"ADMITTED"}
+Looking in links: /opt/wheels/safebox
+Processing /opt/wheels/safebox/cffi-2.1.1-cp314-cp314-manylinux2014_aarch64.manylinux_2_17_aarch64.whl (from -r /opt/wheels/safebox.lock (line 18))
+Processing /opt/wheels/safebox/cryptography-50.0.2-cp311-abi3-manylinux_2_34_aarch64.whl (from -r /opt/wheels/safebox.lock (line 23))
+Processing /opt/wheels/safebox/pycparser-3.0-py3-none-any.whl (from -r /opt/wheels/safebox.lock (line 27))
+Processing /opt/wheels/safebox/websockets-17.2-cp314-cp314-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl (from -r /opt/wheels/safebox.lock (line 31))
+Installing collected packages: websockets, pycparser, cryptography, cffi
+
+Successfully installed cffi-2.1.1 cryptography-50.0.2 pycparser-3.0 websockets-17.2
+Processing /opt/bootstrap/trader_safebox_bootstrap-0-py3-none-any.whl
+Installing collected packages: trader-safebox-bootstrap
+Successfully installed trader-safebox-bootstrap-0
+VALIDATED_PUBLIC_DEFAULT_REPORT {"actual_https_leaf_sha256":"3ee16cd05e6be16453061a8f76687372b251f130139bb15125c211883e8c31d2","actual_issuer_uid":1010,"actual_portal_uid":1002,"caps":{"CapBnd":274877906943,"CapEff":274877906943,"CapPrm":274877906943},"inflight_cancel":{"control":{"actual_worker_socket":{"observed_mono_ns":367708898415500,"original_deadline_ns":367738346581686,"socket_fd":3,"socket_inode":3194542,"worker_pid":6534,"worker_start_ticks":36770834},"observations":{"events":[{"event":"worker_launch_entered","mono_ns":367708346918829},{"event":"worker_fork_returned_upper","mono_ns":367708350788310},{"event":"worker_retirement_requested","mono_ns":367708932607865},{"event":"worker_reap_drain_fd_complete","mono_ns":367709016449333},{"event":"owner_close_complete","mono_ns":367709016472293}],"format":"trader.portal-tls-observations.v1","recording_failed":false,"unmeasured":["durable_pair_readback_confirmed","sealed_bundle_entered","sealed_bundle_lease_registered","portal_birth_transfer_entered_upper","portal_birth_transfer_fd_complete"]},"owner_cleanup_complete":true,"production_budgets":null,"root_tls_absent":true,"terminal_mono_ns":367709027834686,"wait_status":9,"worker_reaped_sigkill":true},"issuer_continue":{"issuer_pid":6498,"observed_mono_ns":367709091055853,"signal":18},"issuer_stop":{"issuer_pid":6498,"observed_mono_ns":367707511836888,"signal":19}},"installed_image_accepted":false,"native_inflight_cancel_accepted":false,"native_renewal_calendar_accepted":false,"owner":{"calendar_not_elapsed":true,"caps":{"CapBnd":274877906943,"CapEff":274877906943,"CapPrm":274877906943},"default_none_held":true,"generation":"a4a547bdb3f6de9759da55492f017af6","installed_image_accepted":false,"leaf_sha256":"3ee16cd05e6be16453061a8f76687372b251f130139bb15125c211883e8c31d2","not_after_ns":1827169412000000000,"observations":{"events":[{"event":"worker_launch_entered","mono_ns":367709935226330},{"event":"worker_fork_returned_upper","mono_ns":367709939247557},{"event":"worker_reap_drain_fd_complete","mono_ns":367711083305981},{"event":"durable_pair_readback_confirmed","mono_ns":367711404936044},{"event":"sealed_bundle_entered","mono_ns":367739942580596},{"event":"sealed_bundle_lease_registered","mono_ns":367739947880423},{"event":"portal_birth_transfer_entered_upper","mono_ns":367739951647505},{"event":"portal_birth_transfer_fd_complete","mono_ns":367739951720958},{"event":"sealed_bundle_entered","mono_ns":367745318049886},{"event":"sealed_bundle_lease_registered","mono_ns":367745323998426},{"event":"portal_birth_transfer_entered_upper","mono_ns":367745327676683},{"event":"portal_birth_transfer_fd_complete","mono_ns":367745327740162},{"event":"owner_close_complete","mono_ns":367750638478673},{"event":"owner_close_complete","mono_ns":367750651684168}],"format":"trader.portal-tls-observations.v1","recording_failed":false,"unmeasured":["worker_retirement_requested"]},"original_supervisor_watch":true,"owner_cleanup_complete":true,"production_budgets":null,"scope":"verified-bound-native-mechanism-only","started_mono_ns":367709932338772,"terminal_mono_ns":367750662243795},"portal_original_watch_restart":true,"production_budgets":null,"retained_ca_restart":true,"scope":"verified-bound-native-mechanism-only"}
+Traceback (most recent call last):
+  File "/run/trader-trade-portal-control/source/scripts/linux_trade_portal_control.py", line 1738, in <module>
+    _child(sys.argv[1].removeprefix("--"))
+    ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/run/trader-trade-portal-control/source/scripts/linux_trade_portal_control.py", line 967, in _child
+    fixture = importlib.import_module("tests.unit.service.trade_portal_native_controls")
+  File "/usr/local/lib/python3.14/importlib/__init__.py", line 88, in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen importlib._bootstrap>", line 1406, in _gcd_import
+  File "<frozen importlib._bootstrap>", line 1371, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1342, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 938, in _load_unlocked
+  File "<frozen importlib._bootstrap_external>", line 763, in exec_module
+  File "<frozen importlib._bootstrap>", line 491, in _call_with_frames_removed
+  File "/run/trader-trade-portal-control/source/tests/unit/service/trade_portal_native_controls.py", line 28, in <module>
+    from tests.unit.binance_market.test_trade_display_rest import _payload as ticker_payload
+  File "/run/trader-trade-portal-control/source/tests/unit/binance_market/test_trade_display_rest.py", line 9, in <module>
+    from tests.unit.binance_market.rest_support import LoopbackMarket, loopback_market
+  File "/run/trader-trade-portal-control/source/tests/unit/binance_market/rest_support.py", line 60, in <module>
+    KNOWN_FIXTURES: Final = frozenset(path.name for path in DATA_DIR.iterdir() if path.is_file())
+                                                            ~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.14/pathlib/__init__.py", line 836, in iterdir
+    with os.scandir(root_dir) as scandir_it:
+         ~~~~~~~~~~^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/run/trader-trade-portal-control/source/tests/unit/binance_market/rest_data'
+Traceback (most recent call last):
+  File "/run/trader-trade-portal-control/source/scripts/linux_trade_portal_control.py", line 1738, in <module>
+    _child(sys.argv[1].removeprefix("--"))
+    ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/run/trader-trade-portal-control/source/scripts/linux_trade_portal_control.py", line 967, in _child
+    fixture = importlib.import_module("tests.unit.service.trade_portal_native_controls")
+  File "/usr/local/lib/python3.14/importlib/__init__.py", line 88, in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen importlib._bootstrap>", line 1406, in _gcd_import
+  File "<frozen importlib._bootstrap>", line 1371, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1342, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 938, in _load_unlocked
+  File "<frozen importlib._bootstrap_external>", line 763, in exec_module
+  File "<frozen importlib._bootstrap>", line 491, in _call_with_frames_removed
+  File "/run/trader-trade-portal-control/source/tests/unit/service/trade_portal_native_controls.py", line 28, in <module>
+    from tests.unit.binance_market.test_trade_display_rest import _payload as ticker_payload
+  File "/run/trader-trade-portal-control/source/tests/unit/binance_market/test_trade_display_rest.py", line 9, in <module>
+    from tests.unit.binance_market.rest_support import LoopbackMarket, loopback_market
+  File "/run/trader-trade-portal-control/source/tests/unit/binance_market/rest_support.py", line 60, in <module>
+    KNOWN_FIXTURES: Final = frozenset(path.name for path in DATA_DIR.iterdir() if path.is_file())
+                                                            ~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.14/pathlib/__init__.py", line 836, in iterdir
+    with os.scandir(root_dir) as scandir_it:
+         ~~~~~~~~~~^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/run/trader-trade-portal-control/source/tests/unit/binance_market/rest_data'
+Traceback (most recent call last):
+  File "/run/trader-trade-portal-control/source/scripts/linux_trade_portal_control.py", line 1738, in <module>
+    _child(sys.argv[1].removeprefix("--"))
+    ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/run/trader-trade-portal-control/source/scripts/linux_trade_portal_control.py", line 967, in _child
+    fixture = importlib.import_module("tests.unit.service.trade_portal_native_controls")
+  File "/usr/local/lib/python3.14/importlib/__init__.py", line 88, in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen importlib._bootstrap>", line 1406, in _gcd_import
+  File "<frozen importlib._bootstrap>", line 1371, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1342, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 938, in _load_unlocked
+  File "<frozen importlib._bootstrap_external>", line 763, in exec_module
+  File "<frozen importlib._bootstrap>", line 491, in _call_with_frames_removed
+  File "/run/trader-trade-portal-control/source/tests/unit/service/trade_portal_native_controls.py", line 28, in <module>
+    from tests.unit.binance_market.test_trade_display_rest import _payload as ticker_payload
+  File "/run/trader-trade-portal-control/source/tests/unit/binance_market/test_trade_display_rest.py", line 9, in <module>
+    from tests.unit.binance_market.rest_support import LoopbackMarket, loopback_market
+  File "/run/trader-trade-portal-control/source/tests/unit/binance_market/rest_support.py", line 60, in <module>
+    KNOWN_FIXTURES: Final = frozenset(path.name for path in DATA_DIR.iterdir() if path.is_file())
+                                                            ~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.14/pathlib/__init__.py", line 836, in iterdir
+    with os.scandir(root_dir) as scandir_it:
+         ~~~~~~~~~~^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/run/trader-trade-portal-control/source/tests/unit/binance_market/rest_data'
+  | ExceptionGroup: retirement (1 sub-exception)
+  +-+---------------- 1 ----------------
+    | Traceback (most recent call last):
+    |   File "/scratch/linux-gate-installed-role/DIAG-P6-CORE-PORTAL-4177-TEST-20261125--role-a6bda98a39fe0c1385dd7139926728f4/source/work/scripts/linux_trade_portal_control.py", line 1215, in _retire_graph
+    |     data.retire_fresh_prefix(prefix, custody, cleanup, uid)
+    |     ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/scratch/linux-gate-installed-role/DIAG-P6-CORE-PORTAL-4177-TEST-20261125--role-a6bda98a39fe0c1385dd7139926728f4/source/work/scripts/linux_trade_portal_data.py", line 869, in retire_fresh_prefix
+    |     _retire_closed_prefix_fd(
+    |     ~~~~~~~~~~~~~~~~~~~~~~~~^
+    |         prefix.fd,
+    |         ^^^^^^^^^^
+    |     ...<3 lines>...
+    |         prepare=_prepare_retirement_directory,
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |     )
+    |     ^
+    |   File "/scratch/linux-gate-installed-role/DIAG-P6-CORE-PORTAL-4177-TEST-20261125--role-a6bda98a39fe0c1385dd7139926728f4/source/work/scripts/linux_trade_portal_data.py", line 833, in _retire_closed_prefix_fd
+    |     ).run()
+    |       ~~~^^
+    |   File "/scratch/linux-gate-installed-role/DIAG-P6-CORE-PORTAL-4177-TEST-20261125--role-a6bda98a39fe0c1385dd7139926728f4/source/work/scripts/linux_trade_portal_data.py", line 818, in run
+    |     raise primary
+    |   File "/scratch/linux-gate-installed-role/DIAG-P6-CORE-PORTAL-4177-TEST-20261125--role-a6bda98a39fe0c1385dd7139926728f4/source/work/scripts/linux_trade_portal_data.py", line 812, in run
+    |     self.walk(self.root, (), removing=True, edges=[])
+    |     ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/scratch/linux-gate-installed-role/DIAG-P6-CORE-PORTAL-4177-TEST-20261125--role-a6bda98a39fe0c1385dd7139926728f4/source/work/scripts/linux_trade_portal_data.py", line 792, in walk
+    |     self._child(directory, name, path, row, removing=removing, edges=edges)
+    |     ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/scratch/linux-gate-installed-role/DIAG-P6-CORE-PORTAL-4177-TEST-20261125--role-a6bda98a39fe0c1385dd7139926728f4/source/work/scripts/linux_trade_portal_data.py", line 759, in _child
+    |     self.walk(child, path, removing=removing, edges=child_edges)
+    |     ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/scratch/linux-gate-installed-role/DIAG-P6-CORE-PORTAL-4177-TEST-20261125--role-a6bda98a39fe0c1385dd7139926728f4/source/work/scripts/linux_trade_portal_data.py", line 792, in walk
+    |     self._child(directory, name, path, row, removing=removing, edges=edges)
+    |     ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/scratch/linux-gate-installed-role/DIAG-P6-CORE-PORTAL-4177-TEST-20261125--role-a6bda98a39fe0c1385dd7139926728f4/source/work/scripts/linux_trade_portal_data.py", line 759, in _child
+    |     self.walk(child, path, removing=removing, edges=child_edges)
+    |     ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/scratch/linux-gate-installed-role/DIAG-P6-CORE-PORTAL-4177-TEST-20261125--role-a6bda98a39fe0c1385dd7139926728f4/source/work/scripts/linux_trade_portal_data.py", line 784, in walk
+    |     self.active()
+    |     ~~~~~~~~~~~^^
+    |   File "/scratch/linux-gate-installed-role/DIAG-P6-CORE-PORTAL-4177-TEST-20261125--role-a6bda98a39fe0c1385dd7139926728f4/source/work/scripts/linux_trade_portal_data.py", line 872, in <lambda>
+    |     active=lambda: custody._role_active(timer),  # noqa: SLF001 -- Existing native resource timer.
+    |                    ~~~~~~~~~~~~~~~~~~~~^^^^^^^
+    |   File "/scratch/linux-gate-installed-role/DIAG-P6-CORE-PORTAL-4177-TEST-20261125--role-a6bda98a39fe0c1385dd7139926728f4/source/work/scripts/linux_si9_root_control.py", line 996, in _role_active
+    |     raise ControlError("SBOX_ROLE_DEADLINE_EXPIRED")
+    | _governed_installed_role_control.ControlError: SBOX_ROLE_DEADLINE_EXPIRED
+    +------------------------------------
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/scratch/linux-gate-installed-role/DIAG-P6-CORE-PORTAL-4177-TEST-20261125--role-a6bda98a39fe0c1385dd7139926728f4/source/work/scripts/linux_gate.py", line 12849, in <module>
+    raise SystemExit(main())
+                     ~~~~^^
+  File "/scratch/linux-gate-installed-role/DIAG-P6-CORE-PORTAL-4177-TEST-20261125--role-a6bda98a39fe0c1385dd7139926728f4/source/work/scripts/linux_gate.py", line 12800, in main
+    return _dispatch(args)
+  File "/scratch/linux-gate-installed-role/DIAG-P6-CORE-PORTAL-4177-TEST-20261125--role-a6bda98a39fe0c1385dd7139926728f4/source/work/scripts/linux_gate.py", line 12731, in _dispatch
+    return handler(args)
+  File "/scratch/linux-gate-installed-role/DIAG-P6-CORE-PORTAL-4177-TEST-20261125--role-a6bda98a39fe0c1385dd7139926728f4/source/work/scripts/linux_gate.py", line 12708, in <lambda>
+    "router-role-inner": lambda args: router_role_inner_main(args.run),
+                                      ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "/scratch/linux-gate-installed-role/DIAG-P6-CORE-PORTAL-4177-TEST-20261125--role-a6bda98a39fe0c1385dd7139926728f4/source/work/scripts/linux_gate.py", line 9436, in router_role_inner_main
+    report = _root_role_case(module, job.root_control, fence, scope)
+  File "/scratch/linux-gate-installed-role/DIAG-P6-CORE-PORTAL-4177-TEST-20261125--role-a6bda98a39fe0c1385dd7139926728f4/source/work/scripts/linux_gate.py", line 9330, in _root_role_case
+    report = cast("dict[str, Any]", _trade_portal_control_module().run())
+                                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/scratch/linux-gate-installed-role/DIAG-P6-CORE-PORTAL-4177-TEST-20261125--role-a6bda98a39fe0c1385dd7139926728f4/source/work/scripts/linux_trade_portal_control.py", line 1521, in run
+    window_report = _retire_graph(
+        custody,
+    ...<11 lines>...
+        default_layout=default_layout,
+    )
+  File "/scratch/linux-gate-installed-role/DIAG-P6-CORE-PORTAL-4177-TEST-20261125--role-a6bda98a39fe0c1385dd7139926728f4/source/work/scripts/linux_trade_portal_control.py", line 1271, in _retire_graph
+    raise primary from BaseExceptionGroup("retirement", errors)
+  File "/scratch/linux-gate-installed-role/DIAG-P6-CORE-PORTAL-4177-TEST-20261125--role-a6bda98a39fe0c1385dd7139926728f4/source/work/scripts/linux_trade_portal_control.py", line 1504, in run
+    require(custody._wait(pid, 3) == 0)  # noqa: SLF001 -- Original protected native FD/child/prefix custody primitive.
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/scratch/linux-gate-installed-role/DIAG-P6-CORE-PORTAL-4177-TEST-20261125--role-a6bda98a39fe0c1385dd7139926728f4/source/work/scripts/linux_trade_portal_control.py", line 717, in require
+    raise RuntimeError("TRADE_PORTAL_NATIVE_REFUSED")
+RuntimeError: TRADE_PORTAL_NATIVE_REFUSED
+TRADE_PORTAL_RETIREMENT_UNCONFIRMED
+ControlError

@@ -1,0 +1,94 @@
+{
+  "base": "f934771a5f56900618d49d471c6befb02a48e98b",
+  "mode": "DIAGNOSTIC_OVERLAY_NEVER_ACCEPTANCE_OR_PRODUCT_MERGE",
+  "whole_module_inverse_to_finite_v3_exact": true,
+  "composed_original_acceptance_inverse_exact": true,
+  "permanent_original_helper_subject_asts_held": [
+    "_wrong_money_request",
+    "_assert_durable_reducing_bindings",
+    "_assert_normal_cover",
+    "test_delayed_fill_reaches_durable_cover_or_flat"
+  ],
+  "original_plan_submit_nested_delegates_asts_held": true,
+  "finite_monitor_and_thread_class_asts_exact": true,
+  "all_other_finite_diagnostic_method_asts_exact": true,
+  "unit": {
+    "sha256": "525f714de05c30118bba4275c4bb2b572c901f67578712afdf02d1256b253d6e",
+    "actual_prior_pass_archive_prefix": "77b04dab",
+    "status": "REUSED_EXACT_MONITOR_CONTRACT_AND_UNIT_NO_REPLAY"
+  },
+  "targets": [
+    "source_module.read_origin.__code__: source.read_origin",
+    "source_module.begin_stage.__code__: source.begin_stage",
+    "events_module._outbox_payload.__code__: events.outbox_payload",
+    "Guard._run.__code__: guard.run",
+    "source_module.finish_dispatch.__code__: source.finish_dispatch",
+    "PaperRiskEvent.from_bytes.__code__: event.from_bytes",
+    "PaperRepository._sync.__code__: repository.sync",
+    "PaperRepository._consume.__code__: repository.consume",
+    "PaperRiskRepository.verify.__code__: risk.verify",
+    "journal_module.publish_checkpoint.__code__: journal.publish_checkpoint",
+    "journal_module.check_checkpoint.__code__: journal.check_checkpoint",
+    "journal_module._protection_origin_at.__code__: journal.origin_history",
+    "PaperRiskEvent.to_bytes.__code__: event.to_bytes",
+    "PaperRiskRepository._advance_risk.__code__: risk.advance",
+    "PaperRiskRepository._check_risk.__code__: risk.check",
+    "PaperRiskRepository._check_setting_economic.__code__: risk.check_setting_economic"
+  ],
+  "rotation": {
+    "cap": 16,
+    "reason": "original monitor refuses >16; preserve class unchanged",
+    "removed": [
+      "records.initial_binding",
+      "writer.read_checkpoint",
+      "journal.checkpoint_image",
+      "records.cover_encode",
+      "journal.decode",
+      "journal.decode_full"
+    ],
+    "added": [
+      "events.outbox_payload",
+      "event.from_bytes",
+      "event.to_bytes",
+      "risk.advance",
+      "risk.check",
+      "risk.check_setting_economic"
+    ]
+  },
+  "caps_held": {
+    "codes": 16,
+    "threads": 4,
+    "callbacks": 1024,
+    "stack_per_code_thread": 16,
+    "result_rows": 12,
+    "proc_samples": 2,
+    "new_traceback_walk": 16
+  },
+  "post_failure_metadata": {
+    "call": "original economic call exactly once; after Exception only, first economic fault only",
+    "inputs": "bounded ORIGINAL exception traceback frame locals, diagnostic matching only; no current authority reselection or business OR decision, only post-failure scalar reads",
+    "fields": [
+      "phase_task_matches",
+      "phase_revoked",
+      "caller_done",
+      "caller_cancelling",
+      "venue_locked",
+      "deadline_delta_ns"
+    ],
+    "clock": "exactly one post-failure origin.clock.monotonic_ns read, never earlier",
+    "sampling": "READ_AFTER_FAILURE_NOT_ORIGINAL_GUARD_SAMPLE; sampling_atomic=false; original_failed_operand=UNKNOWN_NOT_OBSERVED",
+    "missing_or_failed": "UNKNOWN_MISSING_LOCALS/UNKNOWN_SOURCE_FRAME/PARTIAL_SAMPLE_ERROR, absent values null, original error still bare-raised",
+    "custody": "no frame/owner/operation/Task/exception reference emitted or retained; all temporary frame-local refs deleted in finally; observer-only errors never replace original"
+  },
+  "timing": "original same-thread active START/RESUME->RETURN/YIELD segments only; nested inclusive NONADDITIVE; async waits/exception tails UNKNOWN; overhead NOT_ISOLATED",
+  "source_product_calls_spies_clock_deadlines": "all original subjects/spies/calls/5s6s held; no cProfile/global events/TPE/Future/worker wrappers/new tasks/watchers/SQL/receipt changes",
+  "native_proc": "original two start/end kernel samples exact, no peak/isolation/load attribution",
+  "contracts_pinned_to_f934": {
+    "src/trader/store/repos/events.py": "e00d945261fd4f3be4e5b60c6d48c006afbb9df003aa45f29e89d90f9740e4de",
+    "src/trader/store/repos/paper_risk.py": "d015d6ad1bf58ee01983059328f5c5d4ada20f9b924bf83a9518a91a730c15d7",
+    "src/trader/sys/service/paper_financial_source.py": "d149ccc8e488d2c6760a57c69e5d4e0c4754571a81ff862a29b92b77596557d4"
+  },
+  "static": "stdin Ruff/format GREEN1; strict mypy GREEN1; actual full frozen PG/runtime Root-owned",
+  "prior_208_event_cost": "NOT_CURRENT after codec changes; no reuse as a current timing or gain",
+  "runtime": "NOT_RUN_BY_AUTHOR; Root ONE original failed native1 on exact frozen f934 overlay"
+}

@@ -25,7 +25,7 @@ for source_path, source_ref in union['source_equation'].items():
     assert g.runner(['git', '-C', str(ROOT), 'show', union['head'] + ':' + source_path]).stdout == g.runner(['git', '-C', str(ROOT), 'show', source_ref + ':' + source_path]).stdout
 import hashlib
 verified_code_head = union['head']
-additional_layers = ('p5_paper_local_operating_union', 'p5_paper_local_oracle_union', 'p5_brain_policy_fixture_union', 'p5_native_listing_startup_union', 'p5_B33_current_test_union', 'p5_positive_size_fixture_union', 'p5_B33_two_fixture_union', 'p5_IOC_recovery_union', 'p5_IOC_literal_oracle_union')
+additional_layers = ('p5_paper_local_operating_union', 'p5_paper_local_oracle_union', 'p5_brain_policy_fixture_union', 'p5_native_listing_startup_union', 'p5_B33_current_test_union', 'p5_positive_size_fixture_union', 'p5_B33_two_fixture_union', 'p5_IOC_recovery_union', 'p5_IOC_literal_oracle_union', 'p5_late_main_integration_union', 'p5_outbox_peer_union', 'p5_reopen_terminal_union', 'p5_audit_corruption_fixture_union', 'p5_E19_vertical_union', 'p5_E19_contract_fixture_union', 'p5_constructed_event_union', 'p5_E19_child_layout_union')
 for layer_key in ('p5_finite_observer_union', 'p5_three_concrete_repair_union', 'p5_causal_observer_union', 'p5_runtime_cause_repairs_union', 'p5_guard_codec_reservation_union', 'p5_detached_risk_event_union', 'p5_protection_job_scope_union', 'p5_setting_model_union', 'p5_dispatch_intake_union', 'p5_physical_observer_union', 'p5_query_capture_union', 'p5_checkpoint_own_full_union', 'p5_history_delivery_union', 'p5_query_evidence_replay_union', 'p5_delivery_lifecycle_test_union', 'p5_delivery_scope_fixture_union', 'p5_query_whole_observer_union', 'p5_query_semantic_money_union', 'p5_bare_delivery_observer_retirement_union', 'p5_functional_protection_collector_union', 'p5_publish_pair_union', 'p5_main_integration_union', 'p5_current_repair_union', 'p5_receiver_lifetime_setup_union', 'p5_three_contract_tests_union', 'p5_B55_three_lane_union', 'p5_store_invalidation_union'):
     layer = continuation.get(layer_key)
     if layer is None:
@@ -56,6 +56,7 @@ prefixes += ('- **P5 BRAIN POLICY FIXTURE DECISION,',)
 prefixes += ('- **P5 CURRENT MEASURED REPAIR DECISIONS,',)
 prefixes += ('- **P5 IOC PLANNER REPAIR DECISION,',)
 prefixes += ('- **P5 OUTBOX PURE DECODE DECISION,',)
+prefixes += ('- **P5 E19 REAL CHILD CLAIM,', '- **P5 EXTERNAL BBO PEER DECISION,', '- **P5 IOC ACK/TERMINAL DECISION,', '- **P5 RECOVERY JOIN REPAIR CLAIM,', '- **P5 RECOVERY JOIN MEASURED DISPOSITION,', '- **P5 CONSTRUCTED EVENT REPLAY DECISION,')
 prefixes += ('- **P5 B55 REAL SOURCE DECISIONS,', '- **P5 PRODUCER REPAIR DECISIONS,', '- **PAPER LOCAL OPERATING USER DECISION,', '| P5-INVALIDATION-PRODUCER-CACHE-20261125 |', '| P5-NATIVE-OPERATING-PRODUCERS-CACHE-20261125 |')
 for prefix in prefixes:
     values[prefix], = [row for row in root_lines if row.startswith(prefix)]

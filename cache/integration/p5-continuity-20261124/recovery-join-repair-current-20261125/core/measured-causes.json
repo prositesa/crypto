@@ -1,0 +1,73 @@
+{
+  "measured_source": "1d82eaff175cf505d899b628ccb53b8a254f3c1a",
+  "raw_stdout": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\DIAG-P5-RECOVERY-JOIN-6b71ff-FAILED2-B.stdout.txt",
+  "stdout_sha256": "12e64b67b3570490c473399f43d90629052970bc4ee4d7ca6cebee92d0094d32",
+  "archive_sha256": "7113a142b34b8b58fc32ab7f0bb48a682e4bfa1e245efaa4fe2a1168d8535f80",
+  "actual": "RED2/53.66s original failures preserved; observer valid, archived and owned cleanup",
+  "rows": [
+    {
+      "case": "sent",
+      "observer_errors": 0,
+      "owned_tool_released": true,
+      "rows": [
+        {
+          "corrected_delta_ns": 4917955397,
+          "counts": {
+            "cash_holds": 1,
+            "pending_effects": 0,
+            "unpublished_scopes": 0,
+            "unresolved_dispatches": 1
+          },
+          "failed": {
+            "book": false,
+            "cash_holds": true,
+            "financial_cut": false,
+            "now_before_cut": false,
+            "now_type": false,
+            "pending_effects": false,
+            "risk_audit_head": false,
+            "risk_publication": false,
+            "risk_revision": false,
+            "unpublished_scopes": false,
+            "unresolved_dispatches": true
+          },
+          "first_true": "unresolved_dispatches"
+        }
+      ],
+      "status": "OBSERVING_LOCAL_RAISE_LINE"
+    },
+    {
+      "case": "ioc",
+      "observer_errors": 0,
+      "owned_tool_released": true,
+      "rows": [
+        {
+          "corrected_delta_ns": 9046288038,
+          "counts": {
+            "cash_holds": 0,
+            "pending_effects": 2,
+            "unpublished_scopes": 0,
+            "unresolved_dispatches": 0
+          },
+          "failed": {
+            "book": false,
+            "cash_holds": false,
+            "financial_cut": false,
+            "now_before_cut": false,
+            "now_type": false,
+            "pending_effects": true,
+            "risk_audit_head": false,
+            "risk_publication": false,
+            "risk_revision": false,
+            "unpublished_scopes": false,
+            "unresolved_dispatches": false
+          },
+          "first_true": "pending_effects"
+        }
+      ],
+      "status": "OBSERVING_LOCAL_RAISE_LINE"
+    }
+  ],
+  "source_derived_effect_producers": "Measured IOC debt count is 2 publications. Actual same zero-fill path emits NEW then EXPIRED. exec_machine._native_step emits VERIFY_ORDER for each original STREAM observation; terminal also commits RELEASE_UNFILLED. V1 whole completion refuses VERIFY_ORDER; PFS previously invoked original QUERY/V2 completion only after positive TRADE protection. The fix wires that existing genuine lifecycle for applied non-new-fill terminal observations. No separate runtime effect-kind dump was made or claimed.",
+  "measured_not_a_cause": "Financial cut/publication/revision/audit/book/clock/currentness predicates all false in both actual rows; no Root/clock workaround."
+}

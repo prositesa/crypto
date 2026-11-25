@@ -1,0 +1,41 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P6-S17-FRESH-B4DC-X86-20261125",
+ "label": "DIAG-P6-S17-FRESH-B4DC-X86-20261125",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "DIAG-P6-S17-FRESH-B4DC-X86-20261125",
+  "--",
+  "tests/unit/deploy/test_portal_tls_observations.py::test_launch_observation_naturally_expires_original_budget_before_any_birth"
+ ],
+ "before": {
+  "utc": "2026-11-25T18:22:17Z",
+  "head": "b4dc6adfc20cd59507d208d4a38cfccc2712f3c3",
+  "tree": "d92fde059ffb52e3eddbce166ec367d00b86ba3f",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2895,
+  "tracked_index_sha256": "8dacf1808334ef31aaf40981858c47271f7bf4a335fdaa984a92875f9f391069"
+ },
+ "after": {
+  "utc": "2026-11-25T18:24:36Z",
+  "head": "b4dc6adfc20cd59507d208d4a38cfccc2712f3c3",
+  "tree": "d92fde059ffb52e3eddbce166ec367d00b86ba3f",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2895,
+  "tracked_index_sha256": "8dacf1808334ef31aaf40981858c47271f7bf4a335fdaa984a92875f9f391069"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 0,
+ "result_lines": [
+  "GREEN DIAG-P6-S17-FRESH-B4DC-X86-20261125: pytest-B"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 747384
+}

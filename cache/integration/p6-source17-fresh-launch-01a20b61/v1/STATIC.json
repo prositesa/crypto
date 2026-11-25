@@ -1,0 +1,50 @@
+{
+  "checks": [
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "check",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-source17-fresh-launch-01a20b61\\v1\\ruff-cache",
+        "deploy/router/portal_tls.py",
+        "tests/unit/deploy/test_portal_tls_observations.py"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "format",
+        "--check",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-source17-fresh-launch-01a20b61\\v1\\ruff-cache",
+        "deploy/router/portal_tls.py",
+        "tests/unit/deploy/test_portal_tls_observations.py"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-I",
+        "-m",
+        "mypy",
+        "--strict",
+        "--config-file",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-source17-fresh-launch-01a20b61\\pyproject.toml",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-source17-fresh-launch-01a20b61\\v1\\mypy-cache",
+        "deploy/router/portal_tls.py",
+        "tests/unit/deploy/test_portal_tls_observations.py"
+      ],
+      "exit": 0
+    }
+  ],
+  "AST2": true,
+  "product_full_AST_inverse_exact": true,
+  "old_test_AST_exact": true,
+  "pins": {
+    "deploy/router/portal_tls.py": "64b609b1c6de193912c053025510dfa25ab884aae34328f8c143fa3595c730ca",
+    "tests/unit/deploy/test_portal_tls_observations.py": "7d53b263e45e585a69d7dbf8409b6298009204bd342f585d558d45fcf1f0e4dc"
+  }
+}

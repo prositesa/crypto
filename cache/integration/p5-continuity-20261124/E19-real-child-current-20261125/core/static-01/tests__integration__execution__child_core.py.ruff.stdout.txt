@@ -1,0 +1,187 @@
+implicit-namespace-package: File `tests\integration\execution\child_core.py` is part of an implicit namespace package. Add an `__init__.py`.
+--> tests\integration\execution\child_core.py:1:1
+
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> tests\integration\execution\child_core.py:25:1
+   |
+23 |   sys.path[:0] = [str(ROOT / "src"), str(ROOT)]
+24 |
+25 | / from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS  # noqa: E402
+26 | | from tests.unit.adapters.binance.test_recon_reads import LISTING  # noqa: E402
+27 | | from tests.unit.adapters.binance.test_trade_face import PIN, RegistryData  # noqa: E402
+28 | | from tests.unit.execution.e11_support import CrashPoint, RowOrders, Vacant  # noqa: E402
+29 | | from tests.unit.execution.test_engine import (  # noqa: E402
+30 | |     BOUNDS,
+31 | |     DEADLINE,
+32 | |     START_MONO,
+33 | |     TIMING,
+34 | |     NativeAdmission,
+35 | |     NativePlans,
+36 | |     Uncertainty,
+37 | | )
+38 | | from tests.unit.execution.test_reservations_handoff import (  # noqa: E402
+39 | |     HandoffRig,
+40 | |     HandoffSource,
+41 | |     clock_config,
+42 | |     live_world,
+43 | | )
+44 | | from tests.unit.risk.test_engine_evaluate import RELEASE  # noqa: E402
+45 | | from trader.adapters.base.face_context import RegistryBinding, RegistryInput  # noqa: E402
+46 | | from trader.adapters.base.sbox_verbs import GateReadRequest  # noqa: E402
+47 | | from trader.adapters.binance.budget import WeightBudget  # noqa: E402
+48 | | from trader.adapters.binance.recon_reads import BinanceReconReads  # noqa: E402
+49 | | from trader.adapters.binance.trade_endpoints import WRITE_TABLE, row_for  # noqa: E402
+50 | | from trader.execution.engine import ExecEngine  # noqa: E402
+51 | | from trader.execution.intake import IntentIntake, OccupiedInstruments  # noqa: E402
+52 | | from trader.execution.oms import OMS, OrderOutcomeTransition, OrderTransition  # noqa: E402
+53 | | from trader.execution.rate import RateGovernor, VenueRatePolicy  # noqa: E402
+54 | | from trader.risk.engine import RiskEngine  # noqa: E402
+55 | | from trader.risk.memory_store import PreparedStateEvents, StateEventsCommitted  # noqa: E402
+56 | | from trader.store import core_database_settings  # noqa: E402
+57 | | from trader.store.journal_db import DbJournal  # noqa: E402
+58 | | from trader.store.repos.base import load_row  # noqa: E402
+59 | | from trader.store.repos.models import OrderRow  # noqa: E402
+60 | | from trader.store.repos.native import intent_copy  # noqa: E402
+61 | | from trader.store.runtime import ExecutionStoreRuntime  # noqa: E402
+62 | | from trader.sys.power.boot import read_boot_id  # noqa: E402
+63 | | from trader.sys.service.exec_wiring import compose_trade_face  # noqa: E402
+64 | | from trader.sys.service.oms_publication import NativeOmsPublication  # noqa: E402
+65 | | from trader.sys.service.production_ports import StoreDispatchContexts  # noqa: E402
+66 | | from trader.sys.service.risk_wiring import DurableRiskPublication  # noqa: E402
+67 | | from trader_domain.clock import ManualClock  # noqa: E402
+68 | | from trader_domain.exec_ids import DispatchKey, DispatchPurpose  # noqa: E402
+69 | | from trader_domain.exec_journal import DispatchRecord  # noqa: E402
+70 | | from trader_domain.exec_machine import (  # noqa: E402
+71 | |     EvidenceSource,
+72 | |     LocalAction,
+73 | |     LocalEvidence,
+74 | |     OrderEvidence,
+75 | |     OrderRecord,
+76 | |     OrderState,
+77 | | )
+78 | | from trader_domain.guard_wire import (  # noqa: E402
+79 | |     GateOutcome,
+80 | |     GateOutcomeKind,
+81 | |     SentAnswer,
+82 | |     WriteRequest,
+83 | | )
+84 | | from trader_domain.risk_intent import RiskBook, parse_intent_json  # noqa: E402
+85 | | from trader_domain.risk_records import canonical_json, plain_object  # noqa: E402
+86 | | from trader_domain.risk_reservations import empty_ledger  # noqa: E402
+87 | | from trader_domain.risk_state import establish_restored, transition_records  # noqa: E402
+88 | | from trader_domain.venue_models import VenueScope  # noqa: E402
+89 | | from trader_domain.venue_write_binding import WriteOperation  # noqa: E402
+90 | | from trader_domain.venues import VenueId  # noqa: E402
+91 | | from trader_safebox import venues  # noqa: E402
+92 | | from trader_safebox.gate.http import Connector, rehearsal_origins  # noqa: E402
+93 | | from trader_safebox.gate.server import Delivered  # noqa: E402
+94 | | from trader_safebox.sign import SignedRequest  # noqa: E402
+95 | | from trader_safebox.wire import Venue  # noqa: E402
+   | |_____________________________________^
+96 |
+97 |   HOST = "fapi.binance.com"
+   |
+help: Organize imports
+   |
+44 | from tests.unit.risk.test_engine_evaluate import RELEASE  # noqa: E402
+45 +
+46 | from trader.adapters.base.face_context import RegistryBinding, RegistryInput  # noqa: E402
+   |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\integration\execution\child_core.py:165:5
+    |
+163 |     assert len(keys) == 1
+164 |     record = journal.record(keys[0])
+165 |     assert record is not None and record.client_id is not None
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+166 |     order = journal.owner.call(
+167 |         lambda writer: load_row(writer, OrderRow, (record.client_id,), journal.clock)
+    |
+help: Break down assertion into multiple parts
+    |
+164 |     record = journal.record(keys[0])
+    -     assert record is not None and record.client_id is not None
+165 +     assert record is not None
+166 +     assert record.client_id is not None
+167 |     order = journal.owner.call(
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\integration\execution\child_core.py:171:5
+    |
+169 |     assert order is not None
+170 |     financial = risk.durable.repository.read(RiskBook.LIVE)
+171 |     assert financial is not None and len(financial.ledger.items) == 1
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+172 |     reservation = financial.ledger.items[0]
+173 |     pragmas = journal.owner.call(
+    |
+help: Break down assertion into multiple parts
+    |
+170 |     financial = risk.durable.repository.read(RiskBook.LIVE)
+    -     assert financial is not None and len(financial.ledger.items) == 1
+171 +     assert financial is not None
+172 +     assert len(financial.ledger.items) == 1
+173 |     reservation = financial.ledger.items[0]
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\integration\execution\child_core.py:315:9
+    |
+313 |             Venue.BINANCE, request.segment, request.read_id, dict(request.params)
+314 |         )
+315 |         assert canonical.host == HOST and canonical.method == "GET"
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+316 |         assert parse_qsl(canonical.query, keep_blank_values=True)
+317 |         return await self.exchange(
+    |
+help: Break down assertion into multiple parts
+    |
+314 |         )
+    -         assert canonical.host == HOST and canonical.method == "GET"
+315 +         assert canonical.host == HOST
+316 +         assert canonical.method == "GET"
+317 |         assert parse_qsl(canonical.query, keep_blank_values=True)
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\integration\execution\child_core.py:378:5
+    |
+376 |         DispatchKey(intent.intent_id, DispatchPurpose.PRIMARY, 0, 0)
+377 |     )
+378 |     assert record is not None and record.client_id is not None
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+379 |     reader = BinanceReconReads(record.scope, reader=gate, clock=gate.clock, listing=LISTING)
+380 |     result = await reader.order_by_client_id(
+    |
+help: Break down assertion into multiple parts
+    |
+377 |     )
+    -     assert record is not None and record.client_id is not None
+378 +     assert record is not None
+379 +     assert record.client_id is not None
+380 |     reader = BinanceReconReads(record.scope, reader=gate, clock=gate.clock, listing=LISTING)
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\integration\execution\child_core.py:434:13
+    |
+432 |             intake = engine._intake
+433 |             answer = asyncio.run(intake.evaluate(risk.world.intents[0], OccupiedInstruments({})))
+434 |             assert answer.answer is not None and answer.answer.approval is not None
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+435 |             asyncio.run(engine.submit(risk.world.intents[0], deadline_ns=DEADLINE))
+436 |             raise AssertionError("crash point was not reached")
+    |
+help: Break down assertion into multiple parts
+    |
+433 |             answer = asyncio.run(intake.evaluate(risk.world.intents[0], OccupiedInstruments({})))
+    -             assert answer.answer is not None and answer.answer.approval is not None
+434 +             assert answer.answer is not None
+435 +             assert answer.answer.approval is not None
+436 |             asyncio.run(engine.submit(risk.world.intents[0], deadline_ns=DEADLINE))
+    |
+
+Found 7 errors.
+[*] 6 fixable with the `--fix` option.

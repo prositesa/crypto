@@ -1,0 +1,283 @@
+{
+  "format": "p5-integrated-source-review-delta-v1",
+  "reviewer": "/root/p5_financial_review",
+  "created_utc": "2026-11-25T18:21:27.627976+00:00",
+  "head": "1d82eaff175cf505d899b628ccb53b8a254f3c1a",
+  "base": "b5ca93a31c0249d96d196c17d74c89c1da0955a8",
+  "pull_request": 216,
+  "status": "CLOSED0_SOURCE_REVIEW_ONLY",
+  "findings": [],
+  "combined_source_review_complete": true,
+  "scope": "Same integrated actual P5 source/test delta: events pure supplied-DATA decoder plus real Store11 and three corrected service fixtures. Ordinary-main recorder4 bytes inherit their exact owner C0; AGENTS coordination clarification is inventoried. No unchanged product rereview or qualification replay.",
+  "previous_review": {
+    "head": "b5ca93a31c0249d96d196c17d74c89c1da0955a8",
+    "root_path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-closure-20261123\\review\\p5-financial-59e591.json",
+    "canonical_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-closure-20261123\\review\\p5-financial-59e591.json",
+    "sha256": "cfc4c17f712348f05d563dd4646839327b1d6a576f227c1bdb735870a0bfec73",
+    "preserved_untouched": true
+  },
+  "all_prior_report_hashes_preserved": {
+    "p5-financial-59e591.json": "cfc4c17f712348f05d563dd4646839327b1d6a576f227c1bdb735870a0bfec73",
+    "p5-financial-59e591.closed-6e54a70c.json": "6e54a70c44c56b1f388b67ceedfdc9da3bd9ae8c294500c51bc1f5387d843c72",
+    "p5-financial-f58ae3.json": "3f34239501605f895d50434782a5616d810baa20a7db953881b7e72cfdcc1593",
+    "p5-financial-23badc.json": "f284a2cf2cafe44dd288b93eaf74d1ea4fb6cf69a95d71db169dae9486ae0fd5",
+    "p5-financial-c1af57.json": "744f0efd4fce719242feef5664e2cdce2be6e2afa98a37297256f41b9ca2c688",
+    "p5-financial-002cfd.json": "e6a4f0b0318fe41119a83c9941f93fdbe5adf214ebc7baeb664e5b1677360c5e",
+    "p5-financial-8314.json": "42391d73ba291cbd732486a4a868c1c8276198d4b0260aab3f69f71fc5e9b86c"
+  },
+  "all_changed_non_doc_files": [
+    {
+      "path": "AGENTS.md",
+      "sha256": "80c9efc2c9580cac4457630c87598abbea9b5d5b7fcddc501efb066f5e04999e",
+      "review_scope": "coordination_rule"
+    },
+    {
+      "path": "deploy/router/tape_recorder.py",
+      "sha256": "adf41be3bb3fe04dd5ef62be016dac3b02af225d5746eb0ee5ef563c6de95e19",
+      "review_scope": "inherited_owner_review"
+    },
+    {
+      "path": "deploy/router/venues.py",
+      "sha256": "e18120cbbd70f4496358d869434ef21599e038164e8dd7920261f0dcb59a42db",
+      "review_scope": "inherited_owner_review"
+    },
+    {
+      "path": "src/trader/store/repos/events.py",
+      "sha256": "e00d945261fd4f3be4e5b60c6d48c006afbb9df003aa45f29e89d90f9740e4de",
+      "review_scope": "current_P5_delta"
+    },
+    {
+      "path": "tests/unit/scaffold/test_tape_statistics_focus.py",
+      "sha256": "96a034cf581a34e63d7531d841f3c062acc0684926b86c44693729949b94c0db",
+      "review_scope": "inherited_owner_review"
+    },
+    {
+      "path": "tests/unit/scaffold/test_venues_fullspeed.py",
+      "sha256": "8a81dadeb9b1668807a94e944d5dad8f1bd1010c9a037657b848fad4e09cac24",
+      "review_scope": "inherited_owner_review"
+    },
+    {
+      "path": "tests/unit/service/test_default_paper_execution.py",
+      "sha256": "a3ddeccb7f3f2357d30b2bfe45779a6482483f239265ce9ed1cf60a7f522c329",
+      "review_scope": "current_P5_delta"
+    },
+    {
+      "path": "tests/unit/service/test_default_paper_full_path.py",
+      "sha256": "fc5022decba4b19ae54a6b4e8436dc2e2a0e54ad907bc5bf8b35362006d49951",
+      "review_scope": "current_P5_delta"
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_contract_prices.py",
+      "sha256": "563dd22a3a88eafc730adff13982c5823e8cec2f237a65e6c674e34bc08feb2f",
+      "review_scope": "current_P5_delta"
+    },
+    {
+      "path": "tests/unit/store/test_outbox_job_decode.py",
+      "sha256": "99f8e3b8de7befb55fce222f6062d49bc46ea04c777bd27f9340c82ab035b72d",
+      "review_scope": "current_P5_delta"
+    }
+  ],
+  "source_packets": [
+    {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-outbox-pure-decode-20261125\\manifest.json",
+      "sha256": "87357f3004aff930c4193485219bc84af923484649e7369d74b827920654e86f"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-contract-price-peer-current-20261125\\manifest.json",
+      "sha256": "532013b34ec7330a9f51ec59c8911715d38fda5e86f5c618b810e59dad02159b"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-reopen-terminal-b5ca93-20261125\\manifest.json",
+      "sha256": "92bdd0232fcceb7bf08556478f3a635902667c0f694fd5f570f90cf348c9da39"
+    }
+  ],
+  "independent_identity_checks": {
+    "whole_tracked_delta_census": true,
+    "non_doc_path_count": 10,
+    "current_P5_scope_paths": 5,
+    "owner_review_reused_paths": 4,
+    "coordination_paths": 1,
+    "only_changed_src_or_scripts_file_events": true,
+    "events_whole_module_ast_inverse_after_only_parser_helper_imports_and_read_events_replacement": true,
+    "all327_original_execution_assertions_and_lexical_order_preserved": true
+  },
+  "owner_source_association": {
+    "review": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\venues-fullspeed-20261125\\independent-review-final-6baca.json",
+      "sha256": "8e96ebb6d2b17e281bbb37d783a76677f8c26d405432807be64b18bd7c6a5aa0"
+    },
+    "manifest": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\venues-fullspeed-20261125\\review-inputs-6baca\\manifest.json",
+      "sha256": "0f2f28bf5a7fe15537862cd0f44b1050f977e59022e8b37887a00ed304be0d5d"
+    },
+    "reviewed_head": "6baca9d381f7fab84c01155a2812d312f51a47c0",
+    "actual_current_all4_SHA_and_Git_blob_match": true,
+    "qualification_bindings_pointer": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\venues-fullspeed-20261125\\all-four-qualification-bindings.json",
+      "sha256": "d5eb45c9c3116554e139841cba10f49a159ec06ef0c0599608f623f3bb1f81bb"
+    },
+    "review_action": "Exact source association only; no repeated recorder body review, test/gate, CRC/runtime archive verification or deployment performed here."
+  },
+  "resolved_scope_erratum": {
+    "initial_description": "The initial narrow src/tests/scripts census omitted the two changed deploy/router recorder sources from ordinary main.",
+    "actual_scope": "Both deploy sources and their two tests are inventoried and match exact existing owner C0 source snapshot; AGENTS contains only followup_task/send_message coordination clarification.",
+    "disposition": "Corrected with full tracked non-doc census and owner-source association; not an unresolved product defect."
+  },
+  "reviewed_actual_contracts": [
+    {
+      "path": "src/trader/store/repos/events.py",
+      "sha256": "e00d945261fd4f3be4e5b60c6d48c006afbb9df003aa45f29e89d90f9740e4de",
+      "reviewed_locations": {
+        "_outbox_payload": [
+          35
+        ],
+        "read_events": [
+          47
+        ],
+        "acknowledge": [
+          114
+        ]
+      }
+    },
+    {
+      "path": "src/trader_domain/financial_job_scope.py",
+      "sha256": "fc0e3a8b72ba08b7d73a33665929183d52cda73855cb9412b23fb1fcfa7e163c",
+      "reviewed_locations": {
+        "financial_job_scope": [
+          38
+        ],
+        "once_by_bytes_detached": [
+          96
+        ]
+      }
+    },
+    {
+      "path": "src/trader_domain/risk_records.py",
+      "sha256": "7d24be40ca5a518661cf93a87c14c7118b0cd25c979aea366f0fd2adbe955e38",
+      "reviewed_locations": {
+        "plain_object": [
+          128
+        ],
+        "canonical_json": [
+          140
+        ]
+      }
+    },
+    {
+      "path": "src/trader_domain/canonical_json.py",
+      "sha256": "f4e5109d6e6227e8ccf7413b0cead39f0d07d9c87def73b58acd9f1b80b13138",
+      "reviewed_locations": {
+        "loads_strict": [
+          219
+        ]
+      }
+    },
+    {
+      "path": "src/trader/sys/service/paper_order_records.py",
+      "sha256": "d7277f3120caaded490e256ab2bda08b575d5d6769acd3c9c71fbd71aad426c2",
+      "reviewed_locations": {
+        "order": [
+          391
+        ]
+      }
+    },
+    {
+      "path": "src/trader/adapters/paper/venue.py",
+      "sha256": "ffcf5cbe2f0032053bb0b0266db7ea12d6ccf7a822ae218f6d3ff7e4e99262ee",
+      "reviewed_locations": {
+        "_response": [
+          1020
+        ]
+      }
+    },
+    {
+      "path": "src/trader_domain/venue_core.py",
+      "sha256": "1ec0adb3284e464ae01f12063f90bc04a25b0a151854ccbef24340f6a0f23afd",
+      "reviewed_locations": {
+        "advance": [
+          1264
+        ],
+        "observe": [
+          1280
+        ]
+      }
+    },
+    {
+      "path": "tests/unit/service/test_default_paper_execution.py",
+      "sha256": "a3ddeccb7f3f2357d30b2bfe45779a6482483f239265ce9ed1cf60a7f522c329",
+      "reviewed_locations": {
+        "_reopened_recovery_service": [
+          879
+        ],
+        "_leave_original_restart_row": [
+          1018
+        ],
+        "_resume_original_service_files": [
+          1129
+        ],
+        "test_original_service_recovers_same_file_created_and_holds_sent_before_s9": [
+          1162
+        ]
+      }
+    },
+    {
+      "path": "tests/unit/service/test_default_paper_full_path.py",
+      "sha256": "fc5022decba4b19ae54a6b4e8436dc2e2a0e54ad907bc5bf8b35362006d49951",
+      "reviewed_locations": {
+        "_actual_ioc_terminal": [
+          259
+        ],
+        "_assert_actual_ioc_terminal_saved": [
+          293
+        ]
+      }
+    }
+  ],
+  "assessment": [
+    {
+      "component": "Pure outbox parsing reuse",
+      "conclusion": "The helper moves only ASCII encoding, original strict JSON/plain-object parsing, identical canonical-text validation and SHA calculation into pure supplied-raw DATA. No DB, Root, Task, Clock, receipt or authority is consulted inside it. Existing once_by_bytes_detached keeps pristine data only within the original synchronous job and deep-copies every scoped return including the first; outside a job or on copy fallback the original fresh build is returned. Nested payload mutations therefore cannot affect a later reader. No process/global/cross-job cache or new parser tolerance is added."
+    },
+    {
+      "component": "Physical outbox and audit checks",
+      "conclusion": "Each call still queries actual ordered bounded SQLite rows, checks row types, compares the computed digest to that row current digest, recomputes event_id from actual kind/audit coordinate/digest, and queries actual audit payload equality. Read budgets still govern those unchanged queries. Cursor CAS/acknowledgment and all other module bodies are unchanged. Canonical mismatch, duplicate keys, nonobject and malformed bytes preserve original strict errors; failed parsing stores nothing."
+    },
+    {
+      "component": "Eleven real Store controls",
+      "conclusion": "The new genuine same-Writer repository tests require original durable outbox/audit bytes, first-return nested independence, outside-job fresh parsing and later-job independence. Six physical body/digest/id/kind/audit-coordinate/audit-payload corruptions must still fail after warming the payload; four changed raw-byte cases must repeatedly retain strict errors. Real SQLite rows/triggers are manipulated at the persisted-input boundary; no internal Risk/authority or success receipt is fabricated. Parse counts supplement these actual behavior and durable oracles."
+    },
+    {
+      "component": "Coherent external peer fixture",
+      "conclusion": "The synthetic REST bookTicker BTC snapshot now shares its declared market and sequence origin with scripted depth/stream rows; the watched per-symbol BBO is actually emitted and aligned too. Actual transport/Store assign all receipts using their original Clock. No receipt, clock, freshness bound or future/aged/lineage assertion is restamped or replaced. Removing the unsuccessful earlier poll does not remove the later exact fresh-stamp preconditions or original future-event refusal."
+    },
+    {
+      "component": "Cold-reopen source custody",
+      "conclusion": "Recovery now retains the actual first service Settings and database path/dev/inode, then constructs a fresh ExecutionStoreRuntime outside asyncio on those same existing Core/Paper files with no new bootstrap seed/path. The fresh public service graph uses those retained Settings and reopened Store. All327 original execution assertions/order remain, and original CREATED NOT_SENT versus durable SENT UNKNOWN/HELD recovery oracles continue; no private progress or receipt is seeded."
+    },
+    {
+      "component": "Initial ACK versus installed durable IOC terminal",
+      "conclusion": "The unchanged adapter response returns its initial saved reply; automatic market observation later advances the original core and receiver to EXPIRED. The corrected test first requires that actual ACK, then reads installed typed order snapshots only, with 10ms yields and the SAME first deadline. It requires the same client/order, zero cumulative quantity and EXPIRED, plus actual saved history with no order/engine/transition fills. It issues no market/QUERY/prepare operation, mutation or renewed deadline. Original financial/machine/same-file restart assertions remain."
+    }
+  ],
+  "limitations": {
+    "source_only": true,
+    "reviewer_runtime_or_test_runs": 0,
+    "reviewer_tracked_source_or_docs_edits": 0,
+    "runtime_acceptance": false,
+    "qualification_acceptance": false,
+    "phase_acceptance": false,
+    "E19_new_code": "Explicitly not delivered/integrated in this head and not reviewed.",
+    "performance_savings_or_native_load_claim": null,
+    "owner_static": "Root reports current1d82 full PG GREEN/a363e6e6 B27/A22; those selected runtime scopes and changed original controls remain Root obligations, not passes inferred by reviewer.",
+    "recorder_qualification": "Existing owner bindings reused by exact source identity only; no extension to new P5 source or whole-phase deployment.",
+    "inherited_brain_policy_model_boundary": true,
+    "open": [
+      "Changed actual Linux/runtime controls and tool-selected B/A qualification on exact source",
+      "Current native PAPER/protection/recovery acceptance with actual router load",
+      "All eighteen exits, project obligations, mutations, final merged source qualification, verified merge/release/official deployment and whole-phase closure"
+    ]
+  },
+  "coordination": {
+    "start_sync": "Terminal exit1 LOCK_HELD; canonical shared lock preserved without watcher/bypass."
+  }
+}

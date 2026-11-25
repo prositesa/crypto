@@ -1,0 +1,440 @@
+{
+  "new_assertions": [
+    {
+      "path": "tests/integration/execution/parent_loopback.py",
+      "line": 52,
+      "oracle": "port is not None"
+    },
+    {
+      "path": "tests/integration/execution/parent_loopback.py",
+      "line": 90,
+      "oracle": "len(self.venue.log) == previous + 1"
+    },
+    {
+      "path": "tests/integration/execution/parent_loopback.py",
+      "line": 97,
+      "oracle": "self.release.wait(WAIT_S)"
+    },
+    {
+      "path": "tests/integration/execution/child_core.py",
+      "line": 163,
+      "oracle": "len(keys) == 1"
+    },
+    {
+      "path": "tests/integration/execution/child_core.py",
+      "line": 165,
+      "oracle": "record is not None"
+    },
+    {
+      "path": "tests/integration/execution/child_core.py",
+      "line": 166,
+      "oracle": "record.client_id is not None"
+    },
+    {
+      "path": "tests/integration/execution/child_core.py",
+      "line": 170,
+      "oracle": "order is not None"
+    },
+    {
+      "path": "tests/integration/execution/child_core.py",
+      "line": 172,
+      "oracle": "financial is not None"
+    },
+    {
+      "path": "tests/integration/execution/child_core.py",
+      "line": 173,
+      "oracle": "len(financial.ledger.items) == 1"
+    },
+    {
+      "path": "tests/integration/execution/child_core.py",
+      "line": 182,
+      "oracle": "pragmas == ([(2,)], [('wal',)], [('ok',)])"
+    },
+    {
+      "path": "tests/integration/execution/child_core.py",
+      "line": 370,
+      "oracle": "after_first == after_second"
+    },
+    {
+      "path": "tests/integration/execution/child_core.py",
+      "line": 384,
+      "oracle": "record is not None"
+    },
+    {
+      "path": "tests/integration/execution/child_core.py",
+      "line": 385,
+      "oracle": "record.client_id is not None"
+    },
+    {
+      "path": "tests/integration/execution/child_core.py",
+      "line": 128,
+      "oracle": "before is not None"
+    },
+    {
+      "path": "tests/integration/execution/child_core.py",
+      "line": 290,
+      "oracle": "isinstance(result, Delivered)"
+    },
+    {
+      "path": "tests/integration/execution/child_core.py",
+      "line": 308,
+      "oracle": "self.clock.monotonic_ns() < send_by_ns <= deadline_ns"
+    },
+    {
+      "path": "tests/integration/execution/child_core.py",
+      "line": 316,
+      "oracle": "self.clock.monotonic_ns() < deadline_ns"
+    },
+    {
+      "path": "tests/integration/execution/child_core.py",
+      "line": 320,
+      "oracle": "canonical.host == HOST"
+    },
+    {
+      "path": "tests/integration/execution/child_core.py",
+      "line": 321,
+      "oracle": "canonical.method == 'GET'"
+    },
+    {
+      "path": "tests/integration/execution/child_core.py",
+      "line": 322,
+      "oracle": "parse_qsl(canonical.query, keep_blank_values=True)"
+    },
+    {
+      "path": "tests/integration/execution/child_core.py",
+      "line": 391,
+      "oracle": "result.snapshot.client_id == record.client_id"
+    },
+    {
+      "path": "tests/integration/execution/child_core.py",
+      "line": 392,
+      "oracle": "result.snapshot.quantity == record.quantity"
+    },
+    {
+      "path": "tests/integration/execution/child_core.py",
+      "line": 393,
+      "oracle": "result.snapshot.status.value == 'NEW'"
+    },
+    {
+      "path": "tests/integration/execution/child_core.py",
+      "line": 412,
+      "oracle": "result.outcome.exchange_code == -2013"
+    },
+    {
+      "path": "tests/integration/execution/child_core.py",
+      "line": 148,
+      "oracle": "isinstance(committed, StateEventsCommitted)"
+    },
+    {
+      "path": "tests/integration/execution/child_core.py",
+      "line": 150,
+      "oracle": "runtime.journal.load_keys()"
+    },
+    {
+      "path": "tests/integration/execution/child_core.py",
+      "line": 286,
+      "oracle": "signal == 'VENUE_HELD\\n'"
+    },
+    {
+      "path": "tests/integration/execution/child_core.py",
+      "line": 287,
+      "oracle": "not pending.done()"
+    },
+    {
+      "path": "tests/integration/execution/child_core.py",
+      "line": 396,
+      "oracle": "order is not None"
+    },
+    {
+      "path": "tests/integration/execution/child_core.py",
+      "line": 410,
+      "oracle": "transition.order.state is OrderState.ACKED"
+    },
+    {
+      "path": "tests/integration/execution/child_core.py",
+      "line": 441,
+      "oracle": "answer.answer is not None"
+    },
+    {
+      "path": "tests/integration/execution/child_core.py",
+      "line": 442,
+      "oracle": "answer.answer.approval is not None"
+    },
+    {
+      "path": "tests/integration/execution/test_crash_kill.py",
+      "line": 38,
+      "oracle": "isinstance(value, dict)"
+    },
+    {
+      "path": "tests/integration/execution/test_crash_kill.py",
+      "line": 39,
+      "oracle": "all((type(key) is str for key in value))"
+    },
+    {
+      "path": "tests/integration/execution/test_crash_kill.py",
+      "line": 76,
+      "oracle": "child.read_line() == f'REACHED {point.value}'"
+    },
+    {
+      "path": "tests/integration/execution/test_crash_kill.py",
+      "line": 78,
+      "oracle": "real_pid == child.process.pid == facts['pid'] == facts['session']"
+    },
+    {
+      "path": "tests/integration/execution/test_crash_kill.py",
+      "line": 85,
+      "oracle": "before['full_wal_integrity'] is after['full_wal_integrity'] is True"
+    },
+    {
+      "path": "tests/integration/execution/test_crash_kill.py",
+      "line": 96,
+      "oracle": "after['pid'] == after['session']"
+    },
+    {
+      "path": "tests/integration/execution/test_crash_kill.py",
+      "line": 97,
+      "oracle": "after['pid'] != before['pid']"
+    },
+    {
+      "path": "tests/integration/execution/test_crash_kill.py",
+      "line": 100,
+      "oracle": "resumed['duplicate'] == 'DUPLICATE'"
+    },
+    {
+      "path": "tests/integration/execution/test_crash_kill.py",
+      "line": 114,
+      "oracle": "queried['query_found'] is (point in REACHED_VENUE)"
+    },
+    {
+      "path": "tests/integration/execution/test_crash_kill.py",
+      "line": 133,
+      "oracle": "data.startswith(prefix)"
+    },
+    {
+      "path": "tests/integration/execution/test_crash_kill.py",
+      "line": 135,
+      "oracle": "[row.method for row in actual] == ['POST'] * expected_posts + ['GET']"
+    },
+    {
+      "path": "tests/integration/execution/test_crash_kill.py",
+      "line": 136,
+      "oracle": "all((row.path == '/fapi/v1/order' for row in actual))"
+    },
+    {
+      "path": "tests/integration/execution/test_crash_kill.py",
+      "line": 137,
+      "oracle": "Counter((row.client_id for row in actual if row.method == 'POST')) == Counter({str(client_id): expected_posts})"
+    },
+    {
+      "path": "tests/integration/execution/test_crash_kill.py",
+      "line": 141,
+      "oracle": "len(persisted) == len(venue.snapshot())"
+    },
+    {
+      "path": "tests/integration/execution/test_crash_kill.py",
+      "line": 220,
+      "oracle": "cycles >= len(POINTS)"
+    },
+    {
+      "path": "tests/integration/execution/test_crash_kill.py",
+      "line": 71,
+      "oracle": "venue.arrived.wait(WAIT_S)"
+    },
+    {
+      "path": "tests/integration/execution/test_crash_kill.py",
+      "line": 72,
+      "oracle": "child.process.stdin is not None"
+    },
+    {
+      "path": "tests/integration/execution/test_crash_kill.py",
+      "line": 84,
+      "oracle": "after[name] == before[name]"
+    },
+    {
+      "path": "tests/integration/execution/test_crash_kill.py",
+      "line": 102,
+      "oracle": "resumed['resume'] == ['NOT_SENT']"
+    },
+    {
+      "path": "tests/integration/execution/test_crash_kill.py",
+      "line": 103,
+      "oracle": "resumed['resume_again'] == []"
+    },
+    {
+      "path": "tests/integration/execution/test_crash_kill.py",
+      "line": 104,
+      "oracle": "after['state'] == after_query['state'] == 'NOT_SENT'"
+    },
+    {
+      "path": "tests/integration/execution/test_crash_kill.py",
+      "line": 105,
+      "oracle": "after['order_state'] == 'REJECTED'"
+    },
+    {
+      "path": "tests/integration/execution/test_crash_kill.py",
+      "line": 106,
+      "oracle": "Fraction(str(after['retained'])) == 0"
+    },
+    {
+      "path": "tests/integration/execution/test_crash_kill.py",
+      "line": 107,
+      "oracle": "after['reservation_phase'] == 'RELEASED'"
+    },
+    {
+      "path": "tests/integration/execution/test_crash_kill.py",
+      "line": 109,
+      "oracle": "resumed['resume'] == resumed['resume_again'] == ['UNKNOWN_OUTCOME']"
+    },
+    {
+      "path": "tests/integration/execution/test_crash_kill.py",
+      "line": 110,
+      "oracle": "after['state'] == after_query['state'] == 'SENT'"
+    },
+    {
+      "path": "tests/integration/execution/test_crash_kill.py",
+      "line": 111,
+      "oracle": "Fraction(str(after['retained'])) == Fraction(str(before['retained']))"
+    },
+    {
+      "path": "tests/integration/execution/test_crash_kill.py",
+      "line": 112,
+      "oracle": "Fraction(str(after_query['retained'])) == Fraction(str(before['retained']))"
+    },
+    {
+      "path": "tests/integration/execution/test_crash_kill.py",
+      "line": 113,
+      "oracle": "after['reservation_phase'] == before['reservation_phase']"
+    },
+    {
+      "path": "tests/integration/execution/test_crash_kill.py",
+      "line": 116,
+      "oracle": "queried['query_exchange_code'] is None"
+    },
+    {
+      "path": "tests/integration/execution/test_crash_kill.py",
+      "line": 117,
+      "oracle": "after_query['order_state'] == 'ACKED'"
+    },
+    {
+      "path": "tests/integration/execution/test_crash_kill.py",
+      "line": 119,
+      "oracle": "queried['query_exchange_code'] == -2013"
+    },
+    {
+      "path": "tests/integration/execution/test_crash_kill.py",
+      "line": 143,
+      "oracle": "retained == {'ordinal': index, 'method': row.method, 'path': row.path, 'client_id': row.client_id, 'executed': row.executed, 'phase': row.phase, 'params_sha256': row.params_sha256}"
+    },
+    {
+      "path": "tests/integration/execution/test_crash_kill.py",
+      "line": 167,
+      "oracle": "HolderInfo.model_validate_json(lock_file.read_text(encoding='utf-8')).pid == first.real_pid"
+    },
+    {
+      "path": "tests/integration/execution/test_crash_kill.py",
+      "line": 173,
+      "oracle": "len(before_requests) == expected_posts"
+    },
+    {
+      "path": "tests/integration/execution/test_crash_kill.py",
+      "line": 174,
+      "oracle": "all((row.method == 'POST' and row.executed for row in before_requests))"
+    },
+    {
+      "path": "tests/integration/execution/test_crash_kill.py",
+      "line": 175,
+      "oracle": "[row.client_id for row in before_requests] == [before['client_id']] * expected_posts"
+    },
+    {
+      "path": "tests/integration/execution/test_crash_kill.py",
+      "line": 176,
+      "oracle": "before['state'] == ('CREATED' if point is CrashPoint.CP1 else 'SENT')"
+    },
+    {
+      "path": "tests/integration/execution/test_crash_kill.py",
+      "line": 177,
+      "oracle": "before['order_state'] == ('ACKED' if point is CrashPoint.CPC else before['state'])"
+    },
+    {
+      "path": "tests/integration/execution/test_crash_kill.py",
+      "line": 178,
+      "oracle": "Fraction(str(before['retained'])) == Fraction(str(before['quantity'])) > 0"
+    },
+    {
+      "path": "tests/integration/execution/test_crash_kill.py",
+      "line": 183,
+      "oracle": "first.process.returncode == -signal.SIGKILL"
+    },
+    {
+      "path": "tests/integration/execution/test_crash_kill.py",
+      "line": 184,
+      "oracle": "HolderInfo.model_validate_json(lock_file.read_text(encoding='utf-8')).pid == first.real_pid"
+    },
+    {
+      "path": "tests/integration/execution/test_crash_kill.py",
+      "line": 197,
+      "oracle": "later.process.returncode == 0"
+    },
+    {
+      "path": "tests/integration/execution/test_crash_kill.py",
+      "line": 198,
+      "oracle": "cast('dict[str, object]', resumed['after_resume'])['pid'] == later.process.pid"
+    },
+    {
+      "path": "tests/integration/execution/test_crash_kill.py",
+      "line": 200,
+      "oracle": "(db.stat().st_dev, db.stat().st_ino) == (db_stat.st_dev, db_stat.st_ino)"
+    },
+    {
+      "path": "tests/integration/execution/test_crash_kill.py",
+      "line": 201,
+      "oracle": "(venue.log_path.stat().st_dev, venue.log_path.stat().st_ino) == (log_stat.st_dev, log_stat.st_ino)"
+    },
+    {
+      "path": "tests/integration/execution/test_crash_kill.py",
+      "line": 227,
+      "oracle": "len(posts) == len(set(posts))"
+    },
+    {
+      "path": "tests/integration/execution/test_crash_kill.py",
+      "line": 228,
+      "oracle": "len(posts) == sum((point in REACHED_VENUE for point in schedule))"
+    },
+    {
+      "path": "tests/integration/execution/test_crash_kill.py",
+      "line": 229,
+      "oracle": "len(venue.venue.orders) == len(posts)"
+    },
+    {
+      "path": "tests/integration/execution/test_crash_kill.py",
+      "line": 121,
+      "oracle": "after_query['order_state'] == 'SENT'"
+    },
+    {
+      "path": "tests/integration/execution/test_crash_kill.py",
+      "line": 122,
+      "oracle": "after_query['reservation_phase'] == before['reservation_phase']"
+    },
+    {
+      "path": "tests/integration/execution/test_crash_kill.py",
+      "line": 180,
+      "oracle": "venue.reply_count == replies_before"
+    },
+    {
+      "path": "tests/integration/execution/test_crash_kill.py",
+      "line": 181,
+      "oracle": "not venue.release.is_set()"
+    }
+  ],
+  "existing_assertions_removed": 0,
+  "existing_test_or_helper_edits": 0,
+  "classifications": {
+    "process": "owned fresh session, actual READY pidfd handle, SIGKILL exit, distinct restarted PID; bounded old Child cleanup",
+    "durability": "actual native FULL/WAL/integrity, old stale holder PID, successful new Store open, same core.db inode, exact original frame hash/cid/quantity",
+    "CP2b": "parent executes FakeBinance and fsyncs own log BEFORE signal; held reply remains unsent through kill; child does not process response",
+    "financial": "native Risk TX1 + real OMS; whole retained reservation on every SENT state, only CREATED O2 releases; query -2013 is never NOT_SENT",
+    "external": "actual TLS POST/GET over production single-use Connector; canonical face/context and read parser; rehearsal destination only 127.0.0.1",
+    "duplicates": "resume twice, duplicate submit, one or zero POST as actual point requires; exact append-only parent log and aggregate distinct cid",
+    "not_covered": "filled exposure, stop verification, repair, full Recon absence algorithm and every OPEN item below"
+  }
+}

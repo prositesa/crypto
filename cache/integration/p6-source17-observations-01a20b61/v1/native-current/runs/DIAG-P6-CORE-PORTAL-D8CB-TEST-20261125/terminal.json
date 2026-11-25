@@ -1,0 +1,120 @@
+{
+  "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P6-CORE-PORTAL-D8CB-TEST-20261125.zip",
+  "archive_sha256": "9b35c4953e55755016cacfa66563e439d0e52e974c6147de2b561eb404d09a29",
+  "argv": [
+    "router-pytest",
+    "--leg",
+    "B",
+    "--target",
+    "test",
+    "--label",
+    "<fresh Root-coordinated label>",
+    "--root-control",
+    "core-trade-portal"
+  ],
+  "case": "core-trade-portal",
+  "error": "Original receipt/Gate failed; preserve original raw receipt and stdout",
+  "error_type": "RuntimeError",
+  "frozen": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P6-CORE-PORTAL-D8CB-TEST-20261125",
+  "head": "d8cb624bfdff848db595d3443a4a5ab5972a046c",
+  "installed_image_default_or_phase_acceptance": false,
+  "label": "DIAG-P6-CORE-PORTAL-D8CB-TEST-20261125",
+  "load_after_at_read": {
+    "exit": 0,
+    "phase": "after",
+    "raw": "3.76 3.66 3.46 3/419 6366\nMemTotal:       16409944 kB\nMemFree:         1190824 kB\nMemAvailable:   13826012 kB\nBuffers:         1522372 kB\nCached:         10809340 kB\nSwapCached:            0 kB\nActive:         12190396 kB\nInactive:        1999604 kB\nActive(anon):    1859896 kB\nInactive(anon):      308 kB\nActive(file):   10330500 kB\nInactive(file):  1999296 kB\nUnevictable:         168 kB\nMlocked:               0 kB\nSwapTotal:             0 kB\nSwapFree:              0 kB\nDirty:               424 kB\nWriteback:            24 kB\nAnonPages:       1719456 kB\nMapped:            44572 kB\nShmem:              1680 kB\nKReclaimable:     581712 kB\nSlab:             898868 kB\nSReclaimable:     581712 kB\nSUnreclaim:       317156 kB\nKernelStack:        6896 kB\nPageTables:         8652 kB\nNFS_Unstable:          0 kB\nBounce:                0 kB\nWritebackTmp:          0 kB\nCommitLimit:     8204972 kB\nCommitted_AS:    2336088 kB\nVmallocTotal:   135290290112 kB\nVmallocUsed:       18676 kB\nVmallocChunk:          0 kB\nPercpu:             4992 kB\nAnonHugePages:   1021952 kB\nShmemHugePages:        0 kB\nShmemPmdMapped:        0 kB\nFileHugePages:         0 kB\nFilePmdMapped:         0 kB\n",
+    "read_ended_utc": "2026-11-25T18:23:48.237880+00:00",
+    "read_started_utc": "2026-11-25T18:23:47.972371+00:00",
+    "scope": "PUBLIC_AT_READ_LOAD_AND_MEMORY_NOT_PEAK_OR_CAUSAL_PERFORMANCE",
+    "target": {
+      "host": "root@172.31.0.3",
+      "hostname": "trader-test",
+      "lock": "root@172.31.0.3:/data/test-runs/.runner.lock",
+      "name": "test"
+    }
+  },
+  "load_before_at_read": {
+    "exit": 0,
+    "phase": "before",
+    "raw": "3.02 3.09 3.21 4/373 6201\nMemTotal:       16409944 kB\nMemFree:         1305824 kB\nMemAvailable:   13718204 kB\nBuffers:         1521776 kB\nCached:         10754536 kB\nSwapCached:            0 kB\nActive:         12998684 kB\nInactive:        1093336 kB\nActive(anon):    1817288 kB\nInactive(anon):      308 kB\nActive(file):   11181396 kB\nInactive(file):  1093028 kB\nUnevictable:         168 kB\nMlocked:               0 kB\nSwapTotal:             0 kB\nSwapFree:              0 kB\nDirty:              4000 kB\nWriteback:            92 kB\nAnonPages:       1678852 kB\nMapped:            41056 kB\nShmem:              1680 kB\nKReclaimable:     574236 kB\nSlab:             892804 kB\nSReclaimable:     574236 kB\nSUnreclaim:       318568 kB\nKernelStack:        6160 kB\nPageTables:         6356 kB\nNFS_Unstable:          0 kB\nBounce:                0 kB\nWritebackTmp:          0 kB\nCommitLimit:     8204972 kB\nCommitted_AS:    2263784 kB\nVmallocTotal:   135290290112 kB\nVmallocUsed:       17876 kB\nVmallocChunk:          0 kB\nPercpu:             4992 kB\nAnonHugePages:   1026048 kB\nShmemHugePages:        0 kB\nShmemPmdMapped:        0 kB\nFileHugePages:         0 kB\nFilePmdMapped:         0 kB\n",
+    "read_ended_utc": "2026-11-25T18:10:06.685638+00:00",
+    "read_started_utc": "2026-11-25T18:10:06.546525+00:00",
+    "scope": "PUBLIC_AT_READ_LOAD_AND_MEMORY_NOT_PEAK_OR_CAUSAL_PERFORMANCE",
+    "target": {
+      "host": "root@172.31.0.3",
+      "hostname": "trader-test",
+      "lock": "root@172.31.0.3:/data/test-runs/.runner.lock",
+      "name": "test"
+    }
+  },
+  "mode": "ORIGINAL_NATIVE_COMPONENT_RECEIPT",
+  "native_jobs_started": 1,
+  "original_native_label_root": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\linux-gate\\DIAG-P6-CORE-PORTAL-D8CB-TEST-20261125",
+  "owned_frozen_removed": false,
+  "payload_count": 30,
+  "payload_reference": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-source17-observations-01a20b61\\v1\\native-current\\PAYLOAD-REFERENCE-CURRENT.json",
+  "production_budgets": null,
+  "receipt": {
+    "after": {
+      "detached": true,
+      "head": "d8cb624bfdff848db595d3443a4a5ab5972a046c",
+      "status_porcelain": [],
+      "tracked_files": 2895,
+      "tracked_index_sha256": "47434629795e3a6d36b96adca80226de3773f0f3d0a1cd14a7cd8895ee26efb7",
+      "tree": "6716d5ce03292a54ae2d2470c102f8e62010338b",
+      "utc": "2026-11-25T18:23:46Z"
+    },
+    "before": {
+      "detached": true,
+      "head": "d8cb624bfdff848db595d3443a4a5ab5972a046c",
+      "status_porcelain": [],
+      "tracked_files": 2895,
+      "tracked_index_sha256": "47434629795e3a6d36b96adca80226de3773f0f3d0a1cd14a7cd8895ee26efb7",
+      "tree": "6716d5ce03292a54ae2d2470c102f8e62010338b",
+      "utc": "2026-11-25T18:10:09Z"
+    },
+    "child_pid": 530804,
+    "command": [
+      "scripts/linux_gate.py",
+      "router-pytest",
+      "--leg",
+      "B",
+      "--target",
+      "test",
+      "--label",
+      "DIAG-P6-CORE-PORTAL-D8CB-TEST-20261125",
+      "--root-control",
+      "core-trade-portal"
+    ],
+    "exit": 3,
+    "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+    "label": "DIAG-P6-CORE-PORTAL-D8CB-TEST-20261125",
+    "result_lines": [],
+    "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+    "state": "TERMINAL",
+    "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P6-CORE-PORTAL-D8CB-TEST-20261125",
+    "worktree_lock": "locked"
+  },
+  "receipt_return": 3,
+  "receipt_scope": "DIAGNOSTIC_NOT_QUALIFYING",
+  "required_Root_bindings": [
+    "actual scoped review, bounded preGate and current component x86 evidence",
+    "current source closure, original payload pins and actual Git build-input proof",
+    "original current Gate result codec and terminal/cleanup verifier",
+    "existing RouterLink/centralClock load observer at the before/after read"
+  ],
+  "same_original_outer_seconds": 180,
+  "source": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-phase-join-01a20b61",
+  "source_before": {
+    "detached": false,
+    "head": "d8cb624bfdff848db595d3443a4a5ab5972a046c",
+    "status_porcelain": [],
+    "tracked_files": 2895,
+    "tracked_index_sha256": "47434629795e3a6d36b96adca80226de3773f0f3d0a1cd14a7cd8895ee26efb7",
+    "tree": "6716d5ce03292a54ae2d2470c102f8e62010338b",
+    "utc": "2026-11-25T18:10:02Z"
+  },
+  "state": "HOLD_RETAIN_OWNED_FREEZE",
+  "target": "test",
+  "target_ip": "172.31.0.3"
+}

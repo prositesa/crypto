@@ -1,0 +1,45 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P5-ASSEMBLED-1d82ea-CAUSAL-B",
+ "label": "DIAG-P5-ASSEMBLED-1d82ea-CAUSAL-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "DIAG-P5-ASSEMBLED-1d82ea-CAUSAL-B",
+  "--",
+  "tests/unit/service/test_default_paper_execution.py::test_original_service_recovers_same_file_created_and_holds_sent_before_s9[CREATED]",
+  "tests/unit/service/test_default_paper_execution.py::test_original_service_recovers_same_file_created_and_holds_sent_before_s9[SENT]",
+  "tests/unit/service/test_default_paper_full_path.py::test_default_paper_ioc_expiry_restores_same_physical_terminal_state",
+  "tests/unit/store/test_outbox_job_decode.py",
+  "tests/unit/service/test_native_paper_contract_prices.py::test_actual_raw_price_reuses_maximum_closed_history_and_keeps_native_lineage"
+ ],
+ "before": {
+  "utc": "2026-11-25T18:19:29Z",
+  "head": "1d82eaff175cf505d899b628ccb53b8a254f3c1a",
+  "tree": "ec1050b4208e4aba12b6785d1c675da7e2144573",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2713,
+  "tracked_index_sha256": "bc66b136670ff33b9350708447554a10506d8dae4d960f7785e774826c876735"
+ },
+ "after": {
+  "utc": "2026-11-25T18:22:33Z",
+  "head": "1d82eaff175cf505d899b628ccb53b8a254f3c1a",
+  "tree": "ec1050b4208e4aba12b6785d1c675da7e2144573",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2713,
+  "tracked_index_sha256": "bc66b136670ff33b9350708447554a10506d8dae4d960f7785e774826c876735"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 1,
+ "result_lines": [
+  "RED DIAG-P5-ASSEMBLED-1d82ea-CAUSAL-B: pytest-B: 4 finding(s)"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 486968
+}

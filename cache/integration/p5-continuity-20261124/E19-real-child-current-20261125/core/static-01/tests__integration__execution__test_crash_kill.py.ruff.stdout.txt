@@ -1,0 +1,87 @@
+implicit-namespace-package: File `tests\integration\execution\test_crash_kill.py` is part of an implicit namespace package. Add an `__init__.py`.
+--> tests\integration\execution\test_crash_kill.py:1:1
+
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> tests\integration\execution\test_crash_kill.py:13:1
+   |
+11 |   """
+12 |
+13 | / import json
+14 | | import random
+15 | | import signal
+16 | | import subprocess
+17 | | import sys
+18 | | from collections import Counter
+19 | | from fractions import Fraction
+20 | | from pathlib import Path
+21 | | from typing import cast
+22 | |
+23 | | import pytest
+24 | |
+25 | | from tests.integration.execution.parent_loopback import ParentVenue
+26 | | from tests.unit.execution.e11_support import CrashPoint
+27 | | from tests.unit.store.support import Child
+28 | | from trader.store import HolderInfo, lock_path_for
+   | |__________________________________________________^
+29 |
+30 |   CHILD = Path(__file__).with_name("child_core.py")
+   |
+help: Organize imports
+   |
+23 | import pytest
+   -
+24 | from tests.integration.execution.parent_loopback import ParentVenue
+25 | from tests.unit.execution.e11_support import CrashPoint
+26 | from tests.unit.store.support import Child
+27 +
+28 | from trader.store import HolderInfo, lock_path_for
+   |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+  --> tests\integration\execution\test_crash_kill.py:38:5
+   |
+36 | def _document(line: str) -> dict[str, object]:
+37 |     value = json.loads(line)
+38 |     assert isinstance(value, dict) and all(type(key) is str for key in value)
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+39 |     return cast("dict[str, object]", value)
+   |
+help: Break down assertion into multiple parts
+   |
+37 |     value = json.loads(line)
+   -     assert isinstance(value, dict) and all(type(key) is str for key in value)
+38 +     assert isinstance(value, dict)
+39 +     assert all(type(key) is str for key in value)
+40 |     return cast("dict[str, object]", value)
+   |
+
+too-many-statements: Too many statements (79 > 50)
+  --> tests\integration\execution\test_crash_kill.py:87:5
+   |
+87 | def run_real_case(directory: Path, venue: ParentVenue, point: CrashPoint, serial: int) -> None:
+   |     ^^^^^^^^^^^^^
+88 |     directory.mkdir()
+89 |     log_stat = venue.log_path.stat()
+   |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\integration\execution\test_crash_kill.py:139:13
+    |
+137 |         assert resumed["duplicate"] == "DUPLICATE"
+138 |         if point is CrashPoint.CP1:
+139 |             assert resumed["resume"] == ["NOT_SENT"] and resumed["resume_again"] == []
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+140 |             assert after["state"] == after_query["state"] == "NOT_SENT"
+141 |             assert after["order_state"] == "REJECTED"
+    |
+help: Break down assertion into multiple parts
+    |
+138 |         if point is CrashPoint.CP1:
+    -             assert resumed["resume"] == ["NOT_SENT"] and resumed["resume_again"] == []
+139 +             assert resumed["resume"] == ["NOT_SENT"]
+140 +             assert resumed["resume_again"] == []
+141 |             assert after["state"] == after_query["state"] == "NOT_SENT"
+    |
+
+Found 5 errors.
+[*] 3 fixable with the `--fix` option.

@@ -1,0 +1,55 @@
+{
+  "base": "1d82eaff175cf505d899b628ccb53b8a254f3c1a",
+  "claim": "a20aadea3d71b21a8c4e0c8345d861dabd6e3eae",
+  "status": "SOURCE0_TEST_BODIES0_PLUGIN_ONLY_DIAGNOSTIC_OVERLAY",
+  "pins": [
+    {
+      "path": "src/trader/sys/service/paper_recovery.py",
+      "sha256": "0d2561ee317690b2b9c0393685e2d76bf550240ac221c392a5432619f7791678",
+      "current_bytes_equal_measured_base": true
+    },
+    {
+      "path": "src/trader/sys/service/paper_financial_source.py",
+      "sha256": "d149ccc8e488d2c6760a57c69e5d4e0c4754571a81ff862a29b92b77596557d4",
+      "current_bytes_equal_measured_base": true
+    },
+    {
+      "path": "src/trader/sys/service/paper_service.py",
+      "sha256": "7ba8d3750733a08f954fa61ce43f2f9987772fef7079016e0a0f7954a87ec2dd",
+      "current_bytes_equal_measured_base": true
+    },
+    {
+      "path": "tests/unit/service/test_default_paper_execution.py",
+      "sha256": "a3ddeccb7f3f2357d30b2bfe45779a6482483f239265ce9ed1cf60a7f522c329",
+      "current_bytes_equal_measured_base": true
+    },
+    {
+      "path": "tests/unit/service/test_default_paper_full_path.py",
+      "sha256": "fc5022decba4b19ae54a6b4e8436dc2e2a0e54ad907bc5bf8b35362006d49951",
+      "current_bytes_equal_measured_base": true
+    }
+  ],
+  "exact_raised_branch": {
+    "path": "src/trader/sys/service/paper_recovery.py",
+    "line": 153,
+    "clause_count": 11,
+    "original_predicates": [
+      "cut != history.financial",
+      "source.risk_publication_id != machine.publication_id",
+      "source.risk_revision != observed.expected.revision",
+      "source.risk_audit_head != observed.expected.audit_head",
+      "observed.expected.book is not RiskBook.PAPER",
+      "type(observed.corrected_now_ns) is not int",
+      "observed.corrected_now_ns < cut.inputs.utc_ns",
+      "cut.unpublished_scopes",
+      "observed.pending_effects",
+      "observed.unresolved_dispatches",
+      "observed.cash_holds"
+    ]
+  },
+  "API": "Local LINE only at exact already-taken raise statement; RAISE is not a per-code local event. Atomic busy-slot refusal, local callback only on owned code/tool, finally disable/free only owned tool; no global/restart/getprofile control.",
+  "API_primary_source": "https://docs.python.org/3.14/library/sys.monitoring.html#local-events",
+  "finite_v3_reused": "C:/Users/NSDAA/.codex/worktrees/d4ff/CRYPTO/.cache/p5-guard-finite-current-20261125/fill.candidate.v3.py",
+  "metadata": "11 failed booleans in original OR order, first true label, 4 collection counts, corrected-now minus existing cut UTC only. Fixed case tag, observer status/errors/owned-release. No objects, IDs, bodies, current clock call, new projection/read/progress or product exception suppression.",
+  "runtime": "UNRUN; Root executes failed2 only. Original failures/oracles untouched, no qualifying/performance claim."
+}

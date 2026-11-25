@@ -1,0 +1,62 @@
+{
+ "label": "DIAG-P6-AUX-LOADER-60F6-X86-20261125",
+ "tested_head": "60f6cdc304ab9bbecf1ab9338b42563c061954ea",
+ "tested_files": {
+  "scripts/linux_trade_portal_control.py": "8ff2e6474c28d7cccb1ca406d6509a233096a23c5d7c8a3f71d118b8ef1eff49",
+  "tests/unit/scaffold/test_linux_trade_portal_control.py": "7fdca21309387d5463e986207fa72d6dde8296bd21fe373de3143648016f3516"
+ },
+ "scope": "PROTECTED_AUXILIARY_IMPORT_DIAGNOSTIC_NO_ROOT_OR_TARGET",
+ "created": true,
+ "owned_frozen_removed": false,
+ "exit": 0,
+ "receipt": {
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P6-AUX-LOADER-60F6-X86-20261125",
+  "label": "DIAG-P6-AUX-LOADER-60F6-X86-20261125",
+  "command": [
+   "scripts/linux_gate.py",
+   "pytest",
+   "--leg",
+   "B",
+   "--label",
+   "DIAG-P6-AUX-LOADER-60F6-X86-20261125",
+   "--",
+   "tests/unit/scaffold/test_linux_trade_portal_control.py::test_protected_auxiliary_helpers_load_with_cached_partial_regular_tests_package"
+  ],
+  "before": {
+   "utc": "2026-11-25T18:38:04Z",
+   "head": "60f6cdc304ab9bbecf1ab9338b42563c061954ea",
+   "tree": "2eff521185784c95d085df65fd48fbefbda50675",
+   "detached": true,
+   "status_porcelain": [],
+   "tracked_files": 2895,
+   "tracked_index_sha256": "c6db75051e18d25302f275fc1cb51116e05b1d2d40e79b7aa59e72384379c58d"
+  },
+  "after": {
+   "utc": "2026-11-25T18:39:55Z",
+   "head": "60f6cdc304ab9bbecf1ab9338b42563c061954ea",
+   "tree": "2eff521185784c95d085df65fd48fbefbda50675",
+   "detached": true,
+   "status_porcelain": [],
+   "tracked_files": 2895,
+   "tracked_index_sha256": "c6db75051e18d25302f275fc1cb51116e05b1d2d40e79b7aa59e72384379c58d"
+  },
+  "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+  "state": "TERMINAL",
+  "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+  "exit": 0,
+  "result_lines": [
+   "GREEN DIAG-P6-AUX-LOADER-60F6-X86-20261125: pytest-B"
+  ],
+  "worktree_lock": "locked",
+  "child_pid": 297568
+ },
+ "after": {
+  "utc": "2026-11-25T18:39:57Z",
+  "head": "60f6cdc304ab9bbecf1ab9338b42563c061954ea",
+  "tree": "2eff521185784c95d085df65fd48fbefbda50675",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2895,
+  "tracked_index_sha256": "c6db75051e18d25302f275fc1cb51116e05b1d2d40e79b7aa59e72384379c58d"
+ }
+}

@@ -1,0 +1,81 @@
+{
+  "status": "IMMUTABLE_CACHE_ONLY_ORIGINAL_E19_SLICE_NO_RUNTIME",
+  "claim": "939ab5bb7be40de042c942be503b11205fc4e724",
+  "base": "1d82eaff175cf505d899b628ccb53b8a254f3c1a",
+  "files": [
+    {
+      "target": "tests/sim/campaign_support.py",
+      "before": "ABSENT",
+      "candidate": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-e19-campaigns-20261125\\campaign_support.candidate.py",
+      "sha256": "b783e9cbfb412282a394f15bf4047c7603c4280fed9d2529cab892ad5fed6ffb",
+      "test_nodes": []
+    },
+    {
+      "target": "tests/sim/test_campaign_rc.py",
+      "before": "ABSENT",
+      "candidate": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-e19-campaigns-20261125\\test_campaign_rc.candidate.py",
+      "sha256": "385051fad5567c4eadfb93e7882c8172bb37395fd9327eb17b151ade0b36f609",
+      "test_nodes": [
+        "test_rc_ft20_concurrent_duplicate_keeps_one_physical_primary"
+      ]
+    },
+    {
+      "target": "tests/sim/test_campaign_ex.py",
+      "before": "ABSENT",
+      "candidate": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-e19-campaigns-20261125\\test_campaign_ex.candidate.py",
+      "sha256": "a76c58266c9269eddf8d392217fb6bdfbc4b5f2af4c1bf4dd2796e14777d27e2",
+      "test_nodes": [
+        "test_ioc_same_files_recovery_preserves_terminal_and_never_resends_primary"
+      ]
+    },
+    {
+      "target": "tests/sim/test_exit_keys.py",
+      "before": "ABSENT",
+      "candidate": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-e19-campaigns-20261125\\test_exit_keys.candidate.py",
+      "sha256": "dfc1774627e7f2af1adfd5385d6b424058394a8f4c21ca410969fd209d054d92",
+      "test_nodes": [
+        "test_default_paper_campaign_refuses_live_before_dispatch_or_external_write"
+      ]
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-e19-campaigns-20261125\\candidate.patch",
+      "sha256": "a34c55c35b793bf00d6d3124ef025b31bdf7dc749a22856efd0b280a26d70c8e"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-e19-campaigns-20261125\\inverse.patch",
+      "sha256": "4d4335a5e93581868a2d944d5604706e132893b698f05bfde8572fefc7b1b8dc"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-e19-campaigns-20261125\\source-proof.json",
+      "sha256": "a178c1b6a1da52a294ec0d63b7caa4d4ce684019517c2a6c63b4a9d821d78192"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-e19-campaigns-20261125\\remaining-matrix.json",
+      "sha256": "209bf2bc8347441772ff6bc2ee4daf1ac0402668505bed7f07067c0f1fd2ebb9"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-e19-campaigns-20261125\\final-ruff-results.json",
+      "sha256": "5d06613cce96fb841923d05dd46e9de5ba77db626f98245aaf546a82d0d5631d"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-e19-campaigns-20261125\\final-mypy-result.json",
+      "sha256": "7ca0611fcaa49a220d8e1c5236302d7e7ea8f97ab9cb8e85520f53524b8aa342"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-e19-campaigns-20261125\\final-mypy.stdout.txt",
+      "sha256": "d9a5631f7d87a741fbecc3236286d1792d22d349ff13846d71cdc9217307bb76"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-e19-campaigns-20261125\\final-mypy.stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-e19-campaigns-20261125\\lesson.txt",
+      "sha256": "4214dc69c1838ae2affefff8809199938a9f29603ecad6da781fb888029f612b"
+    }
+  ],
+  "required_next": "Root official full scope; first meaningful concurrency+containment; same-files node only after current real recovery prerequisite changes",
+  "whole_phase_all18": "OPEN"
+}

@@ -1,0 +1,67 @@
+{
+ "label": "DIAG-P6-S17-FRESH-B4DC-X86-20261125",
+ "tested_head": "b4dc6adfc20cd59507d208d4a38cfccc2712f3c3",
+ "tested_files": {
+  "deploy/router/portal_tls.py": "64b609b1c6de193912c053025510dfa25ab884aae34328f8c143fa3595c730ca",
+  "tests/unit/service/default_ca_native_controls.py": "421b6cc945ce9652413f9a5c363eff467e2357399cf7c234ac0992fd47223981",
+  "tests/unit/deploy/test_portal_tls_observations.py": "7d53b263e45e585a69d7dbf8409b6298009204bd342f585d558d45fcf1f0e4dc",
+  "scripts/linux_default_ca_control.py": "2d906549c8868495795a47fc4fd7ec22108b6ba2bac4c814b73db2a430583d5a"
+ },
+ "scope": "SOURCE17_DIAGNOSTIC_NOT_QUALIFYING_NO_TARGET_OR_NATIVE",
+ "created": true,
+ "owned_frozen_removed": true,
+ "exit": 0,
+ "receipt": {
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P6-S17-FRESH-B4DC-X86-20261125",
+  "label": "DIAG-P6-S17-FRESH-B4DC-X86-20261125",
+  "command": [
+   "scripts/linux_gate.py",
+   "pytest",
+   "--leg",
+   "B",
+   "--label",
+   "DIAG-P6-S17-FRESH-B4DC-X86-20261125",
+   "--",
+   "tests/unit/deploy/test_portal_tls_observations.py::test_launch_observation_naturally_expires_original_budget_before_any_birth"
+  ],
+  "before": {
+   "utc": "2026-11-25T18:22:17Z",
+   "head": "b4dc6adfc20cd59507d208d4a38cfccc2712f3c3",
+   "tree": "d92fde059ffb52e3eddbce166ec367d00b86ba3f",
+   "detached": true,
+   "status_porcelain": [],
+   "tracked_files": 2895,
+   "tracked_index_sha256": "8dacf1808334ef31aaf40981858c47271f7bf4a335fdaa984a92875f9f391069"
+  },
+  "after": {
+   "utc": "2026-11-25T18:24:36Z",
+   "head": "b4dc6adfc20cd59507d208d4a38cfccc2712f3c3",
+   "tree": "d92fde059ffb52e3eddbce166ec367d00b86ba3f",
+   "detached": true,
+   "status_porcelain": [],
+   "tracked_files": 2895,
+   "tracked_index_sha256": "8dacf1808334ef31aaf40981858c47271f7bf4a335fdaa984a92875f9f391069"
+  },
+  "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+  "state": "TERMINAL",
+  "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+  "exit": 0,
+  "result_lines": [
+   "GREEN DIAG-P6-S17-FRESH-B4DC-X86-20261125: pytest-B"
+  ],
+  "worktree_lock": "locked",
+  "child_pid": 747384
+ },
+ "after": {
+  "utc": "2026-11-25T18:24:37Z",
+  "head": "b4dc6adfc20cd59507d208d4a38cfccc2712f3c3",
+  "tree": "d92fde059ffb52e3eddbce166ec367d00b86ba3f",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2895,
+  "tracked_index_sha256": "8dacf1808334ef31aaf40981858c47271f7bf4a335fdaa984a92875f9f391069"
+ },
+ "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P6-S17-FRESH-B4DC-X86-20261125.zip",
+ "archive_sha256": "bd9bc2ebd64f23beceb95708475ddc765000272d69295154edbdd18415c6ba7f",
+ "archive_members": 8
+}

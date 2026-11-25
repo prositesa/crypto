@@ -1,0 +1,162 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/service/test_default_paper_execution.py::test_original_service_recovers_same_file_created_and_holds_sent_before_s9[CREATED] tests/unit/service/test_default_paper_execution.py::test_original_service_recovers_same_file_created_and_holds_sent_before_s9[SENT] tests/unit/service/test_default_paper_full_path.py::test_default_paper_ioc_expiry_restores_same_physical_terminal_state tests/unit/store/test_outbox_job_decode.py tests/unit/service/test_native_paper_contract_prices.py::test_actual_raw_price_reuses_maximum_closed_history_and_keeps_native_lineage
+.FF......F....NATIVE_LOOP_CALLBACK_PROFILE {"cap_reached": true, "eligible_callbacks": 1639, "foreign_ignored": 235, "grade": "DIAGNOSTIC_OVERHEAD_UNQUALIFIED", "limits": "synchronous original callback Code only; inclusive times overlap; partial callback coverage and overhead cannot establish the whole wait or TCP cause; no performance acceptance", "right_censored": false, "rows": [{"calls": 44, "filename": "/work/src/trader/marketdata/session.py", "function": "_guard", "inclusive_s": 0.025326556, "recursive": 0, "self_s": 6.1622e-05}, {"calls": 24, "filename": "/work/src/trader/marketdata/session.py", "function": "job", "inclusive_s": 0.024227455000000002, "recursive": 0, "self_s": 3.2023e-05}, {"calls": 2, "filename": "/work/src/trader/marketdata/session.py", "function": "_run_publisher", "inclusive_s": 0.021469839, "recursive": 0, "self_s": 4.0529000000000004e-05}, {"calls": 2, "filename": "/work/src/trader/marketdata/publisher.py", "function": "run_pass", "inclusive_s": 0.021348512, "recursive": 0, "self_s": 0.00041708100000000003}, {"calls": 23, "filename": "/work/src/trader/marketdata/supervisor.py", "function": "_read", "inclusive_s": 0.016554172000000002, "recursive": 0, "self_s": 0.000386434}, {"calls": 63, "filename": "/work/src/trader_domain/market_source.py", "function": "_complete", "inclusive_s": 0.010410987, "recursive": 0, "self_s": 0.00010081100000000001}, {"calls": 34, "filename": "/work/src/trader/marketdata/ingest.py", "function": "handle", "inclusive_s": 0.010227789000000001, "recursive": 0, "self_s": 0.00024488200000000003}, {"calls": 63, "filename": "/work/src/trader/admin/ctl/market_source.py", "function": "_source_complete", "inclusive_s": 0.009994406, "recursive": 0, "self_s": 0.0001642}, {"calls": 260, "filename": "/work/src/trader_domain/market_quality.py", "function": "aggregate_symbol", "inclusive_s": 0.008417563000000001, "recursive": 0, "self_s": 0.001230104}, {"calls": 130, "filename": "/work/src/trader/marketdata/publisher.py", "function": "_work_for", "inclusive_s": 0.008249602, "recursive": 0, "self_s": 0.00038853900000000003}, {"calls": 53, "filename": "/work/src/trader/admin/ctl/market_source.py", "function": "_consume", "inclusive_s": 0.006167049, "recursive": 0, "self_s": 0.00010900100000000001}, {"calls": 53, "filename": "/work/src/trader/risk/market_source.py", "function": "_publish", "inclusive_s": 0.005958464, "recursive": 0, "self_s": 0.000719549}, {"calls": 122, "filename": "/work/src/trader/marketdata/publisher.py", "function": "_inputs", "inclusive_s": 0.0053882520000000005, "recursive": 0, "self_s": 0.0005776760000000001}, {"calls": 36, "filename": "/work/src/trader/marketdata/supervisor.py", "function": "_complete_source_connection", "inclusive_s": 0.004223115, "recursive": 0, "self_s": 3.4997000000000004e-05}, {"calls": 244, "filename": "/work/src/trader_domain/market_quality.py", "function": "_finish_symbol", "inclusive_s": 0.0041009490000000004, "recursive": 0, "self_s": 0.001068062}, {"calls": 15, "filename": "/work/src/trader/marketdata/state.py", "function": "apply_mark", "inclusive_s": 0.004076596, "recursive": 0, "self_s": 0.000187927}, {"calls": 15, "filename": "/work/src/trader/marketdata/state.py", "function": "_apply_one_mark", "inclusive_s": 0.003747727, "recursive": 0, "self_s": 0.00013310200000000001}, {"calls": 466, "filename": "/usr/local/lib/python3.14/dataclasses.py", "function": "replace", "inclusive_s": 0.0036720190000000003, "recursive": 0, "self_s": 0.000422152}, {"calls": 63, "filename": "/work/src/trader/admin/ctl/market_source.py", "function": "_updates", "inclusive_s": 0.003297673, "recursive": 0, "self_s": 0.00023403800000000002}, {"calls": 466, "filename": "/usr/local/lib/python3.14/dataclasses.py", "function": "_replace", "inclusive_s": 0.0030985630000000004, "recursive": 0, "self_s": 0.0017415210000000002}], "tools_restored": true, "window_limit": 256, "windows": 256}
+NATIVE_PRICE_TRANSPORT_DIAG {"alive_open_loop_excluded": 0, "allocation_sites": [{"count": 107, "frames": [{"filename": "/usr/local/lib/python3.14/asyncio/selector_events.py", "function": "__init__", "line": 956}, {"filename": "/usr/local/lib/python3.14/asyncio/selector_events.py", "function": "_make_socket_transport", "line": 72}, {"filename": "/usr/local/lib/python3.14/asyncio/base_events.py", "function": "_create_connection_transport", "line": 1230}, {"filename": "/usr/local/lib/python3.14/asyncio/base_events.py", "function": "create_connection", "line": 1199}, {"filename": "/opt/venv/lib/python3.14/site-packages/anyio/_backends/_asyncio.py", "function": "connect_tcp", "line": 2848}, {"filename": "/opt/venv/lib/python3.14/site-packages/anyio/_core/_sockets.py", "function": "try_connect", "line": 199}, {"filename": "/opt/venv/lib/python3.14/site-packages/anyio/_core/_tasks.py", "function": "_run_coro", "line": 327}, {"filename": "/usr/local/lib/python3.14/asyncio/events.py", "function": "_run", "line": 94}, {"filename": "/usr/local/lib/python3.14/asyncio/base_events.py", "function": "_run_once", "line": 2062}, {"filename": "/usr/local/lib/python3.14/asyncio/base_events.py", "function": "run_forever", "line": 678}, {"filename": "/usr/local/lib/python3.14/asyncio/base_events.py", "function": "run_until_complete", "line": 707}, {"filename": "/usr/local/lib/python3.14/asyncio/runners.py", "function": "run", "line": 128}]}, {"count": 6, "frames": [{"filename": "/usr/local/lib/python3.14/asyncio/selector_events.py", "function": "__init__", "line": 956}, {"filename": "/usr/local/lib/python3.14/asyncio/selector_events.py", "function": "_make_socket_transport", "line": 72}, {"filename": "/usr/local/lib/python3.14/asyncio/base_events.py", "function": "_create_connection_transport", "line": 1230}, {"filename": "/usr/local/lib/python3.14/asyncio/base_events.py", "function": "create_connection", "line": 1199}, {"filename": "/opt/venv/lib/python3.14/site-packages/websockets/asyncio/client.py", "function": "open_tcp_connection", "line": 445}, {"filename": "/opt/venv/lib/python3.14/site-packages/websockets/asyncio/client.py", "function": "connect", "line": 524}, {"filename": "/work/src/trader/adapters/base/transport/ws_transport.py", "function": "_open", "line": 640}, {"filename": "/usr/local/lib/python3.14/asyncio/events.py", "function": "_run", "line": 94}, {"filename": "/usr/local/lib/python3.14/asyncio/base_events.py", "function": "_run_once", "line": 2062}, {"filename": "/usr/local/lib/python3.14/asyncio/base_events.py", "function": "run_forever", "line": 678}, {"filename": "/usr/local/lib/python3.14/asyncio/base_events.py", "function": "run_until_complete", "line": 707}, {"filename": "/usr/local/lib/python3.14/asyncio/runners.py", "function": "run", "line": 128}]}, {"count": 6, "frames": [{"filename": "/usr/local/lib/python3.14/asyncio/selector_events.py", "function": "__init__", "line": 956}, {"filename": "/usr/local/lib/python3.14/asyncio/selector_events.py", "function": "_make_socket_transport", "line": 72}, {"filename": "/usr/local/lib/python3.14/asyncio/selector_events.py", "function": "_accept_connection2", "line": 234}, {"filename": "/usr/local/lib/python3.14/asyncio/events.py", "function": "_run", "line": 94}, {"filename": "/usr/local/lib/python3.14/asyncio/base_events.py", "function": "_run_once", "line": 2062}, {"filename": "/usr/local/lib/python3.14/asyncio/base_events.py", "function": "run_forever", "line": 678}, {"filename": "/usr/local/lib/python3.14/asyncio/base_events.py", "function": "run_until_complete", "line": 707}, {"filename": "/usr/local/lib/python3.14/asyncio/runners.py", "function": "run", "line": 128}, {"filename": "/usr/local/lib/python3.14/asyncio/runners.py", "function": "run", "line": 205}, {"filename": "/work/tests/unit/ctl/test_market_loopback_hub.py", "function": "_run", "line": 282}, {"filename": "/usr/local/lib/python3.14/threading.py", "function": "run", "line": 1024}, {"filename": "/usr/local/lib/python3.14/threading.py", "function": "_bootstrap_inner", "line": 1082}]}], "allocation_sites_are_not_unclosed_object_identity": true, "allocation_sites_limit": 8, "contexts": 119, "deallocator_events": 137, "grade": "METADATA_ONLY", "incomplete": false, "overflow": false, "tools_restored": true, "unclosed_rows": []}
+.                                                          [100%]
+=================================== FAILURES ===================================
+_ test_original_service_recovers_same_file_created_and_holds_sent_before_s9[SENT] _
+tests/unit/service/test_default_paper_execution.py:1187: in test_original_service_recovers_same_file_created_and_holds_sent_before_s9
+    run_async(_resume_original_service_files(initial, monkeypatch, state, saved))
+tests/unit/marketdata/support.py:150: in run_async
+    return asyncio.run(coroutine)
+           ^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_default_paper_execution.py:1143: in _resume_original_service_files
+    await service.start()
+src/trader/sys/service/paper_service.py:356: in start
+    return await asyncio.shield(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_service.py:319: in _start
+    await runtime.restore_startup_risk(deadline_ns=deadline)
+src/trader/sys/service/paper_runtime.py:383: in restore_startup_risk
+    result = await self._financial_source().restore_startup_state(self, deadline_ns=deadline_ns)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_financial_source.py:5343: in restore_startup_state
+    return await NativePaperFinancialSource.restore_operating_state(
+src/trader/sys/service/paper_financial_source.py:5487: in restore_operating_state
+    raise outcome.error
+src/trader/sys/service/paper_financial_source.py:5683: in _restore_operating_owned
+    cut = await NativePaperFinancialSource._read_operating_recovery(self, pending)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_financial_source.py:5660: in _read_operating_recovery
+    return NativePaperFinancialSource._issue_operating_cut(
+src/trader/sys/service/paper_financial_source.py:5558: in _issue_operating_cut
+    unit = operations.prepare(candidate)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_recovery.py:780: in prepare_operating_recovery
+    facts = dict(recovery_book_facts(observed))
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_recovery.py:740: in recovery_book_facts
+    _joined_flat_census(observed)
+src/trader/sys/service/paper_recovery.py:153: in _joined_flat_census
+    raise NativePaperRecoveryUnavailableError("PAPER_RECOVERY_CURRENT_COMPLETE_JOIN_REQUIRED")
+E   trader.sys.service.paper_recovery.NativePaperRecoveryUnavailableError: PAPER_RECOVERY_CURRENT_COMPLETE_JOIN_REQUIRED
+_____ test_default_paper_ioc_expiry_restores_same_physical_terminal_state ______
+tests/unit/service/test_default_paper_full_path.py:379: in test_default_paper_ioc_expiry_restores_same_physical_terminal_state
+    run_async(scenario())
+tests/unit/marketdata/support.py:150: in run_async
+    return asyncio.run(coroutine)
+           ^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_default_paper_full_path.py:377: in scenario
+    await _restart_same_files(initial, monkeypatch, before_close, machine)
+tests/unit/service/test_default_paper_full_path.py:233: in _restart_same_files
+    restored = await restart.start_paper()
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/execution_bootstrap.py:310: in start_paper
+    return await asyncio.shield(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/execution_bootstrap.py:423: in _start_paper
+    return await self._observe_paper_service(service, deadline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/execution_bootstrap.py:436: in _observe_paper_service
+    runtime = await service.start()
+              ^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_service.py:356: in start
+    return await asyncio.shield(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_service.py:319: in _start
+    await runtime.restore_startup_risk(deadline_ns=deadline)
+src/trader/sys/service/paper_runtime.py:383: in restore_startup_risk
+    result = await self._financial_source().restore_startup_state(self, deadline_ns=deadline_ns)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_financial_source.py:5343: in restore_startup_state
+    return await NativePaperFinancialSource.restore_operating_state(
+src/trader/sys/service/paper_financial_source.py:5487: in restore_operating_state
+    raise outcome.error
+src/trader/sys/service/paper_financial_source.py:5683: in _restore_operating_owned
+    cut = await NativePaperFinancialSource._read_operating_recovery(self, pending)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_financial_source.py:5660: in _read_operating_recovery
+    return NativePaperFinancialSource._issue_operating_cut(
+src/trader/sys/service/paper_financial_source.py:5558: in _issue_operating_cut
+    unit = operations.prepare(candidate)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_recovery.py:780: in prepare_operating_recovery
+    facts = dict(recovery_book_facts(observed))
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_recovery.py:740: in recovery_book_facts
+    _joined_flat_census(observed)
+src/trader/sys/service/paper_recovery.py:153: in _joined_flat_census
+    raise NativePaperRecoveryUnavailableError("PAPER_RECOVERY_CURRENT_COMPLETE_JOIN_REQUIRED")
+E   trader.sys.service.paper_recovery.NativePaperRecoveryUnavailableError: PAPER_RECOVERY_CURRENT_COMPLETE_JOIN_REQUIRED
+_ test_cached_payload_cannot_hide_changed_physical_binding[audit_body-OUTBOX_AUDIT_BINDING_CHANGED] _
+src/trader/store/connection.py:258: in _writer_refusals
+    yield
+src/trader/store/connection.py:679: in execute
+    cursor = self._connection().execute(sql, params)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   sqlite3.DatabaseError: not authorized
+
+The above exception was the direct cause of the following exception:
+tests/unit/store/test_outbox_job_decode.py:113: in test_cached_payload_cannot_hide_changed_physical_binding
+    owner.call(check)
+src/trader/store/writer_thread.py:323: in call
+    return future.result(timeout=None if wait_timeout_ms is None else wait_timeout_ms / 1000)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:454: in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:396: in __get_result
+    raise self._exception
+/usr/local/lib/python3.14/concurrent/futures/thread.py:86: in run
+    result = ctx.run(self.task)
+             ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:73: in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:146: in _admitted_work
+    return self._work(operation)
+           ^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:127: in _work
+    return operation(self._writer)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/store/test_outbox_job_decode.py:109: in check
+    writer.execute("UPDATE audit_log SET payload_json='{}' WHERE seq=1")
+src/trader/store/connection.py:678: in execute
+    with self._config_execution(sql), _writer_refusals(sql):
+                                      ^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:162: in __exit__
+    self.gen.throw(value)
+src/trader/store/connection.py:261: in _writer_refusals
+    raise StatementRefusedError(f"writer connection refused: {sql!r}") from exc
+E   trader.store.errors.StatementRefusedError: STATEMENT_REFUSED: writer connection refused: "UPDATE audit_log SET payload_json='{}' WHERE seq=1"
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_default_paper_execution.py::test_original_service_recovers_same_file_created_and_holds_sent_before_s9[SENT]
+FAILED tests/unit/service/test_default_paper_full_path.py::test_default_paper_ioc_expiry_restores_same_physical_terminal_state
+FAILED tests/unit/store/test_outbox_job_decode.py::test_cached_payload_cannot_hide_changed_physical_binding[audit_body-OUTBOX_AUDIT_BINDING_CHANGED]
+3 failed, 12 passed in 95.22s (0:01:35)
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-25T18:19:38.608047+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 455264, "steps": {"snapshot": {"exit": 0, "seconds": 71.3, "tail": "{\"files\": 2714, \"directories\": 205, \"skipped\": 0}", "files": 2714, "directories": 205, "skipped": 0}, "install": {"exit": 0, "seconds": 2.4, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 97.6, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 3, "passed": 12}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_default_paper_execution.py::test_original_service_recovers_same_file_created_and_holds_sent_before_s9[SENT]", "kind": "failed", "fingerprint": "c99079784f5112a08429c199febd1e3a5c184217b449ccb8c31c94b73e19deb1", "lines": ["E   trader.sys.service.paper_recovery.NativePaperRecoveryUnavailableError: PAPER_RECOVERY_CURRENT_COMPLETE_JOIN_REQUIRED"]}, {"id": "tests/unit/service/test_default_paper_full_path.py::test_default_paper_ioc_expiry_restores_same_physical_terminal_state", "kind": "failed", "fingerprint": "c99079784f5112a08429c199febd1e3a5c184217b449ccb8c31c94b73e19deb1", "lines": ["E   trader.sys.service.paper_recovery.NativePaperRecoveryUnavailableError: PAPER_RECOVERY_CURRENT_COMPLETE_JOIN_REQUIRED"]}, {"id": "tests/unit/store/test_outbox_job_decode.py::test_cached_payload_cannot_hide_changed_physical_binding[audit_body-OUTBOX_AUDIT_BINDING_CHANGED]", "kind": "failed", "fingerprint": "424d237d0e4a47ae60dccb0fb9c4907012ec19fc17bc929eda4d11fa5f77dffb", "lines": ["E   sqlite3.DatabaseError: not authorized", "E   trader.store.errors.StatementRefusedError: STATEMENT_REFUSED: writer connection refused: \"UPDATE audit_log SET payload_json='{}' WHERE seq=1\""]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/service/test_default_paper_execution.py::test_original_service_recovers_same_file_created_and_holds_sent_before_s9[SENT]
+  - failed: tests/unit/service/test_default_paper_full_path.py::test_default_paper_ioc_expiry_restores_same_physical_terminal_state
+  - failed: tests/unit/store/test_outbox_job_decode.py::test_cached_payload_cannot_hide_changed_physical_binding[audit_body-OUTBOX_AUDIT_BINDING_CHANGED]
+RED DIAG-P5-ASSEMBLED-1d82ea-CAUSAL-B: pytest-B: 4 finding(s)

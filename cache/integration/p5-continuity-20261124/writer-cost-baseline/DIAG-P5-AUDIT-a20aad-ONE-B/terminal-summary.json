@@ -1,0 +1,40 @@
+{
+  "label": "DIAG-P5-AUDIT-a20aad-ONE-B",
+  "head": "a20aadea3d71b21a8c4e0c8345d861dabd6e3eae",
+  "verdict": "GREEN",
+  "findings": [],
+  "started_utc": "2026-11-25T18:33:03.511433+00:00",
+  "machine": "x86_64",
+  "python": "3.14.8",
+  "max_rss_kib": 82020,
+  "steps": {
+    "snapshot": {
+      "exit": 0,
+      "seconds": 118.6,
+      "tail": "{\"files\": 2714, \"directories\": 205, \"skipped\": 0}",
+      "files": 2714,
+      "directories": 205,
+      "skipped": 0
+    },
+    "install": {
+      "exit": 0,
+      "seconds": 2.0,
+      "tail": ""
+    },
+    "pytest-B": {
+      "exit": 0,
+      "seconds": 2.2,
+      "tail": "",
+      "report": {
+        "exit_status": 0,
+        "outcomes": {
+          "passed": 1
+        },
+        "deselected": 0,
+        "failures": [],
+        "skips": {},
+        "skip_ids": {}
+      }
+    }
+  }
+}

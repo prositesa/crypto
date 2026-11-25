@@ -1,0 +1,52 @@
+{
+  "scope": "STATIC_PREPARATION_ONLY",
+  "product_import_or_runtime": false,
+  "files": {
+    "tests/integration/execution/__init__.py": {
+      "sha256": "22423fac0cf7647e16ee2b135cc41d967d404b35bb4ebcc2e1e2c7ca26ecd668",
+      "ast": 0,
+      "ruff": 0,
+      "format": 0
+    },
+    "tests/integration/execution/parent_loopback.py": {
+      "sha256": "c65891b9da5b16fffff5ff54a5189a207c09f9f4c7043ddd5f62c6ebcf9811ce",
+      "ast": 0,
+      "ruff": 0,
+      "format": 0
+    },
+    "tests/integration/execution/child_core.py": {
+      "sha256": "a7e7451b71bbff6d15b2b87132061c4dbcf152feda7cb2b756420d9b285b0295",
+      "ast": 0,
+      "ruff": 0,
+      "format": 0
+    },
+    "tests/integration/execution/test_crash_kill.py": {
+      "sha256": "450de4264c17985a984d3540e94c2387a178841a264fbbb39b97f9ca395cbfdb",
+      "ast": 0,
+      "ruff": 0,
+      "format": 0
+    },
+    "tests/hardening/h2/test_real_child_kill_loop.py": {
+      "sha256": "24bc1f3656464da176d69cd5c0de44a6280b41031d959970128148bc256cc88b",
+      "ast": 0,
+      "ruff": 0,
+      "format": 0
+    }
+  },
+  "mypy_command": [
+    "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+    "-m",
+    "mypy",
+    "--strict",
+    "--show-traceback",
+    "--cache-dir",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\pregate-cache\\mypy-p5-e19-child-xtzx314d",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-e19-real-child-20261125\\candidate\\tests\\integration\\execution\\__init__.py",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-e19-real-child-20261125\\candidate\\tests\\integration\\execution\\parent_loopback.py",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-e19-real-child-20261125\\candidate\\tests\\integration\\execution\\child_core.py",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-e19-real-child-20261125\\candidate\\tests\\integration\\execution\\test_crash_kill.py",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-e19-real-child-20261125\\candidate\\tests\\hardening\\h2\\test_real_child_kill_loop.py"
+  ],
+  "mypy": 0,
+  "owned_fresh_cache_removed": true
+}

@@ -1,0 +1,42 @@
+implicit-namespace-package: File `tests\integration\execution\parent_loopback.py` is part of an implicit namespace package. Add an `__init__.py`.
+--> tests\integration\execution\parent_loopback.py:1:1
+
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> tests\integration\execution\parent_loopback.py:8:1
+   |
+ 6 |   """
+ 7 |
+ 8 | / import json
+ 9 | | import os
+10 | | import threading
+11 | | from pathlib import Path
+12 | | from typing import Self
+13 | | from urllib.parse import urlsplit
+14 | |
+15 | | from cryptography import x509
+16 | |
+17 | | from tests.contract.transport.fake_server import Conn, LoopbackServer, http_response
+18 | | from tests.contract.transport.tls_material import make_ca, make_server_certificate
+19 | | from tests.contract.venue.venue_server import VenueServer
+20 | | from tests.contract.venue.wire_facts import RequestLog
+21 | | from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
+22 | | from tests.unit.execution.face_support import fake_binance
+23 | | from tests.unit.execution.test_reservations_handoff import live_world
+24 | | from trader_domain.clock import ManualClock
+   | |___________________________________________^
+25 |
+26 |   HOST = "fapi.binance.com"
+   |
+help: Organize imports
+   |
+15 | from cryptography import x509
+   -
+16 | from tests.contract.transport.fake_server import Conn, LoopbackServer, http_response
+--------------------------------------------------------------------------------
+22 | from tests.unit.execution.test_reservations_handoff import live_world
+23 +
+24 | from trader_domain.clock import ManualClock
+   |
+
+Found 2 errors.
+[*] 1 fixable with the `--fix` option.

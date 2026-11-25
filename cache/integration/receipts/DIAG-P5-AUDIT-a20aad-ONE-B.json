@@ -1,0 +1,41 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P5-AUDIT-a20aad-ONE-B",
+ "label": "DIAG-P5-AUDIT-a20aad-ONE-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "DIAG-P5-AUDIT-a20aad-ONE-B",
+  "--",
+  "tests/unit/store/test_outbox_job_decode.py::test_cached_payload_cannot_hide_changed_physical_binding[audit_body-OUTBOX_AUDIT_BINDING_CHANGED]"
+ ],
+ "before": {
+  "utc": "2026-11-25T18:32:59Z",
+  "head": "a20aadea3d71b21a8c4e0c8345d861dabd6e3eae",
+  "tree": "e251b5983fee47d1a7638d8c9dc0476b3dc0dbc9",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2713,
+  "tracked_index_sha256": "cc90f1252b8117071683c968c9a38c53a9b3808ec7b6da762b07e8ea91dc8b49"
+ },
+ "after": {
+  "utc": "2026-11-25T18:35:06Z",
+  "head": "a20aadea3d71b21a8c4e0c8345d861dabd6e3eae",
+  "tree": "e251b5983fee47d1a7638d8c9dc0476b3dc0dbc9",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2713,
+  "tracked_index_sha256": "cc90f1252b8117071683c968c9a38c53a9b3808ec7b6da762b07e8ea91dc8b49"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 0,
+ "result_lines": [
+  "GREEN DIAG-P5-AUDIT-a20aad-ONE-B: pytest-B"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 291048
+}

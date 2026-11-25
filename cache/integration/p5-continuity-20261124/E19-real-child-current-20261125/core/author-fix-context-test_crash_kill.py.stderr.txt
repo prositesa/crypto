@@ -1,0 +1,10 @@
+too-many-statements: Too many statements (53 > 50)
+   --> tests\integration\execution\test_crash_kill.py:123:5
+    |
+123 | def run_real_case(directory: Path, venue: ParentVenue, point: CrashPoint, serial: int) -> None:
+    |     ^^^^^^^^^^^^^
+124 |     directory.mkdir()
+125 |     log_stat = venue.log_path.stat()
+    |
+
+Found 3 errors (2 fixed, 1 remaining).

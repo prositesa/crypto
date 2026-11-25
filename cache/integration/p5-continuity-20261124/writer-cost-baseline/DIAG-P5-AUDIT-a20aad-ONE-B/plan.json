@@ -1,0 +1,57 @@
+{
+  "config": {
+    "head": "a20aadea3d71b21a8c4e0c8345d861dabd6e3eae",
+    "context_reference": "1d82eaff175cf505d899b628ccb53b8a254f3c1a",
+    "source": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO",
+    "test_sha256": "09cf1184c0b376addea4c4b0f24f5af615bc46755e6df918f7fc573f2692e8f4",
+    "review_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-closure-20261123\\review\\p5-financial-1d82ea.json",
+    "review_sha256": "6eb4f364abed75cff6fde26a666de7a7f5eeaf0c4ab520eeae4d2e3bdf209120",
+    "review_scope_note": "Current product1d82 C0 retained unchanged; Root directly read test-only physical SQLite corruption branch and existing real corruption fixture. No qualification.",
+    "pg_result": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-continuity-20261124\\integrated-p5-current\\PG-P5-AUDIT-CORRUPTION-a20aad\\result.json",
+    "expected_source_changes": [],
+    "expected_test_changes": [
+      "tests/unit/store/test_outbox_job_decode.py"
+    ],
+    "label": "DIAG-P5-AUDIT-a20aad-ONE-B",
+    "target": "x86",
+    "nodes": [
+      "tests/unit/store/test_outbox_job_decode.py::test_cached_payload_cannot_hide_changed_physical_binding[audit_body-OUTBOX_AUDIT_BINDING_CHANGED]"
+    ]
+  },
+  "config_sha256": "2a9ee7f1dd03f19d9b16c77eb4798cfe82b80491dc130218004ce676b0242dbc",
+  "head": "a20aadea3d71b21a8c4e0c8345d861dabd6e3eae",
+  "label": "DIAG-P5-AUDIT-a20aad-ONE-B",
+  "target": "x86",
+  "before": {
+    "utc": "2026-11-25T18:32:32Z",
+    "head": "a20aadea3d71b21a8c4e0c8345d861dabd6e3eae",
+    "tree": "e251b5983fee47d1a7638d8c9dc0476b3dc0dbc9",
+    "detached": true,
+    "status_porcelain": [],
+    "tracked_files": 2713,
+    "tracked_index_sha256": "cc90f1252b8117071683c968c9a38c53a9b3808ec7b6da762b07e8ea91dc8b49"
+  },
+  "source": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO",
+  "source_state": {
+    "utc": "2026-11-25T18:32:22Z",
+    "head": "a20aadea3d71b21a8c4e0c8345d861dabd6e3eae",
+    "tree": "e251b5983fee47d1a7638d8c9dc0476b3dc0dbc9",
+    "detached": false,
+    "status_porcelain": [],
+    "tracked_files": 2713,
+    "tracked_index_sha256": "cc90f1252b8117071683c968c9a38c53a9b3808ec7b6da762b07e8ea91dc8b49"
+  },
+  "source_code_equals_frozen_head": true,
+  "frozen": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P5-AUDIT-a20aad-ONE-B",
+  "tools": {
+    "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\qualify.py": "50c090b87961a9316973973c723ccec509547ec99db4bb364457ba24c5ad6144",
+    "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\pregate.py": "15fdb4338dc02e17cba0b00d64136e00f155c1128cb9985a9556f00923d093cc",
+    "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\run_with_receipt.py": "379f315c7b9e48f7474166dace0b93d35c2c16c32ac22312f81b2e899151aec0"
+  },
+  "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+  "node": "tests/unit/service/test_native_paper_fill_protection.py::test_delayed_fill_reaches_durable_cover_or_flat",
+  "nodes": [
+    "tests/unit/store/test_outbox_job_decode.py::test_cached_payload_cannot_hide_changed_physical_binding[audit_body-OUTBOX_AUDIT_BINDING_CHANGED]"
+  ],
+  "router_reason": "Root-authorized exact-source changed controls or before/after performance measurement with actual router load. Explicit source/test delta pinned; original5s/6s and bounded observer overhead NOT_ISOLATED. No phase/native qualification."
+}

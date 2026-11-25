@@ -1,0 +1,72 @@
+{
+  "label": "DIAG-P5-ASSEMBLED-1d82ea-CAUSAL-B",
+  "head": "1d82eaff175cf505d899b628ccb53b8a254f3c1a",
+  "verdict": "RED",
+  "findings": [
+    "step pytest-B failed with exit 1",
+    "failed: tests/unit/service/test_default_paper_execution.py::test_original_service_recovers_same_file_created_and_holds_sent_before_s9[SENT]",
+    "failed: tests/unit/service/test_default_paper_full_path.py::test_default_paper_ioc_expiry_restores_same_physical_terminal_state",
+    "failed: tests/unit/store/test_outbox_job_decode.py::test_cached_payload_cannot_hide_changed_physical_binding[audit_body-OUTBOX_AUDIT_BINDING_CHANGED]"
+  ],
+  "started_utc": "2026-11-25T18:19:38.608047+00:00",
+  "machine": "x86_64",
+  "python": "3.14.8",
+  "max_rss_kib": 455264,
+  "steps": {
+    "snapshot": {
+      "exit": 0,
+      "seconds": 71.3,
+      "tail": "{\"files\": 2714, \"directories\": 205, \"skipped\": 0}",
+      "files": 2714,
+      "directories": 205,
+      "skipped": 0
+    },
+    "install": {
+      "exit": 0,
+      "seconds": 2.4,
+      "tail": ""
+    },
+    "pytest-B": {
+      "exit": 1,
+      "seconds": 97.6,
+      "tail": "",
+      "report": {
+        "exit_status": 1,
+        "outcomes": {
+          "failed": 3,
+          "passed": 12
+        },
+        "deselected": 0,
+        "failures": [
+          {
+            "id": "tests/unit/service/test_default_paper_execution.py::test_original_service_recovers_same_file_created_and_holds_sent_before_s9[SENT]",
+            "kind": "failed",
+            "fingerprint": "c99079784f5112a08429c199febd1e3a5c184217b449ccb8c31c94b73e19deb1",
+            "lines": [
+              "E   trader.sys.service.paper_recovery.NativePaperRecoveryUnavailableError: PAPER_RECOVERY_CURRENT_COMPLETE_JOIN_REQUIRED"
+            ]
+          },
+          {
+            "id": "tests/unit/service/test_default_paper_full_path.py::test_default_paper_ioc_expiry_restores_same_physical_terminal_state",
+            "kind": "failed",
+            "fingerprint": "c99079784f5112a08429c199febd1e3a5c184217b449ccb8c31c94b73e19deb1",
+            "lines": [
+              "E   trader.sys.service.paper_recovery.NativePaperRecoveryUnavailableError: PAPER_RECOVERY_CURRENT_COMPLETE_JOIN_REQUIRED"
+            ]
+          },
+          {
+            "id": "tests/unit/store/test_outbox_job_decode.py::test_cached_payload_cannot_hide_changed_physical_binding[audit_body-OUTBOX_AUDIT_BINDING_CHANGED]",
+            "kind": "failed",
+            "fingerprint": "424d237d0e4a47ae60dccb0fb9c4907012ec19fc17bc929eda4d11fa5f77dffb",
+            "lines": [
+              "E   sqlite3.DatabaseError: not authorized",
+              "E   trader.store.errors.StatementRefusedError: STATEMENT_REFUSED: writer connection refused: \"UPDATE audit_log SET payload_json='{}' WHERE seq=1\""
+            ]
+          }
+        ],
+        "skips": {},
+        "skip_ids": {}
+      }
+    }
+  }
+}

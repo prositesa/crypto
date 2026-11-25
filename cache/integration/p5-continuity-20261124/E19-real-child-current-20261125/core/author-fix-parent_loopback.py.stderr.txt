@@ -1,0 +1,44 @@
+assert: Use of `assert` detected
+  --> .cache\p5-e19-real-child-20261125\candidate\tests\integration\execution\parent_loopback.py:52:9
+   |
+50 |     def port(self) -> int:
+51 |         port = urlsplit(self.server.origin).port
+52 |         assert port is not None
+   |         ^^^^^^
+53 |         return port
+   |
+
+private-member-access: Private member accessed: `_parse`
+  --> .cache\p5-e19-real-child-20261125\candidate\tests\integration\execution\parent_loopback.py:86:23
+   |
+84 |             if head is None:
+85 |                 return
+86 |             request = VenueServer._parse(head)
+   |                       ^^^^^^^^^^^^^^^^^^
+87 |             with self._lock:
+88 |                 previous = len(self.venue.log)
+   |
+
+assert: Use of `assert` detected
+  --> .cache\p5-e19-real-child-20261125\candidate\tests\integration\execution\parent_loopback.py:90:17
+   |
+88 |                 previous = len(self.venue.log)
+89 |                 reply = self.venue.handle(request)
+90 |                 assert len(self.venue.log) == previous + 1
+   |                 ^^^^^^
+91 |                 self._record(self.venue.log[-1])
+92 |                 hold = self._hold and request.method == "POST"
+   |
+
+assert: Use of `assert` detected
+  --> .cache\p5-e19-real-child-20261125\candidate\tests\integration\execution\parent_loopback.py:97:17
+   |
+95 |                     self.arrived.set()  # real venue operation and parent log finished
+96 |             if hold:
+97 |                 assert self.release.wait(WAIT_S), "parent did not retire held response"
+   |                 ^^^^^^
+98 |             conn.server.end_request()
+99 |             conn.send(http_response(reply.status, "Synthetic", reply.body, reply.headers))
+   |
+
+Found 4 errors.

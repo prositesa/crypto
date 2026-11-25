@@ -1,0 +1,21 @@
+{
+  "claim_baseline": "939ab5bb7be40de042c942be503b11205fc4e724",
+  "frozen_read_head": "a20aadea3d71b21a8c4e0c8345d861dabd6e3eae",
+  "leased_new_paths_only": [
+    "tests/integration/execution/__init__.py",
+    "tests/integration/execution/parent_loopback.py",
+    "tests/integration/execution/child_core.py",
+    "tests/integration/execution/test_crash_kill.py",
+    "tests/hardening/h2/test_real_child_kill_loop.py"
+  ],
+  "all_five_before_absent_at_baseline_and_current": true,
+  "all_existing_product_tests_helpers_docs_hardening_byte_held_by_worker": true,
+  "tracked_worktree_clean_at_freeze": true,
+  "new_package_static_view": "unchanged pyproject + original ancestor __init__ files; no lint/scanner exemption",
+  "forward_and_inverse_applied_only_owned_cache": true,
+  "inverse_restored_absence_for_every_new_path": true,
+  "product_import_tests_or_runtime_on_windows": false,
+  "static01": "RED constructor fields + lint/new package context, retained; no pass credit",
+  "static02_03": "INCOMPLETE author preparation, retained; no pass credit",
+  "static04": "five AST/Ruff/format and strict Mypy GREEN; reused exact unchanged H2 lint pass"
+}

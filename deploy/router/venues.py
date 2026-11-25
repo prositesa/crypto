@@ -3253,7 +3253,9 @@ def main(argv: list[str] | None = None) -> int:
                     return 0
                 write_pid(single)
                 log.info(
-                    "loop started: sync now; complete poll %.0f s, incomplete retry %.0f s",
+                    "loop started: sync now; byte cap %.0f B/s (0=unlimited); "
+                    "complete poll %.0f s, incomplete retry %.0f s",
+                    RATE_BYTES_S,
                     SYNC_POLL_S,
                     SYNC_RETRY_S,
                 )

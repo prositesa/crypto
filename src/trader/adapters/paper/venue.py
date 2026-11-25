@@ -24,7 +24,7 @@ from trader.adapters.paper.wire import PaperWire, WirePlan
 from trader.risk.native_paper import _NATIVE_PAPER_ECONOMIC_ACCESS
 from trader_domain.canonical_json import loads_strict
 from trader_domain.exchange_models import MarginType, PositionSide, WorkingType
-from trader_domain.exec_ids import Ownership
+from trader_domain.exec_ids import DispatchPurpose, Ownership
 from trader_domain.guard_wire import GateOrigin
 from trader_domain.outcomes import (
     HTTP_OK,
@@ -898,7 +898,7 @@ class PaperVenue:
             raise ValueError("original provenance changed")
         return before.contexts if existing is not None else (*before.contexts, context)
 
-    async def _write[T: (VenueOrder, VenueAlgo, VenueConfig)](
+    async def _write[T: (VenueOrder, VenueAlgo, VenueConfig)](  # noqa: C901, PLR0912 -- Preserve original physical write body with one narrow existing-entry cancel preparation.
         self,
         operation: Operation,
         token: DispatchToken,
@@ -988,7 +988,17 @@ class PaperVenue:
                 )
                 return self._wire_fault("injected_before_send", TransportPhase.CONNECT)
             try:
-                cores, records = self._prepare(before, clock, plan)
+                if (
+                    operation == "CANCEL_ORDER"
+                    and type(request) is CancelRequest
+                    and request.dispatch_key.purpose is DispatchPurpose.CANCEL_ENTRY
+                ):
+                    # This exit identifies an existing order, not a new quote. Do
+                    # not match a stale/missing frame before cancelling that order.
+                    cores = self._cores(before, clock)
+                    records = {row.profile.key: row for row in before.engines}
+                else:
+                    cores, records = self._prepare(before, clock, plan)
                 contexts = self._context(before, request)
                 snapshot = action(cores[request.key])
                 reply = _model_json(snapshot)

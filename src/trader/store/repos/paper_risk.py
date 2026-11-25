@@ -32,6 +32,7 @@ from trader.risk.native_paper import (
     _primary_observed_data,
     _primary_query_data,
     decode_paper_step,
+    native_entry_cancel_data,
 )
 from trader.store.audit_db import AuditContext, AuditIntegrityError, AuditLog
 from trader.store.connection import WriterConnection
@@ -270,7 +271,7 @@ class PaperRiskEvent(BaseModel):
         return self
 
     @model_validator(mode="after")
-    def origin_bindings(self) -> Self:
+    def origin_bindings(self) -> Self:  # noqa: C901 -- Preserve each original closed schema plus the distinct zero-fill cancel schema.
         if self.operation == "GENESIS" and any(
             value is not None
             for value in (self.order_json, self.order_evidence_json, self.plan_origin_json)
@@ -313,6 +314,12 @@ class PaperRiskEvent(BaseModel):
                 and origin.get("format") == "trader.native-paper-primary-query.v1"
             ):
                 _native_primary_query_origin(self, origin)
+                return self
+            if (
+                isinstance(origin, dict)
+                and origin.get("format") == "trader.native-paper-entry-cancel-origin.v1"
+            ):
+                _validate_entry_cancel_event(self)
                 return self
             expected = {
                 "format",
@@ -745,6 +752,87 @@ def _native_setting_origin(value: PaperRiskEvent, origin: dict[str, object]) -> 
     return request
 
 
+def _entry_cancel_origin(value: PaperRiskEvent) -> bool:
+    if value.plan_origin_json is None:
+        return False
+    origin = loads_strict(value.plan_origin_json.encode("ascii"))
+    return (
+        isinstance(origin, dict)
+        and origin.get("format") == "trader.native-paper-entry-cancel-origin.v1"
+    )
+
+
+def _validate_entry_cancel_event(value: PaperRiskEvent) -> None:
+    if value.plan_origin_json is None:
+        raise AuditIntegrityError("PAPER_ENTRY_CANCEL_ORIGIN_REQUIRED")
+    data, _primary, _initial, _current, _request, record = native_entry_cancel_data(
+        value.plan_origin_json
+    )
+    if (
+        value.operation != "JOURNAL"
+        or value.risk_codec != "UNCHANGED"
+        or value.dispatch_json != data["record_json"]
+        or value.order_json is not None
+        or value.order_previous_sha256 is not None
+        or value.effects
+    ):
+        raise AuditIntegrityError("PAPER_ENTRY_CANCEL_CLOSED_JOURNAL_REQUIRED")
+    evidence = (
+        None
+        if value.order_evidence_json is None
+        else _EVIDENCE.validate_json(value.order_evidence_json, strict=True)
+    )
+    phase = data["phase"]
+    if (
+        (phase in {"TX1", "PROTECTION_OUTCOME"} and evidence is not None)
+        or (
+            phase == "TX2"
+            and (
+                type(evidence) is not LocalEvidence
+                or evidence.action is not LocalAction.TX2_COMMITTED
+            )
+        )
+        or (
+            phase == "O2"
+            and (type(evidence) is not LocalEvidence or evidence.action is not LocalAction.NOT_SENT)
+        )
+        or record.key.purpose is not DispatchPurpose.CANCEL_ENTRY
+    ):
+        raise AuditIntegrityError("PAPER_ENTRY_CANCEL_ORIGINAL_PHASE_EVIDENCE_REQUIRED")
+
+
+def _check_entry_cancel_economic(value: PaperRiskEvent, saved: PaperSaved | None) -> None:
+    if value.plan_origin_json is None:
+        raise AuditIntegrityError("PAPER_ENTRY_CANCEL_ORIGIN_REQUIRED")
+    data, _primary, _initial, current, request, _record = native_entry_cancel_data(
+        value.plan_origin_json
+    )
+    if data["phase"] != "PROTECTION_OUTCOME":
+        return
+    if saved is None:
+        raise AuditIntegrityError("PAPER_ENTRY_CANCEL_ACTUAL_SAVED_OUTCOME_REQUIRED")
+    outcome = loads_strict(data["outcome_json"].encode("ascii"))
+    if not isinstance(outcome, dict):
+        raise AuditIntegrityError("PAPER_ENTRY_CANCEL_OUTCOME_OBJECT_REQUIRED")
+    transition = saved.transition
+    actual = VenueOrder.model_validate_json(transition.reply_json, strict=True)
+    if (
+        outcome["saved_event_id"] != saved.event_id
+        or outcome["saved_sequence"] != saved.sequence
+        or outcome["transition_sha256"] != sha256(encode_transition(transition)).hexdigest()
+        or transition.operation != "CANCEL_ORDER"
+        or transition.reply_kind != "ORDER"
+        or transition.scope != request.scope
+        or actual.scope != current.scope
+        or actual.key != current.key
+        or actual.client_id != current.client_id
+        or actual.order_id != current.order_id
+        or actual.executed_quantity != 0
+        or actual.status.value != "CANCELED"
+    ):
+        raise AuditIntegrityError("PAPER_ENTRY_CANCEL_SAVED_TARGET_OUTCOME_CHANGED")
+
+
 @dataclass(frozen=True, slots=True)
 class _PaperMachineState:
     """Verified replay DATA under the existing journal owner, not a second ledger."""
@@ -779,6 +867,14 @@ def _next_machine(value: PaperRiskEvent, before: _PaperMachineState) -> _PaperMa
         and value.order_json is None
     ):
         raise AuditIntegrityError("PAPER_NATIVE_PRIMARY_CREATED_ORDER_REQUIRED")
+    cancel_text = value.plan_origin_json
+    if cancel_text is not None and _entry_cancel_origin(value):
+        data, primary, _initial, _current, _request, _record = native_entry_cancel_data(cancel_text)
+        if (
+            dispatches.get(primary.key) != data["primary_json"]
+            or orders.get(primary.key) != data["current_order_json"]
+        ):
+            raise AuditIntegrityError("PAPER_ENTRY_CANCEL_ACTUAL_PREDECESSOR_CHANGED")
     old_order = orders.get(record.key)
     expected_order = None if old_order is None else sha256(old_order.encode("ascii")).hexdigest()
     if value.order_previous_sha256 != expected_order:
@@ -834,6 +930,16 @@ def _setting_dispatch_outcome(
     if value.operation != "JOURNAL" or value.plan_origin_json is None:
         return False
     origin = loads_strict(_canonical_text(value.plan_origin_json))
+    if (
+        isinstance(origin, dict)
+        and _entry_cancel_origin(value)
+        and origin.get("phase") == "PROTECTION_OUTCOME"
+    ):
+        _validate_entry_cancel_event(value)
+        if old_dispatch is None or states.get(record.key) != "SENT":
+            raise AuditIntegrityError("PAPER_ENTRY_CANCEL_OUTCOME_FROM_STATE_REFUSED")
+        states[record.key] = "OUTCOME"
+        return True
     if (
         isinstance(origin, dict)
         and origin.get("format") == "trader.native-paper-protection-origin.v1"
@@ -930,7 +1036,16 @@ def _native_system_journal_value(
             )
             _next_machine(value, current.machine)
             return value
-    if (
+    is_entry_cancel = False
+    if type(origin_json) is str:
+        document = loads_strict(origin_json.encode("ascii"))
+        is_entry_cancel = (
+            isinstance(document, dict)
+            and document.get("format") == "trader.native-paper-entry-cancel-origin.v1"
+        )
+        if is_entry_cancel:
+            native_entry_cancel_data(origin_json)
+    if not is_entry_cancel and (
         type(current) is not PaperRiskPublication
         or type(origin_json) is not str
         or type(record) is not DispatchRecord
@@ -2466,6 +2581,8 @@ class PaperRiskRepository:
             raise AuditIntegrityError("PAPER_RISK_PUBLICATION_ORDER_CHANGED")
         if AuditLog(writer, self.owner.clock).payload(actual.audit_sequence) != actual.payload:
             raise AuditIntegrityError("PAPER_RISK_AUDIT_PAYLOAD_CHANGED")
+        if _entry_cancel_origin(value):
+            _check_entry_cancel_economic(value, economic_saved)
         self._check_setting_economic(writer, value, cut, economic_saved)
         self._check_primary_observed_economic(writer, value, cut, economic_saved, observed_saved)
         self._check_primary_query(writer, value, query_served)
@@ -2773,7 +2890,7 @@ class PaperRiskRepository:
         if (origin["disposition"] == "DUPLICATE") != duplicate:
             raise AuditIntegrityError("PAPER_PRIMARY_DUPLICATE_DISPOSITION_CHANGED")
 
-    def _protection_prefix_parent(
+    def _protection_prefix_parent(  # noqa: C901, PLR0912 -- Preserve original ordered replay and its distinct canonical entry-cancel prefix.
         self,
         writer: WriterConnection,
         expected_parent: str | None,
@@ -2794,6 +2911,25 @@ class PaperRiskRepository:
             else:
                 if item.plan_origin_json is None:
                     raise AuditIntegrityError("PAPER_PRIMARY_OBSERVATION_PREFIX_CHANGED")
+                if _entry_cancel_origin(item):
+                    cancel, primary, _initial, _current, _request, _cancel_record = (
+                        native_entry_cancel_data(item.plan_origin_json)
+                    )
+                    if primary.key != record.key or primary.scope != record.scope:
+                        raise AuditIntegrityError("PAPER_PRIMARY_ENTRY_CANCEL_PREFIX_CHANGED")
+                    if cancel["outcome_json"] is not None:
+                        outcome = loads_strict(cancel["outcome_json"].encode("ascii"))
+                        if (
+                            not isinstance(outcome, dict)
+                            or type(outcome.get("publication_id")) is not str
+                        ):
+                            raise AuditIntegrityError(
+                                "PAPER_ENTRY_CANCEL_OUTCOME_PUBLICATION_REQUIRED"
+                            )
+                        economic.add(outcome["publication_id"])
+                    visited.add(expected_parent)
+                    expected_parent = item.parent_publication_id
+                    continue
                 data = protection_journal_data(item.plan_origin_json)
                 if data.record.scope != record.scope:
                     raise AuditIntegrityError("PAPER_PRIMARY_OBSERVATION_PREFIX_CHANGED")

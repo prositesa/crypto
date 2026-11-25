@@ -121,6 +121,7 @@ from trader_domain.exec_machine import (
     apply_evidence,
 )
 from trader_domain.financial_job_scope import financial_job_scope, once_by_bytes
+from trader_domain.guard_wire import GateOrigin, WriteRequest, decode
 from trader_domain.outage_model import classify_boot
 from trader_domain.paper_financial import native_paper_projection
 from trader_domain.paper_ports import (
@@ -144,7 +145,7 @@ from trader_domain.risk_reservations import (
 )
 from trader_domain.risk_state import RiskState
 from trader_domain.user_events import OrderEvent
-from trader_domain.venue_models import VenueOrder, VenueResult
+from trader_domain.venue_models import CancelRequest, OrderStore, VenueOrder, VenueResult
 from trader_domain.venues import InstrumentKey
 
 if TYPE_CHECKING:
@@ -1276,6 +1277,8 @@ def prepare_native_paper_system(  # noqa: C901, PLR0912 -- Keep original SETTING
 
     if protection_actor_operation(captured, "_system_capture_current") is not None:
         return prepare_protection_system(captured, machine, parent=parent)
+    if captured.record.key.purpose is DispatchPurpose.CANCEL_ENTRY:
+        return _prepare_entry_cancel_system(captured, machine)
     record, phase, evidence = captured.record, captured.phase, captured.evidence
     if (
         record.scope.book is not RiskBook.PAPER
@@ -1337,6 +1340,191 @@ def prepare_native_paper_system(  # noqa: C901, PLR0912 -- Keep original SETTING
         evidence=evidence,
         origin_json=captured.origin_json,
         outcome_json=outcome_json,
+        applied=applied,
+    )
+
+
+def native_entry_cancel_data(
+    text: str,
+) -> tuple[dict[str, Any], DispatchRecord, OrderRecord, OrderRecord, CancelRequest, DispatchRecord]:
+    """Closed zero-fill cancel DATA; no Task, caller, currentness or FULL authority."""
+    value = loads_strict(text.encode("ascii"))
+    fields = {
+        "format",
+        "phase",
+        "primary_json",
+        "initial_order_json",
+        "current_order_json",
+        "request_json",
+        "record_json",
+        "outcome_json",
+    }
+    if (
+        not isinstance(value, dict)
+        or set(value) != fields
+        or canonical_bytes(value) != text.encode("ascii")
+        or value["format"] != "trader.native-paper-entry-cancel-origin.v1"
+        or value["phase"] not in {"TX1", "TX2", "O2", "PROTECTION_OUTCOME"}
+        or any(type(value[field]) is not str for field in fields - {"outcome_json"})
+        or ((value["phase"] == "PROTECTION_OUTCOME") != (value["outcome_json"] is not None))
+    ):
+        raise InvalidCommit("PAPER_ENTRY_CANCEL_CLOSED_ORIGIN_REQUIRED")
+    for field in fields - {"format", "phase", "outcome_json"}:
+        if canonical_bytes(loads_strict(value[field].encode("ascii"))) != value[field].encode(
+            "ascii"
+        ):
+            raise InvalidCommit("PAPER_ENTRY_CANCEL_CANONICAL_FIELDS_REQUIRED")
+    primary = DispatchRecord.from_body(loads_strict(value["primary_json"].encode("ascii")))
+    initial = TypeAdapter(OrderRecord).validate_json(value["initial_order_json"], strict=True)
+    current = TypeAdapter(OrderRecord).validate_json(value["current_order_json"], strict=True)
+    request = TypeAdapter(CancelRequest).validate_json(value["request_json"], strict=True)
+    record = DispatchRecord.from_body(loads_strict(value["record_json"].encode("ascii")))
+
+    def identity(order: OrderRecord) -> tuple[object, ...]:
+        return (
+            order.scope,
+            order.key,
+            order.family,
+            order.client_id,
+            order.order_id,
+            order.quantity,
+            order.cumulative_quantity,
+        )
+
+    if (
+        primary.key.purpose is not DispatchPurpose.PRIMARY
+        or primary.scope.book is not RiskBook.PAPER
+        or primary.client_id != initial.client_id
+        or initial.scope != primary.scope
+        or initial.key != primary.instrument
+        or initial.family != primary.family
+        or initial.state is not OrderState.ACKED
+        or initial.cumulative_quantity != 0
+        or initial.order_id is None
+        or identity(current) != identity(initial)
+        or current.state
+        is not (OrderState.CANCELED if value["phase"] == "PROTECTION_OUTCOME" else OrderState.ACKED)
+        or record.key != DispatchKey(primary.key.intent_id, DispatchPurpose.CANCEL_ENTRY, 0, 0)
+        or record.scope != primary.scope
+        or record.instrument != primary.instrument
+        or record.family != primary.family
+        or record.origin is not GateOrigin.SYSTEM
+        or record.trade_id is not None
+        or not record.safety_exit
+        or record.reduce_only
+        or any(
+            item is not None
+            for item in (record.kind, record.client_id, record.side, record.quantity)
+        )
+        or request.dispatch_key != record.key
+        or request.scope != primary.scope
+        or request.key != primary.instrument
+        or request.store is not OrderStore.ORDER
+        or request.client_id != primary.client_id
+        or request.venue_order_id is not None
+    ):
+        raise InvalidCommit("PAPER_ENTRY_CANCEL_EXACT_OWN_ZERO_FILL_TARGET_REQUIRED")
+    wire = decode(WriteRequest, record.canonical_request)
+    if (
+        wire.params.get("origClientOrderId") != primary.client_id
+        or wire.params.get("symbol") != primary.instrument.symbol
+        or "orderId" in wire.params
+        or wire.envelope is not None
+    ):
+        raise InvalidCommit("PAPER_ENTRY_CANCEL_CANONICAL_WIRE_REQUIRED")
+    if value["phase"] == "PROTECTION_OUTCOME":
+        text_outcome = value["outcome_json"]
+        if type(text_outcome) is not str:
+            raise InvalidCommit("PAPER_ENTRY_CANCEL_CLOSED_OUTCOME_REQUIRED")
+        outcome = loads_strict(text_outcome.encode("ascii"))
+        if (
+            not isinstance(outcome, dict)
+            or set(outcome)
+            != {
+                "publication_id",
+                "saved_event_id",
+                "saved_sequence",
+                "transition_sha256",
+                "primary_order_json",
+            }
+            or canonical_bytes(outcome) != text_outcome.encode("ascii")
+            or type(outcome["saved_sequence"]) is not int
+            or outcome["saved_sequence"] < 0
+            or outcome["primary_order_json"] != value["current_order_json"]
+            or any(
+                type(outcome[field]) is not str
+                for field in ("publication_id", "saved_event_id", "transition_sha256")
+            )
+        ):
+            raise InvalidCommit("PAPER_ENTRY_CANCEL_ACTUAL_OUTCOME_FIELDS_REQUIRED")
+    return value, primary, initial, current, request, record
+
+
+def _prepare_entry_cancel_system(
+    captured: _NativePaperSystemInput,
+    machine: NativePaperMachineSnapshot,
+) -> PaperSystemCalculation:
+    data, primary, _initial, current, _request, record = native_entry_cancel_data(
+        captured.origin_json
+    )
+    if (
+        record != captured.record
+        or data["phase"] != captured.phase.value
+        or dict(machine.dispatches).get(primary.key) != data["primary_json"]
+        or dict(machine.orders).get(primary.key) != data["current_order_json"]
+    ):
+        raise InvalidCommit("PAPER_ENTRY_CANCEL_ACTUAL_MACHINE_TARGET_REQUIRED")
+    old = dict(machine.dispatches).get(record.key)
+    state = dict(machine.dispatch_states).get(record.key)
+    if old is not None and old != data["record_json"]:
+        raise InvalidCommit("PAPER_ENTRY_CANCEL_IMMUTABLE_DISPATCH_CHANGED")
+    phase, evidence = captured.phase, captured.evidence
+    if phase is NativePaperSystemPhase.TX1:
+        if evidence is not None or captured.outcome is not None:
+            raise InvalidCommit("PAPER_ENTRY_CANCEL_ORIGINAL_TX1_REQUIRED")
+        applied = old is None
+    elif phase is NativePaperSystemPhase.TX2:
+        if (
+            old is None
+            or state not in {"CREATED", "SENT"}
+            or type(evidence) is not LocalEvidence
+            or evidence.action is not LocalAction.TX2_COMMITTED
+            or captured.outcome is not None
+        ):
+            raise InvalidCommit("PAPER_ENTRY_CANCEL_ORIGINAL_TX2_REQUIRED")
+        applied = state == "CREATED"
+    elif phase is NativePaperSystemPhase.O2:
+        if (
+            old is None
+            or state not in {"CREATED", "NOT_SENT"}
+            or type(evidence) is not LocalEvidence
+            or evidence.action is not LocalAction.NOT_SENT
+            or captured.outcome is not None
+        ):
+            raise InvalidCommit("PAPER_ENTRY_CANCEL_ORIGINAL_O2_REQUIRED")
+        applied = state == "CREATED"
+    else:
+        if (
+            old is None
+            or state not in {"SENT", "OUTCOME"}
+            or evidence is not None
+            or captured.outcome is None
+            or current.state is not OrderState.CANCELED
+        ):
+            raise InvalidCommit("PAPER_ENTRY_CANCEL_ACTUAL_QUERY_OUTCOME_REQUIRED")
+        if (
+            _system_actor_operation("_system_outcome_json", captured)(captured)
+            != data["outcome_json"]
+        ):
+            raise InvalidCommit("PAPER_ENTRY_CANCEL_ORIGINAL_OUTCOME_CHANGED")
+        applied = state == "SENT"
+    return PaperSystemCalculation(
+        before=captured.root,
+        record=record,
+        phase=phase,
+        evidence=evidence,
+        origin_json=captured.origin_json,
+        outcome_json=data["outcome_json"],
         applied=applied,
     )
 

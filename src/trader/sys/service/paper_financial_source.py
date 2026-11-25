@@ -93,7 +93,7 @@ from trader.store.runtime import (
     ConfigurationGeneration,
     ExecutionStoreRuntime,
 )
-from trader.sys.service import paper_recovery
+from trader.sys.service import paper_entry_cancel, paper_recovery
 from trader.sys.service.paper_configuration import (
     _SETTINGS_VALUE_IDENTITY,
     NativePaperConfiguration,
@@ -586,6 +586,7 @@ class _EconomicOperation:
     phase: _EconomicPhase
     setting: object | None = None
     protection: _ProtectionStage | None = None
+    entry_cancel: paper_entry_cancel.EntryCancelStage | None = None
 
 
 @dataclass(frozen=True, slots=True, weakref_slot=True, eq=False)
@@ -2600,6 +2601,10 @@ class NativePaperFinancialSource:
         *,
         deadline_ns: int,
     ) -> object:
+        if paper_entry_cancel.in_stage(self, token, request):
+            return await paper_entry_cancel.submit_economic(
+                self, venue, token, request, deadline_ns=deadline_ns
+            )
         return await _protection_operation("submit_protection")(
             self, venue, token, request, deadline_ns=deadline_ns
         )
@@ -2611,6 +2616,8 @@ class NativePaperFinancialSource:
         request: AlgoRequest | OrderRequest | CancelRequest,
         deadline_ns: int,
     ) -> bool:
+        if paper_entry_cancel.in_operation(self, venue, token, request, deadline_ns):
+            return True
         return cast(
             "bool",
             _protection_operation("protection_in_task")(self, venue, token, request, deadline_ns),
@@ -2623,6 +2630,8 @@ class NativePaperFinancialSource:
         request: AlgoRequest | OrderRequest | CancelRequest,
         deadline_ns: int,
     ) -> None:
+        if paper_entry_cancel.in_operation(self, venue, token, request, deadline_ns):
+            return
         _protection_operation("require_protection_envelope")(
             self, venue, token, request, deadline_ns
         )
@@ -2702,7 +2711,11 @@ class NativePaperFinancialSource:
             approval = known.answer.approval
         if (
             approval is None
-            or (operation.protection is None and clock.now_utc_ns() >= approval.valid_until_utc_ns)
+            or (
+                operation.protection is None
+                and operation.entry_cancel is None
+                and clock.now_utc_ns() >= approval.valid_until_utc_ns
+            )
             or clock.monotonic_ns() >= operation.deadline_ns
         ):
             raise NativePaperFinancialUnavailableError("PAPER_ECONOMIC_ORIGINAL_APPROVAL_EXPIRED")
@@ -3212,7 +3225,7 @@ class NativePaperFinancialSource:
         runtime.require_current_metadata()
         deadline = (
             actual.deadline_ns
-            if isinstance(actual, _MarketOperation)
+            if isinstance(actual, _MarketOperation) or actual.entry_cancel is not None
             else origin.clock.monotonic_ns()
             + min(origin.read_wait_ns, runtime._report_wait * NS_PER_MS)
         )
@@ -3976,7 +3989,7 @@ class NativePaperFinancialSource:
         operation.binding.primary_results.pop(id(operation))
         operation.phase.primary = None
 
-    async def _run_economic(  # noqa: C901, PLR0912 -- Preserve original worker/retirement and add protection outcome.
+    async def _run_economic(  # noqa: C901, PLR0912, PLR0915 -- Keep original physical worker/retirement and distinct terminal cancel outcome together.
         self, operation: _EconomicOperation, ready: asyncio.Event
     ) -> _EconomicOutcome:
         await ready.wait()
@@ -3987,7 +4000,9 @@ class NativePaperFinancialSource:
             return outcome
         try:
             _economic_operation_current(self, operation.binding.venue)
-            if operation.protection is not None:
+            if operation.entry_cancel is not None:
+                outcome.value = await paper_entry_cancel.dispatch_economic(operation)
+            elif operation.protection is not None:
                 outcome.value = await _protection_operation("dispatch_economic")(operation)
                 if operation.phase.physical is not None:
                     _protection_operation("retain_outcome")(operation, outcome.value)
@@ -4026,6 +4041,10 @@ class NativePaperFinancialSource:
                         await operation.phase.resources.aclose()
                         operation.phase.resources = None
                     await self._complete_primary_observed(operation, outcome.value)
+                if operation.entry_cancel is not None and operation.phase.physical is not None:
+                    # Genuine terminal QUERY/whole V2 returned, while the original
+                    # physical receipt still lives. Carry DATA, never its authority.
+                    paper_entry_cancel.retain_outcome(operation)
                 if (
                     PaperRepository.economic_full_pending(paper, operation)
                     and not operation.phase.installed
@@ -4056,6 +4075,9 @@ class NativePaperFinancialSource:
     def _check_primary_core_data(
         self, operation: _EconomicOperation, transition: PaperTransition
     ) -> None:
+        if operation.entry_cancel is not None:
+            paper_entry_cancel.check_core_data(operation, transition)
+            return
         if operation.protection is not None:
             _protection_operation("check_core_data")(self, operation, transition)
             return
@@ -4105,7 +4127,9 @@ class NativePaperFinancialSource:
             type(transition) is not PaperTransition
             or transition.operation
             != (
-                _protection_operation("transition_operation")(operation)
+                "CANCEL_ORDER"
+                if operation.entry_cancel is not None
+                else _protection_operation("transition_operation")(operation)
                 if operation.protection is not None
                 else "SUBMIT_ORDER"
                 if operation.setting is None
@@ -6405,6 +6429,8 @@ def _economic_worker_current(
     if _protection_operation("select_economic")(source, operation) is not operation.binding:
         raise NativePaperFinancialUnavailableError("PAPER_ECONOMIC_OWNER_CHANGED")
     actor_owner, _engine, _methods = _economic_actor(operation.binding, source=source, worker=True)
+    if operation.entry_cancel is not None:
+        paper_entry_cancel.check_operation(operation)
     if operation.protection is not None:
         _protection_operation("check_economic_stage")(source, operation)
     if operation.setting is not None:
@@ -6428,6 +6454,7 @@ def _economic_worker_current(
     if (
         operation.setting is None
         and operation.protection is None
+        and operation.entry_cancel is None
         and _primary_dispatch_restriction(operation, repository, origin.clock) is not None
     ):
         raise NativePaperFinancialUnavailableError("PAPER_ECONOMIC_CURRENT_RESTRICTION")
@@ -6482,6 +6509,8 @@ def _economic_operation_current(
         or not venue._lock.locked()
     ):
         raise NativePaperFinancialUnavailableError("PAPER_ECONOMIC_OPERATION_REVOKED")
+    if operation.entry_cancel is not None:
+        paper_entry_cancel.check_operation(operation)
     if operation.protection is not None:
         _protection_operation("check_economic_stage")(source, operation)
     actor_owner, _engine, _methods = _economic_actor(economic, source=source)

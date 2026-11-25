@@ -27,7 +27,7 @@ from trader.risk.engine import retry_observation
 from trader.risk.inputs import RepositoryClock
 from trader.risk.memory_store import InvalidCommit
 from trader.sys.power.boot import read_boot_id
-from trader.sys.service import paper_inputs
+from trader.sys.service import paper_entry_cancel, paper_inputs
 from trader.sys.service.paper_contract_prices import NativePaperContractPrices
 from trader.sys.service.paper_entry import NativePaperEntryAdmission
 from trader.sys.service.paper_entry_publication import NativePaperEntryPublication
@@ -152,7 +152,11 @@ class _NativeOccupancy:
         owners: dict[InstrumentKey, IntentOrigin] = {}
         for key in self._records.load_keys():
             # Margin/leverage settings have no order or position to occupy the symbol.
-            if key.purpose in (DispatchPurpose.SETTING_MARGIN, DispatchPurpose.SETTING_LEVERAGE):
+            if key.purpose in (
+                DispatchPurpose.SETTING_MARGIN,
+                DispatchPurpose.SETTING_LEVERAGE,
+                DispatchPurpose.CANCEL_ENTRY,
+            ):
                 continue
             row = self._records.record(key)
             if row is None:
@@ -437,6 +441,15 @@ class NativePaperExecution:
                     raise
 
     async def _observe_market(self, deadline_ns: int) -> None:
+        # A closed market gate cancels already-working zero-fill entries before
+        # any new observation/entry. A missing book must not block its own exit.
+        await paper_entry_cancel.cancel_closed_entries(
+            self._records, self._financial, self._hub, deadline_ns=deadline_ns
+        )
+        if any(not self._hub.view.verdict(key.symbol).gate_open for key in self._keys):
+            # The actual Hub NoTrade remains visible to Risk. No matching frame,
+            # financial observation or fresh coordinate exists while the gate is closed.
+            return
         dirty = self._dirty
         snapshot = self._repository.machine_snapshot()
         if not snapshot.orders and not snapshot.dispatches and not snapshot.dispatch_states:

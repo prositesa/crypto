@@ -1,0 +1,88 @@
+{
+  "head": "9ecbf8f825b7daa0e9c61ccbfa5da49897a65efb",
+  "status": "CLOSED0_WORKFLOW_REVIEW_ONLY",
+  "findings": [],
+  "recorded_utc": "2026-11-25T07:27:15.611545+00:00",
+  "reviewer": "/root/fullspeed_integrated_review",
+  "scope": "Same integrated OI review, metadata/workflow extension only. Active path is Root's direct tool-owned activation session; the abandoned optional retry caller is excluded.",
+  "source_review": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\oi-recovery-20261125\\review-9ecbf8.json",
+    "sha256": "c31f4239d9a9934c82870fb7f1d94d6477baa5ff7c60dcb57bf87ff83cd52b24",
+    "unchanged_by_workflow_review": true
+  },
+  "workflow_files": {
+    "prepare_oi_metadata.py": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\_wf\\recorder-health-20261125\\prepare_oi_metadata.py",
+      "sha256": "59393862433d65c34e09a4ba84f6279ef22356126470c6a3137047bf643b3676"
+    },
+    "activate_oi_metadata.py": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\_wf\\recorder-health-20261125\\activate_oi_metadata.py",
+      "sha256": "1fea70c5f3195fd098a26cf7687f73df5515fc120b9f22559c80c30fe44801c1"
+    },
+    "capture_oi_runtime.py": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\_wf\\recorder-health-20261125\\capture_oi_runtime.py",
+      "sha256": "4d7926d76149afd1534f453ccd26cae85c0a363bf32f4366d5ac52d95352ecae"
+    },
+    "oi_runtime_observation.py": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\_wf\\recorder-health-20261125\\oi_runtime_observation.py",
+      "sha256": "d44690df64b15f18ab2f3c2521c5336d18b04171b4a3ca76b1b9cb0de5ae3718"
+    }
+  },
+  "candidate_artifacts": {
+    "public_release_receipts.candidate.py": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\oi-recovery-20261125\\public_release_receipts.candidate.py",
+      "sha256": "38df6cb95d1ef94e2fa3e8f341d0bd0282e15aba87c6a36fe71b06e5e2f683f7"
+    },
+    "manifest.candidate.json": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\oi-recovery-20261125\\manifest.candidate.json",
+      "sha256": "fb728a2e6ac50645d3dab6651de8a83cd01efe53d44b7c23b2608c611095ba10"
+    },
+    "qualified-release.pending.json": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\oi-recovery-20261125\\qualified-release.pending.json",
+      "sha256": "304da12434360df431dc48da921aff2f0764674c2ab04871d253d362082090f9"
+    },
+    "metadata-candidate-proof.json": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\oi-recovery-20261125\\metadata-candidate-proof.json",
+      "sha256": "abc9fb3a6e8711b9ab15865520c95bd38e40cfe5fbef2c0d4d203fb92aafc1ea"
+    }
+  },
+  "original_bindings": {
+    "public_release_receipts.py": "225bffd07de8993ed41ec379099c235f2716e5d337b7687c31169c21b3c1e312",
+    "manifest.json": "d5d66eae94f585f42c154fa911179f3732cfb15a3cd0a198ae550421cd11b3df",
+    "scripts/sync_state.py": "3e8c85a88a46addb1671972b2d8a698e30fab47166196ae8c44b9c8751b3ba73"
+  },
+  "independently_verified": {
+    "guard": "Only CONFIG and PAYLOAD assignments differ. All seven function source segments and every other AST node are identical to the active original guard. PAYLOAD grows9 to11 by the two reviewed tape source files.",
+    "manifest": "Original20 entries become21 with new restart_tape_recorder immediately before tape_recorder. All19 unselected entry dictionaries, their relative order and all top-level metadata remain identical; auto_deploy remainsfalse. Selected order is helper then tape only.",
+    "tape_entry": "Promotes tape src from legacy cache to exact tracked repo source. Completed exact shared qualifications replace the legacy deployment test; passive --help is the installed check. Restart invokes only the installed reviewed tape helper with the fresh observed tape PID.",
+    "release_bindings": "All11 unique pending payload paths/hashes match final reviewed source or pinned cache; old9 hashes are held. Exact four x86/test3 A/B result labels and immutable closed source-review hash bind9ecbf8.",
+    "activation_gate": "Requires all four GREEN exact-head clean/removed frozen qualifications and exact x86/test3 A/B targets, merged clean canonicalmain with docs-only source delta, review hash/head/CLOSED0/no findings, all source hashes, then the complete unchanged candidate receipt guard including official archive SHA/CRC/summary checks.",
+    "cache_ownership": "Original Host/make_context and original held_lock(context,sync.LOCK_WAIT_S,break_lock=False). Candidate/pending/runtime/original pins rechecked under normal shared cache exclusion; pinned originals backed up, full guard runs, active originals and candidates rechecked immediately before promotion.",
+    "official_dispatch": "Exactly one original sync.locked_command(context,parsed deploy--yes--only helper+tape,host) occurs inside the same normal shared lock. No engine/module/runner overrides. Original hash planning, qualification test, ordered copy/install/passive check/rollback/restart/full sync remain intact.",
+    "terminal_custody": "Root invokes the activator directly through the existing owned tool execution session and observes its terminal outcome. START is flushed before the one official call; returned code/lines are published before lock release, then emitted with the original code.",
+    "runtime_custody": "Bounded readonly known-PID/file observation captures actual UID/argv/session/group/starttime recheck and FD-inode-FLOCK evidence. Activation binds the packet hash and checks age<=120s inside shared ownership. At actual signal time the reviewed installed helper independently opens live pidfds and revalidates UID/exact argv/session/group/actual FLOCK, then physically joins only the tape worker.",
+    "other_collectors": "Five XV and seven public owners are observed by known lock/PID identity. Their manifest entries are not selected; original startup's idempotent held-lock logic is retained.",
+    "inactive_state_at_review": "Active original guard/manifest still match original pins; candidates have not been promoted by this review. The PID placeholder alone is not a copy barrier; full gating and inactive candidates provide the separation."
+  },
+  "abandoned_caller": {
+    "archived_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\oi-recovery-20261125\\unactivated-retry-caller.py",
+    "sha256": "056f4fe2f3728f7bb827d8ca44375003a3cc23a6ae31d864b2db5b67f798417e",
+    "disposition_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\oi-recovery-20261125\\unactivated-retry-caller-disposition.json",
+    "disposition_sha256": "4a23a81113f9f0f631efa4c41d2d2e8b9cc2ce2f51c276af6103e74539e90f90",
+    "original_active_path_absent_verified": true,
+    "executed": false,
+    "production_changed": false,
+    "historical_finding": {
+      "id": "META-OI-R1",
+      "title": "Optional retry wrapper could lose an admitted activation child",
+      "detail": "Its Popen preceded x-mode process-receipt allocation/write, with no finally joining the admitted child on a receipt I/O failure or interruption. Such an error could let activation continue without the caller retaining its terminal result.",
+      "resolution": "Entire optional wrapper removed from the active workflow and archived byte-exact without execution. No retry-wrapper child process is used by the approved direct activation path."
+    }
+  },
+  "qualification_and_execution_limits": [
+    "Source/AST/byte review only. Reviewer did not run preparer, activation, receipt guard, product tests, SSH, runtime observation or deployment.",
+    "CLOSED0 is not qualification, merge or deployment credit. Root must obtain all four GREEN final-head qualifications and ordinary merge before directly invoking activation.",
+    "Ordinary shared-lock refusal and bounded readonly SSH failure may be retried with fresh observation through Root's tool sessions. Any ambiguous post-activation or non-lock failure remains a stop for preserved-result inspection; it is not permission for another deploy.",
+    "No source-review artifact was changed."
+  ]
+}

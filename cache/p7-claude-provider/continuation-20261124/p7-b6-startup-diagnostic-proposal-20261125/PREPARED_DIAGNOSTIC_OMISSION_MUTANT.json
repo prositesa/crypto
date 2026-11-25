@@ -1,0 +1,10 @@
+{
+  "base_head": "f61aef160395fed4664d93942af875241104dca2",
+  "behavior_change": "delete ONLY actual child error log write; retain original worker nonzero exit, private FD selection, fork/reap and unchanged test assertions; update only existing fixture pin to mutated bytes",
+  "intended_real_oracle": "both actual fork cases must report one real metadata error; omission leaves actual parent errors[] and len==1 fails after actual reap, without fake counters or auth checks",
+  "patch_sha256": "494b16f7297e1aeeb4e0705eceff393d7db2399cb9cb8a139bf6288e64d9497c",
+  "mutant_fixture_sha256": "ae5d8042b5a9463319ab6a78ed84b4ee6232e2752db942a3b97236287501755f",
+  "AST_valid": true,
+  "runtime": "UNRUN_NOT_AUTHORIZED_NOT_CLAIMED_KILL",
+  "tracked_mutation_branch_or_source_write": false
+}

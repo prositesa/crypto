@@ -1,0 +1,25 @@
+diff --git a/tests/unit/deploy/test_brain_spawn_helper.py b/tests/unit/deploy/test_brain_spawn_helper.py
+index ceebeb7adda8199b9953fe1b4c391c76421d6d43..037686165d64a0f3ce92b4035f3104fa38c57404 100644
+--- a/tests/unit/deploy/test_brain_spawn_helper.py
++++ b/tests/unit/deploy/test_brain_spawn_helper.py
+@@ -3612,7 +3612,6 @@
+                 except OSError:
+                     continue
+                 if (current.st_dev, current.st_ino) == identity:
+-                    _b6_write_worker_failure(fd, role, failure)
+                     break
+     finally:
+         os._exit(status)
+diff --git a/scripts/linux_si9_root_control.py b/scripts/linux_si9_root_control.py
+index f45ba15cfdb921eeeb7dde65a573064fede48789..f3438395fafa52d4090f5e9fea8c80dfb876c67a 100644
+--- a/scripts/linux_si9_root_control.py
++++ b/scripts/linux_si9_root_control.py
+@@ -5130,7 +5130,7 @@
+ B6_PREFIXES = ("/run/brain", "/data/bin", "/home/ai")
+ B6_UIDS = frozenset({1000, 1001, 1101, 1120, 1131})
+ B6_FIXTURE = "tests/unit/deploy/test_brain_spawn_helper.py"
+-B6_FIXTURE_SHA256 = "3c29d843d83d5e1c83fd9e933c2c21f139e863c0f77c17ea811b8e5834d19a66"
++B6_FIXTURE_SHA256 = "ae5d8042b5a9463319ab6a78ed84b4ee6232e2752db942a3b97236287501755f"
+ B6_WHEELS = {
+     "annotated_types-0.8.0-py3-none-any.whl": (
+         "f072f4d804ea359e4eaf198b1af7a8b0943881a87f31bb764f8bf219bb9419e0"

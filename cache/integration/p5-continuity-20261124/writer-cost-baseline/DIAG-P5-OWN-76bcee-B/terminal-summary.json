@@ -1,0 +1,54 @@
+{
+  "label": "DIAG-P5-OWN-76bcee-B",
+  "head": "76bcee2c7f081e849f8bc66247e1505c9fa92fee",
+  "verdict": "RED",
+  "findings": [
+    "step pytest-B failed with exit 1",
+    "step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+    "failed: tests/unit/service/test_native_paper_fill_protection.py::test_delayed_fill_reaches_durable_cover_or_flat"
+  ],
+  "started_utc": "2026-11-25T07:35:52.236781+00:00",
+  "machine": "x86_64",
+  "python": "3.14.8",
+  "max_rss_kib": 304356,
+  "steps": {
+    "snapshot": {
+      "exit": 0,
+      "seconds": 83.5,
+      "tail": "{\"files\": 2700, \"directories\": 205, \"skipped\": 0}",
+      "files": 2700,
+      "directories": 205,
+      "skipped": 0
+    },
+    "install": {
+      "exit": 0,
+      "seconds": 2.0,
+      "tail": ""
+    },
+    "pytest-B": {
+      "exit": 1,
+      "seconds": 32.3,
+      "tail": "",
+      "report": {
+        "exit_status": 1,
+        "outcomes": {
+          "failed": 1
+        },
+        "deselected": 0,
+        "failures": [
+          {
+            "id": "tests/unit/service/test_native_paper_fill_protection.py::test_delayed_fill_reaches_durable_cover_or_flat",
+            "kind": "failed",
+            "fingerprint": "22571c2bb96fe43beeaf34dfec5a8e2c5a3f38af84e60a312a29e97b11224e79",
+            "lines": [
+              "E   assert False",
+              "E    +  where False = all(<generator object test_delayed_primary_fill_is_observed_and_protected_before_market_ack.<locals>.run.<locals>.<genexpr> at 0x?>)"
+            ]
+          }
+        ],
+        "skips": {},
+        "skip_ids": {}
+      }
+    }
+  }
+}

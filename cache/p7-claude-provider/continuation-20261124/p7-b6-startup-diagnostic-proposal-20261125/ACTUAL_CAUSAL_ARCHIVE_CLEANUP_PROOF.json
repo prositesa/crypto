@@ -1,0 +1,84 @@
+{
+  "head": "f61aef160395fed4664d93942af875241104dca2",
+  "base": "73768959738008a3ae79e310128c6d67f3198fbf",
+  "label": "DIAG-P7-B6-WORKER-FAILURE-F61AEF1-B-20261125",
+  "result": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\p7-b6-startup-diagnostic-proposal-20261125\\DIAG-P7-B6-WORKER-FAILURE-F61AEF1-B-20261125\\result.json",
+  "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\DIAG-P7-B6-WORKER-FAILURE-F61AEF1-B-20261125.json",
+  "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P7-B6-WORKER-FAILURE-F61AEF1-B-20261125.zip",
+  "archive_sha256": "ae4e3c90cc0bf4246693c2d264c15f1794a40d5243b4e28d969214bb2f6b4a06",
+  "archive_CRC_valid": true,
+  "archive_member_count": 8,
+  "archive_member_pins": [
+    {
+      "path": "workflow/launcher.py",
+      "bytes": 6240,
+      "sha256": "f9b4fe05b6e92ee584ef210ce4ecbbdb2b0529c8a1478efae5c927be17629e16"
+    },
+    {
+      "path": "workflow/source.json",
+      "bytes": 5439,
+      "sha256": "4ac1d6ffcf2fbdb780d8a887e229538072a9b7c456f56409efce934e13c5536c"
+    },
+    {
+      "path": "linux-gate/receipt.json",
+      "bytes": 1279,
+      "sha256": "6a6b3225d81c61da9ad7c0e4b22680e399646ad74f202e57ee213dbe64339b50"
+    },
+    {
+      "path": "linux-gate/run-0001/pytest-B.log",
+      "bytes": 1067,
+      "sha256": "2ad03fbb684bc1015a17173d35071445cc8ea5c5d4934b8f64e636e1a257526f"
+    },
+    {
+      "path": "linux-gate/run-0001/summary.json",
+      "bytes": 805,
+      "sha256": "3df285d9b93bb4dc46ab7060ac63a94b990c3b15758394b44319e4fce834884f"
+    },
+    {
+      "path": "receipts/DIAG-P7-B6-WORKER-FAILURE-F61AEF1-B-20261125.json",
+      "bytes": 1279,
+      "sha256": "6a6b3225d81c61da9ad7c0e4b22680e399646ad74f202e57ee213dbe64339b50"
+    },
+    {
+      "path": "receipts/DIAG-P7-B6-WORKER-FAILURE-F61AEF1-B-20261125.stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "receipts/DIAG-P7-B6-WORKER-FAILURE-F61AEF1-B-20261125.stdout.txt",
+      "bytes": 1129,
+      "sha256": "fd72531f97fe50bb84a581a535a0bf20efad1dff65b1494835ca0334ef857380"
+    }
+  ],
+  "original_receipt_and_workflow_source_archive_byte_equal": true,
+  "original_q_archive_each_source_byte_check": "successful original archive_logs before cleanup, source+receipt rechecked",
+  "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+  "outcomes": {
+    "passed": 2
+  },
+  "actual_cases": [
+    "pre_try real PermissionError with private log FD intact",
+    "closed_report real PermissionError after report close/original log FD close, existing FD2 retained"
+  ],
+  "genuine_causal_assertions": "actualfork+private0600 FD+real PermissionError(errno.EACCES, public token, public token)+real PIDfd/owned reap+bounded parent metadata; public token stays in private prefilled log and never parent stdout/stderr; nonempty actual metadata required",
+  "ordinary_UID1000_test_limit": "does not execute original privileged _b6_worker body/UIDdrop/native namespace/actual backend; no Root factory/unsafe construction/authority ACK",
+  "gather_and_parent_native_lifecycle_branch_runtime": "UNEXERCISED by this ordinary unit; source-reviewed/AST guarded; actual original native737 cause stays UNKNOWN",
+  "owned_run_frozen_absent": true,
+  "owned_container_absence_query": {
+    "command": [
+      "docker",
+      "ps",
+      "-a",
+      "--filter",
+      "label=trader.linux-gate.label=DIAG-P7-B6-WORKER-FAILURE-F61AEF1-B-20261125",
+      "--format",
+      "{{.ID}} {{.Names}}"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": "",
+    "absent": true
+  },
+  "native_or_SSH_or_held_target_effect": false,
+  "phase_qual_native_acceptance": false
+}

@@ -1,0 +1,57 @@
+{
+ "status": "STATIC_BYTE_CAUSE_WITH_ACTUAL_NATIVE_FAILURE_NOT_NEW_RUNTIME",
+ "source_head": "9ecbf8f825b7daa0e9c61ccbfa5da49897a65efb",
+ "original_test_source_sha256": "2ba080c64ceefc3e07010ea1a3c779d5abb23ba36795a13952ebfa7b3465b2ff",
+ "source_excerpt": "def __init__(self, root: Path) -> None:\n        self.resources = contextlib.ExitStack()\n        self.peers: list[Any] = []\n        self.command_pids: list[int] = []\n        with _setup_resources() as setup:\n            self.workers = Workers(root)\n            setup.callback(self.close)\n            self.paths = helper.Paths(self.workers.recorder, self.workers.data / \"tape\")\n            self.paths.tape.mkdir(parents=True)\n            self.workers.install()\n            self.python = self.paths.recorder / \"venv/bin/python\"\n            self.python.parent.mkdir(parents=True)\n            self.python.symlink_to(sys.executable)\n            for name in (\"tape_recorder.py\", \"xv_tops.py\"):\n                (self.paths.recorder / name).write_text(PEER, encoding=\"utf-8\")\n            # Only relocate the original script's volume paths; startup logic stays exact.\n            startup = (\n                START.read_text(encoding=\"utf-8\")\n                .replace(\"/data/recorder\", str(self.paths.recorder))\n                .replace(\"/data\", str(self.workers.data))\n            )\n            (self.paths.recorder / \"start-recorder.sh\").write_text(startup, encoding=\"utf-8\")\n            (self.paths.recorder / \"start-public-market.sh\").write_bytes(PUBLIC_START.read_bytes())\n            self.workers.env[\"TAPE_ROOT\"] = str(self.paths.tape)",
+ "source_excerpt_sha256": "8f563c08fca0fced8b741810a70f220b048e0f9953b7702c70976a1d5cdeb859",
+ "actual_gate_reports": [
+  {
+   "label": "QUAL-OI-9ECBF8-NATIVE-A",
+   "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\QUAL-OI-9ECBF8-NATIVE-A.zip",
+   "archive_sha256": "14d0b6d83d49b93f24be41b030aceb63fec39b251f498d09aef3ce00701ad27b",
+   "member": "linux-gate/run-0001/router-pytest-A.log",
+   "pytest_command": "===== pytest-A: /data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /data/s/A/report-pytest-A.json --basetemp=/data/s/A/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/deploy/test_tape_recorder_restart.py tests/unit/scaffold/test_tape_statistics_recovery.py",
+   "actual_basetemp": "/data/s/A/basetemp",
+   "head": "9ecbf8f825b7daa0e9c61ccbfa5da49897a65efb",
+   "verdict": "RED"
+  },
+  {
+   "label": "QUAL-OI-9ECBF8-X86-A",
+   "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\QUAL-OI-9ECBF8-X86-A.zip",
+   "archive_sha256": "6ed66516973039de9c507a82d354bccb7eb5ceaf12b04ecbc13c27c6de9e3354",
+   "member": "linux-gate/run-0001/pytest-A.log",
+   "pytest_command": "===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/deploy/test_tape_recorder_restart.py tests/unit/scaffold/test_tape_statistics_recovery.py",
+   "actual_basetemp": "/scratch/basetemp",
+   "head": "9ecbf8f825b7daa0e9c61ccbfa5da49897a65efb",
+   "verdict": "GREEN"
+  }
+ ],
+ "cases": [
+  {
+   "label": "QUAL-OI-9ECBF8-NATIVE-A",
+   "paths_kind": "Example childname under actual gate basetemp; exact runtime test suffix was not printed",
+   "recorder": "/data/s/A/basetemp/example-test/recorder",
+   "data": "/data/s/A/basetemp/example-test/data",
+   "original_fragment": "PY=/data/recorder/venv/bin/python\n  nohup setsid \"$PY\" -I /data/recorder/tape_recorder.py >/dev/null 2>&1 < /dev/null &\n",
+   "old_installed_fragment": "PY=/data/s/A/basetemp/example-test/data/s/A/basetemp/example-test/recorder/venv/bin/python\n  nohup setsid \"$PY\" -I /data/s/A/basetemp/example-test/data/s/A/basetemp/example-test/recorder/tape_recorder.py >/dev/null 2>&1 < /dev/null &\n",
+   "one_pass_installed_fragment": "PY=/data/s/A/basetemp/example-test/recorder/venv/bin/python\n  nohup setsid \"$PY\" -I /data/s/A/basetemp/example-test/recorder/tape_recorder.py >/dev/null 2>&1 < /dev/null &\n",
+   "same_fragment": false,
+   "old_reprocesses_inserted_data_prefix": true
+  },
+  {
+   "label": "QUAL-OI-9ECBF8-X86-A",
+   "paths_kind": "Example childname under actual gate basetemp; exact runtime test suffix was not printed",
+   "recorder": "/scratch/basetemp/example-test/recorder",
+   "data": "/scratch/basetemp/example-test/data",
+   "original_fragment": "PY=/data/recorder/venv/bin/python\n  nohup setsid \"$PY\" -I /data/recorder/tape_recorder.py >/dev/null 2>&1 < /dev/null &\n",
+   "old_installed_fragment": "PY=/scratch/basetemp/example-test/recorder/venv/bin/python\n  nohup setsid \"$PY\" -I /scratch/basetemp/example-test/recorder/tape_recorder.py >/dev/null 2>&1 < /dev/null &\n",
+   "one_pass_installed_fragment": "PY=/scratch/basetemp/example-test/recorder/venv/bin/python\n  nohup setsid \"$PY\" -I /scratch/basetemp/example-test/recorder/tape_recorder.py >/dev/null 2>&1 < /dev/null &\n",
+   "same_fragment": true,
+   "old_reprocesses_inserted_data_prefix": false
+  }
+ ],
+ "cause": "Sequential replace of /data/recorder then /data reprocesses the newly inserted recorder path when native basetemp is under /data; x86 /scratch is unchanged. The original helper then cannot start the relocated interpreter/script. Actual startup stderr was not previously captured; this is deterministic byte evidence tied to native failure/basepath, not a claimed new runtime result.",
+ "proposed_fix": "One regex substitution over original tokens /data/recorder|/data; callback returns configured destination paths without rescanning replacements. Keep actual TemporaryFile failure notes and every functional oracle.",
+ "product_source_changes": false,
+ "author_tests_ssh_deploy": false
+}

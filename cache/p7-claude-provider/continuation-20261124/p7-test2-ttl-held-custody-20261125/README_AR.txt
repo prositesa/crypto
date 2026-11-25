@@ -1,0 +1,13 @@
+حزمة تحضير قراءة عامة واحدة فقط، دون تنفيذ على test2.
+
+المصدر737، target=test2، namespace28065dcd/dev27/ino36966953 ثابتة من الإيصال الأصلي النهائي وسجل creation الأصلي. host يتحقق من الرأس النظيف وبايتات البرنامج والإيصال وcreation، ثم يستعمل RouterLink/check_target/source_clock والأرشفة الأصلية. الوضع الافتراضي HOLD؛ Root يملك قرار --execute بعد SAME review. لا childlogs أو credentials أو source payload reads.
+
+القارئ مشتق من P6 V3R2 reviewed99af بميكانيك FD/PID/timer/error الأصلية. بادئات B6 الثلاث ومعرّفات UID مشتقة من مصدر737؛ لا PID/birth/DATA before/prefix identity/ACK من حادثةP6. bootstrap-owner/owner تُقرآن عند القراءة فقط. غياب سجلات before أو خطأ قراءتها لا يثبت غياب المنتج أو استعادة/data؛ PID/birth غير المسجل UNKNOWN. result وnamespace-census metadata-only، ولا يُنشأ بديل عنهما. flock_state معلن FLOCK_STATE_UNOBSERVED ولا يوجد acquire أوkernel-lock query.
+
+أضيف عرض كل UID0 الفعلي، وPID1، وPID المشاهد نفسه وسلسلة ancestors رقمية مع recheck. لاargv/env/exe/privateFDtargets، ولا افتراض ملكية من اسم أو UID أو PGID/SID. كل الوقائع غير ذرية وعند القراءة فقط؛ unknown يبقىHOLD. لاsignal/kill/wait أوrestore/cleanup ضد أي PID أوحالة مقروءة. Source737 يثبت Root bootstrap session/RoleChildren subreaper والعمال في جلسات جديدة؛ لا نستنتج وجود ownerwatch خاص من حادثةP6.
+
+AST4/Ruff/format/normal strictMypy4 GREEN. selfcheck13 وnamespace الأصليان بايتاتهما ثابتة؛ ORIGINAL13_REUSE_PROOF يحدد نطاق إعادة الاستخدام دون إعادة الثلاثين ثانية غير المتغيرة. الضوابط الجديدة Root-scope فشلت أولًا لأن fixture افترضت PID1 UID0 في LinuxGate UID1000؛ حُفظ RED ومصدره الدقيق a21bbf72. صُحح الاختبار ليقرأ UID الفعلية بلا منح امتيازات. R2 نجح:3 ضوابط Linux فعلية لـPID1/newSID/ancestry/deadPID→UNKNOWN، و2asserts لصفوف UID0 حرفية UNIT DATA فقط. PID1 الفعلي كان UID1000؛ لا OS-positive لـRoot0 أو native Root/capture credit.
+
+قيد أرشيف معلن: استدعائي q.archive_logs مرر C بدل ownedfrozen، فحُفظت خمسة أعضاء فقط: COMMAND/RESULT/receipt/stdout/stderr. stdout الكامل يحفظ LINUX-GATE-RESULT ونتائج الضوابط. Gate leaves/summary الأصلية لم تُضم، ثم أزيل ownedcontrolfreeze بالتنظيف الأصلي؛ لم أعِد بناء summary أصلي ولم أعد تشغيل GREEN لاسترداده. CONTROL-RESULT يحفظ حدود هذا الدليل والأرشيفين وCRC/byte readback. الدرس: قبل أي cleanup لاحق يجب تمرير ownedfrozen الصحيح والتحقق من expected Gate leaves داخل ZIP وbyte readback؛ عند نقصها يُحتفظ بالمصدر ولا يُحذف. shared q لم يتغير.
+
+هذه الحزمة تحتاج SAME specific workflow review من المراجع الأصلي؛ لا تمنح إذن شبكة أو قبول مصدر/مرحلة/native/qualification/disposition. incident test2/frozen ما زالاHELD، ولا retry أوcomposed أوcleanup. لا tracked/main commit أوsync متداخل.

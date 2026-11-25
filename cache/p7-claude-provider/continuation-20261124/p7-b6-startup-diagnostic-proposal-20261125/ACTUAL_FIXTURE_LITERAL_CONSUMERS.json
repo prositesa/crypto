@@ -1,0 +1,19 @@
+{
+  "base": "73768959738008a3ae79e310128c6d67f3198fbf",
+  "search": "exact before fixtureSHA in tracked commit only",
+  "command": [
+    "git",
+    "grep",
+    "-n",
+    "e49923fa66b0b7c1c6753b9ed2a4d3fb68a796f6991fae7aeb346d37e25df490",
+    "73768959738008a3ae79e310128c6d67f3198fbf",
+    "--"
+  ],
+  "exit": 0,
+  "actual_consumers": [
+    "73768959738008a3ae79e310128c6d67f3198fbf:scripts/linux_si9_root_control.py:5133:B6_FIXTURE_SHA256 = \"e49923fa66b0b7c1c6753b9ed2a4d3fb68a796f6991fae7aeb346d37e25df490\""
+  ],
+  "allowed_changed_consumer": "scripts/linux_si9_root_control.py B6_FIXTURE_SHA256 only",
+  "actual_after_fixture_sha256": "3c29d843d83d5e1c83fd9e933c2c21f139e863c0f77c17ea811b8e5834d19a66",
+  "no_frozen_packet_or_native_job_output_changed": true
+}

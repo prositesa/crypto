@@ -1,0 +1,27 @@
+{
+  "started_utc": "2026-11-25T07:31:25.411662+00:00",
+  "scope": "READ_ONLY_PUBLIC_METADATA_NO_TEST_NO_WRITE",
+  "paths": [
+    "/proc/loadavg",
+    "/proc/uptime",
+    "/sys/fs/cgroup/cpu.stat",
+    "/sys/fs/cgroup/memory.current"
+  ],
+  "timeout_s": 25,
+  "attribution": "host load plus production cgroup; not whole-router CPU percentage",
+  "exit": 0,
+  "status": "COMPLETE_RAW",
+  "seconds": 8.483537300024182,
+  "finished_utc": "2026-11-25T07:31:33.895217+00:00",
+  "loadavg": "2.23 2.23 2.13 1/374 13293",
+  "uptime": "325889.64 5023400.48",
+  "production_cgroup_memory_bytes": "12884418560",
+  "production_cgroup_cpu": {
+    "usage_usec": 118574341795,
+    "user_usec": 106067072929,
+    "system_usec": 12507268866,
+    "nr_periods": 0,
+    "nr_throttled": 0,
+    "throttled_usec": 0
+  }
+}

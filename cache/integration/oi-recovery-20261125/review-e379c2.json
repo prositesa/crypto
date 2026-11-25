@@ -1,0 +1,140 @@
+{
+  "head": "e379c2d07905d1d5e20f5fb135d6d48e434e78cc",
+  "base": "888b42e3973d43cd90daa5e9d335dc4a3e80f481",
+  "tree": "7aac1c7fc17fbcd7106fa9711f537b3d94771d52",
+  "status": "CLOSED0_SOURCE_REVIEW_ONLY",
+  "recorded_utc": "2026-11-25T07:35:26.234299+00:00",
+  "reviewer": "/root/fullspeed_integrated_review",
+  "worktree": "C:\\Users\\NSDAA\\.codex\\worktrees\\binance-oi-recovery-20261125\\CRYPTO",
+  "clean_source_verified": true,
+  "findings": [],
+  "files": {
+    "deploy/router/tape_recorder.py": {
+      "sha256": "047530bbe3e5764120ac1c31f3d379ffed1cf2f40c8ce1d779c80d43e9d5fc65",
+      "blob": "acbd3269ea3725a74b4addcce6c7e1bf830fdbe9"
+    },
+    "tests/unit/scaffold/test_tape_statistics_recovery.py": {
+      "sha256": "3090d06b73ad167078412532bbf5c62bc42df8388c17536943fdb4e2aaa0e4aa",
+      "blob": "6affaef3fa915a076b51976106e1aa259950db8f"
+    },
+    "deploy/router/restart_tape_recorder.py": {
+      "sha256": "6e6cd76abae781222dbb9e011f61652b1bd0f9a916573bbff8ab9044dbd85434",
+      "blob": "be6bef534d5bad7cfafbed901774ab727ade819a"
+    },
+    "tests/unit/deploy/test_tape_recorder_restart.py": {
+      "sha256": "694ce4ab1c3519a25f973da306f188713522b0fa733b508076c35dba8d2d363e",
+      "blob": "4dd8636f4ca9b610bab1b4e18cd44828fa113fe8"
+    }
+  },
+  "review_scope": [
+    "Final four tracked source/test files, their composed original startup and existing owned-child test support contracts.",
+    "Independent AST-only reconciliation against immutable installed legacy producer adc6e05314d3438db1e571e75fa71ae3ec87edfdca39ef09b07961525dc2ceca; annotations/docs stripped for difference inventory followed by manual runtime-difference review.",
+    "OI/taker stale retained-window recovery, truthful durable policy-gap sidecar, original prefix preservation, fsync-before-memory-progress, reopen behavior, unchanged basis request policy, complete BTC/ETH-first sweep and original pacing/Retry-After/reserve behavior.",
+    "Explicit actual-PID UID/closed-argv/session/group/kernel FD-inode-FLOCK proof, live bound pidfds, bounded old-worker physical join, unchanged idempotent startup, and admitted unreaped startup-session child cleanup.",
+    "Actual HTTP/FS fixture oracles, foreign/prelock/TERM-timeout/concurrent owners, five XV plus seven public sibling preservation, same-SID different-PG child control, and fixture allocation-error cleanup."
+  ],
+  "closed_prepass_items": [
+    {
+      "id": "OI-R1",
+      "title": "Initial startup pidfd allocation failure left a different-PG same-SID child",
+      "source_closure": "The fallback now shares real same-SID pidfd binding and bounded physical joins before reaping its own admitted leader; no group-only early return. No unproved process is signalled and allocation/cleanup errors remain errors.",
+      "fixed_source_sha256": "6e6cd76abae781222dbb9e011f61652b1bd0f9a916573bbff8ab9044dbd85434",
+      "causal_oracle_sha256": "3b4a8c6a7765ab0f93550493d69a9b36c09914edefffee34bd7c5241388d1fb8",
+      "runtime": "Root owns Linux qualification; reviewer did not execute the control."
+    },
+    {
+      "id": "OI-R2",
+      "title": "HTTP test peer could leak its server socket during thread admission failure",
+      "source_closure": "Peer now closes the allocated real server on thread-construction/start exceptions; two explicit closed-FD controls preserve the failure.",
+      "fixed_test_sha256": "7533a1019729dfd4bac8fdb5b004ae10794e4583c43ef8818df2b13f60f32bba"
+    },
+    {
+      "title": "Priority control only mirrored sort order",
+      "source_closure": "The final control runs actual poll_statistics/poll_symbol through the real local HTTP peer and real metric fsync, proves reopened BTC/ETH OI/taker freshness before releasing the later-symbol barrier, then proves all four symbols/all three metrics progress."
+    },
+    {
+      "title": "Measured existing HTTP400 response leak",
+      "source_closure": "http_get now uses the actual HTTPError context manager while retaining status, None body and headers; the direct local HTTP400 control checks real response closure and preserves protocol results."
+    },
+    {
+      "id": "OI-R3",
+      "title": "Cleanup assertions bypassed retained pidfd closure",
+      "source_closure": "Both retained-pidfd cleanup blocks now put the unchanged kill, real bounded wait and readiness assertion inside try, with os.close in finally. All24 reload-test assertion ASTs are identical in source order to prior head.",
+      "fixed_test_sha256": "2ba080c64ceefc3e07010ea1a3c779d5abb23ba36795a13952ebfa7b3465b2ff"
+    }
+  ],
+  "preservation_assessment": {
+    "gzip_snapshot": "Original list(GZIP_WORKERS) admitted-worker snapshot restored and held in final source.",
+    "annotation_reconciliation": "Other reviewed runtime transformations are equivalent for existing declared contracts: Path wrappers, optional-body narrowing, diagnostic getattr, TimeoutError alias, and offline selftest binding/type changes. No blanket executable-AST identity claimed.",
+    "historical_truth": "Recovery records the intentionally skipped policy interval and entire_interval_proven_unavailable=false. It does not claim full old provider history or all-platform coverage.",
+    "startup_bytes": "Original start-recorder.sh, public seven-mode startup, public collectors/history and owned-child support are unchanged from the review base."
+  },
+  "external_contract_sources": [
+    {
+      "url": "https://developers.binance.com/en/docs/catalog/core-trading-derivatives-trading-usd-s-m-futures/api/rest-api/market-data",
+      "claim": "Official Binance OI endpoint documents latest one month, limit500 and 1000 requests/5min; the recovery marker conservatively describes a policy interval rather than asserting every skipped row unavailable."
+    }
+  ],
+  "evidence": {
+    "reload_fallback_static_receipt": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\oi-recovery-20261125\\reload-fallback-fix-static.json",
+      "sha256": "da138140af61449e3036021fadba6cc8e918470452e8185d41503b338c81a068"
+    },
+    "original_legacy_red": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\oi-recovery-20261125\\binance-oi-legacy-45892c1f57be.json",
+      "sha256": "83957b3e1737dbb642db53a6ca005a8ea9b005f02249fc25295f8ff54e4ab1ad",
+      "assessment": "Preserved original90-test RED has one source-word-ban failure; not relabeled GREEN."
+    },
+    "supplemental_variant": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\oi-recovery-20261125\\binance-oi-legacy-96bd694a0d86-word-ban-variant.json",
+      "sha256": "210895d50d2eb88499977b47fc7c0ed7d00ce9c6d2c1ca11f8f8ce0f7e6bce0a",
+      "assessment": "Explicit supplemental variant removes only obsolete retention word ban; preserves functional400-day assertions and does not replace official qualification."
+    },
+    "native_fixture_cause": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\oi-recovery-20261125\\native-relocation-cause.json",
+      "sha256": "374fc708edae9514437383ea38e1182282feb1529a2c1a55b908afc11870f595",
+      "kind": "STATIC_BYTE_CAUSE_WITH_ACTUAL_NATIVE_FAILURE_NOT_NEW_RUNTIME",
+      "actual_old_native_archive_sha256": "14d0b6d83d49b93f24be41b030aceb63fec39b251f498d09aef3ce00701ad27b"
+    },
+    "native_fixture_static_ready": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\oi-recovery-20261125\\native-relocation-static-ready.json",
+      "sha256": "a37167517ac20619fe4c55835a0a55a505abdcd993bc7a14193bf7ed72365b6e"
+    }
+  },
+  "review_limitations": [
+    "Read-only source/AST/hash review only; no product imports, product tests, SSH, runtime observation, deploy or source mutation executed by reviewer.",
+    "Root's Linux diagnostic/causal receipts are supporting records owned by Root, not reviewer execution or final exact-head qualification.",
+    "Metadata candidate and activation workflow review is a later extension after actual candidates are materialized."
+  ],
+  "source_review_reuse": {
+    "prior_report": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\oi-recovery-20261125\\review-9ecbf8.json",
+    "prior_report_sha256": "c31f4239d9a9934c82870fb7f1d94d6477baa5ff7c60dcb57bf87ff83cd52b24",
+    "prior_head": "9ecbf8f825b7daa0e9c61ccbfa5da49897a65efb",
+    "scope": "Same integrated review. Whole reviewed producer/restart source and producer test bytes/blobs are identical. Only restart-test fixture and documentation differ.",
+    "production_byte_and_blob_identity": true,
+    "producer_test_byte_and_blob_identity": true,
+    "all8_reload_test_whole_function_AST_identity": true,
+    "changed_paths": [
+      "docs/HANDOFF.md",
+      "docs/evidence/phase-5/report.md",
+      "docs/spec/lessons.md",
+      "docs/spec/mistakes-ledger.md",
+      "tests/unit/deploy/test_tape_recorder_restart.py"
+    ],
+    "prior_base": "e783f6647c2f24c3a87e0e32e7119c9dbf762194",
+    "new_ordinary_main_join_base": "888b42e3973d43cd90daa5e9d335dc4a3e80f481"
+  },
+  "delta_closure": {
+    "native_fixture_relocation": "The fixture now performs one re.sub pass over original /data/recorder|/data tokens, choosing the longer original token first and returning destination paths without rescanning inserted text. It therefore preserves native destinations already beginning /data and retains the original startup script logic.",
+    "bounded_failure_diagnostics": "A helper-only tempfile namespace supplies real TemporaryFile contexts. On failure it adds bounded8192-byte stdout/stderr tails and byte counts as notes to the original exception, re-raises it, and contextually closes the real files. Successful behavior, OS ownership, commands, deadlines and every test function are unchanged.",
+    "native_failure_evidence": "Read the saved actual9ec nativeA failure/basepath and deterministic replacement-byte cause. This review does not relabel the old RED or claim an additional old/new native execution.",
+    "qualification": "Fresh exact-E379 x86A/B and native test3A/B qualification is required; source closure is not positive native acceptance.",
+    "metadata": "Historical9ec source and metadata review artifacts remain immutable. E379 pending release/proof/review/prefix metadata must be rebound and reviewed separately before activation."
+  },
+  "immutable_prior_metadata_review": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\oi-recovery-20261125\\metadata-activation-review.json",
+    "sha256": "1891e4e4d30d635df398ead4d5699a85fb588c4d1f36cf01f4dc2a63d66b2b7f",
+    "qualified_head": "9ecbf8f825b7daa0e9c61ccbfa5da49897a65efb",
+    "not_rebound_by_this_source_review": true
+  }
+}

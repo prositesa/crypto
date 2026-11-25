@@ -1,0 +1,118 @@
+{
+  "scope": "Actual Linux workflow mechanics, not incident Root capture/native/test2/qualification",
+  "status": "R2_GREEN3_ACTUAL_KERNEL_CONTROLS_PLUS2_LITERAL_UNIT_PREDICATES",
+  "original13_reuse": "ORIGINAL13_REUSE_PROOF.json; no repeated unchanged13 run",
+  "actual_R2_control_stdout_record": {
+    "scope": "REAL_WORKFLOW_PID_METADATA_NOT_NATIVE_CENSUS",
+    "actual_uid": 1000,
+    "passed": [
+      "actual_PID1_numeric_metadata_outside_owned_child_session_is_reported",
+      "actual_new_session_child_has_rechecked_numeric_ancestor_chain",
+      "actual_dead_own_PID_keeps_ancestry_UNKNOWN_and_live_PID1_independently_visible"
+    ],
+    "capture_Root_profile_target_SSH_called": false,
+    "PID1_actual_Uid": [
+      1000,
+      1000,
+      1000,
+      1000
+    ],
+    "Root_UID0_positive_seen_in_this_ordinary_container": false,
+    "native_Root_UID0_class_runtime_credit": false,
+    "literal_Root0_unit_predicate_checks": 2,
+    "literal_Root0_rows_are_not_OS_capture": true
+  },
+  "archives": [
+    {
+      "folder": "linux-controls",
+      "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P7-TTL-ROOTMETA-7376895-X86-20261125.zip",
+      "sha256": "6fa27d9c3e60713380a89854dd5e743c124395a1c6e3bbf7e5acf9b66b8a9dc9",
+      "CRC_unique_members": 5,
+      "all_member_bytes_match": true,
+      "member_names": [
+        "workflow/COMMAND.json",
+        "workflow/RESULT.json",
+        "receipts/DIAG-P7-TTL-ROOTMETA-7376895-X86-20261125.json",
+        "receipts/DIAG-P7-TTL-ROOTMETA-7376895-X86-20261125.stderr.txt",
+        "receipts/DIAG-P7-TTL-ROOTMETA-7376895-X86-20261125.stdout.txt"
+      ],
+      "actual_exit": 1,
+      "captured_stdout_LINUX_GATE_RESULT": {
+        "started_utc": "2026-11-25T07:16:06.605957+00:00",
+        "machine": "x86_64",
+        "python": "3.14.8",
+        "max_rss_kib": 61860,
+        "steps": {
+          "snapshot": {
+            "exit": 0,
+            "seconds": 89.9,
+            "tail": "{\"files\": 2890, \"directories\": 213, \"skipped\": 0}",
+            "files": 2890,
+            "directories": 213,
+            "skipped": 0
+          },
+          "install": {
+            "exit": 0,
+            "seconds": 5.0,
+            "tail": ""
+          },
+          "run": {
+            "exit": 1,
+            "seconds": 0.4,
+            "tail": ""
+          }
+        }
+      },
+      "summary_file_archived": false,
+      "coverage": "COMMAND/RESULT/terminalreceipt/stdout/stderr only; original Gate leaves not archived because caller passed C instead of ownedfrozen to q.archive_logs. No original summary file is reconstructed."
+    },
+    {
+      "folder": "linux-controls-r2",
+      "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P7-TTL-ROOTMETA-R2-7376895-X86-20261125.zip",
+      "sha256": "471be0e9069c955b6e5fbdceb5fd06a580ef402cf488e45e46f460ebd8e2871b",
+      "CRC_unique_members": 5,
+      "all_member_bytes_match": true,
+      "member_names": [
+        "workflow/COMMAND.json",
+        "workflow/RESULT.json",
+        "receipts/DIAG-P7-TTL-ROOTMETA-R2-7376895-X86-20261125.json",
+        "receipts/DIAG-P7-TTL-ROOTMETA-R2-7376895-X86-20261125.stderr.txt",
+        "receipts/DIAG-P7-TTL-ROOTMETA-R2-7376895-X86-20261125.stdout.txt"
+      ],
+      "actual_exit": 0,
+      "captured_stdout_LINUX_GATE_RESULT": {
+        "started_utc": "2026-11-25T07:21:32.696027+00:00",
+        "machine": "x86_64",
+        "python": "3.14.8",
+        "max_rss_kib": 62168,
+        "steps": {
+          "snapshot": {
+            "exit": 0,
+            "seconds": 82.0,
+            "tail": "{\"files\": 2890, \"directories\": 213, \"skipped\": 0}",
+            "files": 2890,
+            "directories": 213,
+            "skipped": 0
+          },
+          "install": {
+            "exit": 0,
+            "seconds": 2.3,
+            "tail": ""
+          },
+          "run": {
+            "exit": 0,
+            "seconds": 0.3,
+            "tail": ""
+          }
+        }
+      },
+      "summary_file_archived": false,
+      "coverage": "COMMAND/RESULT/terminalreceipt/stdout/stderr only; original Gate leaves not archived because caller passed C instead of ownedfrozen to q.archive_logs. No original summary file is reconstructed."
+    }
+  ],
+  "incident_frozen_target_untouched": true,
+  "reader_host_source_not_changed_after_review_pins_shared": true,
+  "archive_mistake_lesson": "Caller must pass actual ownedfrozen to original q.archive_logs; before any future q.cleanup, compare expected Gate leaf names with actual ZIP list and byte-readback. If expected leaves missing, preserve ownedsource and evidence; do not delete or reconstruct original files. Shared q untouched.",
+  "native_Root_UID0_class_OS_positive_or_capture_credit": false,
+  "no_additional_replay_for_missing_archive_leaves": true
+}

@@ -1,0 +1,138 @@
+{
+  "schema": "bounded-independent-workflow-review-v1",
+  "recorded_at_utc": "2026-11-25T07:29:18.784551+00:00",
+  "reviewer": "/root/p6_integrated_review",
+  "continuity": "Same integrated Phase6 review; final exact V4-R3 delta extending immutable V4 OPEN batch407801 and temporal contract17112. No second reviewer or unchanged-body review round.",
+  "status": "BOUNDED_V4_R3_WORKFLOW_REVIEW_CLOSED_0_OPEN_FINDINGS",
+  "scope": "CACHE effect-workflow only: fixed failed P6 test/e694 case, five recorded-birth prefixes, same DATA metadata restoration, original namespace last. Exact P1 Root lifetime projection and P2 final-effect freshness repair; host retained-history/binding delta.",
+  "manifest": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-held-custody-01a20b61\\v4-r3-disposition\\MANIFEST.json",
+    "sha256": "da6bc12177289e82986609b86d9277855150b3ad3c68988cdbb07e99a2ae1ff2"
+  },
+  "source_head": "66488808ed24257d6cdec9c03cad1c82d576f023",
+  "target": "test",
+  "run": "DIAG-P6-CORE-PORTAL-6648-TEST-20261125--role-e694271f3aa3007d33c21f979a0425bc",
+  "namespace_dev_ino": [
+    19,
+    23074372
+  ],
+  "reviewed_file_sha256": {
+    "namespace_mechanics.py": "ea3eba0ba26309281bd9457aad488e3701ece1f900dafb10375143b11eb6c034",
+    "native_disposition.py": "2fc4388393dbbb84955f716d58923b8c21ee7723996c7ed062fb014cd03df0f0",
+    "native_prefix_retirement.py": "31a70d0d7e7f207060be9e38892ac30a0eec459a77f2ccfcc3857c6faf2dd86e",
+    "native_readonly_probe.py": "8aefd811237026869604318e8427b59661ed316b60a89c1fa7b764f637774b77",
+    "projection_selfcheck.py": "e31aebe468ffcdf40418390bf507ee8fdb1f02825a879b23f198063ef7dadd71",
+    "reconstruct_public_records.py": "4eabcd33ab10a64b5e262a981c846ab61a5a185655a7a862b97b88ad5ec989bd",
+    "retire_once.py": "0b8b6f8436297e9b11f33560996eafd0003c27a3f63405550f59fab5d68542a4"
+  },
+  "native_program": {
+    "sha256": "15aa63d70404907ce82837820ace55bfcfeab5ccb9b6623a7c5de2caf8d1b2ed",
+    "bytes": 96395,
+    "transport_chars": 30175,
+    "limit": 32000,
+    "verification": "Reconstructed bytes independently from reviewed literal assembly algorithm and exact source inputs; parsed AST only, never imported/called/executed program."
+  },
+  "delta_verified": {
+    "source_delta_sha256": "df67eb7b13b84e7bdf02640f0ac81359598ac2ac11697c4d5d0e348a83c65ad9",
+    "existing_methods_changed": [
+      "FixedDisposition.kernel_guard",
+      "FixedDisposition.guard",
+      "FixedDisposition.execute"
+    ],
+    "new_function": "process_projection",
+    "core_namespace_reconstruction_byte_held": true,
+    "probe_byte_held_from_reviewed_root_scope_read": true,
+    "execute_two_immediate_fast_calls": "before uncertainty unlink and final namespace rmdir"
+  },
+  "closed_findings": [
+    {
+      "id": "V4-P1",
+      "priority": "P1",
+      "baseline": "Original actor selection omitted real Root0 case-created children/new sessions.",
+      "disposition": "Closed in this bounded workflow source. Same boot/native namespace is checked before numeric temporal exclusion; current observer ancestry must match complete stable before/after native records; only strictly positive birth earlier than original owner31614909 may be PRE_CASE_ROOT_PROCESS. Equal/new birth, changed/unobserved process, nonRoot case actor, and original5511 group/session refuse. Same projection is used before resources and after records removed.",
+      "contract_limit": "Captured PID68/birth1952192 is PRE_CASE_ROOT only, never verified infrastructure; no fixed PID allowlist, no authority to signal an unknown process. Original fresh-fork owner/watch/sshd contract supports the temporal relationship; no inherited owner-pool substitution."
+    },
+    {
+      "id": "V4-P2",
+      "priority": "P2",
+      "baseline": "Final marker unlink and namespace rmdir lacked an immediately fresh existing lifetime check.",
+      "disposition": "Closed by exactly two self.fast() calls immediately before those effects; original timer/held named FD/lock/compensation/error behavior otherwise held."
+    }
+  ],
+  "findings": [],
+  "evidence": {
+    "static": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-held-custody-01a20b61\\v4-r3-disposition\\STATIC.json",
+      "sha256": "607e5ab773aeb056dbcdc599051c7e90fda522f9a1772b77a1fff29c1f7dd298",
+      "scope": "AST/Ruff/format/normal strictMypy7 GREEN; not runtime"
+    },
+    "changed_controls": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-held-custody-01a20b61\\v4-r3-disposition\\CONTROL-RESULT.json",
+      "sha256": "ee1b1e2cb01cc84dd36118e30bc84436b97b3750b3cab1368fff6b28a6e4b71d",
+      "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P6-E694-ROOT-PROJECTION-6648-X86-20261125.zip",
+      "archive_sha256": "5da8d876fa9aeebb17e39b075bf41fbc222cd4902ea1d1b17ad1b57b8c1855da",
+      "verified_unique_crc_members": 9,
+      "raw_receipt_state": "TERMINAL",
+      "raw_receipt_identity": "PROVEN_CLEAN_AND_UNCHANGED",
+      "raw_receipt_scope": "DIAGNOSTIC_NOT_QUALIFYING",
+      "exit": 0,
+      "raw_unittest": "7 PASS in 0.005s",
+      "gate_run_seconds": 0.4,
+      "actual_uid": 1000,
+      "machine": "x86_64",
+      "python": "3.14.8",
+      "coverage": "Captured62da projection faults plus actual own-UID fork/session/birth; no Root profile/product/native disposition effect. Raw stdout, summary and receipt read independently; all manifest/tested pins verified."
+    },
+    "actual_root_facts": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-held-custody-01a20b61\\v3-root-scope-read\\observation\\public-facts.json",
+      "sha256": "62da7862b2469dfba5ac0c6cfeca6f03a3614d80346e0aec0f34c1f81507ee3e",
+      "original_result_status_preserved": "Unknown Root PID68 and held target at read; later bounded temporal interpretation is separate."
+    },
+    "unchanged_reuse": {
+      "core19_namespace9_archive_sha256": "816f6100d50be66af5cef8aefb577c9eeddf09ca4375080acfbaf7979e8e9e87",
+      "pidfd13_archive_sha256": "2dfc5d1d6f6b67ac04aff74446827a7d32bc3218ec508b7cf0269913e70eda0c",
+      "reason": "Exact relevant implementation/input bytes held; no replay or current Root-profile acceptance claimed."
+    },
+    "public_records_archive": {
+      "sha256": "6f491709785f0f885f08390172bef41df7d56836e3848ae68de9f81023c2ba36",
+      "classification": "19 CANONICAL_RECONSTRUCTED_NOT_REMOTE_COPY records matching original observed SHA; previous verified20member archive reused, no new canonical bytes."
+    }
+  },
+  "retained_review_links": [
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-held-custody-01a20b61\\v4-disposition\\independent-workflow-review.json",
+      "sha256": "407801a536764b7d4dcaaf6e1619c216799c5265918d302b1e841ef3277ed972",
+      "status": "Historical OPEN2 preserved"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-held-custody-01a20b61\\v3-root-scope-read\\independent-workflow-review.json",
+      "sha256": "622c08057e6882aafb8114fbc8bf097013ae34424222350e3952cfa1064ddf65",
+      "scope": "Read-only Root numeric scope only"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-held-custody-01a20b61\\v3-root-scope-read\\P1-PRE-CASE-CONTRACT-ASSESSMENT.json",
+      "sha256": "17112ca056287597f8b2ffa709f923fd5683a050ee5a215b23b5a98988d6b3ea",
+      "scope": "Specific sameboot/namespace fresh-fork temporal relationship"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-held-custody-01a20b61\\v3-r2-worker\\independent-workflow-review.json",
+      "sha256": "99af72dbd02d96f2c2428f5262c94a6634f3992b81af0bf41fd121a43d937deb",
+      "scope": "Physical pidfd/proc/freshness/primary preservation mechanics"
+    }
+  ],
+  "limits": {
+    "effect_executed_by_reviewer": false,
+    "effect_grant": false,
+    "tracked_source_acceptance": false,
+    "qualification_or_native_acceptance": false,
+    "original_case_green": false,
+    "phase_acceptance": false,
+    "root_decision": "Root separately reads this exact closure and may authorize only the concrete fixed-case program under existing user authority. Fresh actual guards and truthful partial/error handling still apply.",
+    "open_obligations": [
+      "Actual disposition not yet executed/observed by this review.",
+      "Original native case failure and target custody history remain preserved until actual verified disposition.",
+      "Whole P5/P6, HYG/protected owner work, production budgets, default/native/PAPER E2E and release/deploy acceptance remain outside this review."
+    ]
+  },
+  "sync": "No parallel sync started; parent includes immutable review artifact in next normal coordinated finish sync."
+}

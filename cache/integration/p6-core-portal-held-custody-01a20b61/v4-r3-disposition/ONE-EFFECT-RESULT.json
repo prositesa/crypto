@@ -1,0 +1,44 @@
+{
+  "status": "ONE_FIXED_EFFECT_REFUSED_IN_FIRST_GUARD_BEFORE_PREFIX_EFFECTS_TARGET_HELD",
+  "effect_grant_consumed_once": true,
+  "actual_operation": {
+    "purpose": "MANUAL_ROOT_DISPOSITION_NOT_NATIVE_CASE_ACCEPTANCE",
+    "started_utc": "2026-11-25T07:30:38.984212+00:00",
+    "ended_utc": "2026-11-25T07:30:40.408360+00:00",
+    "exit": 1,
+    "source_held": true,
+    "program_sha256": "15aa63d70404907ce82837820ace55bfcfeab5ccb9b6623a7c5de2caf8d1b2ed",
+    "native_case_or_phase_GREEN": false,
+    "error_type": null
+  },
+  "actual_native_rows": [
+    {
+      "error": "ROOT_PROCESS_SINCE_CASE_UNRESOLVED",
+      "error_type": "ValueError",
+      "failed_phase": "PRECHECK",
+      "namespace_removed": false,
+      "phase": "PARTIAL_OR_REFUSED",
+      "purpose": "EXPLICIT_FAILED_CASE_DISPOSITION_NOT_CASE_GREEN",
+      "run": "DIAG-P6-CORE-PORTAL-6648-TEST-20261125--role-e694271f3aa3007d33c21f979a0425bc",
+      "uncertainty": "PRESENT"
+    }
+  ],
+  "source_head": "66488808ed24257d6cdec9c03cad1c82d576f023",
+  "source_tree": "d7aab2ffee5aa658d8e09a8a3f2db4a027f85304",
+  "source_held": true,
+  "archive": {
+    "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DISPOSE-P6-CORE-PORTAL-E694-20261125.zip",
+    "sha256": "b16adf7603a0d05f9ee2322a51d86ca6a9282faa53353208112fd4965ee29286"
+  },
+  "CRC_unique_members": 6,
+  "all_workflow_source_bytes_equal_archive": true,
+  "first_failure": "ROOT_PROCESS_SINCE_CASE_UNRESOLVED",
+  "first_failure_location": "FixedDisposition.execute -> firstguard -> process_projection, beforeALL_PREFLIGHT_COMPLETE orprefixeffects",
+  "actual_unresolved_Root_pid_and_birth": "UNOBSERVED_NOT_EMITTED_BEFORE_REFUSAL",
+  "prefix_effects_or_data_restore_or_namespace_delete_by_invocation": "NONE: source-proven refusal in firstguard beforeeffects",
+  "native_reported_namespace_removed": false,
+  "native_reported_uncertainty": "PRESENT",
+  "post_refusal_external_prefix_DATA_metadata": "UNOBSERVED_NO_EXTRA_READ",
+  "retry_or_additional_SSH_or_native331_or_signals": false,
+  "original_case_remains_INFRA": true
+}

@@ -1,0 +1,129 @@
+{
+  "base": "73768959738008a3ae79e310128c6d67f3198fbf",
+  "head": "f61aef160395fed4664d93942af875241104dca2",
+  "patch_sha256": "59144ff850821792f285ed356016bdc6209c794c6d491017ba628e86942f4079",
+  "source_payload_byte_equal": true,
+  "whole_index_inverse_byte_equal": true,
+  "actual_worktree_index_untouched": true,
+  "retained_proof_index": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\p7-b6-startup-diagnostic-proposal-20261125\\apply-proof.index",
+  "commands": [
+    {
+      "command": [
+        "git",
+        "read-tree",
+        "73768959738008a3ae79e310128c6d67f3198fbf"
+      ],
+      "exit": 0,
+      "stdout_bytes": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "ls-files",
+        "--stage"
+      ],
+      "exit": 0,
+      "stdout_bytes": 264121,
+      "stdout_sha256": "c23fbf93413918e87333720f7d27ddc1cceaa15811e8290f57ea8ece768c41a5",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "apply",
+        "--cached",
+        "--check",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\p7-b6-startup-diagnostic-proposal-20261125\\SOURCE3.full-index.patch"
+      ],
+      "exit": 0,
+      "stdout_bytes": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "apply",
+        "--cached",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\p7-b6-startup-diagnostic-proposal-20261125\\SOURCE3.full-index.patch"
+      ],
+      "exit": 0,
+      "stdout_bytes": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "show",
+        ":tests/unit/deploy/test_brain_spawn_helper.py"
+      ],
+      "exit": 0,
+      "stdout_bytes": 173013,
+      "stdout_sha256": "3c29d843d83d5e1c83fd9e933c2c21f139e863c0f77c17ea811b8e5834d19a66",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "show",
+        ":scripts/linux_si9_root_control.py"
+      ],
+      "exit": 0,
+      "stdout_bytes": 228560,
+      "stdout_sha256": "0c831813e80164bc5ba0a127c0c1d6ba6ec6011d3721660c366ce28a2149b566",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "show",
+        ":tests/unit/deploy/test_brain_b6_worker_failure_report.py"
+      ],
+      "exit": 0,
+      "stdout_bytes": 5285,
+      "stdout_sha256": "ecaa678e4cef744f53542d74cb2ef4ff930d5cb5aa5ec3296fecdfb6cc277da7",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "apply",
+        "--cached",
+        "--reverse",
+        "--check",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\p7-b6-startup-diagnostic-proposal-20261125\\SOURCE3.full-index.patch"
+      ],
+      "exit": 0,
+      "stdout_bytes": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "apply",
+        "--cached",
+        "--reverse",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\p7-b6-startup-diagnostic-proposal-20261125\\SOURCE3.full-index.patch"
+      ],
+      "exit": 0,
+      "stdout_bytes": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "ls-files",
+        "--stage"
+      ],
+      "exit": 0,
+      "stdout_bytes": 264121,
+      "stdout_sha256": "c23fbf93413918e87333720f7d27ddc1cceaa15811e8290f57ea8ece768c41a5",
+      "stderr": ""
+    }
+  ]
+}

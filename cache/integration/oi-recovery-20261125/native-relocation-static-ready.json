@@ -1,0 +1,23 @@
+{
+ "status": "TEST_FIXTURE_ONLY_STATIC_READY_RUNTIME_CLOSURE_PENDING",
+ "test_sha256": "694ce4ab1c3519a25f973da306f188713522b0fa733b508076c35dba8d2d363e",
+ "helper_sha256": "6e6cd76abae781222dbb9e011f61652b1bd0f9a916573bbff8ab9044dbd85434",
+ "cause_path": "native-relocation-cause.json",
+ "cause_sha256": "374fc708edae9514437383ea38e1182282feb1529a2c1a55b908afc11870f595",
+ "functional_test_whole_AST_held": 8,
+ "changes": [
+  "Only test-fixture path relocation now uses one regex pass over original /data/recorder|/data tokens; inserted destination paths are never rescanned",
+  "Scoped helper-only real TemporaryFile contextmanager adds bounded stdout/stderr tails as exception notes and always closes actual captures; failure diagnostics only"
+ ],
+ "static": [
+  "Ruff--no-cache GREEN1",
+  "approved stdinformat/C314copyback GREEN1",
+  "strictMypy1 canonicalcache GREEN",
+  "compile actual test GREEN",
+  "diffcheck GREEN"
+ ],
+ "product_source_untouched": true,
+ "author_runtime_tests_ssh_deploy_commit": false,
+ "native_positive_closure": "Root final full native qualification still required",
+ "custody": "RETURNED_TO_ROOT"
+}

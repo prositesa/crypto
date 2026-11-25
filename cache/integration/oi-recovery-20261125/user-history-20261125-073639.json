@@ -1,0 +1,61 @@
+{
+  "observed_utc": "2026-11-25T10:36:43.824413+03:00",
+  "read_started_epoch": 1795592203.546332,
+  "loadavg": "3.13 2.49 2.24 7/381 13336",
+  "source": {
+    "public_market_history.py": "4207e1d5f1d0d606fbd5ac1286c2911ab41fcdc88856ff4de24a2ad49384b1af",
+    "start-public-market.sh": "85900a6ca17a9241f3436900192f5646a4ed0b3628e624c04aed1c7328f9a9cc"
+  },
+  "legacy_dayfiles": {
+    "binance": {
+      "bytes": 460782878,
+      "age_s": 0.018
+    },
+    "bybit": {
+      "bytes": 328463603,
+      "age_s": 0.078
+    },
+    "okx": {
+      "bytes": 385797168,
+      "age_s": 0.088
+    },
+    "kraken-btc-eth": {
+      "bytes": 72020200,
+      "age_s": 0.029
+    },
+    "kraken-other": {
+      "bytes": 207961786,
+      "age_s": 0.029
+    }
+  },
+  "stream_progress": {
+    "binance": {
+      "latest_ms": 1795592203523
+    },
+    "bybit": {
+      "latest_ms": 1795592099995
+    }
+  },
+  "history_status": {
+    "at_ms": 1795592181982,
+    "done": 1523,
+    "files": 3408,
+    "key": "data/futures/um/monthly/aggTrades/BCHUSDT/BCHUSDT-aggTrades-2023-05.zip",
+    "outcome": "downloaded",
+    "owner": "public-market-history-v1",
+    "plan_sha256": "112ec8c62d2436410a4711fe983d6c9ae66fcbd7a488473cb2f226265009f2c5",
+    "status": "fetching"
+  },
+  "plan_files": 3408,
+  "present_size_matched_files": 1744,
+  "present_size_matched_bytes": 97587585352,
+  "pending_bytes_by_size": 208461392476,
+  "partials": [
+    {
+      "path": "/data/archive/data/futures/um/monthly/aggTrades/BCHUSDT/BCHUSDT-aggTrades-2023-06.zip.public-history.part",
+      "bytes": 259207168,
+      "mtime_ns": 1795592203665209482
+    }
+  ],
+  "qualification": "readonly metadata sizes, not whole archive checksum proof; absent partials do not establish zero bandwidth"
+}

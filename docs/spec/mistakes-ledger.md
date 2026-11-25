@@ -2659,3 +2659,8 @@ Measured positive controls2PASS3FAIL exposed actual IOC planning refusal plus tw
 ### P5-IOC-INDEPENDENT-LITERAL-ORACLES-20261125
 
 Full pre-gate refused seven newly added enum subject constants in IOC/FOK parameter rows and a slippage refusal oracle. Construct independent literal enum values from the actual schema instead; no source or expected outcome changes. Static Ruff/Mypy alone never replaces the official pre-gate. Preserve original RED014bf46c and recheck only changed input.
+
+
+### P5-REVIEW-REFERENCE-SNAPSHOT-BEFORE-SUCCESSOR-20261125
+
+A diagnostic prepared with an exact report hash while its reviewer published a literal-only successor under the same report name. Original reviewed bytes were retained at an immutable hash-named sibling and copied byte-exact into this run evidence; no product/source/test input changed, so no runtime replay is justified. The diagnostic prepare helper now snapshots and verifies exact review bytes into each run before dispatch, so later report-name updates cannot obscure its referenced evidence. Future configurations use immutable receipts; this is evidence continuity, no runtime/qualification credit.

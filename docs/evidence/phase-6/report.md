@@ -20,6 +20,10 @@ The driver's own cache preflights violated the protected-name rule by opening tw
 
 Remaining: explicit owner adoption/release of prepared HYG/keys/owned-lifetime11 (current proposal fac9b711/patchba7519d5); current full B/required A; actual P5 PAPER/durable completion/restart/recovery; dedicated P6 test native Core→Hub→Portal/default/IMAGE/profile/timing; measured Source17 production budgets (currently None/HOLD); all11 effective exits and applicable17-project duties; final ordinary train/release/deploy/observed startup/memory. No LIVE, provider sign-in, credential or RouterOS action is inferred. Real provider account duties retain their Phase7/8 timing.
 
+## Superseded PR consolidation — 2026-11-25
+
+Twenty-five old Codex Phase6 PR heads are exact ancestors of the coherent217 candidate5cdea2ae. Each head was rechecked before closing; its original body and state were preserved, a successor217 link was added, and closure was verified against the unchanged head. All branches and commits remain retained; no main merge or phase acceptance occurred. Evidence `p6-pr-consolidation-01a20b61/current-5cdea2/RESULT.json`, SHA2a4dc48e41e5690428a736848d8ce53e11f6648b09e113ffb38dd8cb1375f282, records all25 outcomes. PR70 and129 remain open because complete ancestry containment was not proved.
+
 ## Retained cbb source and component acceptance — 2026-11-25
 
 Actual returned32 source250a was ordinarily joined65237, preserving all32 pins and every outside32/docs3 object (guard916dbe6d). Existing direct RSS literal remains; assertion accounting is383 exact plus three closed-control predicate extensions for CONTROL_GRANDCHILD_SURVIVOR and CONTROL_STDERR_10MIB, with existing S20 observation retained. The original default180, TTL-only1200/host1500 and productTTL900 remain unchanged.

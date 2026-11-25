@@ -3,12 +3,14 @@
 from __future__ import annotations
 
 import asyncio
+import json
 from typing import TYPE_CHECKING, Any
 
 import pytest
 
 from tests.unit.service import test_native_paper_market_delivery as delivery
 from trader.execution import protection as protection_module
+from trader.execution.guard import Guard, GuardJob, GuardResult
 from trader.risk.memory_store import InvalidCommit
 from trader.sys.service import paper_protection_records as records_module
 from trader.sys.service import paper_protection_source as source_module
@@ -21,6 +23,8 @@ from trader_domain.risk_money import LiquidationStatus
 from trader_domain.venue_models import AlgoRequest, OrderRequest
 
 if TYPE_CHECKING:
+    from collections.abc import Iterator
+
     from tests.unit.service.test_native_paper_initial_state import InitialInputs
     from trader.store.repos.paper_protection import PaperProtectionOrigin
 
@@ -30,9 +34,69 @@ __all__ = ["crossing_peer", "initial_inputs"]
 
 
 @pytest.fixture
-def protection_cause(monkeypatch: pytest.MonkeyPatch) -> list[dict[str, Any]]:
+def protection_cause(
+    monkeypatch: pytest.MonkeyPatch,
+) -> Iterator[list[dict[str, Any]]]:
     """Retain only the real plan and submit DATA used by the assertions below."""
     rows: list[dict[str, Any]] = []
+
+    diagnostic: list[dict[str, object]] = []
+    original_guard = Guard._run
+
+    def capture_fault(error: BaseException) -> None:
+        cause: BaseException | None = error
+        for depth in range(3):
+            if cause is None or len(diagnostic) >= 12:
+                break
+            frames: list[tuple[str, int, str]] = []
+            trace = cause.__traceback__
+            while trace is not None and len(frames) < 18:
+                code = trace.tb_frame.f_code
+                frames.append(
+                    (
+                        code.co_filename.replace("\\", "/").rsplit("/", 1)[-1],
+                        trace.tb_lineno,
+                        code.co_name,
+                    )
+                )
+                trace = trace.tb_next
+            diagnostic.append(
+                {"kind": "fault", "depth": depth, "type": type(cause).__name__, "frames": frames}
+            )
+            cause = cause.__cause__ if cause.__cause__ is not None else cause.__context__
+
+    async def captured_guard(owner: Guard, job: GuardJob) -> GuardResult:
+        try:
+            result = await original_guard(owner, job)
+        except Exception as error:
+            capture_fault(error)
+            raise
+        if len(diagnostic) < 12:
+            diagnostic.append(
+                {
+                    "kind": "result",
+                    "job": job.kind.value,
+                    "status": None if result.status is None else result.status.value,
+                    "error_present": result.error is not None,
+                }
+            )
+        return result
+
+    def emit_guard_result() -> None:
+        print(  # noqa: T201 -- Bounded diagnostic scalars, no exception messages or values.
+            "CURRENT-GUARD-RESULT "
+            + json.dumps(
+                {
+                    "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+                    "overhead": "NOT_ISOLATED",
+                    "exception_messages_or_values": False,
+                    "rows": diagnostic,
+                },
+                sort_keys=True,
+            )
+        )
+
+    monkeypatch.setattr(Guard, "_run", captured_guard)
     plan = plan_protection
     submit = source_module.submit_protection
 
@@ -64,7 +128,10 @@ def protection_cause(monkeypatch: pytest.MonkeyPatch) -> list[dict[str, Any]]:
 
     monkeypatch.setattr(protection_module, "plan_protection", captured_plan)
     monkeypatch.setattr(source_module, "submit_protection", captured_submit)
-    return rows
+    try:
+        yield rows
+    finally:
+        emit_guard_result()
 
 
 def _wrong_money_request(

@@ -2820,3 +2820,8 @@ New zero-fill cancel code discarded actual Engine.submit_system report; a refuse
 ### P5-CANCEL-FIRST-WRITE-EXCEPTION-BEFORE-UNCERTAINTY-CLASSIFIER-20261126
 
 The original dispatcher correctly converts an uncategorized native write exception to INDETERMINATE and never grants resend; that deliberately hides exception details from SystemReport. Extend the existing test-only campaign first-fault context for actual CANCEL_ENTRY: await the exact original _write in the same Task/with same args, print the original traceback on its real exception, then bare-reraise into the unchanged classifier. No source exception handling, deadline, permission, retry, expected result or test count changes. Keep all other fixture definitions AST-equal. Original real SystemReport is separately retained in the producer; do not guess a hidden failure from its conservative outer classification.
+
+
+### P5-REMOVE-REDUNDANT-NONE-GUARD-AFTER-EARLY-RAISE-20261126
+
+Root added a real no-handoff early raise but retained the old operation-is-not-None left operand below it. The existing strict Mypy redundant-expr guard correctly refused the frozen pre-gate before runtime. Remove only the now-guaranteed-true operand, preserve physical FULL/QUERY/outcome checks and the original RED archive. Read the narrowed type flow when introducing an early raise; do not suppress the existing automated guard or spend runtime on RED source.

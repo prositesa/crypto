@@ -197,7 +197,7 @@ async def _cancel_one(stage: EntryCancelStage) -> None:
                 f"{None if outcome is None else outcome.outcome_class.value}/"
                 f"{None if outcome is None else outcome.rule}/{guard}"
             )
-        if operation is not None and operation.phase.physical is not None:
+        if operation.phase.physical is not None:
             actor.enter_entry_cancel_outcome(engine)
             try:
                 record = actor.record(cancel_key)

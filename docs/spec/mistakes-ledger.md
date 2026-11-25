@@ -2360,3 +2360,12 @@ The same old RED's real cleanup exposed a second mask: str(BaseExceptionGroup) a
 ### 2026-11-25 — Bind the measured retirement repair to exact source and full importer scope
 
 Actual bd1e8c Runtime physical-join/pytest-group-match successor is byte-exact to Rootef32, preserves d9/all8 old controls/Store/other source, and passes strict static2 plus full official frozenPG (tool B8/Aempty, archive541510de). Broad importer selection is required static evidence, not a runtime pass. Root must run the changed causal control and coherent combined SourceReuse controls/review; no replay of already-proved old b713 cycle or attribution from unrelated idle-thread stacks. Keep every physical/full-lifetime join, original error object and unresolved debt visible;5s6s remain genuine consumer requirements. Source push GitHub5002ab82c9f was preserved and only the exact verified push retried successfully.
+
+
+### 2026-11-25 — Observe the retained async wait, not only idle executor threads
+
+Two genuine NEW4 attempts ended INFRA at their owned180s observation windows with no Gate/per-case result. Synchronous120s stacks showed idle workers and asyncio.run, which cannot identify the async cause or prove it equals the repaired publisher cycle. The same test now has one finite same-Task30s Timer plus first observed boundary events and capped actual await/context-generator/retirement/reap links. Keep the original scenario/arguments/errors/assertions; a handled/thrown boundary event is not automatically causal, and missing/opaque/capped/faulted observations stay UNKNOWN. No new cancellation, timeout, census, product safety rule or clock lift.
+
+### 2026-11-25 — Measure each actual invocation and patch its actual imported aliases
+
+The old three named decoder wrappers captured zero, which was not absence of JSON/replay. Current native prelude5.2198s and x86 Writer step-decode stack locate remaining work but do not assign its CPU. Six finite step/prepare hooks now distinguish Retained and Writer phases and group exact held bytes after the horizon. Review caught a proposed mutable job slot across await that could misattribute a concurrently refused operation; each measured original operation now carries its own closure/TLS instead. The paper_risk bound decode alias receives the same defining wrapper exactly once. Original workload/5s6s/FULL/caches are held, sample limits/drops/late spans explicit; this diagnostic does not authorize a new product cache or skipped parent validation.

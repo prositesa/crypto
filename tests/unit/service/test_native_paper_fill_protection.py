@@ -11,6 +11,7 @@ import sys
 import threading
 import traceback
 from contextvars import ContextVar
+from dataclasses import dataclass, field
 from decimal import Decimal
 from time import perf_counter_ns, thread_time_ns
 from typing import TYPE_CHECKING, Any, NamedTuple, cast
@@ -22,6 +23,7 @@ from tests.unit.service import test_native_paper_market_delivery as delivery
 from trader.adapters.paper.venue import PaperVenue
 from trader.execution import protection as protection_module
 from trader.execution.guard import Guard
+from trader.risk import durable_state as durable_state_module
 from trader.risk import native_paper as native_module
 from trader.risk import replay_scope as replay_scope_module
 from trader.risk.memory_store import InvalidCommit
@@ -692,6 +694,232 @@ class _DeferredDecodeSamples:
         finally:
             if clear:
                 self._samples.clear()
+
+
+type _StepJSON = bool | int | str | list[_StepJSON] | dict[str, _StepJSON] | None
+
+_STEP_SAMPLE_LIMIT = 24
+_STEP_SCOPE_LIMIT = 5
+_STEP_LABELS = (
+    "decision.prepare",
+    "paper_step.encode",
+    "paper_step.decode",
+    "paper_step.decode_full",
+    "financial_step.decode",
+    "financial_step.prepare",
+)
+_STEP_PHASES = ("RETAINED", "WRITER")
+_STEP_DECODE_LABELS = (
+    "paper_step.decode",
+    "paper_step.decode_full",
+    "financial_step.decode",
+)
+
+
+@dataclass(slots=True)
+class _StepSample:
+    label: str
+    execution_phase: str
+    wall_ns: int
+    cpu_ns: int
+    raw: bytes | None
+    returned: object
+    step: object
+    error_type: str | None
+
+
+@dataclass(slots=True)
+class _StepScope:
+    samples: list[_StepSample] = field(default_factory=list)
+    dropped: int = 0
+
+
+@dataclass(slots=True)
+class _StepByteGroup:
+    raw: bytes
+    samples: list[_StepSample] = field(default_factory=list)
+
+
+def _step_timing(samples: list[_StepSample]) -> dict[str, _StepJSON]:
+    errors: dict[str, _StepJSON] = {}
+    for sample in samples:
+        if sample.error_type is not None:
+            previous = errors.get(sample.error_type, 0)
+            errors[sample.error_type] = (previous if isinstance(previous, int) else 0) + 1
+    return {
+        "calls": len(samples),
+        "wall_ns_inclusive": sum(sample.wall_ns for sample in samples),
+        "thread_cpu_ns_inclusive": sum(sample.cpu_ns for sample in samples),
+        "errors": errors,
+    }
+
+
+def _step_phase_timings(samples: list[_StepSample]) -> dict[str, _StepJSON]:
+    phases: dict[str, _StepJSON] = {}
+    for phase in _STEP_PHASES:
+        phase_samples = [sample for sample in samples if sample.execution_phase == phase]
+        labels: dict[str, _StepJSON] = {}
+        for label in _STEP_LABELS:
+            selected = [sample for sample in phase_samples if sample.label == label]
+            if selected:
+                labels[label] = _step_timing(selected)
+        phases[phase] = {"timing": _step_timing(phase_samples), "labels": labels}
+    return phases
+
+
+def _step_sample_bytes(sample: _StepSample, samples: list[_StepSample]) -> tuple[bytes | None, str]:
+    if sample.raw is not None:
+        return sample.raw, "RAW_ARGUMENT"
+    if sample.label == "paper_step.encode" and isinstance(sample.returned, bytes):
+        return sample.returned, "ENCODE_RETURN"
+    if sample.step is None:
+        return None, "UNKNOWN"
+    matched: bytes | None = None
+    for decoded in samples:
+        if (
+            decoded.label != "financial_step.decode"
+            or decoded.returned is None
+            or decoded.returned is not sample.step
+            or decoded.raw is None
+        ):
+            continue
+        # The FinancialStep preparation consumes the INNER decode, whose exact
+        # bytes are separate from the outer PAPER envelope's encoding.
+        # Identity links diagnostic returns only, after the horizon; no grant.
+        if matched is None:
+            matched = decoded.raw
+        elif matched != decoded.raw:
+            return None, "UNKNOWN_AMBIGUOUS_DECODE_BYTES"
+    if matched is None:
+        return None, "UNKNOWN"
+    return matched, "DECODE_RETURN_REFERENCE"
+
+
+class _StepReconstructionSamples:
+    """At most five scopes and 24 original-reference samples per scope.
+
+    The caller supplies actual scope serials and timing values.  add() neither
+    inspects objects nor compares/hashes/decodes bodies.  report() must be called
+    only after the measured horizon; it always drops all held references.
+    """
+
+    def __init__(self) -> None:
+        self._scopes: dict[int, _StepScope] = {}
+        self._seen = 0
+        self._scope_limit_drops = 0
+        self._sample_limit_drops = 0
+        self._metadata_drops = 0
+        self._after_report_drops = 0
+        self._reported = False
+        self._label_drops = dict.fromkeys(_STEP_LABELS, 0)
+
+    def add(  # noqa: PLR0913 -- Retain original byte/object references without rebuilding DATA.
+        self,
+        label: str,
+        scope_id: int,
+        execution_phase: str,
+        wall_ns: int,
+        cpu_ns: int,
+        *,
+        raw: bytes | None = None,
+        returned: object = None,
+        step: object = None,
+        error_type: str | None = None,
+    ) -> None:
+        self._seen += 1
+        if self._reported:
+            self._after_report_drops += 1
+            return
+        # These are observer routing labels, not product or DATA validation.
+        if label not in _STEP_LABELS or execution_phase not in _STEP_PHASES:
+            self._metadata_drops += 1
+            return
+        scope = self._scopes.get(scope_id)
+        if scope is None:
+            if len(self._scopes) >= _STEP_SCOPE_LIMIT:
+                self._scope_limit_drops += 1
+                self._label_drops[label] += 1
+                return
+            scope = _StepScope()
+            self._scopes[scope_id] = scope
+        if len(scope.samples) >= _STEP_SAMPLE_LIMIT:
+            scope.dropped += 1
+            self._sample_limit_drops += 1
+            self._label_drops[label] += 1
+            return
+        scope.samples.append(
+            _StepSample(label, execution_phase, wall_ns, cpu_ns, raw, returned, step, error_type)
+        )
+
+    def report(self) -> dict[str, _StepJSON]:
+        """Group exact bytes per scope across phases, then discard references."""
+        try:
+            scopes: list[_StepJSON] = []
+            for scope_id, scope in self._scopes.items():
+                groups: list[_StepByteGroup] = []
+                unknown: list[_StepSample] = []
+                associations: dict[str, _StepJSON] = {}
+                for sample in scope.samples:
+                    raw, association = _step_sample_bytes(sample, scope.samples)
+                    previous = associations.get(association, 0)
+                    associations[association] = (previous if isinstance(previous, int) else 0) + 1
+                    if raw is None:
+                        unknown.append(sample)
+                        continue
+                    group = next((group for group in groups if group.raw == raw), None)
+                    if group is None:
+                        group = _StepByteGroup(raw)
+                        groups.append(group)
+                    group.samples.append(sample)
+                byte_groups: list[_StepJSON] = []
+                for group_index, group in enumerate(groups, 1):
+                    byte_groups.append(
+                        {
+                            "group": group_index,
+                            "bytes": len(group.raw),
+                            "sha256": hashlib.sha256(group.raw).hexdigest(),
+                            "phases": _step_phase_timings(group.samples),
+                        }
+                    )
+                scopes.append(
+                    {
+                        "scope_id": scope_id,
+                        "retained_samples": len(scope.samples),
+                        "sample_limit_drops": scope.dropped,
+                        "associations": associations,
+                        "byte_groups": byte_groups,
+                        "unknown_association_phases": _step_phase_timings(unknown),
+                        "all_samples_phases": _step_phase_timings(scope.samples),
+                    }
+                )
+            label_drops: dict[str, _StepJSON] = dict(self._label_drops)
+            return {
+                "schema": "step-reconstruction-diagnostic-v1",
+                "scope_limit": _STEP_SCOPE_LIMIT,
+                "samples_per_scope_limit": _STEP_SAMPLE_LIMIT,
+                "samples_seen": self._seen,
+                "scopes_retained": len(self._scopes),
+                "scope_limit_dropped_calls": self._scope_limit_drops,
+                "sample_limit_dropped_calls": self._sample_limit_drops,
+                "metadata_dropped_calls": self._metadata_drops,
+                "after_report_dropped_calls": self._after_report_drops,
+                "dropped_calls_by_label": label_drops,
+                "scopes": scopes,
+                "references_cleared_on_exit": True,
+                "timings": "INCLUSIVE_NONADDITIVE_NESTED_SPANS",
+                "observer_overhead": "NOT_ISOLATED",
+                "missing_or_ambiguous_reference_association": "UNKNOWN",
+                "identity_association": "DIAGNOSTIC_ONLY_NO_AUTHORITY",
+                "raw_bodies_in_report": False,
+            }
+        finally:
+            self.clear()
+
+    def clear(self) -> None:
+        self._reported = True
+        for scope in self._scopes.values():
+            scope.samples.clear()
+        self._scopes.clear()
 
 
 def _failure_budget_facts(error: BaseException, job: Any) -> dict[str, Any]:
@@ -1386,6 +1614,7 @@ def protection_cause(  # noqa: C901, PLR0915 -- One bounded temporary install/te
         snapshot["total_job_overflow"] = job_overflow_total
         if reason == "first_place_functional_watchdog":
             snapshot["protection_prelude"] = prelude_snapshot()
+            snapshot["step_reconstruction"] = step_report()
         with capfd.disabled():
             print(  # noqa: T201 -- One small partial snapshot must survive outer cleanup hangs.
                 "FILL-PROTECTION-BUDGET-PARTIAL " + json.dumps(snapshot, sort_keys=True),
@@ -2025,6 +2254,285 @@ def protection_cause(  # noqa: C901, PLR0915 -- One bounded temporary install/te
     monkeypatch.setattr(PaperRiskRepository, "_economic", observed_verify_economic)
     monkeypatch.setattr(risk_repository_module, "_next_machine", observed_next_machine)
     monkeypatch.setattr(PaperRiskRepository, "_advance_risk", observed_advance_risk)
+    # Separate finite post-fill measurement, never a cache or an execution grant.
+    step_tls = threading.local()
+    step_samples = _StepReconstructionSamples()
+    step_jobs: list[dict[str, Any]] = []
+    step_seen: set[str] = set()
+    step_origin: dict[str, Any] | None = None
+    step_unselected: dict[str, int] = {}
+    step_labels = (
+        "decision.prepare",
+        "paper_step.encode",
+        "paper_step.decode",
+        "paper_step.decode_full",
+        "financial_step.decode",
+        "financial_step.prepare",
+    )
+
+    def new_step_row(scope_id: int, role: str, work: object) -> dict[str, Any]:
+        return {
+            "scope_id": scope_id,
+            "role": role,
+            "_work": work,
+            "retained_operation_entered": False,
+            "retained_operation_completed": False,
+            "writer_calls_started": 0,
+            "writer_operations_entered": 0,
+            "writer_operations_completed": 0,
+            "phases": {
+                phase: {
+                    name: {
+                        "started": 0,
+                        "completed": 0,
+                        "errors": 0,
+                        "dropped": 0,
+                        "wall_ns_inclusive": 0,
+                        "thread_cpu_ns_inclusive": 0,
+                    }
+                    for name in step_labels
+                }
+                for phase in ("RETAINED", "WRITER")
+            },
+        }
+
+    def step_snapshot(*, final: bool = False) -> dict[str, Any]:
+        # Scalar snapshot at the SAME existing watchdog; never decompose byte DATA there.
+        rows = []
+        for row in [*step_jobs, *([] if step_origin is None else [step_origin])]:
+            captured = {name: value for name, value in row.items() if name != "_work"}
+            captured["phases"] = {
+                phase: {name: span.copy() for name, span in spans.items()}
+                for phase, spans in row["phases"].items()
+            }
+            if final:
+                work = row["_work"]
+                kind = None if work is None else getattr(work, "_kind", None)
+                capture = None if work is None else getattr(work, "_capture", None)
+                system = None if capture is None else getattr(capture, "system", None)
+                journal = None if capture is None else getattr(capture, "journal", None)
+                reception = None if journal is None else getattr(journal, "reception", None)
+                captured["actual_work"] = {
+                    "kind": "UNKNOWN" if kind is None else kind.value,
+                    "system_phase": None if system is None else system.phase.value,
+                    "purpose": None if system is None else system.record.key.purpose.value,
+                    "deadline_ns": None if work is None else getattr(work, "_deadline_ns", None),
+                    "reception_ordinal": None if reception is None else reception.ordinal,
+                }
+            captured["late_or_uncompleted"] = (
+                (
+                    captured["retained_operation_entered"]
+                    and not captured["retained_operation_completed"]
+                )
+                or captured["writer_operations_entered"] != captured["writer_operations_completed"]
+                or any(
+                    span["started"] != span["completed"]
+                    for spans in captured["phases"].values()
+                    for span in spans.values()
+                )
+            )
+            rows.append(captured)
+        report = {
+            "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+            "runtime_jobs_cap": 4,
+            "existing_direct_origin_writer_cap": 1,
+            "timed_calls_per_label_phase_job_cap": 8,
+            "roles_not_selected": step_unselected.copy(),
+            "rows": rows,
+            "semantics": "HIERARCHICAL_INCLUSIVE_NONADDITIVE",
+            "overhead": "NOT_ISOLATED",
+            "missing_role_or_cap_tail": "UNKNOWN_NOT_ZERO",
+            "zero_completed_span_cost": "UNKNOWN_NOT_OBSERVED",
+            "pure_queue_json_cpu": "UNKNOWN",
+            "snapshot": "AFTER_HORIZON_STILL_PARTIAL_IF_WORKER_LATE"
+            if final
+            else "PARTIAL_NOT_ATOMIC",
+            "retained_pre_operation_cost": "UNKNOWN_NOT_MEASURED",
+        }
+        if final:
+            report["byte_samples"] = step_samples.report()
+        return report
+
+    def step_report(*, final: bool = False) -> dict[str, Any]:
+        try:
+            return step_snapshot(final=final)
+        finally:
+            if final:
+                step_samples.clear()
+                for row in step_jobs:
+                    row["_work"] = None
+                if step_origin is not None:
+                    step_origin["_work"] = None
+
+    async def step_observe(
+        runtime: NativePaperRuntime,
+        operation: Callable[[], object],
+        *,
+        wait_ms: int,
+        work: NativePaperWork | NativePaperConfigurationWork | None = None,
+    ) -> object:
+        role = "UNSELECTED"
+        if prelude_scope.get() and runtime is initial_runtime:
+            kind = None if work is None else getattr(work, "_kind", None)
+            if kind is not None:
+                role = kind.value
+                if role == "SYSTEM":
+                    system = getattr(getattr(work, "_capture", None), "system", None)
+                    role += ":" + ("UNKNOWN" if system is None else system.phase.value)
+        if role not in {"JOURNAL", "DECISION", "SYSTEM:TX1", "SYSTEM:TX2"} or role in step_seen:
+            step_unselected[role] = step_unselected.get(role, 0) + 1
+            return await observed_observe(runtime, operation, wait_ms=wait_ms, work=work)
+        step_seen.add(role)
+        row = new_step_row(len(step_jobs) + 1, role, work)
+        step_jobs.append(row)  # Exactly four fixed roles; no tail grows after their first job.
+        writer_owner, repository = runtime._writer, runtime._paper
+
+        def retained_operation() -> object:
+            # Per-invocation closure, not a mutable Runtime/job routing slot.
+            # A refused/concurrent _observe never invokes this operation.
+            previous = getattr(step_tls, "current", None)
+            row["retained_operation_entered"] = True
+            step_tls.current = row, writer_owner, repository, "RETAINED"
+            try:
+                return operation()
+            finally:
+                row["retained_operation_completed"] = True
+                step_tls.current = previous
+
+        return await observed_observe(runtime, retained_operation, wait_ms=wait_ms, work=work)
+
+    def step_writer_call[T](
+        owner: WriterThread,
+        operation: Callable[[WriterConnection], T],
+        *,
+        wait_timeout_ms: int | None = None,
+    ) -> T:
+        context = getattr(step_tls, "current", None)
+        if context is None or owner is not context[1] or context[3] == "WRITER":
+            return observed_writer_call(owner, operation, wait_timeout_ms=wait_timeout_ms)
+        context[0]["writer_calls_started"] += 1
+
+        def physical(writer: WriterConnection) -> T:
+            previous = getattr(step_tls, "current", None)
+            context[0]["writer_operations_entered"] += 1
+            step_tls.current = context[0], owner, context[2], "WRITER"
+            try:
+                return operation(writer)
+            finally:
+                context[0]["writer_operations_completed"] += 1
+                step_tls.current = previous
+
+        return observed_writer_call(owner, physical, wait_timeout_ms=wait_timeout_ms)
+
+    origin_read = paper_repository_module.PaperRepository._read_native_protection_origin
+
+    def step_origin_read(repository: Any, writer: Any, *args: Any, **kwargs: Any) -> Any:
+        nonlocal step_origin
+        context = getattr(cost_scope, "current", None)
+        if context is None or not context[0].get("_prelude") or repository is not context[2]:
+            return origin_read(repository, writer, *args, **kwargs)
+        if step_origin is not None:
+            step_unselected["READ_ORIGIN_REPEAT"] = step_unselected.get("READ_ORIGIN_REPEAT", 0) + 1
+            return origin_read(repository, writer, *args, **kwargs)
+        step_origin = new_step_row(1000, "READ_ORIGIN_WRITER_ONLY", None)
+        step_origin["writer_operations_entered"] = 1
+        previous = getattr(step_tls, "current", None)
+        step_tls.current = step_origin, context[1], repository, "WRITER"
+        try:
+            return origin_read(repository, writer, *args, **kwargs)
+        finally:
+            step_origin["writer_operations_completed"] = 1
+            step_tls.current = previous
+
+    def step_measure(label: str, original: Callable[..., Any]) -> Callable[..., Any]:
+        def forwarded(*args: Any, **kwargs: Any) -> Any:
+            context = getattr(step_tls, "current", None)
+            if context is None:
+                return original(*args, **kwargs)
+            row, phase = context[0], context[3]
+            span = row["phases"][phase][label]
+            if span["started"] == 8:
+                span["dropped"] += 1
+                return original(*args, **kwargs)
+            span["started"] += 1
+            started, cpu = perf_counter_ns(), thread_time_ns()
+            result: object = None
+            error_type = None
+            try:
+                result = original(*args, **kwargs)
+            except BaseException as error:
+                error_type = type(error).__name__
+                raise
+            else:
+                return result
+            finally:
+                wall, used_cpu = perf_counter_ns() - started, thread_time_ns() - cpu
+                span["completed"] += 1
+                span["errors"] += int(error_type is not None)
+                span["wall_ns_inclusive"] += wall
+                span["thread_cpu_ns_inclusive"] += used_cpu
+                # Original immutable references only. Linking/hash/grouping is AFTER horizon.
+                raw = (
+                    result
+                    if label == "paper_step.encode" and error_type is None
+                    else (
+                        args[0]
+                        if label
+                        in {"paper_step.decode", "paper_step.decode_full", "financial_step.decode"}
+                        and args
+                        else None
+                    )
+                )
+                step = (
+                    (args[1] if len(args) > 1 else kwargs.get("step"))
+                    if label == "financial_step.prepare"
+                    else None
+                )
+                step_samples.add(
+                    label,
+                    row["scope_id"],
+                    phase,
+                    wall,
+                    used_cpu,
+                    raw=raw if isinstance(raw, bytes) else None,
+                    returned=result
+                    if label.endswith("decode") or label == "paper_step.decode_full"
+                    else None,
+                    step=step,
+                    error_type=error_type,
+                )
+
+        return forwarded
+
+    # Actual defining and bound aliases, each forwards its captured original ONCE.
+    decision_step = step_measure("decision.prepare", native_module.prepare_native_paper_decision)
+    inner_decode = step_measure("financial_step.decode", durable_state_module.decode_step)
+    inner_prepare = step_measure("financial_step.prepare", durable_state_module._prepare_book_step)
+    monkeypatch.setattr(native_module, "prepare_native_paper_decision", decision_step)
+    monkeypatch.setattr(paper_repository_module, "prepare_native_paper_decision", decision_step)
+    monkeypatch.setattr(
+        native_module,
+        "encode_paper_step",
+        step_measure("paper_step.encode", native_module.encode_paper_step),
+    )
+    outer_decode = step_measure("paper_step.decode", native_module.decode_paper_step)
+    monkeypatch.setattr(native_module, "decode_paper_step", outer_decode)
+    monkeypatch.setattr(risk_repository_module, "decode_paper_step", outer_decode)
+    monkeypatch.setattr(
+        native_module,
+        "_decode_paper_step_full",
+        step_measure("paper_step.decode_full", native_module._decode_paper_step_full),
+    )
+    monkeypatch.setattr(durable_state_module, "decode_step", inner_decode)
+    monkeypatch.setattr(native_module, "decode_step", inner_decode)
+    monkeypatch.setattr(durable_state_module, "_prepare_book_step", inner_prepare)
+    monkeypatch.setattr(native_module, "_prepare_book_step", inner_prepare)
+    monkeypatch.setattr(NativePaperRuntime, "_observe", step_observe)
+    monkeypatch.setattr(WriterThread, "call", step_writer_call)
+    monkeypatch.setattr(
+        paper_repository_module.PaperRepository, "_read_native_protection_origin", step_origin_read
+    )
+
     plan_returns.start()
     try:
         yield rows
@@ -2107,6 +2615,7 @@ def protection_cause(  # noqa: C901, PLR0915 -- One bounded temporary install/te
                     "events": report,
                     "plan_return_probe": plan_returns.report(),
                     "protection_prelude": prelude_snapshot(final=True),
+                    "step_reconstruction": step_report(final=True),
                     "overflow": overflow,
                     "total_job_slots_used": job_slots_used,
                     "total_job_overflow": job_overflow_total,

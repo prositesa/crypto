@@ -7,14 +7,21 @@ No delayed-fill/5s protection assertion is made by these functional NEW controls
 from __future__ import annotations
 
 import asyncio
+import json
 import sqlite3
 import sys
 from contextlib import closing, contextmanager
-from typing import TYPE_CHECKING, cast
+from inspect import unwrap
+from typing import TYPE_CHECKING, Self, cast
 
 import pytest
 
+from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
+from tests.unit.service import test_native_paper_initial_state as initial_cases
+from tests.unit.service import test_native_paper_order_records as actor_cases
 from tests.unit.service import test_native_paper_primary_observed as primary_cases
+from tests.unit.service import test_native_paper_read_data as read_cases
+from tests.unit.service import test_native_paper_system_journal as system_cases
 from tests.unit.store import test_system_incremental_after_own_full as system_controls
 from trader.store.repos import paper
 from trader.store.repos.events import Outbox
@@ -22,8 +29,8 @@ from trader.store.repos.paper_risk import PaperRiskRepository
 from trader_domain.canonical_json import canonical_bytes
 
 if TYPE_CHECKING:
-    from collections.abc import Iterable, Iterator
-    from types import CodeType, FrameType
+    from collections.abc import Callable, Coroutine, Iterable, Iterator
+    from types import CodeType, FrameType, TracebackType
 
     from tests.unit.service.test_native_paper_initial_state import InitialInputs
     from trader.store.connection import WriterConnection
@@ -209,23 +216,302 @@ def _observe(
     assert changed
 
 
+class _PrimarySourceCauseObserver:
+    def __init__(self, intervention: str, capture: pytest.CaptureFixture[str]) -> None:
+        self.intervention = intervention
+        self.capture = capture
+        self.subject: asyncio.Task[object] | None = None
+        self.watchdog: asyncio.TimerHandle | None = None
+        self.known: list[tuple[str, asyncio.Task[object]]] = []
+        self.first: dict[str, object] | None = None
+        self.faults: list[str] = []
+        self.state = "before_asyncio_run"
+        scenario = primary_cases._actual_primary_scenario
+        self.codes = tuple(
+            unwrap(function).__code__
+            for function in (
+                scenario,
+                read_cases._active_case,
+                system_cases._actual_setting_chain,
+                actor_cases._controlled_manual_chain,
+                initial_cases.actual_initial_case,
+            )
+        )
+        self.monitor = sys.monitoring
+        self.tool = next(
+            (index for index in range(6) if self.monitor.get_tool(index) is None), None
+        )
+        self.registered = False
+        self.armed = False
+
+    @staticmethod
+    def _frame_of(value: object) -> FrameType | None:
+        for name in ("cr_frame", "gi_frame", "ag_frame"):
+            frame = getattr(value, name, None)
+            if frame is not None:
+                return cast("FrameType", frame)
+        return None
+
+    @staticmethod
+    def _next_await(value: object, frame: FrameType) -> tuple[object | None, str]:
+        if frame.f_globals.get("__name__") == "contextlib" and frame.f_code.co_name in {
+            "__aenter__",
+            "__aexit__",
+        }:
+            generator = getattr(frame.f_locals.get("self"), "gen", None)
+            if getattr(generator, "ag_frame", None) is not None:
+                return (generator, "held_async_context_generator")
+        for name in ("cr_await", "gi_yieldfrom", "ag_await"):
+            following = getattr(value, name, None)
+            if following is not None:
+                return (following, name)
+        return (None, "no_exposed_next_awaitable")
+
+    @staticmethod
+    def _retained(frame: FrameType, add: Callable[[str, object], None]) -> None:
+        values = frame.f_locals
+        for name in ("task", "subject", "caller", "close_task"):
+            add("frame_local_" + name, values.get(name))
+        runtime = values.get("runtime")
+        if runtime is None:
+            runtime = getattr(values.get("case"), "runtime", None)
+        add("runtime_retirement", getattr(runtime, "_retirement", None))
+        add("runtime_pool_reap", getattr(getattr(runtime, "_job", None), "_reaping", None))
+
+    def _walk(
+        self, task: asyncio.Task[object], add: Callable[[str, object], None]
+    ) -> dict[str, object]:
+        value: object | None = task.get_coro()
+        seen: set[int] = set()
+        frames: list[dict[str, object]] = []
+        reason, via = ("link_cap_48", "task_coroutine")
+        for _index in range(48):
+            if value is None or id(value) in seen:
+                reason = "end" if value is None else "cycle"
+                break
+            seen.add(id(value))
+            frame = self._frame_of(value)
+            if frame is None:
+                reason = "opaque_or_closed_awaitable"
+                break
+            frames.append(
+                {
+                    "file": frame.f_code.co_filename,
+                    "function": frame.f_code.co_name,
+                    "line": frame.f_lineno,
+                    "via": via,
+                }
+            )
+            self._retained(frame, add)
+            value, via = self._next_await(value, frame)
+        return {
+            "await_frames": frames,
+            "end_reason": reason,
+            "links_truncated": reason == "link_cap_48" and value is not None,
+            "terminal_type": type(value).__qualname__,
+        }
+
+    def _snapshot(self, reason: str) -> dict[str, object]:
+        pending: list[tuple[str, asyncio.Task[object]]] = []
+        seen: set[int] = set()
+        rows: list[dict[str, object]] = []
+        captured: list[tuple[str, asyncio.Task[object]]] = []
+        overflow = False
+
+        def add(role: str, value: object) -> None:
+            nonlocal overflow
+            if not isinstance(value, asyncio.Task) or id(value) in seen:
+                return
+            if len(seen) == 8:
+                overflow = True
+                return
+            seen.add(id(value))
+            pending.append((role, value))
+
+        add("scenario", self.subject)
+        for role, task in self.known:
+            add(role, task)
+        for _index in range(8):
+            if not pending:
+                break
+            role, task = pending.pop(0)
+            captured.append((role, task))
+            waiter = getattr(task, "_fut_waiter", None)
+            add("task_waiter", waiter)
+            children = getattr(waiter, "_children", ())
+            if isinstance(children, (tuple, list)):
+                for child in children[:8]:
+                    add("held_gather_child", child)
+                overflow |= len(children) > 8
+            rows.append(
+                {
+                    "role": role,
+                    "done": task.done(),
+                    "cancelling": task.cancelling(),
+                    "waiter_type": type(waiter).__qualname__,
+                    **self._walk(task, add),
+                }
+            )
+        self.known[:] = captured
+        return {
+            "reason": reason,
+            "intervention": self.intervention,
+            "state": self.state,
+            "scope": "DIAGNOSTIC_ONLY_NOT_PERFORMANCE_OR_ACCEPTANCE",
+            "completeness": "PARTIAL_NOT_ATOMIC",
+            "task_cap": 8,
+            "await_link_cap": 48,
+            "task_overflow": overflow or bool(pending),
+            "tasks": rows,
+            "first_boundary_exception": self.first,
+            "exception_caveat": (
+                "First observed HANDLED/PY_THROW boundary event; it may be handled/controlflow, "
+                "not automatically causal or the first program exception."
+            ),
+            "observation_faults": self.faults.copy(),
+            "exception_monitor_available": self.armed,
+        }
+
+    def _emit(self, reason: str) -> None:
+        try:
+            report = self._snapshot(reason)
+            with self.capture.disabled():
+                sys.stdout.write(
+                    "PRIMARY-SOURCE-CAUSE " + json.dumps(report, sort_keys=True) + "\n"
+                )
+                sys.stdout.flush()
+        except (AttributeError, OSError, RuntimeError, TypeError, ValueError) as error:
+            if len(self.faults) < 4:
+                self.faults.append(type(error).__qualname__)
+
+    def _boundary(self, code: CodeType, offset: int, error: BaseException) -> None:
+        if code not in self.codes or self.first is not None:
+            return
+        try:
+            trace = error.__traceback__
+            frames: list[tuple[str, str, int]] = []
+            for _index in range(24):
+                if trace is None:
+                    break
+                frames.append(
+                    (
+                        trace.tb_frame.f_code.co_filename,
+                        trace.tb_frame.f_code.co_name,
+                        trace.tb_lineno,
+                    )
+                )
+                trace = trace.tb_next
+            self.first = {
+                "type": (type(error).__module__, type(error).__qualname__),
+                "boundary": code.co_name,
+                "offset": offset,
+                "trace": frames,
+                "trace_truncated": trace is not None,
+                "string_args": [arg[:160] for arg in error.args[:3] if type(arg) is str],
+                "args_truncated": len(error.args) > 3,
+                "strings_truncated": any(
+                    type(arg) is str and len(arg) > 160 for arg in error.args[:3]
+                ),
+                "non_string_args_omitted": any(type(arg) is not str for arg in error.args[:3]),
+            }
+            self._emit("first_boundary_exception")
+        except (AttributeError, OSError, RuntimeError, TypeError, ValueError) as failure:
+            if len(self.faults) < 4:
+                self.faults.append(type(failure).__qualname__)
+
+    async def watch(
+        self, original: Coroutine[object, object, primary_cases._CompletedPrimary]
+    ) -> primary_cases._CompletedPrimary:
+        self.subject = asyncio.current_task()
+        self.state = "original_scenario_running"
+        self.watchdog = asyncio.get_running_loop().call_later(
+            FUNCTIONAL_JOURNAL_WAIT_MS / 1000, self._emit, "functional_watchdog"
+        )
+        try:
+            return await original
+        finally:
+            self.state = (
+                "original_scenario_returned"
+                if sys.exception() is None
+                else "original_scenario_raised"
+            )
+            self._emit("original_scenario_exit")
+
+    def __enter__(self) -> Self:
+        if self.tool is not None:
+            try:
+                self.monitor.use_tool_id(self.tool, "primary-new4-original-cause")
+                self.registered = True
+                self.monitor.register_callback(
+                    self.tool, self.monitor.events.EXCEPTION_HANDLED, self._boundary
+                )
+                self.monitor.register_callback(
+                    self.tool, self.monitor.events.PY_THROW, self._boundary
+                )
+                self.monitor.set_events(
+                    self.tool, self.monitor.events.EXCEPTION_HANDLED | self.monitor.events.PY_THROW
+                )
+                self.armed = True
+            except (RuntimeError, ValueError) as failure:
+                self.faults.append(type(failure).__qualname__)
+                self._emit("observer_registration_fault")
+        return self
+
+    def __exit__(
+        self,
+        error_type: type[BaseException] | None,
+        error: BaseException | None,
+        traceback: TracebackType | None,
+    ) -> None:
+        if self.watchdog is not None:
+            self.watchdog.cancel()
+        if self.registered and self.tool is not None:
+            try:
+                try:
+                    self.monitor.set_events(self.tool, 0)
+                    self.monitor.register_callback(
+                        self.tool, self.monitor.events.EXCEPTION_HANDLED, None
+                    )
+                    self.monitor.register_callback(self.tool, self.monitor.events.PY_THROW, None)
+                finally:
+                    self.monitor.free_tool_id(self.tool)
+            except (RuntimeError, ValueError) as failure:
+                if len(self.faults) < 4:
+                    self.faults.append(type(failure).__qualname__)
+            self.registered = self.armed = False
+        try:
+            self._emit("wrapper_final")
+        finally:
+            self.subject = None
+            self.known.clear()
+            self.watchdog = None
+
+
 @pytest.mark.parametrize(
     "intervention",
     ["none", "foreign_before_fingerprint", "foreign_before_postsync", "own_rollback"],
 )
 def test_genuine_primary_new_source_reuses_only_its_own_full_and_matches_original_bytes(
-    source_reuse_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch, intervention: str
+    source_reuse_inputs: InitialInputs,
+    monkeypatch: pytest.MonkeyPatch,
+    intervention: str,
+    capfd: pytest.CaptureFixture[str],
 ) -> None:
-    with monkeypatch.context() as patch, _observe(patch, intervention) as results:
-        asyncio.run(primary_cases._actual_primary_scenario(source_reuse_inputs, monkeypatch))
-    assert results
-    captures, reused, own_full, trusted, same_cut = results[0]
-    assert (captures, reused) == ((1, True) if intervention == "none" else (2, False))
-    if intervention == "foreign_before_fingerprint":
-        # This is the biting race: post-sync trust and cut can both recover, while the
-        # actual original own-FULL guard was FALSE. A trust-only cache mutant must fail.
-        assert (own_full, trusted, same_cut) == (False, True, True)
-    else:
-        assert own_full
-        assert trusted is (intervention == "none")
-    assert all(captures == 1 and reused for captures, reused, *_rest in results[1:])
+    with _PrimarySourceCauseObserver(intervention, capfd) as observer:
+        with monkeypatch.context() as patch, _observe(patch, intervention) as results:
+            asyncio.run(
+                observer.watch(
+                    primary_cases._actual_primary_scenario(source_reuse_inputs, monkeypatch)
+                )
+            )
+        assert results
+        captures, reused, own_full, trusted, same_cut = results[0]
+        assert (captures, reused) == ((1, True) if intervention == "none" else (2, False))
+        if intervention == "foreign_before_fingerprint":
+            # This is the biting race: post-sync trust and cut can both recover, while the
+            # actual original own-FULL guard was FALSE. A trust-only cache mutant must fail.
+            assert (own_full, trusted, same_cut) == (False, True, True)
+        else:
+            assert own_full
+            assert trusted is (intervention == "none")
+        assert all(captures == 1 and reused for captures, reused, *_rest in results[1:])

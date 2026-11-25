@@ -337,8 +337,10 @@ def test_default_paper_ioc_expiry_restores_same_physical_terminal_state(
                 store,
                 _core,
             ):
-                initial = (rig, streams, settings, store)
-                exchange = actor_cases._declared_native_exchange(rig.futures.server_time_ms())
+                initial, exchange = (
+                    (rig, streams, settings, store),
+                    actor_cases._declared_native_exchange(rig.futures.server_time_ms()),
+                )
                 with _one_listed_contract(rig):
                     async with _default_runtime(initial, monkeypatch) as (owner, _public):
                         selector = owner.paper_service_selector()

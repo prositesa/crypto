@@ -2747,3 +2747,6 @@ Actual two-case primitive measurement proved SENT unresolved1/cash1 and IOC pend
 ### P5-EXTERNAL-EXCHANGE-SEQUENCE-SURVIVES-CONSUMER-RESTART-20261125
 
 Two actual same-file restart cases passed their original terminal/debt checks then correctly refused a lower market book identity on new Service start. The test rebuilt the external exchange books from the original captured baseline with revision zero each time it attached a new consumer. Keep the exchange book/universe DATA in the enclosing exchange lifetime, pass it explicitly to the new consumer, and emit genuine current socket/REST messages from it. Never lower or reseed committed PaperVenue identity, bypass its regression check, refresh native receipts or change the restart oracle. Prove all prior assertion AST/order held and rerun only the changed failed cases before the required final tool-selected qualification.
+
+
+The first persistent-book fixture PG caught one added local assignment at51 statements. Combine independent local bindings into one tuple assignment, preserving evaluation order, values and every assertion; no product/runtime change or guard waiver. Original static RED8bb2a730 remains evidence; no runtime was dispatched from it.

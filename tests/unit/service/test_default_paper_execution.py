@@ -400,8 +400,14 @@ def _genuine_market_peer(
         yield
 
 
-def _actual_new_intent(owner: NativePaperExecution) -> TradeIntent:
+def _actual_new_intent(
+    owner: NativePaperExecution, *, risk_fraction: str | None = None
+) -> TradeIntent:
     document = plain_object(on_book(entry_case(), RiskBook.PAPER)[0])
+    if risk_fraction is not None:
+        # Native PAPER costs include stop slippage: 1.50 USD buys less than one BTC lot.
+        # Positive callers request 3 USD of risk; the original limits still size the order.
+        document["sizing"] = {"basis": "RISK_FRACTION", "value": risk_fraction}
     document["created_utc_ns"] = owner._clock.now_utc_ns()
     return TradeIntent.model_validate_json(canonical_bytes(document), strict=True)
 
@@ -608,7 +614,7 @@ def test_actual_service_primary_submit_has_original_answer_and_unchanged_parent(
             owner,
         ):
             await service.start_execution()
-            intent = _actual_new_intent(owner)
+            intent = _actual_new_intent(owner, risk_fraction="0.0003")
             deadline = owner._clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
             report = await service.submit(intent, deadline_ns=deadline)
             held = owner._intake.latest(intent)
@@ -640,7 +646,7 @@ def test_original_settings_preparation_uses_same_retained_intake_parent(
             owner,
         ):
             await service.start_execution()
-            intent = _actual_new_intent(owner)
+            intent = _actual_new_intent(owner, risk_fraction="0.0003")
             deadline = owner._clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
             assert owner._engine._system is owner._records.system_ledger()
             key = DispatchKey(intent.intent_id, DispatchPurpose.SETTING_LEVERAGE, 0, 0)
@@ -994,7 +1000,7 @@ async def _leave_original_restart_row(
             owner,
         ):
             await service.start_execution()
-            intent = _actual_new_intent(owner)
+            intent = _actual_new_intent(owner, risk_fraction="0.0003")
             key = DispatchKey(intent.intent_id, DispatchPurpose.PRIMARY, 0, 0)
             deadline = owner._clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
             with (

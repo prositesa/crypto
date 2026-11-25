@@ -283,6 +283,9 @@ def test_default_paper_ioc_expiry_restores_same_physical_terminal_state(
                             document["created_utc_ns"] = rig.clock.now_utc_ns()
                             # Actual non-marketable IOC expires through the original PaperVenue;
                             # no forced fill, ACK or private recovery mutation is supplied.
+                            # 3 USD risk covers the native costs of one 0.001 BTC lot;
+                            # the unchanged venue min notional is 50 USD (this lot is 82.76).
+                            document["sizing"] = {"basis": "RISK_FRACTION", "value": "0.0003"}
                             document["time_in_force"] = "IOC"
                             intent = TradeIntent.model_validate_json(
                                 canonical_bytes(document), strict=True

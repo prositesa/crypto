@@ -630,6 +630,7 @@ def test_static_only_brain_admin_activate_writes_account_activate() -> None:
     assert version2 == {
         "trader_domain/brain_records.py",
         "trader/agent/brain/accounts.py",
+        "trader/agent/brain/health.py",
         "trader/sys/service/brain_account_context.py",
         "trader/sys/service/brain_account_operation.py",
         service,

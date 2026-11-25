@@ -3521,3 +3521,14 @@ Measured first checked_commit refusal happened before add/commit/push: server.py
 ## 2026-11-25: current bootstrap build left an old fixed consumer
 
 The original f810 default-CA helper still pinned old2861 wheel/source and fixed directory; two public census records differ in four package files although the current5f05 build174 applicability is proved. The source-provable first refusal is CURRENT_DECLARED_BOOTSTRAP_SOURCE_DIFFERS, not a native run or phase failure. Update exactly the three existing literals to the verified current build; retain its full source/hash/lock checks and every unrelated AST. No wheel rebuild, authority override, native retry or test mirroring constants. Original fresh_artifacts validation remains the automated guard. Proof: .cache/integration/p6-default-bootstrap-pins-01a20b61/v1.
+
+
+### 2026-11-25 R11: expected read-only consumer, not writer authority
+
+Measured original B19/18f9 has501PASS1FAIL (archive4306): health.py is an existing isinstance V2 reader and lacks admin constructors/ACCOUNT_ACTIVATE/append. One expected-set member adds it; all208 other assertions/whole normalized module and all product/fixture/property inputs stayheld. P6 exact release8f33 and claim7bd2/sync8804 precede source. First candidate apply-check failed because development patchc2a06 used CRLF against LF; preserved without force/ignore/reject. Automated NEW sibling LF+isolated-index apply/inverse guard proves payload8c7 and old39b byte exact. Current static1 isGREEN; lesson82 requires original current tool-selected qualification, not a historical501 plus DIAG union. Root holds DIAG and will decide qualifying scope after fullPG; no extra test or source waiver.
+
+
+R11 terminal result (2026-11-25): original current qualifying B12/A[] on23d09/base18f9 passed263/151.53s, archive83ca2b74 and clean/index/ownedcleanup proven by Root. This worker ran no DIAG/functional/native job. OldB19RED4306 and501 are historical only; exactleafbcb500 supports reuse without wholeGREEN promotion. Explicit sharedfileRETURN P6; source8c7/property4a4/fixtured721 unchanged and followupdocs-only. Fresh fullPG, source1 static and one-line normalizedmodule proof remain archived; original malformed c2a06/frozen871/788 staypreserved.
+
+
+2026-11-25: own cache preflight violated bootstrap-name exclusion for two tracked examples (eight explicit opens across four executions). Contents were not emitted/copied; untracked bootstrap was not opened. Corrected early name filter + metadata-only identity + protected diff/status pathspec; AST proof and filename-only capture inventory retained. Original official PG and source object equation unchanged. No actual source/WT edit or gate replay for this correction.

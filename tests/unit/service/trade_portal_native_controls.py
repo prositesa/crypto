@@ -25,7 +25,6 @@ from starlette.routing import Mount
 
 from tests.contract.transport.tls_material import loopback_names, make_ca, make_server_certificate
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
-from tests.unit.binance_market.test_trade_display_rest import _payload as ticker_payload
 from tests.unit.binance_read.scripted import response
 from tests.unit.domain.market_support import FETCHED_UTC_NS
 from tests.unit.marketdata import hubrig
@@ -103,6 +102,30 @@ REPORT_FD = 4
 CONTROL_FD = 5
 OTHER_CONTROL_FD = 6
 _TICKER = TypeAdapter(td.TradeDisplayChange)
+
+
+def ticker_payload(symbol: str) -> dict[str, object]:
+    return {
+        "symbol": symbol,
+        "pair": "BTCUSD",
+        "priceChange": "100.5",
+        "priceChangePercent": "0.5",
+        "weightedAvgPrice": "19950.25",
+        "lastPrice": "20100.5",
+        "lastQty": "2",
+        "openPrice": "20000",
+        "highPrice": "20200",
+        "lowPrice": "19800",
+        "volume": "1000",
+        "quoteVolume": "20000000",
+        "baseVolume": "7.25",
+        "openTime": 1_789_913_600_000,
+        "closeTime": 1_790_000_000_000,
+        "firstId": 40,
+        "lastId": 80,
+        "count": 41,
+        "newExchangeField": "ignored",
+    }
 
 
 async def _retire(

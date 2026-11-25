@@ -971,3 +971,45 @@ print("PROTECTED_AUXILIARY_IMPORTS_CONFIRMED_NO_ROOT_CONTROLS_CALLED")
     )
     assert result.returncode == 0, result.stderr
     assert result.stdout.strip() == "PROTECTED_AUXILIARY_IMPORTS_CONFIRMED_NO_ROOT_CONTROLS_CALLED"
+
+
+def test_native_fixture_imports_from_exact_declared_export_without_rest_dataset(
+    tmp_path: Path,
+) -> None:
+    """Actual closed export and original Domain parser; no native role or fake Root."""
+    control = gate._trade_portal_control_module()
+    root = Path(__file__).resolve().parents[3]
+    exported = tmp_path / "declared-export"
+    for relative in control.EXPORT_SOURCE:
+        target = exported / relative
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes((root / relative).read_bytes())
+    assert not (exported / "tests/unit/binance_market/rest_data").exists()
+    program = r"""
+import sys
+from pathlib import Path
+exported = Path(sys.argv[1])
+sys.path[:0] = [str(exported), str(exported / "src")]
+from tests.unit.service import trade_portal_native_controls as native
+from trader.adapters.binance.parse_market_rest import parse_trade_tickers_24h
+from trader_domain.contract_family import ContractVenue
+from trader_domain.trade_display import TradeTicker24h, TradeVolumeUnit
+payload = native.ticker_payload("BTCUSD_PERP")
+parsed = parse_trade_tickers_24h(ContractVenue.COIN_M, [payload])
+assert parsed.rejected == 0
+assert len(parsed.value) == 1
+tick = parsed.value[0]
+assert isinstance(tick, TradeTicker24h)
+assert tick.symbol == "BTCUSD_PERP"
+assert tick.venue is ContractVenue.COIN_M
+assert tick.volume_unit is TradeVolumeUnit.CONTRACT_BASE
+print("NATIVE_DECLARED_EXPORT_IMPORT_AND_DOMAIN_DATA_CONFIRMED")
+"""
+    from tests.support.owned_subprocess import run_owned  # noqa: PLC0415 -- The native helper must not import the test-only session runner.
+
+    result = run_owned(
+        (sys.executable, "-I", "-B", "-c", program, str(exported)),
+        timeout_s=FUNCTIONAL_JOURNAL_WAIT_MS / 1000,
+    )
+    assert result.returncode == 0, result.stderr
+    assert result.stdout.strip() == "NATIVE_DECLARED_EXPORT_IMPORT_AND_DOMAIN_DATA_CONFIRMED"

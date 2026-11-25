@@ -2333,7 +2333,35 @@ User2026-11-24, after the Codex tool required explicit human authorization to me
 
 > Decision PROTECTION-CAUSE-BEFORE-DEADLINE-20261124. User asked whether increasing the protection deadline would solve the current Phase5 failure. Codex recommended measuring and fixing the latency first while retaining the current five-second protection horizon, since a longer horizon permits a position to remain without verified protection longer and does not prove the cause fixed. User approved: «اوك اللي تشوفه صح سويه». Continue the measured Writer/body investigation and repair, then prove protection within the current horizon. No deadline extension was selected; this is not a waiver of money, durable-write, race, freshness, native, mutation or phase acceptance gates.
 
+## LIQUIDATIONS-FOUR-VENUES-20261125 — تسجيل التصفية لكل المنصات الأربع
+
+User: «جيب مسجل التصفيه اكل المنصات NAJI Albalawi.» after asking whether all venue data includes liquidation data. Complete public liquidation recording across Binance, Bybit, OKX and Kraken on the router. Retain the working Binance/Kraken paths and add the missing Bybit/OKX paths, using only official free public interfaces and truthful feed coverage. No exchange/provider keys, paid data, account trading, LIVE or RouterOS changes are authorized. Original durable recording, reconnect/gap, disk-reserve, actual ownership, official qualification/review/deploy and startup requirements remain. This adds to the concurrent daily full-speed history request rather than cancelling it.
+
+## HISTORY-DAILY-FULLSPEED-20261125 — تنزيل التاريخ يوميًا بكامل السرعة
+
+User: «خلها تحمل الان بكامل السرعه»، then confirmed router destination and «يوميا يحمل بكامل السرعه يجيب البيانات». The existing free public history download on the router must run now and daily at the full available network speed. This supersedes the earlier night-only / 1MB-per-second ZIP policy for this history worker. Persist all-hours operation with no artificial ZIP bandwidth cap; preserve endpoint request pacing/backoff, disk reserve, one real owner, durable checkpoints, exact archive hashes and recovery, and official reviewed/qualified deployment. No LIVE, paid data, credentials or RouterOS changes are authorized. Actual resulting throughput must be measured rather than promised.
+
+
+### 2026-11-25 — Continue approved actions through temporary sync locks
+
+AUTO-RETRY-APPROVED-OPERATIONS-20261125. The user supplied the intended status and explicitly required the corresponding action:
+
+> إجراء النشر المعتمد ينتظر مزامنة أخرى تمسك القفل الآن. سأكمل المحاولات آليًا،
+> المفروض تقولي كذ أو وتسوي كذا
+
+When an already-authorized operation is blocked only by a temporary synchronization lock, report that actual blocker, retry through the original official tool automatically, and continue independent authorized work in parallel. A status question or a temporary lock is not a stop request or a reason to ask again for routine permission. Preserve the live owner and lock; no force, lock deletion or credential/RouterOS change is inferred. A different substantive failure must be inspected rather than blindly retried.
+
+This is an operational continuation instruction, not a new deployment target, an early Phase6 acceptance, or a waiver of exact-source GREEN gates and user-only acts. The current implementation runs a bounded series of original one-shot sync attempts with recorded results and backoff; its live state belongs in HANDOFF and the retry evidence directory.
 
 ## SYNC-LOCK-AUTO-CONTINUE-20261125 (2026-11-25)
 
 قرار المستخدم: عندما يتوقف إجراء معتمد بسبب قفل مزامنة أخرى، يوضح كوديكس أن الإجراء ينتظر القفل، ثم يواصل المراقبة وإعادة المحاولة تلقائيًا مع متابعة الأعمال المستقلة بالتوازي، من دون إنهاء المهمة عند رفض القفل أو طلب تكرار الإذن. تبقى شروط اعتماد الإجراء الأصلية كما هي. يُستخدم الإجراء الرسمي نفسه، ولا يُكسر القفل أو تُتجاوز ضوابط الحذف.
+
+## AUTO-CONTINUE-ON-SYNC-WAIT-20261125 — استمرار العمل أثناء انتظار المزامنة
+
+User quoted: «إجراء النشر المعتمد ينتظر مزامنة أخرى تمسك القفل الآن. سأكمل المحاولات آليًا،» and clarified: «المفروض تقولي كذ أو وتسوي كذا». Explain the immediate blocker and continue the already authorized work automatically when its real prerequisites permit; a status reply or normal LOCK_HELD result is not a stop request. Continue independent Phase7 work before formal Phase5/6 closure, while final phase acceptance still keeps its real prior-phase dependencies. Observe the actual lock owner/transition, preserve live work and retry the original approved operation through its official guard; do not break locks, add competing watch daemons or invent deployment readiness. No source/gate/owner waiver or new LIVE/provider-sign-in/paid/credential/RouterOS authority is granted. Current actual results and remaining blockers stay in HANDOFF.
+
+AUTO-CONTINUE-ON-SYNC-WAIT-20261125, AUTO-RETRY-APPROVED-OPERATIONS-20261125 and SYNC-LOCK-AUTO-CONTINUE-20261125 record the same user instruction. Their retained texts do not create separate acceptance gates or additional deployment authority.
+## BINANCE-OI-RETENTION-RECOVERY-20261125 — إصلاح الاستئناف (2026-11-25)
+
+The user's explicit «صلحها» authorizes repairing the diagnosed Binance OI/taker recorder, completing required review/Linux qualification and official deployment, and verifying actual stored fresh data on the router. It continues the existing full-speed public-data task and its authorized automatic normal retries. Preserve existing history and document an unrecorded retention-recovery interval honestly. It grants no paid request, credentials, LIVE or RouterOS change and does not change the existing five-minute observations/hourly sweep contract or certify whole historical completion.

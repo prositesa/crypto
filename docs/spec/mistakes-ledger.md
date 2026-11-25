@@ -2737,3 +2737,8 @@ Replacing a short copied500ms literal with the correct functional constant made 
 ### P5-CAMPAIGN-INTENT-USES-EXTERNAL-WIRE-CODEC-20261125
 
 The new LIVE fixture used dict(TradeIntent), yielding Python Decimal values; its actual PriceText external validator accepts decimal strings, so it correctly refused before product containment ran. The new common IOC helper had the same measured codec mismatch. Serialize the already-valid intent to JSON mode, modify only the intended book/TIF, then use original canonical bytes and strict JSON parser. Do not relax the external validator or credit a construction failure as a LIVE boundary pass. Actual CP2b and physical publish successes are retained independently.
+
+
+### P5-REAL-TERMINAL-QUERY-CLOSES-OBSERVED-EFFECT-DEBT-20261125
+
+Actual two-case primitive measurement proved SENT unresolved1/cash1 and IOC pending2 with every structural/cut/clock predicate valid. Keep actual SENT money held and classify only dedicated true-debt refusal after original structural checks; never blanket-catch invalid joins or publish S9. NEW and zero-fill terminal STREAM rows owe VERIFY_ORDER; V1 correctly refuses fabricated completion, while the actual retained QUERY/V2 FULL path was wired only after positive TRADE. Reuse that exact owned path for applied non-new-fill terminal PRIMARY before cursor advancement and within the original deadline; preserve all positive-fill/protection/loan/lock/FULL/budget checks. A terminal snapshot alone is insufficient: E2E waits readonly actual whole-debt closure under the same first deadline before original restart proof. Original probe/failures stay RED; current runtime and source review required.

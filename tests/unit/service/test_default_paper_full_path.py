@@ -33,7 +33,7 @@ from trader.sys.service.execution_bootstrap import (
 )
 from trader.sys.service.paper_service import NativePaperService
 from trader_domain.canonical_json import canonical_bytes
-from trader_domain.clock import NS_PER_MS, SystemClock
+from trader_domain.clock import NS_PER_MS, NS_PER_S, SystemClock
 from trader_domain.exec_ids import DispatchKey, DispatchPurpose
 from trader_domain.risk_intent import RiskBook, TradeIntent
 from trader_domain.risk_records import plain_object
@@ -267,6 +267,9 @@ async def _actual_ioc_terminal(
     # arrivals drive the original receiver to its durable terminal state.
     execution = service._execution
     assert execution is not None
+    runtime = service.runtime
+    assert runtime is not None
+    repository = runtime.require_started_repository()
     key = DispatchKey(intent.intent_id, DispatchPurpose("PRIMARY"), 0, 0)
     initial_order = execution._records.order(key)
     assert initial_order is not None
@@ -283,8 +286,16 @@ async def _actual_ioc_terminal(
         assert terminal.cumulative_quantity == 0
         assert terminal.state is not None
         if terminal.state.value == "EXPIRED":
-            break
-        assert terminal.state.value == "ACKED"
+            # Same first deadline; read actual whole-debt closure without driving progress.
+            async with asyncio.timeout((deadline_ns - clock.monotonic_ns()) / NS_PER_S):
+                async with repository.admission(RiskBook.PAPER):
+                    debts = await execution._records.pending_primary_effects(
+                        deadline_ns=deadline_ns
+                    )
+            if not debts:
+                break
+        else:
+            assert terminal.state.value == "ACKED"
         await asyncio.sleep(0.01)
     assert terminal.state.value == "EXPIRED"
     return terminal

@@ -70,6 +70,10 @@ class NativePaperRecoveryUnavailableError(RuntimeError):
     """A real recovery input/lineage is missing; existing state stays held."""
 
 
+class NativePaperRecoveryHeldError(NativePaperRecoveryUnavailableError):
+    """A current physical census has outstanding obligations; no S9 is published."""
+
+
 @dataclass(frozen=True, slots=True, eq=False)
 class NativePaperRecoveryObservation:
     """One Source-checked read image, not the proof that the read happened.
@@ -110,6 +114,12 @@ class NativePaperRecoveryCut:
     deadline_ns: int
 
 
+def _require_closed_obligations(observed: NativePaperRecoveryObservation) -> None:
+    """Actual outstanding debt holds startup without granting S9 recovery."""
+    if observed.pending_effects or observed.unresolved_dispatches or observed.cash_holds:
+        raise NativePaperRecoveryHeldError("PAPER_RECOVERY_CURRENT_COMPLETE_JOIN_REQUIRED")
+
+
 def _joined_flat_census(observed: NativePaperRecoveryObservation) -> None:
     """Refusal-only DATA checks after Source's physical/owner authentication."""
     history, machine = observed.history, observed.machine
@@ -146,11 +156,9 @@ def _joined_flat_census(observed: NativePaperRecoveryObservation) -> None:
         or type(observed.corrected_now_ns) is not int
         or observed.corrected_now_ns < cut.inputs.utc_ns
         or cut.unpublished_scopes
-        or observed.pending_effects
-        or observed.unresolved_dispatches
-        or observed.cash_holds
     ):
         raise NativePaperRecoveryUnavailableError("PAPER_RECOVERY_CURRENT_COMPLETE_JOIN_REQUIRED")
+    _require_closed_obligations(observed)
     try:
         _ = (*(require_binance_segment(pool.segment) for pool in cut.pools),)
     except ValueError:

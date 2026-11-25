@@ -28,6 +28,7 @@ from trader.sys.service import (
     paper_clock,
     paper_execution,
     paper_financial_source,
+    paper_recovery,
     paper_runtime,
 )
 from trader.sys.service.paper_financial_source import (
@@ -74,7 +75,7 @@ class NativePaperServiceUnavailableError(ValueError):
 
 
 class NativePaperServiceRecoveryHeldError(NativePaperServiceUnavailableError):
-    """The original pristine adapter cannot qualify this persisted history."""
+    """Original persisted obligations keep startup private and unavailable."""
 
 
 @dataclass(frozen=True, slots=True, eq=False)
@@ -317,8 +318,14 @@ class NativePaperService:
         try:
             deadline = inputs.clock.monotonic_ns() + self._report_wait * NS_PER_MS
             await runtime.restore_startup_risk(deadline_ns=deadline)
-        except NativePaperFinancialUnavailableError as failure:
-            if str(failure) not in _PRISTINE_HOLDS:
+        except (
+            NativePaperFinancialUnavailableError,
+            paper_recovery.NativePaperRecoveryHeldError,
+        ) as failure:
+            if (
+                isinstance(failure, NativePaperFinancialUnavailableError)
+                and str(failure) not in _PRISTINE_HOLDS
+            ):
                 raise
             # Preserve the original refusal and stored history. No alternate
             # restore, GENESIS, reset, synthetic facts or old approval is issued.

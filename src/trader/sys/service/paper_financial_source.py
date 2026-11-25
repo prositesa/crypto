@@ -115,6 +115,7 @@ from trader.sys.service.paper_runtime import (
 from trader_domain.canonical_json import canonical_bytes, loads_strict
 from trader_domain.clock import NS_PER_MS, NS_PER_S, SystemClock
 from trader_domain.contract_family import ContractFamily, ContractVenue
+from trader_domain.exchange_models import OrderStatus
 from trader_domain.exec_ids import DispatchKey, DispatchPurpose
 from trader_domain.exec_journal import DispatchRecord, note_payload
 from trader_domain.exec_machine import (
@@ -3796,6 +3797,21 @@ class NativePaperFinancialSource:
                     received.ordinal,
                     deadline_ns=completed.deadline_ns,
                 )
+                await self._verify_protected_primary_delivery(
+                    completed, primary.key, machine.publication_id
+                )
+            elif (
+                applied
+                and event.execution_type != "TRADE"
+                and event.status
+                in {
+                    OrderStatus.CANCELED,
+                    OrderStatus.EXPIRED,
+                    OrderStatus.EXPIRED_IN_MATCH,
+                    OrderStatus.REJECTED,
+                }
+            ):
+                # Terminal receipts without a new fill still owe real QUERY/effect closure.
                 await self._verify_protected_primary_delivery(
                     completed, primary.key, machine.publication_id
                 )

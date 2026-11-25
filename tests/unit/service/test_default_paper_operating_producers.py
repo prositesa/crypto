@@ -60,7 +60,7 @@ def test_real_local_execution_facts_leave_unknown_ai_and_live_lock_refused(
             assert result.answer.approval is None
             gates = result.answer.verdict.gates
             assert gates is not None
-            assert RiskCode.AI_UNAVAILABLE in gates.codes
+            assert RiskCode("NTC.AI_UNAVAILABLE") in gates.codes
             await service.close()
             with pytest.raises(CollectorUnavailable, match="PAPER_INPUTS_LIFETIME_ENDED"):
                 original(VenueId.BINANCE)

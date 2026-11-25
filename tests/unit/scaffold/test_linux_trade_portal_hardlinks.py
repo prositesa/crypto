@@ -14,11 +14,12 @@ from typing import TYPE_CHECKING
 
 import pytest
 from scripts import linux_trade_portal_data as data
+from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 
 if TYPE_CHECKING:
     from collections.abc import Callable
 
-FUNCTIONAL_SECONDS = 30
+FUNCTIONAL_SECONDS = FUNCTIONAL_JOURNAL_WAIT_MS / 1000
 
 
 def _run(root: Path, *, boundary: Callable[[], None] | None = None) -> None:

@@ -7,13 +7,16 @@ import contextlib
 import errno
 import fcntl
 import os
+import re
 import select
 import shlex
 import signal
 import subprocess
 import sys
+import tempfile
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+from types import SimpleNamespace
 from typing import TYPE_CHECKING, Any, cast
 
 import pytest
@@ -33,6 +36,7 @@ START = Path(__file__).resolve().parents[3] / "deploy/router/start-recorder.sh"
 PUBLIC_START = Path(__file__).resolve().parents[3] / "deploy/router/start-public-market.sh"
 COMMAND = Path(__file__).resolve().parents[3] / "deploy/router/restart_tape_recorder.py"
 TIMEOUT_SUBJECT_S = 0.05
+STARTUP_CAPTURE_TAIL = 8192
 
 PEER = """import fcntl,json,os,signal,socket,sys
 from pathlib import Path
@@ -76,10 +80,14 @@ class Rig:
             for name in ("tape_recorder.py", "xv_tops.py"):
                 (self.paths.recorder / name).write_text(PEER, encoding="utf-8")
             # Only relocate the original script's volume paths; startup logic stays exact.
-            startup = (
-                START.read_text(encoding="utf-8")
-                .replace("/data/recorder", str(self.paths.recorder))
-                .replace("/data", str(self.workers.data))
+            startup = re.sub(
+                r"/data/recorder|/data",
+                lambda match: (
+                    str(self.paths.recorder)
+                    if match.group(0) == "/data/recorder"
+                    else str(self.workers.data)
+                ),
+                START.read_text(encoding="utf-8"),
             )
             (self.paths.recorder / "start-recorder.sh").write_text(startup, encoding="utf-8")
             (self.paths.recorder / "start-public-market.sh").write_bytes(PUBLIC_START.read_bytes())
@@ -167,6 +175,31 @@ class Rig:
 def rig(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[Rig]:
     result = Rig(tmp_path)
     monkeypatch.setattr(subprocess, "Popen", result.popen)
+    capture_number = 0
+
+    @contextlib.contextmanager
+    def startup_capture() -> Iterator[BinaryIO]:
+        nonlocal capture_number
+        roles = ("stdout", "stderr")
+        role = roles[capture_number % len(roles)]
+        capture_number += 1
+        with tempfile.TemporaryFile() as stream:
+            try:
+                yield stream
+            except BaseException as original:
+                try:
+                    stream.flush()
+                    size = stream.seek(0, os.SEEK_END)
+                    stream.seek(max(0, size - STARTUP_CAPTURE_TAIL))
+                    tail = stream.read(STARTUP_CAPTURE_TAIL)
+                    original.add_note(
+                        f"actual startup {role}: total_bytes={size}; bounded_tail={tail!r}"
+                    )
+                except (OSError, ValueError) as capture_error:
+                    original.add_note(f"actual startup {role} capture failed: {capture_error!r}")
+                raise
+
+    monkeypatch.setattr(helper, "tempfile", SimpleNamespace(TemporaryFile=startup_capture))
     try:
         yield result
     finally:

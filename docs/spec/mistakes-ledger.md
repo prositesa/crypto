@@ -816,3 +816,7 @@ The same reviewer found a group-only fallback when the first startup leader pidf
 
 The original full preGate rejected the new passive-help test's captured subprocess.run(timeout=...) before either x86 leg launched. Its existing automated lesson6 guard worked; retain both RED archives and reuse the already reviewed owned_subprocess.run_owned instead of adding another process wrapper or weakening the deadline check. SAME source review also caught two test finally blocks where a failing physical-exit assertion could skip os.close(pidfd); close those retained descriptors in an unconditional inner finally while preserving the real signal/wait/assertion and broker cleanup.
 
+### 2026-11-25 Native fixture path relocation reprocessed its replacement
+
+Actual native test3 A on9ec failed the two startup-success cases while x86A22 and B1430 were GREEN. The preserved Gate command uses --basetemp=/data/s/A/basetemp; fixture chained replace(/data/recorder, inserted-recorder) then replace(/data, inserted-data), so a native inserted path beginning /data was processed again. The source-bound byte cause374fc708 records actual command/archive plus old and one-pass fragments for native/data and x86/scratch. Relocate original tokens once, preserve the original startup logic and real lifecycle assertions, and retain bounded real captured output as exception notes when startup fails. Native execution of the same real startup path guards the different volume root; do not weaken startup readiness or label static byte derivation a new runtime pass.
+

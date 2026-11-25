@@ -1,5 +1,9 @@
 # Mistakes ledger: what went wrong, what it cost, what now prevents it
 
+## 2026-11-25 - Measure R8 first-error preservation before adopting the repair
+
+SAME source preread918e found fallible observer/close finally blocks can replace the first error. Under an exact two-path claim from actual65237, adopt the new unchanged causal test only while original module e238 remains byte-held. Real-path AST/Ruff/format/normal strictMypy2 passed cbc17081; six test functions/11cases use ordinary callback error flow and actual owned pipe descriptors without Root constructor/entry/UID fabrication. Baseline old6FAIL5PASS and repaired11PASS are predictions only until the official Linux x86 before/after runs. Keep the oracle identical, archive the first actual failure, stop on any unrelated failure, then measure repair. Actual UID1101 temporary pidfd and post-reap witness paths remain explicit native acceptance debt; no whole phase credit follows.
+
 Actual R8 original full bounded static follow-through (2026-11-25): clean CODEa7c7cc3ee on base6f05 is PREGATE GREEN0 with original tool/source identities unchanged and complete strict Mypy6 report retained. Tool selects B18 paths and requiredA1; neither runtime leg ran. Docs-only RETURN retains all32 source bytes and explicit383+3 wording, then SAME P6 reviewer owns RSS+R8 review and affected Linux sequence.
 
 ## 2026-11-25 - Carry the independent direct RSS assertion through the R8 composition

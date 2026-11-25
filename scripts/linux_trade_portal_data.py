@@ -558,6 +558,221 @@ def retirement_capabilities() -> None:
     require(ctypes.get_errno() == errno.EBADF)
 
 
+
+def _retirement_identity(info: os.stat_result) -> tuple[int, ...]:
+    return (
+        info.st_dev, info.st_ino, info.st_mode, info.st_uid, info.st_gid,
+        info.st_nlink, info.st_size, info.st_mtime_ns, info.st_ctime_ns,
+    )
+
+
+def _retirement_require(value: object, word: str) -> None:
+    if not value:
+        raise RuntimeError("TRADE_PORTAL_PREFIX_" + word)
+
+
+def _close_retirement_fds(descriptors: list[int], primary: BaseException | None) -> None:
+    failures: list[OSError] = []
+    while descriptors:
+        descriptor = descriptors.pop()
+        if descriptor >= 0:
+            try:
+                os.close(descriptor)
+            except OSError as error:
+                failures.append(error)
+    if failures:
+        if primary is not None:
+            prior = primary.__cause__
+            raise primary from BaseExceptionGroup(
+                "fresh prefix descriptors", ([prior] if prior else []) + failures
+            )
+        raise BaseExceptionGroup("fresh prefix descriptors", failures)
+
+
+class _ClosedPrefixLinks:
+    """Real names in ONE born prefix; retain O_PATH, never file payloads."""
+
+    def __init__(self, active: Callable[[], None]) -> None:
+        self.active = active
+        self.rows: dict[tuple[int, int], tuple[int, ...]] = {}
+        self.paths: dict[tuple[str, ...], tuple[int, int]] = {}
+        self.remaining: dict[tuple[int, int], int] = {}
+        self.fds: dict[tuple[int, int], int] = {}
+        self.sealed = False
+
+    def add(self, directory: int, name: str, parts: tuple[str, ...], row: tuple[int, ...]) -> None:
+        self.active()
+        regular = stat.S_ISREG(row[2])
+        _retirement_require(regular or (stat.S_ISSOCK(row[2]) and row[5] == 1), "KIND_OR_LINKS")
+        key = row[0], row[1]
+        _retirement_require(not self.sealed and parts not in self.paths, "PLAN_CHANGED")
+        _retirement_require(key not in self.rows or self.rows[key] == row, "ALIAS_METADATA_CHANGED")
+        if regular and row[5] > 1 and key not in self.fds:
+            descriptor = os.open(name, os.O_PATH | os.O_NOFOLLOW | os.O_CLOEXEC, dir_fd=directory)
+            self.fds[key] = descriptor
+            _retirement_require(_retirement_identity(os.fstat(descriptor)) == row, "ALIAS_HELD_CHANGED")
+        self.paths[parts] = key
+        self.rows[key] = row
+        self.remaining[key] = self.remaining.get(key, 0) + 1
+
+    def seal(self) -> None:
+        self.active()
+        for key, row in self.rows.items():
+            self.active()
+            _retirement_require(self.remaining[key] == row[5], "LINKS_NOT_CLOSED_INSIDE_PREFIX")
+            if key in self.fds:
+                _retirement_require(
+                    _retirement_identity(os.fstat(self.fds[key])) == row, "ALIAS_HELD_CHANGED"
+                )
+        self.sealed = True
+
+    def unlink(
+        self, parts: tuple[str, ...], directory: int, name: str, *, check: Callable[[], None]
+    ) -> None:
+        self.active()
+        _retirement_require(self.sealed and parts in self.paths, "LEAF_NOT_PLANNED")
+        key = self.paths[parts]
+        before = self.rows[key]
+        if key not in self.fds:
+            self.fds[key] = os.open(
+                name, os.O_PATH | os.O_NOFOLLOW | os.O_CLOEXEC, dir_fd=directory
+            )
+        descriptor = self.fds[key]
+        check()
+        named = _retirement_identity(os.stat(name, dir_fd=directory, follow_symlinks=False))
+        _retirement_require(named == before == _retirement_identity(os.fstat(descriptor)), "LEAF_CHANGED")
+        self.active()
+        check()
+        _retirement_require(
+            _retirement_identity(os.stat(name, dir_fd=directory, follow_symlinks=False))
+            == before == _retirement_identity(os.fstat(descriptor)),
+            "LEAF_CHANGED",
+        )
+        os.unlink(name, dir_fd=directory)
+        # Only this confirmed unlink can spend one link; the held inode supplies its new ctime.
+        self.remaining[key] -= 1
+        del self.paths[parts]
+        after = _retirement_identity(os.fstat(descriptor))
+        _retirement_require(
+            after[:5] == before[:5] and after[5] == before[5] - 1
+            and after[6:8] == before[6:8] and after[5] == self.remaining[key],
+            "UNLINK_PROGRESS_UNRESOLVED",
+        )
+        self.rows[key] = after
+        os.fsync(directory)
+        if not self.remaining[key]:
+            closing = self.fds.pop(key)
+            os.close(closing)  # Consume ownership before an ambiguous close; never retry the number.
+
+    def close(self, primary: BaseException | None = None) -> None:
+        descriptors, self.fds = list(self.fds.values()), {}
+        _close_retirement_fds(descriptors, primary)
+
+
+def _retirement_edges(
+    edges: list[tuple[int, str, int, tuple[int, ...]]], active: Callable[[], None]
+) -> None:
+    for parent, name, held, expected in edges:
+        active()
+        _retirement_require(
+            _retirement_identity(os.fstat(held))[:5]
+            == _retirement_identity(os.stat(name, dir_fd=parent, follow_symlinks=False))[:5]
+            == expected[:5],
+            "ANCESTOR_CHANGED",
+        )
+
+
+def _retire_closed_prefix_fd(
+    root: int,
+    allowed_uids: frozenset[int],
+    *,
+    active: Callable[[], None],
+    check_root: Callable[[], None],
+    prepare: Callable[[int], int] | None = None,
+) -> None:
+    """Own-FD mechanics: complete closure before unlink; no Root/profile fabrication."""
+    active()
+    device = os.fstat(root).st_dev
+    plan: dict[tuple[str, ...], tuple[int, ...]] = {}
+    links = _ClosedPrefixLinks(active)
+
+    def walk(directory: int, parts: tuple[str, ...], *, removing: bool,
+             edges: list[tuple[int, str, int, tuple[int, ...]]]) -> None:
+        active()
+        _retirement_require(len(parts) <= 64, "DEPTH_LIMIT")
+        names = sorted(os.listdir(directory))
+        if removing:
+            expected_names = sorted(path[-1] for path in plan if path[:-1] == parts)
+            _retirement_require(names == expected_names, "DIRECTORY_ENTRIES_CHANGED")
+        before_directory = _retirement_identity(os.fstat(directory))
+        for name in names:
+            active()
+            _retirement_require(name not in {"", ".", ".."} and "/" not in name, "ENTRY_NAME")
+            path = (*parts, name)
+            row = _retirement_identity(os.stat(name, dir_fd=directory, follow_symlinks=False))
+            _retirement_require(row[0] == device and row[3] in allowed_uids, "DEVICE_OR_UID")
+            if stat.S_ISDIR(row[2]):
+                anchor = child = -1
+                try:
+                    anchor = os.open(name, os.O_PATH | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC,
+                                     dir_fd=directory)
+                    _retirement_require(_retirement_identity(os.fstat(anchor)) == row, "DIRECTORY_CHANGED")
+                    child = prepare(anchor) if prepare is not None and not removing else os.open(".", DIR_FLAGS, dir_fd=anchor)
+                    actual = _retirement_identity(os.fstat(child))
+                    _retirement_require(actual[:2] == row[:2] and actual[3] in allowed_uids, "DIRECTORY_CHANGED")
+                    if removing:
+                        _retirement_require(actual[:5] == plan[path][:5], "DIRECTORY_CHANGED")
+                    else:
+                        plan[path] = actual
+                    child_edges = [*edges, (directory, name, child, actual)]
+                    walk(child, path, removing=removing, edges=child_edges)
+                    if removing:
+                        active()
+                        check_root()
+                        _retirement_edges(child_edges, active)
+                        os.rmdir(name, dir_fd=directory)
+                        os.fsync(directory)
+                finally:
+                    _close_retirement_fds([child, anchor], sys.exception())
+            elif removing:
+                links.unlink(path, directory, name, check=lambda: (check_root(), _retirement_edges(edges, active)))
+            else:
+                links.add(directory, name, path, row)
+                plan[path] = row
+            _retirement_require(len(plan) <= 20_000, "ENTRY_LIMIT")
+        active()
+        if not removing:
+            _retirement_require(_retirement_identity(os.fstat(directory)) == before_directory, "DIRECTORY_CHANGED")
+
+    primary: BaseException | None = None
+    try:
+        check_root()
+        walk(root, (), removing=False, edges=[])
+        links.seal()
+        check_root()
+        walk(root, (), removing=True, edges=[])
+    except BaseException as error:  # noqa: BLE001 -- Preserve the first filesystem/deadline failure across held-FD retirement.
+        primary = error
+    finally:
+        links.close(primary)
+    if primary is not None:
+        raise primary
+
+
+def _prepare_retirement_directory(anchor: int) -> int:
+    current = os.fstat(anchor)
+    if (current.st_uid, current.st_gid) != (0, 0):
+        _chown_held_directory(anchor)
+    child = os.open(".", DIR_FLAGS, dir_fd=anchor)
+    try:
+        if stat.S_IMODE(os.fstat(child).st_mode) != 0o700:
+            os.fchmod(child, 0o700)
+    except BaseException as primary:
+        _close_retirement_fds([child], primary)
+        raise
+    return child
+
+
 def retire_fresh_prefix(prefix: Any, custody: Any, timer: int, original_uid: int) -> None:  # noqa: ANN401, PLR0915 -- One held, freshly born prefix; one metadata-only retirement boundary.
     """Metadata-only deletion of one freshly born, held prefix after ALL children reaped.
 
@@ -578,62 +793,12 @@ def retire_fresh_prefix(prefix: Any, custody: Any, timer: int, original_uid: int
     prefix.root_attributes = actual.st_mode, actual.st_uid, actual.st_gid
     prefix.check_root()
 
-    def clear(directory: int) -> None:
-        for name in os.listdir(directory):
-            custody._role_active(timer)  # noqa: SLF001 -- Original protected Root resource owner.
-            before = os.stat(name, dir_fd=directory, follow_symlinks=False)
-            require(before.st_dev == device and before.st_uid in allowed_uids)
-            identity = before.st_dev, before.st_ino, before.st_mode, before.st_uid, before.st_gid
-            if stat.S_ISDIR(before.st_mode):
-                anchor = child = -1
-                try:
-                    anchor = os.open(
-                        name,
-                        os.O_PATH | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC,
-                        dir_fd=directory,
-                    )
-                    require(_record(os.fstat(anchor)) == _record(before))
-                    _chown_held_directory(anchor)
-                    child = os.open(".", DIR_FLAGS, dir_fd=anchor)
-                    require((os.fstat(child).st_dev, os.fstat(child).st_ino) == identity[:2])
-                    os.fchmod(child, 0o700)
-                    clear(child)
-                    named = os.stat(name, dir_fd=directory, follow_symlinks=False)
-                    require((named.st_dev, named.st_ino) == identity[:2])
-                    os.rmdir(name, dir_fd=directory)
-                finally:
-                    failures = []
-                    primary = sys.exception()
-                    for fd in (child, anchor):
-                        if fd >= 0:
-                            try:
-                                os.close(fd)
-                            except OSError as error:
-                                failures.append(error)
-                    if failures:
-                        if primary is None:
-                            raise BaseExceptionGroup("fresh directory FDs", failures)
-                        primary.add_note("FRESH_DIRECTORY_FD_RETIREMENT_UNCONFIRMED")
-            else:
-                require(
-                    (stat.S_ISREG(before.st_mode) or stat.S_ISSOCK(before.st_mode))
-                    and before.st_nlink == 1
-                )
-                current = os.stat(name, dir_fd=directory, follow_symlinks=False)
-                require(
-                    (
-                        current.st_dev,
-                        current.st_ino,
-                        current.st_mode,
-                        current.st_uid,
-                        current.st_gid,
-                    )
-                    == identity
-                )
-                os.unlink(name, dir_fd=directory)
-            os.fsync(directory)
-
-    clear(prefix.fd)
+    _retire_closed_prefix_fd(
+        prefix.fd, frozenset(allowed_uids),
+        active=lambda: custody._role_active(timer),  # noqa: SLF001 -- Existing native resource timer.
+        check_root=prefix.check_root,
+        prepare=_prepare_retirement_directory,
+    )
     prefix.check_root()
     current = os.stat(prefix.name, dir_fd=prefix.parent_fd, follow_symlinks=False)
     require((current.st_dev, current.st_ino) == original)

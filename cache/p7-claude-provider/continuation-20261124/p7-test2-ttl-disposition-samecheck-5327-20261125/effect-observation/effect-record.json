@@ -1,0 +1,26 @@
+{
+ "purpose": "OWN_CURRENT_SAME_CHECK_FIXED_DISPOSITION_NOT_RUN_RECEIPTED_OR_CASE_GREEN",
+ "clock_reads": {
+  "tool": {
+   "before_same_check_utc": "2026-11-25T11:38:12.560441+00:00",
+   "before_effect_utc": "2026-11-25T11:38:13.363502+00:00",
+   "finished_utc": "2026-11-25T11:38:16.828489+00:00"
+  },
+  "incident": {
+   "before_same_check_utc": "2026-11-25T11:38:12.560469+00:00",
+   "before_effect_utc": "2026-11-25T11:38:13.363546+00:00",
+   "finished_utc": "2026-11-25T11:38:16.828541+00:00"
+  }
+ },
+ "sources_held": {
+  "tool": true,
+  "incident": true
+ },
+ "exit": 3,
+ "error_type": null,
+ "program_sha256": "09264ecbeaa95772c5f79e98f193d1562ca98e7489811bb81915ed02bc89a165",
+ "failed_or_last_phase": "REMOTE_EFFECT",
+ "check_calls": "AT_MOST_ONE_ORIGINAL_API_CALL",
+ "effect_calls": "AT_MOST_ONE",
+ "automatic_retry_or_kill_or_case_green": false
+}

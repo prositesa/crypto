@@ -1,0 +1,60 @@
+{
+  "status": "CLEAN_PUSHED_SOURCE2_RETURN_PENDING_FINAL_SAME_ASSOCIATION",
+  "actual_head": "bb119ed808a243481708d6c01690be1dcbb799bf",
+  "tree": "a2ec7fe81ce242c3238fd39934999b06bba8ac07",
+  "branch": "codex/p6-closed-hardlinks-01a20b61",
+  "status_porcelain": [],
+  "base": "53273bd3d0af12ccabe84f97cc61ba5d7d422948",
+  "runtime_code_head": "627ad54ee637e4b25cd2acd96d934f195e110759",
+  "source2": {
+    "scripts/linux_trade_portal_data.py": "bff2f9abf117887947d2156df6bf65debf0f7faa836a04b05de3623b407cf548",
+    "tests/unit/scaffold/test_linux_trade_portal_hardlinks.py": "5f4586d5d90d33366d64f852bfb1173d6b1d88923dc2310ca648c9450f17ff5e"
+  },
+  "changed_paths": [
+    "docs/HANDOFF.md",
+    "docs/spec/lessons.md",
+    "docs/spec/mistakes-ledger.md",
+    "scripts/linux_trade_portal_data.py",
+    "tests/unit/scaffold/test_linux_trade_portal_hardlinks.py"
+  ],
+  "all_other_tracked_objects_held_by_git_delta": true,
+  "original_definitions_changed": [
+    "retire_fresh_prefix"
+  ],
+  "original_definitions_ast_exact": [
+    "require",
+    "canonical",
+    "_pairs",
+    "_constant",
+    "close_descriptors",
+    "data_disposition",
+    "_record",
+    "_inventory",
+    "_proc_fields",
+    "_has_chown",
+    "_drop_reader",
+    "_reader_child",
+    "_reader",
+    "_root_anchor",
+    "_capture_parent",
+    "DataWindow",
+    "_chown_held_directory",
+    "retirement_capabilities",
+    "prove_restored"
+  ],
+  "non_owned_file_prefix_suffix_byte_exact": true,
+  "common_helpers_ast_exact_cache": [
+    "_retirement_identity",
+    "_retirement_require",
+    "_close_retirement_fds",
+    "_ClosedPrefixLinks"
+  ],
+  "cache_core_sha256": "881af10331b9c68ecee8300ac0a0d1c0cceac6c2155860c91fb5347a9fd9a08e",
+  "production_exact_627": true,
+  "test_delta_from_627": "Only original functional constant import+duration derivation+Ruff import grouping, exact30s; no oracle assertion change",
+  "functional_equivalence_sha256": "8b788ec80d659f35cb5dd9b623cf8de28449d575f4f527073a2fa0891953a54c",
+  "explicit_RETURN_source2": true,
+  "no_active_writer": true,
+  "no_target_operations": true,
+  "whole_B_phase_or_native_acceptance": false
+}

@@ -1,0 +1,29 @@
+{
+  "scope": "READ_ONLY_VIRTUAL_JOIN_NOT_ADOPTED_OR_QUALIFIED",
+  "p5_head": "f6f3d5d92a7bb87f5ee0540419cf14748af77e69",
+  "p6_head": "4aecf462bc1aef844a47586f43a1084f41abb5dc",
+  "command": [
+    "git",
+    "merge-tree",
+    "--write-tree",
+    "--name-only",
+    "-z",
+    "f6f3d5d92a7bb87f5ee0540419cf14748af77e69",
+    "4aecf462bc1aef844a47586f43a1084f41abb5dc"
+  ],
+  "exit": 1,
+  "virtual_tree": "22e5e1560d006342d6079e5eab347ec47697cd8f",
+  "conflicted_paths": [
+    "docs/HANDOFF.md",
+    "docs/evidence/phase-5/report.md",
+    "docs/spec/lessons.md",
+    "docs/spec/mistakes-ledger.md"
+  ],
+  "source_conflicts": [],
+  "worktree_index_branch_modified": false,
+  "production_test_or_target_operations": false,
+  "direct_protected_payload_opens": false,
+  "implicit_git_blob_reads": "UNMEASURED",
+  "stdout_sha256": "42f62826e8b4081e90e4f0cfc44fe0a614b1d8af57368bfe2cbed6952e64359a",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

@@ -1,0 +1,69 @@
+{
+  "scope": "ROOT_ACTUAL_CONSUMED_ONE_EFFECT_REFUSAL_PARTIAL_NAMESPACE_REMAINS_HELD",
+  "recorded_at_utc": "2026-11-25T11:41:58.753206+00:00",
+  "SAME_final_C0_sha256": "7816dcacdeb12955cf64bf09451d252b5562659ae56b91cb741a389550f088a7",
+  "RootONE_decision_sha256": "8eeca73c9c041978f27a6c4896d6a2b4f75ea24434098dd23991925f69438bb5",
+  "archive_sha256": "a830ef522ee3b7a57d7ac2c032a36c46849642e95ee9eda39b558ae296e59222",
+  "archive_crc_unique_members_and_actual_bytes": 9,
+  "effect_record_sha256": "dc33e9f73228d00402212bbaa90bb563ae9421dbf602345561d38b17afe17795",
+  "raw_reply_sha256": "79f76b6fe0256396de45aa471e0ad775c96aea7d08da01068893a5279a652b38",
+  "clock_reads": {
+    "tool": {
+      "before_same_check_utc": "2026-11-25T11:38:12.560441+00:00",
+      "before_effect_utc": "2026-11-25T11:38:13.363502+00:00",
+      "finished_utc": "2026-11-25T11:38:16.828489+00:00"
+    },
+    "incident": {
+      "before_same_check_utc": "2026-11-25T11:38:12.560469+00:00",
+      "before_effect_utc": "2026-11-25T11:38:13.363546+00:00",
+      "finished_utc": "2026-11-25T11:38:16.828541+00:00"
+    }
+  },
+  "dynamic_payload_sha256": "09264ecbeaa95772c5f79e98f193d1562ca98e7489811bb81915ed02bc89a165",
+  "native_exit": 3,
+  "outer_exit": 1,
+  "both_sources_held": true,
+  "preflight": {
+    "namespace_entries": 3131,
+    "phase": "ALL_PREFLIGHT_COMPLETE",
+    "prefix_or_DATA_effects": false,
+    "purpose": "FIXED_P7_FAILED_TTL_DISPOSITION_NOT_CASE_GREEN",
+    "run": "DIAG-P7-SIGNIN-TTL-7376895-TEST2-20261125--role-28065dcd445a89c8064e3ddf842a396e"
+  },
+  "actual_primary": {
+    "errno": null,
+    "error_type": "DispositionRefusedError",
+    "facts": {
+      "pgid": "UNKNOWN",
+      "pid": "UNKNOWN",
+      "ppid": "UNKNOWN",
+      "reason": "DISPOSITION_DEADLINE",
+      "session": "UNKNOWN",
+      "start_ticks": "UNKNOWN",
+      "state": "UNKNOWN",
+      "uid": []
+    },
+    "failed_phase": "NAMESPACE_ENTRIES",
+    "namespace_removed": false,
+    "phase": "PARTIAL_OR_REFUSED",
+    "purpose": "FIXED_P7_FAILED_TTL_DISPOSITION_NOT_CASE_GREEN",
+    "retention_error": null,
+    "run": "DIAG-P7-SIGNIN-TTL-7376895-TEST2-20261125--role-28065dcd445a89c8064e3ddf842a396e",
+    "uncertainty": "PRESENT_VERIFIED"
+  },
+  "selected_current_W_parents": [
+    [
+      6436,
+      34069086
+    ],
+    [
+      6438,
+      34069095
+    ]
+  ],
+  "historical5_absent": true,
+  "which_entries_or_how_many_removed": "UNKNOWN_NOT_LOGGED_NO_INFERENCE",
+  "current_remaining_tree_and_public_records": "UNMEASURED",
+  "no_CLEAN_no_retry_no_source_cleanup_no_namespace_release": true,
+  "next": "Source/cost diagnosis and bounded x86 proposal; preserve real30s+2s and fresh guards; no deadline extension/blind retry"
+}

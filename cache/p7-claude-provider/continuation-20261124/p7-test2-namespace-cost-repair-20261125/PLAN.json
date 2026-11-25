@@ -1,0 +1,61 @@
+{
+ "status": "CONTEXTUAL_SOURCE_COST_PLAN_ONLY_WAIT_ROOT_GO_AND_TERMINAL_SYNC23614",
+ "recorded_utc": "2026-11-25T11:46:40Z",
+ "actual_first_failure": {
+  "archive_sha256": "a830ef522ee3b7a57d7ac2c032a36c46849642e95ee9eda39b558ae296e59222",
+  "Root_parent_sha256": "32b732ff2b87ec7042c2ed7f85d2754b7088525e8195ef5ac53d6570cd9e79b1",
+  "final_review_sha256": "7816dcacdeb12955cf64bf09451d252b5562659ae56b91cb741a389550f088a7",
+  "dynamic_program_sha256": "09264ecbeaa95772c5f79e98f193d1562ca98e7489811bb81915ed02bc89a165",
+  "phase": "NAMESPACE_ENTRIES",
+  "reason": "DISPOSITION_DEADLINE",
+  "preflight_entries": 3131,
+  "marker": "PRESENT_VERIFIED",
+  "namespace_removed": false,
+  "retention_error": null,
+  "completed_deletion_count": "UNKNOWN_MAY_BE_ZERO",
+  "remaining_geometry_count_and_public_record_presence": "UNMEASURED_DO_NOT_INFER"
+ },
+ "exact_source": {
+  "core_sha256": "f8056907075070946cc52dce31797bfa184383ef9341f17b99b169bb539daeaa",
+  "helper_sha256": "ea3eba0ba26309281bd9457aad488e3701ece1f900dafb10375143b11eb6c034",
+  "sealed_manifest_sha256": "4f2879d723bad364cd4a461bf1f68c76ae3ec21f6e2400869db602b09c4fec49",
+  "sealed_packet_sha256": "e79c41178c97606d4a9979754434477ecdd82145381e503eab2f472ab648b505"
+ },
+ "source_diagnosis": [
+  "Caller captures full plan, reruns all guards, captures full tree again, checks original30s then arms namespace2s. remove_entries begins a THIRD full capture inside2s before any deletion. Phase NAMESPACE_ENTRIES does not prove the third capture completed or that an unlink occurred.",
+  "Old helper reopens every ancestor path for every planned entry; validates held/named ancestors twice around active; stats each leaf; fsyncs its parent after EVERY successful unlink/rmdir.",
+  "The active callback is also real cost: six held outer edges + named lock cause14 stat/fstat calls, one flockNB and select per fast check. Include this in measurements; no measured winner among preflight/opens/guards/fsync yet.",
+  "The second caller capture is redundant only if the helper full boundary preflight is retained. Removing it saves30s-phase work, not the mandatory preflight inside2s, so it alone is not a proven cure for the actual failure."
+ ],
+ "baseline_before_fix": {
+  "scope": "ONE future original official Linux x86 DIAG, ownUID1000 ext4 trees/FDs/flock/timer only; no target query or Root OS positive",
+  "old_input": "Exact ea3 helper and f805 fast/association semantics through actual own held FD/named-edge/lock adapter; never native open/profile or DATA staging fields fabricated",
+  "geometry": "Explicit synthetic shallow and nested shapes with a cardinality3131 including marker; same size is not claimed to reproduce unknown real tree geometry. Add a smaller paired tree if needed for both to complete under original2s.",
+  "measure": "Record real per-phase monotonic clocks and actual open/close/stat/fstat/listdir/unlink/rmdir/fsync/flock/select call counts; use wrappers that call original syscalls. Separate uninstrumented wall window from counted window and label wrapper overhead; never project x86 timings onto ARM/native.",
+  "deadline": "Use actual original2s for namespace path plus existing caller30s. If either arm times out report partial/lower-bound work, no complete-work speed ratio, widening, borrowed wait or native latency claim.",
+  "behavior": "Assert marker retained, exact own tree outcome, named parent/leaf swaps and unexpected entry refusal, expired original timer before mutation, independent FD retirement/primary preservation. Reuse unchanged currentW/DATA/oldconsumer9 proofs; no broad17/34 or oldJSONSTAT6 replay.",
+  "old_new_sequence": "First measure exact old baseline; only after Root-approved minimal candidate exists compare disjoint identical own clones and keep original RED/first-cause records. No actual run or source implementation authorized by this plan."
+ },
+ "minimal_candidate_to_evaluate_after_GO": [
+  "Keep the helper complete whole-tree expected-plan equality at the immediate mutation boundary. Remove only proven redundant second caller capture, retaining fresh original self.fast immediately before switching30s to2s.",
+  "Delete in safe expected-plan postorder with a depth-bounded held-directory FD stack. Open each directory for its subtree rather than reopening the entire path for every leaf; do not hold all directory FDs or raise OS limits.",
+  "At EVERY action keep active plus the existing held/named ancestor checks (including rechecks around active), exact leaf9field or original directory5field identity, device/uid/gid/kind/nlink guards, no symlink following. Unknown extra child causes refusal/rmdir failure, never deletion.",
+  "Amortize only OWN namespace fsync: fsync a changed directory before its parent removes that directory; fsync root after all entries except marker. Final marker unlink remains after successful durability, fresh complete kernel/currentW/DATA guards; original root/parent fsync and marker-last/ns-last retained.",
+  "No change to real30s/2s/host35, full boundary preflight, current-call exactW/history5/owner/actor/group/UID/caps, DATAlegacy2 hash+attrs+xattrs, prefix absence, real named flock, original case INFRA or failure-marker association."
+ ],
+ "primary_and_partial_progress": {
+  "future_instrumentation": "Carry a small mutable outcome record owned by helper/caller, not a success census. Preserve initiating error/cause. Publish only closed phase and syscall kind, confirmed completed-action lower bound, successful directory-fsync count, and in-flight action/durability-unknown flags on refusal.",
+  "counter_boundary": "Mark action in-flight before syscall, record completion immediately after successful return, and clear in-flight only after accounting. An asynchronous interruption can leave outcome UNKNOWN; never claim exact deletion count from an attempted syscall.",
+  "durability": "On batched partial failure marker remains; unfinished dir sync means durability UNCONFIRMED. No unbounded flush after expiry or reconstructed rollback/public records. Before any marker removal, every owned namespace retirement must already be durably synced.",
+  "current_consumed_attempt": "Still UNKNOWN count/tree/records; do not retrofit new progress fields to old run. Future guards may refuse if records changed/missing; no relaxation or retry grant."
+ },
+ "authority": {
+  "new_source_claim": "b9862916f5",
+  "afterclaim_sync23614": "RUNNING_LAST_ROOT_REPORT_WAIT_TERMINAL_NO_POLL_OR_BYPASS",
+  "Root_plan_GO_required": true,
+  "source_edits": false,
+  "Linux_runtime_native_target_read_effect_or_retry": false,
+  "old_sealed_sources_immutable": true,
+  "historical_DCD_hint": "Not required for this concise current-source plan; no broad archaeology or adoption performed"
+ }
+}

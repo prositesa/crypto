@@ -1,0 +1,73 @@
+{
+  "REG": {
+    "label": "DIAG-P5-PUBPAIR-54e583-REG",
+    "head": "54e5837a778095492b3e35dcd985d5492c13cd4f",
+    "exit": 0,
+    "timing": {
+      "head": "54e5837a778095492b3e35dcd985d5492c13cd4f",
+      "label": "DIAG-P5-PUBPAIR-54e583-REG",
+      "runner_step_seconds": {
+        "snapshot": 120.8,
+        "install": 4.3,
+        "pytest-B": 7.8
+      },
+      "pytest_summary_lines": [
+        "1 passed in 4.59s"
+      ],
+      "pytest_reported_seconds": 4.59,
+      "pytest_timing_status": "OBSERVED_EXACT_SUMMARY",
+      "receipt_exit": 0,
+      "qualification": false
+    },
+    "archive_sha256": "73d70cdcf0e321068a791ef5b1750cdfb5e30964946f9f6701b116dc4c1d1d62",
+    "owned_cleanup": true
+  },
+  "B": {
+    "label": "DIAG-P5-PUBPAIR-54e583-B",
+    "head": "54e5837a778095492b3e35dcd985d5492c13cd4f",
+    "exit": 0,
+    "timing": {
+      "head": "54e5837a778095492b3e35dcd985d5492c13cd4f",
+      "label": "DIAG-P5-PUBPAIR-54e583-B",
+      "runner_step_seconds": {
+        "snapshot": 120.8,
+        "install": 4.3,
+        "pytest-B": 58.6
+      },
+      "pytest_summary_lines": [
+        "1 passed in 54.87s"
+      ],
+      "pytest_reported_seconds": 54.87,
+      "pytest_timing_status": "OBSERVED_EXACT_SUMMARY",
+      "receipt_exit": 0,
+      "qualification": false
+    },
+    "archive_sha256": "c1bf01eaa63ea77f256ade429297b8aa590e08a05cae194a449cdd9ac2e0f3f4",
+    "owned_cleanup": true
+  },
+  "NB": {
+    "label": "DIAG-P5-PUBPAIR-54e583-NB",
+    "head": "54e5837a778095492b3e35dcd985d5492c13cd4f",
+    "exit": 1,
+    "timing": {
+      "head": "54e5837a778095492b3e35dcd985d5492c13cd4f",
+      "label": "DIAG-P5-PUBPAIR-54e583-NB",
+      "runner_step_seconds": {
+        "snapshot": null,
+        "venv": null,
+        "tree-B": null,
+        "install-B": 6.3,
+        "pytest-B": 102.3
+      },
+      "pytest_summary_lines": [
+        "1 failed in 97.79s (0:01:37)"
+      ],
+      "pytest_reported_seconds": 97.79,
+      "pytest_timing_status": "OBSERVED_EXACT_SUMMARY",
+      "receipt_exit": 1,
+      "qualification": false
+    },
+    "archive_sha256": "c786d842342b3fcb87b088946e7272155698661bb6d77fc8c3d2a23a664157cf",
+    "owned_cleanup": true
+  }
+}

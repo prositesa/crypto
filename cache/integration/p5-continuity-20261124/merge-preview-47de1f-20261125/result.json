@@ -1,0 +1,29 @@
+{
+  "root_head": "47de1f9469fee4be71c8eb1a4ceef59b435b26eb",
+  "main": "e50799b39e7b79da57f8594881aab5fc684b061a",
+  "predicted_tree": "654baaa9d42b02aeb5a1087ddc77ca4571297c8b",
+  "exit": 1,
+  "conflicts": [
+    "docs/HANDOFF.md",
+    "docs/spec/mistakes-ledger.md",
+    "docs/spec/readme-answers.md"
+  ],
+  "non_doc_changes": [
+    "deploy/router/restart_tape_recorder.py",
+    "deploy/router/start-public-market.sh",
+    "deploy/router/tape_recorder.py",
+    "deploy/router/venues.py",
+    "scripts/public_liquidation_recorder.py",
+    "scripts/public_market_history.py",
+    "tests/unit/deploy/test_tape_recorder_restart.py",
+    "tests/unit/scaffold/test_public_liquidation_recorder.py",
+    "tests/unit/scaffold/test_public_market_history.py",
+    "tests/unit/scaffold/test_public_market_reconcile.py",
+    "tests/unit/scaffold/test_public_market_startup.py",
+    "tests/unit/scaffold/test_tape_statistics_recovery.py",
+    "tests/unit/scaffold/test_venues_okx_funding_patch.py"
+  ],
+  "working_tree_unchanged": true,
+  "applied": false,
+  "qualifying": false
+}

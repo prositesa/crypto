@@ -1,0 +1,40 @@
+{
+  "label": "DIAG-P5-PUBPAIR-54e583-B",
+  "head": "54e5837a778095492b3e35dcd985d5492c13cd4f",
+  "verdict": "GREEN",
+  "findings": [],
+  "started_utc": "2026-11-25T11:50:59.989547+00:00",
+  "machine": "x86_64",
+  "python": "3.14.8",
+  "max_rss_kib": 300356,
+  "steps": {
+    "snapshot": {
+      "exit": 0,
+      "seconds": 120.8,
+      "tail": "{\"files\": 2700, \"directories\": 205, \"skipped\": 0}",
+      "files": 2700,
+      "directories": 205,
+      "skipped": 0
+    },
+    "install": {
+      "exit": 0,
+      "seconds": 4.3,
+      "tail": ""
+    },
+    "pytest-B": {
+      "exit": 0,
+      "seconds": 58.6,
+      "tail": "",
+      "report": {
+        "exit_status": 0,
+        "outcomes": {
+          "passed": 1
+        },
+        "deselected": 0,
+        "failures": [],
+        "skips": {},
+        "skip_ids": {}
+      }
+    }
+  }
+}

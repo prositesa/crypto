@@ -1,0 +1,52 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\P6-HARDLINKS-627A-A-20261125",
+ "label": "P6-HARDLINKS-627A-A-20261125",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "P6-HARDLINKS-627A-A-20261125",
+  "--",
+  "tests/unit/scaffold/test_linux_trade_portal_control.py",
+  "tests/unit/scaffold/test_linux_trade_portal_hardlinks.py"
+ ],
+ "before": {
+  "utc": "2026-11-25T11:38:32Z",
+  "head": "627ad54ee637e4b25cd2acd96d934f195e110759",
+  "tree": "5a7e37fca8e3ccab40e107510d01c973eea3cd0f",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2891,
+  "tracked_index_sha256": "c5bf97e5cdda5492d66b8096166f551bc402d9a34f8257a41a75aeaa377fa172"
+ },
+ "after": {
+  "utc": "2026-11-25T11:39:27Z",
+  "head": "627ad54ee637e4b25cd2acd96d934f195e110759",
+  "tree": "5a7e37fca8e3ccab40e107510d01c973eea3cd0f",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2891,
+  "tracked_index_sha256": "c5bf97e5cdda5492d66b8096166f551bc402d9a34f8257a41a75aeaa377fa172"
+ },
+ "scope": {
+  "base": "53273bd3d0af12ccabe84f97cc61ba5d7d422948",
+  "delta": true,
+  "leg": "A",
+  "required": [
+   "tests/unit/scaffold/test_linux_trade_portal_control.py",
+   "tests/unit/scaffold/test_linux_trade_portal_hardlinks.py"
+  ],
+  "platform": "x86",
+  "x86_only_mutation_policy": []
+ },
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 0,
+ "result_lines": [
+  "GREEN P6-HARDLINKS-627A-A-20261125: pytest-A"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 209472
+}

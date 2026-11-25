@@ -1,0 +1,11 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+test_preflight_repreflight_retire_close_internal_and_external_aliases (__main__.CachePrefixAdapterControl.test_preflight_repreflight_retire_close_internal_and_external_aliases) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.046s
+
+OK
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-25T11:42:57.102714+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 61916, "steps": {"snapshot": {"exit": 0, "seconds": 104.3, "tail": "{\"files\": 2888, \"directories\": 213, \"skipped\": 0}", "files": 2888, "directories": 213, "skipped": 0}, "install": {"exit": 0, "seconds": 7.0, "tail": ""}, "run": {"exit": 0, "seconds": 1.1, "tail": ""}}}
+GREEN DIAG-P6-CACHE-PREFIX-HL-6648-X86-20261125: run

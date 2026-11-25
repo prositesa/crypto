@@ -1,0 +1,18 @@
+{
+  "label": "DIAG-P5-PUBPAIR-54e583-NB",
+  "head": "54e5837a778095492b3e35dcd985d5492c13cd4f",
+  "scope": "READ_ONLY_METADATA_NO_TEST_NO_WRITE",
+  "paths": [
+    "/proc/loadavg",
+    "/proc/uptime",
+    "/sys/fs/cgroup/cpu.stat",
+    "/sys/fs/cgroup/memory.current",
+    "/proc/stat",
+    "/proc/meminfo"
+  ],
+  "maximum_samples": 24,
+  "maximum_window_s": 600,
+  "pause_s": 5,
+  "ssh_timeout_s": 25,
+  "attribution": "Receipt RUNNING may include pack/install: compare actual timestamps to original runner evidence; no peak, isolated saving or whole-router CPU percentage inferred."
+}

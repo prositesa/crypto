@@ -26,6 +26,7 @@ BASE, union_area, directory_prefix, label_prefix = {
     '--history-delivery': ('76bcee2c7f081e849f8bc66247e1505c9fa92fee', 'history-delivery-20261125', 'p5-history-delivery-runs-', 'DIAG-P5-HD-'),
     '--query-evidence-lifecycle': ('cf152a666254f2d51489c06dfbedaf1c640097a9', 'query-evidence-lifecycle-20261125', 'p5-query-evidence-runs-', 'DIAG-P5-QER-'),
     '--semantic-money': ('19625064b8875e5b2e80fdce07e5a45374261770', 'query-semantic-money-20261125', 'p5-semantic-money-runs-', 'DIAG-P5-MONEY-'),
+    '--publish-pair': ('cd2f96a1968925db00c8653cb79226aacc7e1415', 'publish-validated-pair-20261125', 'p5-publish-pair-runs-', 'DIAG-P5-PUBPAIR-'),
 }[mode]
 spec = importlib.util.spec_from_file_location('causal_config_git', R / '.cache/p5-closure-20261123/checked_git_evidence.py')
 g = importlib.util.module_from_spec(spec)
@@ -33,7 +34,8 @@ spec.loader.exec_module(g)
 assert not g.git(R, 'status', '--porcelain')
 g.runner(['git', '-C', str(R), 'merge-base', '--is-ancestor', HEAD, 'HEAD'])
 assert not g.git(R, 'diff', '--name-only', HEAD, 'HEAD', '--', '.', ':(exclude)docs/**')
-proof = json.loads((C / '.cache/integration/p5-continuity-20261124' / union_area / 'source-proof.json').read_text())
+proof_name = 'literal-oracle-successor-proof.json' if mode == '--publish-pair' else 'source-proof.json'
+proof = json.loads((C / '.cache/integration/p5-continuity-20261124' / union_area / proof_name).read_text())
 assert proof['head'] == HEAD and proof['clean']
 paths = sorted(row['path'] for row in proof['paths'] if row['path'].startswith('tests/'))
 source_paths = sorted(row['path'] for row in proof['paths'] if row['path'].startswith(('src/', 'scripts/')))
@@ -103,6 +105,12 @@ if mode == '--semantic-money':
             'test_active_delivery_ready_retires_without_supplying_startup_or_s9',
             'test_busy_delivery_admission_preserves_the_other_actual_read_loan',
         )]),
+        ('NB', 'test3', None),
+    )
+if mode == '--publish-pair':
+    run_specs = (
+        ('REG', 'x86', ['tests/unit/store/test_publish_validates_once.py']),
+        ('B', 'x86', None),
         ('NB', 'test3', None),
     )
 for suffix, target, nodes in run_specs:

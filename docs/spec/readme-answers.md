@@ -2336,3 +2336,8 @@ User: «جيب مسجل التصفيه اكل المنصات NAJI Albalawi.» af
 ## HISTORY-DAILY-FULLSPEED-20261125 — تنزيل التاريخ يوميًا بكامل السرعة
 
 User: «خلها تحمل الان بكامل السرعه»، then confirmed router destination and «يوميا يحمل بكامل السرعه يجيب البيانات». The existing free public history download on the router must run now and daily at the full available network speed. This supersedes the earlier night-only / 1MB-per-second ZIP policy for this history worker. Persist all-hours operation with no artificial ZIP bandwidth cap; preserve endpoint request pacing/backoff, disk reserve, one real owner, durable checkpoints, exact archive hashes and recovery, and official reviewed/qualified deployment. No LIVE, paid data, credentials or RouterOS changes are authorized. Actual resulting throughput must be measured rather than promised.
+
+
+## AUTO-CONTINUE-ON-SYNC-WAIT-20261125 — استمرار العمل أثناء انتظار المزامنة
+
+User quoted: «إجراء النشر المعتمد ينتظر مزامنة أخرى تمسك القفل الآن. سأكمل المحاولات آليًا،» and clarified: «المفروض تقولي كذ أو وتسوي كذا». Explain the immediate blocker and continue the already authorized work automatically when its real prerequisites permit; a status reply or normal LOCK_HELD result is not a stop request. Continue independent Phase7 work before formal Phase5/6 closure, while final phase acceptance still keeps its real prior-phase dependencies. Observe the actual lock owner/transition, preserve live work and retry the original approved operation through its official guard; do not break locks, add competing watch daemons or invent deployment readiness. No source/gate/owner waiver or new LIVE/provider-sign-in/paid/credential/RouterOS authority is granted. Current actual results and remaining blockers stay in HANDOFF.

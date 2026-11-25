@@ -3508,6 +3508,67 @@ class PaperRiskRepository:
             risk_ledger_json=ledger_json.decode("ascii"),
         )
 
+    def capture_source_after_observed(
+        self,
+        writer: WriterConnection,
+        cut: PaperFinancialCut,
+        source: NativePaperSourceV2,
+        previous: PaperRiskPublication,
+        publication_id: str,
+    ) -> NativePaperSourceV2:
+        """Reuse this job's economic DATA after its verified own JOURNAL FULL.
+
+        A received TRADE can advance the actual risk ledger. Construct and validate
+        that new ledger as before; the already validated economic originals stay exact.
+        """
+        current, graph = self._publication, self._risk_graph
+        if current is None or graph is None:
+            return self.capture_source(writer, cut)
+        value, prior = current.value, previous.value
+        if not (
+            (
+                current.event_id,
+                value.parent_publication_id,
+                source.risk_publication_id,
+                value.operation,
+            )
+            == (publication_id, previous.event_id, previous.event_id, "JOURNAL")
+            and value.risk_codec in {"UNCHANGED", "STEP"}
+            and (
+                value.economic_event_id,
+                value.economic_audit_sequence,
+                value.economic_cut_sha256,
+                value.policy_sha256,
+            )
+            == (
+                prior.economic_event_id,
+                prior.economic_audit_sequence,
+                prior.economic_cut_sha256,
+                prior.policy_sha256,
+            )
+            and (source.economic_event_id, source.economic_audit_sequence, source.recheck)
+            == (value.economic_event_id, value.economic_audit_sequence, None)
+        ):
+            return self.capture_source(writer, cut)
+        # The caller has retained its original FULL/new-row sync and real Writer trust.
+        # Hit and fallback execute the original resource/committed/complete checks once.
+        self._home(writer)
+        if writer.transaction_active:
+            raise RepositoryError("PAPER_NATIVE_COMMITTED_SNAPSHOT_REQUIRED")
+        self.check_complete(writer)
+        ledger = graph.ledger()
+        ledger_json = canonical_bytes(loads_strict(TypeAdapter(type(ledger)).dump_json(ledger)))
+        return NativePaperSourceV2(
+            version=2,
+            economic_source=source.economic_source,
+            economic_event_id=source.economic_event_id,
+            economic_audit_sequence=source.economic_audit_sequence,
+            risk_publication_id=current.event_id,
+            risk_revision=graph.revision,
+            risk_audit_head=graph.audit_head,
+            risk_ledger_json=ledger_json.decode("ascii"),
+        )
+
     def capture_source_after_system(
         self,
         writer: WriterConnection,

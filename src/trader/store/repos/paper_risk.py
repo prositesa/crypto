@@ -2885,11 +2885,7 @@ class PaperRiskRepository:
         result = evidence.result
         if result is None:
             raise AuditIntegrityError("PAPER_PRIMARY_QUERY_WHOLE_RESULT_CHANGED")
-        if canonical_bytes(
-            loads_strict(TypeAdapter(VenueResult[VenueOrder]).dump_json(result))
-        ) != canonical_bytes(
-            loads_strict(TypeAdapter(VenueResult[VenueOrder]).dump_json(expected))
-        ):
+        if result != expected:
             raise AuditIntegrityError("PAPER_PRIMARY_QUERY_WHOLE_RESULT_CHANGED")
         old = dict(current.machine.orders).get(record.key)
         graph = self._risk_graph

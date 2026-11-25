@@ -1,0 +1,13 @@
+diff --git a/src/trader/agent/brain/journal.py b/src/trader/agent/brain/journal.py
+index 1d9e124fb83ebae80ef0e7b1467d49f9993f5cf5..83ec0e0a8c0e8b35244e76489a49ba269cf691af 100644
+--- a/src/trader/agent/brain/journal.py
++++ b/src/trader/agent/brain/journal.py
+@@ -407,7 +407,7 @@
+         return self._file_fd
+ 
+     def _append(self, record: JournalRecord) -> JournalEntry:
+-        entry = read_entry(JournalEntry.seal(self.tip, record).line())
++        entry = JournalEntry.seal(self.tip, record)
+         body = entry.line() + b"\n"
+         fd = self._held_file()
+         offset = 0

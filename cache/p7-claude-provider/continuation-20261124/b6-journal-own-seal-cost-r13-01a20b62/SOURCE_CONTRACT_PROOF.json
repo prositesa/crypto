@@ -1,0 +1,57 @@
+{
+  "base": "545a809099f421c4051b9385b1c6bdb32b3a41ab",
+  "product_runtime": "UNRUN",
+  "candidate": "CACHE_ONLY_NOT_LEASED",
+  "pins": {
+    "src/trader/agent/brain/journal.py": {
+      "sha256": "6704a611f935c7028ae66167597acbe7aca4dde97f0cfad1b2da38c2dae59bd6",
+      "bytes": 16557
+    },
+    "src/trader_domain/brain_records.py": {
+      "sha256": "dd8f579b66bf86e736e0679d4a6e2a8e00f70d07f9bd5c6302681c5e391324a8",
+      "bytes": 82956
+    },
+    "src/trader_domain/brain_wire.py": {
+      "sha256": "2d7995b91c62d460c8832330448ff965b7dd20d429226949c953b801868d17e6",
+      "bytes": 64401
+    },
+    "src/trader_domain/brain_ids.py": {
+      "sha256": "f64668e5ec915e3b44283f1b40433074cd7d5fee9ddb5a512373b3ee8e50c8f6",
+      "bytes": 14956
+    },
+    "src/trader_domain/canonical_json.py": {
+      "sha256": "f4e5109d6e6227e8ccf7413b0cead39f0d07d9c87def73b58acd9f1b80b13138",
+      "bytes": 10559
+    },
+    "src/trader_domain/clock.py": {
+      "sha256": "4991e63c6277ee19d5a5f71933912b364fe5d3057e9bfcdad61e5fda6ea5d7a0",
+      "bytes": 47659
+    },
+    "tests/unit/brain/test_journal.py": {
+      "sha256": "af0057b0008b4b5a7d5178bf7930cca0c45cba5ecd551e27ef78f7483cb6c99e",
+      "bytes": 30176
+    },
+    "pyproject.toml": {
+      "sha256": "02bddcca7694300816f8cf8e2c46b48908ad34c3ecdc8db3a4a392c4ac0c9314",
+      "bytes": 41425
+    }
+  },
+  "line_bounds": {
+    "MAX_LINE_BYTES": 524288,
+    "record_kind_count": 24,
+    "scalar_int_max": 9223372036854775807,
+    "checkpoint_conservative_envelope_bytes": 1656,
+    "anchor_conservative_envelope_bytes": 387,
+    "method": "stdlib canonical JSON over all 24 kinds each at int64 maximum; even infeasible all-max totals are a conservative upper bound; private values ASCII/scalars/tuple only; fixed keys. Version1 is a subset; v1/v2 width identical."
+  },
+  "public_bound": "_native_record at96-108 decodes and validates full entry before _day_for/_append. GENESIS_HASH and actual validated tip both 64 ASCII hex bytes; hash always64. Same decoded body therefore preserves accepted line size. Public boundary remains byte-exact.",
+  "alias_semantics": "Public _native_record creates a fresh JSON-decoded record; it has no escaping alias before synchronous _append publishes/returns. Old and candidate publish and return one same record reference after acknowledgement. Both do not promise deep immutability against later mutation. Private DayAnchor and both Checkpoints are ordinary validated constructors; scalars and tuples of frozen count models, no escaping input mutable references. Pure state_digest returns only constructor-validated hex text. No unsafe construction, replacement or origin proof.",
+  "source_edges": [
+    "_append only invoked by public append(native), _day_for(DayAnchorRecord(...)), _checkpoint(CheckpointRecord/CheckpointRecordV2(...))",
+    "No await/yield in append/_append; _write and _sync remain real native operations",
+    "chain validates prev_hash/type and canonical_sha256; line uses same canonical_bytes",
+    "external _read->verify_chain->domain.read_entry remains unchanged"
+  ],
+  "counter": "observe journal.read_entry, invoke saved real parser first, count successful completion; scope exactly first append in an empty native day; before=3 public1+anchor1+record1; proposed=1 public1. Full durability/close/recovery assertions run before cost assert. No timing claim.",
+  "external_damage": "Owned persisted ProviderState consecutive_faults byte changed without resealing; native recovery must refuse, preserve bytes and release directory flock."
+}

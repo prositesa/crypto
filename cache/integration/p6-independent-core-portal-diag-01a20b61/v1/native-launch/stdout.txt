@@ -1,0 +1,19 @@
+ob, run_dir)
+                                   ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\NSDAA\CRYPTO\.cache\integration\frozen\DIAG-P6-CORE-PORTAL-E6DA-TEST-20261125\scripts\linux_gate.py", line 8739, in _router_role_run
+    inputs = _role_courier_inputs(staging, pack, job, sealed, captured)
+  File "C:\Users\NSDAA\CRYPTO\.cache\integration\frozen\DIAG-P6-CORE-PORTAL-E6DA-TEST-20261125\scripts\linux_gate.py", line 8698, in _role_courier_inputs
+    _role_prepare_courier(staging, pack, _root_role_cache(), trade_portal=True)
+    ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\NSDAA\CRYPTO\.cache\integration\frozen\DIAG-P6-CORE-PORTAL-E6DA-TEST-20261125\scripts\linux_gate.py", line 4732, in _role_prepare_courier
+    artifacts = _trade_portal_control_module().fresh_artifacts(
+                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\NSDAA\CRYPTO\.cache\integration\frozen\DIAG-P6-CORE-PORTAL-E6DA-TEST-20261125\scripts\linux_gate.py", line 12510, in _trade_portal_control_module
+    spec.loader.exec_module(module)
+    ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^
+  File "<frozen importlib._bootstrap_external>", line 759, in exec_module
+  File "<frozen importlib._bootstrap>", line 491, in _call_with_frames_removed
+  File "C:\Users\NSDAA\CRYPTO\.cache\integration\frozen\DIAG-P6-CORE-PORTAL-E6DA-TEST-20261125\scripts\linux_trade_portal_control.py", line 13, in <module>
+    import fcntl
+ModuleNotFoundError: No module named 'fcntl'
+RECEIPT PROVEN_CLEAN_AND_UNCHANGED e6da23e76 DIAG-P6-CORE-PORTAL-E6DA-TEST-20261125

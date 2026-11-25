@@ -1,0 +1,53 @@
+{
+  "status": "PLANONLY_NOT_READY_NO_JOB",
+  "observed_cohort_head": "a7300bcf79398162ae9bd8bac1044736d1ebcb3c",
+  "command": [
+    "C:/Python314/python.exe",
+    "-I",
+    "-B",
+    "scripts/linux_gate.py",
+    "router-pytest",
+    "--leg",
+    "B",
+    "--root-control",
+    "brain-cli-approved-installed",
+    "--target",
+    "test2",
+    "--label",
+    "P7-APPROVED-CURRENT13-PLAN-20261125"
+  ],
+  "held": [
+    "NOT_READY: real exact-tested-head official B/requiredA delivery not supplied"
+  ],
+  "native55": {
+    "result_sha256": "aab277f87fddc10086373c66b663d31ff327bd92acfa511b5dd60e36b7ea38a9",
+    "archive_sha256": "ffd1874660c6446d514a84ea4f41af3206996652ed30deb5b80a8d0f829bd9c8"
+  },
+  "vendor": {
+    "file": "claude-cli-2.1.292-approved.tar.gz",
+    "bytes": 110318926,
+    "sha256": "aa1cb6e9662c6b91bf9a9ba39195f0d5905f69c61762fa4e785a3944f5a69568",
+    "live_byte_read_owner": "unchanged official courier; not this driver"
+  },
+  "case_scope": "Actual approved aarch64 vendor install/reconcile through original Root/IMAGE channel; namespace-only, no vendor ELF execution.",
+  "case": "brain-cli-approved-installed",
+  "target": "test2",
+  "execute": false,
+  "current13_binding": {
+    "scripts/linux_gate.py": "133d7f7dafd29374e51dd48941449ae5c1f112a6a832c2e9aedb75d275cc6702",
+    "scripts/linux_si9_root_control.py": "57a64c85ed328502a1b0abe2a058958baf2dbfe8e60203408fd201394d8ba1cb",
+    "scripts/deploy/build_claude_bundle.py": "bc758690a3ecc75e810e8436bd288501e59a83c6d6b0ec2ebd7d86a269d318ef",
+    "scripts/deploy/verify_claude_bundle.py": "7df1eac3f6ffe53c398053ec51b0b9a34b5bc867dbaef2b442d4edb8a41a5a1a",
+    "deps/locks/safebox.lock": "3543514eb79cd5cc7a8631efc1b71f93b0e33c3cee69e63886ca13f76944f98d",
+    "deploy/router/supervisor.py": "6be4cdd907fe52eb545dc6dd3cb790f10fa7831f8f8e89d17c639c59d4d05c65",
+    "deploy/router/supervisor_image.py": "582ccd7eb011a3248f7b78ee3d4311f7bac83e210898829a2c9f9063b5ab50af",
+    "deploy/router/trader_release.py": "18fa2f70f7ccbbe121882b379676633b6b994a434497131da4cdcce76eefd678",
+    "deploy/router/release_manifest.py": "6cda1dd2ead52f852dfda20119e8307bddb205f0b1cdda5cb6bfc227be4d10bb",
+    "deploy/router/brain_cli_install.py": "00c29b13e4c6425e1fa4fd2ea0d2003cf543d35e92d07a7b9929c10036da271a",
+    "deploy/router/brain_root_policy.py": "d767df33e093fedd70660a5eacad77f2ef79f5e374dfa4beebb5dc2c2362087c",
+    "deploy/router/brain_spawn_helper.py": "dcd65b336a05a743b04a49bf26120e6c4677eaf475b716b66a711d7d7dec50e1",
+    "deploy/router/brain_account_homes.py": "1764b7a80251c7f4c377bcf7128c2201ee29dfbf349fc2fe5c4cd714a9aac9e8"
+  },
+  "Source0_positive_codec_available": true,
+  "review_reader_scope": "existing b21/31bd/24e/858 component source applicability; B/A still mandatory"
+}

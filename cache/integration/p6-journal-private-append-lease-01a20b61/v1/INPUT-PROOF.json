@@ -1,0 +1,17 @@
+{
+  "head": "e6da23e7697c4a26d212c474536696e50880c976",
+  "path": "src/trader/agent/brain/journal.py",
+  "before_sha256": "6704a611f935c7028ae66167597acbe7aca4dde97f0cfad1b2da38c2dae59bd6",
+  "proposed_one_hunk_after_sha256": "0bf7a89ff3b4185b7527ec96b03b2e4ccf9b9e31919f02853e3f8aa64db8a902",
+  "tracked_file_written": false,
+  "private_call_sites": [
+    "public append after _native_record",
+    "_day_for DayAnchorRecord",
+    "_checkpoint CheckpointRecordV2",
+    "_checkpoint CheckpointRecord"
+  ],
+  "source_shape_requires_review": "Preserve external/public validation, internal line bounds and checkpoint/digest failure behavior; stop if one-hunk removal drops a genuine sole guard",
+  "SafeBox_manifest343_build174_full348_member": false,
+  "native_source_consumer": "scripts/linux_trade_portal_control.py:228 dynamic source resource; current e6da diagnostic stays immutable",
+  "all_other_source_private_methods_domain_models_IO_fsync_flock_FD_clock_guards": "NO WRITE LEASE"
+}

@@ -1,0 +1,24 @@
+Traceback (most recent call last):
+  File "C:\Users\NSDAA\CRYPTO\.cache\integration\p6-default-native-control-01a20b61\v5-independent-e6da-diag-r3-producer\run_current_diagnostic.py", line 213, in <module>
+    main()
+    ~~~~^^
+  File "C:\Users\NSDAA\CRYPTO\.cache\integration\p6-default-native-control-01a20b61\v5-independent-e6da-diag-r3-producer\run_current_diagnostic.py", line 209, in main
+    print(json.dumps(run(args.label)))
+                     ~~~^^^^^^^^^^^^
+  File "C:\Users\NSDAA\CRYPTO\.cache\integration\p6-default-native-control-01a20b61\v5-independent-e6da-diag-r3-producer\run_current_diagnostic.py", line 165, in run
+    result: dict[str, object] = courier.run(
+                                ~~~~~~~~~~~^
+        q,
+        ^^
+    ...<4 lines>...
+        project_timing=timing.project_timing,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\NSDAA\CRYPTO\.cache\integration\p6-default-native-control-01a20b61\v5-independent-e6da-diag-r3-producer\native_courier.py", line 278, in run
+    raise primary
+  File "C:\Users\NSDAA\CRYPTO\.cache\integration\p6-default-native-control-01a20b61\v5-independent-e6da-diag-r3-producer\native_courier.py", line 206, in run
+    raise RuntimeError(  # noqa: TRY301 -- Preserve actual receipt failure before later result I/O.
+        "Original receipt/Gate failed; preserve original raw receipt and stdout"
+    )
+RuntimeError: Original receipt/Gate failed; preserve original raw receipt and stdout

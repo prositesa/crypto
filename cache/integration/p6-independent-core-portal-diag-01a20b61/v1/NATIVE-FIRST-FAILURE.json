@@ -1,0 +1,116 @@
+{
+  "status": "ACTUAL_HOST_PREPARATION_FAILURE_BEFORE_NATIVE_SUBJECT",
+  "label": "DIAG-P6-CORE-PORTAL-E6DA-TEST-20261125",
+  "source_head": "e6da23e7697c4a26d212c474536696e50880c976",
+  "target": "test",
+  "receipt_state": "TERMINAL",
+  "receipt_identity": "PROVEN_CLEAN_AND_UNCHANGED",
+  "child_exit": 1,
+  "first_error": "ModuleNotFoundError: No module named 'fcntl'",
+  "origin": {
+    "path": "scripts/linux_trade_portal_control.py",
+    "line": 13,
+    "native_only_use_owner": "_launch",
+    "native_only_use_lines": [
+      1046
+    ]
+  },
+  "source_order_proof": {
+    "_role_courier_inputs": [
+      8739
+    ],
+    "validate_root_role_run": [
+      8744
+    ],
+    "remote_precondition_census": [
+      8752
+    ],
+    "root_role_mkrun_command": [
+      8772
+    ],
+    "root_role_start_command": [
+      8779
+    ]
+  },
+  "native_subject_started": false,
+  "native_namespace_created": false,
+  "proof_basis": "Original Gate control-flow ordering and actual traceback; not an additional router observation. Original check_target and public before/after load SSH reads did execute.",
+  "original_native_jobs_started_field": "1 denotes host original Gate invocation, not native subject execution; raw record retained unchanged.",
+  "missing_original_native_records": [
+    "summary.json",
+    "result.json",
+    "creation.json",
+    "root-role.log",
+    "root-role-cleanup.log",
+    "precondition-census.json"
+  ],
+  "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P6-CORE-PORTAL-E6DA-TEST-20261125.zip",
+  "archive_sha256": "40ad71369387482b887dace92ad6cd5bfa847df93118b482e37406d179187bfd",
+  "archive_members": [
+    {
+      "name": "workflow/during-unmeasured-1.json",
+      "bytes": 102,
+      "sha256": "26cc3d4df997ad76f7bda8f055b0bd5c81c74598e5ea2270d92683673c6971c7",
+      "original_exact": true,
+      "receipt_semantic_exact": false
+    },
+    {
+      "name": "workflow/load-memory-after.json",
+      "bytes": 1633,
+      "sha256": "5aa156722693412ce2df73b1aaf0366238d294ad87e1cd12abdd077f39f17413",
+      "original_exact": true,
+      "receipt_semantic_exact": false
+    },
+    {
+      "name": "workflow/load-memory-before.json",
+      "bytes": 1634,
+      "sha256": "6f39ba17454f9ee5d15614168ae954d2763c72ddd2dbac6bb83e2c0081369208",
+      "original_exact": true,
+      "receipt_semantic_exact": false
+    },
+    {
+      "name": "workflow/operation.json",
+      "bytes": 6702,
+      "sha256": "312ffb14964b4fa39c098d5b6d51e6d3dbe44f86036f9329fc22f9ceaeeb85d6",
+      "original_exact": true,
+      "receipt_semantic_exact": false
+    },
+    {
+      "name": "linux-gate/receipt.json",
+      "bytes": 1199,
+      "sha256": "d6f8bc343cad98b03cff894ebb2b3655645ea7f0b4fdc76b6c3d9c1ca79ad220",
+      "original_exact": false,
+      "receipt_semantic_exact": true
+    },
+    {
+      "name": "receipts/DIAG-P6-CORE-PORTAL-E6DA-TEST-20261125.json",
+      "bytes": 1199,
+      "sha256": "d6f8bc343cad98b03cff894ebb2b3655645ea7f0b4fdc76b6c3d9c1ca79ad220",
+      "original_exact": true,
+      "receipt_semantic_exact": false
+    },
+    {
+      "name": "receipts/DIAG-P6-CORE-PORTAL-E6DA-TEST-20261125.stderr.txt",
+      "bytes": 2518,
+      "sha256": "9a67c6b87dc77edb3a2cfa43b2f37a5aca3ab166c4928d70ea7c2bd93d4ffcdd",
+      "original_exact": true,
+      "receipt_semantic_exact": false
+    },
+    {
+      "name": "receipts/DIAG-P6-CORE-PORTAL-E6DA-TEST-20261125.stdout.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "original_exact": true,
+      "receipt_semantic_exact": false
+    }
+  ],
+  "receipt_sha256": "d6f8bc343cad98b03cff894ebb2b3655645ea7f0b4fdc76b6c3d9c1ca79ad220",
+  "stderr_sha256": "9a67c6b87dc77edb3a2cfa43b2f37a5aca3ab166c4928d70ea7c2bd93d4ffcdd",
+  "gate_sha256": "133d7f7dafd29374e51dd48941449ae5c1f112a6a832c2e9aedb75d275cc6702",
+  "helper_sha256": "b90bbc9203cdbff13433f418621520cdaca9c2202f4828c84c2950c2ddffd88b",
+  "owned_freeze_retained": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P6-CORE-PORTAL-E6DA-TEST-20261125",
+  "retry_performed": false,
+  "tracked_source_changed": false,
+  "manual_cleanup_performed": false,
+  "whole_phase_or_native_acceptance": false
+}

@@ -25,7 +25,7 @@ for source_path, source_ref in union['source_equation'].items():
     assert g.runner(['git', '-C', str(ROOT), 'show', union['head'] + ':' + source_path]).stdout == g.runner(['git', '-C', str(ROOT), 'show', source_ref + ':' + source_path]).stdout
 import hashlib
 verified_code_head = union['head']
-for layer_key in ('p5_finite_observer_union', 'p5_three_concrete_repair_union', 'p5_causal_observer_union', 'p5_runtime_cause_repairs_union', 'p5_guard_codec_reservation_union'):
+for layer_key in ('p5_finite_observer_union', 'p5_three_concrete_repair_union', 'p5_causal_observer_union', 'p5_runtime_cause_repairs_union', 'p5_guard_codec_reservation_union', 'p5_detached_risk_event_union'):
     layer = continuation.get(layer_key)
     if layer is None:
         continue
@@ -98,6 +98,10 @@ if root_row:
         index, = [i for i, row in enumerate(current) if row.startswith('| P5-FILL-PROTECTION-20261124 |')]
         current.insert(index + 1, root_row[0])
     target.write_text(''.join(current), encoding='utf-8', newline='\n')
+else:
+    target = COORD / 'docs/HANDOFF.md'
+    current = target.read_text(encoding='utf-8').splitlines(keepends=True)
+    target.write_text(''.join(row for row in current if not row.startswith(sync_row)), encoding='utf-8', newline='\n')
 c.pipeline(COORD, 'docs: share current P5 evidence and automatic sync continuation', files, 'HEAD:main', g.runner, expected_head=before)
 main = g.git(COORD, 'rev-parse', 'HEAD')
 path = CANON / '.cache/integration/p5-continuity-20261124/current-v7.json'

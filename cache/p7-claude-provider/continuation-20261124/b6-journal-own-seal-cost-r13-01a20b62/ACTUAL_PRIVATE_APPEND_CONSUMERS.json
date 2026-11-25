@@ -1,0 +1,29 @@
+{
+  "product_sha256": "6704a611f935c7028ae66167597acbe7aca4dde97f0cfad1b2da38c2dae59bd6",
+  "actual_class_AST_private_callers": [
+    {
+      "caller": "append",
+      "line": 201,
+      "record_expression": "native"
+    },
+    {
+      "caller": "_day_for",
+      "line": 362,
+      "record_expression": "DayAnchorRecord(at_utc_ns=now, utc_day=day, previous_last_hash=previous_tip, previous_records=previous_count)"
+    },
+    {
+      "caller": "_checkpoint",
+      "line": 385,
+      "record_expression": "CheckpointRecord(at_utc_ns=now, utc_day=self._day, records=self._day_count, kind_counts=_kind_counts(self._counts), state_sha256=self._state_digest(tuple(self._entries)))"
+    },
+    {
+      "caller": "_checkpoint",
+      "line": 376,
+      "record_expression": "CheckpointRecordV2(at_utc_ns=now, utc_day=self._day, records=self._day_count, kind_counts=_kind_counts_v2(self._counts), state_sha256=self._state_digest(tuple(self._entries)))"
+    }
+  ],
+  "rg_brain_src_tests_direct_callers": "only these four actual src journal.py edges, no direct tests/unit/brain caller",
+  "source_contract": "normal ownership/private API; no runtime identity/origin/census protection",
+  "public_validation": "append passes only _native_record return; both other sites ordinary typed constructors",
+  "runtime_candidate": "UNRUN"
+}

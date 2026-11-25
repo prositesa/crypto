@@ -1,0 +1,117 @@
+{
+  "base": "545a809099f421c4051b9385b1c6bdb32b3a41ab",
+  "patch_sha256": "1f33577404fc4800ee4c7517f6f6652c2434c5dc4e2cc0d7a25ec2317296cc2c",
+  "isolated_index": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\b6-journal-own-seal-cost-r13-01a20b62\\apply-proof-final.index",
+  "inverse_full_index_byte_equal": true,
+  "payload_byte_equal": true,
+  "actual_worktree_index_untouched": true,
+  "commands": [
+    {
+      "command": [
+        "git",
+        "read-tree",
+        "545a809099f421c4051b9385b1c6bdb32b3a41ab"
+      ],
+      "exit": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 0,
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "ls-files",
+        "--stage"
+      ],
+      "exit": 0,
+      "stdout_sha256": "1080e33a34ebcc78d4aff83ae49beb392ac2a0ea5e410bfdc70f6cabb3e8dd44",
+      "stdout_bytes": 262074,
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "apply",
+        "--cached",
+        "--check",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\b6-journal-own-seal-cost-r13-01a20b62\\PREPARED_SOURCE2.full-index.patch"
+      ],
+      "exit": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 0,
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "apply",
+        "--cached",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\b6-journal-own-seal-cost-r13-01a20b62\\PREPARED_SOURCE2.full-index.patch"
+      ],
+      "exit": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 0,
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "show",
+        ":src/trader/agent/brain/journal.py"
+      ],
+      "exit": 0,
+      "stdout_sha256": "0bf7a89ff3b4185b7527ec96b03b2e4ccf9b9e31919f02853e3f8aa64db8a902",
+      "stdout_bytes": 16538,
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "show",
+        ":tests/unit/brain/test_journal_own_seal_cost_r13.py"
+      ],
+      "exit": 0,
+      "stdout_sha256": "c37e8b26524fb05b291cb2ee068dd31c5638edec54234cc6eaab7fc330cd465b",
+      "stdout_bytes": 3930,
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "apply",
+        "--cached",
+        "--reverse",
+        "--check",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\b6-journal-own-seal-cost-r13-01a20b62\\PREPARED_SOURCE2.full-index.patch"
+      ],
+      "exit": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 0,
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "apply",
+        "--cached",
+        "--reverse",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\b6-journal-own-seal-cost-r13-01a20b62\\PREPARED_SOURCE2.full-index.patch"
+      ],
+      "exit": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 0,
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "ls-files",
+        "--stage"
+      ],
+      "exit": 0,
+      "stdout_sha256": "1080e33a34ebcc78d4aff83ae49beb392ac2a0ea5e410bfdc70f6cabb3e8dd44",
+      "stdout_bytes": 262074,
+      "stderr": ""
+    }
+  ]
+}

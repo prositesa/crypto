@@ -1,0 +1,9 @@
+Traceback (most recent call last):
+  File "C:\Users\NSDAA\CRYPTO\.cache\p7-claude-provider\continuation-20261124\b6-journal-own-seal-cost-r13-01a20b62\run_old_source_diag.py", line 101, in <module>
+    jobs = running_jobs()
+  File "C:\Users\NSDAA\CRYPTO\.cache\p7-claude-provider\continuation-20261124\b6-journal-own-seal-cost-r13-01a20b62\run_old_source_diag.py", line 82, in running_jobs
+    require(alive is False or (alive is True and not overlap), "actual overlapping/uncertain job")
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\NSDAA\CRYPTO\.cache\p7-claude-provider\continuation-20261124\b6-journal-own-seal-cost-r13-01a20b62\run_old_source_diag.py", line 27, in require
+    raise RuntimeError(message)
+RuntimeError: actual overlapping/uncertain job

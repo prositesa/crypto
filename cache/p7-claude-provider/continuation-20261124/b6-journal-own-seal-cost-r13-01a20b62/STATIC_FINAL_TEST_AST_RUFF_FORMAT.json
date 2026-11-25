@@ -1,0 +1,30 @@
+{
+  "cwd": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p7-journal-ownseal-r13-01a20b62",
+  "test_sha256": "c37e8b26524fb05b291cb2ee068dd31c5638edec54234cc6eaab7fc330cd465b",
+  "AST": "GREEN",
+  "commands": [
+    {
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "check",
+        "--no-cache",
+        "tests/unit/brain/test_journal_own_seal_cost_r13.py"
+      ],
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "format",
+        "--check",
+        "tests/unit/brain/test_journal_own_seal_cost_r13.py"
+      ],
+      "exit": 0,
+      "stdout": "1 file already formatted\n",
+      "stderr": ""
+    }
+  ],
+  "Windows_product_execution": false
+}

@@ -1,0 +1,117 @@
+{
+  "scope": "local source lifecycle only; actual deployed environment and process activity not inferred from defaults",
+  "source": [
+    {
+      "path": ".cache/venues/venues.py",
+      "sha256": "cb4dd7297ebaee15c5c2765fb2a86e68ee7a339a23b215262c225fd75d83527e",
+      "excerpts": [
+        {
+          "first_line": 96,
+          "last_line": 109,
+          "text": "\nROOT = Path(os.environ.get(\"VENUES_ROOT\", \"/data/archive\"))\nRATE_BYTES_S = max(float(os.environ.get(\"VENUES_MBIT\", \"60\")), 0.1) * 1_000_000 / 8\nBYBIT_RPS = float(os.environ.get(\"VENUES_BYBIT_RPS\", \"3\"))  # gentle: the user chose the slow pace (2026-10-16)\nBYBIT_WORKERS = int(os.environ.get(\"VENUES_BYBIT_WORKERS\", \"2\"))\nOKX_RPS = float(os.environ.get(\"VENUES_OKX_RPS\", \"4\"))\nOKX_LIST_PER_S = 1 / 1.5\nOKX_FILES_PER_S = 2.0  # one file at a time, 0.5 s between files\nKRAKEN_RPS = float(os.environ.get(\"VENUES_KRAKEN_RPS\", \"1\"))  # kr-design RC-KR2, U-KR-12: 1/s, one connection\nKRAKEN_RPS_CAP = 1  # kr-design KC17: after any refusal, every later run paces Kraken at most this fast\nKRAKEN_WORKERS = 1\nSYNC_BUDGET_S = 20 * 3600  # kr-design RC-KR2: a venue's sync pass takes no new file after this\nRESERVE_SHARE = 0.10  # readme :169: 10 % of the disk stays free\nRESERVE_PAUSE_EXTRA = 20 * 10**9  # kr-design 6.4: below 10 % + 20 GB free no data file is written"
+        },
+        {
+          "first_line": 129,
+          "last_line": 130,
+          "text": "    return [v for v in VENUES if v in names]\n"
+        },
+        {
+          "first_line": 2233,
+          "last_line": 2270,
+          "text": "\ndef run_venue(ctx: Ctx, venue: str, mode: str) -> bool:\n    \"\"\"One venue's list, fetch or sync; True when a fetch or sync pass ended without a failure (then\n    manifests/<venue>.complete is written). Errors are logged, never raised: the other venues go on. A sync\n    takes no new file after SYNC_BUDGET_S; a list or fetch has no budget.\"\"\"\n    began = CLOCK.mono()\n    if mode == \"sync\":\n        with ctx.lock:\n            ctx.deadlines[venue] = began + SYNC_BUDGET_S\n    try:\n        counts = VENUE_RUNS[venue](ctx, mode)\n    except Blocked as exc:\n        log.error(\"%s: the venue refuses requests (%s); stopped until the next run\", venue, exc)\n        return False\n    except Exception as exc:  # noqa: BLE001 - one venue's failure must not stop the other or the loop\n        log.exception(\"%s %s failed: %s: %s\", venue, mode, type(exc).__name__, exc)\n        return False\n    if mode == \"list\":\n        for name, summary in counts.items():\n            line = f\"{venue} {name}: {json.dumps(summary, sort_keys=True) if summary else 'no summary'}\"\n            log.info(line)\n            print(line)\n        return True\n    bad = {name: {k: v for k, v in c.items() if k not in GOOD} for name, c in counts.items()}\n    bad = {name: c for name, c in bad.items() if c}\n    log.info(\n        \"%s %s finished in %.0f s: %s; %d requests, %.2f GB\", venue, mode, CLOCK.mono() - began, counts,\n        ctx.requests.get(venue, 0), ctx.bytes.get(venue, 0) / 1e9,\n    )\n    if bad:\n        log.warning(\"%s %s: not complete: %s (tried again next run)\", venue, mode, bad)\n        return False\n    if not complete_mark(venue).exists():\n        write_atomic(complete_mark(venue), f\"{utc_now()} {json.dumps(counts, sort_keys=True)}\\n\".encode())\n        log.info(\"%s: complete (%s)\", venue, complete_mark(venue).name)\n    return True\n\n"
+        },
+        {
+          "first_line": 2283,
+          "last_line": 2308,
+          "text": "def sync() -> dict[str, bool]:\n    \"\"\"Every enabled venue: a fresh listing (Bybit and Kraken universes, the last OKX days), then only the\n    files not yet held (new days, a month to seal, anything an earlier run missed).\"\"\"\n    log.info(\"sync starts\")\n    return run_venues(enabled_venues(), \"sync\")\n\n\ndef next_sync(now: float) -> float:\n    \"\"\"The next SYNC_AT_UTC after now (epoch seconds).\"\"\"\n    day = int(now // 86_400) * 86_400\n    target = day + SYNC_AT_UTC[0] * 3600 + SYNC_AT_UTC[1] * 60\n    return target if target > now else target + 86_400\n\n\ndef loop(work_lock) -> None:\n    while True:\n        now = CLOCK.now()\n        CLOCK.sleep(next_sync(now) - now)\n        fcntl.flock(work_lock, fcntl.LOCK_EX)  # waits while a fetch holds it\n        try:\n            write_pid(work_lock)\n            sync()\n        except Exception as exc:  # noqa: BLE001 - the loop must survive a failed night\n            log.error(\"sync failed: %s: %s\", type(exc).__name__, exc)\n        finally:\n            fcntl.flock(work_lock, fcntl.LOCK_UN)"
+        }
+      ]
+    },
+    {
+      "path": ".cache/venues/start-venues.sh",
+      "sha256": "685b46ca56df8166c77b7b4e7aa51bb86b8e14ab9219072994e1caa88e9cd7ac",
+      "excerpts": [
+        {
+          "first_line": 1,
+          "last_line": 8,
+          "text": "#!/bin/sh\n# Start the Bybit/OKX/Kraken history mirror (venues.py) in the background:\n#  - a fetch of every ENABLED venue whose manifests/<venue>.complete is missing (the first download, or\n#    one a restart cut off: it resumes and skips what is already verified), unless a venues process\n#    already holds <ROOT>/.venues.lock (a running fetch or sync does the same work);\n#  - the daily sync loop (16:00 UTC), unless it already runs (it holds <ROOT>/.venues-loop.lock).\n# Enabled venues: <ROOT>/venues.enabled (names separated by commas, spaces or lines); OKX only when the\n# file is missing (Bybit waits for the user's decision about its terms; Kraken runs only when named)."
+        },
+        {
+          "first_line": 57,
+          "last_line": 83,
+          "text": "    echo \"venues: fetch$missing started (pid $!)\"\n  fi\nfi\nif held \"$ROOT/.venues-loop.lock\"; then\n  echo \"venues: sync loop already running\"\nelse\n  nohup setsid \"$PY\" -I \"$APP\" loop >> \"$ROOT/venues.out\" 2>&1 < /dev/null &\n  echo \"venues: sync loop started (pid $!)\"\nfi"
+        }
+      ]
+    },
+    {
+      "path": ".cache/archive/mirror.py",
+      "sha256": "0af131498c8b443ca3899b8d7fa8f76d2c91fcc4aae33516e568d0c4afb0964c",
+      "excerpts": [
+        {
+          "first_line": 68,
+          "last_line": 68,
+          "text": "RATE_BYTES_S = float(os.environ.get(\"MIRROR_MBIT\", \"100\")) * 1_000_000 / 8"
+        },
+        {
+          "first_line": 92,
+          "last_line": 92,
+          "text": "# Symbols are upper-case ASCII, or CJK names that Binance lists as they are (for example the"
+        },
+        {
+          "first_line": 816,
+          "last_line": 837,
+          "text": "def next_sync(now: float) -> float:\n    \"\"\"The next SYNC_AT_UTC after now (epoch seconds).\"\"\"\n    day = int(now // 86_400) * 86_400\n    target = day + SYNC_AT_UTC[0] * 3600 + SYNC_AT_UTC[1] * 60\n    return target if target > now else target + 86_400\n\n\ndef loop(lock) -> None:\n    while True:\n        now = time.time()\n        time.sleep(next_sync(now) - now)\n        fcntl.flock(lock, fcntl.LOCK_EX)  # waits while a stage fetch holds it\n        try:\n            sync()\n        except Exception as exc:  # noqa: BLE001 - the loop must survive a bad night\n            log.error(\"sync failed: %s: %s\", type(exc).__name__, exc)\n        finally:\n            fcntl.flock(lock, fcntl.LOCK_UN)\n\n\ndef main() -> None:\n    ROOT.mkdir(parents=True, exist_ok=True)"
+        }
+      ]
+    },
+    {
+      "path": "scripts/public_market_history.py",
+      "sha256": "4207e1d5f1d0d606fbd5ac1286c2911ab41fcdc88856ff4de24a2ad49384b1af",
+      "excerpts": [
+        {
+          "first_line": 1,
+          "last_line": 5,
+          "text": "\"\"\"All-hours, free public archive continuation for the pinned live 50.\n\nLinux standalone entrypoint; no credentials, trading imports or archive deletion.\nBinance ZIPs remain compressed. Deribit DVOL pages are immutable gzip JSON.\n\"\"\""
+        },
+        {
+          "first_line": 43,
+          "last_line": 46,
+          "text": "HOSTS = {urllib.parse.urlsplit(url).netloc for url in (LIST_URL, GET_URL, DVOL_URL)}\nNS = \"{http://s3.amazonaws.com/doc/2006-03-01/}\"\nOWNER = \"public-market-history-v1\"\nCHUNK = 1024 * 1024"
+        },
+        {
+          "first_line": 1410,
+          "last_line": 1419,
+          "text": "def mirror_lease(root: Path) -> Iterator[None]:\n    \"\"\"Share the actual existing mirror.py archive-write lock, not just our lock.\"\"\"\n    with (root / \".lock\").open(\"a\", encoding=\"utf-8\") as lock:\n        try:\n            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)\n        except BlockingIOError as exc:\n            raise PausedError(\"existing archive mirror owns root/.lock; history waits\") from exc\n        yield\n\n"
+        },
+        {
+          "first_line": 1460,
+          "last_line": 1488,
+          "text": "def dvol_batch(\n    args: argparse.Namespace, http: HTTP, root: Path, state: Path, archive_remaining: int\n) -> bool:\n    dvol = DVOL(http, root, state, resolution=args.dvol_resolution)\n    target = utc_ms()\n    estimates = {currency: dvol.estimate(currency, target) for currency in (\"BTC\", \"ETH\")}\n    needed = archive_remaining + sum(\n        dvol.pending_estimate(currency, estimate) for currency, estimate in estimates.items()\n    )\n    space = capacity(root, needed)\n    # Samples are durable separately; the health report stays small and readable.\n    report(\n        state,\n        status=\"dvol-estimated\",\n        capacity=space,\n        estimates={\n            currency: {\n                key: value\n                for key, value in estimate.items()\n                if key not in {\"sample_request\", \"sample_response\"}\n            }\n            for currency, estimate in estimates.items()\n        },\n    )\n    complete = True\n    for currency in (\"BTC\", \"ETH\"):\n        report(state, status=\"dvol\", currency=currency)\n        dvol.sync(currency, target, max_pages=25 if args.command == \"loop\" else None)\n        complete = complete and dvol.current(currency, target)"
+        },
+        {
+          "first_line": 1513,
+          "last_line": 1516,
+          "text": "    dvol_complete = True\n    if args.command == \"loop\":\n        dvol_complete = dvol_batch(args, http, root, state, remaining)\n    return fetch_batch(args, http, root, state, rows, digest) and dvol_complete"
+        },
+        {
+          "first_line": 1526,
+          "last_line": 1565,
+          "text": ") -> None:\n    while not STOP.is_set():\n        try:\n            complete = cycle(args, http, root, state, symbols, inventory_sha)\n            phase = \"asof-pass-complete\" if complete else \"continuing\"\n            if args.command == \"fetch\" and complete:\n                phase = \"complete\"\n            tails = {}\n            for currency in (\"BTC\", \"ETH\"):\n                path = state / f\"dvol-{currency}-{args.dvol_resolution}-tail.json\"\n                if path.exists():\n                    tail = read_json(path)\n                    tails[currency] = {\n                        key: tail[key]\n                        for key in (\n                            \"observed_through\",\n                            \"pending_after\",\n                            \"known_missing\",\n                            \"final\",\n                            \"revision_coverage\",\n                            \"complete\",\n                            \"target\",\n                        )\n                    }\n            report(state, status=phase, dvol_tails=tails)\n            if args.command != \"loop\":\n                return\n            if complete:\n                wait(3600)\n        except PausedError as exc:\n            report(state, status=\"paused\", reason=str(exc))\n            if STOP.is_set() or args.command != \"loop\":\n                return\n            wait(60)\n        except (RefusedError, OSError, ValueError, ET.ParseError, HTTPException) as exc:\n            report(state, status=\"refused\", reason=str(exc))\n            LOG.exception(\"history preserved\")\n            if args.command != \"loop\":\n                raise\n            wait(600)"
+        },
+        {
+          "first_line": 1615,
+          "last_line": 1625,
+          "text": "        help=\"validated immutable seed, adopted only when the working plan is absent\",\n    )\n    parser.add_argument(\n        \"--bytes-per-second\",\n        type=int,\n        default=0,\n        help=\"serial ZIP byte rate; default 0 is unlimited\",\n    )\n    parser.add_argument(\n        \"--dvol-resolution\", choices=(\"1\", \"60\", \"3600\", \"43200\", \"1D\"), default=\"1\"\n    )"
+        }
+      ]
+    }
+  ],
+  "findings": {
+    "venues_schedule": "daily16:00UTC; pass can continue beyond night;20h sync budget; fetch command has no budget",
+    "venues_defaults": "shared60Mbit/s; Bybit3rps2workers; OKX4rps/files2s; Kraken1rps1worker",
+    "startup": "automatic fetch only for enabled venues missing their original complete marker; otherwise daily loop",
+    "new_public_history_scope": "Binance aggTrades plus Deribit DVOL; does not download Bybit/OKX/Kraken venue archives",
+    "new_public_history_policy": "all-hours/unlimited bytes default while retaining API/free-space/checkpoint/shutdown controls",
+    "completion_marker": "writes only if absent after successful pass; timestamp is not a latest-update clock"
+  }
+}

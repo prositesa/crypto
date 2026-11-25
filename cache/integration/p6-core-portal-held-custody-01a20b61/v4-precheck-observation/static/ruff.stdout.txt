@@ -1,0 +1,59 @@
+unused-method-argument: Unused method argument: `text`
+  --> .cache\integration\p6-core-portal-held-custody-01a20b61\v4-precheck-observation\diagnostic_selfcheck.py:56:21
+   |
+54 |         self.failure = failure
+55 |
+56 |     def write(self, text: str) -> int:
+   |                     ^^^^
+57 |         raise self.failure
+   |
+
+multiple-with-statements: Use a single `with` statement with multiple contexts instead of nested `with` statements
+  --> .cache\integration\p6-core-portal-held-custody-01a20b61\v4-precheck-observation\diagnostic_selfcheck.py:63:9
+   |
+61 |       def test_bounded_numeric_offender_precedes_original_refusal(self) -> None:
+62 |           output = io.StringIO()
+63 | /         with contextlib.redirect_stdout(output):
+64 | |             with self.assertRaisesRegex(ValueError, "ROOT_PROCESS_SINCE_CASE_UNRESOLVED"):
+   | |__________________________________________________________________________________________^
+65 |                   faulted_projection()
+66 |           rows = [json.loads(line) for line in output.getvalue().splitlines()]
+   |
+help: Combine `with` statements
+
+boolean-positional-value-in-call: Boolean positional value in function call
+  --> .cache\integration\p6-core-portal-held-custody-01a20b61\v4-precheck-observation\diagnostic_selfcheck.py:69:52
+   |
+67 |         self.assertEqual(len(rows), 1)
+68 |         self.assertEqual(rows[0]["phase"], "UNRESOLVED_ROOT_LIFETIME_AT_READ")
+69 |         self.assertIs(rows[0]["observation_only"], True)
+   |                                                    ^^^^
+70 |         self.assertEqual(
+71 |             set(rows[0]["process"]),
+   |
+
+boolean-positional-value-in-call: Boolean positional value in function call
+  --> .cache\integration\p6-core-portal-held-custody-01a20b61\v4-precheck-observation\diagnostic_selfcheck.py:79:61
+   |
+77 |         self.assertEqual(rows[0]["process"]["uid"], actual["credentials"]["Uid"])
+78 |         self.assertEqual(rows[0]["process"]["gid"], actual["credentials"]["Gid"])
+79 |         self.assertIs(rows[0]["process"]["pidfd_terminal"], False)
+   |                                                             ^^^^^
+80 |
+81 |     def test_evidence_write_failure_retains_original_refusal(self) -> None:
+   |
+
+multiple-with-statements: Use a single `with` statement with multiple contexts instead of nested `with` statements
+  --> .cache\integration\p6-core-portal-held-custody-01a20b61\v4-precheck-observation\diagnostic_selfcheck.py:83:9
+   |
+81 |       def test_evidence_write_failure_retains_original_refusal(self) -> None:
+82 |           failure = OSError("OWN_CONTROL_EVIDENCE_WRITE_FAILURE")
+83 | /         with contextlib.redirect_stdout(FailingEvidenceStream(failure)):
+84 | |             with self.assertRaisesRegex(ValueError, "ROOT_PROCESS_SINCE_CASE_UNRESOLVED") as result:
+   | |____________________________________________________________________________________________________^
+85 |                   faulted_projection()
+86 |           cause = result.exception.__cause__
+   |
+help: Combine `with` statements
+
+Found 5 errors.

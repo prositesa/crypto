@@ -1,0 +1,17 @@
+{
+  "label": "other-venues-user-status-20261125-074027",
+  "ssh_exit": 124,
+  "observer_sha256": "fb33a339702df255d8b9626465573dce68a130d6d6afa9d43ad39e9ebfd533b3",
+  "readonly": true,
+  "provider_calls": false,
+  "remote_test_or_mutation": false,
+  "command": [
+    "C:/Windows/System32/OpenSSH/ssh.exe",
+    "-o",
+    "BatchMode=yes",
+    "-o",
+    "ConnectTimeout=20",
+    "trader@172.31.0.2",
+    "timeout -k 2 35 /data/recorder/venv/bin/python -I -"
+  ]
+}

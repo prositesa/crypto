@@ -1,0 +1,132 @@
+{
+  "head": "e379c2d07905d1d5e20f5fb135d6d48e434e78cc",
+  "status": "CLOSED0_WORKFLOW_REVIEW_ONLY",
+  "findings": [],
+  "recorded_utc": "2026-11-25T07:40:51.317118+00:00",
+  "reviewer": "/root/fullspeed_integrated_review",
+  "scope": "Same integrated workflow, head/review/qualification-prefix metadata rebind only; no functional review or runtime replay.",
+  "reused_workflow_review": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\oi-recovery-20261125\\metadata-activation-review.json",
+    "sha256": "1891e4e4d30d635df398ead4d5699a85fb588c4d1f36cf01f4dc2a63d66b2b7f",
+    "head": "9ecbf8f825b7daa0e9c61ccbfa5da49897a65efb",
+    "status": "CLOSED0_WORKFLOW_REVIEW_ONLY",
+    "unchanged": true
+  },
+  "source_review": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\oi-recovery-20261125\\review-e379c2.json",
+    "sha256": "2e1fd9399eac373e4e20f54c37e89dfb2f1ac32bdd31841ba77f5b087e73b477",
+    "head": "e379c2d07905d1d5e20f5fb135d6d48e434e78cc",
+    "status": "CLOSED0_SOURCE_REVIEW_ONLY"
+  },
+  "archive": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\oi-recovery-20261125\\prepared-9ecbf8",
+    "index_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\oi-recovery-20261125\\prepared-9ecbf8\\archive-index.json",
+    "index_sha256": "64339aad250d1498f387e77b3df556a0933c8a458556ef3e06e9b9086a8d64e4",
+    "verified_members": [
+      {
+        "path": "public_release_receipts.candidate.py",
+        "sha256": "38df6cb95d1ef94e2fa3e8f341d0bd0282e15aba87c6a36fe71b06e5e2f683f7"
+      },
+      {
+        "path": "manifest.candidate.json",
+        "sha256": "fb728a2e6ac50645d3dab6651de8a83cd01efe53d44b7c23b2608c611095ba10"
+      },
+      {
+        "path": "qualified-release.pending.json",
+        "sha256": "304da12434360df431dc48da921aff2f0764674c2ab04871d253d362082090f9"
+      },
+      {
+        "path": "metadata-candidate-proof.json",
+        "sha256": "abc9fb3a6e8711b9ab15865520c95bd38e40cfe5fbef2c0d4d203fb92aafc1ea"
+      },
+      {
+        "path": "metadata-activation-review.json",
+        "sha256": "1891e4e4d30d635df398ead4d5699a85fb588c4d1f36cf01f4dc2a63d66b2b7f"
+      },
+      {
+        "path": "review-9ecbf8.json",
+        "sha256": "c31f4239d9a9934c82870fb7f1d94d6477baa5ff7c60dcb57bf87ff83cd52b24"
+      }
+    ],
+    "all6_saved_hashes_match": true,
+    "canonical_historical_reports_equal_archived_bytes": true
+  },
+  "rebind": {
+    "pending_changed_fields": [
+      "$.qualified_head",
+      "$.qualifications[0]",
+      "$.qualifications[1]",
+      "$.qualifications[2]",
+      "$.qualifications[3]",
+      "$.review.path",
+      "$.review.sha256"
+    ],
+    "proof_changed_fields": [
+      "$.head",
+      "$.pending_release_sha256"
+    ],
+    "pending_release_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\oi-recovery-20261125\\qualified-release.pending.json",
+    "pending_release_sha256": "084aa412dcd5b7979bd490c87d2af0bf96c402b3bd4bf0a610089bd7b7c22b3d",
+    "proof_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\oi-recovery-20261125\\metadata-candidate-proof.json",
+    "proof_sha256": "3058f283c6d5e56a5ee3f7ce347808a1e744c314bb9237d5a106ce52ab98ac99",
+    "qualifications": [
+      ".cache/integration/qualifications/QUAL-OI-E379C2-X86-A/result.json",
+      ".cache/integration/qualifications/QUAL-OI-E379C2-X86-B/result.json",
+      ".cache/integration/qualifications/QUAL-OI-E379C2-NATIVE-A/result.json",
+      ".cache/integration/qualifications/QUAL-OI-E379C2-NATIVE-B/result.json"
+    ],
+    "all11_payload_hashes_and_order_held": true,
+    "status_prepared_only_and_merged_commit_null_held": true
+  },
+  "unchanged_bindings": {
+    "workflow_files": {
+      "prepare_oi_metadata.py": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\_wf\\recorder-health-20261125\\prepare_oi_metadata.py",
+        "sha256": "59393862433d65c34e09a4ba84f6279ef22356126470c6a3137047bf643b3676"
+      },
+      "activate_oi_metadata.py": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\_wf\\recorder-health-20261125\\activate_oi_metadata.py",
+        "sha256": "1fea70c5f3195fd098a26cf7687f73df5515fc120b9f22559c80c30fe44801c1"
+      },
+      "capture_oi_runtime.py": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\_wf\\recorder-health-20261125\\capture_oi_runtime.py",
+        "sha256": "4d7926d76149afd1534f453ccd26cae85c0a363bf32f4366d5ac52d95352ecae"
+      },
+      "oi_runtime_observation.py": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\_wf\\recorder-health-20261125\\oi_runtime_observation.py",
+        "sha256": "d44690df64b15f18ab2f3c2521c5336d18b04171b4a3ca76b1b9cb0de5ae3718"
+      }
+    },
+    "candidate_guard_sha256": "38df6cb95d1ef94e2fa3e8f341d0bd0282e15aba87c6a36fe71b06e5e2f683f7",
+    "candidate_manifest_sha256": "fb728a2e6ac50645d3dab6651de8a83cd01efe53d44b7c23b2608c611095ba10",
+    "original_guard_sha256": "225bffd07de8993ed41ec379099c235f2716e5d337b7687c31169c21b3c1e312",
+    "original_manifest_sha256": "d5d66eae94f585f42c154fa911179f3732cfb15a3cd0a198ae550421cd11b3df",
+    "official_sync_state_sha256": "3e8c85a88a46addb1671972b2d8a698e30fab47166196ae8c44b9c8751b3ba73",
+    "selected_deploy_order": [
+      "restart_tape_recorder",
+      "tape_recorder"
+    ],
+    "unselected_existing_entries_held": 19,
+    "abandoned_unactivated_caller": {
+      "archived_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\oi-recovery-20261125\\unactivated-retry-caller.py",
+      "sha256": "056f4fe2f3728f7bb827d8ca44375003a3cc23a6ae31d864b2db5b67f798417e",
+      "disposition_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\oi-recovery-20261125\\unactivated-retry-caller-disposition.json",
+      "disposition_sha256": "4a23a81113f9f0f631efa4c41d2d2e8b9cc2ce2f51c276af6103e74539e90f90",
+      "original_active_path_absent_verified": true,
+      "executed": false,
+      "production_changed": false,
+      "historical_finding": {
+        "id": "META-OI-R1",
+        "title": "Optional retry wrapper could lose an admitted activation child",
+        "detail": "Its Popen preceded x-mode process-receipt allocation/write, with no finally joining the admitted child on a receipt I/O failure or interruption. Such an error could let activation continue without the caller retaining its terminal result.",
+        "resolution": "Entire optional wrapper removed from the active workflow and archived byte-exact without execution. No retry-wrapper child process is used by the approved direct activation path."
+      }
+    }
+  },
+  "acceptance_limits": [
+    "Reuses the unchanged guarded direct activation workflow, original shared lock and exactly-once original official dispatcher reviewed in metadata1891.",
+    "This report grants no qualification/merge/runtime/deployment credit. All four exact E379 x86/test3 A/B qualifications and ordinary merge remain required before activation.",
+    "Reviewer did not execute preparer, guard, activator, product tests, SSH, runtime observation or deployment.",
+    "Historical9ec source and metadata reports were not rewritten; E379 source report was not modified."
+  ]
+}

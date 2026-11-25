@@ -1,0 +1,48 @@
+{
+  "head": "e379c2d07905d1d5e20f5fb135d6d48e434e78cc",
+  "status": "CLOSED0_WORKFLOW_REVIEW_ONLY",
+  "findings": [],
+  "kind": "METADATA_POSTDEPLOYMENT_CHECKER_REVIEW_NOT_RUNTIME_ACCEPTANCE",
+  "recorded_utc": "2026-11-25T07:54:52.842727+00:00",
+  "reviewer": "/root/fullspeed_integrated_review",
+  "scope": "Same integrated OI workflow extension. Read-only source/schema/claim review of the supplied metadata-only postdeployment checker and usage; no execution.",
+  "bindings": {
+    "checker": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\_wf\\recorder-health-20261125\\verify_oi_deployment.py",
+      "sha256": "5343b7d69335d18d19a611131a463aa3418d00b804f92dfbbdf7e771a3259b7c"
+    },
+    "usage": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\_wf\\recorder-health-20261125\\verify_oi_deployment.usage.json",
+      "sha256": "f371649b8e23c591df2746fe480593a4c420c8f3d04b488d68cc3170496138a6"
+    },
+    "unchanged_observer": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\_wf\\recorder-health-20261125\\oi_runtime_observation.py",
+      "sha256": "d44690df64b15f18ab2f3c2521c5336d18b04171b4a3ca76b1b9cb0de5ae3718"
+    },
+    "closed_source_review": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\oi-recovery-20261125\\review-e379c2.json",
+      "sha256": "2e1fd9399eac373e4e20f54c37e89dfb2f1ac32bdd31841ba77f5b087e73b477"
+    },
+    "closed_activation_rebind_review": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\oi-recovery-20261125\\metadata-activation-review-e379c2.json",
+      "sha256": "019138b53ae92137915f598a332299b00bf8c7a17b7c5e32e765aca33655b4ac"
+    }
+  },
+  "assessment": [
+    "Checker has no SSH, provider request, product import or deployment action. It reads supplied JSON/optional real helper stdout and exclusively creates a new bounded-result metadata receipt.",
+    "Requires an actual returned integer0 dispatcher result, exact selected helper+tape command/order, matching release head/merge/qualified status and the SHA of the actual activation-bound before packet. Root separately binds real SSH and qualification receipts; JSON validity alone is explicitly not that proof.",
+    "Requires both post-read deployed Python SHAs to equal the qualified release and a different positively observed tape identity with exact UID/argv/standalone session, stable birth recheck and the same actual exclusive lifetime-lock inode resource.",
+    "All four BTC/ETH OI+taker samples require strict timestamp and file-byte advance, matching finite nonnegative provider row fields and the intended activation-relative lower bound preObserved-600000ms; supplied provider stamps are bounded above by postObserved+300000ms. There is no post-read five-minute freshness demand.",
+    "All six comparisons are explicitly limited to the fixed4096-byte prefix hashes and nonshrinking files. Growing shorter old files are honestly not proved by the available observer hashes. Actual diagnostic sample sizes exceed4096.",
+    "Four sidecars require matching oldlatest+1, truthful half-open29-day policy metadata, documented30-day reference and entire_interval_proven_unavailable=false. Readback/mtime ordering is labeled with the qualified code-path basis and explicitly does not claim a replayed per-write fsync trace.",
+    "Known seven public plus five XV slots are compared only from supplied positive process/FLOCK identities. Changes, missing proof and incomplete supplied counts remain explicit, with no process-absence or global-census inference.",
+    "Missing actual helper physical-join stdout is UNOBSERVED_IN_SUPPLIED_STDOUT. A new positive owner is not falsely substituted for an old-PID physical-join witness.",
+    "Status and limitations describe stored recovery only. They leave instantaneous/private positions, whole historical-file preservation beyond prefixes, complete backfill/history/feed coverage and whole-phase acceptance open."
+  ],
+  "acceptance_limits": [
+    "This is review closure only, not a run of the checker or a positive deployment acceptance receipt.",
+    "Root may use this checker only with actual activation-bound before/actual successful postdeploy packets and original official result/release after all four final-head GREEN qualifications, ordinary merge and official deployment.",
+    "No synthetic packets, product tests, gates, source edits, SSH, provider calls or deployment were performed by reviewer.",
+    "Existing source and activation review artifacts were preserved byte-identically."
+  ]
+}

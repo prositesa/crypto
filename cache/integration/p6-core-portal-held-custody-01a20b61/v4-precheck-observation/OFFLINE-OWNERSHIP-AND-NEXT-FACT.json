@@ -1,0 +1,58 @@
+{
+  "status": "OFFLINE_OWNERSHIP_NOT_ESTABLISHED_ONE_SPECIFIC_PUBLIC_FACT_PROPOSED_NO_READ_GRANT",
+  "actual_measured_row": {
+    "pid": 5645,
+    "birth": 32703047,
+    "ppid": 69,
+    "pgid": 5645,
+    "session": 5645,
+    "uid": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "gid": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "pidfd_terminal": false
+  },
+  "raw_result_sha256": "770e75c0b390baa85802719d1439c47b58c1d0d4bfa1ca6674cade9c5ff32ca9",
+  "measured_source_contracts": [
+    {
+      "source": "66488808ed24257d6cdec9c03cad1c82d576f023/scripts/linux_gate.py",
+      "lines": "3809-3850,3908-3913",
+      "fact": "RouterTarget test fixed root@172.31.0.3:22; ssh_argv selects thattarget and command. No session/lifetime receipt or remotePID binding."
+    },
+    {
+      "source": "66488808ed24257d6cdec9c03cad1c82d576f023/scripts/linux_gate.py",
+      "lines": "5931-5974,5979-6001",
+      "fact": "RouterLink.remote invokes WindowsOpenSSH through _router_process. Host Popen PID exists internally but no remotePID/PPID/birth or SSHsession is observed/archived."
+    },
+    {
+      "source": "66488808ed24257d6cdec9c03cad1c82d576f023/scripts/linux_gate.py",
+      "lines": "6101-6111",
+      "fact": "check_target does one separate remote command, then observation driver calls remote for program. Their interval alone does not prove which targetRoot process belongs to which operation."
+    },
+    {
+      "source": "v4-precheck-observation/native_disposition.py::process_projection",
+      "fact": "Exact observer ancestry comparison is present, but refusal output currently omits corresponding ancestry row and supplementaryGroups comparison. Existing raw output cannot establish whether rejected5645 was an observer ancestor with some differing numeric status field, or a differentRoot process."
+    }
+  ],
+  "conclusion": "Neither verifiedsshd/infra nor knownhost-owned lifetime can be inferred offline. Guard correctly remainsHOLD. No exemption change proposed.",
+  "one_concrete_next_observation": {
+    "same_fixed_context": "One unchanged open/guard/close precheck-only observation on664/test/e694/dev19ino23074372 under existing Root-in-test authority, after bounded diagnostic delta review/RootONEgrant. Never execute/resources/cleanup.",
+    "only_new_target_fact_read": "Existing proc_record(5645) once (realpidfd/procstat/status/procstat association), fixed expectedstart_ticks32703047. Keep currenttimer/profile/boot/ns/sourceguards and freshcheck afterread. No alternatePID override.",
+    "only_new_output_from_already_captured_facts": "Alongside the current offending row, emit current observer PID/birth, existing before/after numeric ancestry PID/birth chain, and the corresponding captured ancestor row for that offendingPID (or explicitABSENT_FROM_CHAIN); include fixed-field equality flags and supplementaryGroups counts/equality only, no arbitrary payload. No additional /proc reads needed for these ancestry facts.",
+    "bounded_fields": "state,pid,ppid,pgid,session,start_ticks,UID4,GID4,pidfd_terminal; ancestry max64 alreadyexisting, noGroups values required; groupcounts/equality only. Fixed5645 result maybeABSENT/OBSERVED/UNOBSERVED; observed differentbirth explicitlyPID_REUSED_NOT_32703047.",
+    "proves": "Whether exact5645/32703047 lifetime is still live atthisread or absent/reused/uncertain; whether the current rejectedrecord is the same pid+birth in currentobserver ancestry and which already-read numeric field blocks full equality.",
+    "does_not_prove": "Absence after priorcall does not prove originalownership, verifiedinfra, originalchildretirement or an automaticcleanupgrant. A Rootprocess outsidecurrentobserverancestry remainsUNKNOWN. No diagnostics alone relax strictcurrentguards.",
+    "no_reads": "Noexe/cmdline/env/privateFDtargets/socket/keys/payload/backend",
+    "no_actions": "Nosignals/restart/capschange/flockrecordoverwrite/deletion/native/effectretry/targetborrow/newGateCLI"
+  },
+  "source_files_changed_for_this_proposal": [],
+  "extra_target_read_or_SSH_performed": false
+}

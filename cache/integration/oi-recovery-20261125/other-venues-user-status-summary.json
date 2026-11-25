@@ -1,0 +1,182 @@
+{
+  "assembled_utc": "2026-11-25T07:41:55.893980+00:00",
+  "fresh_observer": {
+    "label": "other-venues-user-status-20261125-074027",
+    "ssh_exit": 124,
+    "observer_sha256": "fb33a339702df255d8b9626465573dce68a130d6d6afa9d43ad39e9ebfd533b3",
+    "readonly": true,
+    "provider_calls": false,
+    "remote_test_or_mutation": false,
+    "command": [
+      "C:/Windows/System32/OpenSSH/ssh.exe",
+      "-o",
+      "BatchMode=yes",
+      "-o",
+      "ConnectTimeout=20",
+      "trader@172.31.0.2",
+      "timeout -k 2 35 /data/recorder/venv/bin/python -I -"
+    ]
+  },
+  "current_history_completion": "UNKNOWN: bounded observer timed out without stdout; no second SSH issued",
+  "historical_reference": {
+    "source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\public-market-20261124\\archive-live-1795486699858.json",
+    "observed_utc": "2026-11-24T02:18:19.858000+00:00",
+    "meaning": "Bybit/Kraken monthly sealing and venues fetch were observable then; this is not current completion proof"
+  },
+  "last_saved_live": {
+    "source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\oi-recovery-20261125\\user-history-20261125-073639.json",
+    "sha256": "bf9e86a7e4bff19c39d95ed60ed7fe8576c95ee6ee4c5ec696954cac4d27e96b",
+    "observed_utc": "2026-11-25T10:36:43.824413+03:00",
+    "today_files": {
+      "bybit": {
+        "bytes": 328463603,
+        "age_s": 0.078
+      },
+      "okx": {
+        "bytes": 385797168,
+        "age_s": 0.088
+      },
+      "kraken-btc-eth": {
+        "bytes": 72020200,
+        "age_s": 0.029
+      },
+      "kraken-other": {
+        "bytes": 207961786,
+        "age_s": 0.029
+      }
+    }
+  },
+  "last_saved_public_liquidations": {
+    "source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\okx-margin-reload-20261125\\production-postdeploy-live.json",
+    "sha256": "26688bea89d55f76e7499bca7fe5f9d6978f467709006b39949230a34a7c67dd",
+    "observed_utc": "2026-11-25T03:32:54.285000+00:00",
+    "areas": {
+      "bybit/linear": {
+        "catalogue": {
+          "receive_utc": "2026-11-25T03:31:50.463000+00:00",
+          "source_timestamps_utc": [],
+          "published_scope": null,
+          "complete_market_coverage": false
+        },
+        "connection_attempt": {
+          "receive_utc": "2026-11-25T03:16:39.140000+00:00",
+          "source_timestamps_utc": [],
+          "published_scope": null,
+          "complete_market_coverage": false
+        },
+        "subscribed": {
+          "receive_utc": "2026-11-25T03:16:40.541000+00:00",
+          "source_timestamps_utc": [],
+          "published_scope": null,
+          "complete_market_coverage": false
+        },
+        "liquidations": {
+          "receive_utc": "2026-11-25T03:32:39.530000+00:00",
+          "source_timestamps_utc": [
+            "2026-11-25T03:32:39.390000+00:00"
+          ],
+          "published_scope": "Bybit subscribed contracts",
+          "complete_market_coverage": false
+        },
+        "heartbeat": {
+          "receive_utc": "2026-11-25T03:32:38.877000+00:00",
+          "source_timestamps_utc": [],
+          "published_scope": null,
+          "complete_market_coverage": false
+        }
+      },
+      "bybit/inverse": {
+        "catalogue": {
+          "receive_utc": "2026-11-25T03:31:50.776000+00:00",
+          "source_timestamps_utc": [],
+          "published_scope": null,
+          "complete_market_coverage": false
+        },
+        "connection_attempt": {
+          "receive_utc": "2026-11-25T03:16:39.463000+00:00",
+          "source_timestamps_utc": [],
+          "published_scope": null,
+          "complete_market_coverage": false
+        },
+        "subscribed": {
+          "receive_utc": "2026-11-25T03:16:40.954000+00:00",
+          "source_timestamps_utc": [],
+          "published_scope": null,
+          "complete_market_coverage": false
+        },
+        "heartbeat": {
+          "receive_utc": "2026-11-25T03:32:34.019000+00:00",
+          "source_timestamps_utc": [],
+          "published_scope": null,
+          "complete_market_coverage": false
+        }
+      },
+      "okx/all": {
+        "connection_attempt": {
+          "receive_utc": "2026-11-25T03:16:37.584000+00:00",
+          "source_timestamps_utc": [],
+          "published_scope": null,
+          "complete_market_coverage": false
+        },
+        "subscribed:SWAP": {
+          "receive_utc": "2026-11-25T03:16:39.141000+00:00",
+          "source_timestamps_utc": [],
+          "published_scope": null,
+          "complete_market_coverage": false
+        },
+        "subscribed:FUTURES": {
+          "receive_utc": "2026-11-25T03:16:39.141000+00:00",
+          "source_timestamps_utc": [],
+          "published_scope": null,
+          "complete_market_coverage": false
+        },
+        "subscribed:MARGIN": {
+          "receive_utc": "2026-11-25T03:16:39.142000+00:00",
+          "source_timestamps_utc": [],
+          "published_scope": null,
+          "complete_market_coverage": false
+        },
+        "subscribed:OPTION": {
+          "receive_utc": "2026-11-25T03:16:39.142000+00:00",
+          "source_timestamps_utc": [],
+          "published_scope": null,
+          "complete_market_coverage": false
+        },
+        "heartbeat": {
+          "receive_utc": "2026-11-25T03:32:38.159000+00:00",
+          "source_timestamps_utc": [],
+          "published_scope": null,
+          "complete_market_coverage": false
+        },
+        "liquidations:SWAP": {
+          "receive_utc": "2026-11-25T03:32:29.837000+00:00",
+          "source_timestamps_utc": [
+            "2026-11-25T03:32:27.563000+00:00"
+          ],
+          "published_scope": "OKX sampled public feed",
+          "complete_market_coverage": false
+        },
+        "liquidations:FUTURES": {
+          "receive_utc": "2026-11-25T03:17:59.843000+00:00",
+          "source_timestamps_utc": [
+            "2026-11-24T02:15:48.557000+00:00"
+          ],
+          "published_scope": "OKX sampled public feed",
+          "complete_market_coverage": false
+        }
+      }
+    },
+    "kraken": {
+      "path": "/data/tape/kraken/trades/2026-11-25.jsonl",
+      "bytes": 17488899,
+      "mtime_epoch_ms": 1795577590882,
+      "latest_receive_ms_in_bounded_tail": 1795577590884,
+      "tail_rows": 2606,
+      "trade_types": {
+        "fill": 2597,
+        "partialLiquidation": 9
+      }
+    }
+  },
+  "qualification": "Current live-recording evidence from10:36Riyadh saved packet; liquidation examples from06:32Riyadh prior packet; no claim all historical data or all liquidation events complete."
+}

@@ -1,0 +1,72 @@
+{
+  "status": "STATIC_RED",
+  "checks": [
+    {
+      "tool": "ruff",
+      "exit": 1,
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-core-portal-host-import-01a20b61\\pyproject.toml",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-held-custody-01a20b61\\v4-precheck-observation\\diagnostic_selfcheck.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-held-custody-01a20b61\\v4-precheck-observation\\namespace_mechanics.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-held-custody-01a20b61\\v4-precheck-observation\\native_disposition.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-held-custody-01a20b61\\v4-precheck-observation\\native_prefix_retirement.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-held-custody-01a20b61\\v4-precheck-observation\\native_readonly_probe.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-held-custody-01a20b61\\v4-precheck-observation\\observe_precheck_once.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-held-custody-01a20b61\\v4-precheck-observation\\projection_selfcheck.py"
+      ]
+    },
+    {
+      "tool": "format",
+      "exit": 0,
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-core-portal-host-import-01a20b61\\pyproject.toml",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-held-custody-01a20b61\\v4-precheck-observation\\diagnostic_selfcheck.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-held-custody-01a20b61\\v4-precheck-observation\\namespace_mechanics.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-held-custody-01a20b61\\v4-precheck-observation\\native_disposition.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-held-custody-01a20b61\\v4-precheck-observation\\native_prefix_retirement.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-held-custody-01a20b61\\v4-precheck-observation\\native_readonly_probe.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-held-custody-01a20b61\\v4-precheck-observation\\observe_precheck_once.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-held-custody-01a20b61\\v4-precheck-observation\\projection_selfcheck.py"
+      ]
+    },
+    {
+      "tool": "mypy",
+      "exit": 0,
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "mypy",
+        "--strict",
+        "--config-file",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-core-portal-host-import-01a20b61\\pyproject.toml",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-held-custody-01a20b61\\v4-precheck-observation\\mypy-cache",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-held-custody-01a20b61\\v4-precheck-observation\\diagnostic_selfcheck.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-held-custody-01a20b61\\v4-precheck-observation\\namespace_mechanics.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-held-custody-01a20b61\\v4-precheck-observation\\native_disposition.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-held-custody-01a20b61\\v4-precheck-observation\\native_prefix_retirement.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-held-custody-01a20b61\\v4-precheck-observation\\native_readonly_probe.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-held-custody-01a20b61\\v4-precheck-observation\\observe_precheck_once.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-held-custody-01a20b61\\v4-precheck-observation\\projection_selfcheck.py"
+      ]
+    }
+  ],
+  "files": {
+    "diagnostic_selfcheck.py": "55b9be28fedab13faca740fdb98fc8130e29c69357aea64cca2cd5203311f45a",
+    "namespace_mechanics.py": "ea3eba0ba26309281bd9457aad488e3701ece1f900dafb10375143b11eb6c034",
+    "native_disposition.py": "8cc4e0d660cc7bb54dbcbff440691b11d5baab1e0118b3a048a1709e3cc9b52f",
+    "native_prefix_retirement.py": "31a70d0d7e7f207060be9e38892ac30a0eec459a77f2ccfcc3857c6faf2dd86e",
+    "native_readonly_probe.py": "8aefd811237026869604318e8427b59661ed316b60a89c1fa7b764f637774b77",
+    "observe_precheck_once.py": "d12c51ae1407271f974c211e3d447a2a2449aa4d9c6fd6397979cbe7f0d52742",
+    "projection_selfcheck.py": "e31aebe468ffcdf40418390bf507ee8fdb1f02825a879b23f198063ef7dadd71"
+  },
+  "runtime_or_PLAN_or_SSH": false
+}

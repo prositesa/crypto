@@ -1,0 +1,35 @@
+{
+  "clean_pushed_head": "5db8185d1d8c6878578c60db7db053f3e17c8235",
+  "source_review_runtime_head": "f61aef160395fed4664d93942af875241104dca2",
+  "base": "73768959738008a3ae79e310128c6d67f3198fbf",
+  "only_code_paths": [
+    "tests/unit/deploy/test_brain_spawn_helper.py",
+    "scripts/linux_si9_root_control.py",
+    "tests/unit/deploy/test_brain_b6_worker_failure_report.py"
+  ],
+  "all_tracked_delta": [
+    "M\tdocs/HANDOFF.md",
+    "M\tdocs/spec/lessons.md",
+    "M\tdocs/spec/mistakes-ledger.md",
+    "M\tscripts/linux_si9_root_control.py",
+    "A\ttests/unit/deploy/test_brain_b6_worker_failure_report.py",
+    "M\ttests/unit/deploy/test_brain_spawn_helper.py"
+  ],
+  "post_runtime_docs_only": [
+    "M\tdocs/HANDOFF.md",
+    "M\tdocs/spec/lessons.md",
+    "M\tdocs/spec/mistakes-ledger.md"
+  ],
+  "source_sha256": {
+    "tests/unit/deploy/test_brain_spawn_helper.py": "3c29d843d83d5e1c83fd9e933c2c21f139e863c0f77c17ea811b8e5834d19a66",
+    "scripts/linux_si9_root_control.py": "0c831813e80164bc5ba0a127c0c1d6ba6ec6011d3721660c366ce28a2149b566",
+    "tests/unit/deploy/test_brain_b6_worker_failure_report.py": "ecaa678e4cef744f53542d74cb2ef4ff930d5cb5aa5ec3296fecdfb6cc277da7"
+  },
+  "all_other_tracked_paths_held": true,
+  "fixture_original_function_hunk_proof": "SOURCE3_SCOPE_GUARD.json",
+  "Root_only_literal_proof": "ROOT_PIN_LITERAL_PROOF.json",
+  "writer_source_custody": "ALL3 RETURNED; no active writer remains",
+  "effective_custody": "P6 EXCLUSIVELY for ALL3 after subsequent explicit Root release of new test",
+  "historical_docs_return": "5db recorded shared2P6/newtestRootP7 at original return; Root subsequently released newtest as described in ROOT_CURRENT_CUSTODY_DECISION.json; no history rewritten",
+  "native737_incident": "held/unknown; this task has no effects or native/SSH/retire/retry grant"
+}

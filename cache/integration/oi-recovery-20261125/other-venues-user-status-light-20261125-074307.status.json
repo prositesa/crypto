@@ -1,0 +1,20 @@
+{
+  "label": "other-venues-user-status-light-20261125-074307",
+  "ssh_exit": 0,
+  "observer_sha256": "aa532ff17f0a09eda38ed2439515be5449da89abfb709b7b80bfb68d568dfd38",
+  "readonly": true,
+  "provider_calls": false,
+  "remote_test_or_mutation": false,
+  "command": [
+    "C:/Windows/System32/OpenSSH/ssh.exe",
+    "-o",
+    "BatchMode=yes",
+    "-o",
+    "ConnectTimeout=20",
+    "trader@172.31.0.2",
+    "timeout -k 2 35 /data/recorder/venv/bin/python -I -"
+  ],
+  "prior_hang_localization": "UNKNOWN: first observer emitted only at completion, stdout empty. Its broad summary glob, manifest/ledger parsing and compressed chunks are all excluded here. This observer publishes each exact path before reading.",
+  "packet_sha256": "ee4889390addd1deaabc70b483dc041e337f82f35ddab889ac47e7778df5a8bf",
+  "packet": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\oi-recovery-20261125\\other-venues-user-status-light-20261125-074307.json"
+}

@@ -1,0 +1,85 @@
+{
+  "status": "ONE_ROOT_EXECUTED_PRECHECK_OBSERVATION_REFUSED_ACTUAL_ROOT_ROW_CAPTURED_TARGET_HELD",
+  "executed_by": "ParentRoot once, not re-executed bychild",
+  "actual_operation": {
+    "purpose": "PRECHECK_READ_ONLY_NOT_EFFECT_OR_NATIVE_CASE_ACCEPTANCE",
+    "started_utc": "2026-11-25T07:50:32.672900+00:00",
+    "ended_utc": "2026-11-25T07:50:34.608742+00:00",
+    "exit": 1,
+    "source_held": true,
+    "program_sha256": "7931fb6f6896dfbd49d218101d90f9a7f381d393563ed1786144b9e7657cf0aa",
+    "native_case_or_phase_GREEN": false,
+    "error_type": null
+  },
+  "actual_native_rows": [
+    {
+      "observation_only": true,
+      "owner_birth": 31614909,
+      "phase": "UNRESOLVED_ROOT_LIFETIME_AT_READ",
+      "process": {
+        "gid": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "pgid": 5645,
+        "pid": 5645,
+        "pidfd_terminal": false,
+        "ppid": 69,
+        "session": 5645,
+        "start_ticks": 32703047,
+        "uid": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "purpose": "EXPLICIT_FAILED_CASE_DISPOSITION_NOT_CASE_GREEN",
+      "run": "DIAG-P6-CORE-PORTAL-6648-TEST-20261125--role-e694271f3aa3007d33c21f979a0425bc"
+    },
+    {
+      "effect_attempted": false,
+      "error": "ROOT_PROCESS_SINCE_CASE_UNRESOLVED",
+      "error_type": "ValueError",
+      "phase": "PRECHECK_ONLY_REFUSED",
+      "purpose": "EXPLICIT_FAILED_CASE_DISPOSITION_NOT_CASE_GREEN",
+      "run": "DIAG-P6-CORE-PORTAL-6648-TEST-20261125--role-e694271f3aa3007d33c21f979a0425bc"
+    }
+  ],
+  "source_head": "66488808ed24257d6cdec9c03cad1c82d576f023",
+  "source_tree": "d7aab2ffee5aa658d8e09a8a3f2db4a027f85304",
+  "source_held": true,
+  "archive": {
+    "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\READ-P6-E694-PRECHECK-ROOT-20261125.zip",
+    "sha256": "e2fc5e36f7c6ffd02f03dc0362f5218d3a630cc4a57ac685fd6f3887be278837"
+  },
+  "CRC_unique_members": 6,
+  "all_workflow_bytes_equal_archive": true,
+  "offending_row": {
+    "gid": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "pgid": 5645,
+    "pid": 5645,
+    "pidfd_terminal": false,
+    "ppid": 69,
+    "session": 5645,
+    "start_ticks": 32703047,
+    "uid": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "offending_row_runtime_classification": "UNRESOLVED_ROOT_SINCE_CASE_NOT_KNOWN_OWNED_OR_INFRA",
+  "native_entry": "run_precheck onlyopen/guard/close, noresource/execute/retain_marker/destructivecalls",
+  "effect_executed": false,
+  "current_marker_prefix_DATA_metadata": "UNOBSERVED_AFTER_CURRENT_PRECHECK_NO_EXTRA_READ",
+  "additional_SSH_retry_signals_or_native": false
+}

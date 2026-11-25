@@ -1,0 +1,36 @@
+{
+  "allowed_native_entry_calls": [
+    "open",
+    "guard",
+    "close"
+  ],
+  "authority": "Existing user-authorized manual Root custody work in Phase6 dedicated test container, AGENTS rule6/12 and ROOT-IN-TEST-CONTAINERS-20261123",
+  "command": [
+    "C:/Python314/python.exe",
+    "-I",
+    "-B",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-held-custody-01a20b61\\v4-precheck-observation\\observe_precheck_once.py",
+    "--execute"
+  ],
+  "decision": "AUTHORIZE_EXACTLY_ONE_PRECHECK_ONLY_NUMERIC_OBSERVATION",
+  "default_after_result": "HOLD pending actual facts; no retry or cleanup authority from successful guard alone",
+  "forbidden": [
+    "execute",
+    "resources",
+    "retain_marker",
+    "deletion",
+    "chmod",
+    "chown",
+    "signals",
+    "effect_retry",
+    "native_case"
+  ],
+  "manifest_sha256": "6ef934f86e63877228f3c95e8e9c987f5ee0b27255e8dfdbdab13fd2894a4d85",
+  "previous_effect_grant": "CONSUMED_ONCE_REFUSED_PRECHECK; no reuse",
+  "program_sha256": "7931fb6f6896dfbd49d218101d90f9a7f381d393563ed1786144b9e7657cf0aa",
+  "purpose": "Measure actual Root PID/birth rejected by same original firstguard; no inferred ownership",
+  "review_sha256": "7a9dcca49d0e2059d73979e351bd6de36b00898073ae23eabffff24efbc29b66",
+  "run": "DIAG-P6-CORE-PORTAL-6648-TEST-20261125--role-e694271f3aa3007d33c21f979a0425bc",
+  "source_head": "66488808ed24257d6cdec9c03cad1c82d576f023",
+  "target": "test/172.31.0.3"
+}

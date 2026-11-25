@@ -1,0 +1,13 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+{"actual_uid": 1000, "scope": "Changed numeric evidence and primary/secondary custody only", "facts_sha256": "62da7862b2469dfba5ac0c6cfeca6f03a3614d80346e0aec0f34c1f81507ee3e", "native_profile_or_product_or_effect": false}
+test_bounded_numeric_offender_precedes_original_refusal (__main__.DiagnosticControls.test_bounded_numeric_offender_precedes_original_refusal) ... ok
+test_evidence_write_failure_retains_original_refusal (__main__.DiagnosticControls.test_evidence_write_failure_retains_original_refusal) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.001s
+
+OK
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-25T07:45:23.121068+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 61988, "steps": {"snapshot": {"exit": 0, "seconds": 112.0, "tail": "{\"files\": 2888, \"directories\": 213, \"skipped\": 0}", "files": 2888, "directories": 213, "skipped": 0}, "install": {"exit": 0, "seconds": 2.6, "tail": ""}, "run": {"exit": 0, "seconds": 0.5, "tail": ""}}}
+GREEN DIAG-P6-E694-PRECHECK-DIAGNOSTIC-6648-X86-20261125: run

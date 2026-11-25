@@ -1,0 +1,15 @@
+router QUAL-OI-E379C2-NATIVE-B: root@172.31.0.5:/data/test-runs/QUAL-OI-E379C2-NATIVE-B-20261125T074136Z, 2525 files, job pytest-B, target test3 (trader-test3 at root@172.31.0.5), logs .cache/linux-gate/QUAL-OI-E379C2-NATIVE-B/run-0001
+===== install: /data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /data/test-runs/QUAL-OI-E379C2-NATIVE-B-20261125T074136Z/B/work
+===== pytest-B: /data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /data/s/B/report-pytest-B.json --basetemp=/data/s/B/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/architecture tests/unit/deploy/test_tape_recorder_restart.py tests/unit/scaffold/test_tape_statistics_recovery.py
+........................................................................ [  5%]
+........................................................................ [ 10%]
+........................................................................ [ 15%]
+........................................................................ [ 20%]
+........................................................................ [ 25%]
+........................................................................ [ 30%]
+........................................................................ [ 35%]
+........................................................................ [ 40%]
+........................................................................ [ 45%]
+........................................................................ [ 50%]
+........................................................................ [ 55%]
+........................................................................ [ 60%]

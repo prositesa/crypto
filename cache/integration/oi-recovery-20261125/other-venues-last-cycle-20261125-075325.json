@@ -1,0 +1,71 @@
+{
+  "label": "other-venues-last-cycle-20261125-075325",
+  "ssh_exit": 0,
+  "observer_sha256": "0c504f0bbb3db9f85b422da880ff654e363faf29a7aff5b02a3b1c063a75b3b7",
+  "readonly": true,
+  "provider_calls": false,
+  "remote_test_or_mutation": false,
+  "command": [
+    "C:/Windows/System32/OpenSSH/ssh.exe",
+    "-o",
+    "BatchMode=yes",
+    "-o",
+    "ConnectTimeout=20",
+    "trader@172.31.0.2",
+    "timeout -k 2 35 /data/recorder/venv/bin/python -I -"
+  ],
+  "observed_started_utc": "2026-11-25T07:53:29.248264+00:00",
+  "observed_finished_utc": "2026-11-25T07:53:29.308350+00:00",
+  "path": "/data/archive/venues.log",
+  "file_bytes": 2346111,
+  "bounded_tail_bytes": 1048471,
+  "limit": 1048576,
+  "tail_sha256": "54521b5fc01a12f59e13252161ab8f4918cdb2109ac775a742cd31c6b83f7c62",
+  "mtime_utc": "2026-11-24T21:01:24.349092+00:00",
+  "stable_at_read": true,
+  "first_sample_line": "2026-10-20 22:10:46,195 INFO venue-bybit bybit open_interest_1h: 7620/32677 files {'ok': 7620}, 698809 requests, 9432 s",
+  "last_sample_line": "2026-11-24 21:01:24,356 INFO venue-kraken kraken sync finished in 18084 s: {'funding_1h': {'skip': 8259, 'ok': 503, 'sealed': 90}, 'klines_1m': {'skip': 13983, 'ok': 444, 'sealed': 85}, 'oi_5m': {'skip': 13321, 'ok': 444, 'sealed': 85}, 'liqvol_1h': {'skip': 10677, 'ok': 392, 'sealed': 85}, 'liqvol_1m': {'skip': 3815, 'ok': 2118, 'sealed': 84}, 'mark_1m': {'skip': 1938, 'sealed': 46, 'ok': 1374}, 'index_1m': {'skip': 2024, 'sealed': 48, 'ok': 1420}}; 18022 requests, 0.42 GB",
+  "venues": {
+    "bybit": {
+      "finished_lines_in_sample": 6,
+      "latest_finished_lines": [
+        "2026-11-24 13:39:58,558 INFO venue-bybit bybit fetch finished in 56 s: {'klines_1m': {'skip': 40618, 'sealed': 2, 'ok': 2}, 'funding': {'skip': 40622}, 'open_interest_1h': {'skip': 40622}}; 44 requests, 0.00 GB",
+        "2026-11-24 16:19:29,277 INFO venue-bybit bybit sync finished in 1169 s: {'klines_1m': {'skip': 40622, 'ok': 831}, 'funding': {'skip': 40622, 'ok': 831}, 'open_interest_1h': {'skip': 40622, 'ok': 831}}; 3349 requests, 0.03 GB"
+      ],
+      "warning_error_lines_in_sample": 295,
+      "latest_warning_error_lines": [
+        "2026-11-24 02:25:41,063 WARNING ThreadPoolExecutor-0_1 bybit/klines_1m/KMNOUSDT/KMNOUSDT-1m-2026-10.csv.gz: ApiError: bybit code 10016 (svc error: Get kline failed) for https://api.bybit.com/v5/market/kline?category=linear&symbol=KMNOUSDT&interval=1&start=1792627200000&end=1792687199999&limit=1000",
+        "2026-11-24 02:25:47,064 WARNING ThreadPoolExecutor-0_1 bybit/klines_1m/KOUSDT/KOUSDT-1m-2026-10.csv.gz: ApiError: bybit code 10016 (svc error: Get kline failed) for https://api.bybit.com/v5/market/kline?category=linear&symbol=KOUSDT&interval=1&start=1792627200000&end=1792687199999&limit=1000",
+        "2026-11-24 02:35:53,018 WARNING ThreadPoolExecutor-0_0 bybit/klines_1m/XPUSDT/XPUSDT-1m-2026-11-04.csv.gz: ApiError: bybit code 10016 (svc error: Get kline failed) for https://api.bybit.com/v5/market/kline?category=linear&symbol=XPUSDT&interval=1&start=1793750400000&end=1793810399999&limit=1000",
+        "2026-11-24 02:38:09,055 WARNING ThreadPoolExecutor-0_1 bybit/klines_1m/YFIUSDT/YFIUSDT-1m-2026-11-15.csv.gz: ApiError: bybit code 10016 (svc error: Get kline failed) for https://api.bybit.com/v5/market/kline?category=linear&symbol=YFIUSDT&interval=1&start=1794700800000&end=1794760799999&limit=1000",
+        "2026-11-24 07:37:52,205 WARNING venue-bybit bybit fetch: not complete: {'klines_1m': {'failed': 4}} (tried again next run)"
+      ]
+    },
+    "okx": {
+      "finished_lines_in_sample": 3,
+      "latest_finished_lines": [
+        "2026-11-23 23:13:07,382 INFO venue-okx okx sync finished in 6281 s: {'candles_1m': {'skip': 1877, 'ok': 18}, 'funding': {'skip': 1769, 'ok': 18}, 'open_interest_1d': {'skip': 6846, 'ok': 516, 'nodata': 1}, 'open_interest_1h': {'skip': 921, 'sealed': 499, 'ok': 11604, 'nodata': 23}}; 20876 requests, 0.22 GB",
+        "2026-11-24 16:03:25,165 INFO venue-okx okx sync finished in 205 s: {'candles_1m': {'skip': 1895, 'ok': 1}, 'funding': {'skip': 1787, 'ok': 1}, 'open_interest_1d': {'skip': 7363}, 'open_interest_1h': {'skip': 13047, 'ok': 531}}; 539 requests, 0.01 GB"
+      ],
+      "warning_error_lines_in_sample": 3,
+      "latest_warning_error_lines": [
+        "2026-10-22 22:32:52,948 WARNING venue-okx okx funding patch: okx code 50025 (Number of instFamilyList values exceeds the maximum limit of 5) for https://www.okx.com/api/v5/public/market-data-history?module=3&instType=SWAP&instFamilyList=1INCH-USDT%2CAAVE-USDT%2CADA-USDT%2CAGLD-USDT%2CALGO-USDT%2CALPHA-USDT%2CANC-USDT%2CANT-USDT%2CATOM-USDT%2CAVAX-USDT&dateAggrType=monthly&begin=1633017600000&end=1633017600000; tried again next run",
+        "2026-11-23 21:30:19,096 WARNING venue-okx okx funding patch: okx code 50025 (Number of instFamilyList values exceeds the maximum limit of 5) for https://www.okx.com/api/v5/public/market-data-history?module=3&instType=SWAP&instFamilyList=1INCH-USDT%2CAAVE-USDT%2CADA-USDT%2CAGLD-USDT%2CALGO-USDT%2CALPHA-USDT%2CANC-USDT%2CANT-USDT%2CATOM-USDT%2CAVAX-USDT&dateAggrType=monthly&begin=1633017600000&end=1633017600000; tried again next run",
+        "2026-11-24 16:01:04,669 WARNING venue-okx okx funding patch: okx code 50025 (Number of instFamilyList values exceeds the maximum limit of 5) for https://www.okx.com/api/v5/public/market-data-history?module=3&instType=SWAP&instFamilyList=1INCH-USDT%2CAAVE-USDT%2CADA-USDT%2CAGLD-USDT%2CALGO-USDT%2CALPHA-USDT%2CANC-USDT%2CANT-USDT%2CATOM-USDT%2CAVAX-USDT&dateAggrType=monthly&begin=1633017600000&end=1633017600000; tried again next run"
+      ]
+    },
+    "kraken": {
+      "finished_lines_in_sample": 3,
+      "latest_finished_lines": [
+        "2026-10-23 03:20:54,693 INFO venue-kraken kraken sync finished in 18004 s: {'funding_1h': {'skip': 7317, 'ok': 830}, 'klines_1m': {'skip': 13376, 'ok': 652}, 'oi_5m': {'skip': 12714, 'ok': 652}, 'liqvol_1h': {'skip': 10656, 'ok': 468}, 'liqvol_1m': {'ok': 966, 'skip': 2406}, 'mark_1m': {'skip': 2406, 'ok': 498}, 'index_1m': {'skip': 2526, 'ok': 506}}; 17358 requests, 0.42 GB",
+        "2026-11-24 21:01:24,356 INFO venue-kraken kraken sync finished in 18084 s: {'funding_1h': {'skip': 8259, 'ok': 503, 'sealed': 90}, 'klines_1m': {'skip': 13983, 'ok': 444, 'sealed': 85}, 'oi_5m': {'skip': 13321, 'ok': 444, 'sealed': 85}, 'liqvol_1h': {'skip': 10677, 'ok': 392, 'sealed': 85}, 'liqvol_1m': {'skip': 3815, 'ok': 2118, 'sealed': 84}, 'mark_1m': {'skip': 1938, 'sealed': 46, 'ok': 1374}, 'index_1m': {'skip': 2024, 'sealed': 48, 'ok': 1420}}; 18022 requests, 0.42 GB"
+      ],
+      "warning_error_lines_in_sample": 0,
+      "latest_warning_error_lines": []
+    }
+  },
+  "scope": "Readonly ONE exact known log tail<=1MiB; no provider request, process or directory census, product test or mutation. Completion means the recorded planned pass, not all source history.",
+  "saved_tail_sha256": "54521b5fc01a12f59e13252161ab8f4918cdb2109ac775a742cd31c6b83f7c62",
+  "saved_tail_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\oi-recovery-20261125\\other-venues-last-cycle-20261125-075325.venues-tail.txt",
+  "tail_byte_identity": true
+}

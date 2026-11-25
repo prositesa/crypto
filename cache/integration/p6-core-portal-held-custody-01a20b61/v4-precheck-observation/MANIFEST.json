@@ -1,0 +1,51 @@
+{
+  "status": "PRECHECK_ONLY_STATIC7_GREEN_LINUX_CHANGED_DIAGNOSTIC2_GREEN_ROOT_ONE_OBSERVATION_PENDING",
+  "source_head": "66488808ed24257d6cdec9c03cad1c82d576f023",
+  "target": "test",
+  "run": "DIAG-P6-CORE-PORTAL-6648-TEST-20261125--role-e694271f3aa3007d33c21f979a0425bc",
+  "dev": 19,
+  "ino": 23074372,
+  "label": "READ-P6-E694-PRECHECK-ROOT-20261125",
+  "native_program_sha256": "7931fb6f6896dfbd49d218101d90f9a7f381d393563ed1786144b9e7657cf0aa",
+  "native_program_bytes": 98810,
+  "original_transport_chars": 30767,
+  "files": {
+    "diagnostic_selfcheck.py": "382a491d8c88d87b06de90e505dc6990459199e2792790eda23b4ed2c80118ac",
+    "namespace_mechanics.py": "ea3eba0ba26309281bd9457aad488e3701ece1f900dafb10375143b11eb6c034",
+    "native_disposition.py": "8cc4e0d660cc7bb54dbcbff440691b11d5baab1e0118b3a048a1709e3cc9b52f",
+    "native_prefix_retirement.py": "31a70d0d7e7f207060be9e38892ac30a0eec459a77f2ccfcc3857c6faf2dd86e",
+    "native_readonly_probe.py": "8aefd811237026869604318e8427b59661ed316b60a89c1fa7b764f637774b77",
+    "observe_precheck_once.py": "d12c51ae1407271f974c211e3d447a2a2449aa4d9c6fd6397979cbe7f0d52742",
+    "projection_selfcheck.py": "e31aebe468ffcdf40418390bf507ee8fdb1f02825a879b23f198063ef7dadd71"
+  },
+  "retained_public_archive_sha256": "6f491709785f0f885f08390172bef41df7d56836e3848ae68de9f81023c2ba36",
+  "probe_dependency": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-held-custody-01a20b61\\v3-root-scope-read\\native_readonly_probe.py",
+    "sha256": "8aefd811237026869604318e8427b59661ed316b60a89c1fa7b764f637774b77"
+  },
+  "namespace_dependency": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-held-custody-01a20b61\\v3-r2-worker\\original_namespace_source.txt",
+    "sha256": "b7519fe93791142f15030c8dac57ca589a842decf7725d8e305e118bc2cfca84"
+  },
+  "actual_initial_facts_sha256": "90785e55c673de1520146af4398c3ea0b7147aac845100009506832c8397f035",
+  "actual_root_read_facts_sha256": "62da7862b2469dfba5ac0c6cfeca6f03a3614d80346e0aec0f34c1f81507ee3e",
+  "actual_first_effect_refusal_sha256": "58b444fce95889fb5ebd5f6226da26ec5b6b51e405f6a9d7bb1a055769afeb5e",
+  "retained_refusal_archive_sha256": "b16adf7603a0d05f9ee2322a51d86ca6a9282faa53353208112fd4965ee29286",
+  "native_entry": "run_precheck",
+  "native_entry_owner_calls": [
+    "open",
+    "guard",
+    "close"
+  ],
+  "all_original_FixedDisposition_methods_AST_held": true,
+  "never_execute_resources_destructive_or_retain_marker": true,
+  "diagnostic_delta": "Only bounded numeric offendingrow emit before original ROOTSINCE refusal; same predicate and primaryerror retained if evidencewrite fails",
+  "static_sha256": "f92e32e7c6f66833c0373cf1b1564d4a255e0e78bf32216bac3cbf0043dd1b69",
+  "source_delta_sha256": "3d88df37b9ce12aea67513cf8428b5fe912bdb848d5e9130a720d8de48165645",
+  "control_result_sha256": "9f51f2581c4dde5f247ee743d9ad2f42b9403011d18b8e965d14951f39a46302",
+  "control_archive_sha256": "921e8d8fd336487cd295b5fbc9dd85ee2b79ca3f266dd1f6fe39581f8fe114d0",
+  "unchanged7_13_28_not_replayed": true,
+  "remote_or_effect_executed": false,
+  "Root_review_and_ONE_observation_grant_pending": true,
+  "cleanup_native_retry_qualification_phase_grant": false
+}

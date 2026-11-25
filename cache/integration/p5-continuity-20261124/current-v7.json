@@ -1,5 +1,5 @@
 {
-  "p5_root_head": "3f5933ff63d54a713b3590c970a5cb68fcd99284",
+  "p5_root_head": "3eed15a03bc21fa1c1f626cdcc15292705921e4f",
   "data_owner_head": "dec6305e791170b097dbfa04de80a59f1baac929",
   "data_qualified_source": "654a9acf81603ea25c2e8361561ce9ef74d70dc0",
   "data_input_archive": "73b4cf74645a174d1f89c226904d118a77e9bfbe5d1b69d6ba1d063bbb3d4d4e",
@@ -12,13 +12,13 @@
   "p5_current_block": "X86 verified cover-or-flat owed under5s; native generic plan STALE_MARKET_DATA beforefill after initialTX2. Errorcontrol cleanup masks body. Specific plan/consume cause pending measurement.",
   "user_last_status_answer": "Several hours at least, may extend to tomorrow; no guaranteed ETA. Continue Phase5 complete scope.",
   "phase_acceptance": false,
-  "next": "Actual full frozen static and SAME independent source review; then changed original Fill x86/P5test3. All18OPEN.",
+  "next": "Disjoint actual debt lifecycle and historical lookup/replay repairs under exact source contracts; no masking/partial ACK/cache/deadline lift. All18OPEN.",
   "data_pr215": "MERGED eeb128686af553cd57e9e501e917c648a0c6364d verified",
   "data_input_retired": "archive73b4cf74/readback2519/sharedcleanupverified",
   "data_deploy": "SUCCESS official R4 attempt17/exit0; all8 selfchecks; exact8remoteSHA/sixactualOSFLOCK workerpairs/newstoredstream+ratio progress verified through14:23UTC",
   "p5_financial_source": "9615cbd6b75d95ee028d145960230a5864ae071c / product073fd085c37f4dde74d0836b60bba77615215c2d",
   "p5_financial_review": "Exactec2 SAME source C0fc2a6b26; source only, original runtime diagnostics RED",
-  "main_pointer_head": "28495d2ca36723e0fc8151bb0d8b14052067acc3",
+  "main_pointer_head": "cec8af7319d29dfc0a0397ec95e29c28f5cc53a0",
   "data_deploy_queue": ".cache/integration/public-market-20261124/official-deploy-654a-r4-queue.json",
   "p5_financial_source_owner": "public_history completed clean8f519/allleasesreleased; no source job",
   "p5_financial_integrated": "9615+controlledcrossc5af into Rootd43 ordinarily, C0bb30/guardd117/causal2550 bounded; fullcombined qualificationOPEN",
@@ -29,7 +29,7 @@
   "data_deploy_queue_started": "2026-11-24T13:14:22.241835+00:00",
   "data_deploy_session": "76691 TERMINAL EXIT0; no active Root data queue",
   "p5_next_source": "Coretest-only initialSETTING_LEVERAGE SYSTEM capture +exacthot-substage spans; claim/sync/C0/static beforeRootruntime, no sourceperffix/Clock/safety change",
-  "updated_utc": "2026-11-25T07:36:47.703489+00:00",
+  "updated_utc": "2026-11-25T07:51:38.176687+00:00",
   "p5_guard_collection": "f5fe exact shared affected x86B71GREEN/2.30s/A[]/archive6694fc1f/clean+ownedfreezeremoved; exact test974422ef releasedP6; no source/product waiver",
   "last_normal_sync": "70501 TERMINAL LOCK_HELD; no bypass",
   "core_baseline_capture": {
@@ -113,7 +113,7 @@
   "p5_carrier_pr": {
     "number": 216,
     "url": "https://github.com/prositesa/crypto/pull/216",
-    "head": "3f5933ff63d54a713b3590c970a5cb68fcd99284",
+    "head": "3eed15a03bc21fa1c1f626cdcc15292705921e4f",
     "draft": true,
     "merged": false,
     "mergeable_observed": false,
@@ -205,11 +205,11 @@
       "retirement_cycle_evidence": true,
       "archive": "aaca84063ae286691e06ab20cce0bec4e8d7e652a5e3aa4b60bddba59452cf8f"
     },
-    "all_terminal": false,
+    "all_terminal": true,
     "all_owned_cleanup": true,
     "qualifying": false
   },
-  "p5_live_runtime_jobs": 2,
+  "p5_live_runtime_jobs": 0,
   "p5_current_A66": {
     "label": "P5-CURRENT-ca81e1-A",
     "head": "ca81e128c7c1bef6424b0896d84cce84eaa309b0",
@@ -16256,14 +16256,54 @@
   },
   "p5_checkpoint_own_full_runs": {
     "head": "76bcee2c7f081e849f8bc66247e1505c9fa92fee",
-    "state": "RUNNING_ORIGINAL_DIRECTED_DIAGNOSTICS",
+    "state": "ALL_TERMINAL_ARCHIVED_OWNED_CLEANUP",
     "labels": [
       "DIAG-P5-OWN-76bcee-B",
       "DIAG-P5-OWN-76bcee-NB"
     ],
-    "sessions": {
-      "B": 92296,
-      "NB": 55816
+    "sessions": {},
+    "receipts": {
+      "B": {
+        "label": "DIAG-P5-OWN-76bcee-B",
+        "exit": 1,
+        "archive_sha256": "ee51d48cf6dd09e809a4bae4195aabab76814baa01dc3f66d4832a3922a21fe6",
+        "outcomes": {
+          "failed": 1
+        },
+        "runner_seconds": 32.3,
+        "failures": [
+          {
+            "id": "tests/unit/service/test_native_paper_fill_protection.py::test_delayed_fill_reaches_durable_cover_or_flat",
+            "kind": "failed",
+            "fingerprint": "22571c2bb96fe43beeaf34dfec5a8e2c5a3f38af84e60a312a29e97b11224e79",
+            "lines": [
+              "E   assert False",
+              "E    +  where False = all(<generator object test_delayed_primary_fill_is_observed_and_protected_before_market_ack.<locals>.run.<locals>.<genexpr> at 0x?>)"
+            ]
+          }
+        ],
+        "owned_frozen_removed": true
+      },
+      "NB": {
+        "label": "DIAG-P5-OWN-76bcee-NB",
+        "exit": 1,
+        "archive_sha256": "a705172e598c694bd86b8807e6452cc1e6e23cf0c095fefc740dc9d092dd4245",
+        "outcomes": {
+          "failed": 1
+        },
+        "runner_seconds": 103.9,
+        "failures": [
+          {
+            "id": "tests/unit/service/test_native_paper_fill_protection.py::test_delayed_fill_reaches_durable_cover_or_flat",
+            "kind": "failed",
+            "fingerprint": "a33b4687319057acd6cae9408278f0456a3c949f1092aec792fa6d31a7a27727",
+            "lines": [
+              "E   trader.risk.memory_store.InvalidCommit: PAPER_PROTECTION_VERIFIED_COVER_OR_FLAT_STILL_OWED"
+            ]
+          }
+        ],
+        "owned_frozen_removed": true
+      }
     }
   },
   "p5_router_cat_before": {
@@ -16295,5 +16335,22 @@
         "throttled_usec": 0
       }
     }
+  },
+  "p5_checkpoint_own_full_terminal": {
+    "head": "76bcee2c7f081e849f8bc66247e1505c9fa92fee",
+    "results": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-continuity-20261124\\checkpoint-own-full-terminal-20261125\\results.json",
+    "all_terminal_archived_owned_cleanup": true,
+    "x86": "RED_NEW_PENDING_PROTECT_ASSERTION",
+    "native": "RED_ORIGIN_SCAN_DEADLINE"
+  },
+  "p5_followup_claims": {
+    "core": [
+      "src/trader/store/repos/paper.py",
+      "src/trader/store/repos/paper_protection.py"
+    ],
+    "source_reuse": [
+      "src/trader/sys/service/paper_financial_source.py"
+    ],
+    "state": "CLAIMED_CACHE_REPAIRS"
   }
 }

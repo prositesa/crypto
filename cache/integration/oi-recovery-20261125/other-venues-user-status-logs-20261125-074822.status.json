@@ -1,0 +1,19 @@
+{
+  "label": "other-venues-user-status-logs-20261125-074822",
+  "ssh_exit": 0,
+  "observer_sha256": "4b026ac4888209e146d2a65dc783bbe0179e303973616d2bbfb118deb058395d",
+  "readonly": true,
+  "provider_calls": false,
+  "remote_test_or_mutation": false,
+  "command": [
+    "C:/Windows/System32/OpenSSH/ssh.exe",
+    "-o",
+    "BatchMode=yes",
+    "-o",
+    "ConnectTimeout=20",
+    "trader@172.31.0.2",
+    "timeout -k 2 35 /data/recorder/venv/bin/python -I -"
+  ],
+  "packet_sha256": "c4c59d5f8bcfeff8ced6268ccbe1d083993c63711f8ed67155bd524399e9978e",
+  "packet": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\oi-recovery-20261125\\other-venues-user-status-logs-20261125-074822.json"
+}

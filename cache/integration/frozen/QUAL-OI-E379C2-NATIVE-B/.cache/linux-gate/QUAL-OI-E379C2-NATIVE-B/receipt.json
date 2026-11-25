@@ -1,0 +1,48 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\QUAL-OI-E379C2-NATIVE-B",
+ "label": "QUAL-OI-E379C2-NATIVE-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "B",
+  "--label",
+  "QUAL-OI-E379C2-NATIVE-B",
+  "--target",
+  "test3",
+  "--",
+  "tests/architecture",
+  "tests/unit/deploy/test_tape_recorder_restart.py",
+  "tests/unit/scaffold/test_tape_statistics_recovery.py"
+ ],
+ "before": {
+  "utc": "2026-11-25T07:41:31Z",
+  "head": "e379c2d07905d1d5e20f5fb135d6d48e434e78cc",
+  "tree": "7aac1c7fc17fbcd7106fa9711f537b3d94771d52",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2525,
+  "tracked_index_sha256": "a17cfe16280ae72f005c71229455d2c35ae90128a3d8ba818e19051308508a1c"
+ },
+ "after": null,
+ "scope": {
+  "base": "888b42e3973d43cd90daa5e9d335dc4a3e80f481",
+  "delta": true,
+  "leg": "B",
+  "required": [
+   "tests/architecture",
+   "tests/unit/deploy/test_tape_recorder_restart.py",
+   "tests/unit/scaffold/test_tape_statistics_recovery.py"
+  ],
+  "platform": "native",
+  "x86_only_mutation_policy": [
+   "tests/hardening/h3/test_tripwire_mutations.py"
+  ]
+ },
+ "state": "RUNNING",
+ "identity": "IDENTITY_UNPROVEN",
+ "exit": null,
+ "result_lines": [],
+ "worktree_lock": "locked",
+ "child_pid": 515640
+}

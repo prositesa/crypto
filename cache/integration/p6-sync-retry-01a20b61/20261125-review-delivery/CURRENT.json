@@ -1,0 +1,25 @@
+{
+  "purpose": "Official sync automatic continuation after review delivery; no deployment",
+  "command": [
+    "C:/Python314/python.exe",
+    "-I",
+    "scripts/sync_state.py",
+    "sync"
+  ],
+  "attempts": [
+    {
+      "session_id": 41049,
+      "terminal": true,
+      "exit": 1,
+      "actual_stdout": "sync: the sync lock is held (C:\\Users\\NSDAA\\CRYPTO\\.git\\sync-state\\lock)"
+    },
+    {
+      "session_id": 1955,
+      "terminal": true,
+      "started_after_backoff_seconds": 45,
+      "exit": 1,
+      "actual_stdout": "sync: the sync lock is held (C:\\Users\\NSDAA\\CRYPTO\\.git\\sync-state\\lock)"
+    }
+  ],
+  "no_lock_break_or_deletion_override": true
+}

@@ -1,0 +1,55 @@
+{
+  "assembled_utc": "2026-11-25T07:49:38.960826+00:00",
+  "evidence": [
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\oi-recovery-20261125\\other-venues-user-status-light-20261125-074307.json",
+      "sha256": "ee4889390addd1deaabc70b483dc041e337f82f35ddab889ac47e7778df5a8bf"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\oi-recovery-20261125\\other-venues-user-status-logs-20261125-074822.json",
+      "sha256": "c4c59d5f8bcfeff8ced6268ccbe1d083993c63711f8ed67155bd524399e9978e"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\oi-recovery-20261125\\other-venues-lifecycle-source-proof.json",
+      "sha256": "0f4ed6d604077fa4dbd0269bd1049bd886f5b45157d296f70d756aae350aeae2"
+    }
+  ],
+  "observed_utc": "2026-11-25T07:48:52+00:00",
+  "findings": {
+    "enabled": [
+      "bybit",
+      "okx",
+      "kraken"
+    ],
+    "kraken_last_logged_sync": {
+      "finished_utc": "2026-11-24T21:01:24.356+00:00",
+      "duration_s": 18084,
+      "all_seven_datasets_only_ok_skip_sealed": true,
+      "last_log_unchanged_through_observation": true,
+      "meaning": "Last planned pass finished; not proof every historical source event exists."
+    },
+    "bybit_okx_latest_pass_completion": "UNKNOWN: completion lines older than the bounded final64KiB Kraken-dominated log tail; original markers and latest summary snapshots alone are insufficient",
+    "legacy_schedule": "Daily16:00UTC/19:00AsiaRiyadh,20h sync budget, pass may continue daytime. Observed last shared venues log stopped at Kraken completion. Actual current process state not observed.",
+    "new_all_hours_unlimited_worker_scope": [
+      "Binance aggTrades",
+      "Deribit DVOL"
+    ],
+    "other_venues_policy": "Legacy venues.py defaults retain shared60Mbit/s plus API pacing; runtime overrides not observed. New public history changes do not modify this downloader.",
+    "next_source_scheduled_venues_pass_local": "2026-11-25T19:00:00+03:00",
+    "no_current_download_total_claim": true
+  },
+  "router_current_snapshot": {
+    "loadavg": [
+      4.08,
+      3.87,
+      3.23
+    ],
+    "mem_available_kB": 13722180,
+    "mem_total_kB": 16409944,
+    "qualification": "current read only, not peak measurement"
+  },
+  "remote_mutations": false,
+  "provider_calls": false,
+  "product_tests": false,
+  "ssh_retries_after_this_packet": 0
+}

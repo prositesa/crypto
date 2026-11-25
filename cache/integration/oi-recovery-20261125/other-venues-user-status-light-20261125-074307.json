@@ -1,0 +1,583 @@
+{
+  "label": "other-venues-user-status-light-20261125-074307",
+  "ssh_exit": 0,
+  "observer_sha256": "aa532ff17f0a09eda38ed2439515be5449da89abfb709b7b80bfb68d568dfd38",
+  "readonly": true,
+  "provider_calls": false,
+  "remote_test_or_mutation": false,
+  "command": [
+    "C:/Windows/System32/OpenSSH/ssh.exe",
+    "-o",
+    "BatchMode=yes",
+    "-o",
+    "ConnectTimeout=20",
+    "trader@172.31.0.2",
+    "timeout -k 2 35 /data/recorder/venv/bin/python -I -"
+  ],
+  "records": [
+    {
+      "observation_started_utc": "2026-11-25T07:43:38.587175+00:00",
+      "scope": "exact published files only; no glob, directory inventory, ledger read, compressed files, API requests or mutation"
+    },
+    {
+      "reading_exact_path": "/data/archive/venues.enabled"
+    },
+    {
+      "record": {
+        "path": "/data/archive/venues.enabled",
+        "exists": true,
+        "bytes": 17,
+        "mtime_utc": "2026-10-18T02:36:25.644818+00:00",
+        "value": "okx,bybit,kraken\n",
+        "sha256": "9b7a7bd863194d84a583abb2ceebe5aea9835516e49296dc515b1bf3618f191c",
+        "stable_at_read": true
+      }
+    },
+    {
+      "reading_exact_path": "/data/archive/manifests/bybit.complete"
+    },
+    {
+      "venue": "bybit",
+      "role": "original_successful_pass_marker",
+      "record": {
+        "path": "/data/archive/manifests/bybit.complete",
+        "exists": true,
+        "bytes": 139,
+        "mtime_utc": "2026-11-24T13:39:58.550812+00:00",
+        "value": "2026-11-24T13:39:58Z {\"funding\": {\"skip\": 40622}, \"klines_1m\": {\"ok\": 2, \"sealed\": 2, \"skip\": 40618}, \"open_interest_1h\": {\"skip\": 40622}}\n",
+        "sha256": "535df6e4d89d9f3085d6ab1a8aabd0b957c7deb2a14d8190174e7b7e23fb7a16",
+        "stable_at_read": true
+      }
+    },
+    {
+      "reading_exact_path": "/data/archive/manifests/bybit-klines_1m.summary.json"
+    },
+    {
+      "venue": "bybit",
+      "dataset": "klines_1m",
+      "role": "published_plan_summary_not_download_count",
+      "record": {
+        "path": "/data/archive/manifests/bybit-klines_1m.summary.json",
+        "exists": true,
+        "bytes": 303,
+        "mtime_utc": "2026-11-24T16:00:10.833565+00:00",
+        "value": {
+          "built_at": "2026-11-24T16:00:10Z",
+          "dataset": "klines_1m",
+          "estimate": {
+            "est_gb": 19.71,
+            "files": 41453,
+            "files_to_do": 831,
+            "hours_to_do": 0.2,
+            "requests_to_do": 1659
+          },
+          "rows": 41453,
+          "sha256": "614a4ad266119dcdd0de4d318c5d211cac2e2639bacb68f4e346a53aaa946bdd",
+          "venue": "bybit"
+        },
+        "sha256": "6580a354f711f8746cdac14629a1160882a8ae1391a87b631d520b6dcb55abbc",
+        "stable_at_read": true
+      }
+    },
+    {
+      "reading_exact_path": "/data/archive/manifests/bybit-funding.summary.json"
+    },
+    {
+      "venue": "bybit",
+      "dataset": "funding",
+      "role": "published_plan_summary_not_download_count",
+      "record": {
+        "path": "/data/archive/manifests/bybit-funding.summary.json",
+        "exists": true,
+        "bytes": 299,
+        "mtime_utc": "2026-11-24T16:00:12.923548+00:00",
+        "value": {
+          "built_at": "2026-11-24T16:00:12Z",
+          "dataset": "funding",
+          "estimate": {
+            "est_gb": 0.05,
+            "files": 41453,
+            "files_to_do": 831,
+            "hours_to_do": 0.1,
+            "requests_to_do": 831
+          },
+          "rows": 41453,
+          "sha256": "3c89061090d7f75303992bfb18cce13854e4b9e30709feb680e23e9b7467bc44",
+          "venue": "bybit"
+        },
+        "sha256": "1d9b56e82e79f88151ffa80648b713ea8a222ff72ee4a5874e59381ec13d1226",
+        "stable_at_read": true
+      }
+    },
+    {
+      "reading_exact_path": "/data/archive/manifests/bybit-open_interest_1h.summary.json"
+    },
+    {
+      "venue": "bybit",
+      "dataset": "open_interest_1h",
+      "role": "published_plan_summary_not_download_count",
+      "record": {
+        "path": "/data/archive/manifests/bybit-open_interest_1h.summary.json",
+        "exists": true,
+        "bytes": 307,
+        "mtime_utc": "2026-11-24T16:00:15.043531+00:00",
+        "value": {
+          "built_at": "2026-11-24T16:00:15Z",
+          "dataset": "open_interest_1h",
+          "estimate": {
+            "est_gb": 0.2,
+            "files": 41453,
+            "files_to_do": 831,
+            "hours_to_do": 0.1,
+            "requests_to_do": 831
+          },
+          "rows": 41453,
+          "sha256": "b8411bd46fe0f424bb72181a156eeb9960dbdc6b778bd69218a2c2a455613781",
+          "venue": "bybit"
+        },
+        "sha256": "570007a7263852b6125e5e99f4767b9151090279b139df32c75e86ec62a78ee0",
+        "stable_at_read": true
+      }
+    },
+    {
+      "reading_exact_path": "/data/archive/manifests/okx.complete"
+    },
+    {
+      "venue": "okx",
+      "role": "original_successful_pass_marker",
+      "record": {
+        "path": "/data/archive/manifests/okx.complete",
+        "exists": true,
+        "bytes": 155,
+        "mtime_utc": "2026-10-16T00:53:16.700888+00:00",
+        "value": "2026-10-16T00:53:16Z {\"candles_1m\": {\"ok\": 1791, \"skip\": 79}, \"funding\": {\"ok\": 1762}, \"open_interest_1d\": {\"ok\": 6846}, \"open_interest_1h\": {\"ok\": 7710}}\n",
+        "sha256": "337e5f3d44408c69b5f61f3a01522a7f08e6370e1adab7553f8aecbff522439e",
+        "stable_at_read": true
+      }
+    },
+    {
+      "reading_exact_path": "/data/archive/manifests/okx-candles_1m.summary.json"
+    },
+    {
+      "venue": "okx",
+      "dataset": "candles_1m",
+      "role": "published_plan_summary_not_download_count",
+      "record": {
+        "path": "/data/archive/manifests/okx-candles_1m.summary.json",
+        "exists": true,
+        "bytes": 445,
+        "mtime_utc": "2026-11-24T16:00:02.913628+00:00",
+        "value": {
+          "built_at": "2026-11-24T16:00:02Z",
+          "dataset": "candles_1m",
+          "days_without_file": [
+            "2026-10-22",
+            "2026-10-23",
+            "2026-10-24",
+            "2026-10-25",
+            "2026-10-26",
+            "2026-10-27",
+            "2026-10-28",
+            "2026-10-29",
+            "2026-10-30",
+            "2026-10-31",
+            "2026-11-01",
+            "2026-11-02",
+            "2026-11-03",
+            "2026-11-04"
+          ],
+          "est_gb": 10.45,
+          "rows": 1896,
+          "sha256": "d099ee2dad26d2b114aa5c50bc7b56c85690821a5e4626bbf87ed8ef960a0e29",
+          "venue": "okx"
+        },
+        "sha256": "e76711ce95ef514fb273b58b674de052e48ee9301b8ab9826485347d736ebd8b",
+        "stable_at_read": true
+      }
+    },
+    {
+      "reading_exact_path": "/data/archive/manifests/okx-funding.summary.json"
+    },
+    {
+      "venue": "okx",
+      "dataset": "funding",
+      "role": "published_plan_summary_not_download_count",
+      "record": {
+        "path": "/data/archive/manifests/okx-funding.summary.json",
+        "exists": true,
+        "bytes": 2169,
+        "mtime_utc": "2026-11-24T16:00:06.163602+00:00",
+        "value": {
+          "built_at": "2026-11-24T16:00:06Z",
+          "dataset": "funding",
+          "days_without_file": [
+            "2021-10-01",
+            "2021-10-02",
+            "2021-10-03",
+            "2021-10-04",
+            "2021-10-05",
+            "2021-10-06",
+            "2021-10-07",
+            "2021-10-08",
+            "2021-10-09",
+            "2021-10-10",
+            "2021-10-11",
+            "2021-10-12",
+            "2021-10-13",
+            "2021-10-14",
+            "2021-10-15",
+            "2021-10-16",
+            "2021-10-17",
+            "2021-10-18",
+            "2021-10-19",
+            "2021-10-20",
+            "2021-10-21",
+            "2021-10-22",
+            "2021-10-23",
+            "2021-10-24",
+            "2021-10-25",
+            "2021-10-26",
+            "2021-10-27",
+            "2021-10-28",
+            "2021-10-29",
+            "2021-10-30",
+            "2021-10-31",
+            "2021-11-01",
+            "2021-11-02",
+            "2021-11-03",
+            "2021-11-04",
+            "2021-11-05",
+            "2021-11-06",
+            "2021-11-07",
+            "2021-11-08",
+            "2021-11-09",
+            "2021-11-10",
+            "2021-11-11",
+            "2021-11-12",
+            "2021-11-13",
+            "2021-11-14",
+            "2021-11-15",
+            "2021-11-16",
+            "2021-11-17",
+            "2021-11-18",
+            "2021-11-19",
+            "2021-11-20",
+            "2021-11-21",
+            "2021-11-22",
+            "2021-11-23",
+            "2021-11-24",
+            "2021-11-25",
+            "2021-11-26",
+            "2021-11-27",
+            "2021-11-28",
+            "2021-11-29",
+            "2021-11-30",
+            "2021-12-01",
+            "2021-12-02",
+            "2021-12-03",
+            "2021-12-04",
+            "2021-12-05",
+            "2021-12-06",
+            "2021-12-07",
+            "2021-12-08",
+            "2021-12-09",
+            "2021-12-10",
+            "2021-12-11",
+            "2021-12-12",
+            "2021-12-13",
+            "2021-12-14",
+            "2021-12-15",
+            "2021-12-16",
+            "2021-12-17",
+            "2021-12-18",
+            "2021-12-19",
+            "2021-12-20",
+            "2021-12-21",
+            "2021-12-22",
+            "2021-12-23",
+            "2021-12-24",
+            "2021-12-25",
+            "2021-12-26",
+            "2021-12-27",
+            "2021-12-28",
+            "2021-12-29",
+            "2021-12-30",
+            "2021-12-31",
+            "2022-01-01",
+            "2022-01-02",
+            "2022-01-03",
+            "2022-01-04",
+            "2022-01-05",
+            "2022-01-06",
+            "2022-01-07",
+            "2022-01-08",
+            "2022-01-09",
+            "2022-01-10",
+            "2022-01-11",
+            "2022-01-12",
+            "2022-01-13",
+            "2022-01-14",
+            "2022-01-15",
+            "2022-01-16",
+            "2026-10-22",
+            "2026-10-23",
+            "2026-10-24",
+            "2026-10-25",
+            "2026-10-26",
+            "2026-10-27",
+            "2026-10-28",
+            "2026-10-29",
+            "2026-10-30",
+            "2026-10-31",
+            "2026-11-01",
+            "2026-11-02",
+            "2026-11-03",
+            "2026-11-04"
+          ],
+          "est_gb": 0.02,
+          "rows": 1788,
+          "sha256": "7de29dda8191eb57648ad801c4925df68ce7c008244a7c12513e74aa3fce7efe",
+          "venue": "okx"
+        },
+        "sha256": "ac83a1b54ca2db84088f1d10d081a6d1a30d74cb3bbb7638c8c9077377ec1cbd",
+        "stable_at_read": true
+      }
+    },
+    {
+      "reading_exact_path": "/data/archive/manifests/okx-open_interest_1d.summary.json"
+    },
+    {
+      "venue": "okx",
+      "dataset": "open_interest_1d",
+      "role": "published_plan_summary_not_download_count",
+      "record": {
+        "path": "/data/archive/manifests/okx-open_interest_1d.summary.json",
+        "exists": true,
+        "bytes": 299,
+        "mtime_utc": "2026-11-24T16:00:08.063587+00:00",
+        "value": {
+          "built_at": "2026-11-24T16:00:08Z",
+          "dataset": "open_interest_1d",
+          "estimate": {
+            "est_gb": 0.0,
+            "files": 7363,
+            "files_to_do": 0,
+            "hours_to_do": 0.0,
+            "requests_to_do": 0
+          },
+          "rows": 7363,
+          "sha256": "780c5a9ae4f21b73fad8d4a6aaac6e924c1520894e36236be86c46270523b997",
+          "venue": "okx"
+        },
+        "sha256": "2d622350d2564868fc0717a31bde78ee2cca56387cd09cfe7b9af69408d09ea0",
+        "stable_at_read": true
+      }
+    },
+    {
+      "reading_exact_path": "/data/archive/manifests/okx-open_interest_1h.summary.json"
+    },
+    {
+      "venue": "okx",
+      "dataset": "open_interest_1h",
+      "role": "published_plan_summary_not_download_count",
+      "record": {
+        "path": "/data/archive/manifests/okx-open_interest_1h.summary.json",
+        "exists": true,
+        "bytes": 306,
+        "mtime_utc": "2026-11-24T16:00:09.743573+00:00",
+        "value": {
+          "built_at": "2026-11-24T16:00:09Z",
+          "dataset": "open_interest_1h",
+          "estimate": {
+            "est_gb": 0.01,
+            "files": 13578,
+            "files_to_do": 531,
+            "hours_to_do": 0.0,
+            "requests_to_do": 531
+          },
+          "rows": 13578,
+          "sha256": "c03e74d53c58b9f1fede6668c3fe5020479061b2aad8e1ddcaee75e00980b593",
+          "venue": "okx"
+        },
+        "sha256": "9f8a75ba1c04599696524c44b3150f76d3b95a510313e6e741f29f59feb86f00",
+        "stable_at_read": true
+      }
+    },
+    {
+      "reading_exact_path": "/data/archive/manifests/kraken.complete"
+    },
+    {
+      "venue": "kraken",
+      "role": "original_successful_pass_marker",
+      "record": {
+        "path": "/data/archive/manifests/kraken.complete",
+        "exists": true,
+        "bytes": 208,
+        "mtime_utc": "2026-10-22T22:20:51.043400+00:00",
+        "value": "2026-10-22T22:20:51Z {\"funding_1h\": {\"ok\": 7317}, \"index_1m\": {\"ok\": 2526}, \"klines_1m\": {\"ok\": 13376}, \"liqvol_1h\": {\"ok\": 10970}, \"liqvol_1m\": {\"ok\": 2406}, \"mark_1m\": {\"ok\": 2406}, \"oi_5m\": {\"ok\": 12714}}\n",
+        "sha256": "e10c6133a17de8b54b09076849938a56af92b266c403c018cc0d3a877e771424",
+        "stable_at_read": true
+      }
+    },
+    {
+      "reading_exact_path": "/data/archive/manifests/kraken-funding_1h.summary.json"
+    },
+    {
+      "venue": "kraken",
+      "dataset": "funding_1h",
+      "role": "published_plan_summary_not_download_count",
+      "record": {
+        "path": "/data/archive/manifests/kraken-funding_1h.summary.json",
+        "exists": true,
+        "bytes": 327,
+        "mtime_utc": "2026-11-24T16:00:03.663622+00:00",
+        "value": {
+          "built_at": "2026-11-24T16:00:03Z",
+          "dataset": "funding_1h",
+          "estimate": {
+            "delisted_files": 2167,
+            "est_gb": 0.07,
+            "files": 8852,
+            "files_to_do": 593,
+            "hours_to_do": 0.1,
+            "requests_to_do": 286
+          },
+          "rows": 8852,
+          "sha256": "a3e21b4f7e2c3aecfca8841e936d68b62e4c8d86d9e71392ac5a29c50c53e8a3",
+          "venue": "kraken"
+        },
+        "sha256": "696ff9b2ee43baf001b479dadd131c7bf14489d378ecbf5925af5fe1da8d5af0",
+        "stable_at_read": true
+      }
+    },
+    {
+      "reading_exact_path": "/data/archive/manifests/kraken-klines_1m.summary.json"
+    },
+    {
+      "venue": "kraken",
+      "dataset": "klines_1m",
+      "role": "published_plan_summary_not_download_count",
+      "record": {
+        "path": "/data/archive/manifests/kraken-klines_1m.summary.json",
+        "exists": true,
+        "bytes": 329,
+        "mtime_utc": "2026-11-24T16:00:05.053611+00:00",
+        "value": {
+          "built_at": "2026-11-24T16:00:05Z",
+          "dataset": "klines_1m",
+          "estimate": {
+            "delisted_files": 5694,
+            "est_gb": 10.12,
+            "files": 14512,
+            "files_to_do": 529,
+            "hours_to_do": 0.2,
+            "requests_to_do": 815
+          },
+          "rows": 14512,
+          "sha256": "71fc9f20d1affbfb78fce25106370e54a8442bb1706b956f3ee63e5ec050fa2b",
+          "venue": "kraken"
+        },
+        "sha256": "e9e1f2b25df714595b022c42e633a7e2066241b6eb10cd9f5bd21d3615c1c5c4",
+        "stable_at_read": true
+      }
+    },
+    {
+      "reading_exact_path": "/data/archive/manifests/kraken-oi_5m.summary.json"
+    },
+    {
+      "venue": "kraken",
+      "dataset": "oi_5m",
+      "role": "published_plan_summary_not_download_count",
+      "record": {
+        "path": "/data/archive/manifests/kraken-oi_5m.summary.json",
+        "exists": true,
+        "bytes": 323,
+        "mtime_utc": "2026-11-24T16:00:06.443600+00:00",
+        "value": {
+          "built_at": "2026-11-24T16:00:06Z",
+          "dataset": "oi_5m",
+          "estimate": {
+            "delisted_files": 5475,
+            "est_gb": 1.9,
+            "files": 13850,
+            "files_to_do": 529,
+            "hours_to_do": 0.2,
+            "requests_to_do": 581
+          },
+          "rows": 13850,
+          "sha256": "5e35a72e1b9c4c34cb2d2d701ed8e956552ca66755e354f98bbfdf031c5f2285",
+          "venue": "kraken"
+        },
+        "sha256": "e1920305df54ea36f88462413c94cb71bd8054e95fc9eac8a0e3facf9e06d7b3",
+        "stable_at_read": true
+      }
+    },
+    {
+      "reading_exact_path": "/data/archive/manifests/kraken-liqvol_1h.summary.json"
+    },
+    {
+      "venue": "kraken",
+      "dataset": "liqvol_1h",
+      "role": "published_plan_summary_not_download_count",
+      "record": {
+        "path": "/data/archive/manifests/kraken-liqvol_1h.summary.json",
+        "exists": true,
+        "bytes": 328,
+        "mtime_utc": "2026-11-24T16:00:08.113586+00:00",
+        "value": {
+          "built_at": "2026-11-24T16:00:08Z",
+          "dataset": "liqvol_1h",
+          "estimate": {
+            "delisted_files": 5694,
+            "est_gb": 0.05,
+            "files": 11154,
+            "files_to_do": 477,
+            "hours_to_do": 0.1,
+            "requests_to_do": 477
+          },
+          "rows": 11154,
+          "sha256": "e5512144f68eb537710177550ff852e471abcc6f7c51f560a19113417d5a2673",
+          "venue": "kraken"
+        },
+        "sha256": "8ca028f42d055dfe896d5b3be27c7e8ce131d6ead6e8f39e6712b3b2d60c0326",
+        "stable_at_read": true
+      }
+    },
+    {
+      "reading_exact_path": "/data/archive/manifests/kraken-liqvol_1m.summary.json"
+    },
+    {
+      "venue": "kraken",
+      "dataset": "liqvol_1m",
+      "role": "published_plan_summary_not_download_count",
+      "record": {
+        "path": "/data/archive/manifests/kraken-liqvol_1m.summary.json",
+        "exists": true,
+        "bytes": 327,
+        "mtime_utc": "2026-11-24T16:00:09.093579+00:00",
+        "value": {
+          "built_at": "2026-11-24T16:00:09Z",
+          "dataset": "liqvol_1m",
+          "estimate": {
+            "delisted_files": 307,
+            "est_gb": 0.61,
+            "files": 6017,
+            "files_to_do": 2201,
+            "hours_to_do": 1.5,
+            "requests_to_do": 5429
+          },
+          "rows": 6017,
+          "sha256": "d413d34e68abafd30a3b90cac4fa1c9c7f332de0b094019aeeb1c2735084b031",
+          "venue": "kraken"
+        },
+        "sha256": "9fe541cdbda3830ca923380a22f969fc0d5eb3764cbb17fc2daff2b436c463f7",
+        "stable_at_read": true
+      }
+    },
+    {
+      "observation_finished_utc": "2026-11-25T07:43:38.597118+00:00",
+      "interpretation": "A complete marker only proves its recorded successful pass, not current-plan/all-history completion. Summary rows count planned files, not downloaded files. No percentage inferred."
+    }
+  ],
+  "prior_hang_localization": "UNKNOWN: first observer emitted only at completion, stdout empty. Its broad summary glob, manifest/ledger parsing and compressed chunks are all excluded here. This observer publishes each exact path before reading."
+}

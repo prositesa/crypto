@@ -519,3 +519,6 @@ The original Gate marks fixed privileged component cases as component-only, pyte
 
 - Native fixture volume relocation (2026-11-25): chained substitutions can replace text that the first substitution just inserted. Actual test3 work lives under /data while x86 uses /scratch; replace only original /data/recorder and /data tokens in one pass. Keep the real startup/owner assertions and verify the actual native path, with bounded original stdout/stderr notes on refusal.
 
+
+
+P6-PRECHECK-NUMERIC-EVIDENCE-20261125: A refusal before destructive cleanup must retain the bounded numeric PID/birth/relations that caused it, before raising the unchanged safety predicate. Preserve primary failure if evidence output fails. A precheck-only observation must have no execute/resource/marker path; recording an unknown process grants no ownership or cleanup permission.

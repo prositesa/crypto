@@ -2427,3 +2427,8 @@ The default-head protection origin reads and strictly parses its observation eve
 ### 2026-11-25 — Put pure-data reuse at the real protection Writer boundary
 
 The checkpoint physical-read failures traversed repeated pure financial decoding without the existing job scope: observation/origin had it, four protection Writer callbacks did not. Add only the existing pure-data scope at each actual synchronous callback; preserve budget entry first and every original check, SQL operation, FULL/parent/currentness and deadline. Census/recheck already run under outer scopes, so adding a nested fresh frame there would discard reusable work. Verify actual callers and normalize away only the added scopes to prove the former complete AST unchanged; no authority cache, global nesting redesign or deadline increase.
+
+
+### 2026-11-25 — Reuse exact nested model DATA without skipping outer setting checks
+
+Different durable setting phases can carry identical model JSON while their full risk-event bodies differ. Whole-event reuse alone does not remove this repeated strict decoding. Prove the real held stage and same fixed field/type, then use the existing exact-text job helper with independent deep model copies; keep the original full parser verbatim and every outer phase, binding, approval, H5, wire, real authority and currentness check. A count of15model calls is not proof of15equal bodies or of current savings; validate actual runtime separately.

@@ -102,6 +102,24 @@ signal or manual cleanup followed. Guarded disposition and a bounded diagnostic
 source lease were requested from the P6 owner. The prepared composed successor
 remains UNRUN until terminal verified cleanup and repaired-input admission.
 
+The bounded worker-diagnostic source3 is now returned at clean docs-only
+`5db8185d`, code exact `f61aef16`: fixture3c29d843, one Root fixture-hash literal
+and new causal testecaa. Static3 and original full bounded PG are GREEN0/B12/A4;
+known-HYG B remains required and unrun. Actual Linux2PASS0.98s/archiveae4e3c90
+uses real forks/private log FDs/PermissionError before try and after report close,
+actual reap and no secret-token leakage, with unchanged clean source and owned
+test-freeze cleanup. SAME source review is requested; these diagnostics do not
+identify the original native backend cause. All three paths are exclusively
+released to P6 for contextual adoption, with no P7 writer remaining.
+
+The separate fixed public-read workflow is ready for SAME review:
+manifestcdf18634/ZIP1da23ed1/48 byte-verified members, Rootparent419c927a and
+assembledprogram084f6475. Its three actual Linux controls and two literal Root0
+predicate checks do not claim native Root observation. The R2 control archive
+471be retains five raw members/full stdout but lacks original Gate summary
+leaves; this coverage debt is explicit. First SSH remains unexecuted pending
+actual scoped review. Neither this packet nor source3 authorizes disposition.
+
 Read-only intersection audit `82a519b1`/ZIP5b920431/5CRC members proves B31 reaches
 all HYG8: six producers through the original architecture scan and two tests
 through service. All eight before pins, seven causal ASTs and the hygiene rule

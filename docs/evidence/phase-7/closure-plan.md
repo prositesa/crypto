@@ -210,6 +210,11 @@ followed automatically while other ready work continues; it is not a stop reques
    test2/run28065dcd/dev27ino36966953/frozen. No retry/nextcomposed or extraSSH
    followed. Bounded diagnostic SOURCE3 is explicitly leased db90 byP6; guarded
    case-specific public observation/review/actualfacts must precede disposition.
+   Bounded diagnostic source3 now returns at5db8185d/codef61ae: static3/PG0B12A4,
+   Linuxcausal2PASS/archiveae4e3c90, no source writer remains and all3 go toP6.
+   SAME source review is pending. Fixed readonly packetcdf18634/ZIP1da23ed148
+   is reviewed separately beforefirstSSH; LinuxR2's5-member stdout archive has
+   explicit missing-original-summary coverage, not a currentqual/native grant.
    Real900s
    TTL source proposalb5f10085/parent4775133f was explicitly released and
    contextually adopted at actual24aff872 from5f after claim/sync. Actual

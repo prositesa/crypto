@@ -58,7 +58,8 @@ from trader.risk.engine import RiskEngine
 from trader.risk.inputs import RepositoryClock, RiskCollector
 from trader.risk.native_paper import NativePaperRiskRepository, encode_paper_root
 from trader.store import core_database_settings
-from trader.store.audit_db import AuditContext, AuditIntegrityError, AuditLog
+from trader.store.audit_db import AuditContext, AuditHead, AuditIntegrityError, AuditLog
+from trader.store.grade import SqliteGradeRecord
 from trader.store.migrate import paper_database_settings
 from trader.store.repos import paper as defining_store
 from trader.store.repos.base import RepositoryConflictError
@@ -1256,6 +1257,88 @@ def _observe_economic_restore(financial: object, runtime: object, mode: str) -> 
         assert calls == [True]
 
 
+async def _census_after_required_startup_grade(inputs: InitialInputs, previous: object) -> object:
+    """Verify the actual reopened Writer's required audit before any readonly replay."""
+    assert type(previous) is tuple
+    assert len(previous) == 4
+    old_head = previous[0]
+    assert type(old_head) is AuditHead
+    assert old_head.database_name == "paper.db"
+    owner = inputs[3]._paper
+    assert owner is not None
+
+    def capture(writer: WriterConnection) -> object:
+        head = AuditLog(writer, owner.clock).verify()
+        assert writer.query("SELECT row_hash FROM audit_log WHERE seq=?", (old_head.sequence,)) == [
+            (old_head.row_hash,)
+        ]
+        tail = writer.query(
+            "SELECT seq,database_name,book,actor,component,action,user,ai_provider,ai_model,"
+            "input_ref,decision,risk_result,execution_result,prev_hash,row_hash,payload_json,"
+            "ts_utc_ns,ts_ns,risk_record_hash FROM audit_log WHERE seq>? ORDER BY seq",
+            (old_head.sequence,),
+        )
+        assert len(tail) == 1
+        (
+            sequence,
+            database,
+            book,
+            actor,
+            component,
+            action,
+            user,
+            provider,
+            model,
+            input_ref,
+            decision,
+            risk,
+            execution,
+            previous_hash,
+            row_hash,
+            payload,
+            utc_ns,
+            legacy_ns,
+            risk_record_hash,
+        ) = tail[0]
+        assert (database, book, actor, component, action) == (
+            "paper.db",
+            "PAPER",
+            "SYSTEM",
+            "execution.store.startup",
+            "SQLITE_STARTUP_GRADE",
+        )
+        assert (user, provider, model, input_ref, decision, risk, execution, risk_record_hash) == (
+            None,
+            None,
+            None,
+            None,
+            None,
+            None,
+            None,
+            None,
+        )
+        assert previous_hash == old_head.row_hash
+        assert row_hash == head.row_hash
+        assert sequence == head.sequence
+        assert type(payload) is str
+        grade = SqliteGradeRecord.model_validate_json(payload, strict=True)
+        assert loads_strict(payload.encode("ascii")) == grade.to_audit_payload()
+        assert type(utc_ns) is int
+        assert utc_ns == legacy_ns
+        physical = (
+            head,
+            tuple(
+                writer.query("SELECT seq,kind,event_id,audit_seq FROM event_outbox ORDER BY seq")
+            ),
+            tuple(writer.query("SELECT * FROM paper_order")),
+            tuple(writer.query("SELECT * FROM paper_fill")),
+        )
+        assert physical[1:] == previous[1:]
+        return physical
+
+    return await owner.run(capture)
+
+
 @pytest.mark.parametrize(
     "restore_mode",
     ["none", "intervening_commit"],
@@ -1314,6 +1397,9 @@ def test_genuine_leverage_outcome_closes_sqlite_and_restores_same_paired_history
 
     saved, financial, root, machine, physical = asyncio.run(commit_setting())
     with _same_actual_sqlite_store(initial_inputs) as restored_inputs:
+        # Actual open_paper has written its required startup grade. Capture before
+        # loading/replaying retained history, then require ENTIRE census equality.
+        physical = asyncio.run(_census_after_required_startup_grade(restored_inputs, physical))
 
         async def restore() -> None:
             async with _reopen_actual_economic_case(

@@ -450,7 +450,7 @@ async def _fresh(
     raise AssertionError("genuine original raw1m publication did not arrive")
 
 
-async def _series_pass_unbinds_the_served_price(
+async def _series_pass_keeps_the_served_price(
     source: BinanceMarketSource,
     candles: CandleStore,
     prices: NativePaperContractPrices,
@@ -458,14 +458,13 @@ async def _series_pass_unbinds_the_served_price(
     clock: SystemClock,
     closed: PaperContractPrint,
 ) -> None:
-    """A real M1 series pass replaces the Root's row while the served price is still held.
+    """A real M1 series pass keeps an unchanged raw price and its stream lineage.
 
-    The peer resends the held closed bar with another close and the held raw E, so the
-    store replaces (or, after a minute boundary, adds) the bar and publishes the M1 series
-    pass, and its contract-price stage is not newer and installs nothing. The series pass
-    carries the store's held price, which has no serving connection; the held witness is the
-    connection-attributed price the earlier contract publication installed. The Root no longer
-    holds the served price, so nothing is served until a newer price is published.
+    The peer changes the closed decision bar while retaining the raw price's event E.
+    No newer raw scalar is accepted. The pass carries the Store scalar without its
+    connection metadata; _kept_contract_price preserves the installed scalar's actual
+    serving connection when all scalar types, values and Decimal text stay equal.
+    The existing receipt and event time stay unchanged; no freshness is renewed.
     """
     restored = peer.price
     changed = Decimal("82790.0000")
@@ -492,11 +491,39 @@ async def _series_pass_unbinds_the_served_price(
     assert witness is not None
     assert installed is not None
     assert held[0].event_ms == closed.event_ms
-    assert installed is held[0]
-    assert installed.connection is None
-    assert witness[0] is not installed
-    assert witness[0].connection is not None
-    assert prices.latest(BTC) is None
+    assert (
+        installed.key,
+        installed.price.as_tuple(),
+        installed.event_ms,
+        installed.received_mono_ns,
+        installed.received_utc_ns,
+        installed.open_time_ms,
+        installed.closed,
+    ) == (
+        held[0].key,
+        held[0].price.as_tuple(),
+        held[0].event_ms,
+        held[0].received_mono_ns,
+        held[0].received_utc_ns,
+        held[0].open_time_ms,
+        held[0].closed,
+    )
+    assert installed.connection is not None
+    assert installed.generation is not None
+    assert installed.frame_sequence is not None
+    assert (installed.connection, installed.generation, installed.frame_sequence) == (
+        witness[0].connection,
+        witness[0].generation,
+        witness[0].frame_sequence,
+    )
+    served = prices.latest(BTC)
+    assert served is not None
+    assert (served.key, served.price.as_tuple(), served.event_ms, served.received_mono_ns) == (
+        closed.key,
+        closed.price.as_tuple(),
+        closed.event_ms,
+        closed.received_mono_ns,
+    )
 
 
 def _depth_snapshot(now_ms: int) -> dict[str, object]:
@@ -802,7 +829,7 @@ def test_actual_raw_price_reuses_maximum_closed_history_and_keeps_native_lineage
                             peer.mode = "closed"
                             closed = await _fresh(clock, prices)
                             assert closed.price.as_tuple() == Decimal(peer.price).as_tuple()
-                            await _series_pass_unbinds_the_served_price(
+                            await _series_pass_keeps_the_served_price(
                                 source, candles, prices, peer, clock, closed
                             )
                             peer.mode = "forming"

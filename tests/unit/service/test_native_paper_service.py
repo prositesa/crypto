@@ -422,7 +422,11 @@ def test_genuine_fresh_core_opens_paper_once_before_loader_and_returns_original_
                         await service.start()
 
             run_async(scenario())
-            assert [name for name, _thread in calls.rows] == ["open_paper", "load", "__init__"]
+            assert [name for name, _thread in calls.rows] == [
+                "open_paper",
+                "load_native_flat_financial_source",
+                "__init__",
+            ]
             assert calls.rows[0][1] != calls.rows[2][1]
             assert [name for name, _thread in retirement.rows] == [
                 "quiesce_economic",

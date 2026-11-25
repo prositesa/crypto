@@ -58,10 +58,13 @@ if TYPE_CHECKING:
 MONITOR_NAME = "market-source-event-cost"
 ARRAY_SYMBOLS = 3
 # Code starts of one applied top and of one three-symbol mark frame after validate once
-# (measured, Docker leg A, DIAG-S01B-98098643-A: 145 and 427; with the strict copies they were
-# 535 and 1603 (DIAG-S01-MUTCAS-A), with the fences 884 and 2647).
-TOP_STARTS = 145
-MARK_STARTS = 427
+# Historical DIAG-S01B-98098643-A counted 145 and 427 (535/1603 with strict copies;
+# 884/2647 with the cancelled fences). Actual c1af B33 now counts 146 and 430:
+# the invalidation dispatch in _publish adds one generator start per completed
+# instrument row, one per top and three per array. All typed/copy/hash counts stay.
+# This is a deterministic source-count update, not an isolated timing gain.
+TOP_STARTS = 146
+MARK_STARTS = 430
 
 
 @contextmanager

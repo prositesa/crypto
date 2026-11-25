@@ -1,5 +1,10 @@
 # Lessons (moved verbatim from AGENTS.md on 2026-11-20)
 
+- Workflow generated-output evidence (2026-11-25): keep the reviewed template digest separate from
+  the optional dynamic payload digest. Initialize the latter to unknown and assign it only after
+  generation succeeds; a failed assignment must never report the previous template as a generated
+  payload. Retain the initiating error and the actual invocation stage independently.
+
 Decision LEGENDARY-HOME-ROUTER-20261120 (docs/spec/readme-answers.md) made the rule files small: AGENTS.md keeps the core working rules and this file keeps every numbered lesson and application note, byte for byte, in their original order, with their original numbers and their `~~...~~ [superseded SS-nn]` marks (docs/spec/simplify-agents-supersede.md). Read the lessons of the area you change; they stay binding where not superseded (AGENTS.md section 1a).
 
 Lesson 82 (NO TEST RUNS ON WINDOWS, user 2026-11-12) stays in AGENTS.md section 4 as a core testing rule; its neighbour 83 (receipt worktree lock) is below. Where a lesson below says 'both legs', 'A/B' or 'both complete suites', the AGENTS.md 'Test legs' rule applies: the full suite runs in leg B, leg A runs only the encoding/file-I/O subset. New lessons are added here (not to AGENTS.md), in the same commit as their fix.

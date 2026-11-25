@@ -1,0 +1,293 @@
+# ruff: noqa: INP001 -- Existing deploy test namespace; no new package file.
+"""Real tape/session/FLOCK handoff with the existing private Linux child owner."""
+
+from __future__ import annotations
+
+import contextlib
+import fcntl
+import os
+import select
+import signal
+import subprocess
+import sys
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+from typing import TYPE_CHECKING, Any, cast
+
+import pytest
+from deploy.router import restart_tape_recorder as helper
+from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
+from tests.support.owned_subprocess import _owner_captures, _setup_resources, run_owned
+from tests.unit.scaffold.test_public_market_startup import Workers
+
+if TYPE_CHECKING:
+    from collections.abc import Iterator, Sequence
+    from typing import BinaryIO
+
+WAIT_S = FUNCTIONAL_JOURNAL_WAIT_MS / 1000
+XV = ("binance", "bybit", "okx", "kraken-btc-eth", "kraken-other")
+PUBLIC = {"live", "ratios", "history", "archive", "reconcile", "deribit", "liquidations"}
+START = Path(__file__).resolve().parents[3] / "deploy/router/start-recorder.sh"
+PUBLIC_START = Path(__file__).resolve().parents[3] / "deploy/router/start-public-market.sh"
+COMMAND = Path(__file__).resolve().parents[3] / "deploy/router/restart_tape_recorder.py"
+TIMEOUT_SUBJECT_S = 0.05
+
+PEER = """import fcntl,json,os,signal,socket,sys
+from pathlib import Path
+root=Path(os.environ['TAPE_ROOT'])
+mode='tape' if Path(__file__).name=='tape_recorder.py' else 'xv-'+sys.argv[-1]
+path=root/('.lock' if mode=='tape' else '.'+mode+'.lock')
+def emit(event):
+    with socket.socket(socket.AF_UNIX,socket.SOCK_DGRAM) as channel:
+        channel.sendto(json.dumps({'event':event,'mode':mode,'pid':os.getpid()}).encode('utf-8'),os.environ['FAKE_PUBLIC_ENDPOINT'])
+if os.environ.get('TAPE_BEFORE_LOCK') and mode=='tape':
+    emit('prelock')
+    with open(os.environ['TAPE_BEFORE_LOCK'],'r',encoding='utf-8') as gate:
+        fcntl.flock(gate,fcntl.LOCK_SH)
+def stop(_signum,_frame):raise SystemExit(0)
+handler=signal.SIG_IGN if os.environ.get('TAPE_IGNORE_TERM')=='1' and mode=='tape' else stop
+signal.signal(signal.SIGTERM,handler)
+with path.open('a',encoding='utf-8') as lock:
+    fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+    lock.truncate(0);lock.write(str(os.getpid())+'\\n');lock.flush()
+    emit('ready')
+    try:
+        while True:signal.pause()
+    finally:emit('stopped')
+"""
+
+
+class Rig:
+    def __init__(self, root: Path) -> None:
+        self.resources = contextlib.ExitStack()
+        self.peers: list[Any] = []
+        self.command_pids: list[int] = []
+        with _setup_resources() as setup:
+            self.workers = Workers(root)
+            setup.callback(self.close)
+            self.paths = helper.Paths(self.workers.recorder, self.workers.data / "tape")
+            self.paths.tape.mkdir(parents=True)
+            self.workers.install()
+            self.python = self.paths.recorder / "venv/bin/python"
+            self.python.parent.mkdir(parents=True)
+            self.python.symlink_to(sys.executable)
+            for name in ("tape_recorder.py", "xv_tops.py"):
+                (self.paths.recorder / name).write_text(PEER, encoding="utf-8")
+            # Only relocate the original script's volume paths; startup logic stays exact.
+            startup = (
+                START.read_text(encoding="utf-8")
+                .replace("/data/recorder", str(self.paths.recorder))
+                .replace("/data", str(self.workers.data))
+            )
+            (self.paths.recorder / "start-recorder.sh").write_text(startup, encoding="utf-8")
+            (self.paths.recorder / "start-public-market.sh").write_bytes(PUBLIC_START.read_bytes())
+            self.workers.env["TAPE_ROOT"] = str(self.paths.tape)
+
+    def spawn(self, argv: list[str], **extra: str) -> int:
+        output, errors = self.resources.enter_context(_owner_captures())
+        process = self.workers.owner.popen(
+            [os.fsencode(arg) for arg in argv],
+            stdin=subprocess.DEVNULL,
+            stdout=output,
+            stderr=errors,
+            cwd=None,
+            env={
+                os.fsencode(key): os.fsencode(value)
+                for key, value in {**self.workers.env, **extra}.items()
+            },
+            start_new_session=True,
+        )
+        self.peers.append(process)
+        return process.pid
+
+    def tape(self, **extra: str) -> int:
+        pid = self.spawn(
+            [str(self.python), "-I", str(self.paths.recorder / "tape_recorder.py")], **extra
+        )
+        self.workers.observe(lambda rows: any(row["pid"] == pid for row in rows))
+        return pid
+
+    def siblings(self) -> dict[str, int]:
+        for venue in XV:
+            option = "--worker" if venue.startswith("kraken-") else "--venue"
+            self.spawn(
+                [str(self.python), "-I", str(self.paths.recorder / "xv_tops.py"), option, venue]
+            )
+        self.workers.start()
+        rows = self.workers.observe(
+            lambda events: (
+                {row["mode"] for row in events if row["event"] == "ready"}
+                >= PUBLIC | {"xv-" + venue for venue in XV}
+            )
+        )
+        return {
+            row["mode"]: row["pid"]
+            for row in rows
+            if row["event"] == "ready" and row["mode"] != "tape"
+        }
+
+    def popen(
+        self,
+        command: Sequence[str],
+        *,
+        stdin: int,
+        stdout: BinaryIO,
+        stderr: BinaryIO,
+        start_new_session: bool,
+    ) -> subprocess.Popen[bytes]:
+        # Route the real command to the existing private subreaper. PIDs, sessions,
+        # locks and pidfd readiness are real; no OS identity or ownership is mocked.
+        process = self.workers.owner.popen(
+            [os.fsencode(arg) for arg in command],
+            stdin=stdin,
+            stdout=stdout,
+            stderr=stderr,
+            cwd=None,
+            env={os.fsencode(key): os.fsencode(value) for key, value in self.workers.env.items()},
+            start_new_session=start_new_session,
+        )
+        self.command_pids.append(process.pid)
+        return cast("subprocess.Popen[bytes]", process)
+
+    def close(self) -> None:
+        try:
+            self.workers.stop()
+            for process in self.peers:
+                process.wait(timeout=WAIT_S)
+        finally:
+            try:
+                self.workers.close()
+            finally:
+                self.resources.close()
+
+
+@pytest.fixture
+def rig(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[Rig]:
+    result = Rig(tmp_path)
+    monkeypatch.setattr(subprocess, "Popen", result.popen)
+    try:
+        yield result
+    finally:
+        result.close()
+
+
+def assert_live(pids: Sequence[int]) -> None:
+    for pid in pids:
+        descriptor = os.pidfd_open(pid)
+        try:
+            assert not select.select([descriptor], [], [], 0)[0]
+        finally:
+            os.close(descriptor)
+
+
+def test_tape_only_reload_physically_joins_old_and_preserves_five_xv_and_seven_public(
+    rig: Rig,
+) -> None:
+    pid = rig.tape()
+    siblings = rig.siblings()
+    old = os.pidfd_open(pid)
+    try:
+        result = helper.restart(pid, rig.paths, wait_s=WAIT_S)
+        assert result.old_pid == pid
+        assert result.new_pid != pid
+        assert select.select([old], [], [], 0)[0]
+        assert "recorder started" in result.startup_stdout.splitlines()
+        assert_live([result.new_pid, *siblings.values()])
+        assert len(rig.command_pids) == 1
+    finally:
+        os.close(old)
+
+
+def test_wrong_actual_pid_refuses_before_signalling_or_starting(rig: Rig) -> None:
+    tape = rig.tape()
+    wrong = rig.spawn(
+        [str(rig.python), "-I", str(rig.paths.recorder / "xv_tops.py"), "--venue", "binance"]
+    )
+    rig.workers.observe(lambda rows: any(row["pid"] == wrong for row in rows))
+    with pytest.raises(helper.RestartRefusedError, match="standalone tape owner"):
+        helper.restart(wrong, rig.paths, wait_s=WAIT_S)
+    assert_live([tape, wrong])
+    assert not rig.command_pids
+
+
+def test_prelock_actual_tape_refuses_without_signal_and_can_acquire_its_lock_later(
+    rig: Rig,
+) -> None:
+    path = rig.paths.recorder / "before-tape.lock"
+    with path.open("a", encoding="utf-8") as gate:
+        fcntl.flock(gate, fcntl.LOCK_EX)
+        pid = rig.tape(TAPE_BEFORE_LOCK=str(path))
+        try:
+            with pytest.raises(FileNotFoundError):
+                helper.restart(pid, rig.paths, wait_s=WAIT_S)
+            assert_live([pid])
+            assert not rig.command_pids
+        finally:
+            fcntl.flock(gate, fcntl.LOCK_UN)
+        rig.workers.observe(
+            lambda rows: any(row["pid"] == pid and row["event"] == "ready" for row in rows)
+        )
+
+
+def test_term_timeout_keeps_actual_old_tape_and_does_not_start_replacement(rig: Rig) -> None:
+    pid = rig.tape(TAPE_IGNORE_TERM="1")
+    descriptor = os.pidfd_open(pid)
+    try:
+        # The subject is this operational bound; the real peer ignores TERM.
+        # Functional setup and physical fixture cleanup retain the shared wait.
+        with pytest.raises(helper.RestartRefusedError, match="did not physically exit"):
+            helper.restart(pid, rig.paths, wait_s=TIMEOUT_SUBJECT_S)
+        assert_live([pid])
+        assert not rig.command_pids
+    finally:
+        signal.pidfd_send_signal(descriptor, signal.SIGKILL)
+        assert select.select([descriptor], [], [], WAIT_S)[0]
+        os.close(descriptor)
+
+
+def test_concurrent_same_pid_reloads_produce_one_actual_new_owner(rig: Rig) -> None:
+    pid = rig.tape()
+    siblings = rig.siblings()
+    with ThreadPoolExecutor(max_workers=2) as executor:
+        pending = [executor.submit(helper.restart, pid, rig.paths, wait_s=WAIT_S) for _ in range(2)]
+        results = []
+        refusals = []
+        for job in pending:
+            try:
+                results.append(job.result(timeout=WAIT_S))
+            except (OSError, helper.RestartRefusedError) as error:
+                refusals.append(error)
+    assert len(results) == 1
+    assert len(refusals) == 1
+    assert len(rig.command_pids) == 1
+    assert_live([results[0].new_pid, *siblings.values()])
+
+
+def test_nonzero_original_start_with_live_same_session_child_joins_child_before_error(
+    rig: Rig,
+) -> None:
+    pid = rig.tape()
+    script = rig.paths.recorder / "start-recorder.sh"
+    child_pid = rig.paths.recorder / "held-child.pid"
+    script.write_text(
+        f"#!/bin/sh\nsleep 300 &\nprintf '%s' $! > '{child_pid}'\nexit 7\n", encoding="utf-8"
+    )
+    with pytest.raises(helper.RestartRefusedError, match="did not report"):
+        helper.restart(pid, rig.paths, wait_s=WAIT_S)
+    child = int(child_pid.read_text(encoding="utf-8"))
+    try:
+        descriptor = os.pidfd_open(child)
+    except ProcessLookupError:
+        pass
+    else:
+        try:
+            assert select.select([descriptor], [], [], 0)[0]
+        finally:
+            os.close(descriptor)
+    assert len(rig.command_pids) == 1
+
+
+def test_help_is_metadata_only_and_needs_no_runtime_pid() -> None:
+    result = run_owned([sys.executable, "-I", str(COMMAND), "--help"], timeout_s=WAIT_S)
+    assert result.returncode == 0, result.stderr
+    assert "freshly observed actual tape worker PID" in result.stdout

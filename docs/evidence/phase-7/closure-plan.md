@@ -176,9 +176,27 @@ followed automatically while other ready work continues; it is not a stop reques
    byte corruption is rejected. Archive61eb7afe is RED and remains so. Prepared
    packet6940cc40/ZIP98344cfc60 has one production assignment hunk and a genuine
    test, with private bound1656/387 below524288 and public normalization retained.
-   P6 release3ff360f2 grants only that assignment on exacte6da23e769; adoption and
-   after/mutant qualification proceed under the existing writer. No IO, Domain,
-   Clock, other private method or3s target waiver is authorized.
+   P6 release3ff360f2 grants only that assignment on exacte6da23e769. Actualbb06
+   adopts source2 only, with static/original boundedPG0 selecting B31/A1. AFTER
+   x86 DIAG2PASS/archive0c0ca92f8CRC/parent694a7bae proves clean unchanged source
+   and owned frozen cleanup. Same-image old-line mutant0a38 produced1PASS/1FAIL
+   only at final cost3vs1 afterdurable recovery; archivefc7fe6d98CRC remainsRED.
+   SAME actual source2 reviewd128 closes0 onbb06. Original qualifying requiredA1
+   separately passed2 onexactbb06/basee6da with fullPG0/archiveab151cd712CRC and
+   clean unchanged source/ownedcleanup. Parentd13b710a verifies allthree archives,
+   actual reports/receipts/image parity/reviewpins. B31/currentnative/wholephase
+   remainopen; operation count3to1 does not establish a timing gain. A hash-bound erratum corrects
+   copied descriptive NEVER-MERGE metadata in the preserved raw AFTER wrapper;
+   only the old proposal branch and counterfactual variant are NEVER-MERGE.
+   Audit82a519b1/ZIP5b9204315CRC proves B31 intersects HYG8; all8before pins and
+   seven causal ASTs are held, so the prepared owner adoption/release is needed
+   before that original affected run. A1 does not replace B. R6b's36 knowninputs
+   remain mode/blob-held tobb06, but actual contextual binding/current qualifying
+   B+requiredA are open. No IO, Domain, Clock, other private method or3s target
+   waiver is authorized. Clean pushed docs-only c3c43eee returns journal toP6,
+   and Root P7 releases the NEW exactc37 test toP6 for actual contextual adoption;
+   no P7 source writer remains on source2. The owned mutant worktree is removed
+   normally after archived Ruff-cache byte/CRC proof; raw refusals/refs stay.
    Real900s
    TTL source proposalb5f10085/parent4775133f was explicitly released and
    contextually adopted at actual24aff872 from5f after claim/sync. Actual

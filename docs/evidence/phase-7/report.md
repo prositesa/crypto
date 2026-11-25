@@ -21,7 +21,7 @@ load points were3.76/3.91/3.28,3.95/3.97/3.45 and3.58/4.03/3.71, respectively;
 these establish contemporaneous load, without a peak or controlled timing claim.
 No P7 native job remains. The old R8 source worktree was also removed normally
 after archive/clean/remote/adoption proofs; disposition `ea9ccc8c` retains all refs
-and evidence. Current account affected x86/native acceptance is complete; whole
+and evidence. Account affected x86/native acceptance on exact545 is complete; whole
 phase acceptance remains OPEN. The old B19 result remains RED.
 
 Independent work continues before formal Phase5/6 closure. Current original
@@ -50,10 +50,42 @@ speed claim is made. A subsequent contract audit identified a private own-seal
 reparse after public validation. R13's old code passes durable/recovery/corrupt-byte
 checks, then intentionally fails at cost3vs1 (RED archive `61eb7afe`). Packet
 `6940cc40` prepares only one production assignment and its causal test. P6 grants
-that exact hunk at e6da in `3ff360f2`; source adoption/after/mutant remain in progress.
+that exact hunk at e6da in `3ff360f2`. Actual candidate `bb06d5ba` has only the
+leased assignment and new exactc37 test; static and original full bounded PG
+are GREEN0, selecting literal B31/A1. Its original x86 AFTER diagnostic passed2
+with clean unchanged source/index, archived `0c0ca92f`/8CRC members and removed
+owned freeze; Root parent `694a7bae` verifies the result. The same-environment
+old-line mutant `0a38c2e8` produced1PASS/1FAIL only at the final cost assertion3vs1,
+after actual durable recovery; external-corruption rejection still passed.
+Archive `fc7fe6d9`/8CRC and unchanged source/index prove this causal control.
+The original SAME source reviewer closes only actual source2 at bb06, findings[],
+record `d128d0bf`. Root separately ran the original qualifying file-I/O A1 with
+full PG0 on exactbb06/basee6da:2PASS, archive `ab151cd7`/12CRC, clean unchanged
+source/index and owned frozen cleanup. Final parent `d13b710a` verifies all three
+archives, actual reports, receipts, image parity and review pins. A descriptive
+`never_merge:true` copied into the raw AFTER wrapper is corrected by an explicit
+hash-bound erratum; the raw result/receipt/archive are preserved. NEVER-MERGE
+applies to the old proposal branch and counterfactual variant, not this candidate.
 All real fsync, strict ingress/recovery, FD, ownership, Clock and error guards stay.
+The measured case performs one boundary parse instead of three. No timing gain,
+complete B+A qualification, current native or whole-phase acceptance is claimed.
+Clean pushed docs-only `c3c43eee` returns the journal to P6; source2 remains
+exactbb06. Root P7 also explicitly releases the new exactc37 test to P6 for
+contextual adoption. No P7 source writer remains on either path. The mutant
+worktree was removed normally after archiving its four owned Ruff-cache files;
+the initial cleanup refusal, raw logs, branch references and source evidence stay.
 
-P6's coherent carrier `5cdea2ae`/CODE83473 includes actual P5 projection corrections,
+Read-only intersection audit `82a519b1`/ZIP5b920431/5CRC members proves B31 reaches
+all HYG8: six producers through the original architecture scan and two tests
+through service. All eight before pins, seven causal ASTs and the hygiene rule
+remain held from the measured failure. The prepared owner packet is unadopted;
+P7 has no write lease. A1 has no direct HYG8 intersection and cannot replace B.
+The earlier scoped canonical qualifications search found no bb06/e6da/A730
+result/source record; the subsequent original A1 result above now exists on bb06.
+R6b's36 known inputs are mode/blob-held to bb06, but its exact A730 binding and
+complete current qualifying B/requiredA still require real contextual completion.
+
+The earlier P6 coherent carrier `5cdea2ae`/CODE83473 includes actual P5 projection corrections,
 the returned account changes and current verified-build bootstrap references.
 Full normal static on `f810e5d8` is GREEN0/Mypy670/fence0 and selects B180/A141;
 its same scoped actual context review `85860e4d` is closed0. The prepared
@@ -61,6 +93,13 @@ HYG/keys/owned-lifetime11 overlay remains unadopted. Full gates, current compose
 real vendor install/restart/recovery, account canary, prior5/6 and release/deploy
 remain OPEN. The complete native PAPER order → durable result → restart/recovery
 path has not been accepted; P5 owns its current quality/lifetime blockers.
+
+P6's later independent Core/Portal diagnostic on code6648 reached a native
+PORTAL_TLS_DEADLINE and remains INFRA/UNQUALIFIED with its own target held;
+that failure is preserved by its owner and supplies no result for test2.
+Normal P7 sync attempts99062,17243,41837,35866 each ended LOCK_HELD; automatic
+normal follow-up continues with the live lock preserved. An attempted sync is
+not a deployment. Whole-source GREEN, final train and release/deploy remain required.
 
 Earlier source31 from `24aff872` was ordinarily joined at P6 `17bf27b6`.
 The same integrated review `31bd616d` found no remaining findings on that source

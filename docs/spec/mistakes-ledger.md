@@ -792,3 +792,5 @@ The cache-only after-measurement extractor initially required the JSON report ma
 
 
 2026-11-25: an acceptance-plan full-B/A condition was described too broadly as blocking all independent native diagnosis, despite AGENTS6/7 and original Gate/receipt component-only semantics. Corrected by contract audit9bdd26d5 and P6-INDEPENDENT-CORE-PORTAL-DIAG-20261125: explicit current component DIAG route, current source/x86 evidence and all real guards retained; original command classifier already enforces non-qualification. Full acceptance Source0/B/A and owner HYG debts remain open.
+
+- 2026-11-25 / Root P7 / R13 descriptive custody chronology: final read-only parent4651 incorrectly described the release as after frozen packet publication. Concrete Root authority already existed; raw record retained and hash-linked erratum2298 corrects only that wording. Automated CACHE guard record_r13_custody.py reads the pinned HANDOFF entry, checks the exact release text and emits its hash; no temporal claim, source change, runtime replay or ownership waiver.

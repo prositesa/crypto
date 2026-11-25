@@ -483,6 +483,155 @@ def test_actual_disconnect_reconnect_records_gap_and_new_payload_without_erasing
     asyncio.run(exercise())
 
 
+def test_okx_acknowledged_swap_data_is_kept_before_other_subscription_acknowledgements() -> None:
+    async def exercise() -> None:
+        observed: list[dict[str, Any]] = []
+        done = asyncio.Event()
+        first = okx_frame("SWAP")
+        later = okx_frame("FUTURES")
+        spec = liquidation.Subscription("okx", "all")
+
+        async def emit(_area: str, row: dict[str, Any]) -> None:
+            observed.append(row)
+            if row["kind"] == "liquidations" and row["data"] == later:
+                done.set()
+
+        async def peer(ws: ServerConnection) -> None:
+            request = json.loads(await ws.recv())
+            assert request["args"] == [
+                {"channel": "liquidation-orders", "instType": product}
+                for product in ("SWAP", "FUTURES", "MARGIN", "OPTION")
+            ]
+            await ws.send(
+                json.dumps(
+                    {
+                        "event": "subscribe",
+                        "arg": {"channel": "liquidation-orders", "instType": "SWAP"},
+                    }
+                )
+            )
+            await ws.send(json.dumps(first))
+            for product in ("FUTURES", "MARGIN", "OPTION"):
+                await ws.send(
+                    json.dumps(
+                        {
+                            "event": "subscribe",
+                            "arg": {"channel": "liquidation-orders", "instType": product},
+                        }
+                    )
+                )
+            await ws.send(json.dumps(later))
+            await ws.wait_closed()
+
+        async with (
+            websockets.serve(peer, "127.0.0.1", 0) as server,
+            connector(server)(spec) as socket,
+        ):
+            task = asyncio.create_task(liquidation.session(spec, socket, emit, clock()))
+            try:
+                await asyncio.wait_for(done.wait(), WAIT_S)
+            finally:
+                await cancel(task)
+        accepted = [row["data"] for row in observed if row["kind"] == "liquidations"]
+        assert accepted == [first, later]
+        assert [row["ready"] for row in observed if row["kind"] == "subscribed"] == [
+            False,
+            False,
+            False,
+            True,
+        ]
+        assert not any(row["kind"] == "invalid_frame" for row in observed)
+
+    asyncio.run(exercise())
+
+
+def test_failed_bybit_catalogue_refresh_keeps_same_healthy_socket_recording(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    async def exercise() -> None:
+        refresh_allowed = asyncio.Event()
+        refresh_entered = asyncio.Event()
+        refresh_release = asyncio.Event()
+        refresh_failed = asyncio.Event()
+        first_observed = asyncio.Event()
+        second_observed = asyncio.Event()
+        third_observed = asyncio.Event()
+        connections: list[ServerConnection] = []
+        captured: list[int] = []
+
+        class RefreshTimer:
+            intercepted = False
+
+            def __getattr__(self, name: str) -> Any:
+                return getattr(asyncio, name)
+
+            async def sleep(self, seconds: float) -> None:
+                if seconds == 900 and not self.intercepted:
+                    self.intercepted = True
+                    await refresh_allowed.wait()
+                else:
+                    await asyncio.sleep(seconds)
+
+        class HTTP:
+            calls = 0
+
+            async def get(self, category: str, cursor: str) -> object:
+                assert category == "linear"
+                assert cursor == ""
+                self.calls += 1
+                if self.calls == 1:
+                    return catalogue("linear", ["BTCUSDT"])
+                refresh_entered.set()
+                await refresh_release.wait()
+                raise TimeoutError("controlled catalogue refresh outage")
+
+        async def emit(_area: str, row: dict[str, Any]) -> None:
+            if row["kind"] == "catalogue_failure":
+                refresh_failed.set()
+            if row["kind"] == "liquidations":
+                captured.extend(row["source_timestamps_ms"])
+                {STAMP: first_observed, STAMP + 1: second_observed, STAMP + 2: third_observed}[
+                    row["source_timestamps_ms"][0]
+                ].set()
+
+        async def peer(ws: ServerConnection) -> None:
+            connections.append(ws)
+            await acknowledge(ws, "bybit")
+            await ws.send(json.dumps(bybit_frame()))
+            await ws.wait_closed()
+
+        monkeypatch.setattr(liquidation, "asyncio", RefreshTimer())
+        async with websockets.serve(peer, "127.0.0.1", 0) as server:
+            manager = asyncio.create_task(
+                liquidation.bybit(
+                    "linear",
+                    HTTP(),
+                    connector(server),
+                    emit,
+                    liquidation.Clock(shared.now_ms, shared.monotonic_s),
+                )
+            )
+            try:
+                await asyncio.wait_for(first_observed.wait(), WAIT_S)
+                assert len(connections) == 1
+                refresh_allowed.set()
+                await asyncio.wait_for(refresh_entered.wait(), WAIT_S)
+                await connections[0].send(json.dumps(bybit_frame(stamp_ms=STAMP + 1)))
+                await asyncio.wait_for(second_observed.wait(), WAIT_S)
+                refresh_release.set()
+                await asyncio.wait_for(refresh_failed.wait(), WAIT_S)
+                await connections[0].send(json.dumps(bybit_frame(stamp_ms=STAMP + 2)))
+                await asyncio.wait_for(third_observed.wait(), WAIT_S)
+                assert len(connections) == 1
+                assert captured == [STAMP, STAMP + 1, STAMP + 2]
+            finally:
+                refresh_allowed.set()
+                refresh_release.set()
+                await cancel(manager)
+
+    asyncio.run(exercise())
+
+
 def test_lost_ack_retries_same_multi_area_batch_and_later_arrival_is_not_dropped(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -582,74 +731,141 @@ def test_backpressure_waits_for_real_publication_and_oversized_row_is_refused(
     asyncio.run(exercise())
 
 
+async def cancellation_barrier() -> None:
+    ready = asyncio.Event()
+    asyncio.get_running_loop().call_soon(ready.set)
+    await asyncio.wait_for(ready.wait(), WAIT_S)
+
+
+def exception_leaves(error: BaseException) -> list[BaseException]:
+    if isinstance(error, BaseExceptionGroup):
+        return [leaf for child in error.exceptions for leaf in exception_leaves(child)]
+    return [error]
+
+
+async def retrieve_cancelled_io(task: asyncio.Task[Any]) -> BaseException:
+    try:
+        await asyncio.wait_for(task, WAIT_S)
+    except (asyncio.CancelledError, OSError, BaseExceptionGroup) as error:
+        if any(
+            not isinstance(leaf, (asyncio.CancelledError, OSError))
+            for leaf in exception_leaves(error)
+        ):
+            raise
+        return error
+    raise AssertionError("cancelled I/O owner returned successfully")
+
+
+@pytest.mark.parametrize("fail_io", [False, True], ids=["success", "io-error"])
 def test_cancelled_flush_joins_actual_writer_then_retry_keeps_exactly_one_artifact(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, fail_io: bool
 ) -> None:
     room(monkeypatch)
-    entered, release = threading.Event(), threading.Event()
+    entered, release, finished = threading.Event(), threading.Event(), threading.Event()
     journal = shared.Journal(tmp_path)
+    calls: list[str] = []
 
     class BlockedWriter:
         def publish(self, area: str, batch: list[dict[str, Any]]) -> int:
+            calls.append(area)
             entered.set()
-            assert release.wait(WAIT_S)
-            return journal.publish(area, batch)
+            try:
+                assert release.wait(WAIT_S)
+                if fail_io:
+                    raise OSError("controlled physical writer failure")
+                return journal.publish(area, batch)
+            finally:
+                finished.set()
 
     async def exercise() -> None:
         buffer = liquidation.Buffer(BlockedWriter())
         await buffer.emit("liquidations/bybit/linear", {"ts": STAMP, "data": bybit_frame()})
         task = asyncio.create_task(buffer.flush())
+        terminal: BaseException | None = None
         try:
             assert await asyncio.to_thread(entered.wait, WAIT_S)
             task.cancel()
-            ready = asyncio.Event()
-            asyncio.get_running_loop().call_soon(ready.set)
-            await asyncio.wait_for(ready.wait(), WAIT_S)
-            assert not task.done()
+            await cancellation_barrier()
+            task.cancel()
+            await cancellation_barrier()
+            ownership = {
+                "outer_pending": not task.done(),
+                "mutex_held": buffer.flush_lock.locked(),
+                "physical_calls": len(calls),
+            }
+            assert ownership == {"outer_pending": True, "mutex_held": True, "physical_calls": 1}
+            assert calls == ["liquidations/bybit/linear"]
+        finally:
             release.set()
-            with pytest.raises(asyncio.CancelledError):
-                await asyncio.wait_for(task, WAIT_S)
-            assert buffer.pending_bytes > 0
+            try:
+                assert await asyncio.to_thread(finished.wait, WAIT_S)
+            finally:
+                terminal = await retrieve_cancelled_io(task)
+        assert terminal is not None
+        failures = exception_leaves(terminal)
+        assert any(isinstance(error, asyncio.CancelledError) for error in failures)
+        assert [str(error) for error in failures if isinstance(error, OSError)] == (
+            ["controlled physical writer failure"] if fail_io else []
+        )
+        assert not buffer.flush_lock.locked()
+        assert buffer.pending_bytes > 0
+        if fail_io:
+            assert rows(tmp_path) == []
+        else:
             await buffer.flush()
             assert buffer.pending_bytes == 0
             assert len(rows(tmp_path)) == 1
-        finally:
-            release.set()
-            await cancel(task)
 
     asyncio.run(exercise())
 
 
-def test_cancelled_http_call_joins_its_real_thread_before_owner_returns() -> None:
+@pytest.mark.parametrize("fail_io", [False, True], ids=["success", "io-error"])
+def test_cancelled_http_call_joins_its_real_thread_before_owner_returns(fail_io: bool) -> None:
     entered, release, finished = threading.Event(), threading.Event(), threading.Event()
     urls: list[str] = []
 
     def request(url: str) -> object:
         urls.append(url)
         entered.set()
-        assert release.wait(WAIT_S)
-        finished.set()
-        return catalogue("linear", ["BTCUSDT"])
+        try:
+            assert release.wait(WAIT_S)
+            if fail_io:
+                raise OSError("controlled physical HTTP failure")
+            return catalogue("linear", ["BTCUSDT"])
+        finally:
+            finished.set()
 
     async def exercise() -> None:
-        client = liquidation.PublicHTTP(clock(), request)
+        client = liquidation.PublicHTTP(
+            liquidation.Clock(shared.now_ms, shared.monotonic_s), request
+        )
         task = asyncio.create_task(client.get("linear", "cursor with space"))
+        terminal: BaseException | None = None
         try:
             assert await asyncio.to_thread(entered.wait, WAIT_S)
             task.cancel()
-            ready = asyncio.Event()
-            asyncio.get_running_loop().call_soon(ready.set)
-            await asyncio.wait_for(ready.wait(), WAIT_S)
-            assert not task.done()
-            release.set()
-            with pytest.raises(asyncio.CancelledError):
-                await asyncio.wait_for(task, WAIT_S)
-            assert finished.is_set()
+            await cancellation_barrier()
+            task.cancel()
+            await cancellation_barrier()
+            ownership = {
+                "outer_pending": not task.done(),
+                "mutex_held": client.mutex.locked(),
+                "physical_calls": len(urls),
+            }
+            assert ownership == {"outer_pending": True, "mutex_held": True, "physical_calls": 1}
         finally:
             release.set()
-            task.cancel()
-            with contextlib.suppress(asyncio.CancelledError):
-                await asyncio.wait_for(task, WAIT_S)
+            try:
+                assert await asyncio.to_thread(finished.wait, WAIT_S)
+            finally:
+                terminal = await retrieve_cancelled_io(task)
+        assert terminal is not None
+        failures = exception_leaves(terminal)
+        assert any(isinstance(error, asyncio.CancelledError) for error in failures)
+        assert [str(error) for error in failures if isinstance(error, OSError)] == (
+            ["controlled physical HTTP failure"] if fail_io else []
+        )
+        assert not client.mutex.locked()
 
     asyncio.run(exercise())
     split = urllib.parse.urlsplit(urls[0])

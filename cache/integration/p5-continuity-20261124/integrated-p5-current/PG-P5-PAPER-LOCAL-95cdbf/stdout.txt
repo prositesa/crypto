@@ -1,0 +1,9 @@
+STRICT-PROJECTION-HELPER-SHA256 88a43925104dd7a1b6b1494a8f3afded66164623f836db9a13348ab82a6a6210
+SELF-ORACLE-HELPER-SHA256 5aff8559cd87590efde3e560037cbec1d1a07af75e038e86ea2b70b329d54585
+base c1af5771692a2ef5ea03490a730bac4b40369749 merge-base c1af57716, HEAD 95cdbf7d0, 6 changed files (3 .py)
+MYPY-COMPLETE-REPORT C:\Users\NSDAA\CRYPTO\.cache\integration\pregate-reports\mypy-95cdbf7d0d-bpzxq0vk
+FENCE-GUARD-SHIM 0 (merge-base 0)
+FENCE-GUARD GREEN net_new=0 files_red=0 shim=0 (base 0) real=0 head=95cdbf7d0d
+note: a changed product file is named in tests/hardening: run it (lesson 2)
+PREGATE RED:
+ - tests/unit/service/test_default_paper_operating_producers.py:63: unpinned subject constant trader_domain.risk_codes.RiskCode.AI_UNAVAILABLE in fixture/row/oracle

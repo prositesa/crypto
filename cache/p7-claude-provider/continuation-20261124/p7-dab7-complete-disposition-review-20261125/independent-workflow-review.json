@@ -1,0 +1,106 @@
+{
+  "format": "independent-bounded-workflow-review.v1",
+  "reviewer": "/root/p6_integrated_review",
+  "reviewed_utc": "2026-11-25T16:28:49.270230+00:00",
+  "status": "OPEN_DAB7_COMPLETE_EFFECT_CONTENT_FINDING1",
+  "scope": "Complete current DAB7 prefix/DATA/namespace effect composition. Full changed host/Prefix/progress/fixed adapter/data guard/context/primary paths read; unchanged P7 ten methods and generic21 helpers reused by independent exact AST association. No partial approval.",
+  "source_packet_path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p7-continuation-20261124\\.cache\\root-p7-current773\\dab7-complete-disposition",
+  "manifest_sha256": "b6d96e02bdb9119920e810a3155850333784350aa56eb68c4237f4f0e82b8ad5",
+  "actual_head": "a24cc8f3db8def1c113cc9bd988cc8fd99e5b1e0",
+  "actual_tree": "e1347401745ffff47ca815514581af505c1c5954",
+  "tool_head": "53273bd3d0af12ccabe84f97cc61ba5d7d422948",
+  "run": "DIAG-P7-SIGNIN-TTL-A24CC8F-TEST2-20261125--role-dab7bf7a3373d58277332fdbaa9c3fa0",
+  "owner_pid": 6596,
+  "owner_birth": 35164750,
+  "staging": {
+    "dev": 27,
+    "ino": 36966953,
+    "reused_identity_alone_is_not_authority": true
+  },
+  "files": {
+    "prefix_retirement.py": "e750d9db00a2d904216a2735f6a6666b3330d7c759a3f8f71bf780682a89891b",
+    "native_disposition.py": "eb1348c150524ce80725e6c6cbed4598c07060b6608a8c3608a5aef9f14eb5f9",
+    "dispose_once.py": "c4a9687a97a85a81853d39ba8c4037afe8e815932d5dde5857e84b03f16487a3",
+    "NATIVE_PREFIX.py.txt": "3731fd8f3ddfeb665b52765bdd2984a7c4f14a1fbf45812d465c7fe928daf64e",
+    "test_prefix_barriers.py": "47a2079752f9d963c5a5a131b551708c314ae2a5d93df2f7b11df59bde0fd938",
+    "actual-DAB7-public-facts.json": "fc18c66773d6afa0808f90651429e7a19a0e731f2cf5f19ad2e42d7cf24a9754",
+    "SOURCE_AND_CONTEXT_PROOF.json": "64a39f7b6f4382b610f9a9f908c5870be0671f89e27309b196c3e7fbc2eaee78",
+    "TRANSPORT_SERIALIZATION_PROOF.json": "51b8c611a3e836a664dffd69771dd17fc76635895965284d720e675546b46334",
+    "TRANSPORT_FIRST_CAPACITY_RED.json": "b731c12457d0aa26ef1ef3c39fbcdebb96c3c7e13458264780a5ec82a3a46271",
+    "STATIC_FIRST_RUFF.json": "955ccd47cef4c50f05b7f0b2fbf87587948295b43fab0015e766826528d0cd90",
+    "STATIC_FIRST_FORMAT.json": "354f3d7ee4cedf3c0e5297c70753639d0d98c97feb9e8cdcde4207ee6f945d9a",
+    "STATIC_FIRST_MYPY.json": "d1fa67bfc5618b365f0c8d316b6e1482102e6af367108ebbdac6911f1f553327",
+    "STATIC_RUFF.json": "d441f567231c1c2e977f3ef08355b12a9105b8892e4042cb789976ee831a4d6d",
+    "STATIC_FORMAT.json": "772f89a084833cab8e34f04a992ab276e33208b78c5600751907d70bf37e1422",
+    "STATIC_MYPY.json": "fba4a6bfc2f4d42c65e1942676b16f90ee0bb0ca0d2858457a61b05c0b75a963",
+    "STATIC_HOST_TRANSPORT_RUFF.json": "8718f458bd64b170e0d5c3e88bd7c403edf7a6afe067117495451fd9033d5195",
+    "STATIC_HOST_TRANSPORT_FORMAT.json": "6ace6b09adfd72eaaf24edd80e4635123afc17976c1b9d653a4cff4316107547",
+    "STATIC_HOST_TRANSPORT_MYPY.json": "b4eafc70ce7f77878bed6379856891a0eb6fdde0644cc547137c6878a767e449",
+    "FORMAT_PREPARATION.json": "a302197604ee9dd84f503975d5c9b906837c67359e8ba7a7de7d1ab8da92e328"
+  },
+  "native_template_sha256": "3731fd8f3ddfeb665b52765bdd2984a7c4f14a1fbf45812d465c7fe928daf64e",
+  "findings": [
+    {
+      "id": "P7-DAB7-PREFIX-POSTSYNC-FULL9-01",
+      "priority": "P2",
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p7-continuation-20261124\\.cache\\root-p7-current773\\dab7-complete-disposition\\prefix_retirement.py",
+      "source_sha256": "e750d9db00a2d904216a2735f6a6666b3330d7c759a3f8f71bf780682a89891b",
+      "lines": [
+        470,
+        495,
+        508,
+        518
+      ],
+      "title": "Directory metadata changed after its fsync is accepted before rmdir",
+      "source_fact": "_retire_directory fsyncs the held child at482 then calls parent.check/active487; the final held/named comparison489-491 is only first5 fields (dev,ino,mode,uid,gid). _retire_root fsyncs511 then self.check515 (also first5) and listdir516 before rmdir518. Neither branch seals and compares current post-successfsync full9 across the fresh active boundary.",
+      "concrete_allowed_sequence": "After successful child/root fsync, a real same-owned-directory create+unlink during the existing active callback changes mtime/ctime while leaving an empty directory and all first5 fields unchanged. Current code accepts the checks and rmdir, although the new directory mutation has no child/root barrier after it. This is an actual source-path gap in the new P7 barrier, not an observed current-target mutation or a fact borrowed from P6.",
+      "required_bounded_correction": "Capture the actual successful-sync held+named full9 identity, retain all original timer/edge/child checks, and require fresh held+named full9 still equals that physical identity immediately before rmdir in both child/root branches. Changed identity must refuse before rmdir and retain pending debt; never adopt the changed identity as a settled baseline. Preserve original parent sync, limits, FD lifetimes and original primary/prior-cause retirement.",
+      "meaningful_causal_scope": "One bounded own-UID control may use genuine create+unlink on child and prefix root after real fsync at the existing active boundary; it must prove unchanged directories still remove, changed directories refuse before rmdir with pending debt and FD cleanup. Existing two barrier controls do not exercise this boundary. No Root-positive/fake-profile/new producer or generic replay is required.",
+      "evidence_limit": "Source-proven, not reproduced by reviewer; current real-target state and native timing remain unobserved."
+    }
+  ],
+  "complete_batch_other_findings": [],
+  "context_assessment": [
+    "Current DAB7 only: a24/e134, original owner6596/birth35164750, actual prefix27:35656866, current DATA LEGACY2 basis e55b/hash48637 and incident receipt/creation/public records fc18. No old773/280/P6 case facts or decisions imported.",
+    "Fresh Tool5327 original SAME-check supplies numeric whole ancestry; P7 kernel/owner/actor/group/UID/boot/ns/FD/flock guards retain their own actual contracts. Actor/group checks precede ancestor/current-check/pre-case matching; no arbitrary PID allowlist.",
+    "Dab7Resources reopens only current physically bound brain prefix through real FD/full9, not a fabricated created flag. Closed full-tree alias plan before unlink and original ParentLease/O_PATH contracts remain. Legacy2 fingerprint/xattrs and DATA original inode are freshly checked before effects; restore only after all3 prefix ABSENT and actual own fchmod/fchown/fsync/postchecks.",
+    "Original native ten guard/marker methods independently ASTequal current773R2; new constructor/data_guard/execute/close/run paths read in current context. Original resource30/final2/host35/TERM5 and fresh active before namespace rearm remain. AC2 namespace handles current historical empty-directory/root debt without performance/completion claim.",
+    "Host full new body read. Nullable payload hash, same two sources, source clocks, one admitted SAME-call plus one effect, archive/error paths remain. require/transport independently ASTequal reviewed V9; full resource/core AST serialization only, exact immutable probe/namespace bytes and before-use32k bound retained."
+  ],
+  "transport": {
+    "codec": "stdlib-zlib9-b85",
+    "full_serialized_module_AST2_independently_equal": true,
+    "template_bytes": 106395,
+    "template_only_command_chars": 30742,
+    "template_only_capacity_not_future_W_fit": true,
+    "actual_future_W_capacity_guard": 32000,
+    "roundtrip_and_shlex7args_independently_verified_without_execution": true
+  },
+  "actual_controls": {
+    "archive_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P7-DAB7-PREFIX-BARRIER-A24-X86-20261125.zip",
+    "archive_sha256": "a2f07d3ad5c65f5dcf720fd6fc8c51b28354b844a6f69fd822cd91dde9c53df0",
+    "CRC_unique_members": 8,
+    "raw_tests": 2,
+    "unittest_seconds": 0.229,
+    "Gate_run_seconds": 0.5,
+    "source": "a24cc8f3db8def1c113cc9bd988cc8fd99e5b1e0",
+    "tree": "e1347401745ffff47ca815514581af505c1c5954",
+    "receipt_state": "TERMINAL",
+    "receipt_identity": "PROVEN_CLEAN_AND_UNCHANGED",
+    "index_status_held": true,
+    "owned_freeze_absence_independently_checked": true,
+    "cleanup_sha256": "5f7818ca900e5658f0e777f458253a66cdf5185598d350c99ed188aec23bb9b2",
+    "tested_scope": "Real own-FS held child/nonempty/root fsync+active before rmdir; genuine O_PATH fsync EBADF +secondary close EBADF/FD retirement. Does not cover post-sync metadata changes.",
+    "no_Root_or_native_positive": true
+  },
+  "static": "Actual Ruff/format/normal strictMypy4 and host1 records GREEN; static/controls do not close the finding.",
+  "execution_boundary": "No effect C0 or RootONE issued. Closedlog preservation/legitimate guarded unavailable and fresh independent RootP7 decision remain separate duties; even completed closedlog content review cannot waive this open durability finding.",
+  "reviewer_actions": {
+    "runtime_tests_or_product_imports": false,
+    "target_or_network": false,
+    "source_edits": false,
+    "effect_or_grant": false,
+    "parallel_sync": false
+  },
+  "handoff": "Complete bounded batch now ready for same sole producer repair. Preserve exact original packet/source/raw2 and this OPEN record; successor delta/causal/evidence only, no held-body replay."
+}

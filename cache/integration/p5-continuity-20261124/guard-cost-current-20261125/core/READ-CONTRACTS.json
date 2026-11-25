@@ -1,0 +1,162 @@
+{
+  "product": {
+    "src/trader/execution/guard.py": {
+      "base_sha256": "6ebc81a35775f8bcdeb1c1b0a639b3302a1f24cf0d182745b995bc5feedf0e02",
+      "current_bytes_held": true,
+      "contracts": {
+        "GuardJob": {
+          "line": 105,
+          "end_line": 138,
+          "sha256": "219901b0318d18300c3bbfe1d75d4cb608162ca30a8afb2d886eb5962162aab7",
+          "source": "@dataclass(frozen=True, slots=True, kw_only=True)\nclass GuardJob:\n    \"\"\"One due protective job; the payload each kind needs, nothing else.\"\"\"\n\n    kind: GuardJobKind\n    due_mono_ns: int = 0\n    trade_id: str | None = None\n    binding: TradeBinding | None = None\n    fills: tuple[VenueFill, ...] = ()\n    mark: Decimal | None = None\n    entry: EntryTarget | None = None\n    faults: int = 0\n\n    def __post_init__(self) -> None:\n        if (\n            type(self.kind) is not GuardJobKind\n            or type(self.due_mono_ns) is not int\n            or type(self.faults) is not int\n            or self.faults < 0\n        ):\n            raise ProtectionError(\"GUARD_JOB_REFUSED\")\n        needs_trade = self.kind in {\n            GuardJobKind.BACKSTOP,\n            GuardJobKind.BREACH_ACTION,\n            GuardJobKind.OUTAGE_POLICY,\n            GuardJobKind.LIQ_REDUCE,\n            GuardJobKind.KILL,\n        }\n        if (\n            (needs_trade and self.trade_id is None)\n            or (self.kind is GuardJobKind.PROTECT and self.binding is None)\n            or (self.kind is GuardJobKind.BACKSTOP and self.mark is None)\n            or (self.kind is GuardJobKind.ENTRY_GATE_CANCEL and self.entry is None)\n        ):\n            raise ProtectionError(\"GUARD_JOB_REFUSED\")\n"
+        },
+        "GuardResult": {
+          "line": 142,
+          "end_line": 147,
+          "sha256": "62f1d805dd65a527dbea6186b691dc1ef0fafad9ee89d552e0cfafccef0666f5",
+          "source": "@dataclass(frozen=True, slots=True)\nclass GuardResult:\n    job: GuardJob\n    status: ProtectionStatus | None = None\n    report: SystemReport | None = None\n    code: RiskCode | None = None\n    error: str | None = None\n"
+        },
+        "Guard._run": {
+          "line": 320,
+          "end_line": 343,
+          "sha256": "a998652c0df2e0af3a1b3a4b320ed0b4b3933f2071ba7d418b70d67fe0990b35",
+          "source": "    async def _run(self, job: GuardJob) -> GuardResult:  # noqa: PLR0911 - one branch per kind\n        desk = self._desk\n        if job.kind is GuardJobKind.PROTECT and job.binding is not None:\n            return GuardResult(job, await desk.protect(job.binding, job.fills))\n        if job.kind is GuardJobKind.ENTRY_GATE_CANCEL and job.entry is not None:\n            return GuardResult(job, report=await self._entry_gate_cancel(job, job.entry))\n        trade_id = job.trade_id\n        if trade_id is None:\n            raise ProtectionError(\"GUARD_JOB_REFUSED\")\n        if job.kind is GuardJobKind.BACKSTOP and job.mark is not None:\n            return GuardResult(job, await desk.observe_mark(trade_id, job.mark))\n        if job.kind is GuardJobKind.BREACH_ACTION:\n            return GuardResult(job, await desk.emergency(trade_id, CloseRole.BREACH))\n        if job.kind is GuardJobKind.LIQ_REDUCE:\n            fraction = self._keys.liq_reduce_fraction\n            return GuardResult(\n                job, await desk.emergency(trade_id, CloseRole.LIQ_REDUCE, fraction=fraction)\n            )\n        if job.kind is GuardJobKind.KILL:\n            return GuardResult(job, await desk.emergency(trade_id, CloseRole.KILL))\n        if job.kind is GuardJobKind.OUTAGE_POLICY:\n            # HOLD_PROTECTED: verify only; a verified trade is never closed for an AI outage.\n            return GuardResult(job, await desk.verify(trade_id))\n        raise ProtectionError(\"GUARD_JOB_REFUSED\")\n"
+        }
+      }
+    },
+    "src/trader/execution/system.py": {
+      "base_sha256": "06e76289289cbd3a98253a8b200abe9978b5758b93ad08295f25cf435f3c19d1",
+      "current_bytes_held": true,
+      "contracts": {
+        "SystemStatus": {
+          "line": 25,
+          "end_line": 32,
+          "sha256": "635f82ddc11c48aaf45d6088f4b469b21df3b306f4e4eeb5f29a356f106a4619",
+          "source": "class SystemStatus(StrEnum):\n    \"\"\"Where one system write stopped (the engine's ExecStatus vocabulary, without entries).\"\"\"\n\n    REFUSED = \"REFUSED\"\n    DUPLICATE = \"DUPLICATE\"\n    NOT_SENT = \"NOT_SENT\"\n    UNKNOWN_OUTCOME = \"UNKNOWN_OUTCOME\"\n    RECORDED = \"RECORDED\"\n"
+        },
+        "SystemReport": {
+          "line": 36,
+          "end_line": 52,
+          "sha256": "5d7c9f062fe31c22478cba65a1c05325072d87193c3b554c178d281e6fd33e19",
+          "source": "@dataclass(frozen=True, slots=True)\nclass SystemReport:\n    \"\"\"One system write's handoff: the adapter observation for the caller's own machine.\n\n    RECORDED carries the venue result (the caller's E2 algo/order machine settles it);\n    NOT_SENT means no byte left (the ledger settled the row); UNKNOWN_OUTCOME leaves the SENT\n    row for reconciliation; DUPLICATE means the dispatch key already has a row, so nothing was\n    sent again (``row_state`` is that row's committed state: NOT_SENT lets the caller decide\n    again under its NEXT attempt, CREATED or SENT means the write may be in flight); REFUSED\n    means no row was stored.\n    \"\"\"\n\n    key: DispatchKey\n    status: SystemStatus\n    client_id: str | None = None\n    result: NativeResult | None = None\n    code: RiskCode | None = None\n    row_state: str | None = None\n"
+        }
+      }
+    },
+    "src/trader/execution/dispatch.py": {
+      "base_sha256": "234743023e34b9ed6459ec05de24f7e319c1e73dc0159f0611757652596e64da",
+      "current_bytes_held": true,
+      "contracts": {
+        "NativeResult": {
+          "source": "type NativeResult = VenueResult[VenueOrder] | VenueResult[VenueAlgo] | VenueResult[VenueConfig]\n",
+          "line": 36
+        }
+      }
+    },
+    "src/trader_domain/outcomes.py": {
+      "base_sha256": "4d891f64acda2d171994a9b00ee34ca43abf4c5be95617c88db7c8c6b5580985",
+      "current_bytes_held": true,
+      "contracts": {
+        "OutcomeClass": {
+          "line": 46,
+          "end_line": 56,
+          "sha256": "03d35dfb7d5b2b32940d3d95488b4e83ead1cdc88e441ce6306bfd7255975195",
+          "source": "class OutcomeClass(StrEnum):\n    \"\"\"binance.md 7.2, in the order of the table.\"\"\"\n\n    ACCEPTED = \"ACCEPTED\"\n    REJECTED = \"REJECTED\"\n    RETRYABLE_FAILURE = \"RETRYABLE_FAILURE\"\n    RATE_LIMITED = \"RATE_LIMITED\"\n    AUTH_OR_CLOCK = \"AUTH_OR_CLOCK\"\n    STATE_CONFLICT = \"STATE_CONFLICT\"\n    INDETERMINATE = \"INDETERMINATE\"\n    NOT_SENT = \"NOT_SENT\"\n"
+        },
+        "ClassifiedOutcome": {
+          "line": 112,
+          "end_line": 157,
+          "sha256": "adad37624d14acf2ea12ec7245ff12692c6a6da757656bf63004a6cc3548b846",
+          "source": "@dataclass(frozen=True, slots=True)\nclass ClassifiedOutcome:\n    \"\"\"The class of one exchange response and the table row that decided it.\n\n    ``retry_after_s`` is the wait, in seconds, that a 418, 429 or 403 answer asked for (its\n    ``Retry-After`` header, read as plain seconds and bounded by the caller); None when the answer\n    carried none. The classifier never sets it: the layer that read the headers does, so that the\n    wait reaches the person who has to hold off (BX-RL-03).\n    \"\"\"\n\n    outcome_class: OutcomeClass\n    rule: str\n    http_status: int | None = None\n    exchange_code: int | None = None\n    retry_after_s: int | None = None\n\n    @property\n    def data_trustworthy(self) -> bool:\n        \"\"\"True only for ACCEPTED: any other class carries no data to act on.\"\"\"\n        return self.outcome_class is OutcomeClass.ACCEPTED\n\n    @property\n    def stop_all_requests(self) -> bool:\n        \"\"\"HTTP 418 is an IP ban: stop everything (BX-RL-03, EX-43).\"\"\"\n        return self.http_status == HTTP_TEAPOT_BAN\n\n    @property\n    def clock_resync_required(self) -> bool:\n        \"\"\"``-1021`` or ``-5028``: resync the clock before asking again (EX-43).\"\"\"\n        return self.exchange_code in CLOCK_RESYNC_CODES\n\n    @property\n    def read_retry_allowed(self) -> bool:\n        \"\"\"May the same READ be repeated (after the back-off the class implies)?\n\n        A read changes nothing, so repeating it is safe whenever the failure may be passing:\n        RETRYABLE_FAILURE, RATE_LIMITED (not under a ban) and INDETERMINATE. Not for REJECTED (the\n        request is wrong), STATE_CONFLICT (read the state another way) or AUTH_OR_CLOCK (resync the\n        clock or fix the key first; the caller decides, so this says no).\n        \"\"\"\n        if self.stop_all_requests:\n            return False\n        return self.outcome_class in {\n            OutcomeClass.RETRYABLE_FAILURE,\n            OutcomeClass.RATE_LIMITED,\n            OutcomeClass.INDETERMINATE,\n        }\n"
+        },
+        "ClassifiedWriteOutcome": {
+          "line": 515,
+          "end_line": 539,
+          "sha256": "81f70abc5d6004cf62f64b85f57c5ee3605cb6794b5eb2c351817bd261d08618",
+          "source": "@dataclass(frozen=True, slots=True)\nclass ClassifiedWriteOutcome(ClassifiedOutcome):\n    \"\"\"Write acknowledgement only: never a fill, a snapshot or permission to resend.\n\n    ``exchange_code`` remains the native integer; ``reason_code`` is the fixed\n    caller-facing catalogue reason. Guard kinds and retry advice retain their\n    original typed wire meaning. The OMS owns all N2/N4 retry decisions.\n    \"\"\"\n\n    segment: ContractVenue | None = field(default=None, kw_only=True)\n    reason_code: RiskCode | None = field(default=None, kw_only=True)\n    needs_clock_resync: bool = field(default=False, kw_only=True)\n    guard_code: GuardCode | None = field(default=None, kw_only=True)\n    refusal_kind: RefusalKind | None = field(default=None, kw_only=True)\n    retry_after_ms: int | None = field(default=None, kw_only=True)\n    not_ready: NotReadyReason | None = field(default=None, kw_only=True)\n\n    @property\n    def clock_resync_required(self) -> bool:\n        \"\"\"Only the timestamp codes documented for this listing segment.\"\"\"\n        return self.needs_clock_resync\n\n    @property\n    def read_retry_allowed(self) -> bool:\n        \"\"\"A write result never authorizes an automatic read-style retry.\"\"\"\n        return False\n"
+        }
+      }
+    },
+    "src/trader_domain/venue_models.py": {
+      "base_sha256": "3f8fa52335557e0d0f5038ddda15c0c16c640a75442075a9d39a477f191c9fee",
+      "current_bytes_held": true,
+      "contracts": {
+        "VenueOrder": {
+          "line": 399,
+          "end_line": 422,
+          "sha256": "faa312b5b5c6f87aa4404df2ab9c9eda0e2653035a090cea65ca80117fa59e1f",
+          "source": "class VenueOrder(_ScopedInstrument):\n    \"\"\"A native normal-order snapshot, not a local OMS state or durable adoption.\"\"\"\n\n    family: ContractFamily\n    order_id: Text\n    client_id: Text | None\n    side: OrderSide\n    order_type: AlgoType\n    status: OrderStatus\n    quantity: Nonnegative\n    executed_quantity: Nonnegative\n    price: Nonnegative | None\n    average_price: Nonnegative | None\n    tif: Tif | None\n    good_till_date_ms: NativeTime | None\n    reduce_only: StrictBool | None\n    update_time_ms: NativeTime | None\n    ownership: Ownership\n\n    @model_validator(mode=\"after\")\n    def _filled_quantity(self) -> Self:\n        if self.executed_quantity > self.quantity:\n            raise ValueError(\"executed quantity cannot exceed the original order quantity\")\n        return self\n"
+        },
+        "VenueAlgo": {
+          "line": 425,
+          "end_line": 444,
+          "sha256": "e7f50e0249c968391dd82f64f56e7f154598ee649d9804b957af3a271305c00f",
+          "source": "class VenueAlgo(_ScopedInstrument):\n    \"\"\"Native conditional-store facts; an absent child id or price stays absent.\"\"\"\n\n    family: ContractFamily\n    algo_id: Text\n    client_id: Text | None\n    child_order_id: Text | None\n    side: OrderSide\n    algo_type: AlgoType\n    status: AlgoStatus\n    quantity: Nonnegative | None\n    trigger_price: Nonnegative | None\n    limit_price: Nonnegative | None\n    tif: Tif | None\n    good_till_date_ms: NativeTime | None\n    working_type: ObservedWorkingType\n    reduce_only: StrictBool | None\n    close_position: StrictBool | None\n    update_time_ms: NativeTime | None\n    ownership: Ownership\n"
+        },
+        "VenueResult": {
+          "line": 705,
+          "end_line": 756,
+          "sha256": "444630359b174e90703c8ef24327efe42555db1543dc824335d785a97c70e146",
+          "source": "@dataclass(frozen=True, slots=True)\nclass VenueResult[T]:\n    \"\"\"An adapter-owned outcome and optional immutable facts, never a second classifier.\n\n    ``exch_code`` is the legacy stable catalogue reason view, including NTC gate\n    statuses. The native integer stays in outcome.exchange_code; string native\n    codes have separate metadata.\n    Neither a parsed snapshot nor this wrapper can make an outcome ACCEPTED.\n    \"\"\"\n\n    outcome: ClassifiedOutcome\n    snapshot: T | None\n    native_code: int | str | None = field(default=None, kw_only=True)\n    # Supplementary current planning DATA, never a durable result/snapshot schema field.\n    liquidation_status: Annotated[LiquidationStatus | None, Field(exclude=True)] = field(\n        default=None, kw_only=True\n    )\n\n    def __post_init__(self) -> None:\n        outcome = _copy_outcome(self.outcome)\n        if not outcome.data_trustworthy and self.snapshot is not None:\n            raise ValueError(\"only an ACCEPTED outcome may carry a snapshot\")\n        if self.native_code is not None and type(self.native_code) not in {int, str}:\n            raise TypeError(\"native_code must be a plain int, str or None\")\n        if isinstance(self.native_code, str):\n            _text(self.native_code)\n        if (\n            self.native_code is not None\n            and outcome.exchange_code is not None\n            and (type(self.native_code) is not int or self.native_code != outcome.exchange_code)\n        ):\n            raise ValueError(\"native_code must agree with the existing native integer code\")\n        snapshot = _copy_snapshot(self.snapshot)\n        if isinstance(outcome, ClassifiedWriteOutcome) and outcome.segment is not None:\n            rows = snapshot if isinstance(snapshot, tuple) else (snapshot,)\n            for row in rows:\n                scope = _snapshot_scope(row)\n                segment = row.venue if isinstance(row, BracketTable) else None\n                if scope is not None:\n                    segment = scope.segment\n                if segment is not None and segment is not outcome.segment:\n                    raise ValueError(\n                        \"write outcome and snapshot must name the same listing segment\"\n                    )\n        object.__setattr__(self, \"outcome\", outcome)\n        object.__setattr__(self, \"snapshot\", cast(\"T | None\", snapshot))\n\n    @property\n    def exch_code(self) -> RiskCode | None:\n        \"\"\"Read-only compatibility view of the write classifier's stable caller reason.\"\"\"\n        if isinstance(self.outcome, ClassifiedWriteOutcome):\n            return self.outcome.reason_code\n        return None\n"
+        }
+      }
+    },
+    "src/trader_domain/exchange_models.py": {
+      "base_sha256": "7dd9cdfad17694116ce577d2fb9c51857399c5a33f2a045c63eb30c79fc8fb8a",
+      "current_bytes_held": true,
+      "contracts": {
+        "OrderStatus": {
+          "line": 199,
+          "end_line": 209,
+          "sha256": "1d09d664236beb891f9260f770c3dfb83594ddb6842ac7770ae089aece44d20b",
+          "source": "class OrderStatus(StrEnum):\n    \"\"\"REST order status (BX-LIF-01).\"\"\"\n\n    NEW = \"NEW\"\n    PARTIALLY_FILLED = \"PARTIALLY_FILLED\"\n    FILLED = \"FILLED\"\n    CANCELED = \"CANCELED\"\n    REJECTED = \"REJECTED\"\n    EXPIRED = \"EXPIRED\"\n    EXPIRED_IN_MATCH = \"EXPIRED_IN_MATCH\"\n    UNKNOWN = \"UNKNOWN\"\n"
+        },
+        "AlgoStatus": {
+          "line": 212,
+          "end_line": 222,
+          "sha256": "95c48ef6547db82f5a65b7b656fb4d6c6dc24e39ebc08c0165d3d0b29f1dd22f",
+          "source": "class AlgoStatus(StrEnum):\n    \"\"\"Algo order status (BX-ALG-08; the REST value set is REQUIRES_VERIFICATION).\"\"\"\n\n    NEW = \"NEW\"\n    CANCELED = \"CANCELED\"\n    TRIGGERING = \"TRIGGERING\"\n    TRIGGERED = \"TRIGGERED\"\n    FINISHED = \"FINISHED\"\n    REJECTED = \"REJECTED\"\n    EXPIRED = \"EXPIRED\"\n    UNKNOWN = \"UNKNOWN\"\n"
+        }
+      }
+    },
+    "src/trader/sys/service/paper_protection_source.py": {
+      "base_sha256": "9bc29c5180fa068ba80d69a1d586c4505fa432d546a56097f20ee6515f53eedf",
+      "current_bytes_held": true,
+      "contracts": {
+        "_ProtectionStage": {
+          "line": 111,
+          "end_line": 122,
+          "sha256": "c646c78046303d8e0885278e8980b26316ff362f9d1f5a1e5c16c0abd1cab8fb",
+          "source": "@dataclass(slots=True)\nclass _ProtectionStage:\n    binding: _ProtectionBinding\n    caller: asyncio.Task[object]\n    origin: PaperProtectionOrigin\n    deadline_ns: int\n    cover: Cover | None\n    desk: ProtectionDesk\n    request: AlgoRequest | OrderRequest | CancelRequest | None = None\n    revoked: bool = False\n    reads: int = 0\n    outcome: _ProtectionOutcome | None = None\n    delivery: ProtectionCheckpointDeliveryData | None = None\n"
+        }
+      }
+    },
+    "src/trader/sys/service/paper_financial_source.py": {
+      "base_sha256": "d149ccc8e488d2c6760a57c69e5d4e0c4754571a81ff862a29b92b77596557d4",
+      "current_bytes_held": true,
+      "contracts": {
+        "_EconomicOperation": {
+          "line": 563,
+          "end_line": 587,
+          "sha256": "8bf4d8d558e2ffde18852c917042f3f2dae2551b8d0889105a9441f431ba64db",
+          "source": "@dataclass(frozen=True, slots=True, weakref_slot=True, eq=False)\nclass _EconomicOperation:\n    source: weakref.ReferenceType[NativePaperFinancialSource]\n    binding: _EconomicBinding\n    caller: asyncio.Task[object]\n    actor_lease: object\n    actor: object\n    engine: ExecEngine\n    prices: object\n    before: object\n    previous_digest: str\n    machine_before: object\n    backend: object\n    configuration: object\n    configuration_epoch: object\n    record: object\n    request: object\n    request_bytes: bytes\n    token: object\n    receipt: object\n    receipt_fingerprint: str\n    read_source: object\n    deadline_ns: int\n    phase: _EconomicPhase\n    setting: object | None = None\n    protection: _ProtectionStage | None = None\n"
+        },
+        "_economic_operation_current": {
+          "line": 6447,
+          "end_line": 6482,
+          "sha256": "a0503aeecd38f4b9ff63c6badb24e4cf6d2e52c313bedb1941de8558162ed7a4",
+          "source": "def _economic_operation_current(\n    source: NativePaperFinancialSource, venue: PaperVenue\n) -> _EconomicOperation:\n    origin, binding = _economic_bound(source)\n    economic: _EconomicBinding | None = _protection_operation(\"select_economic\")(source)\n    task = asyncio.current_task()\n    if economic is None or venue is not economic.venue or task is None:\n        raise NativePaperFinancialUnavailableError(\"PAPER_ECONOMIC_ACTUAL_OPERATION_REQUIRED\")\n    operation = economic.operations.get(task)\n    if type(operation) is not _EconomicOperation:\n        raise NativePaperFinancialUnavailableError(\"PAPER_ECONOMIC_UNISSUED_OPERATION\")\n    _economic_issued(source, _paper(binding), operation)\n    _economic_venue_binding(source, venue)\n    if (\n        operation.phase.task is not task\n        or operation.phase.revoked\n        or operation.caller.done()\n        or operation.caller.cancelling()\n        or origin.clock.monotonic_ns() >= operation.deadline_ns\n        or not venue._lock.locked()\n    ):\n        raise NativePaperFinancialUnavailableError(\"PAPER_ECONOMIC_OPERATION_REVOKED\")\n    if operation.protection is not None:\n        _protection_operation(\"check_economic_stage\")(source, operation)\n    actor_owner, _engine, _methods = _economic_actor(economic, source=source)\n    # An economic FULL keeps the financial Root parts and the risk digest but\n    # always installs a new machine snapshot, so the machine CAS is what sees a\n    # fill (the operation's own included, as the old Root-pointer check did).\n    if (\n        actor_owner.state.tasks.get(operation.caller) is not operation.actor_lease\n        or _financial_root_changed(actor_owner.repository, operation.before)\n        or actor_owner.repository._digest != operation.previous_digest\n        or actor_owner.repository.machine_snapshot() is not operation.machine_before\n    ):\n        raise NativePaperFinancialUnavailableError(\"PAPER_ECONOMIC_ORIGINAL_CALLER_OR_ROOT_CHANGED\")\n    return operation\n"
+        }
+      }
+    }
+  },
+  "ThreadPoolExecutor": {
+    "host_source_path": "C:\\Python314\\Lib\\concurrent\\futures\\thread.py",
+    "host_source_sha256": "f73774e60ae9d9b7b90b40b6fa26e1d057c75e00772e3beefcae88d6865715c0",
+    "host_python": "3.14.6",
+    "submit_source": "    def submit(self, fn, /, *args, **kwargs):\n        with self._shutdown_lock, _global_shutdown_lock:\n            if self._broken:\n                raise self.BROKEN(self._broken)\n\n            if self._shutdown:\n                raise RuntimeError('cannot schedule new futures after shutdown')\n            if _shutdown:\n                raise RuntimeError('cannot schedule new futures after '\n                                   'interpreter shutdown')\n\n            f = _base.Future()\n            task = self._resolve_work_item_task(fn, args, kwargs)\n            w = _WorkItem(f, task)\n\n            self._work_queue.put(w)\n            self._adjust_thread_count()\n            return f\n",
+    "WorkerContext_source": "class WorkerContext:\n\n    @classmethod\n    def prepare(cls, initializer, initargs):\n        if initializer is not None:\n            if not callable(initializer):\n                raise TypeError(\"initializer must be a callable\")\n        def create_context():\n            return cls(initializer, initargs)\n        def resolve_task(fn, args, kwargs):\n            return (fn, args, kwargs)\n        return create_context, resolve_task\n\n    def __init__(self, initializer, initargs):\n        self.initializer = initializer\n        self.initargs = initargs\n\n    def initialize(self):\n        if self.initializer is not None:\n            self.initializer(*self.initargs)\n\n    def finalize(self):\n        pass\n\n    def run(self, task):\n        fn, args, kwargs = task\n        return fn(*args, **kwargs)\n",
+    "native_stdlib_identity": "NOT_ATTESTED_BY_STATIC_PREPARATION; native official run decides",
+    "wrapper_semantics": "exact TPE instances only; original positional-only executor/function followed by original starargs/starkwargs; original submit returns its own Future directly; no Future/wait/cancel proxy. Original _WorkItem owns whether callback starts; one measured callback calls original exactly once. Cancel-before-start therefore never invokes the wrapper. Original submit/callback BaseException re-raised bare; all observer setup/finish exceptions caught separately."
+  },
+  "actual_result_schema": "SystemReport.RECORDED only hands off NativeResult. NativeResult is VenueResult[VenueOrder|VenueAlgo|VenueConfig]. ClassifiedOutcome uses outcome_class:OutcomeClass, not a kind field. Only declared enum values are emitted; VenueOrder.status:OrderStatus/VenueAlgo.status:AlgoStatus may remain UNKNOWN."
+}

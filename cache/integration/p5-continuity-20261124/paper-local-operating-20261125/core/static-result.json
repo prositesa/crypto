@@ -1,0 +1,67 @@
+{
+  "args": [
+    "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+    "-m",
+    "mypy",
+    "--strict",
+    "--show-traceback",
+    "--cache-dir",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\pregate-cache\\mypy-paper-local-sq795t5l",
+    "--shadow-file",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\src\\trader\\sys\\service\\paper_inputs.py",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\runtime-retirement-test-20261125\\.cache\\paper-local-operating-20261125\\paper_inputs.candidate.py",
+    "--shadow-file",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\src\\trader\\sys\\service\\paper_service.py",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\runtime-retirement-test-20261125\\.cache\\paper-local-operating-20261125\\paper_service.candidate.py",
+    "--shadow-file",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\tests\\unit\\service\\test_default_paper_operating_producers.py",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\runtime-retirement-test-20261125\\.cache\\paper-local-operating-20261125\\test_default_paper_operating_producers.candidate.py",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\src\\trader\\sys\\service\\paper_inputs.py",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\src\\trader\\sys\\service\\paper_service.py",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\runtime-retirement-test-20261125\\.cache\\paper-local-operating-20261125\\test_default_paper_operating_producers.candidate.py"
+  ],
+  "cwd": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO",
+  "started": "2026-11-25T16:14:48.092376+00:00",
+  "finished": "2026-11-25T16:15:04.967411+00:00",
+  "head": "c1af5771692a2ef5ea03490a730bac4b40369749",
+  "exit": 0,
+  "ruff": [
+    {
+      "target": "src/trader/sys/service/paper_inputs.py",
+      "command": "check",
+      "exit": 0
+    },
+    {
+      "target": "src/trader/sys/service/paper_inputs.py",
+      "command": "format",
+      "exit": 0
+    },
+    {
+      "target": "src/trader/sys/service/paper_service.py",
+      "command": "check",
+      "exit": 0
+    },
+    {
+      "target": "src/trader/sys/service/paper_service.py",
+      "command": "format",
+      "exit": 0
+    },
+    {
+      "target": "tests/unit/service/test_default_paper_operating_producers.py",
+      "command": "check",
+      "exit": 0
+    },
+    {
+      "target": "tests/unit/service/test_default_paper_operating_producers.py",
+      "command": "format",
+      "exit": 0
+    }
+  ],
+  "cache": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\pregate-cache\\mypy-paper-local-sq795t5l",
+  "cache_removed_after_terminal": true,
+  "candidate_sha256": {
+    "src/trader/sys/service/paper_inputs.py": "9f8321203a0276804cc6db6ea7dec606f74b8f31316ad943189100a0158a7b65",
+    "src/trader/sys/service/paper_service.py": "220c62c883ad45edbed7056655c2a484002ed3518e4164ed3d7b10a3ab485c97",
+    "tests/unit/service/test_default_paper_operating_producers.py": "2c7eabbf83bbd2b044647b3ccdd6b520842c1d0442c581bb1d2641542f664e0a"
+  }
+}

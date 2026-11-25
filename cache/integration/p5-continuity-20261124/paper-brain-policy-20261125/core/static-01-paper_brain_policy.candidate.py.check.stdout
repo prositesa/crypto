@@ -1,0 +1,116 @@
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+  --> tests\support\paper_brain_policy.py:93:9
+   |
+91 |         )
+92 |         value = loads_strict(request.user_text.encode("ascii"))
+93 |         assert isinstance(value, dict) and set(value) == {"echo"}
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+94 |         assert isinstance(value["echo"], str)
+95 |         output = canonical_bytes({"ok": True, "echo": value["echo"]}).decode("ascii")
+   |
+help: Break down assertion into multiple parts
+   |
+92 |         value = loads_strict(request.user_text.encode("ascii"))
+   -         assert isinstance(value, dict) and set(value) == {"echo"}
+93 +         assert isinstance(value, dict)
+94 +         assert set(value) == {"echo"}
+95 |         assert isinstance(value["echo"], str)
+   |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\support\paper_brain_policy.py:162:5
+    |
+160 |     )
+161 |     state = runtime.book.state_record(_P, account)
+162 |     assert state is not None and state.state is ProviderBookState.OK
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+help: Break down assertion into multiple parts
+    |
+161 |     state = runtime.book.state_record(_P, account)
+    -     assert state is not None and state.state is ProviderBookState.OK
+162 +     assert state is not None
+163 +     assert state.state is ProviderBookState.OK
+164 |
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\support\paper_brain_policy.py:199:5
+    |
+197 |         )
+198 |     )
+199 |     assert isinstance(enabled, aw.AdminStateV2) and enabled.state == "APPLIED"
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+200 |     started = status_data._applied(
+201 |         owner.controller.handle(status_data._action(AdminVerb.SIGNIN_START, account=account))
+    |
+help: Break down assertion into multiple parts
+    |
+198 |     )
+    -     assert isinstance(enabled, aw.AdminStateV2) and enabled.state == "APPLIED"
+199 +     assert isinstance(enabled, aw.AdminStateV2)
+200 +     assert enabled.state == "APPLIED"
+201 |     started = status_data._applied(
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\support\paper_brain_policy.py:208:5
+    |
+206 |     async with asyncio.timeout(_WAIT_S):
+207 |         frame = await backend.sent.get()
+208 |     assert frame.verb is LinkVerb.SIGNIN_START and isinstance(frame.body, SignInStart)
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+209 |     assert (frame.body.session_id, frame.body.account_id) == (sid, account)
+210 |     # Existing actual file/status-receipt transaction over modeled runner input.
+    |
+help: Break down assertion into multiple parts
+    |
+207 |         frame = await backend.sent.get()
+    -     assert frame.verb is LinkVerb.SIGNIN_START and isinstance(frame.body, SignInStart)
+208 +     assert frame.verb is LinkVerb.SIGNIN_START
+209 +     assert isinstance(frame.body, SignInStart)
+210 |     assert (frame.body.session_id, frame.body.account_id) == (sid, account)
+    |
+
+blocking-path-method-in-async-function: Async functions should not perform blocking pathlib.Path operations
+   --> tests\support\paper_brain_policy.py:240:5
+    |
+238 |     unchanged. No journal, provider-success or AiHealthPort.facts is patched.
+239 |     """
+240 |     parent.mkdir(parents=True, exist_ok=True)
+    |     ^^^^^^^^^^^^
+241 |     with TemporaryDirectory(prefix="paper-brain-policy-", dir=parent) as temporary:
+242 |         root = Path(temporary)
+    |
+
+blocking-path-method-in-async-function: Async functions should not perform blocking pathlib.Path operations
+   --> tests\support\paper_brain_policy.py:248:42
+    |
+246 |         policy, models = admin.snapshot(settings)
+247 |         models[_P, "forecaster"] = _MODEL
+248 |         artifact_sha256 = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
+    |                                          ^^^^^^^^^^^^^^^^^^^^^^^^^
+249 |         spec = replace(CLAUDE_SPEC, version_pin=_VERSION, tree_sha256=artifact_sha256)
+250 |         with (
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\support\paper_brain_policy.py:281:17
+    |
+279 |                 clock.advance_ns(hold)
+280 |                 facts = health.facts()
+281 |                 assert facts.ai_available is True and facts.malformed_ai_response is False
+    |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+282 |                 bound = BoundAiHealth()
+283 |                 bound.bind(health)
+    |
+help: Break down assertion into multiple parts
+    |
+280 |                 facts = health.facts()
+    -                 assert facts.ai_available is True and facts.malformed_ai_response is False
+281 +                 assert facts.ai_available is True
+282 +                 assert facts.malformed_ai_response is False
+283 |                 bound = BoundAiHealth()
+    |
+
+Found 7 errors.
+[*] 5 fixable with the `--fix` option.

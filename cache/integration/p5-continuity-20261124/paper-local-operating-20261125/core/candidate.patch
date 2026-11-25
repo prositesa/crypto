@@ -1,0 +1,218 @@
+--- a/src/trader/sys/service/paper_inputs.py
++++ b/src/trader/sys/service/paper_inputs.py
+@@ -13,6 +13,7 @@
+ from types import MappingProxyType
+ from typing import TYPE_CHECKING, NoReturn, cast
+ 
++from trader.adapters.paper.venue import PaperVenue
+ from trader.admin.ctl import market_source
+ from trader.admin.ctl.virtual_account import policy_terms_from_settings, risk_release_sha256
+ from trader.config.keys import EXEC_REPORT_WAIT_MS
+@@ -48,13 +49,14 @@
+ from trader_domain.venues import InstrumentKey, VenueId
+ 
+ if TYPE_CHECKING:
+-    from collections.abc import Mapping
++    from collections.abc import Callable, Mapping
+ 
+     from trader.admin.ctl.market_source import _ContractSourceContext
+     from trader.config.settings import Settings
+     from trader.risk.inputs import MarketQuote, _Read
+     from trader.risk.memory_store import AdmissionStamp
+     from trader.risk.native_paper import NativePaperRiskRepository, NativeQuoteInputs
++    from trader.sys.service.paper_execution import NativePaperExecution
+     from trader.sys.service.paper_financial_source import NativePaperFinancialSource, _SourceOrigin
+     from trader.sys.service.paper_funding import NativePaperFunding
+     from trader.sys.service.paper_runtime import NativePaperRuntime
+@@ -84,6 +86,8 @@
+     policy: PaperFinancialPolicy
+     ai_health: AiHealthPort = field(default_factory=UnknownAiHealth)
+     """The service's one AI-health producer (AI-HEALTH-PRODUCER-20261121); unknown by default."""
++    local_execution: Callable[[], NativePaperExecution | None] | None = None
++    """The owning service's live PAPER execution resource; absent means unknown."""
+ 
+ 
+ @dataclass(frozen=True, slots=True, eq=False)
+@@ -143,6 +147,65 @@
+ 
+ def _known(values: tuple[bool | None, ...]) -> bool | None:
+     return False if False in values else True if all(value is True for value in values) else None
++
++
++def _paper_local_operating(
++    parts: NativePaperInputParts, account: PaperAccountState
++) -> VenueOperatingFacts | None:
++    """PAPER-LOCAL-OPERATING-EVIDENCE-20261125: local execution, never venue permissions.
++
++    Only the PAPER collector calls this with its captured PAPER account. The bound
++    write port is the keyless local simulator and the same physical PAPER Store;
++    its health says nothing about an exchange account or a LIVE write route.
++    """
++    execution = None if parts.local_execution is None else parts.local_execution()
++    if execution is None:
++        return None
++    execution._current()  # noqa: SLF001 -- Actual execution lifetime on the owning loop.
++    _source, origin, _funding = _financial_owner(parts)
++    runtime = parts.runtime
++    paper = origin.bound[0].paper()
++    venue = execution._engine._writes  # noqa: SLF001 -- Inspect the actual write destination.
++    if (
++        execution._runtime is not runtime  # noqa: SLF001
++        or execution._financial is not _source  # noqa: SLF001
++        or not isinstance(venue, PaperVenue)
++        or venue.scope.book is not RiskBook.PAPER
++        or venue.scope.venue_id is not account.venue_id
++        or paper is None
++        or paper is not runtime._paper  # noqa: SLF001 -- The runtime owns this physical Store.
++        or venue.store is not paper
++        or venue.financial_store is not paper
++    ):
++        return None
++    snapshot = runtime.require_configuration_store().health_snapshot()
++    if (
++        snapshot is None
++        or snapshot[0] is not parts.clock
++        or snapshot[1] is not origin.core
++        or snapshot[3] is not runtime._writer  # noqa: SLF001 -- Actual PAPER Writer resource.
++        or snapshot[4] is None
++    ):
++        return None
++    healthy = _known((*snapshot[2], *snapshot[4]))
++    events, market = execution._events, execution._market  # noqa: SLF001 -- Retained local feed/observation Tasks.
++    running = execution.started and all(
++        task is not None and not task.done() for task in (events, market)
++    )
++    degraded = None if healthy is None else not healthy or execution.observation_error is not None
++    return VenueOperatingFacts(
++        as_of_utc_ns=account.as_of_utc_ns,
++        venue_id=account.venue_id,
++        network_down=not running,
++        exchange_degraded=degraded,
++        exchange_inconsistent=not account.reconciled,
++        reconciliation=ReconciliationStatus.CLEAN if account.reconciled is True else None,
++        unknown_position_symbols=(),
++        clock_usable=RepositoryClock(runtime.require_started_repository()).now_utc_ns() is not None,
++        # The checked destination is the keyless local PAPER port, not an exchange key.
++        withdrawal_permission_detected=False,
++        live_lock_passed=None,
++    )
+ 
+ 
+ class _NativePorts:
+@@ -286,19 +349,7 @@
+         account = next((row for row in state.accounts.get() if row.venue_id is venue), None)
+         if account is None:
+             return None
+-        return VenueOperatingFacts(
+-            as_of_utc_ns=account.as_of_utc_ns,
+-            venue_id=venue,
+-            network_down=None,
+-            exchange_degraded=None,
+-            exchange_inconsistent=None,
+-            reconciliation=ReconciliationStatus.CLEAN if account.reconciled is True else None,
+-            unknown_position_symbols=(),
+-            clock_usable=RepositoryClock(parts.runtime.require_started_repository()).now_utc_ns()
+-            is not None,
+-            withdrawal_permission_detected=None,
+-            live_lock_passed=None,
+-        )
++        return _paper_local_operating(parts, account)
+ 
+     def activation(self, _venue: VenueId) -> None:
+         state = self._state
+--- a/src/trader/sys/service/paper_service.py
++++ b/src/trader/sys/service/paper_service.py
+@@ -538,12 +538,22 @@
+             inputs.clock,
+             financial.policy,
+             inputs.ai_health,
++            local_execution=lambda: _local_paper_execution(owner),
+         )
+     )
+     require_native_paper_inputs(preview, runtime, quotes)
+     execution = paper_execution.NativePaperExecution(runtime, preview, clock, financial, market.hub)
+     owner._staged_inputs = (quotes, preview, execution)  # noqa: SLF001 -- Private until S9 and activation finish.
+     return runtime
++
++
++def _local_paper_execution(owner: NativePaperService) -> NativePaperExecution | None:
++    """Read the actual local write owner, including the same graph staged during startup."""
++    owner._current()  # noqa: SLF001 -- The service owns this resource lifetime.
++    execution = owner._execution  # noqa: SLF001
++    if execution is None and owner._staged_inputs is not None:  # noqa: SLF001
++        execution = owner._staged_inputs[2]  # noqa: SLF001
++    return execution
+ 
+ 
+ def _staged_service_inputs(
+--- /dev/null
++++ b/tests/unit/service/test_default_paper_operating_producers.py
+@@ -0,0 +1,68 @@
++"""PAPER-local readiness is real local evidence and never supplies missing AI health."""
++
++from __future__ import annotations
++
++from typing import TYPE_CHECKING
++
++import pytest
++
++from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
++from tests.unit.marketdata.support import run_async
++from tests.unit.service import test_default_paper_execution as execution_cases
++from trader.risk.inputs import CollectorUnavailable
++from trader_domain.risk_codes import RiskCode
++from trader_domain.risk_inputs import ReconciliationStatus
++from trader_domain.venues import VenueId
++
++if TYPE_CHECKING:
++    from pathlib import Path
++
++    from trader_domain.risk_inputs import VenueOperatingFacts
++
++
++def test_real_local_execution_facts_leave_unknown_ai_and_live_lock_refused(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    async def scenario() -> None:
++        async with execution_cases._owner_case(tmp_path, monkeypatch, declared=True) as (
++            service,
++            owner,
++        ):
++            await service.start_execution()
++            preview = service.preview_inputs
++            assert preview is not None
++            seen: list[VenueOperatingFacts | None] = []
++            original = preview.ports.operating
++
++            def operating(venue: VenueId) -> VenueOperatingFacts | None:
++                facts = original(venue)
++                seen.append(facts)
++                return facts
++
++            monkeypatch.setattr(preview.ports, "operating", operating)
++            intent = execution_cases._actual_new_intent(owner)
++            deadline = owner._clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
++            result = await service.evaluate(intent, deadline_ns=deadline)
++            assert seen
++            for facts in seen:
++                assert facts is not None
++                assert facts.network_down is False
++                assert facts.exchange_degraded is False
++                assert facts.exchange_inconsistent is False
++                assert facts.reconciliation is ReconciliationStatus.CLEAN
++                assert facts.withdrawal_permission_detected is False
++                assert facts.live_lock_passed is None
++            global_facts = preview.collector._operating.operating()
++            assert global_facts is not None
++            assert global_facts.ai_available is None
++            assert global_facts.malformed_ai_response is None
++            assert result.answer is not None
++            assert result.answer.approval is None
++            gates = result.answer.verdict.gates
++            assert gates is not None
++            assert RiskCode.AI_UNAVAILABLE in gates.codes
++            await service.close()
++            with pytest.raises(CollectorUnavailable, match="PAPER_INPUTS_LIFETIME_ENDED"):
++                original(VenueId.BINANCE)
++
++    run_async(scenario())

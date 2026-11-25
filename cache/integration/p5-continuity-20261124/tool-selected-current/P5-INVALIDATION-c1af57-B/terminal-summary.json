@@ -1,0 +1,245 @@
+{
+  "label": "P5-INVALIDATION-c1af57-B",
+  "head": "c1af5771692a2ef5ea03490a730bac4b40369749",
+  "verdict": "RED",
+  "findings": [
+    "step pytest-B failed with exit 1",
+    "failed: tests/unit/risk/test_market_source_event_cost.py::test_one_applied_book_top_has_pinned_deterministic_check_and_copy_costs",
+    "failed: tests/unit/risk/test_market_source_event_cost.py::test_mark_array_frame_cost_is_one_check_set_per_applied_symbol",
+    "failed: tests/unit/service/test_binance_capabilities.py::test_plan_original_held_result_cannot_be_borrowed_by_equal_or_replaced_data[risk-owner]",
+    "failed: tests/unit/service/test_binance_capabilities.py::test_plan_original_held_result_cannot_be_borrowed_by_equal_or_replaced_data[risk-method]",
+    "failed: tests/unit/service/test_native_paper_contract_prices.py::test_actual_raw_price_reuses_maximum_closed_history_and_keeps_native_lineage",
+    "failed: tests/unit/service/test_native_paper_service.py::test_genuine_fresh_core_opens_paper_once_before_loader_and_returns_original_active_graph",
+    "failed: tests/unit/service/test_native_paper_system_journal.py::test_genuine_leverage_outcome_closes_sqlite_and_restores_same_paired_history[none]",
+    "failed: tests/unit/service/test_native_store_operating.py::test_original_per_use_guard_refuses_a_later_store_replacement"
+  ],
+  "started_utc": "2026-11-25T16:16:29.904298+00:00",
+  "machine": "x86_64",
+  "python": "3.14.8",
+  "max_rss_kib": 521120,
+  "steps": {
+    "snapshot": {
+      "exit": 0,
+      "seconds": 76.8,
+      "tail": "{\"files\": 2709, \"directories\": 205, \"skipped\": 0}",
+      "files": 2709,
+      "directories": 205,
+      "skipped": 0
+    },
+    "install": {
+      "exit": 0,
+      "seconds": 2.2,
+      "tail": ""
+    },
+    "pytest-B": {
+      "exit": 1,
+      "seconds": 1796.2,
+      "tail": "",
+      "report": {
+        "exit_status": 1,
+        "outcomes": {
+          "failed": 8,
+          "passed": 6402
+        },
+        "deselected": 0,
+        "failures": [
+          {
+            "id": "tests/unit/risk/test_market_source_event_cost.py::test_one_applied_book_top_has_pinned_deterministic_check_and_copy_costs",
+            "kind": "failed",
+            "fingerprint": "f1bcb35dae7b58cf7e83e36542ce1139d29a585d85f356ae3e5d4f0ba29a2084",
+            "lines": [
+              "E   AssertionError: assert {'typed': 12, 'type_hints': 0, 'instrument_constructors': 1, 'row_key_hashes': 1, 'starts': 146} == {'typed': 12, 'type_hints': 0, 'instrument_constructors': 1, 'row_key_hashes': 1, 'starts': 145}",
+              "E",
+              "E     Common items:",
+              "E     {'instrument_constructors': 1,",
+              "E      'row_key_hashes': 1,",
+              "E      'type_hints': 0,",
+              "E      'typed': 12}",
+              "E     Differing items:",
+              "E     {'starts': 146} != {'starts': 145}",
+              "E",
+              "E     Full diff:",
+              "E       {",
+              "E           'typed': 12,",
+              "E           'type_hints': 0,",
+              "E           'instrument_constructors': 1,",
+              "E           'row_key_hashes': 1,",
+              "E     -     'starts': 145,",
+              "E     ?                 ^",
+              "E     +     'starts': 146,",
+              "E     ?                 ^",
+              "E       }"
+            ]
+          },
+          {
+            "id": "tests/unit/risk/test_market_source_event_cost.py::test_mark_array_frame_cost_is_one_check_set_per_applied_symbol",
+            "kind": "failed",
+            "fingerprint": "b06d0d6c68c61731f9e68aad3cdde621df565959d2634c21307efb2cc63d66b8",
+            "lines": [
+              "E   AssertionError: assert {'typed': 36, 'type_hints': 0, 'instrument_constructors': 3, 'row_key_hashes': 3, 'starts': 430} == {'typed': 36, 'type_hints': 0, 'instrument_constructors': 3, 'row_key_hashes': 3, 'starts': 427}",
+              "E",
+              "E     Common items:",
+              "E     {'instrument_constructors': 3,",
+              "E      'row_key_hashes': 3,",
+              "E      'type_hints': 0,",
+              "E      'typed': 36}",
+              "E     Differing items:",
+              "E     {'starts': 430} != {'starts': 427}",
+              "E",
+              "E     Full diff:",
+              "E       {",
+              "E           'typed': 36,",
+              "E           'type_hints': 0,",
+              "E           'instrument_constructors': 3,",
+              "E           'row_key_hashes': 3,",
+              "E     -     'starts': 427,",
+              "E     ?                ^^",
+              "E     +     'starts': 430,",
+              "E     ?                ^^",
+              "E       }"
+            ]
+          },
+          {
+            "id": "tests/unit/service/test_binance_capabilities.py::test_plan_original_held_result_cannot_be_borrowed_by_equal_or_replaced_data[risk-owner]",
+            "kind": "failed",
+            "fingerprint": "7de8d8c93fb96287de2804f370e988cd3e1331a6cc22711cf39cc99b829b0161",
+            "lines": [
+              "E   Failed: foreign or superseded planning result reached market capture"
+            ]
+          },
+          {
+            "id": "tests/unit/service/test_binance_capabilities.py::test_plan_original_held_result_cannot_be_borrowed_by_equal_or_replaced_data[risk-method]",
+            "kind": "failed",
+            "fingerprint": "7de8d8c93fb96287de2804f370e988cd3e1331a6cc22711cf39cc99b829b0161",
+            "lines": [
+              "E   Failed: foreign or superseded planning result reached market capture"
+            ]
+          },
+          {
+            "id": "tests/unit/service/test_native_paper_contract_prices.py::test_actual_raw_price_reuses_maximum_closed_history_and_keeps_native_lineage",
+            "kind": "failed",
+            "fingerprint": "3e44dca138fbb0d9ab656da4871c7e4412444fe7662a3b603705f341ce2f3d28",
+            "lines": [
+              "E   AssertionError: assert OwnedContractPrice(key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), price=Decimal('82786.2500'), event_ms=1795624711110, received_mono_ns=1354934319622, received_utc_ns=1795624711112445001, open_time_ms=1795624620000, closed=True, connection='fstream/market', generation=1, frame_sequence=21) is OwnedContractPrice(key=InstrumentKey(segment=<Con"
+            ]
+          },
+          {
+            "id": "tests/unit/service/test_native_paper_service.py::test_genuine_fresh_core_opens_paper_once_before_loader_and_returns_original_active_graph",
+            "kind": "failed",
+            "fingerprint": "73fe6e8056ab85c34f4d6fe82a88d31afdf90900a6bacd46a3b8c84e49cbd457",
+            "lines": [
+              "E   AssertionError: assert ['open_paper', 'load_native_flat_financial_source', '__init__'] == ['open_paper', 'load', '__init__']",
+              "E",
+              "E     At index 1 diff: 'load_native_flat_financial_source' != 'load'",
+              "E",
+              "E     Full diff:",
+              "E       [",
+              "E           'open_paper',",
+              "E     -     'load',",
+              "E     +     'load_native_flat_financial_source',",
+              "E           '__init__',",
+              "E       ]"
+            ]
+          },
+          {
+            "id": "tests/unit/service/test_native_paper_system_journal.py::test_genuine_leverage_outcome_closes_sqlite_and_restores_same_paired_history[none]",
+            "kind": "failed",
+            "fingerprint": "8286c82f5edbb079b4721be213db9e5e3318ee7d56a14f0920f98adfedf4f340",
+            "lines": [
+              "E   AssertionError: assert (AuditHead(database_name='paper.db', sequence=17, row_hash='0520fe110ad4e363233b4155aecb3fdc80794a5e080f317bac073e934c8d6683'), ((1, 'PAPER_TRANSITION_V1', '3296cbbfd4f13dbbd7aa954dd7ed0dfe9becb32dd43937c875a7b83e04cb7356', 2), (2, 'PAPER_FINANCIAL_V1', '98d905115b881a3420ad3b0ed58635c147d627988439e03ba6307fc952f5af47', 3), (3, 'PAPER_RISK_PUBLICATION_V2', 'e3f2346a4795e",
+              "E",
+              "E     At index 0 diff: AuditHead(database_name='paper.db', sequence=17, row_hash='0520fe110ad4e363233b4155aecb3fdc80794a5e080f317bac073e934c8d6683') != AuditHead(database_name='paper.db', sequence=16, row_hash='454cfd41b25f2502466f85fda3c6e270a4f7fbd9b97821fd2971bc3621261a3d')",
+              "E",
+              "E     Full diff:",
+              "E       (",
+              "E           AuditHead(",
+              "E               database_name='paper.db',",
+              "E     -         sequence=16,",
+              "E     ?                   ^",
+              "E     +         sequence=17,",
+              "E     ?                   ^",
+              "E     -         row_hash='454cfd41b25f2502466f85fda3c6e270a4f7fbd9b97821fd2971bc3621261a3d',",
+              "E     +         row_hash='0520fe110ad4e363233b4155aecb3fdc80794a5e080f317bac073e934c8d6683',",
+              "E           ),",
+              "E           (",
+              "E               (",
+              "E                   1,",
+              "E                   'PAPER_TRANSITION_V1',",
+              "E                   '3296cbbfd4f13dbbd7aa954dd7ed0dfe9becb32dd43937c875a7b83e04cb7356',",
+              "E                   2,",
+              "E               ),",
+              "E               (",
+              "E                   2,",
+              "E                   'PAPER_FINANCIAL_V1',",
+              "E                   '98d905115b881a3420ad3b0ed58635c147d627988439e03ba6307fc952f5af47',",
+              "E                   3,",
+              "E               ),",
+              "E               (",
+              "E                   3,",
+              "E                   'PAPER_RISK_PUBLICATION_V2',",
+              "E                   'e3f2346a4795eb710d2a2eddaf4f25bc9a8c89d0f48f848e73ee5e7089f53f9f',",
+              "E                   4,",
+              "E               ),",
+              "E               (",
+              "E                   4,",
+              "E                   'PAPER_RISK_PUBLICATION_V2',",
+              "E                   '2ef50014ce9e41afeb9c90c8abb3ea1ca59821844358acca4480d0b345e0a80e',",
+              "E                   7,",
+              "E               ),",
+              "E               (",
+              "E                   5,",
+              "E                   'PAPER_CONFIGURATION_ACTIVATION_V1',",
+              "E                   'cfc96af4c81aac6dc5f2b3153dc80bba7828e48ff5b2dbef75e75a8ba12d1713',",
+              "E                   8,",
+              "E               ),",
+              "E               (",
+              "E                   6,",
+              "E                   'PAPER_RISK_PUBLICATION_V2',",
+              "E                   '5effc9f4c9de47fa057f9bad9c098891cc9d571302a3471a7732a7dad0816fee',",
+              "E                   10,",
+              "E               ),",
+              "E               (",
+              "E                   7,",
+              "E                   'PAPER_RISK_PUBLICATION_V2',",
+              "E                   '06aae984ad1638434cd640d339f4f4409fea1e27c7162d41fc9b871b71f3164e',",
+              "E                   11,",
+              "E               ),",
+              "E               (",
+              "E                   8,",
+              "E                   'PAPER_RISK_PUBLICATION_V2',",
+              "E                   '2b68906ff70e82a313e2c5290e23276d205f18b789b8a6824fda970d09fe2cab',",
+              "E                   12,",
+              "E               ),",
+              "E               (",
+              "E                   9,",
+              "E                   'PAPER_TRANSITION_V1',",
+              "E                   '3026e42dee122e541657db82e9df8351fb2189e368683a3c2ef83f97d278258e',",
+              "E                   13,",
+              "E               ),",
+              "E               (",
+              "E                   10,",
+              "E                   'PAPER_FINANCIAL_V1',",
+              "E                   'fa546452ae6261a692fd8844d7f66f59c2a767eea2c935a7af22e761e78271fa',",
+              "E                   14,",
+              "E               ),",
+              "E               (",
+              "E                   11,",
+              "E                   'PAPER_RISK_PUBLICATION_V2',",
+              "E                   '92e3ca3865ee1ec452997b2da83bfd4cc905ed0b8c2584d4b24bda9d36dad3c0',"
+            ]
+          },
+          {
+            "id": "tests/unit/service/test_native_store_operating.py::test_original_per_use_guard_refuses_a_later_store_replacement",
+            "kind": "failed",
+            "fingerprint": "b099a74982dad803b3e8061d5fcb822fc586b252867bef6842b186e247fd0a5a",
+            "lines": [
+              "E   assert None is not None"
+            ]
+          }
+        ],
+        "skips": {},
+        "skip_ids": {}
+      }
+    }
+  }
+}

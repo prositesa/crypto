@@ -1,0 +1,59 @@
+{
+  "source_sha256": "b41e4089e30a999c37cae008ce8c534b7fd93b8b111d97921c24ac99e145f59c",
+  "checks": [
+    {
+      "kind": "format",
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-phase-join-01a20b61\\pyproject.toml",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-12ff-custody-01a20b61\\v4-restored-partial-recovery\\ruff-cache",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-12ff-custody-01a20b61\\v4-restored-partial-recovery\\dispose_once.py"
+      ],
+      "exit": 0,
+      "stdout": "1 file reformatted\n",
+      "stderr": ""
+    },
+    {
+      "kind": "ruff",
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-phase-join-01a20b61\\pyproject.toml",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-12ff-custody-01a20b61\\v4-restored-partial-recovery\\ruff-cache",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-12ff-custody-01a20b61\\v4-restored-partial-recovery\\dispose_once.py"
+      ],
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "kind": "mypy",
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "mypy",
+        "--strict",
+        "--config-file",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-phase-join-01a20b61\\pyproject.toml",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-12ff-custody-01a20b61\\v4-restored-partial-recovery\\mypy-host",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-12ff-custody-01a20b61\\v4-restored-partial-recovery\\dispose_once.py"
+      ],
+      "exit": 0,
+      "stdout": "Success: no issues found in 1 source file\r\n",
+      "stderr": ""
+    }
+  ],
+  "ASTcompile": 0,
+  "Windowsproductruntime": false,
+  "all7moduleASTexact": true,
+  "transporthistoricalbytesonly": 30060,
+  "per_slice_review_not_execution_gate": true,
+  "source_and_witness_real_guards_held": true
+}

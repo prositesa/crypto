@@ -1,0 +1,48 @@
+print: `print` found
+  --> tests\unit\service\test_native_paper_fill_protection.py:92:9
+   |
+91 |     def emit_guard_result(self) -> None:
+92 |         print(
+   |         ^^^^^
+93 |             "CURRENT-GUARD-RESULT "
+94 |             + json.dumps(
+   |
+help: Remove `print`
+
+unnecessary-lambda: Lambda may be unnecessary; consider inlining inner function
+   --> tests\unit\service\test_native_paper_fill_protection.py:140:40
+    |
+139 |     diagnostic = _InnerDiagnostic()
+140 |     monkeypatch.setattr(Guard, "_run", lambda owner, job: diagnostic.captured_guard(owner, job))
+    |                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+141 |     monkeypatch.setattr(
+142 |         ExecEngine,
+    |
+help: Inline function call
+
+unnecessary-lambda: Lambda may be unnecessary; consider inlining inner function
+   --> tests\unit\service\test_native_paper_fill_protection.py:144:9
+    |
+142 |         ExecEngine,
+143 |         "submit_system",
+144 |         lambda owner, *args, **kwargs: diagnostic.captured_engine(owner, *args, **kwargs),
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+145 |     )
+146 |     monkeypatch.setattr(
+    |
+help: Inline function call
+
+unnecessary-lambda: Lambda may be unnecessary; consider inlining inner function
+   --> tests\unit\service\test_native_paper_fill_protection.py:149:9
+    |
+147 |         financial_module,
+148 |         "_economic_operation_current",
+149 |         lambda source, venue: diagnostic.captured_economic(source, venue),
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+150 |     )
+151 |     plan = plan_protection
+    |
+help: Inline function call
+
+Found 4 errors.
+No fixes available (4 hidden fixes can be enabled with the `--unsafe-fixes` option).

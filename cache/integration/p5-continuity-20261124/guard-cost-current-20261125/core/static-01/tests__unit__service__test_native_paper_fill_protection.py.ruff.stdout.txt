@@ -1,0 +1,143 @@
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> tests\unit\service\test_native_paper_fill_protection.py:41:5
+   |
+40 |   if TYPE_CHECKING:
+41 | /     from collections.abc import Callable, Iterator
+42 | |     from concurrent.futures import Future
+43 | |     from types import FrameType
+44 | |
+45 | |     from trader.execution.system import SystemReport
+46 | |
+47 | |     from tests.unit.service.test_native_paper_initial_state import InitialInputs
+48 | |     from trader.store.repos.paper_protection import PaperProtectionOrigin
+   | |_________________________________________________________________________^
+49 |
+50 |   initial_inputs = delivery.initial_inputs
+   |
+help: Organize imports
+   |
+44 |
+   -     from trader.execution.system import SystemReport
+   -
+45 |     from tests.unit.service.test_native_paper_initial_state import InitialInputs
+46 +     from trader.execution.system import SystemReport
+47 |     from trader.store.repos.paper_protection import PaperProtectionOrigin
+   |
+
+try-except-pass: `try`-`except`-`pass` detected, consider logging the exception
+  --> tests\unit\service\test_native_paper_fill_protection.py:89:13
+   |
+87 |                       if len(self._observer_errors) < 8:
+88 |                           self._observer_errors.append(type(error).__name__)
+89 | /             except BaseException:  # noqa: BLE001 -- Observer failure must not replace the result.
+90 | |                 pass
+   | |____________________^
+91 |               return None
+   |
+
+unused-noqa: [*] Unused `noqa` directive (non-enabled: `SLF001`)
+   --> tests\unit\service\test_native_paper_fill_protection.py:131:53
+    |
+129 |     def _economic_callers(self, source: Any, venue: Any) -> None:
+130 |         callers: list[tuple[str, int, str]] = []
+131 |         frame: FrameType | None = sys._getframe(1)  # noqa: SLF001 -- Names only, never locals.
+    |                                                     ^^^^^^^^^^^^^^
+132 |         try:
+133 |             while frame is not None and len(callers) < 14:
+    |
+help: Remove unused `noqa` directive
+    |
+130 |         callers: list[tuple[str, int, str]] = []
+    -         frame: FrameType | None = sys._getframe(1)  # noqa: SLF001 -- Names only, never locals.
+131 +         frame: FrameType | None = sys._getframe(1)
+132 |         try:
+    |
+
+unused-variable: [*] Local variable `error` is assigned to but never used
+   --> tests\unit\service\test_native_paper_fill_protection.py:338:29
+    |
+336 |         try:
+337 |             result = await self.original_guard(owner, job)
+338 |         except Exception as error:
+    |                             ^^^^^
+339 |             self.observe(lambda: self.capture_fault(error))
+340 |             raise
+    |
+help: Remove assignment to unused variable `error`
+    |
+337 |             result = await self.original_guard(owner, job)
+    -         except Exception as error:
+338 +         except Exception:
+339 |             self.observe(lambda: self.capture_fault(error))
+    |
+
+undefined-name: Undefined name `error`
+   --> tests\unit\service\test_native_paper_fill_protection.py:339:53
+    |
+337 |             result = await self.original_guard(owner, job)
+338 |         except Exception as error:
+339 |             self.observe(lambda: self.capture_fault(error))
+    |                                                     ^^^^^
+340 |             raise
+341 |         else:
+    |
+
+unused-variable: [*] Local variable `error` is assigned to but never used
+   --> tests\unit\service\test_native_paper_fill_protection.py:387:29
+    |
+385 |         try:
+386 |             result = await self.original_engine(owner, *args, **kwargs)
+387 |         except Exception as error:
+    |                             ^^^^^
+388 |             self.observe(lambda: self.capture_fault(error, "engine_before_finish"))
+389 |             raise
+    |
+help: Remove assignment to unused variable `error`
+    |
+386 |             result = await self.original_engine(owner, *args, **kwargs)
+    -         except Exception as error:
+387 +         except Exception:
+388 |             self.observe(lambda: self.capture_fault(error, "engine_before_finish"))
+    |
+
+undefined-name: Undefined name `error`
+   --> tests\unit\service\test_native_paper_fill_protection.py:388:53
+    |
+386 |             result = await self.original_engine(owner, *args, **kwargs)
+387 |         except Exception as error:
+388 |             self.observe(lambda: self.capture_fault(error, "engine_before_finish"))
+    |                                                     ^^^^^
+389 |             raise
+390 |         self.observe(lambda: self._engine_result(result))
+    |
+
+unused-variable: [*] Local variable `error` is assigned to but never used
+   --> tests\unit\service\test_native_paper_fill_protection.py:396:29
+    |
+394 |         try:
+395 |             return self.original_economic(source, venue)
+396 |         except Exception as error:
+    |                             ^^^^^
+397 |             if self.observe(self._claim_economic_fault) is True:
+398 |                 self.observe(lambda: self._economic_callers(source, venue))
+    |
+help: Remove assignment to unused variable `error`
+    |
+395 |             return self.original_economic(source, venue)
+    -         except Exception as error:
+396 +         except Exception:
+397 |             if self.observe(self._claim_economic_fault) is True:
+    |
+
+undefined-name: Undefined name `error`
+   --> tests\unit\service\test_native_paper_fill_protection.py:399:57
+    |
+397 |             if self.observe(self._claim_economic_fault) is True:
+398 |                 self.observe(lambda: self._economic_callers(source, venue))
+399 |                 self.observe(lambda: self.capture_fault(error, "first_economic_refusal"))
+    |                                                         ^^^^^
+400 |             raise
+    |
+
+Found 9 errors.
+[*] 5 fixable with the `--fix` option.

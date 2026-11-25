@@ -6,7 +6,7 @@
   "coordination_ownership_commit": "dc1f9ed424307e65eb21b5a4152776a63f8f550f",
   "coordination_published_main": "c095ec6cded83268cf61ae5e586a9fce0bbe717e",
   "objective": "Complete Phase6 through real acceptance and release, continuing after the immediate custody/CorePortal path",
-  "state": "CONSUMER_LITERAL_SOURCE1_F99D_READY_REVIEW_PG_NEXT_V3_COMPLETE_BATCH_OPEN",
+  "state": "CURRENT6D296_V4_INDEPENDENT_RECOVERY_PARTIAL_FINAL2_EXPIRED_HELD_NO_AUTORETRY",
   "target": "test",
   "target_host": "root@172.31.0.3",
   "incident_source": "12ff07ffcd71791b1d4dc32b4490254f241fb7f4",
@@ -49,7 +49,9 @@
     "ea5b3edba222d82b1c9e5412bb7ff555cc12a634fa25d5cfa5cd92452c6eb841",
     "c0bf9dd3a8aad818c838d5a32fbd5693da6669c9a914555e3cc6b48c9c7543dd",
     "dd77ecab62befa846cf2a2aac73d635844b2479fd8ba33eac31ffb13b93ced53",
-    "b2ebca2e966a1df353701c7f4d959c4491e3ceff9963a13c013291a927c0ea7d"
+    "b2ebca2e966a1df353701c7f4d959c4491e3ceff9963a13c013291a927c0ea7d",
+    "1914739e38080f7b5adb452293f7a36cb5bd2c122c07cff8e1b6a0d280ac20f1",
+    "a4ac74795f88966d41af3bbd2512a55f009476d965d30e22a17987cead019bce"
   ],
   "target_still_held": true,
   "new_target_read_effect_or_native_operations": 1,
@@ -1043,7 +1045,8 @@
       "start_ticks": 35239208,
       "state": "ABSENT_AT_READ"
     },
-    "disposition": "NEW_V3_SOURCE_PREPARATION_NO_EFFECT_YET"
+    "disposition": "V4_PARTIAL_REMAINING_NAMESPACE_HELD_NO_AUTORETRY",
+    "latest_outcome_sha256": "b951d29712d41fbb1a495435fd1904a289eea5e09a88e41f28088388fdf4c7fb"
   },
   "SOURCE3_keys_adopted": {
     "head": "2481602601d0cb386afd792a9236ffd543e2176b",
@@ -1092,8 +1095,12 @@
     "build_source_head": "2d850c3e4bd4969f5de2d05129fb5c458cdfa300",
     "literal3_only": true,
     "all174inputs_held": true,
-    "review": "PENDING",
-    "source_CENSUS_has_no_HEADpredicate": true
+    "review": "4697b80e77796e3517413fca38c10da675045ab7eabc1737f83b29b63ed87ac2",
+    "source_CENSUS_has_no_HEADpredicate": true,
+    "original_full_pregate_exit": 0,
+    "required_A": "NOT_REQUIRED_EMPTY",
+    "literal_B": "tests/architecture_KNOWN_HYG_HOLD",
+    "qual_archive": "0f1ccbe2ef4c7ba173e57331aeb8aeabbb5d9942798281d4134bf5ee538cb654"
   },
   "P7_LATE_SOURCE2_RELEASE": {
     "release_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-p7-late-attester-diagnostic-release-01a20b61\\v1\\RELEASE.json",
@@ -1105,5 +1112,69 @@
     "before_controller": "c6dd052026b5c95a349cb15540ec9ff5f98cbc9b9fb201a440478c5b220d0930",
     "named_writer": "RootP7 Codex01a20b62/win-naji same soleexistingwriter",
     "already_published": true
+  },
+  "V3_current_case_disposition": {
+    "folder": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-12ff-custody-01a20b61\\v3-current-case-disposition",
+    "manifest_sha256": "2d1c949e3da6217cfbab368fbdd3698180fe734a39335e01d178ced5a62e85db",
+    "packet_sha256": "4eaf49d1755cbb109312203d53d0b8bbecf4035ecd4c73a8f3ae5e3ab4d7ff0f",
+    "packet_members": 31,
+    "all7_modules_preserved": true,
+    "codec": "stdliblzmaXZ6+b85",
+    "historical_capacity_only": 31505,
+    "actual_at_use_guard": 32000,
+    "native_lzma_availability": "OBSERVED_SUCCESSFUL_DECODE_IN_THIS_ATTEMPT",
+    "cutoff2_green_archive": "4a973b1185f3a3a2458708d285e819df6c94c3b54991092ab8eede6cd1b79458",
+    "assembly_codec2_green_archive": "206b9688504a45b36e2cdb66a4b0a035bb681dbc964e9495312996153e882efe",
+    "old_R1_cache_failure_preserved": "db09196967a7b913a3aa3edf8af9e102c059953a4fa0cd434023aa5453700dcc",
+    "same_review": "FINAL_CONTEXT_RUNNING",
+    "Root_ONE": "1914739e38080f7b5adb452293f7a36cb5bd2c122c07cff8e1b6a0d280ac20f1",
+    "effects": 0,
+    "decision_consumed": true,
+    "outcome_sha256": "7602c6bfe79924d1ab06ddc48492809df1e3b1fa7887f01a441930cb9af08a3f",
+    "actual_native_archive": "f00fdf7c724852500f92b0ce37010c8f5b5a94a26380014a9bb31c228d845d8a",
+    "actual_native_exit": 1,
+    "fresh_namespace_preflight4189": true,
+    "confirmed_namespace_mutations_lower_bound": 1638,
+    "pending_durability": true,
+    "remaining_count": "UNOBSERVED_NO_SUBTRACTION",
+    "namespace_removed": false,
+    "all15prefixesABSENT_DATAlegacy4_verified_before_after_preparation": true
+  },
+  "P7_CLOSEDLOG_REVIEW": {
+    "state": "CONTENT_CLOSED0_SCOPE_ONLY",
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\p7-dab7-closed-worker-log-read-20261125\\independent-workflow-review.json",
+    "sha256": "af9f103f73a5cdf9567dc2f6bbe1184abdd8a0943ef907f30da21e329005901d",
+    "P7_own_Root_ONE_still_separate": true
+  },
+  "next_current_CorePortal_preparation": {
+    "folder": "p6-default-native-control-01a20b61/v11-current-tls-preparation",
+    "manifest": "4a6c5bdebb08a4bde1657d25c1d062d3f9b40e976f49b7938057e590adc926ad",
+    "source": "f99d808823af9dee0fb42087750a4c61468a75c6",
+    "actual_build_source": "2d850c3e4bd4969f5de2d05129fb5c458cdfa300",
+    "EARLY_HOLD_new6d296": true,
+    "review": "PENDING_CONTEXT_ONLY"
+  },
+  "review_policy": {
+    "per_slice_peer_review_blocking": false,
+    "authority": "existinguser2026-10-24 detailedrules239-246",
+    "ONE_final_integrated_review_before_merge_required": true,
+    "known_findings_real_guards_and_requiredgates_still_apply": true
+  },
+  "V4_current_restored_recovery": {
+    "manifest": "0abec240037661e8c432994b373582067db50b255073e3a774b5ae32b63a74aa",
+    "packet": "0da978f61f810360abb58b7d343189314d23b4f055d87a23697344177e18f066",
+    "decision_consumed": "a4ac74795f88966d41af3bbd2512a55f009476d965d30e22a17987cead019bce",
+    "outcome_sha256": "b951d29712d41fbb1a495435fd1904a289eea5e09a88e41f28088388fdf4c7fb",
+    "archive": "bd60339a2429cdaa8d9ef89364b3996d0ca8aafc0e8c9580edd24649324d0610",
+    "fresh_preflight": 2551,
+    "namespace_confirmed_mutation_lowerbound": 2406,
+    "historical253sync_ns": 949725627,
+    "total_syncs": 378,
+    "pending_durability": true,
+    "namespace_removed": false,
+    "marker": "PRESENT",
+    "remaining_count": "UNOBSERVED_NO_SUBTRACTION",
+    "finalpostfacts": "UNREACHED",
+    "no_more_target_actions_after_this_attempt": true
   }
 }

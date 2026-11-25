@@ -1,0 +1,40 @@
+{
+  "label": "DIAG-P5-PAPER-LOCAL-23badc-B",
+  "head": "23badcc74eb361c8c6d1c1d0af2a662e5a44bc01",
+  "verdict": "GREEN",
+  "findings": [],
+  "started_utc": "2026-11-25T16:29:31.679594+00:00",
+  "machine": "x86_64",
+  "python": "3.14.8",
+  "max_rss_kib": 331260,
+  "steps": {
+    "snapshot": {
+      "exit": 0,
+      "seconds": 73.3,
+      "tail": "{\"files\": 2710, \"directories\": 205, \"skipped\": 0}",
+      "files": 2710,
+      "directories": 205,
+      "skipped": 0
+    },
+    "install": {
+      "exit": 0,
+      "seconds": 1.9,
+      "tail": ""
+    },
+    "pytest-B": {
+      "exit": 0,
+      "seconds": 22.2,
+      "tail": "",
+      "report": {
+        "exit_status": 0,
+        "outcomes": {
+          "passed": 1
+        },
+        "deselected": 0,
+        "failures": [],
+        "skips": {},
+        "skip_ids": {}
+      }
+    }
+  }
+}

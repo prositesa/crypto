@@ -25,7 +25,18 @@ for source_path, source_ref in union['source_equation'].items():
     assert g.runner(['git', '-C', str(ROOT), 'show', union['head'] + ':' + source_path]).stdout == g.runner(['git', '-C', str(ROOT), 'show', source_ref + ':' + source_path]).stdout
 import hashlib
 verified_code_head = union['head']
-for layer_key in ('p5_finite_observer_union', 'p5_three_concrete_repair_union', 'p5_causal_observer_union', 'p5_runtime_cause_repairs_union', 'p5_guard_codec_reservation_union', 'p5_detached_risk_event_union', 'p5_protection_job_scope_union', 'p5_setting_model_union', 'p5_dispatch_intake_union', 'p5_physical_observer_union', 'p5_query_capture_union', 'p5_checkpoint_own_full_union', 'p5_history_delivery_union', 'p5_query_evidence_replay_union', 'p5_delivery_lifecycle_test_union', 'p5_delivery_scope_fixture_union', 'p5_query_whole_observer_union', 'p5_query_semantic_money_union', 'p5_bare_delivery_observer_retirement_union', 'p5_functional_protection_collector_union', 'p5_publish_pair_union', 'p5_main_integration_union', 'p5_current_repair_union', 'p5_receiver_lifetime_setup_union', 'p5_three_contract_tests_union'):
+additional_layers = ('p5_paper_local_operating_union', 'p5_paper_local_oracle_union')
+for layer_key in ('p5_finite_observer_union', 'p5_three_concrete_repair_union', 'p5_causal_observer_union', 'p5_runtime_cause_repairs_union', 'p5_guard_codec_reservation_union', 'p5_detached_risk_event_union', 'p5_protection_job_scope_union', 'p5_setting_model_union', 'p5_dispatch_intake_union', 'p5_physical_observer_union', 'p5_query_capture_union', 'p5_checkpoint_own_full_union', 'p5_history_delivery_union', 'p5_query_evidence_replay_union', 'p5_delivery_lifecycle_test_union', 'p5_delivery_scope_fixture_union', 'p5_query_whole_observer_union', 'p5_query_semantic_money_union', 'p5_bare_delivery_observer_retirement_union', 'p5_functional_protection_collector_union', 'p5_publish_pair_union', 'p5_main_integration_union', 'p5_current_repair_union', 'p5_receiver_lifetime_setup_union', 'p5_three_contract_tests_union', 'p5_B55_three_lane_union', 'p5_store_invalidation_union'):
+    layer = continuation.get(layer_key)
+    if layer is None:
+        continue
+    assert layer['base'] == verified_code_head and layer['clean']
+    assert set(g.git(ROOT, 'diff', '--name-only', layer['base'], layer['head'], '--', '.', ':(exclude)docs/**').splitlines()) == {row['path'] for row in layer['paths']}
+    for row in layer['paths']:
+        raw = g.runner(['git', '-C', str(ROOT), 'show', layer['head'] + ':' + row['path']]).stdout
+        assert hashlib.sha256(raw).hexdigest() == row['sha256']
+    verified_code_head = layer['head']
+for layer_key in additional_layers:
     layer = continuation.get(layer_key)
     if layer is None:
         continue
@@ -41,6 +52,8 @@ root_lines = (ROOT / 'docs/HANDOFF.md').read_text(encoding='utf-8').splitlines(k
 checkpoint, = [row for row in (ROOT / 'docs/evidence/phase-5/report.md').read_text(encoding='utf-8').splitlines(keepends=True) if row.startswith('Current checkpoint (')]
 prefixes = ('- **P5-FUNCTIONAL-SUBMIT-ACTION-BUDGET-', '- **P5-VERIFIED-SOURCE-UNION-', '- **P5-PR216-CURRENT-MAIN-DOC-UNION-', '- **P5-SYSTEM-SOURCE-REUSE-CURRENT-', '- **P5-CAUSAL-QUERY-CHECKPOINT-PAIR-', '- **P5-OBSERVED-CAPTURE-REPAIR-', '- **P5 OWNER11 CURRENT DISPOSITION,', '- **Current P5 source:**', '| Phase5 full closure |', '| P5-FILL-PROTECTION-20261124 |', '| P5-RUNTIME-PROTECTION-RETIREMENT-CACHE |', '| P5-JOURNAL-OWN-FULL-LATENCY-CACHE |', '| P5-NATIVE-INTAKE-CACHE-20261125 |', '| P5-B55-STATIC-CACHE-20261125 |', '| P5-B55-FINANCIAL-CACHE-20261125 |', '| P5-B55-DEFAULT-CACHE-20261125 |')
 values = {}
+prefixes += ('- **P5 BRAIN POLICY FIXTURE DECISION,',)
+prefixes += ('- **P5 B55 REAL SOURCE DECISIONS,', '- **P5 PRODUCER REPAIR DECISIONS,', '- **PAPER LOCAL OPERATING USER DECISION,', '| P5-INVALIDATION-PRODUCER-CACHE-20261125 |', '| P5-NATIVE-OPERATING-PRODUCERS-CACHE-20261125 |')
 for prefix in prefixes:
     values[prefix], = [row for row in root_lines if row.startswith(prefix)]
 assert not g.git(COORD, 'status', '--porcelain')
@@ -73,9 +86,10 @@ rows[index] = checkpoint
 assert path.read_bytes() == raw
 path.write_text(''.join(rows), encoding='utf-8', newline='\n')
 files = ['docs/HANDOFF.md', 'docs/evidence/phase-5/report.md']
-marker = '## SYNC-LOCK-AUTO-CONTINUE-20261125'
 answers = (ROOT / 'docs/spec/readme-answers.md').read_text(encoding='utf-8')
-if marker in answers:
+for marker in ('## SYNC-LOCK-AUTO-CONTINUE-20261125', '## PAPER-LOCAL-OPERATING-EVIDENCE-20261125'):
+    if marker not in answers:
+        continue
     section = marker + answers.split(marker, 1)[1].split('\n## ', 1)[0]
     target = COORD / 'docs/spec/readme-answers.md'
     prior = target.read_text(encoding='utf-8')
@@ -84,6 +98,17 @@ if marker in answers:
         files.append('docs/spec/readme-answers.md')
     else:
         assert section.rstrip() == (marker + prior.split(marker, 1)[1].split('\n## ', 1)[0]).rstrip()
+marker = '## PAPER local operating evidence (2026-11-25)'
+source_rules = (ROOT / 'docs/spec/RULES-PRECEDENCE.md').read_text(encoding='utf-8')
+section = marker + source_rules.split(marker, 1)[1].split('\n## ', 1)[0]
+target = COORD / 'docs/spec/RULES-PRECEDENCE.md'
+prior = target.read_text(encoding='utf-8')
+if marker not in prior:
+    target.write_text(prior.rstrip() + '\n\n' + section.rstrip() + '\n', encoding='utf-8', newline='\n')
+    files.append('docs/spec/RULES-PRECEDENCE.md')
+else:
+    assert section.rstrip() == (marker + prior.split(marker, 1)[1].split('\n## ', 1)[0]).rstrip()
+files = list(dict.fromkeys(files))
 sync_row = '| P5-SYNC-AUTO-CONTINUE-20261125 |'
 root_row = [row for row in root_lines if row.startswith(sync_row)]
 if root_row:

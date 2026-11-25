@@ -1,0 +1,32 @@
+complex-structure: `protection_cause` is too complex (18 > 12)
+  --> tests\unit\service\test_native_paper_fill_protection.py:39:5
+   |
+38 | @pytest.fixture
+39 | def protection_cause(
+   |     ^^^^^^^^^^^^^^^^
+40 |     monkeypatch: pytest.MonkeyPatch,
+41 | ) -> Iterator[list[dict[str, Any]]]:
+   |
+
+too-many-statements: Too many statements (70 > 50)
+  --> tests\unit\service\test_native_paper_fill_protection.py:39:5
+   |
+38 | @pytest.fixture
+39 | def protection_cause(
+   |     ^^^^^^^^^^^^^^^^
+40 |     monkeypatch: pytest.MonkeyPatch,
+41 | ) -> Iterator[list[dict[str, Any]]]:
+   |
+
+line-too-long: Line too long (113 > 100)
+  --> tests\unit\service\test_native_paper_fill_protection.py:66:101
+   |
+64 |                 trace = trace.tb_next
+65 |             diagnostic.append(
+66 |                 {"kind": "fault", "stage": stage, "depth": depth, "type": type(cause).__name__, "frames": frames}
+   |                                                                                                     ^^^^^^^^^^^^^
+67 |             )
+68 |             cause = cause.__cause__ if cause.__cause__ is not None else cause.__context__
+   |
+
+Found 4 errors (1 fixed, 3 remaining).

@@ -1,0 +1,22 @@
+{
+  "head": "23badcc74eb361c8c6d1c1d0af2a662e5a44bc01",
+  "context_reference": "c1af5771692a2ef5ea03490a730bac4b40369749",
+  "source": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO",
+  "test_sha256": "09cf1184c0b376addea4c4b0f24f5af615bc46755e6df918f7fc573f2692e8f4",
+  "review_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-closure-20261123\\review\\p5-financial-23badc.json",
+  "review_sha256": "f284a2cf2cafe44dd288b93eaf74d1ea4fb6cf69a95d71db169dae9486ae0fd5",
+  "review_scope_note": "Actual SAME current source C0, diagnostic causal control only, not qualification",
+  "pg_result": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-continuity-20261124\\integrated-p5-current\\PG-P5-PAPER-LOCAL-23badc\\result.json",
+  "expected_source_changes": [
+    "src/trader/sys/service/paper_inputs.py",
+    "src/trader/sys/service/paper_service.py"
+  ],
+  "expected_test_changes": [
+    "tests/unit/service/test_default_paper_operating_producers.py"
+  ],
+  "label": "DIAG-P5-PAPER-LOCAL-23badc-B",
+  "target": "x86",
+  "nodes": [
+    "tests/unit/service/test_default_paper_operating_producers.py"
+  ]
+}

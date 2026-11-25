@@ -1,0 +1,31 @@
+{
+  "scope": "WINDOWS_TOOL_ARGUMENT_METADATA_ONLY_NOT_PRODUCT_TEST",
+  "actual_argv": [
+    "run",
+    "--label",
+    "DIAG-P6-CURRENT-ASSEMBLY-CODEC-12FF-X86-20261125",
+    "--",
+    "/opt/venv/bin/python",
+    "-m",
+    "pytest",
+    "-c",
+    "/work/pyproject.toml",
+    "-p",
+    "scripts.linux_gate",
+    "--linux-gate-report",
+    "/scratch/report-pytest-run.json",
+    "--basetemp=/scratch/basetemp",
+    "--continue-on-collection-errors",
+    "-o",
+    "verbosity_assertions=2",
+    "--tb=short",
+    "-q",
+    "/src/.cache/p6-current-assembly-codec/assembly_conformance_selfcheck.py",
+    "/src/.cache/p6-current-assembly-codec/codec_roundtrip_selfcheck.py"
+  ],
+  "same_original_work_config_required": true,
+  "negative_missing_c_refused_before_workflow_import_or_freeze": true,
+  "actual_guard_call_second_execute_statement_before_import": true,
+  "no_job_or_target_started_by_metadata_check": true,
+  "runner_sha256": "196b2db951d6695312cea416498407a0dedc294c0c22444fb054295334822a1a"
+}

@@ -1,0 +1,52 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\P5-LOCAL-BRAIN-f58ae3-A",
+ "label": "P5-LOCAL-BRAIN-f58ae3-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "P5-LOCAL-BRAIN-f58ae3-A",
+  "--",
+  "tests/unit/service/test_default_paper_execution.py",
+  "tests/unit/service/test_default_paper_full_path.py"
+ ],
+ "before": {
+  "utc": "2026-11-25T16:41:18Z",
+  "head": "f58ae3cadc809f6586c96d9dd856d0670b557c0f",
+  "tree": "a1362d4669e744d66ffdad021ed5c617d8539487",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2710,
+  "tracked_index_sha256": "04685adeafcac035538f418f52deefc919c777333ae3602ed9cb83fa42922bd0"
+ },
+ "after": {
+  "utc": "2026-11-25T16:46:27Z",
+  "head": "f58ae3cadc809f6586c96d9dd856d0670b557c0f",
+  "tree": "a1362d4669e744d66ffdad021ed5c617d8539487",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2710,
+  "tracked_index_sha256": "04685adeafcac035538f418f52deefc919c777333ae3602ed9cb83fa42922bd0"
+ },
+ "scope": {
+  "base": "c1af5771692a2ef5ea03490a730bac4b40369749",
+  "delta": true,
+  "leg": "A",
+  "required": [
+   "tests/unit/service/test_default_paper_execution.py",
+   "tests/unit/service/test_default_paper_full_path.py"
+  ],
+  "platform": "x86",
+  "x86_only_mutation_policy": []
+ },
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 1,
+ "result_lines": [
+  "RED P5-LOCAL-BRAIN-f58ae3-A: pytest-A: 6 finding(s)"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 4288
+}

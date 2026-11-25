@@ -1,0 +1,57 @@
+{
+  "config": {
+    "head": "752ca78836f9b648b33beb37575df144816e53b3",
+    "context_reference": "f58ae3cadc809f6586c96d9dd856d0670b557c0f",
+    "source": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\guard-cost-current-20261125",
+    "test_sha256": "fe29bcf9afa05e0f6b49e57a46a7dabf1454101b2e9be9405f1b67abda0b422d",
+    "review_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-closure-20261123\\review\\p5-financial-f58ae3.json",
+    "review_sha256": "3f34239501605f895d50434782a5616d810baa20a7db953881b7e72cfdcc1593",
+    "review_scope_note": "Actual f58 independent product/fixture C0 reused only for unchanged product; Root direct bounded profile/Future/exception diagnostic review. No independent instrumentation/phase/performance credit",
+    "pg_result": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-continuity-20261124\\integrated-p5-current\\PG-P5-GUARD-COST-752ca7\\result.json",
+    "expected_source_changes": [],
+    "expected_test_changes": [
+      "tests/unit/service/test_native_paper_fill_protection.py"
+    ],
+    "label": "DIAG-P5-GUARD-COST-752ca7-NB",
+    "target": "test3",
+    "nodes": [
+      "tests/unit/service/test_native_paper_fill_protection.py::test_delayed_fill_reaches_durable_cover_or_flat"
+    ]
+  },
+  "config_sha256": "a759b5c1b827010d74297f57fd2a3419edccc9eedc59377d043c43aefbb1c6c9",
+  "head": "752ca78836f9b648b33beb37575df144816e53b3",
+  "label": "DIAG-P5-GUARD-COST-752ca7-NB",
+  "target": "test3",
+  "before": {
+    "utc": "2026-11-25T16:52:26Z",
+    "head": "752ca78836f9b648b33beb37575df144816e53b3",
+    "tree": "c0c3483cb70be1c94b91c96b5d039bd6fe9f4915",
+    "detached": true,
+    "status_porcelain": [],
+    "tracked_files": 2710,
+    "tracked_index_sha256": "ca58b85c2e8a0054d314d83ec37a8375e3e93586ec200fe37b68b68a796c5773"
+  },
+  "source": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\guard-cost-current-20261125",
+  "source_state": {
+    "utc": "2026-11-25T16:52:23Z",
+    "head": "752ca78836f9b648b33beb37575df144816e53b3",
+    "tree": "c0c3483cb70be1c94b91c96b5d039bd6fe9f4915",
+    "detached": false,
+    "status_porcelain": [],
+    "tracked_files": 2710,
+    "tracked_index_sha256": "ca58b85c2e8a0054d314d83ec37a8375e3e93586ec200fe37b68b68a796c5773"
+  },
+  "source_code_equals_frozen_head": true,
+  "frozen": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P5-GUARD-COST-752ca7-NB",
+  "tools": {
+    "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\qualify.py": "50c090b87961a9316973973c723ccec509547ec99db4bb364457ba24c5ad6144",
+    "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\pregate.py": "15fdb4338dc02e17cba0b00d64136e00f155c1128cb9985a9556f00923d093cc",
+    "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\run_with_receipt.py": "379f315c7b9e48f7474166dace0b93d35c2c16c32ac22312f81b2e899151aec0"
+  },
+  "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+  "node": "tests/unit/service/test_native_paper_fill_protection.py::test_delayed_fill_reaches_durable_cover_or_flat",
+  "nodes": [
+    "tests/unit/service/test_native_paper_fill_protection.py::test_delayed_fill_reaches_durable_cover_or_flat"
+  ],
+  "router_reason": "Root-authorized exact-source changed controls or before/after performance measurement with actual router load. Explicit source/test delta pinned; original5s/6s and bounded observer overhead NOT_ISOLATED. No phase/native qualification."
+}

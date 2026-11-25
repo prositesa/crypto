@@ -1,0 +1,90 @@
+{
+ "label": "DIAG-P6-CURRENT-ASSEMBLY-CODEC-12FF-X86-20261125",
+ "incident_head": "12ff07ffcd71791b1d4dc32b4490254f241fb7f4",
+ "tested_files": {
+  "native_readonly_probe.py": "5eb91d8d67a9bb1b87960ad780378aeeaf7ee40390b2938d43b310256b7fca9f",
+  "native_prefix_retirement.py": "881af10331b9c68ecee8300ac0a0d1c0cceac6c2155860c91fb5347a9fd9a08e",
+  "namespace_mechanics.py": "25f5360e062f1661a1d176209cc242141bd87677eef2591a37162f5a812534c9",
+  "native_disposition.py": "93539dc333caef9e3df562d2eedcd1ee67fce9ed49f6525bc6f6686ed82554c8",
+  "native_namespace_geometry.py": "0515a6e50503cc09c3bee2edece8b378400fb6c3131866f8f6253b58ddef74fc",
+  "native_current_resources.py": "043c58a320751055df363de823cb4f09709e740fc1de00dc63fc800f493546a5",
+  "native_run_current.py": "deb4c19424bc5aebb4dbe1afdde6f9d6343f0ca0d6b29655606e141fed2d8fc2",
+  "native_run_current_before_api_fix.py": "9262375b6ff777c58bf5d97fa4fd5f701154e48daceb8b1c380939f23ba5e36d",
+  "assembly_conformance_selfcheck.py": "1a831df83cdd197466ead985f89ca9fa71153c0df5370af325ec086dcf4c49bc",
+  "current_public_facts_for_control.json": "cc4bcdd97922c0cd1820b488c9e060eae05b01de86d97d88c6671b92a6c0b2d4",
+  "codec_roundtrip_selfcheck.py": "9ac5fdb17c02846cf9009e53a15e4881908af8dc7a8659950f4ab6d5912e5e81",
+  "CODEC-CONTROL-PROGRAM.py.txt": "a59d34b0fda8f415a7a9d980efabdff1bdb4f4c8ed3f1d7b45dd59912cd39e03",
+  "CODEC-CONTROL-PAYLOAD.b85.txt": "faf4c065498790cb2b050207b14aa115407912903283f8177741c7fa06b460f9"
+ },
+ "scope": "WORKFLOW_MECHANICS_DIAGNOSTIC_NOT_QUALIFYING_NO_TARGET_OR_EFFECT",
+ "created": true,
+ "owned_frozen_removed": true,
+ "exit": 0,
+ "receipt": {
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P6-CURRENT-ASSEMBLY-CODEC-12FF-X86-20261125",
+  "label": "DIAG-P6-CURRENT-ASSEMBLY-CODEC-12FF-X86-20261125",
+  "command": [
+   "scripts/linux_gate.py",
+   "run",
+   "--label",
+   "DIAG-P6-CURRENT-ASSEMBLY-CODEC-12FF-X86-20261125",
+   "--",
+   "/opt/venv/bin/python",
+   "-m",
+   "pytest",
+   "-c",
+   "/work/pyproject.toml",
+   "-p",
+   "scripts.linux_gate",
+   "--linux-gate-report",
+   "/scratch/report-pytest-run.json",
+   "--basetemp=/scratch/basetemp",
+   "--continue-on-collection-errors",
+   "-o",
+   "verbosity_assertions=2",
+   "--tb=short",
+   "-q",
+   "/src/.cache/p6-current-assembly-codec/assembly_conformance_selfcheck.py",
+   "/src/.cache/p6-current-assembly-codec/codec_roundtrip_selfcheck.py"
+  ],
+  "before": {
+   "utc": "2026-11-25T16:18:12Z",
+   "head": "12ff07ffcd71791b1d4dc32b4490254f241fb7f4",
+   "tree": "db7a89c69b450e21e485390ebd43a57948aa8aa6",
+   "detached": true,
+   "status_porcelain": [],
+   "tracked_files": 2892,
+   "tracked_index_sha256": "dfd2537e8e0c66c497ae4161588fa1194d83b1226214a383ab79c92d634daa50"
+  },
+  "after": {
+   "utc": "2026-11-25T16:19:40Z",
+   "head": "12ff07ffcd71791b1d4dc32b4490254f241fb7f4",
+   "tree": "db7a89c69b450e21e485390ebd43a57948aa8aa6",
+   "detached": true,
+   "status_porcelain": [],
+   "tracked_files": 2892,
+   "tracked_index_sha256": "dfd2537e8e0c66c497ae4161588fa1194d83b1226214a383ab79c92d634daa50"
+  },
+  "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+  "state": "TERMINAL",
+  "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+  "exit": 0,
+  "result_lines": [
+   "GREEN DIAG-P6-CURRENT-ASSEMBLY-CODEC-12FF-X86-20261125: run"
+  ],
+  "worktree_lock": "locked",
+  "child_pid": 126228
+ },
+ "after": {
+  "utc": "2026-11-25T16:19:40Z",
+  "head": "12ff07ffcd71791b1d4dc32b4490254f241fb7f4",
+  "tree": "db7a89c69b450e21e485390ebd43a57948aa8aa6",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2892,
+  "tracked_index_sha256": "dfd2537e8e0c66c497ae4161588fa1194d83b1226214a383ab79c92d634daa50"
+ },
+ "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P6-CURRENT-ASSEMBLY-CODEC-12FF-X86-20261125.zip",
+ "archive_sha256": "206b9688504a45b36e2cdb66a4b0a035bb681dbc964e9495312996153e882efe",
+ "archive_members": 8
+}

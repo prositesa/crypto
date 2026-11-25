@@ -1,0 +1,246 @@
+{
+  "format": "p5-integrated-source-review-delta-v1",
+  "reviewer": "/root/p5_financial_review",
+  "created_utc": "2026-11-25T16:42:34.497338+00:00",
+  "head": "f58ae3cadc809f6586c96d9dd856d0670b557c0f",
+  "base": "23badcc74eb361c8c6d1c1d0af2a662e5a44bc01",
+  "pull_request": 216,
+  "status": "CLOSED0_SOURCE_REVIEW_ONLY",
+  "findings": [],
+  "combined_source_review_complete": true,
+  "scope": "Same integrated PR216 successor: exactly three test-support/fixture files, product bytes inherited from closed23badc. Functional brain service-policy composition only; no whole-product rereview or OS/provider qualification.",
+  "previous_review": {
+    "root_path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-closure-20261123\\review\\p5-financial-23badc.json",
+    "canonical_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-closure-20261123\\review\\p5-financial-23badc.json",
+    "sha256": "f284a2cf2cafe44dd288b93eaf74d1ea4fb6cf69a95d71db169dae9486ae0fd5",
+    "preserved_untouched": true
+  },
+  "all_prior_report_hashes_preserved": {
+    "p5-financial-23badc.json": "f284a2cf2cafe44dd288b93eaf74d1ea4fb6cf69a95d71db169dae9486ae0fd5",
+    "p5-financial-95cdbf.json": "f2df0adb0d01467cddf3ffd7d4ae21fc356272a8d6ed757b96c98939f2761561",
+    "p5-financial-c1af57.json": "744f0efd4fce719242feef5664e2cdce2be6e2afa98a37297256f41b9ca2c688",
+    "p5-financial-002cfd.json": "e6a4f0b0318fe41119a83c9941f93fdbe5adf214ebc7baeb664e5b1677360c5e",
+    "p5-financial-8314.json": "42391d73ba291cbd732486a4a868c1c8276198d4b0260aab3f69f71fc5e9b86c"
+  },
+  "actual_source_proof": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-continuity-20261124\\paper-brain-policy-20261125\\adopted-union-source-proof.json",
+    "sha256": "f49f594c40ad8be3465d94591f39327ba2fb98a1345e5b46dc7f9a66f1d29e22"
+  },
+  "author_manifest": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-continuity-20261124\\paper-brain-policy-20261125\\core\\manifest.json",
+    "sha256": "84e1aa7e5abc0bb68ebd848023be66fc3d3741d9fa8a6567ef261a2fa35fdaa3"
+  },
+  "reviewed_files": [
+    {
+      "path": "tests/support/paper_brain_policy.py",
+      "sha256": "06f75811ad35d4075f0933fb3db6e3ac5e51057bb5b688d09570c1c39ba8f3ac"
+    },
+    {
+      "path": "tests/unit/service/test_default_paper_execution.py",
+      "sha256": "676ac0f623ec10fb400262964069175fc12b88744af275c9e7e2e2c95b7090fb"
+    },
+    {
+      "path": "tests/unit/service/test_default_paper_full_path.py",
+      "sha256": "5827e124ce704141c19afd57b57a22ba93270f8ff6063de68d8a7026a9482e38"
+    }
+  ],
+  "independent_identity_checks": {
+    "exact_three_test_file_delta": true,
+    "all_product_src_scripts_byte_held": true,
+    "original_assertion_proofs": [
+      {
+        "path": "tests/unit/service/test_default_paper_execution.py",
+        "original_assertions": 317,
+        "all_assertion_ast_and_lexical_order_held": true,
+        "whole_module_ast_inverse_after_only_named_setup_and_import_changes": true,
+        "changed_setup_functions": [
+          "_leave_original_restart_row",
+          "_owner_case",
+          "test_actual_service_primary_submit_has_original_answer_and_unchanged_parent",
+          "test_original_settings_preparation_uses_same_retained_intake_parent"
+        ]
+      },
+      {
+        "path": "tests/unit/service/test_default_paper_full_path.py",
+        "original_assertions": 55,
+        "all_assertion_ast_and_lexical_order_held": true,
+        "whole_module_ast_inverse_after_only_named_setup_and_import_changes": true,
+        "changed_setup_functions": [
+          "_default_runtime"
+        ]
+      }
+    ],
+    "original_unknown_ai_control_unchanged": true,
+    "healthy_brain_default_false": true
+  },
+  "reviewed_actual_contracts": [
+    {
+      "path": "tests/support/paper_brain_policy.py",
+      "sha256": "06f75811ad35d4075f0933fb3db6e3ac5e51057bb5b688d09570c1c39ba8f3ac",
+      "reviewed_locations": {
+        "_EchoBackend": [
+          66
+        ],
+        "send": [
+          78
+        ],
+        "_canary": [
+          134
+        ],
+        "_account": [
+          167
+        ],
+        "_fixture_files": [
+          235
+        ],
+        "healthy_external_brain": [
+          245
+        ]
+      }
+    },
+    {
+      "path": "tests/unit/service/brain_status_fixture.py",
+      "sha256": "30533d2106822bfe73f0705b54c69ac834b1dfa16930faab6a705592a7b1203b",
+      "reviewed_locations": {
+        "_DirectoriesData": [
+          60
+        ],
+        "report_current": [
+          175
+        ],
+        "bind_owner": [
+          285
+        ],
+        "owned_runtime": [
+          296
+        ],
+        "provision_owned_status_files": [
+          321
+        ]
+      }
+    },
+    {
+      "path": "src/trader/agent/brain/runtime.py",
+      "sha256": "e08e0bd95c746f4d45969a367946446fcf126aa741f2dde74675ea6298f687bb",
+      "reviewed_locations": {
+        "attach": [
+          1451
+        ],
+        "submit": [
+          1929
+        ],
+        "_one": [
+          2079
+        ],
+        "receive": [
+          2201
+        ],
+        "_probe": [
+          2286
+        ],
+        "close": [
+          2416
+        ]
+      }
+    },
+    {
+      "path": "src/trader/agent/brain/health.py",
+      "sha256": "ceeeb610cfaa5e41c1783ac40a77aaf633db3af720ec3e081b3a505dbe5aaa84",
+      "reviewed_locations": {
+        "BrainJournalHealth": [
+          59
+        ],
+        "facts": [
+          89
+        ],
+        "_fold": [
+          114
+        ],
+        "_judge": [
+          139
+        ]
+      }
+    },
+    {
+      "path": "src/trader_domain/ai_health.py",
+      "sha256": "9fd9213bc4c887164d4db250f0e7c9b6adee741bb06b8006a5c6b6abbc26e492",
+      "reviewed_locations": {
+        "BoundAiHealth": [
+          38
+        ],
+        "bind": [
+          50
+        ],
+        "facts": [
+          28,
+          34,
+          55
+        ]
+      }
+    },
+    {
+      "path": "src/trader/sys/service/brain_admin.py",
+      "sha256": "68b665e0b1be313de31f28fdd921e5970f3ed7a0cd577e3383ba9812eae3a93d",
+      "reviewed_locations": {
+        "snapshot": [
+          222
+        ],
+        "_snapshot": [
+          227
+        ]
+      }
+    },
+    {
+      "path": "src/trader/sys/service/paper_service.py",
+      "sha256": "220c62c883ad45edbed7056655c2a484002ed3518e4164ed3d7b10a3ab485c97",
+      "reviewed_locations": {
+        "__init__": [
+          143
+        ]
+      }
+    }
+  ],
+  "assessment": [
+    {
+      "component": "Actual policy path and strict result",
+      "conclusion": "The helper creates actual BrainJournal, BrainRuntime, Admin/account/settings/status-context owners and one actual canary job. The modeled RunnerChannel receives the original dispatch only after a durable AiDispatchRecord, constructs an ordinary strict wire result and submits it through original receive. Runtime matches actual pending/session/account/model/debit and strict-reconstructs the result, appends AiCallRecord, and original _probe validates exact challenge echo before its normal OK transition. The fixture only reads ProviderBook state/journal assertions; it does not seed either or replace AiHealthPort.facts."
+    },
+    {
+      "component": "Health fold and clock model",
+      "conclusion": "Actual BrainJournalHealth folds actual Admin/ProviderState/AiCall records, checks the active non-local account and configured recover hold/evidence-age rules, then BoundAiHealth delegates directly to it. Only the brain uses a ManualClock initialized from SystemClock and advanced by the unchanged configured hold after one real canary; no service/public-market SystemClock, FJW, 5s/6s deadline or health policy value is changed. This modeled brain clock does not establish live external evidence freshness over elapsed real wall time."
+    },
+    {
+      "component": "Explicit modeled transport and authority scope",
+      "conclusion": "Runner peer UID, CLI version/status, synthetic identity context and lockdown result are declared modeled inputs at the existing policy seam. The release tree pin is the actual frozen helper file hash, not a vendor installation pin. Existing brain_status_fixture uses tester-owned actual files/FD identities and scoped _CORE_UID/_Directories bindings; getuid/stat/fsync are not forged. The original AccountContextPublisher/Admin/status transactions execute and receive modeled reports. Installation owner/listener/SO_PEERCRED/SafeBox/vendor/login checks are not proved or replaced by this helper; they remain separate required controls."
+    },
+    {
+      "component": "Fixture integration, original oracles and cleanup",
+      "conclusion": "Only positive setup opts into the new bound producer. _owner_case defaults healthy_brain=False, keeping current AI_UNKNOWN/LIVE-None/closed-port negative setup unchanged. All original317 execution and55 full-path assertions and their lexical order are identical; setup routes still use original service/bootstrap methods and outcomes. Contexts close the service before brain Runtime/status/settings/journal/temp-file cleanup, with original Runtime close joining its pump and status/context retirement. No broker/harness/product/peer/isolation source is changed."
+    }
+  ],
+  "authority_boundary": {
+    "decision": "D-P5-BRAIN-POLICY-FIXTURE-20261125",
+    "source": "Actual Root HANDOFF current-source declaration and parent task",
+    "claim": "SERVICE POLICY TEST ONLY. Modeled boundary inputs prove no kernel, AF_UNIX/SO_PEERCRED, installation, SAFE_BOX, official-vendor or actual login readiness."
+  },
+  "limitations": {
+    "source_only": true,
+    "reviewer_runtime_or_test_runs": 0,
+    "reviewer_tracked_source_or_docs_edits": 0,
+    "runtime_acceptance": false,
+    "qualification_acceptance": false,
+    "phase_acceptance": false,
+    "owner_static": "Root-owned PG-P5-LOCAL-BRAIN-f58ae3 composite scope vs c1 was running when requested; no result inferred or awaited.",
+    "positive_runtime_outcomes": "Not inferred from assertion preservation or source review.",
+    "separate_invalidation_B33": "Frozen c1 run/failures remain separately source-bound; not reclassified by this fixture.",
+    "open": [
+      "Real kernel/UID/AF_UNIX/installation/SAFE_BOX/vendor/login evidence wherever applicable",
+      "Changed original functional Linux controls, full tool-selected affected B/A and exact current source qualification",
+      "Current original native PAPER/protection/recovery acceptance with actual router load",
+      "All eighteen exit rows, project obligations, mutations, final exact-source train, merge/release/deploy and whole-phase closure"
+    ]
+  },
+  "coordination": {
+    "start_sync": "Normal bounded start sync launched; pending when report created, no bypass/watcher."
+  }
+}

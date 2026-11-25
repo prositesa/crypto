@@ -1,0 +1,54 @@
+{
+  "decision": "D-P5-BRAIN-POLICY-FIXTURE-20261125",
+  "base": "95cdbf7d0d0b7e4884203e2b2168f333270a6f8d",
+  "scope": "ONLY two existing default-service fixture setups plus new tests/support/paper_brain_policy.py; no product/kernel/broker/installation source changes",
+  "inverse_and_assertions": {
+    "execution": {
+      "original_assertions": 317,
+      "lexical_assertion_order_and_asts_held": true,
+      "original_definition_count": 48,
+      "all_original_definition_names_held": true,
+      "changed_definitions": [
+        "_owner_case",
+        "test_actual_service_primary_submit_has_original_answer_and_unchanged_parent",
+        "test_original_settings_preparation_uses_same_retained_intake_parent",
+        "_leave_original_restart_row"
+      ],
+      "whole_module_setup_inverse_exact": true
+    },
+    "full_path": {
+      "original_assertions": 55,
+      "lexical_assertion_order_and_asts_held": true,
+      "original_definition_count": 8,
+      "all_original_definition_names_held": true,
+      "changed_definitions": [
+        "_default_runtime"
+      ],
+      "whole_module_setup_inverse_exact": true
+    }
+  },
+  "five_positive_cases": [
+    "test_actual_service_primary_submit_has_original_answer_and_unchanged_parent",
+    "test_original_settings_preparation_uses_same_retained_intake_parent",
+    "test_original_service_recovers_same_file_created_and_holds_sent_before_s9[CREATED]",
+    "test_original_service_recovers_same_file_created_and_holds_sent_before_s9[SENT]",
+    "test_default_paper_ioc_expiry_restores_same_physical_terminal_state"
+  ],
+  "opt_in": "healthy_brain=False preserves every existing negative/default _owner_case caller. Only two original positives and their original _leave_original_restart_row setup opt in. _default_runtime is used only by IOC positive and its original same-file restart.",
+  "actual_path": [
+    "Original BrainSettings snapshot budgets + declared functional model",
+    "SHA256 of the actual frozen helper artifact + explicit policy-fixture version",
+    "Existing modeled RunnerChannel/peer/status composition seam, not OS proof",
+    "Actual Admin/account/provider-enable/status-context/signin lifecycle; helper never appends a Journal record",
+    "Original Runtime.submit -> durable dispatch -> CHECKING -> strict BrainCallResult JSON -> receive/_probe -> original OK transition and AiCallRecord",
+    "One actual canary then original configured recover hold on brain-only ManualClock; actual evidence_max_age is still enforced",
+    "Actual BrainJournalHealth account/current/external-family/state/evidence/hold fold -> BoundAiHealth -> original service/bootstrap producer slot"
+  ],
+  "no_fake_success": "No AiHealthFacts construction, facts monkeypatch, ProviderBook success patch, direct journal record append, injected AiCallRecord/ProviderStateRecord or artificial READY. Original refusal/error propagates. Modeled status/lockdown are test transport DATA only.",
+  "time_contract": "New waits use FUNCTIONAL_JOURNAL_WAIT_MS. Existing reused status-data helper retains its original 2s frame wait. Only modeled brain ManualClock advances by unchanged configured recover hold; original service/public-market SystemClock, limits/freshness, 5s protection and6s SYSTEM untouched. A second canary would reset OK via CHECKING, so none is added.",
+  "cleanup": "Service close/join remains before brain fixture exit. Existing owned_runtime finally joins original BrainRuntime pump and closes SettingsFile; BrainJournal then closes before exact owned TemporaryDirectory removal. No product task cancellation, debt clearing or blanket suppression.",
+  "claims": "SERVICE POLICY TEST ONLY. Modeled peer UID/status/lockdown and fixture release pin are NOT kernel/SO_PEERCRED, installation, SAFE_BOX, official-vendor-readiness or login evidence. Independent real OS/installation tests remain required by full gate; no paid call/credentials/provider login/router action.",
+  "runtime": "UNRUN_BY_AUTHOR",
+  "phase": "OPEN",
+  "all_product_source_unchanged": true
+}

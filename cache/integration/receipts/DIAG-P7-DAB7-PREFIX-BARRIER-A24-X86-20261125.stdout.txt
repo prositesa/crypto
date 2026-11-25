@@ -1,0 +1,12 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+test_empty_nonempty_and_root_sync_before_rmdir (__main__.PrefixBarrierControls.test_empty_nonempty_and_root_sync_before_rmdir) ... ok
+test_genuine_sync_error_keeps_tree_primary_and_retires_fds (__main__.PrefixBarrierControls.test_genuine_sync_error_keeps_tree_primary_and_retires_fds) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.229s
+
+OK
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-25T16:22:30.463254+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 62924, "steps": {"snapshot": {"exit": 0, "seconds": 75.8, "tail": "{\"files\": 2893, \"directories\": 213, \"skipped\": 0}", "files": 2893, "directories": 213, "skipped": 0}, "install": {"exit": 0, "seconds": 2.6, "tail": ""}, "run": {"exit": 0, "seconds": 0.5, "tail": ""}}}
+GREEN DIAG-P7-DAB7-PREFIX-BARRIER-A24-X86-20261125: run

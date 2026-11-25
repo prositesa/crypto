@@ -1,0 +1,148 @@
+{
+  "format": "independent-bounded-workflow-review.v1",
+  "reviewer": "/root/p6_integrated_review",
+  "reviewed_utc": "2026-11-25T16:23:44.300866+00:00",
+  "status": "SCOPED_CURRENT12FF_6D296_COMPLETE_EFFECT_CONTENT_CLOSED0",
+  "findings": [],
+  "scope": "Entire fixed current12ff/6d296 CACHE disposition composition: retained complete changed-source batch8167 plus its sole API fix, current full7 host/transport, actual dual-cutoff and assembly/codec evidence, exact final context/seal. No actual effect decision.",
+  "manifest_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-12ff-custody-01a20b61\\v3-current-case-disposition\\MANIFEST.json",
+  "manifest_sha256": "2d1c949e3da6217cfbab368fbdd3698180fe734a39335e01d178ced5a62e85db",
+  "final_seal_sha256": "4e06156912d732b67e07d6f5516f7a9a7c14a15949b8c41b75280835fa6c185e",
+  "packet_sha256": "4eaf49d1755cbb109312203d53d0b8bbecf4035ecd4c73a8f3ae5e3ab4d7ff0f",
+  "packet_verified_current_unique_CRC_members": 31,
+  "retained_complete_batch": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-12ff-custody-01a20b61\\v3-current-case-disposition\\independent-source-batch-93539\\independent-workflow-preliminary-review.json",
+    "sha256": "8167abbec6651f9ad039062dd2ce305f7626cbaf2cf620b62d02ada8fbeac9eb",
+    "historical_OPEN_preserved": true,
+    "closed_finding": "P6-CURRENT6D-V3-NAMESPACE-PROGRESS-API-01",
+    "current_fix": "Actual namespace.NamespaceProgress constructor replaces nonexistent RemovalProgress; inverse full runner AST exact."
+  },
+  "incident": {
+    "actual_head": "12ff07ffcd71791b1d4dc32b4490254f241fb7f4",
+    "run": "DIAG-P6-CORE-PORTAL-12FF-TEST-20261125--role-6d296398fd7ef79c581bee7a8cd9b5c7",
+    "dev_ino": [
+      19,
+      23074372
+    ],
+    "target": "test",
+    "facts_sha256": "cc4bcdd97922c0cd1820b488c9e060eae05b01de86d97d88c6671b92a6c0b2d4",
+    "public_records_archive_sha256": "8a90a720aa24281b8e049c38e895b16093b64cb7b69fc56133e02229edb12373",
+    "owner_pid": 5794,
+    "owner_birth": 35239208,
+    "old_E694_not_used": true,
+    "reused_inode_does_not_transfer_old_authority": true
+  },
+  "files": {
+    "BINDINGS.json": "485e2ef2a3c9e57672940536bedfc788fdf3ad7a8b65489b6a0b6cede7671fa6",
+    "CODEC-CONTROL-PAYLOAD.b85.txt": "faf4c065498790cb2b050207b14aa115407912903283f8177741c7fa06b460f9",
+    "CODEC-CONTROL-PROGRAM.py.txt": "a59d34b0fda8f415a7a9d980efabdff1bdb4f4c8ed3f1d7b45dd59912cd39e03",
+    "assembly_conformance_selfcheck.py": "1a831df83cdd197466ead985f89ca9fa71153c0df5370af325ec086dcf4c49bc",
+    "codec_roundtrip_selfcheck.py": "9ac5fdb17c02846cf9009e53a15e4881908af8dc7a8659950f4ab6d5912e5e81",
+    "current_cutoff_selfcheck.py": "6280c1b8cba2339dafdd66d4f7102b903cd6ffd5a46d51bce4c9bce14b73f2ef",
+    "current_public_facts_for_control.json": "cc4bcdd97922c0cd1820b488c9e060eae05b01de86d97d88c6671b92a6c0b2d4",
+    "dispose_once.py": "47cff974e60cbb65b8297f7904f72489a012cdf6039d0b5b745ee13591383ced",
+    "namespace_mechanics.py": "25f5360e062f1661a1d176209cc242141bd87677eef2591a37162f5a812534c9",
+    "native_current_resources.py": "043c58a320751055df363de823cb4f09709e740fc1de00dc63fc800f493546a5",
+    "native_disposition.py": "93539dc333caef9e3df562d2eedcd1ee67fce9ed49f6525bc6f6686ed82554c8",
+    "native_namespace_geometry.py": "0515a6e50503cc09c3bee2edece8b378400fb6c3131866f8f6253b58ddef74fc",
+    "native_prefix_retirement.py": "881af10331b9c68ecee8300ac0a0d1c0cceac6c2155860c91fb5347a9fd9a08e",
+    "native_readonly_probe.py": "5eb91d8d67a9bb1b87960ad780378aeeaf7ee40390b2938d43b310256b7fca9f",
+    "native_run_current.py": "deb4c19424bc5aebb4dbe1afdde6f9d6343f0ca0d6b29655606e141fed2d8fc2",
+    "native_run_current_before_api_fix.py": "9262375b6ff777c58bf5d97fa4fd5f701154e48daceb8b1c380939f23ba5e36d",
+    "native_witness.py": "40401323a274f1536687b27dea1e00307a2bb9b896ed1735b7374c2fa1ee6025",
+    "run_assembly_codec_control.py": "196b2db951d6695312cea416498407a0dedc294c0c22444fb054295334822a1a",
+    "run_cutoff_control_r2.py": "9ee32ae4b9c3ffdc36088a2691fb1673c17b9f90e66f468ff5ad7a45ce2688f3"
+  },
+  "bindings_sha256": "485e2ef2a3c9e57672940536bedfc788fdf3ad7a8b65489b6a0b6cede7671fa6",
+  "tool_head": "53273bd3d0af12ccabe84f97cc61ba5d7d422948",
+  "current_product_consumer_head_separate": "f99d808823af9dee0fb42087750a4c61468a75c6",
+  "native_template_sha256": "37e280fb5a4f436a19ce9c00afab7d043b4c27c31a44b48a392c044b6d449532",
+  "all7_template_module_AST_independently_equal": true,
+  "assessment": [
+    "Complete prior body review remains applicable by exact source bytes: current fixed boot/ns/staging/full public19 records, actual owner birth, actor/group/UID and same-call W whole ancestry, existing nooverwrite EX|NB flock, all physical FD/named-edge/source/profile guards remain. No PID allowlist or old-case fact substitution.",
+    "Current resources verify actual initial DATA full9; held/named/birth checks allow only real original restore progress Root0755 -> Root0750 -> UID/GID1000:0750. Actual legacy4/hash/xattrs and same DATA FD persist. Only the independently observed current public prefix may retire; all other14 require absence. Closed hardlink planner proves every alias before unlink, never assumes alias location from nlink.",
+    "Nested fixed public capture keeps original local2s AND borrowed actual parent30/final2 horizons, checks both at original read/ancestry boundaries, never rearms or closes the parent. Fresh active before transition prevents expired resource30 from obtaining a new2s window.",
+    "Historical namespace debt is physically settled under original resource30 with postfsync full9 seals. Every new dirty parent invalidates its seal; final2 retains dirty-parent child/root synchronization, final named/held checks, root-before-marker, marker-last/base/parent synchronization, partial progress/debt and marker recovery. No phase deadline increased or deletion-loop introduced.",
+    "Current runner uses actual NamespaceProgress API. All original initialization, retirement, primary/prior-cause/secondary paths are retained; current owner/resource guards are rechecked across transitions and final current facts are required before reporting completion.",
+    "Full7 host serializes whole module ASTs, including dataclass declarations, rather than selecting away declarations. Actual final template, None witness, current fact JSON and real Tool5327 contract independently matched. Same shlex7arg Python/RouterLink call, source clocks, independent two-source before/after custody, actual payload hash nullable before build, original archive/failure records and no automatic retry remain.",
+    "Transport alone changes to stdlib lzmaXZ preset6 + b85. Exact Linux decoder byte roundtrip and unchanged7 source AST were verified. Actual current assembled command must still be <32000 before SSH. Historical witness31505 is capacity-only, not evidence of future witness fit or native module availability."
+  ],
+  "actual_controls": {
+    "causal-control-r2": {
+      "FINAL_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-12ff-custody-01a20b61\\v3-current-case-disposition\\causal-control-r2\\FINAL.json",
+      "FINAL_sha256": "8b706197ce9e563a0dd093c3551b7274f45936cf0f8c8231d3d6ad05cfc49ccd",
+      "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P6-CURRENT-DUAL-CUTOFF-R2-12FF-X86-20261125.zip",
+      "archive_sha256": "4a973b1185f3a3a2458708d285e819df6c94c3b54991092ab8eede6cd1b79458",
+      "archive_members": 8,
+      "raw_run_log_count": 2,
+      "pytest_seconds": 0.9,
+      "receipt_CLEAN": true,
+      "owned_fresh_freeze_removed": true,
+      "tested_files": {
+        "native_readonly_probe.py": "5eb91d8d67a9bb1b87960ad780378aeeaf7ee40390b2938d43b310256b7fca9f",
+        "current_cutoff_selfcheck.py": "6280c1b8cba2339dafdd66d4f7102b903cd6ffd5a46d51bce4c9bce14b73f2ef"
+      }
+    },
+    "assembly-codec-control": {
+      "FINAL_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-12ff-custody-01a20b61\\v3-current-case-disposition\\assembly-codec-control\\FINAL.json",
+      "FINAL_sha256": "05eeac65f38d4d87d6e3204f38e3315e4321b11d2b15c20ef8e63b5d84c01dee",
+      "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P6-CURRENT-ASSEMBLY-CODEC-12FF-X86-20261125.zip",
+      "archive_sha256": "206b9688504a45b36e2cdb66a4b0a035bb681dbc964e9495312996153e882efe",
+      "archive_members": 8,
+      "raw_run_log_count": 2,
+      "pytest_seconds": 1.76,
+      "receipt_CLEAN": true,
+      "owned_fresh_freeze_removed": true,
+      "tested_files": {
+        "native_readonly_probe.py": "5eb91d8d67a9bb1b87960ad780378aeeaf7ee40390b2938d43b310256b7fca9f",
+        "native_prefix_retirement.py": "881af10331b9c68ecee8300ac0a0d1c0cceac6c2155860c91fb5347a9fd9a08e",
+        "namespace_mechanics.py": "25f5360e062f1661a1d176209cc242141bd87677eef2591a37162f5a812534c9",
+        "native_disposition.py": "93539dc333caef9e3df562d2eedcd1ee67fce9ed49f6525bc6f6686ed82554c8",
+        "native_namespace_geometry.py": "0515a6e50503cc09c3bee2edece8b378400fb6c3131866f8f6253b58ddef74fc",
+        "native_current_resources.py": "043c58a320751055df363de823cb4f09709e740fc1de00dc63fc800f493546a5",
+        "native_run_current.py": "deb4c19424bc5aebb4dbe1afdde6f9d6343f0ca0d6b29655606e141fed2d8fc2",
+        "native_run_current_before_api_fix.py": "9262375b6ff777c58bf5d97fa4fd5f701154e48daceb8b1c380939f23ba5e36d",
+        "assembly_conformance_selfcheck.py": "1a831df83cdd197466ead985f89ca9fa71153c0df5370af325ec086dcf4c49bc",
+        "current_public_facts_for_control.json": "cc4bcdd97922c0cd1820b488c9e060eae05b01de86d97d88c6671b92a6c0b2d4",
+        "codec_roundtrip_selfcheck.py": "9ac5fdb17c02846cf9009e53a15e4881908af8dc7a8659950f4ab6d5912e5e81",
+        "CODEC-CONTROL-PROGRAM.py.txt": "a59d34b0fda8f415a7a9d980efabdff1bdb4f4c8ed3f1d7b45dd59912cd39e03",
+        "CODEC-CONTROL-PAYLOAD.b85.txt": "faf4c065498790cb2b050207b14aa115407912903283f8177741c7fa06b460f9"
+      }
+    }
+  },
+  "runtime_verification": {
+    "raw_archives_CRC8_each_and_run_logs_read_once": true,
+    "cutoff2_passed_seconds": 0.9,
+    "assembly_codec2_passed_seconds": 1.76,
+    "both_receipts": "TERMINAL/PROVEN_CLEAN_AND_UNCHANGED exact12ff tree/index/status",
+    "owned_frozen_absence_independently_checked": true,
+    "old_R1_cache_provider_EROFS_RED_preserved": "db09196967a7b913a3aa3edf8af9e102c059953a4fa0cd434023aa5453700dcc",
+    "actual_API_causal": "Old actual runner raises AttributeError; corrected actual modules reach original NATIVE_P6_ONLY on genuine x86/nonRoot before native FD/path effects, own FD metadata unchanged.",
+    "codec_causal": "Actual Linux stdlib XZ/B85 decodes exact full UTF8 program bytes; no execution of effect program.",
+    "no_native_Root_positive": true
+  },
+  "representation": {
+    "codec": "stdlib-lzma-xz6-b85",
+    "historical_program_sha256": "a59d34b0fda8f415a7a9d980efabdff1bdb4f4c8ed3f1d7b45dd59912cd39e03",
+    "historical_program_bytes": 130865,
+    "historical_command_chars": 31505,
+    "at_use_limit": 32000,
+    "native_lzma_availability": "UNOBSERVED",
+    "overcapacity_history_preserved": true
+  },
+  "limits": [
+    "Content C0 only: no RootONE or network/effect permission is issued by reviewer. Executor must make its own fresh fixed-case decision.",
+    "Native load, timing, XZ availability and complete disposition remain UNOBSERVED for this packet. Existing V15 VM/native deadline refusals remain explicit history; no performance GREEN is inferred.",
+    "Every fresh read/effect refusal consumes the actual invocation and stops; no automatic retry/chunks, deadline waiver, source-status normalization or new phase acceptance is granted.",
+    "Whole qualification, current native CorePortal/TLS/IMAGE acceptance, Source17 and whole phase obligations remain separate OPEN scopes."
+  ],
+  "reviewer_actions": {
+    "source_metadata_AST_zip_read_only": true,
+    "source_changes": false,
+    "product_import_or_runtime_test": false,
+    "network_or_target": false,
+    "effects": false,
+    "parallel_sync": false
+  },
+  "finish_sync": "Parent/executor coordinated normal finish; no parallel reviewer sync."
+}

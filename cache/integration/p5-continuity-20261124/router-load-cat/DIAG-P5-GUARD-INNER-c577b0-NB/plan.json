@@ -1,0 +1,18 @@
+{
+  "label": "DIAG-P5-GUARD-INNER-c577b0-NB",
+  "head": "c577b09972fdd4556b037cb6b9465a3a436f7df0",
+  "scope": "READ_ONLY_METADATA_NO_TEST_NO_WRITE",
+  "paths": [
+    "/proc/loadavg",
+    "/proc/uptime",
+    "/sys/fs/cgroup/cpu.stat",
+    "/sys/fs/cgroup/memory.current",
+    "/proc/stat",
+    "/proc/meminfo"
+  ],
+  "maximum_samples": 24,
+  "maximum_window_s": 600,
+  "pause_s": 5,
+  "ssh_timeout_s": 25,
+  "attribution": "Receipt RUNNING may include pack/install: compare actual timestamps to original runner evidence; no peak, isolated saving or whole-router CPU percentage inferred."
+}

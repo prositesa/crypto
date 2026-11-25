@@ -1,0 +1,24 @@
+{
+  "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+  "product_deadlines": "original5s/6s source unchanged; no renewal/increase",
+  "guard_profile": "first actual Guard._run only; same loop thread CPU across its await window includes other tasks, monitoring/profile overhead; NOT_ISOLATED",
+  "worker_profiles": "up to8 actual exact TPE callbacks reserved during first Guard window and started before it ends; running/pending/not-submitted explicitly reported; completed profiles use that callback thread_time_ns with true wall span; no sum/whole cost inference",
+  "unmeasured_worker_cpu": "UNKNOWN",
+  "time_capture": "perf_counter_ns wall and thread_time_ns actual read at start/end, not product time or a fabricated deadline",
+  "profile_stats": "top16 by cumulative thread CPU seconds; callcount, recursive callcount, self/cumulative CPU, basename/function only. Builtin labels come from cProfile code metadata; no call arguments, locals, exception messages or provider outputs.",
+  "existing_profile_hooks": "skip on preexisting hook; disable only this Profile object when still installed; never replace an unrelated hook",
+  "metadata_scope": "native /proc/loadavg 1/5/15+task counts excluding last PID; /proc/stat first cpu numeric counters; four numeric meminfo fields. Two actual fixture samples; no peak/isolated/load attribution or SSH dependency.",
+  "profile_error_contract": "observer actions catch BaseException separately; original product call occurs once outside observer exception handling and original return/error passes through. Diagnostic emission itself best effort; no instrumentation assertion changes product result.",
+  "actual_result_enum_fields": [
+    "SystemStatus",
+    "DispatchPurpose",
+    "OutcomeClass",
+    "OrderStatus|AlgoStatus",
+    "GuardCode",
+    "RefusalKind",
+    "NotReadyReason"
+  ],
+  "first_economic_failure": "once-only bounded synchronous caller names/file basenames/line numbers and actual protection stage request DispatchPurpose, then retained bounded traceback/cause type names. No frame locals or repeated guard predicate/timer reads.",
+  "runtime": "UNRUN; Root owns freeze/full original official preGate/native diagnostic/receipt/archive/cleanup and source review",
+  "instrumentation_is_product_latency_fix": false
+}

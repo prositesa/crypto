@@ -1,0 +1,126 @@
+{
+  "format": "independent-bounded-workflow-review.v1",
+  "reviewer": "/root/p6_integrated_review",
+  "reviewed_utc": "2026-11-25T16:20:22.753404+00:00",
+  "status": "SCOPED_DAB7_CLOSED_WORKER_LOG_READ_CONTENT_CLOSED0",
+  "findings": [],
+  "scope": "Complete fixed current DAB7 closed-worker-log READ workflow: changed host, native reader, original mechanism/codec applicability, FD/clock/privacy/error paths and actual own-UID six-case evidence. Content review only.",
+  "packet_path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p7-continuation-20261124\\.cache\\root-p7-current773\\dab7-closed-worker-log-read",
+  "manifest_sha256": "6ad173f71aed7582c943bd2e0a7ec32e2a91045575d86de7d6680c70aa8242b1",
+  "packet_manifest_sha256": "146e517f28d5b55ac37677ffa1ea493565f3423559cfdd344ddffed6ab915baf",
+  "packet_archive_sha256": "18c29045d8651b1643b5516d56699711992375a9a9ba20cb5d09406de5948f90",
+  "packet_verified_unique_crc_members": 35,
+  "actual_head": "a24cc8f3db8def1c113cc9bd988cc8fd99e5b1e0",
+  "actual_tree": "e1347401745ffff47ca815514581af505c1c5954",
+  "tool_head": "53273bd3d0af12ccabe84f97cc61ba5d7d422948",
+  "tool_tree": "c56eb8f64f5e40954e3f14e78a85e764bda7795f",
+  "tool_gate_sha256": "5861c7f2d0528943258f99a015deb18ed8f0c94f1a08a4d5d1fc2f47737f8d96",
+  "runtime_files": {
+    "capture_once.py": "21edfe02e3ce75e86824cbcf3c9e919b5bf78a956130496dc8067ed219b871cf",
+    "native_reader.py": "bad920100ddf434a45d8569d26f1521752835d3b6c96582b29eb4bfcf8da5ebf",
+    "reused_mechanics.py": "0aec61d104ddf07ebe47f059495367f89dce2e0c0ce4ca8860d94151bdc14a9c",
+    "closed_codec.py": "e94f1c8827feb66945b67a3cb4485b820b78024f41e9b48ab06ffcf49ca55666",
+    "namespace_source.txt": "b7519fe93791142f15030c8dac57ca589a842decf7725d8e305e118bc2cfca84",
+    "EXPECTED_CURRENT.json": "6008e2a14107323f82939ba4de1a5701b7746a00ea41ff5dc5dc77e08209a649",
+    "NATIVE_PROGRAM.py.txt": "7360190044fe02473f18baf533b10e5acfb59fda279afc653638e49f759de897"
+  },
+  "incident": {
+    "run": "DIAG-P7-SIGNIN-TTL-A24CC8F-TEST2-20261125--role-dab7bf7a3373d58277332fdbaa9c3fa0",
+    "target": "test2",
+    "dev": 27,
+    "ino": 36966953,
+    "owner_pid": 6596,
+    "owner_birth": 35164750,
+    "evidence_sha256": {
+      "receipt": "c4673d80835c692214a00b8e38e0ad6730baff3237798533768e7634b3bdd3de",
+      "creation": "c579cb2390218ab190e613bbe0b6032cac697cd725d99b2047234af475349215",
+      "source_guard": "41b74ee5469749a237007ea92d432dad78d985fac8815bd559f1b937b3f90028",
+      "public_facts": "fc18c66773d6afa0808f90651429e7a19a0e731f2cf5f19ad2e42d7cf24a9754"
+    },
+    "old_cases_not_authority": [
+      "773",
+      "280",
+      "P6 E694",
+      "P6 6d296"
+    ],
+    "inode_reuse_does_not_transfer_case_evidence": true
+  },
+  "source_read": {
+    "full_new_host_native_and_controls_read": true,
+    "original_helpers8_AST_independently_equal_to_DAB7_probe42b": true,
+    "original_closed_codec2_AST_independently_equal_to_a24_fixture": true,
+    "namespace_b751_byte_held": true,
+    "program_independently_reconstructed_without_execution": true,
+    "program_bytes": 31964,
+    "program_limit_bytes": 32000,
+    "command_bytes": 11383
+  },
+  "content_assessment": [
+    "Exactly one admitted original Tool5327 SAME-check then one fixed private-log read; exact clean independent incident/tool sources, current receipt/creation/sourceguard/public-facts hashes, original source clocks and independent before/after/archive preserve existing contracts.",
+    "Native reads only /run/brain/fixture/kernel/logs/SIGNIN_TTL-attestd.log. Fixed nofollow directory FDs keep named/held identity/mode/UID/GID association; /run/brain actual prefix birth is checked. Public four-record SHA/full9 and current boot/namespace/source/owner bindings are freshly rechecked.",
+    "File must be actual Root-owned REG0600,nlink1; named/held full9 is checked before and after exactly one pread of at most8192 tail bytes. Parent directories use held/named first5 identity/custody checks, rather than an invented immutable directory timestamp requirement.",
+    "Raw tail stays native RAM. Only exact canonical original attestd metadata schema is emitted: no exception messages,args,environment,private paths or arbitrary fields. Each accepted payload is <=2048 bytes, only last4 records survive; class/file/function labels retain original closed character/length limits. raw_wait_status remains UNKNOWN; absence/malformed/unavailable data never yields an inferred worker exit.",
+    "One actual monotonic timer2s starts before binding/path helpers, all active/check/recheck boundaries retain it without reset; original check120s/host15s remain. No flock acquisition, signals, mutation, DATA/prefix/namespace cleanup or fallback private path is added.",
+    "All acquired FD paths close, including partial construction. Existing initiating exception and prior cause survive independent retirement debt. Native boundary emits closed error categories without traceback/private exception text; host archives all outcomes and independently checks both source custodians."
+  ],
+  "static": {
+    "record_sha256": "fb95f321ffdd6e34c0dd7d44ad924fb554cda07f43826b1f1d0e74884690c7a6",
+    "AST_files": 5,
+    "ruff_exit": 0,
+    "format_exit": 0,
+    "normal_strict_mypy_exit": 0,
+    "raw_logs_read": true
+  },
+  "actual_linux": {
+    "archive_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P7-DAB7-CLOSEDLOG6-A24-X86-20261125.zip",
+    "archive_sha256": "747f2df689ff88afca1d4bc07ab32d0326680af2f9bfe31549f458080706e540",
+    "unique_members": 11,
+    "CRC_all_ok": true,
+    "actual_report": {
+      "exit_status": 0,
+      "outcomes": {
+        "passed": 6
+      },
+      "deselected": 0,
+      "failures": [],
+      "skips": {},
+      "skip_ids": {}
+    },
+    "pytest_seconds": 2.98,
+    "Gate_step_seconds": 3.8,
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "receipt_state": "TERMINAL",
+    "receipt_identity": "PROVEN_CLEAN_AND_UNCHANGED",
+    "source_head": "a24cc8f3db8def1c113cc9bd988cc8fd99e5b1e0",
+    "source_tree": "e1347401745ffff47ca815514581af505c1c5954",
+    "source_index_status_held": true,
+    "control_source_sha256": "673899ec8c9d80635a6d0a8d872c39fd120c44154854693ca5920ea6fe31fa06",
+    "cleanup_record_sha256": "e27cf608d8a92201cec63aa46219c48b7517f14323e5a34e02d98e0854515c92",
+    "owned_frozen_absence_independently_checked": true,
+    "owned_docker_reported": [],
+    "actual_native_profile_not_run": true
+  },
+  "control_scope": [
+    "One bounded tail and canonical closed codec reject raw/private/malformed/duplicate/noncanonical/foreign-role payloads and return only last4.",
+    "Actual missing/symlink/mode/hardlink paths refuse before private pread.",
+    "Actual named ancestor swap refuses before private pread.",
+    "Actual file append during pread refuses with no raw disclosure.",
+    "Natural original timer2s expiry prevents private pread.",
+    "Actual owned FD retirement attempts all closes and preserves initiating exception/prior cause; error projections omit private text."
+  ],
+  "limits": [
+    "Ordinary Linux UID/GID1000 unit adapters demonstrate real own-FS/FD/timer mechanics; no Root/aarch64/current-host capture positive is claimed.",
+    "Actual current DAB7 private log, native host workflow and source-bound Root read remain UNRUN in this reviewed packet.",
+    "Content C0 supplies no RootONE decision, execution, cleanup, native acceptance, qualification, phase closure or credential/provider action.",
+    "Original preparation pending text and initial failures remain history; final raw Linux6 and sealed runtime bytes were assessed separately."
+  ],
+  "reviewer_actions": {
+    "local_source_metadata_read_and_AST_only": true,
+    "product_imports_or_tests": false,
+    "network_or_target_access": false,
+    "source_edits": false,
+    "sync_started": false
+  },
+  "finish_sync": "Deferred to parent normal coordinated finish; no parallel sync requested or started."
+}

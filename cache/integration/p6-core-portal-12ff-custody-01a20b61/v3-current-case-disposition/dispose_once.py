@@ -9,10 +9,10 @@ import base64
 import hashlib
 import importlib.util
 import json
+import lzma
 import shlex
 import sys
 import zipfile
-import zlib
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
@@ -29,7 +29,9 @@ LABEL = "DISPOSE-P6-CORE-PORTAL-12FF-6D296-D1-20261125"
 FACTS = A.parent / "v2-carried-read-deadline/observation/public-facts.json"
 FACTS_SHA = "cc4bcdd97922c0cd1820b488c9e060eae05b01de86d97d88c6671b92a6c0b2d4"
 PROBE = A / "native_readonly_probe.py"
-NAMESPACE_SOURCE_SHA256: str | None = None
+NAMESPACE_SOURCE_SHA256: str | None = (
+    "25f5360e062f1661a1d176209cc242141bd87677eef2591a37162f5a812534c9"
+)
 
 
 def load(path: Path, name: str) -> ModuleType:
@@ -111,14 +113,16 @@ def assemble(witness: dict[str, Any] | None, contract: dict[str, str]) -> bytes:
 
 def transport(program: bytes, router_python: str) -> tuple[str, str]:
     """Original Python/SSH path, same32000 bound; only standard payload encoding changes."""
-    encoded = base64.b85encode(zlib.compress(program, 9)).decode("ascii")
-    require(
-        zlib.decompress(base64.b85decode(encoded)) == program, "Transport codec roundtrip changed"
+    encoded = base64.b85encode(lzma.compress(program, format=lzma.FORMAT_XZ, preset=6)).decode(
+        "ascii"
     )
-    wrapper = "import base64,zlib;exec(zlib.decompress(base64.b85decode(" + repr(encoded) + ")))"
+    require(
+        lzma.decompress(base64.b85decode(encoded)) == program, "Transport codec roundtrip changed"
+    )
+    wrapper = "import base64,lzma;exec(lzma.decompress(base64.b85decode(" + repr(encoded) + ")))"
     command = shlex.join(("exec", router_python, "-I", "-S", "-B", "-c", wrapper))
     require(len(command) < TRANSPORT_LIMIT, "Original transport command length refused")
-    return command, "stdlib-zlib9-b85"
+    return command, "stdlib-lzma-xz6-b85"
 
 
 def bound_tool() -> tuple[dict[str, Any], Path, dict[str, str]]:

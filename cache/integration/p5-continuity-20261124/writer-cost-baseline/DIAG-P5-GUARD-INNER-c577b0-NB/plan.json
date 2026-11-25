@@ -1,0 +1,57 @@
+{
+  "config": {
+    "head": "c577b09972fdd4556b037cb6b9465a3a436f7df0",
+    "context_reference": "c1af5771692a2ef5ea03490a730bac4b40369749",
+    "source": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\guard-inner-current-20261125",
+    "test_sha256": "eb891cd0441bfd724ebedda1da2098b5b53d362e146ff6da19b7e93dd10533ec",
+    "review_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-closure-20261123\\review\\p5-financial-c1af57.json",
+    "review_sha256": "744f0efd4fce719242feef5664e2cdce2be6e2afa98a37297256f41b9ca2c688",
+    "review_scope_note": "Actual independent c1af product C0 reused only for byte-held product; Root direct bounded diagnostic instrumentation review; no phase acceptance",
+    "pg_result": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-continuity-20261124\\integrated-p5-current\\PG-P5-GUARD-INNER-c577b0\\result.json",
+    "expected_source_changes": [],
+    "expected_test_changes": [
+      "tests/unit/service/test_native_paper_fill_protection.py"
+    ],
+    "label": "DIAG-P5-GUARD-INNER-c577b0-NB",
+    "target": "test3",
+    "nodes": [
+      "tests/unit/service/test_native_paper_fill_protection.py::test_delayed_fill_reaches_durable_cover_or_flat"
+    ]
+  },
+  "config_sha256": "14cbfd06cebe8331a14394632a58755de469f533e0cdcedf86ee81efbddbbe08",
+  "head": "c577b09972fdd4556b037cb6b9465a3a436f7df0",
+  "label": "DIAG-P5-GUARD-INNER-c577b0-NB",
+  "target": "test3",
+  "before": {
+    "utc": "2026-11-25T16:17:41Z",
+    "head": "c577b09972fdd4556b037cb6b9465a3a436f7df0",
+    "tree": "69ac5ab04f3e89faa8d2f90aa319440e9dc53902",
+    "detached": true,
+    "status_porcelain": [],
+    "tracked_files": 2708,
+    "tracked_index_sha256": "2384b9031dc9979fbfc2cf7e9e5216fe01fed1321d314aa9376f5c6cf1966579"
+  },
+  "source": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\guard-inner-current-20261125",
+  "source_state": {
+    "utc": "2026-11-25T16:17:39Z",
+    "head": "c577b09972fdd4556b037cb6b9465a3a436f7df0",
+    "tree": "69ac5ab04f3e89faa8d2f90aa319440e9dc53902",
+    "detached": false,
+    "status_porcelain": [],
+    "tracked_files": 2708,
+    "tracked_index_sha256": "2384b9031dc9979fbfc2cf7e9e5216fe01fed1321d314aa9376f5c6cf1966579"
+  },
+  "source_code_equals_frozen_head": true,
+  "frozen": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P5-GUARD-INNER-c577b0-NB",
+  "tools": {
+    "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\qualify.py": "50c090b87961a9316973973c723ccec509547ec99db4bb364457ba24c5ad6144",
+    "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\pregate.py": "15fdb4338dc02e17cba0b00d64136e00f155c1128cb9985a9556f00923d093cc",
+    "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\run_with_receipt.py": "379f315c7b9e48f7474166dace0b93d35c2c16c32ac22312f81b2e899151aec0"
+  },
+  "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+  "node": "tests/unit/service/test_native_paper_fill_protection.py::test_delayed_fill_reaches_durable_cover_or_flat",
+  "nodes": [
+    "tests/unit/service/test_native_paper_fill_protection.py::test_delayed_fill_reaches_durable_cover_or_flat"
+  ],
+  "router_reason": "Root-authorized exact-source changed controls or before/after performance measurement with actual router load. Explicit source/test delta pinned; original5s/6s and bounded observer overhead NOT_ISOLATED. No phase/native qualification."
+}

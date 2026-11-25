@@ -1,0 +1,47 @@
+{
+  "status": "OPEN_REAL_EXTERNAL_BRAIN_FIXTURE_PREREQUISITE",
+  "policy": "PAPER-LOCAL-OPERATING-EVIDENCE-20261125 and AI-HEALTH-PRODUCER-20261121; actual quorum-one external brain including MANUAL remains mandatory.",
+  "contracts": [
+    {
+      "path": "src/trader/agent/brain/runtime.py",
+      "lines": "1451-1472",
+      "facts": "attach called only after native listener reads SO_PEERCRED; fixed provider runner UID plus actual version/tree pin. Synthetic runtime.attach(1131,...) is not kernel evidence.",
+      "base_sha256": "e08e0bd95c746f4d45969a367946446fcf126aa741f2dde74675ea6298f687bb"
+    },
+    {
+      "path": "src/trader/sys/service/server.py",
+      "lines": "862-872,920-948",
+      "facts": "real Unix SO_PEERCRED, socket identity and fixed RUNNER_UID_OF allowlist; no UID substitutes.",
+      "base_sha256": "f50194f237cfd348a53f202ef786707b9041def2642abc506fef4acf98c5b30a"
+    },
+    {
+      "path": "scripts/linux_uid_peer_fixture.py",
+      "lines": "1-15,349-405,451-493,510-530",
+      "facts": "official test broker can spawn fixed UIDs and send bounded fixed byte frames. No executable/command/path/environment API; sender never reads Brain requests and cannot execute a real canary backend. Child is actually dropped to UID/GID with empty groups and is owned/joined by Sender.",
+      "base_sha256": "44a7202045b0c8c972800c9c0592c81477a38a9a11fdf42a5533fc9402b9c496"
+    },
+    {
+      "path": "src/trader/sys/service/brain.py",
+      "lines": "504-564",
+      "facts": "production factory also binds installed specs/native installation owner, AccountContextPublisher/status contexts, CoreInvocationProducer, BrainServer, AccountOperationOwner. A broker echo alone does not establish SAFE_BOX/image/status/installation proof.",
+      "base_sha256": "f92c6295b28de620288b4d4043b0fbd9418d9954bdfb2f5e440675492ca0eeb6"
+    },
+    {
+      "path": "src/trader/agent/brain/health.py",
+      "lines": "77-209",
+      "facts": "actual AccountBook/ProviderState/parsed canary or decision evidence, real brain Clock, evidence age and recover hold, external family only; no local or missing substitute.",
+      "base_sha256": "ceeeb610cfaa5e41c1783ac40a77aaf633db3af720ec3e081b3a505dbe5aaa84"
+    }
+  ],
+  "fixed_harness_direction_not_authorized_for_implementation": "Potential smallest launcher extension is one closed finite bidirectional functional-echo mode in the existing official broker, fixed UID1131 + si5-peer endpoint + fixed frozen artifact, no arbitrary command/path/env. Before implementing, Root must settle actual test installation/profile + process/OS/SAFE_BOX proof path. Need genuine BrainServer/BrainRuntime/admin/account/canary/journal with actual artifact/installation hashes, parsed output, original recover hold and evidence freshness. No vendor login or real provider qualification claim.",
+  "current_disposition": "Root reviewed this packet and explicitly deferred broker/harness expansion; existing default positive fixture files remain byte-held and their missing-AI refusal remains truthful. No provider signin, paid call, credentials or RouterOS action.",
+  "do_not_use": [
+    "fixed healthy AiHealthPort",
+    "synthetic TREE or status/installation rows",
+    "fabricated ProviderStateRecord/activation to claim native evidence",
+    "SO_PEERCRED/UID/image/proof bypass",
+    "lockdown_ok=True without actual process/OS proof",
+    "local-only provider admitted as external"
+  ],
+  "five_original_positive_cases": "OPEN, not run or claimed fixed by this PAPER-local producer packet"
+}

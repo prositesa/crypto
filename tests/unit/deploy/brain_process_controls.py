@@ -209,7 +209,7 @@ class RootProcessObservation:
             self.kill_group(pid, kind)
         except BaseException as error:  # noqa: BLE001 -- Keep the first error and every later owner error.
             failures.append(error)
-        _raise_observation_failures(failures, "group signal observation and original call")
+        _raise_observation_failures(failures[::-1], "group signal observation and original call")
         completed = self.clock.monotonic_ns()
         self.signals.append(
             {

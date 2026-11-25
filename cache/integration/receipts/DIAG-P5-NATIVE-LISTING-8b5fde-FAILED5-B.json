@@ -1,0 +1,45 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P5-NATIVE-LISTING-8b5fde-FAILED5-B",
+ "label": "DIAG-P5-NATIVE-LISTING-8b5fde-FAILED5-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "DIAG-P5-NATIVE-LISTING-8b5fde-FAILED5-B",
+  "--",
+  "tests/unit/service/test_default_paper_execution.py::test_actual_service_primary_submit_has_original_answer_and_unchanged_parent",
+  "tests/unit/service/test_default_paper_execution.py::test_original_settings_preparation_uses_same_retained_intake_parent",
+  "tests/unit/service/test_default_paper_execution.py::test_original_service_recovers_same_file_created_and_holds_sent_before_s9[CREATED]",
+  "tests/unit/service/test_default_paper_execution.py::test_original_service_recovers_same_file_created_and_holds_sent_before_s9[SENT]",
+  "tests/unit/service/test_default_paper_full_path.py::test_default_paper_ioc_expiry_restores_same_physical_terminal_state"
+ ],
+ "before": {
+  "utc": "2026-11-25T17:02:08Z",
+  "head": "8b5fde8cabbc0b6d086f7b3a01d29a2e659b8fe8",
+  "tree": "226fb5237951789e087f3cb7a84aa5fd0760e7e4",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2710,
+  "tracked_index_sha256": "4cf151ccc535cc977c12cf06010c757bfc2c3aaab9735ff8cc05d3a2e9cd2090"
+ },
+ "after": {
+  "utc": "2026-11-25T17:04:50Z",
+  "head": "8b5fde8cabbc0b6d086f7b3a01d29a2e659b8fe8",
+  "tree": "226fb5237951789e087f3cb7a84aa5fd0760e7e4",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2710,
+  "tracked_index_sha256": "4cf151ccc535cc977c12cf06010c757bfc2c3aaab9735ff8cc05d3a2e9cd2090"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 1,
+ "result_lines": [
+  "RED DIAG-P5-NATIVE-LISTING-8b5fde-FAILED5-B: pytest-B: 7 finding(s)"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 419592
+}

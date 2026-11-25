@@ -1,0 +1,29 @@
+{
+  "measured_source": "c1af5771692a2ef5ea03490a730bac4b40369749",
+  "actual_report": {
+    "top": {
+      "typed": 12,
+      "constructor": 1,
+      "hash": 1,
+      "starts": 146
+    },
+    "three_mark_rows": {
+      "typed": 36,
+      "constructor": 3,
+      "hash": 3,
+      "starts": 430
+    }
+  },
+  "independent_expected_literals": {
+    "TOP_STARTS": 146,
+    "MARK_STARTS": 430
+  },
+  "historical_literals": {
+    "TOP_STARTS": 145,
+    "MARK_STARTS": 427
+  },
+  "derivation": "_publish invalidates_instruments checks INSTRUMENT and then any(type(patch) is _InvalidationUpdate for patch in delta.updates). Each normal applied top/mark completes one instrument row; this adds exactly one generator PY_START per row. Thus1 top gains1 start,3 applied marks gain3; all measured type/constructor/hash counts held.",
+  "c1af_and_current_publish_source_bytes_equal": true,
+  "isolated_timing_gain": "NOT_CLAIMED",
+  "no_real_guard_changed": true
+}

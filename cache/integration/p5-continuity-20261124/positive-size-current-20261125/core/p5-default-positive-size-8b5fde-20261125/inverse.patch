@@ -1,0 +1,57 @@
+--- a/tests/unit/service/test_default_paper_execution.py
++++ b/tests/unit/service/test_default_paper_execution.py
+@@ -400,14 +400,8 @@
+         yield
+ 
+ 
+-def _actual_new_intent(
+-    owner: NativePaperExecution, *, risk_fraction: str | None = None
+-) -> TradeIntent:
++def _actual_new_intent(owner: NativePaperExecution) -> TradeIntent:
+     document = plain_object(on_book(entry_case(), RiskBook.PAPER)[0])
+-    if risk_fraction is not None:
+-        # Native PAPER costs include stop slippage: 1.50 USD buys less than one BTC lot.
+-        # Positive callers request 3 USD of risk; the original limits still size the order.
+-        document["sizing"] = {"basis": "RISK_FRACTION", "value": risk_fraction}
+     document["created_utc_ns"] = owner._clock.now_utc_ns()
+     return TradeIntent.model_validate_json(canonical_bytes(document), strict=True)
+ 
+@@ -614,7 +608,7 @@
+             owner,
+         ):
+             await service.start_execution()
+-            intent = _actual_new_intent(owner, risk_fraction="0.0003")
++            intent = _actual_new_intent(owner)
+             deadline = owner._clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
+             report = await service.submit(intent, deadline_ns=deadline)
+             held = owner._intake.latest(intent)
+@@ -646,7 +640,7 @@
+             owner,
+         ):
+             await service.start_execution()
+-            intent = _actual_new_intent(owner, risk_fraction="0.0003")
++            intent = _actual_new_intent(owner)
+             deadline = owner._clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
+             assert owner._engine._system is owner._records.system_ledger()
+             key = DispatchKey(intent.intent_id, DispatchPurpose.SETTING_LEVERAGE, 0, 0)
+@@ -1000,7 +994,7 @@
+             owner,
+         ):
+             await service.start_execution()
+-            intent = _actual_new_intent(owner, risk_fraction="0.0003")
++            intent = _actual_new_intent(owner)
+             key = DispatchKey(intent.intent_id, DispatchPurpose.PRIMARY, 0, 0)
+             deadline = owner._clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
+             with (
+--- a/tests/unit/service/test_default_paper_full_path.py
++++ b/tests/unit/service/test_default_paper_full_path.py
+@@ -283,9 +283,6 @@
+                             document["created_utc_ns"] = rig.clock.now_utc_ns()
+                             # Actual non-marketable IOC expires through the original PaperVenue;
+                             # no forced fill, ACK or private recovery mutation is supplied.
+-                            # 3 USD risk covers the native costs of one 0.001 BTC lot;
+-                            # the unchanged venue min notional is 50 USD (this lot is 82.76).
+-                            document["sizing"] = {"basis": "RISK_FRACTION", "value": "0.0003"}
+                             document["time_in_force"] = "IOC"
+                             intent = TradeIntent.model_validate_json(
+                                 canonical_bytes(document), strict=True

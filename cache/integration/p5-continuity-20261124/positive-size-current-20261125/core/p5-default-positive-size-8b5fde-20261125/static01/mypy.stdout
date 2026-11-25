@@ -1,0 +1,16 @@
+Traceback (most recent call last):
+  File "<frozen runpy>", line 203, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "C:\Users\NSDAA\CRYPTO\.venv\Lib\site-packages\mypy\__main__.py", line 16, in console_entry
+    main()
+    ~~~~^^
+  File "mypy\main.py", line 167, in main
+  File "mypy\main.py", line 257, in run_build
+    res = build.build(sources, options, None, flush_errors, fscache, stdout, stderr)
+  File "mypy\build.py", line 388, in build
+  File "mypy\build.py", line 1902, in create_metastore
+    mds: MetadataStore = SqliteMetadataStore(
+  File "mypy\metastore.py", line 192, in __init__
+  File "<frozen os>", line 236, in makedirs
+PermissionError: [WinError 5] Access is denied: 'C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\mypy-p5-positive-size-ts048f0a\\3.13'
+

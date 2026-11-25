@@ -1,0 +1,17 @@
+{
+  "decision": "D-P5-NATIVE-RISK-LISTING-STARTUP-20261125",
+  "base": "f58ae3cadc809f6586c96d9dd856d0670b557c0f",
+  "whole_module_inverse_exact_after_removing": [
+    "one await on _quote_source._bundle.market.fetch_instrument_risk(USD_M)",
+    "following self._current()"
+  ],
+  "all_original_body_operation_order_held": true,
+  "root_cause": "NativePaperRiskRepository creates a new Root with no market; service creates a bound native source for that repository but never populates its dedicated RISK_LISTING. Bootstrap public risk read populated the earlier public/Core controller. Ordinary Hub listing does not perform risk-filter parsing/publication. OwnedInstruments therefore lacks a spec; depth refresh returns None and original gates conservatively emit the measured three reason codes.",
+  "producer_delta": "After original bind_native_protection/current check and before _service_quote_inputs/recover_before_s9, invoke same bound native source bundle client original public fetch_instrument_risk once. Check original service lifetime immediately after await.",
+  "real_read_contract": "Original exchangeInfo weight1 endpoint, same unsigned client/clock/transport/weight budget, original RISK_LISTING begin/GET/fetched host UTC/strict parser/complete and abort/end custody. No earlier listing copied and no UTC changed. Failed or superseded publication remains unavailable through original source fence.",
+  "held": "paper_inputs.py, both default positive fixture files, brain policy helper byte-held at f58; all positive/negative assertions, unknown/market/AI/LIVE guards, financial/parent/FULL/readbudget/source/deadline and retained startup/close ownership unchanged.",
+  "repeat_producer_precedent": "Existing genuine actor fixture invokes same native clock.market.fetch_instrument_risk after native source binding before Hub start (order_records2252-2257).",
+  "limits": "No TTL/freshness lift, fabricated spec/depth/mapping, synthetic readiness or favorable data. Initial original approval remains subject to all strict gates; later refusals, if any, remain unknown until actual Root run.",
+  "runtime": "UNRUN_BY_AUTHOR",
+  "phase": "OPEN"
+}

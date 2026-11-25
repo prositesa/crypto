@@ -1,0 +1,76 @@
+{
+  "base": "8b5fde8cabbc0b6d086f7b3a01d29a2e659b8fe8",
+  "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\DIAG-P5-NATIVE-LISTING-8b5fde-FAILED5-B.stdout.txt",
+  "sha256": "9a053628abeb85c16a05259f8d497f6d9156f67395f7f7bbecd59f21383dcfc5",
+  "bytes": 19305,
+  "result": "DIAG_ONLY_0PASS_5FAIL",
+  "failures": [
+    {
+      "id": "test_actual_service_primary_submit_has_original_answer_and_unchanged_parent",
+      "character_span": [
+        1180,
+        7683
+      ],
+      "bounded_errors": [
+        "tests/unit/service/test_default_paper_execution.py:631: in test_actual_service_primary_submit_has_original_answer_and_unchanged_parent",
+        "tests/unit/marketdata/support.py:150: in run_async",
+        "tests/unit/service/test_default_paper_execution.py:618: in scenario",
+        "E   AssertionError: assert None is not None",
+        "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_c",
+        "E    +    where GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes="
+      ]
+    },
+    {
+      "id": "test_original_settings_preparation_uses_same_retained_intake_parent",
+      "character_span": [
+        7683,
+        10095
+      ],
+      "bounded_errors": [
+        "tests/unit/service/test_default_paper_execution.py:675: in test_original_settings_preparation_uses_same_retained_intake_parent",
+        "tests/unit/marketdata/support.py:150: in run_async",
+        "tests/unit/service/test_default_paper_execution.py:648: in scenario",
+        "E   trader.sys.service.paper_plans.NativePaperPlanUnavailableError: PAPER_SETTINGS_ACTUAL_LATEST_P4_REQUIRED"
+      ]
+    },
+    {
+      "id": "test_original_service_recovers_same_file_created_and_holds_sent_before_s9[CREATED]",
+      "character_span": [
+        10095,
+        11123
+      ],
+      "bounded_errors": [
+        "tests/unit/service/test_default_paper_execution.py:1096: in test_original_service_recovers_same_file_created_and_holds_sent_before_s9",
+        "tests/unit/marketdata/support.py:150: in run_async",
+        "tests/unit/service/test_default_paper_execution.py:1002: in _leave_original_restart_row",
+        "E   Failed: DID NOT RAISE CancelledError"
+      ]
+    },
+    {
+      "id": "test_original_service_recovers_same_file_created_and_holds_sent_before_s9[SENT]",
+      "character_span": [
+        11123,
+        12148
+      ],
+      "bounded_errors": [
+        "tests/unit/service/test_default_paper_execution.py:1096: in test_original_service_recovers_same_file_created_and_holds_sent_before_s9",
+        "tests/unit/marketdata/support.py:150: in run_async",
+        "tests/unit/service/test_default_paper_execution.py:1002: in _leave_original_restart_row",
+        "E   Failed: DID NOT RAISE CancelledError"
+      ]
+    },
+    {
+      "id": "test_default_paper_ioc_expiry_restores_same_physical_terminal_state",
+      "character_span": [
+        12148,
+        19305
+      ],
+      "bounded_errors": [
+        "tests/unit/service/test_default_paper_full_path.py:318: in test_default_paper_ioc_expiry_restores_same_physical_terminal_state",
+        "tests/unit/marketdata/support.py:150: in run_async",
+        "tests/unit/service/test_default_paper_full_path.py:293: in scenario",
+        "E   trader.sys.service.paper_plans.NativePaperPlanUnavailableError: PAPER_SETTINGS_ACTUAL_LATEST_P4_REQUIRED"
+      ]
+    }
+  ]
+}

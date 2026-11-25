@@ -1,0 +1,45 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P5-B33-REPAIRS-c6652a-CAUSAL-B",
+ "label": "DIAG-P5-B33-REPAIRS-c6652a-CAUSAL-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "DIAG-P5-B33-REPAIRS-c6652a-CAUSAL-B",
+  "--",
+  "tests/unit/risk/test_market_source_event_cost.py::test_one_applied_book_top_has_pinned_deterministic_check_and_copy_costs",
+  "tests/unit/risk/test_market_source_event_cost.py::test_mark_array_frame_cost_is_one_check_set_per_applied_symbol",
+  "tests/unit/service/test_native_paper_contract_prices.py::test_actual_raw_price_reuses_maximum_closed_history_and_keeps_native_lineage",
+  "tests/unit/service/test_native_paper_service.py::test_genuine_fresh_core_opens_paper_once_before_loader_and_returns_original_active_graph",
+  "tests/unit/service/test_native_paper_system_journal.py::test_genuine_leverage_outcome_closes_sqlite_and_restores_same_paired_history[none]"
+ ],
+ "before": {
+  "utc": "2026-11-25T17:14:08Z",
+  "head": "c6652ad0784cea67af22badef76c611ebaf85f16",
+  "tree": "31f02d3615922a29dfd6eb1a5c0d0221bd4bd543",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2710,
+  "tracked_index_sha256": "ca50043f9eb5aee7c55d24e44b92310cd86cce94df28f9ecb54b4a35b91142a1"
+ },
+ "after": {
+  "utc": "2026-11-25T17:16:32Z",
+  "head": "c6652ad0784cea67af22badef76c611ebaf85f16",
+  "tree": "31f02d3615922a29dfd6eb1a5c0d0221bd4bd543",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2710,
+  "tracked_index_sha256": "ca50043f9eb5aee7c55d24e44b92310cd86cce94df28f9ecb54b4a35b91142a1"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 1,
+ "result_lines": [
+  "RED DIAG-P5-B33-REPAIRS-c6652a-CAUSAL-B: pytest-B: 3 finding(s)"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 393776
+}

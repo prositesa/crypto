@@ -1,0 +1,9 @@
+{
+  "base": "8b5fde8cabbc0b6d086f7b3a01d29a2e659b8fe8",
+  "exit": 2,
+  "stdout": "Traceback (most recent call last):\r\n  File \"<frozen runpy>\", line 203, in _run_module_as_main\r\n  File \"<frozen runpy>\", line 88, in _run_code\r\n  File \"C:\\Users\\NSDAA\\CRYPTO\\.venv\\Lib\\site-packages\\mypy\\__main__.py\", line 16, in console_entry\r\n    main()\r\n    ~~~~^^\r\n  File \"mypy\\main.py\", line 167, in main\r\n  File \"mypy\\main.py\", line 257, in run_build\r\n    res = build.build(sources, options, None, flush_errors, fscache, stdout, stderr)\r\n  File \"mypy\\build.py\", line 388, in build\r\n  File \"mypy\\build.py\", line 1902, in create_metastore\r\n    mds: MetadataStore = SqliteMetadataStore(\r\n  File \"mypy\\metastore.py\", line 192, in __init__\r\n  File \"<frozen os>\", line 236, in makedirs\r\nPermissionError: [WinError 5] Access is denied: 'C:\\\\Users\\\\NSDAA\\\\.codex\\\\worktrees\\\\d4ff\\\\CRYPTO\\\\.cache\\\\mypy-p5-positive-size-ts048f0a\\\\3.13'\r\n\r\n",
+  "stderr": "error: INTERNAL ERROR -- Please try using mypy master on GitHub:\r\nhttps://mypy.readthedocs.io/en/stable/common_issues.html#using-a-development-mypy-build\r\nPlease report a bug at https://github.com/python/mypy/issues\r\nversion: 2.4.0\r\nnote: use --pdb to drop into pdb\r\n",
+  "own_fresh_cache_removed": true,
+  "head_after": "c6652ad0784cea67af22badef76c611ebaf85f16",
+  "current_source_unchanged": true
+}

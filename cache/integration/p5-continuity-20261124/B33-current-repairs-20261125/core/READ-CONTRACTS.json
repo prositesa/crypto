@@ -1,0 +1,128 @@
+{
+  "src/trader/risk/market_source.py": {
+    "base_sha256": "1ad76a4582c64c0ca757158b846e1e0cfe04dc9f86b09799024583a3bc88d72c",
+    "current_unchanged": true,
+    "selected": {
+      "OwnedMarketController._publish": {
+        "line": 470,
+        "end_line": 558,
+        "sha256": "538a112202f14b64362cd97c5df438957cbdfdc2c67db24688182193e5af94e0",
+        "source": "    def _publish(  # noqa: C901, PLR0912 - closed typed patch dispatch\n        self,\n        owner: object,\n        expected_root: object,\n        delta: _MarketDelta,\n    ) -> MarketSourcePublishStatus:\n        from trader.risk.memory_store import _Root  # noqa: PLC0415 - same-root type cycle\n\n        if owner is not self._owner or self._owner is None or type(expected_root) is not _Root:\n            raise TypeError(\"the fixed native owner and original root are required\")\n        if type(delta) is not _MarketDelta or type(delta.completion) is not _ProducerCompletion:\n            raise TypeError(\"an exact private native completion is required\")\n        if type(delta.updates) is tuple and any(\n            type(item) is _NativeQualityUpdate for item in delta.updates\n        ):\n            return self._publish_native(owner, expected_root, delta)\n        completed = delta.completion\n        invocation = completed.invocation\n        operations = invocation.operations\n        if (\n            operations not in self._operations\n            or not operations._valid(completed)  # noqa: SLF001\n            or invocation.expected_root is not expected_root\n            or type(delta.updates) is not tuple\n        ):\n            return MarketSourcePublishStatus.STALE\n        market = expected_root.market\n        if market is None:\n            return MarketSourcePublishStatus.STALE\n        rows = market.observations\n        for patch in delta.updates:\n            owned: _MarketUpdate\n            if type(patch) is _SeriesPassUpdate:\n                # The terminal's one typed series pass; it checks each field's declared\n                # type once and reuses exactly equal bars of this owned row.\n                owned = _copy_series_pass(rows.series, patch)\n            elif type(patch) is _QualityPassUpdate:\n                owned = _copy_quality_update(patch)\n            elif type(patch) is _InstrumentPassUpdate or type(patch) is _SchedulePassUpdate:\n                owned = _copy_row_pass(patch)\n            else:\n                owned = _copy_market_value(patch, type(patch))\n            rows = _changed(rows, owned)\n        # An ordinary row tick needs no new fence-history node. Only genuine\n        # repair resolves its own matching previously closed association.\n        fences = _compact_fences(market.fences)\n        blocked = _index_blocked(fences, invocation.family, invocation.key)\n        # The invalidation receipt describes removed data. Publishing that receipt\n        # cannot reopen its instrument scope; a genuine later row repairs its symbol.\n        invalidates_instruments = invocation.family is _SourceFamily.INSTRUMENT and any(\n            type(patch) is _InvalidationUpdate for patch in delta.updates\n        )\n        if blocked and not invalidates_instruments:\n            fences = _fence_step(\n                fences,\n                _MarketFence(\n                    invocation.family,\n                    invocation.key,\n                    None,\n                    closed=False,\n                    sequence=fences.sequence + 1,\n                    predecessor=None,\n                ),\n            )\n        candidate = _Root(\n            expected_root.head,\n            expected_root.books,\n            expected_root.receipts,\n            expected_root.contexts,\n            expected_root.records,\n            expected_root.clock,\n            _OwnedMarket(rows, fences, market.native_quality),\n        )\n        repository = self._repository\n        if invocation.family is _SourceFamily.RISK_LISTING:\n            operations._validate_risk_listing(invocation)  # noqa: SLF001 - final fixed native check outside lock\n        with repository._publication:  # noqa: SLF001\n            if (\n                repository._root is expected_root  # noqa: SLF001\n                and self._owner is owner\n                and operations in self._operations\n                and operations._valid(completed)  # noqa: SLF001 - fixed pure private identity checks\n            ):\n                repository._root = candidate  # noqa: SLF001\n                result = MarketSourcePublishStatus.PUBLISHED\n            else:\n                result = MarketSourcePublishStatus.STALE\n        operations._discard(completed)  # noqa: SLF001 - one consumed attempt, no retry\n        return result\n"
+      }
+    }
+  },
+  "src/trader_domain/market_source.py": {
+    "base_sha256": "f9b4fcffc7b9dd48363b3d89a491b197c72473f38d1d643b8b29e125b1dd7edc",
+    "current_unchanged": true,
+    "selected": {
+      "OwnedContractPrice": {
+        "line": 254,
+        "end_line": 289,
+        "sha256": "e58782a74763f588c7f7615ccaf75934b8b6d00508718f9bac0f6589525c6ae1",
+        "source": "@dataclass(frozen=True, slots=True)\nclass OwnedContractPrice(_CheckedValue):\n    \"\"\"One accepted raw1m close PRICE scalar, never a closed decision bar.\"\"\"\n\n    key: InstrumentKey\n    price: Decimal\n    event_ms: int\n    received_mono_ns: int\n    received_utc_ns: int\n    open_time_ms: int\n    closed: bool\n    connection: str | None = None\n    generation: int | None = None\n    frame_sequence: int | None = None\n\n    def __post_init__(self) -> None:\n        _checked_fields(self)\n        require_binance_segment(self.key.segment)\n        if (\n            not self.price.is_finite()\n            or self.price <= 0\n            or min(self.event_ms, self.received_mono_ns, self.received_utc_ns, self.open_time_ms)\n            < 0\n            or self.open_time_ms % Timeframe.M1.milliseconds\n            or self.event_ms < self.open_time_ms\n        ):\n            raise ValueError(\"an original positive raw1m price and its reception are required\")\n        attached = (self.connection, self.generation, self.frame_sequence)\n        if any(value is not None for value in attached) and (\n            self.connection is None\n            or not self.connection\n            or self.generation is None\n            or self.generation <= 0\n            or self.frame_sequence is None\n            or self.frame_sequence <= 0\n        ):\n            raise ValueError(\"a complete actual serving stream identity is required\")\n"
+      },
+      "_copy_series_pass": {
+        "line": 863,
+        "end_line": 894,
+        "sha256": "7b37dded3debb1a88b3a05956eee38b104fc378879bd728f333cb61f6971e5d1",
+        "source": "def _copy_series_pass(\n    rows: Mapping[tuple[InstrumentKey, Timeframe], OwnedSeries], value: object\n) -> _SeriesUpdate:\n    \"\"\"The terminal's one typed series pass, reusing exactly equal owned bars.\n\n    A bar of the current owned row is reused only when it is an exact original Candle\n    whose every field has the exact original type, the same value and, for a Decimal, the\n    same text (digits, sign and exponent) as the exact producer Candle at the same open\n    time. Every other bar and every other field is the producer's frozen value after its\n    declared type check, with its original errors and their order (validate once, OQ1).\n    Every field is checked here, so no OwnedSeries post-init runs.\n    \"\"\"\n    if type(value) is not _SeriesPassUpdate:\n        raise TypeError(\"an exact original series pass is required\")\n    # The same fresh resolved mapping the original post-init reads.\n    hints = dict(OwnedSeries.__annotations__)\n    copied: list[object] = []\n    for name in _SERIES_FIELDS:\n        item = getattr(value, name)\n        if name == \"closed\":\n            key = (cast(\"InstrumentKey\", copied[0]), cast(\"Timeframe\", copied[1]))\n            copied.append(_copy_series_history(rows.get(key), item, hints[name]))\n        elif name == \"contract_price\":\n            owned = rows.get((cast(\"InstrumentKey\", copied[0]), cast(\"Timeframe\", copied[1])))\n            held = None if owned is None else owned.contract_price\n            copied.append(_kept_contract_price(held, item, hints[name]))\n        else:\n            copied.append(_typed(item, hints[name]))\n    result = object.__new__(OwnedSeries)\n    for name, item in zip(_SERIES_FIELDS, copied, strict=True):\n        object.__setattr__(result, name, item)\n    return _SeriesUpdate(cast(\"InstrumentKey\", copied[0]), cast(\"Timeframe\", copied[1]), result)\n"
+      },
+      "_kept_contract_price": {
+        "line": 909,
+        "end_line": 935,
+        "sha256": "8548efc0fc03e169a94468fe6ea31be7a38564ac85f223b755e6c745fd436f48",
+        "source": "def _kept_contract_price(held: object, item: object, hint: object) -> object:\n    \"\"\"SERIES-KEEPS-EQUAL-CONTRACT-PRICE-20261122: the owned row's raw1m price object is kept\n    when the pass carries exactly the same price, as an unchanged bar is (exact types, equal\n    values, the same Decimal text).\n\n    The candle store hands the pass its held scalar without the serving-connection provenance\n    the controller attached when it installed that price (connection, generation, frame\n    sequence); a provenance field the pass leaves unset is not a difference, one it sets must\n    match. Measured DIAG-PATHNEXT-d35bfb51-B: the pass replaced the installed price with a\n    provenance-free copy, so the issued price the store records (``_contract_published``) was\n    no longer the row's object and the first PAPER observation refused it. Any other value,\n    including None (the held bar moved on), takes the declared type check as before.\n    \"\"\"\n    if type(held) is OwnedContractPrice and type(item) is OwnedContractPrice:\n        mine = tuple(getattr(held, name) for name in _CONTRACT_SCALARS)\n        theirs = tuple(getattr(item, name) for name in _CONTRACT_SCALARS)\n        if (\n            tuple(map(type, mine)) == tuple(map(type, theirs))\n            and mine == theirs\n            and str(held.price) == str(item.price)\n            and all(\n                getattr(item, name) is None or getattr(item, name) == getattr(held, name)\n                for name in _CONTRACT_PROVENANCE\n            )\n        ):\n            return held\n    return _typed(item, hint)\n"
+      }
+    }
+  },
+  "src/trader/sys/service/paper_contract_prices.py": {
+    "base_sha256": "b9b531c6840bfd4f972efc5feed23c184ed4213414a6377630f6e956c2b6f0a5",
+    "current_unchanged": true,
+    "selected": {
+      "_price_scope": {
+        "line": 47,
+        "end_line": 80,
+        "sha256": "b3d82475bd009c6f2ee4fa805652b0ec9ea6a04c310d6aa4c75b156aeb4066cf",
+        "source": "def _price_scope(\n    market: _OwnedMarket | None, key: InstrumentKey, price: OwnedContractPrice\n) -> bool:\n    \"\"\"The price is the one the current Root installed, on a live serving connection.\n\n    Its candle binding, price scope, instrument and connection are not closed.\n    \"\"\"\n    if (\n        market is None\n        or market.observations.series_source is not MarketSeriesSource.NATIVE\n        or price.key != key\n        or price.connection is None\n        or price.generation is None\n    ):\n        return False\n    row = market.observations.series.get((key, Timeframe.M1))\n    connection = market.observations.connections.get(price.connection)\n    if (\n        row is None\n        or row.contract_price is not price\n        or key not in market.observations.instruments\n        or connection is None\n        or connection.generation != price.generation\n        or connection.facts.phase is not LinkPhase.LIVE\n    ):\n        return False\n    scopes = (\n        (_SourceFamily.CANDLE_BINDING, (\"SOURCE\",)),\n        (_SourceFamily.CANDLE_BINDING, (\"HANDLER\",)),\n        (_SourceFamily.SERIES, (key.symbol, \"CONTRACT_PRICE\")),\n        (_SourceFamily.INSTRUMENT, (key.symbol,)),\n        (_SourceFamily.CONNECTION, (price.connection,)),\n    )\n    return not any(_market_blocked(market, family, scope) for family, scope in scopes)\n"
+      },
+      "NativePaperContractPrices.latest": {
+        "line": 109,
+        "end_line": 125,
+        "sha256": "3f9a33632e4dae88909ea9ad2c80d4c7c236da3632d2cddd39549afc1b28c628",
+        "source": "    def latest(self, key: InstrumentKey) -> PaperContractPrint | None:\n        origin = self._require()\n        if type(key) is not InstrumentKey:\n            raise PaperContractPriceUnavailableError(\"PAPER_CONTRACT_EXACT_KEY_REQUIRED\")\n        context = _context(origin.source)\n        witness = context.candles._contract_published(key.symbol)  # noqa: SLF001 - fixed native producer/controller private protocol\n        if witness is None or context.binding_stamp != witness[2]:\n            return None\n        price = witness[0]\n        if not _price_scope(context.repository[\"_root\"].market, key, price):\n            return None\n        return PaperContractPrint(\n            key=key,\n            price=price.price,\n            event_ms=price.event_ms,\n            received_mono_ns=price.received_mono_ns,\n        )\n"
+      }
+    }
+  },
+  "src/trader/marketdata/candle_store.py": {
+    "base_sha256": "b9329bd9ee1ff2262716e52b3efab446155fa829697e3a0c1079b087e5558b3b",
+    "current_unchanged": true,
+    "selected": {
+      "CandleStore._contract_published": {
+        "line": 563,
+        "end_line": 570,
+        "sha256": "15d87c8c236e3bacab2092c431c8861792b0471caf1c2b785a904b2934347d5f",
+        "source": "    def _contract_published(\n        self, symbol: str\n    ) -> tuple[OwnedContractPrice, tuple[object, ...], object] | None:\n        \"\"\"The issued Root row of the held price and its Source binding stamp, while it is held.\"\"\"\n        sym = self._symbols.get(symbol)\n        if sym is None or self.contract_publication(symbol) is None:\n            return None\n        return sym.frames[Timeframe.M1].contract_published\n"
+      },
+      "_issued_contract_row": {
+        "line": 1432,
+        "end_line": 1460,
+        "sha256": "26b01de057e8c32bf01181270c541ca2131878566d165fb9fffc8ff23133f4a6",
+        "source": "def _issued_contract_row(\n    sink: _ContractViewSink, price: OwnedContractPrice\n) -> tuple[OwnedContractPrice, tuple[object, ...], object]:\n    \"\"\"The Root row the Source just installed for ``price``, with the Source binding stamp.\"\"\"\n    context = sink._contract_source_view()  # noqa: SLF001 - fixed native producer/controller private protocol\n    if context is None:\n        raise ValueError(\"PAPER_CONTRACT_ORIGINAL_SOURCE_REQUIRED\")\n    root = context.repository[\"_root\"]\n    series = root.market.observations.series.get((price.key, Timeframe.M1))\n    issued = None if series is None else series.contract_price\n    if issued is None or (\n        issued.key,\n        issued.price.as_tuple(),\n        issued.event_ms,\n        issued.received_mono_ns,\n        issued.received_utc_ns,\n        issued.open_time_ms,\n        issued.closed,\n    ) != (\n        price.key,\n        price.price.as_tuple(),\n        price.event_ms,\n        price.received_mono_ns,\n        price.received_utc_ns,\n        price.open_time_ms,\n        price.closed,\n    ):\n        raise ValueError(\"PAPER_CONTRACT_PUBLISHED_PRICE_REQUIRED\")\n    return issued, (), context.binding_stamp\n"
+      }
+    }
+  },
+  "src/trader/store/runtime.py": {
+    "base_sha256": "9f40c1fbd88ed8cfa2baa564edaea88968da6ce631c8e03f99c7bc5d0afb26f5",
+    "current_unchanged": true,
+    "selected": {
+      "ExecutionStoreRuntime.open_paper": {
+        "line": 374,
+        "end_line": 401,
+        "sha256": "2b54e6b99ac71619628900eeefa14e8920de8487ff0e15062116a34dcab5b833",
+        "source": "    def open_paper(self, settings: DatabaseSettings) -> SchemaFact:\n        checked = _settings(settings, \"paper.db\")\n        with self._lock:\n            core = self._core_owner()\n            if self._paper is not None or checked.path.parent != core.settings.path.parent:\n                raise ValueError(\"PAPER_DATABASE_HOME_OR_LIFETIME_REFUSED\")\n            # E4 per-file atomicity: this is a different file, never a second\n            # writer for core.db or a pretend cross-file transaction.\n            store = Store(self.clock)\n            owner = WriterThread(checked, self.clock, store_factory=lambda: store)\n            retained = False\n            try:\n                record = owner.call(lambda _writer: store.grade())\n                owner.call(\n                    lambda writer: AuditLog(writer, self.clock).append(\n                        \"SQLITE_STARTUP_GRADE\",\n                        record.to_audit_payload(),\n                        AuditContext(\"SYSTEM\", \"execution.store.startup\", RiskBook.PAPER),\n                    )\n                )\n                fact = owner.schema_fact()\n                with self._lifetime:\n                    self._paper = owner\n                retained = True\n                return fact\n            finally:\n                if not retained:\n                    owner.close()\n"
+      }
+    }
+  },
+  "src/trader/store/audit_db.py": {
+    "base_sha256": "3a18a15867a09fbf96e02b9be65cb682193fcc68aa5fa37175cec8e207ef3a8c",
+    "current_unchanged": true,
+    "selected": {
+      "AuditContext": {
+        "line": 42,
+        "end_line": 58,
+        "sha256": "8dbfdca03a454c9d5df2959cc0b56aba04fb320c349d4614ba56519eb75ba61e",
+        "source": "@dataclass(frozen=True, slots=True)\nclass AuditContext:\n    actor: str\n    component: str\n    book: RiskBook | None = None\n    user: str | None = None\n    ai_provider: str | None = None\n    ai_model: str | None = None\n\n    def __post_init__(self) -> None:\n        for value in (self.actor, self.component):\n            if type(value) is not str or not value:\n                raise AuditIntegrityError(\"AUDIT_CONTEXT_REFUSED\")\n        if self.book is not None and type(self.book) is not RiskBook:\n            raise AuditIntegrityError(\"AUDIT_BOOK_REFUSED\")\n        for optional_value in (self.user, self.ai_provider, self.ai_model):\n            if optional_value is not None and type(optional_value) is not str:\n                raise AuditIntegrityError(\"AUDIT_CONTEXT_REFUSED\")\n"
+      },
+      "AuditHead": {
+        "line": 62,
+        "end_line": 65,
+        "sha256": "efec6bbd8d10acbe0acac087ec7114673ff327a33702fea017bf17de197edeef",
+        "source": "@dataclass(frozen=True, slots=True)\nclass AuditHead:\n    database_name: str\n    sequence: int\n    row_hash: str\n"
+      },
+      "AuditLog.append_pending": {
+        "line": 118,
+        "end_line": 203,
+        "sha256": "146caddf1b0c44866f36cd4b359efd046d9458780aea6cec6a4da678a150cf55",
+        "source": "    def append_pending(  # noqa: PLR0913 - explicit optional audit columns, no ambient metadata\n        self,\n        action: str,\n        payload: object,\n        context: AuditContext,\n        *,\n        input_ref: str | None = None,\n        decision: str | None = None,\n        risk_result: str | None = None,\n        execution_result: str | None = None,\n        risk_record_hash: str | None = None,\n    ) -> AuditHead:\n        \"\"\"Insert before an effect in the caller's unit; this does not claim a commit.\"\"\"\n        writer = self.handle\n        if type(writer) is not WriterConnection or type(context) is not AuditContext:\n            raise AuditIntegrityError(\"AUDIT_WRITER_REQUIRED\")\n        context = AuditContext(\n            context.actor,\n            context.component,\n            context.book,\n            context.user,\n            context.ai_provider,\n            context.ai_model,\n        )\n        if self.database_name == \"paper.db\" and context.book is RiskBook.LIVE:\n            raise AuditIntegrityError(\"PAPER_AUDIT_CANNOT_NAME_LIVE_BOOK\")\n        if type(action) is not str or not action:\n            raise AuditIntegrityError(\"AUDIT_ACTION_REFUSED\")\n        for metadata in (input_ref, decision, risk_result, execution_result, risk_record_hash):\n            if metadata is not None and type(metadata) is not str:\n                raise AuditIntegrityError(\"AUDIT_METADATA_REFUSED\")\n        head = self.head()\n        timestamp = now(self.clock)\n        book_value = None if context.book is None else context.book.value\n        body: dict[str, object] = {\n            \"seq\": head.sequence + 1,\n            \"database_name\": self.database_name,\n            \"book\": book_value,\n            \"ts_utc_ns\": timestamp,\n            \"ts_ns\": timestamp,\n            \"actor\": context.actor,\n            \"component\": context.component,\n            \"user\": context.user,\n            \"ai_provider\": context.ai_provider,\n            \"ai_model\": context.ai_model,\n            \"action\": action,\n            \"input_ref\": input_ref,\n            \"decision\": decision,\n            \"risk_result\": risk_result,\n            \"execution_result\": execution_result,\n            \"risk_record_hash\": risk_record_hash,\n            \"payload\": plain_object(payload),\n        }\n        payload_text = canonical_json(body[\"payload\"])\n        row_hash = hashlib.sha256(\n            bytes.fromhex(head.row_hash) + canonical_json(body).encode(\"ascii\")\n        ).hexdigest()\n        writer._append_audit(  # noqa: SLF001 -- The Store's fixed audit INSERT and its health outcome.\n            (\n                head.sequence + 1,\n                self.database_name,\n                book_value,\n                timestamp,\n                timestamp,\n                context.actor,\n                context.component,\n                context.user,\n                context.ai_provider,\n                context.ai_model,\n                action,\n                input_ref,\n                decision,\n                risk_result,\n                execution_result,\n                payload_text,\n                _sha(payload_text),\n                head.row_hash,\n                row_hash,\n                risk_record_hash,\n            ),\n        )\n        result = AuditHead(self.database_name, head.sequence + 1, row_hash)\n        owner = writer.audit_prefix_owner\n        if type(owner) is NativeAuditPrefix and owner.owns_writer(writer):\n            owner.authored()\n        return result\n"
+      },
+      "AuditLog.verify": {
+        "line": 211,
+        "end_line": 216,
+        "sha256": "de912d68a992364f5ccf44597642aadabf394c732f0bd63a742961eca9cddab5",
+        "source": "    def verify(self) -> AuditHead:\n        \"\"\"The whole chain from genesis: startup, anchors and every integrity check.\"\"\"\n        head = self._verify_after(AuditHead(self.database_name, 0, GENESIS_HASH))\n        if type(self.handle) is WriterConnection:\n            _VERIFIED_HEADS[self.handle] = head\n        return head\n"
+      }
+    }
+  },
+  "src/trader/store/grade.py": {
+    "base_sha256": "aca5d0532ad63a48f09d9d1333ec57681df5b2263f29995fff456b9d322db6a7",
+    "current_unchanged": true,
+    "selected": {
+      "SqliteGradeRecord": {
+        "line": 78,
+        "end_line": 101,
+        "sha256": "884f0aaf9fd9abd8cb22934fb782c9343873c9472f50d85e6d30309071856962",
+        "source": "class SqliteGradeRecord(BaseModel):\n    \"\"\"The measured version, the grade and the reasons: what is written to ``audit_log`` at start.\n\n    ARCHITECTURE.md AR-D-07: \"each start writes the measured version and the grade to\n    ``audit_log``\". The audit chain does not exist in Step 1b, so the Store returns this record\n    and ``to_audit_payload`` gives the plain-JSON form the later writer stores.\n    \"\"\"\n\n    model_config = ConfigDict(frozen=True, extra=\"forbid\")\n\n    version: str | None\n    grade: SqliteGrade\n    label: str | None = Field(\n        default=None, description=\"Health-check label of the WARN grade, else None.\"\n    )\n    fixed_release: bool\n    planned_writers_per_file: int\n    invariants: tuple[InvariantResult, ...]\n    reasons: tuple[str, ...]\n    ts_utc_ns: int\n\n    def to_audit_payload(self) -> dict[str, object]:\n        \"\"\"Plain JSON-compatible dict (strings, ints, lists) for the audit row.\"\"\"\n        return self.model_dump(mode=\"json\")\n"
+      }
+    }
+  }
+}

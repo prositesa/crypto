@@ -1,0 +1,254 @@
+{
+  "base": "8b5fde8cabbc0b6d086f7b3a01d29a2e659b8fe8",
+  "source_evidence": [
+    {
+      "path": "tests/unit/risk/engine_support.py",
+      "sha256": "d231b42da079410ab2d4a7e9c17f383636fcb54b3220ae52632e9a97043a3aa1",
+      "excerpts": [
+        {
+          "subject": "entry_case",
+          "line": 78,
+          "end_line": 222,
+          "source": "def entry_case() -> tuple[\n    TradeIntent, RiskInputs, RiskLimitSet, RiskState, DerivedInputs, EvaluationPolicy\n]:\n    \"\"\"A small request on a fully described virtual wallet, below every account cap.\"\"\"\n    intent = make_intent(\n        origin=\"MANUAL\",\n        authority_ref=None,\n        authority_kind=None,\n        authority_valid_until_utc_ns=None,\n        authority_scope=None,\n        sizing={\"basis\": \"RISK_FRACTION\", \"value\": \"0.00015\"},\n    )\n    inputs, limits, method = make_inputs(), make_limits(), make_method()\n    inputs = mapped_inputs(inputs)\n    spec = inputs.instruments[0]\n    moves = {(\"BTC\", side): D(\"0.3\") for side in (PositionDirection.LONG, PositionDirection.SHORT)}\n    terms = BookTerms(\n        max_account_age_ns=10_000_000_000,\n        max_price_age_ns=10_000_000_000,\n        stress_moves=moves,\n        clusters=((\"BTC\",),),\n    )\n    scenarios = ScenarioSet(\n        coins=(\"BTC\",),\n        days=(1, 2),\n        moves=((D(\"-0.01\"),), (D(\"0.01\"),)),\n        sigmas={\"BTC\": D(\"0.005\")},\n        short_history=(),\n    )\n    matrix = CorrelationMatrix(coins=(\"BTC\",), groups={\"BTC\": \"CRYPTO\"}, values={})\n    derived = DerivedInputs(\n        instruments=(\n            InstrumentDerived(\n                key=spec.key,\n                volatility=VolEstimate(\n                    coin=\"BTC\",\n                    quality=VolQuality.OK,\n                    sigma_now=D(\"0.005\"),\n                    sigma_ref=D(\"0.005\"),\n                    sigma_1h=D(\"0.005\"),\n                    sigma_1d=D(\"0.005\"),\n                    sigma_floor=D(\"0.005\"),\n                    floored=False,\n                    readings=720,\n                ),\n                atr=AtrEstimate(quality=VolQuality.OK, atr=D(100), bars=20),\n            ),\n        ),\n        cvar_model=CvarModel(scenarios=scenarios, matrix=matrix, method=method),\n        scenario_set_hash=scenarios.scenario_set_hash,\n        stress_moves=moves,\n    )\n    ceiling = decode(CeilingView, wire.encode(samples.ceiling_view()))\n    snapshot, origin = paper_guard_snapshot(\n        PaperAccount(\n            book=RiskBook.PAPER,\n            venues=(\n                PaperVenueAccount(\n                    venue=VenueId.BINANCE,\n                    pools=(\n                        PaperPool(\n                            pool_id=\"USDT\",\n                            wallet_balance=D(10_000),\n                            margin_balance=D(10_000),\n                            usd_price=D(1),\n                        ),\n                    ),\n                    positions=(),\n                    pending_entries=(),\n                    day_start_equity_usd=D(10_000),\n                    hwm_nav=D(1),\n                    nav_units=D(10_000),\n                    reference_capital_usd=D(10_000),\n                    fast_realized_pnl_usd=D(0),\n                ),\n            ),\n            as_of_ns=NOW_UTC_NS,\n            facts_seq=1,\n        ),\n        ceiling,\n        PaperSteps(\n            venues={\n                VenueId.BINANCE: VenueSteps(\n                    risk_per_trade=D(\"0.005\"),\n                    daily_loss=D(\"0.1\"),\n                    drawdown=D(\"0.15\"),\n                    last_up_ns=None,\n                )\n            },\n            fast=GlobalSteps(fast=D(\"0.02\"), last_up_ns=None),\n        ),\n        None,\n        canary_source=CanarySource.UNAVAILABLE,\n        canary_other_venues=None,\n    )\n    policy = EvaluationPolicy(\n        method=method,\n        book_terms=terms,\n        intent_ttl_ns=60_000_000_000,\n        verdict_max_age_ns=5_000_000_000,\n        max_guard_age_ns=3_000_000_000,\n        authority_margin_ns=2_000_000_000,\n        stop_slippage_bps=D(0),\n        entry_slippage_bps=D(20),\n        funding_intervals=3,\n        funding=(\n            FundingSample(\n                symbol=spec.symbol,\n                venue=spec.venue,\n                predicted_rate=D(0),\n                last_rate=D(0),\n                as_of_utc_ns=NOW_UTC_NS,\n            ),\n        ),\n        live_stage=LiveStage.FULL,\n        reference_equity=None,\n        gate_codes=(),\n        downward_multipliers=(),\n        ceiling=ceiling,\n        guard=snapshot,\n        guard_origin=origin,\n        gate_policy=test_gate_policy(),\n        guard_leverage=GuardLeverageBound(\n            symbol=spec.symbol,\n            venue=spec.venue,\n            m_eff=D(\"0.010\"),\n            bracket_sha256=canonical_sha256(inputs.brackets[0].model_dump()),\n            max_leverage=50,\n            as_of_utc_ns=NOW_UTC_NS,\n        ),\n        fence_margin=D(\"0.02\"),\n        fast=False,\n        dry_run=False,\n        reservation_id=None,\n        venue_terms=None,\n        engine_version=\"p4-r10\",\n    )\n    current = RiskState.start(\n        book=inputs.book,\n        scope=RiskScope.of_venue(VenueId.BINANCE),\n        equity=D(10_000),\n        durable=False,\n        now_ns=NOW_UTC_NS,\n    )\n    return intent, inputs, limits, current, derived, policy\n"
+        }
+      ]
+    },
+    {
+      "path": "tests/unit/risk/support.py",
+      "sha256": "800b5569c5a036165bb9c28d8e079f2f2cafcc10265681ed6847898a59321751",
+      "excerpts": [
+        {
+          "subject": "intent_document",
+          "line": 94,
+          "end_line": 143,
+          "source": "def intent_document(**overrides: Any) -> dict[str, Any]:\n    \"\"\"A valid ENTER_LONG intent as a JSON object (decimal strings): a LIMIT long on the USD-M\n    BTCUSDT (its own reference symbol) in PAPER under a brain plan, asking for the per-trade risk\n    fraction of the registry.\"\"\"\n    document: dict[str, Any] = {\n        \"book\": \"PAPER\",\n        \"origin\": \"AI\",\n        \"strategy_version_id\": STRATEGY_VERSION,\n        \"decision_id\": DECISION_ID,\n        \"opportunity_id\": OPPORTUNITY_ID,\n        \"venue\": \"USD_M\",\n        \"symbol\": \"BTCUSDT\",\n        \"reference_symbol\": \"BTCUSDT\",\n        \"action\": \"ENTER_LONG\",\n        \"trade_ref\": \"NEW\",\n        \"target_ref\": \"NONE\",\n        \"trigger_ref\": OPPORTUNITY_ID,\n        \"leg\": 0,\n        \"order_kind\": \"LIMIT\",\n        \"entry_price\": ENTRY_PRICE,\n        \"time_in_force\": \"GTC\",\n        \"sizing\": {\"basis\": \"RISK_FRACTION\", \"value\": decimal_text(_per_trade())},\n        \"reduce_fraction\": None,\n        \"leverage_request\": None,\n        \"margin_type_pref\": None,\n        \"protection\": {\n            \"stop\": {\"trigger_price\": STOP_PRICE, \"working_type\": \"MARK_PRICE\"},\n            \"take_profits\": [],\n            \"trailing\": None,\n        },\n        \"invalidation_price\": \"81000.00\",\n        \"timeframe\": \"1h\",\n        \"raw_confidence\": \"0.6\",\n        \"risk_reward\": \"2.0\",\n        \"expected_value_r\": \"0.3\",\n        \"evidence_refs\": [f\"snp_{ULID_C}\"],\n        \"authority_ref\": DECISION_ID,\n        \"authority_kind\": \"PLAN\",\n        \"authority_valid_until_utc_ns\": CREATED_UTC_NS + 3600 * NS_PER_S,\n        \"authority_scope\": {\n            \"symbols\": [\"BTCUSDT\"],\n            \"clusters\": [],\n            \"families\": [],\n            \"excluded_symbols\": [],\n            \"sides\": [\"LONG\"],\n        },\n        \"created_utc_ns\": CREATED_UTC_NS,\n    }\n    document.update(overrides)\n    return document\n"
+        }
+      ]
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_financial_source.py",
+      "sha256": "9f54af697e769f7454c3b8175cde32b3b435602bb3f517f968e0afc6fb98bb44",
+      "excerpts": [
+        {
+          "subject": "actual_core",
+          "line": 41,
+          "end_line": 53,
+          "source": "def actual_core(\n    directory: Path,\n    clock: SystemClock,\n) -> Iterator[tuple[Settings, ExecutionStoreRuntime, WriterThread]]:\n    key = next(key for key in PHASE_5_JOURNAL_KEYS if key.name == \"exec.journal.db_timeout_ms\")\n    rows = (\n        row(key, str(FUNCTIONAL_JOURNAL_WAIT_MS)),\n        row(EXEC_REPORT_WAIT_MS, str(FUNCTIONAL_JOURNAL_WAIT_MS)),\n    )\n    with _core(directory, clock, rows) as (settings, store):\n        # Capture the actual owner outside its callbacks and the caller loop.\n        owner = store.startup_call(lambda actual, _writer: actual)\n        yield settings, store, owner\n"
+        }
+      ]
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_service.py",
+      "sha256": "1b5b806ea4703a5ec8b871c57771608d22c8764446b976170600ef992b835bf6",
+      "excerpts": [
+        {
+          "subject": "_public",
+          "line": 109,
+          "end_line": 185,
+          "source": "async def _public(\n    rig: object, streams: peer.LoopbackStreams, monkeypatch: pytest.MonkeyPatch\n) -> AsyncIterator[tuple[BinanceMarketSource, BinanceNativeClockParts, BinanceMarketWiring]]:\n    \"\"\"Real unsigned owners; the only changed callable is the external peer.\"\"\"\n    from tests.unit.binance_read.rig import LoopbackRig  # noqa: PLC0415\n\n    assert type(rig) is LoopbackRig\n    peer.serve_rest(rig)\n    anchor = rig.clock.now_utc_ns() // NS_PER_MS - 60_000\n    period = peer.HOUR_MS  # Explicit synthetic settlement period, not a product default.\n    rig.futures.respond(\n        \"/fapi/v1/fundingRate\",\n        [\n            {\n                \"symbol\": BTC.symbol,\n                \"fundingTime\": anchor - period,\n                \"fundingRate\": \"0.0003000\",\n                \"rateType\": \"Regular\",\n            },\n            {\n                \"symbol\": BTC.symbol,\n                \"fundingTime\": anchor,\n                \"fundingRate\": \"-0.0002500\",\n                \"rateType\": \"Regular\",\n            },\n        ],\n    )\n    original = peer.synthetic_frame\n\n    def external_frame(name: str, now_ms: int, counter: int) -> str | None:\n        raw = original(name, now_ms, counter)\n        if raw is None or name != \"!markPrice@arr@1s\":\n            return raw\n        document = json.loads(raw)\n        for mark in document[\"data\"]:\n            mark[\"T\"], mark[\"r\"] = anchor + period, \"0.00010000\"\n        return json.dumps(document)\n\n    with monkeypatch.context() as patch:\n        patch.setattr(peer, \"synthetic_frame\", external_frame)\n        wiring = BinanceMarketWiring(\n            production_market_config(),\n            rig.settings(),\n            stream_origins=streams.origins,\n            allow_plaintext_loopback=True,\n        )\n        async with wiring.runtime(rig.clock) as public:\n            source = public.hub._store._source_operations._sink\n            assert type(source) is BinanceMarketSource\n            assert (await source._bundle.service.calibrate_adapter()).usable_for_signing\n            # Preserve the original strict risk-listing Root CAS.\n            await source._bundle.market.fetch_instrument_risk(ContractVenue.USD_M)\n            await public.hub.start()\n            deadline = rig.clock.monotonic_ns() + FUNCTIONAL_NS\n            while public.hub.listing(ContractVenue.USD_M) is None:\n                assert rig.clock.monotonic_ns() < deadline, \"original listing unavailable\"\n                await asyncio.sleep(0.02)\n            watched = public.hub.watch((BTC.symbol,))\n            assert BTC.symbol in (*watched.added, *watched.already)\n            assert not watched.unknown\n            assert not watched.not_trading\n            assert not watched.over_limit\n            await source._bundle.metered_rest.fetch_server_time()\n            warm = NativePaperFunding(source, (BTC,))\n            try:\n                while True:\n                    try:\n                        await warm.refresh(BTC, deadline_ns=deadline, max_age_ns=3 * NS_PER_S)\n                    except PaperFundingUnavailableError:\n                        if rig.clock.monotonic_ns() >= deadline:\n                            raise\n                        await asyncio.sleep(0.02)\n                    else:\n                        break\n                yield source, _parts(source), wiring\n            finally:\n                warm.close()\n"
+        }
+      ]
+    },
+    {
+      "path": "src/trader_domain/risk_money.py",
+      "sha256": "f35152f079f3a226821ce55c430e24f43b9c22fecc700ccf06cf0784884bafc7",
+      "excerpts": [
+        {
+          "subject": "CostTerms",
+          "line": 1211,
+          "end_line": 1233,
+          "source": "class CostTerms(_Value):\n    \"\"\"The cost inputs of the loss per unit (RK-42): the entry and exit fee rates (taker unless the\n    entry is post-only), the funding rate of one interval (signed, as the exchange sends it), the\n    number of intervals ``n_fund`` (``risk.inv.funding_intervals`` on a DISCRETE row, 0 for a\n    delivery contract; on a CONTINUOUS_HOURLY row the hours of ``venue.kraken.funding_risk_h``,\n    ``hourly_cost_terms``) and the stop-slippage multiplier ``k_s`` (``risk.inv.slippage_k``).\n    Unknown is not a value here: the engine refuses the entry before it asks (RK-43).\"\"\"\n\n    entry_fee_rate: ExactDecimal\n    exit_fee_rate: ExactDecimal\n    funding_rate: ExactDecimal\n    funding_intervals: Annotated[StrictInt, Field(ge=0)]\n    slippage_k: ExactDecimal\n\n    @model_validator(mode=\"after\")\n    def _ranges(self) -> Self:\n        if not all(-1 < rate < 1 for rate in (self.entry_fee_rate, self.exit_fee_rate)):\n            raise ValueError(\"a fee rate lies in (-1, 1)\")\n        if not -1 < self.funding_rate < 1:\n            raise ValueError(\"a funding rate lies in (-1, 1)\")\n        if self.slippage_k < 0:\n            raise ValueError(\"the slippage multiplier is zero or more\")\n        return self\n"
+        },
+        {
+          "subject": "loss_per_unit",
+          "line": 1236,
+          "end_line": 1279,
+          "source": "def loss_per_unit(\n    *,\n    side: PositionDirection,\n    entry_price: Decimal,\n    stop_price: Decimal,\n    stop_slippage: Decimal,\n    costs: CostTerms,\n    contract_size: Decimal | None,\n) -> Decimal:\n    \"\"\"The planned loss at the stop of ONE unit, costs included (RK-42; plan task R4), in the\n    quote currency (USD for an inverse contract).\n\n    ``S_x = stop - side x k_s x stop_slippage`` (the stop moved to the loss side) and, per unit of\n    a linear contract, ``L_u = |P_e - S_x| + c_e P_e + c_x S_x + P_e max(0, side x funding rate)\n    n_fund``, exact. Per contract of an inverse one: ``CS x |P_e - S_x| / P_e + CS x (c_e + c_x +\n    max(0, side x funding rate) n_fund)``, rounded up to ``MONEY_QUANTUM``: the USD loss of one\n    contract at the stop is exactly ``CS x |P_e - S_x| / P_e``, and a COIN-M fee or funding\n    payment is the rate on the contract's USD face ``CS`` (a coin amount ``CS x rate / price``\n    worth ``CS x rate`` at that price), the same exit fee as task R7's book rows.\n    A fee rebate (a negative rate) counts as zero: a rebate never makes a size larger.\n    ``stop_slippage`` is a price amount.\n\n    Raises:\n        ValueError: a FLAT side; a price or the contract size not above zero; a stop that is not on\n            the loss side of the entry; a negative slippage; or a slipped stop at or below zero.\n    \"\"\"\n    sign = _sign(side)\n    entry = _positive(entry_price, \"the entry price\")\n    stop = _positive(stop_price, \"the stop price\")\n    slippage = _not_negative(stop_slippage, \"the stop slippage\")\n    cs = _contract_size(contract_size)\n    if sign * (entry - stop) <= 0:\n        raise ValueError(\"the stop lies on the loss side of the entry\")\n    exit_price = stop - sign * Fraction(costs.slippage_k) * slippage\n    if exit_price <= 0:\n        raise ValueError(\"the slipped stop is not a price above zero\")\n    adverse_funding = max(_ZERO, sign * Fraction(costs.funding_rate))\n    entry_fee = max(_ZERO, Fraction(costs.entry_fee_rate))\n    exit_fee = max(_ZERO, Fraction(costs.exit_fee_rate))\n    carry = entry_fee + adverse_funding * costs.funding_intervals\n    if cs is None:\n        loss = abs(entry - exit_price) + carry * entry + exit_fee * exit_price\n        return _exact_decimal(loss)\n    return _up(cs * abs(entry - exit_price) / entry + cs * (carry + exit_fee))\n"
+        }
+      ]
+    },
+    {
+      "path": "src/trader_domain/risk_evaluate.py",
+      "sha256": "fbe20ba3a789b245ffd440cb35d115d57511eb6a2a4ad85ae9148ded4cb83aca",
+      "excerpts": [
+        {
+          "subject": "_EntryCase.__init__",
+          "line": 2239,
+          "end_line": 2284,
+          "source": "    def __init__(  # noqa: PLR0913 - the six operands, the gates and the AGGREGATE scope\n        self,\n        intent: TradeIntent,\n        inputs: RiskInputs,\n        limits: RiskLimitSet,\n        state: RiskState,\n        derived: DerivedInputs,\n        policy: EvaluationPolicy,\n        gates: GateReport,\n        *,\n        aggregate: AggregateContext | None = None,\n    ) -> None:\n        self.intent, self.inputs, self.limits = intent, inputs, limits\n        self.state, self.derived, self.policy = state, derived, policy\n        self.gates = gates\n        self.aggregate = aggregate\n        self.management = intent.action is IntentAction.MOVE_PROTECTION\n        self._instrument_context()\n        self._statistics_context()\n        self._book_context()\n        self._cost_context()\n        self._guard_inputs()\n        self.fraction, self.risk_binding = self._risk_fraction()\n        self.risk_quantity = _down(\n            Fraction(self.fraction) * Fraction(self.base) / Fraction(self.loss_unit), self.step\n        )\n        if intent.action is IntentAction.ADD:\n            self.risk_quantity = self._add_risk_quantity()\n        self.request_quantity = self.risk_quantity\n        if self.management:\n            self.risk_quantity = self.request_quantity = _present(self.held).quantity\n        if intent.sizing is not None and not self.minimum_query:\n            request = Fraction(intent.sizing.value) * Fraction(self.base)\n            divisor = (\n                self.loss_unit\n                if intent.sizing.basis is SizingBasis.RISK_FRACTION\n                else self.unit_notional\n            )\n            self.request_quantity = _down(request / Fraction(divisor), self.step)\n        self.reentry = reentry_clip(\n            tuple(sorted(inputs.outcomes, key=lambda row: (row.closed_utc_ns, row.trade_ref))),\n            key=self.spec.key,\n            now_utc_ns=inputs.now_utc_ns,\n            method=policy.method,\n        )\n        self.reserved_risk, self.reserved_gap, self.reserved_keys = self._reservations()\n"
+        },
+        {
+          "subject": "_EntryCase._cost_context",
+          "line": 2528,
+          "end_line": 2582,
+          "source": "    def _cost_context(self) -> None:\n        spec, market, fees = self.spec, self.market, self.fees\n        intent, inputs, policy = self.intent, self.inputs, self.policy\n        mark = _present(market.mark)\n        self.funding = next((row for row in policy.funding if row.key == spec.key), None)\n        self.phi = Fraction(0)\n        rate = Fraction(0)\n        if not spec.family.is_delivery:\n            _require(self.funding is not None and mark.funding_rate is not None)\n            if not (self.funding is not None):\n                raise _RefusedError(RiskCode.CALC_FAILURE)\n            if not (mark.funding_rate is not None):\n                raise _RefusedError(RiskCode.CALC_FAILURE)\n            _require(0 <= inputs.now_utc_ns - self.funding.as_of_utc_ns <= policy.max_guard_age_ns)\n            self.phi = max(\n                Fraction(0),\n                self.sign * Fraction(self.funding.predicted_rate),\n                self.sign * Fraction(self.funding.last_rate),\n            )\n            rate = max(self.phi, self.sign * Fraction(mark.funding_rate))\n            _require(policy.funding_intervals >= 1)\n        self.carry_rate = rate * policy.funding_intervals\n        costs = CostTerms(\n            entry_fee_rate=_ZERO\n            if self.management\n            else (fees.maker_rate if intent.time_in_force is TimeInForce.GTX else fees.taker_rate),\n            exit_fee_rate=fees.taker_rate,\n            funding_rate=_exact(self.sign * rate),\n            funding_intervals=0 if spec.family.is_delivery else policy.funding_intervals,\n            slippage_k=policy.method.slippage_k,\n        )\n        self.costs = costs\n        self.loss_unit = loss_per_unit(\n            side=self.side,\n            entry_price=self.price,\n            stop_price=self.raw_stop,\n            stop_slippage=_exact(\n                Fraction(self.raw_stop) * Fraction(policy.stop_slippage_bps) / 10000\n            ),\n            costs=costs,\n            contract_size=spec.contract_size,\n        )\n        if spec.contract_value is not None:\n            self.loss_unit = _up(Fraction(self.loss_unit) * Fraction(self.scale))\n        sanity = stop_sanity(\n            entry_price=self.price,\n            stop_price=self.raw_stop,\n            swing_price=policy.swing_price,\n            atr=_present(self.stats).atr,\n            round_trip_cost=round_trip_cost_fraction(\n                entry_fee_rate=costs.entry_fee_rate, exit_fee_rate=costs.exit_fee_rate\n            ),\n            method=policy.method,\n        )\n        _require(sanity is None, sanity or RiskCode.STOP_TOO_TIGHT)\n"
+        },
+        {
+          "subject": "_EntryCase._check_minimum",
+          "line": 3753,
+          "end_line": 3771,
+          "source": "    def _check_minimum(self, best: _Sized) -> None:\n        _require(\n            best.quantity >= self.spec.min_qty\n            and (\n                self.intent.order_kind is not OrderKind.MARKET\n                or best.quantity >= self.spec.market_min_qty\n            ),\n            RiskCode.SIZE_BELOW_MINIMUM,\n        )\n        if self.spec.min_notional is not None:\n            price = self.mark if self.intent.order_kind is OrderKind.MARKET else self.price\n            minimum_notional = Fraction(best.quantity) * (\n                Fraction(self.spec.contract_size)\n                if self.spec.contract_size is not None\n                else Fraction(price) * Fraction(self.scale)\n            )\n            _require(\n                minimum_notional >= Fraction(self.spec.min_notional), RiskCode.SIZE_BELOW_MINIMUM\n            )\n"
+        },
+        {
+          "subject": "_EntryCase._risk_fraction",
+          "line": 2764,
+          "end_line": 2841,
+          "source": "    def _risk_fraction(self) -> tuple[Decimal, RiskCode | None]:\n        intent, state, limits, policy = self.intent, self.state, self.limits, self.policy\n        if self.management or self.minimum_query:\n            # No order-size request is fabricated: the hard ceiling is reduced by the same\n            # evidence and brakes, then the fixed held-position risk must fit that allowance.\n            request = limits.max_risk_per_trade_fraction\n        else:\n            sizing = _present(intent.sizing)\n            request = sizing.value\n            if sizing.basis is SizingBasis.NOTIONAL_FRACTION:\n                request = notional_to_risk_fraction(\n                    request, loss_per_unit=self.loss_unit, unit_notional=self.unit_notional\n                )\n        if not (self.vol.sigma_now is not None):\n            raise _RefusedError(RiskCode.CALC_FAILURE)\n        if not (self.vol.sigma_ref is not None):\n            raise _RefusedError(RiskCode.CALC_FAILURE)\n        terms = kelly_terms(limits, policy.method)\n        bucket = next(\n            (\n                row.state\n                for row in state.kelly\n                if row.strategy_version_id == intent.strategy_version_id\n            ),\n            None,\n        )\n        if bucket is None:\n            bucket = kelly_start(terms, at_utc_ns=self.inputs.now_utc_ns, pooled_cap=None)\n        kelly, code = kelly_fraction_for(bucket, intent.book)\n        _require(kelly > 0, code or RiskCode.KELLY_NO_EDGE)\n        reentry = reentry_clip(\n            tuple(sorted(self.inputs.outcomes, key=lambda row: (row.closed_utc_ns, row.trade_ref))),\n            key=self.spec.key,\n            now_utc_ns=self.inputs.now_utc_ns,\n            method=policy.method,\n        )\n        factors = [\n            vol_multiplier(\n                sigma_ref=self.vol.sigma_ref,\n                sigma_now=self.vol.sigma_now,\n                floor=limits.vol_multiplier_floor,\n            ),\n            drawdown_multiplier(\n                drawdown=_ratio(state.ledger.drawdown, up=True),\n                limit=min(limits.max_drawdown_fraction, state.working.drawdown),\n                method=policy.method,\n            ),\n            day_multiplier(\n                day_loss=_ratio(state.day.loss(state.ledger.nav), up=True),\n                daily_limit=min(limits.daily_loss_fraction, state.working.daily_loss),\n                method=policy.method,\n            ),\n            streak_multiplier(consecutive_losses=state.consecutive_losses, method=policy.method),\n            state.resume_multiplier if state.resume_remaining else _ONE,\n            self.authority_factor,\n            *policy.downward_multipliers,\n        ]\n        if self.market.sessions is not None:\n            factors.append(\n                session_multiplier(\n                    family=(\n                        ContractFamily.TRADIFI_PERPETUAL\n                        if _scheduled(self.spec)\n                        else self.spec.family\n                    ),\n                    segments=self.market.sessions,\n                    now_ms=self.inputs.now_utc_ns // 1_000_000,\n                    method=policy.method,\n                )\n            )\n        effective = effective_risk_fraction(\n            requested=request,\n            kelly_cap=kelly,\n            per_trade_cap=min(limits.max_risk_per_trade_fraction, state.working.risk_per_trade),\n            multipliers=factors,\n            reentry_cap=None if reentry is None else reentry.risk_fraction,\n        )\n        return effective.fraction, effective.binding\n"
+        }
+      ]
+    },
+    {
+      "path": "src/trader_domain/risk_sizing.py",
+      "sha256": "d0d7ada9c4297d80572b1277d64d1a5af49c2dc7ec10ed966f55ff889913f5bd",
+      "excerpts": [
+        {
+          "subject": "effective_risk_fraction",
+          "line": 606,
+          "end_line": 639,
+          "source": "def effective_risk_fraction(\n    *,\n    requested: Decimal,\n    kelly_cap: Decimal,\n    per_trade_cap: Decimal,\n    multipliers: Sequence[Decimal],\n    reentry_cap: Decimal | None,\n) -> EffectiveRisk:\n    \"\"\"``min(requested, kelly_cap, per_trade_cap) x the product of multipliers``, cut down to\n    ``RATIO_QUANTUM``, then at most ``reentry_cap`` (RK-54). Every multiplier lies in [0, 1], so\n    nothing here makes a size larger than the smallest of its caps (RK-41).\n\n    Raises:\n        ValueError: a fraction outside [0, 1] or a multiplier outside [0, 1].\n    \"\"\"\n    request = _unit(requested, \"the requested fraction\")\n    kelly = _unit(kelly_cap, \"the Kelly cap\")\n    ceiling = _unit(per_trade_cap, \"the per-trade cap\")\n    brake = _ONE\n    for factor in multipliers:\n        brake *= _unit(factor, \"a multiplier\")\n    base = min(request, kelly, ceiling)\n    binding: RiskCode | None = None\n    if kelly == 0:\n        binding = RiskCode.KELLY_NO_EDGE\n    elif base < request:\n        binding = RiskCode.LIMIT_RISK_PER_TRADE\n    fraction = _ratio_down(base * brake)\n    if reentry_cap is not None:\n        clip = _unit(reentry_cap, \"the re-entry cap\")\n        if clip < Fraction(fraction):\n            fraction = _exact(clip)\n            binding = RiskCode.INV_LOSS_CHASING\n    return EffectiveRisk(fraction=fraction, binding=binding, brake=_ratio_down(brake))\n"
+        },
+        {
+          "subject": "_bootstrap_value",
+          "line": 356,
+          "end_line": 360,
+          "source": "def _bootstrap_value(terms: KellyTerms, pooled_cap: Decimal | None) -> Fraction:\n    value = min(Fraction(terms.initial_fraction), Fraction(terms.max_fraction))\n    if pooled_cap is not None:\n        value = min(value, _positive(pooled_cap, \"the pooled cap\"))\n    return value\n"
+        }
+      ]
+    },
+    {
+      "path": "src/trader/sys/service/paper_execution.py",
+      "sha256": "392d50dd92ea9ad9fd034e03875a8225691cb7d159eee8f7ccdc165ee5dae991",
+      "excerpts": [
+        {
+          "subject": "NativePaperExecution._submit",
+          "line": 522,
+          "end_line": 539,
+          "source": "    async def _submit(self, intent: TradeIntent, deadline_ns: int) -> ExecutionReport:\n        async with self._lock:\n            self._admit(intent, deadline_ns)\n            await self._observe_market(deadline_ns)\n            # FRESH-FACTS-AT-RECHECK-20261121: every read the risk engine must take again (a\n            # retry after a Stale commit, the recheck loop) first runs this same production\n            # observation, taken afresh. OBSERVE-ONCE-PER-SUBMIT-20261121: the TX1 plan reuses\n            # the recheck's observation while its facts are within their limits.\n            with retry_observation(\n                partial(self._observe_market, deadline_ns),\n                before_tx1=partial(self._observe_market_unless_current, deadline_ns),\n            ):\n                await self._intake.evaluate(intent, self._occupancy.occupied(intent))\n                # The engine rechecks the answer against the CURRENT state, so it gets a fresh\n                # market observation (the same production step), not the facts of the\n                # start-of-submit observation; every limit is unchanged.\n                await self._observe_market(deadline_ns)\n                return await self._engine.submit(intent, deadline_ns=deadline_ns)\n"
+        },
+        {
+          "subject": "NativePaperExecution._prepare_settings",
+          "line": 555,
+          "end_line": 560,
+          "source": "    async def _prepare_settings(self, intent: TradeIntent, deadline_ns: int) -> SettingsOutcome:\n        async with self._lock:\n            self._admit(intent, deadline_ns)\n            await self._observe_market(deadline_ns)\n            await self._intake.evaluate(intent, self._occupancy.occupied(intent))\n            return await self._settings.prepare(intent, deadline_ns=deadline_ns)\n"
+        }
+      ]
+    },
+    {
+      "path": "src/trader/sys/service/paper_plans.py",
+      "sha256": "6b32f8fc52d99663b50aca78ceba6ce82bbceee67b95d3002142df040f013ebf",
+      "excerpts": [
+        {
+          "subject": "NativePaperPlans.setting_inputs",
+          "line": 292,
+          "end_line": 349,
+          "source": "    async def setting_inputs(\n        self, intent: TradeIntent, *, deadline_ns: int\n    ) -> NativePaperSettingInputs:\n        \"\"\"Bind the real latest P4 and read current H5 DATA, without an H1 lease.\"\"\"\n        owner = self._owned()\n        if (\n            type(intent) is not TradeIntent\n            or intent.book is not RiskBook.PAPER\n            or intent.action not in ENTRY_ACTIONS\n        ):\n            raise NativePaperPlanUnavailableError(\"PAPER_SETTINGS_ORIGINAL_ENTRY_INTENT_REQUIRED\")\n        task = asyncio.current_task()\n        now = owner.source.clock.monotonic_ns()\n        wait = owner.settings.get(EXEC_REPORT_WAIT_MS)\n        if task is None or type(deadline_ns) is not int or type(wait) is not int or wait <= 0:\n            raise NativePaperPlanUnavailableError(\"PAPER_SETTINGS_INPUT_HORIZON_REQUIRED\")\n        deadline = min(deadline_ns, now + wait * NS_PER_MS)\n        if now >= deadline:\n            raise NativePaperPlanUnavailableError(\"PAPER_SETTINGS_INPUT_HORIZON_REQUIRED\")\n        held = owner.intake.latest(intent)\n        if held is None or held.answer is None or held.answer.approval is None:\n            raise NativePaperPlanUnavailableError(\"PAPER_SETTINGS_ACTUAL_LATEST_P4_REQUIRED\")\n        approval = held.answer.approval\n        if _held(owner, approval) is not held:\n            raise NativePaperPlanUnavailableError(\"PAPER_SETTINGS_ACTUAL_LATEST_P4_REQUIRED\")\n        root, coordinate = owner.repository._root_and_coordinate()\n        inputs = await owner.risk.read_paper_setting_inputs(\n            held.intent, deadline_ns=deadline, prior=held.answer\n        )\n        _check_owners(owner)\n        # The configuration is judged on this Task's observation from the setting READ just\n        # taken: the native READ replaces the Task's configuration observation with one at the\n        # current Root. An observation taken before the intake's DECISION FULL is at an older\n        # financial content and never supplies ACTIVE (paper_config capture).\n        active = _active(owner)\n        if active is None:\n            raise NativePaperPlanUnavailableError(\"PAPER_SETTINGS_ACTIVE_CONFIGURATION_REQUIRED\")\n        configuration, view = active\n        end = owner.source.clock.monotonic_ns()\n        if (\n            asyncio.current_task() is not task\n            or not _financially_unmoved(owner.repository, root, coordinate)\n            or _held(owner, approval) is not held\n            or owner.repository.paper_configuration(RiskBook.PAPER) is not configuration\n            or configuration.capture() != view\n            or type(inputs) is not PaperSettingInputs\n            or end < now\n            or end >= deadline\n        ):\n            raise NativePaperPlanUnavailableError(\"PAPER_SETTINGS_CURRENT_PARENT_CHANGED\")\n        spec = OwnedInstruments(owner.repository.market_source()).instrument(approval.key)\n        profile = next(\n            (row for row in owner.venue.settings.profiles if row.key == approval.key), None\n        )\n        if spec is None or profile is None or not _profile_matches(profile, spec):\n            raise NativePaperPlanUnavailableError(\"PAPER_SETTINGS_ORIGINAL_PROFILE_REQUIRED\")\n        kind = _setting_inputs_type()\n        return kind(held, inputs, spec, profile, view, deadline)\n"
+        }
+      ]
+    },
+    {
+      "path": "src/trader/admin/ctl/virtual_account.py",
+      "sha256": "3a67da651eb904657950a4620f262ad5eb44a437e62a04ed0beaf31464e0da20",
+      "excerpts": [
+        {
+          "anchor": "D13_STOP_SLIPPAGE_BPS: Final",
+          "line": 1060,
+          "source": "D13_STOP_SLIPPAGE_BPS: Final = Decimal(20)\n\"\"\"Decision D13: the stop slippage that ``risk.inv.slippage_k`` multiplies (P4:686), in bps of\nthe stop: 10^4 x the guard's slippage allowance a = 0.002 (P4 AMENDMENT 8 section 2, the\n``CeilingView.slippage_allowance`` of the offline ceiling copy), so core's own loss per unit is\nnever below the guard's a x S. No key exists; owner: this root, until P5 measures stop fills.\"\"\"\nD13_ENTRY_SLIPPAGE_BPS: Final = Decimal(15)\n\"\"\"Decision D13: the market-entry cap and the price-impact budget (L0 takes the smaller of it\nand the view's family ``exec.entry.max_slippage_bps`` for the MARKET price, P4:1732): the"
+        },
+        {
+          "anchor": "stop_slippage_bps=D13_STOP_SLIPPAGE_BPS",
+          "line": 1122,
+          "source": "        stop_slippage_bps=D13_STOP_SLIPPAGE_BPS,\n        entry_slippage_bps=D13_ENTRY_SLIPPAGE_BPS,\n        operating_max_age_ns=operating * 1_000_000,\n        bracket_max_age_ns=min(metadata, D13_TIER_TABLE_MAX_AGE_MS) * 1_000_000,\n        schedule_max_age_ns=metadata * 1_000_000,\n        integrity_enabled=D13_INTEGRITY_ENABLED,\n        integrity_max_age_ns=None,\n    )"
+        }
+      ]
+    },
+    {
+      "path": "src/trader/config/keys.py",
+      "sha256": "b59f8338d121e212d474de840848b42b57f1e134379a4e11d900b1841485a77c",
+      "excerpts": [
+        {
+          "anchor": "\"paper.starting_equity_usd\"",
+          "line": 2109,
+          "source": "    \"paper.starting_equity_usd\",\n    default=\"10000\",\n    reason=\"The equity of a new virtual account (readme-answers 'Phase 4 plan and its defaults')\",\n)\n_FEE_REASON: Final = (\n    \"The example rate of the exchange FAQ; the real tier comes from commissionRate in Phase 5; no \"\n    \"BNB discount is assumed\"\n)"
+        },
+        {
+          "anchor": "\"paper.fee.taker_rate\"",
+          "line": 2118,
+          "source": "    \"paper.fee.taker_rate\",\n    default=Decimal(\"0.0005\"),\n    source=_labelled(_FEE_REASON),\n    ge=_ZERO,\n    le=_ONE,\n)\nPAPER_FEE_MAKER_RATE: Final = decimal_key(\n    \"paper.fee.maker_rate\","
+        },
+        {
+          "anchor": "\"risk.inv.slippage_k\"",
+          "line": 1963,
+          "source": "        \"risk.inv.slippage_k\",\n        default=\"2.0\",\n        reason=\"The stop fill is moved by this multiple of the stop slippage to the loss side\",\n        cls=_C,\n    ),\n    _positive_int_key(\n        \"risk.inv.funding_intervals\",\n        default=3,"
+        },
+        {
+          "anchor": "\"risk.inv.funding_intervals\"",
+          "line": 1969,
+          "source": "        \"risk.inv.funding_intervals\",\n        default=3,\n        reason=\"Adverse funding intervals counted in the loss per unit\",\n        cls=_C,\n    ),\n    # Stop sanity.\n    _positive_decimal_key(\n        \"risk.inv.stop_min_atr_multiple\","
+        },
+        {
+          "anchor": "\"risk.limits.initial_risk_fraction\"",
+          "line": 1436,
+          "source": "    \"risk.limits.initial_risk_fraction\",\n    default=\"0.0025\",\n    reason=(\n        \"The bootstrap size until 50 closed trades show a positive 90% lower-bound edge (M44); \"\n        \"the 10% drawdown is then 40R\"\n    ),\n)\nRISK_PROBE_RISK_FRACTION: Final = _share_key("
+        },
+        {
+          "anchor": "\"risk.limits.max_risk_per_trade_fraction\"",
+          "line": 1431,
+          "source": "    \"risk.limits.max_risk_per_trade_fraction\",\n    default=\"0.005\",\n    reason=\"Ten full losses cost about 5%, half the drawdown limit\",\n)\nRISK_INITIAL_RISK_FRACTION: Final = _share_key(\n    \"risk.limits.initial_risk_fraction\",\n    default=\"0.0025\",\n    reason=("
+        }
+      ]
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_order_records.py",
+      "sha256": "f6db1c7d83a90a197bcf474c2efc4bcf4cc31d9395d80c0c7daac56312c95ca2",
+      "excerpts": [
+        {
+          "anchor": "# entry_case asks RISK_FRACTION 0.00015",
+          "line": 2527,
+          "source": "                    # entry_case asks RISK_FRACTION 0.00015, sized for a larger virtual wallet:\n                    # on this 10000 USD native PAPER account with its 1674.28 USD loss per BTC\n                    # that is 0.0009 BTC, below the 0.001 lot (RISK.SIZE_BELOW_MINIMUM). 0.0003\n                    # asks one lot (0.0018 -> 0.001 BTC, 82.76 USD over the 50 USD minimum).\n                    document[\"sizing\"] = {\"basis\": \"RISK_FRACTION\", \"value\": \"0.0003\"}\n                    intent = cycle.parse(canonical_bytes(document))\n                    assert intent.origin is IntentOrigin.MANUAL\n                    assert intent.instrument_key == selection.instrument_key"
+        }
+      ]
+    },
+    {
+      "path": "tests/unit/binance_market/rest_data/exchange_info_fapi.json",
+      "sha256": "d4ab51f8b8739bd5598957711ef8bf6ae0522e4e9af2769c54441ac3b4bf9692",
+      "BTCUSDT_filters": {
+        "PRICE_FILTER": {
+          "filterType": "PRICE_FILTER",
+          "tickSize": "0.10",
+          "maxPrice": "4529764",
+          "minPrice": "556.80"
+        },
+        "LOT_SIZE": {
+          "maxQty": "1000",
+          "minQty": "0.001",
+          "filterType": "LOT_SIZE",
+          "stepSize": "0.001"
+        },
+        "MARKET_LOT_SIZE": {
+          "minQty": "0.001",
+          "stepSize": "0.001",
+          "filterType": "MARKET_LOT_SIZE",
+          "maxQty": "120"
+        },
+        "MAX_NUM_ORDERS": {
+          "filterType": "MAX_NUM_ORDERS",
+          "limit": 200
+        },
+        "MIN_NOTIONAL": {
+          "filterType": "MIN_NOTIONAL",
+          "notional": "50"
+        },
+        "PERCENT_PRICE": {
+          "multiplierDecimal": "4",
+          "multiplierUp": "1.0500",
+          "filterType": "PERCENT_PRICE",
+          "multiplierDown": "0.9500"
+        },
+        "POSITION_RISK_CONTROL": {
+          "positionControlSide": "NONE",
+          "filterType": "POSITION_RISK_CONTROL"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "scope": "PURE_DECIMAL_CONTRACT_ARITHMETIC_NO_PRODUCT_RUNTIME",
+  "base": "8b5fde8cabbc0b6d086f7b3a01d29a2e659b8fe8",
+  "equity_usd": "10000",
+  "entry_usd": "82760",
+  "declared_stop_usd": "81518.60",
+  "stop_slippage_bps": "20",
+  "slippage_k": "2",
+  "slipped_stop_usd": "81192.52560",
+  "entry_and_exit_taker_rates": "0.0005",
+  "adverse_funding_rate": "0.0001",
+  "funding_intervals": "3",
+  "loss_per_btc_usd": "1674.278662800",
+  "lot_step_btc": "0.001",
+  "min_quantity_btc": "0.001",
+  "min_notional_usd": "50",
+  "initial_kelly_risk_fraction": "0.0025",
+  "max_per_trade_risk_fraction": "0.005",
+  "new_request_is_below_existing_caps": true,
+  "other_caps_and_brakes": "All original production gates remain applied. Arithmetic is unbraked, not a runtime approval prediction.",
+  "cases": [
+    {
+      "requested_risk_fraction": "0.00015",
+      "budget_usd": "1.50000",
+      "unbraked_quantity_before_lot": "0.0008959082101013322428157029249",
+      "unbraked_quantity_after_lot": "0.000",
+      "notional_usd": "0.000",
+      "covers_min_qty_and_notional_before_other_unchanged_caps": false
+    },
+    {
+      "requested_risk_fraction": "0.0003",
+      "budget_usd": "3.0000",
+      "unbraked_quantity_before_lot": "0.001791816420202664485631405850",
+      "unbraked_quantity_after_lot": "0.001",
+      "notional_usd": "82.760",
+      "covers_min_qty_and_notional_before_other_unchanged_caps": true
+    }
+  ]
+}

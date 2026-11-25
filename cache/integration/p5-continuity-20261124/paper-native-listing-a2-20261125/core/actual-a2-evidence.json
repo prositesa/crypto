@@ -1,0 +1,45 @@
+{
+  "label": "P5-LOCAL-BRAIN-f58ae3-A",
+  "head": "f58ae3cadc809f6586c96d9dd856d0670b557c0f",
+  "outcomes": {
+    "failed": 5,
+    "passed": 22
+  },
+  "archive_sha256": "9535d477cc44b1ecf2e9cfe2f64838541c2eeccd66ec8d615f4845b9dc866202",
+  "sourceclean_owned_cleanup": "Root-proven terminal",
+  "raw_stdout": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\P5-LOCAL-BRAIN-f58ae3-A.stdout.txt",
+  "raw_stdout_sha256": "870f000574a4e7fc62a81377466dbef21d1a6067d139b81aefaddedc599d1e8c",
+  "first_actual_reason_codes": [
+    "CALC_FAILURE",
+    "LIQUIDITY_UNKNOWN",
+    "INSTRUMENT_UNMAPPED"
+  ],
+  "failures": [
+    {
+      "id": "tests/unit/service/test_default_paper_execution.py::test_actual_service_primary_submit_has_original_answer_and_unchanged_parent",
+      "fingerprint": "41e0d1b3ac96e19fad9ef2552a143c6af187f8ea0232bd878fa5424fc4051064",
+      "kind": "failed"
+    },
+    {
+      "id": "tests/unit/service/test_default_paper_execution.py::test_original_settings_preparation_uses_same_retained_intake_parent",
+      "fingerprint": "933c8da8586e07bea67c83e5f97cbf9c47cb8fad82580a8b9c35dba29f6554d7",
+      "kind": "failed"
+    },
+    {
+      "id": "tests/unit/service/test_default_paper_execution.py::test_original_service_recovers_same_file_created_and_holds_sent_before_s9[CREATED]",
+      "fingerprint": "5d751d53aea94c0911e867f8f46ab048d8a864d1d5ecfc24f0a15d696f5e93f3",
+      "kind": "failed"
+    },
+    {
+      "id": "tests/unit/service/test_default_paper_execution.py::test_original_service_recovers_same_file_created_and_holds_sent_before_s9[SENT]",
+      "fingerprint": "5d751d53aea94c0911e867f8f46ab048d8a864d1d5ecfc24f0a15d696f5e93f3",
+      "kind": "failed"
+    },
+    {
+      "id": "tests/unit/service/test_default_paper_full_path.py::test_default_paper_ioc_expiry_restores_same_physical_terminal_state",
+      "fingerprint": "933c8da8586e07bea67c83e5f97cbf9c47cb8fad82580a8b9c35dba29f6554d7",
+      "kind": "failed"
+    }
+  ],
+  "other_failure_scope": "PAPER_SETTINGS_ACTUAL_LATEST_P4_REQUIRED and DID NOT RAISE CancelledError; absence of approval is a sufficient upstream path blocker, but no independent downstream cause inferred."
+}

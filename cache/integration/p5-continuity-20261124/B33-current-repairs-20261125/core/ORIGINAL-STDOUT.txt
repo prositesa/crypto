@@ -1,0 +1,352 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/architecture tests/integration/marketdata/test_replay_backfill.py tests/support tests/unit/ctl tests/unit/marketdata tests/unit/risk/test_commit_admission.py tests/unit/risk/test_market_source.py tests/unit/risk/test_market_source_event_cost.py tests/unit/risk/test_market_source_quality_copy.py tests/unit/service/test_binance_capabilities.py tests/unit/service/test_default_paper_bootstrap.py tests/unit/service/test_entry_admission.py tests/unit/service/test_native_operating_composition.py tests/unit/service/test_native_paper_contract_prices.py tests/unit/service/test_native_paper_economic_operation.py tests/unit/service/test_native_paper_financial_source.py tests/unit/service/test_native_paper_fresh_bootstrap.py tests/unit/service/test_native_paper_initial_state.py tests/unit/service/test_native_paper_market_clock.py tests/unit/service/test_native_paper_order_records.py tests/unit/service/test_native_paper_plans.py tests/unit/service/test_native_paper_protection.py tests/unit/service/test_native_paper_service.py tests/unit/service/test_native_paper_system_journal.py tests/unit/service/test_native_stage_a_account.py tests/unit/service/test_native_store_invalidation_currentness.py tests/unit/service/test_native_store_operating.py tests/unit/service/test_order_records.py tests/unit/service/test_paper_funding.py tests/unit/service/test_paper_funding_cut_currentness.py tests/unit/service/test_paper_runtime.py tests/unit/service/test_runtime_inputs.py tests/unit/venues/test_segment_guards.py
+........................................................................ [  1%]
+........................................................................ [  2%]
+........................................................................ [  3%]
+........................................................................ [  4%]
+........................................................................ [  5%]
+........................................................................ [  6%]
+........................................................................ [  7%]
+........................................................................ [  8%]
+........................................................................ [ 10%]
+........................................................................ [ 11%]
+........................................................................ [ 12%]
+........................................................................ [ 13%]
+........................................................................ [ 14%]
+........................................................................ [ 15%]
+........................................................................ [ 16%]
+........................................................................ [ 17%]
+........................................................................ [ 19%]
+........................................................................ [ 20%]
+........................................................................ [ 21%]
+........................................................................ [ 22%]
+........................................................................ [ 23%]
+........................................................................ [ 24%]
+........................................................................ [ 25%]
+........................................................................ [ 26%]
+........................................................................ [ 28%]
+........................................................................ [ 29%]
+........................................................................ [ 30%]
+........................................................................ [ 31%]
+........................................................................ [ 32%]
+........................................................................ [ 33%]
+........................................................................ [ 34%]
+........................................................................ [ 35%]
+........................................................................ [ 37%]
+........................................................................ [ 38%]
+........................................................................ [ 39%]
+........................................................................ [ 40%]
+........................................................................ [ 41%]
+........................................................................ [ 42%]
+........................................................................ [ 43%]
+........................................................................ [ 44%]
+........................................................................ [ 46%]
+........................................................................ [ 47%]
+........................................................................ [ 48%]
+........................................................................ [ 49%]
+........................................................................ [ 50%]
+........................................................................ [ 51%]
+........................................................................ [ 52%]
+........................................................................ [ 53%]
+........................................................................ [ 55%]
+........................................................................ [ 56%]
+........................................................................ [ 57%]
+........................................................................ [ 58%]
+........................................................................ [ 59%]
+........................................................................ [ 60%]
+........................................................................ [ 61%]
+........................................................................ [ 62%]
+........................................................................ [ 64%]
+........................................................................ [ 65%]
+........................................................................ [ 66%]
+........................................................................ [ 67%]
+........................................................................ [ 68%]
+........................................................................ [ 69%]
+........................................................................ [ 70%]
+........................................................................ [ 71%]
+........................................................................ [ 73%]
+........................................................................ [ 74%]
+........................................................................ [ 75%]
+........................................................................ [ 76%]
+........................................................................ [ 77%]
+........................................................................ [ 78%]
+........................................................................ [ 79%]
+........................................................................ [ 80%]
+........................................................................ [ 81%]
+........................................................................ [ 83%]
+........................................................................ [ 84%]
+........................................................................ [ 85%]
+........................................................................ [ 86%]
+........................................................................ [ 87%]
+........................................................................ [ 88%]
+........................................................................ [ 89%]
+........................................................................ [ 90%]
+........................................................................ [ 92%]
+........................................................................ [ 93%]
+........................................................................ [ 94%]
+......................................................................FF [ 95%]
+.......................................................FF............... [ 96%]
+.......NATIVE_LOOP_CALLBACK_PROFILE {"cap_reached": true, "eligible_callbacks": 1617, "foreign_ignored": 224, "grade": "DIAGNOSTIC_OVERHEAD_UNQUALIFIED", "limits": "synchronous original callback Code only; inclusive times overlap; partial callback coverage and overhead cannot establish the whole wait or TCP cause; no performance acceptance", "right_censored": false, "rows": [{"calls": 20, "filename": "/work/src/trader/marketdata/supervisor.py", "function": "_read", "inclusive_s": 0.01669423, "recursive": 0, "self_s": 0.00040480800000000004}, {"calls": 34, "filename": "/work/src/trader/marketdata/ingest.py", "function": "handle", "inclusive_s": 0.010185816, "recursive": 0, "self_s": 0.00028579}, {"calls": 1, "filename": "/work/tests/contract/stream/scripted_server.py", "function": "send_text", "inclusive_s": 0.009947355000000001, "recursive": 0, "self_s": 1.847e-06}, {"calls": 130, "filename": "/work/src/trader/marketdata/publisher.py", "function": "_work_for", "inclusive_s": 0.009405077000000001, "recursive": 0, "self_s": 0.000421904}, {"calls": 260, "filename": "/work/src/trader_domain/market_quality.py", "function": "aggregate_symbol", "inclusive_s": 0.009152470000000001, "recursive": 0, "self_s": 0.0013314700000000002}, {"calls": 63, "filename": "/work/src/trader_domain/market_source.py", "function": "_complete", "inclusive_s": 0.008537228000000001, "recursive": 0, "self_s": 0.00010429900000000001}, {"calls": 63, "filename": "/work/src/trader/admin/ctl/market_source.py", "function": "_source_complete", "inclusive_s": 0.008121360000000001, "recursive": 0, "self_s": 0.000178178}, {"calls": 122, "filename": "/work/src/trader/marketdata/publisher.py", "function": "_inputs", "inclusive_s": 0.006256504, "recursive": 0, "self_s": 0.001159929}, {"calls": 244, "filename": "/work/src/trader_domain/market_quality.py", "function": "_finish_symbol", "inclusive_s": 0.004684095, "recursive": 0, "self_s": 0.0012528930000000001}, {"calls": 36, "filename": "/work/src/trader/marketdata/supervisor.py", "function": "_complete_source_connection", "inclusive_s": 0.004326766, "recursive": 0, "self_s": 3.4155e-05}, {"calls": 53, "filename": "/work/src/trader/admin/ctl/market_source.py", "function": "_consume", "inclusive_s": 0.004294542, "recursive": 0, "self_s": 0.000117764}, {"calls": 15, "filename": "/work/src/trader/marketdata/state.py", "function": "apply_mark", "inclusive_s": 0.004089262000000001, "recursive": 0, "self_s": 0.00015029100000000002}, {"calls": 53, "filename": "/work/src/trader/risk/market_source.py", "function": "_publish", "inclusive_s": 0.004080838, "recursive": 0, "self_s": 0.0007622530000000001}, {"calls": 15, "filename": "/work/src/trader/marketdata/state.py", "function": "_apply_one_mark", "inclusive_s": 0.0038396690000000004, "recursive": 0, "self_s": 0.000129641}, {"calls": 466, "filename": "/usr/local/lib/python3.14/dataclasses.py", "function": "replace", "inclusive_s": 0.0037800140000000004, "recursive": 0, "self_s": 0.00044714300000000005}, {"calls": 63, "filename": "/work/src/trader/admin/ctl/market_source.py", "function": "_updates", "inclusive_s": 0.003266698, "recursive": 0, "self_s": 0.000233486}, {"calls": 34, "filename": "/work/src/trader/adapters/binance/parse_stream.py", "function": "decode", "inclusive_s": 0.0031997370000000002, "recursive": 0, "self_s": 0.00010123200000000001}, {"calls": 466, "filename": "/usr/local/lib/python3.14/dataclasses.py", "function": "_replace", "inclusive_s": 0.0031730400000000002, "recursive": 0, "self_s": 0.001797041}, {"calls": 198, "filename": "/usr/local/lib/python3.14/asyncio/tasks.py", "function": "sleep", "inclusive_s": 0.002555569, "recursive": 0, "self_s": 0.0007041990000000001}, {"calls": 36, "filename": "/work/src/trader/admin/ctl/market_source.py", "function": "_connection_updates", "inclusive_s": 0.002465206, "recursive": 0, "self_s": 0.000270643}], "tools_restored": true, "window_limit": 256, "windows": 256}
+NATIVE_PRICE_TRANSPORT_DIAG {"alive_open_loop_excluded": 0, "allocation_sites": [{"count": 85, "frames": [{"filename": "/usr/local/lib/python3.14/asyncio/selector_events.py", "function": "__init__", "line": 956}, {"filename": "/usr/local/lib/python3.14/asyncio/selector_events.py", "function": "_make_socket_transport", "line": 72}, {"filename": "/usr/local/lib/python3.14/asyncio/base_events.py", "function": "_create_connection_transport", "line": 1230}, {"filename": "/usr/local/lib/python3.14/asyncio/base_events.py", "function": "create_connection", "line": 1199}, {"filename": "/opt/venv/lib/python3.14/site-packages/anyio/_backends/_asyncio.py", "function": "connect_tcp", "line": 2848}, {"filename": "/opt/venv/lib/python3.14/site-packages/anyio/_core/_sockets.py", "function": "try_connect", "line": 199}, {"filename": "/opt/venv/lib/python3.14/site-packages/anyio/_core/_tasks.py", "function": "_run_coro", "line": 327}, {"filename": "/usr/local/lib/python3.14/asyncio/events.py", "function": "_run", "line": 94}, {"filename": "/usr/local/lib/python3.14/asyncio/base_events.py", "function": "_run_once", "line": 2062}, {"filename": "/usr/local/lib/python3.14/asyncio/base_events.py", "function": "run_forever", "line": 678}, {"filename": "/usr/local/lib/python3.14/asyncio/base_events.py", "function": "run_until_complete", "line": 707}, {"filename": "/usr/local/lib/python3.14/asyncio/runners.py", "function": "run", "line": 128}]}, {"count": 6, "frames": [{"filename": "/usr/local/lib/python3.14/asyncio/selector_events.py", "function": "__init__", "line": 956}, {"filename": "/usr/local/lib/python3.14/asyncio/selector_events.py", "function": "_make_socket_transport", "line": 72}, {"filename": "/usr/local/lib/python3.14/asyncio/base_events.py", "function": "_create_connection_transport", "line": 1230}, {"filename": "/usr/local/lib/python3.14/asyncio/base_events.py", "function": "create_connection", "line": 1199}, {"filename": "/opt/venv/lib/python3.14/site-packages/websockets/asyncio/client.py", "function": "open_tcp_connection", "line": 445}, {"filename": "/opt/venv/lib/python3.14/site-packages/websockets/asyncio/client.py", "function": "connect", "line": 524}, {"filename": "/work/src/trader/adapters/base/transport/ws_transport.py", "function": "_open", "line": 640}, {"filename": "/usr/local/lib/python3.14/asyncio/events.py", "function": "_run", "line": 94}, {"filename": "/usr/local/lib/python3.14/asyncio/base_events.py", "function": "_run_once", "line": 2062}, {"filename": "/usr/local/lib/python3.14/asyncio/base_events.py", "function": "run_forever", "line": 678}, {"filename": "/usr/local/lib/python3.14/asyncio/base_events.py", "function": "run_until_complete", "line": 707}, {"filename": "/usr/local/lib/python3.14/asyncio/runners.py", "function": "run", "line": 128}]}, {"count": 6, "frames": [{"filename": "/usr/local/lib/python3.14/asyncio/selector_events.py", "function": "__init__", "line": 956}, {"filename": "/usr/local/lib/python3.14/asyncio/selector_events.py", "function": "_make_socket_transport", "line": 72}, {"filename": "/usr/local/lib/python3.14/asyncio/selector_events.py", "function": "_accept_connection2", "line": 234}, {"filename": "/usr/local/lib/python3.14/asyncio/events.py", "function": "_run", "line": 94}, {"filename": "/usr/local/lib/python3.14/asyncio/base_events.py", "function": "_run_once", "line": 2062}, {"filename": "/usr/local/lib/python3.14/asyncio/base_events.py", "function": "run_forever", "line": 678}, {"filename": "/usr/local/lib/python3.14/asyncio/base_events.py", "function": "run_until_complete", "line": 707}, {"filename": "/usr/local/lib/python3.14/asyncio/runners.py", "function": "run", "line": 128}, {"filename": "/usr/local/lib/python3.14/asyncio/runners.py", "function": "run", "line": 205}, {"filename": "/work/tests/unit/ctl/test_market_loopback_hub.py", "function": "_run", "line": 282}, {"filename": "/usr/local/lib/python3.14/threading.py", "function": "run", "line": 1024}, {"filename": "/usr/local/lib/python3.14/threading.py", "function": "_bootstrap_inner", "line": 1082}]}], "allocation_sites_are_not_unclosed_object_identity": true, "allocation_sites_limit": 8, "contexts": 97, "deallocator_events": 93, "grade": "METADATA_ONLY", "incomplete": false, "overflow": false, "tools_restored": true, "unclosed_rows": []}
+F.....GENESIS-LEAF-DIAGNOSTIC {"aggregate_cap": 256, "aggregates": [{"inclusive_ns": 29146346, "leaf": "DERIVE_FINANCIAL", "maximum_ns": 17802290, "phase": "after-cut", "returned": 2, "role": "worker", "started": 2, "thread_id": 128053531363008}, {"inclusive_ns": 60584386, "leaf": "FINANCIAL_CODEC", "maximum_ns": 7531533, "phase": "after-cut", "returned": 35, "role": "worker", "started": 35, "thread_id": 128053531363008}, {"inclusive_ns": 4007065, "leaf": "POLICY_HASH", "maximum_ns": 1980727, "phase": "after-cut", "returned": 13, "role": "worker", "started": 13, "thread_id": 128053531363008}, {"inclusive_ns": 11385835, "leaf": "PROPOSE", "maximum_ns": 11385835, "phase": "after-cut", "returned": 1, "role": "worker", "started": 1, "thread_id": 128053531363008}, {"inclusive_ns": 196292, "leaf": "PUBLISH_ECONOMIC", "maximum_ns": 196292, "phase": "after-cut", "returned": 1, "role": "worker", "started": 1, "thread_id": 128053531363008}, {"inclusive_ns": 7494837, "leaf": "PUBLISH_FINANCIAL", "maximum_ns": 7494837, "phase": "after-cut", "returned": 1, "role": "worker", "started": 1, "thread_id": 128053531363008}, {"inclusive_ns": 2869866, "leaf": "TRANSITION_DECODE", "maximum_ns": 1836220, "phase": "after-cut", "returned": 2, "role": "worker", "started": 2, "thread_id": 128053531363008}, {"inclusive_ns": 5916899, "leaf": "TRANSITION_ENCODE", "maximum_ns": 1722629, "phase": "after-cut", "returned": 9, "role": "worker", "started": 9, "thread_id": 128053531363008}, {"inclusive_ns": 69437, "leaf": "STORE_GENERATION", "maximum_ns": 23843, "phase": "after-cut", "returned": 3, "role": "worker", "started": 3, "thread_id": 128053539755712}, {"inclusive_ns": 2777295, "leaf": "TRANSITION_ENCODE", "maximum_ns": 1490338, "phase": "after-cut", "returned": 2, "role": "loop", "started": 2, "thread_id": 128054339736448}, {"inclusive_ns": 18957, "leaf": "STORE_GENERATION", "maximum_ns": 18957, "phase": "before-cut", "returned": 1, "role": "worker", "started": 1, "thread_id": 128053539755712}, {"inclusive_ns": 2000198, "leaf": "FINANCIAL_CODEC", "maximum_ns": 2000198, "phase": "pre-bootstrap", "returned": 1, "role": "worker", "started": 1, "thread_id": 128053531363008}, {"inclusive_ns": 133877, "leaf": "STORE_GENERATION", "maximum_ns": 94834, "phase": "pre-bootstrap", "returned": 3, "role": "worker", "started": 3, "thread_id": 128053539755712}], "grade": "BOUNDED_LEAF_DIAGNOSTIC_ONLY", "observer_overhead": "fixed-code callbacks and clock reads; inclusive nested times must not be summed", "open_calls": 0, "original_code_sha256": {"DERIVE_FINANCIAL": "f123eb4e35adabdfbd67ef052107b677467ff7a8a5e8382e9d27ba76a6039a58", "FINANCIAL_CODEC": "9d28c6792304faa8008645d92b7ee0126a571b82eaf17cdc1e9adffc234cf0f8", "POLICY_HASH": "cb6bd9bd4e86ae65040a6cabfdfcc1fb76b54f3cc82b1cb2c5dc1ce20b76e067", "PROPOSE": "590ff057d9747e908e9f431e1039fbb006111243d8bdfdaff17d593c4ad8abca", "PUBLISH_ECONOMIC": "453d05cdcc09e2835f7ea490ec5eae0c96087fae73e8153e64d8a84d023ab261", "PUBLISH_FINANCIAL": "794d0a33e331536569e7b68d98d304afd2e59be0d3620e6ff07099d3a31f6e79", "STORE_GENERATION": "d5998801a4a6213a6d3b5418582e10ac11eacdb49240d87b2c9c459bfa45a431", "TRANSITION_DECODE": "0c1e67d6b0e027bf79e083254b7bb729d2b61e4867a0304cf63575c657d2530e", "TRANSITION_ENCODE": "3f0c917edfa84951d1f237984e31bec8111511628f5e3b7d528adae87f3467fb"}, "stack_cap": 16}
+GENESIS-STAGE-DIAGNOSTIC {"cap": 256, "clock_origin_mono_ns": 1370900880687, "events": [{"elapsed_ns": 501874, "event": "start", "role": "other-loop-task", "stage": "DRAIN"}, {"elapsed_ns": 203432434, "event": "start", "role": "bootstrap-task", "stage": "BOOTSTRAP"}, {"elapsed_ns": 203451107, "event": "start", "role": "bootstrap-task", "stage": "CORE_GENERATION"}, {"elapsed_ns": 203816156, "event": "return", "role": "bootstrap-task", "stage": "CORE_GENERATION"}, {"elapsed_ns": 203824035, "event": "start", "role": "bootstrap-task", "stage": "HISTORY"}, {"elapsed_ns": 204207929, "event": "start", "role": "worker", "stage": "SYNC"}, {"elapsed_ns": 204917900, "event": "return", "role": "worker", "stage": "SYNC"}, {"elapsed_ns": 205138478, "event": "return", "role": "bootstrap-task", "stage": "HISTORY"}, {"elapsed_ns": 205157925, "event": "start", "role": "bootstrap-task", "stage": "REFRESH"}, {"elapsed_ns": 207245764, "event": "start", "role": "worker", "stage": "DATA_HTTP_GATE"}, {"elapsed_ns": 606307201, "event": "start", "role": "other-loop-task", "stage": "MARK_READ"}, {"elapsed_ns": 606343988, "event": "return", "received_mono_ns": 1371030116877, "role": "other-loop-task", "stage": "MARK_READ"}, {"elapsed_ns": 806880207, "event": "start", "role": "other-loop-task", "stage": "MARK_READ"}, {"elapsed_ns": 806902700, "event": "return", "received_mono_ns": 1371030116877, "role": "other-loop-task", "stage": "MARK_READ"}, {"elapsed_ns": 806949779, "event": "return", "role": "other-loop-task", "stage": "DRAIN"}, {"elapsed_ns": 807025974, "event": "return", "role": "worker", "stage": "DATA_HTTP_GATE"}, {"elapsed_ns": 808410979, "event": "return", "role": "bootstrap-task", "stage": "REFRESH"}, {"elapsed_ns": 808437741, "event": "start", "role": "bootstrap-task", "stage": "CAPTURE"}, {"cut_mono_ns": 1371709390665, "cut_utc_ns": 1795624727885933027, "elapsed_ns": 808732092, "event": "return", "role": "bootstrap-task", "stage": "CAPTURE"}, {"elapsed_ns": 808745304, "event": "start", "role": "bootstrap-task", "stage": "VALIDATE"}, {"elapsed_ns": 808910304, "event": "return", "role": "bootstrap-task", "stage": "VALIDATE"}, {"elapsed_ns": 809759267, "event": "start", "role": "worker", "stage": "SYNC"}, {"elapsed_ns": 810226055, "event": "return", "role": "worker", "stage": "SYNC"}, {"elapsed_ns": 810442975, "event": "start", "role": "bootstrap-task", "stage": "GENESIS"}, {"elapsed_ns": 810452001, "event": "start", "role": "bootstrap-task", "stage": "LATEST"}, {"elapsed_ns": 810720644, "event": "start", "role": "worker", "stage": "SYNC"}, {"elapsed_ns": 811194226, "event": "return", "role": "worker", "stage": "SYNC"}, {"elapsed_ns": 811378309, "event": "return", "role": "bootstrap-task", "stage": "LATEST"}, {"elapsed_ns": 812392094, "event": "start", "role": "bootstrap-task", "stage": "ENROLL"}, {"elapsed_ns": 812408551, "event": "start", "role": "bootstrap-task", "stage": "VALIDATE"}, {"elapsed_ns": 812641545, "event": "return", "role": "bootstrap-task", "stage": "VALIDATE"}, {"elapsed_ns": 812646096, "event": "return", "role": "bootstrap-task", "stage": "ENROLL"}, {"elapsed_ns": 812651235, "event": "start", "role": "bootstrap-task", "stage": "COMMIT"}, {"elapsed_ns": 816306762, "event": "start", "role": "worker", "stage": "SYNC"}, {"elapsed_ns": 816681512, "event": "return", "role": "worker", "stage": "SYNC"}, {"elapsed_ns": 816908641, "event": "start", "role": "bootstrap-task", "stage": "PREPARE_COMMIT"}, {"elapsed_ns": 819744691, "event": "start", "role": "bootstrap-task", "stage": "CORE_GENERATION"}, {"elapsed_ns": 820149418, "event": "return", "role": "bootstrap-task", "stage": "CORE_GENERATION"}, {"elapsed_ns": 820155451, "event": "start", "role": "bootstrap-task", "stage": "HISTORY"}, {"elapsed_ns": 820356843, "event": "start", "role": "worker", "stage": "SYNC"}, {"elapsed_ns": 820726387, "event": "return", "role": "worker", "stage": "SYNC"}, {"elapsed_ns": 820902370, "event": "return", "role": "bootstrap-task", "stage": "HISTORY"}, {"elapsed_ns": 820917127, "event": "start", "role": "bootstrap-task", "stage": "VALIDATE"}, {"elapsed_ns": 821151994, "event": "return", "role": "bootstrap-task", "stage": "VALIDATE"}, {"elapsed_ns": 821207863, "event": "return", "role": "bootstrap-task", "stage": "PREPARE_COMMIT"}, {"elapsed_ns": 821212977, "event": "start", "role": "bootstrap-task", "stage": "FINANCIAL_CAPTURE"}, {"elapsed_ns": 821220473, "event": "start", "role": "bootstrap-task", "stage": "VALIDATE"}, {"elapsed_ns": 821373215, "event": "return", "role": "bootstrap-task", "stage": "VALIDATE"}, {"elapsed_ns": 822359654, "event": "return", "role": "bootstrap-task", "stage": "FINANCIAL_CAPTURE"}, {"elapsed_ns": 823425267, "event": "start", "role": "worker", "stage": "BEFORE_FULL"}, {"elapsed_ns": 823468672, "event": "start", "role": "worker", "stage": "VALIDATE"}, {"elapsed_ns": 823688127, "event": "return", "role": "worker", "stage": "VALIDATE"}, {"elapsed_ns": 823692479, "event": "return", "role": "worker", "stage": "BEFORE_FULL"}, {"elapsed_ns": 823709496, "event": "start", "role": "worker", "stage": "COMMIT_PENDING"}, {"elapsed_ns": 823713407, "event": "start", "role": "worker", "stage": "SYNC"}, {"elapsed_ns": 824110812, "event": "return", "role": "worker", "stage": "SYNC"}, {"elapsed_ns": 846558651, "event": "return", "role": "worker", "stage": "COMMIT_PENDING"}, {"elapsed_ns": 862444808, "event": "start", "role": "bootstrap-task", "stage": "AFTER_FULL"}, {"elapsed_ns": 862483673, "event": "start", "role": "bootstrap-task", "stage": "CORE_GENERATION"}, {"elapsed_ns": 862941556, "event": "return", "role": "bootstrap-task", "stage": "CORE_GENERATION"}, {"elapsed_ns": 862947935, "event": "start", "role": "bootstrap-task", "stage": "VALIDATE"}, {"elapsed_ns": 863302264, "event": "return", "role": "bootstrap-task", "stage": "VALIDATE"}, {"elapsed_ns": 863308092, "event": "return", "role": "bootstrap-task", "stage": "AFTER_FULL"}, {"elapsed_ns": 863321082, "event": "return", "role": "bootstrap-task", "stage": "COMMIT"}, {"elapsed_ns": 863341143, "event": "start", "role": "bootstrap-task", "stage": "INSTALL"}, {"elapsed_ns": 863651643, "event": "start", "role": "worker", "stage": "SYNC"}, {"elapsed_ns": 866838189, "event": "return", "role": "worker", "stage": "SYNC"}, {"elapsed_ns": 869370986, "event": "start", "role": "worker", "stage": "SYNC"}, {"elapsed_ns": 869749483, "event": "return", "role": "worker", "stage": "SYNC"}, {"elapsed_ns": 870713608, "event": "return", "role": "bootstrap-task", "stage": "INSTALL"}, {"elapsed_ns": 870722728, "event": "return", "role": "bootstrap-task", "stage": "GENESIS"}, {"elapsed_ns": 870748251, "event": "start", "role": "bootstrap-task", "stage": "CORE_GENERATION"}, {"elapsed_ns": 871156807, "event": "return", "role": "bootstrap-task", "stage": "CORE_GENERATION"}, {"elapsed_ns": 871162653, "event": "start", "role": "bootstrap-task", "stage": "VALIDATE"}, {"elapsed_ns": 871416497, "event": "return", "role": "bootstrap-task", "stage": "VALIDATE"}, {"elapsed_ns": 871424105, "event": "return", "role": "bootstrap-task", "stage": "BOOTSTRAP"}, {"elapsed_ns": 871740205, "event": "start", "role": "worker", "stage": "SYNC"}, {"elapsed_ns": 872166470, "event": "return", "role": "worker", "stage": "SYNC"}, {"elapsed_ns": 1022770221, "event": "start", "role": "worker", "stage": "SYNC"}, {"elapsed_ns": 1150381167, "event": "return", "role": "worker", "stage": "SYNC"}, {"elapsed_ns": 1154724917, "event": "start", "role": "worker", "stage": "SYNC"}, {"elapsed_ns": 1160941330, "event": "return", "role": "worker", "stage": "SYNC"}, {"elapsed_ns": 1253632497, "event": "start", "role": "worker", "stage": "SYNC"}, {"elapsed_ns": 1259838056, "event": "return", "role": "worker", "stage": "SYNC"}], "grade": "BOUNDED_TIMING_DIAGNOSTIC_ONLY", "observer_end_elapsed_ns": 1286505885, "observer_overhead": "fixed-code callbacks and clock reads; inclusive diagnostic, not unprofiled performance", "original_code_sha256": {"AFTER_FULL": "3c698e77df90a59e0ac370e9eeb6ff8f198dfe1e71f21e935bd0fed172f5ecce", "BEFORE_FULL": "444a4a116fbcda8361f9b1c9d931eff60cfebf3ab210ad9cb74b6246fc5f26f3", "BOOTSTRAP": "d934a210d2bdd14adf57932c323a58177920eed093f57e1246cfc42ba93b8bd4", "CAPTURE": "aa662beeba42c84718063dbc85c6de47e03c983f516e8b1bdde75a3eadf489fd", "COMMIT": "849ee721c58acbd58b36465d62c108892274d3660087e99d23450d6de334035d", "COMMIT_PENDING": "c9a95332f3ea4199d38a8d45c6066b0c96a18e7d1352d0660519e652f8bb2369", "CORE_GENERATION": "0b8daaa11b1ff7dc1afd425d412d24fd8255c091e661d8966059e916e7e5a8c2", "DATA_HTTP_GATE": "76e7732448e581a457b3f2b88dded891c61767e04dad607a34271bdd88bd2a94", "DRAIN": "f3a8d8ea6d89ff5094e05e16698cc9c98a6af699c464352cb550d06c26d5ccad", "ENROLL": "38e6876901023ac8e2db098e2deca59c13cdc50cd27e802ac0c78dc75eab9eab", "FINANCIAL_CAPTURE": "812f10512de055e290d505805bdbbcfb4f90639db8599a35a05a65dc667d072a", "GENESIS": "60edd3be24c79763a7c86f152b7ada53e47c3468118eab56b12e230f000cc42f", "HISTORY": "17e62076e5dd4e28e5647f4ffc8be7723d9bfb2d395177cd6eaf36fd4b1f8eae", "INSTALL": "803be2573f0b986b98fe5837db478786b7ee71922dff27985fdbe151a2c210f0", "LATEST": "fe6d6ca57e65e909726cd4ba55926e5bd37a098ac4e850247264d69e45c26f3d", "MARK_READ": "16b68d882fd953b0054f64ffe4fe82a8c2e0ea9740b5f02f097017376e0180d1", "PREPARE_COMMIT": "4b86b00e61d7c3bf95226af2cc79f97ee2d32fc086d42d03e3038cbb13f07ec0", "REFRESH": "80da4bad5083b56bfae92ffdf0629565fe9464e0580a16458cd1668f790f7495", "SYNC": "1d01bda02bc400aa4dd89ad97f5f27126cf422a947d97335243a1a9aa6fd0ce3", "VALIDATE": "91d3ea412375559e5adb8f04541455630c5d495d03e96ec90d5e413ed7801c5c"}, "probe_changes_schedule": false}
+.............................F...................F......... [ 97%]
+...F.................................................................... [ 98%]
+........................................................................ [ 99%]
+..                                                                       [100%]
+=================================== FAILURES ===================================
+___ test_one_applied_book_top_has_pinned_deterministic_check_and_copy_costs ____
+tests/unit/risk/test_market_source_event_cost.py:164: in test_one_applied_book_top_has_pinned_deterministic_check_and_copy_costs
+    assert _summary(first) == {
+E   AssertionError: assert {'typed': 12, 'type_hints': 0, 'instrument_constructors': 1, 'row_key_hashes': 1, 'starts': 146} == {'typed': 12, 'type_hints': 0, 'instrument_constructors': 1, 'row_key_hashes': 1, 'starts': 145}
+E     
+E     Common items:
+E     {'instrument_constructors': 1,
+E      'row_key_hashes': 1,
+E      'type_hints': 0,
+E      'typed': 12}
+E     Differing items:
+E     {'starts': 146} != {'starts': 145}
+E     
+E     Full diff:
+E       {
+E           'typed': 12,
+E           'type_hints': 0,
+E           'instrument_constructors': 1,
+E           'row_key_hashes': 1,
+E     -     'starts': 145,
+E     ?                 ^
+E     +     'starts': 146,
+E     ?                 ^
+E       }
+________ test_mark_array_frame_cost_is_one_check_set_per_applied_symbol ________
+tests/unit/risk/test_market_source_event_cost.py:183: in test_mark_array_frame_cost_is_one_check_set_per_applied_symbol
+    assert _summary(first) == {
+E   AssertionError: assert {'typed': 36, 'type_hints': 0, 'instrument_constructors': 3, 'row_key_hashes': 3, 'starts': 430} == {'typed': 36, 'type_hints': 0, 'instrument_constructors': 3, 'row_key_hashes': 3, 'starts': 427}
+E     
+E     Common items:
+E     {'instrument_constructors': 3,
+E      'row_key_hashes': 3,
+E      'type_hints': 0,
+E      'typed': 36}
+E     Differing items:
+E     {'starts': 430} != {'starts': 427}
+E     
+E     Full diff:
+E       {
+E           'typed': 36,
+E           'type_hints': 0,
+E           'instrument_constructors': 3,
+E           'row_key_hashes': 3,
+E     -     'starts': 427,
+E     ?                ^^
+E     +     'starts': 430,
+E     ?                ^^
+E       }
+_ test_plan_original_held_result_cannot_be_borrowed_by_equal_or_replaced_data[risk-owner] _
+tests/unit/service/test_binance_capabilities.py:401: in test_plan_original_held_result_cannot_be_borrowed_by_equal_or_replaced_data
+    asyncio.run(scenario())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_binance_capabilities.py:389: in scenario
+    await plans.inputs(
+src/trader/sys/service/runtime_inputs.py:305: in inputs
+    spec = self._instruments.instrument(approved.key)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_binance_capabilities.py:369: in no_market_capture
+    pytest.fail("foreign or superseded planning result reached market capture")
+E   Failed: foreign or superseded planning result reached market capture
+_ test_plan_original_held_result_cannot_be_borrowed_by_equal_or_replaced_data[risk-method] _
+tests/unit/service/test_binance_capabilities.py:401: in test_plan_original_held_result_cannot_be_borrowed_by_equal_or_replaced_data
+    asyncio.run(scenario())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_binance_capabilities.py:389: in scenario
+    await plans.inputs(
+src/trader/sys/service/runtime_inputs.py:305: in inputs
+    spec = self._instruments.instrument(approved.key)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_binance_capabilities.py:369: in no_market_capture
+    pytest.fail("foreign or superseded planning result reached market capture")
+E   Failed: foreign or superseded planning result reached market capture
+_ test_actual_raw_price_reuses_maximum_closed_history_and_keeps_native_lineage _
+tests/unit/service/test_native_paper_contract_prices.py:1005: in test_actual_raw_price_reuses_maximum_closed_history_and_keeps_native_lineage
+    run_async(scenario())
+tests/unit/marketdata/support.py:150: in run_async
+    return asyncio.run(coroutine)
+           ^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_contract_prices.py:805: in scenario
+    await _series_pass_unbinds_the_served_price(
+tests/unit/service/test_native_paper_contract_prices.py:495: in _series_pass_unbinds_the_served_price
+    assert installed is held[0]
+E   AssertionError: assert OwnedContractPrice(key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), price=Decimal('82786.2500'), event_ms=1795624711110, received_mono_ns=1354934319622, received_utc_ns=1795624711112445001, open_time_ms=1795624620000, closed=True, connection='fstream/market', generation=1, frame_sequence=21) is OwnedContractPrice(key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), price=Decimal('82786.2500'), event_ms=1795624711110, received_mono_ns=1354934319622, received_utc_ns=1795624711112445001, open_time_ms=1795624620000, closed=True, connection=None, generation=None, frame_sequence=None)
+_ test_genuine_fresh_core_opens_paper_once_before_loader_and_returns_original_active_graph _
+tests/unit/service/test_native_paper_service.py:425: in test_genuine_fresh_core_opens_paper_once_before_loader_and_returns_original_active_graph
+    assert [name for name, _thread in calls.rows] == ["open_paper", "load", "__init__"]
+E   AssertionError: assert ['open_paper', 'load_native_flat_financial_source', '__init__'] == ['open_paper', 'load', '__init__']
+E     
+E     At index 1 diff: 'load_native_flat_financial_source' != 'load'
+E     
+E     Full diff:
+E       [
+E           'open_paper',
+E     -     'load',
+E     +     'load_native_flat_financial_source',
+E           '__init__',
+E       ]
+_ test_genuine_leverage_outcome_closes_sqlite_and_restores_same_paired_history[none] _
+tests/unit/service/test_native_paper_system_journal.py:1344: in test_genuine_leverage_outcome_closes_sqlite_and_restores_same_paired_history
+    asyncio.run(restore())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_system_journal.py:1332: in restore
+    assert await initial_cases.physical_census(case) == physical
+E   AssertionError: assert (AuditHead(database_name='paper.db', sequence=17, row_hash='0520fe110ad4e363233b4155aecb3fdc80794a5e080f317bac073e934c8d6683'), ((1, 'PAPER_TRANSITION_V1', '3296cbbfd4f13dbbd7aa954dd7ed0dfe9becb32dd43937c875a7b83e04cb7356', 2), (2, 'PAPER_FINANCIAL_V1', '98d905115b881a3420ad3b0ed58635c147d627988439e03ba6307fc952f5af47', 3), (3, 'PAPER_RISK_PUBLICATION_V2', 'e3f2346a4795eb710d2a2eddaf4f25bc9a8c89d0f48f848e73ee5e7089f53f9f', 4), (4, 'PAPER_RISK_PUBLICATION_V2', '2ef50014ce9e41afeb9c90c8abb3ea1ca59821844358acca4480d0b345e0a80e', 7), (5, 'PAPER_CONFIGURATION_ACTIVATION_V1', 'cfc96af4c81aac6dc5f2b3153dc80bba7828e48ff5b2dbef75e75a8ba12d1713', 8), (6, 'PAPER_RISK_PUBLICATION_V2', '5effc9f4c9de47fa057f9bad9c098891cc9d571302a3471a7732a7dad0816fee', 10), (7, 'PAPER_RISK_PUBLICATION_V2', '06aae984ad1638434cd640d339f4f4409fea1e27c7162d41fc9b871b71f3164e', 11), (8, 'PAPER_RISK_PUBLICATION_V2', '2b68906ff70e82a313e2c5290e23276d205f18b789b8a6824fda970d09fe2cab', 12), (9, 'PAPER_TRANSITION_V1', '3026e42dee122e541657db82e9df8351fb2189e368683a3c2ef83f97d278258e', 13), (10, 'PAPER_FINANCIAL_V1', 'fa546452ae6261a692fd8844d7f66f59c2a767eea2c935a7af22e761e78271fa', 14), (11, 'PAPER_RISK_PUBLICATION_V2', '92e3ca3865ee1ec452997b2da83bfd4cc905ed0b8c2584d4b24bda9d36dad3c0', 15), (12, 'PAPER_RISK_PUBLICATION_V2', '2f03ab54a76538ba9dd6ca29a564d0f7b5fbe8f84bbb2d7eef6686bcbb493471', 16)), (), ()) == (AuditHead(database_name='paper.db', sequence=16, row_hash='454cfd41b25f2502466f85fda3c6e270a4f7fbd9b97821fd2971bc3621261a3d'), ((1, 'PAPER_TRANSITION_V1', '3296cbbfd4f13dbbd7aa954dd7ed0dfe9becb32dd43937c875a7b83e04cb7356', 2), (2, 'PAPER_FINANCIAL_V1', '98d905115b881a3420ad3b0ed58635c147d627988439e03ba6307fc952f5af47', 3), (3, 'PAPER_RISK_PUBLICATION_V2', 'e3f2346a4795eb710d2a2eddaf4f25bc9a8c89d0f48f848e73ee5e7089f53f9f', 4), (4, 'PAPER_RISK_PUBLICATION_V2', '2ef50014ce9e41afeb9c90c8abb3ea1ca59821844358acca4480d0b345e0a80e', 7), (5, 'PAPER_CONFIGURATION_ACTIVATION_V1', 'cfc96af4c81aac6dc5f2b3153dc80bba7828e48ff5b2dbef75e75a8ba12d1713', 8), (6, 'PAPER_RISK_PUBLICATION_V2', '5effc9f4c9de47fa057f9bad9c098891cc9d571302a3471a7732a7dad0816fee', 10), (7, 'PAPER_RISK_PUBLICATION_V2', '06aae984ad1638434cd640d339f4f4409fea1e27c7162d41fc9b871b71f3164e', 11), (8, 'PAPER_RISK_PUBLICATION_V2', '2b68906ff70e82a313e2c5290e23276d205f18b789b8a6824fda970d09fe2cab', 12), (9, 'PAPER_TRANSITION_V1', '3026e42dee122e541657db82e9df8351fb2189e368683a3c2ef83f97d278258e', 13), (10, 'PAPER_FINANCIAL_V1', 'fa546452ae6261a692fd8844d7f66f59c2a767eea2c935a7af22e761e78271fa', 14), (11, 'PAPER_RISK_PUBLICATION_V2', '92e3ca3865ee1ec452997b2da83bfd4cc905ed0b8c2584d4b24bda9d36dad3c0', 15), (12, 'PAPER_RISK_PUBLICATION_V2', '2f03ab54a76538ba9dd6ca29a564d0f7b5fbe8f84bbb2d7eef6686bcbb493471', 16)), (), ())
+E     
+E     At index 0 diff: AuditHead(database_name='paper.db', sequence=17, row_hash='0520fe110ad4e363233b4155aecb3fdc80794a5e080f317bac073e934c8d6683') != AuditHead(database_name='paper.db', sequence=16, row_hash='454cfd41b25f2502466f85fda3c6e270a4f7fbd9b97821fd2971bc3621261a3d')
+E     
+E     Full diff:
+E       (
+E           AuditHead(
+E               database_name='paper.db',
+E     -         sequence=16,
+E     ?                   ^
+E     +         sequence=17,
+E     ?                   ^
+E     -         row_hash='454cfd41b25f2502466f85fda3c6e270a4f7fbd9b97821fd2971bc3621261a3d',
+E     +         row_hash='0520fe110ad4e363233b4155aecb3fdc80794a5e080f317bac073e934c8d6683',
+E           ),
+E           (
+E               (
+E                   1,
+E                   'PAPER_TRANSITION_V1',
+E                   '3296cbbfd4f13dbbd7aa954dd7ed0dfe9becb32dd43937c875a7b83e04cb7356',
+E                   2,
+E               ),
+E               (
+E                   2,
+E                   'PAPER_FINANCIAL_V1',
+E                   '98d905115b881a3420ad3b0ed58635c147d627988439e03ba6307fc952f5af47',
+E                   3,
+E               ),
+E               (
+E                   3,
+E                   'PAPER_RISK_PUBLICATION_V2',
+E                   'e3f2346a4795eb710d2a2eddaf4f25bc9a8c89d0f48f848e73ee5e7089f53f9f',
+E                   4,
+E               ),
+E               (
+E                   4,
+E                   'PAPER_RISK_PUBLICATION_V2',
+E                   '2ef50014ce9e41afeb9c90c8abb3ea1ca59821844358acca4480d0b345e0a80e',
+E                   7,
+E               ),
+E               (
+E                   5,
+E                   'PAPER_CONFIGURATION_ACTIVATION_V1',
+E                   'cfc96af4c81aac6dc5f2b3153dc80bba7828e48ff5b2dbef75e75a8ba12d1713',
+E                   8,
+E               ),
+E               (
+E                   6,
+E                   'PAPER_RISK_PUBLICATION_V2',
+E                   '5effc9f4c9de47fa057f9bad9c098891cc9d571302a3471a7732a7dad0816fee',
+E                   10,
+E               ),
+E               (
+E                   7,
+E                   'PAPER_RISK_PUBLICATION_V2',
+E                   '06aae984ad1638434cd640d339f4f4409fea1e27c7162d41fc9b871b71f3164e',
+E                   11,
+E               ),
+E               (
+E                   8,
+E                   'PAPER_RISK_PUBLICATION_V2',
+E                   '2b68906ff70e82a313e2c5290e23276d205f18b789b8a6824fda970d09fe2cab',
+E                   12,
+E               ),
+E               (
+E                   9,
+E                   'PAPER_TRANSITION_V1',
+E                   '3026e42dee122e541657db82e9df8351fb2189e368683a3c2ef83f97d278258e',
+E                   13,
+E               ),
+E               (
+E                   10,
+E                   'PAPER_FINANCIAL_V1',
+E                   'fa546452ae6261a692fd8844d7f66f59c2a767eea2c935a7af22e761e78271fa',
+E                   14,
+E               ),
+E               (
+E                   11,
+E                   'PAPER_RISK_PUBLICATION_V2',
+E                   '92e3ca3865ee1ec452997b2da83bfd4cc905ed0b8c2584d4b24bda9d36dad3c0',
+E                   15,
+E               ),
+E               (
+E                   12,
+E                   'PAPER_RISK_PUBLICATION_V2',
+E                   '2f03ab54a76538ba9dd6ca29a564d0f7b5fbe8f84bbb2d7eef6686bcbb493471',
+E                   16,
+E               ),
+E           ),
+E           (),
+E           (),
+E       )
+________ test_original_per_use_guard_refuses_a_later_store_replacement _________
+tests/unit/service/test_native_store_operating.py:279: in test_original_per_use_guard_refuses_a_later_store_replacement
+    assert guard is not None
+E   assert None is not None
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_market_source_event_cost.py::test_one_applied_book_top_has_pinned_deterministic_check_and_copy_costs
+FAILED tests/unit/risk/test_market_source_event_cost.py::test_mark_array_frame_cost_is_one_check_set_per_applied_symbol
+FAILED tests/unit/service/test_binance_capabilities.py::test_plan_original_held_result_cannot_be_borrowed_by_equal_or_replaced_data[risk-owner]
+FAILED tests/unit/service/test_binance_capabilities.py::test_plan_original_held_result_cannot_be_borrowed_by_equal_or_replaced_data[risk-method]
+FAILED tests/unit/service/test_native_paper_contract_prices.py::test_actual_raw_price_reuses_maximum_closed_history_and_keeps_native_lineage
+FAILED tests/unit/service/test_native_paper_service.py::test_genuine_fresh_core_opens_paper_once_before_loader_and_returns_original_active_graph
+FAILED tests/unit/service/test_native_paper_system_journal.py::test_genuine_leverage_outcome_closes_sqlite_and_restores_same_paired_history[none]
+FAILED tests/unit/service/test_native_store_operating.py::test_original_per_use_guard_refuses_a_later_store_replacement
+8 failed, 6402 passed in 1792.77s (0:29:52)
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-25T16:16:29.904298+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 521120, "steps": {"snapshot": {"exit": 0, "seconds": 76.8, "tail": "{\"files\": 2709, \"directories\": 205, \"skipped\": 0}", "files": 2709, "directories": 205, "skipped": 0}, "install": {"exit": 0, "seconds": 2.2, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 1796.2, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 8, "passed": 6402}, "deselected": 0, "failures": [{"id": "tests/unit/risk/test_market_source_event_cost.py::test_one_applied_book_top_has_pinned_deterministic_check_and_copy_costs", "kind": "failed", "fingerprint": "f1bcb35dae7b58cf7e83e36542ce1139d29a585d85f356ae3e5d4f0ba29a2084", "lines": ["E   AssertionError: assert {'typed': 12, 'type_hints': 0, 'instrument_constructors': 1, 'row_key_hashes': 1, 'starts': 146} == {'typed': 12, 'type_hints': 0, 'instrument_constructors': 1, 'row_key_hashes': 1, 'starts': 145}", "E", "E     Common items:", "E     {'instrument_constructors': 1,", "E      'row_key_hashes': 1,", "E      'type_hints': 0,", "E      'typed': 12}", "E     Differing items:", "E     {'starts': 146} != {'starts': 145}", "E", "E     Full diff:", "E       {", "E           'typed': 12,", "E           'type_hints': 0,", "E           'instrument_constructors': 1,", "E           'row_key_hashes': 1,", "E     -     'starts': 145,", "E     ?                 ^", "E     +     'starts': 146,", "E     ?                 ^", "E       }"]}, {"id": "tests/unit/risk/test_market_source_event_cost.py::test_mark_array_frame_cost_is_one_check_set_per_applied_symbol", "kind": "failed", "fingerprint": "b06d0d6c68c61731f9e68aad3cdde621df565959d2634c21307efb2cc63d66b8", "lines": ["E   AssertionError: assert {'typed': 36, 'type_hints': 0, 'instrument_constructors': 3, 'row_key_hashes': 3, 'starts': 430} == {'typed': 36, 'type_hints': 0, 'instrument_constructors': 3, 'row_key_hashes': 3, 'starts': 427}", "E", "E     Common items:", "E     {'instrument_constructors': 3,", "E      'row_key_hashes': 3,", "E      'type_hints': 0,", "E      'typed': 36}", "E     Differing items:", "E     {'starts': 430} != {'starts': 427}", "E", "E     Full diff:", "E       {", "E           'typed': 36,", "E           'type_hints': 0,", "E           'instrument_constructors': 3,", "E           'row_key_hashes': 3,", "E     -     'starts': 427,", "E     ?                ^^", "E     +     'starts': 430,", "E     ?                ^^", "E       }"]}, {"id": "tests/unit/service/test_binance_capabilities.py::test_plan_original_held_result_cannot_be_borrowed_by_equal_or_replaced_data[risk-owner]", "kind": "failed", "fingerprint": "7de8d8c93fb96287de2804f370e988cd3e1331a6cc22711cf39cc99b829b0161", "lines": ["E   Failed: foreign or superseded planning result reached market capture"]}, {"id": "tests/unit/service/test_binance_capabilities.py::test_plan_original_held_result_cannot_be_borrowed_by_equal_or_replaced_data[risk-method]", "kind": "failed", "fingerprint": "7de8d8c93fb96287de2804f370e988cd3e1331a6cc22711cf39cc99b829b0161", "lines": ["E   Failed: foreign or superseded planning result reached market capture"]}, {"id": "tests/unit/service/test_native_paper_contract_prices.py::test_actual_raw_price_reuses_maximum_closed_history_and_keeps_native_lineage", "kind": "failed", "fingerprint": "3e44dca138fbb0d9ab656da4871c7e4412444fe7662a3b603705f341ce2f3d28", "lines": ["E   AssertionError: assert OwnedContractPrice(key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), price=Decimal('82786.2500'), event_ms=1795624711110, received_mono_ns=1354934319622, received_utc_ns=1795624711112445001, open_time_ms=1795624620000, closed=True, connection='fstream/market', generation=1, frame_sequence=21) is OwnedContractPrice(key=InstrumentKey(segment=<Con"]}, {"id": "tests/unit/service/test_native_paper_service.py::test_genuine_fresh_core_opens_paper_once_before_loader_and_returns_original_active_graph", "kind": "failed", "fingerprint": "73fe6e8056ab85c34f4d6fe82a88d31afdf90900a6bacd46a3b8c84e49cbd457", "lines": ["E   AssertionError: assert ['open_paper', 'load_native_flat_financial_source', '__init__'] == ['open_paper', 'load', '__init__']", "E", "E     At index 1 diff: 'load_native_flat_financial_source' != 'load'", "E", "E     Full diff:", "E       [", "E           'open_paper',", "E     -     'load',", "E     +     'load_native_flat_financial_source',", "E           '__init__',", "E       ]"]}, {"id": "tests/unit/service/test_native_paper_system_journal.py::test_genuine_leverage_outcome_closes_sqlite_and_restores_same_paired_history[none]", "kind": "failed", "fingerprint": "8286c82f5edbb079b4721be213db9e5e3318ee7d56a14f0920f98adfedf4f340", "lines": ["E   AssertionError: assert (AuditHead(database_name='paper.db', sequence=17, row_hash='0520fe110ad4e363233b4155aecb3fdc80794a5e080f317bac073e934c8d6683'), ((1, 'PAPER_TRANSITION_V1', '3296cbbfd4f13dbbd7aa954dd7ed0dfe9becb32dd43937c875a7b83e04cb7356', 2), (2, 'PAPER_FINANCIAL_V1', '98d905115b881a3420ad3b0ed58635c147d627988439e03ba6307fc952f5af47', 3), (3, 'PAPER_RISK_PUBLICATION_V2', 'e3f2346a4795e", "E", "E     At index 0 diff: AuditHead(database_name='paper.db', sequence=17, row_hash='0520fe110ad4e363233b4155aecb3fdc80794a5e080f317bac073e934c8d6683') != AuditHead(database_name='paper.db', sequence=16, row_hash='454cfd41b25f2502466f85fda3c6e270a4f7fbd9b97821fd2971bc3621261a3d')", "E", "E     Full diff:", "E       (", "E           AuditHead(", "E               database_name='paper.db',", "E     -         sequence=16,", "E     ?                   ^", "E     +         sequence=17,", "E     ?                   ^", "E     -         row_hash='454cfd41b25f2502466f85fda3c6e270a4f7fbd9b97821fd2971bc3621261a3d',", "E     +         row_hash='0520fe110ad4e363233b4155aecb3fdc80794a5e080f317bac073e934c8d6683',", "E           ),", "E           (", "E               (", "E                   1,", "E                   'PAPER_TRANSITION_V1',", "E                   '3296cbbfd4f13dbbd7aa954dd7ed0dfe9becb32dd43937c875a7b83e04cb7356',", "E                   2,", "E               ),", "E               (", "E                   2,", "E                   'PAPER_FINANCIAL_V1',", "E                   '98d905115b881a3420ad3b0ed58635c147d627988439e03ba6307fc952f5af47',", "E                   3,", "E               ),", "E               (", "E                   3,", "E                   'PAPER_RISK_PUBLICATION_V2',", "E                   'e3f2346a4795eb710d2a2eddaf4f25bc9a8c89d0f48f848e73ee5e7089f53f9f',", "E                   4,", "E               ),", "E               (", "E                   4,", "E                   'PAPER_RISK_PUBLICATION_V2',", "E                   '2ef50014ce9e41afeb9c90c8abb3ea1ca59821844358acca4480d0b345e0a80e',", "E                   7,", "E               ),", "E               (", "E                   5,", "E                   'PAPER_CONFIGURATION_ACTIVATION_V1',", "E                   'cfc96af4c81aac6dc5f2b3153dc80bba7828e48ff5b2dbef75e75a8ba12d1713',", "E                   8,", "E               ),", "E               (", "E                   6,", "E                   'PAPER_RISK_PUBLICATION_V2',", "E                   '5effc9f4c9de47fa057f9bad9c098891cc9d571302a3471a7732a7dad0816fee',", "E                   10,", "E               ),", "E               (", "E                   7,", "E                   'PAPER_RISK_PUBLICATION_V2',", "E                   '06aae984ad1638434cd640d339f4f4409fea1e27c7162d41fc9b871b71f3164e',", "E                   11,", "E               ),", "E               (", "E                   8,", "E                   'PAPER_RISK_PUBLICATION_V2',", "E                   '2b68906ff70e82a313e2c5290e23276d205f18b789b8a6824fda970d09fe2cab',", "E                   12,", "E               ),", "E               (", "E                   9,", "E                   'PAPER_TRANSITION_V1',", "E                   '3026e42dee122e541657db82e9df8351fb2189e368683a3c2ef83f97d278258e',", "E                   13,", "E               ),", "E               (", "E                   10,", "E                   'PAPER_FINANCIAL_V1',", "E                   'fa546452ae6261a692fd8844d7f66f59c2a767eea2c935a7af22e761e78271fa',", "E                   14,", "E               ),", "E               (", "E                   11,", "E                   'PAPER_RISK_PUBLICATION_V2',", "E                   '92e3ca3865ee1ec452997b2da83bfd4cc905ed0b8c2584d4b24bda9d36dad3c0',"]}, {"id": "tests/unit/service/test_native_store_operating.py::test_original_per_use_guard_refuses_a_later_store_replacement", "kind": "failed", "fingerprint": "b099a74982dad803b3e8061d5fcb822fc586b252867bef6842b186e247fd0a5a", "lines": ["E   assert None is not None"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/risk/test_market_source_event_cost.py::test_one_applied_book_top_has_pinned_deterministic_check_and_copy_costs
+  - failed: tests/unit/risk/test_market_source_event_cost.py::test_mark_array_frame_cost_is_one_check_set_per_applied_symbol
+  - failed: tests/unit/service/test_binance_capabilities.py::test_plan_original_held_result_cannot_be_borrowed_by_equal_or_replaced_data[risk-owner]
+  - failed: tests/unit/service/test_binance_capabilities.py::test_plan_original_held_result_cannot_be_borrowed_by_equal_or_replaced_data[risk-method]
+  - failed: tests/unit/service/test_native_paper_contract_prices.py::test_actual_raw_price_reuses_maximum_closed_history_and_keeps_native_lineage
+  - failed: tests/unit/service/test_native_paper_service.py::test_genuine_fresh_core_opens_paper_once_before_loader_and_returns_original_active_graph
+  - failed: tests/unit/service/test_native_paper_system_journal.py::test_genuine_leverage_outcome_closes_sqlite_and_restores_same_paired_history[none]
+  - failed: tests/unit/service/test_native_store_operating.py::test_original_per_use_guard_refuses_a_later_store_replacement
+RED P5-INVALIDATION-c1af57-B: pytest-B: 9 finding(s)

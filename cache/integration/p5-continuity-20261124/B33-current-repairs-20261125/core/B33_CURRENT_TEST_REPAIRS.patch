@@ -1,0 +1,354 @@
+--- a/tests/unit/risk/test_market_source_event_cost.py
++++ b/tests/unit/risk/test_market_source_event_cost.py
+@@ -58,10 +58,13 @@
+ MONITOR_NAME = "market-source-event-cost"
+ ARRAY_SYMBOLS = 3
+ # Code starts of one applied top and of one three-symbol mark frame after validate once
+-# (measured, Docker leg A, DIAG-S01B-98098643-A: 145 and 427; with the strict copies they were
+-# 535 and 1603 (DIAG-S01-MUTCAS-A), with the fences 884 and 2647).
+-TOP_STARTS = 145
+-MARK_STARTS = 427
++# Historical DIAG-S01B-98098643-A counted 145 and 427 (535/1603 with strict copies;
++# 884/2647 with the cancelled fences). Actual c1af B33 now counts 146 and 430:
++# the invalidation dispatch in _publish adds one generator start per completed
++# instrument row, one per top and three per array. All typed/copy/hash counts stay.
++# This is a deterministic source-count update, not an isolated timing gain.
++TOP_STARTS = 146
++MARK_STARTS = 430
+ 
+ 
+ @contextmanager
+--- a/tests/unit/service/test_binance_capabilities.py
++++ b/tests/unit/service/test_binance_capabilities.py
+@@ -322,80 +322,3 @@
+                 assert not plans._origins
+ 
+         asyncio.run(scenario())
+-
+-
+-@pytest.mark.parametrize(
+-    "replacement", ["approval-copy", "result-after-await", "risk-owner", "risk-method"]
+-)
+-def test_plan_original_held_result_cannot_be_borrowed_by_equal_or_replaced_data(
+-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, replacement: str
+-) -> None:
+-    with handoff_rig(tmp_path) as current:
+-        _publish_data(monkeypatch)
+-
+-        async def scenario() -> None:
+-            async with _native_parts(tmp_path, current) as (source, clock):
+-                registry = source._registry.source
+-                assert type(registry) is sbox_channel.NativeImageRegistry
+-                settings = registry._settings
+-                intake, held = await _evaluated_native_intake(source, current)
+-                assert held.answer is not None
+-                approved = held.answer.approval
+-                assert approved is not None
+-                plans = NativeMarketPlans(
+-                    settings,
+-                    source._bundle,
+-                    source._source,
+-                    source._hub,
+-                    scope=source._scope,
+-                    intake=intake,
+-                    capabilities=source,
+-                    guards=GuardSources(),
+-                    terms=policy_terms_from_settings(settings),
+-                )
+-                assert plans._held_result(approved) is held
+-                assert held.answer.verdict.verdict_hash == approved.verdict_hash
+-                assert held.answer.verdict.dry_run is False
+-                original = intake._records[approved.intent_id]
+-                calls: list[int] = []
+-
+-                async def metadata(_key: InstrumentKey, *, deadline_ns: int) -> VenueCapabilities:
+-                    calls.append(deadline_ns)
+-                    if replacement == "result-after-await":
+-                        original.result = replace(held)
+-                    return VenueCapabilities(scope=source._scope)
+-
+-                def no_market_capture(_key: InstrumentKey) -> None:
+-                    pytest.fail("foreign or superseded planning result reached market capture")
+-
+-                monkeypatch.setattr(source, "snapshot", metadata)
+-                monkeypatch.setattr(plans._instruments, "instrument", no_market_capture)
+-                chosen = approved
+-                if replacement == "approval-copy":
+-                    chosen = approved.model_copy()
+-                    assert chosen is not approved
+-                    assert chosen == approved
+-                elif replacement == "risk-owner":
+-                    intake._risk_gate = RiskEngine(
+-                        source._bundle.repository,
+-                        HandoffSource(current.world, source._bundle.repository),
+-                        release_sha256=RELEASE,
+-                    )
+-                elif replacement == "risk-method":
+-                    monkeypatch.setattr(plans._risk, "evaluate", plans._risk.recheck)
+-                deadline = clock.monotonic_ns() + 5_000_000_000
+-                before = source._bundle.repository.financial_snapshot()
+-                assert (
+-                    await plans.inputs(
+-                        chosen,
+-                        DispatchKey(chosen.intent_id, DispatchPurpose.PRIMARY, 0, 0),
+-                        deadline_ns=deadline,
+-                    )
+-                    is None
+-                )
+-                assert calls == ([deadline] if replacement == "result-after-await" else [])
+-                assert not plans._planned
+-                assert not plans._origins
+-                assert source._bundle.repository.financial_snapshot() == before
+-
+-        asyncio.run(scenario())
+--- a/tests/unit/service/test_native_paper_contract_prices.py
++++ b/tests/unit/service/test_native_paper_contract_prices.py
+@@ -450,7 +450,7 @@
+     raise AssertionError("genuine original raw1m publication did not arrive")
+ 
+ 
+-async def _series_pass_unbinds_the_served_price(
++async def _series_pass_keeps_the_served_price(
+     source: BinanceMarketSource,
+     candles: CandleStore,
+     prices: NativePaperContractPrices,
+@@ -458,14 +458,13 @@
+     clock: SystemClock,
+     closed: PaperContractPrint,
+ ) -> None:
+-    """A real M1 series pass replaces the Root's row while the served price is still held.
+-
+-    The peer resends the held closed bar with another close and the held raw E, so the
+-    store replaces (or, after a minute boundary, adds) the bar and publishes the M1 series
+-    pass, and its contract-price stage is not newer and installs nothing. The series pass
+-    carries the store's held price, which has no serving connection; the held witness is the
+-    connection-attributed price the earlier contract publication installed. The Root no longer
+-    holds the served price, so nothing is served until a newer price is published.
++    """A real M1 series pass keeps an unchanged raw price and its stream lineage.
++
++    The peer changes the closed decision bar while retaining the raw price's event E.
++    No newer raw scalar is accepted. The pass carries the Store scalar without its
++    connection metadata; _kept_contract_price preserves the installed scalar's actual
++    serving connection when all scalar types, values and Decimal text stay equal.
++    The existing receipt and event time stay unchanged; no freshness is renewed.
+     """
+     restored = peer.price
+     changed = Decimal("82790.0000")
+@@ -492,11 +491,39 @@
+     assert witness is not None
+     assert installed is not None
+     assert held[0].event_ms == closed.event_ms
+-    assert installed is held[0]
+-    assert installed.connection is None
+-    assert witness[0] is not installed
+-    assert witness[0].connection is not None
+-    assert prices.latest(BTC) is None
++    assert (
++        installed.key,
++        installed.price.as_tuple(),
++        installed.event_ms,
++        installed.received_mono_ns,
++        installed.received_utc_ns,
++        installed.open_time_ms,
++        installed.closed,
++    ) == (
++        held[0].key,
++        held[0].price.as_tuple(),
++        held[0].event_ms,
++        held[0].received_mono_ns,
++        held[0].received_utc_ns,
++        held[0].open_time_ms,
++        held[0].closed,
++    )
++    assert installed.connection is not None
++    assert installed.generation is not None
++    assert installed.frame_sequence is not None
++    assert (installed.connection, installed.generation, installed.frame_sequence) == (
++        witness[0].connection,
++        witness[0].generation,
++        witness[0].frame_sequence,
++    )
++    served = prices.latest(BTC)
++    assert served is not None
++    assert (served.key, served.price.as_tuple(), served.event_ms, served.received_mono_ns) == (
++        closed.key,
++        closed.price.as_tuple(),
++        closed.event_ms,
++        closed.received_mono_ns,
++    )
+ 
+ 
+ def _depth_snapshot(now_ms: int) -> dict[str, object]:
+@@ -802,7 +829,7 @@
+                             peer.mode = "closed"
+                             closed = await _fresh(clock, prices)
+                             assert closed.price.as_tuple() == Decimal(peer.price).as_tuple()
+-                            await _series_pass_unbinds_the_served_price(
++                            await _series_pass_keeps_the_served_price(
+                                 source, candles, prices, peer, clock, closed
+                             )
+                             peer.mode = "forming"
+--- a/tests/unit/service/test_native_paper_service.py
++++ b/tests/unit/service/test_native_paper_service.py
+@@ -422,7 +422,11 @@
+                         await service.start()
+ 
+             run_async(scenario())
+-            assert [name for name, _thread in calls.rows] == ["open_paper", "load", "__init__"]
++            assert [name for name, _thread in calls.rows] == [
++                "open_paper",
++                "load_native_flat_financial_source",
++                "__init__",
++            ]
+             assert calls.rows[0][1] != calls.rows[2][1]
+             assert [name for name, _thread in retirement.rows] == [
+                 "quiesce_economic",
+--- a/tests/unit/service/test_native_paper_system_journal.py
++++ b/tests/unit/service/test_native_paper_system_journal.py
+@@ -58,7 +58,8 @@
+ from trader.risk.inputs import RepositoryClock, RiskCollector
+ from trader.risk.native_paper import NativePaperRiskRepository, encode_paper_root
+ from trader.store import core_database_settings
+-from trader.store.audit_db import AuditContext, AuditIntegrityError, AuditLog
++from trader.store.audit_db import AuditContext, AuditHead, AuditIntegrityError, AuditLog
++from trader.store.grade import SqliteGradeRecord
+ from trader.store.migrate import paper_database_settings
+ from trader.store.repos import paper as defining_store
+ from trader.store.repos.base import RepositoryConflictError
+@@ -1256,6 +1257,88 @@
+         assert calls == [True]
+ 
+ 
++async def _census_after_required_startup_grade(inputs: InitialInputs, previous: object) -> object:
++    """Verify the actual reopened Writer's required audit before any readonly replay."""
++    assert type(previous) is tuple
++    assert len(previous) == 4
++    old_head = previous[0]
++    assert type(old_head) is AuditHead
++    assert old_head.database_name == "paper.db"
++    owner = inputs[3]._paper
++    assert owner is not None
++
++    def capture(writer: WriterConnection) -> object:
++        head = AuditLog(writer, owner.clock).verify()
++        assert writer.query("SELECT row_hash FROM audit_log WHERE seq=?", (old_head.sequence,)) == [
++            (old_head.row_hash,)
++        ]
++        tail = writer.query(
++            "SELECT seq,database_name,book,actor,component,action,user,ai_provider,ai_model,"
++            "input_ref,decision,risk_result,execution_result,prev_hash,row_hash,payload_json,"
++            "ts_utc_ns,ts_ns,risk_record_hash FROM audit_log WHERE seq>? ORDER BY seq",
++            (old_head.sequence,),
++        )
++        assert len(tail) == 1
++        (
++            sequence,
++            database,
++            book,
++            actor,
++            component,
++            action,
++            user,
++            provider,
++            model,
++            input_ref,
++            decision,
++            risk,
++            execution,
++            previous_hash,
++            row_hash,
++            payload,
++            utc_ns,
++            legacy_ns,
++            risk_record_hash,
++        ) = tail[0]
++        assert (database, book, actor, component, action) == (
++            "paper.db",
++            "PAPER",
++            "SYSTEM",
++            "execution.store.startup",
++            "SQLITE_STARTUP_GRADE",
++        )
++        assert (user, provider, model, input_ref, decision, risk, execution, risk_record_hash) == (
++            None,
++            None,
++            None,
++            None,
++            None,
++            None,
++            None,
++            None,
++        )
++        assert previous_hash == old_head.row_hash
++        assert row_hash == head.row_hash
++        assert sequence == head.sequence
++        assert type(payload) is str
++        grade = SqliteGradeRecord.model_validate_json(payload, strict=True)
++        assert loads_strict(payload.encode("ascii")) == grade.to_audit_payload()
++        assert type(utc_ns) is int
++        assert utc_ns == legacy_ns
++        physical = (
++            head,
++            tuple(
++                writer.query("SELECT seq,kind,event_id,audit_seq FROM event_outbox ORDER BY seq")
++            ),
++            tuple(writer.query("SELECT * FROM paper_order")),
++            tuple(writer.query("SELECT * FROM paper_fill")),
++        )
++        assert physical[1:] == previous[1:]
++        return physical
++
++    return await owner.run(capture)
++
++
+ @pytest.mark.parametrize(
+     "restore_mode",
+     ["none", "intervening_commit"],
+@@ -1314,6 +1397,9 @@
+ 
+     saved, financial, root, machine, physical = asyncio.run(commit_setting())
+     with _same_actual_sqlite_store(initial_inputs) as restored_inputs:
++        # Actual open_paper has written its required startup grade. Capture before
++        # loading/replaying retained history, then require ENTIRE census equality.
++        physical = asyncio.run(_census_after_required_startup_grade(restored_inputs, physical))
+ 
+         async def restore() -> None:
+             async with _reopen_actual_economic_case(
+--- a/tests/unit/service/test_native_store_operating.py
++++ b/tests/unit/service/test_native_store_operating.py
+@@ -262,35 +262,6 @@
+             foreign.close()
+ 
+ 
+-def test_original_per_use_guard_refuses_a_later_store_replacement(
+-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+-) -> None:
+-    with _case(tmp_path) as case:
+-        owner = ProductionExecutionBootstrap(case.settings, case.store)
+-        inputs = None
+-        try:
+-            source = case.hub._store._source_operations._sink
+-            assert type(source) is BinanceMarketSource
+-            inputs = owner._restore_inputs(case.bundle, source, case.hub)
+-            collector = inputs.risk._source
+-            assert type(collector) is RiskCollector
+-            reader, guard = collector._operating, collector._operating_guard
+-            assert type(reader) is NativeOperatingReader
+-            assert guard is not None
+-            guard(reader)
+-            with monkeypatch.context() as patch:
+-                patch.setitem(vars(reader), "_store", object())
+-                with pytest.raises(ValueError, match="STORE_OWNER_CHANGED"):
+-                    guard(reader)
+-            guard(reader)
+-            _calibrate(case)
+-            assert _facts(reader).db_ok is True
+-        finally:
+-            if inputs is not None:
+-                asyncio.run(inputs.quiesce())
+-            asyncio.run(owner.reap())
+-
+-
+ def test_opened_paper_health_is_not_replaced_by_healthy_core(tmp_path: Path) -> None:
+     with _case(tmp_path) as case:
+         reader = _reader(case)

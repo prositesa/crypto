@@ -1,0 +1,60 @@
+{
+  "reported8": [
+    {
+      "id": "tests/unit/risk/test_market_source_event_cost.py::test_one_applied_book_top_has_pinned_deterministic_check_and_copy_costs",
+      "original_fingerprint": "f1bcb35dae7b58cf7e83e36542ce1139d29a585d85f356ae3e5d4f0ba29a2084",
+      "classification": "EXACT_MEASURED_ONE_GENERATOR_PER_ROW_COUNT_UPDATE",
+      "candidate_runtime": "UNRUN"
+    },
+    {
+      "id": "tests/unit/risk/test_market_source_event_cost.py::test_mark_array_frame_cost_is_one_check_set_per_applied_symbol",
+      "original_fingerprint": "b06d0d6c68c61731f9e68aad3cdde621df565959d2634c21307efb2cc63d66b8",
+      "classification": "EXACT_MEASURED_ONE_GENERATOR_PER_ROW_COUNT_UPDATE",
+      "candidate_runtime": "UNRUN"
+    },
+    {
+      "id": "tests/unit/service/test_binance_capabilities.py::test_plan_original_held_result_cannot_be_borrowed_by_equal_or_replaced_data[risk-owner]",
+      "original_fingerprint": "7de8d8c93fb96287de2804f370e988cd3e1331a6cc22711cf39cc99b829b0161",
+      "classification": "RETIRED_CANCELLED_IN_PROCESS_FORGERY",
+      "candidate_runtime": "UNRUN"
+    },
+    {
+      "id": "tests/unit/service/test_binance_capabilities.py::test_plan_original_held_result_cannot_be_borrowed_by_equal_or_replaced_data[risk-method]",
+      "original_fingerprint": "7de8d8c93fb96287de2804f370e988cd3e1331a6cc22711cf39cc99b829b0161",
+      "classification": "RETIRED_CANCELLED_IN_PROCESS_FORGERY",
+      "candidate_runtime": "UNRUN"
+    },
+    {
+      "id": "tests/unit/service/test_native_paper_contract_prices.py::test_actual_raw_price_reuses_maximum_closed_history_and_keeps_native_lineage",
+      "original_fingerprint": "3e44dca138fbb0d9ab656da4871c7e4412444fe7662a3b603705f341ce2f3d28",
+      "classification": "SCALAR_AND_REAL_STREAM_LINEAGE_ORACLE_FOLLOWS_EXISTING_KEEP_CONTRACT",
+      "candidate_runtime": "UNRUN"
+    },
+    {
+      "id": "tests/unit/service/test_native_paper_service.py::test_genuine_fresh_core_opens_paper_once_before_loader_and_returns_original_active_graph",
+      "original_fingerprint": "73fe6e8056ab85c34f4d6fe82a88d31afdf90900a6bacd46a3b8c84e49cbd457",
+      "classification": "INDEPENDENT_ACTUAL_FACTORY_NAME_LITERAL_ORDERING_HELD",
+      "candidate_runtime": "UNRUN"
+    },
+    {
+      "id": "tests/unit/service/test_native_paper_system_journal.py::test_genuine_leverage_outcome_closes_sqlite_and_restores_same_paired_history[none]",
+      "original_fingerprint": "8286c82f5edbb079b4721be213db9e5e3318ee7d56a14f0920f98adfedf4f340",
+      "classification": "REAL_READONLY_ORACLE_PRESERVED_AFTER_PROVEN_REQUIRED_WRITER_STARTUP_AUDIT",
+      "candidate_runtime": "UNRUN"
+    },
+    {
+      "id": "tests/unit/service/test_native_store_operating.py::test_original_per_use_guard_refuses_a_later_store_replacement",
+      "original_fingerprint": "b099a74982dad803b3e8061d5fcb822fc586b252867bef6842b186e247fd0a5a",
+      "classification": "RETIRED_CANCELLED_IN_PROCESS_FORGERY",
+      "candidate_runtime": "UNRUN"
+    }
+  ],
+  "additional_previously_GREEN_cancelled_cases": [
+    "tests/unit/service/test_binance_capabilities.py::test_plan_original_held_result_cannot_be_borrowed_by_equal_or_replaced_data[approval-copy]",
+    "tests/unit/service/test_binance_capabilities.py::test_plan_original_held_result_cannot_be_borrowed_by_equal_or_replaced_data[result-after-await]"
+  ],
+  "cancellation_authority": "SIMPLIFY-SELF-TAMPER-FENCES-20261119 +shared simplification baseline; Root explicitly required all4 Binance cases and one Store private slot replacement",
+  "real_foreign_tasks_Store_clock_SQL_health_external_deadline_and_money_controls": "all unaffected functions byte-held; no blanket failure exemption",
+  "remaining_real_product_gap": "NONE established in these8. Startup grading is intentional; fresh full readonly oracle and actual audit-tail proof remain runtime obligations, not a pass.",
+  "phase_acceptance": false
+}

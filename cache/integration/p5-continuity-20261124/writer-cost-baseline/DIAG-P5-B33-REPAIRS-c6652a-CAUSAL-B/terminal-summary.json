@@ -1,0 +1,76 @@
+{
+  "label": "DIAG-P5-B33-REPAIRS-c6652a-CAUSAL-B",
+  "head": "c6652ad0784cea67af22badef76c611ebaf85f16",
+  "verdict": "RED",
+  "findings": [
+    "step pytest-B failed with exit 1",
+    "failed: tests/unit/service/test_native_paper_contract_prices.py::test_actual_raw_price_reuses_maximum_closed_history_and_keeps_native_lineage",
+    "failed: tests/unit/service/test_native_paper_service.py::test_genuine_fresh_core_opens_paper_once_before_loader_and_returns_original_active_graph"
+  ],
+  "started_utc": "2026-11-25T17:14:23.704969+00:00",
+  "machine": "x86_64",
+  "python": "3.14.8",
+  "max_rss_kib": 286720,
+  "steps": {
+    "snapshot": {
+      "exit": 0,
+      "seconds": 83.8,
+      "tail": "{\"files\": 2711, \"directories\": 205, \"skipped\": 0}",
+      "files": 2711,
+      "directories": 205,
+      "skipped": 0
+    },
+    "install": {
+      "exit": 0,
+      "seconds": 2.2,
+      "tail": ""
+    },
+    "pytest-B": {
+      "exit": 1,
+      "seconds": 39.9,
+      "tail": "",
+      "report": {
+        "exit_status": 1,
+        "outcomes": {
+          "failed": 2,
+          "passed": 3
+        },
+        "deselected": 0,
+        "failures": [
+          {
+            "id": "tests/unit/service/test_native_paper_contract_prices.py::test_actual_raw_price_reuses_maximum_closed_history_and_keeps_native_lineage",
+            "kind": "failed",
+            "fingerprint": "060d6b6f23085a038b424ed538e7e5cef0234fad95c6d0270ee51851b425eee6",
+            "lines": [
+              "E   AssertionError:",
+              "E   - market publication is stale or from another monotonic chronology",
+              "E   + future native market event"
+            ]
+          },
+          {
+            "id": "tests/unit/service/test_native_paper_service.py::test_genuine_fresh_core_opens_paper_once_before_loader_and_returns_original_active_graph",
+            "kind": "failed",
+            "fingerprint": "45a03038a71abbe3cd5de9554e3bc5ca78a2302afa2abf9408b902a1762ebe64",
+            "lines": [
+              "E   AssertionError: assert ['quiesce_economic', 'quiesce_economic', 'stop', 'quiesce', 'close'] == ['quiesce_economic', 'stop', 'quiesce', 'close']",
+              "E",
+              "E     At index 1 diff: 'quiesce_economic' != 'stop'",
+              "E     Left contains one more item: 'close'",
+              "E",
+              "E     Full diff:",
+              "E       [",
+              "E     +     'quiesce_economic',",
+              "E           'quiesce_economic',",
+              "E           'stop',",
+              "E           'quiesce',",
+              "E           'close',",
+              "E       ]"
+            ]
+          }
+        ],
+        "skips": {},
+        "skip_ids": {}
+      }
+    }
+  }
+}

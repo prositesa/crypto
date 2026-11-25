@@ -1,0 +1,182 @@
+{
+  "files": {
+    "tests/unit/risk/test_market_source_event_cost.py": {
+      "before_sha256": "05139b875259e2900a03a1b6570cf39963ad6b6535feb6a1f8e1e3f0247274fe",
+      "candidate_sha256": "6ba311a6bc974d345f59ee7e05a795bd48ac8af4db12349e78302d0269a527d3",
+      "held_functions_byte_exact": [
+        "_count_entries",
+        "_summary",
+        "_applied_top",
+        "_array_symbols",
+        "_applied_marks",
+        "test_one_applied_book_top_has_pinned_deterministic_check_and_copy_costs",
+        "test_mark_array_frame_cost_is_one_check_set_per_applied_symbol",
+        "test_row_map_copy_keeps_exact_rows_and_order_in_a_fresh_plain_dict",
+        "_bar",
+        "_series_world",
+        "_series_row",
+        "_add_bar",
+        "_counted_bar",
+        "_bar_values",
+        "_bar_texts",
+        "_series_summary",
+        "test_one_series_bar_copies_only_its_new_bar_and_unpacks_the_history_once",
+        "test_a_tampered_held_bar_is_never_reused_and_never_reaches_the_new_root",
+        "test_market_source_event_cost_pins_its_subject_constants"
+      ],
+      "other_top_level_nodes_byte_exact": true,
+      "scopes": [
+        "MARK_STARTS",
+        "TOP_STARTS",
+        "adjacent measured-count comments"
+      ],
+      "tracked_bytes_unchanged": true
+    },
+    "tests/unit/service/test_binance_capabilities.py": {
+      "before_sha256": "504e76fc4023bc638f4e1bf7354f6b6be287bd0fe781331bfabfbf0331f4ca0c",
+      "candidate_sha256": "9916b545dd823dbaa4f92a7e542f7eeac96e66b4ebc56c5e09389ab8b53061f3",
+      "held_functions_byte_exact": [
+        "_native_parts",
+        "_publish_data",
+        "test_same_native_graph_preserves_unproven_capabilities",
+        "test_native_capabilities_refuse_expired_stale_or_foreign_observation",
+        "test_native_capabilities_refuse_closed_registry_and_foreign_hub",
+        "test_coin_segment_does_not_borrow_usd_algo_declaration",
+        "_evaluated_native_intake",
+        "test_plan_spent_metadata_await_cannot_start_market_capture_after_deadline"
+      ],
+      "other_top_level_nodes_byte_exact": true,
+      "scopes": [
+        "test_plan_original_held_result_cannot_be_borrowed_by_equal_or_replaced_data"
+      ],
+      "tracked_bytes_unchanged": true
+    },
+    "tests/unit/service/test_native_paper_contract_prices.py": {
+      "before_sha256": "21f6cf4c40c638d1090ab12d5236286e66ce709898fc44a4a574e02c3202f6a4",
+      "candidate_sha256": "24d246f56877084653cc6258677fdddbf564edfc5568558dff8b6cb3cefca678",
+      "held_functions_byte_exact": [
+        "_protocol_metadata",
+        "_transport_diagnostics",
+        "_original_scalar_returns",
+        "_history",
+        "_fresh",
+        "_depth_snapshot",
+        "_depth_frame",
+        "_align_peer_book_tops",
+        "_book_wait_report",
+        "_profile_loop_callbacks"
+      ],
+      "other_top_level_nodes_byte_exact": true,
+      "scopes": [
+        "_series_pass_keeps_the_served_price",
+        "_series_pass_unbinds_the_served_price",
+        "test_actual_raw_price_reuses_maximum_closed_history_and_keeps_native_lineage"
+      ],
+      "tracked_bytes_unchanged": true,
+      "original_whole_lifecycle_test_AST_held_except_helper_rename": true,
+      "helper_original_peer_schedule_wait_deadline_and_captures_AST_exact": true,
+      "new_oracle": "exact scalar/time/Decimal text and retained actual serving connection/generation/frame sequence; latest serves unchanged old scalar and receipt"
+    },
+    "tests/unit/service/test_native_paper_service.py": {
+      "before_sha256": "1b5b806ea4703a5ec8b871c57771608d22c8764446b976170600ef992b835bf6",
+      "candidate_sha256": "8dafeaedd3b819747c44e33e4da37ad97a9388ee2a4972c328c8918b689a69ec",
+      "held_functions_byte_exact": [
+        "_parts",
+        "_public",
+        "_original_starts",
+        "_quote_construction_returns",
+        "_assert_quote_construction_returns",
+        "_original_recovery_modes",
+        "_completed_service_predecessor",
+        "_slow_risk_initialisation",
+        "test_default_service_restores_actual_completed_not_sent_from_same_physical_database",
+        "test_cancelled_observer_retains_actual_core_wait_and_close_joins_before_borrower_release",
+        "test_real_borrowed_graph_changes_refuse_before_paper_open",
+        "test_original_service_birth_is_once_per_native_identity_and_survives_close",
+        "test_original_service_pending_birth_refuses_reentry_before_constructor_returns",
+        "test_original_service_birth_releases_only_its_row_when_parent_dies"
+      ],
+      "other_top_level_nodes_byte_exact": true,
+      "scopes": [
+        "test_genuine_fresh_core_opens_paper_once_before_loader_and_returns_original_active_graph"
+      ],
+      "tracked_bytes_unchanged": true,
+      "only_function_delta": "one independent expected callback-name literal; ordering/open-once/thread and all real assertions exact"
+    },
+    "tests/unit/service/test_native_paper_system_journal.py": {
+      "before_sha256": "01b399861d234db4317beb1150c0d3a11084650808b3171b17b0aee41e6edccc",
+      "candidate_sha256": "d106d0a94e6b53bba9b52c1fdb38fe781cbfe32935fd0f99914e3f0e374db37e",
+      "held_functions_byte_exact": [
+        "_model_setting",
+        "_phase",
+        "_advance",
+        "test_model_system_tx1_replays_created_without_order_or_h1_step",
+        "test_model_system_tx2_reuses_original_local_evidence_and_no_order",
+        "test_model_system_o2_never_releases_a_primary_reservation",
+        "test_model_system_o2_cannot_rearm_an_original_sent_dispatch",
+        "test_model_system_refuses_missing_original_setting_origin",
+        "test_model_system_cannot_borrow_a_primary_order_row",
+        "_actual_setting_chain",
+        "_live_setting_peer",
+        "_assert_actual_setting_history",
+        "_assert_setting_audit",
+        "test_genuine_manual_p4_system_setting_publishes_full_and_original_outcome_once",
+        "_pause_actual_setting_full",
+        "test_genuine_setting_observer_cancel_after_full_retains_install_and_sent_debt",
+        "_actual_setting_phases",
+        "_assert_actual_machine_coordinates",
+        "_stop_before_actual_system_handoff",
+        "test_genuine_created_system_origin_is_readonly_current_machine_data",
+        "_original_recovery_graph",
+        "_original_recovery_timing",
+        "_original_case_events",
+        "test_genuine_created_system_closes_and_reopens_same_sqlite_for_original_o2_once",
+        "_recover_actual_created",
+        "_reopen_actual_economic_case",
+        "_observe_economic_restore",
+        "_same_actual_sqlite_store",
+        "_assert_actual_source_error",
+        "_fail_actual_post_full_source",
+        "_assert_failed_full_retirement",
+        "_functional_system_source_error_inputs",
+        "_exercise_genuine_system_source_error",
+        "test_genuine_system_post_full_source_error_accounts_and_retires_original_work",
+        "test_financial_wire_literals_are_independently_pinned"
+      ],
+      "other_top_level_nodes_byte_exact": true,
+      "scopes": [
+        "_census_after_required_startup_grade",
+        "imports",
+        "test_genuine_leverage_outcome_closes_sqlite_and_restores_same_paired_history"
+      ],
+      "tracked_bytes_unchanged": true,
+      "entire_original_case_AST_exact_except_one_pre_replay_baseline_assignment": true,
+      "commit_and_restore_nested_bodies_byte_exact_including_entire_census_equality": true,
+      "new_oracle": "full AuditLog.verify+old head/hash anchor; exactly the real required startup-grade row/context/payload/link; old outbox/order/fill exact; entire fresh pre-replay census compared after restore",
+      "no_SQL_mutation_no_grade_remeasurement_no_baseline_plus_one_pin": true
+    },
+    "tests/unit/service/test_native_store_operating.py": {
+      "before_sha256": "c7c58c0875304e24bca9496057faa5a477b76fcabbccef3c9e6cff1ad8d430bc",
+      "candidate_sha256": "495b47026d67701263d03bf1856f57d7e1bfd646cbf9fe02453145b957cf8cec",
+      "held_functions_byte_exact": [
+        "_case",
+        "_reader",
+        "_calibrate",
+        "_facts",
+        "test_real_bootstrap_exposes_only_actual_known_store_facts",
+        "test_the_bootstrap_ai_health_producer_reaches_the_native_reader_exactly",
+        "test_synchronous_operating_facts_do_not_wait_for_the_held_original_writer",
+        "test_real_foreign_or_missing_store_cannot_supply_a_health_observation",
+        "test_opened_paper_health_is_not_replaced_by_healthy_core",
+        "test_actual_store_close_withdraws_partial_operating_facts"
+      ],
+      "other_top_level_nodes_byte_exact": true,
+      "scopes": [
+        "test_original_per_use_guard_refuses_a_later_store_replacement"
+      ],
+      "tracked_bytes_unchanged": true
+    }
+  },
+  "forward_inverse_actually_applied_only_own_cache_all_original_bytes_restored": true,
+  "runtime": false
+}

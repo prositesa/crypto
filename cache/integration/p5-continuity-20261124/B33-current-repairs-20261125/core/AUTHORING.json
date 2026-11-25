@@ -1,0 +1,72 @@
+{
+  "base": "f58ae3cadc809f6586c96d9dd856d0670b557c0f",
+  "paths": [
+    "tests/unit/risk/test_market_source_event_cost.py",
+    "tests/unit/service/test_binance_capabilities.py",
+    "tests/unit/service/test_native_paper_contract_prices.py",
+    "tests/unit/service/test_native_paper_service.py",
+    "tests/unit/service/test_native_paper_system_journal.py",
+    "tests/unit/service/test_native_store_operating.py"
+  ],
+  "changes": {
+    "tests/unit/risk/test_market_source_event_cost.py": {
+      "before_sha256": "05139b875259e2900a03a1b6570cf39963ad6b6535feb6a1f8e1e3f0247274fe",
+      "scopes": [
+        "TOP_STARTS",
+        "MARK_STARTS",
+        "adjacent measured-count comments"
+      ],
+      "candidate_before_format_sha256": "6ba311a6bc974d345f59ee7e05a795bd48ac8af4db12349e78302d0269a527d3"
+    },
+    "tests/unit/service/test_binance_capabilities.py": {
+      "before_sha256": "504e76fc4023bc638f4e1bf7354f6b6be287bd0fe781331bfabfbf0331f4ca0c",
+      "scopes": [
+        "test_plan_original_held_result_cannot_be_borrowed_by_equal_or_replaced_data"
+      ],
+      "retired_cases": 4,
+      "removed_sha256": "53cf58ff0ff9ab9eec62f2b09dd674655eefd62e10b1ad53b43cbb7511ec6fa7",
+      "reason": "SIMPLIFY-SELF-TAMPER-FENCES-20261119: in-process approval/result/owner/method substitution; includes2 formerly GREEN cases",
+      "candidate_before_format_sha256": "ac287f557c44710f1d28b2093dfec81b033149b7c700eab6edb94f4d70c5adf0"
+    },
+    "tests/unit/service/test_native_paper_contract_prices.py": {
+      "before_sha256": "21f6cf4c40c638d1090ab12d5236286e66ce709898fc44a4a574e02c3202f6a4",
+      "scopes": [
+        "_series_pass_unbinds_the_served_price",
+        "_series_pass_keeps_the_served_price",
+        "test_actual_raw_price_reuses_maximum_closed_history_and_keeps_native_lineage"
+      ],
+      "rename": {
+        "_series_pass_unbinds_the_served_price": "_series_pass_keeps_the_served_price"
+      },
+      "candidate_before_format_sha256": "24d246f56877084653cc6258677fdddbf564edfc5568558dff8b6cb3cefca678"
+    },
+    "tests/unit/service/test_native_paper_service.py": {
+      "before_sha256": "1b5b806ea4703a5ec8b871c57771608d22c8764446b976170600ef992b835bf6",
+      "scopes": [
+        "test_genuine_fresh_core_opens_paper_once_before_loader_and_returns_original_active_graph"
+      ],
+      "candidate_before_format_sha256": "d135b9d65fcb8b417e2ac35286589cc70cf63a15cb90d36141af8e34a2466a60"
+    },
+    "tests/unit/service/test_native_paper_system_journal.py": {
+      "before_sha256": "01b399861d234db4317beb1150c0d3a11084650808b3171b17b0aee41e6edccc",
+      "scopes": [
+        "imports",
+        "_census_after_required_startup_grade",
+        "test_genuine_leverage_outcome_closes_sqlite_and_restores_same_paired_history"
+      ],
+      "decision": "D-P5-READONLY-CENSUS-AFTER-STARTUP-GRADE-20261125",
+      "candidate_before_format_sha256": "a2c1ddb40c9a1ba36b37fee40b87529865ddd71c76da34c66efb943a8da4d87b"
+    },
+    "tests/unit/service/test_native_store_operating.py": {
+      "before_sha256": "c7c58c0875304e24bca9496057faa5a477b76fcabbccef3c9e6cff1ad8d430bc",
+      "scopes": [
+        "test_original_per_use_guard_refuses_a_later_store_replacement"
+      ],
+      "retired_cases": 1,
+      "removed_sha256": "de7ad0432af74afe1f5a8c5d29af2b26ff92d03bfd2c05f920356b44f20700d4",
+      "reason": "SIMPLIFY-SELF-TAMPER-FENCES-20261119: private reader Store slot replaced with object; original real foreignStore/clock/SQL facts tests held",
+      "candidate_before_format_sha256": "495b47026d67701263d03bf1856f57d7e1bfd646cbf9fe02453145b957cf8cec"
+    }
+  },
+  "scope": "CACHE_TEST_ONLY_NO_RUNTIME_OR_PRODUCT_EDITS"
+}

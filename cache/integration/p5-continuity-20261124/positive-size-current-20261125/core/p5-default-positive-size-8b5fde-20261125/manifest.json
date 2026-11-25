@@ -1,0 +1,96 @@
+{
+  "status": "FROZEN_CACHE_TEST_ONLY_STATIC_2_GREEN_RUNTIME_UNRUN",
+  "base": "8b5fde8cabbc0b6d086f7b3a01d29a2e659b8fe8",
+  "files_proposed": [
+    {
+      "path": "tests/unit/service/test_default_paper_execution.py",
+      "before_sha256": "676ac0f623ec10fb400262964069175fc12b88744af275c9e7e2e2c95b7090fb",
+      "candidate_sha256": "b4945b1f47828d8bad279ceabbb11a979e648234f6c25ca9ebf10033450fcbf5",
+      "changed_definitions": [
+        "_actual_new_intent",
+        "_leave_original_restart_row",
+        "test_actual_service_primary_submit_has_original_answer_and_unchanged_parent",
+        "test_original_settings_preparation_uses_same_retained_intake_parent"
+      ],
+      "assertions_identical": 317,
+      "outside_changed_definitions_bytes_equal": true,
+      "exact_inverse_subject_proofs": [
+        {
+          "function": "_leave_original_restart_row",
+          "inverse_AST_equals_original": true
+        },
+        {
+          "function": "_actual_new_intent",
+          "inverse_AST_equals_original": true
+        },
+        {
+          "function": "test_actual_service_primary_submit_has_original_answer_and_unchanged_parent",
+          "inverse_AST_equals_original": true
+        },
+        {
+          "function": "test_original_settings_preparation_uses_same_retained_intake_parent",
+          "inverse_AST_equals_original": true
+        }
+      ]
+    },
+    {
+      "path": "tests/unit/service/test_default_paper_full_path.py",
+      "before_sha256": "5827e124ce704141c19afd57b57a22ba93270f8ff6063de68d8a7026a9482e38",
+      "candidate_sha256": "68377b2e18e6158e3b454ba4ac9d4a35a901ab5e4cf9fb73ce09e7c5692d5e70",
+      "changed_definitions": [
+        "test_default_paper_ioc_expiry_restores_same_physical_terminal_state"
+      ],
+      "assertions_identical": 55,
+      "outside_changed_definitions_bytes_equal": true,
+      "exact_inverse_subject_proofs": [
+        {
+          "function": "test_default_paper_ioc_expiry_restores_same_physical_terminal_state",
+          "inverse_AST_equals_original": true
+        }
+      ]
+    }
+  ],
+  "ruff": "2 PASS",
+  "strict_mypy": "2 PASS",
+  "product_source_edits": [],
+  "runtime": "UNRUN; Root owns cheap causal five-case DIAG then required integrated gates",
+  "files": {
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-default-positive-size-8b5fde-20261125\\arithmetic.json": "429885595d248b64a893646bc90fd2d714b6c5b4151d6a0e2673137f9279e802",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-default-positive-size-8b5fde-20261125\\before\\tests\\unit\\service\\test_default_paper_execution.py": "676ac0f623ec10fb400262964069175fc12b88744af275c9e7e2e2c95b7090fb",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-default-positive-size-8b5fde-20261125\\before\\tests\\unit\\service\\test_default_paper_full_path.py": "5827e124ce704141c19afd57b57a22ba93270f8ff6063de68d8a7026a9482e38",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-default-positive-size-8b5fde-20261125\\before-failures.json": "8193235e7d4e0ee73b2dc552d02b13239ac0ef0cad78394ba9c40bd816ceb6f4",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-default-positive-size-8b5fde-20261125\\build.py": "726b364327258196563e2bb34d9b8ddb9b1dd6bc79189e8ad3cf6166c1b12245",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-default-positive-size-8b5fde-20261125\\candidate\\tests\\unit\\service\\test_default_paper_execution.py": "b4945b1f47828d8bad279ceabbb11a979e648234f6c25ca9ebf10033450fcbf5",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-default-positive-size-8b5fde-20261125\\candidate\\tests\\unit\\service\\test_default_paper_full_path.py": "68377b2e18e6158e3b454ba4ac9d4a35a901ab5e4cf9fb73ce09e7c5692d5e70",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-default-positive-size-8b5fde-20261125\\candidate.patch": "636cd16d2a864a0ccf568a2843fb4e718ca5ae8a9af66e165b6db687df00eebc",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-default-positive-size-8b5fde-20261125\\candidates.json": "03255569693689b163792a8c720a4da623ee2635d6d5e4e1f77bef87ff435c5d",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-default-positive-size-8b5fde-20261125\\contracts.json": "cb2b19c47e1b61d2f11a841ba95bca9fb71a9eb3311c8bdd9eda9f22e8d3212d",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-default-positive-size-8b5fde-20261125\\freeze.py": "f9f3c3b8a4eaf230b617930f6cfed7b17574d2a1eb2e9ef34a72b3570b94b3f9",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-default-positive-size-8b5fde-20261125\\inverse.patch": "a13c1da18efdb96e75f1947194fb1f33549b48d21e0c3516db8345854dfa0f1a",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-default-positive-size-8b5fde-20261125\\lesson.txt": "a617457cb8a591e545e688ab82c4a468b5d894f5f268e058020c0cc7ef69853b",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-default-positive-size-8b5fde-20261125\\mypy02\\plan.json": "231125ab227c9c2df0cdebd707a0a8ff0116aff6afc0227269cb7e4de9b39a3f",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-default-positive-size-8b5fde-20261125\\mypy02\\result.json": "1d65db17d9d17cb251a9dfc4886586cedaabcb7690939ede197b43c97f341660",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-default-positive-size-8b5fde-20261125\\mypy02\\stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-default-positive-size-8b5fde-20261125\\mypy02\\stdout.txt": "0c37c4158c91ef55c724ba017bf6465f26018199badb08e3ff13f98acdf056c2",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-default-positive-size-8b5fde-20261125\\mypy02.py": "72aed1dd2ac6b2b4b381e1d3ed220f5417d178d07eea71f6a47b1a83f13ed99a",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-default-positive-size-8b5fde-20261125\\preservation.json": "1c7637819b076e8ebe4108fcb3f9cc77d0280058261a096506d72b2e7c8fff0d",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-default-positive-size-8b5fde-20261125\\static.py": "12c58beb1d847f4ed1b721f98d1f742cf83cc542f44b105aa1f9ad0e498d92e8",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-default-positive-size-8b5fde-20261125\\static01\\contexts\\tests\\unit\\risk\\test_market_source_event_cost.py": "05139b875259e2900a03a1b6570cf39963ad6b6535feb6a1f8e1e3f0247274fe",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-default-positive-size-8b5fde-20261125\\static01\\contexts\\tests\\unit\\service\\test_binance_capabilities.py": "504e76fc4023bc638f4e1bf7354f6b6be287bd0fe781331bfabfbf0331f4ca0c",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-default-positive-size-8b5fde-20261125\\static01\\contexts\\tests\\unit\\service\\test_native_paper_contract_prices.py": "21f6cf4c40c638d1090ab12d5236286e66ce709898fc44a4a574e02c3202f6a4",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-default-positive-size-8b5fde-20261125\\static01\\contexts\\tests\\unit\\service\\test_native_paper_service.py": "1b5b806ea4703a5ec8b871c57771608d22c8764446b976170600ef992b835bf6",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-default-positive-size-8b5fde-20261125\\static01\\contexts\\tests\\unit\\service\\test_native_paper_system_journal.py": "01b399861d234db4317beb1150c0d3a11084650808b3171b17b0aee41e6edccc",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-default-positive-size-8b5fde-20261125\\static01\\contexts\\tests\\unit\\service\\test_native_store_operating.py": "c7c58c0875304e24bca9496057faa5a477b76fcabbccef3c9e6cff1ad8d430bc",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-default-positive-size-8b5fde-20261125\\static01\\mypy-plan.json": "d1e0de06fac9868d391193b1076c13e9428889d8b9f47eb678d8749635eea63a",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-default-positive-size-8b5fde-20261125\\static01\\mypy-result.json": "6c54380328683074404963b9b80ec9f74909f25cec520817a4f78ac41b0d9ce3",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-default-positive-size-8b5fde-20261125\\static01\\mypy.stderr": "0c20bee3e260dcab51d6c1f3421aea60c9d89adf91966a9ded5e70ec3009b563",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-default-positive-size-8b5fde-20261125\\static01\\mypy.stdout": "b9ac4c76cca289e7971c448d3b2b3ff51f0f78569a52aa53fd178a7f7aa3f725",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-default-positive-size-8b5fde-20261125\\static01\\ruff.json": "493300bf33a5ff583f68c60de9e9d9418357bf7df4c40515b625ea20851aab2d",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-default-positive-size-8b5fde-20261125\\static01\\test_default_paper_execution.format.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-default-positive-size-8b5fde-20261125\\static01\\test_default_paper_execution.ruff.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-default-positive-size-8b5fde-20261125\\static01\\test_default_paper_execution.ruff.stdout": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-default-positive-size-8b5fde-20261125\\static01\\test_default_paper_full_path.format.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-default-positive-size-8b5fde-20261125\\static01\\test_default_paper_full_path.ruff.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-default-positive-size-8b5fde-20261125\\static01\\test_default_paper_full_path.ruff.stdout": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+  }
+}

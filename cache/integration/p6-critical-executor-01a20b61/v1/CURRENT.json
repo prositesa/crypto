@@ -6,7 +6,7 @@
   "coordination_ownership_commit": "dc1f9ed424307e65eb21b5a4152776a63f8f550f",
   "coordination_published_main": "c095ec6cded83268cf61ae5e586a9fce0bbe717e",
   "objective": "Complete Phase6 through real acceptance and release, continuing after the immediate custody/CorePortal path",
-  "state": "CURRENT6D296_V4_INDEPENDENT_RECOVERY_PARTIAL_FINAL2_EXPIRED_HELD_NO_AUTORETRY",
+  "state": "ORIGINAL_COREPORTAL_F99_NATIVE_RUNNING_AFTER_VERIFIED_CURRENT_CUSTODY_RELEASE",
   "target": "test",
   "target_host": "root@172.31.0.3",
   "incident_source": "12ff07ffcd71791b1d4dc32b4490254f241fb7f4",
@@ -53,7 +53,7 @@
     "1914739e38080f7b5adb452293f7a36cb5bd2c122c07cff8e1b6a0d280ac20f1",
     "a4ac74795f88966d41af3bbd2512a55f009476d965d30e22a17987cead019bce"
   ],
-  "target_still_held": true,
+  "target_still_held": false,
   "new_target_read_effect_or_native_operations": 1,
   "actual_root_one_attempt": {
     "decision_sha256": "edd61b650dd78a81605e2f4f3949c2ab90ae0b8f887fe6db968f03f64c2c132a",
@@ -1176,5 +1176,96 @@
     "remaining_count": "UNOBSERVED_NO_SUBTRACTION",
     "finalpostfacts": "UNREACHED",
     "no_more_target_actions_after_this_attempt": true
+  },
+  "latest_actual": {
+    "fixed5921_fact": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-critical-executor-01a20b61\\v1\\fixed5921-observation\\facts.json",
+    "fixed5921_fact_sha256": "1e529d76ca780213208f55100bd957f611657d92fc01e04f74ac2e6be52b5deb",
+    "actual_state": "ABSENT_AT_READ_BEFORE_AND_AFTER",
+    "no_effects": true,
+    "own_complete_beforeafter_ancestry_emitted": true,
+    "next_recovery_refusal": {
+      "decision_consumed": true,
+      "operation": {
+        "purpose": "MANUAL_ROOT_DISPOSITION_NOT_NATIVE_CASE_ACCEPTANCE",
+        "started_utc": "2026-11-25T17:05:07.017710+00:00",
+        "ended_utc": "2026-11-25T17:05:08.549915+00:00",
+        "exit": 1,
+        "source_held": true,
+        "tool_source_held": true,
+        "incident_head": "12ff07ffcd71791b1d4dc32b4490254f241fb7f4",
+        "tool_head": "53273bd3d0af12ccabe84f97cc61ba5d7d422948",
+        "witness_sha256": "ce21869ceda2e19e6638f5a64a3caf0195cca8ebff04429d9fcbd2b809a99b85",
+        "transport_codec": "stdlib-lzma-xz6-b85",
+        "transport_chars": 29755,
+        "native_invocation": "RETURNED",
+        "native_template_sha256": "eb93b3d08d4abd4abd4c5fef56cd958757ac4d7b247d7dd754512a0448cbe0fc",
+        "assembled_payload_sha256": "df99c6936ce71f40c9854cd6a7a35f53bdb50a07d97c88587ff579500e60756e",
+        "native_case_or_phase_GREEN": false,
+        "error_type": null
+      },
+      "refusal": {
+        "error": "ROOT_PROCESS_SINCE_CASE_UNRESOLVED",
+        "error_type": "ValueError",
+        "failed_phase": "PRECHECK",
+        "historical_debt_elapsed_ns": null,
+        "namespace_progress": {
+          "all_required_directory_syncs_confirmed": false,
+          "confirmed_directory_syncs": 0,
+          "confirmed_mutation_return_lower_bound": 0,
+          "in_flight": "NONE",
+          "pending_durability": false
+        },
+        "namespace_removed": false,
+        "no_prefix_or_DATA_effects_in_this_recovery": true,
+        "phase": "PARTIAL_OR_REFUSED",
+        "previous_cleanup_unconfirmed": true,
+        "purpose": "EXPLICIT_FAILED_CASE_DISPOSITION_NOT_CASE_GREEN",
+        "run": "DIAG-P6-CORE-PORTAL-12FF-TEST-20261125--role-6d296398fd7ef79c581bee7a8cd9b5c7",
+        "uncertainty": "PRESENT"
+      },
+      "actual_process": {
+        "gid": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "pgid": 5937,
+        "pid": 5937,
+        "pidfd_terminal": false,
+        "ppid": 69,
+        "session": 5937,
+        "start_ticks": 36023869,
+        "uid": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "namespace_still_held": true,
+      "prior_pending_durability_remains": true,
+      "archive": {
+        "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\RECOVER-P6-CORE-PORTAL-12FF-6D296-AFTER5921-20261125.zip",
+        "sha256": "e9cf166943137c234072071a18c713a4ca1a6186cf725d8ab38ddeedbd81c7a7"
+      },
+      "archive_unique_crc_allbytes_verified": true,
+      "archive_members": 11,
+      "no_prefix_DATA_or_namespace_effects": true,
+      "no_automatic_retry": true
+    },
+    "historical_association": "5937 exactly matches prior read W ancestry, no infrastructure assumption/exemption"
+  },
+  "next_action": "Consume original job terminal/source/archive/cleanup and first real failure, then E2E/whole-phase obligations",
+  "completion_target": "2026-11-25 Asia/Riyadh; full Phase6 closure and official deploy, no guard/acceptance waiver",
+  "repeated_work_steering": "Critical path only; reuse GREEN; no packet/review ceremony before actual fact",
+  "latest_actual_cleanup": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-12ff-custody-01a20b61\\v5-distinct-current-recovery\\ACTUAL-OWNREAD-OUTCOME.json",
+  "latest_actual_cleanup_sha256": "241a3f66909d2c13191f5f167fa2802da03fd33c14ff91626c2654c768ff412c",
+  "current_native": {
+    "label": "DIAG-P6-CORE-PORTAL-F99D-TEST-20261125",
+    "session": 90149,
+    "head": "f99d808823af9dee0fb42087750a4c61468a75c6",
+    "build_head": "2d850c3e4bd4969f5de2d05129fb5c458cdfa300",
+    "receipt": "STARTED_NOT_TERMINAL"
   }
 }

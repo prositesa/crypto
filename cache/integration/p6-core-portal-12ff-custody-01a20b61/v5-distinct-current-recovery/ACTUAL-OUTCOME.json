@@ -1,0 +1,71 @@
+{
+  "decision_consumed": true,
+  "operation": {
+    "purpose": "MANUAL_ROOT_DISPOSITION_NOT_NATIVE_CASE_ACCEPTANCE",
+    "started_utc": "2026-11-25T16:51:44.918275+00:00",
+    "ended_utc": "2026-11-25T16:51:46.707577+00:00",
+    "exit": 1,
+    "source_held": true,
+    "tool_source_held": true,
+    "incident_head": "12ff07ffcd71791b1d4dc32b4490254f241fb7f4",
+    "tool_head": "53273bd3d0af12ccabe84f97cc61ba5d7d422948",
+    "witness_sha256": "9ef245a44c1e6c6f7627de3b50a7ab1ab2966c66427e4b80b351104a4c1f499f",
+    "transport_codec": "stdlib-lzma-xz6-b85",
+    "transport_chars": 29755,
+    "native_invocation": "RETURNED",
+    "native_template_sha256": "eb93b3d08d4abd4abd4c5fef56cd958757ac4d7b247d7dd754512a0448cbe0fc",
+    "assembled_payload_sha256": "bc437aedfdc34b7e1a108733c91888365bbc10ace75c97dee327f17e9bdb7084",
+    "native_case_or_phase_GREEN": false,
+    "error_type": null
+  },
+  "refusal": {
+    "error": "ROOT_PROCESS_SINCE_CASE_UNRESOLVED",
+    "error_type": "ValueError",
+    "failed_phase": "PRECHECK",
+    "historical_debt_elapsed_ns": null,
+    "namespace_progress": {
+      "all_required_directory_syncs_confirmed": false,
+      "confirmed_directory_syncs": 0,
+      "confirmed_mutation_return_lower_bound": 0,
+      "in_flight": "NONE",
+      "pending_durability": false
+    },
+    "namespace_removed": false,
+    "no_prefix_or_DATA_effects_in_this_recovery": true,
+    "phase": "PARTIAL_OR_REFUSED",
+    "previous_cleanup_unconfirmed": true,
+    "purpose": "EXPLICIT_FAILED_CASE_DISPOSITION_NOT_CASE_GREEN",
+    "run": "DIAG-P6-CORE-PORTAL-12FF-TEST-20261125--role-6d296398fd7ef79c581bee7a8cd9b5c7",
+    "uncertainty": "PRESENT"
+  },
+  "actual_process": {
+    "gid": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "pgid": 5921,
+    "pid": 5921,
+    "pidfd_terminal": false,
+    "ppid": 69,
+    "session": 5921,
+    "start_ticks": 35926145,
+    "uid": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "namespace_still_held": true,
+  "prior_pending_durability_remains": true,
+  "archive": {
+    "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\RECOVER-P6-CORE-PORTAL-12FF-6D296-R2-20261125.zip",
+    "sha256": "07a5a4831f4a2b7abf81b5327efc63359c3e28bf319826d880fb3aaab172b7f4"
+  },
+  "archive_unique_crc_allbytes_verified": true,
+  "archive_members": 11,
+  "no_prefix_DATA_or_namespace_effects": true,
+  "no_automatic_retry": true
+}

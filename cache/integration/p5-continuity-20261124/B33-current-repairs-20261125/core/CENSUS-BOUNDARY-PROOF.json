@@ -1,0 +1,11 @@
+{
+  "root_decision": "D-P5-READONLY-CENSUS-AFTER-STARTUP-GRADE-20261125",
+  "original_census_source": "async def physical_census(\n    case: InitialCase,\n) -> tuple[\n    object,\n    tuple[tuple[object, ...], ...],\n    tuple[tuple[object, ...], ...],\n    tuple[tuple[object, ...], ...],\n]:\n    return await case.paper.owner.run(\n        lambda writer: (\n            AuditLog(writer, case.paper.owner.clock).verify(),\n            tuple(\n                writer.query(\"SELECT seq,kind,event_id,audit_seq FROM event_outbox ORDER BY seq\")\n            ),\n            tuple(writer.query(\"SELECT * FROM paper_order\")),\n            tuple(writer.query(\"SELECT * FROM paper_fill\")),\n        )\n    )\n",
+  "observed_original_delta": "AuditHead16->17/hash changed; all12 event_outbox rows identical, paper_order/fill empty and identical. Actual startup row action was not dumped by original failure.",
+  "source_boundary": "_same_actual_sqlite_store closes oldStore, then actual ExecutionStoreRuntime.open_paper synchronously appends SQLITE_STARTUP_GRADE before yielding reopened inputs. Old census was after old teardown but before that next genuine Writer startup.",
+  "new_boundary": "new helper runs on reopened paper Writer BEFORE _reopen_actual_economic_case/load/replay; verifies original audit anchor/full valid chain and actual strict startup-grade record, unchanged outbox/order/fill. Entire exact fresh census, including new AuditHead, stays the unchanged readonly restore assertion.",
+  "new_runtime_proof": "UNRUN. Prepared assertions must prove the actual action/context/payload/link at official Root runtime, not inferred as +1.",
+  "all_original_money_root_machine_unknown_and_source_read_refusal_assertions_held": true,
+  "unexpected_audit_actions_still_fail": true,
+  "production_SQLITE_STARTUP_GRADE_unchanged": true
+}

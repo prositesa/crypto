@@ -1,5 +1,7 @@
 # Mistakes ledger: what went wrong, what it cost, what now prevents it
 
+- 2026-11-25 / P6 current disposition: independent full read caught nonexistent RemovalProgress before any open; corrected only to actual NamespaceProgress and the real assembled old/new call control now passes. Separately a repeated pytest configuration-location mistake caused raw R1 CacheWarning RED; R2 same config under /work passed, and a mechanical pre-freeze argv guard plus missing-c negative now prevents recurrence. No warnings disabled, deadlines changed, or Root positive claimed.
+
 - 2026-11-25 / P6 nested public read: independent review f17bb0a6 found a fresh inner2s reset after the outer2s began. Corrected only the timer API/composition and ownership in new V2; all other probe definitions inverse-AST held. A real natural-expiry/pipe Linux causal control is the automated guard, actual GREEN1 /2.044s, archive4bc648 /8CRC /CLEAN12ff /owned cleanup; no after-only refusal, budget extension or target read.
 
 

@@ -1,5 +1,7 @@
 # Lessons (moved verbatim from AGENTS.md on 2026-11-20)
 
+- CACHE workflow composition (2026-11-25): read the actual exported constructor before wiring modules; use an assembled real Linux profile-refusal control to distinguish a missing API from genuine guard refusal before open. For pytest selectors in external CACHE, validate the actual argv has the original /work/pyproject.toml configuration before freeze; an errno30 cache failure is not a subject pass.
+
 - Nested read deadlines (2026-11-25): pass the original active timer through every nested read/loop. Starting a fresh inner horizon and refusing only afterward does not preserve the parent resource budget. Borrowed descriptors remain owned by the caller. V2 uses the same timerfd; the genuine Linux natural-expiry and pipe control guards this boundary. Original OPEN1 and runtime limits remain explicit.
 
 

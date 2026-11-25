@@ -62,11 +62,10 @@ def test_actual_worker_endpoints_follow_reap_drain_and_fd_retirement(
     """Worker output/pair metadata are DATA; fork, group, selector, reap and FDs are real."""
     script = tmp_path / "portal_tls.py"
     script.write_text(
-        "import time\n"
+        "import json,time\n"
         + (f"time.sleep({WAIT_S!r})\n" if cancel else "")
-        + 'print(\'{"sha256":"'
-        + "0" * 64
-        + '","not_after_ns":1}\')\n',
+        + 'print(json.dumps({"sha256":"0"*64,"not_after_ns":1},'
+        + 'sort_keys=True,separators=(",",":")))\n',
         encoding="ascii",
     )
     view = _View()

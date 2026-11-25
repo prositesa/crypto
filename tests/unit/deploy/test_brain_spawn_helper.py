@@ -56,6 +56,7 @@ from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.brain.fakecli import behaviour_of, read_observation, write_fake
 from tests.unit.brain.test_wire import call_request
 from tests.unit.deploy import brain_credential_audit as credential_audit
+from tests.unit.deploy import brain_process_controls as process_controls
 from tests.unit.deploy import brain_security_controls as security
 from tests.unit.deploy import brain_signin_controls as signin_controls
 from tests.unit.deploy.brain_call_scenarios import (
@@ -2671,7 +2672,15 @@ def _b6_stage_profile(
         with launcher.open("xb") as stream:
             stream.write(b"B6 synthetic invalid executable image\n")
     else:
-        chosen = behaviour_of(ProviderId.CLAUDE_CLI, scenario)
+        fixture_scenario = "S01" if scenario in process_controls.CONTROL_IDS else scenario
+        chosen = behaviour_of(ProviderId.CLAUDE_CLI, fixture_scenario)
+        if scenario in process_controls.CONTROL_IDS:
+            binary_dir = binary_dir / scenario.lower()
+            binary_dir.mkdir(mode=0o755)
+        if scenario == process_controls.GRANDCHILD:
+            chosen["grandchild_setsid"] = True
+        elif scenario == process_controls.STDERR:
+            chosen["stderr_flood_bytes"] = process_controls.FLOOD_BYTES
         if scenario == "S20":
             chosen.update(ignore_sigterm=True, rss_allocate_bytes=RSS_ALLOCATION_BYTES)
         elif scenario == "S21":
@@ -2679,7 +2688,7 @@ def _b6_stage_profile(
         launcher = write_fake(
             binary_dir,
             ProviderId.CLAUDE_CLI,
-            scenario,
+            fixture_scenario,
             observe=observation,
             behaviour=chosen,
             public_canaries=public_canaries,
@@ -2716,10 +2725,15 @@ def prepare_case(
     manufactured here. Its source archive must contain the original driver/corpus.
     """
     assert os.getresuid() == (0, 0, 0)
-    assert scenario in (*REGULAR_CALL_SCENARIOS, *PROCESS_SPECIAL_SCENARIOS)
+    assert scenario in (
+        *REGULAR_CALL_SCENARIOS,
+        *PROCESS_SPECIAL_SCENARIOS,
+        *process_controls.CONTROL_IDS,
+    )
+    fixture_scenario = "S01" if scenario in process_controls.CONTROL_IDS else scenario
     expected = (
-        regular_fixture(scenario)
-        if scenario in REGULAR_CALL_SCENARIOS
+        regular_fixture(fixture_scenario)
+        if scenario in (*REGULAR_CALL_SCENARIOS, *process_controls.CONTROL_IDS)
         else process_fixture(scenario)
     )
     account = request.account_id
@@ -2824,7 +2838,7 @@ class NoAttestation:
 class _B6AttestServer(AttestServer):
     """Own the actual original handlers until their real cleanup/slot release ends."""
 
-    def __init__(
+    def __init__(  # noqa: PLR0913 -- Original owners plus one bounded observation port.
         self,
         profiles: ProfileTable,
         slots: SlotPool,
@@ -2834,6 +2848,7 @@ class _B6AttestServer(AttestServer):
         frame_timeout_ms: int,
         status: HelperStatusExecution | None = None,
         signin: SignInRelay | None = None,
+        process_observation: dict[str, object] | None = None,
     ) -> None:
         super().__init__(
             profiles,
@@ -2846,6 +2861,27 @@ class _B6AttestServer(AttestServer):
         )
         self.connections: set[asyncio.Task[None]] = set()
         self.admission_codes: list[str] = []
+        self.process_observation = process_observation
+
+    async def _reply(self, call: BoundCall) -> tuple[bytes, int | None]:
+        reply = await super()._reply(call)
+        try:
+            if self.process_observation is not None:
+                payload, descriptor = reply
+                assert descriptor is not None
+                self.process_observation["call_output"] = process_controls.reply_observation(
+                    payload, descriptor
+                )
+        except BaseException as primary:
+            # Until the original caller receives the tuple, this producer owns the FD.
+            descriptor = reply[1]
+            if descriptor is not None:
+                try:
+                    os.close(descriptor)
+                except OSError as cleanup:
+                    raise primary from cleanup
+            raise
+        return reply
 
     async def _refuse_admission(
         self, writer: asyncio.StreamWriter, profile: LaunchProfile, code: PreSpawnCode
@@ -2923,6 +2959,7 @@ async def attestd_worker(
             slots,
             execution=execution,
             attestation=NoAttestation(),
+            process_observation=observation if case.scenario == process_controls.STDERR else None,
             frame_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
         )
     endpoint = await server.start(listener)
@@ -2984,7 +3021,22 @@ async def runner_worker(
     clock_reads["before_run_utc_ns"] = clock.now_utc_ns()
     result = await runner.run(case.request, run_dir=Path("/run/brain/composed-b6"))
     clock_reads["after_run_utc_ns"] = clock.now_utc_ns()
-    if case.scenario in REGULAR_CALL_SCENARIOS:
+    if case.scenario == process_controls.STDERR:
+        expected_stop = process_fixture("S21")
+        assert isinstance(result, BrainCallResult)
+        assert result.reason == expected_stop.expect_reason
+        assert result.detail_code == expected_stop.expect_detail
+        assert result.output_json is None
+        assert result.output_sha256 is None
+        assert result.stderr_sha256 == process_controls.STDERR_SHA256
+        assert (
+            clock_reads["before_run_utc_ns"]
+            <= result.started_utc_ns
+            <= result.received_utc_ns
+            <= clock_reads["after_run_utc_ns"]
+            <= case.request.deadline_utc_ns
+        )
+    elif case.scenario in (*REGULAR_CALL_SCENARIOS, process_controls.GRANDCHILD):
         assert_regular_result(case.expected, result, clock_reads)
     else:
         assert_process_result(case.expected, result, clock_reads)
@@ -3088,6 +3140,7 @@ def helper_connection(
         "S19": {"CANCELLED"},
         "S20": {"RSS_LIMIT"},
         "S21": {"CANCELLED"},
+        process_controls.STDERR: {"CANCELLED", "EXITED"},
     }.get(case.scenario, {"EXITED", "CANCELLED"} if case.scenario == "S09" else {"EXITED"})
     assert result.reason in reasons
     if case.scenario == "S20":
@@ -3097,7 +3150,9 @@ def helper_connection(
         assert ended == (expected.exit_code if expected.signal is None else -expected.signal)
     assert not any(fixture.runs.iterdir())
     seen = read_observation(case.observation)
-    assert seen["scenario"] == case.scenario
+    assert seen["scenario"] == (
+        "S01" if case.scenario in process_controls.CONTROL_IDS else case.scenario
+    )
     assert seen["fds"] == [0, 1, 2]
     assert seen["cwd_empty"] is True
     assert seen["stdin_sha256"] == hashlib.sha256(case.rendered.prompt).hexdigest()
@@ -3279,7 +3334,15 @@ def _b6_worker(  # noqa: C901, PLR0912, PLR0915 -- Fixed original native worker/
     try:
         with security.worker_debug(), audit if audit is not None else contextlib.nullcontext():
             if role == "attestd":
-                asyncio.run(serve())
+                draining = (
+                    process_controls.DrainObservation()
+                    if isinstance(case, CorpusCase) and case.scenario == process_controls.STDERR
+                    else None
+                )
+                with draining if draining is not None else contextlib.nullcontext():
+                    asyncio.run(serve())
+                if draining is not None:
+                    attester_observation["drain"] = draining.report()
                 result: dict[str, object] = {"retired": True, **attester_observation}
             elif role == "proc-attacker":
                 assert os.getresuid() == (1131, 1131, 1131)
@@ -3359,9 +3422,15 @@ def _b6_worker(  # noqa: C901, PLR0912, PLR0915 -- Fixed original native worker/
                     result_scan = security.serialize_result_read(result, case.public_canaries)
                     result["result_scan"] = result_scan
                 else:
-                    value = asyncio.run(
-                        runner_worker(case, clock_reads=clock_reads, ready=ready_pipe)
+                    reading = (
+                        process_controls.SealedReadObservation()
+                        if case.scenario == process_controls.STDERR
+                        else None
                     )
+                    with reading if reading is not None else contextlib.nullcontext():
+                        value = asyncio.run(
+                            runner_worker(case, clock_reads=clock_reads, ready=ready_pipe)
+                        )
                     actual_result = (
                         value.model_dump(mode="json")
                         if isinstance(value, BrainCallResult)
@@ -3372,6 +3441,10 @@ def _b6_worker(  # noqa: C901, PLR0912, PLR0915 -- Fixed original native worker/
                     )
                     result = regular_result_summary(value, clock_reads)
                     result["result_scan"] = result_scan
+                    if reading is not None:
+                        assert isinstance(value, BrainCallResult)
+                        result["sealed_read"] = reading.report()
+                        result["stderr_sha256"] = value.stderr_sha256
         if audit is not None:
             result["credential_audit"] = audit.summary()
         encoded = json.dumps(result, sort_keys=True, separators=(",", ":")).encode("ascii")
@@ -3603,6 +3676,7 @@ def _native_composed_security_case(  # noqa: C901, PLR0912, PLR0915 -- One origi
         *STATUS_SCENARIOS,
         *signin_controls.SIGNIN_SCENARIOS,
         signin_controls.SIGNIN_TTL_SCENARIO,
+        *process_controls.CONTROL_IDS,
         "S16",
     )
     budget = S18_REQUEST_BUDGET_MS if scenario == "S18" else FUNCTIONAL_JOURNAL_WAIT_MS
@@ -3792,7 +3866,16 @@ def _native_composed_security_case(  # noqa: C901, PLR0912, PLR0915 -- One origi
             case.profiles,
             SystemClock(),
         )
-        with security.root_debug(log_fds["root"]), root_audit:
+        process_root = (
+            process_controls.RootProcessObservation(helper, scenario)
+            if scenario in {process_controls.GRANDCHILD, "S20"}
+            else None
+        )
+        with (
+            security.root_debug(log_fds["root"]),
+            root_audit,
+            process_root if process_root is not None else contextlib.nullcontext(),
+        ):
             if isinstance(case, signin_controls.SignInCase):
                 image = _b6_signin_connection(case, connection, fixture)
             elif isinstance(case, StatusCase):
@@ -3825,7 +3908,7 @@ def _native_composed_security_case(  # noqa: C901, PLR0912, PLR0915 -- One origi
             attester_data.pop("credential_audit"),
             runner_data.pop("credential_audit"),
         ]
-        if not isinstance(case, signin_controls.SignInCase):
+        if not isinstance(case, signin_controls.SignInCase) and scenario != process_controls.STDERR:
             assert attester_data == {}
         result: dict[str, object] = {
             "scenario": scenario,
@@ -3897,6 +3980,28 @@ def _native_composed_security_case(  # noqa: C901, PLR0912, PLR0915 -- One origi
             result["core_cancel"] = core_data
         if resources is not None:
             result["resource_preflight"] = resources
+        if scenario == "S20":
+            assert process_root is not None
+            result["term_escalation"] = process_root.report()
+        if scenario in process_controls.CONTROL_IDS:
+            assert seen is not None
+            result["control_id"] = scenario
+            result["fixture_scenario"] = seen["scenario"]
+            if scenario == process_controls.GRANDCHILD:
+                assert process_root is not None
+                grandchild = seen["grandchild"]
+                assert isinstance(grandchild, dict)
+                process_root.verify_final_orphan(grandchild)
+                root_observation = process_root.report()
+                result["grandchild_cleanup"] = root_observation
+            else:
+                result["stderr_flood"] = {
+                    "configured_attempt_bytes": process_controls.FLOOD_BYTES,
+                    "writer_total_bytes": None,
+                    "writer_completion": "UNOBSERVED_NOT_CLAIMED",
+                    "attestd": attester_data,
+                    "runner_sealed_read": runner_data.pop("sealed_read"),
+                }
         result["security"] = _b6_collect_security(
             public_canaries,
             proc_probe,

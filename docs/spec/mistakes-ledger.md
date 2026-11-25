@@ -2346,3 +2346,8 @@ Actual OLD328696 control RED1/44.27s (archiveb713b173) stored its original Write
 ### 2026-11-25 — Match an exception group using the locked pytest message contract
 
 The same old RED's real cleanup exposed a second mask: str(BaseExceptionGroup) appends the subexception count, while locked pytest9.1.1 _check_match uses stringify_exception(include_subexception_msg=False), which selects group.message. Expected cleanup regex now chooses only group.message for BaseExceptionGroup, retaining ordinary str(error), pytest.raises(type(error)), caught.value is error and original teardown. Wheel37a86b45 source and original mask are retained, not suppressed; no repeat of the already-proved old cycle is needed.
+
+
+### 2026-11-25 — Bind the measured retirement repair to exact source and full importer scope
+
+Actual bd1e8c Runtime physical-join/pytest-group-match successor is byte-exact to Rootef32, preserves d9/all8 old controls/Store/other source, and passes strict static2 plus full official frozenPG (tool B8/Aempty, archive541510de). Broad importer selection is required static evidence, not a runtime pass. Root must run the changed causal control and coherent combined SourceReuse controls/review; no replay of already-proved old b713 cycle or attribution from unrelated idle-thread stacks. Keep every physical/full-lifetime join, original error object and unresolved debt visible;5s6s remain genuine consumer requirements. Source push GitHub5002ab82c9f was preserved and only the exact verified push retried successfully.

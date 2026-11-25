@@ -969,6 +969,7 @@ print("PROTECTED_AUXILIARY_IMPORTS_CONFIRMED_NO_ROOT_CONTROLS_CALLED")
         text=True,
         encoding="utf-8",
         timeout=FUNCTIONAL_JOURNAL_WAIT_MS / 1000,
+        start_new_session=True,
         check=False,
     )
     assert result.returncode == 0, result.stderr

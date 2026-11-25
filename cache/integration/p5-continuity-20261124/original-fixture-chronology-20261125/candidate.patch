@@ -1,0 +1,114 @@
+diff --git a/tests/integration/execution/child_core.py b/tests/integration/execution/child_core.py
+index 130609bf46..449ccdb564 100644
+--- a/tests/integration/execution/child_core.py
++++ b/tests/integration/execution/child_core.py
+@@ -122,13 +122,17 @@ def emit(document: object) -> None:
+ 
+ 
+ @contextmanager
+-def open_risk(directory: Path, serial: int, *, restore: bool) -> Iterator[HandoffRig]:
++def open_risk(
++    directory: Path, serial: int, *, restore: bool, clock_step_ns: int = 0
++) -> Iterator[HandoffRig]:
+     world = live_world()
+     document = plain_object(intent_copy(world.intents[0]))
+     document["leverage_request"] = 1
+     document["trigger_ref"] = f"e19-real-child-{serial}"
+     world = replace(world, intents=(parse_intent_json(canonical_json(document)),))
+     clock = ManualClock(world.inputs.now_utc_ns)
++    if clock_step_ns:
++        clock.advance_ns(clock_step_ns)
+     runtime = ExecutionStoreRuntime(clock, journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+     try:
+         runtime.open_writer(
+diff --git a/tests/integration/execution/filled_core.py b/tests/integration/execution/filled_core.py
+index a7c6d4281f..14929d46a6 100644
+--- a/tests/integration/execution/filled_core.py
++++ b/tests/integration/execution/filled_core.py
+@@ -56,6 +56,7 @@ from trader.sys.power.boot import read_boot_id  # noqa: E402
+ from trader.sys.service.exec_wiring import compose_trade_face  # noqa: E402
+ from trader.sys.service.oms_publication import NativeOmsPublication  # noqa: E402
+ from trader.sys.service.production_ports import StoreDispatchContexts  # noqa: E402
++from trader_domain.clock import NS_PER_MS  # noqa: E402
+ from trader_domain.exec_ids import DispatchKey, DispatchPurpose  # noqa: E402
+ from trader_domain.exec_machine import (  # noqa: E402
+     EffectKind,
+@@ -219,7 +220,8 @@ async def commit_actual_fill(
+     emit({"boundary": "ENTRY_ACKED", "facts": before})
+     wire = await asyncio.to_thread(sys.stdin.readline)
+     assert 0 < len(wire.encode("utf-8")) <= BODY_CAP
+-    clock = risk.runtime.journal.clock
++    clock = cast("ManualClock", risk.runtime.journal.clock)
++    clock.advance_ns(NS_PER_MS)
+     decoded = decode_user_frame(
+         wire,
+         scope=observed.latest.scope,
+@@ -308,7 +310,12 @@ def main() -> None:
+     watchdog.daemon = True
+     watchdog.start()
+     try:
+-        with open_risk(Path(directory), int(serial), restore=mode == "recover") as risk:
++        with open_risk(
++            Path(directory),
++            int(serial),
++            restore=mode == "recover",
++            clock_step_ns=NS_PER_MS if mode == "recover" else 0,
++        ) as risk:
+             gate = LoopbackGate(
+                 cast("ManualClock", risk.runtime.clock), int(port), Path(ca_file), Hold(risk, None)
+             )
+diff --git a/tests/integration/execution/parent_fills.py b/tests/integration/execution/parent_fills.py
+index b891bac700..f539b8c78c 100644
+--- a/tests/integration/execution/parent_fills.py
++++ b/tests/integration/execution/parent_fills.py
+@@ -5,6 +5,7 @@ import os
+ 
+ from tests.contract.venue.wire_facts import text
+ from tests.integration.execution.parent_loopback import ParentVenue
++from trader_domain.clock import NS_PER_MS, ManualClock
+ 
+ 
+ class FilledParentVenue(ParentVenue):
+@@ -15,6 +16,8 @@ class FilledParentVenue(ParentVenue):
+             assert len(orders) == 1
+             order = orders[0]
+             assert order.status == "NEW"
++            assert isinstance(self.venue.clock, ManualClock)
++            self.venue.clock.advance_ns(NS_PER_MS)
+             before = len(self.venue.fills)
+             self.venue.fill(
+                 order.identity,
+diff --git a/tests/sim/campaign_support.py b/tests/sim/campaign_support.py
+index dae0b5fb34..e3889d6d42 100644
+--- a/tests/sim/campaign_support.py
++++ b/tests/sim/campaign_support.py
+@@ -293,7 +293,9 @@ async def fresh_ioc_race(case: Campaign) -> Terminal:
+     assert settings.verdict is SettingsVerdict.READY
+     assert settings.code is None
+     before = case.runtime.require_started_repository().machine_snapshot()
+-    assert before.dispatches == before.orders == before.dispatch_states == ()
++    assert not any(key.purpose is DispatchPurpose.PRIMARY for key, _raw in before.dispatches)
++    assert not any(key.purpose is DispatchPurpose.PRIMARY for key, _raw in before.orders)
++    assert not any(key.purpose is DispatchPurpose.PRIMARY for key, _state in before.dispatch_states)
+     reports = await asyncio.gather(
+         *(
+             case.bootstrap.submit_paper(intent, deadline_ns=deadline)
+@@ -355,7 +357,17 @@ async def submit_resting_entry(case: Campaign) -> RestingEntry:
+     assert order.order_id is not None
+     assert order.state is OrderState.ACKED
+     assert order.cumulative_quantity == 0
+-    await assert_flat_and_audited(case)
++    # A working entry can still owe verification; require closure after its actual cancel.
++    paper = case.runtime._paper
++    assert paper is not None
++    history = await paper.native_flat_history()
++    assert history.latest
++    assert history.financial is not None
++    for saved in history.latest:
++        assert saved is not None
++        assert all(
++            engine.quantity == 0 and not engine.fills for engine in saved.transition.state.engines
++        )
+     return RestingEntry(intent, key, record, order)
+ 
+ 

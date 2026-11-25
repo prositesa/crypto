@@ -1,0 +1,74 @@
+{
+  "config": {
+    "head": "1e6f87ffb159c86f469078005bc1a1f0fac01608",
+    "context_reference": "f0889d90ded887f698960fea8edbcf5a1926bc21",
+    "source": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO",
+    "test_sha256": "09cf1184c0b376addea4c4b0f24f5af615bc46755e6df918f7fc573f2692e8f4",
+    "review_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-closure-20261123\\review\\p5-financial-1e6f87.json",
+    "review_sha256": "f2492f5e79c262720d73e0b22111a9edbda0de34039118e9f11e48498f4eb387",
+    "review_scope_note": "SAME actualjoinedC0/f2492, F1-F4closed. Only four original failed/newly fixed controls; no unchanged GREEN optional reruns. Full official static tool selects B55/A46, still UNRUN and not replaced by this diagnostic. Native old5s still RED, no blind native rerun before changed relevant cause.",
+    "pg_result": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-continuity-20261124\\integrated-p5-current\\PG-P5-ACTUAL-ENTRY-CANCEL-1e6f87\\result.json",
+    "expected_source_changes": [
+      "src/trader/adapters/paper/venue.py",
+      "src/trader/risk/native_paper.py",
+      "src/trader/store/repos/paper_risk.py",
+      "src/trader/sys/service/paper_entry_cancel.py",
+      "src/trader/sys/service/paper_execution.py",
+      "src/trader/sys/service/paper_financial_source.py",
+      "src/trader/sys/service/paper_order_records.py"
+    ],
+    "expected_test_changes": [
+      "tests/integration/execution/child_core.py",
+      "tests/integration/execution/filled_core.py",
+      "tests/integration/execution/parent_fills.py",
+      "tests/sim/campaign_support.py"
+    ],
+    "label": "DIAG-P5-ACTUAL-ENTRY-CANCEL-1e6f87-FAILED4-B",
+    "target": "x86",
+    "nodes": [
+      "tests/sim/test_campaign_rc.py::test_rc_ft20_twenty_fresh_concurrent_submits_create_one_physical_primary",
+      "tests/sim/test_campaign_rc.py::test_rc_ft28_external_depth_gap_refuses_entry_without_any_dispatch",
+      "tests/sim/test_campaign_ex.py::test_ex_t18_closed_market_gate_cancels_own_resting_entry_by_id",
+      "tests/integration/execution/test_filled_kill.py::test_actual_parent_fill_committed_full_survives_real_sigkill_before_protection"
+    ]
+  },
+  "config_sha256": "2f0244650770f1f63873cf8eff1cc7fd6aee76cdf64f259cc85bb392b7cae155",
+  "head": "1e6f87ffb159c86f469078005bc1a1f0fac01608",
+  "label": "DIAG-P5-ACTUAL-ENTRY-CANCEL-1e6f87-FAILED4-B",
+  "target": "x86",
+  "before": {
+    "utc": "2026-11-25T20:45:28Z",
+    "head": "1e6f87ffb159c86f469078005bc1a1f0fac01608",
+    "tree": "f1473baf01d3089a4fa419e190f8602f0291e25d",
+    "detached": true,
+    "status_porcelain": [],
+    "tracked_files": 2728,
+    "tracked_index_sha256": "1daff9a3675e4d24bbd543663f5b3f9ad9ea30156a9f8e938fc6e34c33f1259c"
+  },
+  "source": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO",
+  "source_state": {
+    "utc": "2026-11-25T20:45:14Z",
+    "head": "1e6f87ffb159c86f469078005bc1a1f0fac01608",
+    "tree": "f1473baf01d3089a4fa419e190f8602f0291e25d",
+    "detached": false,
+    "status_porcelain": [],
+    "tracked_files": 2728,
+    "tracked_index_sha256": "1daff9a3675e4d24bbd543663f5b3f9ad9ea30156a9f8e938fc6e34c33f1259c"
+  },
+  "source_code_equals_frozen_head": true,
+  "frozen": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P5-ACTUAL-ENTRY-CANCEL-1e6f87-FAILED4-B",
+  "tools": {
+    "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\qualify.py": "50c090b87961a9316973973c723ccec509547ec99db4bb364457ba24c5ad6144",
+    "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\pregate.py": "15fdb4338dc02e17cba0b00d64136e00f155c1128cb9985a9556f00923d093cc",
+    "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\run_with_receipt.py": "379f315c7b9e48f7474166dace0b93d35c2c16c32ac22312f81b2e899151aec0"
+  },
+  "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+  "node": "tests/unit/service/test_native_paper_fill_protection.py::test_delayed_fill_reaches_durable_cover_or_flat",
+  "nodes": [
+    "tests/sim/test_campaign_rc.py::test_rc_ft20_twenty_fresh_concurrent_submits_create_one_physical_primary",
+    "tests/sim/test_campaign_rc.py::test_rc_ft28_external_depth_gap_refuses_entry_without_any_dispatch",
+    "tests/sim/test_campaign_ex.py::test_ex_t18_closed_market_gate_cancels_own_resting_entry_by_id",
+    "tests/integration/execution/test_filled_kill.py::test_actual_parent_fill_committed_full_survives_real_sigkill_before_protection"
+  ],
+  "router_reason": "Root-authorized exact-source changed controls or before/after performance measurement with actual router load. Explicit source/test delta pinned; original5s/6s and bounded observer overhead NOT_ISOLATED. No phase/native qualification."
+}

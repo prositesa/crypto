@@ -1,0 +1,38 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/service/test_default_ca_native_controls.py::test_public_report_real_atomic_replace_discards_closed_old_snapshot tests/unit/service/test_default_ca_native_controls.py::test_public_report_replacement_never_retries_invalid_metadata tests/unit/service/test_default_ca_native_controls.py::test_public_report_replacement_close_failure_is_not_a_retry_event
+........F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/service/test_default_ca_native_controls.py::test_public_report_replacement_close_failure_is_not_a_retry_event", "kind": "failed", "fingerprint": "3e50fd8b17d3bdb13cf86c4c4535697ed1d07dfc99a2b76c720630eabbd989e7", "lines": ["E   tests.unit.service.default_ca_native_controls.NativeControlRefusedError: DEFAULT_CA_NATIVE_RETIREMENT_UNCONFIRMED"]}
+                                                                [100%]
+=================================== FAILURES ===================================
+______ test_public_report_replacement_close_failure_is_not_a_retry_event _______
+  | ExceptionGroup: default CA native cleanup (1 sub-exception)
+  +-+---------------- 1 ----------------
+    | Traceback (most recent call last):
+    |   File "/work/tests/unit/service/default_ca_native_controls.py", line 75, in close_all
+    |     action()
+    |     ~~~~~~^^
+    |   File "/work/tests/unit/service/default_ca_native_controls.py", line 198, in <lambda>
+    |     close_all((lambda: os.close(descriptor),), sys.exception())
+    |                        ~~~~~~~~^^^^^^^^^^^^
+    |   File "/work/tests/unit/service/test_default_ca_native_controls.py", line 684, in close_report
+    |     raise failed_close
+    | OSError: declared actual FD close-result uncertainty
+    +------------------------------------
+
+The above exception was the direct cause of the following exception:
+tests/unit/service/test_default_ca_native_controls.py:689: in test_public_report_replacement_close_failure_is_not_a_retry_event
+    control._read_public(report, os.getuid(), 0o644)
+tests/unit/service/default_ca_native_controls.py:198: in _read_public
+    close_all((lambda: os.close(descriptor),), sys.exception())
+tests/unit/service/default_ca_native_controls.py:83: in close_all
+    raise NativeControlRefusedError("DEFAULT_CA_NATIVE_RETIREMENT_UNCONFIRMED") from debt
+E   tests.unit.service.default_ca_native_controls.NativeControlRefusedError: DEFAULT_CA_NATIVE_RETIREMENT_UNCONFIRMED
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_default_ca_native_controls.py::test_public_report_replacement_close_failure_is_not_a_retry_event
+1 failed, 8 passed in 0.55s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-25T20:49:56.270202+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 77952, "steps": {"snapshot": {"exit": 0, "seconds": 80.6, "tail": "{\"files\": 2896, \"directories\": 213, \"skipped\": 0}", "files": 2896, "directories": 213, "skipped": 0}, "install": {"exit": 0, "seconds": 1.9, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 2.0, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 8}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_default_ca_native_controls.py::test_public_report_replacement_close_failure_is_not_a_retry_event", "kind": "failed", "fingerprint": "3e50fd8b17d3bdb13cf86c4c4535697ed1d07dfc99a2b76c720630eabbd989e7", "lines": ["E   tests.unit.service.default_ca_native_controls.NativeControlRefusedError: DEFAULT_CA_NATIVE_RETIREMENT_UNCONFIRMED"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/service/test_default_ca_native_controls.py::test_public_report_replacement_close_failure_is_not_a_retry_event
+RED DIAG-P6-PUBLIC-SNAPSHOT-DFF6-X86-20261125: pytest-B: 2 finding(s)

@@ -1,0 +1,124 @@
+{
+  "status": "IMMUTABLE_COMPLETE_CACHE_SOURCE_COHORT_STATIC_PASS_RUNTIME_UNRUN",
+  "base": "9b6f2f0df63b67f39f675be197f4926d64efb3b5",
+  "head_at_freeze": "f0889d90ded887f698960fea8edbcf5a1926bc21",
+  "files": [
+    {
+      "path": "src/trader/adapters/paper/venue.py",
+      "before_sha256": "ffcf5cbe2f0032053bb0b0266db7ea12d6ccf7a822ae218f6d3ff7e4e99262ee",
+      "candidate_sha256": "03b502bb80feda469adf8d5027d04e45b1492f86be863bba04bfc0876a353c17",
+      "candidate": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-paper-market-gate-cancel-20261125\\repair-v2\\candidate\\src\\trader\\adapters\\paper\\venue.py",
+      "new": false
+    },
+    {
+      "path": "src/trader/risk/native_paper.py",
+      "before_sha256": "b8bdacd42bfe14e9ae874ddb6da9939b316522b49ba8f8c21d087759e736807c",
+      "candidate_sha256": "21db086402ec91f7cce81824b7a5fb5f9dd7d2408193f61300b9db61d3645968",
+      "candidate": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-paper-market-gate-cancel-20261125\\repair-v2\\candidate\\src\\trader\\risk\\native_paper.py",
+      "new": false
+    },
+    {
+      "path": "src/trader/store/repos/paper_risk.py",
+      "before_sha256": "d015d6ad1bf58ee01983059328f5c5d4ada20f9b924bf83a9518a91a730c15d7",
+      "candidate_sha256": "ece19673aeb56c8f8bf46ceac7f58d6ef15d4c7cfa33a96bab7ffd915997ed60",
+      "candidate": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-paper-market-gate-cancel-20261125\\repair-v2\\candidate\\src\\trader\\store\\repos\\paper_risk.py",
+      "new": false
+    },
+    {
+      "path": "src/trader/sys/service/paper_entry_cancel.py",
+      "before_sha256": null,
+      "candidate_sha256": "6f8c8cc24aa35c28ff0c367c2c151381424c5e08ac472f8d55a253721f7a77ff",
+      "candidate": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-paper-market-gate-cancel-20261125\\repair-v2\\candidate\\src\\trader\\sys\\service\\paper_entry_cancel.py",
+      "new": true
+    },
+    {
+      "path": "src/trader/sys/service/paper_execution.py",
+      "before_sha256": "392d50dd92ea9ad9fd034e03875a8225691cb7d159eee8f7ccdc165ee5dae991",
+      "candidate_sha256": "6d30a408121c7d0cd9d9d86e22f6beb8708f71235cbc3b7311b54941c1a17433",
+      "candidate": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-paper-market-gate-cancel-20261125\\repair-v2\\candidate\\src\\trader\\sys\\service\\paper_execution.py",
+      "new": false
+    },
+    {
+      "path": "src/trader/sys/service/paper_financial_source.py",
+      "before_sha256": "e91cdde34b65c9a35505499a2c78482d0b793940a8b8f10de1e9263539efbc21",
+      "candidate_sha256": "b010f046a1bacd2256b0e1e48611708c1967da599b67068a389aa52be5a6f566",
+      "candidate": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-paper-market-gate-cancel-20261125\\repair-v2\\candidate\\src\\trader\\sys\\service\\paper_financial_source.py",
+      "new": false
+    },
+    {
+      "path": "src/trader/sys/service/paper_order_records.py",
+      "before_sha256": "d7277f3120caaded490e256ab2bda08b575d5d6769acd3c9c71fbd71aad426c2",
+      "candidate_sha256": "8b4744ce1df95c1059cb9e610a20a52288f448357235b2b15796085ebb2c6fce",
+      "candidate": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-paper-market-gate-cancel-20261125\\repair-v2\\candidate\\src\\trader\\sys\\service\\paper_order_records.py",
+      "new": false
+    }
+  ],
+  "patch": {
+    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-paper-market-gate-cancel-20261125\\repair-v2\\candidate.patch",
+    "sha256": "e386de4e4c5a55e6fb704f35a520a1b5ad64741472d66e0fa1a203f51cf8a2a0"
+  },
+  "inverse": {
+    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-paper-market-gate-cancel-20261125\\repair-v2\\inverse.patch",
+    "sha256": "86a3efd459e8a4aee4c30ba007288e2d63b8a638450b5725c4358cd4d55f6f4b"
+  },
+  "static": {
+    "AST": "PASS7",
+    "Ruff": "PASS7 (four byte-identical PASS inputs reused from repair-v1/static07)",
+    "Mypy_strict": "PASS7",
+    "raw": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-paper-market-gate-cancel-20261125\\repair-v2\\static02",
+    "owned_static_source_and_cache_removed": true
+  },
+  "runtime": "UNRUN_BY_AUTHOR; Root owns original EX18/RC28/integration and exact final gates/review.",
+  "predecessor_review": "repair-v1 manifest7227609b preserved; SAME complete findings F1-F4 repaired in this successor, delta/evidence review pending.",
+  "tracked_edits_by_author": 0,
+  "new_tests": 0,
+  "runtime_or_RouterOS_actions": 0,
+  "start_sync": "Original normal sync refused canonical safe.directory; refusal preserved, no config/lock change or retries.",
+  "open_PR_check": "gh config.yml ACL refused; not interpreted as no open PRs.",
+  "evidence": [
+    {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-paper-market-gate-cancel-20261125\\repair-v2\\candidates.json",
+      "sha256": "e92d48eaf084207460a48102b51cac339651b66e8d469fc3b17385986289bc5a"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-paper-market-gate-cancel-20261125\\repair-v2\\source-contract.json",
+      "sha256": "1951b8e0733e1a3fcd7c8a2ad55ed7f7002ddafcaa9e64c791b8bc7048ac705b"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-paper-market-gate-cancel-20261125\\repair-v2\\preservation.json",
+      "sha256": "18880b81afadf2c7233295efe3cdda798bb77b678fa6d475d1972bb63a0c593a"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-paper-market-gate-cancel-20261125\\repair-v2\\held-contracts.json",
+      "sha256": "db34336f01dbaa8f1fef94707dc95bc562379280911c01bfb61135dae767a8ec"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-paper-market-gate-cancel-20261125\\repair-v2\\patch-check.json",
+      "sha256": "d33efaa65356e3f62256fb68ceede53d6fe9fbcd4f7cde1a3d49b93cf08227df"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-paper-market-gate-cancel-20261125\\repair-v2\\lesson.txt",
+      "sha256": "546d246450f0d651d570d65ef3c4ae96e51c2ac71be34d114666c3404f2de1e4"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-paper-market-gate-cancel-20261125\\repair-v2\\static02\\ruff.json",
+      "sha256": "38b6847ffadeb731028e180e52838afd12f2ba392acd409c94c066ffc2d266d7"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-paper-market-gate-cancel-20261125\\repair-v2\\static02\\result.json",
+      "sha256": "1866d0d97d2c40f601a5d20f3b1262fc866f08bd9e602268dff543e7d35850fe"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-paper-market-gate-cancel-20261125\\repair-v2\\static02\\mypy-plan.json",
+      "sha256": "937cfcfe78f6fe86ae70cde8d504fac4ea8864c2c2f9647bd636f18af60eaa8b"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-paper-market-gate-cancel-20261125\\repair-v2\\static02\\mypy.stdout",
+      "sha256": "e2702f9afc4c0f80ff1e8624f77af7a7d2689ca184512114aae5967a76229ba8"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-paper-market-gate-cancel-20261125\\repair-v2\\static02\\mypy.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ]
+}

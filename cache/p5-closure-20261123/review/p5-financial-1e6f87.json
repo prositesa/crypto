@@ -1,0 +1,163 @@
+{
+  "format": "p5-integrated-source-review-delta-v1",
+  "reviewer": "/root/p5_financial_review",
+  "created_utc": "2026-11-25T20:44:10.582473+00:00",
+  "head": "1e6f87ffb159c86f469078005bc1a1f0fac01608",
+  "base": "f0889d90ded887f698960fea8edbcf5a1926bc21",
+  "pull_request": 216,
+  "status": "CLOSED0_SOURCE_REVIEW_ONLY",
+  "findings": [],
+  "combined_source_review_complete": true,
+  "scope": "One continued integrated Source7 review: all v1 source and real producer/consumer contracts read, four concrete findings reported, then only immutable v2 changed3 reread. Actual joined commit matches all7 frozen candidate bytes and preserves all other src/scripts/deploy. Unchanged f088 and prior product reviews inherited; Source0 test deltas inventoried with Root direct review/runtime ownership.",
+  "previous_review": {
+    "head": "f0889d90ded887f698960fea8edbcf5a1926bc21",
+    "root_path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-closure-20261123\\review\\p5-financial-f0889d.json",
+    "canonical_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-closure-20261123\\review\\p5-financial-f0889d.json",
+    "sha256": "78b9711950532464a3fe2c7c2a487b4b406e9cf5f3c2121ada536b7644bfad59",
+    "preserved_untouched": true
+  },
+  "source_paths": [
+    {
+      "path": "src/trader/adapters/paper/venue.py",
+      "sha256": "03b502bb80feda469adf8d5027d04e45b1492f86be863bba04bfc0876a353c17",
+      "git_blob": "e76735a93f6ff3945a6b3fae290b7a26aea8b870"
+    },
+    {
+      "path": "src/trader/risk/native_paper.py",
+      "sha256": "21db086402ec91f7cce81824b7a5fb5f9dd7d2408193f61300b9db61d3645968",
+      "git_blob": "36e910f5cd414dbd36a00b6d9c3a31aaf1d96dec"
+    },
+    {
+      "path": "src/trader/store/repos/paper_risk.py",
+      "sha256": "ece19673aeb56c8f8bf46ceac7f58d6ef15d4c7cfa33a96bab7ffd915997ed60",
+      "git_blob": "38efdcd3a7d35b11fdf7a31977fe3acf612c8b1e"
+    },
+    {
+      "path": "src/trader/sys/service/paper_entry_cancel.py",
+      "sha256": "6f8c8cc24aa35c28ff0c367c2c151381424c5e08ac472f8d55a253721f7a77ff",
+      "git_blob": "3fda5eebcf281a0aac60700ed71107cb49ef8c85"
+    },
+    {
+      "path": "src/trader/sys/service/paper_execution.py",
+      "sha256": "6d30a408121c7d0cd9d9d86e22f6beb8708f71235cbc3b7311b54941c1a17433",
+      "git_blob": "9032b92ef1a133a17ef63504d662873156f7c03a"
+    },
+    {
+      "path": "src/trader/sys/service/paper_financial_source.py",
+      "sha256": "b010f046a1bacd2256b0e1e48611708c1967da599b67068a389aa52be5a6f566",
+      "git_blob": "7d1b2318468f6f853bdb5d03760c6f47a42a9663"
+    },
+    {
+      "path": "src/trader/sys/service/paper_order_records.py",
+      "sha256": "8b4744ce1df95c1059cb9e610a20a52288f448357235b2b15796085ebb2c6fce",
+      "git_blob": "52f6facde4cda4c5db2f37c43d8ba835940b4168"
+    }
+  ],
+  "source_packet_evidence": [
+    {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-paper-market-gate-cancel-20261125\\repair-v1\\manifest.json",
+      "sha256": "7227609b2639ef8181c3042eb6efee4bc4931dc1932cd4edab7218ef964d5235"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-paper-market-gate-cancel-20261125\\repair-v2\\DELIVERY.json",
+      "sha256": "c063c0b6db81bc1f62de3384f82231ede7ca7d93cb342a0058c4464581fab088"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-paper-market-gate-cancel-20261125\\repair-v2\\manifest.json",
+      "sha256": "ee856698a40d2a2f0c37ba91f675c036aba235fa164a291cbce977736c46bc49"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-paper-market-gate-cancel-20261125\\repair-v2\\F1-F4-REVIEW-DELTA.json",
+      "sha256": "3afa931a0bb86192a1e94bc8373ec6640deab8cd6d7fea4312eac0ae6f14beaa"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-paper-market-gate-cancel-20261125\\repair-v2\\candidate.patch",
+      "sha256": "e386de4e4c5a55e6fb704f35a520a1b5ad64741472d66e0fa1a203f51cf8a2a0"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-paper-market-gate-cancel-20261125\\repair-v2\\review-delta.patch",
+      "sha256": "6620c62733da2c6001e0bb41889a3cd93dc62c8b707e73a4cc388ab8de8cd034"
+    }
+  ],
+  "resolved_findings": [
+    {
+      "id": "F1",
+      "original": "New captures set/finished WeakSet authenticated issued request DTOs, before any actual NativeWork existed, and could retain DATA as false pending debt.",
+      "disposition": "RESOLVED_SOURCE",
+      "repair": "Removed captures/finished issuance authority. Pending retention inspects original repository._works and actual Work.system association. finish_capture performs cleanup only after original physical retirement; no new completed-instance registry. Actual Runtime Work/future/pool/Writer checks and retained loans remain unchanged.",
+      "actual_contracts": "native_paper.py commit_system_async, _require_system_execution, _retire_journal_physical; paper_runtime.py _observe/_run_system; new helper _pending_system_work/finish_capture."
+    },
+    {
+      "id": "F2",
+      "original": "Successful CANCELED QUERY returned to ACKED-only enter_system, preventing every final cancellation OUTCOME.",
+      "disposition": "RESOLVED_SOURCE",
+      "repair": "Dedicated enter_entry_cancel_outcome requires actual successful retained Task, current original CANCELED zero-fill target, original SENT cancel row and same engine/system port before a fresh actual lease. Original TX1/TX2 capture and normal enter_system remain ACKED-only."
+    },
+    {
+      "id": "F3",
+      "original": "Outcome verification queried the economic receipt after _run_economic had retired and removed its real commit/full registry rows.",
+      "disposition": "RESOLVED_SOURCE",
+      "repair": "retain_outcome now verifies actual FULL and copies immutable publication/Saved/sequence/transition hash after original terminal QUERY/whole V2 completion, immediately before original economic retirement. Later _outcome requires real retained Task success/current CANCELED and consumes only historical tuple DATA; no receipt lifetime extension or re-verification after retirement."
+    },
+    {
+      "id": "F4",
+      "original": "capture_economic_clock treated cancellation as a fresh PRIMARY and blocked it when historical entry approval validity expired.",
+      "disposition": "RESOLVED_SOURCE",
+      "repair": "Only actual owned entry_cancel is exempted from old entry approval TTL. Original approval remains historical provenance; operation Clock, send/outer deadline, Task/lease, current financial cut/Store target and original entry/protection gates remain."
+    }
+  ],
+  "reviewed_business_and_lifetime_contracts": [
+    "Actual Hub closed verdict selects only own PAPER PRIMARY ACKED orders with zero cumulative fill and a real order id. A preexisting cancellation row never authorizes resending an uncertain request. Missing market data creates no matching observation or fresh coordinate; Risk sees the real NoTrade.",
+    "Dedicated closed origin binds the actual primary record and initial/current zero-fill order to SYSTEM CANCEL_ENTRY attempt0/slice0, exact client/instrument/scope/family and original canonical cancel wire; no filled protection origin is fabricated.",
+    "Original SYSTEM TX1/TX2/O2 and Store FULL publisher/Guard/ExecEngine remain in use. Native risk preparation and durable replay join exact actual primary/order predecessor, phase evidence and cancel state. Other original settings/fill/protection/LIVE branches are preserved.",
+    "Economic dispatch keeps same actual Source, actor, caller Task and lease, runtime admission, venue lock, send deadline, captured current financial Root/digest/machine/configuration and original funding/operation-clock pair. Only the genuine CancelRequest+CANCEL_ORDER+CANCEL_ENTRY branch avoids applying a missing/stale market matching frame.",
+    "Only an actual same-order CANCELED zero-fill transition can pass the new core check. Original primary reception then commits actual observed state and QUERY/whole V2 effects before cursor advancement and retained worker success; accepted cancel response alone releases no reservation.",
+    "Original economic barrier/reap/install/retirement/error custody remain. Late or cancelled failed jobs and failed QUERY retain error/durable debt rather than creating success; original repository NativeWork retains physical pending loans.",
+    "JOURNAL origin and Store replay preserve schema/canonical/Saved transition hash, primary/current predecessor and ordered economic publication prefix. Final OUTCOME is a distinct journal result and not a substitute for financial QUERY completion."
+  ],
+  "source0_test_delta": [
+    {
+      "path": "tests/integration/execution/child_core.py",
+      "sha256": "b56e3bd868daf8020addbadfa104debda26dcc26dc1a46c09ee96f9954223068"
+    },
+    {
+      "path": "tests/integration/execution/filled_core.py",
+      "sha256": "5512fa58aa9ccac00c8931ed6348509522e9636edfca35403599dba4ecf5c42c"
+    },
+    {
+      "path": "tests/integration/execution/parent_fills.py",
+      "sha256": "11cb6ee2c8b14cbb1552a88d86c6f03f84779834b97fa53890d16da9ba6fcfe0"
+    },
+    {
+      "path": "tests/sim/campaign_support.py",
+      "sha256": "3e0c27899de6e55affef78230b75adfb46f6d7c7a3862258aa11463d0de07892"
+    }
+  ],
+  "source0_test_review_limit": "Root owns the four measured causal fixture corrections and original EX18/RC28 scenarios. This report does not infer retained assertion totals, campaign passes, physical cancellation success or gate coverage from test source inventory.",
+  "limitations_and_open_obligations": [
+    "No product/import/runtime/native tests, profiler, SSH, new agents, product edits, test edits or shared HANDOFF edits by reviewer. Exact Git bytes, source contracts, packet hashes and predecessor associations only.",
+    "v1 is preserved OPEN4/superseded and never promoted. v2 CACHE source closure alone did not close an assumed head; this report is bound only after all7 actual committed bytes matched.",
+    "Original EX18 resting-order precondition and RC28 missing-book/event-task failures remain measured historical evidence, not new-source acceptance.",
+    "Actual full pre-gate and selected runtime scopes, genuine changed-source EX18/RC28/integration, native router-load/5s protection acceptance, all18 phase exits, final whole qualification/mutations/train/merge/release/deploy remain Root-owned OPEN without separate exact evidence.",
+    "No native/performance/5s gain or final phase closure follows from this source C0. The prior source factory review remains independently pinned and unchanged."
+  ],
+  "coordination": {
+    "start_sync": "Normal terminal1 LOCK_HELD; no bypass or watcher",
+    "end_sync": "Normal end sync follows publication; terminal result reported separately",
+    "prior_pinned_8314_sha256_unchanged": "42391d73ba291cbd732486a4a868c1c8276198d4b0260aab3f69f71fc5e9b86c"
+  },
+  "root_adoption_evidence": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-continuity-20261124\\paper-market-gate-cancel-20261125\\adopted-source-proof.json",
+    "sha256": "7dbc7e569ffd46ff25c78f58d5b7618985f4be1c415e610232b881f5e9045070"
+  },
+  "source0_fixture_association": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-continuity-20261124\\original-fixture-chronology-20261125\\source-proof.json",
+    "sha256": "90ef2a976ea35f82951f7e9ae947598f31f0e492d473fa7de4f9a33af9fe07f4",
+    "root_reviewed_meaningful_changes": [
+      "RC20 counts real PRIMARY separately from existing SYSTEM settings.",
+      "EX18 pre-cancel resting ACKED helper keeps actual financial/zero-position checks while no longer requiring zero pending debt before cancellation; original post-cancel zero-debt/audit oracle held.",
+      "Filled-kill both actual fill/decoder timestamps move +1ms after QUERY NEW to preserve actual OMS chronology; optional recovery setup preserves the old default helper AST."
+    ],
+    "qualification_credit": false
+  }
+}

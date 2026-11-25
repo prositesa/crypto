@@ -1,0 +1,64 @@
+{
+ "label": "DIAG-P6-PUBLIC-SNAPSHOT-DFF6-X86-20261125",
+ "tested_head": "dff628245b04b61487ef563eda0affd68a6b2b16",
+ "tested_files": {
+  "tests/unit/service/default_ca_native_controls.py": "ad5038bf5f44f73c123e3c9d025eb9c5875819b6b7c3b183c17fdc32bb0e6ba3",
+  "tests/unit/service/test_default_ca_native_controls.py": "b676f0dbfb97fbb96fb8616219b041d28bc5735ffec31306b058c27f58b9b77c"
+ },
+ "scope": "REAL_OS_REPLACE_STRICT_METADATA_FD_RETIREMENT_NO_ROOT_OR_TARGET",
+ "created": true,
+ "owned_frozen_removed": false,
+ "exit": 1,
+ "receipt": {
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P6-PUBLIC-SNAPSHOT-DFF6-X86-20261125",
+  "label": "DIAG-P6-PUBLIC-SNAPSHOT-DFF6-X86-20261125",
+  "command": [
+   "scripts/linux_gate.py",
+   "pytest",
+   "--leg",
+   "B",
+   "--label",
+   "DIAG-P6-PUBLIC-SNAPSHOT-DFF6-X86-20261125",
+   "--",
+   "tests/unit/service/test_default_ca_native_controls.py::test_public_report_real_atomic_replace_discards_closed_old_snapshot",
+   "tests/unit/service/test_default_ca_native_controls.py::test_public_report_replacement_never_retries_invalid_metadata",
+   "tests/unit/service/test_default_ca_native_controls.py::test_public_report_replacement_close_failure_is_not_a_retry_event"
+  ],
+  "before": {
+   "utc": "2026-11-25T20:49:47Z",
+   "head": "dff628245b04b61487ef563eda0affd68a6b2b16",
+   "tree": "ff28917991a4a10efc126eae035f5127a84dee1d",
+   "detached": true,
+   "status_porcelain": [],
+   "tracked_files": 2895,
+   "tracked_index_sha256": "cf66778a60bb59ab2a439a9de8af534d9f10e730fdc65e15d3fe60e86c1e57e7"
+  },
+  "after": {
+   "utc": "2026-11-25T20:51:22Z",
+   "head": "dff628245b04b61487ef563eda0affd68a6b2b16",
+   "tree": "ff28917991a4a10efc126eae035f5127a84dee1d",
+   "detached": true,
+   "status_porcelain": [],
+   "tracked_files": 2895,
+   "tracked_index_sha256": "cf66778a60bb59ab2a439a9de8af534d9f10e730fdc65e15d3fe60e86c1e57e7"
+  },
+  "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+  "state": "TERMINAL",
+  "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+  "exit": 1,
+  "result_lines": [
+   "RED DIAG-P6-PUBLIC-SNAPSHOT-DFF6-X86-20261125: pytest-B: 2 finding(s)"
+  ],
+  "worktree_lock": "locked",
+  "child_pid": 242208
+ },
+ "after": {
+  "utc": "2026-11-25T20:51:22Z",
+  "head": "dff628245b04b61487ef563eda0affd68a6b2b16",
+  "tree": "ff28917991a4a10efc126eae035f5127a84dee1d",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2895,
+  "tracked_index_sha256": "cf66778a60bb59ab2a439a9de8af534d9f10e730fdc65e15d3fe60e86c1e57e7"
+ }
+}

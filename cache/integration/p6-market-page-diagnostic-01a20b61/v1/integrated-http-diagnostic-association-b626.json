@@ -1,0 +1,78 @@
+{
+  "format": "integrated-review.bounded-source-association.v1",
+  "status": "INTEGRATED_HTTP_DIAGNOSTIC_DELTA_REVIEW_COMPLETE_FINDINGS0",
+  "reviewer": "/root/p6_integrated_review",
+  "recorded_utc": "2026-11-25T20:45:51.702244+00:00",
+  "findings": [],
+  "actual_joined_head": "b626eb91cb6e657fea0d9871f1293f17b4a2c55c",
+  "actual_joined_tree": "d4c38e49cd7bb853fc0e1e8ab5ef11792f120d18",
+  "returned_source_head": "af29da6380b2eb7495036ded6c08d8ae4dd45cbd",
+  "tested_static_code_head": "f347c0a7d255581d3bd8da84f67f74baae49d69a",
+  "delivery_sha256": "75c797fc7d40373963b0a046b6563469d246ba4a7d712c7e2dc3e5de50d1934d",
+  "source_guard_sha256": "792673b6a6989ca0e2bacb7baf40e97d1971cf4dd60197d19e0e2edcc5797404",
+  "source2_sha256": {
+    "tests/unit/service/trade_portal_native_controls.py": "e1003775513ea693b2cb8a1037993e84a238825a5b84f096ba75f1a2d9c2a4b1",
+    "scripts/linux_trade_portal_control.py": "a86e7ef7a2e1baeca2edb104819c3453074b829c1a5d4e922983c0cfb665d7e1"
+  },
+  "source2_byteexact_RETURN_to_join": true,
+  "outside2_nonDocs_modes_objects_held_vs_SOURCE5_RETURN": "4616754db35db1a5d2cbeda62ba75b2319790403",
+  "retained_source5_evidence": {
+    "path": "C:/Users/NSDAA/CRYPTO/.cache/integration/p6-source17-finite-budgets-01a20b61/v1/integrated-return-evidence-association-4616754.json",
+    "sha256": "b3c1e903bb36b6e81145f7fe6b849f0e3aa1a77a53df4cf1c47a55842ebe3ab2",
+    "body_replay": false
+  },
+  "actual_read": {
+    "fixture_lines": [
+      674,
+      708
+    ],
+    "single_GET_status200_assert_and_following_validation": "HELD",
+    "whole_fixture_inverse_AST": "EXACT after reducing added diagnostic try to original status assert",
+    "helper_whole_inverse_AST": "EXACT after restoring single FIXTURE_SHA256 literal",
+    "stderr_fields": [
+      "http_status",
+      "public_error_code"
+    ],
+    "public_codes_exact_response_bytes": [
+      "PORTAL_REQUEST_REFUSED",
+      "MARKET_PAGE_CHANGED"
+    ],
+    "fallback": "UNRECORDED",
+    "stdout_protocol": "HELD",
+    "primary_error_and_existing_cause": "RETAINED; output failure grouped as secondary",
+    "body_or_exception_text_output": false
+  },
+  "checks": {
+    "static_sha256": "f77a24cb45c14d5ebe3e2c78da7768868f7ae22e36af70235164b0afae1fc64d",
+    "AST_Ruff_format_normalstrictMypy2": "GREEN",
+    "original_PG_exit": 0,
+    "PG_command_sha256": "b8f3d57abe9d7d3630c617eb552eb6bb82dbd0504241d927c545e5d2bc8a1c36",
+    "B": [
+      "tests/architecture",
+      "tests/unit/scaffold/test_linux_trade_portal_control.py",
+      "tests/unit/service/test_trade_portal_native_controls.py"
+    ],
+    "A": [],
+    "B_runtime": "KNOWN_HYG_HOLD_NOT_RUN",
+    "diagnostic_runtime": "UNRUN; Root directed no healthy Graph replay",
+    "no_runtime_pass_credit": true
+  },
+  "actual_B626_failure_limit": {
+    "metadata_path": "C:/Users/NSDAA/CRYPTO/.cache/integration/p6-critical-executor-01a20b61/v1/B626-R2-NATIVE-FAILURE.json",
+    "metadata_sha256": "97db18d035f82c3622cee98d856ca777a414ffbe55bd92ca803b6c3daf73fa2d",
+    "actual_primary": "PUBLIC_REPORT_CUSTODY after issuer restart and before Graph",
+    "actual_failing_metadata_field": "UNKNOWN",
+    "HTTP_status_cause": "NOT_INFERRED",
+    "new_atomic_replacement_source": "PENDING_RETURN; not read or accepted in this record"
+  },
+  "limits": [
+    "One integrated review debt association, not per-slice execution gate.",
+    "No RootONE/runtime/native/IMAGE/wholetrain/phase grant.",
+    "Old7244 cause/status remain UNRECORDED."
+  ],
+  "reviewer_actions": [
+    "local immutable Git/AST/metadata reads",
+    "immutable ignored CACHE review record only"
+  ],
+  "no_tests_target_source_changes_or_sync": true
+}

@@ -2595,3 +2595,7 @@ The actual merged leg found eight architecture failures: seven real module-globa
 ### Composed new receiver tests must inherit the repaired genuine setup (Root,2026-11-25)
 
 Independent current-source review found that disjoint receiver assembly correctly preserved both patches but its three new lifetime variants still used the old preparation contract. They lacked the neighboring live-peer/offloop functional inputs and separate production submit boundary. Add only the same real helper sequence to the new case, preserving all lifetime/debt/foreign/no-write assertions and original protection/SYSTEM horizons. Source semantics do not change; actual new runtime remains pending. Evidence: receiver-lifetime-setup-f1-20261125.
+
+### Preserve the formatter layout when applying a reviewed helper sequence (Root,2026-11-25)
+
+The narrow F1 receiver correction wrote a102-character await line; official fullPG correctly rejected only length/format. Use its exact three-line call layout and prove the entire module AST unchanged. The existing automated Ruff pre-gate remains mandatory; no exception, limit change or false pass. Preserve original RED123be2f1. This is the same formatting class previously caught by the shared tool, not a new product issue.

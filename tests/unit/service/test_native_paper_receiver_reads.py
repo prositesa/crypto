@@ -565,7 +565,9 @@ def test_genuine_receiver_owned_read_lifetime(  # noqa: PLR0915 -- Keep one actu
             system_cases._live_setting_peer(actual),
         ):
             await primary_cases._prepare_original_primary_for_source_error(actual)
-            report, deadline = await primary_cases._submit_primary_after_setting_as_production(actual)
+            report, deadline = await primary_cases._submit_primary_after_setting_as_production(
+                actual
+            )
             assert report.status is ExecStatus.RECORDED, (report.status, report.code)
             assert report.order_state is OrderState.ACKED
             dispatch = DispatchKey(actual.original.intent.intent_id, DispatchPurpose.PRIMARY, 0, 0)

@@ -304,3 +304,44 @@ def test_real_stop_continue_public_rows_are_canonical_before_json() -> None:
             signal.pidfd_send_signal(descriptor, signal.SIGKILL)
             process.wait(timeout=WAIT_S)
             os.close(descriptor)
+
+
+def test_launch_observation_naturally_expires_original_budget_before_any_birth(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Actual NativeClock functional horizon; a fork observer never substitutes for fork."""
+    (tmp_path / "portal_tls.py").write_text("pass\n", encoding="ascii")
+    view = _View()
+    expired: list[tuple[int, int]] = []
+    fork_calls: list[bool] = []
+    original_fork = os.fork
+
+    def observe(event: str, _now: int) -> None:
+        if event == "worker_launch_entered" and owner.job is not None:
+            deadline = owner.job.deadline_ns
+            select.select([], [], [], WAIT_S)
+            expired.append((view.clock.mono_ns(), deadline))
+
+    def fork() -> int:
+        fork_calls.append(True)
+        return original_fork()  # An erroneous admission would really create our own child.
+
+    owner = _owner(view, observe)
+    monkeypatch.setattr(tls, "PYTHON", Path(sys.executable))
+    monkeypatch.setattr(tls, "LIB", tmp_path)
+    monkeypatch.setattr(tls, "current_generation", lambda _kernel, _clock: None)
+    monkeypatch.setattr(os, "fork", fork)
+    try:
+        with pytest.raises(tls.PortalTlsError, match="PORTAL_TLS_DEADLINE"):
+            owner.tick(view.clock.mono_ns(), view.clock.wall_ns(), stopping=False)
+        assert len(expired) == 1
+        assert expired[0][0] >= expired[0][1]
+        assert fork_calls == []
+        assert owner.job is None
+        assert owner.can_close()
+        assert not owner.observation_failed
+        assert not kernel._SPAWN_CLEANUP_DEBT
+        assert len(view.selector.get_map()) == 0
+    finally:
+        owner.close()
+        view.selector.close()

@@ -51,7 +51,7 @@ def account_registry() -> Registry:
 
 @contextmanager
 def account_owners(
-    directory: Path, registry: Registry
+    directory: Path, registry: Registry, *, journal_seed: Path | None = None
 ) -> Iterator[
     tuple[Settings, ManualClock, BrainJournal, BrainRuntime, admin.SettingsFile, admin.BrainAdmin]
 ]:
@@ -65,8 +65,29 @@ def account_owners(
     # module-local factory after the original owners close, including on failure.
     with pytest.MonkeyPatch.context() as patch:
         patch.setattr(admin, "default_registry", actual_registry)
-        with owners(directory, base) as active:
+        with owners(directory, base, journal_seed=journal_seed) as active:
             yield active
+
+
+@pytest.fixture(scope="module")
+def account_seed(tmp_path_factory: pytest.TempPathFactory, account_registry: Registry) -> Path:
+    """Close one genuine fixed HUMAN prefix; each example recovers its own copy."""
+    directory = tmp_path_factory.mktemp("account-seed")
+    with account_owners(directory, account_registry) as (
+        _base,
+        _clock,
+        _journal,
+        runtime,
+        _files,
+        controller,
+    ):
+        try:
+            accounts = tuple(add(controller) for _ in range(3))
+            applied(activate(controller, accounts[0]))
+        finally:
+            asyncio.run(runtime.close())
+    # No settings writes occur in add/activate; there is no settings.json to copy.
+    return directory / "journal"
 
 
 class Event(StrEnum):
@@ -282,10 +303,15 @@ def assert_causal_history(
     ]
 )
 def test_only_human_commands_authorize_immediate_or_deferred_account_changes(
-    tmp_path_factory: pytest.TempPathFactory, account_registry: Registry, sequence: list[Step]
+    tmp_path_factory: pytest.TempPathFactory,
+    account_registry: Registry,
+    account_seed: Path,
+    sequence: list[Step],
 ) -> None:
     # Session-scoped factory: each example owns fresh real files; no fixture-health override.
-    with account_owners(tmp_path_factory.mktemp("account-properties"), account_registry) as (
+    with account_owners(
+        tmp_path_factory.mktemp("account-properties"), account_registry, journal_seed=account_seed
+    ) as (
         _base,
         clock,
         journal,
@@ -293,9 +319,14 @@ def test_only_human_commands_authorize_immediate_or_deferred_account_changes(
         _files,
         controller,
     ):
-        accounts = tuple(add(controller) for _ in range(3))
-        first = applied(activate(controller, accounts[0]))
-        expected = HumanCommands(first.journal_hash, clock.now_utc_ns())
+        book = AccountBook.of(journal)
+        order = {entry.record_hash: index for index, entry in enumerate(journal.replay())}
+        accounts = tuple(
+            row.account_id
+            for row in sorted(book.accounts(P), key=lambda row: order[row.added_hash])
+        )
+        first = book.activations(P)[0]
+        expected = HumanCommands(first.record_hash, clock.now_utc_ns())
         assert_causal_history(journal, expected, accounts, clock.now_utc_ns())
         for step in sequence:
             clock.advance_ns(step.advance)

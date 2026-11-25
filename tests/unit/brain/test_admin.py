@@ -12,6 +12,7 @@ from collections.abc import Callable, Iterable, Iterator
 from contextlib import AsyncExitStack, ExitStack, contextmanager, suppress
 from dataclasses import replace
 from pathlib import Path
+from shutil import copyfile
 from typing import cast
 
 import pytest
@@ -76,11 +77,20 @@ def owners(
     base: Settings | None = None,
     *,
     account_operations: Path | None = None,
+    journal_seed: Path | None = None,
 ) -> Iterator[
     tuple[Settings, ManualClock, BrainJournal, BrainRuntime, admin.SettingsFile, admin.BrainAdmin]
 ]:
     directory = tmp_path / "journal"
     directory.mkdir(mode=0o700)
+    if journal_seed is not None:
+        # The closed public fixture contains daily DATA only, never locks or owners.
+        # copyfile creates independent files; native open below validates and fsyncs
+        # every copied line/file/directory before constructing the fresh owners.
+        for source in sorted(journal_seed.glob("brain-*.jsonl")):
+            target = directory / source.name
+            copyfile(source, target)
+            target.chmod(0o600)
     base = build_settings(valid_bootstrap()) if base is None else base
     clock = ManualClock(old.AT_NS)
     with BrainJournal.open(directory, clock, state_digest=provider_state_digest) as journal:

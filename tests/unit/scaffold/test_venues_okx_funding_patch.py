@@ -220,7 +220,11 @@ def peer(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[Peer]:
             cleanup.callback(connection.close)
             return connection
 
-        monkeypatch.setattr(http.client, "HTTPSConnection", connect)
+        # HTTPSConnection.__init__ resolves its own class through the stdlib's globals.
+        # Keep that module intact and route only this producer's connection lookup.
+        client = SimpleNamespace(**vars(http.client))
+        client.HTTPSConnection = connect
+        monkeypatch.setattr(venues, "http", SimpleNamespace(client=client))
         monkeypatch.setattr(venues, "ROOT", root)
         monkeypatch.setattr(venues, "CLOCK", clock)
         monkeypatch.setattr(

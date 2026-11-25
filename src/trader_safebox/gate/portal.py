@@ -126,6 +126,9 @@ def build_leaf(csr_pem: str, ca: PortalCa, now_ns: int) -> Leaf:
             critical=True,
         )
         .add_extension(x509.ExtendedKeyUsage([ExtendedKeyUsageOID.SERVER_AUTH]), critical=False)
+        .add_extension(
+            x509.AuthorityKeyIdentifier.from_issuer_public_key(ca.key.public_key()), critical=False
+        )
         .sign(ca.key, hashes.SHA256())
     )
     der = certificate.public_bytes(serialization.Encoding.DER)

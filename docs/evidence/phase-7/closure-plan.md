@@ -117,7 +117,12 @@ tool-selected delta; an unchanged input does not receive another historical proo
    Static2 and original Linux2PASS17.17s/account11.04s are GREEN; delivery5f0c /
    parent81278c98/archive814efe67 bind real recovery/fsync/fresh owners and cleanup.
    Sharedfixture RETURN P6, property Root P7. About3s remains unmet; the separate
-   NEVER-MERGE causal pair and original bounded static scope are still pending.
+   NEVER-MERGE causal pair is complete: fixed2PASS/actualfsync22vs17 and amended
+   P7-only mutant1PASS/1 intended native-prefix0vs8 failure, deliveryed1e/parent4617.
+   Full original bounded static is GREEN B19/Aempty, without architecture.
+   Original qualifying B19 is RED501PASS/1FAIL: stale V2 reader expected set omits
+   existing read-only health.py. R11 expected-reader-only repair8717276c is ready
+   in CACHE, actual source write owner-pending; all writer/HUMAN guards stay held.
    Real900s
    TTL source proposalb5f10085/parent4775133f was explicitly released and
    contextually adopted at actual24aff872 from5f after claim/sync. Actual

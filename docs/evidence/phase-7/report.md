@@ -139,8 +139,27 @@ with19 verified members, official archive `814efe67` and parent `81278c98` bind
 source, receipt and owned cleanup. The shared fixture is RETURNED exclusively
 to P6; property custody stays Root P7. The about3s target remains NOT MET and
 traces/load are not isolated. The new native cost control is separate and
-NEVER MERGE; its counts and mutant kill are not yet observed. Original full
-bounded pre-gate is being checked without replaying known-RED architecture.
+NEVER MERGE. Its fixed control passed2 and observed22 versus17 completed original
+fsync calls for two fresh setups versus a seed and two copies. The P7-only
+forwarding mutant passed the fresh case and failed the seeded case at native
+prefix length0 versus8. Delivery `ed1ebf1f`, ZIP `eb2f79f9`/65 members and parent
+`4617cc5b` bind the two original archives and owned cleanup. The initial unused-
+argument Ruff refusal remains STATIC_RED_NOT_EXECUTED; the executed diagnostic
+variant explicitly deletes the dropped argument and passes normal static checks.
+
+The original bounded pre-gate on18f9/base8f9 is GREEN, literal B19/Aempty,
+manifest `3bd83d09`, parent `11815129`. It does not select architecture; the earlier
+Root inference confused it with R8's B18 and was corrected before B19 execution.
+The full original qualifying B19 then completed501PASS/1FAIL/zero skips in256.09s,
+archive `4306e398`, parent `8ff58323`, with source/receipt/owned cleanup proven.
+The sole failure is the V2 record-reader census in the original account-writer
+test: existing `health.py` is missing from its expected reader list. Health's
+actual AST has no admin-record constructor, ACCOUNT_ACTIVATE reference or append;
+all actual sole-writer/runtime guards passed. R11 manifest `8717276c`, proof
+`bac2d4cd` and six-member ZIP `78871fe4` prepare one expected-reader string only;
+208 other assertions remain exact. It requires the shared path owner's release
+or adoption before source repair and the next tool-selected qualification.
+The qualifying result remains RED; no native or phase pass is inferred.
 
 Current independent runtime evidence on exact
 `4c2399027f0b965601146b8a547e6bbeddbb40fd` now includes the three bounded

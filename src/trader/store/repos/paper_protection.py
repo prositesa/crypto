@@ -532,7 +532,11 @@ def _capture_protection_origin(
 
 
 def check_checkpoint(
-    paper: PaperRepository, writer: WriterConnection, payload: object
+    paper: PaperRepository,
+    writer: WriterConnection,
+    payload: object,
+    *,
+    checkpoint: OutboxEvent | None = None,
 ) -> PaperProtectionOrigin:
     """Replay joins the stored image to its actual original fill/plan window."""
     fields = {
@@ -564,15 +568,21 @@ def check_checkpoint(
     journal, current = paper._risk, paper._risk_publication
     if journal is None or current is None:
         raise AuditIntegrityError("PAPER_PROTECTION_NATIVE_HISTORY_REQUIRED")
-    origin = _protection_origin_at(
-        paper,
-        writer,
-        payload["primary_publication_id"],
-        payload["event_ordinal"],
-        current,
-        at_sequence=journal._event(writer, payload["source_publication_id"]).sequence,
-        source_publication_id=payload["source_publication_id"],
+    origin = (
+        None
+        if checkpoint is None
+        else paper._known_checkpoint_origin(writer, checkpoint, payload, current)
     )
+    if origin is None:
+        origin = _protection_origin_at(
+            paper,
+            writer,
+            payload["primary_publication_id"],
+            payload["event_ordinal"],
+            current,
+            at_sequence=journal._event(writer, payload["source_publication_id"]).sequence,
+            source_publication_id=payload["source_publication_id"],
+        )
     raw = payload["cover_json"].encode("ascii")
     image = loads_strict(raw)
     if (
@@ -671,7 +681,7 @@ def _checkpoint_row(
         != checkpoint.payload
     ):
         raise AuditIntegrityError("PAPER_PROTECTION_ACTUAL_CHECKPOINT_EVENT_REQUIRED")
-    check_checkpoint(paper, writer, checkpoint.payload)
+    check_checkpoint(paper, writer, checkpoint.payload, checkpoint=checkpoint)
 
 
 def _checkpoint_saved(
@@ -1312,21 +1322,26 @@ def publish_checkpoint(  # noqa: PLR0915 -- Terminal checkpoint and delivery/eff
                 consumption_payload,
                 consumption_audit.sequence,
             )
-    still_trusted = paper._trust is trusted
-    paper._trust = None
-    with writer.read_budget(budget):
-        # CHECKPOINT-INCREMENTAL-AFTER-OWN-FULL-20261124: retain the verified
-        # prefix after this known FULL; unchanged sync still verifies new rows.
-        after = paper._fingerprint(writer)
-        if (
-            still_trusted
-            and trusted is not None
-            and trusted.writer() is writer
-            and trusted.fingerprint == before
-            and after[1] == before[1]
-        ):
-            paper._trust = replace(trusted, fingerprint=after)
-        paper._sync(writer, paper._financial_scopes)
+    try:
+        still_trusted = paper._trust is trusted
+        paper._trust = None
+        with writer.read_budget(budget):
+            # CHECKPOINT-INCREMENTAL-AFTER-OWN-FULL-20261124: retain the verified
+            # prefix after this known FULL; unchanged sync still verifies new rows.
+            after = paper._fingerprint(writer)
+            if (
+                still_trusted
+                and trusted is not None
+                and trusted.writer() is writer
+                and trusted.fingerprint == before
+                and after[1] == before[1]
+            ):
+                paper._trust = replace(trusted, fingerprint=after)
+                paper._remember_checkpoint(checkpoint, origin, paper._trust)
+            paper._sync(writer, paper._financial_scopes)
+    finally:
+        # Replay/reset may have consumed it already; never retain across jobs.
+        paper._known.pop(checkpoint_id, None)
     # Actual caller joins the original return and a subsequent physical barrier.
     digest = payload["cover_sha256"]
     if type(digest) is not str:
@@ -1346,7 +1361,7 @@ def consume_checkpoint(
         raise AuditIntegrityError("PAPER_PROTECTION_ACTUAL_CHECKPOINT_EVENT_REQUIRED")
     if AuditLog(writer, paper.owner.clock).payload(event.audit_sequence) != event.payload:
         raise AuditIntegrityError("PAPER_PROTECTION_CHECKPOINT_AUDIT_CHANGED")
-    check_checkpoint(paper, writer, event.payload)
+    check_checkpoint(paper, writer, event.payload, checkpoint=event)
     trade_id = event.payload["trade_id"]
     if type(trade_id) is not str:
         raise AuditIntegrityError("PAPER_PROTECTION_CHECKPOINT_TRADE_REQUIRED")

@@ -441,6 +441,7 @@ class _Known:
     saved: PaperSaved | None = None
     stored: _Stored | None = None
     cut: PaperFinancialCut | None = None
+    checkpoint: tuple[_Trust, int, int, paper_protection.PaperProtectionOrigin] | None = None
 
 
 @dataclass(frozen=True, slots=True, weakref_slot=True, eq=False)
@@ -2646,6 +2647,39 @@ class PaperRepository:
     def _trusted(self, writer: WriterConnection, fingerprint: tuple[int, int]) -> bool:
         trust = self._trust
         return trust is not None and trust.writer() is writer and trust.fingerprint == fingerprint
+
+    def _remember_checkpoint(
+        self, event: OutboxEvent, origin: paper_protection.PaperProtectionOrigin, trust: _Trust
+    ) -> None:
+        """Plain own-commit DATA, retained only through its post-FULL sync."""
+        self._known[event.event_id] = _Known(
+            canonical_json(event.payload),
+            checkpoint=(trust, event.sequence, event.audit_sequence, origin),
+        )
+
+    def _known_checkpoint_origin(
+        self,
+        writer: WriterConnection,
+        event: OutboxEvent,
+        payload: object,
+        current: PaperRiskPublication,
+    ) -> paper_protection.PaperProtectionOrigin | None:
+        known = self._known.get(event.event_id)
+        if known is None or known.checkpoint is None:
+            return None
+        trust, sequence, audit_sequence, origin = known.checkpoint
+        if (
+            trust.writer() is not writer
+            or (sequence, audit_sequence) != (event.sequence, event.audit_sequence)
+            or known.text != canonical_json(payload)
+            or self._risk is None
+            or current is not self._risk._publication
+            or self._risk._risk_graph is None
+            or current.event_id != origin.current_publication_id
+            or self._fingerprint(writer) != trust.fingerprint
+        ):
+            return None
+        return origin
 
     def _reset(self) -> None:
         self._chains = {}

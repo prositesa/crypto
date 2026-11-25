@@ -2332,3 +2332,8 @@ User2026-11-24, after the Codex tool required explicit human authorization to me
 
 
 > Decision PROTECTION-CAUSE-BEFORE-DEADLINE-20261124. User asked whether increasing the protection deadline would solve the current Phase5 failure. Codex recommended measuring and fixing the latency first while retaining the current five-second protection horizon, since a longer horizon permits a position to remain without verified protection longer and does not prove the cause fixed. User approved: «اوك اللي تشوفه صح سويه». Continue the measured Writer/body investigation and repair, then prove protection within the current horizon. No deadline extension was selected; this is not a waiver of money, durable-write, race, freshness, native, mutation or phase acceptance gates.
+
+
+## SYNC-LOCK-AUTO-CONTINUE-20261125 (2026-11-25)
+
+قرار المستخدم: عندما يتوقف إجراء معتمد بسبب قفل مزامنة أخرى، يوضح كوديكس أن الإجراء ينتظر القفل، ثم يواصل المراقبة وإعادة المحاولة تلقائيًا مع متابعة الأعمال المستقلة بالتوازي، من دون إنهاء المهمة عند رفض القفل أو طلب تكرار الإذن. تبقى شروط اعتماد الإجراء الأصلية كما هي. يُستخدم الإجراء الرسمي نفسه، ولا يُكسر القفل أو تُتجاوز ضوابط الحذف.

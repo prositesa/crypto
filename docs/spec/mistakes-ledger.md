@@ -2412,3 +2412,8 @@ A read-only production SSH load observer raised its original25s TimeoutExpired a
 ### 2026-11-25 — Count money-bearing reservations, preserve revoked history, and reuse only proven pure text parsing
 
 After the real-peer repair all four controls passed the old STALE boundary but the fixture assumed one total ledger row. Actual complete rows and L0 contracts prove a zero-held EXPIRED revocation tombstone plus the replacement bound to PRIMARY dispatch. Keep both histories; replace only the invalid count with bounded committed receipt lineage, revocation timestamps, whole-book positive-held conservation and existing filled quantity checks. Separately the reached SYSTEM Writer constructs and verifies the same immutable protection origin text repeatedly. Its pure strict codec may use the existing owned-job exact-text cache; retain the first full parse and every real parent/current/FULL/budget check. This proves duplicate work, not exact milliseconds saved, and gives no reason to cache19 distinct historical risk events or lift the5s6s product limits.
+
+
+### 2026-11-25 — Continue an authorized action after an actual synchronization lock refusal
+
+The user required an operational response to LOCK_HELD: say what is waiting and keep trying automatically while independent work continues, rather than treating a lock refusal as the end of the authorized task. The bounded continuation helper invokes the same official normal sync, saves each original result, retries only its actual lock-only refusal, and finishes at success or a distinct failure requiring analysis. It never breaks the lock or changes deletion guards. This is a current-task continuation, not another permanent scheduler; original action prerequisites remain binding.

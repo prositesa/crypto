@@ -1,0 +1,107 @@
+{
+  "format": "p7.property4.registry-reuse.cache-r9.v1",
+  "state": "FROZEN_SOURCE1_CANDIDATE_UNRUN",
+  "source": [
+    {
+      "path": "tests/unit/brain/test_account_properties.py",
+      "operation": "MODIFY test-only",
+      "before_sha256": "64b487e0dbd976c266d4edbaf83a5b2d538fcbc99f5b1bea3f2a3565ae7596fd",
+      "after_sha256": "c660c9301dbc97fb17fd0376f856cf763a4790b3f761dac9f452a531166b39e0",
+      "bytes": 14939
+    }
+  ],
+  "adoption_base": "originalproperty clean6c332aaca112b0d86027f731c9d2987c1ec568cb or Rootclaim611566e24c; never cost branch",
+  "current_API_context": "3cd074123ac66d620690d63c2fc35c31d6e05d8e",
+  "actual_registry": "original default_registry constructs validated Registry once per module fixture/job-worker",
+  "fresh_each_example": [
+    "build_settings with native registry=",
+    "original owners/base/Clock/Journal/BrainRuntime/SettingsFile/BrainAdmin",
+    "all real append/fsync/flock/check/value parsers"
+  ],
+  "only_temporary_binding": "admin.default_registry; MonkeyPatch.context encloses full original owner lifetime; restored on exit/failure",
+  "private_mutability_risk": "shared schema is immutable-by-use, not deep frozen; no adapter/private-table mutations; narrow serial fixture only",
+  "production_global_cache_or_shared_source_edited": false,
+  "exact_coverage": "all original AST held except fixture parameter/context call; original2 properties/decorators/examples/assertions/strategies retained",
+  "profile_health_deadline_durability_overrides": false,
+  "static": "AST/Ruff/format/normal strict Mypy GREEN with current3cd complete dependency context",
+  "patch": {
+    "path": "registry-reuse.patch",
+    "sha256": "27605c41a11a2090c272def49597be615fbb28713c7d72357031f852db083526",
+    "bytes": 3345
+  },
+  "inverse": {
+    "path": "registry-reuse.inverse.patch",
+    "sha256": "19d669211be1534713c73dedb5bac0403b0c9bd1d1628e3efa8655161793095c",
+    "bytes": 3345
+  },
+  "apply": {
+    "path": "APPLY_PROOF.json",
+    "sha256": "22ba1ffce8c051476ebb1b7187f05899d11c0364bbdb9555dbae7e88a063843d",
+    "bytes": 346
+  },
+  "archive": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\b6-account-properties-registry-reuse-r9\\PROPERTY4_REGISTRY_REUSE_R9.zip",
+    "sha256": "e10282b6b5a6e5789585f46b53733d0be69bdabf0b96dc238d3fe30d402579d4",
+    "CRC": "PASS",
+    "byte_exact_members": 10
+  },
+  "payload": [
+    {
+      "path": "source/tests/unit/brain/test_account_properties.py",
+      "sha256": "c660c9301dbc97fb17fd0376f856cf763a4790b3f761dac9f452a531166b39e0",
+      "bytes": 14939
+    },
+    {
+      "path": "registry-reuse.patch",
+      "sha256": "27605c41a11a2090c272def49597be615fbb28713c7d72357031f852db083526",
+      "bytes": 3345
+    },
+    {
+      "path": "registry-reuse.inverse.patch",
+      "sha256": "19d669211be1534713c73dedb5bac0403b0c9bd1d1628e3efa8655161793095c",
+      "bytes": 3345
+    },
+    {
+      "path": "EXACT_COVERAGE_AND_LIFETIME_PROOF.json",
+      "sha256": "24fb1b77117a529843fda329246c6a6795ba266b79fdb19b8a2f81773c5e555f",
+      "bytes": 1717
+    },
+    {
+      "path": "APPLY_PROOF.json",
+      "sha256": "22ba1ffce8c051476ebb1b7187f05899d11c0364bbdb9555dbae7e88a063843d",
+      "bytes": 346
+    },
+    {
+      "path": "CONTEXT_PINS.json",
+      "sha256": "74ee323b0c2529832e56fd6facb32a03a290b2dd2b12a93051bba235d37543b8",
+      "bytes": 1601
+    },
+    {
+      "path": "STATIC_RUFF.json",
+      "sha256": "e1026e45251b32f1a6b54194ea3e89eb3c87543af826efa965cf827614145779",
+      "bytes": 375
+    },
+    {
+      "path": "STATIC_FORMAT.json",
+      "sha256": "b1c2f2b38d002c3bc267ae3329ff7f7fb210a7ddb002492b5ec8675f712eef85",
+      "bytes": 379
+    },
+    {
+      "path": "STATIC_MYPY.json",
+      "sha256": "5d51da1c302e2bc3d43c222b3db0d0f1e6cc552a68cd278b7b9a2e01ee3e24ea",
+      "bytes": 454
+    },
+    {
+      "path": "SCOPE_AND_ISOLATION.md",
+      "sha256": "58d65a7bccf4ed8ff3a41225bfc134f7518ca3470a9b08bab48be3d44b69538c",
+      "bytes": 3260
+    }
+  ],
+  "unprofiled_before_seconds": 54.1,
+  "after_seconds": null,
+  "target_about3s_all4_dev100": "UNMEASURED/NOT_CLAIMED",
+  "runtime": "UNRUN",
+  "tracked_or_product_shared_files_edited": false,
+  "source1_frozen_independent_of_future_coordinator_or_controls": true,
+  "phase_or_source_review_grant": false
+}

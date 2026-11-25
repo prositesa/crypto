@@ -1,0 +1,11 @@
+مراجعة استشارية متكاملة لمصدر R9 فقط
+
+المصدر المقروء: test_account_properties.py SHA c660c9301dbc97fb17fd0376f856cf763a4790b3f761dac9f452a531166b39e0؛ عقود P6 من 3cd074123ac66d620690d63c2fc35c31d6e05d8e. لا مانع مصدري محدد في هذا الاقتراح الضيق.
+
+الاقتراح يستخدم Registry أصلية تُنشأ وتتحقق تعريفاتها وقيمها الافتراضية مرة لكل module fixture. build_settings(..., registry=...) يبني قاعدة جديدة لكل مثال. الاستبدال المحدود لـ admin.default_registry يستمر حتى إغلاق original owners ثم يُستعاد، بما في ذلك مسار الاستثناء. تظل snapshot وSettingsFile وBrainAdmin أصلية، ويظل parse_value يتحقق من كل قيمة فعلية عبر JSON/secret/strict adapter/domain checks. لا تغيير لمسارات الملفات أو flock أو fsync أو journal أو clock.
+
+Registry ليست deep-frozen؛ قواميسها خاصة لكن قابلة للتغيير، وTypeAdapter المعاد قابل لإعادة البناء. صلاحية الاقتراح محصورة باستخدام القراءة الحالي لكل مثال متسلسل؛ لا استنتاج cache إنتاجية عامة أو أمان mutation متزامن. لم يُعد استخدام Settings أو values أو owners أو snapshots أو runtime.
+
+أثبت فحص AST بقاء كل تعريف أصلي وassertions وdecorators وexamples وstrategies وoracles وجسم runner، مع تطبيع فرقين معلنين فقط في property الأولى: وسيط fixture ونداء account_owners مع تعبير الدليل الأصلي. التعريفان الجديدان فقط هما account_registry وaccount_owners. لا suppression لـHypothesis ولا تغيير لحدود الحالات.
+
+هذا تقرير عقود/مصدر فقط، بلا tests أو imports للمنتج أو runtime على Windows، وبلا منح formal review أو source adoption أو قبول phase. لا توجد نتيجة أداء؛ يجب أن يشمل القياس الرسمي إنشاء fixture البارد وكلفة المهمة كاملة.

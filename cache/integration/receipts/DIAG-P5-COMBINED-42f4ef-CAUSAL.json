@@ -1,0 +1,41 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P5-COMBINED-42f4ef-CAUSAL",
+ "label": "DIAG-P5-COMBINED-42f4ef-CAUSAL",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "DIAG-P5-COMBINED-42f4ef-CAUSAL",
+  "--",
+  "tests/unit/service/test_native_paper_protection.py::test_runtime_error_reaps_publisher_before_joining_protection_child"
+ ],
+ "before": {
+  "utc": "2026-11-25T00:16:09Z",
+  "head": "42f4ef4a2380ee73d932efedc0b7679f1ddf64e0",
+  "tree": "cd4e9926d935b5bb02449d5e80e79df3b4fe6964",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2699,
+  "tracked_index_sha256": "4983c99e38ee7cf3d08b5461041d0db67a5956ed95f6d802430c6870ab2675c6"
+ },
+ "after": {
+  "utc": "2026-11-25T00:17:51Z",
+  "head": "42f4ef4a2380ee73d932efedc0b7679f1ddf64e0",
+  "tree": "cd4e9926d935b5bb02449d5e80e79df3b4fe6964",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2699,
+  "tracked_index_sha256": "4983c99e38ee7cf3d08b5461041d0db67a5956ed95f6d802430c6870ab2675c6"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 0,
+ "result_lines": [
+  "GREEN DIAG-P5-COMBINED-42f4ef-CAUSAL: pytest-B"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 637452
+}

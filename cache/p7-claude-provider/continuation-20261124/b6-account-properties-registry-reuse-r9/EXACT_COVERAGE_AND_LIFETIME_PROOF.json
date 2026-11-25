@@ -1,0 +1,35 @@
+{
+  "original_sha256": "64b487e0dbd976c266d4edbaf83a5b2d538fcbc99f5b1bea3f2a3565ae7596fd",
+  "candidate_sha256": "c660c9301dbc97fb17fd0376f856cf763a4790b3f761dac9f452a531166b39e0",
+  "changed_source_paths": [
+    "tests/unit/brain/test_account_properties.py"
+  ],
+  "new_helpers": [
+    "account_registry module-scoped native factory fixture",
+    "account_owners scoped original fixture wrapper"
+  ],
+  "all_original_classes_helpers_oracles_AST_held": true,
+  "original_runner_property_AST_held": true,
+  "original_account_property_logic_assertions_decorators_examples_strategies_AST_held_except_one_fixture_parameter_and_context_call": true,
+  "original_property_argument_directory_expression_held": true,
+  "original_given_count": 2,
+  "candidate_given_count": 2,
+  "fresh_per_example": [
+    "native build_settings(valid_bootstrap(), registry=actualRegistry)",
+    "original owners(directory,base)",
+    "ManualClock/BrainJournal/BrainRuntime/SettingsFile/BrainAdmin from original helper",
+    "new unique tmp directory and every original fsync/flock/append/check"
+  ],
+  "shared_only": "one actual default_registry validated schema per module/job worker; no Settings/records/owners/results cache",
+  "temporary_binding": "admin.default_registry only, inside MonkeyPatch.context outside original owners context; undo after close or constructor/body failure",
+  "unchanged_shared_files": [
+    "test_admin.py owners and existing registry/value regression",
+    "keys.py",
+    "registry.py",
+    "settings.py",
+    "brain_admin.py",
+    "tests/conftest.py"
+  ],
+  "Hypothesis_profile_waits_deadlines_samples_coverage_overrides": false,
+  "runtime": "UNRUN; no speed/<=3s claim"
+}

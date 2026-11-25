@@ -1,0 +1,7 @@
+{
+  "stage": "CACHE isolated-index Root patch check",
+  "exit": 1,
+  "stderr": "error: patch failed: scripts/linux_si9_root_control.py:5095\nerror: scripts/linux_si9_root_control.py: patch does not apply\n",
+  "initial_patch_CRLF": 62,
+  "cause": "Development text writer emitted CRLF; original patch and source use LF. Re-encoded patch bytes to LF only. No actual source/claim or product execution."
+}

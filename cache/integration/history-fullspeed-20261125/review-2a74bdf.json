@@ -1,0 +1,55 @@
+{
+  "head": "2a74bdfe1d25046910d9c58a7437ddd8c20247e8",
+  "tree": "048c20c6f46b93368a30682a6cc06e10b07e0e8b",
+  "base": "1ea4f1485d71a543816f4eb101196ca182035758",
+  "original_base": "710e30d8ae84b3344b57bfbcf306a82ef7a7225a",
+  "reviewer": "Codex / fullspeed_integrated_review",
+  "status": "CLOSED0_SOURCE_REVIEW_ONLY",
+  "runtime": "NOT_RUN_BY_REVIEWER",
+  "findings": [],
+  "prior_review": {
+    "path": ".cache/integration/history-fullspeed-20261125/review-1ea4f14.json",
+    "sha256": "cbc2f1623e813192bab0fb39c1354254aa626773bb5f5d8a9754a2071c303a0c",
+    "status": "OPEN2_SOURCE_REVIEW_ONLY"
+  },
+  "closed": [
+    {
+      "id": "FS-R2",
+      "evidence": "Global proc discovery, Path.exists and zero-owner/free-lock success paths are removed. The explicit supplied worker is pidfd-bound; actual history and launcher stat/FD/FLOCK operations propagate target permission/refusal errors. A real chmod0 target-directory control restores permissions in finally and verifies no physical target retirement."
+    },
+    {
+      "id": "FS-R3",
+      "evidence": "No no-worker success is inferred. An explicit pre-lock worker cannot pass actual history FD/FLOCK proof and refuses without signal. A real pre-lock barrier control proves the same child survives refusal and later acquires the history lock only after barrier release."
+    }
+  ],
+  "checked": [
+    "Restart CLI now requires archive plus an ASCII decimal pid_t in range(1,2**31); the supplied number is only a candidate, not signal authority",
+    "Worker pidfd is acquired before metadata lookup; parent pidfd and both same-UID identities, closed runtime argv, worker parent=group=session, parent leader identity, actual exact inode/FLOCK on both handles and fresh alive pidfds are required before signalling",
+    "TERM goes only to the retained worker pidfd;60s actual retirement remains required and no forced kill is added",
+    "Unrelated nondumpable processes are never enumerated; a real unrelated same-UID child remains alive while the intended worker is replaced",
+    "Concurrent requests bind the same original worker; at least one true retired success is required, and stale refusals cannot claim worker retired",
+    "Foreign-target PID remains alive/refused; absent, inaccessible or not-ready targets cannot reach the signal path",
+    "Prior FS-R1 first-allocation subprocess, pipe and pidfd cleanup remains intact",
+    "History all-hours/unlimited source and direct history/reconciliation tests remain byte-identical to c50"
+  ],
+  "source_identity": {
+    "clean_head_observed": true,
+    "source_delta": [
+      "deploy/router/start-public-market.sh"
+    ],
+    "test_delta": [
+      "tests/unit/scaffold/test_public_market_startup.py"
+    ],
+    "unchanged_since_c50": [
+      "scripts/public_market_history.py",
+      "tests/unit/scaffold/test_public_market_history.py",
+      "tests/unit/scaffold/test_public_market_reconcile.py"
+    ]
+  },
+  "remaining": [
+    "Root official exact-source affected x86/native qualification",
+    "Root exact merged-source release and official deployment",
+    "Official deployment preflight must freshly supply the actual current archive worker PID, not assume historical4769 remains current",
+    "Root actual archive-only reload, recorder continuity and throughput observations"
+  ]
+}

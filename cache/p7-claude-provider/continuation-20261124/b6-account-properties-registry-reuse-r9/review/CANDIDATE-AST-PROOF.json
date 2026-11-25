@@ -1,0 +1,68 @@
+{
+  "format": "p7.registry-reuse-advisory-ast-proof.v1",
+  "original_sha256": "64b487e0dbd976c266d4edbaf83a5b2d538fcbc99f5b1bea3f2a3565ae7596fd",
+  "candidate_sha256_before_after": "c660c9301dbc97fb17fd0376f856cf763a4790b3f761dac9f452a531166b39e0",
+  "original_named_top_level_definitions": [
+    {
+      "symbol": "Event",
+      "unchanged_AST_sha256_after_explicit_seam_normalization": "bdb980c36d2d2070ca175539b7c6e1fa4db74ba4e3c23cf7bb369b1c007341d1",
+      "seam": null
+    },
+    {
+      "symbol": "Step",
+      "unchanged_AST_sha256_after_explicit_seam_normalization": "d4cbf88c9a330e927ec09089cf16a6a2298b36a29c3481db52f518fbaa207d86",
+      "seam": null
+    },
+    {
+      "symbol": "steps",
+      "unchanged_AST_sha256_after_explicit_seam_normalization": "cb1f29898c88b6275b517007a95222754a18eb5115f091daa434bf0f8425b38e",
+      "seam": null
+    },
+    {
+      "symbol": "Authorization",
+      "unchanged_AST_sha256_after_explicit_seam_normalization": "5f427c0f43bdc17be1a6bb3f700f480e6ddfd914492beb7a675e7d845fc2b1fa",
+      "seam": null
+    },
+    {
+      "symbol": "HumanCommands",
+      "unchanged_AST_sha256_after_explicit_seam_normalization": "0043f6cb38e70c94e88f09b4063c9746b83774bead1db773a4f112cf073f2e83",
+      "seam": null
+    },
+    {
+      "symbol": "automatic",
+      "unchanged_AST_sha256_after_explicit_seam_normalization": "a6a04dbb2cc54962ef783d61d579e97b59dd1ce3bafb8ec0adad2913c4719301",
+      "seam": null
+    },
+    {
+      "symbol": "activation_matches",
+      "unchanged_AST_sha256_after_explicit_seam_normalization": "a21bc62ba1f244d93f9356e06a9abf082623bb9cef58a0c61530a70082d0d788",
+      "seam": null
+    },
+    {
+      "symbol": "assert_causal_history",
+      "unchanged_AST_sha256_after_explicit_seam_normalization": "5d3c4af9048a07681ebdec469b419d82a06233d868962b8c6ed950ab807ed019",
+      "seam": null
+    },
+    {
+      "symbol": "test_only_human_commands_authorize_immediate_or_deferred_account_changes",
+      "unchanged_AST_sha256_after_explicit_seam_normalization": "195552de1b072532e0cdb518badcf85fff841b0b3b54314b95f7f3004ca8b910",
+      "seam": "only added Registry fixture parameter and wrapped original owners call with identical directory expression"
+    },
+    {
+      "symbol": "ResultDataPort",
+      "unchanged_AST_sha256_after_explicit_seam_normalization": "aefdc127d5164ad315c2cba10b06cd71cd64ae4d339d001b3cdf7b46012096b3",
+      "seam": null
+    },
+    {
+      "symbol": "test_runner_never_selects_another_account_from_results_or_requested_accounts",
+      "unchanged_AST_sha256_after_explicit_seam_normalization": "bde06d6b209cf09ed1aacbde7f9669d0fc06a7b827b8ad9e8f2c34c7a907052b",
+      "seam": null
+    }
+  ],
+  "new_definitions_only": [
+    "account_registry",
+    "account_owners"
+  ],
+  "original_assertions_decorators_examples_strategies_oracles_runner_held": true,
+  "product_imports_tests_runtime_executed": false
+}

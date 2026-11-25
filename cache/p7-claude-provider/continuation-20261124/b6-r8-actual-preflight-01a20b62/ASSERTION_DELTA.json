@@ -1,0 +1,29 @@
+{
+  "base386_includes_original385_plus_directRSS": 386,
+  "prepared": 399,
+  "three_existing_closed_admission_assertions_extended_only_for_new_controls": [
+    "assert scenario in (*REGULAR_CALL_SCENARIOS, *PROCESS_SPECIAL_SCENARIOS)",
+    "assert seen['scenario'] == case.scenario",
+    "assert scenario in (*REGULAR_CALL_SCENARIOS, *PROCESS_SPECIAL_SCENARIOS, *STATUS_SCENARIOS, *signin_controls.SIGNIN_SCENARIOS, signin_controls.SIGNIN_TTL_SCENARIO, 'S16')"
+  ],
+  "added_or_extended": [
+    "assert scenario in (*REGULAR_CALL_SCENARIOS, *PROCESS_SPECIAL_SCENARIOS, *process_controls.CONTROL_IDS)",
+    "assert seen['scenario'] == ('S01' if case.scenario in process_controls.CONTROL_IDS else case.scenario)",
+    "assert scenario in (*REGULAR_CALL_SCENARIOS, *PROCESS_SPECIAL_SCENARIOS, *STATUS_SCENARIOS, *signin_controls.SIGNIN_SCENARIOS, signin_controls.SIGNIN_TTL_SCENARIO, *process_controls.CONTROL_IDS, 'S16')",
+    "assert isinstance(result, BrainCallResult)",
+    "assert result.reason == expected_stop.expect_reason",
+    "assert result.detail_code == expected_stop.expect_detail",
+    "assert result.output_json is None",
+    "assert result.output_sha256 is None",
+    "assert result.stderr_sha256 == process_controls.STDERR_SHA256",
+    "assert clock_reads['before_run_utc_ns'] <= result.started_utc_ns <= result.received_utc_ns <= clock_reads['after_run_utc_ns'] <= case.request.deadline_utc_ns",
+    "assert process_root is not None",
+    "assert process_root is not None",
+    "assert seen is not None",
+    "assert descriptor is not None",
+    "assert isinstance(grandchild, dict)",
+    "assert isinstance(value, BrainCallResult)"
+  ],
+  "all_other_old_assertions_AST_held": true,
+  "initial_naive_full_assert_multiset_check_failed_due_to_three_declared_R8_extensions": true
+}

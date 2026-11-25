@@ -1,0 +1,53 @@
+{
+  "existing_assertions_to_preserve": 386,
+  "native_qualification_phase_deploy": "OPEN",
+  "only_context_delta_from_24aff": [
+    "scripts/linux_si9_root_control.py",
+    "tests/unit/deploy/test_brain_spawn_helper.py"
+  ],
+  "r8_manifest_sha256": "d0fb1b8d6c89e31da77af4426c5734e07e8a26f8d3d58510f8e76dfaec20732d",
+  "required_contextual_adoption": "R8 six hunks plus retain Root direct RSS assert and recompute only matching B6_FIXTURE_SHA256. No whole old file copy. All outside six/current32 source pins remain held.",
+  "required_validation": "Actual real-path static31Python+TOML and original full bounded pregate against granted current Root head before RETURN; no runtime and no tool edits.",
+  "rss_assert_function_direct": true,
+  "rss_fixture_sha256": "f05add8e928534a1fa76c2062022384e970beffefb9cc213968734e746b18e62",
+  "rss_literal": 1610612736,
+  "six_current_inputs": [
+    {
+      "current_sha256": "34bc5c26da71083f1657dcbf2e3811cab2d8900fd16581ff9eed97369a9ea51b",
+      "new_file": false,
+      "path": "scripts/linux_gate.py",
+      "same_as_r8_old_base": true
+    },
+    {
+      "current_sha256": "ae44b8123bba68c4311a8246e3b6b57bab288cbfceeec4c1da7cdcb6107be415",
+      "new_file": false,
+      "path": "scripts/linux_si9_root_control.py",
+      "same_as_r8_old_base": false
+    },
+    {
+      "current_sha256": "75e276d770fb6ff32357c0f8e2a56a48dd7cdcfb87cfc8eb6730e327d6aab9a3",
+      "new_file": false,
+      "path": "tests/unit/deploy/brain_credential_audit.py",
+      "same_as_r8_old_base": true
+    },
+    {
+      "current_sha256": null,
+      "new_file": true,
+      "path": "tests/unit/deploy/brain_process_controls.py"
+    },
+    {
+      "current_sha256": "f05add8e928534a1fa76c2062022384e970beffefb9cc213968734e746b18e62",
+      "new_file": false,
+      "path": "tests/unit/deploy/test_brain_spawn_helper.py",
+      "same_as_r8_old_base": false
+    },
+    {
+      "current_sha256": "d72282f9663332fb74a2108bde2dfd6605be6522480cea2d2a9ecabd04af41ec",
+      "new_file": false,
+      "path": "tests/unit/scaffold/test_linux_gate_brain_composed.py",
+      "same_as_r8_old_base": true
+    }
+  ],
+  "source_baseline": "3cd074123ac66d620690d63c2fc35c31d6e05d8e",
+  "status": "R8_CONTEXT_VERIFIED_ON_ACTUAL_RSS_SOURCE_NO_LEASE_YET"
+}

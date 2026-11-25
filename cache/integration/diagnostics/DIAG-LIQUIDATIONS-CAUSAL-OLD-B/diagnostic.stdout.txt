@@ -1,0 +1,891 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/scaffold/test_public_liquidation_recorder.py::test_cancelled_flush_joins_actual_writer_then_retry_keeps_exactly_one_artifact tests/unit/scaffold/test_public_liquidation_recorder.py::test_cancelled_http_call_joins_its_real_thread_before_owner_returns tests/unit/scaffold/test_public_liquidation_recorder.py::test_failed_bybit_catalogue_refresh_keeps_same_healthy_socket_recording tests/unit/scaffold/test_public_liquidation_recorder.py::test_okx_acknowledged_swap_data_is_kept_before_other_subscription_acknowledgements
+FFFFFF                                                                   [100%]
+=================================== FAILURES ===================================
+_ test_cancelled_flush_joins_actual_writer_then_retry_keeps_exactly_one_artifact[success] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_cancelled_flush_joins_act0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x76439e970770>
+fail_io = False
+
+    @pytest.mark.parametrize("fail_io", [False, True], ids=["success", "io-error"])
+    def test_cancelled_flush_joins_actual_writer_then_retry_keeps_exactly_one_artifact(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch, fail_io: bool
+    ) -> None:
+        room(monkeypatch)
+        entered, release, finished = threading.Event(), threading.Event(), threading.Event()
+        journal = shared.Journal(tmp_path)
+        calls: list[str] = []
+    
+        class BlockedWriter:
+            def publish(self, area: str, batch: list[dict[str, Any]]) -> int:
+                calls.append(area)
+                entered.set()
+                try:
+                    assert release.wait(WAIT_S)
+                    if fail_io:
+                        raise OSError("controlled physical writer failure")
+                    return journal.publish(area, batch)
+                finally:
+                    finished.set()
+    
+        async def exercise() -> None:
+            buffer = liquidation.Buffer(BlockedWriter())
+            await buffer.emit("liquidations/bybit/linear", {"ts": STAMP, "data": bybit_frame()})
+            task = asyncio.create_task(buffer.flush())
+            terminal: BaseException | None = None
+            try:
+                assert await asyncio.to_thread(entered.wait, WAIT_S)
+                task.cancel()
+                await cancellation_barrier()
+                task.cancel()
+                await cancellation_barrier()
+                ownership = {
+                    "outer_pending": not task.done(),
+                    "mutex_held": buffer.flush_lock.locked(),
+                    "physical_calls": len(calls),
+                }
+                assert ownership == {"outer_pending": True, "mutex_held": True, "physical_calls": 1}
+                assert calls == ["liquidations/bybit/linear"]
+            finally:
+                release.set()
+                try:
+                    assert await asyncio.to_thread(finished.wait, WAIT_S)
+                finally:
+                    terminal = await retrieve_cancelled_io(task)
+            assert terminal is not None
+            failures = exception_leaves(terminal)
+            assert any(isinstance(error, asyncio.CancelledError) for error in failures)
+            assert [str(error) for error in failures if isinstance(error, OSError)] == (
+                ["controlled physical writer failure"] if fail_io else []
+            )
+            assert not buffer.flush_lock.locked()
+            assert buffer.pending_bytes > 0
+            if fail_io:
+                assert rows(tmp_path) == []
+            else:
+                await buffer.flush()
+                assert buffer.pending_bytes == 0
+                assert len(rows(tmp_path)) == 1
+    
+>       asyncio.run(exercise())
+
+tests/unit/scaffold/test_public_liquidation_recorder.py:819: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    async def exercise() -> None:
+        buffer = liquidation.Buffer(BlockedWriter())
+        await buffer.emit("liquidations/bybit/linear", {"ts": STAMP, "data": bybit_frame()})
+        task = asyncio.create_task(buffer.flush())
+        terminal: BaseException | None = None
+        try:
+            assert await asyncio.to_thread(entered.wait, WAIT_S)
+            task.cancel()
+            await cancellation_barrier()
+            task.cancel()
+            await cancellation_barrier()
+            ownership = {
+                "outer_pending": not task.done(),
+                "mutex_held": buffer.flush_lock.locked(),
+                "physical_calls": len(calls),
+            }
+>           assert ownership == {"outer_pending": True, "mutex_held": True, "physical_calls": 1}
+E           AssertionError: assert {'outer_pending': False, 'mutex_held': False, 'physical_calls': 1} == {'outer_pending': True, 'mutex_held': True, 'physical_calls': 1}
+E             
+E             Common items:
+E             {'physical_calls': 1}
+E             Differing items:
+E             {'mutex_held': False} != {'mutex_held': True}
+E             {'outer_pending': False} != {'outer_pending': True}
+E             
+E             Full diff:
+E               {
+E             -     'outer_pending': True,
+E             ?                      ^^^
+E             +     'outer_pending': False,
+E             ?                      ^^^^
+E             -     'mutex_held': True,
+E             ?                   ^^^
+E             +     'mutex_held': False,
+E             ?                   ^^^^
+E                   'physical_calls': 1,
+E               }
+
+tests/unit/scaffold/test_public_liquidation_recorder.py:796: AssertionError
+_ test_cancelled_flush_joins_actual_writer_then_retry_keeps_exactly_one_artifact[io-error] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_cancelled_flush_joins_act1')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x76439eab4050>
+fail_io = True
+
+    @pytest.mark.parametrize("fail_io", [False, True], ids=["success", "io-error"])
+    def test_cancelled_flush_joins_actual_writer_then_retry_keeps_exactly_one_artifact(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch, fail_io: bool
+    ) -> None:
+        room(monkeypatch)
+        entered, release, finished = threading.Event(), threading.Event(), threading.Event()
+        journal = shared.Journal(tmp_path)
+        calls: list[str] = []
+    
+        class BlockedWriter:
+            def publish(self, area: str, batch: list[dict[str, Any]]) -> int:
+                calls.append(area)
+                entered.set()
+                try:
+                    assert release.wait(WAIT_S)
+                    if fail_io:
+                        raise OSError("controlled physical writer failure")
+                    return journal.publish(area, batch)
+                finally:
+                    finished.set()
+    
+        async def exercise() -> None:
+            buffer = liquidation.Buffer(BlockedWriter())
+            await buffer.emit("liquidations/bybit/linear", {"ts": STAMP, "data": bybit_frame()})
+            task = asyncio.create_task(buffer.flush())
+            terminal: BaseException | None = None
+            try:
+                assert await asyncio.to_thread(entered.wait, WAIT_S)
+                task.cancel()
+                await cancellation_barrier()
+                task.cancel()
+                await cancellation_barrier()
+                ownership = {
+                    "outer_pending": not task.done(),
+                    "mutex_held": buffer.flush_lock.locked(),
+                    "physical_calls": len(calls),
+                }
+                assert ownership == {"outer_pending": True, "mutex_held": True, "physical_calls": 1}
+                assert calls == ["liquidations/bybit/linear"]
+            finally:
+                release.set()
+                try:
+                    assert await asyncio.to_thread(finished.wait, WAIT_S)
+                finally:
+                    terminal = await retrieve_cancelled_io(task)
+            assert terminal is not None
+            failures = exception_leaves(terminal)
+            assert any(isinstance(error, asyncio.CancelledError) for error in failures)
+            assert [str(error) for error in failures if isinstance(error, OSError)] == (
+                ["controlled physical writer failure"] if fail_io else []
+            )
+            assert not buffer.flush_lock.locked()
+            assert buffer.pending_bytes > 0
+            if fail_io:
+                assert rows(tmp_path) == []
+            else:
+                await buffer.flush()
+                assert buffer.pending_bytes == 0
+                assert len(rows(tmp_path)) == 1
+    
+>       asyncio.run(exercise())
+
+tests/unit/scaffold/test_public_liquidation_recorder.py:819: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    async def exercise() -> None:
+        buffer = liquidation.Buffer(BlockedWriter())
+        await buffer.emit("liquidations/bybit/linear", {"ts": STAMP, "data": bybit_frame()})
+        task = asyncio.create_task(buffer.flush())
+        terminal: BaseException | None = None
+        try:
+            assert await asyncio.to_thread(entered.wait, WAIT_S)
+            task.cancel()
+            await cancellation_barrier()
+            task.cancel()
+            await cancellation_barrier()
+            ownership = {
+                "outer_pending": not task.done(),
+                "mutex_held": buffer.flush_lock.locked(),
+                "physical_calls": len(calls),
+            }
+>           assert ownership == {"outer_pending": True, "mutex_held": True, "physical_calls": 1}
+E           AssertionError: assert {'outer_pending': False, 'mutex_held': False, 'physical_calls': 1} == {'outer_pending': True, 'mutex_held': True, 'physical_calls': 1}
+E             
+E             Common items:
+E             {'physical_calls': 1}
+E             Differing items:
+E             {'mutex_held': False} != {'mutex_held': True}
+E             {'outer_pending': False} != {'outer_pending': True}
+E             
+E             Full diff:
+E               {
+E             -     'outer_pending': True,
+E             ?                      ^^^
+E             +     'outer_pending': False,
+E             ?                      ^^^^
+E             -     'mutex_held': True,
+E             ?                   ^^^
+E             +     'mutex_held': False,
+E             ?                   ^^^^
+E                   'physical_calls': 1,
+E               }
+
+tests/unit/scaffold/test_public_liquidation_recorder.py:796: AssertionError
+_ test_cancelled_http_call_joins_its_real_thread_before_owner_returns[success] _
+
+fail_io = False
+
+    @pytest.mark.parametrize("fail_io", [False, True], ids=["success", "io-error"])
+    def test_cancelled_http_call_joins_its_real_thread_before_owner_returns(fail_io: bool) -> None:
+        entered, release, finished = threading.Event(), threading.Event(), threading.Event()
+        urls: list[str] = []
+    
+        def request(url: str) -> object:
+            urls.append(url)
+            entered.set()
+            try:
+                assert release.wait(WAIT_S)
+                if fail_io:
+                    raise OSError("controlled physical HTTP failure")
+                return catalogue("linear", ["BTCUSDT"])
+            finally:
+                finished.set()
+    
+        async def exercise() -> None:
+            client = liquidation.PublicHTTP(
+                liquidation.Clock(shared.now_ms, shared.monotonic_s), request
+            )
+            task = asyncio.create_task(client.get("linear", "cursor with space"))
+            terminal: BaseException | None = None
+            try:
+                assert await asyncio.to_thread(entered.wait, WAIT_S)
+                task.cancel()
+                await cancellation_barrier()
+                task.cancel()
+                await cancellation_barrier()
+                ownership = {
+                    "outer_pending": not task.done(),
+                    "mutex_held": client.mutex.locked(),
+                    "physical_calls": len(urls),
+                }
+                assert ownership == {"outer_pending": True, "mutex_held": True, "physical_calls": 1}
+            finally:
+                release.set()
+                try:
+                    assert await asyncio.to_thread(finished.wait, WAIT_S)
+                finally:
+                    terminal = await retrieve_cancelled_io(task)
+            assert terminal is not None
+            failures = exception_leaves(terminal)
+            assert any(isinstance(error, asyncio.CancelledError) for error in failures)
+            assert [str(error) for error in failures if isinstance(error, OSError)] == (
+                ["controlled physical HTTP failure"] if fail_io else []
+            )
+            assert not client.mutex.locked()
+    
+>       asyncio.run(exercise())
+
+tests/unit/scaffold/test_public_liquidation_recorder.py:870: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    async def exercise() -> None:
+        client = liquidation.PublicHTTP(
+            liquidation.Clock(shared.now_ms, shared.monotonic_s), request
+        )
+        task = asyncio.create_task(client.get("linear", "cursor with space"))
+        terminal: BaseException | None = None
+        try:
+            assert await asyncio.to_thread(entered.wait, WAIT_S)
+            task.cancel()
+            await cancellation_barrier()
+            task.cancel()
+            await cancellation_barrier()
+            ownership = {
+                "outer_pending": not task.done(),
+                "mutex_held": client.mutex.locked(),
+                "physical_calls": len(urls),
+            }
+>           assert ownership == {"outer_pending": True, "mutex_held": True, "physical_calls": 1}
+E           AssertionError: assert {'outer_pending': False, 'mutex_held': False, 'physical_calls': 1} == {'outer_pending': True, 'mutex_held': True, 'physical_calls': 1}
+E             
+E             Common items:
+E             {'physical_calls': 1}
+E             Differing items:
+E             {'mutex_held': False} != {'mutex_held': True}
+E             {'outer_pending': False} != {'outer_pending': True}
+E             
+E             Full diff:
+E               {
+E             -     'outer_pending': True,
+E             ?                      ^^^
+E             +     'outer_pending': False,
+E             ?                      ^^^^
+E             -     'mutex_held': True,
+E             ?                   ^^^
+E             +     'mutex_held': False,
+E             ?                   ^^^^
+E                   'physical_calls': 1,
+E               }
+
+tests/unit/scaffold/test_public_liquidation_recorder.py:855: AssertionError
+_ test_cancelled_http_call_joins_its_real_thread_before_owner_returns[io-error] _
+
+fail_io = True
+
+    @pytest.mark.parametrize("fail_io", [False, True], ids=["success", "io-error"])
+    def test_cancelled_http_call_joins_its_real_thread_before_owner_returns(fail_io: bool) -> None:
+        entered, release, finished = threading.Event(), threading.Event(), threading.Event()
+        urls: list[str] = []
+    
+        def request(url: str) -> object:
+            urls.append(url)
+            entered.set()
+            try:
+                assert release.wait(WAIT_S)
+                if fail_io:
+                    raise OSError("controlled physical HTTP failure")
+                return catalogue("linear", ["BTCUSDT"])
+            finally:
+                finished.set()
+    
+        async def exercise() -> None:
+            client = liquidation.PublicHTTP(
+                liquidation.Clock(shared.now_ms, shared.monotonic_s), request
+            )
+            task = asyncio.create_task(client.get("linear", "cursor with space"))
+            terminal: BaseException | None = None
+            try:
+                assert await asyncio.to_thread(entered.wait, WAIT_S)
+                task.cancel()
+                await cancellation_barrier()
+                task.cancel()
+                await cancellation_barrier()
+                ownership = {
+                    "outer_pending": not task.done(),
+                    "mutex_held": client.mutex.locked(),
+                    "physical_calls": len(urls),
+                }
+                assert ownership == {"outer_pending": True, "mutex_held": True, "physical_calls": 1}
+            finally:
+                release.set()
+                try:
+                    assert await asyncio.to_thread(finished.wait, WAIT_S)
+                finally:
+                    terminal = await retrieve_cancelled_io(task)
+            assert terminal is not None
+            failures = exception_leaves(terminal)
+            assert any(isinstance(error, asyncio.CancelledError) for error in failures)
+            assert [str(error) for error in failures if isinstance(error, OSError)] == (
+                ["controlled physical HTTP failure"] if fail_io else []
+            )
+            assert not client.mutex.locked()
+    
+>       asyncio.run(exercise())
+
+tests/unit/scaffold/test_public_liquidation_recorder.py:870: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    async def exercise() -> None:
+        client = liquidation.PublicHTTP(
+            liquidation.Clock(shared.now_ms, shared.monotonic_s), request
+        )
+        task = asyncio.create_task(client.get("linear", "cursor with space"))
+        terminal: BaseException | None = None
+        try:
+            assert await asyncio.to_thread(entered.wait, WAIT_S)
+            task.cancel()
+            await cancellation_barrier()
+            task.cancel()
+            await cancellation_barrier()
+            ownership = {
+                "outer_pending": not task.done(),
+                "mutex_held": client.mutex.locked(),
+                "physical_calls": len(urls),
+            }
+>           assert ownership == {"outer_pending": True, "mutex_held": True, "physical_calls": 1}
+E           AssertionError: assert {'outer_pending': False, 'mutex_held': False, 'physical_calls': 1} == {'outer_pending': True, 'mutex_held': True, 'physical_calls': 1}
+E             
+E             Common items:
+E             {'physical_calls': 1}
+E             Differing items:
+E             {'mutex_held': False} != {'mutex_held': True}
+E             {'outer_pending': False} != {'outer_pending': True}
+E             
+E             Full diff:
+E               {
+E             -     'outer_pending': True,
+E             ?                      ^^^
+E             +     'outer_pending': False,
+E             ?                      ^^^^
+E             -     'mutex_held': True,
+E             ?                   ^^^
+E             +     'mutex_held': False,
+E             ?                   ^^^^
+E                   'physical_calls': 1,
+E               }
+
+tests/unit/scaffold/test_public_liquidation_recorder.py:855: AssertionError
+___ test_failed_bybit_catalogue_refresh_keeps_same_healthy_socket_recording ____
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7643a07bf0b0>
+
+    def test_failed_bybit_catalogue_refresh_keeps_same_healthy_socket_recording(
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        async def exercise() -> None:
+            refresh_allowed = asyncio.Event()
+            refresh_entered = asyncio.Event()
+            refresh_release = asyncio.Event()
+            refresh_failed = asyncio.Event()
+            first_observed = asyncio.Event()
+            second_observed = asyncio.Event()
+            third_observed = asyncio.Event()
+            connections: list[ServerConnection] = []
+            captured: list[int] = []
+    
+            class RefreshTimer:
+                intercepted = False
+    
+                def __getattr__(self, name: str) -> Any:
+                    return getattr(asyncio, name)
+    
+                async def sleep(self, seconds: float) -> None:
+                    if seconds == 900 and not self.intercepted:
+                        self.intercepted = True
+                        await refresh_allowed.wait()
+                    else:
+                        await asyncio.sleep(seconds)
+    
+            class HTTP:
+                calls = 0
+    
+                async def get(self, category: str, cursor: str) -> object:
+                    assert category == "linear"
+                    assert cursor == ""
+                    self.calls += 1
+                    if self.calls == 1:
+                        return catalogue("linear", ["BTCUSDT"])
+                    refresh_entered.set()
+                    await refresh_release.wait()
+                    raise TimeoutError("controlled catalogue refresh outage")
+    
+            async def emit(_area: str, row: dict[str, Any]) -> None:
+                if row["kind"] == "catalogue_failure":
+                    refresh_failed.set()
+                if row["kind"] == "liquidations":
+                    captured.extend(row["source_timestamps_ms"])
+                    {STAMP: first_observed, STAMP + 1: second_observed, STAMP + 2: third_observed}[
+                        row["source_timestamps_ms"][0]
+                    ].set()
+    
+            async def peer(ws: ServerConnection) -> None:
+                connections.append(ws)
+                await acknowledge(ws, "bybit")
+                await ws.send(json.dumps(bybit_frame()))
+                await ws.wait_closed()
+    
+            monkeypatch.setattr(liquidation, "asyncio", RefreshTimer())
+            async with websockets.serve(peer, "127.0.0.1", 0) as server:
+                manager = asyncio.create_task(
+                    liquidation.bybit(
+                        "linear",
+                        HTTP(),
+                        connector(server),
+                        emit,
+                        liquidation.Clock(shared.now_ms, shared.monotonic_s),
+                    )
+                )
+                try:
+                    await asyncio.wait_for(first_observed.wait(), WAIT_S)
+                    assert len(connections) == 1
+                    refresh_allowed.set()
+                    await asyncio.wait_for(refresh_entered.wait(), WAIT_S)
+                    await connections[0].send(json.dumps(bybit_frame(stamp_ms=STAMP + 1)))
+                    await asyncio.wait_for(second_observed.wait(), WAIT_S)
+                    refresh_release.set()
+                    await asyncio.wait_for(refresh_failed.wait(), WAIT_S)
+                    await connections[0].send(json.dumps(bybit_frame(stamp_ms=STAMP + 2)))
+                    await asyncio.wait_for(third_observed.wait(), WAIT_S)
+                    assert len(connections) == 1
+                    assert captured == [STAMP, STAMP + 1, STAMP + 2]
+                finally:
+                    refresh_allowed.set()
+                    refresh_release.set()
+                    await cancel(manager)
+    
+>       asyncio.run(exercise())
+
+tests/unit/scaffold/test_public_liquidation_recorder.py:632: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/scaffold/test_public_liquidation_recorder.py:619: in exercise
+    await connections[0].send(json.dumps(bybit_frame(stamp_ms=STAMP + 1)))
+/opt/venv/lib/python3.14/site-packages/websockets/asyncio/connection.py:473: in send
+    async with self.send_context():
+               ^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:214: in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <websockets.asyncio.server.ServerConnection object at 0x76439ec3a510>
+expected_state = <State.OPEN: 1>
+
+    @contextlib.asynccontextmanager
+    async def send_context(
+        self,
+        *,
+        expected_state: State = OPEN,  # CONNECTING during the opening handshake
+    ) -> AsyncIterator[None]:
+        """
+        Create a context for writing to the connection from user code.
+    
+        On entry, :meth:`send_context` checks that the connection is open; on
+        exit, it writes outgoing data to the socket::
+    
+            async with self.send_context():
+                self.protocol.send_text(message.encode())
+    
+        When the connection isn't open on entry, when the connection is expected
+        to close on exit, or when an unexpected error happens, terminating the
+        connection, :meth:`send_context` waits until the connection is closed
+        then raises :exc:`~websockets.exceptions.ConnectionClosed`.
+    
+        """
+        # Should we wait until the connection is closed?
+        wait_for_close = False
+        # Should we close the transport and raise ConnectionClosed?
+        raise_close_exc = False
+        # What exception should we chain ConnectionClosed to?
+        original_exc: BaseException | None = None
+    
+        if self.protocol.state is expected_state:
+            # Let the caller interact with the protocol.
+            try:
+                yield
+            except (ProtocolError, ConcurrencyError):
+                # The protocol state wasn't changed. Exit immediately.
+                raise
+            except Exception as exc:
+                self.logger.error("unexpected internal error", exc_info=True)
+                # This branch should never run. It's a safety net in case of
+                # bugs. Since we don't know what happened, we will close the
+                # connection and raise the exception to the caller.
+                wait_for_close = False
+                raise_close_exc = True
+                original_exc = exc
+            else:
+                # Check if the connection is expected to close soon.
+                if self.protocol.close_expected():
+                    wait_for_close = True
+                    # Set the close deadline based on the close timeout.
+                    # Since we tested earlier that protocol.state is OPEN
+                    # (or CONNECTING), self.close_deadline is still None.
+                    assert self.close_deadline is None
+                    if self.close_timeout is not None:
+                        self.close_deadline = self.loop.time() + self.close_timeout
+                # Write outgoing data to the socket with flow control.
+                try:
+                    self.send_data()
+                    await self.drain()
+                except Exception as exc:
+                    if self.debug:
+                        self.logger.debug(
+                            "! error while sending data",
+                            exc_info=True,
+                        )
+                    # While the only expected exception here is OSError,
+                    # other exceptions would be treated identically.
+                    wait_for_close = False
+                    raise_close_exc = True
+                    original_exc = exc
+    
+        else:  # self.protocol.state is not expected_state
+            # Minor layering violation: we assume that the connection
+            # will be closing soon if it isn't in the expected state.
+            wait_for_close = True
+            # Calculate close_deadline if it wasn't set yet.
+            if self.close_deadline is None:
+                if self.close_timeout is not None:
+                    self.close_deadline = self.loop.time() + self.close_timeout
+            raise_close_exc = True
+    
+        # If the connection is expected to close soon and the close timeout
+        # elapses, close the socket to terminate the connection.
+        if wait_for_close:
+            try:
+                async with asyncio.timeout_at(self.close_deadline):
+                    await asyncio.shield(self.connection_lost_waiter)
+            except TimeoutError:
+                # There's no risk of overwriting another error because
+                # original_exc is never set when wait_for_close is True.
+                assert original_exc is None
+                original_exc = TimeoutError("timed out while closing connection")
+                # Set recv_exc before closing the transport in order to get
+                # proper exception reporting.
+                raise_close_exc = True
+                self.set_recv_exc(original_exc)
+    
+        # If an error occurred, close the transport to terminate the connection and
+        # raise an exception.
+        if raise_close_exc:
+            self.transport.abort()
+            # Wait for the protocol state to be CLOSED before accessing close_exc.
+            await asyncio.shield(self.connection_lost_waiter)
+>           raise self.protocol.close_exc from original_exc
+E           websockets.exceptions.ConnectionClosedError: received 1011 (internal error); then sent 1011 (internal error)
+
+/opt/venv/lib/python3.14/site-packages/websockets/asyncio/connection.py:960: ConnectionClosedError
+_ test_okx_acknowledged_swap_data_is_kept_before_other_subscription_acknowledgements _
+
+    def test_okx_acknowledged_swap_data_is_kept_before_other_subscription_acknowledgements() -> None:
+        async def exercise() -> None:
+            observed: list[dict[str, Any]] = []
+            done = asyncio.Event()
+            first = okx_frame("SWAP")
+            later = okx_frame("FUTURES")
+            spec = liquidation.Subscription("okx", "all")
+    
+            async def emit(_area: str, row: dict[str, Any]) -> None:
+                observed.append(row)
+                if row["kind"] == "liquidations" and row["data"] == later:
+                    done.set()
+    
+            async def peer(ws: ServerConnection) -> None:
+                request = json.loads(await ws.recv())
+                assert request["args"] == [
+                    {"channel": "liquidation-orders", "instType": product}
+                    for product in ("SWAP", "FUTURES", "MARGIN", "OPTION")
+                ]
+                await ws.send(
+                    json.dumps(
+                        {
+                            "event": "subscribe",
+                            "arg": {"channel": "liquidation-orders", "instType": "SWAP"},
+                        }
+                    )
+                )
+                await ws.send(json.dumps(first))
+                for product in ("FUTURES", "MARGIN", "OPTION"):
+                    await ws.send(
+                        json.dumps(
+                            {
+                                "event": "subscribe",
+                                "arg": {"channel": "liquidation-orders", "instType": product},
+                            }
+                        )
+                    )
+                await ws.send(json.dumps(later))
+                await ws.wait_closed()
+    
+            async with (
+                websockets.serve(peer, "127.0.0.1", 0) as server,
+                connector(server)(spec) as socket,
+            ):
+                task = asyncio.create_task(liquidation.session(spec, socket, emit, clock()))
+                try:
+                    await asyncio.wait_for(done.wait(), WAIT_S)
+                finally:
+                    await cancel(task)
+            accepted = [row["data"] for row in observed if row["kind"] == "liquidations"]
+            assert accepted == [first, later]
+            assert [row["ready"] for row in observed if row["kind"] == "subscribed"] == [
+                False,
+                False,
+                False,
+                True,
+            ]
+            assert not any(row["kind"] == "invalid_frame" for row in observed)
+    
+>       asyncio.run(exercise())
+
+tests/unit/scaffold/test_public_liquidation_recorder.py:545: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    async def exercise() -> None:
+        observed: list[dict[str, Any]] = []
+        done = asyncio.Event()
+        first = okx_frame("SWAP")
+        later = okx_frame("FUTURES")
+        spec = liquidation.Subscription("okx", "all")
+    
+        async def emit(_area: str, row: dict[str, Any]) -> None:
+            observed.append(row)
+            if row["kind"] == "liquidations" and row["data"] == later:
+                done.set()
+    
+        async def peer(ws: ServerConnection) -> None:
+            request = json.loads(await ws.recv())
+            assert request["args"] == [
+                {"channel": "liquidation-orders", "instType": product}
+                for product in ("SWAP", "FUTURES", "MARGIN", "OPTION")
+            ]
+            await ws.send(
+                json.dumps(
+                    {
+                        "event": "subscribe",
+                        "arg": {"channel": "liquidation-orders", "instType": "SWAP"},
+                    }
+                )
+            )
+            await ws.send(json.dumps(first))
+            for product in ("FUTURES", "MARGIN", "OPTION"):
+                await ws.send(
+                    json.dumps(
+                        {
+                            "event": "subscribe",
+                            "arg": {"channel": "liquidation-orders", "instType": product},
+                        }
+                    )
+                )
+            await ws.send(json.dumps(later))
+            await ws.wait_closed()
+    
+        async with (
+            websockets.serve(peer, "127.0.0.1", 0) as server,
+            connector(server)(spec) as socket,
+        ):
+            task = asyncio.create_task(liquidation.session(spec, socket, emit, clock()))
+            try:
+                await asyncio.wait_for(done.wait(), WAIT_S)
+            finally:
+                await cancel(task)
+        accepted = [row["data"] for row in observed if row["kind"] == "liquidations"]
+>       assert accepted == [first, later]
+E       AssertionError: assert [{'arg': {'channel': 'liquidation-orders', 'instType': 'FUTURES'}, 'data': [{'instType': 'FUTURES', 'instId': 'BTC-FUTURES', 'instFamily': 'BTC-USDT', 'details': [{'ts': '1795563000001', 'sz': '13', 'bkPx': '60000', 'side': 'buy', 'posSide': 'short'}, {'ts': '1795563000000', 'sz': '2', 'bkPx': '59999', 'side': 'sell', 'posSide': 'long'}]}]}] == [{'arg': {'channel': 'liquidation-orders', 'instType': 'SWAP'}, 'data': [{'instType': 'SWAP', 'instId': 'BTC-USDT-SWAP', 'instFamily': 'BTC-USDT', 'details': [{'ts': '1795563000001', 'sz': '13', 'bkPx': '60000', 'side': 'buy', 'posSide': 'short'}, {'ts': '1795563000000', 'sz': '2', 'bkPx': '59999', 'side': 'sell', 'posSide': 'long'}]}]}, {'arg': {'channel': 'liquidation-orders', 'instType': 'FUTURES'}, 'data': [{'instType': 'FUTURES', 'instId': 'BTC-FUTURES', 'instFamily': 'BTC-USDT', 'details': [{'ts': '1795563000001', 'sz': '13', 'bkPx': '60000', 'side': 'buy', 'posSide': 'short'}, {'ts': '1795563000000', 'sz': '2', 'bkPx': '59999', 'side': 'sell', 'posSide': 'long'}]}]}]
+E         
+E         At index 0 diff: {'arg': {'channel': 'liquidation-orders', 'instType': 'FUTURES'}, 'data': [{'instType': 'FUTURES', 'instId': 'BTC-FUTURES', 'instFamily': 'BTC-USDT', 'details': [{'ts': '1795563000001', 'sz': '13', 'bkPx': '60000', 'side': 'buy', 'posSide': 'short'}, {'ts': '1795563000000', 'sz': '2', 'bkPx': '59999', 'side': 'sell', 'posSide': 'long'}]}]} != {'arg': {'channel': 'liquidation-orders', 'instType': 'SWAP'}, 'data': [{'instType': 'SWAP', 'instId': 'BTC-USDT-SWAP', 'instFamily': 'BTC-USDT', 'details': [{'ts': '1795563000001', 'sz': '13', 'bkPx': '60000', 'side': 'buy', 'posSide': 'short'}, {'ts': '1795563000000', 'sz': '2', 'bkPx': '59999', 'side': 'sell', 'posSide': 'long'}]}]}
+E         Right contains one more item: {'arg': {'channel': 'liquidation-orders', 'instType': 'FUTURES'}, 'data': [{'instType': 'FUTURES', 'instId': 'BTC-FUTU...13', 'bkPx': '60000', 'side': 'buy', ...}, {'ts': '1795563000000', 'sz': '2', 'bkPx': '59999', 'side': 'sell', ...}]}]}
+E         
+E         Full diff:
+E           [
+E         -     {
+E         -         'arg': {
+E         -             'channel': 'liquidation-orders',
+E         -             'instType': 'SWAP',
+E         -         },
+E         -         'data': [
+E         -             {
+E         -                 'instType': 'SWAP',
+E         -                 'instId': 'BTC-USDT-SWAP',
+E         -                 'instFamily': 'BTC-USDT',
+E         -                 'details': [
+E         -                     {
+E         -                         'ts': '1795563000001',
+E         -                         'sz': '13',
+E         -                         'bkPx': '60000',
+E         -                         'side': 'buy',
+E         -                         'posSide': 'short',
+E         -                     },
+E         -                     {
+E         -                         'ts': '1795563000000',
+E         -                         'sz': '2',
+E         -                         'bkPx': '59999',
+E         -                         'side': 'sell',
+E         -                         'posSide': 'long',
+E         -                     },
+E         -                 ],
+E         -             },
+E         -         ],
+E         -     },
+E               {
+E                   'arg': {
+E                       'channel': 'liquidation-orders',
+E                       'instType': 'FUTURES',
+E                   },
+E                   'data': [
+E                       {
+E                           'instType': 'FUTURES',
+E                           'instId': 'BTC-FUTURES',
+E                           'instFamily': 'BTC-USDT',
+E                           'details': [
+E                               {
+E                                   'ts': '1795563000001',
+E                                   'sz': '13',
+E                                   'bkPx': '60000',
+E                                   'side': 'buy',
+E                                   'posSide': 'short',
+E                               },
+E                               {
+E                                   'ts': '1795563000000',
+E                                   'sz': '2',
+E                                   'bkPx': '59999',
+E                                   'side': 'sell',
+E                                   'posSide': 'long',
+E                               },
+E                           ],
+E                       },
+E                   ],
+E               },
+E           ]
+
+tests/unit/scaffold/test_public_liquidation_recorder.py:536: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/scaffold/test_public_liquidation_recorder.py::test_cancelled_flush_joins_actual_writer_then_retry_keeps_exactly_one_artifact[success]
+FAILED tests/unit/scaffold/test_public_liquidation_recorder.py::test_cancelled_flush_joins_actual_writer_then_retry_keeps_exactly_one_artifact[io-error]
+FAILED tests/unit/scaffold/test_public_liquidation_recorder.py::test_cancelled_http_call_joins_its_real_thread_before_owner_returns[success]
+FAILED tests/unit/scaffold/test_public_liquidation_recorder.py::test_cancelled_http_call_joins_its_real_thread_before_owner_returns[io-error]
+FAILED tests/unit/scaffold/test_public_liquidation_recorder.py::test_failed_bybit_catalogue_refresh_keeps_same_healthy_socket_recording
+FAILED tests/unit/scaffold/test_public_liquidation_recorder.py::test_okx_acknowledged_swap_data_is_kept_before_other_subscription_acknowledgements
+6 failed in 0.49s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-25T00:07:45.071013+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 68760, "steps": {"snapshot": {"exit": 0, "seconds": 23.4, "tail": "{\"files\": 2522, \"directories\": 205, \"skipped\": 0}", "files": 2522, "directories": 205, "skipped": 0}, "install": {"exit": 0, "seconds": 2.2, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 2.0, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 6}, "deselected": 0, "failures": [{"id": "tests/unit/scaffold/test_public_liquidation_recorder.py::test_cancelled_flush_joins_actual_writer_then_retry_keeps_exactly_one_artifact[success]", "kind": "failed", "fingerprint": "7b621c406df04c7954a9a28a8a0c1f8dbf396a238fea15ac750875e2debdb8c4", "lines": ["E           AssertionError: assert {'outer_pending': False, 'mutex_held': False, 'physical_calls': 1} == {'outer_pending': True, 'mutex_held': True, 'physical_calls': 1}", "E", "E             Common items:", "E             {'physical_calls': 1}", "E             Differing items:", "E             {'mutex_held': False} != {'mutex_held': True}", "E             {'outer_pending': False} != {'outer_pending': True}", "E", "E             Full diff:", "E               {", "E             -     'outer_pending': True,", "E             ?                      ^^^", "E             +     'outer_pending': False,", "E             ?                      ^^^^", "E             -     'mutex_held': True,", "E             ?                   ^^^", "E             +     'mutex_held': False,", "E             ?                   ^^^^", "E                   'physical_calls': 1,", "E               }"]}, {"id": "tests/unit/scaffold/test_public_liquidation_recorder.py::test_cancelled_flush_joins_actual_writer_then_retry_keeps_exactly_one_artifact[io-error]", "kind": "failed", "fingerprint": "7b621c406df04c7954a9a28a8a0c1f8dbf396a238fea15ac750875e2debdb8c4", "lines": ["E           AssertionError: assert {'outer_pending': False, 'mutex_held': False, 'physical_calls': 1} == {'outer_pending': True, 'mutex_held': True, 'physical_calls': 1}", "E", "E             Common items:", "E             {'physical_calls': 1}", "E             Differing items:", "E             {'mutex_held': False} != {'mutex_held': True}", "E             {'outer_pending': False} != {'outer_pending': True}", "E", "E             Full diff:", "E               {", "E             -     'outer_pending': True,", "E             ?                      ^^^", "E             +     'outer_pending': False,", "E             ?                      ^^^^", "E             -     'mutex_held': True,", "E             ?                   ^^^", "E             +     'mutex_held': False,", "E             ?                   ^^^^", "E                   'physical_calls': 1,", "E               }"]}, {"id": "tests/unit/scaffold/test_public_liquidation_recorder.py::test_cancelled_http_call_joins_its_real_thread_before_owner_returns[success]", "kind": "failed", "fingerprint": "7b621c406df04c7954a9a28a8a0c1f8dbf396a238fea15ac750875e2debdb8c4", "lines": ["E           AssertionError: assert {'outer_pending': False, 'mutex_held': False, 'physical_calls': 1} == {'outer_pending': True, 'mutex_held': True, 'physical_calls': 1}", "E", "E             Common items:", "E             {'physical_calls': 1}", "E             Differing items:", "E             {'mutex_held': False} != {'mutex_held': True}", "E             {'outer_pending': False} != {'outer_pending': True}", "E", "E             Full diff:", "E               {", "E             -     'outer_pending': True,", "E             ?                      ^^^", "E             +     'outer_pending': False,", "E             ?                      ^^^^", "E             -     'mutex_held': True,", "E             ?                   ^^^", "E             +     'mutex_held': False,", "E             ?                   ^^^^", "E                   'physical_calls': 1,", "E               }"]}, {"id": "tests/unit/scaffold/test_public_liquidation_recorder.py::test_cancelled_http_call_joins_its_real_thread_before_owner_returns[io-error]", "kind": "failed", "fingerprint": "7b621c406df04c7954a9a28a8a0c1f8dbf396a238fea15ac750875e2debdb8c4", "lines": ["E           AssertionError: assert {'outer_pending': False, 'mutex_held': False, 'physical_calls': 1} == {'outer_pending': True, 'mutex_held': True, 'physical_calls': 1}", "E", "E             Common items:", "E             {'physical_calls': 1}", "E             Differing items:", "E             {'mutex_held': False} != {'mutex_held': True}", "E             {'outer_pending': False} != {'outer_pending': True}", "E", "E             Full diff:", "E               {", "E             -     'outer_pending': True,", "E             ?                      ^^^", "E             +     'outer_pending': False,", "E             ?                      ^^^^", "E             -     'mutex_held': True,", "E             ?                   ^^^", "E             +     'mutex_held': False,", "E             ?                   ^^^^", "E                   'physical_calls': 1,", "E               }"]}, {"id": "tests/unit/scaffold/test_public_liquidation_recorder.py::test_failed_bybit_catalogue_refresh_keeps_same_healthy_socket_recording", "kind": "failed", "fingerprint": "e7639889d0e8c423479d54e9423f9b36c7538143045998d496ac452a8e75b287", "lines": ["E           websockets.exceptions.ConnectionClosedError: received 1011 (internal error); then sent 1011 (internal error)"]}, {"id": "tests/unit/scaffold/test_public_liquidation_recorder.py::test_okx_acknowledged_swap_data_is_kept_before_other_subscription_acknowledgements", "kind": "failed", "fingerprint": "b69c471301f794a44f4e56fd73abc9fe0743ce5b306c610f11b5d4ee1614a2f7", "lines": ["E       AssertionError: assert [{'arg': {'channel': 'liquidation-orders', 'instType': 'FUTURES'}, 'data': [{'instType': 'FUTURES', 'instId': 'BTC-FUTURES', 'instFamily': 'BTC-USDT', 'details': [{'ts': '1795563000001', 'sz': '13', 'bkPx': '60000', 'side': 'buy', 'posSide': 'short'}, {'ts': '1795563000000', 'sz': '2', 'bkPx': '59999', 'side': 'sell', 'posSide': 'long'}]}]}] == [{'arg': {'channel': '", "E", "E         At index 0 diff: {'arg': {'channel': 'liquidation-orders', 'instType': 'FUTURES'}, 'data': [{'instType': 'FUTURES', 'instId': 'BTC-FUTURES', 'instFamily': 'BTC-USDT', 'details': [{'ts': '1795563000001', 'sz': '13', 'bkPx': '60000', 'side': 'buy', 'posSide': 'short'}, {'ts': '1795563000000', 'sz': '2', 'bkPx': '59999', 'side': 'sell', 'posSide': 'long'}]}]} != {'arg': {'channel': 'liquida", "E         Right contains one more item: {'arg': {'channel': 'liquidation-orders', 'instType': 'FUTURES'}, 'data': [{'instType': 'FUTURES', 'instId': 'BTC-FUTU...13', 'bkPx': '60000', 'side': 'buy', ...}, {'ts': '1795563000000', 'sz': '2', 'bkPx': '59999', 'side': 'sell', ...}]}]}", "E", "E         Full diff:", "E           [", "E         -     {", "E         -         'arg': {", "E         -             'channel': 'liquidation-orders',", "E         -             'instType': 'SWAP',", "E         -         },", "E         -         'data': [", "E         -             {", "E         -                 'instType': 'SWAP',", "E         -                 'instId': 'BTC-USDT-SWAP',", "E         -                 'instFamily': 'BTC-USDT',", "E         -                 'details': [", "E         -                     {", "E         -                         'ts': '1795563000001',", "E         -                         'sz': '13',", "E         -                         'bkPx': '60000',", "E         -                         'side': 'buy',", "E         -                         'posSide': 'short',", "E         -                     },", "E         -                     {", "E         -                         'ts': '1795563000000',", "E         -                         'sz': '2',", "E         -                         'bkPx': '59999',", "E         -                         'side': 'sell',", "E         -                         'posSide': 'long',", "E         -                     },", "E         -                 ],", "E         -             },", "E         -         ],", "E         -     },", "E               {", "E                   'arg': {", "E                       'channel': 'liquidation-orders',", "E                       'instType': 'FUTURES',", "E                   },", "E                   'data': [", "E                       {", "E                           'instType': 'FUTURES',", "E                           'instId': 'BTC-FUTURES',", "E                           'instFamily': 'BTC-USDT',", "E                           'details': [", "E                               {", "E                                   'ts': '1795563000001',", "E                                   'sz': '13',", "E                                   'bkPx': '60000',", "E                                   'side': 'buy',", "E                                   'posSide': 'short',", "E                               },", "E                               {", "E                                   'ts': '1795563000000',", "E                                   'sz': '2',", "E                                   'bkPx': '59999',", "E                                   'side': 'sell',", "E                                   'posSide': 'long',", "E                               },", "E                           ],", "E                       },", "E                   ],", "E               },", "E           ]"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through
+  - failed: tests/unit/scaffold/test_public_liquidation_recorder.py::test_cancelled_flush_joins_actual_writer_then_retry_keeps_exactly_one_artifact[success]
+  - failed: tests/unit/scaffold/test_public_liquidation_recorder.py::test_cancelled_flush_joins_actual_writer_then_retry_keeps_exactly_one_artifact[io-error]
+  - failed: tests/unit/scaffold/test_public_liquidation_recorder.py::test_cancelled_http_call_joins_its_real_thread_before_owner_returns[success]
+  - failed: tests/unit/scaffold/test_public_liquidation_recorder.py::test_cancelled_http_call_joins_its_real_thread_before_owner_returns[io-error]
+  - failed: tests/unit/scaffold/test_public_liquidation_recorder.py::test_failed_bybit_catalogue_refresh_keeps_same_healthy_socket_recording
+  - failed: tests/unit/scaffold/test_public_liquidation_recorder.py::test_okx_acknowledged_swap_data_is_kept_before_other_subscription_acknowledgements
+RED DIAG-LIQUIDATIONS-CAUSAL-OLD-B: pytest-B: 8 finding(s)

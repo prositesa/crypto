@@ -1,0 +1,133 @@
+{
+  "acceptance_limits": {
+    "budgets": "defaultRoot180 and separate TTLRoot1200/host1500/productTTL900s remain held; no new budget grant.",
+    "native_acceptance": false,
+    "phase_acceptance": false,
+    "reviewer_product_runtime_imports_tests_native_SSH": 0,
+    "reviewer_tracked_source_or_tool_edits": false,
+    "runtime_acceptance": false
+  },
+  "actual_source_closed0": false,
+  "all_six_cached_source_sha_verified": true,
+  "archive_sha256": "9cb1c01c81264c40a05ddca4458f6036513737b8d1857abd432f685065c0e949",
+  "baseline": {
+    "RSS_controller_sha256": "ae44b8123bba68c4311a8246e3b6b57bab288cbfceeec4c1da7cdcb6107be415",
+    "RSS_current_head": "6f05ccb8b612b98b40109adeb04947950340b7d7",
+    "RSS_delta": "Independently read actualGit: only direct helper_connection assert helper.RSS_CAP_BYTES == 1610612736 plus its controller fixture pin versus24aff. Must remain in actual R8 contextual adoption; cached before is old24aff.",
+    "RSS_fixture_sha256": "f05add8e928534a1fa76c2062022384e970beffefb9cc213968734e746b18e62",
+    "actual31_head": "24aff872867c54de2dac716a019acb1b28ce0272",
+    "actual31_join": "17bf27b677050d2cad122af024bd452a0dfe43f0",
+    "actual31_review_sha256": "31bd616dc92b6a01d88e10e93d98735d95d2dab63c6047ea03eed494b2fe9a2d"
+  },
+  "complete_findings_batch": [
+    {
+      "cache_lines": [
+        254,
+        285
+      ],
+      "causal_oracle": "In Linux, use declared callback/observation/close seams to raise two distinct real error objects, require the initiating error object remains primary and the secondary is retained; verify the original owner callback still executes exactly once and acquired actual descriptors receive their independent retirement attempt. No native/Root identity or owner proof may be fabricated.",
+      "evidence_limit": "Source-provable exception precedence; causal runtime NOT_RUN by reviewer. This is not an observed native failure. Preserve the current packet and measure before a repair.",
+      "file": "tests/unit/deploy/brain_process_controls.py",
+      "first_concrete_failure_boundary": "_reap_call invokes the original native reap/kill callback inside nested finally, then performs fallible post-operation _identity/select in an outer finally. If the original callback raises and the post-observation also raises, Python propagates the later observer exception, replacing the initiating owner error. Likewise a pre-observation failure can be replaced by the mandatory original sweep/action failure.",
+      "id": "R8-P2-PRIMARY",
+      "priority": "P2",
+      "recommended_bounded_correction": "Preserve the first exception and attach/group secondary observation/cleanup errors while still invoking the original kill/sweep/reap action and independent descriptor retirement. Keep existing real Root ownership, original grace/deadlines and APIs; no new authority/source/DATA authentication or broad bypass.",
+      "related_same_group_paths": [
+        "_sweep232-237 capture_orphan followed by mandatory original sweep in finally",
+        "_kill_group183-187 identity read followed by mandatory original signal in finally",
+        "_monitor158-170 and _capture_orphan215-226 fallible temporary pidfd close in finally can replace a preceding acquisition/recheck failure"
+      ]
+    }
+  ],
+  "final_actual32_review_complete": false,
+  "independent_archive_crc_unique_members": 34,
+  "manifest_sha256": "d0fb1b8d6c89e31da77af4426c5734e07e8a26f8d3d58510f8e76dfaec20732d",
+  "other_substantive_reads": [
+    {
+      "area": "Process lifecycle",
+      "result": "Read actual native PID/start_ticks/UID/parent/PGID/SID, held pidfd checks, forwarded original TERM/KILL/sweep/reap, actual proc absence and post-case UID absence. No guessed kill or observer-owned reap is introduced."
+    },
+    {
+      "area": "S20 escalation",
+      "result": "Original _terminate arms its grace after the forwarded TERM returns; observer measures KILL start minus TERM completion, so >=5s is consistent with the real original constructor/clock order. Raw SIGKILL status and actual ignored TERM bit are required."
+    },
+    {
+      "area": "stderr",
+      "result": "Read actual drain cap+1 buffer stop, exact retained262144-byte sealed memfd and actual Runner read, same FD identity/seals. TenMiB is only configured attempted output: writer_total remains null and UNOBSERVED_NOT_CLAIMED, so no invented completed write claim."
+    },
+    {
+      "area": "Finite integrations",
+      "result": "Read the closed two-control Root loop/source export and receipt validators, new fixed credential audit IDs, existing image-exit predicate extension for the fixed stderr control and helper fixture/corpus projection. No generic command/UID/target/budget expansion found. Actual adopter-reported further three predicate adaptations remain to be read in actual returned source."
+    }
+  ],
+  "patch_sha256": "2af54276554de6002e9d623e9de1f51d143e8912352b0500dae6dfc50ab84cae",
+  "recorded_at_utc": "2026-11-25T00:23:44.871041+00:00",
+  "remaining_single_review_continuation": [
+    "Read actual32 return/delta against these frozen inputs, including any actual predicate adaptations and the RSS assertion/pin preservation.",
+    "Review bounded primary-error repair if adopted, using the same reviewer and retained six-file reading evidence.",
+    "Prove inherited31/source context and exact source32/normal gates without a repeated31 body review."
+  ],
+  "review_identity": "SAME_INTEGRATED_PHASE6_REVIEW_R8_PREREAD_AFTER_ACTUAL31_31BD",
+  "reviewer": "/root/p6_integrated_review",
+  "source6": [
+    {
+      "after_blob": "03814e7c275d4bc3f92824f9a0212fab428b4c95",
+      "after_sha256": "133d7f7dafd29374e51dd48941449ae5c1f112a6a832c2e9aedb75d275cc6702",
+      "before_blob": "f1fd1e7a0dec897ef5261787f73d2b615756b7c2",
+      "before_sha256": "34bc5c26da71083f1657dcbf2e3811cab2d8900fd16581ff9eed97369a9ea51b",
+      "bytes": 533123,
+      "new_file": false,
+      "path": "scripts/linux_gate.py"
+    },
+    {
+      "after_blob": "d5fb5a82d18e2c1ddf457ab5b6bce5c9a74ea94e",
+      "after_sha256": "bb260c173f366009e952857b7d4162a0be5f1b186f9534fca2d81a724fdcbd64",
+      "before_blob": "6d1aaa756d71e4d97289b47964a3a2e9257f30e1",
+      "before_sha256": "a8c5f9ccb5deb6e8ba8b1bfc5392d9314b42f3517e1563cf505b88232bf86909",
+      "bytes": 228560,
+      "new_file": false,
+      "path": "scripts/linux_si9_root_control.py"
+    },
+    {
+      "after_blob": "0025385ad7e525c3379e71101d3174c557e9ce96",
+      "after_sha256": "9a50d7b650e9123c6a3e8e4e360e2c695f58bee53b0396667053ae275575122a",
+      "before_blob": "2ece96fe0ccbbd2d43d575aa5dddf0b471323082",
+      "before_sha256": "75e276d770fb6ff32357c0f8e2a56a48dd7cdcfb87cfc8eb6730e327d6aab9a3",
+      "bytes": 12067,
+      "new_file": false,
+      "path": "tests/unit/deploy/brain_credential_audit.py"
+    },
+    {
+      "after_blob": "776d6f50bdd2905877c524e6b6626a81107bad7d",
+      "after_sha256": "e2383b1ee8d35d56fad2090fa39493aaccad16d7b2a69b002084ffe0e9661206",
+      "before_blob": null,
+      "before_sha256": null,
+      "bytes": 20273,
+      "new_file": true,
+      "path": "tests/unit/deploy/brain_process_controls.py"
+    },
+    {
+      "after_blob": "5ab95c4335578f5a87f7c57c84238c76cc2a816c",
+      "after_sha256": "2c3863d89d86cccd2414c20c061c1f95353edf65be92299be106971dc20bda11",
+      "before_blob": "9927da53be93634c397358ab12c5518ddcba6eaa",
+      "before_sha256": "e040de0253d1a10b5fd783036b4bf3794daeaab83d07896d252cf41849b19f34",
+      "bytes": 165655,
+      "new_file": false,
+      "path": "tests/unit/deploy/test_brain_spawn_helper.py"
+    },
+    {
+      "after_blob": "2ae7ebe0b711e9a660f6ce53da124cd9a3d03cdd",
+      "after_sha256": "191ee94329715b58aacc8518f1188b39238c10ec5be9895b431def579a4778a0",
+      "before_blob": "b5d200af3372a22b00255d316fce25616482e3c2",
+      "before_sha256": "d72282f9663332fb74a2108bde2dfd6605be6522480cea2d2a9ecabd04af41ec",
+      "bytes": 68119,
+      "new_file": false,
+      "path": "tests/unit/scaffold/test_linux_gate_brain_composed.py"
+    }
+  ],
+  "status": "CACHE_PREREAD_OPEN_P2_PRIMARY_ERROR_PRESERVATION",
+  "sync": {
+    "next_normal_sync": "TO_BE_RECORDED_SEPARATELY_NO_BYPASS",
+    "prior_session22244": "TERMINAL_EXIT1_LOCK_HELD_PRESERVED"
+  }
+}

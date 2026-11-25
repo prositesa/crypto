@@ -1,0 +1,43 @@
+{
+  "format": "p7.registry-reuse-integrated-advisory-review.v1",
+  "created_utc": "2026-11-25T00:18:44.531537+00:00",
+  "scope": "CACHE-only integrated contract/source advisory; no formal review, source adoption, runtime or phase grant",
+  "current_P6": "3cd074123ac66d620690d63c2fc35c31d6e05d8e",
+  "candidate_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\b6-account-properties-registry-reuse-r9\\source\\tests\\unit\\brain\\test_account_properties.py",
+  "candidate_sha256": "c660c9301dbc97fb17fd0376f856cf763a4790b3f761dac9f452a531166b39e0",
+  "blocking_findings_in_this_candidate": [],
+  "conclusion": "Narrow test-only reuse is compatible with the inspected public read paths; actual Registry is constructed and definition/default-validated once per module fixture, while each example still owns fresh Settings and original owners and validates every actual value.",
+  "contracts": [
+    {
+      "reference": "registry.py:403,430,517,539,551",
+      "assessment": "Registry holds definitions/adapters, not owner/account/journal state. Public resolve/adapter/parse_value do not mutate retained dictionaries; family adapters remain fresh and uncached. parse_value still performs strict JSON, secret scan, adapter strict validation and key.check for each value."
+    },
+    {
+      "reference": "settings.py:169,203,228",
+      "assessment": "Explicit registry= is an existing injection seam. Candidate calls build_settings afresh per example, retaining current-row parsing, consistency/ceiling checks and new mapping snapshots. Settings/defaults are only shallowly frozen; no mutable value cache is introduced."
+    },
+    {
+      "reference": "brain_admin.py:233,240,245,440,519,524,531,534,747",
+      "assessment": "SettingsFile has no registry argument; BrainAdmin requires exact original owners. Scoped admin.default_registry replacement keeps original snapshot, constructors, checks and per-value parsing. It remains installed until owners close and is restored on all exits. No file, flock, fsync, journal or clock path is bypassed."
+    },
+    {
+      "reference": "test_admin.py:74,916",
+      "assessment": "Original owners accepts a fresh base. Existing regression already uses a scoped admin.default_registry patch with real Registry and proves invalid-value refusal plus public snapshot freshness. Candidate leaves this regression and production factory unchanged."
+    },
+    {
+      "reference": "candidate:46,53,284,362",
+      "assessment": "Module-scoped Registry fixture avoids Hypothesis function-fixture lifetime changes. Only the account property uses it; the runner property remains unchanged. Each generated account example still creates a fresh directory, base, clock, journal, runtime, SettingsFile and BrainAdmin. AST proof retains every original assertion/decorator/example/strategy/helper and runner body."
+    }
+  ],
+  "limits": [
+    "Registry is immutable by these public read paths, not deeply frozen: its private dictionaries and returned TypeAdapter remain mutable. Do not generalize this fixture to a process-global production or concurrent mutation cache.",
+    "No reuse of Settings, rows, values, snapshots, owners, files, clocks, journals or runtime state is authorized. No adapter.rebuild or private Registry mutation is introduced.",
+    "Pydantic documents TypeAdapter reuse as a performance pattern; this does not prove Registry owner isolation or runtime thread safety. Current committed requirements pin pydantic 2.13.5 and pydantic-core 2.46.5.",
+    "Performance and all Linux behavior remain unmeasured here. Future official comparison must include cold fixture construction and whole-job cost; moving construction into setup alone is not a speed result."
+  ],
+  "external_primary_context": [
+    "https://pydantic.dev/docs/validation/latest/concepts/performance/",
+    "https://pydantic.dev/docs/validation/latest/concepts/type_adapter/"
+  ],
+  "product_imports_tests_runtime_executed": false
+}

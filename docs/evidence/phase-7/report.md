@@ -24,9 +24,11 @@ after archive/clean/remote/adoption proofs; disposition `ea9ccc8c` retains all r
 and evidence. Current account affected x86/native acceptance is complete; whole
 phase acceptance remains OPEN. The old B19 result remains RED.
 
-P6's current ordinary union `f810e5d8` includes actual P5 projection corrections;
-its same integrated review and normal-main static are in progress. The prepared
-HYG/keys/owned-lifetime overlay remains unadopted. Full gates, current native,
+P6's coherent carrier `5cdea2ae`/CODE83473 includes actual P5 projection corrections,
+the returned account changes and current verified-build bootstrap references.
+Full normal static on `f810e5d8` is GREEN0/Mypy670/fence0 and selects B180/A141;
+its same scoped actual context review `85860e4d` is closed0. The prepared
+HYG/keys/owned-lifetime11 overlay remains unadopted. Full gates, current composed native,
 real vendor install/restart/recovery, account canary, prior5/6 and release/deploy
 remain OPEN. The complete native PAPER order → durable result → restart/recovery
 path has not been accepted; P5 owns its current quality/lifetime blockers.

@@ -191,7 +191,7 @@ def _usage(*, ca: bool) -> x509.KeyUsage:
     )
 
 
-def _ca_profile() -> tuple[tuple[x509.ExtensionType, bool], ...]:
+def _ca_profile(public: ec.EllipticCurvePublicKey) -> tuple[tuple[x509.ExtensionType, bool], ...]:
     from cryptography import x509  # noqa: PLC0415 -- Explicit operation boundary.
 
     return (
@@ -204,10 +204,11 @@ def _ca_profile() -> tuple[tuple[x509.ExtensionType, bool], ...]:
             ),
             True,
         ),
+        (x509.SubjectKeyIdentifier.from_public_key(public), False),
     )
 
 
-def _leaf_profile() -> tuple[tuple[x509.ExtensionType, bool], ...]:
+def _leaf_profile(issuer: ec.EllipticCurvePublicKey) -> tuple[tuple[x509.ExtensionType, bool], ...]:
     from cryptography import x509  # noqa: PLC0415 -- Explicit operation boundary.
     from cryptography.x509.oid import ExtendedKeyUsageOID  # noqa: PLC0415 -- Explicit operation boundary.
 
@@ -216,6 +217,7 @@ def _leaf_profile() -> tuple[tuple[x509.ExtensionType, bool], ...]:
         (x509.BasicConstraints(ca=False, path_length=None), True),
         (_usage(ca=False), True),
         (x509.ExtendedKeyUsage([ExtendedKeyUsageOID.SERVER_AUTH]), False),
+        (x509.AuthorityKeyIdentifier.from_issuer_public_key(issuer), False),
     )
 
 
@@ -247,7 +249,7 @@ def _certificate(
         .not_valid_before(before)
         .not_valid_after(after)
     )
-    for extension, critical in _ca_profile() if ca else _leaf_profile():
+    for extension, critical in _ca_profile(public) if ca else _leaf_profile(key.public_key()):
         builder = builder.add_extension(extension, critical=critical)
     return builder.sign(key, hashes.SHA256())
 
@@ -427,8 +429,8 @@ def _verify_public(
             or not isinstance(leaf.signature_hash_algorithm, hashes.SHA256)
         ):
             raise TlsCaError(_REFUSED)  # noqa: TRY301 -- Every invalid public profile has one fixed refusal.
-        _profile(ca, _ca_profile())
-        _profile(leaf, _leaf_profile())
+        _profile(ca, _ca_profile(ca_public))
+        _profile(leaf, _leaf_profile(ca_public))
         ca_public.verify(ca.signature, ca.tbs_certificate_bytes, ec.ECDSA(hashes.SHA256()))
         ca_public.verify(leaf.signature, leaf.tbs_certificate_bytes, ec.ECDSA(hashes.SHA256()))
     except Exception:  # noqa: BLE001 -- Never render certificates, a CSR or backend details.
@@ -549,7 +551,7 @@ def validate_public_ca(ca_pem: str, now_ns: int) -> CaCertificateInfo:
             or not ca.not_valid_before_utc <= now < ca.not_valid_after_utc
         ):
             raise TlsCaError(_REFUSED)  # noqa: TRY301 -- Same fixed existing SI9 public CA policy.
-        _profile(ca, _ca_profile())
+        _profile(ca, _ca_profile(public))
         public.verify(ca.signature, ca.tbs_certificate_bytes, ec.ECDSA(hashes.SHA256()))
         digest = hashlib.sha256(ca.public_bytes(Encoding.DER)).hexdigest()
     except Exception:  # noqa: BLE001 -- No foreign public input/backend details escape.

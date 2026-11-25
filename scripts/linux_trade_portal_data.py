@@ -775,11 +775,11 @@ class _ClosedPrefixTree:
     ) -> None:
         self.active()
         _retirement_require(len(parts) <= RETIREMENT_DEPTH_LIMIT, "DEPTH_LIMIT")
+        before_directory = _retirement_identity(os.fstat(directory))
         names = sorted(os.listdir(directory))
         if removing:
             expected_names = sorted(path[-1] for path in self.plan if path[:-1] == parts)
             _retirement_require(names == expected_names, "DIRECTORY_ENTRIES_CHANGED")
-        before_directory = _retirement_identity(os.fstat(directory))
         for name in names:
             self.active()
             _retirement_require(name not in {"", ".", ".."} and "/" not in name, "ENTRY_NAME")

@@ -989,12 +989,14 @@ class Owner:
         operation = _Job(group, now + self.operation_ns)
         self.job = operation  # Register the actual owner before the first fork.
         try:
+            self._observe("worker_launch_entered")
+            # Observation is passive but may take time: original admission stays
+            # fresh after it, immediately before the first actual fork.
             Budget(
                 self.clock,
                 operation.deadline_ns,
                 lambda: self.closed or self.supervisor.stopping_at is not None,
             ).remaining()
-            self._observe("worker_launch_entered")
             child = self.kernel._fork_exec(
                 (
                     str(PYTHON),

@@ -1,0 +1,21 @@
+{
+  "original_owned_frozen_absent": true,
+  "official_original_archive_sha256": "f44e2c84c65bfebb85c6035bbb753a8cc6c5488cc17aea5b78db06161141c811",
+  "labeled_containers_absent": true,
+  "query": {
+    "command": [
+      "docker",
+      "ps",
+      "-a",
+      "--filter",
+      "label=trader.linux-gate.label=DIAG-P7-ACCOUNT4-REMAIN-CBF38DA-B-20261125",
+      "--format",
+      "{{.ID}} {{.Names}}"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  "source_worktree_cleanup": "PENDING after archive+sync; separate terminal sidecar",
+  "original545_worktree_not_a_cleanup_target": true
+}

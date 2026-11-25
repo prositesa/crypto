@@ -1,0 +1,43 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P7-ACCOUNT4-REMAIN-CBF38DA-B-20261125",
+ "label": "DIAG-P7-ACCOUNT4-REMAIN-CBF38DA-B-20261125",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "DIAG-P7-ACCOUNT4-REMAIN-CBF38DA-B-20261125",
+  "--",
+  "-p",
+  "tests.unit.brain.account_property_cost_probe",
+  "tests/unit/brain/test_account_properties.py"
+ ],
+ "before": {
+  "utc": "2026-11-25T03:32:52Z",
+  "head": "cbf38dad9aed3db846dd381f794e2e66c2aea611",
+  "tree": "87e8e98d5a0638c38f735171f4aef1ebc3a21163",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2869,
+  "tracked_index_sha256": "88151aa6396a6c40e1c900a4c912edbe7c2ef212d93c558ff4e2630866464c37"
+ },
+ "after": {
+  "utc": "2026-11-25T03:35:30Z",
+  "head": "cbf38dad9aed3db846dd381f794e2e66c2aea611",
+  "tree": "87e8e98d5a0638c38f735171f4aef1ebc3a21163",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2869,
+  "tracked_index_sha256": "88151aa6396a6c40e1c900a4c912edbe7c2ef212d93c558ff4e2630866464c37"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 0,
+ "result_lines": [
+  "GREEN DIAG-P7-ACCOUNT4-REMAIN-CBF38DA-B-20261125: pytest-B"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 109828
+}

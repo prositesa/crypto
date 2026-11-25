@@ -1,0 +1,75 @@
+{
+  "status": "STATIC_RED_PRESERVED",
+  "AST_compile_only_files": 5,
+  "checks": [
+    {
+      "tool": "format_apply",
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\pyproject.toml",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-default-native-control-01a20b61\\v5-independent-e6da-diag\\native_courier.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-default-native-control-01a20b61\\v5-independent-e6da-diag\\native_bindings.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-default-native-control-01a20b61\\v5-independent-e6da-diag\\component_ready.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-default-native-control-01a20b61\\v5-independent-e6da-diag\\run_current_diagnostic.py"
+      ],
+      "exit": 0
+    },
+    {
+      "tool": "ruff",
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\pyproject.toml",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-default-native-control-01a20b61\\v5-independent-e6da-diag\\native_courier.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-default-native-control-01a20b61\\v5-independent-e6da-diag\\native_bindings.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-default-native-control-01a20b61\\v5-independent-e6da-diag\\component_ready.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-default-native-control-01a20b61\\v5-independent-e6da-diag\\run_current_diagnostic.py"
+      ],
+      "exit": 1
+    },
+    {
+      "tool": "format_check",
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\pyproject.toml",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-default-native-control-01a20b61\\v5-independent-e6da-diag\\native_courier.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-default-native-control-01a20b61\\v5-independent-e6da-diag\\native_bindings.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-default-native-control-01a20b61\\v5-independent-e6da-diag\\component_ready.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-default-native-control-01a20b61\\v5-independent-e6da-diag\\run_current_diagnostic.py"
+      ],
+      "exit": 0
+    },
+    {
+      "tool": "mypy",
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "mypy",
+        "--strict",
+        "--config-file",
+        "C:\\Users\\NSDAA\\CRYPTO\\pyproject.toml",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-default-native-control-01a20b61\\v5-independent-e6da-diag\\mypy-cache",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-default-native-control-01a20b61\\v5-independent-e6da-diag\\native_courier.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-default-native-control-01a20b61\\v5-independent-e6da-diag\\native_bindings.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-default-native-control-01a20b61\\v5-independent-e6da-diag\\component_ready.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-default-native-control-01a20b61\\v5-independent-e6da-diag\\run_current_diagnostic.py"
+      ],
+      "exit": 0
+    }
+  ],
+  "files": {
+    "native_courier.py": "1caec56ff7ef81fe93614ef68d9fc054d8bb6e13843063f2588fe8bdf77197e8",
+    "native_bindings.py": "5e1bde6dc9667b3c75ccd0a820edd256cbdf1c96dbae956a765989c08c14f6d8",
+    "component_ready.py": "cc579c0567cdb5e69376c5436290c1594ffef1a19440f32c79fdefa9cdf3ef75",
+    "run_current_diagnostic.py": "758ae5417b644ca2cbd6e30a46a21e6d78c39f7512fc2df67baed7e03dea1e02"
+  },
+  "product_import_PLAN_test_SSH_native_runs": 0
+}

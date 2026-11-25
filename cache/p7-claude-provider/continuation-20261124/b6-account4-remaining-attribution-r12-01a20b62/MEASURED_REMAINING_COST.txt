@@ -1,0 +1,35 @@
+Measured remaining property cost â€” no optimization applied
+
+ONE exact R7b observer DIAG on cbf38dad/base545. Strict original e32 metadata reader
+accepts all3 complete windows, no observer errors; native account graph has0 unresolved
+subentries. All original property/fixture/prod/30 asserts/examples/profile/Clock/fsync
+bytes held. Original owned frozen tree is removed after byte-verified archive.
+
+Account window:15,142,915 calls /26.451660188s profiled inline self total.
+Actual posix.fsync:1159calls /18.407424093s self (~69.6% of that measured window).
+Complete native incoming fsync edges (not cumulative ancestor allocation):
+journal.py:409::_append: 682 completed calls, 16.086248466s native self
+journal.py:265::_restore: 209 completed calls, 2.320026308s native self
+journal.py:341::_day_for: 163 completed calls, 0.000609000s native self
+brain_admin.py:440::__init__: 105 completed calls, 0.000540319s native self
+
+_append fsyncs the native held journal file for actual application or anchor/checkpoint
+records. _restore mixes recovered files and directory fsync; this observation does
+not split its209 calls or2.320026s by descriptor type. _day_for and SettingsFile init
+are actual directory custody syncs and were cheap here. No I/O was patched/suppressed.
+Elapsed includes real kernel/blocking/scheduler time. Profiler overhead remains
+UNKNOWN; these figures establish neither an unprofiled floor nor an impossible3s.
+
+Product cumulative append17.161077s/_append16.454042s/_set_state13.784267s overlap
+and MUST NOT be added. Secondary CPU: canonical_json._plain1.168986s self/2.598184s
+inclusive; read_entry17,332calls/3.866765s cumulative overlaps serialization. Collection
+is a separate12.729446338s profiled window: builtins.compile2.366066806s self and
+pytest assertion-rewrite traverse_node1.054022314s self. These are different windows
+and instrumentation-biased measurements, not a before/after speed comparison.
+
+Minimal next source status: NO_SAFE_PATCH_PROVED. The primary observed cost is real
+required durable-record and recovery I/O. No duplicate fsync or safely removable
+validation was proved by the bounded profile, and no batching/skip/replay/profile/
+example/IO change is proposed as safe. Root may choose a source-contract audit next;
+no product/helper optimization or additional runtime is authorized by this packet.
+The about3s target remainsNOT_MET from prior unprofiled evidence; no new acceptance.

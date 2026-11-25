@@ -1,0 +1,1695 @@
+{
+  "format": "p7.remaining-account-cost.actual-measurement.v1",
+  "head": "cbf38dad9aed3db846dd381f794e2e66c2aea611",
+  "base": "545a809099f421c4051b9385b1c6bdb32b3a41ab",
+  "observer_sha256": "bdfb046b36d478891d6d1ac124d8c2358bbfdc6284f5e8023e078343c850d752",
+  "validator_sha256": "e32eda949bcd2e58de4fdabf1503c14bef4adc24da2412d10876f2fb4e7bbc54",
+  "account_window": {
+    "calls": 15142915,
+    "native_direct_edge_count": 4261,
+    "native_graph_complete": true,
+    "native_unresolved_subentries": 0,
+    "phase": "account-sequence",
+    "product_function_count": 251,
+    "product_top_cumulative": [
+      {
+        "cumulative_seconds": 17.161076847,
+        "file": "journal.py",
+        "function": "append",
+        "line": 185,
+        "primitive_calls": 357,
+        "self_seconds": 0.003639943,
+        "total_calls": 357
+      },
+      {
+        "cumulative_seconds": 16.454041698,
+        "file": "journal.py",
+        "function": "_append",
+        "line": 409,
+        "primitive_calls": 682,
+        "self_seconds": 0.014195071,
+        "total_calls": 682
+      },
+      {
+        "cumulative_seconds": 13.784266854,
+        "file": "runtime.py",
+        "function": "_set_state",
+        "line": 2982,
+        "primitive_calls": 430,
+        "self_seconds": 0.006453494000000001,
+        "total_calls": 430
+      },
+      {
+        "cumulative_seconds": 11.078545654000001,
+        "file": "journal.py",
+        "function": "_day_for",
+        "line": 341,
+        "primitive_calls": 357,
+        "self_seconds": 0.00448515,
+        "total_calls": 357
+      },
+      {
+        "cumulative_seconds": 9.732319099000001,
+        "file": "runtime.py",
+        "function": "_state",
+        "line": 3013,
+        "primitive_calls": 296,
+        "self_seconds": 0.0028837510000000004,
+        "total_calls": 296
+      },
+      {
+        "cumulative_seconds": 9.729014072,
+        "file": "runtime.py",
+        "function": "_transition",
+        "line": 2963,
+        "primitive_calls": 296,
+        "self_seconds": 0.001179988,
+        "total_calls": 296
+      },
+      {
+        "cumulative_seconds": 6.779896923000001,
+        "file": "brain_admin.py",
+        "function": "handle",
+        "line": 1342,
+        "primitive_calls": 89,
+        "self_seconds": 0.000736347,
+        "total_calls": 89
+      },
+      {
+        "cumulative_seconds": 6.748631437,
+        "file": "brain_admin.py",
+        "function": "_dispatch",
+        "line": 1323,
+        "primitive_calls": 89,
+        "self_seconds": 0.000273578,
+        "total_calls": 89
+      },
+      {
+        "cumulative_seconds": 6.748221696000001,
+        "file": "brain_admin.py",
+        "function": "_action",
+        "line": 1142,
+        "primitive_calls": 89,
+        "self_seconds": 0.0005303490000000001,
+        "total_calls": 89
+      },
+      {
+        "cumulative_seconds": 6.424757964,
+        "file": "brain_admin.py",
+        "function": "_activate",
+        "line": 1224,
+        "primitive_calls": 86,
+        "self_seconds": 0.002156,
+        "total_calls": 86
+      },
+      {
+        "cumulative_seconds": 4.056914567000001,
+        "file": "runtime.py",
+        "function": "set_account_state",
+        "line": 2185,
+        "primitive_calls": 134,
+        "self_seconds": 0.000481797,
+        "total_calls": 134
+      },
+      {
+        "cumulative_seconds": 3.8667647300000003,
+        "file": "brain_records.py",
+        "function": "read_entry",
+        "line": 2080,
+        "primitive_calls": 17332,
+        "self_seconds": 0.08029272800000001,
+        "total_calls": 17332
+      }
+    ],
+    "product_top_self": [
+      {
+        "cumulative_seconds": 2.5981843110000002,
+        "file": "canonical_json.py",
+        "function": "_plain",
+        "line": 115,
+        "primitive_calls": 71012,
+        "self_seconds": 1.1689855180000002,
+        "total_calls": 1050858
+      },
+      {
+        "cumulative_seconds": 0.711749025,
+        "file": "canonical_json.py",
+        "function": "_text",
+        "line": 79,
+        "primitive_calls": 1484810,
+        "self_seconds": 0.4788877,
+        "total_calls": 1484810
+      },
+      {
+        "cumulative_seconds": 0.396310506,
+        "file": "canonical_json.py",
+        "function": "_scalar",
+        "line": 100,
+        "primitive_calls": 200479,
+        "self_seconds": 0.17901625000000002,
+        "total_calls": 200479
+      },
+      {
+        "cumulative_seconds": 1.175241522,
+        "file": "brain_records.py",
+        "function": "_record_of",
+        "line": 2059,
+        "primitive_calls": 17332,
+        "self_seconds": 0.094200534,
+        "total_calls": 17332
+      },
+      {
+        "cumulative_seconds": 3.382762018,
+        "file": "canonical_json.py",
+        "function": "canonical_bytes",
+        "line": 139,
+        "primitive_calls": 71012,
+        "self_seconds": 0.08916982000000001,
+        "total_calls": 71012
+      },
+      {
+        "cumulative_seconds": 0.19443649100000002,
+        "file": "brain_records.py",
+        "function": "<genexpr>",
+        "line": 2063,
+        "primitive_calls": 34664,
+        "self_seconds": 0.08589050000000001,
+        "total_calls": 34664
+      },
+      {
+        "cumulative_seconds": 3.8667647300000003,
+        "file": "brain_records.py",
+        "function": "read_entry",
+        "line": 2080,
+        "primitive_calls": 17332,
+        "self_seconds": 0.08029272800000001,
+        "total_calls": 17332
+      },
+      {
+        "cumulative_seconds": 0.67802932,
+        "file": "registry.py",
+        "function": "parse_value",
+        "line": 551,
+        "primitive_calls": 59220,
+        "self_seconds": 0.069805238,
+        "total_calls": 59220
+      },
+      {
+        "cumulative_seconds": 0.19510200300000002,
+        "file": "secret_scan.py",
+        "function": "tree_has_secret",
+        "line": 100,
+        "primitive_calls": 59599,
+        "self_seconds": 0.06345413500000001,
+        "total_calls": 59599
+      },
+      {
+        "cumulative_seconds": 0.12330479000000001,
+        "file": "secret_scan.py",
+        "function": "_strings",
+        "line": 75,
+        "primitive_calls": 60270,
+        "self_seconds": 0.051149926000000005,
+        "total_calls": 60270
+      },
+      {
+        "cumulative_seconds": 2.060831706,
+        "file": "brain_records.py",
+        "function": "line",
+        "line": 2048,
+        "primitive_calls": 34514,
+        "self_seconds": 0.043642968000000004,
+        "total_calls": 34514
+      },
+      {
+        "cumulative_seconds": 0.7802936800000001,
+        "file": "brain_admin.py",
+        "function": "_effective",
+        "line": 366,
+        "primitive_calls": 315,
+        "self_seconds": 0.043136085000000005,
+        "total_calls": 315
+      }
+    ],
+    "profiled_inline_seconds_total": 26.451660188,
+    "targets": [
+      {
+        "direct_edges": [
+          {
+            "callee": {
+              "file": "<builtin>",
+              "function": "<built-in method posix.fsync>",
+              "line": 0
+            },
+            "caller": {
+              "file": "journal.py",
+              "function": "_append",
+              "line": 409
+            },
+            "cumulative_seconds": 16.086248466,
+            "primitive_calls": 682,
+            "self_seconds": 16.086248466,
+            "total_calls": 682
+          },
+          {
+            "callee": {
+              "file": "<builtin>",
+              "function": "<built-in method posix.fsync>",
+              "line": 0
+            },
+            "caller": {
+              "file": "journal.py",
+              "function": "_restore",
+              "line": 265
+            },
+            "cumulative_seconds": 2.320026308,
+            "primitive_calls": 209,
+            "self_seconds": 2.320026308,
+            "total_calls": 209
+          },
+          {
+            "callee": {
+              "file": "<builtin>",
+              "function": "<built-in method posix.fsync>",
+              "line": 0
+            },
+            "caller": {
+              "file": "journal.py",
+              "function": "_day_for",
+              "line": 341
+            },
+            "cumulative_seconds": 0.0006090000000000001,
+            "primitive_calls": 163,
+            "self_seconds": 0.0006090000000000001,
+            "total_calls": 163
+          },
+          {
+            "callee": {
+              "file": "<builtin>",
+              "function": "<built-in method posix.fsync>",
+              "line": 0
+            },
+            "caller": {
+              "file": "brain_admin.py",
+              "function": "__init__",
+              "line": 440
+            },
+            "cumulative_seconds": 0.000540319,
+            "primitive_calls": 105,
+            "self_seconds": 0.000540319,
+            "total_calls": 105
+          }
+        ],
+        "direct_edges_truncated": false,
+        "incoming_edge_count": 4,
+        "observed_functions": 1,
+        "reachability_paths": [
+          {
+            "kind": "observed-edge reachability only",
+            "nodes": [
+              {
+                "file": "journal.py",
+                "function": "_append",
+                "line": 409
+              },
+              {
+                "file": "<builtin>",
+                "function": "<built-in method posix.fsync>",
+                "line": 0
+              }
+            ]
+          },
+          {
+            "kind": "observed-edge reachability only",
+            "nodes": [
+              {
+                "file": "journal.py",
+                "function": "_restore",
+                "line": 265
+              },
+              {
+                "file": "<builtin>",
+                "function": "<built-in method posix.fsync>",
+                "line": 0
+              }
+            ]
+          },
+          {
+            "kind": "observed-edge reachability only",
+            "nodes": [
+              {
+                "file": "journal.py",
+                "function": "_day_for",
+                "line": 341
+              },
+              {
+                "file": "<builtin>",
+                "function": "<built-in method posix.fsync>",
+                "line": 0
+              }
+            ]
+          },
+          {
+            "kind": "observed-edge reachability only",
+            "nodes": [
+              {
+                "file": "brain_admin.py",
+                "function": "__init__",
+                "line": 440
+              },
+              {
+                "file": "<builtin>",
+                "function": "<built-in method posix.fsync>",
+                "line": 0
+              }
+            ]
+          }
+        ],
+        "search_states_examined": 5,
+        "search_truncated": false,
+        "target": "posix-fsync"
+      },
+      {
+        "direct_edges": [
+          {
+            "callee": {
+              "file": "inspect.py",
+              "function": "getattr_static",
+              "line": 1732
+            },
+            "caller": {
+              "file": "typing.py",
+              "function": "__instancecheck__",
+              "line": 2035
+            },
+            "cumulative_seconds": 0.024009552,
+            "primitive_calls": 3344,
+            "self_seconds": 0.005152241,
+            "total_calls": 3344
+          }
+        ],
+        "direct_edges_truncated": false,
+        "incoming_edge_count": 1,
+        "observed_functions": 1,
+        "reachability_paths": [
+          {
+            "kind": "observed-edge reachability only",
+            "nodes": [
+              {
+                "file": "canonical_json.py",
+                "function": "_plain",
+                "line": 115
+              },
+              {
+                "file": "<builtin>",
+                "function": "<built-in method builtins.isinstance>",
+                "line": 0
+              },
+              {
+                "file": "typing.py",
+                "function": "__instancecheck__",
+                "line": 2035
+              },
+              {
+                "file": "inspect.py",
+                "function": "getattr_static",
+                "line": 1732
+              }
+            ]
+          },
+          {
+            "kind": "observed-edge reachability only",
+            "nodes": [
+              {
+                "file": "canonical_json.py",
+                "function": "_scalar",
+                "line": 100
+              },
+              {
+                "file": "<builtin>",
+                "function": "<built-in method builtins.isinstance>",
+                "line": 0
+              },
+              {
+                "file": "typing.py",
+                "function": "__instancecheck__",
+                "line": 2035
+              },
+              {
+                "file": "inspect.py",
+                "function": "getattr_static",
+                "line": 1732
+              }
+            ]
+          },
+          {
+            "kind": "observed-edge reachability only",
+            "nodes": [
+              {
+                "file": "secret_scan.py",
+                "function": "_strings",
+                "line": 75
+              },
+              {
+                "file": "<builtin>",
+                "function": "<built-in method builtins.isinstance>",
+                "line": 0
+              },
+              {
+                "file": "typing.py",
+                "function": "__instancecheck__",
+                "line": 2035
+              },
+              {
+                "file": "inspect.py",
+                "function": "getattr_static",
+                "line": 1732
+              }
+            ]
+          },
+          {
+            "kind": "observed-edge reachability only",
+            "nodes": [
+              {
+                "file": "brain_records.py",
+                "function": "chain",
+                "line": 2019
+              },
+              {
+                "file": "<builtin>",
+                "function": "<built-in method builtins.isinstance>",
+                "line": 0
+              },
+              {
+                "file": "typing.py",
+                "function": "__instancecheck__",
+                "line": 2035
+              },
+              {
+                "file": "inspect.py",
+                "function": "getattr_static",
+                "line": 1732
+              }
+            ]
+          }
+        ],
+        "search_states_examined": 10,
+        "search_truncated": true,
+        "target": "inspect-getattr-static"
+      },
+      {
+        "direct_edges": [
+          {
+            "callee": {
+              "file": "inspect.py",
+              "function": "_shadowed_dict",
+              "line": 1719
+            },
+            "caller": {
+              "file": "inspect.py",
+              "function": "_check_class",
+              "line": 1693
+            },
+            "cumulative_seconds": 0.0064467100000000005,
+            "primitive_calls": 12262,
+            "self_seconds": 0.0064467100000000005,
+            "total_calls": 12262
+          },
+          {
+            "callee": {
+              "file": "inspect.py",
+              "function": "_shadowed_dict",
+              "line": 1719
+            },
+            "caller": {
+              "file": "inspect.py",
+              "function": "getattr_static",
+              "line": 1732
+            },
+            "cumulative_seconds": 0.0034110700000000004,
+            "primitive_calls": 3344,
+            "self_seconds": 0.0034110700000000004,
+            "total_calls": 3344
+          }
+        ],
+        "direct_edges_truncated": false,
+        "incoming_edge_count": 2,
+        "observed_functions": 1,
+        "reachability_paths": [
+          {
+            "kind": "observed-edge reachability only",
+            "nodes": [
+              {
+                "file": "canonical_json.py",
+                "function": "_plain",
+                "line": 115
+              },
+              {
+                "file": "<builtin>",
+                "function": "<built-in method builtins.isinstance>",
+                "line": 0
+              },
+              {
+                "file": "typing.py",
+                "function": "__instancecheck__",
+                "line": 2035
+              },
+              {
+                "file": "inspect.py",
+                "function": "getattr_static",
+                "line": 1732
+              },
+              {
+                "file": "inspect.py",
+                "function": "_shadowed_dict",
+                "line": 1719
+              }
+            ]
+          },
+          {
+            "kind": "observed-edge reachability only",
+            "nodes": [
+              {
+                "file": "canonical_json.py",
+                "function": "_scalar",
+                "line": 100
+              },
+              {
+                "file": "<builtin>",
+                "function": "<built-in method builtins.isinstance>",
+                "line": 0
+              },
+              {
+                "file": "typing.py",
+                "function": "__instancecheck__",
+                "line": 2035
+              },
+              {
+                "file": "inspect.py",
+                "function": "getattr_static",
+                "line": 1732
+              },
+              {
+                "file": "inspect.py",
+                "function": "_shadowed_dict",
+                "line": 1719
+              }
+            ]
+          },
+          {
+            "kind": "observed-edge reachability only",
+            "nodes": [
+              {
+                "file": "secret_scan.py",
+                "function": "_strings",
+                "line": 75
+              },
+              {
+                "file": "<builtin>",
+                "function": "<built-in method builtins.isinstance>",
+                "line": 0
+              },
+              {
+                "file": "typing.py",
+                "function": "__instancecheck__",
+                "line": 2035
+              },
+              {
+                "file": "inspect.py",
+                "function": "getattr_static",
+                "line": 1732
+              },
+              {
+                "file": "inspect.py",
+                "function": "_shadowed_dict",
+                "line": 1719
+              }
+            ]
+          },
+          {
+            "kind": "observed-edge reachability only",
+            "nodes": [
+              {
+                "file": "brain_records.py",
+                "function": "chain",
+                "line": 2019
+              },
+              {
+                "file": "<builtin>",
+                "function": "<built-in method builtins.isinstance>",
+                "line": 0
+              },
+              {
+                "file": "typing.py",
+                "function": "__instancecheck__",
+                "line": 2035
+              },
+              {
+                "file": "inspect.py",
+                "function": "getattr_static",
+                "line": 1732
+              },
+              {
+                "file": "inspect.py",
+                "function": "_shadowed_dict",
+                "line": 1719
+              }
+            ]
+          }
+        ],
+        "search_states_examined": 15,
+        "search_truncated": true,
+        "target": "inspect-shadowed-dict"
+      },
+      {
+        "direct_edges": [
+          {
+            "callee": {
+              "file": "inspect.py",
+              "function": "_check_class",
+              "line": 1693
+            },
+            "caller": {
+              "file": "inspect.py",
+              "function": "getattr_static",
+              "line": 1732
+            },
+            "cumulative_seconds": 0.011403966000000001,
+            "primitive_calls": 3344,
+            "self_seconds": 0.004957256,
+            "total_calls": 3344
+          }
+        ],
+        "direct_edges_truncated": false,
+        "incoming_edge_count": 1,
+        "observed_functions": 1,
+        "reachability_paths": [
+          {
+            "kind": "observed-edge reachability only",
+            "nodes": [
+              {
+                "file": "canonical_json.py",
+                "function": "_plain",
+                "line": 115
+              },
+              {
+                "file": "<builtin>",
+                "function": "<built-in method builtins.isinstance>",
+                "line": 0
+              },
+              {
+                "file": "typing.py",
+                "function": "__instancecheck__",
+                "line": 2035
+              },
+              {
+                "file": "inspect.py",
+                "function": "getattr_static",
+                "line": 1732
+              },
+              {
+                "file": "inspect.py",
+                "function": "_check_class",
+                "line": 1693
+              }
+            ]
+          },
+          {
+            "kind": "observed-edge reachability only",
+            "nodes": [
+              {
+                "file": "canonical_json.py",
+                "function": "_scalar",
+                "line": 100
+              },
+              {
+                "file": "<builtin>",
+                "function": "<built-in method builtins.isinstance>",
+                "line": 0
+              },
+              {
+                "file": "typing.py",
+                "function": "__instancecheck__",
+                "line": 2035
+              },
+              {
+                "file": "inspect.py",
+                "function": "getattr_static",
+                "line": 1732
+              },
+              {
+                "file": "inspect.py",
+                "function": "_check_class",
+                "line": 1693
+              }
+            ]
+          },
+          {
+            "kind": "observed-edge reachability only",
+            "nodes": [
+              {
+                "file": "secret_scan.py",
+                "function": "_strings",
+                "line": 75
+              },
+              {
+                "file": "<builtin>",
+                "function": "<built-in method builtins.isinstance>",
+                "line": 0
+              },
+              {
+                "file": "typing.py",
+                "function": "__instancecheck__",
+                "line": 2035
+              },
+              {
+                "file": "inspect.py",
+                "function": "getattr_static",
+                "line": 1732
+              },
+              {
+                "file": "inspect.py",
+                "function": "_check_class",
+                "line": 1693
+              }
+            ]
+          },
+          {
+            "kind": "observed-edge reachability only",
+            "nodes": [
+              {
+                "file": "brain_records.py",
+                "function": "chain",
+                "line": 2019
+              },
+              {
+                "file": "<builtin>",
+                "function": "<built-in method builtins.isinstance>",
+                "line": 0
+              },
+              {
+                "file": "typing.py",
+                "function": "__instancecheck__",
+                "line": 2035
+              },
+              {
+                "file": "inspect.py",
+                "function": "getattr_static",
+                "line": 1732
+              },
+              {
+                "file": "inspect.py",
+                "function": "_check_class",
+                "line": 1693
+              }
+            ]
+          }
+        ],
+        "search_states_examined": 11,
+        "search_truncated": true,
+        "target": "inspect-check-class"
+      },
+      {
+        "direct_edges": [
+          {
+            "callee": {
+              "file": "typing.py",
+              "function": "__instancecheck__",
+              "line": 2035
+            },
+            "caller": {
+              "file": "<builtin>",
+              "function": "<built-in method builtins.isinstance>",
+              "line": 0
+            },
+            "cumulative_seconds": 0.031392735000000005,
+            "primitive_calls": 3346,
+            "self_seconds": 0.004614245,
+            "total_calls": 3346
+          }
+        ],
+        "direct_edges_truncated": false,
+        "incoming_edge_count": 1,
+        "observed_functions": 1,
+        "reachability_paths": [
+          {
+            "kind": "observed-edge reachability only",
+            "nodes": [
+              {
+                "file": "canonical_json.py",
+                "function": "_plain",
+                "line": 115
+              },
+              {
+                "file": "<builtin>",
+                "function": "<built-in method builtins.isinstance>",
+                "line": 0
+              },
+              {
+                "file": "typing.py",
+                "function": "__instancecheck__",
+                "line": 2035
+              }
+            ]
+          },
+          {
+            "kind": "observed-edge reachability only",
+            "nodes": [
+              {
+                "file": "canonical_json.py",
+                "function": "_scalar",
+                "line": 100
+              },
+              {
+                "file": "<builtin>",
+                "function": "<built-in method builtins.isinstance>",
+                "line": 0
+              },
+              {
+                "file": "typing.py",
+                "function": "__instancecheck__",
+                "line": 2035
+              }
+            ]
+          },
+          {
+            "kind": "observed-edge reachability only",
+            "nodes": [
+              {
+                "file": "secret_scan.py",
+                "function": "_strings",
+                "line": 75
+              },
+              {
+                "file": "<builtin>",
+                "function": "<built-in method builtins.isinstance>",
+                "line": 0
+              },
+              {
+                "file": "typing.py",
+                "function": "__instancecheck__",
+                "line": 2035
+              }
+            ]
+          },
+          {
+            "kind": "observed-edge reachability only",
+            "nodes": [
+              {
+                "file": "brain_records.py",
+                "function": "chain",
+                "line": 2019
+              },
+              {
+                "file": "<builtin>",
+                "function": "<built-in method builtins.isinstance>",
+                "line": 0
+              },
+              {
+                "file": "typing.py",
+                "function": "__instancecheck__",
+                "line": 2035
+              }
+            ]
+          }
+        ],
+        "search_states_examined": 9,
+        "search_truncated": true,
+        "target": "typing-instancecheck"
+      },
+      {
+        "direct_edges": [
+          {
+            "callee": {
+              "file": "<builtin>",
+              "function": "<built-in method builtins.isinstance>",
+              "line": 0
+            },
+            "caller": {
+              "file": "canonical_json.py",
+              "function": "_plain",
+              "line": 115
+            },
+            "cumulative_seconds": 0.383340993,
+            "primitive_calls": 1514512,
+            "self_seconds": 0.22663025,
+            "total_calls": 1514512
+          },
+          {
+            "callee": {
+              "file": "<builtin>",
+              "function": "<built-in method builtins.isinstance>",
+              "line": 0
+            },
+            "caller": {
+              "file": "canonical_json.py",
+              "function": "_scalar",
+              "line": 100
+            },
+            "cumulative_seconds": 0.10036244300000001,
+            "primitive_calls": 1002395,
+            "self_seconds": 0.10036244300000001,
+            "total_calls": 1002395
+          },
+          {
+            "callee": {
+              "file": "<builtin>",
+              "function": "<built-in method builtins.isinstance>",
+              "line": 0
+            },
+            "caller": {
+              "file": "secret_scan.py",
+              "function": "_strings",
+              "line": 75
+            },
+            "cumulative_seconds": 0.062536626,
+            "primitive_calls": 180659,
+            "self_seconds": 0.035601819,
+            "total_calls": 180659
+          },
+          {
+            "callee": {
+              "file": "<builtin>",
+              "function": "<built-in method builtins.isinstance>",
+              "line": 0
+            },
+            "caller": {
+              "file": "encoder.py",
+              "function": "encode",
+              "line": 185
+            },
+            "cumulative_seconds": 0.037396123,
+            "primitive_calls": 260674,
+            "self_seconds": 0.037396123,
+            "total_calls": 260674
+          },
+          {
+            "callee": {
+              "file": "<builtin>",
+              "function": "<built-in method builtins.isinstance>",
+              "line": 0
+            },
+            "caller": {
+              "file": "_known_annotated_metadata.py",
+              "function": "expand_grouped_metadata",
+              "line": 107
+            },
+            "cumulative_seconds": 0.033181221000000004,
+            "primitive_calls": 6690,
+            "self_seconds": 0.0017884860000000002,
+            "total_calls": 6690
+          },
+          {
+            "callee": {
+              "file": "<builtin>",
+              "function": "<built-in method builtins.isinstance>",
+              "line": 0
+            },
+            "caller": {
+              "file": "__init__.py",
+              "function": "loads",
+              "line": 304
+            },
+            "cumulative_seconds": 0.007260405,
+            "primitive_calls": 76641,
+            "self_seconds": 0.007260405,
+            "total_calls": 76641
+          },
+          {
+            "callee": {
+              "file": "<builtin>",
+              "function": "<built-in method builtins.isinstance>",
+              "line": 0
+            },
+            "caller": {
+              "file": "brain_records.py",
+              "function": "chain",
+              "line": 2019
+            },
+            "cumulative_seconds": 0.006796582000000001,
+            "primitive_calls": 36766,
+            "self_seconds": 0.006796582000000001,
+            "total_calls": 36766
+          },
+          {
+            "callee": {
+              "file": "<builtin>",
+              "function": "<built-in method builtins.isinstance>",
+              "line": 0
+            },
+            "caller": {
+              "file": "utils.py",
+              "function": "check_sample",
+              "line": 94
+            },
+            "cumulative_seconds": 0.006757705,
+            "primitive_calls": 5356,
+            "self_seconds": 0.0016375150000000002,
+            "total_calls": 5356
+          }
+        ],
+        "direct_edges_truncated": true,
+        "incoming_edge_count": 196,
+        "observed_functions": 1,
+        "reachability_paths": [
+          {
+            "kind": "observed-edge reachability only",
+            "nodes": [
+              {
+                "file": "canonical_json.py",
+                "function": "_plain",
+                "line": 115
+              },
+              {
+                "file": "<builtin>",
+                "function": "<built-in method builtins.isinstance>",
+                "line": 0
+              }
+            ]
+          },
+          {
+            "kind": "observed-edge reachability only",
+            "nodes": [
+              {
+                "file": "canonical_json.py",
+                "function": "_scalar",
+                "line": 100
+              },
+              {
+                "file": "<builtin>",
+                "function": "<built-in method builtins.isinstance>",
+                "line": 0
+              }
+            ]
+          },
+          {
+            "kind": "observed-edge reachability only",
+            "nodes": [
+              {
+                "file": "secret_scan.py",
+                "function": "_strings",
+                "line": 75
+              },
+              {
+                "file": "<builtin>",
+                "function": "<built-in method builtins.isinstance>",
+                "line": 0
+              }
+            ]
+          },
+          {
+            "kind": "observed-edge reachability only",
+            "nodes": [
+              {
+                "file": "brain_records.py",
+                "function": "chain",
+                "line": 2019
+              },
+              {
+                "file": "<builtin>",
+                "function": "<built-in method builtins.isinstance>",
+                "line": 0
+              }
+            ]
+          }
+        ],
+        "search_states_examined": 8,
+        "search_truncated": true,
+        "target": "builtin-isinstance"
+      }
+    ],
+    "top_cumulative": [
+      {
+        "cumulative_seconds": 26.451132548,
+        "file": "runner.py",
+        "function": "pytest_runtest_protocol",
+        "line": 115,
+        "primitive_calls": 1,
+        "self_seconds": 1.3556e-05,
+        "total_calls": 1
+      },
+      {
+        "cumulative_seconds": 26.450713159000003,
+        "file": "runner.py",
+        "function": "runtestprotocol",
+        "line": 123,
+        "primitive_calls": 1,
+        "self_seconds": 2.9794000000000003e-05,
+        "total_calls": 1
+      },
+      {
+        "cumulative_seconds": 26.450675845000003,
+        "file": "runner.py",
+        "function": "call_and_report",
+        "line": 236,
+        "primitive_calls": 3,
+        "self_seconds": 5.4383000000000004e-05,
+        "total_calls": 3
+      },
+      {
+        "cumulative_seconds": 26.450498556000003,
+        "file": "_hooks.py",
+        "function": "__call__",
+        "line": 497,
+        "primitive_calls": 11,
+        "self_seconds": 8.278900000000001e-05,
+        "total_calls": 18
+      },
+      {
+        "cumulative_seconds": 26.450414505,
+        "file": "_manager.py",
+        "function": "_hookexec",
+        "line": 111,
+        "primitive_calls": 11,
+        "self_seconds": 3.0274000000000002e-05,
+        "total_calls": 18
+      },
+      {
+        "cumulative_seconds": 26.450396516,
+        "file": "_callers.py",
+        "function": "_multicall",
+        "line": 76,
+        "primitive_calls": 11,
+        "self_seconds": 0.00033090100000000004,
+        "total_calls": 18
+      },
+      {
+        "cumulative_seconds": 26.449339277,
+        "file": "runner.py",
+        "function": "from_call",
+        "line": 340,
+        "primitive_calls": 3,
+        "self_seconds": 3.544e-05,
+        "total_calls": 3
+      },
+      {
+        "cumulative_seconds": 26.449239124,
+        "file": "runner.py",
+        "function": "<lambda>",
+        "line": 250,
+        "primitive_calls": 3,
+        "self_seconds": 8.756e-06,
+        "total_calls": 3
+      },
+      {
+        "cumulative_seconds": 25.604486957000002,
+        "file": "runner.py",
+        "function": "pytest_runtest_call",
+        "line": 173,
+        "primitive_calls": 1,
+        "self_seconds": 7.176e-06,
+        "total_calls": 1
+      },
+      {
+        "cumulative_seconds": 25.604461630000003,
+        "file": "python.py",
+        "function": "runtest",
+        "line": 1705,
+        "primitive_calls": 1,
+        "self_seconds": 5.512000000000001e-06,
+        "total_calls": 1
+      },
+      {
+        "cumulative_seconds": 25.604403125,
+        "file": "python.py",
+        "function": "pytest_pyfunc_call",
+        "line": 160,
+        "primitive_calls": 1,
+        "self_seconds": 1.1339000000000001e-05,
+        "total_calls": 1
+      },
+      {
+        "cumulative_seconds": 25.604358581000003,
+        "file": "test_account_properties.py",
+        "function": "test_only_human_commands_authorize_immediate_or_deferred_account_changes",
+        "line": 265,
+        "primitive_calls": 1,
+        "self_seconds": 1.7321000000000002e-05,
+        "total_calls": 1
+      }
+    ],
+    "top_self": [
+      {
+        "cumulative_seconds": 18.407424093,
+        "file": "<builtin>",
+        "function": "<built-in method posix.fsync>",
+        "line": 0,
+        "primitive_calls": 1159,
+        "self_seconds": 18.407424093,
+        "total_calls": 1159
+      },
+      {
+        "cumulative_seconds": 2.5981843110000002,
+        "file": "canonical_json.py",
+        "function": "_plain",
+        "line": 115,
+        "primitive_calls": 71012,
+        "self_seconds": 1.1689855180000002,
+        "total_calls": 1050858
+      },
+      {
+        "cumulative_seconds": 0.49359984100000004,
+        "file": "encoder.py",
+        "function": "iterencode",
+        "line": 207,
+        "primitive_calls": 130337,
+        "self_seconds": 0.49358752300000003,
+        "total_calls": 130337
+      },
+      {
+        "cumulative_seconds": 0.711749025,
+        "file": "canonical_json.py",
+        "function": "_text",
+        "line": 79,
+        "primitive_calls": 1484810,
+        "self_seconds": 0.4788877,
+        "total_calls": 1484810
+      },
+      {
+        "cumulative_seconds": 0.6917044910000001,
+        "file": "<builtin>",
+        "function": "<built-in method builtins.isinstance>",
+        "line": 0,
+        "primitive_calls": 3451877,
+        "self_seconds": 0.46825204000000004,
+        "total_calls": 3451877
+      },
+      {
+        "cumulative_seconds": 0.25390876500000004,
+        "file": "<builtin>",
+        "function": "<method 'encode' of 'str' objects>",
+        "line": 0,
+        "primitive_calls": 1559962,
+        "self_seconds": 0.25390876500000004,
+        "total_calls": 1559962
+      },
+      {
+        "cumulative_seconds": 0.365488823,
+        "file": "<builtin>",
+        "function": "<method 'validate_json' of 'pydantic_core._pydantic_core.SchemaValidator' objects>",
+        "line": 0,
+        "primitive_calls": 77125,
+        "self_seconds": 0.21579457800000001,
+        "total_calls": 77125
+      },
+      {
+        "cumulative_seconds": 0.19333749800000002,
+        "file": "<builtin>",
+        "function": "<method 'to_python' of 'pydantic_core._pydantic_core.SchemaSerializer' objects>",
+        "line": 0,
+        "primitive_calls": 53576,
+        "self_seconds": 0.19333749800000002,
+        "total_calls": 53576
+      },
+      {
+        "cumulative_seconds": 0.396310506,
+        "file": "canonical_json.py",
+        "function": "_scalar",
+        "line": 100,
+        "primitive_calls": 200479,
+        "self_seconds": 0.17901625000000002,
+        "total_calls": 200479
+      },
+      {
+        "cumulative_seconds": 0.163672901,
+        "file": "<builtin>",
+        "function": "<method 'sub' of 're.Pattern' objects>",
+        "line": 0,
+        "primitive_calls": 34842,
+        "self_seconds": 0.163672901,
+        "total_calls": 34842
+      },
+      {
+        "cumulative_seconds": 0.6988638970000001,
+        "file": "encoder.py",
+        "function": "encode",
+        "line": 185,
+        "primitive_calls": 130337,
+        "self_seconds": 0.14527293000000002,
+        "total_calls": 130337
+      },
+      {
+        "cumulative_seconds": 0.579868574,
+        "file": "__init__.py",
+        "function": "loads",
+        "line": 304,
+        "primitive_calls": 76641,
+        "self_seconds": 0.12655612700000002,
+        "total_calls": 76641
+      }
+    ],
+    "unique_functions": 2013
+  },
+  "collection_window_summary": {
+    "phase": "collection",
+    "calls": 20927554,
+    "profiled_inline_seconds_total": 12.729446338,
+    "product_function_count": 5574,
+    "top_self": [
+      {
+        "cumulative_seconds": 2.366066806,
+        "file": "<builtin>",
+        "function": "<built-in method builtins.compile>",
+        "line": 0,
+        "primitive_calls": 2054,
+        "self_seconds": 2.366066806,
+        "total_calls": 2054
+      },
+      {
+        "cumulative_seconds": 2.278358908,
+        "file": "rewrite.py",
+        "function": "traverse_node",
+        "line": 544,
+        "primitive_calls": 697778,
+        "self_seconds": 1.054022314,
+        "total_calls": 4339000
+      },
+      {
+        "cumulative_seconds": 0.9698567050000001,
+        "file": "<builtin>",
+        "function": "<method 'read' of '_io.FileIO' objects>",
+        "line": 0,
+        "primitive_calls": 924,
+        "self_seconds": 0.9698567050000001,
+        "total_calls": 924
+      },
+      {
+        "cumulative_seconds": 1.046122087,
+        "file": "ast.py",
+        "function": "copy_location",
+        "line": 193,
+        "primitive_calls": 621513,
+        "self_seconds": 0.6493249040000001,
+        "total_calls": 621513
+      },
+      {
+        "cumulative_seconds": 1.224412796,
+        "file": "ast.py",
+        "function": "iter_child_nodes",
+        "line": 280,
+        "primitive_calls": 1325346,
+        "self_seconds": 0.624232464,
+        "total_calls": 1325346
+      },
+      {
+        "cumulative_seconds": 0.5026565470000001,
+        "file": "<builtin>",
+        "function": "<built-in method builtins.getattr>",
+        "line": 0,
+        "primitive_calls": 3513580,
+        "self_seconds": 0.482384336,
+        "total_calls": 3514002
+      },
+      {
+        "cumulative_seconds": 10.833335615000001,
+        "file": "<builtin>",
+        "function": "<built-in method builtins.exec>",
+        "line": 0,
+        "primitive_calls": 2,
+        "self_seconds": 0.45393514700000004,
+        "total_calls": 2016
+      },
+      {
+        "cumulative_seconds": 4.512844097,
+        "file": "rewrite.py",
+        "function": "visit_Assert",
+        "line": 845,
+        "primitive_calls": 4329,
+        "self_seconds": 0.375898697,
+        "total_calls": 4329
+      },
+      {
+        "cumulative_seconds": 0.46992111500000006,
+        "file": "<builtin>",
+        "function": "<built-in method builtins.isinstance>",
+        "line": 0,
+        "primitive_calls": 3063613,
+        "self_seconds": 0.361039312,
+        "total_calls": 3063613
+      },
+      {
+        "cumulative_seconds": 0.464912005,
+        "file": "ast.py",
+        "function": "iter_fields",
+        "line": 268,
+        "primitive_calls": 1824788,
+        "self_seconds": 0.33142301700000004,
+        "total_calls": 1824788
+      },
+      {
+        "cumulative_seconds": 0.244770756,
+        "file": "<builtin>",
+        "function": "<built-in method builtins.setattr>",
+        "line": 0,
+        "primitive_calls": 1531313,
+        "self_seconds": 0.240417394,
+        "total_calls": 1531331
+      },
+      {
+        "cumulative_seconds": 0.24417734100000002,
+        "file": "<builtin>",
+        "function": "<built-in method _io.open>",
+        "line": 0,
+        "primitive_calls": 1548,
+        "self_seconds": 0.23241024200000002,
+        "total_calls": 1548
+      }
+    ],
+    "product_top_cumulative": [
+      {
+        "cumulative_seconds": 1.4688862930000002,
+        "file": "clock_service.py",
+        "function": "<module>",
+        "line": 1,
+        "primitive_calls": 1,
+        "self_seconds": 0.00012604,
+        "total_calls": 1
+      },
+      {
+        "cumulative_seconds": 1.085145955,
+        "file": "durable_repository.py",
+        "function": "<module>",
+        "line": 1,
+        "primitive_calls": 1,
+        "self_seconds": 8.518700000000001e-05,
+        "total_calls": 1
+      },
+      {
+        "cumulative_seconds": 0.993503719,
+        "file": "app.py",
+        "function": "<module>",
+        "line": 1,
+        "primitive_calls": 1,
+        "self_seconds": 0.000155618,
+        "total_calls": 1
+      },
+      {
+        "cumulative_seconds": 0.9573518150000001,
+        "file": "durable_state.py",
+        "function": "<module>",
+        "line": 1,
+        "primitive_calls": 1,
+        "self_seconds": 9.6994e-05,
+        "total_calls": 1
+      },
+      {
+        "cumulative_seconds": 0.937669453,
+        "file": "memory_store.py",
+        "function": "<module>",
+        "line": 1,
+        "primitive_calls": 1,
+        "self_seconds": 0.00022076200000000003,
+        "total_calls": 1
+      },
+      {
+        "cumulative_seconds": 0.8944366210000001,
+        "file": "admin_composition.py",
+        "function": "<module>",
+        "line": 1,
+        "primitive_calls": 1,
+        "self_seconds": 9.4529e-05,
+        "total_calls": 1
+      },
+      {
+        "cumulative_seconds": 0.814394512,
+        "file": "cash.py",
+        "function": "<module>",
+        "line": 1,
+        "primitive_calls": 1,
+        "self_seconds": 7.1906e-05,
+        "total_calls": 1
+      },
+      {
+        "cumulative_seconds": 0.741280197,
+        "file": "execution_bootstrap.py",
+        "function": "<module>",
+        "line": 1,
+        "primitive_calls": 1,
+        "self_seconds": 0.000168856,
+        "total_calls": 1
+      },
+      {
+        "cumulative_seconds": 0.41890784200000003,
+        "file": "paper_service.py",
+        "function": "<module>",
+        "line": 1,
+        "primitive_calls": 1,
+        "self_seconds": 0.00011090600000000001,
+        "total_calls": 1
+      },
+      {
+        "cumulative_seconds": 0.40945688100000005,
+        "file": "replay_scope.py",
+        "function": "<module>",
+        "line": 1,
+        "primitive_calls": 1,
+        "self_seconds": 4.1164e-05,
+        "total_calls": 1
+      },
+      {
+        "cumulative_seconds": 0.404885245,
+        "file": "__init__.py",
+        "function": "<module>",
+        "line": 1,
+        "primitive_calls": 1,
+        "self_seconds": 2.2245e-05,
+        "total_calls": 1
+      },
+      {
+        "cumulative_seconds": 0.400478838,
+        "file": "risk_replay.py",
+        "function": "<module>",
+        "line": 1,
+        "primitive_calls": 1,
+        "self_seconds": 0.000151841,
+        "total_calls": 1
+      }
+    ]
+  },
+  "native_fsync_top_row": {
+    "cumulative_seconds": 18.407424093,
+    "file": "<builtin>",
+    "function": "<built-in method posix.fsync>",
+    "line": 0,
+    "primitive_calls": 1159,
+    "self_seconds": 18.407424093,
+    "total_calls": 1159
+  },
+  "account_fsync_share_of_profiled_inline_self_total": 0.6958891790599468,
+  "complete_native_fsync_direct_edges": [
+    {
+      "callee": {
+        "file": "<builtin>",
+        "function": "<built-in method posix.fsync>",
+        "line": 0
+      },
+      "caller": {
+        "file": "journal.py",
+        "function": "_append",
+        "line": 409
+      },
+      "cumulative_seconds": 16.086248466,
+      "primitive_calls": 682,
+      "self_seconds": 16.086248466,
+      "total_calls": 682
+    },
+    {
+      "callee": {
+        "file": "<builtin>",
+        "function": "<built-in method posix.fsync>",
+        "line": 0
+      },
+      "caller": {
+        "file": "journal.py",
+        "function": "_restore",
+        "line": 265
+      },
+      "cumulative_seconds": 2.320026308,
+      "primitive_calls": 209,
+      "self_seconds": 2.320026308,
+      "total_calls": 209
+    },
+    {
+      "callee": {
+        "file": "<builtin>",
+        "function": "<built-in method posix.fsync>",
+        "line": 0
+      },
+      "caller": {
+        "file": "journal.py",
+        "function": "_day_for",
+        "line": 341
+      },
+      "cumulative_seconds": 0.0006090000000000001,
+      "primitive_calls": 163,
+      "self_seconds": 0.0006090000000000001,
+      "total_calls": 163
+    },
+    {
+      "callee": {
+        "file": "<builtin>",
+        "function": "<built-in method posix.fsync>",
+        "line": 0
+      },
+      "caller": {
+        "file": "brain_admin.py",
+        "function": "__init__",
+        "line": 440
+      },
+      "cumulative_seconds": 0.000540319,
+      "primitive_calls": 105,
+      "self_seconds": 0.000540319,
+      "total_calls": 105
+    }
+  ],
+  "native_fsync_classification": {
+    "journal.py::_append": "actual durable journal-record file descriptor; application and owned anchor/checkpoint writes, not proved redundant",
+    "journal.py::_restore": "both recovered-file fsync and directory fsync share this caller; 209 cannot be allocated by this measurement",
+    "journal.py::_day_for": "directory fsync following native new-day creation; small observed duration",
+    "brain_admin.py::SettingsFile.__init__": "parent-directory fsync after native settings custody/check; small observed duration"
+  },
+  "direct_edges_not_ancestor_time_allocation": true,
+  "inclusive_product_cumulative_values_not_additive": true,
+  "profile_overhead": "UNKNOWN/NOT_ISOLATED",
+  "native_elapsed": "includes actual fsync blocking/wait and scheduling; no unprofiled lower bound inferred",
+  "three_second_target": "NOT_MET on existing unprofiled source; no impossibility or speed claim from this run",
+  "safe_redundant_call": "NO_SAFE_PATCH_PROVED",
+  "optimization_source_changes": false,
+  "source_contract_anchors": [
+    {
+      "path": "src/trader/agent/brain/journal.py",
+      "file_sha256": "6704a611f935c7028ae66167597acbe7aca4dde97f0cfad1b2da38c2dae59bd6",
+      "symbol": "BrainJournal._append",
+      "line": 409,
+      "end_line": 422,
+      "AST_sha256": "88eeec37f660abc79f3c28ca598e1b45ca6eb7957ec417fb65f700878c06f4d6"
+    },
+    {
+      "path": "src/trader/agent/brain/journal.py",
+      "file_sha256": "6704a611f935c7028ae66167597acbe7aca4dde97f0cfad1b2da38c2dae59bd6",
+      "symbol": "BrainJournal._restore",
+      "line": 265,
+      "end_line": 290,
+      "AST_sha256": "89bb6917727579081c9d1753099b865feba9cc270e32ed6b186d0970b2bedb60"
+    },
+    {
+      "path": "src/trader/agent/brain/journal.py",
+      "file_sha256": "6704a611f935c7028ae66167597acbe7aca4dde97f0cfad1b2da38c2dae59bd6",
+      "symbol": "BrainJournal._day_for",
+      "line": 341,
+      "end_line": 370,
+      "AST_sha256": "80146caf89a853e561743ac1626846bf91da7bf9c796e3961863bbb23103e0f9"
+    },
+    {
+      "path": "src/trader/sys/service/brain_admin.py",
+      "file_sha256": "66e202a19828a568dae19550b0bd48e7afd87997320b0726db24deac20d1f400",
+      "symbol": "SettingsFile.__init__",
+      "line": 440,
+      "end_line": 485,
+      "AST_sha256": "b0aab16b79d590e462566069a074194dcc01ad36a674b5a1bb2c1cc1f0d80a63"
+    }
+  ],
+  "official_archive_sha256": "f44e2c84c65bfebb85c6035bbb753a8cc6c5488cc17aea5b78db06161141c811",
+  "official_archive_members": 11,
+  "functional_result": "2PASS under instrumentation; DIAGNOSTIC_NOT_QUALIFYING"
+}

@@ -1,0 +1,115 @@
+boolean-type-hint-positional-argument: Boolean-typed positional argument in function definition
+  --> .cache\integration\p6-default-native-control-01a20b61\v5-independent-e6da-diag\component_ready.py:33:14
+   |
+33 | def _require(ok: bool, message: str) -> None:
+   |              ^^
+34 |     if not ok:
+35 |         raise RuntimeError(message)
+   |
+
+subprocess-without-shell-equals-true: `subprocess` call: check for execution of untrusted input
+  --> .cache\integration\p6-default-native-control-01a20b61\v5-independent-e6da-diag\component_ready.py:68:13
+   |
+66 |     for old in (review["actual"]["head"], process["head"]):
+67 |         changed = (
+68 |             subprocess.check_output(["git", "-C", str(source), "diff", "--name-only", old, HEAD])
+   |             ^^^^^^^^^^^^^^^^^^^^^^^
+69 |             .decode()
+70 |             .splitlines()
+   |
+
+start-process-with-partial-path: Starting a process with a partial executable path
+  --> .cache\integration\p6-default-native-control-01a20b61\v5-independent-e6da-diag\component_ready.py:68:37
+   |
+66 |     for old in (review["actual"]["head"], process["head"]):
+67 |         changed = (
+68 |             subprocess.check_output(["git", "-C", str(source), "diff", "--name-only", old, HEAD])
+   |                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+69 |             .decode()
+70 |             .splitlines()
+   |
+
+raise-within-try: Abstract `raise` to an inner function
+   --> .cache\integration\p6-default-native-control-01a20b61\v5-independent-e6da-diag\native_courier.py:163:13
+    |
+161 |           )
+162 |           if code or receipt.get("exit") != 0:
+163 | /             raise RuntimeError(
+164 | |                 "Original receipt/Gate failed; preserve original raw receipt and stdout"
+165 | |             )
+    | |_____________^
+166 |           path = _one_summary(frozen, label)
+167 |           summary = _json(path)
+    |
+
+unused-noqa: [*] Unused `noqa` directive (unused: `SLF001`)
+ --> .cache\integration\p6-default-native-control-01a20b61\v5-independent-e6da-diag\run_current_diagnostic.py:5:1
+  |
+3 | from __future__ import annotations
+4 |
+5 | # ruff: noqa: INP001, SLF001, T201 -- CACHE orchestration of original workflow modules.
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+6 | import argparse
+7 | import importlib.util
+  |
+help: Remove unused `noqa` directive
+  |
+4 |
+  - # ruff: noqa: INP001, SLF001, T201 -- CACHE orchestration of original workflow modules.
+5 + # ruff: noqa: INP001, T201 -- CACHE orchestration of original workflow modules.
+6 | import argparse
+  |
+
+typing-only-standard-library-import: Move standard library import `types.ModuleType` into a type-checking block
+  --> .cache\integration\p6-default-native-control-01a20b61\v5-independent-e6da-diag\run_current_diagnostic.py:12:19
+   |
+10 | import threading
+11 | from pathlib import Path
+12 | from types import ModuleType
+   |                   ^^^^^^^^^^
+13 | from typing import Any
+   |
+help: Move into type-checking block
+
+non-self-return-type: `__enter__` methods in classes like `LoadOwner` usually return `self` at runtime
+  --> .cache\integration\p6-default-native-control-01a20b61\v5-independent-e6da-diag\run_current_diagnostic.py:45:9
+   |
+43 |         self.clock: Any = None
+44 |
+45 |     def __enter__(self) -> LoadOwner:
+   |         ^^^^^^^^^
+46 |         return self
+   |
+help: Use `Self` as return type
+
+raise-within-try: Abstract `raise` to an inner function
+  --> .cache\integration\p6-default-native-control-01a20b61\v5-independent-e6da-diag\run_current_diagnostic.py:56:25
+   |
+54 |                 if logs:
+55 |                     if self.output is None or self.gate is None:
+56 |                         raise RuntimeError("Metadata observer has no owned output")
+   |                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+57 |                     self.bindings.observe_load(self.gate, self.clock, "during", self.output)
+58 |                     self.sampled = True
+   |
+
+unused-noqa: [*] Unused `noqa` directive (unused: `BLE001`)
+   --> .cache\integration\p6-default-native-control-01a20b61\v5-independent-e6da-diag\run_current_diagnostic.py:105:41
+    |
+103 |         try:
+104 |             self.finish()
+105 |         except BaseException as error:  # noqa: BLE001 -- Metadata cleanup cannot mask original native failure.
+    |                                         ^^^^^^^^^^^^^^
+106 |             if primary is None:
+107 |                 raise
+    |
+help: Remove unused `noqa` directive
+    |
+104 |             self.finish()
+    -         except BaseException as error:  # noqa: BLE001 -- Metadata cleanup cannot mask original native failure.
+105 +         except BaseException as error:
+106 |             if primary is None:
+    |
+
+Found 9 errors.
+[*] 2 fixable with the `--fix` option (2 hidden fixes can be enabled with the `--unsafe-fixes` option).

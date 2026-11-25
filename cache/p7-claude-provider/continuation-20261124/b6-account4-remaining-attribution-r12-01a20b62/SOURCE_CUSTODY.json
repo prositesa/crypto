@@ -1,0 +1,61 @@
+{
+  "measured_head": "cbf38dad9aed3db846dd381f794e2e66c2aea611",
+  "clean_pushed_nevermerge_return_head": "1bd83f991e13b7c647b083b1305af3cb029ef902",
+  "base": "545a809099f421c4051b9385b1c6bdb32b3a41ab",
+  "branch": "codex/p7-account4-attrib-r12-01a20b62",
+  "source": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p7-account4-attrib-r12-01a20b62",
+  "observer_custody": "ROOT P7 ONLY / NEVER MERGE",
+  "original_source545_property_fixture_prod_untouched": true,
+  "only_added_code_path": "tests/unit/brain/account_property_cost_probe.py",
+  "docs_only_followup": true,
+  "commands": [
+    {
+      "command": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "add",
+        "--",
+        "docs/HANDOFF.md",
+        "docs/spec/lessons.md",
+        "docs/spec/mistakes-ledger.md"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "commit",
+        "-m",
+        "diag: record measured remaining durable I/O cost without optimization"
+      ],
+      "exit": 0,
+      "stdout": "[codex/p7-account4-attrib-r12-01a20b62 1bd83f991e] diag: record measured remaining durable I/O cost without optimization\n 3 files changed, 9 insertions(+)\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "push"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": "To https://github.com/prositesa/crypto.git\n   cbf38dad9a..1bd83f991e  codex/p7-account4-attrib-r12-01a20b62 -> codex/p7-account4-attrib-r12-01a20b62\n"
+    }
+  ],
+  "observed_profiled_pytest_seconds": 39.82,
+  "profiling_overhead": "UNKNOWN",
+  "safe_patch": "NO_SAFE_PATCH_PROVED",
+  "source_worktree_cleanup": "PENDING archive+normalfinishsync+exact ownership checks",
+  "phase_grant": false
+}

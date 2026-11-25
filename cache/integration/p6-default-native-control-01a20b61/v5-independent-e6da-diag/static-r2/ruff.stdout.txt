@@ -1,0 +1,32 @@
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+  --> .cache\integration\p6-default-native-control-01a20b61\v5-independent-e6da-diag\run_current_diagnostic.py:57:21
+   |
+55 |                 )
+56 |                 if logs:
+57 |                     assert self.output is not None and self.gate is not None
+   |                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+58 |                     self.bindings.observe_load(self.gate, self.clock, "during", self.output)
+59 |                     self.sampled = True
+   |
+help: Break down assertion into multiple parts
+   |
+56 |                 if logs:
+   -                     assert self.output is not None and self.gate is not None
+57 +                     assert self.output is not None
+58 +                     assert self.gate is not None
+59 |                     self.bindings.observe_load(self.gate, self.clock, "during", self.output)
+   |
+
+assert: Use of `assert` detected
+  --> .cache\integration\p6-default-native-control-01a20b61\v5-independent-e6da-diag\run_current_diagnostic.py:57:21
+   |
+55 |                 )
+56 |                 if logs:
+57 |                     assert self.output is not None and self.gate is not None
+   |                     ^^^^^^
+58 |                     self.bindings.observe_load(self.gate, self.clock, "during", self.output)
+59 |                     self.sampled = True
+   |
+
+Found 2 errors.
+[*] 1 fixable with the `--fix` option.

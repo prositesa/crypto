@@ -1,5 +1,7 @@
 # Lessons (moved verbatim from AGENTS.md on 2026-11-20)
 
+- Current cleanup input contracts (2026-11-26): before issuing a native administrative call, compare the actual closed present-prefix set with the selected adapter constructor. A prior one-prefix adapter cannot represent a later terminal case with all15 present. Preserve a real precheck refusal; select the original per-prefix producer/retirement contracts and validate the new assembled shape locally before another authorized attempt. Do not weaken the constructor or repeat target reads to fit stale assumptions.
+
 - Partial namespace recovery (2026-11-25): initial resource evidence files can be legitimately retired by the owner. Resume the actual original remaining-only contract using live physical ownership/lock/dead-owner/W/boot/namespace/DATA/marker guards and immutable archived provenance; do not require every owned evidence file to remain. Preserve explicit external witness admission before kernel/effects. Peer review debt closes in the one final integrated batch, not at every small delivery.
 
 - CACHE workflow composition (2026-11-25): read the actual exported constructor before wiring modules; use an assembled real Linux profile-refusal control to distinguish a missing API from genuine guard refusal before open. For pytest selectors in external CACHE, validate the actual argv has the original /work/pyproject.toml configuration before freeze; an errno30 cache failure is not a subject pass.

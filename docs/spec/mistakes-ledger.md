@@ -799,3 +799,5 @@ The cache-only after-measurement extractor initially required the JSON report ma
 
 
 P6-PRECHECK-NUMERIC-EVIDENCE-20261125: The first guarded cleanup correctly refused before effects but omitted the offending Root row, requiring an additional observation. Fixed in a separate reviewed CACHE precheck-only entry: original predicate/class held, eight bounded numeric fields emitted before refusal, actual Linux two controls passed including secondary-output failure; actual PID5645/birth32703047 now captured. No Root whitelist, signals or source acceptance inferred.
+
+- P7 workflow archive/held-process boundary, 2026-11-25: control runner now checks actual frozen Gate summary+run.log membership before original cleanup; Linux9/b42dd and changed3/8def both retain eight original archive members. Prior readonly five-member archive stays honestly limited. Disposition explicitly reads both prior unknown PIDs and allows only ABSENT_AT_READ; three literal causal controls pass, never transport timing or a PID whitelist. Final core7583/manifest4be9; no native/effect acceptance.

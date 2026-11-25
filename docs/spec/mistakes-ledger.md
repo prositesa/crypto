@@ -3532,3 +3532,5 @@ R11 terminal result (2026-11-25): original current qualifying B12/A[] on23d09/ba
 
 
 2026-11-25: own cache preflight violated bootstrap-name exclusion for two tracked examples (eight explicit opens across four executions). Contents were not emitted/copied; untracked bootstrap was not opened. Corrected early name filter + metadata-only identity + protected diff/status pathspec; AST proof and filename-only capture inventory retained. Original official PG and source object equation unchanged. No actual source/WT edit or gate replay for this correction.
+
+- 2026-11-25 / P7 R13 leased private own-seal duplicate parse: explicit P6 proof3ff360 fromFULL e6da permits only entry assignment6704->0bf7; actual source2 plus genuine testc37 adopted afterclaim14b83/terminalsync35214. Allother product AST/FS/Clock/errors held; strictstatic2 GREEN. Historical3==1 cost RED61eb and external-corruption PASS held; current same-base after/mutant pending. No source protection waiver or timing/phase credit.

@@ -2930,3 +2930,8 @@ Measured original B19/18f9 has501PASS1FAIL (archive4306): health.py is an existi
 
 
 R11 terminal result (2026-11-25): original current qualifying B12/A[] on23d09/base18f9 passed263/151.53s, archive83ca2b74 and clean/index/ownedcleanup proven by Root. This worker ran no DIAG/functional/native job. OldB19RED4306 and501 are historical only; exactleafbcb500 supports reuse without wholeGREEN promotion. Explicit sharedfileRETURN P6; source8c7/property4a4/fixtured721 unchanged and followupdocs-only. Fresh fullPG, source1 static and one-line normalizedmodule proof remain archived; original malformed c2a06/frozen871/788 staypreserved.
+
+
+### 2026-11-25 R12: report native durable I/O cost without subtracting protection
+
+Original R7b observer bdf/e32 was reused exactly on isolated NEVER-MERGE branch from545, afterclaim7a8/sync43440LOCK_HELD. One official attribution cbf returned3validwindows/2PASS and genuine source/index/ownedfreeze proof. Account fsync1159/18.407424self is elapsed wait, not unprofiled CPU or timingfloor; append682 durable-record file calls dominate, restore209 mixesfiles/dirs and cannot be split by this observation. Other directory-only calls were cheap. Cumulative nesting cannot be added, collectionrewrite/import cost is a separatewindow, and profilingoverheadUNKNOWN. NO_SAFE_PATCH_PROVED; no examples/profile/IO/deadline/production/property/fixture edit or repeat. Preserve full archivef44e2c84 and original17.17s unprofiled targetNOT_MET; observer/sourcebranch nevermerges.

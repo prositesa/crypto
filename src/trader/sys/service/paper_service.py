@@ -538,12 +538,22 @@ def _service_quote_inputs(
             inputs.clock,
             financial.policy,
             inputs.ai_health,
+            local_execution=lambda: _local_paper_execution(owner),
         )
     )
     require_native_paper_inputs(preview, runtime, quotes)
     execution = paper_execution.NativePaperExecution(runtime, preview, clock, financial, market.hub)
     owner._staged_inputs = (quotes, preview, execution)  # noqa: SLF001 -- Private until S9 and activation finish.
     return runtime
+
+
+def _local_paper_execution(owner: NativePaperService) -> NativePaperExecution | None:
+    """Read the actual local write owner, including the same graph staged during startup."""
+    owner._current()  # noqa: SLF001 -- The service owns this resource lifetime.
+    execution = owner._execution  # noqa: SLF001
+    if execution is None and owner._staged_inputs is not None:  # noqa: SLF001
+        execution = owner._staged_inputs[2]  # noqa: SLF001
+    return execution
 
 
 def _staged_service_inputs(

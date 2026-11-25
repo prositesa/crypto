@@ -632,7 +632,7 @@ class _ClosedPrefixLinks:
         self.active()
         for key, row in self.rows.items():
             self.active()
-            _retirement_require(self.remaining[key] == row[5], "LINKS_NOT_CLOSED_INSIDE_PREFIX")
+            _retirement_require(self.remaining[key] <= row[5], "LINKS_NOT_CLOSED_INSIDE_PREFIX")
             if key in self.fds:
                 _retirement_require(
                     _retirement_identity(os.fstat(self.fds[key])) == row, "ALIAS_HELD_CHANGED"

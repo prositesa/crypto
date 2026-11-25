@@ -122,13 +122,17 @@ def emit(document: object) -> None:
 
 
 @contextmanager
-def open_risk(directory: Path, serial: int, *, restore: bool) -> Iterator[HandoffRig]:
+def open_risk(
+    directory: Path, serial: int, *, restore: bool, clock_step_ns: int = 0
+) -> Iterator[HandoffRig]:
     world = live_world()
     document = plain_object(intent_copy(world.intents[0]))
     document["leverage_request"] = 1
     document["trigger_ref"] = f"e19-real-child-{serial}"
     world = replace(world, intents=(parse_intent_json(canonical_json(document)),))
     clock = ManualClock(world.inputs.now_utc_ns)
+    if clock_step_ns:
+        clock.advance_ns(clock_step_ns)
     runtime = ExecutionStoreRuntime(clock, journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
     try:
         runtime.open_writer(

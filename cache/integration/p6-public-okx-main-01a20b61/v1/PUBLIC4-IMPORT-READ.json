@@ -1,0 +1,112 @@
+[
+  {
+    "path": "scripts/public_liquidation_recorder.py",
+    "imports": [
+      "__future__",
+      "argparse",
+      "asyncio",
+      "base64",
+      "collections",
+      "collections.abc",
+      "contextlib",
+      "dataclasses",
+      "decimal",
+      "fcntl",
+      "importlib.util",
+      "json",
+      "logging",
+      "os",
+      "pathlib",
+      "re",
+      "signal",
+      "sys",
+      "typing",
+      "urllib.error",
+      "urllib.parse",
+      "websockets"
+    ],
+    "literal_file_refs": [
+      ".liquidations.lock",
+      "public_market_recorder.py"
+    ]
+  },
+  {
+    "path": "tests/unit/scaffold/test_public_liquidation_recorder.py",
+    "imports": [
+      "__future__",
+      "asyncio",
+      "base64",
+      "collections.abc",
+      "contextlib",
+      "gzip",
+      "hashlib",
+      "json",
+      "os",
+      "pathlib",
+      "pytest",
+      "scripts",
+      "shutil",
+      "signal",
+      "sys",
+      "tests.support.journal_wait",
+      "threading",
+      "types",
+      "typing",
+      "urllib.parse",
+      "websockets",
+      "websockets.asyncio.server"
+    ],
+    "literal_file_refs": [
+      ".deribit-options.lock",
+      ".liquidations.lock",
+      ".live.lock",
+      "public_liquidation_recorder.py"
+    ]
+  },
+  {
+    "path": "tests/unit/scaffold/test_public_market_startup.py",
+    "imports": [
+      "__future__",
+      "array",
+      "collections.abc",
+      "concurrent.futures",
+      "contextlib",
+      "errno",
+      "fcntl",
+      "json",
+      "os",
+      "pathlib",
+      "pytest",
+      "select",
+      "signal",
+      "socket",
+      "stat",
+      "subprocess",
+      "sys",
+      "tests.support.journal_wait",
+      "tests.support.owned_subprocess",
+      "threading",
+      "typing"
+    ],
+    "literal_file_refs": [
+      ".launcher.lock",
+      ".lock",
+      "archive.launcher.lock",
+      "archive/manifests/public-history/history.lock",
+      "before-admission.lock",
+      "before-history-lock.lock",
+      "deploy/router/start-public-market.sh",
+      "history.lock",
+      "liquidations.launcher.lock",
+      "live.launcher.lock",
+      "public_deribit_recorder.py",
+      "public_liquidation_recorder.py",
+      "public_market_history.py",
+      "public_market_reconcile.py",
+      "public_market_recorder.py",
+      "ratios.launcher.lock",
+      "tape/public-market/.liquidations.lock",
+      "unrelated.lock"
+    ]
+  }
+]

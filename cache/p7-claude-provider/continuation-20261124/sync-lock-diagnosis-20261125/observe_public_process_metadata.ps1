@@ -1,0 +1,8 @@
+$snapshotUtc = (Get-Date).ToUniversalTime().ToString('o')
+$all = @(Get-CimInstance Win32_Process)
+$sync = @($all | Where-Object { $_.Name -in @('python.exe','pythonw.exe','py.exe') -and $_.CommandLine -match 'sync_state\.py' })
+$watchers = @($sync | ForEach-Object { [pscustomobject]@{pid=[int]$_.ProcessId; parent=[int]$_.ParentProcessId; image=$_.Name; created_utc=$_.CreationDate.ToUniversalTime().ToString('o'); cpu_seconds=([double]$_.UserModeTime+[double]$_.KernelModeTime)/10000000; read_ops=[uint64]$_.ReadOperationCount; write_ops=[uint64]$_.WriteOperationCount; read_bytes=[uint64]$_.ReadTransferCount; write_bytes=[uint64]$_.WriteTransferCount; sync_script_bool=$true; watch_bool=($_.CommandLine -match '(?i)(^|\s)watch(\s|$)'); canonical_path_bool=($_.CommandLine -match '(?i)C:[\\/]Users[\\/]NSDAA[\\/]CRYPTO[\\/]scripts[\\/]sync_state\.py'); interval_flag_bool=($_.CommandLine -match '--interval') } })
+$watchIds = @($sync | ForEach-Object { [int]$_.ProcessId })
+$parentIds = @($sync | ForEach-Object { [int]$_.ParentProcessId })
+$related = @($all | Where-Object { [int]$_.ParentProcessId -in $watchIds -or [int]$_.ProcessId -in $parentIds } | ForEach-Object { [pscustomobject]@{pid=[int]$_.ProcessId; parent=[int]$_.ParentProcessId; image=$_.Name; created_utc=$_.CreationDate.ToUniversalTime().ToString('o'); cpu_seconds=([double]$_.UserModeTime+[double]$_.KernelModeTime)/10000000; read_bytes=[uint64]$_.ReadTransferCount; write_bytes=[uint64]$_.WriteTransferCount} })
+[pscustomobject]@{observed_utc=$snapshotUtc; sync_processes=$watchers; parents_and_direct_children=$related} | ConvertTo-Json -Depth 6 -Compress

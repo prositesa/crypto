@@ -1,0 +1,117 @@
+--- a/tests/unit/service/test_native_paper_primary_observed.py
++++ b/tests/unit/service/test_native_paper_primary_observed.py
+@@ -32,7 +32,7 @@
+ from trader.execution.settings_writes import SettingsVerdict
+ from trader.risk.engine import retry_observation
+ from trader.risk.inputs import RiskCollector
+-from trader.risk.memory_store import InvalidCommit
++from trader.risk.memory_store import EvaluationRequest, InvalidCommit, RecheckRequest
+ from trader.risk.native_paper import (
+     NativePaperMachineSnapshot,
+     NativePaperRiskRepository,
+@@ -67,6 +67,7 @@
+ from trader_domain.risk_inputs import NativePaperSourceV2
+ from trader_domain.risk_intent import IntentOrigin, RiskBook
+ from trader_domain.risk_records import canonical_json
++from trader_domain.risk_reservations import ReservationPhase, reservation_views
+ from trader_domain.venue_models import OrderRequest, VenueOrder, VenueResult
+ from trader_domain.venues import InstrumentKey, VenueId
+ 
+@@ -83,6 +84,8 @@
+     from trader_domain.exec_journal import DispatchRecord
+     from trader_domain.paper_financial import PaperFinancialCut
+     from trader_domain.paper_ports import PaperSaved
++    from trader_domain.risk_reservations import ReservationItem
++    from trader_domain.risk_verdict import ApprovedOrderIntent
+ 
+ initial_inputs = system_cases.initial_inputs
+ __all__ = ["initial_inputs"]
+@@ -405,6 +408,75 @@
+         await actor_cases._observe_market_as_production(original, deadline, latest)
+         report = await actual.engine.submit(original.intent, deadline_ns=deadline)
+     return report, deadline
++
++
++def _assert_revoked_primary_reservation(item: ReservationItem, at_utc_ns: int) -> None:
++    assert item.phase is ReservationPhase.EXPIRED
++    assert item.expired_at_ns == at_utc_ns
++    assert item.retained_units == 0
++    assert item.binding is None
++    assert not item.events
++    assert not item.conflicts
++
++
++def _assert_primary_reservation_lineage(
++    actual: system_cases._ActualSettingChain,
++    initial: ApprovedOrderIntent,
++    record: DispatchRecord,
++    order: OrderRecord,
++) -> tuple[ReservationItem, ...]:
++    """Only the committed successor holds units; its revoked predecessors remain history."""
++    original, case = actual.original, actual.original.active.case
++    ledger = case.owner._capture_root().books[RiskBook.PAPER].ledger
++    items = tuple(
++        item for item in ledger.items if item.spec.original.intent_id == record.key.intent_id
++    )
++    receipt = case.owner.lookup(EvaluationRequest(original.intent))
++    assert receipt is not None
++    assert receipt.answer.approval == initial
++    lineage = [receipt]
++    for _item in items:
++        successor = case.owner.lookup(
++            RecheckRequest(original.intent, lineage[-1].records[-1].record_hash)
++        )
++        if successor is None:
++            break
++        lineage.append(successor)
++    approvals = tuple(row.answer.approval for row in lineage)
++    assert all(row is not None and row.reservation_id is not None for row in approvals)
++    identifiers = tuple(row.reservation_id for row in approvals if row is not None)
++    assert len(set(identifiers)) == len(lineage)
++    by_id = {item.spec.original.reservation_id: item for item in items}
++    assert set(by_id) == set(identifiers)
++    for prior, successor in pairwise(lineage):
++        approval = prior.answer.approval
++        assert approval is not None
++        assert approval.reservation_id is not None
++        _assert_revoked_primary_reservation(
++            by_id[approval.reservation_id], successor.records[-1].at_utc_ns
++        )
++    latest = original.intake.latest(original.intent)
++    assert latest is not None
++    assert latest.answer == lineage[-1].answer
++    current = lineage[-1].answer.approval
++    assert current is not None
++    assert current.reservation_id is not None
++    active = by_id[current.reservation_id]
++    assert active.phase is ReservationPhase.DISPATCHED
++    assert active.expired_at_ns is None
++    assert not active.conflicts
++    assert active.binding is not None
++    assert active.binding.client_order_id == record.client_id
++    assert active.binding.book is record.scope.book
++    assert active.binding.key == record.instrument
++    assert active.binding.trade_ref == record.trade_id
++    (held,) = reservation_views(ledger).views
++    assert held.reservation_id == current.reservation_id
++    assert held.dispatched
++    assert held.quantity == current.quantity == order.quantity
++    assert held.margin == active.spec.original.margin
++    assert active.retained_units == Fraction(order.quantity)
++    return (active,)
+ 
+ 
+ async def _actual_primary_scenario(
+@@ -458,11 +530,7 @@
+         )
+         debts = await actual.records.pending_primary_effects(deadline_ns=deadline)
+         _assert_effect_debts(debts, scalar, key)
+-        ledger = case.owner._capture_root().books[RiskBook.PAPER].ledger
+-        reservations = tuple(
+-            item for item in ledger.items if item.spec.original.intent_id == key.intent_id
+-        )
+-        assert len(reservations) == 1
++        reservations = _assert_primary_reservation_lineage(actual, approval, record, order)
+         assert reservations[0].known_filled_units == order.cumulative_quantity
+         machine = case.owner.machine_snapshot()
+         assert not case.owner._works

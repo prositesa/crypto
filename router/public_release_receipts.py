@@ -13,7 +13,7 @@ import sys
 import zipfile
 
 CANON = Path('C:/Users/NSDAA/CRYPTO')
-CONFIG = CANON / '.cache/integration/public-data-final-20261125/qualified-release.json'
+CONFIG = CANON / '.cache/integration/okx-margin-reload-20261125/qualified-release.json'
 EXPECTED = {('x86', 'A'), ('x86', 'B'), ('native', 'A'), ('native', 'B')}
 PAYLOAD = {
     'scripts/public_market_recorder.py', 'scripts/public_market_history.py',

@@ -1,0 +1,12 @@
+unformatted: File would be reformatted
+   --> tests\unit\deploy\brain_process_controls.py:212:37
+    |
+211 |             failures.append(error)
+    -         _raise_observation_failures(
+    -             failures[::-1], "group signal observation and original call"
+    -         )
+212 +         _raise_observation_failures(failures[::-1], "group signal observation and original call")
+213 |         completed = self.clock.monotonic_ns()
+    |
+
+1 file would be reformatted

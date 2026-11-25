@@ -1,0 +1,8 @@
+{
+  "body": "Governed SI9 test deployments need a separate manifest without changing the production manifest. Add deploy --manifest for JSON files within the canonical .cache/sync-router directory, including linked-worktree resolution and refusal of unsafe paths or any symlink/junction chain. Default deployment, locking, tests before copy, after-check and rollback remain unchanged.\r\r\n\r\r\nThe 30 new cases cover selection, refusal before file access, test-before-copy, rollback, and the existing lock. Source review is closed, including the internal-link correction and a test-only correction to use a genuinely live different lock-holder process. Current head: 9f346078ff83aa3755f8ffa3ab7d36eab56a7e14. Configured Ruff, format and Mypy pass.\r\r\n\r\r\nThe first affected Linux cohort on 00a4abfb finished with 1,893 passes and one lock-fixture failure. That failure and all passing evidence are retained. Current-source qualification and a failed-case-only rerun are pending; required authoritative gates, native checks and merge remain open. No router transfer or production change is included.\r\n\r\nSuperseded by [#217](https://github.com/prositesa/crypto/pull/217). The complete PR head `fec2f3b7cd2066f238a49fdeb9d855b32626c846` is an ancestor of the preserved coherent candidate `5cdea2aeada31db43c075ac6bb3cbe732872edf9`. Its commits and branch remain retained. This closes the superseded review lane; whole Phase 6 tests, native acceptance and release/deployment remain open in #217. No merge to main or acceptance is implied.\r\n",
+  "headRefName": "codex/p6-test-deploy-manifest",
+  "headRefOid": "fec2f3b7cd2066f238a49fdeb9d855b32626c846",
+  "number": 170,
+  "state": "OPEN",
+  "url": "https://github.com/prositesa/crypto/pull/170"
+}

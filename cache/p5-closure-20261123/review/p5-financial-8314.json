@@ -1,7 +1,7 @@
 {
   "format": 1,
   "reviewer": "Root independent helper p5_financial_review",
-  "head": "22efb1970c3c6df26115e9d6c6c47eb36cdd56b4",
+  "head": "16306fc69b19a43222b1784994d81c602e12b785",
   "base": "51e369e5f6da25544026febd063f760ae6e16540",
   "status": "CLOSED0_SOURCE_REVIEW_ONLY",
   "production_source_findings": [],
@@ -98,7 +98,8 @@
     "tests/unit/service/test_native_paper_protection.py",
     "tests/unit/service/test_native_paper_initial_state.py",
     "src/trader/store/repos/paper_protection.py",
-    "tests/unit/service/test_native_paper_primary_observed.py"
+    "tests/unit/service/test_native_paper_primary_observed.py",
+    "src/trader_domain/paper_protection.py"
   ],
   "reviewed_contracts": [
     "memory_store.py: EvaluationRequest/RecheckRequest184, DecisionReceipt313, _Root449, _recheck_key702, _request, _prior_receipt729, _supersession743, _decision_parts1687 and _decision_candidate",
@@ -210,7 +211,13 @@
     "Existing encode_transition uses once_by_identity over actual frozen PaperTransition from same retained _PrimaryReception.saved; first _encode_transition_full strictly validates complete canonical transition. Existing financial_job_scope entries fresh actual thread/context, cleared/deactivated/reset in finally; no await. Separate Writer/copied SYSTEM Context still uses own existing frame; original Root/metadata checks after blocking Writer remain.",
     "Source fixture _live_setting_peer delegates existing _resume_declared_peer, waits genuine newer socket mark AND top, and finally quiets owned source. Existing production observation helper calls actual flat/settings/existing-primary Source operation and asserts before/after PAPER ledger equality. No synthetic timestamp, quality state, approval, money or durable receipt authored.",
     "New primary submit helper matches original NativePaperExecution._submit production observation/retry/intake-evaluate/second observation/original engine submit, same intent/actual occupancy. New FJW captured once only at separate post-settings action and reused for original duplicate-readonly check; no renewal within submit and no product5s6s/approval/freshness TTL lift. All old assertions held plus replayed=True required.",
-    "Fill test in22ef raw bytes exact b2/d2092cd; completed intrusive profile retired after archived actual evidence, original permanent normal-cover/FULL money-role assertions and earlier bounded observers held. Faulted Writer profile UNKNOWN and all superseded snapshots preserved; no repeated profile/body review or tests performed."
+    "Fill test in22ef raw bytes exact b2/d2092cd; completed intrusive profile retired after archived actual evidence, original permanent normal-cover/FULL money-role assertions and earlier bounded observers held. Faulted Writer profile UNKNOWN and all superseded snapshots preserved; no repeated profile/body review or tests performed.",
+    "163 Domain parser exact old strict body renamed _protection_journal_data_full; inverse wrapper/import/rename restores whole module AST. Public wrapper uses existing once_by_bytes on entire original text, failed build stores nothing; exact input/type/canonical/wire/approval/role/money/phase validation unchanged. No caller parent/current/epoch/FULL/budget/Task or authority check cached.",
+    "Actual ProtectionJournalData frozen slots returns no parsed dictionaries/Source/Root/Clock/Task; request _Record frozen strict extra-forbid/revalidate-always and flat frozen GateEnvelope/key/scope, DispatchRecord frozen slots immutable wire bytes/primitive value fields. Actual consumers read data.request/data.record and construct new projections; no declared mutable output or original result mutation found.",
+    "Actual native SYSTEM protection_journal_value parses origin_json, then normal PaperRiskEvent origin_bindings→validate_protection_event parses same plan_origin_json; original check_system_origin/consume/from_bytes repeats same text within existing synchronous financial scope. Namespace and whole-text key preserve phase/outcome/coordinate distinctions; no19-event/origin cache or history publication cache added.",
+    "MemoryStore actual EvaluationRequest177/RecheckRequest184/DecisionReceipt313/_recheck_key702/_prior_receipt729/_supersession743/_decision_parts1687/lookup1927 read. Receipt final record keys an exact-intent at-most-one committed recheck successor; final successor audit UTC is exact revoke time. Producer/root ledger untouched.",
+    "ReservationItem/revoke989 permits only never-dispatched RESERVED; EXPIRED history persists, conflict-free expired _retained622 returns0, conflicts restore full conservative units. Canonical reservation_views1063 validates entire ledger, omits0 only and projects native positive quantity/full margin; singleton over wholebook cannot hide another positive hold.",
+    "New helper follows actual committed receipt chain under ledger-item bound, matches initial/latest answers and exact lineage ID set, every prior0-unit unbound/eventless/nonconflicted tombstone/time, and current actual dispatch/client/book/key/trade/approval/order quantity/margin/full retained units. Old24scenarioasserts retain23 and only stale total-history count1 removed; original known-filled/cumulative check and money/FULL/foreign/rollback/debt/duplicate assertions held."
   ],
   "production_review_conclusions": [
     "The new SETTINGS route admits only nonempty confirmed LEVERAGE/OUTCOME history with no PRIMARY orders; legacy FLAT and PRIMARY refusals remain intact and use the same retained original MARKET publisher.",
@@ -282,19 +289,26 @@
       "prior_C0_sha256": "80f43f997784479d9fd8619fe4f957380891159f762a3f16bcf0925f3a56c05a",
       "source_proof_sha256": "2108089f77d19305b4e397e274b09c5fa89e4a4f0e4c5d470cbab728b5f69a38",
       "reviewer_test_runs": 0
+    },
+    {
+      "kind": "prior22ef C0 + actual163 twofile source equality and strict parser whole AST inverse + actual producer contract reads",
+      "prior_C0_sha256": "2240d371e13b7ef3fc4627416ab88bbec0b351b0e924449784ef67c5a9fda9e6",
+      "source_proof_sha256": "c84059d7307a241d8bf228415b711da6dacf2ffbe658277a4200b1552531df1e",
+      "current_owner_static_archive_sha256": "5611eea389413a1014ae52bd5301d100af4065b00aa8f2a49aeb5006580d7092",
+      "reviewer_test_runs": 0
     }
   ],
   "runtime_or_phase_qualification": false,
   "remaining": [
-    "Root current actual coherent frozen full pre-gate/tool-selected affected importers plus changed real PRIMARY/NEW4 functional controls; preserve untouched assertion failures and cleanup debt.",
-    "Unprofiled same-consumer current-head x86/native before-after with actual router load, unchanged5s6s/TTL and real normal accepted PROTECT_STOP/FULL cover-or-flat/TRADE STEP/recovery/error requirements.",
-    "All18 exit rows, applicable obligations, whole B/A/native/mutations, final ordinary train/merge/release/deploy/memory remain OPEN; source C0 does not close them.",
-    "Any actual failure requiring changed source extends SAME exact-source review; reuse unchanged prior GREEN evidence."
+    "Root actual163 changed PRIMARY/NEW4 and original fill diagnostics plus applicable source/importer runtime scope; preserve true failures/cleanup and actual tombstone/current hold evidence.",
+    "Current-source native before-after on dedicated test3 with complete actual router load; unchanged5s6s, codec exclusive savings and normal acceptedPROTECT_STOP/FULL cover-or-flat/TRADE STEP/recovery/error still require measured results.",
+    "Earlier42B and required whole B/A/native/affected checks, mutations, all18/applicable obligations/final ordinary train/merge/release/deploy/memory remain OPEN.",
+    "Changed successor extends SAME exact-source review; unaffected previous GREEN evidence reused."
   ],
   "reviewer_test_runs": 0,
   "product_edits": 0,
   "sync_start": "LOCK_HELD terminal exit1; lock preserved",
-  "production_source_head": "22efb1970c3c6df26115e9d6c6c47eb36cdd56b4",
+  "production_source_head": "16306fc69b19a43222b1784994d81c602e12b785",
   "resolved_findings": [
     {
       "id": "F1",
@@ -396,90 +410,90 @@
     }
   ],
   "extension": {
-    "current_component": "actual_retained_pure_financial_scope_live_peer_production_submit_fixture_and_profile_retirement",
-    "head": "22efb1970c3c6df26115e9d6c6c47eb36cdd56b4",
-    "base": "d62a92644cfe9334328df94a4fc113c4ca1370a4",
+    "current_component": "actual_pure_protection_codec_same_text_job_reuse_and_committed_reservation_lineage_oracle",
+    "head": "16306fc69b19a43222b1784994d81c602e12b785",
+    "base": "22efb1970c3c6df26115e9d6c6c47eb36cdd56b4",
     "branch": "claude/p5-path-merge",
     "actual_source_inputs": [
       {
-        "path": "src/trader/risk/native_paper.py",
-        "candidate": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\runtime-retirement-test-20261125\\.cache\\retained-pure-repeat-20261125\\native_paper.candidate.py",
-        "sha256": "29dde85e83019afca89d3ebea989cdd260b6d7be70e80d8d7b57f55a3a34507f",
-        "patch": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\runtime-retirement-test-20261125\\.cache\\retained-pure-repeat-20261125\\retained-scope.patch",
-        "patch_sha256": "c0d7a6f72fe676824aae32e146e21517ef624b982c29d3cef1a65b53d8f050bb",
-        "base_sha256": "9b55b102b31c83884e3e161c525e9218863d13eb6e6b3f22d4d4eb650f1458b6"
+        "path": "src/trader_domain/paper_protection.py",
+        "candidate": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\runtime-retirement-test-20261125\\.cache\\protection-codec-job-20261125\\paper_protection.candidate.py",
+        "sha256": "c0386856e5ce8c50dd70c25edeadf5f539a5d2932968235122715ef6b0fae7e0",
+        "patch": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\runtime-retirement-test-20261125\\.cache\\protection-codec-job-20261125\\codec.patch",
+        "patch_sha256": "38ea204b6e559a357dc37c1c8811980326fc8eac16ac160fdf788ca69570ca49",
+        "base_sha256": "aa6d59223d817138fc4465b1ca8eb2e7264b86b9fbbe43083a300cec10cf5879"
       },
       {
         "path": "tests/unit/service/test_native_paper_primary_observed.py",
-        "candidate": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-primary-live-peer-20261125\\final\\candidate.py",
-        "sha256": "b49ad11094d6784e2d95dedee389a095671f98a72373d2deda6f2a30c16f6ffd",
-        "patch": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-primary-live-peer-20261125\\final\\proposal.patch",
-        "patch_sha256": "11627850c3fdb21b8b3f2aa47519d72cb1987507baba8a7b97233b2cbc24d4b6",
-        "base_sha256": "cbde5afd53bf963a2950be9c66ec661849990e578caa66d108d8c6a262a73527"
-      },
-      {
-        "path": "tests/unit/service/test_native_paper_fill_protection.py",
-        "candidate": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-continuity-20261124\\measured-runtime-causes-20261125\\retire-cpu-profile.candidate.py",
-        "sha256": "2cd265308406091b7fce631d48ee32e0fc34f432966623a6dabd874375c826ec",
-        "patch": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-continuity-20261124\\measured-runtime-causes-20261125\\retire-cpu-profile.patch",
-        "patch_sha256": "78575ec17ff01c634fc705dbe57e619236f15bce7f942082fb87fe17d14e1580",
-        "base_sha256": "15ca35876468fdfebde19aa2fda987478c070deab738b74752d3624dde417999"
+        "candidate": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-primary-reservation-lineage-20261125\\final\\candidate.py",
+        "sha256": "236e366d177ae7492e88b2a35b838b43e637ad6cd97fb10feffd18e6d351cc3b",
+        "patch": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-primary-reservation-lineage-20261125\\final\\proposal.patch",
+        "patch_sha256": "7fbbf215229e5b12a6939dc5e2e66bf750d16a7a60797413b9955a27f1db676d",
+        "base_sha256": "b49ad11094d6784e2d95dedee389a095671f98a72373d2deda6f2a30c16f6ffd"
       }
     ],
-    "other_src_scripts_tests_exactd62": true,
+    "other_src_scripts_tests_exact22ef": true,
     "source_proof": {
-      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-continuity-20261124\\measured-runtime-causes-20261125\\source-proof.json",
-      "sha256": "2108089f77d19305b4e397e274b09c5fa89e4a4f0e4c5d470cbab728b5f69a38"
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-continuity-20261124\\guard-codec-reservation-20261125\\source-proof.json",
+      "sha256": "c84059d7307a241d8bf228415b711da6dacf2ffbe658277a4200b1552531df1e"
     },
-    "core_final_packet": {
-      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\runtime-retirement-test-20261125\\.cache\\retained-pure-repeat-20261125\\final-delivery.json",
-      "sha256": "5fd348dfd7d4ba3f8807839befba1167751bb04ece013db2087266aa7ce270c1"
+    "codec_contract_proof": {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\runtime-retirement-test-20261125\\.cache\\protection-codec-job-20261125\\authority-input-proof.json",
+      "sha256": "bf48334d8073363988822ed82ddf49cb4d4aebd2ced2ed3f31e1dfdd95ab22af"
     },
-    "fixture_packet": {
-      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-primary-live-peer-20261125\\final\\packet.json",
-      "sha256": "46f9d65eb8968a3234afed2630d64169d95f79f7c2f572d0321df79e1db91858"
+    "fixture_contracts": {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-primary-reservation-lineage-20261125\\final\\contracts.json",
+      "sha256": "84688113231f74beb4901eaad9cfbd6934b233819a87b8d8e529b0644644731f"
     },
-    "retained_scope": {
-      "source_sha256": "29dde85e83019afca89d3ebea989cdd260b6d7be70e80d8d7b57f55a3a34507f",
-      "patch_sha256": "c0d7a6f72fe676824aae32e146e21517ef624b982c29d3cef1a65b53d8f050bb",
-      "whole_module_AST_inverse_exact": true,
-      "boundary": "NativePaperBackend.publish is the original synchronous RetainedJob callback, no await. Existing work type/backend/owner admission stays before fresh existing financial_job_scope; unchanged metadata/work/currentness checks, _verify→_publish→_verify→metadata→return remain exact original order.",
-      "reused_DATA": "Existing once_by_identity encode_transition over SAME retained _PrimaryReception.saved.transition; PaperSaved/PaperTransition are frozen strict DATA and _check_primary_reception returns that same held reception. First _encode_transition_full still canonical-encodes, strict-decodes and checks complete canonical equality. Different immutable identity misses. No result/capture/approval/current Root/machine/admission/receipt or financial math cached.",
-      "lifetime": "Fresh actual retained-thread/context financial frame, deactivated/cleared/token reset in finally on original return/error. Blocking Writer remains separate actual job/thread with existing own scope; copied context cannot borrow retained entries. No await, new cache/helper/fence, clock/worker/queue or authority grant.",
-      "preserved": "Whole native module AST exact after inverse import+with only. Real FULL, ownership, Task/work, epoch/catalogue/current Root/parent, financial/config/account/deadline checks still execute; no source predicate/check/capture function changed.",
-      "measurement_limit": "Retained6 repeated full encode_transition calls established by archived original profiles; Writer profile faulted and UNKNOWN, unused. Profile overhead NOT_ISOLATED and profiled native27.222s not comparable with unprofiled4.640s. Changed current-head savings/5s outcome UNMEASURED."
+    "pure_codec": {
+      "source_sha256": "c0386856e5ce8c50dd70c25edeadf5f539a5d2932968235122715ef6b0fae7e0",
+      "patch_sha256": "38ea204b6e559a357dc37c1c8811980326fc8eac16ac160fdf788ca69570ca49",
+      "strict_full_parser_AST_exact_after_rename": true,
+      "whole_module_inverse_AST_exact": true,
+      "key": "Existing once_by_bytes namespace paper_protection.protection_journal_data plus ENTIRE original exact text; no normalization or partial field key. Different phase/cover/request/record/outcome/coordinates yields different key and full parse. No default/failed parse value stored.",
+      "input_errors": "Public str signature unchanged; invalid non-exact-str, subclasses, bytes, nonASCII/malformed/noncanonical/schema/wire/association inputs still reach original _document/full parser and preserve original exceptions. Wrapper catches/transforms nothing; failed build stores no entry.",
+      "immutability": "Frozen slots ProtectionJournalData returns only str/int/None plus frozen strict AlgoRequest/OrderRequest/CancelRequest and DispatchRecord with primitive immutable/enums/Decimal/bytes/frozen scope/key/envelope fields. Parsed dictionaries, approval/spec/facts/trade/WriteRequest params maps are NOT returned. Ordinary value immutability, not RAM sealing or donor/instance authority.",
+      "real_duplication": "Actual SYSTEM journal constructor first parses origin_json, then PaperRiskEvent origin_bindings validates SAME plan_origin_json text; same Writer job check_system_origin/postFULL consume+from_bytes reach same text content again. Reuse is strict pure DATA only. No assumption of19 history events identical.",
+      "lifetime": "Existing actual synchronous retained/Writer financial_job_scope only, fresh per-job/thread/context and clear/deactivate/reset in finally. Outside owned scope original full parse each call; no new cache implementation/global registry/Source/Root/Task/receipt/approval.",
+      "guards": "Every original strict full parser statement/association/declared-stop/money/role/canonical-wire/hash check held. Caller actual parent/currentness/epoch/Store/FULL/account/Task/stage/5s6s/readbudget/authority checks still execute independently and were not cached.",
+      "savings": "Only same-text duplication source-proven; exclusive codec CPU and saved milliseconds UNMEASURED. No deadline/performance/phase claim."
     },
-    "positive_fixture": {
-      "test_sha256": "b49ad11094d6784e2d95dedee389a095671f98a72373d2deda6f2a30c16f6ffd",
-      "patch_sha256": "11627850c3fdb21b8b3f2aa47519d72cb1987507baba8a7b97233b2cbc24d4b6",
-      "actual_old_failure": "Original Exec._preconditions returned STALE; H5 plans not reached. Captured original global/symbol projections carried STALE/NO_TRADE/DISCONNECTED/gate_closed despite young report as-of ages. Two diagnostic RuntimeError faults per exit and upstream quote-age/canary cause remain incomplete. Actual CONNECTION_SILENT was NOT measured.",
-      "source_lifecycle": "Original controlled fixture deliberately quieted/drained actual peer before yield; original positive scenario never resumed it. New existing _live_setting_peer resumes declared real socket source and waits genuinely newer mark AND top; its finally quiets only owned fixture. This is fixture lifecycle, not restamped/fake data or weaker quality rule.",
-      "production_observation": "Before initial intake use original real Source market observation; after confirmed settings, separate submit helper matches actual NativePaperExecution._submit: one real observation, retry_observation callbacks, SAME original intent evaluate/replayed assertion, second real observation and original Engine.submit. Existing observation helper chooses actual flat/settings/existing-primary route and asserts ledger equality.",
-      "budgets": "Initial intake/settings retain original FJW deadline. Separate submit captures ONE new FUNCTIONAL_JOURNAL_WAIT_MS deadline once, reused unchanged through production observation/recheck/beforeTX1/submit and returned for duplicate-readonly check. No within-action renewal, product5s6s/intent-created/approval-validUntil/TTL/quality ages/funding limits changed.",
-      "assertions": "All prior primary assertions AST-held, one new replayed assertion only. Actual FULL/economic graph/publication/effect debts and DUPLICATE/readonly/reopen requirements remain; real risk recheck owns any replacement and can refuse normally."
+    "reservation_oracle": {
+      "test_sha256": "236e366d177ae7492e88b2a35b838b43e637ad6cd97fb10feffd18e6d351cc3b",
+      "patch_sha256": "7fbbf215229e5b12a6939dc5e2e66bf750d16a7a60797413b9955a27f1db676d",
+      "removed_only_old_total_history_count_assert": true,
+      "all23_other_old_scenario_assertions_held": true,
+      "old_known_filled_equals_cumulative_assert_held": true,
+      "real_contract": "MemoryRiskRepository lookup(EvaluationRequest) returns actual original committed receipt, RecheckRequest(intent,prior.records[-1].record_hash) returns its at-most-one committed successor. _decision_parts supersession revokes prior never-dispatched RESERVED at successor final record UTC, preserving EXPIRED history; conflict-free expired retains0. No receipt fabrication, renewal or ledger production change.",
+      "lineage": "Bounded by actual intent ledger item count, follow actual receipt lookups; initial receipt approval must equal retained original approval, all approvals have distinct reservation IDs, ledger IDs exactly equal entire committed lineage IDs; every prior item must be EXPIRED at actual successor record time, zero retained, unbound/eventless/nonconflicted. Different extra/unassociated/conflicted/live predecessors fail.",
+      "current_money": "Actual Intake.latest answer must equal final receipt. Current item DISPATCHED/nonexpired/nonconflicted with actual record client/book/instrument/trade binding; canonical reservation_views of WHOLE PAPER book unpacks exactly ONE positive-held view. ID/quantity matches final approval and actual order, margin matches original active spec, retained units exactly Fraction(order.quantity), known filled==original order cumulative kept. No custom money formula or filtered-away positive row.",
+      "preserved": "Only invalid total-row count1 replaced; no assert2, history deletion, tombstone disregard or product ledger change. All actual FULL/journal/source/foreign/rollback canonical checks, debts/readonly/duplicate/reopen, live peer/production action budgets and clocks/TTL remain exact."
     },
-    "profile_retirement": {
-      "fill_test_sha256": "2cd265308406091b7fce631d48ee32e0fc34f432966623a6dabd874375c826ec",
-      "exact_b2_and_d209_byte_match": true,
-      "meaning": "Retire completed intrusive stdlib CPU profiler AFTER exact archived data. Original business test/12 assertions, clocks/tasks/timers and earlier finite PlanReturn/prelude/step observers remain exact prior reviewed source2cd. No profile hook or CPU helper retained; old d62/advisory/profile-fault evidence preserved immutable."
+    "combined_context": "Codec result supplies immutable parsed DATA to unchanged actual SYSTEM and replay callers; no grant cached. Primary helper corrects an invalid history-count assumption after legitimate committed production recheck while strengthening real conservation/current binding checks; no change to Risk/Store/reservation producers or parser caller authority.",
+    "owner_current_full_static": {
+      "head": "16306fc69b19a43222b1784994d81c602e12b785",
+      "status": "TERMINAL_GREEN",
+      "exit": 0,
+      "selection": "10 affected B / Aempty / fence0",
+      "archive_sha256": "5611eea389413a1014ae52bd5301d100af4065b00aa8f2a49aeb5006580d7092",
+      "owned_freeze_removed": true,
+      "runtime_credit": false
     },
-    "combined_context": "Retained scope enables existing pure encoding reuse in same actual publisher; actual Store Writer scopes and strict paired saved→financial→risk join remain unchanged b2. Fixture restores original production quality/observation lifetime without product/freshness bypass. Fill performance consumer returns to exact previously measured unprofiled2cd baseline; no new origin19 cache, step optimization or root/call identity fence.",
-    "owner_current_full_static": "Root dispatches ONE actual22ef frozen full pre-gate; no result inferred at review time. Runtime gated separately and owner-run only.",
     "reviewer_test_runs": 0,
     "reviewer_profiler_executions": 0,
     "product_edits": 0,
     "runtime_or_phase_credit": false
   },
-  "source_extension_base": "d62a92644cfe9334328df94a4fc113c4ca1370a4",
+  "source_extension_base": "22efb1970c3c6df26115e9d6c6c47eb36cdd56b4",
   "previous_closed_review": {
     "path": ".cache/p5-closure-20261123/review/p5-financial-8314.closed-b31a1f-efbc1798.json",
     "head": "b31a1f97aa7291c262ecbdee6ebd470485021ed0",
     "sha256": "efbc1798ebe4adef403a7f03bcb4a18d1197202815e03bccdaeb7df0a8099a7b"
   },
   "previous_review": {
-    "path": ".cache/p5-closure-20261123/review/p5-financial-8314.closed-d62a92-80f43f99.json",
-    "head": "d62a92644cfe9334328df94a4fc113c4ca1370a4",
-    "sha256": "80f43f997784479d9fd8619fe4f957380891159f762a3f16bcf0925f3a56c05a",
+    "path": ".cache/p5-closure-20261123/review/p5-financial-8314.closed-22efb1-2240d371.json",
+    "head": "22efb1970c3c6df26115e9d6c6c47eb36cdd56b4",
+    "sha256": "2240d371e13b7ef3fc4627416ab88bbec0b351b0e924449784ef67c5a9fda9e6",
     "status": "CLOSED0_SOURCE_REVIEW_ONLY"
   },
   "fixture_transport_resolution": {
@@ -488,7 +502,7 @@
     "detail": "The earlier direct model_dump and typed-dict approaches could encounter strict proxy serialization before reaching the intended negative guard. The current fixture uses the existing proxy-aware financial codec to produce a complete canonical document, updates the narrow financial values, and constructs NativePaperSource normally. Existing genuine receipt/map/ledger associations and all negative assertions remain; production and F2 importer are byte-held.",
     "runtime_credit_from_review": false
   },
-  "review_scope_kind": "SAME integrated independent exact-source review: one existing Retained publish scope, real positive fixture lifecycle/action boundary, exact prior observer restoration; unchanged body evidence inherited",
+  "review_scope_kind": "SAME integrated exact-source review: immutable pure codec wrapper with original parser held plus actual committed reservation lineage fixture contract",
   "combined_source_review_complete": true,
   "components": {
     "financial_recheck": {
@@ -725,6 +739,13 @@
       "primary_fixture_sha256": "b49ad11094d6784e2d95dedee389a095671f98a72373d2deda6f2a30c16f6ffd",
       "fill_exact_old2cd": true,
       "runtime_or_phase_credit": false
+    },
+    "pure_protection_codec_and_primary_reservation_lineage": {
+      "head": "16306fc69b19a43222b1784994d81c602e12b785",
+      "status": "CLOSED0_SOURCE_REVIEW_ONLY",
+      "product_sha256": "c0386856e5ce8c50dd70c25edeadf5f539a5d2932968235122715ef6b0fae7e0",
+      "primary_fixture_sha256": "236e366d177ae7492e88b2a35b838b43e637ad6cd97fb10feffd18e6d351cc3b",
+      "runtime_or_phase_credit": false
     }
   },
   "runtime_limitations": [
@@ -747,10 +768,11 @@
     "d2095f changes only two finite diagnostic tests over exact42f4. Actual current fullPG is Root-owned preparing/running, with no result inferred; final frozen CACHE static checks were preparation only. Global filtered monitoring/event and nested step timing overhead is NOT_ISOLATED, first boundary exception not necessarily causal, missing/dropped/late work UNKNOWN. No current normal-cover/FULL/TRADE STEP/native5s6s/whole-gate/mutation/phase acceptance follows from this source review.",
     "Owner reports all3 prior directed diagnostics terminal/ownedcleanup: x86 RED archiveprefixfbccb pairedFULL aggregate; native RED694c with commit+origin sequential prelude5.1482s; NEW4 INFRA8980 and24 actual routerload samples. These are bounded owner evidence, not reviewer runs or current b2dcca results. Savings,5s success, exact first failed comparand and callback cause remain UNKNOWN. Actual b2dcca full pre-gate dispatched; current runtime0 at adoption. New historical financial join adds one real existing-helper lookup; only two scope hunks retain query counts. No gate/native/normal-cover/FULL/phase acceptance inferred.",
     "d62 adds only two diagnostic tests over exactb2 product. SourceReuse reports actual prior b2 NEW4 RED4/REFUSED NTC.STALE_MARKET_DATA archivef72366382761a8d04acd2538a4e7f7f3e04261783b95dad81abff5c6df502461; generic reporter does not identify stale cause. Root actual current full pre-gate is launching; result unknown here. New profiler overhead can be material and is unisolated, so profiles identify observed CPU locations only, not uninstrumented latency savings or5s success. Missing/unwound/capped/faulted/active facts remain UNKNOWN. All18/runtime/native/normalcover/FULL/recovery/gates/mutations/finaltrain remain OPEN.",
-    "Prior actual d62 diagnostics remain terminalRED/cleanup recorded: NEW4 four STALE/refusals, H5 not reached, young asof does not remove inherited disconnected NTC; profiler has2 off-thread RuntimeError observation faults per exit. Original retained repeated encode counts observed; Writer profile faulted UNKNOWN and not used. Profiling overhead unisolated, no comparison of profiled27.222s with unprofiled4.640s. Actual22ef unprofiled consumer restored; new savings/5s/quality/FULL/normal-cover outcomes unknown until Root current-head Linux/native plus router-load measurement. Current full pre-gate dispatch is owner-run pending; no phase credit."
+    "Prior actual d62 diagnostics remain terminalRED/cleanup recorded: NEW4 four STALE/refusals, H5 not reached, young asof does not remove inherited disconnected NTC; profiler has2 off-thread RuntimeError observation faults per exit. Original retained repeated encode counts observed; Writer profile faulted UNKNOWN and not used. Profiling overhead unisolated, no comparison of profiled27.222s with unprofiled4.640s. Actual22ef unprofiled consumer restored; new savings/5s/quality/FULL/normal-cover outcomes unknown until Root current-head Linux/native plus router-load measurement. Current full pre-gate dispatch is owner-run pending; no phase credit.",
+    "Root reports actual original22 native rerun archive7420507b remainsRED checkpoint deadline despite measured preGuard4.10476s. Router load record incomplete (one successful sample, oneSSH255 and timeout25 retained), so no savings/native acceptance. Current163 full frozen pre-gate terminalGREEN0/10affectedB/Aempty/fence0/archive5611eea389413a1014ae52bd5301d100af4065b00aa8f2a49aeb5006580d7092/ownedfreeze removed is static evidence only. Actual current NEW4/fill source controls/native before-after and broader42B/whole scopes remain separately required; no current runtime or phase credit."
   ],
-  "recorded_at_utc": "2026-11-25T02:39:11.489898+00:00",
-  "combined_source_review_scope_limit": "Complete for exact22ef immutable three-path source only. Current pre-gate/affected controls/native same-load before-after, real normal-cover/FULL/recovery/mutations/all18 and final train/release/deploy remain OPEN. Pure source C0 is no latency or acceptance claim.",
+  "recorded_at_utc": "2026-11-25T03:09:48.201379+00:00",
+  "combined_source_review_scope_limit": "Complete for exact16306f two-path immutable source and inherited22ef context only. Current10B static selection is preparation, not runtime qualification; earlier42B/whole affected scopes, actual NEW4/fill/native/load/savings/FULL/recovery/mutations/all18/finaltrain/release/deploy remain OPEN.",
   "previous_full_context_extension": {
     "current_component": "current_metadata_public_H3_union_with_bounded_diagnostic_observer",
     "head": "2a44faba679ae37af3bc3a85a484b4a00cb02b7f",
@@ -1886,6 +1908,81 @@
     "reviewer_test_runs": 0,
     "reviewer_profiler_executions": 0,
     "tracked_product_or_test_edits": 0,
+    "runtime_or_phase_credit": false
+  },
+  "previous_retained_scope_live_peer_extension": {
+    "current_component": "actual_retained_pure_financial_scope_live_peer_production_submit_fixture_and_profile_retirement",
+    "head": "22efb1970c3c6df26115e9d6c6c47eb36cdd56b4",
+    "base": "d62a92644cfe9334328df94a4fc113c4ca1370a4",
+    "branch": "claude/p5-path-merge",
+    "actual_source_inputs": [
+      {
+        "path": "src/trader/risk/native_paper.py",
+        "candidate": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\runtime-retirement-test-20261125\\.cache\\retained-pure-repeat-20261125\\native_paper.candidate.py",
+        "sha256": "29dde85e83019afca89d3ebea989cdd260b6d7be70e80d8d7b57f55a3a34507f",
+        "patch": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\runtime-retirement-test-20261125\\.cache\\retained-pure-repeat-20261125\\retained-scope.patch",
+        "patch_sha256": "c0d7a6f72fe676824aae32e146e21517ef624b982c29d3cef1a65b53d8f050bb",
+        "base_sha256": "9b55b102b31c83884e3e161c525e9218863d13eb6e6b3f22d4d4eb650f1458b6"
+      },
+      {
+        "path": "tests/unit/service/test_native_paper_primary_observed.py",
+        "candidate": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-primary-live-peer-20261125\\final\\candidate.py",
+        "sha256": "b49ad11094d6784e2d95dedee389a095671f98a72373d2deda6f2a30c16f6ffd",
+        "patch": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-primary-live-peer-20261125\\final\\proposal.patch",
+        "patch_sha256": "11627850c3fdb21b8b3f2aa47519d72cb1987507baba8a7b97233b2cbc24d4b6",
+        "base_sha256": "cbde5afd53bf963a2950be9c66ec661849990e578caa66d108d8c6a262a73527"
+      },
+      {
+        "path": "tests/unit/service/test_native_paper_fill_protection.py",
+        "candidate": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-continuity-20261124\\measured-runtime-causes-20261125\\retire-cpu-profile.candidate.py",
+        "sha256": "2cd265308406091b7fce631d48ee32e0fc34f432966623a6dabd874375c826ec",
+        "patch": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-continuity-20261124\\measured-runtime-causes-20261125\\retire-cpu-profile.patch",
+        "patch_sha256": "78575ec17ff01c634fc705dbe57e619236f15bce7f942082fb87fe17d14e1580",
+        "base_sha256": "15ca35876468fdfebde19aa2fda987478c070deab738b74752d3624dde417999"
+      }
+    ],
+    "other_src_scripts_tests_exactd62": true,
+    "source_proof": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-continuity-20261124\\measured-runtime-causes-20261125\\source-proof.json",
+      "sha256": "2108089f77d19305b4e397e274b09c5fa89e4a4f0e4c5d470cbab728b5f69a38"
+    },
+    "core_final_packet": {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\runtime-retirement-test-20261125\\.cache\\retained-pure-repeat-20261125\\final-delivery.json",
+      "sha256": "5fd348dfd7d4ba3f8807839befba1167751bb04ece013db2087266aa7ce270c1"
+    },
+    "fixture_packet": {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-primary-live-peer-20261125\\final\\packet.json",
+      "sha256": "46f9d65eb8968a3234afed2630d64169d95f79f7c2f572d0321df79e1db91858"
+    },
+    "retained_scope": {
+      "source_sha256": "29dde85e83019afca89d3ebea989cdd260b6d7be70e80d8d7b57f55a3a34507f",
+      "patch_sha256": "c0d7a6f72fe676824aae32e146e21517ef624b982c29d3cef1a65b53d8f050bb",
+      "whole_module_AST_inverse_exact": true,
+      "boundary": "NativePaperBackend.publish is the original synchronous RetainedJob callback, no await. Existing work type/backend/owner admission stays before fresh existing financial_job_scope; unchanged metadata/work/currentness checks, _verify→_publish→_verify→metadata→return remain exact original order.",
+      "reused_DATA": "Existing once_by_identity encode_transition over SAME retained _PrimaryReception.saved.transition; PaperSaved/PaperTransition are frozen strict DATA and _check_primary_reception returns that same held reception. First _encode_transition_full still canonical-encodes, strict-decodes and checks complete canonical equality. Different immutable identity misses. No result/capture/approval/current Root/machine/admission/receipt or financial math cached.",
+      "lifetime": "Fresh actual retained-thread/context financial frame, deactivated/cleared/token reset in finally on original return/error. Blocking Writer remains separate actual job/thread with existing own scope; copied context cannot borrow retained entries. No await, new cache/helper/fence, clock/worker/queue or authority grant.",
+      "preserved": "Whole native module AST exact after inverse import+with only. Real FULL, ownership, Task/work, epoch/catalogue/current Root/parent, financial/config/account/deadline checks still execute; no source predicate/check/capture function changed.",
+      "measurement_limit": "Retained6 repeated full encode_transition calls established by archived original profiles; Writer profile faulted and UNKNOWN, unused. Profile overhead NOT_ISOLATED and profiled native27.222s not comparable with unprofiled4.640s. Changed current-head savings/5s outcome UNMEASURED."
+    },
+    "positive_fixture": {
+      "test_sha256": "b49ad11094d6784e2d95dedee389a095671f98a72373d2deda6f2a30c16f6ffd",
+      "patch_sha256": "11627850c3fdb21b8b3f2aa47519d72cb1987507baba8a7b97233b2cbc24d4b6",
+      "actual_old_failure": "Original Exec._preconditions returned STALE; H5 plans not reached. Captured original global/symbol projections carried STALE/NO_TRADE/DISCONNECTED/gate_closed despite young report as-of ages. Two diagnostic RuntimeError faults per exit and upstream quote-age/canary cause remain incomplete. Actual CONNECTION_SILENT was NOT measured.",
+      "source_lifecycle": "Original controlled fixture deliberately quieted/drained actual peer before yield; original positive scenario never resumed it. New existing _live_setting_peer resumes declared real socket source and waits genuinely newer mark AND top; its finally quiets only owned fixture. This is fixture lifecycle, not restamped/fake data or weaker quality rule.",
+      "production_observation": "Before initial intake use original real Source market observation; after confirmed settings, separate submit helper matches actual NativePaperExecution._submit: one real observation, retry_observation callbacks, SAME original intent evaluate/replayed assertion, second real observation and original Engine.submit. Existing observation helper chooses actual flat/settings/existing-primary route and asserts ledger equality.",
+      "budgets": "Initial intake/settings retain original FJW deadline. Separate submit captures ONE new FUNCTIONAL_JOURNAL_WAIT_MS deadline once, reused unchanged through production observation/recheck/beforeTX1/submit and returned for duplicate-readonly check. No within-action renewal, product5s6s/intent-created/approval-validUntil/TTL/quality ages/funding limits changed.",
+      "assertions": "All prior primary assertions AST-held, one new replayed assertion only. Actual FULL/economic graph/publication/effect debts and DUPLICATE/readonly/reopen requirements remain; real risk recheck owns any replacement and can refuse normally."
+    },
+    "profile_retirement": {
+      "fill_test_sha256": "2cd265308406091b7fce631d48ee32e0fc34f432966623a6dabd874375c826ec",
+      "exact_b2_and_d209_byte_match": true,
+      "meaning": "Retire completed intrusive stdlib CPU profiler AFTER exact archived data. Original business test/12 assertions, clocks/tasks/timers and earlier finite PlanReturn/prelude/step observers remain exact prior reviewed source2cd. No profile hook or CPU helper retained; old d62/advisory/profile-fault evidence preserved immutable."
+    },
+    "combined_context": "Retained scope enables existing pure encoding reuse in same actual publisher; actual Store Writer scopes and strict paired saved→financial→risk join remain unchanged b2. Fixture restores original production quality/observation lifetime without product/freshness bypass. Fill performance consumer returns to exact previously measured unprofiled2cd baseline; no new origin19 cache, step optimization or root/call identity fence.",
+    "owner_current_full_static": "Root dispatches ONE actual22ef frozen full pre-gate; no result inferred at review time. Runtime gated separately and owner-run only.",
+    "reviewer_test_runs": 0,
+    "reviewer_profiler_executions": 0,
+    "product_edits": 0,
     "runtime_or_phase_credit": false
   }
 }

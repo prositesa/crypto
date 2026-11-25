@@ -1,0 +1,8 @@
+{
+  "body": "Governed SI9 test deployments need a separate manifest without changing the production manifest. Add deploy --manifest for JSON files within the canonical .cache/sync-router directory, including linked-worktree resolution and refusal of unsafe paths or any symlink/junction chain. Default deployment, locking, tests before copy, after-check and rollback remain unchanged.\r\n\r\nThe 30 new cases cover selection, refusal before file access, test-before-copy, rollback, and the existing lock. Source review is closed, including the internal-link correction and a test-only correction to use a genuinely live different lock-holder process. Current head: 9f346078ff83aa3755f8ffa3ab7d36eab56a7e14. Configured Ruff, format and Mypy pass.\r\n\r\nThe first affected Linux cohort on 00a4abfb finished with 1,893 passes and one lock-fixture failure. That failure and all passing evidence are retained. Current-source qualification and a failed-case-only rerun are pending; required authoritative gates, native checks and merge remain open. No router transfer or production change is included.\r\n",
+  "headRefName": "codex/p6-test-deploy-manifest",
+  "headRefOid": "fec2f3b7cd2066f238a49fdeb9d855b32626c846",
+  "number": 170,
+  "state": "OPEN",
+  "url": "https://github.com/prositesa/crypto/pull/170"
+}

@@ -1,0 +1,20 @@
+{
+  "format": "p6.public-okx.docs2.read-attempts.v1",
+  "read_only": true,
+  "attempts": [
+    {
+      "result": "metadata output overlong and stdout filename mismatch",
+      "PREVIEW_read": "JSON Git metadata only",
+      "requested_stdout": "merge-tree.stdout",
+      "actual_stdout": "merge-tree.stdout.txt",
+      "content_or_source_write": false
+    },
+    {
+      "result": "UnicodeEncodeError while printing summary arrow U+2192 through host cp1256 stdout",
+      "actual_doc_bytes": "read-only and unchanged",
+      "correction": "ASCII-escaped JSON console summaries; UTF8 artifacts retain original bytes",
+      "runtime_tests": false
+    }
+  ],
+  "no_bootstrap_contents_or_direct_paths_opened": true
+}

@@ -10,10 +10,13 @@ R = Path('C:/Users/NSDAA/.codex/worktrees/d4ff/CRYPTO')
 C = Path('C:/Users/NSDAA/CRYPTO')
 HEAD = sys.argv[1]
 PG = Path(sys.argv[2])
-measured_repairs = len(sys.argv) == 4 and sys.argv[3] == '--measured-repairs'
-assert len(sys.argv) == 3 or measured_repairs
-BASE = ('d62a92644cfe9334328df94a4fc113c4ca1370a4' if measured_repairs else 'b2dcca8b125512ed1844d5137e17462aa21d1b25')
-union_area = 'measured-runtime-causes-20261125' if measured_repairs else 'causal-observers-20261125'
+assert len(sys.argv) in (3, 4)
+mode = sys.argv[3] if len(sys.argv) == 4 else '--causal-observers'
+BASE, union_area, directory_prefix, label_prefix = {
+    '--causal-observers': ('b2dcca8b125512ed1844d5137e17462aa21d1b25', 'causal-observers-20261125', 'p5-causal-observer-runs-', 'DIAG-P5-CAUSE-'),
+    '--measured-repairs': ('d62a92644cfe9334328df94a4fc113c4ca1370a4', 'measured-runtime-causes-20261125', 'p5-measured-cause-runs-', 'DIAG-P5-FIX-'),
+    '--guard-codec-reservation': ('22efb1970c3c6df26115e9d6c6c47eb36cdd56b4', 'guard-codec-reservation-20261125', 'p5-codec-lineage-runs-', 'DIAG-P5-CODEC-'),
+}[mode]
 spec = importlib.util.spec_from_file_location('causal_config_git', R / '.cache/p5-closure-20261123/checked_git_evidence.py')
 g = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(g)
@@ -43,11 +46,13 @@ for root in (R, C):
     assert not target.exists() or target.read_bytes() == raw
     if not target.exists():
         target.write_bytes(raw)
-out = R / (('.cache/p5-measured-cause-runs-' if measured_repairs else '.cache/p5-causal-observer-runs-') + HEAD[:6] + '-20261125')
+out = R / ('.cache/' + directory_prefix + HEAD[:6] + '-20261125')
 out.mkdir(exist_ok=False)
 config = json.loads((R / '.cache/p5-three-repair-runs-b2dcca-20261125/B.json').read_text())
-fill, = [row for row in proof['paths'] if row['path'].endswith('/test_native_paper_fill_protection.py')]
-config.update(head=HEAD, source=str(R), context_reference=BASE, pg_result=str(PG), review_path=str(R / '.cache/p5-closure-20261123/review' / name), review_sha256=digest, expected_source_changes=source_paths, expected_test_changes=paths, test_sha256=fill['sha256'])
+fill_path = 'tests/unit/service/test_native_paper_fill_protection.py'
+fill_bytes = (R / fill_path).read_bytes()
+assert fill_bytes == g.runner(['git', '-C', str(R), 'show', HEAD + ':' + fill_path]).stdout
+config.update(head=HEAD, source=str(R), context_reference=BASE, pg_result=str(PG), review_path=str(R / '.cache/p5-closure-20261123/review' / name), review_sha256=digest, expected_source_changes=source_paths, expected_test_changes=paths, test_sha256=hashlib.sha256(fill_bytes).hexdigest())
 config.pop('nodes', None)
 monitor = (R / '.cache/p5-prelude-runs-984f1fa5/monitor-B.py').read_text()
 old_label = "label = 'DIAG-P5-PRELUDE-984f1fa5-B'"
@@ -59,7 +64,7 @@ for suffix, target, nodes in (
     ('B', 'x86', None),
     ('NB', 'test3', None),
 ):
-    label = ('DIAG-P5-FIX-' if measured_repairs else 'DIAG-P5-CAUSE-') + HEAD[:6] + '-' + suffix
+    label = label_prefix + HEAD[:6] + '-' + suffix
     value = dict(config, label=label, target=target)
     if nodes:
         value['nodes'] = nodes

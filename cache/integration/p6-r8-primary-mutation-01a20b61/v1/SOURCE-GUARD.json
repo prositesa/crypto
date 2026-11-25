@@ -1,0 +1,19 @@
+{
+  "status": "ONE_OWNER_CALL_ARGUMENT_MUTATED_NO_ORACLE_EDIT",
+  "claim_head": "25e0bdd44e740a2c5b585fc85ca3502dbd0d26fc",
+  "subject": "tests/unit/deploy/brain_process_controls.py",
+  "owner": "RootProcessObservation._kill_group",
+  "actual_semantic_change": "pass failures[::-1] rather than failures to the original aggregator; later mandatory callback error replaces initiating observation",
+  "before_sha256": "65680aadedf68762d1d36eab67cb7eb10984ae02b16fff1012041239a0ed1795",
+  "mutant_sha256": "73dbb78a3b957febda6dea09c99ba5ac76d9e6d8e58b6bf40ed41eb6341224c1",
+  "patch_sha256": "6a8e45dfa33b4f9fab14c5fe94a67ba42ebdee652af0d97de1c3b485fc303320",
+  "whole_inverse_byte_exact": true,
+  "unchanged_oracle_sha256": "a76126eb4a5edf67b8a61eb4dbb1de84153cbcf25ad68f56c74f321bbb811d7c",
+  "all71_original_assertion_ASTs_held": true,
+  "other_source_modules_and_native_subjects": "HELD",
+  "expected_existing_oracle": "_require_primary: assert actual is primary; mandatory original and owned FD retirement still actually happen",
+  "healthy_baseline_reused_not_replayed": true,
+  "runtime_result": "UNRUN",
+  "never_merge": true,
+  "format_preparation_refusal": "R1 manually split a call that still fits original line limit; original Ruff format refused. Existing formatter restored one line, exact R1 AST and inverse preserved. No runtime had run."
+}

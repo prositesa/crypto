@@ -360,6 +360,26 @@
       "restart": null
     },
     {
+      "name": "start_public_market",
+      "src": "repo/deploy/router/start-public-market.sh",
+      "dst": "/data/recorder/start-public-market.sh",
+      "mode": "0755",
+      "test": {
+        "argv": [
+          "{python}",
+          "-I",
+          "public_release_receipts.py"
+        ],
+        "cwd": "cache/sync-router"
+      },
+      "after": [
+        "sh",
+        "-n",
+        "/data/recorder/start-public-market.sh"
+      ],
+      "restart": null
+    },
+    {
       "name": "public_liquidation_recorder",
       "src": "repo/scripts/public_liquidation_recorder.py",
       "dst": "/data/recorder/public_liquidation_recorder.py",
@@ -378,29 +398,12 @@
         "/data/recorder/public_liquidation_recorder.py",
         "--help"
       ],
-      "restart": null
-    },
-    {
-      "name": "start_public_market",
-      "src": "repo/deploy/router/start-public-market.sh",
-      "dst": "/data/recorder/start-public-market.sh",
-      "mode": "0755",
-      "test": {
-        "argv": [
-          "{python}",
-          "-I",
-          "public_release_receipts.py"
-        ],
-        "cwd": "cache/sync-router"
-      },
-      "after": [
-        "sh",
-        "-n",
-        "/data/recorder/start-public-market.sh"
-      ],
       "restart": [
         "sh",
-        "/data/recorder/start-public-market.sh"
+        "/data/recorder/start-public-market.sh",
+        "restart",
+        "liquidations",
+        "10755"
       ]
     },
     {

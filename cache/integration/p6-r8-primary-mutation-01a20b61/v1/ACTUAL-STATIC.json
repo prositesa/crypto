@@ -1,0 +1,46 @@
+{
+  "status": "ACTUAL_MUTANT_AST_RUFF_FORMAT_NORMAL_STRICT_MYPY1_GREEN",
+  "source_sha256": "73dbb78a3b957febda6dea09c99ba5ac76d9e6d8e58b6bf40ed41eb6341224c1",
+  "checks": [
+    {
+      "tool": "ruff",
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\mut-p6-r8-primary-01a20b61-never-merge\\pyproject.toml",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\mut-p6-r8-primary-01a20b61-never-merge\\tests\\unit\\deploy\\brain_process_controls.py"
+      ],
+      "exit": 0
+    },
+    {
+      "tool": "format",
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\mut-p6-r8-primary-01a20b61-never-merge\\pyproject.toml",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\mut-p6-r8-primary-01a20b61-never-merge\\tests\\unit\\deploy\\brain_process_controls.py"
+      ],
+      "exit": 0
+    },
+    {
+      "tool": "mypy",
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "mypy",
+        "--strict",
+        "--config-file",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\mut-p6-r8-primary-01a20b61-never-merge\\pyproject.toml",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-r8-primary-mutation-01a20b61\\v1\\mypy-cache",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\mut-p6-r8-primary-01a20b61-never-merge\\tests\\unit\\deploy\\brain_process_controls.py"
+      ],
+      "exit": 0
+    }
+  ],
+  "module_import_product_tests_or_runtime": false
+}

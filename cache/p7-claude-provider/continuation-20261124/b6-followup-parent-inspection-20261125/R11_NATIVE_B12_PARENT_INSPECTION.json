@@ -1,0 +1,101 @@
+{
+  "format": "p7.r11.native-parent-inspection.v1",
+  "label": "QUAL-P7-ACCOUNT-545A8-NATIVE-B-20261125",
+  "head": "545a809099f421c4051b9385b1c6bdb32b3a41ab",
+  "base": "18f92bba19c5e41ef5e85a999b8754b4837258db",
+  "status": "GREEN_CURRENT_AFFECTED_NATIVE_B12",
+  "A": "NOT_REQUIRED_LITERAL_EMPTY",
+  "outcomes": {
+    "passed": 263
+  },
+  "skips": {},
+  "archive_sha256": "c26c84bde5cbea1c1bff9ac075f07cd782664c38a8eb9a7be3c562a67e2f9622",
+  "CRC_unique_byte_verified_members": 15,
+  "source_index_clean_unchanged": true,
+  "machine": "aarch64",
+  "python": "3.14.8",
+  "pytest_seconds": 503.91,
+  "gate_step_seconds": 510.5,
+  "max_rss_kib": 241972,
+  "target": "test2",
+  "official_remote_run_removed": true,
+  "fresh_readonly_cleanup": {
+    "run_absent": true,
+    "scratch_B_absent": true,
+    "utc_ns": 1795575730381694858,
+    "monotonic_ns": 309728887915966
+  },
+  "cleanup_host_before": {
+    "utc_ns": 1795575730843750300,
+    "monotonic_ns": 1204053151691100
+  },
+  "cleanup_host_after": {
+    "utc_ns": 1795575731022151300,
+    "monotonic_ns": 1204053330091700
+  },
+  "owned_frozen_worktree_absent": true,
+  "source_23d09_equivalent_except_docs3": true,
+  "x86263_source": "23d09bfdf777745afaf7e385b1282441641af979",
+  "load_points": {
+    "before": {
+      "sha256": "8dd7ea8c52ab354b3bcee5bb45b953a19d607f9725ea4e67ee07b1471dc7c72e",
+      "loadavg": [
+        3.7587890625,
+        3.9130859375,
+        3.28271484375
+      ],
+      "cgroup_memory_current": "96829440",
+      "cgroup_memory_max": "4294967296",
+      "host_before": {
+        "utc_ns": 1795574846029801500,
+        "monotonic_ns": 1203168337742200
+      },
+      "host_after": {
+        "utc_ns": 1795574846907190900,
+        "monotonic_ns": 1203169215131500
+      }
+    },
+    "during": {
+      "sha256": "992349690472c2005eb4e892067ca7de89b10906b55e338fb073363f856675bf",
+      "loadavg": [
+        3.95458984375,
+        3.974609375,
+        3.4462890625
+      ],
+      "cgroup_memory_current": "941547520",
+      "cgroup_memory_max": "4294967296",
+      "host_before": {
+        "utc_ns": 1795575070586068400,
+        "monotonic_ns": 1203392894009100
+      },
+      "host_after": {
+        "utc_ns": 1795575070932063300,
+        "monotonic_ns": 1203393240003900
+      }
+    },
+    "after": {
+      "sha256": "227d923815b0230804457f865856bb15d7afa05d7f4961047f27062c9fccd34b",
+      "loadavg": [
+        3.58447265625,
+        4.0302734375,
+        3.70751953125
+      ],
+      "cgroup_memory_current": "351268864",
+      "cgroup_memory_max": "4294967296",
+      "host_before": {
+        "utc_ns": 1795575615913097100,
+        "monotonic_ns": 1203938221037700
+      },
+      "host_after": {
+        "utc_ns": 1795575616228115700,
+        "monotonic_ns": 1203938536056300
+      }
+    }
+  },
+  "load_limits": "Three public point samples, no peak or controlled timing comparison. Host and target clock domains retained separately. Sampler test_started=false denotes that sampler starts no test; official receipt proves actual native job.",
+  "frozen_plan_manifest_sha256": "33857ea59b310f36f355b5441e2e2f4ea0dcb164534e56b3100284477c3bec56",
+  "plan_ZIP14_verified": true,
+  "R8_owned_WT_disposition_sha256": "ea9ccc8ca5a4f63970b58c2c7ef314de66cbc80c66bc6df955203b166a2e5926",
+  "R8_branch_refs_and_archives_preserved": true,
+  "whole_phase_or_vendor_or_PAPER_or_deploy_acceptance": false
+}

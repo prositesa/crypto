@@ -1,0 +1,13 @@
+# CACHE-only public-OKX/main docs2 resolution
+
+Immutable Root `a7300bcf79398162ae9bd8bac1044736d1ebcb3c` and Main `f577ed11676b3ce868de061262b755958f4b6b98`; ordinary preview tree `213c56f461e9734dc5a489a663462d7835411ef2`.
+
+`source/` contains concrete HANDOFF and lessons candidates. The four raw conflict hunks use verbatim paragraph units with trailing separators; exact common runs are emitted once, unmatched Root runs then Main runs are retained. Every raw nonconflicting byte range is unchanged. Each side's hunk content stays in order and every paragraph unit stays contiguous. No document line, ownership grant, acceptance result or normalized status is authored.
+
+Current Root helper `afterff1ad9d3`, R11 `test8c7`, HYG/owner11/statusScope metadata and Main PR219/public-data entries are checked as exact complete Markdown entries or scope rows. The existing complete-decision-block lesson section is checked as a whole contiguous Root block. Public deployment remains its original component status; it does not become a Phase6 pass.
+
+Two unpublished measurement failures are retained. The first guard grouped adjacent top-level Markdown items into one oversized paragraph and thereby demanded preservation of an unrelated old P5 status changed automatically by Main. The second used generic UNADOPTED text and selected the unrelated prior P5 cProfile proposal. The corrected bounded guard follows actual top-level entry boundaries and identifies the required helper/R11 entries and HYG/owner11/statusScope metadata. No candidate byte changed during these measurement corrections. The raw outside-range and both-side hunk/paragraph guards were retained throughout.
+
+`SOURCE-GUARD.json` records byte ranges, alignment, protected entries and immutable identities. `INDEPENDENT-BYTE-CHECK.json` independently reads exact Git stage/preview document objects and checks every range, source sequence, protected entry and complete-decision lesson. Full original stages/raw docs and exact diffs are retained. The shared paragraph algorithm is copied from the prior immutable cache helper, with provenance; no global workflow file is changed.
+
+Only the two document contents are read. The four public-source paths are checked by Git object metadata only. PREVIEW may contain bootstrap names/modes/OIDs as metadata; no bootstrap file content or direct file path is opened. No actual worktree/source, shared index/ref, docs or guard is written. This is unadopted CACHE conflict implementation, with no runtime, tests, review, source0, qualification, native or phase grant. The parent owns actual ordinary integration and current claim/result. Sync lock refusals are preserved without bypass.

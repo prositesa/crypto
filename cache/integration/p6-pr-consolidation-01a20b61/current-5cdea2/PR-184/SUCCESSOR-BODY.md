@@ -1,0 +1,7 @@
+Persists the existing portal pairing, device, CSRF and targeted revocation policy in a portal-owned hash-only store. Native file custody and original clock/random-source checks refuse replaced sources and preserve original failures; the architecture registration adds only the early portal package.
+
+Validation on source cc5f2684ed50518ff891cb483dadd519442f0ab4: canonical pre-gate GREEN on all 2,499 tracked files; independent source review CLOSED0; original formal Linux A passed all 3,162 tests across the six actual affected paths, with CLEAN unchanged-source receipt and no skips or deselections. The focused 22-case result and original failing baselines remain preserved. Evidence: .cache/p6-full-closure/early-portal-20261113/PRE-P6-PORTAL-DEVICE-A/ROOT_ACTUAL_RESULT.json (SHA256 db5efb251a9a1636c8f8a605b7cccbb8134be8d73f7657df661b08762de01bc7).
+
+This remains draft. Actual native portal UID1002 qualification, operator pairing transport, HTTPS/current-device/CSRF/SSE integration, default service, final train gates, verified merge and release remain open. This bounded Linux pass does not close Phase 6.
+
+Superseded by [#217](https://github.com/prositesa/crypto/pull/217). The complete PR head `3905a40a69ef2b6d84d55944c0dbc7479fcc720b` is an ancestor of the preserved coherent candidate `5cdea2aeada31db43c075ac6bb3cbe732872edf9`. Its commits and branch remain retained. This closes the superseded review lane; whole Phase 6 tests, native acceptance and release/deployment remain open in #217. No merge to main or acceptance is implied.

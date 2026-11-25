@@ -1,0 +1,420 @@
+{
+  "status": "ACTUAL_RUNTIME_IMPORT_CLOSURE_AND_TEST_LOCK_INPUTS_EXACT",
+  "current_head": "a7300bcf79398162ae9bd8bac1044736d1ebcb3c",
+  "healthy_head": "193083527afabd016c82dc9f4e275241c1a0029e",
+  "healthy11_archive": "ae6cc07734278fdbbf2cf37cb310820f6c83838e78f4b92f0c61f86478f70a6c",
+  "official99_archive": "c7f695e7ab12f38d63572182d2fa9b3cdc0f1852fb7790765af421dd6c7d9910",
+  "subject_sha256": "65680aadedf68762d1d36eab67cb7eb10984ae02b16fff1012041239a0ed1795",
+  "unchanged_oracle_sha256": "a76126eb4a5edf67b8a61eb4dbb1de84153cbcf25ad68f56c74f321bbb811d7c",
+  "runtime_python_files": 63,
+  "config_and_lock_files": 8,
+  "unchanged_paths": {
+    "deps/locks/core.lock": [
+      "100644",
+      "blob",
+      "e7f0fdd848a4b5dc1bd72ee795a5da304baa7a27"
+    ],
+    "deps/locks/ctl.lock": [
+      "100644",
+      "blob",
+      "db8a29317aa7d080d5e03f720110c231c44c3e5d"
+    ],
+    "deps/locks/dash.lock": [
+      "100644",
+      "blob",
+      "6ae31ac35b848d8d61417cfc3308068a5b465f54"
+    ],
+    "deps/locks/harness.lock": [
+      "100644",
+      "blob",
+      "bf1ff4fb410bdbebcd592f640020098ce22ee21a"
+    ],
+    "deps/locks/lab.lock": [
+      "100644",
+      "blob",
+      "8e18e98aff27d83a359d979ecf2b7672481c5b8d"
+    ],
+    "deps/locks/safebox.lock": [
+      "100644",
+      "blob",
+      "b493a833de4fb7b435ce5515c527a50406d8d4aa"
+    ],
+    "deps/locks/shim.lock": [
+      "100644",
+      "blob",
+      "129dd2308d2b19c03847c6f78b2cb0fd3595d7a1"
+    ],
+    "pyproject.toml": [
+      "100644",
+      "blob",
+      "a1ab903783d0c62d490c48972d4bd0884f487b9c"
+    ],
+    "src/trader_domain/__init__.py": [
+      "100644",
+      "blob",
+      "d9f61ef6e7b8b2872f8900f1f4831916b97fdfc4"
+    ],
+    "src/trader_domain/clock.py": [
+      "100644",
+      "blob",
+      "45ab2637d3b31316639b7d8c3350c79d8240c3bc"
+    ],
+    "src/trader_harness/__init__.py": [
+      "100644",
+      "blob",
+      "946e6eb0c6c9496464529c45fa11380401379a40"
+    ],
+    "src/trader_harness/supervisor/__init__.py": [
+      "100644",
+      "blob",
+      "e2d263b9a2cbcf3500aed97ce9c2ef1e4ac0841a"
+    ],
+    "src/trader_harness/supervisor/attest_output.py": [
+      "100644",
+      "blob",
+      "e40aa66112159c3803d7856256e89f5bf23f73fc"
+    ],
+    "src/trader_safebox/__init__.py": [
+      "100644",
+      "blob",
+      "b2e1953b1ccda9b524fb754713fe8ea75c67f028"
+    ],
+    "src/trader_safebox/approve/__init__.py": [
+      "100644",
+      "blob",
+      "5b1cc78c79bc89fa8e18350c78fab4d7e2e5dffe"
+    ],
+    "src/trader_safebox/approve/keys.py": [
+      "100644",
+      "blob",
+      "c58efc8f7626985aa29d0eaf86d2142fa77f8a02"
+    ],
+    "src/trader_safebox/attestd/__init__.py": [
+      "100644",
+      "blob",
+      "78530de8904fb33c4d487e2011e77f0eca06a452"
+    ],
+    "src/trader_safebox/attestd/account_core_rpc.py": [
+      "100644",
+      "blob",
+      "7f5eec8762418a7ac2cbbcb83f892ffdc4e49fa4"
+    ],
+    "src/trader_safebox/attestd/account_execution.py": [
+      "100644",
+      "blob",
+      "e5080435f8b8c9f21971f7cba0ce15b9225a8f26"
+    ],
+    "src/trader_safebox/attestd/account_protocol.py": [
+      "100644",
+      "blob",
+      "b28d90418d1b2639c26a5f6094ab5d4f2e65247d"
+    ],
+    "src/trader_safebox/attestd/accounts.py": [
+      "100644",
+      "blob",
+      "f1c8a32e659269779d6dacc88df705d00672368b"
+    ],
+    "src/trader_safebox/attestd/answer.py": [
+      "100644",
+      "blob",
+      "5aa9572e3b38783f36819163137f2090bb93c7f6"
+    ],
+    "src/trader_safebox/attestd/call_fault_execution.py": [
+      "100644",
+      "blob",
+      "33e07c9a14760615a61715ad88afd28e28c03307"
+    ],
+    "src/trader_safebox/attestd/drain.py": [
+      "100644",
+      "blob",
+      "b7c492783ae4901fa04fa0a67ec1725debf01e2f"
+    ],
+    "src/trader_safebox/attestd/execution.py": [
+      "100644",
+      "blob",
+      "94dad557949a769ccdb374aff8bd67cd8175b702"
+    ],
+    "src/trader_safebox/attestd/helper_client.py": [
+      "100644",
+      "blob",
+      "a6426e5fb4b06df7f69f94ac50a75794ae80c821"
+    ],
+    "src/trader_safebox/attestd/identity.py": [
+      "100644",
+      "blob",
+      "6022294daaa8ed9ec9725f30755163e31dc67d1a"
+    ],
+    "src/trader_safebox/attestd/live_watch.py": [
+      "100644",
+      "blob",
+      "bb584c28b036682d24d3b53fa3dcb516ef7eab30"
+    ],
+    "src/trader_safebox/attestd/output.py": [
+      "100644",
+      "blob",
+      "a80e39dcae9b283dd0b8d82cbb8df043b577ef0c"
+    ],
+    "src/trader_safebox/attestd/protocol.py": [
+      "100644",
+      "blob",
+      "68cca5d944e39c7ea008e67896104e4fca7cd119"
+    ],
+    "src/trader_safebox/attestd/render.py": [
+      "100644",
+      "blob",
+      "78fb297799bba34c9933125e3b5e911d566662b5"
+    ],
+    "src/trader_safebox/attestd/reply.py": [
+      "100644",
+      "blob",
+      "66c0e0628d34019d7beeca87678d43ee118a4eb7"
+    ],
+    "src/trader_safebox/attestd/server.py": [
+      "100644",
+      "blob",
+      "af7e315f25136eee21d856076fed6b014d4d2346"
+    ],
+    "src/trader_safebox/attestd/signin.py": [
+      "100644",
+      "blob",
+      "8e246ac7612de4e2800abfe4772254fb381d5b94"
+    ],
+    "src/trader_safebox/attestd/slots.py": [
+      "100644",
+      "blob",
+      "e09519f4a177900f3ae5ef119d553ded016eb0f6"
+    ],
+    "src/trader_safebox/attestd/spawn_profile.py": [
+      "100644",
+      "blob",
+      "534c834053bc715971db255b88d743435eabb84a"
+    ],
+    "src/trader_safebox/attestd/status_core_custody.py": [
+      "100644",
+      "blob",
+      "48712c1c38a9165a8441cef7a98c083cce0f41d3"
+    ],
+    "src/trader_safebox/attestd/status_current_wire.py": [
+      "100644",
+      "blob",
+      "38ce1ae28fb2864b68ab54fec4ef97affbee7cec"
+    ],
+    "src/trader_safebox/attestd/status_execution.py": [
+      "100644",
+      "blob",
+      "7a58f2675df5fc509aa9208c78161313be8a073a"
+    ],
+    "src/trader_safebox/attestd/status_protocol.py": [
+      "100644",
+      "blob",
+      "69f3b4e33f2cf5c6b7e5269048b130be465d2a08"
+    ],
+    "src/trader_safebox/attestd/tool_watch.py": [
+      "100644",
+      "blob",
+      "86471139a8e9113b18d37f9cceb0cc49faef7117"
+    ],
+    "src/trader_safebox/codes.py": [
+      "100644",
+      "blob",
+      "5b1690d23d29f302a55310bfcea2496fc23b38ea"
+    ],
+    "src/trader_safebox/fsio.py": [
+      "100644",
+      "blob",
+      "b0dee8f77e2e193377e9f0c3dd876da1b7611df9"
+    ],
+    "src/trader_safebox/gate/__init__.py": [
+      "100644",
+      "blob",
+      "5b50287ff179fe1f7f2672a6cbdb8d45c352c93c"
+    ],
+    "src/trader_safebox/gate/admission.py": [
+      "100644",
+      "blob",
+      "4e6d2a9c2e1e5daf9f8fea7b28bc2e01d270ec8c"
+    ],
+    "src/trader_safebox/gate/attest.py": [
+      "100644",
+      "blob",
+      "147637c058cdee77c5e035fa40852f7fc4a551de"
+    ],
+    "src/trader_safebox/gate/peerauth.py": [
+      "100644",
+      "blob",
+      "6ce36f80e76a365310121f7da6f239ab90d16f86"
+    ],
+    "src/trader_safebox/gate/peers.py": [
+      "100644",
+      "blob",
+      "67481e826c83380bf6bdeced249dcfe6d41d1e37"
+    ],
+    "src/trader_safebox/vault/__init__.py": [
+      "100644",
+      "blob",
+      "e930f6916e4fca337355c331bb034d99efefe9d4"
+    ],
+    "src/trader_safebox/vault/clock.py": [
+      "100644",
+      "blob",
+      "c08b5e16b96581e12796be9e3be15e66aae161e1"
+    ],
+    "src/trader_safebox/vault/composition.py": [
+      "100644",
+      "blob",
+      "55522ea225ba59b99262f165d88ce3faabf82d48"
+    ],
+    "src/trader_safebox/vault/entry_payload.py": [
+      "100644",
+      "blob",
+      "1fba6e1d44500786a5827b4005787229eaba1725"
+    ],
+    "src/trader_safebox/vault/envelope.py": [
+      "100644",
+      "blob",
+      "76996b523b1120b36528c90bc561d242b9968abf"
+    ],
+    "src/trader_safebox/vault/errors.py": [
+      "100644",
+      "blob",
+      "7ab4c76f03dd33f73a0d1953ce1d87f0482062c6"
+    ],
+    "src/trader_safebox/vault/fileformat.py": [
+      "100644",
+      "blob",
+      "b92e89f866f0500e2ab7cda8a6d10dc5c9924d34"
+    ],
+    "src/trader_safebox/vault/filekeys.py": [
+      "100644",
+      "blob",
+      "3a23380b67a34f09d1f45f76b9389f801c81d34f"
+    ],
+    "src/trader_safebox/vault/filevault.py": [
+      "100644",
+      "blob",
+      "c9561a6bfb4d7297c3aa7568e5d79d3c4a0a1064"
+    ],
+    "src/trader_safebox/vault/index_codec.py": [
+      "100644",
+      "blob",
+      "c302c969697c0a55435ea3405dc233f62fdcd238"
+    ],
+    "src/trader_safebox/vault/keys.py": [
+      "100644",
+      "blob",
+      "8dacbc44219fb5d703f9ad47e59a2f92fc8d05dd"
+    ],
+    "src/trader_safebox/vault/scrub.py": [
+      "100644",
+      "blob",
+      "cb8e8e65f82ad4661c0eaef277ccfd85d037ffc2"
+    ],
+    "src/trader_safebox/vault/secret.py": [
+      "100644",
+      "blob",
+      "b7ecd8846521bd668fc3c1032cb309523749529f"
+    ],
+    "src/trader_safebox/vault/secret_scan.py": [
+      "100644",
+      "blob",
+      "b621776fc3d013ba07eb5424296153dffac19391"
+    ],
+    "src/trader_safebox/vault/subkeys.py": [
+      "100644",
+      "blob",
+      "68b47b01aeb83d10b24b4b4c0cc25a991ba5e8c6"
+    ],
+    "src/trader_safebox/vault/vault.py": [
+      "100644",
+      "blob",
+      "c637f37d5c97222607df47ed9cc530e39c3304b3"
+    ],
+    "src/trader_safebox/vault/vaultkey.py": [
+      "100644",
+      "blob",
+      "32e27ac808ecab8964745238608d847ec9e6c43e"
+    ],
+    "src/trader_safebox/wire.py": [
+      "100644",
+      "blob",
+      "554f8f2ae9bc535b7e28a9c051f7d2d07fe72a21"
+    ],
+    "tests/__init__.py": [
+      "100644",
+      "blob",
+      "0f37872332db8a969dbe0647863999c6414f5ed9"
+    ],
+    "tests/conftest.py": [
+      "100644",
+      "blob",
+      "edceb2df9d663de82e79a3158e6de5334a4a8400"
+    ],
+    "tests/unit/__init__.py": [
+      "100644",
+      "blob",
+      "178548bc0ed4b3945e60eb68d475f0d149633658"
+    ],
+    "tests/unit/deploy/brain_process_controls.py": [
+      "100644",
+      "blob",
+      "045c36f00b8ffc37ae8ab0cacb0b7d35e3070340"
+    ],
+    "tests/unit/deploy/test_brain_process_control_errors.py": [
+      "100644",
+      "blob",
+      "15e64267e97cc783764a99e924bdc6538c8d656f"
+    ]
+  },
+  "changed_reachable_paths": {},
+  "stdlib_and_external_import_names_from_exact_source": [
+    "__future__",
+    "asyncio",
+    "base64",
+    "binascii",
+    "collections",
+    "contextlib",
+    "cryptography",
+    "dataclasses",
+    "datetime",
+    "decimal",
+    "enum",
+    "errno",
+    "fcntl",
+    "functools",
+    "hashlib",
+    "hmac",
+    "hypothesis",
+    "itertools",
+    "json",
+    "math",
+    "os",
+    "pathlib",
+    "pydantic",
+    "pytest",
+    "re",
+    "secrets",
+    "select",
+    "signal",
+    "socket",
+    "sqlite3",
+    "stat",
+    "struct",
+    "sys",
+    "threading",
+    "time",
+    "tomllib",
+    "types",
+    "typing",
+    "urllib",
+    "uuid",
+    "weakref"
+  ],
+  "TYPE_CHECKING_blocks_excluded_from_runtime_graph": 15,
+  "unrelated_domain3_not_assumed_relevant": [
+    "src/trader_domain/exec_plan.py",
+    "src/trader_domain/venue_core.py",
+    "src/trader_domain/venue_models.py"
+  ],
+  "healthy_baseline_will_not_be_replayed_if_inputs_exact": true,
+  "product_import_or_execution": false
+}

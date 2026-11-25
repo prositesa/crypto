@@ -1,0 +1,18 @@
+{
+  "command": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "-X",
+    "utf8",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\scripts\\sync_state.py",
+    "sync"
+  ],
+  "goal": "Complete one already-authorized normal sync",
+  "decision": "SYNC-LOCK-AUTO-CONTINUE-20261125",
+  "source_sha256": "72ff466bff11893d4bdb9e5f08deab9dd9c9f05b865188b0b692cc25b7649adf",
+  "retry_only": "actual normal-command LOCK_HELD",
+  "maximum_attempts": 20,
+  "retry_pause_s": 30,
+  "lock_override": false,
+  "deployment": false
+}

@@ -1,0 +1,87 @@
+{
+  "reviewer": "Codex / fullspeed_integrated_review / same corrective workflow review",
+  "status": "CLOSED0_WORKFLOW_REVIEW_ONLY",
+  "findings": [],
+  "source_review_unchanged": {
+    "head": "fcac7539efa78daa45496acdb9ef33e2c3c95783",
+    "path": ".cache/integration/okx-margin-reload-20261125/review-fcac753.json",
+    "sha256": "7047209eef5550f23519badaaf2188cc5de6781e52f77c4145d928b4cc65f7ac",
+    "status": "CLOSED0_SOURCE_REVIEW_ONLY"
+  },
+  "helpers": [
+    {
+      "path": "_wf/recorder-health-20261125/prepare_margin_metadata.py",
+      "sha256": "b10902a629b24fc62e51345bab79e969ee4cad6f5c82f8a1e313e3232d5dedad",
+      "role": "Prepare local candidates only; no activation/production path"
+    },
+    {
+      "path": "_wf/recorder-health-20261125/activate_margin_metadata.py",
+      "sha256": "488d52a380bf6ef6fa36b143ef20be9bcae7791ff1fa32a4bedf3047dec9d408",
+      "role": "Local promotion plus exactly one original parsed official deploy inside the same normal shared lock"
+    }
+  ],
+  "delivery": {
+    "path": ".cache/integration/okx-margin-reload-20261125/metadata-workflow-delivery.json",
+    "sha256": "905ee40e0414511ee5a33bdd59803277e5e2718dad18c39881a2f6ea3c8cbe0d",
+    "all_nine_delivered_file_hashes_and_sizes_verified": true
+  },
+  "candidates": [
+    {
+      "path": ".cache/integration/okx-margin-reload-20261125/public_release_receipts.candidate.py",
+      "sha256": "225bffd07de8993ed41ec379099c235f2716e5d337b7687c31169c21b3c1e312",
+      "delta": "CONFIG-only AST and exact byte inverse from active b5a0cbc7; same nine payloads and every original gate/archive/review/source check"
+    },
+    {
+      "path": ".cache/integration/okx-margin-reload-20261125/manifest.candidate.json",
+      "sha256": "d8921c4b39582a1738479818319dadb1c096c60e46232e5c3bd58374a8d3f0de",
+      "delta": "All20 original entries retained; only startup and collector restart fields changed, collector reordered immediately after startup; all18 nonselected entries including history exactly held"
+    },
+    {
+      "path": ".cache/integration/okx-margin-reload-20261125/qualified-release.pending.json",
+      "sha256": "d9ec856537b09512cb2a9e3b3ffa594e8bb399efcce02d7a66ec25b53d31b5e3",
+      "delta": "Exactfcac qualification labels and review704; all9 payload hashes verified against immutable input or canonical pinned cache"
+    },
+    {
+      "path": ".cache/integration/okx-margin-reload-20261125/metadata-candidate-proof.json",
+      "sha256": "042a5d96773a277c5e4322cd14150f85c09e4fbbb709af620169d5459e1b301d"
+    }
+  ],
+  "actual_active_metadata_at_review": {
+    "guard_sha256": "b5a0cbc7087336786dd0e7a65fbbfd0210b6c07cd9d83721d3de21824ce7aacd",
+    "manifest_sha256": "b4dc86e8ab8afb4863a06d0df60bc36d7941c03b84e0eb87b8691a40b8774467",
+    "unchanged_by_candidates": true
+  },
+  "original_tool_dependency": {
+    "path": "scripts/sync_state.py",
+    "sha256": "3e8c85a88a46addb1671972b2d8a698e30fab47166196ae8c44b9c8751b3ba73",
+    "apis": "Unmodified Host/make_context/build_parser/held_lock/locked_command/emit; original LOCK_WAIT_S60seconds, break_lock=False"
+  },
+  "checked": [
+    "Preparer requires clean immutable exactfcac input, reviewed d2 template, actual old guard/manifest hashes, unique20-entry manifest and exact unchanged18 nonselected entries. It writes local candidates only and preserves unequal preexisting candidates",
+    "Activator retains exact four GREEN clean removed-worktree qualifications for x86A/B and dedicatedtest3A/B, exact merged canonical main and docs-only post-source delta, payload hashes and source-review identity",
+    "Fresh-observation collector candidate must have exact current CLI shape, actual recorded resource and supervisor FLOCK plus parent=group=session. Numeric PID remains only a candidate; reviewed remote helper provides decisive current UID/session/FDinode/FLOCK/pidfd proof",
+    "Exactly one normal shared held_lock encloses pinned backups, full candidate receipt guard, final original/candidate/runtime hash rechecks, local promotion, activation receipt, official deploy and returned-result receipt. A busy lock retains normal bounded refusal; no break/new lock/dispatch override",
+    "Exactly one original locked_command call is inside that lock and receives original build_parser deploy --yes --only startup/collector arguments. Original deploy test/hash, copy, after-check, rollback, restart and final sync engine are unchanged",
+    "START is flushed before the official call. Deployment code/lines receipt is published only after actual return and before lock release; original emit and exit code are used afterward",
+    "Only startup then collector are selected. Startup restart is disabled for this corrective deployment; collector reload uses new shell and a freshly substituted actual collector PID. History and all other entries remain untouched",
+    "The placeholder is substituted before promotion and is not treated as a pre-copy guard. Failed prerequisites or guard do not enter the official production engine"
+  ],
+  "selected_deploy_order": [
+    "start_public_market",
+    "public_liquidation_recorder"
+  ],
+  "reviewer_ran": {
+    "prepare_helper": false,
+    "activation_helper": false,
+    "official_deploy": false,
+    "product_tests": false,
+    "ssh": false,
+    "metadata_ast_and_hash_inspection": true
+  },
+  "operational_preconditions": [
+    "Actual exactfcac four required qualifiers GREEN and ordinary verified merge before activation",
+    "Root supplies the planned freshly captured runtime observation; metadata pins preserve its bytes but do not separately impose a timestamp-age gate",
+    "On any helper or official-engine exception/refusal preserve actual outcomes and stop dependent steps; do not infer success from START or local activation alone",
+    "Root verifies returned official code/lines, deployed source hashes, collector-only physical replacement, corrected live MARGIN records and other-worker/history continuity"
+  ]
+}

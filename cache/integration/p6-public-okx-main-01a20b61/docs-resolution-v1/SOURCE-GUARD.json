@@ -1,0 +1,945 @@
+{
+  "format": "p6.public-okx.docs2.cache-resolution.v1",
+  "status": "CACHE_IMPLEMENTATION_COMPLETE_UNADOPTED",
+  "recorded_utc": "2026-11-25T03:12:49.683118+00:00",
+  "ours_head": "a7300bcf79398162ae9bd8bac1044736d1ebcb3c",
+  "main_head": "f577ed11676b3ce868de061262b755958f4b6b98",
+  "preview_tree": "213c56f461e9734dc5a489a663462d7835411ef2",
+  "stage_objects": {
+    "docs/HANDOFF.md": {
+      "1": {
+        "mode": "100644",
+        "oid": "9bc4d6d627587156b25f8fa69ac536005cbbafc1"
+      },
+      "2": {
+        "mode": "100644",
+        "oid": "bc25ba192b9a8c4278bbc58af8ad5f13ce06d486"
+      },
+      "3": {
+        "mode": "100644",
+        "oid": "5e67a3e184f3e72db6213b736d4b72637a69ea28"
+      }
+    },
+    "docs/spec/lessons.md": {
+      "1": {
+        "mode": "100644",
+        "oid": "ca5d3cd1beec5bf13e031b1aed1972e5266d7b71"
+      },
+      "2": {
+        "mode": "100644",
+        "oid": "68253a22fefa9ebbd34aca10b89086890dfd7e26"
+      },
+      "3": {
+        "mode": "100644",
+        "oid": "477c2fb737094dbc94d833895bdc753c148acd12"
+      }
+    }
+  },
+  "scope": [
+    "docs/HANDOFF.md",
+    "docs/spec/lessons.md"
+  ],
+  "inputs": {
+    "docs/HANDOFF.md": {
+      "ours": {
+        "bytes": 557932,
+        "sha256": "f939b34aa1238d846e90a375d7e07fd0fff9cc6621b38d5562124cf7b56a6ad7",
+        "git_blob_oid": "bc25ba192b9a8c4278bbc58af8ad5f13ce06d486",
+        "exact_stage_or_preview_Git_bytes": true
+      },
+      "main": {
+        "bytes": 291628,
+        "sha256": "d7d00d5b6525bdc0bc62eade99ae8b6253abc205262a28e6ac2458a3427006dc",
+        "git_blob_oid": "5e67a3e184f3e72db6213b736d4b72637a69ea28",
+        "exact_stage_or_preview_Git_bytes": true
+      },
+      "stage1": {
+        "bytes": 284409,
+        "sha256": "1951e7381152f9085ec38dbfd5a0dc754e077e2285a58daa4b15429cf1de0021",
+        "git_blob_oid": "9bc4d6d627587156b25f8fa69ac536005cbbafc1",
+        "exact_stage_or_preview_Git_bytes": true
+      },
+      "raw-merge": {
+        "bytes": 566002,
+        "sha256": "342b4d8bf7cfc9cd868aafe67b87b9aaa3aa733ca9d2fedf81102565c32a5713",
+        "git_blob_oid": "50e24814e949b185097e1f0939b68461726f6a78",
+        "exact_stage_or_preview_Git_bytes": true
+      }
+    },
+    "docs/spec/lessons.md": {
+      "ours": {
+        "bytes": 108043,
+        "sha256": "0a7cff6190f5e18bd34342ac0cccea1e9e876f2208a0baed15e434b3d2277e8f",
+        "git_blob_oid": "68253a22fefa9ebbd34aca10b89086890dfd7e26",
+        "exact_stage_or_preview_Git_bytes": true
+      },
+      "main": {
+        "bytes": 77462,
+        "sha256": "29bf80ef9a0dedde1b75c531b21b61c0b9901ed0b25692bf7c25a4558d2288e2",
+        "git_blob_oid": "477c2fb737094dbc94d833895bdc753c148acd12",
+        "exact_stage_or_preview_Git_bytes": true
+      },
+      "stage1": {
+        "bytes": 75579,
+        "sha256": "892e820dcfd36d1331cdf63358c71426a5b729c6dee1f6b2f21e9126f6de96fa",
+        "git_blob_oid": "ca5d3cd1beec5bf13e031b1aed1972e5266d7b71",
+        "exact_stage_or_preview_Git_bytes": true
+      },
+      "raw-merge": {
+        "bytes": 110031,
+        "sha256": "5bd7fc29efab1820fa150adfffbe3f55509687b8eb4f40f7ae169cd21e9ea704",
+        "git_blob_oid": "3e4611dcacc77af9714e4a0b5b26b02d068ea22d",
+        "exact_stage_or_preview_Git_bytes": true
+      }
+    }
+  },
+  "documents": {
+    "docs/HANDOFF.md": {
+      "bytes": 565684,
+      "sha256": "36b6f1f5d820844c10f8bca4eb999c990d0b1a274c36c2974acaa7dc5e860ab7",
+      "git_blob_oid": "fa6bf39a08394d38e29883f02a4bc2f17b2cc34d",
+      "lines": 1046,
+      "proof": {
+        "method": "ordinary raw conflict-hunk paragraph union; paragraph and trailing separators stay contiguous; exact equal units once, unmatched ours then main; no authored lines",
+        "outside_segments": [
+          {
+            "raw_lines_halfopen": [
+              59,
+              223
+            ],
+            "raw_bytes_halfopen": [
+              32666,
+              119952
+            ],
+            "candidate_bytes_halfopen": [
+              32560,
+              119846
+            ],
+            "bytes": 87286,
+            "sha256": "12a54b86fdc776173c03779597e93da83c2ecfc16707e132e474e7c9da263a54"
+          },
+          {
+            "raw_lines_halfopen": [
+              232,
+              237
+            ],
+            "raw_bytes_halfopen": [
+              124554,
+              124992
+            ],
+            "candidate_bytes_halfopen": [
+              124342,
+              124780
+            ],
+            "bytes": 438,
+            "sha256": "1848d14fe170deb43bedbf9d550857a175ea1f657f97e7de51992a17feaee889"
+          },
+          {
+            "raw_lines_halfopen": [
+              244,
+              1055
+            ],
+            "raw_bytes_halfopen": [
+              125923,
+              566002
+            ],
+            "candidate_bytes_halfopen": [
+              125605,
+              565684
+            ],
+            "bytes": 440079,
+            "sha256": "02d61b2e5e22ac51b87407990e13f6bda4ea8b32d289f9b1c7deb972ad3bdb8d"
+          }
+        ],
+        "conflicts": [
+          {
+            "index": 1,
+            "raw_lines_halfopen": [
+              0,
+              59
+            ],
+            "candidate_bytes_halfopen": [
+              0,
+              32560
+            ],
+            "sha256": "01c91e93ea59c4e485771284bb4a28fef93af9a41998451b59dd2df71b37796e",
+            "ours": {
+              "lines": 48,
+              "sha256": "fdb293a9d8fc806af7804a56e1c7cef5588c980d82e84c4679cf60b489c916f7",
+              "positions_in_union": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7,
+                8,
+                9,
+                10,
+                11,
+                12,
+                13,
+                14,
+                15,
+                16,
+                17,
+                18,
+                19,
+                20,
+                21,
+                22,
+                23,
+                24,
+                25,
+                26,
+                27,
+                28,
+                29,
+                30,
+                31,
+                32,
+                33,
+                34,
+                35,
+                36,
+                37,
+                38,
+                39,
+                40,
+                41,
+                42,
+                43,
+                44,
+                45,
+                46,
+                47
+              ]
+            },
+            "main": {
+              "lines": 8,
+              "sha256": "eed79c470b0d3dd1ddb075f16f0aa9483b31d3a188b17903d5467ee1f66bb29c",
+              "positions_in_union": [
+                48,
+                49,
+                50,
+                51,
+                52,
+                53,
+                54,
+                55
+              ]
+            },
+            "alignment": [
+              {
+                "operation": "replace",
+                "ours_paragraph_units": [
+                  0,
+                  23
+                ],
+                "main_paragraph_units": [
+                  0,
+                  4
+                ],
+                "union_paragraph_units": [
+                  0,
+                  27
+                ]
+              }
+            ],
+            "both_side_sequences_retained_verbatim_in_order": true,
+            "both_side_paragraph_units_retained_contiguously_in_order": true,
+            "unit_method": "verbatim paragraph plus trailing blank separators",
+            "new_nonblank_exact_line_duplicates_inside_hunk": 0
+          },
+          {
+            "index": 2,
+            "raw_lines_halfopen": [
+              223,
+              232
+            ],
+            "candidate_bytes_halfopen": [
+              119846,
+              124342
+            ],
+            "sha256": "ec4e04e9acaf7dce0b1d396253cf7bb9606b6cd94bd37081871199111951ec1a",
+            "ours": {
+              "lines": 5,
+              "sha256": "9bac1d8028f083aa3cd63eeb2497a36a211f559e8e10e10c9ac5d0053152f90e",
+              "positions_in_union": [
+                0,
+                1,
+                2,
+                3,
+                4
+              ]
+            },
+            "main": {
+              "lines": 1,
+              "sha256": "b3126a6d45b9696ea12a7c0d0ac7205fe949bcc5c07046d5022f8037772f98d4",
+              "positions_in_union": [
+                5
+              ]
+            },
+            "alignment": [
+              {
+                "operation": "replace",
+                "ours_paragraph_units": [
+                  0,
+                  2
+                ],
+                "main_paragraph_units": [
+                  0,
+                  1
+                ],
+                "union_paragraph_units": [
+                  0,
+                  3
+                ]
+              }
+            ],
+            "both_side_sequences_retained_verbatim_in_order": true,
+            "both_side_paragraph_units_retained_contiguously_in_order": true,
+            "unit_method": "verbatim paragraph plus trailing blank separators",
+            "new_nonblank_exact_line_duplicates_inside_hunk": 0
+          },
+          {
+            "index": 3,
+            "raw_lines_halfopen": [
+              237,
+              244
+            ],
+            "candidate_bytes_halfopen": [
+              124780,
+              125605
+            ],
+            "sha256": "e10eca215ee3d36cd57fa2451532de3ebba4e81e96d2181a7cc7528465b04de4",
+            "ours": {
+              "lines": 3,
+              "sha256": "a7578ebe5b24e23460d2c4ae5a5ba905ba37ab3135faf0c70cd3bcdf9ae1e7d2",
+              "positions_in_union": [
+                0,
+                1,
+                2
+              ]
+            },
+            "main": {
+              "lines": 1,
+              "sha256": "3f33bb8db53bcca22d4de80e4d372511cc4d846c50cd708bb09cb8166c29b361",
+              "positions_in_union": [
+                3
+              ]
+            },
+            "alignment": [
+              {
+                "operation": "replace",
+                "ours_paragraph_units": [
+                  0,
+                  2
+                ],
+                "main_paragraph_units": [
+                  0,
+                  1
+                ],
+                "union_paragraph_units": [
+                  0,
+                  3
+                ]
+              }
+            ],
+            "both_side_sequences_retained_verbatim_in_order": true,
+            "both_side_paragraph_units_retained_contiguously_in_order": true,
+            "unit_method": "verbatim paragraph plus trailing blank separators",
+            "new_nonblank_exact_line_duplicates_inside_hunk": 0
+          }
+        ],
+        "outside_raw_bytes_exact": true,
+        "every_side_hunk_sequence_retained": true,
+        "all_candidate_line_counts_at_most_raw_merge": true,
+        "remaining_conflict_markers": 0,
+        "authored_lines": 0,
+        "historical_repeated_nonblank_lines": [
+          {
+            "line_sha256": "45fbeab5270a679fd3f02d4f78953f1c0ba93ca0013bc2dc2d10fff51b7d67c8",
+            "candidate_count": 2,
+            "ours_count": 2,
+            "main_count": 1,
+            "raw_count": 2,
+            "not_authored_or_normalized": true
+          },
+          {
+            "line_sha256": "b083de8d0b5275660bef45db3c4919a12914fd044ace6ac5fd5a4a5b4a05922e",
+            "candidate_count": 2,
+            "ours_count": 2,
+            "main_count": 1,
+            "raw_count": 2,
+            "not_authored_or_normalized": true
+          },
+          {
+            "line_sha256": "f218377109ed286254a7316eec547a95af390fe3825ef836f10069abedfc648a",
+            "candidate_count": 2,
+            "ours_count": 2,
+            "main_count": 1,
+            "raw_count": 2,
+            "not_authored_or_normalized": true
+          },
+          {
+            "line_sha256": "355b97743e5dcacab8c37912c61b49b431e79be5dd590f46d5a3295894ef4058",
+            "candidate_count": 2,
+            "ours_count": 2,
+            "main_count": 0,
+            "raw_count": 2,
+            "not_authored_or_normalized": true
+          },
+          {
+            "line_sha256": "ab3bd618c1b90833eb3dffd36bbcc0fc25fe258d3891c445546cdcd677b293de",
+            "candidate_count": 2,
+            "ours_count": 2,
+            "main_count": 1,
+            "raw_count": 2,
+            "not_authored_or_normalized": true
+          }
+        ]
+      }
+    },
+    "docs/spec/lessons.md": {
+      "bytes": 109925,
+      "sha256": "c3ef61d8c4be13dd0837a63777c320e31244a0c61dc3db0a7aa16af726f43d90",
+      "git_blob_oid": "ba34f81cdbcf5f1e4e64606583782f7a65344838",
+      "lines": 623,
+      "proof": {
+        "method": "ordinary raw conflict-hunk paragraph union; paragraph and trailing separators stay contiguous; exact equal units once, unmatched ours then main; no authored lines",
+        "outside_segments": [
+          {
+            "raw_lines_halfopen": [
+              0,
+              600
+            ],
+            "raw_bytes_halfopen": [
+              0,
+              103905
+            ],
+            "candidate_bytes_halfopen": [
+              0,
+              103905
+            ],
+            "bytes": 103905,
+            "sha256": "c935a091df1b7eeed08497fb9c43c12d0bff12cf75b59ac9a99c590db9a98dae"
+          }
+        ],
+        "conflicts": [
+          {
+            "index": 1,
+            "raw_lines_halfopen": [
+              600,
+              626
+            ],
+            "candidate_bytes_halfopen": [
+              103905,
+              109925
+            ],
+            "sha256": "aa59929157337ca0ecb9f75f7f729c248fa2cb45d01710c67e6f015db81a24cf",
+            "ours": {
+              "lines": 18,
+              "sha256": "f77bdb51f47aa4e6bcfd629b987f7ce6e1e756d5ea835d1c0f2a6cb55b4ab527",
+              "positions_in_union": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7,
+                8,
+                9,
+                10,
+                11,
+                12,
+                13,
+                14,
+                15,
+                16,
+                17
+              ]
+            },
+            "main": {
+              "lines": 5,
+              "sha256": "1e24b46faf1df28abab3fae7381afa90feda5a0e12e0c28b126f382ea625ceb5",
+              "positions_in_union": [
+                18,
+                19,
+                20,
+                21,
+                22
+              ]
+            },
+            "alignment": [
+              {
+                "operation": "replace",
+                "ours_paragraph_units": [
+                  0,
+                  8
+                ],
+                "main_paragraph_units": [
+                  0,
+                  3
+                ],
+                "union_paragraph_units": [
+                  0,
+                  11
+                ]
+              }
+            ],
+            "both_side_sequences_retained_verbatim_in_order": true,
+            "both_side_paragraph_units_retained_contiguously_in_order": true,
+            "unit_method": "verbatim paragraph plus trailing blank separators",
+            "new_nonblank_exact_line_duplicates_inside_hunk": 0
+          }
+        ],
+        "outside_raw_bytes_exact": true,
+        "every_side_hunk_sequence_retained": true,
+        "all_candidate_line_counts_at_most_raw_merge": true,
+        "remaining_conflict_markers": 0,
+        "authored_lines": 0,
+        "historical_repeated_nonblank_lines": []
+      }
+    }
+  },
+  "protected_ours_helper_R11_HYG_scope_and_main_public_entries": [
+    {
+      "path": "docs/HANDOFF.md",
+      "side": "ours",
+      "kind": "complete top-level Markdown entry or paragraph",
+      "sha256": "047422bc5c90ba1c8811bb7912a8e48307552513425a34e9993c9f7b7da57d95",
+      "bytes": 713,
+      "exact_contiguous": true
+    },
+    {
+      "path": "docs/HANDOFF.md",
+      "side": "ours",
+      "kind": "complete top-level Markdown entry or paragraph",
+      "sha256": "04ce095030289a263fefbff8e877c06c5f12125d95feb895ac431886b87f8938",
+      "bytes": 874,
+      "exact_contiguous": true
+    },
+    {
+      "path": "docs/HANDOFF.md",
+      "side": "ours",
+      "kind": "complete top-level Markdown entry or paragraph",
+      "sha256": "96131af684e486581faa0a1516a7f23fca947901f9abc2d0e8a5860ad4bf6c6c",
+      "bytes": 774,
+      "exact_contiguous": true
+    },
+    {
+      "path": "docs/HANDOFF.md",
+      "side": "ours",
+      "kind": "complete top-level Markdown entry or paragraph",
+      "sha256": "7295bd0ce268a057c9621bc32812f6fb4b847e81071a58c34c8da8779990b53c",
+      "bytes": 720,
+      "exact_contiguous": true
+    },
+    {
+      "path": "docs/HANDOFF.md",
+      "side": "ours",
+      "kind": "complete top-level Markdown entry or paragraph",
+      "sha256": "9460dc1325c951cf370c510bcb2ccef03419d417b9c9cc35e17d5f450bcc7adf",
+      "bytes": 2075,
+      "exact_contiguous": true
+    },
+    {
+      "path": "docs/HANDOFF.md",
+      "side": "ours",
+      "kind": "complete top-level Markdown entry or paragraph",
+      "sha256": "e02279260c7910b73d0f40de89aa3e3ab872b6f8e7e8108a75095d2c41ece16f",
+      "bytes": 924,
+      "exact_contiguous": true
+    },
+    {
+      "path": "docs/HANDOFF.md",
+      "side": "ours",
+      "kind": "complete top-level Markdown entry or paragraph",
+      "sha256": "810c6cdfb66256aabba481d608c06da1730e44b4756a57c36c6a7ff96f654772",
+      "bytes": 1230,
+      "exact_contiguous": true
+    },
+    {
+      "path": "docs/HANDOFF.md",
+      "side": "ours",
+      "kind": "complete top-level Markdown entry or paragraph",
+      "sha256": "9941e843dea18e26ddf50334c7b481028a0a01cc53663bfe94ab465b8579fecb",
+      "bytes": 1233,
+      "exact_contiguous": true
+    },
+    {
+      "path": "docs/HANDOFF.md",
+      "side": "ours",
+      "kind": "complete top-level Markdown entry or paragraph",
+      "sha256": "6e159d124ac111b8dad6e623fb0e57a12a7d96adaeef7ac5dee108b76f9a077a",
+      "bytes": 757,
+      "exact_contiguous": true
+    },
+    {
+      "path": "docs/HANDOFF.md",
+      "side": "ours",
+      "kind": "complete top-level Markdown entry or paragraph",
+      "sha256": "bfd3019ef57c7e751fea2b34affcf8761cecc624e4eb8aeb43382a5a2e15166e",
+      "bytes": 1341,
+      "exact_contiguous": true
+    },
+    {
+      "path": "docs/HANDOFF.md",
+      "side": "ours",
+      "kind": "complete top-level Markdown entry or paragraph",
+      "sha256": "1669ef70154e43462f81476919b31a8ca7cf2e514f4a0bdb3137b1c6aab51864",
+      "bytes": 1604,
+      "exact_contiguous": true
+    },
+    {
+      "path": "docs/HANDOFF.md",
+      "side": "ours",
+      "kind": "complete top-level Markdown entry or paragraph",
+      "sha256": "0da85f2f4f035835fc9c7241595b6249edc596d82ab3edadee5b9c28cf01b755",
+      "bytes": 687,
+      "exact_contiguous": true
+    },
+    {
+      "path": "docs/HANDOFF.md",
+      "side": "ours",
+      "kind": "complete top-level Markdown entry or paragraph",
+      "sha256": "c54f355ffd036de629ad6f465912366c15515d367ba6d73b76c5a9329a3d4842",
+      "bytes": 834,
+      "exact_contiguous": true
+    },
+    {
+      "path": "docs/HANDOFF.md",
+      "side": "ours",
+      "kind": "complete top-level Markdown entry or paragraph",
+      "sha256": "c8a812a0d043511be7f55049b6ebe8b5ceff6a4542c0a8b169260e90d2b42d8b",
+      "bytes": 1480,
+      "exact_contiguous": true
+    },
+    {
+      "path": "docs/HANDOFF.md",
+      "side": "ours",
+      "kind": "complete top-level Markdown entry or paragraph",
+      "sha256": "cbc64d64275b8127c65e79aab3836cdd8c3aa06ca7ef52a52e4b91475a318a99",
+      "bytes": 1390,
+      "exact_contiguous": true
+    },
+    {
+      "path": "docs/HANDOFF.md",
+      "side": "ours",
+      "kind": "complete top-level Markdown entry or paragraph",
+      "sha256": "032723bba969cf1714dcdbcacee52224431d080b20475f237a304f211af589c0",
+      "bytes": 1775,
+      "exact_contiguous": true
+    },
+    {
+      "path": "docs/HANDOFF.md",
+      "side": "ours",
+      "kind": "complete top-level Markdown entry or paragraph",
+      "sha256": "19eab1ead46de1a47f62ece8cf6e68dd4d4957f7665a93fa904963fed30fbc28",
+      "bytes": 766,
+      "exact_contiguous": true
+    },
+    {
+      "path": "docs/HANDOFF.md",
+      "side": "ours",
+      "kind": "complete top-level Markdown entry or paragraph",
+      "sha256": "84432cbe4d215eacee0a6a1bc1edc9cd492d2772d4ada173aa1d7ecae1e76163",
+      "bytes": 1186,
+      "exact_contiguous": true
+    },
+    {
+      "path": "docs/HANDOFF.md",
+      "side": "ours",
+      "kind": "complete top-level Markdown entry or paragraph",
+      "sha256": "f2835194f29c1f7971cf6757e5f842cbfd818a966b6f4ff3ae8c3e66e1a85053",
+      "bytes": 1351,
+      "exact_contiguous": true
+    },
+    {
+      "path": "docs/HANDOFF.md",
+      "side": "ours",
+      "kind": "complete top-level Markdown entry or paragraph",
+      "sha256": "5d58377b15f231b2ae9395f6af64676298f532a17c47f60e02203780f88dc76e",
+      "bytes": 1421,
+      "exact_contiguous": true
+    },
+    {
+      "path": "docs/HANDOFF.md",
+      "side": "ours",
+      "kind": "complete top-level Markdown entry or paragraph",
+      "sha256": "a237aecc3b7319aff6e3ec11f6a1717db1c2044347a4a45bca92eb4edebb7660",
+      "bytes": 1917,
+      "exact_contiguous": true
+    },
+    {
+      "path": "docs/HANDOFF.md",
+      "side": "ours",
+      "kind": "complete top-level Markdown entry or paragraph",
+      "sha256": "24721e3ddc0ebd570776d325b95c6b8954a9ae7dd8ea060cebc90cd5dfa76459",
+      "bytes": 1737,
+      "exact_contiguous": true
+    },
+    {
+      "path": "docs/HANDOFF.md",
+      "side": "ours",
+      "kind": "complete top-level Markdown entry or paragraph",
+      "sha256": "a7c0432654a9aa11c8a0becaab70d2feb6151f49742f2f89c26662654877b596",
+      "bytes": 398,
+      "exact_contiguous": true
+    },
+    {
+      "path": "docs/HANDOFF.md",
+      "side": "ours",
+      "kind": "complete top-level Markdown entry or paragraph",
+      "sha256": "9d86a7f5a96f4385a49a5bbb83a0900c6180ebbbc1232025da335fb9d12ace47",
+      "bytes": 562,
+      "exact_contiguous": true
+    },
+    {
+      "path": "docs/HANDOFF.md",
+      "side": "ours",
+      "kind": "complete top-level Markdown entry or paragraph",
+      "sha256": "94438db8dc4600af22cbade236dfe1e6cfbce2765de87dfaea71391689449c77",
+      "bytes": 1033,
+      "exact_contiguous": true
+    },
+    {
+      "path": "docs/HANDOFF.md",
+      "side": "ours",
+      "kind": "complete top-level Markdown entry or paragraph",
+      "sha256": "6f3c173fcfc5548edba1eca65345128ce6a84cf8e599564d30c2c49abca14673",
+      "bytes": 889,
+      "exact_contiguous": true
+    },
+    {
+      "path": "docs/HANDOFF.md",
+      "side": "ours",
+      "kind": "complete top-level Markdown entry or paragraph",
+      "sha256": "97e9914110f0ba65efdab9b22711a3b1022df35b11f20615a295d83946d0db89",
+      "bytes": 779,
+      "exact_contiguous": true
+    },
+    {
+      "path": "docs/HANDOFF.md",
+      "side": "ours",
+      "kind": "complete top-level Markdown entry or paragraph",
+      "sha256": "5d58377b15f231b2ae9395f6af64676298f532a17c47f60e02203780f88dc76e",
+      "bytes": 1421,
+      "exact_contiguous": true
+    },
+    {
+      "path": "docs/HANDOFF.md",
+      "side": "ours",
+      "kind": "complete top-level Markdown entry or paragraph",
+      "sha256": "19eab1ead46de1a47f62ece8cf6e68dd4d4957f7665a93fa904963fed30fbc28",
+      "bytes": 766,
+      "exact_contiguous": true
+    },
+    {
+      "path": "docs/HANDOFF.md",
+      "side": "ours",
+      "kind": "complete top-level Markdown entry or paragraph",
+      "sha256": "3829e96140dfb554afc59ac0d25f9f7901a68402d4baa4ed621f7c222067a7cc",
+      "bytes": 1970,
+      "exact_contiguous": true
+    },
+    {
+      "path": "docs/HANDOFF.md",
+      "side": "ours",
+      "kind": "complete top-level Markdown entry or paragraph",
+      "sha256": "13798e62f02031f325f0ceca9298951bdad09f414999a5a1b78f560da57eeb8c",
+      "bytes": 1604,
+      "exact_contiguous": true
+    },
+    {
+      "path": "docs/HANDOFF.md",
+      "side": "ours",
+      "kind": "complete top-level Markdown entry or paragraph",
+      "sha256": "6877e2a6d6fde5ca0428064e25b119b033005cd35e7d83f23ffc6fd155c6e093",
+      "bytes": 1566,
+      "exact_contiguous": true
+    },
+    {
+      "path": "docs/HANDOFF.md",
+      "side": "ours",
+      "kind": "complete top-level Markdown entry or paragraph",
+      "sha256": "22607e7f0dc5bc8f5c2eeba462a3f42e4a4a1b003a0e9c64125c2700207fc297",
+      "bytes": 2226,
+      "exact_contiguous": true
+    },
+    {
+      "path": "docs/HANDOFF.md",
+      "side": "ours",
+      "kind": "complete top-level Markdown entry or paragraph",
+      "sha256": "d583a42582947de6ce9a07663cadf47da25deb92f7f82e1fc48328d229b9db50",
+      "bytes": 1167,
+      "exact_contiguous": true
+    },
+    {
+      "path": "docs/HANDOFF.md",
+      "side": "ours",
+      "kind": "complete top-level Markdown entry or paragraph",
+      "sha256": "981726f5ffbcba272e29af2f6ec6680ee112729f2bcdacd99adb5f7fa45c0d5d",
+      "bytes": 1341,
+      "exact_contiguous": true
+    },
+    {
+      "path": "docs/HANDOFF.md",
+      "side": "ours",
+      "kind": "complete top-level Markdown entry or paragraph",
+      "sha256": "701bd8a8b72b9643d7f0b67a126f5d2f3fcfb21b50341a4325d822d3659f1fde",
+      "bytes": 1465,
+      "exact_contiguous": true
+    },
+    {
+      "path": "docs/HANDOFF.md",
+      "side": "ours",
+      "kind": "complete top-level Markdown entry or paragraph",
+      "sha256": "a83cb586cf850fe5f7c0634968772ce3baefb123b28a0e8710b4f5bf9ffd3f7b",
+      "bytes": 618,
+      "exact_contiguous": true
+    },
+    {
+      "path": "docs/HANDOFF.md",
+      "side": "ours",
+      "kind": "complete top-level Markdown entry or paragraph",
+      "sha256": "d7e886203d59d5a6ec59be971af93d28b53b7a55e08154e65658a0845eb9dee6",
+      "bytes": 936,
+      "exact_contiguous": true
+    },
+    {
+      "path": "docs/HANDOFF.md",
+      "side": "ours",
+      "kind": "complete top-level Markdown entry or paragraph",
+      "sha256": "cb4e8603bae77306e1809536c1908ad0ccdce28e839ff08678bedb5b4e5fe5ea",
+      "bytes": 866,
+      "exact_contiguous": true
+    },
+    {
+      "path": "docs/HANDOFF.md",
+      "side": "ours",
+      "kind": "complete top-level Markdown entry or paragraph",
+      "sha256": "c00deb45f232b5113a67b2b4a94db4d1821a564057cb1e4bfb4bb7cd6ee560b5",
+      "bytes": 1071,
+      "exact_contiguous": true
+    },
+    {
+      "path": "docs/HANDOFF.md",
+      "side": "ours",
+      "kind": "complete top-level Markdown entry or paragraph",
+      "sha256": "c8d345560ffebc94a5a4da2d3ca76c73b822034cf491f56cc74adc2dbb801777",
+      "bytes": 1375,
+      "exact_contiguous": true
+    },
+    {
+      "path": "docs/HANDOFF.md",
+      "side": "ours",
+      "kind": "complete top-level Markdown entry or paragraph",
+      "sha256": "e6f4d66924929b582b24947ae065e42943dae36344b436d9ab4da87d8e5fa824",
+      "bytes": 1201,
+      "exact_contiguous": true
+    },
+    {
+      "path": "docs/HANDOFF.md",
+      "side": "main",
+      "kind": "complete top-level Markdown entry or paragraph",
+      "sha256": "61cd655acd26afa3d78cb45adea99123804e16a62ab5e723102a8e257d406750",
+      "bytes": 1066,
+      "exact_contiguous": true
+    },
+    {
+      "path": "docs/HANDOFF.md",
+      "side": "main",
+      "kind": "complete top-level Markdown entry or paragraph",
+      "sha256": "d830a6c10c54c7c437cc89cc62a4fbf606f5dd3680b83bbafe36167d3f7d2162",
+      "bytes": 909,
+      "exact_contiguous": true
+    },
+    {
+      "path": "docs/HANDOFF.md",
+      "side": "main",
+      "kind": "complete top-level Markdown entry or paragraph",
+      "sha256": "a9181dda2be9d21fd0b842a734525e54999d6e5a8c7a4747c1ae12fa9afbfa82",
+      "bytes": 1010,
+      "exact_contiguous": true
+    },
+    {
+      "path": "docs/HANDOFF.md",
+      "side": "main",
+      "kind": "complete top-level Markdown entry or paragraph",
+      "sha256": "ed43c49e451f2744e65051858727e7d763df97fffaf751eabfcbb3adac665875",
+      "bytes": 1057,
+      "exact_contiguous": true
+    },
+    {
+      "path": "docs/HANDOFF.md",
+      "side": "main",
+      "kind": "complete top-level Markdown entry or paragraph",
+      "sha256": "1def1a1974a80d64873f6939cf6f941c1d6ccbc1416e98ebb715083fa422a617",
+      "bytes": 340,
+      "exact_contiguous": true
+    },
+    {
+      "path": "docs/HANDOFF.md",
+      "side": "main",
+      "kind": "complete top-level Markdown entry or paragraph",
+      "sha256": "b3cfc212729f2ac7602bd3cd770e0790df0aa07f7e294a38b428170623871c06",
+      "bytes": 774,
+      "exact_contiguous": true
+    },
+    {
+      "path": "docs/HANDOFF.md",
+      "side": "main",
+      "kind": "complete top-level Markdown entry or paragraph",
+      "sha256": "cf809ed0e36a8a36797ffc72dfdf8f4d693da9056b8d801305506425a3ab17e4",
+      "bytes": 867,
+      "exact_contiguous": true
+    },
+    {
+      "path": "docs/spec/lessons.md",
+      "side": "main",
+      "kind": "complete top-level Markdown entry or paragraph",
+      "sha256": "33cd88e595a518e6e9bfe7ead85e0b848528f12b8dcc21349d1293b15c5beacc",
+      "bytes": 858,
+      "exact_contiguous": true
+    }
+  ],
+  "public4_readonly_Git_metadata": [
+    {
+      "path": "deploy/router/start-public-market.sh",
+      "main_preview_qualified_oid": "c674a1f025cb8917664dc83ff57a2cb1015a2a1b",
+      "metadata_only_no_file_content_open": true,
+      "automatic_merge_exact_qualified_main": true
+    },
+    {
+      "path": "scripts/public_liquidation_recorder.py",
+      "main_preview_qualified_oid": "f4a271ddadc2aeabed5694f31518fd79def5fe87",
+      "metadata_only_no_file_content_open": true,
+      "automatic_merge_exact_qualified_main": true
+    },
+    {
+      "path": "tests/unit/scaffold/test_public_liquidation_recorder.py",
+      "main_preview_qualified_oid": "f583ff6b6bcbb844c9c5b594705981c162dd450b",
+      "metadata_only_no_file_content_open": true,
+      "automatic_merge_exact_qualified_main": true
+    },
+    {
+      "path": "tests/unit/scaffold/test_public_market_startup.py",
+      "main_preview_qualified_oid": "8124b8938e145aa74b94c4e0da7fcf659047cb27",
+      "metadata_only_no_file_content_open": true,
+      "automatic_merge_exact_qualified_main": true
+    }
+  ],
+  "protected_entry_measurement_uses_Markdown_item_boundaries_not_adjacent_list_group": true,
+  "no_bootstrap_file_content_or_direct_path_open": true,
+  "metadata_only_bootstrap_names_may_exist_in_preview_or_docs": true,
+  "only_own_cache_writes": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-public-okx-main-01a20b61\\docs-resolution-v1",
+  "actual_WT_source_ref_index_docs_or_guard_edits": false,
+  "new_owner11_grant_decision_acceptance_review_runtime_or_phase_claim": false,
+  "PR219_public_deployment_status_remains_original_scope_not_P6_acceptance": true
+}

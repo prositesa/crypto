@@ -1,0 +1,79 @@
+{
+ "status": "PREPARED_ONLY_NEVER_ACTIVATED_OR_DEPLOYED",
+ "qualified_head": "fcac7539efa78daa45496acdb9ef33e2c3c95783",
+ "template_sha256": "d2c81b51e35c0cafad2022470f0d192fd75ce5850dcdeaf6f336ac3076b25ef1",
+ "files": [
+  {
+   "path": "_wf\\recorder-health-20261125\\prepare_margin_metadata.py",
+   "sha256": "b10902a629b24fc62e51345bab79e969ee4cad6f5c82f8a1e313e3232d5dedad",
+   "bytes": 7188
+  },
+  {
+   "path": "_wf\\recorder-health-20261125\\activate_margin_metadata.py",
+   "sha256": "488d52a380bf6ef6fa36b143ef20be9bcae7791ff1fa32a4bedf3047dec9d408",
+   "bytes": 8839
+  },
+  {
+   "path": ".cache\\integration\\okx-margin-reload-20261125\\public_release_receipts.candidate.py",
+   "sha256": "225bffd07de8993ed41ec379099c235f2716e5d337b7687c31169c21b3c1e312",
+   "bytes": 6196
+  },
+  {
+   "path": ".cache\\integration\\okx-margin-reload-20261125\\manifest.candidate.json",
+   "sha256": "d8921c4b39582a1738479818319dadb1c096c60e46232e5c3bd58374a8d3f0de",
+   "bytes": 11623
+  },
+  {
+   "path": ".cache\\integration\\okx-margin-reload-20261125\\qualified-release.pending.json",
+   "sha256": "d9ec856537b09512cb2a9e3b3ffa594e8bb399efcce02d7a66ec25b53d31b5e3",
+   "bytes": 2381
+  },
+  {
+   "path": ".cache\\integration\\okx-margin-reload-20261125\\metadata-candidate-proof.json",
+   "sha256": "042a5d96773a277c5e4322cd14150f85c09e4fbbb709af620169d5459e1b301d",
+   "bytes": 1458
+  },
+  {
+   "path": ".cache\\integration\\okx-margin-reload-20261125\\activation-context.diff",
+   "sha256": "cc70dee969c5108876d01225b35676ab53f976f65feb8da96a1ab343b01d5ed6",
+   "bytes": 7617
+  },
+  {
+   "path": ".cache\\integration\\okx-margin-reload-20261125\\guard-config-only.diff",
+   "sha256": "a9f9d24a8862353f2e65d0494fa17aaf0ce3c6d87ac08c4a10a227c9d0caa760",
+   "bytes": 506
+  },
+  {
+   "path": ".cache\\integration\\okx-margin-reload-20261125\\manifest-context.diff",
+   "sha256": "366bd5da95fda1b2e13ac8264f7e1b8d0676e52523f23bd602f1dda3b9760ae3",
+   "bytes": 1774
+  }
+ ],
+ "compile_only": [
+  "prepare_margin_metadata.py",
+  "activate_margin_metadata.py",
+  "public_release_receipts.candidate.py"
+ ],
+ "ast_checks": {
+  "one_original_shared_lock": true,
+  "break_lock_false": true,
+  "one_original_locked_command_inside_same_lock": true,
+  "no_dispatch_or_custom_deploy_engine": true,
+  "start_flush_before_official_call": true,
+  "actual_result_after_return_before_release": true,
+  "exit_code_after_lock_release": true,
+  "result_json_real_newline": true,
+  "original_sha_read_git_helpers_held": true
+ },
+ "active_guard_unchanged": true,
+ "active_manifest_unchanged": true,
+ "payload_count": 9,
+ "manifest_count": 20,
+ "nonselected_entries_unchanged": 18,
+ "selected_deploy_order": [
+  "start_public_market",
+  "public_liquidation_recorder"
+ ],
+ "author_activation_deploy_tests_ssh": false,
+ "custody": "RETURNED_TO_ROOT_FOR_SAME_INTEGRATED_REVIEW"
+}

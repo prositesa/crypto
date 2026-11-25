@@ -1,0 +1,7 @@
+The approved AnyIO repair needs native dependency-resolution evidence before lock adoption. The product branch's current affected set includes the retained regression for the broken old dependency, making that set a circular prerequisite for the resolver itself.
+
+This draft takes the exact existing resolver, its tests and dependency README from4e84e194 onto the PR173 tool foundation. All ten inputs used by the successful x86 resolution are unchanged, and every other non-document file matches that foundation. No dependency lock or product runtime changes here.
+
+Validation: exact source/input comparison passed. Current canonical pre-gate is running on63c83d809; complete emitted affected tests and independent review remain pending. Native helper rebinding, native resolution and coherent lock adoption remain separate required work. The original product regression is preserved and must pass after the update. This joins the single final Phase5/6 train; no merge or deployment readiness is claimed.
+
+Superseded by [#217](https://github.com/prositesa/crypto/pull/217). The complete PR head `c7a62859709f6d06d2e86ebb8f0f15f483a7f02d` is an ancestor of the preserved coherent candidate `5cdea2aeada31db43c075ac6bb3cbe732872edf9`. Its commits and branch remain retained. This closes the superseded review lane; whole Phase 6 tests, native acceptance and release/deployment remain open in #217. No merge to main or acceptance is implied.

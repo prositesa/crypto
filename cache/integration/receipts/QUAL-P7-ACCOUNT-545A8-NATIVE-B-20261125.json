@@ -33,7 +33,15 @@
   "tracked_files": 2868,
   "tracked_index_sha256": "1080e33a34ebcc78d4aff83ae49beb392ac2a0ea5e410bfdc70f6cabb3e8dd44"
  },
- "after": null,
+ "after": {
+  "utc": "2026-11-25T02:59:13Z",
+  "head": "545a809099f421c4051b9385b1c6bdb32b3a41ab",
+  "tree": "53bd3921a1e5509ac8ba5e0cd69a5ac61ac7b009",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2868,
+  "tracked_index_sha256": "1080e33a34ebcc78d4aff83ae49beb392ac2a0ea5e410bfdc70f6cabb3e8dd44"
+ },
  "scope": {
   "base": "18f92bba19c5e41ef5e85a999b8754b4837258db",
   "delta": true,
@@ -57,10 +65,12 @@
    "tests/hardening/h3/test_tripwire_mutations.py"
   ]
  },
- "state": "RUNNING",
- "identity": "IDENTITY_UNPROVEN",
- "exit": null,
- "result_lines": [],
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 0,
+ "result_lines": [
+  "GREEN QUAL-P7-ACCOUNT-545A8-NATIVE-B-20261125: router pytest-B: strict checks passed; pytest-B {'passed': 263}; .cache/linux-gate/QUAL-P7-ACCOUNT-545A8-NATIVE-B-20261125/run-0001; target test2 (trader-test2 at root@172.31.0.4)"
+ ],
  "worktree_lock": "locked",
  "child_pid": 273348
 }

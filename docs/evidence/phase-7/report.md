@@ -24,6 +24,18 @@ after archive/clean/remote/adoption proofs; disposition `ea9ccc8c` retains all r
 and evidence. Current account affected x86/native acceptance is complete; whole
 phase acceptance remains OPEN. The old B19 result remains RED.
 
+Independent work continues before formal Phase5/6 closure. Current original
+read-only `target_census_command('role', target='test2')` on a730 records public
+target facts in `p7-current-test2-preconditions-20261125/OBSERVATION.json`, SHA
+`ad83324f`. Source/tool bytes held, Root/Root-only groups/required+drop capabilities
+and root-safe parents were observed, protected prefixes and data ACL absent,
+data search denied, and markers absent. This is metadata only, without native
+case or installation acceptance. S2's actual enforced set is empty, so no new
+marker/capability gate is inferred. Its real invocation must recheck afresh.
+Actual current-admission audit `6dac5589` distinguishes stale R5 bindings/current
+Source0 and qualifying B/A gaps from formal phase closure. A strict successor
+reader and the remaining property-cost attribution proceed independently.
+
 P6's coherent carrier `5cdea2ae`/CODE83473 includes actual P5 projection corrections,
 the returned account changes and current verified-build bootstrap references.
 Full normal static on `f810e5d8` is GREEN0/Mypy670/fence0 and selects B180/A141;

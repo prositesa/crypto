@@ -40,6 +40,11 @@ tool-selected delta; an unchanged input does not receive another historical proo
 
 ## Remaining work and exit conditions
 
+Formal Phase5/6 closure is a final Phase7 exit dependency, not a blanket pause on
+independent work. Continue each ready P7 step using its actual source, review,
+qualification and target prerequisites. A normal sync-lock wait is reported and
+followed automatically while other ready work continues; it is not a stop request.
+
 1. DONE: user approved P7-S1–S5; the answer is recorded in readme-answers and the canonical plan.
 2. Measure and simplify the saved P7-only installer/intake/test hunks. Preserve the
    old reviewed bytes and failures. Resolve current-main and shared-owner integration
@@ -73,10 +78,13 @@ tool-selected delta; an unchanged input does not receive another historical proo
 4. Original brain binder4177 is reviewed/qualified x86 B3065; A not required.
    Physical-channel and approved-vendor control source, measured IMAGE mode repair,
    shared lifecycle and later default/FD repairs have been adopted by their P6
-   owners. Current P6 carrier `262fd99ee312bbc3448419d33d56045c991d8c31`
-   additionally joins the reviewed seven-path B6 boundary. Its full static check
-   is GREEN38 files/34 Python, with B96/A22 selected but not yet executed;
-   bounded21-pass B6 evidence does not replace those whole qualifying legs.
+   owners. Current coherent P6 carrier `5cdea2ae`/CODE83473 includes the returned
+   source and current bootstrap references; normal static `f810e5d8` is GREEN0,
+   Mypy670/fence0, selecting B180/A141. Same actual-context review `85860e4d` is
+   scoped closed0, explicitly not whole-source closure. The eight prepared
+   HYG/owned-lifetime paths remain the known affected-test debt awaiting their
+   source owner; the additional three exit-registration paths are not a new
+   prerequisite for a finite native installer/composed/TTL case.
    The older84e/Gate560 cohort and prepared vendor courier retain their exact
    original scope. A prepared courier is not current qualifying evidence.
    After actual current integrated
@@ -84,6 +92,18 @@ tool-selected delta; an unchanged input does not receive another historical proo
    execute the original approved-vendor brain Root channel on test2. Its one case
    includes baseline, install and restart/reconciliation; a second synthetic case
    is not a prerequisite and cannot prove vendor approval.
+
+   Actual admission audit `6dac5589` finds that saved R5 binds4c and its review;
+   three of13 current inputs changed. A current strict reader is prepared in a
+   new CACHE successor, preserving R5 and refusing missing current Source0/B/A.
+   Neither formal Phase5/6 closure nor Source17 production None is a flag in that
+   admission. Actual applicable source acceptance and qualifying receipts remain
+   required; diagnostic unions or a scoped context review do not supply them.
+   Original read-only role census on currenta730/test2 is recorded as `ad83324f`:
+   Root/Root-only groups/caps/root-safe parents are observed; markers are ABSENT.
+   Current S2 has no enforced field triples, so this recorded word is not an
+   invented hard block. No test/install/deploy occurred and no result is credited;
+   the real invocation still repeats its original S2 fresh recheck.
 
    Approved gzip `aa1cb6e9`/110318926 bytes is materialized; installed-tree truth
    must still come from the actual Root measurement. Confirmed-slot/start-check/SF1

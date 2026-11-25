@@ -26,6 +26,8 @@ from scripts import public_market_recorder as shared
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 
 if TYPE_CHECKING:
+    from collections.abc import AsyncIterator
+
     from websockets.asyncio.server import ServerConnection
 
 WAIT_S = FUNCTIONAL_JOURNAL_WAIT_MS / 1000
@@ -628,6 +630,147 @@ def test_failed_bybit_catalogue_refresh_keeps_same_healthy_socket_recording(
                 refresh_allowed.set()
                 refresh_release.set()
                 await cancel(manager)
+
+    asyncio.run(exercise())
+
+
+class RefreshGate:
+    def __init__(self, released: asyncio.Event) -> None:
+        self.released = released
+        self.intercepted = False
+
+    def __getattr__(self, name: str) -> Any:
+        return getattr(asyncio, name)
+
+    async def sleep(self, seconds: float) -> None:
+        if seconds == 900 and not self.intercepted:
+            self.intercepted = True
+            await self.released.wait()
+        else:
+            await asyncio.sleep(seconds)
+
+
+class ChangedCatalogue:
+    calls = 0
+
+    async def get(self, category: str, cursor: str) -> object:
+        assert category == "linear"
+        assert cursor == ""
+        self.calls += 1
+        return catalogue("linear", ["BTCUSDT" if self.calls == 1 else "ETHUSDT"])
+
+
+async def retain_retirement(task: asyncio.Task[Any]) -> Any:
+    # Additional cancellation never releases the real context's close/gate task.
+    while True:
+        try:
+            return await asyncio.shield(task)
+        except asyncio.CancelledError:
+            if task.done():
+                return task.result()
+
+
+async def retirement_peer(
+    ws: ServerConnection, connections: list[ServerConnection], replacement: asyncio.Event
+) -> None:
+    connections.append(ws)
+    if len(connections) > 1:
+        replacement.set()
+    request = json.loads(await ws.recv())
+    symbol = request["args"][0].split(".", 1)[1]
+    assert symbol in ("BTCUSDT", "ETHUSDT")
+    await ws.send(json.dumps({"req_id": "liquidations", "op": "subscribe", "success": True}))
+    await ws.send(json.dumps(bybit_frame(symbol)))
+    await ws.wait_closed()
+
+
+def retirement_connection(
+    port: int, entered: asyncio.Event, released: asyncio.Event, joined: asyncio.Event
+) -> liquidation.Connect:
+    @contextlib.asynccontextmanager
+    async def gated(spec: liquidation.Subscription) -> AsyncIterator[liquidation.Socket]:
+        native = websockets.connect(f"ws://127.0.0.1:{port}")
+        socket = await native.__aenter__()
+        try:
+            yield cast("liquidation.Socket", socket)
+        finally:
+            try:
+                if spec.symbols == ("BTCUSDT",):
+                    entered.set()
+                    await retain_retirement(asyncio.create_task(released.wait()))
+            finally:
+                await retain_retirement(asyncio.create_task(native.__aexit__(None, None, None)))
+                if spec.symbols == ("BTCUSDT",):
+                    joined.set()
+
+    return gated
+
+
+def test_bybit_manager_cancel_during_changed_catalogue_retirement_joins_close_without_replacement(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    async def exercise() -> None:
+        refresh_allowed = asyncio.Event()
+        first_observed = asyncio.Event()
+        close_entered = asyncio.Event()
+        close_release = asyncio.Event()
+        close_joined = asyncio.Event()
+        replacement_admitted = asyncio.Event()
+        connections: list[ServerConnection] = []
+
+        async def emit(_area: str, row: dict[str, Any]) -> None:
+            if row["kind"] == "liquidations" and row["data"]["data"][0]["s"] == "BTCUSDT":
+                first_observed.set()
+
+        async def peer(ws: ServerConnection) -> None:
+            await retirement_peer(ws, connections, replacement_admitted)
+
+        monkeypatch.setattr(liquidation, "asyncio", RefreshGate(refresh_allowed))
+        async with websockets.serve(peer, "127.0.0.1", 0) as server:
+            port = server.sockets[0].getsockname()[1]
+            manager = asyncio.create_task(
+                liquidation.bybit(
+                    "linear",
+                    ChangedCatalogue(),
+                    retirement_connection(port, close_entered, close_release, close_joined),
+                    emit,
+                    liquidation.Clock(shared.now_ms, shared.monotonic_s),
+                )
+            )
+            replacement: asyncio.Task[bool] | None = None
+            try:
+                await asyncio.wait_for(first_observed.wait(), WAIT_S)
+                refresh_allowed.set()
+                await asyncio.wait_for(close_entered.wait(), WAIT_S)
+                manager.cancel()
+                await cancellation_barrier()
+                assert not manager.done()
+                assert not close_joined.is_set()
+                assert len(connections) == 1
+                close_release.set()
+                replacement = asyncio.create_task(replacement_admitted.wait())
+                done, _pending = await asyncio.wait_for(
+                    asyncio.wait({manager, replacement}, return_when=asyncio.FIRST_COMPLETED),
+                    WAIT_S,
+                )
+                assert done
+                assert not replacement_admitted.is_set(), (
+                    "replacement socket admitted after manager cancellation"
+                )
+                with pytest.raises(asyncio.CancelledError):
+                    await manager
+                assert close_joined.is_set()
+                assert len(connections) == 1
+            finally:
+                refresh_allowed.set()
+                close_release.set()
+                try:
+                    if replacement is not None:
+                        replacement.cancel()
+                        with contextlib.suppress(asyncio.CancelledError):
+                            await asyncio.wait_for(replacement, WAIT_S)
+                finally:
+                    await cancel(manager)
 
     asyncio.run(exercise())
 

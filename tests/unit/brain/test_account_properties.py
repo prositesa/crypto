@@ -6,8 +6,11 @@ C13 may apply an earlier HUMAN command later; its original record must survive.
 """
 
 import asyncio
+from collections.abc import Iterator
+from contextlib import contextmanager
 from dataclasses import dataclass
 from enum import StrEnum
+from pathlib import Path
 
 import pytest
 from hypothesis import example, given
@@ -19,9 +22,14 @@ from tests.unit.brain.test_admin_accounts import activate, add, applied
 from tests.unit.brain.test_budget import DAY, P
 from tests.unit.brain.test_runner import HOME, OTHER_ACCOUNT, PINNED, RUN
 from tests.unit.brain.test_wire import ACCOUNT, STARTED_NS, abstain_result, call_request, ok_result
+from tests.unit.config.support import valid_bootstrap
 from trader.agent.brain.accounts import AccountBook, Activation
 from trader.agent.brain.journal import BrainJournal
 from trader.agent.brain.runtime import BrainRuntime
+from trader.config.keys import default_registry
+from trader.config.registry import Registry
+from trader.config.settings import Settings, build_settings
+from trader.sys.service import brain_admin as admin
 from trader_domain import brain_adminwire as aw
 from trader_domain.brain_records import (
     AdminVerb,
@@ -33,6 +41,32 @@ from trader_domain.brain_records import (
 from trader_domain.brain_wire import BrainCallRequest, BrainCallResult, BrainReason, CallOutcome
 from trader_domain.clock import NS_PER_S, ManualClock
 from trader_harness.supervisor.runner import AdmissionRefusal, BrainRunner, RunnerScope
+
+
+@pytest.fixture(scope="module")
+def account_registry() -> Registry:
+    """Validate this file's immutable code schema once; cache no settings or state."""
+    return default_registry()
+
+
+@contextmanager
+def account_owners(
+    directory: Path, registry: Registry
+) -> Iterator[
+    tuple[Settings, ManualClock, BrainJournal, BrainRuntime, admin.SettingsFile, admin.BrainAdmin]
+]:
+    """Fresh original owners per example, sharing only their validated code schema."""
+    base = build_settings(valid_bootstrap(), registry=registry)
+
+    def actual_registry() -> Registry:
+        return registry
+
+    # Both actual snapshot and SettingsFile still parse each value. Restore this
+    # module-local factory after the original owners close, including on failure.
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(admin, "default_registry", actual_registry)
+        with owners(directory, base) as active:
+            yield active
 
 
 class Event(StrEnum):
@@ -248,10 +282,10 @@ def assert_causal_history(
     ]
 )
 def test_only_human_commands_authorize_immediate_or_deferred_account_changes(
-    tmp_path_factory: pytest.TempPathFactory, sequence: list[Step]
+    tmp_path_factory: pytest.TempPathFactory, account_registry: Registry, sequence: list[Step]
 ) -> None:
     # Session-scoped factory: each example owns fresh real files; no fixture-health override.
-    with owners(tmp_path_factory.mktemp("account-properties")) as (
+    with account_owners(tmp_path_factory.mktemp("account-properties"), account_registry) as (
         _base,
         clock,
         journal,

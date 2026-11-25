@@ -2474,3 +2474,8 @@ Actual operational QUERY reached the original strict Evidence roundtrip and fail
 ### 2026-11-25 — Preserve the observed packet schema before source adoption
 
 The lifecycle delivery used files mapping absolute source names directly to SHA strings. The existing custody helper accepted dictionary rows and refused before any tracked write; original refusal was preserved in delivery-lifecycle-tests-20261125/custody.stderr.txt. Extend the shared helper to normalize only this observed string row into its SHA declaration, retaining whole-packet hash/path confinement/duplicate/size/destination validation before every copy. Read the exact packet and helper schemas together before adopting; no unchecked copy or bypass. The actual successful custody run verifies the correction.
+
+
+### 2026-11-25 — Observe retained durable DATA after closing its Source
+
+The real Source.close control correctly reached its closed read error and physically joined/reaped its operational child, but its final cursor assertion called plans._owned after Source.close. The original owner lifetime refusal was correct; the fixture caused PAPER_PLAN_OWNERS_CHANGED before observing the durable cursor. Retain the genuine VenueScope DATA obtained before close and read the original Paper.cursor with it afterward. Keep the same cursor/raw debt/FAULTED/resource assertions, closed error and real owner guards. The existing close case is the regression; its runtime result remains OPEN until rerun. Original RED log and source location are archived with the repair.

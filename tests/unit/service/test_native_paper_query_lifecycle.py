@@ -59,7 +59,7 @@ if TYPE_CHECKING:
     from trader.store import connection
     from trader_domain.clock import Clock
     from trader_domain.paper_ports import PaperSaved
-    from trader_domain.venue_models import VenueOrder, VenueResult
+    from trader_domain.venue_models import VenueOrder, VenueResult, VenueScope
     from trader_domain.venues import InstrumentKey
 
 initial_inputs = system_cases.initial_inputs
@@ -762,6 +762,7 @@ class _RunningDelivery:
     startup: source_module._PrimaryLifecycle | None
     s9: source_module.PaperPrimaryStageTerminal | None
     cursor: tuple[int, int] | None
+    scope: VenueScope
 
     async def finish(self) -> PaperSaved | BaseException:
         self.gate.release.set()
@@ -770,9 +771,10 @@ class _RunningDelivery:
         return result[0]
 
 
-async def _delivery_cursor(actual: system_cases._ActualSettingChain) -> tuple[int, int] | None:
+async def _delivery_cursor(
+    actual: system_cases._ActualSettingChain, scope: VenueScope
+) -> tuple[int, int] | None:
     case = actual.original.active.case
-    scope = actual.original.plans._owned().venue.scope
     return await case.paper.owner.run(lambda _writer: case.paper.cursor(scope))
 
 
@@ -806,14 +808,15 @@ async def _running_delivery(
         await market_peer._cross_for_next_market(actual, peer)
         case.runtime.require_native_protection()
         _origin, binding = source_module._economic_bound(case.financial)
-        startup, s9, cursor = binding.primary, binding.s9_started, await _delivery_cursor(actual)
+        scope = actual.original.plans._owned().venue.scope
+        startup, s9, cursor = binding.primary, binding.s9_started, await _delivery_cursor(actual, scope)
         with _hold_delivery(actual, monkeypatch, point) as gate:
             task = asyncio.create_task(
                 case.financial.refresh_market(
                     case.runtime, deadline_ns=market_cases._deadline(actual)
                 )
             )
-            running = _RunningDelivery(actual, gate, task, binding, startup, s9, cursor)
+            running = _RunningDelivery(actual, gate, task, binding, startup, s9, cursor, scope)
             try:
                 async with asyncio.timeout(FUNCTIONAL_JOURNAL_WAIT_MS / 1000):
                     await gate.entered.wait()
@@ -913,7 +916,7 @@ async def _delivery_cancel_case(
         assert life.revoked
         _assert_delivery_reaped(life)
         assert run.binding.delivery_primary is life
-        assert await _delivery_cursor(run.actual) == run.cursor
+        assert await _delivery_cursor(run.actual, run.scope) == run.cursor
         debts = await _delivery_debts(run.actual)
         assert any(
             effect.kind is EffectKind.PROTECT_FILL for debt in debts for effect in debt.effects
@@ -955,7 +958,7 @@ async def _delivery_close_case(
         assert life.state == "FAULTED"
         _assert_delivery_reaped(life)
         assert run.binding.delivery_primary is life
-        assert await _delivery_cursor(run.actual) == run.cursor
+        assert await _delivery_cursor(run.actual, run.scope) == run.cursor
         debts = await _delivery_debts(run.actual)
         assert any(
             effect.kind is EffectKind.PROTECT_FILL for debt in debts for effect in debt.effects

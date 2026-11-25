@@ -674,9 +674,9 @@ def check_checkpoint(
 
 
 @lru_cache(maxsize=1)
-def _cover_schema(kind: type[object]) -> TypeAdapter[object]:
+def _cover_schema(kinds: tuple[type[object]]) -> TypeAdapter[object]:
     """Reuse only schema compilation; every caller selects its kind and parses anew."""
-    return TypeAdapter(kind)
+    return TypeAdapter(kinds[0])
 
 
 def _checkpoint_image(
@@ -685,7 +685,7 @@ def _checkpoint_image(
     """Decode only after the defining Source authenticates the original Cover kind."""
     writer.check_read_budget()
     kind = protection_cover_kind(paper)
-    adapter = _cover_schema(kind)
+    adapter = _cover_schema((kind,))
     cover = adapter.validate_json(raw, strict=True)
     image = loads_strict(raw)
     if (

@@ -123,7 +123,7 @@ def filled_engine(risk: HandoffRig, gate: LoopbackGate) -> tuple[ExecEngine, Obs
     async def after_ack(transition: OrderTransition, deadline_ns: int) -> None:
         try:
             await commit_actual_fill(risk, observed, transition, deadline_ns)
-        except Exception:  # noqa: BLE001 -- Observer errors precede actual write normalization.
+        except Exception:  # Observer errors precede actual write normalization.
             traceback.print_exc(file=sys.stderr)
             raise
 

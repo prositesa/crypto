@@ -2780,3 +2780,8 @@ Root incorrectly recalled GTC noncross rejection from an older summary while req
 ### P5-DYNAMIC-COVER-SCHEMA-COMPILATION-ONLY-20261125
 
 After fixed schema compiler reuse the current native witness still failed and current postfailure original deadline was already past. The remaining dynamic Cover decoder rebuilt its compiler each call. Retain original per-call Source kind selection, actual budgets and every fresh strict raw parse/canonical dump/check; bound only compiler reuse by the ordinary type key, maximum one. This is neither permission nor parsed financial DATA, and no actual Source/row/result/currentness is cached. Invert the helper/import/call to exact original module AST. Inclusive function timings do not isolate this saving, and neither a narrow review nor old-profile timing closes the original native5s/6s requirement.
+
+
+### P5-CHEAP-STAGED-LINT-BEFORE-EXPENSIVE-PREGATE-20261125
+
+An unnecessary BLE001 suppression on a bare rethrow cost a full pre-gate and was still present when another frozen PG started. Root now enforces existing Ruff lint and format on staged Python in its checked Git commit runner, before commit; failures preserve raw evidence and stop commit/push. This automation is nonqualifying and leaves the ONE official shared pre-gate and all runtime gates required. Source Mypy also correctly refused type[object] as Hashable through the3.14 lru wrapper; one-element typed tuple keys express the same compiler key without Any/cast/ignore or runtime behavioral change. Preserve both original RED archives and exact AST inverses; no runtime was dispatched on either RED.

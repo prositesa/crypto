@@ -2407,3 +2407,8 @@ Four primary-source controls first refused at execution preconditions with NO_TR
 ### 2026-11-25 — Preserve an interrupted load observation as incomplete
 
 A read-only production SSH load observer raised its original25s TimeoutExpired after two successful samples; it never produced a terminal observation. Preserve that failure and those two samples without inferring native cost or writing a synthetic terminal receipt. The workflow helper now writes partial stdout/stderr and a typed TIMEOUT_INCOMPLETE sample before reraising the original exception. It adds no retry, timeout extension or production action; source reviewed, no intentional runtime timeout replay.
+
+
+### 2026-11-25 — Count money-bearing reservations, preserve revoked history, and reuse only proven pure text parsing
+
+After the real-peer repair all four controls passed the old STALE boundary but the fixture assumed one total ledger row. Actual complete rows and L0 contracts prove a zero-held EXPIRED revocation tombstone plus the replacement bound to PRIMARY dispatch. Keep both histories; replace only the invalid count with bounded committed receipt lineage, revocation timestamps, whole-book positive-held conservation and existing filled quantity checks. Separately the reached SYSTEM Writer constructs and verifies the same immutable protection origin text repeatedly. Its pure strict codec may use the existing owned-job exact-text cache; retain the first full parse and every real parent/current/FULL/budget check. This proves duplicate work, not exact milliseconds saved, and gives no reason to cache19 distinct historical risk events or lift the5s6s product limits.

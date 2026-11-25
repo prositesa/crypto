@@ -4,9 +4,11 @@
 from __future__ import annotations
 
 import contextlib
+import errno
 import fcntl
 import os
 import select
+import shlex
 import signal
 import subprocess
 import sys
@@ -291,3 +293,56 @@ def test_help_is_metadata_only_and_needs_no_runtime_pid() -> None:
     result = run_owned([sys.executable, "-I", str(COMMAND), "--help"], timeout_s=WAIT_S)
     assert result.returncode == 0, result.stderr
     assert "freshly observed actual tape worker PID" in result.stdout
+
+
+def test_initial_start_pidfd_failure_joins_real_same_session_different_group_child(
+    rig: Rig, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    pid = rig.tape()
+    code = """import json,os,signal,socket
+child=os.fork()
+if child==0:
+    os.setpgid(0,0)
+    with socket.socket(socket.AF_UNIX,socket.SOCK_DGRAM) as channel:
+        channel.sendto(json.dumps({'event':'different-pgrp-ready','mode':'held',
+            'pid':os.getpid()}).encode('utf-8'),os.environ['FAKE_PUBLIC_ENDPOINT'])
+while True:signal.pause()
+"""
+    compile(code, "<actual-different-pgrp-child>", "exec")
+    (rig.paths.recorder / "start-recorder.sh").write_text(
+        f"#!/bin/sh\nexec {shlex.quote(str(rig.python))} -I -c {shlex.quote(code)}\n",
+        encoding="utf-8",
+    )
+    actual_pidfd_open = os.pidfd_open
+    retained: list[int] = []
+    failed = False
+
+    def refuse_initial(command_pid: int, flags: int = 0) -> int:
+        nonlocal failed
+        if command_pid in rig.command_pids and not failed:
+            failed = True
+            rows = rig.workers.observe(
+                lambda events: any(row["event"] == "different-pgrp-ready" for row in events)
+            )
+            child = next(row["pid"] for row in rows if row["event"] == "different-pgrp-ready")
+            descriptor = actual_pidfd_open(child)
+            retained.append(descriptor)
+            assert os.getsid(child) == command_pid
+            assert os.getpgid(child) == child
+            assert child != command_pid
+            raise OSError(errno.EMFILE, "initial startup pidfd allocation refused")
+        return actual_pidfd_open(command_pid, flags)
+
+    monkeypatch.setattr(os, "pidfd_open", refuse_initial)
+    try:
+        with pytest.raises(OSError, match="initial startup pidfd allocation refused"):
+            helper.restart(pid, rig.paths, wait_s=WAIT_S)
+        assert failed
+        assert len(retained) == 1
+        assert select.select(retained, [], [], 0)[0] == retained
+    finally:
+        for descriptor in retained:
+            with contextlib.suppress(ProcessLookupError):
+                signal.pidfd_send_signal(descriptor, signal.SIGKILL)
+            assert select.select([descriptor], [], [], WAIT_S)[0]
+            os.close(descriptor)

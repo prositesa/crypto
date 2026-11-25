@@ -426,10 +426,19 @@ def _timing_report(owner: tls.Owner, events: list[dict[str, str | int]]) -> dict
     }
 
 
+def _production_budgets(owner: tls.Owner) -> dict[str, int | None]:
+    """Actual configured policy, independent of measurement/acceptance claims."""
+    return {
+        "operation_timeout_ns": owner.operation_ns,
+        "retirement_timeout_ns": owner.retirement_ns,
+    }
+
+
 def _save_cancel_report(
     cancelling: tls._Job,
     socket_facts: dict[str, int] | None,
     observations: dict[str, object],
+    owner: tls.Owner,
 ) -> None:
     status = cancelling.wait_status
     require(
@@ -445,7 +454,7 @@ def _save_cancel_report(
         "root_tls_absent": True,
         "observations": observations,
         "terminal_mono_ns": kernel.NativeClock.mono_ns(),
-        "production_budgets": None,
+        "production_budgets": _production_budgets(owner),
     }
     _write_new(CANCEL_REPORT, json.dumps(report, separators=(",", ":")).encode("ascii"), 0o400)
 
@@ -516,18 +525,18 @@ def owner_role(*, cancel_inflight: bool = False) -> int:
             watchdog_poll_s=None,
         )
         require(not tls.ROOT.exists(), "FRESH_ROOT_TLS_REQUIRED")
-        unqualified = tls.Owner(kernel, supervisor)
+        unqualified = tls.Owner(
+            kernel, supervisor, operation_timeout_ns=None, retirement_timeout_ns=None
+        )
         unqualified.tick(clock.mono_ns(), clock.wall_ns(), stopping=False)
         require(
             not unqualified.qualified() and not unqualified.owns_job() and not tls.ROOT.exists(),
-            "DEFAULT_NONE_MUST_HOLD_BEFORE_EFFECTS",
+            "EXPLICIT_NONE_MUST_HOLD_BEFORE_EFFECTS",
         )
         unqualified.close()
         owner = tls.Owner(
             kernel,
             supervisor,
-            operation_timeout_ns=WAIT_NS,
-            retirement_timeout_ns=WAIT_NS,
             observe=partial(_observe, observations),
         )
         supervisor.bind_portal_tls(owner)
@@ -550,7 +559,9 @@ def owner_role(*, cancel_inflight: bool = False) -> int:
             "ORIGINAL_OWNER_CLEANUP_UNCONFIRMED",
         )
         if cancelling is not None:
-            _save_cancel_report(cancelling, socket_facts, _timing_report(owner, observations))
+            _save_cancel_report(
+                cancelling, socket_facts, _timing_report(owner, observations), owner
+            )
             return 0
         current = tls.current_generation(kernel, clock)
         if current is None:
@@ -558,7 +569,7 @@ def owner_role(*, cancel_inflight: bool = False) -> int:
         _, info = current
         report = {
             "scope": "verified-bound-native-mechanism-only",
-            "default_none_held": True,
+            "explicit_none_held": True,
             "original_supervisor_watch": True,
             "owner_cleanup_complete": True,
             "generation": current[0],
@@ -569,7 +580,7 @@ def owner_role(*, cancel_inflight: bool = False) -> int:
             "caps": caps,
             "calendar_not_elapsed": True,
             "observations": _timing_report(owner, observations),
-            "production_budgets": None,
+            "production_budgets": _production_budgets(owner),
             "installed_image_accepted": False,
         }
         _write_new(OWNER_REPORT, json.dumps(report, separators=(",", ":")).encode("ascii"), 0o400)
@@ -901,7 +912,7 @@ def run_controls(custody: Any) -> dict[str, object]:  # noqa: PLR0915 -- Protect
             "portal_original_watch_restart": True,
             "actual_https_leaf_sha256": first_leaf,
             "owner": owner_report,
-            "production_budgets": None,
+            "production_budgets": owner_report["production_budgets"],
             "installed_image_accepted": False,
             "native_renewal_calendar_accepted": False,
             "native_inflight_cancel_accepted": False,

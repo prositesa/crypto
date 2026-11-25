@@ -203,6 +203,13 @@ followed automatically while other ready work continues; it is not a stop reques
    SOURCE7-DELIVERY0f600011 and originalPG0/B32A2/archive24e6bade are published.
    Original A1s remain source-bound, not a complete current B+A qualification.
    Owner HYG beforeproof5baf8776 remains matched on33136 and unadopted.
+   Actual native TTL control was then attempted independently on737/test2:
+   INFRA/UNQUALIFIED, receipt3/sourceheld, archive9e6b1bfa/resultd02689b0.
+   Attestd failed required L atfixture3829 after accepted R; runner/TTL900 did
+   not start and internal child cause is unrecorded. CleanupUNCONFIRMED holds
+   test2/run28065dcd/dev27ino36966953/frozen. No retry/nextcomposed or extraSSH
+   followed. Bounded diagnostic SOURCE3 is explicitly leased db90 byP6; guarded
+   case-specific public observation/review/actualfacts must precede disposition.
    Real900s
    TTL source proposalb5f10085/parent4775133f was explicitly released and
    contextually adopted at actual24aff872 from5f after claim/sync. Actual

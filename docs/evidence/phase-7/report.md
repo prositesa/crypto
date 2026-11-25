@@ -85,6 +85,23 @@ qualifying B+A or native acceptance follows from the join. The owner's current
 HYG input proof `5baf8776` confirms the prepared overlay's before contexts still
 match33136; adoption/release by its owner remains outstanding.
 
+The independent original native TTL diagnostic was actually attempted on exact
+737/test2 as `DIAG-P7-SIGNIN-TTL-7376895-TEST2-20261125`. Applicability576e0688
+and Root parent1071170e verify73 actual source inputs and retained x86 mechanism
+scope; the original live preconditions admitted. The terminal result is
+**INFRA/UNQUALIFIED**, receipt exit3 with PROVEN_CLEAN_AND_UNCHANGED source/index.
+At fixture3829, attestd's report byte was not the required `L` after its preceding
+R+guarded_ns handshake. The actual byte and internal child exit cause were not
+recorded. Runner and real TTL900 did not start. The child exception/os._exit path
+needs bounded non-secret diagnostics; no backend cause is inferred.
+Original archive `9e6b1bfa` and result `d02689b0` preserve all canonical Root-role
+logs/courier/receipt. Cleanup returned ROOT_ROLE_CLEANUP_UNCONFIRMED: test2 run
+`--role-28065dcd445a89c8064e3ddf842a396e`, stagingdev27/ino36966953 and the frozen
+input remain HELD. No retry, next composed case, extra SSH/census/load observation,
+signal or manual cleanup followed. Guarded disposition and a bounded diagnostic
+source lease were requested from the P6 owner. The prepared composed successor
+remains UNRUN until terminal verified cleanup and repaired-input admission.
+
 Read-only intersection audit `82a519b1`/ZIP5b920431/5CRC members proves B31 reaches
 all HYG8: six producers through the original architecture scan and two tests
 through service. All eight before pins, seven causal ASTs and the hygiene rule

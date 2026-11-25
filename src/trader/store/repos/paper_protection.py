@@ -12,6 +12,7 @@ from bisect import bisect_right
 from dataclasses import dataclass, replace
 from decimal import Decimal
 from fractions import Fraction
+from functools import lru_cache
 from hashlib import sha256
 from heapq import heappop, heappush
 from typing import TYPE_CHECKING, Any, Literal, cast
@@ -672,13 +673,19 @@ def check_checkpoint(
     return origin
 
 
+@lru_cache(maxsize=1)
+def _cover_schema(kind: type[object]) -> TypeAdapter[object]:
+    """Reuse only schema compilation; every caller selects its kind and parses anew."""
+    return TypeAdapter(kind)
+
+
 def _checkpoint_image(
     paper: PaperRepository, writer: WriterConnection, raw: bytes
 ) -> _CheckpointImage:
     """Decode only after the defining Source authenticates the original Cover kind."""
     writer.check_read_budget()
     kind = protection_cover_kind(paper)
-    adapter = TypeAdapter(kind)
+    adapter = _cover_schema(kind)
     cover = adapter.validate_json(raw, strict=True)
     image = loads_strict(raw)
     if (

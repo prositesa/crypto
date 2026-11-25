@@ -2775,3 +2775,8 @@ The actual filled child reached durable QUERY ACK, then a test observer failed b
 ### P5-CURRENT-CONTRACT-BEFORE-RESTING-TIF-CHANGE-20261125
 
 Root incorrectly recalled GTC noncross rejection from an older summary while requesting an unnecessary GTX fixture supplement. The author read the actual current function, whose final returnTrue permits it. Root canceled the supplement before any write/static/runtime; preserve the original accepted GTC case. Contextual adoption now records actual current contract/source hash and unchanged old-definition AST, while new financial enum fields/expected codes use their independently read wire literals to satisfy the existing oracle guard. Do not generate new fixture work from memory of an older branch.
+
+
+### P5-DYNAMIC-COVER-SCHEMA-COMPILATION-ONLY-20261125
+
+After fixed schema compiler reuse the current native witness still failed and current postfailure original deadline was already past. The remaining dynamic Cover decoder rebuilt its compiler each call. Retain original per-call Source kind selection, actual budgets and every fresh strict raw parse/canonical dump/check; bound only compiler reuse by the ordinary type key, maximum one. This is neither permission nor parsed financial DATA, and no actual Source/row/result/currentness is cached. Invert the helper/import/call to exact original module AST. Inclusive function timings do not isolate this saving, and neither a narrow review nor old-profile timing closes the original native5s/6s requirement.

@@ -25,6 +25,7 @@ from tests.unit.service import test_native_paper_inputs as input_cases
 from tests.unit.service import test_native_paper_order_records as actor_cases
 from trader.adapters.base.transport import httpx2_transport, stdlib_transport
 from trader.adapters.base.transport.wire import prepare_request
+from trader.execution import dispatch as native_dispatch
 from trader.execution.engine import ExecStatus
 from trader.execution.settings_writes import SettingsVerdict
 from trader.marketdata.events import MarketEventKind
@@ -51,6 +52,7 @@ if TYPE_CHECKING:
     from tests.unit.service.test_native_paper_initial_state import InitialInputs
     from trader.adapters.base.transport.model import HttpRequest, TransportSettings
     from trader.adapters.base.transport.wire import PreparedRequest
+    from trader.execution.dispatch import NativeResult, NativeWrite
     from trader.marketdata.events import EventSubscription
     from trader.risk.native_paper import NativePaperMachineSnapshot
     from trader.store.repos.paper import _NativeFlatHistory
@@ -61,6 +63,8 @@ if TYPE_CHECKING:
     from trader_domain.exec_journal import DispatchRecord
     from trader_domain.exec_machine import OrderRecord
     from trader_domain.risk_ports import GateAnswer
+    from trader_domain.venue_ports import DispatchToken, VenueWrites
+    from trader_domain.venue_write_binding import WriteOperation
 
 MAX_HTTP_OBSERVATIONS = 4096
 CONCURRENT_DISPATCHES = 20  # PLAN E11: twenty identical concurrent intents.
@@ -72,6 +76,7 @@ CAMPAIGN_EVENT_QUEUE = 128
 def _original_fault_trace(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
     """Expose an actual collection exception before its unchanged public fault verdict."""
     original = RiskEngine._evaluate_fault
+    original_write = native_dispatch._write
 
     def observed(engine: RiskEngine, intent: TradeIntent, stage: str) -> GateAnswer:
         failure = sys.exception()
@@ -79,8 +84,23 @@ def _original_fault_trace(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
             traceback.print_exception(failure, limit=30)
         return original(engine, intent, stage)
 
+    async def observed_write(
+        writes: VenueWrites,
+        operation: WriteOperation,
+        token: DispatchToken,
+        command: NativeWrite,
+        deadline_ns: int,
+    ) -> NativeResult:
+        try:
+            return await original_write(writes, operation, token, command, deadline_ns)
+        except Exception:
+            if token.key.purpose is DispatchPurpose.CANCEL_ENTRY:
+                traceback.print_exc(limit=30)
+            raise
+
     with monkeypatch.context() as faults:
         faults.setattr(RiskEngine, "_evaluate_fault", observed)
+        faults.setattr(native_dispatch, "_write", observed_write)
         yield
 
 

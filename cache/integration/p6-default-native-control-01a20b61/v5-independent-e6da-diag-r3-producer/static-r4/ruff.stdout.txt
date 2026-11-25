@@ -1,0 +1,12 @@
+magic-value-comparison: Magic value used in comparison, consider replacing `2` with a constant variable
+   --> .cache\integration\p6-default-native-control-01a20b61\v5-independent-e6da-diag-r3-producer\native_courier.py:111:35
+    |
+109 |     for name, source in files.items():
+110 |         relative = source.relative_to(native_root)
+111 |         if len(relative.parts) != 2 or not relative.parts[0].startswith("run-"):
+    |                                   ^
+112 |             continue
+113 |         if relative.name not in allowed:
+    |
+
+Found 1 error.

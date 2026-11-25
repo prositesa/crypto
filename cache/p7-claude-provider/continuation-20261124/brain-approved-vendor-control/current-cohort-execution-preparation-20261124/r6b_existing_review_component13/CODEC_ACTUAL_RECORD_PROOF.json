@@ -1,0 +1,38 @@
+{
+  "scope": "CACHE developer JSON/Git-admission codec only; no product imports/tests, main/PLAN/execute, qualifier run, native or SSH",
+  "controls": [
+    {
+      "kind": "positive_existing_actual_component_review_codec",
+      "record": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-p5-final-integration-01a20b61\\actual-v1\\independent-context-review-c5933442.json",
+      "sha256": "85860e4da35a17abff45a3796133b8e802f0545482200f9d53d1313f00ab973b",
+      "head": "a7300bcf79398162ae9bd8bac1044736d1ebcb3c",
+      "tree": "afeb2b84f2418df553762948d85c1c93b46c800f",
+      "original_record_returned_unmodified": true,
+      "result": "APPLICABLE_SCOPED_SOURCE_COMPONENT_ONLY_NOT_READY_NO_B_A"
+    },
+    {
+      "kind": "unknown_review_digest_refused_before_read",
+      "result": "REFUSED",
+      "reason": "unread review bytes differ from the actual published SAME context contract"
+    },
+    {
+      "kind": "actual_cbb_wrong_prepared_head",
+      "result": "REFUSED",
+      "reason": "prepared source applicability differs; read actual new source/context delta"
+    },
+    {
+      "kind": "actual_CBB_99_GREEN_wrong_current_head",
+      "result": "REFUSED",
+      "reason": "actual exact-head official x86 B is not GREEN"
+    },
+    {
+      "kind": "actual_full_normal_static_not_qualifying_B",
+      "result": "REFUSED",
+      "reason": "actual exact-head official x86 B is not GREEN"
+    }
+  ],
+  "current_actual_execution_readiness": "NOT_READY: no actual exact prepared-head qualifying B and selected requiredA delivery",
+  "no_fabricated_record_certificate_ready_or_new_authority": true,
+  "final_source_sha256": "fc65bacd8d72634a7d9f70c1c765bd6b045ef6bd927a1e6f0de9a33eefde1324",
+  "final_positive_actual_record_read": "REPLAYED_ON_FINAL_CONSTANT_ONLY_STYLE_FIX"
+}

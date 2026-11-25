@@ -1,0 +1,46 @@
+--- a/src/trader/store/repos/paper_risk.py
++++ b/src/trader/store/repos/paper_risk.py
+@@ -58,7 +58,6 @@
+     apply_evidence,
+ )
+ from trader_domain.exec_plan import PlanFacts
+-from trader_domain.financial_job_scope import once_by_bytes_detached
+ from trader_domain.guard_wire import GateEffect, WriteRequest, decode
+ from trader_domain.outcomes import ClassifiedOutcome, OutcomeClass
+ from trader_domain.paper_config import (
+@@ -405,30 +404,11 @@
+ 
+     @classmethod
+     def from_bytes(cls, data: bytes) -> Self:
+-        # Preserve normal subclass decoding; the cache is for this base DATA codec only.
+-        if cls is not PaperRiskEvent:
+-            return _paper_risk_event_from_bytes_full(cls, data)
+-
+-        def parse(kind: type[Self] = cls) -> Self:
+-            return _paper_risk_event_from_bytes_full(kind, data)
+-
+-        def detach(value: Self) -> Self:
+-            return value.model_copy(deep=True)
+-
+-        return once_by_bytes_detached(
+-            "paper_risk.PaperRiskEvent.from_bytes",
+-            data,
+-            parse,
+-            detach,
+-        )
+-
+-
+-def _paper_risk_event_from_bytes_full[T: PaperRiskEvent](cls: type[T], data: bytes) -> T:
+-    value = cls.model_validate_json(data, strict=True)
+-    # The strict boundary already ran every semantic check; retain its exact canonical form.
+-    if canonical_bytes(value.model_dump(mode="json")) != data:
+-        raise ValueError("PAPER_RISK_EVENT_CANONICAL_BYTES_REQUIRED")
+-    return value
++        value = cls.model_validate_json(data, strict=True)
++        # The strict boundary already ran every semantic check; retain its exact canonical form.
++        if canonical_bytes(value.model_dump(mode="json")) != data:
++            raise ValueError("PAPER_RISK_EVENT_CANONICAL_BYTES_REQUIRED")
++        return value
+ 
+ 
+ class _SettingAuditData(BaseModel):

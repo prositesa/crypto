@@ -1,0 +1,38 @@
+{
+  "R2_first_two_findings": "Source-fixed: thread is non-daemon, closed follows confirmed normal join, interruption/unknown remains retryable; first error/existing cause and later metadata failures retained. Runtime tool controls are owner work, no native/extra source gate.",
+  "R2_reviewed_runner_sha256": "298115c3a3fee368159614fbde093a939f4db7aa61e95ba9f193b7891f28f355",
+  "audit_precision": "Earlier complete-batch/no-other-finding statements covered the read wrappers but missed this final actual-producer path cross-check. Corrected here before effects; all prior records remain immutable.",
+  "execution_or_acceptance_grant": false,
+  "new_finding": {
+    "actual_producer": {
+      "actual_log_root": "canonical-common-workspace/.cache/linux-gate/LABEL/run-NNNN",
+      "caller": "router_role_main uses new_run_directory(label,_root_role_cache()/linux-gate)",
+      "definition": "Resolve actual Git common .git and return common.parent/.cache",
+      "function": "scripts/linux_gate.py::_root_role_cache",
+      "source_head": "e6da23e7697c4a26d212c474536696e50880c976"
+    },
+    "boundary": "Actual installed-role Gate logs differ from ordinary pytest logs.",
+    "bounded_fix": "Bind the actual original producer root/current fresh label before effects; require its label directory absent before job. Use that exact root for stage observation and one-summary lookup. Preserve original terminal codec and collect only original q.collected_logs-selected raw logs into an owned output subtree with byte/source-unchanged proof before original q.archive_logs. Do not alter shared tools, rewrite raw summaries, copy protected payload/bootstrap content or delete canonical shared cache.",
+    "first_failure": "After an actual native job, the summary lookup can fail and original canonical summary/source-guard/root-role logs are omitted from the nominal archive; during is always unobserved. This is source-provable and caught before any native launch, not an observed native-profile failure.",
+    "id": "V5-P2-ORIGINAL-PRODUCER-PATH",
+    "mismatched_consumers": [
+      "native_courier._one_summary(frozen,label) scans frozen/.cache/linux-gate/LABEL",
+      "LoadOwner._during scans the same frozen-only root-role.log path",
+      "qualify.archive_logs collects output plus frozen/.cache/linux-gate/LABEL, not the canonical Root-case log root"
+    ],
+    "priority": "P2",
+    "receipt_input_evidence": "Read original run_with_receipt.Popen259-264: current frozen cwd and stdout/stderr files, no env/cache redirection. V3 manual worktree creation adds no junction/cache adapter."
+  },
+  "next": "Same writer bounded producer-path correction; re-read only actual changed workflow/context and tool controls, no product source31/130 replay or new reviewer.",
+  "prior_open_record_sha256": "7844a87c57ca57768a1341be9a52013393664d2e86ad9669c6d6e31313669e9a",
+  "recorded_at_utc": "2026-11-25T04:10:30.826278+00:00",
+  "retained_sound_scope": [
+    "Original fixed argv/test/core-trade-portal/180/profile/hash/census/CLEAN and actual component130 readiness remain unchanged.",
+    "V5 run differs from V3 only by an intentional nonzero-receipt fail-fast guard before later summary I/O; fixed_arguments exact. Do not claim complete run AST identity.",
+    "R2 native_courier0631 differs from R1c6af only by owned evidence AREA path. readycc579/bindingsc576/timingbce4 held."
+  ],
+  "reviewer": "/root/p6_integrated_review",
+  "reviewer_runtime_native_SSH_product_imports_edits": 0,
+  "same_review": true,
+  "status": "V5_R2_FIRST_TWO_FIXED_PRODUCER_PATH_OPEN"
+}

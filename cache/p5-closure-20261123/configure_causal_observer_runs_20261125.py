@@ -16,6 +16,7 @@ BASE, union_area, directory_prefix, label_prefix = {
     '--causal-observers': ('b2dcca8b125512ed1844d5137e17462aa21d1b25', 'causal-observers-20261125', 'p5-causal-observer-runs-', 'DIAG-P5-CAUSE-'),
     '--measured-repairs': ('d62a92644cfe9334328df94a4fc113c4ca1370a4', 'measured-runtime-causes-20261125', 'p5-measured-cause-runs-', 'DIAG-P5-FIX-'),
     '--guard-codec-reservation': ('22efb1970c3c6df26115e9d6c6c47eb36cdd56b4', 'guard-codec-reservation-20261125', 'p5-codec-lineage-runs-', 'DIAG-P5-CODEC-'),
+    '--detached-risk-event': ('16306fc69b19a43222b1784994d81c602e12b785', 'detached-risk-event-20261125', 'p5-detached-event-runs-', 'DIAG-P5-EVENT-'),
 }[mode]
 spec = importlib.util.spec_from_file_location('causal_config_git', R / '.cache/p5-closure-20261123/checked_git_evidence.py')
 g = importlib.util.module_from_spec(spec)

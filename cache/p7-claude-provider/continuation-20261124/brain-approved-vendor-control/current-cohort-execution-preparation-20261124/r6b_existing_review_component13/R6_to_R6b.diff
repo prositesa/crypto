@@ -1,0 +1,292 @@
+--- r6_current13_admission/run_approved_native.py
++++ r6b_existing_review_component13/run_approved_native.py
+@@ -69,6 +69,38 @@
+ CURRENT_REVIEW_SHA = "85860e4da35a17abff45a3796133b8e802f0545482200f9d53d1313f00ab973b"
+ CURRENT_REVIEW_HEAD = "c5933442f8b356c61652927e8dc1d6df5204de99"
+ CURRENT_REVIEW_TREE = "56780093a8f1d5b71975b69339eb937ad0537c44"
++
++OBSERVED_TREE = "afeb2b84f2418df553762948d85c1c93b46c800f"
++ACTUAL31_SHA = "31bd616dc92b6a01d88e10e93d98735d95d2dab63c6047ea03eed494b2fe9a2d"
++ACTUAL34_SHA = "24e5621548b49881c1b32155124a025f823006da3140b685f0e03a7f93f6b54f"
++ACTUAL34_HEAD = "cbb989809095b26db73045fee5e2ad928f3392a9"
++CSR_ISSUER_SHA = "0f5eb03fc6709b53981843f4ec8317f784fdde64eb1dac5b9e034cb40a294b35"
++APPLICABILITY_SHA = "44ceac6164a7f948a74961b270b991f302cfdea060d78170583b723ef38f0479"
++LEGACY_B21_SPEC = {
++    "path": str(
++        CANON
++        / ".cache/integration/p6-phase-join-01a20b61"
++        / "returned-default-join-v1/independent-context-review-84e3.json"
++    ),
++    "sha256": "b21a59195d83e64e6e7043d1e82fa13ae1688d213e0a4f83c669b02333cae97c",
++}
++ACTUAL31_SPEC = {
++    "path": str(
++        CANON
++        / ".cache/p7-claude-provider/continuation-20261124"
++        / "b6-ttl-actual-adoption-01a20b62/independent-integrated-review-24aff.json"
++    ),
++    "sha256": ACTUAL31_SHA,
++}
++ACTUAL34_SPEC = {
++    "path": str(
++        CANON
++        / ".cache/integration/p6-phase-join-01a20b61"
++        / "primary-runtime-final-join-v1/independent-integrated-review-cbb98980.json"
++    ),
++    "sha256": ACTUAL34_SHA,
++}
++
+ 
+ E0_HEAD = "e0c10669109c7e1dc6a8dc187b2ff7910f46bac0"
+ E0_LABEL = "DIAG-P7-NATIVE55-E0C1-TEST2-20261124"
+@@ -219,16 +251,10 @@
+ 
+ 
+ def current_review_context(spec: dict[str, Any]) -> dict[str, Any]:
+-    """Read the actual current SAME producer; this is not a Source0 disposition.
+-
+-    Unknown producer bytes must be read by their owner before any new codec is
+-    added. In particular, a generic CLOSED0 token or a supplied True field does
+-    not turn this scoped record into accepted approved-case applicability.
+-    """
++    """Read the actual SAME context record, without granting whole-source closure."""
+     require(
+         spec.get("sha256") == CURRENT_REVIEW_SHA,
+-        "NOT_READY: current Source0 producer contract is unpublished/unread; "
+-        "unknown review bytes cannot authorize the component",
++        "unread review bytes differ from the actual published SAME context contract",
+     )
+     _, body = pinned(spec)
+     require(
+@@ -265,25 +291,148 @@
+     return body  # Preserve the original owner body; no synthesized approval.
+ 
+ 
++def existing_review_lineage() -> tuple[dict[str, Any], dict[str, Any]]:
++    """Read accepted b21 inheritance plus actual31/34; never synthesize a grant."""
++    legacy = legacy_4c_cohort_review(
++        LEGACY_B21_SPEC,
++        "4c2399027f0b965601146b8a547e6bbeddbb40fd",
++        "e0c208a4597ad8a13b8fafb3a07f2a096d94cfa3",
++    )
++    inherited = legacy["DEFAULT9_exact_previous_source0"]
++    require(
++        legacy["acceptance"]["actual_current_component_source0"] is True
++        and legacy["new_contextual_findings"] == []
++        and inherited["all9_byte_identical_actual_current"] is True
++        and inherited["source17_src_deploy_current_c7f2_Kernel_IMAGE_None_budgets_held"] is True,
++        "original b21 component/Source17 inheritance differs",
++    )
++    _, baseline = pinned({"path": inherited["review_path"], "sha256": inherited["review_sha256"]})
++    _, reviewed31 = pinned(ACTUAL31_SPEC)
++    _, reviewed34 = pinned(ACTUAL34_SPEC)
++    for reviewed in (baseline, reviewed31, reviewed34):
++        require(reviewed.get("reviewer") == "/root/p6_integrated_review", "SAME reviewer differs")
++    require(
++        reviewed31.get("actual_source_closed0") is True
++        and reviewed31.get("findings") == []
++        and reviewed31.get("open_source_findings_in_this_scope") == 0
++        and reviewed31["actual_source"]["head"] == "24aff872867c54de2dac716a019acb1b28ce0272"
++        and reviewed31["actual_ordinary_join"]["head"]
++        == "17bf27b677050d2cad122af024bd452a0dfe43f0",
++        "actual source31 scoped disposition/context differs",
++    )
++    require(
++        reviewed34.get("actual_source_closed0_in_stated_scope") is True
++        and reviewed34.get("findings") == []
++        and reviewed34.get("open_source_findings_in_stated_scope") == 0
++        and reviewed34["final_actual"]["head"] == ACTUAL34_HEAD
++        and reviewed34["final_actual"]["tree"] == "2187fd68860a2c5dca14140b00c119d2c134cfd2"
++        and reviewed34["review_continuity"]["prior_actual31_review_sha256"] == ACTUAL31_SHA,
++        "actual source34 scoped disposition/retained31 differs",
++    )
++    actual34_pins = {row["path"]: row["sha256"] for row in reviewed34["final_actual"]["pins"]}
++    for name in (
++        "scripts/linux_gate.py",
++        "scripts/linux_si9_root_control.py",
++        "deploy/router/brain_spawn_helper.py",
++    ):
++        require(actual34_pins.get(name) == CONTRACT_PINS[name], "actual changed13 review differs")
++    return baseline, reviewed31
++
++
++def source_applicability_witness(
++    baseline: dict[str, Any], reviewed31: dict[str, Any], context: dict[str, Any]
++) -> None:
++    """Bind real Git bytes to published coverage; this DATA is not a certificate."""
++    _, witness = pinned(
++        {"path": str(AREA / "SOURCE_APPLICABILITY.json"), "sha256": APPLICABILITY_SHA}
++    )
++    require(
++        witness.get("head") == OBSERVED_HEAD and witness.get("tree") == OBSERVED_TREE,
++        "prepared applicability head/tree differs",
++    )
++    rows = witness["component13"]
++    require(
++        len(rows) == len(CONTRACT_PINS) and {row["path"] for row in rows} == set(CONTRACT_PINS),
++        "actual13 witness closure differs",
++    )
++    changed = {
++        "scripts/linux_gate.py",
++        "scripts/linux_si9_root_control.py",
++        "deploy/router/brain_spawn_helper.py",
++    }
++    for row in rows:
++        values = row["sha256_by_head"]
++        require(
++            all(
++                values[head] == CONTRACT_PINS[row["path"]]
++                for head in (ACTUAL34_HEAD, CURRENT_REVIEW_HEAD, OBSERVED_HEAD)
++            ),
++            "actual component13 review-to-delivery bytes differ",
++        )
++        old = values["4c2399027f0b965601146b8a547e6bbeddbb40fd"]
++        require(
++            (old != CONTRACT_PINS[row["path"]]) == (row["path"] in changed),
++            "actual ten-held/three-changed source relation differs",
++        )
++    pins31 = {row["path"]: row["sha256"] for row in reviewed31["actual_source"]["source31"]}
++    originals = baseline["adoption_context_proof"]["original_Source17_src_deploy_bytes_held"]
++    inherited = witness["inherited_Source17_rows"]
++    require(
++        len(inherited) == len(originals) and {row["path"] for row in inherited} == set(originals),
++        "inherited Source17 witness closure differs",
++    )
++    for row in inherited:
++        require(row["before_R5_sha256"] == originals[row["path"]], "original Source17 pin differs")
++        expected = originals[row["path"]] if row["held"] else pins31.get(row["path"])
++        require(row["current_sha256"] == expected, "changed Source17 input lacks actual31 coverage")
++    for row in witness["Source17_Harness_changed_paths"]:
++        require(
++            pins31.get(row["path"]) == row["current_sha256"],
++            "changed inherited package input lacks actual31 review",
++        )
++    changes = {
++        "scripts/linux_gate.py": CONTRACT_PINS["scripts/linux_gate.py"],
++        "scripts/linux_default_ca_control.py": context["final_actual"][
++            "actual_script_after_sha256"
++        ],
++        "tests/unit/service/default_ca_native_issuer.py": CSR_ISSUER_SHA,
++    }
++    for row in witness["inherited_DEFAULT9_H3_rows"]:
++        require(
++            row["prepared_sha256"] == changes.get(row["path"], row["reviewed84e_sha256"]),
++            "inherited default/static input change lacks published coverage",
++        )
++
++
+ def current_cohort_review(spec: dict[str, Any], head: str, tree: str) -> dict[str, Any]:
+-    """Closed unresolved predicate: there is no accepted current Source0 codec yet.
+-
+-    The old b21/84e->4c rule stays literal and cannot authorize another cohort.
+-    The actual 858 scoped record is readable, but says neither accepted current
+-    approved13 applicability nor exact-tested-head component Source0. This reader
+-    therefore has NO positive branch, even if a delivery supplies a True token.
+-    A future actual producer must be read and adopted by the same owner/reviewer;
+-    no authority schema or certificate is invented in this preparation.
++    """Apply existing SAME scoped source review to the measured current component.
++
++    The original b21 Source0 was component-scoped, not whole-phase closure.
++    Actual31/34 cover the changed inputs and 858 retains their exact source
++    context. Original exact-head full-preGate B/requiredA remain mandatory.
++    This prepared applicability is bounded to the real measured a730 HEAD/tree;
++    another source delta needs its actual input/context read, not a new format.
+     """
+-    if spec.get("sha256") == "b21a59195d83e64e6e7043d1e82fa13ae1688d213e0a4f83c669b02333cae97c":
+-        legacy_4c_cohort_review(spec, head, tree)
+-        raise RuntimeError("NOT_READY: legacy4c Source0 cannot authorize the current13 contract")
+-    current_review_context(spec)
+-    raise RuntimeError(
+-        "NOT_READY: CURRENT_COMPONENT_SOURCE0_CONTRACT_UNPUBLISHED; "
+-        "858 scoped context alone is insufficient; require actual same-integrated-review "
+-        "applicability bound to exact tested HEAD/tree and current13 before enabling a codec"
+-    )
++    require(
++        head == OBSERVED_HEAD and tree == OBSERVED_TREE,
++        "prepared source applicability differs; read actual new source/context delta",
++    )
++    context = current_review_context(spec)
++    baseline, reviewed31 = existing_review_lineage()
++    source_applicability_witness(baseline, reviewed31, context)
++    # The source17 producer's three-literal dependency fix was actually closed
++    # by this SAME record. None/HOLD production budgets are not an added gate.
++    require(
++        context["closed_dependency"]["disposition"]
++        == (
++            "CLOSED_SOURCE_DEPENDENCY on exact actualc593; "
++            "no native or courier execution acceptance."
++        )
++        and context["closed_dependency"]["source_inputs174_previous_SHA_verified_git_objects_held"]
++        is True,
++        "actual inherited bootstrap source dependency lacks published closure",
++    )
++    return context  # The original 858 body, not a legacy-shaped approval object.
+ 
+ 
+ def load_tool(path: Path, name: str) -> ModuleType:
+@@ -430,14 +579,10 @@
+         )
+     require(type(record.get("review")) is dict, "HELD: actual current SOURCE review required")
+     review = current_cohort_review(record["review"], head, source_id["tree"])
+-    source_holds = []
+-    if review["acceptance"]["actual_current_component_source0"] is not True:
+-        source_holds.append("ACTUAL_CURRENT_COMPONENT_SOURCE0_INCOMPLETE")
+-    if review["new_contextual_findings"]:
+-        source_holds.append("ACTUAL_CURRENT_CONTEXTUAL_FINDINGS")
+-    if type(record.get("x86_B")) is not dict:
+-        source_holds.append("MISSING_ACTUAL_CURRENT_GREEN_B_AND_REQUIRED_A_SELECTION")
+-    require(not source_holds, "HELD: " + "; ".join(source_holds))
++    require(
++        type(record.get("x86_B")) is dict,
++        "NOT_READY: MISSING_ACTUAL_CURRENT_GREEN_B_AND_REQUIRED_A_SELECTION",
++    )
+     # The review's historical runtime/native/static flags are not test permits.
+     # Official B/A must independently prove the actual same HEAD and selected scope.
+     b = x86_leg(q, record["x86_B"], head, base, "B")
+@@ -448,7 +593,19 @@
+         require(a["required"] == b["A_required"], "actual required A scope differs")
+     else:
+         require(record.get("x86_A") is None, "A is not selected; do not invent an A run")
+-    return source, head, {"source": source_id, "review": record["review"], "B": b, "A": a}
++    return (
++        source,
++        head,
++        {
++            "source": source_id,
++            "review": record["review"],
++            "review_scope": review["scope"],
++            "retained_actual31_sha256": ACTUAL31_SHA,
++            "retained_actual34_sha256": ACTUAL34_SHA,
++            "B": b,
++            "A": a,
++        },
++    )
+ 
+ 
+ def observe(gate: ModuleType, clock: Clock, output: Path, phase: str) -> dict[str, Any]:
+@@ -520,11 +677,6 @@
+                         *command,
+                     ],
+                     "held": [
+-                        "NOT_READY: current accepted component Source0 contract unpublished/unread",
+-                        (
+-                            "actual858 scoped review alone is insufficient; "
+-                            "no generic CLOSED0/True grant"
+-                        ),
+                         (
+                             "NOT_READY: real exact-tested-head official B/requiredA "
+                             "delivery not supplied"
+@@ -544,8 +696,11 @@
+                     "target": "test2",
+                     "execute": False,
+                     "current13_binding": CONTRACT_PINS,
+-                    "Source0_positive_codec_available": False,
+-                    "review_reader_scope": "actual858 context only; admission remains closed",
++                    "Source0_positive_codec_available": True,
++                    "review_reader_scope": (
++                        "existing b21/31bd/24e/858 component source applicability; "
++                        "B/A still mandatory"
++                    ),
+                 },
+                 indent=2,
+             )

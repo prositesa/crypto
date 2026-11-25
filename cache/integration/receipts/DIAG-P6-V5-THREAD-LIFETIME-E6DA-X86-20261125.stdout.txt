@@ -1,0 +1,6 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+WORKFLOW-V5-LIFETIME {"current": {"failed": 0, "passed": 2, "results": [{"name": "interrupted_join", "passed": true}, {"name": "secondary_write", "passed": true}]}, "original_R1": {"failed": 2, "passed": 0, "results": [{"error": "AssertionError: interrupted_join_published_retirement_before_confirmation", "name": "interrupted_join", "passed": false}, {"error": "AssertionError: metadata_write_failure_masked_the_original_observation", "name": "secondary_write", "passed": false}]}, "scope": "WORKFLOW_ONLY_REAL_THREAD_LIFETIMES_NO_PRODUCT_NATIVE_SSH"}
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-25T04:07:59.882309+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 61924, "steps": {"snapshot": {"exit": 0, "seconds": 96.6, "tail": "{\"files\": 2888, \"directories\": 213, \"skipped\": 0}", "files": 2888, "directories": 213, "skipped": 0}, "install": {"exit": 0, "seconds": 2.7, "tail": ""}, "run": {"exit": 0, "seconds": 0.3, "tail": ""}}}
+GREEN DIAG-P6-V5-THREAD-LIFETIME-E6DA-X86-20261125: run

@@ -1,0 +1,157 @@
+unformatted: File would be reformatted
+   --> C:\Users\NSDAA\CRYPTO\.cache\p7-claude-provider\continuation-20261124\brain-approved-vendor-control\current-cohort-execution-preparation-20261124\r6b_existing_review_component13\run_approved_native.py:79:17
+    |
+78  | LEGACY_B21_SPEC = {
+    -     "path": str(CANON / ".cache/integration/p6-phase-join-01a20b61"
+    -                 / "returned-default-join-v1/independent-context-review-84e3.json"),
+79  +     "path": str(
+80  +         CANON
+81  +         / ".cache/integration/p6-phase-join-01a20b61"
+82  +         / "returned-default-join-v1/independent-context-review-84e3.json"
+83  +     ),
+84  |     "sha256": "b21a59195d83e64e6e7043d1e82fa13ae1688d213e0a4f83c669b02333cae97c",
+85  | }
+86  | ACTUAL31_SPEC = {
+    -     "path": str(CANON / ".cache/p7-claude-provider/continuation-20261124"
+    -                 / "b6-ttl-actual-adoption-01a20b62/independent-integrated-review-24aff.json"),
+87  +     "path": str(
+88  +         CANON
+89  +         / ".cache/p7-claude-provider/continuation-20261124"
+90  +         / "b6-ttl-actual-adoption-01a20b62/independent-integrated-review-24aff.json"
+91  +     ),
+92  |     "sha256": ACTUAL31_SHA,
+93  | }
+94  | ACTUAL34_SPEC = {
+    -     "path": str(CANON / ".cache/integration/p6-phase-join-01a20b61"
+    -                 / "primary-runtime-final-join-v1/independent-integrated-review-cbb98980.json"),
+95  +     "path": str(
+96  +         CANON
+97  +         / ".cache/integration/p6-phase-join-01a20b61"
+98  +         / "primary-runtime-final-join-v1/independent-integrated-review-cbb98980.json"
+99  +     ),
+100 |     "sha256": ACTUAL34_SHA,
+--------------------------------------------------------------------------------
+331 |     actual34_pins = {row["path"]: row["sha256"] for row in reviewed34["final_actual"]["pins"]}
+    -     for name in ("scripts/linux_gate.py", "scripts/linux_si9_root_control.py",
+    -                  "deploy/router/brain_spawn_helper.py"):
+332 +     for name in (
+333 +         "scripts/linux_gate.py",
+334 +         "scripts/linux_si9_root_control.py",
+335 +         "deploy/router/brain_spawn_helper.py",
+336 +     ):
+337 |         require(actual34_pins.get(name) == CONTRACT_PINS[name], "actual changed13 review differs")
+--------------------------------------------------------------------------------
+344 |     """Bind real Git bytes to published coverage; this DATA is not a certificate."""
+    -     _, witness = pinned({"path": str(AREA / "SOURCE_APPLICABILITY.json"),
+    -                          "sha256": APPLICABILITY_SHA})
+    -     require(witness.get("head") == OBSERVED_HEAD and witness.get("tree") == OBSERVED_TREE,
+    -             "prepared applicability head/tree differs")
+345 +     _, witness = pinned(
+346 +         {"path": str(AREA / "SOURCE_APPLICABILITY.json"), "sha256": APPLICABILITY_SHA}
+347 +     )
+348 +     require(
+349 +         witness.get("head") == OBSERVED_HEAD and witness.get("tree") == OBSERVED_TREE,
+350 +         "prepared applicability head/tree differs",
+351 +     )
+352 |     rows = witness["component13"]
+    -     require(len(rows) == 13 and {row["path"] for row in rows} == set(CONTRACT_PINS),
+    -             "actual13 witness closure differs")
+    -     changed = {"scripts/linux_gate.py", "scripts/linux_si9_root_control.py",
+    -                "deploy/router/brain_spawn_helper.py"}
+353 +     require(
+354 +         len(rows) == 13 and {row["path"] for row in rows} == set(CONTRACT_PINS),
+355 +         "actual13 witness closure differs",
+356 +     )
+357 +     changed = {
+358 +         "scripts/linux_gate.py",
+359 +         "scripts/linux_si9_root_control.py",
+360 +         "deploy/router/brain_spawn_helper.py",
+361 +     }
+362 |     for row in rows:
+363 |         values = row["sha256_by_head"]
+    -         require(all(values[head] == CONTRACT_PINS[row["path"]]
+    -                     for head in (ACTUAL34_HEAD, CURRENT_REVIEW_HEAD, OBSERVED_HEAD)),
+    -                 "actual component13 review-to-delivery bytes differ")
+364 +         require(
+365 +             all(
+366 +                 values[head] == CONTRACT_PINS[row["path"]]
+367 +                 for head in (ACTUAL34_HEAD, CURRENT_REVIEW_HEAD, OBSERVED_HEAD)
+368 +             ),
+369 +             "actual component13 review-to-delivery bytes differ",
+370 +         )
+371 |         old = values["4c2399027f0b965601146b8a547e6bbeddbb40fd"]
+    -         require((old != CONTRACT_PINS[row["path"]]) == (row["path"] in changed),
+    -                 "actual ten-held/three-changed source relation differs")
+372 +         require(
+373 +             (old != CONTRACT_PINS[row["path"]]) == (row["path"] in changed),
+374 +             "actual ten-held/three-changed source relation differs",
+375 +         )
+376 |     pins31 = {row["path"]: row["sha256"] for row in reviewed31["actual_source"]["source31"]}
+377 |     originals = baseline["adoption_context_proof"]["original_Source17_src_deploy_bytes_held"]
+378 |     inherited = witness["inherited_Source17_rows"]
+    -     require(len(inherited) == len(originals) and {row["path"] for row in inherited} == set(originals),
+    -             "inherited Source17 witness closure differs")
+379 +     require(
+380 +         len(inherited) == len(originals) and {row["path"] for row in inherited} == set(originals),
+381 +         "inherited Source17 witness closure differs",
+382 +     )
+383 |     for row in inherited:
+--------------------------------------------------------------------------------
+387 |     for row in witness["Source17_Harness_changed_paths"]:
+    -         require(pins31.get(row["path"]) == row["current_sha256"],
+    -                 "changed inherited package input lacks actual31 review")
+388 +         require(
+389 +             pins31.get(row["path"]) == row["current_sha256"],
+390 +             "changed inherited package input lacks actual31 review",
+391 +         )
+392 |     changes = {
+393 |         "scripts/linux_gate.py": CONTRACT_PINS["scripts/linux_gate.py"],
+    -         "scripts/linux_default_ca_control.py": context["final_actual"]["actual_script_after_sha256"],
+    -         "tests/unit/service/default_ca_native_issuer.py":
+    -         "0f5eb03fc6709b53981843f4ec8317f784fdde64eb1dac5b9e034cb40a294b35",
+394 +         "scripts/linux_default_ca_control.py": context["final_actual"][
+395 +             "actual_script_after_sha256"
+396 +         ],
+397 +         "tests/unit/service/default_ca_native_issuer.py": "0f5eb03fc6709b53981843f4ec8317f784fdde64eb1dac5b9e034cb40a294b35",
+398 |     }
+399 |     for row in witness["inherited_DEFAULT9_H3_rows"]:
+    -         require(row["prepared_sha256"] == changes.get(row["path"], row["reviewed84e_sha256"]),
+    -                 "inherited default/static input change lacks published coverage")
+400 +         require(
+401 +             row["prepared_sha256"] == changes.get(row["path"], row["reviewed84e_sha256"]),
+402 +             "inherited default/static input change lacks published coverage",
+403 +         )
+404 |
+--------------------------------------------------------------------------------
+414 |     """
+    -     require(head == OBSERVED_HEAD and tree == OBSERVED_TREE,
+    -             "prepared source applicability differs; read actual new source/context delta")
+415 +     require(
+416 +         head == OBSERVED_HEAD and tree == OBSERVED_TREE,
+417 +         "prepared source applicability differs; read actual new source/context delta",
+418 +     )
+419 |     context = current_review_context(spec)
+--------------------------------------------------------------------------------
+591 |         require(record.get("x86_A") is None, "A is not selected; do not invent an A run")
+    -     return source, head, {
+    -         "source": source_id, "review": record["review"], "review_scope": review["scope"],
+    -         "retained_actual31_sha256": ACTUAL31_SHA, "retained_actual34_sha256": ACTUAL34_SHA,
+    -         "B": b, "A": a,
+    -     }
+592 +     return (
+593 +         source,
+594 +         head,
+595 +         {
+596 +             "source": source_id,
+597 +             "review": record["review"],
+598 +             "review_scope": review["scope"],
+599 +             "retained_actual31_sha256": ACTUAL31_SHA,
+600 +             "retained_actual34_sha256": ACTUAL34_SHA,
+601 +             "B": b,
+602 +             "A": a,
+603 +         },
+604 +     )
+605 |
+    |
+
+1 file would be reformatted

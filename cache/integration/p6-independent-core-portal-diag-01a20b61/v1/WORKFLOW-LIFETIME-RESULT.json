@@ -1,0 +1,52 @@
+{
+ "status": "ACTUAL_LINUX_WORKFLOW_LIFETIME_CURRENT2PASS_ORIGINAL_R1_CAUSAL2FAIL",
+ "head": "e6da23e7697c4a26d212c474536696e50880c976",
+ "label": "DIAG-P6-V5-THREAD-LIFETIME-E6DA-X86-20261125",
+ "actual_control_report": {
+  "current": {
+   "failed": 0,
+   "passed": 2,
+   "results": [
+    {
+     "name": "interrupted_join",
+     "passed": true
+    },
+    {
+     "name": "secondary_write",
+     "passed": true
+    }
+   ]
+  },
+  "original_R1": {
+   "failed": 2,
+   "passed": 0,
+   "results": [
+    {
+     "error": "AssertionError: interrupted_join_published_retirement_before_confirmation",
+     "name": "interrupted_join",
+     "passed": false
+    },
+    {
+     "error": "AssertionError: metadata_write_failure_masked_the_original_observation",
+     "name": "secondary_write",
+     "passed": false
+    }
+   ]
+  },
+  "scope": "WORKFLOW_ONLY_REAL_THREAD_LIFETIMES_NO_PRODUCT_NATIVE_SSH"
+ },
+ "source_module_SHA256": {
+  "selfcheck.py": "d99ab3bbb1e9d21f46e9b597a1a608ddf224f0ef13ec4e6eabff585c719c2005",
+  "run_current_diagnostic.py": "298115c3a3fee368159614fbde093a939f4db7aa61e95ba9f193b7891f28f355",
+  "run_current_diagnostic_r1.py": "464d7e1540dc8209ce87db5dea5b06ea3171ac9d38bcb17476410e028c84897f"
+ },
+ "original_receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\DIAG-P6-V5-THREAD-LIFETIME-E6DA-X86-20261125.json",
+ "original_receipt_sha256": "e6532c0587568ffb399077b0f094a8790013b4fa74862bddaf74f51f1c531dfc",
+ "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P6-V5-THREAD-LIFETIME-E6DA-X86-20261125.zip",
+ "archive_sha256": "c9cf8a2047e3bea2db64f50704828e1824bbeb3b295d4180bcf2020292804fb7",
+ "CRC_unique_members_all_bytes_verified": 8,
+ "source_identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "original_owned_freeze_removed": true,
+ "scope": "workflow own threads and real filesystem failure only; not product/native/whole qualification",
+ "product_tests_SSH_native_source_edits": false
+}

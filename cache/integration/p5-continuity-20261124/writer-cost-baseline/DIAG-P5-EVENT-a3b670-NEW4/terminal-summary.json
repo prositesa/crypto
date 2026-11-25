@@ -1,0 +1,40 @@
+{
+  "label": "DIAG-P5-EVENT-a3b670-NEW4",
+  "head": "a3b670eee484d97024a89e825953a0ad656b950a",
+  "verdict": "GREEN",
+  "findings": [],
+  "started_utc": "2026-11-25T04:11:56.903462+00:00",
+  "machine": "x86_64",
+  "python": "3.14.8",
+  "max_rss_kib": 336440,
+  "steps": {
+    "snapshot": {
+      "exit": 0,
+      "seconds": 89.0,
+      "tail": "{\"files\": 2700, \"directories\": 205, \"skipped\": 0}",
+      "files": 2700,
+      "directories": 205,
+      "skipped": 0
+    },
+    "install": {
+      "exit": 0,
+      "seconds": 2.2,
+      "tail": ""
+    },
+    "pytest-B": {
+      "exit": 0,
+      "seconds": 104.8,
+      "tail": "",
+      "report": {
+        "exit_status": 0,
+        "outcomes": {
+          "passed": 4
+        },
+        "deselected": 0,
+        "failures": [],
+        "skips": {},
+        "skip_ids": {}
+      }
+    }
+  }
+}

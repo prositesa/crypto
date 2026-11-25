@@ -1,0 +1,44 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P6-V5-THREAD-LIFETIME-E6DA-X86-20261125",
+ "label": "DIAG-P6-V5-THREAD-LIFETIME-E6DA-X86-20261125",
+ "command": [
+  "scripts/linux_gate.py",
+  "run",
+  "--label",
+  "DIAG-P6-V5-THREAD-LIFETIME-E6DA-X86-20261125",
+  "--",
+  "/opt/venv/bin/python",
+  "-I",
+  "-B",
+  "/src/.cache/workflow-v5-control/selfcheck.py",
+  "/src/.cache/workflow-v5-control/run_current_diagnostic.py",
+  "/src/.cache/workflow-v5-control/run_current_diagnostic_r1.py"
+ ],
+ "before": {
+  "utc": "2026-11-25T04:07:44Z",
+  "head": "e6da23e7697c4a26d212c474536696e50880c976",
+  "tree": "247e062cebf5a7080a813369509955b5c6ea6225",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2887,
+  "tracked_index_sha256": "796472bbdb1a467fa488cdc723af4ce1b79ad3b673806481600a40f6ea401593"
+ },
+ "after": {
+  "utc": "2026-11-25T04:09:42Z",
+  "head": "e6da23e7697c4a26d212c474536696e50880c976",
+  "tree": "247e062cebf5a7080a813369509955b5c6ea6225",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2887,
+  "tracked_index_sha256": "796472bbdb1a467fa488cdc723af4ce1b79ad3b673806481600a40f6ea401593"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 0,
+ "result_lines": [
+  "GREEN DIAG-P6-V5-THREAD-LIFETIME-E6DA-X86-20261125: run"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 718736
+}

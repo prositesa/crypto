@@ -32,9 +32,26 @@ and root-safe parents were observed, protected prefixes and data ACL absent,
 data search denied, and markers absent. This is metadata only, without native
 case or installation acceptance. S2's actual enforced set is empty, so no new
 marker/capability gate is inferred. Its real invocation must recheck afresh.
-Actual current-admission audit `6dac5589` distinguishes stale R5 bindings/current
-Source0 and qualifying B/A gaps from formal phase closure. A strict successor
-reader and the remaining property-cost attribution proceed independently.
+Actual current-admission audit `6dac5589` distinguishes stale R5 bindings and
+qualifying B/A gaps from formal phase closure. R6b `253cbbcd`/ZIP1828c51822 now
+uses the original b21→31bd→24e→858 component applicability contract, with actual
+inherited-input coverage. A new Source0 certificate/format was unnecessary;
+R6's temporary no-positive codec is superseded. Root parent `7713b5c8` and SAME
+workflow review `de8b1814` cover the actual reader. Nine named helpers plus the
+renamed original codec are AST-held; delivery's source-review adapter changes,
+while its complete B/A verification block is AST-held. PLANONLY is concrete and
+launches no job; exact tested-head qualifying B/requiredA are still missing.
+
+R12 attribution has one complete x86 diagnostic2PASS39.82s on NEVER-MERGEcbf38dad,
+official archive `f44e2c84`, delivery `385f75eb`, parent `c8c63e33`. Actual C-level
+fsync1159 calls/18.407424s dominate that profiled account window. Profiler/wait/load
+effects are not isolated and parent cumulative times overlap; no timing floor or
+speed claim is made. A subsequent contract audit identified a private own-seal
+reparse after public validation. R13's old code passes durable/recovery/corrupt-byte
+checks, then intentionally fails at cost3vs1 (RED archive `61eb7afe`). Packet
+`6940cc40` prepares only one production assignment and its causal test. P6 grants
+that exact hunk at e6da in `3ff360f2`; source adoption/after/mutant remain in progress.
+All real fsync, strict ingress/recovery, FD, ownership, Clock and error guards stay.
 
 P6's coherent carrier `5cdea2ae`/CODE83473 includes actual P5 projection corrections,
 the returned account changes and current verified-build bootstrap references.

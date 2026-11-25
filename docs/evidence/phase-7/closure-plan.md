@@ -94,8 +94,18 @@ followed automatically while other ready work continues; it is not a stop reques
    is not a prerequisite and cannot prove vendor approval.
 
    Actual admission audit `6dac5589` finds that saved R5 binds4c and its review;
-   three of13 current inputs changed. A current strict reader is prepared in a
-   new CACHE successor, preserving R5 and refusing missing current Source0/B/A.
+   three of13 current inputs changed. R6b `253cbbcd`/ZIP1828c518 completes the
+   strict reader using the original b21→31bd→24e→858 component contract. The raw
+   reviews and current Git/input coverage are verified; no new Source0 producer
+   or whole-phase certificate is required. Inherited Source17 is9 exact inputs
+   plus the manifest covered by31; seven package inputs and three dependency
+   changes retain their published coverage. Root parent `7713b5c8` verifies22
+   archive members, nine named helpers plus the renamed legacy codec, and the
+   unchanged delivery B/A verification block. The delivery source-review adapter
+   changes to read raw858; it is not claimed entirely AST-identical. SAME workflow
+   review `de8b1814` closes this reader scope only. Actual PLANONLY launches no job
+   and still reports missing exact-head qualifying B/requiredA. R5 and R6 remain
+   frozen; R6's unpublished-producer condition is superseded, not a new gate.
    Neither formal Phase5/6 closure nor Source17 production None is a flag in that
    admission. Actual applicable source acceptance and qualifying receipts remain
    required; diagnostic unions or a scoped context review do not supply them.
@@ -152,6 +162,23 @@ followed automatically while other ready work continues; it is not a stop reques
    OldR8WT removednormally afterarchive/remote/adoption proofs, dispositionea9ccc8c;
    refs/evidence remain. OldB19 staysRED. Wholecurrentnative/vendor/phase obligations
    remainOPEN, all writer/HUMAN guards stay held.
+
+   Independent R12 attribution is complete on NEVER-MERGEcbf38dad with the exact
+   old observer and original shared receipt:2PASS39.82s profiled, officialarchive
+   f44e2c84/11members, delivery385f75eb/ZIP3768302c24, parentc8c63e33. In the x86
+   account window1159 actual C-level fsync calls took18.407424s self; four directed
+   edges are complete. Wait/profiler overhead is UNKNOWN and cumulative parents
+   overlap; no unprofiled floor, impossible3s, optimization or speed credit is claimed.
+   Its new owned worktree/freeze/containers are removed; refs and full profile remain.
+   A subsequent source-contract read found one exact private own-seal reparse after
+   strict public input validation. R13 old-source control5ae7a1f reached1PASS/1FAIL
+   only at cost3vs1 after actual write/checkpoint/close/recovery; external persisted
+   byte corruption is rejected. Archive61eb7afe is RED and remains so. Prepared
+   packet6940cc40/ZIP98344cfc60 has one production assignment hunk and a genuine
+   test, with private bound1656/387 below524288 and public normalization retained.
+   P6 release3ff360f2 grants only that assignment on exacte6da23e769; adoption and
+   after/mutant qualification proceed under the existing writer. No IO, Domain,
+   Clock, other private method or3s target waiver is authorized.
    Real900s
    TTL source proposalb5f10085/parent4775133f was explicitly released and
    contextually adopted at actual24aff872 from5f after claim/sync. Actual

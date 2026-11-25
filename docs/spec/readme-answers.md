@@ -2361,3 +2361,8 @@ AUTO-CONTINUE-ON-SYNC-WAIT-20261125, AUTO-RETRY-APPROVED-OPERATIONS-20261125 and
 ## BINANCE-OI-RETENTION-RECOVERY-20261125 — إصلاح الاستئناف (2026-11-25)
 
 The user's explicit «صلحها» authorizes repairing the diagnosed Binance OI/taker recorder, completing required review/Linux qualification and official deployment, and verifying actual stored fresh data on the router. It continues the existing full-speed public-data task and its authorized automatic normal retries. Preserve existing history and document an unrecorded retention-recovery interval honestly. It grants no paid request, credentials, LIVE or RouterOS change and does not change the existing five-minute observations/hourly sweep contract or certify whole historical completion.
+
+
+## P7-CLOSE-PUBLISH-TODAY-20261125 — full Phase7 closure and publication
+
+User 2026-11-25 Asia/Riyadh: «اليوم لازم تقفل السابعه وتنشرها اغلاق كامل». Prioritize completing Phase7 through actual full closure and approved publication on2026-11-25, continue the unfinished work, reuse valid evidence and report concrete results. This priority does not establish successful acceptance, release source ownership from another active owner, or waive phase dependencies, whole gates, integrated review, actual native/PAPER/recovery exits or user-only acts.

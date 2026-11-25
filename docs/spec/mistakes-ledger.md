@@ -2837,3 +2837,8 @@ Actual EX18 archive4fec6cac reached the retained economic handoff and real cance
 ### P5-DOC-MERGE-SINGLE-CURRENT-LEASE-20261126
 
 An ordinary documentation-only main merge retained an older Root P5 recovery lease in an automatically merged region while keeping the newer returned lease. The next unique-prefix update refused before committing; no source writer ran under an ambiguous claim. Preserve both originals in Git/raw merge stages, replace the two Root-owned entries with one actual current lease, and assert singleton current lease before future documentation merge commits. Non-P5 owners remain unchanged.
+
+
+### P5-OWNED-CANCEL-PRIMARY-SAVED-JOIN-20261126
+
+The new genuine zero-fill cancellation produced its real economic FULL and the original PRIMARY OrderEvent, but the original durable observed-event join allowed only SUBMIT_ORDER and MARKET Saved transitions. Actual EX18 archive414eec46 caught the missing CANCEL_ORDER case after the prior chronology repair. Add only that actual operation to the existing allowed set; retain the actual physical parent/FULL, policy, scope, event/audit/sequence/hash, complete event sequence, Core projection and all query/whole-V2/retirement checks. Existing EX18 is the regression; do not add a test mirroring the literal set or replay unrelated passed controls.

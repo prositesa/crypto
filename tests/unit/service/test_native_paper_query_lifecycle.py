@@ -809,7 +809,11 @@ async def _running_delivery(
         case.runtime.require_native_protection()
         _origin, binding = source_module._economic_bound(case.financial)
         scope = actual.original.plans._owned().venue.scope
-        startup, s9, cursor = binding.primary, binding.s9_started, await _delivery_cursor(actual, scope)
+        startup, s9, cursor = (
+            binding.primary,
+            binding.s9_started,
+            await _delivery_cursor(actual, scope),
+        )
         with _hold_delivery(actual, monkeypatch, point) as gate:
             task = asyncio.create_task(
                 case.financial.refresh_market(

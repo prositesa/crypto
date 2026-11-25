@@ -549,6 +549,12 @@ async def core_role() -> dict[str, object]:  # noqa: C901, PLR0915 -- Finite com
     }
 
 
+def _listen(listener: socket.socket) -> None:
+    listener.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+    listener.bind((HOST, PORT))
+    listener.listen(16)
+
+
 @dataclass
 class Portal:
     server: Server
@@ -573,8 +579,7 @@ class Portal:
         listener = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
         listener.setblocking(False)  # noqa: FBT003 -- Native nonblocking socket API.
         try:
-            listener.bind((HOST, PORT))
-            listener.listen(16)
+            _listen(listener)
             # Same concrete Uvicorn startup/shutdown as serve(); explicit startup is an event,
             # avoiding a guessed sleep or a busy poll of Server.started.
             server.lifespan = server.config.lifespan_class(server.config)

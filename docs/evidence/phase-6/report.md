@@ -1,3 +1,5 @@
+Current 2026-11-26: 1d414 native validated finite5s/1s DefaultCA/watch/retainedCA/cleanup but wholecase FAILED HTTP400 at market pagination. Genuine TLS/h11/HTTPX reproduction proved valid nonASCII cursor rejected by duplicateASCIIwire rule; source3 now adopts authoritative domainSymbol strictupper64/printable/no-whitespace. Wire9PASS heldEA48 plus correctedTLS1PASS6086/all31pages prove fix at component boundary, not wholephase. Joined official scope/native pending; originalBUILD2d850 reused only after174/348 proof. All fullPAPER/recovery/wholeQA/mutations/exits/projects/finaltrain/deploy obligations remain OPEN.
+
 Current 2026-11-25: B626 original native FAILED PUBLIC_REPORT_CUSTODY before Graph; metadatafieldUNRECORDED. A4CB physical custody RELEASED after verified owned cleanup. Current carrier is adopting returned2ea6 atomic snapshot repair; original fullB2 then native pending. Production defaults5s/1s and measured raw observations retained; all whole-phase/PAPER/restart/review/merge/deployment obligations remain OPEN.
 
 # Phase 6 evidence and remaining acceptance

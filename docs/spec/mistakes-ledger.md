@@ -2688,3 +2688,12 @@ Full pre-gate refused seven newly added enum subject constants in IOC/FOK parame
 ### P5-REVIEW-REFERENCE-SNAPSHOT-BEFORE-SUCCESSOR-20261125
 
 A diagnostic prepared with an exact report hash while its reviewer published a literal-only successor under the same report name. Original reviewed bytes were retained at an immutable hash-named sibling and copied byte-exact into this run evidence; no product/source/test input changed, so no runtime replay is justified. The diagnostic prepare helper now snapshots and verifies exact review bytes into each run before dispatch, so later report-name updates cannot obscure its referenced evidence. Future configurations use immutable receipts; this is evidence continuity, no runtime/qualification credit.
+
+
+### P5-EXTERNAL-BBO-SEQUENCE-UNIVERSE-20261125
+
+Read every external fixture producer before adding a freshness wait. The actual captured REST BTC update11781065283009 can seed/reseed far ahead of every small scripted10000-series stream; the real monotonic-id guard then correctly refuses the stream without renewing receipts. One coherent external REST/depth/BBO data universe and actual subscribed stream names repair that contradiction; do not restamp data, increase waits, loosen exact age/future errors or treat observer overflow as facts. Original failed53.01s run is preserved.
+
+### P5-PURE-OUTBOX-DECODE-AT-ACTUAL-JOB-BOUNDARY-20261125
+
+Measured consume/history work rereads identical raw outbox bodies; strict parse/canonical/hash is pure DATA work. Use existing once_by_bytes_detached in the original real synchronous job and deep-copy mutable payloads on every return. Every current physical row/digest/ID/kind/audit coordinate/binding query and readbudget stays per-read; new raw bytes strictly parse and errors are never cached. Eleven meaningful physical-Store/copy/strict-failure controls accompany the source. Inclusive timings are nonadditive and NOT_ISOLATED; saving and5s acceptance require actual changed-source runs.

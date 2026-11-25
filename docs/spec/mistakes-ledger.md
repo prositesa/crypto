@@ -2442,3 +2442,8 @@ A workflow reader assumed an absolute path field in a source packet whose actual
 ### 2026-11-25 — Reuse dispatch DATA and measure the actual early refusal
 
 One real risk-event validation and protection observation decode the identical dispatch bytes repeatedly. Use one private bytes parser with fresh deepcopy returns inside the existing job; preserve each original encode/canonical-text argument and public DispatchRecord semantics. Keep every outer real check and complete inverse proof. A native run that stops at STALE initial intake never tested protection: capture bounded original returned facts without new clock/read/retry or guessed peer changes; lazy assertion diagnostics preserve old predicates and report missing/final-judge association as UNKNOWN. Packet custody reads actual absolute/relative-row or relative-artifact manifests and validates all hashes before copying.
+
+
+### 2026-11-25 — Report observer coverage before optimizing an unmeasured path
+
+The original physical-call cap4 retained origin/barrier/checkpoint reads while dropping23later x86 and3native Writer.run calls, including failing checkpoint publications. Raise only this existing bounded observer to32 and label the actual original publication; keep overflows/overhead explicit. Restore the entire old test AST to prove all original operations and assertions held. A small test-only measurement can be directly reviewed while unchanged product independent review is retained; final integrated independent review remains required before merge. A separate direct formatter never returned: no formatting pass was claimed, and only its verified owned PID was terminated before official frozen checks.

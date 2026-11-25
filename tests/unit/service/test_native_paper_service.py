@@ -360,7 +360,7 @@ def test_genuine_fresh_core_opens_paper_once_before_loader_and_returns_original_
                         assert clock.repository is repository
                         values = native_paper_market_bundle_values(clock)
                         assert values["_clock"] is rig.clock
-                        assert values["_transport"] is transport
+                        assert clock._transport is transport
                         market = service.market_runtime
                         assert market is not None
                         assert market.clock is rig.clock

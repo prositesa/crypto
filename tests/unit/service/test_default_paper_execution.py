@@ -758,9 +758,9 @@ def test_detached_request_failure_remains_until_original_close_consumes_it(
     async def scenario() -> None:
         failure = RuntimeError("actual detached original MARKET failure")
         ledgers: list[set[asyncio.Task[object]]] = []
-        with pytest.raises(BaseExceptionGroup) as closed:
+        with pytest.raises(RuntimeError) as closed:
             await _detached_failure_scenario(tmp_path, monkeypatch, failure, ledgers)
-        assert failure in tuple(_exception_leaves(closed.value))
+        assert closed.value is failure
         assert len(ledgers) == 1
         assert not ledgers[0]
 

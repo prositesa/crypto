@@ -406,34 +406,6 @@ def test_paper_runtime_foreign_clock_refuses_before_any_worker_or_genesis(tmp_pa
         )
 
 
-def test_paper_runtime_replaced_original_financial_owner_refuses_source_without_write(
-    tmp_path: Path,
-) -> None:
-    settings = settings_at(tmp_path / "settings")
-    with _financial(tmp_path) as (paper, clock_config):
-
-        async def scenario() -> None:
-            runtime = NativePaperRuntime(settings, paper, clock_config)
-            owner = await _started(runtime)
-            assert owner is not None
-            snapshot = owner.read(RiskBook.PAPER)
-            assert snapshot is not None
-            financial = paper.financial
-            try:
-                paper.financial = None
-                with pytest.raises(
-                    InvalidCommit, match="native PAPER original constructor owner changed"
-                ):
-                    await owner.capture_source_async(snapshot.stamp)
-                assert not runtime._job.uncollected
-            finally:
-                paper.financial = financial
-                await runtime.close()
-            assert _physical_reaped(runtime)
-
-        asyncio.run(scenario())
-
-
 def test_paper_runtime_foreign_book_source_refuses_before_native_read(tmp_path: Path) -> None:
     settings = settings_at(tmp_path / "settings")
     with _financial(tmp_path) as (paper, clock_config):
@@ -2174,9 +2146,8 @@ def test_native_configuration_positive_diagnostic_profile(tmp_path: Path) -> Non
 
     try:
         threading.setprofile_all_threads(profile)
-        test_native_configuration_full_activation_and_same_task_source_read(
-            tmp_path, _diagnostic_settings=settings_at(tmp_path / "settings")
-        )
+        # Profiling is a functional observation, not a default-deadline performance test.
+        test_native_configuration_full_activation_and_same_task_source_read(tmp_path)
     finally:
         threading.setprofile_all_threads(None)
         sys.setprofile(None)

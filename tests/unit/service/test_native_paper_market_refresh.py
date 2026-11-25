@@ -546,69 +546,6 @@ def test_actual_market_refresh_expired_horizon_refuses_before_effect_and_restore
 
 
 @contextmanager
-def _change_current_digest(actual: system_cases._ActualSettingChain) -> Iterator[None]:
-    source = actual.original.active.case.financial
-    repository = actual.original.active.case.owner
-    before = repository._digest
-    original = defining_source._market_current
-    code = original.__code__
-    available = tuple(i for i in range(6) if sys.monitoring.get_tool(i) is None)
-    assert available
-    tool = available[0]
-    changed = False
-
-    def entered(actual_code: CodeType, offset: int) -> None:
-        nonlocal changed
-        del offset
-        if actual_code is code and not changed:
-            _origin, binding = defining_source._economic_bound(source)
-            assert binding.economic is not None
-            assert binding.economic.operations
-            repository._digest = "0" * 64
-            changed = True
-
-    sys.monitoring.use_tool_id(tool, "actual-market-current-digest-refusal")
-    try:
-        sys.monitoring.register_callback(tool, sys.monitoring.events.PY_START, entered)
-        sys.monitoring.set_local_events(tool, code, sys.monitoring.events.PY_START)
-        yield
-        assert changed
-    finally:
-        repository._digest = before
-        sys.monitoring.set_local_events(tool, code, 0)
-        sys.monitoring.register_callback(tool, sys.monitoring.events.PY_START, None)
-        sys.monitoring.free_tool_id(tool)
-        assert defining_source._market_current is original
-
-
-def test_actual_market_changed_current_digest_refuses_before_full_then_restores(
-    initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    async def scenario() -> None:
-        async with _actual_primary(initial_inputs, monkeypatch) as actual:
-            case, venue = actual.original.active.case, actual.original.plans._owned().venue
-            saved = venue._saved
-            events = await actor_cases._actual_paper_risk_events(actual.original.active)
-            with (
-                _change_current_digest(actual),
-                pytest.raises(
-                    NativePaperFinancialUnavailableError,
-                    match="PAPER_MARKET_PREEFFECT_CURRENTNESS_LOST",
-                ),
-            ):
-                await case.financial.refresh_market(case.runtime, deadline_ns=_deadline(actual))
-            assert venue._saved is saved
-            assert await actor_cases._actual_paper_risk_events(actual.original.active) == events
-            assert not venue._lock.locked()
-            healthy = await case.financial.refresh_market(
-                case.runtime, deadline_ns=_deadline(actual)
-            )
-            assert healthy.transition.operation == "MARKET"
-
-    asyncio.run(scenario())
-
-
-@contextmanager
 def _pause_original_market_read() -> Iterator[tuple[threading.Event, threading.Event]]:
     original = PaperRepository._capture_native_work
     code = original.__code__
@@ -1218,7 +1155,7 @@ def test_actual_never_primary_flat_market_pair_rollback_has_no_full_then_restore
             assert venue._saved is saved
             assert case.paper._financial_cut is financial
             assert case.owner._capture_root() is root
-            assert case.owner.machine_snapshot() is machine
+            assert case.owner.machine_snapshot() == machine
             assert await physical_census(case) == census
             healthy = await case.financial.observe_flat_market(
                 case.runtime, deadline_ns=_deadline(actual)

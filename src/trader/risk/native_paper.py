@@ -3661,6 +3661,24 @@ class NativePaperRiskRepository:
 
                     _finish_native_paper_entry(work._capture.entry)  # noqa: SLF001
                 del self._works[work]
+            elif isinstance(work._capture.journal, _NativePaperQueryInput):  # noqa: SLF001 -- Actual failed QUERY work held until the physical publisher join.
+                # The original Writer records ROLLED_BACK only after its transaction exits.
+                # This method runs after Runtime joins the actual retained publisher pool.
+                captured = work._capture.journal  # noqa: SLF001 -- Same actual work's captured QUERY loan.
+                cell = self._query_dispositions.get(captured.lease)
+                if cell is None:
+                    continue
+                with cell.lock:
+                    rolled_back = (
+                        cell.work is work
+                        and cell.markers == ("ENTERED", "ROLLED_BACK")
+                        and cell.body_error is not None
+                    )
+                if rolled_back:
+                    # No Store return/receipt was produced: its success-retirement API
+                    # cannot be used for this actual rolled-back transaction.
+                    _finish_native_paper_journal(captured)
+                    del self._works[work]
 
         for configured in self._paper_configurations.values():
             if type(configured) is NativePaperConfigurationOwner:

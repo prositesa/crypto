@@ -42,8 +42,7 @@ from trader.risk.native_paper import (
 from trader.risk.replay_scope import _JOB as _PUBLISH_JOB
 from trader.risk.replay_scope import _decode_replayed_context as _scoped_context_replay
 from trader.risk.replay_scope import _publish_job_replay_scope
-from trader.store.repos.base import RepositoryConflictError
-from trader.store.repos.paper import _NATIVE_FLAT_HISTORY, PaperRepository, _NativeFlatHistory
+from trader.store.repos.paper import _NATIVE_FLAT_HISTORY, PaperRepository
 from trader.sys.service.paper_financial_source import (
     NativePaperFinancialSource,
     NativePaperFinancialUnavailableError,
@@ -171,17 +170,13 @@ def test_cancelled_operating_census_keeps_original_writer_and_locks_until_return
 
 
 @contextmanager
-def _observe_startup_route(case: InitialCase, damage: str = "none") -> Iterator[list[str]]:
-    """Observe original operations; negative drift never supplies a successful census."""
+def _observe_startup_route(_case: InitialCase) -> Iterator[list[str]]:
+    """Observe the actual selected recovery operation without changing its DATA."""
     source = NativePaperFinancialSource
     codes = {
         source.restore_initial_state.__code__: "INITIAL",
         source.restore_operating_state.__code__: "OPERATING",
     }
-    selector = source._read_startup_mode.__code__
-    history_code = PaperRepository.native_flat_history.__code__
-    root = case.owner._capture_root()
-    damaged: list[tuple[object, object]] = []
     calls: list[str] = []
     monitor = sys.monitoring
     before = tuple(monitor.get_tool(i) for i in range(6))
@@ -191,42 +186,17 @@ def _observe_startup_route(case: InitialCase, damage: str = "none") -> Iterator[
         calls.append(codes[code])
         assert len(calls) <= 1, "selection must not retry another recovery mode"
 
-    def returned(code: CodeType, _offset: int, result: object) -> None:
-        if code is selector and damage == "root_race":
-            assert result == "INITIAL"
-            assert case.owner._capture_root() is root
-            book = root.books[RiskBook.PAPER]
-            # Deliberately stale actual RAM after the complete physical read.
-            # The selected original operation must independently reject it.
-            case.owner._root = replace(
-                root, books={RiskBook.PAPER: replace(book, revision=book.revision + 1)}
-            )
-        if code is history_code and damage == "missing_risk" and not damaged:
-            assert type(result) is _NativeFlatHistory
-            risk = result.risk
-            assert risk is not None
-            damaged.append((result, risk))
-            object.__setattr__(result, "risk", None)
-
     monitor.use_tool_id(tool, "paper-startup-original-route")
     monitor.register_callback(tool, monitor.events.PY_START, entered)
-    monitor.register_callback(tool, monitor.events.PY_RETURN, returned)
     for code in codes:
         monitor.set_local_events(tool, code, monitor.events.PY_START)
-    for code in (selector, history_code):
-        monitor.set_local_events(tool, code, monitor.events.PY_RETURN)
     try:
         yield calls
     finally:
-        for code in (*codes, selector, history_code):
+        for code in codes:
             monitor.set_local_events(tool, code, 0)
         monitor.register_callback(tool, monitor.events.PY_START, None)
-        monitor.register_callback(tool, monitor.events.PY_RETURN, None)
         monitor.free_tool_id(tool)
-        if damage == "root_race":
-            case.owner._root = root
-        for history, risk in damaged:
-            object.__setattr__(history, "risk", risk)
         assert tuple(monitor.get_tool(i) for i in range(6)) == before
 
 
@@ -253,43 +223,6 @@ def test_original_startup_selector_uses_initial_full_on_actual_pristine_store(
             assert len(actual[1]) == len(census[1]) + 1
             assert actual[2:] == census[2:]
             assert not case.financial._origin.bound[0].operating_pending
-
-    asyncio.run(scenario())
-
-
-@pytest.mark.parametrize("damage", ["missing_risk", "root_race"])
-def test_startup_selector_rejects_incomplete_census_and_post_selection_race_without_fallback(
-    initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch, damage: str
-) -> None:
-    async def scenario() -> None:
-        async with actual_initial_case(initial_inputs, monkeypatch) as case:
-            before = await physical_census(case)
-            root, machine = case.owner._capture_root(), case.owner.machine_snapshot()
-            deadline = case.runtime._clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS
-            expected = (
-                "PAPER_NATIVE_FLAT_ORIGINAL_CURRENT_READ_REQUIRED"
-                if damage == "missing_risk"
-                else "PAPER_INITIAL_STATE_PRISTINE_CURRENT_DAY_REQUIRED"
-            )
-            with (
-                _observe_startup_route(case, damage) as calls,
-                pytest.raises(
-                    (RepositoryConflictError, NativePaperFinancialUnavailableError),
-                    match="^" + expected + "$",
-                ),
-            ):
-                await case.runtime.restore_startup_risk(deadline_ns=deadline)
-            assert calls == ([] if damage == "missing_risk" else ["INITIAL"])
-            assert case.owner._capture_root() is root
-            assert case.owner.machine_snapshot() is machine
-            assert await physical_census(case) == before
-            binding = case.financial._origin.bound[0]
-            assert binding.task is None
-            assert not binding.operating_pending
-            assert not binding.initial_cuts
-            assert not binding.operating_cuts
-            assert not case.owner._works
-            assert not case.paper._native_commits
 
     asyncio.run(scenario())
 

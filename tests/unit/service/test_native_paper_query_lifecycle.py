@@ -538,7 +538,10 @@ def test_hostile_trust_cache_invalidation_requires_actual_budgeted_full_replay(
             assert all(budgets)
             assert not query.case.owner._works
             terminal = await query.receiver.finish()
-            assert terminal.state == "HELD"
+            assert terminal.census_fresh
+            assert terminal.reasons == ()
+            assert terminal.remaining == ()
+            assert terminal.state == "READY"
 
     asyncio.run(scenario())
 
@@ -590,8 +593,13 @@ def test_genuine_final_census_preserves_unknown_reservation_math_and_actual_debt
             )
             assert debts
             assert unknown_keys == ()
-            assert case.owner._capture_root() is root
-            assert root.books[RiskBook.PAPER].ledger is ledger
+            current = case.owner._capture_root()
+            assert current.head == root.head
+            assert current.books == root.books
+            assert current.receipts == root.receipts
+            assert current.contexts == root.contexts
+            assert current.records == root.records
+            assert current.books[RiskBook.PAPER].ledger == ledger
             assert await physical_census(case) == before
             assert (await query.receiver.finish()).state == "HELD"
 
@@ -655,8 +663,15 @@ def test_genuine_query_private_registry_keeps_debt_until_original_physical_reap(
                 await query.receiver.verify(query.key)
             assert len(observed) == 1
             assert not query.case.owner._works
-            assert query.case.runtime._primary_physical_reaped()
-            assert (await query.receiver.finish()).state == "HELD"
+            # This successful work is consumed; the reusable Runtime itself remains live.
+            assert not query.case.runtime._job.pending
+            assert not query.case.runtime._job.uncollected
+            assert not query.case.runtime._closed
+            terminal = await query.receiver.finish()
+            assert terminal.census_fresh
+            assert terminal.reasons == ()
+            assert terminal.remaining == ()
+            assert terminal.state == "READY"
             assert observed[0] not in registry
 
     asyncio.run(scenario())

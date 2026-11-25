@@ -507,7 +507,11 @@ def test_real_service_close_drains_pending_collection(
                 await closing
             assert packet.policy is None
             assert issued_pending == {}
-            assert service._runtime is None
+            assert service._runtime is runtime
+            assert runtime._job.physical_reaped
+            assert service._retirement is not None
+            assert service._retirement.done()
+            assert service._retirement.exception() is None
             assert service._closed
 
     run_async(scenario())

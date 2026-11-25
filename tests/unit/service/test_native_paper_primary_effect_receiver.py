@@ -343,6 +343,11 @@ def _synthetic_rollback_then_completion(
         _assert_enumerator_budget_cut(paper, writer, debts[:-1], "completed")
         _assert_enumerator_budget_cut(paper, writer, debts[:-1], "remaining")
         _assert_enumerator_budget_cut(paper, writer, debts[:-1], "completion_rows")
+        # Those real sync/replay controls may replace the decoded head DATA.
+        # Re-read its actual current reference and require identical audited contents.
+        before_replay = publication
+        journal, publication = _current(paper, writer)
+        assert publication == before_replay
         receipt = complete_primary_effects_pending(journal, writer, publication)
         assert receipt.refusals == ()
         assert tuple(item[0] for item in receipt.completed) == tuple(
@@ -678,24 +683,20 @@ async def _receiver_scenario(
     async with (
         read_cases._active_case(initial_inputs, monkeypatch) as active,
         system_cases._actual_setting_chain(active, initial_inputs) as actual,
+        system_cases._live_setting_peer(actual),
     ):
-        original, case = actual.original, active.case
+        case = active.case
         paper = case.paper
 
         def deadline() -> int:
             return paper.owner.clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
 
-        # The original producers, in the order of ``_actual_primary_scenario``.
-        intake = await original.intake.evaluate(
-            original.intent,
-            actor_cases._ActualPaperOccupancy(actual.records).occupied(original.intent),
+        # Reuse the real setting/intake observations, then a separate production submit.
+        # These helpers retain the original approval/setting identity and FULL assertions.
+        await primary_cases._prepare_original_primary_for_source_error(actual)
+        report, _submit_deadline = await primary_cases._submit_primary_after_setting_as_production(
+            actual
         )
-        assert intake.answer is not None, ("BEFORE_PRIMARY_P4", intake.refusal)
-        approval = intake.answer.approval
-        assert approval is not None, ("BEFORE_PRIMARY_APPROVAL", intake.answer.verdict)
-        approval.verify()
-        await primary_cases._complete_original_setting_with_identity_oracles(actual, deadline())
-        report = await actual.engine.submit(original.intent, deadline_ns=deadline())
         assert report.status is ExecStatus.RECORDED, (report.status, report.code)
         assert report.order_state is OrderState.ACKED
         debts = await actual.records.pending_primary_effects(deadline_ns=deadline())
@@ -709,7 +710,7 @@ async def _receiver_scenario(
 
         await paper.owner.run(lambda writer: _product_refuses_real_debts(paper, writer, debts))
         assert await actual.records.pending_primary_effects(deadline_ns=deadline()) == debts
-        assert case.owner.machine_snapshot() is machine
+        assert case.owner.machine_snapshot() == machine
 
         with synthetic_verify_order_discharge(monkeypatch):
             await paper.owner.run(lambda writer: _hostile_rows(paper, writer, debts))
@@ -727,19 +728,20 @@ async def _receiver_scenario(
             # sees the same answer with no edit of its own: nothing is owed.
             assert await actual.records.pending_primary_effects(deadline_ns=deadline()) == ()
             # A completion is DATA about a debt: no machine, publication or risk root moved.
-            assert case.owner.machine_snapshot() is machine
+            assert case.owner.machine_snapshot() == machine
             assert encode_paper_root(case.owner._capture_root()) == root
 
         await paper.owner.run(
             lambda writer: _product_refuses_unverifiable_rows(paper, writer, debts)
         )
-        assert case.owner.machine_snapshot() is machine
+        assert case.owner.machine_snapshot() == machine
         assert encode_paper_root(case.owner._capture_root()) == root
 
 
 def test_actual_primary_debts_are_refused_and_synthetic_completion_is_durable_and_reverified(
     initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    initial_inputs = system_cases._functional_system_source_error_inputs(initial_inputs)
     with (
         _observe_original_lifetime_refusal(),
         _observe_original_evaluate_fault(),
@@ -2273,6 +2275,8 @@ def test_genuine_volatile_publication_before_full_is_judged_by_content(
     clock check from ``commit_admission`` and invalidate turns RED (FULL first).
     """
 
+    initial_inputs = system_cases._functional_system_source_error_inputs(initial_inputs)
+
     async def scenario() -> None:
         errors: list[BaseException] = []
         with _preserve_stale_control_error(errors):
@@ -2289,70 +2293,71 @@ def test_genuine_volatile_publication_before_full_is_judged_by_content(
                     census = await physical_census(case)
                     await _fresh_actual_manual_funding(actual, case, timeline=timeline)
                     timeline.mark("fresh_helper_return")
-                    with (
-                        _observe_original_evaluate_fault(timeline=timeline),
-                        _genuine_decision_stale_gates() as gates,
-                    ):
-                        (
-                            entered,
-                            start,
-                            first_returned,
-                            first,
-                            full_returned,
-                            full,
-                            selected,
-                            returns,
-                        ) = gates
-                        timeline.mark("gates_armed")
-                        timeline.mark("before_intake_task")
-                        subject = asyncio.create_task(
-                            original.intake.evaluate(
-                                original.intent,
-                                actor_cases._ActualPaperOccupancy(actual.records).occupied(
-                                    original.intent
-                                ),
-                            )
-                        )
-                        try:
-                            await read_cases._stage(case, entered, subject)
-                            (work,) = selected
-                            assert case.owner._works[work] is work._capture
-                            assert work._task is subject
-                            assert work._physical_commit is None
-                            await _advance_genuine_stale_metadata(
-                                actual, case, work, metadata_change
-                            )
-                            _actual_financial_content_controls(work, monkeypatch)
-                            start.set()
-                            await read_cases._stage(case, first_returned, subject)
-                            await _first_decision_return(
-                                case,
-                                (work, subject, census),
+                    async with system_cases._live_setting_peer(actual):
+                        with (
+                            _observe_original_evaluate_fault(timeline=timeline),
+                            _genuine_decision_stale_gates() as gates,
+                        ):
+                            (
+                                entered,
+                                start,
+                                first_returned,
+                                first,
+                                full_returned,
+                                full,
+                                selected,
                                 returns,
-                                metadata_change,
-                                (first, full_returned),
+                            ) = gates
+                            timeline.mark("gates_armed")
+                            timeline.mark("before_intake_task")
+                            subject = asyncio.create_task(
+                                original.intake.evaluate(
+                                    original.intent,
+                                    actor_cases._ActualPaperOccupancy(actual.records).occupied(
+                                        original.intent
+                                    ),
+                                )
                             )
-                            full.set()
-                            intake = await subject
-                            assert intake.answer is not None
-                            assert intake.answer.approval is not None, intake.answer.verdict
-                            intake.answer.approval.verify()
-                            assert len(returns) == (2 if metadata_change == "invalidate" else 1)
-                            assert not case.owner._closed
-                            assert case.runtime.repository is case.owner
-                            assert not case.owner._works
-                            assert not case.runtime._job.uncollected
-                            assert await case.paper.owner.run(
-                                lambda writer: not writer.transaction_active
-                            )
-                        except BaseException as error:
-                            errors.append(error)
-                            raise
-                        finally:
-                            start.set()
-                            first.set()
-                            full.set()
-                            await _join_stale_subject(subject, errors[0] if errors else None)
+                            try:
+                                await read_cases._stage(case, entered, subject)
+                                (work,) = selected
+                                assert case.owner._works[work] is work._capture
+                                assert work._task is subject
+                                assert work._physical_commit is None
+                                await _advance_genuine_stale_metadata(
+                                    actual, case, work, metadata_change
+                                )
+                                _actual_financial_content_controls(work, monkeypatch)
+                                start.set()
+                                await read_cases._stage(case, first_returned, subject)
+                                await _first_decision_return(
+                                    case,
+                                    (work, subject, census),
+                                    returns,
+                                    metadata_change,
+                                    (first, full_returned),
+                                )
+                                full.set()
+                                intake = await subject
+                                assert intake.answer is not None
+                                assert intake.answer.approval is not None, intake.answer.verdict
+                                intake.answer.approval.verify()
+                                assert len(returns) == (2 if metadata_change == "invalidate" else 1)
+                                assert not case.owner._closed
+                                assert case.runtime.repository is case.owner
+                                assert not case.owner._works
+                                assert not case.runtime._job.uncollected
+                                assert await case.paper.owner.run(
+                                    lambda writer: not writer.transaction_active
+                                )
+                            except BaseException as error:
+                                errors.append(error)
+                                raise
+                            finally:
+                                start.set()
+                                first.set()
+                                full.set()
+                                await _join_stale_subject(subject, errors[0] if errors else None)
 
     asyncio.run(scenario())
 

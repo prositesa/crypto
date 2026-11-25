@@ -1012,7 +1012,7 @@ class PaperConfigurationOwner:
             raise PaperConfigurationUnavailable(
                 "owned risk selection differs from registered model"
             )
-        if not self._fee_current(root, active, ()):
+        if not self._fee_current(self._repository._capture_root(), active, ()):
             raise PaperConfigurationUnavailable("owned risk source closed during read")
         return result
 

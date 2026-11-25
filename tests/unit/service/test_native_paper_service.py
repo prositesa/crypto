@@ -428,7 +428,10 @@ def test_genuine_fresh_core_opens_paper_once_before_loader_and_returns_original_
                 "__init__",
             ]
             assert calls.rows[0][1] != calls.rows[2][1]
+            # Execution-owned Tasks drain first. The second Source drain follows
+            # independent preview collection retirement, before borrowed providers.
             assert [name for name, _thread in retirement.rows] == [
+                "quiesce_economic",
                 "quiesce_economic",
                 "stop",
                 "quiesce",

@@ -2644,3 +2644,8 @@ Actual B33 6402PASS8FAIL separates outdated cost/contract/private-forgery assump
 ### P5-POSITIVE-REQUEST-MUST-COVER-A-REAL-MINIMUM-LOT-20261125
 
 Actual listing-fixed five-case diagnostic still refused SIZE_BELOW_MINIMUM (0PASS5FAIL/66.22s/f7fc8909). Fixture entry fraction0.00015 at10000USD grants1.50USD; unchanged stop/fees/funding cost1674.2786628USD perBTC floors below0.001BTC minimum. Reuse the existing actual actor positive request0.0003 for only the five explicit positive callers. It requests3USD risk and permits one lot under the original engine/venue limits, without changing caps or admission. Preserve all372 original assertions and negative/default request sizing. Actual changed runtime remains pending; no forced approval/cancel or new healthy fact.
+
+
+### P5-FUTURE-CONTROL-NEEDS-FRESH-PRECEDING-INPUTS-20261125
+
+Actual B33 causal run3PASS2FAIL exposed two later fixture assumptions. The future-event negative followed deliberate ageing, so the earlier real age guard correctly refused before the later future guard. Wait for original public receipts and prove all three actual receipt ages/current owned clock before sending/judging the real future frame; keep both original exact rejection oracles and bounds. Retirement correctly drains the same financial Source at two distinct owner intervals, execution then preview, before providers; keep both actual barriers and fix only expected trace. No unmeasured cleanup optimisation or broader exception/message acceptance.

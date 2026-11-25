@@ -2722,3 +2722,8 @@ An in-process SimulatedCrash or Store-only child is not original E19 real child-
 ### P5-E19-SETUP-WAIT-AND-INDEPENDENT-INPUTS-20261125
 
 Official pre-gate caught a new child fixture copying a500ms product Store wait and four new unpinned enum subject constants. New real-process setup uses FUNCTIONAL_JOURNAL_WAIT_MS, while original product/handoff/protection limits remain unchanged. Construct IOC/LIVE/RISK.DUPLICATE_INTENT from independent literal schema values in new fixture/oracles; preserve every expected result. Existing automated pre-gate guards refused before runtime; original RED1ee4f43f retained.
+
+
+### P5-CONSTRUCTED-EVENT-SAME-JOB-REPLAY-20261125
+
+The actual SYSTEM/JOURNAL job constructs a validated18-required-field event, serializes it, commits FULL and then reads those exact physical bytes back in the same existing job. Prime only the existing pure-byte decode entry with an independent constructed-model copy; no original mutable effects/fields-set is retained as a shared return. All physical/current/FULL/graph checks and external strict parsing remain. Same-module inverse and genuine SQL/audit/rollback/copy/invalid-raw control accompany it. Two first scoped copies/one hit copy/one outside serializer copy are real costs; no isolated saving or5s acceptance is inferred. Original nativeRED remains.

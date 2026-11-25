@@ -1,0 +1,23 @@
+unused-method-argument: Unused method argument: `code`
+   --> tests\unit\store\test_primary_observed_source_after_own_full.py:551:29
+    |
+549 |         )
+550 |
+551 |     def _submit_start(self, code: CodeType, offset: int) -> None:
+    |                             ^^^^
+552 |         try:
+553 |             if self.subject is not None and asyncio.current_task() is self.subject:
+    |
+
+unused-method-argument: Unused method argument: `offset`
+   --> tests\unit\store\test_primary_observed_source_after_own_full.py:551:45
+    |
+549 |         )
+550 |
+551 |     def _submit_start(self, code: CodeType, offset: int) -> None:
+    |                                             ^^^^^^
+552 |         try:
+553 |             if self.subject is not None and asyncio.current_task() is self.subject:
+    |
+
+Found 2 errors.

@@ -38,7 +38,15 @@
   "tracked_files": 2868,
   "tracked_index_sha256": "c6d339a84321ebd2270d420549af15931375d73c38b827b97c368c52ee2d922b"
  },
- "after": null,
+ "after": {
+  "utc": "2026-11-25T02:00:21Z",
+  "head": "18f92bba19c5e41ef5e85a999b8754b4837258db",
+  "tree": "beb0039e961833dd867b01b3a43298d82f5fbf6d",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2868,
+  "tracked_index_sha256": "c6d339a84321ebd2270d420549af15931375d73c38b827b97c368c52ee2d922b"
+ },
  "scope": {
   "base": "8f9a7780b2d09bc7bad648e8a878ffe777fed10e",
   "delta": true,
@@ -67,10 +75,12 @@
   "platform": "x86",
   "x86_only_mutation_policy": []
  },
- "state": "RUNNING",
- "identity": "IDENTITY_UNPROVEN",
- "exit": null,
- "result_lines": [],
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 1,
+ "result_lines": [
+  "RED QUAL-P7-ACCOUNT-IMPORTERS-18F92-B-20261125: pytest-B: 2 finding(s)"
+ ],
  "worktree_lock": "locked",
  "child_pid": 327668
 }

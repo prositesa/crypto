@@ -1,0 +1,33 @@
+{
+  "manifest_sha256": "3bd83d0917bc0e5cc51ce86d4ee3e06111a991fc5374cb296c3cd3bcfffba99d",
+  "ZIP_sha256": "9ab4ba129f9d1145d22e759e0844533bf00098dc6ffd887f1ec4ccf2a49be964",
+  "CRC_unique_members_and_payload_bytes": 11,
+  "head": "18f92bba19c5e41ef5e85a999b8754b4837258db",
+  "base": "8f9a7780b2d09bc7bad648e8a878ffe777fed10e",
+  "original_full_bounded_static_exit": 0,
+  "B": [
+    "tests/integration/brain/test_core_runner_loopback.py",
+    "tests/unit/brain/test_account_operation_current_rpc.py",
+    "tests/unit/brain/test_account_operation_journal.py",
+    "tests/unit/brain/test_account_properties.py",
+    "tests/unit/brain/test_admin.py",
+    "tests/unit/brain/test_admin_account_rules.py",
+    "tests/unit/brain/test_admin_accounts.py",
+    "tests/unit/brain/test_cycle_runtime.py",
+    "tests/unit/brain/test_status_cancel_cleanup_lifetime.py",
+    "tests/unit/dash/test_core.py",
+    "tests/unit/service/test_brain_account_production.py",
+    "tests/unit/service/test_brain_account_status.py",
+    "tests/unit/service/test_brain_account_status_transport.py",
+    "tests/unit/service/test_brain_context_startup_recovery.py",
+    "tests/unit/service/test_brain_current_status.py",
+    "tests/unit/service/test_brain_installation_refresh.py",
+    "tests/unit/service/test_brain_portal_view.py",
+    "tests/unit/service/test_server.py",
+    "tests/unit/service/test_server_admin.py"
+  ],
+  "A": [],
+  "architecture_selected": false,
+  "correction": "Earlier Root inference that R10B19 includes architecture was wrong; R8B18 did. No B19 tests had been run at that correction. Qualifying B19 is now launched independently after no-active-receipt check.",
+  "no_phase_grant": true
+}

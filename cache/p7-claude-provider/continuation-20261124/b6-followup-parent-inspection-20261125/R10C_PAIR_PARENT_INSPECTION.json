@@ -1,0 +1,20 @@
+{
+  "delivery_sha256": "ed1ebf1f3a08db58994f14f3d59c1bcd101081876cac4894dbc39c7d0c33daa8",
+  "delivery_ZIP_sha256": "eb2f79f9fce81820a439562d7bfa63a3bb33edf834e85f1652fbe8655e0ee19d",
+  "CRC_payload_bytes": 65,
+  "fixed_archive": "f0ce92a2a70baefed98a1d82aa811183102b48ec830764a91d830d642d539900",
+  "mutant_archive": "91a5b8b4c260b83c86c30143640192fc261e77663b77cbfdb0f20bacc49fb508",
+  "official_original_receipts_archive_bytes_and_freeze_absence": true,
+  "fixed_outcomes": {
+    "passed": 2
+  },
+  "mutant_outcomes": {
+    "failed": 1,
+    "passed": 1
+  },
+  "intended_mutant_failure": "seeded native prefix len0 vs8 only; fresh default case passed",
+  "observed_native_fsync_control": "fresh22 vs seed+copies17, N2",
+  "initial_eb20": "STATIC_RED_NOT_EXECUTED; unused arg refusal retained; approved Delete+None variant f0ceac60 passes normal static without suppression",
+  "shared_fixture_source_mutation": false,
+  "scope": "NEVER MERGE causal control only; target3s not met and no timing/qualification/phase claim"
+}

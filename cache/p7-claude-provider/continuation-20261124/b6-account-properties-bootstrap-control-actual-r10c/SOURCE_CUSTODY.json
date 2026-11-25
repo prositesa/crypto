@@ -1,0 +1,53 @@
+{
+  "format": "p7.r10.p7-only-paired-source-custody-final.v1",
+  "base": "18f92bba19c5e41ef5e85a999b8754b4837258db",
+  "claim": "0bd9fcd694b2d79dca274c4434e0d8b035aad04f",
+  "fixed_tested_head": "649cf616a7039ff9e464cd85236f69ac03902194",
+  "mutant_tested_head": "85d2c086b16ab00d5ebd20240e338fdd9cdf01eb",
+  "final_clean_pushed_head": "1b61b4481d500f4f815189e589a58ceb0a6545d2",
+  "remote_head_verified_after_cleanup": "1b61b4481d500f4f815189e589a58ceb0a6545d2",
+  "branch": "codex/p7-account4-bootstrap-control-01a20b62",
+  "never_merge": true,
+  "control_sha256": "9e41e98f414cb227dd3f2967b23fc1b7207e4ab079401ac63508463304ea441f",
+  "fixed_property_sha256": "4a4e8d2045f99d9c3329cccb6544f8ce1f89da9cdcdfa4dab546ca26e983c86a",
+  "executed_mutant_variant_sha256": "f0ceac60b0445b5127db81088a00884b73baa83df53a7787823faa974b1b8d90",
+  "shared_P6_fixture_sha256_held": "d7215a759f68583d887d41929e856047a6d4ffea64a9d51b2ad48b0c26c11390",
+  "changed_paths_since_base": [
+    "docs/HANDOFF.md",
+    "docs/spec/lessons.md",
+    "docs/spec/mistakes-ledger.md",
+    "tests/unit/brain/test_account_bootstrap_control.py",
+    "tests/unit/brain/test_account_properties.py"
+  ],
+  "after_test_docs_only": true,
+  "all_other_tracked_product_shared_profile_tools_source_held": true,
+  "diagnostic_source_custody": "RETURN Root P7 ONLY; whole branch/control/all mutants NEVER MERGE",
+  "shared_fixture_custody": "unchanged exclusive P6, no new grant or edit",
+  "original_P7_WT_and_R10_source_untouched": true,
+  "owned_diagnostic_source_worktree": {
+    "format": "p7.r10.p7-only-causal-owned-worktree-cleanup.v1",
+    "utc": "2026-11-25T01:54:00.700564+00:00",
+    "target": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p7-account4-bootstrap-control-01a20b62",
+    "precleanup_checks_sha256": "cb8406786dd6c720c076a0530d6994ec2d83f7e3af30f80f45727ad819b522f2",
+    "precleanup_source_runtime_archive_sha256": "9bd03fc4befedcb512763103c148245ad540383423c47764f63a668a43f1c234",
+    "command": [
+      "git",
+      "worktree",
+      "remove",
+      "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p7-account4-bootstrap-control-01a20b62"
+    ],
+    "command_exit": 0,
+    "stdout": "",
+    "stderr": "",
+    "disposition": "REMOVED_OWNED_CLEAN_WORKTREE",
+    "target_absent": true,
+    "target_unregistered": true,
+    "local_branch_retained": "1b61b4481d500f4f815189e589a58ceb0a6545d2",
+    "remote_branch_retained": "1b61b4481d500f4f815189e589a58ceb0a6545d2",
+    "all_SOURCE_exports_CACHE_official_receipts_archives_retained": true,
+    "original_WT_P6_R10_applyproof_untouched": true,
+    "force_or_alternate_deletion_attempt": false
+  },
+  "all_CACHE_receipts_reports_applyproof_and_branch_refs_retained": true,
+  "future_source_runtime_review_phase_grant": false
+}

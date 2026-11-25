@@ -1,0 +1,383 @@
+{
+  "head": "b2dcca8b125512ed1844d5137e17462aa21d1b25",
+  "records": {
+    "NEW4": {
+      "label": "DIAG-P5-THREE-b2dcca-NEW4",
+      "exit": 1,
+      "archive_sha256": "f72366382761a8d04acd2538a4e7f7f3e04261783b95dad81abff5c6df502461",
+      "frozen_removed": true,
+      "outcomes": {
+        "failed": 4
+      },
+      "runner_seconds": 55.2,
+      "failures": [
+        {
+          "id": "tests/unit/store/test_primary_observed_source_after_own_full.py::test_genuine_primary_new_source_reuses_only_its_own_full_and_matches_original_bytes[none]",
+          "kind": "failed",
+          "fingerprint": "c70be66a5593d5df85de620c4dce44112677ff8bba60e1e184d65a133a5e2d5d",
+          "lines": [
+            "E   AssertionError: (<ExecStatus.REFUSED: 'REFUSED'>, <RiskCode.STALE_MARKET_DATA: 'NTC.STALE_MARKET_DATA'>)",
+            "E   assert <ExecStatus.REFUSED: 'REFUSED'> is <ExecStatus.RECORDED: 'RECORDED'>",
+            "E    +  where <ExecStatus.REFUSED: 'REFUSED'> = ExecutionReport(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', status=<ExecStatus.REFUSED: 'REFUSED'>, client_id=None, order_state=None, code=<RiskCode.STALE_MARKET_DATA: 'NTC.STALE_MARKET_DATA'>).status",
+            "E    +  and   <ExecStatus.RECORDED: 'RECORDED'> = ExecStatus.RECORDED"
+          ]
+        },
+        {
+          "id": "tests/unit/store/test_primary_observed_source_after_own_full.py::test_genuine_primary_new_source_reuses_only_its_own_full_and_matches_original_bytes[foreign_before_fingerprint]",
+          "kind": "failed",
+          "fingerprint": "c70be66a5593d5df85de620c4dce44112677ff8bba60e1e184d65a133a5e2d5d",
+          "lines": [
+            "E   AssertionError: (<ExecStatus.REFUSED: 'REFUSED'>, <RiskCode.STALE_MARKET_DATA: 'NTC.STALE_MARKET_DATA'>)",
+            "E   assert <ExecStatus.REFUSED: 'REFUSED'> is <ExecStatus.RECORDED: 'RECORDED'>",
+            "E    +  where <ExecStatus.REFUSED: 'REFUSED'> = ExecutionReport(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', status=<ExecStatus.REFUSED: 'REFUSED'>, client_id=None, order_state=None, code=<RiskCode.STALE_MARKET_DATA: 'NTC.STALE_MARKET_DATA'>).status",
+            "E    +  and   <ExecStatus.RECORDED: 'RECORDED'> = ExecStatus.RECORDED"
+          ]
+        },
+        {
+          "id": "tests/unit/store/test_primary_observed_source_after_own_full.py::test_genuine_primary_new_source_reuses_only_its_own_full_and_matches_original_bytes[foreign_before_postsync]",
+          "kind": "failed",
+          "fingerprint": "c70be66a5593d5df85de620c4dce44112677ff8bba60e1e184d65a133a5e2d5d",
+          "lines": [
+            "E   AssertionError: (<ExecStatus.REFUSED: 'REFUSED'>, <RiskCode.STALE_MARKET_DATA: 'NTC.STALE_MARKET_DATA'>)",
+            "E   assert <ExecStatus.REFUSED: 'REFUSED'> is <ExecStatus.RECORDED: 'RECORDED'>",
+            "E    +  where <ExecStatus.REFUSED: 'REFUSED'> = ExecutionReport(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', status=<ExecStatus.REFUSED: 'REFUSED'>, client_id=None, order_state=None, code=<RiskCode.STALE_MARKET_DATA: 'NTC.STALE_MARKET_DATA'>).status",
+            "E    +  and   <ExecStatus.RECORDED: 'RECORDED'> = ExecStatus.RECORDED"
+          ]
+        },
+        {
+          "id": "tests/unit/store/test_primary_observed_source_after_own_full.py::test_genuine_primary_new_source_reuses_only_its_own_full_and_matches_original_bytes[own_rollback]",
+          "kind": "failed",
+          "fingerprint": "c70be66a5593d5df85de620c4dce44112677ff8bba60e1e184d65a133a5e2d5d",
+          "lines": [
+            "E   AssertionError: (<ExecStatus.REFUSED: 'REFUSED'>, <RiskCode.STALE_MARKET_DATA: 'NTC.STALE_MARKET_DATA'>)",
+            "E   assert <ExecStatus.REFUSED: 'REFUSED'> is <ExecStatus.RECORDED: 'RECORDED'>",
+            "E    +  where <ExecStatus.REFUSED: 'REFUSED'> = ExecutionReport(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', status=<ExecStatus.REFUSED: 'REFUSED'>, client_id=None, order_state=None, code=<RiskCode.STALE_MARKET_DATA: 'NTC.STALE_MARKET_DATA'>).status",
+            "E    +  and   <ExecStatus.RECORDED: 'RECORDED'> = ExecStatus.RECORDED"
+          ]
+        }
+      ]
+    },
+    "B": {
+      "label": "DIAG-P5-THREE-b2dcca-B",
+      "exit": 1,
+      "archive_sha256": "f7ae02e194048cde4137fd78a09e728b9689ae744fda1af6230b041eedbb76a5",
+      "frozen_removed": true,
+      "outcomes": {
+        "failed": 1
+      },
+      "runner_seconds": 32.1,
+      "failures": [
+        {
+          "id": "tests/unit/service/test_native_paper_fill_protection.py::test_delayed_fill_reaches_durable_cover_or_flat",
+          "kind": "failed",
+          "fingerprint": "a33b4687319057acd6cae9408278f0456a3c949f1092aec792fa6d31a7a27727",
+          "lines": [
+            "E   trader.risk.memory_store.InvalidCommit: PAPER_PROTECTION_VERIFIED_COVER_OR_FLAT_STILL_OWED"
+          ]
+        }
+      ],
+      "async_spans": {
+        "begin_stage": {
+          "completed": 1,
+          "errors": 0,
+          "started": 1,
+          "thread_cpu_ns": "UNKNOWN_ASYNC",
+          "wall_ns_inclusive": 15240699
+        },
+        "commit_primary_observed": {
+          "completed": 1,
+          "errors": 0,
+          "started": 1,
+          "thread_cpu_ns": "UNKNOWN_ASYNC",
+          "wall_ns_inclusive": 563678853
+        },
+        "protect_primary": {
+          "completed": 1,
+          "errors": 1,
+          "started": 1,
+          "thread_cpu_ns": "UNKNOWN_ASYNC",
+          "wall_ns_inclusive": 4842615928
+        },
+        "read_origin": {
+          "completed": 1,
+          "errors": 0,
+          "started": 1,
+          "thread_cpu_ns": "UNKNOWN_ASYNC",
+          "wall_ns_inclusive": 296585857
+        },
+        "retire_stage": {
+          "completed": 1,
+          "errors": 0,
+          "started": 1,
+          "thread_cpu_ns": "UNKNOWN_ASYNC",
+          "wall_ns_inclusive": 480179
+        },
+        "trade_reception": {
+          "completed": 1,
+          "errors": 1,
+          "started": 1,
+          "thread_cpu_ns": "UNKNOWN_ASYNC",
+          "wall_ns_inclusive": 5407419850
+        }
+      },
+      "first_errors": [
+        {
+          "kind": "place",
+          "type": "InvalidCommit",
+          "message": "PAPER_PROTECTION_STAGE_HORIZON_EXPIRED",
+          "trace": [
+            {
+              "line": 944,
+              "name": "_algo_result",
+              "path": "/work/src/trader/execution/protection.py"
+            },
+            {
+              "line": 995,
+              "name": "_act",
+              "path": "/work/src/trader/execution/protection.py"
+            },
+            {
+              "line": 1069,
+              "name": "_verify",
+              "path": "/work/src/trader/execution/protection.py"
+            },
+            {
+              "line": 1029,
+              "name": "_join",
+              "path": "/work/src/trader/execution/protection.py"
+            },
+            {
+              "line": 780,
+              "name": "_position",
+              "path": "/work/src/trader/execution/protection.py"
+            },
+            {
+              "line": 1445,
+              "name": "positions",
+              "path": "/work/src/trader/sys/service/paper_protection_source.py"
+            },
+            {
+              "line": 1557,
+              "name": "_read",
+              "path": "/work/src/trader/sys/service/paper_protection_source.py"
+            },
+            {
+              "line": 1419,
+              "name": "_read_scope",
+              "path": "/work/src/trader/sys/service/paper_protection_source.py"
+            },
+            {
+              "line": 232,
+              "name": "protection_stage",
+              "path": "/work/src/trader/sys/service/paper_protection_source.py"
+            },
+            {
+              "line": 260,
+              "name": "_stage_current",
+              "path": "/work/src/trader/sys/service/paper_protection_source.py"
+            }
+          ]
+        },
+        {
+          "kind": "guard_exception",
+          "type": "InvalidCommit",
+          "message": "PAPER_PROTECTION_STAGE_HORIZON_EXPIRED",
+          "trace": [
+            {
+              "line": 944,
+              "name": "_algo_result",
+              "path": "/work/src/trader/execution/protection.py"
+            },
+            {
+              "line": 995,
+              "name": "_act",
+              "path": "/work/src/trader/execution/protection.py"
+            },
+            {
+              "line": 1069,
+              "name": "_verify",
+              "path": "/work/src/trader/execution/protection.py"
+            },
+            {
+              "line": 1029,
+              "name": "_join",
+              "path": "/work/src/trader/execution/protection.py"
+            },
+            {
+              "line": 780,
+              "name": "_position",
+              "path": "/work/src/trader/execution/protection.py"
+            },
+            {
+              "line": 1445,
+              "name": "positions",
+              "path": "/work/src/trader/sys/service/paper_protection_source.py"
+            },
+            {
+              "line": 1557,
+              "name": "_read",
+              "path": "/work/src/trader/sys/service/paper_protection_source.py"
+            },
+            {
+              "line": 1419,
+              "name": "_read_scope",
+              "path": "/work/src/trader/sys/service/paper_protection_source.py"
+            },
+            {
+              "line": 232,
+              "name": "protection_stage",
+              "path": "/work/src/trader/sys/service/paper_protection_source.py"
+            },
+            {
+              "line": 260,
+              "name": "_stage_current",
+              "path": "/work/src/trader/sys/service/paper_protection_source.py"
+            }
+          ]
+        }
+      ]
+    },
+    "NB": {
+      "label": "DIAG-P5-THREE-b2dcca-NB",
+      "exit": 3,
+      "archive_sha256": "0c828a8a11577da6c28d7fa0c7caf2b8617b90c782573478adf904c03cb032bf",
+      "frozen_removed": true,
+      "pytest_started": false,
+      "verdict": "INFRA_BUSY_NO_SUMMARY",
+      "cleanup_source_branch_derived": true
+    },
+    "NBR1": {
+      "label": "DIAG-P5-THREE-b2dcca-NBR1",
+      "exit": 1,
+      "archive_sha256": "c656b8ec5ea39cef3c0f7e73e30aa9c796c836704004041f74a7ba28a0c2fa9b",
+      "frozen_removed": true,
+      "outcomes": {
+        "failed": 1
+      },
+      "runner_seconds": 106.9,
+      "failures": [
+        {
+          "id": "tests/unit/service/test_native_paper_fill_protection.py::test_delayed_fill_reaches_durable_cover_or_flat",
+          "kind": "failed",
+          "fingerprint": "a33b4687319057acd6cae9408278f0456a3c949f1092aec792fa6d31a7a27727",
+          "lines": [
+            "E   trader.risk.memory_store.InvalidCommit: PAPER_PROTECTION_VERIFIED_COVER_OR_FLAT_STILL_OWED"
+          ]
+        }
+      ],
+      "async_spans": {
+        "begin_stage": {
+          "completed": 1,
+          "errors": 0,
+          "started": 1,
+          "thread_cpu_ns": "UNKNOWN_ASYNC",
+          "wall_ns_inclusive": 102698128
+        },
+        "commit_primary_observed": {
+          "completed": 1,
+          "errors": 0,
+          "started": 1,
+          "thread_cpu_ns": "UNKNOWN_ASYNC",
+          "wall_ns_inclusive": 3240300673
+        },
+        "protect_primary": {
+          "completed": 1,
+          "errors": 1,
+          "started": 1,
+          "thread_cpu_ns": "UNKNOWN_ASYNC",
+          "wall_ns_inclusive": 1754684979
+        },
+        "read_origin": {
+          "completed": 1,
+          "errors": 0,
+          "started": 1,
+          "thread_cpu_ns": "UNKNOWN_ASYNC",
+          "wall_ns_inclusive": 1400044744
+        },
+        "retire_stage": {
+          "completed": 1,
+          "errors": 0,
+          "started": 1,
+          "thread_cpu_ns": "UNKNOWN_ASYNC",
+          "wall_ns_inclusive": 1359508
+        },
+        "trade_reception": {
+          "completed": 1,
+          "errors": 1,
+          "started": 1,
+          "thread_cpu_ns": "UNKNOWN_ASYNC",
+          "wall_ns_inclusive": 4999527263
+        }
+      },
+      "first_errors": [
+        {
+          "kind": "guard_exception",
+          "type": "RepositoryConflictError",
+          "message": "PAPER_PROTECTION_PHYSICAL_READ_DEADLINE_EXPIRED",
+          "trace": [
+            {
+              "line": 1200,
+              "name": "publish_checkpoint",
+              "path": "/data/test-runs/DIAG-P5-THREE-b2dcca-NBR1-20261125T014420Z/B/work/src/trader/store/repos/paper_protection.py"
+            },
+            {
+              "line": 1823,
+              "name": "observed_sync",
+              "path": "/data/test-runs/DIAG-P5-THREE-b2dcca-NBR1-20261125T014420Z/B/work/tests/unit/service/test_native_paper_fill_protection.py"
+            },
+            {
+              "line": 2678,
+              "name": "_sync",
+              "path": "/data/test-runs/DIAG-P5-THREE-b2dcca-NBR1-20261125T014420Z/B/work/src/trader/store/repos/paper.py"
+            },
+            {
+              "line": 1861,
+              "name": "observed_consume",
+              "path": "/data/test-runs/DIAG-P5-THREE-b2dcca-NBR1-20261125T014420Z/B/work/tests/unit/service/test_native_paper_fill_protection.py"
+            },
+            {
+              "line": 2788,
+              "name": "_consume",
+              "path": "/data/test-runs/DIAG-P5-THREE-b2dcca-NBR1-20261125T014420Z/B/work/src/trader/store/repos/paper.py"
+            },
+            {
+              "line": 148,
+              "name": "__exit__",
+              "path": "/usr/local/lib/python3.14/contextlib.py"
+            },
+            {
+              "line": 2139,
+              "name": "replay_primary_effects",
+              "path": "/data/test-runs/DIAG-P5-THREE-b2dcca-NBR1-20261125T014420Z/B/work/src/trader/store/repos/paper_risk.py"
+            },
+            {
+              "line": 2321,
+              "name": "_complete_effect_replay",
+              "path": "/data/test-runs/DIAG-P5-THREE-b2dcca-NBR1-20261125T014420Z/B/work/src/trader/store/repos/paper_risk.py"
+            },
+            {
+              "line": 574,
+              "name": "check_read_budget",
+              "path": "/data/test-runs/DIAG-P5-THREE-b2dcca-NBR1-20261125T014420Z/B/work/src/trader/store/connection.py"
+            },
+            {
+              "line": 133,
+              "name": "check",
+              "path": "/data/test-runs/DIAG-P5-THREE-b2dcca-NBR1-20261125T014420Z/B/work/src/trader/store/repos/paper_protection.py"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "retry_load": {
+    "label": "DIAG-P5-THREE-b2dcca-NBR1",
+    "samples": 18,
+    "observed_terminal_receipt": true,
+    "native_outcome": "SEE_ORIGINAL_RECEIPT",
+    "not_causal_load_attribution": true
+  },
+  "busy_holder_official_receipt": "QUAL-PUBLIC-8928-NATIVE-B terminal0, not currentCore qualification",
+  "phase_acceptance": false,
+  "comparison": "Different actual loads/observer overhead not isolated; no causal speedup claim"
+}

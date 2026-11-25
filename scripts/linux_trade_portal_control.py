@@ -10,7 +10,6 @@ from __future__ import annotations
 import asyncio
 import ctypes
 import errno
-import fcntl
 import hashlib
 import importlib.util
 import io
@@ -1032,6 +1031,8 @@ def _launch(
     role: str,
     controls: tuple[int, ...],
 ) -> tuple[int, int, int, dict[str, object]]:
+    import fcntl  # noqa: PLC0415 -- Native-only FD duplication; host artifact loading stays portable.
+
     require(role in ROLES and len(controls) == (2 if role == "deploy" else 1))
     data = _data_module()
     reader = writer = go_reader = go_writer = pidfd = -1

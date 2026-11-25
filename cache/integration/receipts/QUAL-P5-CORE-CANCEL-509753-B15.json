@@ -34,7 +34,15 @@
   "tracked_files": 2728,
   "tracked_index_sha256": "a613aa6a8a310b71086db9b8c9695d5a5dd0b8783dc252d65b6a834db77ad9ce"
  },
- "after": null,
+ "after": {
+  "utc": "2026-11-25T23:05:59Z",
+  "head": "5097539a1fcb21593d44a5d764289c2b93140140",
+  "tree": "49a4e2ea4f3e89ba28f1d45be937baa0b27b7829",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2728,
+  "tracked_index_sha256": "a613aa6a8a310b71086db9b8c9695d5a5dd0b8783dc252d65b6a834db77ad9ce"
+ },
  "scope": {
   "base": "aac99c98808153600eaa330195478700c9e1ef5e",
   "delta": true,
@@ -59,10 +67,12 @@
   "platform": "x86",
   "x86_only_mutation_policy": []
  },
- "state": "RUNNING",
- "identity": "IDENTITY_UNPROVEN",
- "exit": null,
- "result_lines": [],
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 1,
+ "result_lines": [
+  "RED QUAL-P5-CORE-CANCEL-509753-B15: pytest-B: 7 finding(s)"
+ ],
  "worktree_lock": "locked",
  "child_pid": 671360
 }

@@ -1,0 +1,6 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+CURRENT15_OWN_FS_OK shapes/refusal symlink/no-follow replacement/nested/ancestor FDclean
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-25T23:01:57.725521+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 62572, "steps": {"snapshot": {"exit": 0, "seconds": 76.8, "tail": "{\"files\": 2896, \"directories\": 213, \"skipped\": 0}", "files": 2896, "directories": 213, "skipped": 0}, "install": {"exit": 0, "seconds": 2.4, "tail": ""}, "run": {"exit": 0, "seconds": 0.5, "tail": ""}}}
+GREEN DIAG-P6-CURRENT15-OWN-FS-02C0-X86-20261126: run

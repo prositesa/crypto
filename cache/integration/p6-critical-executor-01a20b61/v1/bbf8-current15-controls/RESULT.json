@@ -1,0 +1,67 @@
+{
+ "label": "DIAG-P6-CURRENT15-OWN-FS-02C0-X86-20261126",
+ "incident_head": "02c0f397e9075ca959c5da71d3ee2c9a992db608",
+ "production_peer_for_shared_helpers_only": "02c0f397e9075ca959c5da71d3ee2c9a992db608",
+ "tested_files": {
+  "current15_selfcheck.py": "938a90c025cb237213f6c2b0b9ef0d2f7ebd5e81863d9881b83b9dab82b392d1",
+  "native_current_resources.py": "7b2b51eaa4166c1e606ba26dabc1962fc3547c31226614538601c730910b4fd9",
+  "control_core.py": "807bfd4754a18777ac3412d2af2acb456d00608c46a4f94fe9ccb2ba5d8d7d84",
+  "control_probe.py": "7782f75ceafb77632589a27882af8923a6ebec6076888c13b49d23518fd82926",
+  "current_public_facts.json": "841408c529f1fd8948aa7ddc1cc35ad876028d73880f4fe0ab4aabb89290c4ea"
+ },
+ "scope": "WORKFLOW_MECHANICS_DIAGNOSTIC_NOT_QUALIFYING_NO_TARGET_OR_EFFECT",
+ "created": true,
+ "owned_frozen_removed": false,
+ "exit": 0,
+ "receipt": {
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P6-CURRENT15-OWN-FS-02C0-X86-20261126",
+  "label": "DIAG-P6-CURRENT15-OWN-FS-02C0-X86-20261126",
+  "command": [
+   "scripts/linux_gate.py",
+   "run",
+   "--label",
+   "DIAG-P6-CURRENT15-OWN-FS-02C0-X86-20261126",
+   "--",
+   "/opt/venv/bin/python",
+   "-I",
+   "-B",
+   "/src/.cache/p6-current15/current15_selfcheck.py"
+  ],
+  "before": {
+   "utc": "2026-11-25T23:01:49Z",
+   "head": "02c0f397e9075ca959c5da71d3ee2c9a992db608",
+   "tree": "77da5abcfdb61c45e52e76018dcf785663cbec8e",
+   "detached": true,
+   "status_porcelain": [],
+   "tracked_files": 2895,
+   "tracked_index_sha256": "d8e896256132d9a7b5a84b4c9a7729e4c654d99afc9dc27113f5cd94bca33ebc"
+  },
+  "after": {
+   "utc": "2026-11-25T23:03:18Z",
+   "head": "02c0f397e9075ca959c5da71d3ee2c9a992db608",
+   "tree": "77da5abcfdb61c45e52e76018dcf785663cbec8e",
+   "detached": true,
+   "status_porcelain": [],
+   "tracked_files": 2895,
+   "tracked_index_sha256": "d8e896256132d9a7b5a84b4c9a7729e4c654d99afc9dc27113f5cd94bca33ebc"
+  },
+  "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+  "state": "TERMINAL",
+  "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+  "exit": 0,
+  "result_lines": [
+   "GREEN DIAG-P6-CURRENT15-OWN-FS-02C0-X86-20261126: run"
+  ],
+  "worktree_lock": "locked",
+  "child_pid": 606544
+ },
+ "after": {
+  "utc": "2026-11-25T23:03:19Z",
+  "head": "02c0f397e9075ca959c5da71d3ee2c9a992db608",
+  "tree": "77da5abcfdb61c45e52e76018dcf785663cbec8e",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2895,
+  "tracked_index_sha256": "d8e896256132d9a7b5a84b4c9a7729e4c654d99afc9dc27113f5cd94bca33ebc"
+ }
+}

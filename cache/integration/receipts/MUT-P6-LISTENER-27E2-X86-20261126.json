@@ -1,0 +1,42 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\MUT-P6-LISTENER-27E2-X86-20261126",
+ "label": "MUT-P6-LISTENER-27E2-X86-20261126",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "MUT-P6-LISTENER-27E2-X86-20261126",
+  "--",
+  "-s",
+  "tests/unit/dash/test_http_trade.py::test_native_httpx_paired_trade_sequence_over_real_tls_h11"
+ ],
+ "before": {
+  "utc": "2026-11-25T23:00:46Z",
+  "head": "27e22e2f7907dd47c46de6fef3f67631d0dbeedf",
+  "tree": "a92aa0206b3afaf443a6a9e05d08424480133470",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2895,
+  "tracked_index_sha256": "bf73ccbcdd8e5a7852a79cb96696047386ca10a4032f8443c3b2c5837180238b"
+ },
+ "after": {
+  "utc": "2026-11-25T23:02:36Z",
+  "head": "27e22e2f7907dd47c46de6fef3f67631d0dbeedf",
+  "tree": "a92aa0206b3afaf443a6a9e05d08424480133470",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2895,
+  "tracked_index_sha256": "bf73ccbcdd8e5a7852a79cb96696047386ca10a4032f8443c3b2c5837180238b"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 1,
+ "result_lines": [
+  "RED MUT-P6-LISTENER-27E2-X86-20261126: pytest-B: 3 finding(s)"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 235872
+}

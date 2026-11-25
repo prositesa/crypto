@@ -1,0 +1,81 @@
+{
+  "status": "IMMUTABLE_MINIMAL_DECLARED_SCHEMA_CONTENT_REUSE_STATIC_PASS_RUNTIME_UNRUN",
+  "base": "6587019749043dc2822e523d910bf6fc94096829",
+  "head_at_freeze": "6587019749043dc2822e523d910bf6fc94096829",
+  "files": [
+    {
+      "path": "src/trader_domain/paper_financial.py",
+      "before_sha256": "06bd263ac000d4b1468991cfbd1f8c21bf89ed030a1f5e9ed0d7ea4082cc47eb",
+      "candidate_sha256": "0025a96e47f46c25cff583e72e9508fd6bd526e377fbd1e9ed4ed6ea8a914981",
+      "candidate": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-declared-schema-content-reuse-20261126\\repair-v1\\candidate\\src\\trader_domain\\paper_financial.py"
+    },
+    {
+      "path": "tests/unit/paper/test_financial_schema_adapters.py",
+      "before_sha256": "db86e24607890c6d4c0e2c97d12ea56784d368ca8028a3ee1dff0c32666c9628",
+      "candidate_sha256": "e533a6509ab1bdc75c6b327dcee0b333e3eef9a5c8d4c19678515e130a9a1a88",
+      "candidate": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-declared-schema-content-reuse-20261126\\repair-v1\\candidate\\tests\\unit\\paper\\test_financial_schema_adapters.py"
+    }
+  ],
+  "patch": {
+    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-declared-schema-content-reuse-20261126\\repair-v1\\candidate.patch",
+    "sha256": "088b55d62d98f4e453372b0fb7592f5f04d6de9a633198ed98013576a7319509"
+  },
+  "inverse": {
+    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-declared-schema-content-reuse-20261126\\repair-v1\\inverse.patch",
+    "sha256": "173ec698a96d2c4f2601c2d27ed4f59279f1016e22a0db2af0465a62e4195406"
+  },
+  "static": {
+    "AST": "PASS exact one operator; retained tests all exact",
+    "Ruff": "PASS2",
+    "Mypy_strict": "PASS2",
+    "raw": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-declared-schema-content-reuse-20261126\\repair-v1\\static01",
+    "owned_static_source_and_cache_removed": true
+  },
+  "runtime": "UNRUN_BY_AUTHOR; Root owns unchanged original constructor/final-strict tests and affected official scope; native6d23 untouched.",
+  "tracked_mutations_by_author": 0,
+  "new_tests_framework_profiler_or_fences": false,
+  "normal_sync": "One initial normal attempt refused canonical safe.directory; no loops/config/lock changes. End attempt obeys AGENTS2 independently.",
+  "open_PR_check": "gh config.yml ACL denied; refusal preserved, not interpreted as no PRs.",
+  "evidence": [
+    {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-declared-schema-content-reuse-20261126\\repair-v1\\preservation.json",
+      "sha256": "19813f2b8975ec821d332cb460c8535f6b2443983b3e17b0f26e42f096541216"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-declared-schema-content-reuse-20261126\\repair-v1\\contracts.json",
+      "sha256": "39945448f2d7fb0766eea78d75392d24e22c0536010adf4eb19a3997da47e85c"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-declared-schema-content-reuse-20261126\\repair-v1\\measured-cause.json",
+      "sha256": "1d375aae67e613446fc9565ffc50016b0ae7b1dd8c287cf98ef6c2657281ab4c"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-declared-schema-content-reuse-20261126\\repair-v1\\patch-check.json",
+      "sha256": "76ad3fb24763b2fe412be9105e35fc329e3e060c18936a528bce39ea2f50b578"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-declared-schema-content-reuse-20261126\\repair-v1\\lesson.txt",
+      "sha256": "f393df9ea13aa21ff71e884238cc96a06f97e83a72f877a43a9ecf7b93f89ba0"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-declared-schema-content-reuse-20261126\\repair-v1\\static01\\ruff.json",
+      "sha256": "4749eecde6daf916ef31a015f8d758e3d9ddb86902ea3d9efecad15d82250246"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-declared-schema-content-reuse-20261126\\repair-v1\\static01\\result.json",
+      "sha256": "159c5184d3cce0b8f127c2bd35b83ba2c70366dc0beadba38f14ef092a96c4f3"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-declared-schema-content-reuse-20261126\\repair-v1\\static01\\mypy-plan.json",
+      "sha256": "6ba59c3f8dd3696f4ad7d4ba47015df9c17475a1b0b2fbafc4c303efba6f46f3"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-declared-schema-content-reuse-20261126\\repair-v1\\static01\\mypy.stdout",
+      "sha256": "0c37c4158c91ef55c724ba017bf6465f26018199badb08e3ff13f98acdf056c2"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-declared-schema-content-reuse-20261126\\repair-v1\\static01\\mypy.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ]
+}

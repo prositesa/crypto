@@ -1,0 +1,148 @@
+{
+  "label": "QUAL-P5-CORE-CANCEL-509753-B15",
+  "head": "5097539a1fcb21593d44a5d764289c2b93140140",
+  "verdict": "RED",
+  "findings": [
+    "step pytest-B failed with exit 1",
+    "failed: tests/hardening/h5/test_mutation_round.py::test_run_row_anchor_occurs_exactly_once_in_its_target[M5-60]",
+    "failed: tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[M5-91a]",
+    "failed: tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[M5-60]",
+    "failed: tests/unit/paper/test_financial_schema_adapters.py::test_proxy_policy_builds_only_required_final_root_adapter",
+    "failed: tests/unit/paper/test_financial_schema_adapters.py::test_model_rebuild_same_class_uses_fresh_original_schema",
+    "failed: tests/unit/paper/test_financial_schema_adapters.py::test_original_final_strict_json_validation_runs_for_every_encode"
+  ],
+  "started_utc": "2026-11-25T22:25:58.864623+00:00",
+  "machine": "x86_64",
+  "python": "3.14.8",
+  "max_rss_kib": 501476,
+  "steps": {
+    "snapshot": {
+      "exit": 0,
+      "seconds": 73.7,
+      "tail": "{\"files\": 2729, \"directories\": 206, \"skipped\": 0}",
+      "files": 2729,
+      "directories": 206,
+      "skipped": 0
+    },
+    "install": {
+      "exit": 0,
+      "seconds": 1.8,
+      "tail": ""
+    },
+    "pytest-B": {
+      "exit": 1,
+      "seconds": 2324.6,
+      "tail": "",
+      "report": {
+        "exit_status": 1,
+        "outcomes": {
+          "failed": 6,
+          "passed": 3273
+        },
+        "deselected": 1,
+        "failures": [
+          {
+            "id": "tests/hardening/h5/test_mutation_round.py::test_run_row_anchor_occurs_exactly_once_in_its_target[M5-60]",
+            "kind": "failed",
+            "fingerprint": "f54648261d299411469b2776ee74b846f7ae7e15b3d5e747a50d1e881e83dedc",
+            "lines": [
+              "E   tests.hardening.h5.catalogue.AnchorError: H5 anchor '    return rule is not None and uid != TRADER_UID and uid in rule.peers\\n' occurs 0 times (exactly once required)"
+            ]
+          },
+          {
+            "id": "tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[M5-91a]",
+            "kind": "failed",
+            "fingerprint": "b4c3c33a140222ea6b17d87a9e265c005fbc6bc679209e92836141f9964daa8b",
+            "lines": [
+              "E   AssertionError: M5-91a: BASELINE_RED (the baseline exited 1; tests.unit.execution.test_execution_tools::test_cap_binds_a_stale_reference_and_refuses_a_market_beyond_it did not pass: (('failure', \"AssertionError: assert (<ExecStatus....ORDED'>, None) == (<ExecStatus....VE_SLIPPAGE'>)\\n  \\n  At index 0 diff: <ExecStatus.RECORDED: 'RECORDED'> != <ExecStatus.REFUSED: 'REFUSED'>\\n  Use -v to get mo",
+              "E     F                                                                        [100%]",
+              "E     =================================== FAILURES ===================================",
+              "E     _______ test_cap_binds_a_stale_reference_and_refuses_a_market_beyond_it ________",
+              "E",
+              "E         def test_cap_binds_a_stale_reference_and_refuses_a_market_beyond_it() -> None:",
+              "E             tool_rig = rig()",
+              "E             reference = D(82_000)",
+              "E             cap = cap_price(Side.BUY, reference, D(15), make_spec())",
+              "E             assert cap == D(\"82123.0\")",
+              "E             approved = sealed(1401)",
+              "E             key = DispatchKey(approved.intent_id, DispatchPurpose.PRIMARY, 0, 0)",
+              "E             tool_rig.plans.overrides = {\"reference_price\": reference, \"best_opposite\": D(82_100)}",
+              "E             inputs = asyncio.run(tool_rig.plans.inputs(approved, key, deadline_ns=0))",
+              "E             assert inputs is not None",
+              "E             _, facts = inputs",
+              "E             planned = plan_dispatch(approved, make_spec(), facts)",
+              "E             assert isinstance(planned, DispatchPlan)",
+              "E             assert planned.request.price == cap < ENTRY",
+              "E             assert tools.check_entry_cap(planned.request, make_spec(), facts) is None",
+              "E             # The hub's best opposite price already beyond the cap: nothing is stored or sent, whole",
+              "E             # or sliced.",
+              "E             tool_rig.plans.overrides = {\"reference_price\": reference, \"best_opposite\": D(82_200)}",
+              "E             report, _ = submit(tool_rig, 1401)",
+              "E     >       assert (report.status, report.code) == (ExecStatus.REFUSED, RiskCode.EXCESSIVE_SLIPPAGE)",
+              "E     E       AssertionError: assert (<ExecStatus....ORDED'>, None) == (<ExecStatus....VE_SLIPPAGE'>)",
+              "E     E",
+              "E     E         At index 0 diff: <ExecStatus.RECORDED: 'RECORDED'> != <ExecStatus.REFUSED: 'REFUSED'>",
+              "E     E         Use -v to get more diff",
+              "E",
+              "E     tests/unit/execution/test_execution_tools.py:N: AssertionError",
+              "E     =========================== short test summary info ============================",
+              "E     FAILED tests/unit/execution/test_execution_tools.py::test_cap_binds_a_stale_reference_and_refuses_a_market_beyond_it",
+              "E     1 failed in 1.05s",
+              "E",
+              "E   assert 'BASELINE_RED' == 'KILLED'",
+              "E",
+              "E     - KILLED",
+              "E     + BASELINE_RED"
+            ]
+          },
+          {
+            "id": "tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[M5-60]",
+            "kind": "failed",
+            "fingerprint": "f54648261d299411469b2776ee74b846f7ae7e15b3d5e747a50d1e881e83dedc",
+            "lines": [
+              "E   tests.hardening.h5.catalogue.AnchorError: H5 anchor '    return rule is not None and uid != TRADER_UID and uid in rule.peers\\n' occurs 0 times (exactly once required)"
+            ]
+          },
+          {
+            "id": "tests/unit/paper/test_financial_schema_adapters.py::test_proxy_policy_builds_only_required_final_root_adapter",
+            "kind": "failed",
+            "fingerprint": "32bd960abcb25fe74e2c8d6f6b32984e3774810f08de5f0f103c13ba77ec7b3f",
+            "lines": [
+              "E   AssertionError: assert [typing.Annotated[str, Strict(strict=True), AfterValidator(func=<function _text at 0x?>)], typing.Annotated[tuple[trader_domain.paper_financial.PaperPoolGenesis, ...], MinLen(min_length=1)], typing.Annotated[tuple[trader_domain.paper_financial.PaperInstrumentGenesis | trader_domain.paper_native_flat.NativeFlatInstrumentGenesis, ...], MinLen(min_length=1)], <class 'trader",
+              "E",
+              "E     At index 0 diff: typing.Annotated[str, Strict(strict=True), AfterValidator(func=<function _text at 0x?>)] != <class 'trader_domain.paper_financial.PaperFinancialPolicy'>",
+              "E     Left contains 3 more items, first extra item: typing.Annotated[tuple[trader_domain.paper_financial.PaperPoolGenesis, ...], MinLen(min_length=1)]",
+              "E",
+              "E     Full diff:",
+              "E       [",
+              "E     +     typing.Annotated[str, Strict(strict=True), AfterValidator(func=<function _text at 0x?>)],",
+              "E     +     typing.Annotated[tuple[trader_domain.paper_financial.PaperPoolGenesis, ...], MinLen(min_length=1)],",
+              "E     +     typing.Annotated[tuple[trader_domain.paper_financial.PaperInstrumentGenesis | trader_domain.paper_native_flat.NativeFlatInstrumentGenesis, ...], MinLen(min_length=1)],",
+              "E           <class 'trader_domain.paper_financial.PaperFinancialPolicy'>,",
+              "E       ]"
+            ]
+          },
+          {
+            "id": "tests/unit/paper/test_financial_schema_adapters.py::test_model_rebuild_same_class_uses_fresh_original_schema",
+            "kind": "failed",
+            "fingerprint": "7de21355994daf2bd4a38cd4963c9e4b7b7c773bc82623d3e1738eb5c75696ba",
+            "lines": [
+              "E   assert TypeAdapter(PaperFinancialPolicy) is not TypeAdapter(PaperFinancialPolicy)"
+            ]
+          },
+          {
+            "id": "tests/unit/paper/test_financial_schema_adapters.py::test_original_final_strict_json_validation_runs_for_every_encode",
+            "kind": "failed",
+            "fingerprint": "67d48630624871f48a076e57db3cfd38a8683917caf76e129ac14293c92cd80b",
+            "lines": [
+              "E   AssertionError: assert typing.Annotated[str, Strict(strict=True), AfterValidator(func=<function _text at 0x?>)] is <class 'trader_domain.paper_financial.PaperFinancialPolicy'>",
+              "E    +  where <class 'trader_domain.paper_financial.PaperFinancialPolicy'> = financial.PaperFinancialPolicy"
+            ]
+          }
+        ],
+        "skips": {},
+        "skip_ids": {}
+      }
+    }
+  }
+}

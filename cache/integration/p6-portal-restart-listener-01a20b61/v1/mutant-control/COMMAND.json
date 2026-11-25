@@ -1,0 +1,31 @@
+{
+ "label": "MUT-P6-LISTENER-27E2-X86-20261126",
+ "tested_head": "27e22e2f7907dd47c46de6fef3f67631d0dbeedf",
+ "tested_files": {
+  "tests/unit/service/trade_portal_native_controls.py": "1da3357b4a7e4582d7656602cd801e756b576fe7f9b8b6193c771b6227f8d79f",
+  "scripts/linux_trade_portal_control.py": "8d9571f62ca07dd65529b0354c4ecc58308415589429767553148963e38df1e2",
+  "tests/unit/dash/test_http_trade.py": "a0556012ee4464977fdb59fd1191424e0a6457f982b5bf91fa51406007bdf63e"
+ },
+ "scope": "REAL_OWN_TLS_H11_HTTPX_PAIRED_PAGE_NO_NATIVE_ROOT_OR_TARGET",
+ "created": true,
+ "owned_frozen_removed": false,
+ "argv": [
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "MUT-P6-LISTENER-27E2-X86-20261126",
+  "--",
+  "-s",
+  "tests/unit/dash/test_http_trade.py::test_native_httpx_paired_trade_sequence_over_real_tls_h11"
+ ],
+ "before": {
+  "utc": "2026-11-25T23:00:44Z",
+  "head": "27e22e2f7907dd47c46de6fef3f67631d0dbeedf",
+  "tree": "a92aa0206b3afaf443a6a9e05d08424480133470",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2895,
+  "tracked_index_sha256": "bf73ccbcdd8e5a7852a79cb96696047386ca10a4032f8443c3b2c5837180238b"
+ }
+}

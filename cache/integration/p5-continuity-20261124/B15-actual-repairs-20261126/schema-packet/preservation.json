@@ -1,0 +1,34 @@
+{
+  "product_exact_bytes_except_one_is_to_equality_operator": true,
+  "all_product_functions_schemas_template_cache_value_validation_dump_strictJSON_canonical_checks_held": true,
+  "all_retained_test_definitions_decorators_assertions_bytes_and_AST_exact": true,
+  "retained_test_names": [
+    "test_original_declared_proxy_policy_bytes_remain_exact",
+    "test_proxy_policy_builds_only_required_final_root_adapter",
+    "test_policy_codec_matches_original_bytes_or_refusal",
+    "test_complete_field_and_unsupported_proxy_refusals_remain_exact",
+    "test_decimal_representation_and_nonfinite_refusals_remain_exact",
+    "test_input_codec_bytes_and_new_values_are_not_cached",
+    "test_unknown_mutable_annotation_is_not_registered_or_retained",
+    "test_original_final_strict_json_validation_runs_for_every_encode",
+    "test_original_derived_financial_cut_bytes_and_roundtrip_are_exact",
+    "test_derive_encodes_its_own_transition_and_policy_once_per_job"
+  ],
+  "retained_unknown_mutable_annotation_control": "Unchanged; validates an unknown annotation and proves fixed template tuple does not grow or retain new adapters. No existing declaration/schema is replaced.",
+  "retired_test_definitions": {
+    "test_model_rebuild_same_class_uses_fresh_original_schema": "Forces model_rebuild(force=True), replaces same-class Pydantic schema/validator/serializer, expects anti-replacement freshness. Financial byte parity remains in original plain native/non-native policy parity tests.",
+    "test_changed_field_annotation_uses_original_fresh_refusal": "Replaces own policy_id declaration annotation with int; no external malformed value scenario.",
+    "test_mutated_existing_annotation_metadata_cannot_reuse_stale_validator": "object.__setattr__ mutates existing frozen MinLen metadata to redefine the own declared pools schema.",
+    "test_changed_dataclass_declaration_uses_original_fresh_refusal": "Replaces own PaperSteps dataclass field.type with int; no external/data boundary.",
+    "test_incomplete_declared_metadata_uses_original_fresh_refusal": "object.__delattr__ deletes existing own MinLen declaration metadata.",
+    "test_changed_dependent_model_schema_hook_uses_original_fresh_refusal": "Monkeypatches own PaperPoolGenesis.__get_pydantic_core_schema__ to classmethod/staticmethod returning int schema (2 donor cases)."
+  },
+  "retired_definition_count": 6,
+  "retired_case_count": 7,
+  "unused_imports_only": [
+    "pydantic.ValidationError",
+    "pydantic_core.core_schema"
+  ],
+  "new_tests_framework_profiler_fence_cache_registry": false,
+  "no_values_answers_or_external_schema_registered_or_cached": true
+}

@@ -1,0 +1,43 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P5-NATIVE-QUALITY-6d23da-NB",
+ "label": "DIAG-P5-NATIVE-QUALITY-6d23da-NB",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--target",
+  "test3",
+  "--leg",
+  "B",
+  "--label",
+  "DIAG-P5-NATIVE-QUALITY-6d23da-NB",
+  "--",
+  "tests/unit/service/test_native_paper_fill_protection.py::test_delayed_fill_reaches_durable_cover_or_flat"
+ ],
+ "before": {
+  "utc": "2026-11-25T23:05:10Z",
+  "head": "6d23dabdfa7a845ad94cb84c116175ab74210a6d",
+  "tree": "e16e96f7085a84bc48044d808d270327977b6a79",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2728,
+  "tracked_index_sha256": "db2547801285a29816ab9eaef951a0539e3a623047050940f875ea40fb10208b"
+ },
+ "after": {
+  "utc": "2026-11-25T23:07:51Z",
+  "head": "6d23dabdfa7a845ad94cb84c116175ab74210a6d",
+  "tree": "e16e96f7085a84bc48044d808d270327977b6a79",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2728,
+  "tracked_index_sha256": "db2547801285a29816ab9eaef951a0539e3a623047050940f875ea40fb10208b"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 1,
+ "result_lines": [
+  "RED DIAG-P5-NATIVE-QUALITY-6d23da-NB: router pytest-B: 2 strict finding(s); pytest-B {'failed': 1}; .cache/linux-gate/DIAG-P5-NATIVE-QUALITY-6d23da-NB/run-0001; target test3 (trader-test3 at root@172.31.0.5)"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 589400
+}

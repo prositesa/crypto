@@ -1,0 +1,266 @@
+--- a/tests/unit/service/test_native_paper_market_refresh.py
++++ b/tests/unit/service/test_native_paper_market_refresh.py
+@@ -11,7 +11,7 @@
+ from decimal import Decimal
+ from fractions import Fraction
+ from functools import partial
+-from typing import TYPE_CHECKING, cast
++from typing import TYPE_CHECKING
+ 
+ import pytest
+ 
+@@ -47,12 +47,11 @@
+ from trader_domain.exchange_models import OrderStatus
+ from trader_domain.exec_ids import DispatchKey, DispatchPurpose
+ from trader_domain.exec_machine import EffectKind, OrderState
+-from trader_domain.market_quality import GlobalVerdict
+ from trader_domain.paper_financial import encode_financial, native_paper_projection
+ from trader_domain.paper_ports import encode_transition
+ from trader_domain.risk_book import RiskScope
+ from trader_domain.risk_ceilings import native_paper_guard_facts
+-from trader_domain.risk_inputs import GlobalQuality, NativePaperSourceV2, SymbolQuality
++from trader_domain.risk_inputs import NativePaperSourceV2
+ from trader_domain.risk_intent import IntentOrigin, RiskBook
+ from trader_domain.risk_reservations import (
+     OrderBinding,
+@@ -79,9 +78,9 @@
+     from trader.risk.memory_store import AdmissionStamp, BookSnapshot
+     from trader.risk.native_paper import NativePaperMachineSnapshot
+     from trader.store.repos.paper import _NativeFlatHistory
+-    from trader_domain.market_quality import InputVerdict, SymbolVerdict
+     from trader_domain.paper_financial import PaperFinancialCut
+     from trader_domain.paper_ports import PaperSaved
++    from trader_domain.risk_inputs import GlobalQuality, SymbolQuality
+     from trader_domain.risk_intent import TradeIntent
+     from trader_domain.risk_reservations import ReservationLedger
+ 
+@@ -144,142 +143,14 @@
+     }
+ 
+ 
+-def _initial_input_verdict_facts(verdict: InputVerdict) -> dict[str, object]:
+-    return {
+-        "kind": verdict.kind.value,
+-        "state": verdict.state.value,
+-        "status": verdict.status.value,
+-        "reasons": tuple(reason.value for reason in verdict.reasons[:16]),
+-        "reasons_truncated": len(verdict.reasons) > 16,
+-        "since_mono_ns": verdict.since_mono_ns,
+-        "evidence": verdict.evidence[:16],
+-        "evidence_truncated": len(verdict.evidence) > 16,
+-        "enter_hold_ms": verdict.enter_hold_ms,
+-    }
+-
+-
+-def _initial_verdict_facts(verdict: GlobalVerdict | SymbolVerdict) -> dict[str, object]:
+-    facts: dict[str, object] = {
+-        "state": verdict.state.value,
+-        "reasons": tuple(reason.value for reason in verdict.reasons[:16]),
+-        "reasons_truncated": len(verdict.reasons) > 16,
+-        "ntc_codes": tuple(code.value for code in verdict.ntc_codes[:8]),
+-        "codes_truncated": len(verdict.ntc_codes) > 8,
+-        "inputs": tuple(_initial_input_verdict_facts(row) for row in verdict.inputs[:16]),
+-        "inputs_truncated": len(verdict.inputs) > 16,
+-        "as_of_mono_ns": verdict.as_of_mono_ns,
+-    }
+-    if isinstance(verdict, GlobalVerdict):
+-        facts.update(
+-            kind="GLOBAL",
+-            connections=tuple(
+-                {
+-                    "connection_id": row.connection_id,
+-                    "verdict": _initial_input_verdict_facts(row.verdict),
+-                }
+-                for row in verdict.connections[:16]
+-            ),
+-            connections_truncated=len(verdict.connections) > 16,
+-            clock_state=None if verdict.clock_state is None else verdict.clock_state.value,
+-            rest_state=verdict.rest_state.value,
+-            symbol_floor=verdict.symbol_floor.value,
+-            floor_reasons=tuple(reason.value for reason in verdict.floor_reasons[:16]),
+-            floor_reasons_truncated=len(verdict.floor_reasons) > 16,
+-        )
+-    else:
+-        facts.update(
+-            kind="SYMBOL",
+-            symbol=verdict.symbol[:48],
+-            symbol_truncated=len(verdict.symbol) > 48,
+-            family=verdict.family.value,
+-            session_group=verdict.session_group.value,
+-            own_state=verdict.own_state.value,
+-            status=verdict.status.value,
+-            excluded=verdict.excluded,
+-            provisional=verdict.provisional,
+-            gate_open=verdict.gate_open,
+-            book_judged=verdict.book_judged,
+-        )
+-    return facts
+-
+-
+-def _initial_quality_projection(quality: GlobalQuality | SymbolQuality) -> dict[str, object]:
+-    facts: dict[str, object] = {
+-        "state": quality.state.value,
+-        "ntc_codes": tuple(code.value for code in quality.ntc_codes),
+-        "as_of_utc_ns": quality.as_of_utc_ns,
+-    }
+-    if isinstance(quality, SymbolQuality):
+-        facts.update(
+-            symbol=quality.symbol,
+-            venue=quality.venue.value,
+-            excluded=quality.excluded,
+-            provisional=quality.provisional,
+-            gate_open=quality.gate_open,
+-            book_judged=quality.book_judged,
+-        )
+-    return facts
+-
+-
+-def _initial_quality_associations(
+-    quality: GlobalQuality | SymbolQuality, packets: list[PreviewPacket]
+-) -> list[dict[str, object]]:
+-    matches: list[dict[str, object]] = []
+-    for packet_index, packet in enumerate(packets):
+-        candidates: list[tuple[str, GlobalQuality | SymbolQuality]] = [
+-            ("GLOBAL", packet.inputs.global_quality)
+-        ]
+-        candidates.extend((str(market.key), market.quality) for market in packet.inputs.markets[:4])
+-        for location, candidate in candidates:
+-            if candidate is quality:
+-                match = "IDENTITY"
+-            elif type(candidate) is type(quality) and _initial_quality_projection(
+-                candidate
+-            ) == _initial_quality_projection(quality):
+-                match = "COMPLETE_PROJECTION_AND_AS_OF_ONLY_NOT_IDENTITY"
+-            else:
+-                continue
+-            matches.append({"packet_index": packet_index, "location": location, "match": match})
+-    return matches
+-
+-
+-def _initial_quality_call_facts(
+-    quality_calls: list[
+-        tuple[
+-            GlobalVerdict | SymbolVerdict, GlobalQuality | SymbolQuality, int, ContractVenue | None
+-        ]
+-    ],
+-    packets: list[PreviewPacket],
+-) -> list[dict[str, object]]:
+-    return [
+-        {
+-            "capture_index": index,
+-            "as_of_utc_ns_argument": as_of,
+-            "venue_argument": None if venue is None else venue.value,
+-            "input": _initial_verdict_facts(verdict),
+-            "result": _initial_quality_projection(result),
+-            "returned_packet_associations": _initial_quality_associations(result, packets),
+-        }
+-        for index, (verdict, result, as_of, venue) in enumerate(quality_calls)
+-    ]
+-
+-
+ @contextmanager
+-def _initial_intake_returned_facts(  # noqa: C901, PLR0915 - one restored diagnostic context
++def _initial_intake_returned_facts(
+     actual: system_cases._ActualSettingChain, monkeypatch: pytest.MonkeyPatch
+ ) -> Iterator[Callable[[], str]]:
+     """Observe this instance's unchanged collect returns; no new read or clock."""
+     collector = actual.original.risk._source
+     original_collect = collector.collect
+     packets: list[PreviewPacket] = []
+-    original_global_of = cast("Callable[..., GlobalQuality]", GlobalQuality.__dict__["of"].__func__)
+-    original_symbol_of = cast("Callable[..., SymbolQuality]", SymbolQuality.__dict__["of"].__func__)
+-    quality_calls: list[
+-        tuple[
+-            GlobalVerdict | SymbolVerdict, GlobalQuality | SymbolQuality, int, ContractVenue | None
+-        ]
+-    ] = []
+-    dropped_quality_calls = 0
+     dropped = 0
+     faults: list[str] = []
+ 
+@@ -296,40 +167,6 @@
+                 faults.append(type(error).__qualname__)
+         return packet
+ 
+-    def capture_quality(
+-        verdict: GlobalVerdict | SymbolVerdict,
+-        result: GlobalQuality | SymbolQuality,
+-        as_of_utc_ns: int,
+-        venue: ContractVenue | None,
+-    ) -> None:
+-        nonlocal dropped_quality_calls
+-        try:
+-            if len(quality_calls) < 16:
+-                quality_calls.append((verdict, result, as_of_utc_ns, venue))
+-            else:
+-                dropped_quality_calls += 1
+-        except (AttributeError, RuntimeError, TypeError, ValueError) as error:
+-            faults.append("QUALITY_CAPTURE:" + type(error).__qualname__)
+-            del faults[4:]
+-
+-    def global_of(
+-        cls: type[GlobalQuality], verdict: GlobalVerdict, *, as_of_utc_ns: int
+-    ) -> GlobalQuality:
+-        result = original_global_of(cls, verdict, as_of_utc_ns=as_of_utc_ns)
+-        capture_quality(verdict, result, as_of_utc_ns, None)
+-        return result
+-
+-    def symbol_of(
+-        cls: type[SymbolQuality],
+-        verdict: SymbolVerdict,
+-        *,
+-        venue: ContractVenue,
+-        as_of_utc_ns: int,
+-    ) -> SymbolQuality:
+-        result = original_symbol_of(cls, verdict, venue=venue, as_of_utc_ns=as_of_utc_ns)
+-        capture_quality(verdict, result, as_of_utc_ns, venue)
+-        return result
+-
+     def report() -> str:
+         try:
+             return "INITIAL-INTAKE-RETURNED-FACTS " + json.dumps(
+@@ -341,25 +178,12 @@
+                     "ntc_code_cap": 8,
+                     "packets": [_initial_packet_facts(packet) for packet in packets],
+                     "dropped_packets": dropped,
+-                    "quality_call_cap": 16,
+-                    "quality_input_cap": 16,
+-                    "quality_connection_cap": 16,
+-                    "quality_reason_and_evidence_cap": 16,
+-                    "quality_calls": _initial_quality_call_facts(quality_calls, packets),
+-                    "dropped_quality_calls": dropped_quality_calls,
+-                    "symbol_coverage": "UNKNOWN_RETAINED_BOUND_ALIAS_MAY_BYPASS_CLASSMETHOD_PATCH",
+                     "capture_faults": faults.copy(),
+-                    "completeness": (
+-                        "PARTIAL; only observed original calls, returned packets and bounded fields"
+-                    ),
++                    "completeness": "PARTIAL; discarded attempts/missing producer reasons UNKNOWN",
+                     "caveats": (
+                         "Existing packet UTC moments only; report age is not quote freshness. "
+                         "No new clock/query/freshness decision/re-evaluation/retry. "
+-                        "Probe overhead NOT_ISOLATED; no packets or any fault/cap is incomplete. "
+-                        "Identity associations are exact; full projection/as-of matches "
+-                        "are not identity. "
+-                        "Unassociated or absent quality calls and retained-alias symbol "
+-                        "inputs are UNKNOWN."
++                        "Probe overhead NOT_ISOLATED; no packets or any fault/cap is incomplete."
+                     ),
+                 },
+                 sort_keys=True,
+@@ -373,16 +197,9 @@
+         except (AttributeError, RuntimeError, TypeError, ValueError) as error:
+             faults.append("UNKNOWN_REGISTRATION_FAULT:" + type(error).__qualname__)
+         try:
+-            patch.setattr(GlobalQuality, "of", classmethod(global_of))
+-            patch.setattr(SymbolQuality, "of", classmethod(symbol_of))
+-        except (AttributeError, RuntimeError, TypeError, ValueError) as error:
+-            faults.append("UNKNOWN_QUALITY_REGISTRATION_FAULT:" + type(error).__qualname__)
+-            del faults[4:]
+-        try:
+             yield report
+         finally:
+             packets.clear()
+-            quality_calls.clear()
+ 
+ 
+ @asynccontextmanager

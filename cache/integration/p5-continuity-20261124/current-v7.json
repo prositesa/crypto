@@ -1,5 +1,5 @@
 {
-  "p5_root_head": "62eda5448cfdb4b355ae600506affec97eea4243",
+  "p5_root_head": "f9bd75d220fcc1ec5cc1770ccb153d87979bbbf2",
   "data_owner_head": "dec6305e791170b097dbfa04de80a59f1baac929",
   "data_qualified_source": "654a9acf81603ea25c2e8361561ce9ef74d70dc0",
   "data_input_archive": "73b4cf74645a174d1f89c226904d118a77e9bfbe5d1b69d6ba1d063bbb3d4d4e",
@@ -118,7 +118,7 @@
   "p5_carrier_pr": {
     "number": 216,
     "url": "https://github.com/prositesa/crypto/pull/216",
-    "head": "62eda5448cfdb4b355ae600506affec97eea4243",
+    "head": "f9bd75d220fcc1ec5cc1770ccb153d87979bbbf2",
     "draft": true,
     "merged": false,
     "mergeable_observed": false,
@@ -189,7 +189,7 @@
   "p5_runtime_source": "984f1fa54a4bea4e3cca2d83b976cfbcf1527e27",
   "p5_current_diagnostics": {
     "head": "efb316f8d943361fc5e43023284d6c997e7eff30",
-    "all_terminal": false,
+    "all_terminal": true,
     "scope": "DIAGNOSTIC_NOT_QUALIFYING",
     "label": "DIAG-P5-CURRENT-GUARD-efb316-NB",
     "state": "TERMINAL_RED1_ARCHIVED_OWNED_CLEANUP",
@@ -488,7 +488,7 @@
       "load_window": "WINDOW_ENDED_RECEIPT_NOT_DECLARED_TERMINAL"
     }
   },
-  "p5_live_runtime_jobs": 2,
+  "p5_live_runtime_jobs": 0,
   "p5_current_A66": {
     "label": "P5-CURRENT-ca81e1-A",
     "head": "ca81e128c7c1bef6424b0896d84cce84eaa309b0",
@@ -605,7 +605,7 @@
     "author_runtime": false,
     "phase_acceptance": false
   },
-  "p5_current_root_code_head": "5097539a1fcb21593d44a5d764289c2b93140140",
+  "p5_current_root_code_head": "f9bd75d220fcc1ec5cc1770ccb153d87979bbbf2",
   "p5_observed_runtime_combined": {
     "head": "42f4ef4a2380ee73d932efedc0b7679f1ddf64e0",
     "base": "984f1fa54a4bea4e3cca2d83b976cfbcf1527e27",
@@ -18080,8 +18080,8 @@
     }
   },
   "p5_current_source_review": {
-    "status": "CLOSED0_SOURCE_REVIEW_ONLY",
-    "current_head": "5097539a1fcb21593d44a5d764289c2b93140140",
+    "status": "OPEN_JOINED_B15_POLICY_SCHEMA_LITERAL_DELTA",
+    "current_head": "f9bd75d220fcc1ec5cc1770ccb153d87979bbbf2",
     "previous_head": "f58ae3cadc809f6586c96d9dd856d0670b557c0f",
     "previous_report_sha256": "3f34239501605f895d50434782a5616d810baa20a7db953881b7e72cfdcc1593",
     "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-closure-20261123\\review\\p5-financial-509753.json",
@@ -19530,6 +19530,109 @@
     "review": "5650278ede3cdf1fef591a7ad850bd885b015fec5f36f2f77eabd4c84a3144db",
     "runtime": "DISPATCHING_REQUIRED_B15_AND_ORIGINAL_EX18",
     "core4_separate_replay": false,
-    "passing_cases_manually_replayed": 0
+    "passing_cases_manually_replayed": 0,
+    "ex18": "TERMINAL_RED_SAVED_JOIN_ARCHIVED_OWNED_REMOVED",
+    "ex18_archive_sha256": "414eec463f21db26b49b3727a5ed9628fc8a31ce16c49a76288bd192e6459571",
+    "qual_B15": "TERMINAL_3273PASS_6FAIL_DESELECTED1_ARCHIVED_OWNED_REMOVED",
+    "qual_archive_sha256": "02e0007adadd2b453606c1e2d8e645c41be685d5425cf135c26f971ef1fa4425",
+    "pytest_seconds": 2324.6
+  },
+  "p5_cancel_primary_saved_join_union": {
+    "base": "5097539a1fcb21593d44a5d764289c2b93140140",
+    "head": "e98fb3f62c13ca1b085adbe390de6737c9863eac",
+    "clean": true,
+    "paths": [
+      {
+        "path": "src/trader/store/repos/paper_risk.py",
+        "sha256": "1ef1f05adb506a9724b03999dc0e7d1a5d706d6b4ac2a8ecb85800ad967814ba"
+      }
+    ],
+    "manifest_sha256": "ffbba97607ba48102d6187cf69043d55a67a91b8637da54c59f2bb6e3443d9cd",
+    "before_all_exact": true,
+    "runtime": false
+  },
+  "p5_cancel_saved_join_run": {
+    "head": "e98fb3f62c13ca1b085adbe390de6737c9863eac",
+    "state": "TERMINAL_PASS1_ARCHIVED_OWNED_REMOVED",
+    "config": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-continuity-20261124\\owned-cancel-primary-join-20261126\\EX18.json",
+    "full_tool_scope": "DEBT_FOR_FINAL_TRAIN",
+    "prior_original_ex18_archive": "414eec463f21db26b49b3727a5ed9628fc8a31ce16c49a76288bd192e6459571",
+    "archive_sha256": "d40fa38bd83745ba78f12fa6a7b9e8ea5f1eefc5a2bdf2963e92ebd211aec57a",
+    "pytest_seconds": 29.7,
+    "qualified": false
+  },
+  "p5_native_quality_diagnostic": {
+    "base": "b06dc8efd352e8b69f8337b860206993ef080e00",
+    "product_source_code": "e98fb3f62c13ca1b085adbe390de6737c9863eac",
+    "worker": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\native-quality-current-20261126",
+    "branch": "codex/p5-native-quality-current-20261126",
+    "reused_probe_head": "1fe593472819b4f0fbd7d351ab8da0690d9bd7a9",
+    "before_whole_files_equal_prior_probe_base": true,
+    "files": [
+      {
+        "path": "src/trader/sys/service/paper_financial_source.py",
+        "before_sha256": "b010f046a1bacd2256b0e1e48611708c1967da599b67068a389aa52be5a6f566",
+        "reused_candidate_sha256": "7e5b7e6fa86b3b3b888b368beb3b4a4b87ef5127ea3b2e63927cad22927062e6"
+      },
+      {
+        "path": "tests/unit/service/test_native_paper_fill_protection.py",
+        "before_sha256": "09cf1184c0b376addea4c4b0f24f5af615bc46755e6df918f7fc573f2692e8f4",
+        "reused_candidate_sha256": "2c9efe5e7372b722f6080fc3f3e01050bffa12f7277b2f037670f59d1e927069"
+      }
+    ],
+    "guard_subject_AST_and_original_clock_read_order": "PRIOR_EXACT_SOURCE_PROOF_1fe_REUSED",
+    "finite_monitor_lifecycle_unit": "77b04dab_REUSED_NO_REPLAY_IMPLEMENTATION_IDENTICAL",
+    "state": "TERMINAL_RED1_ARCHIVED_OWNED_FROZEN_REMOVED",
+    "never_merge": true,
+    "new_tests": 0,
+    "runtime": false,
+    "head": "6d23dabdfa7a845ad94cb84c116175ab74210a6d",
+    "new_quality_manifest_sha256": "e30d6b0ae500bf9042746a61a0af265d2bae12ba70aca34454ffcc43ef3da77a",
+    "actual_non_docs": [
+      "src/trader/sys/service/paper_financial_source.py",
+      "tests/unit/service/test_native_paper_fill_protection.py",
+      "tests/unit/service/test_native_paper_market_refresh.py"
+    ],
+    "root_direct_review": "New converter wrappers delegate original __func__(actualcls,args) once before observational catch. Retain actual result/input refs only; no new Clock/query/read/retry/freshness/authority. All formatting failure-only, capped16. Global reasons/connection evidence may identify actual failure; symbol retained alias coverage explicitly UNKNOWN. Whole original tests/assertions/oracles and exact prior probe implementation held. No timing attribution or whole phase credit.",
+    "tiny_product_delta_review_debt": "Current e98 one CANCEL_ORDER literal remains explicit final batch debt; previous509 integrated C0 for untouched sources.",
+    "config": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-continuity-20261124\\native-quality-current-20261126\\NB.json",
+    "archive_sha256": "42c4881df8f6e1de747e605f5b516bfe0d81ac26092f732d44c615ec3e6ca633",
+    "original_failed_operand": "deadline_expired",
+    "original_deadline_margin_ns": 218164,
+    "initial_approval_passed_this_run": true,
+    "prior_quality_refusal_reason": "NOT_REOBSERVED_UNKNOWN"
+  },
+  "p5_B15_actual_repairs_union": {
+    "base": "e98fb3f62c13ca1b085adbe390de6737c9863eac",
+    "head": "f9bd75d220fcc1ec5cc1770ccb153d87979bbbf2",
+    "clean": true,
+    "paths": [
+      {
+        "path": "src/trader/execution/tools.py",
+        "sha256": "4fa87797038e642d697139259817d13573fddab42240c9904ad55da1f284f62e"
+      },
+      {
+        "path": "src/trader_domain/paper_financial.py",
+        "sha256": "0025a96e47f46c25cff583e72e9508fd6bd526e377fbd1e9ed4ed6ea8a914981"
+      },
+      {
+        "path": "tests/hardening/h5/rows/exec.json",
+        "sha256": "de73a53c073a778dc93606a12eb8e34a6f412cd10461c76e3268f0e1b2f5a27a"
+      },
+      {
+        "path": "tests/hardening/h5/rows/protect.json",
+        "sha256": "8f6e7f7795f06a9371bddf64f015ecb32c3dd545a6549a93e4c5d7a0c5545fc1"
+      },
+      {
+        "path": "tests/unit/execution/test_execution_tools.py",
+        "sha256": "530d579eea45fa05a876114b06bf4f323594049b6ff5b44226c57a47c5383b87"
+      },
+      {
+        "path": "tests/unit/paper/test_financial_schema_adapters.py",
+        "sha256": "e533a6509ab1bdc75c6b327dcee0b333e3eef9a5c8d4c19678515e130a9a1a88"
+      }
+    ],
+    "manifest_sha256": "a1ad5d9a9a2591d5ac4c4e78c01e1feb36db56c291cbeff1046f8b5b51857b40",
+    "runtime": false
   }
 }

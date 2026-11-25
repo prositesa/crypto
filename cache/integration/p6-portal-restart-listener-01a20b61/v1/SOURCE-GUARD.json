@@ -1,0 +1,53 @@
+{
+  "base": "02c0f397e9075ca959c5da71d3ee2c9a992db608",
+  "code_head": "7d8090e4af92fb23262c20f9e1e78fadfa822c95",
+  "code_tree": "aac9941a54f87e6ee7409a1595e9d6c60e09273d",
+  "source_paths": [
+    "tests/unit/service/trade_portal_native_controls.py",
+    "scripts/linux_trade_portal_control.py",
+    "tests/unit/dash/test_http_trade.py"
+  ],
+  "source_after_sha256": {
+    "tests/unit/service/trade_portal_native_controls.py": "31d6c2e4466fe06b9cf68f475e281ae72af5a146ddf872d3fc0df2d0585f8485",
+    "scripts/linux_trade_portal_control.py": "861d0725268bef321cad8cdbe26177f91df5084029ccc0820bb75153a37e09cc",
+    "tests/unit/dash/test_http_trade.py": "a0556012ee4464977fdb59fd1191424e0a6457f982b5bf91fa51406007bdf63e"
+  },
+  "all_outside_source3_and_owned_docs_objects_modes_held": true,
+  "outside_verified_count": 2889,
+  "fixture_whole_AST_inverse_helper_factor_plus_SO_REUSEADDR_only": true,
+  "control_whole_bytes_inverse_FIXTURE_SHA_only": true,
+  "all_original_test_definitions_AST_held": true,
+  "positive_control": {
+    "label": "DIAG-P6-PORTAL-RESTART-7D80-X86-20261126",
+    "head": "7d8090e4af92fb23262c20f9e1e78fadfa822c95",
+    "exit": 0,
+    "passed": 1,
+    "seconds": 29.26,
+    "archive_sha256": "f3479ab05bb40d0ae7a70f7445654baf2c58de93c3d74f0de0e8fd8ee0e1c43c",
+    "archive_members": 8,
+    "source_clean": true,
+    "owned_frozen_removed": true,
+    "observed_all31_then_restart_sameport_sameclient": true,
+    "old_listen_fd_closed": true,
+    "accepted_handlers_closing_at_shutdown": 1,
+    "old_handlers_tasks_retired_after_client_reuse": true
+  },
+  "historical_A391_RED": "1FAIL29.28s beforeREBIND: newly added overly strong emptyhandlers-at-shutdown assumption; archive498442c3cef4b16445a17f7e07bc3cac6b0e5bf659f2155cfce2a12902549e4b",
+  "historical_native02c0_TCP_state": "UNOBSERVED_NOT_ASSERTED_TIME_WAIT",
+  "full_pregate_head": "a3913d6c2a759a9c7f1261654d1508a212279ba0",
+  "full_pregate_exit": 0,
+  "selected_B": [
+    "tests/architecture",
+    "tests/unit/dash/test_http_trade.py",
+    "tests/unit/scaffold/test_linux_trade_portal_control.py",
+    "tests/unit/service/test_trade_portal_native_controls.py"
+  ],
+  "required_A": [],
+  "full_B_status": "KNOWN_HYG_HOLD_NOT_RUN",
+  "final_test_only_contract_delta_static": "STATIC-TEST-CONTRACT.json GREEN1",
+  "same_source_read": "integrated-restart-source-read-a391.json",
+  "same_final_test_delta_and_evidence_association": "PENDING_NONBLOCKING_FINAL_BATCH",
+  "faithful_option_removal_mutant": "PENDING_SEPARATE_NEVER_MERGE_BRANCH; original oracle held; no source candidate write",
+  "native_or_phase_acceptance": false,
+  "finish_sync": "PENDING_COORDINATED_SLOT; NOT_RETURN_GATE"
+}

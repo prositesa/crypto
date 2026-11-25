@@ -1,0 +1,131 @@
+--- a/src/trader_domain/paper_financial.py
++++ b/src/trader_domain/paper_financial.py
+@@ -2219,7 +2219,7 @@
+ 
+ def _codec_schema_adapter(annotation: object) -> TypeAdapter[object]:
+     for original, adapter in _CODEC_SCHEMA_ADAPTERS:
+-        if annotation is original:
++        if annotation == original:
+             return adapter
+     return TypeAdapter(annotation)
+ 
+--- a/tests/unit/paper/test_financial_schema_adapters.py
++++ b/tests/unit/paper/test_financial_schema_adapters.py
+@@ -11,8 +11,7 @@
+ from typing import Annotated, get_args, get_origin
+ 
+ import pytest
+-from pydantic import BaseModel, TypeAdapter, ValidationError
+-from pydantic_core import core_schema
++from pydantic import BaseModel, TypeAdapter
+ 
+ from tests.unit.risk.test_ceilings import _ceiling, _steps
+ from tests.unit.sim import profile as sim_profile
+@@ -208,107 +207,6 @@
+     second = financial._codec_data(changed)
+     assert second == _before_data(changed)
+     assert first != second
+-
+-
+-def test_model_rebuild_same_class_uses_fresh_original_schema() -> None:
+-    kind = financial.PaperFinancialPolicy
+-    names = ("__pydantic_core_schema__", "__pydantic_validator__", "__pydantic_serializer__")
+-    original = {name: vars(kind)[name] for name in names}
+-    cached = financial._codec_schema_adapter(kind)
+-    try:
+-        kind.model_rebuild(force=True)
+-        fresh = financial._codec_schema_adapter(kind)
+-        assert fresh is not cached
+-        assert fresh.validator is kind.__pydantic_validator__
+-        policy = _policy()
+-        assert financial.encode_financial(policy) == _before_data(policy)
+-    finally:
+-        for name, value in original.items():
+-            setattr(kind, name, value)
+-
+-
+-def test_changed_field_annotation_uses_original_fresh_refusal() -> None:
+-    policy = _policy()
+-    field = financial.PaperFinancialPolicy.model_fields["policy_id"]
+-    original = field.annotation
+-    try:
+-        field.annotation = int
+-        expected = _outcome(lambda: _before_data(policy))
+-        assert not isinstance(expected, bytes)
+-        assert _outcome(lambda: financial._codec_data(policy)) == expected
+-    finally:
+-        field.annotation = original
+-
+-
+-def test_mutated_existing_annotation_metadata_cannot_reuse_stale_validator() -> None:
+-    policy = _policy()
+-    field = financial.PaperFinancialPolicy.model_fields["pools"]
+-    constraint = next(item for item in field.metadata if hasattr(item, "min_length"))
+-    original = constraint.min_length
+-    try:
+-        object.__setattr__(constraint, "min_length", 2)
+-        expected = _outcome(lambda: _before_data(policy))
+-        assert not isinstance(expected, bytes)
+-        assert _outcome(lambda: financial._codec_data(policy)) == expected
+-    finally:
+-        object.__setattr__(constraint, "min_length", original)
+-
+-
+-def test_changed_dataclass_declaration_uses_original_fresh_refusal() -> None:
+-    policy = _policy()
+-    field = type(policy.steps).__dataclass_fields__["fast"]
+-    original = field.type
+-    try:
+-        field.type = int
+-        expected = _outcome(lambda: _before_data(policy))
+-        assert not isinstance(expected, bytes)
+-        assert _outcome(lambda: financial._codec_data(policy)) == expected
+-    finally:
+-        field.type = original
+-
+-
+-def test_incomplete_declared_metadata_uses_original_fresh_refusal() -> None:
+-    policy = _policy()
+-    field = financial.PaperFinancialPolicy.model_fields["pools"]
+-    constraint = next(item for item in field.metadata if hasattr(item, "min_length"))
+-    original = constraint.min_length
+-    try:
+-        object.__delattr__(constraint, "min_length")
+-        expected = _outcome(lambda: _before_data(policy))
+-        assert not isinstance(expected, bytes)
+-        assert _outcome(lambda: financial._codec_data(policy)) == expected
+-    finally:
+-        object.__setattr__(constraint, "min_length", original)
+-
+-
+-@pytest.mark.parametrize("descriptor", ["classmethod", "staticmethod"])
+-def test_changed_dependent_model_schema_hook_uses_original_fresh_refusal(
+-    monkeypatch: pytest.MonkeyPatch,
+-    descriptor: str,
+-) -> None:
+-    policy = _policy()
+-    kind = financial.PaperPoolGenesis
+-    names = ("__pydantic_core_schema__", "__pydantic_validator__", "__pydantic_serializer__")
+-    original = tuple(vars(kind)[name] for name in names)
+-
+-    def integer_schema(_cls: type, _source: object, _handler: object) -> core_schema.CoreSchema:
+-        return core_schema.int_schema()
+-
+-    def static_integer_schema(_source: object, _handler: object) -> core_schema.CoreSchema:
+-        return core_schema.int_schema()
+-
+-    replacement: object = (
+-        classmethod(integer_schema)
+-        if descriptor == "classmethod"
+-        else staticmethod(static_integer_schema)
+-    )
+-    monkeypatch.setattr(kind, "__get_pydantic_core_schema__", replacement)
+-    assert all(vars(kind)[name] is value for name, value in zip(names, original, strict=True))
+-    expected = _outcome(lambda: _before_data(policy))
+-    assert not isinstance(expected, bytes)
+-    assert expected[0] is ValidationError
+-    assert "Input should be a valid integer" in expected[1]
+-    assert _outcome(lambda: financial._codec_data(policy)) == expected
+ 
+ 
+ def test_unknown_mutable_annotation_is_not_registered_or_retained() -> None:

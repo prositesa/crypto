@@ -1,0 +1,77 @@
+[
+  {
+    "path": "src/trader_domain/risk_inputs.py",
+    "sha256": "5b2474e314fdd9dce8164f0c338f7f5038ece093d1d594ea177defa74978aac3",
+    "meaning": "Frozen quality DATA; .of has exact cls/verdict/keyword moment and venue signatures. Global projection has all3 fields; symbol projection all10 fields. No constructor call added by observer.",
+    "anchors": [
+      {
+        "name": "_Input",
+        "line": 278,
+        "end_line": 281,
+        "AST_sha256": "847e7d9f554492727c100165ab3c47e51cb36ada58da34d334b57eb074f262c9"
+      },
+      {
+        "name": "SymbolQuality",
+        "line": 1471,
+        "end_line": 1511,
+        "AST_sha256": "51321a68ab9d1e46ccd9de95676f5a1624f28238a06f687ae265200cd7339db3"
+      },
+      {
+        "name": "GlobalQuality",
+        "line": 1514,
+        "end_line": 1524,
+        "AST_sha256": "2fac42d9d1c538b806557a760ff1103ebef8a51d7ef82d9dc9c8f91a7e423f41"
+      }
+    ]
+  },
+  {
+    "path": "src/trader_domain/market_quality.py",
+    "sha256": "ab36920b7093777ae0d90afe72519cd109f2ede3edcc6712af0f8b9a2b291d97",
+    "meaning": "Full original verdict captured by reference. Lazy formatter covers every verdict dataclass field, per-input kind/state/status/reasons/since/evidence/hold, connections and global clock/REST/floor. Truncation marked at bounded16 inputs/connections/reasons/evidence,8 codes; schema evidence16/reasons16/name48.",
+    "anchors": [
+      {
+        "name": "InputVerdict",
+        "line": 480,
+        "end_line": 526,
+        "AST_sha256": "a4f767ab267d3acf38a196e1e3ec66fa2c5e5bf8e9d29729129da61bed34505a"
+      },
+      {
+        "name": "ConnectionVerdict",
+        "line": 614,
+        "end_line": 631,
+        "AST_sha256": "f1b098e40a40ead822bcfe6ff226aa6332357e1e740f150a273e89f635d58582"
+      },
+      {
+        "name": "GlobalVerdict",
+        "line": 649,
+        "end_line": 674,
+        "AST_sha256": "c1e44e2f7071a037bd48db5aeb74f8702a32ff3f16ca6c4e7e0a6c2a551ce58e"
+      },
+      {
+        "name": "SymbolVerdict",
+        "line": 678,
+        "end_line": 713,
+        "AST_sha256": "39d412c93c76ac81a4953fa3223f440a31323f561f2337bdb00e5e3cbaedff7f"
+      }
+    ]
+  },
+  {
+    "path": "src/trader/sys/service/paper_inputs.py",
+    "sha256": "9492cac2ca0dfef1f9cf1f5a8723cbe4acdf7127167b75a2e0ef4b1b817edc71",
+    "meaning": "Original global_quality dynamically calls GlobalQuality.of with its existing converted verdict moment; wrapper delegates once without extra source reads or conversion.",
+    "anchors": []
+  },
+  {
+    "path": "src/trader/sys/service/paper_financial_source.py",
+    "sha256": "b010f046a1bacd2256b0e1e48611708c1967da599b67068a389aa52be5a6f566",
+    "meaning": "quality_of=SymbolQuality.of is retained by module-created _NATIVE_QUOTE_QUOTE closure. It is deliberately untouched; retained-alias symbol-call coverage UNKNOWN, not evidence that calls did not occur.",
+    "anchors": [
+      {
+        "name": "_native_quote_quote_adapter",
+        "line": 6847,
+        "end_line": 6929,
+        "AST_sha256": "aeaefbbde8c3a71c4db714c8f268443dd0412621063ebe70786233b6e02059df"
+      }
+    ]
+  }
+]

@@ -1,0 +1,66 @@
+[
+  {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Lib\\site-packages\\pydantic\\fields.py",
+    "sha256": "6bc66125f23c143e934030fbf9c58c9b5657950bdad3031d4f6132e55bd57be3",
+    "line": 754,
+    "end_line": 775,
+    "source": "    def rebuild_annotation(self) -> Any:\n        \"\"\"Attempts to rebuild the original annotation for use in function signatures.\n\n        If metadata is present, it adds it to the original annotation using\n        `Annotated`. Otherwise, it returns the original annotation as-is.\n\n        Note that because the metadata has been flattened, the original annotation\n        may not be reconstructed exactly as originally provided, e.g. if the original\n        type had unrecognized annotations, or was annotated with a call to `pydantic.Field`.\n\n        Returns:\n            The rebuilt annotation.\n        \"\"\"\n        if not self.metadata:\n            return self.annotation\n        else:\n            # Annotated arguments must be a tuple\n            return Annotated[(self.annotation, *self.metadata)]  # type: ignore\n\n    def apply_typevars_map(\n        self,\n        typevars_map: Mapping[TypeVar, Any] | None,",
+    "contract": "Installed Pydantic2.13.5 FieldInfo.rebuild_annotation: if metadata returns Annotated[(self.annotation,*self.metadata)]; otherwise same annotation. Allocation identity is not schema-content equivalence."
+  },
+  {
+    "path": "C:\\Python314\\Lib\\typing.py",
+    "sha256": "d0413109ef2bb4c80e9ad11127324261c5d3becba8565c067c8b7aa26a51bd77",
+    "line": 2144,
+    "end_line": 2184,
+    "source": "class _AnnotatedAlias(_NotIterable, _GenericAlias, _root=True):\n    \"\"\"Runtime representation of an annotated type.\n\n    At its core 'Annotated[t, dec1, dec2, ...]' is an alias for the type 't'\n    with extra metadata. The alias behaves like a normal typing alias.\n    Instantiating is the same as instantiating the underlying type; binding\n    it to types is also the same.\n\n    The metadata itself is stored in a '__metadata__' attribute as a tuple.\n    \"\"\"\n\n    def __init__(self, origin, metadata):\n        if isinstance(origin, _AnnotatedAlias):\n            metadata = origin.__metadata__ + metadata\n            origin = origin.__origin__\n        super().__init__(origin, origin, name='Annotated')\n        self.__metadata__ = metadata\n\n    def copy_with(self, params):\n        assert len(params) == 1\n        new_type = params[0]\n        return _AnnotatedAlias(new_type, self.__metadata__)\n\n    def __repr__(self):\n        return \"typing.Annotated[{}, {}]\".format(\n            _type_repr(self.__origin__),\n            \", \".join(repr(a) for a in self.__metadata__)\n        )\n\n    def __reduce__(self):\n        return operator.getitem, (\n            Annotated, (self.__origin__,) + self.__metadata__\n        )\n\n    def __eq__(self, other):\n        if not isinstance(other, _AnnotatedAlias):\n            return NotImplemented\n        return (self.__origin__ == other.__origin__\n                and self.__metadata__ == other.__metadata__)\n\n    def __hash__(self):",
+    "contract": "Installed Python3.14 _AnnotatedAlias.__eq__ compares origin and metadata; immutable declared content is the existing natural equality, without new fingerprint/origin fence."
+  },
+  {
+    "path": "src/trader_domain/paper_financial.py",
+    "name": "_codec_model",
+    "line": 506,
+    "end_line": 518,
+    "AST_sha256": "53c0c4f4eb66e8faff56d68f6bd6dffce790ad786b9bfa53e16738542676357c",
+    "source": "def _codec_model(value: BaseModel | dict[str, object], expected: type[BaseModel]) -> object:\n    if type(value) is dict:\n        if set(value) != set(expected.model_fields):\n            raise FinancialError(\"PAPER_FINANCIAL_COMPLETE_CODEC_FIELDS_REQUIRED\")\n        data = value\n    else:\n        if type(value) is not expected:\n            raise FinancialError(\"PAPER_FINANCIAL_NATIVE_CODEC_MODEL_REQUIRED\")\n        data = {name: getattr(value, name) for name in expected.model_fields}\n    return {\n        name: _codec_typed(data[name], field.rebuild_annotation())\n        for name, field in expected.model_fields.items()\n    }"
+  },
+  {
+    "path": "src/trader_domain/paper_financial.py",
+    "name": "_codec_typed",
+    "line": 521,
+    "end_line": 538,
+    "AST_sha256": "135b0c260386fc2014ae8091ba9f5c39b65adc72b6ec330a470d56fcefda2316",
+    "source": "def _codec_typed(value: object, annotation: object) -> object:\n    # Unwrap ONLY the immutable standard map, then retain the DECLARED field schema.\n    if type(value) is MappingProxyType:\n        value = dict(value)\n    if not _has_proxy(value):\n        adapter: TypeAdapter[object] = _codec_schema_adapter(annotation)\n        adapter.validate_python(value, strict=True)\n        return adapter.dump_python(value, mode=\"json\", warnings=\"error\")\n    expected = get_args(annotation)[0] if get_origin(annotation) is Annotated else annotation\n    if isinstance(expected, type) and issubclass(expected, BaseModel):\n        if not isinstance(value, (BaseModel, dict)):\n            raise FinancialError(\"PAPER_FINANCIAL_NATIVE_CODEC_MODEL_REQUIRED\")\n        return _codec_model(value, expected)\n    if isinstance(expected, type) and is_dataclass(expected) and type(value) is expected:\n        return {\n            item.name: _codec_typed(getattr(value, item.name), item.type) for item in fields(value)\n        }\n    raise FinancialError(\"PAPER_FINANCIAL_UNSUPPORTED_PROXY_CODEC_SHAPE\")"
+  },
+  {
+    "path": "src/trader_domain/paper_financial.py",
+    "name": "_codec_data",
+    "line": 541,
+    "end_line": 543,
+    "AST_sha256": "c07d359e224837485131036fb39f7f84837033a034f5b871247bbea739c21cc5",
+    "source": "def _codec_data(value: object, annotation: object | None = None) -> bytes:\n    _numbers(value)\n    return canonical_bytes(_codec_typed(value, type(value) if annotation is None else annotation))"
+  },
+  {
+    "path": "src/trader_domain/paper_financial.py",
+    "name": "_encode_financial_full",
+    "line": 565,
+    "end_line": 568,
+    "AST_sha256": "2d6f1c47f7804e5ea8e643a395e87bd7d277e638044236141f62e79baa1dcab2",
+    "source": "def _encode_financial_full(value: PaperFinancialCut | PaperFinancialPolicy) -> bytes:\n    data = _codec_data(value)\n    TypeAdapter(type(value)).validate_json(data, strict=True)\n    return data"
+  },
+  {
+    "path": "src/trader_domain/paper_financial.py",
+    "name": "_codec_schema_templates",
+    "line": 2208,
+    "end_line": 2217,
+    "AST_sha256": "10b3d57e876b3caa0c76a755b09b85f5a302b5a71013ccf8c885933a4f3f68f2",
+    "source": "def _codec_schema_templates() -> tuple[tuple[object, TypeAdapter[object]], ...]:\n    annotations: list[object] = []\n    for model in (PaperFinancialPolicy, PaperFinancialInputs, PaperFinancialCut):\n        annotations.append(model)\n        for field in model.model_fields.values():\n            annotation = field.rebuild_annotation()\n            annotations.append(annotation)\n            if isinstance(annotation, type) and is_dataclass(annotation):\n                annotations.extend(item.type for item in fields(annotation))\n    return tuple((annotation, TypeAdapter(annotation)) for annotation in annotations)"
+  },
+  {
+    "path": "src/trader_domain/paper_financial.py",
+    "name": "_codec_schema_adapter",
+    "line": 2220,
+    "end_line": 2224,
+    "AST_sha256": "a4f136bcbdb5105a5f7d6b124b8fbffa8d9955b6d7671eaf03bc2f355aeea3c0",
+    "source": "def _codec_schema_adapter(annotation: object) -> TypeAdapter[object]:\n    for original, adapter in _CODEC_SCHEMA_ADAPTERS:\n        if annotation is original:\n            return adapter\n    return TypeAdapter(annotation)"
+  }
+]

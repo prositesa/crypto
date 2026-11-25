@@ -1,0 +1,119 @@
+{
+  "format": "integrated-review.complete-bounded-finding-batch.v1",
+  "status": "INTEGRATED_CURRENT15_COMPLETE_SOURCE_BATCH_OPEN1",
+  "reviewer": "/root/p6_integrated_review",
+  "recorded_utc": "2026-11-25T23:07:02.147441+00:00",
+  "actual_module": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-critical-executor-01a20b61\\v1\\bbf8-current15-repair\\native_current_resources.py",
+  "actual_module_sha256": "7b2b51eaa4166c1e606ba26dabc1962fc3547c31226614538601c730910b4fd9",
+  "actual_context_sha256": "ebe0e80849963a8a20001c6ae02d6bd02a9a079bd61d8807fd084122cf3e442c",
+  "source_return_sha256": "8447a248589bbbe3127d4ec73886ca9defde123179305f2fa76eea572edb5520",
+  "facts_sha256": "841408c529f1fd8948aa7ddc1cc35ad876028d73880f4fe0ab4aabb89290c4ea",
+  "incident_head": "02c0f397e9075ca959c5da71d3ee2c9a992db608",
+  "case": {
+    "boot_id": "bf5edb1e-b251-441e-b85f-64aefc464634",
+    "dev": 19,
+    "format": "linux-gate.role-bootstrap-owner.v1",
+    "ino": 23074460,
+    "namespaces": {
+      "format": "linux-gate.native-namespace-view.v1",
+      "mandatory": {
+        "mnt": {
+          "dev": 4,
+          "ino": 4026533653
+        },
+        "pid": {
+          "dev": 4,
+          "ino": 4026533655
+        },
+        "user": {
+          "dev": 4,
+          "ino": 4026533305
+        }
+      },
+      "time_interface_state_only": "LSTAT_ABSENT"
+    },
+    "pgid": 7343,
+    "pid": 7343,
+    "run": "DIAG-P6-CORE-PORTAL-02C0-TEST-20261126--role-bbf82b713a102d278a81950c5432e37f",
+    "session": 7343,
+    "start_ticks": 38003325
+  },
+  "findings": [
+    {
+      "id": "P6-CURRENT15-FIXED-PARENT-EFFECT-GUARD",
+      "priority": "P2",
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-critical-executor-01a20b61\\v1\\bbf8-current15-repair\\native_current_resources.py",
+      "lines": {
+        "new_fixed_edges_opened": [
+          321,
+          364
+        ],
+        "only_outer_fixed_edges_check": [
+          366,
+          367,
+          446,
+          462
+        ],
+        "prefix_active_original": [
+          136,
+          147,
+          229,
+          319
+        ]
+      },
+      "problem": "New /opt and /usr/local/lib held/named chains are checked before each whole prefix.retire, but their edge checks are not propagated to each actual unlink/rmdir. Delegated Prefix/ParentLease check only the held relative prefix tree.",
+      "actual_caller_contract": "Executor confirmed _preflight supplies active=owner.fast, which checks original /,/run,/data/staging but not newlyopened fixededges; no independent claim of final hostseal yet.",
+      "consequence": "If a new fixed ancestor is renamed/replaced after outercheck, the next effect can still delete via the detached old FD tree without refusing the changed named ancestry. Real OS location/ownership guard, not owncode origin/census fence.",
+      "minimal_correction": "Capture original active and include fixededge rechecks in the per-effect callback/check chain used by Prefix and RolePrefix. The edgechecker must use baseactive to avoid recursive wrapper. Keep same FD/nofollow/deadline/primary guards.",
+      "existing_control_limit": "physical_edges exercises direct guard after real rename, not real Prefix effect callback wiring; current GREEN does not resolve this finding."
+    }
+  ],
+  "complete_other_read": {
+    "all_new_module_classes_methods": "READ; RoleLinks/RolePrefix/CurrentResources and all FD/error paths",
+    "role6_source": "02c0 linux_si9_root_control._RolePrefixes creation + _role_readonly; nativeDefault5 +Graph4 declarations read",
+    "profile15_actual_facts_births": "all match actual immutable records/profile; no oldE694/othercase DATA/PIDs borrowed",
+    "data": "initialheldfull9, actualRoot0755 to originalfchmodRoot0750/fchown1000:0750 allowed states, currentlegacy4/hash74f9/xattrs[], birthchecked own3exclusions untilremoved, all15gone before restore",
+    "nested": "recorded default-ca full9/birth checked and removed with actualpublicparent; uid1001 limited to recorded child",
+    "Role6_symlink_scope": "nlink1 regular/symlink only under closedRole6, O_PATH nofollow and no target reads; regular Prefix and lower closedalias behavior retained elsewhere",
+    "FD_primary": "partial-acquisition resources retired; callerborrowedFDs notclosed; original independent closes preserve initiatingprimary/previouscause/debt fields; no extrafinding",
+    "new_parent_profile": "Root-owned nonwritable nofollow chain, held/named9 and originalfirst5 shape preserved apart from finding at effects",
+    "other_findings": []
+  },
+  "control_evidence": {
+    "FINAL_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-critical-executor-01a20b61\\v1\\bbf8-current15-controls\\FINAL.json",
+    "FINAL_sha256": "c73e05eca0a4b64a07dbcf42fa68d399eaee0c001209016fd9173bcc8288b010",
+    "tested_files": {
+      "current15_selfcheck.py": "938a90c025cb237213f6c2b0b9ef0d2f7ebd5e81863d9881b83b9dab82b392d1",
+      "native_current_resources.py": "7b2b51eaa4166c1e606ba26dabc1962fc3547c31226614538601c730910b4fd9",
+      "control_core.py": "807bfd4754a18777ac3412d2af2acb456d00608c46a4f94fe9ccb2ba5d8d7d84",
+      "control_probe.py": "7782f75ceafb77632589a27882af8923a6ebec6076888c13b49d23518fd82926",
+      "current_public_facts.json": "841408c529f1fd8948aa7ddc1cc35ad876028d73880f4fe0ab4aabb89290c4ea"
+    },
+    "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P6-CURRENT15-OWN-FS-02C0-X86-20261126.zip",
+    "archive_sha256": "0d7d0b4aa60569532f42fd4f7fe634f21c212a705fcf9992c7762efb0fcbe975",
+    "CRC_unique_members": 8,
+    "raw_result": "CURRENT15_OWN_FS_OK shapes/refusal symlink/no-follow replacement/nested/ancestor FDclean",
+    "original_run_exit": 0,
+    "Gate_run_seconds": 0.5,
+    "receipt_state": "TERMINAL",
+    "receipt_identity": "PROVEN_CLEAN_AND_UNCHANGED",
+    "source_head": "02c0f397e9075ca959c5da71d3ee2c9a992db608",
+    "owned_frozen_absence_checked": true,
+    "not_proven": [
+      "Rootpositive current15 completecleanup",
+      "per-effect newparent-edge wiring"
+    ]
+  },
+  "static_sha256": "7410e57a026a515998a9ecf70a5efad00b9ff62108f42b298547bb804a8d9f91",
+  "capacity": "Executor reports current33170/33255 over original32000; no increase/waiver. Proposed code-object/globals representation is not implemented/reviewed by this record.",
+  "limits": [
+    "Complete ONE bounded finding batch; writer can correct confirmedP2 under existingownership.",
+    "No per-slice reviewapproval gate, but actual finding cannot be bypassed.",
+    "No RootONE/target/native/source0/wholephase grant."
+  ],
+  "reviewer_actions": [
+    "local source/AST/Git/producer/facts/actualZIP reads",
+    "ignored immutable reviewartifact only"
+  ],
+  "no_tests_target_source_Git_or_sync_by_reviewer": true
+}

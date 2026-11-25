@@ -1,0 +1,373 @@
+{
+  "format": "integrated-review.exact-source-runtime-mutation-association.v1",
+  "status": "INTEGRATED_RESTART_SOURCE3_RETURN_ASSOCIATED_FINDINGS0",
+  "reviewer": "/root/p6_integrated_review",
+  "recorded_utc": "2026-11-25T23:09:06.222633+00:00",
+  "findings": [],
+  "actual_return_head": "8267e9cefb178d7e581349e0163f7e939e1e538d",
+  "actual_return_tree": "5e7e50cda84fdc3164aa85e71fc4869938bbe356",
+  "tested_code_head": "7d8090e4af92fb23262c20f9e1e78fadfa822c95",
+  "tested_code_tree": "aac9941a54f87e6ee7409a1595e9d6c60e09273d",
+  "source3_sha256": {
+    "tests/unit/service/trade_portal_native_controls.py": "31d6c2e4466fe06b9cf68f475e281ae72af5a146ddf872d3fc0df2d0585f8485",
+    "scripts/linux_trade_portal_control.py": "861d0725268bef321cad8cdbe26177f91df5084029ccc0820bb75153a37e09cc",
+    "tests/unit/dash/test_http_trade.py": "a0556012ee4464977fdb59fd1191424e0a6457f982b5bf91fa51406007bdf63e"
+  },
+  "return_source3_bytes_exact_tested_code": true,
+  "code_to_return_docs_only_paths": [
+    "docs/HANDOFF.md",
+    "docs/spec/lessons.md",
+    "docs/spec/mistakes-ledger.md"
+  ],
+  "delivery_sha256": "e1f515c84a652d3d7b242d2f7d39d9b866da0f87118bdea3e3b60d5e909ba276",
+  "guard_sha256": "7f0880df1e2c1c6f51eaf829769dc46f88aaaf71d561bdbb14b0c315c90a101b",
+  "retained_complete_body_read": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-portal-restart-listener-01a20b61\\v1\\integrated-restart-source-read-a391.json",
+    "sha256": "6f9707907a3b9b587ed32285929fe840e22f5fb11fc22010f53d83d5bb632c2f",
+    "unchanged_fixture_and_controller_replay": false
+  },
+  "actual_test_only_contract_correction": {
+    "head": "7d8090e4af92fb23262c20f9e1e78fadfa822c95",
+    "fixture_and_controller_byteheld_from_a391": true,
+    "old_test_assumption": "Immediate zero acceptedconnections/tasks after Uvicorn.shutdown; original shutdown mayreturn afteroriginal20s timeout withclosing transport",
+    "new_actual_contract": "ClosedlistenFD+no serverlistens+allremainingacceptedtransports.is_closing before rebind; retainoldowner, actualsameportrestart/clientreuse then ORIGINALoldowner._wait_tasks_to_complete and finalzero connections/tasks",
+    "deadline": "All remains inside same originalfunctional30; no rearm/newbudget/lifecycle guardchange",
+    "partial_start_and_independent_FD_cleanup": "unchanged inherited _start_wire_listener/native._retire paths",
+    "static1_sha256": "b8cfc9cfd490012e074867d09fd0a8a8aad980c4302a577a47c3065b306cbf88"
+  },
+  "historical_a391_RED": {
+    "FINAL_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-portal-restart-listener-01a20b61\\v1\\baseline-control\\FINAL.json",
+    "FINAL_sha256": "80f9d3ca636f9435dca6f73061c8f23455188a632073bfe6da1c6b55c3f442d0",
+    "actual_head": "a3913d6c2a759a9c7f1261654d1508a212279ba0",
+    "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P6-PORTAL-RESTART-A391-X86-20261126.zip",
+    "sha256": "498442c3cef4b16445a17f7e07bc3cac6b0e5bf659f2155cfce2a12902549e4b",
+    "unique_CRC_members": 8,
+    "receipt_state": "TERMINAL",
+    "receipt_identity": "PROVEN_CLEAN_AND_UNCHANGED",
+    "before": {
+      "utc": "2026-11-25T22:46:06Z",
+      "head": "a3913d6c2a759a9c7f1261654d1508a212279ba0",
+      "tree": "28d50dc9b9070635f96fd6a61bd9fb9200ed69ea",
+      "detached": true,
+      "status_porcelain": [],
+      "tracked_files": 2895,
+      "tracked_index_sha256": "b6192b6cab351fd033bba07e1aa800531fd5e6e570c53f8a5624413b1e23a6db"
+    },
+    "after": {
+      "utc": "2026-11-25T22:48:01Z",
+      "head": "a3913d6c2a759a9c7f1261654d1508a212279ba0",
+      "tree": "28d50dc9b9070635f96fd6a61bd9fb9200ed69ea",
+      "detached": true,
+      "status_porcelain": [],
+      "tracked_files": 2895,
+      "tracked_index_sha256": "b6192b6cab351fd033bba07e1aa800531fd5e6e570c53f8a5624413b1e23a6db"
+    },
+    "actual_report": {
+      "exit_status": 1,
+      "outcomes": {
+        "failed": 1
+      },
+      "deselected": 0,
+      "failures": [
+        {
+          "id": "tests/unit/dash/test_http_trade.py::test_native_httpx_paired_trade_sequence_over_real_tls_h11",
+          "kind": "failed",
+          "fingerprint": "171cb7c4f8e14e906ebe99a3e91fc22313f945d63b03342970c82202ae0b93f1",
+          "lines": [
+            "E   assert not {<uvicorn.protocols.http.h11_impl.H11Protocol object at 0x?>}",
+            "E    +  where {<uvicorn.protocols.http.h11_impl.H11Protocol object at 0x?>} = <uvicorn.server.ServerState object at 0x?>.connections",
+            "E    +    where <uvicorn.server.ServerState object at 0x?> = <uvicorn.server.Server object at 0x?>.server_state"
+          ]
+        }
+      ],
+      "skips": {},
+      "skip_ids": {}
+    },
+    "Gate_pytest_seconds": 31.6,
+    "closed_wire_facts": [
+      {
+        "page_phase": {
+          "after_present": true,
+          "body_complete": true,
+          "body_entered": true,
+          "limit_present": true,
+          "page_complete": true,
+          "page_iteration": 31,
+          "page_started": true,
+          "query_complete": true,
+          "query_entered": true,
+          "query_failure_family": "UNRECORDED",
+          "query_failure_line": 0,
+          "restart_started": true,
+          "revision_present": true
+        },
+        "security_events": [
+          {
+            "code": "CSRF_UNPAIRED",
+            "status": 403
+          },
+          {
+            "code": "CSRF_UNPAIRED",
+            "status": 403
+          },
+          {
+            "code": "HOST",
+            "status": 400
+          },
+          {
+            "code": "CLIENT",
+            "status": 403
+          },
+          {
+            "code": "PAIR_REPLAYED",
+            "status": 403
+          },
+          {
+            "code": "CSRF_MISSING",
+            "status": 403
+          },
+          {
+            "code": "CSRF_MISMATCH",
+            "status": 403
+          }
+        ]
+      }
+    ],
+    "owned_frozen_absence_checked": true
+  },
+  "positive_corrected": {
+    "FINAL_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-portal-restart-listener-01a20b61\\v1\\corrected-control\\FINAL.json",
+    "FINAL_sha256": "07ece2f3b0e4e21796934060b83a3ac8d0bf13e0e9e3a1db8933cfb069c05f7a",
+    "actual_head": "7d8090e4af92fb23262c20f9e1e78fadfa822c95",
+    "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P6-PORTAL-RESTART-7D80-X86-20261126.zip",
+    "sha256": "f3479ab05bb40d0ae7a70f7445654baf2c58de93c3d74f0de0e8fd8ee0e1c43c",
+    "unique_CRC_members": 8,
+    "receipt_state": "TERMINAL",
+    "receipt_identity": "PROVEN_CLEAN_AND_UNCHANGED",
+    "before": {
+      "utc": "2026-11-25T22:52:35Z",
+      "head": "7d8090e4af92fb23262c20f9e1e78fadfa822c95",
+      "tree": "aac9941a54f87e6ee7409a1595e9d6c60e09273d",
+      "detached": true,
+      "status_porcelain": [],
+      "tracked_files": 2895,
+      "tracked_index_sha256": "22e2c489ab2c49b0867ccc6f9553a7de3432076250a29d4511ce31ff007176b6"
+    },
+    "after": {
+      "utc": "2026-11-25T22:54:34Z",
+      "head": "7d8090e4af92fb23262c20f9e1e78fadfa822c95",
+      "tree": "aac9941a54f87e6ee7409a1595e9d6c60e09273d",
+      "detached": true,
+      "status_porcelain": [],
+      "tracked_files": 2895,
+      "tracked_index_sha256": "22e2c489ab2c49b0867ccc6f9553a7de3432076250a29d4511ce31ff007176b6"
+    },
+    "actual_report": {
+      "exit_status": 0,
+      "outcomes": {
+        "passed": 1
+      },
+      "deselected": 0,
+      "failures": [],
+      "skips": {},
+      "skip_ids": {}
+    },
+    "Gate_pytest_seconds": 31.3,
+    "closed_wire_facts": [
+      {
+        "page_phase": {
+          "accepted_handlers_closing_at_shutdown": 1,
+          "after_present": false,
+          "body_complete": true,
+          "body_entered": true,
+          "limit_present": true,
+          "old_handlers_retired_after_reuse": true,
+          "old_listener_retired": true,
+          "page_complete": true,
+          "page_iteration": 32,
+          "page_started": true,
+          "query_complete": true,
+          "query_entered": true,
+          "query_failure_family": "UNRECORDED",
+          "query_failure_line": 0,
+          "restart_complete": true,
+          "restart_started": true,
+          "revision_present": false
+        },
+        "security_events": [
+          {
+            "code": "CSRF_UNPAIRED",
+            "status": 403
+          },
+          {
+            "code": "CSRF_UNPAIRED",
+            "status": 403
+          },
+          {
+            "code": "HOST",
+            "status": 400
+          },
+          {
+            "code": "CLIENT",
+            "status": 403
+          },
+          {
+            "code": "PAIR_REPLAYED",
+            "status": 403
+          },
+          {
+            "code": "CSRF_MISSING",
+            "status": 403
+          },
+          {
+            "code": "CSRF_MISMATCH",
+            "status": 403
+          }
+        ]
+      }
+    ],
+    "owned_frozen_absence_checked": true
+  },
+  "faithful_mutation": {
+    "metadata_sha256": "e5589da99588b694e9abb2e416e17c856f4188258922c8c35968503d28b5377f",
+    "source_sha256": "56e20c95ccae492aad02658529b49a4ed1c2526166eddd5f07cdd6b8b45862aa",
+    "actual_code_head": "27e22e2f7907dd47c46de6fef3f67631d0dbeedf",
+    "never_merge": true,
+    "only_semantic_change": "Remove _listen SO_REUSEADDR statement; dependent FIXTURE_SHA corrected. Independently actualGitdiff verified.",
+    "whole_oracle_a055_byteheld": true,
+    "actual_kill": "SECOND_listener.bind((HOST,PORT)) OSError errno98 afterfull31pages and closedoldlistenFD; no import/hash/collection/budgetfailure",
+    "zero_pass_floor_preserved": true,
+    "raw": {
+      "FINAL_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-portal-restart-listener-01a20b61\\v1\\mutant-control\\FINAL.json",
+      "FINAL_sha256": "bc02af7b2e49ec7d0d18f87d29058efdd911dc33eff2ff654c9f2e687d73e61f",
+      "actual_head": "27e22e2f7907dd47c46de6fef3f67631d0dbeedf",
+      "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\MUT-P6-LISTENER-27E2-X86-20261126.zip",
+      "sha256": "549335fa082eeb7b79b0546d7b23681d0f4337dca96c0c214b05a81f12eeb174",
+      "unique_CRC_members": 8,
+      "receipt_state": "TERMINAL",
+      "receipt_identity": "PROVEN_CLEAN_AND_UNCHANGED",
+      "before": {
+        "utc": "2026-11-25T23:00:46Z",
+        "head": "27e22e2f7907dd47c46de6fef3f67631d0dbeedf",
+        "tree": "a92aa0206b3afaf443a6a9e05d08424480133470",
+        "detached": true,
+        "status_porcelain": [],
+        "tracked_files": 2895,
+        "tracked_index_sha256": "bf73ccbcdd8e5a7852a79cb96696047386ca10a4032f8443c3b2c5837180238b"
+      },
+      "after": {
+        "utc": "2026-11-25T23:02:36Z",
+        "head": "27e22e2f7907dd47c46de6fef3f67631d0dbeedf",
+        "tree": "a92aa0206b3afaf443a6a9e05d08424480133470",
+        "detached": true,
+        "status_porcelain": [],
+        "tracked_files": 2895,
+        "tracked_index_sha256": "bf73ccbcdd8e5a7852a79cb96696047386ca10a4032f8443c3b2c5837180238b"
+      },
+      "actual_report": {
+        "exit_status": 1,
+        "outcomes": {
+          "failed": 1
+        },
+        "deselected": 0,
+        "failures": [
+          {
+            "id": "tests/unit/dash/test_http_trade.py::test_native_httpx_paired_trade_sequence_over_real_tls_h11",
+            "kind": "failed",
+            "fingerprint": "a0bb0d4e9f31f11b81dbd28071e006ce6e7c98356b75f936dc76ed60ac5fc26d",
+            "lines": [
+              "E   OSError: [Errno 98] Address already in use"
+            ]
+          }
+        ],
+        "skips": {},
+        "skip_ids": {}
+      },
+      "Gate_pytest_seconds": 31.6,
+      "closed_wire_facts": [
+        {
+          "page_phase": {
+            "accepted_handlers_closing_at_shutdown": 1,
+            "after_present": true,
+            "body_complete": true,
+            "body_entered": true,
+            "limit_present": true,
+            "old_listener_retired": true,
+            "page_complete": true,
+            "page_iteration": 31,
+            "page_started": true,
+            "query_complete": true,
+            "query_entered": true,
+            "query_failure_family": "UNRECORDED",
+            "query_failure_line": 0,
+            "restart_started": true,
+            "revision_present": true
+          },
+          "security_events": [
+            {
+              "code": "CSRF_UNPAIRED",
+              "status": 403
+            },
+            {
+              "code": "CSRF_UNPAIRED",
+              "status": 403
+            },
+            {
+              "code": "HOST",
+              "status": 400
+            },
+            {
+              "code": "CLIENT",
+              "status": 403
+            },
+            {
+              "code": "PAIR_REPLAYED",
+              "status": 403
+            },
+            {
+              "code": "CSRF_MISSING",
+              "status": 403
+            },
+            {
+              "code": "CSRF_MISMATCH",
+              "status": 403
+            }
+          ]
+        }
+      ],
+      "owned_frozen_absence_checked": true
+    }
+  },
+  "pytest_seconds": {
+    "a391_RED": 29.28,
+    "7d80_GREEN": 29.26,
+    "27e2_mutant_RED": 29.43
+  },
+  "actual_phase_precision": "Full31listingpages then onepostrestartclientrequest; correctedclosedphasecounter32 is totalrequestiteration, not32paginationpages. Finaloldhandlers/tasksretired TRUE.",
+  "original_full_PG": {
+    "actual_head": "a3913d6c2a759a9c7f1261654d1508a212279ba0",
+    "result_sha256": "ae50bfe671a4b95fc4bd4e4062ac45edf4b2c15d6ed844cd4cef2134ade876ea",
+    "exit": 0,
+    "B4": [
+      "tests/architecture",
+      "tests/unit/dash/test_http_trade.py",
+      "tests/unit/scaffold/test_linux_trade_portal_control.py",
+      "tests/unit/service/test_trade_portal_native_controls.py"
+    ],
+    "A": [],
+    "full_B_runtime": "KNOWN_HYG_HOLD_NOT_RUN",
+    "not_relabelled_as_current7d80PG": true
+  },
+  "limits": [
+    "Historicalnative02c0 TCPstate/TIME_WAIT remainUNOBSERVED. OwnfreshLinuxcoherentcase+faithfulmutation prove this socket-optionmechanism, notretrospectiveTCPmetadata.",
+    "OrdinaryownUID LinuxDIAG, no actualRootUID/NativeRuntime/IMAGE/native timing/phasepositive acceptance.",
+    "Candidate8267 and NEVERMERGE mutant separate; oldRED/mutationzeroPASS histories preserved.",
+    "One finalintegratedreview debt association, notpersliceapprovalgate or RootONE.",
+    "Separate current15 CACHE parent-edgefinding0f9198 remainsOPEN and is notclosed by this source3 result."
+  ],
+  "reviewer_operations": [
+    "local immutable source/testdelta/Git/actualoriginalZIP/report/receipt/cleanup association reads",
+    "ignored immutable review artifact only"
+  ],
+  "no_tests_target_source_Git_or_sync_by_reviewer": true
+}

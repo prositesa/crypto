@@ -1,0 +1,194 @@
+{
+  "current_facts_sha256": "841408c529f1fd8948aa7ddc1cc35ad876028d73880f4fe0ab4aabb89290c4ea",
+  "current_source_head": "02c0f397e9075ca959c5da71d3ee2c9a992db608",
+  "current_owner": {
+    "boot_id": "bf5edb1e-b251-441e-b85f-64aefc464634",
+    "dev": 19,
+    "format": "linux-gate.role-bootstrap-owner.v1",
+    "ino": 23074460,
+    "namespaces": {
+      "format": "linux-gate.native-namespace-view.v1",
+      "mandatory": {
+        "mnt": {
+          "dev": 4,
+          "ino": 4026533653
+        },
+        "pid": {
+          "dev": 4,
+          "ino": 4026533655
+        },
+        "user": {
+          "dev": 4,
+          "ino": 4026533305
+        }
+      },
+      "time_interface_state_only": "LSTAT_ABSENT"
+    },
+    "pgid": 7343,
+    "pid": 7343,
+    "run": "DIAG-P6-CORE-PORTAL-02C0-TEST-20261126--role-bbf82b713a102d278a81950c5432e37f",
+    "session": 7343,
+    "start_ticks": 38003325
+  },
+  "profile15_actual_facts_match": true,
+  "profile15": {
+    "/usr/local/lib/trader-vps": [
+      493,
+      0,
+      0,
+      [
+        0
+      ]
+    ],
+    "/opt/wheels": [
+      493,
+      0,
+      0,
+      [
+        0
+      ]
+    ],
+    "/opt/bootstrap": [
+      493,
+      0,
+      0,
+      [
+        0
+      ]
+    ],
+    "/opt/sbox-bootstrap": [
+      365,
+      0,
+      0,
+      [
+        0
+      ]
+    ],
+    "/run/sbox-local": [
+      448,
+      1010,
+      1010,
+      [
+        1010
+      ]
+    ],
+    "/run/trader-image-control": [
+      448,
+      0,
+      0,
+      [
+        0
+      ]
+    ],
+    "/run/trader-sbox": [
+      493,
+      1010,
+      1010,
+      [
+        0,
+        1010
+      ]
+    ],
+    "/run/trader-attest": [
+      493,
+      1010,
+      1010,
+      [
+        0,
+        1010
+      ]
+    ],
+    "/data/sb": [
+      493,
+      0,
+      0,
+      [
+        0,
+        1010
+      ]
+    ],
+    "/data/root-control": [
+      448,
+      0,
+      0,
+      [
+        0
+      ]
+    ],
+    "/run/trader-trade-portal-control/default-ca": [
+      448,
+      0,
+      0,
+      [
+        0,
+        1001
+      ]
+    ],
+    "/run/trader-trade-portal-control": [
+      493,
+      0,
+      0,
+      [
+        0,
+        1001
+      ]
+    ],
+    "/run/trader-core": [
+      488,
+      1001,
+      1004,
+      [
+        0,
+        1001
+      ]
+    ],
+    "/run/trader-portal": [
+      488,
+      1002,
+      1004,
+      [
+        0,
+        1002
+      ]
+    ],
+    "/data/portal": [
+      448,
+      1002,
+      1002,
+      [
+        0,
+        1002
+      ]
+    ]
+  },
+  "producer_files": {
+    "scripts/linux_si9_root_control.py": "c6dd052026b5c95a349cb15540ec9ff5f98cbc9b9fb201a440478c5b220d0930",
+    "scripts/linux_default_ca_control.py": "957e0de5b46dc1f034e8af7e58db0b00cec55c14ff42fc77acd1176b88029d2a",
+    "scripts/linux_trade_portal_control.py": "a86e7ef7a2e1baeca2edb104819c3453074b829c1a5d4e922983c0cfb665d7e1"
+  },
+  "original_lower_methods_delegated_unchanged": [
+    "Prefix.__init__",
+    "Prefix.check",
+    "Prefix._parent",
+    "Prefix.retire",
+    "Prefix.close",
+    "_ClosedPrefixLinks.__init__",
+    "_ClosedPrefixLinks.seal",
+    "_ClosedPrefixLinks.unlink",
+    "_ClosedPrefixLinks.close",
+    "recheck_legacy",
+    "restore_data_fd"
+  ],
+  "role_only_delta": "Original preflight walk retains full metadata/name/FD/device/UID/recheck/count bounds; RoleLinks permits only regular or symlink with nlink1, neverreadlink/payload",
+  "nested_contract": "default-ca originalfull9 +recordedbirth checked beforeeffects and immediatelybeforeparentretirement; UID1001 onlyinside default-ca; removedwithparent recordedasown15thpath",
+  "data_legacy_exclusions": "Recorded sb,portal,root-control birth onlywhilepresent; afterconfirmedrmdir removedfromexclusions; no payloadread",
+  "parent_contract": "Fixed /opt and /usr/local/lib Rootowned nonwritable nofollowchain; held+named full9 equality/recheckedbirth/mode/UID; borrowed root/run/data remain callerowned",
+  "control": "OwnUID actualFD only; metadata shapes leadto real differentDATAFD refusal/closeddup. Symlinkoutsideuntouched; realnamedroot/ancestor/nestedreplacementrefuse. NoRootpositive/profilepatch",
+  "control_dependencies": {
+    "control_core.py": "807bfd4754a18777ac3412d2af2acb456d00608c46a4f94fe9ccb2ba5d8d7d84",
+    "control_probe.py": "7782f75ceafb77632589a27882af8923a6ebec6076888c13b49d23518fd82926",
+    "current_public_facts.json": "841408c529f1fd8948aa7ddc1cc35ad876028d73880f4fe0ab4aabb89290c4ea"
+  },
+  "interface": "CurrentResources(core,probe,held_parents,expected,guard,active):preflight,retire_present,restore_data,verify_final,recheck_legacy_entries,check_data_named,close",
+  "namespace_module_and_30_to_2": "UNCHANGED; resourceeffects under existing30; namespace25f underoriginal2; no transportcodec/deadline changes"
+}

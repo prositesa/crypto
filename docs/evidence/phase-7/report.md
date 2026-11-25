@@ -128,8 +128,19 @@ control also proves factory restoration. Delivery `71a9e44d`, ZIP `d123d706`/55
 members and parent `e588e25b` verify the original archives `425a5713`/`54feacf3`.
 The mutant's official RED/pass-floor findings remain RED. Both temporary
 NEVER-MERGE worktrees are removed; source refs and all evidence remain.
-Durable bootstrap reuse is a CACHE proposal
-and has no shared-fixture lease or later runtime evidence.
+Durable bootstrap reuse is now actual source `e93095af`, clean pushed return
+`18f92bba`, after P6's bounded fixture release `b82928e6` and claim/sync.
+It creates one closed real HUMAN prefix, then new private files and native
+recovery/owners per example. Random-event writes still use actual fsync;
+settings, Clock, Runtime and Admin are fresh. No native-open patch was adopted.
+Actual static2 is GREEN. The original unprofiled Linux module passed2 in17.17s:
+account call11.04s, setup0.21s and runner0.16s. Delivery `5f0cbebb`, ZIP `514144e9`
+with19 verified members, official archive `814efe67` and parent `81278c98` bind
+source, receipt and owned cleanup. The shared fixture is RETURNED exclusively
+to P6; property custody stays Root P7. The about3s target remains NOT MET and
+traces/load are not isolated. The new native cost control is separate and
+NEVER MERGE; its counts and mutant kill are not yet observed. Original full
+bounded pre-gate is being checked without replaying known-RED architecture.
 
 Current independent runtime evidence on exact
 `4c2399027f0b965601146b8a547e6bbeddbb40fd` now includes the three bounded

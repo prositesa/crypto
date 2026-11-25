@@ -112,7 +112,13 @@ tool-selected delta; an unchanged input does not receive another historical proo
    random traces/load are not controlled. The NEVER-MERGE causal pair is done:
    fixed2PASS and exact cost mutant2 intended count3vs1 failures after close,
    delivery71a9/parent e588; official RED stays preserved and owned temporary
-   worktrees are removed. Durable bootstrap reuse is still CACHE-only. Real900s
+   worktrees are removed. Durable bootstrap reuse is now actuale93095af /
+   clean return18f92bba, source2/property4a4e+fixtured721 after explicit lease.
+   Static2 and original Linux2PASS17.17s/account11.04s are GREEN; delivery5f0c /
+   parent81278c98/archive814efe67 bind real recovery/fsync/fresh owners and cleanup.
+   Sharedfixture RETURN P6, property Root P7. About3s remains unmet; the separate
+   NEVER-MERGE causal pair and original bounded static scope are still pending.
+   Real900s
    TTL source proposalb5f10085/parent4775133f was explicitly released and
    contextually adopted at actual24aff872 from5f after claim/sync. Actual
    static30/TOML is GREEN, delta8/other23 held, deliveryac06/ZIP8b9e/parentae4c

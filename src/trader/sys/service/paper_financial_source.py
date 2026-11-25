@@ -6501,12 +6501,15 @@ def _economic_operation_current(
     _economic_issued(source, _paper(binding), operation)
     _economic_venue_binding(source, venue)
     if (
-        operation.phase.task is not task
-        or operation.phase.revoked
-        or operation.caller.done()
-        or operation.caller.cancelling()
-        or origin.clock.monotonic_ns() >= operation.deadline_ns
-        or not venue._lock.locked()
+        (_p5_guard_0 := operation.phase.task is not task)
+        or (_p5_guard_1 := operation.phase.revoked)
+        or (_p5_guard_2 := operation.caller.done())
+        or (_p5_guard_3 := operation.caller.cancelling())
+        or (
+            _p5_guard_4 := (_p5_guard_mono := origin.clock.monotonic_ns())
+            >= (_p5_guard_deadline := operation.deadline_ns)
+        )
+        or (_p5_guard_5 := not venue._lock.locked())
     ):
         raise NativePaperFinancialUnavailableError("PAPER_ECONOMIC_OPERATION_REVOKED")
     if operation.entry_cancel is not None:

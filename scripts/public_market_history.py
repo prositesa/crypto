@@ -44,6 +44,7 @@ HOSTS = {urllib.parse.urlsplit(url).netloc for url in (LIST_URL, GET_URL, DVOL_U
 NS = "{http://s3.amazonaws.com/doc/2006-03-01/}"
 OWNER = "public-market-history-v1"
 CHUNK = 1024 * 1024
+ZIP_BATCH_FILES = 64
 EXTRA_RESERVE = 20 * 10**9
 SYMBOL = re.compile(r"[A-Z0-9_㐀-䶿一-鿿]+\Z")
 SHA = re.compile(r"[0-9a-f]{64}\Z")
@@ -1419,20 +1420,25 @@ def mirror_lease(root: Path) -> Iterator[None]:
 def fetch_batch(
     args: argparse.Namespace, http: HTTP, root: Path, state: Path, rows: list[Archive], digest: str
 ) -> bool:
-    with mirror_lease(root):
-        return fetch_owned_batch(args, http, root, state, rows, digest)
+    return fetch_owned_batch(args, http, root, state, rows, digest)
 
 
 def fetch_owned_batch(
     args: argparse.Namespace, http: HTTP, root: Path, state: Path, rows: list[Archive], digest: str
 ) -> bool:
     downloader = Downloader(http, root, bytes_per_second=args.bytes_per_second)
-    changed = 0
+    downloaded = 0
+    batch_files = ZIP_BATCH_FILES if args.bytes_per_second == 0 else 1
     for index, row in enumerate(rows):
-        if args.command == "loop" and changed and not unchanged(destination(root, row), row):
-            return False
-        outcome = downloader.fetch(row)
-        changed += outcome != "unchanged"
+        with mirror_lease(root):
+            if (
+                args.command == "loop"
+                and downloaded >= batch_files
+                and not unchanged(destination(root, row), row)
+            ):
+                return False
+            outcome = downloader.fetch(row)
+        downloaded += outcome == "downloaded"
         if outcome != "unchanged" or index == len(rows) - 1:
             report(
                 state,

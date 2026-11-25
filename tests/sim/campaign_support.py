@@ -26,6 +26,7 @@ from trader.store import core_database_settings
 from trader.store.audit_db import AuditLog
 from trader.store.migrate import paper_database_settings
 from trader.store.runtime import ExecutionStoreRuntime
+from trader_domain.canonical_json import canonical_bytes
 from trader_domain.clock import NS_PER_MS, SystemClock
 from trader_domain.exec_ids import DispatchKey, DispatchPurpose
 from trader_domain.risk_intent import RiskBook, TimeInForce, TradeIntent
@@ -205,9 +206,9 @@ async def assert_flat_and_audited(case: Campaign) -> _NativeFlatHistory:
 async def submit_ioc(case: Campaign) -> Terminal:
     # Same genuine positive sizing as the current default fixture: Risk still sizes/clips.
     intent = execution_cases._actual_new_intent(case.execution, risk_fraction="0.0003")
-    document = dict(intent)
+    document = intent.model_dump(mode="json")
     document["time_in_force"] = TimeInForce("IOC")
-    intent = TradeIntent.model_validate(document, strict=True)
+    intent = TradeIntent.model_validate_json(canonical_bytes(document), strict=True)
     # One first caller deadline covers settings, submit and terminal wait.
     deadline = case.deadline()
     setting = await case.bootstrap.prepare_paper_settings(intent, deadline_ns=deadline)

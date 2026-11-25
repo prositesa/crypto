@@ -2732,3 +2732,8 @@ The actual SYSTEM/JOURNAL job constructs a validated18-required-field event, ser
 ### P5-FUNCTIONAL-WAIT-LAYOUT-20261125
 
 Replacing a short copied500ms literal with the correct functional constant made one child-call line116columns. The official pre-gate correctly rejected only Ruff E501/format; Mypy/FENCE/other10files passed. Use its exact two-line formatting proposal and prove whole-module AST equality before the next current check. No runtime or original product limit changed; never label the original RED as GREEN.
+
+
+### P5-CAMPAIGN-INTENT-USES-EXTERNAL-WIRE-CODEC-20261125
+
+The new LIVE fixture used dict(TradeIntent), yielding Python Decimal values; its actual PriceText external validator accepts decimal strings, so it correctly refused before product containment ran. The new common IOC helper had the same measured codec mismatch. Serialize the already-valid intent to JSON mode, modify only the intended book/TIF, then use original canonical bytes and strict JSON parser. Do not relax the external validator or credit a construction failure as a LIVE boundary pass. Actual CP2b and physical publish successes are retained independently.

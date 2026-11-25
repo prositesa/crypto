@@ -15,6 +15,7 @@ from tests.sim.campaign_support import (
 )
 from tests.unit.service import test_default_paper_execution as execution_cases
 from trader.sys.service.paper_execution import NativePaperExecutionUnavailable
+from trader_domain.canonical_json import canonical_bytes
 from trader_domain.risk_intent import RiskBook, TradeIntent
 
 if TYPE_CHECKING:
@@ -29,9 +30,9 @@ def test_default_paper_campaign_refuses_live_before_dispatch_or_external_write(
             async with started(actual.initial, monkeypatch) as case:
                 initial = case.runtime.require_started_repository().machine_snapshot()
                 intent = execution_cases._actual_new_intent(case.execution)
-                document = dict(intent)
+                document = intent.model_dump(mode="json")
                 document["book"] = RiskBook("LIVE")
-                live = TradeIntent.model_validate(document, strict=True)
+                live = TradeIntent.model_validate_json(canonical_bytes(document), strict=True)
                 with pytest.raises(
                     NativePaperExecutionUnavailable,
                     match="PAPER_EXECUTION_ORIGINAL_MANUAL_REQUEST_REQUIRED",

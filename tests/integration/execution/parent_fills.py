@@ -5,6 +5,7 @@ import os
 
 from tests.contract.venue.wire_facts import text
 from tests.integration.execution.parent_loopback import ParentVenue
+from trader_domain.clock import NS_PER_MS, ManualClock
 
 
 class FilledParentVenue(ParentVenue):
@@ -15,6 +16,8 @@ class FilledParentVenue(ParentVenue):
             assert len(orders) == 1
             order = orders[0]
             assert order.status == "NEW"
+            assert isinstance(self.venue.clock, ManualClock)
+            self.venue.clock.advance_ns(NS_PER_MS)
             before = len(self.venue.fills)
             self.venue.fill(
                 order.identity,

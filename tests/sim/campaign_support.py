@@ -293,7 +293,9 @@ async def fresh_ioc_race(case: Campaign) -> Terminal:
     assert settings.verdict is SettingsVerdict.READY
     assert settings.code is None
     before = case.runtime.require_started_repository().machine_snapshot()
-    assert before.dispatches == before.orders == before.dispatch_states == ()
+    assert not any(key.purpose is DispatchPurpose.PRIMARY for key, _raw in before.dispatches)
+    assert not any(key.purpose is DispatchPurpose.PRIMARY for key, _raw in before.orders)
+    assert not any(key.purpose is DispatchPurpose.PRIMARY for key, _state in before.dispatch_states)
     reports = await asyncio.gather(
         *(
             case.bootstrap.submit_paper(intent, deadline_ns=deadline)
@@ -355,7 +357,17 @@ async def submit_resting_entry(case: Campaign) -> RestingEntry:
     assert order.order_id is not None
     assert order.state is OrderState.ACKED
     assert order.cumulative_quantity == 0
-    await assert_flat_and_audited(case)
+    # A working entry can still owe verification; require closure after its actual cancel.
+    paper = case.runtime._paper
+    assert paper is not None
+    history = await paper.native_flat_history()
+    assert history.latest
+    assert history.financial is not None
+    for saved in history.latest:
+        assert saved is not None
+        assert all(
+            engine.quantity == 0 and not engine.fills for engine in saved.transition.state.engines
+        )
     return RestingEntry(intent, key, record, order)
 
 

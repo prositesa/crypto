@@ -2785,3 +2785,8 @@ After fixed schema compiler reuse the current native witness still failed and cu
 ### P5-CHEAP-STAGED-LINT-BEFORE-EXPENSIVE-PREGATE-20261125
 
 An unnecessary BLE001 suppression on a bare rethrow cost a full pre-gate and was still present when another frozen PG started. Root now enforces existing Ruff lint and format on staged Python in its checked Git commit runner, before commit; failures preserve raw evidence and stop commit/push. This automation is nonqualifying and leaves the ONE official shared pre-gate and all runtime gates required. Source Mypy also correctly refused type[object] as Hashable through the3.14 lru wrapper; one-element typed tuple keys express the same compiler key without Any/cast/ignore or runtime behavioral change. Preserve both original RED archives and exact AST inverses; no runtime was dispatched on either RED.
+
+
+### P5-READ-REAL-ORDER-STATE-AND-CHRONOLOGY-BEFORE-FIXTURES-20261125
+
+New RC20 wrongly required the whole machine empty after genuine leverage setup; EX18 wrongly required zero verification debt before canceling a genuinely ACKED resting entry. Count actual PRIMARY work and keep original closure/audit oracle after actual cancel. Filled-kill fixture emitted a later STREAM FILLED at the same frozen exchange millisecond as QUERY NEW; the real OMS correctly retained QUERY priority and required its effect handler. Advance both simulated clocks one millisecond before the actual Fake.fill/decoder and preserve that persisted chronology on the new child; do not weaken OMS or fabricate events. Save original RED archives and before/candidate bytes, assert every other definition and default child AST held. Cheap staged lint precedes the shared official frozen gate.

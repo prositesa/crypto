@@ -56,6 +56,7 @@ from trader.sys.power.boot import read_boot_id  # noqa: E402
 from trader.sys.service.exec_wiring import compose_trade_face  # noqa: E402
 from trader.sys.service.oms_publication import NativeOmsPublication  # noqa: E402
 from trader.sys.service.production_ports import StoreDispatchContexts  # noqa: E402
+from trader_domain.clock import NS_PER_MS  # noqa: E402
 from trader_domain.exec_ids import DispatchKey, DispatchPurpose  # noqa: E402
 from trader_domain.exec_machine import (  # noqa: E402
     EffectKind,
@@ -219,7 +220,8 @@ async def commit_actual_fill(
     emit({"boundary": "ENTRY_ACKED", "facts": before})
     wire = await asyncio.to_thread(sys.stdin.readline)
     assert 0 < len(wire.encode("utf-8")) <= BODY_CAP
-    clock = risk.runtime.journal.clock
+    clock = cast("ManualClock", risk.runtime.journal.clock)
+    clock.advance_ns(NS_PER_MS)
     decoded = decode_user_frame(
         wire,
         scope=observed.latest.scope,
@@ -308,7 +310,12 @@ def main() -> None:
     watchdog.daemon = True
     watchdog.start()
     try:
-        with open_risk(Path(directory), int(serial), restore=mode == "recover") as risk:
+        with open_risk(
+            Path(directory),
+            int(serial),
+            restore=mode == "recover",
+            clock_step_ns=NS_PER_MS if mode == "recover" else 0,
+        ) as risk:
             gate = LoopbackGate(
                 cast("ManualClock", risk.runtime.clock), int(port), Path(ca_file), Hold(risk, None)
             )

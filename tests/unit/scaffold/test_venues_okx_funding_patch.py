@@ -99,6 +99,10 @@ class Peer:
                 request = urllib.parse.urlsplit(self.path)
                 if request.path == "/api/v5/public/market-data-history":
                     query = urllib.parse.parse_qs(request.query)
+                    expected = {"module": "3", "instType": "SWAP", "dateAggrType": "monthly"}
+                    if any(query.get(key) != [value] for key, value in expected.items()):
+                        self.send_error(400, "Unexpected funding listing request")
+                        return
                     families = query["instFamilyList"][0].split(",")
                     code = "50025" if len(families) > 5 else "0"
                     owner.listings.append(
@@ -326,8 +330,8 @@ def assert_funding_files(peer: Peer) -> None:
 
 def test_actual50025_boundary_produces_complete12_family_files_and_resumes(peer: Peer) -> None:
     assert venues.main(["fetch", "okx"]) == 0
-    assert_batches(peer)
     assert_funding_files(peer)
+    assert_batches(peer)
     before = {path: path.read_bytes() for path in peer.root.glob("okx/funding/*/*.zip")}
     listings, gets = len(peer.listings), len(peer.file_gets)
     assert venues.main(["fetch", "okx"]) == 0

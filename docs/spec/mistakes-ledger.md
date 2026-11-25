@@ -807,3 +807,5 @@ The actual last OKX pass logged API50025, instFamilyList maximum5, while okx_fun
 
 Actual first four-case OKX Linux diagnostic failed before a request: replacing shared http.client.HTTPSConnection with a factory broke the original class's super(HTTPSConnection,self) global lookup. Keep the stdlib module intact; route only the producer's http/client lookup through a scoped namespace which retains all real exception/client attributes and wraps the real original TLS connection. Preserve the four data/MD5/CRC/ledger/lock/reopen/pacing oracles and the original RED rather than mistaking fixture setup failure for the intended provider50025 negative.
 
+
+- Causal-control preparation (2026-11-25): a refused metadata mutation followed by a shell newline can accidentally run an unmutated positive under a negative label. Check the builder exit before launching and bind the actual clean head/source/oracle in the diagnostic. Preserve the mislabeled positive with no causal credit; select batch AST nodes by their range/slice role rather than all matching integers. Assert the complete repaired output before checking the requested batch shape.

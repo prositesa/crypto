@@ -183,11 +183,60 @@ def _positive(value: object) -> bool:
     return type(value) is int and value > 0
 
 
+_OBSERVATION_LIMIT = 32
+
+
+def _observation_shape(value: object, fields: str) -> dict[str, Any] | None:
+    """Absent optional telemetry follows the unchanged original closed grammar."""
+    if type(value) is not dict or "observations" not in value:
+        return _shape(value, fields)
+    observation = _shape(value["observations"], "format events unmeasured recording_failed")
+    events = [
+        "worker_launch_entered",
+        "worker_fork_returned_upper",
+        "worker_retirement_requested",
+        "worker_reap_drain_fd_complete",
+        "durable_pair_readback_confirmed",
+        "sealed_bundle_entered",
+        "sealed_bundle_lease_registered",
+        "portal_birth_transfer_entered_upper",
+        "portal_birth_transfer_fd_complete",
+        "owner_close_complete",
+    ]
+    if (
+        observation is None
+        or observation["format"] != "trader.portal-tls-observations.v1"
+        or type(observation["recording_failed"]) is not bool
+        or type(observation["events"]) is not list
+        or len(observation["events"]) > _OBSERVATION_LIMIT
+        or type(observation["unmeasured"]) is not list
+    ):
+        return None
+    seen: set[str] = set()
+    previous = -1
+    for raw in observation["events"]:
+        row = _shape(raw, "event mono_ns")
+        if (
+            row is None
+            or type(row["event"]) is not str
+            or row["event"] not in events
+            or type(row["mono_ns"]) is not int
+            or row["mono_ns"] < 0
+            or row["mono_ns"] < previous
+        ):
+            return None
+        previous = row["mono_ns"]
+        seen.add(row["event"])
+    if observation["unmeasured"] != [event for event in events if event not in seen]:
+        return None
+    return _shape({key: item for key, item in value.items() if key != "observations"}, fields)
+
+
 def _valid_cancel(value: object) -> bool:
     envelope = _shape(value, "control issuer_stop issuer_continue")
     if envelope is None:
         return False
-    cancelled = _shape(
+    cancelled = _observation_shape(
         envelope["control"],
         (
             "actual_worker_socket worker_reaped_sigkill wait_status "
@@ -278,7 +327,7 @@ def valid_report(value: object) -> bool:
         or not caps["CapEff"] & (1 << 1)
     ):
         return False
-    owner = _shape(
+    owner = _observation_shape(
         report["owner"],
         (
             "scope default_none_held original_supervisor_watch owner_cleanup_complete "

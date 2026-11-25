@@ -408,7 +408,29 @@ def _connected_worker(operation: tls._Job) -> dict[str, int]:
         _sleep_tick(operation.deadline_ns)
 
 
-def _save_cancel_report(cancelling: tls._Job, socket_facts: dict[str, int] | None) -> None:
+def _observe(events: list[dict[str, str | int]], event: str, mono_ns: int) -> None:
+    # Bound the existing public report; Owner marks overflow unmeasured.
+    if len(events) >= 32:
+        raise NativeControlRefusedError("OBSERVATION_REPORT_FULL")
+    events.append({"event": event, "mono_ns": mono_ns})
+
+
+def _timing_report(owner: tls.Owner, events: list[dict[str, str | int]]) -> dict[str, object]:
+    """Raw endpoints only; owner watch duration is not TLS issuance or CPU time."""
+    seen = {row["event"] for row in events}
+    return {
+        "format": "trader.portal-tls-observations.v1",
+        "events": events,
+        "unmeasured": [event for event in tls.OBSERVATION_EVENTS if event not in seen],
+        "recording_failed": owner.observation_failed,
+    }
+
+
+def _save_cancel_report(
+    cancelling: tls._Job,
+    socket_facts: dict[str, int] | None,
+    observations: dict[str, object],
+) -> None:
     status = cancelling.wait_status
     require(
         status is not None and os.WIFSIGNALED(status) and os.WTERMSIG(status) == signal.SIGKILL,
@@ -421,6 +443,7 @@ def _save_cancel_report(cancelling: tls._Job, socket_facts: dict[str, int] | Non
         "wait_status": status,
         "owner_cleanup_complete": True,
         "root_tls_absent": True,
+        "observations": observations,
         "terminal_mono_ns": kernel.NativeClock.mono_ns(),
         "production_budgets": None,
     }
@@ -471,6 +494,8 @@ def owner_role(*, cancel_inflight: bool = False) -> int:
     owner = None
     clock = kernel.NativeClock()
     started = clock.mono_ns()
+    observations: list[dict[str, str | int]] = []
+
     try:
         run = kernel.SafeDirectory(OWNER_HOME / "run", 0)
         handles.append(run)
@@ -499,12 +524,15 @@ def owner_role(*, cancel_inflight: bool = False) -> int:
         )
         unqualified.close()
         owner = tls.Owner(
-            kernel, supervisor, operation_timeout_ns=WAIT_NS, retirement_timeout_ns=WAIT_NS
+            kernel,
+            supervisor,
+            operation_timeout_ns=WAIT_NS,
+            retirement_timeout_ns=WAIT_NS,
+            observe=partial(_observe, observations),
         )
         supervisor.bind_portal_tls(owner)
         supervisor.listen(1005)
-        cancelling = None
-        socket_facts = None
+        cancelling, socket_facts = None, None
         if cancel_inflight:
             owner.tick(clock.mono_ns(), clock.wall_ns(), stopping=False)
             cancelling = owner.job  # Exact real registered operation, never a stand-in.
@@ -522,7 +550,7 @@ def owner_role(*, cancel_inflight: bool = False) -> int:
             "ORIGINAL_OWNER_CLEANUP_UNCONFIRMED",
         )
         if cancelling is not None:
-            _save_cancel_report(cancelling, socket_facts)
+            _save_cancel_report(cancelling, socket_facts, _timing_report(owner, observations))
             return 0
         current = tls.current_generation(kernel, clock)
         if current is None:
@@ -540,6 +568,7 @@ def owner_role(*, cancel_inflight: bool = False) -> int:
             "terminal_mono_ns": clock.mono_ns(),
             "caps": caps,
             "calendar_not_elapsed": True,
+            "observations": _timing_report(owner, observations),
             "production_budgets": None,
             "installed_image_accepted": False,
         }
@@ -621,6 +650,11 @@ class OwnedChild:
         self._retire(terminate=False)
 
 
+def _issuer_event(issuer_pid: int, number: int, observed_mono_ns: int) -> dict[str, int]:
+    """Canonical public Python row, including before its eventual JSON encoding."""
+    return {"issuer_pid": issuer_pid, "signal": int(number), "observed_mono_ns": observed_mono_ns}
+
+
 def _issuer_transition(issuer: OwnedChild, number: int) -> dict[str, int]:
     descriptor = issuer.child.pid_fd
     if descriptor is None:
@@ -654,11 +688,7 @@ def _issuer_transition(issuer: OwnedChild, number: int) -> dict[str, int]:
                 and event.si_status == number,
                 "ACTUAL_ISSUER_TRANSITION_REFUSED",
             )
-            return {
-                "issuer_pid": issuer.child.pid,
-                "signal": number,
-                "observed_mono_ns": kernel.NativeClock.mono_ns(),
-            }
+            return _issuer_event(issuer.child.pid, number, kernel.NativeClock.mono_ns())
         _sleep_tick(deadline)
 
 

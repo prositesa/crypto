@@ -4135,10 +4135,20 @@ if __name__ == "__main__":
 """
 
 
-def _target_process_witness_command() -> str:
-    """One original target check and a fixed self observer in that SAME remote connection."""
+def _target_process_witness_command(expected: str) -> str:
+    """Admit the closed target before a self observer in that SAME remote connection."""
+    if expected not in {hostname for _host, hostname in ROUTER_TEST_TARGETS.values()}:
+        raise UsageError("target process witness requires a closed test hostname")
     observer = shlex.join((ROUTER_PYTHON, "-I", "-S", "-B", "-c", _TARGET_PROCESS_WITNESS_SOURCE))
-    return f"{target_command()} && exec {observer}"
+    admission = [
+        f'[ "$(uname -n)" = {shlex.quote(expected)} ]',
+        f'[ "$(id -u)" = {ROUTER_LOGIN_UID} ]',
+        *(
+            f"[ ! -e {shlex.quote(path)} ] && [ ! -L {shlex.quote(path)} ]"
+            for path in ROUTER_PROTECTED
+        ),
+    ]
+    return f"{target_command()} && if {' && '.join(admission)}; then exec {observer}; fi"
 
 
 def _target_process_witness_pairs(rows: list[tuple[str, Any]]) -> dict[str, Any]:
@@ -6393,7 +6403,11 @@ def check_target(
     name (``target_command``): before every run, before anything is created there."""
     if type(process_witness) is not bool:
         raise UsageError("process_witness must be a boolean")
-    command = _target_process_witness_command() if process_witness else target_command()
+    command = (
+        _target_process_witness_command(link.target.hostname)
+        if process_witness
+        else target_command()
+    )
     code, output = link.remote(command, cwd=cwd)
     problems = target_answer_problems(code, output, expected=link.target.hostname)
     if problems:

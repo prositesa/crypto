@@ -535,13 +535,66 @@ def test_target_process_witness_uses_same_single_check_and_original_validation(
     assert len(calls) == 1
     assert calls[0][1] == 120
     command = calls[0][0][-1]
-    prefix = gate.remote_command(gate.target_command()) + " && exec "
+    prefix = gate.remote_command(gate.target_command()) + " && if "
     assert command.startswith(prefix)
-    executable = shlex.split(command.removeprefix(prefix))
+    admission, separator, observer = command.removeprefix(prefix).partition("; then exec ")
+    assert separator
+    assert '[ "$(uname -n)" = trader-test ]' in admission
+    assert '[ "$(id -u)" = 0 ]' in admission
+    for path in gate.ROUTER_PROTECTED:
+        assert f"[ ! -e {shlex.quote(path)} ] && [ ! -L {shlex.quote(path)} ]" in admission
+    assert observer.endswith("; fi")
+    executable = shlex.split(observer.removesuffix("; fi"))
     assert executable[:5] == [gate.ROUTER_PYTHON, "-I", "-S", "-B", "-c"]
     assert len(executable) == 6
     ast.parse(executable[-1])
     assert calls[0][0][:-1] == gate.ssh_argv(TARGET, "ssh", "unused")[:-1]
+
+
+@pytest.mark.parametrize("dangling", [False, True])
+def test_actual_target_negative_admission_precedes_observer(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    dangling: bool,
+) -> None:
+    """The real old print-only negative enters the observer; the repaired check never does."""
+    protected = tmp_path / "product-data"
+    if dangling:
+        protected.symlink_to(tmp_path / "not-present")
+    else:
+        protected.touch()
+    monkeypatch.setattr(gate, "ROUTER_PROTECTED", (str(protected),))
+    observer = shlex.join(
+        (gate.ROUTER_PYTHON, "-I", "-S", "-B", "-c", gate._TARGET_PROCESS_WITNESS_SOURCE)
+    )
+    before = f"{gate.target_command()} && exec {observer}"
+    after = gate._target_process_witness_command("trader-test")
+    old = run_bounded(
+        ["/bin/sh", "-c", before],
+        cwd=PROJECT_ROOT,
+        env=None,
+        timeout_s=FUNCTIONAL_JOURNAL_WAIT_MS / 1000,
+    )
+    fixed = run_bounded(
+        ["/bin/sh", "-c", after],
+        cwd=PROJECT_ROOT,
+        env=None,
+        timeout_s=FUNCTIONAL_JOURNAL_WAIT_MS / 1000,
+    )
+    assert old.returncode == fixed.returncode == 0
+    old_lines = old.stdout.splitlines()
+    original = next(line for line in old_lines if line.startswith(gate.TARGET_MARKER))
+    assert str(protected) in original
+    assert gate.target_answer_problems(0, original, expected="trader-test")
+    observed = next(
+        line for line in old_lines if line.startswith(gate._TARGET_PROCESS_WITNESS_MARKER)
+    )
+    value = json.loads(observed.removeprefix(gate._TARGET_PROCESS_WITNESS_MARKER))
+    assert value["state"] == "OBSERVED_COMPLETE_ANCESTRY_RECHECKED"
+    assert value["ancestry"][0]["uid"][:3] == list(os.getresuid())
+    assert fixed.stdout.splitlines() == [original]
+    assert gate._TARGET_PROCESS_WITNESS_MARKER not in fixed.stdout
+    assert gate.target_answer_problems(fixed.returncode, fixed.stdout, expected="trader-test")
 
 
 @pytest.mark.parametrize(

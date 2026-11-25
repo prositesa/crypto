@@ -812,3 +812,7 @@ The real local HTTP stale-cursor negative failed its freshness oracle and emitte
 
 The same reviewer found a group-only fallback when the first startup leader pidfd allocation failed. Actual clean-source Linux old control663845 failed in0.27s because its real same-SID/different-PG child remained alive, while the broker physically retired it afterwards. Reuse the existing scoped child-pidfd cleanup even when the leader descriptor is absent; retain the admitted Popen leader unreaped and signal only its reserved PID, then join child exits before reaping. An actual inability to acquire child descriptors remains a cleanup error, never FREE. Keep the exact causal oracle unchanged for repaired full qualification. Existing detached data services remain outside the startup command session.
 
+### 2026-11-25 Recorder CLI test must reuse bounded process custody
+
+The original full preGate rejected the new passive-help test's captured subprocess.run(timeout=...) before either x86 leg launched. Its existing automated lesson6 guard worked; retain both RED archives and reuse the already reviewed owned_subprocess.run_owned instead of adding another process wrapper or weakening the deadline check. SAME source review also caught two test finally blocks where a failing physical-exit assertion could skip os.close(pidfd); close those retained descriptors in an unconditional inner finally while preserving the real signal/wait/assertion and broker cleanup.
+

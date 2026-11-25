@@ -242,9 +242,11 @@ def test_term_timeout_keeps_actual_old_tape_and_does_not_start_replacement(rig: 
         assert_live([pid])
         assert not rig.command_pids
     finally:
-        signal.pidfd_send_signal(descriptor, signal.SIGKILL)
-        assert select.select([descriptor], [], [], WAIT_S)[0]
-        os.close(descriptor)
+        try:
+            signal.pidfd_send_signal(descriptor, signal.SIGKILL)
+            assert select.select([descriptor], [], [], WAIT_S)[0]
+        finally:
+            os.close(descriptor)
 
 
 def test_concurrent_same_pid_reloads_produce_one_actual_new_owner(rig: Rig) -> None:
@@ -342,7 +344,9 @@ while True:signal.pause()
         assert select.select(retained, [], [], 0)[0] == retained
     finally:
         for descriptor in retained:
-            with contextlib.suppress(ProcessLookupError):
-                signal.pidfd_send_signal(descriptor, signal.SIGKILL)
-            assert select.select([descriptor], [], [], WAIT_S)[0]
-            os.close(descriptor)
+            try:
+                with contextlib.suppress(ProcessLookupError):
+                    signal.pidfd_send_signal(descriptor, signal.SIGKILL)
+                assert select.select([descriptor], [], [], WAIT_S)[0]
+            finally:
+                os.close(descriptor)

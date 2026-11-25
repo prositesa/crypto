@@ -6,7 +6,6 @@ import asyncio
 import json
 import os
 import stat
-import subprocess
 import sys
 import threading
 import time
@@ -22,6 +21,7 @@ import pytest
 from deploy.router import tape_recorder as tape
 
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
+from tests.support.owned_subprocess import run_owned
 
 if TYPE_CHECKING:
     from collections.abc import Iterator
@@ -469,13 +469,11 @@ def test_existing_lifetime_lock_refuses_second_owner_without_rewriting(tmp_path:
 
 @pytest.mark.parametrize("argument", ["--help", "-h"])
 def test_actual_help_cli_creates_no_recorder_data(argument: str, tmp_path: Path) -> None:
-    result = subprocess.run(
+    result = run_owned(
         [sys.executable, "-I", str(Path(tape.__file__).resolve()), argument],
         env={**os.environ, "TAPE_ROOT": str(tmp_path)},
-        capture_output=True,
-        timeout=WAIT_S,
-        check=False,
+        timeout_s=WAIT_S,
     )
     assert result.returncode == 0
-    assert b"usage: tape_recorder.py" in result.stdout
+    assert "usage: tape_recorder.py" in result.stdout
     assert list(tmp_path.iterdir()) == []

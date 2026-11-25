@@ -2369,3 +2369,8 @@ Two genuine NEW4 attempts ended INFRA at their owned180s observation windows wit
 ### 2026-11-25 — Measure each actual invocation and patch its actual imported aliases
 
 The old three named decoder wrappers captured zero, which was not absence of JSON/replay. Current native prelude5.2198s and x86 Writer step-decode stack locate remaining work but do not assign its CPU. Six finite step/prepare hooks now distinguish Retained and Writer phases and group exact held bytes after the horizon. Review caught a proposed mutable job slot across await that could misattribute a concurrently refused operation; each measured original operation now carries its own closure/TLS instead. The paper_risk bound decode alias receives the same defining wrapper exactly once. Original workload/5s6s/FULL/caches are held, sample limits/drops/late spans explicit; this diagnostic does not authorize a new product cache or skipped parent validation.
+
+
+### 2026-11-25 — A yielded exec handle is not a completed cleanup
+
+Root dispatched native finish then extraction while exec still reported live session22704. The existing extractor correctly refused missing cleanup.json, so no result or pass was fabricated. Actual finish later ended0 and extraction then succeeded; no test was repeated. Reuse checked_configure_prepare.py --finish-and-extract for subsequent finalization: one parent synchronously awaits the real finish child and its exit0 before dependent extraction, preserving original configure/prepare mode and the extractors cleanup refusal. The same mechanical guard covers this repeated dependency-order class.

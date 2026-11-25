@@ -733,7 +733,7 @@ async def _prepare_original_primary_for_source_error(
         assert await case.paper.owner.run(lambda writer: not writer.transaction_active)
         before = await physical_census(case)
         financial_before = case.owner._capture_root()
-        await diagnostics._fresh_actual_manual_funding(actual, case, timeline=timeline)
+        await actor_cases._refresh_reads_as_production(original, deadline)
         timeline.mark("fresh_helper_return")
         assert not case.owner._works
         assert await case.paper.owner.run(lambda writer: not writer.transaction_active)
@@ -758,7 +758,9 @@ async def _prepare_original_primary_for_source_error(
             diagnostics._observe_original_evaluate_fault(
                 timeline=timeline, expected=(original.risk, original.intent, case.owner)
             ),
-            retry_observation(partial(_observe_again_as_production, actual, deadline)),
+            retry_observation(
+                partial(actor_cases._observe_market_as_production, original, deadline)
+            ),
         ):
             timeline.mark("before_intake")
             intake = await original.intake.evaluate(
@@ -780,16 +782,18 @@ def test_genuine_primary_tx2_post_full_source_error_keeps_sent_and_retires_origi
     initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """A source-capture error cannot erase its genuine TX2 or invent a successful source."""
+    initial_inputs = system_cases._functional_system_source_error_inputs(initial_inputs)
 
     async def scenario() -> None:
         async with (
             read_cases._active_case(initial_inputs, monkeypatch) as active,
             system_cases._actual_setting_chain(active, initial_inputs) as actual,
+            system_cases._live_setting_peer(actual),
         ):
-            deadline = await _prepare_original_primary_for_source_error(actual)
+            await _prepare_original_primary_for_source_error(actual)
             with system_cases._fail_actual_post_full_source(active.case, "journal") as observed:
                 with pytest.raises(system_cases._PostFullSourceError) as caught:
-                    await actual.engine.submit(actual.original.intent, deadline_ns=deadline)
+                    await _submit_primary_after_setting_as_production(actual)
                 await system_cases._assert_failed_full_retirement(observed, caught.value)
             key = DispatchKey(actual.original.intent.intent_id, DispatchPurpose.PRIMARY, 0, 0)
             machine = active.case.owner.machine_snapshot()
@@ -818,8 +822,9 @@ async def _exercise_primary_reception_source_error(
     async with (
         read_cases._active_case(initial_inputs, monkeypatch) as active,
         system_cases._actual_setting_chain(active, initial_inputs) as actual,
+        system_cases._live_setting_peer(actual),
     ):
-        deadline = await _prepare_original_primary_for_source_error(actual)
+        await _prepare_original_primary_for_source_error(actual)
         _origin, binding = defining_source._economic_bound(active.case.financial)
         economic = binding.economic
         assert economic is not None
@@ -827,7 +832,7 @@ async def _exercise_primary_reception_source_error(
             active.case, "primary_observed"
         ) as observed:
             with pytest.raises(system_cases._PostFullSourceError) as caught:
-                await actual.engine.submit(actual.original.intent, deadline_ns=deadline)
+                await _submit_primary_after_setting_as_production(actual)
             await system_cases._assert_failed_full_retirement(observed, caught.value)
         key = DispatchKey(actual.original.intent.intent_id, DispatchPurpose.PRIMARY, 0, 0)
         machine = active.case.owner.machine_snapshot()
@@ -857,6 +862,7 @@ def test_genuine_primary_reception_source_error_keeps_committed_order_and_cursor
     initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """Native work retires; the SAME failed economic cursor remains honest debt."""
+    initial_inputs = system_cases._functional_system_source_error_inputs(initial_inputs)
     completed: list[system_cases._PostFullSourceObservation] = []
     with pytest.raises(
         NativePaperFinancialUnavailableError, match=r"^PAPER_ECONOMIC_UNRETIRED_OPERATION_DEBT$"

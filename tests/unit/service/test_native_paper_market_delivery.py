@@ -100,7 +100,7 @@ def _linux_load() -> dict[str, str]:
         "/sys/fs/cgroup/memory.current",
     ):
         try:
-            observed[name] = Path(name).read_text(encoding="ascii").strip()
+            observed[name] = Path(name).read_text(encoding="utf-8").strip()
         except OSError as exc:
             observed[name] = type(exc).__name__ + ":" + str(exc)
     return observed

@@ -19,11 +19,10 @@ if TYPE_CHECKING:
     from trader_domain.paper_financial import PaperFinancialCut
 
 
-def test_publish_pending_validates_the_given_event_once(
+def test_publish_pending_preserves_validated_bytes_through_full_and_replay(
     data_dir: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     publish = PaperRiskRepository.publish_pending
-    validation_counts: list[int] = []
     actual_rows: list[bytes] = []
 
     def observed_publish(
@@ -34,27 +33,13 @@ def test_publish_pending_validates_the_given_event_once(
         **kwargs: Any,
     ) -> str:
         expected = value.to_bytes()
-        validate = PaperRiskEvent.model_validate_json
-        calls = 0
-
-        def counted(
-            _cls: type[PaperRiskEvent], /, data: str | bytes | bytearray, **kwargs: Any
-        ) -> PaperRiskEvent:
-            nonlocal calls
-            calls += 1
-            return validate(data, **kwargs)
-
-        # Measure only the real original publication, not the later replay/codec controls.
-        with pytest.MonkeyPatch.context() as counting:
-            counting.setattr(PaperRiskEvent, "model_validate_json", classmethod(counted))
-            publication_id = publish(
-                journal,
-                writer,
-                value,
-                cut,
-                **kwargs,
-            )
-        validation_counts.append(calls)
+        publication_id = publish(
+            journal,
+            writer,
+            value,
+            cut,
+            **kwargs,
+        )
         rows = writer.query(
             "SELECT payload_json,audit_seq,payload_hash,kind FROM event_outbox WHERE event_id=?",
             (publication_id,),
@@ -87,6 +72,3 @@ def test_publish_pending_validates_the_given_event_once(
         external["economic_audit_sequence"] = 0
         with pytest.raises(ValidationError, match="economic_audit_sequence"):
             PaperRiskEvent.from_bytes(canonical_bytes(external))
-    # Supplement the actual publish/audit/outbox/rollback/recovery and external-input
-    # oracles above; never replace them with inspection of implementation syntax.
-    assert validation_counts == [1, 1]

@@ -94,7 +94,6 @@ from trader_domain.virtual_account import (
 if TYPE_CHECKING:
     from collections.abc import Callable, Mapping
 
-    from _typeshed import DataclassInstance
     from pydantic import BaseModel
 
     from trader.risk.memory_store import (
@@ -290,7 +289,16 @@ class _Prepared:
     signing_cap_ns: int
 
 
-def _record(original: object, kind: type[DataclassInstance]) -> dict[str, object]:
+def _record(
+    original: object,
+    kind: type[
+        ClockBracketRead
+        | PaperConfigActivationPayload
+        | PaperConfigActivation
+        | PaperConfigView
+        | PaperConfigClosure
+    ],
+) -> dict[str, object]:
     if type(original) is not kind:
         raise TypeError("paper configuration evidence has an invalid record type")
     return {field.name: getattr(original, field.name) for field in fields(kind)}

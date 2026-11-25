@@ -86,9 +86,10 @@ async def _genuine_query(
     async with (
         read_cases._active_case(initial_inputs, monkeypatch) as active,
         system_cases._actual_setting_chain(active, initial_inputs, observe_cost=False) as actual,
+        system_cases._live_setting_peer(actual),
     ):
-        deadline = await primary_cases._prepare_original_primary_for_source_error(actual)
-        report = await actual.engine.submit(actual.original.intent, deadline_ns=deadline)
+        await primary_cases._prepare_original_primary_for_source_error(actual)
+        report, deadline = await primary_cases._submit_primary_after_setting_as_production(actual)
         assert report.status is ExecStatus.RECORDED, (report.status, report.code)
         assert report.order_state is OrderState.ACKED
         key = DispatchKey(actual.original.intent.intent_id, DispatchPurpose.PRIMARY, 0, 0)
@@ -191,6 +192,7 @@ def test_genuine_query_failure_uses_actual_rollback_or_committed_receipt(  # noq
     monkeypatch: pytest.MonkeyPatch,
     phase: str,
 ) -> None:
+    initial_inputs = system_cases._functional_system_source_error_inputs(initial_inputs)
     from pydantic import TypeAdapter  # noqa: PLC0415 -- Imports confined to the two leased test functions.
 
     from trader.store.repos.events import OutboxEvent  # noqa: PLC0415 -- Exact two-function lease.
@@ -380,6 +382,8 @@ def test_genuine_engine_boot_mutation_refuses_before_read_or_full(
     initial_inputs: InitialInputs,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
+    initial_inputs = system_cases._functional_system_source_error_inputs(initial_inputs)
+
     async def scenario() -> None:
         async with _genuine_query(initial_inputs, monkeypatch) as query:
             before = await physical_census(query.case)
@@ -412,6 +416,8 @@ def test_genuine_open_budget_cut_stops_reads_with_unfresh_held_terminal(
     initial_inputs: InitialInputs,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
+    initial_inputs = system_cases._functional_system_source_error_inputs(initial_inputs)
+
     async def scenario() -> None:
         async with _genuine_query(initial_inputs, monkeypatch, open_stage=False) as query:
             before = await physical_census(query.case)
@@ -453,6 +459,8 @@ def test_genuine_expired_horizon_issues_no_read_or_native_work(
     initial_inputs: InitialInputs,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
+    initial_inputs = system_cases._functional_system_source_error_inputs(initial_inputs)
+
     async def scenario() -> None:
         async with _genuine_query(initial_inputs, monkeypatch) as query:
             before = await physical_census(query.case)
@@ -475,6 +483,8 @@ def test_genuine_finish_delivery_after_horizon_never_claims_fresh_census(
     initial_inputs: InitialInputs,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
+    initial_inputs = system_cases._functional_system_source_error_inputs(initial_inputs)
+
     async def scenario() -> None:
         async with _genuine_query(initial_inputs, monkeypatch) as query:
             code = cast("FunctionType", PaperRepository._native_primary_stage_debts).__code__
@@ -511,6 +521,8 @@ def test_hostile_trust_cache_invalidation_requires_actual_budgeted_full_replay(
     initial_inputs: InitialInputs,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
+    initial_inputs = system_cases._functional_system_source_error_inputs(initial_inputs)
+
     async def scenario() -> None:
         async with _genuine_query(initial_inputs, monkeypatch) as query:
             with (
@@ -535,6 +547,8 @@ def test_genuine_final_census_preserves_unknown_reservation_math_and_actual_debt
     initial_inputs: InitialInputs,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
+    initial_inputs = system_cases._functional_system_source_error_inputs(initial_inputs)
+
     async def scenario() -> None:
         async with _genuine_query(initial_inputs, monkeypatch) as query:
             case = query.case
@@ -632,6 +646,8 @@ def _query_lifetime_controls(query: _GenuineQuery) -> Iterator[list[object]]:
 def test_genuine_query_private_registry_keeps_debt_until_original_physical_reap(
     initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    initial_inputs = system_cases._functional_system_source_error_inputs(initial_inputs)
+
     async def scenario() -> None:
         async with _genuine_query(initial_inputs, monkeypatch) as query:
             registry = query.case.owner._query_dispositions

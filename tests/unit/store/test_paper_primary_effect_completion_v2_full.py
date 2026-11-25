@@ -275,6 +275,8 @@ def _insert_duplicate(
 def test_actual_query_v2_same_full_visibility_rollback_and_retirement(
     initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch, mode: str
 ) -> None:
+    initial_inputs = system_cases._functional_system_source_error_inputs(initial_inputs)
+
     async def scenario() -> _ColdData | None:
         async with query_cases._genuine_query(initial_inputs, monkeypatch) as query:
             case, deadline, key = query.case, query.deadline_ns, query.key

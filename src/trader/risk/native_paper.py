@@ -1220,7 +1220,13 @@ def native_paper_system_calculation_type() -> type[PaperSystemCalculation]:
     return PaperSystemCalculation
 
 
-_SYSTEM_ACTOR_OPERATIONS: dict[str, FunctionType] = {}
+def _journal_actor_operations() -> Mapping[str, FunctionType]:
+    """Read the ordinary immutable table already owned by the completed Sys actor."""
+    module = sys.modules.get("trader.sys.service.paper_order_records")
+    issuer: _NativePaperJournalIssuer | None = (
+        getattr(module, "_NATIVE_PAPER_JOURNAL_ISSUER", None) if module is not None else None
+    )
+    return MappingProxyType({}) if issuer is None else issuer.operations
 
 
 def _system_actor_operation(name: str, captured: object = None) -> FunctionType:
@@ -1233,7 +1239,7 @@ def _system_actor_operation(name: str, captured: object = None) -> FunctionType:
         if selected is not None:
             return selected
     try:
-        return _SYSTEM_ACTOR_OPERATIONS[name]
+        return _journal_actor_operations()[name]
     except KeyError as error:
         raise InvalidCommit("PAPER_SYSTEM_ACTOR_OPERATION_UNAVAILABLE") from error
 
@@ -4355,7 +4361,7 @@ def _journal_receipt_originals() -> None:
 @dataclass(frozen=True, slots=True)
 class _NativePaperJournalIssuer:
     actor: type[object]
-    operations: dict[str, FunctionType]
+    operations: Mapping[str, FunctionType]
 
     def check(self) -> None:
         """Compatibility shim for the actor's former origin validation."""
@@ -4397,10 +4403,9 @@ def _complete_native_paper_journal_issuer() -> _NativePaperJournalIssuer:
         "_finish_system_capture",
     )
     operations = {name: getattr(module, name) for name in names}
-    _SYSTEM_ACTOR_OPERATIONS.update(operations)
     return _NativePaperJournalIssuer(
         module.NativePaperOrderRecords,
-        operations,
+        MappingProxyType(operations),
     )
 
 
@@ -4792,7 +4797,7 @@ class _NativePaperJournalLoan:
 def _issue_native_paper_journal(
     actor: object, record: DispatchRecord, action: LocalAction, deadline_ns: int | None
 ) -> _NativePaperJournalLoan:
-    captured = _SYSTEM_ACTOR_OPERATIONS["_journal_request"](actor, record, action, deadline_ns)
+    captured = _journal_actor_operations()["_journal_request"](actor, record, action, deadline_ns)
     if type(captured) is not _NativePaperJournalInput:
         raise InvalidCommit("PAPER_JOURNAL_CAPTURE_REQUIRED")
     loan = _NativePaperJournalLoan(captured)
@@ -4815,7 +4820,7 @@ def _check_native_paper_journal(
     if caller and asyncio.current_task() is not captured.task():
         raise InvalidCommit("PAPER_JOURNAL_TASK_CHANGED")
     if current:
-        _SYSTEM_ACTOR_OPERATIONS["_journal_capture_current"](captured, caller=caller)
+        _journal_actor_operations()["_journal_capture_current"](captured, caller=caller)
     return captured
 
 
@@ -4918,4 +4923,3 @@ def _protection_risk_operation(name: str) -> FunctionType:
     _system_execution_originals,
     _require_native_paper_system_execution,
 ) = _make_system_execution_originals()
-del _make_system_execution_originals

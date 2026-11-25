@@ -129,7 +129,7 @@ NATIVE_PAPER_GUARDED_BRANCHES: Final = frozenset(
         ("src/trader_domain/usdm_funding_history.py", "_instrument"),
         (
             "src/trader/sys/service/paper_financial_source.py",
-            "NativePaperFinancialSource._check_flat_market_source",
+            "NativePaperFinancialSource._check_unexposed_market_source",
         ),
         ("src/trader_domain/market_models.py", "UsdMQuoteStatistics24h.__post_init__"),
         ("src/trader_domain/market_models.py", "HubQuoteStatistics24hRead.__post_init__"),
@@ -1649,7 +1649,7 @@ _NATIVE_PAPER_GUARD_OPERANDS = MappingProxyType(
         ("src/trader_domain/usdm_funding_history.py", "_instrument"): "venue",
         (
             "src/trader/sys/service/paper_financial_source.py",
-            "NativePaperFinancialSource._check_flat_market_source",
+            "NativePaperFinancialSource._check_unexposed_market_source",
         ): "pool.segment",
         (
             "src/trader_domain/market_models.py",
@@ -1721,7 +1721,7 @@ def test_native_paper_guard_rows_are_exact_and_preserve_the_original_twenty() ->
             ("src/trader_domain/usdm_funding_history.py", "_instrument"),
             (
                 "src/trader/sys/service/paper_financial_source.py",
-                "NativePaperFinancialSource._check_flat_market_source",
+                "NativePaperFinancialSource._check_unexposed_market_source",
             ),
             ("src/trader_domain/market_models.py", "UsdMQuoteStatistics24h.__post_init__"),
             ("src/trader_domain/market_models.py", "HubQuoteStatistics24hRead.__post_init__"),

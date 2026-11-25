@@ -1,0 +1,45 @@
+{
+  "utc": "2026-11-25T01:36:19.935811+00:00",
+  "phase": "running_receipt",
+  "exit": 0,
+  "ssh_host": "trader@172.31.0.2",
+  "scope": "READ_ONLY_PRODUCTION_VIEW_OF_SHARED_ROUTER_LOAD_NO_TESTS_OR_WRITES",
+  "loadavg_semantics": "shared host view; not attribution to the target test",
+  "cgroup_semantics": "production container cgroup only; not a whole-router CPU measure",
+  "observation": {
+    "machine": "aarch64",
+    "cpu_count": 16,
+    "samples": {
+      "/proc/loadavg": {
+        "status": "READ",
+        "text": "2.92 3.11 2.87 5/393 10380\n"
+      },
+      "/proc/uptime": {
+        "status": "READ",
+        "text": "304578.28 4710886.86\n"
+      },
+      "/proc/pressure/cpu": {
+        "status": "UNAVAILABLE",
+        "error_type": "FileNotFoundError",
+        "errno": 2
+      },
+      "/proc/pressure/io": {
+        "status": "UNAVAILABLE",
+        "error_type": "FileNotFoundError",
+        "errno": 2
+      },
+      "/sys/fs/cgroup/cpu.stat": {
+        "status": "READ",
+        "text": "usage_usec 94772374157\nuser_usec 85365372767\nsystem_usec 9407001389\nnr_periods 0\nnr_throttled 0\nthrottled_usec 0\n"
+      },
+      "/sys/fs/cgroup/memory.current": {
+        "status": "READ",
+        "text": "9363345408\n"
+      },
+      "/proc/meminfo": {
+        "status": "READ",
+        "text": "MemTotal:       16409944 kB\nMemAvailable:   13592472 kB\nSwapTotal:             0 kB\nSwapFree:              0 kB"
+      }
+    }
+  }
+}

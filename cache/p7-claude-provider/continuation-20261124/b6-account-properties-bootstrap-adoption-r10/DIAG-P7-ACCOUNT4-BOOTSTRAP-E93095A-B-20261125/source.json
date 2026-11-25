@@ -1,0 +1,167 @@
+{
+ "format": "p7.account-property4.actual-bootstrap-reuse-diagnostic.v1",
+ "label": "DIAG-P7-ACCOUNT4-BOOTSTRAP-E93095A-B-20261125",
+ "source": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p7-account-properties-01a20b62",
+ "head": "e93095af950579a0f75fae78c180adafaca7b8c4",
+ "base": "cc1fdb50f8ee1bc5f24dd10d584ad7a7c0ec3218",
+ "source_observed": {
+  "utc": "2026-11-25T01:26:36Z",
+  "head": "e93095af950579a0f75fae78c180adafaca7b8c4",
+  "tree": "bb3640b464e2594087295c51bab6a19cb968ec56",
+  "detached": false,
+  "status_porcelain": [],
+  "tracked_files": 2868,
+  "tracked_index_sha256": "aab6a826eee70452f59ad144d5df72037f5df96cc6579ce91dede2cf1e6cb8f5"
+ },
+ "source_context_sha256": "55fd2b0d4fd7d2d0e23195c2daa845867387fb9a8c971cada66ab47b7bd0eb02",
+ "original_workflow_sha256": "50c090b87961a9316973973c723ccec509547ec99db4bb364457ba24c5ad6144",
+ "original_receipt_tool_sha256": "379f315c7b9e48f7474166dace0b93d35c2c16c32ac22312f81b2e899151aec0",
+ "frozen": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P7-ACCOUNT4-BOOTSTRAP-E93095A-B-20261125",
+ "selectors": [
+  "tests/unit/brain/test_account_properties.py"
+ ],
+ "target": "x86",
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "justification": "ONE Root/P6-authorized original unprofiled observation after exact SOURCE2 closed native bootstrap reuse. Original2 property loop/assertions/examples/strategies/dev profile and real per-event owners/durability held; R9 actual account26.99s is the before observation. Source-derived fsync counts remain hypotheses. No profiling/control/mutant/qualification or <=3s threshold.",
+ "jobs_at_read": {
+  "docker_running": [],
+  "RUNNING_receipts": [
+   {
+    "label": "QUAL-PUBLIC-8928-NATIVE-B",
+    "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\QUAL-PUBLIC-8928-NATIVE-B.json",
+    "child_pid": 85748,
+    "child_alive": true,
+    "read_error": null,
+    "selectors": [
+     "tests/architecture",
+     "tests/unit/scaffold/test_public_liquidation_recorder.py",
+     "tests/unit/scaffold/test_public_market_history.py",
+     "tests/unit/scaffold/test_public_market_reconcile.py",
+     "tests/unit/scaffold/test_public_market_startup.py"
+    ],
+    "overlap": []
+   }
+  ]
+ },
+ "owner": "Codex /root/p7_composed_call_scenarios/p7_r4_status_admission; Root01a20b62; win-naji",
+ "hypothesis_profile_override": false,
+ "profiling_loaded": false,
+ "baseline_unprofiled_head": "95c6dbe3db70eb8e52b890087bfcf638ed308f40",
+ "baseline_unprofiled_seconds": 34.14,
+ "before_after_random_traces_and_load": "NOT_ISOLATED; no controlled speed claim",
+ "mutants_run": false,
+ "status": "DIAG_GREEN",
+ "leg_launched": true,
+ "worktree_removed": false,
+ "phase_accepted": false,
+ "before": {
+  "utc": "2026-11-25T01:26:53Z",
+  "head": "e93095af950579a0f75fae78c180adafaca7b8c4",
+  "tree": "bb3640b464e2594087295c51bab6a19cb968ec56",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2868,
+  "tracked_index_sha256": "aab6a826eee70452f59ad144d5df72037f5df96cc6579ce91dede2cf1e6cb8f5"
+ },
+ "receipted_wall_seconds": 139.7711175000295,
+ "summary": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P7-ACCOUNT4-BOOTSTRAP-E93095A-B-20261125\\.cache\\linux-gate\\DIAG-P7-ACCOUNT4-BOOTSTRAP-E93095A-B-20261125\\run-0001\\summary.json",
+ "summary_body": {
+  "label": "DIAG-P7-ACCOUNT4-BOOTSTRAP-E93095A-B-20261125",
+  "head": "e93095af950579a0f75fae78c180adafaca7b8c4",
+  "verdict": "GREEN",
+  "findings": [],
+  "started_utc": "2026-11-25T01:26:59.331172+00:00",
+  "machine": "x86_64",
+  "python": "3.14.8",
+  "max_rss_kib": 216668,
+  "steps": {
+   "snapshot": {
+    "exit": 0,
+    "seconds": 108.4,
+    "tail": "{\"files\": 2869, \"directories\": 213, \"skipped\": 0}",
+    "files": 2869,
+    "directories": 213,
+    "skipped": 0
+   },
+   "install": {
+    "exit": 0,
+    "seconds": 1.7,
+    "tail": ""
+   },
+   "pytest-B": {
+    "exit": 0,
+    "seconds": 19.1,
+    "tail": "",
+    "report": {
+     "exit_status": 0,
+     "outcomes": {
+      "passed": 2
+     },
+     "deselected": 0,
+     "failures": [],
+     "skips": {},
+     "skip_ids": {}
+    }
+   }
+  }
+ },
+ "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\DIAG-P7-ACCOUNT4-BOOTSTRAP-E93095A-B-20261125.json",
+ "receipt_record": {
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P7-ACCOUNT4-BOOTSTRAP-E93095A-B-20261125",
+  "label": "DIAG-P7-ACCOUNT4-BOOTSTRAP-E93095A-B-20261125",
+  "command": [
+   "scripts/linux_gate.py",
+   "pytest",
+   "--leg",
+   "B",
+   "--label",
+   "DIAG-P7-ACCOUNT4-BOOTSTRAP-E93095A-B-20261125",
+   "--",
+   "--durations=3",
+   "tests/unit/brain/test_account_properties.py"
+  ],
+  "before": {
+   "utc": "2026-11-25T01:26:54Z",
+   "head": "e93095af950579a0f75fae78c180adafaca7b8c4",
+   "tree": "bb3640b464e2594087295c51bab6a19cb968ec56",
+   "detached": true,
+   "status_porcelain": [],
+   "tracked_files": 2868,
+   "tracked_index_sha256": "aab6a826eee70452f59ad144d5df72037f5df96cc6579ce91dede2cf1e6cb8f5"
+  },
+  "after": {
+   "utc": "2026-11-25T01:29:09Z",
+   "head": "e93095af950579a0f75fae78c180adafaca7b8c4",
+   "tree": "bb3640b464e2594087295c51bab6a19cb968ec56",
+   "detached": true,
+   "status_porcelain": [],
+   "tracked_files": 2868,
+   "tracked_index_sha256": "aab6a826eee70452f59ad144d5df72037f5df96cc6579ce91dede2cf1e6cb8f5"
+  },
+  "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+  "state": "TERMINAL",
+  "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+  "exit": 0,
+  "result_lines": [
+   "GREEN DIAG-P7-ACCOUNT4-BOOTSTRAP-E93095A-B-20261125: pytest-B"
+  ],
+  "worktree_lock": "locked",
+  "child_pid": 694844
+ },
+ "pytest_duration_lines": [
+  "11.04s call     tests/unit/brain/test_account_properties.py::test_only_human_commands_authorize_immediate_or_deferred_account_changes",
+  "0.21s setup    tests/unit/brain/test_account_properties.py::test_only_human_commands_authorize_immediate_or_deferred_account_changes",
+  "0.16s call     tests/unit/brain/test_account_properties.py::test_runner_never_selects_another_account_from_results_or_requested_accounts"
+ ],
+ "raw_pytest_log_sha256": "a3f8b553b9b68212922c2dcdc4250dce02eb4425864ddfc5df9ba881d6c61f38",
+ "after": {
+  "utc": "2026-11-25T01:29:15Z",
+  "head": "e93095af950579a0f75fae78c180adafaca7b8c4",
+  "tree": "bb3640b464e2594087295c51bab6a19cb968ec56",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2868,
+  "tracked_index_sha256": "aab6a826eee70452f59ad144d5df72037f5df96cc6579ce91dede2cf1e6cb8f5"
+ },
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

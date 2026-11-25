@@ -1,0 +1,61 @@
+{
+  "owner": "Codex root helper recorder_health_review / read-only diagnosis",
+  "observed_utc": "2026-11-25T01:14:39.170000+00:00",
+  "verdict": "ACTIVE_BINANCE_OI_AND_TAKER_HISTORY_STUCK_RETRYING_REJECTED_STALE_CURSOR",
+  "production_mutations_tests_provider_requests": false,
+  "evidence": {
+    "live": "oi-readonly-live.json",
+    "live_sha256": "26188f1d52839689f900cfa6ebb96ebd8255dab1a87ab64f9efde888991ad64e",
+    "observer": "oi-readonly-observer.py",
+    "observer_sha256": "a7d8d770d468c7d1f22cdf904d9b1dcb3f2e60e9fc56856814b70bd097b4ab7e",
+    "prior": "../public-market-20261124/readonly-oi-history-20261124-2321.json",
+    "production_and_canonical_cache_tape_recorder_sha256": "adc6e05314d3438db1e571e75fa71ae3ec87edfdca39ef09b07961525dc2ceca"
+  },
+  "observed_cause": {
+    "producer": "/data/recorder/tape_recorder.py:597 poll_symbol",
+    "mechanism": "For existing data, start=MetricFile.last+1 without a retention floor. HTTP400 produces None; poll_symbol breaks that metric without advancing its durable last, then retries the same rejected range next hourly pass.",
+    "BTCUSDT_OI_latest_ms": 1792762800000,
+    "BTCUSDT_OI_latest_utc": "2026-10-23T13:40:00Z",
+    "BTCUSDT_repeated_rejected_startTime": 1792762800001,
+    "ETHUSDT_OI_latest_ms": 1792763100000,
+    "ETHUSDT_OI_latest_utc": "2026-10-23T13:45:00Z",
+    "ETHUSDT_repeated_rejected_startTime": 1792763100001,
+    "repeat_observed_utc_hours": ["2026-11-24T22", "2026-11-24T23", "2026-11-25T00"],
+    "affected_endpoints": ["/futures/data/openInterestHist", "/futures/data/takerlongshortRatio"],
+    "http400_counts_in_bounded_log": {"openInterestHist": 3542, "takerlongshortRatio": 3542},
+    "retention_explanation": "The source contract documents about30days of these statistics; Oct23 cursor is32.48days old. Rejection of an expired history boundary is the strong inference, while repeated rejection of the same stale cursor is directly observed. Provider error body/code is unavailable because http_get discards HTTPError body."
+  },
+  "active_vs_historical_inventory": {
+    "existing_OI_files": 571,
+    "existing_OI_files_present_in_latest_book": 567,
+    "existing_OI_files_with_recent_TRADING_depth_poll": 562,
+    "stale_gt24h_among_recent_depth_symbols": 559,
+    "OI_fresh_market_timestamp_le1h": ["HYPEUSDC", "PREDICTUSDT", "TRXUSDC"],
+    "BTCUSDT_recent_depth_receive_utc": "2026-11-25T00:53:13.886000Z",
+    "ETHUSDT_recent_depth_receive_utc": "2026-11-25T00:57:33.927000Z",
+    "latest_book_receive_utc": "2026-11-25T01:12:30.550000Z",
+    "last_statistics_pass_utc": "2026-11-25T00:43:58.328000Z",
+    "last_statistics_pass_symbols_rows": [567, 6850],
+    "not_in_latest_book_examples": ["EPICUSDT", "MITOUSDT", "PTBUSDT", "VELODROMEUSDT"],
+    "classification_limit": "Absence in book alone does not prove delisting, and existing files are not a current active-perpetual denominator. BTC/ETH and559stale examples have positive recent TRADING depth evidence."
+  },
+  "timestamp_and_health_distinctions": {
+    "OI_timestamp": "Exchange five-minute aggregate timestamp, refreshed by hourly statistics sweep; not instantaneous open-interest polling or private account positions.",
+    "BTC_ETH_OI_file_mtime": "Also Oct23, confirming absent new durable writes rather than a fresh file carrying an old market timestamp.",
+    "BTCUSDT_basis_latest_utc": "2026-11-25T00:15:00Z",
+    "ETHUSDT_basis_latest_utc": "2026-11-25T00:20:00Z",
+    "implication": "Same active symbols, source process and other metric writes are current. Aggregate statistics-pass rows and alive process cannot establish OI/taker health. No system-clock cause is supported."
+  },
+  "next_separate_repair_scope": {
+    "status": "DIAGNOSIS_ONLY_NO_SOURCE_CHANGE_NO_PR218_EXPANSION",
+    "paths": ["canonical .cache/recorder/tape_recorder.py poll_symbol and metric recovery", "canonical .cache/recorder/tests affected direct controls"],
+    "behavior": "Recover affected OI/taker stale cursors within their documented available window; preserve old data and record any irrecoverable gap explicitly. Keep endpoint-specific contracts and avoid changing already-current basis behavior without evidence. Preserve deduplication, pacing, retention/capacity guards and production no-test boundary.",
+    "required_proof": "Direct causal stale-cursor recovery controls plus official Linux qualification and deploy; afterward prove BTC/ETH OI and taker durable timestamps advance. Per-metric stale alert remains the separate existing MONITOR-ALERT-EARLY obligation.",
+    "instantaneous_OI": "If required, a separate current-OI sampler is additional scope; current five-minute history with hourly sweep does not satisfy it."
+  },
+  "unresolved_limits": [
+    "No provider response body was retained; exact provider error reason/code is not proved.",
+    "No provider requests, current exchangeInfo fetch, product edits, tests, restarts or deploy occurred.",
+    "Read-only observer used known public paths, same-UID access, bounded2MiB log/book and4MiB depth reads plus4096-byte per-file metric tails."
+  ]
+}

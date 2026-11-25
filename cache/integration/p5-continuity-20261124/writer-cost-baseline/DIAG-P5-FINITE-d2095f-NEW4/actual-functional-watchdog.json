@@ -1,0 +1,124 @@
+{
+  "await_link_cap": 48,
+  "completeness": "PARTIAL_NOT_ATOMIC",
+  "exception_caveat": "First observed HANDLED/PY_THROW boundary event; it may be handled/controlflow, not automatically causal or the first program exception.",
+  "exception_monitor_available": true,
+  "first_boundary_exception": {
+    "args_truncated": false,
+    "boundary": "actual_initial_case",
+    "non_string_args_omitted": false,
+    "offset": 19234,
+    "string_args": [
+      "PAPER_FUNDING_PUBLISHED_INSTRUMENT_REQUIRED"
+    ],
+    "strings_truncated": false,
+    "trace": [
+      [
+        "/work/tests/unit/service/test_native_paper_initial_state.py",
+        "actual_initial_case",
+        470
+      ],
+      [
+        "/work/src/trader/sys/service/paper_funding.py",
+        "refresh",
+        320
+      ],
+      [
+        "/work/src/trader/sys/service/paper_funding.py",
+        "_snapshot",
+        169
+      ]
+    ],
+    "trace_truncated": false,
+    "type": [
+      "trader.sys.service.paper_funding",
+      "PaperFundingUnavailableError"
+    ]
+  },
+  "intervention": "none",
+  "observation_faults": [],
+  "reason": "functional_watchdog",
+  "scope": "DIAGNOSTIC_ONLY_NOT_PERFORMANCE_OR_ACCEPTANCE",
+  "state": "original_scenario_running",
+  "task_cap": 8,
+  "task_overflow": false,
+  "tasks": [
+    {
+      "await_frames": [
+        {
+          "file": "/work/tests/unit/store/test_primary_observed_source_after_own_full.py",
+          "function": "watch",
+          "line": 431,
+          "via": "task_coroutine"
+        },
+        {
+          "file": "/work/tests/unit/service/test_native_paper_primary_observed.py",
+          "function": "_actual_primary_scenario",
+          "line": 434,
+          "via": "cr_await"
+        },
+        {
+          "file": "/work/tests/unit/service/test_native_paper_primary_observed.py",
+          "function": "_complete_original_setting_with_identity_oracles",
+          "line": 387,
+          "via": "cr_await"
+        },
+        {
+          "file": "/work/src/trader/sys/service/paper_settings.py",
+          "function": "prepare",
+          "line": 182,
+          "via": "cr_await"
+        },
+        {
+          "file": "/work/src/trader/execution/settings_writes.py",
+          "function": "prepare",
+          "line": 175,
+          "via": "cr_await"
+        },
+        {
+          "file": "/work/src/trader/execution/settings_writes.py",
+          "function": "_read_back",
+          "line": 271,
+          "via": "cr_await"
+        },
+        {
+          "file": "/work/src/trader/execution/settings_writes.py",
+          "function": "_config",
+          "line": 190,
+          "via": "cr_await"
+        },
+        {
+          "file": "/work/src/trader/adapters/paper/venue.py",
+          "function": "symbol_config",
+          "line": 1611,
+          "via": "cr_await"
+        },
+        {
+          "file": "/work/src/trader/adapters/paper/venue.py",
+          "function": "_read",
+          "line": 1361,
+          "via": "cr_await"
+        },
+        {
+          "file": "/usr/local/lib/python3.14/asyncio/locks.py",
+          "function": "__aenter__",
+          "line": 14,
+          "via": "cr_await"
+        },
+        {
+          "file": "/usr/local/lib/python3.14/asyncio/locks.py",
+          "function": "acquire",
+          "line": 110,
+          "via": "cr_await"
+        }
+      ],
+      "cancelling": 0,
+      "done": false,
+      "end_reason": "opaque_or_closed_awaitable",
+      "links_truncated": false,
+      "role": "scenario",
+      "terminal_type": "FutureIter",
+      "waiter_type": "Future"
+    }
+  ]
+}

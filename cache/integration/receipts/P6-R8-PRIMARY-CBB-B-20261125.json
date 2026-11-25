@@ -1,0 +1,52 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\P6-R8-PRIMARY-CBB-B-20261125",
+ "label": "P6-R8-PRIMARY-CBB-B-20261125",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "P6-R8-PRIMARY-CBB-B-20261125",
+  "--",
+  "tests/unit/deploy/test_brain_process_control_errors.py",
+  "tests/unit/deploy/test_brain_spawn_helper.py"
+ ],
+ "before": {
+  "utc": "2026-11-25T01:23:35Z",
+  "head": "cbb989809095b26db73045fee5e2ad928f3392a9",
+  "tree": "2187fd68860a2c5dca14140b00c119d2c134cfd2",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2879,
+  "tracked_index_sha256": "6553269f4bc281dae9d76e45feaee9d20795b3314bee8a157b08aa698a0dceea"
+ },
+ "after": {
+  "utc": "2026-11-25T01:24:31Z",
+  "head": "cbb989809095b26db73045fee5e2ad928f3392a9",
+  "tree": "2187fd68860a2c5dca14140b00c119d2c134cfd2",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2879,
+  "tracked_index_sha256": "6553269f4bc281dae9d76e45feaee9d20795b3314bee8a157b08aa698a0dceea"
+ },
+ "scope": {
+  "base": "15d5739f67721c04a11de77e535f5246e5df84fb",
+  "delta": true,
+  "leg": "B",
+  "required": [
+   "tests/unit/deploy/test_brain_process_control_errors.py",
+   "tests/unit/deploy/test_brain_spawn_helper.py"
+  ],
+  "platform": "x86",
+  "x86_only_mutation_policy": []
+ },
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 0,
+ "result_lines": [
+  "GREEN P6-R8-PRIMARY-CBB-B-20261125: pytest-B"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 576072
+}

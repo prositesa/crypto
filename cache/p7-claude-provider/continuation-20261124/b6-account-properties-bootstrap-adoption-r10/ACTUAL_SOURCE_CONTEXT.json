@@ -1,0 +1,71 @@
+{
+  "head": "e93095af950579a0f75fae78c180adafaca7b8c4",
+  "base": "cc1fdb50f8ee1bc5f24dd10d584ad7a7c0ec3218",
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p7-account-properties-01a20b62",
+  "clean_pushed": true,
+  "records": [
+    {
+      "command": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "add",
+        "--",
+        "tests/unit/brain/test_account_properties.py",
+        "tests/unit/brain/test_admin.py",
+        "docs/HANDOFF.md",
+        "docs/spec/lessons.md",
+        "docs/spec/mistakes-ledger.md"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "commit",
+        "-m",
+        "test: reuse a closed durable account bootstrap per property example"
+      ],
+      "exit": 0,
+      "stdout": "[codex/p7-account-properties-01a20b62 e93095af95] test: reuse a closed durable account bootstrap per property example\n 5 files changed, 57 insertions(+), 7 deletions(-)\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "push"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": "To https://github.com/prositesa/crypto.git\n   cc1fdb50f8..e93095af95  codex/p7-account-properties-01a20b62 -> codex/p7-account-properties-01a20b62\n"
+    }
+  ],
+  "source2": [
+    {
+      "path": "tests/unit/brain/test_account_properties.py",
+      "before_sha256": "c660c9301dbc97fb17fd0376f856cf763a4790b3f761dac9f452a531166b39e0",
+      "after_sha256": "4a4e8d2045f99d9c3329cccb6544f8ce1f89da9cdcdfa4dab546ca26e983c86a",
+      "bytes": 16019,
+      "assertions_held": 30
+    },
+    {
+      "path": "tests/unit/brain/test_admin.py",
+      "before_sha256": "646ea63b6be35a508cc90f14db7aa8a7de7f09565b43da8e6b3c70af44784d4e",
+      "after_sha256": "d7215a759f68583d887d41929e856047a6d4ffea64a9d51b2ad48b0c26c11390",
+      "bytes": 73007,
+      "assertions_held": 313
+    }
+  ],
+  "static_green": true,
+  "runtime": "NOT_STARTED"
+}

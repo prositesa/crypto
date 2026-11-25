@@ -1,5 +1,5 @@
 {
-  "p5_root_head": "1d44637f8a79889948546370307fd3be89e4f2d8",
+  "p5_root_head": "a8363197b0413a85308f29fd3a2d3c550752affa",
   "data_owner_head": "dec6305e791170b097dbfa04de80a59f1baac929",
   "data_qualified_source": "654a9acf81603ea25c2e8361561ce9ef74d70dc0",
   "data_input_archive": "73b4cf74645a174d1f89c226904d118a77e9bfbe5d1b69d6ba1d063bbb3d4d4e",
@@ -12,7 +12,7 @@
   "p5_current_block": "X86 verified cover-or-flat owed under5s; native generic plan STALE_MARKET_DATA beforefill after initialTX2. Errorcontrol cleanup masks body. Specific plan/consume cause pending measurement.",
   "user_last_status_answer": "Several hours at least, may extend to tomorrow; no guaranteed ETA. Continue Phase5 complete scope.",
   "phase_acceptance": false,
-  "next": "ONE current full static +SAME actual source review for finite2testobserver union; changed NEW4/x86/test3+load only. All18/finaltrain/merge/release/deploy OPEN.",
+  "next": "Actual current3repair fullstatic/SAMEsource-review; changed NEW4/x86/native test3 withload. All18/fullgates/mutations/finaltrain/merge/release/deployOPEN.",
   "data_pr215": "MERGED eeb128686af553cd57e9e501e917c648a0c6364d verified",
   "data_input_retired": "archive73b4cf74/readback2519/sharedcleanupverified",
   "data_deploy": "SUCCESS official R4 attempt17/exit0; all8 selfchecks; exact8remoteSHA/sixactualOSFLOCK workerpairs/newstoredstream+ratio progress verified through14:23UTC",
@@ -29,7 +29,7 @@
   "data_deploy_queue_started": "2026-11-24T13:14:22.241835+00:00",
   "data_deploy_session": "76691 TERMINAL EXIT0; no active Root data queue",
   "p5_next_source": "Coretest-only initialSETTING_LEVERAGE SYSTEM capture +exacthot-substage spans; claim/sync/C0/static beforeRootruntime, no sourceperffix/Clock/safety change",
-  "updated_utc": "2026-11-25T01:02:32.390798+00:00",
+  "updated_utc": "2026-11-25T01:36:35.048593+00:00",
   "p5_guard_collection": "f5fe exact shared affected x86B71GREEN/2.30s/A[]/archive6694fc1f/clean+ownedfreezeremoved; exact test974422ef releasedP6; no source/product waiver",
   "last_normal_sync": "70501 TERMINAL LOCK_HELD; no bypass",
   "core_baseline_capture": {
@@ -209,7 +209,7 @@
     "all_owned_cleanup": true,
     "qualifying": false
   },
-  "p5_live_runtime_jobs": 3,
+  "p5_live_runtime_jobs": 2,
   "p5_current_A66": {
     "label": "P5-CURRENT-ca81e1-A",
     "head": "ca81e128c7c1bef6424b0896d84cce84eaa309b0",
@@ -326,7 +326,7 @@
     "author_runtime": false,
     "phase_acceptance": false
   },
-  "p5_current_root_code_head": "d2095fa90ed11a7eb3c6df3a3ba909173baf7d4a",
+  "p5_current_root_code_head": "b2dcca8b125512ed1844d5137e17462aa21d1b25",
   "p5_observed_runtime_combined": {
     "head": "42f4ef4a2380ee73d932efedc0b7679f1ddf64e0",
     "base": "984f1fa54a4bea4e3cca2d83b976cfbcf1527e27",
@@ -567,20 +567,35 @@
   "p5_finite_observer_runs": {
     "head": "d2095fa90ed11a7eb3c6df3a3ba909173baf7d4a",
     "receipts": {
-      "NEW4": {
-        "label": "DIAG-P5-FINITE-d2095f-NEW4",
-        "observed_state": "RUNNING",
-        "exit": null
-      },
       "B": {
         "label": "DIAG-P5-FINITE-d2095f-B",
-        "observed_state": "RUNNING",
-        "exit": null
+        "exit": 1,
+        "archive_sha256": "fbccb24e297f5fb8e88cf6a449b050465f1b5c850eec192e6b7928b54595916e",
+        "frozen_removed": true,
+        "outcomes": {
+          "failed": 1
+        },
+        "runner_seconds": 32.3,
+        "fingerprint": "90efd9746aa7509456eec26d6737a0b745c1d006a53c6f86b3417659e304e225"
       },
       "NB": {
         "label": "DIAG-P5-FINITE-d2095f-NB",
-        "observed_state": "RUNNING",
-        "exit": null
+        "exit": 1,
+        "archive_sha256": "694c53d8898cc873002990d3e1a75ff4d0353a4ce4a58bf969e8b7be72952440",
+        "frozen_removed": true,
+        "outcomes": {
+          "failed": 1
+        },
+        "runner_seconds": 112.0,
+        "fingerprint": "6d4ea0f4f837c0a930da92f1834820d866321991ea5e04c2fe8cd6eb80c2ce8e"
+      },
+      "NEW4": {
+        "label": "DIAG-P5-FINITE-d2095f-NEW4",
+        "exit": 3,
+        "archive_sha256": "8980a9111adf467895f0bc50f2e6014ad4fbcf714f59df4e7333b48872f70430",
+        "frozen_removed": true,
+        "gate_summary": false,
+        "percase_outcomes": "UNKNOWN"
       }
     },
     "sessions": {
@@ -592,6 +607,98 @@
       "monitor_B": 65277
     },
     "diagnostic": true,
-    "phase_acceptance": false
+    "phase_acceptance": false,
+    "state": "ALL_TERMINAL_ARCHIVED_OWNED_CLEANUP",
+    "router_load": {
+      "label": "DIAG-P5-FINITE-d2095f-NB",
+      "samples": 24,
+      "observed_terminal_receipt": true,
+      "native_outcome": "SEE_ORIGINAL_RECEIPT",
+      "not_causal_load_attribution": true
+    }
+  },
+  "p5_pending_concrete_repairs": {
+    "source_owner": "Root",
+    "writer_scopes": "CACHE_READY_665378_6640e4",
+    "legacy_primary_oracles": "CACHE_READY_cbde_f620_e98a",
+    "paired_full_join": "CACHE_READY_v1_47784a_MINOR_CHEAPCHECK_ORDER_V2_PENDING",
+    "product_source_still": "42f4ef4a2380ee73d932efedc0b7679f1ddf64e0",
+    "source_or_runtime_authorized": "SOURCE_ADOPTED_RUNTIME_AFTER_CURRENT_STATIC_REVIEW",
+    "status": "ADOPTED_SOURCE_UNQUALIFIED",
+    "source": "b2dcca8b125512ed1844d5137e17462aa21d1b25"
+  },
+  "p5_three_concrete_repair_union": {
+    "base": "d2095fa90ed11a7eb3c6df3a3ba909173baf7d4a",
+    "before": "35ba1ee036ec6a7767cc456d800b667d8e0e9c27",
+    "owner": "Root Codex01a20925 / NAJI existing Phase5 source lease",
+    "paths": [
+      {
+        "path": "src/trader/store/repos/paper.py",
+        "base_sha256": "37e403a2ddda008e281117402b6c9d8f0115cd18e1bbd6416db0ee138ddb1079",
+        "sha256": "6653785d047648a9dc1d4714a465a5006683d8f897dfa4a3f9c7ea52fbde62cf",
+        "patch_sha256": "6640e44522cc858c5d21040e7784b54954beae7fce7745f044fc5182b796c878"
+      },
+      {
+        "path": "src/trader/store/repos/paper_protection.py",
+        "base_sha256": "a7d8d1393ff55469d8f2bc69f44d7b7e2432bbeb4eae397a7cd4680f0c60d087",
+        "sha256": "1f9719108700ffed4e3fc3d15ace7e04439b51e19f529ff4a5450d476750f0e5",
+        "patch_sha256": "14abe1609aaf11f879ed8668928a1e7e0448ee0c5da3d4a1fb82fb7adfd3ba44"
+      },
+      {
+        "path": "tests/unit/service/test_native_paper_primary_observed.py",
+        "base_sha256": "15ae0055c1348df1074c2b939cda66ede7233559a057e11a5d8b5dfc92645f19",
+        "sha256": "cbde5afd53bf963a2950be9c66ec661849990e578caa66d108d8c6a262a73527",
+        "patch_sha256": "f620cb5d4eef239457ed4802e05b00e50da7634e9eeb8a92142dbad6afa36a39"
+      }
+    ],
+    "ACK": "P5-THREE-CONCRETE-REPAIRS-20261125",
+    "independent_cache_advisory": 0,
+    "actual_combined_source_review_and_gates": "PENDING",
+    "legacy_subjects": "Only4canceledDATA subjects +2codebinding asserts;12positiveFULL/graph/pub and actualtoolcleanupheld",
+    "scopes": "Existing synchronous scopes only; original I/O/guard/order held, savings unmeasured",
+    "paired": "Existingfirst6checks/error held; replaces mistaken2-way distincteventcomparison with strict3-row validation. Adds ONE historical financial lookup through existing _event +existing owned _decode, not an unchanged query-count claim. Firstactualshortcircuitunknown.",
+    "phase_acceptance": false,
+    "head": "b2dcca8b125512ed1844d5137e17462aa21d1b25",
+    "clean": true
+  },
+  "p5_three_repair_static": {
+    "head": "b2dcca8b125512ed1844d5137e17462aa21d1b25",
+    "exit": 0,
+    "B": 37,
+    "A": [],
+    "archive_sha256": "5b0eb04934e06c4613a76abbd5947254c26202501ec9dd88bbc3b9eba6c616de",
+    "frozen_removed": true
+  },
+  "p5_three_repair_source_review": {
+    "head": "b2dcca8b125512ed1844d5137e17462aa21d1b25",
+    "sha256": "ec26b5eb96ee5b59b63ecabe2ef9b3dffb7cdd0fc2dbb23f1e2749a3cef41754",
+    "status": "CLOSED0_SOURCE_REVIEW_ONLY"
+  },
+  "p5_three_repair_runs": {
+    "head": "b2dcca8b125512ed1844d5137e17462aa21d1b25",
+    "receipts": {
+      "NEW4": {
+        "label": "DIAG-P5-THREE-b2dcca-NEW4",
+        "state": "RUNNING",
+        "exit": null
+      },
+      "B": {
+        "label": "DIAG-P5-THREE-b2dcca-B",
+        "state": "RUNNING",
+        "exit": null
+      },
+      "NB": {
+        "label": "DIAG-P5-THREE-b2dcca-NB",
+        "state": "TERMINAL",
+        "exit": 3
+      }
+    },
+    "sessions": {
+      "NEW4": 70153,
+      "B": 59666,
+      "NB": 91001,
+      "router_load": 22908
+    },
+    "diagnostic": true
   }
 }

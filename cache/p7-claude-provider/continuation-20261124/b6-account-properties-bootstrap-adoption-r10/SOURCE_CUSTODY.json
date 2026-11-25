@@ -1,0 +1,56 @@
+{
+  "tested_head": "e93095af950579a0f75fae78c180adafaca7b8c4",
+  "clean_pushed_return_head": "18f92bba19c5e41ef5e85a999b8754b4837258db",
+  "followup_docs_only": true,
+  "shared_fixture": "tests/unit/brain/test_admin.py",
+  "shared_fixture_sha256": "d7215a759f68583d887d41929e856047a6d4ffea64a9d51b2ad48b0c26c11390",
+  "shared_fixture_custody": "RETURNED EXCLUSIVELY P6",
+  "property_custody": "ROOT P7 ONLY",
+  "writer_remaining_on_shared_fixture": false,
+  "commands": [
+    {
+      "command": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "add",
+        "--",
+        "docs/HANDOFF.md",
+        "docs/spec/lessons.md",
+        "docs/spec/mistakes-ledger.md"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "commit",
+        "-m",
+        "docs: record R10 bootstrap result and return shared fixture"
+      ],
+      "exit": 0,
+      "stdout": "[codex/p7-account-properties-01a20b62 18f92bba19] docs: record R10 bootstrap result and return shared fixture\n 3 files changed, 7 insertions(+)\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "push"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": "To https://github.com/prositesa/crypto.git\n   e93095af95..18f92bba19  codex/p7-account-properties-01a20b62 -> codex/p7-account-properties-01a20b62\n"
+    }
+  ],
+  "phase_grant": false
+}

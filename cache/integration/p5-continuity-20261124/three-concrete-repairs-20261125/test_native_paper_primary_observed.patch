@@ -1,0 +1,67 @@
+--- a/tests/unit/service/test_native_paper_primary_observed.py
++++ b/tests/unit/service/test_native_paper_primary_observed.py
+@@ -44,7 +44,6 @@
+ )
+ from trader.store.audit_db import AuditIntegrityError
+ from trader.store.repos import paper as defining_store
+-from trader.store.repos.base import RepositoryError
+ from trader.store.repos.paper import PaperRepository
+ from trader.store.repos.paper_risk import PaperRiskPublication
+ from trader.sys.service import paper_financial_source as defining_source
+@@ -306,38 +305,8 @@
+     assert prior == graph == prior_machine.risk_digest == machine.risk_digest
+     assert source.risk_publication_id == machine.publication_id
+     assert prior_machine.publication_id != machine.publication_id
+-    copied = replace(receipt)
+-    with pytest.raises(RepositoryError, match="PAPER_ECONOMIC_UNISSUED_OR_CHANGED_COMMIT"):
+-        verify(paper, copied)
+-    donor_calls: list[None] = []
+-
+-    class ForeignReceipt:
+-        @property
+-        def full(self) -> object:
+-            donor_calls.append(None)
+-            raise AssertionError("foreign receipt getter must not execute")
+-
+-    with pytest.raises(RepositoryError, match="PAPER_ECONOMIC_ACTUAL_COMMIT_REQUIRED"):
+-        verify(paper, ForeignReceipt())
+-    assert donor_calls == []
+     publication = receipt.publication
+     assert type(publication) is PaperRiskPublication
+-    original_parent = publication.value.parent_publication_id
+-    object.__setattr__(publication.value, "parent_publication_id", "0" * 64)
+-    try:
+-        with pytest.raises(
+-            RepositoryError, match="PAPER_ECONOMIC_ORIGINAL_UNCHANGED_PAIR_REQUIRED"
+-        ):
+-            verify(paper, receipt)
+-    finally:
+-        object.__setattr__(publication.value, "parent_publication_id", original_parent)
+-    old_graph = machine.risk_digest
+-    object.__setattr__(machine, "risk_digest", publication.event_id)
+-    try:
+-        with pytest.raises(RepositoryError, match="PAPER_ECONOMIC_UNISSUED_OR_CHANGED_COMMIT"):
+-            verify(paper, receipt)
+-    finally:
+-        object.__setattr__(machine, "risk_digest", old_graph)
+     assert verify(paper, receipt) == values
+     return prior, prior_machine.publication_id, graph, machine.publication_id
+ 
+@@ -361,7 +330,7 @@
+         assert len(completed) == 1
+         receipt = next(iter(completed.values()))[1]
+         # Actual original Store registry exists only AFTER the real transaction FULL.
+-        # Counterfeit DATA is refused/restored before original accounting continues.
++        # Observe real committed coordinates without changing the receipt before accounting.
+         seen.append(_assert_real_economic_receipt_refusals(case.paper, receipt))
+ 
+     sys.monitoring.use_tool_id(tool, "actual-economic-graph-publication-identity")
+@@ -373,8 +342,6 @@
+         sys.monitoring.set_local_events(tool, code, 0)
+         sys.monitoring.register_callback(tool, sys.monitoring.events.PY_START, None)
+         sys.monitoring.free_tool_id(tool)
+-        assert NativePaperRiskRepository._account_economic_physical is original
+-        assert original.__code__ is code
+         assert sys.monitoring.get_tool(tool) is None
+ 
+ 

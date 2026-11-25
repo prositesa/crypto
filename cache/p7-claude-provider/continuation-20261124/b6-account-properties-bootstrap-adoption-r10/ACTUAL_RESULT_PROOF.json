@@ -1,0 +1,55 @@
+{
+  "format": "p7.r10.bootstrap.actual-result-proof.v1",
+  "tested_head": "e93095af950579a0f75fae78c180adafaca7b8c4",
+  "label": "DIAG-P7-ACCOUNT4-BOOTSTRAP-E93095A-B-20261125",
+  "official_receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\DIAG-P7-ACCOUNT4-BOOTSTRAP-E93095A-B-20261125.json",
+  "official_archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P7-ACCOUNT4-BOOTSTRAP-E93095A-B-20261125.zip",
+  "archive_sha256": "814efe672037050e28c314ab06617ca5753b2227df452d90fe5ac0f2b2faff3a",
+  "archive_members": 8,
+  "CRC_and_source_byte_readback": "verified by original shared q.archive_logs before cleanup; archive hash held at export",
+  "raw_pytest_log_sha256": "a3f8b553b9b68212922c2dcdc4250dce02eb4425864ddfc5df9ba881d6c61f38",
+  "outcomes": {
+    "passed": 2
+  },
+  "pytest_total_seconds": 17.17,
+  "duration_lines": [
+    "11.04s call     tests/unit/brain/test_account_properties.py::test_only_human_commands_authorize_immediate_or_deferred_account_changes",
+    "0.21s setup    tests/unit/brain/test_account_properties.py::test_only_human_commands_authorize_immediate_or_deferred_account_changes",
+    "0.16s call     tests/unit/brain/test_account_properties.py::test_runner_never_selects_another_account_from_results_or_requested_accounts"
+  ],
+  "official_pytest_step_seconds": 19.1,
+  "snapshot_seconds": 108.4,
+  "install_seconds": 1.7,
+  "receipted_wall_seconds": 139.7711175000295,
+  "max_rss_kib": 216668,
+  "machine": "x86_64",
+  "python": "3.14.8",
+  "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+  "index_held": true,
+  "owned_freeze_absent": true,
+  "owned_labeled_containers_absent": true,
+  "container_observation": {
+    "command": [
+      "docker",
+      "ps",
+      "-a",
+      "--filter",
+      "label=trader.linux-gate.label=DIAG-P7-ACCOUNT4-BOOTSTRAP-E93095A-B-20261125",
+      "--format",
+      "{{.ID}} {{.Names}}"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  "profile_override": false,
+  "dev100": "configured source/complete original child environment preserved; no direct observed generated-example count",
+  "profiling_loaded": false,
+  "before_R9_seconds": 34.14,
+  "before_R9_account_call_seconds": 26.99,
+  "before_original_seconds": 54.1,
+  "comparison": "random traces and concurrent load NOT_ISOLATED; no controlled speed claim",
+  "engineering_3s_target": "NOT_MET",
+  "fsync_counter_and_mutant_execution": "UNRUN; separate Root GO required",
+  "scope": "component DIAG only; no qualifying B/A/native/whole-phase acceptance"
+}

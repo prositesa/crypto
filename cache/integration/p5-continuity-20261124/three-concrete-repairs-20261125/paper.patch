@@ -1,0 +1,23 @@
+--- a/src/trader/store/repos/paper.py
++++ b/src/trader/store/repos/paper.py
+@@ -2163,7 +2163,7 @@
+             return calculated
+ 
+         work.check(caller=False)
+-        result = owner.call(_native_system_context(publish))
++        result = owner.call(_native_system_context(_in_job_scope(publish)))
+         self._native_returns[work] = result
+         work._physical_result = result
+         if sending:
+@@ -2706,7 +2706,10 @@
+     def _read_native_protection_origin(
+         self, writer: WriterConnection, publication_id: str, event_ordinal: int, *, deadline_ns: int
+     ) -> object:
+-        with writer.read_budget(paper_protection.read_check(self, writer, deadline_ns)):
++        with (
++            writer.read_budget(paper_protection.read_check(self, writer, deadline_ns)),
++            _publish_job_replay_scope(),
++        ):
+             return paper_protection.capture_protection_origin(
+                 self, writer, publication_id, event_ordinal
+             )

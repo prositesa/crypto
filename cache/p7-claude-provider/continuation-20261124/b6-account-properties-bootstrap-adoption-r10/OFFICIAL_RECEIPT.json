@@ -1,0 +1,42 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P7-ACCOUNT4-BOOTSTRAP-E93095A-B-20261125",
+ "label": "DIAG-P7-ACCOUNT4-BOOTSTRAP-E93095A-B-20261125",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "DIAG-P7-ACCOUNT4-BOOTSTRAP-E93095A-B-20261125",
+  "--",
+  "--durations=3",
+  "tests/unit/brain/test_account_properties.py"
+ ],
+ "before": {
+  "utc": "2026-11-25T01:26:54Z",
+  "head": "e93095af950579a0f75fae78c180adafaca7b8c4",
+  "tree": "bb3640b464e2594087295c51bab6a19cb968ec56",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2868,
+  "tracked_index_sha256": "aab6a826eee70452f59ad144d5df72037f5df96cc6579ce91dede2cf1e6cb8f5"
+ },
+ "after": {
+  "utc": "2026-11-25T01:29:09Z",
+  "head": "e93095af950579a0f75fae78c180adafaca7b8c4",
+  "tree": "bb3640b464e2594087295c51bab6a19cb968ec56",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2868,
+  "tracked_index_sha256": "aab6a826eee70452f59ad144d5df72037f5df96cc6579ce91dede2cf1e6cb8f5"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 0,
+ "result_lines": [
+  "GREEN DIAG-P7-ACCOUNT4-BOOTSTRAP-E93095A-B-20261125: pytest-B"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 694844
+}

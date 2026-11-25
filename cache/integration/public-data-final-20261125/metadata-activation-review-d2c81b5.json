@@ -1,0 +1,59 @@
+{
+  "reviewer": "Codex / fullspeed_integrated_review / same composed workflow review",
+  "status": "CLOSED0_WORKFLOW_REVIEW_ONLY",
+  "source_review_unchanged": {
+    "head": "8928e6f73841ca8097e49c2a73b8a6c713fc6c0d",
+    "path": ".cache/integration/public-data-final-20261125/review-8928e6f.json",
+    "sha256": "1c0071c3a4cc8078b6e58d7f39e73230a72373d7856f993aba22bba9ab445d15",
+    "status": "CLOSED0_SOURCE_REVIEW_ONLY"
+  },
+  "helper": {
+    "path": "_wf/recorder-health-20261125/activate_final_metadata.py",
+    "sha256": "d2c81b51e35c0cafad2022470f0d192fd75ce5850dcdeaf6f336ac3076b25ef1",
+    "executed_by_reviewer": false
+  },
+  "prior_review": {
+    "path": ".cache/integration/public-data-final-20261125/metadata-activation-review-44c699c.json",
+    "sha256": "0073fade6d96bc20a114650d8cc0762536e6518de0a7ef8c192b9db82b76b3e5",
+    "status": "OPEN1_WORKFLOW_REVIEW_ONLY"
+  },
+  "findings": [],
+  "closed": [
+    {
+      "id": "META-R1",
+      "evidence": "Helper uses actual unchanged sync_state.Host/make_context and normal held_lock(context,sync.LOCK_WAIT_S,break_lock=False). LOCK_WAIT_S is the original60.0seconds. A busy shared cache exclusion waits that normal bounded interval, then refuses before backup/config/promotion writes. Backup-to-guard-to-promotion-to-activation-receipt remains inside that exclusion; pinned backup hashes and post-guard original rechecks remain intact."
+    }
+  ],
+  "original_tool_dependency": {
+    "path": "scripts/sync_state.py",
+    "sha256": "3e8c85a88a46addb1671972b2d8a698e30fab47166196ae8c44b9c8751b3ba73",
+    "apis": "Host defaults, make_context keyword contract/create=False and held_lock normal acquisition/release inspected; no tool function changed by helper"
+  },
+  "accepted": [
+    "No new lock mechanism, lock break or production mutation path introduced",
+    "Local exact-main/source/merge and all4 x86/test3 A/B checks retained; complete candidate receipt guard still executes before activation",
+    "Candidate source/manifest identities and prior reviewed selected deployment order retained",
+    "PID substitution precedes promotion; actual remote restart still requires current real UID/session/runtime/FD/FLOCK/pidfd proof",
+    "Original active files preserved in pinned byte-verified backups; existing mismatched backup or changed-original refusal remains terminal",
+    "Module is inserted into sys.modules before executing the unchanged dataclass-containing sync_state source; actual Host/make_context call signatures are correct",
+    "Official sync_state.py deploy remains the only router copy/restart path; helper has no SSH or production process call"
+  ],
+  "operational_preconditions": [
+    "Candidate metadata remains owned and unchanged by its author as already reviewed",
+    "Root creates and uses the planned fresh readonly runtime observation; helper does not separately age-check observed_utc, and remote restart remains the decisive current ownership check",
+    "Invoke only after actual exact-source all4 GREEN and ordinary verified merge; no qualifications, helper execution or deployment are claimed by this review",
+    "On any local promotion failure preserve backups/temporary files and stop dependent official deploy until local metadata activation is complete"
+  ],
+  "tests_run": false,
+  "ssh_run": false,
+  "production_changed": false,
+  "metadata_delta_reuse": {
+    "prior_helper_sha256": "cbb2e17412a625615fa8f77b87f9d79d65a9eb93673c575cc537791fc88fc1af",
+    "prior_review_path": ".cache/integration/public-data-final-20261125/metadata-activation-review-cbb2e17.json",
+    "prior_review_sha256": "5ef8a36de4611c471c32f4d703c46a0b7afe1683f99c76bf1c681ca4d0a9730f",
+    "only_change": "One held_lock wait argument:0 -> original sync.LOCK_WAIT_S(60.0); break_lock=False and all ownership/check logic unchanged",
+    "byte_inverse_proof": "Exactly one replacement restores prior helper SHA256 cbb2e17412a625615fa8f77b87f9d79d65a9eb93673c575cc537791fc88fc1af",
+    "source_review_replayed": false,
+    "tests_or_ssh_run": false
+  }
+}

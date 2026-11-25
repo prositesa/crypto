@@ -1,0 +1,36 @@
+--- a/src/trader/store/repos/paper_protection.py
++++ b/src/trader/store/repos/paper_protection.py
+@@ -21,6 +21,7 @@
+ from trader.store.audit_db import AuditContext, AuditIntegrityError, AuditLog
+ from trader.store.connection import _NATIVE_STORE_HEALTH_CONNECTION
+ from trader.store.repos.base import RepositoryConflictError, outbox_pending
++from trader.store.repos.paper_financial import FINANCIAL_EVENT_KIND
+ from trader.store.repos.paper_risk import (
+     PAPER_PRIMARY_EFFECT_COMPLETION_V2_ACTION,
+     PAPER_PRIMARY_EFFECT_COMPLETION_V2_KIND,
+@@ -1427,8 +1428,23 @@
+                     )
+                 )
+             ).hexdigest()
+-            or published.economic_event_id != saved.event_id
+-            or published.economic_audit_sequence != saved.audit_sequence
++        ):
++            raise AuditIntegrityError("PAPER_PROTECTION_ACTUAL_PAIRED_FULL_CHANGED")
++        financial = paper.financial
++        if financial is None or published.operation != "ECONOMIC":
++            raise AuditIntegrityError("PAPER_PROTECTION_ACTUAL_PAIRED_FULL_CHANGED")
++        economic = paper._risk._event(writer, published.economic_event_id)
++        if (
++            economic.kind != FINANCIAL_EVENT_KIND
++            or published.economic_audit_sequence != economic.audit_sequence
++            or saved.audit_sequence >= economic.audit_sequence
++            or economic.sequence >= publication.sequence
++        ):
++            raise AuditIntegrityError("PAPER_PROTECTION_ACTUAL_PAIRED_FULL_CHANGED")
++        cut = financial._decode(economic.payload, saved)
++        if (
++            sha256(encode_financial(cut)).hexdigest() != published.economic_cut_sha256
++            or cut.policy_sha256 != published.policy_sha256
+         ):
+             raise AuditIntegrityError("PAPER_PROTECTION_ACTUAL_PAIRED_FULL_CHANGED")
+ 

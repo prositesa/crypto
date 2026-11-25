@@ -1,0 +1,49 @@
+{
+  "claim": "cc1fdb50f8ee1bc5f24dd10d584ad7a7c0ec3218",
+  "claim_sync_terminal_before_edit": true,
+  "packet_manifest_sha256": "2944f2d19542e1429e8949cb3cef1bc114e10f72cb9323157eba8d86ad390b8c",
+  "commands": [
+    {
+      "command": [
+        "git",
+        "apply",
+        "--check",
+        "--",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\b6-account-properties-bootstrap-reuse-r10\\source2.full-index.patch"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "apply",
+        "--",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\b6-account-properties-bootstrap-reuse-r10\\source2.full-index.patch"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    }
+  ],
+  "source": [
+    {
+      "path": "tests/unit/brain/test_account_properties.py",
+      "before_sha256": "c660c9301dbc97fb17fd0376f856cf763a4790b3f761dac9f452a531166b39e0",
+      "after_sha256": "4a4e8d2045f99d9c3329cccb6544f8ce1f89da9cdcdfa4dab546ca26e983c86a",
+      "bytes": 16019,
+      "assertions_held": 30
+    },
+    {
+      "path": "tests/unit/brain/test_admin.py",
+      "before_sha256": "646ea63b6be35a508cc90f14db7aa8a7de7f09565b43da8e6b3c70af44784d4e",
+      "after_sha256": "d7215a759f68583d887d41929e856047a6d4ffea64a9d51b2ad48b0c26c11390",
+      "bytes": 73007,
+      "assertions_held": 313
+    }
+  ],
+  "only_source2_changed": true,
+  "R10b_adopted": false,
+  "runtime": "NOT_STARTED"
+}

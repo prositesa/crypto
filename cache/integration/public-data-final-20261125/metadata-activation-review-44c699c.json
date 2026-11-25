@@ -1,0 +1,39 @@
+{
+  "reviewer": "Codex / fullspeed_integrated_review / same composed workflow review",
+  "status": "OPEN1_WORKFLOW_REVIEW_ONLY",
+  "source_review_unchanged": {
+    "head": "8928e6f73841ca8097e49c2a73b8a6c713fc6c0d",
+    "path": ".cache/integration/public-data-final-20261125/review-8928e6f.json",
+    "sha256": "1c0071c3a4cc8078b6e58d7f39e73230a72373d7856f993aba22bba9ab445d15",
+    "status": "CLOSED0_SOURCE_REVIEW_ONLY"
+  },
+  "helper": {
+    "path": "_wf/recorder-health-20261125/activate_final_metadata.py",
+    "sha256": "44c699ccc724366ba6becfc14e6ed90466c13ca4cf6492dcfa21b030f9447a3b",
+    "executed": false
+  },
+  "findings": [
+    {
+      "id": "META-R1",
+      "priority": "P2",
+      "path": "_wf/recorder-health-20261125/activate_final_metadata.py",
+      "line": 105,
+      "title": "Active metadata can change after its initial check and be overwritten during promotion",
+      "detail": "The original guard and manifest are checked at lines50-51 only. The later backups merely compare with whatever active bytes exist at backup time, and a candidate receipt guard may then run for60s. There is no fresh expected-original check after that wait before os.replace writes both active files. A concurrent cache/sync update is therefore overwritten and may not appear in the earlier backup.",
+      "required_change": "Bind each backup to the pinned original hash and recheck both active originals after the long candidate guard and immediately before promotion, or hold a shared exclusive writer contract over promotion. Refuse and preserve any changed originals rather than replacing them."
+    }
+  ],
+  "accepted": [
+    "Local helper has no SSH, SCP or production restart call; it only promotes local deployment metadata and invokes the existing complete local receipt guard",
+    "Exact clean canonical main, merged ancestry, docs-only post-qualification delta, source payload hashes and all four exact source x86/test3 A/B qualifications are checked",
+    "Candidate guard validates actual archived summaries, CRC/hash/source/review evidence before active metadata promotion",
+    "Supplied archive PID is still only a candidate; reviewed remote restart requires current UID/session/runtime/FD/FLOCK/pidfd proof before signal",
+    "Manifest placeholder is substituted before activation, preserving selected collector-to-startup-to-history order and auto_deploy false",
+    "Temporary writes are exclusive, fsynced and renamed; original metadata is backed up rather than discarded"
+  ],
+  "operational_preconditions": [
+    "Runtime observed_utc is not checked for age inside this helper. Root must create and use a fresh readonly observation as planned; actual restart retains the decisive current kernel ownership recheck",
+    "Pending config/review hash and all four terminal qualifications must be final before invoking helper",
+    "Official sync_state.py deploy remains the only production mutation path; no runtime/deployment credit from this review"
+  ]
+}

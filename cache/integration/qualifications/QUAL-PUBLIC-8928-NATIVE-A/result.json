@@ -1,0 +1,48 @@
+{
+ "label": "QUAL-PUBLIC-8928-NATIVE-A",
+ "head": "8928e6f73841ca8097e49c2a73b8a6c713fc6c0d",
+ "base": "1213f83683df230b082d9158cf278a007a40b15a",
+ "leg": "A",
+ "target": "test3",
+ "source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\inputs\\public-data-8928-native-a",
+ "frozen": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\QUAL-PUBLIC-8928-NATIVE-A",
+ "status": "GREEN",
+ "leg_launched": true,
+ "owner_pid": 585480,
+ "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\QUAL-PUBLIC-8928-NATIVE-A.json",
+ "before": {
+  "utc": "2026-11-25T01:37:10Z",
+  "head": "8928e6f73841ca8097e49c2a73b8a6c713fc6c0d",
+  "tree": "6d034cb728155083857f2f6c3419030b566a20b9",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2521,
+  "tracked_index_sha256": "e6a428274ed6e7d7a83f39af28f8f68ef7e7aa6f062442b8c1f4819d382a348b"
+ },
+ "pregate_exit": 0,
+ "required": [
+  "tests/unit/scaffold/test_public_liquidation_recorder.py",
+  "tests/unit/scaffold/test_public_market_history.py",
+  "tests/unit/scaffold/test_public_market_reconcile.py",
+  "tests/unit/scaffold/test_public_market_startup.py"
+ ],
+ "scope_platform": "native",
+ "x86_only_mutation_policy": [
+  "tests/hardening/h3/test_tripwire_mutations.py"
+ ],
+ "gate_exit": 0,
+ "after": {
+  "utc": "2026-11-25T01:39:12Z",
+  "head": "8928e6f73841ca8097e49c2a73b8a6c713fc6c0d",
+  "tree": "6d034cb728155083857f2f6c3419030b566a20b9",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2521,
+  "tracked_index_sha256": "e6a428274ed6e7d7a83f39af28f8f68ef7e7aa6f062442b8c1f4819d382a348b"
+ },
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\QUAL-PUBLIC-8928-NATIVE-A.zip",
+ "archive_sha256": "f7998ad5ffbf3ab5be7e3271f0d59aa28ee820281070f4ceb1527a29927dc452",
+ "worktree_removed": true,
+ "exit": 0
+}

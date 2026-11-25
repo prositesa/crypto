@@ -1,0 +1,107 @@
+{
+  "format": "p7.account-bootstrap-r10.actual-delivery.v1",
+  "tested_head": "e93095af950579a0f75fae78c180adafaca7b8c4",
+  "clean_pushed_return_head": "18f92bba19c5e41ef5e85a999b8754b4837258db",
+  "fixture_custody": "RETURN P6 EXCLUSIVELY",
+  "property_custody": "Root P7 ONLY",
+  "files": [
+    {
+      "path": "CLAIM.json",
+      "sha256": "992870fe6cfad2d236fb0577757cb0e7287cb13f4123ddd6724014e0649ee952",
+      "bytes": 1123
+    },
+    {
+      "path": "CLAIM_SYNC.json",
+      "sha256": "8999d698f4adac49712a8341feae7f587f47296a199d44c3b8338bc2364abbc9",
+      "bytes": 405
+    },
+    {
+      "path": "ACTUAL_SOURCE_GUARD.json",
+      "sha256": "84446d1097c04367509efcb799135a62fbf590f4fcf412523fd1488def564073",
+      "bytes": 1582
+    },
+    {
+      "path": "ACTUAL_SOURCE_CONTEXT.json",
+      "sha256": "55fd2b0d4fd7d2d0e23195c2daa845867387fb9a8c971cada66ab47b7bd0eb02",
+      "bytes": 2139
+    },
+    {
+      "path": "STATIC_RUFF.json",
+      "sha256": "1f142c562e3a39df0a86fad5176503275a8af079501a98e98e64cd32a7f0a6db",
+      "bytes": 667
+    },
+    {
+      "path": "STATIC_FORMAT.json",
+      "sha256": "82fe5bd3dc0f62cc2961fa7a255ab417474cae9111fb9ff48fe6947bc5225c56",
+      "bytes": 691
+    },
+    {
+      "path": "STATIC_MYPY.json",
+      "sha256": "67b278aeae7305a40d0144d18744f70fea1c5c0faa8efb228e951e04ea9911eb",
+      "bytes": 857
+    },
+    {
+      "path": "run_bootstrap_reuse_diag.py",
+      "sha256": "03b1eaf6ebef81e8096085d35b3511f5b09e10f1a34484a0460d824733622961",
+      "bytes": 9109
+    },
+    {
+      "path": "RAW_OFFICIAL_PYTEST.log",
+      "sha256": "a3f8b553b9b68212922c2dcdc4250dce02eb4425864ddfc5df9ba881d6c61f38",
+      "bytes": 1556
+    },
+    {
+      "path": "OFFICIAL_RECEIPT.json",
+      "sha256": "7e6f76b673403503559bb27f698ba0a2a2097cb0a3bead70dd32a9c5b2210542",
+      "bytes": 1290
+    },
+    {
+      "path": "ACTUAL_RESULT_PROOF.json",
+      "sha256": "daa6522d97445e3201bc5ac130ae702fa13b94f837381251558b11025ff9db53",
+      "bytes": 2578
+    },
+    {
+      "path": "SOURCE_CUSTODY.json",
+      "sha256": "29d72559412db837262f8faa0882312cd90d3d80a8c09bcd0100a5d0287e9e87",
+      "bytes": 1578
+    },
+    {
+      "path": "ACTUAL_ADOPTION.patch",
+      "sha256": "fd8b5d256f08d0f63dad214322cfbf1ad9697f0719eb8c3487b9b5340df8308c",
+      "bytes": 5077
+    },
+    {
+      "path": "OFFICIAL_RUNTIME_ARCHIVE.zip",
+      "sha256": "814efe672037050e28c314ab06617ca5753b2227df452d90fe5ac0f2b2faff3a",
+      "bytes": 10150
+    },
+    {
+      "path": "OFFICIAL_RUNTIME_RESULT.json",
+      "sha256": "40d60f2711a5cb71e89618eb770c73853506c237485bbf4ba4ced5179ccbc877",
+      "bytes": 6695
+    },
+    {
+      "path": "DELIVERY.txt",
+      "sha256": "4b613b1c65b61c62b23e169402708e3db4c4c21df5366b3193458dc33d6128cf",
+      "bytes": 1786
+    },
+    {
+      "path": "source/tests/unit/brain/test_account_properties.py",
+      "sha256": "4a4e8d2045f99d9c3329cccb6544f8ce1f89da9cdcdfa4dab546ca26e983c86a",
+      "bytes": 16019
+    },
+    {
+      "path": "source/tests/unit/brain/test_admin.py",
+      "sha256": "d7215a759f68583d887d41929e856047a6d4ffea64a9d51b2ad48b0c26c11390",
+      "bytes": 73007
+    }
+  ],
+  "one_original_diagnostic": "2PASS/17.17s; account11.04/setup0.21/runner0.16",
+  "official_archive_sha256": "814efe672037050e28c314ab06617ca5753b2227df452d90fe5ac0f2b2faff3a",
+  "source2_manifest_sha256": "2944f2d19542e1429e8949cb3cef1bc114e10f72cb9323157eba8d86ad390b8c",
+  "runtime_count": 1,
+  "controls_and_mutants_executed": false,
+  "three_second_target": "NOT_MET",
+  "qualifying_or_phase_grant": false,
+  "finish_sync": "invoked; terminal sidecar outside manifest"
+}

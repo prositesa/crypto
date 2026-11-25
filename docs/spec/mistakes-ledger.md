@@ -2374,3 +2374,16 @@ The old three named decoder wrappers captured zero, which was not absence of JSO
 ### 2026-11-25 — A yielded exec handle is not a completed cleanup
 
 Root dispatched native finish then extraction while exec still reported live session22704. The existing extractor correctly refused missing cleanup.json, so no result or pass was fabricated. Actual finish later ended0 and extraction then succeeded; no test was repeated. Reuse checked_configure_prepare.py --finish-and-extract for subsequent finalization: one parent synchronously awaits the real finish child and its exit0 before dependent extraction, preserving original configure/prepare mode and the extractors cleanup refusal. The same mechanical guard covers this repeated dependency-order class.
+
+
+### 2026-11-25 — Remove canceled in-process probes before a genuine install callback
+
+The original economic receipt callback still ran copied/foreign/mutated in-process DATA subjects canceled by §1a. Its changed-machine probe expected an obsolete refusal string; current source returns ORIGINAL_UNCHANGED_PAIR_REQUIRED. It runs after realFULL before actual install, where a callback failure retains genuine install debt/venue lock. The actual new watchdog proves readback waits that lock; the exception/debt route is source-derived, not a measured callback exception. Remove only these four canceled subjects and two own-code-binding assertions, retaining all12real positiveFULL/graph/publication checks and monitoring resource cleanup. Never retarget the regex, unlock the real venue, bypass readback or hide actual durable debt.
+
+### 2026-11-25 — Open existing reuse on the actual Writer, after its real read budget
+
+Current native prelude5.1482s remains over5s; captured JOURNAL step routines cost milliseconds, so no large step-cache change is justified. SYSTEM copied Context and origin callbacks did not create an owned Writer job frame. Reuse existing scope INSIDE copiedContext on Writer and after physical read_budget ENTER for origin. First/miss still validates/replays fully, exact bytes/immutable objects only within one callback, finally clears all entries; original current/foreign/rollback/FULL/accounting/deadline checks stay. Savings and eventual protection success must be measured on changed source.
+
+### 2026-11-25 — Join transition, financial publication and risk publication as three distinct rows
+
+Actual x86 reached accepted PROTECT_STOP then ACTUAL_PAIRED_FULL_CHANGED. The last two predicates equated PaperSaved event/audit with the different PAPER_FINANCIAL event stored by publish_economic_pending. Existing producer/schema and setting replay establish Saved→financial→risk, not that invalid equality; the actual first short-circuit field remains unknown. Keep original six outcome/operation checks, read one actual financial event by the risk association, validate it through owned Financial._decode(payload,saved), then require real kind/audit/outbox order/cut/policy association. No manufactured receipt, relaxed FULL, new unchecked SQL or mere label-based safety removal.

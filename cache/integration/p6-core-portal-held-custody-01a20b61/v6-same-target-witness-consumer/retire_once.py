@@ -189,7 +189,8 @@ def execute() -> int:  # noqa: C901, PLR0912, PLR0915 -- One original-transport/
     )
     manifest = json.loads((A / "MANIFEST.json").read_bytes())
     program = assemble(None, contract)
-    if hashlib.sha256(program).hexdigest() != manifest["native_template_sha256"]:
+    template_sha = hashlib.sha256(program).hexdigest()
+    if template_sha != manifest["native_template_sha256"]:
         raise RuntimeError("Reviewed disposition source inputs changed")
     for name, pin in manifest["files"].items():
         if hashlib.sha256((A / name).read_bytes()).hexdigest() != pin:
@@ -222,7 +223,7 @@ def execute() -> int:  # noqa: C901, PLR0912, PLR0915 -- One original-transport/
             "source_head": HEAD,
             "target": "test",
             "label": LABEL,
-            "program_sha256": hashlib.sha256(program).hexdigest(),
+            "native_template_sha256": template_sha,
             "tool_source_head": binding["TOOL_HEAD"],
             "actual_target_check": "check_target(link, output, process_witness=True) ONCE",
             "retained_public_archive": records["archive_sha256"],
@@ -238,6 +239,7 @@ def execute() -> int:  # noqa: C901, PLR0912, PLR0915 -- One original-transport/
     witness_sha = None
     codec = None
     command = None
+    native_invocation = "NOT_STARTED"
     try:
         started = clock.now_utc().isoformat()
         witness = gate.check_target(link, output, process_witness=True)
@@ -261,12 +263,14 @@ def execute() -> int:  # noqa: C901, PLR0912, PLR0915 -- One original-transport/
                 "transport_codec": codec,
             },
         )
+        native_invocation = "REQUESTED_UNCONFIRMED"
         code, raw = link.remote(
             command,
             cwd=output,
             timeout_s=gate.QUICK_TIMEOUT_S,
             log=output / "native-disposition.log",
         )
+        native_invocation = "RETURNED"
         (output / "native-disposition.stdout.txt").write_text(raw, encoding="utf-8", newline="\n")
         if code == 0:
             rows = [json.loads(line) for line in raw.splitlines() if line.startswith("{")]
@@ -309,7 +313,11 @@ def execute() -> int:  # noqa: C901, PLR0912, PLR0915 -- One original-transport/
                     "witness_sha256": witness_sha,
                     "transport_codec": codec,
                     "transport_chars": len(command) if command is not None else None,
-                    "program_sha256": hashlib.sha256(program).hexdigest(),
+                    "native_invocation": native_invocation,
+                    "native_template_sha256": template_sha,
+                    "assembled_payload_sha256": hashlib.sha256(program).hexdigest()
+                    if witness_sha is not None
+                    else None,
                     "native_case_or_phase_GREEN": False,
                     "error_type": type(primary).__name__ if primary is not None else None,
                 },

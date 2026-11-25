@@ -1,0 +1,248 @@
+{
+  "format": "p7.current-property-source2-approved-observer-static-compatibility.v1",
+  "method": "AST and Git byte reads only, no module imports or tests",
+  "heads": {
+    "R7b_return": "3b23732d8d93ce7de9bfcb155560fc4ce5397729",
+    "R12_measured_base": "545a809099f421c4051b9385b1c6bdb32b3a41ab",
+    "current": "e9193b3aa05e3ac92cb2c5996b29f3cded987c67"
+  },
+  "observer_sha256": "bdfb046b36d478891d6d1ac124d8c2358bbfdc6284f5e8023e078343c850d752",
+  "validator_sha256": "e32eda949bcd2e58de4fdabf1503c14bef4adc24da2412d10876f2fb4e7bbc54",
+  "same_observer_byte_as_R7b_return_and_R12": true,
+  "plugin_exists_in_current_commit": false,
+  "current_subject_source_sha256": "4a4e8d2045f99d9c3329cccb6544f8ce1f89da9cdcdfa4dab546ca26e983c86a",
+  "current_assertion_count": 30,
+  "subjects": [
+    {
+      "nodeid": "tests/unit/brain/test_account_properties.py::test_only_human_commands_authorize_immediate_or_deferred_account_changes",
+      "signature": "tmp_path_factory: pytest.TempPathFactory, account_registry: Registry, account_seed: Path, sequence: list[Step]",
+      "decorators_AST_sha256": "481ee7bd7eecdbba79c65643c8b1ff37dfd078bc1d46a41e70296f595cce029d"
+    },
+    {
+      "nodeid": "tests/unit/brain/test_account_properties.py::test_runner_never_selects_another_account_from_results_or_requested_accounts",
+      "signature": "sequence: list[tuple[Event, bool]]",
+      "decorators_AST_sha256": "bffc13ccec1d0a46581f56eef42099e7dd74067848498b0a9355836cb2350d2d"
+    }
+  ],
+  "subject_nodeids_match_unchanged_observer": true,
+  "required_windows": [
+    "collection",
+    "account-sequence",
+    "runner-sequence"
+  ],
+  "window_contract": "One collection window plus each selected full setup/call/teardown protocol; module Registry/closed seed fixtures fall in the actual first protocol setup, not an excluded synthetic setup.",
+  "product_prefix": "/work/src/",
+  "prefix_basis": "Original Gate offline installs editable /work; runtime must nevertheless prove nonzero measured account product rows or code3.",
+  "pytest_api_and_dependency_locks": "Both lock files, conftest and pyproject exact held from R7b/R12 to current; original approved pytest hooks unchanged.",
+  "profile": "shared DEFAULT_PROFILE=dev100; no override, no changed HealthCheck/deadline/database/example settings",
+  "Runner_method_AST_held": {
+    "__init__": true,
+    "run": true
+  },
+  "runner_changed_mapping_limit": "Whole runner hash differs by added SPAWN_FAILED mapping; the unchanged property ResultDataPort.execute returns typed BrainCallResult and does not raise PreSpawnRefused. Do not treat unused mapping as a measured regression.",
+  "scope_of_input_comparison": "Exact saved R10 list17, plus direct runner/wire and two dependency locks; this is not an exhaustive import graph/census or new Source0 map.",
+  "saved_list_sha256": "9e3ab0ac3cb2e9c520b90b8c1fd171092fa4f0b78e4cde664ea57bcd2b39e1cf",
+  "fixed_input_rows": [
+    {
+      "path": "tests/unit/brain/test_account_properties.py",
+      "sha256": {
+        "R7b_return": "64b487e0dbd976c266d4edbaf83a5b2d538fcbc99f5b1bea3f2a3565ae7596fd",
+        "R12_measured_base": "4a4e8d2045f99d9c3329cccb6544f8ce1f89da9cdcdfa4dab546ca26e983c86a",
+        "current": "4a4e8d2045f99d9c3329cccb6544f8ce1f89da9cdcdfa4dab546ca26e983c86a"
+      },
+      "current_held_from_R12": true
+    },
+    {
+      "path": "tests/unit/brain/test_admin.py",
+      "sha256": {
+        "R7b_return": "646ea63b6be35a508cc90f14db7aa8a7de7f09565b43da8e6b3c70af44784d4e",
+        "R12_measured_base": "d7215a759f68583d887d41929e856047a6d4ffea64a9d51b2ad48b0c26c11390",
+        "current": "d7215a759f68583d887d41929e856047a6d4ffea64a9d51b2ad48b0c26c11390"
+      },
+      "current_held_from_R12": true
+    },
+    {
+      "path": "tests/unit/brain/test_admin_accounts.py",
+      "sha256": {
+        "R7b_return": "39bca51ddddf92ce49127973f065c80daae000cc5e8ec33640814d7e5271d542",
+        "R12_measured_base": "8c7a65f7b805a5898f0de61213848d92e09610183252270cbafa6f4e15ca8c4f",
+        "current": "8c7a65f7b805a5898f0de61213848d92e09610183252270cbafa6f4e15ca8c4f"
+      },
+      "current_held_from_R12": true
+    },
+    {
+      "path": "src/trader/agent/brain/accounts.py",
+      "sha256": {
+        "R7b_return": "ea2fa539b31326073a63f6825a54ee485996c51b936aff34d65b17d353c49b67",
+        "R12_measured_base": "ea2fa539b31326073a63f6825a54ee485996c51b936aff34d65b17d353c49b67",
+        "current": "ea2fa539b31326073a63f6825a54ee485996c51b936aff34d65b17d353c49b67"
+      },
+      "current_held_from_R12": true
+    },
+    {
+      "path": "src/trader/agent/brain/journal.py",
+      "sha256": {
+        "R7b_return": "6704a611f935c7028ae66167597acbe7aca4dde97f0cfad1b2da38c2dae59bd6",
+        "R12_measured_base": "6704a611f935c7028ae66167597acbe7aca4dde97f0cfad1b2da38c2dae59bd6",
+        "current": "0bf7a89ff3b4185b7527ec96b03b2e4ccf9b9e31919f02853e3f8aa64db8a902"
+      },
+      "current_held_from_R12": false
+    },
+    {
+      "path": "src/trader/sys/service/brain_admin.py",
+      "sha256": {
+        "R7b_return": "66e202a19828a568dae19550b0bd48e7afd87997320b0726db24deac20d1f400",
+        "R12_measured_base": "66e202a19828a568dae19550b0bd48e7afd87997320b0726db24deac20d1f400",
+        "current": "66e202a19828a568dae19550b0bd48e7afd87997320b0726db24deac20d1f400"
+      },
+      "current_held_from_R12": true
+    },
+    {
+      "path": "src/trader_domain/brain_records.py",
+      "sha256": {
+        "R7b_return": "dd8f579b66bf86e736e0679d4a6e2a8e00f70d07f9bd5c6302681c5e391324a8",
+        "R12_measured_base": "dd8f579b66bf86e736e0679d4a6e2a8e00f70d07f9bd5c6302681c5e391324a8",
+        "current": "dd8f579b66bf86e736e0679d4a6e2a8e00f70d07f9bd5c6302681c5e391324a8"
+      },
+      "current_held_from_R12": true
+    },
+    {
+      "path": "src/trader_domain/clock.py",
+      "sha256": {
+        "R7b_return": "4991e63c6277ee19d5a5f71933912b364fe5d3057e9bfcdad61e5fda6ea5d7a0",
+        "R12_measured_base": "4991e63c6277ee19d5a5f71933912b364fe5d3057e9bfcdad61e5fda6ea5d7a0",
+        "current": "4991e63c6277ee19d5a5f71933912b364fe5d3057e9bfcdad61e5fda6ea5d7a0"
+      },
+      "current_held_from_R12": true
+    },
+    {
+      "path": "tests/unit/config/support.py",
+      "sha256": {
+        "R7b_return": "759d1fda5bf1ed61a71f659e8d46888a9b82e7c1cadb882ab1b90212cc45b5bd",
+        "R12_measured_base": "759d1fda5bf1ed61a71f659e8d46888a9b82e7c1cadb882ab1b90212cc45b5bd",
+        "current": "759d1fda5bf1ed61a71f659e8d46888a9b82e7c1cadb882ab1b90212cc45b5bd"
+      },
+      "current_held_from_R12": true
+    },
+    {
+      "path": "src/trader/agent/brain/runtime.py",
+      "sha256": {
+        "R7b_return": "d36b3b83f432443ffe1608018ae1a4d2ae961ac38c03f822700fcfa63b1df7cf",
+        "R12_measured_base": "d36b3b83f432443ffe1608018ae1a4d2ae961ac38c03f822700fcfa63b1df7cf",
+        "current": "d36b3b83f432443ffe1608018ae1a4d2ae961ac38c03f822700fcfa63b1df7cf"
+      },
+      "current_held_from_R12": true
+    },
+    {
+      "path": "src/trader/config/keys.py",
+      "sha256": {
+        "R7b_return": "b59f8338d121e212d474de840848b42b57f1e134379a4e11d900b1841485a77c",
+        "R12_measured_base": "b59f8338d121e212d474de840848b42b57f1e134379a4e11d900b1841485a77c",
+        "current": "b59f8338d121e212d474de840848b42b57f1e134379a4e11d900b1841485a77c"
+      },
+      "current_held_from_R12": true
+    },
+    {
+      "path": "src/trader/config/registry.py",
+      "sha256": {
+        "R7b_return": "63f8165ec37da740c81d07c13b03847cc4ddcd8b6596e0bf9f61fcff0fef9874",
+        "R12_measured_base": "63f8165ec37da740c81d07c13b03847cc4ddcd8b6596e0bf9f61fcff0fef9874",
+        "current": "63f8165ec37da740c81d07c13b03847cc4ddcd8b6596e0bf9f61fcff0fef9874"
+      },
+      "current_held_from_R12": true
+    },
+    {
+      "path": "src/trader/config/settings.py",
+      "sha256": {
+        "R7b_return": "ac97430864bc334b22387a365083dc9db964c43103aa1af2b37856f55c0d6163",
+        "R12_measured_base": "ac97430864bc334b22387a365083dc9db964c43103aa1af2b37856f55c0d6163",
+        "current": "ac97430864bc334b22387a365083dc9db964c43103aa1af2b37856f55c0d6163"
+      },
+      "current_held_from_R12": true
+    },
+    {
+      "path": "src/trader/agent/brain/providers_state.py",
+      "sha256": {
+        "R7b_return": "0bfb506876cd7df3722e181be98d706d4aadcb0c34c6a763f387a649d2b2c2c0",
+        "R12_measured_base": "0bfb506876cd7df3722e181be98d706d4aadcb0c34c6a763f387a649d2b2c2c0",
+        "current": "0bfb506876cd7df3722e181be98d706d4aadcb0c34c6a763f387a649d2b2c2c0"
+      },
+      "current_held_from_R12": true
+    },
+    {
+      "path": "tests/conftest.py",
+      "sha256": {
+        "R7b_return": "a7b7a5db4160da44cd671c712ba77508f0726dfc67760fc85f4c3f437a8ac55f",
+        "R12_measured_base": "a7b7a5db4160da44cd671c712ba77508f0726dfc67760fc85f4c3f437a8ac55f",
+        "current": "a7b7a5db4160da44cd671c712ba77508f0726dfc67760fc85f4c3f437a8ac55f"
+      },
+      "current_held_from_R12": true
+    },
+    {
+      "path": "tests/unit/brain/record_builders.py",
+      "sha256": {
+        "R7b_return": "97c856c0346376d03088de331aa01dee597519c0466a545b40b1be90872802de",
+        "R12_measured_base": "97c856c0346376d03088de331aa01dee597519c0466a545b40b1be90872802de",
+        "current": "97c856c0346376d03088de331aa01dee597519c0466a545b40b1be90872802de"
+      },
+      "current_held_from_R12": true
+    },
+    {
+      "path": "pyproject.toml",
+      "sha256": {
+        "R7b_return": "02bddcca7694300816f8cf8e2c46b48908ad34c3ecdc8db3a4a392c4ac0c9314",
+        "R12_measured_base": "02bddcca7694300816f8cf8e2c46b48908ad34c3ecdc8db3a4a392c4ac0c9314",
+        "current": "02bddcca7694300816f8cf8e2c46b48908ad34c3ecdc8db3a4a392c4ac0c9314"
+      },
+      "current_held_from_R12": true
+    },
+    {
+      "path": "src/trader_harness/supervisor/runner.py",
+      "sha256": {
+        "R7b_return": "08139c6fcbbeb505e4f7902fc2c37f42bb52b1f6a389df5a12085e0519515016",
+        "R12_measured_base": "08139c6fcbbeb505e4f7902fc2c37f42bb52b1f6a389df5a12085e0519515016",
+        "current": "55d8af52b34ba925cc1df7519a953cec0bfda27600089283c26f884ea7206815"
+      },
+      "current_held_from_R12": false
+    },
+    {
+      "path": "src/trader_domain/brain_wire.py",
+      "sha256": {
+        "R7b_return": "2d7995b91c62d460c8832330448ff965b7dd20d429226949c953b801868d17e6",
+        "R12_measured_base": "2d7995b91c62d460c8832330448ff965b7dd20d429226949c953b801868d17e6",
+        "current": "2d7995b91c62d460c8832330448ff965b7dd20d429226949c953b801868d17e6"
+      },
+      "current_held_from_R12": true
+    },
+    {
+      "path": "requirements.lock",
+      "sha256": {
+        "R7b_return": "b663b6f78c2a4c0d600ac08ed1e01e3e50d8010188611d9dfdbc56aa45f66f98",
+        "R12_measured_base": "b663b6f78c2a4c0d600ac08ed1e01e3e50d8010188611d9dfdbc56aa45f66f98",
+        "current": "b663b6f78c2a4c0d600ac08ed1e01e3e50d8010188611d9dfdbc56aa45f66f98"
+      },
+      "current_held_from_R12": true
+    },
+    {
+      "path": "requirements-dev.lock",
+      "sha256": {
+        "R7b_return": "abad368d815a2376cf3f04a07d92cac0a0616903ddd42aef41b867a2a43fe3a9",
+        "R12_measured_base": "abad368d815a2376cf3f04a07d92cac0a0616903ddd42aef41b867a2a43fe3a9",
+        "current": "abad368d815a2376cf3f04a07d92cac0a0616903ddd42aef41b867a2a43fe3a9"
+      },
+      "current_held_from_R12": true
+    }
+  ],
+  "changed_from_R12_within_checked_set": [
+    "src/trader/agent/brain/journal.py",
+    "src/trader_harness/supervisor/runner.py"
+  ],
+  "previous_comparisons_do_not_supply_current_attribution": {
+    "R7b": "Original property64b + prebootstrap fixture646 + old Journal6704. Real schema/closed-seed reuse changes setup costs and counts; old numbers do not describe current source.",
+    "R12": "Current property4a4e/fixtured721 already measured with same observer, but Journal still6704. Current0bf7 removes redundant read_entry(seal(...).line()) decode inside actual _append. Old profiler attribution cannot quantify that new path or current random trace/load.",
+    "Journal_delta_limit": "seal and line serialization/durable write/fsync remain real; no source change by this plan and no speed or fsync-dominance claim."
+  },
+  "observer_required_adaptation": "NONE_IDENTIFIED_STATIC_COMPATIBLE_UNCHANGED",
+  "actual_current_observation": "UNRUN",
+  "no_profiled_speed_comparison": "Profiling overhead/random traces/load not isolated; inclusive cumulative times not additive; ancestors reachability only."
+}

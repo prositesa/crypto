@@ -1,0 +1,47 @@
+{
+  "status": "CACHE_TEST_ONLY_DIAGNOSTIC_RETIREMENT_NOT_RUNTIME",
+  "base_claim": "3f118449cb16d1926cdedc4c6133c2483529c443",
+  "actual_product_source": "8c54eb25b1d76b56ba17b432d117cdbfec5d82e1",
+  "named_decision": "P5-UNINSTRUMENTED-NATIVE-ACCEPTANCE-FIRST-20261125",
+  "original_whole_file_sha256": "a35f2b9d5a9ab86e1cafa468789b434be7f5acf195a3f671c48e94a5378bf43b",
+  "original_lines": 2828,
+  "candidate_lines": 145,
+  "permanent_four_definitions_byte_exact": [
+    "_wrong_money_request",
+    "_assert_durable_reducing_bindings",
+    "_assert_normal_cover",
+    "test_delayed_fill_reaches_durable_cover_or_flat"
+  ],
+  "permanent_tail_byte_exact": true,
+  "fixture_aliases_and_all_byte_exact": [
+    "initial_inputs",
+    "crossing_peer",
+    "__all__"
+  ],
+  "new_cases_or_assertions": 0,
+  "two_remaining_forwarders": {
+    "plan": "Call the exact captured original plan(context,fills,capabilities) once and return its original result. Retain original context/result only for unchanged normal-cover oracle.",
+    "submit": "Call/await captured original submit_protection(source,venue,token,request,**kwargs) once with AST-identical call and return same result. No error catch/rewrite, cancellation, cleanup or retry is added.",
+    "routing_and_capture": "Same original first three statements locate current actual Task, source/venue binding and stage; same pre-await stage-entry machine_snapshot and origin expressions retained, no constructor/cast/seed/root/receipt fabrication or new authority.",
+    "fields": "Only kind/context/result for plans and kind/purpose/_request/_machine/_origin/_result for submits, precisely the existing oracle inputs. Every actual recorded plan/submit remains visible; no drop/cap can hide an emergency action.",
+    "source_contract": "Original submit_protection independently obtains actual stage/Task and machine, requires SENT/full reducing-wire binding and calls existing records.check_reducing_dispatch before the same original TX2. Functional collector supplies no grant and does not call those checks or read a Clock itself.",
+    "fixture_lifetime": "Plain return fixture with pytest monkeypatch's existing automatic finalizer. No custom teardown/Task/thread/Timer/Clock/worker/session is created."
+  },
+  "removed_temporary_instrumentation": [
+    "Plan return local sys.monitoring subscriptions and frame/bytecode diagnostics",
+    "RetainedJob seconds/run budgets and wait/failure snapshots",
+    "WriterThread call/run wall/CPU/admission spans and thread-local routes",
+    "Native runtime _observe/settings/guard/place/source-reception/origin prelude wrappers",
+    "Repository sync/consume/read_events/prepare, journal capture/publish/verify/decode and nested child spans",
+    "Step/decision/financial decode/prepare/encode alias probes, byte refs/grouping and caps",
+    "First-cause build/venue/guard/_now exception forwarding and budget watchdog/timer",
+    "QUERY whole-result traceback DTO collector and typed/canonical field-delta report",
+    "Diagnostic JSON/traceback/printing/error decomposition and every diagnostic class/helper/import"
+  ],
+  "held_functional_oracles": "Normal ProtectionPlan with explicit current NONE, no emergency action, actual accepted PROTECT_STOP; actual SENT dispatch body, reducing bound wire, valid differing-money request refused and genuine PRIMARY cannot serve as reducing SYSTEM. All exact assertions retained, no authority snapshot invented.",
+  "held_product": "All src/scripts/other tests unchanged. Actual 5s/6s/freshness/FULL/physical resources/retirement/concurrency/loan/error calculations remain original. Only our leased Fill test candidate is proposed.",
+  "baseline_evidence": "Preserve complete instrumented a35 file and actual x86 Fill GREEN1/26e285cb, LIFE GREEN2/c4dbe322, native RED1/71328322. Native actual physical13/drop0 (not earlier thresholded9); no isolated overhead/speedup/peak claim. Bare product run belongs to Root, not this author.",
+  "static": "AST/Ruff --no-cache stdin/format/strict-mypy1 GREEN static02; original useless-yield static01 refusal and candidate preserved. Fresh canonical cache removed.",
+  "inverse": "Complete functional-collector.inverse.patch restores exact original whole instrumented test; old helpers/test tail/alias byte proofs independently bind the retained behavior.",
+  "pending": "Root exact adoption/official whole PG and actual lightweight genuine Fill/native acceptance. All18 phase exits remain OPEN; no runtime performed by author."
+}

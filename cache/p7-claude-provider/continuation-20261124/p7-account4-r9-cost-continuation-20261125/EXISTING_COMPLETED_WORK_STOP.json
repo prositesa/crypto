@@ -1,0 +1,145 @@
+{
+  "format": "p7.account4-existing-work-complete-stop.v1",
+  "state": "STOP_NO_UNFINISHED_INDEPENDENT_REGISTRY_OR_BOOTSTRAP_CODE",
+  "bounded_task": "Read only exact named R9/control/R10 packets; one new CACHE record, no code/mapping regeneration",
+  "current_adopted_head_checked": "e9193b3aa05e3ac92cb2c5996b29f3cded987c67",
+  "current_two_source_bytes": [
+    {
+      "path": "tests/unit/brain/test_account_properties.py",
+      "e919_sha256": "4a4e8d2045f99d9c3329cccb6544f8ce1f89da9cdcdfa4dab546ca26e983c86a",
+      "exact_R10_adopted_bytes": true,
+      "retained_original_assertions_held": 30
+    },
+    {
+      "path": "tests/unit/brain/test_admin.py",
+      "e919_sha256": "d7215a759f68583d887d41929e856047a6d4ffea64a9d51b2ad48b0c26c11390",
+      "exact_R10_adopted_bytes": true,
+      "retained_original_assertions_held": 313
+    }
+  ],
+  "owners": {
+    "tests/unit/brain/test_account_properties.py": "Root P7 ONLY",
+    "tests/unit/brain/test_admin.py": "P6 EXCLUSIVELY; returned, no shared writer or new lease",
+    "causal_control_branches": "Returned Root P7 ONLY, whole control/mutant branches NEVER MERGE"
+  },
+  "R9_registry_reuse": {
+    "delivery": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\b6-account-properties-registry-reuse-actual-r9\\DELIVERY.json",
+      "sha256": "03b2abd3ccd912e92069d36de9050b17256064aaac2401abd2fd6a7e0b7ff0a2",
+      "bytes": 12099
+    },
+    "tested_head": "95c6dbe3db70eb8e52b890087bfcf638ed308f40",
+    "returned_head": "8f9a7780b2d09bc7bad648e8a878ffe777fed10e",
+    "observed_pytest_seconds": 34.14,
+    "account_call_seconds": 26.99,
+    "target": "NOT_MET",
+    "scope": "Historical retained result, not repeated"
+  },
+  "R9_causal_pair_already_complete": {
+    "delivery": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\b6-account-properties-registry-control-actual-r9c\\DELIVERY.json",
+      "sha256": "71a9e44d9bbeec178717adb8171f714b53d4d13d4bdea43eee218dc1f3fe619d",
+      "bytes": 20378
+    },
+    "state": "TERMINAL_FIXED_GREEN2_AND_INTENDED_MUTANT_RED2_RETURNED_NEVER_MERGE",
+    "fixed_head": "c6129b6a2ce057ac71cdb400f629b362efd651f2",
+    "fixed_outcomes": {
+      "passed": 2
+    },
+    "mutant_head": "9b62a84647c5a840d62587532236ef84d1a682e9",
+    "mutant_outcomes": {
+      "failed": 2
+    },
+    "intended_real_failure": "construction count3vs1 after cleanup in both cases",
+    "custody": "RETURN Root P7 ONLY; whole branch/control/mutant NEVER MERGE"
+  },
+  "R10_durable_bootstrap_already_adopted": {
+    "delivery": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\b6-account-properties-bootstrap-adoption-r10\\DELIVERY.json",
+      "sha256": "5f0cbebb0e60d4a800ceaecdd8906dda7a690abd69b4e5a2159a84c417eb4d5e",
+      "bytes": 3724
+    },
+    "source_context": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\b6-account-properties-bootstrap-adoption-r10\\ACTUAL_SOURCE_CONTEXT.json",
+      "sha256": "55fd2b0d4fd7d2d0e23195c2daa845867387fb9a8c971cada66ab47b7bd0eb02",
+      "bytes": 2139
+    },
+    "runtime_proof": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\b6-account-properties-bootstrap-adoption-r10\\ACTUAL_RESULT_PROOF.json",
+      "sha256": "daa6522d97445e3201bc5ac130ae702fa13b94f837381251558b11025ff9db53",
+      "bytes": 2578
+    },
+    "custody_proof": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\b6-account-properties-bootstrap-adoption-r10\\SOURCE_CUSTODY.json",
+      "sha256": "29d72559412db837262f8faa0882312cd90d3d80a8c09bcd0100a5d0287e9e87",
+      "bytes": 1578
+    },
+    "tested_head": "e93095af950579a0f75fae78c180adafaca7b8c4",
+    "returned_head": "18f92bba19c5e41ef5e85a999b8754b4837258db",
+    "outcomes": {
+      "passed": 2
+    },
+    "pytest_seconds": 17.17,
+    "duration_lines": [
+      "11.04s call     tests/unit/brain/test_account_properties.py::test_only_human_commands_authorize_immediate_or_deferred_account_changes",
+      "0.21s setup    tests/unit/brain/test_account_properties.py::test_only_human_commands_authorize_immediate_or_deferred_account_changes",
+      "0.16s call     tests/unit/brain/test_account_properties.py::test_runner_never_selects_another_account_from_results_or_requested_accounts"
+    ],
+    "official_archive_sha256": "814efe672037050e28c314ab06617ca5753b2227df452d90fe5ac0f2b2faff3a",
+    "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+    "fsync_profile_deadline_durability_recovery_example_loop": "Retained source2 proof preserves real owners and every original assertion, Hypothesis example/profile, journal/fsync and loop. No changes made by this continuation.",
+    "source2_packet_sha256": "2944f2d19542e1429e8949cb3cef1bc114e10f72cb9323157eba8d86ad390b8c"
+  },
+  "R10_causal_pair_already_complete": {
+    "delivery": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\b6-account-properties-bootstrap-control-actual-r10c\\DELIVERY.json",
+      "sha256": "ed1ebf1f3a08db58994f14f3d59c1bcd101081876cac4894dbc39c7d0c33daa8",
+      "bytes": 25772
+    },
+    "state": "TERMINAL_FIXED_GREEN2_EXECUTED_VARIANT_EXPECTED_RED1_PASS1_RETURNED_NEVER_MERGE",
+    "fixed_head": "649cf616a7039ff9e464cd85236f69ac03902194",
+    "fixed_outcomes": {
+      "passed": 2
+    },
+    "fixed_real_successful_fsync_N2_fresh_seeded": [
+      22,
+      17
+    ],
+    "mutant_head": "85d2c086b16ab00d5ebd20240e338fdd9cdf01eb",
+    "mutant_outcomes": {
+      "failed": 1,
+      "passed": 1
+    },
+    "intended_real_failure": "closed-seed-recovery journal.replay prefix len0vs8; fresh case passed",
+    "fixed_archive_sha256": "f0ce92a2a70baefed98a1d82aa811183102b48ec830764a91d830d642d539900",
+    "mutant_archive_sha256": "91a5b8b4c260b83c86c30143640192fc261e77663b77cbfdb0f20bacc49fb508",
+    "custody": "RETURN Root P7 ONLY; whole branch/control/all mutants NEVER MERGE",
+    "never_merge": true
+  },
+  "R10b_not_pending": {
+    "explicit_stop_record": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\b6-account-properties-bootstrap-reuse-r10b\\STOPPED_BY_ROOT.json",
+      "sha256": "16a6ab43ae753f588a5d03df301c007d5ef74691de51eadd3bf899d3d92bd233",
+      "bytes": 480
+    },
+    "reason": "P6 shared-fixture source2 lease granted; Root chose original frozen SOURCE2 and canceled R10b implementation",
+    "not_resumed_or_adopted": true
+  },
+  "first_remaining_concrete_cost_uncertainty": {
+    "current_source2_account_call_seconds": 11.04,
+    "current_source2_total_pytest_seconds": 17.17,
+    "engineering_about3s_target": "NOT_MET",
+    "unknown": "No retained post-bootstrap/source2 measurement attributes the remaining account-loop cost; earlier R7b attribution is a different source and must not be projected onto this result.",
+    "causal_control_limit": "Fixed successful fsync counts22vs17 establish setup operation difference only; mutant establishes use of recovered prefix, neither attributes whole-property wall time.",
+    "timing_comparison": "NOT_ISOLATED; random traces/load differ, no controlled speed credit",
+    "no_speculative_fsync_replay_or_registry_attribution": true
+  },
+  "new_source_or_contextual_patch": "NONE_NEEDED_EXISTING_IMPLEMENTATION_ALREADY_PRESENT",
+  "new_measurement_plan_or_profiler": "NONE_CREATED; no repeated completed baseline/control/profiler",
+  "tests_mutants_or_runtime_this_task": 0,
+  "source_config_tools_owner_or_profile_edits": false,
+  "network_native_freeze_or_protected_inventory": false,
+  "new_source_claim_or_lease": false,
+  "phase_or_target_closed": false,
+  "stop_reason": "Original requested optimization and both finite causal pairs already implemented/measured/returned; do not duplicate or invent an optimization."
+}

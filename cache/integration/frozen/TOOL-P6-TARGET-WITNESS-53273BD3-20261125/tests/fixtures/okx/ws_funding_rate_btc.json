@@ -1,0 +1,42 @@
+{
+ "header": {
+  "source_url": "wss://ws.okx.com:443/ws/v5/public",
+  "params": {
+   "id": "sub7",
+   "op": "subscribe",
+   "args": [
+    {
+     "channel": "funding-rate",
+     "instId": "BTC-USDT-SWAP"
+    }
+   ]
+  },
+  "captured_utc": "2026-10-15T23:08:52.064Z",
+  "http_status": 101,
+  "response_headers_subset": {
+   "Date": "Thu, 15 Oct 2026 23:08:50 GMT",
+   "Connection": "upgrade",
+   "upgrade": "websocket",
+   "sec-websocket-extensions": "permessage-deflate",
+   "cf-cache-status": "DYNAMIC",
+   "Server": "cloudflare",
+   "CF-RAY": "a4b27cedcf19a428-JED"
+  },
+  "trimmed": false,
+  "note": "funding-rate: all frames (2 in 58 s): the first right after subscribe, the second 3.5 s later with a new rate, none after; full 17-key rows like REST.",
+  "keyless": true,
+  "window_s": 58.0,
+  "connect_local_ms": 1792105732064,
+  "end_local_ms": 1792105790310,
+  "close": null,
+  "frame_time_field": "t = local PC receive (or send) clock in ms; the PC clock ran about 1.0-1.1 s AHEAD of the venue clocks during this capture (see time.json)",
+  "stats": {
+   "frames": 2
+  },
+  "frames_kept": 2
+ },
+ "frames": [
+  {"t":1792105740022,"msg":{"arg":{"channel":"funding-rate","instId":"BTC-USDT-SWAP"},"data":[{"formulaType":"withRate","fundingRate":"0.0000594692228891","fundingTime":"1792108800000","impactValue":"20000.0000000000000000","instId":"BTC-USDT-SWAP","instType":"SWAP","interestRate":"0.0001000000000000","maxFundingRate":"0.00375","method":"current_period","minFundingRate":"-0.00375","nextFundingRate":"","nextFundingTime":"1792137600000","premium":"-0.0005371287188870","prevFundingTime":"1792080000000","settFundingRate":"0.0000257859748836","settState":"settled","ts":"1792105683154"}]}},
+  {"t":1792105743497,"msg":{"arg":{"channel":"funding-rate","instId":"BTC-USDT-SWAP"},"data":[{"formulaType":"withRate","fundingRate":"0.0000587774427661","fundingTime":"1792108800000","impactValue":"20000.0000000000000000","instId":"BTC-USDT-SWAP","instType":"SWAP","interestRate":"0.0001000000000000","maxFundingRate":"0.00375","method":"current_period","minFundingRate":"-0.00375","nextFundingRate":"","nextFundingTime":"1792137600000","premium":"-0.0005771812896051","prevFundingTime":"1792080000000","settFundingRate":"0.0000257859748836","settState":"settled","ts":"1792105742168"}]}}
+ ]
+}

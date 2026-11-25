@@ -1,0 +1,10 @@
+--- R12/src/trader_harness/supervisor/runner.py
++++ e919/src/trader_harness/supervisor/runner.py
+@@ -254,6 +254,7 @@
+                 "account_metadata:refused",
+             ),
+             PreSpawnCode.PROFILE_HELD: (BrainReason.DISABLED, "profile_held"),
++            PreSpawnCode.SPAWN_FAILED: (BrainReason.SPAWN_FAILED, "spawn_failed"),
+             PreSpawnCode.SLOT_BUSY: (BrainReason.SLOT_BUSY, "attestd_slot_busy"),
+             PreSpawnCode.PROMPT_TOO_LARGE: (
+                 BrainReason.PROMPT_TOO_LARGE,

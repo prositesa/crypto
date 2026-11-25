@@ -1,0 +1,127 @@
+{
+  "format": "p7.account-property-cost-attribution.v1",
+  "frame_preserved_fixed_strings": {
+    "clock": "cProfile default elapsed timer; current thread only, includes blocking",
+    "window": "collection; selected whole setup/call/teardown protocol",
+    "excluded": "startup before sessionstart; other threads/processes",
+    "profiling_overhead": "NOT_ISOLATED; no speed credit from profiled wall time"
+  },
+  "frame_added_fixed_strings": {
+    "product_scope": "native cProfile code location under /work/src; labels basename/function/line only",
+    "direct_edge_times": "native cProfile subentry measurements; cumulative inclusive and nonadditive",
+    "ancestor_paths": "nearest product-src predecessor paths; reachability only, no timing allocation"
+  },
+  "frame_limits": {
+    "row_limit_per_sort_per_window": 12,
+    "product_row_limit_per_sort_per_window": 12,
+    "direct_edge_limit_per_target_per_window": 8,
+    "ancestor_path_limit_per_target_per_window": 4,
+    "ancestor_depth_limit": 8,
+    "ancestor_state_limit_per_target_per_window": 256,
+    "ancestor_parent_limit_per_state": 16
+  },
+  "frame_other_keys": [
+    "observer_complete",
+    "errors",
+    "profile_override",
+    "cumulative_is_inclusive_not_additive",
+    "observations"
+  ],
+  "frame_booleans": {
+    "observer_complete": true,
+    "profile_override": false,
+    "cumulative_is_inclusive_not_additive": true
+  },
+  "errors": [],
+  "phases": [
+    "collection",
+    "account-sequence",
+    "runner-sequence"
+  ],
+  "window_keys": [
+    "phase",
+    "unique_functions",
+    "calls",
+    "profiled_inline_seconds_total",
+    "top_self",
+    "top_cumulative",
+    "product_function_count",
+    "product_top_self",
+    "product_top_cumulative",
+    "native_direct_edge_count",
+    "native_unresolved_subentries",
+    "native_graph_complete",
+    "targets"
+  ],
+  "function_cost_keys": [
+    "file",
+    "function",
+    "line",
+    "primitive_calls",
+    "total_calls",
+    "self_seconds",
+    "cumulative_seconds"
+  ],
+  "label_keys": [
+    "file",
+    "function",
+    "line"
+  ],
+  "label_bounds": {
+    "file": 48,
+    "function": 96,
+    "line_min": 0
+  },
+  "target_names": [
+    "posix-fsync",
+    "inspect-getattr-static",
+    "inspect-shadowed-dict",
+    "inspect-check-class",
+    "typing-instancecheck",
+    "builtin-isinstance"
+  ],
+  "target_keys": [
+    "target",
+    "observed_functions",
+    "incoming_edge_count",
+    "direct_edges",
+    "direct_edges_truncated",
+    "reachability_paths",
+    "search_states_examined",
+    "search_truncated"
+  ],
+  "direct_edge_keys": [
+    "caller",
+    "callee",
+    "primitive_calls",
+    "total_calls",
+    "self_seconds",
+    "cumulative_seconds"
+  ],
+  "path_keys": [
+    "kind",
+    "nodes"
+  ],
+  "path_kind": "observed-edge reachability only",
+  "path_nodes_length_min": 2,
+  "path_nodes_length_max": 9,
+  "counts_exact_int_not_bool_nonnegative": true,
+  "times_finite_nonnegative": true,
+  "time_compare_tolerance": {
+    "abs": 1e-12,
+    "rel": 1e-12
+  },
+  "schema_notes": [
+    "Generic top_self/cumulative each min(unique_functions,12), product sorts each min(product_function_count,12); product count<=unique",
+    "native_graph_complete exactly(native_unresolved_subentries==0)",
+    "targets exactly6 unique names per window; observed_functions<=unique and incoming_edge_count<=native_direct_edge_count",
+    "direct_edges len=min(incoming_edge_count,8); direct_edges_truncated exactly(incoming_edge_count>8); sorted descending by measured cumulative_seconds",
+    "each direct edge callee label matches its target group, primitives<=total<=window.calls and self<=cumulative within tolerance",
+    "reachability_paths<=4; kind fixed; nodes2..9, last label matches target, first/other labels are names-only; no times/counts on paths",
+    "search_states_examined<=256; search_truncated boolean; source cannot demand path if depth/queue bounds or unresolved native edges",
+    "if observed_functions==0 then incoming=0/edges[]/paths[]/search_states0/search_truncated false",
+    "if graph unresolved>0 do not invent native links; field reports uncertainty; valid bounded partial metadata is distinct from a resolved cause",
+    "No per-target cumulative totals; no distributed ancestor timings; no raw pstats/args/locals/fullpaths"
+  ],
+  "runtime": "UNRUN_NO_GRANT"
+}

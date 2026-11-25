@@ -1,0 +1,47 @@
+{
+  "capture_attempted": true,
+  "capture_executed": true,
+  "code": 0,
+  "remote_mutation_or_product_test": false,
+  "provider_requests": false,
+  "label": "official-deploy-r18",
+  "observer_sha256": "249ddd7fbcc0ee8079b3cfd23e0f1682f14f3734c6c2f261566e846bd6283820",
+  "template_sha256": "a21f033a68b3c644741412ce7b025f93b7845e09a466dbc71fb340a203028e39",
+  "input_bindings": {
+    "oi_postpacket": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\oi-recovery-20261125\\official-deploy-r8-post1.json",
+      "sha256": "fbe445a7d4d5b2a72e02ed4d66f3653ae084aea232e4ae54081918d5727b77e2"
+    },
+    "oi_ssh_status": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\oi-recovery-20261125\\official-deploy-r8-post1-ssh-status.json",
+      "sha256": "24751cbbd596b130aacc7c2b2d89a918ab03059f9a23392d3cbeee51ccf7382b"
+    },
+    "oi_verification": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\oi-recovery-20261125\\official-deploy-r8-verification-interval2.json",
+      "sha256": "76a965e6285de0692c268b3caa721dc494df55abf5f090b60f74152ec0441008",
+      "actual_status": "VERIFIED_STORED_OI_RECOVERY_USING_DOCUMENTED_INTERVAL_ENDS"
+    },
+    "venues_before": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\okx-funding-batch-20261125\\runtime-observations\\official-deploy-r16.json",
+      "sha256": "514ec8a50024caa8e18da64824e6d9ea4222e0997f34ad4c88da85e63f6e76a6"
+    },
+    "venues_before_ssh_status": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\okx-funding-batch-20261125\\runtime-observations\\official-deploy-r16-ssh-status.json",
+      "sha256": "289968dc1f6c340555270d9655ad750855e46dacb02d64fdbf08afb069626649"
+    }
+  },
+  "known_worker_slots": 13,
+  "command": [
+    "C:/Windows/System32/OpenSSH/ssh.exe",
+    "-o",
+    "BatchMode=yes",
+    "-o",
+    "ConnectTimeout=20",
+    "trader@172.31.0.2",
+    "timeout -k 2 35 /data/recorder/venv/bin/python -I -"
+  ],
+  "valid_packet": true,
+  "output_sha256": "2ebb3067629562e428a4d3306c678f17baeaccb7cec33e4c5f66ea2a0ce63d31",
+  "observed_ms": 1795602909687,
+  "status": "CAPTURED"
+}

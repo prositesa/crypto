@@ -1,0 +1,146 @@
+{
+  "format": "p7.current-property-source2-one-attribution-measurement-plan.v1",
+  "state": "PREPARED_ONLY_WAIT_ROOT_GO_CURRENT_CHANGED3_JOBS_AND_HOSTLOAD",
+  "current_base": "e9193b3aa05e3ac92cb2c5996b29f3cded987c67",
+  "tree": "c08ab20cdc1a8afe336ac069735cddf2f414b6b2",
+  "property_SOURCE2_naming": "The account-property/bootstrap pair4a4e/d721, not Gate SOURCE2 naming.",
+  "current_property_sha256": "4a4e8d2045f99d9c3329cccb6544f8ce1f89da9cdcdfa4dab546ca26e983c86a",
+  "current_shared_fixture_sha256": "d7215a759f68583d887d41929e856047a6d4ffea64a9d51b2ad48b0c26c11390",
+  "current_Journal_sha256": "0bf7a89ff3b4185b7527ec96b03b2e4ccf9b9e31919f02853e3f8aa64db8a902",
+  "observer_returned_commit": "3b23732d8d93ce7de9bfcb155560fc4ce5397729",
+  "observer_sha256": "bdfb046b36d478891d6d1ac124d8c2358bbfdc6284f5e8023e078343c850d752",
+  "validator_sha256": "e32eda949bcd2e58de4fdabf1503c14bef4adc24da2412d10876f2fb4e7bbc54",
+  "observer_adaptation": "NONE; byte-exact transport only",
+  "retained_evidence": [
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\b6-account4-attribution-actual-01a20b62\\DELIVERY.json",
+      "sha256": "40eda9b09dff2411db28dc63de2420ace96a1674b63f5447c2aa407098f7977b"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\b6-account4-remaining-attribution-r12-01a20b62\\DELIVERY.json",
+      "sha256": "385f75eb297e15159c2efe4583fd977b4fa650243deeef3545eccdd132480ba9"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\b6-account4-remaining-attribution-r12-01a20b62\\ACTUAL_OBSERVER_GUARD.json",
+      "sha256": "b729a62c4babc3cfa46310ef18c39eacdd531591e8ea653caaac345ae138575e"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\b6-account-properties-registry-control-actual-r9c\\DELIVERY.json",
+      "sha256": "71a9e44d9bbeec178717adb8171f714b53d4d13d4bdea43eee218dc1f3fe619d"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\b6-account-properties-bootstrap-control-actual-r10c\\DELIVERY.json",
+      "sha256": "ed1ebf1f3a08db58994f14f3d59c1bcd101081876cac4894dbc39c7d0c33daa8"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\b6-followup-parent-inspection-20261125\\R7B_RUNTIME_PARENT_INSPECTION.json",
+      "sha256": "abecbe0f054c5350774ec6c6637c5256e8dec9bc788b3517a7de96aab1dd9f6c"
+    }
+  ],
+  "prior_evidence_reuse": {
+    "R7b": "Retain approved observer, metadata schema/validator and old actual archivef15b/delivery40eda/parentabec; do not replay its old source or transfer its cost rows.",
+    "R12": "Reuse completed post-R10 valid three-window result and NO_SAFE_PATCH_PROVED. Its earlier Journal6704 differs from current0bf7, so no current timing attribution from that old result.",
+    "R9_R10_causal_pairs": "Complete genuine controls/mutants reused as correctness evidence, no repeat.",
+    "R10_unprofiled": "17.17s/account11.04 on sourcee930, historical context only; about3s target NOT_MET, random/load comparison NOT_ISOLATED."
+  },
+  "single_future_run": {
+    "count": 1,
+    "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+    "target": "Linux Docker x86 only",
+    "leg": "B",
+    "original_receipt_API": "q.receipt.run_receipted(frozen, fresh_label, args, diagnostic=True, expected=actual_before)",
+    "exact_gate_args_template": [
+      "pytest",
+      "--leg",
+      "B",
+      "--label",
+      "<Root-authorized-fresh-distinct-label>",
+      "--",
+      "-p",
+      "tests.unit.brain.account_property_cost_probe",
+      "tests/unit/brain/test_account_properties.py"
+    ],
+    "official_child_argv_template": [
+      "C:/Python314/python.exe",
+      "-I",
+      "scripts/linux_gate.py",
+      "pytest",
+      "--leg",
+      "B",
+      "--label",
+      "<Root-authorized-fresh-distinct-label>",
+      "--",
+      "-p",
+      "tests.unit.brain.account_property_cost_probe",
+      "tests/unit/brain/test_account_properties.py"
+    ],
+    "same_original_inner_pipeline": "leg_spec -> snapshot -> offline install -e /work -> original pytest plugin/report/basetemp/defaultB, network=False",
+    "same_subject_module_selects_two_properties": true,
+    "no_new_tests_k_filter_or_maxfail": true,
+    "no_generic_run": true,
+    "no_profile_environment_Hypothesis_or_pytest_overrides": true,
+    "original_config": "relative tracked tests path uses original /work/pyproject.toml context; no external CACHE test path/config workaround needed",
+    "source_and_label": "No measured HEAD/branch/label exists from this plan. Root must authorize a unique label and clean plugin-only commit before freeze."
+  },
+  "future_source_claim_if_Root_GO": {
+    "new_path_only": "tests/unit/brain/account_property_cost_probe.py",
+    "operation": "ADD exact approved bdf bytes on NEW isolated NEVER-MERGE branch from current pinned e919",
+    "assistant_session_machine": "Future claim must name actual delegated Codex/session/win-naji; none claimed by preparation",
+    "claim_commit_push_normal_sync_before_code": "Required original workflow; preserve terminal lock/refusal, no bypass",
+    "normal_actual_path_static": "AST/Ruff/format/normal strict Mypy after adopted copy, on then-current exact APIs; no rules/settings changes",
+    "all_other_source": "Property4a4e/sharedfixtured721/Journal0bf7/Registry/config/profile/owners/deadlines unchanged; only metadata/HANDOFF claim+evidence may accompany diagnostic plugin",
+    "custody": "Root P7 ONLY; plugin/whole diagnostic branch NEVER MERGE; no P6/shared-fixture lease or product write",
+    "why_tracked_single_plugin": "Existing approved -p tests.unit.brain.account_property_cost_probe loads this exact module from original tracked snapshot. No PYTHONPATH, wrapper loader or CACHE-import transport is added."
+  },
+  "hard_prerequisites_before_measurement": [
+    "Root reviews this concrete packet and explicitly grants the one future measurement.",
+    "Root confirms current Gate changed3 and all existing host/performance jobs terminal. Do not rely merely on non-overlapping pytest selectors.",
+    "Fresh public host-load and active-job observations immediately before launch; record before/after samples with real read times, not peak or isolated-speed claims. Unknown activity means defer and preserve, no repeated polling/runtime by this plan.",
+    "Clean source commit is pinned, canonical detached freeze fresh/unused, original test/profile/schema/durability assertions and all copied observer/validator hashes held.",
+    "If e919 base/source changes, report actual changed-input fact before measuring; do not silently retag old readiness/evidence."
+  ],
+  "required_observer_validation": {
+    "reader": "Exact e32 validate_attribution_log on raw official pytest-B.log; one unique matching JSON frame only",
+    "windows": [
+      "collection",
+      "account-sequence",
+      "runner-sequence"
+    ],
+    "observer_complete": true,
+    "errors": [],
+    "strict_types_schema_finite_nonnegative": "Exact fixed keys/counts/booleans, no duplicate JSON keys or nonfinite values. No added acceptance threshold.",
+    "bounds": {
+      "all_function_rows": 144,
+      "direct_edges": 144,
+      "reachability_paths": 72,
+      "rows_per_sort": 12,
+      "edges_per_target_window": 8,
+      "paths_per_target_window": 4,
+      "path_nodes_max": 9,
+      "ancestor_depth": 8,
+      "ancestor_states": 256,
+      "ancestor_parents": 16,
+      "file_label_chars": 48,
+      "function_label_chars": 96
+    },
+    "account_information": "Original approved guard: nonzero product_function_count and real positive calls/times in product_top_self/product_top_cumulative; otherwise coordinator3 uninformative, never falseGREEN.",
+    "native_links": "Preserve native_unresolved_subentries, native_graph_complete and truncation booleans. Valid partial metadata is not a fully resolved cause; never fabricate edges.",
+    "outcome_and_custody": "Original pytest2PASS required for success; any original RED remains first RED. Actual terminal/identity/report/bytearchive/ownedcleanup requirements unchanged."
+  },
+  "first_refusal_or_failure_plan": [
+    "Preserve exact first prerequisite/tool refusal; no alternate command/selector/harness, no bypass or automatic retry.",
+    "Pytest exception/failure remains original. Invalid/missing observer or metadata makes coordinator exit3 even if pytest itself passes; preserve raw official log/receipt/summary and first error.",
+    "Archive raw official logs, receipt, observer, validator copy, source pins and selected load/job metadata byte-exact before original owned cleanup. Uncertain child/terminal/source identity/archive/cleanup means exit3 and preserve owned freeze; never claim GREEN.",
+    "Original q.cleanup only for exact owned clean detached terminal freeze after archive byte proof; retain source packet/branch refs/receipts. No other worktree/cache/protected cleanup."
+  ],
+  "privacy_and_attribution_limits": {
+    "output": "Basename/function/definition-line/call counts/self and cumulative time only. No raw pstats/dump_stats/args/locals/environment/credentials or account values.",
+    "timing": "cProfile default elapsed timer in current thread includes blocking. Startup before sessionstart and other threads/processes remain unobserved.",
+    "no_speed_credit": "Observer overhead/random traces/load NOT_ISOLATED; old17.17/39.82/115.58 numbers are not controlled baselines for profiled current result.",
+    "edges": "Direct costs are native subentry measurements only; cumulative inclusive and nonadditive. Ancestor paths are reachability only, no distributed counts/time or summed cumulative."
+  },
+  "runtime_or_import_execution_now": false,
+  "branch_freeze_claim_or_tracked_edit_now": false,
+  "optimization_registry_bootstrap_or_Journal_change": false,
+  "current_or_full_qualification_phase_credit": false
+}

@@ -1,0 +1,454 @@
+assert: Use of `assert` detected
+  --> .cache\p7-claude-provider\continuation-20261124\p7-test2-same-check-reader-eb3-20261125\runtime-r1\test_same_check_workflow.py:48:5
+   |
+46 | @pytest.fixture(scope="module")
+47 | def modules() -> tuple[ModuleType, ModuleType, ModuleType]:
+48 |     assert sys.platform == "linux"
+   |     ^^^^^^
+49 |     assert os.getuid() == os.getgid() == 1000
+50 |     area = Path(__file__).resolve().parent
+   |
+
+assert: Use of `assert` detected
+  --> .cache\p7-claude-provider\continuation-20261124\p7-test2-same-check-reader-eb3-20261125\runtime-r1\test_same_check_workflow.py:49:5
+   |
+47 | def modules() -> tuple[ModuleType, ModuleType, ModuleType]:
+48 |     assert sys.platform == "linux"
+49 |     assert os.getuid() == os.getgid() == 1000
+   |     ^^^^^^
+50 |     area = Path(__file__).resolve().parent
+51 |     return (
+   |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `1000` with a constant variable
+  --> .cache\p7-claude-provider\continuation-20261124\p7-test2-same-check-reader-eb3-20261125\runtime-r1\test_same_check_workflow.py:49:42
+   |
+47 | def modules() -> tuple[ModuleType, ModuleType, ModuleType]:
+48 |     assert sys.platform == "linux"
+49 |     assert os.getuid() == os.getgid() == 1000
+   |                                          ^^^^
+50 |     area = Path(__file__).resolve().parent
+51 |     return (
+   |
+
+assert: Use of `assert` detected
+  --> .cache\p7-claude-provider\continuation-20261124\p7-test2-same-check-reader-eb3-20261125\runtime-r1\test_same_check_workflow.py:81:9
+   |
+79 |     primary: BaseException | None = None
+80 |     try:
+81 |         assert child.stdout is not None
+   |         ^^^^^^
+82 |         assert select.select([child.stdout], [], [], FUNCTIONAL_WAIT_S)[0]
+83 |         assert os.read(child.stdout.fileno(), len(READY)) == READY
+   |
+
+assert: Use of `assert` detected
+  --> .cache\p7-claude-provider\continuation-20261124\p7-test2-same-check-reader-eb3-20261125\runtime-r1\test_same_check_workflow.py:82:9
+   |
+80 |     try:
+81 |         assert child.stdout is not None
+82 |         assert select.select([child.stdout], [], [], FUNCTIONAL_WAIT_S)[0]
+   |         ^^^^^^
+83 |         assert os.read(child.stdout.fileno(), len(READY)) == READY
+84 |         yield child
+   |
+
+assert: Use of `assert` detected
+  --> .cache\p7-claude-provider\continuation-20261124\p7-test2-same-check-reader-eb3-20261125\runtime-r1\test_same_check_workflow.py:83:9
+   |
+81 |         assert child.stdout is not None
+82 |         assert select.select([child.stdout], [], [], FUNCTIONAL_WAIT_S)[0]
+83 |         assert os.read(child.stdout.fileno(), len(READY)) == READY
+   |         ^^^^^^
+84 |         yield child
+85 |     except BaseException as error:  # noqa: BLE001 -- Preserve initiating control failure through owned retirement.
+   |
+
+unused-noqa: [*] Unused `noqa` directive (unused: `BLE001`)
+  --> .cache\p7-claude-provider\continuation-20261124\p7-test2-same-check-reader-eb3-20261125\runtime-r1\test_same_check_workflow.py:85:37
+   |
+83 |         assert os.read(child.stdout.fileno(), len(READY)) == READY
+84 |         yield child
+85 |     except BaseException as error:  # noqa: BLE001 -- Preserve initiating control failure through owned retirement.
+   |                                     ^^^^^^^^^^^^^^
+86 |         primary = error
+87 |         raise
+   |
+help: Remove unused `noqa` directive
+   |
+84 |         yield child
+   -     except BaseException as error:  # noqa: BLE001 -- Preserve initiating control failure through owned retirement.
+85 +     except BaseException as error:
+86 |         primary = error
+   |
+
+assert: Use of `assert` detected
+  --> .cache\p7-claude-provider\continuation-20261124\p7-test2-same-check-reader-eb3-20261125\runtime-r1\test_same_check_workflow.py:94:13
+   |
+92 |                 b"x" if child.poll() is None else None, timeout=FUNCTIONAL_WAIT_S
+93 |             )
+94 |             assert child.returncode == 0
+   |             ^^^^^^
+95 |             assert not out and not error_out
+96 |         except BaseException as error:  # noqa: BLE001 -- Only this exact Popen child may require bounded fallback retirement.
+   |
+
+assert: Use of `assert` detected
+  --> .cache\p7-claude-provider\continuation-20261124\p7-test2-same-check-reader-eb3-20261125\runtime-r1\test_same_check_workflow.py:95:13
+   |
+93 |             )
+94 |             assert child.returncode == 0
+95 |             assert not out and not error_out
+   |             ^^^^^^
+96 |         except BaseException as error:  # noqa: BLE001 -- Only this exact Popen child may require bounded fallback retirement.
+97 |             failures.append(error)
+   |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+  --> .cache\p7-claude-provider\continuation-20261124\p7-test2-same-check-reader-eb3-20261125\runtime-r1\test_same_check_workflow.py:95:13
+   |
+93 |             )
+94 |             assert child.returncode == 0
+95 |             assert not out and not error_out
+   |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+96 |         except BaseException as error:  # noqa: BLE001 -- Only this exact Popen child may require bounded fallback retirement.
+97 |             failures.append(error)
+   |
+help: Break down assertion into multiple parts
+   |
+94 |             assert child.returncode == 0
+   -             assert not out and not error_out
+95 +             assert not out
+96 +             assert not error_out
+97 |         except BaseException as error:  # noqa: BLE001 -- Only this exact Popen child may require bounded fallback retirement.
+   |
+
+assert: Use of `assert` detected
+   --> .cache\p7-claude-provider\continuation-20261124\p7-test2-same-check-reader-eb3-20261125\runtime-r1\test_same_check_workflow.py:126:9
+    |
+124 |         first = probe.proc_record(child.pid)
+125 |         expected = bridge.numeric(first)
+126 |         assert expected is not None
+    |         ^^^^^^
+127 |         assert expected["uid"] == expected["gid"] == [1000, 1000, 1000, 1000]
+128 |         assert expected["pid"] == expected["pgid"] == expected["session"] == child.pid
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p7-claude-provider\continuation-20261124\p7-test2-same-check-reader-eb3-20261125\runtime-r1\test_same_check_workflow.py:127:9
+    |
+125 |         expected = bridge.numeric(first)
+126 |         assert expected is not None
+127 |         assert expected["uid"] == expected["gid"] == [1000, 1000, 1000, 1000]
+    |         ^^^^^^
+128 |         assert expected["pid"] == expected["pgid"] == expected["session"] == child.pid
+129 |         before = probe.proc_record(child.pid)
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p7-claude-provider\continuation-20261124\p7-test2-same-check-reader-eb3-20261125\runtime-r1\test_same_check_workflow.py:128:9
+    |
+126 |         assert expected is not None
+127 |         assert expected["uid"] == expected["gid"] == [1000, 1000, 1000, 1000]
+128 |         assert expected["pid"] == expected["pgid"] == expected["session"] == child.pid
+    |         ^^^^^^
+129 |         before = probe.proc_record(child.pid)
+130 |         after = probe.proc_record(child.pid)
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p7-claude-provider\continuation-20261124\p7-test2-same-check-reader-eb3-20261125\runtime-r1\test_same_check_workflow.py:132:9
+    |
+130 |         after = probe.proc_record(child.pid)
+131 |         result = bridge.compare_lifetime(expected, before, after)
+132 |         assert result["physical_comparison"] == "EXACT_RECHECKED_NUMERIC_MATCH"
+    |         ^^^^^^
+133 |         assert result["ownership_or_infrastructure_or_effect_grant"] is False
+134 |         emit(
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p7-claude-provider\continuation-20261124\p7-test2-same-check-reader-eb3-20261125\runtime-r1\test_same_check_workflow.py:133:9
+    |
+131 |         result = bridge.compare_lifetime(expected, before, after)
+132 |         assert result["physical_comparison"] == "EXACT_RECHECKED_NUMERIC_MATCH"
+133 |         assert result["ownership_or_infrastructure_or_effect_grant"] is False
+    |         ^^^^^^
+134 |         emit(
+135 |             "L1",
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p7-claude-provider\continuation-20261124\p7-test2-same-check-reader-eb3-20261125\runtime-r1\test_same_check_workflow.py:151:9
+    |
+149 |         before, after = probe.proc_record(child.pid), probe.proc_record(child.pid)
+150 |         expected = bridge.numeric(before)
+151 |         assert expected is not None
+    |         ^^^^^^
+152 |         fields = ("pid", "start_ticks", "ppid", "pgid", "session", "uid", "gid")
+153 |         for field in fields:
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p7-claude-provider\continuation-20261124\p7-test2-same-check-reader-eb3-20261125\runtime-r1\test_same_check_workflow.py:159:13
+    |
+157 |             else:
+158 |                 mutant[field] += 1
+159 |             assert (
+    |             ^^^^^^
+160 |                 bridge.compare_lifetime(mutant, before, after)["physical_comparison"]
+161 |                 == "UNRESOLVED"
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p7-claude-provider\continuation-20261124\p7-test2-same-check-reader-eb3-20261125\runtime-r1\test_same_check_workflow.py:172:9
+    |
+170 |     with own_child() as child:
+171 |         expected = bridge.numeric(probe.proc_record(child.pid))
+172 |         assert expected is not None
+    |         ^^^^^^
+173 |         out, error_out = child.communicate(b"x", timeout=FUNCTIONAL_WAIT_S)
+174 |         assert child.returncode == 0 and not out and not error_out
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p7-claude-provider\continuation-20261124\p7-test2-same-check-reader-eb3-20261125\runtime-r1\test_same_check_workflow.py:174:9
+    |
+172 |         assert expected is not None
+173 |         out, error_out = child.communicate(b"x", timeout=FUNCTIONAL_WAIT_S)
+174 |         assert child.returncode == 0 and not out and not error_out
+    |         ^^^^^^
+175 |         before, after = probe.proc_record(child.pid), probe.proc_record(child.pid)
+176 |         assert before == after == {"pid": child.pid, "state": "ABSENT_AT_READ"}
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> .cache\p7-claude-provider\continuation-20261124\p7-test2-same-check-reader-eb3-20261125\runtime-r1\test_same_check_workflow.py:174:9
+    |
+172 |         assert expected is not None
+173 |         out, error_out = child.communicate(b"x", timeout=FUNCTIONAL_WAIT_S)
+174 |         assert child.returncode == 0 and not out and not error_out
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+175 |         before, after = probe.proc_record(child.pid), probe.proc_record(child.pid)
+176 |         assert before == after == {"pid": child.pid, "state": "ABSENT_AT_READ"}
+    |
+help: Break down assertion into multiple parts
+    |
+173 |         out, error_out = child.communicate(b"x", timeout=FUNCTIONAL_WAIT_S)
+    -         assert child.returncode == 0 and not out and not error_out
+174 +         assert child.returncode == 0 and not out
+175 +         assert not error_out
+176 |         before, after = probe.proc_record(child.pid), probe.proc_record(child.pid)
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p7-claude-provider\continuation-20261124\p7-test2-same-check-reader-eb3-20261125\runtime-r1\test_same_check_workflow.py:176:9
+    |
+174 |         assert child.returncode == 0 and not out and not error_out
+175 |         before, after = probe.proc_record(child.pid), probe.proc_record(child.pid)
+176 |         assert before == after == {"pid": child.pid, "state": "ABSENT_AT_READ"}
+    |         ^^^^^^
+177 |         assert (
+178 |             bridge.compare_lifetime(expected, before, after)["physical_comparison"] == "UNRESOLVED"
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p7-claude-provider\continuation-20261124\p7-test2-same-check-reader-eb3-20261125\runtime-r1\test_same_check_workflow.py:177:9
+    |
+175 |         before, after = probe.proc_record(child.pid), probe.proc_record(child.pid)
+176 |         assert before == after == {"pid": child.pid, "state": "ABSENT_AT_READ"}
+177 |         assert (
+    |         ^^^^^^
+178 |             bridge.compare_lifetime(expected, before, after)["physical_comparison"] == "UNRESOLVED"
+179 |         )
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p7-claude-provider\continuation-20261124\p7-test2-same-check-reader-eb3-20261125\runtime-r1\test_same_check_workflow.py:203:9
+    |
+201 |     def capture_unit() -> dict[str, Any]:
+202 |         capture_calls.append("UNIT_NO_ROOT_OR_NATIVE_CAPTURE")
+203 |         assert select.select([created[0]], [], [], FUNCTIONAL_WAIT_S)[0]
+    |         ^^^^^^
+204 |         return {}  # Deliberately unusable: deadline must refuse BEFORE any facts read.
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p7-claude-provider\continuation-20261124\p7-test2-same-check-reader-eb3-20261125\runtime-r1\test_same_check_workflow.py:216:5
+    |
+214 |     ):
+215 |         bridge.capture(UnitDeadlineProbe(), {})
+216 |     assert capture_calls == ["UNIT_NO_ROOT_OR_NATIVE_CAPTURE"]
+    |     ^^^^^^
+217 |     assert len(created) == 1 and set_calls == [NATIVE_READ_NS]
+218 |     with pytest.raises(OSError):
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p7-claude-provider\continuation-20261124\p7-test2-same-check-reader-eb3-20261125\runtime-r1\test_same_check_workflow.py:217:5
+    |
+215 |         bridge.capture(UnitDeadlineProbe(), {})
+216 |     assert capture_calls == ["UNIT_NO_ROOT_OR_NATIVE_CAPTURE"]
+217 |     assert len(created) == 1 and set_calls == [NATIVE_READ_NS]
+    |     ^^^^^^
+218 |     with pytest.raises(OSError):
+219 |         os.fstat(created[0])
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> .cache\p7-claude-provider\continuation-20261124\p7-test2-same-check-reader-eb3-20261125\runtime-r1\test_same_check_workflow.py:217:5
+    |
+215 |         bridge.capture(UnitDeadlineProbe(), {})
+216 |     assert capture_calls == ["UNIT_NO_ROOT_OR_NATIVE_CAPTURE"]
+217 |     assert len(created) == 1 and set_calls == [NATIVE_READ_NS]
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+218 |     with pytest.raises(OSError):
+219 |         os.fstat(created[0])
+    |
+help: Break down assertion into multiple parts
+    |
+216 |     assert capture_calls == ["UNIT_NO_ROOT_OR_NATIVE_CAPTURE"]
+    -     assert len(created) == 1 and set_calls == [NATIVE_READ_NS]
+217 +     assert len(created) == 1
+218 +     assert set_calls == [NATIVE_READ_NS]
+219 |     with pytest.raises(OSError):
+    |
+
+pytest-raises-too-broad: `pytest.raises(OSError)` is too broad, set the `match` parameter or use a more specific exception
+   --> .cache\p7-claude-provider\continuation-20261124\p7-test2-same-check-reader-eb3-20261125\runtime-r1\test_same_check_workflow.py:218:24
+    |
+216 |     assert capture_calls == ["UNIT_NO_ROOT_OR_NATIVE_CAPTURE"]
+217 |     assert len(created) == 1 and set_calls == [NATIVE_READ_NS]
+218 |     with pytest.raises(OSError):
+    |                        ^^^^^^^
+219 |         os.fstat(created[0])
+220 |     emit(
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p7-claude-provider\continuation-20261124\p7-test2-same-check-reader-eb3-20261125\runtime-r1\test_same_check_workflow.py:236:5
+    |
+234 |     literal = {"pid": literal_pid, "state": "UNOBSERVED_CHANGED"}
+235 |     result = bridge.compare_historical(literal_pid, literal_birth, literal, literal)
+236 |     assert result["state"] == "UNRESOLVED" and result["ownership_or_effect_grant"] is False
+    |     ^^^^^^
+237 |     with own_child() as child:
+238 |         live = probe.proc_record(child.pid)
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> .cache\p7-claude-provider\continuation-20261124\p7-test2-same-check-reader-eb3-20261125\runtime-r1\test_same_check_workflow.py:236:5
+    |
+234 |     literal = {"pid": literal_pid, "state": "UNOBSERVED_CHANGED"}
+235 |     result = bridge.compare_historical(literal_pid, literal_birth, literal, literal)
+236 |     assert result["state"] == "UNRESOLVED" and result["ownership_or_effect_grant"] is False
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+237 |     with own_child() as child:
+238 |         live = probe.proc_record(child.pid)
+    |
+help: Break down assertion into multiple parts
+    |
+235 |     result = bridge.compare_historical(literal_pid, literal_birth, literal, literal)
+    -     assert result["state"] == "UNRESOLVED" and result["ownership_or_effect_grant"] is False
+236 +     assert result["state"] == "UNRESOLVED"
+237 +     assert result["ownership_or_effect_grant"] is False
+238 |     with own_child() as child:
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p7-claude-provider\continuation-20261124\p7-test2-same-check-reader-eb3-20261125\runtime-r1\test_same_check_workflow.py:239:9
+    |
+237 |     with own_child() as child:
+238 |         live = probe.proc_record(child.pid)
+239 |         assert live["state"] == "OBSERVED"
+    |         ^^^^^^
+240 |         out, error_out = child.communicate(b"x", timeout=FUNCTIONAL_WAIT_S)
+241 |         assert child.returncode == 0 and not out and not error_out
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p7-claude-provider\continuation-20261124\p7-test2-same-check-reader-eb3-20261125\runtime-r1\test_same_check_workflow.py:241:9
+    |
+239 |         assert live["state"] == "OBSERVED"
+240 |         out, error_out = child.communicate(b"x", timeout=FUNCTIONAL_WAIT_S)
+241 |         assert child.returncode == 0 and not out and not error_out
+    |         ^^^^^^
+242 |         before, after = probe.proc_record(child.pid), probe.proc_record(child.pid)
+243 |         result = bridge.compare_historical(child.pid, live["start_ticks"], before, after)
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> .cache\p7-claude-provider\continuation-20261124\p7-test2-same-check-reader-eb3-20261125\runtime-r1\test_same_check_workflow.py:241:9
+    |
+239 |         assert live["state"] == "OBSERVED"
+240 |         out, error_out = child.communicate(b"x", timeout=FUNCTIONAL_WAIT_S)
+241 |         assert child.returncode == 0 and not out and not error_out
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+242 |         before, after = probe.proc_record(child.pid), probe.proc_record(child.pid)
+243 |         result = bridge.compare_historical(child.pid, live["start_ticks"], before, after)
+    |
+help: Break down assertion into multiple parts
+    |
+240 |         out, error_out = child.communicate(b"x", timeout=FUNCTIONAL_WAIT_S)
+    -         assert child.returncode == 0 and not out and not error_out
+241 +         assert child.returncode == 0 and not out
+242 +         assert not error_out
+243 |         before, after = probe.proc_record(child.pid), probe.proc_record(child.pid)
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p7-claude-provider\continuation-20261124\p7-test2-same-check-reader-eb3-20261125\runtime-r1\test_same_check_workflow.py:244:9
+    |
+242 |         before, after = probe.proc_record(child.pid), probe.proc_record(child.pid)
+243 |         result = bridge.compare_historical(child.pid, live["start_ticks"], before, after)
+244 |         assert result["state"] == "FRESHLY_ABSENT_RECHECKED"
+    |         ^^^^^^
+245 |         assert result["ownership_or_effect_grant"] is False
+246 |         assert (
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p7-claude-provider\continuation-20261124\p7-test2-same-check-reader-eb3-20261125\runtime-r1\test_same_check_workflow.py:245:9
+    |
+243 |         result = bridge.compare_historical(child.pid, live["start_ticks"], before, after)
+244 |         assert result["state"] == "FRESHLY_ABSENT_RECHECKED"
+245 |         assert result["ownership_or_effect_grant"] is False
+    |         ^^^^^^
+246 |         assert (
+247 |             bridge.compare_historical(child.pid, live["start_ticks"], live, after)["state"]
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p7-claude-provider\continuation-20261124\p7-test2-same-check-reader-eb3-20261125\runtime-r1\test_same_check_workflow.py:246:9
+    |
+244 |         assert result["state"] == "FRESHLY_ABSENT_RECHECKED"
+245 |         assert result["ownership_or_effect_grant"] is False
+246 |         assert (
+    |         ^^^^^^
+247 |             bridge.compare_historical(child.pid, live["start_ticks"], live, after)["state"]
+248 |             == "UNRESOLVED"
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p7-claude-provider\continuation-20261124\p7-test2-same-check-reader-eb3-20261125\runtime-r1\test_same_check_workflow.py:268:5
+    |
+266 |         pytest.fail("UNBOUND host reached a module/source/query boundary")
+267 |
+268 |     assert host.TOOL_SOURCE is host.TOOL_HEAD is host.TOOL_TREE is None
+    |     ^^^^^^
+269 |     with (
+270 |         patch.object(host, "load", side_effect=forbidden_load),
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p7-claude-provider\continuation-20261124\p7-test2-same-check-reader-eb3-20261125\runtime-r1\test_same_check_workflow.py:274:5
+    |
+272 |     ):
+273 |         host.execute()
+274 |     assert calls == []
+    |     ^^^^^^
+275 |     emit("L6", tool_source="UNBOUND", load_or_query_counter=0)
+    |
+
+Found 37 errors.
+[*] 6 fixable with the `--fix` option.

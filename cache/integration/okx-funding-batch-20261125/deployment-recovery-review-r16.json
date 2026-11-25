@@ -1,0 +1,138 @@
+{
+  "head": "4344ad828cddda6e42608fc4c7492efad494cfdf",
+  "merged_commit": "06c8843f86eea5faaaa8defa3f8185dd6c1112e4",
+  "status": "CLOSED0_RECOVERY_REVIEW_ONLY",
+  "findings": [],
+  "reviewed_utc": "2026-11-25T10:31:41.650586+00:00",
+  "scope": "Same integrated reviewer; bounded recovery extension after actual official r16 install transport failure, exact continuation caller and observed failure state. No product source/test re-review or execution.",
+  "files": [
+    {
+      "path": "_wf/recorder-health-20261125/continue_venues_deploy.py",
+      "bytes": 5771,
+      "sha256": "ae815061720836c528d7667395106d2448b3c4507e5101dc14adcc7f2c119054"
+    },
+    {
+      "path": "scripts/sync_state.py",
+      "bytes": 155278,
+      "sha256": "3e8c85a88a46addb1671972b2d8a698e30fab47166196ae8c44b9c8751b3ba73"
+    },
+    {
+      "path": ".cache/integration/okx-funding-batch-20261125/official-deploy-r16-deployment-result.json",
+      "bytes": 1520,
+      "sha256": "efe0c293ca12a7bc41cf7a3428c7adc0f45ae85e6fcb2284679808dd4143e8a1"
+    },
+    {
+      "path": ".cache/integration/okx-funding-batch-20261125/official-deploy-r16-failure-state.json",
+      "bytes": 8750,
+      "sha256": "7d12565e13549c0f6f9388c217d8101c4ccc8cb3cbe0f9dd9ccba042f4db284a"
+    },
+    {
+      "path": ".cache/integration/okx-funding-batch-20261125/runtime-observations/official-deploy-r16-failed-post1.json",
+      "bytes": 24101,
+      "sha256": "ec3f4c491162efac7edfe13c7103065f508a77be1978bf8b0eddeda0ceb45c54"
+    },
+    {
+      "path": ".cache/integration/okx-funding-batch-20261125/runtime-observations/official-deploy-r16-failed-post1-ssh-status.json",
+      "bytes": 2180,
+      "sha256": "5371301d35516e6c7263d5752fc80dc2304d2401fbf63ab784cdc1cf2687cf1b"
+    },
+    {
+      "path": ".cache/sync-router/public_release_receipts.py",
+      "bytes": 6264,
+      "sha256": "87b441af6ebd1d10871da2e8418c1a9669d2426fe9fd57f7dce6fb78b184ea17"
+    },
+    {
+      "path": ".cache/sync-router/manifest.json",
+      "bytes": 12370,
+      "sha256": "58a1dd18fdf832f552604e0b13f69b4e728c37321cb389b70c8db03830231211"
+    },
+    {
+      "path": ".cache/integration/okx-funding-batch-20261125/qualified-release.json",
+      "bytes": 2581,
+      "sha256": "4e7886543961df10e063a357210bf35eade15a09702db77cdd482a47779a35a4"
+    },
+    {
+      "path": ".cache/integration/okx-funding-batch-20261125/metadata-activation-review.json",
+      "bytes": 10557,
+      "sha256": "f755f1f15ad9112e2a21c997118213dfd8efaf36784aa13ff0f487f6947b93cd"
+    },
+    {
+      "path": ".cache/integration/okx-funding-batch-20261125/review-4344ad8.json",
+      "bytes": 10111,
+      "sha256": "078f99f0a3b755b7309d823eb103a9260abbdb90bcf20ae5ace87b9bce478867"
+    }
+  ],
+  "original_engine_failure_order": {
+    "function": "deploy_entry",
+    "path": "scripts/sync_state.py",
+    "line": 3325,
+    "sequence": "SCP to .sync-new succeeded; router_call install returned failure; immediate return precedes after-check, restart and rollback. The local branch alone does not prove remote install command effects.",
+    "actual_failure": "venues: install failed: Connection to 172.31.0.2 port 22 timed out",
+    "official_return_code": 1,
+    "official_call_returned": true,
+    "full_sync_after_failure": "The original deploy ran full sync after the failed entry. This does not convert deployment failure into delivery or repair proof."
+  },
+  "actual_postfailure_observation": {
+    "packet_sha256": "ec3f4c491162efac7edfe13c7103065f508a77be1978bf8b0eddeda0ceb45c54",
+    "ssh_status_sha256": "5371301d35516e6c7263d5752fc80dc2304d2401fbf63ab784cdc1cf2687cf1b",
+    "actual_capture_exit": 0,
+    "output_hash_bound": true,
+    "venues_disk": {
+      "sha256": "cb4dd7297ebaee15c5c2765fb2a86e68ee7a339a23b215262c225fd75d83527e",
+      "bytes": 127374,
+      "dev": 66304,
+      "inode": 46662444,
+      "stable_at_read": true,
+      "unchanged_from_r16_prepacket": true
+    },
+    "loop": {
+      "pid": 88,
+      "birth_ticks": 22064669,
+      "uid": 1000,
+      "ppid": 1,
+      "sid": 88,
+      "pgrp": 88,
+      "argv": [
+        "/data/recorder/venv/bin/python",
+        "-I",
+        "/data/archive/venues.py",
+        "loop"
+      ],
+      "stable_birth": true,
+      "actual_matching_inode_FLOCK": true,
+      "same_identity_as_r16_prepacket": true
+    },
+    "work_lock": "UNVERIFIED_STALE_OR_IDLE_NO_FREE_CLAIM, not free/absent",
+    "known_worker_comparisons": {
+      "preserved": 13,
+      "changed": 0,
+      "unverified": 0,
+      "meaning": "Known tape+7public+5XV comparisons, not process census"
+    },
+    "sampled_archive_preservation": "Both existing sampled funding files have unchanged fixed4096-byte prefixes, nonshrink, complete small-file MD5 matching ledgerbytes/MD5 and original checksum policy.",
+    "funding_state": "Monthly manifest keys0, patch checkpoint missing, affected months2021-10/11/12 and2022-01. No monthly repair outcome is established.",
+    "factual_conclusion": "Qualified producer9568 was not installed in the observed destination; old loop88 remained. This permits ordinary original deploy retry with current activated metadata, subject to new fresh invocation facts."
+  },
+  "continuation_contract": [
+    "No metadata activation/promotion/backups or source/data mutation is implemented by the wrapper. It uses the already active exact guard87b441af, manifest58a1dd18 and release4e788654 pins, plus immutable actual r16 failure efe0c293.",
+    "A new actual SSH0 packet/status hash pair is required. Known13 preservation, enabled3 only, old legacy source and unchanged scripts, positive exact-loop UID/argv/SID/PGRP/birth/FLOCK are checked. Idle work stays unverified, and the original restarter rechecks holders itself.",
+    "Original sync_state Host/make_context/parser/held_lock/locked_command are imported without overrides. Normal shared exclusion uses original LOCK_WAIT_S60 and break_lock=False; busy is an ordinary refusal, no break/takeover.",
+    "Inside shared lock, active metadata/release/r16-result pins and runtime/status hashes are rechecked, packet age must be0..120000ms, and the pinned previous result must really be a returned install-failure code1.",
+    "One original locked_command call receives parsed deploy --yes --only venues. Existing full guard, exact head/main/source/review/all4 qualification/archive checks, original hash plan, copy, install, SHA+compile after-check, restart/rollback semantics and full sync remain intact.",
+    "No new subprocess controller, retry loop, custom restarter, forced remote/source hash or fabricated receipt is added. Only one direct synchronous official call exists.",
+    "A distinct label with exclusive result creation preserves the original r16 failure. START flush precedes call; returned code/lines and referenced r16 SHA are saved inside lock, then original emit/exit follows release."
+  ],
+  "reuse": {
+    "exact_head_source_review_sha256": "078f99f0a3b755b7309d823eb103a9260abbdb90bcf20ae5ace87b9bce478867",
+    "activation_review_sha256": "f755f1f15ad9112e2a21c997118213dfd8efaf36784aa13ff0f487f6947b93cd",
+    "all4_receipts_observed": "x86 A/B and dedicated test3 A/B are GREEN, exact4344 clean unchanged, removed frozen worktrees. No new source or scope input changed; original guard will revalidate before any planned changed entry."
+  },
+  "limitations_and_next_proof": [
+    "Review closure covers the exact inactive continuation caller and observed r16 failure state; it is not a successful retry or repair claim. Reviewer did not execute helper, tests/gates, SSH/provider requests or effects, and wrote only this cache report.",
+    "The inspected postfailure packet is historical; invocation must obtain another actual <=120s positive packet and satisfy normal lock/active pins. Root retains sole actual execution custody.",
+    "Ordinary lock-busy refusal permits a fresh normal attempt. After any admitted transport/install/restart failure, inspect fresh actual remote state before selecting another recovery branch; no blind replay or old-baseline activation.",
+    "If later disk already has9568 but loop is still old, original SHA-based deploy_plan may skip the entry and return nothing-to-deploy without tests/after/restart. That requires a separate state-bound original-restart path, not a forced hash or false receipt.",
+    "A future code0 still needs actual new source/new positive loop/known13 preservation and bounded before-after file/manifest/ledger/checkpoint results. The original restarter demonstrates locks-free retirement, not pidfd physical join.",
+    "No full-history completion, total exchange coverage, continuous/current freshness, whole-file preservation from prefixes, or whole-phase acceptance is established. Source/gates and original RED/failure evidence remain unchanged."
+  ]
+}

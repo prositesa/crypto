@@ -27,10 +27,12 @@ from trader.store.repos.paper_risk import (
     PAPER_PRIMARY_EFFECT_COMPLETION_V2_KIND,
     PAPER_RISK_EVENT_KIND,
     PaperPrimaryEffectCompletionV2,
+    PaperPrimaryEffectRefusedError,
     PaperRiskEvent,
     ProtectionEffectProof,
     _dispatch_record_from_json,
     _native_primary_observed_origin,
+    _protection_discharge,
     derive_primary_effect_completion_v2,
 )
 from trader_domain.canonical_json import canonical_bytes, loads_strict
@@ -67,7 +69,7 @@ if TYPE_CHECKING:
     from trader.store.connection import WriterConnection
     from trader.store.repos.events import OutboxEvent
     from trader.store.repos.paper import PaperRepository, _NativeFlatSource
-    from trader.store.repos.paper_risk import PaperRiskPublication
+    from trader.store.repos.paper_risk import PaperRiskPublication, PaperRiskRepository
     from trader_domain.exec_ids import DispatchKey
     from trader_domain.paper_financial import PaperFinancialCut
     from trader_domain.paper_ports import PaperEngineRecord, PaperFillFacts
@@ -1187,6 +1189,37 @@ def latest_checkpoint(
     return result
 
 
+def _checkpoint_effect_completion(
+    journal: PaperRiskRepository,
+    writer: WriterConnection,
+    debt: OutboxEvent,
+    checkpoint: OutboxEvent,
+    closure: ProtectionCheckpointClosure,
+) -> PaperPrimaryEffectCompletionV2 | None:
+    """All effects or none, under the checkpoint publisher's original FULL/budget."""
+    value = PaperRiskEvent.from_bytes(canonical_bytes(debt.payload))
+    proof = ProtectionEffectProof(checkpoint, closure.saved.event_id, closure.rule)
+    try:
+        return derive_primary_effect_completion_v2(
+            debt.event_id,
+            debt.audit_sequence,
+            value,
+            debt=debt,
+            queries=journal.verified_queries(writer, closure.origin.dispatch.key),
+            protection=proof,
+        )
+    except PaperPrimaryEffectRefusedError as refusal:
+        if refusal.kind not in {
+            EffectKind.VERIFY_ORDER,
+            EffectKind.FREEZE_ENTRY,
+            EffectKind.ADOPT,
+            EffectKind.TWO_STABLE_READS,
+        }:
+            raise
+        # Keep the WHOLE debt until its original QUERY supplies causal evidence.
+        return None
+
+
 def publish_checkpoint(  # noqa: PLR0915 -- Terminal checkpoint and delivery/effect receipts share one atomic FULL.
     paper: PaperRepository,
     writer: WriterConnection,
@@ -1244,16 +1277,7 @@ def publish_checkpoint(  # noqa: PLR0915 -- Terminal checkpoint and delivery/eff
                 raise RepositoryConflictError("PAPER_PROTECTION_TERMINAL_CONSUMPTION_REQUIRED")
             if closure is not None:
                 debt = journal._event(writer, closure.origin.publication_id)
-                value = PaperRiskEvent.from_bytes(canonical_bytes(debt.payload))
-                proof = ProtectionEffectProof(checkpoint, closure.saved.event_id, closure.rule)
-                expected = derive_primary_effect_completion_v2(
-                    debt.event_id,
-                    debt.audit_sequence,
-                    value,
-                    debt=debt,
-                    queries=(),
-                    protection=proof,
-                )
+                expected = _checkpoint_effect_completion(journal, writer, debt, checkpoint, closure)
             else:
                 expected = None
             consumption_payload = (
@@ -1577,10 +1601,65 @@ def _saved_id(paper: PaperRepository, writer: WriterConnection, identity: str) -
     return found[0]
 
 
+def _checkpoint_before_query(
+    paper: PaperRepository, writer: WriterConnection, query: OutboxEvent, debt: OutboxEvent
+) -> ProtectionEffectProof | None:
+    """Join an original QUERY FULL to its exact earlier validated cover."""
+    journal = paper._risk
+    if journal is None:
+        raise AuditIntegrityError("PAPER_PROTECTION_NATIVE_HISTORY_REQUIRED")
+    value = PaperRiskEvent.from_bytes(canonical_bytes(debt.payload))
+    if value.plan_origin_json is None:
+        return None
+    origin = loads_strict(value.plan_origin_json.encode("ascii"))
+    if not isinstance(origin, dict) or origin.get("format") != (
+        "trader.native-paper-primary-observed.v1"
+    ):
+        return None
+    observed = _native_primary_observed_origin(value, origin)
+    rows = writer.query(
+        "SELECT event_id FROM event_outbox WHERE kind=? AND seq>? AND seq<? "
+        "AND json_extract(payload_json,'$.primary_publication_id')=? "
+        "AND json_extract(payload_json,'$.event_ordinal')=? ORDER BY seq DESC LIMIT 1",
+        (
+            PROTECTION_CHECKPOINT_KIND,
+            debt.sequence,
+            query.sequence,
+            debt.event_id,
+            observed["event_ordinal"],
+        ),
+    )
+    if not rows:
+        return None
+    if len(rows) != 1 or len(rows[0]) != 1 or type(rows[0][0]) is not str:
+        raise AuditIntegrityError("PAPER_PROTECTION_ORIGINAL_EVENT_REQUIRED")
+    checkpoint = journal._event(writer, rows[0][0])
+    if not debt.audit_sequence < checkpoint.audit_sequence < query.audit_sequence:
+        raise AuditIntegrityError("PAPER_PROTECTION_EFFECT_CAUSAL_ORDER_CHANGED")
+    image = _checkpoint_image(
+        paper, writer, _checkpoint_text(checkpoint, "cover_json").encode("ascii")
+    )
+    # Never fall back to an older settled cover behind the latest pending image.
+    if image.unsettled or image.status not in {"VERIFIED", "FLAT"}:
+        return None
+    saved = _checkpoint_saved(paper, writer, checkpoint, image.trade.scope)
+    rule = (
+        "PROTECTION_CHECKPOINT_VERIFIED"
+        if image.status == "VERIFIED"
+        else "PROTECTION_CHECKPOINT_FLAT"
+    )
+    check_checkpoint_closure(paper, writer, checkpoint, rule, saved)
+    proof = ProtectionEffectProof(checkpoint, saved.event_id, rule)
+    _protection_discharge(proof, debt, observed)
+    return proof
+
+
 def completion_proof(
     paper: PaperRepository, writer: WriterConnection, row: OutboxEvent, debt: OutboxEvent
 ) -> ProtectionEffectProof | None:
-    """Read and verify only the exact durable checkpoint referenced by this completion."""
+    """Verify the exact cover for replay, or for an original pending QUERY FULL."""
+    if row.kind == PAPER_RISK_EVENT_KIND:
+        return _checkpoint_before_query(paper, writer, row, debt)
     if row.kind != PAPER_PRIMARY_EFFECT_COMPLETION_V2_KIND:
         return None
     value = PaperPrimaryEffectCompletionV2.from_bytes(canonical_bytes(row.payload))

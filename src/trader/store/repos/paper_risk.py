@@ -3385,6 +3385,7 @@ class PaperRiskRepository:
                             (debt.publication_id, completed[debt.publication_id][0].event_id)
                         )
                         continue
+                    protection = None
                     try:
                         expected: _PrimaryEffectCompletionValue
                         if not _is_primary_query(value.plan_origin_json) and all(
@@ -3398,13 +3399,22 @@ class PaperRiskRepository:
                                 PAPER_PRIMARY_EFFECT_COMPLETION_ACTION,
                             )
                         else:
+                            protection = (
+                                None
+                                if self._protection_completion is None
+                                or not any(
+                                    effect.kind is EffectKind.PROTECT_FILL
+                                    for effect in debt.effects
+                                )
+                                else self._protection_completion(writer, query.event, actual)
+                            )
                             expected = derive_primary_effect_completion_v2(
                                 actual.event_id,
                                 actual.audit_sequence,
                                 value,
                                 debt=actual,
                                 queries=queries,
-                                protection=None,
+                                protection=protection,
                             )
                             kind, action = (
                                 PAPER_PRIMARY_EFFECT_COMPLETION_V2_KIND,
@@ -3442,6 +3452,7 @@ class PaperRiskRepository:
                         audit.payload(row.audit_sequence),
                         queries=queries,
                         head_sequence=query.event.sequence,
+                        protection=protection,
                     )
                     if checked != expected:
                         raise AuditIntegrityError("PAPER_PRIMARY_EFFECT_COMPLETION_CHANGED")

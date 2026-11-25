@@ -121,8 +121,12 @@ tool-selected delta; an unchanged input does not receive another historical proo
    P7-only mutant1PASS/1 intended native-prefix0vs8 failure, deliveryed1e/parent4617.
    Full original bounded static is GREEN B19/Aempty, without architecture.
    Original qualifying B19 is RED501PASS/1FAIL: stale V2 reader expected set omits
-   existing read-only health.py. R11 expected-reader-only repair8717276c is ready
-   in CACHE, actual source write owner-pending; all writer/HUMAN guards stay held.
+   existing read-only health.py. After explicit owner release8f33c327, R11
+   actual23d09/base18f9 adds only the expected reader, preserves208 otherasserts
+   and passes original fullPG/tool-selected B12 x86263PASS/Aempty; archive83ca2b74
+   and parentdb3d9558 prove actual source/receipt/ownedcleanup. Docs-only545a8090
+   returns sharedtest P6; property Root P7. OldB19 remainsRED, fullphase/native
+   obligations remainOPEN, all writer/HUMAN guards stay held.
    Real900s
    TTL source proposalb5f10085/parent4775133f was explicitly released and
    contextually adopted at actual24aff872 from5f after claim/sync. Actual

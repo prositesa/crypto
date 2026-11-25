@@ -7,7 +7,22 @@ No Phase 7 phase_gate pass, runtime readiness or router release is claimed.
 
 ## Current checkpoint, 2026-11-25
 
-Actual source31 from `24aff872` is ordinarily joined at P6 `17bf27b6`.
+The account-reader repair is now qualified on exact `23d09bfdf` against `18f92bba`:
+the original full pre-gate and complete tool-selected B12 passed263 tests with
+zero other outcomes; A is literally empty. Archive `83ca2b74` and parent
+`db3d9558` verify source/index identity, all12 archive members and owned frozen
+cleanup. Clean pushed docs-only Return `545a8090` returns the shared reader test
+to P6; property custody stays Root P7. This is current affected x86 qualification,
+not whole-phase acceptance. The old B19 result remains RED.
+
+P6's current ordinary union `f810e5d8` includes actual P5 projection corrections;
+its same integrated review and normal-main static are in progress. The prepared
+HYG/keys/owned-lifetime overlay remains unadopted. Full gates, current native,
+real vendor install/restart/recovery, account canary, prior5/6 and release/deploy
+remain OPEN. The complete native PAPER order → durable result → restart/recovery
+path has not been accepted; P5 owns its current quality/lifetime blockers.
+
+Earlier source31 from `24aff872` was ordinarily joined at P6 `17bf27b6`.
 The same integrated review `31bd616d` found no remaining findings on that source
 and its joined context. Its changed composed grammar plus seven precondition
 controls passed251 on Linux x86, archive `1214751d`; this overlaps the earlier
@@ -155,11 +170,16 @@ archive `4306e398`, parent `8ff58323`, with source/receipt/owned cleanup proven.
 The sole failure is the V2 record-reader census in the original account-writer
 test: existing `health.py` is missing from its expected reader list. Health's
 actual AST has no admin-record constructor, ACCOUNT_ACTIVATE reference or append;
-all actual sole-writer/runtime guards passed. R11 manifest `8717276c`, proof
-`bac2d4cd` and six-member ZIP `78871fe4` prepare one expected-reader string only;
-208 other assertions remain exact. It requires the shared path owner's release
-or adoption before source repair and the next tool-selected qualification.
-The qualifying result remains RED; no native or phase pass is inferred.
+all actual sole-writer/runtime guards passed. After explicit owner release
+`8f33c327`, R11 exact `23d09bfdf` adds only that expected reader string;
+208 other assertions and the normalized whole test AST remain exact. Original
+qualifying B12/Aempty passed263 in151.53s, archive `83ca2b74`, parent `db3d9558`.
+The selected scope includes previously unselected account-context cleanup.
+Static/PG manifest `1d072742` and leaf proof `bcb5006b` bind the actual source.
+The old malformed CRLF patch refusal and frozen871/788 remain; a new LF-only
+patch has exact isolated apply/inverse proof `19f83697`. Clean pushed docs-only
+Return `545a8090` explicitly returns the shared reader test to P6. Old B19 stays
+RED; this current B12 GREEN is neither a DIAG union nor native/phase acceptance.
 
 Current independent runtime evidence on exact
 `4c2399027f0b965601146b8a547e6bbeddbb40fd` now includes the three bounded

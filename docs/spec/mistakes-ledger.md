@@ -2842,3 +2842,8 @@ An ordinary documentation-only main merge retained an older Root P5 recovery lea
 ### P5-OWNED-CANCEL-PRIMARY-SAVED-JOIN-20261126
 
 The new genuine zero-fill cancellation produced its real economic FULL and the original PRIMARY OrderEvent, but the original durable observed-event join allowed only SUBMIT_ORDER and MARKET Saved transitions. Actual EX18 archive414eec46 caught the missing CANCEL_ORDER case after the prior chronology repair. Add only that actual operation to the existing allowed set; retain the actual physical parent/FULL, policy, scope, event/audit/sequence/hash, complete event sequence, Core projection and all query/whole-V2/retirement checks. Existing EX18 is the regression; do not add a test mirroring the literal set or replay unrelated passed controls.
+
+
+### P5-READ-ONE-FILE-PACKET-SCHEMA-BEFORE-COPY-20261126
+
+Root assumed the prior plural files schema for an actual immutable one-file packet. The copier refused before copying any packet or editing tracked source. Read the manifest first; the same copier now normalizes the observed singular file row in memory through its existing whole-packet hash/confinement validation, retaining original manifest bytes. No packet rewrite or validation bypass.

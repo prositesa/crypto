@@ -1,0 +1,155 @@
+LINUX-GATE-PRECONDITION-RECORD {"case":"core-trade-portal","census":{"format":"linux-gate.precondition-census.v1","purpose":"control","raw":{"adv12":{"mounted":[],"production":["ABSENT","ABSENT","ABSENT"]},"caps":{"CapAmb":0,"CapBnd":274877906943,"CapEff":274877906943,"CapInh":0,"CapPrm":274877906943,"NoNewPrivs":0},"container":{"boot_id":"bf5edb1e-b251-441e-b85f-64aefc464634","machine":"aarch64","namespaces":{"format":"linux-gate.native-namespace-view.v1","mandatory":{"mnt":{"dev":4,"ino":4026533653},"pid":{"dev":4,"ino":4026533655},"user":{"dev":4,"ino":4026533305}},"time_interface":{"paths":["ns/time","ns/time_for_children","timens_offsets"],"state":"LSTAT_ABSENT"}},"nodename":"trader-test"},"credentials":{"gid":[0,0,0],"group_count":1,"groups":[0],"uid":[0,0,0]},"paths":{"/":["d",0,0,493],"/data":["d",1000,1000,488,"ABSENT"],"/opt":["d",0,0,493],"/run":["d",0,0,493],"/usr":["d",0,0,493],"/usr/local":["d",0,0,493],"/usr/local/lib":["d",0,0,493]},"prefixes":{"/opt/bootstrap":"ABSENT","/opt/sbox-bootstrap":"ABSENT","/opt/wheels":"ABSENT","/run/sbox-local":"ABSENT","/run/trader-image-control":"ABSENT","/run/trader-sbox-channel":"ABSENT","/usr/local/lib/trader-vps":"ABSENT"},"uids":[]},"words":{"adv12_mounts":"ABSENT","adv12_production":"ABSENT","caps_drop":"PRESENT","caps_required":"PRESENT","container":"TRADER_TEST","credentials":"ROOT","data_acl":"ABSENT","data_search_capped":"DENIED","groups":"ROOT_ONLY","prefix_metadata":"ABSENT","prefix_parents":"ROOT_SAFE","prefixes":"ABSENT","uids_adv12":"ABSENT","uids_role":"ABSENT"}},"census_sha256":"b059ce53331f250407246ba12a515ec95b44e999a139570020959ede5a65998e","control_sha256":"c6dd052026b5c95a349cb15540ec9ff5f98cbc9b9fb201a440478c5b220d0930","declaration_sha256":"43739c7fb906949e4cb5f2526764fd7688cf4d6f95e6128b2d452b885305a6b1","declared":{"caps_drop":["PRESENT"],"caps_required":["PRESENT"],"container":["TRADER_TEST"],"credentials":["ROOT"],"prefix_parents":["ROOT_SAFE"]},"enforced":[],"format":"linux-gate.precondition-record.v1","linux_gate_sha256":"5861c7f2d0528943258f99a015deb18ed8f0c94f1a08a4d5d1fc2f47737f8d96","mode":"RECORD_ONLY","native":{"adv12_production":"UNSAMPLED","prefix_parents":"ROOT_SAFE","uids_adv12":"UNSAMPLED","uids_role":"UNSAMPLED"},"program_sha256":"dd8e03dc1100e17c45021d7baba42f121da81f4583051aef31c4bbc24eb83e9c","purpose":"control","recorded_refusals":[],"refusals":[],"run":"DIAG-P6-CORE-PORTAL-02C0-TEST-20261126--role-bbf82b713a102d278a81950c5432e37f","site":"control-before-fence","verdict":"ADMITTED"}
+Looking in links: /opt/wheels/safebox
+Processing /opt/wheels/safebox/cffi-2.1.1-cp314-cp314-manylinux2014_aarch64.manylinux_2_17_aarch64.whl (from -r /opt/wheels/safebox.lock (line 18))
+Processing /opt/wheels/safebox/cryptography-50.0.2-cp311-abi3-manylinux_2_34_aarch64.whl (from -r /opt/wheels/safebox.lock (line 23))
+Processing /opt/wheels/safebox/pycparser-3.0-py3-none-any.whl (from -r /opt/wheels/safebox.lock (line 27))
+Processing /opt/wheels/safebox/websockets-17.2-cp314-cp314-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl (from -r /opt/wheels/safebox.lock (line 31))
+Installing collected packages: websockets, pycparser, cryptography, cffi
+
+Successfully installed cffi-2.1.1 cryptography-50.0.2 pycparser-3.0 websockets-17.2
+Processing /opt/bootstrap/trader_safebox_bootstrap-0-py3-none-any.whl
+Installing collected packages: trader-safebox-bootstrap
+Successfully installed trader-safebox-bootstrap-0
+VALIDATED_PUBLIC_DEFAULT_REPORT {"actual_https_leaf_sha256":"a20d23f186ecebc36e54a74b0bf75492bf5c71663a66a4b44d206cb220ad9630","actual_issuer_uid":1010,"actual_portal_uid":1002,"caps":{"CapBnd":274877906943,"CapEff":274877906943,"CapPrm":274877906943},"inflight_cancel":{"control":{"actual_worker_socket":{"observed_mono_ns":380059801257032,"original_deadline_ns":380064285920862,"socket_fd":3,"socket_inode":3453236,"worker_pid":7397,"worker_start_ticks":38005928},"observations":{"events":[{"event":"worker_launch_entered","mono_ns":380059286253540},{"event":"worker_fork_returned_upper","mono_ns":380059290076576},{"event":"worker_retirement_requested","mono_ns":380059832153972},{"event":"worker_reap_drain_fd_complete","mono_ns":380059912624541},{"event":"owner_close_complete","mono_ns":380059912647021}],"format":"trader.portal-tls-observations.v1","recording_failed":false,"unmeasured":["durable_pair_readback_confirmed","sealed_bundle_entered","sealed_bundle_lease_registered","portal_birth_transfer_entered_upper","portal_birth_transfer_fd_complete"]},"owner_cleanup_complete":true,"production_budgets":{"operation_timeout_ns":5000000000,"retirement_timeout_ns":1000000000},"root_tls_absent":true,"terminal_mono_ns":380059922897392,"wait_status":9,"worker_reaped_sigkill":true},"issuer_continue":{"issuer_pid":7361,"observed_mono_ns":380059981698668,"signal":18},"issuer_stop":{"issuer_pid":7361,"observed_mono_ns":380058489651527,"signal":19}},"installed_image_accepted":false,"native_inflight_cancel_accepted":false,"native_renewal_calendar_accepted":false,"owner":{"calendar_not_elapsed":true,"caps":{"CapBnd":274877906943,"CapEff":274877906943,"CapPrm":274877906943},"explicit_none_held":true,"generation":"14cc06671010bd884a2951ff22bf1bbe","installed_image_accepted":false,"leaf_sha256":"a20d23f186ecebc36e54a74b0bf75492bf5c71663a66a4b44d206cb220ad9630","not_after_ns":1827181763000000000,"observations":{"events":[{"event":"worker_launch_entered","mono_ns":380060976267377},{"event":"worker_fork_returned_upper","mono_ns":380060980220012},{"event":"worker_reap_drain_fd_complete","mono_ns":380062083470864},{"event":"durable_pair_readback_confirmed","mono_ns":380062393246839},{"event":"sealed_bundle_entered","mono_ns":380090979881928},{"event":"sealed_bundle_lease_registered","mono_ns":380090985466617},{"event":"portal_birth_transfer_entered_upper","mono_ns":380090989183894},{"event":"portal_birth_transfer_fd_complete","mono_ns":380090989241413},{"event":"sealed_bundle_entered","mono_ns":380096379842813},{"event":"sealed_bundle_lease_registered","mono_ns":380096385549968},{"event":"portal_birth_transfer_entered_upper","mono_ns":380096389133166},{"event":"portal_birth_transfer_fd_complete","mono_ns":380096389188192},{"event":"owner_close_complete","mono_ns":380101650279575},{"event":"owner_close_complete","mono_ns":380101662459758}],"format":"trader.portal-tls-observations.v1","recording_failed":false,"unmeasured":["worker_retirement_requested"]},"original_supervisor_watch":true,"owner_cleanup_complete":true,"production_budgets":{"operation_timeout_ns":5000000000,"retirement_timeout_ns":1000000000},"scope":"verified-bound-native-mechanism-only","started_mono_ns":380060769390432,"terminal_mono_ns":380101672447744},"portal_original_watch_restart":true,"production_budgets":{"operation_timeout_ns":5000000000,"retirement_timeout_ns":1000000000},"retained_ca_restart":true,"scope":"verified-bound-native-mechanism-only"}
+Traceback (most recent call last):
+  File "/run/trader-trade-portal-control/source/scripts/linux_trade_portal_control.py", line 1738, in <module>
+    _child(sys.argv[1].removeprefix("--"))
+    ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/run/trader-trade-portal-control/source/scripts/linux_trade_portal_control.py", line 969, in _child
+    observations = asyncio.run(fixture.run_role(cast("Any", role)))
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205, in run
+    return runner.run(main)
+           ~~~~~~~~~~^^^^^^
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 720, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "/run/trader-trade-portal-control/source/tests/unit/service/trade_portal_native_controls.py", line 954, in run_role
+    return await portal_role()
+           ^^^^^^^^^^^^^^^^^^^
+  File "/run/trader-trade-portal-control/source/tests/unit/service/trade_portal_native_controls.py", line 640, in portal_role
+    await Portal.start()
+  File "/run/trader-trade-portal-control/source/tests/unit/service/trade_portal_native_controls.py", line 576, in start
+    listener.bind((HOST, PORT))
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^
+OSError: [Errno 98] Address already in use
+Traceback (most recent call last):
+Traceback (most recent call last):
+  File "/run/trader-trade-portal-control/source/scripts/linux_trade_portal_control.py", line 1738, in <module>
+    _child(sys.argv[1].removeprefix("--"))
+    ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/run/trader-trade-portal-control/source/scripts/linux_trade_portal_control.py", line 969, in _child
+    observations = asyncio.run(fixture.run_role(cast("Any", role)))
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205, in run
+    return runner.run(main)
+           ~~~~~~~~~~^^^^^^
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 720, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "/run/trader-trade-portal-control/source/tests/unit/service/trade_portal_native_controls.py", line 956, in run_role
+    return await deploy_role()
+           ^^^^^^^^^^^^^^^^^^^
+  File "/run/trader-trade-portal-control/source/tests/unit/service/trade_portal_native_controls.py", line 887, in deploy_role
+    assert (await portal.request("restart"))["ready"] is True
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/run/trader-trade-portal-control/source/tests/unit/service/trade_portal_native_controls.py", line 217, in request
+    return await self.receive()
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/run/trader-trade-portal-control/source/tests/unit/service/trade_portal_native_controls.py", line 202, in receive
+    size = int.from_bytes(await self.reader.readexactly(4), "big")
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/asyncio/streams.py", line 784, in readexactly
+    raise exceptions.IncompleteReadError(incomplete, n)
+asyncio.exceptions.IncompleteReadError: 0 bytes read on a total of 4 expected bytes
+  File "/run/trader-trade-portal-control/source/scripts/linux_trade_portal_control.py", line 1738, in <module>
+    _child(sys.argv[1].removeprefix("--"))
+    ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/run/trader-trade-portal-control/source/scripts/linux_trade_portal_control.py", line 969, in _child
+    observations = asyncio.run(fixture.run_role(cast("Any", role)))
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205, in run
+    return runner.run(main)
+           ~~~~~~~~~~^^^^^^
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 720, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "/run/trader-trade-portal-control/source/tests/unit/service/trade_portal_native_controls.py", line 952, in run_role
+    return await core_role()
+           ^^^^^^^^^^^^^^^^^
+  File "/run/trader-trade-portal-control/source/tests/unit/service/trade_portal_native_controls.py", line 469, in core_role
+    await control.receive(),
+    ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/run/trader-trade-portal-control/source/tests/unit/service/trade_portal_native_controls.py", line 202, in receive
+    size = int.from_bytes(await self.reader.readexactly(4), "big")
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/asyncio/streams.py", line 784, in readexactly
+    raise exceptions.IncompleteReadError(incomplete, n)
+asyncio.exceptions.IncompleteReadError: 0 bytes read on a total of 4 expected bytes
+  | ExceptionGroup: retirement (1 sub-exception)
+  +-+---------------- 1 ----------------
+    | Traceback (most recent call last):
+    |   File "/scratch/linux-gate-installed-role/DIAG-P6-CORE-PORTAL-02C0-TEST-20261126--role-bbf82b713a102d278a81950c5432e37f/source/work/scripts/linux_trade_portal_control.py", line 1195, in _retire_graph
+    |     owner.retire(cleanup)
+    |     ~~~~~~~~~~~~^^^^^^^^^
+    |   File "/scratch/linux-gate-installed-role/DIAG-P6-CORE-PORTAL-02C0-TEST-20261126--role-bbf82b713a102d278a81950c5432e37f/source/work/scripts/linux_si9_root_control.py", line 972, in retire
+    |     live, observed_failure = self._signal_children()
+    |                              ~~~~~~~~~~~~~~~~~~~~~^^
+    |   File "/scratch/linux-gate-installed-role/DIAG-P6-CORE-PORTAL-02C0-TEST-20261126--role-bbf82b713a102d278a81950c5432e37f/source/work/scripts/linux_si9_root_control.py", line 952, in _signal_children
+    |     for pid in self.children():
+    |                ~~~~~~~~~~~~~^^
+    |   File "/scratch/linux-gate-installed-role/DIAG-P6-CORE-PORTAL-02C0-TEST-20261126--role-bbf82b713a102d278a81950c5432e37f/source/work/scripts/linux_si9_root_control.py", line 929, in children
+    |     owner, ticks = self._record(root, pid)
+    |                    ~~~~~~~~~~~~^^^^^^^^^^^
+    |   File "/scratch/linux-gate-installed-role/DIAG-P6-CORE-PORTAL-02C0-TEST-20261126--role-bbf82b713a102d278a81950c5432e37f/source/work/scripts/linux_si9_root_control.py", line 856, in _record
+    |     require(
+    |     ~~~~~~~^
+    |         cls._identity(os.stat("stat", dir_fd=directory, follow_symlinks=False)) == meta
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |     )
+    |     ^
+    |   File "/scratch/linux-gate-installed-role/DIAG-P6-CORE-PORTAL-02C0-TEST-20261126--role-bbf82b713a102d278a81950c5432e37f/source/work/scripts/linux_si9_root_control.py", line 51, in require
+    |     raise ControlError("SI9_ROOT_CONTROL_REFUSED")
+    | _governed_installed_role_control.ControlError: SI9_ROOT_CONTROL_REFUSED
+    +------------------------------------
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/scratch/linux-gate-installed-role/DIAG-P6-CORE-PORTAL-02C0-TEST-20261126--role-bbf82b713a102d278a81950c5432e37f/source/work/scripts/linux_gate.py", line 12849, in <module>
+    raise SystemExit(main())
+                     ~~~~^^
+  File "/scratch/linux-gate-installed-role/DIAG-P6-CORE-PORTAL-02C0-TEST-20261126--role-bbf82b713a102d278a81950c5432e37f/source/work/scripts/linux_gate.py", line 12800, in main
+    return _dispatch(args)
+  File "/scratch/linux-gate-installed-role/DIAG-P6-CORE-PORTAL-02C0-TEST-20261126--role-bbf82b713a102d278a81950c5432e37f/source/work/scripts/linux_gate.py", line 12731, in _dispatch
+    return handler(args)
+  File "/scratch/linux-gate-installed-role/DIAG-P6-CORE-PORTAL-02C0-TEST-20261126--role-bbf82b713a102d278a81950c5432e37f/source/work/scripts/linux_gate.py", line 12708, in <lambda>
+    "router-role-inner": lambda args: router_role_inner_main(args.run),
+                                      ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "/scratch/linux-gate-installed-role/DIAG-P6-CORE-PORTAL-02C0-TEST-20261126--role-bbf82b713a102d278a81950c5432e37f/source/work/scripts/linux_gate.py", line 9436, in router_role_inner_main
+    report = _root_role_case(module, job.root_control, fence, scope)
+  File "/scratch/linux-gate-installed-role/DIAG-P6-CORE-PORTAL-02C0-TEST-20261126--role-bbf82b713a102d278a81950c5432e37f/source/work/scripts/linux_gate.py", line 9330, in _root_role_case
+    report = cast("dict[str, Any]", _trade_portal_control_module().run())
+                                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/scratch/linux-gate-installed-role/DIAG-P6-CORE-PORTAL-02C0-TEST-20261126--role-bbf82b713a102d278a81950c5432e37f/source/work/scripts/linux_trade_portal_control.py", line 1521, in run
+    window_report = _retire_graph(
+        custody,
+    ...<11 lines>...
+        default_layout=default_layout,
+    )
+  File "/scratch/linux-gate-installed-role/DIAG-P6-CORE-PORTAL-02C0-TEST-20261126--role-bbf82b713a102d278a81950c5432e37f/source/work/scripts/linux_trade_portal_control.py", line 1271, in _retire_graph
+    raise primary from BaseExceptionGroup("retirement", errors)
+  File "/scratch/linux-gate-installed-role/DIAG-P6-CORE-PORTAL-02C0-TEST-20261126--role-bbf82b713a102d278a81950c5432e37f/source/work/scripts/linux_trade_portal_control.py", line 1504, in run
+    require(custody._wait(pid, 3) == 0)  # noqa: SLF001 -- Original protected native FD/child/prefix custody primitive.
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/scratch/linux-gate-installed-role/DIAG-P6-CORE-PORTAL-02C0-TEST-20261126--role-bbf82b713a102d278a81950c5432e37f/source/work/scripts/linux_trade_portal_control.py", line 717, in require
+    raise RuntimeError("TRADE_PORTAL_NATIVE_REFUSED")
+RuntimeError: TRADE_PORTAL_NATIVE_REFUSED
+TRADE_PORTAL_RETIREMENT_UNCONFIRMED
+ControlError

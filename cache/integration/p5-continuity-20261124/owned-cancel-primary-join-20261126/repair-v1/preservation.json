@@ -1,0 +1,9 @@
+{
+  "full_module_AST_equal_after_removing_only_added_CANCEL_ORDER_constant": true,
+  "changed_method": "PaperRiskRepository._check_primary_observed_economic",
+  "all_other_join_predicates_and_complete_event_checks_held": true,
+  "all_other_methods_functions_classes_schemas_and_imports_AST_held": true,
+  "producer_change": null,
+  "new_tests_framework_profiler_or_issuance_registry": false,
+  "no_runtime_claim": "The old compound guard proves at least one failure. Actual CANCEL_ORDER is necessarily rejected by its missing-operation predicate; no assertion is made that every remaining predicate was actually true. They all remain required and original EX18 must pass them."
+}

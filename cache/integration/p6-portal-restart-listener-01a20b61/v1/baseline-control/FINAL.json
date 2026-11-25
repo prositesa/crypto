@@ -1,0 +1,67 @@
+{
+ "label": "DIAG-P6-PORTAL-RESTART-A391-X86-20261126",
+ "tested_head": "a3913d6c2a759a9c7f1261654d1508a212279ba0",
+ "tested_files": {
+  "tests/unit/service/trade_portal_native_controls.py": "31d6c2e4466fe06b9cf68f475e281ae72af5a146ddf872d3fc0df2d0585f8485",
+  "scripts/linux_trade_portal_control.py": "861d0725268bef321cad8cdbe26177f91df5084029ccc0820bb75153a37e09cc",
+  "tests/unit/dash/test_http_trade.py": "0a3a2301bda45f1dff95dbe953721192904e37a060bab32c6a88b40d2ff3048d"
+ },
+ "scope": "REAL_OWN_TLS_H11_HTTPX_PAIRED_PAGE_NO_NATIVE_ROOT_OR_TARGET",
+ "created": true,
+ "owned_frozen_removed": true,
+ "exit": 1,
+ "receipt": {
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P6-PORTAL-RESTART-A391-X86-20261126",
+  "label": "DIAG-P6-PORTAL-RESTART-A391-X86-20261126",
+  "command": [
+   "scripts/linux_gate.py",
+   "pytest",
+   "--leg",
+   "B",
+   "--label",
+   "DIAG-P6-PORTAL-RESTART-A391-X86-20261126",
+   "--",
+   "-s",
+   "tests/unit/dash/test_http_trade.py::test_native_httpx_paired_trade_sequence_over_real_tls_h11"
+  ],
+  "before": {
+   "utc": "2026-11-25T22:46:06Z",
+   "head": "a3913d6c2a759a9c7f1261654d1508a212279ba0",
+   "tree": "28d50dc9b9070635f96fd6a61bd9fb9200ed69ea",
+   "detached": true,
+   "status_porcelain": [],
+   "tracked_files": 2895,
+   "tracked_index_sha256": "b6192b6cab351fd033bba07e1aa800531fd5e6e570c53f8a5624413b1e23a6db"
+  },
+  "after": {
+   "utc": "2026-11-25T22:48:01Z",
+   "head": "a3913d6c2a759a9c7f1261654d1508a212279ba0",
+   "tree": "28d50dc9b9070635f96fd6a61bd9fb9200ed69ea",
+   "detached": true,
+   "status_porcelain": [],
+   "tracked_files": 2895,
+   "tracked_index_sha256": "b6192b6cab351fd033bba07e1aa800531fd5e6e570c53f8a5624413b1e23a6db"
+  },
+  "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+  "state": "TERMINAL",
+  "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+  "exit": 1,
+  "result_lines": [
+   "RED DIAG-P6-PORTAL-RESTART-A391-X86-20261126: pytest-B: 3 finding(s)"
+  ],
+  "worktree_lock": "locked",
+  "child_pid": 278684
+ },
+ "after": {
+  "utc": "2026-11-25T22:48:04Z",
+  "head": "a3913d6c2a759a9c7f1261654d1508a212279ba0",
+  "tree": "28d50dc9b9070635f96fd6a61bd9fb9200ed69ea",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2895,
+  "tracked_index_sha256": "b6192b6cab351fd033bba07e1aa800531fd5e6e570c53f8a5624413b1e23a6db"
+ },
+ "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P6-PORTAL-RESTART-A391-X86-20261126.zip",
+ "archive_sha256": "498442c3cef4b16445a17f7e07bc3cac6b0e5bf659f2155cfce2a12902549e4b",
+ "archive_members": 8
+}

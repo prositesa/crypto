@@ -1,0 +1,14 @@
+STRICT-PROJECTION-HELPER-SHA256 88a43925104dd7a1b6b1494a8f3afded66164623f836db9a13348ab82a6a6210
+SELF-ORACLE-HELPER-SHA256 5aff8559cd87590efde3e560037cbec1d1a07af75e038e86ea2b70b329d54585
+base aac99c98808153600eaa330195478700c9e1ef5e merge-base aac99c988, HEAD 5097539a1, 5 changed files (2 .py)
+MYPY-COMPLETE-REPORT C:\Users\NSDAA\CRYPTO\.cache\integration\pregate-reports\mypy-5097539a1f-lgwc__6f
+FENCE-GUARD-SHIM 0 (merge-base 0)
+FENCE-GUARD GREEN net_new=0 files_red=0 shim=0 (base 0) real=0 head=5097539a1f
+note: a changed product file is named in tests/hardening: run it (lesson 2)
+PREGATE-AFFECTED ["tests/architecture", "tests/hardening", "tests/unit/paper/test_financial_root.py", "tests/unit/paper/test_financial_schema_adapters.py", "tests/unit/paper/test_gap_matching.py", "tests/unit/paper/test_gap_provenance.py", "tests/unit/paper/test_market.py", "tests/unit/paper/test_native_flat_pool.py", "tests/unit/risk/test_paper_native_boundaries.py", "tests/unit/risk/test_paper_native_context.py", "tests/unit/risk/test_paper_native_inputs.py", "tests/unit/service/test_paper_profiles.py", "tests/unit/sim", "tests/unit/store/test_paper_primary_effect_completion_v2.py", "tests/unit/store/test_paper_protection_checkpoint.py"]
+PREGATE-LEG-A []
+PREGATE GREEN (static). Focused legs (LEGENDARY-HOME-ROUTER-20261120), GREEN before any full gate:
+  (from a DEDICATED DETACHED worktree: git worktree add --detach <path> <sha>; lesson 73)
+  leg B on the 15 affected paths:
+  C:/Python314/python.exe -I _wf/claude-85437152/run_with_receipt.py <detached-worktree> PRE-<label>-B pytest --leg B --label PRE-<label>-B -- tests/architecture tests/hardening tests/unit/paper/test_financial_root.py tests/unit/paper/test_financial_schema_adapters.py tests/unit/paper/test_gap_matching.py tests/unit/paper/test_gap_provenance.py tests/unit/paper/test_market.py tests/unit/paper/test_native_flat_pool.py tests/unit/risk/test_paper_native_boundaries.py tests/unit/risk/test_paper_native_context.py tests/unit/risk/test_paper_native_inputs.py tests/unit/service/test_paper_profiles.py tests/unit/sim tests/unit/store/test_paper_primary_effect_completion_v2.py tests/unit/store/test_paper_protection_checkpoint.py
+  leg A: not needed (no ADDED text/file I/O line in a changed .py file that a test reaches)

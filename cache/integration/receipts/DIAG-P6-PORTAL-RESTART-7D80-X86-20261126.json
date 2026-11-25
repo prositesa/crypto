@@ -1,0 +1,42 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P6-PORTAL-RESTART-7D80-X86-20261126",
+ "label": "DIAG-P6-PORTAL-RESTART-7D80-X86-20261126",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "DIAG-P6-PORTAL-RESTART-7D80-X86-20261126",
+  "--",
+  "-s",
+  "tests/unit/dash/test_http_trade.py::test_native_httpx_paired_trade_sequence_over_real_tls_h11"
+ ],
+ "before": {
+  "utc": "2026-11-25T22:52:35Z",
+  "head": "7d8090e4af92fb23262c20f9e1e78fadfa822c95",
+  "tree": "aac9941a54f87e6ee7409a1595e9d6c60e09273d",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2895,
+  "tracked_index_sha256": "22e2c489ab2c49b0867ccc6f9553a7de3432076250a29d4511ce31ff007176b6"
+ },
+ "after": {
+  "utc": "2026-11-25T22:54:34Z",
+  "head": "7d8090e4af92fb23262c20f9e1e78fadfa822c95",
+  "tree": "aac9941a54f87e6ee7409a1595e9d6c60e09273d",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2895,
+  "tracked_index_sha256": "22e2c489ab2c49b0867ccc6f9553a7de3432076250a29d4511ce31ff007176b6"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 0,
+ "result_lines": [
+  "GREEN DIAG-P6-PORTAL-RESTART-7D80-X86-20261126: pytest-B"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 125652
+}

@@ -1,0 +1,11 @@
+--- a/src/trader/store/repos/paper_risk.py
++++ b/src/trader/store/repos/paper_risk.py
+@@ -2789,7 +2789,7 @@
+         if (
+             parent.operation != "ECONOMIC"
+             or original_cut.policy_sha256 != cut.policy_sha256
+-            or economic_saved.transition.operation not in {"SUBMIT_ORDER", "MARKET"}
++            or economic_saved.transition.operation not in {"SUBMIT_ORDER", "MARKET", "CANCEL_ORDER"}
+             or economic_saved.transition.scope != observed_saved.transition.scope
+             or origin["economic_event_id"] != economic.event_id
+             or origin["economic_audit_sequence"] != economic.audit_sequence

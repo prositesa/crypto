@@ -1,0 +1,44 @@
+[
+  {
+    "path": "src/trader/sys/service/paper_financial_source.py",
+    "sha256": "b010f046a1bacd2256b0e1e48611708c1967da599b67068a389aa52be5a6f566",
+    "contract": "primary_observation_capture selects exactly one actual SENT PRIMARY by real OrderEvent client/key/scope. Anchor fields come directly from completed.physical.source/publication and the actual received.saved sequence/hash/complete event window.",
+    "unchanged": true
+  },
+  {
+    "path": "src/trader/risk/native_paper.py",
+    "sha256": "f294403c478502bceee5e517936e5a4e8480afd6fd36b282759005da3a498780",
+    "contract": "Existing _primary_observed_data/prepare_native_paper_observed accept actual STREAM OrderEvidence for the original PAPER PRIMARY, retain E2/H1/effects/clock/ledger checks and original terminal CANCELED handling; no producer restriction to SUBMIT_ORDER/MARKET requires changing.",
+    "unchanged": true
+  },
+  {
+    "path": "src/trader/store/repos/paper.py",
+    "sha256": "2de72da70ddf66c95768b98d2b2c3758a5638a53f4b9aba8ccaebf705d6f1465",
+    "contract": "_primary_economic_saved resolves exactly one actual Saved from the actual economic publication/audit transition; _primary_observed_saved resolves actual scoped transition ancestry. Original observed publisher/FULL/predecessor/currentness/retirement is unchanged.",
+    "unchanged": true
+  },
+  {
+    "path": "src/trader/sys/service/paper_entry_cancel.py",
+    "sha256": "14abd21af3940cce3fd3e2ee555f535251b7ae5af19e7d7be28b53ebf94301ba",
+    "contract": "Real CANCEL_ENTRY targets the original own client/order/scope, original SYSTEM/economic FULL, same deadline, actual retained result and terminal QUERY; no accepted-request reservation release.",
+    "unchanged": true
+  },
+  {
+    "path": "src/trader/adapters/paper/venue.py",
+    "sha256": "03b502bb80feda469adf8d5027d04e45b1492f86be863bba04bfc0876a353c17",
+    "contract": "Original cancel_order writes actual CANCEL_ORDER through Source and existing _persist; generated OrderEvent still carries the original entry client/order identity.",
+    "unchanged": true
+  },
+  {
+    "path": "src/trader_domain/venue_core.py",
+    "sha256": "70aacbbf168b8adbe0c5ef023ff20867664646c563249ba8fd0e256020ab0d0c",
+    "contract": "Previous frame-free cancel chronology source remains byte-held; no matching/frame/clock guard changes.",
+    "unchanged": true
+  },
+  {
+    "path": "tests/sim/test_campaign_ex.py",
+    "sha256": "774025c19a2d1c1936f6b511bbb020b08530a5d965b61f6ad7b79b60ab527036",
+    "contract": "Original EX18 actual canceled order, exactly one canonical CANCEL_ENTRY, flat/effects/audit assertions remain the regression; no mirror test added.",
+    "unchanged": true
+  }
+]

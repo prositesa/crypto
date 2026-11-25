@@ -1,0 +1,429 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/sim/test_campaign_ex.py::test_ex_t18_closed_market_gate_cancels_own_resting_entry_by_id
+F                                                                        [100%]
+=================================== FAILURES ===================================
+________ test_ex_t18_closed_market_gate_cancels_own_resting_entry_by_id ________
+  + Exception Group Traceback (most recent call last):
+  |   File "/work/src/trader/sys/service/paper_service.py", line 608, in _close_service_execution
+  |     errors.extend(await execution.drain())
+  |                   ^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/work/src/trader/sys/service/paper_execution.py", line 621, in drain
+  |     return await asyncio.shield(closing)
+  |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/work/src/trader/sys/service/paper_execution.py", line 649, in _close
+  |     raise BaseExceptionGroup(
+  |         "PAPER execution physical retirement held", [*errors, failure]
+  |     ) from None
+  | ExceptionGroup: PAPER execution physical retirement held (2 sub-exceptions)
+  +-+---------------- 1 ----------------
+    | Traceback (most recent call last):
+    |   File "/work/src/trader/sys/service/paper_execution.py", line 437, in _market_events
+    |     await self._observe_market(self._clock.monotonic_ns() + self._wait_ns)
+    |   File "/work/src/trader/sys/service/paper_execution.py", line 451, in _observe_market
+    |     await paper_entry_cancel.cancel_closed_entries(
+    |         self._records, self._financial, self._hub, deadline_ns=deadline_ns
+    |     )
+    |   File "/work/src/trader/sys/service/paper_entry_cancel.py", line 168, in cancel_closed_entries
+    |     await _cancel_one(stage)
+    |   File "/work/src/trader/sys/service/paper_entry_cancel.py", line 201, in _cancel_one
+    |     actor.enter_entry_cancel_outcome(engine)
+    |     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^
+    |   File "/work/src/trader/sys/service/paper_order_records.py", line 274, in enter_entry_cancel_outcome
+    |     owner = _owned(self)
+    |   File "/work/src/trader/sys/service/paper_order_records.py", line 623, in _owned
+    |     owner.runtime.require_started_repository()
+    |     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+    |   File "/work/src/trader/sys/service/paper_runtime.py", line 218, in require_started_repository
+    |     self.require_current_metadata()
+    |     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+    |   File "/work/src/trader/sys/service/paper_runtime.py", line 187, in require_current_metadata
+    |     raise RuntimeError("PAPER_RUNTIME_LIFETIME_CHANGED")
+    | RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED
+    +---------------- 2 ----------------
+    | Traceback (most recent call last):
+    |   File "/work/src/trader/sys/service/paper_execution.py", line 646, in _close
+    |     await self._financial.quiesce_economic()
+    |   File "/work/src/trader/sys/service/paper_financial_source.py", line 5877, in quiesce_economic
+    |     raise NativePaperFinancialUnavailableError("PAPER_ECONOMIC_UNRETIRED_OPERATION_DEBT")
+    | trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_ECONOMIC_UNRETIRED_OPERATION_DEBT
+    +------------------------------------
+
+The above exception was the direct cause of the following exception:
+
+  + Exception Group Traceback (most recent call last):
+  |   File "/work/tests/sim/test_campaign_ex.py", line 100, in test_ex_t18_closed_market_gate_cancels_own_resting_entry_by_id
+  |     asyncio.run(scenario())
+  |     ~~~~~~~~~~~^^^^^^^^^^^^
+  |   File "/usr/local/lib/python3.14/asyncio/runners.py", line 205, in run
+  |     return runner.run(main)
+  |            ~~~~~~~~~~^^^^^^
+  |   File "/usr/local/lib/python3.14/asyncio/runners.py", line 128, in run
+  |     return self._loop.run_until_complete(task)
+  |            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  |   File "/usr/local/lib/python3.14/asyncio/base_events.py", line 720, in run_until_complete
+  |     return future.result()
+  |            ~~~~~~~~~~~~~^^
+  |   File "/work/tests/sim/test_campaign_ex.py", line 67, in scenario
+  |     async with started(actual.initial, monkeypatch, exchange=actual.exchange) as case:
+  |                ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/usr/local/lib/python3.14/contextlib.py", line 235, in __aexit__
+  |     await self.gen.athrow(value)
+  |   File "/work/tests/sim/campaign_support.py", line 200, in started
+  |     async with full_cases._default_runtime(initial, monkeypatch) as (bootstrap, _public):
+  |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/usr/local/lib/python3.14/contextlib.py", line 235, in __aexit__
+  |     await self.gen.athrow(value)
+  |   File "/work/tests/unit/service/test_default_paper_full_path.py", line 170, in _default_runtime
+  |     await context.__aexit__(None, None, None)
+  |   File "/usr/local/lib/python3.14/contextlib.py", line 221, in __aexit__
+  |     await anext(self.gen)
+  |   File "/work/src/trader/sys/service/execution_bootstrap.py", line 721, in runtime
+  |     await self.reap()
+  |   File "/work/src/trader/sys/service/execution_bootstrap.py", line 880, in reap
+  |     await asyncio.shield(self._reaping)
+  |   File "/work/src/trader/sys/service/execution_bootstrap.py", line 846, in _reap
+  |     cancelled_start = await self._retire_paper()
+  |                       ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/work/src/trader/sys/service/execution_bootstrap.py", line 458, in _retire_paper
+  |     await asyncio.shield(self._paper_close)
+  |   File "/work/src/trader/sys/service/paper_service.py", line 512, in close
+  |     await asyncio.shield(self._retirement)
+  |   File "/work/src/trader/sys/service/paper_service.py", line 468, in _close
+  |     await _close_service_execution(self, errors)
+  |   File "/work/src/trader/sys/service/paper_service.py", line 611, in _close_service_execution
+  |     raise BaseExceptionGroup("PAPER execution retirement unconfirmed", errors) from failure
+  | ExceptionGroup: PAPER execution retirement unconfirmed (1 sub-exception)
+  +-+---------------- 1 ----------------
+    | Exception Group Traceback (most recent call last):
+    |   File "/work/src/trader/sys/service/paper_service.py", line 608, in _close_service_execution
+    |     errors.extend(await execution.drain())
+    |                   ^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/work/src/trader/sys/service/paper_execution.py", line 621, in drain
+    |     return await asyncio.shield(closing)
+    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/work/src/trader/sys/service/paper_execution.py", line 649, in _close
+    |     raise BaseExceptionGroup(
+    |         "PAPER execution physical retirement held", [*errors, failure]
+    |     ) from None
+    | ExceptionGroup: PAPER execution physical retirement held (2 sub-exceptions)
+    +-+---------------- 1 ----------------
+      | Traceback (most recent call last):
+      |   File "/work/src/trader/sys/service/paper_execution.py", line 437, in _market_events
+      |     await self._observe_market(self._clock.monotonic_ns() + self._wait_ns)
+      |   File "/work/src/trader/sys/service/paper_execution.py", line 451, in _observe_market
+      |     await paper_entry_cancel.cancel_closed_entries(
+      |         self._records, self._financial, self._hub, deadline_ns=deadline_ns
+      |     )
+      |   File "/work/src/trader/sys/service/paper_entry_cancel.py", line 168, in cancel_closed_entries
+      |     await _cancel_one(stage)
+      |   File "/work/src/trader/sys/service/paper_entry_cancel.py", line 201, in _cancel_one
+      |     actor.enter_entry_cancel_outcome(engine)
+      |     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^
+      |   File "/work/src/trader/sys/service/paper_order_records.py", line 274, in enter_entry_cancel_outcome
+      |     owner = _owned(self)
+      |   File "/work/src/trader/sys/service/paper_order_records.py", line 623, in _owned
+      |     owner.runtime.require_started_repository()
+      |     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+      |   File "/work/src/trader/sys/service/paper_runtime.py", line 218, in require_started_repository
+      |     self.require_current_metadata()
+      |     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+      |   File "/work/src/trader/sys/service/paper_runtime.py", line 187, in require_current_metadata
+      |     raise RuntimeError("PAPER_RUNTIME_LIFETIME_CHANGED")
+      | RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED
+      +---------------- 2 ----------------
+      | Traceback (most recent call last):
+      |   File "/work/src/trader/sys/service/paper_execution.py", line 646, in _close
+      |     await self._financial.quiesce_economic()
+      |   File "/work/src/trader/sys/service/paper_financial_source.py", line 5877, in quiesce_economic
+      |     raise NativePaperFinancialUnavailableError("PAPER_ECONOMIC_UNRETIRED_OPERATION_DEBT")
+      | trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_ECONOMIC_UNRETIRED_OPERATION_DEBT
+      +------------------------------------
+
+The above exception was the direct cause of the following exception:
+  + Exception Group Traceback (most recent call last):
+  |   File "/work/src/trader/sys/service/paper_service.py", line 608, in _close_service_execution
+  |     errors.extend(await execution.drain())
+  |                   ^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/work/src/trader/sys/service/paper_execution.py", line 621, in drain
+  |     return await asyncio.shield(closing)
+  |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/work/src/trader/sys/service/paper_execution.py", line 649, in _close
+  |     raise BaseExceptionGroup(
+  |         "PAPER execution physical retirement held", [*errors, failure]
+  |     ) from None
+  | ExceptionGroup: PAPER execution physical retirement held (2 sub-exceptions)
+  +-+---------------- 1 ----------------
+    | Traceback (most recent call last):
+    |   File "/work/src/trader/sys/service/paper_execution.py", line 437, in _market_events
+    |     await self._observe_market(self._clock.monotonic_ns() + self._wait_ns)
+    |   File "/work/src/trader/sys/service/paper_execution.py", line 451, in _observe_market
+    |     await paper_entry_cancel.cancel_closed_entries(
+    |         self._records, self._financial, self._hub, deadline_ns=deadline_ns
+    |     )
+    |   File "/work/src/trader/sys/service/paper_entry_cancel.py", line 168, in cancel_closed_entries
+    |     await _cancel_one(stage)
+    |   File "/work/src/trader/sys/service/paper_entry_cancel.py", line 201, in _cancel_one
+    |     actor.enter_entry_cancel_outcome(engine)
+    |     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^
+    |   File "/work/src/trader/sys/service/paper_order_records.py", line 274, in enter_entry_cancel_outcome
+    |     owner = _owned(self)
+    |   File "/work/src/trader/sys/service/paper_order_records.py", line 623, in _owned
+    |     owner.runtime.require_started_repository()
+    |     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+    |   File "/work/src/trader/sys/service/paper_runtime.py", line 218, in require_started_repository
+    |     self.require_current_metadata()
+    |     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+    |   File "/work/src/trader/sys/service/paper_runtime.py", line 187, in require_current_metadata
+    |     raise RuntimeError("PAPER_RUNTIME_LIFETIME_CHANGED")
+    | RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED
+    +---------------- 2 ----------------
+    | Traceback (most recent call last):
+    |   File "/work/src/trader/sys/service/paper_execution.py", line 646, in _close
+    |     await self._financial.quiesce_economic()
+    |   File "/work/src/trader/sys/service/paper_financial_source.py", line 5877, in quiesce_economic
+    |     raise NativePaperFinancialUnavailableError("PAPER_ECONOMIC_UNRETIRED_OPERATION_DEBT")
+    | trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_ECONOMIC_UNRETIRED_OPERATION_DEBT
+    +------------------------------------
+
+The above exception was the direct cause of the following exception:
+
+  + Exception Group Traceback (most recent call last):
+  |   File "/work/tests/sim/test_campaign_ex.py", line 100, in test_ex_t18_closed_market_gate_cancels_own_resting_entry_by_id
+  |     asyncio.run(scenario())
+  |     ~~~~~~~~~~~^^^^^^^^^^^^
+  |   File "/usr/local/lib/python3.14/asyncio/runners.py", line 205, in run
+  |     return runner.run(main)
+  |            ~~~~~~~~~~^^^^^^
+  |   File "/usr/local/lib/python3.14/asyncio/runners.py", line 128, in run
+  |     return self._loop.run_until_complete(task)
+  |            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  |   File "/usr/local/lib/python3.14/asyncio/base_events.py", line 720, in run_until_complete
+  |     return future.result()
+  |            ~~~~~~~~~~~~~^^
+  |   File "/work/tests/sim/test_campaign_ex.py", line 67, in scenario
+  |     async with started(actual.initial, monkeypatch, exchange=actual.exchange) as case:
+  |                ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/usr/local/lib/python3.14/contextlib.py", line 235, in __aexit__
+  |     await self.gen.athrow(value)
+  |   File "/work/tests/sim/campaign_support.py", line 200, in started
+  |     async with full_cases._default_runtime(initial, monkeypatch) as (bootstrap, _public):
+  |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/usr/local/lib/python3.14/contextlib.py", line 235, in __aexit__
+  |     await self.gen.athrow(value)
+  |   File "/work/tests/unit/service/test_default_paper_full_path.py", line 170, in _default_runtime
+  |     await context.__aexit__(None, None, None)
+  |   File "/usr/local/lib/python3.14/contextlib.py", line 221, in __aexit__
+  |     await anext(self.gen)
+  |   File "/work/src/trader/sys/service/execution_bootstrap.py", line 721, in runtime
+  |     await self.reap()
+  |   File "/work/src/trader/sys/service/execution_bootstrap.py", line 880, in reap
+  |     await asyncio.shield(self._reaping)
+  |   File "/work/src/trader/sys/service/execution_bootstrap.py", line 846, in _reap
+  |     cancelled_start = await self._retire_paper()
+  |                       ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/work/src/trader/sys/service/execution_bootstrap.py", line 458, in _retire_paper
+  |     await asyncio.shield(self._paper_close)
+  |   File "/work/src/trader/sys/service/paper_service.py", line 512, in close
+  |     await asyncio.shield(self._retirement)
+  |   File "/work/src/trader/sys/service/paper_service.py", line 468, in _close
+  |     await _close_service_execution(self, errors)
+  |   File "/work/src/trader/sys/service/paper_service.py", line 611, in _close_service_execution
+  |     raise BaseExceptionGroup("PAPER execution retirement unconfirmed", errors) from failure
+  | ExceptionGroup: PAPER execution retirement unconfirmed (1 sub-exception)
+  +-+---------------- 1 ----------------
+    | Exception Group Traceback (most recent call last):
+    |   File "/work/src/trader/sys/service/paper_service.py", line 608, in _close_service_execution
+    |     errors.extend(await execution.drain())
+    |                   ^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/work/src/trader/sys/service/paper_execution.py", line 621, in drain
+    |     return await asyncio.shield(closing)
+    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/work/src/trader/sys/service/paper_execution.py", line 649, in _close
+    |     raise BaseExceptionGroup(
+    |         "PAPER execution physical retirement held", [*errors, failure]
+    |     ) from None
+    | ExceptionGroup: PAPER execution physical retirement held (2 sub-exceptions)
+    +-+---------------- 1 ----------------
+      | Traceback (most recent call last):
+      |   File "/work/src/trader/sys/service/paper_execution.py", line 437, in _market_events
+      |     await self._observe_market(self._clock.monotonic_ns() + self._wait_ns)
+      |   File "/work/src/trader/sys/service/paper_execution.py", line 451, in _observe_market
+      |     await paper_entry_cancel.cancel_closed_entries(
+      |         self._records, self._financial, self._hub, deadline_ns=deadline_ns
+      |     )
+      |   File "/work/src/trader/sys/service/paper_entry_cancel.py", line 168, in cancel_closed_entries
+      |     await _cancel_one(stage)
+      |   File "/work/src/trader/sys/service/paper_entry_cancel.py", line 201, in _cancel_one
+      |     actor.enter_entry_cancel_outcome(engine)
+      |     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^
+      |   File "/work/src/trader/sys/service/paper_order_records.py", line 274, in enter_entry_cancel_outcome
+      |     owner = _owned(self)
+      |   File "/work/src/trader/sys/service/paper_order_records.py", line 623, in _owned
+      |     owner.runtime.require_started_repository()
+      |     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+      |   File "/work/src/trader/sys/service/paper_runtime.py", line 218, in require_started_repository
+      |     self.require_current_metadata()
+      |     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+      |   File "/work/src/trader/sys/service/paper_runtime.py", line 187, in require_current_metadata
+      |     raise RuntimeError("PAPER_RUNTIME_LIFETIME_CHANGED")
+      | RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED
+      +---------------- 2 ----------------
+      | Traceback (most recent call last):
+      |   File "/work/src/trader/sys/service/paper_execution.py", line 646, in _close
+      |     await self._financial.quiesce_economic()
+      |   File "/work/src/trader/sys/service/paper_financial_source.py", line 5877, in quiesce_economic
+      |     raise NativePaperFinancialUnavailableError("PAPER_ECONOMIC_UNRETIRED_OPERATION_DEBT")
+      | trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_ECONOMIC_UNRETIRED_OPERATION_DEBT
+      +------------------------------------
+----------------------------- Captured stderr call -----------------------------
+Traceback (most recent call last):
+  File "/work/tests/sim/campaign_support.py", line 95, in observed_write
+    return await original_write(writes, operation, token, command, deadline_ns)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/src/trader/execution/dispatch.py", line 243, in _write
+    return await writes.cancel_order(token, command, deadline_ns=deadline_ns)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/src/trader/adapters/paper/venue.py", line 1191, in cancel_order
+    await methods["submit_protection"](
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        source, self, token, request, deadline_ns=deadline_ns
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ),
+    ^
+  File "/work/src/trader/sys/service/paper_financial_source.py", line 2605, in submit_protection
+    return await paper_entry_cancel.submit_economic(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        self, venue, token, request, deadline_ns=deadline_ns
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/work/src/trader/sys/service/paper_entry_cancel.py", line 616, in submit_economic
+    return await _observe_protection_operation(operation, retained)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/src/trader/sys/service/paper_protection_source.py", line 657, in _observe_protection_operation
+    raise outcome.error
+  File "/work/src/trader/sys/service/paper_financial_source.py", line 4043, in _run_economic
+    await self._complete_primary_observed(operation, outcome.value)
+  File "/work/src/trader/sys/service/paper_financial_source.py", line 3882, in _complete_primary_observed
+    await self._observe_reception(completed, received)
+  File "/work/src/trader/sys/service/paper_financial_source.py", line 3793, in _observe_reception
+    applied = await repository.commit_primary_observed_async(received)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/src/trader/risk/native_paper.py", line 4000, in commit_primary_observed_async
+    result = await publisher._publish(work)  # noqa: SLF001 -- Existing retained native publication job.
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/src/trader/sys/service/paper_runtime.py", line 567, in _publish
+    result = await self._observe(
+             ^^^^^^^^^^^^^^^^^^^^
+    ...<7 lines>...
+    )
+    ^
+  File "/work/src/trader/sys/service/paper_runtime.py", line 479, in _observe
+    raise outcome.error  # noqa: TRY301 -- Keep original exception and owned failure/retirement boundary.
+    ^^^^^^^^^^^^^^^^^^^
+  File "/work/src/trader/sys/service/paper_runtime.py", line 552, in _run
+    return _Outcome(value=operation())
+                          ~~~~~~~~~^^
+  File "/work/src/trader/sys/service/paper_runtime.py", line 568, in <lambda>
+    lambda: backend.publish(work),
+            ~~~~~~~~~~~~~~~^^^^^^
+  File "/work/src/trader/risk/native_paper.py", line 2668, in publish
+    result = self._publish(work)
+  File "/work/src/trader/store/repos/paper.py", line 2203, in _publish_native_decision
+    journal_result = self._publish_native_journal(work)
+  File "/work/src/trader/store/repos/paper.py", line 1534, in _publish_native_journal
+    return self._publish_native_primary_observed(work, captured)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "/work/src/trader/store/repos/paper.py", line 1980, in _publish_native_primary_observed
+    result = owner.call(_in_job_scope(publish))
+  File "/work/src/trader/store/writer_thread.py", line 323, in call
+    return future.result(timeout=None if wait_timeout_ms is None else wait_timeout_ms / 1000)
+           ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/concurrent/futures/_base.py", line 454, in result
+    return self.__get_result()
+           ~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.14/concurrent/futures/_base.py", line 396, in __get_result
+    raise self._exception
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 86, in run
+    result = ctx.run(self.task)
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 73, in run
+    return fn(*args, **kwargs)
+  File "/work/src/trader/store/writer_thread.py", line 146, in _admitted_work
+    return self._work(operation)
+           ~~~~~~~~~~^^^^^^^^^^^
+  File "/work/src/trader/store/writer_thread.py", line 127, in _work
+    return operation(self._writer)
+  File "/work/src/trader/store/repos/paper.py", line 233, in job
+    return read(writer)
+  File "/work/src/trader/store/repos/paper.py", line 1914, in publish
+    publication_id = journal.publish_pending(
+        writer,
+    ...<3 lines>...
+        observed_saved=observed_saved,
+    )
+  File "/work/src/trader/store/repos/paper_risk.py", line 2626, in publish_pending
+    self._check_primary_observed_economic(
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        writer, checked, cut, economic_saved, observed_saved
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/work/src/trader/store/repos/paper_risk.py", line 2806, in _check_primary_observed_economic
+    raise AuditIntegrityError("PAPER_PRIMARY_ACTUAL_ECONOMIC_SAVED_JOIN_CHANGED")
+trader.store.audit_db.AuditIntegrityError: PAPER_PRIMARY_ACTUAL_ECONOMIC_SAVED_JOIN_CHANGED
+Traceback (most recent call last):
+  File "/work/tests/sim/campaign_support.py", line 496, in wait_entry_canceled
+    await events.get()
+  File "/work/src/trader/marketdata/events.py", line 207, in get
+    return await self._feed.get()
+           ^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/src/trader/marketdata/feeds.py", line 291, in get
+    await waiter
+asyncio.exceptions.CancelledError
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/work/tests/sim/campaign_support.py", line 210, in started
+    yield Campaign(initial, bootstrap, service, execution, runtime)
+  File "/work/tests/sim/test_campaign_ex.py", line 74, in scenario
+    await wait_entry_canceled(case, entry, events, deadline)
+  File "/work/tests/sim/campaign_support.py", line 487, in wait_entry_canceled
+    async with asyncio.timeout((deadline_ns - clock.monotonic_ns()) / NS_PER_S):
+               ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/asyncio/timeouts.py", line 115, in __aexit__
+    raise TimeoutError from exc_val
+TimeoutError
+Traceback (most recent call last):
+  File "/work/src/trader/sys/service/paper_execution.py", line 437, in _market_events
+    await self._observe_market(self._clock.monotonic_ns() + self._wait_ns)
+  File "/work/src/trader/sys/service/paper_execution.py", line 451, in _observe_market
+    await paper_entry_cancel.cancel_closed_entries(
+        self._records, self._financial, self._hub, deadline_ns=deadline_ns
+    )
+  File "/work/src/trader/sys/service/paper_entry_cancel.py", line 168, in cancel_closed_entries
+    await _cancel_one(stage)
+  File "/work/src/trader/sys/service/paper_entry_cancel.py", line 201, in _cancel_one
+    actor.enter_entry_cancel_outcome(engine)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^
+  File "/work/src/trader/sys/service/paper_order_records.py", line 274, in enter_entry_cancel_outcome
+    owner = _owned(self)
+  File "/work/src/trader/sys/service/paper_order_records.py", line 623, in _owned
+    owner.runtime.require_started_repository()
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/work/src/trader/sys/service/paper_runtime.py", line 218, in require_started_repository
+    self.require_current_metadata()
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/work/src/trader/sys/service/paper_runtime.py", line 187, in require_current_metadata
+    raise RuntimeError("PAPER_RUNTIME_LIFETIME_CHANGED")
+RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED
+=========================== short test summary info ============================
+FAILED tests/sim/test_campaign_ex.py::test_ex_t18_closed_market_gate_cancels_own_resting_entry_by_id
+1 failed in 57.23s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-25T22:25:51.246960+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 316560, "steps": {"snapshot": {"exit": 0, "seconds": 78.1, "tail": "{\"files\": 2729, \"directories\": 206, \"skipped\": 0}", "files": 2729, "directories": 206, "skipped": 0}, "install": {"exit": 0, "seconds": 2.2, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 59.7, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/sim/test_campaign_ex.py::test_ex_t18_closed_market_gate_cancels_own_resting_entry_by_id", "kind": "failed", "fingerprint": "56333323ab39cbeff7128d13515162380e2fe060fcb9326aed14adbd11125ccb", "lines": ["+ Exception Group Traceback (most recent call last):", "  |   File \"/work/src/trader/sys/service/paper_service.py\", line N, in _close_service_execution", "  |     errors.extend(await execution.drain())", "  |                   ^^^^^^^^^^^^^^^^^^^^^^^", "  |   File \"/work/src/trader/sys/service/paper_execution.py\", line N, in drain", "  |     return await asyncio.shield(closing)", "  |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "  |   File \"/work/src/trader/sys/service/paper_execution.py\", line N, in _close", "  |     raise BaseExceptionGroup(", "  |         \"PAPER execution physical retirement held\", [*errors, failure]", "  |     ) from None", "  | ExceptionGroup: PAPER execution physical retirement held (2 sub-exceptions)", "  +-+---------------- 1 ----------------", "    | Traceback (most recent call last):", "    |   File \"/work/src/trader/sys/service/paper_execution.py\", line N, in _market_events", "    |     await self._observe_market(self._clock.monotonic_ns() + self._wait_ns)", "    |   File \"/work/src/trader/sys/service/paper_execution.py\", line N, in _observe_market", "    |     await paper_entry_cancel.cancel_closed_entries(", "    |         self._records, self._financial, self._hub, deadline_ns=deadline_ns", "    |     )", "    |   File \"/work/src/trader/sys/service/paper_entry_cancel.py\", line N, in cancel_closed_entries", "    |     await _cancel_one(stage)", "    |   File \"/work/src/trader/sys/service/paper_entry_cancel.py\", line N, in _cancel_one", "    |     actor.enter_entry_cancel_outcome(engine)", "    |     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^", "    |   File \"/work/src/trader/sys/service/paper_order_records.py\", line N, in enter_entry_cancel_outcome", "    |     owner = _owned(self)", "    |   File \"/work/src/trader/sys/service/paper_order_records.py\", line N, in _owned", "    |     owner.runtime.require_started_repository()", "    |     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^", "    |   File \"/work/src/trader/sys/service/paper_runtime.py\", line N, in require_started_repository", "    |     self.require_current_metadata()", "    |     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^", "    |   File \"/work/src/trader/sys/service/paper_runtime.py\", line N, in require_current_metadata", "    |     raise RuntimeError(\"PAPER_RUNTIME_LIFETIME_CHANGED\")", "    | RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED", "    +---------------- 2 ----------------", "    | Traceback (most recent call last):", "    |   File \"/work/src/trader/sys/service/paper_execution.py\", line N, in _close", "    |     await self._financial.quiesce_economic()", "    |   File \"/work/src/trader/sys/service/paper_financial_source.py\", line N, in quiesce_economic", "    |     raise NativePaperFinancialUnavailableError(\"PAPER_ECONOMIC_UNRETIRED_OPERATION_DEBT\")", "    | trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_ECONOMIC_UNRETIRED_OPERATION_DEBT", "    +------------------------------------", "The above exception was the direct cause of the following exception:", "  + Exception Group Traceback (most recent call last):", "  |   File \"/work/tests/sim/test_campaign_ex.py\", line N, in test_ex_t18_closed_market_gate_cancels_own_resting_entry_by_id", "  |     asyncio.run(scenario())", "  |     ~~~~~~~~~~~^^^^^^^^^^^^", "  |   File \"/usr/local/lib/python3.14/asyncio/runners.py\", line N, in run", "  |     return runner.run(main)", "  |            ~~~~~~~~~~^^^^^^", "  |   File \"/usr/local/lib/python3.14/asyncio/runners.py\", line N, in run", "  |     return self._loop.run_until_complete(task)", "  |            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^", "  |   File \"/usr/local/lib/python3.14/asyncio/base_events.py\", line N, in run_until_complete", "  |     return future.result()", "  |            ~~~~~~~~~~~~~^^", "  |   File \"/work/tests/sim/test_campaign_ex.py\", line N, in scenario", "  |     async with started(actual.initial, monkeypatch, exchange=actual.exchange) as case:", "  |                ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "  |   File \"/usr/local/lib/python3.14/contextlib.py\", line N, in __aexit__", "  |     await self.gen.athrow(value)", "  |   File \"/work/tests/sim/campaign_support.py\", line N, in started", "  |     async with full_cases._default_runtime(initial, monkeypatch) as (bootstrap, _public):", "  |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^", "  |   File \"/usr/local/lib/python3.14/contextlib.py\", line N, in __aexit__", "  |     await self.gen.athrow(value)", "  |   File \"/work/tests/unit/service/test_default_paper_full_path.py\", line N, in _default_runtime", "  |     await context.__aexit__(None, None, None)", "  |   File \"/usr/local/lib/python3.14/contextlib.py\", line N, in __aexit__", "  |     await anext(self.gen)", "  |   File \"/work/src/trader/sys/service/execution_bootstrap.py\", line N, in runtime", "  |     await self.reap()", "  |   File \"/work/src/trader/sys/service/execution_bootstrap.py\", line N, in reap", "  |     await asyncio.shield(self._reaping)", "  |   File \"/work/src/trader/sys/service/execution_bootstrap.py\", line N, in _reap", "  |     cancelled_start = await self._retire_paper()", "  |                       ^^^^^^^^^^^^^^^^^^^^^^^^^^", "  |   File \"/work/src/trader/sys/service/execution_bootstrap.py\", line N, in _retire_paper"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through
+  - failed: tests/sim/test_campaign_ex.py::test_ex_t18_closed_market_gate_cancels_own_resting_entry_by_id
+RED DIAG-P5-CORE-CANCEL-509753-EX18-B: pytest-B: 3 finding(s)

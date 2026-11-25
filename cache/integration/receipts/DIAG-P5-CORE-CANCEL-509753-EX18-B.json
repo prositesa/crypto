@@ -1,0 +1,41 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P5-CORE-CANCEL-509753-EX18-B",
+ "label": "DIAG-P5-CORE-CANCEL-509753-EX18-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "DIAG-P5-CORE-CANCEL-509753-EX18-B",
+  "--",
+  "tests/sim/test_campaign_ex.py::test_ex_t18_closed_market_gate_cancels_own_resting_entry_by_id"
+ ],
+ "before": {
+  "utc": "2026-11-25T22:25:44Z",
+  "head": "5097539a1fcb21593d44a5d764289c2b93140140",
+  "tree": "49a4e2ea4f3e89ba28f1d45be937baa0b27b7829",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2728,
+  "tracked_index_sha256": "a613aa6a8a310b71086db9b8c9695d5a5dd0b8783dc252d65b6a834db77ad9ce"
+ },
+ "after": {
+  "utc": "2026-11-25T22:28:12Z",
+  "head": "5097539a1fcb21593d44a5d764289c2b93140140",
+  "tree": "49a4e2ea4f3e89ba28f1d45be937baa0b27b7829",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2728,
+  "tracked_index_sha256": "a613aa6a8a310b71086db9b8c9695d5a5dd0b8783dc252d65b6a834db77ad9ce"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 1,
+ "result_lines": [
+  "RED DIAG-P5-CORE-CANCEL-509753-EX18-B: pytest-B: 3 finding(s)"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 704888
+}

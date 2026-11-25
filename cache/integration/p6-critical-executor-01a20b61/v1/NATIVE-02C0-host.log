@@ -1,0 +1,62 @@
+-----------------------------
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/scratch/linux-gate-installed-role/DIAG-P6-CORE-PORTAL-02C0-TEST-20261126--role-bbf82b713a102d278a81950c5432e37f/source/work/scripts/linux_gate.py", line 12849, in <module>
+    raise SystemExit(main())
+                     ~~~~^^
+  File "/scratch/linux-gate-installed-role/DIAG-P6-CORE-PORTAL-02C0-TEST-20261126--role-bbf82b713a102d278a81950c5432e37f/source/work/scripts/linux_gate.py", line 12800, in main
+    return _dispatch(args)
+  File "/scratch/linux-gate-installed-role/DIAG-P6-CORE-PORTAL-02C0-TEST-20261126--role-bbf82b713a102d278a81950c5432e37f/source/work/scripts/linux_gate.py", line 12731, in _dispatch
+    return handler(args)
+  File "/scratch/linux-gate-installed-role/DIAG-P6-CORE-PORTAL-02C0-TEST-20261126--role-bbf82b713a102d278a81950c5432e37f/source/work/scripts/linux_gate.py", line 12708, in <lambda>
+    "router-role-inner": lambda args: router_role_inner_main(args.run),
+                                      ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "/scratch/linux-gate-installed-role/DIAG-P6-CORE-PORTAL-02C0-TEST-20261126--role-bbf82b713a102d278a81950c5432e37f/source/work/scripts/linux_gate.py", line 9436, in router_role_inner_main
+    report = _root_role_case(module, job.root_control, fence, scope)
+  File "/scratch/linux-gate-installed-role/DIAG-P6-CORE-PORTAL-02C0-TEST-20261126--role-bbf82b713a102d278a81950c5432e37f/source/work/scripts/linux_gate.py", line 9330, in _root_role_case
+    report = cast("dict[str, Any]", _trade_portal_control_module().run())
+                                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/scratch/linux-gate-installed-role/DIAG-P6-CORE-PORTAL-02C0-TEST-20261126--role-bbf82b713a102d278a81950c5432e37f/source/work/scripts/linux_trade_portal_control.py", line 1521, in run
+    window_report = _retire_graph(
+        custody,
+    ...<11 lines>...
+        default_layout=default_layout,
+    )
+  File "/scratch/linux-gate-installed-role/DIAG-P6-CORE-PORTAL-02C0-TEST-20261126--role-bbf82b713a102d278a81950c5432e37f/source/work/scripts/linux_trade_portal_control.py", line 1271, in _retire_graph
+    raise primary from BaseExceptionGroup("retirement", errors)
+  File "/scratch/linux-gate-installed-role/DIAG-P6-CORE-PORTAL-02C0-TEST-20261126--role-bbf82b713a102d278a81950c5432e37f/source/work/scripts/linux_trade_portal_control.py", line 1504, in run
+    require(custody._wait(pid, 3) == 0)  # noqa: SLF001 -- Original protected native FD/child/prefix custody primitive.
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/scratch/linux-gate-installed-role/DIAG-P6-CORE-PORTAL-02C0-TEST-20261126--role-bbf82b713a102d278a81950c5432e37f/source/work/scripts/linux_trade_portal_control.py", line 717, in require
+    raise RuntimeError("TRADE_PORTAL_NATIVE_REFUSED")
+RuntimeError: TRADE_PORTAL_NATIVE_REFUSED
+TRADE_PORTAL_RETIREMENT_UNCONFIRMED
+ControlError
+ROOT_ROLE_CLEANUP_UNCONFIRMED
+RECEIPT PROVEN_CLEAN_AND_UNCHANGED 02c0f397e DIAG-P6-CORE-PORTAL-02C0-TEST-20261126
+Traceback (most recent call last):
+  File "C:\Users\NSDAA\CRYPTO\.cache\integration\p6-source17-observations-01a20b61\v1\native-current\run_current_diagnostic.py", line 65, in <module>
+    main()
+    ~~~~^^
+  File "C:\Users\NSDAA\CRYPTO\.cache\integration\p6-source17-observations-01a20b61\v1\native-current\run_current_diagnostic.py", line 61, in main
+    print(json.dumps(run(args.label)))
+                     ~~~^^^^^^^^^^^^
+  File "C:\Users\NSDAA\CRYPTO\.cache\integration\p6-source17-observations-01a20b61\v1\native-current\run_current_diagnostic.py", line 40, in run
+    result: dict[str, object] = courier.run(
+                                ~~~~~~~~~~~^
+        q,
+        ^^
+    ...<4 lines>...
+        project_timing=adapter.project_timing,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\NSDAA\CRYPTO\.cache\integration\p6-default-native-control-01a20b61\v11-current-tls-preparation\native_courier.py", line 280, in run
+    raise primary
+  File "C:\Users\NSDAA\CRYPTO\.cache\integration\p6-default-native-control-01a20b61\v11-current-tls-preparation\native_courier.py", line 208, in run
+    raise RuntimeError(  # noqa: TRY301 -- Preserve actual receipt failure before later result I/O.
+        "Original receipt/Gate failed; preserve original raw receipt and stdout"
+    )
+RuntimeError: Original receipt/Gate failed; preserve original raw receipt and stdout

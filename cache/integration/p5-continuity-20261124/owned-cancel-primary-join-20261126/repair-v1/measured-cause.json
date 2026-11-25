@@ -1,0 +1,25 @@
+{
+  "decision": "D-P5-OWNED-CANCEL-PRIMARY-OBSERVATION-20261126",
+  "diagnostic": "DIAG-P5-CORE-CANCEL-509753-EX18-B; actual original EX18 RED59.7s, clean/owned frozen removed",
+  "archive_sha256": "414eec463f21db26b49b3727a5ed9628fc8a31ce16c49a76288bd192e6459571",
+  "stdout": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\DIAG-P5-CORE-CANCEL-509753-EX18-B.stdout.txt",
+    "sha256": "602b1deb53bab6485449f95f31879682e98d6f121ec9453e425dc554a6fceff6",
+    "character_start": 23599,
+    "character_end": 23690,
+    "excerpt": " = owner.call(_in_job_scope(publish))\n  File \"/work/src/trader/store/writer_thread.py\", line 323, in call\n    return future.result(timeout=None if wait_timeout_ms is None else wait_timeout_ms / 1000)\n           ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.14/concurrent/futures/_base.py\", line 454, in result\n    return self.__get_result()\n           ~~~~~~~~~~~~~~~~~^^\n  File \"/usr/local/lib/python3.14/concurrent/futures/_base.py\", line 396, in __get_result\n    raise self._exception\n  File \"/usr/local/lib/python3.14/concurrent/futures/thread.py\", line 86, in run\n    result = ctx.run(self.task)\n  File \"/usr/local/lib/python3.14/concurrent/futures/thread.py\", line 73, in run\n    return fn(*args, **kwargs)\n  File \"/work/src/trader/store/writer_thread.py\", line 146, in _admitted_work\n    return self._work(operation)\n           ~~~~~~~~~~^^^^^^^^^^^\n  File \"/work/src/trader/store/writer_thread.py\", line 127, in _work\n    return operation(self._writer)\n  File \"/work/src/trader/store/repos/paper.py\", line 233, in job\n    return read(writer)\n  File \"/work/src/trader/store/repos/paper.py\", line 1914, in publish\n    publication_id = journal.publish_pending(\n        writer,\n    ...<3 lines>...\n        observed_saved=observed_saved,\n    )\n  File \"/work/src/trader/store/repos/paper_risk.py\", line 2626, in publish_pending\n    self._check_primary_observed_economic(\n    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^\n        writer, checked, cut, economic_saved, observed_saved\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\n  File \"/work/src/trader/store/repos/paper_risk.py\", line 2806, in _check_primary_observed_economic\n    raise AuditIntegrityError(\"PAPER_PRIMARY_ACTUAL_ECONOMIC_SAVED_JOIN_CHANGED\")\ntrader.store.audit_db.AuditIntegrityError: PAPER_PRIMARY_ACTUAL_ECONOMIC_SAVED_JOIN_CHANGED"
+  },
+  "cause": "Actual canonical CANCEL_ORDER economic FULL reaches original PRIMARY event publication, but its saved-join operation set admits only SUBMIT_ORDER/MARKET. Add the missing existing operation while preserving all other required predicates.",
+  "held_predicates": [
+    "Actual Saved types and original Core projection",
+    "ECONOMIC parent and policy identity",
+    "Same actual scoped Saved objects",
+    "Economic event/audit/cut and transition hashes",
+    "Observed event/audit/sequence/hash",
+    "Whole event count and complete sequence digest",
+    "Original typed OrderEvent/evidence body and received/due chronology",
+    "Original observation prefix/fill ancestry",
+    "Original actual QUERY/whole V2 effect closure and physical retirement"
+  ],
+  "runtime": "UNRUN_BY_AUTHOR; Root owns original EX18 and same integrated review/tool-selected gates. Existing frozen509 B15 untouched."
+}

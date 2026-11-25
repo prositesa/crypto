@@ -1,0 +1,68 @@
+{
+  "format": "readonly.sync-lock.derived-progress.v1",
+  "observed_watcher_count_at_least": 2,
+  "watcher_window": [
+    {
+      "pid": 434008,
+      "elapsed_wall_seconds": 143.06533,
+      "CPU_seconds_delta": 1.875,
+      "read_transfer_bytes_delta": 2864,
+      "write_transfer_bytes_delta": 102,
+      "read_operations_delta": 224,
+      "write_operations_delta": 1
+    },
+    {
+      "pid": 464964,
+      "elapsed_wall_seconds": 143.06533,
+      "CPU_seconds_delta": 100.203125,
+      "read_transfer_bytes_delta": 0,
+      "write_transfer_bytes_delta": 667235517,
+      "read_operations_delta": 4,
+      "write_operations_delta": 3
+    }
+  ],
+  "new_holder_window": {
+    "pid": 377756,
+    "elapsed_wall_seconds": 122.907903,
+    "CPU_seconds_delta": 67.171875,
+    "read_transfer_bytes_delta": 0,
+    "write_transfer_bytes_delta": 0,
+    "actual_process_exists_both": true,
+    "purpose": "UNKNOWN: script/watch command booleans false, unavailable/wrapper cannot be distinguished"
+  },
+  "I_O_counter_limit": "Windows process transfer counters include file/pipe I/O; these are not physical disk writes or fsync proof",
+  "base_progress": {
+    "before_bytes": 657623465,
+    "after_bytes": 657105801,
+    "before_mtime": "2026-11-25T02:58:25.150025+00:00",
+    "after_mtime": "2026-11-25T03:14:59.466422+00:00",
+    "base_content_read": false
+  },
+  "natural_lock_handover": {
+    "observed_before_pid": 464964,
+    "observed_after_pid": 377756,
+    "new_acquisition_mtime": "2026-11-25T03:16:30.431225+00:00",
+    "observation_after_utc": "2026-11-25T03:16:47.417375+00:00",
+    "old_round_completed_and_logged": 375,
+    "subagent_modified_lock": false
+  },
+  "partial_sync_only": {
+    "observed_round": 375,
+    "up": 251,
+    "down": 0,
+    "conflicts": 0,
+    "skipped": 52497,
+    "backup": 133,
+    "refused_local_deletions": 148515,
+    "no_allow_deletions_used_by_diagnosis": true
+  },
+  "not_proven": [
+    "exact current CPU-dominant stack/function",
+    "origin of second watcher",
+    "purpose of PID377756",
+    "current manifest auto_deploy setting",
+    "deployment readiness or a queued deployment retry",
+    "full mirror convergence"
+  ],
+  "classification": "ACTIVE_PROGRESS_AND_LONG_WHOLE_ROUND_CONTENTION; NOT_AGE_BASED_STALE; precise current phase boundedUNKNOWN"
+}

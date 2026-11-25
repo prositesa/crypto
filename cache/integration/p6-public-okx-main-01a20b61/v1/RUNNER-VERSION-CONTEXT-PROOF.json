@@ -1,0 +1,33 @@
+{
+  "status": "ACTUAL_RUNNER_LOCK_VERSION_CONTEXT_CHANGED_METADATA",
+  "inputs": [
+    {
+      "role": "qualified",
+      "head": "fcac7539efa78daa45496acdb9ef33e2c3c95783",
+      "declared_IMAGE_LOCKS": [
+        "requirements.lock",
+        "requirements-dev.lock"
+      ],
+      "AnyIO_pin_in_actual_runner_requirement": "4.15.1",
+      "declared_runner_key_metadata_recomputed_without_import": "trader-linux-test:c4c2f8cdce5c",
+      "existing_image_id": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "runner_metadata_source_ONLY": true,
+      "no_product_import_or_new_runtime": true
+    },
+    {
+      "role": "current",
+      "head": "1d32b5f2ca30b6e1c27965151874720ec93f88d4",
+      "declared_IMAGE_LOCKS": [
+        "requirements.lock",
+        "requirements-dev.lock"
+      ],
+      "AnyIO_pin_in_actual_runner_requirement": "4.16.0",
+      "declared_runner_key_metadata_recomputed_without_import": "trader-linux-test:fdb408989ec3",
+      "existing_image_id": "sha256:8115a2d27ad5d3fed6c9a045a9c211ca300af0f0626e59289692a39449a03cce",
+      "runner_metadata_source_ONLY": true,
+      "no_product_import_or_new_runtime": true
+    }
+  ],
+  "actual_current_diags": "Original Gate uses ensure_image/runner_tag derived from current requirements.lock+requirements-dev.lock+Dockerfile+baseDigest. No product import or additional container run was used for this metadata proof.",
+  "current_B84_A50": "Captured by separate original Linux diagnostic archives, not inferred from metadata."
+}

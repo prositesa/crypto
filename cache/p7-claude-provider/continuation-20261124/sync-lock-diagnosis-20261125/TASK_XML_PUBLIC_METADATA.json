@@ -1,0 +1,25 @@
+{
+  "exists": true,
+  "sha256": "8b90d2cd829159aa806252218226ea64c16f73e64809f8015f1298a5fce80cfd",
+  "bytes": 3388,
+  "mtime_utc": "2026-10-17T17:13:18.629802+00:00",
+  "settings": {
+    "MultipleInstancesPolicy": "IgnoreNew",
+    "ExecutionTimeLimit": "PT0S",
+    "AllowHardTerminate": "true",
+    "Enabled": "true",
+    "Hidden": "false",
+    "StartWhenAvailable": "true",
+    "RunOnlyIfNetworkAvailable": "false",
+    "RestartOnFailure/Interval": "PT1M",
+    "RestartOnFailure/Count": "999"
+  },
+  "actions": [
+    {
+      "command_basename": "pythonw.exe",
+      "script_sync_bool": true,
+      "watch_bool": true,
+      "working_directory_canonical_bool": false
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+Root ALREADY executed this independent read-only step during the audit. Original observation ad83324f is recorded in AUDIT.json. Do not duplicate standalone sampling now; the actual later admitted case must still run its original fresh S2.
+
+Root-only proposed independent metadata step; NOT EXECUTED by this audit.
+Use actual P6 source head a730/CODE83473, Gate SHA133d7f7dafd29374e51dd48941449ae5c1f112a6a832c2e9aedb75d275cc6702. Hold source during capture.
+
+link = gate.RouterLink.default("test2")
+gate.check_target(link, evidence_dir)
+code, output = link.remote(gate.target_census_command("role", target="test2"), cwd=evidence_dir, timeout_s=15)
+raw, census = gate.target_census_answer("role", code, output)
+
+Record actual hostUTC/monotonic read bracket, original output/program/source hashes and exceptions. Do not invoke _root_role_case, mkrun, retirement, provider/CLI or custom SSH. This creates no native qualification and cannot replace the original S2 fresh census when an actually admitted courier later runs. CurrentS2 is RECORD_ONLY with empty enforcedtriples; do not promote recorded caps/markers/dataACL words to new hard gates.

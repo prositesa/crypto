@@ -1,0 +1,33 @@
+{
+  "format": 1,
+  "qualified_head": "fcac7539efa78daa45496acdb9ef33e2c3c95783",
+  "merged_commit": "7b40de9f693113af816edb6799116dfd15b6250f",
+  "runtime_observation": ".cache\\integration\\okx-margin-reload-20261125\\production-predeploy-runtime-r8.json",
+  "runtime_sha256": "17c749f5c7e3479287a5a74dda9bd54bd80e534ed869096c9da478275c89144b",
+  "liquidations_worker_pid": 10755,
+  "selected_deploy_order": [
+    "start_public_market",
+    "public_liquidation_recorder"
+  ],
+  "official_command": [
+    "deploy",
+    "--yes",
+    "--only",
+    "start_public_market",
+    "public_liquidation_recorder"
+  ],
+  "code": 0,
+  "lines": [
+    "plan: repo/deploy/router/start-public-market.sh -> trader@172.31.0.2:/data/recorder/start-public-market.sh (0755)",
+    "plan: repo/scripts/public_liquidation_recorder.py -> trader@172.31.0.2:/data/recorder/public_liquidation_recorder.py (0644)",
+    "start_public_market: deployed to /data/recorder/start-public-market.sh",
+    "public_liquidation_recorder: deployed to /data/recorder/public_liquidation_recorder.py",
+    "sync win-naji: main at f577ed11",
+    "code: integrated nothing; pushed nothing; wip 3; backup 133",
+    "state: up 8423, down 0, conflicts 0, skipped 52590",
+    "router: reachable, drift 5 files",
+    "skipped: 33636 excluded suffix, 9705 possible secret (private key), 7783 possible secret (secret assignment), 915 excluded directory, 475 secret name, 29 extracted archive copy, 18 unsafe name, 10 too large, 6 ChangedWhileReadingError, 2 possible secret (slack token), 2 possible secret (aws key), 2 case collision, 1 symlink, 1 secret directory, 1 possible secret (anthropic key), 1 possible secret (github token), 1 possible secret (google key), 1 possible secret (openai key), 1 possible secret (wireguard key)",
+    "refused 151002 local deletions (more than 100); run sync --allow-deletions to propagate them"
+  ],
+  "official_call_returned": true
+}

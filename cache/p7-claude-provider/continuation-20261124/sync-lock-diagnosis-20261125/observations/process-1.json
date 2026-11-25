@@ -1,0 +1,79 @@
+{
+  "observed_utc": "2026-11-25T03:15:42.7109186Z",
+  "sync_processes": [
+    {
+      "pid": 464964,
+      "parent": 3600,
+      "image": "pythonw.exe",
+      "created_utc": "2026-11-23T15:53:25.8212960Z",
+      "cpu_seconds": 25053.859375,
+      "read_ops": 9185906,
+      "write_ops": 1313,
+      "read_bytes": 88440769011,
+      "write_bytes": 57791957030,
+      "sync_script_bool": true,
+      "watch_bool": true,
+      "canonical_path_bool": true,
+      "interval_flag_bool": false
+    },
+    {
+      "pid": 434008,
+      "parent": 389464,
+      "image": "pythonw.exe",
+      "created_utc": "2026-11-23T15:57:47.3514270Z",
+      "cpu_seconds": 26669.75,
+      "read_ops": 11865699,
+      "write_ops": 1406,
+      "read_bytes": 95674834099,
+      "write_bytes": 60468192151,
+      "sync_script_bool": true,
+      "watch_bool": true,
+      "canonical_path_bool": true,
+      "interval_flag_bool": false
+    },
+    {
+      "pid": 71600,
+      "parent": 762920,
+      "image": "python.exe",
+      "created_utc": "2026-11-25T03:14:53.2768830Z",
+      "cpu_seconds": 2.484375,
+      "read_ops": 670,
+      "write_ops": 24,
+      "read_bytes": 2207178,
+      "write_bytes": 260,
+      "sync_script_bool": true,
+      "watch_bool": false,
+      "canonical_path_bool": false,
+      "interval_flag_bool": false
+    }
+  ],
+  "parents_and_direct_children": [
+    {
+      "pid": 3600,
+      "parent": 1748,
+      "image": "svchost.exe",
+      "created_utc": "2026-11-11T04:35:56.1896990Z",
+      "cpu_seconds": 416.109375,
+      "read_bytes": 6,
+      "write_bytes": 68482250
+    },
+    {
+      "pid": 762920,
+      "parent": 591152,
+      "image": "pwsh.exe",
+      "created_utc": "2026-11-25T03:14:52.9733970Z",
+      "cpu_seconds": 0.421875,
+      "read_bytes": 73898,
+      "write_bytes": 58388
+    },
+    {
+      "pid": 693828,
+      "parent": 464964,
+      "image": "git.exe",
+      "created_utc": "2026-11-25T03:15:27.6891770Z",
+      "cpu_seconds": 0.015625,
+      "read_bytes": 0,
+      "write_bytes": 0
+    }
+  ]
+}

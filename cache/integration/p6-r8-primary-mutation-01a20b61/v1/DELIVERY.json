@@ -1,0 +1,37 @@
+{
+  "status": "GENUINE_P2_SEMANTIC_MUTATION_OBLIGATION_CLOSED_ACTUAL_KILL_AND_OWNED_CLEANUP",
+  "final_docs_head": "362c96824075b95f30d87df8dac787566be18530",
+  "tested_code_head": "809e4576db30b0d7bd1277a5e6bfd682d21a9610",
+  "never_merge_branch": "refs/heads/codex/mut-p6-r8-primary-01a20b61-never-merge",
+  "base_head": "a7300bcf79398162ae9bd8bac1044736d1ebcb3c",
+  "subject_mutant_sha256": "73dbb78a3b957febda6dea09c99ba5ac76d9e6d8e58b6bf40ed41eb6341224c1",
+  "unchanged_oracle_sha256": "a76126eb4a5edf67b8a61eb4dbb1de84153cbcf25ad68f56c74f321bbb811d7c",
+  "patch_sha256": "6a8e45dfa33b4f9fab14c5fe94a67ba42ebdee652af0d97de1c3b485fc303320",
+  "mutant_outcomes": {
+    "failed": 2,
+    "passed": 9
+  },
+  "actual_assertion": "tests/unit/deploy/test_brain_process_control_errors.py:95 assert actual is primary",
+  "raw_diag_archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\MUT-P6-R8-PRIMARY-ORDER-A730-B-20261125.zip",
+  "raw_diag_archive_sha256": "14dbac71f9613a26d17a160433be2ac62025a095c68bb26e35b2b928950d1237",
+  "raw_diag_CRC_unique_members": 6,
+  "baseline_healthy11_reused": "exact subject/oracle/63runtime-import files/config-lock proof, no replay",
+  "official99": "Historical cbb scoped receipt only, no current-source relabel",
+  "source_guard_sha256": "8570921232dd6c0595b6902fbc05433cb54bbd6d04181817bcf33be249b334fd",
+  "causal_inspection_sha256": "9f8c4a547dd4787ad3b7e77f0490c2d5929df5aa5ff62d51fc92a7d30d7fc6fb",
+  "metadata_source_runtime_archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-r8-primary-mutation-01a20b61\\v1\\SOURCE-AND-RUNTIME-EVIDENCE.zip",
+  "metadata_archive_sha256": "7c69b52b1ed5dcfcf0494c05db0710efa23bdcc236f2b1988dab87c2f9a1dc21",
+  "metadata_archive_CRC_all_bytes_verified_members": 36,
+  "cleanup": {
+    "status": "VERIFIED_OWNED_MUTANT_WORKTREE_REMOVED_BY_ORDINARY_GIT",
+    "worktree_absent": true,
+    "registration_absent": true,
+    "local_remote_NEVER_MERGE_ref_preserved": "362c96824075b95f30d87df8dac787566be18530",
+    "source_and_runtime_archive_verified_before_removal": true,
+    "no_force_or_shared_cache_delete": true,
+    "official_Gate_owned_containers_absent": true
+  },
+  "Root_production_subject_unchanged": "healthy65680 confirmed at actual inspection",
+  "native_UID1101_temporary_post_reap_fullphase_release_deploy": "OPEN",
+  "new_product_source_oracle_edits_native_or_qualification": false
+}

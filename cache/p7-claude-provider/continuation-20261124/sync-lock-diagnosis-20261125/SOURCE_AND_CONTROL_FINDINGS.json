@@ -1,0 +1,143 @@
+{
+  "format": "readonly.sync-lock.source-and-controls.v1",
+  "observed_utc": "2026-11-25T03:22:48.881011+00:00",
+  "actual_script": "C:\\Users\\NSDAA\\CRYPTO\\scripts\\sync_state.py",
+  "script_sha256_before_and_after": "3e8c85a88a46addb1671972b2d8a698e30fab47166196ae8c44b9c8751b3ba73",
+  "script_status_porcelain": [],
+  "anchors": {
+    "holder_alive": {
+      "start": 781,
+      "end": 800,
+      "source_AST_sha256": "3ce36b46f17f85cda47bb8bfd57df67e07d9f676b422e0c514acdb1c2c7b8d28"
+    },
+    "acquire_lock": {
+      "start": 845,
+      "end": 881,
+      "source_AST_sha256": "112d1764ca7889f3a3d44514822453efe06a3d0bc515628aabee00818be51cc1"
+    },
+    "held_lock": {
+      "start": 904,
+      "end": 912,
+      "source_AST_sha256": "cd09e4c7b55b59ed020719082f1910d2d04bcb5c5de9ecdf206ae5e42e7c0a92"
+    },
+    "load_base": {
+      "start": 1498,
+      "end": 1522,
+      "source_AST_sha256": "3777183e045fd62a693f78d71ca85f354b79d0f8d6feeda196c851ad17c96372"
+    },
+    "store_base": {
+      "start": 1548,
+      "end": 1559,
+      "source_AST_sha256": "87be627a2b1cd3ac4933af643601540967bcf366cde39f83d8b09a77469f9d37"
+    },
+    "run_sync": {
+      "start": 3413,
+      "end": 3439,
+      "source_AST_sha256": "4633d63d8b0db8001832d7922859fa1151b7e9d38f4f134bac3da23de9c976a8"
+    },
+    "watch": {
+      "start": 3544,
+      "end": 3565,
+      "source_AST_sha256": "2260c725d6b8260dd75c88ab1095f97a47d88b1676b95e24bbc1c9489203157e"
+    },
+    "install_task": {
+      "start": 3631,
+      "end": 3669,
+      "source_AST_sha256": "5fc1538ec42ae6026f1584c4c7aefde6e33f3201d3035591dfae9687e5db6897"
+    },
+    "build_parser": {
+      "start": 3673,
+      "end": 3716,
+      "source_AST_sha256": "27ac8481685aa037ad54e5f028450e5d5d2c3ff99dfd6968b359d858aa5727e3"
+    },
+    "dispatch": {
+      "start": 3732,
+      "end": 3752,
+      "source_AST_sha256": "94c0c580dcc4aa3f83cdbffb82e23ae2796edef6e249de24f03dfbaa3b711242"
+    },
+    "main": {
+      "start": 3769,
+      "end": 3795,
+      "source_AST_sha256": "d616fc17f5f15358a274b555e31f7acb467fbd1a6e9419849975b3899898e17b"
+    }
+  },
+  "full_base_read_write_callers": [
+    {
+      "function": "state_round",
+      "start": 2376,
+      "end": 2415,
+      "base_calls": [
+        "store_base"
+      ]
+    },
+    {
+      "function": "_finish_base",
+      "start": 2442,
+      "end": 2446,
+      "base_calls": [
+        "store_base"
+      ]
+    },
+    {
+      "function": "sync_state",
+      "start": 2457,
+      "end": 2470,
+      "base_calls": [
+        "load_base"
+      ]
+    },
+    {
+      "function": "run_sync",
+      "start": 3413,
+      "end": 3439,
+      "base_calls": [
+        "load_base"
+      ]
+    },
+    {
+      "function": "status_lines",
+      "start": 3449,
+      "end": 3480,
+      "base_calls": [
+        "load_base"
+      ]
+    }
+  ],
+  "lock_contract": {
+    "single_clone_O_EXCL": true,
+    "regular_wait_seconds": 60,
+    "hook_wait_seconds": 20,
+    "poll_seconds": 1,
+    "watch_interval_after_round_seconds": 120,
+    "watch_holds_lock_across": [
+      "run_sync",
+      "conditional auto_deploy"
+    ],
+    "FIFO_or_waiter_handoff_queue": false,
+    "whole_round_max_tenure_seconds": null,
+    "new_regular_sync_or_deploy_retry_after_lockbusy": "not in main/dispatch; command returns failed",
+    "watch_retries": "loop logs error then waits interval; deployment only if auto_deploy flag in manifest"
+  },
+  "large_base_contract": {
+    "load_base": "read_text+json.loads complete base then constructs entry/stat dictionaries",
+    "store_base": "constructs complete entry/stat mappings then save_json atomic write",
+    "current_phase_or_dominant_function": "UNKNOWN; no stack/trace/profile collected"
+  },
+  "graceful_controls": {
+    "watch_internal_stop_event": "checked between rounds and interval wait; not exposed by CLI",
+    "internal_max_rounds": "Host/test injection only, not CLI",
+    "KeyboardInterrupt": "main catches; held_lock finally releases when Python unwinds; scheduled pythonw has no observed public console/IPC stop endpoint",
+    "uninstall_task": "official but /End + /Delete and Startup unlink; not a graceful round-boundary stop and not executed",
+    "break_lock_allow_deletions_stop_kill_actions": "NOT USED OR AUTHORIZED"
+  },
+  "ownership": {
+    "PR207_url": "https://github.com/prositesa/crypto/pull/207",
+    "PR207_state": "OPEN",
+    "PR207_branch": "codex/p56-sync-prestatus-fence",
+    "PR207_head": "58a437ce4a35e1c26cf7763f75e1d9cc489a939a",
+    "historical_HF_named_owner": "Codex p56_sync_privacy_fix / win-naji",
+    "PR207_script_sha256": "c0605db73378d921fb00cd751253a374b2af46a4bc97c2e01f59b6e382466719",
+    "actual_script_differs_from_PR207": true,
+    "current_custody_release": "NOT ESTABLISHED; resolve with Root/recorded owner before any source proposal or edit"
+  }
+}

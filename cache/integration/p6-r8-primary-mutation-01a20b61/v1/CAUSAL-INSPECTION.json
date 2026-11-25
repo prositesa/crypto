@@ -1,0 +1,37 @@
+{
+  "status": "GENUINE_SEMANTIC_MUTANT_KILLED_BY_TWO_UNCHANGED_ORACLES",
+  "label": "MUT-P6-R8-PRIMARY-ORDER-A730-B-20261125",
+  "tested_code_head": "809e4576db30b0d7bd1277a5e6bfd682d21a9610",
+  "mutation_owner": "RootProcessObservation._kill_group",
+  "mutation": "Reverse only the real failures argument to the existing aggregator; the later callback error is incorrectly promoted",
+  "outcomes": {
+    "failed": 2,
+    "passed": 9
+  },
+  "failure_assertion": "tests/unit/deploy/test_brain_process_control_errors.py:95 assert actual is primary",
+  "actual_failure_ids_fingerprints": {
+    "tests/unit/deploy/test_brain_process_control_errors.py::test_first_observation_error_survives_mandatory_original_failure[kill_group]": "61179f86f37cfe483c3af5cf63cd33265972d299f8cfb8e3fe43f384175183d0",
+    "tests/unit/deploy/test_brain_process_control_errors.py::test_forwarded_failure_retains_the_primary_existing_cause": "66a57d2885b02a786fcecaa83e8ee60a5e258960e0470d0f97a3733817949278"
+  },
+  "raw_gate_findings_preserved": [
+    "step pytest-B failed with exit 1",
+    "failed: tests/unit/deploy/test_brain_process_control_errors.py::test_first_observation_error_survives_mandatory_original_failure[kill_group]",
+    "failed: tests/unit/deploy/test_brain_process_control_errors.py::test_forwarded_failure_retains_the_primary_existing_cause"
+  ],
+  "pytest_report_elapsed_text": "2 failed, 9 passed in 0.23s",
+  "gate_pytest_step_seconds": 1.9,
+  "actual_machine": "x86_64",
+  "actual_python": "3.14.8",
+  "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\MUT-P6-R8-PRIMARY-ORDER-A730-B-20261125.zip",
+  "archive_sha256": "14dbac71f9613a26d17a160433be2ac62025a095c68bb26e35b2b928950d1237",
+  "CRC_unique_archived_members": 6,
+  "diagnostic_source_clean_unchanged": true,
+  "remaining_owned_containers": [],
+  "owned_freeze_created": false,
+  "baseline_healthy11_reused_after63_exact_runtime_inputs": true,
+  "official99": "Historical scoped cbb evidence only, not relabelled current a730 qualification",
+  "current_Root_head_at_read": "a7300bcf79398162ae9bd8bac1044736d1ebcb3c",
+  "current_Root_subject_kept_healthy65680": true,
+  "native_UID1101_temporary_post_reap_and_phase_deploy": "OPEN",
+  "production_integration_of_mutant": false
+}

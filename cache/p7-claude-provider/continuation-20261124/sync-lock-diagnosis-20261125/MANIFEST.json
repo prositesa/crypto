@@ -1,0 +1,120 @@
+{
+  "format": "p7.sync-lock.bounded-readonly-diagnosis.v1",
+  "state": "FROZEN_ACTIVE_PROGRESS_CONTENTION_PROOF_PRECISE_STAGE_UNKNOWN",
+  "source_script_sha256": "3e8c85a88a46addb1671972b2d8a698e30fab47166196ae8c44b9c8751b3ba73",
+  "source_track_status_held_clean": true,
+  "first_concrete_cause": "live whole-round lock tenure exceeds60s acquisition window; two observed watch competitors, no FIFO handoff; original holder naturally released",
+  "bounded_unknowns": [
+    "exact current CPU-dominant stack/function",
+    "origin of second watcher",
+    "purpose of PID377756",
+    "current manifest auto_deploy setting",
+    "deployment readiness or a queued deployment retry",
+    "full mirror convergence"
+  ],
+  "current_next_step": "Root handles official3905terminal; no further retry by subagent, future source work requires recorded sync-owner custody resolution",
+  "readonly_guards": {
+    "source_edits": false,
+    "product_imports_tests_SSH_deploy": false,
+    "stop_kill_breaklock_unlink_allowdeletions": false,
+    "sync_retry_invoked_by_subagent": false,
+    "other_thread_messaging": false,
+    "large_base_read_or_inventory": false,
+    "raw_CommandLine_env_secrets_printed_or_retained": false,
+    "existing_lock_preserved_by_subagent": true,
+    "only_CACHE_evidence_written": true
+  },
+  "archive": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\sync-lock-diagnosis-20261125\\SYNC_LOCK_READONLY_DIAGNOSIS_20261125.zip",
+    "sha256": "8d3e4ab1ee9cec332c7aee0eb9628f9aa829cc0dc028363f16bc8961dc52f5bd",
+    "CRC": "PASS",
+    "byte_exact_members": 17
+  },
+  "payload": [
+    {
+      "path": "observe_public_process_metadata.ps1",
+      "sha256": "3582648cde7b78a689745ba4b5c60156f07f5922f25dedbd0116b80db0780526",
+      "bytes": 1630
+    },
+    {
+      "path": "observations/process-0.json",
+      "sha256": "e332cb97c353338c8f3251102e772e2931187b290d4001da85dd49e85e15db66",
+      "bytes": 1180
+    },
+    {
+      "path": "observations/process-1.json",
+      "sha256": "e82781908edf909706700ad78b06c9ab7801853f6ec50222abcde600839e5b3b",
+      "bytes": 2017
+    },
+    {
+      "path": "observations/process-2.json",
+      "sha256": "df3193bd61113175ebfe72228a3624744dadb6b14531456de16271616b0acc3e",
+      "bytes": 1804
+    },
+    {
+      "path": "observations/new-owner-0.json",
+      "sha256": "581cd37298bc2476e1633ed5b7863ea0a8f80ef598281f1b5af73ce368c2e89f",
+      "bytes": 439
+    },
+    {
+      "path": "observations/new-owner-1.json",
+      "sha256": "d1899035e7270facd21b7d93523b38f62253bd2abf1126fa861a6e8707e152b5",
+      "bytes": 439
+    },
+    {
+      "path": "observations/file-progress-0.json",
+      "sha256": "5148d4b16dd052adc7aa5fb25ae54db1e16be55d3573fbd4cf78c46e5388850c",
+      "bytes": 684
+    },
+    {
+      "path": "observations/file-progress-1.json",
+      "sha256": "cd034281ebdc5e615b7bbd19fe3f101690539e1f9dce18c9d53119b49c79df5a",
+      "bytes": 3318
+    },
+    {
+      "path": "observations/file-progress-2.json",
+      "sha256": "026e243e6ccdcce5df0ca5665e29e6d60dd44f187c53ca2ce7a971fddb402db4",
+      "bytes": 2481
+    },
+    {
+      "path": "SCHEDULE_AND_STARTUP_METADATA.json",
+      "sha256": "74c006450ad26e8f3b383d8201767165ca20ec1dc5c174b7663104f7dd82f94d",
+      "bytes": 638
+    },
+    {
+      "path": "TASK_XML_PUBLIC_METADATA.json",
+      "sha256": "5d763c4fd3938e46740c72e3cc8130f29abc4c4cf325e80ae6a7258b6f522c89",
+      "bytes": 680
+    },
+    {
+      "path": "PR207_AND_SOURCE_CONTEXT.json",
+      "sha256": "476d06d4619e924a9845c16b7db99fdf77b2320c50d5c8bed8680e5ed027b9e0",
+      "bytes": 6592
+    },
+    {
+      "path": "PR207_NAMED_OWNER.json",
+      "sha256": "32b4124c99a7e9ccbf0342b98eb98f0ac2062fb956380fd235256b1f1d386daa",
+      "bytes": 1861
+    },
+    {
+      "path": "SOURCE_AND_CONTROL_FINDINGS.json",
+      "sha256": "9de681ee68289d7436f6dd50f878c6a4025e1496d91bff43c970dbf06f17d079",
+      "bytes": 4953
+    },
+    {
+      "path": "DERIVED_PROGRESS.json",
+      "sha256": "41c84ee6579f0fcfea38e8ac2b678060afe9c2dbfc274614d2a63be70bedd949",
+      "bytes": 2367
+    },
+    {
+      "path": "ROOT_FRESH_HANDOVER_NOTE.json",
+      "sha256": "d0794098bb14a0f64552d4365ebe32a5e172faf45c22f4cd71adbfdff8e94bde",
+      "bytes": 894
+    },
+    {
+      "path": "REPORT.ar.md",
+      "sha256": "7b0ed8657ff402e61e0607b88cd18b1fe9d644f1f5c34687f2978b1473e0c2af",
+      "bytes": 3441
+    }
+  ]
+}

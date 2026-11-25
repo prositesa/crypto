@@ -365,7 +365,7 @@ def okx_detail(detail: Record, product: str) -> int:
             raise ValueError("OKX contract liquidation side and position side required")
     elif product == "MARGIN":
         number(detail.get("sz"), positive=True)
-        if not isinstance(detail.get("ccy"), str) or not detail["ccy"]:
+        if not isinstance(detail.get("ccy"), str):
             raise ValueError("OKX margin liquidation currency required")
     for name in ("bkPx", "sz", "bkLoss"):
         if detail.get(name) not in (None, ""):

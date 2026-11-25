@@ -346,20 +346,22 @@ class Workers:
         return process
 
     def restart_archive(self, target_pid: int | None = None) -> subprocess.CompletedProcess[str]:
+        return self.restart("archive", target_pid)
+
+    def restart(self, mode: str, target_pid: int | None = None) -> subprocess.CompletedProcess[str]:
+        assert mode in {"archive", "liquidations"}
         if target_pid is None:
             with self.condition:
                 stopped = {row["pid"] for row in self.events if row["event"] == "stopped"}
                 active = [
                     row
                     for row in self.events
-                    if row["event"] == "ready"
-                    and row["mode"] == "archive"
-                    and row["pid"] not in stopped
+                    if row["event"] == "ready" and row["mode"] == mode and row["pid"] not in stopped
                 ]
                 assert len(active) == 1, self.events
                 target_pid = active[0]["pid"]
         return run_owned(
-            ["/bin/sh", str(SCRIPT), "restart", "archive", str(target_pid)],
+            ["/bin/sh", str(SCRIPT), "restart", mode, str(target_pid)],
             env=self.env,
             timeout_s=WAIT_S,
         )
@@ -676,6 +678,77 @@ def test_concurrent_archive_restart_requests_preserve_one_real_worker(workers: W
     assert_free(workers.data / "archive/manifests/public-history/history.lock")
 
 
+def test_liquidations_restart_joins_only_collector_and_preserves_original_supervisor_and_modes(
+    workers: Workers,
+) -> None:
+    workers.install()
+    workers.start()
+    original = workers.ready()
+    collector = next(row for row in original if row["mode"] == "liquidations")
+    old_worker = os.pidfd_open(collector["pid"])
+    try:
+        result = workers.restart("liquidations")
+        assert result.returncode == 0, result.stderr
+        assert "worker retired" in result.stdout
+        assert select.select([old_worker], [], [], 0)[0]
+        rows = workers.observe(
+            lambda events: any(
+                row["event"] == "ready" and row["mode"] == "liquidations" and row["attempt"] == 2
+                for row in events
+            )
+        )
+        replacement = next(
+            row
+            for row in rows
+            if row["event"] == "ready" and row["mode"] == "liquidations" and row["attempt"] == 2
+        )
+        assert replacement["pid"] != collector["pid"]
+        assert replacement["parent"] == collector["parent"]
+        assert {row["mode"]: row["pid"] for row in rows if row["event"] == "ready"} == {
+            row["mode"]: replacement["pid"] if row["mode"] == "liquidations" else row["pid"]
+            for row in original
+        }
+        assert not any(row["event"] == "duplicate" for row in rows)
+        assert_held(workers.run / "liquidations.launcher.lock")
+        assert_held(workers.data / "tape/public-market/.liquidations.lock")
+    finally:
+        os.close(old_worker)
+
+
+def test_concurrent_liquidations_restarts_keep_one_collector_under_original_supervisor(
+    workers: Workers,
+) -> None:
+    workers.install()
+    workers.foreground("liquidations")
+    original = workers.ready(frozenset({"liquidations"}))[0]
+    with ThreadPoolExecutor(max_workers=2) as executor:
+        requests = [
+            executor.submit(workers.restart, "liquidations", original["pid"]) for _ in range(2)
+        ]
+        results = [request.result(timeout=WAIT_S) for request in requests]
+    assert all(result.returncode in {0, 1} for result in results), [
+        (result.stdout, result.stderr) for result in results
+    ]
+    assert any(result.returncode == 0 and "worker retired" in result.stdout for result in results)
+    for result in results:
+        if result.returncode == 1:
+            assert "refused" in result.stderr
+            assert "worker retired" not in result.stdout
+
+    def active_replacement(events: list[dict[str, Any]]) -> bool:
+        stopped = {row["pid"] for row in events if row["event"] == "stopped"}
+        active = [row for row in events if row["event"] == "ready" and row["pid"] not in stopped]
+        return len(active) == 1 and active[0]["attempt"] >= 2
+
+    rows = workers.observe(active_replacement)
+    assert all(row["parent"] == original["parent"] for row in rows if row["event"] == "ready")
+    assert not any(row["event"] == "duplicate" for row in rows)
+    assert_held(workers.run / "liquidations.launcher.lock")
+    assert_held(workers.data / "tape/public-market/.liquidations.lock")
+    workers.stop()
+    assert_free(workers.data / "tape/public-market/.liquidations.lock")
+
+
 def retire_foreign_holder(process: subprocess.Popen[str]) -> None:
     # This unreaped direct child belongs to this fixture from the Popen allocation.
     # Popen.kill checks its return code before signalling; no foreign PID lookup.
@@ -786,6 +859,28 @@ def test_archive_restart_refuses_foreign_history_lock_holder_without_signalling_
         assert "worker retired" not in result.stdout
         assert foreign.poll() is None
         assert not select.select([foreign_fd], [], [], 0)[0]
+        workers.stop()
+
+
+def test_liquidations_restart_refuses_foreign_pid_and_preserves_its_real_collector_lock(
+    workers: Workers,
+) -> None:
+    workers.install()
+    lock = workers.data / "tape/public-market/.liquidations.lock"
+    lock.parent.mkdir(parents=True)
+    with foreign_history_holder(lock) as (foreign, foreign_fd):
+        assert foreign.stdout is not None
+        assert select.select([foreign.stdout], [], [], WAIT_S)[0]
+        assert foreign.stdout.readline() == "held\n"
+        workers.foreground("liquidations")
+        workers.observe(lambda rows: any(row["event"] == "duplicate" for row in rows))
+        result = workers.restart("liquidations", foreign.pid)
+        assert result.returncode == 1
+        assert "refused" in result.stderr
+        assert "worker retired" not in result.stdout
+        assert foreign.poll() is None
+        assert not select.select([foreign_fd], [], [], 0)[0]
+        assert_held(lock)
         workers.stop()
 
 

@@ -1,0 +1,262 @@
+"""E19 physical default PAPER campaign seams, never a vendor or OS attestation.
+
+Only the public loopback peers and the explicitly labelled Brain policy backend supply
+external DATA. Actual bootstrap, Risk, ExecEngine, DbJournal, receiver, Guard and Store run.
+This first slice is flat IOC/idempotence/reopen coverage, not the complete RC/EX campaign.
+"""
+
+from __future__ import annotations
+
+import asyncio
+from contextlib import asynccontextmanager, contextmanager
+from dataclasses import dataclass
+from typing import TYPE_CHECKING
+from urllib.parse import urlsplit
+
+from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
+from tests.unit.binance_read.rig import loopback_rig
+from tests.unit.ctl import test_market_loopback_hub as peer
+from tests.unit.service import test_default_paper_execution as execution_cases
+from tests.unit.service import test_default_paper_full_path as full_cases
+from tests.unit.service import test_native_paper_inputs as input_cases
+from trader.adapters.base.transport import httpx2_transport, stdlib_transport
+from trader.adapters.base.transport.wire import prepare_request
+from trader.execution.settings_writes import SettingsVerdict
+from trader.store import core_database_settings
+from trader.store.audit_db import AuditLog
+from trader.store.migrate import paper_database_settings
+from trader.store.runtime import ExecutionStoreRuntime
+from trader_domain.clock import NS_PER_MS, SystemClock
+from trader_domain.exec_ids import DispatchKey, DispatchPurpose
+from trader_domain.risk_intent import RiskBook, TimeInForce, TradeIntent
+
+if TYPE_CHECKING:
+    from collections.abc import AsyncIterator, Iterator
+    from pathlib import Path
+
+    import pytest
+
+    from tests.unit.service.test_native_paper_initial_state import InitialInputs
+    from trader.adapters.base.transport.model import HttpRequest, TransportSettings
+    from trader.adapters.base.transport.wire import PreparedRequest
+    from trader.risk.native_paper import NativePaperMachineSnapshot
+    from trader.store.repos.paper import _NativeFlatHistory
+    from trader.sys.service.execution_bootstrap import ProductionExecutionBootstrap
+    from trader.sys.service.paper_execution import NativePaperExecution
+    from trader.sys.service.paper_runtime import NativePaperRuntime
+    from trader.sys.service.paper_service import NativePaperService
+    from trader_domain.exec_journal import DispatchRecord
+    from trader_domain.exec_machine import OrderRecord
+
+MAX_HTTP_OBSERVATIONS = 4096
+
+
+@dataclass
+class HttpTrace:
+    rows: list[tuple[str, str]]
+    dropped: int = 0
+
+
+@contextmanager
+def observe_http(monkeypatch: pytest.MonkeyPatch) -> Iterator[HttpTrace]:
+    """Observe both real transports, including session preparation, without query/body DATA."""
+    trace = HttpTrace([])
+
+    def observed(
+        request: HttpRequest, settings: TransportSettings, *, keep_alive: bool = False
+    ) -> PreparedRequest:
+        if len(trace.rows) < MAX_HTTP_OBSERVATIONS:
+            trace.rows.append((request.method.value, request.origin))
+        else:
+            trace.dropped += 1
+        return prepare_request(request, settings, keep_alive=keep_alive)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(httpx2_transport, "prepare_request", observed)
+        patch.setattr(stdlib_transport, "prepare_request", observed)
+        yield trace
+
+
+def assert_public_loopback_only(trace: HttpTrace) -> None:
+    assert trace.rows
+    assert trace.dropped == 0
+    assert all(method == "GET" for method, _origin in trace.rows)
+    assert all(urlsplit(origin).hostname == "127.0.0.1" for _method, origin in trace.rows)
+
+
+@dataclass(frozen=True)
+class Environment:
+    initial: InitialInputs
+    trace: HttpTrace
+
+
+@dataclass(frozen=True)
+class Campaign:
+    initial: InitialInputs
+    bootstrap: ProductionExecutionBootstrap
+    service: NativePaperService
+    execution: NativePaperExecution
+    runtime: NativePaperRuntime
+
+    def deadline(self) -> int:
+        return self.initial[0].clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS
+
+
+@dataclass(frozen=True)
+class Terminal:
+    intent: TradeIntent
+    key: DispatchKey
+    record: DispatchRecord
+    order: OrderRecord
+    machine: NativePaperMachineSnapshot
+    history: _NativeFlatHistory
+
+
+@asynccontextmanager
+async def environment(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> AsyncIterator[Environment]:
+    with (
+        observe_http(monkeypatch) as trace,
+        loopback_rig() as rig,
+        peer.LoopbackStreams() as streams,
+    ):
+        assert isinstance(rig.clock, SystemClock)
+        peer.serve_rest(rig)
+        async with input_cases._offloop_actual_core(tmp_path, rig.clock) as (
+            settings,
+            store,
+            _core,
+        ):
+            yield Environment((rig, streams, settings, store), trace)
+    assert_public_loopback_only(trace)
+
+
+@asynccontextmanager
+async def started(
+    initial: InitialInputs, monkeypatch: pytest.MonkeyPatch
+) -> AsyncIterator[Campaign]:
+    rig, _streams, _settings, _store = initial
+    with full_cases._one_listed_contract(rig):
+        async with full_cases._default_runtime(initial, monkeypatch) as (bootstrap, _public):
+            with full_cases._startup_primary_peer(bootstrap, initial):
+                runtime = await bootstrap.start_paper()
+                assert runtime is not None
+                service = bootstrap.paper_service_for_admin()
+                assert service is not None
+                execution = service._execution
+                assert execution is not None
+                assert runtime is service.runtime
+                yield Campaign(initial, bootstrap, service, execution, runtime)
+    assert runtime._primary_physical_reaped()
+    assert not execution._requests
+    assert bootstrap.workers_retired
+    assert bootstrap.disposal_ready
+
+
+@asynccontextmanager
+async def reopened(actual: Environment, monkeypatch: pytest.MonkeyPatch) -> AsyncIterator[Campaign]:
+    rig, streams, settings, old_store = actual.initial
+    directory = settings.bootstrap.data_path()
+    paths = (
+        core_database_settings(directory).path,
+        paper_database_settings(directory, busy_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS).path,
+    )
+    before = tuple((path.stat().st_dev, path.stat().st_ino) for path in paths)
+    await asyncio.to_thread(old_store.close)
+    store = ExecutionStoreRuntime(rig.clock, journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+    try:
+        await asyncio.to_thread(
+            store.open_writer,
+            core_database_settings(directory, busy_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS),
+            wait_for_dead_holder=True,
+        )
+        async with started((rig, streams, settings, store), monkeypatch) as case:
+            assert tuple((path.stat().st_dev, path.stat().st_ino) for path in paths) == before
+            yield case
+    finally:
+        await asyncio.to_thread(store.close)
+    assert tuple((path.stat().st_dev, path.stat().st_ino) for path in paths) == before
+
+
+async def assert_flat_and_audited(case: Campaign) -> _NativeFlatHistory:
+    paper = case.runtime._paper
+    assert paper is not None
+    history = await paper.native_flat_history()
+    assert history.latest
+    for saved in history.latest:
+        assert saved is not None
+        assert all(engine.quantity == 0 for engine in saved.transition.state.engines)
+        assert all(not engine.fills for engine in saved.transition.state.engines)
+    core = case.initial[3].core_writer
+    core_head = await core.run(lambda writer: AuditLog(writer, core.clock).verify())
+    paper_head = await paper.owner.run(lambda writer: AuditLog(writer, paper.owner.clock).verify())
+    assert core_head.database_name == "core.db"
+    assert paper_head.database_name == "paper.db"
+    assert paper_head.sequence > 0
+    debts = await case.execution._financial.primary_effect_debts(
+        case.execution._records, deadline_ns=case.deadline()
+    )
+    assert debts == ()
+    assert not case.execution._requests
+    return history
+
+
+async def submit_ioc(case: Campaign) -> Terminal:
+    # Same genuine positive sizing as the current default fixture: Risk still sizes/clips.
+    intent = execution_cases._actual_new_intent(case.execution, risk_fraction="0.0003")
+    document = dict(intent)
+    document["time_in_force"] = TimeInForce("IOC")
+    intent = TradeIntent.model_validate(document, strict=True)
+    # One first caller deadline covers settings, submit and terminal wait.
+    deadline = case.deadline()
+    setting = await case.bootstrap.prepare_paper_settings(intent, deadline_ns=deadline)
+    assert setting.verdict is SettingsVerdict.READY
+    assert setting.code is None
+    report = await case.bootstrap.submit_paper(intent, deadline_ns=deadline)
+    assert report.code is None
+    assert report.order_state is not None
+    assert report.order_state.value == "ACKED"
+    clock = case.initial[0].clock
+    assert isinstance(clock, SystemClock)
+    terminal = await full_cases._actual_ioc_terminal(clock, case.service, intent, report, deadline)
+    key = DispatchKey(intent.intent_id, DispatchPurpose.PRIMARY, 0, 0)
+    record = case.execution._records.record(key)
+    assert record is not None
+    assert record.client_id == terminal.client_id == report.client_id
+    assert record.scope.book is RiskBook.PAPER
+    history = await assert_flat_and_audited(case)
+    full_cases._assert_actual_ioc_terminal_saved(history, terminal)
+    machine = case.runtime.require_started_repository().machine_snapshot()
+    primary_keys = [
+        item for item, _raw in machine.dispatches if item.purpose is DispatchPurpose.PRIMARY
+    ]
+    assert primary_keys == [key]
+    return Terminal(intent, key, record, terminal, machine, history)
+
+
+async def assert_same_primary(case: Campaign, terminal: Terminal) -> None:
+    record = case.execution._records.record(terminal.key)
+    order = case.execution._records.order(terminal.key)
+    assert record == terminal.record
+    assert order is not None
+    assert order.client_id == terminal.order.client_id
+    assert order.order_id == terminal.order.order_id
+    assert order.state is not None
+    assert order.state.value == "EXPIRED"
+    assert order.cumulative_quantity == 0
+    machine = case.runtime.require_started_repository().machine_snapshot()
+    assert machine.dispatches == terminal.machine.dispatches
+    assert machine.orders == terminal.machine.orders
+    assert machine.dispatch_states == terminal.machine.dispatch_states
+    history = await assert_flat_and_audited(case)
+    full_cases._assert_actual_ioc_terminal_saved(history, order)
+    actual_orders = tuple(
+        item
+        for saved in history.latest
+        if saved is not None
+        for engine in saved.transition.state.engines
+        for item in engine.orders
+    )
+    assert len(actual_orders) == 1
+    assert actual_orders[0].request.client_id == terminal.order.client_id

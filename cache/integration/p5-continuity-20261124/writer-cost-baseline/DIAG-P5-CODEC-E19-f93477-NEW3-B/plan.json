@@ -1,0 +1,72 @@
+{
+  "config": {
+    "head": "f934771a5f56900618d49d471c6befb02a48e98b",
+    "context_reference": "a20aadea3d71b21a8c4e0c8345d861dabd6e3eae",
+    "source": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO",
+    "test_sha256": "09cf1184c0b376addea4c4b0f24f5af615bc46755e6df918f7fc573f2692e8f4",
+    "review_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-closure-20261123\\review\\p5-financial-06f5f7.json",
+    "review_sha256": "3ee750707de155f56d472e6c1b00cfb515555ab729903536be2dc3d457713f73",
+    "review_scope_note": "Exact product06f5 C0 retained; only AST-identical child layout successor afterward. Root directread nine E19test-only paths; wholecampaignreview/runtime pending. Diagnostic only.",
+    "pg_result": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-continuity-20261124\\integrated-p5-current\\PG-P5-E19-CODEC-f93477\\result.json",
+    "expected_source_changes": [
+      "src/trader/store/repos/paper_risk.py"
+    ],
+    "expected_test_changes": [
+      "tests/hardening/h2/test_real_child_kill_loop.py",
+      "tests/integration/execution/__init__.py",
+      "tests/integration/execution/child_core.py",
+      "tests/integration/execution/parent_loopback.py",
+      "tests/integration/execution/test_crash_kill.py",
+      "tests/sim/campaign_support.py",
+      "tests/sim/test_campaign_ex.py",
+      "tests/sim/test_campaign_rc.py",
+      "tests/sim/test_exit_keys.py",
+      "tests/unit/store/test_paper_risk_constructed_replay.py"
+    ],
+    "label": "DIAG-P5-CODEC-E19-f93477-NEW3-B",
+    "target": "x86",
+    "nodes": [
+      "tests/unit/store/test_paper_risk_constructed_replay.py",
+      "tests/integration/execution/test_crash_kill.py::test_real_sigkill_reopens_same_full_db_without_resending[CP-2b]",
+      "tests/sim/test_exit_keys.py::test_default_paper_campaign_refuses_live_before_dispatch_or_external_write"
+    ]
+  },
+  "config_sha256": "93a6ce44a55440661d8d66b3fef5729cc1ea879d64ed74185f924027b3854912",
+  "head": "f934771a5f56900618d49d471c6befb02a48e98b",
+  "label": "DIAG-P5-CODEC-E19-f93477-NEW3-B",
+  "target": "x86",
+  "before": {
+    "utc": "2026-11-25T18:55:43Z",
+    "head": "f934771a5f56900618d49d471c6befb02a48e98b",
+    "tree": "eed50b6835ed392c37c3ec10645bc0ebd7b0a644",
+    "detached": true,
+    "status_porcelain": [],
+    "tracked_files": 2723,
+    "tracked_index_sha256": "e643c28c7a9fb9176050184d7ed4a9bbb8ec521f885f034e68458c13e4ffc60d"
+  },
+  "source": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO",
+  "source_state": {
+    "utc": "2026-11-25T18:55:40Z",
+    "head": "f934771a5f56900618d49d471c6befb02a48e98b",
+    "tree": "eed50b6835ed392c37c3ec10645bc0ebd7b0a644",
+    "detached": false,
+    "status_porcelain": [],
+    "tracked_files": 2723,
+    "tracked_index_sha256": "e643c28c7a9fb9176050184d7ed4a9bbb8ec521f885f034e68458c13e4ffc60d"
+  },
+  "source_code_equals_frozen_head": true,
+  "frozen": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P5-CODEC-E19-f93477-NEW3-B",
+  "tools": {
+    "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\qualify.py": "50c090b87961a9316973973c723ccec509547ec99db4bb364457ba24c5ad6144",
+    "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\pregate.py": "15fdb4338dc02e17cba0b00d64136e00f155c1128cb9985a9556f00923d093cc",
+    "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\run_with_receipt.py": "379f315c7b9e48f7474166dace0b93d35c2c16c32ac22312f81b2e899151aec0"
+  },
+  "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+  "node": "tests/unit/service/test_native_paper_fill_protection.py::test_delayed_fill_reaches_durable_cover_or_flat",
+  "nodes": [
+    "tests/unit/store/test_paper_risk_constructed_replay.py",
+    "tests/integration/execution/test_crash_kill.py::test_real_sigkill_reopens_same_full_db_without_resending[CP-2b]",
+    "tests/sim/test_exit_keys.py::test_default_paper_campaign_refuses_live_before_dispatch_or_external_write"
+  ],
+  "router_reason": "Root-authorized exact-source changed controls or before/after performance measurement with actual router load. Explicit source/test delta pinned; original5s/6s and bounded observer overhead NOT_ISOLATED. No phase/native qualification."
+}

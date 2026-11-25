@@ -1,0 +1,42 @@
+{
+  "checks": [
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "check",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-protected-aux-loader-01a20b61\\v1\\ruff-cache",
+        "tests/unit/scaffold/test_linux_trade_portal_control.py"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "format",
+        "--check",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-protected-aux-loader-01a20b61\\v1\\ruff-cache",
+        "tests/unit/scaffold/test_linux_trade_portal_control.py"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-I",
+        "-m",
+        "mypy",
+        "--strict",
+        "--config-file",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-protected-aux-loader-01a20b61\\pyproject.toml",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-protected-aux-loader-01a20b61\\v1\\mypy-cache",
+        "tests/unit/scaffold/test_linux_trade_portal_control.py"
+      ],
+      "exit": 0
+    }
+  ],
+  "test_sha256": "633dc3114c8986db2e6479f520403f65fa5bb81c5e2ec41e7031ea37c1add94a",
+  "product_held_60f": true
+}

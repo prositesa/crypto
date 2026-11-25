@@ -1,0 +1,31 @@
+{
+  "before": "d8cb624bfdff848db595d3443a4a5ab5972a046c",
+  "source4_sha256": {
+    "scripts/linux_trade_portal_control.py": "8ff2e6474c28d7cccb1ca406d6509a233096a23c5d7c8a3f71d118b8ef1eff49",
+    "tests/unit/scaffold/test_linux_trade_portal_control.py": "604618248c59da93ddb0adcddffec755626a33c33840fdef141ecf6833a30192",
+    "deploy/router/portal_tls.py": "64b609b1c6de193912c053025510dfa25ab884aae34328f8c143fa3595c730ca",
+    "tests/unit/deploy/test_portal_tls_observations.py": "7d53b263e45e585a69d7dbf8409b6298009204bd342f585d558d45fcf1f0e4dc"
+  },
+  "source4_return_heads": {
+    "budget": "dbf70c93af0690eed87fdfeb61fcb109116962ac",
+    "loader": "0d25533c20d54c08ffe41f82e05abd7a1c11c916"
+  },
+  "outside4_nonDocs_exact": true,
+  "proof": "ONE git diff --raw; changed only exact source4 + intended docs",
+  "changed": [
+    "deploy/router/portal_tls.py",
+    "docs/HANDOFF.md",
+    "docs/evidence/phase-6/report.md",
+    "docs/spec/lessons.md",
+    "docs/spec/mistakes-ledger.md",
+    "scripts/linux_trade_portal_control.py",
+    "tests/unit/deploy/test_portal_tls_observations.py",
+    "tests/unit/scaffold/test_linux_trade_portal_control.py"
+  ],
+  "claim": "34c32c5f626d0bcc3d4106c2b9c15dd446c24c8e",
+  "sync": "71004 TERMINAL1 LOCK_HELD",
+  "DAC_success": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-critical-executor-01a20b61\\v1\\dac-remaining-recovery-r2\\ACTUAL-SUCCESS.json",
+  "DAC_success_sha256": "e4d72c68094e6a38bef3c1ebbb40fc52b9bc15d017b5b87530ddce05aed0da43",
+  "DAC_official_cleanup": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-critical-executor-01a20b61\\v1\\dac-remaining-recovery-r2\\OFFICIAL-OWNED-CLEANUP.json",
+  "final_integrated_review_debt": true
+}

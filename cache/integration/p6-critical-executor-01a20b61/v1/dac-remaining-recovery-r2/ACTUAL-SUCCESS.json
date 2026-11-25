@@ -1,0 +1,333 @@
+{
+  "operation": {
+    "decision_consumed": true,
+    "exit": 0,
+    "native_invocation": "RETURNED",
+    "source_held": true,
+    "tool_source_held": true,
+    "head": "d8cb624bfdff848db595d3443a4a5ab5972a046c",
+    "run": "DIAG-P6-CORE-PORTAL-D8CB-TEST-20261125--role-dacdc04eeca81e8c09783f5c522599f7"
+  },
+  "result": {
+    "limits_after_namespace_removed": {
+      "RLIMIT_NOFILE": {
+        "hard": 500000,
+        "infinity_constant": -1,
+        "soft": 500000
+      },
+      "fd_counts": {
+        "enumerated_then_closed_count": 1,
+        "open_fd_observed_count": 12,
+        "scope": "OWN_NUMERIC_FDS_AT_READ_NOT_ATOMIC_OR_PEAK_NO_TARGETS",
+        "unknown_reads": []
+      },
+      "no_peak_or_cost_causality_claim": true,
+      "public_load": {
+        "state": "OBSERVED_AT_READ",
+        "values": [
+          3.94189453125,
+          3.27587890625,
+          3.37646484375
+        ]
+      },
+      "read_ended_monotonic_ns": 366241994859949,
+      "read_started_monotonic_ns": 366241993267526
+    },
+    "namespace_call_elapsed_ns_including_resource_recheck_and_final_context": 169879331,
+    "namespace_entries_removed": 160,
+    "namespace_progress": {
+      "all_required_directory_syncs_confirmed": true,
+      "confirmed_directory_syncs": 60,
+      "confirmed_mutation_return_lower_bound": 160,
+      "in_flight": "NONE",
+      "pending_durability": false
+    },
+    "namespace_removed": true,
+    "namespace_source_sha256": "25f5360e062f1661a1d176209cc242141bd87677eef2591a37162f5a812534c9",
+    "original_case_is_still_FAILED": true,
+    "prefixes_and_DATA_after_namespace_removed": {
+      "prefixes_absent": {
+        "/data/portal": {
+          "state": "ABSENT"
+        },
+        "/data/root-control": {
+          "state": "ABSENT"
+        },
+        "/data/sb": {
+          "state": "ABSENT"
+        },
+        "/opt/bootstrap": {
+          "state": "ABSENT"
+        },
+        "/opt/sbox-bootstrap": {
+          "state": "ABSENT"
+        },
+        "/opt/wheels": {
+          "state": "ABSENT"
+        },
+        "/run/sbox-local": {
+          "state": "ABSENT"
+        },
+        "/run/trader-attest": {
+          "state": "ABSENT"
+        },
+        "/run/trader-core": {
+          "state": "ABSENT"
+        },
+        "/run/trader-image-control": {
+          "state": "ABSENT"
+        },
+        "/run/trader-portal": {
+          "state": "ABSENT"
+        },
+        "/run/trader-sbox": {
+          "state": "ABSENT"
+        },
+        "/run/trader-trade-portal-control": {
+          "state": "ABSENT"
+        },
+        "/run/trader-trade-portal-control/default-ca": {
+          "state": "ABSENT"
+        },
+        "/usr/local/lib/trader-vps": {
+          "state": "ABSENT"
+        }
+      },
+      "restored_DATA": {
+        "legacy": {
+          "entry_count": 4,
+          "entry_metadata_sha256": "74f9c1b133ea5cea53d498581448b4b64d351040b94c4ebb8c10aca3ec856c11",
+          "xattr_names": []
+        },
+        "metadata_write": false,
+        "payload_read": false,
+        "stat_after": [
+          66304,
+          22549396,
+          16872,
+          1000,
+          1000,
+          6,
+          4096,
+          1795630625758170811,
+          1795632115180962486
+        ],
+        "stat_before": [
+          66304,
+          22549396,
+          16872,
+          1000,
+          1000,
+          6,
+          4096,
+          1795630625758170811,
+          1795632115180962486
+        ],
+        "state": "OBSERVED_RESTORED_ATTRIBUTES_AND_ORIGINAL_LEGACY_HASH"
+      }
+    },
+    "prefixes_and_DATA_before_namespace_effects": {
+      "after_preparation": {
+        "prefixes_absent": {
+          "/data/portal": {
+            "state": "ABSENT"
+          },
+          "/data/root-control": {
+            "state": "ABSENT"
+          },
+          "/data/sb": {
+            "state": "ABSENT"
+          },
+          "/opt/bootstrap": {
+            "state": "ABSENT"
+          },
+          "/opt/sbox-bootstrap": {
+            "state": "ABSENT"
+          },
+          "/opt/wheels": {
+            "state": "ABSENT"
+          },
+          "/run/sbox-local": {
+            "state": "ABSENT"
+          },
+          "/run/trader-attest": {
+            "state": "ABSENT"
+          },
+          "/run/trader-core": {
+            "state": "ABSENT"
+          },
+          "/run/trader-image-control": {
+            "state": "ABSENT"
+          },
+          "/run/trader-portal": {
+            "state": "ABSENT"
+          },
+          "/run/trader-sbox": {
+            "state": "ABSENT"
+          },
+          "/run/trader-trade-portal-control": {
+            "state": "ABSENT"
+          },
+          "/run/trader-trade-portal-control/default-ca": {
+            "state": "ABSENT"
+          },
+          "/usr/local/lib/trader-vps": {
+            "state": "ABSENT"
+          }
+        },
+        "restored_DATA": {
+          "legacy": {
+            "entry_count": 4,
+            "entry_metadata_sha256": "74f9c1b133ea5cea53d498581448b4b64d351040b94c4ebb8c10aca3ec856c11",
+            "xattr_names": []
+          },
+          "metadata_write": false,
+          "payload_read": false,
+          "stat_after": [
+            66304,
+            22549396,
+            16872,
+            1000,
+            1000,
+            6,
+            4096,
+            1795630625758170811,
+            1795632115180962486
+          ],
+          "stat_before": [
+            66304,
+            22549396,
+            16872,
+            1000,
+            1000,
+            6,
+            4096,
+            1795630625758170811,
+            1795632115180962486
+          ],
+          "state": "OBSERVED_RESTORED_ATTRIBUTES_AND_ORIGINAL_LEGACY_HASH"
+        }
+      },
+      "before_preparation": {
+        "prefixes_absent": {
+          "/data/portal": {
+            "state": "ABSENT"
+          },
+          "/data/root-control": {
+            "state": "ABSENT"
+          },
+          "/data/sb": {
+            "state": "ABSENT"
+          },
+          "/opt/bootstrap": {
+            "state": "ABSENT"
+          },
+          "/opt/sbox-bootstrap": {
+            "state": "ABSENT"
+          },
+          "/opt/wheels": {
+            "state": "ABSENT"
+          },
+          "/run/sbox-local": {
+            "state": "ABSENT"
+          },
+          "/run/trader-attest": {
+            "state": "ABSENT"
+          },
+          "/run/trader-core": {
+            "state": "ABSENT"
+          },
+          "/run/trader-image-control": {
+            "state": "ABSENT"
+          },
+          "/run/trader-portal": {
+            "state": "ABSENT"
+          },
+          "/run/trader-sbox": {
+            "state": "ABSENT"
+          },
+          "/run/trader-trade-portal-control": {
+            "state": "ABSENT"
+          },
+          "/run/trader-trade-portal-control/default-ca": {
+            "state": "ABSENT"
+          },
+          "/usr/local/lib/trader-vps": {
+            "state": "ABSENT"
+          }
+        },
+        "restored_DATA": {
+          "legacy": {
+            "entry_count": 4,
+            "entry_metadata_sha256": "74f9c1b133ea5cea53d498581448b4b64d351040b94c4ebb8c10aca3ec856c11",
+            "xattr_names": []
+          },
+          "metadata_write": false,
+          "payload_read": false,
+          "stat_after": [
+            66304,
+            22549396,
+            16872,
+            1000,
+            1000,
+            6,
+            4096,
+            1795630625758170811,
+            1795632115180962486
+          ],
+          "stat_before": [
+            66304,
+            22549396,
+            16872,
+            1000,
+            1000,
+            6,
+            4096,
+            1795630625758170811,
+            1795632115180962486
+          ],
+          "state": "OBSERVED_RESTORED_ATTRIBUTES_AND_ORIGINAL_LEGACY_HASH"
+        }
+      },
+      "historical_debt_elapsed_ns": 87622236,
+      "historical_directory_syncs_confirmed": 47,
+      "limits_before_preparation": {
+        "RLIMIT_NOFILE": {
+          "hard": 500000,
+          "infinity_constant": -1,
+          "soft": 500000
+        },
+        "fd_counts": {
+          "enumerated_then_closed_count": 1,
+          "open_fd_observed_count": 12,
+          "scope": "OWN_NUMERIC_FDS_AT_READ_NOT_ATOMIC_OR_PEAK_NO_TARGETS",
+          "unknown_reads": []
+        },
+        "no_peak_or_cost_causality_claim": true,
+        "public_load": {
+          "state": "OBSERVED_AT_READ",
+          "values": [
+            3.94189453125,
+            3.27587890625,
+            3.37646484375
+          ]
+        },
+        "read_ended_monotonic_ns": 366241637355229,
+        "read_started_monotonic_ns": 366241635509876
+      },
+      "no_prefix_or_DATA_effects_in_this_recovery": true,
+      "remaining_count_source": "FRESH_PHYSICAL_CAPTURE_NOT_SUBTRACTION"
+    },
+    "previous_cleanup_unconfirmed": true,
+    "runner_lock_record_unchanged": true
+  },
+  "archive": {
+    "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\RECOVER-P6-CORE-PORTAL-D8CB-DAC-R2-20261125.zip",
+    "sha256": "6d2aa621a15fe5d0b6beb8efad48e32838f6eed14b84c7b4aa203dcb9c74b786"
+  },
+  "archive_all_bytes_crc_verified": true,
+  "archive_members": 11,
+  "current_DAC_physical_custody_released": true,
+  "original_case_remains_FAILED": true,
+  "review_debt": "one final integrated exact-source review, no per-slice gate"
+}

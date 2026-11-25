@@ -1,0 +1,8 @@
+STRICT-PROJECTION-HELPER-SHA256 88a43925104dd7a1b6b1494a8f3afded66164623f836db9a13348ab82a6a6210
+SELF-ORACLE-HELPER-SHA256 5aff8559cd87590efde3e560037cbec1d1a07af75e038e86ea2b70b329d54585
+base d8cb624bfdff848db595d3443a4a5ab5972a046c merge-base d8cb624bf, HEAD d5380c531, 5 changed files (2 .py)
+MYPY-COMPLETE-REPORT C:\Users\NSDAA\CRYPTO\.cache\integration\pregate-reports\mypy-d5380c531e-ha5wxlxk
+FENCE-GUARD-SHIM 0 (merge-base 0)
+FENCE-GUARD GREEN net_new=0 files_red=0 shim=0 (base 0) real=0 head=d5380c531e
+PREGATE RED:
+ - guard (lesson 6): tests/unit/scaffold/test_linux_trade_portal_control.py:968 subprocess.run(timeout=...) with captured pipes waits forever when a grandchild holds them; use a bounded own-session runner

@@ -1,0 +1,120 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/service/test_default_paper_execution.py::test_original_service_recovers_same_file_created_and_holds_sent_before_s9[SENT] tests/unit/service/test_default_paper_full_path.py::test_default_paper_ioc_expiry_restores_same_physical_terminal_state
+FP5_RECOVERY_JOIN_PREDICATE {"case": "sent", "observer_errors": 0, "owned_tool_released": true, "rows": [{"corrected_delta_ns": 4917955397, "counts": {"cash_holds": 1, "pending_effects": 0, "unpublished_scopes": 0, "unresolved_dispatches": 1}, "failed": {"book": false, "cash_holds": true, "financial_cut": false, "now_before_cut": false, "now_type": false, "pending_effects": false, "risk_audit_head": false, "risk_publication": false, "risk_revision": false, "unpublished_scopes": false, "unresolved_dispatches": true}, "first_true": "unresolved_dispatches"}], "status": "OBSERVING_LOCAL_RAISE_LINE"}
+FP5_RECOVERY_JOIN_PREDICATE {"case": "ioc", "observer_errors": 0, "owned_tool_released": true, "rows": [{"corrected_delta_ns": 9046288038, "counts": {"cash_holds": 0, "pending_effects": 2, "unpublished_scopes": 0, "unresolved_dispatches": 0}, "failed": {"book": false, "cash_holds": false, "financial_cut": false, "now_before_cut": false, "now_type": false, "pending_effects": true, "risk_audit_head": false, "risk_publication": false, "risk_revision": false, "unpublished_scopes": false, "unresolved_dispatches": false}, "first_true": "pending_effects"}], "status": "OBSERVING_LOCAL_RAISE_LINE"}
+                                                                       [100%]
+=================================== FAILURES ===================================
+_ test_original_service_recovers_same_file_created_and_holds_sent_before_s9[SENT] _
+tests/unit/service/test_default_paper_execution.py:1187: in test_original_service_recovers_same_file_created_and_holds_sent_before_s9
+    run_async(_resume_original_service_files(initial, monkeypatch, state, saved))
+tests/unit/marketdata/support.py:150: in run_async
+    return asyncio.run(coroutine)
+           ^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_default_paper_execution.py:1143: in _resume_original_service_files
+    await service.start()
+src/trader/sys/service/paper_service.py:356: in start
+    return await asyncio.shield(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_service.py:319: in _start
+    await runtime.restore_startup_risk(deadline_ns=deadline)
+src/trader/sys/service/paper_runtime.py:383: in restore_startup_risk
+    result = await self._financial_source().restore_startup_state(self, deadline_ns=deadline_ns)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_financial_source.py:5343: in restore_startup_state
+    return await NativePaperFinancialSource.restore_operating_state(
+src/trader/sys/service/paper_financial_source.py:5487: in restore_operating_state
+    raise outcome.error
+src/trader/sys/service/paper_financial_source.py:5683: in _restore_operating_owned
+    cut = await NativePaperFinancialSource._read_operating_recovery(self, pending)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_financial_source.py:5660: in _read_operating_recovery
+    return NativePaperFinancialSource._issue_operating_cut(
+src/trader/sys/service/paper_financial_source.py:5558: in _issue_operating_cut
+    unit = operations.prepare(candidate)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_recovery.py:780: in prepare_operating_recovery
+    facts = dict(recovery_book_facts(observed))
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_recovery.py:740: in recovery_book_facts
+    _joined_flat_census(observed)
+src/trader/sys/service/paper_recovery.py:153: in _joined_flat_census
+    raise NativePaperRecoveryUnavailableError("PAPER_RECOVERY_CURRENT_COMPLETE_JOIN_REQUIRED")
+E   trader.sys.service.paper_recovery.NativePaperRecoveryUnavailableError: PAPER_RECOVERY_CURRENT_COMPLETE_JOIN_REQUIRED
+_____ test_default_paper_ioc_expiry_restores_same_physical_terminal_state ______
+tests/unit/service/test_default_paper_full_path.py:379: in test_default_paper_ioc_expiry_restores_same_physical_terminal_state
+    run_async(scenario())
+tests/unit/marketdata/support.py:150: in run_async
+    return asyncio.run(coroutine)
+           ^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_default_paper_full_path.py:377: in scenario
+    await _restart_same_files(initial, monkeypatch, before_close, machine)
+tests/unit/service/test_default_paper_full_path.py:233: in _restart_same_files
+    restored = await restart.start_paper()
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/execution_bootstrap.py:310: in start_paper
+    return await asyncio.shield(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/execution_bootstrap.py:423: in _start_paper
+    return await self._observe_paper_service(service, deadline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/execution_bootstrap.py:436: in _observe_paper_service
+    runtime = await service.start()
+              ^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_service.py:356: in start
+    return await asyncio.shield(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_service.py:319: in _start
+    await runtime.restore_startup_risk(deadline_ns=deadline)
+src/trader/sys/service/paper_runtime.py:383: in restore_startup_risk
+    result = await self._financial_source().restore_startup_state(self, deadline_ns=deadline_ns)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_financial_source.py:5343: in restore_startup_state
+    return await NativePaperFinancialSource.restore_operating_state(
+src/trader/sys/service/paper_financial_source.py:5487: in restore_operating_state
+    raise outcome.error
+src/trader/sys/service/paper_financial_source.py:5683: in _restore_operating_owned
+    cut = await NativePaperFinancialSource._read_operating_recovery(self, pending)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_financial_source.py:5660: in _read_operating_recovery
+    return NativePaperFinancialSource._issue_operating_cut(
+src/trader/sys/service/paper_financial_source.py:5558: in _issue_operating_cut
+    unit = operations.prepare(candidate)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_recovery.py:780: in prepare_operating_recovery
+    facts = dict(recovery_book_facts(observed))
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_recovery.py:740: in recovery_book_facts
+    _joined_flat_census(observed)
+src/trader/sys/service/paper_recovery.py:153: in _joined_flat_census
+    raise NativePaperRecoveryUnavailableError("PAPER_RECOVERY_CURRENT_COMPLETE_JOIN_REQUIRED")
+E   trader.sys.service.paper_recovery.NativePaperRecoveryUnavailableError: PAPER_RECOVERY_CURRENT_COMPLETE_JOIN_REQUIRED
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_default_paper_execution.py::test_original_service_recovers_same_file_created_and_holds_sent_before_s9[SENT]
+FAILED tests/unit/service/test_default_paper_full_path.py::test_default_paper_ioc_expiry_restores_same_physical_terminal_state
+2 failed in 53.66s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-25T18:42:38.808318+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 421312, "steps": {"snapshot": {"exit": 0, "seconds": 84.1, "tail": "{\"files\": 2716, \"directories\": 205, \"skipped\": 0}", "files": 2716, "directories": 205, "skipped": 0}, "install": {"exit": 0, "seconds": 2.1, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 57.8, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 2}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_default_paper_execution.py::test_original_service_recovers_same_file_created_and_holds_sent_before_s9[SENT]", "kind": "failed", "fingerprint": "c99079784f5112a08429c199febd1e3a5c184217b449ccb8c31c94b73e19deb1", "lines": ["E   trader.sys.service.paper_recovery.NativePaperRecoveryUnavailableError: PAPER_RECOVERY_CURRENT_COMPLETE_JOIN_REQUIRED"]}, {"id": "tests/unit/service/test_default_paper_full_path.py::test_default_paper_ioc_expiry_restores_same_physical_terminal_state", "kind": "failed", "fingerprint": "c99079784f5112a08429c199febd1e3a5c184217b449ccb8c31c94b73e19deb1", "lines": ["E   trader.sys.service.paper_recovery.NativePaperRecoveryUnavailableError: PAPER_RECOVERY_CURRENT_COMPLETE_JOIN_REQUIRED"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through
+  - failed: tests/unit/service/test_default_paper_execution.py::test_original_service_recovers_same_file_created_and_holds_sent_before_s9[SENT]
+  - failed: tests/unit/service/test_default_paper_full_path.py::test_default_paper_ioc_expiry_restores_same_physical_terminal_state
+RED DIAG-P5-RECOVERY-JOIN-6b71ff-FAILED2-B: pytest-B: 4 finding(s)

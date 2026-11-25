@@ -1,0 +1,14 @@
+STRICT-PROJECTION-HELPER-SHA256 88a43925104dd7a1b6b1494a8f3afded66164623f836db9a13348ab82a6a6210
+SELF-ORACLE-HELPER-SHA256 5aff8559cd87590efde3e560037cbec1d1a07af75e038e86ea2b70b329d54585
+base d8cb624bfdff848db595d3443a4a5ab5972a046c merge-base d8cb624bf, HEAD 4177bbdd7, 8 changed files (4 .py)
+MYPY-COMPLETE-REPORT C:\Users\NSDAA\CRYPTO\.cache\integration\pregate-reports\mypy-4177bbdd76-pnszt1v2
+FENCE-GUARD-SHIM 0 (merge-base 0)
+FENCE-GUARD GREEN net_new=0 files_red=0 shim=0 (base 0) real=0 head=4177bbdd76
+PREGATE-AFFECTED ["tests/architecture", "tests/unit/deploy/test_default_ca_key_identifiers.py", "tests/unit/deploy/test_portal_tls.py", "tests/unit/deploy/test_portal_tls_observations.py", "tests/unit/scaffold/test_linux_trade_portal_control.py", "tests/unit/service"]
+PREGATE-LEG-A ["tests/unit/deploy/test_portal_tls_observations.py", "tests/unit/scaffold/test_linux_trade_portal_control.py"]
+PREGATE GREEN (static). Focused legs (LEGENDARY-HOME-ROUTER-20261120), GREEN before any full gate:
+  (from a DEDICATED DETACHED worktree: git worktree add --detach <path> <sha>; lesson 73)
+  leg B on the 6 affected paths:
+  C:/Python314/python.exe -I _wf/claude-85437152/run_with_receipt.py <detached-worktree> PRE-<label>-B pytest --leg B --label PRE-<label>-B -- tests/architecture tests/unit/deploy/test_default_ca_key_identifiers.py tests/unit/deploy/test_portal_tls.py tests/unit/deploy/test_portal_tls_observations.py tests/unit/scaffold/test_linux_trade_portal_control.py tests/unit/service
+  leg A as well, on 2 paths, only because these changed files touch text/file I/O: scripts/linux_trade_portal_control.py, tests/unit/deploy/test_portal_tls_observations.py, tests/unit/scaffold/test_linux_trade_portal_control.py
+  C:/Python314/python.exe -I _wf/claude-85437152/run_with_receipt.py <detached-worktree> PRE-<label>-A pytest --leg A --label PRE-<label>-A -- tests/unit/deploy/test_portal_tls_observations.py tests/unit/scaffold/test_linux_trade_portal_control.py

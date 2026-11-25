@@ -6,7 +6,7 @@
   "coordination_ownership_commit": "dc1f9ed424307e65eb21b5a4152776a63f8f550f",
   "coordination_published_main": "c095ec6cded83268cf61ae5e586a9fce0bbe717e",
   "objective": "Complete Phase6 through real acceptance and release, continuing after the immediate custody/CorePortal path",
-  "state": "SOURCE4_D8CB_JOINED_REQUIRED_A6_GREEN_CURRENT_DDB_RETIRED_NEXT_ORIGINAL_NATIVE",
+  "state": "COMBINED_NATIVE_REPAIRS_4177_OFFICIAL_A2_RUNNING_DAC_RELEASED",
   "target": "test",
   "target_host": "root@172.31.0.3",
   "incident_source": "12ff07ffcd71791b1d4dc32b4490254f241fb7f4",
@@ -1256,11 +1256,11 @@
     },
     "historical_association": "5937 exactly matches prior read W ancestry, no infrastructure assumption/exemption"
   },
-  "next_action": "Ordinary Source4 join then original joined preGate/required A/native with signal correction and observations",
+  "next_action": "Original native CorePortal on exact4177 after actual A2 terminal and thin metadata bind",
   "completion_target": "2026-11-25 Asia/Riyadh; full Phase6 closure and official deploy, no guard/acceptance waiver",
   "repeated_work_steering": "Critical path only; reuse GREEN; no packet/review ceremony before actual fact",
-  "latest_actual_cleanup": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-critical-executor-01a20b61\\v1\\ddb-final-remaining-recovery\\ACTUAL-SUCCESS.json",
-  "latest_actual_cleanup_sha256": "a804c7c5b5e1cf63b16d6b2ae51fec5d278c483f9233d581223ce62cdaa6fef5",
+  "latest_actual_cleanup": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-critical-executor-01a20b61\\v1\\dac-remaining-recovery-r2\\ACTUAL-SUCCESS.json",
+  "latest_actual_cleanup_sha256": "e4d72c68094e6a38bef3c1ebbb40fc52b9bc15d017b5b87530ddce05aed0da43",
   "current_native": {
     "label": null,
     "stage": "MINIMUM_SOURCE4_REBIND_IN_SAME_WORKFLOW_NO_REVIEW_GATE",
@@ -1278,5 +1278,18 @@
     "B5": "KNOWN_ARCHITECTURE_HYG_HOLD_NOT_LAUNCHED",
     "source_clean_and_owned_cleanup": true,
     "no_phase_acceptance": true
-  }
+  },
+  "current_carrier_head": "4177bbdd76ff12f96cd73d9d571ddc1b2375c95e",
+  "current_carrier_tree": "9cf991e3a7fbbd5875aa0098c56062c074709343",
+  "qualifying_label": "QUAL-P6-NATIVE-REPAIRS-4177-A-20261125",
+  "qualifying_session": 91087,
+  "actual_pregate": "GREEN0/Mypy4/fence0",
+  "requiredA": [
+    "tests/unit/deploy/test_portal_tls_observations.py",
+    "tests/unit/scaffold/test_linux_trade_portal_control.py"
+  ],
+  "wholeB": "B6 includes known HYG architecture; HOLD, not executed",
+  "current_failed_native_case": "D8CB DAC ModuleNotFoundError; remains FAILED after successful cleanup",
+  "build_input_applicability": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-critical-executor-01a20b61\\v1\\JOINED4177-BUILD-INPUT-APPLICABILITY.json",
+  "integrated_review_debt": true
 }

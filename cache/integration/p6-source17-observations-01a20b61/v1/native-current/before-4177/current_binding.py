@@ -1,0 +1,216 @@
+"""Current SOURCE4 metadata over retained V11 workflow bodies; no target operation."""
+
+from __future__ import annotations
+
+# ruff: noqa: INP001, SLF001 -- Existing reviewed metadata reader APIs, no product imports.
+import ast
+import hashlib
+import json
+from pathlib import Path
+from typing import TYPE_CHECKING, Any
+
+if TYPE_CHECKING:
+    from collections.abc import Mapping
+    from types import ModuleType
+
+C = Path("C:/Users/NSDAA/CRYPTO")
+A = Path(__file__).resolve().parent
+V11 = C / ".cache/integration/p6-default-native-control-01a20b61/v11-current-tls-preparation"
+HEAD = "d8cb624bfdff848db595d3443a4a5ab5972a046c"
+TREE = "6716d5ce03292a54ae2d2470c102f8e62010338b"
+PRIOR = "f99d808823af9dee0fb42087750a4c61468a75c6"
+
+
+def _require(ok: object, message: str) -> None:
+    if not ok:
+        raise RuntimeError(message)
+
+
+def _object(path: Path) -> dict[str, Any]:
+    value = json.loads(path.read_bytes())
+    if not isinstance(value, dict):
+        raise TypeError("Actual metadata object required")
+    return value
+
+
+def load_retained(filename: str, name: str) -> ModuleType:
+    """Read only a bound retained workflow module, without editing its original bytes."""
+    import importlib.util  # noqa: PLC0415 -- Original CACHE module loading seam.
+    import sys  # noqa: PLC0415 -- Original CACHE module loading seam.
+
+    binding = _object(A / "BINDINGS.json")
+    path = V11 / filename
+    _require(
+        hashlib.sha256(path.read_bytes()).hexdigest() == binding["retained_files"][filename],
+        "Retained original workflow changed",
+    )
+    spec = importlib.util.spec_from_file_location(name, path)
+    if spec is None or spec.loader is None:
+        raise RuntimeError("Retained original workflow unavailable")
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[name] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+def _pinned(reference: Mapping[str, Any]) -> dict[str, Any]:
+    path = Path(reference["path"])
+    _require(
+        hashlib.sha256(path.read_bytes()).hexdigest() == reference["sha256"], "Metadata changed"
+    )
+    return _object(path)
+
+
+def verify_ready(source: Path, before: Mapping[str, Any]) -> None:
+    """No formal-phase predicate; original current source/artifact/qualification facts only."""
+    binding = _object(A / "BINDINGS.json")
+    _require(
+        before["head"] == HEAD == binding["head"]
+        and before["tree"] == TREE == binding["tree"]
+        and not before["status_porcelain"]
+        and source.resolve() == Path(binding["source"]).resolve(),
+        "Exact clean joined SOURCE4 carrier required",
+    )
+    previous = load_retained("component_ready.py", "p6_s17_retained_ready")
+    old_binding = _pinned(binding["retained_binding"])
+    prior = previous._retained()
+    legacy = prior._retained()
+    legacy._verify_retained_v8()
+    tree, old_tree = legacy._tree(source, HEAD), legacy._tree(source, PRIOR)
+    joined = _pinned(binding["source4_join"])
+    rows = joined["source4_sha256"]
+    _require(
+        joined["carrier_before"] == PRIOR and joined["nonDocs_outside4_exact"] is True,
+        "Actual SOURCE4 join evidence changed",
+    )
+    _require(
+        {
+            name: row
+            for name, row in tree.items()
+            if not name.startswith("docs/") and name not in rows
+        }
+        == {
+            name: row
+            for name, row in old_tree.items()
+            if not name.startswith("docs/") and name not in rows
+        },
+        "Current source outside exact SOURCE4 changed",
+    )
+    for name, pin in rows.items():
+        _require(hashlib.sha256((source / name).read_bytes()).hexdigest() == pin, "SOURCE4 changed")
+    # Old scoped reviews retain their true old heads. For overlapping SOURCE4,
+    # match that review to the actual f99 Git object, never relabel it current C0.
+    for prefix, expected_head in (
+        ("tls_review", previous.TLS_HEAD),
+        ("keys_review", previous.KEYS_HEAD),
+        ("consumer_review", PRIOR),
+    ):
+        review = previous._pinned(
+            Path(old_binding[prefix + "_path"]), old_binding[prefix + "_sha256"]
+        )
+        _require(
+            review["actual_head"] == expected_head
+            and review["status"] == "ACTUAL_SOURCE_CLOSED0_IN_STATED_SCOPE"
+            and review["actual_source_closed0_in_stated_scope"] is True
+            and review["findings"] == [],
+            "Retained scoped source review changed",
+        )
+        for name, pin in review["source_sha256"].items():
+            raw = (
+                legacy._git(source, "show", PRIOR + ":" + name)
+                if name in rows
+                else (source / name).read_bytes()
+            )
+            _require(hashlib.sha256(raw).hexdigest() == pin, "Retained reviewed input changed")
+    proof = _pinned(binding["source17_context"])
+    _require(
+        proof["owner_original_ast_inverse_exact"] is True
+        and proof["old_validator_ast_exact_except_optional_wrapper"] is True
+        and proof["issuer_transition_all_original_guards_and_order_ast_exact"] is True
+        and all(
+            proof["source_pins"][name] == pin
+            for name, pin in rows.items()
+            if name != "tests/unit/deploy/test_portal_tls_observations.py"
+        ),
+        "Actual SOURCE4 bounded context proof differs",
+    )
+    current = ast.parse((source / "deploy/router/portal_tls.py").read_bytes())
+    old = ast.parse(legacy._git(source, "show", PRIOR + ":deploy/router/portal_tls.py"))
+
+    def reply(module: ast.Module) -> str:
+        return ast.dump(
+            next(
+                n
+                for n in module.body
+                if isinstance(n, ast.FunctionDef) and n.name == "validate_reply"
+            ),
+            include_attributes=False,
+        )
+
+    _require(reply(current) == reply(old), "Actual canonical TLS reply validator changed")
+    legacy._verify_cleanup_and_default_witness(source, tree, old_binding)
+    prior._verify_cwd(source, old_binding)
+    previous._verify_retained_required_a(legacy, old_binding)
+    previous._verify_current_build(tree, old_binding)
+    previous._verify_actual_artifact_consumer(source)
+    _verify_current_a(legacy, before, binding)
+    success = _pinned(binding["ddb_success"])
+    cleanup = _pinned(binding["ddb_official_cleanup"])
+    _require(
+        success["custody_released"] is True
+        and success["result"]["namespace_removed"] is True
+        and success["result"]["namespace_progress"]["pending_durability"] is False
+        and cleanup["original_q_cleanup"] is True
+        and cleanup["success_sha256"] == binding["ddb_success"]["sha256"]
+        and not Path(cleanup["owned_frozen_removed"]).exists(),
+        "Actual ddb custody/owned cleanup is not complete",
+    )
+
+
+def _verify_current_a(
+    prior: ModuleType, before: Mapping[str, Any], binding: Mapping[str, Any]
+) -> None:
+    result = _pinned(binding["current_a"])
+    process = _pinned(binding["current_pg_process"])
+    stdout_ref = binding["current_pg_stdout"]
+    stdout = Path(stdout_ref["path"]).read_bytes()
+    _require(hashlib.sha256(stdout).hexdigest() == stdout_ref["sha256"], "Current raw PG changed")
+    q = prior._load(C / "_wf/claude-85437152/qualify.py", "p6_s17_original_qualify_metadata")
+    text = stdout.decode("utf-8")
+    _require(
+        result["head"] == HEAD
+        and result["base"] == PRIOR
+        and result["before"]["tree"] == before["tree"]
+        and result["leg"] == "A"
+        and result["target"] == "x86"
+        and result["required"] == ["tests/unit/deploy/test_portal_tls_observations.py"]
+        and result["status"] == "GREEN"
+        and result["leg_launched"] is True
+        and result["exit"] == result["gate_exit"] == result["pregate_exit"] == 0
+        and result["identity"] == "PROVEN_CLEAN_AND_UNCHANGED"
+        and result["worktree_removed"] is True
+        and process["terminal"] is True
+        and process["exit"] == 0
+        and "PREGATE GREEN (static)." in text
+        and q.receipt.selected_scope(text, "B", native=False) == binding["current_B"]
+        and q.receipt.selected_scope(text, "A", native=False) == result["required"]
+        and q.receipt.unchanged(result["before"], result["after"]),
+        "Actual current original full PG/required A source evidence changed",
+    )
+
+
+def project_timing(summary: Mapping[str, object]) -> dict[str, object]:
+    retained = load_retained("native_timing_projection.py", "p6_s17_retained_timing")
+    result: dict[str, object] = retained.project_timing(summary)
+    result["source17"] = {
+        "owner_observations": retained._raw(summary, (*retained._OWNER, "observations")),
+        "cancel_observations": retained._raw(summary, (*retained._CANCEL, "observations")),
+        "production_budgets": None,
+        "isolated_duration": "UNMEASURED_NOT_DERIVED_FROM_OWNER_WATCH",
+        "limits": [
+            "Readback confirmation follows worker reap/drain/FD retirement, not exact child fsync.",
+            "Portal transfer entry is an after-fork upper endpoint, not exact birth.",
+            "recording_failed or missing endpoints remain unmeasured; overhead is unisolated.",
+        ],
+    }
+    return result

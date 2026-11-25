@@ -1,0 +1,52 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\QUAL-P6-NATIVE-REPAIRS-4177-A-20261125",
+ "label": "QUAL-P6-NATIVE-REPAIRS-4177-A-20261125",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "QUAL-P6-NATIVE-REPAIRS-4177-A-20261125",
+  "--",
+  "tests/unit/deploy/test_portal_tls_observations.py",
+  "tests/unit/scaffold/test_linux_trade_portal_control.py"
+ ],
+ "before": {
+  "utc": "2026-11-25T18:53:14Z",
+  "head": "4177bbdd76ff12f96cd73d9d571ddc1b2375c95e",
+  "tree": "9cf991e3a7fbbd5875aa0098c56062c074709343",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2895,
+  "tracked_index_sha256": "1d5001c007a9bef585d53e7abfa36ca6a95e1ccc0e1745a410328c9eb2ed3e57"
+ },
+ "after": {
+  "utc": "2026-11-25T18:54:39Z",
+  "head": "4177bbdd76ff12f96cd73d9d571ddc1b2375c95e",
+  "tree": "9cf991e3a7fbbd5875aa0098c56062c074709343",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2895,
+  "tracked_index_sha256": "1d5001c007a9bef585d53e7abfa36ca6a95e1ccc0e1745a410328c9eb2ed3e57"
+ },
+ "scope": {
+  "base": "d8cb624bfdff848db595d3443a4a5ab5972a046c",
+  "delta": true,
+  "leg": "A",
+  "required": [
+   "tests/unit/deploy/test_portal_tls_observations.py",
+   "tests/unit/scaffold/test_linux_trade_portal_control.py"
+  ],
+  "platform": "x86",
+  "x86_only_mutation_policy": []
+ },
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 0,
+ "result_lines": [
+  "GREEN QUAL-P6-NATIVE-REPAIRS-4177-A-20261125: pytest-A"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 729212
+}

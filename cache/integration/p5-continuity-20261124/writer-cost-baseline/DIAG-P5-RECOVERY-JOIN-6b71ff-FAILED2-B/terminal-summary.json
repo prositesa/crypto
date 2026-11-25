@@ -1,0 +1,62 @@
+{
+  "label": "DIAG-P5-RECOVERY-JOIN-6b71ff-FAILED2-B",
+  "head": "6b71ff2abf367cef6274363591c2fd23e9456198",
+  "verdict": "RED",
+  "findings": [
+    "step pytest-B failed with exit 1",
+    "step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+    "failed: tests/unit/service/test_default_paper_execution.py::test_original_service_recovers_same_file_created_and_holds_sent_before_s9[SENT]",
+    "failed: tests/unit/service/test_default_paper_full_path.py::test_default_paper_ioc_expiry_restores_same_physical_terminal_state"
+  ],
+  "started_utc": "2026-11-25T18:42:38.808318+00:00",
+  "machine": "x86_64",
+  "python": "3.14.8",
+  "max_rss_kib": 421312,
+  "steps": {
+    "snapshot": {
+      "exit": 0,
+      "seconds": 84.1,
+      "tail": "{\"files\": 2716, \"directories\": 205, \"skipped\": 0}",
+      "files": 2716,
+      "directories": 205,
+      "skipped": 0
+    },
+    "install": {
+      "exit": 0,
+      "seconds": 2.1,
+      "tail": ""
+    },
+    "pytest-B": {
+      "exit": 1,
+      "seconds": 57.8,
+      "tail": "",
+      "report": {
+        "exit_status": 1,
+        "outcomes": {
+          "failed": 2
+        },
+        "deselected": 0,
+        "failures": [
+          {
+            "id": "tests/unit/service/test_default_paper_execution.py::test_original_service_recovers_same_file_created_and_holds_sent_before_s9[SENT]",
+            "kind": "failed",
+            "fingerprint": "c99079784f5112a08429c199febd1e3a5c184217b449ccb8c31c94b73e19deb1",
+            "lines": [
+              "E   trader.sys.service.paper_recovery.NativePaperRecoveryUnavailableError: PAPER_RECOVERY_CURRENT_COMPLETE_JOIN_REQUIRED"
+            ]
+          },
+          {
+            "id": "tests/unit/service/test_default_paper_full_path.py::test_default_paper_ioc_expiry_restores_same_physical_terminal_state",
+            "kind": "failed",
+            "fingerprint": "c99079784f5112a08429c199febd1e3a5c184217b449ccb8c31c94b73e19deb1",
+            "lines": [
+              "E   trader.sys.service.paper_recovery.NativePaperRecoveryUnavailableError: PAPER_RECOVERY_CURRENT_COMPLETE_JOIN_REQUIRED"
+            ]
+          }
+        ],
+        "skips": {},
+        "skip_ids": {}
+      }
+    }
+  }
+}

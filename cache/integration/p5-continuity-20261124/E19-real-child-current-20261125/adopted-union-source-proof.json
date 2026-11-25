@@ -1,0 +1,50 @@
+{
+  "base": "a20aadea3d71b21a8c4e0c8345d861dabd6e3eae",
+  "head": "9c053b5e158a2eeeb8c54e23922afce2dc473b67",
+  "clean": true,
+  "paths": [
+    {
+      "path": "tests/integration/execution/__init__.py",
+      "sha256": "22423fac0cf7647e16ee2b135cc41d967d404b35bb4ebcc2e1e2c7ca26ecd668"
+    },
+    {
+      "path": "tests/integration/execution/parent_loopback.py",
+      "sha256": "c65891b9da5b16fffff5ff54a5189a207c09f9f4c7043ddd5f62c6ebcf9811ce"
+    },
+    {
+      "path": "tests/integration/execution/child_core.py",
+      "sha256": "a7e7451b71bbff6d15b2b87132061c4dbcf152feda7cb2b756420d9b285b0295"
+    },
+    {
+      "path": "tests/integration/execution/test_crash_kill.py",
+      "sha256": "450de4264c17985a984d3540e94c2387a178841a264fbbb39b97f9ca395cbfdb"
+    },
+    {
+      "path": "tests/hardening/h2/test_real_child_kill_loop.py",
+      "sha256": "24bc1f3656464da176d69cd5c0de44a6280b41031d959970128148bc256cc88b"
+    },
+    {
+      "path": "tests/sim/campaign_support.py",
+      "sha256": "b783e9cbfb412282a394f15bf4047c7603c4280fed9d2529cab892ad5fed6ffb"
+    },
+    {
+      "path": "tests/sim/test_campaign_rc.py",
+      "sha256": "385051fad5567c4eadfb93e7882c8172bb37395fd9327eb17b151ade0b36f609"
+    },
+    {
+      "path": "tests/sim/test_campaign_ex.py",
+      "sha256": "a76c58266c9269eddf8d392217fb6bdfbc4b5f2af4c1bf4dd2796e14777d27e2"
+    },
+    {
+      "path": "tests/sim/test_exit_keys.py",
+      "sha256": "dfc1774627e7f2af1adfd5385d6b424058394a8f4c21ca410969fd209d054d92"
+    }
+  ],
+  "product_unchanged": true,
+  "packet_manifests": {
+    "real_child": "d5e0a1bb1a1bff40568f3b121b5a47f282ce468e5f2569c34aae9bf067423575",
+    "campaigns": "4b143a9cf3aab2623e0c77ec011c8a493bf845c0877f9392d443535f89d8b094"
+  },
+  "runtime": false,
+  "phase_acceptance": false
+}

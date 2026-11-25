@@ -1,0 +1,134 @@
+{
+  "base": "f4d5a5b44399003b2bac95ec056864bf8d538644",
+  "decision": "D-P5-CONSTRUCTED-EVENT-SAME-JOB-REPLAY-20261125",
+  "whole_module_ast_inverse_equal": true,
+  "original_canonical_serialization_expression_equal": true,
+  "publisher_class_full_parser_and_from_bytes_ast_held": true,
+  "required_fields": [
+    "dispatch_json",
+    "dispatch_previous_sha256",
+    "economic_audit_sequence",
+    "economic_cut_sha256",
+    "economic_event_id",
+    "effects",
+    "format",
+    "operation",
+    "order_evidence_json",
+    "order_json",
+    "order_previous_sha256",
+    "parent_publication_id",
+    "plan_origin_json",
+    "policy_sha256",
+    "risk_audit_sequences",
+    "risk_codec",
+    "risk_json",
+    "risk_payload_sha256"
+  ],
+  "all_required": true,
+  "constructors": [
+    {
+      "path": "src/trader/store/repos/paper.py",
+      "line": 600,
+      "all18_required_fields_explicit": true
+    },
+    {
+      "path": "src/trader/store/repos/paper.py",
+      "line": 639,
+      "all18_required_fields_explicit": true
+    },
+    {
+      "path": "src/trader/store/repos/paper.py",
+      "line": 1590,
+      "all18_required_fields_explicit": true
+    },
+    {
+      "path": "src/trader/store/repos/paper.py",
+      "line": 3363,
+      "all18_required_fields_explicit": true
+    },
+    {
+      "path": "src/trader/store/repos/paper.py",
+      "line": 2365,
+      "all18_required_fields_explicit": true
+    },
+    {
+      "path": "src/trader/store/repos/paper_risk.py",
+      "line": 952,
+      "all18_required_fields_explicit": true
+    },
+    {
+      "path": "src/trader/store/repos/paper_risk.py",
+      "line": 3682,
+      "all18_required_fields_explicit": true
+    },
+    {
+      "path": "src/trader/store/repos/paper_protection.py",
+      "line": 1590,
+      "all18_required_fields_explicit": true
+    }
+  ],
+  "same_job_proof": [
+    "paper._publish_native_primary_observed calls owner.call(_in_job_scope(publish)); that one synchronous function constructs value, publishes inside FULL, then _sync before returning.",
+    "paper._publish_native_system calls owner.call(_native_system_context(_in_job_scope(publish))); the new own Writer frame is INSIDE copied context, enclosing construction, original publish, FULL and _sync.",
+    "paper native decision publish_job similarly encloses publish and post-FULL _sync in _publish_job_replay_scope.",
+    "_publish_job_replay_scope opens existing financial_job_scope; _sync/_consume do not open a replacement frame.",
+    "_consume's verify physically rereads the appended PAPER_RISK row via _event, then PaperRiskEvent.from_bytes(canonical_bytes(actual.payload)). The only outbox conversion is strict JSON/plain/canonical encoding, so this key is exactly the serialized constructor data."
+  ],
+  "typed_value_equivalence": [
+    "Top-level fields are strict strings/Literals/digests/None, tuple[int], and required effects dict(max_length=0).",
+    "No aliases/defaults/field serializers/normalizing validators. Model validators compare/refuse supplied DATA.",
+    "All8 actual construction sites explicitly supply all18 fields; original model_fields_set is therefore the same complete field set strict decoding would produce from the emitted full JSON.",
+    "The two already-reviewed computed-copy domains remain unchanged: actual AuditLog-generated sequence tuple; actual verified retired-economic publication/IDs/policy/cut hash. No order/dispatch/evidence/risk body altered.",
+    "Prior constructor/copy-boundary approval is reused; no new authority or unvalidated external-input bypass is introduced."
+  ],
+  "reuse_and_detachment": [
+    "Same EXISTING namespace paper_risk.PaperRiskEvent.from_bytes and whole exact raw bytes; no new cache/frame/API.",
+    "The optimization branch is eligibility only: type(self) is base. Same serialization always runs first; subclass serialization is unchanged and subclass from_bytes still takes its original full strict fallback.",
+    "The prime builder stores self.model_copy(deep=True), NEVER self. Existing detached helper also copies its return; every later from_bytes hit independently copies effects and model_fields_set including first replay.",
+    "Installed Pydantic model_copy(deep=True) delegates __deepcopy__: dict/extra deep copy, separate fields-set copy, private None retained. Only DATA belongs to this base model; no resource/Owner/Clock/Task is captured.",
+    "Original same-thread/token/job-finally helper lifetime stays unchanged. Rollback can retain only pure DATA until job end, never a phantom event or authority; actual SQL/row checks still decide existence/currentness."
+  ],
+  "cost_accounting": {
+    "first_scoped_encode_new_key_model_copies": 2,
+    "scoped_encode_existing_key_model_copies": 1,
+    "from_bytes_scoped_hit_model_copies": 1,
+    "outside_job_encode_extra_model_copies": 1,
+    "outside_job_from_bytes": "original full strict/canonical parse every call unchanged",
+    "new_copy_wall_cpu": "UNMEASURED",
+    "net_savings_and_5s_acceptance": "UNPROVEN",
+    "evidence": "finite208 events consume16 inclusive1.530s/1.242CPU, verify2; NOT all calls/models same. Original unprofiled1d82 remains RED/archiveprefix93d3b126 with22router samples; no gain claimed"
+  },
+  "real_checks_held": "Whole module inverse proves every physical SQL/digest/id/audit/parent/economic/current/risk/graph/FULL/read-budget/recovery check outside the codec is exact unchanged AST",
+  "test": {
+    "path": "tests/unit/store/test_paper_risk_constructed_replay.py",
+    "before": "ABSENT",
+    "subject": "actual original physical E4 publication/rollback/commit/verified restore plus new same-Writer-job encode/read/decode control",
+    "scope": "generic E4 has no scope: test opens financial_job_scope only across original synchronous publish+actual row reads; no new thread/await/authority or producer result is fabricated",
+    "behavior": [
+      "physical raw/hash/kind/audit row binding",
+      "equal fresh model/effects/fields-set copies",
+      "count supplement only after physical/canonical/copy oracles",
+      "out-of-job strict parse",
+      "noncanonical raw and changed invalid external economic_audit_sequence refused"
+    ],
+    "data_forgery_or_donor_subjects": false,
+    "existing_tests_changed": false,
+    "runtime": "UNRUN_BY_AUTHOR"
+  },
+  "static": {
+    "ruff": "ruff-result.json GREEN2 through stdin/--no-cache",
+    "mypy": "mypy-result.json GREEN2 with byte-equal cache-only test overlay; fresh canonical cache removed",
+    "initial_static_refusal": "one101char SQL test literal corrected; original logs preserved",
+    "whole_gate_runtime_native": "Root owns; author ran none"
+  },
+  "contracts": {
+    "src/trader/store/repos/paper.py": "2de72da70ddf66c95768b98d2b2c3758a5638a53f4b9aba8ccaebf705d6f1465",
+    "src/trader/store/repos/paper_risk.py": "a23c21f2e273442a7f638edb256dd5bbe03a52929dd2a3ef3dec5e1dd57aea63",
+    "src/trader/store/repos/paper_protection.py": "2fef599a3d82499431b98e652a621146107c025d90b9435048f7b44d581eddf9",
+    "src/trader/risk/replay_scope.py": "d45c80e11f2e96b04997e22cac479eae3936a21393cdb964552e25d7df1af377",
+    "src/trader_domain/financial_job_scope.py": "fc0e3a8b72ba08b7d73a33665929183d52cda73855cb9412b23fb1fcfa7e163c",
+    "tests/unit/store/test_e4_paper.py": "369201150d4a9d08414e9cf53e1df33b2837096d54f5dba31aaaf45c49eb4110",
+    "tests/unit/store/test_publish_validates_once.py": "75a6ad4d17df593b4cbaaa2584c6cd46b2d7da58517d455fadfbc4ada747018f",
+    "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Lib\\site-packages\\pydantic\\main.py": "35b842cfe92ef300e060b40c062ef93afee1cb075cf0b7b0037a1434867c2554"
+  }
+}

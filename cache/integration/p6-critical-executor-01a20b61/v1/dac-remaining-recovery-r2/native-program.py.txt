@@ -1,0 +1,2009 @@
+from __future__ import annotations
+
+def _native_namespace_view():
+    """Fixed native self view. Metadata only; outer Root/birth/boot checks remain mandatory."""
+    import ctypes
+    import errno
+    import os
+    import re
+    import stat
+    held = []
+    directories = []
+    proc_magic, ns_magic = (40864, 1853056627)
+
+    def refuse():
+        raise ValueError('NATIVE_NAMESPACE_VIEW_REFUSED')
+
+    def identity(meta):
+        return (meta.st_dev, meta.st_ino, meta.st_mode, meta.st_uid, meta.st_gid)
+
+    def filesystem(fd, expected):
+        library = ctypes.CDLL(None, use_errno=True)
+        storage = ctypes.create_string_buffer(256)
+        if ctypes.sizeof(ctypes.c_long) != 8 or library.fstatfs(fd, ctypes.byref(storage)) != 0 or ctypes.c_long.from_buffer(storage).value != expected:
+            refuse()
+
+    def directory(name, parent=None):
+        flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC
+        fd = os.open(name, flags) if parent is None else os.open(name, flags, dir_fd=parent)
+        held.append(fd)
+        filesystem(fd, proc_magic)
+        before = os.fstat(fd)
+        named = os.stat(name, follow_symlinks=False) if parent is None else os.stat(name, dir_fd=parent, follow_symlinks=False)
+        if not stat.S_ISDIR(before.st_mode) or identity(before) != identity(named):
+            refuse()
+        directories.append((fd, name, parent, identity(before)))
+        return fd
+
+    def check_directories():
+        for fd, name, parent, expected in directories:
+            named = os.stat(name, follow_symlinks=False) if parent is None else os.stat(name, dir_fd=parent, follow_symlinks=False)
+            if identity(os.fstat(fd)) != expected or identity(named) != expected:
+                refuse()
+
+    def link_identity(parent, name):
+        before = os.stat(name, dir_fd=parent, follow_symlinks=False)
+        if not stat.S_ISLNK(before.st_mode):
+            refuse()
+        fd = os.open(name, os.O_RDONLY | os.O_CLOEXEC, dir_fd=parent)
+        held.append(fd)
+        filesystem(fd, ns_magic)
+        native = os.fstat(fd)
+        if not stat.S_ISREG(native.st_mode) or native.st_dev < 0 or native.st_ino <= 0:
+            refuse()
+        named = os.stat(name, dir_fd=parent)
+        if (native.st_dev, native.st_ino) != (named.st_dev, named.st_ino) or identity(before) != identity(os.stat(name, dir_fd=parent, follow_symlinks=False)) or identity(native) != identity(os.fstat(fd)):
+            refuse()
+        return {'dev': native.st_dev, 'ino': native.st_ino}
+
+    def missing(parent, name):
+        try:
+            os.stat(name, dir_fd=parent, follow_symlinks=False)
+        except FileNotFoundError as error:
+            if error.errno != errno.ENOENT:
+                raise
+            return True
+        return False
+
+    def offsets(parent):
+        fd = os.open('timens_offsets', os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC | os.O_NONBLOCK, dir_fd=parent)
+        held.append(fd)
+        filesystem(fd, proc_magic)
+        before = os.fstat(fd)
+        if not stat.S_ISREG(before.st_mode) or before.st_nlink != 1:
+            refuse()
+        raw = bytearray()
+        while len(raw) <= 4096:
+            piece = os.read(fd, min(4097 - len(raw), 4096))
+            if not piece:
+                break
+            raw.extend(piece)
+        if len(raw) > 4096 or identity(before) != identity(os.fstat(fd)) or identity(before) != identity(os.stat('timens_offsets', dir_fd=parent, follow_symlinks=False)):
+            refuse()
+        result = {}
+        for line in raw.decode('ascii').splitlines():
+            parts = line.split()
+            if len(parts) != 3 or parts[0] not in {'monotonic', 'boottime'} or parts[0] in result or (re.fullmatch('-?(?:0|[1-9][0-9]*)', parts[1]) is None) or (re.fullmatch('(?:0|[1-9][0-9]*)', parts[2]) is None):
+                refuse()
+            seconds, nanoseconds = (int(parts[1]), int(parts[2]))
+            if not 0 <= nanoseconds < 1000000000:
+                refuse()
+            result[parts[0]] = {'seconds': seconds, 'nanoseconds': nanoseconds}
+        if set(result) != {'monotonic', 'boottime'}:
+            refuse()
+        return result
+    try:
+        proc = directory('/proc')
+        process = directory(str(os.getpid()), proc)
+        ns = directory('ns', process)
+        mandatory = {name: link_identity(ns, name) for name in ('pid', 'user', 'mnt')}
+        absent = (missing(ns, 'time'), missing(ns, 'time_for_children'), missing(process, 'timens_offsets'))
+        if all(absent):
+            time_view = {'state': 'LSTAT_ABSENT', 'paths': ['ns/time', 'ns/time_for_children', 'timens_offsets']}
+        elif any(absent):
+            refuse()
+        else:
+            current, children = (link_identity(ns, 'time'), link_identity(ns, 'time_for_children'))
+            if current != children:
+                refuse()
+            time_view = {'state': 'OBSERVED', 'time': current, 'time_for_children': children, 'offsets': offsets(process)}
+        check_directories()
+        if mandatory != {name: link_identity(ns, name) for name in ('pid', 'user', 'mnt')}:
+            refuse()
+        final_absent = (missing(ns, 'time'), missing(ns, 'time_for_children'), missing(process, 'timens_offsets'))
+        if final_absent != absent:
+            refuse()
+        if not any(absent):
+            if time_view['time'] != link_identity(ns, 'time') or time_view['time_for_children'] != link_identity(ns, 'time_for_children') or time_view['offsets'] != offsets(process):
+                refuse()
+        check_directories()
+        result = {'format': 'linux-gate.native-namespace-view.v1', 'mandatory': mandatory, 'time_interface': time_view}
+    finally:
+        failure = None
+        for fd in reversed(held):
+            try:
+                os.close(fd)
+            except OSError as error:
+                failure = failure or error
+        if failure is not None:
+            raise ValueError('NATIVE_NAMESPACE_FD_RETIREMENT_UNCONFIRMED') from failure
+    return result
+import json, sys, types
+SOURCES = {'probe': '''"""Fixed public P6 custody observation; no signal, lock, mutation or disposition."""
+from __future__ import annotations
+import hashlib
+import json
+import os
+import re
+import select
+import stat
+import sys
+import time
+from typing import TYPE_CHECKING, Any
+if TYPE_CHECKING:
+
+    def _native_namespace_view() -> dict[str, Any]:
+        ...
+RUN = 'DIAG-P6-CORE-PORTAL-D8CB-TEST-20261125--role-dacdc04eeca81e8c09783f5c522599f7'
+HEAD = 'd8cb624bfdff848db595d3443a4a5ab5972a046c'
+DEV, INO = (19, 23074372)
+DIRECTORY = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC
+LIMIT = 4096
+PROCESS_LIMIT = 4096
+STATUS_LIMIT = 65536
+PROC_MIN_FIELDS = 20
+RUN_LIMIT = 128
+PREFIX_COUNT = 15
+PREFIX_IDENTITY_WIDTH = 2
+PRIVATE_MODE = 448
+ACTOR_UIDS = frozenset({0, 1000, 1001, 1002, 1003, 1010})
+PREFIXES: tuple[str, ...] = ('/data/portal', '/data/root-control', '/data/sb', '/opt/bootstrap', '/opt/sbox-bootstrap', '/opt/wheels', '/run/sbox-local', '/run/trader-attest', '/run/trader-core', '/run/trader-image-control', '/run/trader-portal', '/run/trader-sbox', '/run/trader-trade-portal-control', '/run/trader-trade-portal-control/default-ca', '/usr/local/lib/trader-vps')
+
+class ObservationRefusedError(ValueError):
+    """Unobserved or unsafe state never authorizes a cleanup."""
+
+def require(ok: object, word: str) -> None:
+    if not ok:
+        raise ObservationRefusedError(word)
+
+def identity(meta: os.stat_result) -> tuple[int, ...]:
+    return (meta.st_dev, meta.st_ino, meta.st_mode, meta.st_uid, meta.st_gid, meta.st_nlink, meta.st_size, meta.st_mtime_ns, meta.st_ctime_ns)
+
+def canonical(value: object) -> bytes:
+    return json.dumps(value, sort_keys=True, separators=(',', ':'), ensure_ascii=True, allow_nan=False).encode('ascii')
+
+def close_all(descriptors: tuple[int, ...], primary: BaseException | None) -> None:
+    errors: list[BaseException] = []
+    for descriptor in descriptors:
+        if descriptor >= 0:
+            try:
+                os.close(descriptor)
+            except OSError as error:
+                errors.append(error)
+    if errors:
+        debt = BaseExceptionGroup('readonly observer descriptor retirement', errors)
+        if primary is not None:
+            primary.add_note('READONLY_OBSERVER_FD_RETIREMENT_UNCONFIRMED')
+            prior = primary.__cause__
+            if prior is not None:
+                debt = BaseExceptionGroup('readonly observer descriptor retirement', [prior, *errors])
+            raise primary from debt
+        raise debt
+
+def pairs(rows: list[tuple[str, Any]]) -> dict[str, Any]:
+    result: dict[str, Any] = {}
+    for key, value in rows:
+        require(key not in result, 'DUPLICATE_FIELD')
+        result[key] = value
+    return result
+
+def public_projection(name: str, body: dict[str, Any]) -> dict[str, Any]:
+    """Validate actual producer nested types; unknown payloads are never printed."""
+    if name == 'bootstrap-owner.json':
+        value = body['namespaces']
+        require(type(value) is dict and set(value) == {'format', 'mandatory', 'time_interface'} and (value['format'] == 'linux-gate.native-namespace-view.v1'), 'NAMESPACE_FIELDS')
+        mandatory = value['mandatory']
+        require(type(mandatory) is dict and set(mandatory) == {'mnt', 'pid', 'user'}, 'NAMESPACE_FIELDS')
+        for row in mandatory.values():
+            require(type(row) is dict and set(row) == {'dev', 'ino'} and all((type(v) is int and v >= 0 for v in row.values())), 'NAMESPACE_TYPES')
+        view = value['time_interface']
+        require(type(view) is dict and view.get('state') in {'LSTAT_ABSENT', 'OBSERVED'}, 'NAMESPACE_TIME_STATE')
+        body = {**body, 'namespaces': {'format': value['format'], 'mandatory': mandatory, 'time_interface_state_only': view['state']}}
+    elif name.startswith(('trade-portal-prefix-', 'native-default-prefix-')):
+        require(body['path'] in PREFIXES and type(body['identity']) is list and (len(body['identity']) == PREFIX_IDENTITY_WIDTH) and all((type(v) is int and v >= 0 for v in body['identity'])), 'PREFIX_FIELDS')
+    elif name == 'trade-portal-data-before.json':
+        fields = {'dev', 'ino', 'uid', 'gid', 'mode', 'ctime_ns'}
+        require(type(body['stat']) is dict and set(body['stat']) == fields and all((type(v) is int and v >= 0 for v in body['stat'].values())) and (body['disposition'] in {'ROOT_SAFE', 'LEGACY'}) and (body['xattr_names'] == []) and (type(body['entry_count']) is int) and (body['entry_count'] >= 0) and (type(body['entry_metadata_sha256']) is str) and re.fullmatch('[0-9a-f]{64}', body['entry_metadata_sha256']), 'DATA_BEFORE_FIELDS')
+        witness = body['reader_witness']
+        if witness is not None:
+            expected = {'pid', 'start_ticks', 'uid', 'gid', 'groups', 'nnp', 'session_owned', 'caps', 'namespaces'}
+            require(type(witness) is dict and set(witness) == expected and (type(witness['pid']) is int) and (witness['pid'] > 1) and (type(witness['start_ticks']) is int) and (witness['start_ticks'] > 0), 'DATA_READER_FIELDS')
+            body = {**body, 'reader_witness': {'pid': witness['pid'], 'start_ticks': witness['start_ticks'], 'projection': 'PID_BIRTH_ONLY'}}
+    elif name == '.runner.lock':
+        require(type(body['run']) is str and body['run'].isascii() and (len(body['run']) <= RUN_LIMIT) and all((type(body[k]) is int and body[k] >= 0 for k in ('pid', 'pgid', 'leader_start'))), 'LOCK_PUBLIC_TYPES')
+    return body
+
+def read_record(directory: int, name: str, fields: frozenset[str], *, uid: int, mode: int=292, compact: bool=True) -> dict[str, Any]:
+    """Only a caller's fixed public record; real stable named/held FD checks."""
+    descriptor = os.open(name, os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW | os.O_CLOEXEC, dir_fd=directory)
+    try:
+        before = os.fstat(descriptor)
+        require(stat.S_ISREG(before.st_mode) and before.st_uid == before.st_gid == uid and (stat.S_IMODE(before.st_mode) == mode) and (before.st_nlink == 1) and (0 < before.st_size <= LIMIT), 'RECORD_CUSTODY')
+        raw = os.read(descriptor, LIMIT + 1)
+        require(len(raw) == before.st_size and (not os.read(descriptor, 1)), 'RECORD_SIZE')
+        require(identity(os.fstat(descriptor)) == identity(before) == identity(os.stat(name, dir_fd=directory, follow_symlinks=False)), 'RECORD_CHANGED')
+        body = json.loads(raw, object_pairs_hook=pairs)
+        require(type(body) is dict and set(body) == fields and (not compact or raw == canonical(body)), 'RECORD_PUBLIC_FIELDS')
+        if name == 'bootstrap-owner.json':
+            require(body['format'] == 'linux-gate.role-bootstrap-owner.v1' and body['run'] == RUN and ((body['dev'], body['ino']) == (DEV, INO)), 'BOOTSTRAP_BINDING')
+            require(all((type(body[key]) is int and body[key] > 0 for key in ('pid', 'pgid', 'session', 'start_ticks'))), 'BOOTSTRAP_PID')
+            require(type(body['boot_id']) is str and re.fullmatch('[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}', body['boot_id']), 'BOOTSTRAP_BOOT')
+        elif name == 'owner.json':
+            require(body['run'] == RUN and all((type(body[key]) is int and body[key] > 0 for key in ('pid', 'pgid', 'leader_start'))), 'OWNER_BINDING')
+        elif name == 'uncertainty.json':
+            require(body == {'format': 'linux-gate.role-uncertainty.v1', 'run': RUN}, 'MARKER_FIELDS')
+        body = public_projection(name, body)
+        return {'state': 'READ', 'stat': identity(before), 'sha256': hashlib.sha256(raw).hexdigest(), 'public': body}
+    finally:
+        close_all((descriptor,), sys.exception())
+
+def optional_record(directory: int, name: str, fields: frozenset[str]) -> dict[str, Any]:
+    try:
+        return read_record(directory, name, fields, uid=0)
+    except FileNotFoundError:
+        return {'state': 'ABSENT'}
+    except (OSError, ValueError, TypeError) as error:
+        return {'state': 'UNOBSERVED_UNSAFE', 'error_type': type(error).__name__, 'errno': getattr(error, 'errno', None)}
+
+def stat_leaf(path: str) -> dict[str, Any]:
+    """Closed literal path metadata only: no following links, no file content."""
+    opened: list[int] = []
+    try:
+        current = os.open('/', DIRECTORY)
+        opened.append(current)
+        parts = path.removeprefix('/').split('/')
+        for name in parts[:-1]:
+            child = os.open(name, DIRECTORY, dir_fd=current)
+            opened.append(child)
+            require(identity(os.fstat(child))[:5] == identity(os.stat(name, dir_fd=current, follow_symlinks=False))[:5], 'PREFIX_PARENT_CHANGED')
+            current = child
+        before = os.stat(parts[-1], dir_fd=current, follow_symlinks=False)
+        after = os.stat(parts[-1], dir_fd=current, follow_symlinks=False)
+        require(identity(before) == identity(after), 'PREFIX_CHANGED')
+        return {'state': 'PRESENT', 'stat': identity(before), 'symlink': stat.S_ISLNK(before.st_mode)}
+    except FileNotFoundError:
+        return {'state': 'ABSENT'}
+    except (OSError, ValueError) as error:
+        return {'state': 'UNOBSERVED_UNSAFE', 'error_type': type(error).__name__, 'errno': getattr(error, 'errno', None)}
+    finally:
+        close_all(tuple(reversed(opened)), sys.exception())
+
+def runner_lock() -> dict[str, Any]:
+    opened: list[int] = []
+    try:
+        parent = os.open('/data', DIRECTORY)
+        opened.append(parent)
+        directory = os.open('test-runs', DIRECTORY, dir_fd=parent)
+        opened.append(directory)
+        meta = os.stat('.runner.lock', dir_fd=directory, follow_symlinks=False)
+        require((meta.st_uid, meta.st_gid) in {(0, 0), (1000, 1000)}, 'LOCK_METADATA')
+        record = read_record(directory, '.runner.lock', frozenset({'run', 'pid', 'pgid', 'leader_start'}), uid=meta.st_uid, mode=384, compact=False)
+        require(type(record['public']['run']) is str and record['public']['run'].isascii() and (len(record['public']['run']) <= RUN_LIMIT), 'LOCK_FIELDS')
+        record['record_run_is_incident'] = record['public']['run'] == RUN
+        return record
+    except FileNotFoundError:
+        return {'state': 'ABSENT'}
+    except (OSError, ValueError, TypeError) as error:
+        return {'state': 'UNOBSERVED_UNSAFE', 'error_type': type(error).__name__, 'errno': getattr(error, 'errno', None)}
+    finally:
+        close_all(tuple(reversed(opened)), sys.exception())
+
+def proc_numbers(raw: bytes) -> dict[str, int]:
+    """Discard process comm; output only actual numeric custody fields."""
+    end = raw.rfind(b')')
+    require(end > 0 and len(raw) <= LIMIT, 'PROC_STAT')
+    tail = raw[end + 1:].split()
+    require(len(tail) >= PROC_MIN_FIELDS, 'PROC_STAT')
+    return {'pid': int(raw.split(b' ', 1)[0]), 'ppid': int(tail[1]), 'pgid': int(tail[2]), 'session': int(tail[3]), 'start_ticks': int(tail[19])}
+
+def pidfd_number(pidfd: int) -> int:
+    descriptor = os.open(f'/proc/self/fdinfo/{pidfd}', os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC)
+    try:
+        raw = os.read(descriptor, LIMIT + 1)
+        require(len(raw) <= LIMIT, 'PIDFD_INFO_LIMIT')
+        rows = [line.partition(b':')[2].strip() for line in raw.splitlines() if line.startswith(b'Pid:')]
+        require(len(rows) == 1, 'PIDFD_INFO')
+        return int(rows[0])
+    finally:
+        close_all((descriptor,), sys.exception())
+
+def process_from_held(pid: int, pidfd: int, directory: int) -> dict[str, Any]:
+    """The real held pidfd and proc directory must still refer to one live PID."""
+    if select.select([pidfd], [], [], 0)[0] or pidfd_number(pidfd) != pid:
+        return {'state': 'UNOBSERVED_CHANGED', 'pid': pid, 'reason': 'PIDFD_TERMINAL_OR_REASSOCIATED'}
+    descriptor = os.open('stat', os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC, dir_fd=directory)
+    try:
+        before = proc_numbers(os.read(descriptor, LIMIT + 1))
+    finally:
+        close_all((descriptor,), sys.exception())
+    descriptor = os.open('status', os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC, dir_fd=directory)
+    try:
+        raw = os.read(descriptor, STATUS_LIMIT + 1)
+        require(len(raw) <= STATUS_LIMIT, 'PROC_STATUS_LIMIT')
+    finally:
+        close_all((descriptor,), sys.exception())
+    credentials: dict[str, list[int]] = {}
+    for line in raw.splitlines():
+        key, separator, value = line.partition(b':')
+        if key in {b'Uid', b'Gid', b'Groups'}:
+            require(bool(separator) and key.decode() not in credentials, 'PROC_STATUS')
+            credentials[key.decode()] = [int(item) for item in value.split()]
+    require(set(credentials) == {'Uid', 'Gid', 'Groups'}, 'PROC_STATUS')
+    descriptor = os.open('stat', os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC, dir_fd=directory)
+    try:
+        after = proc_numbers(os.read(descriptor, LIMIT + 1))
+    finally:
+        close_all((descriptor,), sys.exception())
+    if before != after or before['pid'] != pid or select.select([pidfd], [], [], 0)[0] or (pidfd_number(pidfd) != pid):
+        return {'state': 'UNOBSERVED_CHANGED', 'pid': pid, 'reason': 'PROCESS_CHANGED_DURING_STATUS'}
+    return {'state': 'OBSERVED', **before, 'credentials': credentials, 'pidfd_terminal': False}
+
+def proc_record(pid: int) -> dict[str, Any]:
+    require(type(pid) is int and pid > 1, 'PID')
+    descriptor = pidfd = -1
+    try:
+        pidfd = os.pidfd_open(pid)
+        descriptor = os.open(f'/proc/{pid}', DIRECTORY)
+        return process_from_held(pid, pidfd, descriptor)
+    except (ProcessLookupError, FileNotFoundError):
+        return {'state': 'ABSENT_AT_READ', 'pid': pid}
+    except (OSError, ValueError, IndexError) as error:
+        return {'state': 'UNOBSERVED_CHANGED', 'pid': pid, 'error_type': type(error).__name__, 'errno': getattr(error, 'errno', None)}
+    finally:
+        close_all((descriptor, pidfd), sys.exception())
+
+def active(timer: int | tuple[int, int]) -> None:
+    require(not select.select([timer] if isinstance(timer, int) else list(timer), [], [], 0)[0], 'READ_TIMER')
+
+def observer_ancestry(timer: int | tuple[int, int]) -> dict[str, Any]:
+    """Numeric at-read self/parent chain, each linked to its real held pidfd."""
+    pid = os.getpid()
+    records: list[dict[str, Any]] = []
+    seen: set[int] = set()
+    for _ in range(64):
+        active(timer)
+        if pid == 1:
+            return {'state': 'OBSERVED_AT_READ', 'pid1_boundary': 1, 'processes': records}
+        if pid <= 1 or pid in seen:
+            return {'state': 'UNOBSERVED_CHAIN', 'processes': records, 'next_pid': pid}
+        seen.add(pid)
+        item = proc_record(pid)
+        records.append(item)
+        if item['state'] != 'OBSERVED':
+            return {'state': 'UNOBSERVED_CHAIN', 'processes': records, 'next_pid': pid}
+        pid = item['ppid']
+    return {'state': 'UNOBSERVED_CHAIN_LIMIT', 'processes': records, 'next_pid': pid}
+
+def begin_capture_timer(parent_timer: int | None=None) -> int:
+    """Borrow the actual outer timer unchanged, or own the original standalone2s timer."""
+    if parent_timer is not None:
+        require(type(parent_timer) is int and parent_timer >= 0, 'READ_TIMER_DESCRIPTOR')
+        active(parent_timer)
+        return parent_timer
+    timer = -1
+    try:
+        timer = os.timerfd_create(time.CLOCK_MONOTONIC, flags=os.TFD_CLOEXEC | os.TFD_NONBLOCK)
+        os.timerfd_settime_ns(timer, initial=2000000000, interval=0)
+    except BaseException:
+        close_all((timer,), sys.exception())
+        raise
+    return timer
+
+def capture(parent_timer: int | None=None) -> dict[str, Any]:
+    require(len(PREFIXES) == PREFIX_COUNT, 'FIXED_PREFIX_SCOPE_UNBOUND')
+    require(sys.platform == 'linux' and os.uname().machine == 'aarch64' and (os.uname().nodename == 'trader-test') and (sys.version_info[:3] == (3, 14, 8)), 'FIXED_P6_NATIVE_PROFILE')
+    require(os.getresuid() == os.getresgid() == (0, 0, 0), 'ACTUAL_ROOT')
+    opened: list[int] = []
+    edges: list[tuple[int, str, int]] = []
+    owned_timer = True
+    timer = -1
+    try:
+        if parent_timer is not None:
+            require(type(parent_timer) is int and parent_timer >= 0, 'READ_TIMER_DESCRIPTOR')
+            active(parent_timer)
+        timer = begin_capture_timer()
+        deadline = (timer, parent_timer) if parent_timer is not None else timer
+        current = os.open('/', DIRECTORY)
+        opened.append(current)
+        for name in ('scratch', 'linux-gate-installed-role', RUN):
+            parent = current
+            current = os.open(name, DIRECTORY, dir_fd=parent)
+            opened.append(current)
+            edges.append((parent, name, current))
+            meta = os.fstat(current)
+            require(meta.st_uid == meta.st_gid == 0 and (not meta.st_mode & 18), 'NAMESPACE_PARENT')
+            require(identity(meta)[:5] == identity(os.stat(name, dir_fd=parent, follow_symlinks=False))[:5], 'NAMESPACE_CHANGED')
+            if name != 'scratch':
+                require(stat.S_IMODE(meta.st_mode) == PRIVATE_MODE, 'NAMESPACE_MODE')
+        base = os.fstat(current)
+        require((base.st_dev, base.st_ino) == (DEV, INO), 'FIXED_CREATION_IDENTITY')
+        bootstrap = optional_record(current, 'bootstrap-owner.json', frozenset({'format', 'run', 'dev', 'ino', 'pid', 'pgid', 'session', 'start_ticks', 'boot_id', 'namespaces'}))
+        owner = optional_record(current, 'owner.json', frozenset({'run', 'pid', 'pgid', 'leader_start'}))
+        records = {'bootstrap': bootstrap, 'owner': owner, 'uncertainty': optional_record(current, 'uncertainty.json', frozenset({'format', 'run'}))}
+        for name in [*(f'trade-portal-prefix-{n}.json' for n in range(4)), *(f'native-default-prefix-{n}.json' for n in range(11))]:
+            record = optional_record(current, name, frozenset({'path', 'identity'}))
+            if record.get('state') == 'READ':
+                require(record['public']['path'] in PREFIXES, 'PREFIX_PUBLIC_PATH')
+            records[name] = record
+        records['data_before'] = optional_record(current, 'trade-portal-data-before.json', frozenset({'stat', 'disposition', 'xattr_names', 'entry_count', 'entry_metadata_sha256', 'reader_witness'}))
+        body = bootstrap.get('public', {})
+        wanted = body.get('pid')
+        original = proc_record(wanted) if type(wanted) is int and wanted > 1 else {'state': 'UNRECORDED'}
+        namespace = _native_namespace_view()
+        boot_fd = os.open('/proc/sys/kernel/random/boot_id', os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC)
+        try:
+            boot = os.read(boot_fd, 129).decode('ascii').strip()
+            require(re.fullmatch('[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}', boot), 'CURRENT_BOOT')
+        finally:
+            close_all((boot_fd,), sys.exception())
+        ancestry_before = observer_ancestry(deadline)
+        pids = sorted((int(name) for name in os.listdir('/proc') if name.isdecimal() and int(name) > 1))
+        require(len(pids) <= PROCESS_LIMIT, 'PROCESS_LIMIT')
+        processes = []
+        unobserved = []
+        for pid in pids:
+            active(deadline)
+            item = proc_record(pid)
+            if item['state'] == 'UNOBSERVED_CHANGED':
+                unobserved.append(item)
+            creds = item.get('credentials', {}).get('Uid', [])
+            if set(creds) & ACTOR_UIDS or pid == wanted or item.get('pgid') == body.get('pgid') or (item.get('session') == body.get('session')):
+                processes.append(item)
+        ancestry_after = observer_ancestry(deadline)
+        ancestry_stable = ancestry_before == ancestry_after and ancestry_before['state'] == 'OBSERVED_AT_READ'
+        ancestor_records = {item['pid']: item for item in ancestry_before['processes']} if ancestry_stable else {}
+        root_candidates = [item for item in processes if 0 in item.get('credentials', {}).get('Uid', [])]
+        unresolved_root = [item for item in root_candidates if item != ancestor_records.get(item['pid'])]
+        root = '/scratch/linux-gate-installed-role/' + RUN
+        markers = {name: stat_leaf(root + '/' + name) for name in ('uncertainty.json', 'namespace-census.json', 'result.json')}
+        prefixes = {name: stat_leaf(name) for name in PREFIXES}
+        data_parent = stat_leaf('/data')
+        lock = runner_lock()
+        require(identity(os.fstat(current))[:5] == identity(base)[:5], 'NAMESPACE_CHANGED')
+        for parent, name, descriptor in edges:
+            require(identity(os.fstat(descriptor))[:5] == identity(os.stat(name, dir_fd=parent, follow_symlinks=False))[:5], 'NAMESPACE_EDGE_CHANGED')
+        active(deadline)
+        return {'purpose': 'READ_ONLY_PUBLIC_CUSTODY_FACTS_NOT_DISPOSITION', 'source_head': HEAD, 'run': RUN, 'dev': DEV, 'ino': INO, 'target': 'test', 'namespace_stat': identity(base), 'native_namespaces': namespace, 'native_boot_id': boot, 'public_records': records, 'original_pid_at_read': original, 'actor_group_session_processes_at_read': processes, 'observer_ancestry_before': ancestry_before, 'observer_ancestry_after': ancestry_after, 'observer_ancestry_stable_at_read': ancestry_stable, 'root_processes_outside_observer_ancestry_at_read': unresolved_root, 'root_scope_is_at_read_only_not_future_authority': True, 'marker_metadata_only': markers, 'unobserved_processes_at_read': unobserved, 'fixed_prefix_metadata_only': prefixes, 'data_parent_metadata_only': data_parent, 'runner_lock_read_only_no_flock': lock, 'private_content_read': False, 'mutation_or_cleanup': False}
+    finally:
+        close_all((*reversed(opened), timer if owned_timer else -1), sys.exception())
+if __name__ == '__main__':
+    print(canonical(capture()).decode('ascii'), flush=True)''', 'core': '''"""Metadata-only retirement of the five recorded P6 case prefixes.
+
+This module does not acquire authority: the coordinator owns the existing lock,
+source/boot/namespace/dead-owner checks and actual Root capability checks. It
+supplies already-verified parent descriptors and the original public records.
+No private file payload, symlink target, xattr value or existing DATA subtree is
+read here. Only the exact five born prefixes may be traversed or removed.
+
+The traversal is the metadata-only contract of the original
+linux_trade_portal_data.retire_fresh_prefix, without descendant chown/chmod.
+_OwnedPrefix._walk is deliberately not reused: it reads file payload hashes.
+"""
+from __future__ import annotations
+import hashlib
+import json
+import os
+import stat
+from dataclasses import dataclass
+from typing import TYPE_CHECKING, cast
+if TYPE_CHECKING:
+    from collections.abc import Callable, Mapping
+DIR_FLAGS = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC
+MAX_TOP_ENTRIES = 256
+MAX_PREFIX_ENTRIES = 20000
+MAX_DEPTH = 64
+STAT_FIELDS = 9
+DIGEST_WIDTH = 64
+BIRTH_FIELDS = 2
+RETIRE_ORDER = ('/data/sb', '/data/portal', '/run/trader-portal', '/run/trader-core', '/run/trader-trade-portal-control')
+PREFIX_OWNERS = {'/run/trader-trade-portal-control': (0, 0, 493, 0), '/run/trader-core': (1001, 1004, 488, 1001), '/run/trader-portal': (1002, 1004, 488, 1002), '/data/portal': (1002, 1002, 448, 1002), '/data/sb': (0, 0, 448, 1010)}
+Identity = tuple[int, int, int, int, int, int, int, int, int]
+ShortIdentity = tuple[int, int, int, int, int]
+
+def _retirement_identity(info: os.stat_result) -> tuple[int, ...]:
+    return (info.st_dev, info.st_ino, info.st_mode, info.st_uid, info.st_gid, info.st_nlink, info.st_size, info.st_mtime_ns, info.st_ctime_ns)
+
+def _retirement_require(value: object, word: str) -> None:
+    if not value:
+        raise RuntimeError('TRADE_PORTAL_PREFIX_' + word)
+
+def _close_retirement_fds(descriptors: list[int], primary: BaseException | None) -> None:
+    failures: list[BaseException] = []
+    while descriptors:
+        descriptor = descriptors.pop()
+        if descriptor >= 0:
+            try:
+                os.close(descriptor)
+            except OSError as error:
+                failures.append(error)
+    if failures:
+        if primary is not None:
+            prior = primary.__cause__
+            raise primary from BaseExceptionGroup('fresh prefix descriptors', ([prior] if prior else []) + failures)
+        raise BaseExceptionGroup('fresh prefix descriptors', failures)
+
+class _ClosedPrefixLinks:
+    """Real names in ONE born prefix; retain O_PATH, never file payloads."""
+
+    def __init__(self, active: Callable[[], None]) -> None:
+        self.active = active
+        self.rows: dict[tuple[int, int], tuple[int, ...]] = {}
+        self.paths: dict[tuple[str, ...], tuple[int, int]] = {}
+        self.remaining: dict[tuple[int, int], int] = {}
+        self.fds: dict[tuple[int, int], int] = {}
+        self.sealed = False
+
+    def add(self, directory: int, name: str, parts: tuple[str, ...], row: tuple[int, ...]) -> None:
+        self.active()
+        regular = stat.S_ISREG(row[2])
+        _retirement_require(regular or (stat.S_ISSOCK(row[2]) and row[5] == 1), 'KIND_OR_LINKS')
+        key = (row[0], row[1])
+        _retirement_require(not self.sealed and parts not in self.paths, 'PLAN_CHANGED')
+        _retirement_require(key not in self.rows or self.rows[key] == row, 'ALIAS_METADATA_CHANGED')
+        if regular and row[5] > 1 and (key not in self.fds):
+            descriptor = os.open(name, os.O_PATH | os.O_NOFOLLOW | os.O_CLOEXEC, dir_fd=directory)
+            self.fds[key] = descriptor
+            _retirement_require(_retirement_identity(os.fstat(descriptor)) == row, 'ALIAS_HELD_CHANGED')
+        self.paths[parts] = key
+        self.rows[key] = row
+        self.remaining[key] = self.remaining.get(key, 0) + 1
+
+    def seal(self) -> None:
+        self.active()
+        for key, row in self.rows.items():
+            self.active()
+            _retirement_require(self.remaining[key] == row[5], 'LINKS_NOT_CLOSED_INSIDE_PREFIX')
+            if key in self.fds:
+                _retirement_require(_retirement_identity(os.fstat(self.fds[key])) == row, 'ALIAS_HELD_CHANGED')
+        self.sealed = True
+
+    def unlink(self, parts: tuple[str, ...], directory: int, name: str, *, check: Callable[[], None]) -> None:
+        self.active()
+        _retirement_require(self.sealed and parts in self.paths, 'LEAF_NOT_PLANNED')
+        key = self.paths[parts]
+        before = self.rows[key]
+        if key not in self.fds:
+            self.fds[key] = os.open(name, os.O_PATH | os.O_NOFOLLOW | os.O_CLOEXEC, dir_fd=directory)
+        descriptor = self.fds[key]
+        check()
+        named = _retirement_identity(os.stat(name, dir_fd=directory, follow_symlinks=False))
+        _retirement_require(named == before == _retirement_identity(os.fstat(descriptor)), 'LEAF_CHANGED')
+        self.active()
+        check()
+        _retirement_require(_retirement_identity(os.stat(name, dir_fd=directory, follow_symlinks=False)) == before == _retirement_identity(os.fstat(descriptor)), 'LEAF_CHANGED')
+        os.unlink(name, dir_fd=directory)
+        self.remaining[key] -= 1
+        del self.paths[parts]
+        after = _retirement_identity(os.fstat(descriptor))
+        _retirement_require(after[:5] == before[:5] and after[5] == before[5] - 1 and (after[6:8] == before[6:8]) and (after[5] == self.remaining[key]), 'UNLINK_PROGRESS_UNRESOLVED')
+        self.rows[key] = after
+        os.fsync(directory)
+        if not self.remaining[key]:
+            closing = self.fds.pop(key)
+            os.close(closing)
+
+    def close(self, primary: BaseException | None=None) -> None:
+        descriptors, self.fds = (list(self.fds.values()), {})
+        _close_retirement_fds(descriptors, primary)
+
+class RetirementRefusedError(RuntimeError):
+    """Fixed public reason; never include private path contents or backend text."""
+
+def require(value: object, code: str) -> None:
+    if not value:
+        raise RetirementRefusedError(code)
+
+def canonical(value: object) -> bytes:
+    return json.dumps(value, sort_keys=True, separators=(',', ':'), ensure_ascii=True, allow_nan=False).encode('ascii')
+
+def identity(info: os.stat_result) -> Identity:
+    return (info.st_dev, info.st_ino, info.st_mode, info.st_uid, info.st_gid, info.st_nlink, info.st_size, info.st_mtime_ns, info.st_ctime_ns)
+
+def short_identity(info: os.stat_result) -> ShortIdentity:
+    return identity(info)[:5]
+
+def _record(info: os.stat_result) -> dict[str, int]:
+    return {'dev': info.st_dev, 'ino': info.st_ino, 'uid': info.st_uid, 'gid': info.st_gid, 'mode': info.st_mode, 'ctime_ns': info.st_ctime_ns}
+
+def _map(value: object) -> Mapping[str, object]:
+    require(type(value) is dict and all((type(key) is str for key in value)), 'PUBLIC_RECORD_SHAPE')
+    return cast('Mapping[str, object]', value)
+
+def _integer(value: object) -> int:
+    require(type(value) is int and value >= 0, 'PUBLIC_INTEGER')
+    return cast('int', value)
+
+def _stat(value: object) -> Identity:
+    require(type(value) is list and len(value) == STAT_FIELDS, 'PUBLIC_STAT_SHAPE')
+    rows = cast('list[object]', value)
+    return cast('Identity', tuple((_integer(item) for item in rows)))
+
+def close_owned(descriptors: list[int], primary: BaseException | None=None) -> None:
+    """Consume only owned FDs once; retain the initiating exception/prior cause."""
+    errors: list[BaseException] = []
+    while descriptors:
+        descriptor = descriptors.pop()
+        if descriptor >= 0:
+            try:
+                os.close(descriptor)
+            except BaseException as error:
+                errors.append(error)
+    if errors:
+        debt = BaseExceptionGroup('prefix descriptor retirement', errors)
+        if primary is not None:
+            primary.add_note('PREFIX_DESCRIPTOR_RETIREMENT_UNCONFIRMED')
+            prior = vars(primary).get('prefix_descriptor_errors', ())
+            prior_errors = prior if type(prior) is tuple else (prior,)
+            vars(primary)['prefix_descriptor_errors'] = prior_errors + tuple(errors)
+            if primary.__cause__ is None:
+                primary.__cause__ = debt
+            raise primary
+        raise debt
+
+@dataclass(frozen=True)
+class Entry:
+    parts: tuple[str, ...]
+    stat: Identity
+
+@dataclass(frozen=True)
+class Edge:
+    parent_fd: int
+    name: str
+    child_fd: int
+    expected: ShortIdentity
+
+@dataclass
+class ParentLease:
+    """Keep every ancestor FD until the entry effect, then recheck every named edge."""
+    owner: Prefix
+    descriptors: list[int]
+    edges: tuple[Edge, ...]
+
+    @property
+    def fd(self) -> int:
+        require(bool(self.descriptors), 'PREFIX_PARENT_LEASE_CLOSED')
+        return self.descriptors[-1]
+
+    def check(self) -> None:
+        self.owner.check()
+        require(bool(self.descriptors), 'PREFIX_PARENT_LEASE_CLOSED')
+        require(short_identity(os.fstat(self.descriptors[0])) == self.owner.expected[:5], 'PREFIX_PARENT_ROOT_FD_CHANGED')
+        for edge in self.edges:
+            self.owner.active()
+            held = os.fstat(edge.child_fd)
+            named = os.stat(edge.name, dir_fd=edge.parent_fd, follow_symlinks=False)
+            require(short_identity(held) == short_identity(named) == edge.expected, 'PREFIX_ANCESTOR_EDGE_CHANGED')
+
+    def close(self, primary: BaseException | None=None) -> None:
+        close_owned(self.descriptors, primary)
+
+class Prefix:
+    """Mechanics over real caller-owned FDs; no native UID assertion is made."""
+
+    def __init__(self, parent_fd: int, name: str, expected: Identity, allowed_uids: frozenset[int], *, active: Callable[[], None]) -> None:
+        require(name not in {'', '.', '..'} and '/' not in name and ('\\\\' not in name), 'PREFIX_NAME')
+        self.parent_fd = self.fd = -1
+        self.name, self.expected, self.allowed_uids = (name, expected, allowed_uids)
+        self.active = active
+        self.entries: tuple[Entry, ...] | None = None
+        self.links: _ClosedPrefixLinks | None = None
+        self.removed = False
+        owned: list[int] = []
+        try:
+            self.active()
+            self.parent_fd = os.dup(parent_fd)
+            owned.append(self.parent_fd)
+            current = os.stat(name, dir_fd=self.parent_fd, follow_symlinks=False)
+            require(identity(current) == expected and stat.S_ISDIR(current.st_mode), 'PREFIX_BIRTH_CHANGED')
+            self.fd = os.open(name, DIR_FLAGS, dir_fd=self.parent_fd)
+            owned.append(self.fd)
+            require(identity(os.fstat(self.fd)) == expected, 'PREFIX_HELD_CHANGED')
+        except BaseException as error:
+            self.parent_fd = self.fd = -1
+            close_owned(owned, error)
+            raise
+
+    def check(self) -> None:
+        self.active()
+        require(self.fd >= 0 and self.parent_fd >= 0 and (not self.removed), 'PREFIX_CUSTODY_CLOSED')
+        held = os.fstat(self.fd)
+        named = os.stat(self.name, dir_fd=self.parent_fd, follow_symlinks=False)
+        require(short_identity(held) == short_identity(named) == self.expected[:5], 'PREFIX_ROOT_CHANGED')
+
+    def preflight(self) -> dict[str, object]:
+        """Refuse a foreign entry anywhere before the first removal of this tree."""
+        self.check()
+        planned: list[Entry] = []
+        links = _ClosedPrefixLinks(self.active)
+
+        def walk(fd: int, parts: tuple[str, ...]) -> None:
+            self.active()
+            require(len(parts) <= MAX_DEPTH, 'PREFIX_DEPTH_BOUND')
+            before_dir = identity(os.fstat(fd))
+            for name in sorted(os.listdir(fd)):
+                self.active()
+                require(name not in {'', '.', '..'} and '/' not in name, 'PREFIX_ENTRY_NAME')
+                row = identity(os.stat(name, dir_fd=fd, follow_symlinks=False))
+                require(row[0] == self.expected[0] and row[3] in self.allowed_uids, 'PREFIX_DEVICE_OR_UID')
+                if stat.S_ISDIR(row[2]):
+                    self.active()
+                    child = os.open(name, DIR_FLAGS, dir_fd=fd)
+                    try:
+                        require(identity(os.fstat(child)) == row, 'PREFIX_CHILD_CHANGED')
+                        walk(child, (*parts, name))
+                    except BaseException as error:
+                        close_owned([child], error)
+                        raise
+                    else:
+                        close_owned([child])
+                else:
+                    links.add(fd, name, (*parts, name), row)
+                require(identity(os.stat(name, dir_fd=fd, follow_symlinks=False)) == row, 'PREFIX_ENTRY_CHANGED')
+                planned.append(Entry((*parts, name), row))
+                require(len(planned) <= MAX_PREFIX_ENTRIES, 'PREFIX_COUNT_BOUND')
+            self.active()
+            require(identity(os.fstat(fd)) == before_dir, 'PREFIX_DIRECTORY_CHANGED')
+        try:
+            walk(self.fd, ())
+            links.seal()
+            self.check()
+            current_plan = tuple(planned)
+            if self.entries is not None:
+                require(current_plan == self.entries, 'PREFIX_PLAN_CHANGED')
+            else:
+                self.entries = current_plan
+        except BaseException as primary:
+            links.close(primary)
+            raise
+        previous, self.links = (self.links, links)
+        if previous is not None:
+            previous.close()
+        return {'dev': self.expected[0], 'ino': self.expected[1], 'entries': len(planned), 'private_content_read': False}
+
+    def _parent(self, parts: tuple[str, ...], index: Mapping[tuple[str, ...], Identity]) -> ParentLease:
+        self.check()
+        fd = os.dup(self.fd)
+        descriptors = [fd]
+        edges: list[Edge] = []
+        try:
+            walked: tuple[str, ...] = ()
+            for name in parts:
+                self.active()
+                walked = (*walked, name)
+                expected = index[walked]
+                named = os.stat(name, dir_fd=fd, follow_symlinks=False)
+                require(short_identity(named) == expected[:5] and stat.S_ISDIR(named.st_mode), 'PREFIX_ANCESTOR_CHANGED')
+                child = os.open(name, DIR_FLAGS, dir_fd=fd)
+                descriptors.append(child)
+                require(short_identity(os.fstat(child)) == expected[:5], 'PREFIX_ANCESTOR_FD_CHANGED')
+                edges.append(Edge(fd, name, child, expected[:5]))
+                fd = child
+        except BaseException as error:
+            close_owned(descriptors, error)
+            raise
+        else:
+            return ParentLease(self, descriptors, tuple(edges))
+
+    def retire(self) -> dict[str, object]:
+        self.check()
+        require(self.entries is not None, 'PREFIX_PREFLIGHT_REQUIRED')
+        entries = cast('tuple[Entry, ...]', self.entries)
+        index = {entry.parts: entry.stat for entry in entries}
+        previous = self.entries
+        self.preflight()
+        require(self.entries == previous, 'PREFIX_PLAN_CHANGED')
+        for entry in sorted(entries, key=lambda item: (-len(item.parts), item.parts)):
+            self.active()
+            parent = self._parent(entry.parts[:-1], index)
+            try:
+                parent.check()
+                current = identity(os.stat(entry.parts[-1], dir_fd=parent.fd, follow_symlinks=False))
+                if stat.S_ISDIR(entry.stat[2]):
+                    require(current[:5] == entry.stat[:5], 'PREFIX_DIRECTORY_REPLACED')
+                    os.rmdir(entry.parts[-1], dir_fd=parent.fd)
+                    os.fsync(parent.fd)
+                else:
+                    links = cast('_ClosedPrefixLinks', self.links)
+                    links.unlink(entry.parts, parent.fd, entry.parts[-1], check=parent.check)
+            except BaseException as error:
+                parent.close(error)
+                raise
+            else:
+                parent.close()
+        self.check()
+        os.rmdir(self.name, dir_fd=self.parent_fd)
+        os.fsync(self.parent_fd)
+        self.removed = True
+        return {'dev': self.expected[0], 'ino': self.expected[1], 'removed': True, 'entries': len(entries)}
+
+    def close(self, primary: BaseException | None=None) -> None:
+        fds, self.parent_fd, self.fd = ([self.parent_fd, self.fd], -1, -1)
+        if self.links is not None:
+            owned_links, self.links = (self.links, None)
+            fds.extend(owned_links.fds.values())
+            owned_links.fds = {}
+        close_owned(fds, primary)
+
+@dataclass(frozen=True)
+class DataBefore:
+    dev: int
+    ino: int
+    uid: int
+    gid: int
+    mode: int
+    entry_count: int
+    entry_metadata_sha256: str
+    xattr_names: tuple[str, ...]
+
+def _no_active() -> None:
+    """Ordinary mechanics default; the native FixedResources always supplies active."""
+
+def legacy_inventory(fd: int, excluded_births: Mapping[str, tuple[int, int]], *, active: Callable[[], None]=_no_active) -> dict[str, object]:
+    """Original _inventory six-field rows and JSON bytes; only own born names excluded."""
+    active()
+    before = _record(os.fstat(fd))
+    names = sorted(os.listdir(fd))
+    require(len(names) <= MAX_TOP_ENTRIES + len(excluded_births), 'DATA_ENTRY_BOUND')
+    rows: list[list[object]] = []
+    for name in names:
+        active()
+        require(name not in {'', '.', '..'} and '/' not in name, 'DATA_ENTRY_NAME')
+        info = os.stat(name, dir_fd=fd, follow_symlinks=False)
+        if name in excluded_births:
+            require((info.st_dev, info.st_ino) == excluded_births[name], 'DATA_OWN_PREFIX_REPLACED')
+            continue
+        rows.append([name, info.st_dev, info.st_ino, info.st_mode, info.st_uid, info.st_gid])
+    active()
+    attrs = sorted(os.listxattr(fd))
+    require(_record(os.fstat(fd)) == before, 'DATA_CHANGED_DURING_READ')
+    return {'stat': before, 'xattr_names': attrs, 'entries': rows}
+
+def recheck_legacy(fd: int, basis: DataBefore, excluded: Mapping[str, tuple[int, int]], *, active: Callable[[], None]=_no_active) -> dict[str, object]:
+    require((os.fstat(fd).st_dev, os.fstat(fd).st_ino) == (basis.dev, basis.ino), 'DATA_INODE_CHANGED')
+    snapshot = legacy_inventory(fd, excluded, active=active)
+    entries = cast('list[list[object]]', snapshot['entries'])
+    digest = hashlib.sha256(canonical(entries)).hexdigest()
+    require(len(entries) == basis.entry_count and digest == basis.entry_metadata_sha256, 'DATA_LEGACY_ENTRIES_CHANGED')
+    require(snapshot['xattr_names'] == list(basis.xattr_names), 'DATA_XATTR_NAMES_CHANGED')
+    return {'entry_count': len(entries), 'entry_metadata_sha256': digest, 'xattr_names': snapshot['xattr_names']}
+
+def restore_data_fd(fd: int, basis: DataBefore, *, check_named: Callable[[], None], active: Callable[[], None]=_no_active) -> dict[str, int]:
+    """Restore only the held original DATA inode after its caller proves five gone."""
+    active()
+    check_named()
+    recheck_legacy(fd, basis, {}, active=active)
+    active()
+    os.fchmod(fd, stat.S_IMODE(basis.mode))
+    active()
+    check_named()
+    os.fchown(fd, basis.uid, basis.gid)
+    active()
+    check_named()
+    os.fsync(fd)
+    after = _record(os.fstat(fd))
+    require((after['dev'], after['ino'], after['uid'], after['gid'], after['mode']) == (basis.dev, basis.ino, basis.uid, basis.gid, basis.mode), 'DATA_RESTORE_UNCONFIRMED')
+    recheck_legacy(fd, basis, {}, active=active)
+    return after
+
+class FixedResources:
+    """Closed five-prefix adapter over caller-held verified '/', '/run', '/data' FDs."""
+
+    def __init__(self, held_parents: Mapping[str, int], initial_public_facts: Mapping[str, object], *, guard: Callable[[], None], active: Callable[[], None]) -> None:
+        require(set(held_parents) == {'/', '/run', '/data'}, 'HELD_PARENTS_SHAPE')
+        self.parents: dict[str, int] = {}
+        self.prefixes: dict[str, Prefix] = {}
+        self.removed: list[dict[str, object]] = []
+        self.guard, self.active, self.preflighted, self.restored = (guard, active, False, False)
+        self.closed = False
+        public = _map(initial_public_facts['public_records'])
+        original = _map(_map(public['data_before'])['public'])
+        before = _map(original['stat'])
+        require(original['disposition'] == 'LEGACY' and original['reader_witness'] is None and (original['xattr_names'] == []), 'DATA_ORIGINAL_CONTRACT')
+        digest = original['entry_metadata_sha256']
+        require(type(digest) is str and len(digest) == DIGEST_WIDTH and all((c in '0123456789abcdef' for c in digest)), 'DATA_DIGEST_SHAPE')
+        self.basis = DataBefore(_integer(before['dev']), _integer(before['ino']), _integer(before['uid']), _integer(before['gid']), _integer(before['mode']), _integer(original['entry_count']), cast('str', digest), ())
+        require((self.basis.uid, self.basis.gid, self.basis.mode) == (1000, 1000, stat.S_IFDIR | 488), 'DATA_ORIGINAL_METADATA')
+        data_now = _map(initial_public_facts['data_parent_metadata_only'])
+        require(data_now['state'] == 'PRESENT' and data_now['symlink'] is False, 'DATA_PRESENT_REQUIRED')
+        self.data_initial = _stat(data_now['stat'])
+        require(self.data_initial[:2] == (self.basis.dev, self.basis.ino) and self.data_initial[2:5] == (stat.S_IFDIR | 493, 0, 0), 'DATA_MEASURED_METADATA')
+        raw_prefixes = _map(initial_public_facts['fixed_prefix_metadata_only'])
+        births: dict[str, tuple[int, int]] = {}
+        for value in public.values():
+            record = _map(value)
+            if 'public' not in record:
+                continue
+            row = _map(record['public'])
+            path = row.get('path')
+            if type(path) is str and path in PREFIX_OWNERS:
+                require(path not in births, 'PREFIX_DUPLICATE_BIRTH')
+                raw_id = row.get('identity')
+                require(type(raw_id) is list and len(raw_id) == BIRTH_FIELDS, 'PREFIX_BIRTH_SHAPE')
+                ids = cast('list[object]', raw_id)
+                births[path] = (_integer(ids[0]), _integer(ids[1]))
+        require(set(births) == set(PREFIX_OWNERS), 'PREFIX_BIRTHS_REQUIRED')
+        self.expected: dict[str, Identity] = {}
+        for path, (uid, gid, mode, _retirement_uid) in PREFIX_OWNERS.items():
+            record = _map(raw_prefixes[path])
+            require(record['state'] == 'PRESENT' and record['symlink'] is False, 'PREFIX_PRESENT_REQUIRED')
+            stat_row = _stat(record['stat'])
+            require(stat_row[:2] == births[path] and stat_row[2:5] == (stat.S_IFDIR | mode, uid, gid), 'PREFIX_MEASURED_METADATA')
+            self.expected[path] = stat_row
+        self.excluded = {'portal': births['/data/portal'], 'sb': births['/data/sb']}
+        try:
+            for name, fd in held_parents.items():
+                self.parents[name] = os.dup(fd)
+                require(stat.S_ISDIR(os.fstat(self.parents[name]).st_mode), 'HELD_PARENT_NOT_DIRECTORY')
+            self._check_data()
+            require(identity(os.fstat(self.parents['/data'])) == self.data_initial, 'DATA_INITIAL_CHANGED')
+        except BaseException as error:
+            self.close(error)
+            raise
+
+    def _check_data(self) -> None:
+        self.active()
+        require(not self.closed, 'RESOURCE_CUSTODY_CLOSED')
+        held = os.fstat(self.parents['/data'])
+        named = os.stat('data', dir_fd=self.parents['/'], follow_symlinks=False)
+        require(short_identity(held) == short_identity(named), 'DATA_NAMED_HELD_CHANGED')
+        require((held.st_dev, held.st_ino) == (self.basis.dev, self.basis.ino), 'DATA_ORIGINAL_INODE_CHANGED')
+        allowed = {(0, 0, stat.S_IFDIR | 493), (0, 0, stat.S_IFDIR | 488), (self.basis.uid, self.basis.gid, self.basis.mode)}
+        require((held.st_uid, held.st_gid, held.st_mode) in allowed, 'DATA_METADATA_STATE_CHANGED')
+
+    def recheck_legacy_entries(self) -> dict[str, object]:
+        self._check_data()
+        return recheck_legacy(self.parents['/data'], self.basis, self.excluded, active=self.active)
+
+    def preflight(self) -> dict[str, object]:
+        require(not self.preflighted, 'PREFLIGHT_ALREADY_DONE')
+        self.guard()
+        self._check_data()
+        legacy = self.recheck_legacy_entries()
+        trees: dict[str, object] = {}
+        for path in RETIRE_ORDER:
+            parent_name, name = path.rsplit('/', 1)
+            prefix = Prefix(self.parents[parent_name], name, self.expected[path], frozenset({0, PREFIX_OWNERS[path][3]}), active=self.active)
+            self.prefixes[path] = prefix
+            trees[path] = prefix.preflight()
+        self.preflighted = True
+        return {'prefixes': trees, 'legacy': legacy, 'private_content_read': False}
+
+    def retire_prefix(self, path: str) -> dict[str, object]:
+        require(self.preflighted and path in PREFIX_OWNERS and (not self.restored), 'RETIRE_PREFIX_STATE')
+        require(len(self.removed) < len(RETIRE_ORDER), 'ALL_PREFIXES_ALREADY_REMOVED')
+        require(path == RETIRE_ORDER[len(self.removed)], 'RETIRE_PREFIX_ORDER')
+        self.guard()
+        self.recheck_legacy_entries()
+        prefix = self.prefixes[path]
+        report = {'path': path, **prefix.retire()}
+        self.removed.append(report)
+        return report
+
+    def _five_absent(self) -> None:
+        require(len(self.removed) == len(RETIRE_ORDER), 'FIVE_PREFIXES_NOT_RETIRED')
+        for path in RETIRE_ORDER:
+            self.active()
+            parent, name = path.rsplit('/', 1)
+            try:
+                os.stat(name, dir_fd=self.parents[parent], follow_symlinks=False)
+            except FileNotFoundError:
+                pass
+            else:
+                raise RetirementRefusedError('PREFIX_STILL_PRESENT')
+
+    def restore_data(self) -> dict[str, object]:
+        require(self.preflighted and (not self.restored), 'RESTORE_DATA_STATE')
+        self.guard()
+        self._five_absent()
+        self.recheck_legacy_entries()
+        after = restore_data_fd(self.parents['/data'], self.basis, check_named=self._check_data, active=self.active)
+        self.restored = True
+        return {'restored': True, 'after': after, 'legacy': self.recheck_legacy_entries(), 'ctime_massaged': False}
+
+    def verify_final(self) -> dict[str, object]:
+        require(self.restored, 'RESTORE_NOT_COMPLETE')
+        self.guard()
+        self._five_absent()
+        self._check_data()
+        actual = os.fstat(self.parents['/data'])
+        require((actual.st_uid, actual.st_gid, actual.st_mode) == (self.basis.uid, self.basis.gid, self.basis.mode), 'DATA_FINAL_METADATA')
+        return {'prefixes': self.removed, 'data_restored': True, 'legacy': recheck_legacy(self.parents['/data'], self.basis, {}, active=self.active), 'namespace_or_uncertainty_changed': False}
+
+    def close(self, primary: BaseException | None=None) -> None:
+        if self.closed:
+            return
+        self.closed = True
+        descriptors: list[int] = []
+        for prefix in self.prefixes.values():
+            descriptors.extend([prefix.parent_fd, prefix.fd])
+            prefix.parent_fd = prefix.fd = -1
+        descriptors.extend(self.parents.values())
+        self.parents.clear()
+        close_owned(descriptors, primary)''', 'namespace': '''"""Metadata-only installed-role namespace removal; caller retains the marker."""
+from __future__ import annotations
+import os
+import stat
+import sys
+from typing import TYPE_CHECKING
+if TYPE_CHECKING:
+    from collections.abc import Callable
+DIRECTORY = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC
+ENTRY_LIMIT = 20000
+Identity = tuple[int, ...]
+
+class NamespaceRefusedError(ValueError):
+    """Unknown, changed or foreign entries remain untouched."""
+
+class NamespaceProgress:
+    """Closed public lower bounds; an uncertain syscall never becomes a census."""
+
+    def __init__(self) -> None:
+        self.confirmed_mutations = 0
+        self.confirmed_directory_syncs = 0
+        self.in_flight = 'NONE'
+        self.dirty_parents: set[str] = set()
+        self.complete = False
+
+    def public(self) -> dict[str, int | str | bool]:
+        return {'confirmed_mutation_return_lower_bound': self.confirmed_mutations, 'confirmed_directory_syncs': self.confirmed_directory_syncs, 'in_flight': self.in_flight, 'pending_durability': bool(self.dirty_parents) or self.in_flight != 'NONE', 'all_required_directory_syncs_confirmed': self.complete}
+
+def require(ok: object, word: str) -> None:
+    if not ok:
+        raise NamespaceRefusedError(word)
+
+def identity(meta: os.stat_result) -> Identity:
+    return (meta.st_dev, meta.st_ino, meta.st_mode, meta.st_uid, meta.st_gid, meta.st_nlink, meta.st_size, meta.st_mtime_ns, meta.st_ctime_ns)
+
+def close_all(fds: tuple[int, ...], primary: BaseException | None) -> None:
+    errors: list[BaseException] = []
+    for descriptor in fds:
+        try:
+            os.close(descriptor)
+        except OSError as error:
+            errors.append(error)
+    if errors:
+        if primary is not None:
+            prior = primary.__cause__
+            causes = ([prior] if prior is not None else []) + errors
+            raise primary from BaseExceptionGroup('namespace FD retirement', causes)
+        raise BaseExceptionGroup('namespace FD retirement', errors)
+
+def capture(directory: int, *, uid: int, gid: int, active: Callable[[], None]) -> dict[str, Identity]:
+    """Original CLEAN kinds/ownership/device/nlink guards, without any content read."""
+    root = os.fstat(directory)
+    result: dict[str, Identity] = {}
+
+    def walk(parent: int, prefix: str) -> None:
+        for name in sorted(os.listdir(parent)):
+            active()
+            relative = prefix + name
+            before = os.stat(name, dir_fd=parent, follow_symlinks=False)
+            require(before.st_dev == root.st_dev and (before.st_uid, before.st_gid) == (uid, gid), 'NAMESPACE_FOREIGN_OWNERSHIP_OR_DEVICE')
+            require(len(result) < ENTRY_LIMIT, 'NAMESPACE_ENTRY_LIMIT')
+            result[relative] = identity(before)
+            if stat.S_ISDIR(before.st_mode):
+                child = os.open(name, DIRECTORY, dir_fd=parent)
+                try:
+                    require(identity(os.fstat(child)) == identity(before), 'NAMESPACE_FD_CHANGED')
+                    walk(child, relative + '/')
+                finally:
+                    close_all((child,), sys.exception())
+            else:
+                require((stat.S_ISREG(before.st_mode) or stat.S_ISLNK(before.st_mode)) and before.st_nlink == 1, 'NAMESPACE_ENTRY_KIND_OR_LINKS')
+            require(identity(os.stat(name, dir_fd=parent, follow_symlinks=False)) == identity(before), 'NAMESPACE_NAMED_CHANGED')
+    walk(directory, '')
+    active()
+    require(identity(os.fstat(directory))[:5] == identity(root)[:5], 'NAMESPACE_ROOT_CHANGED')
+    return result
+
+class PreparedDebt:
+    """Physical full9 observations after this preparation's successful directory syncs."""
+
+    def __init__(self, snapshot: dict[str, Identity], root: Identity) -> None:
+        self.snapshot = snapshot.copy()
+        self.root = root
+        self.seals: dict[str, Identity] = {}
+
+    def recheck(self, directory: int, *, uid: int, gid: int, active: Callable[[], None], snapshot: dict[str, Identity] | None=None) -> None:
+        active()
+        require(identity(os.fstat(directory)) == self.root, 'PREPARED_ROOT_CHANGED')
+        current = capture(directory, uid=uid, gid=gid, active=active) if snapshot is None else snapshot
+        require(current == self.snapshot, 'PREPARED_CAPTURE_CHANGED')
+        require(self.seals.get('') == self.root, 'PREPARED_ROOT_SYNC_UNOBSERVED')
+        for name, old in self.snapshot.items():
+            if stat.S_ISDIR(old[2]):
+                require(self.seals.get(name) == old, 'PREPARED_DIRECTORY_SYNC_UNOBSERVED')
+        active()
+        require(identity(os.fstat(directory)) == self.root, 'PREPARED_ROOT_CHANGED')
+
+def settle_prior_debt(directory: int, expected: dict[str, Identity], *, uid: int, gid: int, active: Callable[[], None], progress: NamespaceProgress) -> PreparedDebt:
+    """No namespace mutations; finish historical directory debt within the caller's live30s."""
+    require(capture(directory, uid=uid, gid=gid, active=active) == expected, 'NAMESPACE_PREFLIGHT_CHANGED')
+    root = identity(os.fstat(directory))
+    prepared = PreparedDebt(expected, root)
+    names = [name for name, old in expected.items() if stat.S_ISDIR(old[2])]
+    progress.dirty_parents.update({'', *names})
+    for relative in [*sorted(names, key=lambda name: (-name.count('/'), name)), '']:
+        active()
+        parent = directory
+        opened: list[int] = []
+        edges: list[tuple[int, str, int, Identity]] = []
+        try:
+            parts = relative.split('/') if relative else []
+            for index, part in enumerate(parts, start=1):
+                child = os.open(part, DIRECTORY, dir_fd=parent)
+                opened.append(child)
+                prefix = '/'.join(parts[:index])
+                old = expected[prefix]
+                require(identity(os.fstat(child)) == old, 'PREPARED_DIRECTORY_CHANGED')
+                edges.append((parent, part, child, old))
+                parent = child
+            for outer, name, held, old in edges:
+                require(identity(os.fstat(held)) == old == identity(os.stat(name, dir_fd=outer, follow_symlinks=False)), 'PREPARED_NAMED_DIRECTORY_CHANGED')
+            before = identity(os.fstat(parent))
+            require(before == (expected[relative] if relative else root), 'PREPARED_DIRECTORY_CHANGED')
+            active()
+            progress.in_flight = 'HISTORICAL_DIRECTORY_FSYNC'
+            os.fsync(parent)
+            progress.confirmed_directory_syncs += 1
+            active()
+            for outer, name, held, old in edges:
+                require(identity(os.fstat(held)) == old == identity(os.stat(name, dir_fd=outer, follow_symlinks=False)), 'PREPARED_NAMED_DIRECTORY_CHANGED')
+            require(identity(os.fstat(parent)) == before, 'PREPARED_POST_SYNC_CHANGED')
+            prepared.seals[relative] = before
+            progress.dirty_parents.remove(relative)
+            progress.in_flight = 'NONE'
+        finally:
+            close_all(tuple(reversed(opened)), sys.exception())
+    progress.in_flight = 'HISTORICAL_POST_SYNC_RECHECK'
+    prepared.recheck(directory, uid=uid, gid=gid, active=active)
+    progress.in_flight = 'NONE'
+    return prepared
+
+def remove_entries(directory: int, expected: dict[str, Identity], *, uid: int, gid: int, active: Callable[[], None], marker: str='uncertainty.json', progress: NamespaceProgress | None=None, prepared: PreparedDebt | None=None) -> int:
+    """Whole preflight first; every unlink/rmdir rechecks its held/named identity."""
+    observed = progress if progress is not None else NamespaceProgress()
+    observed.in_flight = 'NAMESPACE_PREFLIGHT'
+    current = capture(directory, uid=uid, gid=gid, active=active)
+    require(current == expected, 'NAMESPACE_PREFLIGHT_CHANGED')
+    require(marker in expected, 'NAMESPACE_MARKER_REQUIRED')
+    root_identity = identity(os.fstat(directory))[:5]
+    if prepared is None:
+        observed.dirty_parents.update({'', *(name for name, meta in expected.items() if stat.S_ISDIR(meta[2]))})
+    else:
+        prepared.recheck(directory, uid=uid, gid=gid, active=active, snapshot=current)
+    observed.in_flight = 'NONE'
+    remaining: dict[str, int] = {}
+    for relative in expected:
+        if relative != marker:
+            parent_name = relative.rpartition('/')[0]
+            remaining[parent_name] = remaining.get(parent_name, 0) + 1
+    removed = 0
+    for relative in sorted(expected, key=lambda name: (-name.count('/'), name)):
+        if relative == marker:
+            continue
+        active()
+        parts = relative.split('/')
+        parent = directory
+        opened: list[int] = []
+        edges: list[tuple[int, str, int, Identity]] = []
+        try:
+            for part in parts[:-1]:
+                child = os.open(part, DIRECTORY, dir_fd=parent)
+                opened.append(child)
+                prefix = '/'.join(parts[:len(opened)])
+                require(identity(os.fstat(child))[:5] == expected[prefix][:5], 'NAMESPACE_PARENT_CHANGED')
+                edges.append((parent, part, child, expected[prefix]))
+                parent = child
+            for outer, name, held, old_parent in edges:
+                require(identity(os.fstat(held))[:5] == old_parent[:5] == identity(os.stat(name, dir_fd=outer, follow_symlinks=False))[:5], 'NAMESPACE_PARENT_NAMED_CHANGED')
+            active()
+            for outer, name, held, old_parent in edges:
+                require(identity(os.fstat(held))[:5] == old_parent[:5] == identity(os.stat(name, dir_fd=outer, follow_symlinks=False))[:5], 'NAMESPACE_PARENT_NAMED_CHANGED')
+            old = expected[relative]
+            now = identity(os.stat(parts[-1], dir_fd=parent, follow_symlinks=False))
+            if stat.S_ISDIR(old[2]):
+                require(now[:5] == old[:5], 'NAMESPACE_DIRECTORY_CHANGED')
+                child = os.open(parts[-1], DIRECTORY, dir_fd=parent)
+                opened.append(child)
+                require(identity(os.fstat(child))[:5] == now[:5], 'NAMESPACE_FD_CHANGED')
+                parent_name = relative
+                if prepared is not None and relative not in observed.dirty_parents:
+                    seal = prepared.seals.get(relative)
+                    if seal is None or identity(os.fstat(child)) != seal or seal != now:
+                        observed.dirty_parents.add(relative)
+                    require(seal is not None and identity(os.fstat(child)) == seal == now, 'PREPARED_EMPTY_DIRECTORY_CHANGED')
+                    effect_identity = seal
+                else:
+                    before_sync = identity(os.fstat(child))
+                    require(before_sync == now, 'NAMESPACE_FD_CHANGED')
+                    observed.in_flight = 'DIRECTORY_FSYNC'
+                    os.fsync(child)
+                    observed.confirmed_directory_syncs += 1
+                    require(identity(os.fstat(child)) == before_sync, 'NAMESPACE_CHANGED_DURING_SYNC')
+                    observed.dirty_parents.discard(relative)
+                    observed.in_flight = 'NONE'
+                    effect_identity = before_sync
+                active()
+                for outer, name, held, old_parent in edges:
+                    require(identity(os.fstat(held))[:5] == old_parent[:5] == identity(os.stat(name, dir_fd=outer, follow_symlinks=False))[:5], 'NAMESPACE_PARENT_NAMED_CHANGED')
+                require(identity(os.fstat(child))[:5] == old[:5] == identity(os.stat(parts[-1], dir_fd=parent, follow_symlinks=False))[:5], 'NAMESPACE_DIRECTORY_CHANGED')
+                unchanged = identity(os.fstat(child)) == effect_identity == identity(os.stat(parts[-1], dir_fd=parent, follow_symlinks=False))
+                if not unchanged:
+                    observed.dirty_parents.add(relative)
+                require(unchanged, 'NAMESPACE_FINAL_DIRECTORY_SEAL_CHANGED')
+                observed.in_flight = 'RMDIR'
+                os.rmdir(parts[-1], dir_fd=parent)
+            else:
+                require(now == old, 'NAMESPACE_LEAF_CHANGED')
+                observed.in_flight = 'UNLINK'
+                os.unlink(parts[-1], dir_fd=parent)
+            observed.confirmed_mutations += 1
+            parent_name = relative.rpartition('/')[0]
+            observed.dirty_parents.add(parent_name)
+            if prepared is not None:
+                prepared.seals.pop(parent_name, None)
+                if stat.S_ISDIR(old[2]):
+                    prepared.seals.pop(relative, None)
+            observed.in_flight = 'NONE'
+            remaining[parent_name] -= 1
+            if remaining[parent_name] == 0:
+                active()
+                for outer, name, held, old_parent in edges:
+                    require(identity(os.fstat(held))[:5] == old_parent[:5] == identity(os.stat(name, dir_fd=outer, follow_symlinks=False))[:5], 'NAMESPACE_PARENT_NAMED_CHANGED')
+            removed += 1
+        finally:
+            close_all(tuple(reversed(opened)), sys.exception())
+    active()
+    require(identity(os.fstat(directory))[:5] == root_identity, 'NAMESPACE_ROOT_CHANGED')
+    parent_name = ''
+    observed.in_flight = 'DIRECTORY_FSYNC'
+    os.fsync(directory)
+    observed.confirmed_directory_syncs += 1
+    observed.dirty_parents.discard('')
+    observed.in_flight = 'NONE'
+    active()
+    require(identity(os.fstat(directory))[:5] == root_identity, 'NAMESPACE_ROOT_CHANGED')
+    require(os.listdir(directory) == [marker], 'NAMESPACE_UNEXPECTED_FINAL_ENTRIES')
+    require(not observed.dirty_parents, 'NAMESPACE_DURABILITY_PENDING')
+    observed.complete = True
+    return removed''', 'coordinator': '''"""One fixed failed-case disposition, never the original case's success path."""
+from __future__ import annotations
+import fcntl
+import json
+import os
+import select
+import stat
+import sys
+import time
+from typing import TYPE_CHECKING, Any
+if TYPE_CHECKING:
+    from collections.abc import Callable, Iterable
+RUN = 'DIAG-P6-CORE-PORTAL-D8CB-TEST-20261125--role-dacdc04eeca81e8c09783f5c522599f7'
+HEAD = 'd8cb624bfdff848db595d3443a4a5ab5972a046c'
+DEV, INO = (19, 23074372)
+OWNER_PID, OWNER_BIRTH = (6235, 36455298)
+DIRECTORY = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC
+RESOURCE_NS = 30000000000
+PRIVATE_MODE = 448
+LOCK_MODE = 384
+STATUS_LIMIT = 65536
+NAMESPACE_NS = 2000000000
+
+def require(ok: object, word: str) -> None:
+    if not ok:
+        raise ValueError(word)
+
+def emit(phase: str, **values: Any) -> None:
+    print(json.dumps({'purpose': 'EXPLICIT_FAILED_CASE_DISPOSITION_NOT_CASE_GREEN', 'phase': phase, 'run': RUN, **values}, sort_keys=True), flush=True)
+
+def verifier_row_matches(process: dict[str, Any], owned_rows: list[dict[str, Any]]) -> bool:
+    """Only a live pidfd-associated process, projected into actual W numeric fields."""
+    if process.get('state') != 'OBSERVED' or process.get('pidfd_terminal') is not False:
+        return False
+    view = {key: process[key] for key in ('pid', 'ppid', 'pgid', 'session', 'start_ticks')}
+    view['uid'] = process['credentials']['Uid']
+    view['gid'] = process['credentials']['Gid']
+    return any((view == row for row in owned_rows))
+
+def verifier_rows_for_context(witness: dict[str, Any] | None, contract: dict[str, Any] | None, boot: str, mandatory_namespaces: dict[str, Any]) -> list[dict[str, Any]]:
+    """Actual W numeric fields; no synthetic Groups, status normalization or arbitrary PID list."""
+    if contract is None or contract.get('format') is None or contract.get('state') is None:
+        raise ValueError('TOOL_W_CONTRACT_UNBOUND_HOLD')
+    if witness is None:
+        raise ValueError('SAME_CALL_WITNESS_MISSING')
+    require(witness['format'] == contract['format'] and witness['state'] == contract['state'], 'SAME_CALL_WITNESS_NOT_COMPLETE')
+    require(witness['boot_id'] == boot and witness['namespaces'] == mandatory_namespaces, 'SAME_CALL_WITNESS_CONTEXT_CHANGED')
+    rows: list[dict[str, Any]] = witness['ancestry']
+    return rows
+
+def admitted_verifier_rows(witness: dict[str, Any] | None, contract: dict[str, Any] | None, boot: str, mandatory_namespaces: dict[str, Any]) -> list[dict[str, Any]]:
+    """Admission only within existing resource30; later boundaries use live chain+owned timers."""
+    if witness is None:
+        raise ValueError('SAME_CALL_WITNESS_MISSING')
+    rows = verifier_rows_for_context(witness, contract, boot, mandatory_namespaces)
+    now = time.clock_gettime_ns(time.CLOCK_MONOTONIC)
+    require(0 <= now - witness['read_mono_ns'] <= RESOURCE_NS, 'SAME_CALL_WITNESS_OUTSIDE_RESOURCE_ADMISSION')
+    return rows
+
+def verifier_chain_snapshot(probe: Any, rows: list[dict[str, Any]], active: Callable[[], None]) -> list[dict[str, Any]]:
+    """Recheck the COMPLETE chain: absent stays absent, live matches all producer fields."""
+    result = []
+    for wanted in rows:
+        active()
+        pid = wanted['pid']
+        if pid > 1:
+            actual = probe.proc_record(pid)
+        else:
+            require(pid == 1, 'WITNESS_CHAIN_PID')
+            pidfd = directory = -1
+            try:
+                pidfd = os.pidfd_open(pid)
+                directory = os.open('/proc/1', DIRECTORY)
+                actual = probe.process_from_held(pid, pidfd, directory)
+            finally:
+                probe.close_all((directory, pidfd), sys.exception())
+        if actual['state'] == 'ABSENT_AT_READ':
+            result.append({'pid': pid, 'state': 'ABSENT_AT_READ'})
+        else:
+            require(verifier_row_matches(actual, [wanted]), 'WITNESS_CHAIN_CHANGED_OR_UNOBSERVED')
+            result.append({'pid': pid, 'state': 'OBSERVED', 'process': wanted})
+    active()
+    return result
+
+def present_verifier_rows(snapshot: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    return [row['process'] for row in snapshot if row['state'] == 'OBSERVED']
+
+def process_projection(processes: list[dict[str, Any]], ancestry_before: dict[str, Any], ancestry_after: dict[str, Any], unobserved: list[dict[str, Any]], verifier_rows: list[dict[str, Any]] | None=None, readonly_invocation_rows: list[dict[str, Any]] | None=None) -> list[dict[str, Any]]:
+    """At-read numeric lifetime exclusion, never a trusted-infrastructure claim."""
+    require(not unobserved, 'PROCESS_READ_UNOBSERVED')
+    require(ancestry_before == ancestry_after and ancestry_before['state'] == 'OBSERVED_AT_READ', 'OBSERVER_ANCESTRY_UNSTABLE')
+    ancestors = {item['pid']: item for item in ancestry_before['processes']}
+    pre_case = []
+    for item in processes:
+        require(item['state'] == 'OBSERVED', 'PROCESS_NOT_OBSERVED')
+        require(item['pgid'] != OWNER_PID and item['session'] != OWNER_PID, 'CASE_GROUP_OR_SESSION_PRESENT')
+        uids = set(item['credentials']['Uid'])
+        require(not uids & {1000, 1001, 1002, 1003, 1010}, 'NONROOT_CASE_ACTOR_PRESENT')
+        require(0 in uids, 'SELECTED_PROCESS_UNRESOLVED')
+        if item == ancestors.get(item['pid']):
+            continue
+        if verifier_rows is not None and verifier_row_matches(item, verifier_rows):
+            continue
+        if readonly_invocation_rows is not None and verifier_row_matches(item, readonly_invocation_rows):
+            emit('OWN_READONLY_TRANSPORT_LIFETIME_MATCH', observation_only=True, process=item)
+            continue
+        pre_case.append({'classification': 'UNATTRIBUTED_NONCASE_ROOT', 'process': item})
+    return pre_case
+
+def stat_tuple(values: Iterable[int]) -> tuple[int, ...]:
+    """Same nine producer values across native tuple and decoded JSON-list boundaries."""
+    return tuple(values)
+
+def arm_namespace_timer(timer: int, fresh: Callable[[], None]) -> None:
+    """Never renew an expired resource lifetime into the original final2s phase."""
+    fresh()
+    os.timerfd_settime_ns(timer, initial=NAMESPACE_NS, interval=0)
+
+def owned_readonly_invocation_rows(expected):
+    prior = expected.get('verified_owned_readonly_invocation')
+    readonly_rows = None
+    if prior is not None:
+        require(prior['purpose'] == 'READ_ONLY_PUBLIC_CUSTODY_FACTS_NOT_DISPOSITION' and prior['effects'] is False and (prior['source_head'] == HEAD) and (prior['tool_head'] == '53273bd3d0af12ccabe84f97cc61ba5d7d422948') and (prior['boot_id'] == expected['native_boot_id']) and (prior['namespaces'] == expected['native_namespaces']), 'OWN_READONLY_INVOCATION_CONTEXT_CHANGED')
+        readonly_rows = prior['ancestry']
+    return readonly_rows
+
+class FixedDisposition:
+    """Retain real FDs/flock and only the progress this invocation performed."""
+
+    def __init__(self, probe: Any, core: Any, namespace: Any, expected: dict[str, Any], verifier_witness: dict[str, Any] | None=None, witness_contract: dict[str, Any] | None=None) -> None:
+        self.probe, self.core, self.namespace, self.expected = (probe, core, namespace, expected)
+        self.verifier_witness, self.witness_contract = (verifier_witness, witness_contract)
+        self.witness_admission_checked = False
+        self.opened: list[int] = []
+        self.edges: list[tuple[int, str, int]] = []
+        self.parents: dict[str, int] = {}
+        self.base = self.stage_parent = self.lock = self.timer = -1
+        self.resources: Any = None
+        self.restored_context: Any = None
+        self.geometry: Any = None
+        self.namespace_removed = self.marker_removed = False
+        self.phase = 'PRECHECK'
+        require(expected['run'] == RUN and (expected['dev'], expected['ino']) == (DEV, INO) and (expected['source_head'] == HEAD) and (expected['target'] == 'test'), 'FIXED_INCIDENT')
+
+    def own(self, descriptor: int) -> int:
+        self.opened.append(descriptor)
+        return descriptor
+
+    def open(self) -> None:
+        require(sys.platform == 'linux' and os.uname().machine == 'aarch64' and (os.uname().nodename == 'trader-test') and (sys.version_info[:3] == (3, 14, 8)), 'NATIVE_P6_ONLY')
+        require(os.getresuid() == os.getresgid() == (0, 0, 0) and os.getgroups() == [0], 'ROOT_PROFILE')
+        self.timer = self.own(os.timerfd_create(time.CLOCK_MONOTONIC, flags=os.TFD_CLOEXEC | os.TFD_NONBLOCK))
+        os.timerfd_settime_ns(self.timer, initial=RESOURCE_NS, interval=0)
+        root = self.own(os.open('/', DIRECTORY))
+        self.parents['/'] = root
+        for path in ('/run', '/data'):
+            fd = self.own(os.open(path[1:], DIRECTORY, dir_fd=root))
+            self.parents[path] = fd
+            self.edges.append((root, path[1:], fd))
+        current = root
+        for name in ('scratch', 'linux-gate-installed-role', RUN):
+            parent = current
+            current = self.own(os.open(name, DIRECTORY, dir_fd=parent))
+            self.edges.append((parent, name, current))
+            meta = os.fstat(current)
+            require((meta.st_uid, meta.st_gid) == (0, 0) and (not meta.st_mode & 18), 'STAGING_PARENT')
+            if name != 'scratch':
+                require(stat.S_IMODE(meta.st_mode) == PRIVATE_MODE, 'STAGING_MODE')
+            if name == RUN:
+                self.stage_parent = parent
+        self.base = current
+        require((os.fstat(current).st_dev, os.fstat(current).st_ino) == (DEV, INO), 'STAGING_BIRTH')
+        runs = self.own(os.open('test-runs', DIRECTORY, dir_fd=self.parents['/data']))
+        self.lock = self.own(os.open('.runner.lock', os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC, dir_fd=runs))
+        self.edges.append((self.parents['/data'], 'test-runs', runs))
+        self.lock_parent = runs
+        lock_meta = os.fstat(self.lock)
+        require(stat.S_ISREG(lock_meta.st_mode) and lock_meta.st_nlink == 1 and ((lock_meta.st_uid, lock_meta.st_gid) in {(0, 0), (1000, 1000)}) and (stat.S_IMODE(lock_meta.st_mode) == LOCK_MODE), 'EXISTING_LOCK_CUSTODY')
+        self.lock_identity = self.probe.identity(lock_meta)
+        fcntl.flock(self.lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        self.fast()
+
+    def fast(self) -> None:
+        require(not select.select([self.timer], [], [], 0)[0], 'DISPOSITION_DEADLINE')
+        for parent, name, child in self.edges:
+            if self.namespace_removed and name == RUN:
+                continue
+            require(self.probe.identity(os.fstat(child))[:5] == self.probe.identity(os.stat(name, dir_fd=parent, follow_symlinks=False))[:5], 'HELD_ANCESTOR_CHANGED')
+        require(self.probe.identity(os.fstat(self.lock)) == self.lock_identity == self.probe.identity(os.stat('.runner.lock', dir_fd=self.lock_parent, follow_symlinks=False)), 'RUNNER_LOCK_CHANGED')
+        fcntl.flock(self.lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+
+    def capabilities(self) -> None:
+        fd = os.open('/proc/self/status', os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC)
+        try:
+            raw = os.read(fd, 65537)
+            require(len(raw) <= STATUS_LIMIT, 'ROOT_CAP_LIMIT')
+            rows = [line.split()[1] for line in raw.splitlines() if line.startswith(b'CapEff:')]
+            required = 1 << 0 | 1 << 1
+            require(len(rows) == 1 and int(rows[0], 16) & required == required, 'EXISTING_CAPS_REQUIRED')
+        finally:
+            self.probe.close_all((fd,), sys.exception())
+
+    def kernel_guard(self) -> None:
+        """Final live facts remain checkable after original namespace records are removed."""
+        self.fast()
+        self.capabilities()
+        require(self.probe._native_namespace_view() == self.expected['native_namespaces'], 'FINAL_NAMESPACE_CONTEXT_CHANGED')
+        fd = os.open('/proc/sys/kernel/random/boot_id', os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC)
+        try:
+            require(os.read(fd, 129).decode('ascii').strip() == self.expected['native_boot_id'], 'FINAL_BOOT_CHANGED')
+        finally:
+            self.probe.close_all((fd,), sys.exception())
+        require(self.probe.proc_record(OWNER_PID) == {'pid': OWNER_PID, 'state': 'ABSENT_AT_READ'}, 'FINAL_OWNER_UNRESOLVED')
+        verifier_rows = verifier_rows_for_context(self.verifier_witness, self.witness_contract, self.expected['native_boot_id'], self.expected['native_namespaces']['mandatory'])
+        chain_before = verifier_chain_snapshot(self.probe, verifier_rows, self.fast)
+        ancestry_before = self.probe.observer_ancestry(self.timer)
+        names = [int(name) for name in os.listdir('/proc') if name.isdecimal() and int(name) > 1]
+        require(len(names) <= self.probe.PROCESS_LIMIT, 'FINAL_PROCESS_LIMIT')
+        processes = []
+        unobserved = []
+        for pid in names:
+            self.fast()
+            process = self.probe.proc_record(pid)
+            if process['state'] == 'UNOBSERVED_CHANGED':
+                unobserved.append(process)
+            credentials = process.get('credentials', {}).get('Uid', [])
+            if set(credentials) & self.probe.ACTOR_UIDS or pid == OWNER_PID or process.get('pgid') == OWNER_PID or (process.get('session') == OWNER_PID):
+                processes.append(process)
+        ancestry_after = self.probe.observer_ancestry(self.timer)
+        emit('OBSERVER_CONNECTION_LIFETIME_AT_READ', observation_only=True, boot_id=self.expected['native_boot_id'], namespaces=self.expected['native_namespaces'], ancestry_before=ancestry_before, ancestry_after=ancestry_after, chain_equal=ancestry_before == ancestry_after)
+        readonly_rows = owned_readonly_invocation_rows(self.expected)
+        emit('OBSERVER_CONNECTION_LIFETIME_AT_READ', observation_only=True, boot_id=self.expected['native_boot_id'], namespaces=self.expected['native_namespaces'], ancestry_before=ancestry_before, ancestry_after=ancestry_after, chain_equal=ancestry_before == ancestry_after)
+        pre_case = process_projection(processes, ancestry_before, ancestry_after, unobserved, present_verifier_rows(chain_before), readonly_rows)
+        require(verifier_chain_snapshot(self.probe, verifier_rows, self.fast) == chain_before, 'WITNESS_CHAIN_CHANGED_AFTER_FINAL_BOUNDARY')
+        emit('ROOT_LIFETIMES_AT_READ', observed_noncase_root_metadata=pre_case)
+        self.fast()
+
+    def guard(self) -> None:
+        """Remaining-only physical guard; consumed namespace files are not live authority."""
+        self.kernel_guard()
+        require(self.restored_context is not None and self.geometry is not None, 'RESTORED_CONTEXT_UNBOUND')
+        self.restored_context.observe(self, self.geometry)
+        self.fast()
+
+    def retain_marker(self) -> str:
+        if self.namespace_removed:
+            return 'NAMESPACE_REMOVED'
+        if self.base < 0:
+            return 'UNOBSERVED'
+        try:
+            os.stat('uncertainty.json', dir_fd=self.base, follow_symlinks=False)
+            return 'PRESENT'
+        except FileNotFoundError:
+            if not self.marker_removed:
+                return 'MISSING_UNEXPECTEDLY'
+        require(self.probe.identity(os.fstat(self.base))[:2] == (DEV, INO) == self.probe.identity(os.stat(RUN, dir_fd=self.stage_parent, follow_symlinks=False))[:2], 'MARKER_RESTORE_SCOPE')
+        raw = self.probe.canonical({'format': 'linux-gate.role-uncertainty.v1', 'run': RUN})
+        fd = os.open('uncertainty.json', os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW | os.O_CLOEXEC, 292, dir_fd=self.base)
+        try:
+            require(os.write(fd, raw) == len(raw), 'MARKER_RESTORE_WRITE')
+            os.fchmod(fd, 292)
+            os.fsync(fd)
+            os.fsync(self.base)
+        finally:
+            self.probe.close_all((fd,), sys.exception())
+        return 'RESTORED_AFTER_OWN_LAST_STEP_FAILURE'
+
+    def close(self, primary: BaseException | None) -> None:
+        errors: list[BaseException] = []
+        if self.resources is not None:
+            try:
+                self.resources.close(primary)
+            except BaseException as error:
+                if error is not primary:
+                    errors.append(error)
+        try:
+            self.probe.close_all(tuple(reversed(self.opened)), primary)
+        except BaseException as error:
+            if error is not primary:
+                errors.append(error)
+        if errors:
+            if primary is not None:
+                prior = primary.__cause__
+                raise primary from BaseExceptionGroup('disposition retirement', ([prior] if prior else []) + errors)
+            raise BaseExceptionGroup('disposition retirement', errors)''', 'geometry': '''"""Read-only namespace geometry and restored-DATA metadata; no retirement authority."""
+from __future__ import annotations
+import errno
+import hashlib
+import json
+import os
+import resource
+import stat
+import time
+from collections import Counter
+from typing import TYPE_CHECKING, Any
+if TYPE_CHECKING:
+    from collections.abc import Callable, Mapping
+MARKER = 'uncertainty.json'
+KIND_DIRECTORY, KIND_REGULAR, KIND_SYMLINK = (0, 1, 2)
+
+def require(value: object, word: str) -> None:
+    if not value:
+        raise ValueError(word)
+
+def canonical(value: object) -> bytes:
+    return json.dumps(value, sort_keys=True, separators=(',', ':'), ensure_ascii=True, allow_nan=False).encode('ascii')
+
+def observe_namespace(namespace: Any, directory: int, *, uid: int, gid: int, active: Callable[[], None]) -> dict[str, Any]:
+    """Use the ORIGINAL N1 capture; expose topology only, never captured names or payloads."""
+    active()
+    before = namespace.identity(os.fstat(directory))
+    require(stat.S_ISDIR(before[2]) and (before[3], before[4]) == (uid, gid), 'GEOMETRY_ROOT_PROFILE_CHANGED')
+    snapshot = namespace.capture(directory, uid=uid, gid=gid, active=active)
+    active()
+    after = namespace.identity(os.fstat(directory))
+    require(after == before, 'GEOMETRY_ROOT_CHANGED_DURING_CAPTURE')
+    names = sorted(snapshot)
+    ids = {name: index for index, name in enumerate(names, start=1)}
+    nodes: list[list[int]] = []
+    widths: Counter[int] = Counter()
+    depths: Counter[int] = Counter()
+    kinds: Counter[int] = Counter()
+    for name in names:
+        active()
+        parent = name.rpartition('/')[0]
+        parent_id = ids[parent] if parent else 0
+        mode = snapshot[name][2]
+        if stat.S_ISDIR(mode):
+            kind = KIND_DIRECTORY
+        elif stat.S_ISREG(mode):
+            kind = KIND_REGULAR
+        else:
+            require(stat.S_ISLNK(mode), 'ORIGINAL_CAPTURE_RETURNED_UNKNOWN_KIND')
+            kind = KIND_SYMLINK
+        depth = name.count('/') + 1
+        nodes.append([ids[name], parent_id, kind, depth])
+        widths[parent_id] += 1
+        depths[depth] += 1
+        kinds[kind] += 1
+    directories = [0, *(node[0] for node in nodes if node[2] == KIND_DIRECTORY)]
+    removal = [ids[name] for name in sorted(snapshot, key=lambda name: (-name.count('/'), name)) if name != MARKER]
+    digest = hashlib.sha256(canonical([[name, list(snapshot[name])] for name in names])).hexdigest()
+    active()
+    require(namespace.identity(os.fstat(directory)) == before, 'GEOMETRY_ROOT_CHANGED')
+    return {'state': 'OBSERVED_AT_READ_ORIGINAL_CAPTURE_GUARDS', 'root_stat': list(before), 'entry_count': len(snapshot), 'snapshot_metadata_sha256': digest, 'hash_domain': 'canonical_ASCII_sorted_relative_name_and_stat9_rows_NO_payload', 'root_node_id': 0, 'node_columns': ['id', 'parent_id', 'kind', 'depth'], 'kind_codes': {'directory': KIND_DIRECTORY, 'regular': KIND_REGULAR, 'symlink': KIND_SYMLINK}, 'nodes': nodes, 'directory_direct_widths': [[node, widths[node]] for node in directories], 'depth_histogram': [[depth, depths[depth]] for depth in sorted(depths)], 'kind_counts': [[kind, kinds[kind]] for kind in sorted(kinds)], 'original_sorted_removal_sequence_excluding_marker': removal, 'marker_present': MARKER in snapshot, 'marker_node_id': ids.get(MARKER), 'relative_filenames_or_symlink_targets_output': False, 'snapshot_is_not_a_deletion_or_durability_census': True}
+
+def observe_restored_data(core: Any, root: int, data: int, basis: Mapping[str, Any], *, active: Callable[[], None]) -> dict[str, Any]:
+    """Original public data_before record, same DATA FD and original legacy inventory."""
+    require(basis['disposition'] == 'LEGACY' and basis['reader_witness'] is None and (basis['xattr_names'] == []), 'ORIGINAL_LEGACY_DATA_BASIS_CHANGED')
+    old = basis['stat']
+    expected = core.DataBefore(old['dev'], old['ino'], old['uid'], old['gid'], old['mode'], basis['entry_count'], basis['entry_metadata_sha256'], tuple(basis['xattr_names']))
+    active()
+    before = core.identity(os.fstat(data))
+    named = core.identity(os.stat('data', dir_fd=root, follow_symlinks=False))
+    require(before == named, 'RESTORED_DATA_NAMED_HELD_CHANGED')
+    require(before[:5] == (expected.dev, expected.ino, expected.mode, expected.uid, expected.gid), 'RESTORED_DATA_ATTRIBUTES_OR_BIRTH_CHANGED')
+    legacy = core.recheck_legacy(data, expected, {}, active=active)
+    active()
+    after = core.identity(os.fstat(data))
+    require(after == before == core.identity(os.stat('data', dir_fd=root, follow_symlinks=False)), 'RESTORED_DATA_CHANGED_DURING_READ')
+    return {'state': 'OBSERVED_RESTORED_ATTRIBUTES_AND_ORIGINAL_LEGACY_HASH', 'stat_before': list(before), 'stat_after': list(after), 'legacy': legacy, 'payload_read': False, 'metadata_write': False}
+
+def _fd_count(active: Callable[[], None]) -> dict[str, Any]:
+    names = os.listdir('/proc/self/fd')
+    observed = closed = 0
+    unknown: list[dict[str, int | None]] = []
+    for name in names:
+        active()
+        require(name.isdecimal(), 'OWN_FD_ENUMERATION_NOT_NUMERIC')
+        try:
+            os.fstat(int(name))
+        except OSError as error:
+            if error.errno == errno.EBADF:
+                closed += 1
+            else:
+                unknown.append({'errno': error.errno})
+        else:
+            observed += 1
+    return {'open_fd_observed_count': observed, 'enumerated_then_closed_count': closed, 'unknown_reads': unknown, 'scope': 'OWN_NUMERIC_FDS_AT_READ_NOT_ATOMIC_OR_PEAK_NO_TARGETS'}
+
+def observe_limits(*, active: Callable[[], None]) -> dict[str, Any]:
+    active()
+    started = time.clock_gettime_ns(time.CLOCK_MONOTONIC)
+    limits = resource.getrlimit(resource.RLIMIT_NOFILE)
+    fds = _fd_count(active)
+    try:
+        load: dict[str, Any] = {'state': 'OBSERVED_AT_READ', 'values': list(os.getloadavg())}
+    except (OSError, NotImplementedError) as error:
+        load = {'state': 'UNOBSERVED', 'error_type': type(error).__name__, 'errno': getattr(error, 'errno', None)}
+    active()
+    ended = time.clock_gettime_ns(time.CLOCK_MONOTONIC)
+    return {'read_started_monotonic_ns': started, 'read_ended_monotonic_ns': ended, 'RLIMIT_NOFILE': {'soft': limits[0], 'hard': limits[1], 'infinity_constant': resource.RLIM_INFINITY}, 'fd_counts': fds, 'public_load': load, 'no_peak_or_cost_causality_claim': True}''', 'resources': '''"""Read-only CURRENT restored context; no prefix or DATA effect primitive."""
+
+from __future__ import annotations
+
+# ruff: noqa: INP001, ANN401 -- Same original assembled modules and held-FD seams.
+from typing import Any
+
+PREFIX_COUNT = 15
+
+
+def observe(owner: Any, geometry: Any) -> dict[str, Any]:
+    """Fresh all15 absence and recorded same-DATA restored/legacy metadata only."""
+    probe = owner.probe
+    probe.require(
+        set(owner.expected["fixed_prefix_metadata_only"]) == set(probe.PREFIXES)
+        and len(probe.PREFIXES) == PREFIX_COUNT,
+        "RESTORED_CURRENT_PREFIX_SCOPE",
+    )
+    absent = {}
+    for path in probe.PREFIXES:
+        owner.fast()
+        row = probe.stat_leaf(path)
+        probe.require(row == {"state": "ABSENT"}, "RESTORED_CURRENT_PREFIX_NOT_ABSENT")
+        absent[path] = row
+    data = geometry.observe_restored_data(
+        owner.core,
+        owner.parents["/"],
+        owner.parents["/data"],
+        owner.expected["public_records"]["data_before"]["public"],
+        active=owner.fast,
+    )
+    owner.fast()
+    return {"prefixes_absent": absent, "restored_DATA": data}
+''', 'runner': '''"""Current6d296 restored/remaining-only recovery; never repeat prefix or DATA effects."""
+
+from __future__ import annotations
+
+# ruff: noqa: INP001, ANN401 -- Bounded CACHE interfaces to the original reviewed modules.
+import os
+import sys
+import time
+from typing import TYPE_CHECKING, Any
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
+
+NAMESPACE_NS = 2_000_000_000  # Original final namespace lifetime, never a new work chunk.
+PREFIXES = (
+    "/data/portal",
+    "/data/root-control",
+    "/data/sb",
+    "/opt/bootstrap",
+    "/opt/sbox-bootstrap",
+    "/opt/wheels",
+    "/run/sbox-local",
+    "/run/trader-attest",
+    "/run/trader-core",
+    "/run/trader-image-control",
+    "/run/trader-portal",
+    "/run/trader-sbox",
+    "/run/trader-trade-portal-control",
+    "/run/trader-trade-portal-control/default-ca",
+    "/usr/local/lib/trader-vps",
+)
+
+
+def _absent_prefixes(probe: Any, active: Any) -> dict[str, Any]:
+    result = {}
+    for path in PREFIXES:
+        active()
+        row = probe.stat_leaf(path)
+        probe.require(row == {"state": "ABSENT"}, "RESTORED_PROGRESS_PREFIX_NOT_ABSENT")
+        result[path] = row
+    return result
+
+
+def arm_namespace_timer(timer: int, fresh: Callable[[], None]) -> None:
+    """Never renew an expired resource lifetime into the original final2s phase."""
+    fresh()
+    os.timerfd_settime_ns(timer, initial=NAMESPACE_NS, interval=0)
+
+
+def _restored_context(owner: Any, geometry: Any) -> dict[str, Any]:
+    result: dict[str, Any] = owner.restored_context.observe(owner, geometry)
+    return result
+
+
+def _marker(owner: Any) -> dict[str, Any]:
+    marker: dict[str, Any] = owner.probe.read_record(
+        owner.base, "uncertainty.json", frozenset({"format", "run"}), uid=0
+    )
+    owner.probe.require(
+        marker["sha256"] == owner.expected["public_records"]["uncertainty"]["sha256"],
+        "FINAL_UNCERTAINTY_CHANGED",
+    )
+    return marker
+
+
+def _preflight(
+    owner: Any, original: Any, geometry: Any, resources: Any
+) -> tuple[dict[str, Any], dict[str, Any], Any]:
+    owner.open()
+    # Same once-only real external W admission as the original remaining path.
+    original.admitted_verifier_rows(
+        owner.verifier_witness,
+        owner.witness_contract,
+        owner.expected["native_boot_id"],
+        owner.expected["native_namespaces"]["mandatory"],
+    )
+    owner.witness_admission_checked = True
+    owner.guard()
+    before = resources.observe(owner, geometry)
+    limits_before = geometry.observe_limits(active=owner.fast)
+    marker = _marker(owner)
+    namespace_plan: dict[str, Any] = owner.namespace.capture(
+        owner.base, uid=0, gid=0, active=owner.fast
+    )
+    original.emit(
+        "RESTORED_REMAINING_PREFLIGHT_COMPLETE",
+        namespace_entries=len(namespace_plan),
+        restored_context=before,
+    )
+    owner.phase = "HISTORICAL_NAMESPACE_DEBT"
+    started = time.clock_gettime_ns(time.CLOCK_MONOTONIC)
+    try:
+        prepared = owner.namespace.settle_prior_debt(
+            owner.base,
+            namespace_plan,
+            uid=0,
+            gid=0,
+            active=owner.fast,
+            progress=owner.namespace_progress,
+        )
+    finally:
+        owner.historical_debt_elapsed_ns = time.clock_gettime_ns(time.CLOCK_MONOTONIC) - started
+    owner.phase = "POST_PREPARATION_PHYSICAL_GUARDS"
+    owner.guard()
+    after = resources.observe(owner, geometry)
+    marker_after = _marker(owner)
+    original.require(
+        marker_after["sha256"] == marker["sha256"]
+        and tuple(marker_after["stat"]) == tuple(marker["stat"]),
+        "RESTORED_MARKER_CHANGED_DURING_PREPARATION",
+    )
+    original.require(
+        owner.namespace.capture(owner.base, uid=0, gid=0, active=owner.fast) == namespace_plan,
+        "RESTORED_NAMESPACE_CHANGED_BEFORE_FINAL_STAGE",
+    )
+    prepared.recheck(owner.base, uid=0, gid=0, active=owner.fast)
+    return (
+        namespace_plan,
+        {
+            "before_preparation": before,
+            "after_preparation": after,
+            "limits_before_preparation": limits_before,
+            "historical_debt_elapsed_ns": owner.historical_debt_elapsed_ns,
+            "historical_directory_syncs_confirmed": (
+                owner.namespace_progress.confirmed_directory_syncs
+            ),
+            "remaining_count_source": "FRESH_PHYSICAL_CAPTURE_NOT_SUBTRACTION",
+            "no_prefix_or_DATA_effects_in_this_recovery": True,
+        },
+        prepared,
+    )
+
+
+def _remove_namespace(owner: Any, original: Any, plan: dict[str, Any], prepared: Any) -> int:
+    # Same fresh resource30 -> final2s boundary as the original N1 transaction.
+    prepared.recheck(owner.base, uid=0, gid=0, active=owner.fast)
+    arm_namespace_timer(owner.timer, owner.fast)
+    owner.phase = "NAMESPACE_ENTRIES"
+    removed: int = owner.namespace.remove_entries(
+        owner.base,
+        plan,
+        uid=0,
+        gid=0,
+        active=owner.fast,
+        progress=owner.namespace_progress,
+        prepared=prepared,
+    )
+    owner.kernel_guard()
+    marker = _marker(owner)
+    original.require(tuple(marker["stat"]) == plan["uncertainty.json"], "FINAL_MARKER_IDENTITY")
+    owner.phase = "FINAL_MARKER_AND_NAMESPACE"
+    owner.fast()
+    os.unlink("uncertainty.json", dir_fd=owner.base)
+    owner.marker_removed = True
+    os.fsync(owner.base)
+    original.require(
+        owner.probe.identity(
+            os.stat(original.RUN, dir_fd=owner.stage_parent, follow_symlinks=False)
+        )[:2]
+        == (original.DEV, original.INO),
+        "FINAL_NAMESPACE_CHANGED",
+    )
+    owner.fast()
+    os.rmdir(original.RUN, dir_fd=owner.stage_parent)
+    owner.namespace_removed = True
+    os.fsync(owner.stage_parent)
+    try:
+        os.stat(original.RUN, dir_fd=owner.stage_parent, follow_symlinks=False)
+    except FileNotFoundError:
+        pass
+    else:
+        raise ValueError("NAMESPACE_REMOVAL_UNPROVEN")
+    return removed
+
+
+def _retain_marker(owner: Any, original: Any) -> str:
+    if owner.namespace_removed:
+        return "NAMESPACE_REMOVED"
+    if owner.base < 0:
+        return "UNOBSERVED"
+    try:
+        os.stat("uncertainty.json", dir_fd=owner.base, follow_symlinks=False)
+        return "PRESENT"  # noqa: TRY300 -- Same held namespace scope, no fallback effect.
+    except FileNotFoundError:
+        if not owner.marker_removed:
+            return "MISSING_UNEXPECTEDLY"
+    # Only recover this invocation's own last-step marker removal.
+    original.require(
+        owner.probe.identity(os.fstat(owner.base))[:2]
+        == (original.DEV, original.INO)
+        == owner.probe.identity(
+            os.stat(original.RUN, dir_fd=owner.stage_parent, follow_symlinks=False)
+        )[:2],
+        "MARKER_RESTORE_SCOPE",
+    )
+    raw = owner.probe.canonical({"format": "linux-gate.role-uncertainty.v1", "run": original.RUN})
+    fd = os.open(
+        "uncertainty.json",
+        os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW | os.O_CLOEXEC,
+        0o444,
+        dir_fd=owner.base,
+    )
+    try:
+        original.require(os.write(fd, raw) == len(raw), "MARKER_RESTORE_WRITE")
+        os.fchmod(fd, 0o444)
+        os.fsync(fd)
+        os.fsync(owner.base)
+    finally:
+        owner.probe.close_all((fd,), sys.exception())
+    return "RESTORED_AFTER_OWN_LAST_STEP_FAILURE"
+
+
+def run(
+    modules: dict[str, Any],
+    expected: dict[str, Any],
+    witness: dict[str, Any] | None,
+    contract: dict[str, str],
+    namespace_source_sha256: str | None = None,
+) -> int:
+    """Preparation HOLD precedes Root construction; host owns actual source/review binding."""
+    if namespace_source_sha256 is None:
+        raise RuntimeError("NAMESPACE_SOURCE_UNBOUND_HOLD_BEFORE_OPEN")
+    probe, core, namespace, original, geometry = (
+        modules[name] for name in ("probe", "core", "namespace", "coordinator", "geometry")
+    )
+    owner = original.FixedDisposition(probe, core, namespace, expected, witness, contract)
+    owner.restored_context = modules["resources"]
+    owner.geometry = geometry
+    primary: BaseException | None = None
+    result: dict[str, Any] | None = None
+    try:
+        owner.namespace_progress = namespace.NamespaceProgress()
+        plan, context, prepared = _preflight(owner, original, geometry, modules["resources"])
+        original.emit(
+            "RESTORED_REMAINING_NAMESPACE_PREPARED",
+            namespace_entries=len(plan),
+            prefixes_and_DATA=context,
+            previous_cleanup_unconfirmed=True,
+        )
+        namespace_started = time.clock_gettime_ns(time.CLOCK_MONOTONIC)
+        removed = _remove_namespace(owner, original, plan, prepared)
+        final_context = _restored_context(owner, geometry)
+        limits_after = geometry.observe_limits(active=owner.fast)
+        namespace_elapsed = time.clock_gettime_ns(time.CLOCK_MONOTONIC) - namespace_started
+        result = {
+            "namespace_removed": True,
+            "namespace_entries_removed": removed,
+            "namespace_progress": owner.namespace_progress.public(),
+            "namespace_source_sha256": namespace_source_sha256,
+            "prefixes_and_DATA_before_namespace_effects": context,
+            "prefixes_and_DATA_after_namespace_removed": final_context,
+            "limits_after_namespace_removed": limits_after,
+            "namespace_call_elapsed_ns_including_resource_recheck_and_final_context": (
+                namespace_elapsed
+            ),
+            "previous_cleanup_unconfirmed": True,
+            "runner_lock_record_unchanged": True,
+            "original_case_is_still_FAILED": True,
+        }
+    except BaseException as error:  # noqa: BLE001 -- Keep the actual primary and independent custody debts.
+        primary = error
+        try:
+            marker = _retain_marker(owner, original)
+        except BaseException as marker_error:  # noqa: BLE001 -- Preserve uncertainty restoration debt.
+            marker = "RETENTION_UNCONFIRMED"
+            prior = error.__cause__
+            error.__cause__ = BaseExceptionGroup(
+                "marker retention", ([prior] if prior else []) + [marker_error]
+            )
+        try:
+            original.emit(
+                "PARTIAL_OR_REFUSED",
+                failed_phase=owner.phase,
+                error_type=type(error).__name__,
+                error=str(error),
+                namespace_removed=owner.namespace_removed,
+                uncertainty=marker,
+                namespace_progress=owner.namespace_progress.public(),
+                previous_cleanup_unconfirmed=True,
+                historical_debt_elapsed_ns=getattr(owner, "historical_debt_elapsed_ns", None),
+                no_prefix_or_DATA_effects_in_this_recovery=True,
+            )
+        except BaseException as secondary:  # noqa: BLE001 -- Evidence failure cannot replace the original primary.
+            prior = error.__cause__
+            error.__cause__ = BaseExceptionGroup(
+                "partial disposition evidence", ([prior] if prior else []) + [secondary]
+            )
+    finally:
+        owner.close(primary)
+    if primary is not None:
+        raise primary
+    original.emit("DISPOSITION_COMPLETE", result=result)
+    return 0
+'''}
+modules = {}
+for key, source in SOURCES.items():
+    module = types.ModuleType('fixed_p6_disposition_' + key)
+    sys.modules[module.__name__] = module
+    if key == 'probe':
+        module.__dict__['_native_namespace_view'] = _native_namespace_view
+    exec(compile(source, '<fixed-p6-' + key + '>', 'exec'), module.__dict__)
+    modules[key] = module
+expected = json.loads('''{"actor_group_session_processes_at_read":[{"credentials":{"Gid":[0,0,0,0],"Groups":[],"Uid":[0,0,0,0]},"pgid":1,"pid":68,"pidfd_terminal":false,"ppid":1,"session":1,"start_ticks":1952192,"state":"OBSERVED"},{"credentials":{"Gid":[0,0,0,0],"Groups":[],"Uid":[0,0,0,0]},"pgid":1,"pid":69,"pidfd_terminal":false,"ppid":1,"session":1,"start_ticks":1952192,"state":"OBSERVED"},{"credentials":{"Gid":[0,0,0,0],"Groups":[],"Uid":[0,0,0,0]},"pgid":6367,"pid":6367,"pidfd_terminal":false,"ppid":69,"session":6367,"start_ticks":36540505,"state":"OBSERVED"},{"credentials":{"Gid":[0,0,0,0],"Groups":[0],"Uid":[0,0,0,0]},"pgid":6367,"pid":6369,"pidfd_terminal":false,"ppid":6367,"session":6367,"start_ticks":36540516,"state":"OBSERVED"},{"credentials":{"Gid":[0,0,0,0],"Groups":[],"Uid":[0,0,0,0]},"pgid":6375,"pid":6375,"pidfd_terminal":false,"ppid":69,"session":6375,"start_ticks":36540538,"state":"OBSERVED"},{"credentials":{"Gid":[0,0,0,0],"Groups":[0],"Uid":[0,0,0,0]},"pgid":6375,"pid":6377,"pidfd_terminal":false,"ppid":6375,"session":6375,"start_ticks":36540600,"state":"OBSERVED"},{"credentials":{"Gid":[0,0,0,0],"Groups":[0],"Uid":[0,0,0,0]},"pgid":6378,"pid":6378,"pidfd_terminal":false,"ppid":6377,"session":6378,"start_ticks":36540601,"state":"OBSERVED"}],"data_parent_metadata_only":{"stat":[66304,22549396,16877,0,0,6,4096,1795630625758170811,1795630625758170811],"state":"PRESENT","symlink":false},"dev":19,"fixed_prefix_metadata_only":{"/data/portal":{"state":"ABSENT"},"/data/root-control":{"state":"ABSENT"},"/data/sb":{"state":"ABSENT"},"/opt/bootstrap":{"state":"ABSENT"},"/opt/sbox-bootstrap":{"state":"ABSENT"},"/opt/wheels":{"state":"ABSENT"},"/run/sbox-local":{"state":"ABSENT"},"/run/trader-attest":{"state":"ABSENT"},"/run/trader-core":{"state":"ABSENT"},"/run/trader-image-control":{"state":"ABSENT"},"/run/trader-portal":{"state":"ABSENT"},"/run/trader-sbox":{"state":"ABSENT"},"/run/trader-trade-portal-control":{"stat":[19,26742901,16832,0,0,4,4096,1795630625868169490,1795630625868169490],"state":"PRESENT","symlink":false},"/run/trader-trade-portal-control/default-ca":{"state":"ABSENT"},"/usr/local/lib/trader-vps":{"state":"ABSENT"}},"ino":23074372,"marker_metadata_only":{"namespace-census.json":{"state":"ABSENT"},"result.json":{"state":"ABSENT"},"uncertainty.json":{"stat":[19,23074516,33060,0,0,1,129,1795630559148970230,1795630559148970230],"state":"PRESENT","symlink":false}},"mutation_or_cleanup":false,"namespace_stat":[19,23074372,16832,0,0,5,4096,1795630562698927625,1795630562698927625],"native_boot_id":"bf5edb1e-b251-441e-b85f-64aefc464634","native_namespaces":{"format":"linux-gate.native-namespace-view.v1","mandatory":{"mnt":{"dev":4,"ino":4026533653},"pid":{"dev":4,"ino":4026533655},"user":{"dev":4,"ino":4026533305}},"time_interface":{"paths":["ns/time","ns/time_for_children","timens_offsets"],"state":"LSTAT_ABSENT"}},"observer_ancestry_after":{"pid1_boundary":1,"processes":[{"credentials":{"Gid":[0,0,0,0],"Groups":[0],"Uid":[0,0,0,0]},"pgid":6378,"pid":6378,"pidfd_terminal":false,"ppid":6377,"session":6378,"start_ticks":36540601,"state":"OBSERVED"},{"credentials":{"Gid":[0,0,0,0],"Groups":[0],"Uid":[0,0,0,0]},"pgid":6375,"pid":6377,"pidfd_terminal":false,"ppid":6375,"session":6375,"start_ticks":36540600,"state":"OBSERVED"},{"credentials":{"Gid":[0,0,0,0],"Groups":[],"Uid":[0,0,0,0]},"pgid":6375,"pid":6375,"pidfd_terminal":false,"ppid":69,"session":6375,"start_ticks":36540538,"state":"OBSERVED"},{"credentials":{"Gid":[0,0,0,0],"Groups":[],"Uid":[0,0,0,0]},"pgid":1,"pid":69,"pidfd_terminal":false,"ppid":1,"session":1,"start_ticks":1952192,"state":"OBSERVED"}],"state":"OBSERVED_AT_READ"},"observer_ancestry_before":{"pid1_boundary":1,"processes":[{"credentials":{"Gid":[0,0,0,0],"Groups":[0],"Uid":[0,0,0,0]},"pgid":6378,"pid":6378,"pidfd_terminal":false,"ppid":6377,"session":6378,"start_ticks":36540601,"state":"OBSERVED"},{"credentials":{"Gid":[0,0,0,0],"Groups":[0],"Uid":[0,0,0,0]},"pgid":6375,"pid":6377,"pidfd_terminal":false,"ppid":6375,"session":6375,"start_ticks":36540600,"state":"OBSERVED"},{"credentials":{"Gid":[0,0,0,0],"Groups":[],"Uid":[0,0,0,0]},"pgid":6375,"pid":6375,"pidfd_terminal":false,"ppid":69,"session":6375,"start_ticks":36540538,"state":"OBSERVED"},{"credentials":{"Gid":[0,0,0,0],"Groups":[],"Uid":[0,0,0,0]},"pgid":1,"pid":69,"pidfd_terminal":false,"ppid":1,"session":1,"start_ticks":1952192,"state":"OBSERVED"}],"state":"OBSERVED_AT_READ"},"observer_ancestry_stable_at_read":true,"original_pid_at_read":{"pid":6235,"state":"ABSENT_AT_READ"},"private_content_read":false,"public_records":{"bootstrap":{"public":{"boot_id":"bf5edb1e-b251-441e-b85f-64aefc464634","dev":19,"format":"linux-gate.role-bootstrap-owner.v1","ino":23074372,"namespaces":{"format":"linux-gate.native-namespace-view.v1","mandatory":{"mnt":{"dev":4,"ino":4026533653},"pid":{"dev":4,"ino":4026533655},"user":{"dev":4,"ino":4026533305}},"time_interface_state_only":"LSTAT_ABSENT"},"pgid":6235,"pid":6235,"run":"DIAG-P6-CORE-PORTAL-D8CB-TEST-20261125--role-dacdc04eeca81e8c09783f5c522599f7","session":6235,"start_ticks":36455298},"sha256":"ff367fcbbfa82d79743d6299879ad0aa22b83742b1d9fb82e038660a3b16c2c5","stat":[19,23074378,33060,0,0,1,545,1795630554579025077,1795630554579025077],"state":"READ"},"data_before":{"public":{"disposition":"LEGACY","entry_count":4,"entry_metadata_sha256":"74f9c1b133ea5cea53d498581448b4b64d351040b94c4ebb8c10aca3ec856c11","reader_witness":null,"stat":{"ctime_ns":1795628821996431832,"dev":66304,"gid":1000,"ino":22549396,"mode":16872,"uid":1000},"xattr_names":[]},"sha256":"979f853ef9acd8ff3a4134398e3c88bdd3ce1d121ebfe20bb5c7796e58a1f355","stat":[19,23074517,33060,0,0,1,272,1795630560958948507,1795630560958948507],"state":"READ"},"native-default-prefix-0.json":{"public":{"identity":[19,23206170],"path":"/usr/local/lib/trader-vps"},"sha256":"348eec1ba4b08c837863450a47cd87c468368943f5bd037afaa53ac1de80d196","stat":[19,23074522,33060,0,0,1,61,1795630562488930145,1795630562488930145],"state":"READ"},"native-default-prefix-1.json":{"public":{"identity":[19,26219668],"path":"/opt/wheels"},"sha256":"6217a51521051efc171d324d72e32ad4e482dc6051b4c19e0bb9ac0ff55bf239","stat":[19,23074523,33060,0,0,1,47,1795630562488930145,1795630562488930145],"state":"READ"},"native-default-prefix-10.json":{"public":{"identity":[19,27531293],"path":"/run/trader-trade-portal-control/default-ca"},"sha256":"0fca5479385987702786c7f96d7c9a56b6c1bd66b7ddc84c8a0df4f23303fff8","stat":[19,23074532,33060,0,0,1,79,1795630562498930025,1795630562498930025],"state":"READ"},"native-default-prefix-2.json":{"public":{"identity":[19,26219669],"path":"/opt/bootstrap"},"sha256":"16d75913ce5231b87edcb2cada9d1ec1870aa391ca0f18406670a8e04112033d","stat":[19,23074524,33060,0,0,1,50,1795630562488930145,1795630562488930145],"state":"READ"},"native-default-prefix-3.json":{"public":{"identity":[19,26219670],"path":"/opt/sbox-bootstrap"},"sha256":"5166e0f291c2b183da7eb78ac6b34a9c4b2bfe1bd709d480bebe29ebad11b129","stat":[19,23074525,33060,0,0,1,55,1795630562488930145,1795630562488930145],"state":"READ"},"native-default-prefix-4.json":{"public":{"identity":[19,26742994],"path":"/run/sbox-local"},"sha256":"00575b7110571710c69b56391280676748006232566996ce79fa30d06a80ce5f","stat":[19,23074526,33060,0,0,1,51,1795630562488930145,1795630562488930145],"state":"READ"},"native-default-prefix-5.json":{"public":{"identity":[19,26874960],"path":"/run/trader-image-control"},"sha256":"99fd81dd985b4b60d2d37fa0bdcd5b997a7aa1950bbe012611655b90997504e9","stat":[19,23074527,33060,0,0,1,61,1795630562498930025,1795630562498930025],"state":"READ"},"native-default-prefix-6.json":{"public":{"identity":[19,27011667],"path":"/run/trader-sbox"},"sha256":"3bd0bf1da6b6a0d517f86f69c04ef14494ebbfec89ccd45c50da665ab74cac15","stat":[19,23074528,33060,0,0,1,52,1795630562498930025,1795630562498930025],"state":"READ"},"native-default-prefix-7.json":{"public":{"identity":[19,27139306],"path":"/run/trader-attest"},"sha256":"98fef00f569b54ae49b84439dd4a42004c3375b0d00a89babbe2f031eb2d41ec","stat":[19,23074529,33060,0,0,1,54,1795630562498930025,1795630562498930025],"state":"READ"},"native-default-prefix-8.json":{"public":{"identity":[66304,27267575],"path":"/data/sb"},"sha256":"340856a89207b05ffb5bbdeb134975aa0d734dd195f45424f858e979a47ddc0c","stat":[19,23074530,33060,0,0,1,47,1795630562498930025,1795630562498930025],"state":"READ"},"native-default-prefix-9.json":{"public":{"identity":[66304,27402058],"path":"/data/root-control"},"sha256":"d3fc9a1e212aa222278f767fa4fc02ae68b4c5ee3a023e850bbbcc91dfcc68ec","stat":[19,23074531,33060,0,0,1,57,1795630562498930025,1795630562498930025],"state":"READ"},"owner":{"public":{"leader_start":36455298,"pgid":6235,"pid":6235,"run":"DIAG-P6-CORE-PORTAL-D8CB-TEST-20261125--role-dacdc04eeca81e8c09783f5c522599f7"},"sha256":"6fa0e56ac5cb46fb28ab187371865d81b0dc433655bba05299009ab7141dc6d4","stat":[19,23074515,33060,0,0,1,134,1795630558958972510,1795630558958972510],"state":"READ"},"trade-portal-prefix-0.json":{"public":{"identity":[19,26742901],"path":"/run/trader-trade-portal-control"},"sha256":"0022a563be2899ee0ba9afc2ce7451ac8373765a7f1d058673bfcf5381ee4ff6","stat":[19,23074518,33060,0,0,1,68,1795630561048947427,1795630561048947427],"state":"READ"},"trade-portal-prefix-1.json":{"public":{"identity":[19,26742902],"path":"/run/trader-core"},"sha256":"54b0f30592a8fa1846d4e40849aa28464324713f82f10e2559d47557f99ebc7b","stat":[19,23074519,33060,0,0,1,52,1795630561098946827,1795630561098946827],"state":"READ"},"trade-portal-prefix-2.json":{"public":{"identity":[19,26742903],"path":"/run/trader-portal"},"sha256":"9e4b79b1ecdbe2a03f1926b93a35ecdb7667b419fee69960fe200931a82c8f6c","stat":[19,23074520,33060,0,0,1,54,1795630561098946827,1795630561098946827],"state":"READ"},"trade-portal-prefix-3.json":{"public":{"identity":[66304,27011494],"path":"/data/portal"},"sha256":"a553e81e2956a9c0ab6e60dc46457b57c63aa9df296b2f7efb140b1f82439340","stat":[19,23074521,33060,0,0,1,51,1795630561098946827,1795630561098946827],"state":"READ"},"uncertainty":{"public":{"format":"linux-gate.role-uncertainty.v1","run":"DIAG-P6-CORE-PORTAL-D8CB-TEST-20261125--role-dacdc04eeca81e8c09783f5c522599f7"},"sha256":"46b5133064fd493647bc61cda38c89ca21f768af02e928c7f2a711b9a309ec8d","stat":[19,23074516,33060,0,0,1,129,1795630559148970230,1795630559148970230],"state":"READ"}},"purpose":"READ_ONLY_PUBLIC_CUSTODY_FACTS_NOT_DISPOSITION","root_processes_outside_observer_ancestry_at_read":[{"credentials":{"Gid":[0,0,0,0],"Groups":[],"Uid":[0,0,0,0]},"pgid":1,"pid":68,"pidfd_terminal":false,"ppid":1,"session":1,"start_ticks":1952192,"state":"OBSERVED"},{"credentials":{"Gid":[0,0,0,0],"Groups":[],"Uid":[0,0,0,0]},"pgid":6367,"pid":6367,"pidfd_terminal":false,"ppid":69,"session":6367,"start_ticks":36540505,"state":"OBSERVED"},{"credentials":{"Gid":[0,0,0,0],"Groups":[0],"Uid":[0,0,0,0]},"pgid":6367,"pid":6369,"pidfd_terminal":false,"ppid":6367,"session":6367,"start_ticks":36540516,"state":"OBSERVED"}],"root_scope_is_at_read_only_not_future_authority":true,"run":"DIAG-P6-CORE-PORTAL-D8CB-TEST-20261125--role-dacdc04eeca81e8c09783f5c522599f7","runner_lock_read_only_no_flock":{"public":{"leader_start":36455298,"pgid":6235,"pid":6235,"run":"DIAG-P6-CORE-PORTAL-D8CB-TEST-20261125--role-dacdc04eeca81e8c09783f5c522599f7"},"record_run_is_incident":true,"sha256":"ee60db332bb2e4b6d08fa82e917ce34c71ec0ef4a116450d944cef249268a94f","stat":[66304,23728252,33152,1000,1000,1,141,1795630558968972390,1795630558968972390],"state":"READ"},"same_call_target_verifier":{"actual_boot_id":"bf5edb1e-b251-441e-b85f-64aefc464634","actual_mandatory_namespaces":{"mnt":{"dev":4,"ino":4026533653},"pid":{"dev":4,"ino":4026533655},"user":{"dev":4,"ino":4026533305}},"after":[{"pid":6370,"state":"ABSENT_AT_READ"},{"pid":6369,"process":{"gid":[0,0,0,0],"pgid":6367,"pid":6369,"ppid":6367,"session":6367,"start_ticks":36540516,"uid":[0,0,0,0]},"state":"OBSERVED"},{"pid":6367,"process":{"gid":[0,0,0,0],"pgid":6367,"pid":6367,"ppid":69,"session":6367,"start_ticks":36540505,"uid":[0,0,0,0]},"state":"OBSERVED"},{"pid":69,"process":{"gid":[0,0,0,0],"pgid":1,"pid":69,"ppid":1,"session":1,"start_ticks":1952192,"uid":[0,0,0,0]},"state":"OBSERVED"},{"pid":1,"process":{"gid":[0,0,0,0],"pgid":1,"pid":1,"ppid":0,"session":1,"start_ticks":1952176,"uid":[0,0,0,0]},"state":"OBSERVED"}],"before":[{"pid":6370,"state":"ABSENT_AT_READ"},{"pid":6369,"process":{"gid":[0,0,0,0],"pgid":6367,"pid":6369,"ppid":6367,"session":6367,"start_ticks":36540516,"uid":[0,0,0,0]},"state":"OBSERVED"},{"pid":6367,"process":{"gid":[0,0,0,0],"pgid":6367,"pid":6367,"ppid":69,"session":6367,"start_ticks":36540505,"uid":[0,0,0,0]},"state":"OBSERVED"},{"pid":69,"process":{"gid":[0,0,0,0],"pgid":1,"pid":69,"ppid":1,"session":1,"start_ticks":1952192,"uid":[0,0,0,0]},"state":"OBSERVED"},{"pid":1,"process":{"gid":[0,0,0,0],"pgid":1,"pid":1,"ppid":0,"session":1,"start_ticks":1952176,"uid":[0,0,0,0]},"state":"OBSERVED"}],"ownership_or_disposition_authority":false,"present_numeric_rows_at_read":[{"gid":[0,0,0,0],"pgid":6367,"pid":6369,"ppid":6367,"session":6367,"start_ticks":36540516,"uid":[0,0,0,0]},{"gid":[0,0,0,0],"pgid":6367,"pid":6367,"ppid":69,"session":6367,"start_ticks":36540505,"uid":[0,0,0,0]},{"gid":[0,0,0,0],"pgid":1,"pid":69,"ppid":1,"session":1,"start_ticks":1952192,"uid":[0,0,0,0]},{"gid":[0,0,0,0],"pgid":1,"pid":1,"ppid":0,"session":1,"start_ticks":1952176,"uid":[0,0,0,0]}],"root_candidate_list_unchanged":true,"state":"COMPLETE_CHAIN_RECHECKED_AT_READ_ONLY"},"source_head":"d8cb624bfdff848db595d3443a4a5ab5972a046c","target":"test","unobserved_processes_at_read":[],"verified_owned_readonly_invocation":{"ancestry":[{"gid":[0,0,0,0],"pgid":6367,"pid":6369,"ppid":6367,"session":6367,"start_ticks":36540516,"uid":[0,0,0,0]},{"gid":[0,0,0,0],"pgid":6367,"pid":6367,"ppid":69,"session":6367,"start_ticks":36540505,"uid":[0,0,0,0]},{"gid":[0,0,0,0],"pgid":6378,"pid":6378,"ppid":6377,"session":6378,"start_ticks":36540601,"uid":[0,0,0,0]},{"gid":[0,0,0,0],"pgid":6375,"pid":6377,"ppid":6375,"session":6375,"start_ticks":36540600,"uid":[0,0,0,0]},{"gid":[0,0,0,0],"pgid":6375,"pid":6375,"ppid":69,"session":6375,"start_ticks":36540538,"uid":[0,0,0,0]},{"gid":[0,0,0,0],"pgid":6382,"pid":6382,"ppid":6381,"session":6382,"start_ticks":36556863,"uid":[0,0,0,0]},{"gid":[0,0,0,0],"pgid":6379,"pid":6381,"ppid":6379,"session":6379,"start_ticks":36556862,"uid":[0,0,0,0]},{"gid":[0,0,0,0],"pgid":6379,"pid":6379,"ppid":69,"session":6379,"start_ticks":36556853,"uid":[0,0,0,0]}],"boot_id":"bf5edb1e-b251-441e-b85f-64aefc464634","effects":false,"namespaces":{"format":"linux-gate.native-namespace-view.v1","mandatory":{"mnt":{"dev":4,"ino":4026533653},"pid":{"dev":4,"ino":4026533655},"user":{"dev":4,"ino":4026533305}},"time_interface":{"paths":["ns/time","ns/time_for_children","timens_offsets"],"state":"LSTAT_ABSENT"}},"purpose":"READ_ONLY_PUBLIC_CUSTODY_FACTS_NOT_DISPOSITION","source_head":"d8cb624bfdff848db595d3443a4a5ab5972a046c","tool_head":"53273bd3d0af12ccabe84f97cc61ba5d7d422948"}}''')
+witness = json.loads('''{"ancestry":[{"gid":[0,0,0,0],"pgid":6430,"pid":6430,"ppid":6429,"session":6430,"start_ticks":36624054,"uid":[0,0,0,0]},{"gid":[0,0,0,0],"pgid":6427,"pid":6429,"ppid":6427,"session":6427,"start_ticks":36624053,"uid":[0,0,0,0]},{"gid":[0,0,0,0],"pgid":6427,"pid":6427,"ppid":69,"session":6427,"start_ticks":36624045,"uid":[0,0,0,0]},{"gid":[0,0,0,0],"pgid":1,"pid":69,"ppid":1,"session":1,"start_ticks":1952192,"uid":[0,0,0,0]},{"gid":[0,0,0,0],"pgid":1,"pid":1,"ppid":0,"session":1,"start_ticks":1952176,"uid":[0,0,0,0]}],"boot_id":"bf5edb1e-b251-441e-b85f-64aefc464634","format":"linux-gate.target-process-witness.v1","namespaces":{"mnt":{"dev":4,"ino":4026533653},"pid":{"dev":4,"ino":4026533655},"user":{"dev":4,"ino":4026533305}},"read_mono_ns":366240616024718,"self_pid":6430,"state":"OBSERVED_COMPLETE_ANCESTRY_RECHECKED"}''')
+contract = json.loads('{"format":"linux-gate.target-process-witness.v1","state":"OBSERVED_COMPLETE_ANCESTRY_RECHECKED"}')
+raise SystemExit(modules['runner'].run(modules, expected, witness, contract, '25f5360e062f1661a1d176209cc242141bd87677eef2591a37162f5a812534c9'))

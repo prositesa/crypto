@@ -1,0 +1,337 @@
+{
+  "format": "p5-integrated-source-review-delta-v1",
+  "reviewer": "/root/p5_financial_review",
+  "created_utc": "2026-11-25T18:53:01.529721+00:00",
+  "head": "06f5f7571efe6b2f43aa79e7240175fef363fb2f",
+  "base": "1d82eaff175cf505d899b628ccb53b8a254f3c1a",
+  "pull_request": 216,
+  "status": "CLOSED0_SOURCE_REVIEW_ONLY",
+  "findings": [],
+  "combined_source_review_complete": true,
+  "scope": "Same continuing integrated source review, bounded to the sole changed product method PaperRiskEvent.to_bytes, its meaningful new physical test and corrected external-audit fixture. New E19 test-only paths are inventoried with Root direct review/runtime debt; no independent E19 campaign review or acceptance is claimed.",
+  "previous_review": {
+    "head": "1d82eaff175cf505d899b628ccb53b8a254f3c1a",
+    "root_path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-closure-20261123\\review\\p5-financial-1d82ea.json",
+    "canonical_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-closure-20261123\\review\\p5-financial-1d82ea.json",
+    "sha256": "6eb4f364abed75cff6fde26a666de7a7f5eeaf0c4ab520eeae4d2e3bdf209120",
+    "preserved_untouched": true
+  },
+  "all_prior_report_hashes_preserved": {
+    "p5-financial-1d82ea.json": "6eb4f364abed75cff6fde26a666de7a7f5eeaf0c4ab520eeae4d2e3bdf209120",
+    "p5-financial-59e591.json": "cfc4c17f712348f05d563dd4646839327b1d6a576f227c1bdb735870a0bfec73",
+    "p5-financial-59e591.closed-6e54a70c.json": "6e54a70c44c56b1f388b67ceedfdc9da3bd9ae8c294500c51bc1f5387d843c72",
+    "p5-financial-f58ae3.json": "3f34239501605f895d50434782a5616d810baa20a7db953881b7e72cfdcc1593",
+    "p5-financial-23badc.json": "f284a2cf2cafe44dd288b93eaf74d1ea4fb6cf69a95d71db169dae9486ae0fd5",
+    "p5-financial-c1af57.json": "744f0efd4fce719242feef5664e2cdce2be6e2afa98a37297256f41b9ca2c688",
+    "p5-financial-002cfd.json": "e6a4f0b0318fe41119a83c9941f93fdbe5adf214ebc7baeb664e5b1677360c5e",
+    "p5-financial-8314.json": "42391d73ba291cbd732486a4a868c1c8276198d4b0260aab3f69f71fc5e9b86c"
+  },
+  "author_manifest": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-continuity-20261124\\constructed-event-current-20261125\\core\\manifest.json",
+    "sha256": "09bf92c27b50ad9299184a71e21b50dcbee9408117c2c441a88cb2d81f8bac97"
+  },
+  "author_source_proof_reference": [
+    {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-risk-event-constructed-replay-20261125\\paper_risk.before.py",
+      "sha256": "a23c21f2e273442a7f638edb256dd5bbe03a52929dd2a3ef3dec5e1dd57aea63"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-risk-event-constructed-replay-20261125\\paper_risk.inverse.py",
+      "sha256": "a23c21f2e273442a7f638edb256dd5bbe03a52929dd2a3ef3dec5e1dd57aea63"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-risk-event-constructed-replay-20261125\\source.patch",
+      "sha256": "17e135736e95118c7e5078061947c37a69ec5f4d832a643dc80f3575553e7632"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-risk-event-constructed-replay-20261125\\candidate.patch",
+      "sha256": "c1e0231cd188e38f6ad334b7d9aab2d005769fae80316038de1a45d7aa6c36ba"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-risk-event-constructed-replay-20261125\\inverse.patch",
+      "sha256": "83ab07f90e363daca899fb341cd188eb6f0afe87713c63accdd0a420c520f7ce"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-risk-event-constructed-replay-20261125\\source-proof.json",
+      "sha256": "384a44372cf92e28ba1da2330e0d6abeb9054608a697028f094ff0830b2a2803"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-risk-event-constructed-replay-20261125\\ruff-result.json",
+      "sha256": "065387f52e21b78e1e292472253de09437ec2c77fa3f7b88cbe2814866e4ff50"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-risk-event-constructed-replay-20261125\\ruff-result.first.json",
+      "sha256": "60a7d96b0c231ddb7821f0dccec35b35bb0a16903526fd438fd3db10acffc1f6"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-risk-event-constructed-replay-20261125\\mypy-result.json",
+      "sha256": "77dd2e2b2d021247376d7842b63f02be1bfc83f09b4d83c3687689f19721e08a"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-risk-event-constructed-replay-20261125\\mypy.stdout.txt",
+      "sha256": "0c37c4158c91ef55c724ba017bf6465f26018199badb08e3ff13f98acdf056c2"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-risk-event-constructed-replay-20261125\\mypy.stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-risk-event-constructed-replay-20261125\\lesson.txt",
+      "sha256": "96743fa60f6d07c4e11c0abfaf9d0aa248c27d154cd37be4392a0e56f9a4130a"
+    }
+  ],
+  "all_changed_non_doc_files": [
+    {
+      "path": "src/trader/store/repos/paper_risk.py",
+      "sha256": "d015d6ad1bf58ee01983059328f5c5d4ada20f9b924bf83a9518a91a730c15d7",
+      "assessment_scope": "current_meaningful_delta_review"
+    },
+    {
+      "path": "tests/hardening/h2/test_real_child_kill_loop.py",
+      "sha256": "24bc1f3656464da176d69cd5c0de44a6280b41031d959970128148bc256cc88b",
+      "assessment_scope": "test_only_E19_inventory_Root_direct_review_runtime_debt"
+    },
+    {
+      "path": "tests/integration/execution/__init__.py",
+      "sha256": "22423fac0cf7647e16ee2b135cc41d967d404b35bb4ebcc2e1e2c7ca26ecd668",
+      "assessment_scope": "test_only_E19_inventory_Root_direct_review_runtime_debt"
+    },
+    {
+      "path": "tests/integration/execution/child_core.py",
+      "sha256": "3f71f5e7ad47b91fa54b508a2628202fc9cfaed9a87c440b7ce3034b74d97c05",
+      "assessment_scope": "test_only_E19_inventory_Root_direct_review_runtime_debt"
+    },
+    {
+      "path": "tests/integration/execution/parent_loopback.py",
+      "sha256": "c65891b9da5b16fffff5ff54a5189a207c09f9f4c7043ddd5f62c6ebcf9811ce",
+      "assessment_scope": "test_only_E19_inventory_Root_direct_review_runtime_debt"
+    },
+    {
+      "path": "tests/integration/execution/test_crash_kill.py",
+      "sha256": "450de4264c17985a984d3540e94c2387a178841a264fbbb39b97f9ca395cbfdb",
+      "assessment_scope": "test_only_E19_inventory_Root_direct_review_runtime_debt"
+    },
+    {
+      "path": "tests/sim/campaign_support.py",
+      "sha256": "938aeed7c1b85e17571b64518e7dfa5e71522fa202503a4a70f891d4fbeb8053",
+      "assessment_scope": "test_only_E19_inventory_Root_direct_review_runtime_debt"
+    },
+    {
+      "path": "tests/sim/test_campaign_ex.py",
+      "sha256": "fcf3a771bbb792e10ad4c2bcf9d5e241f90b5d3e30066dd98f74244dc462523f",
+      "assessment_scope": "test_only_E19_inventory_Root_direct_review_runtime_debt"
+    },
+    {
+      "path": "tests/sim/test_campaign_rc.py",
+      "sha256": "3f34bdae37d9283c66a8be7928e7bfe714ff1d4e222c6a0ff0be5e0f9119dce8",
+      "assessment_scope": "test_only_E19_inventory_Root_direct_review_runtime_debt"
+    },
+    {
+      "path": "tests/sim/test_exit_keys.py",
+      "sha256": "eab97981847457375a073ae16466907817d7be091fd6f600a5d256fcf1773d74",
+      "assessment_scope": "test_only_E19_inventory_Root_direct_review_runtime_debt"
+    },
+    {
+      "path": "tests/unit/store/test_outbox_job_decode.py",
+      "sha256": "27480a539338157782acec4f5ca34ff9ae0090dd0a8937a82e00b23859362a7d",
+      "assessment_scope": "current_meaningful_delta_review"
+    },
+    {
+      "path": "tests/unit/store/test_paper_risk_constructed_replay.py",
+      "sha256": "8607c5ce9eff0f4f1b8445a8fdb46e7a92bf8ef0bdcfa30f5db664e7d81b91e7",
+      "assessment_scope": "current_meaningful_delta_review"
+    }
+  ],
+  "independent_identity_checks": {
+    "sole_src_scripts_deploy_change_paper_risk": true,
+    "whole_module_ast_inverse_restoring_only_to_bytes": true,
+    "from_bytes_full_parser_publisher_SQL_audit_currentness_budgets_all_other_module_ast_held": true,
+    "model18_required_fields_no_default_or_serializer_normalizer": true,
+    "all8_actual_constructors_supply18_explicit_fields": [
+      {
+        "path": "src/trader/store/repos/paper.py",
+        "line": 600,
+        "all18_explicit": true,
+        "ast_sha256": "4d16b13b21ca393b6e37fb10baec87bac6b81795e702feb4e9226a42d4f740c6"
+      },
+      {
+        "path": "src/trader/store/repos/paper.py",
+        "line": 639,
+        "all18_explicit": true,
+        "ast_sha256": "4d16b13b21ca393b6e37fb10baec87bac6b81795e702feb4e9226a42d4f740c6"
+      },
+      {
+        "path": "src/trader/store/repos/paper.py",
+        "line": 1590,
+        "all18_explicit": true,
+        "ast_sha256": "45801a501606555a694a320345b29302b0febe024e897234b8ce9623a627cfc8"
+      },
+      {
+        "path": "src/trader/store/repos/paper.py",
+        "line": 3363,
+        "all18_explicit": true,
+        "ast_sha256": "42733f683fed1d1b0bd81394edde22cec6c144cfad461887a6cd365be8c7304e"
+      },
+      {
+        "path": "src/trader/store/repos/paper.py",
+        "line": 2365,
+        "all18_explicit": true,
+        "ast_sha256": "1d8f991b7887bfadbe20f36031f09afef83c55c876ff85eb035dfec144d5bb25"
+      },
+      {
+        "path": "src/trader/store/repos/paper_risk.py",
+        "line": 961,
+        "all18_explicit": true,
+        "ast_sha256": "f9a0546b57b7c6c71c7d2ac3c7bec7a0c4831b27d5e969a7700fca6058d06da2"
+      },
+      {
+        "path": "src/trader/store/repos/paper_risk.py",
+        "line": 3691,
+        "all18_explicit": true,
+        "ast_sha256": "0eb4a829c1871758339a9ef2321ecc626fc0dc9c140a1100d9bb634a1442a3df"
+      },
+      {
+        "path": "src/trader/store/repos/paper_protection.py",
+        "line": 1590,
+        "all18_explicit": true,
+        "ast_sha256": "bbe7e8597505bda824d607baf808e67a95e1aa7c70de3383b4ba595988c650a3"
+      }
+    ],
+    "events_and_S9_and_all_other_product_sources_byte_held": true
+  },
+  "reviewed_actual_contracts": [
+    {
+      "path": "src/trader/store/repos/paper_risk.py",
+      "sha256": "d015d6ad1bf58ee01983059328f5c5d4ada20f9b924bf83a9518a91a730c15d7",
+      "reviewed_locations": {
+        "PaperRiskEvent": [
+          171
+        ],
+        "to_bytes": [
+          131,
+          410,
+          1134,
+          1535
+        ],
+        "from_bytes": [
+          135,
+          423,
+          1143,
+          1544
+        ],
+        "_paper_risk_event_from_bytes_full": [
+          442
+        ],
+        "publish_pending": [
+          2480
+        ],
+        "append_records_pending": [
+          3743
+        ]
+      }
+    },
+    {
+      "path": "src/trader/store/repos/paper.py",
+      "sha256": "2de72da70ddf66c95768b98d2b2c3758a5638a53f4b9aba8ccaebf705d6f1465",
+      "reviewed_locations": {
+        "_after_retired_economic": [
+          244
+        ],
+        "_publish_native_system": [
+          1985
+        ],
+        "_publish_native_primary_query": [
+          4223
+        ]
+      }
+    },
+    {
+      "path": "src/trader_domain/financial_job_scope.py",
+      "sha256": "fc0e3a8b72ba08b7d73a33665929183d52cda73855cb9412b23fb1fcfa7e163c",
+      "reviewed_locations": {
+        "once_by_bytes_detached": [
+          96
+        ],
+        "financial_job_scope": [
+          38
+        ]
+      }
+    },
+    {
+      "path": "tests/unit/store/test_paper_risk_constructed_replay.py",
+      "sha256": "8607c5ce9eff0f4f1b8445a8fdb46e7a92bf8ef0bdcfa30f5db664e7d81b91e7",
+      "reviewed_locations": {
+        "test_constructed_event_replay_preserves_full_bytes_and_independent_data": [
+          24
+        ]
+      }
+    },
+    {
+      "path": "tests/unit/store/test_outbox_job_decode.py",
+      "sha256": "27480a539338157782acec4f5ca34ff9ae0090dd0a8937a82e00b23859362a7d",
+      "reviewed_locations": {
+        "test_cached_payload_cannot_hide_changed_physical_binding": [
+          81
+        ]
+      }
+    }
+  ],
+  "assessment": [
+    {
+      "component": "Constructed event versus codec data",
+      "conclusion": "Original canonical_bytes(self.model_dump(mode=\"json\")) is computed first and returned unchanged. The base-class branch only makes this already constructed DATA eligible for the existing exact-raw decoder namespace; subclass serialization/decoding semantics are unchanged and no new refusal or authority grant is introduced. The strict frozen/extra-forbid model has18 required literal/strict-string/digest/strict-int/tuple-int/empty-effects fields, after-validation checks only and no normalization/default/serializer/computed field that would change the decoded value. All8 actual constructors supply all18. Existing two internal copy domains update only actual same-FULL economic coordinates or the actual append-record audit sequence tuple; no new copy/update path is added."
+    },
+    {
+      "component": "Pristine copies and unchanged external boundary",
+      "conclusion": "The primed value is self.model_copy(deep=True), not self. Existing once_by_bytes_detached stores pristine data and gives a separate deep copy on every scoped return, so effects and model_fields_set remain independent. Public from_bytes, original strict/canonical full parser and all surrounding publisher/SQL/id/hash/audit/graph/currentness/FULL/read-budget checks are byte-held. A different/external byte value still reaches the original decoder; the cache provides DATA reuse only, not proof of durability, Root currency or publication authority."
+    },
+    {
+      "component": "Explicit copy cost and lifetime",
+      "conclusion": "Outside a job to_bytes now performs one extra unused deep-copy build before returning its original raw result. A first scoped serialization performs two copies and a hit one; scoped decoder calls still get their own copy. These costs are explicit and unmeasured. Existing synchronous Writer job boundaries and frame cleanup remain unchanged; there is no cross-job/global cache, new clock, queue or deadline."
+    },
+    {
+      "component": "Actual physical publication test",
+      "conclusion": "The new test delegates the existing genuine E4 same-Writer/FULL rollback/GENESIS commit/restore scenario. It scopes the original synchronous publisher and physical-row read, requires actual outbox raw/hash/kind and audit action/payload, then checks equivalent data plus distinct effects/fields-set/model copies. Outside-job decoding must parse again and external noncanonical/invalid-audit-sequence bytes must still fail strictly. Decoder count is supplementary after these real physical and isolation oracles, not the sole implementation mirror. Rolled-back publication DATA does not become a durable receipt through the cache."
+    },
+    {
+      "component": "External audit corruption fixture correction",
+      "conclusion": "The audit-binding negative now corrupts the actual file through a separate SQLite connection because the product Writer correctly forbids that audit update. The existing expected OUTBOX_AUDIT_BINDING_CHANGED assertion remains. It changes no product authorizer or schema and reuses the prior ten unchanged Store cases; Root-supplied PASS1/fcc6 is not rerun or expanded by this source review."
+    }
+  ],
+  "test_only_E19_scope": {
+    "paths": [
+      "tests/hardening/h2/test_real_child_kill_loop.py",
+      "tests/integration/execution/__init__.py",
+      "tests/integration/execution/child_core.py",
+      "tests/integration/execution/parent_loopback.py",
+      "tests/integration/execution/test_crash_kill.py",
+      "tests/sim/campaign_support.py",
+      "tests/sim/test_campaign_ex.py",
+      "tests/sim/test_campaign_rc.py",
+      "tests/sim/test_exit_keys.py"
+    ],
+    "status": "INTEGRATED_TEST_ONLY_INVENTORIED_NOT_INDEPENDENTLY_CAMPAIGN_REVIEWED",
+    "owner_assessment": "Root reports direct read of9 real-child/physical-campaign files and five fixture corrections after actual static RED1ee4. No product code or S9 gate change from those files.",
+    "independent_review_requirement": "AGENTS says test/text-only changes need no separate source review; this report does not turn their presence or Root direct review into runtime/whole-scope credit.",
+    "runtime_debt": "All original real-child containment/concurrency/physical kill/campaign controls, hardening and full qualification remain applicable and open until exact evidence."
+  },
+  "limitations": {
+    "source_only": true,
+    "reviewer_runtime_or_test_runs": 0,
+    "reviewer_tracked_source_or_docs_edits": 0,
+    "runtime_acceptance": false,
+    "qualification_acceptance": false,
+    "phase_acceptance": false,
+    "performance_savings_or_native_load_claim": null,
+    "owner_static": "New-source official full PG remains Root-owned; no result inferred or awaited.",
+    "last_actual_recovery_debt": "Root supplied prior valid probe6b71: SENT unresolved1+cash1 and IOC pending_effects2. S9 predicates remain unchanged; actual Default repair/controls are still required, not hidden or cleared by this DATA optimization.",
+    "open": [
+      "Meaningful changed actual Linux control and original unprofiled Fill/native with actual router load",
+      "Original tool-selected B/A scopes, E19/H2 campaigns, mutations and hardening",
+      "All eighteen exit rows, current PAPER/protection/recovery acceptance, final exact merged source train, verified merge/release/official deploy and whole-phase closure"
+    ]
+  },
+  "coordination": {
+    "start_sync": "Normal bounded start sync launched; status to be delivered separately, no bypass/watcher."
+  }
+}

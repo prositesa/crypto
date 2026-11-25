@@ -1,0 +1,20 @@
+--- a/src/trader/store/repos/paper_risk.py
++++ b/src/trader/store/repos/paper_risk.py
+@@ -408,7 +408,16 @@
+             raise ValueError("PAPER_RISK_PLAN_MODELS_DISAGREE")
+ 
+     def to_bytes(self) -> bytes:
+-        return canonical_bytes(self.model_dump(mode="json"))
++        data = canonical_bytes(self.model_dump(mode="json"))
++        if type(self) is PaperRiskEvent:
++            # Reuse only constructed DATA in this same job; physical replay checks still run.
++            once_by_bytes_detached(
++                "paper_risk.PaperRiskEvent.from_bytes",
++                data,
++                lambda: self.model_copy(deep=True),
++                lambda value: value.model_copy(deep=True),
++            )
++        return data
+ 
+     @classmethod
+     def from_bytes(cls, data: bytes) -> Self:

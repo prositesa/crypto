@@ -1,0 +1,106 @@
+{
+  "scope": "metadata-only current unmodified legacy source lint baseline, not product test",
+  "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\venues\\venues.py",
+  "sha256": "cb4dd7297ebaee15c5c2765fb2a86e68ee7a339a23b215262c225fd75d83527e",
+  "bytes": 127374,
+  "lines": 2698,
+  "ruff": {
+    "code": 1,
+    "total_findings": 510,
+    "counts_by_rule": {
+      "INP001": 1,
+      "E501": 335,
+      "N818": 3,
+      "TID251": 3,
+      "PLR2004": 29,
+      "ANN201": 5,
+      "PTH123": 8,
+      "PTH105": 2,
+      "ANN001": 17,
+      "C901": 7,
+      "PLR0912": 5,
+      "TRY400": 6,
+      "FBT001": 9,
+      "FBT002": 4,
+      "TRY300": 2,
+      "SIM300": 1,
+      "S311": 1,
+      "FBT003": 28,
+      "PLR0911": 2,
+      "PLW2901": 3,
+      "B905": 2,
+      "S324": 1,
+      "PLR0915": 3,
+      "PERF401": 1,
+      "RUF100": 1,
+      "TRY401": 1,
+      "T201": 7,
+      "PLW1514": 4,
+      "ARG002": 5,
+      "ANN202": 2,
+      "ARG001": 9,
+      "PLC0415": 1,
+      "ANN002": 1,
+      "ANN003": 1
+    },
+    "first_findings": [
+      {
+        "cell": null,
+        "code": "INP001",
+        "end_location": {
+          "column": 1,
+          "row": 1
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\venues\\venues.py",
+        "fix": null,
+        "location": {
+          "column": 1,
+          "row": 1
+        },
+        "message": "File `.cache\\venues\\venues.py` is part of an implicit namespace package. Add an `__init__.py`.",
+        "name": "implicit-namespace-package",
+        "noqa_row": 70,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/implicit-namespace-package"
+      },
+      {
+        "cell": null,
+        "code": "E501",
+        "end_location": {
+          "column": 105,
+          "row": 1
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\venues\\venues.py",
+        "fix": null,
+        "location": {
+          "column": 101,
+          "row": 1
+        },
+        "message": "Line too long (104 > 100)",
+        "name": "line-too-long",
+        "noqa_row": 70,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+      },
+      {
+        "cell": null,
+        "code": "E501",
+        "end_location": {
+          "column": 103,
+          "row": 3
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\venues\\venues.py",
+        "fix": null,
+        "location": {
+          "column": 101,
+          "row": 3
+        },
+        "message": "Line too long (102 > 100)",
+        "name": "line-too-long",
+        "noqa_row": 70,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+      }
+    ]
+  }
+}

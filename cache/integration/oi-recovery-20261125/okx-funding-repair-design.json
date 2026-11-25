@@ -1,0 +1,371 @@
+{
+  "scope": "READONLY exact diagnosis and metadata-only static baseline; no source edits/product tests/deploy",
+  "legacy_source": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\venues\\venues.py",
+    "sha256": "cb4dd7297ebaee15c5c2765fb2a86e68ee7a339a23b215262c225fd75d83527e",
+    "bytes": 127374,
+    "lines": 2698,
+    "functions": 154,
+    "classes": 20,
+    "functions_missing_parameter_or_return_annotations": 23,
+    "annotation_gaps": [
+      {
+        "name": "day_windows",
+        "line": 285,
+        "missing_parameter_annotations": [],
+        "missing_return_annotation": true
+      },
+      {
+        "name": "load_json",
+        "line": 323,
+        "missing_parameter_annotations": [],
+        "missing_return_annotation": true
+      },
+      {
+        "name": "dump_json",
+        "line": 330,
+        "missing_parameter_annotations": [
+          "obj"
+        ],
+        "missing_return_annotation": false
+      },
+      {
+        "name": "write_pid",
+        "line": 334,
+        "missing_parameter_annotations": [
+          "lock_file"
+        ],
+        "missing_return_annotation": false
+      },
+      {
+        "name": "transport",
+        "line": 570,
+        "missing_parameter_annotations": [
+          "sink"
+        ],
+        "missing_return_annotation": false
+      },
+      {
+        "name": "num",
+        "line": 799,
+        "missing_parameter_annotations": [
+          "value"
+        ],
+        "missing_return_annotation": false
+      },
+      {
+        "name": "stamp_of",
+        "line": 806,
+        "missing_parameter_annotations": [
+          "value"
+        ],
+        "missing_return_annotation": false
+      },
+      {
+        "name": "int_or_zero",
+        "line": 1142,
+        "missing_parameter_annotations": [
+          "value"
+        ],
+        "missing_return_annotation": false
+      },
+      {
+        "name": "okx_url_ok",
+        "line": 1302,
+        "missing_parameter_annotations": [
+          "url"
+        ],
+        "missing_return_annotation": false
+      },
+      {
+        "name": "okx_oi",
+        "line": 1591,
+        "missing_parameter_annotations": [],
+        "missing_return_annotation": true
+      },
+      {
+        "name": "iso_ms",
+        "line": 1739,
+        "missing_parameter_annotations": [
+          "value"
+        ],
+        "missing_return_annotation": false
+      },
+      {
+        "name": "to_float",
+        "line": 1752,
+        "missing_parameter_annotations": [
+          "value"
+        ],
+        "missing_return_annotation": false
+      },
+      {
+        "name": "kraken_error",
+        "line": 1760,
+        "missing_parameter_annotations": [
+          "data"
+        ],
+        "missing_return_annotation": false
+      },
+      {
+        "name": "kraken_candles",
+        "line": 1908,
+        "missing_parameter_annotations": [],
+        "missing_return_annotation": true
+      },
+      {
+        "name": "kraken_analytics",
+        "line": 1919,
+        "missing_parameter_annotations": [],
+        "missing_return_annotation": true
+      },
+      {
+        "name": "loop",
+        "line": 2297,
+        "missing_parameter_annotations": [
+          "work_lock"
+        ],
+        "missing_return_annotation": false
+      },
+      {
+        "name": "_need",
+        "line": 2407,
+        "missing_parameter_annotations": [
+          "ok"
+        ],
+        "missing_return_annotation": false
+      },
+      {
+        "name": "_answer",
+        "line": 2412,
+        "missing_parameter_annotations": [
+          "obj"
+        ],
+        "missing_return_annotation": false
+      },
+      {
+        "name": "_plenty",
+        "line": 2416,
+        "missing_parameter_annotations": [
+          "path"
+        ],
+        "missing_return_annotation": true
+      },
+      {
+        "name": "__init__",
+        "line": 360,
+        "missing_parameter_annotations": [
+          "statvfs"
+        ],
+        "missing_return_annotation": false
+      },
+      {
+        "name": "__call__",
+        "line": 2401,
+        "missing_parameter_annotations": [
+          "sink"
+        ],
+        "missing_return_annotation": false
+      },
+      {
+        "name": "disk",
+        "line": 2575,
+        "missing_parameter_annotations": [
+          "path"
+        ],
+        "missing_return_annotation": true
+      },
+      {
+        "name": "__init__",
+        "line": 2655,
+        "missing_parameter_annotations": [
+          "args",
+          "kwargs"
+        ],
+        "missing_return_annotation": false
+      }
+    ]
+  },
+  "deployed_source_proof": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\oi-recovery-20261125\\okx-funding-deployed-source-20261125-075730.json",
+    "sha256": "66e19e3e212ff98775381c2c1d954d77d9bcb0348de17e1ea18fa86ada8f42d3",
+    "actual_cache_deployed_bytes_match": true
+  },
+  "actual_failure": {
+    "source_packet": "other-venues-last-cycle-20261125-075325.json",
+    "log_time_utc": "2026-11-24T16:01:04.669+00:00",
+    "function": "okx_funding_patch",
+    "legacy_lines": [
+      1558,
+      1581,
+      1582,
+      1583,
+      1718
+    ],
+    "endpoint": "GET /api/v5/public/market-data-history",
+    "params": {
+      "module": "3",
+      "instType": "SWAP",
+      "instFamilyList": "1INCH-USDT,AAVE-USDT,ADA-USDT,AGLD-USDT,ALGO-USDT,ALPHA-USDT,ANC-USDT,ANT-USDT,ATOM-USDT,AVAX-USDT",
+      "dateAggrType": "monthly",
+      "begin": 1633017600000,
+      "end": 1633017600000
+    },
+    "response_code": "50025",
+    "response_message": "Number of instFamilyList values exceeds the maximum limit of 5",
+    "impact": "monthly gap repair aborted and retried next pass; ordinary sync finished counts do not mean old funding gaps repaired"
+  },
+  "documentation": {
+    "url": "https://www.okx.com/docs-v5/en/",
+    "section": "Get historical market data",
+    "primary_doc_current_claim": "instFamilyList Maximum length = 10; module3=funding; monthly supported",
+    "relation_to_actual": "documentation does not substantiate5; actual deployment log proves stricter5 error.5is within both constraints",
+    "verification": "delegated readonly official-doc browser research; no provider API requests"
+  },
+  "configuration": {
+    "batch_size_setting_exists": false,
+    "where_fixed": "range(0,len(ordered),10) and ordered[i:i+10]; no CLI/env parameter",
+    "scheduling_not_part_of_fix": true
+  },
+  "minimal_source_change": {
+    "recommended_tracked_path": "deploy/router/venues.py",
+    "semantic_delta": "two literal10->5 and docstring; preserve sorted complete family universe, monthly UTC+8begin=end, original api_get pacer/retry, original manifest-then-checkpoint ordering, locks, budget and reserve guards",
+    "promotion_cost": "real Python promotion requires reconciling existing lint/type baseline; no .in, waiver, wrapper or broad behavior rewrite",
+    "other_change_candidates": "legacy test Fetch.test_funding_gap_is_patched_with_monthly_family_files_once expects[10,2]; fake listing endpoint currently accepts unlimitedfamilies"
+  },
+  "causal_control_design": {
+    "old_negative": "same actual monthly fallback path with12verified candle-derived families and endpoint transport refusing>5via50025; old source must leave monthly files/checkpoint uncompleted, fail expected completed coverage",
+    "positive": "three requests[5,5,2], every family exactly once, exact module3/SWAP/monthly/UTC+8range, returned funding ZIPs verified and present in durable manifest+ledger, checkpoint only after manifest contains rows",
+    "replay": "restart/replay samejob makes no duplicate monthlylisting request after durable monthcheckpoint; earlier interrupted/failed listing stays resumable",
+    "pacing": "Existing fake-clock/transport endpoint adapter verifies listing calls at least1.5sapart, preserving original request pacer while batches increase; no real API requests.",
+    "failure_control": "second batch50025/transientexception leaves month uncommitted; next run retries whole uncommittedmonth without losing existing immutablefiles",
+    "ownership_controls": "reuse existing native one-writer/start/restart fixture coverage; no extra platform restart framework"
+  },
+  "static_baseline": {
+    "ruff": {
+      "code": 1,
+      "total_findings": 510,
+      "counts_by_rule": {
+        "INP001": 1,
+        "E501": 335,
+        "N818": 3,
+        "TID251": 3,
+        "PLR2004": 29,
+        "ANN201": 5,
+        "PTH123": 8,
+        "PTH105": 2,
+        "ANN001": 17,
+        "C901": 7,
+        "PLR0912": 5,
+        "TRY400": 6,
+        "FBT001": 9,
+        "FBT002": 4,
+        "TRY300": 2,
+        "SIM300": 1,
+        "S311": 1,
+        "FBT003": 28,
+        "PLR0911": 2,
+        "PLW2901": 3,
+        "B905": 2,
+        "S324": 1,
+        "PLR0915": 3,
+        "PERF401": 1,
+        "RUF100": 1,
+        "TRY401": 1,
+        "T201": 7,
+        "PLW1514": 4,
+        "ARG002": 5,
+        "ANN202": 2,
+        "ARG001": 9,
+        "PLC0415": 1,
+        "ANN002": 1,
+        "ANN003": 1
+      },
+      "first_findings": [
+        {
+          "cell": null,
+          "code": "INP001",
+          "end_location": {
+            "column": 1,
+            "row": 1
+          },
+          "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\venues\\venues.py",
+          "fix": null,
+          "location": {
+            "column": 1,
+            "row": 1
+          },
+          "message": "File `.cache\\venues\\venues.py` is part of an implicit namespace package. Add an `__init__.py`.",
+          "name": "implicit-namespace-package",
+          "noqa_row": 70,
+          "severity": "error",
+          "url": "https://docs.astral.sh/ruff/rules/implicit-namespace-package"
+        },
+        {
+          "cell": null,
+          "code": "E501",
+          "end_location": {
+            "column": 105,
+            "row": 1
+          },
+          "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\venues\\venues.py",
+          "fix": null,
+          "location": {
+            "column": 101,
+            "row": 1
+          },
+          "message": "Line too long (104 > 100)",
+          "name": "line-too-long",
+          "noqa_row": 70,
+          "severity": "error",
+          "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+        },
+        {
+          "cell": null,
+          "code": "E501",
+          "end_location": {
+            "column": 103,
+            "row": 3
+          },
+          "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\venues\\venues.py",
+          "fix": null,
+          "location": {
+            "column": 101,
+            "row": 3
+          },
+          "message": "Line too long (102 > 100)",
+          "name": "line-too-long",
+          "noqa_row": 70,
+          "severity": "error",
+          "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+        }
+      ]
+    },
+    "ruff_distinct_rule_codes": 34,
+    "ruff_output_saved": "counts and first3findings retained; full initial JSON was not saved; no repeat lint run",
+    "mypy": {
+      "errors": 142,
+      "by_code": {
+        "no-untyped-def": 23,
+        "operator": 4,
+        "redundant-expr": 1,
+        "type-arg": 75,
+        "assignment": 4,
+        "attr-defined": 5,
+        "unreachable": 1,
+        "arg-type": 16,
+        "union-attr": 6,
+        "return-value": 1,
+        "index": 2,
+        "call-overload": 1,
+        "no-any-return": 1,
+        "misc": 2
+      },
+      "stdout_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\oi-recovery-20261125\\okx-funding-legacy-mypy.stdout.txt",
+      "stdout_sha256": "e580501902964a43d0e48267d78be21d621da75fd8ba5cb6bb492245d7a1ce67",
+      "stderr_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\oi-recovery-20261125\\okx-funding-legacy-mypy.stderr.txt",
+      "internal_error": false
+    }
+  },
+  "next_step": "Root isolated PR221claim+commit/sync then explicit source GO; author source HOLD; OIpipeline remains independent"
+}

@@ -5095,9 +5095,10 @@ B6_CASE = "brain-b6-composed"
 B6_TTL_CASE = "brain-b6-signin-ttl"
 B6_TTL_FORMAT = "linux-gate.root-control.brain-b6-signin-ttl.v1"
 B6_TTL_ROOT_SECONDS = 1200
-B6_FORMAT = "linux-gate.root-control.brain-b6-composed.v4"
+B6_FORMAT = "linux-gate.root-control.brain-b6-composed.v5"
 
 B6_SIGNIN_SCENARIOS = ("SIGNIN_SUCCESS", "SIGNIN_DEVICE", "SIGNIN_PHISH", "SIGNIN_PASSWORD")
+B6_PROCESS_CONTROLS = ("CONTROL_GRANDCHILD_SURVIVOR", "CONTROL_STDERR_10MIB")
 B6_SCENARIOS = (
     "S01",
     "S02",
@@ -5129,7 +5130,7 @@ B6_SCENARIOS = (
 B6_PREFIXES = ("/run/brain", "/data/bin", "/home/ai")
 B6_UIDS = frozenset({1000, 1001, 1101, 1120, 1131})
 B6_FIXTURE = "tests/unit/deploy/test_brain_spawn_helper.py"
-B6_FIXTURE_SHA256 = "f05add8e928534a1fa76c2062022384e970beffefb9cc213968734e746b18e62"
+B6_FIXTURE_SHA256 = "e49923fa66b0b7c1c6753b9ed2a4d3fb68a796f6991fae7aeb346d37e25df490"
 B6_WHEELS = {
     "annotated_types-0.8.0-py3-none-any.whl": (
         "f072f4d804ea359e4eaf198b1af7a8b0943881a87f31bb764f8bf219bb9419e0"
@@ -5190,6 +5191,7 @@ def _b6_export(source: dict[str, bytes], packages: dict[str, bytes], timer: int)
     tests = {
         B6_FIXTURE,
         "tests/unit/deploy/brain_credential_audit.py",
+        "tests/unit/deploy/brain_process_controls.py",
         "tests/unit/deploy/brain_signin_controls.py",
         "tests/unit/brain/fakecli/fake_signin.py",
         "tests/fixtures/brain/claude_cli/login/l01-paste-code-screen.json",
@@ -5292,6 +5294,7 @@ def _run_brain_composed_fixture(case: str) -> dict[str, Any]:  # noqa: C901, PLR
     data = window = None
     window_report = None
     cases: list[dict[str, object]] = []
+    process_rows: list[dict[str, object]] = []
     signin_cases: list[dict[str, object]] = []
     module = None
     source: dict[str, bytes] = {}
@@ -5382,6 +5385,10 @@ def _run_brain_composed_fixture(case: str) -> dict[str, Any]:  # noqa: C901, PLR
         for scenario in scenarios:
             _role_active(timer)
             cases.append(module.native_composed_case(fixture, scenario))
+            _role_uid_preabsence(frozenset({1001, 1101, 1120, 1131}))
+        for control_id in B6_PROCESS_CONTROLS if case == B6_CASE else ():
+            _role_active(timer)
+            process_rows.append(module.native_composed_case(fixture, control_id))
             _role_uid_preabsence(frozenset({1001, 1101, 1120, 1131}))
         for scenario in signin_scenarios:
             _role_active(timer)
@@ -5477,6 +5484,9 @@ def _run_brain_composed_fixture(case: str) -> dict[str, Any]:  # noqa: C901, PLR
         "phase_accepted": False,
     }
 
+    if case == B6_CASE:
+        report["process_control_ids"] = list(B6_PROCESS_CONTROLS)
+        report["process_controls"] = process_rows
     if case == B6_TTL_CASE:
         report["ttl_contract"] = {
             "ttl_ms": 900000,

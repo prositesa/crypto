@@ -1,0 +1,7 @@
+from pathlib import Path
+import hashlib,json,subprocess,sys
+R=Path('C:/Users/NSDAA/.codex/worktrees/d4ff/CRYPTO');C=Path('C:/Users/NSDAA/CRYPTO');A=C/'.cache/integration/p5-continuity-20261124';D=A/'guard-finite-6ed-current-20261125'
+proof=json.loads((D/'source-proof.json').read_text());assert proof['head']=='e7de9340eef03e154a6ccf3ef1361cb73f6f5b73'
+v=json.loads((A/'guard-finite-f934-20261125/NB.json').read_text());review=C/'.cache/p5-closure-20261123/review/p5-financial-6ed1a2.json';digest=hashlib.sha256(review.read_bytes()).hexdigest();assert digest=='2e35b6aaa5bcbc04350e91d2d3146788fbc04a7e7ae27cb878ff6e875b32ccb5'
+v.update(head=proof['head'],context_reference=proof['base'],source=proof['source'],test_sha256=proof['test_sha256'],review_path=str(review),review_sha256=digest,review_scope_note='Current product6ed C0 Source2 reused; current9b differs only filled-test error output. EXACT observer6bc and monitor lifecycle unit77b04 reused, no new framework/targets/unit replay. Oldf934 metrics not current; new actualnativefailure6ed/4a46 requires current diagnosis only.',pg_result=str(A/'integrated-p5-current/PG-P5-FINITE-CURRENT-e7de93/result.json'),label='DIAG-P5-FINITE-CURRENT-e7de93-NB')
+p=D/'NB.json';assert not p.exists();p.write_text(json.dumps(v,indent=2)+'\n');subprocess.run([sys.executable,'-I',str(R/'.cache/p5-closure-20261123/workflow_protection_cost_baseline.py'),'prepare',str(p)],check=True);print(json.dumps({'label':v['label'],'head':v['head'],'same_observer_unit_reused':True}))

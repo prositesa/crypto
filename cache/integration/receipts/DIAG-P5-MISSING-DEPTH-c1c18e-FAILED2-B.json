@@ -1,0 +1,42 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P5-MISSING-DEPTH-c1c18e-FAILED2-B",
+ "label": "DIAG-P5-MISSING-DEPTH-c1c18e-FAILED2-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "DIAG-P5-MISSING-DEPTH-c1c18e-FAILED2-B",
+  "--",
+  "tests/sim/test_campaign_rc.py::test_rc_ft28_external_depth_gap_refuses_entry_without_any_dispatch",
+  "tests/sim/test_campaign_ex.py::test_ex_t18_closed_market_gate_cancels_own_resting_entry_by_id"
+ ],
+ "before": {
+  "utc": "2026-11-25T21:06:44Z",
+  "head": "c1c18ed8d086db31ec12f51cf6d5c29dc4242a8b",
+  "tree": "f96f81cd906ee3f4af525e04b338e27a6dfa8e0d",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2728,
+  "tracked_index_sha256": "e5d5474cf64d24d21f379c04bad5ac9e5b05ce0eee19eb62f52e16619c508093"
+ },
+ "after": {
+  "utc": "2026-11-25T21:09:28Z",
+  "head": "c1c18ed8d086db31ec12f51cf6d5c29dc4242a8b",
+  "tree": "f96f81cd906ee3f4af525e04b338e27a6dfa8e0d",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2728,
+  "tracked_index_sha256": "e5d5474cf64d24d21f379c04bad5ac9e5b05ce0eee19eb62f52e16619c508093"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 1,
+ "result_lines": [
+  "RED DIAG-P5-MISSING-DEPTH-c1c18e-FAILED2-B: pytest-B: 4 finding(s)"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 337500
+}

@@ -1,0 +1,80 @@
+{
+  "format": "p5-integrated-source-review-delta-v1",
+  "reviewer": "/root/p5_financial_review",
+  "created_utc": "2026-11-25T21:05:55.186561+00:00",
+  "head": "c1c18ed8d086db31ec12f51cf6d5c29dc4242a8b",
+  "base": "57071c7fab44ad6a946e06b7953a066c3bdbaa47",
+  "pull_request": 216,
+  "status": "CLOSED0_SOURCE_REVIEW_ONLY",
+  "findings": [],
+  "combined_source_review_complete": true,
+  "scope": "One continued integrated review of only the typed depth-read failure branch and failure-only traceback. Source7 and all other product src/scripts/deploy bytes are inherited exactly from reviewed1e6; no unchanged-body remap or test replay.",
+  "previous_review": {
+    "head": "1e6f87ffb159c86f469078005bc1a1f0fac01608",
+    "root_path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-closure-20261123\\review\\p5-financial-1e6f87.json",
+    "canonical_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-closure-20261123\\review\\p5-financial-1e6f87.json",
+    "sha256": "f2492f5e79c262720d73e0b22111a9edbda0de34039118e9f11e48498f4eb387",
+    "preserved_untouched": true
+  },
+  "actual_changed_non_doc_paths": [
+    {
+      "path": "src/trader/sys/service/paper_inputs.py",
+      "sha256": "9492cac2ca0dfef1f9cf1f5a8723cbe4acdf7127167b75a2e0ef4b1b817edc71",
+      "git_blob": "6e97e58275665412551bcf472ad768ce05ce9061"
+    },
+    {
+      "path": "tests/sim/campaign_support.py",
+      "sha256": "88106c1fab7868c8a4d45b417c86be88feab1c8d31e17eefc8402d7badf8b564",
+      "git_blob": "56438e6434049bc171fb212630f9b1f77e5b8058"
+    }
+  ],
+  "adoption_evidence": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-continuity-20261124\\missing-depth-input-20261126\\source-proof.json",
+    "sha256": "aa2a7c6fc0cacd43d442428fda24813ce3547562213a9c3d6ec0b25a3c299f67"
+  },
+  "independent_preservation": {
+    "whole_source_success_path_inverse_ast_exact": true,
+    "inverse": "Remove the one MarketRestError import and replace the exact single-handler try with its original awaited assignment. The complete old source AST is identical.",
+    "failure_trace_inverse_whole_test_module_ast_exact": true,
+    "all_other_product_bytes_unchanged_since_1e6": true
+  },
+  "reviewed_contracts": [
+    {
+      "path": "src/trader/sys/service/paper_inputs.py",
+      "lines": "110-114, 220-277, 306-312, 452-476",
+      "assessment": "The existing depth mapping and port are Optional. Catch only the typed MarketRestError from this single awaited Hub read. Failed reads recheck actual closed lifetime and Source context before storing None; success path unchanged. No stale depth reuse, fabricated observation instant, financial cut, coordinate, retry, timeout renewal or permission is created. ContextVar tokens still reset under the original finally blocks."
+    },
+    {
+      "path": "src/trader/marketdata/session.py",
+      "lines": "1067-1098",
+      "assessment": "The actual Hub raises MarketRestError only after its original scheduler fetch has no usable snapshot. Listed-TRADING and limit ValueErrors remain outside the catch type. A successful DepthRead keeps its actual clock sample. Scheduler/backoff/rate-budget behavior is unchanged."
+    },
+    {
+      "path": "src/trader_domain/market_ports.py",
+      "lines": "387-414",
+      "assessment": "MarketRestError is the declared external REST failure type with fault/retry metadata; failed reads remain charged. The repair does not catch cancellation, generic Exception, source lifetime/context errors or programming faults."
+    },
+    {
+      "path": "src/trader/risk/inputs.py",
+      "lines": "2063-2115",
+      "assessment": "Original Collector retains the actual quote/quality and accepts only DepthSample or None. Missing depth stays unavailable liquidity DATA; the original Hub NoTrade and all Risk predicates remain. No invented book or default success is installed."
+    },
+    {
+      "path": "tests/sim/campaign_support.py",
+      "lines": "191-196",
+      "assessment": "Only inside the original scenario-error handler, print existing execution._last_error if present before the same bare raise. The original scenario, error custody, assertions, cleanup and all other module AST are unchanged."
+    }
+  ],
+  "evidence_limits_and_open_obligations": [
+    "Actual570 diagnostic: RC20 real20fresh/onePRIMARY+19DUPLICATE plus terminal/debt/audit PASS1 retained; RC28/EX18 FAIL2 archivec4a25eae. The exact original REST503 cause is source-derived from actual570 traceback, not from this reviewer running a new scenario.",
+    "Actual filled SIGKILL PASS1 archive8f2bd6aa remains source-bound and is not rerun or promoted to whole-phase acceptance by this review.",
+    "Reviewer ran no product/import/runtime/native tests, new agents, SSH or gates; only immutable Git/source contracts, hashes and stdlib AST inverses. No product/docs/test source edits.",
+    "Current full pre-gate, only genuinely failed changed-source RC28/EX18 reruns, selected whole gates, native5s/router-load acceptance, all18 exits, mutations/finaltrain/merge/release/deploy remain Root-owned OPEN until exact evidence. No performance gain or phase closure inferred.",
+    "Intervening 1e6-to570 Source0 fixture work and Root diagnostic receipts are inherited with Root ownership; no assertion-count or qualification claim is created by this source-only delta review."
+  ],
+  "coordination": {
+    "start_sync": "Unchanged normal sync dispatched; terminal lock/refusal result reported separately without override/watcher",
+    "open_pr_check": "Normal gh list succeeded; PR216 remains draft on the continuing branch",
+    "end_sync": "Normal end sync follows publication; terminal result reported separately"
+  }
+}

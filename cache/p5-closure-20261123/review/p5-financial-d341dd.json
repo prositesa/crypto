@@ -1,0 +1,111 @@
+{
+  "format": "p5-integrated-source-review-delta-v1",
+  "reviewer": "/root/p5_financial_review",
+  "created_utc": "2026-11-25T21:25:21.354123+00:00",
+  "head": "d341dd06e47a0fdbcb4fb831d9f7943a0684cb91",
+  "base": "c1c18ed8d086db31ec12f51cf6d5c29dc4242a8b",
+  "pull_request": 216,
+  "status": "CLOSED0_SOURCE_REVIEW_ONLY",
+  "findings": [],
+  "combined_source_review_complete": true,
+  "scope": "Only actual Source3 measured-cause successor; all Source7 F1-F4/input9492/other product bytes and fixtures held from c1. Independent never-merge diagnostic operand assessment is separately scoped below and confers no product/runtime/phase credit.",
+  "previous_review": {
+    "head": "c1c18ed8d086db31ec12f51cf6d5c29dc4242a8b",
+    "root_path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-closure-20261123\\review\\p5-financial-c1c18e.json",
+    "canonical_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-closure-20261123\\review\\p5-financial-c1c18e.json",
+    "sha256": "009870ca43b6b70bbbcdc0ad09cfcacf5343710f07a01ae7909b3ea890703d07",
+    "preserved_untouched": true
+  },
+  "actual_source_paths": [
+    {
+      "path": "src/trader/adapters/paper/market.py",
+      "before_sha256": "a5d6e4e06042ff82fda8f7986dacff7c9213e3b202e6fd17a8295843b7e0ebeb",
+      "sha256": "4dd3d66b19d7815beb20afb4ddeaec17c2931bcf925a9d95a388df50cad734e5",
+      "git_blob": "f9e8aeafcc500c55bbaf637566e2f75b0ec19fa0"
+    },
+    {
+      "path": "src/trader/risk/native_paper.py",
+      "before_sha256": "21db086402ec91f7cce81824b7a5fb5f9dd7d2408193f61300b9db61d3645968",
+      "sha256": "f294403c478502bceee5e517936e5a4e8480afd6fd36b282759005da3a498780",
+      "git_blob": "38114ffd5fa82809b756cf86526c731ffe850a12"
+    },
+    {
+      "path": "src/trader/sys/service/paper_execution.py",
+      "before_sha256": "6d30a408121c7d0cd9d9d86e22f6beb8708f71235cbc3b7311b54941c1a17433",
+      "sha256": "7bc36ce3e692f371e09196024e4fe20ab0a7e2e20002366bf02a7594d0edbe95",
+      "git_blob": "32521187cd71224716f18a39cb5ee02b2b33c3ac"
+    }
+  ],
+  "source_packet": {
+    "manifest_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-continuity-20261124\\entry-cancel-market-race-20261126\\repair-v1\\manifest.json",
+    "sha256": "3fce5f213a1ebd7c58fe0d3830ca1f90ca85dd2c56b7de4cf5cb3c20dd5af2dd",
+    "root_adoption_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-continuity-20261124\\entry-cancel-market-race-20261126\\adopted-source-proof.json",
+    "root_adoption_sha256": "2c9ff5e919d4adef46ecb969602dca83a245445cfee021a6b3040c34db7fa243"
+  },
+  "independent_whole_module_inverse_ASTs": {
+    "market": "Remove new exception class and restore exact old combined guard after independently matching the two replacement predicates and every prior read/success validator.",
+    "native": "Restore only calculated record keyword from captured.record to old parsed record; every other complete module AST held.",
+    "execution": "Remove only typed import and this one new exception tuple member; complete original module AST held."
+  },
+  "reviewed_contracts": [
+    {
+      "path": "src/trader/risk/native_paper.py",
+      "lines": "1463-1528",
+      "assessment": "Original strict/canonical origin parser, record equality, actual machine PRIMARY/order predecessor, phase/evidence/state and outcome checks execute unchanged. Return the actual captured.record only after parsed record equality. This honors the existing actual Work calculation association without weakening or adding an identity/authority guard."
+    },
+    {
+      "path": "src/trader/store/repos/paper.py",
+      "lines": "2028-2052",
+      "assessment": "Original Store checks same machine/current financial cut/ledger and requires calculation.before/record/phase/evidence from its actual capture. Publisher remains unchanged; new calculator supplies the original association it already requires."
+    },
+    {
+      "path": "src/trader/adapters/paper/market.py",
+      "lines": "55-112",
+      "assessment": "Only absent snapshot or book raises PaperMarketUnavailableError. A present mismatched venue/symbol/family still raises original ValueError even when book is absent. Contract-price, mark/top, receipt-age/future, lineage and actual Phase3 verdict validators all remain unchanged; no fabricated observation or fresh coordinate is produced."
+    },
+    {
+      "path": "src/trader/sys/service/paper_execution.py",
+      "lines": "425-446",
+      "assessment": "Only the declared absence error joins the existing ordinary-unavailable handler, which retains _last_error and original wake/locking loop. Generic ValueError, cancellation and other BaseException keep original fatal handling. No success/READY restoration, retry timer or new deadline is introduced."
+    }
+  ],
+  "isolated_diagnostic_scope": {
+    "status": "CLOSED0_BOUNDED_DIAGNOSTIC_SOURCE_REVIEW_ONLY",
+    "head": "1fe593472819b4f0fbd7d351ab8da0690d9bd7a9",
+    "base": "b13c6bedfc8d3365bee8bbddc3d10d3e26aacdba",
+    "never_merge": true,
+    "qualifying": false,
+    "paths": [
+      {
+        "path": "src/trader/sys/service/paper_financial_source.py",
+        "sha256": "7e5b7e6fa86b3b3b888b368beb3b4a4b87ef5127ea3b2e63927cad22927062e6"
+      },
+      {
+        "path": "tests/unit/service/test_native_paper_fill_protection.py",
+        "sha256": "2c9efe5e7372b722f6080fc3f3e01050bffa12f7277b2f037670f59d1e927069"
+      }
+    ],
+    "source_proof": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-continuity-20261124\\original-guard-operands-20261126\\source-proof.json",
+      "sha256": "c70f0df86c7d4b9abf4282b95789a72097bb6ba8578525e3fd49ec666407ac7d"
+    },
+    "retained_monitor_baseline": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-continuity-20261124\\guard-finite-f934-20261125\\core\\fill.candidate.py",
+      "sha256": "6bc533f0b31cd970f14e32a50194c9e95ac872e29446ab35417d0ef89a895039",
+      "actual_git_head": "e7de9340eef03e154a6ccf3ef1361cb73f6f5b73"
+    },
+    "independent_preservation": "Stripping all8 NamedExpr yields the entire original PFS module AST. All top-level observer definitions except FiniteDiagnostic and all its methods except economic_after_failure equal exact6bc AST; monitor, target list, caps, wrappers, setup/teardown and lifecycle held.",
+    "assessment": "Six original short-circuit operand values plus the original monotonic read and original deadline comparand are bound to local immutable bool/int values without added Clock calls, predicate re-evaluation, order/control/deadline change. Traceback observer reads only reached locals; unreached remain None and first truthy value correctly includes integer cancelling counts. Missing/other-guard failure remains UNKNOWN. sampling_atomic=false and old postfailure samples remain separately labeled, overhead NOT_ISOLATED.",
+    "prior_unit_limit": "Root-reported prior lifecycle unit77b04 retained; no unit replay and no independent archive-content claim. This delta review reused byte/AST-identical monitor code.",
+    "runtime_and_integration_limit": "No reviewer runtime. DIAG source is based on b13, not the d341 Source3 repair; it is only an original operand witness, never acceptance, a speedup conclusion or a merge candidate."
+  },
+  "open_obligations_and_limits": [
+    "Actual c1 failed2 archive9f32 retained: RC28 scenario end followed by teardown marketTask absence error; EX18 original Store PAPER_SYSTEM_ORIGINAL_CALCULATION_CHANGED. Source changes explain these proven causes but have no runtime pass from this review.",
+    "No new product/import/runtime/native tests, new agents, profiler or tracked edits by reviewer. Only exact source reads, Git/hash/stdlib AST proof checks and own cache reports.",
+    "Current product full pre-gate/only failed2 reruns, isolated diagnostic static/one native witness, original whole gates/mutations, native5s/router-load acceptance, all18 phase exits and finaltrain/merge/release/deploy remain Root-owned OPEN until exact evidence. No guessed original cause, speedup or phase closure."
+  ],
+  "coordination": {
+    "start_sync": "Normal sync dispatched, terminal refusal/lock reported separately; no override/watcher",
+    "end_sync": "Normal end sync follows publication, terminal result reported separately"
+  }
+}

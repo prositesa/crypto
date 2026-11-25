@@ -16,9 +16,10 @@ if TYPE_CHECKING:
 C = Path("C:/Users/NSDAA/CRYPTO")
 A = Path(__file__).resolve().parent
 V11 = C / ".cache/integration/p6-default-native-control-01a20b61/v11-current-tls-preparation"
-HEAD = "b626eb91cb6e657fea0d9871f1293f17b4a2c55c"
+HEAD = "1d414df5f003698a85dfcda1c3bab313111f431a"
+B626 = "b626eb91cb6e657fea0d9871f1293f17b4a2c55c"
 J7244 = "7244bf96c0a0ce6118f1a9a4d0ef28aaa0278f16"
-TREE = "d4c38e49cd7bb853fc0e1e8ab5ef11792f120d18"
+TREE = "af2924f2f666e215fd7a28cd8df388be2be5d21a"
 PRIOR = "f99d808823af9dee0fb42087750a4c61468a75c6"
 D8 = "d8cb624bfdff848db595d3443a4a5ab5972a046c"
 J4177 = "4177bbdd76ff12f96cd73d9d571ddc1b2375c95e"
@@ -69,10 +70,25 @@ def _verify_joined_paths(
     tree: Mapping[str, object],
     base_tree: Mapping[str, object],
     binding: Mapping[str, Any],
+    legacy: ModuleType,
 ) -> None:
     finite = _pinned(binding["finite_policy_guard"])
     diagnostic = _pinned(binding["page_diagnostic_guard"])
-    current_rows = {**finite["source_after_sha256"], **diagnostic["source_after_sha256"]}
+    historical_rows = {**finite["source_after_sha256"], **diagnostic["source_after_sha256"]}
+    snapshot = _pinned(binding["public_snapshot_guard"])
+    _require(
+        snapshot["base"] == B626
+        and snapshot["original_custody_predicate_AST_exact_at_links1"] is True
+        and snapshot["original_changed_predicate_AST_exact_for_accepted_snapshots"] is True
+        and snapshot["original_restart_loop_inverse_exact_same_deadline_drain_sleep"] is True,
+        "Actual narrow public snapshot context changed",
+    )
+    for name, pin in historical_rows.items():
+        _require(
+            hashlib.sha256(legacy._git(source, "show", B626 + ":" + name)).hexdigest() == pin,
+            "Historical finite-policy/source7 input changed",
+        )
+    current_rows = {**historical_rows, **snapshot["source_after_sha256"]}
     _require(
         finite["base"] == diagnostic["base"] == J7244
         and finite["portal_inverse_constants_only_all_other_AST_exact"] is True
@@ -103,6 +119,11 @@ def _verify_joined_paths(
 def verify_ready(source: Path, before: Mapping[str, Any]) -> None:
     """No formal-phase predicate; original current source/artifact/qualification facts only."""
     binding = _object(A / "BINDINGS.json")
+    hold = _object(A / "PREPARATION-HOLD.json")
+    _require(
+        hold.get("actual_retirement_result_supplied") is True,
+        "Original courier retirement-result field missing or false",
+    )
     _require(
         before["head"] == HEAD == binding["head"]
         and before["tree"] == TREE == binding["tree"]
@@ -117,7 +138,7 @@ def verify_ready(source: Path, before: Mapping[str, Any]) -> None:
     legacy._verify_retained_v8()
     tree, old_tree = legacy._tree(source, HEAD), legacy._tree(source, PRIOR)
     base_tree = legacy._tree(source, J7244)
-    _verify_joined_paths(source, tree, base_tree, binding)
+    _verify_joined_paths(source, tree, base_tree, binding, legacy)
     joined = _pinned(binding["source4_join"])
     adoption = _pinned(binding["current_adoption"])
     _require(
@@ -269,25 +290,25 @@ def verify_ready(source: Path, before: Mapping[str, Any]) -> None:
     previous._verify_retained_required_a(legacy, old_binding)
     previous._verify_current_build(tree, old_binding)
     previous._verify_actual_artifact_consumer(source)
-    _verify_current_a(legacy, before, binding)
+    _verify_current_qualification(legacy, before, binding)
     success = _pinned(binding["ddb_success"])
     cleanup = _pinned(binding["ddb_official_cleanup"])
     _require(
-        success["current_D741_physical_custody_released"] is True
+        success["current_physical_custody_released"] is True
         and success["result"]["namespace_removed"] is True
         and success["result"]["namespace_progress"]["pending_durability"] is False
         and cleanup["original_q_cleanup"] is True
         and cleanup["actual_success_sha256"] == binding["ddb_success"]["sha256"]
-        and cleanup["frozen_removed"] is True
+        and cleanup["owned_frozen_removed"] is True
         and not Path(cleanup["path"]).exists(),
         "Actual ddb custody/owned cleanup is not complete",
     )
 
 
-def _verify_current_a(
+def _verify_current_qualification(
     prior: ModuleType, before: Mapping[str, Any], binding: Mapping[str, Any]
 ) -> None:
-    result = _pinned(binding["current_a"])
+    result = _pinned(binding["current_qualification"])
     process = _pinned(binding["current_pg_process"])
     stdout_ref = binding["current_pg_stdout"]
     stdout = Path(stdout_ref["path"]).read_bytes()
@@ -296,33 +317,23 @@ def _verify_current_a(
     text = stdout.decode("utf-8")
     _require(
         result["head"] == HEAD
-        and result["base"] == J7244
+        and result["base"] == B626
         and result["before"]["tree"] == before["tree"]
-        and result["leg"] == "A"
+        and result["leg"] == "B"
         and result["target"] == "x86"
         and result["required"] == binding["current_required"]
         and result["exit"] == result["pregate_exit"] == 0
-        and (
-            (
-                result["required"] == []
-                and result["status"] == "NOT_REQUIRED"
-                and result["leg_launched"] is False
-                and "gate_exit" not in result
-            )
-            or (
-                bool(result["required"])
-                and result["status"] == "GREEN"
-                and result["leg_launched"] is True
-                and result["gate_exit"] == 0
-            )
-        )
+        and result["status"] == "GREEN"
+        and result["leg_launched"] is True
+        and result["gate_exit"] == 0
         and result["identity"] == "PROVEN_CLEAN_AND_UNCHANGED"
         and result["worktree_removed"] is True
         and process["terminal"] is True
         and process["exit"] == 0
         and "PREGATE GREEN (static)." in text
         and q.receipt.selected_scope(text, "B", native=False) == binding["current_B"]
-        and q.receipt.selected_scope(text, "A", native=False) == result["required"]
+        and q.receipt.selected_scope(text, "B", native=False) == result["required"]
+        and q.receipt.selected_scope(text, "A", native=False) == binding["current_required_A"]
         and q.receipt.unchanged(result["before"], result["after"]),
         "Actual current original full PG/required A source evidence changed",
     )

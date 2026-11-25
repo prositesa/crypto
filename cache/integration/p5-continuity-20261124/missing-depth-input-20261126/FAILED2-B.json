@@ -1,0 +1,22 @@
+{
+  "head": "c1c18ed8d086db31ec12f51cf6d5c29dc4242a8b",
+  "context_reference": "57071c7fab44ad6a946e06b7953a066c3bdbaa47",
+  "source": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO",
+  "test_sha256": "09cf1184c0b376addea4c4b0f24f5af615bc46755e6df918f7fc573f2692e8f4",
+  "review_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-closure-20261123\\review\\p5-financial-c1c18e.json",
+  "review_sha256": "009870ca43b6b70bbbcdc0ad09cfcacf5343710f07a01ae7909b3ea890703d07",
+  "review_scope_note": "Actual current SAME integrated source delta review pins typed external depth-unavailable producer; Source7 reusedbyteheld. Only remaining failed RC28/EX18; failure-only original retained market exception custody. Actual20fresh1ACK+19DUP/terminal/audit PASS/c4a25eae and actualfilledFULL/realSIGKILL/recovery PASS/8f2bd6aa retained NOT rerun. Originalfull B55/A46/native5s/H2/E19/phase gates remain OPEN; this diagnostic is not their replacement.",
+  "pg_result": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-continuity-20261124\\integrated-p5-current\\PG-P5-MISSING-DEPTH-c1c18e\\result.json",
+  "expected_source_changes": [
+    "src/trader/sys/service/paper_inputs.py"
+  ],
+  "expected_test_changes": [
+    "tests/sim/campaign_support.py"
+  ],
+  "label": "DIAG-P5-MISSING-DEPTH-c1c18e-FAILED2-B",
+  "target": "x86",
+  "nodes": [
+    "tests/sim/test_campaign_rc.py::test_rc_ft28_external_depth_gap_refuses_entry_without_any_dispatch",
+    "tests/sim/test_campaign_ex.py::test_ex_t18_closed_market_gate_cancels_own_resting_entry_by_id"
+  ]
+}

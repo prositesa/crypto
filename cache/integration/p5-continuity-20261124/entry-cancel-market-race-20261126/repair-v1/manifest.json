@@ -1,0 +1,94 @@
+{
+  "status": "IMMUTABLE_COMPLETE_TWO_PROVEN_CAUSES_STATIC_PASS_RUNTIME_UNRUN",
+  "base": "b13c6bedfc8d3365bee8bbddc3d10d3e26aacdba",
+  "head_at_freeze": "b13c6bedfc8d3365bee8bbddc3d10d3e26aacdba",
+  "files": [
+    {
+      "path": "src/trader/adapters/paper/market.py",
+      "before_sha256": "a5d6e4e06042ff82fda8f7986dacff7c9213e3b202e6fd17a8295843b7e0ebeb",
+      "candidate_sha256": "4dd3d66b19d7815beb20afb4ddeaec17c2931bcf925a9d95a388df50cad734e5",
+      "candidate": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-entry-cancel-market-race-20261126\\repair-v1\\candidate\\src\\trader\\adapters\\paper\\market.py"
+    },
+    {
+      "path": "src/trader/risk/native_paper.py",
+      "before_sha256": "21db086402ec91f7cce81824b7a5fb5f9dd7d2408193f61300b9db61d3645968",
+      "candidate_sha256": "f294403c478502bceee5e517936e5a4e8480afd6fd36b282759005da3a498780",
+      "candidate": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-entry-cancel-market-race-20261126\\repair-v1\\candidate\\src\\trader\\risk\\native_paper.py"
+    },
+    {
+      "path": "src/trader/sys/service/paper_execution.py",
+      "before_sha256": "6d30a408121c7d0cd9d9d86e22f6beb8708f71235cbc3b7311b54941c1a17433",
+      "candidate_sha256": "7bc36ce3e692f371e09196024e4fe20ab0a7e2e20002366bf02a7594d0edbe95",
+      "candidate": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-entry-cancel-market-race-20261126\\repair-v1\\candidate\\src\\trader\\sys\\service\\paper_execution.py"
+    }
+  ],
+  "patch": {
+    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-entry-cancel-market-race-20261126\\repair-v1\\candidate.patch",
+    "sha256": "67b794a8ed2bb6211db81e37f409280d2f6b23a1154d3812c6e8cef238773b12"
+  },
+  "inverse": {
+    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-entry-cancel-market-race-20261126\\repair-v1\\inverse.patch",
+    "sha256": "6961784ec79ab812e7fc0ae5c4aa7d85b21e687cc77ab4cb5b12363be50d679f"
+  },
+  "static": {
+    "AST": "PASS3",
+    "Ruff": "PASS3 (two byte-identical PASS inputs reused)",
+    "Mypy_strict": "PASS3",
+    "raw": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-entry-cancel-market-race-20261126\\repair-v1\\static02",
+    "owned_static_source_and_cache_removed": true
+  },
+  "held": "All Source7 F1-F4 helper/financial/records, current paper_inputs and successful market validators remain unchanged; original Publisher/Guard/Engine/fixtures/deadlines untouched.",
+  "review": "SAME integrated reviewer delta/evidence review and Root exact runtime pending; no new reviewer/test/profiler/framework.",
+  "runtime": "UNRUN_BY_AUTHOR; actual prior failed2 archive remains RED and immutable.",
+  "tracked_mutations_by_author": 0,
+  "tests_added_or_changed": 0,
+  "runtime_or_RouterOS_actions": 0,
+  "start_sync": "One normal initial sync refused canonical safe.directory; no override/config/lock change or retries.",
+  "open_PR_check": "gh config.yml ACL denied; refusal preserved, not interpreted as no open PRs.",
+  "evidence": [
+    {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-entry-cancel-market-race-20261126\\repair-v1\\candidates.json",
+      "sha256": "0a24c847739d4cd3f290d75861ec7208d2b1af0b4428c8cd766a07f03db416f8"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-entry-cancel-market-race-20261126\\repair-v1\\measured-causes.json",
+      "sha256": "c1f7067f585ba756853c7a8731d9150da82031a9e03cf1ffbaec7c7652646924"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-entry-cancel-market-race-20261126\\repair-v1\\preservation.json",
+      "sha256": "d70ae757c378878fdade848e033b3a701e7425003cb9b2f34040f92ae58e4c6c"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-entry-cancel-market-race-20261126\\repair-v1\\held-contracts.json",
+      "sha256": "1fa965f97a469d7c77e62910c0d544c62c1cb095857eb09ed2502fbc4215d0a3"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-entry-cancel-market-race-20261126\\repair-v1\\patch-check.json",
+      "sha256": "5634465919efe1bb63958c23d495955d3b85638e5089708b788c036842e95554"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-entry-cancel-market-race-20261126\\repair-v1\\lesson.txt",
+      "sha256": "b42ace60e001c6534eabfd625cec455ae7e05f0012f63922cc90657f12f6f500"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-entry-cancel-market-race-20261126\\repair-v1\\static02\\ruff.json",
+      "sha256": "34e05599a847a7e0c118b86c683c12970bb8abee4c0b78de3638d4b6611e5ee9"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-entry-cancel-market-race-20261126\\repair-v1\\static02\\result.json",
+      "sha256": "e91c0771be655023518935dda9bf2b396e30480eb124a142be88681d64e6c086"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-entry-cancel-market-race-20261126\\repair-v1\\static02\\mypy-plan.json",
+      "sha256": "2320a776d75faeb34486b34947bf4b639e36dfbd99123ab1f414ab86bb844b44"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-entry-cancel-market-race-20261126\\repair-v1\\static02\\mypy.stdout",
+      "sha256": "281a094c39385b4d7b53e5db635f52158036861433c2a4975b9039e77a627a24"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-entry-cancel-market-race-20261126\\repair-v1\\static02\\mypy.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ]
+}

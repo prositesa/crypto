@@ -1,0 +1,4 @@
+from pathlib import Path
+import json
+C=Path('C:/Users/NSDAA/CRYPTO');A=C/'.cache/integration/p5-continuity-20261124';D=A/'guard-finite-6ed-current-20261125';label='DIAG-P5-FINITE-CURRENT-e7de93-NB';text=(C/'.cache/integration/receipts'/(label+'.stdout.txt')).read_text(encoding='utf-8',errors='replace');marker='CURRENT-GUARD-FINITE ';assert text.count(marker)==1;v,end=json.JSONDecoder().raw_decode(text.split(marker,1)[1]);p=D/'native-finite-observation.json';assert not p.exists();p.write_text(json.dumps(v,indent=2)+'\n')
+f=v['finite_phase_segments'];print(json.dumps({'rows':v['rows'],'events':f['events'],'capped':f['capped'],'drops':f['drops'],'observer_errors':f['observer_errors'],'window_perf_ns':f['window_perf_ns'],'cost_rows':[{k:r[k] for k in ('phase','segments','wall_ns','thread_cpu_ns','open_unknown')} for r in f['rows']],'overhead':v['overhead'],'source_product':'6ed1a24b9fba143f3e8d5c1564e31baff15b7349','native_proc':v['native_proc_start_end']},indent=2))

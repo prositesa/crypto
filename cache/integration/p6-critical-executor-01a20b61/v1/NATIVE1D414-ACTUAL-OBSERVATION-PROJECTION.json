@@ -1,0 +1,401 @@
+{
+  "input_kind": "EXPLICIT_VALIDATED_PUBLIC_REPORT_PROJECTION_NOT_ACTUAL_GATE_SUMMARY",
+  "original_case": "FAILED_GRAPH_HTTP400_PORTAL_REQUEST_REFUSED_NOT_PHASE_ACCEPTED",
+  "source_head": "1d414df5f003698a85dfcda1c3bab313111f431a",
+  "source_after": "PENDING_ORIGINAL_RECEIPT_TERMINAL",
+  "input_field_provenance": {
+    "/root_control/source_head": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\DIAG-P6-CORE-PORTAL-1D414-TEST-20261126.json#/before/head",
+    "/root_control/default_ca_control": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-critical-executor-01a20b61\\v1\\NATIVE1D414-VALIDATED-PUBLIC-REPORT.raw.json#/"
+  },
+  "raw_report_sha256": "2560337a808c09c01166692b0c4a3418e3ca31550acbac7a53cf41b82ee1740b",
+  "origin": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-critical-executor-01a20b61\\v1\\NATIVE1D414-PUBLIC-REPORT-ORIGIN.json",
+  "existing_projector": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-source17-observations-01a20b61\\v1\\native-current\\current_binding.py::project_timing",
+  "projector_sha256": "55095899c71c88960f288c756b56a180ebd8f9b30302f313ddb7604b50dd5d87",
+  "projection": {
+    "scope": "original_summary_observations_only",
+    "raw": {
+      "source_head": {
+        "source_path": "/root_control/source_head",
+        "present": true,
+        "measurement": "REPORTED",
+        "value": "1d414df5f003698a85dfcda1c3bab313111f431a"
+      },
+      "owner_started_mono_ns": {
+        "source_path": "/root_control/default_ca_control/owner/started_mono_ns",
+        "present": true,
+        "measurement": "REPORTED",
+        "value": 375326725420061
+      },
+      "owner_terminal_mono_ns": {
+        "source_path": "/root_control/default_ca_control/owner/terminal_mono_ns",
+        "present": true,
+        "measurement": "REPORTED",
+        "value": 375367046898253
+      },
+      "certificate_not_after_ns": {
+        "source_path": "/root_control/default_ca_control/owner/not_after_ns",
+        "present": true,
+        "measurement": "REPORTED",
+        "value": 1827177029000000000
+      },
+      "inflight_cancel": {
+        "source_path": "/root_control/default_ca_control/inflight_cancel",
+        "present": true,
+        "measurement": "REPORTED",
+        "value": {
+          "control": {
+            "actual_worker_socket": {
+              "observed_mono_ns": 375325433395266,
+              "original_deadline_ns": 375329908692545,
+              "socket_fd": 3,
+              "socket_inode": 3334901,
+              "worker_pid": 7169,
+              "worker_start_ticks": 37532491
+            },
+            "observations": {
+              "events": [
+                {
+                  "event": "worker_launch_entered",
+                  "mono_ns": 375324909024702
+                },
+                {
+                  "event": "worker_fork_returned_upper",
+                  "mono_ns": 375324912905244
+                },
+                {
+                  "event": "worker_retirement_requested",
+                  "mono_ns": 375325459540204
+                },
+                {
+                  "event": "worker_reap_drain_fd_complete",
+                  "mono_ns": 375325535083506
+                },
+                {
+                  "event": "owner_close_complete",
+                  "mono_ns": 375325535105559
+                }
+              ],
+              "format": "trader.portal-tls-observations.v1",
+              "recording_failed": false,
+              "unmeasured": [
+                "durable_pair_readback_confirmed",
+                "sealed_bundle_entered",
+                "sealed_bundle_lease_registered",
+                "portal_birth_transfer_entered_upper",
+                "portal_birth_transfer_fd_complete"
+              ]
+            },
+            "owner_cleanup_complete": true,
+            "production_budgets": {
+              "operation_timeout_ns": 5000000000,
+              "retirement_timeout_ns": 1000000000
+            },
+            "root_tls_absent": true,
+            "terminal_mono_ns": 375325846737905,
+            "wait_status": 9,
+            "worker_reaped_sigkill": true
+          },
+          "issuer_continue": {
+            "issuer_pid": 7133,
+            "observed_mono_ns": 375325933216173,
+            "signal": 18
+          },
+          "issuer_stop": {
+            "issuer_pid": 7133,
+            "observed_mono_ns": 375324104879390,
+            "signal": 19
+          }
+        }
+      },
+      "worker_socket": {
+        "source_path": "/root_control/default_ca_control/inflight_cancel/control/actual_worker_socket",
+        "present": true,
+        "measurement": "REPORTED",
+        "value": {
+          "observed_mono_ns": 375325433395266,
+          "original_deadline_ns": 375329908692545,
+          "socket_fd": 3,
+          "socket_inode": 3334901,
+          "worker_pid": 7169,
+          "worker_start_ticks": 37532491
+        }
+      },
+      "cancel_terminal_mono_ns": {
+        "source_path": "/root_control/default_ca_control/inflight_cancel/control/terminal_mono_ns",
+        "present": true,
+        "measurement": "REPORTED",
+        "value": 375325846737905
+      },
+      "issuer_stop": {
+        "source_path": "/root_control/default_ca_control/inflight_cancel/issuer_stop",
+        "present": true,
+        "measurement": "REPORTED",
+        "value": {
+          "issuer_pid": 7133,
+          "observed_mono_ns": 375324104879390,
+          "signal": 19
+        }
+      },
+      "issuer_continue": {
+        "source_path": "/root_control/default_ca_control/inflight_cancel/issuer_continue",
+        "present": true,
+        "measurement": "REPORTED",
+        "value": {
+          "issuer_pid": 7133,
+          "observed_mono_ns": 375325933216173,
+          "signal": 18
+        }
+      },
+      "actual_target_caps": {
+        "source_path": "/root_control/default_ca_control/caps",
+        "present": true,
+        "measurement": "REPORTED",
+        "value": {
+          "CapBnd": 274877906943,
+          "CapEff": 274877906943,
+          "CapPrm": 274877906943
+        }
+      }
+    },
+    "derived_ns": {
+      "owner_watch_span": {
+        "source_paths": [
+          "/root_control/default_ca_control/owner/started_mono_ns",
+          "/root_control/default_ca_control/owner/terminal_mono_ns"
+        ],
+        "measurement": "DERIVED_FROM_REPORTED_NS",
+        "value": 40321478192,
+        "meaning": "Whole Root fixture watch span including setup/services/restart/stop; not TLS issuance latency."
+      },
+      "socket_observation_to_cancel_terminal": {
+        "source_paths": [
+          "/root_control/default_ca_control/inflight_cancel/control/actual_worker_socket/observed_mono_ns",
+          "/root_control/default_ca_control/inflight_cancel/control/terminal_mono_ns"
+        ],
+        "measurement": "DERIVED_FROM_REPORTED_NS",
+        "value": 413342639,
+        "meaning": "Same Root owner: connected-worker observation to its cancellation-report sample."
+      },
+      "original_job_horizon_remaining_at_socket_observation": {
+        "source_paths": [
+          "/root_control/default_ca_control/inflight_cancel/control/actual_worker_socket/observed_mono_ns",
+          "/root_control/default_ca_control/inflight_cancel/control/actual_worker_socket/original_deadline_ns"
+        ],
+        "measurement": "DERIVED_FROM_REPORTED_NS",
+        "value": 4475297279,
+        "meaning": "Original absolute job horizon minus the actual socket-read clock; not elapsed latency."
+      },
+      "issuer_stop_to_continue_observation": {
+        "source_paths": [
+          "/root_control/default_ca_control/inflight_cancel/issuer_stop/observed_mono_ns",
+          "/root_control/default_ca_control/inflight_cancel/issuer_continue/observed_mono_ns"
+        ],
+        "measurement": "DERIVED_FROM_REPORTED_NS",
+        "value": 1828336783,
+        "meaning": "Same parent fixture: observed issuer stop to observed issuer continue."
+      }
+    },
+    "original_step_seconds": {
+      "snapshot": {
+        "source_path": "/steps/snapshot/seconds",
+        "present": false,
+        "measurement": "UNMEASURED",
+        "value": "UNMEASURED"
+      },
+      "root-control": {
+        "source_path": "/steps/root-control/seconds",
+        "present": false,
+        "measurement": "UNMEASURED",
+        "value": "UNMEASURED"
+      },
+      "snapshot-after": {
+        "source_path": "/steps/snapshot-after/seconds",
+        "present": false,
+        "measurement": "UNMEASURED",
+        "value": "UNMEASURED"
+      }
+    },
+    "preconditions_raw": {
+      "precondition_census": {
+        "source_path": "/precondition_census",
+        "present": false,
+        "measurement": "UNMEASURED",
+        "value": "UNMEASURED"
+      },
+      "precondition_census_before_mkrun": {
+        "source_path": "/precondition_census_before_mkrun",
+        "present": false,
+        "measurement": "UNMEASURED",
+        "value": "UNMEASURED"
+      },
+      "precondition_census_comparison": {
+        "source_path": "/precondition_census_comparison",
+        "present": false,
+        "measurement": "UNMEASURED",
+        "value": "UNMEASURED"
+      }
+    },
+    "target_load": {
+      "measurement": "UNMEASURED",
+      "value": "UNMEASURED",
+      "source_paths": [],
+      "reason": "Original84e3 core-trade-portal summary emits no load sample; external observations stay separate."
+    },
+    "source17": {
+      "owner_observations": {
+        "source_path": "/root_control/default_ca_control/owner/observations",
+        "present": true,
+        "measurement": "REPORTED",
+        "value": {
+          "events": [
+            {
+              "event": "worker_launch_entered",
+              "mono_ns": 375326728165546
+            },
+            {
+              "event": "worker_fork_returned_upper",
+              "mono_ns": 375326731952916
+            },
+            {
+              "event": "worker_reap_drain_fd_complete",
+              "mono_ns": 375327842859760
+            },
+            {
+              "event": "durable_pair_readback_confirmed",
+              "mono_ns": 375328155053209
+            },
+            {
+              "event": "sealed_bundle_entered",
+              "mono_ns": 375356735291922
+            },
+            {
+              "event": "sealed_bundle_lease_registered",
+              "mono_ns": 375356740670853
+            },
+            {
+              "event": "portal_birth_transfer_entered_upper",
+              "mono_ns": 375356744541488
+            },
+            {
+              "event": "portal_birth_transfer_fd_complete",
+              "mono_ns": 375356744595954
+            },
+            {
+              "event": "sealed_bundle_entered",
+              "mono_ns": 375361885070369
+            },
+            {
+              "event": "sealed_bundle_lease_registered",
+              "mono_ns": 375361890751004
+            },
+            {
+              "event": "portal_birth_transfer_entered_upper",
+              "mono_ns": 375361894346642
+            },
+            {
+              "event": "portal_birth_transfer_fd_complete",
+              "mono_ns": 375361894394908
+            },
+            {
+              "event": "owner_close_complete",
+              "mono_ns": 375366901897440
+            },
+            {
+              "event": "owner_close_complete",
+              "mono_ns": 375367026990399
+            },
+            {
+              "event": "owner_close_complete",
+              "mono_ns": 375367036967866
+            }
+          ],
+          "format": "trader.portal-tls-observations.v1",
+          "recording_failed": false,
+          "unmeasured": [
+            "worker_retirement_requested"
+          ]
+        }
+      },
+      "cancel_observations": {
+        "source_path": "/root_control/default_ca_control/inflight_cancel/control/observations",
+        "present": true,
+        "measurement": "REPORTED",
+        "value": {
+          "events": [
+            {
+              "event": "worker_launch_entered",
+              "mono_ns": 375324909024702
+            },
+            {
+              "event": "worker_fork_returned_upper",
+              "mono_ns": 375324912905244
+            },
+            {
+              "event": "worker_retirement_requested",
+              "mono_ns": 375325459540204
+            },
+            {
+              "event": "worker_reap_drain_fd_complete",
+              "mono_ns": 375325535083506
+            },
+            {
+              "event": "owner_close_complete",
+              "mono_ns": 375325535105559
+            }
+          ],
+          "format": "trader.portal-tls-observations.v1",
+          "recording_failed": false,
+          "unmeasured": [
+            "durable_pair_readback_confirmed",
+            "sealed_bundle_entered",
+            "sealed_bundle_lease_registered",
+            "portal_birth_transfer_entered_upper",
+            "portal_birth_transfer_fd_complete"
+          ]
+        }
+      },
+      "production_budgets": {
+        "source_path": "/root_control/default_ca_control/production_budgets",
+        "present": true,
+        "measurement": "REPORTED",
+        "value": {
+          "operation_timeout_ns": 5000000000,
+          "retirement_timeout_ns": 1000000000
+        }
+      },
+      "owner_production_budgets": {
+        "source_path": "/root_control/default_ca_control/owner/production_budgets",
+        "present": true,
+        "measurement": "REPORTED",
+        "value": {
+          "operation_timeout_ns": 5000000000,
+          "retirement_timeout_ns": 1000000000
+        }
+      },
+      "cancel_production_budgets": {
+        "source_path": "/root_control/default_ca_control/inflight_cancel/control/production_budgets",
+        "present": true,
+        "measurement": "REPORTED",
+        "value": {
+          "operation_timeout_ns": 5000000000,
+          "retirement_timeout_ns": 1000000000
+        }
+      },
+      "isolated_duration": "UNMEASURED_NOT_DERIVED_FROM_OWNER_WATCH",
+      "limits": [
+        "Readback confirmation follows worker reap/drain/FD retirement, not exact child fsync.",
+        "Portal transfer entry is an after-fork upper endpoint, not exact birth.",
+        "recording_failed or missing endpoints remain unmeasured; overhead is unisolated."
+      ]
+    }
+  },
+  "router_load_association": {
+    "label": "DIAG-P6-CORE-PORTAL-1D414-TEST-20261126",
+    "source": "same original LoadOwner publicread observations; no per-event/peak/causal inference",
+    "files": {
+      "load-memory-before.json": "dfa08aaf1b4694b991018112029c960b688cd6e3ce07d60f059ab52a78693ad2",
+      "load-memory-during.json": "cca648f1e529dd9cef57adfb8baaf6934d3489d84a88b4bb3c6cb591ee3e0379"
+    }
+  },
+  "no_new_measurements_or_test_replay": true
+}

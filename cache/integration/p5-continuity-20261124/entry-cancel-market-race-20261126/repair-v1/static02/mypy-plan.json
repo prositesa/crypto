@@ -1,0 +1,44 @@
+{
+  "base": "b13c6bedfc8d3365bee8bbddc3d10d3e26aacdba",
+  "static_only": true,
+  "src_archive_sha256": "7b92737c274150e7e22a7cd98edbfd9e4b6125b8d8215dbe3a9f306533131950",
+  "pyproject_sha256": "ce02eb06e15eae0fc13ccdeddf2e5b074dcd758a3b50f54a63b60c698d5673fe",
+  "args": [
+    "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+    "-m",
+    "mypy",
+    "--strict",
+    "--show-traceback",
+    "--cache-dir",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\pregate-cache\\mypy-p5-cancel-market-race-mhe861dx",
+    "src/trader/risk/native_paper.py",
+    "src/trader/sys/service/paper_execution.py",
+    "src/trader/adapters/paper/market.py"
+  ],
+  "cwd": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-entry-cancel-market-race-20261126\\repair-v1\\static02\\exact-base-static-source",
+  "files": [
+    {
+      "path": "src/trader/risk/native_paper.py",
+      "AST": true,
+      "format_exit": 0,
+      "Ruff_exit": 0,
+      "sha256": "f294403c478502bceee5e517936e5a4e8480afd6fd36b282759005da3a498780",
+      "reused_from": "static01: byte-identical input"
+    },
+    {
+      "path": "src/trader/sys/service/paper_execution.py",
+      "AST": true,
+      "format_exit": 0,
+      "Ruff_exit": 0,
+      "sha256": "7bc36ce3e692f371e09196024e4fe20ab0a7e2e20002366bf02a7594d0edbe95",
+      "reused_from": "static01: byte-identical input"
+    },
+    {
+      "path": "src/trader/adapters/paper/market.py",
+      "AST": true,
+      "format_exit": 0,
+      "Ruff_exit": 0,
+      "sha256": "4dd3d66b19d7815beb20afb4ddeaec17c2931bcf925a9d95a388df50cad734e5"
+    }
+  ]
+}

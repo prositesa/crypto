@@ -1,0 +1,294 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/sim/test_campaign_rc.py::test_rc_ft28_external_depth_gap_refuses_entry_without_any_dispatch tests/sim/test_campaign_ex.py::test_ex_t18_closed_market_gate_cancels_own_resting_entry_by_id
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+______ test_rc_ft28_external_depth_gap_refuses_entry_without_any_dispatch ______
+tests/sim/test_campaign_rc.py:113: in test_rc_ft28_external_depth_gap_refuses_entry_without_any_dispatch
+    asyncio.run(scenario())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/sim/test_campaign_rc.py:78: in scenario
+    async with started(actual.initial, monkeypatch, exchange=actual.exchange) as case:
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:221: in __aexit__
+    await anext(self.gen)
+tests/sim/campaign_support.py:180: in started
+    async with full_cases._default_runtime(initial, monkeypatch) as (bootstrap, _public):
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:221: in __aexit__
+    await anext(self.gen)
+tests/unit/service/test_default_paper_full_path.py:170: in _default_runtime
+    await context.__aexit__(None, None, None)
+/usr/local/lib/python3.14/contextlib.py:221: in __aexit__
+    await anext(self.gen)
+src/trader/sys/service/execution_bootstrap.py:721: in runtime
+    await self.reap()
+src/trader/sys/service/execution_bootstrap.py:880: in reap
+    await asyncio.shield(self._reaping)
+src/trader/sys/service/execution_bootstrap.py:846: in _reap
+    cancelled_start = await self._retire_paper()
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/execution_bootstrap.py:458: in _retire_paper
+    await asyncio.shield(self._paper_close)
+src/trader/sys/service/paper_service.py:512: in close
+    await asyncio.shield(self._retirement)
+src/trader/sys/service/paper_service.py:499: in _close
+    raise errors[0]
+src/trader/sys/service/paper_execution.py:436: in _market_events
+    await self._observe_market(self._clock.monotonic_ns() + self._wait_ns)
+src/trader/sys/service/paper_execution.py:456: in _observe_market
+    result = await self._financial.observe_flat_market(
+src/trader/sys/service/paper_financial_source.py:2212: in observe_flat_market
+    return await self._observe_market(runtime, deadline_ns=deadline_ns, route="FLAT")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_financial_source.py:2293: in _observe_market
+    raise outcome.error
+src/trader/sys/service/paper_financial_source.py:2525: in _run_market
+    outcome.value = await operation.binding.venue.refresh()
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/adapters/paper/venue.py:744: in refresh
+    cores, records = self._prepare(before, clock, plan)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/adapters/paper/venue.py:684: in _prepare
+    observation = self.market.observation(
+src/trader/adapters/paper/market.py:62: in observation
+    raise ValueError("exact listing snapshot and book are required")
+E   ValueError: exact listing snapshot and book are required
+________ test_ex_t18_closed_market_gate_cancels_own_resting_entry_by_id ________
+src/trader/sys/service/paper_service.py:608: in _close_service_execution
+    errors.extend(await execution.drain())
+                  ^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_execution.py:616: in drain
+    return await asyncio.shield(closing)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_execution.py:649: in _close
+    self._admission.close()
+src/trader/sys/service/paper_entry.py:148: in close
+    _owner(self)
+src/trader/sys/service/paper_entry.py:155: in _owner
+    owner = _venue_handoff_owner(admission)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_entry.py:166: in _venue_handoff_owner
+    if owner.runtime.require_started_repository() is not owner.repository:
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_runtime.py:218: in require_started_repository
+    self.require_current_metadata()
+src/trader/sys/service/paper_runtime.py:187: in require_current_metadata
+    raise RuntimeError("PAPER_RUNTIME_LIFETIME_CHANGED")
+E   RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED
+
+The above exception was the direct cause of the following exception:
+Traceback (most recent call last):
+  File "/work/src/trader/sys/service/paper_service.py", line 608, in _close_service_execution
+    errors.extend(await execution.drain())
+                  ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/src/trader/sys/service/paper_execution.py", line 616, in drain
+    return await asyncio.shield(closing)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/src/trader/sys/service/paper_execution.py", line 649, in _close
+    self._admission.close()
+    ~~~~~~~~~~~~~~~~~~~~~^^
+  File "/work/src/trader/sys/service/paper_entry.py", line 148, in close
+    _owner(self)
+    ~~~~~~^^^^^^
+  File "/work/src/trader/sys/service/paper_entry.py", line 155, in _owner
+    owner = _venue_handoff_owner(admission)
+  File "/work/src/trader/sys/service/paper_entry.py", line 166, in _venue_handoff_owner
+    if owner.runtime.require_started_repository() is not owner.repository:
+       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/work/src/trader/sys/service/paper_runtime.py", line 218, in require_started_repository
+    self.require_current_metadata()
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/work/src/trader/sys/service/paper_runtime.py", line 187, in require_current_metadata
+    raise RuntimeError("PAPER_RUNTIME_LIFETIME_CHANGED")
+RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED
+
+The above exception was the direct cause of the following exception:
+
+  + Exception Group Traceback (most recent call last):
+  |   File "/work/tests/sim/test_campaign_ex.py", line 100, in test_ex_t18_closed_market_gate_cancels_own_resting_entry_by_id
+  |     asyncio.run(scenario())
+  |     ~~~~~~~~~~~^^^^^^^^^^^^
+  |   File "/usr/local/lib/python3.14/asyncio/runners.py", line 205, in run
+  |     return runner.run(main)
+  |            ~~~~~~~~~~^^^^^^
+  |   File "/usr/local/lib/python3.14/asyncio/runners.py", line 128, in run
+  |     return self._loop.run_until_complete(task)
+  |            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  |   File "/usr/local/lib/python3.14/asyncio/base_events.py", line 720, in run_until_complete
+  |     return future.result()
+  |            ~~~~~~~~~~~~~^^
+  |   File "/work/tests/sim/test_campaign_ex.py", line 67, in scenario
+  |     async with started(actual.initial, monkeypatch, exchange=actual.exchange) as case:
+  |                ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/usr/local/lib/python3.14/contextlib.py", line 235, in __aexit__
+  |     await self.gen.athrow(value)
+  |   File "/work/tests/sim/campaign_support.py", line 180, in started
+  |     async with full_cases._default_runtime(initial, monkeypatch) as (bootstrap, _public):
+  |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/usr/local/lib/python3.14/contextlib.py", line 235, in __aexit__
+  |     await self.gen.athrow(value)
+  |   File "/work/tests/unit/service/test_default_paper_full_path.py", line 170, in _default_runtime
+  |     await context.__aexit__(None, None, None)
+  |   File "/usr/local/lib/python3.14/contextlib.py", line 221, in __aexit__
+  |     await anext(self.gen)
+  |   File "/work/src/trader/sys/service/execution_bootstrap.py", line 721, in runtime
+  |     await self.reap()
+  |   File "/work/src/trader/sys/service/execution_bootstrap.py", line 880, in reap
+  |     await asyncio.shield(self._reaping)
+  |   File "/work/src/trader/sys/service/execution_bootstrap.py", line 846, in _reap
+  |     cancelled_start = await self._retire_paper()
+  |                       ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/work/src/trader/sys/service/execution_bootstrap.py", line 458, in _retire_paper
+  |     await asyncio.shield(self._paper_close)
+  |   File "/work/src/trader/sys/service/paper_service.py", line 512, in close
+  |     await asyncio.shield(self._retirement)
+  |   File "/work/src/trader/sys/service/paper_service.py", line 468, in _close
+  |     await _close_service_execution(self, errors)
+  |   File "/work/src/trader/sys/service/paper_service.py", line 611, in _close_service_execution
+  |     raise BaseExceptionGroup("PAPER execution retirement unconfirmed", errors) from failure
+  | ExceptionGroup: PAPER execution retirement unconfirmed (1 sub-exception)
+  +-+---------------- 1 ----------------
+    | Traceback (most recent call last):
+    |   File "/work/src/trader/sys/service/paper_service.py", line 608, in _close_service_execution
+    |     errors.extend(await execution.drain())
+    |                   ^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/work/src/trader/sys/service/paper_execution.py", line 616, in drain
+    |     return await asyncio.shield(closing)
+    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/work/src/trader/sys/service/paper_execution.py", line 649, in _close
+    |     self._admission.close()
+    |     ~~~~~~~~~~~~~~~~~~~~~^^
+    |   File "/work/src/trader/sys/service/paper_entry.py", line 148, in close
+    |     _owner(self)
+    |     ~~~~~~^^^^^^
+    |   File "/work/src/trader/sys/service/paper_entry.py", line 155, in _owner
+    |     owner = _venue_handoff_owner(admission)
+    |   File "/work/src/trader/sys/service/paper_entry.py", line 166, in _venue_handoff_owner
+    |     if owner.runtime.require_started_repository() is not owner.repository:
+    |        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+    |   File "/work/src/trader/sys/service/paper_runtime.py", line 218, in require_started_repository
+    |     self.require_current_metadata()
+    |     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+    |   File "/work/src/trader/sys/service/paper_runtime.py", line 187, in require_current_metadata
+    |     raise RuntimeError("PAPER_RUNTIME_LIFETIME_CHANGED")
+    | RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED
+    +------------------------------------
+----------------------------- Captured stderr call -----------------------------
+Traceback (most recent call last):
+  File "/work/tests/sim/campaign_support.py", line 476, in wait_entry_canceled
+    await events.get()
+  File "/work/src/trader/marketdata/events.py", line 207, in get
+    return await self._feed.get()
+           ^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/src/trader/marketdata/feeds.py", line 291, in get
+    await waiter
+asyncio.exceptions.CancelledError
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/work/tests/sim/campaign_support.py", line 190, in started
+    yield Campaign(initial, bootstrap, service, execution, runtime)
+  File "/work/tests/sim/test_campaign_ex.py", line 74, in scenario
+    await wait_entry_canceled(case, entry, events, deadline)
+  File "/work/tests/sim/campaign_support.py", line 467, in wait_entry_canceled
+    async with asyncio.timeout((deadline_ns - clock.monotonic_ns()) / NS_PER_S):
+               ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/asyncio/timeouts.py", line 115, in __aexit__
+    raise TimeoutError from exc_val
+TimeoutError
+Traceback (most recent call last):
+  File "/work/src/trader/sys/service/paper_execution.py", line 436, in _market_events
+    await self._observe_market(self._clock.monotonic_ns() + self._wait_ns)
+  File "/work/src/trader/sys/service/paper_execution.py", line 446, in _observe_market
+    await paper_entry_cancel.cancel_closed_entries(
+        self._records, self._financial, self._hub, deadline_ns=deadline_ns
+    )
+  File "/work/src/trader/sys/service/paper_entry_cancel.py", line 167, in cancel_closed_entries
+    await _cancel_one(stage)
+  File "/work/src/trader/sys/service/paper_entry_cancel.py", line 179, in _cancel_one
+    await engine.submit_system(
+    ...<7 lines>...
+    )
+  File "/work/src/trader/execution/engine.py", line 1279, in submit_system
+    return await self._submit_system(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<7 lines>...
+    )
+    ^
+  File "/work/src/trader/execution/engine.py", line 1350, in _submit_system
+    await self._system.reserve_async(record, deadline_ns=deadline_ns)
+  File "/work/src/trader/sys/service/paper_order_records.py", line 599, in reserve_async
+    await actor.reserve_async(record, deadline_ns=deadline_ns)
+  File "/work/src/trader/sys/service/paper_order_records.py", line 313, in reserve_async
+    if not await owner.repository.commit_system_async(capture):
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/src/trader/risk/native_paper.py", line 4163, in commit_system_async
+    result = await publisher._publish(work)  # noqa: SLF001 -- Original retained publication worker and physical reaper.
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/src/trader/sys/service/paper_runtime.py", line 567, in _publish
+    result = await self._observe(
+             ^^^^^^^^^^^^^^^^^^^^
+    ...<7 lines>...
+    )
+    ^
+  File "/work/src/trader/sys/service/paper_runtime.py", line 479, in _observe
+    raise outcome.error  # noqa: TRY301 -- Keep original exception and owned failure/retirement boundary.
+    ^^^^^^^^^^^^^^^^^^^
+  File "/work/src/trader/sys/service/paper_runtime.py", line 552, in _run
+    return _Outcome(value=operation())
+                          ~~~~~~~~~^^
+  File "/work/src/trader/sys/service/paper_runtime.py", line 568, in <lambda>
+    lambda: backend.publish(work),
+            ~~~~~~~~~~~~~~~^^^^^^
+  File "/work/src/trader/risk/native_paper.py", line 2668, in publish
+    result = self._publish(work)
+  File "/work/src/trader/store/repos/paper.py", line 2198, in _publish_native_decision
+    system_result = self._publish_native_system(work)
+  File "/work/src/trader/store/repos/paper.py", line 2174, in _publish_native_system
+    result = owner.call(_native_system_context(_in_job_scope(publish)))
+  File "/work/src/trader/store/writer_thread.py", line 323, in call
+    return future.result(timeout=None if wait_timeout_ms is None else wait_timeout_ms / 1000)
+           ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/concurrent/futures/_base.py", line 454, in result
+    return self.__get_result()
+           ~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.14/concurrent/futures/_base.py", line 396, in __get_result
+    raise self._exception
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 86, in run
+    result = ctx.run(self.task)
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 73, in run
+    return fn(*args, **kwargs)
+  File "/work/src/trader/store/writer_thread.py", line 146, in _admitted_work
+    return self._work(operation)
+           ~~~~~~~~~~^^^^^^^^^^^
+  File "/work/src/trader/store/writer_thread.py", line 127, in _work
+    return operation(self._writer)
+  File "/work/src/trader/store/repos/paper.py", line 4470, in <lambda>
+    return lambda writer: context.run(publish, writer)
+                          ~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/work/src/trader/store/repos/paper.py", line 233, in job
+    return read(writer)
+  File "/work/src/trader/store/repos/paper.py", line 2045, in publish
+    raise RepositoryConflictError("PAPER_SYSTEM_ORIGINAL_CALCULATION_CHANGED")
+trader.store.repos.base.RepositoryConflictError: PAPER_SYSTEM_ORIGINAL_CALCULATION_CHANGED
+=========================== short test summary info ============================
+FAILED tests/sim/test_campaign_rc.py::test_rc_ft28_external_depth_gap_refuses_entry_without_any_dispatch
+FAILED tests/sim/test_campaign_ex.py::test_ex_t18_closed_market_gate_cancels_own_resting_entry_by_id
+2 failed in 66.51s (0:01:06)
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-25T21:06:52.696866+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 335480, "steps": {"snapshot": {"exit": 0, "seconds": 84.3, "tail": "{\"files\": 2729, \"directories\": 206, \"skipped\": 0}", "files": 2729, "directories": 206, "skipped": 0}, "install": {"exit": 0, "seconds": 2.0, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 68.9, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 2}, "deselected": 0, "failures": [{"id": "tests/sim/test_campaign_rc.py::test_rc_ft28_external_depth_gap_refuses_entry_without_any_dispatch", "kind": "failed", "fingerprint": "19edbb597a4a85af6d445feb22ad2b5571c5ea2b1921ea80ee753c2df5f315a5", "lines": ["E   ValueError: exact listing snapshot and book are required"]}, {"id": "tests/sim/test_campaign_ex.py::test_ex_t18_closed_market_gate_cancels_own_resting_entry_by_id", "kind": "failed", "fingerprint": "a4a149fb15f853295def19e146d1198473c751245d5e15b3085dee4ca2fcac34", "lines": ["E   RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through
+  - failed: tests/sim/test_campaign_rc.py::test_rc_ft28_external_depth_gap_refuses_entry_without_any_dispatch
+  - failed: tests/sim/test_campaign_ex.py::test_ex_t18_closed_market_gate_cancels_own_resting_entry_by_id
+RED DIAG-P5-MISSING-DEPTH-c1c18e-FAILED2-B: pytest-B: 4 finding(s)

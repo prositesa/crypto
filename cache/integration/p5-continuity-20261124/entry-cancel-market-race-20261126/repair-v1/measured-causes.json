@@ -1,0 +1,31 @@
+{
+  "actual_diagnostic": "DIAG-P5-MISSING-DEPTH-c1c18e-FAILED2-B",
+  "stdout": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\DIAG-P5-MISSING-DEPTH-c1c18e-FAILED2-B.stdout.txt",
+    "sha256": "111e809cc29ef703919dbaabc99c80e3185b9543a1b3c7fd9b8835b5fa6ce67e",
+    "characters": 18144,
+    "markers": [
+      {
+        "needle": "ValueError: exact listing snapshot and book are required",
+        "character_start": 3942,
+        "character_end": 3998,
+        "excerpt": " deadline_ns=deadline_ns, route=\"FLAT\")\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/trader/sys/service/paper_financial_source.py:2293: in _observe_market\n    raise outcome.error\nsrc/trader/sys/service/paper_financial_source.py:2525: in _run_market\n    outcome.value = await operation.binding.venue.refresh()\n                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/trader/adapters/paper/venue.py:744: in refresh\n    cores, records = self._prepare(before, clock, plan)\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/trader/adapters/paper/venue.py:684: in _prepare\n    observation = self.market.observation(\nsrc/trader/adapters/paper/market.py:62: in observation\n    raise ValueError(\"exact listing snapshot and book are required\")\nE   ValueError: exact listing snapshot and book are required\n________ test_ex_t18_closed_market_gate_cancels_own_resting_entry_by_id ________\nsrc/trader/sys/service/paper_service.p"
+      },
+      {
+        "needle": "RepositoryConflictError: PAPER_SYSTEM_ORIGINAL_CALCULATION_CHANGED",
+        "character_start": 16277,
+        "character_end": 16343,
+        "excerpt": "ile \"/usr/local/lib/python3.14/concurrent/futures/thread.py\", line 73, in run\n    return fn(*args, **kwargs)\n  File \"/work/src/trader/store/writer_thread.py\", line 146, in _admitted_work\n    return self._work(operation)\n           ~~~~~~~~~~^^^^^^^^^^^\n  File \"/work/src/trader/store/writer_thread.py\", line 127, in _work\n    return operation(self._writer)\n  File \"/work/src/trader/store/repos/paper.py\", line 4470, in <lambda>\n    return lambda writer: context.run(publish, writer)\n                          ~~~~~~~~~~~^^^^^^^^^^^^^^^^^\n  File \"/work/src/trader/store/repos/paper.py\", line 233, in job\n    return read(writer)\n  File \"/work/src/trader/store/repos/paper.py\", line 2045, in publish\n    raise RepositoryConflictError(\"PAPER_SYSTEM_ORIGINAL_CALCULATION_CHANGED\")\ntrader.store.repos.base.RepositoryConflictError: PAPER_SYSTEM_ORIGINAL_CALCULATION_CHANGED\n=========================== short test summary info ============================\nFAILED tests/sim/test_campaign_rc.py::"
+      }
+    ]
+  },
+  "archive_sha256": "9f32a4a98094324bab92aef1422fb6c4878d413837bed4867e13f32b3f286fc6",
+  "EX18": "Original retained producer error is Store PAPER_SYSTEM_ORIGINAL_CALCULATION_CHANGED. New cancel calculation validated parsed record equality, but returned its fresh parsed object; original physical Publisher requires the actual captured record. Return that same actual record after unchanged validation.",
+  "RC28": "Scenario assertions reach the end, but the whole case is RED: actual book can disappear across genuine observation awaits after the early Hub gate read. At the original PaperMarket read classify only absent listing/book as ordinary typed unavailable; preserve present listing mismatch and every other schema, clock, stale, verdict and lineage error.",
+  "handling": "Original event unavailable path stores the same actual typed error and keeps the task live. No fake frame/clock/freshness/coordinate, no blanket ValueError catch; original worker retirement/barriers remain unchanged.",
+  "decisions": [
+    "D-P5-ENTRY-CANCEL-ORIGINAL-RECORD-20261126",
+    "D-P5-MARKET-ABSENCE-AT-READ-20261126"
+  ],
+  "runtime_by_author": "UNRUN; Root owns only-failed2 diagnostic, original full gates and SAME review."
+}

@@ -1,0 +1,265 @@
+--- a/src/trader/sys/service/paper_entry_cancel.py
++++ b/src/trader/sys/service/paper_entry_cancel.py
+@@ -11,7 +11,7 @@
+ import asyncio
+ import weakref
+ from contextlib import AsyncExitStack
+-from dataclasses import dataclass
++from dataclasses import dataclass, field
+ from hashlib import sha256
+ from typing import TYPE_CHECKING, cast
+ 
+@@ -57,8 +57,9 @@
+     initial: OrderRecord
+     request: CancelRequest
+     deadline_ns: int
++    captures: set[_NativePaperSystemInput] = field(default_factory=set)
++    finished: weakref.WeakSet[_NativePaperSystemInput] = field(default_factory=weakref.WeakSet)
+     operation: _EconomicOperation | None = None
+-    outcome_data: tuple[str, str, int, str] | None = None
+     revoked: bool = False
+ 
+ 
+@@ -187,7 +188,7 @@
+         )
+         operation = stage.operation
+         if operation is not None and operation.phase.physical is not None:
+-            actor.enter_entry_cancel_outcome(engine)
++            actor.enter_system(engine)
+             try:
+                 record = actor.record(cancel_key)
+                 if record is None:
+@@ -203,8 +204,8 @@
+             from trader.sys.service.paper_protection import _join_market_retirement  # noqa: PLC0415 -- Reuse original physical loan-return behavior, not a new deadline.
+ 
+             await _join_market_retirement(cast("asyncio.Task[None]", operation.phase.task))
+-        if _pending_system_work(stage):
+-            stage.revoked = True  # Retain only a real native Work's outstanding lifetime.
++        if stage.captures:
++            stage.revoked = True  # Keep real outstanding Work custody rather than discard it.
+         else:
+             owner.state.entry_cancels.pop(task, None)
+ 
+@@ -267,7 +268,7 @@
+         }
+     ).decode("ascii")
+     native_entry_cancel_data(origin)
+-    return _NativePaperSystemInput(
++    captured = _NativePaperSystemInput(
+         owner.repository,
+         weakref.ref(actor),
+         weakref.ref(engine),
+@@ -282,6 +283,8 @@
+         stage.operation if phase is NativePaperSystemPhase.PROTECTION_OUTCOME else None,
+         bound,
+     )
++    stage.captures.add(captured)
++    return captured
+ 
+ 
+ def capture_current(captured: _NativePaperSystemInput, *, caller: bool, current: bool) -> None:
+@@ -293,8 +296,7 @@
+     stage = owner.state.entry_cancels.get(task)
+     if (
+         stage is None
+-        or stage.actor is not actual
+-        or stage.task is not task
++        or captured not in stage.captures
+         or owner.repository is not captured.repository
+         or (caller and asyncio.current_task() is not task)
+     ):
+@@ -312,71 +314,27 @@
+             raise InvalidCommit("PAPER_ENTRY_CANCEL_CURRENT_CAPTURE_CHANGED")
+ 
+ 
+-def _pending_system_work(
+-    stage: EntryCancelStage, *, retiring: _NativePaperSystemInput | None = None
+-) -> bool:
+-    """Actual native Work custody only; a request DTO never counts as pending work."""
+-    for work in stage.actor._owner.repository._works:
+-        captured = work._capture.system
+-        if (
+-            isinstance(captured, _NativePaperSystemInput)
+-            and captured is not retiring
+-            and captured.actor() is stage.actor
+-            and captured.task() is stage.task
+-            and captured.record.key.purpose is DispatchPurpose.CANCEL_ENTRY
+-        ):
+-            return True
+-    return False
+-
+-
+ def finish_capture(captured: _NativePaperSystemInput) -> None:
+-    """Cleanup after the original native physical retirement; grants no completion.
+-
+-    The native publisher/backend already reaped and retired this Work before
+-    invoking the actor's finish callback. Its actual repository Work row remains
+-    until the caller returns. No DTO issuance or idempotence registry is needed.
+-    """
+     actor, task = captured.actor(), captured.task()
+     if actor is None or task is None:
+-        return
+-    owner = cast("NativePaperOrderRecords", actor)._owner
+-    stage = owner.state.entry_cancels.get(task)
+-    if stage is not None and stage.revoked and not _pending_system_work(stage, retiring=captured):
+-        owner.state.entry_cancels.pop(task, None)
+-
+-
+-def retain_outcome(operation: _EconomicOperation) -> None:
+-    """Copy actual immutable FULL facts before original physical retirement."""
+-    from trader.store.repos.paper import PaperRepository, _NativeEconomicCommit  # noqa: PLC0415 -- Same physical commit verifier used by the existing reducing producer.
+-    from trader.store.repos.paper_risk import PaperRiskPublication  # noqa: PLC0415 -- Actual original verified publication DATA.
+-
+-    stage = operation.entry_cancel
+-    paper = operation.binding.owners.binding.paper()
+-    if stage is None or stage.operation is not operation or paper is None:
+-        raise InvalidCommit("PAPER_ENTRY_CANCEL_ORIGINAL_OUTCOME_OPERATION_REQUIRED")
+-    physical = operation.phase.physical
+-    PaperRepository.verify_economic_commit(paper, physical)
+-    if not isinstance(physical, _NativeEconomicCommit):
+-        raise InvalidCommit("PAPER_ENTRY_CANCEL_ACTUAL_RECEIPT_REQUIRED")
+-    publication = physical.publication
+-    if not isinstance(publication, PaperRiskPublication):
+-        raise InvalidCommit("PAPER_ENTRY_CANCEL_ACTUAL_PUBLICATION_REQUIRED")
+-    saved = physical.full.saved
+-    check_core_data(operation, saved.transition)
+-    stage.outcome_data = (
+-        publication.event_id,
+-        saved.event_id,
+-        saved.sequence,
+-        sha256(encode_transition(saved.transition)).hexdigest(),
+-    )
++        raise InvalidCommit("PAPER_ENTRY_CANCEL_FINISH_OWNER_REQUIRED")
++    stage = _owner(cast("NativePaperOrderRecords", actor)).state.entry_cancels.get(task)
++    if stage is None:
++        raise InvalidCommit("PAPER_ENTRY_CANCEL_FINISH_STAGE_REQUIRED")
++    if captured not in stage.finished:
++        capture_current(captured, caller=False, current=False)
++        stage.captures.remove(captured)
++        stage.finished.add(captured)
+ 
+ 
+ def _outcome(stage: EntryCancelStage) -> str:
+-    from trader.sys.service import paper_financial_source as financial  # noqa: PLC0415 -- Actual retained Task result, including a failed terminal QUERY.
++    from trader.store.repos.paper import PaperRepository  # noqa: PLC0415 -- Existing physical receipt verifier, never a new receipt type.
+ 
+     operation = stage.operation
+     if operation is None or not operation.phase.reaped or not operation.phase.installed:
+         raise InvalidCommit("PAPER_ENTRY_CANCEL_ACTUAL_REAPED_FULL_REQUIRED")
++    from trader.sys.service import paper_financial_source as financial  # noqa: PLC0415 -- Actual retained Task result, including a failed terminal QUERY.
++
+     retained = operation.phase.task
+     if retained is None or not retained.done() or retained.cancelled():
+         raise InvalidCommit("PAPER_ENTRY_CANCEL_PHYSICAL_RESULT_STILL_OWED")
+@@ -385,30 +343,34 @@
+         raise InvalidCommit("PAPER_ENTRY_CANCEL_ORIGINAL_WORK_RESULT_REQUIRED")
+     if completed.error is not None:
+         raise completed.error
+-    facts = stage.outcome_data
+-    if facts is None:
+-        raise InvalidCommit("PAPER_ENTRY_CANCEL_ORIGINAL_VERIFIED_FULL_FACTS_REQUIRED")
++    physical = operation.phase.physical
++    paper = operation.binding.owners.binding.paper()
++    if paper is None:
++        raise InvalidCommit("PAPER_ENTRY_CANCEL_ORIGINAL_STORE_REQUIRED")
++    PaperRepository.verify_economic_commit(paper, physical)
++    # The original verifier above establishes the actual receipt before members.
++    from trader.store.repos.paper import _NativeEconomicCommit  # noqa: PLC0415 -- Original post-FULL receipt, no DATA substitute.
++
++    if not isinstance(physical, _NativeEconomicCommit):
++        raise InvalidCommit("PAPER_ENTRY_CANCEL_ACTUAL_RECEIPT_REQUIRED")
+     order = stage.actor.order(stage.primary.key)
++    saved = physical.full.saved
+     if order is None or order.state is not OrderState.CANCELED or order.cumulative_quantity != 0:
+         raise InvalidCommit("PAPER_ENTRY_CANCEL_REAL_TERMINAL_QUERY_STILL_OWED")
+-    # These are historical DATA copied while the original receipt was live.
+-    # Its registry lifetime is not extended or queried after native retirement.
++    from trader.store.repos.paper_risk import PaperRiskPublication  # noqa: PLC0415 -- Narrow the original verifier's actual publication DATA.
++
++    publication = physical.publication
++    if not isinstance(publication, PaperRiskPublication):
++        raise InvalidCommit("PAPER_ENTRY_CANCEL_ACTUAL_PUBLICATION_REQUIRED")
+     return canonical_bytes(
+         {
+-            "publication_id": facts[0],
+-            "saved_event_id": facts[1],
+-            "saved_sequence": facts[2],
+-            "transition_sha256": facts[3],
++            "publication_id": publication.event_id,
++            "saved_event_id": saved.event_id,
++            "saved_sequence": saved.sequence,
++            "transition_sha256": sha256(encode_transition(saved.transition)).hexdigest(),
+             "primary_order_json": _order_json(order),
+         }
+     ).decode("ascii")
+-
+-
+-def require_outcome_entry(actor: NativePaperOrderRecords, task: asyncio.Task[object]) -> None:
+-    stage = stage_current(actor, task, terminal=True)
+-    _outcome(stage)
+-    if actor.dispatch_state(stage.request.dispatch_key) != "SENT":
+-        raise InvalidCommit("PAPER_ENTRY_CANCEL_ORIGINAL_SENT_OUTCOME_REQUIRED")
+ 
+ 
+ def outcome_json(captured: _NativePaperSystemInput) -> str:
+--- a/src/trader/sys/service/paper_financial_source.py
++++ b/src/trader/sys/service/paper_financial_source.py
+@@ -2711,11 +2711,7 @@
+             approval = known.answer.approval
+         if (
+             approval is None
+-            or (
+-                operation.protection is None
+-                and operation.entry_cancel is None
+-                and clock.now_utc_ns() >= approval.valid_until_utc_ns
+-            )
++            or (operation.protection is None and clock.now_utc_ns() >= approval.valid_until_utc_ns)
+             or clock.monotonic_ns() >= operation.deadline_ns
+         ):
+             raise NativePaperFinancialUnavailableError("PAPER_ECONOMIC_ORIGINAL_APPROVAL_EXPIRED")
+@@ -3989,7 +3985,7 @@
+         operation.binding.primary_results.pop(id(operation))
+         operation.phase.primary = None
+ 
+-    async def _run_economic(  # noqa: C901, PLR0912, PLR0915 -- Keep original physical worker/retirement and distinct terminal cancel outcome together.
++    async def _run_economic(  # noqa: C901, PLR0912 -- Preserve original worker/retirement and add protection outcome.
+         self, operation: _EconomicOperation, ready: asyncio.Event
+     ) -> _EconomicOutcome:
+         await ready.wait()
+@@ -4041,10 +4037,6 @@
+                         await operation.phase.resources.aclose()
+                         operation.phase.resources = None
+                     await self._complete_primary_observed(operation, outcome.value)
+-                if operation.entry_cancel is not None and operation.phase.physical is not None:
+-                    # Genuine terminal QUERY/whole V2 returned, while the original
+-                    # physical receipt still lives. Carry DATA, never its authority.
+-                    paper_entry_cancel.retain_outcome(operation)
+                 if (
+                     PaperRepository.economic_full_pending(paper, operation)
+                     and not operation.phase.installed
+--- a/src/trader/sys/service/paper_order_records.py
++++ b/src/trader/sys/service/paper_order_records.py
+@@ -266,23 +266,6 @@
+             _system_recovery_task(self, owner, task)
+             return
+         _system_stage(self, owner, task)
+-        _enter_task(owner, engine, recovery=False)
+-        owner.state.tasks[task] = replace(owner.state.tasks[task], system=True)
+-
+-    def enter_entry_cancel_outcome(self, engine: ExecEngine) -> None:
+-        """Enter only after the real cancel FULL and original terminal QUERY returned."""
+-        owner = _owned(self)
+-        port = owner.state.system
+-        task = asyncio.current_task()
+-        if (
+-            task is None
+-            or _engine(self, owner) is not engine
+-            or port is None
+-            or cast("object", engine._system) is not port
+-        ):
+-            raise InvalidCommit("PAPER_ENTRY_CANCEL_ORIGINAL_OUTCOME_ENGINE_REQUIRED")
+-        _system_ledger_owner(port)
+-        paper_entry_cancel.require_outcome_entry(self, task)
+         _enter_task(owner, engine, recovery=False)
+         owner.state.tasks[task] = replace(owner.state.tasks[task], system=True)
+ 

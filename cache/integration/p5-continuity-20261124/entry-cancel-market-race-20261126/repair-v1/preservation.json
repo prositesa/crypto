@@ -1,0 +1,26 @@
+[
+  {
+    "path": "src/trader/adapters/paper/market.py",
+    "changed_function": "PaperMarket.observation",
+    "every_other_original_function_AST_equal": true,
+    "unchanged_function_count": 2,
+    "original_read_statements_AST_held": true,
+    "all_success_path_and_remaining_validators_AST_held": true,
+    "present_mismatch_retains_original_ValueError": true,
+    "only_absence_raises_typed_unavailable": true
+  },
+  {
+    "path": "src/trader/risk/native_paper.py",
+    "changed_function": "_prepare_entry_cancel_system",
+    "every_other_original_function_AST_equal": true,
+    "unchanged_function_count": 196,
+    "only_function_AST_delta": "Return PaperSystemCalculation.record = captured.record; parsed record equality and every other field/guard held."
+  },
+  {
+    "path": "src/trader/sys/service/paper_execution.py",
+    "changed_function": "NativePaperExecution._market_events",
+    "every_other_original_function_AST_equal": true,
+    "unchanged_function_count": 38,
+    "only_function_AST_delta": "Existing ordinary-unavailable except tuple additionally contains only PaperMarketUnavailableError; body and all other exception behavior unchanged."
+  }
+]

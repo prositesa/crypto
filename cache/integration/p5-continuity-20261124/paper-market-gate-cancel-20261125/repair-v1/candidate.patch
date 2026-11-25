@@ -1,0 +1,1301 @@
+--- a/src/trader/adapters/paper/venue.py
++++ b/src/trader/adapters/paper/venue.py
+@@ -24,7 +24,7 @@
+ from trader.risk.native_paper import _NATIVE_PAPER_ECONOMIC_ACCESS
+ from trader_domain.canonical_json import loads_strict
+ from trader_domain.exchange_models import MarginType, PositionSide, WorkingType
+-from trader_domain.exec_ids import Ownership
++from trader_domain.exec_ids import DispatchPurpose, Ownership
+ from trader_domain.guard_wire import GateOrigin
+ from trader_domain.outcomes import (
+     HTTP_OK,
+@@ -898,7 +898,7 @@
+             raise ValueError("original provenance changed")
+         return before.contexts if existing is not None else (*before.contexts, context)
+ 
+-    async def _write[T: (VenueOrder, VenueAlgo, VenueConfig)](
++    async def _write[T: (VenueOrder, VenueAlgo, VenueConfig)](  # noqa: C901, PLR0912 -- Preserve original physical write body with one narrow existing-entry cancel preparation.
+         self,
+         operation: Operation,
+         token: DispatchToken,
+@@ -988,7 +988,17 @@
+                 )
+                 return self._wire_fault("injected_before_send", TransportPhase.CONNECT)
+             try:
+-                cores, records = self._prepare(before, clock, plan)
++                if (
++                    operation == "CANCEL_ORDER"
++                    and type(request) is CancelRequest
++                    and request.dispatch_key.purpose is DispatchPurpose.CANCEL_ENTRY
++                ):
++                    # This exit identifies an existing order, not a new quote. Do
++                    # not match a stale/missing frame before cancelling that order.
++                    cores = self._cores(before, clock)
++                    records = {row.profile.key: row for row in before.engines}
++                else:
++                    cores, records = self._prepare(before, clock, plan)
+                 contexts = self._context(before, request)
+                 snapshot = action(cores[request.key])
+                 reply = _model_json(snapshot)
+--- a/src/trader/risk/native_paper.py
++++ b/src/trader/risk/native_paper.py
+@@ -121,6 +121,7 @@
+     apply_evidence,
+ )
+ from trader_domain.financial_job_scope import financial_job_scope, once_by_bytes
++from trader_domain.guard_wire import GateOrigin, WriteRequest, decode
+ from trader_domain.outage_model import classify_boot
+ from trader_domain.paper_financial import native_paper_projection
+ from trader_domain.paper_ports import (
+@@ -144,7 +145,7 @@
+ )
+ from trader_domain.risk_state import RiskState
+ from trader_domain.user_events import OrderEvent
+-from trader_domain.venue_models import VenueOrder, VenueResult
++from trader_domain.venue_models import CancelRequest, OrderStore, VenueOrder, VenueResult
+ from trader_domain.venues import InstrumentKey
+ 
+ if TYPE_CHECKING:
+@@ -1276,6 +1277,8 @@
+ 
+     if protection_actor_operation(captured, "_system_capture_current") is not None:
+         return prepare_protection_system(captured, machine, parent=parent)
++    if captured.record.key.purpose is DispatchPurpose.CANCEL_ENTRY:
++        return _prepare_entry_cancel_system(captured, machine)
+     record, phase, evidence = captured.record, captured.phase, captured.evidence
+     if (
+         record.scope.book is not RiskBook.PAPER
+@@ -1337,6 +1340,191 @@
+         evidence=evidence,
+         origin_json=captured.origin_json,
+         outcome_json=outcome_json,
++        applied=applied,
++    )
++
++
++def native_entry_cancel_data(
++    text: str,
++) -> tuple[dict[str, Any], DispatchRecord, OrderRecord, OrderRecord, CancelRequest, DispatchRecord]:
++    """Closed zero-fill cancel DATA; no Task, caller, currentness or FULL authority."""
++    value = loads_strict(text.encode("ascii"))
++    fields = {
++        "format",
++        "phase",
++        "primary_json",
++        "initial_order_json",
++        "current_order_json",
++        "request_json",
++        "record_json",
++        "outcome_json",
++    }
++    if (
++        not isinstance(value, dict)
++        or set(value) != fields
++        or canonical_bytes(value) != text.encode("ascii")
++        or value["format"] != "trader.native-paper-entry-cancel-origin.v1"
++        or value["phase"] not in {"TX1", "TX2", "O2", "PROTECTION_OUTCOME"}
++        or any(type(value[field]) is not str for field in fields - {"outcome_json"})
++        or ((value["phase"] == "PROTECTION_OUTCOME") != (value["outcome_json"] is not None))
++    ):
++        raise InvalidCommit("PAPER_ENTRY_CANCEL_CLOSED_ORIGIN_REQUIRED")
++    for field in fields - {"format", "phase", "outcome_json"}:
++        if canonical_bytes(loads_strict(value[field].encode("ascii"))) != value[field].encode(
++            "ascii"
++        ):
++            raise InvalidCommit("PAPER_ENTRY_CANCEL_CANONICAL_FIELDS_REQUIRED")
++    primary = DispatchRecord.from_body(loads_strict(value["primary_json"].encode("ascii")))
++    initial = TypeAdapter(OrderRecord).validate_json(value["initial_order_json"], strict=True)
++    current = TypeAdapter(OrderRecord).validate_json(value["current_order_json"], strict=True)
++    request = TypeAdapter(CancelRequest).validate_json(value["request_json"], strict=True)
++    record = DispatchRecord.from_body(loads_strict(value["record_json"].encode("ascii")))
++
++    def identity(order: OrderRecord) -> tuple[object, ...]:
++        return (
++            order.scope,
++            order.key,
++            order.family,
++            order.client_id,
++            order.order_id,
++            order.quantity,
++            order.cumulative_quantity,
++        )
++
++    if (
++        primary.key.purpose is not DispatchPurpose.PRIMARY
++        or primary.scope.book is not RiskBook.PAPER
++        or primary.client_id != initial.client_id
++        or initial.scope != primary.scope
++        or initial.key != primary.instrument
++        or initial.family != primary.family
++        or initial.state is not OrderState.ACKED
++        or initial.cumulative_quantity != 0
++        or initial.order_id is None
++        or identity(current) != identity(initial)
++        or current.state
++        is not (OrderState.CANCELED if value["phase"] == "PROTECTION_OUTCOME" else OrderState.ACKED)
++        or record.key != DispatchKey(primary.key.intent_id, DispatchPurpose.CANCEL_ENTRY, 0, 0)
++        or record.scope != primary.scope
++        or record.instrument != primary.instrument
++        or record.family != primary.family
++        or record.origin is not GateOrigin.SYSTEM
++        or record.trade_id is not None
++        or not record.safety_exit
++        or record.reduce_only
++        or any(
++            item is not None
++            for item in (record.kind, record.client_id, record.side, record.quantity)
++        )
++        or request.dispatch_key != record.key
++        or request.scope != primary.scope
++        or request.key != primary.instrument
++        or request.store is not OrderStore.ORDER
++        or request.client_id != primary.client_id
++        or request.venue_order_id is not None
++    ):
++        raise InvalidCommit("PAPER_ENTRY_CANCEL_EXACT_OWN_ZERO_FILL_TARGET_REQUIRED")
++    wire = decode(WriteRequest, record.canonical_request)
++    if (
++        wire.params.get("origClientOrderId") != primary.client_id
++        or wire.params.get("symbol") != primary.instrument.symbol
++        or "orderId" in wire.params
++        or wire.envelope is not None
++    ):
++        raise InvalidCommit("PAPER_ENTRY_CANCEL_CANONICAL_WIRE_REQUIRED")
++    if value["phase"] == "PROTECTION_OUTCOME":
++        text_outcome = value["outcome_json"]
++        if type(text_outcome) is not str:
++            raise InvalidCommit("PAPER_ENTRY_CANCEL_CLOSED_OUTCOME_REQUIRED")
++        outcome = loads_strict(text_outcome.encode("ascii"))
++        if (
++            not isinstance(outcome, dict)
++            or set(outcome)
++            != {
++                "publication_id",
++                "saved_event_id",
++                "saved_sequence",
++                "transition_sha256",
++                "primary_order_json",
++            }
++            or canonical_bytes(outcome) != text_outcome.encode("ascii")
++            or type(outcome["saved_sequence"]) is not int
++            or outcome["saved_sequence"] < 0
++            or outcome["primary_order_json"] != value["current_order_json"]
++            or any(
++                type(outcome[field]) is not str
++                for field in ("publication_id", "saved_event_id", "transition_sha256")
++            )
++        ):
++            raise InvalidCommit("PAPER_ENTRY_CANCEL_ACTUAL_OUTCOME_FIELDS_REQUIRED")
++    return value, primary, initial, current, request, record
++
++
++def _prepare_entry_cancel_system(
++    captured: _NativePaperSystemInput,
++    machine: NativePaperMachineSnapshot,
++) -> PaperSystemCalculation:
++    data, primary, _initial, current, _request, record = native_entry_cancel_data(
++        captured.origin_json
++    )
++    if (
++        record != captured.record
++        or data["phase"] != captured.phase.value
++        or dict(machine.dispatches).get(primary.key) != data["primary_json"]
++        or dict(machine.orders).get(primary.key) != data["current_order_json"]
++    ):
++        raise InvalidCommit("PAPER_ENTRY_CANCEL_ACTUAL_MACHINE_TARGET_REQUIRED")
++    old = dict(machine.dispatches).get(record.key)
++    state = dict(machine.dispatch_states).get(record.key)
++    if old is not None and old != data["record_json"]:
++        raise InvalidCommit("PAPER_ENTRY_CANCEL_IMMUTABLE_DISPATCH_CHANGED")
++    phase, evidence = captured.phase, captured.evidence
++    if phase is NativePaperSystemPhase.TX1:
++        if evidence is not None or captured.outcome is not None:
++            raise InvalidCommit("PAPER_ENTRY_CANCEL_ORIGINAL_TX1_REQUIRED")
++        applied = old is None
++    elif phase is NativePaperSystemPhase.TX2:
++        if (
++            old is None
++            or state not in {"CREATED", "SENT"}
++            or type(evidence) is not LocalEvidence
++            or evidence.action is not LocalAction.TX2_COMMITTED
++            or captured.outcome is not None
++        ):
++            raise InvalidCommit("PAPER_ENTRY_CANCEL_ORIGINAL_TX2_REQUIRED")
++        applied = state == "CREATED"
++    elif phase is NativePaperSystemPhase.O2:
++        if (
++            old is None
++            or state not in {"CREATED", "NOT_SENT"}
++            or type(evidence) is not LocalEvidence
++            or evidence.action is not LocalAction.NOT_SENT
++            or captured.outcome is not None
++        ):
++            raise InvalidCommit("PAPER_ENTRY_CANCEL_ORIGINAL_O2_REQUIRED")
++        applied = state == "CREATED"
++    else:
++        if (
++            old is None
++            or state not in {"SENT", "OUTCOME"}
++            or evidence is not None
++            or captured.outcome is None
++            or current.state is not OrderState.CANCELED
++        ):
++            raise InvalidCommit("PAPER_ENTRY_CANCEL_ACTUAL_QUERY_OUTCOME_REQUIRED")
++        if (
++            _system_actor_operation("_system_outcome_json", captured)(captured)
++            != data["outcome_json"]
++        ):
++            raise InvalidCommit("PAPER_ENTRY_CANCEL_ORIGINAL_OUTCOME_CHANGED")
++        applied = state == "SENT"
++    return PaperSystemCalculation(
++        before=captured.root,
++        record=record,
++        phase=phase,
++        evidence=evidence,
++        origin_json=captured.origin_json,
++        outcome_json=data["outcome_json"],
+         applied=applied,
+     )
+ 
+--- a/src/trader/store/repos/paper_risk.py
++++ b/src/trader/store/repos/paper_risk.py
+@@ -32,6 +32,7 @@
+     _primary_observed_data,
+     _primary_query_data,
+     decode_paper_step,
++    native_entry_cancel_data,
+ )
+ from trader.store.audit_db import AuditContext, AuditIntegrityError, AuditLog
+ from trader.store.connection import WriterConnection
+@@ -270,7 +271,7 @@
+         return self
+ 
+     @model_validator(mode="after")
+-    def origin_bindings(self) -> Self:
++    def origin_bindings(self) -> Self:  # noqa: C901 -- Preserve each original closed schema plus the distinct zero-fill cancel schema.
+         if self.operation == "GENESIS" and any(
+             value is not None
+             for value in (self.order_json, self.order_evidence_json, self.plan_origin_json)
+@@ -313,6 +314,12 @@
+                 and origin.get("format") == "trader.native-paper-primary-query.v1"
+             ):
+                 _native_primary_query_origin(self, origin)
++                return self
++            if (
++                isinstance(origin, dict)
++                and origin.get("format") == "trader.native-paper-entry-cancel-origin.v1"
++            ):
++                _validate_entry_cancel_event(self)
+                 return self
+             expected = {
+                 "format",
+@@ -745,6 +752,87 @@
+     return request
+ 
+ 
++def _entry_cancel_origin(value: PaperRiskEvent) -> bool:
++    if value.plan_origin_json is None:
++        return False
++    origin = loads_strict(value.plan_origin_json.encode("ascii"))
++    return (
++        isinstance(origin, dict)
++        and origin.get("format") == "trader.native-paper-entry-cancel-origin.v1"
++    )
++
++
++def _validate_entry_cancel_event(value: PaperRiskEvent) -> None:
++    if value.plan_origin_json is None:
++        raise AuditIntegrityError("PAPER_ENTRY_CANCEL_ORIGIN_REQUIRED")
++    data, _primary, _initial, _current, _request, record = native_entry_cancel_data(
++        value.plan_origin_json
++    )
++    if (
++        value.operation != "JOURNAL"
++        or value.risk_codec != "UNCHANGED"
++        or value.dispatch_json != data["record_json"]
++        or value.order_json is not None
++        or value.order_previous_sha256 is not None
++        or value.effects
++    ):
++        raise AuditIntegrityError("PAPER_ENTRY_CANCEL_CLOSED_JOURNAL_REQUIRED")
++    evidence = (
++        None
++        if value.order_evidence_json is None
++        else _EVIDENCE.validate_json(value.order_evidence_json, strict=True)
++    )
++    phase = data["phase"]
++    if (
++        (phase in {"TX1", "PROTECTION_OUTCOME"} and evidence is not None)
++        or (
++            phase == "TX2"
++            and (
++                type(evidence) is not LocalEvidence
++                or evidence.action is not LocalAction.TX2_COMMITTED
++            )
++        )
++        or (
++            phase == "O2"
++            and (type(evidence) is not LocalEvidence or evidence.action is not LocalAction.NOT_SENT)
++        )
++        or record.key.purpose is not DispatchPurpose.CANCEL_ENTRY
++    ):
++        raise AuditIntegrityError("PAPER_ENTRY_CANCEL_ORIGINAL_PHASE_EVIDENCE_REQUIRED")
++
++
++def _check_entry_cancel_economic(value: PaperRiskEvent, saved: PaperSaved | None) -> None:
++    if value.plan_origin_json is None:
++        raise AuditIntegrityError("PAPER_ENTRY_CANCEL_ORIGIN_REQUIRED")
++    data, _primary, _initial, current, request, _record = native_entry_cancel_data(
++        value.plan_origin_json
++    )
++    if data["phase"] != "PROTECTION_OUTCOME":
++        return
++    if saved is None:
++        raise AuditIntegrityError("PAPER_ENTRY_CANCEL_ACTUAL_SAVED_OUTCOME_REQUIRED")
++    outcome = loads_strict(data["outcome_json"].encode("ascii"))
++    if not isinstance(outcome, dict):
++        raise AuditIntegrityError("PAPER_ENTRY_CANCEL_OUTCOME_OBJECT_REQUIRED")
++    transition = saved.transition
++    actual = VenueOrder.model_validate_json(transition.reply_json, strict=True)
++    if (
++        outcome["saved_event_id"] != saved.event_id
++        or outcome["saved_sequence"] != saved.sequence
++        or outcome["transition_sha256"] != sha256(encode_transition(transition)).hexdigest()
++        or transition.operation != "CANCEL_ORDER"
++        or transition.reply_kind != "ORDER"
++        or transition.scope != request.scope
++        or actual.scope != current.scope
++        or actual.key != current.key
++        or actual.client_id != current.client_id
++        or actual.order_id != current.order_id
++        or actual.executed_quantity != 0
++        or actual.status.value != "CANCELED"
++    ):
++        raise AuditIntegrityError("PAPER_ENTRY_CANCEL_SAVED_TARGET_OUTCOME_CHANGED")
++
++
+ @dataclass(frozen=True, slots=True)
+ class _PaperMachineState:
+     """Verified replay DATA under the existing journal owner, not a second ledger."""
+@@ -779,6 +867,14 @@
+         and value.order_json is None
+     ):
+         raise AuditIntegrityError("PAPER_NATIVE_PRIMARY_CREATED_ORDER_REQUIRED")
++    cancel_text = value.plan_origin_json
++    if cancel_text is not None and _entry_cancel_origin(value):
++        data, primary, _initial, _current, _request, _record = native_entry_cancel_data(cancel_text)
++        if (
++            dispatches.get(primary.key) != data["primary_json"]
++            or orders.get(primary.key) != data["current_order_json"]
++        ):
++            raise AuditIntegrityError("PAPER_ENTRY_CANCEL_ACTUAL_PREDECESSOR_CHANGED")
+     old_order = orders.get(record.key)
+     expected_order = None if old_order is None else sha256(old_order.encode("ascii")).hexdigest()
+     if value.order_previous_sha256 != expected_order:
+@@ -834,6 +930,16 @@
+     if value.operation != "JOURNAL" or value.plan_origin_json is None:
+         return False
+     origin = loads_strict(_canonical_text(value.plan_origin_json))
++    if (
++        isinstance(origin, dict)
++        and _entry_cancel_origin(value)
++        and origin.get("phase") == "PROTECTION_OUTCOME"
++    ):
++        _validate_entry_cancel_event(value)
++        if old_dispatch is None or states.get(record.key) != "SENT":
++            raise AuditIntegrityError("PAPER_ENTRY_CANCEL_OUTCOME_FROM_STATE_REFUSED")
++        states[record.key] = "OUTCOME"
++        return True
+     if (
+         isinstance(origin, dict)
+         and origin.get("format") == "trader.native-paper-protection-origin.v1"
+@@ -930,7 +1036,16 @@
+             )
+             _next_machine(value, current.machine)
+             return value
+-    if (
++    is_entry_cancel = False
++    if type(origin_json) is str:
++        document = loads_strict(origin_json.encode("ascii"))
++        is_entry_cancel = (
++            isinstance(document, dict)
++            and document.get("format") == "trader.native-paper-entry-cancel-origin.v1"
++        )
++        if is_entry_cancel:
++            native_entry_cancel_data(origin_json)
++    if not is_entry_cancel and (
+         type(current) is not PaperRiskPublication
+         or type(origin_json) is not str
+         or type(record) is not DispatchRecord
+@@ -2466,6 +2581,8 @@
+             raise AuditIntegrityError("PAPER_RISK_PUBLICATION_ORDER_CHANGED")
+         if AuditLog(writer, self.owner.clock).payload(actual.audit_sequence) != actual.payload:
+             raise AuditIntegrityError("PAPER_RISK_AUDIT_PAYLOAD_CHANGED")
++        if _entry_cancel_origin(value):
++            _check_entry_cancel_economic(value, economic_saved)
+         self._check_setting_economic(writer, value, cut, economic_saved)
+         self._check_primary_observed_economic(writer, value, cut, economic_saved, observed_saved)
+         self._check_primary_query(writer, value, query_served)
+@@ -2773,7 +2890,7 @@
+         if (origin["disposition"] == "DUPLICATE") != duplicate:
+             raise AuditIntegrityError("PAPER_PRIMARY_DUPLICATE_DISPOSITION_CHANGED")
+ 
+-    def _protection_prefix_parent(
++    def _protection_prefix_parent(  # noqa: C901, PLR0912 -- Preserve original ordered replay and its distinct canonical entry-cancel prefix.
+         self,
+         writer: WriterConnection,
+         expected_parent: str | None,
+@@ -2794,6 +2911,25 @@
+             else:
+                 if item.plan_origin_json is None:
+                     raise AuditIntegrityError("PAPER_PRIMARY_OBSERVATION_PREFIX_CHANGED")
++                if _entry_cancel_origin(item):
++                    cancel, primary, _initial, _current, _request, _cancel_record = (
++                        native_entry_cancel_data(item.plan_origin_json)
++                    )
++                    if primary.key != record.key or primary.scope != record.scope:
++                        raise AuditIntegrityError("PAPER_PRIMARY_ENTRY_CANCEL_PREFIX_CHANGED")
++                    if cancel["outcome_json"] is not None:
++                        outcome = loads_strict(cancel["outcome_json"].encode("ascii"))
++                        if (
++                            not isinstance(outcome, dict)
++                            or type(outcome.get("publication_id")) is not str
++                        ):
++                            raise AuditIntegrityError(
++                                "PAPER_ENTRY_CANCEL_OUTCOME_PUBLICATION_REQUIRED"
++                            )
++                        economic.add(outcome["publication_id"])
++                    visited.add(expected_parent)
++                    expected_parent = item.parent_publication_id
++                    continue
+                 data = protection_journal_data(item.plan_origin_json)
+                 if data.record.scope != record.scope:
+                     raise AuditIntegrityError("PAPER_PRIMARY_OBSERVATION_PREFIX_CHANGED")
+--- /dev/null
++++ b/src/trader/sys/service/paper_entry_cancel.py
+@@ -0,0 +1,584 @@
++"""Cancel a real zero-fill PAPER entry when its actual market gate closes.
++
++This uses the original primary actor, SYSTEM journal, economic FULL and terminal
++QUERY/effect completion. No filled protection origin or new entry approval is
++created, and a possibly sent cancel is never resent.
++"""
++
++from __future__ import annotations
++
++# ruff: noqa: SLF001 -- Existing same-package native actor and physical operation ABI.
++import asyncio
++import weakref
++from contextlib import AsyncExitStack
++from dataclasses import dataclass, field
++from hashlib import sha256
++from typing import TYPE_CHECKING, cast
++
++from pydantic import TypeAdapter
++
++from trader.execution.dispatch import _bind, _write, send_window
++from trader.risk.commit_admission import same_financial_root
++from trader.risk.memory_store import InvalidCommit
++from trader.risk.native_paper import (
++    NativePaperSystemPhase,
++    _NativePaperSystemInput,
++    native_entry_cancel_data,
++)
++from trader.risk.paper_prepared import _runtime_capture
++from trader_domain.canonical_json import canonical_bytes, loads_strict
++from trader_domain.exec_ids import DispatchKey, DispatchPurpose
++from trader_domain.exec_machine import LocalAction, LocalEvidence, OrderRecord, OrderState
++from trader_domain.guard_wire import GateOrigin
++from trader_domain.paper_ports import encode_transition
++from trader_domain.risk_intent import RiskBook
++from trader_domain.venue_models import CancelRequest, OrderStore, VenueOrder
++from trader_domain.venue_write_binding import WriteOperation
++
++if TYPE_CHECKING:
++    from trader.adapters.paper.venue import PaperVenue
++    from trader.marketdata.session import MarketHub
++    from trader.sys.service.paper_financial_source import (
++        NativePaperFinancialSource,
++        _EconomicOperation,
++    )
++    from trader.sys.service.paper_order_records import NativePaperOrderRecords, _ActorOwner
++    from trader_domain.exec_journal import DispatchRecord
++    from trader_domain.paper_ports import PaperTransition
++    from trader_domain.venue_ports import DispatchToken
++
++
++@dataclass(slots=True)
++class EntryCancelStage:
++    actor: NativePaperOrderRecords
++    source: NativePaperFinancialSource
++    task: asyncio.Task[object]
++    primary: DispatchRecord
++    initial: OrderRecord
++    request: CancelRequest
++    deadline_ns: int
++    captures: set[_NativePaperSystemInput] = field(default_factory=set)
++    finished: weakref.WeakSet[_NativePaperSystemInput] = field(default_factory=weakref.WeakSet)
++    operation: _EconomicOperation | None = None
++    revoked: bool = False
++
++
++def _order_json(order: OrderRecord | None) -> str:
++    if order is None:
++        raise InvalidCommit("PAPER_ENTRY_CANCEL_ACTUAL_ORDER_REQUIRED")
++    return canonical_bytes(loads_strict(TypeAdapter(OrderRecord).dump_json(order))).decode("ascii")
++
++
++def _owner(actor: NativePaperOrderRecords) -> _ActorOwner:
++    from trader.sys.service import paper_order_records as records  # noqa: PLC0415 -- The actor imports this stage type during its own definition.
++
++    return records._cleanup_owned(actor)
++
++
++def stage_current(
++    actor: NativePaperOrderRecords,
++    task: asyncio.Task[object],
++    *,
++    terminal: bool = False,
++) -> EntryCancelStage:
++    owner = _owner(actor)
++    stage = owner.state.entry_cancels.get(task)
++    current = None if stage is None else actor.order(stage.primary.key)
++    if (
++        stage is None
++        or stage.actor is not actor
++        or stage.task is not task
++        or stage.revoked
++        or owner.clock.monotonic_ns() >= stage.deadline_ns
++        or actor.record(stage.primary.key) != stage.primary
++        or current is None
++        or (
++            current.scope,
++            current.key,
++            current.family,
++            current.client_id,
++            current.order_id,
++            current.quantity,
++            current.cumulative_quantity,
++        )
++        != (
++            stage.initial.scope,
++            stage.initial.key,
++            stage.initial.family,
++            stage.initial.client_id,
++            stage.initial.order_id,
++            stage.initial.quantity,
++            stage.initial.cumulative_quantity,
++        )
++        or current.state
++        not in ({OrderState.ACKED, OrderState.CANCELED} if terminal else {OrderState.ACKED})
++    ):
++        raise InvalidCommit("PAPER_ENTRY_CANCEL_ORIGINAL_ZERO_FILL_TARGET_CHANGED")
++    return stage
++
++
++async def cancel_closed_entries(
++    actor: NativePaperOrderRecords,
++    source: NativePaperFinancialSource,
++    hub: MarketHub,
++    *,
++    deadline_ns: int,
++) -> None:
++    from trader.sys.service import paper_financial_source as financial  # noqa: PLC0415 -- The completed Source invokes this existing native producer.
++
++    owner = _owner(actor)
++    task = asyncio.current_task()
++    if task is None or owner.runtime._open_source is not source:
++        raise InvalidCommit("PAPER_ENTRY_CANCEL_ORIGINAL_SOURCE_TASK_REQUIRED")
++    origin, binding = financial._economic_bound(source)
++    economic = binding.economic
++    if economic is None or economic.records is not actor:
++        raise InvalidCommit("PAPER_ENTRY_CANCEL_ORIGINAL_PRIMARY_ACTOR_REQUIRED")
++    for key, body in tuple(owner.repository.machine_snapshot().orders):
++        if key.purpose is not DispatchPurpose.PRIMARY:
++            continue
++        order = TypeAdapter(OrderRecord).validate_json(body, strict=True)
++        if (
++            order.state is not OrderState.ACKED
++            or order.cumulative_quantity != 0
++            or order.order_id is None
++            or hub.view.verdict(order.key.symbol).gate_open
++        ):
++            continue
++        primary = actor.record(key)
++        if primary is None or primary.scope.book is not RiskBook.PAPER:
++            raise InvalidCommit("PAPER_ENTRY_CANCEL_ORIGINAL_PRIMARY_REQUIRED")
++        cancel_key = DispatchKey(key.intent_id, DispatchPurpose.CANCEL_ENTRY, 0, 0)
++        if actor.dispatch_state(cancel_key) is not None:
++            continue  # CREATED/SENT/OUTCOME is never permission to resend an uncertain cancel.
++        if origin.clock.monotonic_ns() >= deadline_ns:
++            raise TimeoutError("PAPER_ENTRY_CANCEL_DEADLINE_EXPIRED")
++        request = CancelRequest(
++            scope=primary.scope,
++            key=primary.instrument,
++            dispatch_key=cancel_key,
++            client_id=order.client_id,
++            venue_order_id=None,
++            store=OrderStore.ORDER,
++        )
++        if task in owner.state.entry_cancels:
++            raise InvalidCommit("PAPER_ENTRY_CANCEL_PREVIOUS_PHYSICAL_DEBT")
++        stage = EntryCancelStage(actor, source, task, primary, order, request, deadline_ns)
++        owner.state.entry_cancels[task] = stage
++        await _cancel_one(stage)
++
++
++async def _cancel_one(stage: EntryCancelStage) -> None:
++    from trader.sys.service import paper_order_records as records  # noqa: PLC0415 -- Reuse original actor after composition.
++
++    actor, task = stage.actor, stage.task
++    owner = _owner(actor)
++    engine = records._engine(actor, owner)
++    request, primary, deadline_ns = stage.request, stage.primary, stage.deadline_ns
++    cancel_key = request.dispatch_key
++    try:
++        await engine.submit_system(
++            request,
++            family=primary.family,
++            envelope=None,
++            origin=GateOrigin.SYSTEM,
++            trade_id=None,
++            safety_exit=True,
++            deadline_ns=deadline_ns,
++        )
++        operation = stage.operation
++        if operation is not None and operation.phase.physical is not None:
++            actor.enter_system(engine)
++            try:
++                record = actor.record(cancel_key)
++                if record is None:
++                    raise InvalidCommit("PAPER_ENTRY_CANCEL_ACTUAL_RECORD_REQUIRED")
++                captured = capture(actor, record, NativePaperSystemPhase.PROTECTION_OUTCOME, None)
++                async with owner.repository.admission(RiskBook.PAPER):
++                    await owner.repository.commit_system_async(captured)
++            finally:
++                actor.leave(engine)
++    finally:
++        operation = stage.operation
++        if operation is not None and operation.phase.task is not None:
++            from trader.sys.service.paper_protection import _join_market_retirement  # noqa: PLC0415 -- Reuse original physical loan-return behavior, not a new deadline.
++
++            await _join_market_retirement(cast("asyncio.Task[None]", operation.phase.task))
++        if stage.captures:
++            stage.revoked = True  # Keep real outstanding Work custody rather than discard it.
++        else:
++            owner.state.entry_cancels.pop(task, None)
++
++
++def capture(
++    actor: NativePaperOrderRecords,
++    record: DispatchRecord,
++    phase: NativePaperSystemPhase,
++    deadline_ns: int | None,
++) -> _NativePaperSystemInput:
++    from trader.sys.service import paper_order_records as records  # noqa: PLC0415 -- Original completed actor ABI.
++
++    owner = _owner(actor)
++    engine = records._engine(actor, owner)
++    task, lease = records._task(actor, owner, engine)
++    stage = stage_current(actor, task, terminal=phase is NativePaperSystemPhase.PROTECTION_OUTCOME)
++    now = owner.clock.monotonic_ns()
++    bound = stage.deadline_ns
++    evidence = None
++    if not lease.system or record.key != stage.request.dispatch_key:
++        raise InvalidCommit("PAPER_ENTRY_CANCEL_ORIGINAL_SYSTEM_TASK_REQUIRED")
++    if phase is NativePaperSystemPhase.TX1:
++        if deadline_ns is None or actor.record(record.key) is not None:
++            raise InvalidCommit("PAPER_ENTRY_CANCEL_FRESH_TX1_REQUIRED")
++        bound = min(bound, deadline_ns)
++    elif phase is NativePaperSystemPhase.TX2:
++        corrected = records._corrected_sample(owner.repository)
++        last_handoff, _sign = send_window(record, engine.bounds)
++        if (
++            deadline_ns is None
++            or corrected is None
++            or deadline_ns > last_handoff
++            or actor.record(record.key) != record
++            or dict(lease.entries).get(record.key) != canonical_bytes(record.body())
++        ):
++            raise InvalidCommit("PAPER_ENTRY_CANCEL_ORIGINAL_TX1_SEND_REQUIRED")
++        bound = min(bound, deadline_ns)
++        evidence = LocalEvidence(
++            LocalAction.TX2_COMMITTED, now, corrected // 1_000_000, record.horizon_local_ns
++        )
++    elif phase is NativePaperSystemPhase.O2:
++        if deadline_ns is not None or actor.record(record.key) != record:
++            raise InvalidCommit("PAPER_ENTRY_CANCEL_ORIGINAL_O2_REQUIRED")
++        evidence = LocalEvidence(LocalAction.NOT_SENT, now)
++    elif phase is not NativePaperSystemPhase.PROTECTION_OUTCOME or deadline_ns is not None:
++        raise InvalidCommit("PAPER_ENTRY_CANCEL_CLOSED_PHASE_REQUIRED")
++    current = actor.order(stage.primary.key)
++    origin = canonical_bytes(
++        {
++            "format": "trader.native-paper-entry-cancel-origin.v1",
++            "phase": phase.value,
++            "primary_json": canonical_bytes(stage.primary.body()).decode("ascii"),
++            "initial_order_json": _order_json(stage.initial),
++            "current_order_json": _order_json(current),
++            "request_json": canonical_bytes(stage.request.model_dump(mode="json")).decode("ascii"),
++            "record_json": canonical_bytes(record.body()).decode("ascii"),
++            "outcome_json": _outcome(stage)
++            if phase is NativePaperSystemPhase.PROTECTION_OUTCOME
++            else None,
++        }
++    ).decode("ascii")
++    native_entry_cancel_data(origin)
++    captured = _NativePaperSystemInput(
++        owner.repository,
++        weakref.ref(actor),
++        weakref.ref(engine),
++        weakref.ref(task),
++        lease,
++        owner.repository._capture_root(),
++        owner.repository.machine_snapshot(),
++        record,
++        phase,
++        evidence,
++        origin,
++        stage.operation if phase is NativePaperSystemPhase.PROTECTION_OUTCOME else None,
++        bound,
++    )
++    stage.captures.add(captured)
++    return captured
++
++
++def capture_current(captured: _NativePaperSystemInput, *, caller: bool, current: bool) -> None:
++    actor, task, engine = captured.actor(), captured.task(), captured.engine()
++    if actor is None or task is None or engine is None:
++        raise InvalidCommit("PAPER_ENTRY_CANCEL_ORIGINAL_CAPTURE_OWNER_REQUIRED")
++    actual = cast("NativePaperOrderRecords", actor)
++    owner = _owner(actual)
++    stage = owner.state.entry_cancels.get(task)
++    if (
++        stage is None
++        or captured not in stage.captures
++        or owner.repository is not captured.repository
++        or (caller and asyncio.current_task() is not task)
++    ):
++        raise InvalidCommit("PAPER_ENTRY_CANCEL_CAPTURE_RETIRED_OR_FOREIGN")
++    if current:
++        stage_current(
++            actual, task, terminal=captured.phase is NativePaperSystemPhase.PROTECTION_OUTCOME
++        )
++        if (
++            owner.state.tasks.get(task) is not captured.lease
++            or not same_financial_root(owner.repository._capture_root(), captured.root)
++            or owner.repository.machine_snapshot() != captured.machine
++            or owner.clock.monotonic_ns() >= captured.deadline_ns
++        ):
++            raise InvalidCommit("PAPER_ENTRY_CANCEL_CURRENT_CAPTURE_CHANGED")
++
++
++def finish_capture(captured: _NativePaperSystemInput) -> None:
++    actor, task = captured.actor(), captured.task()
++    if actor is None or task is None:
++        raise InvalidCommit("PAPER_ENTRY_CANCEL_FINISH_OWNER_REQUIRED")
++    stage = _owner(cast("NativePaperOrderRecords", actor)).state.entry_cancels.get(task)
++    if stage is None:
++        raise InvalidCommit("PAPER_ENTRY_CANCEL_FINISH_STAGE_REQUIRED")
++    if captured not in stage.finished:
++        capture_current(captured, caller=False, current=False)
++        stage.captures.remove(captured)
++        stage.finished.add(captured)
++
++
++def _outcome(stage: EntryCancelStage) -> str:
++    from trader.store.repos.paper import PaperRepository  # noqa: PLC0415 -- Existing physical receipt verifier, never a new receipt type.
++
++    operation = stage.operation
++    if operation is None or not operation.phase.reaped or not operation.phase.installed:
++        raise InvalidCommit("PAPER_ENTRY_CANCEL_ACTUAL_REAPED_FULL_REQUIRED")
++    from trader.sys.service import paper_financial_source as financial  # noqa: PLC0415 -- Actual retained Task result, including a failed terminal QUERY.
++
++    retained = operation.phase.task
++    if retained is None or not retained.done() or retained.cancelled():
++        raise InvalidCommit("PAPER_ENTRY_CANCEL_PHYSICAL_RESULT_STILL_OWED")
++    completed = retained.result()
++    if not isinstance(completed, financial._EconomicOutcome):
++        raise InvalidCommit("PAPER_ENTRY_CANCEL_ORIGINAL_WORK_RESULT_REQUIRED")
++    if completed.error is not None:
++        raise completed.error
++    physical = operation.phase.physical
++    paper = operation.binding.owners.binding.paper()
++    if paper is None:
++        raise InvalidCommit("PAPER_ENTRY_CANCEL_ORIGINAL_STORE_REQUIRED")
++    PaperRepository.verify_economic_commit(paper, physical)
++    # The original verifier above establishes the actual receipt before members.
++    from trader.store.repos.paper import _NativeEconomicCommit  # noqa: PLC0415 -- Original post-FULL receipt, no DATA substitute.
++
++    if not isinstance(physical, _NativeEconomicCommit):
++        raise InvalidCommit("PAPER_ENTRY_CANCEL_ACTUAL_RECEIPT_REQUIRED")
++    order = stage.actor.order(stage.primary.key)
++    saved = physical.full.saved
++    if order is None or order.state is not OrderState.CANCELED or order.cumulative_quantity != 0:
++        raise InvalidCommit("PAPER_ENTRY_CANCEL_REAL_TERMINAL_QUERY_STILL_OWED")
++    from trader.store.repos.paper_risk import PaperRiskPublication  # noqa: PLC0415 -- Narrow the original verifier's actual publication DATA.
++
++    publication = physical.publication
++    if not isinstance(publication, PaperRiskPublication):
++        raise InvalidCommit("PAPER_ENTRY_CANCEL_ACTUAL_PUBLICATION_REQUIRED")
++    return canonical_bytes(
++        {
++            "publication_id": publication.event_id,
++            "saved_event_id": saved.event_id,
++            "saved_sequence": saved.sequence,
++            "transition_sha256": sha256(encode_transition(saved.transition)).hexdigest(),
++            "primary_order_json": _order_json(order),
++        }
++    ).decode("ascii")
++
++
++def outcome_json(captured: _NativePaperSystemInput) -> str:
++    capture_current(captured, caller=False, current=True)
++    actor, task = captured.actor(), captured.task()
++    if actor is None or task is None:
++        raise InvalidCommit("PAPER_ENTRY_CANCEL_OUTCOME_OWNER_REQUIRED")
++    stage = _owner(cast("NativePaperOrderRecords", actor)).state.entry_cancels[task]
++    if captured.outcome is not stage.operation:
++        raise InvalidCommit("PAPER_ENTRY_CANCEL_ORIGINAL_OUTCOME_REQUIRED")
++    return _outcome(stage)
++
++
++def in_stage(source: NativePaperFinancialSource, token: DispatchToken, request: object) -> bool:
++    from trader.sys.service import paper_financial_source as financial  # noqa: PLC0415 -- Original completed native Source ABI.
++
++    if (
++        not isinstance(request, CancelRequest)
++        or token.key.purpose is not DispatchPurpose.CANCEL_ENTRY
++    ):
++        return False
++    _origin, binding = financial._economic_bound(source)
++    economic, task = binding.economic, asyncio.current_task()
++    if economic is None or task is None:
++        return False
++    actor = cast("NativePaperOrderRecords", economic.records)
++    stage = _owner(actor).state.entry_cancels.get(task)
++    return stage is not None and stage.source is source and stage.request == request
++
++
++def in_operation(
++    source: NativePaperFinancialSource,
++    venue: PaperVenue,
++    token: DispatchToken,
++    request: object,
++    deadline_ns: int,
++) -> bool:
++    from trader.sys.service import paper_financial_source as financial  # noqa: PLC0415 -- Original completed native Source ABI.
++
++    _origin, binding = financial._economic_bound(source)
++    economic, task = binding.economic, asyncio.current_task()
++    operation = None if economic is None or task is None else economic.operations.get(task)
++    if (
++        operation is None
++        or not isinstance(operation, financial._EconomicOperation)
++        or operation.entry_cancel is None
++    ):
++        return False
++    check_operation(operation)
++    if (
++        operation.binding.venue is not venue
++        or operation.token is not token
++        or operation.request != request
++        or deadline_ns > operation.deadline_ns
++    ):
++        raise InvalidCommit("PAPER_ENTRY_CANCEL_ORIGINAL_OPERATION_CHANGED")
++    return True
++
++
++def check_operation(operation: _EconomicOperation) -> None:
++    stage = operation.entry_cancel
++    if stage is None or stage.operation is not operation:
++        raise InvalidCommit("PAPER_ENTRY_CANCEL_ORIGINAL_OPERATION_REQUIRED")
++    stage_current(stage.actor, operation.caller, terminal=operation.phase.physical is not None)
++    if operation.request != stage.request or operation.deadline_ns > stage.deadline_ns:
++        raise InvalidCommit("PAPER_ENTRY_CANCEL_ORIGINAL_REQUEST_DEADLINE_CHANGED")
++
++
++def check_core_data(operation: _EconomicOperation, transition: PaperTransition) -> None:
++    stage = operation.entry_cancel
++    if stage is None or transition.reply_kind != "ORDER":
++        raise InvalidCommit("PAPER_ENTRY_CANCEL_ORIGINAL_TRANSITION_REQUIRED")
++    actual = VenueOrder.model_validate_json(transition.reply_json, strict=True)
++    if (
++        actual.client_id != stage.initial.client_id
++        or actual.order_id != stage.initial.order_id
++        or actual.scope != stage.initial.scope
++        or actual.key != stage.initial.key
++        or actual.executed_quantity != 0
++        or actual.status.value != "CANCELED"
++    ):
++        raise InvalidCommit("PAPER_ENTRY_CANCEL_ACTUAL_CANCELED_TARGET_REQUIRED")
++
++
++async def submit_economic(
++    source: NativePaperFinancialSource,
++    venue: PaperVenue,
++    token: DispatchToken,
++    request: object,
++    *,
++    deadline_ns: int,
++) -> object:
++    from trader.sys.service import paper_financial_source as financial  # noqa: PLC0415 -- Reuse original retained economic worker and physical publisher.
++    from trader.sys.service import paper_order_records as records  # noqa: PLC0415 -- Reuse original SYSTEM Task and TX1/TX2 custody.
++    from trader.sys.service.paper_protection_source import (  # noqa: PLC0415 -- These existing helpers only retain/observe the original economic worker.
++        _observe_protection_operation,
++        _retain_protection_operation,
++    )
++
++    origin, binding = financial._economic_bound(source)
++    economic = binding.economic
++    if (
++        economic is None
++        or economic.venue is not venue
++        or economic.operations
++        or economic.issued
++        or economic.failures
++    ):
++        raise InvalidCommit("PAPER_ENTRY_CANCEL_ORIGINAL_IDLE_ECONOMIC_OWNER_REQUIRED")
++    actor = cast("NativePaperOrderRecords", economic.records)
++    owner = _owner(actor)
++    engine = records._engine(actor, owner)
++    caller, lease = records._task(actor, owner, engine)
++    stage = stage_current(actor, caller)
++    record = actor.record(token.key)
++    if (
++        not lease.system
++        or lease.recovery
++        or request != stage.request
++        or record is None
++        or actor.dispatch_state(token.key) != "SENT"
++        or dict(lease.entries).get(token.key) != canonical_bytes(record.body())
++    ):
++        raise InvalidCommit("PAPER_ENTRY_CANCEL_ACTUAL_TX2_HANDOFF_REQUIRED")
++    verb = WriteOperation.ORDER_CANCEL
++    if (
++        _bind(
++            verb,
++            engine._row(verb, record.scope.segment),
++            stage.request,
++            record,
++            venue,
++            engine._boot_id,
++        )
++        != request
++    ):
++        raise InvalidCommit("PAPER_ENTRY_CANCEL_CANONICAL_TARGET_CHANGED")
++    _handoff, sign = send_window(record, engine.bounds)
++    deadline = min(deadline_ns, sign, stage.deadline_ns)
++    read_deadline = min(deadline, origin.clock.monotonic_ns() + origin.read_wait_ns)
++    resources, transferred = AsyncExitStack(), False
++    try:
++        await resources.enter_async_context(owner.repository.admission(RiskBook.PAPER))
++        stage_current(actor, caller)
++        snapshot = owner.repository.read(RiskBook.PAPER)
++        if snapshot is None:
++            raise InvalidCommit("PAPER_ENTRY_CANCEL_CURRENT_FINANCIAL_ROOT_REQUIRED")
++        read_source = await owner.repository.capture_source_async(
++            snapshot.stamp, deadline_ns=read_deadline
++        )
++        _runtime, _metadata, _storage, _clock, _wait, _pins, _publisher, configured = (
++            _runtime_capture(owner.repository)
++        )
++        before = owner.repository._capture_root()
++        machine = owner.repository.machine_snapshot()
++        known = financial._economic_known(before, stage.primary)
++        if actor.record(record.key) != record or actor.dispatch_state(record.key) != "SENT":
++            raise InvalidCommit("PAPER_ENTRY_CANCEL_TX2_CHANGED_DURING_READ")
++        for key in origin.keys:
++            await origin.funding.refresh(
++                key, deadline_ns=read_deadline, max_age_ns=origin.max_age_ns
++            )
++        await resources.enter_async_context(venue._lock)
++        stage_current(actor, caller)
++        phase = financial._EconomicPhase(resources=resources)
++        operation = financial._EconomicOperation(
++            weakref.ref(source),
++            economic,
++            caller,
++            lease,
++            actor,
++            engine,
++            economic.prices,
++            before,
++            owner.repository._digest,
++            machine,
++            owner.repository._store,
++            configured,
++            owner.repository._configuration,
++            record,
++            stage.request,
++            canonical_bytes(stage.request.model_dump(mode="json")),
++            token,
++            known,
++            "",
++            read_source,
++            deadline,
++            phase,
++            entry_cancel=stage,
++        )
++        stage.operation = operation
++        retained = _retain_protection_operation(source, operation, binding)
++        transferred = True
++        return await _observe_protection_operation(operation, retained)
++    finally:
++        if not transferred:
++            await resources.aclose()
++
++
++async def dispatch_economic(operation: _EconomicOperation) -> object:
++    check_operation(operation)
++    stage = operation.entry_cancel
++    if stage is None:
++        raise InvalidCommit("PAPER_ENTRY_CANCEL_ORIGINAL_STAGE_REQUIRED")
++    return await _write(
++        operation.binding.venue,
++        WriteOperation.ORDER_CANCEL,
++        cast("DispatchToken", operation.token),
++        stage.request,
++        operation.deadline_ns,
++    )
+--- a/src/trader/sys/service/paper_execution.py
++++ b/src/trader/sys/service/paper_execution.py
+@@ -27,7 +27,7 @@
+ from trader.risk.inputs import RepositoryClock
+ from trader.risk.memory_store import InvalidCommit
+ from trader.sys.power.boot import read_boot_id
+-from trader.sys.service import paper_inputs
++from trader.sys.service import paper_entry_cancel, paper_inputs
+ from trader.sys.service.paper_contract_prices import NativePaperContractPrices
+ from trader.sys.service.paper_entry import NativePaperEntryAdmission
+ from trader.sys.service.paper_entry_publication import NativePaperEntryPublication
+@@ -152,7 +152,11 @@
+         owners: dict[InstrumentKey, IntentOrigin] = {}
+         for key in self._records.load_keys():
+             # Margin/leverage settings have no order or position to occupy the symbol.
+-            if key.purpose in (DispatchPurpose.SETTING_MARGIN, DispatchPurpose.SETTING_LEVERAGE):
++            if key.purpose in (
++                DispatchPurpose.SETTING_MARGIN,
++                DispatchPurpose.SETTING_LEVERAGE,
++                DispatchPurpose.CANCEL_ENTRY,
++            ):
+                 continue
+             row = self._records.record(key)
+             if row is None:
+@@ -437,6 +441,15 @@
+                     raise
+ 
+     async def _observe_market(self, deadline_ns: int) -> None:
++        # A closed market gate cancels already-working zero-fill entries before
++        # any new observation/entry. A missing book must not block its own exit.
++        await paper_entry_cancel.cancel_closed_entries(
++            self._records, self._financial, self._hub, deadline_ns=deadline_ns
++        )
++        if any(not self._hub.view.verdict(key.symbol).gate_open for key in self._keys):
++            # The actual Hub NoTrade remains visible to Risk. No matching frame,
++            # financial observation or fresh coordinate exists while the gate is closed.
++            return
+         dirty = self._dirty
+         snapshot = self._repository.machine_snapshot()
+         if not snapshot.orders and not snapshot.dispatches and not snapshot.dispatch_states:
+--- a/src/trader/sys/service/paper_financial_source.py
++++ b/src/trader/sys/service/paper_financial_source.py
+@@ -93,7 +93,7 @@
+     ConfigurationGeneration,
+     ExecutionStoreRuntime,
+ )
+-from trader.sys.service import paper_recovery
++from trader.sys.service import paper_entry_cancel, paper_recovery
+ from trader.sys.service.paper_configuration import (
+     _SETTINGS_VALUE_IDENTITY,
+     NativePaperConfiguration,
+@@ -586,6 +586,7 @@
+     phase: _EconomicPhase
+     setting: object | None = None
+     protection: _ProtectionStage | None = None
++    entry_cancel: paper_entry_cancel.EntryCancelStage | None = None
+ 
+ 
+ @dataclass(frozen=True, slots=True, weakref_slot=True, eq=False)
+@@ -2600,6 +2601,10 @@
+         *,
+         deadline_ns: int,
+     ) -> object:
++        if paper_entry_cancel.in_stage(self, token, request):
++            return await paper_entry_cancel.submit_economic(
++                self, venue, token, request, deadline_ns=deadline_ns
++            )
+         return await _protection_operation("submit_protection")(
+             self, venue, token, request, deadline_ns=deadline_ns
+         )
+@@ -2611,6 +2616,8 @@
+         request: AlgoRequest | OrderRequest | CancelRequest,
+         deadline_ns: int,
+     ) -> bool:
++        if paper_entry_cancel.in_operation(self, venue, token, request, deadline_ns):
++            return True
+         return cast(
+             "bool",
+             _protection_operation("protection_in_task")(self, venue, token, request, deadline_ns),
+@@ -2623,6 +2630,8 @@
+         request: AlgoRequest | OrderRequest | CancelRequest,
+         deadline_ns: int,
+     ) -> None:
++        if paper_entry_cancel.in_operation(self, venue, token, request, deadline_ns):
++            return
+         _protection_operation("require_protection_envelope")(
+             self, venue, token, request, deadline_ns
+         )
+@@ -3212,7 +3221,7 @@
+         runtime.require_current_metadata()
+         deadline = (
+             actual.deadline_ns
+-            if isinstance(actual, _MarketOperation)
++            if isinstance(actual, _MarketOperation) or actual.entry_cancel is not None
+             else origin.clock.monotonic_ns()
+             + min(origin.read_wait_ns, runtime._report_wait * NS_PER_MS)
+         )
+@@ -3987,7 +3996,9 @@
+             return outcome
+         try:
+             _economic_operation_current(self, operation.binding.venue)
+-            if operation.protection is not None:
++            if operation.entry_cancel is not None:
++                outcome.value = await paper_entry_cancel.dispatch_economic(operation)
++            elif operation.protection is not None:
+                 outcome.value = await _protection_operation("dispatch_economic")(operation)
+                 if operation.phase.physical is not None:
+                     _protection_operation("retain_outcome")(operation, outcome.value)
+@@ -4056,6 +4067,9 @@
+     def _check_primary_core_data(
+         self, operation: _EconomicOperation, transition: PaperTransition
+     ) -> None:
++        if operation.entry_cancel is not None:
++            paper_entry_cancel.check_core_data(operation, transition)
++            return
+         if operation.protection is not None:
+             _protection_operation("check_core_data")(self, operation, transition)
+             return
+@@ -4105,7 +4119,9 @@
+             type(transition) is not PaperTransition
+             or transition.operation
+             != (
+-                _protection_operation("transition_operation")(operation)
++                "CANCEL_ORDER"
++                if operation.entry_cancel is not None
++                else _protection_operation("transition_operation")(operation)
+                 if operation.protection is not None
+                 else "SUBMIT_ORDER"
+                 if operation.setting is None
+@@ -6405,6 +6421,8 @@
+     if _protection_operation("select_economic")(source, operation) is not operation.binding:
+         raise NativePaperFinancialUnavailableError("PAPER_ECONOMIC_OWNER_CHANGED")
+     actor_owner, _engine, _methods = _economic_actor(operation.binding, source=source, worker=True)
++    if operation.entry_cancel is not None:
++        paper_entry_cancel.check_operation(operation)
+     if operation.protection is not None:
+         _protection_operation("check_economic_stage")(source, operation)
+     if operation.setting is not None:
+@@ -6428,6 +6446,7 @@
+     if (
+         operation.setting is None
+         and operation.protection is None
++        and operation.entry_cancel is None
+         and _primary_dispatch_restriction(operation, repository, origin.clock) is not None
+     ):
+         raise NativePaperFinancialUnavailableError("PAPER_ECONOMIC_CURRENT_RESTRICTION")
+@@ -6482,6 +6501,8 @@
+         or not venue._lock.locked()
+     ):
+         raise NativePaperFinancialUnavailableError("PAPER_ECONOMIC_OPERATION_REVOKED")
++    if operation.entry_cancel is not None:
++        paper_entry_cancel.check_operation(operation)
+     if operation.protection is not None:
+         _protection_operation("check_economic_stage")(source, operation)
+     actor_owner, _engine, _methods = _economic_actor(economic, source=source)
+--- a/src/trader/sys/service/paper_order_records.py
++++ b/src/trader/sys/service/paper_order_records.py
+@@ -28,6 +28,7 @@
+     native_paper_system_input_type,
+ )
+ from trader.risk.paper_prepared import _runtime_capture
++from trader.sys.service import paper_entry_cancel
+ from trader.sys.service.paper_entry import NativePaperAdmittedEntry, NativePaperEntryAdmission
+ from trader.sys.service.paper_entry import _owner as _admission_owner
+ from trader_domain.canonical_json import canonical_bytes, loads_strict
+@@ -63,6 +64,9 @@
+ 
+ @dataclass(slots=True)
+ class _ActorState:
++    entry_cancels: dict[asyncio.Task[object], paper_entry_cancel.EntryCancelStage] = field(
++        default_factory=dict
++    )
+     engine: weakref.ReferenceType[ExecEngine] | None = None
+     plans: object | None = None
+     boot_id: str | None = None
+@@ -247,6 +251,11 @@
+         task = asyncio.current_task()
+         if task is None:
+             raise InvalidCommit("PAPER_SYSTEM_SETTINGS_TASK_REQUIRED")
++        if task in owner.state.entry_cancels:
++            paper_entry_cancel.stage_current(self, task)
++            _enter_task(owner, engine, recovery=False)
++            owner.state.tasks[task] = replace(owner.state.tasks[task], system=True)
++            return
+         if task not in owner.state.settings:
+             if engine._submitted or task in owner.state.tasks:
+                 raise InvalidCommit("PAPER_SYSTEM_ORIGINAL_FRESH_RECOVERY_REQUIRED")
+@@ -944,12 +953,14 @@
+     return stage
+ 
+ 
+-def _system_request(
++def _system_request(  # noqa: C901, PLR0912 -- Keep old settings body and distinct zero-fill cancellation routing together.
+     actor: NativePaperOrderRecords,
+     record: DispatchRecord,
+     phase: NativePaperSystemPhase,
+     deadline_ns: int | None,
+ ) -> _NativePaperSystemInput:
++    if record.key.purpose is DispatchPurpose.CANCEL_ENTRY:
++        return paper_entry_cancel.capture(actor, record, phase, deadline_ns)
+     owner = _cleanup_owned(actor) if phase is NativePaperSystemPhase.O2 else _owned(actor)
+     engine = _engine(actor, owner)
+     task, lease = _task(actor, owner, engine)
+@@ -1059,7 +1070,7 @@
+     ).decode("ascii")
+ 
+ 
+-def _system_capture_current(  # noqa: C901 -- Separate issued recovery and send capture; original caller checks remain intact.
++def _system_capture_current(  # noqa: C901, PLR0912 -- Keep original recovery/send checks and distinct zero-fill cancellation capture.
+     captured: _NativePaperSystemInput, *, caller: bool, current: bool
+ ) -> None:
+     kind = native_paper_system_input_type()
+@@ -1078,6 +1089,9 @@
+             _NATIVE_PAPER_SYSTEM_EXECUTION_COMPLETION, "_require_system_execution"
+         )(captured)
+     owner = _cleanup_owned(actor) if current else _retiring_owned(actor)
++    if captured.record.key.purpose is DispatchPurpose.CANCEL_ENTRY:
++        paper_entry_cancel.capture_current(captured, caller=caller, current=current)
++        return
+     if captured in owner.state.recovery_captures:
+         if captured.repository is not owner.repository or (
+             caller and asyncio.current_task() is not task
+@@ -1128,6 +1142,8 @@
+ 
+ 
+ def _system_outcome_json(captured: _NativePaperSystemInput) -> str:
++    if captured.record.key.purpose is DispatchPurpose.CANCEL_ENTRY:
++        return paper_entry_cancel.outcome_json(captured)
+     _system_capture_current(captured, caller=False, current=True)
+     actor, task = captured.actor(), captured.task()
+     if type(actor) is not NativePaperOrderRecords or task is None:
+@@ -1156,6 +1172,9 @@
+ 
+ 
+ def _finish_system_capture(captured: _NativePaperSystemInput) -> None:
++    if captured.record.key.purpose is DispatchPurpose.CANCEL_ENTRY:
++        paper_entry_cancel.finish_capture(captured)
++        return
+     actor, task = captured.actor(), captured.task()
+     if type(actor) is not NativePaperOrderRecords or task is None:
+         raise InvalidCommit("PAPER_SYSTEM_FINISH_OWNER_REQUIRED")

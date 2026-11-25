@@ -1,0 +1,61 @@
+{
+  "config": {
+    "head": "c1c18ed8d086db31ec12f51cf6d5c29dc4242a8b",
+    "context_reference": "57071c7fab44ad6a946e06b7953a066c3bdbaa47",
+    "source": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO",
+    "test_sha256": "09cf1184c0b376addea4c4b0f24f5af615bc46755e6df918f7fc573f2692e8f4",
+    "review_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-closure-20261123\\review\\p5-financial-c1c18e.json",
+    "review_sha256": "009870ca43b6b70bbbcdc0ad09cfcacf5343710f07a01ae7909b3ea890703d07",
+    "review_scope_note": "Actual current SAME integrated source delta review pins typed external depth-unavailable producer; Source7 reusedbyteheld. Only remaining failed RC28/EX18; failure-only original retained market exception custody. Actual20fresh1ACK+19DUP/terminal/audit PASS/c4a25eae and actualfilledFULL/realSIGKILL/recovery PASS/8f2bd6aa retained NOT rerun. Originalfull B55/A46/native5s/H2/E19/phase gates remain OPEN; this diagnostic is not their replacement.",
+    "pg_result": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-continuity-20261124\\integrated-p5-current\\PG-P5-MISSING-DEPTH-c1c18e\\result.json",
+    "expected_source_changes": [
+      "src/trader/sys/service/paper_inputs.py"
+    ],
+    "expected_test_changes": [
+      "tests/sim/campaign_support.py"
+    ],
+    "label": "DIAG-P5-MISSING-DEPTH-c1c18e-FAILED2-B",
+    "target": "x86",
+    "nodes": [
+      "tests/sim/test_campaign_rc.py::test_rc_ft28_external_depth_gap_refuses_entry_without_any_dispatch",
+      "tests/sim/test_campaign_ex.py::test_ex_t18_closed_market_gate_cancels_own_resting_entry_by_id"
+    ]
+  },
+  "config_sha256": "087c07fcf28d8b15ab3b4ffdf9cc0b158f243d9b3b72e4a658ea59ae2b9f442d",
+  "head": "c1c18ed8d086db31ec12f51cf6d5c29dc4242a8b",
+  "label": "DIAG-P5-MISSING-DEPTH-c1c18e-FAILED2-B",
+  "target": "x86",
+  "before": {
+    "utc": "2026-11-25T21:06:37Z",
+    "head": "c1c18ed8d086db31ec12f51cf6d5c29dc4242a8b",
+    "tree": "f96f81cd906ee3f4af525e04b338e27a6dfa8e0d",
+    "detached": true,
+    "status_porcelain": [],
+    "tracked_files": 2728,
+    "tracked_index_sha256": "e5d5474cf64d24d21f379c04bad5ac9e5b05ce0eee19eb62f52e16619c508093"
+  },
+  "source": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO",
+  "source_state": {
+    "utc": "2026-11-25T21:06:21Z",
+    "head": "c1c18ed8d086db31ec12f51cf6d5c29dc4242a8b",
+    "tree": "f96f81cd906ee3f4af525e04b338e27a6dfa8e0d",
+    "detached": false,
+    "status_porcelain": [],
+    "tracked_files": 2728,
+    "tracked_index_sha256": "e5d5474cf64d24d21f379c04bad5ac9e5b05ce0eee19eb62f52e16619c508093"
+  },
+  "source_code_equals_frozen_head": true,
+  "frozen": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P5-MISSING-DEPTH-c1c18e-FAILED2-B",
+  "tools": {
+    "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\qualify.py": "50c090b87961a9316973973c723ccec509547ec99db4bb364457ba24c5ad6144",
+    "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\pregate.py": "15fdb4338dc02e17cba0b00d64136e00f155c1128cb9985a9556f00923d093cc",
+    "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\run_with_receipt.py": "379f315c7b9e48f7474166dace0b93d35c2c16c32ac22312f81b2e899151aec0"
+  },
+  "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+  "node": "tests/unit/service/test_native_paper_fill_protection.py::test_delayed_fill_reaches_durable_cover_or_flat",
+  "nodes": [
+    "tests/sim/test_campaign_rc.py::test_rc_ft28_external_depth_gap_refuses_entry_without_any_dispatch",
+    "tests/sim/test_campaign_ex.py::test_ex_t18_closed_market_gate_cancels_own_resting_entry_by_id"
+  ],
+  "router_reason": "Root-authorized exact-source changed controls or before/after performance measurement with actual router load. Explicit source/test delta pinned; original5s/6s and bounded observer overhead NOT_ISOLATED. No phase/native qualification."
+}

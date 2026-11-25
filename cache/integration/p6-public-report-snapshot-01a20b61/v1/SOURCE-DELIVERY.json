@@ -1,0 +1,97 @@
+{
+  "status": "EXPLICIT_SOURCE2_RETURN_NO_WRITER",
+  "head": "2ea6d59eb6c72640c710b2bb3c17faa37c329484",
+  "tree": "3ca679d6044871084608adff2fccfc82208ec2ab",
+  "code_head": "fb2f781be5820e6ce5723137edba6bb82be158f7",
+  "code_tree": "b3726cb7cdd58be19d888b47cb1cf59c482b5c66",
+  "final_docs_only": true,
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-public-report-snapshot-01a20b61",
+  "branch": "codex/p6-public-report-snapshot-01a20b61",
+  "returned_paths": [
+    "tests/unit/service/default_ca_native_controls.py",
+    "tests/unit/service/test_default_ca_native_controls.py"
+  ],
+  "source_guard_sha256": "871d805b628a684973cee3d6511aa8efeced5b1a409de0ec609c4607e3df4c07",
+  "initial_frozen_diagnostic": {
+    "label": "DIAG-P6-PUBLIC-SNAPSHOT-DFF6-X86-20261125",
+    "tested_head": "dff628245b04b61487ef563eda0affd68a6b2b16",
+    "tested_files": {
+      "tests/unit/service/default_ca_native_controls.py": "ad5038bf5f44f73c123e3c9d025eb9c5875819b6b7c3b183c17fdc32bb0e6ba3",
+      "tests/unit/service/test_default_ca_native_controls.py": "b676f0dbfb97fbb96fb8616219b041d28bc5735ffec31306b058c27f58b9b77c"
+    },
+    "scope": "REAL_OS_REPLACE_STRICT_METADATA_FD_RETIREMENT_NO_ROOT_OR_TARGET",
+    "created": true,
+    "owned_frozen_removed": true,
+    "exit": 1,
+    "receipt": {
+      "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P6-PUBLIC-SNAPSHOT-DFF6-X86-20261125",
+      "label": "DIAG-P6-PUBLIC-SNAPSHOT-DFF6-X86-20261125",
+      "command": [
+        "scripts/linux_gate.py",
+        "pytest",
+        "--leg",
+        "B",
+        "--label",
+        "DIAG-P6-PUBLIC-SNAPSHOT-DFF6-X86-20261125",
+        "--",
+        "tests/unit/service/test_default_ca_native_controls.py::test_public_report_real_atomic_replace_discards_closed_old_snapshot",
+        "tests/unit/service/test_default_ca_native_controls.py::test_public_report_replacement_never_retries_invalid_metadata",
+        "tests/unit/service/test_default_ca_native_controls.py::test_public_report_replacement_close_failure_is_not_a_retry_event"
+      ],
+      "before": {
+        "utc": "2026-11-25T20:49:47Z",
+        "head": "dff628245b04b61487ef563eda0affd68a6b2b16",
+        "tree": "ff28917991a4a10efc126eae035f5127a84dee1d",
+        "detached": true,
+        "status_porcelain": [],
+        "tracked_files": 2895,
+        "tracked_index_sha256": "cf66778a60bb59ab2a439a9de8af534d9f10e730fdc65e15d3fe60e86c1e57e7"
+      },
+      "after": {
+        "utc": "2026-11-25T20:51:22Z",
+        "head": "dff628245b04b61487ef563eda0affd68a6b2b16",
+        "tree": "ff28917991a4a10efc126eae035f5127a84dee1d",
+        "detached": true,
+        "status_porcelain": [],
+        "tracked_files": 2895,
+        "tracked_index_sha256": "cf66778a60bb59ab2a439a9de8af534d9f10e730fdc65e15d3fe60e86c1e57e7"
+      },
+      "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+      "state": "TERMINAL",
+      "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+      "exit": 1,
+      "result_lines": [
+        "RED DIAG-P6-PUBLIC-SNAPSHOT-DFF6-X86-20261125: pytest-B: 2 finding(s)"
+      ],
+      "worktree_lock": "locked",
+      "child_pid": 242208
+    },
+    "after": {
+      "utc": "2026-11-25T20:51:22Z",
+      "head": "dff628245b04b61487ef563eda0affd68a6b2b16",
+      "tree": "ff28917991a4a10efc126eae035f5127a84dee1d",
+      "detached": true,
+      "status_porcelain": [],
+      "tracked_files": 2895,
+      "tracked_index_sha256": "cf66778a60bb59ab2a439a9de8af534d9f10e730fdc65e15d3fe60e86c1e57e7"
+    },
+    "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P6-PUBLIC-SNAPSHOT-DFF6-X86-20261125.zip",
+    "archive_sha256": "76f3a07847563e6e8a887866f7f5bed3efff936da4e98855e760632cbbabc99c",
+    "archive_members": 8
+  },
+  "corrected_test_only_static": "GREEN1",
+  "corrected_test_runtime": "UNRUN_UNTIL_PARENT_ORIGINAL_FULL_JOINED_B2",
+  "runtime_reuse": "Eight passing cases/source fixture exact atdff; close-refusal actual behavior recorded, test wrapper expectation corrected only",
+  "original_full_pg": {
+    "head": "dff628245b04b61487ef563eda0affd68a6b2b16",
+    "exit": 0,
+    "B": [
+      "tests/unit/deploy/test_portal_tls_observations.py",
+      "tests/unit/service/test_default_ca_native_controls.py"
+    ],
+    "A": []
+  },
+  "no_standalone_changed_case_repeat": "Parent selected mandatory joined B2 once",
+  "historical_native_failed_metadata": "UNKNOWN",
+  "native_or_target_calls": 0
+}

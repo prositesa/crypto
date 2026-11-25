@@ -1,0 +1,97 @@
+{
+  "predecessor_manifest": {
+    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-paper-market-gate-cancel-20261125\\repair-v1\\manifest.json",
+    "sha256": "7227609b2639ef8181c3042eb6efee4bc4931dc1932cd4edab7218ef964d5235",
+    "immutable": true
+  },
+  "successor_manifest": {
+    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-paper-market-gate-cancel-20261125\\repair-v2\\manifest.json",
+    "sha256": "ee856698a40d2a2f0c37ba91f675c036aba235fa164a291cbce977736c46bc49"
+  },
+  "changed3": [
+    {
+      "path": "src/trader/sys/service/paper_entry_cancel.py",
+      "v1_sha256": "014b2b383feec2e94024552321fb44246bf1a77ca5a08e2eb2c166accd51f368",
+      "v2_sha256": "6f8c8cc24aa35c28ff0c367c2c151381424c5e08ac472f8d55a253721f7a77ff"
+    },
+    {
+      "path": "src/trader/sys/service/paper_financial_source.py",
+      "v1_sha256": "688790c63aa4be7b6ec1f9383259ba472e5d4e33a59689fe2a597a90d398bf29",
+      "v2_sha256": "b010f046a1bacd2256b0e1e48611708c1967da599b67068a389aa52be5a6f566"
+    },
+    {
+      "path": "src/trader/sys/service/paper_order_records.py",
+      "v1_sha256": "efe882ccfc6f36d4544bf58bf674421f2e7ad94ccc06485e824774a998afd3cd",
+      "v2_sha256": "8b4744ce1df95c1059cb9e610a20a52288f448357235b2b15796085ebb2c6fce"
+    }
+  ],
+  "held4": [
+    {
+      "path": "src/trader/adapters/paper/venue.py",
+      "v1_sha256": "03b502bb80feda469adf8d5027d04e45b1492f86be863bba04bfc0876a353c17",
+      "v2_sha256": "03b502bb80feda469adf8d5027d04e45b1492f86be863bba04bfc0876a353c17"
+    },
+    {
+      "path": "src/trader/risk/native_paper.py",
+      "v1_sha256": "21db086402ec91f7cce81824b7a5fb5f9dd7d2408193f61300b9db61d3645968",
+      "v2_sha256": "21db086402ec91f7cce81824b7a5fb5f9dd7d2408193f61300b9db61d3645968"
+    },
+    {
+      "path": "src/trader/store/repos/paper_risk.py",
+      "v1_sha256": "ece19673aeb56c8f8bf46ceac7f58d6ef15d4c7cfa33a96bab7ffd915997ed60",
+      "v2_sha256": "ece19673aeb56c8f8bf46ceac7f58d6ef15d4c7cfa33a96bab7ffd915997ed60"
+    },
+    {
+      "path": "src/trader/sys/service/paper_execution.py",
+      "v1_sha256": "6d30a408121c7d0cd9d9d86e22f6beb8708f71235cbc3b7311b54941c1a17433",
+      "v2_sha256": "6d30a408121c7d0cd9d9d86e22f6beb8708f71235cbc3b7311b54941c1a17433"
+    }
+  ],
+  "forward_inverse_delta_checks": [
+    {
+      "args": [
+        "git",
+        "apply",
+        "--check",
+        "--directory",
+        ".cache/p5-paper-market-gate-cancel-20261125/repair-v1/candidate",
+        "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-paper-market-gate-cancel-20261125\\repair-v2\\review-delta.patch"
+      ],
+      "exit": 0,
+      "stderr": ""
+    },
+    {
+      "args": [
+        "git",
+        "apply",
+        "--check",
+        "--directory",
+        ".cache/p5-paper-market-gate-cancel-20261125/repair-v2/candidate",
+        "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-paper-market-gate-cancel-20261125\\repair-v2\\review-delta.inverse.patch"
+      ],
+      "exit": 0,
+      "stderr": ""
+    }
+  ],
+  "F1": {
+    "fixed": "Removed all request-DTO issuance/finished membership. Pending retention observes only original repository._works and NativePaperWork.system. No native Work means no pending stage. Original _require_system_execution authenticates the actual worker. Finish is cleanup after original physical retirement; no DTO idempotence authority.",
+    "AST_proof": "No captures/finished/WeakSet in new helper; _pending_system_work iterates existing actual native Work rows."
+  },
+  "F2": {
+    "fixed": "Dedicated enter_entry_cancel_outcome validates the real successful retained Task/current CANCELED zero-fill target before entering only the final SYSTEM phase. Original enter_system and TX1/TX2 capture stay ACKED-only."
+  },
+  "F3": {
+    "fixed": "Verify/extract ordinary immutable actual FULL outcome facts after genuine terminal QUERY/whole V2 completion and before original retire_economic_operation. Later _outcome checks actual retained Task success/current original target and consumes DATA only; no re-verification of a retired receipt or extension of its registry lifetime.",
+    "actual_candidate_source_lines": {
+      "retire_economic_operation": 4053,
+      "retain_outcome": 4047,
+      "_complete_primary_observed": 4043
+    },
+    "outcome_reverifies_retired_receipt": false
+  },
+  "F4": {
+    "fixed": "Only actual owned entry_cancel is exempted from the historical ENTRY approval TTL. Original approval remains provenance; actual Clock, native own send deadline, Task/lease/current cut and all entry/protection limits remain."
+  },
+  "tests": "No new tests/framework/runtime; Root owns exact original EX18/RC28/whole acceptance. SAME reviewer delta/evidence review pending; whole previously read body context held.",
+  "static": "AST/Ruff/strict Mypy7 PASS; immutable raw static02; four byte-identical prior Ruff results reused."
+}

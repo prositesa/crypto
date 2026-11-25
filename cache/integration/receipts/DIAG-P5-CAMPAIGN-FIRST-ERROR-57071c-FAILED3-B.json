@@ -1,0 +1,43 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P5-CAMPAIGN-FIRST-ERROR-57071c-FAILED3-B",
+ "label": "DIAG-P5-CAMPAIGN-FIRST-ERROR-57071c-FAILED3-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "DIAG-P5-CAMPAIGN-FIRST-ERROR-57071c-FAILED3-B",
+  "--",
+  "tests/sim/test_campaign_rc.py::test_rc_ft20_twenty_fresh_concurrent_submits_create_one_physical_primary",
+  "tests/sim/test_campaign_rc.py::test_rc_ft28_external_depth_gap_refuses_entry_without_any_dispatch",
+  "tests/sim/test_campaign_ex.py::test_ex_t18_closed_market_gate_cancels_own_resting_entry_by_id"
+ ],
+ "before": {
+  "utc": "2026-11-25T20:56:35Z",
+  "head": "57071c7fab44ad6a946e06b7953a066c3bdbaa47",
+  "tree": "1e1437be8ba2d036f92356e4a25adca6bc325054",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2728,
+  "tracked_index_sha256": "87cf2f672404cad17f5e422b9576dcb1df8f483876945db374ef23fcba77b9c9"
+ },
+ "after": {
+  "utc": "2026-11-25T20:59:46Z",
+  "head": "57071c7fab44ad6a946e06b7953a066c3bdbaa47",
+  "tree": "1e1437be8ba2d036f92356e4a25adca6bc325054",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2728,
+  "tracked_index_sha256": "87cf2f672404cad17f5e422b9576dcb1df8f483876945db374ef23fcba77b9c9"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 1,
+ "result_lines": [
+  "RED DIAG-P5-CAMPAIGN-FIRST-ERROR-57071c-FAILED3-B: pytest-B: 3 finding(s)"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 441852
+}

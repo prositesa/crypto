@@ -1,0 +1,53 @@
+{
+  "base": "b626eb91cb6e657fea0d9871f1293f17b4a2c55c",
+  "source_before_sha256": {
+    "tests/unit/service/default_ca_native_controls.py": "1793e9cb74d14a05c98c1afceaa1bb936284bb425a2febb7fdbb5133fcb1dc99",
+    "tests/unit/service/test_default_ca_native_controls.py": "5a6d2e0660e3e4fea2be3a79726d29ef66e5f839be25e73d440fcf95b8f38a58"
+  },
+  "source_after_sha256": {
+    "tests/unit/service/default_ca_native_controls.py": "ad5038bf5f44f73c123e3c9d025eb9c5875819b6b7c3b183c17fdc32bb0e6ba3",
+    "tests/unit/service/test_default_ca_native_controls.py": "a59aa65178ba88ba84d7652c849349e71572bd852b9e989d00678aa10c1d8837"
+  },
+  "fixture_changed_definitions": [
+    "_PublicReportReplacedError",
+    "_read_public",
+    "run_controls"
+  ],
+  "all_other_fixture_AST_held": true,
+  "original_custody_predicate_AST_exact_at_links1": true,
+  "original_changed_predicate_AST_exact_for_accepted_snapshots": true,
+  "original_restart_loop_inverse_exact_same_deadline_drain_sleep": true,
+  "all_existing_test_definitions_AST_exact": true,
+  "producer_sha256_held": "0f5eb03fc6709b53981843f4ec8317f784fdde64eb1dac5b9e034cb40a294b35",
+  "actual_B626_failing_stat_clause": "UNKNOWN",
+  "source_reachable_race": "Held oldinode becomes orphaned by actual atomic publication; no invalid snapshot is accepted",
+  "claim_sync": {
+    "argv": [
+      "C:/Python314/python.exe",
+      "-I",
+      "scripts/sync_state.py",
+      "sync"
+    ],
+    "cwd": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-public-report-snapshot-01a20b61",
+    "claim": "048a360b9c798435b0e28d721a6c2ec618956606",
+    "started_utc": "2026-11-25T20:43:24.196368+00:00",
+    "ended_utc": "2026-11-25T20:44:26.354126+00:00",
+    "exit": 1
+  },
+  "outside2_non_docs_mode_objects_held": 2828,
+  "code_head": "fb2f781be5820e6ce5723137edba6bb82be158f7",
+  "code_tree": "b3726cb7cdd58be19d888b47cb1cf59c482b5c66",
+  "current_status": [],
+  "initial_runtime_head": "dff628245b04b61487ef563eda0affd68a6b2b16",
+  "initial_runtime_outcomes": {
+    "passed": 8,
+    "failed": 1
+  },
+  "initial_runtime_archive_sha256": "76f3a07847563e6e8a887866f7f5bed3efff936da4e98855e760632cbbabc99c",
+  "fixture_byteheld_initial_runtime": true,
+  "corrected_only_test": "test_public_report_replacement_close_failure_is_not_a_retry_event",
+  "corrected_test_runtime": "UNRUN_UNTIL_PARENT_ONE_MANDATORY_JOINED_B2",
+  "full_pregate_actual_head": "dff628245b04b61487ef563eda0affd68a6b2b16",
+  "full_pregate_exit": 0,
+  "static_delta": "GREEN1 test-only actual cleanup public-wrapper expectation"
+}

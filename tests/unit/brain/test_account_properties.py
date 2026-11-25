@@ -59,7 +59,7 @@ def account_owners(
     base = build_settings(valid_bootstrap(), registry=registry)
 
     def actual_registry() -> Registry:
-        return registry
+        return default_registry()
 
     # Both actual snapshot and SettingsFile still parse each value. Restore this
     # module-local factory after the original owners close, including on failure.

@@ -1860,6 +1860,7 @@ class PaperRepository:
                 raise RepositoryError("PAPER_JOURNAL_ORIGINAL_COMMITTED_WRITER_REQUIRED")
             self._sync(writer, self._financial_scopes)
             before = self._fingerprint(writer)
+            trusted = self._trust
             journal, current, cut = self._risk, self._risk_publication, self._financial_cut
             if journal is None or current is None or cut is None:
                 raise RepositoryError("PAPER_JOURNAL_CURRENT_PUBLICATION_REQUIRED")
@@ -1919,13 +1920,34 @@ class PaperRepository:
                 )
             post_source: NativePaperSourceV2 | None = None
             post_error: BaseException | None = None
+            still_trusted = self._trust is trusted
             self._trust = None
             try:
+                # OBSERVED-INCREMENTAL-AFTER-OWN-FULL-20261124: the measured TRADE
+                # post-FULL full replay took10.566s before protection. Reuse the
+                # SYSTEM known-append rule; unchanged sync verifies every new row.
+                after = self._fingerprint(writer)
+                if own_full := (
+                    still_trusted
+                    and trusted is not None
+                    and trusted.writer() is writer
+                    and trusted.fingerprint == before
+                    and after[1] == before[1]
+                ):
+                    self._trust = _Trust(weakref.ref(writer), after)
                 self._sync(writer, self._financial_scopes)
                 post_cut = self._financial_cut
                 if post_cut is None:
                     raise RepositoryError("PAPER_JOURNAL_POST_COMMIT_SOURCE_REQUIRED")  # noqa: TRY301 -- Preserve this exact post-FULL error until committed accounting finishes.
-                post_source = _native_journal_source(self, journal, writer, post_cut)
+                post_source = _native_journal_source(
+                    self,
+                    journal,
+                    writer,
+                    post_cut,
+                    observed_source=(source, current, publication_id)
+                    if own_full and post_cut is cut and self._trusted(writer, after)
+                    else None,
+                )
             except BaseException as error:  # noqa: BLE001 -- Account every committed FULL, then re-raise this same exception.
                 # The FULL already committed: preserve accounting before the same error escapes.
                 post_error = error
@@ -1945,7 +1967,9 @@ class PaperRepository:
             work._publication, work._cut = self._risk_publication, self._financial_cut
             return calculated
 
-        result = owner.call(publish)
+        # Same synchronous Writer job as the existing native decision path.
+        # Pure immutable financial bytes/step preparation expire with this call.
+        result = owner.call(_in_job_scope(publish))
         self._native_returns[work] = result
         work._physical_result = result
         return result
@@ -2058,6 +2082,9 @@ class PaperRepository:
                     machine_after.orders,
                     machine_after.dispatch_states,
                 )
+            # SYSTEM-OWN-FULL-SOURCE-REUSE-20261124: keep only this job's validated DATA.
+            # The original post-FULL sync still verifies every newly stored row.
+            own_full_source: NativePaperSourceV2 | None = None
             post_source: NativePaperSourceV2 | None = None
             post_error: BaseException | None = None
             still_trusted = self._trust is trusted
@@ -2080,6 +2107,7 @@ class PaperRepository:
                     and after[1] == before[1]
                 ):
                     self._trust = _Trust(weakref.ref(writer), after)
+                    own_full_source = source
                 if paper_protection.system_origin_is_protection(captured.origin_json):
                     with writer.read_budget(
                         paper_protection.read_check(self, writer, captured.deadline_ns)
@@ -2088,13 +2116,33 @@ class PaperRepository:
                         post_cut = self._financial_cut
                         if post_cut is None:
                             raise RepositoryError("PAPER_JOURNAL_POST_COMMIT_SOURCE_REQUIRED")  # noqa: TRY301 -- Preserve this exact post-FULL error until committed accounting finishes.
-                        post_source = _native_journal_source(self, journal, writer, post_cut)
+                        post_source = _native_journal_source(
+                            self,
+                            journal,
+                            writer,
+                            post_cut,
+                            system_source=(own_full_source, current, publication_id)
+                            if own_full_source is not None
+                            and post_cut is cut
+                            and self._trusted(writer, after)
+                            else None,
+                        )
                 else:
                     self._sync(writer, self._financial_scopes)
                     post_cut = self._financial_cut
                     if post_cut is None:
                         raise RepositoryError("PAPER_JOURNAL_POST_COMMIT_SOURCE_REQUIRED")  # noqa: TRY301 -- Preserve this exact post-FULL error until committed accounting finishes.
-                    post_source = _native_journal_source(self, journal, writer, post_cut)
+                    post_source = _native_journal_source(
+                        self,
+                        journal,
+                        writer,
+                        post_cut,
+                        system_source=(own_full_source, current, publication_id)
+                        if own_full_source is not None
+                        and post_cut is cut
+                        and self._trusted(writer, after)
+                        else None,
+                    )
             except BaseException as error:  # noqa: BLE001 -- Account every committed FULL, then re-raise this same exception.
                 # The FULL already committed: preserve accounting before the same error escapes.
                 post_error = error
@@ -2115,7 +2163,7 @@ class PaperRepository:
             return calculated
 
         work.check(caller=False)
-        result = owner.call(_native_system_context(publish))
+        result = owner.call(_native_system_context(_in_job_scope(publish)))
         self._native_returns[work] = result
         work._physical_result = result
         if sending:
@@ -2658,7 +2706,10 @@ class PaperRepository:
     def _read_native_protection_origin(
         self, writer: WriterConnection, publication_id: str, event_ordinal: int, *, deadline_ns: int
     ) -> object:
-        with writer.read_budget(paper_protection.read_check(self, writer, deadline_ns)):
+        with (
+            writer.read_budget(paper_protection.read_check(self, writer, deadline_ns)),
+            _publish_job_replay_scope(),
+        ):
             return paper_protection.capture_protection_origin(
                 self, writer, publication_id, event_ordinal
             )
@@ -4322,6 +4373,9 @@ def _native_journal_source(
     journal: PaperRiskRepository,
     writer: WriterConnection,
     cut: PaperFinancialCut,
+    *,
+    system_source: tuple[NativePaperSourceV2, PaperRiskPublication, str] | None = None,
+    observed_source: tuple[NativePaperSourceV2, PaperRiskPublication, str] | None = None,
 ) -> NativePaperSourceV2:
     if (
         paper._risk is not journal
@@ -4330,6 +4384,12 @@ def _native_journal_source(
         or not paper.owner.audit_connection_is_owned(writer)
     ):
         raise RepositoryError("PAPER_JOURNAL_ORIGINAL_POST_COMMIT_SOURCE_REQUIRED")
+    if system_source is not None:
+        source, previous, publication_id = system_source
+        return journal.capture_source_after_system(writer, cut, source, previous, publication_id)
+    if observed_source is not None:
+        source, previous, publication_id = observed_source
+        return journal.capture_source_after_observed(writer, cut, source, previous, publication_id)
     return journal.capture_source(writer, cut)
 
 

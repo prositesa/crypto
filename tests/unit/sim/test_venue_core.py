@@ -10,7 +10,9 @@ from tests.unit.sim import NOW, core, frame, order, profile
 from trader_domain.clock import ManualClock
 from trader_domain.exchange_models import OrderStatus, Side, TimeInForce
 from trader_domain.exec_ids import BookLetter, ClientIdRole, DispatchKey, DispatchPurpose, client_id
+from trader_domain.risk_inputs import BracketTable, BracketTier
 from trader_domain.risk_intent import OrderKind, RiskBook
+from trader_domain.risk_money import LiquidationStatus
 from trader_domain.venue_core import VenueCore
 from trader_domain.venue_models import (
     AlgoRequest,
@@ -187,6 +189,130 @@ def test_funding_sign_and_exact_once_native_asset() -> None:
         engine.funding("fund-1", D("0.001"), utc_ns=NOW)
 
 
+@pytest.mark.parametrize(
+    ("inverse", "side", "collateral", "debit_rate", "expected_root"),
+    [
+        (False, Side.BUY, "100", "0.002", Fraction(20, 99)),
+        (True, Side.SELL, "1", "-0.01", Fraction(9900)),
+    ],
+)
+def test_liquidation_status_follows_actual_fill_funding_and_close(
+    inverse: bool,
+    side: Side,
+    collateral: str,
+    debit_rate: str,
+    expected_root: Fraction,
+) -> None:
+    p = profile(inverse=inverse, fee="0")
+    engine, clock = core(p, collateral=collateral)
+    assert (engine.frame, engine.entry_price) == (None, None)
+    assert engine.liquidation_result() == (None, None)
+    engine.observe(
+        frame(
+            bids=(("100" if inverse else "99", "10"),),
+            asks=(("101" if inverse else "100", "10"),),
+        )
+    )
+    assert engine.liquidation_result() == (None, None)  # Observed but still flat.
+    opening = engine.accept(order(p, side=side))
+    assert opening.status is OrderStatus.FILLED
+    opened_entry = engine.entry_price
+    assert opened_entry == 100
+    status, price = engine.liquidation_result()
+    assert status is not None
+    assert status.value == "NONE"
+    assert price is None
+    assert engine.liquidation_price() is None
+
+    debit = engine.funding("none-to-price", D(debit_rate), utc_ns=clock.now_utc_ns())
+    assert debit.amount < 0
+    status, boundary = engine.liquidation_result()
+    assert status is LiquidationStatus.PRICE
+    assert boundary is not None
+    assert abs(Fraction(boundary) - expected_root) < Fraction(1, 10**390)
+    assert engine.liquidation_price() == boundary
+    credit = engine.funding("price-to-none", -D(debit_rate), utc_ns=clock.now_utc_ns())
+    assert credit.amount == -debit.amount
+    status, price = engine.liquidation_result()
+    assert status is not None
+    assert status.value == "NONE"
+    assert price is None
+
+    opposite = Side.BUY if side is Side.SELL else Side.SELL
+    closing = engine.accept(order(p, serial=2, side=opposite, reduce_only=True))
+    assert closing.status is OrderStatus.FILLED
+    assert engine.quantity == 0
+    assert engine.entry_price is None
+    assert engine.liquidation_result() == (None, None)
+    assert engine.liquidation_price() is None
+
+
+def test_no_positive_root_with_an_uncovered_entry_tier_remains_unknown() -> None:
+    p = profile(fee="0")
+    clock = ManualClock(NOW)
+    engine = VenueCore(p, clock, wallet=D(1200000), isolated_collateral=D(1100000), leverage=5)
+    engine.observe(
+        frame(mark="1000", contract="1000", bids=(("999", "1000"),), asks=(("1000", "1000"),))
+    )
+    first = engine.accept(order(p, quantity="990"))
+    assert first.status is OrderStatus.FILLED
+    status, price = engine.liquidation_result()
+    assert status is not None
+    assert status.value == "NONE"
+    assert price is None
+    clock.advance_ns(1)
+    engine.observe(
+        frame(
+            sequence=2,
+            now=clock.now_utc_ns(),
+            mark="900",
+            contract="900",
+            bids=(("899", "1000"),),
+            asks=(("900", "1000"),),
+        )
+    )
+    added = engine.accept(order(p, serial=2, quantity="20"))
+    assert added.status is OrderStatus.FILLED
+    assert engine.quantity == 1010
+    assert engine.entry_price is not None
+    # Actual fills total1,008,000 at entry, although the current909,000 notional fits a tier.
+    assert engine.quantity * engine.entry_price > p.brackets.max_size
+    assert engine.quantity * D(900) < p.brackets.max_size
+    assert engine.liquidation_result() == (None, None)
+    assert engine.liquidation_price() is None
+
+
+def test_nonzero_cum_cannot_make_an_under_collateralized_position_known_none() -> None:
+    base = profile(fee="0")
+    table = BracketTable(
+        symbol=base.key.symbol,
+        venue=base.key.segment,
+        source=base.brackets.source,
+        basis=base.brackets.basis,
+        tiers=(
+            BracketTier(
+                floor=D(0),
+                cap=D(50000),
+                maint_margin_ratio=D("0.01"),
+                cum=D(50),
+                max_leverage=20,
+            ),
+        ),
+        as_of_utc_ns=None,
+    )
+    p = VenueProfile.model_validate({**dict(base), "brackets": table}, strict=True)
+    engine, _ = core(p, collateral="80")
+    engine.observe(frame(bids=(("99", "10"),), asks=(("100", "10"),)))
+    opened = engine.accept(order(p))
+    assert opened.status is OrderStatus.FILLED
+    assert engine.entry_price == 100
+    assert engine.collateral == 80
+    # The schema accepts this supplied cum, but a nonpositive formula candidate alone is
+    # not proof that a position with80 collateral against100 entry value can never liquidate.
+    assert engine.liquidation_result() == (None, None)
+    assert engine.liquidation_price() is None
+
+
 def test_synthetic_liquidation_cross_executes_at_computed_boundary_and_explicit_fee() -> None:
     engine, clock = core(profile(fee="0"), collateral="11")
     engine.observe(frame())
@@ -194,6 +320,10 @@ def test_synthetic_liquidation_cross_executes_at_computed_boundary_and_explicit_
     assert entry.status is OrderStatus.FILLED
     boundary = engine.liquidation_price()
     assert boundary is not None
+    status, price = engine.liquidation_result()
+    assert status is not None
+    assert status.value == "PRICE"
+    assert price == boundary
     assert abs(Fraction(boundary) - Fraction(90, 1) / Fraction(99, 100)) < Fraction(1, 10**390)
     clock.advance_ns(1)
     engine.observe(
@@ -1141,6 +1271,8 @@ def test_frame_without_a_synthetic_liquidation_boundary_is_refused_whole() -> No
     )
     engine.accept(order(p, quantity="990", side=Side.SELL))
     assert (engine.quantity, engine.entry_price) == (D(-990), D(1000))
+    assert engine.liquidation_result() == (None, None)
+    assert engine.liquidation_price() is None
     resting = engine.accept(
         order(p, serial=2, quantity="990", price="900", tif=TimeInForce.GTC, reduce_only=True)
     )

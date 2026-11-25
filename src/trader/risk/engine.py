@@ -25,7 +25,7 @@ import asyncio
 from collections.abc import AsyncIterator, Awaitable, Callable, Iterator, Mapping
 from contextlib import asynccontextmanager, contextmanager, suppress
 from contextvars import ContextVar
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 from typing import TYPE_CHECKING, Annotated, Final, Protocol, runtime_checkable
 
 from pydantic import Field, StrictStr, TypeAdapter
@@ -46,11 +46,16 @@ from trader.risk.memory_store import (
     PreparedDecision,
     RecheckRequest,
     RequestConflict,
+    RequestKey,
     Stale,
     _model,
+    _Root,
     bound_decision_context,
 )
-from trader.risk.native_paper import NativePaperRiskRepository
+from trader.risk.native_paper import (
+    NativePaperRiskRepository,
+    _entry_economic_predecessor_holds,
+)
 from trader.risk.paper_prepared import (
     NativePaperPreparedEntry,
     _prepare_native_paper_entry,
@@ -59,9 +64,15 @@ from trader.risk.paper_prepared import (
 from trader.risk.prepared import PreparedEntry, _issue_prepared_entry, _retire_prepared_entry
 from trader.risk.reservations import _reservation_from_replayed
 from trader_domain.candles import parse_timeframe
+from trader_domain.canonical_json import canonical_bytes
 from trader_domain.financial_job_scope import financial_job_scope
+from trader_domain.paper_financial import native_paper_projection
 from trader_domain.risk_book import RiskScope
-from trader_domain.risk_ceilings import guard_snapshot_hash
+from trader_domain.risk_ceilings import (
+    PaperNativeGuardFacts,
+    guard_snapshot_hash,
+    native_paper_guard_facts,
+)
 from trader_domain.risk_codes import RiskCode, catalogue_order
 from trader_domain.risk_evaluate import (
     AggregateContext,
@@ -72,7 +83,7 @@ from trader_domain.risk_evaluate import (
     evaluate,
     evaluate_minimum,
 )
-from trader_domain.risk_inputs import RiskInputs
+from trader_domain.risk_inputs import NativePaperRecheckData, NativePaperSourceV2, RiskInputs
 from trader_domain.risk_intent import (
     ENTRY_ACTIONS,
     IntentAction,
@@ -370,6 +381,7 @@ class _Under:
 
     request: DecisionRequest
     superseded: str | None = None
+    prior: DecisionReceipt | None = field(default=None, repr=False)
 
     def base(self, ledger: ReservationLedger, at_utc_ns: int) -> ReservationLedger:
         """The ledger the decision builds on: ``ledger`` less the superseded reservation,
@@ -462,7 +474,7 @@ class _Reading:
     """What one recheck attempt read: the root and stamp it read at, the book, the phase of the
     prior's reservation (None: it holds none) and the bound packet."""
 
-    root: object
+    root: _Root
     expected: AdmissionStamp
     snapshot: BookSnapshot
     phase: ReservationPhase | None
@@ -483,14 +495,12 @@ def _require(condition: object) -> None:
         raise ValueError("preview association or repository view is unavailable")
 
 
-def _stamp(repository: NativeRiskRepository, book: RiskBook) -> tuple[object, AdmissionStamp]:
+def _stamp(repository: NativeRiskRepository, book: RiskBook) -> tuple[_Root, AdmissionStamp]:
     root = repository._capture_root()  # noqa: SLF001 - immutable pointer capture only
     return root, repository._current(root, book)  # noqa: SLF001 - scalar coordinates, no graph read
 
 
-def _seen(
-    repository: NativeRiskRepository, book: RiskBook
-) -> tuple[object, AdmissionStamp, object]:
+def _seen(repository: NativeRiskRepository, book: RiskBook) -> tuple[_Root, AdmissionStamp, object]:
     """One attempt's Root, stamp and the view a later moment of the attempt must still see.
 
     Native PAPER: the book stamp and the durable financial coordinate, so only a real financial
@@ -561,13 +571,49 @@ def _increase_view(
     snapshot = _increasing_view(repository, original.book)
     _require(snapshot.stamp == expected)
     inputs = packet.inputs.canonical_snapshot()
+    policy = packet.policy
     ledger = snapshot.ledger
     if under is not None and under.superseded is not None:
         stored = reservation_views(ledger).views
         _require(content_hash(inputs.reservations) == content_hash(stored))
         ledger = under.base(ledger, inputs.now_utc_ns)
         kept = tuple(view for view in stored if view.reservation_id != under.superseded)
-        inputs = inputs.model_copy(update={"reservations": kept}).canonical_snapshot()
+        updates: dict[str, object] = {"reservations": kept}
+        native = inputs.native_paper
+        if isinstance(native, NativePaperSourceV2):
+            # NATIVE-RECHECK-DATA-PRODUCER-20261124: retain the current durable ledger,
+            # and describe the evaluation's own revocation with its actual stored pair.
+            # The committed models are already validated; do not replay their context.
+            prior = under.prior
+            if prior is None:
+                raise InvalidCommit("native recheck requires its retained decision pair")
+            recheck = NativePaperRecheckData(
+                prior_answer_json=canonical_bytes(prior.answer.model_dump(mode="json")).decode(
+                    "ascii"
+                ),
+                prior_record_json=prior.records[-1].to_json(),
+                evaluation_utc_ns=inputs.now_utc_ns,
+            )
+            recheck_source = native.model_copy(update={"recheck": recheck})
+            if policy is not None and isinstance(policy.guard, PaperNativeGuardFacts):
+                # NATIVE-RECHECK-GUARD-VIEW-20261124: the same physical source must
+                # already match. Derive its guard for this evaluation representation,
+                # preserving the original cut epoch, canary and GuardOrigin.
+                _require(policy.guard.source == native)
+                policy = replace(
+                    policy,
+                    guard=native_paper_guard_facts(recheck_source, policy.guard.canary),
+                )
+            native = recheck_source
+            native_projection = native_paper_projection(native)
+            evaluation_ledger = native_projection.reservation_ledger
+            _require(evaluation_ledger == ledger)
+            updates.update(
+                native_paper=native,
+                accounts=native_projection.accounts,
+                reservations=reservation_views(evaluation_ledger).views,
+            )
+        inputs = inputs.model_copy(update=updates).canonical_snapshot()
     projection = reservation_views(ledger)
     _require(
         not projection.blocks_new_increases
@@ -582,9 +628,7 @@ def _increase_view(
     limits = packet.limits
     if limits is not None:
         limits = _model(RiskLimitSet, limits)
-    return _View(
-        snapshot, inputs, limits, state, packet.policy, ledger, _bound_scope(packet, snapshot)
-    )
+    return _View(snapshot, inputs, limits, state, policy, ledger, _bound_scope(packet, snapshot))
 
 
 def _bound_scope(packet: PreviewPacket, snapshot: BookSnapshot) -> AggregateContext | None:
@@ -889,8 +933,43 @@ def _guard_terms(policy: EvaluationPolicy) -> tuple[object, ...]:
     return _citations(policy).ceiling_set_sha256, steps
 
 
+def _native_entry_economics_moved(
+    original: TradeIntent,
+    prior: DecisionReceipt,
+    then: RiskInputs,
+    now: RiskInputs,
+    ledger: ReservationLedger,
+    receipts: Mapping[RequestKey, DecisionReceipt],
+) -> bool:
+    """A native entry rechecks a real economic change before its unchanged TX1 guard.
+
+    ECONOMIC-CONFIG-RECHECK-20261124: SYSTEM settings need an existing P4, so their
+    context/selected leverage may first appear after that P4. They require a new
+    decision FULL, never reuse of the old approval. The existing predecessor reader
+    still permits valuation/time and this entry's genuine unsent reservation only.
+    """
+    if original.action not in ENTRY_ACTIONS:
+        return False
+    before, after = then.native_paper, now.native_paper
+    if not isinstance(before, NativePaperSourceV2) and not isinstance(after, NativePaperSourceV2):
+        return False
+    if not isinstance(before, NativePaperSourceV2) or not isinstance(after, NativePaperSourceV2):
+        return True
+    return not _entry_economic_predecessor_holds(
+        before.economic_source,
+        after.economic_source,
+        prior,
+        ledger,
+        receipts,
+    )
+
+
 def _moved(
-    original: TradeIntent, prior: DecisionReceipt, packet: PreviewPacket, snapshot: BookSnapshot
+    original: TradeIntent,
+    prior: DecisionReceipt,
+    packet: PreviewPacket,
+    snapshot: BookSnapshot,
+    receipts: Mapping[RequestKey, DecisionReceipt],
 ) -> bool:
     """Whether a governing input of ``prior`` moved (RK-13; P4:1130, 1776; decision D4).
 
@@ -938,6 +1017,9 @@ def _moved(
         or _position_of(original, inputs) != _position_of(original, then.inputs)
         or _guard_terms(policy) != _guard_terms(then_policy)
         or _instrument_of(original, inputs) != _instrument_of(original, then.inputs)
+        or _native_entry_economics_moved(
+            original, prior, then.inputs, inputs, snapshot.ledger, receipts
+        )
     )
 
 
@@ -1096,7 +1178,7 @@ class RiskEngine:
             if (
                 known.after != read.snapshot.stamp
                 or self._due(read.snapshot.ledger, bound[1])
-                or _moved(original, known, read.packet, read.snapshot)
+                or _moved(original, known, read.packet, read.snapshot, read.root.receipts)
             ):
                 raise InvalidCommit("native retained entry governing inputs changed")
             if not _moved_since(repository, original.book, read.seen):
@@ -1807,7 +1889,7 @@ class RiskEngine:
             if content_hash(receipt.answer) == wanted:
                 approval = receipt.answer.approval
                 return receipt, _Under(
-                    request, None if approval is None else approval.reservation_id
+                    request, None if approval is None else approval.reservation_id, receipt
                 )
             receipt = repository.lookup(request)
         return None
@@ -1917,7 +1999,7 @@ class RiskEngine:
             moved = (
                 read.phase is ReservationPhase.EXPIRED
                 or self._due(read.snapshot.ledger, under)
-                or _moved(original, prior, read.packet, read.snapshot)
+                or _moved(original, prior, read.packet, read.snapshot, read.root.receipts)
             )
         except Exception:  # noqa: BLE001 - a prior that cannot be compared is not kept
             moved = True

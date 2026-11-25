@@ -783,7 +783,11 @@ class ProtectionDesk:
         if result.outcome.data_trustworthy and result.snapshot is not None:
             rows = [row for row in result.snapshot if row.key == trade.key]
             position = rows[0] if len(rows) == 1 else None
-        native: VenueResult[VenuePosition] = VenueResult(result.outcome, position)
+        native: VenueResult[VenuePosition] = VenueResult(
+            result.outcome,
+            position,
+            liquidation_status=result.liquidation_status if position is not None else None,
+        )
         return position, ReadObservation(
             trade.scope, trade.key, trade.family, trade.entry_client_id, observed, native
         )
@@ -839,6 +843,7 @@ class ProtectionDesk:
             position_observed_mono_ns=observation.observed_mono_ns,
             max_position_age_ns=self._keys.handoff_ms * NS_PER_MS,
             remainder_policy=binding.remainder_policy,
+            liquidation_status=observation.result.liquidation_status,
         )
         planned = plan_protection(context, cover.fills, self._capabilities(cover))
         if isinstance(planned, Refusal):

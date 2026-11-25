@@ -3513,3 +3513,7 @@ Measured boundary: raw ordinary merge of Root dae78 and published P5 a836 duplic
 ## 2026-11-25: line-preserving document union interleaved a user decision
 
 First CACHE attempt: line-SCS matched blanks and placed Root provenance inside the incoming LIQUIDATIONS decision. Actual source/documents were not modified by that attempt. Corrected preparation uses verbatim paragraph units and mandatory complete-section contiguity for LIQUIDATIONS/HISTORY-DAILY plus exact incoming block/R11 paragraph; outside bytes and both side sequences also remain proved. The failed attempt and corrected byte proofs are retained under current-main-doc-resolution-v1. Actual ordinary-main merge uses only the corrected candidates; no invented product decision, ownership transfer, acceptance normalization, waiver or extra runtime gate.
+
+## 2026-11-25: current bootstrap build left an old fixed consumer
+
+The original f810 default-CA helper still pinned old2861 wheel/source and fixed directory; two public census records differ in four package files although the current5f05 build174 applicability is proved. The source-provable first refusal is CURRENT_DECLARED_BOOTSTRAP_SOURCE_DIFFERS, not a native run or phase failure. Update exactly the three existing literals to the verified current build; retain its full source/hash/lock checks and every unrelated AST. No wheel rebuild, authority override, native retry or test mirroring constants. Original fresh_artifacts validation remains the automated guard. Proof: .cache/integration/p6-default-bootstrap-pins-01a20b61/v1.

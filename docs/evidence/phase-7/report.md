@@ -120,6 +120,23 @@ predicate checks do not claim native Root observation. The R2 control archive
 leaves; this coverage debt is explicit. First SSH remains unexecuted pending
 actual scoped review. Neither this packet nor source3 authorizes disposition.
 
+The actual SAME reviews are now CLOSED0: source3 `6485d443` on f61 and fixed
+public-read workflow `bf4b46c3`, each with findings[]. Source3 manifestddc54e21 /
+ZIPdb60141f has55 byte-verified CRC members; Root parentca5654cf binds the returned
+Git bytes, actual causal2 and the subsequent observation. The historical pending
+wording above described packet preparation and is superseded by this checkpoint.
+
+Root executed ONE reviewed fixed public read on test2 at07:46:00.962–07:46:01.403,
+exit0/sourceheld, archiveb9c6d2a0/7CRC. Original PID6380/birth32238773 is absent at
+read, actor/group/session and unobserved lists are empty, and all three B6 prefixes
+are absent. Recorded /data dev/ino/UID/GID/mode match the current attributes;
+current legacy2 entry hash was not remeasured. Uncertainty and staging remain,
+with result/census absent and flock state unobserved. Root6394/6396 are separate
+unclassified observations, not an ownership/absence/disposition proof. The next
+prepared operation is a minimal fixed disposition with fresh Root/process/real
+named-flock/DATA-preservation/owned-staging guards and SAME complete effect review.
+No effect, signal, restore, retry, successful900s or composed case is claimed.
+
 Read-only intersection audit `82a519b1`/ZIP5b920431/5CRC members proves B31 reaches
 all HYG8: six producers through the original architecture scan and two tests
 through service. All eight before pins, seven causal ASTs and the hygiene rule

@@ -215,6 +215,12 @@ followed automatically while other ready work continues; it is not a stop reques
    SAME source review is pending. Fixed readonly packetcdf18634/ZIP1da23ed148
    is reviewed separately beforefirstSSH; LinuxR2's5-member stdout archive has
    explicit missing-original-summary coverage, not a currentqual/native grant.
+   SAME source3review6485 and fixedreadreviewbf4b are now CLOSED0/findings[].
+   Root ONE actual fixedpublicread returned0/sourceheld at07:46, archiveb9c6d2a0:
+   original6380 absent, B6prefix3 absent, DATAattrs matched; Root6394/6396 remain
+   unclassified and legacy2hash/flock require freshchecks. Stage/uncertainty stay.
+   Minimal fixeddisposition is preparing with SAMEeffectreview before any effect;
+   no fresh900s/composed/currentqual/wholephase/deploy acceptance is inferred.
    Real900s
    TTL source proposalb5f10085/parent4775133f was explicitly released and
    contextually adopted at actual24aff872 from5f after claim/sync. Actual

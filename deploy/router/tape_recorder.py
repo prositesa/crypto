@@ -736,7 +736,8 @@ def http_get(path: str, params: dict[str, str]) -> tuple[int, object, dict[str, 
         with urllib.request.urlopen(request, timeout=HTTP_TIMEOUT_S) as response:  # noqa: S310 - fixed https host
             return response.status, json.loads(response.read()), dict(response.headers)
     except urllib.error.HTTPError as exc:
-        return exc.code, None, dict(exc.headers or {})
+        with exc:
+            return exc.code, None, dict(exc.headers or {})
 
 
 async def fetch(pacer: Pacer, path: str, params: dict[str, str]) -> object | None:

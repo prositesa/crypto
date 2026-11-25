@@ -10,11 +10,13 @@ import subprocess
 import sys
 import threading
 import time
+import urllib.error
 import urllib.parse
+import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from types import SimpleNamespace
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, NoReturn
 
 import pytest
 from deploy.router import tape_recorder as tape
@@ -38,6 +40,11 @@ class Peer:
     def __init__(self) -> None:
         self.calls: list[tuple[str, int, int, int]] = []
         self.events: list[str] = []
+        self.request_symbols: list[str] = []
+        self.block_symbol: str | None = None
+        self.blocked = threading.Event()
+        self.release = threading.Event()
+        self.published_rows = False
         owner = self
 
         class Handler(BaseHTTPRequestHandler):
@@ -49,14 +56,21 @@ class Peer:
                 query = urllib.parse.parse_qs(parsed.query)
                 start, end = int(query["startTime"][0]), int(query["endTime"][0])
                 metric = parsed.path.rsplit("/", 1)[-1]
+                symbol = query.get("symbol", query.get("pair", ["BTCUSDT"]))[0]
                 status = 400 if start < NOW - 30 * DAY_MS else 200
                 owner.calls.append((metric, start, end, status))
+                owner.request_symbols.append(symbol)
                 owner.events.append("request:" + metric)
+                if symbol == owner.block_symbol and metric == "openInterestHist":
+                    owner.blocked.set()
+                    if not owner.release.wait(WAIT_S):
+                        self.send_error(504, "test barrier was not released")
+                        return
                 timestamp = end // PERIOD_MS * PERIOD_MS
                 body: object = (
                     {"code": -1130, "msg": "startTime outside retained window"}
                     if status != 200
-                    else [{"timestamp": timestamp, "symbol": "BTCUSDT", "value": "12.5"}]
+                    else [owner.row(metric, symbol, timestamp)]
                     if timestamp >= start
                     else []
                 )
@@ -68,12 +82,45 @@ class Peer:
                 self.wfile.write(raw)
 
         self.server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
-        self.thread = threading.Thread(target=self.server.serve_forever, daemon=True)
-        self.thread.start()
+        try:
+            self.thread = threading.Thread(target=self.server.serve_forever, daemon=True)
+            self.thread.start()
+        except BaseException:
+            self.server.server_close()
+            raise
 
     @property
     def url(self) -> str:
         return f"http://127.0.0.1:{self.server.server_address[1]}"
+
+    def row(self, metric: str, symbol: str, timestamp: int) -> dict[str, object]:
+        if not self.published_rows:
+            return {"timestamp": timestamp, "symbol": "BTCUSDT", "value": "12.5"}
+        if metric == "openInterestHist":
+            return {
+                "symbol": symbol,
+                "sumOpenInterest": "12.5",
+                "sumOpenInterestValue": "125.0",
+                "CMCCirculatingSupply": "1000.0",
+                "timestamp": timestamp,
+            }
+        if metric == "takerlongshortRatio":
+            return {
+                "buySellRatio": "1.0",
+                "buyVol": "12.5",
+                "sellVol": "12.5",
+                "timestamp": timestamp,
+            }
+        return {
+            "pair": symbol,
+            "contractType": "PERPETUAL",
+            "futuresPrice": "10.0",
+            "indexPrice": "10.0",
+            "basis": "0.0",
+            "basisRate": "0.0",
+            "annualizedBasisRate": "0.0",
+            "timestamp": timestamp,
+        }
 
     def close(self) -> None:
         self.server.shutdown()
@@ -105,9 +152,9 @@ def environment(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     )
 
 
-def seed(metric: str, timestamp: int) -> tape.MetricFile:
-    saved = tape.MetricFile(metric, "BTCUSDT")
-    assert saved.append([{"timestamp": timestamp, "symbol": "BTCUSDT", "original": True}]) == 1
+def seed(metric: str, timestamp: int, *, symbol: str = "BTCUSDT") -> tape.MetricFile:
+    saved = tape.MetricFile(metric, symbol)
+    assert saved.append([{"timestamp": timestamp, "symbol": symbol, "original": True}]) == 1
     return saved
 
 
@@ -116,6 +163,69 @@ def poll(files: dict[tuple[str, str], tape.MetricFile]) -> int:
         return await asyncio.wait_for(tape.poll_symbol(tape.Pacer(), "BTCUSDT", files), WAIT_S)
 
     return asyncio.run(run())
+
+
+@pytest.mark.parametrize("stage", ["construction", "start"])
+def test_peer_partial_startup_closes_actual_server_socket(
+    stage: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    closed: list[int] = []
+    original = ThreadingHTTPServer.server_close
+
+    def close(server: ThreadingHTTPServer) -> None:
+        original(server)
+        closed.append(server.socket.fileno())
+
+    def fail(*_args: object, **_kwargs: object) -> NoReturn:
+        raise OSError("thread admission failed")
+
+    monkeypatch.setattr(ThreadingHTTPServer, "server_close", close)
+    if stage == "construction":
+        monkeypatch.setattr(threading, "Thread", fail)
+    else:
+        monkeypatch.setattr(threading.Thread, "start", fail)
+    with pytest.raises(OSError, match="thread admission failed"):
+        Peer()
+    assert closed == [-1]
+
+
+def test_actual_http400_response_is_closed_and_status_headers_are_preserved(
+    peer: Peer, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    original = urllib.request.urlopen  # noqa: S310 -- This spy forwards only the local real HTTP peer request.
+    observed: list[urllib.error.HTTPError] = []
+
+    def request_error(request: urllib.request.Request, *, timeout: float) -> NoReturn:
+        try:
+            response = original(request, timeout=timeout)
+        except urllib.error.HTTPError as error:
+            observed.append(error)
+            raise
+        response.close()
+        pytest.fail("the real retained-window peer should reject this old boundary")
+
+    monkeypatch.setattr(urllib.request, "urlopen", request_error)
+    try:
+        status, body, headers = tape.http_get(
+            "/futures/data/openInterestHist",
+            {
+                "symbol": "BTCUSDT",
+                "period": "5m",
+                "limit": "500",
+                "startTime": str(OLD_LAST + 1),
+                "endTime": str(OLD_LAST + 500 * PERIOD_MS),
+            },
+        )
+        assert status == 400
+        assert body is None
+        assert peer.calls[0][3] == 400
+        assert len(observed) == 1
+        assert observed[0].closed
+        assert headers == dict(observed[0].headers or {})
+        assert headers["Content-Type"] == "application/json"
+    finally:
+        for error in observed:
+            error.close()
 
 
 def test_actual_http_stale_recovery_preserves_prefix_gap_order_and_reopen(
@@ -235,34 +345,87 @@ def test_current_cursor_does_not_publish_a_recovery_gap(peer: Peer, tmp_path: Pa
 
 
 def test_priority_sweep_records_both_before_waiting_for_other_symbols(
+    peer: Peer,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
+    inventory = ["AAAUSDT", "ETHUSDT", "BTCUSDT", "ZZZUSDT"]
+    seeded = {
+        (metric, symbol): seed(
+            metric, NOW - 2 * PERIOD_MS if metric == "basis" else OLD_LAST, symbol=symbol
+        )
+        for symbol in inventory
+        for metric in ("open_interest", "taker_ratio", "basis")
+    }
+    peer.block_symbol = "AAAUSDT"
+    peer.published_rows = True
+    synced: set[Path] = set()
+    real_fsync = os.fsync
+    real_wait = tape.Pacer.wait
+    admissions: list[tape.Pacer] = []
+
+    def assert_progress(
+        symbols: tuple[str, ...], timestamp: int, *, durable: bool, all_metrics: bool = False
+    ) -> None:
+        metrics = (
+            ("open_interest", "taker_ratio", "basis")
+            if all_metrics
+            else ("open_interest", "taker_ratio")
+        )
+        for symbol in symbols:
+            for metric in metrics:
+                path = seeded[metric, symbol].path
+                assert json.loads(path.read_bytes().splitlines()[-1])["timestamp"] == timestamp
+                if durable:
+                    assert path in synced
+                    assert tape.MetricFile(metric, symbol).last == timestamp
+
     async def scenario() -> None:
-        stop, later, admitted = asyncio.Event(), asyncio.Event(), asyncio.Event()
-        order: list[str] = []
+        stop = asyncio.Event()
+        loop = asyncio.get_running_loop()
+
+        def fsync(fd: int) -> None:
+            real_fsync(fd)
+            if stat.S_ISREG(os.fstat(fd).st_mode):
+                path = Path(f"/proc/self/fd/{fd}").readlink()
+                synced.add(path)
+                if path.parent.name == "basis" and path.stem == "ZZZUSDT":
+                    loop.call_soon_threadsafe(stop.set)
 
         async def symbols(_pacer: tape.Pacer) -> list[str]:
-            return ["AAAUSDT", "ETHUSDT", "BTCUSDT", "ZZZUSDT"]
+            return list(inventory)
 
-        async def observed(_pacer: tape.Pacer, symbol: str, _files: object) -> int:
-            order.append(symbol)
-            if symbol == "AAAUSDT":
-                admitted.set()
-                await later.wait()
-            if symbol == "ZZZUSDT":
-                stop.set()
-            return 1
+        async def wait(pacer: tape.Pacer) -> None:
+            await real_wait(pacer)
+            admissions.append(pacer)
 
         monkeypatch.setattr(tape, "perpetual_symbols", symbols)
-        monkeypatch.setattr(tape, "poll_symbol", observed)
+        monkeypatch.setattr(tape.Pacer, "wait", wait)
+        monkeypatch.setattr(os, "fsync", fsync)
         job = asyncio.create_task(tape.poll_statistics(stop))
         try:
-            await asyncio.wait_for(admitted.wait(), WAIT_S)
-            assert order == ["BTCUSDT", "ETHUSDT", "AAAUSDT"]
+            assert await asyncio.wait_for(asyncio.to_thread(peer.blocked.wait, WAIT_S), WAIT_S)
+            await asyncio.to_thread(
+                assert_progress, ("BTCUSDT", "ETHUSDT"), NOW - PERIOD_MS, durable=True
+            )
+            await asyncio.to_thread(
+                assert_progress, ("AAAUSDT", "ZZZUSDT"), OLD_LAST, durable=False
+            )
         finally:
-            later.set()
+            peer.release.set()
             await asyncio.wait_for(job, WAIT_S)
-        assert order == ["BTCUSDT", "ETHUSDT", "AAAUSDT", "ZZZUSDT"]
+        await asyncio.to_thread(
+            assert_progress, tuple(inventory), NOW - PERIOD_MS, durable=True, all_metrics=True
+        )
+        assert list(dict.fromkeys(peer.request_symbols)) == [
+            "BTCUSDT",
+            "ETHUSDT",
+            "AAAUSDT",
+            "ZZZUSDT",
+        ]
+        assert all(code == 200 for _metric, _start, _end, code in peer.calls)
+        assert len(admissions) == len(peer.calls)
+        assert len({id(pacer) for pacer in admissions}) == 1
+        assert 0 < len(admissions[0].sent) <= 300
 
     asyncio.run(scenario())
 

@@ -899,7 +899,8 @@ async def poll_statistics(stop: asyncio.Event) -> None:
                     break
                 try:
                     # No hook on focus calls: retain one writer without recursive scheduling.
-                    added += await poll_symbol(pacer, focus_symbol, files)
+                    new_rows = await poll_symbol(pacer, focus_symbol, files)
+                    added += new_rows
                 except (OSError, ValueError, TypeError) as exc:
                     log.warning("statistics %s: %s: %s", focus_symbol, type(exc).__name__, exc)
 
@@ -909,9 +910,10 @@ async def poll_statistics(stop: asyncio.Event) -> None:
             try:
                 await refresh_focus_if_due()
                 if symbol in focus:
-                    added += await poll_symbol(pacer, symbol, files)
+                    new_rows = await poll_symbol(pacer, symbol, files)
                 else:
-                    added += await poll_symbol(pacer, symbol, files, on_page=refresh_focus_if_due)
+                    new_rows = await poll_symbol(pacer, symbol, files, on_page=refresh_focus_if_due)
+                added += new_rows
             except (OSError, ValueError, TypeError) as exc:
                 log.warning("statistics %s: %s: %s", symbol, type(exc).__name__, exc)
         log.info(

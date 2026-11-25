@@ -1,0 +1,116 @@
+{
+  "original_patch_sha256": "c2a06d7c829b56a54693e1506401aef292b763a75d99ac392453b513a32acb06",
+  "normalized_patch_sha256": "caa1784a85f7b694273ff4a820926e931a399f6048b985ec739f0a31ef59b26c",
+  "only_patch_CRLF_to_LF": true,
+  "payload_unchanged_sha256": "8c7a65f7b805a5898f0de61213848d92e09610183252270cbafa6f4e15ca8c4f",
+  "actual_before_sha256": "39bca51ddddf92ce49127973f065c80daae000cc5e8ec33640814d7e5271d542",
+  "isolated_index_apply_after_bytes_exact": true,
+  "inverse_tree_and_baseline_files_held": true,
+  "commands": [
+    {
+      "argv": [
+        "git",
+        "init",
+        "--quiet"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "add",
+        "--",
+        "tests/unit/brain/test_admin_accounts.py"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": "warning: in the working copy of 'tests/unit/brain/test_admin_accounts.py', LF will be replaced by CRLF the next time Git touches it\n"
+    },
+    {
+      "argv": [
+        "git",
+        "write-tree"
+      ],
+      "exit": 0,
+      "stdout": "2deb7128dc011085c5371d5ebf8978ac97b9002d\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "apply",
+        "--check",
+        "--",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\b6-account-v2-health-reader-r11-lf-patch\\reader-expectation-LF.patch"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "apply",
+        "--cached",
+        "--check",
+        "--",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\b6-account-v2-health-reader-r11-lf-patch\\reader-expectation-LF.patch"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "apply",
+        "--cached",
+        "--",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\b6-account-v2-health-reader-r11-lf-patch\\reader-expectation-LF.patch"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "apply",
+        "--cached",
+        "--reverse",
+        "--check",
+        "--",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\b6-account-v2-health-reader-r11-lf-patch\\reader-expectation-LF.patch"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "apply",
+        "--cached",
+        "--reverse",
+        "--",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\b6-account-v2-health-reader-r11-lf-patch\\reader-expectation-LF.patch"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "write-tree"
+      ],
+      "exit": 0,
+      "stdout": "2deb7128dc011085c5371d5ebf8978ac97b9002d\n",
+      "stderr": ""
+    }
+  ],
+  "filesystem_deletions_attempted": false,
+  "source_edit_before_claim_sync": false
+}

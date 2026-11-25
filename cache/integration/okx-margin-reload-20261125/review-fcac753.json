@@ -1,0 +1,55 @@
+{
+  "head": "fcac7539efa78daa45496acdb9ef33e2c3c95783",
+  "tree": "a30be7299463e12d4cefc3c2fcda35a0c94a495f",
+  "reviewer": "Codex / fullspeed_integrated_review / same postdeploy corrective train",
+  "status": "CLOSED0_SOURCE_REVIEW_ONLY",
+  "mode": "REUSED_SOURCE_BYTE_IDENTITY_METADATA_ONLY",
+  "findings": [],
+  "runtime": "NOT_RUN_BY_REVIEWER",
+  "reused_review": {
+    "head": "a2e02e3c7e2a9d5f40c25594507857a1763426ee",
+    "path": ".cache/integration/okx-margin-reload-20261125/review-a2e02e3.json",
+    "sha256": "519b51590a29ff0d425dfa0b4c1dcd85546e33525e7892c7b7876a99932f627b",
+    "status": "CLOSED0_SOURCE_REVIEW_ONLY"
+  },
+  "identity": {
+    "clean_exact_head_observed": true,
+    "changed_since_reused_head": [
+      "docs/HANDOFF.md",
+      "docs/spec/lessons.md"
+    ],
+    "non_docs_diff": "EMPTY across all tracked non-doc paths",
+    "all_four_source_test_blob_oids_equal": true,
+    "functional_review_replayed": false,
+    "tests_run": false,
+    "ssh_run": false
+  },
+  "files": [
+    {
+      "path": "scripts/public_liquidation_recorder.py",
+      "blob": "f4a271ddadc2aeabed5694f31518fd79def5fe87",
+      "sha256": "2663b32d4476a3b01b728ad5cd3aa65570ec68e5832be930d06bf9f9d8a62c63"
+    },
+    {
+      "path": "deploy/router/start-public-market.sh",
+      "blob": "c674a1f025cb8917664dc83ff57a2cb1015a2a1b",
+      "sha256": "85900a6ca17a9241f3436900192f5646a4ed0b3628e624c04aed1c7328f9a9cc"
+    },
+    {
+      "path": "tests/unit/scaffold/test_public_liquidation_recorder.py",
+      "blob": "f583ff6b6bcbb844c9c5b594705981c162dd450b",
+      "sha256": "2f491f555c5d807db6a4b288f3f3273bbe1058a13de59b869bcfab4ad21540ff"
+    },
+    {
+      "path": "tests/unit/scaffold/test_public_market_startup.py",
+      "blob": "8124b8938e145aa74b94c4e0da7fcf659047cb27",
+      "sha256": "f2cf89c5ad0294f8fa921a885b34a721d943dc27dcde4cc9289149b22c7b2c81"
+    }
+  ],
+  "remaining": [
+    "Root exactfcac required official qualifications and ordinary verified merge",
+    "Concrete corrective workflow metadata review when supplied",
+    "Original parsed official deploy engine under normal shared lock with all tests/rollback/sync and refusal handling retained",
+    "Fresh actual collector PID, collector-only reload and actual corrected data/other-worker continuity observations"
+  ]
+}

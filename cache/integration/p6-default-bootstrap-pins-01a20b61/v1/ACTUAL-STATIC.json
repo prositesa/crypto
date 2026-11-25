@@ -1,0 +1,47 @@
+{
+  "status": "ACTUAL_REAL_PATH_NORMAL_STRICT_STATIC_GREEN",
+  "source_sha256": "ff1ad9d32ad85504339611143b874a46b97fbd0f44c5b41c4d5b24b98a8bf482",
+  "AST_compile_only": true,
+  "checks": [
+    {
+      "tool": "ruff",
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-default-bootstrap-pins-01a20b61\\pyproject.toml",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-default-bootstrap-pins-01a20b61\\scripts\\linux_default_ca_control.py"
+      ],
+      "exit": 0
+    },
+    {
+      "tool": "format",
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-default-bootstrap-pins-01a20b61\\pyproject.toml",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-default-bootstrap-pins-01a20b61\\scripts\\linux_default_ca_control.py"
+      ],
+      "exit": 0
+    },
+    {
+      "tool": "mypy",
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "mypy",
+        "--strict",
+        "--config-file",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-default-bootstrap-pins-01a20b61\\pyproject.toml",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-default-bootstrap-pins-01a20b61\\v1\\mypy-cache",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-default-bootstrap-pins-01a20b61\\scripts\\linux_default_ca_control.py"
+      ],
+      "exit": 0
+    }
+  ],
+  "product_import_tests_runtime_native": false
+}

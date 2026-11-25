@@ -1,0 +1,2454 @@
+[
+  {
+    "await_link_cap": 48,
+    "captured_quality_returns": [],
+    "captured_refusal_returns": [],
+    "completeness": "PARTIAL_NOT_ATOMIC",
+    "exception_caveat": "First observed HANDLED/PY_THROW boundary event; it may be handled/controlflow, not automatically causal or the first program exception.",
+    "exception_monitor_available": true,
+    "first_boundary_exception": {
+      "args_truncated": false,
+      "boundary": "actual_initial_case",
+      "non_string_args_omitted": false,
+      "offset": 19234,
+      "string_args": [
+        "PAPER_FUNDING_PUBLISHED_INSTRUMENT_REQUIRED"
+      ],
+      "strings_truncated": false,
+      "trace": [
+        [
+          "/work/tests/unit/service/test_native_paper_initial_state.py",
+          "actual_initial_case",
+          470
+        ],
+        [
+          "/work/src/trader/sys/service/paper_funding.py",
+          "refresh",
+          320
+        ],
+        [
+          "/work/src/trader/sys/service/paper_funding.py",
+          "_snapshot",
+          169
+        ]
+      ],
+      "trace_truncated": false,
+      "type": [
+        "trader.sys.service.paper_funding",
+        "PaperFundingUnavailableError"
+      ]
+    },
+    "intervention": "none",
+    "market_cap_per_packet": 8,
+    "observation_faults": [],
+    "quality_code_cap": 64,
+    "quality_key_cap": 8,
+    "quality_return_cap": 8,
+    "reason": "first_boundary_exception",
+    "refusal_caveat": "Original returns and already-collected facts only; no new clock/read, freshness decision, observation, retry or deadline. Local return monitoring adds unisolated diagnostic overhead; any cap/fault is incomplete.",
+    "refusal_observation_overflow": false,
+    "refusal_return_cap": 24,
+    "refusal_scope": "same_scenario_task_inside_original_exec_submit",
+    "scope": "DIAGNOSTIC_ONLY_NOT_PERFORMANCE_OR_ACCEPTANCE",
+    "state": "original_scenario_running",
+    "task_cap": 8,
+    "task_overflow": false,
+    "tasks": [
+      {
+        "await_frames": [
+          {
+            "file": "/work/tests/unit/store/test_primary_observed_source_after_own_full.py",
+            "function": "watch",
+            "line": 601,
+            "via": "task_coroutine"
+          }
+        ],
+        "cancelling": 0,
+        "done": false,
+        "end_reason": "end",
+        "links_truncated": false,
+        "role": "scenario",
+        "terminal_type": "NoneType",
+        "waiter_type": "NoneType"
+      }
+    ]
+  },
+  {
+    "await_link_cap": 48,
+    "captured_quality_returns": [
+      {
+        "codes_after_quality": [
+          "NTC.STALE_MARKET_DATA",
+          "RISK.CALC_FAILURE"
+        ],
+        "global_quality": {
+          "age_ns": 371861412,
+          "as_of_utc_ns": 1795573270802531957,
+          "ntc_codes": [
+            "NTC.STALE_MARKET_DATA"
+          ],
+          "state": "NO_TRADE"
+        },
+        "inside_exec_preconditions": true,
+        "judged_instruments": [
+          "USD_M:BTCUSDT"
+        ],
+        "markets": [
+          {
+            "instrument": "USD_M:BTCUSDT",
+            "quality": {
+              "age_ns": 371937092,
+              "as_of_utc_ns": 1795573270802456277,
+              "book_judged": true,
+              "excluded": false,
+              "gate_open": false,
+              "ntc_codes": [
+                "NTC.STALE_MARKET_DATA"
+              ],
+              "provisional": false,
+              "state": "DISCONNECTED",
+              "symbol": "BTCUSDT",
+              "venue": "USD_M"
+            }
+          }
+        ],
+        "markets_truncated": false,
+        "method_verdict_max_age_ns": 3000000000,
+        "now_utc_ns": 1795573271174393369,
+        "policy_verdict_max_age_ns": 30000000000
+      },
+      {
+        "codes_after_quality": [
+          "NTC.STALE_MARKET_DATA",
+          "RISK.CALC_FAILURE"
+        ],
+        "global_quality": {
+          "age_ns": 371861412,
+          "as_of_utc_ns": 1795573270802531957,
+          "ntc_codes": [
+            "NTC.STALE_MARKET_DATA"
+          ],
+          "state": "NO_TRADE"
+        },
+        "inside_exec_preconditions": true,
+        "judged_instruments": [
+          "USD_M:BTCUSDT"
+        ],
+        "markets": [
+          {
+            "instrument": "USD_M:BTCUSDT",
+            "quality": {
+              "age_ns": 371937092,
+              "as_of_utc_ns": 1795573270802456277,
+              "book_judged": true,
+              "excluded": false,
+              "gate_open": false,
+              "ntc_codes": [
+                "NTC.STALE_MARKET_DATA"
+              ],
+              "provisional": false,
+              "state": "DISCONNECTED",
+              "symbol": "BTCUSDT",
+              "venue": "USD_M"
+            }
+          }
+        ],
+        "markets_truncated": false,
+        "method_verdict_max_age_ns": 3000000000,
+        "now_utc_ns": 1795573271174393369,
+        "policy_verdict_max_age_ns": 30000000000
+      },
+      {
+        "codes_after_quality": [
+          "NTC.STALE_MARKET_DATA",
+          "RISK.CALC_FAILURE"
+        ],
+        "global_quality": {
+          "age_ns": 371861412,
+          "as_of_utc_ns": 1795573270802531957,
+          "ntc_codes": [
+            "NTC.STALE_MARKET_DATA"
+          ],
+          "state": "NO_TRADE"
+        },
+        "inside_exec_preconditions": true,
+        "judged_instruments": [
+          "USD_M:BTCUSDT"
+        ],
+        "markets": [
+          {
+            "instrument": "USD_M:BTCUSDT",
+            "quality": {
+              "age_ns": 371937092,
+              "as_of_utc_ns": 1795573270802456277,
+              "book_judged": true,
+              "excluded": false,
+              "gate_open": false,
+              "ntc_codes": [
+                "NTC.STALE_MARKET_DATA"
+              ],
+              "provisional": false,
+              "state": "DISCONNECTED",
+              "symbol": "BTCUSDT",
+              "venue": "USD_M"
+            }
+          }
+        ],
+        "markets_truncated": false,
+        "method_verdict_max_age_ns": 3000000000,
+        "now_utc_ns": 1795573271174393369,
+        "policy_verdict_max_age_ns": 30000000000
+      }
+    ],
+    "captured_refusal_returns": [
+      {
+        "function": "_GateRun.quality",
+        "inside_exec_preconditions": true,
+        "is_none": true,
+        "locals": {
+          "max_age_mark_ms": null,
+          "present_values_are_none": {},
+          "valid_until_utc_ns": null
+        },
+        "offset": 1458,
+        "return_line": 1499,
+        "risk_code": null,
+        "type": "NoneType"
+      },
+      {
+        "function": "_GateRun.quality",
+        "inside_exec_preconditions": true,
+        "is_none": true,
+        "locals": {
+          "max_age_mark_ms": null,
+          "present_values_are_none": {},
+          "valid_until_utc_ns": null
+        },
+        "offset": 1458,
+        "return_line": 1499,
+        "risk_code": null,
+        "type": "NoneType"
+      },
+      {
+        "function": "_GateRun.quality",
+        "inside_exec_preconditions": true,
+        "is_none": true,
+        "locals": {
+          "max_age_mark_ms": null,
+          "present_values_are_none": {},
+          "valid_until_utc_ns": null
+        },
+        "offset": 1458,
+        "return_line": 1499,
+        "risk_code": null,
+        "type": "NoneType"
+      },
+      {
+        "function": "ExecEngine._preconditions",
+        "inside_exec_preconditions": true,
+        "is_none": false,
+        "locals": {
+          "max_age_mark_ms": null,
+          "present_values_are_none": {},
+          "valid_until_utc_ns": null
+        },
+        "offset": 368,
+        "return_line": 977,
+        "risk_code": "NTC.STALE_MARKET_DATA",
+        "type": "RiskCode"
+      },
+      {
+        "function": "ExecEngine._submit",
+        "inside_exec_preconditions": false,
+        "is_none": false,
+        "locals": {
+          "deadline_ns": 668234307266,
+          "max_age_mark_ms": null,
+          "present_values_are_none": {},
+          "valid_until_utc_ns": null
+        },
+        "offset": 942,
+        "return_line": 688,
+        "risk_code": "NTC.STALE_MARKET_DATA",
+        "type": "ExecutionReport"
+      }
+    ],
+    "completeness": "PARTIAL_NOT_ATOMIC",
+    "exception_caveat": "First observed HANDLED/PY_THROW boundary event; it may be handled/controlflow, not automatically causal or the first program exception.",
+    "exception_monitor_available": true,
+    "first_boundary_exception": {
+      "args_truncated": false,
+      "boundary": "actual_initial_case",
+      "non_string_args_omitted": false,
+      "offset": 19234,
+      "string_args": [
+        "PAPER_FUNDING_PUBLISHED_INSTRUMENT_REQUIRED"
+      ],
+      "strings_truncated": false,
+      "trace": [
+        [
+          "/work/tests/unit/service/test_native_paper_initial_state.py",
+          "actual_initial_case",
+          470
+        ],
+        [
+          "/work/src/trader/sys/service/paper_funding.py",
+          "refresh",
+          320
+        ],
+        [
+          "/work/src/trader/sys/service/paper_funding.py",
+          "_snapshot",
+          169
+        ]
+      ],
+      "trace_truncated": false,
+      "type": [
+        "trader.sys.service.paper_funding",
+        "PaperFundingUnavailableError"
+      ]
+    },
+    "intervention": "none",
+    "market_cap_per_packet": 8,
+    "observation_faults": [
+      "refusal_return:RuntimeError",
+      "refusal_return:RuntimeError"
+    ],
+    "quality_code_cap": 64,
+    "quality_key_cap": 8,
+    "quality_return_cap": 8,
+    "reason": "original_scenario_exit",
+    "refusal_caveat": "Original returns and already-collected facts only; no new clock/read, freshness decision, observation, retry or deadline. Local return monitoring adds unisolated diagnostic overhead; any cap/fault is incomplete.",
+    "refusal_observation_overflow": false,
+    "refusal_return_cap": 24,
+    "refusal_scope": "same_scenario_task_inside_original_exec_submit",
+    "scope": "DIAGNOSTIC_ONLY_NOT_PERFORMANCE_OR_ACCEPTANCE",
+    "state": "original_scenario_raised",
+    "task_cap": 8,
+    "task_overflow": false,
+    "tasks": [
+      {
+        "await_frames": [
+          {
+            "file": "/work/tests/unit/store/test_primary_observed_source_after_own_full.py",
+            "function": "watch",
+            "line": 608,
+            "via": "task_coroutine"
+          }
+        ],
+        "cancelling": 0,
+        "done": false,
+        "end_reason": "end",
+        "links_truncated": false,
+        "role": "scenario",
+        "terminal_type": "NoneType",
+        "waiter_type": "NoneType"
+      }
+    ]
+  },
+  {
+    "await_link_cap": 48,
+    "captured_quality_returns": [
+      {
+        "codes_after_quality": [
+          "NTC.STALE_MARKET_DATA",
+          "RISK.CALC_FAILURE"
+        ],
+        "global_quality": {
+          "age_ns": 371861412,
+          "as_of_utc_ns": 1795573270802531957,
+          "ntc_codes": [
+            "NTC.STALE_MARKET_DATA"
+          ],
+          "state": "NO_TRADE"
+        },
+        "inside_exec_preconditions": true,
+        "judged_instruments": [
+          "USD_M:BTCUSDT"
+        ],
+        "markets": [
+          {
+            "instrument": "USD_M:BTCUSDT",
+            "quality": {
+              "age_ns": 371937092,
+              "as_of_utc_ns": 1795573270802456277,
+              "book_judged": true,
+              "excluded": false,
+              "gate_open": false,
+              "ntc_codes": [
+                "NTC.STALE_MARKET_DATA"
+              ],
+              "provisional": false,
+              "state": "DISCONNECTED",
+              "symbol": "BTCUSDT",
+              "venue": "USD_M"
+            }
+          }
+        ],
+        "markets_truncated": false,
+        "method_verdict_max_age_ns": 3000000000,
+        "now_utc_ns": 1795573271174393369,
+        "policy_verdict_max_age_ns": 30000000000
+      },
+      {
+        "codes_after_quality": [
+          "NTC.STALE_MARKET_DATA",
+          "RISK.CALC_FAILURE"
+        ],
+        "global_quality": {
+          "age_ns": 371861412,
+          "as_of_utc_ns": 1795573270802531957,
+          "ntc_codes": [
+            "NTC.STALE_MARKET_DATA"
+          ],
+          "state": "NO_TRADE"
+        },
+        "inside_exec_preconditions": true,
+        "judged_instruments": [
+          "USD_M:BTCUSDT"
+        ],
+        "markets": [
+          {
+            "instrument": "USD_M:BTCUSDT",
+            "quality": {
+              "age_ns": 371937092,
+              "as_of_utc_ns": 1795573270802456277,
+              "book_judged": true,
+              "excluded": false,
+              "gate_open": false,
+              "ntc_codes": [
+                "NTC.STALE_MARKET_DATA"
+              ],
+              "provisional": false,
+              "state": "DISCONNECTED",
+              "symbol": "BTCUSDT",
+              "venue": "USD_M"
+            }
+          }
+        ],
+        "markets_truncated": false,
+        "method_verdict_max_age_ns": 3000000000,
+        "now_utc_ns": 1795573271174393369,
+        "policy_verdict_max_age_ns": 30000000000
+      },
+      {
+        "codes_after_quality": [
+          "NTC.STALE_MARKET_DATA",
+          "RISK.CALC_FAILURE"
+        ],
+        "global_quality": {
+          "age_ns": 371861412,
+          "as_of_utc_ns": 1795573270802531957,
+          "ntc_codes": [
+            "NTC.STALE_MARKET_DATA"
+          ],
+          "state": "NO_TRADE"
+        },
+        "inside_exec_preconditions": true,
+        "judged_instruments": [
+          "USD_M:BTCUSDT"
+        ],
+        "markets": [
+          {
+            "instrument": "USD_M:BTCUSDT",
+            "quality": {
+              "age_ns": 371937092,
+              "as_of_utc_ns": 1795573270802456277,
+              "book_judged": true,
+              "excluded": false,
+              "gate_open": false,
+              "ntc_codes": [
+                "NTC.STALE_MARKET_DATA"
+              ],
+              "provisional": false,
+              "state": "DISCONNECTED",
+              "symbol": "BTCUSDT",
+              "venue": "USD_M"
+            }
+          }
+        ],
+        "markets_truncated": false,
+        "method_verdict_max_age_ns": 3000000000,
+        "now_utc_ns": 1795573271174393369,
+        "policy_verdict_max_age_ns": 30000000000
+      }
+    ],
+    "captured_refusal_returns": [
+      {
+        "function": "_GateRun.quality",
+        "inside_exec_preconditions": true,
+        "is_none": true,
+        "locals": {
+          "max_age_mark_ms": null,
+          "present_values_are_none": {},
+          "valid_until_utc_ns": null
+        },
+        "offset": 1458,
+        "return_line": 1499,
+        "risk_code": null,
+        "type": "NoneType"
+      },
+      {
+        "function": "_GateRun.quality",
+        "inside_exec_preconditions": true,
+        "is_none": true,
+        "locals": {
+          "max_age_mark_ms": null,
+          "present_values_are_none": {},
+          "valid_until_utc_ns": null
+        },
+        "offset": 1458,
+        "return_line": 1499,
+        "risk_code": null,
+        "type": "NoneType"
+      },
+      {
+        "function": "_GateRun.quality",
+        "inside_exec_preconditions": true,
+        "is_none": true,
+        "locals": {
+          "max_age_mark_ms": null,
+          "present_values_are_none": {},
+          "valid_until_utc_ns": null
+        },
+        "offset": 1458,
+        "return_line": 1499,
+        "risk_code": null,
+        "type": "NoneType"
+      },
+      {
+        "function": "ExecEngine._preconditions",
+        "inside_exec_preconditions": true,
+        "is_none": false,
+        "locals": {
+          "max_age_mark_ms": null,
+          "present_values_are_none": {},
+          "valid_until_utc_ns": null
+        },
+        "offset": 368,
+        "return_line": 977,
+        "risk_code": "NTC.STALE_MARKET_DATA",
+        "type": "RiskCode"
+      },
+      {
+        "function": "ExecEngine._submit",
+        "inside_exec_preconditions": false,
+        "is_none": false,
+        "locals": {
+          "deadline_ns": 668234307266,
+          "max_age_mark_ms": null,
+          "present_values_are_none": {},
+          "valid_until_utc_ns": null
+        },
+        "offset": 942,
+        "return_line": 688,
+        "risk_code": "NTC.STALE_MARKET_DATA",
+        "type": "ExecutionReport"
+      }
+    ],
+    "completeness": "PARTIAL_NOT_ATOMIC",
+    "exception_caveat": "First observed HANDLED/PY_THROW boundary event; it may be handled/controlflow, not automatically causal or the first program exception.",
+    "exception_monitor_available": false,
+    "first_boundary_exception": {
+      "args_truncated": false,
+      "boundary": "actual_initial_case",
+      "non_string_args_omitted": false,
+      "offset": 19234,
+      "string_args": [
+        "PAPER_FUNDING_PUBLISHED_INSTRUMENT_REQUIRED"
+      ],
+      "strings_truncated": false,
+      "trace": [
+        [
+          "/work/tests/unit/service/test_native_paper_initial_state.py",
+          "actual_initial_case",
+          470
+        ],
+        [
+          "/work/src/trader/sys/service/paper_funding.py",
+          "refresh",
+          320
+        ],
+        [
+          "/work/src/trader/sys/service/paper_funding.py",
+          "_snapshot",
+          169
+        ]
+      ],
+      "trace_truncated": false,
+      "type": [
+        "trader.sys.service.paper_funding",
+        "PaperFundingUnavailableError"
+      ]
+    },
+    "intervention": "none",
+    "market_cap_per_packet": 8,
+    "observation_faults": [
+      "refusal_return:RuntimeError",
+      "refusal_return:RuntimeError"
+    ],
+    "quality_code_cap": 64,
+    "quality_key_cap": 8,
+    "quality_return_cap": 8,
+    "reason": "wrapper_final",
+    "refusal_caveat": "Original returns and already-collected facts only; no new clock/read, freshness decision, observation, retry or deadline. Local return monitoring adds unisolated diagnostic overhead; any cap/fault is incomplete.",
+    "refusal_observation_overflow": false,
+    "refusal_return_cap": 24,
+    "refusal_scope": "same_scenario_task_inside_original_exec_submit",
+    "scope": "DIAGNOSTIC_ONLY_NOT_PERFORMANCE_OR_ACCEPTANCE",
+    "state": "original_scenario_raised",
+    "task_cap": 8,
+    "task_overflow": false,
+    "tasks": [
+      {
+        "await_frames": [],
+        "cancelling": 0,
+        "done": true,
+        "end_reason": "opaque_or_closed_awaitable",
+        "links_truncated": false,
+        "role": "scenario",
+        "terminal_type": "coroutine",
+        "waiter_type": "NoneType"
+      }
+    ]
+  },
+  {
+    "await_link_cap": 48,
+    "captured_quality_returns": [],
+    "captured_refusal_returns": [],
+    "completeness": "PARTIAL_NOT_ATOMIC",
+    "exception_caveat": "First observed HANDLED/PY_THROW boundary event; it may be handled/controlflow, not automatically causal or the first program exception.",
+    "exception_monitor_available": true,
+    "first_boundary_exception": {
+      "args_truncated": false,
+      "boundary": "actual_initial_case",
+      "non_string_args_omitted": false,
+      "offset": 19234,
+      "string_args": [
+        "PAPER_FUNDING_PUBLISHED_INSTRUMENT_REQUIRED"
+      ],
+      "strings_truncated": false,
+      "trace": [
+        [
+          "/work/tests/unit/service/test_native_paper_initial_state.py",
+          "actual_initial_case",
+          470
+        ],
+        [
+          "/work/src/trader/sys/service/paper_funding.py",
+          "refresh",
+          320
+        ],
+        [
+          "/work/src/trader/sys/service/paper_funding.py",
+          "_snapshot",
+          169
+        ]
+      ],
+      "trace_truncated": false,
+      "type": [
+        "trader.sys.service.paper_funding",
+        "PaperFundingUnavailableError"
+      ]
+    },
+    "intervention": "foreign_before_fingerprint",
+    "market_cap_per_packet": 8,
+    "observation_faults": [],
+    "quality_code_cap": 64,
+    "quality_key_cap": 8,
+    "quality_return_cap": 8,
+    "reason": "first_boundary_exception",
+    "refusal_caveat": "Original returns and already-collected facts only; no new clock/read, freshness decision, observation, retry or deadline. Local return monitoring adds unisolated diagnostic overhead; any cap/fault is incomplete.",
+    "refusal_observation_overflow": false,
+    "refusal_return_cap": 24,
+    "refusal_scope": "same_scenario_task_inside_original_exec_submit",
+    "scope": "DIAGNOSTIC_ONLY_NOT_PERFORMANCE_OR_ACCEPTANCE",
+    "state": "original_scenario_running",
+    "task_cap": 8,
+    "task_overflow": false,
+    "tasks": [
+      {
+        "await_frames": [
+          {
+            "file": "/work/tests/unit/store/test_primary_observed_source_after_own_full.py",
+            "function": "watch",
+            "line": 601,
+            "via": "task_coroutine"
+          }
+        ],
+        "cancelling": 0,
+        "done": false,
+        "end_reason": "end",
+        "links_truncated": false,
+        "role": "scenario",
+        "terminal_type": "NoneType",
+        "waiter_type": "NoneType"
+      }
+    ]
+  },
+  {
+    "await_link_cap": 48,
+    "captured_quality_returns": [
+      {
+        "codes_after_quality": [
+          "NTC.STALE_MARKET_DATA",
+          "RISK.CALC_FAILURE"
+        ],
+        "global_quality": {
+          "age_ns": 43924371,
+          "as_of_utc_ns": 1795573282730336377,
+          "ntc_codes": [
+            "NTC.STALE_MARKET_DATA"
+          ],
+          "state": "NO_TRADE"
+        },
+        "inside_exec_preconditions": true,
+        "judged_instruments": [
+          "USD_M:BTCUSDT"
+        ],
+        "markets": [
+          {
+            "instrument": "USD_M:BTCUSDT",
+            "quality": {
+              "age_ns": 43927734,
+              "as_of_utc_ns": 1795573282730333014,
+              "book_judged": true,
+              "excluded": false,
+              "gate_open": false,
+              "ntc_codes": [
+                "NTC.STALE_MARKET_DATA"
+              ],
+              "provisional": false,
+              "state": "DISCONNECTED",
+              "symbol": "BTCUSDT",
+              "venue": "USD_M"
+            }
+          }
+        ],
+        "markets_truncated": false,
+        "method_verdict_max_age_ns": 3000000000,
+        "now_utc_ns": 1795573282774260748,
+        "policy_verdict_max_age_ns": 30000000000
+      },
+      {
+        "codes_after_quality": [
+          "NTC.STALE_MARKET_DATA",
+          "RISK.CALC_FAILURE"
+        ],
+        "global_quality": {
+          "age_ns": 43924371,
+          "as_of_utc_ns": 1795573282730336377,
+          "ntc_codes": [
+            "NTC.STALE_MARKET_DATA"
+          ],
+          "state": "NO_TRADE"
+        },
+        "inside_exec_preconditions": true,
+        "judged_instruments": [
+          "USD_M:BTCUSDT"
+        ],
+        "markets": [
+          {
+            "instrument": "USD_M:BTCUSDT",
+            "quality": {
+              "age_ns": 43927734,
+              "as_of_utc_ns": 1795573282730333014,
+              "book_judged": true,
+              "excluded": false,
+              "gate_open": false,
+              "ntc_codes": [
+                "NTC.STALE_MARKET_DATA"
+              ],
+              "provisional": false,
+              "state": "DISCONNECTED",
+              "symbol": "BTCUSDT",
+              "venue": "USD_M"
+            }
+          }
+        ],
+        "markets_truncated": false,
+        "method_verdict_max_age_ns": 3000000000,
+        "now_utc_ns": 1795573282774260748,
+        "policy_verdict_max_age_ns": 30000000000
+      },
+      {
+        "codes_after_quality": [
+          "NTC.STALE_MARKET_DATA",
+          "RISK.CALC_FAILURE"
+        ],
+        "global_quality": {
+          "age_ns": 43924371,
+          "as_of_utc_ns": 1795573282730336377,
+          "ntc_codes": [
+            "NTC.STALE_MARKET_DATA"
+          ],
+          "state": "NO_TRADE"
+        },
+        "inside_exec_preconditions": true,
+        "judged_instruments": [
+          "USD_M:BTCUSDT"
+        ],
+        "markets": [
+          {
+            "instrument": "USD_M:BTCUSDT",
+            "quality": {
+              "age_ns": 43927734,
+              "as_of_utc_ns": 1795573282730333014,
+              "book_judged": true,
+              "excluded": false,
+              "gate_open": false,
+              "ntc_codes": [
+                "NTC.STALE_MARKET_DATA"
+              ],
+              "provisional": false,
+              "state": "DISCONNECTED",
+              "symbol": "BTCUSDT",
+              "venue": "USD_M"
+            }
+          }
+        ],
+        "markets_truncated": false,
+        "method_verdict_max_age_ns": 3000000000,
+        "now_utc_ns": 1795573282774260748,
+        "policy_verdict_max_age_ns": 30000000000
+      }
+    ],
+    "captured_refusal_returns": [
+      {
+        "function": "_GateRun.quality",
+        "inside_exec_preconditions": true,
+        "is_none": true,
+        "locals": {
+          "max_age_mark_ms": null,
+          "present_values_are_none": {},
+          "valid_until_utc_ns": null
+        },
+        "offset": 1458,
+        "return_line": 1499,
+        "risk_code": null,
+        "type": "NoneType"
+      },
+      {
+        "function": "_GateRun.quality",
+        "inside_exec_preconditions": true,
+        "is_none": true,
+        "locals": {
+          "max_age_mark_ms": null,
+          "present_values_are_none": {},
+          "valid_until_utc_ns": null
+        },
+        "offset": 1458,
+        "return_line": 1499,
+        "risk_code": null,
+        "type": "NoneType"
+      },
+      {
+        "function": "_GateRun.quality",
+        "inside_exec_preconditions": true,
+        "is_none": true,
+        "locals": {
+          "max_age_mark_ms": null,
+          "present_values_are_none": {},
+          "valid_until_utc_ns": null
+        },
+        "offset": 1458,
+        "return_line": 1499,
+        "risk_code": null,
+        "type": "NoneType"
+      },
+      {
+        "function": "ExecEngine._preconditions",
+        "inside_exec_preconditions": true,
+        "is_none": false,
+        "locals": {
+          "max_age_mark_ms": null,
+          "present_values_are_none": {},
+          "valid_until_utc_ns": null
+        },
+        "offset": 368,
+        "return_line": 977,
+        "risk_code": "NTC.STALE_MARKET_DATA",
+        "type": "RiskCode"
+      },
+      {
+        "function": "ExecEngine._submit",
+        "inside_exec_preconditions": false,
+        "is_none": false,
+        "locals": {
+          "deadline_ns": 680205365117,
+          "max_age_mark_ms": null,
+          "present_values_are_none": {},
+          "valid_until_utc_ns": null
+        },
+        "offset": 942,
+        "return_line": 688,
+        "risk_code": "NTC.STALE_MARKET_DATA",
+        "type": "ExecutionReport"
+      }
+    ],
+    "completeness": "PARTIAL_NOT_ATOMIC",
+    "exception_caveat": "First observed HANDLED/PY_THROW boundary event; it may be handled/controlflow, not automatically causal or the first program exception.",
+    "exception_monitor_available": true,
+    "first_boundary_exception": {
+      "args_truncated": false,
+      "boundary": "actual_initial_case",
+      "non_string_args_omitted": false,
+      "offset": 19234,
+      "string_args": [
+        "PAPER_FUNDING_PUBLISHED_INSTRUMENT_REQUIRED"
+      ],
+      "strings_truncated": false,
+      "trace": [
+        [
+          "/work/tests/unit/service/test_native_paper_initial_state.py",
+          "actual_initial_case",
+          470
+        ],
+        [
+          "/work/src/trader/sys/service/paper_funding.py",
+          "refresh",
+          320
+        ],
+        [
+          "/work/src/trader/sys/service/paper_funding.py",
+          "_snapshot",
+          169
+        ]
+      ],
+      "trace_truncated": false,
+      "type": [
+        "trader.sys.service.paper_funding",
+        "PaperFundingUnavailableError"
+      ]
+    },
+    "intervention": "foreign_before_fingerprint",
+    "market_cap_per_packet": 8,
+    "observation_faults": [
+      "refusal_return:RuntimeError",
+      "refusal_return:RuntimeError"
+    ],
+    "quality_code_cap": 64,
+    "quality_key_cap": 8,
+    "quality_return_cap": 8,
+    "reason": "original_scenario_exit",
+    "refusal_caveat": "Original returns and already-collected facts only; no new clock/read, freshness decision, observation, retry or deadline. Local return monitoring adds unisolated diagnostic overhead; any cap/fault is incomplete.",
+    "refusal_observation_overflow": false,
+    "refusal_return_cap": 24,
+    "refusal_scope": "same_scenario_task_inside_original_exec_submit",
+    "scope": "DIAGNOSTIC_ONLY_NOT_PERFORMANCE_OR_ACCEPTANCE",
+    "state": "original_scenario_raised",
+    "task_cap": 8,
+    "task_overflow": false,
+    "tasks": [
+      {
+        "await_frames": [
+          {
+            "file": "/work/tests/unit/store/test_primary_observed_source_after_own_full.py",
+            "function": "watch",
+            "line": 608,
+            "via": "task_coroutine"
+          }
+        ],
+        "cancelling": 0,
+        "done": false,
+        "end_reason": "end",
+        "links_truncated": false,
+        "role": "scenario",
+        "terminal_type": "NoneType",
+        "waiter_type": "NoneType"
+      }
+    ]
+  },
+  {
+    "await_link_cap": 48,
+    "captured_quality_returns": [
+      {
+        "codes_after_quality": [
+          "NTC.STALE_MARKET_DATA",
+          "RISK.CALC_FAILURE"
+        ],
+        "global_quality": {
+          "age_ns": 43924371,
+          "as_of_utc_ns": 1795573282730336377,
+          "ntc_codes": [
+            "NTC.STALE_MARKET_DATA"
+          ],
+          "state": "NO_TRADE"
+        },
+        "inside_exec_preconditions": true,
+        "judged_instruments": [
+          "USD_M:BTCUSDT"
+        ],
+        "markets": [
+          {
+            "instrument": "USD_M:BTCUSDT",
+            "quality": {
+              "age_ns": 43927734,
+              "as_of_utc_ns": 1795573282730333014,
+              "book_judged": true,
+              "excluded": false,
+              "gate_open": false,
+              "ntc_codes": [
+                "NTC.STALE_MARKET_DATA"
+              ],
+              "provisional": false,
+              "state": "DISCONNECTED",
+              "symbol": "BTCUSDT",
+              "venue": "USD_M"
+            }
+          }
+        ],
+        "markets_truncated": false,
+        "method_verdict_max_age_ns": 3000000000,
+        "now_utc_ns": 1795573282774260748,
+        "policy_verdict_max_age_ns": 30000000000
+      },
+      {
+        "codes_after_quality": [
+          "NTC.STALE_MARKET_DATA",
+          "RISK.CALC_FAILURE"
+        ],
+        "global_quality": {
+          "age_ns": 43924371,
+          "as_of_utc_ns": 1795573282730336377,
+          "ntc_codes": [
+            "NTC.STALE_MARKET_DATA"
+          ],
+          "state": "NO_TRADE"
+        },
+        "inside_exec_preconditions": true,
+        "judged_instruments": [
+          "USD_M:BTCUSDT"
+        ],
+        "markets": [
+          {
+            "instrument": "USD_M:BTCUSDT",
+            "quality": {
+              "age_ns": 43927734,
+              "as_of_utc_ns": 1795573282730333014,
+              "book_judged": true,
+              "excluded": false,
+              "gate_open": false,
+              "ntc_codes": [
+                "NTC.STALE_MARKET_DATA"
+              ],
+              "provisional": false,
+              "state": "DISCONNECTED",
+              "symbol": "BTCUSDT",
+              "venue": "USD_M"
+            }
+          }
+        ],
+        "markets_truncated": false,
+        "method_verdict_max_age_ns": 3000000000,
+        "now_utc_ns": 1795573282774260748,
+        "policy_verdict_max_age_ns": 30000000000
+      },
+      {
+        "codes_after_quality": [
+          "NTC.STALE_MARKET_DATA",
+          "RISK.CALC_FAILURE"
+        ],
+        "global_quality": {
+          "age_ns": 43924371,
+          "as_of_utc_ns": 1795573282730336377,
+          "ntc_codes": [
+            "NTC.STALE_MARKET_DATA"
+          ],
+          "state": "NO_TRADE"
+        },
+        "inside_exec_preconditions": true,
+        "judged_instruments": [
+          "USD_M:BTCUSDT"
+        ],
+        "markets": [
+          {
+            "instrument": "USD_M:BTCUSDT",
+            "quality": {
+              "age_ns": 43927734,
+              "as_of_utc_ns": 1795573282730333014,
+              "book_judged": true,
+              "excluded": false,
+              "gate_open": false,
+              "ntc_codes": [
+                "NTC.STALE_MARKET_DATA"
+              ],
+              "provisional": false,
+              "state": "DISCONNECTED",
+              "symbol": "BTCUSDT",
+              "venue": "USD_M"
+            }
+          }
+        ],
+        "markets_truncated": false,
+        "method_verdict_max_age_ns": 3000000000,
+        "now_utc_ns": 1795573282774260748,
+        "policy_verdict_max_age_ns": 30000000000
+      }
+    ],
+    "captured_refusal_returns": [
+      {
+        "function": "_GateRun.quality",
+        "inside_exec_preconditions": true,
+        "is_none": true,
+        "locals": {
+          "max_age_mark_ms": null,
+          "present_values_are_none": {},
+          "valid_until_utc_ns": null
+        },
+        "offset": 1458,
+        "return_line": 1499,
+        "risk_code": null,
+        "type": "NoneType"
+      },
+      {
+        "function": "_GateRun.quality",
+        "inside_exec_preconditions": true,
+        "is_none": true,
+        "locals": {
+          "max_age_mark_ms": null,
+          "present_values_are_none": {},
+          "valid_until_utc_ns": null
+        },
+        "offset": 1458,
+        "return_line": 1499,
+        "risk_code": null,
+        "type": "NoneType"
+      },
+      {
+        "function": "_GateRun.quality",
+        "inside_exec_preconditions": true,
+        "is_none": true,
+        "locals": {
+          "max_age_mark_ms": null,
+          "present_values_are_none": {},
+          "valid_until_utc_ns": null
+        },
+        "offset": 1458,
+        "return_line": 1499,
+        "risk_code": null,
+        "type": "NoneType"
+      },
+      {
+        "function": "ExecEngine._preconditions",
+        "inside_exec_preconditions": true,
+        "is_none": false,
+        "locals": {
+          "max_age_mark_ms": null,
+          "present_values_are_none": {},
+          "valid_until_utc_ns": null
+        },
+        "offset": 368,
+        "return_line": 977,
+        "risk_code": "NTC.STALE_MARKET_DATA",
+        "type": "RiskCode"
+      },
+      {
+        "function": "ExecEngine._submit",
+        "inside_exec_preconditions": false,
+        "is_none": false,
+        "locals": {
+          "deadline_ns": 680205365117,
+          "max_age_mark_ms": null,
+          "present_values_are_none": {},
+          "valid_until_utc_ns": null
+        },
+        "offset": 942,
+        "return_line": 688,
+        "risk_code": "NTC.STALE_MARKET_DATA",
+        "type": "ExecutionReport"
+      }
+    ],
+    "completeness": "PARTIAL_NOT_ATOMIC",
+    "exception_caveat": "First observed HANDLED/PY_THROW boundary event; it may be handled/controlflow, not automatically causal or the first program exception.",
+    "exception_monitor_available": false,
+    "first_boundary_exception": {
+      "args_truncated": false,
+      "boundary": "actual_initial_case",
+      "non_string_args_omitted": false,
+      "offset": 19234,
+      "string_args": [
+        "PAPER_FUNDING_PUBLISHED_INSTRUMENT_REQUIRED"
+      ],
+      "strings_truncated": false,
+      "trace": [
+        [
+          "/work/tests/unit/service/test_native_paper_initial_state.py",
+          "actual_initial_case",
+          470
+        ],
+        [
+          "/work/src/trader/sys/service/paper_funding.py",
+          "refresh",
+          320
+        ],
+        [
+          "/work/src/trader/sys/service/paper_funding.py",
+          "_snapshot",
+          169
+        ]
+      ],
+      "trace_truncated": false,
+      "type": [
+        "trader.sys.service.paper_funding",
+        "PaperFundingUnavailableError"
+      ]
+    },
+    "intervention": "foreign_before_fingerprint",
+    "market_cap_per_packet": 8,
+    "observation_faults": [
+      "refusal_return:RuntimeError",
+      "refusal_return:RuntimeError"
+    ],
+    "quality_code_cap": 64,
+    "quality_key_cap": 8,
+    "quality_return_cap": 8,
+    "reason": "wrapper_final",
+    "refusal_caveat": "Original returns and already-collected facts only; no new clock/read, freshness decision, observation, retry or deadline. Local return monitoring adds unisolated diagnostic overhead; any cap/fault is incomplete.",
+    "refusal_observation_overflow": false,
+    "refusal_return_cap": 24,
+    "refusal_scope": "same_scenario_task_inside_original_exec_submit",
+    "scope": "DIAGNOSTIC_ONLY_NOT_PERFORMANCE_OR_ACCEPTANCE",
+    "state": "original_scenario_raised",
+    "task_cap": 8,
+    "task_overflow": false,
+    "tasks": [
+      {
+        "await_frames": [],
+        "cancelling": 0,
+        "done": true,
+        "end_reason": "opaque_or_closed_awaitable",
+        "links_truncated": false,
+        "role": "scenario",
+        "terminal_type": "coroutine",
+        "waiter_type": "NoneType"
+      }
+    ]
+  },
+  {
+    "await_link_cap": 48,
+    "captured_quality_returns": [],
+    "captured_refusal_returns": [],
+    "completeness": "PARTIAL_NOT_ATOMIC",
+    "exception_caveat": "First observed HANDLED/PY_THROW boundary event; it may be handled/controlflow, not automatically causal or the first program exception.",
+    "exception_monitor_available": true,
+    "first_boundary_exception": {
+      "args_truncated": false,
+      "boundary": "actual_initial_case",
+      "non_string_args_omitted": false,
+      "offset": 19234,
+      "string_args": [
+        "PAPER_FUNDING_PUBLISHED_INSTRUMENT_REQUIRED"
+      ],
+      "strings_truncated": false,
+      "trace": [
+        [
+          "/work/tests/unit/service/test_native_paper_initial_state.py",
+          "actual_initial_case",
+          470
+        ],
+        [
+          "/work/src/trader/sys/service/paper_funding.py",
+          "refresh",
+          320
+        ],
+        [
+          "/work/src/trader/sys/service/paper_funding.py",
+          "_snapshot",
+          169
+        ]
+      ],
+      "trace_truncated": false,
+      "type": [
+        "trader.sys.service.paper_funding",
+        "PaperFundingUnavailableError"
+      ]
+    },
+    "intervention": "foreign_before_postsync",
+    "market_cap_per_packet": 8,
+    "observation_faults": [],
+    "quality_code_cap": 64,
+    "quality_key_cap": 8,
+    "quality_return_cap": 8,
+    "reason": "first_boundary_exception",
+    "refusal_caveat": "Original returns and already-collected facts only; no new clock/read, freshness decision, observation, retry or deadline. Local return monitoring adds unisolated diagnostic overhead; any cap/fault is incomplete.",
+    "refusal_observation_overflow": false,
+    "refusal_return_cap": 24,
+    "refusal_scope": "same_scenario_task_inside_original_exec_submit",
+    "scope": "DIAGNOSTIC_ONLY_NOT_PERFORMANCE_OR_ACCEPTANCE",
+    "state": "original_scenario_running",
+    "task_cap": 8,
+    "task_overflow": false,
+    "tasks": [
+      {
+        "await_frames": [
+          {
+            "file": "/work/tests/unit/store/test_primary_observed_source_after_own_full.py",
+            "function": "watch",
+            "line": 601,
+            "via": "task_coroutine"
+          }
+        ],
+        "cancelling": 0,
+        "done": false,
+        "end_reason": "end",
+        "links_truncated": false,
+        "role": "scenario",
+        "terminal_type": "NoneType",
+        "waiter_type": "NoneType"
+      }
+    ]
+  },
+  {
+    "await_link_cap": 48,
+    "captured_quality_returns": [
+      {
+        "codes_after_quality": [
+          "NTC.STALE_MARKET_DATA",
+          "RISK.CALC_FAILURE"
+        ],
+        "global_quality": {
+          "age_ns": 786963741,
+          "as_of_utc_ns": 1795573293562663424,
+          "ntc_codes": [
+            "NTC.STALE_MARKET_DATA"
+          ],
+          "state": "NO_TRADE"
+        },
+        "inside_exec_preconditions": true,
+        "judged_instruments": [
+          "USD_M:BTCUSDT"
+        ],
+        "markets": [
+          {
+            "instrument": "USD_M:BTCUSDT",
+            "quality": {
+              "age_ns": 786972602,
+              "as_of_utc_ns": 1795573293562654563,
+              "book_judged": true,
+              "excluded": false,
+              "gate_open": false,
+              "ntc_codes": [
+                "NTC.STALE_MARKET_DATA"
+              ],
+              "provisional": false,
+              "state": "DISCONNECTED",
+              "symbol": "BTCUSDT",
+              "venue": "USD_M"
+            }
+          }
+        ],
+        "markets_truncated": false,
+        "method_verdict_max_age_ns": 3000000000,
+        "now_utc_ns": 1795573294349627165,
+        "policy_verdict_max_age_ns": 30000000000
+      },
+      {
+        "codes_after_quality": [
+          "NTC.STALE_MARKET_DATA",
+          "RISK.CALC_FAILURE"
+        ],
+        "global_quality": {
+          "age_ns": 786963741,
+          "as_of_utc_ns": 1795573293562663424,
+          "ntc_codes": [
+            "NTC.STALE_MARKET_DATA"
+          ],
+          "state": "NO_TRADE"
+        },
+        "inside_exec_preconditions": true,
+        "judged_instruments": [
+          "USD_M:BTCUSDT"
+        ],
+        "markets": [
+          {
+            "instrument": "USD_M:BTCUSDT",
+            "quality": {
+              "age_ns": 786972602,
+              "as_of_utc_ns": 1795573293562654563,
+              "book_judged": true,
+              "excluded": false,
+              "gate_open": false,
+              "ntc_codes": [
+                "NTC.STALE_MARKET_DATA"
+              ],
+              "provisional": false,
+              "state": "DISCONNECTED",
+              "symbol": "BTCUSDT",
+              "venue": "USD_M"
+            }
+          }
+        ],
+        "markets_truncated": false,
+        "method_verdict_max_age_ns": 3000000000,
+        "now_utc_ns": 1795573294349627165,
+        "policy_verdict_max_age_ns": 30000000000
+      },
+      {
+        "codes_after_quality": [
+          "NTC.STALE_MARKET_DATA",
+          "RISK.CALC_FAILURE"
+        ],
+        "global_quality": {
+          "age_ns": 786963741,
+          "as_of_utc_ns": 1795573293562663424,
+          "ntc_codes": [
+            "NTC.STALE_MARKET_DATA"
+          ],
+          "state": "NO_TRADE"
+        },
+        "inside_exec_preconditions": true,
+        "judged_instruments": [
+          "USD_M:BTCUSDT"
+        ],
+        "markets": [
+          {
+            "instrument": "USD_M:BTCUSDT",
+            "quality": {
+              "age_ns": 786972602,
+              "as_of_utc_ns": 1795573293562654563,
+              "book_judged": true,
+              "excluded": false,
+              "gate_open": false,
+              "ntc_codes": [
+                "NTC.STALE_MARKET_DATA"
+              ],
+              "provisional": false,
+              "state": "DISCONNECTED",
+              "symbol": "BTCUSDT",
+              "venue": "USD_M"
+            }
+          }
+        ],
+        "markets_truncated": false,
+        "method_verdict_max_age_ns": 3000000000,
+        "now_utc_ns": 1795573294349627165,
+        "policy_verdict_max_age_ns": 30000000000
+      }
+    ],
+    "captured_refusal_returns": [
+      {
+        "function": "_GateRun.quality",
+        "inside_exec_preconditions": true,
+        "is_none": true,
+        "locals": {
+          "max_age_mark_ms": null,
+          "present_values_are_none": {},
+          "valid_until_utc_ns": null
+        },
+        "offset": 1458,
+        "return_line": 1499,
+        "risk_code": null,
+        "type": "NoneType"
+      },
+      {
+        "function": "_GateRun.quality",
+        "inside_exec_preconditions": true,
+        "is_none": true,
+        "locals": {
+          "max_age_mark_ms": null,
+          "present_values_are_none": {},
+          "valid_until_utc_ns": null
+        },
+        "offset": 1458,
+        "return_line": 1499,
+        "risk_code": null,
+        "type": "NoneType"
+      },
+      {
+        "function": "_GateRun.quality",
+        "inside_exec_preconditions": true,
+        "is_none": true,
+        "locals": {
+          "max_age_mark_ms": null,
+          "present_values_are_none": {},
+          "valid_until_utc_ns": null
+        },
+        "offset": 1458,
+        "return_line": 1499,
+        "risk_code": null,
+        "type": "NoneType"
+      },
+      {
+        "function": "ExecEngine._preconditions",
+        "inside_exec_preconditions": true,
+        "is_none": false,
+        "locals": {
+          "max_age_mark_ms": null,
+          "present_values_are_none": {},
+          "valid_until_utc_ns": null
+        },
+        "offset": 368,
+        "return_line": 977,
+        "risk_code": "NTC.STALE_MARKET_DATA",
+        "type": "RiskCode"
+      },
+      {
+        "function": "ExecEngine._submit",
+        "inside_exec_preconditions": false,
+        "is_none": false,
+        "locals": {
+          "deadline_ns": 692032670659,
+          "max_age_mark_ms": null,
+          "present_values_are_none": {},
+          "valid_until_utc_ns": null
+        },
+        "offset": 942,
+        "return_line": 688,
+        "risk_code": "NTC.STALE_MARKET_DATA",
+        "type": "ExecutionReport"
+      }
+    ],
+    "completeness": "PARTIAL_NOT_ATOMIC",
+    "exception_caveat": "First observed HANDLED/PY_THROW boundary event; it may be handled/controlflow, not automatically causal or the first program exception.",
+    "exception_monitor_available": true,
+    "first_boundary_exception": {
+      "args_truncated": false,
+      "boundary": "actual_initial_case",
+      "non_string_args_omitted": false,
+      "offset": 19234,
+      "string_args": [
+        "PAPER_FUNDING_PUBLISHED_INSTRUMENT_REQUIRED"
+      ],
+      "strings_truncated": false,
+      "trace": [
+        [
+          "/work/tests/unit/service/test_native_paper_initial_state.py",
+          "actual_initial_case",
+          470
+        ],
+        [
+          "/work/src/trader/sys/service/paper_funding.py",
+          "refresh",
+          320
+        ],
+        [
+          "/work/src/trader/sys/service/paper_funding.py",
+          "_snapshot",
+          169
+        ]
+      ],
+      "trace_truncated": false,
+      "type": [
+        "trader.sys.service.paper_funding",
+        "PaperFundingUnavailableError"
+      ]
+    },
+    "intervention": "foreign_before_postsync",
+    "market_cap_per_packet": 8,
+    "observation_faults": [
+      "refusal_return:RuntimeError",
+      "refusal_return:RuntimeError"
+    ],
+    "quality_code_cap": 64,
+    "quality_key_cap": 8,
+    "quality_return_cap": 8,
+    "reason": "original_scenario_exit",
+    "refusal_caveat": "Original returns and already-collected facts only; no new clock/read, freshness decision, observation, retry or deadline. Local return monitoring adds unisolated diagnostic overhead; any cap/fault is incomplete.",
+    "refusal_observation_overflow": false,
+    "refusal_return_cap": 24,
+    "refusal_scope": "same_scenario_task_inside_original_exec_submit",
+    "scope": "DIAGNOSTIC_ONLY_NOT_PERFORMANCE_OR_ACCEPTANCE",
+    "state": "original_scenario_raised",
+    "task_cap": 8,
+    "task_overflow": false,
+    "tasks": [
+      {
+        "await_frames": [
+          {
+            "file": "/work/tests/unit/store/test_primary_observed_source_after_own_full.py",
+            "function": "watch",
+            "line": 608,
+            "via": "task_coroutine"
+          }
+        ],
+        "cancelling": 0,
+        "done": false,
+        "end_reason": "end",
+        "links_truncated": false,
+        "role": "scenario",
+        "terminal_type": "NoneType",
+        "waiter_type": "NoneType"
+      }
+    ]
+  },
+  {
+    "await_link_cap": 48,
+    "captured_quality_returns": [
+      {
+        "codes_after_quality": [
+          "NTC.STALE_MARKET_DATA",
+          "RISK.CALC_FAILURE"
+        ],
+        "global_quality": {
+          "age_ns": 786963741,
+          "as_of_utc_ns": 1795573293562663424,
+          "ntc_codes": [
+            "NTC.STALE_MARKET_DATA"
+          ],
+          "state": "NO_TRADE"
+        },
+        "inside_exec_preconditions": true,
+        "judged_instruments": [
+          "USD_M:BTCUSDT"
+        ],
+        "markets": [
+          {
+            "instrument": "USD_M:BTCUSDT",
+            "quality": {
+              "age_ns": 786972602,
+              "as_of_utc_ns": 1795573293562654563,
+              "book_judged": true,
+              "excluded": false,
+              "gate_open": false,
+              "ntc_codes": [
+                "NTC.STALE_MARKET_DATA"
+              ],
+              "provisional": false,
+              "state": "DISCONNECTED",
+              "symbol": "BTCUSDT",
+              "venue": "USD_M"
+            }
+          }
+        ],
+        "markets_truncated": false,
+        "method_verdict_max_age_ns": 3000000000,
+        "now_utc_ns": 1795573294349627165,
+        "policy_verdict_max_age_ns": 30000000000
+      },
+      {
+        "codes_after_quality": [
+          "NTC.STALE_MARKET_DATA",
+          "RISK.CALC_FAILURE"
+        ],
+        "global_quality": {
+          "age_ns": 786963741,
+          "as_of_utc_ns": 1795573293562663424,
+          "ntc_codes": [
+            "NTC.STALE_MARKET_DATA"
+          ],
+          "state": "NO_TRADE"
+        },
+        "inside_exec_preconditions": true,
+        "judged_instruments": [
+          "USD_M:BTCUSDT"
+        ],
+        "markets": [
+          {
+            "instrument": "USD_M:BTCUSDT",
+            "quality": {
+              "age_ns": 786972602,
+              "as_of_utc_ns": 1795573293562654563,
+              "book_judged": true,
+              "excluded": false,
+              "gate_open": false,
+              "ntc_codes": [
+                "NTC.STALE_MARKET_DATA"
+              ],
+              "provisional": false,
+              "state": "DISCONNECTED",
+              "symbol": "BTCUSDT",
+              "venue": "USD_M"
+            }
+          }
+        ],
+        "markets_truncated": false,
+        "method_verdict_max_age_ns": 3000000000,
+        "now_utc_ns": 1795573294349627165,
+        "policy_verdict_max_age_ns": 30000000000
+      },
+      {
+        "codes_after_quality": [
+          "NTC.STALE_MARKET_DATA",
+          "RISK.CALC_FAILURE"
+        ],
+        "global_quality": {
+          "age_ns": 786963741,
+          "as_of_utc_ns": 1795573293562663424,
+          "ntc_codes": [
+            "NTC.STALE_MARKET_DATA"
+          ],
+          "state": "NO_TRADE"
+        },
+        "inside_exec_preconditions": true,
+        "judged_instruments": [
+          "USD_M:BTCUSDT"
+        ],
+        "markets": [
+          {
+            "instrument": "USD_M:BTCUSDT",
+            "quality": {
+              "age_ns": 786972602,
+              "as_of_utc_ns": 1795573293562654563,
+              "book_judged": true,
+              "excluded": false,
+              "gate_open": false,
+              "ntc_codes": [
+                "NTC.STALE_MARKET_DATA"
+              ],
+              "provisional": false,
+              "state": "DISCONNECTED",
+              "symbol": "BTCUSDT",
+              "venue": "USD_M"
+            }
+          }
+        ],
+        "markets_truncated": false,
+        "method_verdict_max_age_ns": 3000000000,
+        "now_utc_ns": 1795573294349627165,
+        "policy_verdict_max_age_ns": 30000000000
+      }
+    ],
+    "captured_refusal_returns": [
+      {
+        "function": "_GateRun.quality",
+        "inside_exec_preconditions": true,
+        "is_none": true,
+        "locals": {
+          "max_age_mark_ms": null,
+          "present_values_are_none": {},
+          "valid_until_utc_ns": null
+        },
+        "offset": 1458,
+        "return_line": 1499,
+        "risk_code": null,
+        "type": "NoneType"
+      },
+      {
+        "function": "_GateRun.quality",
+        "inside_exec_preconditions": true,
+        "is_none": true,
+        "locals": {
+          "max_age_mark_ms": null,
+          "present_values_are_none": {},
+          "valid_until_utc_ns": null
+        },
+        "offset": 1458,
+        "return_line": 1499,
+        "risk_code": null,
+        "type": "NoneType"
+      },
+      {
+        "function": "_GateRun.quality",
+        "inside_exec_preconditions": true,
+        "is_none": true,
+        "locals": {
+          "max_age_mark_ms": null,
+          "present_values_are_none": {},
+          "valid_until_utc_ns": null
+        },
+        "offset": 1458,
+        "return_line": 1499,
+        "risk_code": null,
+        "type": "NoneType"
+      },
+      {
+        "function": "ExecEngine._preconditions",
+        "inside_exec_preconditions": true,
+        "is_none": false,
+        "locals": {
+          "max_age_mark_ms": null,
+          "present_values_are_none": {},
+          "valid_until_utc_ns": null
+        },
+        "offset": 368,
+        "return_line": 977,
+        "risk_code": "NTC.STALE_MARKET_DATA",
+        "type": "RiskCode"
+      },
+      {
+        "function": "ExecEngine._submit",
+        "inside_exec_preconditions": false,
+        "is_none": false,
+        "locals": {
+          "deadline_ns": 692032670659,
+          "max_age_mark_ms": null,
+          "present_values_are_none": {},
+          "valid_until_utc_ns": null
+        },
+        "offset": 942,
+        "return_line": 688,
+        "risk_code": "NTC.STALE_MARKET_DATA",
+        "type": "ExecutionReport"
+      }
+    ],
+    "completeness": "PARTIAL_NOT_ATOMIC",
+    "exception_caveat": "First observed HANDLED/PY_THROW boundary event; it may be handled/controlflow, not automatically causal or the first program exception.",
+    "exception_monitor_available": false,
+    "first_boundary_exception": {
+      "args_truncated": false,
+      "boundary": "actual_initial_case",
+      "non_string_args_omitted": false,
+      "offset": 19234,
+      "string_args": [
+        "PAPER_FUNDING_PUBLISHED_INSTRUMENT_REQUIRED"
+      ],
+      "strings_truncated": false,
+      "trace": [
+        [
+          "/work/tests/unit/service/test_native_paper_initial_state.py",
+          "actual_initial_case",
+          470
+        ],
+        [
+          "/work/src/trader/sys/service/paper_funding.py",
+          "refresh",
+          320
+        ],
+        [
+          "/work/src/trader/sys/service/paper_funding.py",
+          "_snapshot",
+          169
+        ]
+      ],
+      "trace_truncated": false,
+      "type": [
+        "trader.sys.service.paper_funding",
+        "PaperFundingUnavailableError"
+      ]
+    },
+    "intervention": "foreign_before_postsync",
+    "market_cap_per_packet": 8,
+    "observation_faults": [
+      "refusal_return:RuntimeError",
+      "refusal_return:RuntimeError"
+    ],
+    "quality_code_cap": 64,
+    "quality_key_cap": 8,
+    "quality_return_cap": 8,
+    "reason": "wrapper_final",
+    "refusal_caveat": "Original returns and already-collected facts only; no new clock/read, freshness decision, observation, retry or deadline. Local return monitoring adds unisolated diagnostic overhead; any cap/fault is incomplete.",
+    "refusal_observation_overflow": false,
+    "refusal_return_cap": 24,
+    "refusal_scope": "same_scenario_task_inside_original_exec_submit",
+    "scope": "DIAGNOSTIC_ONLY_NOT_PERFORMANCE_OR_ACCEPTANCE",
+    "state": "original_scenario_raised",
+    "task_cap": 8,
+    "task_overflow": false,
+    "tasks": [
+      {
+        "await_frames": [],
+        "cancelling": 0,
+        "done": true,
+        "end_reason": "opaque_or_closed_awaitable",
+        "links_truncated": false,
+        "role": "scenario",
+        "terminal_type": "coroutine",
+        "waiter_type": "NoneType"
+      }
+    ]
+  },
+  {
+    "await_link_cap": 48,
+    "captured_quality_returns": [],
+    "captured_refusal_returns": [],
+    "completeness": "PARTIAL_NOT_ATOMIC",
+    "exception_caveat": "First observed HANDLED/PY_THROW boundary event; it may be handled/controlflow, not automatically causal or the first program exception.",
+    "exception_monitor_available": true,
+    "first_boundary_exception": {
+      "args_truncated": false,
+      "boundary": "actual_initial_case",
+      "non_string_args_omitted": false,
+      "offset": 19234,
+      "string_args": [
+        "PAPER_FUNDING_PUBLISHED_INSTRUMENT_REQUIRED"
+      ],
+      "strings_truncated": false,
+      "trace": [
+        [
+          "/work/tests/unit/service/test_native_paper_initial_state.py",
+          "actual_initial_case",
+          470
+        ],
+        [
+          "/work/src/trader/sys/service/paper_funding.py",
+          "refresh",
+          320
+        ],
+        [
+          "/work/src/trader/sys/service/paper_funding.py",
+          "_snapshot",
+          169
+        ]
+      ],
+      "trace_truncated": false,
+      "type": [
+        "trader.sys.service.paper_funding",
+        "PaperFundingUnavailableError"
+      ]
+    },
+    "intervention": "own_rollback",
+    "market_cap_per_packet": 8,
+    "observation_faults": [],
+    "quality_code_cap": 64,
+    "quality_key_cap": 8,
+    "quality_return_cap": 8,
+    "reason": "first_boundary_exception",
+    "refusal_caveat": "Original returns and already-collected facts only; no new clock/read, freshness decision, observation, retry or deadline. Local return monitoring adds unisolated diagnostic overhead; any cap/fault is incomplete.",
+    "refusal_observation_overflow": false,
+    "refusal_return_cap": 24,
+    "refusal_scope": "same_scenario_task_inside_original_exec_submit",
+    "scope": "DIAGNOSTIC_ONLY_NOT_PERFORMANCE_OR_ACCEPTANCE",
+    "state": "original_scenario_running",
+    "task_cap": 8,
+    "task_overflow": false,
+    "tasks": [
+      {
+        "await_frames": [
+          {
+            "file": "/work/tests/unit/store/test_primary_observed_source_after_own_full.py",
+            "function": "watch",
+            "line": 601,
+            "via": "task_coroutine"
+          }
+        ],
+        "cancelling": 0,
+        "done": false,
+        "end_reason": "end",
+        "links_truncated": false,
+        "role": "scenario",
+        "terminal_type": "NoneType",
+        "waiter_type": "NoneType"
+      }
+    ]
+  },
+  {
+    "await_link_cap": 48,
+    "captured_quality_returns": [
+      {
+        "codes_after_quality": [
+          "NTC.STALE_MARKET_DATA",
+          "RISK.CALC_FAILURE"
+        ],
+        "global_quality": {
+          "age_ns": 794166510,
+          "as_of_utc_ns": 1795573304755278789,
+          "ntc_codes": [
+            "NTC.STALE_MARKET_DATA"
+          ],
+          "state": "NO_TRADE"
+        },
+        "inside_exec_preconditions": true,
+        "judged_instruments": [
+          "USD_M:BTCUSDT"
+        ],
+        "markets": [
+          {
+            "instrument": "USD_M:BTCUSDT",
+            "quality": {
+              "age_ns": 794164807,
+              "as_of_utc_ns": 1795573304755280492,
+              "book_judged": true,
+              "excluded": false,
+              "gate_open": false,
+              "ntc_codes": [
+                "NTC.STALE_MARKET_DATA"
+              ],
+              "provisional": false,
+              "state": "DISCONNECTED",
+              "symbol": "BTCUSDT",
+              "venue": "USD_M"
+            }
+          }
+        ],
+        "markets_truncated": false,
+        "method_verdict_max_age_ns": 3000000000,
+        "now_utc_ns": 1795573305549445299,
+        "policy_verdict_max_age_ns": 30000000000
+      },
+      {
+        "codes_after_quality": [
+          "NTC.STALE_MARKET_DATA",
+          "RISK.CALC_FAILURE"
+        ],
+        "global_quality": {
+          "age_ns": 794166510,
+          "as_of_utc_ns": 1795573304755278789,
+          "ntc_codes": [
+            "NTC.STALE_MARKET_DATA"
+          ],
+          "state": "NO_TRADE"
+        },
+        "inside_exec_preconditions": true,
+        "judged_instruments": [
+          "USD_M:BTCUSDT"
+        ],
+        "markets": [
+          {
+            "instrument": "USD_M:BTCUSDT",
+            "quality": {
+              "age_ns": 794164807,
+              "as_of_utc_ns": 1795573304755280492,
+              "book_judged": true,
+              "excluded": false,
+              "gate_open": false,
+              "ntc_codes": [
+                "NTC.STALE_MARKET_DATA"
+              ],
+              "provisional": false,
+              "state": "DISCONNECTED",
+              "symbol": "BTCUSDT",
+              "venue": "USD_M"
+            }
+          }
+        ],
+        "markets_truncated": false,
+        "method_verdict_max_age_ns": 3000000000,
+        "now_utc_ns": 1795573305549445299,
+        "policy_verdict_max_age_ns": 30000000000
+      },
+      {
+        "codes_after_quality": [
+          "NTC.STALE_MARKET_DATA",
+          "RISK.CALC_FAILURE"
+        ],
+        "global_quality": {
+          "age_ns": 794166510,
+          "as_of_utc_ns": 1795573304755278789,
+          "ntc_codes": [
+            "NTC.STALE_MARKET_DATA"
+          ],
+          "state": "NO_TRADE"
+        },
+        "inside_exec_preconditions": true,
+        "judged_instruments": [
+          "USD_M:BTCUSDT"
+        ],
+        "markets": [
+          {
+            "instrument": "USD_M:BTCUSDT",
+            "quality": {
+              "age_ns": 794164807,
+              "as_of_utc_ns": 1795573304755280492,
+              "book_judged": true,
+              "excluded": false,
+              "gate_open": false,
+              "ntc_codes": [
+                "NTC.STALE_MARKET_DATA"
+              ],
+              "provisional": false,
+              "state": "DISCONNECTED",
+              "symbol": "BTCUSDT",
+              "venue": "USD_M"
+            }
+          }
+        ],
+        "markets_truncated": false,
+        "method_verdict_max_age_ns": 3000000000,
+        "now_utc_ns": 1795573305549445299,
+        "policy_verdict_max_age_ns": 30000000000
+      }
+    ],
+    "captured_refusal_returns": [
+      {
+        "function": "_GateRun.quality",
+        "inside_exec_preconditions": true,
+        "is_none": true,
+        "locals": {
+          "max_age_mark_ms": null,
+          "present_values_are_none": {},
+          "valid_until_utc_ns": null
+        },
+        "offset": 1458,
+        "return_line": 1499,
+        "risk_code": null,
+        "type": "NoneType"
+      },
+      {
+        "function": "_GateRun.quality",
+        "inside_exec_preconditions": true,
+        "is_none": true,
+        "locals": {
+          "max_age_mark_ms": null,
+          "present_values_are_none": {},
+          "valid_until_utc_ns": null
+        },
+        "offset": 1458,
+        "return_line": 1499,
+        "risk_code": null,
+        "type": "NoneType"
+      },
+      {
+        "function": "_GateRun.quality",
+        "inside_exec_preconditions": true,
+        "is_none": true,
+        "locals": {
+          "max_age_mark_ms": null,
+          "present_values_are_none": {},
+          "valid_until_utc_ns": null
+        },
+        "offset": 1458,
+        "return_line": 1499,
+        "risk_code": null,
+        "type": "NoneType"
+      },
+      {
+        "function": "ExecEngine._preconditions",
+        "inside_exec_preconditions": true,
+        "is_none": false,
+        "locals": {
+          "max_age_mark_ms": null,
+          "present_values_are_none": {},
+          "valid_until_utc_ns": null
+        },
+        "offset": 368,
+        "return_line": 977,
+        "risk_code": "NTC.STALE_MARKET_DATA",
+        "type": "RiskCode"
+      },
+      {
+        "function": "ExecEngine._submit",
+        "inside_exec_preconditions": false,
+        "is_none": false,
+        "locals": {
+          "deadline_ns": 703227979065,
+          "max_age_mark_ms": null,
+          "present_values_are_none": {},
+          "valid_until_utc_ns": null
+        },
+        "offset": 942,
+        "return_line": 688,
+        "risk_code": "NTC.STALE_MARKET_DATA",
+        "type": "ExecutionReport"
+      }
+    ],
+    "completeness": "PARTIAL_NOT_ATOMIC",
+    "exception_caveat": "First observed HANDLED/PY_THROW boundary event; it may be handled/controlflow, not automatically causal or the first program exception.",
+    "exception_monitor_available": true,
+    "first_boundary_exception": {
+      "args_truncated": false,
+      "boundary": "actual_initial_case",
+      "non_string_args_omitted": false,
+      "offset": 19234,
+      "string_args": [
+        "PAPER_FUNDING_PUBLISHED_INSTRUMENT_REQUIRED"
+      ],
+      "strings_truncated": false,
+      "trace": [
+        [
+          "/work/tests/unit/service/test_native_paper_initial_state.py",
+          "actual_initial_case",
+          470
+        ],
+        [
+          "/work/src/trader/sys/service/paper_funding.py",
+          "refresh",
+          320
+        ],
+        [
+          "/work/src/trader/sys/service/paper_funding.py",
+          "_snapshot",
+          169
+        ]
+      ],
+      "trace_truncated": false,
+      "type": [
+        "trader.sys.service.paper_funding",
+        "PaperFundingUnavailableError"
+      ]
+    },
+    "intervention": "own_rollback",
+    "market_cap_per_packet": 8,
+    "observation_faults": [
+      "refusal_return:RuntimeError",
+      "refusal_return:RuntimeError"
+    ],
+    "quality_code_cap": 64,
+    "quality_key_cap": 8,
+    "quality_return_cap": 8,
+    "reason": "original_scenario_exit",
+    "refusal_caveat": "Original returns and already-collected facts only; no new clock/read, freshness decision, observation, retry or deadline. Local return monitoring adds unisolated diagnostic overhead; any cap/fault is incomplete.",
+    "refusal_observation_overflow": false,
+    "refusal_return_cap": 24,
+    "refusal_scope": "same_scenario_task_inside_original_exec_submit",
+    "scope": "DIAGNOSTIC_ONLY_NOT_PERFORMANCE_OR_ACCEPTANCE",
+    "state": "original_scenario_raised",
+    "task_cap": 8,
+    "task_overflow": false,
+    "tasks": [
+      {
+        "await_frames": [
+          {
+            "file": "/work/tests/unit/store/test_primary_observed_source_after_own_full.py",
+            "function": "watch",
+            "line": 608,
+            "via": "task_coroutine"
+          }
+        ],
+        "cancelling": 0,
+        "done": false,
+        "end_reason": "end",
+        "links_truncated": false,
+        "role": "scenario",
+        "terminal_type": "NoneType",
+        "waiter_type": "NoneType"
+      }
+    ]
+  },
+  {
+    "await_link_cap": 48,
+    "captured_quality_returns": [
+      {
+        "codes_after_quality": [
+          "NTC.STALE_MARKET_DATA",
+          "RISK.CALC_FAILURE"
+        ],
+        "global_quality": {
+          "age_ns": 794166510,
+          "as_of_utc_ns": 1795573304755278789,
+          "ntc_codes": [
+            "NTC.STALE_MARKET_DATA"
+          ],
+          "state": "NO_TRADE"
+        },
+        "inside_exec_preconditions": true,
+        "judged_instruments": [
+          "USD_M:BTCUSDT"
+        ],
+        "markets": [
+          {
+            "instrument": "USD_M:BTCUSDT",
+            "quality": {
+              "age_ns": 794164807,
+              "as_of_utc_ns": 1795573304755280492,
+              "book_judged": true,
+              "excluded": false,
+              "gate_open": false,
+              "ntc_codes": [
+                "NTC.STALE_MARKET_DATA"
+              ],
+              "provisional": false,
+              "state": "DISCONNECTED",
+              "symbol": "BTCUSDT",
+              "venue": "USD_M"
+            }
+          }
+        ],
+        "markets_truncated": false,
+        "method_verdict_max_age_ns": 3000000000,
+        "now_utc_ns": 1795573305549445299,
+        "policy_verdict_max_age_ns": 30000000000
+      },
+      {
+        "codes_after_quality": [
+          "NTC.STALE_MARKET_DATA",
+          "RISK.CALC_FAILURE"
+        ],
+        "global_quality": {
+          "age_ns": 794166510,
+          "as_of_utc_ns": 1795573304755278789,
+          "ntc_codes": [
+            "NTC.STALE_MARKET_DATA"
+          ],
+          "state": "NO_TRADE"
+        },
+        "inside_exec_preconditions": true,
+        "judged_instruments": [
+          "USD_M:BTCUSDT"
+        ],
+        "markets": [
+          {
+            "instrument": "USD_M:BTCUSDT",
+            "quality": {
+              "age_ns": 794164807,
+              "as_of_utc_ns": 1795573304755280492,
+              "book_judged": true,
+              "excluded": false,
+              "gate_open": false,
+              "ntc_codes": [
+                "NTC.STALE_MARKET_DATA"
+              ],
+              "provisional": false,
+              "state": "DISCONNECTED",
+              "symbol": "BTCUSDT",
+              "venue": "USD_M"
+            }
+          }
+        ],
+        "markets_truncated": false,
+        "method_verdict_max_age_ns": 3000000000,
+        "now_utc_ns": 1795573305549445299,
+        "policy_verdict_max_age_ns": 30000000000
+      },
+      {
+        "codes_after_quality": [
+          "NTC.STALE_MARKET_DATA",
+          "RISK.CALC_FAILURE"
+        ],
+        "global_quality": {
+          "age_ns": 794166510,
+          "as_of_utc_ns": 1795573304755278789,
+          "ntc_codes": [
+            "NTC.STALE_MARKET_DATA"
+          ],
+          "state": "NO_TRADE"
+        },
+        "inside_exec_preconditions": true,
+        "judged_instruments": [
+          "USD_M:BTCUSDT"
+        ],
+        "markets": [
+          {
+            "instrument": "USD_M:BTCUSDT",
+            "quality": {
+              "age_ns": 794164807,
+              "as_of_utc_ns": 1795573304755280492,
+              "book_judged": true,
+              "excluded": false,
+              "gate_open": false,
+              "ntc_codes": [
+                "NTC.STALE_MARKET_DATA"
+              ],
+              "provisional": false,
+              "state": "DISCONNECTED",
+              "symbol": "BTCUSDT",
+              "venue": "USD_M"
+            }
+          }
+        ],
+        "markets_truncated": false,
+        "method_verdict_max_age_ns": 3000000000,
+        "now_utc_ns": 1795573305549445299,
+        "policy_verdict_max_age_ns": 30000000000
+      }
+    ],
+    "captured_refusal_returns": [
+      {
+        "function": "_GateRun.quality",
+        "inside_exec_preconditions": true,
+        "is_none": true,
+        "locals": {
+          "max_age_mark_ms": null,
+          "present_values_are_none": {},
+          "valid_until_utc_ns": null
+        },
+        "offset": 1458,
+        "return_line": 1499,
+        "risk_code": null,
+        "type": "NoneType"
+      },
+      {
+        "function": "_GateRun.quality",
+        "inside_exec_preconditions": true,
+        "is_none": true,
+        "locals": {
+          "max_age_mark_ms": null,
+          "present_values_are_none": {},
+          "valid_until_utc_ns": null
+        },
+        "offset": 1458,
+        "return_line": 1499,
+        "risk_code": null,
+        "type": "NoneType"
+      },
+      {
+        "function": "_GateRun.quality",
+        "inside_exec_preconditions": true,
+        "is_none": true,
+        "locals": {
+          "max_age_mark_ms": null,
+          "present_values_are_none": {},
+          "valid_until_utc_ns": null
+        },
+        "offset": 1458,
+        "return_line": 1499,
+        "risk_code": null,
+        "type": "NoneType"
+      },
+      {
+        "function": "ExecEngine._preconditions",
+        "inside_exec_preconditions": true,
+        "is_none": false,
+        "locals": {
+          "max_age_mark_ms": null,
+          "present_values_are_none": {},
+          "valid_until_utc_ns": null
+        },
+        "offset": 368,
+        "return_line": 977,
+        "risk_code": "NTC.STALE_MARKET_DATA",
+        "type": "RiskCode"
+      },
+      {
+        "function": "ExecEngine._submit",
+        "inside_exec_preconditions": false,
+        "is_none": false,
+        "locals": {
+          "deadline_ns": 703227979065,
+          "max_age_mark_ms": null,
+          "present_values_are_none": {},
+          "valid_until_utc_ns": null
+        },
+        "offset": 942,
+        "return_line": 688,
+        "risk_code": "NTC.STALE_MARKET_DATA",
+        "type": "ExecutionReport"
+      }
+    ],
+    "completeness": "PARTIAL_NOT_ATOMIC",
+    "exception_caveat": "First observed HANDLED/PY_THROW boundary event; it may be handled/controlflow, not automatically causal or the first program exception.",
+    "exception_monitor_available": false,
+    "first_boundary_exception": {
+      "args_truncated": false,
+      "boundary": "actual_initial_case",
+      "non_string_args_omitted": false,
+      "offset": 19234,
+      "string_args": [
+        "PAPER_FUNDING_PUBLISHED_INSTRUMENT_REQUIRED"
+      ],
+      "strings_truncated": false,
+      "trace": [
+        [
+          "/work/tests/unit/service/test_native_paper_initial_state.py",
+          "actual_initial_case",
+          470
+        ],
+        [
+          "/work/src/trader/sys/service/paper_funding.py",
+          "refresh",
+          320
+        ],
+        [
+          "/work/src/trader/sys/service/paper_funding.py",
+          "_snapshot",
+          169
+        ]
+      ],
+      "trace_truncated": false,
+      "type": [
+        "trader.sys.service.paper_funding",
+        "PaperFundingUnavailableError"
+      ]
+    },
+    "intervention": "own_rollback",
+    "market_cap_per_packet": 8,
+    "observation_faults": [
+      "refusal_return:RuntimeError",
+      "refusal_return:RuntimeError"
+    ],
+    "quality_code_cap": 64,
+    "quality_key_cap": 8,
+    "quality_return_cap": 8,
+    "reason": "wrapper_final",
+    "refusal_caveat": "Original returns and already-collected facts only; no new clock/read, freshness decision, observation, retry or deadline. Local return monitoring adds unisolated diagnostic overhead; any cap/fault is incomplete.",
+    "refusal_observation_overflow": false,
+    "refusal_return_cap": 24,
+    "refusal_scope": "same_scenario_task_inside_original_exec_submit",
+    "scope": "DIAGNOSTIC_ONLY_NOT_PERFORMANCE_OR_ACCEPTANCE",
+    "state": "original_scenario_raised",
+    "task_cap": 8,
+    "task_overflow": false,
+    "tasks": [
+      {
+        "await_frames": [],
+        "cancelling": 0,
+        "done": true,
+        "end_reason": "opaque_or_closed_awaitable",
+        "links_truncated": false,
+        "role": "scenario",
+        "terminal_type": "coroutine",
+        "waiter_type": "NoneType"
+      }
+    ]
+  }
+]

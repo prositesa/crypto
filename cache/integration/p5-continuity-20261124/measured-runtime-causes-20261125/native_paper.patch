@@ -1,0 +1,33 @@
+--- a/src/trader/risk/native_paper.py
++++ b/src/trader/risk/native_paper.py
+@@ -120,7 +120,7 @@
+     OrderState,
+     apply_evidence,
+ )
+-from trader_domain.financial_job_scope import once_by_bytes
++from trader_domain.financial_job_scope import financial_job_scope, once_by_bytes
+ from trader_domain.outage_model import classify_boot
+ from trader_domain.paper_financial import native_paper_projection
+ from trader_domain.paper_ports import (
+@@ -2467,13 +2467,14 @@
+             raise InvalidCommit("issued native PAPER work required before Writer observation")
+         if work._backend is not self or work._owner._store is not self:  # noqa: SLF001 -- Exact registered work/backend joins before any native callback.
+             raise InvalidCommit("native PAPER work belongs to another backend")
+-        self.check_metadata()
+-        work.check(caller=False)
+-        self._verify()
+-        result = self._publish(work)
+-        self._verify()
+-        self.check_metadata()
+-        return result
++        with financial_job_scope():
++            self.check_metadata()
++            work.check(caller=False)
++            self._verify()
++            result = self._publish(work)
++            self._verify()
++            self.check_metadata()
++            return result
+ 
+ 
+ _NATIVE_PAPER_BACKEND_LOCK = Lock()

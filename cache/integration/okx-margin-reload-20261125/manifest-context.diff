@@ -1,0 +1,67 @@
+--- active/manifest.json
++++ candidate/manifest.json
+@@ -360,27 +360,6 @@
+       "restart": null
+     },
+     {
+-      "name": "public_liquidation_recorder",
+-      "src": "repo/scripts/public_liquidation_recorder.py",
+-      "dst": "/data/recorder/public_liquidation_recorder.py",
+-      "mode": "0644",
+-      "test": {
+-        "argv": [
+-          "{python}",
+-          "-I",
+-          "public_release_receipts.py"
+-        ],
+-        "cwd": "cache/sync-router"
+-      },
+-      "after": [
+-        "/data/recorder/venv/bin/python",
+-        "-I",
+-        "/data/recorder/public_liquidation_recorder.py",
+-        "--help"
+-      ],
+-      "restart": null
+-    },
+-    {
+       "name": "start_public_market",
+       "src": "repo/deploy/router/start-public-market.sh",
+       "dst": "/data/recorder/start-public-market.sh",
+@@ -398,9 +377,33 @@
+         "-n",
+         "/data/recorder/start-public-market.sh"
+       ],
+-      "restart": [
+-        "sh",
+-        "/data/recorder/start-public-market.sh"
++      "restart": null
++    },
++    {
++      "name": "public_liquidation_recorder",
++      "src": "repo/scripts/public_liquidation_recorder.py",
++      "dst": "/data/recorder/public_liquidation_recorder.py",
++      "mode": "0644",
++      "test": {
++        "argv": [
++          "{python}",
++          "-I",
++          "public_release_receipts.py"
++        ],
++        "cwd": "cache/sync-router"
++      },
++      "after": [
++        "/data/recorder/venv/bin/python",
++        "-I",
++        "/data/recorder/public_liquidation_recorder.py",
++        "--help"
++      ],
++      "restart": [
++        "sh",
++        "/data/recorder/start-public-market.sh",
++        "restart",
++        "liquidations",
++        "FRESH_LIQUIDATIONS_PID_REQUIRED"
+       ]
+     },
+     {

@@ -1,0 +1,24 @@
+import hashlib,json,subprocess
+from pathlib import Path
+A=Path(__file__).resolve().parent;D=A.parent/'current-main-doc-resolution-v1';W=Path('C:/Users/NSDAA/CRYPTO/.claude/worktrees/p6-p5-final-union-01a20b61')
+proof=json.loads((D/'SOURCE-GUARD.json').read_text())
+assert proof['R11_single_health_reader_release_line_exact_main'] and proof['incoming_user_decision_block_exact_main']
+result=b'- **P6-P5-CURRENT-MAIN-ACTUAL-ORDINARY-UNION-20261125 / p6_completion_driver:** Actual isolated assembly now combines source107031/P5doc805a with exact current main ccf08ed81bc201191ff03377b89ea63e86254cf2 (public-source7 exact5a45), after pushed main claim5a9cec63 and terminal normal sync48994 LOCK_HELD without bypass. No foreign source conflicts: all seven public files stay exactMain, P5incoming32 exact plus ONE fixture only enum2pins, all other Root source objects/privateBrain/CoreServerR3/Source17/Kernel/IMAGE/Runtime/P2/R10 held. Source guard and exact clean head follow in canonical p6-p5-final-integration-01a20b61/actual-v1. New R11 single health-reader lease remains with P7; this branch retains original39b and makes no hunk edit. Current user-decision sections and R11 release are retained verbatim/contiguously; earlier raw line-alignment proof failed and is preserved before paragraph/block correction. Two key projections come from committed P5; NEW HYG/lifetime/Phase6-key owner11 overlay remains UNADOPTED. SAME integrated context review and ONE original full normal static are PENDING on this exact clean source. No runtime/B/A/native/default/real900s/PAPER/wholephase/main/finaltrain/release/deploy pass.\n\n'
+lesson=b'\n\n## A conflict union must preserve complete decision blocks (2026-11-25)\n\nA first CACHE-only line-alignment union preserved both line sequences but matched blank lines and inserted a Root provenance paragraph between an incoming user-decision heading and its body. The mandatory contiguous-section proof caught the defect before any actual document adoption. Merge verbatim paragraph units and keep each affected decision heading/body/section together; verify the complete incoming section and each current ownership paragraph as contiguous bytes, as well as every nonconflicting range and both side sequences. The corrected current-main union preserves LIQUIDATIONS and HISTORY-DAILY sections and the R11 lease exactly. No user wording, authority, ownership or acceptance is normalized. The existing preparation proof is the automated guard. Evidence: .cache/integration/p6-p5-final-integration-01a20b61/current-main-doc-resolution-v1 (first-attempt-line-alignment retained).\n'
+ledger=b'\n\n## 2026-11-25: line-preserving document union interleaved a user decision\n\nFirst CACHE attempt: line-SCS matched blanks and placed Root provenance inside the incoming LIQUIDATIONS decision. Actual source/documents were not modified by that attempt. Corrected preparation uses verbatim paragraph units and mandatory complete-section contiguity for LIQUIDATIONS/HISTORY-DAILY plus exact incoming block/R11 paragraph; outside bytes and both side sequences also remain proved. The failed attempt and corrected byte proofs are retained under current-main-doc-resolution-v1. Actual ordinary-main merge uses only the corrected candidates; no invented product decision, ownership transfer, acceptance normalization, waiver or extra runtime gate.\n'
+rows=[]
+for path,item in proof['documents'].items():
+ data=(D/'source'/path).read_bytes();assert hashlib.sha256(data).hexdigest()==item['sha256']
+ snap=A/'raw-actual-main-docs'/path;snap.parent.mkdir(parents=True,exist_ok=True);snap.write_bytes((W/path).read_bytes())
+ if path=='docs/HANDOFF.md':data=result+data
+ elif path=='docs/spec/lessons.md':data+=lesson
+ elif path=='docs/spec/mistakes-ledger.md':data+=ledger
+ assert not any(x.startswith((b'<<<<<<< ',b'=======',b'>>>>>>> ')) for x in data.splitlines())
+ data.decode('utf-8',errors='strict');(W/path).write_bytes(data)
+ out=A/'resolved-main-docs'/path;out.parent.mkdir(parents=True,exist_ok=True);out.write_bytes(data)
+ rows.append({'path':path,'cache_candidate_sha256':item['sha256'],'actual_after_sha256':hashlib.sha256(data).hexdigest()})
+(A/'CURRENT-MAIN-DOCS-RESOLUTION.json').write_text(json.dumps({'files':rows,'source_hunks_changed':False,'input_guard_sha256':hashlib.sha256((D/'SOURCE-GUARD.json').read_bytes()).hexdigest()},indent=2)+'\n',encoding='utf-8')
+def git(*args):return subprocess.check_output(['git','-C',str(W),*args])
+names=sorted(set(git('diff','--name-only','HEAD').decode().splitlines())|set(git('diff','--cached','--name-only').decode().splitlines()))
+(A/'CURRENT-MAIN-COMMIT-FILES.json').write_text(json.dumps(names,indent=2)+'\n',encoding='utf-8')
+print(json.dumps({'docs_resolved':len(rows),'explicit_paths':len(names),'code_manual_edits':False}))

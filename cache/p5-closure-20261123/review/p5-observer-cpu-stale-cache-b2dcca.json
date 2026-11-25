@@ -1,0 +1,90 @@
+{
+  "format": 1,
+  "reviewer": "SAME independent integrated P5 reviewer p5_financial_review",
+  "status": "CLOSED0_CACHE_ADVISORY_ONLY",
+  "base": "b2dcca8b125512ed1844d5137e17462aa21d1b25",
+  "actual_source_adopted": false,
+  "actual_source_head": null,
+  "actual_source_rebind_required": true,
+  "findings": [],
+  "current_integrated_source_C0_unchanged": {
+    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-closure-20261123\\review\\p5-financial-8314.json",
+    "sha256": "ec26b5eb96ee5b59b63ecabe2ef9b3dffb7cdd0fc2dbb23f1e2749a3cef41754",
+    "head": "b2dcca8b125512ed1844d5137e17462aa21d1b25"
+  },
+  "profile_packet": {
+    "candidate": {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\runtime-retirement-test-20261125\\.cache\\protection-cpu-profile-20261125\\candidate_test.v2.py",
+      "sha256": "15ca35876468fdfebde19aa2fda987478c070deab738b74752d3624dde417999"
+    },
+    "patch_sha256": "39fbb0e07fcd7766031a525e6efd243850a6b0f528c0106ca42c1ca6b6358813",
+    "proof_sha256": "63b65b7ea718784abc561647bcfdc821fb1aeba01b103345fc3fd7437b79e41c",
+    "api_proof_sha256": "b2241f3143af7f7068709f0b6601eb602cc2ca3450e3fd2268bb6a1776fe6cb5",
+    "delivery_sha256": "704e3fb90421d356a524a171e53931d4c15ffd3ed0b20453aa3307b6e978cd0d",
+    "static": {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\runtime-retirement-test-20261125\\.cache\\protection-cpu-profile-20261125\\static-cache-v2-02\\results.json",
+      "sha256": "5d72e79c4bf4d9f6e8ae3c407227cfa542ca520f92d1fe2c8c443d183a4ed6bc",
+      "owner_result": "AST/Ruff/format/fresh strict current API shadow1 GREEN; CACHE preparation only"
+    }
+  },
+  "stale_packet": {
+    "candidate": {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-primary-stale-facts-20261125\\final-v5\\candidate.py",
+      "sha256": "aee4aefa9a6a96fe4c5552bceff223b2b89e57d970a8d4ac76246f4e5d8ed449"
+    },
+    "patch_sha256": "d62842786a8924f81c86b7b8873f98ace07dd84e84f6829b8d06f17612584932",
+    "proof_sha256": "093253c5b89a3b103b76dece582df2aa30f50806947d187e658d83cbc6e24177",
+    "contracts_sha256": "17d20fb7461205395f223913545c12dc9f3f6046253e3bd871530a9d9fadc11e",
+    "packet_sha256": "5442d3fd2a4577a8fa7739b4a2dbf278fb03317e45d537dd104ac22b495cf3df",
+    "owner_static": "Canonical cache-static-v5/result.json format/Ruff/fresh strict shadow1 GREEN; CACHE preparation only"
+  },
+  "profile_assessment": {
+    "API": "Actual C:/Python314/Lib/profile.py SHA d31b40d35f646ea4161d75365d3ffe8f3b7e04e00422b61e796f239ebe500888 and local sys.getprofile/setprofile documentation read, never executed. Profile(timer=thread_time_ns,bias=0) selects scalar trace_dispatch_i; stock timing values remain nanoseconds, self/cumulative output divided by1e9. No cProfile/global monitoring slot, repr(operation), calibration or custom stack profiler.",
+    "custody": "One lexical original operation() call outside profiler-only try/except. If no slot or an existing non-None current-thread hook, original still executes once unchanged. Fresh factory/stock guarded dispatcher failure marks partial/unavailable without retrying/replacing original business result/error.",
+    "hook": "Only invoking actual thread uses sys.setprofile. Existing non-None hook stays untouched. Attempted owned hook restored to captured previous in same-thread finally BEFORE flush/bookkeeping. Guard calls stock dispatcher once, disables its own diagnostic hook on profiler-only Exception; records bounded diagnostics. No thread-wide/default hook or cross-thread disable.",
+    "intervals": "Existing stock simulate_cmd_complete/set_cmd and scalar t reset before enable, then disabled flush after restore, prevent stale real frame retention/disabled CPU gaps charged to original function intervals. Stock snapshot_stats read only when slot inactive.",
+    "routing": "Existing first selected post-fill JOURNAL retained operation1, same actual owned Writer callbacks up to6 accumulated into one profile, and actual directOrigin Writer callback1. Original closure/TLS/resources/operation arguments/return/errors/deadlines held; no new call/Task/query/productClock.",
+    "bounded": "Three fixed slots; admitted calls1/6/1, top20 per cumulative/self sort, fault rows12. Internal stdlib timing dictionary follows actual profiled calls; output and number of admitted scopes bounded. Same-thread nesting/cap rejection increments dropped and v2 marks partial. No silent COMPLETE for missing cap tail.",
+    "late_cleanup": "Report detaches only inactive profile under small bookkeeping lock; active is ACTIVE_UNKNOWN and neither stats-read nor disabled from reporter. Original worker finally restores/flushes its hook, then releases if closed/unavailable. Release clears cur/timings/stats and breaks guarded bound-dispatcher cycle; report/finally clear remaining owned inactive data.",
+    "limits": "Current-thread CPU, inclusive/nonadditive, profiler overhead NOT_ISOLATED and potentially material. No pureJSON/cause/latency/5s acceptance. Unreached, capped, pre-existing-hook, active, faulted or late coverage UNKNOWN."
+  },
+  "stale_assessment": {
+    "routing": "Same already-held original scenario Task inside actual ExecEngine._submit. Six local PY_RETURN code targets: _preconditions,_submit,_GateRun.quality,Plans.inputs,_build_planned,_prices; local PY_START only _submit starts window. Original scenario/wrapper/oracles execute unchanged once.",
+    "resolved_task_bug": "Replacement v5 initializes same_subject=False, captures actual Task equality ONCE inside guarded callback. Early return and finally reset both use same Boolean. Different Task _submit return, callback earlyfilter or current_task lookup error cannot clear subject submit window.",
+    "facts": "Read only actual original returns and existing frame locals. _preconditions RiskCode versus approved, final ExecutionReport.code and actual H5 returnline/offset identify recorded route without rerun. _GateRun inputs/policy/code set retained; effective method max-age and existing global/symbol NTC/asof/now/rawage displayed. No new observation/Clock, retry, freshness predicate or deadline fix. Missing/unwound/unobserved paths remain UNKNOWN.",
+    "bounds": "24 return rows,8 retained quality packets,8 judged keys,64 code strings,8 displayed markets per packet; existing monitor/task/frame/fault caps held. JSON/readout from retained typed DATA, no raw money payload. Original quality/TTL/H5/market and financial guards remain unchanged.",
+    "cleanup": "Owned local events/callbacks removed and only owned sys.monitoring ID freed. Finally clears subject/known/quality references and submit flag; original outcome/exceptions preserved. Caps/faults incomplete, overhead unisolated; first boundary exception not automatic cause.",
+    "contracts": "Actual _GateRun.quality uses inputs.now_utc_ns and policy.method.verdict_max_age_ms plus inherited NTCs, missing markets and other original predicates. _preconditions returns ApprovedOrderIntent|RiskCode; Plans._prices original approval/clock/mark/top availability and age checks read. Observer does not call any of these predicates/getters again."
+  },
+  "source_preservation": {
+    "all_original_assert_AST_multisets_held": true,
+    "fill_asserts": 12,
+    "NEW4_asserts": 26,
+    "Task_Timer_productClock_SQL_calls_held": true,
+    "one_original_NEW4_scenario_call": true,
+    "product_src_scripts_fixture_body_unchanged": true,
+    "reviewer_executed_no_candidate_or_profiler": true
+  },
+  "resolved_before_closure": [
+    {
+      "packet": "stale a2481035/c9e3",
+      "source": "Root finding",
+      "issue": "Any Task _submit return could reset subject flag despite early filter",
+      "disposition": "SUPERSEDED preserved; final-v5 aee4 uses captured same_subject for both filter/finally"
+    },
+    {
+      "packet": "CPU b3319/f5d663",
+      "source": "Core author finding",
+      "issue": "cap/nested drop did not mark partial and could report COMPLETE with missing tail",
+      "disposition": "SUPERSEDED preserved; v2 15ca adds only slot.partial=True in existing rejection branch; changed static GREEN"
+    }
+  ],
+  "next": "Root exact candidate/patch source ACK/adoption, actual immutable source equality and SAME C0 rebind, actual current full pre-gate and genuine Linux diagnostic/runtime are still required. No permission or gate waiver supplied by advisory.",
+  "qualification": false,
+  "phase_acceptance": false,
+  "all18": "OPEN",
+  "reviewer_test_runs": 0,
+  "reviewer_profiler_executions": 0,
+  "tracked_product_or_test_edits": 0,
+  "recorded_at_utc": "2026-11-25T02:13:34.147527+00:00"
+}

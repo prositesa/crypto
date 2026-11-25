@@ -3,10 +3,13 @@ import datetime
 import json
 from pathlib import Path
 import subprocess
+import sys
 import zipfile
 
 CANON = Path("C:/Users/NSDAA/CRYPTO")
-prefix = "QUAL-PUBLIC-8928-"
+prefix = sys.argv[1] if len(sys.argv) == 2 else "QUAL-PUBLIC-8928-"
+assert len(sys.argv) <= 2 and prefix.endswith("-")
+assert prefix.isascii() and all(character.isupper() or character.isdecimal() or character == "-" for character in prefix)
 output = {"observed_utc": datetime.datetime.now(datetime.UTC).isoformat(), "legs": {}}
 for target in ("X86", "NATIVE"):
     for leg in ("A", "B"):

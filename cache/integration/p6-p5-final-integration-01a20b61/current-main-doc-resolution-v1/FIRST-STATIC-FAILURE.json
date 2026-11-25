@@ -1,0 +1,134 @@
+{
+  "status": "STATIC_DOCUMENT_PROOF_RED",
+  "cause": "line-SCS matched a blank line and interleaved Root provenance between incoming LIQUIDATIONS heading and user body; all lines remained but required whole decision block was not contiguous",
+  "assertion": "assert decision in answers",
+  "runtime_tests_actual_source_or_user_decision_changed": false,
+  "preserved_artifacts": [
+    {
+      "path": "first-attempt-line-alignment/FROM-MAIN.diff",
+      "sha256": "ab9bf9a427ec4aab362d0d2c7fc5175985b89891d83267e07574e826d61b724a",
+      "bytes": 1047425
+    },
+    {
+      "path": "first-attempt-line-alignment/FROM-OURS.diff",
+      "sha256": "b422bbee35fcf7c1c2873f3ef0fef75e6189853768a7decb07113305fd7a3f2f",
+      "bytes": 101571
+    },
+    {
+      "path": "first-attempt-line-alignment/FROM-RAW-MERGE.diff",
+      "sha256": "e071083b36e7894d168c6998cbffaedfa7954be2b913532f586fe486dfdc3847",
+      "bytes": 144008
+    },
+    {
+      "path": "first-attempt-line-alignment/FROM-STAGE1.diff",
+      "sha256": "84d1d59d21ba70baf4b924964332c6ac302f272b7fd6d4355839be8234d7546b",
+      "bytes": 1086227
+    },
+    {
+      "path": "first-attempt-line-alignment/resolve_docs.py",
+      "sha256": "e5ec6393f5dd8bdc84c214cfdc87299e13d0da36a7cb59e76e92ee0f683154ff",
+      "bytes": 10066
+    },
+    {
+      "path": "first-attempt-line-alignment/source/docs/HANDOFF.md",
+      "sha256": "8f90f58c78db721286c7d2d5103816efc23e5bc91079a17f0d30b01c05c2ff59",
+      "bytes": 541204
+    },
+    {
+      "path": "first-attempt-line-alignment/source/docs/spec/lessons.md",
+      "sha256": "60f42f46019e1ea3e357eb6e64011ae62551c7acdc9251e38e49b7d0af1b4f8f",
+      "bytes": 103896
+    },
+    {
+      "path": "first-attempt-line-alignment/source/docs/spec/mistakes-ledger.md",
+      "sha256": "c27f3933a3a104506eb0487249bbf5094b8076c38b8584878f4d05920579c0a9",
+      "bytes": 875885
+    },
+    {
+      "path": "first-attempt-line-alignment/source/docs/spec/readme-answers.md",
+      "sha256": "3842598a2ea4d373825cb2d5ed47c0f75114797ab909800d67aef1a1f895043a",
+      "bytes": 405640
+    },
+    {
+      "path": "first-attempt-line-alignment/diffs/STAGE1/docs/HANDOFF.md.diff",
+      "sha256": "d68ab7f6fe3cf5b114aeccdd49c8196e78a1cdda2ef07042eb9c62c233be25da",
+      "bytes": 326704
+    },
+    {
+      "path": "first-attempt-line-alignment/diffs/STAGE1/docs/spec/lessons.md.diff",
+      "sha256": "fbeca7e445272d808ce311ca643f3642d122ed71ba7d6d9ee3e0508e2485cfc0",
+      "bytes": 36592
+    },
+    {
+      "path": "first-attempt-line-alignment/diffs/STAGE1/docs/spec/mistakes-ledger.md.diff",
+      "sha256": "cf6a8a8d943bdc809c68ece8756c798f50339b82bb2d7ba2498582b14c2803ad",
+      "bytes": 712448
+    },
+    {
+      "path": "first-attempt-line-alignment/diffs/STAGE1/docs/spec/readme-answers.md.diff",
+      "sha256": "f92934420d9516f0d816ffa47d800e6adfc3cdcbb6c69c28036f3a0a0b197178",
+      "bytes": 10483
+    },
+    {
+      "path": "first-attempt-line-alignment/diffs/RAW-MERGE/docs/HANDOFF.md.diff",
+      "sha256": "f85ededc6a436d7801c713b2f2b089a05c290aa996c75fabcacd374f68f5324d",
+      "bytes": 123730
+    },
+    {
+      "path": "first-attempt-line-alignment/diffs/RAW-MERGE/docs/spec/lessons.md.diff",
+      "sha256": "004ece634edc4b79c1d8332a50e39bb01d665a792818758c608ac659b62f7156",
+      "bytes": 14744
+    },
+    {
+      "path": "first-attempt-line-alignment/diffs/RAW-MERGE/docs/spec/mistakes-ledger.md.diff",
+      "sha256": "268f9299065f213b51f79d7bf44a2b1b7b3f0a1a7a8cb80f3112b0d52bca2f39",
+      "bytes": 2281
+    },
+    {
+      "path": "first-attempt-line-alignment/diffs/RAW-MERGE/docs/spec/readme-answers.md.diff",
+      "sha256": "f0ee5835f5f74a0326932aa69ff68a30e6f513e8eb866447a6a37fb0492eea59",
+      "bytes": 3253
+    },
+    {
+      "path": "first-attempt-line-alignment/diffs/OURS/docs/HANDOFF.md.diff",
+      "sha256": "97fd8ab78b12c5f366ffb23aedb523331be2cd8b79e4f8edae298e0752a9715a",
+      "bytes": 85909
+    },
+    {
+      "path": "first-attempt-line-alignment/diffs/OURS/docs/spec/lessons.md.diff",
+      "sha256": "565dea5c8c228b6223c615faaec3a564f306fe596099bb8f688a9865500d1d0b",
+      "bytes": 11203
+    },
+    {
+      "path": "first-attempt-line-alignment/diffs/OURS/docs/spec/mistakes-ledger.md.diff",
+      "sha256": "6108fb254f27b452dd4642a26774d872f5e59668903173b51ab95cf7b8fdaf44",
+      "bytes": 1426
+    },
+    {
+      "path": "first-attempt-line-alignment/diffs/OURS/docs/spec/readme-answers.md.diff",
+      "sha256": "a7055c93be50735eb9480bfa024cf553a76e6c14ab6ec563ca86a734306bd41c",
+      "bytes": 3033
+    },
+    {
+      "path": "first-attempt-line-alignment/diffs/MAIN/docs/HANDOFF.md.diff",
+      "sha256": "6854eb937cc1b2df2e8c360320b27826a31f9fcaddea8e5b675c3bd38cd8c058",
+      "bytes": 289426
+    },
+    {
+      "path": "first-attempt-line-alignment/diffs/MAIN/docs/spec/lessons.md.diff",
+      "sha256": "16c46c796270603eae580cf0e97bf0d067ea8ca4be2ac6b1951209f543e1a460",
+      "bytes": 36591
+    },
+    {
+      "path": "first-attempt-line-alignment/diffs/MAIN/docs/spec/mistakes-ledger.md.diff",
+      "sha256": "04235ecfdf3a7f96c76cc2fa4d2a8400a69e72094590592fd1ca710bbd8604e9",
+      "bytes": 712395
+    },
+    {
+      "path": "first-attempt-line-alignment/diffs/MAIN/docs/spec/readme-answers.md.diff",
+      "sha256": "a6da4b4568cb93db822995d3b5f4c39b5fe4cc49c556536951185ed9195d80f3",
+      "bytes": 9013
+    }
+  ],
+  "planned_fix": "paragraph units keep paragraph plus trailing separators; each exact new user decision section must remain contiguous"
+}

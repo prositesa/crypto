@@ -1,0 +1,92 @@
+{
+  "label": "DIAG-P5-CAUSE-d62a92-NEW4",
+  "head": "d62a92644cfe9334328df94a4fc113c4ca1370a4",
+  "verdict": "RED",
+  "findings": [
+    "step pytest-B failed with exit 1",
+    "step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+    "failed: tests/unit/store/test_primary_observed_source_after_own_full.py::test_genuine_primary_new_source_reuses_only_its_own_full_and_matches_original_bytes[none]",
+    "failed: tests/unit/store/test_primary_observed_source_after_own_full.py::test_genuine_primary_new_source_reuses_only_its_own_full_and_matches_original_bytes[foreign_before_fingerprint]",
+    "failed: tests/unit/store/test_primary_observed_source_after_own_full.py::test_genuine_primary_new_source_reuses_only_its_own_full_and_matches_original_bytes[foreign_before_postsync]",
+    "failed: tests/unit/store/test_primary_observed_source_after_own_full.py::test_genuine_primary_new_source_reuses_only_its_own_full_and_matches_original_bytes[own_rollback]"
+  ],
+  "started_utc": "2026-11-25T02:19:28.917778+00:00",
+  "machine": "x86_64",
+  "python": "3.14.8",
+  "max_rss_kib": 336548,
+  "steps": {
+    "snapshot": {
+      "exit": 0,
+      "seconds": 79.8,
+      "tail": "{\"files\": 2700, \"directories\": 205, \"skipped\": 0}",
+      "files": 2700,
+      "directories": 205,
+      "skipped": 0
+    },
+    "install": {
+      "exit": 0,
+      "seconds": 2.4,
+      "tail": ""
+    },
+    "pytest-B": {
+      "exit": 1,
+      "seconds": 56.8,
+      "tail": "",
+      "report": {
+        "exit_status": 1,
+        "outcomes": {
+          "failed": 4
+        },
+        "deselected": 0,
+        "failures": [
+          {
+            "id": "tests/unit/store/test_primary_observed_source_after_own_full.py::test_genuine_primary_new_source_reuses_only_its_own_full_and_matches_original_bytes[none]",
+            "kind": "failed",
+            "fingerprint": "c70be66a5593d5df85de620c4dce44112677ff8bba60e1e184d65a133a5e2d5d",
+            "lines": [
+              "E   AssertionError: (<ExecStatus.REFUSED: 'REFUSED'>, <RiskCode.STALE_MARKET_DATA: 'NTC.STALE_MARKET_DATA'>)",
+              "E   assert <ExecStatus.REFUSED: 'REFUSED'> is <ExecStatus.RECORDED: 'RECORDED'>",
+              "E    +  where <ExecStatus.REFUSED: 'REFUSED'> = ExecutionReport(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', status=<ExecStatus.REFUSED: 'REFUSED'>, client_id=None, order_state=None, code=<RiskCode.STALE_MARKET_DATA: 'NTC.STALE_MARKET_DATA'>).status",
+              "E    +  and   <ExecStatus.RECORDED: 'RECORDED'> = ExecStatus.RECORDED"
+            ]
+          },
+          {
+            "id": "tests/unit/store/test_primary_observed_source_after_own_full.py::test_genuine_primary_new_source_reuses_only_its_own_full_and_matches_original_bytes[foreign_before_fingerprint]",
+            "kind": "failed",
+            "fingerprint": "c70be66a5593d5df85de620c4dce44112677ff8bba60e1e184d65a133a5e2d5d",
+            "lines": [
+              "E   AssertionError: (<ExecStatus.REFUSED: 'REFUSED'>, <RiskCode.STALE_MARKET_DATA: 'NTC.STALE_MARKET_DATA'>)",
+              "E   assert <ExecStatus.REFUSED: 'REFUSED'> is <ExecStatus.RECORDED: 'RECORDED'>",
+              "E    +  where <ExecStatus.REFUSED: 'REFUSED'> = ExecutionReport(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', status=<ExecStatus.REFUSED: 'REFUSED'>, client_id=None, order_state=None, code=<RiskCode.STALE_MARKET_DATA: 'NTC.STALE_MARKET_DATA'>).status",
+              "E    +  and   <ExecStatus.RECORDED: 'RECORDED'> = ExecStatus.RECORDED"
+            ]
+          },
+          {
+            "id": "tests/unit/store/test_primary_observed_source_after_own_full.py::test_genuine_primary_new_source_reuses_only_its_own_full_and_matches_original_bytes[foreign_before_postsync]",
+            "kind": "failed",
+            "fingerprint": "c70be66a5593d5df85de620c4dce44112677ff8bba60e1e184d65a133a5e2d5d",
+            "lines": [
+              "E   AssertionError: (<ExecStatus.REFUSED: 'REFUSED'>, <RiskCode.STALE_MARKET_DATA: 'NTC.STALE_MARKET_DATA'>)",
+              "E   assert <ExecStatus.REFUSED: 'REFUSED'> is <ExecStatus.RECORDED: 'RECORDED'>",
+              "E    +  where <ExecStatus.REFUSED: 'REFUSED'> = ExecutionReport(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', status=<ExecStatus.REFUSED: 'REFUSED'>, client_id=None, order_state=None, code=<RiskCode.STALE_MARKET_DATA: 'NTC.STALE_MARKET_DATA'>).status",
+              "E    +  and   <ExecStatus.RECORDED: 'RECORDED'> = ExecStatus.RECORDED"
+            ]
+          },
+          {
+            "id": "tests/unit/store/test_primary_observed_source_after_own_full.py::test_genuine_primary_new_source_reuses_only_its_own_full_and_matches_original_bytes[own_rollback]",
+            "kind": "failed",
+            "fingerprint": "c70be66a5593d5df85de620c4dce44112677ff8bba60e1e184d65a133a5e2d5d",
+            "lines": [
+              "E   AssertionError: (<ExecStatus.REFUSED: 'REFUSED'>, <RiskCode.STALE_MARKET_DATA: 'NTC.STALE_MARKET_DATA'>)",
+              "E   assert <ExecStatus.REFUSED: 'REFUSED'> is <ExecStatus.RECORDED: 'RECORDED'>",
+              "E    +  where <ExecStatus.REFUSED: 'REFUSED'> = ExecutionReport(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', status=<ExecStatus.REFUSED: 'REFUSED'>, client_id=None, order_state=None, code=<RiskCode.STALE_MARKET_DATA: 'NTC.STALE_MARKET_DATA'>).status",
+              "E    +  and   <ExecStatus.RECORDED: 'RECORDED'> = ExecStatus.RECORDED"
+            ]
+          }
+        ],
+        "skips": {},
+        "skip_ids": {}
+      }
+    }
+  }
+}

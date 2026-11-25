@@ -1,0 +1,53 @@
+{
+  "label": "DIAG-P5-CAUSE-d62a92-B",
+  "head": "d62a92644cfe9334328df94a4fc113c4ca1370a4",
+  "verdict": "RED",
+  "findings": [
+    "step pytest-B failed with exit 1",
+    "step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+    "failed: tests/unit/service/test_native_paper_fill_protection.py::test_delayed_fill_reaches_durable_cover_or_flat"
+  ],
+  "started_utc": "2026-11-25T02:19:28.895075+00:00",
+  "machine": "x86_64",
+  "python": "3.14.8",
+  "max_rss_kib": 320936,
+  "steps": {
+    "snapshot": {
+      "exit": 0,
+      "seconds": 79.8,
+      "tail": "{\"files\": 2700, \"directories\": 205, \"skipped\": 0}",
+      "files": 2700,
+      "directories": 205,
+      "skipped": 0
+    },
+    "install": {
+      "exit": 0,
+      "seconds": 2.4,
+      "tail": ""
+    },
+    "pytest-B": {
+      "exit": 1,
+      "seconds": 36.2,
+      "tail": "",
+      "report": {
+        "exit_status": 1,
+        "outcomes": {
+          "failed": 1
+        },
+        "deselected": 0,
+        "failures": [
+          {
+            "id": "tests/unit/service/test_native_paper_fill_protection.py::test_delayed_fill_reaches_durable_cover_or_flat",
+            "kind": "failed",
+            "fingerprint": "6d4ea0f4f837c0a930da92f1834820d866321991ea5e04c2fe8cd6eb80c2ce8e",
+            "lines": [
+              "E   trader.store.repos.base.RepositoryConflictError: PAPER_PROTECTION_PHYSICAL_READ_DEADLINE_EXPIRED"
+            ]
+          }
+        ],
+        "skips": {},
+        "skip_ids": {}
+      }
+    }
+  }
+}

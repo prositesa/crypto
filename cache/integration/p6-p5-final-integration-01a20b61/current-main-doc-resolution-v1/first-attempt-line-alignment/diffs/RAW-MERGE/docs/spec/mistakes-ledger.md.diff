@@ -1,0 +1,17 @@
+--- RAW-MERGE/docs/spec/mistakes-ledger.md
++++ candidate/docs/spec/mistakes-ledger.md
+@@ -3341,7 +3341,6 @@
+ 
+ The cache-only after-measurement extractor initially required the JSON report marker at column0; actual pytest progress prefixed it with F, so parsing refused before writing a new measured result. The corrected extractor partitions the exact marker only after verifying a progress-only prefix, then requires exactly one strict JSON payload and reads the actual retained_budget_jobs contract. No runtime was repeated, test result altered or absent job treated as zero cost. Original stdout and the initial refusal stay preserved; canonical after-measured.json now contains actual observed jobs.
+ 
+-<<<<<<< 5a9cec63fcb1e350f2da8f4b7c16cbc987d63a44
+ 
+ ### Archived original ledger lines preserved during current-main reconciliation
+ ### P5-SYSTEM-SOURCE-REUSE-20261124
+@@ -3508,6 +3507,4 @@
+ ## 2026-11-25: ordinary P5/P6 auto-merge duplicate protocol methods
+ 
+ Measured boundary: raw ordinary merge of Root dae78 and published P5 a836 duplicated three identical FakePublicHub method bodies; existing Ruff F811=3. Contextual correction removes only the second identical copies, retains every method body and surrounding assertion, and produces exactRoot fixture33c137 with Ruff0. Existing full-file Ruff is the automated guard; no waiver, new authority fence or mirrored test was added. Server/admin conflicts retain currentRoot contracts, metadata reads remain separate from the genuine orders.list financial-integrity observer. Evidence .cache/integration/p6-p5-final-integration-01a20b61/v1; actual merge claim754ba follows terminal normal sync67236 LOCK_HELD without bypass. New HYG/keys/protected11 proposal stays UNADOPTED; review/full normal static/runtime/phase acceptance remain separately pending.
+-=======
+ | 2026-11-25 | Codex P7 Root | Carried architecture membership from R8B18 to R10B19 before reading its actual list | Incorrect proposed blocker, corrected before B19 runtime | Scope label/count substituted for literal selectors | Original PG manifest3bd83d09/parent11815129 asserts19 paths/no architecture/Aempty; qualifying CLI derives selectors itself | R10B19 exact18f9/base8f9, no manual narrowing |
+->>>>>>> ccf08ed81bc201191ff03377b89ea63e86254cf2

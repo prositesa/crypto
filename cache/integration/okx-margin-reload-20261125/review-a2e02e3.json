@@ -1,0 +1,76 @@
+{
+  "head": "a2e02e3c7e2a9d5f40c25594507857a1763426ee",
+  "tree": "de267d91855754676d050f53c6a0d58909d3f475",
+  "base": "8928e6f73841ca8097e49c2a73b8a6c713fc6c0d",
+  "reviewer": "Codex / fullspeed_integrated_review / same postdeploy corrective train",
+  "status": "CLOSED0_SOURCE_REVIEW_ONLY",
+  "stage": "ACTUAL_SOURCE_REVIEW_READY_FOR_FINAL_HEAD_BINDING",
+  "findings": [],
+  "runtime": "NOT_RUN_BY_REVIEWER",
+  "reused_review": {
+    "path": ".cache/integration/public-data-final-20261125/review-8928e6f.json",
+    "sha256": "1c0071c3a4cc8078b6e58d7f39e73230a72373d7856f993aba22bba9ab445d15",
+    "head": "8928e6f73841ca8097e49c2a73b8a6c713fc6c0d",
+    "status": "CLOSED0_SOURCE_REVIEW_ONLY"
+  },
+  "evidence": [
+    {
+      "path": ".cache/integration/public-data-final-20261125/okx-margin-observed.json",
+      "sha256": "8dafe3c2bdb98723ffea4b4594be41e4db049f0e7020057a35598126bcdf1153",
+      "raw_public_frame_sha256": "cdb5d380f9c564bda776e74f07bde1a107bcb8756a8ae4b01a66ba51a6029455"
+    },
+    {
+      "path": ".cache/integration/public-data-final-20261125/okx-margin-fixture-proof.json",
+      "sha256": "e9bf3610d60a2462796aea64bf5893174035f519f57c321ff8b062fa759ecb27",
+      "kind": "AST literal exact observed bytes; no reviewer runtime"
+    },
+    {
+      "path": ".cache/integration/public-data-final-20261125/okx-margin-contract-triage.json",
+      "sha256": "b26135348969ba4e8cf129de48089108895c65a855d573f951b6c95bae64a497",
+      "primary_url": "https://www.okx.com/docs-v5/en/#public-data-websocket-liquidation-orders-channel"
+    }
+  ],
+  "checked": [
+    "OKX MARGIN code delta removes ONLY the undocumented nonempty-string predicate on ccy. String presence/type, positive published size, finite numeric checks, side/timestamp validation and exact raw payload retention remain",
+    "Observed EIGEN-USDT public frame has empty String ccy and literal raw SHA independent of decoder. Real-WebSocket-to-gzip control preserves exact frame, source time, receive time, size/bkPx text and false full-coverage flag. Missing/nonstring currency negative controls remain",
+    "Restart dispatch expands only the closed archive|liquidations modes. Each gets its own restart/launcher lock and the correct archive history or liquidation resource FLOCK; no global process census or no-owner success returns",
+    "Explicit candidate PID still requires valid pid_t, held worker and parent pidfds, actual sameUID identities, exact mode-specific runtime argv, parent=session=group, matching resource/launcher FDinode/FLOCK and live descriptors before TERM;60s physical join and no forced kill remain",
+    "Collector reload controls physically observe old worker retirement and a new collector under the same supervisor, preserve all other six mode PIDs, retain one exclusive collector under concurrent requests, and refuse a foreign resource-lock holder without signalling it",
+    "Prior first-allocation, pipe/pidfd cleanup and archive denial/prelock controls remain; new collector foreign holder uses that same owned fixture",
+    "Public history batch/allhours/unlimited source, shared Journal/market recorder, reconciliation, Deribit and parent startup bytes are unchanged from reviewed8928"
+  ],
+  "files": [
+    {
+      "path": "scripts/public_liquidation_recorder.py",
+      "blob": "f4a271ddadc2aeabed5694f31518fd79def5fe87",
+      "sha256": "2663b32d4476a3b01b728ad5cd3aa65570ec68e5832be930d06bf9f9d8a62c63"
+    },
+    {
+      "path": "deploy/router/start-public-market.sh",
+      "blob": "c674a1f025cb8917664dc83ff57a2cb1015a2a1b",
+      "sha256": "85900a6ca17a9241f3436900192f5646a4ed0b3628e624c04aed1c7328f9a9cc"
+    },
+    {
+      "path": "tests/unit/scaffold/test_public_liquidation_recorder.py",
+      "blob": "f583ff6b6bcbb844c9c5b594705981c162dd450b",
+      "sha256": "2f491f555c5d807db6a4b288f3f3273bbe1058a13de59b869bcfab4ad21540ff"
+    },
+    {
+      "path": "tests/unit/scaffold/test_public_market_startup.py",
+      "blob": "8124b8938e145aa74b94c4e0da7fcf659047cb27",
+      "sha256": "f2cf89c5ad0294f8fa921a885b34a721d943dc27dcde4cc9289149b22c7b2c81"
+    }
+  ],
+  "identity": {
+    "clean_exact_head_observed": true,
+    "tracked_scope": "Only four intended source/test paths plus current documentation changed versus8928",
+    "source_or_runtime_mutations_by_reviewer": false
+  },
+  "remaining": [
+    "Bind any subsequent docs-only final merged head by exact source/test byte identity",
+    "Review concrete corrective deployment metadata when supplied",
+    "Root exact-source required official x86/native qualification, verified ordinary merge and official deployment",
+    "Fresh actual collector PID and kernel ownership preflight; install startup before collector and reload collector only",
+    "Root actual corrected public MARGIN observation plus unchanged history/other-worker continuity; no full-market coverage claim"
+  ]
+}

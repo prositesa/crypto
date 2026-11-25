@@ -1,0 +1,36 @@
+{
+  "source_CRLF": 0,
+  "source_LF": 1459,
+  "payload_CRLF": 0,
+  "payload_LF": 1460,
+  "patch_CRLF": 10,
+  "patch_LF": 10,
+  "actual_exact_diff_lines": [
+    "--- before39\n",
+    "+++ after8c\n",
+    "@@ -630,6 +630,7 @@\n",
+    "     assert version2 == {",
+    "         \"trader_domain/brain_records.py\",",
+    "         \"trader/agent/brain/accounts.py\",",
+    "+        \"trader/agent/brain/health.py\",",
+    "         \"trader/sys/service/brain_account_context.py\",",
+    "         \"trader/sys/service/brain_account_operation.py\",",
+    "         service,"
+  ],
+  "hunk_630_context_repr": [
+    "b'        if \"BrainAdminRecordV2\" in path.read_text(encoding=\"utf-8\")\\n'",
+    "b'    }\\n'",
+    "b'    assert version2 == {\\n'",
+    "b'        \"trader_domain/brain_records.py\",\\n'",
+    "b'        \"trader/agent/brain/accounts.py\",\\n'",
+    "b'        \"trader/sys/service/brain_account_context.py\",\\n'",
+    "b'        \"trader/sys/service/brain_account_operation.py\",\\n'",
+    "b'        service,\\n'",
+    "b'    }\\n'",
+    "b'\\n'",
+    "b'\\n'",
+    "b'# --- sign-in relay (M62) --------------------------------------------------------------------------\\n'",
+    "b'\\n'"
+  ],
+  "patch_repr": "b'--- a/tests/unit/brain/test_admin_accounts.py\\r\\n+++ b/tests/unit/brain/test_admin_accounts.py\\r\\n@@ -630,6 +630,7 @@\\r\\n     assert version2 == {\\r\\n         \"trader_domain/brain_records.py\",\\r\\n         \"trader/agent/brain/accounts.py\",\\r\\n+        \"trader/agent/brain/health.py\",\\r\\n         \"trader/sys/service/brain_account_context.py\",\\r\\n         \"trader/sys/service/brain_account_operation.py\",\\r\\n         service,\\r\\n'"
+}

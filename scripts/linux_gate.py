@@ -150,6 +150,7 @@ import gzip
 import hashlib
 import importlib.util
 import io
+import itertools
 import json
 import os
 import re
@@ -3953,6 +3954,293 @@ def target_answer_problems(
     return [f"it did not answer the target check (exit {code}): {_tail(output)[-300:]}"]
 
 
+_TARGET_PROCESS_WITNESS_MARKER: Final = "LINUX-GATE-TARGET-PROCESS "
+_TARGET_PROCESS_WITNESS_LIMIT: Final = 65536
+_TARGET_PROCESS_WITNESS_ID_WIDTH: Final = 4
+_TARGET_PROCESS_WITNESS_ANCESTOR_LIMIT: Final = 64
+_TARGET_PROCESS_WITNESS_SOURCE: Final = r"""
+import json, os, re, select, stat, sys, time
+
+DIRECTORY = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC
+LIMIT = 4096
+STATUS_LIMIT = 65536
+ANCESTOR_LIMIT = 64
+
+class WitnessRefused(ValueError):
+    pass
+
+def require(ok, reason):
+    if not ok:
+        raise WitnessRefused(reason)
+
+def close_all(descriptors, primary):
+    failures = []
+    for descriptor in reversed(descriptors):
+        try:
+            os.close(descriptor)
+        except OSError as error:
+            failures.append(error)
+    if failures:
+        if primary is not None:
+            prior = primary.__cause__
+            raise primary from BaseExceptionGroup(
+                "target witness descriptor retirement", ([prior] if prior else []) + failures)
+        raise BaseExceptionGroup("target witness descriptor retirement", failures)
+
+def active(timer):
+    require(not select.select([timer], [], [], 0)[0], "TARGET_WITNESS_DEADLINE")
+
+def numbers(raw):
+    end = raw.rfind(b")")
+    require(end > 0 and len(raw) <= LIMIT, "TARGET_WITNESS_PROC_STAT")
+    tail = raw[end + 1:].split()
+    require(len(tail) >= 20, "TARGET_WITNESS_PROC_STAT")
+    return {"pid": int(raw.split(b" ", 1)[0]), "ppid": int(tail[1]),
+            "pgid": int(tail[2]), "session": int(tail[3]), "start_ticks": int(tail[19])}
+
+def pidfd_number(pidfd, timer):
+    active(timer)
+    fd = os.open(f"/proc/self/fdinfo/{pidfd}", os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC)
+    try:
+        raw = os.read(fd, LIMIT + 1)
+        require(len(raw) <= LIMIT, "TARGET_WITNESS_PIDFD_INFO")
+        rows = [line.partition(b":")[2].strip() for line in raw.splitlines()
+                if line.startswith(b"Pid:")]
+        require(len(rows) == 1, "TARGET_WITNESS_PIDFD_INFO")
+        return int(rows[0])
+    finally:
+        close_all([fd], sys.exception())
+
+def process_from_held(pid, pidfd, directory, timer):
+    active(timer)
+    require(not select.select([pidfd], [], [], 0)[0] and pidfd_number(pidfd, timer) == pid,
+            "TARGET_WITNESS_PROCESS_ENDED")
+    fd = os.open("stat", os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC, dir_fd=directory)
+    try:
+        before = numbers(os.read(fd, LIMIT + 1))
+    finally:
+        close_all([fd], sys.exception())
+    active(timer)
+    fd = os.open("status", os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC, dir_fd=directory)
+    try:
+        raw = os.read(fd, STATUS_LIMIT + 1)
+        require(len(raw) <= STATUS_LIMIT, "TARGET_WITNESS_STATUS_LIMIT")
+    finally:
+        close_all([fd], sys.exception())
+    credentials = {}
+    for line in raw.splitlines():
+        key, separator, value = line.partition(b":")
+        if key in {b"Uid", b"Gid"}:
+            require(separator and key not in credentials, "TARGET_WITNESS_CREDENTIALS")
+            values = [int(word) for word in value.split()]
+            require(len(values) == 4 and all(value >= 0 for value in values),
+                    "TARGET_WITNESS_CREDENTIALS")
+            credentials[key] = values
+    require(set(credentials) == {b"Uid", b"Gid"}, "TARGET_WITNESS_CREDENTIALS")
+    fd = os.open("stat", os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC, dir_fd=directory)
+    try:
+        after = numbers(os.read(fd, LIMIT + 1))
+    finally:
+        close_all([fd], sys.exception())
+    active(timer)
+    require(before == after and before["pid"] == pid
+            and not select.select([pidfd], [], [], 0)[0] and pidfd_number(pidfd, timer) == pid,
+            "TARGET_WITNESS_PROCESS_CHANGED")
+    return {**before, "uid": credentials[b"Uid"], "gid": credentials[b"Gid"]}
+
+def boot_id(timer):
+    active(timer)
+    fd = os.open("/proc/sys/kernel/random/boot_id", os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC)
+    try:
+        raw = os.read(fd, 129)
+        value = raw.decode("ascii").strip()
+        require(re.fullmatch(r"[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}", value),
+                "TARGET_WITNESS_BOOT")
+        return value
+    finally:
+        close_all([fd], sys.exception())
+
+def namespace_snapshot(directory, opened, timer):
+    active(timer)
+    parent = os.open("ns", DIRECTORY, dir_fd=directory)
+    opened.append(parent)
+    view, held = {}, []
+    for name in ("mnt", "pid", "user"):
+        active(timer)
+        fd = os.open(name, os.O_RDONLY | os.O_CLOEXEC, dir_fd=parent)
+        opened.append(fd)
+        meta = os.fstat(fd)
+        named = os.stat(name, dir_fd=parent)
+        require(stat.S_ISREG(meta.st_mode) and meta.st_ino > 0
+                and (meta.st_dev, meta.st_ino) == (named.st_dev, named.st_ino),
+                "TARGET_WITNESS_NAMESPACE")
+        view[name] = {"dev": meta.st_dev, "ino": meta.st_ino}
+        held.append((parent, name, fd))
+    return view, held
+
+def capture():
+    opened, samples = [], []
+    try:
+        timer = os.timerfd_create(time.CLOCK_MONOTONIC, flags=os.TFD_CLOEXEC | os.TFD_NONBLOCK)
+        opened.append(timer)
+        os.timerfd_settime_ns(timer, initial=2_000_000_000, interval=0)
+        boot = boot_id(timer)
+        self_pid, current = os.getpid(), os.getpid()
+        seen = set()
+        for _ in range(ANCESTOR_LIMIT):
+            active(timer)
+            require(current >= 1 and current not in seen, "TARGET_WITNESS_ANCESTRY")
+            seen.add(current)
+            pidfd = os.pidfd_open(current)
+            opened.append(pidfd)
+            directory = os.open(f"/proc/{current}", DIRECTORY)
+            opened.append(directory)
+            row = process_from_held(current, pidfd, directory, timer)
+            samples.append((current, pidfd, directory, row))
+            if current == 1:
+                break
+            current = row["ppid"]
+        require(samples[-1][0] == 1, "TARGET_WITNESS_ANCESTOR_LIMIT")
+        namespaces, held = namespace_snapshot(samples[0][2], opened, timer)
+        for pid, pidfd, directory, before in samples:
+            active(timer)
+            require(process_from_held(pid, pidfd, directory, timer) == before,
+                    "TARGET_WITNESS_ANCESTRY_CHANGED")
+        for parent, name, fd in held:
+            active(timer)
+            meta, named = os.fstat(fd), os.stat(name, dir_fd=parent)
+            require((meta.st_dev, meta.st_ino) == (named.st_dev, named.st_ino)
+                    == (namespaces[name]["dev"], namespaces[name]["ino"]),
+                    "TARGET_WITNESS_NAMESPACE_CHANGED")
+        require(boot_id(timer) == boot, "TARGET_WITNESS_BOOT_CHANGED")
+        active(timer)
+        return {"format": "linux-gate.target-process-witness.v1",
+                "state": "OBSERVED_COMPLETE_ANCESTRY_RECHECKED", "boot_id": boot,
+                "self_pid": self_pid, "read_mono_ns": time.monotonic_ns(),
+                "namespaces": namespaces, "ancestry": [row for _, _, _, row in samples]}
+    finally:
+        close_all(opened, sys.exception())
+
+if __name__ == "__main__":
+    try:
+        result = capture()
+    except BaseException as error:
+        reason = str(error) if isinstance(error, WitnessRefused) else None
+        result = {"format": "linux-gate.target-process-witness.v1", "state": "UNOBSERVED",
+                  "error_type": type(error).__name__, "errno": getattr(error, "errno", None),
+                  "reason": reason}
+        print("LINUX-GATE-TARGET-PROCESS " + json.dumps(result, sort_keys=True), flush=True)
+        raise SystemExit(3)
+    print("LINUX-GATE-TARGET-PROCESS " + json.dumps(result, sort_keys=True), flush=True)
+"""
+
+
+def _target_process_witness_command() -> str:
+    """One original target check and a fixed self observer in that SAME remote connection."""
+    observer = shlex.join((ROUTER_PYTHON, "-I", "-S", "-B", "-c", _TARGET_PROCESS_WITNESS_SOURCE))
+    return f"{target_command()} && exec {observer}"
+
+
+def _target_process_witness_pairs(rows: list[tuple[str, Any]]) -> dict[str, Any]:
+    value: dict[str, Any] = {}
+    for key, item in rows:
+        if key in value:
+            raise InfraError("target process witness has a duplicate field")
+        value[key] = item
+    return value
+
+
+def _target_process_witness_row(value: object) -> bool:
+    if type(value) is not dict or set(value) != {
+        "pid",
+        "ppid",
+        "pgid",
+        "session",
+        "start_ticks",
+        "uid",
+        "gid",
+    }:
+        return False
+    if any(
+        type(value[key]) is not int or value[key] <= 0
+        for key in ("pid", "pgid", "session", "start_ticks")
+    ):
+        return False
+    if type(value["ppid"]) is not int or value["ppid"] < 0:
+        return False
+    return all(
+        type(value[key]) is list
+        and len(value[key]) == _TARGET_PROCESS_WITNESS_ID_WIDTH
+        and all(type(item) is int and item >= 0 for item in value[key])
+        for key in ("uid", "gid")
+    )
+
+
+def _target_process_witness_namespaces(value: object) -> bool:
+    if type(value) is not dict or set(value) != {"mnt", "pid", "user"}:
+        return False
+    return all(
+        type(row) is dict
+        and set(row) == {"dev", "ino"}
+        and type(row["dev"]) is int
+        and row["dev"] >= 0
+        and type(row["ino"]) is int
+        and row["ino"] > 0
+        for row in value.values()
+    )
+
+
+def _target_process_witness_answer(output: str) -> dict[str, Any]:
+    """Validate one bounded external observation; it grants no ownership or cleanup."""
+    lines = [
+        line.removeprefix(_TARGET_PROCESS_WITNESS_MARKER)
+        for line in output.splitlines()
+        if line.startswith(_TARGET_PROCESS_WITNESS_MARKER)
+    ]
+    if len(lines) != 1 or not lines[0].isascii() or len(lines[0]) > _TARGET_PROCESS_WITNESS_LIMIT:
+        raise InfraError("target process witness is missing, repeated or outside its bound")
+    try:
+        value = json.loads(lines[0], object_pairs_hook=_target_process_witness_pairs)
+    except (ValueError, TypeError) as error:
+        raise InfraError("target process witness is malformed") from error
+    if type(value) is not dict or set(value) != {
+        "format",
+        "state",
+        "boot_id",
+        "self_pid",
+        "read_mono_ns",
+        "namespaces",
+        "ancestry",
+    }:
+        raise InfraError("target process witness fields differ")
+    rows = value["ancestry"]
+    if (
+        value["format"] != "linux-gate.target-process-witness.v1"
+        or value["state"] != "OBSERVED_COMPLETE_ANCESTRY_RECHECKED"
+        or type(value["boot_id"]) is not str
+        or re.fullmatch(r"[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}", value["boot_id"]) is None
+        or type(value["self_pid"]) is not int
+        or value["self_pid"] < 1
+        or type(value["read_mono_ns"]) is not int
+        or value["read_mono_ns"] < 1
+        or not _target_process_witness_namespaces(value["namespaces"])
+        or type(rows) is not list
+        or not 1 <= len(rows) <= _TARGET_PROCESS_WITNESS_ANCESTOR_LIMIT
+        or not all(_target_process_witness_row(row) for row in rows)
+    ):
+        raise InfraError("target process witness metadata is not complete")
+    if (
+        rows[0]["pid"] != value["self_pid"]
+        or rows[0]["uid"] != [0, 0, 0, 0]
+        or rows[-1]["pid"] != 1
+        or rows[-1]["ppid"] != 0
+        or len({row["pid"] for row in rows}) != len(rows)
+        or any(row["ppid"] != following["pid"] for row, following in itertools.pairwise(rows))
+    ):
+        raise InfraError("target process witness ancestry is not the checked Root lifetime")
+    return cast("dict[str, Any]", value)
+
+
 _ROLE_REUSE_HEAD: Final = "9d6c2484cb98eb67ac12de05b250352c95a39416"
 _ROLE_PACKET_SHA: Final = "fda22f010203f5829cf5565b52506453b43ad1f044007bedb24552d2f0ec9fdd"
 _ROLE_REUSE_INPUT_COUNT: Final = 156
@@ -6098,10 +6386,15 @@ def write_pack(
             "refused": dict(sorted(refused.items()))}  # fmt: skip
 
 
-def check_target(link: RouterLink, cwd: Path) -> None:
+def check_target(
+    link: RouterLink, cwd: Path, *, process_witness: bool = False
+) -> dict[str, Any] | None:
     """Refuse the target unless it is the link's test container, answering that target's own host
     name (``target_command``): before every run, before anything is created there."""
-    code, output = link.remote(target_command(), cwd=cwd)
+    if type(process_witness) is not bool:
+        raise UsageError("process_witness must be a boolean")
+    command = _target_process_witness_command() if process_witness else target_command()
+    code, output = link.remote(command, cwd=cwd)
     problems = target_answer_problems(code, output, expected=link.target.hostname)
     if problems:
         raise InfraError(
@@ -6109,6 +6402,7 @@ def check_target(link: RouterLink, cwd: Path) -> None:
             f"{link.target.hostname} ({'; '.join(problems)}); the product container is never a "
             "test target"
         )
+    return _target_process_witness_answer(output) if process_witness else None
 
 
 def check_link(link: RouterLink, job: RouterJob) -> None:

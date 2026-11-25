@@ -14,6 +14,7 @@ from typing import TYPE_CHECKING
 
 import pytest
 from scripts import linux_trade_portal_data as data
+
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 
 if TYPE_CHECKING:

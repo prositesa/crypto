@@ -1,5 +1,10 @@
 # Mistakes ledger: what went wrong, what it cost, what now prevents it
 
+## 2026-11-25 - Prove the whole owned alias group before deleting hardlinked backups
+
+Actual readonly V7 targettest/e694 observed /data/sb/state/backup/vault.tv1.g000000000003 REG0600 UID/GID1010 nlink2 with identical nofollow restat (769ed/archive dba8); the other name was not read or assumed. Both the original production cleanup and failed-case CACHE preflight imposed nlink1. The bounded repair inventories full same-born-prefix names before any unlink, requires(dev,ino) group count equal actual nlink, retains O_PATH, and accounts only confirmed own unlink linkcount/ctime changes. External aliases/type/UID/device/replacement/ancestor races and expired lifetimes refuse; every held FD retirement preserves the primary and existing cause. Added actual ownUID Linux filesystem/thread/timerfd controls provide the automated guard; no Vault writer, payload read, profile change, new product gate or Root emulation. Claimc3ae4bda7b/pushed and originalsync87798 terminal LOCK_HELD preceded source edits. Current static2 GREEN; first Linux mechanics/causal mutant/SAME review/full boundedPG remain distinct pending evidence.
+
+
 ## 2026-11-25 - Supply original device initialization before existing-only Portal lifespan
 
 the custom DefaultCA Supervisor directly bypasses IMAGE.run_services/_portal_device_inputs, while its real ASGI lifespan opens existing device custody. Root staging creates only an empty private /data/portal and Graph initialization was later, so source ordering cannot supply the required device files. Use one fixed native1002 ServiceSpec initializer with no incoming key/CSR/leaf FD and the original create_portal_devices/Clock plus _fork_exec/OwnedChild lifetime before the first owner; restart and Graph then open that retained custody. Never reset missing/partial state on restart or duplicate initialization; keep IMAGE/product guards and original deadlines. Ordinary actual-UID DeviceCustody lifecycle controls and explicit source-wiring proof are distinct from actual native cause/acceptance, which requires the original held-target path.

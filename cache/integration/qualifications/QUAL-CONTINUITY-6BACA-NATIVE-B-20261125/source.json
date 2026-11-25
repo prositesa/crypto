@@ -6,10 +6,10 @@
  "target": "test3",
  "source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\inputs\\venues-fullspeed-20261125",
  "frozen": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\QUAL-CONTINUITY-6BACA-NATIVE-B-20261125",
- "status": "LEG_RUNNING",
- "leg_launched": "POSSIBLE_UNTIL_RECEIPT",
+ "status": "GREEN",
+ "leg_launched": true,
  "owner_pid": 184952,
- "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\QUAL-CONTINUITY-6BACA-NATIVE-B-20261125\\source.json",
+ "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\QUAL-CONTINUITY-6BACA-NATIVE-B-20261125.json",
  "before": {
   "utc": "2026-11-25T13:59:41Z",
   "head": "6baca9d381f7fab84c01155a2812d312f51a47c0",
@@ -30,5 +30,16 @@
  "scope_platform": "native",
  "x86_only_mutation_policy": [
   "tests/hardening/h3/test_tripwire_mutations.py"
- ]
+ ],
+ "gate_exit": 0,
+ "after": {
+  "utc": "2026-11-25T14:26:47Z",
+  "head": "6baca9d381f7fab84c01155a2812d312f51a47c0",
+  "tree": "76f6493db55c5a19f713e69cee6a942a6723032f",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2529,
+  "tracked_index_sha256": "f12ce4e738019b8f0ebc2d502d5cd007b561ecd9f67bd2a4577ba32a9971d8a2"
+ },
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
 }

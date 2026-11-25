@@ -1,0 +1,151 @@
+{
+  "kind": "TWO_PAYLOAD_ORIGINAL_OFFICIAL_SELECTIVE_DEPLOY_PREPARATION",
+  "status": "INACTIVE_UNRUN_C0_AND_ALL4_QUALIFICATIONS_PENDING",
+  "execution_grant": false,
+  "source_or_canonical_changes_by_preparation": false,
+  "proposed_pending_source_head_unqualified_from_Root": "6baca9d381f7fab84c01155a2812d312f51a47c0",
+  "qualified_head": null,
+  "merged_commit": null,
+  "actual_new_qualification_labels": [],
+  "actual_new_result_receipt_archive_bindings": [],
+  "actual_closed_source_review": null,
+  "current_metadata": {
+    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\integration\\recorder-health-refresh-20261125\\operations-return\\current-metadata-read.json",
+    "bytes": 7895,
+    "sha256": "363c589553eaa6de7fbfee4c6906dda3c516843134d9aa7efafd128712a66fb6"
+  },
+  "inactive_manifest_preview": {
+    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\integration\\recorder-health-refresh-20261125\\operations-return\\manifest-preview.inactive.json",
+    "bytes": 14435,
+    "sha256": "aa92e22f8c6a7c0a94815ad46d819bc77437b93dc0e2ad7e262ae1634646a38c"
+  },
+  "passive_read_plan": {
+    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\integration\\recorder-health-refresh-20261125\\operations-return\\cheap-passive-read-shapes.json",
+    "bytes": 5082,
+    "sha256": "4196f0f6867c5c45d2d64dde0424c918eec279e583025d5319bbe4a00606cd9e"
+  },
+  "changed_payloads": {
+    "deploy/router/venues.py": "e18120cbbd70f4496358d869434ef21599e038164e8dd7920261f0dcb59a42db",
+    "deploy/router/tape_recorder.py": "adf41be3bb3fe04dd5ef62be016dac3b02af225d5746eb0ee5ef563c6de95e19"
+  },
+  "unchanged_payload_catalogue_count": 10,
+  "unchanged_original_helpers": [
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\deploy\\router\\restart_tape_recorder.py",
+      "bytes": 9708,
+      "sha256": "6e6cd76abae781222dbb9e011f61652b1bd0f9a916573bbff8ab9044dbd85434"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\venues\\start-venues.sh",
+      "bytes": 2622,
+      "sha256": "685b46ca56df8166c77b7b4e7aa51bb86b8e14ab9219072994e1caa88e9cd7ac"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\venues\\restart-venues.sh",
+      "bytes": 8551,
+      "sha256": "34b8861e13d8b3a64563f6cb281fb19657a402e416d55ad8c9d6b2201c6f869f"
+    }
+  ],
+  "selected_official_command_shape": [
+    "deploy",
+    "--yes",
+    "--only",
+    "venues",
+    "tape_recorder"
+  ],
+  "selected_manifest_order": [
+    "venues",
+    "tape_recorder"
+  ],
+  "helper_copy_or_broad_start_recorder": false,
+  "original_engine_binding": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\scripts\\sync_state.py",
+    "bytes": 155278,
+    "sha256": "3e8c85a88a46addb1671972b2d8a698e30fab47166196ae8c44b9c8751b3ba73"
+  },
+  "reuse_existing_tools": [
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\_wf\\recorder-health-20261125\\prepare_oi_metadata.py",
+      "bytes": 6672,
+      "sha256": "59393862433d65c34e09a4ba84f6279ef22356126470c6a3137047bf643b3676"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\_wf\\recorder-health-20261125\\prepare_venues_metadata.py",
+      "bytes": 6205,
+      "sha256": "7de2cc85d1810c9b6226dd14d4afcd30c2cff2ac41d65e521e040155ad988843"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\_wf\\recorder-health-20261125\\activate_oi_metadata.py",
+      "bytes": 7237,
+      "sha256": "1fea70c5f3195fd098a26cf7687f73df5515fc120b9f22559c80c30fe44801c1"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\_wf\\recorder-health-20261125\\activate_venues_metadata.py",
+      "bytes": 9493,
+      "sha256": "6314919c8cec7b390f11905387485254be6ea7a5cb280151f83a71babc76e6ce"
+    }
+  ],
+  "do_not_replay_old_continuation": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\_wf\\recorder-health-20261125\\continue_venues_deploy.py",
+    "bytes": 5771,
+    "sha256": "ae815061720836c528d7667395106d2448b3c4507e5101dc14adcc7f2c119054"
+  },
+  "required_actual_qualifications": {
+    "target_leg_set": [
+      [
+        "x86",
+        "A"
+      ],
+      [
+        "x86",
+        "B"
+      ],
+      [
+        "test3",
+        "A"
+      ],
+      [
+        "test3",
+        "B"
+      ]
+    ],
+    "checks": [
+      "Four actual shared qualification result.json files, same exact newhead, required scope and leg_launched, GREEN/pregate0/gate0/exit0.",
+      "Before/after detached exact head/tree/index/tracked-file count/empty porcelain unchanged; terminal identity PROVEN_CLEAN_AND_UNCHANGED; owned frozen inputs removed.",
+      "Bind each actual result bytes/SHA; actual terminal receipt path/bytes/SHA, matching before/after/head/scope/exit; no DIAG promotion.",
+      "Bind each original official ZIP bytes/SHA and CRC, actual one official summary matchinghead/GREEN/pytestleg0; preserve original result/receipt and owned cleanup artifacts.",
+      "Affected union includes newvenues_fullspeed and priorvenues_funding tests plus unchangedtape_recovery and frozenfocus96 oracle, and every affected importer as officialtool-selected scope; fullB plus file-I/OA.",
+      "Exact integrated source C0review CLOSED0_SOURCE_REVIEW_ONLY/findings[] at newqualifiedhead; ordinary exact-head merge; canonicalmain clean; onlydocs delta from qualification and exact2newSHA/10unchanged payloadhashes."
+    ],
+    "labels_chosen_by_Root_after_exact_source_ready": true
+  },
+  "minimal_future_preparer_shape": [
+    "Read CURRENT guard/manifest/CONFIG release and engine bytes at the time of preparation; bind SHA+length/readclock. If different from this observed baseline, inspect/review current change, do not replay87b/58a/4e788 pins.",
+    "Keep current12-file PAYLOAD set. Clone existing prepare_venues_metadata pattern only: retain10 payload hashes, replace exactlyvenues.py/tape_recorder.py hashes, change only guard CONFIG location to a fresh Root-approved release area. Guard validation functions/otherAST remain unchanged.",
+    "Do not generate named actual qualification paths from a guessed prefix. Accept the actual4result paths and explicit source-review path, validate/bind their receipts/ZIPs/cleanup before writing a deployable proof.",
+    "Build candidate manifest from CURRENT full manifest; patch only selected2 entries as inactivepreview; keep all19otherentries and auto_deployfalse; no copying unchanged helper6e6 or startup scripts.",
+    "Outputs remain immutable inactive files/newarea; exclusive create/readback binds candidateguard, candidate manifest, pendingcfg and currentoriginalpins. No active write or originalengine invocation from this preparation task."
+  ],
+  "minimal_future_activation_shape": [
+    "Require separate final operational review and explicit execution grant after actual4GREEN/C0/merge. Existing oldr16/r41 receipts remain historical; never use continue_venues_deploy.py for this new state.",
+    "Import unchanged original sync_state workflow only; acquire its original held_lock with normal timeout/break_lockFalse. No wrapper/controller/lock break/deletion override.",
+    "Inside heldlock re-read all currentpins, canonicalhead/clean/docs-onlydelta, exact sources and all4current evidence/archive bindings. Capture one cheap current-owner/source packet; validate actualSSH0/hash/readclock and fresh tapePID/birth/FD-FLOCK plusvenues/12others before promotion.",
+    "Replace ONLY FRESH_TAPE_PID_REQUIRED with current actual positive tape owner PID inside heldlock. Backup exact current metadata, publish newqualifiedcfg and run unchanged candidateguard local evidence validator; then publish reviewedguard/manifest using existing fsync+replace pattern.",
+    "Call original build_parser for deploy --yes --only venues tape_recorder and original locked_command ONCE under that same heldlock. Afterchecks are read/hash/compile only (passivehelp acceptable); no product runtime tests. Original restart-venues.sh and restart_tape_recorder6e6 handle the actual reloads.",
+    "Once START/admission occurs, join the original tool process through quiet fullsync. Capture exact originaltool/command/clock/stdout/stderr/return and unique machine-result written while legitimate lock held. No parallel invocation or blind retry after admitted failure.",
+    "Preserve per-entry results versus overall post-sync code. venuesfailure means tape notattempted; code0/nothingtodeploy is not invented source/reload proof; overall1 with entrysuccess remains1 and requires actual-state review, never cosmetic noop/force for0."
+  ],
+  "post_and_delivery_shape": [
+    "Separate cheap owner/hash and progress/durable sample reads; expectednew tape andvenues lifetime owners +source2hashes, preserve12otherknown workers. Record14knownrows with selectedtransitions, not13unchanged.",
+    "Use actualeffective startup bytecap log, actualaggregateRX delta/readclocks and naturalstoredprogress; never read processenv or generate traffic.",
+    "Keep original OI interval checker/oracle unchanged, require genuine storedfocus advance and gap/prefix custody; natural ongoing progress supplements initial activation samples, not a productiontest or continuousfreshness claim.",
+    "All oldREDs/124s/r41code1/provider gaps, sample-checksum scope/fullhistory/non-total-public-feed limits remain. No all-history100%/instantprivatepositions/whole-phase or sustained-linespeed claim.",
+    "Archive actual candidate/sourceGitblobs/reviews/all4results+receipts+originalZIPs/terminalraw/postproof with byteSHA+CRC; only then verified owned terminal containers/worktrees/ignoredvaluableinputs cleanup with refs retained and noforce. Do not remove inputs while any positively known active owner is enumerating them. Root owns finalHF/memory/sync."
+  ],
+  "current_blockers": [
+    "No actual new4qualification results yet.",
+    "No finalC0source/opreview or mergedqualifiedtrain supplied.",
+    "No fresh under-lock owner observation, newPID binding, activation or productionmeasurement executed.",
+    "Future canonical release-area CONFIG path must be concretized in reviewed metadata preparation; not reused from the oldr41release."
+  ]
+}

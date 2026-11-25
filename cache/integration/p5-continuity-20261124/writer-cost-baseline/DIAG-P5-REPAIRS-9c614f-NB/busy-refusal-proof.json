@@ -1,0 +1,19 @@
+{
+  "label": "DIAG-P5-REPAIRS-9c614f-NB",
+  "run": "DIAG-P5-REPAIRS-9c614f-NB-20261125T140742Z",
+  "holder": {
+    "run": "QUAL-CONTINUITY-6BACA-NATIVE-B-20261125-20261125T140101Z",
+    "pid": 9599,
+    "pgid": 9596,
+    "leader_start": 34926026
+  },
+  "receipt_exit": 3,
+  "pytest_started": false,
+  "gate_summary_present": false,
+  "qualifying": false,
+  "remote_cleanup": "SOURCE_BRANCH_AND_COMPLETE_TERMINAL_LOG_ENTAIL_SUCCESS; no additional remote observation or command",
+  "cleanup_source_sha256": "94aca12d19b1278cf253aa2e5c12878b5ec7683ed9df8aec5add0adcb499a3f5",
+  "remote_source_contract": "Named run always invokes official _clean in finally; every nonzero clean emits was-not-removed warning. Original BUSY error propagated with no such warning; own cleanup therefore returned0. This does not claim anything about holder cleanup/ownership.",
+  "foreign_holder_touched": false,
+  "phase_acceptance": false
+}

@@ -1,0 +1,183 @@
+{
+  "status": "ACTUAL_NATIVE_PARTIAL_DEADLINE_NOT_CLEANUP_OR_PHASE_GREEN",
+  "decision_sha256": "dd77ecab62befa846cf2a2aac73d635844b2479fd8ba33eac31ffb13b93ced53",
+  "decision_consumed": true,
+  "operation": {
+    "purpose": "MANUAL_ROOT_NAMESPACE_REPAIR_NOT_NATIVE_CASE_ACCEPTANCE",
+    "started_utc": "2026-11-25T14:33:43.036215+00:00",
+    "ended_utc": "2026-11-25T14:33:52.045123+00:00",
+    "exit": 1,
+    "source_held": true,
+    "tool_source_held": true,
+    "incident_head": "66488808ed24257d6cdec9c03cad1c82d576f023",
+    "tool_head": "53273bd3d0af12ccabe84f97cc61ba5d7d422948",
+    "witness_sha256": "40ca371a87197657ca2281f58f87840314b0b5b9fc889567123db6b93625d53b",
+    "transport_codec": "stdlib-zlib9-b85",
+    "transport_chars": 27242,
+    "native_invocation": "RETURNED",
+    "native_template_sha256": "c0db5545c658dfdf69515e44f33d6a0451dffe38f6030cc0f7c76ddafeff0173",
+    "assembled_payload_sha256": "0f1d4ef3cc212b32e248439dce7e7196e8472960d32cfada4a97b99e2466e00a",
+    "native_case_or_phase_GREEN": false,
+    "error_type": null
+  },
+  "fresh_preflight_namespace_entries": 2457,
+  "historical_debt_preparation": {
+    "after_preparation": {
+      "prefixes_absent": {
+        "/data/portal": {
+          "state": "ABSENT"
+        },
+        "/data/sb": {
+          "state": "ABSENT"
+        },
+        "/run/trader-core": {
+          "state": "ABSENT"
+        },
+        "/run/trader-portal": {
+          "state": "ABSENT"
+        },
+        "/run/trader-trade-portal-control": {
+          "state": "ABSENT"
+        }
+      },
+      "restored_DATA": {
+        "legacy": {
+          "entry_count": 4,
+          "entry_metadata_sha256": "74f9c1b133ea5cea53d498581448b4b64d351040b94c4ebb8c10aca3ec856c11",
+          "xattr_names": []
+        },
+        "metadata_write": false,
+        "payload_read": false,
+        "stat_after": [
+          66304,
+          22549396,
+          16872,
+          1000,
+          1000,
+          6,
+          4096,
+          1795609534336673177,
+          1795609544246593883
+        ],
+        "stat_before": [
+          66304,
+          22549396,
+          16872,
+          1000,
+          1000,
+          6,
+          4096,
+          1795609534336673177,
+          1795609544246593883
+        ],
+        "state": "OBSERVED_RESTORED_ATTRIBUTES_AND_ORIGINAL_LEGACY_HASH"
+      }
+    },
+    "before_preparation": {
+      "prefixes_absent": {
+        "/data/portal": {
+          "state": "ABSENT"
+        },
+        "/data/sb": {
+          "state": "ABSENT"
+        },
+        "/run/trader-core": {
+          "state": "ABSENT"
+        },
+        "/run/trader-portal": {
+          "state": "ABSENT"
+        },
+        "/run/trader-trade-portal-control": {
+          "state": "ABSENT"
+        }
+      },
+      "restored_DATA": {
+        "legacy": {
+          "entry_count": 4,
+          "entry_metadata_sha256": "74f9c1b133ea5cea53d498581448b4b64d351040b94c4ebb8c10aca3ec856c11",
+          "xattr_names": []
+        },
+        "metadata_write": false,
+        "payload_read": false,
+        "stat_after": [
+          66304,
+          22549396,
+          16872,
+          1000,
+          1000,
+          6,
+          4096,
+          1795609534336673177,
+          1795609544246593883
+        ],
+        "stat_before": [
+          66304,
+          22549396,
+          16872,
+          1000,
+          1000,
+          6,
+          4096,
+          1795609534336673177,
+          1795609544246593883
+        ],
+        "state": "OBSERVED_RESTORED_ATTRIBUTES_AND_ORIGINAL_LEGACY_HASH"
+      }
+    },
+    "historical_debt_elapsed_ns": 907291620,
+    "historical_directory_syncs_confirmed": 249,
+    "limits_before_preparation": {
+      "RLIMIT_NOFILE": {
+        "hard": 500000,
+        "infinity_constant": -1,
+        "soft": 500000
+      },
+      "fd_counts": {
+        "enumerated_then_closed_count": 1,
+        "open_fd_observed_count": 12,
+        "scope": "OWN_NUMERIC_FDS_AT_READ_NOT_ATOMIC_OR_PEAK_NO_TARGETS",
+        "unknown_reads": []
+      },
+      "no_peak_or_cost_causality_claim": true,
+      "public_load": {
+        "state": "OBSERVED_AT_READ",
+        "values": [
+          5.94580078125,
+          4.6328125,
+          4.0078125
+        ]
+      },
+      "read_ended_monotonic_ns": 351225203543926,
+      "read_started_monotonic_ns": 351225201736287
+    }
+  },
+  "partial": {
+    "error": "DISPOSITION_DEADLINE",
+    "error_type": "ValueError",
+    "failed_phase": "NAMESPACE_ENTRIES",
+    "historical_debt_elapsed_ns": 907291620,
+    "namespace_progress": {
+      "all_required_directory_syncs_confirmed": false,
+      "confirmed_directory_syncs": 367,
+      "confirmed_mutation_return_lower_bound": 2342,
+      "in_flight": "NONE",
+      "pending_durability": true
+    },
+    "namespace_removed": false,
+    "no_prefix_or_DATA_repeat_effects": true,
+    "phase": "PARTIAL_OR_REFUSED",
+    "previous_N1_pending_durability": true,
+    "purpose": "EXPLICIT_FAILED_CASE_DISPOSITION_NOT_CASE_GREEN",
+    "run": "DIAG-P6-CORE-PORTAL-6648-TEST-20261125--role-e694271f3aa3007d33c21f979a0425bc",
+    "uncertainty": "PRESENT"
+  },
+  "namespace_removed": false,
+  "uncertainty": "PRESENT",
+  "remaining_entry_count": "NOT_OBSERVED_NO_SUBTRACTION",
+  "final_posteffect_DATA_prefix_and_load_facts": "UNREACHED",
+  "archive_sha256": "7ea2409440369d723bdc6d35f45d6afbc4196c0caf5ceab7678da026590d6ff3",
+  "archive_members": 11,
+  "archive_unique_CRC_and_actual_workflow_bytes_verified": true,
+  "extra_target_query_or_retry": false,
+  "original_TLS_case_remains_INFRA": true
+}

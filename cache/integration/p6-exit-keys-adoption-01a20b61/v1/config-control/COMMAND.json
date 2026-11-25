@@ -1,0 +1,30 @@
+{
+ "label": "DIAG-P6-EXIT-KEYS-7E80-CONFIG-X86-20261125",
+ "incident_head": "7e8027726463f8cfb717f46c6bfca2547aa1f293",
+ "tested_files": {
+  "src/trader/config/keys.py": "8677f2065e8fc52cba3b73cfc8a5f31d78f7e4e435c5fc0d54fc715d861b2595",
+  "tests/unit/config/test_posture_and_phase_gate.py": "bcb2f4fdc0d807bdade6da7fdc95e74bf7c707ad3502c9895c96ca9f293c95a6",
+  "src/trader/config/phase_gate.py": "4f8de2841b728cf77d2e35e0cbe48ba933d883d7c901d19deb1bfcb931d38b04"
+ },
+ "scope": "WORKFLOW_MECHANICS_DIAGNOSTIC_NOT_QUALIFYING_NO_TARGET_OR_EFFECT",
+ "created": true,
+ "owned_frozen_removed": false,
+ "argv": [
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "DIAG-P6-EXIT-KEYS-7E80-CONFIG-X86-20261125",
+  "--",
+  "tests/unit/config/test_posture_and_phase_gate.py"
+ ],
+ "before": {
+  "utc": "2026-11-25T14:31:41Z",
+  "head": "7e8027726463f8cfb717f46c6bfca2547aa1f293",
+  "tree": "aa01c073f680e0923142e4246b65511b55a68ff1",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2893,
+  "tracked_index_sha256": "9de7f7e7aecbfdefe9ed40649e3e96f0a5571f1bdfb7928b36dcd582f48ed9c0"
+ }
+}

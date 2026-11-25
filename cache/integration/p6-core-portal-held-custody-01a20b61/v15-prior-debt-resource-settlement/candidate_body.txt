@@ -1,0 +1,134 @@
+def load() -> ModuleType:
+    path = A / "namespace_mechanics.py"
+    require(hashlib.sha256(path.read_bytes()).hexdigest() == SUBJECT_SHA, "Actual subject changed")
+    spec = importlib.util.spec_from_file_location("prior_debt_candidate_subject", path)
+    if spec is None or spec.loader is None:
+        raise RuntimeError("Actual candidate subject unavailable")
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+def measure(subject: ModuleType, parent: Path, root: Path, geometry: dict[str, Any]) -> dict[str, Any]:
+    whole_started = ns()
+    owner = OwnedFastFDs(parent, root, subject)
+    primary: BaseException | None = None
+    result: dict[str, Any]
+    progress = subject.NamespaceProgress()
+    phase = "RESOURCE30_PREPARATION"
+    prepared = None
+    error: BaseException | None = None
+    removed = None
+    preparation_started = ns()
+    preparation_ended = preparation_started
+    namespace_started: int | None = None
+    namespace_ended: int | None = None
+    historical_syncs = None
+    try:
+        try:
+            expected = subject.capture(
+                owner.directory, uid=os.getuid(), gid=os.getgid(), active=owner.active
+            )
+            require(len(expected) == geometry["entry_count"], "Own geometry entry count differs")
+            prepared = subject.settle_prior_debt(
+                owner.directory, expected, uid=os.getuid(), gid=os.getgid(),
+                active=owner.active, progress=progress,
+            )
+            # The same current-source physical recheck precedes the original
+            # resource-to-namespace frontier; no extra walk is added inside2.
+            prepared.recheck(
+                owner.directory, uid=os.getuid(), gid=os.getgid(), active=owner.active
+            )
+            preparation_ended = ns()
+            historical_syncs = progress.confirmed_directory_syncs
+            owner.active()
+            os.timerfd_settime_ns(owner.timer, initial=NAMESPACE_NS, interval=0)
+            namespace_started = ns()
+            phase = "NAMESPACE2"
+            removed = subject.remove_entries(
+                owner.directory, expected, uid=os.getuid(), gid=os.getgid(),
+                active=owner.active, progress=progress, prepared=prepared,
+            )
+        except BaseException as caught:  # noqa: BLE001 -- Measured refusal is data, never fabricated cleanup success.
+            error = primary = caught
+            if namespace_started is None:
+                preparation_ended = ns()
+        finally:
+            if namespace_started is not None:
+                namespace_ended = ns()
+        remaining = read_remaining(subject, owner.directory)
+        result = {
+            "mechanic_state": "COMPLETED" if error is None else "REFUSED_OR_EXPIRED",
+            "failed_or_completed_phase": phase,
+            "mechanic_error_type": type(error).__name__ if error is not None else None,
+            "mechanic_error": str(error) if error is not None else None,
+            "mechanic_removed_return": removed,
+            "resource_preparation_elapsed_ns": preparation_ended - preparation_started,
+            "namespace_subject_elapsed_ns_after_2s_rearm": (
+                namespace_ended - namespace_started
+                if namespace_started is not None and namespace_ended is not None else None
+            ),
+            "original_resource_bound_ns": RESOURCE_NS,
+            "original_namespace_bound_ns": NAMESPACE_NS,
+            "historical_directory_syncs_confirmed_before_2": historical_syncs,
+            "own_historical_seals_prepared": prepared is not None,
+            "original_progress": progress.public(),
+            "remaining_entry_count_observed_after": len(remaining),
+            "marker_still_present": "uncertainty.json" in remaining,
+            "native_prior_pending_durability_settled": False,
+            "native_cost_or_Root_profile_or_phase_claim": False,
+            "no_subject_retry_or_second_2s_chunk": True,
+            "per_operation_counts_or_timings": "NOT_INSTRUMENTED",
+            "kernel_W_and_DATA_profile_scope": "OWN_FD_ADAPTER_ONLY_NOT_NATIVE_FULL_CONTEXT",
+        }
+    except BaseException as caught:
+        primary = caught
+        raise
+    finally:
+        owner.close(primary)
+    result["whole_own_measurement_elapsed_ns_including_setup_postread_and_FD_retirement"] = (
+        ns() - whole_started
+    )
+    return result
+
+
+def main() -> None:
+    raw = (A / "ANON-GEOMETRY.json").read_bytes()
+    require(hashlib.sha256(raw).hexdigest() == FIXTURE_SHA, "Observed geometry fixture changed")
+    fixture = json.loads(raw)
+    geometry = fixture["geometry"]
+    subject = load()
+    with tempfile.TemporaryDirectory(prefix="namespace-prior-debt-", dir="/scratch") as temp:
+        parent = Path(temp)
+        (parent / "r").mkdir()
+        (parent / "d/test-runs").mkdir(parents=True)
+        (parent / "s/stage").mkdir(parents=True)
+        lock = parent / "d/test-runs/.runner.lock"
+        lock.write_bytes(b"owned-control-lock")
+        lock.chmod(0o600)
+        root, ids, _paths = build(parent / "s/stage", geometry)
+        shape = shape_report(geometry, ids)
+        shape.pop("generated_sorted_sequence_node_ids")
+        report = {
+            "scope": "OWN_UID_X86_PRIOR_DEBT_CANDIDATE_NOT_NATIVE_ROOT_OR_PHASE",
+            "subject_sha256": SUBJECT_SHA,
+            "fixture_sha256": FIXTURE_SHA,
+            "source_snapshot_metadata_sha256": geometry["snapshot_metadata_sha256"],
+            "source_prior_pending_durability": fixture["prior_pending_durability"],
+            "actual_uid_gid": [os.getuid(), os.getgid()],
+            "actual_nofile_limits": list(resource.getrlimit(resource.RLIMIT_NOFILE)),
+            "geometry": shape,
+            "measurement": measure(subject, parent, root, geometry),
+            "sys_setprofile_or_operation_counting": False,
+            "original_fast_AST_and_real_six_edges_lock_timer": True,
+            "baseline_V14_retained_not_rerun": True,
+            "native_IO_or_cause_attribution": "UNKNOWN",
+            "initial_fixture_parent_durability": "UNFLUSHED_OWN_SETUP_NOT_EXACT_NATIVE_DIRTY_SET",
+            "fixture_teardown_is_not_subject_continuation": True,
+        }
+    print("NAMESPACE-PRIOR-DEBT-CANDIDATE " + json.dumps(report, sort_keys=True), flush=True)
+
+
+if __name__ == "__main__":
+    main()

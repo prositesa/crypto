@@ -1,0 +1,13 @@
+typing-only-standard-library-import: Move standard library import `collections.abc.Iterator` into a type-checking block
+ --> tests\unit\service\test_native_paper_fill_protection.py:7:29
+  |
+5 | import asyncio
+6 | import json
+7 | from collections.abc import Iterator
+  |                             ^^^^^^^^
+8 | from typing import TYPE_CHECKING, Any
+  |
+help: Move into type-checking block
+
+Found 1 error.
+No fixes available (1 hidden fix can be enabled with the `--unsafe-fixes` option).

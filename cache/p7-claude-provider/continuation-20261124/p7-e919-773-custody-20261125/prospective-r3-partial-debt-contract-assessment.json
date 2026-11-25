@@ -1,0 +1,282 @@
+{
+  "format": "independent.bounded.contract-applicability-assessment.v1",
+  "status": "PROSPECTIVE_R3_CONDITIONALLY_APPLICABLE_AC2_PARTIAL_DEBT_NO_EFFECT_GRANT",
+  "reviewer": "/root/p6_integrated_review",
+  "utc": "2026-11-25T14:14:56.465433+00:00",
+  "scope": "SAME CURRENT773 R2 content review contract/application only after actual known partial. Prospective R3 not written/reviewed/sealed here. No code/runtime/target/sync change.",
+  "retained_content_review": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\p7-e919-773-custody-20261125\\disposition-r2-independent-workflow-review.json",
+    "sha256": "dd43dc2b6ffea737bdd55bff6c1cd232d3b3a5b22449358bafa67141839d20d5",
+    "not_rewritten": true
+  },
+  "actual_partial": {
+    "archive_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DISPOSE-P7-E919-773-DURABILITY-R2-5327-TEST2-20261125.zip",
+    "sha256": "ffa6112b0bea3feba66ffaad83ca329090dfd8f57aed17c7710bd5997d3468bf",
+    "members": 9,
+    "all_CRC_verified": true,
+    "actual_program_sha256": "e9666ccc2e2690cf94d5b0c90245963330c464dd9ef24da52b78cbec8ebe50ea",
+    "AC2_and_core_embedded_hashes_verified": true,
+    "preflight_capture_entries": 3132,
+    "reported_confirmed_mutation_return_lower_bound": 2236,
+    "confirmed_directory_syncs": 65,
+    "reason": "DISPOSITION_DEADLINE",
+    "phase": "NAMESPACE_ENTRIES",
+    "in_flight": "NONE",
+    "pending_durability": true,
+    "uncertainty_at_failure": "PRESENT_VERIFIED",
+    "namespace_removed": false,
+    "remote_exit": 3,
+    "both_source_after_clean_and_held": true,
+    "not_case_or_cleanup_success": true,
+    "remaining_count_not_computed": true,
+    "deleted_paths_not_observed_by_count_only_progress": true
+  },
+  "source_contract": {
+    "core_sha256": "b4827d22c42cf7491aee1568fc1e02041e4f2f693dd64d0f7710781512557005",
+    "namespace_helper_sha256": "ac2c0111364ccbf6c8bd1e2a52ab8635caf89ff9edb56198a256aee0c9ae85ca",
+    "core_lines": {
+      "open_profile_stage_birth_lock": [
+        193,
+        194,
+        195,
+        196,
+        197,
+        198,
+        199,
+        200,
+        201,
+        202,
+        203,
+        204,
+        205,
+        206,
+        207,
+        208,
+        209,
+        210,
+        211,
+        212,
+        213,
+        214,
+        215,
+        216,
+        217,
+        218,
+        219,
+        220,
+        221,
+        222,
+        223,
+        224,
+        225,
+        226,
+        227,
+        228,
+        229,
+        230,
+        231,
+        232,
+        233,
+        234,
+        235,
+        236,
+        237,
+        238,
+        239,
+        240,
+        241,
+        242,
+        243,
+        244,
+        245
+      ],
+      "guard_original_public_records": [
+        419,
+        421,
+        429,
+        430,
+        431,
+        432,
+        433
+      ],
+      "fresh_capture_before_rearm": [
+        464,
+        466,
+        468,
+        471,
+        472
+      ],
+      "remove_child_root_sync_then_marker": [
+        474,
+        475,
+        476,
+        477,
+        478,
+        483,
+        487,
+        488,
+        490
+      ],
+      "stage_marker_parent_tail": [
+        496,
+        497,
+        498,
+        499,
+        501
+      ]
+    },
+    "read_basis": "Exact retained R2 core plus only the pertinent guard/open/capture/timer/anchor contract reread. Generic AC2 complete safety/body review already6698; no body/test replay.",
+    "historical_debt_handling": "On each actual remove_entries call AC2 initializes debt for every still-present directory and root from that call current expected capture, fsyncs a held verified directory before every rmdir (also initially empty after a partial), checks fresh activity/named identity afterward, and syncs root before return/marker. Pending debt from an earlier invocation is not silently assumed settled.",
+    "state_capture": "Prospective invocation uses new original fresh W/process/profile/boot/ns/owner/source/lock/DATA/prefix/path checks and current whole namespace capture, then fresh activity before the same2s arm; no old capture/count as execution input."
+  },
+  "required_original_anchors_may_be_missing": {
+    "b6-prefix-0.json": {
+      "filename": "b6-prefix-0.json",
+      "sha256": "a7135d46f6afce667dd4671a14490f630ccaffe155fcbe4f1ab716459d33db44",
+      "full9_stat_required": [
+        27,
+        36970165,
+        33060,
+        0,
+        0,
+        1,
+        46,
+        1795610419729588658,
+        1795610419729588658
+      ]
+    },
+    "b6-prefix-1.json": {
+      "filename": "b6-prefix-1.json",
+      "sha256": "2a8dee1bf00caff4ea41a26e998ead7b8e13a4a0dbd94bbcc7f393f60be029af",
+      "full9_stat_required": [
+        27,
+        36970166,
+        33060,
+        0,
+        0,
+        1,
+        48,
+        1795610419729588658,
+        1795610419729588658
+      ]
+    },
+    "b6-prefix-2.json": {
+      "filename": "b6-prefix-2.json",
+      "sha256": "2dc09978c31f843ba303bb24640d602bc618e96719ba03303bef923f8f7f39e7",
+      "full9_stat_required": [
+        27,
+        36970167,
+        33060,
+        0,
+        0,
+        1,
+        44,
+        1795610419739588578,
+        1795610419739588578
+      ]
+    },
+    "bootstrap": {
+      "filename": "bootstrap-owner.json",
+      "sha256": "1996ebef1d99da28aba42352322247c71c6fff594799c9bef6decc3b2a9e24fd",
+      "full9_stat_required": [
+        27,
+        36966961,
+        33060,
+        0,
+        0,
+        1,
+        548,
+        1795610412439646989,
+        1795610412439646989
+      ]
+    },
+    "data_before": {
+      "filename": "trade-portal-data-before.json",
+      "sha256": "470ea47b3aeb9a80af176140cc8fd5d18957079d74a04f286e9d39529e59bb5b",
+      "full9_stat_required": [
+        27,
+        36970164,
+        33060,
+        0,
+        0,
+        1,
+        272,
+        1795610419729588658,
+        1795610419729588658
+      ]
+    },
+    "owner": {
+      "filename": "owner.json",
+      "sha256": "51f993ddab0b25360da9f651c3c415d206b4cf3d739788ce5e2a08d886d7b5f6",
+      "full9_stat_required": [
+        27,
+        36970162,
+        33060,
+        0,
+        0,
+        1,
+        137,
+        1795610416839611782,
+        1795610416839611782
+      ]
+    },
+    "uncertainty": {
+      "filename": "uncertainty.json",
+      "sha256": "22110afe1e1c82a0823daa4b4ca821b08db137c18dca51ef2588484012d07338",
+      "full9_stat_required": [
+        27,
+        36970163,
+        33060,
+        0,
+        0,
+        1,
+        132,
+        1795610417039610182,
+        1795610417039610182
+      ]
+    }
+  },
+  "anchor_applicability": {
+    "seven_records_remain_exact_original_expectations": true,
+    "marker_reported_present_at_old_failure_not_future_authority": true,
+    "which_nonmarker_anchor_was_deleted": "UNOBSERVED",
+    "if_missing_or_changed": "Original read_record/hash/full9 guard refuses before mutation; preserve this refusal. Do not synthesize records, weaken identity/hash, reinterpret absence as permission, or restore from old archive without a separately reviewed concrete procedure.",
+    "other_required_live_anchors": [
+      "same staging dev27/ino36966953 and fixed parent/owner/mode edges",
+      "existing exact nofollow .runner.lock full9/hash and actual EX|NB, busy refuses",
+      "same admitted current check W/process lifetimes/boot/namespaces and all actor UID/group/root rules",
+      "actual restored DATA/legacy2/xattrs and three ABSENT prefix guards",
+      "uncertainty exact original public bytes/hash/stat",
+      "result.json and namespace-census.json still ABSENT"
+    ]
+  },
+  "bounded_resume_vs_budget_bypass": {
+    "judgment": "A separately Root-authorized single fresh bounded invocation after observing this known partial is not inherently barred by the source/contract and AC2 handles historical remaining-dir/root debt. It has to pass ALL original current guards and anchors; a fresh label alone supplies no proof that it will pass or complete.",
+    "consumed_decision": {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p7-continuation-20261124\\.cache\\root-p7-current773\\ROOT_CURRENT773_R2_ONE_EFFECT_DECISION.json",
+      "sha256": "55d98bb8f66ab7254c3532890cb83918a999edbe56ad59438a4aaa5a9e110177",
+      "automatic_retry_or_budget_extension_or_next_native_grant": false
+    },
+    "not_allowed_by_this_assessment": [
+      "automatic retry/loop or planned repeated chunks to empty the tree",
+      "resetting or renewing the same expired invocation",
+      "combining durations into claimed compliance or hiding repeated work",
+      "granting arbitrary future retries from prior contentC0",
+      "dropping missing source/anchor/process/DATA/FD/deadline guards"
+    ],
+    "original_budget_preserved": {
+      "resource_ns": 30000000000,
+      "final_namespace_ns": 2000000000,
+      "host_s": 35,
+      "TERM_s": 5
+    },
+    "new_Root_decision_and_exact_R3_association": "Independent owner duty; no such decision or R3 contentC0 issued here"
+  },
+  "limits": {
+    "performance": "OPEN; no current773 completion guarantee, no new timing/native qualification or requirement to replay generic controls. This actualpartial is native case evidence solely for773, not P6 state or instruction.",
+    "no_P6_geometry_process_DATA_progress_or_decisions_borrowed": true,
+    "no_target_read_effect_test_or_sync_by_reviewer": true,
+    "no_RuntimeEffectGrant": true,
+    "no_phase_source0_or_whole_qualification_grant": true
+  }
+}

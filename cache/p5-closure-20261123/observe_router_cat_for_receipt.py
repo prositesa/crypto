@@ -9,7 +9,7 @@ import time
 
 assert len(sys.argv) == 3
 label, head = sys.argv[1:]
-assert re.fullmatch(r'DIAG-P5-[A-Za-z0-9_-]+-NB', label)
+assert re.fullmatch(r'DIAG-P5-[A-Za-z0-9_-]+-NB(?:2)?', label)
 assert re.fullmatch(r'[a-f0-9]{40}', head)
 canon = Path('C:/Users/NSDAA/CRYPTO')
 receipt_path = canon / '.cache/integration/receipts' / (label + '.json')

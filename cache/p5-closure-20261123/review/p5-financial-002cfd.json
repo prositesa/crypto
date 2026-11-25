@@ -1,0 +1,133 @@
+{
+  "format": "p5-integrated-source-review-delta-v1",
+  "reviewer": "/root/p5_financial_review",
+  "created_utc": "2026-11-25T14:36:45.787313+00:00",
+  "head": "002cfda5658c7ac4b1623a4158235f1e00ee79d3",
+  "base": "9c614fce2f3dd4319f690b6e49d44a4327081050",
+  "pull_request": 216,
+  "status": "CLOSED0_SOURCE_REVIEW_ONLY",
+  "findings": [],
+  "combined_source_review_complete": true,
+  "scope": "Continuing integrated PR216 review: inherited exact 9c product/current20 review plus only three changed test bodies in two files. No new whole-product audit or qualification.",
+  "previous_review": {
+    "head": "9c614fce2f3dd4319f690b6e49d44a4327081050",
+    "root_path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-closure-20261123\\review\\p5-financial-8314.json",
+    "canonical_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-closure-20261123\\review\\p5-financial-8314.json",
+    "sha256": "42391d73ba291cbd732486a4a868c1c8276198d4b0260aab3f69f71fc5e9b86c",
+    "preserved_untouched": true,
+    "association": "Reuse prior closed product/current20 assessment; do not replace the report bound to the original 9c NB2 plan."
+  },
+  "files": [
+    {
+      "path": "tests/unit/service/test_native_paper_market_delivery.py",
+      "sha256": "eb8db1f2e1a0b48a2092b902656ba257e703367fe8828570cc1a0155856b58cd",
+      "changed_test_bodies": [
+        "test_cancelled_market_observer_keeps_loan_until_real_child_finally",
+        "test_terminal_delivery_full_rollback_keeps_cursor_and_operation_debt"
+      ],
+      "all_other_module_ast_and_signatures_unchanged": true
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_receiver_reads.py",
+      "sha256": "548b5dbd58508e399b64827c498c18110e12b59a52ecf58a60d8d9fc50c246be",
+      "changed_test_bodies": [
+        "test_genuine_receiver_query_uses_one_active_read_and_original_writer_budget"
+      ],
+      "all_other_module_ast_and_signatures_unchanged": true
+    }
+  ],
+  "source_proof": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-continuity-20261124\\current-A3-contract-tests-20261125\\source-proof.json",
+    "sha256": "b631ca6771fe9c9df5183b0930388956ff8eef6a4b31406b04687c46b2658eff"
+  },
+  "author_packet": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-continuity-20261124\\current-A3-contract-tests-20261125\\core\\final-delivery.json",
+    "sha256": "331c6576e20205ea208f4a1bc6352995a41b13d86a6b2e45eecc5a0333c95093"
+  },
+  "independent_static_identity_checks": {
+    "exact_two_test_files_in_src_scripts_tests_diff": true,
+    "all_product_src_scripts_unchanged": true,
+    "exact_three_changed_top_level_test_bodies": true,
+    "whole_module_ast_inverse_for_only_those_bodies": true,
+    "imports_signatures_other_functions_unchanged": true
+  },
+  "reviewed_actual_contracts": [
+    {
+      "path": "src/trader/sys/service/paper_financial_source.py",
+      "sha256": "d149ccc8e488d2c6760a57c69e5d4e0c4754571a81ff862a29b92b77596557d4",
+      "reviewed_function_lines": {
+        "_observe_market": [
+          2222
+        ],
+        "_run_market": [
+          2492
+        ],
+        "_retire_market": [
+          2543
+        ],
+        "_return_delivery_loan": [
+          3821
+        ],
+        "finish_primary_stage": [
+          1869
+        ],
+        "_primary_query_terminal_state": [
+          6740
+        ]
+      },
+      "unchanged_from_prior_review": true
+    },
+    {
+      "path": "src/trader/sys/service/paper_protection.py",
+      "sha256": "60d9bde8fec2802011bf62d55da2f0a6e876ed6ce1ae5a6a144102ccbd1724ac",
+      "reviewed_function_lines": {
+        "receive_market": [
+          290
+        ],
+        "_run_market": [
+          316
+        ]
+      },
+      "unchanged_from_prior_review": true
+    }
+  ],
+  "assessment": [
+    {
+      "test": "test_terminal_delivery_full_rollback_keeps_cursor_and_operation_debt",
+      "conclusion": "A real SQLite receipt-insert abort preserves the original failure in protection-owner failures, leaves cursor unchanged and no durable receipt. Physically joined MARKET resources retire under the original finally contract. Dropping only the real abort trigger and retrying the original refresh must produce a receipt and advance the cursor; no manual debt clearance or fabricated ACK."
+    },
+    {
+      "test": "test_cancelled_market_observer_keeps_loan_until_real_child_finally",
+      "conclusion": "The actual current child and actual retained MARKET task are captured, with exact owner association and no fabricated handles. External caller cancellation leaves their loan and cursor unacknowledged until original child finally completes. Joining the real tasks requires the same typed revoked error across child exception, retained outcome and owner failure custody; then physical resources are empty while cursor and absent receipt still prove no ACK."
+    },
+    {
+      "test": "test_genuine_receiver_query_uses_one_active_read_and_original_writer_budget",
+      "conclusion": "READY versus HELD now follows the existing prewrite debt/Q-derived expected_pending set rather than a hardcoded HELD result. Fresh census, empty reasons and exact remaining set are separately required. Original active-read/Writer budget, real Q completion, strict money/currentness and durable checks remain unchanged."
+    }
+  ],
+  "old_failure_evidence": {
+    "source": "9c614fce2f3dd4319f690b6e49d44a4327081050",
+    "scope": "Qualifying A supplied by Root",
+    "passed": 276,
+    "failed": 3,
+    "seconds": 557.82,
+    "archive_sha256": "84a5240aad7ebc8662dae83ce7a30fed3414fa42dcd9516dd09b7574d9c40e93",
+    "preserved": true,
+    "not_a_pass_on_new_head": true
+  },
+  "limits": {
+    "reviewer_test_or_runtime_runs": 0,
+    "reviewer_product_or_document_edits": 0,
+    "source_review_only": true,
+    "phase_acceptance": false,
+    "runtime_acceptance": false,
+    "qualification_acceptance": false,
+    "current_full_pre_gate": "Root-owned session 15894; not run or awaited by reviewer and no result inferred.",
+    "open": [
+      "Changed genuine Linux/runtime controls and exact-source gate results",
+      "All Phase5 exit rows, applicable whole-project obligations, mutations and native acceptance",
+      "Final exact merged train qualification, release/deploy and whole-phase closure"
+    ],
+    "prior_scope_exclusions_inherited": "Unrelated pre-existing recorder scripts are not newly reviewed by this two-test delta."
+  }
+}

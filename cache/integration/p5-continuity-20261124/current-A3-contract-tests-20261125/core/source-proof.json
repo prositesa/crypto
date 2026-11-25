@@ -1,0 +1,103 @@
+{
+  "status": "CACHE_THREE_GENUINE_REGRESSION_BODIES_NO_PRODUCT_CHANGE_NO_RUNTIME",
+  "base": "9c614fce2f3dd4319f690b6e49d44a4327081050",
+  "claim": "9cb52ce135fb4ef3f90a5b0b0ef35100c5ad5c4e",
+  "original_failure": {
+    "scope": "P5-REPAIRS-9c614f-A actual276PASS3FAIL/557.82s; all terminal/archive/owned cleanup",
+    "archive": "C:/Users/NSDAA/CRYPTO/.cache/integration/run-logs/P5-REPAIRS-9c614f-A.zip",
+    "archive_sha256": "84a5240aad7ebc8662dae83ce7a30fed3414fa42dcd9516dd09b7574d9c40e93",
+    "rollback_actual_repr": "operations={}, issued={}, failures=[], primary_results={}, market_pending={}; previous assertion failed on issued before later stale debt assertions ran",
+    "cancellation": "DID NOT RAISE outer UNRETIRED_OPERATION_DEBT after real child/loan finally joined",
+    "receiver": "actualREADY versus hardcodedHELD after independent predebt/Q completion checks already passed"
+  },
+  "whole_file_inverse": "Both inverse patches recover exact original9c bytes. Outside the three named function definitions, all source bytes (imports/fixtures/helpers/other tests) are EXACT. All three function argument/return ASTs held; comments only explain measured long single-case lint allowance.",
+  "assertion_delta": {
+    "test_terminal_delivery_full_rollback_keeps_cursor_and_operation_debt": {
+      "signatures": "AST_EXACT",
+      "removed_assertions": [
+        "assert binding.economic.issued",
+        "assert binding.economic.failures"
+      ],
+      "other_original_assertions": "ALL_HELD_WITH_ORIGINAL_MULTIPLICITY",
+      "added_assertions": [
+        "assert before is not None",
+        "assert not await _received_rows(actual)",
+        "assert await _cursor(actual) == before",
+        "assert after is not None",
+        "assert after > before",
+        "assert await _received_rows(actual)",
+        "assert failure.value in protection._owner.failures",
+        "assert failure.value in protection._owner.failures",
+        "assert not protection._owner.pending",
+        "assert not protection._owner.pending",
+        "assert not paper_protection_source.has_pending(case.financial)",
+        "assert not paper_protection_source.has_pending(case.financial)",
+        "assert not binding.economic.operations",
+        "assert not binding.economic.issued",
+        "assert not binding.economic.market_pending",
+        "assert not binding.economic.primary_results",
+        "assert not binding.economic.failures"
+      ]
+    },
+    "test_cancelled_market_observer_keeps_loan_until_real_child_finally": {
+      "signatures": "AST_EXACT",
+      "removed_assertions": [],
+      "other_original_assertions": "ALL_HELD_WITH_ORIGINAL_MULTIPLICITY",
+      "added_assertions": [
+        "assert child is not None",
+        "assert isinstance(outcome, paper_financial_source._EconomicOutcome)",
+        "assert child.done()",
+        "assert not child.cancelled()",
+        "assert isinstance(original_error, paper_financial_source.NativePaperFinancialUnavailableError)",
+        "assert str(original_error) == 'PAPER_DELIVERY_REVOKED_OR_EXPIRED'",
+        "assert outcome.error is original_error",
+        "assert original_error in case.runtime.require_native_protection()._owner.failures",
+        "assert all((task.done() for task in market_tasks))",
+        "assert not await _received_rows(actual)",
+        "assert not binding.economic.operations",
+        "assert not binding.economic.issued",
+        "assert not binding.economic.market_pending",
+        "assert not binding.economic.primary_results",
+        "assert not binding.economic.failures",
+        "assert not case.runtime.require_native_protection()._owner.pending",
+        "assert not paper_protection_source.has_pending(case.financial)",
+        "assert binding.economic is not None",
+        "assert protection._owner.pending[child] is market_task",
+        "assert not child.done()",
+        "assert not child.done()",
+        "assert not market_task.done()"
+      ]
+    },
+    "test_genuine_receiver_query_uses_one_active_read_and_original_writer_budget": {
+      "signatures": "AST_EXACT",
+      "removed_assertions": [
+        "assert terminal.state == 'HELD'"
+      ],
+      "other_original_assertions": "ALL_HELD_WITH_ORIGINAL_MULTIPLICITY",
+      "added_assertions": [
+        "assert terminal.census_fresh",
+        "assert terminal.reasons == ()",
+        "assert terminal.state == ('HELD' if expected_pending else 'READY')"
+      ]
+    }
+  },
+  "rollback_classification": {
+    "obsolete": "Economic issued/failures truthiness and outer UNRETIRED expected closure authenticated stale resource/debt location; current actual loan is physically retired even when terminal delivery FULL rolls back.",
+    "real_contract": "_run_market retains original outcome.error, always calls _retire_market; actual Writer barrier/reaped+installed proof precede Store retirement, resources close, operations/issued/market_pending and primary-results cleanup. Protection._run_market retains original failure then joins stage/barrier before pending removal. _quiesce refuses actual unresolved physical maps/failures, not merely historical protection errors.",
+    "new_behavioral_oracles": "Original actual SQLite ABORT trigger/error unchanged; original cursor/no receipt assertions held; exact original error remains in protection._owner.failures, all actual resource maps/children empty. Trigger removal is the only reset. New real refresh must retry the still-unacknowledged delivery and produce actual durable receipt/cursor advancement; no seeded data/force/fallback acceptance. An actual retry refusal still fails rather than being suppressed.",
+    "retry_contract": "receive_market rejects closed/pending but not historical owner.failures; delivery_receipt reads the durable checkpoint receipt; rollback leaves none, so the original stage lifecycle runs again. New task is not the prior revoked borrower. All original Stage/current/FULL/hash/parent/budget checks remain product-owned and unchanged."
+  },
+  "cancellation_classification": {
+    "obsolete": "Outer context-close UNRETIRED expectation after the very finally/loan-return the test deliberately releases and joins; actual completed child is not live resource debt.",
+    "real_contract": "_observe_market shields retained MARKET task, outer cancellation only revokes phase. receive_market shields exact protection child and joins its finally before lender can return loan. Test holds existing _market_origin only; after releasing, original Source delivery permission refuses revoked operation with PAPER_DELIVERY_REVOKED_OR_EXPIRED; actual child records/rethrows same error and retained market outcome keeps it.",
+    "new_behavioral_oracles": "Capture actual current child at same held callback; require actual pending borrower equals retained market Task, neither done while loan held/cursor unchanged/no receipt. Release gate FIRST in finally, join captured exact market tasks plus any still-present same owned map task, then observer. Original typed child error is asserted, SAME error is in retained outcome+protection failure custody. Child/loan/resource/stage maps then retired, while cursor/no receipt remains unchanged. No child cancellation, clearing/fake flags, swallow-to-pass, fresh Clock/deadline or fake authority.",
+    "limits": "Same FUNCTIONAL_JOURNAL_WAIT_MS entered wait and original product5s/6s. Actual original observer.cancel exactly once; no new task/timer/worker/Clock/query in original held child wrapper."
+  },
+  "receiver_classification": {
+    "obsolete": "HardcodedHELD despite empty independently derived expected_pending and original verified fresh census; READY is now the correct successful all-effects result.",
+    "real_contract": "expected_pending is calculated from BEFORE-write debt rows minus actual committed V2 completions independently derived using original own-H1/Q math and physical audit/outbox rows. finish_primary_stage performs original actual final census, verified state and physical/lifetime checks; READY iff fresh+verified+no remaining+no unknown-working.",
+    "new_oracle": "Require actual census_fresh and no reasons; conditional HELD iff independently computed expected_pending nonempty, else READY; original exact terminal.remaining == expected_pending retained. No after-pending set/completed-index verdict supplies expected IDs. All original active-read exclusivity, actual Writer read budget, strict query/Saved/machine/money/invalid-input and physical cleanup assertions elsewhere byte-held."
+  },
+  "static": "static02 GREEN2 AST/Ruff --no-cache stdin/format/strict mypy against read-only exact9c context; fresh owned canonical cache removed. Frozen-v1/static01 retain actual4Ruff+2typing preparation errors. No product import/runtime/pytest/Docker/native/whole gate by author.",
+  "pending": "Root contextual adoption and changed official tool scope/runtime. Test/text-only source needs no extra independent review per AGENTS; existing productC042391 held, no runtime/phase credit claimed."
+}

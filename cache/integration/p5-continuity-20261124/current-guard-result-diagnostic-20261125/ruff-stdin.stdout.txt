@@ -1,0 +1,23 @@
+print: `print` found
+  --> tests\unit\service\test_native_paper_fill_protection.py:84:9
+   |
+83 |     def emit_guard_result() -> None:
+84 |         print(
+   |         ^^^^^
+85 |             "CURRENT-GUARD-RESULT "
+86 |             + json.dumps(
+   |
+help: Remove `print`
+
+pytest-fixture-finalizer-callback: Use `yield` instead of `request.addfinalizer`
+   --> tests\unit\service\test_native_paper_fill_protection.py:98:5
+    |
+ 97 |     monkeypatch.setattr(Guard, "_run", captured_guard)
+ 98 |     request.addfinalizer(emit_guard_result)
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 99 |     plan = plan_protection
+100 |     submit = source_module.submit_protection
+    |
+
+Found 2 errors.
+No fixes available (1 hidden fix can be enabled with the `--unsafe-fixes` option).

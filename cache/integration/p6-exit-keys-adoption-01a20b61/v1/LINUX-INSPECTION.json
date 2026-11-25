@@ -1,0 +1,55 @@
+{
+  "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P6-EXIT-KEYS-7E80-CONFIG-X86-20261125.zip",
+  "sha256": "967ea237c060bf68527189e51bc8eb149f4b40b6b8d3a04eac1c877d3d6183c7",
+  "unique_CRC_members": 8,
+  "actual_outcomes": {
+    "passed": 185
+  },
+  "deselected": 0,
+  "report_producer": "actual embedded steps.pytest-B.report in original archived summary.json; no separately selected report JSON invented",
+  "receipt": {
+    "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P6-EXIT-KEYS-7E80-CONFIG-X86-20261125",
+    "label": "DIAG-P6-EXIT-KEYS-7E80-CONFIG-X86-20261125",
+    "command": [
+      "scripts/linux_gate.py",
+      "pytest",
+      "--leg",
+      "B",
+      "--label",
+      "DIAG-P6-EXIT-KEYS-7E80-CONFIG-X86-20261125",
+      "--",
+      "tests/unit/config/test_posture_and_phase_gate.py"
+    ],
+    "before": {
+      "utc": "2026-11-25T14:31:43Z",
+      "head": "7e8027726463f8cfb717f46c6bfca2547aa1f293",
+      "tree": "aa01c073f680e0923142e4246b65511b55a68ff1",
+      "detached": true,
+      "status_porcelain": [],
+      "tracked_files": 2893,
+      "tracked_index_sha256": "9de7f7e7aecbfdefe9ed40649e3e96f0a5571f1bdfb7928b36dcd582f48ed9c0"
+    },
+    "after": {
+      "utc": "2026-11-25T14:33:23Z",
+      "head": "7e8027726463f8cfb717f46c6bfca2547aa1f293",
+      "tree": "aa01c073f680e0923142e4246b65511b55a68ff1",
+      "detached": true,
+      "status_porcelain": [],
+      "tracked_files": 2893,
+      "tracked_index_sha256": "9de7f7e7aecbfdefe9ed40649e3e96f0a5571f1bdfb7928b36dcd582f48ed9c0"
+    },
+    "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+    "state": "TERMINAL",
+    "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+    "exit": 0,
+    "result_lines": [
+      "GREEN DIAG-P6-EXIT-KEYS-7E80-CONFIG-X86-20261125: pytest-B"
+    ],
+    "worktree_lock": "locked",
+    "child_pid": 644432
+  },
+  "summary_path_in_archive": "linux-gate/run-0001/summary.json",
+  "actual_source7e802_held": true,
+  "owned_frozen_absent": true,
+  "scope_metadata_erratum": "Wrapper data retains generic WORKFLOW_MECHANICS/incident_head labels; actual fixed command/raw185 report are the complete product config module diagnostic on source7e802, not nativeRoot or oldincident664. Raw artifacts unchanged."
+}

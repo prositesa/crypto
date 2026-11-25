@@ -1,0 +1,113 @@
+{
+  "kind": "INACTIVE_TWO_ENTRY_OPS_CLONES_AUTHORING_RECEIPT",
+  "status": "STAGED_UNRUN_WAIT_ALL4_GREEN_MERGE_VALID_CANONICAL_CUSTODY_AND_OP_REVIEW",
+  "observed_local_utc": "2026-11-25T14:16:06.628632+00:00",
+  "files": [
+    {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\integration\\recorder-health-refresh-20261125\\operations-return\\prepare_continuity_metadata.py",
+      "bytes": 20057,
+      "sha256": "4d579ed81c875b0f710c19674b14fb2501cbed99a6258ace0e10b5637ad6de21",
+      "AST_compile_without_execution": 0,
+      "name_import_check": 0,
+      "format": 0,
+      "format_check": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\integration\\recorder-health-refresh-20261125\\operations-return\\activate_continuity_metadata.py",
+      "bytes": 17268,
+      "sha256": "c1561b1dfc6d3c02d847f71f285b0a7c3c163695c13a2ecb32b3d4277abc9abc",
+      "AST_compile_without_execution": 0,
+      "name_import_check": 0,
+      "format": 0,
+      "format_check": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    }
+  ],
+  "source_head": "6baca9d381f7fab84c01155a2812d312f51a47c0",
+  "base": "62abd01b8104471fefcca1ac868e94a366d389b4",
+  "source_review": "Root-reported closedsource8e96prefix; preparer still requires actual canonical report path+fullSHA+head/CLOSED0/findings[] at execution.",
+  "actual_qualification_availability": [
+    {
+      "label": "QUAL-CONTINUITY-6BACA-X86-A-20261125",
+      "result_binding": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\QUAL-CONTINUITY-6BACA-X86-A-20261125\\result.json",
+        "bytes": 1712,
+        "sha256": "29f8338c03a1acb505558c77442c1234875ca63fcb02c6eaf971e296f1e503b3"
+      },
+      "actual_status": "GREEN",
+      "actual_head": "6baca9d381f7fab84c01155a2812d312f51a47c0",
+      "actual_exit": 0,
+      "actual_identity": "PROVEN_CLEAN_AND_UNCHANGED",
+      "actual_worktree_removed": true,
+      "recorded_archive_sha256": "0e9c574147bf482de9e867f5a6f2641e93c3bc7478a187477da84c2ee2188e07",
+      "meaning": "Availability observation only, not invocation of candidate preparer or requalification."
+    },
+    {
+      "label": "QUAL-CONTINUITY-6BACA-X86-B-20261125",
+      "result_binding": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\QUAL-CONTINUITY-6BACA-X86-B-20261125\\result.json",
+        "bytes": 1852,
+        "sha256": "e1743e07ca912a4a006f26e54ffde38908850f909cd8ddf02f1dc03885845014"
+      },
+      "actual_status": "GREEN",
+      "actual_head": "6baca9d381f7fab84c01155a2812d312f51a47c0",
+      "actual_exit": 0,
+      "actual_identity": "PROVEN_CLEAN_AND_UNCHANGED",
+      "actual_worktree_removed": true,
+      "recorded_archive_sha256": "09134d4e0065db82f4cbc69e017291202e221ee43f60fed98e7795f42db95560",
+      "meaning": "Availability observation only, not invocation of candidate preparer or requalification."
+    },
+    {
+      "label": "QUAL-CONTINUITY-6BACA-NATIVE-A-20261125",
+      "result_binding": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\QUAL-CONTINUITY-6BACA-NATIVE-A-20261125\\result.json",
+        "bytes": 1782,
+        "sha256": "f0cd91e0f31822ee68588a1f9808627a972f7eba15b6192dd3425bbf8ac73967"
+      },
+      "actual_status": "GREEN",
+      "actual_head": "6baca9d381f7fab84c01155a2812d312f51a47c0",
+      "actual_exit": 0,
+      "actual_identity": "PROVEN_CLEAN_AND_UNCHANGED",
+      "actual_worktree_removed": true,
+      "recorded_archive_sha256": "85fc7020d7451e8b92d5dc1576e3ebc14ed818fbe2e7f955f964b5021f573dcc",
+      "meaning": "Availability observation only, not invocation of candidate preparer or requalification."
+    },
+    {
+      "label": "QUAL-CONTINUITY-6BACA-NATIVE-B-20261125",
+      "status": "MISSING_NO_PASS_INFERRED"
+    }
+  ],
+  "no_candidate_preparer_or_activator_execution": true,
+  "no_SSH_source_prodtest_deploy_or_sync": true,
+  "no_active_or_canonical_writes": true,
+  "source_custody_contract": {
+    "original_engine": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\scripts\\sync_state.py",
+      "bytes": 155278,
+      "sha256": "3e8c85a88a46addb1671972b2d8a698e30fab47166196ae8c44b9c8751b3ba73"
+    },
+    "original_guard": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\sync-router\\public_release_receipts.py",
+      "bytes": 6264,
+      "sha256": "87b441af6ebd1d10871da2e8418c1a9669d2426fe9fd57f7dce6fb78b184ea17"
+    },
+    "manifest_src_support": "repo/cache/wf paths only; no Entry source-head/blob materializer",
+    "linked_context": "make_context707-715 resolves linked checkout back to original canonical repo",
+    "guard_requirements": "canonicalmain+cleantrackedstatus+qualified/mergedancestry+docs-onlypostqualificationdelta+actualcanonicalpayloadSHA",
+    "resolution": "No materializer/origin/alternate guard added. Root resolves ownership through ordinary preserving Git coordination; clones refuse before candidate/activewrites if current custody or anyactualGREEN input is absent. No stash/reset/unownedcopy or safe.directory changes."
+  },
+  "preserved_control_shape": [
+    "Unchanged official source paths deploy/router/venues.py and tape_recorder.py,12payloadcatalogue with2new/10held.",
+    "Only guard CONFIG maychange; allotherguardAST including canonical custody/qualification/CRC checks must remainidentical.",
+    "Only2manifestentries selected in originalvenues,tape order;19othersheld; helper6e6/start685b/restart34b uncopied.",
+    "Preparer validatesactual4results/receipts/archives+CRC/cleanremovedfrozen/currentC0/merge before anycandidatewrites. No fabricatedstatus/label/result.",
+    "Activation rechecks exactboundactualevidence/currentpins undernormalheldlock; captures current cheap14-role owner/source packet underthatlock,12preserved+Tape/Venues transitions, freshTape PID/birth/FD-FLOCK; never84.",
+    "Cheap reader reuses original12helpers ASTunchanged and onlyclosed14sourcepaths/knownPIDs/resources; no environment/provider/census/funding/archiveinventory reads.",
+    "Original35sremote/kill2/60shost ownercapture,60slocalevidencehelper and originaldispatcher/restartbounds held; no timeoutincrease or retryloop.",
+    "Original restarters/dispatcher execute once underoriginalsharedlock onlyafterfuturegrant; globalexit/per-entryfailures preserved; no noop/force/oldr41replay/manualfetch."
+  ],
+  "static_scope": "AST/compile-without-execution, Ruffname/import checks and formatting only; not fullproductpregate/runtime/qualification."
+}

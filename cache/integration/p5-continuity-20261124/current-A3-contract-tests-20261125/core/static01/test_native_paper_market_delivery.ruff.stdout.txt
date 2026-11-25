@@ -1,0 +1,60 @@
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+    --> tests\unit\service\test_native_paper_market_delivery.py:1593:13
+     |
+1591 |             )
+1592 |             after = await _cursor(actual)
+1593 |             assert after is not None and after > before
+     |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1594 |             assert await _received_rows(actual)
+1595 |             assert failure.value in protection._owner.failures
+     |
+help: Break down assertion into multiple parts
+     |
+1592 |             after = await _cursor(actual)
+     -             assert after is not None and after > before
+1593 +             assert after is not None
+1594 +             assert after > before
+1595 |             assert await _received_rows(actual)
+     |
+
+too-many-statements: Too many statements (73 > 50)
+    --> tests\unit\service\test_native_paper_market_delivery.py:1602:5
+     |
+1602 | def test_cancelled_market_observer_keeps_loan_until_real_child_finally(
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1603 |     initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch, crossing_peer: _CrossingPeer
+1604 | ) -> None:
+     |
+
+too-many-statements: Too many statements (71 > 50)
+    --> tests\unit\service\test_native_paper_market_delivery.py:1605:15
+     |
+1603 |     initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch, crossing_peer: _CrossingPeer
+1604 | ) -> None:
+1605 |     async def run() -> None:
+     |               ^^^
+1606 |         entered, release = asyncio.Event(), asyncio.Event()
+1607 |         original = paper_protection_source._market_origin
+     |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+    --> tests\unit\service\test_native_paper_market_delivery.py:1675:13
+     |
+1673 |             assert not isinstance(outcome, BaseException)
+1674 |             (child,) = children
+1675 |             assert child.done() and not child.cancelled()
+     |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1676 |             original_error = child.exception()
+1677 |             assert isinstance(
+     |
+help: Break down assertion into multiple parts
+     |
+1674 |             (child,) = children
+     -             assert child.done() and not child.cancelled()
+1675 +             assert child.done()
+1676 +             assert not child.cancelled()
+1677 |             original_error = child.exception()
+     |
+
+Found 4 errors.
+[*] 2 fixable with the `--fix` option.

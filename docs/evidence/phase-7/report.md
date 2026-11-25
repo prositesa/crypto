@@ -50,10 +50,28 @@ speed claim is made. A subsequent contract audit identified a private own-seal
 reparse after public validation. R13's old code passes durable/recovery/corrupt-byte
 checks, then intentionally fails at cost3vs1 (RED archive `61eb7afe`). Packet
 `6940cc40` prepares only one production assignment and its causal test. P6 grants
-that exact hunk at e6da in `3ff360f2`; source adoption/after/mutant remain in progress.
+that exact hunk at e6da in `3ff360f2`. Actual candidate `bb06d5ba` has only the
+leased assignment and new exactc37 test; static and original full bounded PG
+are GREEN0, selecting literal B31/A1. Its original x86 AFTER diagnostic passed2
+with clean unchanged source/index, archived `0c0ca92f`/8CRC members and removed
+owned freeze; Root parent `694a7bae` verifies the result. The same-environment
+old-line mutant and SAME integrated review remain in progress. A descriptive
+`never_merge:true` copied into the raw AFTER wrapper is corrected by an explicit
+hash-bound erratum; the raw result/receipt/archive are preserved. NEVER-MERGE
+applies to the old proposal branch and counterfactual variant, not this candidate.
 All real fsync, strict ingress/recovery, FD, ownership, Clock and error guards stay.
+No timing gain or current qualifying acceptance follows from this diagnostic.
 
-P6's coherent carrier `5cdea2ae`/CODE83473 includes actual P5 projection corrections,
+Read-only intersection audit `82a519b1`/ZIP5b920431/5CRC members proves B31 reaches
+all HYG8: six producers through the original architecture scan and two tests
+through service. All eight before pins, seven causal ASTs and the hygiene rule
+remain held from the measured failure. The prepared owner packet is unadopted;
+P7 has no write lease. A1 has no direct HYG8 intersection and cannot replace B.
+The scoped canonical qualifications search found no bb06/e6da/A730 result/source
+record. R6b's36 known inputs are mode/blob-held to bb06, but its exact A730 binding
+and current qualifying B/requiredA still require real contextual completion.
+
+The earlier P6 coherent carrier `5cdea2ae`/CODE83473 includes actual P5 projection corrections,
 the returned account changes and current verified-build bootstrap references.
 Full normal static on `f810e5d8` is GREEN0/Mypy670/fence0 and selects B180/A141;
 its same scoped actual context review `85860e4d` is closed0. The prepared

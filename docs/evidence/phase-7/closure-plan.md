@@ -176,9 +176,19 @@ followed automatically while other ready work continues; it is not a stop reques
    byte corruption is rejected. Archive61eb7afe is RED and remains so. Prepared
    packet6940cc40/ZIP98344cfc60 has one production assignment hunk and a genuine
    test, with private bound1656/387 below524288 and public normalization retained.
-   P6 release3ff360f2 grants only that assignment on exacte6da23e769; adoption and
-   after/mutant qualification proceed under the existing writer. No IO, Domain,
-   Clock, other private method or3s target waiver is authorized.
+   P6 release3ff360f2 grants only that assignment on exacte6da23e769. Actualbb06
+   adopts source2 only, with static/original boundedPG0 selecting B31/A1. AFTER
+   x86 DIAG2PASS/archive0c0ca92f8CRC/parent694a7bae proves clean unchanged source
+   and owned frozen cleanup. The same-environment old-line mutant and SAME review
+   are in progress; no qualifying or timing claim. A hash-bound erratum corrects
+   copied descriptive NEVER-MERGE metadata in the preserved raw AFTER wrapper;
+   only the old proposal branch and counterfactual variant are NEVER-MERGE.
+   Audit82a519b1/ZIP5b9204315CRC proves B31 intersects HYG8; all8before pins and
+   seven causal ASTs are held, so the prepared owner adoption/release is needed
+   before that original affected run. A1 does not replace B. R6b's36 knowninputs
+   remain mode/blob-held tobb06, but actual contextual binding/current qualifying
+   B+requiredA are open. No IO, Domain, Clock, other private method or3s target
+   waiver is authorized.
    Real900s
    TTL source proposalb5f10085/parent4775133f was explicitly released and
    contextually adopted at actual24aff872 from5f after claim/sync. Actual

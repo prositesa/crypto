@@ -1,0 +1,43 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P5-GUARD-ea5e6f-NB",
+ "label": "DIAG-P5-GUARD-ea5e6f-NB",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--target",
+  "test3",
+  "--leg",
+  "B",
+  "--label",
+  "DIAG-P5-GUARD-ea5e6f-NB",
+  "--",
+  "tests/unit/service/test_native_paper_fill_protection.py::test_delayed_fill_reaches_durable_cover_or_flat"
+ ],
+ "before": {
+  "utc": "2026-11-25T13:07:14Z",
+  "head": "ea5e6f0fbee8b991d123dbf9c82956c27e7eacb1",
+  "tree": "09b91df138697bc0eef1c83b1af2bdc1f95f1059",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2707,
+  "tracked_index_sha256": "b24938f6380ebce04dc6d608da54ce26d8691e4e915046d103b459be3e01ade3"
+ },
+ "after": {
+  "utc": "2026-11-25T13:09:57Z",
+  "head": "ea5e6f0fbee8b991d123dbf9c82956c27e7eacb1",
+  "tree": "09b91df138697bc0eef1c83b1af2bdc1f95f1059",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2707,
+  "tracked_index_sha256": "b24938f6380ebce04dc6d608da54ce26d8691e4e915046d103b459be3e01ade3"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 1,
+ "result_lines": [
+  "RED DIAG-P5-GUARD-ea5e6f-NB: router pytest-B: 2 strict finding(s); pytest-B {'failed': 1}; .cache/linux-gate/DIAG-P5-GUARD-ea5e6f-NB/run-0001; target test3 (trader-test3 at root@172.31.0.5)"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 328404
+}

@@ -1,0 +1,163 @@
+{
+  "archive": {
+    "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P7-B6-WORKER-CWD-A24-X86-20261125.zip",
+    "sha256": "5f38ce28249694b582e9d9201902cd78c588283743a27f69f571ce2d559dc486",
+    "members": [
+      "workflow/COMMAND.json",
+      "workflow/docker.stderr.txt",
+      "workflow/docker.stdout.txt",
+      "workflow/OWNED_DOCKER.json",
+      "workflow/RESULT.json",
+      "linux-gate/receipt.json",
+      "linux-gate/run-0001/pytest-B.log",
+      "linux-gate/run-0001/summary.json",
+      "receipts/DIAG-P7-B6-WORKER-CWD-A24-X86-20261125.json",
+      "receipts/DIAG-P7-B6-WORKER-CWD-A24-X86-20261125.stderr.txt",
+      "receipts/DIAG-P7-B6-WORKER-CWD-A24-X86-20261125.stdout.txt"
+    ],
+    "actual_gate_leaves": [
+      "linux-gate/receipt.json",
+      "linux-gate/run-0001/pytest-B.log",
+      "linux-gate/run-0001/summary.json"
+    ],
+    "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\DIAG-P7-B6-WORKER-CWD-A24-X86-20261125.json"
+  },
+  "members": {
+    "workflow/COMMAND.json": {
+      "bytes": 1602,
+      "sha256": "e9b8742be45a2245793d154ef2bc15736ac0cc2852264b05be5c40950ebd2730"
+    },
+    "workflow/docker.stderr.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "workflow/docker.stdout.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "workflow/OWNED_DOCKER.json": {
+      "bytes": 167,
+      "sha256": "6b78c3e5e7cdae80a63d5470a9e091bd3316bdc80149bc5a21f1c33ce2bde856"
+    },
+    "workflow/RESULT.json": {
+      "bytes": 1876,
+      "sha256": "d1fbf8b7481e2db8818f70e427ded86777ebf9ad12f766d79070a0a51b9e2796"
+    },
+    "linux-gate/receipt.json": {
+      "bytes": 1286,
+      "sha256": "8a139c1365f72539cd2e7f87d8f208ecfb9ef750d59ca3a85836d061b3bd920f"
+    },
+    "linux-gate/run-0001/pytest-B.log": {
+      "bytes": 1007,
+      "sha256": "4b55b69c1b6d985a7ef7e84b353c7c8c912a7c0f7467ca3135d4a2163f803561"
+    },
+    "linux-gate/run-0001/summary.json": {
+      "bytes": 799,
+      "sha256": "82531f97b29d8a173fdf31c06c616ba3f0a74524c129cddd8510bb57c912794c"
+    },
+    "receipts/DIAG-P7-B6-WORKER-CWD-A24-X86-20261125.json": {
+      "bytes": 1286,
+      "sha256": "8a139c1365f72539cd2e7f87d8f208ecfb9ef750d59ca3a85836d061b3bd920f"
+    },
+    "receipts/DIAG-P7-B6-WORKER-CWD-A24-X86-20261125.stderr.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "receipts/DIAG-P7-B6-WORKER-CWD-A24-X86-20261125.stdout.txt": {
+      "bytes": 1063,
+      "sha256": "8945bf18741e042954d045f7bada0b47c0ef883d5f1e3cb23938074413226202"
+    }
+  },
+  "raw_summary": {
+    "label": "DIAG-P7-B6-WORKER-CWD-A24-X86-20261125",
+    "head": "a24cc8f3db8def1c113cc9bd988cc8fd99e5b1e0",
+    "verdict": "GREEN",
+    "findings": [],
+    "started_utc": "2026-11-25T13:03:33.604840+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 103992,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 81.5,
+        "tail": "{\"files\": 2893, \"directories\": 213, \"skipped\": 0}",
+        "files": 2893,
+        "directories": 213,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 2.2,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 0,
+        "seconds": 2.9,
+        "tail": "",
+        "report": {
+          "exit_status": 0,
+          "outcomes": {
+            "passed": 3
+          },
+          "deselected": 0,
+          "failures": [],
+          "skips": {},
+          "skip_ids": {}
+        }
+      }
+    }
+  },
+  "raw_receipt": {
+    "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P7-B6-WORKER-CWD-A24-X86-20261125",
+    "label": "DIAG-P7-B6-WORKER-CWD-A24-X86-20261125",
+    "command": [
+      "scripts/linux_gate.py",
+      "pytest",
+      "--leg",
+      "B",
+      "--label",
+      "DIAG-P7-B6-WORKER-CWD-A24-X86-20261125",
+      "--",
+      "-c",
+      "/work/pyproject.toml",
+      "-s",
+      "tests/unit/deploy/test_brain_b6_worker_cwd.py"
+    ],
+    "before": {
+      "utc": "2026-11-25T13:03:16Z",
+      "head": "a24cc8f3db8def1c113cc9bd988cc8fd99e5b1e0",
+      "tree": "e1347401745ffff47ca815514581af505c1c5954",
+      "detached": true,
+      "status_porcelain": [],
+      "tracked_files": 2892,
+      "tracked_index_sha256": "ec5acfc0907559b26b9e78600daabc57b3437dc505f4720159b3f21d4c90e09e"
+    },
+    "after": {
+      "utc": "2026-11-25T13:05:00Z",
+      "head": "a24cc8f3db8def1c113cc9bd988cc8fd99e5b1e0",
+      "tree": "e1347401745ffff47ca815514581af505c1c5954",
+      "detached": true,
+      "status_porcelain": [],
+      "tracked_files": 2892,
+      "tracked_index_sha256": "ec5acfc0907559b26b9e78600daabc57b3437dc505f4720159b3f21d4c90e09e"
+    },
+    "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+    "state": "TERMINAL",
+    "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+    "exit": 0,
+    "result_lines": [
+      "GREEN DIAG-P7-B6-WORKER-CWD-A24-X86-20261125: pytest-B"
+    ],
+    "worktree_lock": "locked",
+    "child_pid": 16080
+  },
+  "cleanup": {
+    "owned_frozen_removed": true,
+    "owned_docker": [],
+    "archive_sha256": "5f38ce28249694b582e9d9201902cd78c588283743a27f69f571ce2d559dc486",
+    "no_native_or_held_case_cleanup": true
+  },
+  "only_ordinary_UID1000_CWD_boundary": true,
+  "native_or_whole_qualification": false
+}

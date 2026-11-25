@@ -1,0 +1,42 @@
+{
+  "status": "SOURCE_PROVEN_CONTROL_FRESHNESS_GAP_RETAIN_ACTIVE_INPUT_UNCHANGED",
+  "source_sha256": "9f93d6dec7119ad0adcaa6f00220e5bbec177a182406c8122c575b8afdcd2ba1",
+  "actual_source_lines": [
+    {
+      "line": 294,
+      "text": "                owner.active()"
+    },
+    {
+      "line": 299,
+      "text": "        owner.active()"
+    },
+    {
+      "line": 300,
+      "text": "        progress = subject.NamespaceProgress()"
+    },
+    {
+      "line": 301,
+      "text": "        observer = SyscallProfile(str(subject.__file__), ids)"
+    },
+    {
+      "line": 302,
+      "text": "        old_profile = sys.getprofile()"
+    },
+    {
+      "line": 305,
+      "text": "        start = ns()"
+    },
+    {
+      "line": 306,
+      "text": "        os.timerfd_settime_ns(owner.timer, initial=NAMESPACE_NS, interval=0)"
+    }
+  ],
+  "old_boundary": "owner.active(); progress/observer/profile-state setup; start=ns(); timerfd_settime2",
+  "proposed_future_boundary": "progress/observer/profile-state setup; start=ns(); owner.active(); timerfd_settime2",
+  "effect": "Move the SAME originalfast call to after metadata setup and directly before rearm; real2s/30s/subject91 unchanged. Future wall window includes this finalguard, declare boundary difference.",
+  "actual_setup_duration": "NOT_INSTRUMENTED_UNKNOWN",
+  "actual_30_to_2_frontier_age": "NOT_INSTRUMENTED_UNKNOWN",
+  "available_measurement": "wall_ns includes profiled remove_entries window; originalGate run seconds includes fixture/preflight/window/postread/teardown, not standalone unprofiled algorithm timing. Do not subtract to attribute.",
+  "active_frozen_input_changed": false,
+  "no_new_runtime_or_candidate_or_target": true
+}

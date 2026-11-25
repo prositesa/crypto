@@ -1,0 +1,89 @@
+{
+  "format": "p7.e919773.fixed-public-custody-read-preparation.v1",
+  "state": "PREPARED_ONLY_SAME_CONTEXT_REVIEW_AND_FRESH_ROOT_ONE_REQUIRED_NO_READ",
+  "head": "e9193b3aa05e3ac92cb2c5996b29f3cded987c67",
+  "tree": "c08ab20cdc1a8afe336ac069735cddf2f414b6b2",
+  "case": "DIAG-P7-SIGNIN-TTL-E9193B3-TEST2-20261125",
+  "run": "DIAG-P7-SIGNIN-TTL-E9193B3-TEST2-20261125--role-77371db3c3972199d4e9775df026f5a7",
+  "dev": 27,
+  "ino": 36966953,
+  "source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P7-SIGNIN-TTL-E9193B3-TEST2-20261125",
+  "tool_source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\READ-P7-SAMECHECK-53273BD-TEST2-20261125",
+  "tool_head": "53273bd3d0af12ccabe84f97cc61ba5d7d422948",
+  "tool_tree": "c56eb8f64f5e40954e3f14e78a85e764bda7795f",
+  "tool_gate_sha256": "5861c7f2d0528943258f99a015deb18ed8f0c94f1a08a4d5d1fc2f47737f8d96",
+  "original_samecheck_producer_literal_sha256": "120ca1c079dcd74845af41beb638470f9617c87ae2293ffaecf00313c86bf66a",
+  "samecheck_P2_admission_C0_sha256": "689d9d324e33772e875b393f6f70b2734ceae1a401df41912f99841d2f9640da",
+  "namespace_source_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\p7-test2-ttl-disposition-samecheck-5327-20261125\\original_namespace_source.txt",
+  "namespace_source_sha256": "b7519fe93791142f15030c8dac57ca589a842decf7725d8e305e118bc2cfca84",
+  "native_program_sha256": "f0f2f7a615416ebc13d9828356c0f320fc5b2645aac874d7ec71cd6b700cca6a",
+  "native_program_bytes": 31899,
+  "original_fixed_source_transport_limit": 32000,
+  "source_transport_limit_unchanged": true,
+  "compressed_fixed_command_bytes": 11235,
+  "failed_result_sha256": "a470dcdf51c140c94a576471506fdb44cec4c0fe886b17e0a54b7062bb0aac62",
+  "creation_record_sha256": "b6d6a7f711b93cbb507b30086dc64023fa08c839d10e13f27c97c0f37c1bbe12",
+  "incident_source_guard_sha256": "f22f87c8bdb63c476eb82810924117d5055e67af37240bf0a81da1cbf296de22",
+  "cleanup_log_sha256": "ebfccf7b65ea3905f3df696ee1db59662fbda9a1672c330053cde364275ad0de",
+  "files": {
+    "capture_once.py": "df7eb6a3f91bfc43eba6b4e9dcafd399f7e2a8b5bfb9531da205b65c32b9d1f1",
+    "native_readonly_probe.py": "f3fcfa70f61f558c762efb22d7337b6a727973ca10c614349f0d765644cf0429"
+  },
+  "native_functions_AST_held": 18,
+  "only_native_semantic_literal_changes": [
+    "RUN",
+    "HEAD"
+  ],
+  "static": "AST/Ruff/format/normal strict Mypy GREEN2, no import/test execution",
+  "first_static_RED_preserved": "STATIC_FIRST_RUFF.json: long new bindings/unused inherited INP comment/TRY301 moved to small host type-check helper; no rule waiver",
+  "one_original_SAMEcheck_then_one_fixed_public_read": true,
+  "deadlines": {
+    "check_QUICK_s": 120,
+    "native_read_timer_ns": 2000000000,
+    "host_read_timeout_s": 15,
+    "not_a_native_case_or_TTL_budget": true
+  },
+  "schema": "Exact existing fixed public record/proc numeric schemas and real pidfd/FD/name/UID/mode/no-follow rechecks unchanged; actual SAME-check witness saved separately unmodified, no ownership classification",
+  "source73_control_reuse": {
+    "retained_source_only_proof": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\p7-ttl-source3-readiness-20261125\\CHANGED_INPUT_APPLICABILITY.json",
+    "sha256": "468914760fd088db0830a9e1d79779291b74815f7d11008699914542713f0236",
+    "original_required_rows": 73,
+    "current_e919_source_guard_sha256": "f22f87c8bdb63c476eb82810924117d5055e67af37240bf0a81da1cbf296de22",
+    "current_e919_pack_inputs": {
+      "binding_sha256": "0c504491b672816b30588ba860df69d380cc51c3e8b70adb7ddae2f764fb36f3",
+      "source_pack_sha256": "1cdab3f6d867b1aaf9ede4768128a6da311fc2259678a160876ed533f52499b1",
+      "payload_pack_sha256": "ccf6dbfab7ba0b5f2547ee6fa1f4636184ef696320a5311647e68ee03c449009",
+      "source_files": 2890,
+      "sidecar_files": 14,
+      "head": "e9193b3aa05e3ac92cb2c5996b29f3cded987c67",
+      "source_sha256": "edacb20384053def0fda704e5f9a9f677fc7a1c56b2fdd1dac33560d707c1dca",
+      "root_control_source": {
+        "linux_gate.py": "133d7f7dafd29374e51dd48941449ae5c1f112a6a832c2e9aedb75d275cc6702",
+        "linux_si9_root_control.py": "0c831813e80164bc5ba0a127c0c1d6ba6ec6011d3721660c366ce28a2149b566"
+      },
+      "current_producer": {
+        "format": "linux-gate.release-native-inputs.v1",
+        "native_bundle": "UNBUILT_UNOBSERVED",
+        "tree": "c08ab20cdc1a8afe336ac069735cddf2f414b6b2"
+      }
+    },
+    "no_list_map_pack_or_census_regenerated": true,
+    "source_context_only_not_old_target_facts": true
+  },
+  "generic91fe_reference_only": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\p7-test2-namespace-cost-repair-20261125\\candidate-r1\\namespace_mechanics.py",
+    "sha256": "91fe33760a78b36754f558f4b5f21259924eba0657d59a3ecdfb6ff004ebdd13",
+    "SAME_review": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\p7-test2-namespace-cost-repair-20261125\\candidate-r1\\independent-workflow-review.json",
+    "SAME_review_sha256": "076fd15a716482203bdc9930356df5e2321e734d0b84f0f3258482b7ea36e9aa",
+    "mechanics_only_no_current_facts_or_permission": true,
+    "not_transported_or_called_by_read": true,
+    "no_disposition_body_prepared": true
+  },
+  "fresh_current_facts": "UNKNOWN_UNTIL_THIS_CURRENT_RUN_READ",
+  "not_current_absence_or_cleanup_or_DATA_restore": true,
+  "disposition_code": "NOT_PREPARED; requires actual new773 public facts then original reviewed guards plus separate fresh Root decision",
+  "old_case_PID_DATA_ACK_decision_facts_copied": false,
+  "native_or_target_call_executed": false,
+  "review_grant": "Root routes this manifest to SAME existing integrated reviewer; writer does not spawn another reviewer",
+  "Root_next_e919_actual_outputs": "UNTOUCHED"
+}

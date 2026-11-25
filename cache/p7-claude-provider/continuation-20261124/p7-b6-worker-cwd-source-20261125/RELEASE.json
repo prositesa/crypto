@@ -1,0 +1,36 @@
+{
+  "status": "EXCLUSIVE_SOURCE_ONLY_RELEASE3",
+  "owner": "Root P6 Codex01a20b61/win-naji",
+  "grantee": "Root P7 same sole named worker writer after explicit claim",
+  "base": "5dd9b156a62c0e624ffef0687a38d1f55cf83f0c",
+  "prior_P7_source": "e9193b3aa05e3ac92cb2c5996b29f3cded987c67",
+  "before2": {
+    "tests/unit/deploy/test_brain_spawn_helper.py": {
+      "sha256": "3c29d843d83d5e1c83fd9e933c2c21f139e863c0f77c17ea811b8e5834d19a66",
+      "blob": "ceebeb7adda8199b9953fe1b4c391c76421d6d43",
+      "equal_e919": true
+    },
+    "scripts/linux_si9_root_control.py": {
+      "sha256": "0c831813e80164bc5ba0a127c0c1d6ba6ec6011d3721660c366ce28a2149b566",
+      "blob": "f45ba15cfdb921eeeb7dde65a573064fede48789",
+      "equal_e919": true
+    }
+  },
+  "new_path": "tests/unit/deploy/test_brain_b6_worker_cwd.py",
+  "new_path_absent": true,
+  "no_active_P6_writer_on_released3": true,
+  "scope": [
+    "test_brain_spawn_helper.py::_b6_worker only os.chdir slash afterdrop beforeguard/audit",
+    "linux_si9_root_control.py::B6_FIXTURE_SHA256 literal only",
+    "NEW test_brain_b6_worker_cwd.py real Linux cwd/UID audit regression"
+  ],
+  "preserve": [
+    "all otherfixturebodies/hashconsumers guarded",
+    "no chmod/chown/caps/security weakening",
+    "Rootclock/TTL900/idle600/frame30/cancel30/TERM5 unchanged",
+    "claim commit push terminal normal sync before source",
+    "SAME source review actualLinux/originalworkflow then explicitRETURN3"
+  ],
+  "runtime_or_target_grant": false,
+  "P7_actual_new_Permission13_not_old737_cause": "separate source evidence; no P6 orold737 cause attribution"
+}

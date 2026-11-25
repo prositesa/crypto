@@ -1,0 +1,209 @@
+{
+  "status": "ONE_NEVER_MERGE_INVERSE_CAUSALLY_KILLED_EXPECTED_RAW_RED",
+  "archive": {
+    "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P7-B6-WORKER-CWD-INVERSE-FD9-X86-20261125.zip",
+    "sha256": "fd47f77af4b26ab9c20315c67f0b3aab9fcd5ff985b62ca9cf71fb98a1a0a62c",
+    "members": [
+      "workflow/COMMAND.json",
+      "workflow/docker.stderr.txt",
+      "workflow/docker.stdout.txt",
+      "workflow/OWNED_DOCKER.json",
+      "workflow/RESULT.json",
+      "linux-gate/receipt.json",
+      "linux-gate/run-0001/pytest-B.log",
+      "linux-gate/run-0001/summary.json",
+      "receipts/DIAG-P7-B6-WORKER-CWD-INVERSE-FD9-X86-20261125.json",
+      "receipts/DIAG-P7-B6-WORKER-CWD-INVERSE-FD9-X86-20261125.stderr.txt",
+      "receipts/DIAG-P7-B6-WORKER-CWD-INVERSE-FD9-X86-20261125.stdout.txt"
+    ],
+    "actual_gate_leaves": [
+      "linux-gate/receipt.json",
+      "linux-gate/run-0001/pytest-B.log",
+      "linux-gate/run-0001/summary.json"
+    ],
+    "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\DIAG-P7-B6-WORKER-CWD-INVERSE-FD9-X86-20261125.json"
+  },
+  "members": {
+    "workflow/COMMAND.json": {
+      "bytes": 1647,
+      "sha256": "a348f41fbaa0ef28550827dfe91a7b5ef7a6bc906b1ccb180db5b8d8bb107436"
+    },
+    "workflow/docker.stderr.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "workflow/docker.stdout.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "workflow/OWNED_DOCKER.json": {
+      "bytes": 175,
+      "sha256": "358ae43ed88732219f0d6402d63b6c505e5b8dc1903d1450d2eecfe580185dcb"
+    },
+    "workflow/RESULT.json": {
+      "bytes": 1929,
+      "sha256": "9f0762903488349c7a24c2ae53fa3cb8142f23595567e8c0d7ada974432d32f6"
+    },
+    "linux-gate/receipt.json": {
+      "bytes": 1331,
+      "sha256": "d3152bdaee895e4e4b4f0bca36fc449827fe42574f4e951587a45b2a0104e52e"
+    },
+    "linux-gate/run-0001/pytest-B.log": {
+      "bytes": 5221,
+      "sha256": "62070f6b0ff569f1a29118cddde0b36cd6dfe915b14ce2ebeaa58b031d31a04e"
+    },
+    "linux-gate/run-0001/summary.json": {
+      "bytes": 2659,
+      "sha256": "b6450b7640eb9ddfe734bf49cffb0816371be99bb9449a8dd065043937f166ad"
+    },
+    "receipts/DIAG-P7-B6-WORKER-CWD-INVERSE-FD9-X86-20261125.json": {
+      "bytes": 1331,
+      "sha256": "d3152bdaee895e4e4b4f0bca36fc449827fe42574f4e951587a45b2a0104e52e"
+    },
+    "receipts/DIAG-P7-B6-WORKER-CWD-INVERSE-FD9-X86-20261125.stderr.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "receipts/DIAG-P7-B6-WORKER-CWD-INVERSE-FD9-X86-20261125.stdout.txt": {
+      "bytes": 5796,
+      "sha256": "31ab62b269241ce4a67700b4c261d919c582efe1cf2c2768506c485b6925c13f"
+    }
+  },
+  "raw_summary": {
+    "label": "DIAG-P7-B6-WORKER-CWD-INVERSE-FD9-X86-20261125",
+    "head": "fd9b3f18bfb9e84ee78156741753b57f063bf77c",
+    "verdict": "RED",
+    "findings": [
+      "step pytest-B failed with exit 1",
+      "step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+      "failed: tests/unit/deploy/test_brain_b6_worker_cwd.py::test_actual_worker_leaves_unreadable_cwd_before_original_guard[attestd]",
+      "failed: tests/unit/deploy/test_brain_b6_worker_cwd.py::test_actual_worker_leaves_unreadable_cwd_before_original_guard[runner]",
+      "failed: tests/unit/deploy/test_brain_b6_worker_cwd.py::test_refused_cwd_reset_stays_nonzero_before_guard_or_audit"
+    ],
+    "started_utc": "2026-11-25T13:06:06.773913+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 102252,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 85.7,
+        "tail": "{\"files\": 2893, \"directories\": 213, \"skipped\": 0}",
+        "files": 2893,
+        "directories": 213,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 1.9,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 1,
+        "seconds": 2.7,
+        "tail": "",
+        "report": {
+          "exit_status": 1,
+          "outcomes": {
+            "failed": 3
+          },
+          "deselected": 0,
+          "failures": [
+            {
+              "id": "tests/unit/deploy/test_brain_b6_worker_cwd.py::test_actual_worker_leaves_unreadable_cwd_before_original_guard[attestd]",
+              "kind": "failed",
+              "fingerprint": "4b73d1415ac1ab52dc2917c5cf77fe594f33aa75423473ad47999d41cb9d033c",
+              "lines": [
+                "E   AssertionError: assert b'E' == b'ES'",
+                "E",
+                "E     Full diff:",
+                "E     - b'ES'",
+                "E     ?    -",
+                "E     + b'E'"
+              ]
+            },
+            {
+              "id": "tests/unit/deploy/test_brain_b6_worker_cwd.py::test_actual_worker_leaves_unreadable_cwd_before_original_guard[runner]",
+              "kind": "failed",
+              "fingerprint": "4b73d1415ac1ab52dc2917c5cf77fe594f33aa75423473ad47999d41cb9d033c",
+              "lines": [
+                "E   AssertionError: assert b'E' == b'ES'",
+                "E",
+                "E     Full diff:",
+                "E     - b'ES'",
+                "E     ?    -",
+                "E     + b'E'"
+              ]
+            },
+            {
+              "id": "tests/unit/deploy/test_brain_b6_worker_cwd.py::test_refused_cwd_reset_stays_nonzero_before_guard_or_audit",
+              "kind": "failed",
+              "fingerprint": "4e103f373e14de0f3b14d81957d87a5cde672629751b894247e98ad7931932b2",
+              "lines": [
+                "E   AssertionError: assert 'guard_probe' == 'refuse_reset'",
+                "E",
+                "E     - refuse_reset",
+                "E     + guard_probe"
+              ]
+            }
+          ],
+          "skips": {},
+          "skip_ids": {}
+        }
+      }
+    }
+  },
+  "raw_receipt": {
+    "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P7-B6-WORKER-CWD-INVERSE-FD9-X86-20261125",
+    "label": "DIAG-P7-B6-WORKER-CWD-INVERSE-FD9-X86-20261125",
+    "command": [
+      "scripts/linux_gate.py",
+      "pytest",
+      "--leg",
+      "B",
+      "--label",
+      "DIAG-P7-B6-WORKER-CWD-INVERSE-FD9-X86-20261125",
+      "--",
+      "-c",
+      "/work/pyproject.toml",
+      "-s",
+      "tests/unit/deploy/test_brain_b6_worker_cwd.py"
+    ],
+    "before": {
+      "utc": "2026-11-25T13:06:00Z",
+      "head": "fd9b3f18bfb9e84ee78156741753b57f063bf77c",
+      "tree": "2323fdba633de936b56d13200d4fc731d3814f21",
+      "detached": true,
+      "status_porcelain": [],
+      "tracked_files": 2892,
+      "tracked_index_sha256": "a5481d174c8c22179e9f6ad1284f8809cc9e1680be2bf867dcec7c27ba5309c0"
+    },
+    "after": {
+      "utc": "2026-11-25T13:07:38Z",
+      "head": "fd9b3f18bfb9e84ee78156741753b57f063bf77c",
+      "tree": "2323fdba633de936b56d13200d4fc731d3814f21",
+      "detached": true,
+      "status_porcelain": [],
+      "tracked_files": 2892,
+      "tracked_index_sha256": "a5481d174c8c22179e9f6ad1284f8809cc9e1680be2bf867dcec7c27ba5309c0"
+    },
+    "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+    "state": "TERMINAL",
+    "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+    "exit": 1,
+    "result_lines": [
+      "RED DIAG-P7-B6-WORKER-CWD-INVERSE-FD9-X86-20261125: pytest-B: 5 finding(s)"
+    ],
+    "worktree_lock": "locked",
+    "child_pid": 494224
+  },
+  "cleanup": {
+    "owned_frozen_removed": true,
+    "owned_docker": [],
+    "archive_sha256": "fd47f77af4b26ab9c20315c67f0b3aab9fcd5ff985b62ca9cf71fb98a1a0a62c",
+    "no_native_or_held_case_cleanup": true
+  },
+  "oracle_unchanged_sha256": "c9f8caa0b65ac862ccce837294ba959c16505afe3248037837e5ba189dd3f879",
+  "fixture_and_controller_actual_original_bytes_restored_in_mutant": true,
+  "no_hash_guard_or_pass_floor_bypass": true
+}

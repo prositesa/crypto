@@ -1,0 +1,17 @@
+{
+  "command": [
+    "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+    "check",
+    "--no-cache",
+    "tests/unit/brain/test_account_properties.py",
+    "tests/unit/brain/test_admin.py"
+  ],
+  "exit": 1,
+  "stdout": "line-too-long: Line too long (101 > 100)\n   --> tests\\unit\\brain\\test_account_properties.py:327:101\n    |\n325 |         order = {entry.record_hash: index for index, entry in enumerate(journal.replay())}\n326 |         accounts = tuple(\n327 |             row.account_id for row in sorted(book.accounts(P), key=lambda row: order[row.added_hash])\n    |                                                                                                     ^\n328 |         )\n329 |         first = book.activations(P)[0]\n    |\n\nFound 1 error.\n",
+  "stderr": "",
+  "source_sha256": {
+    "tests/unit/brain/test_account_properties.py": "4fadb1ee9c01cbea3205149e1485e7fd139626539e96d9f159123471d3d62b68",
+    "tests/unit/brain/test_admin.py": "d7215a759f68583d887d41929e856047a6d4ffea64a9d51b2ad48b0c26c11390"
+  },
+  "product_imports_tests_runtime_executed": false
+}

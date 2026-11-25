@@ -1,0 +1,72 @@
+{
+  "format": 1,
+  "status": "PREPARED_ONLY_NOT_DEPLOYABLE_UNTIL_ALL4_GREEN_AND_MERGED",
+  "qualified_head": "957c9baad1e54c12065d40470ea269467c739f86",
+  "merged_commit": null,
+  "qualifications": [
+    ".cache/integration/qualifications/QUAL-HISTORY-957-X86-A/result.json",
+    ".cache/integration/qualifications/QUAL-HISTORY-957-X86-B/result.json",
+    ".cache/integration/qualifications/QUAL-HISTORY-957-NATIVE-A/result.json",
+    ".cache/integration/qualifications/QUAL-HISTORY-957-NATIVE-B-R2/result.json"
+  ],
+  "review": {
+    "path": ".cache/integration/history-fullspeed-20261125/review-957c9ba.json",
+    "sha256": "a8c3a6da93bd2af24f31101391eb1ec4b236bb11bbc8378305e59b4452e8e4fd"
+  },
+  "files": [
+    {
+      "path": "scripts/public_market_recorder.py",
+      "sha256": "bea22ca037cbc1d718bfb80507e4b8f8497bc9f6f8f0c056eb7483d3183397ba"
+    },
+    {
+      "path": "scripts/public_market_history.py",
+      "sha256": "24a0bb2a617612482535f81cabdeb6bff3c313c2b3f2a350166dd484944e73de"
+    },
+    {
+      "path": "scripts/public_market_reconcile.py",
+      "sha256": "b2eaacfd6747257c1c9a9d33990d17f355d657cbe43011ba1f510270a0cd6f1d"
+    },
+    {
+      "path": "scripts/public_deribit_recorder.py",
+      "sha256": "349ca73426d3959dadbb1308943a66d7c8a6db2ddd4a1b2f9a5c22d3353193ca"
+    },
+    {
+      "path": "deploy/router/start-public-market.sh",
+      "sha256": "2cd866d1ddb849bea9f50e7607a960fbfb4f915010de66de84a520f1ebf562f1"
+    },
+    {
+      "path": "deploy/router/start-recorder.sh",
+      "sha256": "41ab3f4830d4d18474cab45cdb9cc169c998ead2c15d3f02bee3f3817d64950b"
+    },
+    {
+      "path": ".cache/integration/public-market-20261124/pinned-market-symbols.json",
+      "sha256": "2f1619213f68929562259cf6fda644d6844b9cea289bf75f596a72e30d219120"
+    },
+    {
+      "path": ".cache/integration/public-market-20261124/DIAG-PUBLIC-PLAN-a755/aggTrades-plan.json",
+      "sha256": "112ec8c62d2436410a4711fe983d6c9ae66fcbd7a488473cb2f226265009f2c5"
+    }
+  ],
+  "preparation_states": {
+    "QUAL-HISTORY-957-X86-A": {
+      "status": "GREEN",
+      "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+      "worktree_removed": true,
+      "head": "957c9baad1e54c12065d40470ea269467c739f86"
+    },
+    "QUAL-HISTORY-957-X86-B": {
+      "status": "GREEN",
+      "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+      "worktree_removed": true,
+      "head": "957c9baad1e54c12065d40470ea269467c739f86"
+    },
+    "QUAL-HISTORY-957-NATIVE-A": {
+      "status": "GREEN",
+      "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+      "worktree_removed": true,
+      "head": "957c9baad1e54c12065d40470ea269467c739f86"
+    },
+    "QUAL-HISTORY-957-NATIVE-B-R2": "PENDING"
+  },
+  "restart_contract": "fresh actual archive worker PID required in official manifest; do not assume historical4769"
+}

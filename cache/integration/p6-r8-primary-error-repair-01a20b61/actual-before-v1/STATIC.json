@@ -1,0 +1,71 @@
+{
+  "AST2": "GREEN",
+  "Linux_DIAG_qualification_native_phase": "NOT_RUN_BY_STATIC",
+  "actual_paths": true,
+  "checks": [
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--no-cache",
+        "tests/unit/deploy/brain_process_controls.py",
+        "tests/unit/deploy/test_brain_process_control_errors.py"
+      ],
+      "cwd": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-r8-primary-01a20b61",
+      "exit": 0,
+      "stderr": "",
+      "stdout": "All checks passed!\n",
+      "tool": "ruff-real-path2"
+    },
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "--no-cache",
+        "tests/unit/deploy/brain_process_controls.py",
+        "tests/unit/deploy/test_brain_process_control_errors.py"
+      ],
+      "cwd": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-r8-primary-01a20b61",
+      "exit": 0,
+      "stderr": "",
+      "stdout": "2 files already formatted\n",
+      "tool": "format-real-path2"
+    },
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-m",
+        "mypy",
+        "--strict",
+        "--show-traceback",
+        "--config-file",
+        "pyproject.toml",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\pregate-cache\\mypy-r8-primary-before-emdw0gtr",
+        "tests/unit/deploy/brain_process_controls.py",
+        "tests/unit/deploy/test_brain_process_control_errors.py"
+      ],
+      "cwd": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-r8-primary-01a20b61",
+      "exit": 0,
+      "stderr": "",
+      "stdout": "Success: no issues found in 2 source files\r\n",
+      "tool": "normal-strict-Mypy2"
+    }
+  ],
+  "head_at_static": "98312445a70b2b6a6c62e69a9d263afe71b3e06e",
+  "normal_project_config_sha256": "02bddcca7694300816f8cf8e2c46b48908ad34c3ecdc8db3a4a392c4ac0c9314",
+  "product_imports_runtime_tests": false,
+  "source2_after": {
+    "tests/unit/deploy/brain_process_controls.py": "e2383b1ee8d35d56fad2090fa39493aaccad16d7b2a69b002084ffe0e9661206",
+    "tests/unit/deploy/test_brain_process_control_errors.py": "a76126eb4a5edf67b8a61eb4dbb1de84153cbcf25ad68f56c74f321bbb811d7c"
+  },
+  "source2_and_head_unchanged": true,
+  "source2_before": {
+    "tests/unit/deploy/brain_process_controls.py": "e2383b1ee8d35d56fad2090fa39493aaccad16d7b2a69b002084ffe0e9661206",
+    "tests/unit/deploy/test_brain_process_control_errors.py": "a76126eb4a5edf67b8a61eb4dbb1de84153cbcf25ad68f56c74f321bbb811d7c"
+  },
+  "stage": "before",
+  "status": "GREEN",
+  "temporary_compiler_cache": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\pregate-cache\\mypy-r8-primary-before-emdw0gtr"
+}

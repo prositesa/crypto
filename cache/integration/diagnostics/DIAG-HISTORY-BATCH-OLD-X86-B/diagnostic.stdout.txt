@@ -1,0 +1,162 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/scaffold/test_public_market_history.py::test_uncapped_history_continues_across_files_and_yields_the_shared_mirror_lock tests/unit/scaffold/test_public_market_history.py::test_uncapped_history_download_batch_is_bounded_and_resumes_remaining_archive tests/unit/scaffold/test_public_market_history.py::test_rechecking_existing_archives_does_not_consume_the_uncapped_download_batch
+FFF                                                                      [100%]
+=================================== FAILURES ===================================
+_ test_uncapped_history_continues_across_files_and_yields_the_shared_mirror_lock _
+
+tmp_path = PosixPath('/scratch/basetemp/test_uncapped_history_continue0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f2257d82d70>
+
+    def test_uncapped_history_continues_across_files_and_yields_the_shared_mirror_lock(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        _ready(monkeypatch)
+        body = _zip_bytes()
+        rows = [_row(body, date=f"2023-0{month}") for month in range(1, 5)]
+        state = tmp_path / "manifests/public-history"
+        state.mkdir(parents=True)
+        for row in rows[:2]:
+            path = history.destination(tmp_path, row)
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(body)
+        peer = Peer(
+            small=[_checksum(body, row) for row in rows],
+            responses=[_response(body, row) for row in rows[2:]],
+        )
+        free_between_files: list[bool] = []
+        original_report = history.report
+    
+        def report(path: Path, **fields: object) -> None:
+            with (tmp_path / ".lock").open("rb") as contender:
+                try:
+                    fcntl.flock(contender, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                except BlockingIOError:
+                    free_between_files.append(False)
+                else:
+                    free_between_files.append(True)
+            original_report(path, **fields)
+    
+        monkeypatch.setattr(history, "report", report)
+        complete = history.fetch_batch(
+            argparse.Namespace(command="loop", bytes_per_second=0),
+            peer,
+            tmp_path,
+            state,
+            rows,
+            "a" * 64,
+        )
+>       assert {
+            "complete": complete,
+            "free_between_files": free_between_files,
+            "archives_present": [history.destination(tmp_path, row).exists() for row in rows],
+        } == {
+            "complete": True,
+            "free_between_files": [True, True, True, True],
+            "archives_present": [True, True, True, True],
+        }
+E       AssertionError: assert {'complete': False, 'free_between_files': [False], 'archives_present': [True, True, False, False]} == {'complete': True, 'free_between_files': [True, True, True, True], 'archives_present': [True, True, True, True]}
+E         
+E         Differing items:
+E         {'complete': False} != {'complete': True}
+E         {'archives_present': [True, True, False, False]} != {'archives_present': [True, True, True, True]}
+E         {'free_between_files': [False]} != {'free_between_files': [True, True, True, True]}
+E         
+E         Full diff:
+E           {
+E         -     'complete': True,
+E         ?                 ^^^
+E         +     'complete': False,
+E         ?                 ^^^^
+E               'free_between_files': [
+E         +         False,
+E         -         True,
+E         -         True,
+E         -         True,
+E         -         True,
+E               ],
+E               'archives_present': [
+E                   True,
+E                   True,
+E         -         True,
+E         -         True,
+E         +         False,
+E         +         False,
+E               ],
+E           }
+
+tests/unit/scaffold/test_public_market_history.py:1092: AssertionError
+_ test_uncapped_history_download_batch_is_bounded_and_resumes_remaining_archive _
+
+tmp_path = PosixPath('/scratch/basetemp/test_uncapped_history_download0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f2257d82b10>
+
+    def test_uncapped_history_download_batch_is_bounded_and_resumes_remaining_archive(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        _ready(monkeypatch)
+        body = _zip_bytes()
+        rows = [_row(body, date=f"{2018 + i // 12}-{i % 12 + 1:02d}") for i in range(65)]
+        state = tmp_path / "manifests/public-history"
+        state.mkdir(parents=True)
+        peer = Peer(
+            small=[_checksum(body, row) for row in rows],
+            responses=[_response(body, row) for row in rows],
+        )
+        args = argparse.Namespace(command="loop", bytes_per_second=0)
+        assert not history.fetch_batch(args, peer, tmp_path, state, rows, "b" * 64)
+>       assert len(peer.requests) == 64
+E       assert 1 == 64
+E        +  where 1 = len([('https://data.binance.vision/data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2018-01.zip', {'Accept-Encoding': 'identity', 'If-Match': '"object-version"'})])
+E        +    where [('https://data.binance.vision/data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2018-01.zip', {'Accept-Encoding': 'identity', 'If-Match': '"object-version"'})] = <tests.unit.scaffold.test_public_market_history.Peer object at 0x7f2257fb3390>.requests
+
+tests/unit/scaffold/test_public_market_history.py:1120: AssertionError
+_ test_rechecking_existing_archives_does_not_consume_the_uncapped_download_batch _
+
+tmp_path = PosixPath('/scratch/basetemp/test_rechecking_existing_archi0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f22572b8cb0>
+
+    def test_rechecking_existing_archives_does_not_consume_the_uncapped_download_batch(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        _ready(monkeypatch)
+        body = _zip_bytes()
+        rows = [_row(body, date=f"{2018 + i // 12}-{i % 12 + 1:02d}") for i in range(65)]
+        state = tmp_path / "manifests/public-history"
+        state.mkdir(parents=True)
+        for row in rows[:32]:
+            path = history.destination(tmp_path, row)
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(body)
+        peer = Peer(
+            small=[_checksum(body, row) for row in rows],
+            responses=[_response(body, row) for row in rows[32:]],
+        )
+>       assert history.fetch_batch(
+            argparse.Namespace(command="loop", bytes_per_second=0),
+            peer,
+            tmp_path,
+            state,
+            rows,
+            "c" * 64,
+        )
+E       assert False
+E        +  where False = <function fetch_batch at 0x7f22572d8510>(Namespace(command='loop', bytes_per_second=0), <tests.unit.scaffold.test_public_market_history.Peer object at 0x7f225791f390>, PosixPath('/scratch/basetemp/test_rechecking_existing_archi0'), PosixPath('/scratch/basetemp/test_rechecking_existing_archi0/manifests/public-history'), [Archive(key='data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2018-01.zip', size=193, modified='2024-02-05T00:00:00.000Z', etag='"object-version"'), Archive(key='data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2018-02.zip', size=193, modified='2024-02-05T00:00:00.000Z', etag='"object-version"'), Archive(key='data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2018-03.zip', size=193, modified='2024-02-05T00:00:00.000Z', etag='"object-version"'), Archive(key='data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2018-04.zip', size=193, modified='2024-02-05T00:00:00.000Z', etag='"object-version"'), Archive(key='data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2018-05.zip', size=193, modified='2024-02-05T00:00:00.000Z', etag='"object-version"'), Archive(key='data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2018-06.zip', size=193, modified='2024-02-05T00:00:00.000Z', etag='"object-version"'), Archive(key='data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2018-07.zip', size=193, modified='2024-02-05T00:00:00.000Z', etag='"object-version"'), Archive(key='data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2018-08.zip', size=193, modified='2024-02-05T00:00:00.000Z', etag='"object-version"'), Archive(key='data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2018-09.zip', size=193, modified='2024-02-05T00:00:00.000Z', etag='"object-version"'), Archive(key='data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2018-10.zip', size=193, modified='2024-02-05T00:00:00.000Z', etag='"object-version"'), Archive(key='data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2018-11.zip', size=193, modified='2024-02-05T00:00:00.000Z', etag='"object-version"'), Archive(key='data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2018-12.zip', size=193, modified='2024-02-05T00:00:00.000Z', etag='"object-version"'), Archive(key='data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2019-01.zip', size=193, modified='2024-02-05T00:00:00.000Z', etag='"object-version"'), Archive(key='data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2019-02.zip', size=193, modified='2024-02-05T00:00:00.000Z', etag='"object-version"'), Archive(key='data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2019-03.zip', size=193, modified='2024-02-05T00:00:00.000Z', etag='"object-version"'), Archive(key='data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2019-04.zip', size=193, modified='2024-02-05T00:00:00.000Z', etag='"object-version"'), Archive(key='data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2019-05.zip', size=193, modified='2024-02-05T00:00:00.000Z', etag='"object-version"'), Archive(key='data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2019-06.zip', size=193, modified='2024-02-05T00:00:00.000Z', etag='"object-version"'), Archive(key='data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2019-07.zip', size=193, modified='2024-02-05T00:00:00.000Z', etag='"object-version"'), Archive(key='data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2019-08.zip', size=193, modified='2024-02-05T00:00:00.000Z', etag='"object-version"'), Archive(key='data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2019-09.zip', size=193, modified='2024-02-05T00:00:00.000Z', etag='"object-version"'), Archive(key='data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2019-10.zip', size=193, modified='2024-02-05T00:00:00.000Z', etag='"object-version"'), Archive(key='data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2019-11.zip', size=193, modified='2024-02-05T00:00:00.000Z', etag='"object-version"'), Archive(key='data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2019-12.zip', size=193, modified='2024-02-05T00:00:00.000Z', etag='"object-version"'), Archive(key='data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2020-01.zip', size=193, modified='2024-02-05T00:00:00.000Z', etag='"object-version"'), Archive(key='data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2020-02.zip', size=193, modified='2024-02-05T00:00:00.000Z', etag='"object-version"'), Archive(key='data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2020-03.zip', size=193, modified='2024-02-05T00:00:00.000Z', etag='"object-version"'), Archive(key='data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2020-04.zip', size=193, modified='2024-02-05T00:00:00.000Z', etag='"object-version"'), Archive(key='data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2020-05.zip', size=193, modified='2024-02-05T00:00:00.000Z', etag='"object-version"'), Archive(key='data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2020-06.zip', size=193, modified='2024-02-05T00:00:00.000Z', etag='"object-version"'), Archive(key='data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2020-07.zip', size=193, modified='2024-02-05T00:00:00.000Z', etag='"object-version"'), Archive(key='data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2020-08.zip', size=193, modified='2024-02-05T00:00:00.000Z', etag='"object-version"'), Archive(key='data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2020-09.zip', size=193, modified='2024-02-05T00:00:00.000Z', etag='"object-version"'), Archive(key='data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2020-10.zip', size=193, modified='2024-02-05T00:00:00.000Z', etag='"object-version"'), Archive(key='data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2020-11.zip', size=193, modified='2024-02-05T00:00:00.000Z', etag='"object-version"'), Archive(key='data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2020-12.zip', size=193, modified='2024-02-05T00:00:00.000Z', etag='"object-version"'), Archive(key='data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2021-01.zip', size=193, modified='2024-02-05T00:00:00.000Z', etag='"object-version"'), Archive(key='data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2021-02.zip', size=193, modified='2024-02-05T00:00:00.000Z', etag='"object-version"'), Archive(key='data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2021-03.zip', size=193, modified='2024-02-05T00:00:00.000Z', etag='"object-version"'), Archive(key='data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2021-04.zip', size=193, modified='2024-02-05T00:00:00.000Z', etag='"object-version"'), Archive(key='data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2021-05.zip', size=193, modified='2024-02-05T00:00:00.000Z', etag='"object-version"'), Archive(key='data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2021-06.zip', size=193, modified='2024-02-05T00:00:00.000Z', etag='"object-version"'), Archive(key='data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2021-07.zip', size=193, modified='2024-02-05T00:00:00.000Z', etag='"object-version"'), Archive(key='data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2021-08.zip', size=193, modified='2024-02-05T00:00:00.000Z', etag='"object-version"'), Archive(key='data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2021-09.zip', size=193, modified='2024-02-05T00:00:00.000Z', etag='"object-version"'), Archive(key='data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2021-10.zip', size=193, modified='2024-02-05T00:00:00.000Z', etag='"object-version"'), Archive(key='data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2021-11.zip', size=193, modified='2024-02-05T00:00:00.000Z', etag='"object-version"'), Archive(key='data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2021-12.zip', size=193, modified='2024-02-05T00:00:00.000Z', etag='"object-version"'), Archive(key='data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2022-01.zip', size=193, modified='2024-02-05T00:00:00.000Z', etag='"object-version"'), Archive(key='data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2022-02.zip', size=193, modified='2024-02-05T00:00:00.000Z', etag='"object-version"'), Archive(key='data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2022-03.zip', size=193, modified='2024-02-05T00:00:00.000Z', etag='"object-version"'), Archive(key='data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2022-04.zip', size=193, modified='2024-02-05T00:00:00.000Z', etag='"object-version"'), Archive(key='data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2022-05.zip', size=193, modified='2024-02-05T00:00:00.000Z', etag='"object-version"'), Archive(key='data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2022-06.zip', size=193, modified='2024-02-05T00:00:00.000Z', etag='"object-version"'), Archive(key='data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2022-07.zip', size=193, modified='2024-02-05T00:00:00.000Z', etag='"object-version"'), Archive(key='data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2022-08.zip', size=193, modified='2024-02-05T00:00:00.000Z', etag='"object-version"'), Archive(key='data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2022-09.zip', size=193, modified='2024-02-05T00:00:00.000Z', etag='"object-version"'), Archive(key='data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2022-10.zip', size=193, modified='2024-02-05T00:00:00.000Z', etag='"object-version"'), Archive(key='data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2022-11.zip', size=193, modified='2024-02-05T00:00:00.000Z', etag='"object-version"'), Archive(key='data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2022-12.zip', size=193, modified='2024-02-05T00:00:00.000Z', etag='"object-version"'), Archive(key='data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2023-01.zip', size=193, modified='2024-02-05T00:00:00.000Z', etag='"object-version"'), Archive(key='data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2023-02.zip', size=193, modified='2024-02-05T00:00:00.000Z', etag='"object-version"'), Archive(key='data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2023-03.zip', size=193, modified='2024-02-05T00:00:00.000Z', etag='"object-version"'), Archive(key='data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2023-04.zip', size=193, modified='2024-02-05T00:00:00.000Z', etag='"object-version"'), Archive(key='data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2023-05.zip', size=193, modified='2024-02-05T00:00:00.000Z', etag='"object-version"')], ('c' * 64))
+E        +    where <function fetch_batch at 0x7f22572d8510> = history.fetch_batch
+E        +    and   Namespace(command='loop', bytes_per_second=0) = <class 'argparse.Namespace'>(command='loop', bytes_per_second=0)
+E        +      where <class 'argparse.Namespace'> = argparse.Namespace
+
+tests/unit/scaffold/test_public_market_history.py:1144: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/scaffold/test_public_market_history.py::test_uncapped_history_continues_across_files_and_yields_the_shared_mirror_lock
+FAILED tests/unit/scaffold/test_public_market_history.py::test_uncapped_history_download_batch_is_bounded_and_resumes_remaining_archive
+FAILED tests/unit/scaffold/test_public_market_history.py::test_rechecking_existing_archives_does_not_consume_the_uncapped_download_batch
+3 failed in 0.58s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-25T00:47:53.783777+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 74476, "steps": {"snapshot": {"exit": 0, "seconds": 92.6, "tail": "{\"files\": 2520, \"directories\": 205, \"skipped\": 0}", "files": 2520, "directories": 205, "skipped": 0}, "install": {"exit": 0, "seconds": 2.2, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 2.1, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 3}, "deselected": 0, "failures": [{"id": "tests/unit/scaffold/test_public_market_history.py::test_uncapped_history_continues_across_files_and_yields_the_shared_mirror_lock", "kind": "failed", "fingerprint": "7880a2c97228f17ee3e2d7774b1d7b92d8d7ad9ef82312dac0d399e3b7971e89", "lines": ["E       AssertionError: assert {'complete': False, 'free_between_files': [False], 'archives_present': [True, True, False, False]} == {'complete': True, 'free_between_files': [True, True, True, True], 'archives_present': [True, True, True, True]}", "E", "E         Differing items:", "E         {'complete': False} != {'complete': True}", "E         {'archives_present': [True, True, False, False]} != {'archives_present': [True, True, True, True]}", "E         {'free_between_files': [False]} != {'free_between_files': [True, True, True, True]}", "E", "E         Full diff:", "E           {", "E         -     'complete': True,", "E         ?                 ^^^", "E         +     'complete': False,", "E         ?                 ^^^^", "E               'free_between_files': [", "E         +         False,", "E         -         True,", "E         -         True,", "E         -         True,", "E         -         True,", "E               ],", "E               'archives_present': [", "E                   True,", "E                   True,", "E         -         True,", "E         -         True,", "E         +         False,", "E         +         False,", "E               ],", "E           }"]}, {"id": "tests/unit/scaffold/test_public_market_history.py::test_uncapped_history_download_batch_is_bounded_and_resumes_remaining_archive", "kind": "failed", "fingerprint": "980a05b792e7e0a662655b85c4eeb5f3c24f460c319383385099e920ae02a1c2", "lines": ["E       assert 1 == 64", "E        +  where 1 = len([('https://data.binance.vision/data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2018-01.zip', {'Accept-Encoding': 'identity', 'If-Match': '\"object-version\"'})])", "E        +    where [('https://data.binance.vision/data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2018-01.zip', {'Accept-Encoding': 'identity', 'If-Match': '\"object-version\"'})] = <tests.unit.scaffold.test_public_market_history.Peer object at 0x?>.requests"]}, {"id": "tests/unit/scaffold/test_public_market_history.py::test_rechecking_existing_archives_does_not_consume_the_uncapped_download_batch", "kind": "failed", "fingerprint": "9df1b459f4d9a06fdff8689423b584e6e8583f95d10c87a5d8b4c0ff56754c0d", "lines": ["E       assert False", "E        +  where False = <function fetch_batch at 0x?>(Namespace(command='loop', bytes_per_second=0), <tests.unit.scaffold.test_public_market_history.Peer object at 0x?>, PosixPath('<tmp>'), PosixPath('<tmp>'), [Archive(key='data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2018-01.zip', size=193, modified='2024-02-05T00:00:00.000Z', etag='\"object-version\"'), Archive(key='data/futures/u", "E        +    where <function fetch_batch at 0x?> = history.fetch_batch", "E        +    and   Namespace(command='loop', bytes_per_second=0) = <class 'argparse.Namespace'>(command='loop', bytes_per_second=0)", "E        +      where <class 'argparse.Namespace'> = argparse.Namespace"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through
+  - failed: tests/unit/scaffold/test_public_market_history.py::test_uncapped_history_continues_across_files_and_yields_the_shared_mirror_lock
+  - failed: tests/unit/scaffold/test_public_market_history.py::test_uncapped_history_download_batch_is_bounded_and_resumes_remaining_archive
+  - failed: tests/unit/scaffold/test_public_market_history.py::test_rechecking_existing_archives_does_not_consume_the_uncapped_download_batch
+RED DIAG-HISTORY-BATCH-OLD-X86-B: pytest-B: 5 finding(s)

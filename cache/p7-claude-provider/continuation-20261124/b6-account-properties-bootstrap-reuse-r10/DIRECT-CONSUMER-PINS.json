@@ -1,0 +1,133 @@
+{
+  "scope": "direct test_admin-family import consumers for later official scope selection, not a complete runtime/acceptance claim",
+  "source_fixture": "tests/unit/brain/test_admin.py::owners",
+  "consumers": [
+    {
+      "path": "tests/integration/brain/test_core_runner_loopback.py",
+      "sha256": "b4225cc5f07c17efb925f2f350c785b97f9779e586705cbbfbd57bb7086539b6",
+      "imports": [
+        "tests.unit.brain.test_admin"
+      ]
+    },
+    {
+      "path": "tests/unit/brain/test_account_context_cleanup.py",
+      "sha256": "898a64df84519cdd4312f8c139adbccd5353da1c8d35327b61f60af1f938cbe9",
+      "imports": [
+        "tests.unit.brain.test_admin_accounts"
+      ]
+    },
+    {
+      "path": "tests/unit/brain/test_account_operation_current_rpc.py",
+      "sha256": "069762fe5b71a0c78ddcb7f2cac2f8c2f43d92dc133fde41c0a3d0dceb5f0d75",
+      "imports": [
+        "tests.unit.brain.test_admin"
+      ]
+    },
+    {
+      "path": "tests/unit/brain/test_account_operation_journal.py",
+      "sha256": "ca45fa1c3f4aa9c799ad5230821659d923071e84fb07a25b54b9ee6085280bd9",
+      "imports": [
+        "tests.unit.brain.test_admin"
+      ]
+    },
+    {
+      "path": "tests/unit/brain/test_account_properties.py",
+      "sha256": "4a4e8d2045f99d9c3329cccb6544f8ce1f89da9cdcdfa4dab546ca26e983c86a",
+      "imports": [
+        "tests.unit.brain.test_admin",
+        "tests.unit.brain.test_admin_accounts"
+      ]
+    },
+    {
+      "path": "tests/unit/brain/test_admin_account_rules.py",
+      "sha256": "4e8465cdc0d61bc773f7f50b67c2143fedd917d7674ee976d551cad15c2efbf2",
+      "imports": [
+        "tests.unit.brain.test_admin",
+        "tests.unit.brain.test_admin_accounts"
+      ]
+    },
+    {
+      "path": "tests/unit/brain/test_admin_accounts.py",
+      "sha256": "39bca51ddddf92ce49127973f065c80daae000cc5e8ec33640814d7e5271d542",
+      "imports": [
+        "tests.unit.brain.test_admin"
+      ]
+    },
+    {
+      "path": "tests/unit/brain/test_cycle_runtime.py",
+      "sha256": "20471b7036d347a27643a3f68f79137bb3383f55956519a7a08a8755f0cc1a90",
+      "imports": [
+        "tests.unit.brain.test_admin"
+      ]
+    },
+    {
+      "path": "tests/unit/brain/test_status_cancel_cleanup_lifetime.py",
+      "sha256": "828861cf58fdfe2b65ed18100f522f7560399ea98546489a61c24adc40640e38",
+      "imports": [
+        "tests.unit.brain.test_admin",
+        "tests.unit.brain.test_admin_accounts"
+      ]
+    },
+    {
+      "path": "tests/unit/service/test_brain_account_production.py",
+      "sha256": "12ffa40482e1ccabdef6932608ee58dae2bfcfc866c36328ffd1a090d0f15a9f",
+      "imports": [
+        "tests.unit.brain.test_admin",
+        "tests.unit.brain.test_admin_accounts"
+      ]
+    },
+    {
+      "path": "tests/unit/service/test_brain_account_status.py",
+      "sha256": "db2b8f680761b55d780dfe5c623370a4c86ea8b8b65951275d5e7e4986a462da",
+      "imports": [
+        "tests.unit.brain.test_admin",
+        "tests.unit.brain.test_admin_accounts"
+      ]
+    },
+    {
+      "path": "tests/unit/service/test_brain_account_status_transport.py",
+      "sha256": "3d54bd741fe83b5238160beecb86626f671a46d395e8e8fe2a40cfb87042350a",
+      "imports": [
+        "tests.unit.brain.test_admin",
+        "tests.unit.brain.test_admin_accounts"
+      ]
+    },
+    {
+      "path": "tests/unit/service/test_brain_context_startup_recovery.py",
+      "sha256": "4c66f8f41bd10ff985869ba984f35b77da7254ac73988696c2e46e1dec081714",
+      "imports": [
+        "tests.unit.brain.test_admin",
+        "tests.unit.brain.test_admin_accounts"
+      ]
+    },
+    {
+      "path": "tests/unit/service/test_brain_current_status.py",
+      "sha256": "204361ef27975beeac196bf6a71428b2b5b07b7f67afc53e459b76108dd97b85",
+      "imports": [
+        "tests.unit.brain.test_admin"
+      ]
+    },
+    {
+      "path": "tests/unit/service/test_brain_installation_refresh.py",
+      "sha256": "612421883e1a2f71a0b0f48bb230195966d93d3437cb6a23c622e965fb2d42de",
+      "imports": [
+        "tests.unit.brain.test_admin",
+        "tests.unit.brain.test_admin_accounts"
+      ]
+    },
+    {
+      "path": "tests/unit/service/test_server.py",
+      "sha256": "33c137f2cc6bc8006849b47a3b9fefcdf370854d6276395f5d42cdd786d59998",
+      "imports": [
+        "tests.unit.brain.test_admin"
+      ]
+    },
+    {
+      "path": "tests/unit/service/test_server_admin.py",
+      "sha256": "715baf109ff4c25fbccd0d2439d73841eaba6232c63ed702b44b704eb979a0ce",
+      "imports": [
+        "tests.unit.brain.test_admin"
+      ]
+    }
+  ]
+}

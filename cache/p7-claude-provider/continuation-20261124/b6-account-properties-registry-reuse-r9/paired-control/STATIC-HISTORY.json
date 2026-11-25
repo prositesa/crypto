@@ -1,0 +1,22 @@
+{
+  "format": "p7.paired-registry-control-static-history.v1",
+  "initial_source_sha256": "84fd6abfc79f444045987e362ad176159385c0dce9a937bdc38a31ca4af0689c",
+  "final_source_sha256": "237c2382d779948438fbaa111cf05762cdfe04b3dc6c94985a82911584f6b096",
+  "preserved_RED": [
+    "STATIC_FIRST_RUFF.json",
+    "STATIC_RUFF_FIRST_CONTEXT_RED.json",
+    "STATIC_MYPY_FIRST_CONTEXT_RED.json",
+    "STATIC_RUFF_TYPING_IMPORT_RED.json",
+    "STATIC_MUTANT_FORMAT_STDIN_TEXT_PRIOR.json"
+  ],
+  "no_suppressions_or_relaxed_checks_added": true,
+  "final_checks_green": [
+    "RUFF",
+    "FORMAT",
+    "MYPY",
+    "MUTANT_RUFF",
+    "MUTANT_FORMAT",
+    "MUTANT_MYPY"
+  ],
+  "product_imports_tests_runtime_executed": false
+}

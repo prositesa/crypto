@@ -1,0 +1,13 @@
+diff --git a/tests/unit/brain/test_account_properties.py b/tests/unit/brain/test_account_properties.py
+index 47fefa215cc750ed20475e5026abf3bee1c36df7..8345e6131ded3e2fbe2868df2ad25b2c3e002f25 100644
+--- a/tests/unit/brain/test_account_properties.py
++++ b/tests/unit/brain/test_account_properties.py
+@@ -59,7 +59,7 @@ def account_owners(
+     base = build_settings(valid_bootstrap(), registry=registry)
+ 
+     def actual_registry() -> Registry:
+-        return registry
++        return default_registry()
+ 
+     # Both actual snapshot and SettingsFile still parse each value. Restore this
+     # module-local factory after the original owners close, including on failure.

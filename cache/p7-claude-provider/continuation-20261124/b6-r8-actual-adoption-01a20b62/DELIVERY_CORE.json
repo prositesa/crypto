@@ -1,0 +1,207 @@
+{
+  "format": "p7.b6.r8.actual-source32.core.v1",
+  "recorded_utc": "2026-11-25T00:38:24.503834+00:00",
+  "head": "250a170b7a0cc6070fc25602a61ce3d07f78de47",
+  "tree": "503e90d829a4dc8ce4c63ab6a32f063451c28c08",
+  "CODE": "a7c7cc3eeebb9dbb4e3343e90f6b0dddcac790f8",
+  "branch": "codex/p7-b6-r8-01a20b62",
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p7-b6-r8-01a20b62",
+  "base": "6f05ccb8b612b98b40109adeb04947950340b7d7",
+  "claim": "23dc427a862f7977e886f709b797b24775ef241e",
+  "lease_sha256": "436dc7a06624051dcadede2142f46063b8ac39aef47812ab1ffd899d0ec1c02a",
+  "frozen_R8_manifest_sha256": "d0fb1b8d6c89e31da77af4426c5734e07e8a26f8d3d58510f8e76dfaec20732d",
+  "contextual_patch_sha256": "c54e89bf0118d6052f6d1ae232be27d19a7bf5164d3dc093e7d5094e7c78919c",
+  "source6": [
+    "scripts/linux_gate.py",
+    "scripts/linux_si9_root_control.py",
+    "tests/unit/deploy/brain_credential_audit.py",
+    "tests/unit/deploy/brain_process_controls.py",
+    "tests/unit/deploy/test_brain_spawn_helper.py",
+    "tests/unit/scaffold/test_linux_gate_brain_composed.py"
+  ],
+  "delivered_source32": [
+    "deploy/router/brain_spawn_helper.py",
+    "scripts/linux_cli_install_control.py",
+    "scripts/linux_gate.py",
+    "scripts/linux_si9_root_control.py",
+    "src/trader_harness/supervisor/account_control.py",
+    "src/trader_harness/supervisor/attest_output.py",
+    "src/trader_harness/supervisor/runner.py",
+    "src/trader_safebox/attestd/execution.py",
+    "src/trader_safebox/attestd/helper_client.py",
+    "src/trader_safebox/attestd/reply.py",
+    "src/trader_safebox/data/MANIFEST.toml",
+    "tests/unit/brain/fakecli/__init__.py",
+    "tests/unit/brain/fakecli/fake_cli.py",
+    "tests/unit/brain/fakecli/fake_signin.py",
+    "tests/unit/brain/test_account_status_nonzero.py",
+    "tests/unit/brain/test_fakecli.py",
+    "tests/unit/deploy/brain_call_scenarios.py",
+    "tests/unit/deploy/brain_credential_audit.py",
+    "tests/unit/deploy/brain_security_controls.py",
+    "tests/unit/deploy/brain_signin_controls.py",
+    "tests/unit/deploy/brain_special_process.py",
+    "tests/unit/deploy/brain_special_status.py",
+    "tests/unit/deploy/test_brain_clock_daemon_relay.py",
+    "tests/unit/deploy/test_brain_exec_failure_marker.py",
+    "tests/unit/deploy/test_brain_security_controls.py",
+    "tests/unit/deploy/test_brain_spawn_helper.py",
+    "tests/unit/deploy/test_brain_status_cancel_native.py",
+    "tests/unit/scaffold/test_linux_cli_install_control.py",
+    "tests/unit/scaffold/test_linux_gate_brain_composed.py",
+    "tests/unit/scaffold/test_linux_gate_precondition.py",
+    "tests/unit/scaffold/test_linux_gate_router.py",
+    "tests/unit/deploy/brain_process_controls.py"
+  ],
+  "docs3": [
+    "docs/HANDOFF.md",
+    "docs/spec/lessons.md",
+    "docs/spec/mistakes-ledger.md"
+  ],
+  "other26_pins_held": true,
+  "actual32_static31Python_TOML": "GREEN",
+  "original_full_bounded_pregate": {
+    "exit": 0,
+    "head": "a7c7cc3eeebb9dbb4e3343e90f6b0dddcac790f8",
+    "base": "6f05ccb8b612b98b40109adeb04947950340b7d7",
+    "source_tool_held": true,
+    "original_changed_lines_contracts": true,
+    "complete_Mypy6_report": true,
+    "B_paths": 18,
+    "requiredA_paths": 1,
+    "runtime_run": false
+  },
+  "assertion_scope": {
+    "baseline386": 386,
+    "exact_AST_held_including_directRSS": 383,
+    "existing_predicates_extended": 3,
+    "new_assertions": 13,
+    "total_after": 399,
+    "all386_AST_identical_claim": false,
+    "legacy_semantics": "Membership extends only CONTROL_IDS; original legacy memberships unchanged. seen remains case.scenario for all legacy; S01 only for new controls.",
+    "pin": "e49923fa66b0b7c1c6753b9ed2a4d3fb68a796f6991fae7aeb346d37e25df490",
+    "direct_RSS1610612736_held": true,
+    "discrepancy": "Release all386 AST-held wording is narrowed to383 exact+3 published closed-control extensions; no redesign or hidden waiver."
+  },
+  "custody": {
+    "source6_RETURN_TO": "Root P6",
+    "delivered32_TO": "P6 SAME RSS+R8 integrated privileged reviewer",
+    "P7_active_writer": false,
+    "actual_integrated_review_granted": false,
+    "runtime_granted": false
+  },
+  "artifacts": {
+    "LEASE.json": {
+      "sha256": "436dc7a06624051dcadede2142f46063b8ac39aef47812ab1ffd899d0ec1c02a",
+      "bytes": 2160
+    },
+    "BEFORE6.json": {
+      "sha256": "bfcde7acaf0b1e10d0bcda67371eb8d593eb28960f8fb241380911e4ab1624bd",
+      "bytes": 622
+    },
+    "UNION_SCOPE.json": {
+      "sha256": "389471a416e6db865f7016839bf3aee3540101689a33f700e647032772f87bd3",
+      "bytes": 5414
+    },
+    "CLAIM_SYNC.json": {
+      "sha256": "6699a9a0584bdf3f4bf07dbdf924cf83cd455a364806c744705e81369abb3c60",
+      "bytes": 363
+    },
+    "CONTEXTUAL_APPLY.json": {
+      "sha256": "5d9bb7f0f1e2ea75f3a383649b8850c544977b5add04bd5ca7ad2955cab17af2",
+      "bytes": 5313
+    },
+    "STATIC.json": {
+      "sha256": "9c459b0cda27edfbff0d17165d9995b9cbd8a9a597d9e2831b00b31cc0977e68",
+      "bytes": 16164
+    },
+    "actual-static-1.log": {
+      "sha256": "a4443afdcfb6d7363adb285762515ccf7cf50473b1a05c20c1a50f6bed4d26b0",
+      "bytes": 20
+    },
+    "actual-static-2.log": {
+      "sha256": "1664d016009e56bfe126c3b7b797c653f69c45b68a9701fbff94e668043c4513",
+      "bytes": 28
+    },
+    "actual-static-3.log": {
+      "sha256": "3a5d3d1ae9e7079eafd3a470abe58d4f48e2f2945c2ba4ec5e79754058f72b20",
+      "bytes": 45
+    },
+    "ACTUAL_ASSERTION_SCOPE.json": {
+      "sha256": "1e6c470cfa8b5d5f60da2ac4b98a0603d393dfb267adaae733fc51ec4fc281b5",
+      "bytes": 622
+    },
+    "ACTUAL_CONTEXT_PROOF.json": {
+      "sha256": "0e34350a67cf2e7812e6748a53d5fe7768e96512b39936e18b11f296304f83cf",
+      "bytes": 6323
+    },
+    "FINAL_CONTEXT_PROOF.json": {
+      "sha256": "5a107aae0dd688d348419ed97696e31edcdb403338bd00e0b4fe49c2f3cbcb7b",
+      "bytes": 1611
+    },
+    "ORIGINAL_SELECTED_SCOPE.json": {
+      "sha256": "ec71a201ad6996cb8a2db8ae9dedddd7bf774f15244cf89c21c8e0b59c4e5c11",
+      "bytes": 1947
+    },
+    "PREGATE_PROCESS.json": {
+      "sha256": "2cb47dfbde249848836a945ee2c078fc85d3af0f75eec8baf486764b7ea8907e",
+      "bytes": 9019
+    },
+    "PREGATE.stdout.txt": {
+      "sha256": "63c83d9211347ce55143ce806568f2a6d4bb36e4e0e09f601f8cf14c95bd11d1",
+      "bytes": 3056
+    },
+    "PREGATE.stderr.txt": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "R8_SIX.full-index.patch": {
+      "sha256": "c54e89bf0118d6052f6d1ae232be27d19a7bf5164d3dc093e7d5094e7c78919c",
+      "bytes": 68331
+    },
+    "FINAL9-with-docs.full-index.patch": {
+      "sha256": "ec46964f5b118d2be41d4cea4335bea6ed649a6ee07d1a88532f9da61a2e8d4e",
+      "bytes": 83665
+    },
+    "CODE_INDEX.json": {
+      "sha256": "b7701dd401de71490d5573cc864ffb73409202ef412e61f1314e1e2cc07f1f44",
+      "bytes": 9494
+    },
+    "README_AR.txt": {
+      "sha256": "4553caef9295238c3cac62f8f7368e434267c8e14041b695919c903098be640c",
+      "bytes": 1970
+    },
+    "run_actual_static.py": {
+      "sha256": "4760907eb3d8bfa05866967f0c68d0c9fba8a8b6a550991ecb2bad7ef9ca62d4",
+      "bytes": 2408
+    },
+    "run_original_pregate.py": {
+      "sha256": "6786c46fbebcb6e96802ccc33245f63d7b8fbba8d61c990a0c2edf91ce09e3bf",
+      "bytes": 2934
+    },
+    "original-complete-mypy/stdout.txt": {
+      "sha256": "90377c8fd97127580c93ac5740d596c9ebc9db94dafa6560ee11fe16b4460c62",
+      "bytes": 44
+    },
+    "original-complete-mypy/stderr.txt": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "original-complete-mypy/source.json": {
+      "sha256": "e2e510fee99b6425f576ef00d24da0b78988ac6c7bdb73ea1625360e7aa4b247",
+      "bytes": 532
+    }
+  },
+  "open": [
+    "SAME actual RSS+R8 integrated privileged source review",
+    "release wording clarification383+3; no all386 AST-held claim",
+    "official B18+requiredA1 and affected scope including known architecture debt",
+    "native/TTL/process/security controls as genuinely selected",
+    "qualifying/full B6/phase/finaltrain/release/deploy"
+  ],
+  "no_runtime_or_mutant_kill_or_phase_credit": true,
+  "original_deadlines_OS_Task_FD_IMAGE_and_other_product_bytes_held": true,
+  "fresh_Mypy_cleanup_only_explicitly_authorized": true,
+  "old_apply_proof_and_all_other_artifacts_retained": true,
+  "finish_sync": "session44743 ordinary running at freeze; terminal sidecar later without rewriting this payload"
+}

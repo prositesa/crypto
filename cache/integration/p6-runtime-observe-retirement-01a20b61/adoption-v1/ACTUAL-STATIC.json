@@ -1,0 +1,52 @@
+{
+  "AST": "GREEN",
+  "checks": [
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-phase-join-01a20b61\\src\\trader\\sys\\service\\paper_runtime.py"
+      ],
+      "exit": 0,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+      "tool": "ruff"
+    },
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-phase-join-01a20b61\\src\\trader\\sys\\service\\paper_runtime.py"
+      ],
+      "exit": 0,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "fd2299c9f1c6dc869070883e281051bfe93aacf66c1a3b0069f45b4aa410ca50",
+      "tool": "format"
+    },
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\mypy.exe",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-runtime-observe-retirement-01a20b61\\adoption-v1\\mypy-cache",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-phase-join-01a20b61\\src\\trader\\sys\\service\\paper_runtime.py"
+      ],
+      "exit": 0,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "8e63ae22e8213e327a5e9cbd584067681681bd8ef7f25c869877887ccdcfc4ff",
+      "tool": "mypy"
+    }
+  ],
+  "head": "65237d7c2fd89e9d0e44608841d4bf913ed35583",
+  "normal_config_sha256": "02bddcca7694300816f8cf8e2c46b48908ad34c3ecdc8db3a4a392c4ac0c9314",
+  "real_path": true,
+  "runtime_tests": false,
+  "sha256": "2d2c37d41ace3da860ac3caf9cd3f4373e7e3684d9e24349cec5ba92110f6227",
+  "source0_phase": "OPEN",
+  "sync_before": {
+    "exit": 1,
+    "result": "LOCK_HELD preserved",
+    "session": 48641
+  },
+  "target": "src/trader/sys/service/paper_runtime.py"
+}

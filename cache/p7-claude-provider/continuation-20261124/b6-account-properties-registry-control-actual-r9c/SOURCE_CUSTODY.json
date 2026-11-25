@@ -1,0 +1,36 @@
+{
+  "format": "p7.account4.paired-control.source-custody.v1",
+  "base": "8f9a7780b2d09bc7bad648e8a878ffe777fed10e",
+  "claim": "5b3f38ed1789829d53667a308f69556f0a3bb636",
+  "fixed_tested_head": "c6129b6a2ce057ac71cdb400f629b362efd651f2",
+  "mutant_tested_head": "9b62a84647c5a840d62587532236ef84d1a682e9",
+  "final_clean_pushed_head": "a5ae824bec200f701cb55526f30536a9f16b2afd",
+  "remote_head_verified": "a5ae824bec200f701cb55526f30536a9f16b2afd",
+  "branch": "codex/p7-account4-reuse-control-01a20b62",
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p7-account4-reuse-control-01a20b62",
+  "status_porcelain": [],
+  "never_merge": true,
+  "control_sha256": "237c2382d779948438fbaa111cf05762cdfe04b3dc6c94985a82911584f6b096",
+  "fixed_property_sha256": "c660c9301dbc97fb17fd0376f856cf763a4790b3f761dac9f452a531166b39e0",
+  "mutant_property_sha256": "77b72ad41d18e87c583e0927e1996a22da90207c6c96af5df0596645a2d5efd9",
+  "changed_paths_since_base": [
+    "docs/HANDOFF.md",
+    "docs/spec/lessons.md",
+    "docs/spec/mistakes-ledger.md",
+    "tests/unit/brain/test_account_properties.py",
+    "tests/unit/brain/test_account_registry_reuse_control.py"
+  ],
+  "after_mutant_docs_only": [
+    "docs/HANDOFF.md",
+    "docs/spec/lessons.md",
+    "docs/spec/mistakes-ledger.md"
+  ],
+  "all_other_tracked_product_shared_profile_tools_config_held": true,
+  "original_property_WT_and_R10_edited": false,
+  "profiling_plugin_absent": true,
+  "source_worktree_retained_clean_for_evidence": true,
+  "diagnostic_source_custody": "RETURN Root P7 ONLY; whole branch/control/mutant NEVER MERGE",
+  "original_property_custody": "unchanged exclusive Root P7; no P6 grant",
+  "further_write_or_runtime_delegation": false,
+  "review_qualification_or_phase_grant": false
+}

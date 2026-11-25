@@ -1,0 +1,20 @@
+{
+  "status": "RED",
+  "checks": [
+    {
+      "tool": "ruff",
+      "exit": 1,
+      "stdout": "[\n  {\n    \"cell\": null,\n    \"code\": \"PT017\",\n    \"end_location\": {\n      \"column\": 42,\n      \"row\": 62\n    },\n    \"filename\": \"C:\\\\Users\\\\NSDAA\\\\CRYPTO\\\\tests\\\\unit\\\\deploy\\\\test_brain_process_control_errors.py\",\n    \"fix\": null,\n    \"location\": {\n      \"column\": 9,\n      \"row\": 62\n    },\n    \"message\": \"Found assertion on exception `error` in `except` block, use `pytest.raises()` instead\",\n    \"name\": \"pytest-assert-in-except\",\n    \"noqa_row\": 62,\n    \"severity\": \"error\",\n    \"url\": \"https://docs.astral.sh/ruff/rules/pytest-assert-in-except\"\n  }\n]",
+      "stderr": ""
+    },
+    {
+      "tool": "format",
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    }
+  ],
+  "AST": "GREEN",
+  "source_sha256": "fff9ebf51ff5e7f66a8ce58eff6dbe1aa7de325e3fbf22bf2aa4f98f7fdb0d3b",
+  "product_runtime_or_tests": false
+}

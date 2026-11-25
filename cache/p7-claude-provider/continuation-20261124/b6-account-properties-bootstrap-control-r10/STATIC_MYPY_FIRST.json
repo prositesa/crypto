@@ -1,0 +1,15 @@
+{
+  "command": [
+    "C:/Users/NSDAA/CRYPTO/.venv/Scripts/mypy.exe",
+    "--config-file",
+    "pyproject.toml",
+    "--cache-dir",
+    "../mypy-cache",
+    "tests/unit/brain/test_account_bootstrap_control.py"
+  ],
+  "exit": 1,
+  "stdout": "tests\\unit\\brain\\test_account_bootstrap_control.py:54: error: \"JournalRecord\" has no attribute \"verb\"  [attr-defined]\ntests\\unit\\brain\\test_account_bootstrap_control.py:69: error: \"JournalRecord\" has no attribute \"account_id\"  [attr-defined]\ntests\\unit\\brain\\test_account_bootstrap_control.py:145: error: Name \"declared\" may be undefined  [possibly-undefined]\ntests\\unit\\brain\\test_account_bootstrap_control.py:146: error: Name \"authorized\" may be undefined  [possibly-undefined]\nFound 4 errors in 1 file (checked 1 source file)\n",
+  "stderr": "",
+  "source_sha256": "853d4ebeebe64c811856bfc6d186fb7a18ba1c7b74cb2696770e3584db11b680",
+  "product_imports_tests_runtime_executed": false
+}

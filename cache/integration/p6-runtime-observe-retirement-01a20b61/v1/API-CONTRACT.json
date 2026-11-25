@@ -1,0 +1,11 @@
+{
+  "RetainedJob_reap": "Same loop; closes admission; creates/reuses one owned _reaping Task. Its _reap awaits actual quiesce and finally joins the exact executor using shutdown(wait=True,cancel_futures=False), then sets physical_reaped. reap awaits shield(_reaping), so observer cancellation retains physical join ownership.",
+  "deadlines": "Existing captured operation/entry/journal/system/read/state horizons and all arm/current checks held; no renewed deadline or timeout extension. The original retained cleanup has no inner deadline; this reuses its existing API.",
+  "error_identity": "Normal successful physical reap reaches the unchanged raise outcome.error. Reap failure/cancellation is not swallowed or replaced with fake completion; unchanged outer handler retains full retirement. No new cleanup error waiver is added.",
+  "external_lifetime": "Unchanged _retire still awaits job quiesce/reap, revokes exposure, joins Protection.close and actual child finally, preserves failures/groups, accounts repository work/configuration loans, marks full retired only from actual physical_reaped, and closes native Source at that boundary.",
+  "first_cause": "Full Runtime retirement joins Protection.close pending children; the failing child awaits _observe original error before it can finish its own finally. Awaiting full retirement inside that child error observation creates a cycle.",
+  "new_boundary": "Only after a terminal collected _Outcome error, store same _failure and revoke exposure, await the existing exact RetainedJob.reap publisher pool, then raise the same outcome.error on the original observer. The enclosing unchanged except starts full retirement without awaiting it inside the failing child.",
+  "new_marker_proxy_origin_fence": false,
+  "public_API_or_owner_composition_change": false,
+  "source_lease_or_actual_qualified_head": "NONE"
+}

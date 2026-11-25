@@ -1,0 +1,82 @@
+{
+  "FD_boundary": "os.pipe2 descriptors are real. Each injected close delegates saved native_close then raises. Foreign FDs delegate native_close unchanged. ExitStack independently cleans remaining test-owned FDs on before-failure paths.",
+  "baseline_module_sha256": "e2383b1ee8d35d56fad2090fa39493aaccad16d7b2a69b002084ffe0e9661206",
+  "config_provenance": {
+    "CWD": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-r8-primary-error-repair-01a20b61\\test-author\\shadow",
+    "actual_git_source": "6f05ccb8b612b98b40109adeb04947950340b7d7:pyproject.toml",
+    "normal_strict_flags": "--strict --show-traceback --config-file pyproject.toml; no overrides or annotation waivers",
+    "prior_R8_metadata": "immutable prior R8 report named canonical ce02 but compiler shadow config is02bdd; this delivery records actualRoot6f05 config correctly",
+    "sha256": "02bddcca7694300816f8cf8e2c46b48908ad34c3ecdc8db3a4a392c4ac0c9314"
+  },
+  "controls": [
+    {
+      "after_contract": "same primary object, secondary in cause group, original callback once, actual owned writer retired",
+      "before_source_prediction": "first error object is replaced by mandatory callback error; identity assertion fails",
+      "cases": 3,
+      "test": "test_first_observation_error_survives_mandatory_original_failure"
+    },
+    {
+      "after_contract": "observation error remains primary; successful original callback still retires writer once",
+      "before_source_prediction": "retained positive",
+      "cases": 3,
+      "test": "test_observation_refusal_still_forwards_original_once_when_it_returns"
+    },
+    {
+      "after_contract": "primary identity and its preexisting cause plus new secondary all retained",
+      "before_source_prediction": "first error replaced",
+      "cases": 1,
+      "test": "test_forwarded_failure_retains_the_primary_existing_cause"
+    },
+    {
+      "after_contract": "original reap callback error with no observed orphan unchanged; no fabricated identity",
+      "before_source_prediction": "retained positive",
+      "cases": 1,
+      "test": "test_original_reap_error_without_an_observed_orphan_is_unchanged"
+    },
+    {
+      "after_contract": "primary/prior cause retained; RuntimeError or KeyboardInterrupt plus distinct OSError retained; both actual descriptors independently closed and observed EBADF",
+      "before_source_prediction": "non-OSError first close escapes, replaces owner primary and skips second close",
+      "cases": 2,
+      "test": "test_non_oserror_close_does_not_skip_the_second_real_descriptor"
+    },
+    {
+      "after_contract": "no incoming primary retains original BaseExceptionGroup of two close errors in order",
+      "before_source_prediction": "retained positive",
+      "cases": 1,
+      "test": "test_two_oserror_closes_without_primary_keep_the_existing_group_contract"
+    }
+  ],
+  "existing_API_only": "Imports RootProcessObservation and existing methods; no new helper symbols are imported, so before/after use same tests. Strict static baseline imports original module successfully.",
+  "format": "p6.r8.primary-error.ordinary-linux-control-design.v1",
+  "functions_count": 6,
+  "identity_boundary": "object.__new__ creates only an uninstalled DATA callback shell. Root-only constructor/__enter__ are never used. _identity callbacks raise before native UID assertions, never return a fabricated accepted identity. Real current PID/UID are arguments only; callbacks retire test-owned FDs, never signal/reap processes.",
+  "native_UID1101_debt": [
+    "temporary pidfd _monitor/_capture_orphan branches require actual1101 validation before acquisition",
+    "original reap failure followed by post-observer failure requires successful pre-observation UID1101; not fabricated in ordinary test"
+  ],
+  "parameterized_cases": 11,
+  "predicted_after_outcomes_UNRUN": {
+    "passed": 11
+  },
+  "predicted_before_outcomes_UNRUN": {
+    "failed": 6,
+    "passed": 5
+  },
+  "runtime": {
+    "Linux_qualification": false,
+    "Windows_product_import_or_test": false,
+    "native_or_Root_claim": false,
+    "tests_executed": false
+  },
+  "source_path": "tests/unit/deploy/test_brain_process_control_errors.py",
+  "source_scope": "NEW test only; parent owns module repair and tracked adoption after actual R8 RETURN",
+  "source_sha256": "a76126eb4a5edf67b8a61eb4dbb1de84153cbcf25ad68f56c74f321bbb811d7c",
+  "test_functions": [
+    "test_first_observation_error_survives_mandatory_original_failure",
+    "test_observation_refusal_still_forwards_original_once_when_it_returns",
+    "test_forwarded_failure_retains_the_primary_existing_cause",
+    "test_original_reap_error_without_an_observed_orphan_is_unchanged",
+    "test_non_oserror_close_does_not_skip_the_second_real_descriptor",
+    "test_two_oserror_closes_without_primary_keep_the_existing_group_contract"
+  ]
+}

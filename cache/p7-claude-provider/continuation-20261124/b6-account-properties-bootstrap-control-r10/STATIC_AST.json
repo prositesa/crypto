@@ -1,0 +1,16 @@
+{
+  "format": "p7.bootstrap-native-control-static-proof.v1",
+  "control_sha256": "9e41e98f414cb227dd3f2967b23fc1b7207e4ab079401ac63508463304ea441f",
+  "mutant_sha256": "683d6b9e7c42871f1557c6c7d2b93fc6f567c1f916b9db7399d1ff3166a47400",
+  "mutant_only_change": "copyfile(source,target) -> copyfile(source,target).write_bytes(b\"\")",
+  "all_other_fixture_AST_held": true,
+  "both_counters_forward_original_before_counting": true,
+  "case_count": 2,
+  "N": 2,
+  "expected_native_fsync_baseline": 22,
+  "expected_native_fsync_seeded": 17,
+  "counts_are_UNOBSERVED": true,
+  "intended_mutant_oracle": "original BrainJournal.open/_read rejects empty copied daily file with JournalBrokenError; fresh None case unaffected",
+  "mutant_execution": "UNRUN",
+  "product_imports_tests_runtime_executed": false
+}

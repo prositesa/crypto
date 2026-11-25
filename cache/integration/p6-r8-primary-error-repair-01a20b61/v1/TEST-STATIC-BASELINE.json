@@ -1,0 +1,45 @@
+{
+  "status": "GREEN",
+  "checks": [
+    {
+      "tool": "ruff",
+      "exit": 0,
+      "stdout": "[]",
+      "stderr": ""
+    },
+    {
+      "tool": "format",
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "tool": "normal-strict-Mypy-original-module-plus-proposal",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-m",
+        "mypy",
+        "--strict",
+        "--show-traceback",
+        "--config-file",
+        "pyproject.toml",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-r8-primary-error-repair-01a20b61\\test-author\\mypy-final-cache",
+        "tests/unit/deploy/brain_process_controls.py",
+        "tests/unit/deploy/test_brain_process_control_errors.py"
+      ],
+      "cwd": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-r8-primary-error-repair-01a20b61\\test-author\\shadow",
+      "exit": 0,
+      "stdout": "Success: no issues found in 2 source files\r\n",
+      "stderr": ""
+    }
+  ],
+  "AST": "GREEN",
+  "source_sha256": "a76126eb4a5edf67b8a61eb4dbb1de84153cbcf25ad68f56c74f321bbb811d7c",
+  "original_module_sha256": "e2383b1ee8d35d56fad2090fa39493aaccad16d7b2a69b002084ffe0e9661206",
+  "actual_config_git_source": "6f05ccb8b612b98b40109adeb04947950340b7d7:pyproject.toml",
+  "actual_root6f05_config_exact": true,
+  "config_sha256": "02bddcca7694300816f8cf8e2c46b48908ad34c3ecdc8db3a4a392c4ac0c9314",
+  "old_R8_metadata_canonical_config_sha_note": "Prior immutable R8 report named canonical config ce02; this actual compilation consumes shadow02bdd identical to actual Root6f05, not canonical main",
+  "product_runtime_or_tests": false
+}

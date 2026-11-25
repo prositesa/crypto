@@ -1,0 +1,32 @@
+{
+  "status": "GREEN",
+  "command": [
+    "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+    "-m",
+    "mypy",
+    "--strict",
+    "--show-traceback",
+    "--config-file",
+    "pyproject.toml",
+    "--cache-dir",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-r8-primary-error-repair-01a20b61\\v1\\mypy-combined-cache",
+    "tests/unit/deploy/brain_process_controls.py",
+    "tests/unit/deploy/test_brain_process_control_errors.py"
+  ],
+  "cwd": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-r8-primary-error-repair-01a20b61\\v1\\shadow",
+  "exit": 0,
+  "stdout": "Success: no issues found in 2 source files\r\n",
+  "stderr": "",
+  "source2_before": {
+    "tests/unit/deploy/brain_process_controls.py": "65680aadedf68762d1d36eab67cb7eb10984ae02b16fff1012041239a0ed1795",
+    "tests/unit/deploy/test_brain_process_control_errors.py": "a76126eb4a5edf67b8a61eb4dbb1de84153cbcf25ad68f56c74f321bbb811d7c"
+  },
+  "source2_after": {
+    "tests/unit/deploy/brain_process_controls.py": "65680aadedf68762d1d36eab67cb7eb10984ae02b16fff1012041239a0ed1795",
+    "tests/unit/deploy/test_brain_process_control_errors.py": "a76126eb4a5edf67b8a61eb4dbb1de84153cbcf25ad68f56c74f321bbb811d7c"
+  },
+  "normal_source_config_sha256": "02bddcca7694300816f8cf8e2c46b48908ad34c3ecdc8db3a4a392c4ac0c9314",
+  "follow_imports": "normal by unmodified actual6f05 config",
+  "type_stub_annotation_config_waiver": false,
+  "product_runtime_or_tests": false
+}

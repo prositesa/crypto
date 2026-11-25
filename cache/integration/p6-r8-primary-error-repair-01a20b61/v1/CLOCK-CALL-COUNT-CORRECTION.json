@@ -1,0 +1,21 @@
+{
+  "actual_before_after_equal_Clock_counts": {
+    "RootProcessObservation.__exit__": 0,
+    "RootProcessObservation._capture_orphan": 0,
+    "RootProcessObservation._kill_group": 2,
+    "RootProcessObservation._monitor": 1,
+    "RootProcessObservation._reap_call": 2,
+    "RootProcessObservation._signal_orphan": 2,
+    "RootProcessObservation._sweep": 2
+  },
+  "cause": "Initial count searched renderedfuncname inside ast.dump string; orderedcall AST proof was already equal. Correct count now compares actual ast.Call.func expression.",
+  "first_packet_preserved": true,
+  "original_archive_sha256": "44a5660034b7f7de6d94b9c769bb2e1847861647b88aade2f8e83631c23e56b4",
+  "original_source_guard_sha256": "a788144ee7814c18e251a317a90f1f1b22939ae5d611a401a3b3e8f3e92b77aa",
+  "runtime_or_repeated_static": false,
+  "source2_unchanged": {
+    "tests/unit/deploy/brain_process_controls.py": "65680aadedf68762d1d36eab67cb7eb10984ae02b16fff1012041239a0ed1795",
+    "tests/unit/deploy/test_brain_process_control_errors.py": "a76126eb4a5edf67b8a61eb4dbb1de84153cbcf25ad68f56c74f321bbb811d7c"
+  },
+  "status": "PACKAGING_METADATA_CLOCK_COUNT_CORRECTED_NO_SOURCE_CHANGE"
+}

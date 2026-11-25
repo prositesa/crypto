@@ -1,0 +1,150 @@
+{
+  "format": "p7.registry-reuse-paired-control-manifest.v1",
+  "created_utc": "2026-11-25T00:29:34.640263+00:00",
+  "base_property_sha256": "c660c9301dbc97fb17fd0376f856cf763a4790b3f761dac9f452a531166b39e0",
+  "P6_commit": "3cd074123ac66d620690d63c2fc35c31d6e05d8e",
+  "proposed_source": [
+    {
+      "path": "source/tests/unit/brain/test_account_registry_reuse_control.py",
+      "target": "tests/unit/brain/test_account_registry_reuse_control.py",
+      "sha256": "237c2382d779948438fbaa111cf05762cdfe04b3dc6c94985a82911584f6b096"
+    }
+  ],
+  "prepared_mutant": [
+    {
+      "path": "mutant/source/tests/unit/brain/test_account_properties.py",
+      "target": "tests/unit/brain/test_account_properties.py",
+      "sha256": "77b72ad41d18e87c583e0927e1996a22da90207c6c96af5df0596645a2d5efd9",
+      "change": "nested actual_registry return registry -> return default_registry()",
+      "execution": "UNRUN"
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "APPLY-INVERSE-PROOF.json",
+      "sha256": "74497600b7a2a40db9978ba7d73121a2ff2e18468a2669b5798f4d21bfe69605",
+      "bytes": 40538
+    },
+    {
+      "path": "CONSUMER-PINS.json",
+      "sha256": "d641c4744120f44232f3fc7432c866dd65f667bf79e1058b0a6a88c565759bb4",
+      "bytes": 3078
+    },
+    {
+      "path": "control.full-index.patch",
+      "sha256": "c9eaca1a24e8ceabbaa91ee330938330b85ae6a17be8c6105fb56c610496f4ec",
+      "bytes": 4318
+    },
+    {
+      "path": "FULL-STATIC-CONTEXT-PINS.json",
+      "sha256": "a3fc6a08e900311e2e72291654db8ee0a7f515cb52d12d28c5f6b30f1507a41b",
+      "bytes": 764081
+    },
+    {
+      "path": "mutant/source/tests/unit/brain/test_account_properties.py",
+      "sha256": "77b72ad41d18e87c583e0927e1996a22da90207c6c96af5df0596645a2d5efd9",
+      "bytes": 14949
+    },
+    {
+      "path": "mutant.full-index.patch",
+      "sha256": "81876b7227bc57aef14ea7b2cd37e231a85260a949acfdfd1a099df2683d2d97",
+      "bytes": 651
+    },
+    {
+      "path": "MUTANT_FORMAT_DIAG.json",
+      "sha256": "b8495ae5f302e749588b87ffb5904301c207b85f34cd0f26e6de2a41c2486d6d",
+      "bytes": 334
+    },
+    {
+      "path": "SCOPE.txt",
+      "sha256": "3680ae86f2ade7cf27de5ea0796825c515ad2796bb385679cd15c849ce3a6690",
+      "bytes": 3170
+    },
+    {
+      "path": "source/tests/unit/brain/test_account_registry_reuse_control.py",
+      "sha256": "237c2382d779948438fbaa111cf05762cdfe04b3dc6c94985a82911584f6b096",
+      "bytes": 3890
+    },
+    {
+      "path": "STATIC-HISTORY.json",
+      "sha256": "486bacd725f7559df3630fd2e68fd6361dbfb9868630ad66fb1dcc8c531fcf06",
+      "bytes": 733
+    },
+    {
+      "path": "STATIC_AST.json",
+      "sha256": "0d1bfceb03904e7ae2a448ebf3455b6eafc6fa095a8e973f4ac44d95681f4cf3",
+      "bytes": 701
+    },
+    {
+      "path": "STATIC_FIRST_FORMAT.json",
+      "sha256": "bfc6449dbc17c3b5926ef179c835ae4787d0d174a0f9d7ec8b5d295a854b5134",
+      "bytes": 615
+    },
+    {
+      "path": "STATIC_FIRST_RUFF.json",
+      "sha256": "093cc754773fa6f237cfd40e1f1f40bd695cd6c434acd553c41caed7c6130543",
+      "bytes": 6816
+    },
+    {
+      "path": "STATIC_FORMAT.json",
+      "sha256": "7b6958770f626f3092e5d27f26ffc563b6746e83f93ee01f7f27fc8623481539",
+      "bytes": 747
+    },
+    {
+      "path": "STATIC_MUTANT_FORMAT.json",
+      "sha256": "d22727f5167a98eb591a49110fe69e925eb059994666b1d911115f97922f1152",
+      "bytes": 642
+    },
+    {
+      "path": "STATIC_MUTANT_FORMAT_STDIN_TEXT_PRIOR.json",
+      "sha256": "8b056d22fd33ea34432fcfbe9787c39b9ed5b0a16a8126dc2efa908ea2d68ce4",
+      "bytes": 744
+    },
+    {
+      "path": "STATIC_MUTANT_MYPY.json",
+      "sha256": "4f598a3cd1c214099e3b93f9f29ca6d4aa95e7c402e890584d2ce161515288e3",
+      "bytes": 1010
+    },
+    {
+      "path": "STATIC_MUTANT_RUFF.json",
+      "sha256": "e5d756355606b133f363135fd5a67ed7b99ccb80b0bd6cbbd15afc948dc3f2bf",
+      "bytes": 645
+    },
+    {
+      "path": "STATIC_MUTANT_RUFF_STDIN_TEXT_PRIOR.json",
+      "sha256": "892656e949f6ba4aaa006ef4203669a5b70d31ac5a8e6a1c40baa484aa05b677",
+      "bytes": 747
+    },
+    {
+      "path": "STATIC_MYPY.json",
+      "sha256": "a5faf915d007117346c7f2c7a8ac36155a2abde478a9c18c69c1815ca5f1d719",
+      "bytes": 868
+    },
+    {
+      "path": "STATIC_MYPY_FIRST_CONTEXT_RED.json",
+      "sha256": "eb12315c47a4c87ffc2ac65a09c143f37279046d8ca5862968cd709d1f184b88",
+      "bytes": 1004
+    },
+    {
+      "path": "STATIC_RUFF.json",
+      "sha256": "671ec1b7f795e63969a9dc7954ba25c7a15310bb41b5bc8145f7e6864a40098d",
+      "bytes": 724
+    },
+    {
+      "path": "STATIC_RUFF_FIRST_CONTEXT_RED.json",
+      "sha256": "1cf4d10990b2d648c851eba4bf24d36e41fba183a83ddb57ab2f408914d1484a",
+      "bytes": 1139
+    },
+    {
+      "path": "STATIC_RUFF_TYPING_IMPORT_RED.json",
+      "sha256": "9836327de72a8fb414ad4c5bf6492733972b58d7ae3fa56c8be6bc653b2a16eb",
+      "bytes": 1210
+    }
+  ],
+  "static": "AST plus Ruff/format/normal strict Mypy for control and mutant GREEN; full-context pins and apply/inverse-byte proof held",
+  "runtime": "UNRUN",
+  "test_execution": "UNRUN",
+  "mutant_kill": "UNRUN",
+  "actual_source_writes": false,
+  "source_adoption_or_review_or_phase_granted": false
+}

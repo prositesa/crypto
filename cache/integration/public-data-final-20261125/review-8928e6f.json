@@ -1,0 +1,102 @@
+{
+  "head": "8928e6f73841ca8097e49c2a73b8a6c713fc6c0d",
+  "tree": "6d034cb728155083857f2f6c3419030b566a20b9",
+  "base": "bac76fdc7777900dbf5268c18ea090043906096b",
+  "reviewer": "Codex / fullspeed_integrated_review / single composed public-data train",
+  "status": "CLOSED0_SOURCE_REVIEW_ONLY",
+  "runtime": "NOT_RUN_BY_REVIEWER",
+  "findings": [],
+  "reused_reviews": [
+    {
+      "path": ".cache/integration/history-fullspeed-20261125/review-957c9ba.json",
+      "sha256": "a8c3a6da93bd2af24f31101391eb1ec4b236bb11bbc8378305e59b4452e8e4fd",
+      "status": "CLOSED0_SOURCE_REVIEW_ONLY"
+    },
+    {
+      "path": ".cache/integration/liquidations-four-20261125/review-522334b.json",
+      "sha256": "2bd42bb93270daf2aeb083713e208cd5201986cfa835999ac6999e3ecc2fb7be",
+      "status": "OPEN1_SOURCE_REVIEW_ONLY",
+      "remaining_finding_closed_here": "LIQ-R4"
+    }
+  ],
+  "delta_review": [
+    "History uncapped loop now budgets64 actual new downloads per cycle; existing rechecks do not consume network-transfer slots, capped positive-rate operation retains one-new-download cadence, and archive revalidation remains intact",
+    "Each actual archive fetch/recheck holds the same existing mirror root FLOCK through its complete operation; that lease is released before reporting and between files, without releasing the public history single-worker lifetime lock",
+    "Three physical ZIP controls separately prove per-file mirror lock freedom, continued reuse plus actual transfers,64/65 bounded-resume behavior and recheck-vs-transfer accounting with independent literal expectations",
+    "Liquidation retire_subscriptions gathers actual retired child outcomes and preserves non-cancellation failures. The manager awaits it through repeated-cancel-safe joined, so caller cancellation is propagated only after physical closure and before replacement admission",
+    "The new real-WebSocket blocked-retirement control releases and joins the old context, requires manager cancellation, and rejects admission of any replacement after cancellation; it is a meaningful control for LIQ-R4",
+    "Composed startup and startup tests differ from reviewed957 only by the seventh liquidation mode registration/dispatch and fixture expectations; explicit PID plus UID/session/inode/FLOCK/pidfd retirement guards and all prior denial/prelock controls are retained",
+    "Adjacent shared Journal/recorder, reconciliation, Deribit and parent startup source are unchanged from reviewed957; no overlapping new writer, credentials, private endpoint, trading authority or fabricated full-market coverage is introduced"
+  ],
+  "closed": [
+    {
+      "id": "LIQ-R4",
+      "evidence": "Unshielded per-child await with suppress(CancelledError) removed. joined(retire_subscriptions(retired)) retains admitted retirements, distinguishes expected child cancellation from manager cancellation, preserves child failures, and prevents replacement work after manager cancellation."
+    }
+  ],
+  "metadata_candidates": {
+    "status": "PREPARED_CANDIDATES_REVIEWED_NOT_ACTIVATED_OR_DEPLOYED",
+    "proof": {
+      "path": ".cache/integration/public-data-final-20261125/metadata-candidate-proof.json",
+      "sha256": "0a4a0e78c2981b29894c1295256f17fd73a837eba7551dcae00206cf92d494a4"
+    },
+    "guard": {
+      "path": ".cache/integration/public-data-final-20261125/public_release_receipts.candidate.py",
+      "sha256": "b5a0cbc7087336786dd0e7a65fbbfd0210b6c07cd9d83721d3de21824ce7aacd",
+      "original_sha256": "9296784d850577a652ededa87fe38c54bdfa7da8c6989330372b777eece26a2c",
+      "delta": "AST changes ONLY CONFIG path and ninth explicit PAYLOAD path; all qualification/archive/review/source guards byte-held"
+    },
+    "manifest": {
+      "path": ".cache/integration/public-data-final-20261125/manifest.candidate.json",
+      "sha256": "cc44c15c5eec19cd2678b019ae9d470fbe6ff9bc6d1a23f5b290f01fd921a474",
+      "original_sha256": "0fd69c37be63d63bdedfaabff30005fa7396730d20fa5614fd6d47fdc5432dd8",
+      "original_entries": 19,
+      "candidate_entries": 20,
+      "retained_original_entries": 19,
+      "removed": [],
+      "added": [
+        "public_liquidation_recorder"
+      ],
+      "changed_existing_fields": [
+        "start_public_market.restart",
+        "public_market_history.restart"
+      ],
+      "nonentry_metadata_unchanged": true
+    },
+    "pending_config": {
+      "path": ".cache/integration/public-data-final-20261125/qualified-release.pending.json",
+      "sha256": "8de6d3b43bd5e945bcc4c53ac0516fe53aea2210871d5a109fb649ca6e46980b",
+      "payload9_hashes_match_reviewed_source_and_existing_pinned_cache": true,
+      "review_sha_and_merged_commit": "pending, not release proof"
+    },
+    "selected_order": [
+      "public_liquidation_recorder",
+      "start_public_market",
+      "public_market_history"
+    ],
+    "plan": "Install collector first; install new shell and request all seven supervisors under their real exclusive locks; install history last and retire only the freshly supplied actual archive worker with the new guarded restart command. Existing six recorder/mirror processes remain under their original supervisors.",
+    "activation_conditions": [
+      "Final required x86/native A/B qualifications GREEN on this exact source",
+      "Ordinary exact-head merged source and verified canonical main",
+      "Fill final config merged_commit, this review hash and actual qualification/archive paths",
+      "Replace FRESH_ARCHIVE_PID_REQUIRED with a freshly read and verified actual worker PID BEFORE activating metadata",
+      "Rebind final metadata hashes after that literal PID/config substitution; preserve every other reviewed field",
+      "Use official sync_state.py deploy selecting only the three named entries and preserve refusal/rollback behavior"
+    ],
+    "placeholder_limitation": "The placeholder is deliberately not a valid PID. If left in an otherwise activated release, it refuses restart after copies; it is not by itself a pre-copy deployment guard."
+  },
+  "identity": {
+    "clean_exact_head_observed": true,
+    "authors_source_unchanged_during_review": true,
+    "head_only_upstream_merge": "documentation; combined source parent b4a99c1650",
+    "metadata_review_only": true,
+    "product_tests_run": false,
+    "ssh_run": false
+  },
+  "remaining": [
+    "Root exact-source full official required x86/native qualification; no runtime credit from this review",
+    "Final metadata activation conditions above",
+    "Root ordinary merge/release and official deploy",
+    "Actual nine-payload identity, seven-worker continuity, liquidation observations, history progress and measured throughput/router load; no full-history or all-market-completeness inference"
+  ]
+}

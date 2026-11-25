@@ -1,0 +1,24 @@
+{
+  "status": "RED",
+  "command": [
+    "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+    "-m",
+    "mypy",
+    "--strict",
+    "--show-traceback",
+    "--config-file",
+    "pyproject.toml",
+    "--cache-dir",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-r8-primary-error-repair-01a20b61\\test-author\\mypy-baseline-cache",
+    "tests/unit/deploy/brain_process_controls.py",
+    "tests/unit/deploy/test_brain_process_control_errors.py"
+  ],
+  "cwd": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-r8-primary-error-repair-01a20b61\\test-author\\shadow",
+  "exit": 1,
+  "stdout": "tests\\unit\\deploy\\test_brain_process_control_errors.py:226: error: Module \"tests.unit.deploy.brain_process_controls\" does not explicitly export attribute \"os\"  [attr-defined]\r\ntests\\unit\\deploy\\test_brain_process_control_errors.py:253: error: Module \"tests.unit.deploy.brain_process_controls\" does not explicitly export attribute \"os\"  [attr-defined]\r\nFound 2 errors in 1 file (checked 2 source files)\r\n",
+  "stderr": "",
+  "baseline_module_sha256": "e2383b1ee8d35d56fad2090fa39493aaccad16d7b2a69b002084ffe0e9661206",
+  "new_test_sha256": "fc421ccfb16bb0f453b92b51a91dff036909a5e48e260d29c3c292635a3090a0",
+  "context": "Unmodified immutable R8 shadow public type context; original module before repair; no product import/runtime/test execution",
+  "normal_config_sha256": "02bddcca7694300816f8cf8e2c46b48908ad34c3ecdc8db3a4a392c4ac0c9314"
+}

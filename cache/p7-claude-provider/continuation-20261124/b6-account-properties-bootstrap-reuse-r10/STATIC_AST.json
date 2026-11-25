@@ -1,0 +1,367 @@
+{
+  "format": "p7.account-bootstrap-reuse-ast-proof.v1",
+  "base_commit": "95c6dbe3db70eb8e52b890087bfcf638ed308f40",
+  "definitions": [
+    {
+      "path": "tests/unit/brain/test_account_properties.py",
+      "symbol": "account_registry",
+      "normalized_AST_sha256": "62de1ad5852a8edc7b336106b7c47cc8e4430f97e4cf9ebb04460c6033ceacc7",
+      "declared_seam": null
+    },
+    {
+      "path": "tests/unit/brain/test_account_properties.py",
+      "symbol": "account_owners",
+      "normalized_AST_sha256": "7b9617220eaefa79f2c622fac367f031df1adec61fbf34bc8bc9af53cd73c979",
+      "declared_seam": "only optional journal_seed=None and forwarded keyword to original owners"
+    },
+    {
+      "path": "tests/unit/brain/test_account_properties.py",
+      "symbol": "Event",
+      "normalized_AST_sha256": "bdb980c36d2d2070ca175539b7c6e1fa4db74ba4e3c23cf7bb369b1c007341d1",
+      "declared_seam": null
+    },
+    {
+      "path": "tests/unit/brain/test_account_properties.py",
+      "symbol": "Step",
+      "normalized_AST_sha256": "d4cbf88c9a330e927ec09089cf16a6a2298b36a29c3481db52f518fbaa207d86",
+      "declared_seam": null
+    },
+    {
+      "path": "tests/unit/brain/test_account_properties.py",
+      "symbol": "steps",
+      "normalized_AST_sha256": "cb1f29898c88b6275b517007a95222754a18eb5115f091daa434bf0f8425b38e",
+      "declared_seam": null
+    },
+    {
+      "path": "tests/unit/brain/test_account_properties.py",
+      "symbol": "Authorization",
+      "normalized_AST_sha256": "5f427c0f43bdc17be1a6bb3f700f480e6ddfd914492beb7a675e7d845fc2b1fa",
+      "declared_seam": null
+    },
+    {
+      "path": "tests/unit/brain/test_account_properties.py",
+      "symbol": "HumanCommands",
+      "normalized_AST_sha256": "0043f6cb38e70c94e88f09b4063c9746b83774bead1db773a4f112cf073f2e83",
+      "declared_seam": null
+    },
+    {
+      "path": "tests/unit/brain/test_account_properties.py",
+      "symbol": "automatic",
+      "normalized_AST_sha256": "a6a04dbb2cc54962ef783d61d579e97b59dd1ce3bafb8ec0adad2913c4719301",
+      "declared_seam": null
+    },
+    {
+      "path": "tests/unit/brain/test_account_properties.py",
+      "symbol": "activation_matches",
+      "normalized_AST_sha256": "a21bc62ba1f244d93f9356e06a9abf082623bb9cef58a0c61530a70082d0d788",
+      "declared_seam": null
+    },
+    {
+      "path": "tests/unit/brain/test_account_properties.py",
+      "symbol": "assert_causal_history",
+      "normalized_AST_sha256": "5d3c4af9048a07681ebdec469b419d82a06233d868962b8c6ed950ab807ed019",
+      "declared_seam": null
+    },
+    {
+      "path": "tests/unit/brain/test_account_properties.py",
+      "symbol": "test_only_human_commands_authorize_immediate_or_deferred_account_changes",
+      "normalized_AST_sha256": "9b060dc41032dfc01a2efd97b588de6b79566996450ac7c665ff954c9e3cae28",
+      "declared_seam": "only fixture argument, journal_seed keyword and recovered initial accounts/activation; whole event loop and all following assertions held"
+    },
+    {
+      "path": "tests/unit/brain/test_account_properties.py",
+      "symbol": "ResultDataPort",
+      "normalized_AST_sha256": "aefdc127d5164ad315c2cba10b06cd71cd64ae4d339d001b3cdf7b46012096b3",
+      "declared_seam": null
+    },
+    {
+      "path": "tests/unit/brain/test_account_properties.py",
+      "symbol": "test_runner_never_selects_another_account_from_results_or_requested_accounts",
+      "normalized_AST_sha256": "bde06d6b209cf09ed1aacbde7f9669d0fc06a7b827b8ad9e8f2c34c7a907052b",
+      "declared_seam": null
+    },
+    {
+      "path": "tests/unit/brain/test_admin.py",
+      "symbol": "owners",
+      "normalized_AST_sha256": "9f95c8a5ec4edfb97ff8b0c1ffe4b6da0c8a461e35b8df9b0460cfecb4a60b9f",
+      "declared_seam": "optional journal_seed=None and daily copy/chmod between original mkdir and native open; default body held"
+    },
+    {
+      "path": "tests/unit/brain/test_admin.py",
+      "symbol": "account_operation_files",
+      "normalized_AST_sha256": "8e18f9e70235d940696c15546ce0937bae459e34435d143679dcbc7260fbd663",
+      "declared_seam": null
+    },
+    {
+      "path": "tests/unit/brain/test_admin.py",
+      "symbol": "operation_files_data",
+      "normalized_AST_sha256": "33b33e913beba993ff93080f1539e378e9486fae96f4a503d2483f370f87ec7e",
+      "declared_seam": null
+    },
+    {
+      "path": "tests/unit/brain/test_admin.py",
+      "symbol": "operation_controller_data",
+      "normalized_AST_sha256": "306b345f08a8bfc261924df1f69df53c8b26cea13ad8b299b71e1efe917ec0b4",
+      "declared_seam": null
+    },
+    {
+      "path": "tests/unit/brain/test_admin.py",
+      "symbol": "published_operation",
+      "normalized_AST_sha256": "553a463f2df04294435dfba6df40b972d5f2eaa3ce70c0421851fa857849d475",
+      "declared_seam": null
+    },
+    {
+      "path": "tests/unit/brain/test_admin.py",
+      "symbol": "request",
+      "normalized_AST_sha256": "f86e5ae9364d68184ad9db90d83bb3f9e682ebc866b71908f130583606009744",
+      "declared_seam": null
+    },
+    {
+      "path": "tests/unit/brain/test_admin.py",
+      "symbol": "rows",
+      "normalized_AST_sha256": "2bd687380a20ef27f9d0c02187b5a103df3482b04b155a97eafbbf6307472c55",
+      "declared_seam": null
+    },
+    {
+      "path": "tests/unit/brain/test_admin.py",
+      "symbol": "status",
+      "normalized_AST_sha256": "694a7253c4572c6578a07e18967b935b02c7c9ce4fd03c799ccdbb33191d8625",
+      "declared_seam": null
+    },
+    {
+      "path": "tests/unit/brain/test_admin.py",
+      "symbol": "action",
+      "normalized_AST_sha256": "5e16390e38a4f0c6ba4d709779cb8c94af8aef31371b784e327a5afb2fa9a653",
+      "declared_seam": null
+    },
+    {
+      "path": "tests/unit/brain/test_admin.py",
+      "symbol": "enable_through_admin",
+      "normalized_AST_sha256": "5c8aa03cd7cd5e6bf7ebe61e603478409acafb5908ef2311e2f677dbc01032bb",
+      "declared_seam": null
+    },
+    {
+      "path": "tests/unit/brain/test_admin.py",
+      "symbol": "test_journal_fsync_precedes_private_materialization_and_runtime_effect_and_reopens",
+      "normalized_AST_sha256": "6dbc4873b9cec4c132e45193a06c5515e7bcc3baa394b740570948afaecc38ac",
+      "declared_seam": null
+    },
+    {
+      "path": "tests/unit/brain/test_admin.py",
+      "symbol": "test_configuration_preserves_budget_debits_and_original_clock_anchor",
+      "normalized_AST_sha256": "db12f046c85829a010b02ff99c5bff7ba2d745a878c6b10bf6fa3b225f530bb6",
+      "declared_seam": null
+    },
+    {
+      "path": "tests/unit/brain/test_admin.py",
+      "symbol": "test_roles_select_only_explicit_native_provider_models_and_never_enable",
+      "normalized_AST_sha256": "604d93dcca709874d2e3853cfe708c97c5619cd9986c2f29e9bd83849d42f3c5",
+      "declared_seam": null
+    },
+    {
+      "path": "tests/unit/brain/test_admin.py",
+      "symbol": "test_wrong_scope_coercion_missing_required_or_unaccepted_model_has_no_journal_or_effect",
+      "normalized_AST_sha256": "a2e56a724b70b56f266feefc74635984af9e3ff6ab3181b5289732f3bceb7ee1",
+      "declared_seam": null
+    },
+    {
+      "path": "tests/unit/brain/test_admin.py",
+      "symbol": "test_stale_portal_hash_never_overwrites_a_new_human_write_and_idempotent_value_noops",
+      "normalized_AST_sha256": "f7d3d2f9196c977a4d75672457c2dce3931b619f5f53128002d74e8c654fd5de",
+      "declared_seam": null
+    },
+    {
+      "path": "tests/unit/brain/test_admin.py",
+      "symbol": "test_absent_owner_capabilities_do_not_fabricate_auth_or_dispatch",
+      "normalized_AST_sha256": "8bb5d1228d0bfe80e119b53ff033e7cd0965842c76e9c53db473d114d4fc592b",
+      "declared_seam": null
+    },
+    {
+      "path": "tests/unit/brain/test_admin.py",
+      "symbol": "test_disable_is_explicit_false_without_resetting_any_provider_ledger",
+      "normalized_AST_sha256": "0dd7b3aa4bdfd4f29462bf36cc8956ed91a1b78fa4ec0fb8f72d63d22fba97d4",
+      "declared_seam": null
+    },
+    {
+      "path": "tests/unit/brain/test_admin.py",
+      "symbol": "test_open_call_queue_refuses_config_before_any_journal_or_materialized_effect",
+      "normalized_AST_sha256": "ff3f0043360e3aedb2bfb8592b6a9ef2ae601d1fabd0d0f75f95634a53752e7c",
+      "declared_seam": null
+    },
+    {
+      "path": "tests/unit/brain/test_admin.py",
+      "symbol": "test_changed_registry_or_supplied_base_cannot_rebind_an_old_settings_projection",
+      "normalized_AST_sha256": "7afb2b132677f1db7e6f34ae2227c6461f6504d0817aa3e5710fb065ebb4d327",
+      "declared_seam": null
+    },
+    {
+      "path": "tests/unit/brain/test_admin.py",
+      "symbol": "test_foreign_settings_are_retained_and_never_repaired_on_open",
+      "normalized_AST_sha256": "18089ccb11249681880d603aaf7260815a92e0863a87c83909a47277f346a4e6",
+      "declared_seam": null
+    },
+    {
+      "path": "tests/unit/brain/test_admin.py",
+      "symbol": "test_real_parent_flock_excludes_second_settings_owner",
+      "normalized_AST_sha256": "cb732487169ed0395f178348c1570a56696e3c034be9896d3f3c7db56271ae58",
+      "declared_seam": null
+    },
+    {
+      "path": "tests/unit/brain/test_admin.py",
+      "symbol": "test_crash_after_durable_journal_before_materialization_refuses_restart_and_admission",
+      "normalized_AST_sha256": "1593222f6d6e70bf1f91383f1e2fcba517019b8fce16760294b5b85069fed661",
+      "declared_seam": null
+    },
+    {
+      "path": "tests/unit/brain/test_admin.py",
+      "symbol": "test_uncertain_postrename_fsync_never_acknowledges_but_fresh_owner_can_verify_and_resync",
+      "normalized_AST_sha256": "63762b4539188d0e400a31d7b7f5b71173c9876d2b2e7fbad7af19bf4e184bdf",
+      "declared_seam": null
+    },
+    {
+      "path": "tests/unit/brain/test_admin.py",
+      "symbol": "test_tamper_detected_on_status_disables_only_brain_admission",
+      "normalized_AST_sha256": "f3477ae9917615ea88cc017671226d94cba2b5029672c613b4dc25af891865da",
+      "declared_seam": null
+    },
+    {
+      "path": "tests/unit/brain/test_admin.py",
+      "symbol": "receive",
+      "normalized_AST_sha256": "ac3df1f98f15319be1806d5ec7ee78aceab54a97febcd27df3f1d2538bc957d8",
+      "declared_seam": null
+    },
+    {
+      "path": "tests/unit/brain/test_admin.py",
+      "symbol": "test_real_core_socket_keeps_public_reads_but_brain_requires_exact_portal_uid",
+      "normalized_AST_sha256": "aa53f20315e93d89b9cbd64cc1b7fcbdeee552a1517993d7b76452bee8a14176",
+      "declared_seam": null
+    },
+    {
+      "path": "tests/unit/brain/test_admin.py",
+      "symbol": "test_actual_unpatched_kernel_uid1000_never_reaches_admin",
+      "normalized_AST_sha256": "ee34ec054a33be9d0d57cd6ae1b767bf318e09c7a4788ad940a1704fd16a5a32",
+      "declared_seam": null
+    },
+    {
+      "path": "tests/unit/brain/test_admin.py",
+      "symbol": "status_service_data",
+      "normalized_AST_sha256": "84145db14af77cd1bae35c9181055ded2d64f966328e64eba76ddb5cf686f88a",
+      "declared_seam": null
+    },
+    {
+      "path": "tests/unit/brain/test_admin.py",
+      "symbol": "test_production_component_binds_same_admin_on_existing_core_socket_and_releases_all_owners",
+      "normalized_AST_sha256": "3ddcaeadc9821c36f1ab170161d19993a200382fe79d784d5ad5d1b9b1fac1ab",
+      "declared_seam": null
+    },
+    {
+      "path": "tests/unit/brain/test_admin.py",
+      "symbol": "test_disable_after_real_synthetic_loopback_probe_prevents_next_dispatch_without_refund",
+      "normalized_AST_sha256": "8393c0073b67478964cb288dd7650213cc2666a9230d58cde94cf707160cdefd",
+      "declared_seam": null
+    },
+    {
+      "path": "tests/unit/brain/test_admin.py",
+      "symbol": "test_settings_owner_reuses_one_actual_registry_without_skipping_value_validation",
+      "normalized_AST_sha256": "3775db31b8fe7229b3eb36a873917c9509da3d40fbd809edef0aa24e815dc1b5",
+      "declared_seam": null
+    },
+    {
+      "path": "tests/unit/brain/test_admin.py",
+      "symbol": "test_invalid_human_input_cannot_poison_healthy_owner_and_next_valid_write_applies",
+      "normalized_AST_sha256": "d51042e88af9b2a7bf332b99f49e10b8a4b0de129536cc7df5463bd6e267d642",
+      "declared_seam": null
+    },
+    {
+      "path": "tests/unit/brain/test_admin.py",
+      "symbol": "test_scalar_v1_cannot_silently_drop_v2_settings_or_acknowledge_effect",
+      "normalized_AST_sha256": "68cf068baa544f82fd4c0a111d4718bfef8bfe99844268346ec295c84fb860ec",
+      "declared_seam": null
+    },
+    {
+      "path": "tests/unit/brain/test_admin.py",
+      "symbol": "test_private_v1_file_reads_without_rewrite_then_explicit_v2_write_preserves_prefix",
+      "normalized_AST_sha256": "82351f98518c69d2d8a411351851699d60c13bf2f05636d8f430078a2f88fc65",
+      "declared_seam": null
+    },
+    {
+      "path": "tests/unit/brain/test_admin.py",
+      "symbol": "test_unbound_admin_capability_refusal_matches_native_private_request_version",
+      "normalized_AST_sha256": "16d492b63fa84e9fdf96e0ee28a3ca90a772ae98565c85a2ec56f1dfb5298ac7",
+      "declared_seam": null
+    },
+    {
+      "path": "tests/unit/brain/test_admin.py",
+      "symbol": "test_native_repair_policy_zero_comes_from_actual_human_settings_file",
+      "normalized_AST_sha256": "4e107a0d5a5d87f5c41b356c9fd4940a6ebb9810fb21379065821e24f9ceb958",
+      "declared_seam": null
+    },
+    {
+      "path": "tests/unit/brain/test_admin.py",
+      "symbol": "test_unreleased_file2_prior_scope_is_preserved_and_refused_without_reset",
+      "normalized_AST_sha256": "f5ae6cab6d8fc6d254fd94064bee6c57b0e4eea2cdfbdce7a3c0262cc54d5d8b",
+      "declared_seam": null
+    },
+    {
+      "path": "tests/unit/brain/test_admin.py",
+      "symbol": "test_actual_setting_scopes_are_read_only_without_changing_legacy_or_current_projection",
+      "normalized_AST_sha256": "0867060a056dfcb5ce7c085d983b5d6d52594b3c8b06782b1562a77cefa5be6a",
+      "declared_seam": null
+    },
+    {
+      "path": "tests/unit/brain/test_admin.py",
+      "symbol": "test_identical_human_replay_queues_distinct_lookup_without_new_human_or_effect",
+      "normalized_AST_sha256": "d325266ef9b7af24361c211eea2c4164f239d283a5f92e376152000a8432e57e",
+      "declared_seam": null
+    },
+    {
+      "path": "tests/unit/brain/test_admin.py",
+      "symbol": "test_identical_human_unknown_lookup_without_current_runner_is_held_without_queue",
+      "normalized_AST_sha256": "e5eb171da6f94e5876deaf9a8377f11a2a5cf5def448d7143b20ba6d4801dfd7",
+      "declared_seam": null
+    },
+    {
+      "path": "tests/unit/brain/test_admin.py",
+      "symbol": "test_historical_lookup_keeps_different_actual_current_account_and_newer_session_unchanged",
+      "normalized_AST_sha256": "757c4fdeb835b8372333818860a08a9f96d305a5b67c5b363d3817c283354405",
+      "declared_seam": null
+    },
+    {
+      "path": "tests/unit/brain/test_admin.py",
+      "symbol": "test_known_late_unknown_human_replay_emits_no_lookup_or_run_and_keeps_debt",
+      "normalized_AST_sha256": "edce8faff093eca63f12493b5475a68f81f2f1cb945da584149d5d20cd58c37f",
+      "declared_seam": null
+    },
+    {
+      "path": "tests/unit/brain/test_admin.py",
+      "symbol": "test_actual_runtime_drops_queued_lookup_at_captured_core_frame_deadline_without_send",
+      "normalized_AST_sha256": "ec9ac4fb524071bc8b17eb45cab75edc270f9842dc9ae1ba6cb4b79ae6802b87",
+      "declared_seam": null
+    },
+    {
+      "path": "tests/unit/brain/test_admin.py",
+      "symbol": "test_actual_human_lookup_replay_aborts_at_first_native_row_before_any_success_or_queued_read",
+      "normalized_AST_sha256": "12088407c36d5ebea34d7c9c6580963e1194bad7dd1e43ac6e3ab4a3c281c30d",
+      "declared_seam": null
+    },
+    {
+      "path": "tests/unit/brain/test_admin.py",
+      "symbol": "test_actual_admin_retained_known_result_requires_full_sealed_operation_lineage",
+      "normalized_AST_sha256": "01f9b68947cacc6804b4c770fabce15625b69bd5a863c714bcdeea62047c9bc0",
+      "declared_seam": null
+    },
+    {
+      "path": "tests/unit/brain/test_admin.py",
+      "symbol": "test_actual_prepare_failure_early_unknown_replay_is_deferred_without_dispatch_or_lookup",
+      "normalized_AST_sha256": "c296bfbd8fe9042f2eaa2997a7374e6dea82eb40229bcb7b0cf880dfe42ae4e0",
+      "declared_seam": null
+    }
+  ],
+  "all_original_assertions_held": true,
+  "whole_sequence_loop_held": true,
+  "all_Hypothesis_decorators_examples_strategies_held": true,
+  "runner_whole_body_held": true,
+  "original_owners_default_path_held_after_explicit_optional_branch_normalization": true,
+  "new_fixture_only": "account_seed",
+  "product_imports_tests_runtime_executed": false
+}

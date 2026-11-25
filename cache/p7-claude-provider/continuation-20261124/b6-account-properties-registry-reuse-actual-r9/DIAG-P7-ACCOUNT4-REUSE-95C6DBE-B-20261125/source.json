@@ -1,0 +1,167 @@
+{
+ "format": "p7.account-property4.actual-registry-reuse-diagnostic.v1",
+ "label": "DIAG-P7-ACCOUNT4-REUSE-95C6DBE-B-20261125",
+ "source": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p7-account-properties-01a20b62",
+ "head": "95c6dbe3db70eb8e52b890087bfcf638ed308f40",
+ "base": "6c332aaca112b0d86027f731c9d2987c1ec568cb",
+ "source_observed": {
+  "utc": "2026-11-25T00:22:41Z",
+  "head": "95c6dbe3db70eb8e52b890087bfcf638ed308f40",
+  "tree": "59efb7ef82443cbfc84590dc8fa6fe77b2566e80",
+  "detached": false,
+  "status_porcelain": [],
+  "tracked_files": 2868,
+  "tracked_index_sha256": "7f1f3259d33691b4db623e137977bcd4051eb1bf7ad62c3d7e0e56b992209e6d"
+ },
+ "source_context_sha256": "dd15e0f7afe66fabf0d80b109c9e416d03dbd1bbcc7b3fcad1dc6356901e7cd1",
+ "original_workflow_sha256": "50c090b87961a9316973973c723ccec509547ec99db4bb364457ba24c5ad6144",
+ "original_receipt_tool_sha256": "379f315c7b9e48f7474166dace0b93d35c2c16c32ac22312f81b2e899151aec0",
+ "frozen": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P7-ACCOUNT4-REUSE-95C6DBE-B-20261125",
+ "selectors": [
+  "tests/unit/brain/test_account_properties.py"
+ ],
+ "target": "x86",
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "justification": "ONE original unprofiled observation after narrow test-only reuse of actual validated Registry. Original2 property logic/assertions/examples/strategies/profile and real owners/durability held; measured old312 Registry constructions motivated this changed fixture input. No profiling/control/mutant/qualification or <=3s threshold.",
+ "jobs_at_read": {
+  "docker_running": [
+   "99d8562a8a42 trader-linux-slot-3"
+  ],
+  "RUNNING_receipts": [
+   {
+    "label": "QUAL-HISTORY-957-X86-B",
+    "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\QUAL-HISTORY-957-X86-B.json",
+    "child_pid": 539716,
+    "child_alive": true,
+    "selectors": [
+     "tests/architecture",
+     "tests/unit/scaffold/test_public_market_history.py",
+     "tests/unit/scaffold/test_public_market_reconcile.py",
+     "tests/unit/scaffold/test_public_market_startup.py"
+    ],
+    "overlap": []
+   }
+  ]
+ },
+ "owner": "Codex /root/p7_composed_call_scenarios; Root01a20b62; win-naji",
+ "hypothesis_profile_override": false,
+ "profiling_loaded": false,
+ "baseline_unprofiled_head": "6996b77cc8d85431f54ba188ca2b14fc4f027d2c",
+ "baseline_unprofiled_seconds": 54.1,
+ "before_after_random_traces_and_load": "NOT_ISOLATED; no controlled speed claim",
+ "mutants_run": false,
+ "status": "DIAG_GREEN",
+ "leg_launched": true,
+ "worktree_removed": false,
+ "phase_accepted": false,
+ "before": {
+  "utc": "2026-11-25T00:23:01Z",
+  "head": "95c6dbe3db70eb8e52b890087bfcf638ed308f40",
+  "tree": "59efb7ef82443cbfc84590dc8fa6fe77b2566e80",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2868,
+  "tracked_index_sha256": "7f1f3259d33691b4db623e137977bcd4051eb1bf7ad62c3d7e0e56b992209e6d"
+ },
+ "receipted_wall_seconds": 128.62983469991013,
+ "summary": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P7-ACCOUNT4-REUSE-95C6DBE-B-20261125\\.cache\\linux-gate\\DIAG-P7-ACCOUNT4-REUSE-95C6DBE-B-20261125\\run-0001\\summary.json",
+ "summary_body": {
+  "label": "DIAG-P7-ACCOUNT4-REUSE-95C6DBE-B-20261125",
+  "head": "95c6dbe3db70eb8e52b890087bfcf638ed308f40",
+  "verdict": "GREEN",
+  "findings": [],
+  "started_utc": "2026-11-25T00:23:09.003318+00:00",
+  "machine": "x86_64",
+  "python": "3.14.8",
+  "max_rss_kib": 216224,
+  "steps": {
+   "snapshot": {
+    "exit": 0,
+    "seconds": 81.0,
+    "tail": "{\"files\": 2869, \"directories\": 213, \"skipped\": 0}",
+    "files": 2869,
+    "directories": 213,
+    "skipped": 0
+   },
+   "install": {
+    "exit": 0,
+    "seconds": 2.2,
+    "tail": ""
+   },
+   "pytest-B": {
+    "exit": 0,
+    "seconds": 36.5,
+    "tail": "",
+    "report": {
+     "exit_status": 0,
+     "outcomes": {
+      "passed": 2
+     },
+     "deselected": 0,
+     "failures": [],
+     "skips": {},
+     "skip_ids": {}
+    }
+   }
+  }
+ },
+ "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\DIAG-P7-ACCOUNT4-REUSE-95C6DBE-B-20261125.json",
+ "receipt_record": {
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P7-ACCOUNT4-REUSE-95C6DBE-B-20261125",
+  "label": "DIAG-P7-ACCOUNT4-REUSE-95C6DBE-B-20261125",
+  "command": [
+   "scripts/linux_gate.py",
+   "pytest",
+   "--leg",
+   "B",
+   "--label",
+   "DIAG-P7-ACCOUNT4-REUSE-95C6DBE-B-20261125",
+   "--",
+   "--durations=3",
+   "tests/unit/brain/test_account_properties.py"
+  ],
+  "before": {
+   "utc": "2026-11-25T00:23:02Z",
+   "head": "95c6dbe3db70eb8e52b890087bfcf638ed308f40",
+   "tree": "59efb7ef82443cbfc84590dc8fa6fe77b2566e80",
+   "detached": true,
+   "status_porcelain": [],
+   "tracked_files": 2868,
+   "tracked_index_sha256": "7f1f3259d33691b4db623e137977bcd4051eb1bf7ad62c3d7e0e56b992209e6d"
+  },
+  "after": {
+   "utc": "2026-11-25T00:25:10Z",
+   "head": "95c6dbe3db70eb8e52b890087bfcf638ed308f40",
+   "tree": "59efb7ef82443cbfc84590dc8fa6fe77b2566e80",
+   "detached": true,
+   "status_porcelain": [],
+   "tracked_files": 2868,
+   "tracked_index_sha256": "7f1f3259d33691b4db623e137977bcd4051eb1bf7ad62c3d7e0e56b992209e6d"
+  },
+  "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+  "state": "TERMINAL",
+  "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+  "exit": 0,
+  "result_lines": [
+   "GREEN DIAG-P7-ACCOUNT4-REUSE-95C6DBE-B-20261125: pytest-B"
+  ],
+  "worktree_lock": "locked",
+  "child_pid": 366804
+ },
+ "pytest_duration_lines": [
+  "26.99s call     tests/unit/brain/test_account_properties.py::test_only_human_commands_authorize_immediate_or_deferred_account_changes",
+  "0.19s call     tests/unit/brain/test_account_properties.py::test_runner_never_selects_another_account_from_results_or_requested_accounts",
+  "0.11s setup    tests/unit/brain/test_account_properties.py::test_only_human_commands_authorize_immediate_or_deferred_account_changes"
+ ],
+ "raw_pytest_log_sha256": "820ebdfe49b199855d44b5bc8c4aec14dff55b3ad1d9e5090ab5fd6b21940125",
+ "after": {
+  "utc": "2026-11-25T00:25:11Z",
+  "head": "95c6dbe3db70eb8e52b890087bfcf638ed308f40",
+  "tree": "59efb7ef82443cbfc84590dc8fa6fe77b2566e80",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2868,
+  "tracked_index_sha256": "7f1f3259d33691b4db623e137977bcd4051eb1bf7ad62c3d7e0e56b992209e6d"
+ },
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

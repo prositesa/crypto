@@ -1,0 +1,13 @@
+{
+  "command": [
+    "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+    "check",
+    "--no-cache",
+    "tests/unit/brain/test_account_bootstrap_control.py"
+  ],
+  "exit": 1,
+  "stdout": "typing-only-standard-library-import: Move standard library import `pathlib.Path` into a type-checking block\n  --> tests\\unit\\brain\\test_account_bootstrap_control.py:13:21\n   |\n11 | import os\n12 | import stat\n13 | from pathlib import Path\n   |                     ^^^^\n14 | from typing import TYPE_CHECKING\n   |\nhelp: Move into type-checking block\n\nFound 1 error.\nNo fixes available (1 hidden fix can be enabled with the `--unsafe-fixes` option).\n",
+  "stderr": "",
+  "source_sha256": "db169737bc68a465463ea9b1ac1e7fdb7497623ff9604d3dfe3442f5fc19126e",
+  "product_imports_tests_runtime_executed": false
+}

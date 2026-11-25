@@ -1,0 +1,56 @@
+{
+  "head": "522334bf6267fe765ef0efef2520b6b1646ec2da",
+  "tree": "db9ebbe60fbba3d9289b0b2dbd7d876572133099",
+  "base": "957c9baad1e54c12065d40470ea269467c739f86",
+  "reviewer": "Codex / fullspeed_integrated_review / separate liquidation PR goal",
+  "status": "OPEN1_SOURCE_REVIEW_ONLY",
+  "runtime": "NOT_RUN_BY_REVIEWER",
+  "prior_review": {
+    "path": ".cache/integration/liquidations-four-20261125/review-852ffa5.json",
+    "sha256": "cb7c512d4b77cfb97c6fc9885d2fe61efc9be6cde335c15cc9251ab72a09183b",
+    "status": "OPEN3_SOURCE_REVIEW_ONLY"
+  },
+  "findings": [
+    {
+      "id": "LIQ-R4",
+      "priority": "P1",
+      "path": "scripts/public_liquidation_recorder.py",
+      "line": 618,
+      "title": "Changed-group retirement can swallow the manager own stop cancellation",
+      "detail": "The new long-lived bybit manager awaits each cancelled retired child inside suppress(CancelledError). If run.stop cancels the manager while it is awaiting a retired stream close, caller cancellation also leaves that await as CancelledError and is suppressed. The manager can then create replacement streams and continue its infinite refresh loop; run TaskGroup waits for it instead of completing shutdown.",
+      "required_change": "Retain physical retirement of admitted stream tasks while distinguishing each child expected cancelled outcome from cancellation of the manager itself. Re-raise caller cancellation after joining and preserve non-cancellation child failures; do not continue admitting replacement streams after shutdown.",
+      "control": "Exercise a changed catalogue whose old stream has entered a blocked close, cancel the category manager there, then release close. Assert actual old transport closure, manager terminal cancellation, and no replacement connection/new catalogue work after cancellation."
+    }
+  ],
+  "closed": [
+    {
+      "id": "LIQ-R1",
+      "evidence": "Every admitted task wait is now shielded until that retained task is terminal. Caller cancellation and actual I/O failure are retrieved afterward together. Blocked writer and HTTP tests now cancel twice before release and assert owner pending, mutex held and one physical call for success and physical-error outcomes."
+    },
+    {
+      "id": "LIQ-R2",
+      "evidence": "Existing streams stay in a long-lived TaskGroup while REST refresh is pending or fails; unchanged Subscription objects retain their Task. A real socket test records before, during and after a failed catalogue refresh without replacing the connection. Changed-inventory cancellation handling has the separate LIQ-R4 issue."
+    },
+    {
+      "id": "LIQ-R3",
+      "evidence": "Data admission now checks its own product acknowledgement while global readiness and the complete-ACK deadline remain. A real socket test interleaves SWAP ACK/data with later product ACKs and FUTURES data; raw payload order and False/False/False/True readiness are asserted."
+    }
+  ],
+  "identity": {
+    "clean_head_observed": true,
+    "source_sha256": "5f4f330820237beb750c402d417d1ff3f7bf698defd7263e444350e37a5bec7a",
+    "causal_test_sha256": "4acd5ab695ee84fa46158bb3c1aa60d2c29688297fbcecff71f9a448124e292a",
+    "startup_vs_957": "Only the previously reviewed seventh-mode registration/dispatch additions; explicit-PID guarded archive restart is retained",
+    "startup_test_vs_957": "Only seventh-mode fixture/wire assertions added; all explicit-PID ownership/denial/prelock controls retained"
+  },
+  "accepted": [
+    "External payload validation, immutable retry-stable batches, disk reserve and conservative public pacing unchanged from prior review",
+    "Root-provided OLD6 causal results are historical evidence only; this reviewer did not run or relabel them",
+    "Ordinary merged fullspeed dependency preserves the exact protected restart implementation; no source loss seen in scoped diffs"
+  ],
+  "remaining": [
+    "Close LIQ-R4 with same reviewer",
+    "Root actual source tests and official affected x86/native qualification",
+    "Separate exact merged release/deployment and actual public feed observations"
+  ]
+}

@@ -1,0 +1,42 @@
+R10 actual-native lean causal control and one-line mutant — CACHE only
+
+Parent immutable R10 MANIFEST2944f2d1 / ZIP53d76bc8 is unchanged. SOURCE1 here is a
+proposed new test module against that SOURCE2 overlay, not a leased/adopted test.
+No pytest-wrapped fixture is called directly. Two parametrized cases use N=2.
+Fresh case: original owners with optional seed keyword omitted, then the actual
+account_owners helper forwarding explicit None. Each performs original add3 and
+activate0. Seeded case: one genuine closed prefix, then N independent copies opened
+through original owners/BrainJournal recovery. Every Runtime is publicly closed;
+original files/journal contexts close. Public closed-owner refusals plus actual
+nonblocking OS flock reacquisition check cleanup without treating refusal as
+absence. Native AccountBook and verified journal assert the declared 3 ADD, 3 NEW,
+1 HUMAN ACTIVATE and 1 DAY_ANCHOR, account ordering, time/reason/hash/history.
+Live source/copy directories and files have distinct real (dev,inode), actual uid,
+private modes and nlink1. settings.json absence is FileNotFoundError specifically.
+Only public synthetic account DATA is involved; no provider/credential operation.
+
+Counters wrap journal._sync and admin._sync and call saved originals FIRST. Only
+completed genuine fsync calls are classified via real fstat and counted. No I/O,
+validator, clock, profile or deadline is suppressed. Expected totals 22 fresh vs
+17 seeded are still source-derived hypotheses, NOT observed results or speedup.
+The control checks durability operation counts, not wall-time and not a 3s target.
+Registry construction differs in the direct-default subcase but is genuine and
+outside this fsync subject; no latency comparison is made.
+
+Mutant only: copyfile(source,target).write_bytes(b"") replaces copyfile(source,target)
+in the optional clone branch. It corrupts only a new target file. The actual native
+BrainJournal.open/_read should reject that empty daily file with JournalBrokenError;
+the unseeded/default case is unaffected. This is intended oracle/kill only, UNRUN.
+No callable identity/authentication, donor or synthetic receipt is introduced.
+
+AST/Ruff/format/normal strict Mypy pass for control and mutant (one explicit target
+per Mypy with complete parent actual95 imports; mutant uses --shadow-file). First
+REDs remain: annotation deferral/native-record narrowing/possibly-undefined values,
+then one type-only Path import. No ignores or relaxed checks were added. Full-index
+control+mutant apply and inverse restore an isolated exact index tree and baseline
+blobs; no filesystem deletion. Eleven actual consumer pins hold parent inputs.
+
+No actual/shared tracked edit, source/lease/review grant, test/runtime/counter or
+mutant execution, qualification, performance or phase acceptance. Start sync ended
+LOCK_HELD; finish is invoked and pending at freeze, with any terminal result to be
+saved as a separate outside-manifest sidecar. No lock is broken or retried.

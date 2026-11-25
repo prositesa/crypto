@@ -1,0 +1,18 @@
+{
+  "command": [
+    "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+    "format",
+    "--check",
+    "--no-cache",
+    "tests/unit/brain/test_account_properties.py",
+    "tests/unit/brain/test_admin.py"
+  ],
+  "exit": 1,
+  "stdout": "unformatted: File would be reformatted\n   --> tests\\unit\\brain\\test_account_properties.py:73:18\n    |\n72  | @pytest.fixture(scope=\"module\")\n    - def account_seed(\n    -     tmp_path_factory: pytest.TempPathFactory, account_registry: Registry\n    - ) -> Path:\n73  + def account_seed(tmp_path_factory: pytest.TempPathFactory, account_registry: Registry) -> Path:\n74  |     \"\"\"Close one genuine fixed HUMAN prefix; each example recovers its own copy.\"\"\"\n--------------------------------------------------------------------------------\n324 |         accounts = tuple(\n    -             row.account_id for row in sorted(book.accounts(P), key=lambda row: order[row.added_hash])\n325 +             row.account_id\n326 +             for row in sorted(book.accounts(P), key=lambda row: order[row.added_hash])\n327 |         )\n    |\n\n1 file would be reformatted, 1 file already formatted\n",
+  "stderr": "",
+  "source_sha256": {
+    "tests/unit/brain/test_account_properties.py": "4fadb1ee9c01cbea3205149e1485e7fd139626539e96d9f159123471d3d62b68",
+    "tests/unit/brain/test_admin.py": "d7215a759f68583d887d41929e856047a6d4ffea64a9d51b2ad48b0c26c11390"
+  },
+  "product_imports_tests_runtime_executed": false
+}

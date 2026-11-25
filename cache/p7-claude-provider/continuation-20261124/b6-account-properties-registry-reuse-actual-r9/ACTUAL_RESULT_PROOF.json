@@ -1,0 +1,100 @@
+{
+  "format": "p7.r9.unprofiled.actual-result-proof.v1",
+  "head": "95c6dbe3db70eb8e52b890087bfcf638ed308f40",
+  "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\DIAG-P7-ACCOUNT4-REUSE-95C6DBE-B-20261125.json",
+  "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P7-ACCOUNT4-REUSE-95C6DBE-B-20261125.zip",
+  "archive_sha256": "b08df8135c806261a41475b1e4b2c5958f19bbf1f1f5dd2c8aebc8f79639c946",
+  "CRC": "PASS",
+  "members": [
+    {
+      "path": "workflow/launcher.py",
+      "sha256": "a0243ca32a7d1dc352cf0145729f1d7f59041c4a768a5bd7cc4cf3cd446ce616",
+      "bytes": 8840
+    },
+    {
+      "path": "workflow/source.json",
+      "sha256": "ffe6320a1164ac1f2a49517f8110e8d4ee2d9cec48fa41d6a2b0f6f68ed0fb90",
+      "bytes": 6313
+    },
+    {
+      "path": "linux-gate/receipt.json",
+      "sha256": "1d135b5ec3983f23c3ac879367679deb450d860a659a9e98904402889971e4f2",
+      "bytes": 1274
+    },
+    {
+      "path": "linux-gate/run-0001/pytest-B.log",
+      "sha256": "820ebdfe49b199855d44b5bc8c4aec14dff55b3ad1d9e5090ab5fd6b21940125",
+      "bytes": 1555
+    },
+    {
+      "path": "linux-gate/run-0001/summary.json",
+      "sha256": "fdd6e4565b696fc030c8c21bcba74f146730e2181079529e629b3a4cdce353da",
+      "bytes": 803
+    },
+    {
+      "path": "receipts/DIAG-P7-ACCOUNT4-REUSE-95C6DBE-B-20261125.json",
+      "sha256": "1d135b5ec3983f23c3ac879367679deb450d860a659a9e98904402889971e4f2",
+      "bytes": 1274
+    },
+    {
+      "path": "receipts/DIAG-P7-ACCOUNT4-REUSE-95C6DBE-B-20261125.stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "receipts/DIAG-P7-ACCOUNT4-REUSE-95C6DBE-B-20261125.stdout.txt",
+      "sha256": "348e6497cd937eb2acfaca82b2388402cf646d1ea074f99c689bb9a0d42a49e7",
+      "bytes": 1614
+    }
+  ],
+  "member_count": 8,
+  "raw_pytest_log_sha256": "820ebdfe49b199855d44b5bc8c4aec14dff55b3ad1d9e5090ab5fd6b21940125",
+  "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+  "index_held": true,
+  "owned_freeze_absent": true,
+  "owned_labeled_container_absent": true,
+  "owner_container_filter": {
+    "trader.linux-gate.label": "DIAG-P7-ACCOUNT4-REUSE-95C6DBE-B-20261125"
+  },
+  "outcomes": {
+    "passed": 2
+  },
+  "pytest_total_seconds": 34.14,
+  "official_pytest_step_seconds": 36.5,
+  "per_property_duration_lines": [
+    "26.99s call     tests/unit/brain/test_account_properties.py::test_only_human_commands_authorize_immediate_or_deferred_account_changes",
+    "0.19s call     tests/unit/brain/test_account_properties.py::test_runner_never_selects_another_account_from_results_or_requested_accounts",
+    "0.11s setup    tests/unit/brain/test_account_properties.py::test_only_human_commands_authorize_immediate_or_deferred_account_changes"
+  ],
+  "snapshot_seconds": 81.0,
+  "install_seconds": 2.2,
+  "receipted_wall_seconds": 128.62983469991013,
+  "max_rss_kib": 216224,
+  "unprofiled_before_seconds": 54.1,
+  "about3s_all4files_dev_target": "NOT_MET",
+  "controlled_causal_speed_measurement": false,
+  "random_traces_load_not_isolated": true,
+  "jobs_at_read": {
+    "docker_running": [
+      "99d8562a8a42 trader-linux-slot-3"
+    ],
+    "RUNNING_receipts": [
+      {
+        "label": "QUAL-HISTORY-957-X86-B",
+        "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\QUAL-HISTORY-957-X86-B.json",
+        "child_pid": 539716,
+        "child_alive": true,
+        "selectors": [
+          "tests/architecture",
+          "tests/unit/scaffold/test_public_market_history.py",
+          "tests/unit/scaffold/test_public_market_reconcile.py",
+          "tests/unit/scaffold/test_public_market_startup.py"
+        ],
+        "overlap": []
+      }
+    ]
+  },
+  "profile_examples_limits_durability_owners_changed": false,
+  "controls_or_mutants_executed": false,
+  "full_phase_or_qualifying_result": false
+}

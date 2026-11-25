@@ -1,0 +1,46 @@
+R9 paired Registry control — CACHE proposal only
+
+Base property: c660c9301dbc97fb17fd0376f856cf763a4790b3f761dac9f452a531166b39e0.
+Native contracts: committed P6 3cd074123ac66d620690d63c2fc35c31d6e05d8e.
+No frozen R9, actual worktree, product or shared-source bytes were edited.
+
+SOURCE1 is a proposed new test module, not yet leased/adopted. It imports the
+original R9 property helper and actual admin request/status/journal helpers.
+A scoped spy calls native default_registry, then increments only after that real
+validated construction succeeds. It never substitutes a Registry or validator.
+Both normal and controlled-body-error paths use original account_owners and
+exercise actual accepted settings, journal row, strict bool refusal via both
+SettingsFile.validate_values (ConfigError) and BrainAdmin (SETTINGS_REFUSED).
+The genuine closed owner must refuse files.check after unwind. The construction
+assertion comes after these real operations and cleanup. Original public
+admin.snapshot then exercises the restored prior counted factory: 1 -> 2 spy
+constructions. The outer patch also restores native snapshot behavior without
+incrementing that now-unbound spy. No callable identity/auth/donor fence is used.
+The control adds no Hypothesis or production changes and patches no I/O/fsync.
+
+MUTANT is separately prepared, not auto-applied: the original nested actual_registry
+returns default_registry() instead of registry. Everything else is AST-held.
+The ordinary property-module dependency is bound to the same actual counting
+factory. The expected pre-restoration count is therefore 3 rather than 1 (public
+snapshot + SettingsFile each make a fresh real Registry). Functionality and native
+value validation remain in place; the post-cleanup count assertion is the intended
+kill. This expectation is source-derived and UNRUN, not an observed mutant kill.
+
+AST + Ruff + format and normal strict Mypy pass for SOURCE1 and the one-line mutant
+against full current P6 imports plus c660. The context has 2 declared overlays and
+2789 byte-held P6 files (2791 files total). Mypy checks 2 explicit modules in each
+normal/mutant context; mutant uses normal --shadow-file, with no import skips or
+error suppressions. Full-index apply/check and inverse use only an isolated Git
+index and restore its exact tree/blob. No filesystem deletion was attempted.
+
+First RED artifacts are preserved. Initial outside-context Ruff used the wrong
+path classification; the contextual failures were tuple parametrization, an
+unexported direct module alias, and a type-only import. The final code uses the
+project list convention, public snapshot restoration witness and TYPE_CHECKING.
+A stdin formatter diagnostic preserves the Windows text-pipe newline issue; final
+mutant Ruff/format consume exact bytes and pass, without editing mutant bytes.
+
+Runtime, test execution, mutant execution, performance, source adoption, formal
+review and phase acceptance: UNRUN / NOT GRANTED. The existing authorized two-
+property diagnostic is unchanged and does not include this sidecar. No runtime
+permission or extension is inferred from publication.

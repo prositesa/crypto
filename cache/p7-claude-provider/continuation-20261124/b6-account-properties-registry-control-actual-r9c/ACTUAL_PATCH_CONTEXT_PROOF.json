@@ -1,0 +1,36 @@
+{
+  "first_failures_retained": [
+    "FIRST_POSTCOMMIT_PATCH_GUARD_FAILURE.json",
+    "FIRST_AST_PROOF_GUARD_FAILURE.json"
+  ],
+  "patch_difference_only": "git diff hunk header appends def account_owners( context; normalized patch operations identical",
+  "all_original_AST_held_except_one_return": true,
+  "byte_exact_prepared_mutant": true,
+  "both_read_only_reverse_checks": [
+    {
+      "command": [
+        "git",
+        "apply",
+        "--reverse",
+        "--check",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\b6-account-properties-registry-control-actual-r9c\\ACTUAL_ONE_LINE_MUTANT.patch"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "apply",
+        "--reverse",
+        "--check",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\b6-account-properties-registry-reuse-r9\\paired-control\\mutant.full-index.patch"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    }
+  ],
+  "runtime_not_retried_or_launched_before_resolution": true
+}

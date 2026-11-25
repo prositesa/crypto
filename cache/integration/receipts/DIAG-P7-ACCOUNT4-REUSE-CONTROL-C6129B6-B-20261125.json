@@ -1,0 +1,42 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P7-ACCOUNT4-REUSE-CONTROL-C6129B6-B-20261125",
+ "label": "DIAG-P7-ACCOUNT4-REUSE-CONTROL-C6129B6-B-20261125",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "DIAG-P7-ACCOUNT4-REUSE-CONTROL-C6129B6-B-20261125",
+  "--",
+  "--durations=3",
+  "tests/unit/brain/test_account_registry_reuse_control.py"
+ ],
+ "before": {
+  "utc": "2026-11-25T00:39:59Z",
+  "head": "c6129b6a2ce057ac71cdb400f629b362efd651f2",
+  "tree": "781306c58c1d25b379ccc747063eca3dbc338ef2",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2869,
+  "tracked_index_sha256": "7c34158d93311ae782128b594399453b54b17e682c8bec6191f3f9d2a55f8186"
+ },
+ "after": {
+  "utc": "2026-11-25T00:42:08Z",
+  "head": "c6129b6a2ce057ac71cdb400f629b362efd651f2",
+  "tree": "781306c58c1d25b379ccc747063eca3dbc338ef2",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2869,
+  "tracked_index_sha256": "7c34158d93311ae782128b594399453b54b17e682c8bec6191f3f9d2a55f8186"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 0,
+ "result_lines": [
+  "GREEN DIAG-P7-ACCOUNT4-REUSE-CONTROL-C6129B6-B-20261125: pytest-B"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 284160
+}

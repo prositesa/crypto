@@ -1,0 +1,81 @@
+complex-structure: `test_genuine_primary_new_source_reuses_only_its_own_full_and_matches_original_bytes` is too complex (45 > 12)
+   --> tests\unit\store\test_primary_observed_source_after_own_full.py:220:5
+    |
+218 |     ["none", "foreign_before_fingerprint", "foreign_before_postsync", "own_rollback"],
+219 | )
+220 | def test_genuine_primary_new_source_reuses_only_its_own_full_and_matches_original_bytes(
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+221 |     source_reuse_inputs: InitialInputs,
+222 |     monkeypatch: pytest.MonkeyPatch,
+    |
+
+extraneous-parentheses: [*] Avoid extraneous parentheses
+   --> tests\unit\store\test_primary_observed_source_after_own_full.py:237:17
+    |
+235 |               scenario = primary_cases._actual_primary_scenario
+236 |               self.codes = tuple(
+237 | /                 (
+238 | |                     unwrap(function).__code__
+239 | |                     for function in (
+240 | |                         scenario,
+241 | |                         primary_cases.read_cases._active_case,
+242 | |                         primary_cases.system_cases._actual_setting_chain,
+243 | |                         primary_cases.actor_cases._controlled_manual_chain,
+244 | |                         initial_cases.actual_initial_case,
+245 | |                     )
+246 | |                 )
+    | |_________________^
+247 |               )
+248 |               self.monitor = sys.monitoring
+    |
+help: Remove extraneous parentheses
+    |
+236 |             self.codes = tuple(
+    -                 (
+237 +                 
+238 |                     unwrap(function).__code__
+--------------------------------------------------------------------------------
+245 |                     )
+    -                 )
+246 +                 
+247 |             )
+    |
+
+extraneous-parentheses: [*] Avoid extraneous parentheses
+   --> tests\unit\store\test_primary_observed_source_after_own_full.py:417:25
+    |
+415 |                     "args_truncated": len(error.args) > 3,
+416 |                     "strings_truncated": any(
+417 |                         (type(arg) is str and len(arg) > 160 for arg in error.args[:3])
+    |                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+418 |                     ),
+419 |                     "non_string_args_omitted": any(
+    |
+help: Remove extraneous parentheses
+    |
+416 |                     "strings_truncated": any(
+    -                         (type(arg) is str and len(arg) > 160 for arg in error.args[:3])
+417 +                         type(arg) is str and len(arg) > 160 for arg in error.args[:3]
+418 |                     ),
+    |
+
+extraneous-parentheses: [*] Avoid extraneous parentheses
+   --> tests\unit\store\test_primary_observed_source_after_own_full.py:420:25
+    |
+418 |                     ),
+419 |                     "non_string_args_omitted": any(
+420 |                         (type(arg) is not str for arg in error.args[:3])
+    |                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+421 |                     ),
+422 |                 }
+    |
+help: Remove extraneous parentheses
+    |
+419 |                     "non_string_args_omitted": any(
+    -                         (type(arg) is not str for arg in error.args[:3])
+420 +                         type(arg) is not str for arg in error.args[:3]
+421 |                     ),
+    |
+
+Found 4 errors.
+[*] 3 fixable with the `--fix` option.

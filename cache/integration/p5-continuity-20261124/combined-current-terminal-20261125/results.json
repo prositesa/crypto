@@ -1,0 +1,51 @@
+{
+  "head": "42f4ef4a2380ee73d932efedc0b7679f1ddf64e0",
+  "results": {
+    "B": {
+      "label": "DIAG-P5-COMBINED-42f4ef-B",
+      "head": "42f4ef4a2380ee73d932efedc0b7679f1ddf64e0",
+      "exit": 1,
+      "outcomes": {
+        "failed": 1
+      },
+      "fingerprint": "a8e05f9f112185d05e647bcab78795f67c2d2c2c7c66d9bfe4c76f3e11d07cf1",
+      "archive_sha256": "a61f599efc21d3991a1add7cf9b4584c017051c52f06f331976110aa6da289ca",
+      "frozen_removed": true,
+      "runner_seconds": 34.4,
+      "commit_primary_observed_ns": 706908672,
+      "read_origin_ns": 363209426,
+      "begin_stage_errors": 0,
+      "pre_guard_sequential_ns": 1070118098,
+      "diagnostic_overhead": "NOT_ISOLATED",
+      "phase_acceptance": false
+    },
+    "NB": {
+      "label": "DIAG-P5-COMBINED-42f4ef-NB",
+      "head": "42f4ef4a2380ee73d932efedc0b7679f1ddf64e0",
+      "exit": 1,
+      "outcomes": {
+        "failed": 1
+      },
+      "fingerprint": "6d4ea0f4f837c0a930da92f1834820d866321991ea5e04c2fe8cd6eb80c2ce8e",
+      "archive_sha256": "243bfc03cf66d63c53ad2839cec271c05d264fc2d6ce09d1677b7b966a7af36d",
+      "frozen_removed": true,
+      "runner_seconds": 112.2,
+      "commit_primary_observed_ns": 3567973949,
+      "read_origin_ns": 1651844624,
+      "begin_stage_errors": 1,
+      "pre_guard_sequential_ns": 5219818573,
+      "diagnostic_overhead": "NOT_ISOLATED",
+      "phase_acceptance": false
+    }
+  },
+  "router_load": {
+    "label": "DIAG-P5-COMBINED-42f4ef-NB",
+    "samples": 21,
+    "observed_terminal_receipt": true,
+    "native_outcome": "SEE_ORIGINAL_RECEIPT",
+    "not_causal_load_attribution": true
+  },
+  "native_prior984f_pre_guard_ns": 6715357254,
+  "comparison": "Observed different real loads, not causal attribution; unchanged5s6s and overhead NOT_ISOLATED",
+  "phase_acceptance": false
+}

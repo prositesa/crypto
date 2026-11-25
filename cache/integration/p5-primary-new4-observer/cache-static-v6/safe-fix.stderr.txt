@@ -1,0 +1,233 @@
+line-too-long: Line too long (256 > 100)
+   --> tests\unit\store\test_primary_observed_source_after_own_full.py:228:101
+    |
+226 | …
+227 | …
+228 | …ead_cases._active_case, primary_cases.system_cases._actual_setting_chain, primary_cases.actor_cases._controlled_manual_chain, initial_cases.actual_initial_case))
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+229 | …
+230 | … None)
+    |
+
+line-too-long: Line too long (101 > 100)
+   --> tests\unit\store\test_primary_observed_source_after_own_full.py:230:101
+    |
+228 | …     self.codes = tuple(unwrap(function).__code__ for function in (scenario, primary_cases.read_cases._active_case, primary_cases.sy…
+229 | …     self.monitor = sys.monitoring
+230 | …     self.tool = next((index for index in range(6) if self.monitor.get_tool(index) is None), None)
+    |                                                                                                   ^
+231 | …     self.registered = False
+232 | …     self.armed = False
+    |
+
+line-too-long: Line too long (115 > 100)
+   --> tests\unit\store\test_primary_observed_source_after_own_full.py:244:101
+    |
+242 |     @staticmethod
+243 |     def _next_await(value: object, frame: FrameType) -> tuple[object | None, str]:
+244 |         if frame.f_globals.get("__name__") == "contextlib" and frame.f_code.co_name in {"__aenter__", "__aexit__"}:
+    |                                                                                                     ^^^^^^^^^^^^^^^
+245 |             generator = getattr(frame.f_locals.get("self"), "gen", None)
+246 |             if getattr(generator, "ag_frame", None) is not None:
+    |
+
+line-too-long: Line too long (105 > 100)
+   --> tests\unit\store\test_primary_observed_source_after_own_full.py:265:101
+    |
+263 |         add("runtime_pool_reap", getattr(getattr(runtime, "_job", None), "_reaping", None))
+264 |
+265 |     def _walk(self, task: asyncio.Task[object], add: Callable[[str, object], None]) -> dict[str, object]:
+    |                                                                                                     ^^^^^
+266 |         value: object | None = task.get_coro()
+267 |         seen: set[int] = set()
+    |
+
+line-too-long: Line too long (131 > 100)
+   --> tests\unit\store\test_primary_observed_source_after_own_full.py:279:101
+    |
+277 |                 reason = "opaque_or_closed_awaitable"
+278 |                 break
+279 |             frames.append({"file": frame.f_code.co_filename, "function": frame.f_code.co_name, "line": frame.f_lineno, "via": via})
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+280 |             self._retained(frame, add)
+281 |             value, via = self._next_await(value, frame)
+    |
+
+line-too-long: Line too long (170 > 100)
+   --> tests\unit\store\test_primary_observed_source_after_own_full.py:282:101
+    |
+280 | …
+281 | …
+282 | …truncated": reason == "link_cap_48" and value is not None, "terminal_type": type(value).__qualname__}
+    |                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+283 | …
+284 | …
+    |
+
+line-too-long: Line too long (160 > 100)
+   --> tests\unit\store\test_primary_observed_source_after_own_full.py:315:101
+    |
+313 | …
+314 | …
+315 | …celling": task.cancelling(), "waiter_type": type(waiter).__qualname__, **self._walk(task, add)})
+    |                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+316 | …
+317 | …ion, "state": self.state, "scope": "DIAGNOSTIC_ONLY_NOT_PERFORMANCE_OR_ACCEPTANCE", "completeness": "PARTIAL_NOT_ATOMIC", "task_cap"…
+    |
+
+line-too-long: Line too long (406 > 100)
+   --> tests\unit\store\test_primary_observed_source_after_own_full.py:317:101
+    |
+315 | …aiter_type": type(waiter).__qualname__, **self._walk(task, add)})
+316 | …
+317 | …e": "DIAGNOSTIC_ONLY_NOT_PERFORMANCE_OR_ACCEPTANC…, "exception_monitor_available": self.armed}
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^…^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+318 | …
+319 | …
+    |
+
+line-too-long: Line too long (101 > 100)
+   --> tests\unit\store\test_primary_observed_source_after_own_full.py:323:101
+    |
+321 |             report = self._snapshot(reason)
+322 |             with self.capture.disabled():
+323 |                 sys.stdout.write("PRIMARY-SOURCE-CAUSE " + json.dumps(report, sort_keys=True) + "\n")
+    |                                                                                                     ^
+324 |                 sys.stdout.flush()
+325 |         except (AttributeError, OSError, RuntimeError, TypeError, ValueError) as error:
+    |
+
+line-too-long: Line too long (114 > 100)
+   --> tests\unit\store\test_primary_observed_source_after_own_full.py:338:101
+    |
+336 | …         if trace is None:
+337 | …             break
+338 | …         frames.append((trace.tb_frame.f_code.co_filename, trace.tb_frame.f_code.co_name, trace.tb_lineno))
+    |                                                                                               ^^^^^^^^^^^^^^
+339 | …         trace = trace.tb_next
+340 | …     self.first = {"type": (type(error).__module__, type(error).__qualname__), "boundary": code.co_name, "offset": offset, "trace": …
+    |
+
+line-too-long: Line too long (466 > 100)
+   --> tests\unit\store\test_primary_observed_source_after_own_full.py:340:101
+    |
+338 | …, trace.tb_lineno))
+339 | …
+340 | …": code.co_name, "offset": offset, "trace": frame…(arg) is not str for arg in error.args[:3])}
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^…^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+341 | …
+342 | …
+    |
+
+line-too-long: Line too long (131 > 100)
+   --> tests\unit\store\test_primary_observed_source_after_own_full.py:346:101
+    |
+344 |                 self.faults.append(type(failure).__qualname__)
+345 |
+346 |     async def watch(self, original: Coroutine[object, object, primary_cases._CompletedPrimary]) -> primary_cases._CompletedPrimary:
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+347 |         self.subject = asyncio.current_task()
+348 |         self.state = "original_scenario_running"
+    |
+
+line-too-long: Line too long (131 > 100)
+   --> tests\unit\store\test_primary_observed_source_after_own_full.py:349:101
+    |
+347 |         self.subject = asyncio.current_task()
+348 |         self.state = "original_scenario_running"
+349 |         self.watchdog = asyncio.get_running_loop().call_later(FUNCTIONAL_JOURNAL_WAIT_MS / 1000, self._emit, "functional_watchdog")
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+350 |         try:
+351 |             return await original
+    |
+
+line-too-long: Line too long (112 > 100)
+   --> tests\unit\store\test_primary_observed_source_after_own_full.py:353:101
+    |
+351 |             return await original
+352 |         finally:
+353 |             self.state = "original_scenario_returned" if sys.exception() is None else "original_scenario_raised"
+    |                                                                                                     ^^^^^^^^^^^^
+354 |             self._emit("original_scenario_exit")
+    |
+
+non-self-return-type: `__enter__` methods in classes like `_PrimarySourceCauseObserver` usually return `self` at runtime
+   --> tests\unit\store\test_primary_observed_source_after_own_full.py:356:9
+    |
+354 |             self._emit("original_scenario_exit")
+355 |
+356 |     def __enter__(self) -> _PrimarySourceCauseObserver:
+    |         ^^^^^^^^^
+357 |         if self.tool is not None:
+358 |             try:
+    |
+help: Use `Self` as return type
+
+line-too-long: Line too long (112 > 100)
+   --> tests\unit\store\test_primary_observed_source_after_own_full.py:361:101
+    |
+359 |                 self.monitor.use_tool_id(self.tool, "primary-new4-original-cause")
+360 |                 self.registered = True
+361 |                 self.monitor.register_callback(self.tool, self.monitor.events.EXCEPTION_HANDLED, self._boundary)
+    |                                                                                                     ^^^^^^^^^^^^
+362 |                 self.monitor.register_callback(self.tool, self.monitor.events.PY_THROW, self._boundary)
+363 |                 self.monitor.set_events(self.tool, self.monitor.events.EXCEPTION_HANDLED | self.monitor.events.PY_THROW)
+    |
+
+line-too-long: Line too long (103 > 100)
+   --> tests\unit\store\test_primary_observed_source_after_own_full.py:362:101
+    |
+360 |                 self.registered = True
+361 |                 self.monitor.register_callback(self.tool, self.monitor.events.EXCEPTION_HANDLED, self._boundary)
+362 |                 self.monitor.register_callback(self.tool, self.monitor.events.PY_THROW, self._boundary)
+    |                                                                                                     ^^^
+363 |                 self.monitor.set_events(self.tool, self.monitor.events.EXCEPTION_HANDLED | self.monitor.events.PY_THROW)
+364 |                 self.armed = True
+    |
+
+line-too-long: Line too long (120 > 100)
+   --> tests\unit\store\test_primary_observed_source_after_own_full.py:363:101
+    |
+361 |                 self.monitor.register_callback(self.tool, self.monitor.events.EXCEPTION_HANDLED, self._boundary)
+362 |                 self.monitor.register_callback(self.tool, self.monitor.events.PY_THROW, self._boundary)
+363 |                 self.monitor.set_events(self.tool, self.monitor.events.EXCEPTION_HANDLED | self.monitor.events.PY_THROW)
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^
+364 |                 self.armed = True
+365 |             except (RuntimeError, ValueError) as failure:
+    |
+
+line-too-long: Line too long (133 > 100)
+   --> tests\unit\store\test_primary_observed_source_after_own_full.py:370:101
+    |
+368 |         return self
+369 |
+370 |     def __exit__(self, error_type: type[BaseException] | None, error: BaseException | None, traceback: TracebackType | None) -> None:
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+371 |         if self.watchdog is not None:
+372 |             self.watchdog.cancel()
+    |
+
+line-too-long: Line too long (106 > 100)
+   --> tests\unit\store\test_primary_observed_source_after_own_full.py:377:101
+    |
+375 |                 try:
+376 |                     self.monitor.set_events(self.tool, 0)
+377 |                     self.monitor.register_callback(self.tool, self.monitor.events.EXCEPTION_HANDLED, None)
+    |                                                                                                     ^^^^^^
+378 |                     self.monitor.register_callback(self.tool, self.monitor.events.PY_THROW, None)
+379 |                 finally:
+    |
+
+line-too-long: Line too long (113 > 100)
+   --> tests\unit\store\test_primary_observed_source_after_own_full.py:400:101
+    |
+398 |     with _PrimarySourceCauseObserver(intervention, capfd) as observer:
+399 |         with monkeypatch.context() as patch, _observe(patch, intervention) as results:
+400 |             asyncio.run(observer.watch(primary_cases._actual_primary_scenario(source_reuse_inputs, monkeypatch)))
+    |                                                                                                     ^^^^^^^^^^^^^
+401 |         assert results
+402 |         captures, reused, own_full, trusted, same_cut = results[0]
+    |
+
+Found 111 errors (90 fixed, 21 remaining).
+No fixes available (1 hidden fix can be enabled with the `--unsafe-fixes` option).

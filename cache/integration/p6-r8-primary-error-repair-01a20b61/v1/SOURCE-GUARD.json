@@ -1,0 +1,232 @@
+{
+  "Clock_count_metadata_correction": "CLOCK-CALL-COUNT-CORRECTION.json; old initial packet remains immutable under FIRST-CLOCK-COUNT names",
+  "all_old_API_signatures_held": {
+    "DrainObservation.__enter__": "4bb222159c07e5fc28757ba7bb544e5d1a3cf2d29e7b814ee4450dcb9126544d",
+    "DrainObservation.__enter__.ready": "f006d3264b4d10d6d657a29fa4fb7fa3bfd152797f26db2661a8c1ba29911bfb",
+    "DrainObservation.__exit__": "74b1acfff21e00b72445a736ea81a87a0e72db5028c4d3fe446f41ab46514409",
+    "DrainObservation.__init__": "4e68e26c1f4b36b235f84e5e98e9524b2eab4666d6d74e01b33809c0225fc53e",
+    "DrainObservation.report": "0e03e5946ea615b68340e5971ae3a165c5b979e12c08ad942c218df23b8295a2",
+    "RootProcessObservation.__enter__": "4bb222159c07e5fc28757ba7bb544e5d1a3cf2d29e7b814ee4450dcb9126544d",
+    "RootProcessObservation.__exit__": "1af6a2463f1cc9bac18825067f714e4ee18815e059d1d0c76bc4193b2158bc76",
+    "RootProcessObservation.__init__": "2c75e5dc51fb73504f4f16406224796c90d97d859a6d1f6ea9edc08452693da3",
+    "RootProcessObservation._capture_orphan": "0f796bbe987c5ffaebb736871cec1029d10d30f7e1467ae1f5455e0461f4c4e9",
+    "RootProcessObservation._kill_group": "dd1ebe2c69f6449757ab67c894a004768a549ff4a2f8275c439d68bf72d31ef3",
+    "RootProcessObservation._kill_uid": "2837c6dbef91f1fcf9d15f796545b8d2fdf98c32da2c695e97b4cbbb686bf3cf",
+    "RootProcessObservation._monitor": "2a69b087c590066b6c9b2bcb26da9fb18e18a30fdbf202738545357da1abc4ed",
+    "RootProcessObservation._reap": "4e2ed827c1aee197cd69517aa13f70dc8223d50fb9b5122605eba6d5dff898d0",
+    "RootProcessObservation._reap_call": "c2c8d8d58634de9222f78f3e22812f8117e76dbec9cb3728decd3b1247e3e2bd",
+    "RootProcessObservation._signal_orphan": "2d28d8f866c3ae575c0891c5c275ee9173ba2469a4418b924f20e08bae0f2f9b",
+    "RootProcessObservation._sweep": "7d39a6ae13b98823a9dba85adc0e0fff5c6e8b077cc8ce0c7d3f1ecc243a6dfa",
+    "RootProcessObservation.report": "0e03e5946ea615b68340e5971ae3a165c5b979e12c08ad942c218df23b8295a2",
+    "RootProcessObservation.verify_final_orphan": "bbb479d5f961a20f1ca8e022eb04551ebd2bb772389039f793ff5f0a4a31d713",
+    "SealedReadObservation.__enter__": "4bb222159c07e5fc28757ba7bb544e5d1a3cf2d29e7b814ee4450dcb9126544d",
+    "SealedReadObservation.__enter__.read": "bcf3f31c1a935aa7284677b02b6f0baa6e15cc0dedadd0da99d4ba91cdadd77b",
+    "SealedReadObservation.__exit__": "74b1acfff21e00b72445a736ea81a87a0e72db5028c4d3fe446f41ab46514409",
+    "SealedReadObservation.__init__": "4e68e26c1f4b36b235f84e5e98e9524b2eab4666d6d74e01b33809c0225fc53e",
+    "SealedReadObservation.report": "0e03e5946ea615b68340e5971ae3a165c5b979e12c08ad942c218df23b8295a2",
+    "_identity": "4f6048a003133a6ce03d55961b277ced3611bf7c022045b81d59fd301ea08feb",
+    "_sealed": "0186254fce7312bdf3fa348992b129c42ff35ba03009abc408ece5ce0bcc6c10",
+    "reply_observation": "5f787ec537b770071c633cb340a40dfeac315d55958248b91b05ab9d968f30d0"
+  },
+  "all_old_module_assertion_ASTs_held": 71,
+  "base_head": "65237d7c2fd89e9d0e44608841d4bf913ed35583",
+  "baseline_module_sha256": "e2383b1ee8d35d56fad2090fa39493aaccad16d7b2a69b002084ffe0e9661206",
+  "changed_method_bodies_only": [
+    "RootProcessObservation.__exit__",
+    "RootProcessObservation._capture_orphan",
+    "RootProcessObservation._kill_group",
+    "RootProcessObservation._monitor",
+    "RootProcessObservation._reap_call",
+    "RootProcessObservation._signal_orphan",
+    "RootProcessObservation._sweep"
+  ],
+  "critical_call_order_and_arguments": {
+    "RootProcessObservation.__exit__": {
+      "Clock_calls": 0,
+      "before_after_order_count_and_arguments_equal": true,
+      "calls": [
+        "setattr(self.kernel, name, original)",
+        "os.close(descriptor)"
+      ],
+      "source_ordered_call_AST_sha256": "aac7ff00a79799664cb45ce91a3837fcc96ba33d4ea639f65b3b6a216c1b1be1"
+    },
+    "RootProcessObservation._capture_orphan": {
+      "Clock_calls": 0,
+      "before_after_order_count_and_arguments_equal": true,
+      "calls": [
+        "_identity(cast('int', self.leader['pid']), self.clock)",
+        "self.kernel._orphans(uid)",
+        "_identity(pid, self.clock)",
+        "os.pidfd_open(pid, 0)",
+        "select.select([descriptor], [], [], 0)",
+        "_identity(pid, self.clock)",
+        "os.close(descriptor)"
+      ],
+      "source_ordered_call_AST_sha256": "50386ac60206f4a29c9a7f8a5def235454552d34871ca6faabde2a3389fc217e"
+    },
+    "RootProcessObservation._kill_group": {
+      "Clock_calls": 2,
+      "before_after_order_count_and_arguments_equal": true,
+      "calls": [
+        "self.clock.monotonic_ns()",
+        "_identity(pid, self.clock)",
+        "self.kill_group(pid, kind)",
+        "self.clock.monotonic_ns()"
+      ],
+      "source_ordered_call_AST_sha256": "f2a36f8e8c21fe264101e9e37690d3c9b8172e8fea9eb39949449e2340130130"
+    },
+    "RootProcessObservation._monitor": {
+      "Clock_calls": 1,
+      "before_after_order_count_and_arguments_equal": true,
+      "calls": [
+        "_identity(child.pid, self.clock)",
+        "os.pidfd_open(child.pid, 0)",
+        "select.select([descriptor], [], [], 0)",
+        "_identity(child.pid, self.clock)",
+        "os.close(descriptor)",
+        "self.monitor(child, connection, clock)",
+        "select.select([self.leader_fd], [], [], 0)",
+        "self.clock.monotonic_ns()"
+      ],
+      "source_ordered_call_AST_sha256": "eff5b5dca080df27f3b69270a8f34eb42086fd0ce5e26e68dfda17235dc49f92"
+    },
+    "RootProcessObservation._reap_call": {
+      "Clock_calls": 2,
+      "before_after_order_count_and_arguments_equal": true,
+      "calls": [
+        "self.clock.monotonic_ns()",
+        "_identity(cast('int', self.orphan['pid']), self.clock)",
+        "original(uid)",
+        "_identity(cast('int', self.orphan['pid']), self.clock)",
+        "select.select([self.orphan_fd], [], [], 0)",
+        "self.clock.monotonic_ns()"
+      ],
+      "source_ordered_call_AST_sha256": "776e9ee27fa5a002677bc3bfc19a914ab0c57e76bf884433169cdd2c956ce093"
+    },
+    "RootProcessObservation._signal_orphan": {
+      "Clock_calls": 2,
+      "before_after_order_count_and_arguments_equal": true,
+      "calls": [
+        "self.clock.monotonic_ns()",
+        "self.signal_orphan(pid, uid, started, kind)",
+        "self.clock.monotonic_ns()"
+      ],
+      "source_ordered_call_AST_sha256": "c3c3db24950a6d5216ce16bc9c6629d044704352e0ec75ef26249cb12304c57e"
+    },
+    "RootProcessObservation._sweep": {
+      "Clock_calls": 2,
+      "before_after_order_count_and_arguments_equal": true,
+      "calls": [
+        "self.sweep(uid, clock)",
+        "self.clock.monotonic_ns()",
+        "self._capture_orphan(uid)",
+        "self.sweep(uid, clock)",
+        "_identity(cast('int', self.orphan['pid']), self.clock)",
+        "self.kernel._orphans(uid)",
+        "select.select([self.orphan_fd], [], [], 0)",
+        "self.clock.monotonic_ns()"
+      ],
+      "source_ordered_call_AST_sha256": "35b6f55c0fa43ff9cdefc4d6c07868c4148b60688c0461eb158761f6e83c12a4"
+    }
+  },
+  "format": "p6.r8.primary-error.source2.guard.v1",
+  "new_private_helper": "_raise_observation_failures",
+  "original_Root_constructor_UID_checks_byte_and_AST_held": true,
+  "runtime_product_imports_tests_or_native": false,
+  "source2": {
+    "tests/unit/deploy/brain_process_controls.py": "65680aadedf68762d1d36eab67cb7eb10984ae02b16fff1012041239a0ed1795",
+    "tests/unit/deploy/test_brain_process_control_errors.py": "a76126eb4a5edf67b8a61eb4dbb1de84153cbcf25ad68f56c74f321bbb811d7c"
+  },
+  "successful_path_limit": "Static source proof: original calls retain order/count/args. New failure lists stay empty on success and private helper immediately returns. This is not runtime timing evidence.",
+  "test_cases": 11,
+  "test_existing_API_only": true,
+  "test_functions": 6,
+  "top_level_constants_imports_and_other_statements_AST_held": true,
+  "unchanged_definitions_byte_and_AST_pins": {
+    "DrainObservation": {
+      "AST_sha256": "9c3de9a469e1c2ad138be81f1c74bd812df86d8fc11307c34ae2f25c54392e3c",
+      "source_bytes_sha256": "8378ecbcb89cc2cf288d2e0634b2dd0a4d10ecbb2d21ca41d94f7e4ce07af760"
+    },
+    "DrainObservation.__enter__": {
+      "AST_sha256": "cccdd88806a05dcb0b05add6222a5ab6ccc708553e7602849945db7f260ef5e8",
+      "source_bytes_sha256": "c71d5068c421ece203cf951004318ca7af3eaa406586c367b5d2be2ea50cf834"
+    },
+    "DrainObservation.__enter__.ready": {
+      "AST_sha256": "f0b6bf2c7a3620a230384d8ae65e63e8802f451a3557d1107ab6b05b622f6083",
+      "source_bytes_sha256": "4d4eb36c622f38dc8aa9b36c305df4370ac020f45dda51145d7ecb6de171f596"
+    },
+    "DrainObservation.__exit__": {
+      "AST_sha256": "1125991b406372fcee53d215c59fab42ebc0254970c64dfcda7da88fa4f01c13",
+      "source_bytes_sha256": "dd5660988f7808c8411b81c06d378a637dc4723aa3696495fa1589c404caefac"
+    },
+    "DrainObservation.__init__": {
+      "AST_sha256": "d598f02d0297d57790a0b89151b0368d8ca96b177b45f32c3c21f8b8c304c5ce",
+      "source_bytes_sha256": "db116a381ee0cf17809c00a1e9bc96174bce0de67fb63b8d5457e93ae2ab62d5"
+    },
+    "DrainObservation.report": {
+      "AST_sha256": "158fc38e60a4cec16c76e0b99fc8cd1aee2c076393df924b3d4bc599eed9ceaf",
+      "source_bytes_sha256": "5affda41c05334bad8491c2548efe456a804e0dc844c3b1082bf6cc2752559c9"
+    },
+    "RootProcessObservation.__enter__": {
+      "AST_sha256": "0f3e4d4119742cfd614e3c520ae68db84c1362fbfe43c7242688ed5353885f27",
+      "source_bytes_sha256": "21fb3fcb26b12b276d8a801c4bf102b3f8492abfaa0c964cf01c2c670ca1abf0"
+    },
+    "RootProcessObservation.__init__": {
+      "AST_sha256": "e516c8734819955570ae6f18671e5812ee4dc5de69fc4cef983580ec5480a038",
+      "source_bytes_sha256": "fff4f2779384651de149d37487199319ddb2a232834ba25c4699248f07d7313f"
+    },
+    "RootProcessObservation._kill_uid": {
+      "AST_sha256": "e00184dc7f599a3823017d3f4732068a0a7f5adbef34db63e0b9c997be5cd00a",
+      "source_bytes_sha256": "330daaffe4164b3d4c6794bbb4a362920b340f53dee780a2c9170dfae173f267"
+    },
+    "RootProcessObservation._reap": {
+      "AST_sha256": "56a71ed9a3473ae7db45a730170188f398c2b223f73b9a6faaf22a96dab0b2ea",
+      "source_bytes_sha256": "1d1211e145834416b429935214b90a039945ee80d89282c022c4fd1c2236aa45"
+    },
+    "RootProcessObservation.report": {
+      "AST_sha256": "96ddb50814e7bc2cbddaf6b3bd4a904e795fc9a7b5d705071a1197125a3d321b",
+      "source_bytes_sha256": "58c1f3e29491682472bbd2771e7482e081817deb0e25f0256b66fdca7536733f"
+    },
+    "RootProcessObservation.verify_final_orphan": {
+      "AST_sha256": "bfb04080f537fcb2ab6e608ab85696817250ca49f24b6f5c00ef8b3c101c98de",
+      "source_bytes_sha256": "43ae16255c2c2b674ba4372523a784ae85297ea6d476df09faa8f9aabebd70d5"
+    },
+    "SealedReadObservation": {
+      "AST_sha256": "4353609cc211bcf56858f9b4063c553a97258ee6bd8ac8b05ccd5454e5bb4024",
+      "source_bytes_sha256": "69a9e634d44b0e039e37a1ad5cb0d9f85f3b41908a999f63e01a3cf7a9ff1009"
+    },
+    "SealedReadObservation.__enter__": {
+      "AST_sha256": "ef10ced142314d9758fe030a2edf2a820e82a5c0438c97c623d97479fd4609eb",
+      "source_bytes_sha256": "314a28a4950b401992fdceeea9be2ab3831eb69ae39f05e9a812a07d38ca0201"
+    },
+    "SealedReadObservation.__enter__.read": {
+      "AST_sha256": "43099ce8949054246a118c112f50ce31556491e5fa038b12c1c5417ec770603d",
+      "source_bytes_sha256": "ee4b93a5bbc731b1609f4f012ee1f21807ca7be4080dc7ce39ea25ac87fe4f27"
+    },
+    "SealedReadObservation.__exit__": {
+      "AST_sha256": "626a07aad7e36fccfc93646f9ad70a8b7b03fa805acca3b066f597ed28d44edb",
+      "source_bytes_sha256": "488295ba3ba04db57f65405c195c20fef6576a8969475922ea5dada62d91cdfd"
+    },
+    "SealedReadObservation.__init__": {
+      "AST_sha256": "216860d9872ae3b8332872652faf343b62fb69cba5a920ae9c3796439fb9af7b",
+      "source_bytes_sha256": "524b2931404dc044d82d5a3aafc2b31d1a4d258a9694a71104a798453ea9cfdf"
+    },
+    "SealedReadObservation.report": {
+      "AST_sha256": "9a91852ad7db504573f408466a0f3155b4edb7dad407331aa58a87ece391724d",
+      "source_bytes_sha256": "f29ea7330a4d710bb0e79c66f35fd0fce178ed94658efb4ef579dd54abcde69d"
+    },
+    "_identity": {
+      "AST_sha256": "805997e433e6cc3657c55fd1e4925a524bff47cd1c35493743ad1e885105461e",
+      "source_bytes_sha256": "10ca2bf82fef85a9f7bc0029c43b3870a5e5a41c46bc5cbdc5c59cd4db74467e"
+    },
+    "_sealed": {
+      "AST_sha256": "3b51c2bd4526ef82d77ec435f6605934795cce3d0f3b93576976649efd131970",
+      "source_bytes_sha256": "169a8e112a5c941262da7ccdd8924eeff239d075fd87d0f324980a5c8ff381c8"
+    },
+    "reply_observation": {
+      "AST_sha256": "a159e8cb3c8f8135225026f75ac8b406569af2357be4057f1b360b25571e0fc6",
+      "source_bytes_sha256": "05529dff34b6d0f1b98ca1a8790781a3dee38f98eda110ff20f79bdc9427e50b"
+    }
+  },
+  "whole_module_inverse_after_removing_helper_and_restoring_seven_methods_byte_exact": true
+}

@@ -1,0 +1,132 @@
+{
+  "format": "p7.account-bootstrap-control-r10.v1",
+  "created_utc": "2026-11-25T01:09:45.904827+00:00",
+  "parent_R10_manifest_sha256": "2944f2d19542e1429e8949cb3cef1bc114e10f72cb9323157eba8d86ad390b8c",
+  "source": [
+    {
+      "path": "source/tests/unit/brain/test_account_bootstrap_control.py",
+      "sha256": "9e41e98f414cb227dd3f2967b23fc1b7207e4ab079401ac63508463304ea441f"
+    }
+  ],
+  "mutant": [
+    {
+      "path": "mutant/source/tests/unit/brain/test_admin.py",
+      "sha256": "683d6b9e7c42871f1557c6c7d2b93fc6f567c1f916b9db7399d1ff3166a47400",
+      "change": "one-line empty copied target file",
+      "intended_oracle": "original native recovery JournalBrokenError",
+      "execution": "UNRUN"
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "APPLY-INVERSE-PROOF.json",
+      "sha256": "68501901ba92a6413da42533df39ec0aaf978777d1d25084a665dd3f50c1aed4",
+      "bytes": 164468
+    },
+    {
+      "path": "CONSUMER-PINS.json",
+      "sha256": "a0e496ce602492325a01924799262dcbcc253693149a5c07858a128555b792f5",
+      "bytes": 2120
+    },
+    {
+      "path": "control.full-index.patch",
+      "sha256": "c84bcc327a980a48d32b5a604a3504c9d9cf397533942ca1ee23fdfa7700a2b3",
+      "bytes": 8784
+    },
+    {
+      "path": "FORMAT-PREP.json",
+      "sha256": "b27c9ba0d20da6a53a96bd566de843d5492ae54e814fbd26aa6bb854b5c9232c",
+      "bytes": 240
+    },
+    {
+      "path": "mutant.full-index.patch",
+      "sha256": "70c7ae70bb3428cb604a00c5e65cde93f2db9d1f971c467294a3df3e8f754166",
+      "bytes": 694
+    },
+    {
+      "path": "SCOPE.txt",
+      "sha256": "df4389a9f43d4207609fec70b88d6252940dc782c51fccf228e6c6c687203fe7",
+      "bytes": 3038
+    },
+    {
+      "path": "STATIC_AST.json",
+      "sha256": "e822d5d55b4ea76426c4e5af59046aff73a306e297d24480f95f0a674f860eef",
+      "bytes": 816
+    },
+    {
+      "path": "STATIC_FORMAT.json",
+      "sha256": "729dabc8e2e496dc84cb5c695efd3e89ac7d11646ee59c2126f91fd5ca7b9a57",
+      "bytes": 402
+    },
+    {
+      "path": "STATIC_FORMAT_FIRST.json",
+      "sha256": "4c50db522e1920eb8388bfe4ffd847b8ae3f82b634b19805dc3150e2bcbe3e74",
+      "bytes": 402
+    },
+    {
+      "path": "STATIC_MUTANT_FORMAT.json",
+      "sha256": "ab9e868e14ae1bbcaff3644685a0de88d2a84cf2e07c447298dc28dc9b5e6538",
+      "bytes": 421
+    },
+    {
+      "path": "STATIC_MUTANT_MYPY.json",
+      "sha256": "d2323c57eed88ba2c87e5149e14d694801286bbf90758ba25ff9632bd6f75e26",
+      "bytes": 593
+    },
+    {
+      "path": "STATIC_MUTANT_RUFF.json",
+      "sha256": "f47822a0a7bb48ac8d887e51f675b58ed502f2b6668e748d29ec97750e2f986e",
+      "bytes": 424
+    },
+    {
+      "path": "STATIC_MYPY.json",
+      "sha256": "6f16d6f65cce3ddf206a75512002f6afb36fd71e71698423e48e2ac34260297b",
+      "bytes": 456
+    },
+    {
+      "path": "STATIC_MYPY_FIRST.json",
+      "sha256": "3e330ae7f2abbcb94eb8e21c7c2ad3728c2a36c5ee6247f57603c8f6874e1fe3",
+      "bytes": 971
+    },
+    {
+      "path": "STATIC_RUFF.json",
+      "sha256": "88951983fe77cb7205db2283be5ac79e7ba890add2cc99bce139ad9c94a13671",
+      "bytes": 379
+    },
+    {
+      "path": "STATIC_RUFF_FIRST.json",
+      "sha256": "7647b33f007ea5185db3b45c9380367bb10b1ab15a51ea4c844df17712654510",
+      "bytes": 2014
+    },
+    {
+      "path": "STATIC_RUFF_TYPE_ONLY_PATH_RED.json",
+      "sha256": "05b7573d935cfde4be2224ed6bae103b2e396949fabe90dd592329db3161be1a",
+      "bytes": 821
+    },
+    {
+      "path": "SYNC-AT-FREEZE.json",
+      "sha256": "c175a59051a81edbe566bf7c768e193b85788e5daa3117587216d35a2f70d8ac",
+      "bytes": 331
+    },
+    {
+      "path": "source/tests/unit/brain/test_account_bootstrap_control.py",
+      "sha256": "9e41e98f414cb227dd3f2967b23fc1b7207e4ab079401ac63508463304ea441f",
+      "bytes": 8248
+    },
+    {
+      "path": "mutant/source/tests/unit/brain/test_admin.py",
+      "sha256": "683d6b9e7c42871f1557c6c7d2b93fc6f567c1f916b9db7399d1ff3166a47400",
+      "bytes": 73024
+    }
+  ],
+  "static": "AST/Ruff/format/normal strict Mypy GREEN for control and mutant; apply/inverse exact",
+  "expected_counts": {
+    "fresh": 22,
+    "seeded": 17,
+    "N": 2,
+    "status": "UNOBSERVED hypothesis"
+  },
+  "runtime_counter_mutant": "UNRUN",
+  "source_or_review_or_phase_granted": false,
+  "sync": "start LOCK_HELD; finish pending, terminal sidecar allowed outside frozen packet"
+}

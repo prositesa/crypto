@@ -1,0 +1,3 @@
+Measured context: R9 root-reported unprofiled account property remains 26.99s; no R10 measurement exists.
+Contract lesson: inspect fixture mkdir/open order before proposing durable clone recovery. owners unconditionally creates journal, so pre-populating that path fails. Use one optional test-fixture branch between its original mkdir and native open; do not patch global BrainJournal.open or Path.mkdir.
+Causal lesson: count native appends/fsync and replacement restore work separately. Fixed setup saves repeated genuine work, but copy/decode/setup costs still require official before/after measurement. Keep sequence assertions/profile and per-event durability unchanged.

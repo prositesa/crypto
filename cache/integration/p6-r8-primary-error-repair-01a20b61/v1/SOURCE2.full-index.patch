@@ -1,0 +1,473 @@
+diff --git a/tests/unit/deploy/brain_process_controls.py b/tests/unit/deploy/brain_process_controls.py
+index 776d6f50bdd2905877c524e6b6626a81107bad7d..045c36f00b8ffc37ae8ab0cacb0b7d35e3070340 100644
+--- a/tests/unit/deploy/brain_process_controls.py
++++ b/tests/unit/deploy/brain_process_controls.py
+@@ -62,6 +62,17 @@ def _identity(pid: int, clock: SystemClock) -> dict[str, object] | None:
+     }
+ 
+ 
++def _raise_observation_failures(failures: list[BaseException], label: str) -> None:
++    if not failures:
++        return
++    primary, *secondary = failures
++    if secondary:
++        if primary.__cause__ is not None:
++            secondary.insert(0, primary.__cause__)
++        raise primary from BaseExceptionGroup(label, secondary)
++    raise primary
++
++
+ class RootProcessObservation:
+     """Forward only the original helper calls; retain real process/pidfd facts."""
+ 
+@@ -139,14 +150,15 @@ class RootProcessObservation:
+             if descriptor >= 0:
+                 try:
+                     os.close(descriptor)
+-                except OSError as error:
++                except BaseException as error:  # noqa: BLE001 -- Retire both owned descriptors independently.
+                     failures.append(error)
+         self.closed = not failures
+         if failures:
+-            cleanup = BaseExceptionGroup("process observer descriptor retirement", failures)
+             if primary is not None:
+-                raise primary from cleanup
+-            raise cleanup
++                _raise_observation_failures(
++                    [primary, *failures], "process observer descriptor retirement"
++                )
++            raise BaseExceptionGroup("process observer descriptor retirement", failures)
+ 
+     def _monitor(
+         self, child: helper._Child, connection: socket.socket, clock: helper.ClockPort
+@@ -156,6 +168,7 @@ class RootProcessObservation:
+         assert self.leader is not None
+         assert self.leader["uid"] == [1101] * 4
+         descriptor = -1
++        failures: list[BaseException] = []
+         try:
+             descriptor = os.pidfd_open(child.pid, 0)
+             self.leader_ready = bool(select.select([descriptor], [], [], 0)[0])
+@@ -165,9 +178,15 @@ class RootProcessObservation:
+             assert again is not None
+             assert again["start_ticks"] == self.leader["start_ticks"]
+             self.leader_fd, descriptor = descriptor, -1
++        except BaseException as error:  # noqa: BLE001 -- Preserve observation before temporary-FD retirement.
++            failures.append(error)
+         finally:
+             if descriptor >= 0:
+-                os.close(descriptor)
++                try:
++                    os.close(descriptor)
++                except BaseException as error:  # noqa: BLE001 -- Keep cleanup as secondary debt.
++                    failures.append(error)
++        _raise_observation_failures(failures, "leader observer acquisition and retirement")
+         value = self.monitor(child, connection, clock)
+         self.leader_exit = {
+             "reason": value.reason,
+@@ -179,12 +198,18 @@ class RootProcessObservation:
+ 
+     def _kill_group(self, pid: int, kind: signal.Signals) -> None:
+         before: dict[str, object] | None = None
+-        started = self.clock.monotonic_ns()
++        started = 0
++        failures: list[BaseException] = []
+         try:
++            started = self.clock.monotonic_ns()
+             before = _identity(pid, self.clock)
+-        finally:
+-            # Observation refusal cannot bypass the original TERM/KILL operation.
++        except BaseException as error:  # noqa: BLE001 -- Observation cannot bypass the original operation.
++            failures.append(error)
++        try:
+             self.kill_group(pid, kind)
++        except BaseException as error:  # noqa: BLE001 -- Keep the first error and every later owner error.
++            failures.append(error)
++        _raise_observation_failures(failures, "group signal observation and original call")
+         completed = self.clock.monotonic_ns()
+         self.signals.append(
+             {
+@@ -213,6 +238,7 @@ class RootProcessObservation:
+         assert observed["parent_pid"] == os.getpid()
+         assert observed["pid"] == observed["pgid"] == observed["sid"]
+         descriptor = -1
++        failures: list[BaseException] = []
+         try:
+             descriptor = os.pidfd_open(pid, 0)
+             self.orphan_ready = bool(select.select([descriptor], [], [], 0)[0])
+@@ -221,20 +247,32 @@ class RootProcessObservation:
+             assert again is not None
+             assert again["start_ticks"] == birth
+             self.orphan, self.orphan_fd, descriptor = observed, descriptor, -1
++        except BaseException as error:  # noqa: BLE001 -- Preserve observation before temporary-FD retirement.
++            failures.append(error)
+         finally:
+             if descriptor >= 0:
+-                os.close(descriptor)
++                try:
++                    os.close(descriptor)
++                except BaseException as error:  # noqa: BLE001 -- Keep cleanup as secondary debt.
++                    failures.append(error)
++        _raise_observation_failures(failures, "orphan observer acquisition and retirement")
+ 
+     def _sweep(self, uid: int, clock: helper.ClockPort) -> None:
+         if self.cell != GRANDCHILD or self.leader_exit is None:
+             self.sweep(uid, clock)
+             return
+-        started = self.clock.monotonic_ns()
++        started = 0
++        failures: list[BaseException] = []
+         try:
++            started = self.clock.monotonic_ns()
+             self._capture_orphan(uid)
+-        finally:
+-            # Even failed observer construction must retain actual owned cleanup.
++        except BaseException as error:  # noqa: BLE001 -- Capture refusal cannot bypass original cleanup.
++            failures.append(error)
++        try:
+             self.sweep(uid, clock)
++        except BaseException as error:  # noqa: BLE001 -- Retain failed capture and failed cleanup together.
++            failures.append(error)
++        _raise_observation_failures(failures, "orphan capture and original sweep")
+         assert self.orphan is not None
+         after = _identity(cast("int", self.orphan["pid"]), self.clock)
+         assert after is None
+@@ -253,21 +291,26 @@ class RootProcessObservation:
+ 
+     def _reap_call(self, uid: int, producer: str, original: Callable[[int], None]) -> None:
+         before = None
+-        started = self.clock.monotonic_ns()
++        started = 0
++        failures: list[BaseException] = []
++        try:
++            started = self.clock.monotonic_ns()
++            before = (
++                None
++                if self.orphan is None
++                else _identity(cast("int", self.orphan["pid"]), self.clock)
++            )
++            if before is not None:
++                assert self.orphan is not None
++                assert before["start_ticks"] == self.orphan["start_ticks"]
++                assert before["uid"] == [1101] * 4
++        except BaseException as error:  # noqa: BLE001 -- Original reap remains mandatory after observation refusal.
++            failures.append(error)
++        try:
++            original(uid)
++        except BaseException as error:  # noqa: BLE001 -- Preserve the original owner error before later observations.
++            failures.append(error)
+         try:
+-            try:
+-                before = (
+-                    None
+-                    if self.orphan is None
+-                    else _identity(cast("int", self.orphan["pid"]), self.clock)
+-                )
+-                if before is not None:
+-                    assert self.orphan is not None
+-                    assert before["start_ticks"] == self.orphan["start_ticks"]
+-                    assert before["uid"] == [1101] * 4
+-            finally:
+-                original(uid)
+-        finally:
+             if before is not None and self.orphan is not None:
+                 after = _identity(cast("int", self.orphan["pid"]), self.clock)
+                 if after is None:
+@@ -283,13 +326,23 @@ class RootProcessObservation:
+                         "wait_status": None,
+                         "wait_status_observation": "NOT_RETURNED_BY_ORIGINAL_REAP_API",
+                     }
++        except BaseException as error:  # noqa: BLE001 -- Post-reap observation must not replace prior owner failure.
++            failures.append(error)
++        _raise_observation_failures(failures, "original reap and surrounding observations")
+ 
+     def _signal_orphan(self, pid: int, uid: int, started: int, kind: signal.Signals) -> bool:
+         before = 0
++        result = False
++        failures: list[BaseException] = []
+         try:
+             before = self.clock.monotonic_ns()
+-        finally:
++        except BaseException as error:  # noqa: BLE001 -- Time observation cannot bypass the original signal.
++            failures.append(error)
++        try:
+             result = self.signal_orphan(pid, uid, started, kind)
++        except BaseException as error:  # noqa: BLE001 -- Keep earlier observation and original signal failures.
++            failures.append(error)
++        _raise_observation_failures(failures, "orphan signal time and original call")
+         after = self.clock.monotonic_ns()
+         if self.orphan is not None:
+             self.orphan_signals.append(
+diff --git a/tests/unit/deploy/test_brain_process_control_errors.py b/tests/unit/deploy/test_brain_process_control_errors.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..15e64267e97cc783764a99e924bdc6538c8d656f
+--- /dev/null
++++ b/tests/unit/deploy/test_brain_process_control_errors.py
+@@ -0,0 +1,267 @@
++# ruff: noqa: INP001
++"""Ordinary Linux callback/FD error precedence, never Root identity or native evidence.
++
++The DATA shell does not call the Root-only constructor or enter its installation
++context. Observation callbacks fail before any successful native identity check;
++forwarded callbacks only retire descriptors owned by this test. The real UID1101
++monitor/orphan/post-reap paths remain separate native coverage obligations.
++"""
++
++from __future__ import annotations
++
++import errno
++import os
++import signal
++import sys
++from contextlib import ExitStack, contextmanager
++from types import ModuleType
++from typing import TYPE_CHECKING
++
++import pytest
++from tests.unit.deploy import brain_process_controls as controls
++
++from trader_domain.clock import SystemClock
++
++if TYPE_CHECKING:
++    from collections.abc import Callable, Iterator
++
++pytestmark = pytest.mark.skipif(sys.platform != "linux", reason="Real owned Linux descriptors")
++
++
++class _OwnedPipe:
++    """Own only these two real descriptors; cleanup never uses the injected close."""
++
++    def __init__(self) -> None:
++        self.reader, self.writer = os.pipe2(os.O_CLOEXEC)
++        self.held = {self.reader, self.writer}
++        self.native_close = os.close
++
++    def retire(self, descriptor: int) -> None:
++        assert descriptor in self.held
++        self.native_close(descriptor)
++        self.held.remove(descriptor)
++
++    def cleanup(self, descriptor: int) -> None:
++        if descriptor in self.held:
++            self.retire(descriptor)
++
++
++@contextmanager
++def _owned_pipe() -> Iterator[_OwnedPipe]:
++    owned = _OwnedPipe()
++    with ExitStack() as cleanup:
++        cleanup.callback(owned.cleanup, owned.reader)
++        cleanup.callback(owned.cleanup, owned.writer)
++        yield owned
++
++
++def _require_retired(descriptor: int) -> None:
++    caught: OSError | None = None
++    try:
++        os.fstat(descriptor)
++    except OSError as error:
++        caught = error
++    assert caught is not None, "retired descriptor is still open"
++    assert caught.errno == errno.EBADF
++
++
++def _shell() -> controls.RootProcessObservation:
++    """Uninstalled callback state, not a Root/native authority instance."""
++    observer = object.__new__(controls.RootProcessObservation)
++    observer.kernel = ModuleType("ordinary_callback_error_shell")
++    observer.originals = {}
++    observer.cell = controls.GRANDCHILD
++    observer.clock = SystemClock()
++    observer.leader = None
++    observer.leader_exit = None
++    observer.orphan = None
++    observer.signals = []
++    observer.orphan_signals = []
++    observer.leader_fd = -1
++    observer.orphan_fd = -1
++    observer.closed = False
++    return observer
++
++
++def _group_members(error: BaseException) -> list[BaseException]:
++    if isinstance(error, BaseExceptionGroup):
++        return [leaf for item in error.exceptions for leaf in _group_members(item)]
++    return [error]
++
++
++def _require_primary(
++    actual: BaseException, primary: BaseException, *secondary: BaseException
++) -> None:
++    assert actual is primary
++    cause = actual.__cause__
++    assert isinstance(cause, BaseExceptionGroup)
++    leaves = _group_members(cause)
++    for expected in secondary:
++        assert any(error is expected for error in leaves)
++
++
++def _failure_flow(
++    operation: str,
++    observer: controls.RootProcessObservation,
++    owned: _OwnedPipe,
++    monkeypatch: pytest.MonkeyPatch,
++    primary: BaseException,
++    secondary: BaseException | None,
++) -> tuple[Callable[[], None], list[tuple[object, ...]]]:
++    """Install only observation errors and a descriptor-owning forwarded callback."""
++    calls: list[tuple[object, ...]] = []
++
++    def observe(_pid: int, _clock: SystemClock) -> dict[str, object] | None:
++        raise primary
++
++    def capture(_uid: int) -> None:
++        raise primary
++
++    def complete(*arguments: object) -> None:
++        calls.append(arguments)
++        owned.retire(owned.writer)
++        if secondary is not None:
++            raise secondary
++
++    monkeypatch.setattr(controls, "_identity", observe)
++    if operation == "kill_group":
++        observer.kill_group = complete
++        return lambda: observer._kill_group(os.getpid(), signal.SIGTERM), calls
++    if operation == "sweep":
++        observer.leader_exit = {}
++        monkeypatch.setattr(observer, "_capture_orphan", capture)
++        observer.sweep = complete
++        return lambda: observer._sweep(os.getuid(), observer.clock), calls
++    assert operation == "reap_call"
++    # The first observation raises before any start/UID assertion is reached.
++    observer.orphan = {"pid": os.getpid()}
++    return lambda: observer._reap_call(os.getuid(), "_reap_uid", complete), calls
++
++
++@pytest.mark.parametrize("operation", ["kill_group", "sweep", "reap_call"])
++def test_first_observation_error_survives_mandatory_original_failure(
++    operation: str, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    primary = OSError(errno.EIO, "initiating observation failed")
++    secondary = RuntimeError("mandatory original callback also failed")
++    with _owned_pipe() as owned:
++        invoke, calls = _failure_flow(operation, _shell(), owned, monkeypatch, primary, secondary)
++        with pytest.raises((OSError, RuntimeError)) as caught:
++            invoke()
++        _require_primary(caught.value, primary, secondary)
++        assert len(calls) == 1
++        _require_retired(owned.writer)
++
++
++@pytest.mark.parametrize("operation", ["kill_group", "sweep", "reap_call"])
++def test_observation_refusal_still_forwards_original_once_when_it_returns(
++    operation: str, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    primary = OSError(errno.EIO, "read refused before original callback")
++    with _owned_pipe() as owned:
++        invoke, calls = _failure_flow(operation, _shell(), owned, monkeypatch, primary, None)
++        with pytest.raises(OSError, match="read refused before original callback") as caught:
++            invoke()
++        assert caught.value is primary
++        assert len(calls) == 1
++        _require_retired(owned.writer)
++
++
++def test_forwarded_failure_retains_the_primary_existing_cause(
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    primary = OSError(errno.EIO, "first observation failed")
++    previous = ValueError("earlier initiating cause")
++    primary.__cause__ = previous
++    secondary = RuntimeError("mandatory signal callback failed")
++    with _owned_pipe() as owned:
++        invoke, calls = _failure_flow(
++            "kill_group", _shell(), owned, monkeypatch, primary, secondary
++        )
++        with pytest.raises((OSError, RuntimeError)) as caught:
++            invoke()
++        _require_primary(caught.value, primary, previous, secondary)
++        assert len(calls) == 1
++        _require_retired(owned.writer)
++
++
++def test_original_reap_error_without_an_observed_orphan_is_unchanged() -> None:
++    observer = _shell()
++    primary = OSError(errno.EIO, "original reap callback failed")
++    calls: list[int] = []
++    with _owned_pipe() as owned:
++
++        def original(uid: int) -> None:
++            calls.append(uid)
++            owned.retire(owned.writer)
++            raise primary
++
++        with pytest.raises(OSError, match="original reap callback failed") as caught:
++            observer._reap_call(os.getuid(), "_reap_uid", original)
++        assert caught.value is primary
++        assert calls == [os.getuid()]
++        _require_retired(owned.writer)
++
++
++@pytest.mark.parametrize("first_error_type", [RuntimeError, KeyboardInterrupt])
++def test_non_oserror_close_does_not_skip_the_second_real_descriptor(
++    first_error_type: type[BaseException], monkeypatch: pytest.MonkeyPatch
++) -> None:
++    primary = LookupError("original owner operation failed")
++    previous = ValueError("preexisting owner cause")
++    primary.__cause__ = previous
++    first = first_error_type("first close failed after real retirement")
++    second = OSError(errno.EIO, "second close failed after real retirement")
++    observer = _shell()
++    attempts: list[int] = []
++    with _owned_pipe() as owned:
++        observer.leader_fd, observer.orphan_fd = owned.reader, owned.writer
++
++        def close(descriptor: int) -> None:
++            if descriptor not in {owned.reader, owned.writer}:
++                owned.native_close(descriptor)
++                return
++            attempts.append(descriptor)
++            owned.retire(descriptor)
++            raise first if descriptor == owned.reader else second
++
++        with monkeypatch.context() as patch:
++            patch.setattr(os, "close", close)
++            with pytest.raises((LookupError, RuntimeError, KeyboardInterrupt, OSError)) as caught:
++                observer.__exit__(type(primary), primary, None)
++        _require_primary(caught.value, primary, previous, first, second)
++        assert attempts == [owned.reader, owned.writer]
++        assert observer.leader_fd == observer.orphan_fd == -1
++        assert observer.closed is False
++        _require_retired(owned.reader)
++        _require_retired(owned.writer)
++
++
++def test_two_oserror_closes_without_primary_keep_the_existing_group_contract(
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    first = OSError(errno.EIO, "first descriptor close observation failed")
++    second = OSError(errno.ENOSPC, "second descriptor close observation failed")
++    observer = _shell()
++    attempts: list[int] = []
++    with _owned_pipe() as owned:
++        observer.leader_fd, observer.orphan_fd = owned.reader, owned.writer
++
++        def close(descriptor: int) -> None:
++            if descriptor not in {owned.reader, owned.writer}:
++                owned.native_close(descriptor)
++                return
++            attempts.append(descriptor)
++            owned.retire(descriptor)
++            raise first if descriptor == owned.reader else second
++
++        with monkeypatch.context() as patch:
++            patch.setattr(os, "close", close)
++            with pytest.raises(BaseExceptionGroup) as caught:
++                observer.__exit__(None, None, None)
++        leaves = _group_members(caught.value)
++        assert leaves == [first, second]
++        assert attempts == [owned.reader, owned.writer]
++        assert observer.closed is False
++        _require_retired(owned.reader)
++        _require_retired(owned.writer)

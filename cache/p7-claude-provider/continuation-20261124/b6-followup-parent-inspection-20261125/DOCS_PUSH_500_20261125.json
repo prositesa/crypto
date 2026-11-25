@@ -1,0 +1,23 @@
+{
+  "state": "FIRST_PUSH_FAILURE_PRESERVED",
+  "main_commit": "07271a233",
+  "lane_commit": "ef43c59e0",
+  "attempts": [
+    {
+      "branch": "main",
+      "utc": "2026-11-25T01:00:07Z",
+      "message": "remote: Internal Server Error",
+      "request_id": "FB41:28B2CC:E19FA:19DA34:6B063315",
+      "exit": 1
+    },
+    {
+      "branch": "claude/p07-lane",
+      "utc": "2026-11-25T01:00:13Z",
+      "message": "remote: Internal Server Error",
+      "request_id": "FB5E:1F7F3:E0EE6:19CEAA:6B06331C",
+      "exit": 1
+    }
+  ],
+  "source_or_runtime_replayed": false,
+  "retry_policy": "ordinary same-commit push only; no force/reset/rebase"
+}

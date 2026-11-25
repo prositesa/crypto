@@ -1,0 +1,140 @@
+{
+  "P5_after": "42f4ef4a2380ee73d932efedc0b7679f1ddf64e0",
+  "P5_after_sha256": "2d2c37d41ace3da860ac3caf9cd3f4373e7e3684d9e24349cec5ba92110f6227",
+  "P5_author": "bd1e8cab190af7b5433e66c1c6612303df1bfde6",
+  "P5_before": "984f1fa54a4bea4e3cca2d83b976cfbcf1527e27",
+  "P5_before_sha256": "c06465be90094ee6c22136c485fc59d72befcd8b6cd5be1368c720e8d50104cd",
+  "P5_references": {
+    "P5_causal_archive": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P5-COMBINED-42f4ef-CAUSAL.zip",
+      "sha256": "a1b69a97576f03f57a3b27adea0c0f97b6e45f38b66673deb89c91d7a11b8f62"
+    },
+    "P5_causal_receipt": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\DIAG-P5-COMBINED-42f4ef-CAUSAL.json",
+      "sha256": "ab86958aae59ec0456a9ad23a4523bfa75d50cdbf3abda2edabc9c30721df36a"
+    },
+    "P5_static_archive": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\PG-P5-OBSERVED-RETIRE-42f4ef.zip",
+      "sha256": "4c50ca3baa4e65d359208a03c96663ddd98d566c1dfbc93897cbb819b2da8e81"
+    },
+    "SAME_P5_source_review": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-closure-20261123\\review\\p5-financial-8314.closed-42f4ef4a-dddf3e08.json",
+      "sha256": "dddf3e08061b3533981b7cc97a5d392420e5a5129ba719f7cc05491d2cb2320b"
+    },
+    "retirement_source_equation": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-continuity-20261124\\observed-retirement-current-union-20261125\\retirement\\source-proof.json",
+      "sha256": "d3fec205ab4d765109881e4eef83b982208f95849588e814a48b9f2a483de57c"
+    },
+    "source_delivery": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-continuity-20261124\\observed-retirement-current-union-20261125\\complete.json",
+      "sha256": "abd1dabb4d516db1d0ff6ac1cc6d9dd00a60c21007e57f057a38212fa471cd18"
+    }
+  },
+  "RetainedJob_contract_methods": {
+    "RetainedJob._collect": {
+      "line": 77,
+      "sha256": "a73c5d44c1de0f57e8190366ef5ac69abb55682162e7047388d75cd26460f65c"
+    },
+    "RetainedJob._reap": {
+      "line": 115,
+      "sha256": "8de954257b9e678c5e620256cac25fed5979a31d77f67e60bbca7d46bfe82739"
+    },
+    "RetainedJob.collect": {
+      "line": 95,
+      "sha256": "b8e2dd808f1f5d46d01b5e71aa42457d5e4d7a306a911e0dfa714482866fad42"
+    },
+    "RetainedJob.physical_reaped": {
+      "line": 134,
+      "sha256": "bdf8bd6321b216673bb047f5772a8aa7b5bd6965618b2d42c6746ee6c69f85a3"
+    },
+    "RetainedJob.quiesce": {
+      "line": 109,
+      "sha256": "3ef4271bca03b07d6e447975270cecc7f372b08af09b60a47a45a90cc70f9340"
+    },
+    "RetainedJob.reap": {
+      "line": 124,
+      "sha256": "063eb66be4673d202ac85310b2e8ce1d6b00d35815ebfc3273a351e7fbc2bf98"
+    }
+  },
+  "RetainedJob_entire_Root_P5_before_after_byte_equal": true,
+  "RetainedJob_sha256": "0c355f7bb064c5d2799d66a4b6bf8594e1951880c84dfc280b7769ae0a1aadb3",
+  "Root_before_entire_Runtime_equals_P5_before": true,
+  "Root_candidate_entire_Runtime_equals_P5_after": true,
+  "Root_observe_before_and_after_ASTs_exact_P5": true,
+  "Store7bca_or_financial_copy": false,
+  "actual_P5_causal_result": {
+    "archive_members21_CRC_checked": true,
+    "diagnostic_not_whole_qualifying": true,
+    "passed": 1,
+    "pytest_summary_lines": [
+      "1 passed in 13.13s"
+    ],
+    "selector": "tests/unit/service/test_native_paper_protection.py::test_runtime_error_reaps_publisher_before_joining_protection_child",
+    "source_head": "42f4ef4a2380ee73d932efedc0b7679f1ddf64e0"
+  },
+  "after_sha256": "2d2c37d41ace3da860ac3caf9cd3f4373e7e3684d9e24349cec5ba92110f6227",
+  "all_outside_hunk_Root_bytes_held": true,
+  "all_unrelated_class_function_bytes_held": {
+    "NativePaperRuntime.__init__": "fb276ce698bc60618e1089807b0291f0a18dc671fb179c74ecfd7b05cceb0664",
+    "NativePaperRuntime._begin_retirement": "411b742a989e56f81be5e4b2d87cf1f17236fd46ce16c35e78b4210f92819432",
+    "NativePaperRuntime._capture": "f77d6f8e2c9bc2aefa9f8dac8fd982d1ef8837597908580ed9d97189d773d449",
+    "NativePaperRuntime._capture_system_execution": "e961cb86da11f6c6cef57c536ee5fd730dcb7f126f8fad199a4d361ce8135627",
+    "NativePaperRuntime._current": "671d6804189e6559e7becb3f27d723eff795e8cc66a4248789a6124886d7c80d",
+    "NativePaperRuntime._financial_source": "aa718ba56b1b8446c353e314b1724175dc0d45917a15cd71673efe9db2d20c13",
+    "NativePaperRuntime._observed_retirement": "d2017cdd3bca714f788b2ec197f86f79a0de8776ede699ce4390c5f356de9e36",
+    "NativePaperRuntime._primary_physical_reaped": "bbd76bdbbfdd17878dbff2fd8c7267103b999bdd7031ec5ff634e653db42a786",
+    "NativePaperRuntime._publish": "d46d568756b02e8ebadcb9c15b1ae3afb94e82d433fa1800b7615cc0c018b950",
+    "NativePaperRuntime._publish_configuration": "1af985c4c3ac7f8dcddacb4c6433c177112d44998d06ac265557542025948e3e",
+    "NativePaperRuntime._retain": "2be256a6aa16a849fa15b36d9111d089fd1d002ccabed531973dd9078ea2fd91",
+    "NativePaperRuntime._retire": "74ace81c83e0ac2084f11fd1d58bc8de6695daa2c4ed39c0f1952f35f3aab070",
+    "NativePaperRuntime._retire_primary_failure": "34371bbdf68404f51b2b66d27c6e26dba6b809ad6c7b90490922826a35f4d48c",
+    "NativePaperRuntime._revoke_exposure": "60f4e0a4f7b49a980e8b03c094abb251de38d08ee6e99589923a8ef5287223a5",
+    "NativePaperRuntime._run": "e76e0a6846a8c23c2a85d0dcbcc6a502c05320be56f2b20e3b8aa3a5bb6d8e3d",
+    "NativePaperRuntime._run_operating": "f1d981603d9b95542e47797f2a606ff523d0a61f0ec3df0a81b411f4723b83e2",
+    "NativePaperRuntime._run_system": "c62c4f7896e99d410de2f93b0b9a132243ab22b0eaeea99a7766844fa46f22a5",
+    "NativePaperRuntime.bind_native_protection": "c21dedce9798c7b9fc4d86b710adba0d2c3f7dfa66bf4c02ca7555d9cb1b1f8c",
+    "NativePaperRuntime.close": "cc4f2dc681cae5af42ea4b5b5e8f50c9cb7313ffbaac16a78e18bd5e1bff5406",
+    "NativePaperRuntime.native_primary_boot": "9b21af9fb6b72158bf311c5dbaadec087cbf696b2bfd2b3dcb63676a462bf72b",
+    "NativePaperRuntime.require_configuration_store": "1c8d7010a4df88bcdfdc75f30701a010fd1d290d2eba610b2cc9f379d6fae6b4",
+    "NativePaperRuntime.require_current_metadata": "126ba1bc074c66b00c22b375bab6e1cee6ba617ce6544255c0d407b531f54d35",
+    "NativePaperRuntime.require_native_protection": "2d86d613aa6668a679528135030e16bb6c3b7be86ed4868290fac7997b41ac0b",
+    "NativePaperRuntime.require_opened_configuration_store": "35e44479427425d96ffa8d767ed08617e648ea8197c334d77f7d629cec21b11d",
+    "NativePaperRuntime.require_started_repository": "3a492117b565b68979f0a9725cbc953fe62a8156068f13e9658c47f01375af5c",
+    "NativePaperRuntime.restore_initial_risk": "0633bf978b61dca51ccdfb31a0c6c93590456a3b7288275cd78302c95ace7d72",
+    "NativePaperRuntime.restore_operating_risk": "df05dec79e43049dc4997d5103f8c5b29b5735abd3b837994d8c197b714b1798",
+    "NativePaperRuntime.restore_startup_risk": "29c363157c1ab47d2c18b9c23adc6b4e4372c3f05bb953c15520e83ad8475b5e",
+    "NativePaperRuntime.start": "e3d6db3cbb8cf4d123bc520a9342d95bd554038df5a621e951a52eb4e281b259",
+    "_Outcome": "f3efd4da47c1576ed9b16704ae7c80b9a1f0d16195fa3780e5d0af9626f08d86"
+  },
+  "before_sha256": "c06465be90094ee6c22136c485fc59d72befcd8b6cd5be1368c720e8d50104cd",
+  "causal_control_applicability": {
+    "Root_case_exact_if_present": false,
+    "Root_initial_fixture_equals_P5": false,
+    "Root_literal_case_present": false,
+    "Root_test_module_equals_P5": false,
+    "genuine_P5_control": "Actual Source/Protection producer + real Store Writer callback raises one real error, held actual Protection child finally, physical publisher pool reaped before original error is delivered, full close cannot release until real child cleanup; no seeded receipt/loan/state",
+    "remaining_current_context_validation": "SAME joined-source review and official affected Linux under Root actual adoption; no Root runtime/wholephase credit from this CACHE proof",
+    "reuse_limit": "P5 GREEN1 applies to its exact42f4 fixture/context only. Root candidate shares exact Runtime/RetainedJob boundary, but absent/different test fixture/imported P5 Store/Source context prevents claiming the same full Root current test run. No successful test was replayed; no test/source outside this hunk adopted.",
+    "same_direct_Runtime_observe_and_RetainedJob_boundary_after_candidate": true
+  },
+  "development_static_sha256": "bbbe1807e37d53bcc625a3ac272342c96b1708ad6de4002aa976a8ea4656caab",
+  "external_full_retirement_functions_held": {
+    "NativePaperRuntime._begin_retirement": "411b742a989e56f81be5e4b2d87cf1f17236fd46ce16c35e78b4210f92819432",
+    "NativePaperRuntime._observed_retirement": "d2017cdd3bca714f788b2ec197f86f79a0de8776ede699ce4390c5f356de9e36",
+    "NativePaperRuntime._retire": "74ace81c83e0ac2084f11fd1d58bc8de6695daa2c4ed39c0f1952f35f3aab070",
+    "NativePaperRuntime._revoke_exposure": "60f4e0a4f7b49a980e8b03c094abb251de38d08ee6e99589923a8ef5287223a5",
+    "NativePaperRuntime.close": "cc4f2dc681cae5af42ea4b5b5e8f50c9cb7313ffbaac16a78e18bd5e1bff5406"
+  },
+  "patch_sha256": "69eceb8591f5dc5810a57503fd8f2a11ae88054637793aba3c190a43fa635f2d",
+  "path": "src/trader/sys/service/paper_runtime.py",
+  "root_head": "12d6da1f6a40f5e0253dfb8dfb8ce9b19b30ea77",
+  "runtime": "UNRUN_HERE",
+  "semantic_delta_exactly_one_awaited_expression": true,
+  "single_unified_hunk": true,
+  "source_changes_outside_Runtime_hunk": false,
+  "source_lease": "NONE; conditional owner hunk release only, Root claim/adoption remains required",
+  "status": "CACHE_ONLY_ONE_RELEASED_RUNTIME_HUNK_SOURCE_PROOF_GREEN_NOT_ADOPTED",
+  "tracked_source_or_docs_write": false,
+  "whole_byte_inverse": true,
+  "whole_module_AST_inverse": true
+}

@@ -1,0 +1,13 @@
+{
+  "command": [
+    "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+    "check",
+    "--no-cache",
+    "tests/unit/brain/test_account_bootstrap_control.py"
+  ],
+  "exit": 1,
+  "stdout": "runtime-import-in-type-checking-block: Move import `trader.config.registry.Registry` out of type-checking block. Import is used for more than type hinting.\n   --> tests\\unit\\brain\\test_account_bootstrap_control.py:37:40\n    |\n 36 | if TYPE_CHECKING:\n 37 |     from trader.config.registry import Registry\n    |                                        ^^^^^^^^\n 38 |     from trader_domain.clock import Clock\n    |\n   ::: tests\\unit\\brain\\test_account_bootstrap_control.py:124:15\n    |\n122 | def _closed_prefix(\n123 |     directory: Path,\n124 |     registry: Registry,\n    |               -------- Used at runtime here\n125 |     *,\n126 |     bootstrap: bool,\n    |\nhelp: Move out of type-checking block\n\nruntime-import-in-type-checking-block: Move import `trader_domain.clock.Clock` out of type-checking block. Import is used for more than type hinting.\n  --> tests\\unit\\brain\\test_account_bootstrap_control.py:38:37\n   |\n36 | if TYPE_CHECKING:\n37 |     from trader.config.registry import Registry\n38 |     from trader_domain.clock import Clock\n   |                                     ^^^^^\n39 |\n40 | _EXAMPLES = 2\n   |\n  ::: tests\\unit\\brain\\test_account_bootstrap_control.py:45:72\n   |\n45 | def _assert_native_prefix(journal: journal_module.BrainJournal, clock: Clock) -> PrefixFacts:\n   |                                                                        ----- Used at runtime here\n46 |     entries = journal.replay()\n47 |     assert len(entries) == 8\n   |\nhelp: Move out of type-checking block\n\nFound 2 errors.\nNo fixes available (2 hidden fixes can be enabled with the `--unsafe-fixes` option).\n",
+  "stderr": "",
+  "source_sha256": "853d4ebeebe64c811856bfc6d186fb7a18ba1c7b74cb2696770e3584db11b680",
+  "product_imports_tests_runtime_executed": false
+}

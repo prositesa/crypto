@@ -1,0 +1,83 @@
+[
+  {
+    "id": "M5-34",
+    "group": "M5",
+    "fault": "E2 and E12 test-strategy label without a retained payload (PLAN.md:1167 and 1533)",
+    "kind": "UNKNOWN",
+    "note": "UNKNOWN per the E2 clarification (PLAN.md:1167-1170: the seven numbered E2 labels M5-10, 18, 22-25 and 34 remain UNKNOWN, no recovered definition, equivalence or kill is asserted, and the seven UNKNOWN entries are preserved in H5 traceability); PLAN.md:1533 (E12) names it without a payload too. Never run and never reported KILLED. H5 coverage: the E2 replacement set E2-KNOWN-GTX-AS-GTD and NEW-E2-CF-01..07 (cited, never aliases, as for M5-10, M5-18 and M5-22..M5-25); the E12 owner's docstring payload (RC-FT09) is filed separately as NEW-E12-CF-01 (Root's H5-M534-ORIGINAL-UNKNOWN-01 remedy), never as M5-34. Folded from the former RUN row M5-34 and role row M5-34-E2 by the independent review RV-H5-A-12b3d1caf."
+  },
+  {
+    "id": "NEW-E12-CF-01",
+    "group": "E12-NEW",
+    "fault": "an algo REJECTED at trigger or a TRIGGERING stall is not closed (RC-FT09; NEW current E12 contract fault, the E12 owner's adopted payload under its own id, never M5-34)",
+    "kind": "RUN",
+    "module": "trader_domain.exec_machine",
+    "anchor": "        if (\n            evidence.source is EvidenceSource.QUERY\n            and evidence.observed_mono_ns - since > record.trigger_stall_ns\n        ):\n            return result, _algo_effect(\n                AlgoEffectKind.PROTECTION_MISSING, AlgoEffectKind.EMERGENCY_REDUCE_ONLY_MARKET\n            )\n    elif native.status is AlgoStatus.TRIGGERED:\n        result = replace(result, triggering_since_mono_ns=None)\n    if child is not None:\n        return result, (AlgoEffect(AlgoEffectKind.FOLLOW_ENGINE_ORDER, order_id=child),)\n    if native.status is AlgoStatus.FINISHED:\n        result, effects = _algo_pending(result, evidence.observed_mono_ns)\n        return result, effects + _algo_queries(record)\n    return result, _algo_effect(AlgoEffectKind.VERIFY_ALGO)\n\n\ndef _algo_status(\n    record: AlgoRecord, evidence: AlgoEvidence, native: _AlgoNative\n) -> tuple[AlgoRecord, tuple[AlgoEffect, ...]]:\n    status = native.status\n    if status is AlgoStatus.UNKNOWN:\n        updated = _algo_remember(record, evidence, native, AlgoState.UNKNOWN)\n        return _algo_pending(updated, evidence.observed_mono_ns)\n    if status is AlgoStatus.NEW:\n        return _algo_new(record, evidence, native)\n    if status in {AlgoStatus.TRIGGERING, AlgoStatus.TRIGGERED, AlgoStatus.FINISHED}:\n        return _algo_trigger(record, evidence, native)\n    if status is AlgoStatus.REJECTED:\n        return _algo_remember(record, evidence, native, AlgoState.REJECTED), _algo_effect(\n            AlgoEffectKind.PROTECTION_MISSING, AlgoEffectKind.EMERGENCY_REDUCE_ONLY_MARKET\n        )\n",
+    "replacement": "        if (\n            evidence.source is EvidenceSource.QUERY\n            and evidence.observed_mono_ns - since > record.trigger_stall_ns\n        ):\n            return result, _algo_effect(\n                AlgoEffectKind.PROTECTION_MISSING\n            )\n    elif native.status is AlgoStatus.TRIGGERED:\n        result = replace(result, triggering_since_mono_ns=None)\n    if child is not None:\n        return result, (AlgoEffect(AlgoEffectKind.FOLLOW_ENGINE_ORDER, order_id=child),)\n    if native.status is AlgoStatus.FINISHED:\n        result, effects = _algo_pending(result, evidence.observed_mono_ns)\n        return result, effects + _algo_queries(record)\n    return result, _algo_effect(AlgoEffectKind.VERIFY_ALGO)\n\n\ndef _algo_status(\n    record: AlgoRecord, evidence: AlgoEvidence, native: _AlgoNative\n) -> tuple[AlgoRecord, tuple[AlgoEffect, ...]]:\n    status = native.status\n    if status is AlgoStatus.UNKNOWN:\n        updated = _algo_remember(record, evidence, native, AlgoState.UNKNOWN)\n        return _algo_pending(updated, evidence.observed_mono_ns)\n    if status is AlgoStatus.NEW:\n        return _algo_new(record, evidence, native)\n    if status in {AlgoStatus.TRIGGERING, AlgoStatus.TRIGGERED, AlgoStatus.FINISHED}:\n        return _algo_trigger(record, evidence, native)\n    if status is AlgoStatus.REJECTED:\n        return _algo_remember(record, evidence, native, AlgoState.REJECTED), _algo_effect(\n            AlgoEffectKind.PROTECTION_MISSING\n        )\n",
+    "killing": [
+      "tests/unit/execution/test_protection.py::test_rc_ft09_algo_rejected_at_trigger_is_closed_reduce_only",
+      "tests/unit/execution/test_protection_closes.py::test_triggering_stall_escalates_to_the_close"
+    ],
+    "note": "The E12 owner's docstring adoption (test_protection.py: 'an algo REJECTED at trigger or a TRIGGERING stall is not closed (RC-FT09)'), filed under this id by the independent review RV-H5-A-12b3d1caf: PLAN.md:1167-1170 keeps M5-34 an UNKNOWN E2 label (row M5-34), so this payload is never reported as M5-34. Anchor, replacement and both killing nodes are unchanged from the former RUN row M5-34. Both halves in one contiguous anchor of the algo machine the ProtectionDesk acts on: the stall verdict and the native REJECTED verdict keep PROTECTION_MISSING but lose EMERGENCY_REDUCE_ONLY_MARKET (the RC-P01 deadline close of a REJECTED cover stays). Killing nodes: the docstring-designated RC-FT09 test and the stall-half test (test_protection_closes.py names it the stall half). Owner-adopted payload: ROOT disposition open (H5 table, open item)."
+  },
+  {
+    "id": "M5-26",
+    "group": "M5",
+    "fault": "test-strategy row not retained (no plan task names M5-26)",
+    "kind": "UNKNOWN",
+    "note": "No plan task names M5-26 (PLAN.md lists it in no E-task Mutations line; H5, PLAN.md:1816, still requires every M5-01..M5-94 row) and no payload was retained; no old definition is asserted. Replaced in H5 by the explicitly NEW contract fault NEW-E5-CF-01, drawn by the H5 assembly from the E5 scope (EmergencyJournal, VolatileJournal, emergency configuration), which no other H5 RUN row covers (the slot has no owning task; the scope choice is H5's, not a recovered association; never claimed equivalent)."
+  },
+  {
+    "id": "M5-82",
+    "group": "M5",
+    "fault": "test-strategy row not retained (no plan task names M5-82)",
+    "kind": "UNKNOWN",
+    "note": "No plan task names M5-82 (PLAN.md lists it in no E-task Mutations line; H5, PLAN.md:1816, still requires every M5-01..M5-94 row) and no payload was retained; no old definition is asserted. Replaced in H5 by the explicitly NEW contract fault NEW-E5-CF-02, drawn by the H5 assembly from the E5 scope (EmergencyJournal, VolatileJournal, emergency configuration), which no other H5 RUN row covers (the slot has no owning task; the scope choice is H5's, not a recovered association; never claimed equivalent)."
+  },
+  {
+    "id": "M5-86",
+    "group": "M5",
+    "fault": "test-strategy row not retained (no plan task names M5-86)",
+    "kind": "UNKNOWN",
+    "note": "No plan task names M5-86 (PLAN.md lists it in no E-task Mutations line; H5, PLAN.md:1816, still requires every M5-01..M5-94 row) and no payload was retained; no old definition is asserted. Replaced in H5 by the explicitly NEW contract fault NEW-E5-CF-03, drawn by the H5 assembly from the E5 scope (EmergencyJournal, VolatileJournal, emergency configuration), which no other H5 RUN row covers (the slot has no owning task; the scope choice is H5's, not a recovered association; never claimed equivalent)."
+  },
+  {
+    "id": "NEW-E5-CF-01",
+    "group": "E5-NEW",
+    "fault": "VolatileJournal reserves and claims a record that is not a safety exit: both safety checks (reserve and claim_sent) dropped (breaks PLAN.md:1280 'then VolatileJournal (reduce-only and protective only)')",
+    "kind": "RUN",
+    "module": "trader.execution.volatile",
+    "anchor": "        if record.journal_source != self.name or not safety_record(record):\n            raise JournalConflictError(\"VOLATILE_SAFETY_RECORD_REQUIRED\")\n        with self._mutex:\n            old = self._records.get(record.key)\n            if old is not None:\n                if not same_record(old, record):\n                    raise JournalConflictError(\"JOURNAL_KEY_CONFLICT\")\n                return\n            if record.client_id is not None and any(\n                item.client_id == record.client_id for item in self._records.values()\n            ):\n                raise JournalConflictError(\"JOURNAL_CLIENT_CONFLICT\")\n            self._records[record.key] = record\n\n    def mark_sent(self, key: DispatchKey) -> None:\n        key = copied_key(key)\n        with self._mutex:\n            if key not in self._records:\n                raise JournalConflictError(\"JOURNAL_UNRESERVED_KEY\")\n            self._sent.add(key)\n\n    def claim_sent(self, record: DispatchRecord) -> bool:\n        \"\"\"Exclusive in-memory CAS; this boot only (a volatile sink survives no restart).\"\"\"\n        record = copied(record)\n        if record.journal_source != self.name or not safety_record(record):\n",
+    "replacement": "        if record.journal_source != self.name:\n            raise JournalConflictError(\"VOLATILE_SAFETY_RECORD_REQUIRED\")\n        with self._mutex:\n            old = self._records.get(record.key)\n            if old is not None:\n                if not same_record(old, record):\n                    raise JournalConflictError(\"JOURNAL_KEY_CONFLICT\")\n                return\n            if record.client_id is not None and any(\n                item.client_id == record.client_id for item in self._records.values()\n            ):\n                raise JournalConflictError(\"JOURNAL_CLIENT_CONFLICT\")\n            self._records[record.key] = record\n\n    def mark_sent(self, key: DispatchKey) -> None:\n        key = copied_key(key)\n        with self._mutex:\n            if key not in self._records:\n                raise JournalConflictError(\"JOURNAL_UNRESERVED_KEY\")\n            self._sent.add(key)\n\n    def claim_sent(self, record: DispatchRecord) -> bool:\n        \"\"\"Exclusive in-memory CAS; this boot only (a volatile sink survives no restart).\"\"\"\n        record = copied(record)\n        if record.journal_source != self.name:\n",
+    "killing": [
+      "tests/hardening/h5/test_assembly_kills.py::test_the_volatile_sink_holds_safety_exits_only"
+    ],
+    "note": "Explicitly NEW E5 contract fault (ROOT method rule 2 of .cache/hardening/h5/ROOT_METHOD_ADOPTION_20261106.json; E1/E2 clarification precedent PLAN.md:1106/1170): not a recovered definition, alias, equivalent or kill of any original M5 label (the coverage mapping is kept only in the UNKNOWN rows' notes; renamed from its former slot-derived id by the independent review RV-H5-A-12b3d1caf). One anchor spans reserve and claim_sent of the volatile sink (the whole text between the two safety checks, both included), so a record that is not a safety exit is reserved and claimed. Killing node: the H5 test that hands the sink a non-safety record and asserts both refusals (VOLATILE_SAFETY_RECORD_REQUIRED); the mutant reserves it (DID NOT RAISE). The former payload of this id (claim_sent's check alone) was withdrawn by the review: reserve already refuses every such record, so it changed only the refusal code (JOURNAL_UNRESERVED_KEY instead of VOLATILE_SAFETY_RECORD_REQUIRED) and was not a contract fault."
+  },
+  {
+    "id": "NEW-E5-CF-02",
+    "group": "E5-NEW",
+    "fault": "the state directory accepts an emergency file whose mode is not 0600 (breaks PLAN.md:1282 'Emergency configuration slots A/B: ...; mode 0600' and 392 'mode 0600 under core 0700')",
+    "kind": "RUN",
+    "module": "trader.execution.ejournal",
+    "anchor": "            or stat.S_IMODE(info.st_mode) != FILE_MODE\n",
+    "replacement": "            or False  # H5 NEW-M5-82-CF01: the 0600 file-mode check removed\n",
+    "killing": [
+      "tests/unit/execution/test_emergency_config.py::test_wrong_mode_or_link_does_not_become_a_torn_slot_waiver"
+    ],
+    "note": "Explicitly NEW E5 contract fault (ROOT method rule 2 of .cache/hardening/h5/ROOT_METHOD_ADOPTION_20261106.json; E1/E2 clarification precedent PLAN.md:1106/1170): not a recovered definition, alias, equivalent or kill of any original M5 label (the coverage mapping is kept only in the UNKNOWN rows' notes; renamed from its former slot-derived id by the independent review RV-H5-A-12b3d1caf). Killing node: the E5 emergency-configuration test that turns slot A to 0644 and expects the load to refuse (SinkFailureError); the mutant loads it (DID NOT RAISE)."
+  },
+  {
+    "id": "NEW-E5-CF-03",
+    "group": "E5-NEW",
+    "fault": "the emergency state directory is accepted when its mode is not 0700 (breaks PLAN.md:392 'mode 0600 under core 0700')",
+    "kind": "RUN",
+    "module": "trader.execution.ejournal",
+    "anchor": "            or stat.S_IMODE(held.st_mode) != DIRECTORY_MODE\n",
+    "replacement": "            or False  # H5 NEW-M5-86-CF01: the 0700 directory-mode check removed\n",
+    "killing": [
+      "tests/unit/execution/test_ejournal.py::test_unsafe_file_or_directory_refuses_without_following_or_blocking[directory_mode]"
+    ],
+    "note": "Explicitly NEW E5 contract fault (ROOT method rule 2 of .cache/hardening/h5/ROOT_METHOD_ADOPTION_20261106.json; E1/E2 clarification precedent PLAN.md:1106/1170): not a recovered definition, alias, equivalent or kill of any original M5 label (the coverage mapping is kept only in the UNKNOWN rows' notes; renamed from its former slot-derived id by the independent review RV-H5-A-12b3d1caf). Killing node: the E5 file-modes test, its directory_mode case (the directory turned 0755 must refuse the EmergencyJournal with SinkFailureError); the mutant opens it (DID NOT RAISE)."
+  }
+]

@@ -1,0 +1,58 @@
+R10 — closed durable bootstrap reuse, SOURCE2 CACHE proposal
+
+Base: actual 95c6dbe3db70eb8e52b890087bfcf638ed308f40, property c660c930.
+The root-reported R9 unprofiled baseline is 2 PASS / 34.14s, account 26.99s;
+the 3s engineering target is unmet. This packet contains no new runtime measure.
+
+Concrete source delta
+- Original test_admin.owners gains optional keyword journal_seed=None. Its default
+  body remains AST-held. After its original private journal.mkdir, this optional
+  branch copies daily brain-*.jsonl DATA files, gives each fresh copy mode0600, then
+  calls the unchanged original BrainJournal.open. No method/Path monkeypatch or
+  second owner implementation is introduced. copyfile makes independent files;
+  native recovery checks names, canonical codec, links, daily anchors/checkpoints,
+  UID/mode/nlink and fsync(file)+fsync(directory). New directory flock is native.
+- The property module forwards that optional argument and adds a module-scoped
+  account_seed fixture. It runs original account_owners/add3/activate0 once, closes
+  Runtime through its public async close, then leaves original owners to close
+  SettingsFile and BrainJournal before returning only the closed journal Path.
+  These metadata verbs do not publish settings.json, so no absent settings file,
+  root file, lock, FD, process, credential or live owner is copied.
+- Every example retains a fresh directory, build_settings/base, original ManualClock,
+  BrainJournal/SettingsFile/BrainRuntime/BrainAdmin and AccountBook.of(journal).
+  AccountBook.accounts sorts IDs, so add order is restored using native added_hash
+  positions in verified journal.replay. First authorization hash comes from the
+  original recovered activation. Expected time/reason and the independent HUMAN/C13
+  oracle remain unchanged. No mutable projection/settings/results are cached.
+
+Preservation/evidence
+59 original top-level definitions are AST-held after declared setup-only seam
+normalization, including every original assertion, all Hypothesis decorators,
+examples/strategies, the whole random-event loop and the whole runner property.
+No profile, deadline, wait, fsync, codec, actor, journal or product key is changed.
+Full actual95 archive context: 2780 files, with 2778 outside SOURCE2 byte-held.
+17 native input pins / 27 constructor/recovery/clock/ID contract anchors and 17
+direct test_admin-family consumer pins are supplied for later official selection.
+AST + Ruff/format + normal strict Mypy2 pass. Initial formatting/line-length REDs
+are retained. Full-index apply/inverse2 restore the isolated exact tree and blobs;
+all baseline worktree files remain. No filesystem deletion was attempted.
+
+Source-derived causal operation count only
+Fixed setup creates 3 HUMAN ADD + 3 NEW state + 1 HUMAN ACTIVATE + 1 DAY_ANCHOR.
+Eight native line fsyncs + one first-day directory fsync are repeated originally.
+Including common native opens, original setup is 11*N product fsyncs; candidate
+is one genuine seed(11) + three per recovered example(3*N), saving 8*N-11.
+All random-event appends/fsyncs remain in the unchanged loop. Copy/chmod writes,
+recovery decode work, syscall costs and one-time fixture overhead are not timings.
+This is WORTH_PREPARING for the repeated workload, not an observed speedup or
+promise of <=3s. For only one example it adds three product fsyncs. Counter/mutant
+execution and actual before/after runtime remain OPEN and not granted here.
+
+Boundaries and adoption
+This is test-only SOURCE2 proposed for contextual owner review. Original owners'
+shared fixture path is not leased/adopted by this publication. Future owner must
+apply the exact contextual patch/resolve current hunks; never overwrite a newer
+whole test_admin file. No actual/shared tracked source or frozen R9 packet was
+edited. No product imports/tests, Docker, native/SSH, provider or account execution
+occurred on Windows. Runtime/qualification/source-review/phase/release grants do
+not follow. Normal start and finish sync both ended LOCK_HELD; the lock was kept.

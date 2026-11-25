@@ -1,0 +1,104 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/store/test_primary_observed_source_after_own_full.py
+PRIMARY-SOURCE-CAUSE {"await_link_cap": 48, "completeness": "PARTIAL_NOT_ATOMIC", "exception_caveat": "First observed HANDLED/PY_THROW boundary event; it may be handled/controlflow, not automatically causal or the first program exception.", "exception_monitor_available": true, "first_boundary_exception": {"args_truncated": false, "boundary": "actual_initial_case", "non_string_args_omitted": false, "offset": 19234, "string_args": ["PAPER_FUNDING_PUBLISHED_INSTRUMENT_REQUIRED"], "strings_truncated": false, "trace": [["/work/tests/unit/service/test_native_paper_initial_state.py", "actual_initial_case", 470], ["/work/src/trader/sys/service/paper_funding.py", "refresh", 320], ["/work/src/trader/sys/service/paper_funding.py", "_snapshot", 169]], "trace_truncated": false, "type": ["trader.sys.service.paper_funding", "PaperFundingUnavailableError"]}, "intervention": "none", "observation_faults": [], "reason": "first_boundary_exception", "scope": "DIAGNOSTIC_ONLY_NOT_PERFORMANCE_OR_ACCEPTANCE", "state": "original_scenario_running", "task_cap": 8, "task_overflow": false, "tasks": [{"await_frames": [{"file": "/work/tests/unit/store/test_primary_observed_source_after_own_full.py", "function": "watch", "line": 431, "via": "task_coroutine"}], "cancelling": 0, "done": false, "end_reason": "end", "links_truncated": false, "role": "scenario", "terminal_type": "NoneType", "waiter_type": "NoneType"}]}
+PRIMARY-SOURCE-CAUSE {"await_link_cap": 48, "completeness": "PARTIAL_NOT_ATOMIC", "exception_caveat": "First observed HANDLED/PY_THROW boundary event; it may be handled/controlflow, not automatically causal or the first program exception.", "exception_monitor_available": true, "first_boundary_exception": {"args_truncated": false, "boundary": "actual_initial_case", "non_string_args_omitted": false, "offset": 19234, "string_args": ["PAPER_FUNDING_PUBLISHED_INSTRUMENT_REQUIRED"], "strings_truncated": false, "trace": [["/work/tests/unit/service/test_native_paper_initial_state.py", "actual_initial_case", 470], ["/work/src/trader/sys/service/paper_funding.py", "refresh", 320], ["/work/src/trader/sys/service/paper_funding.py", "_snapshot", 169]], "trace_truncated": false, "type": ["trader.sys.service.paper_funding", "PaperFundingUnavailableError"]}, "intervention": "none", "observation_faults": [], "reason": "functional_watchdog", "scope": "DIAGNOSTIC_ONLY_NOT_PERFORMANCE_OR_ACCEPTANCE", "state": "original_scenario_running", "task_cap": 8, "task_overflow": false, "tasks": [{"await_frames": [{"file": "/work/tests/unit/store/test_primary_observed_source_after_own_full.py", "function": "watch", "line": 431, "via": "task_coroutine"}, {"file": "/work/tests/unit/service/test_native_paper_primary_observed.py", "function": "_actual_primary_scenario", "line": 434, "via": "cr_await"}, {"file": "/work/tests/unit/service/test_native_paper_primary_observed.py", "function": "_complete_original_setting_with_identity_oracles", "line": 387, "via": "cr_await"}, {"file": "/work/src/trader/sys/service/paper_settings.py", "function": "prepare", "line": 182, "via": "cr_await"}, {"file": "/work/src/trader/execution/settings_writes.py", "function": "prepare", "line": 175, "via": "cr_await"}, {"file": "/work/src/trader/execution/settings_writes.py", "function": "_read_back", "line": 271, "via": "cr_await"}, {"file": "/work/src/trader/execution/settings_writes.py", "function": "_config", "line": 190, "via": "cr_await"}, {"file": "/work/src/trader/adapters/paper/venue.py", "function": "symbol_config", "line": 1611, "via": "cr_await"}, {"file": "/work/src/trader/adapters/paper/venue.py", "function": "_read", "line": 1361, "via": "cr_await"}, {"file": "/usr/local/lib/python3.14/asyncio/locks.py", "function": "__aenter__", "line": 14, "via": "cr_await"}, {"file": "/usr/local/lib/python3.14/asyncio/locks.py", "function": "acquire", "line": 110, "via": "cr_await"}], "cancelling": 0, "done": false, "end_reason": "opaque_or_closed_awaitable", "links_truncated": false, "role": "scenario", "terminal_type": "FutureIter", "waiter_type": "Future"}]}
+Timeout (0:02:00)!
+Thread 0x0000713b477fe6c0 [retained-job_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000713b47fff6c0 [asyncio_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000713b69ffb6c0 [store-writer_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000713b6a7fc6c0 [store-writer_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000713b6affd6c0 [loopback-stream] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 452 in select
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 2024 in _run_once
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 678 in run_forever
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 707 in run_until_complete
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128 in run
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205 in run
+  File "/work/tests/unit/ctl/test_market_loopback_hub.py", line 282 in _run
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000713b6b7fe6c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000713b6bfff6c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000713b70e5d6c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000713b7b16d380 [python] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 452 in select
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 2024 in _run_once
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 678 in run_forever
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 707 in run_until_complete
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128 in run
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205 in run
+  File "/work/tests/unit/store/test_primary_observed_source_after_own_full.py", line 502 in test_genuine_primary_new_source_reuses_only_its_own_full_and_matches_original_bytes
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 167 in pytest_pyfunc_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 1707 in runtest
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 184 in pytest_runtest_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 250 in <lambda>
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 361 in from_call
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 249 in call_and_report
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 139 in runtestprotocol
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 118 in pytest_runtest_protocol
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 408 in pytest_runtestloop
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 384 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 330 in wrap_session
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 377 in pytest_cmdline_main
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 229 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 253 in _console_main
+  File "/opt/venv/lib/python3.14/site-packages/pytest/__main__.py", line 9 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 203 in _run_module_as_main
+RED DIAG-P5-FINITE-d2095f-NEW4: pytest-B: no result line (exit 137; C:\Users\NSDAA\CRYPTO\.cache\integration\frozen\DIAG-P5-FINITE-d2095f-NEW4\.cache\linux-gate\DIAG-P5-FINITE-d2095f-NEW4\run-0001\pytest-B.log)

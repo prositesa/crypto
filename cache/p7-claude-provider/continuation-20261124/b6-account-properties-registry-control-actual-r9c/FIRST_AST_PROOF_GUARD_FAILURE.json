@@ -1,0 +1,6 @@
+{
+  "first_failure": "preparation validator constructed ast.Name without explicit Python3.14 type parameters/optional AST field initialization; exact source bytes still prepared77, no runtime started",
+  "observed_return_AST": "Return(value=Call(func=Name(id='default_registry', ctx=Load())))",
+  "constructed_normalization_equal": true,
+  "correction": "Exact Python3.14 ast.dump observed Return(value=Call(func=Name(...))) omits empty args/keywords; source-field structural assertion and whole AST normalization pass. Prior diagnostic wording about initialization was not the cause."
+}

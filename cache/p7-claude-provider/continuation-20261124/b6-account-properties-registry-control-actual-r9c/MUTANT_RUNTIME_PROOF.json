@@ -1,0 +1,98 @@
+{
+  "format": "p7.account4.paired-control.runtime-proof.v1",
+  "mode": "mutant",
+  "status": "EXPECTED_MUTANT_KILL",
+  "never_merge": true,
+  "head": "9b62a84647c5a840d62587532236ef84d1a682e9",
+  "result": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\b6-account-properties-registry-control-actual-r9c\\DIAG-P7-ACCOUNT4-REUSE-MUTANT-9B62A84-B-20261125\\result.json",
+  "result_sha256": "45fafabd3cbce4e1de69d291d5ae3df3632676a6db795362f749dab5681dd918",
+  "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\DIAG-P7-ACCOUNT4-REUSE-MUTANT-9B62A84-B-20261125.json",
+  "receipt_sha256": "58702238aa4e47808f171efd0ee97862754fcd8916bb26d05c6471dbd0877828",
+  "official_exit": 1,
+  "outcomes": {
+    "failed": 2
+  },
+  "failures": [
+    {
+      "id": "tests/unit/brain/test_account_registry_reuse_control.py::test_account_owners_reuses_native_schema_and_restores_factory[normal-close]",
+      "kind": "failed",
+      "fingerprint": "918c49355dd7f6d99bad17d9fa5a427c2f866950cecf3c776bafba545f339a63",
+      "lines": [
+        "E   assert 3 == 1"
+      ]
+    },
+    {
+      "id": "tests/unit/brain/test_account_registry_reuse_control.py::test_account_owners_reuses_native_schema_and_restores_factory[body-error-close]",
+      "kind": "failed",
+      "fingerprint": "918c49355dd7f6d99bad17d9fa5a427c2f866950cecf3c776bafba545f339a63",
+      "lines": [
+        "E   assert 3 == 1"
+      ]
+    }
+  ],
+  "official_findings_preserved": [
+    "step pytest-B failed with exit 1",
+    "step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+    "failed: tests/unit/brain/test_account_registry_reuse_control.py::test_account_owners_reuses_native_schema_and_restores_factory[normal-close]",
+    "failed: tests/unit/brain/test_account_registry_reuse_control.py::test_account_owners_reuses_native_schema_and_restores_factory[body-error-close]"
+  ],
+  "pytest_seconds": 6.76,
+  "official_step_seconds": 8.9,
+  "snapshot_seconds": 94.0,
+  "install_seconds": 2.1,
+  "wall_seconds": 113.37584279989824,
+  "max_rss_kib": 215852,
+  "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P7-ACCOUNT4-REUSE-MUTANT-9B62A84-B-20261125.zip",
+  "archive_sha256": "54feacf3dc668d42bf1999c331d51feaa8cfd48be7b2b9063790c69c7a7677d3",
+  "CRC": "PASS",
+  "byte_exact_members": [
+    {
+      "path": "workflow/launcher.py",
+      "sha256": "3603b7cae7b565908ded5bbc8b3dfa28b40b17114434fae3fae6f4f82b45f9c0",
+      "bytes": 11010
+    },
+    {
+      "path": "workflow/source.json",
+      "sha256": "a16ad47e90c6d5ad901f9a3b0faedf559866221c00a3d796fa0846703e929976",
+      "bytes": 7388
+    },
+    {
+      "path": "linux-gate/receipt.json",
+      "sha256": "58702238aa4e47808f171efd0ee97862754fcd8916bb26d05c6471dbd0877828",
+      "bytes": 1325
+    },
+    {
+      "path": "linux-gate/run-0001/pytest-B.log",
+      "sha256": "28e326c3dbfbdaa9adb0712416a0498270f0e7fcecfbfb8cf62b6b469e9f071f",
+      "bytes": 3654
+    },
+    {
+      "path": "linux-gate/run-0001/summary.json",
+      "sha256": "83f2a922f84c6b4bb4958c92b8c2f18b3b5b0daee3c0a556da39b297dbb56984",
+      "bytes": 1907
+    },
+    {
+      "path": "receipts/DIAG-P7-ACCOUNT4-REUSE-MUTANT-9B62A84-B-20261125.json",
+      "sha256": "58702238aa4e47808f171efd0ee97862754fcd8916bb26d05c6471dbd0877828",
+      "bytes": 1325
+    },
+    {
+      "path": "receipts/DIAG-P7-ACCOUNT4-REUSE-MUTANT-9B62A84-B-20261125.stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "receipts/DIAG-P7-ACCOUNT4-REUSE-MUTANT-9B62A84-B-20261125.stdout.txt",
+      "sha256": "3abd6988f17558134a01a1b89e6f5c3ec9e3a1c5fd4dec187e356e27153d7340",
+      "bytes": 4145
+    }
+  ],
+  "raw_log_sha256": "28e326c3dbfbdaa9adb0712416a0498270f0e7fcecfbfb8cf62b6b469e9f071f",
+  "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+  "index_held": true,
+  "owned_freeze_absent": true,
+  "owned_labeled_container_absent": true,
+  "container_filter": "trader.linux-gate.label=DIAG-P7-ACCOUNT4-REUSE-MUTANT-9B62A84-B-20261125",
+  "original_hypothesis_file_selected": false,
+  "speed_or_phase_claim": false
+}

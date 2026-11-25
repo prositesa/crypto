@@ -1,0 +1,28 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q --durations=3 tests/unit/brain/test_account_registry_reuse_control.py
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/brain/test_account_registry_reuse_control.py::test_account_owners_reuses_native_schema_and_restores_factory[normal-close]", "kind": "failed", "fingerprint": "918c49355dd7f6d99bad17d9fa5a427c2f866950cecf3c776bafba545f339a63", "lines": ["E   assert 3 == 1"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/brain/test_account_registry_reuse_control.py::test_account_owners_reuses_native_schema_and_restores_factory[body-error-close]", "kind": "failed", "fingerprint": "918c49355dd7f6d99bad17d9fa5a427c2f866950cecf3c776bafba545f339a63", "lines": ["E   assert 3 == 1"]}
+                                                                       [100%]
+=================================== FAILURES ===================================
+_ test_account_owners_reuses_native_schema_and_restores_factory[normal-close] __
+tests/unit/brain/test_account_registry_reuse_control.py:90: in test_account_owners_reuses_native_schema_and_restores_factory
+    assert constructions == 1
+E   assert 3 == 1
+_ test_account_owners_reuses_native_schema_and_restores_factory[body-error-close] _
+tests/unit/brain/test_account_registry_reuse_control.py:90: in test_account_owners_reuses_native_schema_and_restores_factory
+    assert constructions == 1
+E   assert 3 == 1
+============================= slowest 3 durations ==============================
+0.37s call     tests/unit/brain/test_account_registry_reuse_control.py::test_account_owners_reuses_native_schema_and_restores_factory[body-error-close]
+0.36s call     tests/unit/brain/test_account_registry_reuse_control.py::test_account_owners_reuses_native_schema_and_restores_factory[normal-close]
+
+(1 durations < 0.005s hidden.  Use -vv to show these durations.)
+=========================== short test summary info ============================
+FAILED tests/unit/brain/test_account_registry_reuse_control.py::test_account_owners_reuses_native_schema_and_restores_factory[normal-close]
+FAILED tests/unit/brain/test_account_registry_reuse_control.py::test_account_owners_reuses_native_schema_and_restores_factory[body-error-close]
+2 failed in 6.76s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-25T00:45:54.375240+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 215852, "steps": {"snapshot": {"exit": 0, "seconds": 94.0, "tail": "{\"files\": 2870, \"directories\": 213, \"skipped\": 0}", "files": 2870, "directories": 213, "skipped": 0}, "install": {"exit": 0, "seconds": 2.1, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 8.9, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 2}, "deselected": 0, "failures": [{"id": "tests/unit/brain/test_account_registry_reuse_control.py::test_account_owners_reuses_native_schema_and_restores_factory[normal-close]", "kind": "failed", "fingerprint": "918c49355dd7f6d99bad17d9fa5a427c2f866950cecf3c776bafba545f339a63", "lines": ["E   assert 3 == 1"]}, {"id": "tests/unit/brain/test_account_registry_reuse_control.py::test_account_owners_reuses_native_schema_and_restores_factory[body-error-close]", "kind": "failed", "fingerprint": "918c49355dd7f6d99bad17d9fa5a427c2f866950cecf3c776bafba545f339a63", "lines": ["E   assert 3 == 1"]}], "skips": {}, "skip_ids": {}}}}}

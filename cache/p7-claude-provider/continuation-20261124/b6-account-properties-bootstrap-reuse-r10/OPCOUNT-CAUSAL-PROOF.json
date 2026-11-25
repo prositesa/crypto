@@ -1,0 +1,78 @@
+{
+  "format": "p7.bootstrap-reuse-source-derived-opcount.v1",
+  "base_commit": "95c6dbe3db70eb8e52b890087bfcf638ed308f40",
+  "status": "SOURCE-DERIVED ONLY; no product import/test/runtime/counter execution",
+  "subject": "fixed add3 + first activate0 only; all random-event operations unchanged",
+  "fixed_native_records": [
+    {
+      "producer": "BrainAdmin._action ACCOUNT_ADD",
+      "calls": 3,
+      "application_records_per_call": 1,
+      "result": "3 HUMAN ACCOUNT_ADD records"
+    },
+    {
+      "producer": "BrainRuntime.set_account_state -> _set_state",
+      "calls": 3,
+      "application_records_per_call": 1,
+      "result": "3 first NEW PROVIDER_STATE transitions"
+    },
+    {
+      "producer": "BrainAdmin._activate",
+      "calls": 1,
+      "application_records_per_call": 1,
+      "result": "1 HUMAN ACCOUNT_ACTIVATE record"
+    },
+    {
+      "producer": "BrainJournal._day_for",
+      "calls": 1,
+      "journal_records_per_call": 1,
+      "result": "1 initial DAY_ANCHOR; original ManualClock never advances during bootstrap"
+    }
+  ],
+  "fsync_contracts": {
+    "BrainJournal._append": "one _sync(file) after each complete native line and before _published/return",
+    "BrainJournal._day_for": "one _sync(journal_directory) after first DAY_ANCHOR",
+    "BrainJournal._restore": "one _sync(file) per recovered daily file plus one _sync(journal_directory), even for an empty journal",
+    "SettingsFile.__init__": "one _sync(parent_directory); settings.json absent because these metadata verbs never call publish",
+    "BrainJournal.close_and_SettingsFile.close": "close descriptors/locks; no checkpoint, truncation or synthesized file"
+  },
+  "original_per_example_fixed_setup": {
+    "file_fsync": 8,
+    "directory_fsync": 3,
+    "total_product_fsync": 11,
+    "human_commands": 4,
+    "provider_state_records": 3
+  },
+  "candidate_one_time_seed": {
+    "file_fsync": 8,
+    "directory_fsync": 3,
+    "total_product_fsync": 11,
+    "human_commands": 4,
+    "provider_state_records": 3
+  },
+  "candidate_per_example_clone_and_recover": {
+    "file_fsync": 1,
+    "directory_fsync": 2,
+    "total_product_fsync": 3,
+    "human_bootstrap_commands": 0,
+    "provider_bootstrap_state_records": 0,
+    "copied_daily_files": 1,
+    "native_records_verified_on_recovery": 8
+  },
+  "formula_for_N_actual_examples": {
+    "original_product_setup_fsync": "11*N",
+    "candidate_product_setup_fsync": "11+3*N",
+    "saved_product_setup_fsync": "8*N-11",
+    "saved_repeated_human_commands": "4*(N-1)",
+    "saved_repeated_provider_state_records": "3*(N-1)",
+    "N_is_not_assumed_to_equal_max_examples": "Explicit examples, actual generated examples and replays are not inferred from profile limits."
+  },
+  "judgment": "WORTH_PREPARING: eight fewer native product fsync operations per later example and removal of four repeated HUMAN handlers is not a negligible static reduction; actual cost/clone parse/copy overhead is unmeasured.",
+  "limits": [
+    "Counts exclude random-event fsyncs (their complete loop is AST-held), pytest filesystem operations, copy writes/chmod, Python syscall/library overhead and fixture scheduling.",
+    "The seed is built once per module fixture instance/worker, not asserted once across processes.",
+    "For N=1 candidate setup costs three additional product fsyncs; useful reduction depends on the actual repeated property workload.",
+    "The root-provided unprofiled R9 observation is 2 PASS / 34.14s, account 26.99s, runner 0.19s, setup 0.11s. It is the reported baseline, not a reproduced measurement or a standalone receipt in this packet.",
+    "No <=3s promise, speed credit, observed counter result, mutant kill or acceptance follows from these static operation counts."
+  ]
+}

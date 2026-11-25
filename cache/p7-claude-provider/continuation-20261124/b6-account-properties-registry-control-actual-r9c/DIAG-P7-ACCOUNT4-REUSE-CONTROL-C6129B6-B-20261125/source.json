@@ -1,0 +1,165 @@
+{
+ "format": "p7.account-property4.actual-paired-registry-control.v1",
+ "mode": "fixed",
+ "never_merge": true,
+ "label": "DIAG-P7-ACCOUNT4-REUSE-CONTROL-C6129B6-B-20261125",
+ "source": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p7-account4-reuse-control-01a20b62",
+ "head": "c6129b6a2ce057ac71cdb400f629b362efd651f2",
+ "base": "8f9a7780b2d09bc7bad648e8a878ffe777fed10e",
+ "source_observed": {
+  "utc": "2026-11-25T00:39:43Z",
+  "head": "c6129b6a2ce057ac71cdb400f629b362efd651f2",
+  "tree": "781306c58c1d25b379ccc747063eca3dbc338ef2",
+  "detached": false,
+  "status_porcelain": [],
+  "tracked_files": 2869,
+  "tracked_index_sha256": "7c34158d93311ae782128b594399453b54b17e682c8bec6191f3f9d2a55f8186"
+ },
+ "source_context_sha256": "da2b901c019f2a2d6f0ced80fa65bf340d5a16ab61de9647b0f2b0adb4d36ee2",
+ "original_workflow_sha256": "50c090b87961a9316973973c723ccec509547ec99db4bb364457ba24c5ad6144",
+ "original_receipt_tool_sha256": "379f315c7b9e48f7474166dace0b93d35c2c16c32ac22312f81b2e899151aec0",
+ "frozen": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P7-ACCOUNT4-REUSE-CONTROL-C6129B6-B-20261125",
+ "selectors": [
+  "tests/unit/brain/test_account_registry_reuse_control.py"
+ ],
+ "target": "x86",
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "justification": "Root-authorized paired causal control for R9: only the new two-parameter test, native factory/value validation/durable journal/closed owners/restoration. Fixed control must pass before exact one-line cost mutant. No original Hypothesis selection, profiling or speed/phase claim.",
+ "jobs_at_read": {
+  "docker_running": [],
+  "RUNNING_receipts": [
+   {
+    "label": "QUAL-HISTORY-957-NATIVE-B-R2",
+    "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\QUAL-HISTORY-957-NATIVE-B-R2.json",
+    "child_pid": 126120,
+    "child_alive": true,
+    "selectors": [
+     "tests/architecture",
+     "tests/unit/scaffold/test_public_market_history.py",
+     "tests/unit/scaffold/test_public_market_reconcile.py",
+     "tests/unit/scaffold/test_public_market_startup.py"
+    ],
+    "overlap": []
+   }
+  ]
+ },
+ "owner": "Codex /root/p7_composed_call_scenarios; Root01a20b62; win-naji",
+ "hypothesis_profile_override": false,
+ "profiling_loaded": false,
+ "speed_measurement": false,
+ "mutant_selected": false,
+ "original_hypothesis_file_selected": false,
+ "status": "FIXED_CONTROL_GREEN",
+ "leg_launched": true,
+ "worktree_removed": false,
+ "phase_accepted": false,
+ "before": {
+  "utc": "2026-11-25T00:39:58Z",
+  "head": "c6129b6a2ce057ac71cdb400f629b362efd651f2",
+  "tree": "781306c58c1d25b379ccc747063eca3dbc338ef2",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2869,
+  "tracked_index_sha256": "7c34158d93311ae782128b594399453b54b17e682c8bec6191f3f9d2a55f8186"
+ },
+ "receipted_wall_seconds": 130.5105466998648,
+ "summary": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P7-ACCOUNT4-REUSE-CONTROL-C6129B6-B-20261125\\.cache\\linux-gate\\DIAG-P7-ACCOUNT4-REUSE-CONTROL-C6129B6-B-20261125\\run-0001\\summary.json",
+ "summary_body": {
+  "label": "DIAG-P7-ACCOUNT4-REUSE-CONTROL-C6129B6-B-20261125",
+  "head": "c6129b6a2ce057ac71cdb400f629b362efd651f2",
+  "verdict": "GREEN",
+  "findings": [],
+  "started_utc": "2026-11-25T00:40:04.066877+00:00",
+  "machine": "x86_64",
+  "python": "3.14.8",
+  "max_rss_kib": 215680,
+  "steps": {
+   "snapshot": {
+    "exit": 0,
+    "seconds": 112.7,
+    "tail": "{\"files\": 2870, \"directories\": 213, \"skipped\": 0}",
+    "files": 2870,
+    "directories": 213,
+    "skipped": 0
+   },
+   "install": {
+    "exit": 0,
+    "seconds": 2.0,
+    "tail": ""
+   },
+   "pytest-B": {
+    "exit": 0,
+    "seconds": 8.5,
+    "tail": "",
+    "report": {
+     "exit_status": 0,
+     "outcomes": {
+      "passed": 2
+     },
+     "deselected": 0,
+     "failures": [],
+     "skips": {},
+     "skip_ids": {}
+    }
+   }
+  }
+ },
+ "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\DIAG-P7-ACCOUNT4-REUSE-CONTROL-C6129B6-B-20261125.json",
+ "receipt_record": {
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P7-ACCOUNT4-REUSE-CONTROL-C6129B6-B-20261125",
+  "label": "DIAG-P7-ACCOUNT4-REUSE-CONTROL-C6129B6-B-20261125",
+  "command": [
+   "scripts/linux_gate.py",
+   "pytest",
+   "--leg",
+   "B",
+   "--label",
+   "DIAG-P7-ACCOUNT4-REUSE-CONTROL-C6129B6-B-20261125",
+   "--",
+   "--durations=3",
+   "tests/unit/brain/test_account_registry_reuse_control.py"
+  ],
+  "before": {
+   "utc": "2026-11-25T00:39:59Z",
+   "head": "c6129b6a2ce057ac71cdb400f629b362efd651f2",
+   "tree": "781306c58c1d25b379ccc747063eca3dbc338ef2",
+   "detached": true,
+   "status_porcelain": [],
+   "tracked_files": 2869,
+   "tracked_index_sha256": "7c34158d93311ae782128b594399453b54b17e682c8bec6191f3f9d2a55f8186"
+  },
+  "after": {
+   "utc": "2026-11-25T00:42:08Z",
+   "head": "c6129b6a2ce057ac71cdb400f629b362efd651f2",
+   "tree": "781306c58c1d25b379ccc747063eca3dbc338ef2",
+   "detached": true,
+   "status_porcelain": [],
+   "tracked_files": 2869,
+   "tracked_index_sha256": "7c34158d93311ae782128b594399453b54b17e682c8bec6191f3f9d2a55f8186"
+  },
+  "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+  "state": "TERMINAL",
+  "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+  "exit": 0,
+  "result_lines": [
+   "GREEN DIAG-P7-ACCOUNT4-REUSE-CONTROL-C6129B6-B-20261125: pytest-B"
+  ],
+  "worktree_lock": "locked",
+  "child_pid": 284160
+ },
+ "pytest_duration_lines": [
+  "0.38s call     tests/unit/brain/test_account_registry_reuse_control.py::test_account_owners_reuses_native_schema_and_restores_factory[normal-close]",
+  "0.33s call     tests/unit/brain/test_account_registry_reuse_control.py::test_account_owners_reuses_native_schema_and_restores_factory[body-error-close]"
+ ],
+ "raw_pytest_log_sha256": "2259d60990d9846e2f10338a565c443e9a119b705e6219e4df310c393b3567e7",
+ "after": {
+  "utc": "2026-11-25T00:42:09Z",
+  "head": "c6129b6a2ce057ac71cdb400f629b362efd651f2",
+  "tree": "781306c58c1d25b379ccc747063eca3dbc338ef2",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2869,
+  "tracked_index_sha256": "7c34158d93311ae782128b594399453b54b17e682c8bec6191f3f9d2a55f8186"
+ },
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

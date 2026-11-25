@@ -1,0 +1,16 @@
+{
+  "command": [
+    "C:/Users/NSDAA/CRYPTO/.venv/Scripts/mypy.exe",
+    "--config-file",
+    "pyproject.toml",
+    "--cache-dir",
+    "../mypy-cache",
+    "tests/unit/brain/test_account_registry_reuse_control.py"
+  ],
+  "cwd": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\b6-account-properties-registry-reuse-r9\\paired-control\\static-context",
+  "exit": 1,
+  "stdout": "tests\\unit\\brain\\test_account_registry_reuse_control.py:86: error: Module \"trader.sys.service.brain_admin\" does not explicitly export attribute \"default_registry\"  [attr-defined]\ntests\\unit\\brain\\test_account_registry_reuse_control.py:90: error: Module \"trader.sys.service.brain_admin\" does not explicitly export attribute \"default_registry\"  [attr-defined]\nFound 2 errors in 1 file (checked 1 source file)\n",
+  "stderr": "",
+  "source_sha256": "84fd6abfc79f444045987e362ad176159385c0dce9a937bdc38a31ca4af0689c",
+  "product_imports_tests_runtime_executed": false
+}

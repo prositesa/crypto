@@ -1,0 +1,34 @@
+{
+  "root_claim": "Root01a20925/NAJI existing Phase5 source lease",
+  "base": "42f4ef4a2380ee73d932efedc0b7679f1ddf64e0",
+  "before": "f40dd64ab59ab8f173615e384680f4eb6e8613fa",
+  "paths": [
+    {
+      "path": "tests/unit/service/test_native_paper_fill_protection.py",
+      "sha256": "2cd265308406091b7fce631d48ee32e0fc34f432966623a6dabd874375c826ec",
+      "base_sha256": "ca2aaa0ea64240644c64dd40ac854f3e92e2700b39f419e56cf779035a7368a7",
+      "patch_sha256": "7b2aa311ab692965361a2eb342b5d8d77ca3b583bee1497f0ac3ba0549390658",
+      "changed_existing_definition": "protection_cause",
+      "all_other_definitions_AST_held": 19,
+      "all_old_assertions_AST_multiset_held": true,
+      "control_SQL_clock_calls_held": true
+    },
+    {
+      "path": "tests/unit/store/test_primary_observed_source_after_own_full.py",
+      "sha256": "bebba71ebb3c4a490f7eaaf3b08b4dae21ed21874e72a024937c43f5dd256b7d",
+      "base_sha256": "ff8dd14cf199946df9d0f3bd3084984e0f8f4f4c83d1324820044dfb4bf909b8",
+      "patch_sha256": "b18db7590794398c12fa0cb6ac321259d8c637cd1faf894f5b3e0bb9415dc208",
+      "changed_existing_definition": "test_genuine_primary_new_source_reuses_only_its_own_full_and_matches_original_bytes",
+      "all_other_definitions_AST_held": 6,
+      "all_old_assertions_AST_multiset_held": true,
+      "control_SQL_clock_calls_held": true
+    }
+  ],
+  "product_source_unchanged": true,
+  "source_ACK": "P5-FINITE-OBSERVERS-20261125",
+  "runtime_authorized_after_actual_static_and_source_review_only": true,
+  "qualifying": false,
+  "phase_acceptance": false,
+  "head": "d2095fa90ed11a7eb3c6df3a3ba909173baf7d4a",
+  "clean": true
+}

@@ -1,0 +1,308 @@
+{
+  "format": "p7.account4.registry-reuse.actual-delivery.v1",
+  "state": "TERMINAL_FUNCTIONAL_GREEN2_TARGET_NOT_MET_RETURNED",
+  "tested_head": "95c6dbe3db70eb8e52b890087bfcf638ed308f40",
+  "final_clean_pushed_head": "8f9a7780b2d09bc7bad648e8a878ffe777fed10e",
+  "source_custody": {
+    "format": "p7.account4.registry-reuse.source-custody.v1",
+    "base": "6c332aaca112b0d86027f731c9d2987c1ec568cb",
+    "claim": "611566e24c667c930f4eaf0cc867caa3b7c60a47",
+    "tested_head": "95c6dbe3db70eb8e52b890087bfcf638ed308f40",
+    "final_clean_pushed_head": "8f9a7780b2d09bc7bad648e8a878ffe777fed10e",
+    "remote_head_verified": "8f9a7780b2d09bc7bad648e8a878ffe777fed10e",
+    "branch": "codex/p7-account-properties-01a20b62",
+    "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p7-account-properties-01a20b62",
+    "status_porcelain": [],
+    "source_path": "tests/unit/brain/test_account_properties.py",
+    "original_sha256": "64b487e0dbd976c266d4edbaf83a5b2d538fcbc99f5b1bea3f2a3565ae7596fd",
+    "adopted_sha256": "c660c9301dbc97fb17fd0376f856cf763a4790b3f761dac9f452a531166b39e0",
+    "full_index_patch_sha256": "27605c41a11a2090c272def49597be615fbb28713c7d72357031f852db083526",
+    "changed_paths_since_base": [
+      "docs/HANDOFF.md",
+      "docs/spec/lessons.md",
+      "docs/spec/mistakes-ledger.md",
+      "tests/unit/brain/test_account_properties.py"
+    ],
+    "after_test_docs_only_paths": [
+      "docs/HANDOFF.md",
+      "docs/spec/lessons.md",
+      "docs/spec/mistakes-ledger.md"
+    ],
+    "all_other_tracked_product_shared_profile_tools_config_owners_held": true,
+    "source_worktree_retained_clean": true,
+    "diagnostic_plugin_absent": true,
+    "custody": "RETURN Root P7 ONLY; exclusive property path, no P6 grant",
+    "future_write_or_runtime_delegation": false,
+    "review_qualification_or_phase_acceptance": false
+  },
+  "static": "actual-path AST/Ruff/format/normal strict Mypy GREEN, original source preservation and frozen AST coverage held",
+  "runtime": {
+    "format": "p7.r9.unprofiled.actual-result-proof.v1",
+    "head": "95c6dbe3db70eb8e52b890087bfcf638ed308f40",
+    "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\DIAG-P7-ACCOUNT4-REUSE-95C6DBE-B-20261125.json",
+    "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P7-ACCOUNT4-REUSE-95C6DBE-B-20261125.zip",
+    "archive_sha256": "b08df8135c806261a41475b1e4b2c5958f19bbf1f1f5dd2c8aebc8f79639c946",
+    "CRC": "PASS",
+    "members": [
+      {
+        "path": "workflow/launcher.py",
+        "sha256": "a0243ca32a7d1dc352cf0145729f1d7f59041c4a768a5bd7cc4cf3cd446ce616",
+        "bytes": 8840
+      },
+      {
+        "path": "workflow/source.json",
+        "sha256": "ffe6320a1164ac1f2a49517f8110e8d4ee2d9cec48fa41d6a2b0f6f68ed0fb90",
+        "bytes": 6313
+      },
+      {
+        "path": "linux-gate/receipt.json",
+        "sha256": "1d135b5ec3983f23c3ac879367679deb450d860a659a9e98904402889971e4f2",
+        "bytes": 1274
+      },
+      {
+        "path": "linux-gate/run-0001/pytest-B.log",
+        "sha256": "820ebdfe49b199855d44b5bc8c4aec14dff55b3ad1d9e5090ab5fd6b21940125",
+        "bytes": 1555
+      },
+      {
+        "path": "linux-gate/run-0001/summary.json",
+        "sha256": "fdd6e4565b696fc030c8c21bcba74f146730e2181079529e629b3a4cdce353da",
+        "bytes": 803
+      },
+      {
+        "path": "receipts/DIAG-P7-ACCOUNT4-REUSE-95C6DBE-B-20261125.json",
+        "sha256": "1d135b5ec3983f23c3ac879367679deb450d860a659a9e98904402889971e4f2",
+        "bytes": 1274
+      },
+      {
+        "path": "receipts/DIAG-P7-ACCOUNT4-REUSE-95C6DBE-B-20261125.stderr.txt",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      {
+        "path": "receipts/DIAG-P7-ACCOUNT4-REUSE-95C6DBE-B-20261125.stdout.txt",
+        "sha256": "348e6497cd937eb2acfaca82b2388402cf646d1ea074f99c689bb9a0d42a49e7",
+        "bytes": 1614
+      }
+    ],
+    "member_count": 8,
+    "raw_pytest_log_sha256": "820ebdfe49b199855d44b5bc8c4aec14dff55b3ad1d9e5090ab5fd6b21940125",
+    "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+    "index_held": true,
+    "owned_freeze_absent": true,
+    "owned_labeled_container_absent": true,
+    "owner_container_filter": {
+      "trader.linux-gate.label": "DIAG-P7-ACCOUNT4-REUSE-95C6DBE-B-20261125"
+    },
+    "outcomes": {
+      "passed": 2
+    },
+    "pytest_total_seconds": 34.14,
+    "official_pytest_step_seconds": 36.5,
+    "per_property_duration_lines": [
+      "26.99s call     tests/unit/brain/test_account_properties.py::test_only_human_commands_authorize_immediate_or_deferred_account_changes",
+      "0.19s call     tests/unit/brain/test_account_properties.py::test_runner_never_selects_another_account_from_results_or_requested_accounts",
+      "0.11s setup    tests/unit/brain/test_account_properties.py::test_only_human_commands_authorize_immediate_or_deferred_account_changes"
+    ],
+    "snapshot_seconds": 81.0,
+    "install_seconds": 2.2,
+    "receipted_wall_seconds": 128.62983469991013,
+    "max_rss_kib": 216224,
+    "unprofiled_before_seconds": 54.1,
+    "about3s_all4files_dev_target": "NOT_MET",
+    "controlled_causal_speed_measurement": false,
+    "random_traces_load_not_isolated": true,
+    "jobs_at_read": {
+      "docker_running": [
+        "99d8562a8a42 trader-linux-slot-3"
+      ],
+      "RUNNING_receipts": [
+        {
+          "label": "QUAL-HISTORY-957-X86-B",
+          "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\QUAL-HISTORY-957-X86-B.json",
+          "child_pid": 539716,
+          "child_alive": true,
+          "selectors": [
+            "tests/architecture",
+            "tests/unit/scaffold/test_public_market_history.py",
+            "tests/unit/scaffold/test_public_market_reconcile.py",
+            "tests/unit/scaffold/test_public_market_startup.py"
+          ],
+          "overlap": []
+        }
+      ]
+    },
+    "profile_examples_limits_durability_owners_changed": false,
+    "controls_or_mutants_executed": false,
+    "full_phase_or_qualifying_result": false
+  },
+  "runtime_receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\DIAG-P7-ACCOUNT4-REUSE-95C6DBE-B-20261125.json",
+  "runtime_result": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\b6-account-properties-registry-reuse-actual-r9\\DIAG-P7-ACCOUNT4-REUSE-95C6DBE-B-20261125\\result.json",
+  "before_source_context_is_historical": "ACTUAL_SOURCE_CONTEXT planned/no-after fields describe the pre-run boundary; terminal result/proof supersede only runtime status",
+  "sync": {
+    "start": "terminalLOCK_HELD preserved",
+    "claim": "terminalLOCK_HELD preserved before GO/write",
+    "finish": {
+      "command": [
+        "C:/Python314/python.exe",
+        "-I",
+        "scripts/sync_state.py",
+        "sync"
+      ],
+      "workdir": "C:/Users/NSDAA/CRYPTO",
+      "session": 31812,
+      "terminal": true,
+      "exit": 1,
+      "state": "LOCK_HELD",
+      "stdout": "sync: the sync lock is held (C:\\Users\\NSDAA\\CRYPTO\\.git\\sync-state\\lock)\n",
+      "retry_or_bypass": false,
+      "existing_lock_preserved": true
+    }
+  },
+  "causal_controls_mutants": "CACHE-only proposal prepared independently; UNRUN and not part of actual adopted source",
+  "further_runtime_or_source_delegation": false,
+  "whole_phase_or_qualifying_credit": false,
+  "delivery_archive": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\b6-account-properties-registry-reuse-actual-r9\\ACCOUNT4_REGISTRY_REUSE_ACTUAL_DELIVERY.zip",
+    "sha256": "716f85a02e1f806463cf91112695273d36ee3e17b16ff655fe9b8185d81ba835",
+    "CRC": "PASS",
+    "byte_exact_members": 27
+  },
+  "payload": [
+    {
+      "path": "source/tests/unit/brain/test_account_properties.py",
+      "sha256": "c660c9301dbc97fb17fd0376f856cf763a4790b3f761dac9f452a531166b39e0",
+      "bytes": 14939
+    },
+    {
+      "path": "source/docs/HANDOFF.md",
+      "sha256": "2bad58646999b3a4e91fba90d187d8790f3177ec4269649c92d8d1a9c98fbcd6",
+      "bytes": 450147
+    },
+    {
+      "path": "source/docs/spec/lessons.md",
+      "sha256": "50c8bdf949ca9e8c244ebbca1d4da32b2edb07c90ef7d42b3a0600e184e97724",
+      "bytes": 90610
+    },
+    {
+      "path": "source/docs/spec/mistakes-ledger.md",
+      "sha256": "215220c0ab3e1bc8594c79fbaa8799490edebde8f60b98c9df03e49be555f16e",
+      "bytes": 666599
+    },
+    {
+      "path": "ADOPTED_REGISTRY_REUSE.patch",
+      "sha256": "27605c41a11a2090c272def49597be615fbb28713c7d72357031f852db083526",
+      "bytes": 3345
+    },
+    {
+      "path": "FROZEN_MANIFEST.json",
+      "sha256": "167656a131ef974ac0030b6fefc8d34a3b9be3a0bc22749f6ebea7c21091e941",
+      "bytes": 4416
+    },
+    {
+      "path": "FROZEN_EXACT_COVERAGE_AND_LIFETIME_PROOF.json",
+      "sha256": "24fb1b77117a529843fda329246c6a6795ba266b79fdb19b8a2f81773c5e555f",
+      "bytes": 1717
+    },
+    {
+      "path": "FROZEN_CONTEXT_PINS.json",
+      "sha256": "74ee323b0c2529832e56fd6facb32a03a290b2dd2b12a93051bba235d37543b8",
+      "bytes": 1601
+    },
+    {
+      "path": "FROZEN_APPLY_PROOF.json",
+      "sha256": "22ba1ffce8c051476ebb1b7187f05899d11c0364bbdb9555dbae7e88a063843d",
+      "bytes": 346
+    },
+    {
+      "path": "CLAIM_AND_BEFORE.json",
+      "sha256": "69d56b1be0441ca812cb6d9d5db2fd127150540183345047bff501d76b2ec913",
+      "bytes": 707
+    },
+    {
+      "path": "ACTUAL_SOURCE_CONTEXT.json",
+      "sha256": "dd15e0f7afe66fabf0d80b109c9e416d03dbd1bbcc7b3fcad1dc6356901e7cd1",
+      "bytes": 919
+    },
+    {
+      "path": "STATIC_RUFF.json",
+      "sha256": "e1026e45251b32f1a6b54194ea3e89eb3c87543af826efa965cf827614145779",
+      "bytes": 375
+    },
+    {
+      "path": "STATIC_FORMAT.json",
+      "sha256": "b1c2f2b38d002c3bc267ae3329ff7f7fb210a7ddb002492b5ec8675f712eef85",
+      "bytes": 379
+    },
+    {
+      "path": "STATIC_MYPY.json",
+      "sha256": "51a14ea67ec16aa60b4f4dee10337c6a179f3ecf0a3d05ce5204165fe60289df",
+      "bytes": 568
+    },
+    {
+      "path": "ACTUAL_RESULT_PROOF.json",
+      "sha256": "417cae70ea90c9f79ec17f6d8eb92c35d2890d0a12992dc5d38e5dad322ea214",
+      "bytes": 3972
+    },
+    {
+      "path": "SOURCE_CUSTODY.json",
+      "sha256": "73569f9f116cb55f4d1df255844e26a2a6b105038a8f1c22c1d43f415fb8edac",
+      "bytes": 1514
+    },
+    {
+      "path": "ACTUAL_RESULT.md",
+      "sha256": "bf9592b5d37478e22fa361b9c44625768edcace04bf44456bc494c6ba838835a",
+      "bytes": 1293
+    },
+    {
+      "path": "SYNC_START.json",
+      "sha256": "9ecd1594e47d3f85711a3d1bfe1785ba4ed3dc64db96f54b957e016d1dde99d8",
+      "bytes": 191
+    },
+    {
+      "path": "SYNC_CLAIM.json",
+      "sha256": "a4b26fab9ffc7c77ef96e40a772356067505fd3f8b62d026938dff28088236ec",
+      "bytes": 183
+    },
+    {
+      "path": "SYNC_FINISH.json",
+      "sha256": "d71c69dc91a4b44be5c722e5cb755b2bc74e0c9ca88de1f9fa86bd1ced4cfc7b",
+      "bytes": 394
+    },
+    {
+      "path": "OFFICIAL_RUNTIME_ARCHIVE.zip",
+      "sha256": "b08df8135c806261a41475b1e4b2c5958f19bbf1f1f5dd2c8aebc8f79639c946",
+      "bytes": 9951
+    },
+    {
+      "path": "RAW_OFFICIAL_PYTEST.log",
+      "sha256": "820ebdfe49b199855d44b5bc8c4aec14dff55b3ad1d9e5090ab5fd6b21940125",
+      "bytes": 1555
+    },
+    {
+      "path": "OFFICIAL_RECEIPT.json",
+      "sha256": "1d135b5ec3983f23c3ac879367679deb450d860a659a9e98904402889971e4f2",
+      "bytes": 1274
+    },
+    {
+      "path": "run_registry_reuse_diag.py",
+      "sha256": "a0243ca32a7d1dc352cf0145729f1d7f59041c4a768a5bd7cc4cf3cd446ce616",
+      "bytes": 8840
+    },
+    {
+      "path": "DIAG-P7-ACCOUNT4-REUSE-95C6DBE-B-20261125/result.json",
+      "sha256": "d11f4408706adb7153871e2d77e5edbc3a98a77e6107c00a611ba29a98d83298",
+      "bytes": 6529
+    },
+    {
+      "path": "DIAG-P7-ACCOUNT4-REUSE-95C6DBE-B-20261125/source.json",
+      "sha256": "ffe6320a1164ac1f2a49517f8110e8d4ee2d9cec48fa41d6a2b0f6f68ed0fb90",
+      "bytes": 6313
+    },
+    {
+      "path": "DIAG-P7-ACCOUNT4-REUSE-95C6DBE-B-20261125/launcher.py",
+      "sha256": "a0243ca32a7d1dc352cf0145729f1d7f59041c4a768a5bd7cc4cf3cd446ce616",
+      "bytes": 8840
+    }
+  ]
+}

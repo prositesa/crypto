@@ -1,0 +1,19 @@
+{
+  "command": [
+    "C:/Users/NSDAA/CRYPTO/.venv/Scripts/mypy.exe",
+    "--config-file",
+    "pyproject.toml",
+    "--cache-dir",
+    "../mypy-mutant-cache",
+    "--shadow-file",
+    "tests/unit/brain/test_admin.py",
+    "../mutant/source/tests/unit/brain/test_admin.py",
+    "tests/unit/brain/test_admin.py"
+  ],
+  "exit": 0,
+  "stdout": "Success: no issues found in 1 source file\r\n",
+  "stderr": "",
+  "mutant_sha256": "683d6b9e7c42871f1557c6c7d2b93fc6f567c1f916b9db7399d1ff3166a47400",
+  "exact_bytes_stdin": false,
+  "product_imports_tests_runtime_executed": false
+}

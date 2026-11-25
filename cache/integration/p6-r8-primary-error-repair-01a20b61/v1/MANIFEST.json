@@ -1,0 +1,98 @@
+{
+  "artifacts": {
+    "CLOCK-CALL-COUNT-CORRECTION.json": {
+      "bytes": 1186,
+      "sha256": "a4d9896e15fd4380966311e0a1dafe365c6407a9eab483eb3d574d38f1b9008a"
+    },
+    "CONTROL-DESIGN.json": {
+      "bytes": 4913,
+      "sha256": "c9e4e0cf1bb913f747793f218c1322fbd68a8aeb3a1679bb61452a31ed5b9038"
+    },
+    "MODULE_ONLY.full-index.patch": {
+      "bytes": 9403,
+      "sha256": "f5bedc2f4a2665a2263c08a8c71195d8774a9a4f5ab4e50553b7ec150b65498f"
+    },
+    "PATCH-CHECKS.json": {
+      "bytes": 18913,
+      "sha256": "1325fe91e412d84386f2ad7f55567a05801e1b9772ea83ddb380d0a2a6a6cd10"
+    },
+    "SOURCE-GUARD.json": {
+      "bytes": 12958,
+      "sha256": "1b74e63aac0060345e221297b53ea4733b9cc984cf1c44034c56c805268fef69"
+    },
+    "SOURCE2.full-index.patch": {
+      "bytes": 20090,
+      "sha256": "01bf5d7188fb39266df1035bbc67e80a8bd16aa3d44f158b104a196fc0c3796f"
+    },
+    "STATIC-COMBINED-MYPY.json": {
+      "bytes": 1449,
+      "sha256": "c9988e37fb5f84ded02e4bb63973659e0b7beea8ea8367de74c37c7f39bc5e41"
+    },
+    "STATIC-MODULE-v1.json": {
+      "bytes": 353,
+      "sha256": "e1f8f8aa1002458f9f98abb9c8e59b0dcaeeb9e4817df6f9d4fd0304ec89b644"
+    },
+    "TEST-STATIC-BASELINE.json": {
+      "bytes": 1716,
+      "sha256": "f2952c582af3fcff0a5ce6c9b3fcfad10232371707e310b70c7d3cdca2390014"
+    },
+    "TEST_ONLY.full-index.patch": {
+      "bytes": 10687,
+      "sha256": "1ea95db1b5b43718885f699ddbfb1decd232ec5f1ed5660148dbbd4344cb8a41"
+    },
+    "TYPE-CONTEXT.json": {
+      "bytes": 274074,
+      "sha256": "9d0f798c3bb5f0d6b1d0e654e1866f0da03ec0f4e520352ece912df69d98a392"
+    }
+  },
+  "base_head": "65237d7c2fd89e9d0e44608841d4bf913ed35583",
+  "base_tree": "f74b10c80bc167e9cb992b1c6e608c7e9ed66563",
+  "controls": {
+    "cases": 11,
+    "expected_after_UNRUN": {
+      "passed": 11
+    },
+    "expected_before_UNRUN": {
+      "failed": 6,
+      "passed": 5
+    },
+    "functions": 6,
+    "native_UID1101_temp_pidfd_and_post_reap_debt": [
+      "temporary pidfd _monitor/_capture_orphan branches require actual1101 validation before acquisition",
+      "original reap failure followed by post-observer failure requires successful pre-observation UID1101; not fabricated in ordinary test"
+    ],
+    "same_existing_API_no_new_helper_import": true
+  },
+  "format": "p6.r8.primary-error.cache-source2-package.v1",
+  "no_runtime_Product_import_or_tests_Windows_Linux_Docker_SSH_native": true,
+  "no_tracked_source_WT_shared_index_refs_or_source_ownership_changes": true,
+  "pending": [
+    "Parent actual-source bounded claim/adoption and original frozen Linux before RED then after GREEN",
+    "SAME integrated reviewer extends RSS+R8+actual primary-error repair after exact source",
+    "Native UID1101 branches, full qualifying B/A, whole phase and release/deploy remain separate"
+  ],
+  "publication_note": "Clock-count metadata corrected before delivery; initial full packet/sourceguard preserved under FIRST-CLOCK-COUNT names. Sources, patch checks and static inputs unchanged.",
+  "source2": {
+    "tests/unit/deploy/brain_process_controls.py": {
+      "after_sha256": "65680aadedf68762d1d36eab67cb7eb10984ae02b16fff1012041239a0ed1795",
+      "before_sha256": "e2383b1ee8d35d56fad2090fa39493aaccad16d7b2a69b002084ffe0e9661206",
+      "bytes": 23358,
+      "new_file": false
+    },
+    "tests/unit/deploy/test_brain_process_control_errors.py": {
+      "after_sha256": "a76126eb4a5edf67b8a61eb4dbb1de84153cbcf25ad68f56c74f321bbb811d7c",
+      "before_sha256": null,
+      "bytes": 10092,
+      "new_file": true
+    }
+  },
+  "source_guard_sha256": "1b74e63aac0060345e221297b53ea4733b9cc984cf1c44034c56c805268fef69",
+  "static": {
+    "actual_Root_config_sha256": "02bddcca7694300816f8cf8e2c46b48908ad34c3ecdc8db3a4a392c4ac0c9314",
+    "combined_normal_strict_Mypy2": "GREEN",
+    "module_AST_Ruff_format": "GREEN",
+    "type_annotation_stub_or_config_waiver": false,
+    "unchanged_baseline_module_plus_same_test_normal_strict_Mypy2": "GREEN"
+  },
+  "status": "CACHE_SOURCE_AND_STATIC_ONLY_NOT_RUNTIME_ACCEPTANCE"
+}

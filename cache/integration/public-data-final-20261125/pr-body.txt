@@ -1,0 +1,7 @@
+Public history currently waits for a nightly window and stops each archive pass after one changed file, including cached-file rechecks. Bybit and OKX liquidation events are also missing from the existing Binance/Kraken tape.
+
+This change runs history throughout the day with no byte-rate cap by default, downloads up to 64 new archives per pass, and releases the shared mirror lease between complete files. Explicit positive rate limits, provider pacing, disk reserves, ZIP/checksum validation and durable partial recovery remain enforced. It adds acknowledged, reconnecting Bybit linear/inverse and OKX liquidation subscriptions with compressed durable batches, source timestamps and recorded coverage gaps. Startup adds the seventh supervisor and an explicit-PID, pidfd/FLOCK-bound archive reload.
+
+Validation: integrated independent source review closed with no remaining findings; exact-source full shared x86 A passed 193. Full selected x86 B and native test3 B/A are in progress. The unchanged causal controls failed on the old archive/cancellation implementations and passed after repair. Final qualifying receipts will be recorded before merge.
+
+OKX publishes a sampled liquidation feed; Binance also limits its public liquidation stream. This records the public data available and does not claim complete exchange-wide event coverage or completed historical backfill. Existing stale OI/monitoring obligations remain open.

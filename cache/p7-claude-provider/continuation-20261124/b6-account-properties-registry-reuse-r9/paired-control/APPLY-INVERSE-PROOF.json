@@ -1,0 +1,211 @@
+{
+  "format": "p7.paired-registry-control-apply-proof.v1",
+  "isolated_index": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\b6-account-properties-registry-reuse-r9\\paired-control\\apply-proof\\.git\\index",
+  "commands": [
+    {
+      "argv": [
+        "git",
+        "init",
+        "--quiet"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "add",
+        "--",
+        "tests/unit/brain/test_account_properties.py"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": "warning: in the working copy of 'tests/unit/brain/test_account_properties.py', LF will be replaced by CRLF the next time Git touches it\n"
+    },
+    {
+      "argv": [
+        "git",
+        "write-tree"
+      ],
+      "exit": 0,
+      "stdout": "90717ef93d19ae6ee89a61eb26f697184221418a\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "apply",
+        "--check",
+        "--",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\b6-account-properties-registry-reuse-r9\\paired-control\\control.full-index.patch"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "apply",
+        "--cached",
+        "--check",
+        "--",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\b6-account-properties-registry-reuse-r9\\paired-control\\control.full-index.patch"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "apply",
+        "--cached",
+        "--",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\b6-account-properties-registry-reuse-r9\\paired-control\\control.full-index.patch"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "apply",
+        "--check",
+        "--",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\b6-account-properties-registry-reuse-r9\\paired-control\\mutant.full-index.patch"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "apply",
+        "--cached",
+        "--check",
+        "--",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\b6-account-properties-registry-reuse-r9\\paired-control\\mutant.full-index.patch"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "apply",
+        "--cached",
+        "--",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\b6-account-properties-registry-reuse-r9\\paired-control\\mutant.full-index.patch"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "show",
+        ":tests/unit/brain/test_account_properties.py"
+      ],
+      "exit": 0,
+      "stdout": "\"\"\"B6 property file 4: automatic outcomes never authorize an account switch.\n\nThe real journal, state owner and HUMAN admin writer run here. State/result DATA\ndoes not establish CLI installation, sign-in, canary or native account readiness.\nC13 may apply an earlier HUMAN command later; its original record must survive.\n\"\"\"\n\nimport asyncio\nfrom collections.abc import Iterator\nfrom contextlib import contextmanager\nfrom dataclasses import dataclass\nfrom enum import StrEnum\nfrom pathlib import Path\n\nimport pytest\nfrom hypothesis import example, given\nfrom hypothesis import strategies as st\n\nfrom tests.unit.brain import record_builders as records\nfrom tests.unit.brain.test_admin import owners\nfrom tests.unit.brain.test_admin_accounts import activate, add, applied\nfrom tests.unit.brain.test_budget import DAY, P\nfrom tests.unit.brain.test_runner import HOME, OTHER_ACCOUNT, PINNED, RUN\nfrom tests.unit.brain.test_wire import ACCOUNT, STARTED_NS, abstain_result, call_request, ok_result\nfrom tests.unit.config.support import valid_bootstrap\nfrom trader.agent.brain.accounts import AccountBook, Activation\nfrom trader.agent.brain.journal import BrainJournal\nfrom trader.agent.brain.runtime import BrainRuntime\nfrom trader.config.keys import default_registry\nfrom trader.config.registry import Registry\nfrom trader.config.settings import Settings, build_settings\nfrom trader.sys.service import brain_admin as admin\nfrom trader_domain import brain_adminwire as aw\nfrom trader_domain.brain_records import (\n    AdminVerb,\n    BrainAdminRecord,\n    BrainAdminRecordV2,\n    ProviderBookState,\n    SwitchReason,\n)\nfrom trader_domain.brain_wire import BrainCallRequest, BrainCallResult, BrainReason, CallOutcome\nfrom trader_domain.clock import NS_PER_S, ManualClock\nfrom trader_harness.supervisor.runner import AdmissionRefusal, BrainRunner, RunnerScope\n\n\n@pytest.fixture(scope=\"module\")\ndef account_registry() -> Registry:\n    \"\"\"Validate this file's immutable code schema once; cache no settings or state.\"\"\"\n    return default_registry()\n\n\n@contextmanager\ndef account_owners(\n    directory: Path, registry: Registry\n) -> Iterator[\n    tuple[Settings, ManualClock, BrainJournal, BrainRuntime, admin.SettingsFile, admin.BrainAdmin]\n]:\n    \"\"\"Fresh original owners per example, sharing only their validated code schema.\"\"\"\n    base = build_settings(valid_bootstrap(), registry=registry)\n\n    def actual_registry() -> Registry:\n        return default_registry()\n\n    # Both actual snapshot and SettingsFile still parse each value. Restore this\n    # module-local factory after the original owners close, including on failure.\n    with pytest.MonkeyPatch.context() as patch:\n        patch.setattr(admin, \"default_registry\", actual_registry)\n        with owners(directory, base) as active:\n            yield active\n\n\nclass Event(StrEnum):\n    QUOTA = \"QUOTA\"\n    SIGN_IN_EXPIRED = \"SIGN_IN_EXPIRED\"\n    ACCOUNT_BLOCKED = \"ACCOUNT_BLOCKED\"\n    OK = \"OK\"\n    USER_SWITCH = \"USER_SWITCH\"\n\n\n@dataclass(frozen=True)\nclass Step:\n    event: Event\n    target: int = 0\n    advance: int = 0\n    quota_delay: int | None = None\n    reason: SwitchReason = SwitchReason.OTHER\n\n\n@st.composite\ndef steps(draw: st.DrawFn) -> Step:\n    event = draw(st.sampled_from(tuple(Event)))\n    return Step(\n        event,\n        target=draw(st.integers(min_value=0, max_value=2)),\n        advance=draw(st.sampled_from((0, NS_PER_S, DAY, 3 * DAY))),\n        quota_delay=draw(st.sampled_from((None, 30 * NS_PER_S, 3 * DAY)))\n        if event is Event.QUOTA\n        else None,\n        reason=draw(st.sampled_from(tuple(SwitchReason)))\n        if event is Event.USER_SWITCH\n        else SwitchReason.OTHER,\n    )\n\n\n@dataclass\nclass Authorization:\n    \"\"\"Expected effect of one successful original HUMAN command, not a journal row.\"\"\"\n\n    target: int\n    record_hash: str\n    recorded: int\n    effective: int | None\n    reason: SwitchReason\n\n\nclass HumanCommands:\n    \"\"\"Small causal oracle driven by commands and declared C13 rules only.\"\"\"\n\n    def __init__(self, first_hash: str, now: int) -> None:\n        self.history = [Authorization(0, first_hash, now, now, SwitchReason.OTHER)]\n        self.current = self.history[0]\n        self.pending: Authorization | None = None\n        self.states: dict[int, tuple[ProviderBookState, int | None]] = {}\n\n    def reset(self, now: int) -> None:\n        if self.pending is not None:\n            at = self.pending.effective\n            if at is not None and now >= at:\n                self.current, self.pending = self.pending, None\n\n    def parked(self, now: int) -> tuple[bool, int | None]:\n        state, until = self.states.get(self.current.target, (ProviderBookState.NEW, None))\n        return state is ProviderBookState.QUOTA and (until is None or now < until), until\n\n    def refusal(self, step: Step, now: int) -> str | None:\n        if self.pending is None and self.current.target == step.target:\n            return \"ACCOUNT_REFUSED\"\n        if step.reason is not SwitchReason.BLOCKED and now - self.history[-1].recorded < DAY:\n            return \"SWITCH_TOO_SOON\"\n        if (\n            self.states.get(step.target, (ProviderBookState.NEW, None))[0]\n            is not ProviderBookState.OK\n        ):\n            return \"ACCOUNT_REFUSED\"\n        return None\n\n    def authorize(self, step: Step, now: int, record_hash: str) -> None:\n        parked, until = self.parked(now)\n        effective = until if parked and step.reason is not SwitchReason.BLOCKED else now\n        command = Authorization(step.target, record_hash, now, effective, step.reason)\n        self.history.append(command)\n        self.pending = None\n        if effective == now:\n            self.current = command\n        else:\n            self.pending = command\n\n    def transition(self, step: Step, state: ProviderBookState, now: int) -> None:\n        previous = self.states.get(step.target)\n        if previous is not None and previous[0] is state:\n            return  # The actual state owner journals transitions, not repeated results.\n        until = now + step.quota_delay if step.quota_delay is not None else None\n        self.states[step.target] = state, until\n        if self.pending is not None and self.pending.effective is None and not self.parked(now)[0]:\n            self.pending.effective = now\n            self.reset(now)\n\n\nREASONS = {\n    Event.QUOTA: BrainReason.QUOTA_EXHAUSTED,\n    Event.SIGN_IN_EXPIRED: BrainReason.NOT_SIGNED_IN,\n    Event.ACCOUNT_BLOCKED: BrainReason.ACCOUNT_BLOCKED,\n}\nSTATES = {\n    Event.QUOTA: ProviderBookState.QUOTA,\n    Event.SIGN_IN_EXPIRED: ProviderBookState.SIGN_IN_NEEDED,\n    Event.ACCOUNT_BLOCKED: ProviderBookState.DISABLED,\n    Event.OK: ProviderBookState.OK,\n}\n\n\ndef automatic(runtime: BrainRuntime, account: str, step: Step, now: int) -> None:\n    if step.event is Event.OK:\n        # Original state owner with explicit historical DATA, not a canary completion.\n        runtime.set_account_state(P, account, ProviderBookState.OK)\n    else:\n        until = now + step.quota_delay if step.quota_delay is not None else None\n        result = records.call_result(\n            account_id=account,\n            outcome=CallOutcome.ABSTAIN,\n            reason=REASONS[step.event],\n            detail_code=\"account_property_DATA\",\n            output_json=None,\n            output_sha256=None,\n            started_utc_ns=now,\n            received_utc_ns=now,\n            latency_ms=0,\n            exit_code=1,\n            quota_until_utc_ns=until,\n        )\n        runtime._state(result)  # The original receive-path result/state owner.\n\n\ndef activation_matches(\n    actual: Activation | None, expected: Authorization | None, accounts: tuple[str, ...]\n) -> None:\n    if expected is None:\n        assert actual is None\n    else:\n        assert actual is not None\n        assert actual.account_id == accounts[expected.target]\n        assert actual.record_hash == expected.record_hash\n        assert actual.recorded_utc_ns == expected.recorded\n        assert actual.effective_utc_ns == expected.effective\n        assert actual.reason is expected.reason\n\n\ndef assert_causal_history(\n    journal: BrainJournal, expected: HumanCommands, accounts: tuple[str, ...], now: int\n) -> None:\n    book = AccountBook.of(journal)\n    activation_matches(book.current(P, now), expected.current, accounts)\n    activation_matches(book.waiting(P, now), expected.pending, accounts)\n    history = book.activations(P)\n    assert len(history) == len(expected.history)\n    for generation, (actual, command) in enumerate(zip(history, expected.history, strict=True), 1):\n        activation_matches(actual, command, accounts)\n        assert actual.generation == generation\n    writers = [\n        entry\n        for entry in journal.replay()\n        if isinstance(entry.record, (BrainAdminRecord, BrainAdminRecordV2))\n        and entry.record.verb is AdminVerb.ACCOUNT_ACTIVATE\n    ]\n    assert [entry.record_hash for entry in writers] == [a.record_hash for a in expected.history]\n    for entry, command in zip(writers, expected.history, strict=True):\n        record = entry.record\n        assert isinstance(record, (BrainAdminRecord, BrainAdminRecordV2))\n        assert record.actor == \"HUMAN\"\n        assert record.account_id == accounts[command.target]\n        assert record.switch_reason is command.reason\n\n\n@given(sequence=st.lists(steps(), min_size=1, max_size=8))\n@example(\n    sequence=[\n        Step(Event.OK, 1),\n        Step(Event.QUOTA),\n        Step(Event.SIGN_IN_EXPIRED),\n        Step(Event.ACCOUNT_BLOCKED),\n        Step(Event.OK),\n        Step(Event.QUOTA, quota_delay=30 * NS_PER_S),\n    ]\n)\n@example(\n    sequence=[\n        Step(Event.OK, 1),\n        Step(Event.OK, 2),\n        Step(Event.QUOTA),\n        Step(Event.USER_SWITCH, 1, DAY),\n        Step(Event.USER_SWITCH, 2, DAY),\n        Step(Event.SIGN_IN_EXPIRED, 0, NS_PER_S),\n        Step(Event.ACCOUNT_BLOCKED, 2),\n        Step(Event.OK, 2),\n    ]\n)\n@example(\n    sequence=[\n        Step(Event.OK, 1),\n        Step(Event.QUOTA, quota_delay=3 * DAY),\n        Step(Event.USER_SWITCH, 1, DAY),\n        Step(Event.OK, 0, NS_PER_S),\n        Step(Event.ACCOUNT_BLOCKED, 0, NS_PER_S),\n        Step(Event.OK, 0, 2 * DAY),\n    ]\n)\n@example(\n    sequence=[\n        Step(Event.OK, 1),\n        Step(Event.QUOTA),\n        Step(Event.USER_SWITCH, 1, reason=SwitchReason.BLOCKED),\n    ]\n)\ndef test_only_human_commands_authorize_immediate_or_deferred_account_changes(\n    tmp_path_factory: pytest.TempPathFactory, account_registry: Registry, sequence: list[Step]\n) -> None:\n    # Session-scoped factory: each example owns fresh real files; no fixture-health override.\n    with account_owners(tmp_path_factory.mktemp(\"account-properties\"), account_registry) as (\n        _base,\n        clock,\n        journal,\n        runtime,\n        _files,\n        controller,\n    ):\n        accounts = tuple(add(controller) for _ in range(3))\n        first = applied(activate(controller, accounts[0]))\n        expected = HumanCommands(first.journal_hash, clock.now_utc_ns())\n        assert_causal_history(journal, expected, accounts, clock.now_utc_ns())\n        for step in sequence:\n            clock.advance_ns(step.advance)\n            now = clock.now_utc_ns()\n            expected.reset(now)\n            if step.event is Event.USER_SWITCH:\n                refusal = expected.refusal(step, now)\n                reply = activate(controller, accounts[step.target], step.reason)\n                if refusal is not None:\n                    assert isinstance(reply, aw.AdminRefusedV2)\n                    assert reply.code == refusal\n                else:\n                    accepted = applied(reply)\n                    assert accepted.action is AdminVerb.ACCOUNT_ACTIVATE\n                    assert accepted.account_id == accounts[step.target]\n                    expected.authorize(step, now, accepted.journal_hash)\n                    command = expected.history[-1]\n                    assert accepted.effective_utc_ns == command.effective\n                    assert accepted.state == (\"APPLIED\" if command.effective == now else \"DEFERRED\")\n            else:\n                automatic(runtime, accounts[step.target], step, now)\n                expected.transition(step, STATES[step.event], now)\n            assert_causal_history(journal, expected, accounts, now)\n\n\nclass ResultDataPort:\n    \"\"\"Native typed DATA only; no CLI, status, account readiness or attestd claim.\"\"\"\n\n    def __init__(self, clock: ManualClock) -> None:\n        self.clock = clock\n        self.event = Event.OK\n        self.calls: list[BrainCallRequest] = []\n\n    async def execute(self, request: BrainCallRequest) -> BrainCallResult:\n        self.calls.append(request)\n        now = self.clock.now_utc_ns()\n        fields: dict[str, object] = {\n            \"request_id\": request.request_id,\n            \"account_id\": request.account_id,\n            \"model\": request.model_id,\n            \"started_utc_ns\": now,\n            \"received_utc_ns\": now,\n            \"latency_ms\": 0,\n        }\n        reason = REASONS.get(self.event)\n        return ok_result(**fields) if reason is None else abstain_result(reason, **fields)\n\n\n@given(\n    sequence=st.lists(\n        st.tuples(st.sampled_from(tuple(Event)), st.booleans()), min_size=1, max_size=10\n    )\n)\n@example(\n    sequence=[\n        (Event.QUOTA, False),\n        (Event.SIGN_IN_EXPIRED, False),\n        (Event.ACCOUNT_BLOCKED, False),\n        (Event.OK, False),\n        (Event.USER_SWITCH, True),\n        (Event.OK, False),\n    ]\n)\ndef test_runner_never_selects_another_account_from_results_or_requested_accounts(\n    sequence: list[tuple[Event, bool]],\n) -> None:\n    async def run() -> None:\n        clock = ManualClock(STARTED_NS)\n        port = ResultDataPort(clock)\n        scope = RunnerScope(PINNED, ACCOUNT, HOME)\n        runner = BrainRunner(scope, clock, port)\n        for event, foreign_account in sequence:\n            port.event = event\n            before = len(port.calls)\n            request = call_request(\n                account_id=OTHER_ACCOUNT if foreign_account else ACCOUNT,\n                deadline_utc_ns=clock.now_utc_ns() + 30 * NS_PER_S,\n            )\n            result = await runner.run(request, run_dir=RUN)\n            if foreign_account:\n                assert isinstance(result, AdmissionRefusal)\n                assert (result.reason, result.detail_code) == (\n                    BrainReason.DISABLED,\n                    \"account_scope\",\n                )\n                assert len(port.calls) == before\n            else:\n                assert isinstance(result, BrainCallResult)\n                assert result.reason is REASONS.get(event)\n                assert len(port.calls) == before + 1\n                assert port.calls[-1].account_id == ACCOUNT\n            assert runner.scope == scope\n            assert runner.scope.account_id == ACCOUNT\n        assert all(request.account_id == ACCOUNT for request in port.calls)\n\n    asyncio.run(run())\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "show",
+        ":tests/unit/brain/test_account_registry_reuse_control.py"
+      ],
+      "exit": 0,
+      "stdout": "\"\"\"Proposed paired native Registry control; no provider or readiness authority.\n\nEvery spy call constructs a real validated Registry. Original files, journal,\nadmin value parsing and close paths remain the subjects; no I/O is substituted.\n\"\"\"\n\nfrom contextlib import ExitStack\nfrom pathlib import Path\nfrom typing import TYPE_CHECKING\n\nimport pytest\n\nfrom tests.unit.brain import test_account_properties as properties\nfrom tests.unit.brain.test_admin import request, rows, status\nfrom trader.agent.brain.journal import BrainJournal\nfrom trader.config.errors import ConfigError\nfrom trader.config.keys import default_registry as native_default_registry\nfrom trader.config.registry import Registry\nfrom trader.sys.service import brain_admin as admin\nfrom trader_domain import brain_adminwire as aw\n\nif TYPE_CHECKING:\n    from trader.config.settings import Settings\n\n\nclass _ControlledBodyError(RuntimeError):\n    \"\"\"Exercise the original owners' exceptional unwind without altering it.\"\"\"\n\n\ndef _exercise_actual_values(\n    journal: BrainJournal, files: admin.SettingsFile, controller: admin.BrainAdmin\n) -> None:\n    assert type(status(controller)) is aw.AdminStateV2\n    accepted = controller.handle(request(files))\n    assert type(accepted) is aw.AdminStateV2\n    assert accepted.state == \"APPLIED\"\n    assert len(rows(journal)) == 1\n    digest = files.current_digest\n    invalid = (aw.SettingChangeV2(key=\"ai.early.cadence_s\", value=True),)\n    with pytest.raises(ConfigError):\n        files.validate_values(invalid)\n    refused = controller.handle(request(files, changes=invalid))\n    assert type(refused) is aw.AdminRefusedV2\n    assert refused.code == \"SETTINGS_REFUSED\"\n    assert files.current_digest == digest\n    assert len(rows(journal)) == 1\n    files.check()\n\n\n@pytest.mark.parametrize(\"body_raises\", [False, True], ids=(\"normal-close\", \"body-error-close\"))\ndef test_account_owners_reuses_native_schema_and_restores_factory(\n    tmp_path: Path, body_raises: bool\n) -> None:\n    constructions = 0\n\n    def counted_native_registry() -> Registry:\n        nonlocal constructions\n        native = native_default_registry()\n        constructions += 1\n        return native\n\n    # One completed native construction, including its definition/default checks.\n    prepared = counted_native_registry()\n    assert constructions == 1\n    files: admin.SettingsFile | None = None\n    base: Settings | None = None\n    with pytest.MonkeyPatch.context() as patch:\n        # This is the binding account_owners must restore, observed by behavior.\n        patch.setattr(admin, \"default_registry\", counted_native_registry)\n        # The one-line mutant's ordinary dependency resolves to the same spy.\n        patch.setattr(properties, \"default_registry\", counted_native_registry)\n        with ExitStack() as expected:\n            if body_raises:\n                expected.enter_context(pytest.raises(_ControlledBodyError))\n            with properties.account_owners(tmp_path, prepared) as (\n                base,\n                _clock,\n                journal,\n                _runtime,\n                files,\n                controller,\n            ):\n                _exercise_actual_values(journal, files, controller)\n                if body_raises:\n                    raise _ControlledBodyError\n        # Assert after real operations and cleanup: the mutant still does both.\n        assert files is not None\n        with pytest.raises(admin.SettingsRefusedError):\n            files.check()\n        assert constructions == 1\n        assert base is not None\n        restored, _models = admin.snapshot(base)\n        assert restored.configured_cadence_s == 900\n        assert constructions == 2\n    # The outer test patch also unwinds to the original native factory behavior.\n    restored, _models = admin.snapshot(base)\n    assert restored.configured_cadence_s == 900\n    assert constructions == 2\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "apply",
+        "--cached",
+        "--reverse",
+        "--check",
+        "--",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\b6-account-properties-registry-reuse-r9\\paired-control\\mutant.full-index.patch"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "apply",
+        "--cached",
+        "--reverse",
+        "--",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\b6-account-properties-registry-reuse-r9\\paired-control\\mutant.full-index.patch"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "apply",
+        "--cached",
+        "--reverse",
+        "--check",
+        "--",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\b6-account-properties-registry-reuse-r9\\paired-control\\control.full-index.patch"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "apply",
+        "--cached",
+        "--reverse",
+        "--",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\b6-account-properties-registry-reuse-r9\\paired-control\\control.full-index.patch"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "write-tree"
+      ],
+      "exit": 0,
+      "stdout": "90717ef93d19ae6ee89a61eb26f697184221418a\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "show",
+        ":tests/unit/brain/test_account_properties.py"
+      ],
+      "exit": 0,
+      "stdout": "\"\"\"B6 property file 4: automatic outcomes never authorize an account switch.\n\nThe real journal, state owner and HUMAN admin writer run here. State/result DATA\ndoes not establish CLI installation, sign-in, canary or native account readiness.\nC13 may apply an earlier HUMAN command later; its original record must survive.\n\"\"\"\n\nimport asyncio\nfrom collections.abc import Iterator\nfrom contextlib import contextmanager\nfrom dataclasses import dataclass\nfrom enum import StrEnum\nfrom pathlib import Path\n\nimport pytest\nfrom hypothesis import example, given\nfrom hypothesis import strategies as st\n\nfrom tests.unit.brain import record_builders as records\nfrom tests.unit.brain.test_admin import owners\nfrom tests.unit.brain.test_admin_accounts import activate, add, applied\nfrom tests.unit.brain.test_budget import DAY, P\nfrom tests.unit.brain.test_runner import HOME, OTHER_ACCOUNT, PINNED, RUN\nfrom tests.unit.brain.test_wire import ACCOUNT, STARTED_NS, abstain_result, call_request, ok_result\nfrom tests.unit.config.support import valid_bootstrap\nfrom trader.agent.brain.accounts import AccountBook, Activation\nfrom trader.agent.brain.journal import BrainJournal\nfrom trader.agent.brain.runtime import BrainRuntime\nfrom trader.config.keys import default_registry\nfrom trader.config.registry import Registry\nfrom trader.config.settings import Settings, build_settings\nfrom trader.sys.service import brain_admin as admin\nfrom trader_domain import brain_adminwire as aw\nfrom trader_domain.brain_records import (\n    AdminVerb,\n    BrainAdminRecord,\n    BrainAdminRecordV2,\n    ProviderBookState,\n    SwitchReason,\n)\nfrom trader_domain.brain_wire import BrainCallRequest, BrainCallResult, BrainReason, CallOutcome\nfrom trader_domain.clock import NS_PER_S, ManualClock\nfrom trader_harness.supervisor.runner import AdmissionRefusal, BrainRunner, RunnerScope\n\n\n@pytest.fixture(scope=\"module\")\ndef account_registry() -> Registry:\n    \"\"\"Validate this file's immutable code schema once; cache no settings or state.\"\"\"\n    return default_registry()\n\n\n@contextmanager\ndef account_owners(\n    directory: Path, registry: Registry\n) -> Iterator[\n    tuple[Settings, ManualClock, BrainJournal, BrainRuntime, admin.SettingsFile, admin.BrainAdmin]\n]:\n    \"\"\"Fresh original owners per example, sharing only their validated code schema.\"\"\"\n    base = build_settings(valid_bootstrap(), registry=registry)\n\n    def actual_registry() -> Registry:\n        return registry\n\n    # Both actual snapshot and SettingsFile still parse each value. Restore this\n    # module-local factory after the original owners close, including on failure.\n    with pytest.MonkeyPatch.context() as patch:\n        patch.setattr(admin, \"default_registry\", actual_registry)\n        with owners(directory, base) as active:\n            yield active\n\n\nclass Event(StrEnum):\n    QUOTA = \"QUOTA\"\n    SIGN_IN_EXPIRED = \"SIGN_IN_EXPIRED\"\n    ACCOUNT_BLOCKED = \"ACCOUNT_BLOCKED\"\n    OK = \"OK\"\n    USER_SWITCH = \"USER_SWITCH\"\n\n\n@dataclass(frozen=True)\nclass Step:\n    event: Event\n    target: int = 0\n    advance: int = 0\n    quota_delay: int | None = None\n    reason: SwitchReason = SwitchReason.OTHER\n\n\n@st.composite\ndef steps(draw: st.DrawFn) -> Step:\n    event = draw(st.sampled_from(tuple(Event)))\n    return Step(\n        event,\n        target=draw(st.integers(min_value=0, max_value=2)),\n        advance=draw(st.sampled_from((0, NS_PER_S, DAY, 3 * DAY))),\n        quota_delay=draw(st.sampled_from((None, 30 * NS_PER_S, 3 * DAY)))\n        if event is Event.QUOTA\n        else None,\n        reason=draw(st.sampled_from(tuple(SwitchReason)))\n        if event is Event.USER_SWITCH\n        else SwitchReason.OTHER,\n    )\n\n\n@dataclass\nclass Authorization:\n    \"\"\"Expected effect of one successful original HUMAN command, not a journal row.\"\"\"\n\n    target: int\n    record_hash: str\n    recorded: int\n    effective: int | None\n    reason: SwitchReason\n\n\nclass HumanCommands:\n    \"\"\"Small causal oracle driven by commands and declared C13 rules only.\"\"\"\n\n    def __init__(self, first_hash: str, now: int) -> None:\n        self.history = [Authorization(0, first_hash, now, now, SwitchReason.OTHER)]\n        self.current = self.history[0]\n        self.pending: Authorization | None = None\n        self.states: dict[int, tuple[ProviderBookState, int | None]] = {}\n\n    def reset(self, now: int) -> None:\n        if self.pending is not None:\n            at = self.pending.effective\n            if at is not None and now >= at:\n                self.current, self.pending = self.pending, None\n\n    def parked(self, now: int) -> tuple[bool, int | None]:\n        state, until = self.states.get(self.current.target, (ProviderBookState.NEW, None))\n        return state is ProviderBookState.QUOTA and (until is None or now < until), until\n\n    def refusal(self, step: Step, now: int) -> str | None:\n        if self.pending is None and self.current.target == step.target:\n            return \"ACCOUNT_REFUSED\"\n        if step.reason is not SwitchReason.BLOCKED and now - self.history[-1].recorded < DAY:\n            return \"SWITCH_TOO_SOON\"\n        if (\n            self.states.get(step.target, (ProviderBookState.NEW, None))[0]\n            is not ProviderBookState.OK\n        ):\n            return \"ACCOUNT_REFUSED\"\n        return None\n\n    def authorize(self, step: Step, now: int, record_hash: str) -> None:\n        parked, until = self.parked(now)\n        effective = until if parked and step.reason is not SwitchReason.BLOCKED else now\n        command = Authorization(step.target, record_hash, now, effective, step.reason)\n        self.history.append(command)\n        self.pending = None\n        if effective == now:\n            self.current = command\n        else:\n            self.pending = command\n\n    def transition(self, step: Step, state: ProviderBookState, now: int) -> None:\n        previous = self.states.get(step.target)\n        if previous is not None and previous[0] is state:\n            return  # The actual state owner journals transitions, not repeated results.\n        until = now + step.quota_delay if step.quota_delay is not None else None\n        self.states[step.target] = state, until\n        if self.pending is not None and self.pending.effective is None and not self.parked(now)[0]:\n            self.pending.effective = now\n            self.reset(now)\n\n\nREASONS = {\n    Event.QUOTA: BrainReason.QUOTA_EXHAUSTED,\n    Event.SIGN_IN_EXPIRED: BrainReason.NOT_SIGNED_IN,\n    Event.ACCOUNT_BLOCKED: BrainReason.ACCOUNT_BLOCKED,\n}\nSTATES = {\n    Event.QUOTA: ProviderBookState.QUOTA,\n    Event.SIGN_IN_EXPIRED: ProviderBookState.SIGN_IN_NEEDED,\n    Event.ACCOUNT_BLOCKED: ProviderBookState.DISABLED,\n    Event.OK: ProviderBookState.OK,\n}\n\n\ndef automatic(runtime: BrainRuntime, account: str, step: Step, now: int) -> None:\n    if step.event is Event.OK:\n        # Original state owner with explicit historical DATA, not a canary completion.\n        runtime.set_account_state(P, account, ProviderBookState.OK)\n    else:\n        until = now + step.quota_delay if step.quota_delay is not None else None\n        result = records.call_result(\n            account_id=account,\n            outcome=CallOutcome.ABSTAIN,\n            reason=REASONS[step.event],\n            detail_code=\"account_property_DATA\",\n            output_json=None,\n            output_sha256=None,\n            started_utc_ns=now,\n            received_utc_ns=now,\n            latency_ms=0,\n            exit_code=1,\n            quota_until_utc_ns=until,\n        )\n        runtime._state(result)  # The original receive-path result/state owner.\n\n\ndef activation_matches(\n    actual: Activation | None, expected: Authorization | None, accounts: tuple[str, ...]\n) -> None:\n    if expected is None:\n        assert actual is None\n    else:\n        assert actual is not None\n        assert actual.account_id == accounts[expected.target]\n        assert actual.record_hash == expected.record_hash\n        assert actual.recorded_utc_ns == expected.recorded\n        assert actual.effective_utc_ns == expected.effective\n        assert actual.reason is expected.reason\n\n\ndef assert_causal_history(\n    journal: BrainJournal, expected: HumanCommands, accounts: tuple[str, ...], now: int\n) -> None:\n    book = AccountBook.of(journal)\n    activation_matches(book.current(P, now), expected.current, accounts)\n    activation_matches(book.waiting(P, now), expected.pending, accounts)\n    history = book.activations(P)\n    assert len(history) == len(expected.history)\n    for generation, (actual, command) in enumerate(zip(history, expected.history, strict=True), 1):\n        activation_matches(actual, command, accounts)\n        assert actual.generation == generation\n    writers = [\n        entry\n        for entry in journal.replay()\n        if isinstance(entry.record, (BrainAdminRecord, BrainAdminRecordV2))\n        and entry.record.verb is AdminVerb.ACCOUNT_ACTIVATE\n    ]\n    assert [entry.record_hash for entry in writers] == [a.record_hash for a in expected.history]\n    for entry, command in zip(writers, expected.history, strict=True):\n        record = entry.record\n        assert isinstance(record, (BrainAdminRecord, BrainAdminRecordV2))\n        assert record.actor == \"HUMAN\"\n        assert record.account_id == accounts[command.target]\n        assert record.switch_reason is command.reason\n\n\n@given(sequence=st.lists(steps(), min_size=1, max_size=8))\n@example(\n    sequence=[\n        Step(Event.OK, 1),\n        Step(Event.QUOTA),\n        Step(Event.SIGN_IN_EXPIRED),\n        Step(Event.ACCOUNT_BLOCKED),\n        Step(Event.OK),\n        Step(Event.QUOTA, quota_delay=30 * NS_PER_S),\n    ]\n)\n@example(\n    sequence=[\n        Step(Event.OK, 1),\n        Step(Event.OK, 2),\n        Step(Event.QUOTA),\n        Step(Event.USER_SWITCH, 1, DAY),\n        Step(Event.USER_SWITCH, 2, DAY),\n        Step(Event.SIGN_IN_EXPIRED, 0, NS_PER_S),\n        Step(Event.ACCOUNT_BLOCKED, 2),\n        Step(Event.OK, 2),\n    ]\n)\n@example(\n    sequence=[\n        Step(Event.OK, 1),\n        Step(Event.QUOTA, quota_delay=3 * DAY),\n        Step(Event.USER_SWITCH, 1, DAY),\n        Step(Event.OK, 0, NS_PER_S),\n        Step(Event.ACCOUNT_BLOCKED, 0, NS_PER_S),\n        Step(Event.OK, 0, 2 * DAY),\n    ]\n)\n@example(\n    sequence=[\n        Step(Event.OK, 1),\n        Step(Event.QUOTA),\n        Step(Event.USER_SWITCH, 1, reason=SwitchReason.BLOCKED),\n    ]\n)\ndef test_only_human_commands_authorize_immediate_or_deferred_account_changes(\n    tmp_path_factory: pytest.TempPathFactory, account_registry: Registry, sequence: list[Step]\n) -> None:\n    # Session-scoped factory: each example owns fresh real files; no fixture-health override.\n    with account_owners(tmp_path_factory.mktemp(\"account-properties\"), account_registry) as (\n        _base,\n        clock,\n        journal,\n        runtime,\n        _files,\n        controller,\n    ):\n        accounts = tuple(add(controller) for _ in range(3))\n        first = applied(activate(controller, accounts[0]))\n        expected = HumanCommands(first.journal_hash, clock.now_utc_ns())\n        assert_causal_history(journal, expected, accounts, clock.now_utc_ns())\n        for step in sequence:\n            clock.advance_ns(step.advance)\n            now = clock.now_utc_ns()\n            expected.reset(now)\n            if step.event is Event.USER_SWITCH:\n                refusal = expected.refusal(step, now)\n                reply = activate(controller, accounts[step.target], step.reason)\n                if refusal is not None:\n                    assert isinstance(reply, aw.AdminRefusedV2)\n                    assert reply.code == refusal\n                else:\n                    accepted = applied(reply)\n                    assert accepted.action is AdminVerb.ACCOUNT_ACTIVATE\n                    assert accepted.account_id == accounts[step.target]\n                    expected.authorize(step, now, accepted.journal_hash)\n                    command = expected.history[-1]\n                    assert accepted.effective_utc_ns == command.effective\n                    assert accepted.state == (\"APPLIED\" if command.effective == now else \"DEFERRED\")\n            else:\n                automatic(runtime, accounts[step.target], step, now)\n                expected.transition(step, STATES[step.event], now)\n            assert_causal_history(journal, expected, accounts, now)\n\n\nclass ResultDataPort:\n    \"\"\"Native typed DATA only; no CLI, status, account readiness or attestd claim.\"\"\"\n\n    def __init__(self, clock: ManualClock) -> None:\n        self.clock = clock\n        self.event = Event.OK\n        self.calls: list[BrainCallRequest] = []\n\n    async def execute(self, request: BrainCallRequest) -> BrainCallResult:\n        self.calls.append(request)\n        now = self.clock.now_utc_ns()\n        fields: dict[str, object] = {\n            \"request_id\": request.request_id,\n            \"account_id\": request.account_id,\n            \"model\": request.model_id,\n            \"started_utc_ns\": now,\n            \"received_utc_ns\": now,\n            \"latency_ms\": 0,\n        }\n        reason = REASONS.get(self.event)\n        return ok_result(**fields) if reason is None else abstain_result(reason, **fields)\n\n\n@given(\n    sequence=st.lists(\n        st.tuples(st.sampled_from(tuple(Event)), st.booleans()), min_size=1, max_size=10\n    )\n)\n@example(\n    sequence=[\n        (Event.QUOTA, False),\n        (Event.SIGN_IN_EXPIRED, False),\n        (Event.ACCOUNT_BLOCKED, False),\n        (Event.OK, False),\n        (Event.USER_SWITCH, True),\n        (Event.OK, False),\n    ]\n)\ndef test_runner_never_selects_another_account_from_results_or_requested_accounts(\n    sequence: list[tuple[Event, bool]],\n) -> None:\n    async def run() -> None:\n        clock = ManualClock(STARTED_NS)\n        port = ResultDataPort(clock)\n        scope = RunnerScope(PINNED, ACCOUNT, HOME)\n        runner = BrainRunner(scope, clock, port)\n        for event, foreign_account in sequence:\n            port.event = event\n            before = len(port.calls)\n            request = call_request(\n                account_id=OTHER_ACCOUNT if foreign_account else ACCOUNT,\n                deadline_utc_ns=clock.now_utc_ns() + 30 * NS_PER_S,\n            )\n            result = await runner.run(request, run_dir=RUN)\n            if foreign_account:\n                assert isinstance(result, AdmissionRefusal)\n                assert (result.reason, result.detail_code) == (\n                    BrainReason.DISABLED,\n                    \"account_scope\",\n                )\n                assert len(port.calls) == before\n            else:\n                assert isinstance(result, BrainCallResult)\n                assert result.reason is REASONS.get(event)\n                assert len(port.calls) == before + 1\n                assert port.calls[-1].account_id == ACCOUNT\n            assert runner.scope == scope\n            assert runner.scope.account_id == ACCOUNT\n        assert all(request.account_id == ACCOUNT for request in port.calls)\n\n    asyncio.run(run())\n",
+      "stderr": ""
+    }
+  ],
+  "before_tree": "90717ef93d19ae6ee89a61eb26f697184221418a",
+  "after_tree": "90717ef93d19ae6ee89a61eb26f697184221418a",
+  "full_index_apply_two_patch_bytes_exact": true,
+  "inverse_index_tree_and_original_blob_exact": true,
+  "baseline_worktree_bytes_held": true,
+  "filesystem_deletions_attempted": false,
+  "product_imports_tests_runtime_executed": false,
+  "runtime_and_mutant_execution": "UNRUN"
+}

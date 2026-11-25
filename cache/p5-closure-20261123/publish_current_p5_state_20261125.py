@@ -19,10 +19,19 @@ continuation_path = CANON / '.cache/integration/p5-continuity-20261124/current-v
 continuation = json.loads(continuation_path.read_text())
 code_head = continuation['p5_current_root_code_head']
 union = json.loads((CANON / '.cache/integration/p5-continuity-20261124/observed-retirement-current-union-20261125/complete.json').read_text())
-assert union['head'] == code_head and union['code_paths'] == 7
-assert set(g.git(ROOT, 'diff', '--name-only', union['base'], code_head, '--', '.', ':(exclude)docs/**').splitlines()) == set(union['source_equation'])
+assert union['code_paths'] == 7
+assert set(g.git(ROOT, 'diff', '--name-only', union['base'], union['head'], '--', '.', ':(exclude)docs/**').splitlines()) == set(union['source_equation'])
 for source_path, source_ref in union['source_equation'].items():
-    assert g.runner(['git', '-C', str(ROOT), 'show', code_head + ':' + source_path]).stdout == g.runner(['git', '-C', str(ROOT), 'show', source_ref + ':' + source_path]).stdout
+    assert g.runner(['git', '-C', str(ROOT), 'show', union['head'] + ':' + source_path]).stdout == g.runner(['git', '-C', str(ROOT), 'show', source_ref + ':' + source_path]).stdout
+if code_head != union['head']:
+    import hashlib
+    observer = continuation['p5_finite_observer_union']
+    assert observer['head'] == code_head and observer['base'] == union['head'] and observer['product_source_unchanged']
+    assert not g.git(ROOT, 'diff', '--name-only', union['head'], code_head, '--', 'src', 'scripts')
+    assert set(g.git(ROOT, 'diff', '--name-only', union['head'], code_head, '--', '.', ':(exclude)docs/**').splitlines()) == {row['path'] for row in observer['paths']}
+    for row in observer['paths']:
+        raw = g.runner(['git', '-C', str(ROOT), 'show', code_head + ':' + row['path']]).stdout
+        assert hashlib.sha256(raw).hexdigest() == row['sha256']
 assert not g.git(ROOT, 'diff', '--name-only', code_head, head, '--', '.', ':(exclude)docs/**')
 root_lines = (ROOT / 'docs/HANDOFF.md').read_text(encoding='utf-8').splitlines(keepends=True)
 prefixes = ('- **P5-FUNCTIONAL-SUBMIT-ACTION-BUDGET-', '- **P5-VERIFIED-SOURCE-UNION-', '- **P5-PR216-CURRENT-MAIN-DOC-UNION-', '- **P5-SYSTEM-SOURCE-REUSE-CURRENT-', '- **Current P5 source:**', '| Phase5 full closure |', '| P5-FILL-PROTECTION-20261124 |', '| P5-RUNTIME-PROTECTION-RETIREMENT-CACHE |', '| P5-JOURNAL-OWN-FULL-LATENCY-CACHE |')
@@ -68,6 +77,6 @@ value.update(main_pointer_head=main, phase_acceptance=False, updated_utc=datetim
 value['p5_source_reuse'].update(integrated_into_root_carrier=True, status='THREE_REAL_REUSE_RACE_CONTROLS_AND_CHANGED_ERROR_CONTROL_PASS_BOUNDED')
 value['p5_carrier_pr'].update(head=head, draft=True, merged=False)
 path.write_text(json.dumps(value, indent=2) + '\n', encoding='utf-8')
-for name in ('integrate_verified_source_reuse_and_observer_20261125.py', 'apply_functional_submit_action_budget_20261125.py', 'publish_current_p5_state_20261125.py', 'configure_plan_verify_02f_runs.py', 'checked_configure_prepare.py', 'configure_source_error_fixture_e9bc.py', 'review_system_error_fixture_e9bc.py', 'pregate_combined_ca81_20261125.py', 'extract_source_reuse_after.py', 'integrate_observed_and_retirement_repairs.py', 'pregate_observed_retirement_42f4_20261125.py', 'configure_combined_controls_42f4_20261125.py', 'record_combined_static_42f4_20261125.py', 'record_combined_dispatch_42f4_20261125.py'):
+for name in ('integrate_verified_source_reuse_and_observer_20261125.py', 'apply_functional_submit_action_budget_20261125.py', 'publish_current_p5_state_20261125.py', 'configure_plan_verify_02f_runs.py', 'checked_configure_prepare.py', 'configure_source_error_fixture_e9bc.py', 'review_system_error_fixture_e9bc.py', 'pregate_combined_ca81_20261125.py', 'extract_source_reuse_after.py', 'integrate_observed_and_retirement_repairs.py', 'pregate_observed_retirement_42f4_20261125.py', 'configure_combined_controls_42f4_20261125.py', 'record_combined_static_42f4_20261125.py', 'record_combined_dispatch_42f4_20261125.py', 'adopt_finite_observers_20261125.py', 'pregate_current_p5_union.py', 'configure_finite_observer_runs_20261125.py', 'record_finite_static_and_claim_20261125.py'):
     (CANON / '.cache/p5-closure-20261123' / name).write_bytes((ROOT / '.cache/p5-closure-20261123' / name).read_bytes())
 print(json.dumps({'root_head':head, 'main_pointer':main, 'phase_acceptance':False}))

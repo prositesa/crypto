@@ -1,0 +1,14 @@
+non-self-return-type: `__enter__` methods in classes like `_PrimarySourceCauseObserver` usually return `self` at runtime
+   --> tests\unit\store\test_primary_observed_source_after_own_full.py:433:9
+    |
+431 |             self._emit("original_scenario_exit")
+432 |
+433 |     def __enter__(self) -> _PrimarySourceCauseObserver:
+    |         ^^^^^^^^^
+434 |         if self.tool is not None:
+435 |             try:
+    |
+help: Use `Self` as return type
+
+Found 1 error.
+No fixes available (1 hidden fix can be enabled with the `--unsafe-fixes` option).

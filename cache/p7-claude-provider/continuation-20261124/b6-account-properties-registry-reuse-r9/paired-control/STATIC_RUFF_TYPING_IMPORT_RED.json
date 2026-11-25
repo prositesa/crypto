@@ -1,0 +1,14 @@
+{
+  "command": [
+    "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+    "check",
+    "--no-cache",
+    "tests/unit/brain/test_account_registry_reuse_control.py"
+  ],
+  "cwd": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\b6-account-properties-registry-reuse-r9\\paired-control\\static-context",
+  "exit": 1,
+  "stdout": "typing-only-first-party-import: Move application import `trader.config.settings.Settings` into a type-checking block\n  --> tests\\unit\\brain\\test_account_registry_reuse_control.py:18:36\n   |\n16 | from trader.config.keys import default_registry as native_default_registry\n17 | from trader.config.registry import Registry\n18 | from trader.config.settings import Settings\n   |                                    ^^^^^^^^\n19 | from trader.sys.service import brain_admin as admin\n20 | from trader_domain import brain_adminwire as aw\n   |\nhelp: Move into type-checking block\n\nFound 1 error.\nNo fixes available (1 hidden fix can be enabled with the `--unsafe-fixes` option).\n",
+  "stderr": "",
+  "source_sha256": "076702d5c5cb125f14a696b3490634a36534afcc11be462396a5a926970192b2",
+  "product_imports_tests_runtime_executed": false
+}

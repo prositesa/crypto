@@ -1,0 +1,189 @@
+{
+ "format": "p7.account-property4.actual-paired-registry-control.v1",
+ "mode": "mutant",
+ "never_merge": true,
+ "label": "DIAG-P7-ACCOUNT4-REUSE-MUTANT-9B62A84-B-20261125",
+ "source": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p7-account4-reuse-control-01a20b62",
+ "head": "9b62a84647c5a840d62587532236ef84d1a682e9",
+ "base": "8f9a7780b2d09bc7bad648e8a878ffe777fed10e",
+ "source_observed": {
+  "utc": "2026-11-25T00:45:44Z",
+  "head": "9b62a84647c5a840d62587532236ef84d1a682e9",
+  "tree": "e3d755e1c8bed63daf039480118db9f8075ca62a",
+  "detached": false,
+  "status_porcelain": [],
+  "tracked_files": 2869,
+  "tracked_index_sha256": "461b7b69c0c9649a2dc2cb9017d1c7536596ca50ec1fde487270044fd697285a"
+ },
+ "source_context_sha256": "74c10eb1ba688bf7d8d88e44964f0d2d8c6f728cf679c7e74504a356c8449eda",
+ "original_workflow_sha256": "50c090b87961a9316973973c723ccec509547ec99db4bb364457ba24c5ad6144",
+ "original_receipt_tool_sha256": "379f315c7b9e48f7474166dace0b93d35c2c16c32ac22312f81b2e899151aec0",
+ "frozen": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P7-ACCOUNT4-REUSE-MUTANT-9B62A84-B-20261125",
+ "selectors": [
+  "tests/unit/brain/test_account_registry_reuse_control.py"
+ ],
+ "target": "x86",
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "justification": "Root-authorized paired causal control for R9: only the new two-parameter test, native factory/value validation/durable journal/closed owners/restoration. Fixed control must pass before exact one-line cost mutant. No original Hypothesis selection, profiling or speed/phase claim.",
+ "jobs_at_read": {
+  "docker_running": [],
+  "RUNNING_receipts": [
+   {
+    "label": "QUAL-HISTORY-957-NATIVE-B-R2",
+    "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\QUAL-HISTORY-957-NATIVE-B-R2.json",
+    "child_pid": 126120,
+    "child_alive": true,
+    "selectors": [
+     "tests/architecture",
+     "tests/unit/scaffold/test_public_market_history.py",
+     "tests/unit/scaffold/test_public_market_reconcile.py",
+     "tests/unit/scaffold/test_public_market_startup.py"
+    ],
+    "overlap": []
+   }
+  ]
+ },
+ "owner": "Codex /root/p7_composed_call_scenarios; Root01a20b62; win-naji",
+ "hypothesis_profile_override": false,
+ "profiling_loaded": false,
+ "speed_measurement": false,
+ "mutant_selected": true,
+ "original_hypothesis_file_selected": false,
+ "status": "EXPECTED_MUTANT_KILL",
+ "leg_launched": true,
+ "worktree_removed": false,
+ "phase_accepted": false,
+ "before": {
+  "utc": "2026-11-25T00:45:47Z",
+  "head": "9b62a84647c5a840d62587532236ef84d1a682e9",
+  "tree": "e3d755e1c8bed63daf039480118db9f8075ca62a",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2869,
+  "tracked_index_sha256": "461b7b69c0c9649a2dc2cb9017d1c7536596ca50ec1fde487270044fd697285a"
+ },
+ "receipted_wall_seconds": 113.37584279989824,
+ "summary": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P7-ACCOUNT4-REUSE-MUTANT-9B62A84-B-20261125\\.cache\\linux-gate\\DIAG-P7-ACCOUNT4-REUSE-MUTANT-9B62A84-B-20261125\\run-0001\\summary.json",
+ "summary_body": {
+  "label": "DIAG-P7-ACCOUNT4-REUSE-MUTANT-9B62A84-B-20261125",
+  "head": "9b62a84647c5a840d62587532236ef84d1a682e9",
+  "verdict": "RED",
+  "findings": [
+   "step pytest-B failed with exit 1",
+   "step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+   "failed: tests/unit/brain/test_account_registry_reuse_control.py::test_account_owners_reuses_native_schema_and_restores_factory[normal-close]",
+   "failed: tests/unit/brain/test_account_registry_reuse_control.py::test_account_owners_reuses_native_schema_and_restores_factory[body-error-close]"
+  ],
+  "started_utc": "2026-11-25T00:45:54.375240+00:00",
+  "machine": "x86_64",
+  "python": "3.14.8",
+  "max_rss_kib": 215852,
+  "steps": {
+   "snapshot": {
+    "exit": 0,
+    "seconds": 94.0,
+    "tail": "{\"files\": 2870, \"directories\": 213, \"skipped\": 0}",
+    "files": 2870,
+    "directories": 213,
+    "skipped": 0
+   },
+   "install": {
+    "exit": 0,
+    "seconds": 2.1,
+    "tail": ""
+   },
+   "pytest-B": {
+    "exit": 1,
+    "seconds": 8.9,
+    "tail": "",
+    "report": {
+     "exit_status": 1,
+     "outcomes": {
+      "failed": 2
+     },
+     "deselected": 0,
+     "failures": [
+      {
+       "id": "tests/unit/brain/test_account_registry_reuse_control.py::test_account_owners_reuses_native_schema_and_restores_factory[normal-close]",
+       "kind": "failed",
+       "fingerprint": "918c49355dd7f6d99bad17d9fa5a427c2f866950cecf3c776bafba545f339a63",
+       "lines": [
+        "E   assert 3 == 1"
+       ]
+      },
+      {
+       "id": "tests/unit/brain/test_account_registry_reuse_control.py::test_account_owners_reuses_native_schema_and_restores_factory[body-error-close]",
+       "kind": "failed",
+       "fingerprint": "918c49355dd7f6d99bad17d9fa5a427c2f866950cecf3c776bafba545f339a63",
+       "lines": [
+        "E   assert 3 == 1"
+       ]
+      }
+     ],
+     "skips": {},
+     "skip_ids": {}
+    }
+   }
+  }
+ },
+ "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\DIAG-P7-ACCOUNT4-REUSE-MUTANT-9B62A84-B-20261125.json",
+ "receipt_record": {
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P7-ACCOUNT4-REUSE-MUTANT-9B62A84-B-20261125",
+  "label": "DIAG-P7-ACCOUNT4-REUSE-MUTANT-9B62A84-B-20261125",
+  "command": [
+   "scripts/linux_gate.py",
+   "pytest",
+   "--leg",
+   "B",
+   "--label",
+   "DIAG-P7-ACCOUNT4-REUSE-MUTANT-9B62A84-B-20261125",
+   "--",
+   "--durations=3",
+   "tests/unit/brain/test_account_registry_reuse_control.py"
+  ],
+  "before": {
+   "utc": "2026-11-25T00:45:48Z",
+   "head": "9b62a84647c5a840d62587532236ef84d1a682e9",
+   "tree": "e3d755e1c8bed63daf039480118db9f8075ca62a",
+   "detached": true,
+   "status_porcelain": [],
+   "tracked_files": 2869,
+   "tracked_index_sha256": "461b7b69c0c9649a2dc2cb9017d1c7536596ca50ec1fde487270044fd697285a"
+  },
+  "after": {
+   "utc": "2026-11-25T00:47:40Z",
+   "head": "9b62a84647c5a840d62587532236ef84d1a682e9",
+   "tree": "e3d755e1c8bed63daf039480118db9f8075ca62a",
+   "detached": true,
+   "status_porcelain": [],
+   "tracked_files": 2869,
+   "tracked_index_sha256": "461b7b69c0c9649a2dc2cb9017d1c7536596ca50ec1fde487270044fd697285a"
+  },
+  "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+  "state": "TERMINAL",
+  "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+  "exit": 1,
+  "result_lines": [
+   "RED DIAG-P7-ACCOUNT4-REUSE-MUTANT-9B62A84-B-20261125: pytest-B: 4 finding(s)"
+  ],
+  "worktree_lock": "locked",
+  "child_pid": 90372
+ },
+ "pytest_duration_lines": [
+  "0.37s call     tests/unit/brain/test_account_registry_reuse_control.py::test_account_owners_reuses_native_schema_and_restores_factory[body-error-close]",
+  "0.36s call     tests/unit/brain/test_account_registry_reuse_control.py::test_account_owners_reuses_native_schema_and_restores_factory[normal-close]"
+ ],
+ "raw_pytest_log_sha256": "28e326c3dbfbdaa9adb0712416a0498270f0e7fcecfbfb8cf62b6b469e9f071f",
+ "intended_failure": "both calls: line90 post-cleanup assert constructions == 1 observed 3 == 1",
+ "original_pytest_exit": 1,
+ "after": {
+  "utc": "2026-11-25T00:47:41Z",
+  "head": "9b62a84647c5a840d62587532236ef84d1a682e9",
+  "tree": "e3d755e1c8bed63daf039480118db9f8075ca62a",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2869,
+  "tracked_index_sha256": "461b7b69c0c9649a2dc2cb9017d1c7536596ca50ec1fde487270044fd697285a"
+ },
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

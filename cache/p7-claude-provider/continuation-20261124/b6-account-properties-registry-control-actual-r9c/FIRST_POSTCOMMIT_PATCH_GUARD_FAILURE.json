@@ -1,0 +1,21 @@
+{
+  "first_guard_failure": "post-commit generated patch bytes differ from prepared patch, after actual source hashes/control and clean remote checks passed; no runtime launched",
+  "head": "9b62a84647c5a840d62587532236ef84d1a682e9",
+  "actual_patch_sha256": "9483605f5a428e224f7aa7868642dd5771a5c98203d0fc2806e487b1c74e97f7",
+  "prepared_patch_sha256": "81876b7227bc57aef14ea7b2cd37e231a85260a949acfdfd1a099df2683d2d97",
+  "actual_bytes": 671,
+  "prepared_bytes": 651,
+  "diff": [
+    "--- prepared\n",
+    "+++ actual\n",
+    "@@ -2,7 +2,7 @@\n",
+    " index 47fefa215cc750ed20475e5026abf3bee1c36df7..8345e6131ded3e2fbe2868df2ad25b2c3e002f25 100644",
+    " --- a/tests/unit/brain/test_account_properties.py",
+    " +++ b/tests/unit/brain/test_account_properties.py",
+    "-@@ -59,7 +59,7 @@",
+    "+@@ -59,7 +59,7 @@ def account_owners(",
+    "      base = build_settings(valid_bootstrap(), registry=registry)",
+    "  ",
+    "      def actual_registry() -> Registry:"
+  ]
+}

@@ -1,0 +1,1635 @@
+diff --git a/scripts/linux_gate.py b/scripts/linux_gate.py
+index f1fd1e7a0dec897ef5261787f73d2b615756b7c2..03814e7c275d4bc3f92824f9a0212fab428b4c95 100644
+--- a/scripts/linux_gate.py
++++ b/scripts/linux_gate.py
+@@ -615,6 +615,7 @@ _BRAIN_COMPOSED_REQUIRED_SOURCE: Final = frozenset(
+         "tests/unit/deploy/brain_special_process.py",
+         "tests/unit/deploy/brain_special_status.py",
+         "tests/unit/deploy/brain_credential_audit.py",
++        "tests/unit/deploy/brain_process_controls.py",
+         "tests/unit/deploy/brain_signin_controls.py",
+         "tests/unit/brain/fakecli/fake_signin.py",
+         "tests/fixtures/brain/claude_cli/login/l01-paste-code-screen.json",
+@@ -10270,6 +10271,7 @@ def _brain_composed_image_exit_refused(  # noqa: PLR0911 -- Actual STATUS/Core c
+             "S19": {"CANCELLED"},
+             "S20": {"RSS_LIMIT"},
+             "S21": {"CANCELLED"},
++            "CONTROL_STDERR_10MIB": {"CANCELLED", "EXITED"},
+         }.get(scenario, {"EXITED"})
+     ):
+         return True
+@@ -11315,6 +11317,466 @@ def brain_signin_ttl_native_findings(
+     return failure if len(identities) != _B6_TTL_DISTINCT_PIDS else []
+ 
+ 
++_B6_PROCESS_IDS: Final = ("CONTROL_GRANDCHILD_SURVIVOR", "CONTROL_STDERR_10MIB")
++_B6_STDERR_CAP: Final = 256 * 1024
++_B6_STDERR_ATTEMPT: Final = 10 * 1024 * 1024
++_B6_STDERR_SHA: Final = hashlib.sha256(b"x" * _B6_STDERR_CAP).hexdigest()
++_B6_TERM_GRACE_NS: Final = 5_000_000_000
++_B6_PROCESS_UID: Final = 1101
++_B6_PIDFD_SIGNALS: Final = (15, 9)
++_B6_OUTPUT_SEALS: Final = 15
++
++
++def _b6_proc_identity_refused(value: object, pid: int, root_pid: int) -> bool:
++    if type(value) is not dict or set(value) != {
++        "pid",
++        "start_ticks",
++        "parent_pid",
++        "pgid",
++        "sid",
++        "uid",
++        "sig_ign",
++        "started_mono_ns",
++        "finished_mono_ns",
++    }:
++        return True
++    return bool(
++        any(
++            type(value[name]) is not int or value[name] <= 0
++            for name in (
++                "pid",
++                "start_ticks",
++                "parent_pid",
++                "pgid",
++                "sid",
++                "started_mono_ns",
++                "finished_mono_ns",
++            )
++        )
++        or value["pid"] != pid
++        or value["pgid"] != pid
++        or value["sid"] != pid
++        or value["parent_pid"] != root_pid
++        or value["uid"] != [_B6_PROCESS_UID] * 4
++        or type(value["sig_ign"]) is not int
++        or value["sig_ign"] < 0
++        or value["finished_mono_ns"] < value["started_mono_ns"]
++    )
++
++
++def _b6_kernel_process_refused(value: object, case: Mapping[str, Any], root_pid: int) -> bool:  # noqa: C901, PLR0911, PLR0912 -- Actual process, signal, pidfd and original reap/sweep evidence.
++    required = {
++        "cell",
++        "root_pid",
++        "leader",
++        "leader_exit",
++        "group_signals",
++        "observer_pidfds_closed",
++        "leader_pidfd_ready_before_monitor",
++    }
++    grandchild = case["scenario"] == _B6_PROCESS_IDS[0]
++    required |= (
++        {
++            "orphan",
++            "reap",
++            "sweep",
++            "orphan_pidfd_ready_before_sweep",
++            "orphan_signals",
++            "final_absence",
++        }
++        if grandchild
++        else {"term_to_kill_ns", "original_term_grace_ns"}
++    )
++    if (
++        type(value) is not dict
++        or set(value) != required
++        or value["cell"] != case["scenario"]
++        or value["root_pid"] != root_pid
++        or value["observer_pidfds_closed"] is not True
++        or type(value["leader_pidfd_ready_before_monitor"]) is not bool
++    ):
++        return True
++    pid = case["observation"]["pid"]
++    if _b6_proc_identity_refused(value["leader"], pid, root_pid):
++        return True
++    ended = value["leader_exit"]
++    if (
++        type(ended) is not dict
++        or set(ended) != {"reason", "wait_status", "pidfd_ready", "read_mono_ns"}
++        or ended["reason"] != case["image_exit"]["reason"]
++        or type(ended["wait_status"]) is not int
++        or ended["wait_status"] != case["image_exit"]["wait_status"]
++        or ended["pidfd_ready"] is not True
++        or type(ended["read_mono_ns"]) is not int
++        or ended["read_mono_ns"] < value["leader"]["finished_mono_ns"]
++    ):
++        return True
++    signals = value["group_signals"]
++    if type(signals) is not list or len(signals) != len(_B6_PIDFD_SIGNALS):
++        return True
++    previous = value["leader"]["finished_mono_ns"]
++    for row, expected in zip(signals, _B6_PIDFD_SIGNALS, strict=True):
++        if (
++            type(row) is not dict
++            or set(row)
++            != {
++                "signal",
++                "identity",
++                "started_mono_ns",
++                "completed_mono_ns",
++                "original_call_returned",
++            }
++            or type(row["signal"]) is not int
++            or row["signal"] != expected
++            or row["original_call_returned"] is not True
++            or _b6_proc_identity_refused(row["identity"], pid, root_pid)
++        ):
++            return True
++        if (
++            row["identity"]["start_ticks"] != value["leader"]["start_ticks"]
++            or any(type(row[name]) is not int for name in ("started_mono_ns", "completed_mono_ns"))
++            or not previous
++            <= row["started_mono_ns"]
++            <= row["identity"]["started_mono_ns"]
++            <= row["identity"]["finished_mono_ns"]
++            <= row["completed_mono_ns"]
++            <= ended["read_mono_ns"]
++        ):
++            return True
++        previous = row["completed_mono_ns"]
++    if not grandchild:
++        elapsed = signals[1]["started_mono_ns"] - signals[0]["completed_mono_ns"]
++        return (
++            type(value["term_to_kill_ns"]) is not int
++            or value["term_to_kill_ns"] != elapsed
++            or elapsed < _B6_TERM_GRACE_NS
++            or type(value["original_term_grace_ns"]) is not int
++            or value["original_term_grace_ns"] != _B6_TERM_GRACE_NS
++            or value["leader_pidfd_ready_before_monitor"] is not False
++            or not signals[0]["identity"]["sig_ign"] & (1 << (_B6_PIDFD_SIGNALS[0] - 1))
++            or ended["wait_status"] != _B6_PIDFD_SIGNALS[1]
++        )
++    orphan = value["orphan"]
++    if (
++        type(orphan) is not dict
++        or type(orphan.get("pid")) is not int
++        or orphan["pid"] == pid
++        or _b6_proc_identity_refused(orphan, orphan["pid"], root_pid)
++        or value["orphan_pidfd_ready_before_sweep"] is not False
++        or ended["reason"] != "EXITED"
++        or ended["wait_status"] != 0
++        or orphan["started_mono_ns"] < ended["read_mono_ns"]
++    ):
++        return True
++    reap = value["reap"]
++    if (
++        type(reap) is not dict
++        or set(reap)
++        != {
++            "producer",
++            "before",
++            "started_mono_ns",
++            "finished_mono_ns",
++            "proc_absence",
++            "pidfd_ready_after",
++            "wait_status",
++            "wait_status_observation",
++        }
++        or reap["producer"] not in {"_reap_uid", "_kill_uid"}
++        or reap["proc_absence"] != "ENOENT_OR_ESRCH"
++        or reap["pidfd_ready_after"] is not True
++        or reap["wait_status"] is not None
++        or reap["wait_status_observation"] != "NOT_RETURNED_BY_ORIGINAL_REAP_API"
++        or _b6_proc_identity_refused(reap["before"], orphan["pid"], root_pid)
++    ):
++        return True
++    if (
++        reap["before"]["start_ticks"] != orphan["start_ticks"]
++        or any(type(reap[name]) is not int for name in ("started_mono_ns", "finished_mono_ns"))
++        or not orphan["finished_mono_ns"]
++        <= reap["started_mono_ns"]
++        <= reap["before"]["started_mono_ns"]
++        <= reap["before"]["finished_mono_ns"]
++        <= reap["finished_mono_ns"]
++    ):
++        return True
++    orphan_signals = value["orphan_signals"]
++    if type(orphan_signals) is not list or not 0 < len(orphan_signals) <= len(_B6_PIDFD_SIGNALS):
++        return True
++    for index, row in enumerate(orphan_signals):
++        if (
++            type(row) is not dict
++            or set(row)
++            != {
++                "pid",
++                "uid",
++                "start_ticks",
++                "signal",
++                "started_mono_ns",
++                "completed_mono_ns",
++                "original_signal_returned",
++            }
++            or any(
++                type(row[name]) is not int
++                for name in (
++                    "pid",
++                    "uid",
++                    "start_ticks",
++                    "signal",
++                    "started_mono_ns",
++                    "completed_mono_ns",
++                )
++            )
++            or row["pid"] != orphan["pid"]
++            or row["uid"] != _B6_PROCESS_UID
++            or row["start_ticks"] != orphan["start_ticks"]
++            or row["signal"] != _B6_PIDFD_SIGNALS[index]
++            or row["original_signal_returned"] is not True
++            or not orphan["finished_mono_ns"]
++            <= row["started_mono_ns"]
++            <= row["completed_mono_ns"]
++            <= reap["finished_mono_ns"]
++        ):
++            return True
++    final_absence = value["final_absence"]
++    if (
++        type(final_absence) is not dict
++        or set(final_absence) != {"pid", "state", "started_mono_ns", "finished_mono_ns"}
++        or type(final_absence["pid"]) is not int
++        or final_absence["pid"] != orphan["pid"]
++        or final_absence["state"] != "ABSENT_ENOENT_OR_ESRCH"
++        or any(
++            type(final_absence[name]) is not int for name in ("started_mono_ns", "finished_mono_ns")
++        )
++        or not reap["finished_mono_ns"]
++        <= final_absence["started_mono_ns"]
++        <= final_absence["finished_mono_ns"]
++    ):
++        return True
++    sweep = value["sweep"]
++    return bool(
++        type(sweep) is not dict
++        or set(sweep)
++        != {
++            "started_mono_ns",
++            "finished_mono_ns",
++            "original_sweep_returned",
++            "uid_absence_confirmed",
++            "proc_absence",
++            "pidfd_ready_after",
++        }
++        or sweep["original_sweep_returned"] is not True
++        or sweep["uid_absence_confirmed"] is not True
++        or sweep["pidfd_ready_after"] is not True
++        or sweep["proc_absence"] != "ENOENT_OR_ESRCH"
++        or any(type(sweep[name]) is not int for name in ("started_mono_ns", "finished_mono_ns"))
++        or not ended["read_mono_ns"]
++        <= sweep["started_mono_ns"]
++        <= orphan["started_mono_ns"]
++        <= reap["finished_mono_ns"]
++        <= sweep["finished_mono_ns"]
++    )
++
++
++def _b6_sealed_refused(value: object, pid: int, uid: int) -> bool:
++    if type(value) is not dict or set(value) != {
++        "dev",
++        "ino",
++        "bytes",
++        "flags",
++        "seals",
++        "reader_pid",
++        "reader_uid",
++        "started_mono_ns",
++        "finished_mono_ns",
++    }:
++        return True
++    return bool(
++        any(type(item) is not int or item < 0 for item in value.values())
++        or value["ino"] <= 0
++        or value["bytes"] != _B6_STDERR_CAP
++        or value["flags"] & 3 != 0
++        or value["seals"] & _B6_OUTPUT_SEALS != _B6_OUTPUT_SEALS
++        or value["reader_pid"] != pid
++        or value["reader_uid"] != uid
++        or not 0 < value["started_mono_ns"] <= value["finished_mono_ns"]
++    )
++
++
++def _b6_stderr_control_refused(value: object, case: Mapping[str, Any]) -> bool:  # noqa: PLR0911 -- Real drain/cap, encoded output, memfd and original receiver facts.
++    if (
++        type(value) is not dict
++        or set(value)
++        != {
++            "configured_attempt_bytes",
++            "writer_total_bytes",
++            "writer_completion",
++            "attestd",
++            "runner_sealed_read",
++        }
++        or type(value["configured_attempt_bytes"]) is not int
++        or value["configured_attempt_bytes"] != _B6_STDERR_ATTEMPT
++        or value["writer_total_bytes"] is not None
++        or value["writer_completion"] != "UNOBSERVED_NOT_CLAIMED"
++    ):
++        return True
++    producer = value["attestd"]
++    if type(producer) is not dict or set(producer) != {"drain", "call_output"}:
++        return True
++    drained = producer["drain"]
++    if (
++        type(drained) is not dict
++        or set(drained)
++        != {
++            "actual_stderr_buffer_max",
++            "actual_stdout_buffer_max",
++            "both_pipe_buffers_owned",
++            "output_limit_observed",
++            "callbacks",
++            "started_mono_ns",
++            "finished_mono_ns",
++        }
++        or any(
++            type(drained[name]) is not int
++            for name in (
++                "actual_stderr_buffer_max",
++                "actual_stdout_buffer_max",
++                "callbacks",
++                "started_mono_ns",
++                "finished_mono_ns",
++            )
++        )
++        or drained["actual_stderr_buffer_max"] != _B6_STDERR_CAP + 1
++        or drained["actual_stdout_buffer_max"] != 0
++        or drained["callbacks"] <= 0
++        or drained["both_pipe_buffers_owned"] is not True
++        or drained["output_limit_observed"] is not True
++        or not 0 < drained["started_mono_ns"] <= drained["finished_mono_ns"]
++        or drained["finished_mono_ns"] - drained["started_mono_ns"]
++        > _BRAIN_COMPOSED_FUNCTIONAL_WAIT_NS
++    ):
++        return True
++    output, received = producer["call_output"], value["runner_sealed_read"]
++    if (
++        type(output) is not dict
++        or set(output)
++        != {
++            "result_type",
++            "stop",
++            "stdout_bytes",
++            "stdout_sha256",
++            "stderr_bytes",
++            "stderr_sha256",
++            "exit_code",
++            "signal",
++            "sealed",
++        }
++        or output["result_type"] != "CallOutput"
++        or output["stop"] != "OUTPUT_LIMIT"
++        or type(output["stdout_bytes"]) is not int
++        or output["stdout_bytes"] != 0
++        or output["stdout_sha256"] != hashlib.sha256(b"").hexdigest()
++        or type(output["stderr_bytes"]) is not int
++        or output["stderr_bytes"] != _B6_STDERR_CAP
++        or output["stderr_sha256"] != _B6_STDERR_SHA
++        or (output["exit_code"], output["signal"])
++        != (case["runner"]["exit_code"], case["runner"]["signal"])
++    ):
++        return True
++    if (
++        type(received) is not dict
++        or set(received)
++        != {
++            "stdout_bytes",
++            "stderr_bytes",
++            "stderr_sha256",
++            "sealed",
++            "original_read_sealed_returned",
++        }
++        or received["original_read_sealed_returned"] is not True
++        or any(
++            received[name] != output[name] or type(received[name]) is not type(output[name])
++            for name in ("stdout_bytes", "stderr_bytes", "stderr_sha256")
++        )
++    ):
++        return True
++    if any(
++        type(output[name]) is not type(case["runner"][name]) for name in ("exit_code", "signal")
++    ):
++        return True
++    if _b6_sealed_refused(output["sealed"], case["workers"][0]["pid"], 1120) or _b6_sealed_refused(
++        received["sealed"], case["workers"][1]["pid"], 1131
++    ):
++        return True
++    return (
++        any(
++            output["sealed"][name] != received["sealed"][name]
++            for name in ("dev", "ino", "bytes", "flags", "seals")
++        )
++        or case["runner"]["stderr_sha256"] != _B6_STDERR_SHA
++    )
++
++
++def _b6_process_control_refused(case: object, control_id: str, root_pid: int) -> bool:  # noqa: PLR0911 -- Original pipeline with explicit added control scope and corpus identity.
++    required = {
++        "scenario",
++        "control_id",
++        "fixture_scenario",
++        "runner",
++        "workers",
++        "credential_audit",
++        "security",
++        "image_exit",
++        "observation",
++    }
++    required.add("grandchild_cleanup" if control_id == _B6_PROCESS_IDS[0] else "stderr_flood")
++    if (
++        type(case) is not dict
++        or set(case) != required
++        or case["scenario"] != control_id
++        or case["control_id"] != control_id
++        or case["fixture_scenario"] != "S01"
++    ):
++        return True
++    workers = case["workers"]
++    if (
++        type(workers) is not list
++        or len(workers) != len(_B6_PIDFD_SIGNALS)
++        or any(
++            _brain_composed_worker_refused(child, role, uid)
++            for child, (role, uid) in zip(
++                workers, (("attestd", 1120), ("runner", 1131)), strict=True
++            )
++        )
++    ):
++        return True
++    if (
++        _brain_composed_observation_refused(case["observation"])
++        or _b6_credential_audit_refused(case, root_pid)
++        or _brain_composed_security_refused(case, root_pid)
++    ):
++        return True
++    runner = case["runner"]
++    if type(runner) is not dict:
++        return True
++    if control_id == _B6_PROCESS_IDS[0]:
++        return (
++            _brain_composed_runner_refused(runner, "S01")
++            or _brain_composed_image_exit_refused(case["image_exit"], runner, control_id)
++            or _b6_kernel_process_refused(case["grandchild_cleanup"], case, root_pid)
++        )
++    # S21 supplies the independent OUTPUT_LIMIT expectation, not a relabelled capture.
++    if (
++        "stderr_sha256" not in runner
++        or _brain_composed_runner_refused(
++            {key: item for key, item in runner.items() if key != "stderr_sha256"}, "S21"
++        )
++        or _brain_composed_image_exit_refused(case["image_exit"], runner, control_id)
++    ):
++        return True
++    return _b6_stderr_control_refused(case["stderr_flood"], case)
++
++
+ def brain_composed_native_findings(  # noqa: C901, PLR0911, PLR0912, PLR0915 -- Fail closed on each finite external receipt relation.
+     result: Mapping[str, Any], inputs: Mapping[str, Any], run: str
+ ) -> list[str]:
+@@ -11352,7 +11814,7 @@ def brain_composed_native_findings(  # noqa: C901, PLR0911, PLR0912, PLR0915 --
+         if scenario == "S19":
+             required.add("core_cancel")
+         if scenario == "S20":
+-            required.add("resource_preflight")
++            required |= {"resource_preflight", "term_escalation"}
+         if set(case) != required:
+             return failure
+         if scenario in {"S11", "S25"}:
+@@ -11410,6 +11872,10 @@ def brain_composed_native_findings(  # noqa: C901, PLR0911, PLR0912, PLR0915 --
+             case["core_cancel"], case["runner"], children, case["observation"]
+         ):
+             return failure
++        if scenario == "S20" and _b6_kernel_process_refused(
++            case["term_escalation"], case, report["root_pid"]
++        ):
++            return failure
+         if scenario == "S20" and _brain_composed_memory_refused(case["resource_preflight"]):
+             return failure
+         if _b6_credential_audit_refused(case, report["root_pid"]):
+@@ -11432,6 +11898,16 @@ def brain_composed_native_findings(  # noqa: C901, PLR0911, PLR0912, PLR0915 --
+         or report["root_pid"] in cli_pids | worker_pids | failed_exec_pids
+     ):
+         return failure
++    process_rows = report.get("process_controls")
++    if (
++        type(process_rows) is not list
++        or len(process_rows) != len(_B6_PROCESS_IDS)
++        or any(
++            _b6_process_control_refused(case, control_id, report["root_pid"])
++            for case, control_id in zip(process_rows, _B6_PROCESS_IDS, strict=True)
++        )
++    ):
++        return failure
+     signin_cases = report.get("signin_cases")
+     if (
+         type(signin_cases) is not list
+@@ -11446,7 +11922,9 @@ def brain_composed_native_findings(  # noqa: C901, PLR0911, PLR0912, PLR0915 --
+     if not _trade_portal_control_module().valid_data_window(window):
+         return failure
+     expected = {
+-        "format": "linux-gate.root-control.brain-b6-composed.v4",
++        "format": "linux-gate.root-control.brain-b6-composed.v5",
++        "process_control_ids": list(_B6_PROCESS_IDS),
++        "process_controls": process_rows,
+         "signin_scenarios": list(_B6_SIGNIN_SCENARIOS),
+         "signin_cases": signin_cases,
+         "case": BRAIN_COMPOSED_NATIVE_CASE,
+diff --git a/scripts/linux_si9_root_control.py b/scripts/linux_si9_root_control.py
+index 157e88b5994f51253befc9f2909f455318c3a056..11cce8cd308dadafbe65237503e0eee1df1107fc 100644
+--- a/scripts/linux_si9_root_control.py
++++ b/scripts/linux_si9_root_control.py
+@@ -5095,9 +5095,10 @@ B6_CASE = "brain-b6-composed"
+ B6_TTL_CASE = "brain-b6-signin-ttl"
+ B6_TTL_FORMAT = "linux-gate.root-control.brain-b6-signin-ttl.v1"
+ B6_TTL_ROOT_SECONDS = 1200
+-B6_FORMAT = "linux-gate.root-control.brain-b6-composed.v4"
++B6_FORMAT = "linux-gate.root-control.brain-b6-composed.v5"
+ 
+ B6_SIGNIN_SCENARIOS = ("SIGNIN_SUCCESS", "SIGNIN_DEVICE", "SIGNIN_PHISH", "SIGNIN_PASSWORD")
++B6_PROCESS_CONTROLS = ("CONTROL_GRANDCHILD_SURVIVOR", "CONTROL_STDERR_10MIB")
+ B6_SCENARIOS = (
+     "S01",
+     "S02",
+@@ -5129,7 +5130,7 @@ B6_SCENARIOS = (
+ B6_PREFIXES = ("/run/brain", "/data/bin", "/home/ai")
+ B6_UIDS = frozenset({1000, 1001, 1101, 1120, 1131})
+ B6_FIXTURE = "tests/unit/deploy/test_brain_spawn_helper.py"
+-B6_FIXTURE_SHA256 = "f05add8e928534a1fa76c2062022384e970beffefb9cc213968734e746b18e62"
++B6_FIXTURE_SHA256 = "e49923fa66b0b7c1c6753b9ed2a4d3fb68a796f6991fae7aeb346d37e25df490"
+ B6_WHEELS = {
+     "annotated_types-0.8.0-py3-none-any.whl": (
+         "f072f4d804ea359e4eaf198b1af7a8b0943881a87f31bb764f8bf219bb9419e0"
+@@ -5190,6 +5191,7 @@ def _b6_export(source: dict[str, bytes], packages: dict[str, bytes], timer: int)
+     tests = {
+         B6_FIXTURE,
+         "tests/unit/deploy/brain_credential_audit.py",
++        "tests/unit/deploy/brain_process_controls.py",
+         "tests/unit/deploy/brain_signin_controls.py",
+         "tests/unit/brain/fakecli/fake_signin.py",
+         "tests/fixtures/brain/claude_cli/login/l01-paste-code-screen.json",
+@@ -5292,6 +5294,7 @@ def _run_brain_composed_fixture(case: str) -> dict[str, Any]:  # noqa: C901, PLR
+     data = window = None
+     window_report = None
+     cases: list[dict[str, object]] = []
++    process_rows: list[dict[str, object]] = []
+     signin_cases: list[dict[str, object]] = []
+     module = None
+     source: dict[str, bytes] = {}
+@@ -5383,6 +5386,10 @@ def _run_brain_composed_fixture(case: str) -> dict[str, Any]:  # noqa: C901, PLR
+             _role_active(timer)
+             cases.append(module.native_composed_case(fixture, scenario))
+             _role_uid_preabsence(frozenset({1001, 1101, 1120, 1131}))
++        for control_id in B6_PROCESS_CONTROLS if case == B6_CASE else ():
++            _role_active(timer)
++            process_rows.append(module.native_composed_case(fixture, control_id))
++            _role_uid_preabsence(frozenset({1001, 1101, 1120, 1131}))
+         for scenario in signin_scenarios:
+             _role_active(timer)
+             signin_cases.append(module.native_composed_case(fixture, scenario))
+@@ -5477,6 +5484,9 @@ def _run_brain_composed_fixture(case: str) -> dict[str, Any]:  # noqa: C901, PLR
+         "phase_accepted": False,
+     }
+ 
++    if case == B6_CASE:
++        report["process_control_ids"] = list(B6_PROCESS_CONTROLS)
++        report["process_controls"] = process_rows
+     if case == B6_TTL_CASE:
+         report["ttl_contract"] = {
+             "ttl_ms": 900000,
+diff --git a/tests/unit/deploy/brain_credential_audit.py b/tests/unit/deploy/brain_credential_audit.py
+index 2ece96fe0ccbbd2d43d575aa5dddf0b471323082..0025385ad7e525c3379e71101d3174c557e9ce96 100644
+--- a/tests/unit/deploy/brain_credential_audit.py
++++ b/tests/unit/deploy/brain_credential_audit.py
+@@ -40,6 +40,8 @@ _CASES: Final = frozenset(
+         "SIGNIN_PHISH",
+         "SIGNIN_PASSWORD",
+         "SIGNIN_TTL",
++        "CONTROL_GRANDCHILD_SURVIVOR",
++        "CONTROL_STDERR_10MIB",
+     )
+ )
+ _active: CredentialAudit | None = None
+diff --git a/tests/unit/deploy/brain_process_controls.py b/tests/unit/deploy/brain_process_controls.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..776d6f50bdd2905877c524e6b6626a81107bad7d
+--- /dev/null
++++ b/tests/unit/deploy/brain_process_controls.py
+@@ -0,0 +1,512 @@
++# ruff: noqa: INP001
++"""Read-only/forwarding observations of existing B6 process-control producers.
++
++No observer kills/reaps a child, changes a deadline/cap, or grants authority.
++The generic fake and original IMAGE/attestd/runner operations remain the owners.
++"""
++
++from __future__ import annotations
++
++import fcntl
++import hashlib
++import os
++import select
++import signal
++import stat
++from pathlib import Path
++from typing import TYPE_CHECKING, Final, Self, cast
++
++from trader_domain.clock import SystemClock
++from trader_harness.supervisor import attest_output
++from trader_safebox.attestd import drain
++from trader_safebox.attestd.reply import OutputStop, decode_output
++
++if TYPE_CHECKING:
++    import socket
++    from collections.abc import Callable
++    from types import ModuleType, TracebackType
++
++    from deploy.router import brain_spawn_helper as helper
++
++GRANDCHILD: Final = "CONTROL_GRANDCHILD_SURVIVOR"
++STDERR: Final = "CONTROL_STDERR_10MIB"
++CONTROL_IDS: Final = (GRANDCHILD, STDERR)
++FLOOD_BYTES: Final = 10 * 1024 * 1024
++STDERR_CAP: Final = 256 * 1024
++STDERR_SHA256: Final = hashlib.sha256(b"x" * STDERR_CAP).hexdigest()
++_MAX_SIGNALS: Final = 8
++_READY_METHOD: Final = "ready"
++_SEALS: Final = 15  # F_SEAL_SEAL|F_SEAL_SHRINK|F_SEAL_GROW|F_SEAL_WRITE on Linux.
++
++
++def _identity(pid: int, clock: SystemClock) -> dict[str, object] | None:
++    """Only ENOENT/ESRCH means absence. Other proc failures propagate/refuse."""
++    before = clock.monotonic_ns()
++    try:
++        fields = Path(f"/proc/{pid}/stat").read_bytes().rsplit(b")", 1)[1].split()
++        rows = Path(f"/proc/{pid}/status").read_bytes().splitlines()
++    except (FileNotFoundError, ProcessLookupError):
++        return None
++    uid = next(row.split()[1:] for row in rows if row.startswith(b"Uid:"))
++    ignored = next(row.split()[1] for row in rows if row.startswith(b"SigIgn:"))
++    return {
++        "pid": pid,
++        "start_ticks": int(fields[19]),
++        "parent_pid": int(fields[1]),
++        "pgid": int(fields[2]),
++        "sid": int(fields[3]),
++        "uid": [int(item) for item in uid],
++        "sig_ign": int(ignored, 16),
++        "started_mono_ns": before,
++        "finished_mono_ns": clock.monotonic_ns(),
++    }
++
++
++class RootProcessObservation:
++    """Forward only the original helper calls; retain real process/pidfd facts."""
++
++    def __init__(self, kernel: ModuleType, cell: str) -> None:
++        assert cell in {GRANDCHILD, "S20"}
++        assert os.getresuid() == (0, 0, 0)
++        self.kernel, self.cell, self.clock = kernel, cell, SystemClock()
++        self.originals = {
++            name: getattr(kernel, name)
++            for name in (
++                "_monitor",
++                "_kill_group",
++                "_sweep_orphans",
++                "_reap_uid",
++                "_kill_uid",
++                "_signal_orphan",
++            )
++        }
++        self.monitor = cast(
++            "Callable[[helper._Child, socket.socket, helper.ClockPort], helper.Exit]",
++            kernel._monitor,
++        )
++        self.kill_group = cast("Callable[[int, signal.Signals], None]", kernel._kill_group)
++        self.sweep = cast("Callable[[int, helper.ClockPort], None]", kernel._sweep_orphans)
++        self.reap = cast("Callable[[int], None]", kernel._reap_uid)
++        self.kill_uid = cast("Callable[[int], None]", kernel._kill_uid)
++        self.signal_orphan = cast(
++            "Callable[[int, int, int, signal.Signals], bool]", kernel._signal_orphan
++        )
++        self.orphan_signals: list[dict[str, object]] = []
++        self.leader: dict[str, object] | None = None
++        self.leader_exit: dict[str, object] | None = None
++        self.signals: list[dict[str, object]] = []
++        self.orphan: dict[str, object] | None = None
++        self.orphan_fd = -1
++        self.leader_fd = -1
++        self.reap_witness: dict[str, object] | None = None
++        self.sweep_witness: dict[str, object] | None = None
++        self.final_absence: dict[str, object] | None = None
++        self.closed = False
++        self.leader_ready: bool | None = None
++        self.orphan_ready: bool | None = None
++
++    def __enter__(self) -> Self:
++        try:
++            for name, value in (
++                ("_monitor", self._monitor),
++                ("_kill_group", self._kill_group),
++                ("_sweep_orphans", self._sweep),
++                ("_reap_uid", self._reap),
++                ("_kill_uid", self._kill_uid),
++                ("_signal_orphan", self._signal_orphan),
++            ):
++                setattr(self.kernel, name, value)
++        except BaseException:
++            for name, original in self.originals.items():
++                setattr(self.kernel, name, original)
++            raise
++        return self
++
++    def __exit__(
++        self,
++        _kind: type[BaseException] | None,
++        primary: BaseException | None,
++        _traceback: TracebackType | None,
++    ) -> None:
++        failures: list[BaseException] = []
++        for name, original in self.originals.items():
++            try:
++                setattr(self.kernel, name, original)
++            except BaseException as error:  # noqa: BLE001 -- Restore each original call independently.
++                failures.append(error)
++        descriptors, self.leader_fd, self.orphan_fd = (self.leader_fd, self.orphan_fd), -1, -1
++        for descriptor in descriptors:
++            if descriptor >= 0:
++                try:
++                    os.close(descriptor)
++                except OSError as error:
++                    failures.append(error)
++        self.closed = not failures
++        if failures:
++            cleanup = BaseExceptionGroup("process observer descriptor retirement", failures)
++            if primary is not None:
++                raise primary from cleanup
++            raise cleanup
++
++    def _monitor(
++        self, child: helper._Child, connection: socket.socket, clock: helper.ClockPort
++    ) -> helper.Exit:
++        # Acquired inside the original owned lifetime, never before its try/finally.
++        self.leader = _identity(child.pid, self.clock)
++        assert self.leader is not None
++        assert self.leader["uid"] == [1101] * 4
++        descriptor = -1
++        try:
++            descriptor = os.pidfd_open(child.pid, 0)
++            self.leader_ready = bool(select.select([descriptor], [], [], 0)[0])
++            if self.cell == "S20":
++                assert not self.leader_ready
++            again = _identity(child.pid, self.clock)
++            assert again is not None
++            assert again["start_ticks"] == self.leader["start_ticks"]
++            self.leader_fd, descriptor = descriptor, -1
++        finally:
++            if descriptor >= 0:
++                os.close(descriptor)
++        value = self.monitor(child, connection, clock)
++        self.leader_exit = {
++            "reason": value.reason,
++            "wait_status": child.wait_status,
++            "pidfd_ready": bool(select.select([self.leader_fd], [], [], 0)[0]),
++            "read_mono_ns": self.clock.monotonic_ns(),
++        }
++        return value
++
++    def _kill_group(self, pid: int, kind: signal.Signals) -> None:
++        before: dict[str, object] | None = None
++        started = self.clock.monotonic_ns()
++        try:
++            before = _identity(pid, self.clock)
++        finally:
++            # Observation refusal cannot bypass the original TERM/KILL operation.
++            self.kill_group(pid, kind)
++        completed = self.clock.monotonic_ns()
++        self.signals.append(
++            {
++                "signal": int(kind),
++                "identity": before,
++                "started_mono_ns": started,
++                "completed_mono_ns": completed,
++                "original_call_returned": True,
++            }
++        )
++        assert len(self.signals) <= _MAX_SIGNALS
++
++    def _capture_orphan(self, uid: int) -> None:
++        assert self.leader is not None
++        assert self.leader_exit is not None
++        assert self.leader_exit["reason"] == "EXITED"
++        assert self.leader_exit["wait_status"] == 0
++        assert _identity(cast("int", self.leader["pid"]), self.clock) is None
++        survivors = self.kernel._orphans(uid)
++        assert len(survivors) == 1
++        pid, birth = survivors[0]
++        observed = _identity(pid, self.clock)
++        assert observed is not None
++        assert observed["start_ticks"] == birth
++        assert observed["uid"] == [1101] * 4
++        assert observed["parent_pid"] == os.getpid()
++        assert observed["pid"] == observed["pgid"] == observed["sid"]
++        descriptor = -1
++        try:
++            descriptor = os.pidfd_open(pid, 0)
++            self.orphan_ready = bool(select.select([descriptor], [], [], 0)[0])
++            assert not self.orphan_ready
++            again = _identity(pid, self.clock)
++            assert again is not None
++            assert again["start_ticks"] == birth
++            self.orphan, self.orphan_fd, descriptor = observed, descriptor, -1
++        finally:
++            if descriptor >= 0:
++                os.close(descriptor)
++
++    def _sweep(self, uid: int, clock: helper.ClockPort) -> None:
++        if self.cell != GRANDCHILD or self.leader_exit is None:
++            self.sweep(uid, clock)
++            return
++        started = self.clock.monotonic_ns()
++        try:
++            self._capture_orphan(uid)
++        finally:
++            # Even failed observer construction must retain actual owned cleanup.
++            self.sweep(uid, clock)
++        assert self.orphan is not None
++        after = _identity(cast("int", self.orphan["pid"]), self.clock)
++        assert after is None
++        assert not self.kernel._orphans(uid)
++        ready = bool(select.select([self.orphan_fd], [], [], 0)[0])
++        assert ready
++        assert self.reap_witness is not None
++        self.sweep_witness = {
++            "started_mono_ns": started,
++            "finished_mono_ns": self.clock.monotonic_ns(),
++            "original_sweep_returned": True,
++            "uid_absence_confirmed": True,
++            "proc_absence": "ENOENT_OR_ESRCH",
++            "pidfd_ready_after": ready,
++        }
++
++    def _reap_call(self, uid: int, producer: str, original: Callable[[int], None]) -> None:
++        before = None
++        started = self.clock.monotonic_ns()
++        try:
++            try:
++                before = (
++                    None
++                    if self.orphan is None
++                    else _identity(cast("int", self.orphan["pid"]), self.clock)
++                )
++                if before is not None:
++                    assert self.orphan is not None
++                    assert before["start_ticks"] == self.orphan["start_ticks"]
++                    assert before["uid"] == [1101] * 4
++            finally:
++                original(uid)
++        finally:
++            if before is not None and self.orphan is not None:
++                after = _identity(cast("int", self.orphan["pid"]), self.clock)
++                if after is None:
++                    ready = bool(select.select([self.orphan_fd], [], [], 0)[0])
++                    assert ready
++                    self.reap_witness = {
++                        "producer": producer,
++                        "before": before,
++                        "finished_mono_ns": self.clock.monotonic_ns(),
++                        "started_mono_ns": started,
++                        "proc_absence": "ENOENT_OR_ESRCH",
++                        "pidfd_ready_after": ready,
++                        "wait_status": None,
++                        "wait_status_observation": "NOT_RETURNED_BY_ORIGINAL_REAP_API",
++                    }
++
++    def _signal_orphan(self, pid: int, uid: int, started: int, kind: signal.Signals) -> bool:
++        before = 0
++        try:
++            before = self.clock.monotonic_ns()
++        finally:
++            result = self.signal_orphan(pid, uid, started, kind)
++        after = self.clock.monotonic_ns()
++        if self.orphan is not None:
++            self.orphan_signals.append(
++                {
++                    "pid": pid,
++                    "uid": uid,
++                    "start_ticks": started,
++                    "signal": int(kind),
++                    "started_mono_ns": before,
++                    "completed_mono_ns": after,
++                    "original_signal_returned": result,
++                }
++            )
++            assert len(self.orphan_signals) <= len((signal.SIGTERM, signal.SIGKILL))
++        return result
++
++    def _reap(self, uid: int) -> None:
++        self._reap_call(uid, "_reap_uid", self.reap)
++
++    def _kill_uid(self, uid: int) -> None:
++        self._reap_call(uid, "_kill_uid", self.kill_uid)
++
++    def verify_final_orphan(self, observed: dict[str, object]) -> None:
++        assert self.cell == GRANDCHILD
++        pid = observed["pid"]
++        assert type(pid) is int
++        started = self.clock.monotonic_ns()
++        # A skipped helper sweep is detected by a real surviving process, before
++        # any assertion about whether an observer callback happened.
++        assert _identity(pid, self.clock) is None, "owned grandchild survived helper completion"
++        assert self.orphan is not None
++        assert self.orphan["pid"] == pid
++        assert self.orphan["sid"] == observed["sid"]
++        self.final_absence = {
++            "pid": pid,
++            "state": "ABSENT_ENOENT_OR_ESRCH",
++            "started_mono_ns": started,
++            "finished_mono_ns": self.clock.monotonic_ns(),
++        }
++
++    def report(self) -> dict[str, object]:
++        assert self.closed
++        assert self.leader is not None
++        assert self.leader_exit is not None
++        value: dict[str, object] = {
++            "cell": self.cell,
++            "root_pid": os.getpid(),
++            "leader": self.leader,
++            "leader_exit": self.leader_exit,
++            "group_signals": self.signals,
++            "observer_pidfds_closed": self.closed,
++            "leader_pidfd_ready_before_monitor": self.leader_ready,
++        }
++        if self.cell == GRANDCHILD:
++            assert self.orphan is not None
++            assert self.sweep_witness is not None
++            assert self.reap_witness is not None
++            assert self.final_absence is not None
++            assert self.orphan_signals
++            assert any(
++                row["signal"] == signal.SIGTERM and row["original_signal_returned"] is True
++                for row in self.orphan_signals
++            )
++            value.update(
++                orphan=self.orphan,
++                reap=self.reap_witness,
++                sweep=self.sweep_witness,
++                orphan_pidfd_ready_before_sweep=self.orphan_ready,
++                orphan_signals=self.orphan_signals,
++                final_absence=self.final_absence,
++            )
++        else:
++            term = next(item for item in self.signals if item["signal"] == signal.SIGTERM)
++            killed = next(item for item in self.signals if item["signal"] == signal.SIGKILL)
++            elapsed = cast("int", killed["started_mono_ns"]) - cast(
++                "int", term["completed_mono_ns"]
++            )
++            assert elapsed >= self.kernel.TERM_GRACE_NS
++            identity = term["identity"]
++            assert isinstance(identity, dict)
++            assert cast("int", identity["sig_ign"]) & (1 << (signal.SIGTERM - 1))
++            assert self.leader_exit["wait_status"] == signal.SIGKILL
++            value["term_to_kill_ns"] = elapsed
++            value["original_term_grace_ns"] = self.kernel.TERM_GRACE_NS
++        return value
++
++
++def _sealed(descriptor: int, clock: SystemClock) -> dict[str, object]:
++    started = clock.monotonic_ns()
++    info = os.fstat(descriptor)
++    flags = fcntl.fcntl(descriptor, fcntl.F_GETFL)
++    seals = fcntl.fcntl(descriptor, fcntl.F_GET_SEALS)
++    assert stat.S_ISREG(info.st_mode)
++    assert flags & os.O_ACCMODE == os.O_RDONLY
++    assert seals & _SEALS == _SEALS
++    return {
++        "dev": info.st_dev,
++        "ino": info.st_ino,
++        "bytes": info.st_size,
++        "flags": flags,
++        "seals": seals,
++        "reader_pid": os.getpid(),
++        "reader_uid": os.geteuid(),
++        "started_mono_ns": started,
++        "finished_mono_ns": clock.monotonic_ns(),
++    }
++
++
++class DrainObservation:
++    """Forward original event-loop callbacks and inspect only their actual buffers."""
++
++    def __init__(self) -> None:
++        assert os.getresuid() == (1120, 1120, 1120)
++        self.original = drain._PipePair.ready
++        self.clock = SystemClock()
++        self.stderr_max = self.stdout_max = self.callbacks = 0
++        self.both_owned = False
++        self.first_ns = self.last_ns = 0
++        self.cap_stop = False
++
++    def __enter__(self) -> Self:
++        observer = self
++
++        def ready(pair: drain._PipePair, descriptor: int) -> None:
++            before = observer.clock.monotonic_ns()
++            observer.both_owned |= set(pair.buffers) == {pair.stdout_fd, pair.stderr_fd}
++            observer.original(pair, descriptor)
++            observer.callbacks += 1
++            observer.first_ns = observer.first_ns or before
++            observer.last_ns = observer.clock.monotonic_ns()
++            observer.stderr_max = max(observer.stderr_max, len(pair.buffers[pair.stderr_fd]))
++            observer.stdout_max = max(observer.stdout_max, len(pair.buffers[pair.stdout_fd]))
++            observer.cap_stop |= pair.stop is OutputStop.OUTPUT_LIMIT
++
++        setattr(drain._PipePair, _READY_METHOD, ready)
++        return self
++
++    def __exit__(
++        self,
++        _kind: type[BaseException] | None,
++        _primary: BaseException | None,
++        _traceback: TracebackType | None,
++    ) -> None:
++        setattr(drain._PipePair, _READY_METHOD, self.original)
++
++    def report(self) -> dict[str, object]:
++        assert self.stderr_max == STDERR_CAP + 1
++        assert self.stdout_max == 0
++        assert self.cap_stop
++        assert self.both_owned
++        assert self.callbacks > 0
++        return {
++            "actual_stderr_buffer_max": self.stderr_max,
++            "actual_stdout_buffer_max": self.stdout_max,
++            "both_pipe_buffers_owned": self.both_owned,
++            "output_limit_observed": self.cap_stop,
++            "callbacks": self.callbacks,
++            "started_mono_ns": self.first_ns,
++            "finished_mono_ns": self.last_ns,
++        }
++
++
++def reply_observation(payload: bytes, descriptor: int) -> dict[str, object]:
++    assert os.getresuid() == (1120, 1120, 1120)
++    output = decode_output(payload)
++    assert output.stdout_bytes == 0
++    assert output.stderr_bytes == STDERR_CAP
++    assert output.stderr_sha256 == STDERR_SHA256
++    assert output.stop is OutputStop.OUTPUT_LIMIT
++    return {
++        "result_type": "CallOutput",
++        "stop": output.stop.value,
++        "stdout_bytes": output.stdout_bytes,
++        "stdout_sha256": output.stdout_sha256,
++        "stderr_bytes": output.stderr_bytes,
++        "stderr_sha256": output.stderr_sha256,
++        "exit_code": output.exit_code,
++        "signal": output.signal,
++        "sealed": _sealed(descriptor, SystemClock()),
++    }
++
++
++class SealedReadObservation:
++    def __init__(self) -> None:
++        assert os.getresuid() == (1131, 1131, 1131)
++        self.original = attest_output.read_sealed
++        self.observation: dict[str, object] | None = None
++
++    def __enter__(self) -> Self:
++        def read(descriptor: int, stdout_bytes: int, stderr_bytes: int) -> tuple[bytes, bytes]:
++            assert self.observation is None
++            metadata = _sealed(descriptor, SystemClock())
++            stdout, stderr = self.original(descriptor, stdout_bytes, stderr_bytes)
++            assert len(stdout) == 0
++            assert len(stderr) == STDERR_CAP
++            digest = hashlib.sha256(stderr).hexdigest()
++            assert digest == STDERR_SHA256
++            self.observation = {
++                "stdout_bytes": len(stdout),
++                "stderr_bytes": len(stderr),
++                "stderr_sha256": digest,
++                "sealed": metadata,
++                "original_read_sealed_returned": True,
++            }
++            return stdout, stderr
++
++        attest_output.read_sealed = read
++        return self
++
++    def __exit__(
++        self,
++        _kind: type[BaseException] | None,
++        _primary: BaseException | None,
++        _traceback: TracebackType | None,
++    ) -> None:
++        attest_output.read_sealed = self.original
++
++    def report(self) -> dict[str, object]:
++        assert self.observation is not None
++        return self.observation
+diff --git a/tests/unit/deploy/test_brain_spawn_helper.py b/tests/unit/deploy/test_brain_spawn_helper.py
+index 4bc2fe8714219f9f424c67fef0cd7eef22c9194f..0f5f89a0741ea3d7bc2d0c974b3971095443df12 100644
+--- a/tests/unit/deploy/test_brain_spawn_helper.py
++++ b/tests/unit/deploy/test_brain_spawn_helper.py
+@@ -56,6 +56,7 @@ from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
+ from tests.unit.brain.fakecli import behaviour_of, read_observation, write_fake
+ from tests.unit.brain.test_wire import call_request
+ from tests.unit.deploy import brain_credential_audit as credential_audit
++from tests.unit.deploy import brain_process_controls as process_controls
+ from tests.unit.deploy import brain_security_controls as security
+ from tests.unit.deploy import brain_signin_controls as signin_controls
+ from tests.unit.deploy.brain_call_scenarios import (
+@@ -2671,7 +2672,15 @@ def _b6_stage_profile(
+         with launcher.open("xb") as stream:
+             stream.write(b"B6 synthetic invalid executable image\n")
+     else:
+-        chosen = behaviour_of(ProviderId.CLAUDE_CLI, scenario)
++        fixture_scenario = "S01" if scenario in process_controls.CONTROL_IDS else scenario
++        chosen = behaviour_of(ProviderId.CLAUDE_CLI, fixture_scenario)
++        if scenario in process_controls.CONTROL_IDS:
++            binary_dir = binary_dir / scenario.lower()
++            binary_dir.mkdir(mode=0o755)
++        if scenario == process_controls.GRANDCHILD:
++            chosen["grandchild_setsid"] = True
++        elif scenario == process_controls.STDERR:
++            chosen["stderr_flood_bytes"] = process_controls.FLOOD_BYTES
+         if scenario == "S20":
+             chosen.update(ignore_sigterm=True, rss_allocate_bytes=RSS_ALLOCATION_BYTES)
+         elif scenario == "S21":
+@@ -2679,7 +2688,7 @@ def _b6_stage_profile(
+         launcher = write_fake(
+             binary_dir,
+             ProviderId.CLAUDE_CLI,
+-            scenario,
++            fixture_scenario,
+             observe=observation,
+             behaviour=chosen,
+             public_canaries=public_canaries,
+@@ -2716,10 +2725,15 @@ def prepare_case(
+     manufactured here. Its source archive must contain the original driver/corpus.
+     """
+     assert os.getresuid() == (0, 0, 0)
+-    assert scenario in (*REGULAR_CALL_SCENARIOS, *PROCESS_SPECIAL_SCENARIOS)
++    assert scenario in (
++        *REGULAR_CALL_SCENARIOS,
++        *PROCESS_SPECIAL_SCENARIOS,
++        *process_controls.CONTROL_IDS,
++    )
++    fixture_scenario = "S01" if scenario in process_controls.CONTROL_IDS else scenario
+     expected = (
+-        regular_fixture(scenario)
+-        if scenario in REGULAR_CALL_SCENARIOS
++        regular_fixture(fixture_scenario)
++        if scenario in (*REGULAR_CALL_SCENARIOS, *process_controls.CONTROL_IDS)
+         else process_fixture(scenario)
+     )
+     account = request.account_id
+@@ -2824,7 +2838,7 @@ class NoAttestation:
+ class _B6AttestServer(AttestServer):
+     """Own the actual original handlers until their real cleanup/slot release ends."""
+ 
+-    def __init__(
++    def __init__(  # noqa: PLR0913 -- Original owners plus one bounded observation port.
+         self,
+         profiles: ProfileTable,
+         slots: SlotPool,
+@@ -2834,6 +2848,7 @@ class _B6AttestServer(AttestServer):
+         frame_timeout_ms: int,
+         status: HelperStatusExecution | None = None,
+         signin: SignInRelay | None = None,
++        process_observation: dict[str, object] | None = None,
+     ) -> None:
+         super().__init__(
+             profiles,
+@@ -2846,6 +2861,27 @@ class _B6AttestServer(AttestServer):
+         )
+         self.connections: set[asyncio.Task[None]] = set()
+         self.admission_codes: list[str] = []
++        self.process_observation = process_observation
++
++    async def _reply(self, call: BoundCall) -> tuple[bytes, int | None]:
++        reply = await super()._reply(call)
++        try:
++            if self.process_observation is not None:
++                payload, descriptor = reply
++                assert descriptor is not None
++                self.process_observation["call_output"] = process_controls.reply_observation(
++                    payload, descriptor
++                )
++        except BaseException as primary:
++            # Until the original caller receives the tuple, this producer owns the FD.
++            descriptor = reply[1]
++            if descriptor is not None:
++                try:
++                    os.close(descriptor)
++                except OSError as cleanup:
++                    raise primary from cleanup
++            raise
++        return reply
+ 
+     async def _refuse_admission(
+         self, writer: asyncio.StreamWriter, profile: LaunchProfile, code: PreSpawnCode
+@@ -2923,6 +2959,7 @@ async def attestd_worker(
+             slots,
+             execution=execution,
+             attestation=NoAttestation(),
++            process_observation=observation if case.scenario == process_controls.STDERR else None,
+             frame_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+         )
+     endpoint = await server.start(listener)
+@@ -2984,7 +3021,22 @@ async def runner_worker(
+     clock_reads["before_run_utc_ns"] = clock.now_utc_ns()
+     result = await runner.run(case.request, run_dir=Path("/run/brain/composed-b6"))
+     clock_reads["after_run_utc_ns"] = clock.now_utc_ns()
+-    if case.scenario in REGULAR_CALL_SCENARIOS:
++    if case.scenario == process_controls.STDERR:
++        expected_stop = process_fixture("S21")
++        assert isinstance(result, BrainCallResult)
++        assert result.reason == expected_stop.expect_reason
++        assert result.detail_code == expected_stop.expect_detail
++        assert result.output_json is None
++        assert result.output_sha256 is None
++        assert result.stderr_sha256 == process_controls.STDERR_SHA256
++        assert (
++            clock_reads["before_run_utc_ns"]
++            <= result.started_utc_ns
++            <= result.received_utc_ns
++            <= clock_reads["after_run_utc_ns"]
++            <= case.request.deadline_utc_ns
++        )
++    elif case.scenario in (*REGULAR_CALL_SCENARIOS, process_controls.GRANDCHILD):
+         assert_regular_result(case.expected, result, clock_reads)
+     else:
+         assert_process_result(case.expected, result, clock_reads)
+@@ -3088,6 +3140,7 @@ def helper_connection(
+         "S19": {"CANCELLED"},
+         "S20": {"RSS_LIMIT"},
+         "S21": {"CANCELLED"},
++        process_controls.STDERR: {"CANCELLED", "EXITED"},
+     }.get(case.scenario, {"EXITED", "CANCELLED"} if case.scenario == "S09" else {"EXITED"})
+     assert result.reason in reasons
+     if case.scenario == "S20":
+@@ -3097,7 +3150,9 @@ def helper_connection(
+         assert ended == (expected.exit_code if expected.signal is None else -expected.signal)
+     assert not any(fixture.runs.iterdir())
+     seen = read_observation(case.observation)
+-    assert seen["scenario"] == case.scenario
++    assert seen["scenario"] == (
++        "S01" if case.scenario in process_controls.CONTROL_IDS else case.scenario
++    )
+     assert seen["fds"] == [0, 1, 2]
+     assert seen["cwd_empty"] is True
+     assert seen["stdin_sha256"] == hashlib.sha256(case.rendered.prompt).hexdigest()
+@@ -3279,7 +3334,15 @@ def _b6_worker(  # noqa: C901, PLR0912, PLR0915 -- Fixed original native worker/
+     try:
+         with security.worker_debug(), audit if audit is not None else contextlib.nullcontext():
+             if role == "attestd":
+-                asyncio.run(serve())
++                draining = (
++                    process_controls.DrainObservation()
++                    if isinstance(case, CorpusCase) and case.scenario == process_controls.STDERR
++                    else None
++                )
++                with draining if draining is not None else contextlib.nullcontext():
++                    asyncio.run(serve())
++                if draining is not None:
++                    attester_observation["drain"] = draining.report()
+                 result: dict[str, object] = {"retired": True, **attester_observation}
+             elif role == "proc-attacker":
+                 assert os.getresuid() == (1131, 1131, 1131)
+@@ -3359,9 +3422,15 @@ def _b6_worker(  # noqa: C901, PLR0912, PLR0915 -- Fixed original native worker/
+                     result_scan = security.serialize_result_read(result, case.public_canaries)
+                     result["result_scan"] = result_scan
+                 else:
+-                    value = asyncio.run(
+-                        runner_worker(case, clock_reads=clock_reads, ready=ready_pipe)
++                    reading = (
++                        process_controls.SealedReadObservation()
++                        if case.scenario == process_controls.STDERR
++                        else None
+                     )
++                    with reading if reading is not None else contextlib.nullcontext():
++                        value = asyncio.run(
++                            runner_worker(case, clock_reads=clock_reads, ready=ready_pipe)
++                        )
+                     actual_result = (
+                         value.model_dump(mode="json")
+                         if isinstance(value, BrainCallResult)
+@@ -3372,6 +3441,10 @@ def _b6_worker(  # noqa: C901, PLR0912, PLR0915 -- Fixed original native worker/
+                     )
+                     result = regular_result_summary(value, clock_reads)
+                     result["result_scan"] = result_scan
++                    if reading is not None:
++                        assert isinstance(value, BrainCallResult)
++                        result["sealed_read"] = reading.report()
++                        result["stderr_sha256"] = value.stderr_sha256
+         if audit is not None:
+             result["credential_audit"] = audit.summary()
+         encoded = json.dumps(result, sort_keys=True, separators=(",", ":")).encode("ascii")
+@@ -3603,6 +3676,7 @@ def _native_composed_security_case(  # noqa: C901, PLR0912, PLR0915 -- One origi
+         *STATUS_SCENARIOS,
+         *signin_controls.SIGNIN_SCENARIOS,
+         signin_controls.SIGNIN_TTL_SCENARIO,
++        *process_controls.CONTROL_IDS,
+         "S16",
+     )
+     budget = S18_REQUEST_BUDGET_MS if scenario == "S18" else FUNCTIONAL_JOURNAL_WAIT_MS
+@@ -3792,7 +3866,16 @@ def _native_composed_security_case(  # noqa: C901, PLR0912, PLR0915 -- One origi
+             case.profiles,
+             SystemClock(),
+         )
+-        with security.root_debug(log_fds["root"]), root_audit:
++        process_root = (
++            process_controls.RootProcessObservation(helper, scenario)
++            if scenario in {process_controls.GRANDCHILD, "S20"}
++            else None
++        )
++        with (
++            security.root_debug(log_fds["root"]),
++            root_audit,
++            process_root if process_root is not None else contextlib.nullcontext(),
++        ):
+             if isinstance(case, signin_controls.SignInCase):
+                 image = _b6_signin_connection(case, connection, fixture)
+             elif isinstance(case, StatusCase):
+@@ -3825,7 +3908,7 @@ def _native_composed_security_case(  # noqa: C901, PLR0912, PLR0915 -- One origi
+             attester_data.pop("credential_audit"),
+             runner_data.pop("credential_audit"),
+         ]
+-        if not isinstance(case, signin_controls.SignInCase):
++        if not isinstance(case, signin_controls.SignInCase) and scenario != process_controls.STDERR:
+             assert attester_data == {}
+         result: dict[str, object] = {
+             "scenario": scenario,
+@@ -3897,6 +3980,28 @@ def _native_composed_security_case(  # noqa: C901, PLR0912, PLR0915 -- One origi
+             result["core_cancel"] = core_data
+         if resources is not None:
+             result["resource_preflight"] = resources
++        if scenario == "S20":
++            assert process_root is not None
++            result["term_escalation"] = process_root.report()
++        if scenario in process_controls.CONTROL_IDS:
++            assert seen is not None
++            result["control_id"] = scenario
++            result["fixture_scenario"] = seen["scenario"]
++            if scenario == process_controls.GRANDCHILD:
++                assert process_root is not None
++                grandchild = seen["grandchild"]
++                assert isinstance(grandchild, dict)
++                process_root.verify_final_orphan(grandchild)
++                root_observation = process_root.report()
++                result["grandchild_cleanup"] = root_observation
++            else:
++                result["stderr_flood"] = {
++                    "configured_attempt_bytes": process_controls.FLOOD_BYTES,
++                    "writer_total_bytes": None,
++                    "writer_completion": "UNOBSERVED_NOT_CLAIMED",
++                    "attestd": attester_data,
++                    "runner_sealed_read": runner_data.pop("sealed_read"),
++                }
+         result["security"] = _b6_collect_security(
+             public_canaries,
+             proc_probe,
+diff --git a/tests/unit/scaffold/test_linux_gate_brain_composed.py b/tests/unit/scaffold/test_linux_gate_brain_composed.py
+index b5d200af3372a22b00255d316fce25616482e3c2..2ae7ebe0b711e9a660f6ce53da124cd9a3d03cdd 100644
+--- a/tests/unit/scaffold/test_linux_gate_brain_composed.py
++++ b/tests/unit/scaffold/test_linux_gate_brain_composed.py
+@@ -366,6 +366,172 @@ def _signin_grammar_data(scenario: str, index: int) -> dict[str, Any]:
+     return row
+ 
+ 
++def _process_identity_grammar(pid: int, started: int, *, ignored: int = 0) -> dict[str, Any]:
++    return {
++        "pid": pid,
++        "start_ticks": pid + 100,
++        "parent_pid": 650,
++        "pgid": pid,
++        "sid": pid,
++        "uid": [1101] * 4,
++        "sig_ign": ignored,
++        "started_mono_ns": started,
++        "finished_mono_ns": started + 1,
++    }
++
++
++def _kernel_process_grammar(case: dict[str, Any]) -> dict[str, Any]:
++    """Synthetic external parser data only; never a kernel cleanup/timing witness."""
++    pid = case["observation"]["pid"]
++    grandchild = case["scenario"] == gate._B6_PROCESS_IDS[0]
++    ignored = 0 if grandchild else 1 << 14
++    kill_start = 30 if grandchild else 5_000_000_023
++    value: dict[str, Any] = {
++        "cell": case["scenario"],
++        "root_pid": 650,
++        "leader": _process_identity_grammar(pid, 10, ignored=ignored),
++        "leader_exit": {
++            "reason": case["image_exit"]["reason"],
++            "wait_status": case["image_exit"]["wait_status"],
++            "pidfd_ready": True,
++            "read_mono_ns": kill_start + 10,
++        },
++        "group_signals": [
++            {
++                "signal": 15,
++                "identity": _process_identity_grammar(pid, 21, ignored=ignored),
++                "started_mono_ns": 20,
++                "completed_mono_ns": 23,
++                "original_call_returned": True,
++            },
++            {
++                "signal": 9,
++                "identity": _process_identity_grammar(pid, kill_start + 1, ignored=ignored),
++                "started_mono_ns": kill_start,
++                "completed_mono_ns": kill_start + 3,
++                "original_call_returned": True,
++            },
++        ],
++        "observer_pidfds_closed": True,
++        "leader_pidfd_ready_before_monitor": False,
++    }
++    if grandchild:
++        orphan = _process_identity_grammar(pid + 8, 50)
++        value.update(
++            orphan=orphan,
++            orphan_pidfd_ready_before_sweep=False,
++            final_absence={
++                "pid": pid + 8,
++                "state": "ABSENT_ENOENT_OR_ESRCH",
++                "started_mono_ns": 90,
++                "finished_mono_ns": 91,
++            },
++            orphan_signals=[
++                {
++                    "pid": pid + 8,
++                    "uid": 1101,
++                    "start_ticks": pid + 108,
++                    "signal": 15,
++                    "started_mono_ns": 52,
++                    "completed_mono_ns": 53,
++                    "original_signal_returned": True,
++                }
++            ],
++            reap={
++                "producer": "_reap_uid",
++                "before": _process_identity_grammar(pid + 8, 61),
++                "started_mono_ns": 60,
++                "finished_mono_ns": 70,
++                "proc_absence": "ENOENT_OR_ESRCH",
++                "pidfd_ready_after": True,
++                "wait_status": None,
++                "wait_status_observation": "NOT_RETURNED_BY_ORIGINAL_REAP_API",
++            },
++            sweep={
++                "started_mono_ns": 45,
++                "finished_mono_ns": 80,
++                "original_sweep_returned": True,
++                "uid_absence_confirmed": True,
++                "proc_absence": "ENOENT_OR_ESRCH",
++                "pidfd_ready_after": True,
++            },
++        )
++    else:
++        value.update(term_to_kill_ns=5_000_000_000, original_term_grace_ns=5_000_000_000)
++    return value
++
++
++def _process_control_grammar(base: dict[str, Any], index: int) -> dict[str, Any]:
++    """Additional control IDs keep fixtureS01 and independent expected-templateS21."""
++    row = copy.deepcopy(base)
++    control_id = gate._B6_PROCESS_IDS[index]
++    pid = 3000 + index * 10
++    row.update(
++        scenario=control_id,
++        control_id=control_id,
++        fixture_scenario="S01",
++        workers=[_worker("attestd", 1120, pid + 1), _worker("runner", 1131, pid + 2)],
++    )
++    row["observation"].update(pid=pid, pgid=pid, sid=pid)
++    if index == 0:
++        row["grandchild_cleanup"] = _kernel_process_grammar(row)
++    else:
++        digest = hashlib.sha256(b"x" * (256 * 1024)).hexdigest()
++        row["runner"]["stderr_sha256"] = digest
++
++        def sealed(actor: int, uid: int) -> dict[str, Any]:
++            return {
++                "dev": 1,
++                "ino": 99,
++                "bytes": 256 * 1024,
++                "flags": 0,
++                "seals": 15,
++                "reader_pid": actor,
++                "reader_uid": uid,
++                "started_mono_ns": 90,
++                "finished_mono_ns": 91,
++            }
++
++        output = {
++            "result_type": "CallOutput",
++            "stop": "OUTPUT_LIMIT",
++            "stdout_bytes": 0,
++            "stdout_sha256": hashlib.sha256(b"").hexdigest(),
++            "stderr_bytes": 256 * 1024,
++            "stderr_sha256": digest,
++            "exit_code": row["runner"]["exit_code"],
++            "signal": row["runner"]["signal"],
++            "sealed": sealed(pid + 1, 1120),
++        }
++        row["stderr_flood"] = {
++            "configured_attempt_bytes": 10 * 1024 * 1024,
++            "writer_total_bytes": None,
++            "writer_completion": "UNOBSERVED_NOT_CLAIMED",
++            "attestd": {
++                "drain": {
++                    "actual_stderr_buffer_max": 256 * 1024 + 1,
++                    "actual_stdout_buffer_max": 0,
++                    "both_pipe_buffers_owned": True,
++                    "output_limit_observed": True,
++                    "callbacks": 5,
++                    "started_mono_ns": 40,
++                    "finished_mono_ns": 80,
++                },
++                "call_output": output,
++            },
++            "runner_sealed_read": {
++                "stdout_bytes": 0,
++                "stderr_bytes": 256 * 1024,
++                "stderr_sha256": digest,
++                "sealed": sealed(pid + 2, 1131),
++                "original_read_sealed_returned": True,
++            },
++        }
++    row["security"] = _security_grammar_data(row)
++    row["credential_audit"] = _audit_grammar_data(row)
++    return row
++
++
+ def _grammar_data() -> tuple[dict[str, Any], dict[str, Any]]:
+     """Only the external receipt grammar; no measured state or native process is supplied."""
+     inputs = {
+@@ -562,6 +728,8 @@ def _grammar_data() -> tuple[dict[str, Any], dict[str, Any]]:
+     for case in cases:
+         case["security"] = _security_grammar_data(case)
+         case["credential_audit"] = _audit_grammar_data(case)
++        if case["scenario"] == "S20":
++            case["term_escalation"] = _kernel_process_grammar(case)
+     before = {"dev": 1, "ino": 2, "uid": 0, "gid": 0, "mode": stat.S_IFDIR | 0o755, "ctime_ns": 3}
+     window = {
+         "before": {
+@@ -579,7 +747,7 @@ def _grammar_data() -> tuple[dict[str, Any], dict[str, Any]]:
+         "ctime_changed": False,
+     }
+     report = {
+-        "format": "linux-gate.root-control.brain-b6-composed.v4",
++        "format": "linux-gate.root-control.brain-b6-composed.v5",
+         "case": CASE,
+         "root_uid": [0, 0, 0],
+         "root_gid": [0, 0, 0],
+@@ -592,6 +760,11 @@ def _grammar_data() -> tuple[dict[str, Any], dict[str, Any]]:
+         "source_before_after_held": True,
+         "scenarios": list(SCENARIOS),
+         "cases": cases,
++        "process_control_ids": list(gate._B6_PROCESS_IDS),
++        "process_controls": [
++            _process_control_grammar(cases[0], 0),
++            _process_control_grammar(next(row for row in cases if row["scenario"] == "S21"), 1),
++        ],
+         "signin_scenarios": list(gate._B6_SIGNIN_SCENARIOS),
+         "signin_cases": [
+             _signin_grammar_data(scenario, index)
+@@ -1415,6 +1588,8 @@ def _ttl_grammar_data() -> tuple[dict[str, Any], dict[str, Any]]:
+     """External parser DATA only; never timer/kill/native evidence."""
+     result, inputs = _grammar_data()
+     report = result["root_control"]
++    report.pop("process_control_ids")
++    report.pop("process_controls")
+     report.update(
+         format="linux-gate.root-control.brain-b6-signin-ttl.v1",
+         case=gate.BRAIN_SIGNIN_TTL_NATIVE_CASE,
+@@ -1471,3 +1646,27 @@ def test_ttl_external_grammar_requires_subject_cleanup_clocks_not_late_read_only
+     subject = result["root_control"]["signin_cases"][0]["signin_pty"]["ttl_subject"]
+     subject["close_started_mono_ns"] -= 400_000_000_000
+     assert gate.brain_signin_ttl_native_findings(result, inputs, RUN)
++
++
++def test_external_process_controls_require_real_orphan_reap_and_capped_stderr_facts() -> None:
++    result, inputs = _grammar_data()
++    assert gate.brain_composed_native_findings(result, inputs, RUN) == []
++    result["root_control"]["process_controls"][0]["grandchild_cleanup"]["sweep"]["proc_absence"] = (
++        "REFUSED"
++    )
++    assert gate.brain_composed_native_findings(result, inputs, RUN)
++
++
++def test_external_stderr_attempt_does_not_claim_ten_mib_written() -> None:
++    result, inputs = _grammar_data()
++    result["root_control"]["process_controls"][1]["stderr_flood"]["writer_total_bytes"] = (
++        10 * 1024 * 1024
++    )
++    assert gate.brain_composed_native_findings(result, inputs, RUN)
++
++
++def test_external_s20_requires_original_five_second_escalation() -> None:
++    result, inputs = _grammar_data()
++    cell = next(row for row in result["root_control"]["cases"] if row["scenario"] == "S20")
++    cell["term_escalation"]["term_to_kill_ns"] = 0
++    assert gate.brain_composed_native_findings(result, inputs, RUN)

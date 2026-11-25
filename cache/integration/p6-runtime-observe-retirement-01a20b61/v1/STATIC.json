@@ -1,0 +1,57 @@
+{
+  "AST1": "GREEN",
+  "Runtime_RetainedJob_config_context_equal_pinned12d6_before_after": true,
+  "candidate_sha256": "2d2c37d41ace3da860ac3caf9cd3f4373e7e3684d9e24349cec5ba92110f6227",
+  "checks": [
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--stdin-filename",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-phase-join-01a20b61\\src\\trader\\sys\\service\\paper_runtime.py",
+        "-"
+      ],
+      "exit": 0,
+      "log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-runtime-observe-retirement-01a20b61\\v1\\ruff.txt",
+      "log_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+      "tool": "ruff"
+    },
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "--stdin-filename",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-phase-join-01a20b61\\src\\trader\\sys\\service\\paper_runtime.py",
+        "-"
+      ],
+      "exit": 0,
+      "log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-runtime-observe-retirement-01a20b61\\v1\\format.txt",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tool": "format"
+    },
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\mypy.exe",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-runtime-observe-retirement-01a20b61\\v1\\mypy-cache",
+        "--shadow-file",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-phase-join-01a20b61\\src\\trader\\sys\\service\\paper_runtime.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-runtime-observe-retirement-01a20b61\\v1\\candidate\\src\\trader\\sys\\service\\paper_runtime.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-phase-join-01a20b61\\src\\trader\\sys\\service\\paper_runtime.py"
+      ],
+      "exit": 0,
+      "log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-runtime-observe-retirement-01a20b61\\v1\\mypy.txt",
+      "log_sha256": "8e63ae22e8213e327a5e9cbd584067681681bd8ef7f25c869877887ccdcfc4ff",
+      "tool": "normal-strict-mypy1"
+    }
+  ],
+  "context": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-phase-join-01a20b61",
+  "head_after": "02eefa932556c67cbecfffa1adbfae646bea23f1",
+  "head_before": "02eefa932556c67cbecfffa1adbfae646bea23f1",
+  "normal_config": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-phase-join-01a20b61\\pyproject.toml",
+  "normal_config_sha256": "02bddcca7694300816f8cf8e2c46b48908ad34c3ecdc8db3a4a392c4ac0c9314",
+  "runtime_tests_Docker_native_SSH": false,
+  "status": "CACHE_DEVELOPMENT_STATIC_GREEN",
+  "target_path": "src/trader/sys/service/paper_runtime.py"
+}

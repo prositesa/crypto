@@ -1,0 +1,13 @@
+diff --git a/tests/unit/brain/test_admin.py b/tests/unit/brain/test_admin.py
+index cbde2ab44d9e3aa47e1b6fdd800ffa9220df2a3b..54dc69804197fd70764c9425a13f02c9cd23ea81 100644
+--- a/tests/unit/brain/test_admin.py
++++ b/tests/unit/brain/test_admin.py
+@@ -89,7 +89,7 @@
+         # every copied line/file/directory before constructing the fresh owners.
+         for source in sorted(journal_seed.glob("brain-*.jsonl")):
+             target = directory / source.name
+-            copyfile(source, target)
++            copyfile(source, target).write_bytes(b"")
+             target.chmod(0o600)
+     base = build_settings(valid_bootstrap()) if base is None else base
+     clock = ManualClock(old.AT_NS)

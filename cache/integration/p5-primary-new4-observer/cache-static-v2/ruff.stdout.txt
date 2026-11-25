@@ -1,0 +1,76 @@
+complex-structure: `test_genuine_primary_new_source_reuses_only_its_own_full_and_matches_original_bytes` is too complex (40 > 12)
+   --> tests\unit\store\test_primary_observed_source_after_own_full.py:220:5
+    |
+218 |     ["none", "foreign_before_fingerprint", "foreign_before_postsync", "own_rollback"],
+219 | )
+220 | def test_genuine_primary_new_source_reuses_only_its_own_full_and_matches_original_bytes(
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+221 |     source_reuse_inputs: InitialInputs,
+222 |     monkeypatch: pytest.MonkeyPatch,
+    |
+
+too-many-statements: Too many statements (136 > 50)
+   --> tests\unit\store\test_primary_observed_source_after_own_full.py:220:5
+    |
+218 |     ["none", "foreign_before_fingerprint", "foreign_before_postsync", "own_rollback"],
+219 | )
+220 | def test_genuine_primary_new_source_reuses_only_its_own_full_and_matches_original_bytes(
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+221 |     source_reuse_inputs: InitialInputs,
+222 |     monkeypatch: pytest.MonkeyPatch,
+    |
+
+complex-structure: `diagnostic` is too complex (38 > 12)
+   --> tests\unit\store\test_primary_observed_source_after_own_full.py:227:9
+    |
+225 | ) -> None:
+226 |     @contextmanager
+227 |     def diagnostic() -> Iterator[
+    |         ^^^^^^^^^^
+228 |         Callable[[], Coroutine[object, object, primary_cases._CompletedPrimary]]
+229 |     ]:
+    |
+
+too-many-statements: Too many statements (123 > 50)
+   --> tests\unit\store\test_primary_observed_source_after_own_full.py:227:9
+    |
+225 | ) -> None:
+226 |     @contextmanager
+227 |     def diagnostic() -> Iterator[
+    |         ^^^^^^^^^^
+228 |         Callable[[], Coroutine[object, object, primary_cases._CompletedPrimary]]
+229 |     ]:
+    |
+
+get-attr-with-constant: [*] Do not call `getattr` with a constant attribute value. It is not any safer than normal property access.
+   --> tests\unit\store\test_primary_observed_source_after_own_full.py:239:13
+    |
+237 |         scenario = primary_cases._actual_primary_scenario
+238 |         codes = tuple(
+239 |             getattr(unwrap(function), "__code__")
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+240 |             for function in (
+241 |                 scenario,
+    |
+help: Replace `getattr` with attribute access
+    |
+238 |         codes = tuple(
+    -             getattr(unwrap(function), "__code__")
+239 +             unwrap(function).__code__
+240 |             for function in (
+    |
+
+print: `print` found
+   --> tests\unit\store\test_primary_observed_source_after_own_full.py:379:21
+    |
+377 |                 report = snapshot(reason)
+378 |                 with capfd.disabled():
+379 |                     print("PRIMARY-SOURCE-CAUSE " + json.dumps(report, sort_keys=True), flush=True)
+    |                     ^^^^^
+380 |             except (AttributeError, OSError, RuntimeError, TypeError, ValueError) as error:
+381 |                 if len(faults) < 4:
+    |
+help: Remove `print`
+
+Found 6 errors.
+[*] 1 fixable with the `--fix` option (1 hidden fix can be enabled with the `--unsafe-fixes` option).

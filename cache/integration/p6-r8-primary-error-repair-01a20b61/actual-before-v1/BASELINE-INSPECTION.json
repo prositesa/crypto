@@ -1,0 +1,66 @@
+{
+  "archive_sha256": "9f918d059095cb076d7c17a3d028b4d830a5e477cc1f95365c35854021e8f39d",
+  "failures": [
+    {
+      "fingerprint": "61179f86f37cfe483c3af5cf63cd33265972d299f8cfb8e3fe43f384175183d0",
+      "id": "tests/unit/deploy/test_brain_process_control_errors.py::test_first_observation_error_survives_mandatory_original_failure[kill_group]",
+      "kind": "failed",
+      "lines": [
+        "E   AssertionError: assert RuntimeError('mandatory original callback also failed') is OSError(5, 'initiating observation failed')"
+      ]
+    },
+    {
+      "fingerprint": "61179f86f37cfe483c3af5cf63cd33265972d299f8cfb8e3fe43f384175183d0",
+      "id": "tests/unit/deploy/test_brain_process_control_errors.py::test_first_observation_error_survives_mandatory_original_failure[sweep]",
+      "kind": "failed",
+      "lines": [
+        "E   AssertionError: assert RuntimeError('mandatory original callback also failed') is OSError(5, 'initiating observation failed')"
+      ]
+    },
+    {
+      "fingerprint": "61179f86f37cfe483c3af5cf63cd33265972d299f8cfb8e3fe43f384175183d0",
+      "id": "tests/unit/deploy/test_brain_process_control_errors.py::test_first_observation_error_survives_mandatory_original_failure[reap_call]",
+      "kind": "failed",
+      "lines": [
+        "E   AssertionError: assert RuntimeError('mandatory original callback also failed') is OSError(5, 'initiating observation failed')"
+      ]
+    },
+    {
+      "fingerprint": "66a57d2885b02a786fcecaa83e8ee60a5e258960e0470d0f97a3733817949278",
+      "id": "tests/unit/deploy/test_brain_process_control_errors.py::test_forwarded_failure_retains_the_primary_existing_cause",
+      "kind": "failed",
+      "lines": [
+        "E   AssertionError: assert RuntimeError('mandatory signal callback failed') is OSError(5, 'first observation failed')"
+      ]
+    },
+    {
+      "fingerprint": "7478b9548d775121b1d8d5f9aaa3bec4f90de6b7660dadcbf13d7e52f0ec5d9a",
+      "id": "tests/unit/deploy/test_brain_process_control_errors.py::test_non_oserror_close_does_not_skip_the_second_real_descriptor[RuntimeError]",
+      "kind": "failed",
+      "lines": [
+        "E   AssertionError: assert RuntimeError('first close failed after real retirement') is LookupError('original owner operation failed')"
+      ]
+    },
+    {
+      "fingerprint": "2249b1490736719f639c4aa464b5e8975f2ac9421d8a5390edaac906f608f0ce",
+      "id": "tests/unit/deploy/test_brain_process_control_errors.py::test_non_oserror_close_does_not_skip_the_second_real_descriptor[KeyboardInterrupt]",
+      "kind": "failed",
+      "lines": [
+        "E   AssertionError: assert KeyboardInterrupt('first close failed after real retirement') is LookupError('original owner operation failed')"
+      ]
+    }
+  ],
+  "head": "ca29344cb5d711fa23cf61883fb68bd145691a34",
+  "native_Root_UID_claim": false,
+  "old_module_sha256": "e2383b1ee8d35d56fad2090fa39493aaccad16d7b2a69b002084ffe0e9661206",
+  "outcomes": {
+    "failed": 6,
+    "passed": 5
+  },
+  "remaining_owned_containers": [],
+  "same_test_oracle_sha256": "a76126eb4a5edf67b8a61eb4dbb1de84153cbcf25ad68f56c74f321bbb811d7c",
+  "skips": {},
+  "source2_CACHE_packet_crc_hash_verified": true,
+  "source_clean_unchanged": true,
+  "status": "BEFORE_ACTUAL_RED6_PASS5_ALL_INTENDED_PRIMARY_BOUNDARIES_ARCHIVED"
+}

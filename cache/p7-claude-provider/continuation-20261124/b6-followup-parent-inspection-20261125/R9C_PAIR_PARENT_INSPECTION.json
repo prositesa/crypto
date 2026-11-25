@@ -1,0 +1,24 @@
+{
+  "delivery_sha256": "71a9e44d9bbeec178717adb8171f714b53d4d13d4bdea43eee218dc1f3fe619d",
+  "delivery_ZIP_bytes_CRC_members": 55,
+  "fixed_archive": "425a5713919c88a644ba9b53ee2fb2943ef5ce215ef84ff3729531ff6e8f5bea",
+  "mutant_archive": "54feacf3dc668d42bf1999c331d51feaa8cfd48be7b2b9063790c69c7a7677d3",
+  "two_official_archives_members_each": 8,
+  "fixed": {
+    "head": "c6129b6a2ce057ac71cdb400f629b362efd651f2",
+    "outcomes": {
+      "passed": 2
+    }
+  },
+  "mutant": {
+    "head": "9b62a84647c5a840d62587532236ef84d1a682e9",
+    "outcomes": {
+      "failed": 2
+    },
+    "failure": "3 == 1 post-cleanup in both cases"
+  },
+  "original_receipt_bytes_identity_and_freeze_absence_verified": true,
+  "control_source_held": true,
+  "never_merge": true,
+  "scope": "R9 helper native schema reuse causal result only; no speed, about3s, qualification or phase acceptance"
+}

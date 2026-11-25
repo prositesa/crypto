@@ -1,0 +1,23 @@
+{
+  "AST": "GREEN",
+  "source_sha256": "342af56511a76fb4b075efe9179f9574d651c81041fa6edd9024b1228eda719c",
+  "test_functions": [
+    "test_historical_b_is_read_at_only_its_original_source",
+    "test_historical_green_cannot_qualify_adopted_e919",
+    "test_result_admission_corruption_is_rejected",
+    "test_unproven_source_or_cleanup_is_rejected",
+    "test_archive_digest_mismatch_is_rejected",
+    "test_required_scope_must_come_from_original_selector",
+    "test_b_record_relabelled_a_is_not_a_selected_a_receipt",
+    "test_full_pregate_green_marker_is_required",
+    "test_actual_archived_receipt_must_prove_terminal_source",
+    "test_published_context_returns_the_original_record",
+    "test_wrong_published_digest_is_rejected_before_context_read",
+    "test_tampered_context_cannot_reuse_the_published_digest",
+    "test_previous_head_or_wrong_tree_has_no_current_applicability"
+  ],
+  "test_function_count": 13,
+  "execution": "NOT_RUN",
+  "product_imports": "NONE",
+  "reader_tool_loads": "DEFERRED_FIXTURE_INVOCATION"
+}

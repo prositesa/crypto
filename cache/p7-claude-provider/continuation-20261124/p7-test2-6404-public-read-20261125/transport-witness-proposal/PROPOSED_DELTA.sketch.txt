@@ -1,0 +1,42 @@
+DESIGN SKETCH ONLY — NOT AN IMPLEMENTED OR APPLY-READY PATCH.
+Owner lease/adoption is required. Native fixed producer/schema/parser implementation must be reviewed before execution.
+
+scripts/linux_gate.py — existing check_target hunk, optional internal parameter/result:
+
+- def check_target(link: RouterLink, cwd: Path) -> None:
++ def check_target(link: RouterLink, cwd: Path, *, process_witness: bool = False) -> dict[str, Any] | None:
+      # Existing default command bytes, transport and refusal remain unchanged.
+-     code, output = link.remote(target_command(), cwd=cwd)
++     command = target_command()
++     if process_witness:
++         command = _target_process_witness_command(command)
++     code, output = link.remote(command, cwd=cwd)
+      problems = target_answer_problems(code, output, expected=link.target.hostname)
+      if problems:
+          raise InfraError(...)  # EXACT existing body and reason, no witness-based override.
++     return _target_process_witness_answer(output) if process_witness else None
+
+scripts/linux_gate.py — new CLOSED helpers, no generic command/PID options:
+  _target_process_witness_command(original_target_command: str) -> str
+    Uses actual unchanged target_command bytes and fixed exec of original ROUTER_PYTHON.
+    Literal producer only self + complete rechecked numeric ancestor chain, real2s timer/pidfds/FD cleanup.
+  _target_process_witness_answer(output: str) -> dict[str, Any]
+    Requires exactly one bounded marker and closed schema after original target validation succeeded.
+
+tests/unit/scaffold/test_linux_gate_router.py — ADD only relevant named controls:
+  test_target_process_witness_uses_same_single_remote_check_and_original_validation
+  test_actual_own_child_session_witness_matches_pidfd_and_complete_ancestry
+  test_actual_changed_ancestor_or_expired_timer_refuses_witness
+  test_target_negative_validation_cannot_be_overridden_by_process_witness
+  test_process_witness_closed_schema_rejects_missing_duplicate_changed_and_oversize
+
+UNCHANGED: default target_command/check validation; RouterLink/runner/SSH options; ordinary target mapping;
+all actual ownership/freshness/UID/deadline/path/DATA/kernel protections; no new CLI; no historical PID association.
+
+CONSUMER CONTRACT ONLY — no current host edits:
+  Current CACHE dispose_once.py loads Gate from incident SOURCE737; it cannot call the proposed API.
+  Successor requires explicit INCIDENT_SOURCE737 + TOOL_SOURCE W (new reviewed/qualified source).
+  Record/verify both clean identities independently before/after. Original failed receipt/creation/staging bind737.
+  Load official RouterLink/check_target only from W; one process_witness=True check returns same-call witness.
+  Preserve same invocation record; native fresh process rows must match exact observed lifetimes/full numeric chain.
+  No historical PID inference, arbitrary trusted PID list, extra connection, automatic ignore or implemented effect.

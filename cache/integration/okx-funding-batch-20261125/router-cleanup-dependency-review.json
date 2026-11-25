@@ -1,0 +1,375 @@
+{
+  "recorded_utc": "2026-11-25T09:53:25.506899+00:00",
+  "scope": "READONLY localdependencyreview of Root-supplied latesttwo screenshotfacts; identificationonly, no deletionaction/approvalrequest",
+  "sources": {
+    "deploy/router/AUTOSTART-PRODUCTION.md": {
+      "absolute_path": "C:\\Users\\NSDAA\\CRYPTO\\deploy\\router\\AUTOSTART-PRODUCTION.md",
+      "sha256": "e428ecacdde27085e2a3bbe4fe82b465437ef45c65c5c1f3baa17c41eb024de4",
+      "anchors": [
+        {
+          "line": 14,
+          "excerpt": "Actual shared mounts, confirmed independently in Linux mountinfo:"
+        },
+        {
+          "line": 15,
+          "excerpt": "`/nvme1/vps/home` -> `/home/trader`, `/nvme1/vps/data` -> `/data`,"
+        },
+        {
+          "line": 16,
+          "excerpt": "`/nvme1/vps/sshkeys` -> `/etc/ssh/keys`. Never delete those directories."
+        },
+        {
+          "line": 20,
+          "excerpt": "Retain the old root/layers and container definition for rollback."
+        },
+        {
+          "line": 23,
+          "excerpt": "container extracts its image but does not start it. Both definitions may refer"
+        },
+        {
+          "line": 48,
+          "excerpt": "    /container add file=\"nvme1/trader-vps-0.1.2-autostart.1-arm64.tar\" name=\"trader-vps-autostart-candidate\" hostname=\"trader-vps\" interface=$vpsIface envlists=$vpsEnvs mountlists=$vpsMounts root-dir=\"/nvme1/vps-autostart-20261124/root\" layer-dir=\"/nvme1/vps-autostart-20261124/layers\" dns=$vpsDns logging=$vpsLogging stop-time=$vpsStop cpu-list=$vpsCpus memory-high=$vpsHigh memory-max=$vpsMaximum swap-max=$vpsSwap res"
+        },
+        {
+          "line": 74,
+          "excerpt": "    /container set $vpsOld name=\"trader-vps-before-autostart\" start-on-boot=no restart-policy=no"
+        },
+        {
+          "line": 84,
+          "excerpt": "Keep the old container/root/layers until those observations complete. Source"
+        },
+        {
+          "line": 87,
+          "excerpt": "Rollback, if needed: disable restart on the new trader-vps, stop it and wait"
+        }
+      ]
+    },
+    "deploy/router/AUTOSTART-TRIAL.md": {
+      "absolute_path": "C:\\Users\\NSDAA\\CRYPTO\\deploy\\router\\AUTOSTART-TRIAL.md",
+      "sha256": "074ed1c9f62621c4cf9d5e05095787021243b36251a0fdda3aec3949c7f66d75",
+      "anchors": [
+        {
+          "line": 3,
+          "excerpt": "Executed2026-11-24: actual native firstboot and user stop/start both passed"
+        },
+        {
+          "line": 6,
+          "excerpt": "enabled currenttest3 start-on-boot and removed the stopped old definition;"
+        },
+        {
+          "line": 7,
+          "excerpt": "the shared /nvme1/test3/{home,data,sshkeys} mounts were preserved. The commands"
+        },
+        {
+          "line": 13,
+          "excerpt": "is untouched. First trial on trader-test3 only; trader-test/test2 stay available."
+        },
+        {
+          "line": 22,
+          "excerpt": "`C:/Users/NSDAA/CRYPTO/.cache/router/trader-test-autostart-0.1.3-arm64.tar`"
+        },
+        {
+          "line": 60,
+          "excerpt": "    /container add file=\"nvme1/trader-test-autostart-0.1.3-arm64.tar\" interface=$iface envlists=$envs mountlists=$mounts root-dir=\"/nvme1/test3-autostart-20261124/root\" layer-dir=\"/nvme1/test3-autostart-20261124/layers\" hostname=\"trader-test3\" name=\"trader-test3\" logging=no start-on-boot=no memory-high=$high memory-max=$maximum"
+        }
+      ]
+    },
+    "deploy/router/AUTOSTART.md": {
+      "absolute_path": "C:\\Users\\NSDAA\\CRYPTO\\deploy\\router\\AUTOSTART.md",
+      "sha256": "6063f2d5a43365b7ee556d51c20c958c4ed025cc6f178ce53e819cd92fe2e3be",
+      "anchors": [
+        {
+          "line": 44,
+          "excerpt": "  --base C:/Users/NSDAA/CRYPTO/.cache/router/trader-vps-0.1.2-arm64.tar `"
+        },
+        {
+          "line": 45,
+          "excerpt": "  --out C:/Users/NSDAA/CRYPTO/.cache/router/trader-vps-0.1.2-autostart.1-arm64.tar"
+        }
+      ]
+    },
+    "AGENTS.md": {
+      "absolute_path": "C:\\Users\\NSDAA\\CRYPTO\\AGENTS.md",
+      "sha256": "5f565ef724610fcf8c51cddf0e2f3e2ee69513fef566fd577c5bbe932efbf927",
+      "anchors": [
+        {
+          "line": 10,
+          "excerpt": "6. **Linux runtime and tests only.** Windows is development/build/sync, never production or product tests. Use Linux Docker x86 first. Native tests use only official `scripts/linux_gate.py` router runners with closed targets dedicated by phase: Phase5=test3 (172.31.0.5), Phase6=test (172.31.0.3), Phase7=test2 (172.31.0.4). Name --target explicitly; do not borrow another phase's container. Up to three native jobs conc"
+        },
+        {
+          "line": 16,
+          "excerpt": "12. **Respect user-only acts; clean owned work.** LIVE, paid requests, provider sign-ins, credentials and RouterOS changes remain user-only. Assistant deployment needs GREEN exact source and official tools. After terminal runs archive receipts/logs, then remove only verified owned containers/worktrees/temporary files; preserve nested work, shared caches and production data. Code travels through commits, cache/workflo"
+        }
+      ]
+    },
+    "docs/HANDOFF.md": {
+      "absolute_path": "C:\\Users\\NSDAA\\CRYPTO\\docs\\HANDOFF.md",
+      "sha256": "f1d3fed0d9527693acfb28d304957ab04e8cf8ce156eb9340c6c9319841fa19a",
+      "anchors": [
+        {
+          "line": 455,
+          "excerpt": "- **AUTOSTART existing recorder/history COMPLETE:** PR214 MERGED846ace5955; user adopted production candidate as trader-vps, exact entrypoint6a3bc564e2/private uid1000 boot.log verified. Five xv files plus depth grew, Bybit fetch and both nightly loops resumed. Shared vps home/data/sshkeys and six CLIs preserved. Old definition/root retained STOPPED/restart disabled for rollback. No router power-cycle performed; exis"
+        },
+        {
+          "line": 382,
+          "excerpt": "- **P6-DEFAULT-PORTAL-TLS-MEASURED-GAP-20261124:** actual3a/35e supervisor_image.ensure_tls stilllegacyOpenSSLselfsigned3650days; native sbx.production_seams/default_seams leaveportal_ca=None soexistingroot-onlytls.portal_leaf gate/portal.py uncomposed. SI9PLAN818/2102/2123/3005 supersedesL9selfsignedafterSI9: native1010newCA, originalRootP256CSR/leafrenew30days/21daydue/24hissuebound andnoRootCArecreation. No claimt"
+        },
+        {
+          "line": 435,
+          "excerpt": "- **P7 ACTIVATION ORIGINAL PRODUCER DESIGN / TO P6/ROOT SAFEBOX OWNER:** CACHE activation-producer-plan/PLAN.md SHA4656c8a1b488b749c3141001093eded64caa77332328b5a3fdc4dfd3ed06fae8; source-contracts-81dd.json SHAa1246a57d89a8e7a149d2a413af49e7da6b4920926bfaa9f58f983e5fee5833c (18files/6currentcarriers). Actual missing confirmed-slot/start-check/SF1export composition is not just absent signer call: bootstrap/INIT/Bound"
+        },
+        {
+          "line": 629,
+          "excerpt": "- **BINANCE-OI ACTUAL DELIVERY / 2026-11-25:** PR220/E379 recovery is deployed by the unchanged official dispatcher, actual session69151/chunka23cda EXIT0; release-220-delivery.json SHAbe876c2d64ccd5a518bd132fe409bc15b3c523b6b21ca58daa29c4e5bc2ab311 binds73terminal artifacts and all4 exact clean GREEN qualifications. New tape14050/UID1000/birth33163344 holds the same real FLOCK; both payload SHA047530/6e6 held, all12"
+        }
+      ]
+    },
+    "deploy/router/SI9_SOURCE_PREPARATION.md": {
+      "absolute_path": "C:\\Users\\NSDAA\\CRYPTO\\deploy\\router\\SI9_SOURCE_PREPARATION.md",
+      "sha256": "16d56c9e713cfc5eb6353acca62ea46da2a9266765f729f5a796dcf45f5cdf9e",
+      "anchors": [
+        {
+          "line": 3,
+          "excerpt": "This procedure belongs to the L9 interim image, before the final keyless SI9 image."
+        },
+        {
+          "line": 9,
+          "excerpt": "Keep V0 strictly read-only. Preserve the original vault, all backups and generation."
+        },
+        {
+          "line": 30,
+          "excerpt": "   process, missing custody or uncertain cleanup remains `UNKNOWN_HELD`. Do not retry by"
+        },
+        {
+          "line": 53,
+          "excerpt": "producer\u2019s fixed Root-owned, nonwritable ancestry contract. Migration use must stay HELD"
+        }
+      ]
+    },
+    ".cache/si-design/PLAN.md": {
+      "absolute_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\si-design\\PLAN.md",
+      "sha256": "7298b6ecc32f4abc5b5f92438d3ed884bdc7083eec78ad4e242e830184e27d5d",
+      "anchors": [
+        {
+          "line": 2091,
+          "excerpt": "**SI9 The trader-sbox container and the switch-over (L; gate a, b, c; IMAGE).** Slot: after P5-E17 (#89), LX-L6, LX-L9 and L10; before MV21 and MV22 and P5-E19 (#92). It does not wait for P17 FN18: seccomp for sbox, sbgk and sbweb is added by FN18 (Phase 18), before GO LIVE (CA-15). Needs his RouterOS act and the P0 result (E24)."
+        },
+        {
+          "line": 2104,
+          "excerpt": "  - routeros/sbox.rsc: the container (start-on-boot=no, restart-policy=on-failure, restart-interval=30s, stop-signal 15, stop-time 20 s, memory-high and memory-max, logging=yes, the healthcheck properties of 4.1, root-dir=nvme1/sbox/root-<ver>), the bridge br-sbox and its address, the firewall of 4.1 (by interface, the bridge-source drop, DNS and SMTP 587), the mounts with their modes (`/container/mounts/add list=sbo"
+        },
+        {
+          "line": 2165,
+          "excerpt": "  - his RouterOS blocks V0-V8 run in order, after /console/inspect;"
+        }
+      ]
+    },
+    "docs/spec/readme-answers.md": {
+      "absolute_path": "C:\\Users\\NSDAA\\CRYPTO\\docs\\spec\\readme-answers.md",
+      "sha256": "70f92dc7af6953d53d42229e18230e5703db5651a886efb142e378795487c97a",
+      "anchors": [
+        {
+          "line": 2240,
+          "excerpt": "User 2026-11-23, about four root-owned leftovers in trader-test: \u00ab\u0627\u0644\u063a\u064a \u0627\u0644\u0642\u0627\u0639\u062f\u0647 \u0648\u062a\u0627\u0643\u062f \u0627\u0646 \u0645\u0627\u0645\u0646\u0647\u0645 \u0641\u0627\u064a\u062f\u0647 \u0627\u0648\u0644 \u0634\u064a\u00bb. The rule 'never run anything by hand as root' in the throwaway test containers (trader-test, trader-test2, trader-test3) is cancelled; root by hand is allowed there (for example cleanup). Before deleting anything, the assistant first proves it is useless (not referenced in HANDOFF, its archives, receipts or ."
+        },
+        {
+          "line": 2310,
+          "excerpt": "\u0642\u0631\u0627\u0631 \u0627\u0644\u0645\u0633\u062a\u062e\u062f\u0645: \u00ab\u0641\u064a \u0663 \u062d\u0627\u0648\u064a\u0627\u062a \u0627\u062e\u062a\u0628\u0627\u0631 \u0628\u0627\u0644\u0631\u0627\u0648\u062a\u0631 \u0627\u0646\u062a \u062e\u0635\u0635 \u0648\u062d\u062f\u0647 \u0644\u0645\u0631\u062d\u0644\u0647 \u0665 \u0648\u0648\u062d\u062f\u0647 \u0644\u0645\u0631\u062d\u0644\u0647.\u0666 \u0648\u0648\u062d\u062f\u0647 \u0644\u0645\u0631\u062d\u0644\u0647 \u0667\u00bb. \u0627\u0644\u062a\u062e\u0635\u064a\u0635: \u0627\u0644\u0645\u0631\u062d\u0644\u0629\u0665 trader-test3/172.31.0.5 (--target test3)\u060c \u0627\u0644\u0645\u0631\u062d\u0644\u0629\u0666 trader-test/172.31.0.3 (--target test)\u060c \u0627\u0644\u0645\u0631\u062d\u0644\u0629\u0667 trader-test2/172.31.0.4 (--target test2). \u0643\u0644 \u0645\u0627\u0644\u0643 \u064a\u0644\u062a\u0632\u0645 \u0628\u062d\u0627\u0648\u064a\u062a\u0647 \u0648\u0644\u0627 \u064a\u0633\u062a\u0639\u064a\u0631 \u062d\u0627\u0648\u064a\u0629 \u0645\u0631\u062d\u0644\u0629 \u0623\u062e\u0631\u0649. \u0647\u0630\u0627 \u062a\u062e\u0635\u064a\u0635 \u0644\u0644\u0641\u062d\u0648\u0635\u0627\u062a \u0639\u0628\u0631 \u0627\u0644\u0645\u0634\u063a\u0651\u0644 \u0627\u0644\u0631\u0633\u0645\u064a\u061b \u0644\u0627 \u064a\u062a\u0637\u0644\u0628 \u062a\u063a\u064a\u064a\u0631 RouterOS \u0623\u0648 \u0646\u0642\u0644 \u0628\u064a\u0627\u0646\u0627\u062a."
+        }
+      ]
+    }
+  },
+  "dispositions": [
+    {
+      "items": [
+        "active trader-vps",
+        "/nvme1/vps-autostart-20261124/root",
+        "/nvme1/vps-autostart-20261124/layers"
+      ],
+      "disposition": "KEEP_REQUIRED_ACTIVE_PRODUCTION",
+      "basis": [
+        "screenshot facts supplied by Root",
+        "deploy/router/AUTOSTART-PRODUCTION.md:48",
+        "docs/HANDOFF.md:455"
+      ]
+    },
+    {
+      "items": [
+        "/nvme1/vps",
+        "/nvme1/vps/data",
+        "/nvme1/vps/home",
+        "/nvme1/vps/sshkeys"
+      ],
+      "disposition": "KEEP_REQUIRED_SHARED_MOUNTS",
+      "reason": "Old-named parent still contains ACTIVE production data/home/SSH-key mounts. /data/archive maps into /nvme1/vps/data/archive by the documented mount. Never classify entirevps folder unused.",
+      "basis": [
+        "deploy/router/AUTOSTART-PRODUCTION.md:14",
+        "deploy/router/AUTOSTART-PRODUCTION.md:15",
+        "deploy/router/AUTOSTART-PRODUCTION.md:16"
+      ]
+    },
+    {
+      "items": [
+        "stopped trader-vps-before-autostart",
+        "/nvme1/vps/root",
+        "old production layer-dir UNKNOWN"
+      ],
+      "disposition": "RETAIN_DOCUMENTED_ROLLBACK; CONDITIONAL_CANDIDATE_ONLY_AFTER_ROLLBACK_RETIREMENT",
+      "reason": "Current HANDOFF retains stoppeddefinition/root and documentation retains oldroot/layers. Stopped status is not release. The exact oldlayer-dir, shared references and retirement are not measured here. Do not delete the vpsparent.",
+      "basis": [
+        "deploy/router/AUTOSTART-PRODUCTION.md:20",
+        "docs/HANDOFF.md:455",
+        "deploy/router/AUTOSTART-PRODUCTION.md:87"
+      ]
+    },
+    {
+      "items": [
+        "active trader-test (.3; screenshot root /nvme1/test/root2)",
+        "active trader-test2 (.4)",
+        "active trader-test3 (.5; autostartroot)"
+      ],
+      "disposition": "KEEP_REQUIRED_DEDICATED_PHASE_TARGETS",
+      "reason": "Three currentnative targets are allocated Phase6/test,Phase7/test2,Phase5/test3. This review neither stops them nor checks their live jobs.",
+      "basis": [
+        "screenshot facts supplied by Root",
+        "AGENTS.md:10",
+        "docs/spec/readme-answers.md:2310"
+      ]
+    },
+    {
+      "items": [
+        "/nvme1/test*",
+        "/nvme1/test3-autostart-20261124",
+        "/nvme1/test3/{home,data,sshkeys}"
+      ],
+      "disposition": "KEEP_ACTIVE_OR_SHARED_SUBTREES; EXACT_UNUSED_LEAF_MAPPING_UNKNOWN",
+      "reason": "test contains actualactiveroot2 and SI9roots; trialadopted currenttest3 preserving sharedoldhome/data/sshkeys. Removal of oldtest3definition does not clear the entireoldtest3folder.",
+      "basis": [
+        "deploy/router/AUTOSTART-TRIAL.md:6",
+        "deploy/router/AUTOSTART-TRIAL.md:7",
+        "deploy/router/AUTOSTART-TRIAL.md:60"
+      ]
+    },
+    {
+      "items": [
+        "stopped trader-si9b-probe",
+        "stopped trader-si9b-sbox",
+        "stopped trader-si9b-ws",
+        "stopped trader-si9b-wsx",
+        "tag0.2.1-si9b-c4cfe124",
+        "their /nvme1/test/data... roots"
+      ],
+      "disposition": "UNRESOLVED_SI9_DEPENDENCY; NOT_CLEARED_FOR_CLEANUP",
+      "reason": "Inspected current SI9PLAN/HANDOFF/source-preparation docs do not explicitly reserve OR release these exactfour oldroles/tag/paths. SI9 acceptance/migration remains open; this does not prove these particularoldroles are still needed. No safe-unused conclusion follows fromS/oldtag. Need exactowner/disposition and root/layer/mount mapping before any later cleanup; no newprobe performed.",
+      "basis": [
+        ".cache/si-design/PLAN.md:2091",
+        ".cache/si-design/PLAN.md:2104",
+        "docs/HANDOFF.md:382",
+        "docs/HANDOFF.md:435",
+        "deploy/router/SI9_SOURCE_PREPARATION.md:3",
+        "deploy/router/SI9_SOURCE_PREPARATION.md:30"
+      ]
+    },
+    {
+      "items": [
+        "/nvme1/containers"
+      ],
+      "disposition": "UNKNOWN_STORAGE_REFERENCES_KEEP",
+      "reason": "Genericname does not prove orphanedlayers. No RouterOS root-dir/layer-dir/mount inventory was performed; cannot claim its layersfree.",
+      "basis": [
+        "screenshot name only",
+        "docs/spec/readme-answers.md:2240"
+      ]
+    },
+    {
+      "items": [
+        "/nvme1/lost+found"
+      ],
+      "disposition": "KEEP_UNREVIEWED_FILESYSTEM_RECOVERY_DIRECTORY",
+      "reason": "Filesystem-recovery interpretation comes from its name, not inspectedcontents. It is not established to be a disposable projectartifact.",
+      "basis": [
+        "filename inference only; no content inspection"
+      ]
+    },
+    {
+      "items": [
+        "SI9-9d92 .tar image",
+        "production0.1.2 original .tar",
+        "production0.1.2 autostart.1 .tar",
+        "test0.1.3 original .tar",
+        "test0.1.3 autostart .tar"
+      ],
+      "disposition": "CONDITIONAL_INSTALLER_COPY_CANDIDATES; NO_VERIFIED_SAFE_NOW_SET",
+      "reason": "Image-add extracts into separatelynamedroot/layers. Routerupload archives are a moreplausiblecleanupcategory than runtimefolders, but retain verifiedcanonicalcopies/reproduciblebase/rollback or SI9deploymentneeds. Exact5filenames/digests/currentreferences and backupcopies are not verified bythis review. SI9-9d92 is not proven superseded byc4cfe124 fromfilename alone.",
+      "basis": [
+        "deploy/router/AUTOSTART-PRODUCTION.md:23",
+        "deploy/router/AUTOSTART.md:44",
+        "deploy/router/AUTOSTART.md:45",
+        "deploy/router/AUTOSTART-TRIAL.md:22"
+      ]
+    },
+    {
+      "items": [
+        "before-hardening .rsc",
+        "wg-before .rsc"
+      ],
+      "disposition": "KEEP_ROLLBACK_BACKUPS_UNTIL_RETENTION_RESOLVED",
+      "reason": "Namesindicate configurationbackups. Contents, securecopies, restoredependencies and retention were not inspected; no assertiontheyarecurrentlyunused.",
+      "basis": [
+        "filename inference only; no backup or secret contents read",
+        "deploy/router/SI9_SOURCE_PREPARATION.md:9"
+      ]
+    },
+    {
+      "items": [
+        "console-dump",
+        "si9b-prelog9d92",
+        "autosupout*.rif"
+      ],
+      "disposition": "CONDITIONAL_DIAGNOSTIC_ARCHIVE_CANDIDATES; SI9_EVIDENCE_REFERENCE_UNKNOWN",
+      "reason": "Names suggest diagnostics rather than runtime image roots. Actualformat/references/archival completeness and currentSI9 need are not verified. Preserve originals until their requiredincident/source evidence is durably accountedfor; no claimtheyareclearsolelybyname.",
+      "basis": [
+        "filename inference only; no content inspection",
+        "AGENTS.md:16"
+      ]
+    }
+  ],
+  "confirmed_shared_mounts": {
+    "/nvme1/vps/home": "/home/trader",
+    "/nvme1/vps/data": "/data",
+    "/nvme1/vps/sshkeys": "/etc/ssh/keys"
+  },
+  "no_current_role_release_proven": [
+    "trader-si9b-probe",
+    "trader-si9b-sbox",
+    "trader-si9b-ws",
+    "trader-si9b-wsx",
+    "trader-vps-before-autostart"
+  ],
+  "candidate_summary": "Only uploadedinstaller/diagnostic copies are conditionalfilecleanupcandidates after exactarchive/reference checks. No stoppedcontainer/root/layer has been proven safe-unused bythislocalreview.",
+  "unknowns": [
+    "ExactcurrentRouterOSroot/layer/mount map, includinggenericcontainers and alltest/SI9leafdirectories",
+    "FreshcurrentexplicitSI9custody/disposition for the fouroldroles: noreserve/releasefound in inspectedcurrentdocs is not proofabsence",
+    "Whetherexactfivetarfiles have verifiedretainedlocalcopies and pendingrollback/SI9installation needs",
+    "Config/supportdumpcontents, retention and securearchivecopies",
+    "Bytes reclaimable: not measured; foldernames or counts do not establish spacefree"
+  ],
+  "exclusions": [
+    "No conversation/session archives",
+    "No RouterOS/SSH/remoteprobe",
+    "No source/Git/activeguard/manifest changes",
+    "No key/environment/backupcontents read",
+    "No files/containers/roots/layers removed"
+  ],
+  "subtask_basis": "Disjoint supportingSI9currentdocsread confirmed unresolvedexactfourrole disposition; no wholephaseacceptance audit.",
+  "source_recheck_at_finish": {
+    "deploy/router/AUTOSTART-PRODUCTION.md": true,
+    "deploy/router/AUTOSTART-TRIAL.md": true,
+    "deploy/router/AUTOSTART.md": true,
+    "AGENTS.md": true,
+    "docs/HANDOFF.md": true,
+    "deploy/router/SI9_SOURCE_PREPARATION.md": true,
+    ".cache/si-design/PLAN.md": true,
+    "docs/spec/readme-answers.md": true
+  }
+}

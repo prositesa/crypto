@@ -1,0 +1,30 @@
+[
+  {
+    "ProcessId": 12208,
+    "ParentProcessId": 701612,
+    "CreationDate": "2026-11-25T12:35:00.796945+03:00",
+    "ExecutablePath": "C:\\Program Files\\WindowsApps\\OpenAI.CodexPrimaryRuntime.v26-1119-907-0_26.1119.907.0_x64__3k8sg7r9htsxt\\dependencies\\native\\powershell\\pwsh.exe",
+    "CommandLine": "\"C:\\Program Files\\WindowsApps\\OpenAI.CodexPrimaryRuntime.v26-1119-907-0_26.1119.907.0_x64__3k8sg7r9htsxt\\dependencies\\native\\powershell\\pwsh.exe\" -NoProfile -Command \"try { [Console]::OutputEncoding=[System.Text.Encoding]::UTF8 } catch {}\nC:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe -m ruff check tests/unit/service/test_native_paper_query_lifecycle.py\nC:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe -m ruff format --check tests/unit/service/test_native_paper_query_lifecycle.py\""
+  },
+  {
+    "ProcessId": 132300,
+    "ParentProcessId": 12208,
+    "CreationDate": "2026-11-25T12:35:01.140738+03:00",
+    "ExecutablePath": "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+    "CommandLine": "\"C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe\" -m ruff check tests/unit/service/test_native_paper_query_lifecycle.py"
+  },
+  {
+    "ProcessId": 195440,
+    "ParentProcessId": 132300,
+    "CreationDate": "2026-11-25T12:35:01.170695+03:00",
+    "ExecutablePath": "C:\\Python314\\python.exe",
+    "CommandLine": "\"C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe\" -m ruff check tests/unit/service/test_native_paper_query_lifecycle.py"
+  },
+  {
+    "ProcessId": 713212,
+    "ParentProcessId": 195440,
+    "CreationDate": "2026-11-25T12:35:01.251325+03:00",
+    "ExecutablePath": "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+    "CommandLine": "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe check tests/unit/service/test_native_paper_query_lifecycle.py"
+  }
+]

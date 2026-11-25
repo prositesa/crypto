@@ -1,0 +1,176 @@
+{
+  "status": "VERIFIED_BYTE_AND_CRC_OWNED_FINAL_PACKAGE_NOT_QUALIFICATION",
+  "archive": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\OI-RECOVERY-FINAL-DELIVERY-20261125.zip",
+    "bytes": 577531,
+    "sha256": "bcc842d37be1db49ff71c5219bd6da3c5311ffe9b95ebdf53cd41002d97215ef"
+  },
+  "manifest_sha256": "2f0747f979ab2aed99a5980a733774b0b6cbbea7d950f30efad9c5322e092622",
+  "verified_member_count": 142,
+  "payload_member_count": 141,
+  "all_member_bytes_and_sha256_verified": true,
+  "CRC_verified": true,
+  "nested_original_archives": [
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\QUAL-OI-E379C2-X86-A.zip",
+      "bytes": 6894,
+      "sha256": "9b92f90986af208d5245e20806478329456d9f7fd00a8c62403208230224b1c1",
+      "member_count": 12,
+      "CRC_verified": true
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\QUAL-OI-E379C2-X86-B.zip",
+      "bytes": 7121,
+      "sha256": "99417060326d0871fb5654b8254d8813138bd220356ada1c69661c2f8686f361",
+      "member_count": 12,
+      "CRC_verified": true
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\QUAL-OI-E379C2-NATIVE-A.zip",
+      "bytes": 9339,
+      "sha256": "f2331daac1d2901baa26a43111c9d1cba289d49cc8b59f2c1095b5f065a8bbd5",
+      "member_count": 15,
+      "CRC_verified": true
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\QUAL-OI-E379C2-NATIVE-B-R2.zip",
+      "bytes": 10802,
+      "sha256": "2182a38fa6f1f2c8114e9d0c4ff9b1ba558d009d26b3c9e5f3e695edd9db1ba0",
+      "member_count": 15,
+      "CRC_verified": true
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\QUAL-OI-E379C2-NATIVE-B.zip",
+      "bytes": 10638,
+      "sha256": "417a44bd20c0838f53cf085073cfffd053fd12661794528f81d246cd6a9491ce",
+      "member_count": 15,
+      "CRC_verified": true
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\OI-RECOVERY-TERMINAL-DIAG-LEGACY-20261125.zip",
+      "bytes": 253518,
+      "sha256": "07fd80759829537032abd2d32ee3b6dc5d3029c420fc29dfc5e043a9068844e7",
+      "member_count": 44,
+      "CRC_verified": true
+    }
+  ],
+  "source4_actual_Git_blobs": [
+    {
+      "commit": "e379c2d07905d1d5e20f5fb135d6d48e434e78cc",
+      "path": "deploy/router/tape_recorder.py",
+      "blob": "acbd3269ea3725a74b4addcce6c7e1bf830fdbe9",
+      "sha256": "047530bbe3e5764120ac1c31f3d379ffed1cf2f40c8ce1d779c80d43e9d5fc65",
+      "member": "qualified-git-source/deploy/router/tape_recorder.py"
+    },
+    {
+      "commit": "e379c2d07905d1d5e20f5fb135d6d48e434e78cc",
+      "path": "deploy/router/restart_tape_recorder.py",
+      "blob": "be6bef534d5bad7cfafbed901774ab727ade819a",
+      "sha256": "6e6cd76abae781222dbb9e011f61652b1bd0f9a916573bbff8ab9044dbd85434",
+      "member": "qualified-git-source/deploy/router/restart_tape_recorder.py"
+    },
+    {
+      "commit": "e379c2d07905d1d5e20f5fb135d6d48e434e78cc",
+      "path": "tests/unit/scaffold/test_tape_statistics_recovery.py",
+      "blob": "6affaef3fa915a076b51976106e1aa259950db8f",
+      "sha256": "3090d06b73ad167078412532bbf5c62bc42df8388c17536943fdb4e2aaa0e4aa",
+      "member": "qualified-git-source/tests/unit/scaffold/test_tape_statistics_recovery.py"
+    },
+    {
+      "commit": "e379c2d07905d1d5e20f5fb135d6d48e434e78cc",
+      "path": "tests/unit/deploy/test_tape_recorder_restart.py",
+      "blob": "4dd8636f4ca9b610bab1b4e18cd44828fa113fe8",
+      "sha256": "694ce4ab1c3519a25f973da306f188713522b0fa733b508076c35dba8d2d363e",
+      "member": "qualified-git-source/tests/unit/deploy/test_tape_recorder_restart.py"
+    }
+  ],
+  "cleanup_candidates": [
+    {
+      "label": "oi-source",
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\binance-oi-recovery-20261125\\CRYPTO",
+      "resolved_path": "C:\\Users\\NSDAA\\.codex\\worktrees\\binance-oi-recovery-20261125\\CRYPTO",
+      "head": "1a66d88ec26cb4d0ad334dff9338720380244ea3",
+      "retained_branch": "refs/heads/codex/binance-oi-recovery-20261125",
+      "tracked_and_untracked_clean": true,
+      "registered_nested_worktrees": [],
+      "ignored_inputs_archived": [
+        {
+          "path": ".cache\\linux-gate\\DIAG-OI-RECOVERY-20261125-X86\\run-0001\\pytest-B.log",
+          "bytes": 1053,
+          "sha256": "d7a755265c155169af1a09686b76b3a7bedb7a8b3cf8489aa7e16d583e2a3e12",
+          "member": "owned-worktrees/oi-source/.cache/linux-gate/DIAG-OI-RECOVERY-20261125-X86/run-0001/pytest-B.log"
+        },
+        {
+          "path": ".cache\\linux-gate\\DIAG-OI-RECOVERY-20261125-X86\\run-0001\\summary.json",
+          "bytes": 790,
+          "sha256": "ca676f581636460ba8366b8f4924bf6d23a375a29466e232b90b76fc42a00d03",
+          "member": "owned-worktrees/oi-source/.cache/linux-gate/DIAG-OI-RECOVERY-20261125-X86/run-0001/summary.json"
+        },
+        {
+          "path": ".cache\\linux-gate\\DIAG-OI-RECOVERY-HTTP-PRIORITY-20261125-X86\\run-0001\\pytest-B.log",
+          "bytes": 1053,
+          "sha256": "becdebd786fa90b8f3025e61f0f04c3c4f54f99f032232262e45b840ae4a687a",
+          "member": "owned-worktrees/oi-source/.cache/linux-gate/DIAG-OI-RECOVERY-HTTP-PRIORITY-20261125-X86/run-0001/pytest-B.log"
+        },
+        {
+          "path": ".cache\\linux-gate\\DIAG-OI-RECOVERY-HTTP-PRIORITY-20261125-X86\\run-0001\\summary.json",
+          "bytes": 804,
+          "sha256": "4815fa7345659a766919bfa673756b06ee15cd5a0971feb6e7a2e0a754a59cea",
+          "member": "owned-worktrees/oi-source/.cache/linux-gate/DIAG-OI-RECOVERY-HTTP-PRIORITY-20261125-X86/run-0001/summary.json"
+        },
+        {
+          "path": ".cache\\linux-gate\\DIAG-OI-RELOAD-PIDFD-OLD-20261125-X86\\run-0001\\pytest-B.log",
+          "bytes": 4540,
+          "sha256": "da4b2005a8e55c148defd5057044c6f5a0e2f74fd1473b9447ff71b413bdbf0e",
+          "member": "owned-worktrees/oi-source/.cache/linux-gate/DIAG-OI-RELOAD-PIDFD-OLD-20261125-X86/run-0001/pytest-B.log"
+        },
+        {
+          "path": ".cache\\linux-gate\\DIAG-OI-RELOAD-PIDFD-OLD-20261125-X86\\run-0001\\summary.json",
+          "bytes": 1649,
+          "sha256": "b04629c2acb6d791cb418b1b201fadcc39de5a2d66e4545b1de09d27b4c0cb02",
+          "member": "owned-worktrees/oi-source/.cache/linux-gate/DIAG-OI-RELOAD-PIDFD-OLD-20261125-X86/run-0001/summary.json"
+        }
+      ],
+      "active_job_basis": "Root terminal ownership declaration + four terminal qualifications + exact-path local command-line recheck",
+      "process_recheck": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\oi-recovery-20261125\\cleanup-exact-path-process-recheck.json",
+        "bytes": 242,
+        "sha256": "449ae64a46afbe01375f221d0d9b1353876eaa987677756109bb88ab79b1e37f"
+      },
+      "global_process_census_claim": false
+    },
+    {
+      "label": "oi-negative-never-merge",
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\inputs\\oi-stale-negative-20261125",
+      "resolved_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\inputs\\oi-stale-negative-20261125",
+      "head": "fa47aa2f75c023f0e76e76d29b030aaa7e5644b3",
+      "retained_branch": "refs/heads/codex/oi-stale-negative-never-merge-20261125",
+      "tracked_and_untracked_clean": true,
+      "registered_nested_worktrees": [],
+      "ignored_inputs_archived": [
+        {
+          "path": ".cache\\linux-gate\\DIAG-OI-STALE-NEGATIVE-20261125-X86\\run-0001\\pytest-B.log",
+          "bytes": 13157,
+          "sha256": "f713c60b016a25cfdd108de2cea71946287735b51aef4f9a9f7b76ca4427bded",
+          "member": "owned-worktrees/oi-negative-never-merge/.cache/linux-gate/DIAG-OI-STALE-NEGATIVE-20261125-X86/run-0001/pytest-B.log"
+        },
+        {
+          "path": ".cache\\linux-gate\\DIAG-OI-STALE-NEGATIVE-20261125-X86\\run-0001\\summary.json",
+          "bytes": 6804,
+          "sha256": "3db323dfac5b10c44dec26a1a4df4555d9fc556d391d1d7a40041e0e77fb473e",
+          "member": "owned-worktrees/oi-negative-never-merge/.cache/linux-gate/DIAG-OI-STALE-NEGATIVE-20261125-X86/run-0001/summary.json"
+        }
+      ],
+      "active_job_basis": "Root terminal ownership declaration + four terminal qualifications + exact-path local command-line recheck",
+      "process_recheck": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\oi-recovery-20261125\\cleanup-exact-path-process-recheck.json",
+        "bytes": 242,
+        "sha256": "449ae64a46afbe01375f221d0d9b1353876eaa987677756109bb88ab79b1e37f"
+      },
+      "global_process_census_claim": false
+    }
+  ],
+  "delivery_sha256": "be876c2d64ccd5a518bd132fe409bc15b3c523b6b21ca58daa29c4e5bc2ab311",
+  "early07fd_archive_preserved": true,
+  "no_production_reads_or_effects": true
+}

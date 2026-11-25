@@ -1,0 +1,316 @@
+[
+  {
+    "label": "DIAG-P5-QER-911f2b-CODEC",
+    "exit": 0,
+    "archive": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P5-QER-911f2b-CODEC.zip",
+      "sha256": "bfbea35f122e382809bd6ac30a06abe299ee0556667babccec40700dd37d32c6"
+    },
+    "cleanup": {
+      "removed": true,
+      "terminal_exit": 0,
+      "target": "x86",
+      "qualified": false
+    },
+    "summary": {
+      "label": "DIAG-P5-QER-911f2b-CODEC",
+      "head": "911f2b47e71d120d10cf99f13239b32a5f279834",
+      "verdict": "GREEN",
+      "findings": [],
+      "started_utc": "2026-11-25T09:26:42.011976+00:00",
+      "machine": "x86_64",
+      "python": "3.14.8",
+      "max_rss_kib": 84192,
+      "steps": {
+        "snapshot": {
+          "exit": 0,
+          "seconds": 89.2,
+          "tail": "{\"files\": 2700, \"directories\": 205, \"skipped\": 0}",
+          "files": 2700,
+          "directories": 205,
+          "skipped": 0
+        },
+        "install": {
+          "exit": 0,
+          "seconds": 2.4,
+          "tail": ""
+        },
+        "pytest-B": {
+          "exit": 0,
+          "seconds": 2.7,
+          "tail": "",
+          "report": {
+            "exit_status": 0,
+            "outcomes": {
+              "passed": 12
+            },
+            "deselected": 0,
+            "failures": [],
+            "skips": {},
+            "skip_ids": {}
+          }
+        }
+      }
+    }
+  },
+  {
+    "label": "DIAG-P5-QER-911f2b-NEW4",
+    "exit": 0,
+    "archive": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P5-QER-911f2b-NEW4.zip",
+      "sha256": "084baa1b597fa42b3f3439b3c26a78a20e6c81690c277ec2752ff045a3d5dac1"
+    },
+    "cleanup": {
+      "removed": true,
+      "terminal_exit": 0,
+      "target": "x86",
+      "qualified": false
+    },
+    "summary": {
+      "label": "DIAG-P5-QER-911f2b-NEW4",
+      "head": "911f2b47e71d120d10cf99f13239b32a5f279834",
+      "verdict": "GREEN",
+      "findings": [],
+      "started_utc": "2026-11-25T09:31:03.465874+00:00",
+      "machine": "x86_64",
+      "python": "3.14.8",
+      "max_rss_kib": 342116,
+      "steps": {
+        "snapshot": {
+          "exit": 0,
+          "seconds": 82.3,
+          "tail": "{\"files\": 2700, \"directories\": 205, \"skipped\": 0}",
+          "files": 2700,
+          "directories": 205,
+          "skipped": 0
+        },
+        "install": {
+          "exit": 0,
+          "seconds": 1.7,
+          "tail": ""
+        },
+        "pytest-B": {
+          "exit": 0,
+          "seconds": 107.9,
+          "tail": "",
+          "report": {
+            "exit_status": 0,
+            "outcomes": {
+              "passed": 4
+            },
+            "deselected": 0,
+            "failures": [],
+            "skips": {},
+            "skip_ids": {}
+          }
+        }
+      }
+    }
+  },
+  {
+    "label": "DIAG-P5-QER-911f2b-LIFE",
+    "exit": 1,
+    "archive": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P5-QER-911f2b-LIFE.zip",
+      "sha256": "5d898957dbeddc1ca703275dc9351a57a5be556a5708e9c906b94042ab9a8b18"
+    },
+    "cleanup": {
+      "removed": true,
+      "terminal_exit": 1,
+      "target": "x86",
+      "qualified": false
+    },
+    "summary": {
+      "label": "DIAG-P5-QER-911f2b-LIFE",
+      "head": "911f2b47e71d120d10cf99f13239b32a5f279834",
+      "verdict": "RED",
+      "findings": [
+        "step pytest-B failed with exit 1",
+        "failed: tests/unit/service/test_native_paper_query_lifecycle.py::test_active_delivery_ready_retires_without_supplying_startup_or_s9",
+        "failed: tests/unit/service/test_native_paper_query_lifecycle.py::test_busy_delivery_admission_preserves_the_other_actual_read_loan",
+        "failed: tests/unit/service/test_native_paper_query_lifecycle.py::test_source_close_joins_the_real_delivery_read_loan_without_clearing_debt"
+      ],
+      "started_utc": "2026-11-25T09:27:23.408946+00:00",
+      "machine": "x86_64",
+      "python": "3.14.8",
+      "max_rss_kib": 386216,
+      "steps": {
+        "snapshot": {
+          "exit": 0,
+          "seconds": 75.2,
+          "tail": "{\"files\": 2700, \"directories\": 205, \"skipped\": 0}",
+          "files": 2700,
+          "directories": 205,
+          "skipped": 0
+        },
+        "install": {
+          "exit": 0,
+          "seconds": 2.0,
+          "tail": ""
+        },
+        "pytest-B": {
+          "exit": 1,
+          "seconds": 98.1,
+          "tail": "",
+          "report": {
+            "exit_status": 1,
+            "outcomes": {
+              "failed": 3,
+              "passed": 1
+            },
+            "deselected": 0,
+            "failures": [
+              {
+                "id": "tests/unit/service/test_native_paper_query_lifecycle.py::test_active_delivery_ready_retires_without_supplying_startup_or_s9",
+                "kind": "failed",
+                "fingerprint": "a199d7d50ba04e83c8085af5f53208fe1481a7a49d3f9820edef44a892c9333d",
+                "lines": [
+                  "E   AssertionError: NativePaperPrimaryOutcomeUnknownError('PAPER_PRIMARY_QUERY_OUTCOME_UNKNOWN')",
+                  "E   assert not True",
+                  "E    +  where True = isinstance(NativePaperPrimaryOutcomeUnknownError('PAPER_PRIMARY_QUERY_OUTCOME_UNKNOWN'), BaseException)",
+                  "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_PRIMARY_STAGE_PHYSICAL_OR_FAILURE_DEBT",
+                  "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_PRIMARY_STAGE_PHYSICAL_OR_FAILURE_DEBT",
+                  "E   RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED",
+                  "E   trader.store.audit_db.AuditIntegrityError: PAPER_PRIMARY_QUERY_WHOLE_RESULT_CHANGED"
+                ]
+              },
+              {
+                "id": "tests/unit/service/test_native_paper_query_lifecycle.py::test_busy_delivery_admission_preserves_the_other_actual_read_loan",
+                "kind": "failed",
+                "fingerprint": "a199d7d50ba04e83c8085af5f53208fe1481a7a49d3f9820edef44a892c9333d",
+                "lines": [
+                  "E   AssertionError: NativePaperPrimaryOutcomeUnknownError('PAPER_PRIMARY_QUERY_OUTCOME_UNKNOWN')",
+                  "E   assert not True",
+                  "E    +  where True = isinstance(NativePaperPrimaryOutcomeUnknownError('PAPER_PRIMARY_QUERY_OUTCOME_UNKNOWN'), BaseException)",
+                  "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_PRIMARY_STAGE_PHYSICAL_OR_FAILURE_DEBT",
+                  "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_PRIMARY_STAGE_PHYSICAL_OR_FAILURE_DEBT",
+                  "E   RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED",
+                  "E   trader.store.audit_db.AuditIntegrityError: PAPER_PRIMARY_QUERY_WHOLE_RESULT_CHANGED"
+                ]
+              },
+              {
+                "id": "tests/unit/service/test_native_paper_query_lifecycle.py::test_source_close_joins_the_real_delivery_read_loan_without_clearing_debt",
+                "kind": "failed",
+                "fingerprint": "bdb8a07d4d51ba4121183ac7cceb09dc7174c22a655d3979b7ea4dffc166e131",
+                "lines": [
+                  "E   trader.sys.service.paper_plans.NativePaperPlanUnavailableError: PAPER_PLAN_OWNERS_CHANGED"
+                ]
+              }
+            ],
+            "skips": {},
+            "skip_ids": {}
+          }
+        }
+      }
+    }
+  },
+  {
+    "label": "DIAG-P5-QER-911f2b-B",
+    "exit": 1,
+    "archive": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P5-QER-911f2b-B.zip",
+      "sha256": "c7e594eb4763f6a0fa1fb17f99b4c2776479a01cdd98a32df6cef19ca60a2f17"
+    },
+    "cleanup": {
+      "removed": true,
+      "terminal_exit": 1,
+      "target": "x86",
+      "qualified": false
+    },
+    "summary": {
+      "label": "DIAG-P5-QER-911f2b-B",
+      "head": "911f2b47e71d120d10cf99f13239b32a5f279834",
+      "verdict": "RED",
+      "findings": [
+        "step pytest-B failed with exit 1",
+        "step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+        "failed: tests/unit/service/test_native_paper_fill_protection.py::test_delayed_fill_reaches_durable_cover_or_flat"
+      ],
+      "started_utc": "2026-11-25T09:27:09.518938+00:00",
+      "machine": "x86_64",
+      "python": "3.14.8",
+      "max_rss_kib": 351268,
+      "steps": {
+        "snapshot": {
+          "exit": 0,
+          "seconds": 77.3,
+          "tail": "{\"files\": 2700, \"directories\": 205, \"skipped\": 0}",
+          "files": 2700,
+          "directories": 205,
+          "skipped": 0
+        },
+        "install": {
+          "exit": 0,
+          "seconds": 1.8,
+          "tail": ""
+        },
+        "pytest-B": {
+          "exit": 1,
+          "seconds": 34.3,
+          "tail": "",
+          "report": {
+            "exit_status": 1,
+            "outcomes": {
+              "failed": 1
+            },
+            "deselected": 0,
+            "failures": [
+              {
+                "id": "tests/unit/service/test_native_paper_fill_protection.py::test_delayed_fill_reaches_durable_cover_or_flat",
+                "kind": "failed",
+                "fingerprint": "9161dd884ba81564bb2d62ff3bcee688a441d9688705618e5d292c62abafcd91",
+                "lines": [
+                  "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_PRIMARY_STAGE_PHYSICAL_OR_FAILURE_DEBT",
+                  "E   trader.sys.service.paper_financial_source.NativePaperPrimaryOutcomeUnknownError: PAPER_PRIMARY_QUERY_OUTCOME_UNKNOWN",
+                  "E   PAPER_PRIMARY_DELIVERY_QUERY_RETIREMENT: NativePaperFinancialUnavailableError",
+                  "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_PRIMARY_STAGE_PHYSICAL_OR_FAILURE_DEBT",
+                  "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_PRIMARY_STAGE_PHYSICAL_OR_FAILURE_DEBT",
+                  "E   RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED",
+                  "E   trader.store.audit_db.AuditIntegrityError: PAPER_PRIMARY_QUERY_WHOLE_RESULT_CHANGED"
+                ]
+              }
+            ],
+            "skips": {},
+            "skip_ids": {}
+          }
+        }
+      }
+    }
+  },
+  {
+    "label": "DIAG-P5-QER-911f2b-NB",
+    "exit": 3,
+    "archive": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P5-QER-911f2b-NB.zip",
+      "sha256": "90b95cd4076deb4b70a5ae357370b5492ed949ad7569545fd2aaf336ceef10cd"
+    },
+    "cleanup": {
+      "removed": true,
+      "terminal_exit": 3,
+      "target": "test3",
+      "qualified": false,
+      "pytest_started": false,
+      "original_gate_summary_present": false,
+      "remote_cleanup_proof": "busy-refusal-proof.json; source-branch derived, not new remote probe"
+    },
+    "busy": {
+      "label": "DIAG-P5-QER-911f2b-NB",
+      "run": "DIAG-P5-QER-911f2b-NB-20261125T092816Z",
+      "holder": {
+        "run": "QUAL-OKX-4344AD-NATIVE-B-20261125T091402Z",
+        "pid": 4136,
+        "pgid": 4133,
+        "leader_start": 33204122
+      },
+      "receipt_exit": 3,
+      "pytest_started": false,
+      "gate_summary_present": false,
+      "qualifying": false,
+      "remote_cleanup": "SOURCE_BRANCH_AND_COMPLETE_TERMINAL_LOG_ENTAIL_SUCCESS; no additional remote observation or command",
+      "cleanup_source_sha256": "94aca12d19b1278cf253aa2e5c12878b5ec7683ed9df8aec5add0adcb499a3f5",
+      "remote_source_contract": "Named run always invokes official _clean in finally; every nonzero clean emits was-not-removed warning. Original BUSY error propagated with no such warning; own cleanup therefore returned0. This does not claim anything about holder cleanup/ownership.",
+      "foreign_holder_touched": false,
+      "phase_acceptance": false
+    }
+  }
+]

@@ -1,0 +1,71 @@
+{
+  "format": "r6b.fixture.static.v1",
+  "source_sha256": "f637e5ae3515ec0e52441c43bfe0611d5f5c63a23bbc2934c97aac9b4ab3773f",
+  "status": "STATIC_GREEN_RUNTIME_UNRUN",
+  "AST": {
+    "status": "GREEN",
+    "report": "AST_FINAL.json"
+  },
+  "ruff": {
+    "status": "GREEN",
+    "exit": 0,
+    "argv": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "check",
+      "--no-cache",
+      "--config",
+      "C:\\Users\\NSDAA\\CRYPTO\\pyproject.toml",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\p7-r6b-e919-reader-successor-20261125\\fixtures\\test_reader_contract.py"
+    ],
+    "cwd": "C:\\Users\\NSDAA\\CRYPTO",
+    "output": "RUFF_FINAL.txt"
+  },
+  "format_check": {
+    "status": "GREEN",
+    "exit": 0,
+    "argv": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "format",
+      "--check",
+      "--no-cache",
+      "--config",
+      "C:\\Users\\NSDAA\\CRYPTO\\pyproject.toml",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\p7-r6b-e919-reader-successor-20261125\\fixtures\\test_reader_contract.py"
+    ],
+    "cwd": "C:\\Users\\NSDAA\\CRYPTO",
+    "output": "FORMAT_FINAL.txt"
+  },
+  "mypy": {
+    "status": "GREEN",
+    "exit": 0,
+    "argv": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\mypy.exe",
+      "--explicit-package-bases",
+      "--config-file",
+      "C:\\Users\\NSDAA\\CRYPTO\\pyproject.toml",
+      "--cache-dir",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\p7-r6b-e919-reader-successor-20261125\\fixtures\\mypy-cache",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\p7-r6b-e919-reader-successor-20261125\\fixtures\\test_reader_contract.py"
+    ],
+    "cwd": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\p7-r6b-e919-reader-successor-20261125\\fixtures",
+    "MYPYPATH": "C:\\Users\\NSDAA\\CRYPTO\\src",
+    "output": "MYPY_FINAL.txt",
+    "strict_config_unchanged": true
+  },
+  "first_results": [
+    "AST_FIRST.json",
+    "RUFF_FIRST.txt",
+    "FORMAT_FIRST.txt",
+    "MYPY_FIRST.txt",
+    "MYPY_SECOND.txt",
+    "STATIC_FIRST_SOURCE.py.txt"
+  ],
+  "config_byte_limit": "canonical whole config differs from adopted e919; only applicable tool sections were proven equal by parent",
+  "parent_config_guard": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\p7-r6b-e919-reader-successor-20261125\\FIRST_CONFIG_BYTE_GUARD.json",
+    "sha256": "b44daf12a3610f744c7889305fd90bf9f30cc77fee1dffda0090af9a40dd2fe1"
+  },
+  "reader_api_typing_limit": "ModuleType calls dynamic; reader owner separately checks reader; no runtime signature or pytest success inferred",
+  "tests_executed": false,
+  "module_import_execution": false
+}

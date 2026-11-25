@@ -1,0 +1,54 @@
+{
+  "method": "fixed four saved changed rows and named objects only; no Source36 regeneration/census",
+  "head": "e9193b3aa05e3ac92cb2c5996b29f3cded987c67",
+  "tree": "c08ab20cdc1a8afe336ac069735cddf2f414b6b2",
+  "code": "1c6ce335f957223713717f71166d114ab99835e5",
+  "code_tree": "befba4cfb4528bc00ba4ea30d8fd3ef01f78bc7d",
+  "historical_source36_file_sha256": "44ceac6164a7f948a74961b270b991f302cfdea060d78170583b723ef38f0479",
+  "existing_delta_sha256": "eff924b505ab547a23cf7988bd3323272ad05326b2653d63607e7e0558f63c8a",
+  "actual_four_changed_inputs": [
+    {
+      "path": "scripts/linux_si9_root_control.py",
+      "sha256": "0c831813e80164bc5ba0a127c0c1d6ba6ec6011d3721660c366ce28a2149b566",
+      "git_ls_tree": "100644 blob f45ba15cfdb921eeeb7dde65a573064fede48789\tscripts/linux_si9_root_control.py"
+    },
+    {
+      "path": "scripts/linux_trade_portal_control.py",
+      "sha256": "d0f27ecf2801c81569ff7151037362bb0d1c3b8f5fa37a24be621949d914ae38",
+      "git_ls_tree": "100644 blob 79c33febc3272dc89dfd73a1c9b50fd4b7697692\tscripts/linux_trade_portal_control.py"
+    },
+    {
+      "path": "scripts/native_default_ca.py",
+      "sha256": "dd2a66d3870d38fa18756047822521daf5fbcf2d4cd31cc01f0ca0d1a8ca0784",
+      "git_ls_tree": "100644 blob fcbfcb2337947fe14ab372526583c4396069f555\tscripts/native_default_ca.py"
+    },
+    {
+      "path": "tests/unit/service/default_ca_native_controls.py",
+      "sha256": "c903e076f79b0ca6184f3ce7cb63fc86fe6c636885bc5c32e48f4697e7acfd32",
+      "git_ls_tree": "100644 blob 4358751b18bfe491d7e72e25b62d02cb30d0f154\ttests/unit/service/default_ca_native_controls.py"
+    }
+  ],
+  "original_immutable_anchors": {
+    "run_approved_native.py": "fc65bacd8d72634a7d9f70c1c765bd6b045ef6bd927a1e6f0de9a33eefde1324",
+    "MANIFEST.json": "253cbbcda31493ef05ab1b58d55b784cbfe5dbc22ce5abafac7696f159d4b4e1",
+    "R6b-frozen.zip": "1828c518ffea8889483c6cd7a31d8f4576b55e4d3ad5fd2ffe2d8a9ba81a71b0",
+    "SOURCE_APPLICABILITY.json": "44ceac6164a7f948a74961b270b991f302cfdea060d78170583b723ef38f0479",
+    "independent-workflow-review.json": "de8b18144fb36349740e9fe822a614d4fa7a8ae2ca1e178790169f5cb4935db6"
+  },
+  "normal_strict_mypy_actual_dependency_proof": {
+    "first_byte_guard": "RED_CANONICAL_CONFIG_NOT_BYTE_EQUAL_E919",
+    "canonical_pyproject_sha256": "ce02eb06e15eae0fc13ccdeddf2e5b074dcd758a3b50f54a63b60c698d5673fe",
+    "e919_pyproject_sha256": "02bddcca7694300816f8cf8e2c46b48908ad34c3ecdc8db3a4a392c4ac0c9314",
+    "static_config_sections_equal": {
+      "mypy": true,
+      "ruff": true,
+      "pydantic-mypy": true
+    },
+    "actual_clock_dependency_byte_equal_e919": true,
+    "clock_sha256": "4991e63c6277ee19d5a5f71933912b364fe5d3057e9bfcdad61e5fda6ea5d7a0",
+    "limitation": "Earlier static used canonical full file; record section equality separately; no whole-file equality claim."
+  },
+  "new_source0_certificate_installedtree_or_protocol_rows": false,
+  "readiness": "NOT_READY_MISSING_CURRENT_QUALIFYING_B_REQUIRED_A_HYG",
+  "runtime_executed": false
+}

@@ -1,0 +1,39 @@
+{
+  "capture_attempted": true,
+  "capture_executed": true,
+  "code": 0,
+  "remote_mutation_or_product_test": false,
+  "provider_requests": false,
+  "label": "official-deploy-r4",
+  "observer_sha256": "16e1371613587b444865ebff100ea056b4971417aaf93b7ca29f86e85195c034",
+  "template_sha256": "a21f033a68b3c644741412ce7b025f93b7845e09a466dbc71fb340a203028e39",
+  "input_bindings": {
+    "oi_postpacket": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\oi-recovery-20261125\\official-deploy-r8-post1.json",
+      "sha256": "fbe445a7d4d5b2a72e02ed4d66f3653ae084aea232e4ae54081918d5727b77e2"
+    },
+    "oi_ssh_status": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\oi-recovery-20261125\\official-deploy-r8-post1-ssh-status.json",
+      "sha256": "24751cbbd596b130aacc7c2b2d89a918ab03059f9a23392d3cbeee51ccf7382b"
+    },
+    "oi_verification": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\oi-recovery-20261125\\official-deploy-r8-verification-interval2.json",
+      "sha256": "76a965e6285de0692c268b3caa721dc494df55abf5f090b60f74152ec0441008",
+      "actual_status": "VERIFIED_STORED_OI_RECOVERY_USING_DOCUMENTED_INTERVAL_ENDS"
+    }
+  },
+  "known_worker_slots": 13,
+  "command": [
+    "C:/Windows/System32/OpenSSH/ssh.exe",
+    "-o",
+    "BatchMode=yes",
+    "-o",
+    "ConnectTimeout=20",
+    "trader@172.31.0.2",
+    "timeout -k 2 35 /data/recorder/venv/bin/python -I -"
+  ],
+  "valid_packet": true,
+  "output_sha256": "a50009847ba83d954effe30f4369c4122606a5af125ef33026f94f39c08498f9",
+  "observed_ms": 1795600103877,
+  "status": "CAPTURED"
+}

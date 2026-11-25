@@ -1,0 +1,15 @@
+unformatted: File would be reformatted
+   --> .cache/p7-claude-provider/continuation-20261124/p7-r6b-e919-reader-successor-20261125/fixtures/test_reader_contract.py:94:10
+   |
+93 |     path = tmp_path / "negative-archive.zip"
+   -     with zipfile.ZipFile(DATA / "cbb-original.zip") as original, zipfile.ZipFile(
+   -         path, "w"
+   -     ) as clone:
+94 +     with (
+95 +         zipfile.ZipFile(DATA / "cbb-original.zip") as original,
+96 +         zipfile.ZipFile(path, "w") as clone,
+97 +     ):
+98 |         for info in original.infolist():
+   |
+
+1 file would be reformatted

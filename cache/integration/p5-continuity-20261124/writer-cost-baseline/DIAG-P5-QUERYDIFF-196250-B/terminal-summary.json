@@ -1,0 +1,59 @@
+{
+  "label": "DIAG-P5-QUERYDIFF-196250-B",
+  "head": "19625064b8875e5b2e80fdce07e5a45374261770",
+  "verdict": "RED",
+  "findings": [
+    "step pytest-B failed with exit 1",
+    "step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+    "failed: tests/unit/service/test_native_paper_fill_protection.py::test_delayed_fill_reaches_durable_cover_or_flat"
+  ],
+  "started_utc": "2026-11-25T09:52:28.412410+00:00",
+  "machine": "x86_64",
+  "python": "3.14.8",
+  "max_rss_kib": 347904,
+  "steps": {
+    "snapshot": {
+      "exit": 0,
+      "seconds": 78.4,
+      "tail": "{\"files\": 2700, \"directories\": 205, \"skipped\": 0}",
+      "files": 2700,
+      "directories": 205,
+      "skipped": 0
+    },
+    "install": {
+      "exit": 0,
+      "seconds": 2.2,
+      "tail": ""
+    },
+    "pytest-B": {
+      "exit": 1,
+      "seconds": 29.7,
+      "tail": "",
+      "report": {
+        "exit_status": 1,
+        "outcomes": {
+          "failed": 1
+        },
+        "deselected": 0,
+        "failures": [
+          {
+            "id": "tests/unit/service/test_native_paper_fill_protection.py::test_delayed_fill_reaches_durable_cover_or_flat",
+            "kind": "failed",
+            "fingerprint": "9161dd884ba81564bb2d62ff3bcee688a441d9688705618e5d292c62abafcd91",
+            "lines": [
+              "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_PRIMARY_STAGE_PHYSICAL_OR_FAILURE_DEBT",
+              "E   trader.sys.service.paper_financial_source.NativePaperPrimaryOutcomeUnknownError: PAPER_PRIMARY_QUERY_OUTCOME_UNKNOWN",
+              "E   PAPER_PRIMARY_DELIVERY_QUERY_RETIREMENT: NativePaperFinancialUnavailableError",
+              "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_PRIMARY_STAGE_PHYSICAL_OR_FAILURE_DEBT",
+              "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_PRIMARY_STAGE_PHYSICAL_OR_FAILURE_DEBT",
+              "E   RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED",
+              "E   trader.store.audit_db.AuditIntegrityError: PAPER_PRIMARY_QUERY_WHOLE_RESULT_CHANGED"
+            ]
+          }
+        ],
+        "skips": {},
+        "skip_ids": {}
+      }
+    }
+  }
+}

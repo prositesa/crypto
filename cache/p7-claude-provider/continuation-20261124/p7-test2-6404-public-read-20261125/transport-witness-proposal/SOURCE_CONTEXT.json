@@ -1,0 +1,102 @@
+{
+  "format": "p7.same-check-process-witness.source-context.v1",
+  "read_utc": "2026-11-25T09:37:32.424421+00:00",
+  "source_owner": "P6 current owner; Root must request actual owner adoption or explicit bounded lease",
+  "source_head": "1c6ce335f957223713717f71166d114ab99835e5",
+  "failed_source": "73768959738008a3ae79e310128c6d67f3198fbf",
+  "paths": {
+    "scripts/linux_gate.py": {
+      "before_head": "1c6ce335f957223713717f71166d114ab99835e5",
+      "before_blob": "03814e7c275d4bc3f92824f9a0212fab428b4c95",
+      "before_sha256": "133d7f7dafd29374e51dd48941449ae5c1f112a6a832c2e9aedb75d275cc6702",
+      "bytes": 533123,
+      "same_bytes_as_failed737": true,
+      "anchors": {
+        "ssh_argv": {
+          "start": 3908,
+          "end": 3913,
+          "source": "def ssh_argv(target: RouterTarget, tool: str, command: str) -> list[str]:\n    \"\"\"``ssh`` with the key, the port and the batch options; ``--`` ends the options.\"\"\"\n    return [\n        tool, *_identity_options(target), \"-p\", str(target.port), *SSH_OPTIONS, \"--\",\n        target.host, command,\n    ]"
+        },
+        "remote_command": {
+          "start": 3925,
+          "end": 3928,
+          "source": "def remote_command(command: str) -> str:\n    \"\"\"``command`` with the system PATH (``ROUTER_SYSTEM_PATH``): root never runs a program from a\n    directory another user may write, whatever PATH the login gave (``RouterLink.remote``).\"\"\"\n    return f\"export PATH={ROUTER_SYSTEM_PATH} && {command}\""
+        },
+        "target_command": {
+          "start": 3931,
+          "end": 3938,
+          "source": "def target_command() -> str:\n    \"\"\"Print ``TARGET_MARKER``, the target's host name, the uid of the login and every path of\n    ``ROUTER_PROTECTED`` that exists there, on one line (fixed text; it creates nothing).\"\"\"\n    paths = \" \".join(ROUTER_PROTECTED)\n    return (\n        f\"printf '%s%s %s' '{TARGET_MARKER}' \\\"$(uname -n)\\\" \\\"$(id -u)\\\"; for p in {paths}; do \"\n        f'if [ -e \"$p\" ] || [ -L \"$p\" ]; then printf \\' %s\\' \"$p\"; fi; done; printf \\'\\\\n\\''\n    )"
+        },
+        "target_answer_problems": {
+          "start": 3941,
+          "end": 3953,
+          "source": "def target_answer_problems(\n    code: int, output: str, *, expected: str = ROUTER_TEST_HOSTNAME\n) -> list[str]:\n    \"\"\"Why the answer to ``target_command`` does not show the chosen test container (host name\n    ``expected``) with a root login (empty when it does): its last marker line names the host, the\n    login's uid and the product data present (ssh's own notices may come before or after it).\"\"\"\n    if code == 0:\n        for line in reversed(output.splitlines()):\n            if line.startswith(TARGET_MARKER):\n                fields = line.removeprefix(TARGET_MARKER).split()\n                host, uid = [*fields, \"\", \"\"][:2]\n                return target_problems(host, fields[2:], uid, expected=expected)\n    return [f\"it did not answer the target check (exit {code}): {_tail(output)[-300:]}\"]"
+        },
+        "_router_process": {
+          "start": 5931,
+          "end": 5975,
+          "source": "def _router_process(\n    argv: Sequence[str], *, cwd: Path, timeout_s: int, log: Path | None = None\n) -> tuple[int, str]:\n    try:\n        if log is None:\n            done = subprocess.run(\n                list(argv),\n                cwd=cwd,\n                stdin=subprocess.DEVNULL,\n                capture_output=True,\n                text=True,\n                encoding=\"utf-8\",\n                errors=\"replace\",\n                check=False,\n                timeout=timeout_s,\n            )\n            return done.returncode, done.stdout + done.stderr\n        timed_out = threading.Event()\n        with log.open(\"wb\") as handle:\n            process = subprocess.Popen(\n                list(argv),\n                cwd=cwd,\n                stdin=subprocess.DEVNULL,\n                stdout=subprocess.PIPE,\n                stderr=subprocess.STDOUT,\n            )\n\n            def on_timeout() -> None:\n                timed_out.set()\n                process.kill()\n\n            timer = threading.Timer(timeout_s, on_timeout)\n            timer.start()\n            try:\n                _copy_stream(process.stdout, handle, echo=True)\n                code = process.wait()\n            finally:\n                timer.cancel()\n    except FileNotFoundError as exc:\n        raise InfraError(f\"{argv[0]} was not found (the Windows OpenSSH client)\") from exc\n    except subprocess.TimeoutExpired as exc:\n        raise InfraError(f\"{Path(argv[0]).name} did not end in {timeout_s} s\") from exc\n    if timed_out.is_set():\n        raise InfraError(f\"the router run did not end in {timeout_s} s and was cut\")\n    return code, log.read_text(encoding=\"utf-8\", errors=\"replace\")"
+        },
+        "RouterLink": {
+          "start": 5979,
+          "end": 6005,
+          "source": "class RouterLink:\n    \"\"\"The router, the two OpenSSH programs and the runner that starts them.\"\"\"\n\n    target: RouterTarget\n    ssh: str\n    scp: str\n    runner: RouterRunner\n\n    @classmethod\n    def default(cls, name: str = ROUTER_DEFAULT_TARGET) -> Self:\n        \"\"\"The test container of target ``name`` (``router_target``) through the Windows OpenSSH\n        build.\"\"\"\n        return cls(\n            router_target(name=name), openssh_tool(\"ssh\"), openssh_tool(\"scp\"), _router_process\n        )\n\n    def remote(\n        self, command: str, *, cwd: Path, timeout_s: int = QUICK_TIMEOUT_S, log: Path | None = None\n    ) -> tuple[int, str]:\n        \"\"\"Run one remote command (built from validated parts only) with the system PATH.\"\"\"\n        argv = ssh_argv(self.target, self.ssh, remote_command(command))\n        return self.runner(argv, cwd=cwd, timeout_s=timeout_s, log=log)\n\n    def copy(self, source: str, destination: str, *, cwd: Path) -> tuple[int, str]:\n        \"\"\"Copy one file to or from the router.\"\"\"\n        argv = scp_argv(self.target, self.scp, source, destination)\n        return self.runner(argv, cwd=cwd, timeout_s=ROUTER_TRANSFER_TIMEOUT_S)"
+        },
+        "check_target": {
+          "start": 6101,
+          "end": 6111,
+          "source": "def check_target(link: RouterLink, cwd: Path) -> None:\n    \"\"\"Refuse the target unless it is the link's test container, answering that target's own host\n    name (``target_command``): before every run, before anything is created there.\"\"\"\n    code, output = link.remote(target_command(), cwd=cwd)\n    problems = target_answer_problems(code, output, expected=link.target.hostname)\n    if problems:\n        raise InfraError(\n            f\"refused target {link.target.host}: it is not the test container \"\n            f\"{link.target.hostname} ({'; '.join(problems)}); the product container is never a \"\n            \"test target\"\n        )"
+        }
+      }
+    },
+    "tests/unit/scaffold/test_linux_gate_router.py": {
+      "before_head": "1c6ce335f957223713717f71166d114ab99835e5",
+      "before_blob": "ce591cffc1f9a3dead22d0566934ca96fc9c8629",
+      "before_sha256": "d446f01947ba159ad9034f8024a3f33b67fbe9a1ab3e9b9904ef467fe3c050c4",
+      "bytes": 232750,
+      "same_bytes_as_failed737": true,
+      "anchors": {
+        "test_the_target_check_is_a_fixed_command_that_creates_nothing": {
+          "start": 422,
+          "end": 431,
+          "source": "def test_the_target_check_is_a_fixed_command_that_creates_nothing() -> None:\n    command = gate.target_command()\n    assert command == (\n        \"printf '%s%s %s' 'LINUX-GATE-TARGET ' \\\"$(uname -n)\\\" \\\"$(id -u)\\\"; for p in /data/tape \"\n        \"/data/archive \"\n        '/data/recorder /data/ollama /data/selftest; do if [ -e \"$p\" ] || [ -L \"$p\" ]; then '\n        \"printf ' %s' \\\"$p\\\"; fi; done; printf '\\\\n'\"\n    )\n    for word in (\"mkdir\", \"rm \", \">\", \"touch\", \"tee\"):\n        assert word not in command"
+        },
+        "test_only_the_test_container_without_product_data_is_a_target": {
+          "start": 451,
+          "end": 454,
+          "source": "def test_only_the_test_container_without_product_data_is_a_target(\n    code: int, output: str, problems: list[str]\n) -> None:\n    assert gate.target_answer_problems(code, output) == problems"
+        },
+        "test_each_target_accepts_only_its_own_host_name": {
+          "start": 2944,
+          "end": 2949,
+          "source": "def test_each_target_accepts_only_its_own_host_name(name: str, answered: str) -> None:\n    own = HOSTNAMES[name]\n    expected = [] if answered == own else [f\"its host name is {answered!r}, not {own!r}\"]\n    answer = f\"{HOST_KEY_NOTICE}\\n{gate.TARGET_MARKER}{answered} 0\\n\"\n    assert gate.target_answer_problems(0, answer, expected=own) == expected\n    assert gate.target_problems(answered, [], \"0\", expected=own) == expected"
+        }
+      }
+    }
+  },
+  "source_edits": false,
+  "network_runtime_or_target_access": false,
+  "prior_transport_contract_manifest": "e2d4361d670b4e96d7f2b8fddd5e16b0e23d77503029d330595bbb49ec3db618",
+  "first_limitation": "check_target has no witness hook: one remote(target_command) call, original marker validation, return None; RouterLink/_router_process return only exit/text and export no remote lifetime association.",
+  "no_CACHE_proxy_or_runner_argv_rewrite": true,
+  "consumer_contract": {
+    "actual_current_CACHE_host": "p7-test2-ttl-disposition-20261125/dispose_once.py",
+    "current_host_cannot_call_new_API": "It loads incident737 Gate; no producer/API exists there",
+    "incident_source": "73768959738008a3ae79e310128c6d67f3198fbf immutable",
+    "tool_source": "W_NEW_OWNER_ADOPTED_TESTED_REVIEWED_CLEAN_COMMIT_NOT_CREATED",
+    "separate_before_after_identity_and_archive": true,
+    "same_actual_check_invocation_witness_only": true,
+    "fresh_rechecked_rows_required": [
+      "PID",
+      "birth",
+      "PPID",
+      "PGID",
+      "SID",
+      "UID",
+      "boot",
+      "namespace",
+      "complete ancestry"
+    ],
+    "no_PIDlist_exemption_or_effect_implementation": true
+  }
+}

@@ -1,0 +1,334 @@
+diff --git a/run_approved_native.py b/run_approved_native.py
+index e06fe1f98e29d7d5e895a1d6e2b6a6d69dff7f85..ebfaee96543d6ce47b8c658fdc6e6c5824d96c1e 100644
+--- a/run_approved_native.py
++++ b/run_approved_native.py
+@@ -28,11 +28,11 @@
+ APPROVED_CASE = "brain-cli-approved-installed"
+ SYNTHETIC_CASE = "brain-cli-installed"
+ CASES = (APPROVED_CASE,)
+-OBSERVED_HEAD = "a7300bcf79398162ae9bd8bac1044736d1ebcb3c"
++OBSERVED_HEAD = "e9193b3aa05e3ac92cb2c5996b29f3cded987c67"
+ CONTRACT_PINS = {
+     "scripts/linux_gate.py": ("133d7f7dafd29374e51dd48941449ae5c1f112a6a832c2e9aedb75d275cc6702"),
+     "scripts/linux_si9_root_control.py": (
+-        "57a64c85ed328502a1b0abe2a058958baf2dbfe8e60203408fd201394d8ba1cb"
++        "0c831813e80164bc5ba0a127c0c1d6ba6ec6011d3721660c366ce28a2149b566"
+     ),
+     "scripts/deploy/build_claude_bundle.py": (
+         "bc758690a3ecc75e810e8436bd288501e59a83c6d6b0ec2ebd7d86a269d318ef"
+@@ -70,7 +70,7 @@
+ CURRENT_REVIEW_HEAD = "c5933442f8b356c61652927e8dc1d6df5204de99"
+ CURRENT_REVIEW_TREE = "56780093a8f1d5b71975b69339eb937ad0537c44"
+ 
+-OBSERVED_TREE = "afeb2b84f2418df553762948d85c1c93b46c800f"
++OBSERVED_TREE = "c08ab20cdc1a8afe336ac069735cddf2f414b6b2"
+ ACTUAL31_SHA = "31bd616dc92b6a01d88e10e93d98735d95d2dab63c6047ea03eed494b2fe9a2d"
+ ACTUAL34_SHA = "24e5621548b49881c1b32155124a025f823006da3140b685f0e03a7f93f6b54f"
+ ACTUAL34_HEAD = "cbb989809095b26db73045fee5e2ad928f3392a9"
+@@ -123,6 +123,126 @@
+ SYNTHETIC_REASON = "Original synthetic physical-channel component only; no approved-vendor proof."
+ 
+ 
++# Retain the actual historical witness; the fixed four-path delta is DATA only.
++HISTORICAL_HEAD = "a7300bcf79398162ae9bd8bac1044736d1ebcb3c"
++HISTORICAL_TREE = "afeb2b84f2418df553762948d85c1c93b46c800f"
++HISTORICAL_CONTRACT_PINS = {
++    **CONTRACT_PINS,
++    "scripts/linux_si9_root_control.py": (
++        "57a64c85ed328502a1b0abe2a058958baf2dbfe8e60203408fd201394d8ba1cb"
++    ),
++}
++SOURCE_INPUT_COUNT = 36
++CURRENT_INPUT_DELTA_SHA = "eff924b505ab547a23cf7988bd3323272ad05326b2653d63607e7e0558f63c8a"
++FOUR_INPUT_CHANGES = {
++    "scripts/linux_si9_root_control.py": (
++        "0c831813e80164bc5ba0a127c0c1d6ba6ec6011d3721660c366ce28a2149b566"
++    ),
++    "scripts/linux_trade_portal_control.py": (
++        "d0f27ecf2801c81569ff7151037362bb0d1c3b8f5fa37a24be621949d914ae38"
++    ),
++    "scripts/native_default_ca.py": (
++        "dd2a66d3870d38fa18756047822521daf5fbcf2d4cd31cc01f0ca0d1a8ca0784"
++    ),
++    "tests/unit/service/default_ca_native_controls.py": (
++        "c903e076f79b0ca6184f3ce7cb63fc86fe6c636885bc5c32e48f4697e7acfd32"
++    ),
++}
++E919_REVIEWS: dict[str, dict[str, Any]] = {
++    "source7": {
++        "artifact": {
++            ("path"): str(
++                CANON
++                / ".cache"
++                / "integration"
++                / "p6-source7-current-union-01a20b61"
++                / "v1"
++                / "independent-composition-review-33136.json"
++            ),
++            "sha256": "91529f2474eb3269b1242ed55f3d2461205eb5bb19283aaaafb90d876b0e8bea",
++        },
++        "schema": "scoped_actual_composition_review_v1",
++        "identity": "SAME_ONE_INTEGRATED_REVIEW_SOURCE7_ORDINARY_COMPOSITION_ONLY",
++        "closed_field": "actual_scoped_composition_source_closed0",
++        "open_field": "open_composition_findings_in_stated_scope",
++        "head": "33136aab3f86001f19f55d2a451760b37acb85ef",
++        "tree": "292de71536c85f332f1b88c7d5e15da266fb5fc1",
++        "actual_key": "actual",
++    },
++    "device": {
++        "artifact": {
++            ("path"): str(
++                CANON
++                / ".cache"
++                / "integration"
++                / "p6-default-ca-device-setup-01a20b61"
++                / "v1"
++                / "independent-source-review.json"
++            ),
++            "sha256": "41584d4a3cb944370315a9b5bcb824a72a95f1caa8375eeefd98cb6768b8356b",
++        },
++        "schema": "scoped_actual_source_review_v1",
++        "identity": "SAME_ONE_INTEGRATED_PHASE6_REVIEW_DEFAULT_CA_ONCE_ONLY_DEVICE_SETUP_EXTENSION",
++        "closed_field": "actual_source_closed0_in_stated_scope",
++        "open_field": "open_source_findings_in_stated_scope",
++        "head": "6107d2b44b93f00ba6de5645ad563479ef91a545",
++        "tree": "b6d273edd95ae0484c2665d1b091a7bea0797580",
++        "actual_key": "actual",
++    },
++    "host_import": {
++        "artifact": {
++            ("path"): str(
++                CANON
++                / ".cache"
++                / "integration"
++                / "p6-core-portal-host-import-01a20b61"
++                / "v1"
++                / "independent-source-review.json"
++            ),
++            "sha256": "d237295e5aa33ce9e69f9ea8bc7c0c42c04b07c6aca144dbabe573546b8c9401",
++        },
++        "schema": "scoped_actual_source_review_v1",
++        "identity": "SAME_ONE_INTEGRATED_PHASE6_REVIEW_HOST_IMPORT_EXTENSION",
++        "closed_field": "actual_source_closed0_in_stated_scope",
++        "open_field": "open_source_findings_in_stated_scope",
++        "head": "66488808ed24257d6cdec9c03cad1c82d576f023",
++        "tree": "d7aab2ffee5aa658d8e09a8a3f2db4a027f85304",
++        "actual_key": "actual",
++    },
++    "source3": {
++        "artifact": {
++            ("path"): str(
++                CANON
++                / ".cache"
++                / "p7-claude-provider"
++                / "continuation-20261124"
++                / "p7-b6-startup-diagnostic-proposal-20261125"
++                / "independent-source-review.json"
++            ),
++            "sha256": "6485d4432b76645c1bfb3169bbbd5eeaec224a39a40334068eebf51d07fbcc84",
++        },
++        "schema": "bounded-independent-source-review-v1",
++        "identity": None,
++        "closed_field": None,
++        "open_field": None,
++        "head": "f61aef160395fed4664d93942af875241104dca2",
++        "tree": "d3eea47ae23197c33e275865d9d229cd481134ab",
++        "actual_key": None,
++    },
++}
++E919_ADOPTION_SPEC = {
++    ("path"): str(
++        CANON
++        / ".cache"
++        / "integration"
++        / "p6-b6-startup-diagnostic-adoption-01a20b61"
++        / "v1"
++        / "SOURCE_DELIVERY.json"
++    ),
++    "sha256": "76284e8896808e79543ab482fa3b25cd20ab3c8a92e2deaf13929a9d2c9f2eb8",
++}
++
++
+ def require(ok: bool, message: str) -> None:  # noqa: FBT001 -- Tool precondition.
+     if not ok:
+         raise RuntimeError(message)
+@@ -335,7 +455,10 @@
+         "scripts/linux_si9_root_control.py",
+         "deploy/router/brain_spawn_helper.py",
+     ):
+-        require(actual34_pins.get(name) == CONTRACT_PINS[name], "actual changed13 review differs")
++        require(
++            actual34_pins.get(name) == HISTORICAL_CONTRACT_PINS[name],
++            "actual changed13 review differs",
++        )
+     return baseline, reviewed31
+ 
+ 
+@@ -347,7 +470,7 @@
+         {"path": str(AREA / "SOURCE_APPLICABILITY.json"), "sha256": APPLICABILITY_SHA}
+     )
+     require(
+-        witness.get("head") == OBSERVED_HEAD and witness.get("tree") == OBSERVED_TREE,
++        witness.get("head") == HISTORICAL_HEAD and witness.get("tree") == HISTORICAL_TREE,
+         "prepared applicability head/tree differs",
+     )
+     rows = witness["component13"]
+@@ -364,14 +487,14 @@
+         values = row["sha256_by_head"]
+         require(
+             all(
+-                values[head] == CONTRACT_PINS[row["path"]]
+-                for head in (ACTUAL34_HEAD, CURRENT_REVIEW_HEAD, OBSERVED_HEAD)
++                values[head] == HISTORICAL_CONTRACT_PINS[row["path"]]
++                for head in (ACTUAL34_HEAD, CURRENT_REVIEW_HEAD, HISTORICAL_HEAD)
+             ),
+             "actual component13 review-to-delivery bytes differ",
+         )
+         old = values["4c2399027f0b965601146b8a547e6bbeddbb40fd"]
+         require(
+-            (old != CONTRACT_PINS[row["path"]]) == (row["path"] in changed),
++            (old != HISTORICAL_CONTRACT_PINS[row["path"]]) == (row["path"] in changed),
+             "actual ten-held/three-changed source relation differs",
+         )
+     pins31 = {row["path"]: row["sha256"] for row in reviewed31["actual_source"]["source31"]}
+@@ -404,13 +527,120 @@
+         )
+ 
+ 
++def _e919_review_records() -> dict[str, dict[str, Any]]:
++    """Read four exact existing owner records, without creating an approval body."""
++    records: dict[str, dict[str, Any]] = {}
++    for name, spec in E919_REVIEWS.items():
++        _, body = pinned(spec["artifact"])
++        require(
++            body.get("schema") == spec["schema"]
++            and body.get("reviewer") == "/root/p6_integrated_review"
++            and body.get("findings") == [],
++            "actual scoped context review identity/findings differ",
++        )
++        if spec["identity"] is not None:
++            require(body.get("review_identity") == spec["identity"], "scoped identity differs")
++        if spec["closed_field"] is not None:
++            require(
++                body.get(spec["closed_field"]) is True and body.get(spec["open_field"]) == 0,
++                "actual scoped review remains open",
++            )
++        actual = body if spec["actual_key"] is None else body.get(spec["actual_key"])
++        require(
++            type(actual) is dict
++            and actual.get("head") == spec["head"]
++            and actual.get("tree") == spec["tree"],
++            "scoped review actual source head/tree differs",
++        )
++        records[name] = body
++    return records
++
++
++def _review_rows(body: dict[str, Any], key: str) -> dict[str, str]:
++    rows = body["actual"][key]
++    return {row["path"]: row["sha256"] for row in rows}
++
++
++def _e919_device_context(records: dict[str, dict[str, Any]]) -> None:
++    source7, device, host = (records[name] for name in ("source7", "device", "host_import"))
++    current7, actual5 = _review_rows(source7, "source7"), _review_rows(device, "source5")
++    for name, current_sha in FOUR_INPUT_CHANGES.items():
++        if name != "scripts/linux_si9_root_control.py":
++            require(
++                current7.get(name) == actual5.get(name) == current_sha,
++                "actual device/current composition input differs",
++            )
++    retained = {row["sha256"] for row in source7["retained_review_records"]}
++    require(
++        E919_REVIEWS["device"]["artifact"]["sha256"] in retained
++        and E919_REVIEWS["host_import"]["artifact"]["sha256"] in retained,
++        "actual source7 did not retain the measured source reviews",
++    )
++    require(
++        host["actual"]["source_path"] == "scripts/linux_trade_portal_control.py"
++        and host["actual"]["before_sha256"]
++        == "b90bbc9203cdbff13433f418621520cdaca9c2202f4828c84c2950c2ddffd88b"
++        and host["actual"]["after_sha256"]
++        == "55847bb45d7cee0fa50a9f073d007a3f87928dd068ab1bd4102df544f6bbe7e2"
++        and host["retained"]["prior_p5_p6_context"]["sha256"] == CURRENT_REVIEW_SHA,
++        "actual native-only host import/retained858 context differs",
++    )
++
++
++def _e919_source3_context(records: dict[str, dict[str, Any]]) -> None:
++    source3 = records["source3"]
++    pins = source3["reviewed_source_sha256"]
++    require(
++        pins.get("scripts/linux_si9_root_control.py")
++        == FOUR_INPUT_CHANGES["scripts/linux_si9_root_control.py"]
++        == CONTRACT_PINS["scripts/linux_si9_root_control.py"],
++        "actual reviewed diagnostic consumer differs",
++    )
++    _, adopted = pinned(E919_ADOPTION_SPEC)
++    require(
++        adopted.get("head") == OBSERVED_HEAD
++        and adopted.get("tree") == OBSERVED_TREE
++        and adopted.get("code") == "1c6ce335f957223713717f71166d114ab99835e5"
++        and adopted.get("base") == "73768959738008a3ae79e310128c6d67f3198fbf"
++        and adopted.get("source3") == pins
++        and adopted.get("same_review_sha256") == E919_REVIEWS["source3"]["artifact"]["sha256"]
++        and adopted.get("source3_all_outside_objects_modes_held") is True,
++        "actual P6 source3 adoption/context differs",
++    )
++
++
++def e919_context_binding() -> None:
++    """Validate the four measured input changes, never B/A or source0 authority."""
++    _, delta = pinned(
++        {"path": str(AREA / "CURRENT_INPUT_DELTA.json"), "sha256": CURRENT_INPUT_DELTA_SHA}
++    )
++    require(
++        delta.get("prepared_head") == HISTORICAL_HEAD
++        and delta.get("current_head") == OBSERVED_HEAD
++        and delta.get("existing_count") == SOURCE_INPUT_COUNT
++        and delta.get("mode_blob_held") == SOURCE_INPUT_COUNT - len(FOUR_INPUT_CHANGES)
++        and delta.get("source_list_sha256") == APPLICABILITY_SHA,
++        "actual four-change applicability context differs",
++    )
++    changes = delta["changed"]
++    require(
++        len(changes) == len(FOUR_INPUT_CHANGES)
++        and {row["path"]: row["current_sha256"] for row in changes} == FOUR_INPUT_CHANGES
++        and all(row["old"]["mode"] == row["current"]["mode"] == "100644" for row in changes),
++        "measured current four-input relation differs",
++    )
++    records = _e919_review_records()
++    _e919_device_context(records)
++    _e919_source3_context(records)
++
++
+ def current_cohort_review(spec: dict[str, Any], head: str, tree: str) -> dict[str, Any]:
+     """Apply existing SAME scoped source review to the measured current component.
+ 
+     The original b21 Source0 was component-scoped, not whole-phase closure.
+     Actual31/34 cover the changed inputs and 858 retains their exact source
+     context. Original exact-head full-preGate B/requiredA remain mandatory.
+-    This prepared applicability is bounded to the real measured a730 HEAD/tree;
++    This applicability is bounded to the adopted e919 HEAD/tree;
+     another source delta needs its actual input/context read, not a new format.
+     """
+     require(
+@@ -432,7 +662,8 @@
+         is True,
+         "actual inherited bootstrap source dependency lacks published closure",
+     )
+-    return context  # The original 858 body, not a legacy-shaped approval object.
++    e919_context_binding()
++    return context  # The original raw858 body, never a composed approval object.
+ 
+ 
+ def load_tool(path: Path, name: str) -> ModuleType:
+@@ -679,7 +910,7 @@
+                     "held": [
+                         (
+                             "NOT_READY: real exact-tested-head official B/requiredA "
+-                            "delivery not supplied"
++                            "delivery and affected HYG acceptance not supplied"
+                         ),
+                     ],
+                     "native55": {"result_sha256": E0_RESULT_SHA, "archive_sha256": E0_ARCHIVE_SHA},

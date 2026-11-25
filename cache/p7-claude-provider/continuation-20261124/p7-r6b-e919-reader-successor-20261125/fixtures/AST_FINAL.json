@@ -1,0 +1,29 @@
+{
+  "AST": "GREEN",
+  "source_sha256": "f637e5ae3515ec0e52441c43bfe0611d5f5c63a23bbc2934c97aac9b4ab3773f",
+  "test_function_count": 17,
+  "declared_cases": 34,
+  "case_counts": {
+    "test_historical_b_is_read_at_only_its_original_source": 1,
+    "test_historical_green_cannot_qualify_adopted_e919": 1,
+    "test_result_admission_corruption_is_rejected": 7,
+    "test_unproven_source_or_cleanup_is_rejected": 4,
+    "test_archive_digest_mismatch_is_rejected": 1,
+    "test_required_scope_must_come_from_original_selector": 1,
+    "test_b_record_relabelled_a_is_not_a_selected_a_receipt": 1,
+    "test_full_pregate_green_marker_is_required": 1,
+    "test_actual_archived_receipt_must_prove_terminal_source": 5,
+    "test_published_context_returns_the_original_record": 1,
+    "test_wrong_published_digest_is_rejected_before_context_read": 1,
+    "test_tampered_context_cannot_reuse_the_published_digest": 1,
+    "test_previous_head_or_wrong_tree_has_no_current_applicability": 2,
+    "test_saved_e919_context_binding_is_validation_only": 1,
+    "test_changed_review_cannot_reuse_its_published_context_pin": 4,
+    "test_changed_adoption_cannot_reuse_its_published_pin": 1,
+    "test_changed_input_delta_cannot_reuse_its_published_pin": 1
+  },
+  "execution": "NOT_RUN",
+  "product_imports": "NONE",
+  "reader_tool_loads": "DEFERRED_FIXTURE_INVOCATION",
+  "case_count_method": "AST list lengths only; decorators and module not executed"
+}

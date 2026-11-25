@@ -1,0 +1,37 @@
+{
+  "ruff": {
+    "command": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+      "check",
+      "--output-format",
+      "json",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\p7-r6b-e919-reader-successor-20261125\\run_approved_native.py"
+    ],
+    "exit": 1,
+    "stdout": "[\n  {\n    \"cell\": null,\n    \"code\": \"E501\",\n    \"end_location\": {\n      \"column\": 146,\n      \"row\": 156\n    },\n    \"filename\": \"C:\\\\Users\\\\NSDAA\\\\CRYPTO\\\\.cache\\\\p7-claude-provider\\\\continuation-20261124\\\\p7-r6b-e919-reader-successor-20261125\\\\run_approved_native.py\",\n    \"fix\": null,\n    \"location\": {\n      \"column\": 101,\n      \"row\": 156\n    },\n    \"message\": \"Line too long (145 > 100)\",\n    \"name\": \"line-too-long\",\n    \"noqa_row\": 156,\n    \"severity\": \"error\",\n    \"url\": \"https://docs.astral.sh/ruff/rules/line-too-long\"\n  },\n  {\n    \"cell\": null,\n    \"code\": \"E501\",\n    \"end_location\": {\n      \"column\": 137,\n      \"row\": 171\n    },\n    \"filename\": \"C:\\\\Users\\\\NSDAA\\\\CRYPTO\\\\.cache\\\\p7-claude-provider\\\\continuation-20261124\\\\p7-r6b-e919-reader-successor-20261125\\\\run_approved_native.py\",\n    \"fix\": null,\n    \"location\": {\n      \"column\": 101,\n      \"row\": 171\n    },\n    \"message\": \"Line too long (136 > 100)\",\n    \"name\": \"line-too-long\",\n    \"noqa_row\": 171,\n    \"severity\": \"error\",\n    \"url\": \"https://docs.astral.sh/ruff/rules/line-too-long\"\n  },\n  {\n    \"cell\": null,\n    \"code\": \"E501\",\n    \"end_location\": {\n      \"column\": 137,\n      \"row\": 186\n    },\n    \"filename\": \"C:\\\\Users\\\\NSDAA\\\\CRYPTO\\\\.cache\\\\p7-claude-provider\\\\continuation-20261124\\\\p7-r6b-e919-reader-successor-20261125\\\\run_approved_native.py\",\n    \"fix\": null,\n    \"location\": {\n      \"column\": 101,\n      \"row\": 186\n    },\n    \"message\": \"Line too long (136 > 100)\",\n    \"name\": \"line-too-long\",\n    \"noqa_row\": 186,\n    \"severity\": \"error\",\n    \"url\": \"https://docs.astral.sh/ruff/rules/line-too-long\"\n  },\n  {\n    \"cell\": null,\n    \"code\": \"E501\",\n    \"end_location\": {\n      \"column\": 170,\n      \"row\": 201\n    },\n    \"filename\": \"C:\\\\Users\\\\NSDAA\\\\CRYPTO\\\\.cache\\\\p7-claude-provider\\\\continuation-20261124\\\\p7-r6b-e919-reader-successor-20261125\\\\run_approved_native.py\",\n    \"fix\": null,\n    \"location\": {\n      \"column\": 101,\n      \"row\": 201\n    },\n    \"message\": \"Line too long (169 > 100)\",\n    \"name\": \"line-too-long\",\n    \"noqa_row\": 201,\n    \"severity\": \"error\",\n    \"url\": \"https://docs.astral.sh/ruff/rules/line-too-long\"\n  },\n  {\n    \"cell\": null,\n    \"code\": \"E501\",\n    \"end_location\": {\n      \"column\": 126,\n      \"row\": 216\n    },\n    \"filename\": \"C:\\\\Users\\\\NSDAA\\\\CRYPTO\\\\.cache\\\\p7-claude-provider\\\\continuation-20261124\\\\p7-r6b-e919-reader-successor-20261125\\\\run_approved_native.py\",\n    \"fix\": null,\n    \"location\": {\n      \"column\": 101,\n      \"row\": 216\n    },\n    \"message\": \"Line too long (125 > 100)\",\n    \"name\": \"line-too-long\",\n    \"noqa_row\": 216,\n    \"severity\": \"error\",\n    \"url\": \"https://docs.astral.sh/ruff/rules/line-too-long\"\n  }\n]",
+    "stderr": ""
+  },
+  "format": {
+    "command": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+      "format",
+      "--check",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\p7-r6b-e919-reader-successor-20261125\\run_approved_native.py"
+    ],
+    "exit": 0,
+    "stdout": "1 file already formatted\n",
+    "stderr": ""
+  },
+  "mypy": {
+    "command": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-m",
+      "mypy",
+      "--strict",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\p7-r6b-e919-reader-successor-20261125\\run_approved_native.py"
+    ],
+    "exit": 2,
+    "stdout": "",
+    "stderr": "p7-r6b-e919-reader-successor-20261125 contains __init__.py but is not a valid Python package name\n"
+  }
+}

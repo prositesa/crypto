@@ -1,0 +1,50 @@
+{
+  "ruff": {
+    "command": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+      "check",
+      "--output-format",
+      "json",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\p7-r6b-e919-reader-successor-20261125\\run_approved_native.py"
+    ],
+    "exit": 0,
+    "stdout": "[]",
+    "stderr": ""
+  },
+  "format": {
+    "command": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+      "format",
+      "--check",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\p7-r6b-e919-reader-successor-20261125\\run_approved_native.py"
+    ],
+    "exit": 0,
+    "stdout": "1 file already formatted\n",
+    "stderr": ""
+  },
+  "mypy": {
+    "command": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-m",
+      "mypy",
+      "--config-file",
+      "C:/Users/NSDAA/CRYPTO/pyproject.toml",
+      "--strict",
+      "--explicit-package-bases",
+      "--cache-dir",
+      ".mypy_cache",
+      "run_approved_native.py"
+    ],
+    "cwd": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\p7-r6b-e919-reader-successor-20261125",
+    "MYPYPATH": "C:/Users/NSDAA/CRYPTO/src",
+    "exit": 0,
+    "stdout": "Success: no issues found in 1 source file\n",
+    "stderr": "",
+    "evidence": "actual tool output chunk 2a2ecc, captured without rerun"
+  },
+  "ast": {
+    "exit": 0,
+    "source_sha256": "eae763eb1c8cb076b240be541f6608d8fb062f22e273e57be11b505e5fd05739",
+    "method": "ast.parse only; no import/execution"
+  }
+}

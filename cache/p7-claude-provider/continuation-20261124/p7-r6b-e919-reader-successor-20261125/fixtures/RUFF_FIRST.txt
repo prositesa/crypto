@@ -1,0 +1,14 @@
+typing-only-standard-library-import: Move standard library import `collections.abc.Iterator` into a type-checking block
+  --> .cache/p7-claude-provider/continuation-20261124/p7-r6b-e919-reader-successor-20261125/fixtures/test_reader_contract.py:16:29
+   |
+14 | import sys
+15 | import zipfile
+16 | from collections.abc import Iterator
+   |                             ^^^^^^^^
+17 | from contextlib import contextmanager
+18 | from pathlib import Path
+   |
+help: Move into type-checking block
+
+Found 1 error.
+No fixes available (1 hidden fix can be enabled with the `--unsafe-fixes` option).

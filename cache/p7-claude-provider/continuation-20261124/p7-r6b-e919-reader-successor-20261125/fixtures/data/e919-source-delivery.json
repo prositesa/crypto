@@ -1,0 +1,73 @@
+{
+  "status": "EXPLICIT_SOURCE3_AND_CARRIER_RETURN_TO_ROOT_P6",
+  "head": "e9193b3aa05e3ac92cb2c5996b29f3cded987c67",
+  "tree": "c08ab20cdc1a8afe336ac069735cddf2f414b6b2",
+  "code": "1c6ce335f957223713717f71166d114ab99835e5",
+  "base": "73768959738008a3ae79e310128c6d67f3198fbf",
+  "incoming": "5db8185d1d8c6878578c60db7db053f3e17c8235",
+  "source3": {
+    "scripts/linux_si9_root_control.py": "0c831813e80164bc5ba0a127c0c1d6ba6ec6011d3721660c366ce28a2149b566",
+    "tests/unit/deploy/test_brain_b6_worker_failure_report.py": "ecaa678e4cef744f53542d74cb2ef4ff930d5cb5aa5ec3296fecdfb6cc277da7",
+    "tests/unit/deploy/test_brain_spawn_helper.py": "3c29d843d83d5e1c83fd9e933c2c21f139e863c0f77c17ea811b8e5834d19a66"
+  },
+  "source_guard_sha256": "45127cdcba1eac75c157170893657cf6ae46c92c8a36e5b0214db8fb13a8d2f0",
+  "same_review_sha256": "6485d4432b76645c1bfb3169bbbd5eeaec224a39a40334068eebf51d07fbcc84",
+  "return_association_sha256": "739f2720277137e3ec4088c9eee81329a232eb137bf513ef186b406ba1c6f83f",
+  "raw_document_stages_archive_sha256": "4112d38bf414aae68247563751c9bcd26b8950babbe1cfaf7229c52fdd79d663",
+  "PG": {
+    "status": "ORIGINAL_FULL_BOUNDED_STATIC_GREEN",
+    "code": "1c6ce335f957223713717f71166d114ab99835e5",
+    "base": "73768959738008a3ae79e310128c6d67f3198fbf",
+    "Mypy": 3,
+    "source_and_tool_held": true,
+    "selected_B": [
+      "tests/architecture",
+      "tests/unit/deploy/test_brain_b6_worker_failure_report.py",
+      "tests/unit/deploy/test_brain_spawn_helper.py",
+      "tests/unit/deploy/test_brain_status_cancel_native.py",
+      "tests/unit/scaffold/test_linux_brain_approved_control.py",
+      "tests/unit/scaffold/test_linux_brain_cli_control.py",
+      "tests/unit/scaffold/test_linux_gate_brain_composed.py",
+      "tests/unit/scaffold/test_linux_gate_precondition.py",
+      "tests/unit/scaffold/test_linux_gate_retire.py",
+      "tests/unit/scaffold/test_linux_gate_router.py",
+      "tests/unit/scaffold/test_linux_si9_root_control.py",
+      "tests/unit/scaffold/test_linux_trade_portal_control.py"
+    ],
+    "required_A": [
+      "tests/unit/deploy/test_brain_b6_worker_failure_report.py",
+      "tests/unit/deploy/test_brain_spawn_helper.py",
+      "tests/unit/deploy/test_brain_status_cancel_native.py",
+      "tests/unit/scaffold/test_linux_gate_brain_composed.py"
+    ],
+    "scope_exact_P7": true,
+    "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\PG-P6-B6-WORKER-1C6C-20261125.zip",
+    "archive_sha256": "ea07d5eaa55475fe1d8632b63ff21eb8233c4d9f0c94969c74842eb34c61adf0",
+    "unique_CRC_byte_members": 7,
+    "runtime_launched": false
+  },
+  "reuse": {
+    "status": "SOURCE_CONTEXT_IDENTICAL_REUSE_NO_RUNTIME_REPLAY",
+    "code": "1c6ce335f957223713717f71166d114ab99835e5",
+    "incoming": "5db8185d1d8c6878578c60db7db053f3e17c8235",
+    "original_P7_tested_code": "f61aef160395fed4664d93942af875241104dca2",
+    "all_non_doc_objects_modes_exact_P7_return": 2826,
+    "original_DIAG_passed": 2,
+    "original_DIAG_scope": "DIAGNOSTIC_NOT_QUALIFYING",
+    "original_archive_sha256": "ae4e3c90cc0bf4246693c2d264c15f1794a40d5243b4e28d969214bb2f6b4a06",
+    "original_PG_literal_scope_equal_current": true,
+    "broad_B12_A4_runtime_not_run": true,
+    "source3": {
+      "scripts/linux_si9_root_control.py": "0c831813e80164bc5ba0a127c0c1d6ba6ec6011d3721660c366ce28a2149b566",
+      "tests/unit/deploy/test_brain_b6_worker_failure_report.py": "ecaa678e4cef744f53542d74cb2ef4ff930d5cb5aa5ec3296fecdfb6cc277da7",
+      "tests/unit/deploy/test_brain_spawn_helper.py": "3c29d843d83d5e1c83fd9e933c2c21f139e863c0f77c17ea811b8e5834d19a66"
+    }
+  },
+  "source3_all_outside_objects_modes_held": true,
+  "return_docs_only": [
+    "docs/HANDOFF.md"
+  ],
+  "active_source_or_runtime_writer": false,
+  "new_runtime_native_or_phase_acceptance": false,
+  "finish_sync": "OWNED_BY_ROOT_41049_NO_DUPLICATE"
+}

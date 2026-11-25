@@ -2327,3 +2327,8 @@ The assignment supersedes older target reservations/borrowing, not source owners
 ### ROUTER-THREE-CONTAINER-CAPACITY-20261124 — measured outcome
 
 Root ran the same current-main aef8ed1219 native diagnostic concurrently on test3/test/test2. Each passed96, total288, no skipped/deselected/failed cases; all native run directories and owned frozen trees removed after byte-verified archives. Native intervals prove at least 17.830 seconds of simultaneous job activity. Per-job maxRSS287460/285732/287300KiB; near-completion load2.98 on16cores and MemAvailable15224976kB were observed, not claimed peak statistics. The previously required parallel probe is fulfilled for this bounded representative workload. Normal capacity is now THREE simultaneous native jobs, exactly one each: Phase5=test3, Phase6=test, Phase7=test2. The phases do not wait for another phase's container. Each owner retains official runner locks, real deadlines and current load observations. This is resource capacity evidence, not phase acceptance. Evidence: .cache/integration/router-three-container-20261124/capacity-result.json.
+
+
+## P7-CLOSE-PUBLISH-TODAY-20261125 — full Phase7 closure and publication
+
+User 2026-11-25 Asia/Riyadh: «اليوم لازم تقفل السابعه وتنشرها اغلاق كامل». Prioritize completing Phase7 through actual full closure and approved publication on2026-11-25, continue the unfinished work, reuse valid evidence and report concrete results. This priority does not establish successful acceptance, release source ownership from another active owner, or waive phase dependencies, whole gates, integrated review, actual native/PAPER/recovery exits or user-only acts.

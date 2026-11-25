@@ -5,7 +5,18 @@ continuing Claude854's released lane and Root's original provider work.
 This report records bounded deliveries and the requirements still needed for full acceptance.
 No Phase 7 phase_gate pass, runtime readiness or router release is claimed.
 
-## Current checkpoint, 2026-11-25
+## Current operational checkpoint, 2026-11-25
+
+The a24/e134 native real-TTL attempt remains INFRA/UNQUALIFIED: its final attester wait returned nonzero, but RAW status and internal cause were not recorded. A bounded closed-metadata read safely refused ENOENT; the missing component is unknown. No private raw log was disclosed and no TTL acceptance is inferred.
+
+Owned DAB7 custody is now fully retired. R2 removed the remaining born prefix with46 confirmed mutations/58 required directory syncs and restored the held DATA inode to UID/GID1000, mode0750, preserving both legacy entries and their metadata hash. R3 used the existing reviewed namespace-only procedure: fresh remaining plan822,821 non-marker removals,149 required syncs, pending durability FALSE and namespace absence confirmed. Its original archive ef57fc13 has9 verified CRC members; Root release proof2351e909 binds both steps. Official owned A24 frozen cleanup is proven5444d533. Dedicated test2 is available; its original failure remains INFRA.
+
+A concrete two-hunk diagnostic proposal14cefdb9 saves actual late wait status before the assertion and invokes the existing closed emitter, with only its dependent fixture hash updated. Current file custody remains P6 pending a bounded release or explicit user reassignment; no product source was changed for this proposal. The binding user cancellation of per-slice review holds applies; integrated review debt remains before merge.
+
+Full Phase7 acceptance still requires successful current real-TTL/composed32, genuine vendor execution and privileged installation/activation/reconciliation/rollback, account/canary/B12, start to PAPER order to durable result to restart/recovery, current complete qualifying B plus required A/HYG, prior Phase5/6 acceptance, final integrated review, ordinary exact-head merge and official release/deployment. User-only sign-in, credentials, paid requests, LIVE and RouterOS acts stay at the concrete ready session. The user priority is full closure and publication on2026-11-25 Asia/Riyadh; no acceptance condition is waived.
+
+## Earlier component checkpoints
+
 
 The account-reader repair is now qualified on exact `23d09bfdf` against `18f92bba`:
 the original full pre-gate and complete tool-selected B12 passed263 tests with

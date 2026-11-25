@@ -837,31 +837,17 @@ async def poll_symbol(pacer: Pacer, symbol: str, files: dict[tuple[str, str], Me
     added = 0
     for metric, (path, key, extra) in METRICS.items():
         mf = files.setdefault((metric, symbol), MetricFile(metric, symbol))
-        observed = now_ms()
-        recovery_start = observed - BACKFILL_DAYS * 86_400_000
-        start = mf.last + 1 if mf.last else recovery_start
-        if metric in {"open_interest", "taker_ratio"} and mf.last and start < recovery_start:
-            if not mf.record_recovery_gap(recovery_start, observed):
-                continue
-            start = recovery_start
-        end_all = observed - PERIOD_MS
+        start = mf.last + 1 if mf.last else now_ms() - BACKFILL_DAYS * 86_400_000
+        end_all = now_ms() - PERIOD_MS
         while start < end_all:
             # basis refuses startTime without endTime (-1102); a window of PAGE periods is one page.
             end = min(start + PAGE * PERIOD_MS - 1, end_all)
-            params = {
-                key: symbol,
-                "period": PERIOD,
-                "limit": str(PAGE),
-                "startTime": str(start),
-                "endTime": str(end),
-            } | extra
+            params = {key: symbol, "period": PERIOD, "limit": str(PAGE), "startTime": str(start), "endTime": str(end)} | extra
             body = await fetch(pacer, path, params)
             if not isinstance(body, list):
                 break  # an error or a rate-limit pause: the next pass retries from mf.last
             added += mf.append([r for r in body if isinstance(r, dict)])
-            start = (
-                end + 1
-            )  # an empty window (no data yet, for example before a listing) is skipped
+            start = end + 1  # an empty window (no data yet, for example before a listing) is skipped
     return added
 
 

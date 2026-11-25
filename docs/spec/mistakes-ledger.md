@@ -2755,3 +2755,8 @@ The first persistent-book fixture PG caught one added local assignment at51 stat
 ### P5-REPLAY-WHOLE-NATIVE-COVER-BEFORE-REAL-VERIFICATION-20261125
 
 The real native first-cover route authenticated existing protection images then refused every image instead of replaying it. Restore the entire original Cover through the existing actual plan/fill/image association and retained worker; do not reconstruct a fresh first stop or erase deadline/close/cancel/unknown debt. Under the genuine per-trade lock, recheck predecessor/deadline and empty live slot, install once and invoke the existing verification/emergency logic. A codec DATA roundtrip is supplementary and never a native checkpoint or current venue certificate. Original fresh route and all physical image/currentness/owner/IMAGE/read policies remain.
+
+
+### P5-WRITE-ACK-REQUIRES-THE-ACTUAL-QUERY-PRODUCER-20261125
+
+The real Binance write face intentionally returns accepted with no snapshot; an E19 fixture that fires CP-C from generic UNKNOWN outcome cannot truthfully assert a durable ACK. Hold that original unchanged result, obtain actual matching venue QUERY data through the original TLS reader, commit original OMS ACK from still-SENT, then kill after FULL. Preserve the ACK oracle and disclose that precise observation/kill boundary; do not synthesize snapshots or claim UNKNOWN-to-ACK production Recon. Actual fill-before-protection persistence uses only the surviving exchange fill bytes, original normalizer and native FULL publication. Retain all earlier source-bound passes and run only the changed witnesses before required final qualification.

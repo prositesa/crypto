@@ -128,11 +128,15 @@ def _assert_request_log(
     prefix: bytes,
     expected_posts: int,
     client_id: object,
+    point: CrashPoint,
 ) -> None:
     data = venue.log_path.read_bytes()
     assert data.startswith(prefix)
     actual = venue.snapshot()[rows_before:]
-    assert [row.method for row in actual] == ["POST"] * expected_posts + ["GET"]
+    expected_methods = ["POST"] * expected_posts + ["GET"]
+    if point is CrashPoint.CPC:
+        expected_methods.append("GET")
+    assert [row.method for row in actual] == expected_methods
     assert all(row.path == "/fapi/v1/order" for row in actual)
     assert Counter(row.client_id for row in actual if row.method == "POST") == Counter(
         {str(client_id): expected_posts}
@@ -170,9 +174,16 @@ def run_real_case(directory: Path, venue: ParentVenue, point: CrashPoint, serial
         )
         before_requests = venue.snapshot()[len(rows_before) :]
         expected_posts = int(point in REACHED_VENUE)
-        assert len(before_requests) == expected_posts
-        assert all(row.method == "POST" and row.executed for row in before_requests)
-        assert [row.client_id for row in before_requests] == [before["client_id"]] * expected_posts
+        if point is CrashPoint.CPC:
+            assert [row.method for row in before_requests] == ["POST", "GET"]
+            assert before_requests[0].executed
+            assert before_requests[0].client_id == before["client_id"]
+        else:
+            assert len(before_requests) == expected_posts
+            assert all(row.method == "POST" and row.executed for row in before_requests)
+            assert [row.client_id for row in before_requests] == [
+                before["client_id"]
+            ] * expected_posts
         assert before["state"] == ("CREATED" if point is CrashPoint.CP1 else "SENT")
         assert before["order_state"] == ("ACKED" if point is CrashPoint.CPC else before["state"])
         assert Fraction(str(before["retained"])) == Fraction(str(before["quantity"])) > 0
@@ -202,7 +213,9 @@ def run_real_case(directory: Path, venue: ParentVenue, point: CrashPoint, serial
             log_stat.st_dev,
             log_stat.st_ino,
         )
-        _assert_request_log(venue, len(rows_before), prefix, expected_posts, before["client_id"])
+        _assert_request_log(
+            venue, len(rows_before), prefix, expected_posts, before["client_id"], point
+        )
     finally:
         later.dispose()
 

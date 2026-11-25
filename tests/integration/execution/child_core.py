@@ -4,6 +4,7 @@ This is a test-only synthetic gate, not SafeBox admission or LIVE authority.
 BinanceTradeFace, StoreDispatchContexts, native Risk TX1, DbJournal, OMS and the
 production single-use TLS transport are real. Only the parent FakeBinance is an
 exchange. The explicit rehearsal selector is the only transport destination.
+CP-C is post genuine QUERY/FULL ACK, before the original face result is consumed.
 """
 
 import asyncio
@@ -12,7 +13,7 @@ import os
 import ssl
 import sys
 import threading
-from collections.abc import Iterator
+from collections.abc import Awaitable, Callable, Iterator
 from contextlib import contextmanager
 from dataclasses import replace
 from pathlib import Path
@@ -47,6 +48,7 @@ from trader.adapters.base.sbox_verbs import GateReadRequest  # noqa: E402
 from trader.adapters.binance.budget import WeightBudget  # noqa: E402
 from trader.adapters.binance.recon_reads import BinanceReconReads  # noqa: E402
 from trader.adapters.binance.trade_endpoints import WRITE_TABLE, row_for  # noqa: E402
+from trader.adapters.binance.trade_face import BinanceTradeFace  # noqa: E402
 from trader.execution.engine import ExecEngine  # noqa: E402
 from trader.execution.intake import IntentIntake, OccupiedInstruments  # noqa: E402
 from trader.execution.oms import OMS, OrderOutcomeTransition, OrderTransition  # noqa: E402
@@ -54,6 +56,8 @@ from trader.execution.rate import RateGovernor, VenueRatePolicy  # noqa: E402
 from trader.risk.engine import RiskEngine  # noqa: E402
 from trader.risk.memory_store import PreparedStateEvents, StateEventsCommitted  # noqa: E402
 from trader.store import core_database_settings  # noqa: E402
+from trader.store.audit_db import AuditLog  # noqa: E402
+from trader.store.connection import WriterConnection  # noqa: E402
 from trader.store.journal_db import DbJournal  # noqa: E402
 from trader.store.repos.base import load_row  # noqa: E402
 from trader.store.repos.models import OrderRow  # noqa: E402
@@ -81,11 +85,24 @@ from trader_domain.guard_wire import (  # noqa: E402
     SentAnswer,
     WriteRequest,
 )
+from trader_domain.outcomes import OutcomeClass  # noqa: E402
 from trader_domain.risk_intent import RiskBook, parse_intent_json  # noqa: E402
 from trader_domain.risk_records import canonical_json, plain_object  # noqa: E402
 from trader_domain.risk_reservations import empty_ledger  # noqa: E402
 from trader_domain.risk_state import establish_restored, transition_records  # noqa: E402
-from trader_domain.venue_models import VenueScope  # noqa: E402
+from trader_domain.venue_models import (  # noqa: E402
+    AlgoRequest,
+    AmendRequest,
+    CancelRequest,
+    OrderRequest,
+    SettingRequest,
+    VenueAlgo,
+    VenueConfig,
+    VenueOrder,
+    VenueResult,
+    VenueScope,
+)
+from trader_domain.venue_ports import DispatchToken, VenueWrites  # noqa: E402
 from trader_domain.venue_write_binding import WriteOperation  # noqa: E402
 from trader_domain.venues import VenueId  # noqa: E402
 from trader_safebox import venues  # noqa: E402
@@ -251,10 +268,7 @@ class KillingOms:
         never_sent = type(evidence) is LocalEvidence and evidence.action is LocalAction.NOT_SENT
         if not never_sent:
             self.hold.hit(CrashPoint.CP3)
-        result = self.publication.outcome(key, order, evidence)
-        if not never_sent:
-            self.hold.hit(CrashPoint.CPC)
-        return result
+        return self.publication.outcome(key, order, evidence)
 
 
 class LoopbackGate:
@@ -327,6 +341,118 @@ class LoopbackGate:
         )
 
 
+async def query_ack(
+    risk: HandoffRig, gate: LoopbackGate, request: OrderRequest, *, deadline_ns: int
+) -> OrderTransition:
+    """Read actual venue truth while the original write result is still unconsumed."""
+    journal = risk.runtime.journal
+    record = journal.record(request.dispatch_key)
+    assert record is not None
+    assert record.key == request.dispatch_key
+    assert record.client_id == request.client_id
+    assert journal.dispatch_state(record.key) == "SENT"
+    order = RowOrders(journal).order(record.key)
+    assert order is not None
+    reader = BinanceReconReads(record.scope, reader=gate, clock=gate.clock, listing=LISTING)
+    assert gate.clock.monotonic_ns() < deadline_ns
+    result = await reader.order_by_client_id(
+        record.instrument, order.client_id, deadline_ns=deadline_ns
+    )
+    received = gate.clock.monotonic_ns()
+    assert received < deadline_ns
+    assert result.outcome.data_trustworthy
+    assert result.snapshot is not None
+    assert result.snapshot.scope == request.scope == record.scope
+    assert result.snapshot.key == request.key == record.instrument
+    assert result.snapshot.family == record.family
+    assert result.snapshot.client_id == request.client_id == record.client_id
+    assert result.snapshot.quantity == request.quantity == record.quantity
+    assert result.snapshot.status.value == "NEW"
+    committed = OMS(journal).acknowledge(
+        record.key,
+        order,
+        OrderEvidence(
+            source=EvidenceSource.QUERY,
+            scope=record.scope,
+            key=record.instrument,
+            family=record.family,
+            client_id=order.client_id,
+            observed_mono_ns=received,
+            result=result,
+        ),
+    )
+    assert committed.order.state is OrderState.ACKED
+
+    def audited(writer: WriterConnection) -> None:
+        AuditLog(writer, journal.clock).verify()
+        assert writer.query("SELECT action FROM audit_log ORDER BY seq DESC LIMIT 1") == [
+            ("OMS_ORDER_ACKNOWLEDGED",)
+        ]
+
+    journal.owner.call(audited, wait_timeout_ms=journal.timeout_ms)
+    return committed
+
+
+class QueryAcknowledgedWrites:
+    """Hold an unchanged real face result across one explicit query/ACK observer.
+
+    This is a test receiver boundary, not UNKNOWN-to-ACK native Recon adoption.
+    Original face calls run once; return objects and raised errors are unchanged.
+    """
+
+    def __init__(
+        self,
+        face: BinanceTradeFace,
+        gate: LoopbackGate,
+        risk: HandoffRig,
+        after_ack: Callable[[OrderTransition, int], Awaitable[None]],
+    ) -> None:
+        self.face, self.gate, self.risk, self.after_ack = face, gate, risk, after_ack
+
+    @property
+    def scope(self) -> VenueScope:
+        return self.face.scope
+
+    async def submit_order(
+        self, token: DispatchToken, request: OrderRequest, *, deadline_ns: int
+    ) -> VenueResult[VenueOrder]:
+        original = await self.face.submit_order(token, request, deadline_ns=deadline_ns)
+        if original.outcome.outcome_class is OutcomeClass.ACCEPTED and original.snapshot is None:
+            ack = await query_ack(self.risk, self.gate, request, deadline_ns=deadline_ns)
+            await self.after_ack(ack, deadline_ns)
+        return original
+
+    async def submit_algo(
+        self, token: DispatchToken, request: AlgoRequest, *, deadline_ns: int
+    ) -> VenueResult[VenueAlgo]:
+        return await self.face.submit_algo(token, request, deadline_ns=deadline_ns)
+
+    async def cancel_order(
+        self, token: DispatchToken, request: CancelRequest, *, deadline_ns: int
+    ) -> VenueResult[VenueOrder]:
+        return await self.face.cancel_order(token, request, deadline_ns=deadline_ns)
+
+    async def cancel_algo(
+        self, token: DispatchToken, request: CancelRequest, *, deadline_ns: int
+    ) -> VenueResult[VenueAlgo]:
+        return await self.face.cancel_algo(token, request, deadline_ns=deadline_ns)
+
+    async def amend_order(
+        self, token: DispatchToken, request: AmendRequest, *, deadline_ns: int
+    ) -> VenueResult[VenueOrder]:
+        return await self.face.amend_order(token, request, deadline_ns=deadline_ns)
+
+    async def set_leverage(
+        self, token: DispatchToken, request: SettingRequest, *, deadline_ns: int
+    ) -> VenueResult[VenueConfig]:
+        return await self.face.set_leverage(token, request, deadline_ns=deadline_ns)
+
+    async def set_margin_type(
+        self, token: DispatchToken, request: SettingRequest, *, deadline_ns: int
+    ) -> VenueResult[VenueConfig]:
+        return await self.face.set_margin_type(token, request, deadline_ns=deadline_ns)
+
+
 def build_engine(risk: HandoffRig, gate: LoopbackGate, hold: Hold) -> ExecEngine:
     journal = risk.runtime.journal
     clock = cast("ManualClock", journal.clock)
@@ -345,10 +471,17 @@ def build_engine(risk: HandoffRig, gate: LoopbackGate, hold: Hold) -> ExecEngine
     )
     oms = OMS(journal)
     hooked = KillingOms(oms, NativeOmsPublication(oms, risk.durable), hold)
+    writes: VenueWrites = face
+    if hold.point is CrashPoint.CPC:
+
+        async def after_ack(_transition: OrderTransition, _deadline_ns: int) -> None:
+            hold.hit(CrashPoint.CPC)
+
+        writes = QueryAcknowledgedWrites(face, gate, risk, after_ack)
     return ExecEngine(
         clock=clock,
         journal=KillingJournal(journal, hold),
-        writes=face,
+        writes=writes,
         rows=WRITE_TABLE,
         admission=NativeAdmission(risk),
         plans=NativePlans(risk),

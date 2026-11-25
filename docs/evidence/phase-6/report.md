@@ -1,6 +1,24 @@
 # Phase 6 evidence and remaining acceptance
 
-Status: OPEN. Owner: Codex01a20b61 / win-naji. Current code83473cd22bdf5e126c3d1e29a90e8263c7325339 ordinarily combines published P5/main source, current Phase6, the verified bootstrap-reference correction and the returned R11 test expectation. The complete normal-main static passes; full runtime/native/default/PAPER acceptance and release/deployment remain open.
+Status: OPEN. Owner: Codex01a20b61 / win-naji. Current code66488808ed24257d6cdec9c03cad1c82d576f023 includes the current public-main update and the measured host-import correction. Independent diagnostic work continues before formal P5 closure; whole qualification, native/default/PAPER acceptance and release/deployment remain open.
+
+## Current independent execution — 2026-11-25
+
+Current-main public4 was ordinarily adopted through e6da, preserving2819 other non-doc objects/modes. SAME review36b39 closes the exact new public context. Original bounded full pre-gate is GREEN0/Mypy3/fence0, selecting B3/A1; current Linux diagnostics pass84 in B and50 in A on source1d32, archives5355689f and3cd0e0b1. These overlapping profile results are not summed or promoted into the missing full qualifying scope. The AnyIO4.15.1→4.16.0 context difference was explicitly exercised; no blanket reuse of original1492 qualification occurred.
+
+The current Core/Portal/default component first passed all130 existing tests on exacte6da, archive2672a178. Two meaningful Linux workflow controls then passed on the corrected observer while both failed against its original implementation: real thread retirement after interrupted join and preservation of the initiating error when metadata writing fails. Archivec9cf8a20 and SAME workflow read546ff preserve those facts. The canonical native-log producer path was corrected in CACHE, preserving original collection, byte archives, profile,180s case and cleanup behavior.
+
+The first original native invocation on e6da stopped in host package preparation: linux_trade_portal_control.py imported Linux-only fcntl at module scope on Windows. Raw archive40ad7136 and failureprooffc0e014a establish that the exception preceded run-token generation, remote precondition census and native namespace creation. Only check_target and public load observations occurred; no native subject result is inferred. The verified-owned failed frozen input was later removed by original q.cleanup, with all raw evidence retained.
+
+Returned6648 moves the real fcntl import into its sole native `_launch` owner. All FD duplication/seals/roles/UID/profile/source/hash/deadline/cleanup algorithms remain; other25 definition/class ASTs and the byte inverse are held. Actual original Windows Gate host-metadata import and strict static1 pass. SAME source reviewd237295e closes only these two import hunks; original bounded pre-gate passes0/Mypy1/fence0, B2/Aempty. The changed-helper current Linux component again passes130, archive3214b1e9. The old130 remains at e6da rather than being relabeled.
+
+The corrected original component invocation `DIAG-P6-CORE-PORTAL-6648-TEST-20261125` is using a clean detached6648 source and dedicated targettest. At the last owned-stage observation its receipt was RUNNING with host package preparation observed; native subject start and verdict were not yet emitted. This statement grants no runtime result. Current launch facts are in `p6-independent-core-portal-diag-01a20b61/v1`, and all original real guards and180s subject limit remain unchanged.
+
+Root decision P6-INDEPENDENT-CORE-PORTAL-DIAG-20261125, contract audit9bdd26d5 and the original Gate/receipt semantics distinguish independent component diagnosis from ordinary qualifying/native/whole-phase acceptance. A formal P5/6 CLOSED flag is not a universal precondition for diagnostic work. No completed B180/A141 or new Source0 producer is fabricated; actual case-specific qualification, inherited HYG/keys/lifetime work and final phase dependencies remain open.
+
+The genuine P2 error-order mutant is killed by the unchanged original Linux oracle:2 intended failures/9 passes at `actual is primary`, archive14dbac71, delivery4d4e1b2b. Exact63-runtime-input proof reuses healthy11 at its real source; old scoped99 is not relabeled current. Its verified-owned temporary worktree is removed and NEVER-MERGE ref362c9682 retained. Native UID1101 temporary/post-reap negative coverage remains open.
+
+The user explicitly required actual automatic continuation through temporary sync locks. Three real LOCK_HELD outcomes were retried with the original command; the fourth operation produced final sync output up137/down0/conflicts0/routerreachable/drift5, retaining151002 refused local deletions. Its detached completion exit code was not recovered and remains UNKNOWN; no full mirror, deletion override or deployment success is claimed. Raw logs and the corrected follow-up observation are retained in `p6-sync-retry-01a20b61/20261125-v1`.
 
 ## Current coherent source and acceptance — 2026-11-25
 

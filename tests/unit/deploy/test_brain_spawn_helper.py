@@ -3408,6 +3408,7 @@ def _b6_worker(  # noqa: C901, PLR0912, PLR0915 -- Fixed original native worker/
     os.dup2(case.log_fd, 2)
     helper._close_except(retained)
     custody._b6_worker_drop("runner" if role == "proc-attacker" else role, parent)
+    os.chdir("/")
     guard_process()
     guarded_ns = SystemClock().monotonic_ns()
     assert _fd_set() == retained

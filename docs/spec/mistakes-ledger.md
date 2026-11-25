@@ -2750,3 +2750,8 @@ Two actual same-file restart cases passed their original terminal/debt checks th
 
 
 The first persistent-book fixture PG caught one added local assignment at51 statements. Combine independent local bindings into one tuple assignment, preserving evaluation order, values and every assertion; no product/runtime change or guard waiver. Original static RED8bb2a730 remains evidence; no runtime was dispatched from it.
+
+
+### P5-REPLAY-WHOLE-NATIVE-COVER-BEFORE-REAL-VERIFICATION-20261125
+
+The real native first-cover route authenticated existing protection images then refused every image instead of replaying it. Restore the entire original Cover through the existing actual plan/fill/image association and retained worker; do not reconstruct a fresh first stop or erase deadline/close/cancel/unknown debt. Under the genuine per-trade lock, recheck predecessor/deadline and empty live slot, install once and invoke the existing verification/emergency logic. A codec DATA roundtrip is supplementary and never a native checkpoint or current venue certificate. Original fresh route and all physical image/currentness/owner/IMAGE/read policies remain.

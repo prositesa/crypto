@@ -2599,3 +2599,8 @@ Independent current-source review found that disjoint receiver assembly correctl
 ### Preserve the formatter layout when applying a reviewed helper sequence (Root,2026-11-25)
 
 The narrow F1 receiver correction wrote a102-character await line; official fullPG correctly rejected only length/format. Use its exact three-line call layout and prove the entire module AST unchanged. The existing automated Ruff pre-gate remains mandatory; no exception, limit change or false pass. Preserve original RED123be2f1. This is the same formatting class previously caught by the shared tool, not a new product issue.
+
+
+### P5-PHYSICAL-RETIREMENT-VS-DURABLE-DELIVERY-20261125
+
+Actual qualifying A on9c614f failed three genuine cases (276PASS3FAIL, archive84a5240a). Two expected economic issued/failure debt or a context-close UNRETIRED error after the real child/barrier/loan finally had already completed; the third hardcoded HELD despite independently proven empty remaining debt. This confused physical resource ownership with the durable unconsumed delivery. Test-only repair retains original SQLite ABORT, cursor/no receipt and all real loan/exclusivity/Writer/money assertions; it additionally proves original error custody, actual joined cleanup and durable retry after removing only the abort trigger. READY/HELD comes from independent pre-write debts minus genuine committed completions with fresh final census. Source/protection deadlines unchanged. The integration regression assertions are the automated guard. Direct static02 preparation GREEN2, original static01 Ruff/type failures preserved; authoritative changed runtime pending, never relabeled GREEN.

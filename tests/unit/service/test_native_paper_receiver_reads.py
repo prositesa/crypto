@@ -369,7 +369,11 @@ def test_genuine_receiver_query_uses_one_active_read_and_original_writer_budget(
                 == expected_pending
             )
             terminal = await receiver.finish()
-            assert terminal.state == "HELD"
+            # The independent pre-write debt/Q oracle decides whether any obligation remains.
+            # A fresh verified census is READY exactly when that real pending set is empty.
+            assert terminal.census_fresh
+            assert terminal.reasons == ()
+            assert terminal.state == ("HELD" if expected_pending else "READY")
             assert terminal.remaining == expected_pending
             defining_reads._require_receiver_idle(source)
 

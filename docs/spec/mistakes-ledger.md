@@ -1,5 +1,8 @@
 # Mistakes ledger: what went wrong, what it cost, what now prevents it
 
+- 2026-11-25 / P6 nested public read: independent review f17bb0a6 found a fresh inner2s reset after the outer2s began. Corrected only the timer API/composition and ownership in new V2; all other probe definitions inverse-AST held. A real natural-expiry/pipe Linux causal control is the automated guard, currently RUNNING94888; no after-only refusal, budget extension or target read.
+
+
 This ledger lists the mistakes made on this project by Claude, Codex (Root and its helpers), Kimi Code and Gemini, taken from git history, HANDOFF, readme-answers and the shared memory notes. Every assistant reads it at session start, together with AGENTS.md. The binding rules stay in AGENTS.md section 4, and this file is their history and index. Add an entry in the same commit as the fix and its rule, following the lesson rule of 2026-11-07 ("Every error found becomes a written rule"). Entries are facts with sources. They are not meant to blame anyone.
 
 Key: L<n> means lesson n in AGENTS.md section 4. Two different lessons are both labelled 17, so they are written "L17 (import graph)" and "L17 (refusal controls)". RA = docs/spec/readme-answers.md. mem = a note in the shared Claude project memory. PWL = the PARALLEL WORK LAW. Codex/Root = Codex 01a187fc (Root) and its team. Root helper = a named Codex helper. [event] marks something that was not a coding error.

@@ -1,5 +1,8 @@
 # Lessons (moved verbatim from AGENTS.md on 2026-11-20)
 
+- Nested read deadlines (2026-11-25): pass the original active timer through every nested read/loop. Starting a fresh inner horizon and refusing only afterward does not preserve the parent resource budget. Borrowed descriptors remain owned by the caller. V2 uses the same timerfd; the genuine Linux natural-expiry and pipe control guards this boundary. Original OPEN1 and runtime limits remain explicit.
+
+
 - Workflow generated-output evidence (2026-11-25): keep the reviewed template digest separate from
   the optional dynamic payload digest. Initialize the latter to unknown and assign it only after
   generation succeeds; a failed assignment must never report the previous template as a generated

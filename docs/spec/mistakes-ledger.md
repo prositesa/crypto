@@ -804,3 +804,7 @@ Draft tape-only reload review found that reaping a failing startup shell before 
 
 
 - 2026-11-25 / P7 real-TTL native737: original attester R handshake passed but required L assertion failed before runner/TTL900. Generic AssertionError and fork os._exit path do not record actual byte/child cause; no EOF/backend diagnosis is justified. Actual9e6b archive/d026 result retained; cleanupUNCONFIRMED means test2/frozen remain held and no next case. P6 source3 lease db90 authorizes bounded diagnostics/causal proof, not weakened readiness or cleanup bypass.
+### 2026-11-25 Retention negative exposed an unclosed HTTP error response
+
+The real local HTTP stale-cursor negative failed its freshness oracle and emitted two actual HTTPError400 cleanup warnings. Returning from the exception block did not close those response bodies. Close the actual exception response with its context manager while retaining the original status, None body and copied headers; a real HTTP400 boundary control captures the actual raised response and checks closure. Do not mask the preserved negative's secondary error as a clean single-failure run or expand this fix to unrelated transports without evidence. A newly allocated HTTP test server must also close if thread construction/start fails before the fixture can enter its finally block.
+

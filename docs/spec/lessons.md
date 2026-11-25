@@ -522,3 +522,5 @@ The original Gate marks fixed privileged component cases as component-only, pyte
 
 
 P6-PRECHECK-NUMERIC-EVIDENCE-20261125: A refusal before destructive cleanup must retain the bounded numeric PID/birth/relations that caused it, before raising the unchanged safety predicate. Preserve primary failure if evidence output fails. A precheck-only observation must have no execute/resource/marker path; recording an unknown process grants no ownership or cleanup permission.
+
+- Public metadata serialization boundaries: use the real reader and JSON roundtrip in causal controls; tuples become lists. Normalize representation before exact comparison and retain all identity/hash/held-FD guards. In-memory fixtures alone cannot validate this boundary (P7 JSONSTAT6, 2026-11-25).

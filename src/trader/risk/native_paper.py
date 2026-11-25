@@ -1520,7 +1520,7 @@ def _prepare_entry_cancel_system(
         applied = state == "SENT"
     return PaperSystemCalculation(
         before=captured.root,
-        record=record,
+        record=captured.record,
         phase=phase,
         evidence=evidence,
         origin_json=captured.origin_json,

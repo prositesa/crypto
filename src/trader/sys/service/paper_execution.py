@@ -12,6 +12,7 @@ from functools import partial
 from typing import TYPE_CHECKING, Never
 
 from trader.adapters.binance.trade_endpoints import WRITE_TABLE
+from trader.adapters.paper.market import PaperMarketUnavailableError
 from trader.admin.ctl.paper_clock_binding import native_paper_market_bundle_values
 from trader.config.keys import (
     EXEC_REPORT_WAIT_MS,
@@ -434,7 +435,11 @@ class NativePaperExecution:
                     continue
                 try:
                     await self._observe_market(self._clock.monotonic_ns() + self._wait_ns)
-                except (NativePaperFinancialUnavailableError, TimeoutError) as failure:
+                except (
+                    NativePaperFinancialUnavailableError,
+                    PaperMarketUnavailableError,
+                    TimeoutError,
+                ) as failure:
                     self._last_error = failure
                 except BaseException as failure:
                     self._last_error = failure

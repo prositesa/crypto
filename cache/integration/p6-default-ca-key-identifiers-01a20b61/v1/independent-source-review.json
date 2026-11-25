@@ -1,0 +1,139 @@
+{
+  "format": "independent.actual.source.review.v1",
+  "status": "ACTUAL_SOURCE_CLOSED0_IN_STATED_SCOPE",
+  "actual_source_closed0_in_stated_scope": true,
+  "reviewer": "/root/p6_integrated_review",
+  "utc": "2026-11-25T15:36:53.423948+00:00",
+  "actual_head": "68426bded78028d6167c8abcbbd81a9d0971f33a",
+  "actual_tree": "26c9216dcba5219d348729c768112d49dd8813a3",
+  "tested_code_head": "ac7af01bf87077f668ece7ee628aec5c00a13db3",
+  "base": "12ff07ffcd71791b1d4dc32b4490254f241fb7f4",
+  "branch": "codex/p6-default-ca-identifiers-01a20b61",
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-default-ca-identifiers-01a20b61",
+  "actual_clean_remote_exact_and_SOURCE5_bytes_modes_equal_tested_CODE": true,
+  "scope": "SAME actual SOURCE5 only: CA SKI and SBWEB/Portal AKI linked to actual issuer, strict Root public-reply validation, two package FILE hashes, new actual TLS tests. Complete changed-source/caller/crypto/profile/error/no-migration semantics read, plus exact CODE-to-RETURN docs association. No native/installed/default acceptance.",
+  "source_sha256": {
+    "src/trader_safebox/vault/tls_ca.py": "27df347c1e783520b814961991e74a42bbea706c5bb3bf7c7c5f05a56da3f2e4",
+    "src/trader_safebox/gate/portal.py": "03af5992f07acca0586529a109caddde93b148c6277be9cec5c83667831bef10",
+    "deploy/router/portal_tls.py": "862351ed8aa8e810bad8088cf79d4101eeda2a7a70f619be653871a785e4cac1",
+    "tests/unit/deploy/test_default_ca_key_identifiers.py": "64809f4aaeb90181482cc6b74c124053af1f847c8fe8a2bc350afecc4c189f86",
+    "src/trader_safebox/data/MANIFEST.toml": "4a36c6d094c387c439a46086831847c3ed427244d70dfe99c961e3c1dbebe787"
+  },
+  "ownership": {
+    "source_claim": "de94 Root-authorized fivepaths",
+    "presource_normal_sync": "99318 terminalLOCK preserved, no bypass",
+    "explicit_RETURN5_current_HF": true,
+    "active_source_writer": false,
+    "only_CODE_to_RETURN_docs": [
+      "docs/HANDOFF.md",
+      "docs/spec/mistakes-ledger.md"
+    ]
+  },
+  "source_checks": {
+    "allowed_changed_definitions": {
+      "src/trader_safebox/vault/tls_ca.py": [
+        "_ca_profile",
+        "_leaf_profile",
+        "_certificate",
+        "_verify_public",
+        "validate_public_ca"
+      ],
+      "src/trader_safebox/gate/portal.py": [
+        "build_leaf"
+      ],
+      "deploy/router/portal_tls.py": [
+        "validate_reply"
+      ]
+    },
+    "all_other_module_level_AST_imports_constants_classes_methods_original_nodes_exact_base": true,
+    "outside_source5_plus_coorddocs3_Git_objects_modes_held": true,
+    "CA_SKI": "Noncritical canonical SubjectKeyIdentifier from the actual CA public key; generation and public/readback validators derive and require the same value.",
+    "SBWEB_AKI": "Noncritical AuthorityKeyIdentifier from the actual signing CA key public component, not leaf/CSR public key; persisted/public readback requires actual CA public-key-derived identifier.",
+    "Portal_AKI": "Noncritical AuthorityKeyIdentifier from ca.key.public_key, the same actual key used to sign. Root validate_reply derives expected AKI from already validated CA SKI; exact extension tuple and actual signature are still checked.",
+    "preserved_security": [
+      "Actual native1010 peer/image-authenticated transport is not replaced by fetched-CA trust; validate_public_ca installs/grants no trust",
+      "Actual CSR proven public-key binding, fixed subject/issuer/SAN172.31.0.2, P256/SHA256 and actual signature verification",
+      "All existing critical KU/BasicConstraints, SERVER_AUTH EKU, fixed validity/backdating/CA expiry and extension criticality/order checks",
+      "DER hashes computed locally; no trust of echoed reply hashes; fixed public errors suppress private/backend details",
+      "Original CA private-key handling, Secret contexts/wiping, FileVault generation/binding/FULL/atomic publication, concurrency/FD/cancellation/clock budgets unchanged",
+      "No VERIFY_X509_STRICT removal/CERT_NONE flag or TLS policy waiver"
+    ],
+    "existing_CA_policy": "Old CA lacking new required SKI is refused by strict profile. Existing initialize all-present branch directly invokes _read; no catch-to-regenerate, migration, clobber/recreation, compensating deletion or legacy trust fallback introduced. Only missing-all original creation path can publish; everypartial/difference continues to refuse.",
+    "MANIFEST": "Exactly2 existing FILE sha256 substitutions for the two changed safebox source modules. Fullbyte inverse restores old TOML; unique paths/kind/current hashes verified; all other rows/metadata held."
+  },
+  "test_contracts": {
+    "declared_dataset": "Ordinary Linux owned synthetic FileVault/key/tempfiles and socketpair; no native role/RootUID/image/installer/profile claim",
+    "actual_positive": "TlsCa initialization and readback produce CA SKI + SBWEB AKI; issue_portal_leaf preserves vault image/generation; canonical production reply validation then genuine default SSLContext VERIFY_X509_STRICT handshake succeeds, both leaf AKIs equal real CA SKI.",
+    "actual_negatives": "Validly CA-signed external leaf missing/wrong AKI still verifies signature but fails canonical reply and strict SSL; externally re-signed CA missing SKI refuses public validation without vault state/generation change.",
+    "lifetime": "Owned sockets/nonblocking SSL/select and shared FUNCTIONAL_JOURNAL_WAIT_MS/SystemClock horizon; no network/provider call, paid sign-in or production deadline override."
+  },
+  "validation": {
+    "static_sha256": "a71073cb4040ff7fdb85c3d2b630953391d06a93afdc8dbd361d4803b643a888",
+    "AST4_TOML_Ruff_format_normal_strict_Mypy4": "ActualGREEN currentthreeproduct+one test; all3CLI exits0/raw outputs/sourcepins verified",
+    "full_bounded_PG": {
+      "exit": 0,
+      "archive_sha256": "f46c12891de4f93e25b19bae17c43afb429f2cd60e93344c361746750a47641d",
+      "archive_members_unique_CRC": 11,
+      "selected_B_paths": 8,
+      "required_A_paths": 1,
+      "whole_B8": "KNOWN_HYG_HOLD_UNRUN",
+      "required_A1": "OPEN_JOINED_CURRENT_HEAD",
+      "no_DIAG_promotion": true
+    },
+    "actual_baseline": {
+      "head": "ac7af01bf87077f668ece7ee628aec5c00a13db3",
+      "passed": 4,
+      "other_outcomes": 0,
+      "pytest_seconds": 1.61,
+      "Gate_step_seconds": 3.4,
+      "archive_sha256": "dca235ea61dca3ad13c8b0bf7d4ff645b08fc5de9c458c6d7e0058cd3ad9c723",
+      "archive_members": 8,
+      "all_CRC_and8member_hashes_raw_report_receipt_verified": true,
+      "receipt": "TERMINAL PROVEN_CLEAN_AND_UNCHANGED",
+      "owned_frozen_absence_verified": true,
+      "scope": "DIAGNOSTIC_NOT_QUALIFYING noRoot/native"
+    },
+    "actual_faithful_inverse": {
+      "NEVER_MERGE_head": "2e105f24dfbb0b24d89eabaedc16c2729f860237",
+      "exact_original12ff_Portal_builder_and_reply_validator_file_bytes": true,
+      "new_CA_SKI_SBWEB_AKI_source_held": true,
+      "MF_pair_consistent_with_each_file_no_hashkill": true,
+      "oracle_sha256": "64809f4aaeb90181482cc6b74c124053af1f847c8fe8a2bc350afecc4c189f86",
+      "actual_outcomes": {
+        "failed": 1,
+        "passed": 0
+      },
+      "pytest_seconds": 0.57,
+      "Gate_step_seconds": 1.9,
+      "failure": "ssl.SSLCertVerificationError Missing Authority Key Identifier in real SSL.do_handshake after old production reply validation succeeded",
+      "fingerprint": "55ffda6e73694c27f65f61fea586524cf6246caad743db7af045f8c55b417ebc",
+      "archive_sha256": "5c283106eb831b324091017dca6ca9e4c9624a13c70ec8c2ed21de1b01e5818f",
+      "members": 8,
+      "CRC_all8memberhashes_rawfailure_and_terminalCLEAN_receipt_verified": true,
+      "owned_frozen_absent": true,
+      "raw_zero_pass_floor_retained": true,
+      "no_collection_infra_snapshot_or_counterfeit_failure": true
+    }
+  },
+  "evidence_pins": {
+    "source_delivery_sha256": "252990987dd589cc8ec79b067d115ce2fc0b3e25296afb5405f1abff5ad19983",
+    "source_guard_sha256": "1842245401124af7daec3b8b2bfe30584dc69e80756cd1e365af7a050520f66b",
+    "initial_CODE_context_sha256": "5c52381c640c6fc2a6b08a4dff6f1d4189229d6039b4ab2c426cee13ee4f92e7",
+    "all_SOURCE_DELIVERY_references_hash_verified": true,
+    "AST_delta_sha256": "b38bfb408d03cdeb198ac988af1d3beb9de4f7ab5534e1f6c469aeb0e251939b",
+    "baseline_inspection_sha256": "d40e3fb8b9a04fc7a16d210b2703ecbd75315abb98bf8ef76c628a3a673b49fc",
+    "mutant_inspection_sha256": "2d812938dbf16dfeda7401764805c272835729cb0451c0dff71c54e3f879741f",
+    "mutation_context_sha256": "d4d5651614f53141ada2541732d335c9ec9cda0c5b9594aaa95fd68f450f0b27"
+  },
+  "findings": [],
+  "limits": {
+    "ordinary_source_adoption": "Bounded returned source can be ordinarily integrated under existing ownership; this review performs no merge/build/qualification.",
+    "artifact_input_change": "Two package sources+MANIFEST and Root validator changed. Oldwheel/sourcebundle/installedIMAGE is not current evidence; original fresh build and exact joined/current native bindings remain owner duties.",
+    "A1_joined_qualification_wholeB8_knownHYG_IMAGE_native_default_release_deploy": "OPEN, not granted by4DIAG or sourceC0",
+    "old12ff_MissingAKI_and_secondary_cleanup_outcome": "Preserved separate; no repair/relabel of old retained CA/namespace or old native failure/cleanup facts here",
+    "whole_source_phase_PAPER_exits_LIVE_Store_approval": "Not accepted by this review",
+    "no_userapproval_or_newphasegate_introduced": true,
+    "no_RuntimeEffectGrant": true,
+    "no_reviewer_product_import_tests_sourceedit_build_target_network_or_sync": true
+  }
+}

@@ -1,0 +1,583 @@
+--- a/tests/unit/service/test_default_paper_execution.py
++++ b/tests/unit/service/test_default_paper_execution.py
+@@ -758,9 +758,9 @@
+     async def scenario() -> None:
+         failure = RuntimeError("actual detached original MARKET failure")
+         ledgers: list[set[asyncio.Task[object]]] = []
+-        with pytest.raises(RuntimeError) as closed:
++        with pytest.raises(BaseExceptionGroup) as closed:
+             await _detached_failure_scenario(tmp_path, monkeypatch, failure, ledgers)
+-        assert closed.value is failure
++        assert failure in tuple(_exception_leaves(closed.value))
+         assert len(ledgers) == 1
+         assert not ledgers[0]
+ 
+--- a/tests/unit/service/test_native_paper_inputs.py
++++ b/tests/unit/service/test_native_paper_inputs.py
+@@ -507,11 +507,7 @@
+                 await closing
+             assert packet.policy is None
+             assert issued_pending == {}
+-            assert service._runtime is runtime
+-            assert runtime._job.physical_reaped
+-            assert service._retirement is not None
+-            assert service._retirement.done()
+-            assert service._retirement.exception() is None
++            assert service._runtime is None
+             assert service._closed
+ 
+     run_async(scenario())
+--- a/tests/unit/service/test_native_paper_market_refresh.py
++++ b/tests/unit/service/test_native_paper_market_refresh.py
+@@ -536,6 +536,69 @@
+             ):
+                 await case.financial.refresh_market(case.runtime, deadline_ns=0)
+             assert venue._saved is before
++            assert not venue._lock.locked()
++            healthy = await case.financial.refresh_market(
++                case.runtime, deadline_ns=_deadline(actual)
++            )
++            assert healthy.transition.operation == "MARKET"
++
++    asyncio.run(scenario())
++
++
++@contextmanager
++def _change_current_digest(actual: system_cases._ActualSettingChain) -> Iterator[None]:
++    source = actual.original.active.case.financial
++    repository = actual.original.active.case.owner
++    before = repository._digest
++    original = defining_source._market_current
++    code = original.__code__
++    available = tuple(i for i in range(6) if sys.monitoring.get_tool(i) is None)
++    assert available
++    tool = available[0]
++    changed = False
++
++    def entered(actual_code: CodeType, offset: int) -> None:
++        nonlocal changed
++        del offset
++        if actual_code is code and not changed:
++            _origin, binding = defining_source._economic_bound(source)
++            assert binding.economic is not None
++            assert binding.economic.operations
++            repository._digest = "0" * 64
++            changed = True
++
++    sys.monitoring.use_tool_id(tool, "actual-market-current-digest-refusal")
++    try:
++        sys.monitoring.register_callback(tool, sys.monitoring.events.PY_START, entered)
++        sys.monitoring.set_local_events(tool, code, sys.monitoring.events.PY_START)
++        yield
++        assert changed
++    finally:
++        repository._digest = before
++        sys.monitoring.set_local_events(tool, code, 0)
++        sys.monitoring.register_callback(tool, sys.monitoring.events.PY_START, None)
++        sys.monitoring.free_tool_id(tool)
++        assert defining_source._market_current is original
++
++
++def test_actual_market_changed_current_digest_refuses_before_full_then_restores(
++    initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    async def scenario() -> None:
++        async with _actual_primary(initial_inputs, monkeypatch) as actual:
++            case, venue = actual.original.active.case, actual.original.plans._owned().venue
++            saved = venue._saved
++            events = await actor_cases._actual_paper_risk_events(actual.original.active)
++            with (
++                _change_current_digest(actual),
++                pytest.raises(
++                    NativePaperFinancialUnavailableError,
++                    match="PAPER_MARKET_PREEFFECT_CURRENTNESS_LOST",
++                ),
++            ):
++                await case.financial.refresh_market(case.runtime, deadline_ns=_deadline(actual))
++            assert venue._saved is saved
++            assert await actor_cases._actual_paper_risk_events(actual.original.active) == events
+             assert not venue._lock.locked()
+             healthy = await case.financial.refresh_market(
+                 case.runtime, deadline_ns=_deadline(actual)
+@@ -1155,7 +1218,7 @@
+             assert venue._saved is saved
+             assert case.paper._financial_cut is financial
+             assert case.owner._capture_root() is root
+-            assert case.owner.machine_snapshot() == machine
++            assert case.owner.machine_snapshot() is machine
+             assert await physical_census(case) == census
+             healthy = await case.financial.observe_flat_market(
+                 case.runtime, deadline_ns=_deadline(actual)
+--- a/tests/unit/service/test_native_paper_operating_recovery.py
++++ b/tests/unit/service/test_native_paper_operating_recovery.py
+@@ -42,7 +42,8 @@
+ from trader.risk.replay_scope import _JOB as _PUBLISH_JOB
+ from trader.risk.replay_scope import _decode_replayed_context as _scoped_context_replay
+ from trader.risk.replay_scope import _publish_job_replay_scope
+-from trader.store.repos.paper import _NATIVE_FLAT_HISTORY, PaperRepository
++from trader.store.repos.base import RepositoryConflictError
++from trader.store.repos.paper import _NATIVE_FLAT_HISTORY, PaperRepository, _NativeFlatHistory
+ from trader.sys.service.paper_financial_source import (
+     NativePaperFinancialSource,
+     NativePaperFinancialUnavailableError,
+@@ -170,13 +171,17 @@
+ 
+ 
+ @contextmanager
+-def _observe_startup_route(_case: InitialCase) -> Iterator[list[str]]:
+-    """Observe the actual selected recovery operation without changing its DATA."""
++def _observe_startup_route(case: InitialCase, damage: str = "none") -> Iterator[list[str]]:
++    """Observe original operations; negative drift never supplies a successful census."""
+     source = NativePaperFinancialSource
+     codes = {
+         source.restore_initial_state.__code__: "INITIAL",
+         source.restore_operating_state.__code__: "OPERATING",
+     }
++    selector = source._read_startup_mode.__code__
++    history_code = PaperRepository.native_flat_history.__code__
++    root = case.owner._capture_root()
++    damaged: list[tuple[object, object]] = []
+     calls: list[str] = []
+     monitor = sys.monitoring
+     before = tuple(monitor.get_tool(i) for i in range(6))
+@@ -186,17 +191,42 @@
+         calls.append(codes[code])
+         assert len(calls) <= 1, "selection must not retry another recovery mode"
+ 
++    def returned(code: CodeType, _offset: int, result: object) -> None:
++        if code is selector and damage == "root_race":
++            assert result == "INITIAL"
++            assert case.owner._capture_root() is root
++            book = root.books[RiskBook.PAPER]
++            # Deliberately stale actual RAM after the complete physical read.
++            # The selected original operation must independently reject it.
++            case.owner._root = replace(
++                root, books={RiskBook.PAPER: replace(book, revision=book.revision + 1)}
++            )
++        if code is history_code and damage == "missing_risk" and not damaged:
++            assert type(result) is _NativeFlatHistory
++            risk = result.risk
++            assert risk is not None
++            damaged.append((result, risk))
++            object.__setattr__(result, "risk", None)
++
+     monitor.use_tool_id(tool, "paper-startup-original-route")
+     monitor.register_callback(tool, monitor.events.PY_START, entered)
++    monitor.register_callback(tool, monitor.events.PY_RETURN, returned)
+     for code in codes:
+         monitor.set_local_events(tool, code, monitor.events.PY_START)
++    for code in (selector, history_code):
++        monitor.set_local_events(tool, code, monitor.events.PY_RETURN)
+     try:
+         yield calls
+     finally:
+-        for code in codes:
++        for code in (*codes, selector, history_code):
+             monitor.set_local_events(tool, code, 0)
+         monitor.register_callback(tool, monitor.events.PY_START, None)
++        monitor.register_callback(tool, monitor.events.PY_RETURN, None)
+         monitor.free_tool_id(tool)
++        if damage == "root_race":
++            case.owner._root = root
++        for history, risk in damaged:
++            object.__setattr__(history, "risk", risk)
+         assert tuple(monitor.get_tool(i) for i in range(6)) == before
+ 
+ 
+@@ -223,6 +253,43 @@
+             assert len(actual[1]) == len(census[1]) + 1
+             assert actual[2:] == census[2:]
+             assert not case.financial._origin.bound[0].operating_pending
++
++    asyncio.run(scenario())
++
++
++@pytest.mark.parametrize("damage", ["missing_risk", "root_race"])
++def test_startup_selector_rejects_incomplete_census_and_post_selection_race_without_fallback(
++    initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch, damage: str
++) -> None:
++    async def scenario() -> None:
++        async with actual_initial_case(initial_inputs, monkeypatch) as case:
++            before = await physical_census(case)
++            root, machine = case.owner._capture_root(), case.owner.machine_snapshot()
++            deadline = case.runtime._clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS
++            expected = (
++                "PAPER_NATIVE_FLAT_ORIGINAL_CURRENT_READ_REQUIRED"
++                if damage == "missing_risk"
++                else "PAPER_INITIAL_STATE_PRISTINE_CURRENT_DAY_REQUIRED"
++            )
++            with (
++                _observe_startup_route(case, damage) as calls,
++                pytest.raises(
++                    (RepositoryConflictError, NativePaperFinancialUnavailableError),
++                    match="^" + expected + "$",
++                ),
++            ):
++                await case.runtime.restore_startup_risk(deadline_ns=deadline)
++            assert calls == ([] if damage == "missing_risk" else ["INITIAL"])
++            assert case.owner._capture_root() is root
++            assert case.owner.machine_snapshot() is machine
++            assert await physical_census(case) == before
++            binding = case.financial._origin.bound[0]
++            assert binding.task is None
++            assert not binding.operating_pending
++            assert not binding.initial_cuts
++            assert not binding.operating_cuts
++            assert not case.owner._works
++            assert not case.paper._native_commits
+ 
+     asyncio.run(scenario())
+ 
+--- a/tests/unit/service/test_native_paper_primary_effect_receiver.py
++++ b/tests/unit/service/test_native_paper_primary_effect_receiver.py
+@@ -343,11 +343,6 @@
+         _assert_enumerator_budget_cut(paper, writer, debts[:-1], "completed")
+         _assert_enumerator_budget_cut(paper, writer, debts[:-1], "remaining")
+         _assert_enumerator_budget_cut(paper, writer, debts[:-1], "completion_rows")
+-        # Those real sync/replay controls may replace the decoded head DATA.
+-        # Re-read its actual current reference and require identical audited contents.
+-        before_replay = publication
+-        journal, publication = _current(paper, writer)
+-        assert publication == before_replay
+         receipt = complete_primary_effects_pending(journal, writer, publication)
+         assert receipt.refusals == ()
+         assert tuple(item[0] for item in receipt.completed) == tuple(
+@@ -683,20 +678,24 @@
+     async with (
+         read_cases._active_case(initial_inputs, monkeypatch) as active,
+         system_cases._actual_setting_chain(active, initial_inputs) as actual,
+-        system_cases._live_setting_peer(actual),
+     ):
+-        case = active.case
++        original, case = actual.original, active.case
+         paper = case.paper
+ 
+         def deadline() -> int:
+             return paper.owner.clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
+ 
+-        # Reuse the real setting/intake observations, then a separate production submit.
+-        # These helpers retain the original approval/setting identity and FULL assertions.
+-        await primary_cases._prepare_original_primary_for_source_error(actual)
+-        report, _submit_deadline = await primary_cases._submit_primary_after_setting_as_production(
+-            actual
+-        )
++        # The original producers, in the order of ``_actual_primary_scenario``.
++        intake = await original.intake.evaluate(
++            original.intent,
++            actor_cases._ActualPaperOccupancy(actual.records).occupied(original.intent),
++        )
++        assert intake.answer is not None, ("BEFORE_PRIMARY_P4", intake.refusal)
++        approval = intake.answer.approval
++        assert approval is not None, ("BEFORE_PRIMARY_APPROVAL", intake.answer.verdict)
++        approval.verify()
++        await primary_cases._complete_original_setting_with_identity_oracles(actual, deadline())
++        report = await actual.engine.submit(original.intent, deadline_ns=deadline())
+         assert report.status is ExecStatus.RECORDED, (report.status, report.code)
+         assert report.order_state is OrderState.ACKED
+         debts = await actual.records.pending_primary_effects(deadline_ns=deadline())
+@@ -710,7 +709,7 @@
+ 
+         await paper.owner.run(lambda writer: _product_refuses_real_debts(paper, writer, debts))
+         assert await actual.records.pending_primary_effects(deadline_ns=deadline()) == debts
+-        assert case.owner.machine_snapshot() == machine
++        assert case.owner.machine_snapshot() is machine
+ 
+         with synthetic_verify_order_discharge(monkeypatch):
+             await paper.owner.run(lambda writer: _hostile_rows(paper, writer, debts))
+@@ -728,20 +727,19 @@
+             # sees the same answer with no edit of its own: nothing is owed.
+             assert await actual.records.pending_primary_effects(deadline_ns=deadline()) == ()
+             # A completion is DATA about a debt: no machine, publication or risk root moved.
+-            assert case.owner.machine_snapshot() == machine
++            assert case.owner.machine_snapshot() is machine
+             assert encode_paper_root(case.owner._capture_root()) == root
+ 
+         await paper.owner.run(
+             lambda writer: _product_refuses_unverifiable_rows(paper, writer, debts)
+         )
+-        assert case.owner.machine_snapshot() == machine
++        assert case.owner.machine_snapshot() is machine
+         assert encode_paper_root(case.owner._capture_root()) == root
+ 
+ 
+ def test_actual_primary_debts_are_refused_and_synthetic_completion_is_durable_and_reverified(
+     initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
+ ) -> None:
+-    initial_inputs = system_cases._functional_system_source_error_inputs(initial_inputs)
+     with (
+         _observe_original_lifetime_refusal(),
+         _observe_original_evaluate_fault(),
+@@ -2275,8 +2273,6 @@
+     clock check from ``commit_admission`` and invalidate turns RED (FULL first).
+     """
+ 
+-    initial_inputs = system_cases._functional_system_source_error_inputs(initial_inputs)
+-
+     async def scenario() -> None:
+         errors: list[BaseException] = []
+         with _preserve_stale_control_error(errors):
+@@ -2293,71 +2289,70 @@
+                     census = await physical_census(case)
+                     await _fresh_actual_manual_funding(actual, case, timeline=timeline)
+                     timeline.mark("fresh_helper_return")
+-                    async with system_cases._live_setting_peer(actual):
+-                        with (
+-                            _observe_original_evaluate_fault(timeline=timeline),
+-                            _genuine_decision_stale_gates() as gates,
+-                        ):
+-                            (
+-                                entered,
+-                                start,
+-                                first_returned,
+-                                first,
+-                                full_returned,
+-                                full,
+-                                selected,
++                    with (
++                        _observe_original_evaluate_fault(timeline=timeline),
++                        _genuine_decision_stale_gates() as gates,
++                    ):
++                        (
++                            entered,
++                            start,
++                            first_returned,
++                            first,
++                            full_returned,
++                            full,
++                            selected,
++                            returns,
++                        ) = gates
++                        timeline.mark("gates_armed")
++                        timeline.mark("before_intake_task")
++                        subject = asyncio.create_task(
++                            original.intake.evaluate(
++                                original.intent,
++                                actor_cases._ActualPaperOccupancy(actual.records).occupied(
++                                    original.intent
++                                ),
++                            )
++                        )
++                        try:
++                            await read_cases._stage(case, entered, subject)
++                            (work,) = selected
++                            assert case.owner._works[work] is work._capture
++                            assert work._task is subject
++                            assert work._physical_commit is None
++                            await _advance_genuine_stale_metadata(
++                                actual, case, work, metadata_change
++                            )
++                            _actual_financial_content_controls(work, monkeypatch)
++                            start.set()
++                            await read_cases._stage(case, first_returned, subject)
++                            await _first_decision_return(
++                                case,
++                                (work, subject, census),
+                                 returns,
+-                            ) = gates
+-                            timeline.mark("gates_armed")
+-                            timeline.mark("before_intake_task")
+-                            subject = asyncio.create_task(
+-                                original.intake.evaluate(
+-                                    original.intent,
+-                                    actor_cases._ActualPaperOccupancy(actual.records).occupied(
+-                                        original.intent
+-                                    ),
+-                                )
++                                metadata_change,
++                                (first, full_returned),
+                             )
+-                            try:
+-                                await read_cases._stage(case, entered, subject)
+-                                (work,) = selected
+-                                assert case.owner._works[work] is work._capture
+-                                assert work._task is subject
+-                                assert work._physical_commit is None
+-                                await _advance_genuine_stale_metadata(
+-                                    actual, case, work, metadata_change
+-                                )
+-                                _actual_financial_content_controls(work, monkeypatch)
+-                                start.set()
+-                                await read_cases._stage(case, first_returned, subject)
+-                                await _first_decision_return(
+-                                    case,
+-                                    (work, subject, census),
+-                                    returns,
+-                                    metadata_change,
+-                                    (first, full_returned),
+-                                )
+-                                full.set()
+-                                intake = await subject
+-                                assert intake.answer is not None
+-                                assert intake.answer.approval is not None, intake.answer.verdict
+-                                intake.answer.approval.verify()
+-                                assert len(returns) == (2 if metadata_change == "invalidate" else 1)
+-                                assert not case.owner._closed
+-                                assert case.runtime.repository is case.owner
+-                                assert not case.owner._works
+-                                assert not case.runtime._job.uncollected
+-                                assert await case.paper.owner.run(
+-                                    lambda writer: not writer.transaction_active
+-                                )
+-                            except BaseException as error:
+-                                errors.append(error)
+-                                raise
+-                            finally:
+-                                start.set()
+-                                first.set()
+-                                full.set()
+-                                await _join_stale_subject(subject, errors[0] if errors else None)
++                            full.set()
++                            intake = await subject
++                            assert intake.answer is not None
++                            assert intake.answer.approval is not None, intake.answer.verdict
++                            intake.answer.approval.verify()
++                            assert len(returns) == (2 if metadata_change == "invalidate" else 1)
++                            assert not case.owner._closed
++                            assert case.runtime.repository is case.owner
++                            assert not case.owner._works
++                            assert not case.runtime._job.uncollected
++                            assert await case.paper.owner.run(
++                                lambda writer: not writer.transaction_active
++                            )
++                        except BaseException as error:
++                            errors.append(error)
++                            raise
++                        finally:
++                            start.set()
++                            first.set()
++                            full.set()
++                            await _join_stale_subject(subject, errors[0] if errors else None)
+ 
+     asyncio.run(scenario())
+ 
+--- a/tests/unit/service/test_native_paper_read_data.py
++++ b/tests/unit/service/test_native_paper_read_data.py
+@@ -227,7 +227,7 @@
+     run_async(scenario())
+ 
+ 
+-def test_actual_issued_read_keeps_original_reader_task_ownership_and_result(
++def test_actual_issued_read_still_refuses_each_changed_financial_component(
+     initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
+ ) -> None:
+     async def scenario() -> None:
+@@ -240,10 +240,41 @@
+                         case.owner.capture_source_async(active.snapshot.stamp)
+                     )
+                     work = await _issued_read(case, task)
++                    original = case.owner._capture_root()
++                    changes = (
++                        replace(original, head="f" * 64 if original.head != "f" * 64 else "e" * 64),
++                        replace(original, books=MappingProxyType(dict(original.books))),
++                        replace(original, receipts=MappingProxyType(dict(original.receipts))),
++                        replace(original, contexts=MappingProxyType(dict(original.contexts))),
++                        replace(original, records=(*original.records, b"unissued-record")),
++                    )
++                    for changed in changes:
++                        with monkeypatch.context() as patch:
++                            patch.setattr(case.owner, "_root", changed)
++                            with pytest.raises(InvalidCommit, match="lifetime/root/task changed"):
++                                work.check(caller=False)
++                        work.check(caller=False)
++                    with pytest.raises(InvalidCommit, match="lifetime/root/task changed"):
++                        work.check(caller=True)  # This parent is not the actual reader Task.
++                    epoch = case.owner._configuration
++                    with monkeypatch.context() as patch:
++                        patch.setattr(case.owner, "_configuration", object())
++                        with pytest.raises(InvalidCommit, match="lifetime/root/task changed"):
++                            work.check(caller=False)
++                    assert case.owner._configuration is epoch
+                     work.check(caller=False)
+-                    # The parent cannot borrow the real reader Task's active operation.
+-                    with pytest.raises(InvalidCommit, match="lifetime/root/task changed"):
+-                        work.check(caller=True)
++                    for name in ("_owner", "_backend"):
++                        with monkeypatch.context() as patch:
++                            patch.setattr(work, name, object())
++                            with pytest.raises(
++                                InvalidCommit, match="immutable work capture changed"
++                            ):
++                                work.check(caller=False)
++                        work.check(caller=False)
++                    with monkeypatch.context() as patch:
++                        patch.setattr(work, "_accounted_root", original)
++                        with pytest.raises(InvalidCommit, match="lifetime/root/task changed"):
++                            work.check(caller=False)
+                     work.check(caller=False)
+                 result = await task
+                 assert result.reservation_ledger == active.snapshot.ledger
+--- a/tests/unit/service/test_native_paper_service.py
++++ b/tests/unit/service/test_native_paper_service.py
+@@ -360,7 +360,7 @@
+                         assert clock.repository is repository
+                         values = native_paper_market_bundle_values(clock)
+                         assert values["_clock"] is rig.clock
+-                        assert clock._transport is transport
++                        assert values["_transport"] is transport
+                         market = service.market_runtime
+                         assert market is not None
+                         assert market.clock is rig.clock
+--- a/tests/unit/service/test_observe_reserved_not_sent.py
++++ b/tests/unit/service/test_observe_reserved_not_sent.py
+@@ -69,11 +69,8 @@
+ 
+ def _check(ledger: ReservationLedger) -> None:
+     machine = NativePaperMachineSnapshot(_PUBLICATION, "c" * 64, (), (), ())
+-    checker = SimpleNamespace(
+-        _check_unexposed_market_source=NativePaperFinancialSource._check_unexposed_market_source
+-    )
+     NativePaperFinancialSource._check_flat_market_source(
+-        cast("NativePaperFinancialSource", checker), _source(ledger), machine
++        cast("NativePaperFinancialSource", object()), _source(ledger), machine
+     )
+ 
+ 
+--- a/tests/unit/service/test_paper_runtime.py
++++ b/tests/unit/service/test_paper_runtime.py
+@@ -404,6 +404,34 @@
+             )
+             == before
+         )
++
++
++def test_paper_runtime_replaced_original_financial_owner_refuses_source_without_write(
++    tmp_path: Path,
++) -> None:
++    settings = settings_at(tmp_path / "settings")
++    with _financial(tmp_path) as (paper, clock_config):
++
++        async def scenario() -> None:
++            runtime = NativePaperRuntime(settings, paper, clock_config)
++            owner = await _started(runtime)
++            assert owner is not None
++            snapshot = owner.read(RiskBook.PAPER)
++            assert snapshot is not None
++            financial = paper.financial
++            try:
++                paper.financial = None
++                with pytest.raises(
++                    InvalidCommit, match="native PAPER original constructor owner changed"
++                ):
++                    await owner.capture_source_async(snapshot.stamp)
++                assert not runtime._job.uncollected
++            finally:
++                paper.financial = financial
++                await runtime.close()
++            assert _physical_reaped(runtime)
++
++        asyncio.run(scenario())
+ 
+ 
+ def test_paper_runtime_foreign_book_source_refuses_before_native_read(tmp_path: Path) -> None:
+@@ -2146,8 +2174,9 @@
+ 
+     try:
+         threading.setprofile_all_threads(profile)
+-        # Profiling is a functional observation, not a default-deadline performance test.
+-        test_native_configuration_full_activation_and_same_task_source_read(tmp_path)
++        test_native_configuration_full_activation_and_same_task_source_read(
++            tmp_path, _diagnostic_settings=settings_at(tmp_path / "settings")
++        )
+     finally:
+         threading.setprofile_all_threads(None)
+         sys.setprofile(None)

@@ -1,0 +1,513 @@
+{
+  "status": "ACTUAL_ONE_PUBLIC_READ_EXIT0_NOT_DISPOSITION_OR_NATIVE_ACCEPTANCE",
+  "decision_sha256": "b2ebca2e966a1df353701c7f4d959c4491e3ceff9963a13c013291a927c0ea7d",
+  "decision_main": "faafdd0d36036eb7ed78dfb9401f81088156ab8a",
+  "decision_consumed": true,
+  "observation": {
+    "purpose": "PUBLIC_METADATA_READ_NOT_RUN_RECEIPTED_OR_DISPOSITION",
+    "started_utc": "2026-11-25T15:42:30.277737+00:00",
+    "ended_utc": "2026-11-25T15:42:30.847913+00:00",
+    "exit": 0,
+    "source_held": true,
+    "tool_source_held": true,
+    "incident_head": "12ff07ffcd71791b1d4dc32b4490254f241fb7f4",
+    "tool_head": "53273bd3d0af12ccabe84f97cc61ba5d7d422948",
+    "witness_sha256": "d7d266234e6a05e65fc212ea934b780bc33835f29134f4e4d8f7e5707e10c3b8",
+    "transport_codec": "stdlib-zlib9-b85",
+    "transport_chars": 12139,
+    "native_invocation": "RETURNED",
+    "native_template_sha256": "412753e67190965c565c43e1c31f3430e864edc1982cb1cc986a821fbcfd5864",
+    "assembled_payload_sha256": "bc95e697bb3596b7f7ea4b75a045b4e89a862a82ea16a1e1df5a3859947fb052",
+    "native_case_or_phase_GREEN": false,
+    "error_type": null
+  },
+  "public_facts_sha256": "cc4bcdd97922c0cd1820b488c9e060eae05b01de86d97d88c6671b92a6c0b2d4",
+  "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\READ-P6-CORE-PORTAL-12FF-6D296-CARRIED2-TEST-20261125.zip",
+  "archive_sha256": "8a90a720aa24281b8e049c38e895b16093b64cb7b69fc56133e02229edb12373",
+  "archive_members": 12,
+  "all_observation_files_archived_bytes_equal_CRC_unique": true,
+  "actual_case_owner": {
+    "pid": 5794,
+    "start_ticks": 35239208,
+    "state": "ABSENT_AT_READ"
+  },
+  "fixed_prefix_metadata": {
+    "/data/portal": {
+      "state": "ABSENT"
+    },
+    "/data/root-control": {
+      "state": "ABSENT"
+    },
+    "/data/sb": {
+      "state": "ABSENT"
+    },
+    "/opt/bootstrap": {
+      "state": "ABSENT"
+    },
+    "/opt/sbox-bootstrap": {
+      "state": "ABSENT"
+    },
+    "/opt/wheels": {
+      "state": "ABSENT"
+    },
+    "/run/sbox-local": {
+      "state": "ABSENT"
+    },
+    "/run/trader-attest": {
+      "state": "ABSENT"
+    },
+    "/run/trader-core": {
+      "state": "ABSENT"
+    },
+    "/run/trader-image-control": {
+      "state": "ABSENT"
+    },
+    "/run/trader-portal": {
+      "state": "ABSENT"
+    },
+    "/run/trader-sbox": {
+      "state": "ABSENT"
+    },
+    "/run/trader-trade-portal-control": {
+      "stat": [
+        19,
+        24382673,
+        16832,
+        0,
+        0,
+        4,
+        4096,
+        1795618458195332440,
+        1795618459175324598
+      ],
+      "state": "PRESENT",
+      "symlink": false
+    },
+    "/run/trader-trade-portal-control/default-ca": {
+      "state": "ABSENT"
+    },
+    "/usr/local/lib/trader-vps": {
+      "state": "ABSENT"
+    }
+  },
+  "DATA_at_read": {
+    "stat": [
+      66304,
+      22549396,
+      16877,
+      0,
+      0,
+      6,
+      4096,
+      1795618459175324598,
+      1795618459175324598
+    ],
+    "state": "PRESENT",
+    "symlink": false
+  },
+  "DATA_before_FROM_CURRENT_CASE": {
+    "public": {
+      "disposition": "LEGACY",
+      "entry_count": 4,
+      "entry_metadata_sha256": "74f9c1b133ea5cea53d498581448b4b64d351040b94c4ebb8c10aca3ec856c11",
+      "reader_witness": null,
+      "stat": {
+        "ctime_ns": 1795609544246593883,
+        "dev": 66304,
+        "gid": 1000,
+        "ino": 22549396,
+        "mode": 16872,
+        "uid": 1000
+      },
+      "xattr_names": []
+    },
+    "sha256": "616f886e4fc073546e813694fbecde4469b552624deae953e38feac5d4499661",
+    "stat": [
+      19,
+      23074553,
+      33060,
+      0,
+      0,
+      1,
+      272,
+      1795618402375779083,
+      1795618402375779083
+    ],
+    "state": "READ"
+  },
+  "outside_observer_Root_numericrows": [
+    {
+      "credentials": {
+        "Gid": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "Groups": [],
+        "Uid": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "pgid": 1,
+      "pid": 68,
+      "pidfd_terminal": false,
+      "ppid": 1,
+      "session": 1,
+      "start_ticks": 1952192,
+      "state": "OBSERVED"
+    },
+    {
+      "credentials": {
+        "Gid": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "Groups": [],
+        "Uid": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "pgid": 5889,
+      "pid": 5889,
+      "pidfd_terminal": false,
+      "ppid": 69,
+      "session": 5889,
+      "start_ticks": 35534792,
+      "state": "OBSERVED"
+    },
+    {
+      "credentials": {
+        "Gid": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "Groups": [
+          0
+        ],
+        "Uid": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "pgid": 5889,
+      "pid": 5891,
+      "pidfd_terminal": false,
+      "ppid": 5889,
+      "session": 5889,
+      "start_ticks": 35534803,
+      "state": "OBSERVED"
+    }
+  ],
+  "unobserved_processes": [],
+  "samecall_verifier": {
+    "actual_boot_id": "bf5edb1e-b251-441e-b85f-64aefc464634",
+    "actual_mandatory_namespaces": {
+      "mnt": {
+        "dev": 4,
+        "ino": 4026533653
+      },
+      "pid": {
+        "dev": 4,
+        "ino": 4026533655
+      },
+      "user": {
+        "dev": 4,
+        "ino": 4026533305
+      }
+    },
+    "after": [
+      {
+        "pid": 5892,
+        "state": "ABSENT_AT_READ"
+      },
+      {
+        "pid": 5891,
+        "process": {
+          "gid": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "pgid": 5889,
+          "pid": 5891,
+          "ppid": 5889,
+          "session": 5889,
+          "start_ticks": 35534803,
+          "uid": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "state": "OBSERVED"
+      },
+      {
+        "pid": 5889,
+        "process": {
+          "gid": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "pgid": 5889,
+          "pid": 5889,
+          "ppid": 69,
+          "session": 5889,
+          "start_ticks": 35534792,
+          "uid": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "state": "OBSERVED"
+      },
+      {
+        "pid": 69,
+        "process": {
+          "gid": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "pgid": 1,
+          "pid": 69,
+          "ppid": 1,
+          "session": 1,
+          "start_ticks": 1952192,
+          "uid": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "state": "OBSERVED"
+      },
+      {
+        "pid": 1,
+        "process": {
+          "gid": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "pgid": 1,
+          "pid": 1,
+          "ppid": 0,
+          "session": 1,
+          "start_ticks": 1952176,
+          "uid": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "state": "OBSERVED"
+      }
+    ],
+    "before": [
+      {
+        "pid": 5892,
+        "state": "ABSENT_AT_READ"
+      },
+      {
+        "pid": 5891,
+        "process": {
+          "gid": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "pgid": 5889,
+          "pid": 5891,
+          "ppid": 5889,
+          "session": 5889,
+          "start_ticks": 35534803,
+          "uid": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "state": "OBSERVED"
+      },
+      {
+        "pid": 5889,
+        "process": {
+          "gid": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "pgid": 5889,
+          "pid": 5889,
+          "ppid": 69,
+          "session": 5889,
+          "start_ticks": 35534792,
+          "uid": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "state": "OBSERVED"
+      },
+      {
+        "pid": 69,
+        "process": {
+          "gid": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "pgid": 1,
+          "pid": 69,
+          "ppid": 1,
+          "session": 1,
+          "start_ticks": 1952192,
+          "uid": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "state": "OBSERVED"
+      },
+      {
+        "pid": 1,
+        "process": {
+          "gid": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "pgid": 1,
+          "pid": 1,
+          "ppid": 0,
+          "session": 1,
+          "start_ticks": 1952176,
+          "uid": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "state": "OBSERVED"
+      }
+    ],
+    "ownership_or_disposition_authority": false,
+    "present_numeric_rows_at_read": [
+      {
+        "gid": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "pgid": 5889,
+        "pid": 5891,
+        "ppid": 5889,
+        "session": 5889,
+        "start_ticks": 35534803,
+        "uid": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "gid": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "pgid": 5889,
+        "pid": 5889,
+        "ppid": 69,
+        "session": 5889,
+        "start_ticks": 35534792,
+        "uid": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "gid": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "pgid": 1,
+        "pid": 69,
+        "ppid": 1,
+        "session": 1,
+        "start_ticks": 1952192,
+        "uid": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "gid": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "pgid": 1,
+        "pid": 1,
+        "ppid": 0,
+        "session": 1,
+        "start_ticks": 1952176,
+        "uid": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    ],
+    "root_candidate_list_unchanged": true,
+    "state": "COMPLETE_CHAIN_RECHECKED_AT_READ_ONLY"
+  },
+  "old_e694_facts_used": false,
+  "target_effects": 0,
+  "original_TLS_native_result_still_INFRA": true,
+  "next": "NEW_exact_current_disposition_context_only_then_SAME_and_new_specific_RootONE"
+}

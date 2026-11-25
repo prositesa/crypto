@@ -1,0 +1,41 @@
+{
+  "state": "HEAD_UNBOUND_BUILD_HELD_NO_PLAN_OR_BUILD_EXECUTED",
+  "workflow": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-current-tls-bootstrap-build-01a20b61\\v1\\workflow.py",
+    "sha256": "86c279fe1b3d75842c12717d56472b35a4190e289b34e1fcb356d14bbe662e2e"
+  },
+  "bindings": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-current-tls-bootstrap-build-01a20b61\\v1\\BINDINGS.json",
+    "sha256": "e88cb0dd29f77ace831e026bd94c21e2a2c1bbafb20e80517fd0ff206772d161",
+    "head": null,
+    "tree": null
+  },
+  "static": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-current-tls-bootstrap-build-01a20b61\\v1\\STATIC.json",
+    "sha256": "c562703f097d4643af5f5de445ebebf91a99a87b1c15a88626d64f0a0fb5d0b4"
+  },
+  "reuse_original_workflow": [
+    "C:/Users/NSDAA/CRYPTO/_wf/codex-01a20b61/build_current_sbox_2861.py",
+    "C:/Users/NSDAA/CRYPTO/.cache/integration/p6-sbox-build-5f05-01a20b61/workflow.py"
+  ],
+  "official_producer": "scripts/deploy/build_sbox_bootstrap.py::distribution",
+  "official_full_manifest_validation": "scripts/deploy/build_sbox_bootstrap.py::_release_members",
+  "invocation": [
+    "C:/Python314/python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-current-tls-bootstrap-build-01a20b61\\v1\\workflow.py",
+    "--execute"
+  ],
+  "bound_head_required_before_any_worktree_or_build": true,
+  "inputs_and_counts": "actual_current_public_package_and_manifest_schema_no_historical_170_174_342_assertions",
+  "effects": {
+    "distribution_calls": 0,
+    "worktree_created": false,
+    "product_imports": 0,
+    "tests": 0,
+    "target": 0,
+    "SSH": 0,
+    "sync": 0
+  },
+  "approval_limits": "BUILD_ONLY_NO_IMAGE_RELEASE_DEPLOY_NATIVE_OR_PHASE_ACCEPTANCE"
+}

@@ -1,0 +1,50 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\QUAL-P6-KEYS-TLS-2D850-A-20261125",
+ "label": "QUAL-P6-KEYS-TLS-2D850-A-20261125",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "QUAL-P6-KEYS-TLS-2D850-A-20261125",
+  "--",
+  "tests/unit/deploy/test_default_ca_key_identifiers.py"
+ ],
+ "before": {
+  "utc": "2026-11-25T15:40:27Z",
+  "head": "2d850c3e4bd4969f5de2d05129fb5c458cdfa300",
+  "tree": "6581d5ae9c9c70664833c9f4826d6e453d409f90",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2894,
+  "tracked_index_sha256": "5f55a710034075acb5b04ccfab044c59fce7a02633702c443f8d03e5e304ed42"
+ },
+ "after": {
+  "utc": "2026-11-25T15:41:15Z",
+  "head": "2d850c3e4bd4969f5de2d05129fb5c458cdfa300",
+  "tree": "6581d5ae9c9c70664833c9f4826d6e453d409f90",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2894,
+  "tracked_index_sha256": "5f55a710034075acb5b04ccfab044c59fce7a02633702c443f8d03e5e304ed42"
+ },
+ "scope": {
+  "base": "12ff07ffcd71791b1d4dc32b4490254f241fb7f4",
+  "delta": true,
+  "leg": "A",
+  "required": [
+   "tests/unit/deploy/test_default_ca_key_identifiers.py"
+  ],
+  "platform": "x86",
+  "x86_only_mutation_policy": []
+ },
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 0,
+ "result_lines": [
+  "GREEN QUAL-P6-KEYS-TLS-2D850-A-20261125: pytest-A"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 52944
+}

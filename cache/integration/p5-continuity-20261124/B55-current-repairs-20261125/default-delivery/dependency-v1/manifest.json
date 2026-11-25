@@ -1,0 +1,27 @@
+{
+  "status": "CACHE_HELPER_ONLY_STATIC_PREPARATION_NO_RUNTIME",
+  "base": "002cfda5658c7ac4b1623a4158235f1e00ee79d3",
+  "files": {
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-default-contract-repairs-20261125\\dependency-v1\\before.py": "4281fa54f55a9a5a1260c7e08b4c1959c5d2da5bf793a9095d0c09103d348f7a",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-default-contract-repairs-20261125\\dependency-v1\\candidate.patch": "1f0c9c3514c2a2fafddb5075257e3b3d88bc9da65236d8535ed740d1d4f39561",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-default-contract-repairs-20261125\\dependency-v1\\candidate.py": "430d07b5a6e70eb2ca8b0b195e2af0190e687c61c39a21c648d6181431723524",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-default-contract-repairs-20261125\\dependency-v1\\format-elevated.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-default-contract-repairs-20261125\\dependency-v1\\format-elevated.stdout.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-default-contract-repairs-20261125\\dependency-v1\\preparation-first-timeout.json": "bc2206920c102cfd8edfbe09b2d373359bae8900851feff6788bb2b16c0ade99",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-default-contract-repairs-20261125\\dependency-v1\\proof.json": "32f0cc714bfbb47eff336269cdea3e5844df0919218ffe1e0fbcd52d69c99d34",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-default-contract-repairs-20261125\\dependency-v1\\ruff-elevated.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-default-contract-repairs-20261125\\dependency-v1\\ruff-elevated.stdout.txt": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+  },
+  "proof": {
+    "base": "002cfda5658c7ac4b1623a4158235f1e00ee79d3",
+    "path": "tests/unit/service/test_native_paper_primary_effect_receiver.py",
+    "before_sha256": "4281fa54f55a9a5a1260c7e08b4c1959c5d2da5bf793a9095d0c09103d348f7a",
+    "candidate_sha256": "430d07b5a6e70eb2ca8b0b195e2af0190e687c61c39a21c648d6181431723524",
+    "changed_function": "_synthetic_rollback_then_completion",
+    "all_original_assertions_held": true,
+    "all_outside_function_AST_held": true,
+    "contract": "Four budget-cut helpers each call _current -> paper._sync and may materialize a fresh decoded publication. Existing APIs require actual current journal publication; retrieve it after replay and assert whole audited contents equal, without modifying publication/guard/debt data. All rollback/commit/order/count/idempotence/conflict assertions retained.",
+    "runtime": false,
+    "phase_acceptance": false
+  }
+}

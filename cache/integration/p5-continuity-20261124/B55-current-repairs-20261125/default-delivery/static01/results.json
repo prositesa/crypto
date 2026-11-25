@@ -1,0 +1,65 @@
+[
+  {
+    "path": "tests/unit/service/test_default_paper_execution.py",
+    "format": 0,
+    "ruff": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  },
+  {
+    "path": "tests/unit/service/test_native_paper_inputs.py",
+    "format": 0,
+    "ruff": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  },
+  {
+    "path": "tests/unit/service/test_native_paper_market_refresh.py",
+    "format": 0,
+    "ruff": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  },
+  {
+    "path": "tests/unit/service/test_native_paper_operating_recovery.py",
+    "format": 0,
+    "ruff": 1,
+    "stdout": "unused-import: [*] `trader.store.repos.base.RepositoryConflictError` imported but unused\n  --> tests\\unit\\service\\test_native_paper_operating_recovery.py:45:37\n   |\n43 | from trader.risk.replay_scope import _decode_replayed_context as _scoped_context_replay\n44 | from trader.risk.replay_scope import _publish_job_replay_scope\n45 | from trader.store.repos.base import RepositoryConflictError\n   |                                     ^^^^^^^^^^^^^^^^^^^^^^^\n46 | from trader.store.repos.paper import _NATIVE_FLAT_HISTORY, PaperRepository\n47 | from trader.sys.service.paper_financial_source import (\n   |\nhelp: Remove unused import: `trader.store.repos.base.RepositoryConflictError`\n   |\n44 | from trader.risk.replay_scope import _publish_job_replay_scope\n   - from trader.store.repos.base import RepositoryConflictError\n45 | from trader.store.repos.paper import _NATIVE_FLAT_HISTORY, PaperRepository\n   |\n\nunused-function-argument: Unused function argument: `case`\n   --> tests\\unit\\service\\test_native_paper_operating_recovery.py:174:28\n    |\n173 | @contextmanager\n174 | def _observe_startup_route(case: InitialCase) -> Iterator[list[str]]:\n    |                            ^^^^\n175 |     \"\"\"Observe the actual selected recovery operation without changing its DATA.\"\"\"\n176 |     source = NativePaperFinancialSource\n    |\n\nFound 2 errors.\n[*] 1 fixable with the `--fix` option.\n",
+    "stderr": ""
+  },
+  {
+    "path": "tests/unit/service/test_native_paper_primary_effect_receiver.py",
+    "format": 0,
+    "ruff": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  },
+  {
+    "path": "tests/unit/service/test_native_paper_read_data.py",
+    "format": 0,
+    "ruff": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  },
+  {
+    "path": "tests/unit/service/test_native_paper_service.py",
+    "format": 0,
+    "ruff": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  },
+  {
+    "path": "tests/unit/service/test_observe_reserved_not_sent.py",
+    "format": 0,
+    "ruff": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  },
+  {
+    "path": "tests/unit/service/test_paper_runtime.py",
+    "format": 0,
+    "ruff": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  }
+]

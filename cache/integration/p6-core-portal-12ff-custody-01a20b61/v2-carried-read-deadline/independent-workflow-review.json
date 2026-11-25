@@ -1,0 +1,100 @@
+{
+  "format": "independent.bounded.workflow.review.v1",
+  "status": "SCOPED_NEW12FF_V2_PUBLIC_READ_COMPOSITION_CONTENT_CLOSED0",
+  "reviewer": "/root/p6_integrated_review",
+  "utc": "2026-11-25T15:41:12.502934+00:00",
+  "scope": "SAME complete OPENv1 source/context reading retained; actual V2 correction only (shared borrowed timerFD), hostfreshlabel, one causal ordinaryLinux control/rawreceipt/sourceassociation. No old18body/generic test replay and no target read.",
+  "packet": {
+    "manifest_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-12ff-custody-01a20b61\\v2-carried-read-deadline\\MANIFEST.json",
+    "manifest_sha256": "fcff6d4a7e85bdc2c60a659e117cc5a02771c853d415816ce2a8ea5daf1cb0ad",
+    "all8_file_pins_verified": true,
+    "manifest_initial_UNRUN_not_relabelled": true,
+    "runtime_association_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-12ff-custody-01a20b61\\v2-carried-read-deadline\\RUNTIME-ASSOCIATION.json",
+    "runtime_association_sha256": "cadf25c9dc4544a78bb4913cec1609b88c658584e346b6eee6fb8cce54936b7e",
+    "source_pins": {
+      "native_readonly_probe.py": "7dc12b9dd050c96a08e62927086da3fa58ec5caec13699e2d9b4cd61287c238a",
+      "native_witness.py": "40401323a274f1536687b27dea1e00307a2bb9b896ed1735b7374c2fa1ee6025",
+      "native_binding.py": "04f88079c588001d1731a65d4f515909995b0ecd63e476b6caa32041d302b84f",
+      "capture_once.py": "2bee8f9baea34cad9ed236ec081b855d6393ce86de27e4c4d80452973f78c129",
+      "carried_deadline_selfcheck.py": "eee03778c88c2448518847ef006b4c9d4509175b05fecbb2b1aa8deb05b99b39",
+      "run_control.py": "48dce59f0f8307ef82fed7ba07246cb27ffb155bfc1218a09a8129df6e070e46",
+      "original_namespace_source.txt": "b7519fe93791142f15030c8dac57ca589a842decf7725d8e305e118bc2cfca84",
+      "BINDINGS.json": "485e2ef2a3c9e57672940536bedfc788fdf3ad7a8b65489b6a0b6cede7671fa6"
+    }
+  },
+  "retained_full_context_review": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-12ff-custody-01a20b61\\v1-first-public-read\\independent-workflow-review.json",
+    "sha256": "f17bb0a6b321cebead6a32b241902514a650b3ec4c9e643930f1410fdffc2570",
+    "OPEN1_preserved": true
+  },
+  "closed_findings": [
+    {
+      "id": "P6-12FF-READ-CARRIED-DEADLINE-01",
+      "priority": "P2",
+      "resolution": "Binding calls probe.capture(parent_timer=timer) with its actual original parent2s FD. begin_capture_timer checks active on that same supplied FD and returns it, without create/arm/reset; capture uses it throughout all original active boundaries and excludes it from owned close. Original standalone None path creates/arms/owns its original2s, allocation failure independently retires own FD. Original outer finally retains ownership/closure and primary semantics.",
+      "actual_control": "Genuine live sameFD/timerfd_gettime decreases without rearm, naturalparent2s expiry. Freshstandalonechild still permits actualpipe read AFTERparentexpiry (oldbadpattern); carried expiredparent refuses BEFOREcontinuing actualpiperead, which remainsavailable. Parent FD remainsopen/expired/unrearmed. No fake Root or product clock."
+    }
+  ],
+  "findings": [],
+  "independent_source_delta_checks": {
+    "probe_whole_AST_inverse_exact_after_removing_helper_restoring_capture_signature_two_old_create_arm_statements_owned_close": true,
+    "all_other_original_probe_defs_classes_globals_guard_schemas_held": true,
+    "binding_full_AST_inverse_exact_after_only_parent_timer_keyword_removed": true,
+    "host_literal_LABEL_only_byte_inverse": true,
+    "nativeW6_namespace_b751_and_bindings485e_byteheld": true,
+    "native_template_sha256": "412753e67190965c565c43e1c31f3430e864edc1982cb1cc986a821fbcfd5864",
+    "all3embedded_AST_match_actual_current_sources": true,
+    "no_root_profile_or_actor_UID_SAMEchain_admission_externalrecord_mode_bytebounds_FDpath_guard_waived": true
+  },
+  "actual_runtime": {
+    "FINAL_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-12ff-custody-01a20b61\\v2-carried-read-deadline\\causal-control\\FINAL.json",
+    "FINAL_sha256": "dfd14c0f22cd4ffe4341d17f051bc6b2ef49d1c3a289947b571c739e0429b39a",
+    "archive_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P6-READ-CARRIED2-12FF-X86-20261125.zip",
+    "archive_sha256": "4bc648aacffaac0ccd2a02c0d7d17b20090d705d6101cdecd13c6c335ddf366f",
+    "members": 8,
+    "CRC_unique_rawrun_summary_receipt_verified": true,
+    "passed": 1,
+    "test_seconds": 2.044,
+    "Gate_run_seconds": 2.4,
+    "source_head": "12ff07ffcd71791b1d4dc32b4490254f241fb7f4",
+    "receipt": "TERMINAL PROVEN_CLEAN_AND_UNCHANGED DIAGNOSTIC_NOT_QUALIFYING",
+    "owned_frozen_absence_verified": true,
+    "scope": "OWN_UID1000 realtimer/pipe mechanics, not fullcapture/Rootprofile/native/qualification",
+    "old_and_new_behavior_measured_in_same_real_kernel_control": true
+  },
+  "static": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-12ff-custody-01a20b61\\v2-carried-read-deadline\\STATIC.json",
+    "sha256": "8f8c563dfb8bf0470e90a203310a69e8105f8487aa93fb7f9da10f63651e36c9",
+    "AST6_Ruff_format_normal_strictMypy6": "ACTUAL_GREEN current6pins",
+    "RETURN_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-12ff-custody-01a20b61\\v2-carried-read-deadline\\RETURN.json",
+    "RETURN_sha256": "ae026b7ec78899ef6d9978e21a93352062c8561d00580e294c3698829be97d6f",
+    "writer_returned_stopped": true
+  },
+  "actual_case_binding": {
+    "incident_head": "12ff07ffcd71791b1d4dc32b4490254f241fb7f4",
+    "tool_head": "53273bd3d0af12ccabe84f97cc61ba5d7d422948",
+    "run": "DIAG-P6-CORE-PORTAL-12FF-TEST-20261125--role-6d296398fd7ef79c581bee7a8cd9b5c7",
+    "dev": 19,
+    "ino": 23074372,
+    "creation_and_oldfailed29120_scope_held": true,
+    "fresh_facts": "UNKNOWN_UNTIL_SEPARATELY_AUTHORIZED_READ",
+    "not_e694_or_P7_facts_or_ownership_inferred_from_inode": true
+  },
+  "contract": {
+    "one_original_actual_admittedSAMEcheck_API5327_before_one_fixed_read": true,
+    "check_QUICK_s": 120,
+    "whole_composed_native_observation_shared_timer_ns": 2000000000,
+    "host_read_timeout_s": 15,
+    "actual_wire_guard_and_nullable_payloadhash_originalCodeRootClock_sourcebeforeafter_primarycause_archive_lifetime_held": true,
+    "scope": "Only fixed public JSON and numeric boot/ns/proc/pidfd/ancestry metadata; no W-based Root exemption or ownership classification",
+    "no_privateworkerlog_payload_FDtarget_argv_env_signals_flockacquire_delete_restore_markerrecovery_or_nativecase_effect": true
+  },
+  "limits": {
+    "fullRoot_capture_positive_or_native_current_facts": "UNRUN_UNKNOWN no claim from ordinaryUIDcontrol",
+    "original_manifest_UNRUN_vs_actual_runtime_association": "Both retained truthfully; no synthetic producer/qualificationstatus normalization",
+    "scope3_P7_different_body_not_bound_by_this_sourcefinding": true,
+    "no_RootONE_read_effect_or_RuntimeEffectGrant": true,
+    "no_phase_source0_native_qualified_install_deploy_or_oldcase_cleanup_grant": true,
+    "no_reviewer_runtime_tests_productimports_sourceedit_target_network_or_sync": true
+  }
+}

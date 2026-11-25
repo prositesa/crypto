@@ -1,0 +1,374 @@
+{
+  "base": "002cfda5658c7ac4b1623a4158235f1e00ee79d3",
+  "claim": "33cf9d9ae213dad110bcb3e427b0c3c603f7d95b",
+  "changed_files": [
+    {
+      "path": "tests/unit/service/test_default_paper_execution.py",
+      "before_sha256": "0b8364ce88e01aefb801cc16d0fe7612a5e665a6e6b299a386aeff9d320b8d7c",
+      "candidate_sha256": "5ef4cec6cc3730f035593637f65d53a2463a77b664df2f58be08d4ee64408b68",
+      "changed_definitions": [
+        "test_detached_request_failure_remains_until_original_close_consumes_it"
+      ],
+      "outside_changed_definitions_and_necessary_imports_AST_and_nonblank_bytes_held": true,
+      "assertion_delta": {
+        "test_detached_request_failure_remains_until_original_close_consumes_it": {
+          "removed_assertions": [
+            "assert failure in tuple(_exception_leaves(closed.value))"
+          ],
+          "added_assertions": [
+            "assert closed.value is failure"
+          ],
+          "removed_definition": false,
+          "new_definition": false
+        }
+      }
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_inputs.py",
+      "before_sha256": "e8215c504c7a2036fcd0d94f7c0831b74d6eed8a7e84136a6594d995ba2b0f85",
+      "candidate_sha256": "d860cc6033f3e4ba0b65c7bfb544cfbe2744518de4ee287d43faf5d33dc598e2",
+      "changed_definitions": [
+        "test_real_service_close_drains_pending_collection"
+      ],
+      "outside_changed_definitions_and_necessary_imports_AST_and_nonblank_bytes_held": true,
+      "assertion_delta": {
+        "test_real_service_close_drains_pending_collection": {
+          "removed_assertions": [
+            "assert service._runtime is None"
+          ],
+          "added_assertions": [
+            "assert service._runtime is runtime",
+            "assert runtime._job.physical_reaped",
+            "assert service._retirement is not None",
+            "assert service._retirement.done()",
+            "assert service._retirement.exception() is None"
+          ],
+          "removed_definition": false,
+          "new_definition": false
+        }
+      }
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_market_refresh.py",
+      "before_sha256": "f3ea05fd7605817abfe2fee2db1295b0cf0db0fc91fd390df36adaf7ffd1c999",
+      "candidate_sha256": "fc7636e82598693ac05753c6314bb600da4e86bcb9267ba9defb7471b1e9ef18",
+      "changed_definitions": [
+        "_change_current_digest",
+        "test_actual_market_changed_current_digest_refuses_before_full_then_restores",
+        "test_actual_never_primary_flat_market_pair_rollback_has_no_full_then_restores"
+      ],
+      "outside_changed_definitions_and_necessary_imports_AST_and_nonblank_bytes_held": true,
+      "assertion_delta": {
+        "test_actual_never_primary_flat_market_pair_rollback_has_no_full_then_restores": {
+          "removed_assertions": [
+            "assert case.owner.machine_snapshot() is machine"
+          ],
+          "added_assertions": [
+            "assert case.owner.machine_snapshot() == machine"
+          ],
+          "removed_definition": false,
+          "new_definition": false
+        },
+        "_change_current_digest": {
+          "removed_assertions": [
+            "assert available",
+            "assert changed",
+            "assert defining_source._market_current is original",
+            "assert binding.economic is not None",
+            "assert binding.economic.operations"
+          ],
+          "added_assertions": [],
+          "removed_definition": true,
+          "new_definition": false
+        },
+        "test_actual_market_changed_current_digest_refuses_before_full_then_restores": {
+          "removed_assertions": [
+            "assert venue._saved is saved",
+            "assert await actor_cases._actual_paper_risk_events(actual.original.active) == events",
+            "assert not venue._lock.locked()",
+            "assert healthy.transition.operation == 'MARKET'"
+          ],
+          "added_assertions": [],
+          "removed_definition": true,
+          "new_definition": false
+        }
+      }
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_operating_recovery.py",
+      "before_sha256": "074f89a98b1b7b35ba1e936d98d4b4a0418600e513b1e77b5ed05b44dad75989",
+      "candidate_sha256": "7ca02b4e175a79a26f6217e6a7cc485f42a22dce3e2184a3d8ac518dc1317c48",
+      "changed_definitions": [
+        "_observe_startup_route",
+        "test_startup_selector_rejects_incomplete_census_and_post_selection_race_without_fallback"
+      ],
+      "outside_changed_definitions_and_necessary_imports_AST_and_nonblank_bytes_held": true,
+      "assertion_delta": {
+        "_observe_startup_route": {
+          "removed_assertions": [
+            "assert result == 'INITIAL'",
+            "assert case.owner._capture_root() is root",
+            "assert type(result) is _NativeFlatHistory",
+            "assert risk is not None"
+          ],
+          "added_assertions": [],
+          "removed_definition": false,
+          "new_definition": false
+        },
+        "test_startup_selector_rejects_incomplete_census_and_post_selection_race_without_fallback": {
+          "removed_assertions": [
+            "assert calls == ([] if damage == 'missing_risk' else ['INITIAL'])",
+            "assert case.owner._capture_root() is root",
+            "assert case.owner.machine_snapshot() is machine",
+            "assert await physical_census(case) == before",
+            "assert binding.task is None",
+            "assert not binding.operating_pending",
+            "assert not binding.initial_cuts",
+            "assert not binding.operating_cuts",
+            "assert not case.owner._works",
+            "assert not case.paper._native_commits"
+          ],
+          "added_assertions": [],
+          "removed_definition": true,
+          "new_definition": false
+        }
+      }
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_primary_effect_receiver.py",
+      "before_sha256": "4281fa54f55a9a5a1260c7e08b4c1959c5d2da5bf793a9095d0c09103d348f7a",
+      "candidate_sha256": "394f354e22e741c3603a28fc1edc4f3c24afc45fc09b4b49fa9203e147194b52",
+      "changed_definitions": [
+        "_receiver_scenario",
+        "_synthetic_rollback_then_completion",
+        "test_actual_primary_debts_are_refused_and_synthetic_completion_is_durable_and_reverified",
+        "test_genuine_volatile_publication_before_full_is_judged_by_content"
+      ],
+      "outside_changed_definitions_and_necessary_imports_AST_and_nonblank_bytes_held": true,
+      "assertion_delta": {
+        "_synthetic_rollback_then_completion": {
+          "removed_assertions": [],
+          "added_assertions": [
+            "assert publication == before_replay"
+          ],
+          "removed_definition": false,
+          "new_definition": false
+        },
+        "test_genuine_volatile_publication_before_full_is_judged_by_content": {
+          "removed_assertions": [],
+          "added_assertions": [],
+          "removed_definition": false,
+          "new_definition": false
+        },
+        "_receiver_scenario": {
+          "removed_assertions": [
+            "assert intake.answer is not None, ('BEFORE_PRIMARY_P4', intake.refusal)",
+            "assert approval is not None, ('BEFORE_PRIMARY_APPROVAL', intake.answer.verdict)",
+            "assert case.owner.machine_snapshot() is machine",
+            "assert case.owner.machine_snapshot() is machine",
+            "assert case.owner.machine_snapshot() is machine"
+          ],
+          "added_assertions": [
+            "assert case.owner.machine_snapshot() == machine",
+            "assert case.owner.machine_snapshot() == machine",
+            "assert case.owner.machine_snapshot() == machine"
+          ],
+          "removed_definition": false,
+          "new_definition": false
+        },
+        "test_actual_primary_debts_are_refused_and_synthetic_completion_is_durable_and_reverified": {
+          "removed_assertions": [],
+          "added_assertions": [],
+          "removed_definition": false,
+          "new_definition": false
+        }
+      }
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_read_data.py",
+      "before_sha256": "4d96095dd9751c49d3ae8fdee9e9d12f726a060b146b71aa7576e4b2bd7267d1",
+      "candidate_sha256": "04e824664e44eb3f1a88913f23c989360f3a2b426392eaba66f7d63b7df53b57",
+      "changed_definitions": [
+        "test_actual_issued_read_keeps_original_reader_task_ownership_and_result",
+        "test_actual_issued_read_still_refuses_each_changed_financial_component"
+      ],
+      "outside_changed_definitions_and_necessary_imports_AST_and_nonblank_bytes_held": true,
+      "assertion_delta": {
+        "test_actual_issued_read_still_refuses_each_changed_financial_component": {
+          "removed_assertions": [
+            "assert result.reservation_ledger == active.snapshot.ledger",
+            "assert not case.owner._closed",
+            "assert case.owner._configuration is epoch"
+          ],
+          "added_assertions": [],
+          "removed_definition": true,
+          "new_definition": false
+        },
+        "test_actual_issued_read_keeps_original_reader_task_ownership_and_result": {
+          "removed_assertions": [],
+          "added_assertions": [
+            "assert result.reservation_ledger == active.snapshot.ledger",
+            "assert not case.owner._closed"
+          ],
+          "removed_definition": false,
+          "new_definition": true
+        }
+      }
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_service.py",
+      "before_sha256": "fec15c8ac60d40081ed2402d856fdff32e22522a98ac5dbe82cf1220669d77b1",
+      "candidate_sha256": "1b5b806ea4703a5ec8b871c57771608d22c8764446b976170600ef992b835bf6",
+      "changed_definitions": [
+        "test_genuine_fresh_core_opens_paper_once_before_loader_and_returns_original_active_graph"
+      ],
+      "outside_changed_definitions_and_necessary_imports_AST_and_nonblank_bytes_held": true,
+      "assertion_delta": {
+        "test_genuine_fresh_core_opens_paper_once_before_loader_and_returns_original_active_graph": {
+          "removed_assertions": [
+            "assert values['_transport'] is transport"
+          ],
+          "added_assertions": [
+            "assert clock._transport is transport"
+          ],
+          "removed_definition": false,
+          "new_definition": false
+        }
+      }
+    },
+    {
+      "path": "tests/unit/service/test_observe_reserved_not_sent.py",
+      "before_sha256": "183677d1ee2f80aca6db0f301244e252a97e3fba53c35055b51c902672d5cf82",
+      "candidate_sha256": "d742859d0a681718d685239c1b10ef2e83bc3e3c64bd48143f8df2a3b7d6fe72",
+      "changed_definitions": [
+        "_check"
+      ],
+      "outside_changed_definitions_and_necessary_imports_AST_and_nonblank_bytes_held": true,
+      "assertion_delta": {
+        "_check": {
+          "removed_assertions": [],
+          "added_assertions": [],
+          "removed_definition": false,
+          "new_definition": false
+        }
+      }
+    },
+    {
+      "path": "tests/unit/service/test_paper_runtime.py",
+      "before_sha256": "b389cf8c1265a248df4d36dd8a57a0dc70011d1df8531096c43014bd5a390ee1",
+      "candidate_sha256": "12ce1f35be76621840041d67f8f442adb22f8d70a290e7e34bd575fcaa422d1b",
+      "changed_definitions": [
+        "test_native_configuration_positive_diagnostic_profile",
+        "test_paper_runtime_replaced_original_financial_owner_refuses_source_without_write"
+      ],
+      "outside_changed_definitions_and_necessary_imports_AST_and_nonblank_bytes_held": true,
+      "assertion_delta": {
+        "test_native_configuration_positive_diagnostic_profile": {
+          "removed_assertions": [],
+          "added_assertions": [],
+          "removed_definition": false,
+          "new_definition": false
+        },
+        "test_paper_runtime_replaced_original_financial_owner_refuses_source_without_write": {
+          "removed_assertions": [
+            "assert owner is not None",
+            "assert snapshot is not None",
+            "assert _physical_reaped(runtime)",
+            "assert not runtime._job.uncollected"
+          ],
+          "added_assertions": [],
+          "removed_definition": true,
+          "new_definition": false
+        }
+      }
+    }
+  ],
+  "unchanged_lease_files": [
+    "tests/unit/service/test_default_paper_full_path.py",
+    "tests/unit/service/test_native_paper_economic_currentness.py"
+  ],
+  "addressed_candidate_reported_ids": 14,
+  "pending_genuine_product_ids": 6,
+  "runtime": false,
+  "source_files_modified": false,
+  "contract_notes": [
+    {
+      "definition": "test_detached_request_failure_remains_until_original_close_consumes_it",
+      "reason": "Actual one-error service retirement rethrows the same original RuntimeError; retain strong error identity and drained ledger rather than demanding an invented group."
+    },
+    {
+      "definition": "test_real_service_close_drains_pending_collection",
+      "reason": "Private pointer retention is not physical debt: require the same retained Runtime, actual physical reap and completed error-free retirement, preserving pending collection/closed oracles."
+    },
+    {
+      "definition": "test_actual_market_changed_current_digest_refuses_before_full_then_restores",
+      "reason": "CANCELED SELF_TAMPER: overwrites this program own repository digest at runtime; no external bytes or real concurrent producer change.",
+      "before_sha256": "e7911fe694f1e75e475b7eec323e26f2885fc35ab0ff6796b048468462386dec",
+      "removed": true
+    },
+    {
+      "definition": "_change_current_digest",
+      "reason": "Remove helper used only by the canceled private-digest forgery subject.",
+      "before_sha256": "9bd301cd448479aa7f99fd9250d38b070347d7d8074c9e5fe189bf066fb91073",
+      "removed": true
+    },
+    {
+      "definition": "test_actual_never_primary_flat_market_pair_rollback_has_no_full_then_restores",
+      "reason": "A real rollback/replay may materialize equal immutable machine DATA; verify exact content plus unchanged physical census, not Python object allocation identity."
+    },
+    {
+      "definition": "test_startup_selector_rejects_incomplete_census_and_post_selection_race_without_fallback",
+      "reason": "CANCELED SELF_TAMPER: missing_risk overwrites returned frozen DATA; root_race overwrites this program private RAM Root/revision rather than committing an actual producer change. Keep actual restore/no-fallback/physical controls elsewhere.",
+      "before_sha256": "9313635b06b660dbe2bfc71ab02c95a197cb74515a54b3da274ac0488c13107a",
+      "removed": true
+    },
+    {
+      "definition": "_observe_startup_route",
+      "reason": "Keep real route observer and one-mode assertion; remove only the canceled forged history/Root return callbacks.",
+      "before_sha256": "80ff9d5da9d477b9921b60c76f0f58b759209a8cc657afd51b7674e2fe1a4bb0",
+      "removed": false
+    },
+    {
+      "definition": "test_actual_issued_read_still_refuses_each_changed_financial_component",
+      "reason": "MIXED: retire private Root/configuration/work-field forgery probes; retain actual wrong-caller Task ownership, real held writer, final original read result and unclosed owner.",
+      "before_sha256": "4be842ddf9dd21e2dcdec46e1e003c53a0ffb1bd7c564d67760c232edbd9c92e",
+      "removed": false
+    },
+    {
+      "definition": "test_genuine_fresh_core_opens_paper_once_before_loader_and_returns_original_active_graph",
+      "reason": "The supported bundle metadata view no longer inventories transport; inspect the actual original clock resource field for the existing borrowed HTTP ownership assertion."
+    },
+    {
+      "definition": "_check",
+      "reason": "Pure flat-check fixture now supplies its actual delegated static checker; original source/machine models and all undispatched/dispatched/margin refusal math remain unchanged."
+    },
+    {
+      "definition": "test_paper_runtime_replaced_original_financial_owner_refuses_source_without_write",
+      "reason": "CANCELED SELF_TAMPER: assigns paper.financial=None inside this running program to demand an own-graph replacement fence; no external owner/file/process/concurrency failure is the subject.",
+      "before_sha256": "6bf2bfe7b38f79c07a739ed0091fa2c470746fb58ece3be35ed3780bbf366cb3",
+      "removed": true
+    },
+    {
+      "definition": "test_native_configuration_positive_diagnostic_profile",
+      "reason": "Diagnostic overhead is explicitly non-qualifying; use existing audited functional journal setting instead of borrowing the production default500ms under all-thread profiling. Original full functional subject/assertions remain unchanged."
+    },
+    {
+      "definition": "_synthetic_rollback_then_completion",
+      "reason": "Earlier immutable helper packet: retrieve actual replay-current publication after four budget-cut sync controls; whole DATA equality and every original assertion held."
+    },
+    {
+      "definition": "_receiver_scenario",
+      "reason": "Actual stale precondition: reuse existing genuine setting/approval observations, live external peer and separate production submit helper. Retain all real debt/rollback/synthetic/V1/strict replay assertions; compare machine contents after actual replay rather than allocation identity."
+    },
+    {
+      "definition": "test_actual_primary_debts_are_refused_and_synthetic_completion_is_durable_and_reverified",
+      "reason": "Offloop existing audited READ/WRITE functional wait setup; original product limits and actual underlying subject retained."
+    },
+    {
+      "definition": "test_genuine_volatile_publication_before_full_is_judged_by_content",
+      "reason": "After the original refresh helper intentionally quiets its fake external peer, keep that real peer live during held DECISION and actual clock-retry. No clock/quality metadata fabricated or limits extended; all original stale/no-effect/FULL/receipt/count assertions held."
+    }
+  ],
+  "static": "Ruff/format8 original static01 GREEN, operating static02 GREEN; strict Mypy9 GREEN with pinned current shadows and owned fresh cache removed. Initial direct unprivileged Ruff timeout and two unused operating declarations remain preserved, never relabeled test failures.",
+  "dependency_once": "dependency-v1 manifest28d7843d/candidate430d07b5 is immutable earlier helper-only input; final receiver candidate includes that same hunk once."
+}

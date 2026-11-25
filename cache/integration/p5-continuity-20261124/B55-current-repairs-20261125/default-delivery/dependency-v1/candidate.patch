@@ -1,0 +1,14 @@
+--- a/tests/unit/service/test_native_paper_primary_effect_receiver.py
++++ b/tests/unit/service/test_native_paper_primary_effect_receiver.py
+@@ -343,6 +343,11 @@
+         _assert_enumerator_budget_cut(paper, writer, debts[:-1], "completed")
+         _assert_enumerator_budget_cut(paper, writer, debts[:-1], "remaining")
+         _assert_enumerator_budget_cut(paper, writer, debts[:-1], "completion_rows")
++        # Those real sync/replay controls may replace the decoded head DATA.
++        # Re-read its actual current reference and require identical audited contents.
++        before_replay = publication
++        journal, publication = _current(paper, writer)
++        assert publication == before_replay
+         receipt = complete_primary_effects_pending(journal, writer, publication)
+         assert receipt.refusals == ()
+         assert tuple(item[0] for item in receipt.completed) == tuple(

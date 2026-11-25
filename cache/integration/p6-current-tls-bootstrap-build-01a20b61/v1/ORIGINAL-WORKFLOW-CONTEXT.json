@@ -1,0 +1,39 @@
+{
+  "current_head": "2d850c3e4bd4969f5de2d05129fb5c458cdfa300",
+  "workflow_sha256": "86c279fe1b3d75842c12717d56472b35a4190e289b34e1fcb356d14bbe662e2e",
+  "actual_original_API_AST_association": {
+    "scripts/deploy/build_sbox_bootstrap.py": {
+      "old_sha256": "9a540000757c914623cb0e55022f30c524186c27ff6efda1d69d5b6d05b06cc3",
+      "current_sha256": "9a540000757c914623cb0e55022f30c524186c27ff6efda1d69d5b6d05b06cc3",
+      "functions_AST_equal": {
+        "_release_members": true,
+        "distribution": true
+      }
+    },
+    "scripts/linux_gate.py": {
+      "old_sha256": "3c7c62f5ce7bf0569d42cc4023eaf1ce660a667cc54d58b6ea8aa4c45a55f854",
+      "current_sha256": "5861c7f2d0528943258f99a015deb18ed8f0c94f1a08a4d5d1fc2f47737f8d96",
+      "functions_AST_equal": {
+        "_public_metadata_rows": true,
+        "_public_metadata_filter": true,
+        "_public_source_name": true,
+        "_public_source_metadata": true,
+        "_role_git_bytes": true
+      }
+    }
+  },
+  "whole_workflow_AST_inverse_claim": false,
+  "new_orchestration_deltas": [
+    "Bound exact clean joined head/tree rather than old2861/5f05 literals; no unbound build",
+    "Derive full current package/MANIFEST/closure/member/RECORD counts from original schema instead of stale170/174/342 counts",
+    "Compare current all-build inputs against original5f05 inventory as change evidence, not old-head acceptance",
+    "Retain current Git mode/blob/size/SHA equality and original name/OID filtering before capture",
+    "Add intended current TLS package3 SHA association; no product guard or acceptance status",
+    "Same approved wheel references and exact safebox.lock bytes; no installs/upgrades",
+    "Factor original wheel byte/RECORD/metadata verification into a workflow helper",
+    "Same detached leaf source before/after, archived all bytes, no-force owned cleanup"
+  ],
+  "closure_validation_acceptance": "Original _release_members validates every current row hash/kind/PIN/bound/lock; only derived total equality replaces historical count",
+  "build_call": "ONE original builder.distribution(source), release_distribution_calls=0",
+  "product_imports_tests_target_SSH_sync": 0
+}

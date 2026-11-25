@@ -1,0 +1,29 @@
+unused-import: [*] `trader.store.repos.base.RepositoryConflictError` imported but unused
+  --> tests\unit\service\test_native_paper_operating_recovery.py:45:37
+   |
+43 | from trader.risk.replay_scope import _decode_replayed_context as _scoped_context_replay
+44 | from trader.risk.replay_scope import _publish_job_replay_scope
+45 | from trader.store.repos.base import RepositoryConflictError
+   |                                     ^^^^^^^^^^^^^^^^^^^^^^^
+46 | from trader.store.repos.paper import _NATIVE_FLAT_HISTORY, PaperRepository
+47 | from trader.sys.service.paper_financial_source import (
+   |
+help: Remove unused import: `trader.store.repos.base.RepositoryConflictError`
+   |
+44 | from trader.risk.replay_scope import _publish_job_replay_scope
+   - from trader.store.repos.base import RepositoryConflictError
+45 | from trader.store.repos.paper import _NATIVE_FLAT_HISTORY, PaperRepository
+   |
+
+unused-function-argument: Unused function argument: `case`
+   --> tests\unit\service\test_native_paper_operating_recovery.py:174:28
+    |
+173 | @contextmanager
+174 | def _observe_startup_route(case: InitialCase) -> Iterator[list[str]]:
+    |                            ^^^^
+175 |     """Observe the actual selected recovery operation without changing its DATA."""
+176 |     source = NativePaperFinancialSource
+    |
+
+Found 2 errors.
+[*] 1 fixable with the `--fix` option.

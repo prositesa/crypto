@@ -1,0 +1,341 @@
+[
+  {
+    "id": "tests/unit/service/test_default_paper_execution.py::test_actual_service_primary_submit_has_original_answer_and_unchanged_parent",
+    "span": [
+      741632,
+      751060
+    ],
+    "trace": [
+      "tests/unit/service/test_default_paper_execution.py:620: in test_actual_service_primary_submit_has_original_answer_and_unchanged_parent",
+      "tests/unit/marketdata/support.py:150: in run_async",
+      "tests/unit/service/test_default_paper_execution.py:607: in scenario",
+      "E   AssertionError: assert None is not None",
+      "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.EXCHANGE_INCONSISTENT: 'NTC.EXCHANGE_INCONSISTENT'>, <RiskCode.EXCHANGE_DEGRADED: 'NTC.EXCHANGE_DEGRADED",
+      "E    +    where GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.EXCHANGE_INCONSISTENT: 'NTC.EXCHANGE_INCONSISTENT'>, <RiskCode.EXCHANGE_DEGRADED: 'NTC.EXCHANGE_DEGRADED'>, <"
+    ]
+  },
+  {
+    "id": "tests/unit/service/test_default_paper_execution.py::test_original_settings_preparation_uses_same_retained_intake_parent",
+    "span": [
+      751060,
+      753472
+    ],
+    "trace": [
+      "tests/unit/service/test_default_paper_execution.py:661: in test_original_settings_preparation_uses_same_retained_intake_parent",
+      "tests/unit/marketdata/support.py:150: in run_async",
+      "tests/unit/service/test_default_paper_execution.py:634: in scenario",
+      "src/trader/sys/service/paper_service.py:424: in prepare_settings",
+      "src/trader/sys/service/paper_execution.py:553: in prepare_settings",
+      "src/trader/sys/service/paper_execution.py:505: in _retain",
+      "src/trader/sys/service/paper_execution.py:560: in _prepare_settings",
+      "src/trader/sys/service/paper_settings.py:130: in prepare",
+      "src/trader/sys/service/paper_order_records.py:196: in begin_settings",
+      "src/trader/sys/service/paper_plans.py:313: in setting_inputs",
+      "    raise NativePaperPlanUnavailableError(\"PAPER_SETTINGS_ACTUAL_LATEST_P4_REQUIRED\")",
+      "E   trader.sys.service.paper_plans.NativePaperPlanUnavailableError: PAPER_SETTINGS_ACTUAL_LATEST_P4_REQUIRED"
+    ]
+  },
+  {
+    "id": "tests/unit/service/test_default_paper_execution.py::test_detached_request_failure_remains_until_original_close_consumes_it",
+    "span": [
+      753472,
+      756796
+    ],
+    "trace": [
+      "tests/unit/service/test_default_paper_execution.py:767: in test_detached_request_failure_remains_until_original_close_consumes_it",
+      "tests/unit/marketdata/support.py:150: in run_async",
+      "tests/unit/service/test_default_paper_execution.py:762: in scenario",
+      "tests/unit/service/test_default_paper_execution.py:727: in _detached_failure_scenario",
+      "tests/unit/service/test_default_paper_execution.py:111: in _owner_case",
+      "src/trader/sys/service/paper_service.py:499: in close",
+      "src/trader/sys/service/paper_service.py:486: in _close",
+      "    raise errors[0]",
+      "tests/unit/service/test_default_paper_execution.py:748: in _detached_failure_scenario",
+      "src/trader/sys/service/paper_execution.py:548: in _evaluate",
+      "src/trader/sys/service/paper_execution.py:443: in _observe_market",
+      "src/trader/sys/service/paper_financial_source.py:2210: in observe_flat_market",
+      "tests/unit/service/test_default_paper_execution.py:706: in returned",
+      "    raise error",
+      "E   RuntimeError: actual detached original MARKET failure"
+    ]
+  },
+  {
+    "id": "tests/unit/service/test_default_paper_execution.py::test_original_service_recovers_same_file_created_and_holds_sent_before_s9[CREATED]",
+    "span": [
+      756796,
+      757823
+    ],
+    "trace": [
+      "tests/unit/service/test_default_paper_execution.py:1079: in test_original_service_recovers_same_file_created_and_holds_sent_before_s9",
+      "tests/unit/marketdata/support.py:150: in run_async",
+      "tests/unit/service/test_default_paper_execution.py:985: in _leave_original_restart_row",
+      "E   Failed: DID NOT RAISE CancelledError"
+    ]
+  },
+  {
+    "id": "tests/unit/service/test_default_paper_execution.py::test_original_service_recovers_same_file_created_and_holds_sent_before_s9[SENT]",
+    "span": [
+      757823,
+      758847
+    ],
+    "trace": [
+      "tests/unit/service/test_default_paper_execution.py:1079: in test_original_service_recovers_same_file_created_and_holds_sent_before_s9",
+      "tests/unit/marketdata/support.py:150: in run_async",
+      "tests/unit/service/test_default_paper_execution.py:985: in _leave_original_restart_row",
+      "E   Failed: DID NOT RAISE CancelledError"
+    ]
+  },
+  {
+    "id": "tests/unit/service/test_default_paper_full_path.py::test_default_paper_ioc_expiry_restores_same_physical_terminal_state",
+    "span": [
+      758847,
+      761394
+    ],
+    "trace": [
+      "tests/unit/service/test_default_paper_full_path.py:313: in test_default_paper_ioc_expiry_restores_same_physical_terminal_state",
+      "tests/unit/marketdata/support.py:150: in run_async",
+      "tests/unit/service/test_default_paper_full_path.py:288: in scenario",
+      "src/trader/sys/service/execution_bootstrap.py:338: in prepare_paper_settings",
+      "src/trader/sys/service/paper_service.py:424: in prepare_settings",
+      "src/trader/sys/service/paper_execution.py:553: in prepare_settings",
+      "src/trader/sys/service/paper_execution.py:505: in _retain",
+      "src/trader/sys/service/paper_execution.py:560: in _prepare_settings",
+      "src/trader/sys/service/paper_settings.py:130: in prepare",
+      "src/trader/sys/service/paper_order_records.py:196: in begin_settings",
+      "src/trader/sys/service/paper_plans.py:313: in setting_inputs",
+      "    raise NativePaperPlanUnavailableError(\"PAPER_SETTINGS_ACTUAL_LATEST_P4_REQUIRED\")",
+      "E   trader.sys.service.paper_plans.NativePaperPlanUnavailableError: PAPER_SETTINGS_ACTUAL_LATEST_P4_REQUIRED"
+    ]
+  },
+  {
+    "id": "tests/unit/service/test_native_paper_economic_currentness.py::test_actual_primary_dispatch_restriction_judges_the_current_root_by_content",
+    "span": [
+      761394,
+      762530
+    ],
+    "trace": [
+      "tests/unit/service/test_native_paper_economic_currentness.py:326: in test_actual_primary_dispatch_restriction_judges_the_current_root_by_content",
+      "tests/unit/service/test_native_paper_economic_currentness.py:324: in scenario",
+      "E   AssertionError: assert None in frozenset({'QUALITY_UNAVAILABLE', 'SYMBOL_QUALITY_UNAVAILABLE', 'SYMBOL_GATE_CLOSED', 'GLOBAL_NO_TRADE', 'LISTING_CLOSED', 'QUALITY_INVALIDATED', 'QUALITY_AGED'})",
+      "E    +  where None = <function test_actual_primary_dispatch_restriction_judges_the_current_root_by_content.<locals>.scenario.<locals>.restriction at 0x7c9c3180d4e0>()"
+    ]
+  },
+  {
+    "id": "tests/unit/service/test_native_paper_inputs.py::test_real_service_close_drains_pending_collection",
+    "span": [
+      762530,
+      763636
+    ],
+    "trace": [
+      "tests/unit/service/test_native_paper_inputs.py:513: in test_real_service_close_drains_pending_collection",
+      "tests/unit/marketdata/support.py:150: in run_async",
+      "tests/unit/service/test_native_paper_inputs.py:510: in scenario",
+      "E   assert <trader.sys.service.paper_runtime.NativePaperRuntime object at 0x7c9c317c87d0> is None",
+      "E    +  where <trader.sys.service.paper_runtime.NativePaperRuntime object at 0x7c9c317c87d0> = <trader.sys.service.paper_service.NativePaperService object at 0x7c9c314e0050>._runtime"
+    ]
+  },
+  {
+    "id": "tests/unit/service/test_native_paper_market_refresh.py::test_actual_market_changed_current_digest_refuses_before_full_then_restores",
+    "span": [
+      1180388,
+      1191503
+    ],
+    "trace": [
+      "tests/unit/service/test_native_paper_market_refresh.py:608: in test_actual_market_changed_current_digest_refuses_before_full_then_restores",
+      "tests/unit/service/test_native_paper_market_refresh.py:599: in scenario",
+      "src/trader/sys/service/paper_financial_source.py:2199: in refresh_market",
+      "src/trader/sys/service/paper_financial_source.py:2291: in _observe_market",
+      "    raise outcome.error",
+      "src/trader/sys/service/paper_financial_source.py:2522: in _run_market",
+      "src/trader/sys/service/paper_financial_source.py:6594: in _market_current",
+      "src/trader/risk/native_paper.py:3392: in machine_snapshot",
+      "    raise InvalidCommit(\"native PAPER complete machine checkpoint unavailable\")",
+      "E   trader.risk.memory_store.InvalidCommit: native PAPER complete machine checkpoint unavailable"
+    ]
+  },
+  {
+    "id": "tests/unit/service/test_native_paper_market_refresh.py::test_actual_never_primary_flat_market_pair_rollback_has_no_full_then_restores",
+    "span": [
+      1191503,
+      1194075
+    ],
+    "trace": [
+      "tests/unit/service/test_native_paper_market_refresh.py:1228: in test_actual_never_primary_flat_market_pair_rollback_has_no_full_then_restores",
+      "tests/unit/service/test_native_paper_market_refresh.py:1221: in scenario",
+      "E   AssertionError: assert NativePaperMachineSnapshot(publication_id='64711c71d9d76a29113b6974abbef67a13ec82f10524c38dfb218b4fc192542f', risk_digest='6223ce241b00256dd0281c9f65b8a8a253969d70be8c6c72d6b7729254389407', dispatches=(), orders=(), dispatch_states=()) is NativePaperMachineSnapshot(publication_id='64711c71d9d76a29113b6974abbef67a13ec82f10524c38dfb218b4fc192542f', risk_digest='6223ce241b0",
+      "E    +  where NativePaperMachineSnapshot(publication_id='64711c71d9d76a29113b6974abbef67a13ec82f10524c38dfb218b4fc192542f', risk_digest='6223ce241b00256dd0281c9f65b8a8a253969d70be8c6c72d6b7729254389407', dispatches=(), orders=(), dispatch_states=()) = machine_snapshot()",
+      "E    +    where machine_snapshot = <trader.risk.native_paper.NativePaperRiskRepository object at 0x7c9c30a9a270>.machine_snapshot",
+      "E    +      where <trader.risk.native_paper.NativePaperRiskRepository object at 0x7c9c30a9a270> = InitialCase(runtime=<trader.sys.service.paper_runtime.NativePaperRuntime object at 0x7c9c31a53d90>, owner=<trader.risk.native_paper.NativePaperRiskRepository object at 0x7c9c30a9a270>, paper=<trader.store.repos.paper.PaperRepository object at 0x7c9c31dd7b60>, financial=<trader.sys.service.paper_financ"
+    ]
+  },
+  {
+    "id": "tests/unit/service/test_native_paper_operating_recovery.py::test_startup_selector_rejects_incomplete_census_and_post_selection_race_without_fallback[missing_risk]",
+    "span": [
+      1194075,
+      1194981
+    ],
+    "trace": [
+      "tests/unit/service/test_native_paper_operating_recovery.py:294: in test_startup_selector_rejects_incomplete_census_and_post_selection_race_without_fallback",
+      "tests/unit/service/test_native_paper_operating_recovery.py:276: in scenario",
+      "E   AssertionError: ",
+      "E   - PAPER_NATIVE_RESTORE_COMPLETE_PAIR_REQUIRED",
+      "E   + PAPER_NATIVE_FLAT_ORIGINAL_CURRENT_READ_REQUIRED"
+    ]
+  },
+  {
+    "id": "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_actual_primary_debts_are_refused_and_synthetic_completion_is_durable_and_reverified",
+    "span": [
+      1194981,
+      1196760
+    ],
+    "trace": [
+      "tests/unit/service/test_native_paper_primary_effect_receiver.py:747: in test_actual_primary_debts_are_refused_and_synthetic_completion_is_durable_and_reverified",
+      "tests/unit/service/test_native_paper_primary_effect_receiver.py:699: in _receiver_scenario",
+      "E   AssertionError: (<ExecStatus.REFUSED: 'REFUSED'>, <RiskCode.STALE_MARKET_DATA: 'NTC.STALE_MARKET_DATA'>)",
+      "E   assert <ExecStatus.REFUSED: 'REFUSED'> is <ExecStatus.RECORDED: 'RECORDED'>",
+      "E    +  where <ExecStatus.REFUSED: 'REFUSED'> = ExecutionReport(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', status=<ExecStatus.REFUSED: 'REFUSED'>, client_id=None, order_state=None, code=<RiskCode.STALE_MARKET_DATA: 'NTC.STALE_MARKET_DATA'>).status",
+      "E    +  and   <ExecStatus.RECORDED: 'RECORDED'> = ExecStatus.RECORDED"
+    ]
+  },
+  {
+    "id": "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_volatile_publication_before_full_is_judged_by_content[invalidate]",
+    "span": [
+      1196760,
+      1205677
+    ],
+    "trace": [
+      "tests/unit/service/test_native_paper_primary_effect_receiver.py:2357: in test_genuine_volatile_publication_before_full_is_judged_by_content",
+      "tests/unit/service/test_native_paper_primary_effect_receiver.py:2338: in scenario",
+      "E   AssertionError: RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.STALE_MARKET_DATA: 'NTC.STALE_MARKET_DATA'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, ",
+      "E   assert None is not None",
+      "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.STALE_MARKET_DATA: 'NTC.STALE_MARKET_DATA'>,), binding_constraint=None, approved_quantity=None, approved",
+      "E    +    where GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.STALE_MARKET_DATA: 'NTC.STALE_MARKET_DATA'>,), binding_constraint=None, approved_quantity=None, approved_noti"
+    ]
+  },
+  {
+    "id": "tests/unit/service/test_native_paper_read_data.py::test_actual_issued_read_still_refuses_each_changed_financial_component",
+    "span": [
+      19391303,
+      19392318
+    ],
+    "trace": [
+      "tests/unit/service/test_native_paper_read_data.py:286: in test_actual_issued_read_still_refuses_each_changed_financial_component",
+      "tests/unit/marketdata/support.py:150: in run_async",
+      "tests/unit/service/test_native_paper_read_data.py:269: in scenario",
+      "E   AssertionError: Regex pattern did not match.",
+      "E     Expected regex: 'immutable work capture changed'",
+      "E     Actual message: 'owned Clock original controller owner required'"
+    ]
+  },
+  {
+    "id": "tests/unit/service/test_native_paper_service.py::test_genuine_fresh_core_opens_paper_once_before_loader_and_returns_original_active_graph",
+    "span": [
+      19405334,
+      19406280
+    ],
+    "trace": [
+      "tests/unit/service/test_native_paper_service.py:424: in test_genuine_fresh_core_opens_paper_once_before_loader_and_returns_original_active_graph",
+      "tests/unit/marketdata/support.py:150: in run_async",
+      "tests/unit/service/test_native_paper_service.py:363: in scenario",
+      "E   KeyError: '_transport'"
+    ]
+  },
+  {
+    "id": "tests/unit/service/test_observe_reserved_not_sent.py::test_a_book_with_only_a_committed_undispatched_reservation_is_observed_flat",
+    "span": [
+      19475190,
+      19475824
+    ],
+    "trace": [
+      "tests/unit/service/test_observe_reserved_not_sent.py:85: in test_a_book_with_only_a_committed_undispatched_reservation_is_observed_flat",
+      "tests/unit/service/test_observe_reserved_not_sent.py:72: in _check",
+      "src/trader/sys/service/paper_financial_source.py:2313: in _check_flat_market_source",
+      "E   AttributeError: 'object' object has no attribute '_check_unexposed_market_source'"
+    ]
+  },
+  {
+    "id": "tests/unit/service/test_observe_reserved_not_sent.py::test_a_never_dispatched_reservation_that_expired_is_still_observed_flat",
+    "span": [
+      19475824,
+      19476440
+    ],
+    "trace": [
+      "tests/unit/service/test_observe_reserved_not_sent.py:97: in test_a_never_dispatched_reservation_that_expired_is_still_observed_flat",
+      "tests/unit/service/test_observe_reserved_not_sent.py:72: in _check",
+      "src/trader/sys/service/paper_financial_source.py:2313: in _check_flat_market_source",
+      "E   AttributeError: 'object' object has no attribute '_check_unexposed_market_source'"
+    ]
+  },
+  {
+    "id": "tests/unit/service/test_observe_reserved_not_sent.py::test_a_dispatched_reservation_is_still_refused_by_the_flat_path",
+    "span": [
+      19476440,
+      19477052
+    ],
+    "trace": [
+      "tests/unit/service/test_observe_reserved_not_sent.py:110: in test_a_dispatched_reservation_is_still_refused_by_the_flat_path",
+      "tests/unit/service/test_observe_reserved_not_sent.py:72: in _check",
+      "src/trader/sys/service/paper_financial_source.py:2313: in _check_flat_market_source",
+      "E   AttributeError: 'object' object has no attribute '_check_unexposed_market_source'"
+    ]
+  },
+  {
+    "id": "tests/unit/service/test_paper_runtime.py::test_paper_runtime_replaced_original_financial_owner_refuses_source_without_write",
+    "span": [
+      19477052,
+      19479085
+    ],
+    "trace": [
+      "tests/unit/service/test_paper_runtime.py:434: in test_paper_runtime_replaced_original_financial_owner_refuses_source_without_write",
+      "tests/unit/service/test_paper_runtime.py:431: in scenario",
+      "src/trader/sys/service/paper_runtime.py:711: in close",
+      "    raise self._failure",
+      "tests/unit/service/test_paper_runtime.py:427: in scenario",
+      "src/trader/risk/native_paper.py:4202: in capture_source_async",
+      "src/trader/sys/service/paper_runtime.py:628: in _capture",
+      "src/trader/sys/service/paper_runtime.py:479: in _observe",
+      "    raise outcome.error  # noqa: TRY301 -- Keep original exception and owned failure/retirement boundary.",
+      "src/trader/sys/service/paper_runtime.py:552: in _run",
+      "src/trader/sys/service/paper_runtime.py:629: in <lambda>",
+      "src/trader/store/repos/paper.py:2537: in _capture_native_work",
+      "src/trader/store/repos/paper.py:1060: in _verify_native_owner",
+      "    raise RepositoryError(\"PAPER_NATIVE_ORIGINAL_FINANCIAL_OWNER_REQUIRED\")",
+      "E   trader.store.repos.base.RepositoryError: PAPER_NATIVE_ORIGINAL_FINANCIAL_OWNER_REQUIRED"
+    ]
+  },
+  {
+    "id": "tests/unit/service/test_paper_runtime.py::test_native_configuration_positive_diagnostic_profile",
+    "span": [
+      19479085,
+      19487498
+    ],
+    "trace": [
+      "src/trader/sys/service/retained_job.py:99: in collect",
+      "src/trader/sys/service/retained_job.py:86: in _collect",
+      "E   asyncio.exceptions.CancelledError",
+      "The above exception was the direct cause of the following exception:",
+      "tests/unit/service/test_paper_runtime.py:1283: in scenario",
+      "src/trader/risk/paper_config.py:1597: in activate_initial_async",
+      "src/trader/sys/service/paper_runtime.py:606: in _publish_configuration",
+      "src/trader/sys/service/paper_runtime.py:467: in _observe",
+      "src/trader/sys/service/retained_job.py:98: in collect",
+      "    raise TimeoutError from exc_val",
+      "E   TimeoutError",
+      "During handling of the above exception, another exception occurred:",
+      "tests/unit/service/test_paper_runtime.py:2177: in test_native_configuration_positive_diagnostic_profile",
+      "tests/unit/service/test_paper_runtime.py:1415: in test_native_configuration_full_activation_and_same_task_source_read",
+      "tests/unit/service/test_paper_runtime.py:1413: in scenario",
+      "src/trader/sys/service/paper_runtime.py:711: in close",
+      "    raise self._failure",
+      "src/trader/sys/service/paper_runtime.py:552: in _run",
+      "src/trader/sys/service/paper_runtime.py:607: in <lambda>",
+      "src/trader/risk/native_paper.py:2480: in publish",
+      "src/trader/store/repos/paper.py:2188: in _publish_native_decision",
+      "src/trader/store/repos/paper.py:1512: in _publish_native_configuration",
+      "src/trader/risk/paper_config.py:1496: in check_generation",
+      "src/trader/risk/paper_config.py:1490: in _current",
+      "    raise PaperConfigurationUnavailable(\"native configuration is not this current source\")",
+      "E   trader.risk.paper_config.PaperConfigurationUnavailable: native configuration is not this current source"
+    ]
+  }
+]

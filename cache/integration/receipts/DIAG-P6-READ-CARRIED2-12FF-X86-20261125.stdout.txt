@@ -1,0 +1,11 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+{"old_fresh_child_read_after_parent_expiry": true, "carried_parent_refused_before_child_read": true, "parent_FD_still_open_expired_not_rearmed": true, "standalone_default_original2s": true, "scope": "OWN_UID_TIMER_PIPE_MECHANICS_NOT_CAPTURE_OR_ROOT_PROFILE"}
+.
+----------------------------------------------------------------------
+Ran 1 test in 2.044s
+
+OK
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-25T15:29:56.244709+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 62552, "steps": {"snapshot": {"exit": 0, "seconds": 100.1, "tail": "{\"files\": 2893, \"directories\": 213, \"skipped\": 0}", "files": 2893, "directories": 213, "skipped": 0}, "install": {"exit": 0, "seconds": 2.7, "tail": ""}, "run": {"exit": 0, "seconds": 2.4, "tail": ""}}}
+GREEN DIAG-P6-READ-CARRIED2-12FF-X86-20261125: run

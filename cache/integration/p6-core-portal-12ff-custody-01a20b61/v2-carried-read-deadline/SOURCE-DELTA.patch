@@ -1,0 +1,71 @@
+--- v1/native_readonly_probe.py
++++ v2/native_readonly_probe.py
+@@ -490,7 +490,23 @@
+     return {"state": "UNOBSERVED_CHAIN_LIMIT", "processes": records, "next_pid": pid}
+ 
+ 
+-def capture() -> dict[str, Any]:  # noqa: PLR0915 -- One fixed read-only FD/timer custody lifetime.
++def begin_capture_timer(parent_timer: int | None = None) -> int:
++    """Borrow the actual outer timer unchanged, or own the original standalone2s timer."""
++    if parent_timer is not None:
++        require(type(parent_timer) is int and parent_timer >= 0, "READ_TIMER_DESCRIPTOR")
++        active(parent_timer)
++        return parent_timer
++    timer = -1
++    try:
++        timer = os.timerfd_create(time.CLOCK_MONOTONIC, flags=os.TFD_CLOEXEC | os.TFD_NONBLOCK)
++        os.timerfd_settime_ns(timer, initial=2_000_000_000, interval=0)
++    except BaseException:
++        close_all((timer,), sys.exception())
++        raise
++    return timer
++
++
++def capture(parent_timer: int | None = None) -> dict[str, Any]:  # noqa: PLR0915 -- One fixed read-only FD/timer custody lifetime.
+     require(len(PREFIXES) == PREFIX_COUNT, "FIXED_PREFIX_SCOPE_UNBOUND")
+     require(
+         sys.platform == "linux"
+@@ -502,10 +518,10 @@
+     require(os.getresuid() == os.getresgid() == (0, 0, 0), "ACTUAL_ROOT")
+     opened: list[int] = []
+     edges: list[tuple[int, str, int]] = []
++    owned_timer = parent_timer is None
+     timer = -1
+     try:
+-        timer = os.timerfd_create(time.CLOCK_MONOTONIC, flags=os.TFD_CLOEXEC | os.TFD_NONBLOCK)
+-        os.timerfd_settime_ns(timer, initial=2_000_000_000, interval=0)
++        timer = begin_capture_timer(parent_timer)
+         current = os.open("/", DIRECTORY)
+         opened.append(current)
+         for name in ("scratch", "linux-gate-installed-role", RUN):
+@@ -670,7 +686,7 @@
+             "mutation_or_cleanup": False,
+         }
+     finally:
+-        close_all((*reversed(opened), timer), sys.exception())
++        close_all((*reversed(opened), timer if owned_timer else -1), sys.exception())
+ 
+ 
+ if __name__ == "__main__":
+--- v1/native_binding.py
++++ v2/native_binding.py
+@@ -58,7 +58,7 @@
+             witness, contract, boot, namespace_before["mandatory"]
+         )
+         before = verifier.verifier_chain_snapshot(probe, rows, active)
+-        facts: dict[str, Any] = probe.capture()
++        facts: dict[str, Any] = probe.capture(parent_timer=timer)
+         after = verifier.verifier_chain_snapshot(probe, rows, active)
+         namespace_after = namespace_view()
+         probe.require(boot_id(probe) == boot, "SAME_CALL_BOOT_CHANGED")
+--- v1/capture_once.py
++++ v2/capture_once.py
+@@ -24,7 +24,7 @@
+ INCIDENT_SOURCE = C / ".cache/integration/frozen/DIAG-P6-CORE-PORTAL-12FF-TEST-20261125"
+ SOURCE = INCIDENT_SOURCE
+ HEAD = "12ff07ffcd71791b1d4dc32b4490254f241fb7f4"
+-LABEL = "READ-P6-CORE-PORTAL-12FF-6D296-TEST-20261125"
++LABEL = "READ-P6-CORE-PORTAL-12FF-6D296-CARRIED2-TEST-20261125"
+ OUTPUT = A / "observation"
+ TRANSPORT_LIMIT = 32000
+ 

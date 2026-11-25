@@ -30,6 +30,7 @@ from trader_domain.canonical_json import canonical_bytes, loads_strict
 from trader_domain.exec_ids import DispatchKey, DispatchPurpose
 from trader_domain.exec_machine import LocalAction, LocalEvidence, OrderRecord, OrderState
 from trader_domain.guard_wire import GateOrigin
+from trader_domain.outcomes import ClassifiedWriteOutcome
 from trader_domain.paper_ports import encode_transition
 from trader_domain.risk_intent import RiskBook
 from trader_domain.venue_models import CancelRequest, OrderStore, VenueOrder
@@ -168,6 +169,7 @@ async def cancel_closed_entries(
 
 
 async def _cancel_one(stage: EntryCancelStage) -> None:
+    from trader.sys.service import paper_financial_source as financial  # noqa: PLC0415 -- Original Source owns the ordinary unavailable outcome.
     from trader.sys.service import paper_order_records as records  # noqa: PLC0415 -- Reuse original actor after composition.
 
     actor, task = stage.actor, stage.task
@@ -176,7 +178,7 @@ async def _cancel_one(stage: EntryCancelStage) -> None:
     request, primary, deadline_ns = stage.request, stage.primary, stage.deadline_ns
     cancel_key = request.dispatch_key
     try:
-        await engine.submit_system(
+        report = await engine.submit_system(
             request,
             family=primary.family,
             envelope=None,
@@ -186,6 +188,15 @@ async def _cancel_one(stage: EntryCancelStage) -> None:
             deadline_ns=deadline_ns,
         )
         operation = stage.operation
+        if operation is None:
+            code = None if report.code is None else report.code.value
+            outcome = None if report.result is None else report.result.outcome
+            guard = outcome.guard_code if isinstance(outcome, ClassifiedWriteOutcome) else None
+            raise financial.NativePaperFinancialUnavailableError(
+                f"PAPER_ENTRY_CANCEL_ECONOMIC_HANDOFF_NOT_REACHED/{report.status.value}/{code}/"
+                f"{None if outcome is None else outcome.outcome_class.value}/"
+                f"{None if outcome is None else outcome.rule}/{guard}"
+            )
         if operation is not None and operation.phase.physical is not None:
             actor.enter_entry_cancel_outcome(engine)
             try:

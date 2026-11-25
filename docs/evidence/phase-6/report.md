@@ -1,8 +1,24 @@
 # Phase 6 evidence and remaining acceptance
 
-Status: OPEN. Owner: Codex01a20b61 / win-naji. Current source code `3cd074123ac66d620690d63c2fc35c31d6e05d8e` retains the reviewed returned31 ordinary join17bf and adds only a direct independent RSS fixture pin plus its exact fixture-hash consumer. The RSS repair passes official bounded static against17bf; its SAME actual source review will be extended with the upcoming R8 cohort once, not relabeled from baseline31 review31bd616d. No whole normal-main GREEN, qualifying runtime, native/default or phase/release acceptance is inferred.
+Status: OPEN. Owner: Codex01a20b61 / win-naji. Current source cbb989809095b26db73045fee5e2ad928f3392a9 ordinarily combines returned R8 source32, the measured process-observer error repair and the owner-permitted Runtime physical-reap hunk. SAME bounded changed-source review24e56215 is CLOSED0 within RSS/R8/P2/Runtime34 scope. Official frozen P2-only B2 qualification passes99 with requiredA empty. This does not close whole normal-source gates, inherited protected projection/HYG debt, native/default/PAPER, phase acceptance or release/deployment.
 
-## Current source and actual blockers — 2026-11-25
+## Current measured source and acceptance — 2026-11-25
+
+Actual returned32 source250a was ordinarily joined65237, preserving all32 pins and every outside32/docs3 object (guard916dbe6d). Existing direct RSS literal remains; assertion accounting is383 exact plus three closed-control predicate extensions for CONTROL_GRANDCHILD_SURVIVOR and CONTROL_STDERR_10MIB, with existing S20 observation retained. The original default180, TTL-only1200/host1500 and productTTL900 remain unchanged.
+
+The same integrated reviewer found one P2 in the frozen R8 proposal: later observer/FD-close failure could replace the initiating error. Original Linux before9f918 is6FAIL/5PASS; repaired source193083 with identical test oraclea761 passes11 (ae6cc077). Module65680 preserves the first error object and prior cause, accounts secondary errors, forwards each original callback once and attempts independent FD retirement. Native UID1101 temporary/post-reap paths remain explicit unexecuted debt; ordinary DATA callback controls are not Root identity proof.
+
+Root also contextually adopted only P5's permitted `_observe` await/comment hunk. Actual Runtime2d2c37d4 exactly equals reviewed P5 Runtime42f4/bd1 and keeps RetainedJob/physical owner/full external Protection/Source/loan/Store joins. Real-path static1 and original bounded pre-gate on15d/base652 pass0; B16 includes known architecture debt, A empty, so that runtime was held. Archiveadf9112f retains14 verified members. P5 causal1PASS/a1b69 stays at its own fixture; no Root causal result is inferred from the absent literal case/different fixture.
+
+Final ordinary cbb merges15d+039; guarde3270746 retains exact process module65680/testa761 and all other current code including Runtime2d2. SAME review24e5621548b49881c1b32155124a025f823006da3140b685f0e03a7f93f6b54f closes only the changed-source34 scope, with inherited projection2/HYG7 and whole acceptance explicitly open.
+
+Official P6-R8-PRIMARY-CBB-B-20261125 freezes exact cbb/base15d, runs full original pre-gate and both tool-selected B paths, and passes99/zero skips/1.15s pytest on Linux x86/Python3.14.8. A=[] NOT_REQUIRED. Receipt PROVEN_CLEAN_AND_UNCHANGED, archivec7f695e7ab12f38d63572182d2fa9b3cdc0f1852fb7790765af421dd6c7d9910 (12 unique CRC/actual members), owned frozen source removed; parent490fcc69 confirms the archived report. This is P2-only component qualification, not a whole-source/native courier grant.
+
+ONE public SafeBox build67f54f2a/census04581cec/archive8c817f23 is reused: current cbb174 previously SHA256-verified build Git objects match exactly (proof49f1b311); only Gate differs in the full348 provenance and is outside artifact174/manifest343. No new distribution or receipt relabel occurred.
+
+Remaining: protected combined11 source owner action c224; whole normal-main pre-gate/full tool-selected B+requiredA; current P5 PAPER/durable completion/restart/recovery; actual P6 targettest native default/Core→Hub→Portal/IMAGE/profile/timing; Source17 production budgets None/HOLD; all11 effective exits and applicable17-project duties; final ordinary train/release/deploy/observed startup/memory. Active P7 test-only R10 fixture lease is separate and grants no phase acceptance.
+
+## Retained RSS and source31 milestone — 2026-11-25
 
 The measured new RSS oracle is repaired in exact3cd/base17bf: original full bounded static passes0 on6changed files/2Python, strict Mypy2 and fence0, with clean unchanged source/tool. The literal B11 scope includes tests/architecture and A=[]; known seven protected HYG causes therefore keep B/runtime/native held without manual exclusions. Archive ab23b92936d9311b977e41f4927e6d89c66aa9f44a056f9df2f2728bf2c36a79 retains all original outputs, full Mypy success and source/guard proof. This is bounded static, not whole normal-main GREEN.
 

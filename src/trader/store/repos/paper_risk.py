@@ -408,10 +408,7 @@ class PaperRiskEvent(BaseModel):
             raise ValueError("PAPER_RISK_PLAN_MODELS_DISAGREE")
 
     def to_bytes(self) -> bytes:
-        if type(self) is not PaperRiskEvent:
-            raise TypeError("PAPER_RISK_EXACT_EVENT_REQUIRED")
-        checked = PaperRiskEvent.model_validate_json(self.model_dump_json(), strict=True)
-        return canonical_bytes(checked.model_dump(mode="json"))
+        return _paper_risk_event_encoded_pair(self)[0]
 
     @classmethod
     def from_bytes(cls, data: bytes) -> Self:
@@ -431,6 +428,14 @@ class PaperRiskEvent(BaseModel):
             parse,
             detach,
         )
+
+
+def _paper_risk_event_encoded_pair(value: PaperRiskEvent) -> tuple[bytes, PaperRiskEvent]:
+    """One strict DATA validation supplies both canonical bytes and their model."""
+    if type(value) is not PaperRiskEvent:
+        raise TypeError("PAPER_RISK_EXACT_EVENT_REQUIRED")
+    checked = PaperRiskEvent.model_validate_json(value.model_dump_json(), strict=True)
+    return canonical_bytes(checked.model_dump(mode="json")), checked
 
 
 def _paper_risk_event_from_bytes_full[T: PaperRiskEvent](cls: type[T], data: bytes) -> T:
@@ -2490,12 +2495,11 @@ class PaperRiskRepository:
             # VALIDATE-ONCE-AT-PUBLISH-20261122 (measured DIAG-DCOMMIT-8cda3c8d-B: this round
             # trip took 0.34-0.40 s of a decision commit's publish_pending on the router and the
             # payload's own to_bytes validated the event a fourth time inside the 0.39-0.46 s
-            # audit append): to_bytes strictly validates
-            # every field from its JSON once and gives the canonical bytes; the checked model is
-            # the strict model of exactly those bytes and the payload is read from them. The
+            # audit append): the shared encoded-pair codec strictly validates
+            # every field from its JSON once and returns its canonical bytes and checked model.
+            # The payload is read from those bytes. The
             # durable row is still decoded with its canonical-bytes check when it is replayed.
-            raw = value.to_bytes()
-            checked = PaperRiskEvent.model_validate_json(raw, strict=True)
+            raw, checked = _paper_risk_event_encoded_pair(value)
             rows = writer.query(
                 "SELECT event_id FROM event_outbox WHERE kind=? ORDER BY seq DESC LIMIT 1",
                 (PAPER_RISK_EVENT_KIND,),

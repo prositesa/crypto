@@ -1,0 +1,63 @@
+{
+  "format": "p7.target-witness.source2.delivery.pre-review.v1",
+  "status": "IMPLEMENTED_STATIC_FULL_PG_AND_LINUX17_GREEN_SAME_REVIEW_PENDING_NOT_RETURNED",
+  "head": "eb3a3c84b5046b2d43835fff85c08f6625cc8a44",
+  "tree": "d70533dbc7fff86ae1e2b80927f7f617727aa832",
+  "base": "dd5b00d725712447edc6f3834208ada9f68d7805",
+  "release_sha256": "a947f67416222819399a1643035e1226a79e3e6d2a015ae289aa5a19238f0cb5",
+  "claim": "a536e8f1e9",
+  "sync_after_claim": "66058 terminalLOCK_HELD1",
+  "sources": {
+    "scripts/linux_gate.py": {
+      "before_sha256": "133d7f7dafd29374e51dd48941449ae5c1f112a6a832c2e9aedb75d275cc6702",
+      "after_sha256": "a0326035b236ab743954c7eda1f145d6a4abed91a7aeb5ba21906587ece74448",
+      "bytes": 545049,
+      "before_blob": "03814e7c275d4bc3f92824f9a0212fab428b4c95",
+      "after_blob": "8818ff234b685d140150f816f7f8e55c516413b1"
+    },
+    "tests/unit/scaffold/test_linux_gate_router.py": {
+      "before_sha256": "d446f01947ba159ad9034f8024a3f33b67fbe9a1ab3e9b9904ef467fe3c050c4",
+      "after_sha256": "1534f560fdc4e93eebcbed731ecfd91551c7ddf5d38dcbcf98a2ef9cc3c5ef28",
+      "bytes": 243904,
+      "before_blob": "ce591cffc1f9a3dead22d0566934ca96fc9c8629",
+      "after_blob": "eca37170c610ac4d0c3b39aaef9b2932f1005bf6"
+    }
+  },
+  "source2_patch_sha256": "ff33f835fc87304b6944750db36b5bda1ad1783cc56bbf084e13093bc8651619",
+  "only_changed_paths": [
+    "docs/HANDOFF.md",
+    "docs/spec/mistakes-ledger.md",
+    "scripts/linux_gate.py",
+    "tests/unit/scaffold/test_linux_gate_router.py"
+  ],
+  "all_other_non_docs_byte_modes_held": true,
+  "full_original_PG": "GREEN0/B14/requiredA13/static-only",
+  "PG_archive_sha256": "7f15ad4befeb8da5cf2ed24adce55f6e99098d2de85f3a274dc973cde2035382",
+  "actual_Linux_DIAG": "17PASS0.86s/zeroother/UID1000/x86_64/Python3.14.8 clean source receipt; original actual logs archived before ownedcleanup",
+  "runtime_archive_sha256": "09caa694bee2f9003cf2711af8b999a245af1f976c3a1fca11da430719c15526",
+  "default_source_guard": "Original target command/validator/RouterLink/runner/SSH AST held; all228 oldtests/695asserts held; all334 other Gate defs held",
+  "SAME_review": "PENDING_ROOT_COORDINATED",
+  "RETURN2": "NOT_YET_OWNER_RETAINS_UNTIL_REVIEW_AND_RETURN",
+  "incident737_and664": "IMMUTABLE_NO_NEW_API_ATTRIBUTED",
+  "native_or_actualSSH_or_qualifyingB14A13_or_phase_acceptance": false,
+  "files": {
+    "source2.patch": "ff33f835fc87304b6944750db36b5bda1ad1783cc56bbf084e13093bc8651619",
+    "original-archives/DIAG-P7-TARGET-WITNESS-EB3A3C8-X86-20261125.zip": "09caa694bee2f9003cf2711af8b999a245af1f976c3a1fca11da430719c15526",
+    "original-archives/PG-P7-TARGET-WITNESS-EB3A3C8-20261125.zip": "7f15ad4befeb8da5cf2ed24adce55f6e99098d2de85f3a274dc973cde2035382",
+    "source/scripts/linux_gate.py": "a0326035b236ab743954c7eda1f145d6a4abed91a7aeb5ba21906587ece74448",
+    "source/tests/unit/scaffold/test_linux_gate_router.py": "1534f560fdc4e93eebcbed731ecfd91551c7ddf5d38dcbcf98a2ef9cc3c5ef28",
+    "evidence/source2-claim/CLAIM.json": "cd557647453c23db8e18a9845e94b1bdf2275d10d7a13a86fb47d77686825de5",
+    "evidence/source2-claim/SYNC_AFTER_CLAIM.json": "4601afd6ff0725fa2723f5c790ad017473a3ee13746e7732d08818a151bb05fd",
+    "evidence/source2-runtime-eb3/ARCHIVE.json": "abbc05a7e4487c8e985d354ebcaa2d3d4607bc96ca83cd339e4762709a15bab8",
+    "evidence/source2-runtime-eb3/CLEANUP.json": "20fc9cc45b607b29a20f71a04f15b7647acb053ce3e06220d01d892a9f0d8f4b",
+    "evidence/source2-runtime-eb3/COMMAND.json": "5739ddbc60a5a23f3798f9eebc18b1f383700f5182e8203c57be1591c91ca7f3",
+    "evidence/source2-runtime-eb3/OWNED_CONTAINERS.json": "bba6aceb9c655eae15cd3fe2dd92e195ced50c57f0b075fb528b996feb7d3eb0",
+    "evidence/source2-runtime-eb3/RESULT.json": "10a388758a0077df2241886852cca528eb96c64e2070e0b5b2fae4a5b7a70499",
+    "evidence/source2-static/final/check-1.txt": "a4443afdcfb6d7363adb285762515ccf7cf50473b1a05c20c1a50f6bed4d26b0",
+    "evidence/source2-static/final/check-2.txt": "97d85b4b6c185a05396e2d09a3c304ff0f7cc77f8b7b7bb7989ec6cd875b3898",
+    "evidence/source2-static/final/check-3.txt": "0c37c4158c91ef55c724ba017bf6465f26018199badb08e3ff13f98acdf056c2",
+    "evidence/source2-static/final/independent-source-review-eb3a.json": "cca7a100c60eaf79eb53146af9d261966d639a1d70b3ff95bb4f2115b1ee247f",
+    "evidence/source2-static/final/NATIVE_PRODUCER.py.txt": "47b21e84102ca4f61d3b40ffecc6a8ff42dacf773f878cd47b6cddb717a53437",
+    "evidence/source2-static/final/STATIC_AND_SOURCE_GUARD.json": "2436ecd2a6198bed0142426cebef798bf6754bed997ecee4ca02ca3048608dd0"
+  }
+}

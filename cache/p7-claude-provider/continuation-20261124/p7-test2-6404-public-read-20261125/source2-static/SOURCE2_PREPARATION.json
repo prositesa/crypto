@@ -1,0 +1,113 @@
+{
+  "status": "SOURCE2_IMPLEMENTATION_STATIC_AND_FULL_BOUNDED_PG_GREEN_RUNTIME_REVIEW_PENDING",
+  "head": "eb3a3c84b5046b2d43835fff85c08f6625cc8a44",
+  "tree": "d70533dbc7fff86ae1e2b80927f7f617727aa832",
+  "base": "dd5b00d725712447edc6f3834208ada9f68d7805",
+  "branch": "codex/p7-target-witness-source2-01a20b62",
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\worktrees\\p7-target-witness-source2-01a20b62",
+  "release_sha256": "a947f67416222819399a1643035e1226a79e3e6d2a015ae289aa5a19238f0cb5",
+  "claim": "a536e8f1e9",
+  "sync_after_claim": "66058 terminalLOCK_HELD1 09:49:06UTC",
+  "source2": {
+    "scripts/linux_gate.py": {
+      "before_sha256": "133d7f7dafd29374e51dd48941449ae5c1f112a6a832c2e9aedb75d275cc6702",
+      "after_sha256": "a0326035b236ab743954c7eda1f145d6a4abed91a7aeb5ba21906587ece74448",
+      "original_definitions_count": 335,
+      "existing_changed_definitions": [
+        "check_target"
+      ],
+      "new_definitions": [
+        "_target_process_witness_command",
+        "_target_process_witness_pairs",
+        "_target_process_witness_row",
+        "_target_process_witness_namespaces",
+        "_target_process_witness_answer"
+      ],
+      "original_assertions": 0,
+      "current_assertions": 0
+    },
+    "tests/unit/scaffold/test_linux_gate_router.py": {
+      "before_sha256": "d446f01947ba159ad9034f8024a3f33b67fbe9a1ab3e9b9904ef467fe3c050c4",
+      "after_sha256": "1534f560fdc4e93eebcbed731ecfd91551c7ddf5d38dcbcf98a2ef9cc3c5ef28",
+      "original_definitions_count": 228,
+      "existing_changed_definitions": [],
+      "new_definitions": [
+        "_literal_target_process_witness",
+        "_target_process_answer",
+        "test_target_process_witness_default_retains_original_command_return_and_single_call",
+        "test_target_process_witness_uses_same_single_check_and_original_validation",
+        "test_target_negative_validation_cannot_be_overridden_by_process_witness",
+        "test_target_process_witness_rejects_incomplete_or_changed_schema",
+        "test_target_process_witness_rejects_duplicate_missing_and_oversize_records",
+        "_target_process_witness_scope",
+        "test_actual_target_witness_own_child_session_pidfd_and_complete_ancestry",
+        "test_actual_target_witness_expired_timer_refuses_during_full_capture",
+        "test_actual_target_witness_close_attempts_all_fds_and_preserves_primary",
+        "test_actual_target_witness_changed_ancestor_refuses_without_uid_or_pid_mock"
+      ],
+      "original_assertions": 695,
+      "current_assertions": 733
+    }
+  },
+  "static_sha256": "2436ecd2a6198bed0142426cebef798bf6754bed997ecee4ca02ca3048608dd0",
+  "native_producer_sha256": "120ca1c079dcd74845af41beb638470f9617c87ae2293ffaecf00313c86bf66a",
+  "pregate": {
+    "exit": 0,
+    "source_held": true,
+    "B": [
+      "tests/architecture",
+      "tests/safebox/gate/test_si5c_system.py",
+      "tests/unit/scaffold/test_linux_cli_incident_retire.py",
+      "tests/unit/scaffold/test_linux_cli_install_control.py",
+      "tests/unit/scaffold/test_linux_gate.py",
+      "tests/unit/scaffold/test_linux_gate_brain_composed.py",
+      "tests/unit/scaffold/test_linux_gate_precondition.py",
+      "tests/unit/scaffold/test_linux_gate_retire.py",
+      "tests/unit/scaffold/test_linux_gate_retire_program.py",
+      "tests/unit/scaffold/test_linux_gate_router.py",
+      "tests/unit/scaffold/test_linux_gate_serial.py",
+      "tests/unit/scaffold/test_linux_si9_root_control.py",
+      "tests/unit/scaffold/test_linux_trade_portal_control.py",
+      "tests/unit/scaffold/test_root_namespace_view.py"
+    ],
+    "required_A": [
+      "tests/safebox/gate/test_si5c_system.py",
+      "tests/unit/scaffold/test_linux_cli_incident_retire.py",
+      "tests/unit/scaffold/test_linux_cli_install_control.py",
+      "tests/unit/scaffold/test_linux_gate.py",
+      "tests/unit/scaffold/test_linux_gate_brain_composed.py",
+      "tests/unit/scaffold/test_linux_gate_precondition.py",
+      "tests/unit/scaffold/test_linux_gate_retire.py",
+      "tests/unit/scaffold/test_linux_gate_retire_program.py",
+      "tests/unit/scaffold/test_linux_gate_router.py",
+      "tests/unit/scaffold/test_linux_gate_serial.py",
+      "tests/unit/scaffold/test_linux_si9_root_control.py",
+      "tests/unit/scaffold/test_linux_trade_portal_control.py",
+      "tests/unit/scaffold/test_root_namespace_view.py"
+    ],
+    "runtime_launched": false,
+    "qualification_or_phase_acceptance": false
+  },
+  "pregate_archive": {
+    "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\PG-P7-TARGET-WITNESS-EB3A3C8-20261125.zip",
+    "sha256": "7f15ad4befeb8da5cf2ed24adce55f6e99098d2de85f3a274dc973cde2035382",
+    "unique_crc_byte_verified_members": 10,
+    "members": [
+      "workflow/command.json",
+      "workflow/pregate.process.json",
+      "workflow/pregate.stderr.txt",
+      "workflow/pregate.stdout.txt",
+      "workflow/RESULT.json",
+      "workflow/source-after.json",
+      "workflow/source-before.json",
+      "workflow/mypy-complete/source.json",
+      "workflow/mypy-complete/stderr.txt",
+      "workflow/mypy-complete/stdout.txt"
+    ]
+  },
+  "default_behavior": "Original command/targetanswer/RouterLink/runner/SSH functions AST-held; defaultreturnsNone/singlecall/QUICK120; no newCLI/freesource/PID/path/classifier",
+  "Linux_or_native_or_target_or_effect_executed_by_writer": false,
+  "same_source_review": "PENDING_ROOT_COORDINATION_ONLY",
+  "source2_RETURN": "NOT_YET_OWNERSHIP_RETAINED_FOR_ACTUAL_FAILURE_FIX",
+  "whole_phase_acceptance": false
+}

@@ -93,22 +93,22 @@
     },
     {
       "name": "venues",
-      "src": "cache/venues/venues.py",
+      "src": "repo/deploy/router/venues.py",
       "dst": "/data/archive/venues.py",
       "mode": "0644",
       "test": {
         "argv": [
           "{python}",
           "-I",
-          "../sync-router/docker_unittest.py"
+          "public_release_receipts.py"
         ],
-        "cwd": "cache/venues"
+        "cwd": "cache/sync-router"
       },
       "after": [
         "/data/recorder/venv/bin/python",
         "-I",
-        "/data/archive/venues.py",
-        "--selftest"
+        "-c",
+        "import hashlib,pathlib; p=pathlib.Path('/data/archive/venues.py'); b=p.read_bytes(); assert hashlib.sha256(b).hexdigest()=='956880684144cd7294a88d22c4cb163d503a843bbd702b3f637b7abdb6a8afc0'; compile(b,str(p),'exec')"
       ],
       "restart": [
         "sh",

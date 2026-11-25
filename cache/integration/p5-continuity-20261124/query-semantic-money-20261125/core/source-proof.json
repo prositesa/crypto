@@ -1,0 +1,92 @@
+{
+  "status": "IMMUTABLE_CACHE_SOURCE_PROOF_NOT_RUNTIME_OR_ACCEPTANCE",
+  "base_ack": "06de37362f51a8822abeebc82b9fa9c0bf7d2a83",
+  "named_decision": "P5-QUERY-SEMANTIC-MONEY-COMPARISON-20261125",
+  "measured_cause": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-continuity-20261124\\writer-cost-baseline\\DIAG-P5-QUERYDIFF-196250-B\\after-measured.json",
+    "source_sha256": "6f3d8145f21870c9bc0e48f895d32c13ecd36aeb064565439229c3a8861e480c",
+    "archive": "d3ed2e1a0a179882bbc79fe3c29af86a067d0bc7d5e43f1f544d99a454103a44",
+    "complete": true,
+    "failures": 1,
+    "drops": 0,
+    "nodes": 31,
+    "pending": 0,
+    "only_difference": [
+      {
+        "actual": "82759.9",
+        "expected": "82759.90",
+        "path": "$.snapshot.average_price"
+      }
+    ],
+    "actual_sha256": "96649b9a47a53d4e627bc66f8fda32d8e1ae12d9c3de6e91807abae35c049f3c",
+    "expected_sha256": "1f34cdeaec2b72ed9f158bf4ddd711aeee5037b8e39d4284c00d06821d83d728",
+    "classification": "Same finite Decimal amount, different JSON string quantum. The strict result guard is REAL durable/served-Saved consistency; preserve it with declared typed financial equality, not text quantum."
+  },
+  "minimal_delta": "Exactly replace five-line dump_json/loads_strict/canonical_bytes comparison with if result != expected; no new helper/import/serializer/cache/string-normalization/tolerance/guard/schema or test.",
+  "whole_module_inverse": "Exact original paper_risk bytes after restoring only this comparison. Every other branch/call/error and public API is held.",
+  "equality_contract": {
+    "VenueResult": "Frozen standard dataclass, generated eq compares all compare=True fields: outcome, snapshot, native_code, liquidation_status. No custom equality/authority behavior.",
+    "generic_dataclass": "Pinned Pydantic _dataclass_schema resolves a parametrized standard dataclass to its origin and constructs that same dataclass; no specialized runtime wrapper class is introduced for the strict decoded result.",
+    "VenueOrder": "Strict frozen extra-forbid/revalidate-always _Record; inherited Pydantic2.13.5 BaseModel.__eq__ compares all declared field values and nested declared record values. No custom __eq__ or private model fields in this hierarchy. __pydantic_fields_set__ does not replace field value comparisons.",
+    "all_order_fields": [
+      "scope",
+      "key",
+      "family",
+      "order_id",
+      "client_id",
+      "side",
+      "order_type",
+      "status",
+      "quantity",
+      "executed_quantity",
+      "price",
+      "average_price",
+      "tif",
+      "good_till_date_ms",
+      "reduce_only",
+      "update_time_ms",
+      "ownership"
+    ],
+    "nested_fields": "Scope book/venue_id/segment; InstrumentKey frozen dataclass segment/symbol; every remaining order field is typed Enum, finite Decimal, strict int/bool, text, or None.",
+    "outcome": "ClassifiedOutcome frozen dataclass equality covers outcome_class/rule/http_status/exchange_code/retry_after_s; actual query strict Evidence producer yields this read record, not a classifier recomputation.",
+    "transient_metadata": "Expected constructs default liquidation_status=None. Original PaperRiskEvent.evidence_bindings canonical typed-dump guard remains and rejects any supplied serialized transient field, so strict decoded query result also carries default None. No metadata rule or durable codec changes.",
+    "Decimal": "Declared finite Decimal value equality compares numeric amount rather than coefficient/exponent quantum. No float conversion, rounding, tolerance or string normalization. Unequal quantities/prices remain unequal.",
+    "nonmoney": "All declared native result/order/scope/ownership/IDs/status/time/default fields remain in typed equality; no filter or shortened field list is introduced by product code.",
+    "validation_boundary": "Both snapshots already undergo existing strict VenueResult.__post_init__ copies/validation and strict OrderEvidence decoding. No existing external validation is removed or cached."
+  },
+  "held_real_guards": "Preceding result-None refusal and identical error message; served event/sequence/audit/revision/transition hash, current parent, SENT dispatch and original wire, actual core projection, selected committed own key/client row, graph check_primary_query_step, physical read budget, all caller current/FULL/foreign/rollback/resource/Task/Clock/5s6s rules. Entire source inverse is authoritative.",
+  "regression_scope": {
+    "new_tests": "NONE per Root exact ACK; no mirror equality or in-process DTO/native-authority forgery tests",
+    "required_changed_positive": "Existing genuine Fill/QUERY and successful lifetime close route on exact changed source, run by Root",
+    "negative_controls": "Existing persisted input/canonical/recovery/money/Saved/dispatch/chronology hardening from official affected scope, unchanged and not claimed run here; changed amount/nonmoney refusal follows actual declared equality contract and still requires runtime whole controls",
+    "reused_evidence": "CODEC12 actual GREEN/bfbea35f and corrected genuine Source.close GREEN1/1c351795 are retained only for unchanged inputs; not relabeled as changed-source acceptance"
+  },
+  "library_source_proof": {
+    "pydantic_main": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Lib\\site-packages\\pydantic\\main.py",
+      "sha256": "35b842cfe92ef300e060b40c062ef93afee1cb075cf0b7b0037a1434867c2554",
+      "snippet": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\runtime-retirement-test-20261125\\.cache\\query-semantic-money-20261125\\contracts\\pydantic_main.txt",
+      "snippet_sha256": "175c6d77755333c81468ebb6eb7e7781e07ceb7c38229d0d214fb346226e6e29"
+    },
+    "pydantic_dataclass_schema": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Lib\\site-packages\\pydantic\\_internal\\_generate_schema.py",
+      "sha256": "3e3a2051ac085e67fc2ee2cd7bdb1e26987b58b5b8309efe181b17c02b100bd4",
+      "snippet": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\runtime-retirement-test-20261125\\.cache\\query-semantic-money-20261125\\contracts\\pydantic_dataclass_schema.txt",
+      "snippet_sha256": "59f931121d031a3cb07bfa082b590a83736c414d43c7d2a4c62a99f328e8c16e"
+    },
+    "stdlib_dataclasses": {
+      "path": "C:\\Python314\\Lib\\dataclasses.py",
+      "sha256": "a4eddfc34cbe8e34f636e5c726ec93760cb2368b66f963d5d24a90a79c04d275",
+      "snippet": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\runtime-retirement-test-20261125\\.cache\\query-semantic-money-20261125\\contracts\\stdlib_dataclasses.txt",
+      "snippet_sha256": "2b94d6a5027ce2aab718543b38c8d2e6a73e36ae4f4fc90a3eac2d047f2c3bc0"
+    },
+    "stdlib_decimal_reference": {
+      "path": "C:\\Python314\\Lib\\_pydecimal.py",
+      "sha256": "769a142f067b607b104387d260f4078a3c295a3e305be9ebb925413e02bfd1db",
+      "snippet": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\runtime-retirement-test-20261125\\.cache\\query-semantic-money-20261125\\contracts\\stdlib_decimal_reference.txt",
+      "snippet_sha256": "521a629b6a60b055687f15e674159a55b7f173ffa4a18c17809f163b02f54b5f"
+    }
+  },
+  "static": "Direct one-source AST/Ruff --no-cache stdin/format/strict-mypy GREEN; owned fresh canonical cache removed. No author product imports/tests/native.",
+  "pending": "Root adoption/whole frozen PG/SAME integrated review/actual genuine producer+hardening runtime; savings/deadline/whole18 acceptance UNKNOWN/OPEN"
+}

@@ -1,0 +1,167 @@
+{
+  "status": "ROOT_ONE5665_READ_COMPLETE_NO_RETROACTIVE_PROCESS_OWNERSHIP_OR_EFFECT_AUTHORITY",
+  "executed_by": "ParentRootonce,notchildrepeat",
+  "operation": {
+    "purpose": "READ_ONLY_PUBLIC_METADATA_OBSERVATION_NOT_RUN_RECEIPTED",
+    "read_started_utc": "2026-11-25T09:25:14.395291+00:00",
+    "read_ended_utc": "2026-11-25T09:25:14.819517+00:00",
+    "exit": 0,
+    "source_held": true,
+    "program_sha256": "c2538f048074e6b33924e4a4dc25c98e4ef454cebd3fb45d322cc429004f3deb",
+    "error_type": null,
+    "native_test_or_qualification_or_cleanup": false
+  },
+  "facts_sha256": "5709d7d629a26d1c51f629797479d72ad18ae40daf705cde6fc852e103104f2f",
+  "archive": {
+    "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\READ-P6-PID5665-B33208068-PROVENANCE-E694-20261125.zip",
+    "sha256": "d04e4e582ceac8e38a22b1c6e20cc4693d73a6071690cb70e0842c85f51c6018"
+  },
+  "CRC_unique_members": 7,
+  "all_workflow_bytes_equal_archive": true,
+  "source_held": true,
+  "provenance": {
+    "FLOCK_STATE": "UNOBSERVED_NOT_TAKEN",
+    "classification_or_cleanup_authorized": false,
+    "native_namespaces": {
+      "format": "linux-gate.native-namespace-view.v1",
+      "mandatory": {
+        "mnt": {
+          "dev": 4,
+          "ino": 4026533653
+        },
+        "pid": {
+          "dev": 4,
+          "ino": 4026533655
+        },
+        "user": {
+          "dev": 4,
+          "ino": 4026533305
+        }
+      },
+      "time_interface": {
+        "paths": [
+          "ns/time",
+          "ns/time_for_children",
+          "timens_offsets"
+        ],
+        "state": "LSTAT_ABSENT"
+      }
+    },
+    "prior_parent69_birth_only": 1952192,
+    "records": {
+      "parent69_actual_fresh_birth": {
+        "executable": {
+          "dev": 19,
+          "ino": 24248674,
+          "link": "/usr/sbin/sshd",
+          "type": 32768
+        },
+        "executable_payload_or_privateFDtarget_read": false,
+        "network": {
+          "fd_snapshot_stable": true,
+          "observer_netns": [
+            4,
+            4026533307
+          ],
+          "socket_associations": [
+            {
+              "inode": 33352,
+              "local_port": 22,
+              "protocol": "tcp",
+              "state": "0A"
+            },
+            {
+              "inode": 33353,
+              "local_port": 22,
+              "protocol": "tcp6",
+              "state": "0A"
+            }
+          ],
+          "state": "OBSERVED",
+          "tables": {
+            "tcp": "READ_BOUNDED_ADDRESSES_DISCARDED",
+            "tcp6": "READ_BOUNDED_ADDRESSES_DISCARDED"
+          },
+          "target_netns": [
+            4,
+            4026533307
+          ]
+        },
+        "ownership_or_infrastructure_verified": false,
+        "pid": 69,
+        "process": {
+          "gid": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "pgid": 1,
+          "pid": 69,
+          "pidfd_terminal": false,
+          "ppid": 1,
+          "session": 1,
+          "start_ticks": 1952192,
+          "state": "OBSERVED",
+          "uid": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "state": "OBSERVED_PROVENANCE_METADATA"
+      },
+      "rejected5665_birth33208068": {
+        "errno": 3,
+        "error_type": "ProcessLookupError",
+        "failed_stage": "PIDFD_AND_PROC",
+        "pid": 5665,
+        "process_at_first_read": null,
+        "state": "ABSENT_AT_READ"
+      }
+    }
+  },
+  "outside_root_at_read": [
+    {
+      "credentials": {
+        "Gid": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "Groups": [],
+        "Uid": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "pgid": 1,
+      "pid": 68,
+      "pidfd_terminal": false,
+      "ppid": 1,
+      "session": 1,
+      "start_ticks": 1952192,
+      "state": "OBSERVED"
+    }
+  ],
+  "ancestry_stable_at_read": true,
+  "unobserved_at_read": [],
+  "initial90785_public_metadata_equal": {
+    "public_records": true,
+    "fixed_prefix_metadata_only": true,
+    "data_parent_metadata_only": true,
+    "runner_lock_read_only_no_flock": true,
+    "marker_metadata_only": true,
+    "namespace_stat": true,
+    "native_namespaces": true,
+    "native_boot_id": true,
+    "original_pid_at_read": true
+  },
+  "no_more_PID_chasing_or_SSH_effect_bychild": true,
+  "old5665_and5645_runtime_origin": "UNRESOLVED_HISTORICAL,absenceatnewreadisnotownershipproof",
+  "next_work": "Sameoriginaltarget-check invocation numericself/ancestry witness fromownedWproducer; noSSHDclassifier/PIDwhitelist"
+}

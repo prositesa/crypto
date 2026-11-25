@@ -1,0 +1,40 @@
+{
+  "label": "DIAG-P5-MONEY-8c54eb-B",
+  "head": "8c54eb25b1d76b56ba17b432d117cdbfec5d82e1",
+  "verdict": "GREEN",
+  "findings": [],
+  "started_utc": "2026-11-25T10:08:44.513986+00:00",
+  "machine": "x86_64",
+  "python": "3.14.8",
+  "max_rss_kib": 301616,
+  "steps": {
+    "snapshot": {
+      "exit": 0,
+      "seconds": 75.9,
+      "tail": "{\"files\": 2700, \"directories\": 205, \"skipped\": 0}",
+      "files": 2700,
+      "directories": 205,
+      "skipped": 0
+    },
+    "install": {
+      "exit": 0,
+      "seconds": 2.0,
+      "tail": ""
+    },
+    "pytest-B": {
+      "exit": 0,
+      "seconds": 34.7,
+      "tail": "",
+      "report": {
+        "exit_status": 0,
+        "outcomes": {
+          "passed": 1
+        },
+        "deselected": 0,
+        "failures": [],
+        "skips": {},
+        "skip_ids": {}
+      }
+    }
+  }
+}

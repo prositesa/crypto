@@ -43,6 +43,8 @@ if 'step_reconstruction' in payload:
     value['step_reconstruction'] = payload['step_reconstruction']
 if 'finite_cpu_profiles' in payload:
     value['finite_cpu_profiles'] = payload['finite_cpu_profiles']
+if 'primary_query_whole_result' in payload:
+    value['primary_query_whole_result'] = payload['primary_query_whole_result']
 (area / 'after-measured.json').write_text(json.dumps(value, indent=2) + '\n', encoding='utf-8')
 if 'plan_return_probe' in payload:
     print(json.dumps({'label':label, 'jobs':[{'kind':j['kind'], 'phase':j['phase'], 'remaining_s':j['calls']['start']['remaining_s'], 'spans':{name:span for name,span in j['spans'].items() if name in ('writer_operation', 'repository_consume', 'journal_capture_source') or name.startswith('journal_verify')}} for j in jobs], 'plan_return_probe':payload['plan_return_probe'], 'errors':[{k:e[k] for k in ('kind','type','message')} for e in errors]}))

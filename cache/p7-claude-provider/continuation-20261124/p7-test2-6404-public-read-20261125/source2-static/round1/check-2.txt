@@ -1,0 +1,249 @@
+unformatted: File would be reformatted
+    --> scripts\linux_gate.py:4155:15
+     |
+4154 |     if type(value) is not dict or set(value) != {
+     -         "pid", "ppid", "pgid", "session", "start_ticks", "uid", "gid"
+4155 +         "pid",
+4156 +         "ppid",
+4157 +         "pgid",
+4158 +         "session",
+4159 +         "start_ticks",
+4160 +         "uid",
+4161 +         "gid",
+4162 |     }:
+4163 |         return False
+     -     if any(type(value[key]) is not int or value[key] <= 0
+     -            for key in ("pid", "pgid", "session", "start_ticks")):
+4164 +     if any(
+4165 +         type(value[key]) is not int or value[key] <= 0
+4166 +         for key in ("pid", "pgid", "session", "start_ticks")
+4167 +     ):
+4168 |         return False
+4169 |     if type(value["ppid"]) is not int or value["ppid"] < 0:
+4170 |         return False
+     -     return all(type(value[key]) is list and len(value[key]) == _TARGET_PROCESS_WITNESS_ID_WIDTH
+     -                and all(type(item) is int and item >= 0 for item in value[key])
+     -                for key in ("uid", "gid"))
+4171 +     return all(
+4172 +         type(value[key]) is list
+4173 +         and len(value[key]) == _TARGET_PROCESS_WITNESS_ID_WIDTH
+4174 +         and all(type(item) is int and item >= 0 for item in value[key])
+4175 +         for key in ("uid", "gid")
+4176 +     )
+4177 |
+--------------------------------------------------------------------------------
+4181 |         return False
+     -     return all(type(row) is dict and set(row) == {"dev", "ino"}
+     -                and type(row["dev"]) is int and row["dev"] >= 0
+     -                and type(row["ino"]) is int and row["ino"] > 0 for row in value.values())
+4182 +     return all(
+4183 +         type(row) is dict
+4184 +         and set(row) == {"dev", "ino"}
+4185 +         and type(row["dev"]) is int
+4186 +         and row["dev"] >= 0
+4187 +         and type(row["ino"]) is int
+4188 +         and row["ino"] > 0
+4189 +         for row in value.values()
+4190 +     )
+4191 |
+4192 |
+4193 | def _target_process_witness_answer(output: str) -> dict[str, Any]:
+4194 |     """Validate one bounded external observation; it grants no ownership or cleanup."""
+     -     lines = [line.removeprefix(_TARGET_PROCESS_WITNESS_MARKER) for line in output.splitlines()
+     -              if line.startswith(_TARGET_PROCESS_WITNESS_MARKER)]
+4195 +     lines = [
+4196 +         line.removeprefix(_TARGET_PROCESS_WITNESS_MARKER)
+4197 +         for line in output.splitlines()
+4198 +         if line.startswith(_TARGET_PROCESS_WITNESS_MARKER)
+4199 +     ]
+4200 |     if len(lines) != 1 or not lines[0].isascii() or len(lines[0]) > _TARGET_PROCESS_WITNESS_LIMIT:
+--------------------------------------------------------------------------------
+4206 |     if type(value) is not dict or set(value) != {
+     -         "format", "state", "boot_id", "self_pid", "read_mono_ns", "namespaces", "ancestry"
+4207 +         "format",
+4208 +         "state",
+4209 +         "boot_id",
+4210 +         "self_pid",
+4211 +         "read_mono_ns",
+4212 +         "namespaces",
+4213 +         "ancestry",
+4214 |     }:
+4215 |         raise InfraError("target process witness fields differ")
+4216 |     rows = value["ancestry"]
+     -     if (value["format"] != "linux-gate.target-process-witness.v1"
+     -             or value["state"] != "OBSERVED_COMPLETE_ANCESTRY_RECHECKED"
+     -             or type(value["boot_id"]) is not str
+     -             or re.fullmatch(r"[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}", value["boot_id"]) is None
+     -             or type(value["self_pid"]) is not int or value["self_pid"] < 1
+     -             or type(value["read_mono_ns"]) is not int or value["read_mono_ns"] < 1
+     -             or not _target_process_witness_namespaces(value["namespaces"])
+     -             or type(rows) is not list or not 1 <= len(rows) <= _TARGET_PROCESS_WITNESS_ANCESTOR_LIMIT
+     -             or not all(_target_process_witness_row(row) for row in rows)):
+4217 +     if (
+4218 +         value["format"] != "linux-gate.target-process-witness.v1"
+4219 +         or value["state"] != "OBSERVED_COMPLETE_ANCESTRY_RECHECKED"
+4220 +         or type(value["boot_id"]) is not str
+4221 +         or re.fullmatch(r"[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}", value["boot_id"]) is None
+4222 +         or type(value["self_pid"]) is not int
+4223 +         or value["self_pid"] < 1
+4224 +         or type(value["read_mono_ns"]) is not int
+4225 +         or value["read_mono_ns"] < 1
+4226 +         or not _target_process_witness_namespaces(value["namespaces"])
+4227 +         or type(rows) is not list
+4228 +         or not 1 <= len(rows) <= _TARGET_PROCESS_WITNESS_ANCESTOR_LIMIT
+4229 +         or not all(_target_process_witness_row(row) for row in rows)
+4230 +     ):
+4231 |         raise InfraError("target process witness metadata is not complete")
+     -     if (rows[0]["pid"] != value["self_pid"] or rows[0]["uid"] != [0, 0, 0, 0]
+     -             or rows[-1]["pid"] != 1 or rows[-1]["ppid"] != 0
+     -             or len({row["pid"] for row in rows}) != len(rows)
+     -             or any(row["ppid"] != following["pid"]
+     -                    for row, following in itertools.pairwise(rows))):
+4232 +     if (
+4233 +         rows[0]["pid"] != value["self_pid"]
+4234 +         or rows[0]["uid"] != [0, 0, 0, 0]
+4235 +         or rows[-1]["pid"] != 1
+4236 +         or rows[-1]["ppid"] != 0
+4237 +         or len({row["pid"] for row in rows}) != len(rows)
+4238 +         or any(row["ppid"] != following["pid"] for row, following in itertools.pairwise(rows))
+4239 +     ):
+4240 |         raise InfraError("target process witness ancestry is not the checked Root lifetime")
+     |
+
+unformatted: File would be reformatted
+   --> tests\unit\scaffold\test_linux_gate_router.py:463:10
+    |
+462 |     rows = [
+    -         {"pid": 17, "ppid": 1, "pgid": 17, "session": 17, "start_ticks": 2,
+    -          "uid": [0, 0, 0, 0], "gid": [0, 0, 0, 0]},
+    -         {"pid": 1, "ppid": 0, "pgid": 1, "session": 1, "start_ticks": 1,
+    -          "uid": [0, 0, 0, 0], "gid": [0, 0, 0, 0]},
+463 +         {
+464 +             "pid": 17,
+465 +             "ppid": 1,
+466 +             "pgid": 17,
+467 +             "session": 17,
+468 +             "start_ticks": 2,
+469 +             "uid": [0, 0, 0, 0],
+470 +             "gid": [0, 0, 0, 0],
+471 +         },
+472 +         {
+473 +             "pid": 1,
+474 +             "ppid": 0,
+475 +             "pgid": 1,
+476 +             "session": 1,
+477 +             "start_ticks": 1,
+478 +             "uid": [0, 0, 0, 0],
+479 +             "gid": [0, 0, 0, 0],
+480 +         },
+481 |     ]
+    -     return {"format": "linux-gate.target-process-witness.v1",
+    -             "state": "OBSERVED_COMPLETE_ANCESTRY_RECHECKED",
+    -             "boot_id": "00000000-0000-0000-0000-000000000000",
+    -             "self_pid": 17, "read_mono_ns": 1,
+    -             "namespaces": {name: {"dev": 4, "ino": 1} for name in ("mnt", "pid", "user")},
+    -             "ancestry": rows}
+482 +     return {
+483 +         "format": "linux-gate.target-process-witness.v1",
+484 +         "state": "OBSERVED_COMPLETE_ANCESTRY_RECHECKED",
+485 +         "boot_id": "00000000-0000-0000-0000-000000000000",
+486 +         "self_pid": 17,
+487 +         "read_mono_ns": 1,
+488 +         "namespaces": {name: {"dev": 4, "ino": 1} for name in ("mnt", "pid", "user")},
+489 +         "ancestry": rows,
+490 +     }
+491 |
+--------------------------------------------------------------------------------
+515 |
+    - def test_target_process_witness_uses_same_single_check_and_original_validation(tmp_path: Path) -> None:
+516 + def test_target_process_witness_uses_same_single_check_and_original_validation(
+517 +     tmp_path: Path,
+518 + ) -> None:
+519 |     calls: list[tuple[Sequence[str], int]] = []
+--------------------------------------------------------------------------------
+528 |
+    -     assert gate.check_target(RouterLink(TARGET, "ssh", "scp", runner), tmp_path,
+    -                              process_witness=True) == value
+529 +     assert (
+530 +         gate.check_target(RouterLink(TARGET, "ssh", "scp", runner), tmp_path, process_witness=True)
+531 +         == value
+532 +     )
+533 |     assert len(calls) == 1 and calls[0][1] == 120
+--------------------------------------------------------------------------------
+545 |     ("code", "answer"),
+    -     [(255, TEST_CONTAINER), (0, f"{gate.TARGET_MARKER}trader-vps 0\n"),
+    -      (0, f"{gate.TARGET_MARKER}trader-test 1000\n"),
+    -      (0, f"{gate.TARGET_MARKER}trader-test 0 /data/tape\n")],
+546 +     [
+547 +         (255, TEST_CONTAINER),
+548 +         (0, f"{gate.TARGET_MARKER}trader-vps 0\n"),
+549 +         (0, f"{gate.TARGET_MARKER}trader-test 1000\n"),
+550 +         (0, f"{gate.TARGET_MARKER}trader-test 0 /data/tape\n"),
+551 +     ],
+552 | )
+553 | def test_target_negative_validation_cannot_be_overridden_by_process_witness(
+    -     tmp_path: Path, code: int, answer: str,
+554 +     tmp_path: Path,
+555 +     code: int,
+556 +     answer: str,
+557 | ) -> None:
+--------------------------------------------------------------------------------
+590 |     duplicate_key = valid.replace('"self_pid": 17', '"self_pid": 17, "self_pid": 17')
+    -     for text in ("", valid + valid, duplicate_key,
+    -                  gate._TARGET_PROCESS_WITNESS_MARKER + "x" * 65537):
+591 +     for text in (
+592 +         "",
+593 +         valid + valid,
+594 +         duplicate_key,
+595 +         gate._TARGET_PROCESS_WITNESS_MARKER + "x" * 65537,
+596 +     ):
+597 |         with pytest.raises(gate.InfraError):
+--------------------------------------------------------------------------------
+618 |     )
+    -     done = run_bounded([sys.executable, "-I", "-S", "-B", "-c", script], cwd=PROJECT_ROOT,
+    -                        env=None, timeout_s=FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
+619 +     done = run_bounded(
+620 +         [sys.executable, "-I", "-S", "-B", "-c", script],
+621 +         cwd=PROJECT_ROOT,
+622 +         env=None,
+623 +         timeout_s=FUNCTIONAL_JOURNAL_WAIT_MS / 1000,
+624 +     )
+625 |     assert done.returncode == 0, done.stderr
+--------------------------------------------------------------------------------
+632 |     assert len({row["pid"] for row in rows}) == len(rows)
+    -     assert value["boot_id"] == Path("/proc/sys/kernel/random/boot_id").read_text(
+    -         encoding="utf-8"
+    -     ).strip()
+633 +     assert (
+634 +         value["boot_id"]
+635 +         == Path("/proc/sys/kernel/random/boot_id").read_text(encoding="utf-8").strip()
+636 +     )
+637 |     for name, identity in value["namespaces"].items():
+638 |         real = os.stat("/proc/self/ns/" + name)
+639 |         assert identity == {"dev": real.st_dev, "ino": real.st_ino}
+    -     assert set(value) == {"format", "state", "boot_id", "self_pid", "read_mono_ns",
+    -                           "namespaces", "ancestry"}
+640 +     assert set(value) == {
+641 +         "format",
+642 +         "state",
+643 +         "boot_id",
+644 +         "self_pid",
+645 +         "read_mono_ns",
+646 +         "namespaces",
+647 +         "ancestry",
+648 +     }
+649 |
+--------------------------------------------------------------------------------
+724 |     )
+    -     done = run_bounded([sys.executable, "-I", "-S", "-B", "-c", script], cwd=PROJECT_ROOT,
+    -                        env=None, timeout_s=FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
+725 +     done = run_bounded(
+726 +         [sys.executable, "-I", "-S", "-B", "-c", script],
+727 +         cwd=PROJECT_ROOT,
+728 +         env=None,
+729 +         timeout_s=FUNCTIONAL_JOURNAL_WAIT_MS / 1000,
+730 +     )
+731 |     assert done.returncode == 0, done.stderr
+    |
+
+2 files would be reformatted

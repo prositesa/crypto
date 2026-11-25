@@ -1,0 +1,154 @@
+{
+  "results": [
+    {
+      "label": "DIAG-P5-QUERYDIFF-196250-B",
+      "exit": 1,
+      "summary": {
+        "label": "DIAG-P5-QUERYDIFF-196250-B",
+        "head": "19625064b8875e5b2e80fdce07e5a45374261770",
+        "verdict": "RED",
+        "findings": [
+          "step pytest-B failed with exit 1",
+          "step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+          "failed: tests/unit/service/test_native_paper_fill_protection.py::test_delayed_fill_reaches_durable_cover_or_flat"
+        ],
+        "started_utc": "2026-11-25T09:52:28.412410+00:00",
+        "machine": "x86_64",
+        "python": "3.14.8",
+        "max_rss_kib": 347904,
+        "steps": {
+          "snapshot": {
+            "exit": 0,
+            "seconds": 78.4,
+            "tail": "{\"files\": 2700, \"directories\": 205, \"skipped\": 0}",
+            "files": 2700,
+            "directories": 205,
+            "skipped": 0
+          },
+          "install": {
+            "exit": 0,
+            "seconds": 2.2,
+            "tail": ""
+          },
+          "pytest-B": {
+            "exit": 1,
+            "seconds": 29.7,
+            "tail": "",
+            "report": {
+              "exit_status": 1,
+              "outcomes": {
+                "failed": 1
+              },
+              "deselected": 0,
+              "failures": [
+                {
+                  "id": "tests/unit/service/test_native_paper_fill_protection.py::test_delayed_fill_reaches_durable_cover_or_flat",
+                  "kind": "failed",
+                  "fingerprint": "9161dd884ba81564bb2d62ff3bcee688a441d9688705618e5d292c62abafcd91",
+                  "lines": [
+                    "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_PRIMARY_STAGE_PHYSICAL_OR_FAILURE_DEBT",
+                    "E   trader.sys.service.paper_financial_source.NativePaperPrimaryOutcomeUnknownError: PAPER_PRIMARY_QUERY_OUTCOME_UNKNOWN",
+                    "E   PAPER_PRIMARY_DELIVERY_QUERY_RETIREMENT: NativePaperFinancialUnavailableError",
+                    "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_PRIMARY_STAGE_PHYSICAL_OR_FAILURE_DEBT",
+                    "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_PRIMARY_STAGE_PHYSICAL_OR_FAILURE_DEBT",
+                    "E   RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED",
+                    "E   trader.store.audit_db.AuditIntegrityError: PAPER_PRIMARY_QUERY_WHOLE_RESULT_CHANGED"
+                  ]
+                }
+              ],
+              "skips": {},
+              "skip_ids": {}
+            }
+          }
+        }
+      },
+      "archive": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P5-QUERYDIFF-196250-B.zip",
+        "sha256": "d3ed2e1a0a179882bbc79fe3c29af86a067d0bc7d5e43f1f544d99a454103a44"
+      },
+      "cleanup": {
+        "removed": true,
+        "terminal_exit": 1,
+        "target": "x86",
+        "qualified": false
+      }
+    },
+    {
+      "label": "DIAG-P5-QUERYDIFF-196250-CLOSE",
+      "exit": 0,
+      "summary": {
+        "label": "DIAG-P5-QUERYDIFF-196250-CLOSE",
+        "head": "19625064b8875e5b2e80fdce07e5a45374261770",
+        "verdict": "GREEN",
+        "findings": [],
+        "started_utc": "2026-11-25T09:52:46.230227+00:00",
+        "machine": "x86_64",
+        "python": "3.14.8",
+        "max_rss_kib": 302224,
+        "steps": {
+          "snapshot": {
+            "exit": 0,
+            "seconds": 73.8,
+            "tail": "{\"files\": 2700, \"directories\": 205, \"skipped\": 0}",
+            "files": 2700,
+            "directories": 205,
+            "skipped": 0
+          },
+          "install": {
+            "exit": 0,
+            "seconds": 1.8,
+            "tail": ""
+          },
+          "pytest-B": {
+            "exit": 0,
+            "seconds": 28.2,
+            "tail": "",
+            "report": {
+              "exit_status": 0,
+              "outcomes": {
+                "passed": 1
+              },
+              "deselected": 0,
+              "failures": [],
+              "skips": {},
+              "skip_ids": {}
+            }
+          }
+        }
+      },
+      "archive": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P5-QUERYDIFF-196250-CLOSE.zip",
+        "sha256": "1c3517950be79b4d8d493944973ea3368574c0c9dc5fdbae386a839ad59ca9bc"
+      },
+      "cleanup": {
+        "removed": true,
+        "terminal_exit": 0,
+        "target": "x86",
+        "qualified": false
+      }
+    }
+  ],
+  "actual_query_difference": {
+    "actual_sha256": "96649b9a47a53d4e627bc66f8fda32d8e1ae12d9c3de6e91807abae35c049f3c",
+    "comparison_node_cap": 64,
+    "difference_cap": 16,
+    "differences": [
+      {
+        "actual": "82759.9",
+        "expected": "82759.90",
+        "path": "$.snapshot.average_price"
+      }
+    ],
+    "expected_sha256": "1f34cdeaec2b72ed9f158bf4ddd711aeee5037b8e39d4284c00d06821d83d728",
+    "failures_seen": 1,
+    "frame_visit_cap": 4,
+    "nodes_visited": 31,
+    "observer_overhead": "NOT_ISOLATED",
+    "pending_nodes": 0,
+    "qualification": false,
+    "references_cleared": true,
+    "snapshot_cap": 1,
+    "snapshot_drops": 0,
+    "status": "COMPLETE"
+  }
+}

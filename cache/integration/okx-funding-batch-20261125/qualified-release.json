@@ -1,0 +1,66 @@
+{
+  "format": 1,
+  "status": "ALL4_GREEN_SOURCE_REVIEW_CLOSED_AND_MERGED",
+  "qualified_head": "4344ad828cddda6e42608fc4c7492efad494cfdf",
+  "merged_commit": "06c8843f86eea5faaaa8defa3f8185dd6c1112e4",
+  "qualifications": [
+    ".cache/integration/qualifications/QUAL-OKX-4344AD-X86-A/result.json",
+    ".cache/integration/qualifications/QUAL-OKX-4344AD-X86-B/result.json",
+    ".cache/integration/qualifications/QUAL-OKX-4344AD-NATIVE-A/result.json",
+    ".cache/integration/qualifications/QUAL-OKX-4344AD-NATIVE-B/result.json"
+  ],
+  "review": {
+    "path": ".cache/integration/okx-funding-batch-20261125/review-4344ad8.json",
+    "sha256": "078f99f0a3b755b7309d823eb103a9260abbdb90bcf20ae5ace87b9bce478867"
+  },
+  "files": [
+    {
+      "path": "scripts/public_market_recorder.py",
+      "sha256": "bea22ca037cbc1d718bfb80507e4b8f8497bc9f6f8f0c056eb7483d3183397ba"
+    },
+    {
+      "path": "scripts/public_market_history.py",
+      "sha256": "4207e1d5f1d0d606fbd5ac1286c2911ab41fcdc88856ff4de24a2ad49384b1af"
+    },
+    {
+      "path": "scripts/public_market_reconcile.py",
+      "sha256": "b2eaacfd6747257c1c9a9d33990d17f355d657cbe43011ba1f510270a0cd6f1d"
+    },
+    {
+      "path": "scripts/public_deribit_recorder.py",
+      "sha256": "349ca73426d3959dadbb1308943a66d7c8a6db2ddd4a1b2f9a5c22d3353193ca"
+    },
+    {
+      "path": "scripts/public_liquidation_recorder.py",
+      "sha256": "2663b32d4476a3b01b728ad5cd3aa65570ec68e5832be930d06bf9f9d8a62c63"
+    },
+    {
+      "path": "deploy/router/start-public-market.sh",
+      "sha256": "85900a6ca17a9241f3436900192f5646a4ed0b3628e624c04aed1c7328f9a9cc"
+    },
+    {
+      "path": "deploy/router/start-recorder.sh",
+      "sha256": "41ab3f4830d4d18474cab45cdb9cc169c998ead2c15d3f02bee3f3817d64950b"
+    },
+    {
+      "path": ".cache/integration/public-market-20261124/pinned-market-symbols.json",
+      "sha256": "2f1619213f68929562259cf6fda644d6844b9cea289bf75f596a72e30d219120"
+    },
+    {
+      "path": ".cache/integration/public-market-20261124/DIAG-PUBLIC-PLAN-a755/aggTrades-plan.json",
+      "sha256": "112ec8c62d2436410a4711fe983d6c9ae66fcbd7a488473cb2f226265009f2c5"
+    },
+    {
+      "path": "deploy/router/tape_recorder.py",
+      "sha256": "047530bbe3e5764120ac1c31f3d379ffed1cf2f40c8ce1d779c80d43e9d5fc65"
+    },
+    {
+      "path": "deploy/router/restart_tape_recorder.py",
+      "sha256": "6e6cd76abae781222dbb9e011f61652b1bd0f9a916573bbff8ab9044dbd85434"
+    },
+    {
+      "path": "deploy/router/venues.py",
+      "sha256": "956880684144cd7294a88d22c4cb163d503a843bbd702b3f637b7abdb6a8afc0"
+    }
+  ]
+}

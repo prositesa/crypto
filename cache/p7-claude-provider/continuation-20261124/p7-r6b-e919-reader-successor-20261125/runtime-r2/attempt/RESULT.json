@@ -1,0 +1,252 @@
+{
+ "label": "DIAG-P7-R6B-READER-E9193B3-X86-R2-20261125",
+ "head": "e9193b3aa05e3ac92cb2c5996b29f3cded987c67",
+ "tree": "c08ab20cdc1a8afe336ac069735cddf2f414b6b2",
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "runtime_count_authorized": 1,
+ "reader_sha256": "eae763eb1c8cb076b240be541f6608d8fb062f22e273e57be11b505e5fd05739",
+ "fixture_sha256": "f637e5ae3515ec0e52441c43bfe0611d5f5c63a23bbc2934c97aac9b4ab3773f",
+ "sealed_manifest_sha256": "13ff2434c59058e6a38eba5a49f10736b3c9941fa047b41c901d3026cc09b0f0",
+ "frozen": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P7-R6B-READER-E9193B3-X86-R2-20261125",
+ "status": "DIAG_GREEN",
+ "launched": true,
+ "worktree_removed": false,
+ "network": false,
+ "current_B_requiredA_HYG": "MISSING_NOT_READY",
+ "phase_acceptance": false,
+ "source_product_edits": false,
+ "no_alternative_or_replay": true,
+ "active_local_docker_metadata_before": [],
+ "original_workflow_pins": {
+  "_wf/claude-85437152/qualify.py": "50c090b87961a9316973973c723ccec509547ec99db4bb364457ba24c5ad6144",
+  "_wf/claude-85437152/run_with_receipt.py": "379f315c7b9e48f7474166dace0b93d35c2c16c32ac22312f81b2e899151aec0"
+ },
+ "config_source_sha256": "02bddcca7694300816f8cf8e2c46b48908ad34c3ecdc8db3a4a392c4ac0c9314",
+ "config_location": "/work/pyproject.toml",
+ "config_snapshot_contract": "original snapshot copies pyproject.toml raw bytes from exact e919 /src to /work; no config edit",
+ "payload_argv_only_addition": [
+  "-c",
+  "/work/pyproject.toml"
+ ],
+ "first_RED_official_archive_sha256": "37973a7675b5f2c82fc8eea03ef75c2cccbc78d6dc8aa305c6e7fbda92d8d5c9",
+ "first_RED_delivery_sha256": "968b574fe77c0da0f9dce3b7510084cf50982fdbaad4977113181165c327f419",
+ "before": {
+  "utc": "2026-11-25T10:07:18Z",
+  "head": "e9193b3aa05e3ac92cb2c5996b29f3cded987c67",
+  "tree": "c08ab20cdc1a8afe336ac069735cddf2f414b6b2",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2890,
+  "tracked_index_sha256": "0f3c98996f54b4ea7675a0695a3683f7373de448a9e14c540448e02a88fcf719"
+ },
+ "copied_input_pins": [
+  {
+   "path": "__init__.py",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "bytes": 0,
+   "frozen_relative": ".cache/p7-r6b-reader/__init__.py"
+  },
+  {
+   "path": "run_approved_native.py",
+   "sha256": "eae763eb1c8cb076b240be541f6608d8fb062f22e273e57be11b505e5fd05739",
+   "bytes": 46186,
+   "frozen_relative": ".cache/p7-r6b-reader/run_approved_native.py"
+  },
+  {
+   "path": "fixtures/__init__.py",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "bytes": 0,
+   "frozen_relative": ".cache/p7-r6b-reader/fixtures/__init__.py"
+  },
+  {
+   "path": "fixtures/test_reader_contract.py",
+   "sha256": "f637e5ae3515ec0e52441c43bfe0611d5f5c63a23bbc2934c97aac9b4ab3773f",
+   "bytes": 12385,
+   "frozen_relative": ".cache/p7-r6b-reader/fixtures/test_reader_contract.py"
+  },
+  {
+   "path": "fixtures/data/CURRENT_INPUT_DELTA.json",
+   "sha256": "eff924b505ab547a23cf7988bd3323272ad05326b2653d63607e7e0558f63c8a",
+   "bytes": 2681,
+   "frozen_relative": ".cache/p7-r6b-reader/fixtures/data/CURRENT_INPUT_DELTA.json"
+  },
+  {
+   "path": "fixtures/data/cbb-original.zip",
+   "sha256": "c7f695e7ab12f38d63572182d2fa9b3cdc0f1852fb7790765af421dd6c7d9910",
+   "bytes": 6914,
+   "frozen_relative": ".cache/p7-r6b-reader/fixtures/data/cbb-original.zip"
+  },
+  {
+   "path": "fixtures/data/cbb-result.json",
+   "sha256": "d07b76fdb1fd2393aefc9cf8b9105706de5d25e3a65cf0575ab69b97124e2702",
+   "bytes": 1674,
+   "frozen_relative": ".cache/p7-r6b-reader/fixtures/data/cbb-result.json"
+  },
+  {
+   "path": "fixtures/data/device-review.json",
+   "sha256": "41584d4a3cb944370315a9b5bcb824a72a95f1caa8375eeefd98cb6768b8356b",
+   "bytes": 11804,
+   "frozen_relative": ".cache/p7-r6b-reader/fixtures/data/device-review.json"
+  },
+  {
+   "path": "fixtures/data/e919-source-delivery.json",
+   "sha256": "76284e8896808e79543ab482fa3b25cd20ab3c8a92e2deaf13929a9d2c9f2eb8",
+   "bytes": 3871,
+   "frozen_relative": ".cache/p7-r6b-reader/fixtures/data/e919-source-delivery.json"
+  },
+  {
+   "path": "fixtures/data/host_import-review.json",
+   "sha256": "d237295e5aa33ce9e69f9ea8bc7c0c42c04b07c6aca144dbabe573546b8c9401",
+   "bytes": 6576,
+   "frozen_relative": ".cache/p7-r6b-reader/fixtures/data/host_import-review.json"
+  },
+  {
+   "path": "fixtures/data/original_receipt_tool.py",
+   "sha256": "379f315c7b9e48f7474166dace0b93d35c2c16c32ac22312f81b2e899151aec0",
+   "bytes": 13553,
+   "frozen_relative": ".cache/p7-r6b-reader/fixtures/data/original_receipt_tool.py"
+  },
+  {
+   "path": "fixtures/data/published-858.json",
+   "sha256": "85860e4da35a17abff45a3796133b8e802f0545482200f9d53d1313f00ab973b",
+   "bytes": 11402,
+   "frozen_relative": ".cache/p7-r6b-reader/fixtures/data/published-858.json"
+  },
+  {
+   "path": "fixtures/data/source3-review.json",
+   "sha256": "6485d4432b76645c1bfb3169bbbd5eeaec224a39a40334068eebf51d07fbcc84",
+   "bytes": 8616,
+   "frozen_relative": ".cache/p7-r6b-reader/fixtures/data/source3-review.json"
+  },
+  {
+   "path": "fixtures/data/source7-review.json",
+   "sha256": "91529f2474eb3269b1242ed55f3d2461205eb5bb19283aaaafb90d876b0e8bea",
+   "bytes": 8881,
+   "frozen_relative": ".cache/p7-r6b-reader/fixtures/data/source7-review.json"
+  }
+ ],
+ "command": [
+  "C:\\Python314\\python.exe",
+  "-I",
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "DIAG-P7-R6B-READER-E9193B3-X86-R2-20261125",
+  "--",
+  "-c",
+  "/work/pyproject.toml",
+  "/src/.cache/p7-r6b-reader/fixtures/test_reader_contract.py"
+ ],
+ "original_pytest_spec_network": false,
+ "gate_sha256": "133d7f7dafd29374e51dd48941449ae5c1f112a6a832c2e9aedb75d275cc6702",
+ "wall_seconds": 114.89272620016709,
+ "receipt": {
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P7-R6B-READER-E9193B3-X86-R2-20261125",
+  "label": "DIAG-P7-R6B-READER-E9193B3-X86-R2-20261125",
+  "command": [
+   "scripts/linux_gate.py",
+   "pytest",
+   "--leg",
+   "B",
+   "--label",
+   "DIAG-P7-R6B-READER-E9193B3-X86-R2-20261125",
+   "--",
+   "-c",
+   "/work/pyproject.toml",
+   "/src/.cache/p7-r6b-reader/fixtures/test_reader_contract.py"
+  ],
+  "before": {
+   "utc": "2026-11-25T10:07:20Z",
+   "head": "e9193b3aa05e3ac92cb2c5996b29f3cded987c67",
+   "tree": "c08ab20cdc1a8afe336ac069735cddf2f414b6b2",
+   "detached": true,
+   "status_porcelain": [],
+   "tracked_files": 2890,
+   "tracked_index_sha256": "0f3c98996f54b4ea7675a0695a3683f7373de448a9e14c540448e02a88fcf719"
+  },
+  "after": {
+   "utc": "2026-11-25T10:09:13Z",
+   "head": "e9193b3aa05e3ac92cb2c5996b29f3cded987c67",
+   "tree": "c08ab20cdc1a8afe336ac069735cddf2f414b6b2",
+   "detached": true,
+   "status_porcelain": [],
+   "tracked_files": 2890,
+   "tracked_index_sha256": "0f3c98996f54b4ea7675a0695a3683f7373de448a9e14c540448e02a88fcf719"
+  },
+  "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+  "state": "TERMINAL",
+  "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+  "exit": 0,
+  "result_lines": [
+   "GREEN DIAG-P7-R6B-READER-E9193B3-X86-R2-20261125: pytest-B"
+  ],
+  "worktree_lock": "locked",
+  "child_pid": 84492
+ },
+ "receipt_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\DIAG-P7-R6B-READER-E9193B3-X86-R2-20261125.json",
+ "exit": 0,
+ "summary_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P7-R6B-READER-E9193B3-X86-R2-20261125\\.cache\\linux-gate\\DIAG-P7-R6B-READER-E9193B3-X86-R2-20261125\\run-0001\\summary.json",
+ "summary": {
+  "label": "DIAG-P7-R6B-READER-E9193B3-X86-R2-20261125",
+  "head": "e9193b3aa05e3ac92cb2c5996b29f3cded987c67",
+  "verdict": "GREEN",
+  "findings": [],
+  "started_utc": "2026-11-25T10:07:39.329065+00:00",
+  "machine": "x86_64",
+  "python": "3.14.8",
+  "max_rss_kib": 72320,
+  "steps": {
+   "snapshot": {
+    "exit": 0,
+    "seconds": 86.5,
+    "tail": "{\"files\": 2891, \"directories\": 213, \"skipped\": 0}",
+    "files": 2891,
+    "directories": 213,
+    "skipped": 0
+   },
+   "install": {
+    "exit": 0,
+    "seconds": 2.3,
+    "tail": ""
+   },
+   "pytest-B": {
+    "exit": 0,
+    "seconds": 5.4,
+    "tail": "",
+    "report": {
+     "exit_status": 0,
+     "outcomes": {
+      "passed": 34
+     },
+     "deselected": 0,
+     "failures": [],
+     "skips": {},
+     "skip_ids": {}
+    }
+   }
+  }
+ },
+ "pytest_report": {
+  "exit_status": 0,
+  "outcomes": {
+   "passed": 34
+  },
+  "deselected": 0,
+  "failures": [],
+  "skips": {},
+  "skip_ids": {}
+ },
+ "after": {
+  "utc": "2026-11-25T10:09:14Z",
+  "head": "e9193b3aa05e3ac92cb2c5996b29f3cded987c67",
+  "tree": "c08ab20cdc1a8afe336ac069735cddf2f414b6b2",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2890,
+  "tracked_index_sha256": "0f3c98996f54b4ea7675a0695a3683f7373de448a9e14c540448e02a88fcf719"
+ },
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "copied_inputs_held_after": true
+}

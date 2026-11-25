@@ -1,0 +1,242 @@
+bad-quotes-multiline-string: [*] Single quote multiline found but double quotes preferred
+    --> scripts\linux_gate.py:3958:41
+     |
+3956 |   _TARGET_PROCESS_WITNESS_MARKER: Final = "LINUX-GATE-TARGET-PROCESS "
+3957 |   _TARGET_PROCESS_WITNESS_LIMIT: Final = 65536
+3958 |   _TARGET_PROCESS_WITNESS_SOURCE: Final = r'''
+     |  _________________________________________^
+3959 | | import json, os, re, select, stat, sys, time
+3960 | |
+3961 | | DIRECTORY = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC
+3962 | | LIMIT = 4096
+3963 | | STATUS_LIMIT = 65536
+3964 | | ANCESTOR_LIMIT = 64
+3965 | |
+3966 | | class WitnessRefused(ValueError):
+3967 | |     pass
+3968 | |
+3969 | | def require(ok, reason):
+3970 | |     if not ok:
+3971 | |         raise WitnessRefused(reason)
+3972 | |
+3973 | | def close_all(descriptors, primary):
+3974 | |     failures = []
+3975 | |     for descriptor in reversed(descriptors):
+3976 | |         try:
+3977 | |             os.close(descriptor)
+3978 | |         except OSError as error:
+3979 | |             failures.append(error)
+3980 | |     if failures:
+3981 | |         if primary is not None:
+3982 | |             prior = primary.__cause__
+3983 | |             raise primary from BaseExceptionGroup(
+3984 | |                 "target witness descriptor retirement", ([prior] if prior else []) + failures)
+3985 | |         raise BaseExceptionGroup("target witness descriptor retirement", failures)
+3986 | |
+3987 | | def active(timer):
+3988 | |     require(not select.select([timer], [], [], 0)[0], "TARGET_WITNESS_DEADLINE")
+3989 | |
+3990 | | def numbers(raw):
+3991 | |     end = raw.rfind(b")")
+3992 | |     require(end > 0 and len(raw) <= LIMIT, "TARGET_WITNESS_PROC_STAT")
+3993 | |     tail = raw[end + 1:].split()
+3994 | |     require(len(tail) >= 20, "TARGET_WITNESS_PROC_STAT")
+3995 | |     return {"pid": int(raw.split(b" ", 1)[0]), "ppid": int(tail[1]),
+3996 | |             "pgid": int(tail[2]), "session": int(tail[3]), "start_ticks": int(tail[19])}
+3997 | |
+3998 | | def pidfd_number(pidfd, timer):
+3999 | |     active(timer)
+4000 | |     fd = os.open(f"/proc/self/fdinfo/{pidfd}", os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC)
+4001 | |     try:
+4002 | |         raw = os.read(fd, LIMIT + 1)
+4003 | |         require(len(raw) <= LIMIT, "TARGET_WITNESS_PIDFD_INFO")
+4004 | |         rows = [line.partition(b":")[2].strip() for line in raw.splitlines()
+4005 | |                 if line.startswith(b"Pid:")]
+4006 | |         require(len(rows) == 1, "TARGET_WITNESS_PIDFD_INFO")
+4007 | |         return int(rows[0])
+4008 | |     finally:
+4009 | |         close_all([fd], sys.exception())
+4010 | |
+4011 | | def process_from_held(pid, pidfd, directory, timer):
+4012 | |     active(timer)
+4013 | |     require(not select.select([pidfd], [], [], 0)[0] and pidfd_number(pidfd, timer) == pid,
+4014 | |             "TARGET_WITNESS_PROCESS_ENDED")
+4015 | |     fd = os.open("stat", os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC, dir_fd=directory)
+4016 | |     try:
+4017 | |         before = numbers(os.read(fd, LIMIT + 1))
+4018 | |     finally:
+4019 | |         close_all([fd], sys.exception())
+4020 | |     active(timer)
+4021 | |     fd = os.open("status", os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC, dir_fd=directory)
+4022 | |     try:
+4023 | |         raw = os.read(fd, STATUS_LIMIT + 1)
+4024 | |         require(len(raw) <= STATUS_LIMIT, "TARGET_WITNESS_STATUS_LIMIT")
+4025 | |     finally:
+4026 | |         close_all([fd], sys.exception())
+4027 | |     credentials = {}
+4028 | |     for line in raw.splitlines():
+4029 | |         key, separator, value = line.partition(b":")
+4030 | |         if key in {b"Uid", b"Gid"}:
+4031 | |             require(separator and key not in credentials, "TARGET_WITNESS_CREDENTIALS")
+4032 | |             values = [int(word) for word in value.split()]
+4033 | |             require(len(values) == 4 and all(value >= 0 for value in values),
+4034 | |                     "TARGET_WITNESS_CREDENTIALS")
+4035 | |             credentials[key] = values
+4036 | |     require(set(credentials) == {b"Uid", b"Gid"}, "TARGET_WITNESS_CREDENTIALS")
+4037 | |     fd = os.open("stat", os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC, dir_fd=directory)
+4038 | |     try:
+4039 | |         after = numbers(os.read(fd, LIMIT + 1))
+4040 | |     finally:
+4041 | |         close_all([fd], sys.exception())
+4042 | |     active(timer)
+4043 | |     require(before == after and before["pid"] == pid
+4044 | |             and not select.select([pidfd], [], [], 0)[0] and pidfd_number(pidfd, timer) == pid,
+4045 | |             "TARGET_WITNESS_PROCESS_CHANGED")
+4046 | |     return {**before, "uid": credentials[b"Uid"], "gid": credentials[b"Gid"]}
+4047 | |
+4048 | | def boot_id(timer):
+4049 | |     active(timer)
+4050 | |     fd = os.open("/proc/sys/kernel/random/boot_id", os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC)
+4051 | |     try:
+4052 | |         raw = os.read(fd, 129)
+4053 | |         value = raw.decode("ascii").strip()
+4054 | |         require(re.fullmatch(r"[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}", value),
+4055 | |                 "TARGET_WITNESS_BOOT")
+4056 | |         return value
+4057 | |     finally:
+4058 | |         close_all([fd], sys.exception())
+4059 | |
+4060 | | def namespace_snapshot(directory, opened, timer):
+4061 | |     active(timer)
+4062 | |     parent = os.open("ns", DIRECTORY, dir_fd=directory)
+4063 | |     opened.append(parent)
+4064 | |     view, held = {}, []
+4065 | |     for name in ("mnt", "pid", "user"):
+4066 | |         active(timer)
+4067 | |         fd = os.open(name, os.O_RDONLY | os.O_CLOEXEC, dir_fd=parent)
+4068 | |         opened.append(fd)
+4069 | |         meta = os.fstat(fd)
+4070 | |         named = os.stat(name, dir_fd=parent)
+4071 | |         require(stat.S_ISREG(meta.st_mode) and meta.st_ino > 0
+4072 | |                 and (meta.st_dev, meta.st_ino) == (named.st_dev, named.st_ino),
+4073 | |                 "TARGET_WITNESS_NAMESPACE")
+4074 | |         view[name] = {"dev": meta.st_dev, "ino": meta.st_ino}
+4075 | |         held.append((parent, name, fd))
+4076 | |     return view, held
+4077 | |
+4078 | | def capture():
+4079 | |     opened, samples = [], []
+4080 | |     try:
+4081 | |         timer = os.timerfd_create(time.CLOCK_MONOTONIC, flags=os.TFD_CLOEXEC | os.TFD_NONBLOCK)
+4082 | |         opened.append(timer)
+4083 | |         os.timerfd_settime_ns(timer, initial=2_000_000_000, interval=0)
+4084 | |         boot = boot_id(timer)
+4085 | |         self_pid, current = os.getpid(), os.getpid()
+4086 | |         seen = set()
+4087 | |         for _ in range(ANCESTOR_LIMIT):
+4088 | |             active(timer)
+4089 | |             require(current >= 1 and current not in seen, "TARGET_WITNESS_ANCESTRY")
+4090 | |             seen.add(current)
+4091 | |             pidfd = os.pidfd_open(current)
+4092 | |             opened.append(pidfd)
+4093 | |             directory = os.open(f"/proc/{current}", DIRECTORY)
+4094 | |             opened.append(directory)
+4095 | |             row = process_from_held(current, pidfd, directory, timer)
+4096 | |             samples.append((current, pidfd, directory, row))
+4097 | |             if current == 1:
+4098 | |                 break
+4099 | |             current = row["ppid"]
+4100 | |         require(samples[-1][0] == 1, "TARGET_WITNESS_ANCESTOR_LIMIT")
+4101 | |         namespaces, held = namespace_snapshot(samples[0][2], opened, timer)
+4102 | |         for pid, pidfd, directory, before in samples:
+4103 | |             active(timer)
+4104 | |             require(process_from_held(pid, pidfd, directory, timer) == before,
+4105 | |                     "TARGET_WITNESS_ANCESTRY_CHANGED")
+4106 | |         for parent, name, fd in held:
+4107 | |             active(timer)
+4108 | |             meta, named = os.fstat(fd), os.stat(name, dir_fd=parent)
+4109 | |             require((meta.st_dev, meta.st_ino) == (named.st_dev, named.st_ino)
+4110 | |                     == (namespaces[name]["dev"], namespaces[name]["ino"]),
+4111 | |                     "TARGET_WITNESS_NAMESPACE_CHANGED")
+4112 | |         require(boot_id(timer) == boot, "TARGET_WITNESS_BOOT_CHANGED")
+4113 | |         active(timer)
+4114 | |         return {"format": "linux-gate.target-process-witness.v1",
+4115 | |                 "state": "OBSERVED_COMPLETE_ANCESTRY_RECHECKED", "boot_id": boot,
+4116 | |                 "self_pid": self_pid, "read_mono_ns": time.monotonic_ns(),
+4117 | |                 "namespaces": namespaces, "ancestry": [row for _, _, _, row in samples]}
+4118 | |     finally:
+4119 | |         close_all(opened, sys.exception())
+4120 | |
+4121 | | if __name__ == "__main__":
+4122 | |     try:
+4123 | |         result = capture()
+4124 | |     except BaseException as error:
+4125 | |         reason = str(error) if isinstance(error, WitnessRefused) else None
+4126 | |         result = {"format": "linux-gate.target-process-witness.v1", "state": "UNOBSERVED",
+4127 | |                   "error_type": type(error).__name__, "errno": getattr(error, "errno", None),
+4128 | |                   "reason": reason}
+4129 | |         print("LINUX-GATE-TARGET-PROCESS " + json.dumps(result, sort_keys=True), flush=True)
+4130 | |         raise SystemExit(3)
+4131 | |     print("LINUX-GATE-TARGET-PROCESS " + json.dumps(result, sort_keys=True), flush=True)
+4132 | | '''
+     | |___^
+help: Replace single multiline quotes with double quotes
+     |
+3957 | _TARGET_PROCESS_WITNESS_LIMIT: Final = 65536
+     - _TARGET_PROCESS_WITNESS_SOURCE: Final = r'''
+3958 + _TARGET_PROCESS_WITNESS_SOURCE: Final = r"""
+3959 | import json, os, re, select, stat, sys, time
+--------------------------------------------------------------------------------
+4131 |     print("LINUX-GATE-TARGET-PROCESS " + json.dumps(result, sort_keys=True), flush=True)
+     - '''
+4132 + """
+4133 |
+     |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `4` with a constant variable
+    --> scripts\linux_gate.py:4160:64
+     |
+4158 |     if type(value["ppid"]) is not int or value["ppid"] < 0:
+4159 |         return False
+4160 |     return all(type(value[key]) is list and len(value[key]) == 4
+     |                                                                ^
+4161 |                and all(type(item) is int and item >= 0 for item in value[key])
+4162 |                for key in ("uid", "gid"))
+     |
+
+line-too-long: Line too long (101 > 100)
+    --> scripts\linux_gate.py:4191:101
+     |
+4189 |             or value["state"] != "OBSERVED_COMPLETE_ANCESTRY_RECHECKED"
+4190 |             or type(value["boot_id"]) is not str
+4191 |             or re.fullmatch(r"[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}", value["boot_id"]) is None
+     |                                                                                                     ^
+4192 |             or type(value["self_pid"]) is not int or value["self_pid"] < 1
+4193 |             or type(value["read_mono_ns"]) is not int or value["read_mono_ns"] < 1
+     |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `64` with a constant variable
+    --> scripts\linux_gate.py:4195:64
+     |
+4193 |             or type(value["read_mono_ns"]) is not int or value["read_mono_ns"] < 1
+4194 |             or not _target_process_witness_namespaces(value["namespaces"])
+4195 |             or type(rows) is not list or not 1 <= len(rows) <= 64
+     |                                                                ^^
+4196 |             or not all(_target_process_witness_row(row) for row in rows)):
+4197 |         raise InfraError("target process witness metadata is not complete")
+     |
+
+zip-instead-of-pairwise: Prefer `itertools.pairwise()` over `zip()` when iterating over successive pairs
+    --> scripts\linux_gate.py:4202:42
+     |
+4200 |             or len({row["pid"] for row in rows}) != len(rows)
+4201 |             or any(row["ppid"] != following["pid"]
+4202 |                    for row, following in zip(rows, rows[1:], strict=False))):
+     |                                          ^^^
+4203 |         raise InfraError("target process witness ancestry is not the checked Root lifetime")
+4204 |     return cast("dict[str, Any]", value)
+     |
+help: Replace `zip()` with `itertools.pairwise()`
+
+Found 5 errors.
+[*] 1 fixable with the `--fix` option (1 hidden fix can be enabled with the `--unsafe-fixes` option).

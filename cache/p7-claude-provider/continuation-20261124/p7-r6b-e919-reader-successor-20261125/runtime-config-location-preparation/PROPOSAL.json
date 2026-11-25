@@ -1,0 +1,208 @@
+{
+  "format": "p7.r6b-reader-same-fixture-config-location-proposal.v1",
+  "state": "PREPARED_ONLY_NO_RUNTIME_GRANT",
+  "head": "e9193b3aa05e3ac92cb2c5996b29f3cded987c67",
+  "tree": "c08ab20cdc1a8afe336ac069735cddf2f414b6b2",
+  "preserved_first_RED_delivery_sha256": "968b574fe77c0da0f9dce3b7510084cf50982fdbaad4977113181165c327f419",
+  "preserved_first_RED_official_archive_sha256": "37973a7675b5f2c82fc8eea03ef75c2cccbc78d6dc8aa305c6e7fbda92d8d5c9",
+  "old_original_receipt_args": [
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "<Root-authorized-new-distinct-label>",
+    "--",
+    "/src/.cache/p7-r6b-reader/fixtures/test_reader_contract.py"
+  ],
+  "proposed_original_receipt_args": [
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "<Root-authorized-new-distinct-label>",
+    "--",
+    "-c",
+    "/work/pyproject.toml",
+    "/src/.cache/p7-r6b-reader/fixtures/test_reader_contract.py"
+  ],
+  "only_payload_argv_addition": [
+    "-c",
+    "/work/pyproject.toml"
+  ],
+  "label": "unassigned placeholder; Root must authorize distinct label before any next launch",
+  "original_receipt_call": "q.receipt.run_receipted(frozen, new_label, proposed_args, diagnostic=True, expected=actual)",
+  "original_inner_argv_delta": "append -c /work/pyproject.toml through existing rest/extra before unchanged explicit CACHE selector",
+  "original_Gate_sha256": "133d7f7dafd29374e51dd48941449ae5c1f112a6a832c2e9aedb75d275cc6702",
+  "original_Gate_function_anchors": [
+    {
+      "name": "ContainerSpec",
+      "line": 1005,
+      "end_line": 1015,
+      "AST_sha256": "2b5ce5da2e9db94f853defbad9ced90f531fe1198e16fc34d3f3191844ba28f8"
+    },
+    {
+      "name": "source_mount",
+      "line": 1038,
+      "end_line": 1040,
+      "AST_sha256": "06f7120e23ca31df427156a327ff6589fb6ed29ee0cdc83edeab676cd2761460"
+    },
+    {
+      "name": "leg_command",
+      "line": 1144,
+      "end_line": 1155,
+      "AST_sha256": "1e76843a8629421ba74d4856da70bba542d18aaf77e726fd41b37953f8f99678"
+    },
+    {
+      "name": "snapshot",
+      "line": 1749,
+      "end_line": 1782,
+      "AST_sha256": "4f48a377238ca0445caa2ab4b7b77d283182acb9024016a7effebd34bb94e6a6"
+    },
+    {
+      "name": "_InnerRun.prepare",
+      "line": 1833,
+      "end_line": 1847,
+      "AST_sha256": "b7cd1c5949cdd395ddc1d12d2a28b72d0c80659f7fd0a1c9066e48834870a58a"
+    },
+    {
+      "name": "_InnerRun.pytest",
+      "line": 1858,
+      "end_line": 1873,
+      "AST_sha256": "0ccb5a9e2c4cae0d038c656bc27662f50691eb6922e349627119b12fe430c083"
+    },
+    {
+      "name": "leg_spec",
+      "line": 2202,
+      "end_line": 2216,
+      "AST_sha256": "f085964becda12a9d88b9da94378c0b8029cd26a13357bc4ce8845a6b76d1bec"
+    },
+    {
+      "name": "_parser",
+      "line": 12294,
+      "end_line": 12393,
+      "AST_sha256": "378c224f8c28a07885d55557e9b4efebb0d623ed45f45e669a88346af4521418"
+    },
+    {
+      "name": "_rest",
+      "line": 12413,
+      "end_line": 12414,
+      "AST_sha256": "9da81bac37acdeab97652e2c035ed9e92ac5790a02e12d6d4a33ca73a0e5c9d1"
+    },
+    {
+      "name": "_router_job_of",
+      "line": 12442,
+      "end_line": 12464,
+      "AST_sha256": "010f298ad14986bc568df02c786eccc0f1488c36dccf3da9d8303020200e5e7a"
+    },
+    {
+      "name": "_dispatch_single",
+      "line": 12467,
+      "end_line": 12485,
+      "AST_sha256": "d78e3e3f2fda10fe14a3a03fdbc9a3833c258981dd66f9919e34bbe97628dd10"
+    }
+  ],
+  "original_x86_parser": "argparse.REMAINDER after --; original _rest removes separator; _dispatch_single pytest directly passes extras to leg_spec; native selector validation not entered",
+  "official_selector_validation_modified_or_bypassed": false,
+  "original_pytest_spec_network": false,
+  "generic_run_needed": false,
+  "generic_run_not_used": "network=True in original generic run; pytest pipeline supports the needed native pytest -c flag",
+  "e919_config_sha256": "02bddcca7694300816f8cf8e2c46b48908ad34c3ecdc8db3a4a392c4ac0c9314",
+  "all_pytest_ini_sections": {
+    "minversion": "9.0",
+    "testpaths": [
+      "tests"
+    ],
+    "pythonpath": [
+      "."
+    ],
+    "addopts": [
+      "-ra",
+      "--strict-markers",
+      "--strict-config",
+      "--import-mode=importlib",
+      "-m",
+      "not probes and not soak"
+    ],
+    "xfail_strict": true,
+    "filterwarnings": [
+      "error"
+    ],
+    "faulthandler_timeout": 120,
+    "markers": [
+      "unit: fast, isolated, no I/O beyond tmp_path (tests/unit)",
+      "contract: adapter, transport and schema contract suites (tests/contract)",
+      "integration: several components on SimExchange or a temporary database (tests/integration)",
+      "sim: SimExchange campaigns with fault injection (tests/sim)",
+      "probes: probe runners that need an external system; never run by default (tests/probes)",
+      "security: secret scans, tamper tests, isolation checks (tests/security)",
+      "soak: long-running soaks; never run by default (tests/soak)",
+      "architecture: import graph, boundary and static tripwire tests (tests/architecture)"
+    ]
+  },
+  "all_config_bytes_unchanged_by_snapshot": "Original snapshot copies pyproject.toml raw bytes, same source e919 at /src and /work",
+  "rootdir_effect": "pytest determine_setup uses explicit inifile.parent when no --rootdir: /work; cache provider resolves enabled default .pytest_cache relative to config.rootpath => /work/.pytest_cache",
+  "cache_enabled": true,
+  "warning_as_error_preserved": true,
+  "report_and_basetemp_argv_unchanged": true,
+  "legB_environment_profile_deadlines_unchanged": true,
+  "selector_unchanged": "/src/.cache/p7-r6b-reader/fixtures/test_reader_contract.py",
+  "fixture_source_sha256": "f637e5ae3515ec0e52441c43bfe0611d5f5c63a23bbc2934c97aac9b4ab3773f",
+  "reader_sha256": "eae763eb1c8cb076b240be541f6608d8fb062f22e273e57be11b505e5fd05739",
+  "declared_cases_unchanged": 34,
+  "declared_test_functions_unchanged": 17,
+  "config_relative_pythonpath_effect": "Existing pythonpath=[.] resolves to /work rather than /src; both committed tracked source trees are byte-identical e919. Explicit cache fixture/reader remains at /src, byte-held. No product source or test body changes.",
+  "conftest_effect": "No copied input is conftest.py; no new conftest/config/helper written into tracked tests. Existing config confcutdir relocates with its unchanged file.",
+  "pytest_primary_local_source": [
+    {
+      "local_source": "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Lib\\site-packages\\_pytest\\main.py",
+      "whole_file_sha256": "8ee2725057ff1811e2ae9ebdf1befb7518195f8f333f9f8ca024d76a4b80780e",
+      "lines": [
+        260,
+        271
+      ],
+      "version": "9.1.1 (same version pinned by e919 requirements-dev.lock; no Linux library byte claim)"
+    },
+    {
+      "local_source": "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Lib\\site-packages\\_pytest\\config\\findpaths.py",
+      "whole_file_sha256": "535d149e6f3962e44260b6645bb354976e19531f5dd248e14ee7d7fff61c8848",
+      "lines": [
+        302,
+        312
+      ],
+      "version": "9.1.1 (same version pinned by e919 requirements-dev.lock; no Linux library byte claim)"
+    },
+    {
+      "local_source": "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Lib\\site-packages\\_pytest\\cacheprovider.py",
+      "whole_file_sha256": "bd9bfb0437645da5d042792f30ba379d28ff4c1fffac6806f5543305a3073579",
+      "lines": [
+        134,
+        141
+      ],
+      "version": "9.1.1 (same version pinned by e919 requirements-dev.lock; no Linux library byte claim)"
+    },
+    {
+      "local_source": "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Lib\\site-packages\\_pytest\\cacheprovider.py",
+      "whole_file_sha256": "bd9bfb0437645da5d042792f30ba379d28ff4c1fffac6806f5543305a3073579",
+      "lines": [
+        517,
+        522
+      ],
+      "version": "9.1.1 (same version pinned by e919 requirements-dev.lock; no Linux library byte claim)"
+    },
+    {
+      "local_source": "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Lib\\site-packages\\_pytest\\config\\__init__.py",
+      "whole_file_sha256": "98b05c2c37d09e1d5c05975efc2d9af98d4aff6ea47de410a8e93956420873c1",
+      "lines": [
+        1842,
+        1852
+      ],
+      "version": "9.1.1 (same version pinned by e919 requirements-dev.lock; no Linux library byte claim)"
+    }
+  ],
+  "Linux_library_source_bytes_not_measured": true,
+  "runtime_or_import_execution": false,
+  "shared_source_tools_or_config_edited": false,
+  "full_qualification_or_phase_credit": false,
+  "incident737_test2_held_untouched": true,
+  "requires": "Root review and explicit second distinct-label authorization; official refusal remains terminal with no alternative route"
+}

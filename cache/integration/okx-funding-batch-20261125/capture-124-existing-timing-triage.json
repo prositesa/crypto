@@ -1,0 +1,47 @@
+{
+  "kind": "EXISTING_CAPTURE_TIMING_ANCHOR_TRIAGE_NOT_EXACT_SUBPROCESS_TIMING",
+  "rows": [
+    {
+      "attempt": 10,
+      "code": 124,
+      "status": "SSH_FAILED_NO_VALID_PACKET",
+      "observer_file_mtime_utc": "2026-11-25T10:01:02.031885+00:00",
+      "status_file_mtime_utc": "2026-11-25T10:01:39.242449+00:00",
+      "file_anchor_interval_s": 37.2105639,
+      "stdout_bytes": 0,
+      "stderr_bytes": 0
+    },
+    {
+      "attempt": 11,
+      "code": 124,
+      "status": "SSH_FAILED_NO_VALID_PACKET",
+      "observer_file_mtime_utc": "2026-11-25T10:01:56.241190+00:00",
+      "status_file_mtime_utc": "2026-11-25T10:02:43.819786+00:00",
+      "file_anchor_interval_s": 47.5785961,
+      "stdout_bytes": 0,
+      "stderr_bytes": 0
+    },
+    {
+      "attempt": 12,
+      "code": 124,
+      "status": "SSH_FAILED_NO_VALID_PACKET",
+      "observer_file_mtime_utc": "2026-11-25T10:03:12.969944+00:00",
+      "status_file_mtime_utc": "2026-11-25T10:03:54.481718+00:00",
+      "file_anchor_interval_s": 41.5117741,
+      "stdout_bytes": 0,
+      "stderr_bytes": 0
+    },
+    {
+      "attempt": 13,
+      "code": 124,
+      "status": "SSH_FAILED_NO_VALID_PACKET",
+      "observer_file_mtime_utc": "2026-11-25T10:04:14.116372+00:00",
+      "status_file_mtime_utc": "2026-11-25T10:04:59.569142+00:00",
+      "file_anchor_interval_s": 45.4527701,
+      "stdout_bytes": 0,
+      "stderr_bytes": 0
+    }
+  ],
+  "caller_behavior": "Both returned SSHcode124 and TimeoutExpired60 are recorded as124; no distinguishing branch or monotonic elapsed is stored by the reviewed caller.",
+  "limits": "Filesystem timestamps bound the script-write to status-write interval, not exact subprocess start/end; do not relabel124 as network-only."
+}

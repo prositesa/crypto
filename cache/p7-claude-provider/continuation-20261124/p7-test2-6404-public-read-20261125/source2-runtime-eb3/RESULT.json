@@ -1,0 +1,69 @@
+{
+ "exit": 0,
+ "receipt": {
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P7-TARGET-WITNESS-EB3A3C8-X86-20261125",
+  "label": "DIAG-P7-TARGET-WITNESS-EB3A3C8-X86-20261125",
+  "command": [
+   "scripts/linux_gate.py",
+   "pytest",
+   "--leg",
+   "B",
+   "--label",
+   "DIAG-P7-TARGET-WITNESS-EB3A3C8-X86-20261125",
+   "--",
+   "tests/unit/scaffold/test_linux_gate_router.py::test_target_process_witness_default_retains_original_command_return_and_single_call",
+   "tests/unit/scaffold/test_linux_gate_router.py::test_target_process_witness_uses_same_single_check_and_original_validation",
+   "tests/unit/scaffold/test_linux_gate_router.py::test_target_negative_validation_cannot_be_overridden_by_process_witness",
+   "tests/unit/scaffold/test_linux_gate_router.py::test_target_process_witness_rejects_incomplete_or_changed_schema",
+   "tests/unit/scaffold/test_linux_gate_router.py::test_target_process_witness_rejects_duplicate_missing_and_oversize_records",
+   "tests/unit/scaffold/test_linux_gate_router.py::test_actual_target_witness_own_child_session_pidfd_and_complete_ancestry",
+   "tests/unit/scaffold/test_linux_gate_router.py::test_actual_target_witness_expired_timer_refuses_during_full_capture",
+   "tests/unit/scaffold/test_linux_gate_router.py::test_actual_target_witness_close_attempts_all_fds_and_preserves_primary",
+   "tests/unit/scaffold/test_linux_gate_router.py::test_actual_target_witness_changed_ancestor_refuses_without_uid_or_pid_mock"
+  ],
+  "before": {
+   "utc": "2026-11-25T10:07:16Z",
+   "head": "eb3a3c84b5046b2d43835fff85c08f6625cc8a44",
+   "tree": "d70533dbc7fff86ae1e2b80927f7f617727aa832",
+   "detached": true,
+   "status_porcelain": [],
+   "tracked_files": 2890,
+   "tracked_index_sha256": "1851d3462560fa7b30e95e674f563fe147affde2f939f7e72cef3011bdb48653"
+  },
+  "after": {
+   "utc": "2026-11-25T10:09:11Z",
+   "head": "eb3a3c84b5046b2d43835fff85c08f6625cc8a44",
+   "tree": "d70533dbc7fff86ae1e2b80927f7f617727aa832",
+   "detached": true,
+   "status_porcelain": [],
+   "tracked_files": 2890,
+   "tracked_index_sha256": "1851d3462560fa7b30e95e674f563fe147affde2f939f7e72cef3011bdb48653"
+  },
+  "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+  "state": "TERMINAL",
+  "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+  "exit": 0,
+  "result_lines": [
+   "GREEN DIAG-P7-TARGET-WITNESS-EB3A3C8-X86-20261125: pytest-B"
+  ],
+  "worktree_lock": "locked",
+  "child_pid": 97172
+ },
+ "source_held": true,
+ "after": {
+  "utc": "2026-11-25T10:09:12Z",
+  "head": "eb3a3c84b5046b2d43835fff85c08f6625cc8a44",
+  "tree": "d70533dbc7fff86ae1e2b80927f7f617727aa832",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2890,
+  "tracked_index_sha256": "1851d3462560fa7b30e95e674f563fe147affde2f939f7e72cef3011bdb48653"
+ },
+ "actual_gate_leaves": [
+  "linux-gate/receipt.json",
+  "linux-gate/run-0001/pytest-B.log",
+  "linux-gate/run-0001/summary.json"
+ ],
+ "qualification_or_phase_acceptance": false,
+ "runtime_was_Linux_x86_only": true
+}

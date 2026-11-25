@@ -1,0 +1,34 @@
+banned-api: `time.monotonic_ns` is banned: Use Clock.monotonic_ns() from trader_domain.clock.
+  --> .cache\integration\p6-core-portal-held-custody-01a20b61\v6-same-target-witness-consumer\witness_selfcheck.py:87:29
+   |
+85 |             "boot_id": boot,
+86 |             "self_pid": rows[0]["pid"],
+87 |             "read_mono_ns": time.monotonic_ns(),
+   |                             ^^^^^^^^^^^^^^^^^
+88 |             "namespaces": namespaces,
+89 |             "ancestry": rows,
+   |
+
+banned-api: `time.monotonic_ns` is banned: Use Clock.monotonic_ns() from trader_domain.clock.
+   --> .cache\integration\p6-core-portal-held-custody-01a20b61\v6-same-target-witness-consumer\witness_selfcheck.py:259:46
+    |
+257 |             with self.subTest(admission=direction):
+258 |                 wrong_time = copy.deepcopy(witness)
+259 |                 wrong_time["read_mono_ns"] = time.monotonic_ns() + direction * (
+    |                                              ^^^^^^^^^^^^^^^^^
+260 |                     subject.RESOURCE_NS + FUNCTIONAL_WAIT_NS
+261 |                 )
+    |
+
+line-too-long: Line too long (101 > 100)
+   --> .cache\integration\p6-core-portal-held-custody-01a20b61\v6-same-target-witness-consumer\witness_selfcheck.py:275:101
+    |
+273 |             {
+274 |                 "actual_uid": os.getuid(),
+275 |                 "scope": "Three mechanical own-UID consumer controls; never producer/Root ownership",
+    |                                                                                                     ^
+276 |                 "NONFINAL_CONTRACT_REQUIRES_SOURCE2_RETURN_AND_EXECUTOR_READY": True,
+277 |                 "format": NONFINAL_FORMAT,
+    |
+
+Found 3 errors.

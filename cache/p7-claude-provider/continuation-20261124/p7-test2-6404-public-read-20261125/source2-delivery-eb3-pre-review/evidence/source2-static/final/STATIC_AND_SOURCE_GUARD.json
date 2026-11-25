@@ -1,0 +1,92 @@
+{
+  "scope": "WINDOWS_DEVELOPMENT_STATIC_ONLY_NO_PRODUCT_TESTS",
+  "AST_and_native_compile": "GREEN",
+  "checks": [
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--no-cache",
+        "scripts/linux_gate.py",
+        "tests/unit/scaffold/test_linux_gate_router.py"
+      ],
+      "exit": 0,
+      "log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\p7-test2-6404-public-read-20261125\\source2-static\\final\\check-1.txt",
+      "sha256": "a4443afdcfb6d7363adb285762515ccf7cf50473b1a05c20c1a50f6bed4d26b0"
+    },
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "--no-cache",
+        "scripts/linux_gate.py",
+        "tests/unit/scaffold/test_linux_gate_router.py"
+      ],
+      "exit": 0,
+      "log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\p7-test2-6404-public-read-20261125\\source2-static\\final\\check-2.txt",
+      "sha256": "97d85b4b6c185a05396e2d09a3c304ff0f7cc77f8b7b7bb7989ec6cd875b3898"
+    },
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\mypy.exe",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\p7-test2-6404-public-read-20261125\\source2-static\\final\\mypy",
+        "scripts/linux_gate.py",
+        "tests/unit/scaffold/test_linux_gate_router.py"
+      ],
+      "exit": 0,
+      "log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\p7-test2-6404-public-read-20261125\\source2-static\\final\\check-3.txt",
+      "sha256": "0c37c4158c91ef55c724ba017bf6465f26018199badb08e3ff13f98acdf056c2"
+    }
+  ],
+  "sourceguard": {
+    "scripts/linux_gate.py": {
+      "before_sha256": "133d7f7dafd29374e51dd48941449ae5c1f112a6a832c2e9aedb75d275cc6702",
+      "after_sha256": "a0326035b236ab743954c7eda1f145d6a4abed91a7aeb5ba21906587ece74448",
+      "original_definitions_count": 335,
+      "existing_changed_definitions": [
+        "check_target"
+      ],
+      "new_definitions": [
+        "_target_process_witness_command",
+        "_target_process_witness_pairs",
+        "_target_process_witness_row",
+        "_target_process_witness_namespaces",
+        "_target_process_witness_answer"
+      ],
+      "original_assertions": 0,
+      "current_assertions": 0
+    },
+    "tests/unit/scaffold/test_linux_gate_router.py": {
+      "before_sha256": "d446f01947ba159ad9034f8024a3f33b67fbe9a1ab3e9b9904ef467fe3c050c4",
+      "after_sha256": "1534f560fdc4e93eebcbed731ecfd91551c7ddf5d38dcbcf98a2ef9cc3c5ef28",
+      "original_definitions_count": 228,
+      "existing_changed_definitions": [],
+      "new_definitions": [
+        "_literal_target_process_witness",
+        "_target_process_answer",
+        "test_target_process_witness_default_retains_original_command_return_and_single_call",
+        "test_target_process_witness_uses_same_single_check_and_original_validation",
+        "test_target_negative_validation_cannot_be_overridden_by_process_witness",
+        "test_target_process_witness_rejects_incomplete_or_changed_schema",
+        "test_target_process_witness_rejects_duplicate_missing_and_oversize_records",
+        "_target_process_witness_scope",
+        "test_actual_target_witness_own_child_session_pidfd_and_complete_ancestry",
+        "test_actual_target_witness_expired_timer_refuses_during_full_capture",
+        "test_actual_target_witness_close_attempts_all_fds_and_preserves_primary",
+        "test_actual_target_witness_changed_ancestor_refuses_without_uid_or_pid_mock"
+      ],
+      "original_assertions": 695,
+      "current_assertions": 733
+    }
+  },
+  "native_producer_sha256": "120ca1c079dcd74845af41beb638470f9617c87ae2293ffaecf00313c86bf66a",
+  "default_proof": "Original target_command/target_answer_problems/RouterLink/_router_process/ssh_argv/remote_command AST exact. Original check_target refusal body retained; noopt defaultstill one remote(target_command), None, original120s. Actual runtime controls UNRUN.",
+  "tracked_source_scope": [
+    "scripts/linux_gate.py",
+    "tests/unit/scaffold/test_linux_gate_router.py"
+  ],
+  "claim": "a536e8f1e9",
+  "afterclaim_sync": "66058 terminalLOCK_HELD1 09:49:06 UTC; Root artifact source2-claim/SYNC_AFTER_CLAIM.json"
+}

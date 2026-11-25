@@ -1,0 +1,29 @@
+def verify_retained_history() -> None:
+    records = (
+        (
+            "DIAG-P6-CORE-PORTAL-6648-TEST-20261125.zip",
+            "0a3339a384809073fb0701f05dcbf48d8f9bf5f4b29801d7de8bc7d12f36aca4",
+        ),
+        (
+            "READ-P6-CORE-PORTAL-E694-20261125.zip",
+            "fa2644921396b0e022dfbf8b6e38b103a8eb4b156443ad68ce47382d912d4266",
+        ),
+        (
+            "READ-P6-ROOT-SCOPE-E694-20261125.zip",
+            "c58c6d1b7718ad2e56db622b49b5b09c7e9cc6b664c354f811d3bad233c82bd2",
+        ),
+    )
+    for name, pin in records:
+        path = C / ".cache/integration/run-logs" / name
+        if hashlib.sha256(path.read_bytes()).hexdigest() != pin:
+            raise RuntimeError("Original retained incident archive changed")
+        with zipfile.ZipFile(path) as saved:
+            if saved.testzip() is not None or len(saved.namelist()) != len(set(saved.namelist())):
+                raise RuntimeError("Original retained incident archive CRC/member mismatch")
+
+    latest = A.parent / "v3-root-scope-read/observation/public-facts.json"
+    if (
+        hashlib.sha256(latest.read_bytes()).hexdigest()
+        != "62da7862b2469dfba5ac0c6cfeca6f03a3614d80346e0aec0f34c1f81507ee3e"
+    ):
+        raise RuntimeError("Retained actual Root-scope observation changed")

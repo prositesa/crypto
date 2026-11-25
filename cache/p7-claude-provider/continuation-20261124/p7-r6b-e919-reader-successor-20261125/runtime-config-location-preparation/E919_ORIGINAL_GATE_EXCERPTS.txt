@@ -1,0 +1,260 @@
+class ContainerSpec:
+    """Everything ``docker create`` needs for one container of the gate."""
+
+    image: str
+    command: tuple[str, ...]
+    platform: str = NATIVE_PLATFORM
+    network: bool = False
+    mounts: tuple[Mount, ...] = ()
+    env: tuple[tuple[str, str], ...] = ()
+    labels: tuple[tuple[str, str], ...] = ()
+    user: str = CONTAINER_USER
+
+def source_mount(root: Path) -> Mount:
+    """The tree, read-only, at /src."""
+    return Mount(target=SOURCE_MOUNT, source=str(root), kind="bind", readonly=True)
+
+def leg_command(
+    report: str, extra: Sequence[str], *, python: str = VENV_PYTHON, scratch: str = SCRATCH
+) -> list[str]:
+    """The pytest command of one leg: the recorder plugin, the basetemp on the ext4 volume, every
+    test even when a module fails to import (collection errors are always RED), the whole
+    difference of a failed assertion (the fingerprints) and a short traceback (no argument reprs,
+    ``SHORT_TRACEBACK``)."""
+    return [
+        python, "-m", "pytest", "-p", PLUGIN_MODULE, REPORT_OPTION, report,
+        f"--basetemp={scratch}/basetemp", "--continue-on-collection-errors", *ASSERTION_DETAIL,
+        SHORT_TRACEBACK, "-q", *extra,
+    ]
+
+def snapshot(source: Path, target: Path) -> dict[str, int]:
+    """Copy the tree into ``target``: pruned directories left out, files 0644, directories
+    0755, modification times kept (the mypy cache depends on them). Secret directories are
+    pruned before descent; the shared router name policy runs before file path access.
+    Only regular public files are copied; refused names and nonregular files count as skipped."""
+    files = skipped = 0
+    directories: list[tuple[Path, os.stat_result]] = []
+    for current, subdirectories, names in source.walk(top_down=True):
+        subdirectories[:] = sorted(
+            name
+            for name in set(subdirectories) - PRUNED_DIRECTORIES
+            if name.lower() not in SECRET_DIRS
+        )
+        destination = target / current.relative_to(source)
+        destination.mkdir(mode=DIRECTORY_MODE, exist_ok=True)
+        destination.chmod(DIRECTORY_MODE)
+        for name in sorted(names):
+            if snapshot_refusal("/".join((*current.relative_to(source).parts, name))) is not None:
+                skipped += 1
+                continue
+            path = current / name
+            status = path.lstat()
+            if not stat.S_ISREG(status.st_mode):
+                skipped += 1
+                continue
+            copy = destination / name
+            copy.write_bytes(path.read_bytes())
+            copy.chmod(FILE_MODE)
+            os.utime(copy, ns=(status.st_atime_ns, status.st_mtime_ns))
+            files += 1
+        directories.append((destination, current.stat()))
+    for directory, status in reversed(directories):
+        os.utime(directory, ns=(status.st_atime_ns, status.st_mtime_ns))
+    return {"files": files, "directories": len(directories), "skipped": skipped}
+
+def prepare(self) -> bool:
+        """Snapshot (the container; the router run unpacked its snapshot already) and offline
+        editable install; False if either failed."""
+        if self.paths.copy:
+            print("===== snapshot", flush=True)
+            start = self.watch.now_ns()
+            try:
+                counts = snapshot(self.source, Path(self.paths.work))
+            except OSError as exc:
+                self.steps["snapshot"] = {"exit": 1, "seconds": 0.0, "tail": str(exc)}
+                return False
+            self.steps["snapshot"] = {"exit": 0, "seconds": self.watch.seconds_since(start),
+                                      "tail": json.dumps(counts), **counts}  # fmt: skip
+        install = install_command(self.paths)
+        return self.step("install", install, self.environment(TOOLS_ENVIRONMENT)) == 0
+
+def pytest(self, leg: str, extra: Sequence[str], step: str = "") -> None:
+        """One pytest leg; the plugin's report goes into the result."""
+        name = step or f"pytest-{leg}"
+        report = Path(self.paths.scratch) / f"report-{name}.json"
+        command = leg_command(
+            str(report), extra, python=self.paths.python, scratch=self.paths.scratch
+        )
+        print(f"===== {name}: {' '.join(command)}", flush=True)
+        start = self.watch.now_ns()
+        done = subprocess.run(
+            command, cwd=self.paths.work, env=self.environment(LEG_ENVIRONMENTS[leg]), check=False
+        )
+        loaded = json.loads(report.read_text(encoding="utf-8")) if report.is_file() else None
+        self.steps[name] = {"exit": done.returncode, "seconds": self.watch.seconds_since(start),
+                            "tail": "" if loaded else "no report was written",
+                            "report": loaded}
+
+def leg_spec(tag: str, label: str, leg: str, extra: Sequence[str] = ()) -> ContainerSpec:
+    """One leg: an anonymous ext4 volume for the basetemp and the leg's Hypothesis volume."""
+    return uid_fixture_spec(
+        ContainerSpec(
+            image=tag,
+            command=inner_command("pytest", f"--leg={leg}", rest=extra),
+            mounts=(
+                source_mount(ROOT),
+                Mount(target=SCRATCH),
+                Mount(target=HYPOTHESIS_DIRECTORY, source=f"{HYPOTHESIS_VOLUME_PREFIX}{leg}"),
+            ),
+            labels=_labels(label, f"pytest-{leg}"),
+        ),
+        PYTEST_TIMEOUT_S,
+    )
+
+def _parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(description=(__doc__ or "").split("\n", maxsplit=1)[0])
+    commands = parser.add_subparsers(dest="command", required=True)
+    image = commands.add_parser("image", help="build the runner image if its key changed")
+    image.add_argument("--rebuild", action="store_true")
+    image.add_argument("--arch", choices=sorted(IMAGE_REPOSITORIES), default="amd64")
+    gate = commands.add_parser(
+        "gate", help="GATE(label): strict tools, the full suite in leg B and LEG_A_TESTS in leg A"
+    )
+    gate.add_argument("--label", required=True)
+    gate.add_argument(
+        "--serial", action="store_true", help="run the tools and both pytest legs sequentially"
+    )
+    pytest_parser = commands.add_parser("pytest", help="one pytest leg, no verdict")
+    pytest_parser.add_argument("--leg", choices=LEGS, default="B")
+    pytest_parser.add_argument("--label", default="adhoc")
+    pytest_parser.add_argument("rest", nargs=argparse.REMAINDER)
+    tool = commands.add_parser("tool", help="one tool step (or all)")
+    tool.add_argument("name", choices=(*TOOL_STEPS, "all"))
+    tool.add_argument("--label", default="adhoc")
+    arm64 = commands.add_parser("arm64", help="the arm64 spot check, natively on the router")
+    arm64.add_argument("--label", required=True)
+    router_pytest = commands.add_parser("router-pytest", help="one pytest leg on the router")
+    router_pytest.add_argument("--leg", choices=LEGS, required=True)
+    router_pytest.add_argument("--label", default="adhoc")
+    router_pytest.add_argument(
+        "--root-control",
+        choices=(
+            "si9-fd3",
+            "sbox-installed-role",
+            "sbox-installed-metadata",
+            "cli-installed",
+            "core-trade",
+            "core-trade-portal",
+            "sbox-installed-adv12",
+            "si9b-prepare",
+            "si9b-observe",
+            "si9b-retire",
+            "si9b-nohc-build",
+            RELEASE_NATIVE_CASE,
+            BRAIN_CLI_NATIVE_CASE,
+            BRAIN_CLI_APPROVED_NATIVE_CASE,
+            BRAIN_COMPOSED_NATIVE_CASE,
+            BRAIN_SIGNIN_TTL_NATIVE_CASE,
+        ),
+        default="",
+    )
+    router_pytest.add_argument(
+        "--si9b-acceptance", type=Path, help="Root-authored immutable RouteB accepted capture"
+    )
+    router_pytest.add_argument(
+        "--si9b-derivative-inputs", type=Path, help="Root-authored native image input identities"
+    )
+    router_pytest.add_argument("rest", nargs=argparse.REMAINDER)
+    router_gate = commands.add_parser(
+        "router-gate", help="the gate's two legs on the router (leg B: the full suite)"
+    )
+    router_gate.add_argument("--label", required=True)
+    for router_parser in (arm64, router_pytest, router_gate):
+        router_parser.add_argument(
+            "--target",
+            choices=tuple(ROUTER_TEST_TARGETS),
+            default=ROUTER_DEFAULT_TARGET,
+            help="the test container: test (trader-test, the default), test2 or test3",
+        )
+    lock = commands.add_parser("lock", help="withdrawn: its aarch64 resolution was emulated")
+    lock.add_argument("--uploaded-prior-to", metavar="UTC_INSTANT")
+    run = commands.add_parser("run", help="one command with network, no secrets")
+    run.add_argument("--label", default="run")
+    run.add_argument("rest", nargs=argparse.REMAINDER)
+    inner = commands.add_parser("inner", help=argparse.SUPPRESS)
+    inner.add_argument("mode", choices=("tools", "pytest", "arm64", "run"))
+    inner.add_argument("--only", action="append", choices=TOOL_STEPS)
+    inner.add_argument("--leg", choices=LEGS, default="B")
+    inner.add_argument("--router-run")
+    inner.add_argument("--venv")
+    inner.add_argument("rest", nargs=argparse.REMAINDER)
+    for name in ("router-inner", "router-clean", "router-role-inner"):
+        router_side = commands.add_parser(name, help=argparse.SUPPRESS)
+        router_side.add_argument("--run", required=True)
+    retire = commands.add_parser(
+        "router-role-retire",
+        help="governed disposition of the retained d856 ADV-12 layout (Root-ACKed census only)",
+    )
+    retire.add_argument("--phase", choices=("census", "retire"), required=True)
+    retire.add_argument("--run", choices=(_RETIRE_RUN,), required=True)
+    retire.add_argument("--evidence", type=Path, required=True)
+    retire.add_argument(
+        "--census-sha256",
+        default=None,
+        help=f"phase retire: the census sha256 named by Root's own {_RETIRE_ACK}",
+    )
+    incident = commands.add_parser(
+        "router-cli-incident-retire",
+        help="fresh census and Root-ACKed retirement of only the retained 81dd CLI test2 incident",
+    )
+    incident.add_argument("--phase", choices=("census", "retire"), required=True)
+    incident.add_argument("--evidence", type=Path, required=True)
+    incident.add_argument("--root-ack", type=Path, default=None)
+    return parser
+
+def _rest(values: Sequence[str]) -> list[str]:
+    return list(values[1:]) if values[:1] == ["--"] else list(values)
+
+def _router_job_of(args: argparse.Namespace) -> RouterJob | None:
+    """The router job of a router subcommand (``arm64`` is the spot check on the router), on the
+    test container ``--target`` names (the default when it names none)."""
+    target = getattr(args, "target", ROUTER_DEFAULT_TARGET)
+    if args.command == "arm64":
+        return RouterJob("arm64", target=target)
+    if args.command == "router-pytest":
+        return RouterJob(
+            "pytest",
+            args.leg,
+            tuple(_rest(args.rest)),
+            getattr(args, "root_control", ""),
+            target,
+            _read_si9b_acceptance(
+                getattr(args, "si9b_acceptance", None), getattr(args, "root_control", "")
+            ),
+            _read_si9b_derivative_inputs(
+                getattr(args, "si9b_derivative_inputs", None), getattr(args, "root_control", "")
+            ),
+        )
+    if args.command == "router-gate":
+        return RouterJob("legs", target=target)
+    return None
+
+def _dispatch_single(args: argparse.Namespace, label: str) -> int:
+    tag = ensure_image("amd64")
+    if args.command == "pytest":
+        spec = leg_spec(tag, label, args.leg, _rest(args.rest))
+        return _single(f"pytest-{args.leg}", spec, label, PYTEST_TIMEOUT_S)
+    if args.command == "tool":
+        names = TOOL_STEPS if args.name == "all" else (args.name,)
+        return _single("tools", tools_spec(tag, label, names), label, TOOLS_TIMEOUT_S)
+    command = _rest(args.rest)
+    if not command:
+        raise UsageError("run needs a command after --")
+    spec = ContainerSpec(
+        image=tag,
+        command=inner_command("run", rest=command),
+        network=True,
+        mounts=(source_mount(ROOT), Mount(target=SCRATCH)),
+        labels=_labels(label, "run"),
+    )
+    return _single("run", spec, label, PYTEST_TIMEOUT_S)

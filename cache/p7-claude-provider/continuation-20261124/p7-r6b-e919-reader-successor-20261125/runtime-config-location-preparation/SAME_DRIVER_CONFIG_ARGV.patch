@@ -1,0 +1,11 @@
+--- a/run_reader_fixture_diag.py
++++ b/run_reader_fixture_diag.py
+@@ -75,7 +75,7 @@
+         before = r.ident(FROZEN)
+         require(before["head"] == HEAD and before["tree"] == TREE and before["detached"] and not before["status_porcelain"], "source not exact clean detached e919")
+         require(sha((FROZEN / "src/trader_domain/clock.py").read_bytes()) == "4991e63c6277ee19d5a5f71933912b364fe5d3057e9bfcdad61e5fda6ea5d7a0", "actual Clock differs")
+-        args = ["pytest", "--leg", "B", "--label", LABEL, "--", SELECTOR]
++        args = ["pytest", "--leg", "B", "--label", LABEL, "--", "-c", "/work/pyproject.toml", SELECTOR]
+         record.update(before=before, copied_input_pins=pins, command=[str(sys.executable), "-I", "scripts/linux_gate.py", *args], status="ORIGINAL_PYTEST_DIAG_LAUNCHING", original_pytest_spec_network=False, launched="POSSIBLE_UNTIL_RECEIPT", gate_sha256=sha((FROZEN / "scripts/linux_gate.py").read_bytes()))
+         r.write_json(OUT / "COMMAND.json", record)
+         r.write_json(OUT / "RESULT.json", record)

@@ -1,0 +1,3 @@
+tests\unit\scaffold\test_linux_gate_router.py:539: error: Argument 4 to "RouterLink" has incompatible type "def runner(_argv: Sequence[str], *, cwd: Path, timeout_s: int, log: Path | None = ...) -> tuple[int, str]"; expected "RouterRunner"  [arg-type]
+tests\unit\scaffold\test_linux_gate_router.py:539: note: "RouterRunner.__call__" has type "def __call__(self, argv: Sequence[str], *, cwd: Path, timeout_s: int, log: Path | None = ...) -> tuple[int, str]"
+Found 1 error in 1 file (checked 2 source files)

@@ -1,0 +1,29 @@
+{
+  "kind": "AUTHORIZED_SINGLE_READONLY_CONNECTIVITY_CLOCK_ONLY",
+  "command": [
+    "C:/Windows/System32/OpenSSH/ssh.exe",
+    "-o",
+    "BatchMode=yes",
+    "-o",
+    "ConnectTimeout=20",
+    "trader@172.31.0.2",
+    "timeout -k 2 10 /data/recorder/venv/bin/python -I -"
+  ],
+  "host_bound_s": 25,
+  "remote_bound_s": 10,
+  "connect_s": 20,
+  "before_utc": "2026-11-25T10:05:52.929852+00:00",
+  "after_utc": "2026-11-25T10:06:13.958935+00:00",
+  "elapsed_s": 21.0290651,
+  "branch": "SSH_PROCESS_RETURNED",
+  "code": 0,
+  "stdout_sha256": "ff8f7dc5df674d6e2af94c9dc84af8fa9d663a6cf6d51290090b2e757d000d48",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "source_sha256": "e210c4f4a8281eb5c8c0d70343d634833b8cd475e093afb2d0c73fb56ee24fb7",
+  "product_imports_tests_effects_provider_requests": false,
+  "remote_packet": {
+    "clock_only": true,
+    "remote_utc_epoch_ms": 1795601173156,
+    "remote_monotonic_ns": 335171662625215
+  }
+}

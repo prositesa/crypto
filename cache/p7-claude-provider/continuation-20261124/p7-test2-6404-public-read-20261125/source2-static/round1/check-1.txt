@@ -1,0 +1,232 @@
+line-too-long: Line too long (101 > 100)
+    --> scripts\linux_gate.py:4194:101
+     |
+4192 |             or value["state"] != "OBSERVED_COMPLETE_ANCESTRY_RECHECKED"
+4193 |             or type(value["boot_id"]) is not str
+4194 |             or re.fullmatch(r"[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}", value["boot_id"]) is None
+     |                                                                                                     ^
+4195 |             or type(value["self_pid"]) is not int or value["self_pid"] < 1
+4196 |             or type(value["read_mono_ns"]) is not int or value["read_mono_ns"] < 1
+     |
+
+line-too-long: Line too long (101 > 100)
+    --> scripts\linux_gate.py:4198:101
+     |
+4196 |             or type(value["read_mono_ns"]) is not int or value["read_mono_ns"] < 1
+4197 |             or not _target_process_witness_namespaces(value["namespaces"])
+4198 |             or type(rows) is not list or not 1 <= len(rows) <= _TARGET_PROCESS_WITNESS_ANCESTOR_LIMIT
+     |                                                                                                     ^
+4199 |             or not all(_target_process_witness_row(row) for row in rows)):
+4200 |         raise InfraError("target process witness metadata is not complete")
+     |
+
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> tests\unit\scaffold\test_linux_gate_router.py:15:1
+   |
+13 |   """
+14 |
+15 | / import ast
+16 | | import gzip
+17 | | import hashlib
+18 | | import importlib.util
+19 | | import io
+20 | | import itertools
+21 | | import json
+22 | | import os
+23 | | import py_compile
+24 | | import re
+25 | | import select
+26 | | import shlex
+27 | | import shutil
+28 | | import signal
+29 | | import socket
+30 | | import stat
+31 | | import subprocess
+32 | | import sys
+33 | | import tarfile
+34 | | from collections.abc import Mapping, Sequence
+35 | | from dataclasses import replace
+36 | | from pathlib import Path
+37 | | from types import ModuleType, SimpleNamespace
+38 | | from typing import Any, cast
+39 | |
+40 | | import pytest
+41 | | from scripts import linux_core_trade_control, sync_state
+42 | | from scripts import linux_gate as gate
+43 | | from scripts import linux_si9_root_control as control
+44 | | from scripts import linux_uid_peer_fixture as fixture
+45 | | from scripts.linux_gate import (
+46 | |     BUSY_MARKER,
+47 | |     EXIT_GREEN,
+48 | |     EXIT_INFRA,
+49 | |     EXIT_RED,
+50 | |     EXIT_USAGE,
+51 | |     PASSED_FLOOR,
+52 | |     RESULT_MARKER,
+53 | |     ROUTER_BUSY_EXIT,
+54 | |     ContainerSpec,
+55 | |     RouterBusyError,
+56 | |     RouterJob,
+57 | |     RouterLink,
+58 | |     RouterLock,
+59 | |     RouterTarget,
+60 | |     UsageError,
+61 | | )
+62 | |
+63 | | from tests.conftest import PROJECT_ROOT
+64 | | from tests.unit.scaffold.test_linux_si9_root_control import derivative_fixture
+65 | | from tests.unit.scaffold.test_hypothesis import run_bounded
+66 | | from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
+   | |_________________________________________________________________^
+67 |
+68 |   LABEL = "L1"
+   |
+help: Organize imports
+   |
+63 | from tests.conftest import PROJECT_ROOT
+64 + from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
+65 + from tests.unit.scaffold.test_hypothesis import run_bounded
+66 | from tests.unit.scaffold.test_linux_si9_root_control import derivative_fixture
+   - from tests.unit.scaffold.test_hypothesis import run_bounded
+   - from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
+67 |
+   |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\scaffold\test_linux_gate_router.py:488:9
+    |
+486 |         argv: Sequence[str], *, cwd: Path, timeout_s: int, log: Path | None = None
+487 |     ) -> tuple[int, str]:
+488 |         assert cwd == tmp_path and log is None
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+489 |         calls.append((argv, timeout_s))
+490 |         return 0, TEST_CONTAINER
+    |
+help: Break down assertion into multiple parts
+    |
+487 |     ) -> tuple[int, str]:
+    -         assert cwd == tmp_path and log is None
+488 +         assert cwd == tmp_path
+489 +         assert log is None
+490 |         calls.append((argv, timeout_s))
+    |
+
+line-too-long: Line too long (103 > 100)
+   --> tests\unit\scaffold\test_linux_gate_router.py:499:101
+    |
+499 | def test_target_process_witness_uses_same_single_check_and_original_validation(tmp_path: Path) -> None:
+    |                                                                                                     ^^^
+500 |     calls: list[tuple[Sequence[str], int]] = []
+501 |     value = _literal_target_process_witness()
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\scaffold\test_linux_gate_router.py:506:9
+    |
+504 |         argv: Sequence[str], *, cwd: Path, timeout_s: int, log: Path | None = None
+505 |     ) -> tuple[int, str]:
+506 |         assert cwd == tmp_path and log is None
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+507 |         calls.append((argv, timeout_s))
+508 |         return 0, TEST_CONTAINER + _target_process_answer(value)
+    |
+help: Break down assertion into multiple parts
+    |
+505 |     ) -> tuple[int, str]:
+    -         assert cwd == tmp_path and log is None
+506 +         assert cwd == tmp_path
+507 +         assert log is None
+508 |         calls.append((argv, timeout_s))
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\scaffold\test_linux_gate_router.py:512:5
+    |
+510 |     assert gate.check_target(RouterLink(TARGET, "ssh", "scp", runner), tmp_path,
+511 |                              process_witness=True) == value
+512 |     assert len(calls) == 1 and calls[0][1] == 120
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+513 |     command = calls[0][0][-1]
+514 |     prefix = gate.remote_command(gate.target_command()) + " && exec "
+    |
+help: Break down assertion into multiple parts
+    |
+511 |                              process_witness=True) == value
+    -     assert len(calls) == 1 and calls[0][1] == 120
+512 +     assert len(calls) == 1
+513 +     assert calls[0][1] == 120
+514 |     command = calls[0][0][-1]
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\scaffold\test_linux_gate_router.py:535:9
+    |
+533 |         _argv: Sequence[str], *, cwd: Path, timeout_s: int, log: Path | None = None
+534 |     ) -> tuple[int, str]:
+535 |         assert cwd == tmp_path and timeout_s == 120 and log is None
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+536 |         return code, answer + _target_process_answer(_literal_target_process_witness())
+    |
+help: Break down assertion into multiple parts
+    |
+534 |     ) -> tuple[int, str]:
+    -         assert cwd == tmp_path and timeout_s == 120 and log is None
+535 +         assert cwd == tmp_path and timeout_s == 120
+536 +         assert log is None
+537 |         return code, answer + _target_process_answer(_literal_target_process_witness())
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\scaffold\test_linux_gate_router.py:596:5
+    |
+594 |     assert value["state"] == "OBSERVED_COMPLETE_ANCESTRY_RECHECKED"
+595 |     assert rows[0]["pid"] == rows[0]["pgid"] == rows[0]["session"] == value["self_pid"]
+596 |     assert rows[-1]["pid"] == 1 and rows[-1]["ppid"] == 0
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+597 |     assert all(row["ppid"] == following["pid"] for row, following in itertools.pairwise(rows))
+598 |     assert len({row["pid"] for row in rows}) == len(rows)
+    |
+help: Break down assertion into multiple parts
+    |
+595 |     assert rows[0]["pid"] == rows[0]["pgid"] == rows[0]["session"] == value["self_pid"]
+    -     assert rows[-1]["pid"] == 1 and rows[-1]["ppid"] == 0
+596 +     assert rows[-1]["pid"] == 1
+597 +     assert rows[-1]["ppid"] == 0
+598 |     assert all(row["ppid"] == following["pid"] for row, following in itertools.pairwise(rows))
+    |
+
+os-stat: `os.stat()` should be replaced by `Path.stat()`, `Path.owner()`, or `Path.group()`
+   --> tests\unit\scaffold\test_linux_gate_router.py:603:16
+    |
+601 |     ).strip()
+602 |     for name, identity in value["namespaces"].items():
+603 |         real = os.stat("/proc/self/ns/" + name)
+    |                ^^^^^^^
+604 |         assert identity == {"dev": real.st_dev, "ino": real.st_ino}
+605 |     assert set(value) == {"format", "state", "boot_id", "self_pid", "read_mono_ns",
+    |
+help: Replace with `Path(...).stat()`
+
+pytest-raises-too-broad: `pytest.raises(ValueError)` is too broad, set the `match` parameter or use a more specific exception
+   --> tests\unit\scaffold\test_linux_gate_router.py:631:24
+    |
+629 |     prior = RuntimeError("UNIT_PRIOR")
+630 |     primary.__cause__ = prior
+631 |     with pytest.raises(ValueError) as caught:
+    |                        ^^^^^^^^^^
+632 |         scope["close_all"]([reader, writer], primary)
+633 |     assert caught.value is primary
+    |
+
+pytest-raises-too-broad: `pytest.raises(OSError)` is too broad, set the `match` parameter or use a more specific exception
+   --> tests\unit\scaffold\test_linux_gate_router.py:638:24
+    |
+636 |     assert cause.exceptions[0] is prior
+637 |     assert any(isinstance(error, OSError) for error in cause.exceptions[1:])
+638 |     with pytest.raises(OSError):
+    |                        ^^^^^^^
+639 |         os.fstat(writer)
+    |
+
+Found 12 errors.
+[*] 6 fixable with the `--fix` option (1 hidden fix can be enabled with the `--unsafe-fixes` option).

@@ -1,0 +1,37 @@
+{
+ "purpose": "ONE_AUTHORIZED_X86_DIAGNOSTIC_NOT_NARROWED_QUALIFYING_B",
+ "head": "eb3a3c84b5046b2d43835fff85c08f6625cc8a44",
+ "tree": "d70533dbc7fff86ae1e2b80927f7f617727aa832",
+ "source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\worktrees\\p7-target-witness-source2-01a20b62",
+ "frozen": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P7-TARGET-WITNESS-EB3A3C8-X86-20261125",
+ "argv": [
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "DIAG-P7-TARGET-WITNESS-EB3A3C8-X86-20261125",
+  "--",
+  "tests/unit/scaffold/test_linux_gate_router.py::test_target_process_witness_default_retains_original_command_return_and_single_call",
+  "tests/unit/scaffold/test_linux_gate_router.py::test_target_process_witness_uses_same_single_check_and_original_validation",
+  "tests/unit/scaffold/test_linux_gate_router.py::test_target_negative_validation_cannot_be_overridden_by_process_witness",
+  "tests/unit/scaffold/test_linux_gate_router.py::test_target_process_witness_rejects_incomplete_or_changed_schema",
+  "tests/unit/scaffold/test_linux_gate_router.py::test_target_process_witness_rejects_duplicate_missing_and_oversize_records",
+  "tests/unit/scaffold/test_linux_gate_router.py::test_actual_target_witness_own_child_session_pidfd_and_complete_ancestry",
+  "tests/unit/scaffold/test_linux_gate_router.py::test_actual_target_witness_expired_timer_refuses_during_full_capture",
+  "tests/unit/scaffold/test_linux_gate_router.py::test_actual_target_witness_close_attempts_all_fds_and_preserves_primary",
+  "tests/unit/scaffold/test_linux_gate_router.py::test_actual_target_witness_changed_ancestor_refuses_without_uid_or_pid_mock"
+ ],
+ "network": false,
+ "expected_parameterized_outcomes": 17,
+ "source_before": {
+  "utc": "2026-11-25T10:07:14Z",
+  "head": "eb3a3c84b5046b2d43835fff85c08f6625cc8a44",
+  "tree": "d70533dbc7fff86ae1e2b80927f7f617727aa832",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2890,
+  "tracked_index_sha256": "1851d3462560fa7b30e95e674f563fe147affde2f939f7e72cef3011bdb48653"
+ },
+ "authorization": "RootP7 explicit followup",
+ "native_or_target_or_effect": false
+}

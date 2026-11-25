@@ -25,6 +25,7 @@ BASE, union_area, directory_prefix, label_prefix = {
     '--checkpoint-own-full': ('59a039a5976ee72dd6b93c0a6d474bbe8cbb4f99', 'checkpoint-own-full-20261125', 'p5-checkpoint-own-full-runs-', 'DIAG-P5-OWN-'),
     '--history-delivery': ('76bcee2c7f081e849f8bc66247e1505c9fa92fee', 'history-delivery-20261125', 'p5-history-delivery-runs-', 'DIAG-P5-HD-'),
     '--query-evidence-lifecycle': ('cf152a666254f2d51489c06dfbedaf1c640097a9', 'query-evidence-lifecycle-20261125', 'p5-query-evidence-runs-', 'DIAG-P5-QER-'),
+    '--semantic-money': ('19625064b8875e5b2e80fdce07e5a45374261770', 'query-semantic-money-20261125', 'p5-semantic-money-runs-', 'DIAG-P5-MONEY-'),
 }[mode]
 spec = importlib.util.spec_from_file_location('causal_config_git', R / '.cache/p5-closure-20261123/checked_git_evidence.py')
 g = importlib.util.module_from_spec(spec)
@@ -92,6 +93,16 @@ if mode == '--query-evidence-lifecycle':
             'test_source_close_joins_the_real_delivery_read_loan_without_clearing_debt',
         )]),
         ('B', 'x86', None),
+        ('NB', 'test3', None),
+    )
+if mode == '--semantic-money':
+    lifecycle = 'tests/unit/service/test_native_paper_query_lifecycle.py::'
+    run_specs = (
+        ('B', 'x86', None),
+        ('LIFE', 'x86', [lifecycle + name for name in (
+            'test_active_delivery_ready_retires_without_supplying_startup_or_s9',
+            'test_busy_delivery_admission_preserves_the_other_actual_read_loan',
+        )]),
         ('NB', 'test3', None),
     )
 for suffix, target, nodes in run_specs:

@@ -711,6 +711,7 @@ class PaperRepository:
             DispatchKey, list[tuple[int, paper_protection._ProtectionHistory]]
         ] = {}
         self._protection_history_head: str | None = None
+        self._protection_replay_trust: _Trust | None = None
         self._native_binding_lock = Lock()
         self._primary_query_deliveries: dict[NativePaperWork, _PrimaryQueryDelivery] = {}
         self._native_backend: NativePaperBackend | None = None
@@ -2697,6 +2698,7 @@ class PaperRepository:
         self._configuration_publication = None
         self._protection_history = {}
         self._protection_history_head = None
+        self._protection_replay_trust = None
 
     def _scopes(self, scope: VenueScope) -> tuple[VenueScope, ...]:
         return (scope, *self._financial_scopes)
@@ -2707,7 +2709,13 @@ class PaperRepository:
             self._home(writer)
             requested = {_scope(scope) for scope in scopes}
             fingerprint = self._fingerprint(writer)
+            trusted = self._trust
             incremental = self._trusted(writer, fingerprint)
+            # Only this original incremental prefix may serve predecessor DATA.
+            # A nested sync discards, and never restores, an outer replay mark.
+            self._protection_replay_trust = (
+                trusted if incremental and self._protection_replay_trust is None else None
+            )
             self._trust = None
             audit = AuditLog(writer, self.owner.clock)
             if incremental:
@@ -2733,6 +2741,8 @@ class PaperRepository:
             if self._risk is not None:
                 self._risk.invalidate_primary_effect_index()
             raise
+        finally:
+            self._protection_replay_trust = None
 
     def _index_protection_history(
         self, event: OutboxEvent, publication: PaperRiskPublication
@@ -2753,8 +2763,9 @@ class PaperRepository:
         self, writer: WriterConnection, key: DispatchKey, limit: int
     ) -> paper_protection._ProtectionHistory | None:
         current, journal = self._risk_publication, self._risk
+        trust = self._trust if self._trust is not None else self._protection_replay_trust
         if (
-            self._trust is None
+            trust is None
             or current is None
             or journal is None
             or current is not journal._publication
@@ -2768,7 +2779,7 @@ class PaperRepository:
         if state.error is not None:
             return None
         # Autocommit/read_budget does not pin a snapshot. Recheck at the reuse read.
-        if not self._trusted(writer, self._fingerprint(writer)):
+        if trust.writer() is not writer or trust.fingerprint != self._fingerprint(writer):
             return None
         return state
 

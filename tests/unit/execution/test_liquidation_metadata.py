@@ -5,13 +5,30 @@ from decimal import Decimal
 import pytest
 from pydantic import TypeAdapter
 
-from trader_domain.canonical_json import canonical_bytes
+from trader_domain.canonical_json import canonical_bytes, loads_strict
 from trader_domain.contract_family import ContractFamily, ContractVenue, QuantityUnit
-from trader_domain.exec_machine import ReadObservation
+from trader_domain.exchange_models import OrderStatus, Side, TimeInForce
+from trader_domain.exec_ids import (
+    BookLetter,
+    ClientIdRole,
+    DispatchKey,
+    DispatchPurpose,
+    Ownership,
+    client_id,
+)
+from trader_domain.exec_journal import note_payload
+from trader_domain.exec_machine import Evidence, EvidenceSource, OrderEvidence, ReadObservation
 from trader_domain.outcomes import ClassifiedOutcome, OutcomeClass
 from trader_domain.risk_intent import RiskBook
 from trader_domain.risk_money import LiquidationStatus
-from trader_domain.venue_models import MarginType, VenuePosition, VenueResult, VenueScope
+from trader_domain.venue_models import (
+    AlgoType,
+    MarginType,
+    VenueOrder,
+    VenuePosition,
+    VenueResult,
+    VenueScope,
+)
 from trader_domain.venues import InstrumentKey, VenueId
 
 
@@ -191,3 +208,92 @@ def test_original_position_result_and_observation_bytes_still_decode() -> None:
     assert result.snapshot == position == observation.result.snapshot
     assert result.liquidation_status is None
     assert observation.result.liquidation_status is None
+
+
+@pytest.mark.parametrize(
+    ("supplied", "status"),
+    [(False, None), (True, None), *((True, status) for status in LiquidationStatus)],
+)
+def test_query_note_roundtrip_excludes_only_transient_liquidation_metadata(
+    status: LiquidationStatus | None, supplied: bool
+) -> None:
+    scope = VenueScope(book=RiskBook.PAPER, venue_id=VenueId.BINANCE, segment=ContractVenue.USD_M)
+    key = InstrumentKey(ContractVenue.USD_M, "BTCUSDT")
+    dispatch = DispatchKey("ti_" + "0" * 26, DispatchPurpose.PRIMARY, 0, 0)
+    identity = client_id(dispatch, ClientIdRole.ENT, BookLetter.PAPER, key.segment, 0)
+    order = VenueOrder(
+        scope=scope,
+        key=key,
+        family=ContractFamily.CRYPTO_PERPETUAL,
+        order_id="query-codec-order",
+        client_id=identity,
+        side=Side.BUY,
+        order_type=AlgoType.LIMIT,
+        status=OrderStatus.FILLED,
+        quantity=Decimal("0.001"),
+        executed_quantity=Decimal("0.001"),
+        price=Decimal(82760),
+        average_price=Decimal("82759.90"),
+        tif=TimeInForce.GTC,
+        good_till_date_ms=None,
+        reduce_only=False,
+        update_time_ms=123,
+        ownership=Ownership.OWN,
+    )
+    outcome = ClassifiedOutcome(OutcomeClass.ACCEPTED, "paper:committed_read")
+    result = (
+        VenueResult(outcome, order, liquidation_status=status)
+        if supplied
+        else VenueResult(outcome, order)
+    )
+    evidence = OrderEvidence(EvidenceSource.QUERY, scope, key, order.family, identity, 456, result)
+    note = loads_strict(note_payload(dispatch, evidence))
+    assert isinstance(note, dict)
+    expected = {
+        "source": "Q",
+        "scope": {"book": "PAPER", "venue_id": "BINANCE", "segment": "USD_M"},
+        "key": {"segment": "USD_M", "symbol": "BTCUSDT"},
+        "family": "CRYPTO_PERPETUAL",
+        "client_id": identity,
+        "observed_mono_ns": 456,
+        "result": {
+            "outcome": {
+                "outcome_class": "ACCEPTED",
+                "rule": "paper:committed_read",
+                "http_status": None,
+                "exchange_code": None,
+                "retry_after_s": None,
+            },
+            "snapshot": {
+                "scope": {"book": "PAPER", "venue_id": "BINANCE", "segment": "USD_M"},
+                "key": {"segment": "USD_M", "symbol": "BTCUSDT"},
+                "family": "CRYPTO_PERPETUAL",
+                "order_id": "query-codec-order",
+                "client_id": identity,
+                "side": "BUY",
+                "order_type": "LIMIT",
+                "status": "FILLED",
+                "quantity": "0.001",
+                "executed_quantity": "0.001",
+                "price": "82760",
+                "average_price": "82759.9",
+                "tif": "GTC",
+                "good_till_date_ms": None,
+                "reduce_only": False,
+                "update_time_ms": 123,
+                "ownership": "OWN",
+            },
+            "native_code": None,
+        },
+        "event": None,
+        "ack_semantics": None,
+    }
+    # Literal independent wire fields preserve money/defaults; no schema tolerance.
+    assert note["evidence"] == expected
+    raw = canonical_bytes(note["evidence"])
+    adapter = TypeAdapter[Evidence](Evidence)
+    decoded = adapter.validate_json(raw, strict=True)
+    assert isinstance(decoded, OrderEvidence)
+    assert decoded.result is not None
+    assert decoded.result.liquidation_status is None
+    assert canonical_bytes(loads_strict(adapter.dump_json(decoded))) == raw

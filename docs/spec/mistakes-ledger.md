@@ -2575,3 +2575,7 @@ The genuine publisher regression compared its durable kind with PAPER_RISK_EVENT
 ### Validate current coordination anchors before any write (Root, 2026-11-25)
 
 The result publisher expected an old exact checkpoint date after Root updated that date; it refused after writing its own HANDOFF lines. The complete partial file/base/patch were preserved, unrelated lines proved identical, and only the owned partial write restored. The shared publisher now validates an exact-one date-independent checkpoint before its first write. No source, gate verdict or other owner update was lost. Evidence: publisher-checkpoint-anchor-20261125. The earlier missing owned-row anchor refused before any write; current anchors are read from actual source.
+
+### Phase-specific router examples must name their owned target (Root, 2026-11-25)
+
+The Phase5 report retained old default trader-test examples after the user dedicated three containers to phases5/6/7. No wrong-target run occurred. Read the actual closed CLI selector and update every report router example to --target test3/.5, preserving Phase6/.3 and Phase7/.4 ownership. Existing linux_gate target enforcement remains the automated boundary; docs do not authorize borrowing a target.

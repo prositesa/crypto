@@ -1,0 +1,28 @@
+{
+  "all385_original_assertions_plus_same_new_pin_AST_held": true,
+  "before_head": "7e6c3ffa6d8d61d6e576e802e06cc7282da6b076",
+  "build174_disjoint_same_two_paths_no_rebuild": true,
+  "claim_sync_terminal_LOCK_HELD": 91411,
+  "direct_assert_after_original_Root_UID_and_socket_guards_before_helper_execution": true,
+  "files": {
+    "scripts/linux_si9_root_control.py": {
+      "after_sha256": "ae44b8123bba68c4311a8246e3b6b57bab288cbfceeec4c1da7cdcb6107be415",
+      "before_sha256": "c635ba351196ed364a1fa06a26c600f8f08ee5b4a15040f8e071f755a0143db1"
+    },
+    "tests/unit/deploy/test_brain_spawn_helper.py": {
+      "after_sha256": "f05add8e928534a1fa76c2062022384e970beffefb9cc213968734e746b18e62",
+      "before_sha256": "3988afb01db0192c41c3346cd9477d460391f620d73981d21efd54069f0573b7"
+    }
+  },
+  "guard_changed_or_waived": false,
+  "initial_bounded_RED_archive_sha256": "3b89993e98b81b3ad6010889365c461bafa0521a034eb1ce6c1a458696ab0a64",
+  "initial_bounded_failures": [
+    "tests/unit/deploy/test_brain_spawn_helper.py:3093: unpinned subject constant deploy.router.brain_spawn_helper.RSS_CAP_BYTES in fixture/row/oracle"
+  ],
+  "next": "Official bounded static repairbase17bf, then RETURN2 and SAME RSS+R8 review once",
+  "root_cause": "self_oracle_guard reachable_direct requires parents[assert] is function scope; a dynamic S20 If pin is not credited",
+  "runtime_or_native": false,
+  "source_claim": "e146b864761a0eac099968eeaf621f87191eb068",
+  "status": "DIRECT_FUNCTION_SCOPE_RSS_PIN_CORRECTION_STATIC_PENDING",
+  "whole_file_inverse_held": true
+}

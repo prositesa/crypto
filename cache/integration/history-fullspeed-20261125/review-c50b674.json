@@ -1,0 +1,57 @@
+{
+  "head": "c50b674190e4a813fad872174f47c944f396b48e",
+  "tree": "9dc071b07879471b4b0449bfb72442698dbcf723",
+  "reviewer": "Codex / fullspeed_integrated_review",
+  "status": "CLOSED0_SOURCE_REVIEW_ONLY",
+  "mode": "REUSED_SOURCE_BYTE_IDENTITY_METADATA_ONLY",
+  "runtime": "NOT_RUN_BY_REVIEWER",
+  "findings": [],
+  "reused_review": {
+    "head": "d8b902b840915411667a146793e2fa589de25058",
+    "path": ".cache/integration/history-fullspeed-20261125/review-d8b902b.json",
+    "sha256": "ab8f6ee2a2519c4c6663d21eb72bc8e59911b2a3a6d4559480c9cb756edcc9b9",
+    "status": "CLOSED0_SOURCE_REVIEW_ONLY"
+  },
+  "identity": {
+    "head_clean_observed": true,
+    "changed_since_reused_head": [
+      "docs/HANDOFF.md"
+    ],
+    "committed_source_and_tests": "All five exact Git blob OIDs equal between d8b902b and c50b674; explicit source/test diff empty",
+    "source_review_replay": false,
+    "tests_run": false,
+    "ssh_run": false
+  },
+  "files": [
+    {
+      "path": "scripts/public_market_history.py",
+      "blob": "75d24cbacb31ad96e61f8c255ffea68fc63d36ee",
+      "sha256": "24a0bb2a617612482535f81cabdeb6bff3c313c2b3f2a350166dd484944e73de"
+    },
+    {
+      "path": "deploy/router/start-public-market.sh",
+      "blob": "c40c8dda68c82bcc7570ff4cd737f099030229e6",
+      "sha256": "f7a6c72b26909782b980c61eea0d0ae7791489cd018f140afbac308e627e055b"
+    },
+    {
+      "path": "tests/unit/scaffold/test_public_market_history.py",
+      "blob": "5e059b55aa9121db792443553cbaa5c8fee8d099",
+      "sha256": "bca8abc8858e3185427bec325e424abd423cd981cd47e5c8001aba44f7671a71"
+    },
+    {
+      "path": "tests/unit/scaffold/test_public_market_startup.py",
+      "blob": "b7045b093776c23f77145f4097122fafc57f1fb1",
+      "sha256": "8a2dc8316e57bc7d6a14c9ed2aec4f73a7306f5241ceff8d8b569e1e4295bbb2"
+    },
+    {
+      "path": "tests/unit/scaffold/test_public_market_reconcile.py",
+      "blob": "01253c2bafa84a651d6c48b6b3176f1c65d63245",
+      "sha256": "402310e6c60bcf10eab5fce44878e6a433cf541b062435df14c6268240175b8e"
+    }
+  ],
+  "remaining": [
+    "Root exact-head official qualification",
+    "Root merged-source release and official deployment",
+    "Actual archive-only reload and throughput observations"
+  ]
+}

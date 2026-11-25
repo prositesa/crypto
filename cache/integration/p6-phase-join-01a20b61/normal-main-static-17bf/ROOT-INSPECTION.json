@@ -1,0 +1,31 @@
+{
+  "Mypy": "GREEN661",
+  "archive_members": 10,
+  "archive_sha256": "86924b1f723b18a79390fd2297b329925d6616e7b8ab94dc1c27fe6eebd8319c",
+  "base": "5c80b9acb91472a7a33c56f11387b0f9dcaad969",
+  "changed_files": 711,
+  "exit": 1,
+  "fence_net_new": 0,
+  "findings": [
+    "src/trader/sys/service/paper_protection_source.py:487: strict Python trader_domain.venue_models.AlgoRequest: recursive model_dump loses native dispatch_key, key",
+    "src/trader/sys/service/paper_protection_source.py:512: strict Python trader_domain.venue_models.OrderRequest: recursive model_dump loses native dispatch_key, key",
+    "tests/unit/deploy/test_brain_spawn_helper.py:3093: unpinned subject constant deploy.router.brain_spawn_helper.RSS_CAP_BYTES in fixture/row/oracle"
+  ],
+  "head": "17bf27b677050d2cad122af024bd452a0dfe43f0",
+  "known_prior_refusals": [
+    "paper_protection_source.py:487",
+    "paper_protection_source.py:512"
+  ],
+  "known_seven_contract_sha256": "e15e375ef57da9028e942ad307c9207e19f008b5490f4ecf1f9213c116ed00dd",
+  "pid": 254888,
+  "python_files": 661,
+  "qualifying_B_A_native_run": false,
+  "runtime_launched": false,
+  "source31_review_sha256": "31bd616dc92b6a01d88e10e93d98735d95d2dab63c6047ea03eed494b2fe9a2d",
+  "source_unchanged": true,
+  "static_only": true,
+  "status": "FULL_NORMAL_MAIN_STATIC_RED3_TWO_PROTECTED_PLUS_ONE_NEW_RSS_PIN",
+  "terminal": true,
+  "tool_unchanged": true,
+  "whole_B_A_native_phase_release_deploy": "OPEN"
+}

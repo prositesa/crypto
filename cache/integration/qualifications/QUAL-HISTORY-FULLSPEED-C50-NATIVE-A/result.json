@@ -1,0 +1,47 @@
+{
+ "label": "QUAL-HISTORY-FULLSPEED-C50-NATIVE-A",
+ "head": "c50b674190e4a813fad872174f47c944f396b48e",
+ "base": "ebbdd1f7adc097cae68ab8fef14f07827163965f",
+ "leg": "A",
+ "target": "test3",
+ "source": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\history-fullspeed-20261125",
+ "frozen": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\QUAL-HISTORY-FULLSPEED-C50-NATIVE-A",
+ "status": "RED",
+ "leg_launched": true,
+ "owner_pid": 211928,
+ "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\QUAL-HISTORY-FULLSPEED-C50-NATIVE-A.json",
+ "before": {
+  "utc": "2026-11-24T23:49:34Z",
+  "head": "c50b674190e4a813fad872174f47c944f396b48e",
+  "tree": "9dc071b07879471b4b0449bfb72442698dbcf723",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2519,
+  "tracked_index_sha256": "dd532951995b221576f5f8c92595f794e2cdfd722099466324a8d7a16cc98480"
+ },
+ "pregate_exit": 0,
+ "required": [
+  "tests/unit/scaffold/test_public_market_history.py",
+  "tests/unit/scaffold/test_public_market_reconcile.py",
+  "tests/unit/scaffold/test_public_market_startup.py"
+ ],
+ "scope_platform": "native",
+ "x86_only_mutation_policy": [
+  "tests/hardening/h3/test_tripwire_mutations.py"
+ ],
+ "gate_exit": 1,
+ "after": {
+  "utc": "2026-11-24T23:51:28Z",
+  "head": "c50b674190e4a813fad872174f47c944f396b48e",
+  "tree": "9dc071b07879471b4b0449bfb72442698dbcf723",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2519,
+  "tracked_index_sha256": "dd532951995b221576f5f8c92595f794e2cdfd722099466324a8d7a16cc98480"
+ },
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\QUAL-HISTORY-FULLSPEED-C50-NATIVE-A.zip",
+ "archive_sha256": "bdd01b0e867585852ad3e83492a26501b8225fcca5325f28e295e800ef88d858",
+ "worktree_removed": true,
+ "exit": 1
+}

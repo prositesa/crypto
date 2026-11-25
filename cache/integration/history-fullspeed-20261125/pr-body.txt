@@ -1,0 +1,5 @@
+The history worker currently pauses outside its night window and limits ZIP transfers to 1 MB/s. Run it throughout the day with no artificial ZIP bandwidth cap, while retaining provider request pacing, storage reserve, official checksum/CRC verification, durable checkpoints and shutdown recovery.
+
+Add an archive-only reload command that verifies the live FLOCK/session/pidfd owner and joins the old worker before its existing supervisor reloads it. Other public recorders keep running. Cover daytime uncapped transfers through both the direct and dynamically loaded history helper, resource-allocation failures, duplicate restarts and foreign process refusal.
+
+Validation: integrated source review closed; the measured inherited FLOCK PID0 failure was repaired and all four directed Linux checks passed. Final affected x86 A/B qualifications are running on c50b674; native acceptance and official deployment remain pending. Earlier RED results remain preserved.

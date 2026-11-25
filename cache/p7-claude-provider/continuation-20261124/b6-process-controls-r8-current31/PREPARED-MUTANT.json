@@ -1,0 +1,13 @@
+{
+  "state": "PREPARED_UNRUN_NEVER_MERGE",
+  "path": "deploy/router/brain_spawn_helper.py",
+  "function": "_finish_stage",
+  "change": "replace original sweep/kill/reap with reap-only; living setsid grandchild survives",
+  "before_sha256": "dcd65b336a05a743b04a49bf26120e6c4677eaf475b716b66a711d7d7dec50e1",
+  "proposed_after_sha256": "b2553cd225ff14da29f454b47e098b699a54e1a4d8af4a762ae7554e13575779",
+  "expected_genuine_failure": "verify_final_orphan observes actual still-existing grandchild after helper completion, before callback-presence assertions",
+  "actual_source_written": false,
+  "runtime_executed": false,
+  "native_precondition": "Owner must supply official derivative source/image pins; source/hash refusal is not a causal behavior result",
+  "original_root_containment_and_cleanup_held": true
+}

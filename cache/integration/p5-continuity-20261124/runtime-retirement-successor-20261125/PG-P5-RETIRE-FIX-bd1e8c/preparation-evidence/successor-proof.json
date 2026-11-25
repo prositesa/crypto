@@ -1,0 +1,27 @@
+{
+  "status": "CACHE_ONLY_NO_EXPANDED_SOURCE_ACK_NO_RUNTIME",
+  "base": "328696256266a61843d373894e96d5005561dfd3",
+  "runtime_candidate_sha256": "2d2c37d41ace3da860ac3caf9cd3f4373e7e3684d9e24349cec5ba92110f6227",
+  "fixture_candidate_sha256": "2171ac3931b26bf797424fcc6b2c7660cdb2bf5c7eea1878ab86594eff466362",
+  "two_file_patch_sha256": "0df0158e917a75082d8b4c61d2b33d97fc318bd828e21ac5b17ca906a6b86919",
+  "wheel_sha256": "37a86b45efb9a47a61a36449063e8e18d0cab3161329fc099eb21783169c4f0c",
+  "old_actual": {
+    "head": "328696256266a61843d373894e96d5005561dfd3",
+    "result": "RED1_44.27s",
+    "archive": "b713b173f02ee20dc39afff7a375edf69a71ccbbd36c2d55f56c604f99af586d",
+    "cycle_scalar": {
+      "original_writer_error_stored": true,
+      "writer_calls": 1,
+      "publisher_reaped": true,
+      "full_close_entered": true,
+      "error_reached_child": false,
+      "pending": 1,
+      "retirement_done": false,
+      "fully_retired": false
+    }
+  },
+  "fixture_semantics": "Only expected match string chooses BaseExceptionGroup.message; ordinary str(error), pytest.raises(type(error)), caught.value is error and all real teardown remain",
+  "runtime_semantics": "Exact Runtime69e: terminal original error waits sole RetainedJob.reap physical owner, then propagates; original outer full retirement joins child/loan/Source and retains error/debt",
+  "regression_unchanged_sha256": "d9db86dd3de176f5da125b999b9bd9e45b8b14eb8cd686ad835de4db8d54aec9",
+  "other_product_store_tests": "UNCHANGED"
+}

@@ -1,0 +1,68 @@
+{
+  "head": "852ffa55734c958e80e13d8c4a8ce49692fcac5f",
+  "base": "c50b674190e4a813fad872174f47c944f396b48e",
+  "reviewer": "Codex / fullspeed_integrated_review / separate liquidation PR goal",
+  "status": "OPEN3_SOURCE_REVIEW_ONLY",
+  "runtime": "NOT_RUN_BY_REVIEWER",
+  "findings": [
+    {
+      "id": "LIQ-R1",
+      "priority": "P1",
+      "path": "scripts/public_liquidation_recorder.py",
+      "line": 153,
+      "title": "Repeated cancellation breaks the physical I/O join",
+      "detail": "joined shields only the first wait. After its first CancelledError it awaits the admitted task unshielded. A second cancellation while a to_thread writer or HTTP call is blocked cancels that coroutine task and exits the owner while the actual OS thread is still running. This releases Buffer.flush_lock or PublicHTTP.mutex and permits a retry/new owner concurrently with the still-running admitted operation.",
+      "required_change": "Shield and physically join the retained admitted task through repeated cancellation, preserve cancellation plus I/O failures, and add actual blocked-thread repeated-cancel controls for both writer and HTTP before releasing each owner.",
+      "test_gap": "Existing writer/HTTP tests cancel once then release the blocked thread; their cleanup cancellation happens after release and does not exercise this race."
+    },
+    {
+      "id": "LIQ-R2",
+      "priority": "P1",
+      "path": "scripts/public_liquidation_recorder.py",
+      "line": 596,
+      "title": "Catalogue refresh retires healthy Bybit streams before the next catalogue is available",
+      "detail": "Every900s the category task cancels all current stream tasks and exits their TaskGroup. The next loop then performs paginated REST discovery before starting any replacement. A catalogue timeout, refusal, or shared429 cooldown leaves already-known contracts without a live collector for the whole refresh outage; these liquidation events cannot be reconstructed by backfill.",
+      "required_change": "Keep currently healthy subscriptions running while refreshing the complete catalogue; preserve them on refresh failure. Apply changes only after successful complete discovery, avoid reconnecting unchanged groups, and retain explicit observations for actual changed-inventory rollover gaps.",
+      "test_gap": "Add real socket/control coverage showing a failed refresh still records old subscribed-contract events and a later successful refresh admits new contracts without silently dropping old coverage."
+    },
+    {
+      "id": "LIQ-R3",
+      "priority": "P2",
+      "path": "scripts/public_liquidation_recorder.py",
+      "line": 492,
+      "title": "OKX per-product data is rejected until all four independent product subscriptions acknowledge",
+      "detail": "A valid SWAP ACK followed by a valid SWAP liquidation before the FUTURES/MARGIN/OPTION ACKs hits acknowledged!=needed and becomes invalid_frame. The raw payload is retained but is incorrectly classified and excluded from valid liquidation observations. Product channel acknowledgements and pushes can interleave.",
+      "required_change": "Keep aggregate readiness dependent on all requested products while admitting data for its own already-acknowledged channel/product. Preserve rejection for genuinely unacknowledged product data and add a real ACK/data interleaving control.",
+      "test_gap": "Current OKX peers emit all four ACKs before any data, so this ordering is not exercised."
+    }
+  ],
+  "checked": [
+    "Official Bybit allLiquidation published USDT/USDC/inverse shapes match topic, side, timestamp and decimal handling; raw payloads are retained",
+    "Complete paginated Bybit discovery, argument-length sharding and bounded JSON/frame/backlog inputs inspected",
+    "OKX public product subscription shapes and partial/out-of-order feed semantics inspected; no complete-market or historical reconstruction claim",
+    "Retry-stable multi-area batches preserve immutable content-addressed publication and disk reserve; lost acknowledgement test has real publication before injected failure",
+    "Startup seventh mode retains existing launcher sessions/flocks and independent worker lifecycle; Binance/Kraken source paths unchanged",
+    "Installed isolated CLI uses adjacent shared Journal/clocks and no private API keys; process stop and bounded cleanup controls inspected",
+    "Single-cancel ownership exists but does not establish repeated-cancel physical custody; source changes remain unqualified until findings close"
+  ],
+  "primary_sources": [
+    {
+      "url": "https://bybit-exchange.github.io/docs/v5/websocket/public/all-liquidation",
+      "support": "Contract scope, allLiquidation symbol topics and raw event fields"
+    },
+    {
+      "url": "https://bybit-exchange.github.io/docs/v5/ws/connect",
+      "support": "Public endpoints, argument length, heartbeat and independent subscription protocol"
+    },
+    {
+      "url": "https://www.okx.com/docs-v5/en/#public-data-websocket-liquidation-orders-channel",
+      "support": "Public liquidation products, applicable detail fields, partial coverage and nonchronological source events"
+    }
+  ],
+  "remaining": [
+    "Close all three findings with the same integrated reviewer",
+    "Root official affected x86/native qualification",
+    "Separate PR merge/release and official deployment",
+    "Real live observations without fabricated all-market completeness"
+  ]
+}

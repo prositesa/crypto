@@ -1,0 +1,54 @@
+{
+  "head": "42f4ef4a2380ee73d932efedc0b7679f1ddf64e0",
+  "base": "984f1fa54a4bea4e3cca2d83b976cfbcf1527e27",
+  "steps": [
+    {
+      "step": "observed-source",
+      "head": "812a79ad798670c27bb5a766e9a65bac366ecfd2",
+      "parents": [
+        "ef32a68b3dfe222123538398b5a972ba009008a2",
+        "3732f7b55155b0759f173cd35edc8727e2199249"
+      ],
+      "source_equation": {
+        "src/trader/store/repos/paper_risk.py": "7bca3c0ef1638ffb71b65d74cf47890cbe4a803d",
+        "src/trader/store/repos/paper.py": "7bca3c0ef1638ffb71b65d74cf47890cbe4a803d",
+        "tests/unit/service/test_native_paper_system_journal.py": "7bca3c0ef1638ffb71b65d74cf47890cbe4a803d",
+        "tests/unit/store/test_primary_observed_source_after_own_full.py": "7bca3c0ef1638ffb71b65d74cf47890cbe4a803d"
+      },
+      "all_source_bytes_verified": true,
+      "complete_incoming_ledger_append_preserved": true,
+      "phase_acceptance": false
+    },
+    {
+      "step": "retirement",
+      "head": "42f4ef4a2380ee73d932efedc0b7679f1ddf64e0",
+      "parents": [
+        "812a79ad798670c27bb5a766e9a65bac366ecfd2",
+        "3f6ba524418bb6a9eaff404f9d8bcf45ef5b8d91"
+      ],
+      "source_equation": {
+        "src/trader/store/repos/paper_risk.py": "7bca3c0ef1638ffb71b65d74cf47890cbe4a803d",
+        "src/trader/store/repos/paper.py": "7bca3c0ef1638ffb71b65d74cf47890cbe4a803d",
+        "tests/unit/service/test_native_paper_system_journal.py": "7bca3c0ef1638ffb71b65d74cf47890cbe4a803d",
+        "tests/unit/store/test_primary_observed_source_after_own_full.py": "7bca3c0ef1638ffb71b65d74cf47890cbe4a803d",
+        "tests/unit/service/test_native_paper_protection.py": "bd1e8cab190af7b5433e66c1c6612303df1bfde6",
+        "tests/unit/service/test_native_paper_initial_state.py": "bd1e8cab190af7b5433e66c1c6612303df1bfde6",
+        "src/trader/sys/service/paper_runtime.py": "bd1e8cab190af7b5433e66c1c6612303df1bfde6"
+      },
+      "all_source_bytes_verified": true,
+      "complete_incoming_ledger_append_preserved": true,
+      "phase_acceptance": false
+    }
+  ],
+  "source_equation": {
+    "src/trader/store/repos/paper_risk.py": "7bca3c0ef1638ffb71b65d74cf47890cbe4a803d",
+    "src/trader/store/repos/paper.py": "7bca3c0ef1638ffb71b65d74cf47890cbe4a803d",
+    "tests/unit/service/test_native_paper_system_journal.py": "7bca3c0ef1638ffb71b65d74cf47890cbe4a803d",
+    "tests/unit/store/test_primary_observed_source_after_own_full.py": "7bca3c0ef1638ffb71b65d74cf47890cbe4a803d",
+    "tests/unit/service/test_native_paper_protection.py": "bd1e8cab190af7b5433e66c1c6612303df1bfde6",
+    "tests/unit/service/test_native_paper_initial_state.py": "bd1e8cab190af7b5433e66c1c6612303df1bfde6",
+    "src/trader/sys/service/paper_runtime.py": "bd1e8cab190af7b5433e66c1c6612303df1bfde6"
+  },
+  "code_paths": 7,
+  "phase_acceptance": false
+}

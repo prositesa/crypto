@@ -1,0 +1,31 @@
+{
+  "actual_head": "3cd074123ac66d620690d63c2fc35c31d6e05d8e",
+  "base": "17bf27b677050d2cad122af024bd452a0dfe43f0",
+  "dependent_commit_steps": "Existing checked_commit.py --preflight invokes this; any failure stops add/commit/push",
+  "fixture_hash_consumer_exact": "f05add8e928534a1fa76c2062022384e970beffefb9cc213968734e746b18e62",
+  "full_bounded_pregate_still_required": true,
+  "guard_or_scope_contract_changed": false,
+  "product_import_or_test_runtime": false,
+  "records": {
+    "3cd074123ac66d620690d63c2fc35c31d6e05d8e": {
+      "findings": [],
+      "fixture_sha256": "f05add8e928534a1fa76c2062022384e970beffefb9cc213968734e746b18e62",
+      "original_added_line_numbers": [
+        3062
+      ],
+      "unchanged_old886_not_in_added_lines": true
+    },
+    "7e6c3ffa6d8d61d6e576e802e06cc7282da6b076": {
+      "findings": [
+        "tests/unit/deploy/test_brain_spawn_helper.py:3093: unpinned subject constant deploy.router.brain_spawn_helper.RSS_CAP_BYTES in fixture/row/oracle"
+      ],
+      "fixture_sha256": "3988afb01db0192c41c3346cd9477d460391f620d73981d21efd54069f0573b7",
+      "original_added_line_numbers": [
+        3093
+      ],
+      "unchanged_old886_not_in_added_lines": true
+    }
+  },
+  "status": "ORIGINAL_ADDED_LINE_API_BEFORE_RED1_ACTUAL_DIRECT_AFTER_ZERO",
+  "whole_file_zero_findings_claimed": false
+}

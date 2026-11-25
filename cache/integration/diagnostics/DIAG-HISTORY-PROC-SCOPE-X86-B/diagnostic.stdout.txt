@@ -1,0 +1,13 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/scaffold/test_public_market_startup.py::test_archive_restart_joins_old_worker_and_keeps_every_other_mode_and_supervisor tests/unit/scaffold/test_public_market_startup.py::test_concurrent_archive_restart_requests_preserve_one_real_worker tests/unit/scaffold/test_public_market_startup.py::test_archive_restart_refuses_foreign_history_lock_holder_without_signalling_it tests/unit/scaffold/test_public_market_startup.py::test_archive_restart_ignores_unrelated_nondumpable_child
+
+no tests ran in 0.07s
+ERROR: not found: /work/tests/unit/scaffold/test_public_market_startup.py::test_archive_restart_ignores_unrelated_nondumpable_child
+(no match in any of [<Module test_public_market_startup.py>])
+
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-24T23:58:24.868851+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 66504, "steps": {"snapshot": {"exit": 0, "seconds": 79.3, "tail": "{\"files\": 2520, \"directories\": 205, \"skipped\": 0}", "files": 2520, "directories": 205, "skipped": 0}, "install": {"exit": 0, "seconds": 1.6, "tail": ""}, "pytest-B": {"exit": 4, "seconds": 1.3, "tail": "", "report": {"exit_status": 4, "outcomes": {}, "deselected": 0, "failures": [], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 4
+  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through
+RED DIAG-HISTORY-PROC-SCOPE-X86-B: pytest-B: 2 finding(s)

@@ -1,0 +1,44 @@
+{
+  "head": "1ea4f1485d71a543816f4eb101196ca182035758",
+  "base": "c50b674190e4a813fad872174f47c944f396b48e",
+  "reviewer": "Codex / fullspeed_integrated_review",
+  "status": "OPEN2_SOURCE_REVIEW_ONLY",
+  "runtime": "NOT_RUN_BY_REVIEWER",
+  "prior_review": ".cache/integration/history-fullspeed-20261125/review-c50b674.json",
+  "findings": [
+    {
+      "id": "FS-R2",
+      "priority": "P2",
+      "path": "deploy/router/start-public-market.sh",
+      "line": 133,
+      "title": "Target path refusal can still become a positive between-workers result",
+      "detail": "Both owners(path) and the fallback gate use Path.exists. Actual CPython3.14 pathlib.exists delegates os.path.exists, which returns false for path permission failures. If the history directory cannot be traversed, owners returns no candidates and fallback skips the actual nonblocking FREE flock probe, then returns success from parent proof alone although the worker lock is unknown or held.",
+      "required_change": "Use explicit target stat/open and distinguish FileNotFoundError from all other refusal errors. EACCES and other target inspection failures must remain a refusal, including the no-readable-owner path. Retain the unrelated-process metadata exception handling.",
+      "control": "A real inaccessible history target directory while an actual child or foreign owner retains its lock must refuse, without signalling it or claiming the lock is free.",
+      "local_primary_evidence": "C:/Python314/Lib/pathlib/__init__.py exists implementation line663 delegates os.path.exists"
+    },
+    {
+      "id": "FS-R3",
+      "priority": "P2",
+      "path": "deploy/router/start-public-market.sh",
+      "line": 130,
+      "title": "A free history lock is not proof that no admitted old-source child exists",
+      "detail": "An authentic supervisor may already have launched an archive child which is still importing or reading inventory before acquiring history.lock. The worker-owner scan therefore finds no matching FLOCK owner and the FREE probe succeeds. Returning success as between workers does not retire that existing child; it can subsequently acquire the lock and continue using the old loaded policy indefinitely.",
+      "required_change": "Account for an actual current child before the no-worker success claim. Boundedly wait for and retire its real ownership, or refuse an ambiguous admitted/pre-lock child. Do not infer a new-source launch solely from a currently free history lock.",
+      "control": "Hold an authentic archive child behind a pre-lock barrier, invoke restart, and prove the helper either truly retires that child or refuses; it must not return a successful reload while leaving the old child to acquire the lock afterward."
+    }
+  ],
+  "accepted": [
+    "Command filtering before FD enumeration is appropriate to exclude unrelated same-UID nondumpable helpers; it is candidate selection, not new own-code authority",
+    "Actual matching-candidate FD denials propagate from holds rather than becoming no owner",
+    "Positive normal signal path retains same-UID exact FD inode/FLOCK, held pidfds, parent/session/group, fresh checks and60s physical join",
+    "New unrelated nondumpable real-child control preserves that child and its unrelated FLOCK while replacing only the archive worker",
+    "Previously closed first-allocation/pipes/pidfd cleanup remains retained",
+    "History implementation and direct history/reconciliation tests remain byte-identical to c50"
+  ],
+  "remaining": [
+    "Resolve two positive-success proof gaps with same reviewer",
+    "Root exact-source official x86/native qualification",
+    "Root exact merged release/deployment and actual worker/throughput observations"
+  ]
+}

@@ -1,0 +1,114 @@
+{
+  "actual_scope_trigger_paths": [
+    "deploy/router/brain_spawn_helper.py",
+    "scripts/linux_cli_install_control.py",
+    "scripts/linux_gate.py",
+    "scripts/linux_si9_root_control.py",
+    "src/trader_harness/supervisor/account_control.py",
+    "src/trader_harness/supervisor/attest_output.py",
+    "src/trader_harness/supervisor/runner.py",
+    "src/trader_safebox/attestd/execution.py",
+    "src/trader_safebox/attestd/helper_client.py",
+    "src/trader_safebox/attestd/reply.py"
+  ],
+  "current_six_subject_pins_equal_existing_Root_context": {
+    "src/trader/admin/ctl/paper_clock_binding.py": "03e5339bb3a0eb7a2719cbb89557d6163a34499e79e6c2e203695a0d5f1d723d",
+    "src/trader/risk/native_paper.py": "aa7e176dbeaacfb456cc5391b93c71c86e5bd55e967bad43e2487e3fa791ee6c",
+    "src/trader/risk/paper_protection.py": "3f044720b18c6f207eda684e45f42d47e291d912ea1da5ed4c9dbe2d621a2774",
+    "src/trader/sys/service/paper_clock.py": "4ee2d60f995573e3fdb550b5e49af2fdd068f88cc87c1e9d46eb6c8d90a2cec5",
+    "src/trader/sys/service/paper_financial_source.py": "d0d3d18bbe3e77e0eabb5414dc02618cef7a43be831d070eec503183398c4ae3",
+    "src/trader/sys/service/paper_protection_source.py": "2dbe182847af1ab5b6b31261a94b0a07bf1ea85daad244224cfec3688ecfe334"
+  },
+  "head": "17bf27b677050d2cad122af024bd452a0dfe43f0",
+  "known_seven_names": [
+    {
+      "cause_AST_equal_old_actual_RED": true,
+      "cause_AST_sha256": "13532f77c07d669245c119c5ffb34c3f078e832015e9295af61ab1518e8c65fd",
+      "detail": "global _clock_kind, _clock_values, _clock_reader",
+      "path": "src/trader/admin/ctl/paper_clock_binding.py",
+      "rule": "HYG-3"
+    },
+    {
+      "cause_AST_equal_old_actual_RED": true,
+      "cause_AST_sha256": "87d17ef655959fc6df276134f721893492c4bd5334f1d72bff8cb52b02bd2786",
+      "detail": "mutable global _SYSTEM_ACTOR_OPERATIONS",
+      "path": "src/trader/risk/native_paper.py",
+      "rule": "HYG-2"
+    },
+    {
+      "cause_AST_equal_old_actual_RED": true,
+      "cause_AST_sha256": "7bf6a6b2b0b15360b780c09c0d2c3ec216065ddcbae90b1f3d28a8a775ac7ccb",
+      "detail": "Delete at module level",
+      "path": "src/trader/risk/native_paper.py",
+      "rule": "HYG-1"
+    },
+    {
+      "cause_AST_equal_old_actual_RED": true,
+      "cause_AST_sha256": "e546ec8aadaf8209cc98cbdee8b26ab9a8691d073badb562a64f3c358d33681e",
+      "detail": "global _ACTOR",
+      "path": "src/trader/risk/paper_protection.py",
+      "rule": "HYG-3"
+    },
+    {
+      "cause_AST_equal_old_actual_RED": true,
+      "cause_AST_sha256": "1b789f06c80f286bb0863260b84b575f3efb56be2e6c764908eba9f1407c745c",
+      "detail": "statement runs at import",
+      "path": "src/trader/sys/service/paper_clock.py",
+      "rule": "HYG-1"
+    },
+    {
+      "cause_AST_equal_old_actual_RED": true,
+      "cause_AST_sha256": "b6342ef8de4465d0bcc9919dd3b50ec1d5c7e799eab58d950c31501ff3be06d4",
+      "detail": "mutable global _FUNDING",
+      "path": "src/trader/sys/service/paper_financial_source.py",
+      "rule": "HYG-2"
+    },
+    {
+      "cause_AST_equal_old_actual_RED": true,
+      "cause_AST_sha256": "48adecaf602365ddc954f222416b0657adbc9737b3e6765480d88fdcc7492b5e",
+      "detail": "mutable global _RECEIVER_QUERIES",
+      "path": "src/trader/sys/service/paper_protection_source.py",
+      "rule": "HYG-2"
+    }
+  ],
+  "manual_scope_exclusion_or_waiver": false,
+  "new_bounded_pregate_or_B_or_native_run": false,
+  "next": "Actual protected-owner eleven-path adoption/release; then official full affected B/requiredA on actual reviewed source.",
+  "official_scope_rule": "if any((p.startswith(('src/', 'scripts/', 'deploy/')) and p.endswith('.py') for p in changed)):\n    affected.add('tests/architecture')",
+  "old_actual_archive_sha256": "a7d711a687e0c3972baac3bd4501970ad434ef4b0ac96d96a460850546dea8b1",
+  "old_actual_failure": {
+    "fingerprint": "b41b3128f87f3fa3c6d3c23085faa6346778d2cfa54a22c17c35cc85b10d2f76",
+    "id": "tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src",
+    "kind": "failed",
+    "lines": [
+      "E   AssertionError: assert ['src/trader/admin/ctl/paper_clock_binding.py:N [HYG-3] global _clock_kind, _clock_values, _clock_reader', 'src/trader/risk/native_paper.py:N [HYG-2] mutable global _SYSTEM_ACTOR_OPERATIONS', 'src/trader/risk/native_paper.py:N [HYG-1] Delete at module level', 'src/trader/risk/paper_protection.py:N [HYG-3] global _ACTOR', 'src/trader/sys/service/paper_clock.py:N [HYG-1] s",
+      "E",
+      "E     Left contains 7 more items, first extra item: 'src/trader/admin/ctl/paper_clock_binding.py:N [HYG-3] global _clock_kind, _clock_values, _clock_reader'",
+      "E",
+      "E     Full diff:",
+      "E     - []",
+      "E     + [",
+      "E     +     'src/trader/admin/ctl/paper_clock_binding.py:N [HYG-3] global '",
+      "E     +     '_clock_kind, _clock_values, _clock_reader',",
+      "E     +     'src/trader/risk/native_paper.py:N [HYG-2] mutable global '",
+      "E     +     '_SYSTEM_ACTOR_OPERATIONS',",
+      "E     +     'src/trader/risk/native_paper.py:N [HYG-1] Delete at module level',",
+      "E     +     'src/trader/risk/paper_protection.py:N [HYG-3] global _ACTOR',",
+      "E     +     'src/trader/sys/service/paper_clock.py:N [HYG-1] statement runs at '",
+      "E     +     'import',",
+      "E     +     'src/trader/sys/service/paper_financial_source.py:N [HYG-2] mutable '",
+      "E     +     'global _FUNDING',",
+      "E     +     'src/trader/sys/service/paper_protection_source.py:N [HYG-2] mutable '",
+      "E     +     'global _RECEIVER_QUERIES',",
+      "E     + ]"
+    ]
+  },
+  "old_actual_failure_head": "4c2399027f0b965601146b8a547e6bbeddbb40fd",
+  "proposed_bounded_base": "10c663588a10c8424535e22e306e227dd985e49e",
+  "runtime_or_scanner_or_product_import_executed": false,
+  "status": "KNOWN_SEVEN_CAUSES_RETAINED_AND_OFFICIAL_ARCHITECTURE_SCOPE_MANDATORY",
+  "tool_sha256": "15fdb4338dc02e17cba0b00d64136e00f155c1128cb9985a9556f00923d093cc",
+  "unchanged_SRC_CODE_assignment_AST": "Assign(targets=[Name(id='SRC_CODE', ctx=Store())], value=Call(func=Name(id='python_files', ctx=Load()), args=[Constant(value='src')]))",
+  "unchanged_hygiene_rule_sha256": "1307a17cb381f45fa4ab5886de9ffc5baf9da9cbf42286d6dea23afd5ea9bad6",
+  "unchanged_test_function_AST_sha256": "b41c2db525d79b1e61c2095487f906a000f7a85c51febac81777dab6b2b4d62a"
+}

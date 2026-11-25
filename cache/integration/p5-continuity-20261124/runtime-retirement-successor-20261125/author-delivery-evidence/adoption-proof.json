@@ -1,0 +1,37 @@
+{
+  "base_old_product": "83db567c7114f0ddf8d658543e190df3e8c0b139",
+  "claim": "22faa91c284a73290fdd08cf667de04310f7af9e",
+  "root_ack": {
+    "root_claim": "ef32a68b3dfe222123538398b5a972ba009008a2",
+    "old_source": "328696256266a61843d373894e96d5005561dfd3",
+    "old_archive": "b713b173f02ee20dc39afff7a375edf69a71ccbbd36c2d55f56c604f99af586d",
+    "old_cycle_proven_before_cleanup_mask": true,
+    "patch_sha256": "0df0158e917a75082d8b4c61d2b33d97fc318bd828e21ac5b17ca906a6b86919",
+    "paths": [
+      "src/trader/sys/service/paper_runtime.py",
+      "tests/unit/service/test_native_paper_initial_state.py"
+    ],
+    "same_existing_test_branch": true,
+    "author_runtime": false,
+    "phase_acceptance": false
+  },
+  "normal_sync_terminal": {
+    "args": [
+      "C:/Python314/python.exe",
+      "-I",
+      "scripts/sync_state.py",
+      "sync"
+    ],
+    "cwd": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\runtime-retirement-test-20261125",
+    "started": "2026-11-24T23:55:35.072715+00:00",
+    "finished": "2026-11-24T23:57:18.103338+00:00",
+    "exit": 1
+  },
+  "paths": {
+    "src/trader/sys/service/paper_runtime.py": "2d2c37d41ace3da860ac3caf9cd3f4373e7e3684d9e24349cec5ba92110f6227",
+    "tests/unit/service/test_native_paper_initial_state.py": "2171ac3931b26bf797424fcc6b2c7660cdb2bf5c7eea1878ab86594eff466362"
+  },
+  "regression_sha256": "d9db86dd3de176f5da125b999b9bd9e45b8b14eb8cd686ad835de4db8d54aec9",
+  "old_actual_red_archive": "b713b173f02ee20dc39afff7a375edf69a71ccbbd36c2d55f56c604f99af586d",
+  "author_runtime": "UNRUN"
+}

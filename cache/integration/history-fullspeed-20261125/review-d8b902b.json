@@ -1,0 +1,48 @@
+{
+  "head": "d8b902b840915411667a146793e2fa589de25058",
+  "tree": "3dc1d9b8dce9e3c4d6ca9e0c2cb4d657d81d1c6a",
+  "base": "95b273776ba324eaa29b463deab0f9e72b443ac1",
+  "original_base": "710e30d8ae84b3344b57bfbcf306a82ef7a7225a",
+  "reviewer": "Codex / fullspeed_integrated_review",
+  "status": "CLOSED0_SOURCE_REVIEW_ONLY",
+  "runtime": "NOT_RUN_BY_REVIEWER",
+  "findings": [],
+  "prior_review": ".cache/integration/history-fullspeed-20261125/review-95b2737.json",
+  "checked_delta": [
+    "Only startup source change is removal of creator PID equality from a real matching fdinfo FLOCK row; comments explain inherited open-description semantics",
+    "holds still requires actual FD stat dev/inode match, regular target and FLOCK ADVISORY WRITE on that FD; same-UID scanning remains",
+    "Fresh held parent/worker pidfds, runtime argv, parent=session=group, final FLOCK rechecks and archive-only pidfd signal plus60s physical join remain intact",
+    "No process is signalled from a PID field in a lock record; PID0 therefore does not create a replacement authority",
+    "New reconciliation test calls actual cached dynamic history_helpers loader, at independent noon timestamp, downloads a wire-shaped real ZIP, checks physical bytes and no bandwidth wait",
+    "Startup observer only captures actual launcher and fd9 inode/fdinfo before unchanged result assertion; it does not fabricate FLOCK evidence or waive failure",
+    "Prior FS-R1 resource repair and all-hours/unlimited history code remain byte-held"
+  ],
+  "source_identity": {
+    "clean_head_observed": true,
+    "product_history_same_as_95b2737": true,
+    "reconciliation_product_same_as_95b2737": true,
+    "history_tests_same_as_95b2737": true,
+    "source_delta": [
+      "deploy/router/start-public-market.sh"
+    ],
+    "test_delta": [
+      "tests/unit/scaffold/test_public_market_startup.py",
+      "tests/unit/scaffold/test_public_market_reconcile.py"
+    ]
+  },
+  "primary_semantics": {
+    "source": "https://raw.githubusercontent.com/torvalds/linux/v6.12/fs/locks.c",
+    "locations": [
+      "lock_get_status lines2612-2616",
+      "__show_fd_locks lines2734-2750",
+      "show_fd_locks lines2752-2766"
+    ],
+    "paraphrase": "The kernel filters a lock row by the same open file description and owner context; display PID may be zero when the lock creator has exited or is outside the PID namespace. A matching fdinfo FLOCK row therefore establishes open-description lock custody without creator PID equality.",
+    "limitation": "Primary semantic support plus parent-provided official observed FLOCK PID0; this reviewer did not inspect production or execute a runtime test."
+  },
+  "remaining": [
+    "Root official affected x86/native qualification at exact reviewed source",
+    "Root merged-source release and official deployment",
+    "Actual archive-only reload and throughput/recording observations"
+  ]
+}

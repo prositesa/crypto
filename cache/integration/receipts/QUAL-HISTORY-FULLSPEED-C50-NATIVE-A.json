@@ -1,0 +1,58 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\QUAL-HISTORY-FULLSPEED-C50-NATIVE-A",
+ "label": "QUAL-HISTORY-FULLSPEED-C50-NATIVE-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "A",
+  "--label",
+  "QUAL-HISTORY-FULLSPEED-C50-NATIVE-A",
+  "--target",
+  "test3",
+  "--",
+  "tests/unit/scaffold/test_public_market_history.py",
+  "tests/unit/scaffold/test_public_market_reconcile.py",
+  "tests/unit/scaffold/test_public_market_startup.py"
+ ],
+ "before": {
+  "utc": "2026-11-24T23:50:47Z",
+  "head": "c50b674190e4a813fad872174f47c944f396b48e",
+  "tree": "9dc071b07879471b4b0449bfb72442698dbcf723",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2519,
+  "tracked_index_sha256": "dd532951995b221576f5f8c92595f794e2cdfd722099466324a8d7a16cc98480"
+ },
+ "after": {
+  "utc": "2026-11-24T23:51:27Z",
+  "head": "c50b674190e4a813fad872174f47c944f396b48e",
+  "tree": "9dc071b07879471b4b0449bfb72442698dbcf723",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2519,
+  "tracked_index_sha256": "dd532951995b221576f5f8c92595f794e2cdfd722099466324a8d7a16cc98480"
+ },
+ "scope": {
+  "base": "ebbdd1f7adc097cae68ab8fef14f07827163965f",
+  "delta": true,
+  "leg": "A",
+  "required": [
+   "tests/unit/scaffold/test_public_market_history.py",
+   "tests/unit/scaffold/test_public_market_reconcile.py",
+   "tests/unit/scaffold/test_public_market_startup.py"
+  ],
+  "platform": "native",
+  "x86_only_mutation_policy": [
+   "tests/hardening/h3/test_tripwire_mutations.py"
+  ]
+ },
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 1,
+ "result_lines": [
+  "RED QUAL-HISTORY-FULLSPEED-C50-NATIVE-A: router pytest-A: 3 strict finding(s); pytest-A {'failed': 3, 'passed': 139}; .cache/linux-gate/QUAL-HISTORY-FULLSPEED-C50-NATIVE-A/run-0001; target test3 (trader-test3 at root@172.31.0.5)"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 173280
+}

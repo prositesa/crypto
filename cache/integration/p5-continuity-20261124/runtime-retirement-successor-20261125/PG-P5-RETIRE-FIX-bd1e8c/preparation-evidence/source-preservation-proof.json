@@ -1,0 +1,44 @@
+{
+  "base": "83db567c7114f0ddf8d658543e190df3e8c0b139",
+  "head": "22faa91c284a73290fdd08cf667de04310f7af9e",
+  "changed": [
+    "docs/HANDOFF.md",
+    "docs/spec/mistakes-ledger.md",
+    "src/trader/sys/service/paper_runtime.py",
+    "tests/unit/service/test_native_paper_initial_state.py"
+  ],
+  "source_sha256": {
+    "src/trader/sys/service/paper_runtime.py": "2d2c37d41ace3da860ac3caf9cd3f4373e7e3684d9e24349cec5ba92110f6227",
+    "tests/unit/service/test_native_paper_initial_state.py": "2171ac3931b26bf797424fcc6b2c7660cdb2bf5c7eea1878ab86594eff466362"
+  },
+  "old_regression_d9_held": true,
+  "all_other_product_store_scripts_tests_held": true,
+  "byte_inverse": {
+    "status": "PASS2_BYTE_EXACT_INVERSE",
+    "runtime_before_sha256": "c06465be90094ee6c22136c485fc59d72befcd8b6cd5be1368c720e8d50104cd",
+    "fixture_before_sha256": "bb8a010d68db541c92f6d9363e1ea3dbfbae60110a08c0c5245aa8c34ebf1ed2",
+    "all_other_fixture_definitions_ast_held": {
+      "InitialCase": true,
+      "_returned_root_flags": true,
+      "_stored_point_flags": true,
+      "observe_original_setup_failure": true,
+      "initial_inputs": true,
+      "physical_census": true,
+      "fresh_public_peer_then_quiet": true,
+      "test_genuine_fresh_s9_active_full_and_current_native_paper_market": true,
+      "hold_original_publish": true,
+      "wait_entered": true,
+      "test_actual_initial_s9_commits_states_after_gr1_and_replays_same_paper": true,
+      "test_actual_missing_actor_never_publishes_reconciled_state": true,
+      "test_copied_actual_s9_cut_is_refused_on_original_writer_and_original_continues": true,
+      "test_cancelled_s9_observer_retains_actual_worker_before_full_and_no_state_ack": true,
+      "test_actual_local_state_tamper_refuses_before_full_and_original_continues": true
+    },
+    "same_raises_type_identity_and_teardown": true,
+    "ordinary_error_match": "str(error)_UNCHANGED",
+    "group_error_match": "error.message_matches_locked_pytest9_contract",
+    "source": "CACHE_ONLY",
+    "runtime": "UNRUN_BY_AUTHOR"
+  },
+  "author_runtime": "UNRUN"
+}

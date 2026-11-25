@@ -1,0 +1,46 @@
+{
+  "head": "3f6ba524418bb6a9eaff404f9d8bcf45ef5b8d91",
+  "source_head": "bd1e8cab190af7b5433e66c1c6612303df1bfde6",
+  "branch": "codex/p5-runtime-retirement-test-20261125",
+  "worker": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\runtime-retirement-test-20261125",
+  "clean": true,
+  "leases": "BOTH_RETURNED_TO_ROOT",
+  "source": {
+    "src/trader/sys/service/paper_runtime.py": "2d2c37d41ace3da860ac3caf9cd3f4373e7e3684d9e24349cec5ba92110f6227",
+    "tests/unit/service/test_native_paper_initial_state.py": "2171ac3931b26bf797424fcc6b2c7660cdb2bf5c7eea1878ab86594eff466362"
+  },
+  "d9_regression_store_other_source": "HELD",
+  "old_actual": {
+    "result": "RED1_44.27s",
+    "source": "328696256266a61843d373894e96d5005561dfd3",
+    "archive": "b713b173f02ee20dc39afff7a375edf69a71ccbbd36c2d55f56c604f99af586d",
+    "cycle_proven_before_cleanup_mask": true
+  },
+  "actual_direct_static": "GREEN_AST2_RUFF_FORMAT_STRICT_MYPY2",
+  "official_full_static": {
+    "exit": 0,
+    "b_scope_paths": 8,
+    "a": "EMPTY_NOT_REQUIRED",
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-continuity-20261124\\runtime-retirement-successor-20261125\\PG-P5-RETIRE-FIX-bd1e8c",
+    "archive_sha256": "541510de07ca6e3b99ff0c5ffb71f7cc068dbf8b2e20719610ce112b8dbe96bf",
+    "frozen_removed": true
+  },
+  "author_runtime_native": "UNRUN",
+  "root_changed_combined_runtime_review": "SEPARATE_ROOT_EVIDENCE_REQUIRED_NOT_CLAIMED_BY_AUTHOR",
+  "end_sync": {
+    "args": [
+      "C:/Python314/python.exe",
+      "-I",
+      "scripts/sync_state.py",
+      "sync"
+    ],
+    "cwd": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\runtime-retirement-test-20261125",
+    "started": "2026-11-25T00:05:04.355048+00:00",
+    "finished": "2026-11-25T00:06:27.093912+00:00",
+    "exit": 1
+  },
+  "sync_result": "LOCK_HELD_PRESERVED_NO_BYPASS",
+  "worker_cleanup": "RETAINED_PENDING_SHARED_SYNC_TERMINAL_PROOF",
+  "old_workers_branches_cache": "PRESERVED",
+  "phase_acceptance": "ALL18_OPEN_NO_GREEN_UPGRADE"
+}

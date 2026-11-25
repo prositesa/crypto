@@ -1,0 +1,38 @@
+{
+  "jobs_at_launch": {
+    "docker_running": [
+      "dba157e44e01 trader-linux-slot-1",
+      "ebc772b70db4 trader-linux-slot-0"
+    ],
+    "RUNNING_receipts": [
+      {
+        "label": "QUAL-HISTORY-FULLSPEED-C50-X86-B",
+        "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\QUAL-HISTORY-FULLSPEED-C50-X86-B.json",
+        "child_pid": 610464,
+        "child_alive": true,
+        "selectors": [
+          "tests/architecture",
+          "tests/unit/scaffold/test_public_market_history.py",
+          "tests/unit/scaffold/test_public_market_reconcile.py",
+          "tests/unit/scaffold/test_public_market_startup.py"
+        ],
+        "overlap": []
+      }
+    ]
+  },
+  "peer_label_recheck": [
+    {
+      "container_id_at_launch": "dba157e44e01",
+      "inspect_exit": 1,
+      "labels_after_launch": null,
+      "note": "metadata read after launch; an already removed peer cannot be reconstructed"
+    },
+    {
+      "container_id_at_launch": "ebc772b70db4",
+      "inspect_exit": 1,
+      "labels_after_launch": null,
+      "note": "metadata read after launch; an already removed peer cannot be reconstructed"
+    }
+  ],
+  "comparison": "not controlled before-after; no speed credit"
+}

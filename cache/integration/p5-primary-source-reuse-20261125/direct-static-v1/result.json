@@ -1,0 +1,64 @@
+{
+  "worker": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\observed-source-reuse-20261125",
+  "results": [
+    {
+      "label": "ruff",
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "check",
+        "--no-cache",
+        "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\observed-source-reuse-20261125\\src\\trader\\store\\repos\\paper.py",
+        "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\observed-source-reuse-20261125\\src\\trader\\store\\repos\\paper_risk.py",
+        "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\observed-source-reuse-20261125\\tests\\unit\\service\\test_native_paper_system_journal.py",
+        "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\observed-source-reuse-20261125\\tests\\unit\\store\\test_primary_observed_source_after_own_full.py"
+      ],
+      "exit": 0
+    },
+    {
+      "label": "format",
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "format",
+        "--check",
+        "--no-cache",
+        "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\observed-source-reuse-20261125\\src\\trader\\store\\repos\\paper.py",
+        "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\observed-source-reuse-20261125\\src\\trader\\store\\repos\\paper_risk.py",
+        "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\observed-source-reuse-20261125\\tests\\unit\\service\\test_native_paper_system_journal.py",
+        "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\observed-source-reuse-20261125\\tests\\unit\\store\\test_primary_observed_source_after_own_full.py"
+      ],
+      "exit": 0
+    },
+    {
+      "label": "mypy",
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-m",
+        "mypy",
+        "--strict",
+        "--show-traceback",
+        "--no-incremental",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-primary-source-reuse-20261125\\direct-static-v1\\mypy-cache",
+        "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\observed-source-reuse-20261125\\src\\trader\\store\\repos\\paper.py",
+        "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\observed-source-reuse-20261125\\src\\trader\\store\\repos\\paper_risk.py",
+        "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\observed-source-reuse-20261125\\tests\\unit\\service\\test_native_paper_system_journal.py",
+        "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\observed-source-reuse-20261125\\tests\\unit\\store\\test_primary_observed_source_after_own_full.py"
+      ],
+      "exit": 0
+    }
+  ],
+  "before": {
+    "src/trader/store/repos/paper.py": "37e403a2ddda008e281117402b6c9d8f0115cd18e1bbd6416db0ee138ddb1079",
+    "src/trader/store/repos/paper_risk.py": "e1f222703e078552c7ad8d79cf71cbd02be60f24d60096beeec0052a4c833335",
+    "tests/unit/service/test_native_paper_system_journal.py": "de858be225e01d6d835496ff37e53d16b0f904a1e7f823360a7d24bc97b5ff66",
+    "tests/unit/store/test_primary_observed_source_after_own_full.py": "ff8dd14cf199946df9d0f3bd3084984e0f8f4f4c83d1324820044dfb4bf909b8"
+  },
+  "after": {
+    "src/trader/store/repos/paper.py": "37e403a2ddda008e281117402b6c9d8f0115cd18e1bbd6416db0ee138ddb1079",
+    "src/trader/store/repos/paper_risk.py": "e1f222703e078552c7ad8d79cf71cbd02be60f24d60096beeec0052a4c833335",
+    "tests/unit/service/test_native_paper_system_journal.py": "de858be225e01d6d835496ff37e53d16b0f904a1e7f823360a7d24bc97b5ff66",
+    "tests/unit/store/test_primary_observed_source_after_own_full.py": "ff8dd14cf199946df9d0f3bd3084984e0f8f4f4c83d1324820044dfb4bf909b8"
+  },
+  "unchanged": true,
+  "runtime_launched": false
+}

@@ -1,0 +1,13 @@
+STRICT-PROJECTION-HELPER-SHA256 88a43925104dd7a1b6b1494a8f3afded66164623f836db9a13348ab82a6a6210
+SELF-ORACLE-HELPER-SHA256 5aff8559cd87590efde3e560037cbec1d1a07af75e038e86ea2b70b329d54585
+base 5c80b9acb91472a7a33c56f11387b0f9dcaad969 merge-base 5c80b9acb, HEAD 17bf27b67, 711 changed files (661 .py)
+MYPY-COMPLETE-REPORT C:\Users\NSDAA\CRYPTO\.cache\integration\pregate-reports\mypy-17bf27b677-mxlv1nyj
+FENCE-GUARD-SHIM 0 (merge-base 0)
+FENCE-GUARD GREEN net_new=0 files_red=0 shim=0 (base 0) real=2 head=17bf27b677
+note: ARCHIVED_ORIGINAL_INPUT scripts/linux_cli_incident_retire.py:229: scripts/linux_gate.py at 81dd5fdb01092ad4d593bc51253680e5f6a1044a sha256=80573aaa89a60cacfce724b81ab51e5bfd2367a131a0a85aaadfe106753aae8f; exact reviewed consumer, not a current-file pin
+note: ARCHIVED_ORIGINAL_INPUT scripts/linux_cli_incident_retire.py:230: scripts/linux_cli_install_control.py at 81dd5fdb01092ad4d593bc51253680e5f6a1044a sha256=8bcc23e84254dc8ec82252cec7c1c57bc3116045b241ef791e6382f8aa07c94a; exact reviewed consumer, not a current-file pin
+note: a changed product file is named in tests/hardening: run it (lesson 2)
+PREGATE RED:
+ - src/trader/sys/service/paper_protection_source.py:487: strict Python trader_domain.venue_models.AlgoRequest: recursive model_dump loses native dispatch_key, key
+ - src/trader/sys/service/paper_protection_source.py:512: strict Python trader_domain.venue_models.OrderRequest: recursive model_dump loses native dispatch_key, key
+ - tests/unit/deploy/test_brain_spawn_helper.py:3093: unpinned subject constant deploy.router.brain_spawn_helper.RSS_CAP_BYTES in fixture/row/oracle

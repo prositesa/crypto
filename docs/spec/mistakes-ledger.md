@@ -808,3 +808,7 @@ Draft tape-only reload review found that reaping a failing startup shell before 
 
 The real local HTTP stale-cursor negative failed its freshness oracle and emitted two actual HTTPError400 cleanup warnings. Returning from the exception block did not close those response bodies. Close the actual exception response with its context manager while retaining the original status, None body and copied headers; a real HTTP400 boundary control captures the actual raised response and checks closure. Do not mask the preserved negative's secondary error as a clean single-failure run or expand this fix to unrelated transports without evidence. A newly allocated HTTP test server must also close if thread construction/start fails before the fixture can enter its finally block.
 
+### 2026-11-25 Initial pidfd allocation failure also owns the admitted startup session
+
+The same reviewer found a group-only fallback when the first startup leader pidfd allocation failed. Actual clean-source Linux old control663845 failed in0.27s because its real same-SID/different-PG child remained alive, while the broker physically retired it afterwards. Reuse the existing scoped child-pidfd cleanup even when the leader descriptor is absent; retain the admitted Popen leader unreaped and signal only its reserved PID, then join child exits before reaping. An actual inability to acquire child descriptors remains a cleanup error, never FREE. Keep the exact causal oracle unchanged for repaired full qualification. Existing detached data services remain outside the startup command session.
+

@@ -155,14 +155,13 @@ def retire_command(process: subprocess.Popen[bytes], descriptor: int | None, wai
     # services launched by the original script create different sessions.
     if process.returncode is not None:
         return
-    if descriptor is None:
-        # Binding failed immediately after our own Popen; its unreaped SID is ours.
-        with contextlib.suppress(ProcessLookupError):
-            os.killpg(process.pid, signal.SIGKILL)
-        process.wait(timeout=wait_s)
-        return
     with session_members(process.pid) as children:
-        targets = [descriptor, *children]
+        if descriptor is None:
+            # Our admitted, unreaped Popen PID cannot be reused. Preserve its SID
+            # until all real children, including different process groups, join.
+            with contextlib.suppress(ProcessLookupError):
+                os.kill(process.pid, signal.SIGKILL)
+        targets = children if descriptor is None else [descriptor, *children]
         for target in targets:
             with contextlib.suppress(ProcessLookupError):
                 signal.pidfd_send_signal(target, signal.SIGTERM)
